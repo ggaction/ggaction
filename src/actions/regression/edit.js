@@ -1,4 +1,8 @@
 import { reconcileRegressionPlacement } from "../../materialization/graphicHierarchy.js";
+import {
+  applyMaterializationPlan,
+  planLayersDataRematerialization
+} from "../../materialization/dependencies.js";
 import { validateRegressionPlacement } from "../../grammar/regression/parameters.js";
 import { closedAction } from "../../core/action.js";
 import { isPlainObject } from "../../core/immutable.js";
@@ -371,7 +375,7 @@ export const editRegression = /* @__PURE__ */ closedAction(
           coordinate: current.coordinate,
           xScale: current.xScale,
           yScale: current.yScale,
-          ...(bandPatch === undefined || bandPatch === false ? {} : bandPatch)
+          ...bandPatch
         });
       } else if (hadBand && changesStatistics) {
         const bandConfig = next.markConfigs[bandId];
@@ -386,30 +390,14 @@ export const editRegression = /* @__PURE__ */ closedAction(
       }
 
       if (changesProvenance) {
-        next = updateRegressionLineSemantics(next, current, {
-          x,
-          y,
-          groupBy,
-          colorScale
-        });
+        next = updateRegressionLineSemantics(next, current, { x, y, groupBy, colorScale });
         next = updateRegressionBandSemantics(next, bandId, { x, groupBy });
       }
-      if (bandId !== undefined) {
-        if (
-          bandPatch !== undefined &&
-          bandPatch !== false &&
-          Object.keys(bandPatch).length > 0 &&
-          hadBand
-        ) {
-          next = next.editRegressionBand({ target: bandId, ...bandPatch });
-        } else if (changesStatistics) {
-          next = next.rematerializeAreaMark({ id: bandId });
-        }
+      if (hadBand && wantsBand && bandPatch && Object.keys(bandPatch).length) {
+        next = next.editRegressionBand({ target: bandId, ...bandPatch });
       }
-      if (linePatch !== undefined && Object.keys(linePatch).length > 0) {
+      if (linePatch && Object.keys(linePatch).length) {
         next = next.editRegressionLine({ target: current.lineId, ...linePatch });
-      } else if (changesStatistics) {
-        next = next.rematerializeLineMark({ id: current.lineId });
       }
 
       next = next._withMarkConfig(owner.id, {
@@ -431,6 +419,10 @@ export const editRegression = /* @__PURE__ */ closedAction(
         if (statisticsRevision !== undefined) next = applyRevisionPlan(next, undefined,
           statisticsRevision, { retain: new Set([current.dataId]) });
         next = next.releaseDerivedData(revision.release);
+      }
+      if (changesStatistics || hadBand !== wantsBand) {
+        const layers = bandId === undefined ? [current.lineId] : [bandId, current.lineId];
+        next = applyMaterializationPlan(next, planLayersDataRematerialization(next, layers));
       }
       const binding = findLayer(next, owner.id)?.derivedBindings?.regression;
       if (sourceBinding === "follow" && binding?.mode !== "follow") {
