@@ -5,6 +5,18 @@ export function findDataset(program, id) {
 }
 
 
+// A summarized dot displays one row per category. Source fields and row
+// counts still describe observations, while its output field describes dots.
+export function categoryOrderDataset(program, layer, dataset, order) {
+  const owner = program.markConfigs[layer.id]?.endpointPlot;
+  if (owner?.kind !== "dot" || !owner.summary || owner.data !== dataset.id) return dataset;
+  const summary = dataset.transform?.[0];
+  if (summary?.type !== "summary") return dataset;
+  const field = order.by?.field;
+  if (order.by !== "count" && (!field || summary.aggregates.some(a => a.as === field))) return dataset;
+  return resolveDatasetReference(program, dataset.source);
+}
+
 function currentOwnerMatches(program, id) {
   const families = program.materializationConfigs.data ?? {};
   return Object.entries(families).flatMap(([family, owners]) =>

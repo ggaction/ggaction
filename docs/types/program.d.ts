@@ -5453,6 +5453,13 @@ type BarRangeOppositePositionChannel = string | {
   aggregate?: never;
   stack?: never;
 };
+export type SwitchCategoryMarkOptions = {
+  target?: string;
+  fill?: FillPaint;
+} & (
+  | { to: "point"; radius?: number }
+  | { to: "bar"; radius?: never }
+);
 export type CreateBarPlotOptions = {
   /** Forward the native mark missing-value policy. */
   missing?: "error" | "skip";
@@ -7335,6 +7342,7 @@ export class ChartProgram {
   createRaincloudPlot(options: TargetedOptions<CreateRaincloudPlotOptions>): ChartProgram;
   editRaincloudPlot(options: TargetedOptions<EditRaincloudPlotOptions>): ChartProgram;
   createAreaPlot(options: TargetedOptions<CreateAreaPlotOptions>): ChartProgram;
+  switchCategoryMark(options: TargetedOptions<SwitchCategoryMarkOptions>): ChartProgram;
   createBarPlot(options: TargetedOptions<CreateBarPlotOptions>): ChartProgram;
   createHistogram(options: TargetedOptions<CreateHistogramOptions>): ChartProgram;
   createPiePlot(options: TargetedOptions<CreatePiePlotOptions>): ChartProgram;

@@ -29,7 +29,7 @@ Directions are explicit. `orientation: "up"`, `"right"` or `"left"` changes
 the direction of progress; it does not sort the source rows. A pointed ending
 is an explicit `lastStage: "point"` choice for width mode.
 
-The [shared example source](https://github.com/ggaction/ggaction/blob/0b04b8acbaa5499ca2fa952f71afb58de12a41c8/examples/pyramid/program.js)
+The [shared example source](https://github.com/ggaction/ggaction/blob/f2cb783be3032051cb2d259862fdc3870525b6ca/examples/pyramid/program.js)
 draws the figures on this page.
 See [Pyramid plots](../../../api/pyramid/) for labels, percentages, color, selection
 and editing options.

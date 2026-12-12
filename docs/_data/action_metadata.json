@@ -2391,6 +2391,14 @@
     "layer": "user-facing",
     "domain": "charts"
   },
+  "switchCategoryMark": {
+    "operation": "edit",
+    "authoringRoles": [
+      "H3"
+    ],
+    "layer": "user-facing",
+    "domain": "charts"
+  },
   "createBarPlot": {
     "operation": "create",
     "authoringRoles": [

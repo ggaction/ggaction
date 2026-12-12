@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "source": "generated lifecycle smoke corpus plus selection lifecycle",
-  "actionCount": 380,
+  "actionCount": 381,
   "relationships": [
     {
       "name": "createCanvas",
@@ -1877,7 +1877,8 @@
         "createSummaryData",
         "createPointMark",
         "encodeX",
-        "encodeY"
+        "encodeY",
+        "encodePointRadius"
       ]
     },
     {
@@ -2029,6 +2030,17 @@
         "createViolinPlot",
         "createIntervalPlot",
         "createStripPlot"
+      ]
+    },
+    {
+      "name": "switchCategoryMark",
+      "wraps": [
+        "removeMark",
+        "editScale",
+        "createBarPlot",
+        "createDotPlot",
+        "createScatterPlot",
+        "orderCategories"
       ]
     },
     {

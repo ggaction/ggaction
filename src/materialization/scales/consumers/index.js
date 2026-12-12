@@ -1,4 +1,4 @@
-import { unfilteredMarkDataset } from "../../../selectors/datasets.js";
+import { categoryOrderDataset, unfilteredMarkDataset } from "../../../selectors/datasets.js";
 import { trailScaleValues } from "../../trail/plot.js";
 import { waterfallScaleValues } from "../../waterfall/plot.js";
 import { ohlcScaleValues } from "../../ohlc/plot.js";
@@ -114,5 +114,6 @@ export function resolveConsumerCategoryOrder(program, consumer) {
     const visible = new Set(readNominalField(dataset.values, consumer.encoding.field));
     return Object.freeze(authored.filter(value => visible.has(value)));
   }
-  return resolveCategoryOrder(dataset.values, consumer.encoding.field, order);
+  const source = categoryOrderDataset(program, consumer.layer, dataset, order);
+  return resolveCategoryOrder(source.values, consumer.encoding.field, order);
 }

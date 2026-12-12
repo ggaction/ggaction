@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 3,
+  "name": "switchCategoryMark",
+  "layer": "user-facing",
+  "domain": "charts",
+  "summary": "Switch between bars and one point per category.",
+  "signature": "switchCategoryMark(options: TargetedOptions<SwitchCategoryMarkOptions>): ChartProgram;",
+  "intents": [
+    "switch category mark",
+    "edit",
+    "change",
+    "complete chart",
+    "chart facade",
+    "category mark",
+    "switch between bars and points"
+  ],
+  "lifecycle": "Mutable resource",
+  "resources": {
+    "prerequisites": [
+      "existing category mark",
+      "canvas and dataset context"
+    ],
+    "owns": [],
+    "idOptions": [
+      "target"
+    ]
+  },
+  "authoringRoles": [
+    "H3"
+  ],
+  "wraps": [
+    "removeMark",
+    "editScale",
+    "createBarPlot",
+    "createDotPlot",
+    "createScatterPlot",
+    "orderCategories"
+  ],
+  "editableVia": [
+    "switchCategoryMark",
+    "removeMark"
+  ],
+  "supports": {
+    "entryPoints": [
+      "default"
+    ]
+  },
+  "units": [
+    {
+      "path": "radius",
+      "unit": "logical-pixel"
+    }
+  ],
+  "inference": [
+    {
+      "input": "target",
+      "strategy": "explicit-current-unique-or-error"
+    }
+  ],
+  "completionRequirements": {
+    "state": "contextual",
+    "requires": [
+      "existing category mark",
+      "canvas and dataset context"
+    ],
+    "allowsEmpty": false
+  },
+  "options": [
+    {
+      "name": "target",
+      "required": false,
+      "type": "string | ActionTargetList | ScopedActionTarget | undefined"
+    },
+    {
+      "name": "fill",
+      "required": false,
+      "type": "FillPaint | undefined"
+    },
+    {
+      "name": "to",
+      "required": true,
+      "type": "\"bar\" | \"point\""
+    },
+    {
+      "name": "radius",
+      "required": false,
+      "type": "number | undefined"
+    }
+  ],
+  "callPatterns": [
+    "switchCategoryMark({ to, target?, fill?, radius? })"
+  ],
+  "snippet": "program.switchCategoryMark({ to: \"point\" })",
+  "errors": [],
+  "route": "/reference/actions/charts-data/#switchcategorymark"
+}

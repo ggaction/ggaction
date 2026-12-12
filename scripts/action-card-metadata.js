@@ -169,6 +169,7 @@ const explicitLifecycleEditors = Object.freeze({
   highlightMarks: ["removeMarkHighlight"],
   encodePointRadius: ["removePointRadius"],
   encodePathOrder: ["removePathOrder"],
+  switchCategoryMark: ["switchCategoryMark", "removeMark"],
   orderCategories: ["removeCategoryOrder"],
   editEndpointPlot: ["editEndpointPlot"],
   editECDFPlot: ["editECDFPlot"],
@@ -266,7 +267,7 @@ export function authoringRoles(action) {
   if (action.domain === "charts") {
     if (action.name.startsWith("create")) roles.push("H0");
     if (analysisChartNames.has(action.name) || analysisChartEditorNames.has(action.name)) roles.push("H1");
-    if (action.name.startsWith("edit")) roles.push("H3");
+    if (action.name.startsWith("edit") || action.name === "switchCategoryMark") roles.push("H3");
   } else if (action.domain === "composition") {
     roles.push(h0CompositionNames.has(action.name) ? "H0" : "H3");
   } else if (action.domain === "statistics") {

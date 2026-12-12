@@ -412,3 +412,4 @@ Use document search with `Ctrl+K`, or filter the alphabetical list by action nam
 | [`reviseData`](./actions/charts-data.md#revisedata) | H3 | user-facing | core |
 | [`selectMarks`](./actions/advanced.md#selectmarks) | H3 | advanced | mark-selection |
 | [`setMarkVisibility`](./actions/advanced.md#setmarkvisibility) | H3 | advanced | mark-selection |
+| [`switchCategoryMark`](./actions/charts-data.md#switchcategorymark) | H3 | user-facing | charts |

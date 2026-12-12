@@ -400,3 +400,4 @@ Use document search with `Ctrl+K`, or filter the alphabetical list by action nam
 | [`reviseData`](../../../reference/actions/charts-data/#revisedata) | H3 | user-facing | core |
 | [`selectMarks`](../../../reference/actions/advanced/#selectmarks) | H3 | advanced | mark-selection |
 | [`setMarkVisibility`](../../../reference/actions/advanced/#setmarkvisibility) | H3 | advanced | mark-selection |
+| [`switchCategoryMark`](../../../reference/actions/charts-data/#switchcategorymark) | H3 | user-facing | charts |

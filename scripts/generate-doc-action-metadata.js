@@ -26,6 +26,7 @@ function operation(name) {
     name === "fitCanvas" ||
     name === "layoutLabels" ||
     name === "layoutSeries" ||
+    name === "switchCategoryMark" ||
     name === "orderCategories" ||
     name === "replaceCompositionChild" ||
     name === "replaceImageResource" ||

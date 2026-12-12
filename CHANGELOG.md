@@ -4,6 +4,9 @@ All notable changes to `ggaction` are recorded in this file.
 
 ## Unreleased
 
+- Add `switchCategoryMark` to the full program for single-layer, guide-free grouped bars and points. It reuses explicit summaries and manages a temporary summary when switching aggregate bars to dots.
+- On summarized dot plots, `orderCategories` now counts source observations and can order by input fields. Ordering by an output field still uses the summarized values.
+
 ## [0.0.29] - 2026-11-08
 
 - Publish the documentation release recorded in the unpublished 0.0.28 candidate below; the runtime is the same as 0.0.27.

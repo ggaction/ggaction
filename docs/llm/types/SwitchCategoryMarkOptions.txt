@@ -1,0 +1,7 @@
+export type SwitchCategoryMarkOptions = {
+  target?: string;
+  fill?: FillPaint;
+} & (
+  | { to: "point"; radius?: number }
+  | { to: "bar"; radius?: never }
+);

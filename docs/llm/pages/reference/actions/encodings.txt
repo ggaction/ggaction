@@ -1117,7 +1117,9 @@ orderCategories({ target?, channel, by, direction? })
 Assign explicit or computed semantic order to a nominal/ordinal Cartesian x/y or
 Polar theta position. Omitted explicit values and computed ties preserve source
 first-appearance order. The scale, connected marks, axis, and selection-item
-order are updated together. [Category ordering](../../../../api/position/category-ordering/)
+order are updated together. On summarized dot plots, counts and input-field
+aggregates use the observations, while ordering by a displayed output field
+uses the summary. [Category ordering](../../../../api/position/category-ordering/)
 
 ## `removeCategoryOrder`
 

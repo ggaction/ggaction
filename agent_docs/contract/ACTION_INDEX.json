@@ -5314,6 +5314,24 @@
       }
     },
     {
+      "name": "switchCategoryMark",
+      "layer": "user-facing",
+      "domain": "charts",
+      "status": "implemented",
+      "lifecycle": "Mutable resource",
+      "update": "Switch a grouped layer between bars and points with the same summary and ordering",
+      "audit": "Complete",
+      "coverage": {
+        "contract": "complete",
+        "effects": "complete",
+        "tests": "complete"
+      },
+      "contract": {
+        "file": "agent_docs/contract/current/BASIC_CHARTS.md",
+        "anchor": "switchcategorymark"
+      }
+    },
+    {
       "name": "createBarPlot",
       "layer": "user-facing",
       "domain": "charts",

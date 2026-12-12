@@ -87,9 +87,13 @@ function normalizeOrientation(value, operation) {
   return orientation;
 }
 
+export function supportsEndpointSummary(value) {
+  return SUMMARY_OPERATIONS.includes(value);
+}
+
 function normalizeSummary(value, operation) {
   if (value === undefined || value === false) return false;
-  if (!SUMMARY_OPERATIONS.includes(value)) {
+  if (!supportsEndpointSummary(value)) {
     throw new Error(`${operation} summary must be false or ${SUMMARY_OPERATIONS.join(", ")}.`);
   }
   return value;

@@ -255,6 +255,14 @@ Required options are `x` and `y`. Position option objects select vertical,
 horizontal, aggregate, or ranged geometry. `color.layout` owns grouped,
 stacked, normalized-fill, overlay, and diverging arrangements.
 
+To show one point per group, call `program.switchCategoryMark({ to: "point" })`
+on a single guide-free layer with a nominal X group and a linear Y measure.
+The action carries over the bar's aggregate or reuses a supplied summary.
+Call `switchCategoryMark({ to: "bar" })` on the result to switch back.
+The [working example](https://github.com/ggaction/ggaction/tree/f2cb783be3032051cb2d259862fdc3870525b6ca/examples/switch-category-mark)
+shows how the category order follows a later change of measure.
+This action requires the full program.
+
 Use `{ lower, upper }` on one axis for raw interval bars. The opposite axis
 may be categorical, temporal, or numeric. Bounds remain per-row values: no mean, sum,
 or stacking is introduced. Do not combine a range with `field`, `aggregate`,
