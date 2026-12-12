@@ -212,16 +212,17 @@ export async function buildDocSearchIndex() {
     const sections = sourceSections(source);
     const pageSummary = pageMetadata[page.url]?.description ??
       frontMatter(source, "description") ?? cleanText(sections[0].body.join("\n"));
+    const taskAliases = aliases(page.url);
     entries.push({
       pageTitle: page.title,
       url: page.url,
       kind: searchKind(page.url),
-      taskAliases: aliases(page.url),
+      ...(taskAliases.length ? { taskAliases } : {}),
       summary: summary(pageSummary),
       keywords: [
         page.title,
         ...chartKeywords(chartMetadata.get(page.url)),
-        ...aliases(page.url),
+        ...taskAliases,
         ...technicalKeywords(source)
       ]
     });

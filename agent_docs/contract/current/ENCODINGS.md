@@ -995,6 +995,9 @@ encodeX2(options: RulePositionAssignment | AreaSecondaryXAssignment): ChartProgr
   theta에서도 weighted Arc의 각 category weight와 기존 color/shape/dash 배정을 보존하며 path vertex·drawing order는 바꾸지 않는다.
   Source row와 semantic scale domain은 바꾸지 않고 resolved scale domain, 모든 compatible scale consumer의 mark
   geometry, connected axis와 selection item order를 한 action에서 rematerialize한다.
+- `createDotPlot`의 집계점은 count와 원본 열의 통계를 현재 관측치로 정렬한다. 출력 집계 열은 점 데이터로
+  정렬한다. 직접 만든 summary에는 점 전용 owner가 없으므로 기존처럼 해당 표의 행을 정렬한다.
+  Evidence: `test/unit/actions/charts/switch-category-mark.test.js`.
 - Scale authority: semantic scale domain은 `"auto"`여야 한다. Existing explicit domain과 category-order
   assignment를 동시에 두어 precedence를 추측하지 않는다.
 - Shared scales: 같은 dataset/field를 읽는 consumer만 assignment를 공유할 수 있다. Facet shared policy는 base

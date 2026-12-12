@@ -559,6 +559,14 @@ export function buildActionRelationshipPrograms() {
       .createPiePlot({ category: "category", radius: { field: "amount", aggregate: "sum" }, guides: false }),
     chart().createCanvas().createData({ values: [{ stage: "A", role: "delta", value: 3 }] }).createWaterfallPlot({ x: "stage", role: "role", value: "value", guides: false }).editWaterfallPlot({ connectors: false }),
     chart().createCanvas().createData({ values: [{ x: "A", low: 1, high: 8, open: 3, close: 6 }] }).createOHLCPlot({ x: "x", low: "low", high: "high", open: "open", close: "close", guides: false }).editOHLCPlot({ labels: {} }),
+    chart().createCanvas().createData({ values: [{ team: "A", score: 2 }, { team: "B", score: 3 }] })
+      .createSummaryData({ id: "scores", groupBy: ["team"], aggregates: [{ field: "score", op: "sum", as: "total" }] })
+      .createBarPlot({ x: "team", y: "total", guides: false })
+      .orderCategories({ channel: "x", values: ["B", "A"] })
+      .switchCategoryMark({ to: "point" }).switchCategoryMark({ to: "bar" }),
+    chart().createCanvas().createData({ values: [{ team: "A", score: 1 }, { team: "A", score: 3 }] })
+      .createBarPlot({ x: "team", y: "score", guides: false })
+      .switchCategoryMark({ to: "point", radius: 5 }).switchCategoryMark({ to: "bar" }),
     ...selectionLifecyclePrograms(),
     ...focusedScaleEditorPrograms(),
     ...atomicEncodingPrograms(),

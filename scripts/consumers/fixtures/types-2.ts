@@ -623,6 +623,14 @@ import {
     basicChart().removePointRadius();
     // @ts-expect-error Basic does not add Rule editing.
     basicChart().editRuleMark({ opacity: 0.5 });
+    program.switchCategoryMark({ to: "point", radius: 5, fill: "red" })
+      .switchCategoryMark({ target: "teams", to: "bar" });
+    // @ts-expect-error A bar has no point radius.
+    program.switchCategoryMark({ to: "bar", radius: 5 });
+    // @ts-expect-error The switch only accepts grouped bars and points.
+    program.switchCategoryMark({ to: "line" });
+    // @ts-expect-error The grouped summary action requires the full program.
+    basicChart().switchCategoryMark({ to: "point" });
     program.createBarPlot({ x: "category", y: "y", bar: { stroke: false } });
     program.createHistogram({ field: "x", bar: { stroke: false } });
     basicChart().createPointMark({ stroke: false });

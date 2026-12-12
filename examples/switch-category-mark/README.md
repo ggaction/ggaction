@@ -1,11 +1,22 @@
 # Switch the mark on a grouped summary
 
-Import the example module once to install the action on the full program.
+The full program includes this action. For aggregate bars, the point
+plot manages its own summary and releases it on the return to bars.
+A summary created explicitly remains available in both views.
 Run the following from this directory using Node in ES module mode.
 
 ```js
 import { chart } from "ggaction";
-import "./switch.js";
+
+const raw = chart().createCanvas()
+  .createData({
+    values: [{ team: "A", score: 3 }, { team: "A", score: 7 }, { team: "B", score: 8 }]
+  })
+  .createBarPlot({ x: "team", y: { field: "score", aggregate: "mean" }, guides: false })
+  .orderCategories({ channel: "x", by: { field: "score", aggregate: "sum" } });
+const dots = raw.switchCategoryMark({ to: "point" });
+const restored = dots.switchCategoryMark({ to: "bar" });
+console.log(dots.resolvedScales.x.domain, restored.semanticSpec.datasets.length);
 
 const bars = chart().createCanvas()
   .createData({
@@ -29,7 +40,10 @@ const back = means.switchCategoryMark({ to: "bar" });
 console.log(points.resolvedScales.x.domain, back.resolvedScales.x.domain);
 ```
 
-The ascending order changes from B, A to A, B because team A's total is
+The first chart displays means and keeps team B first by total score.
+Only the original dataset remains after the switch back to bars.
+
+In the second chart, the ascending order changes from B, A to A, B because team A's total is
 10 and its mean is 5. Both charts use the same group key. The action
 rebuilds the mark with default styling, optionally applying a supplied
 fill or point radius. It expects one guide-free layer with a nominal x
@@ -37,5 +51,5 @@ group and a linear y summary. Use this example on plots with default
 position settings. Custom styles, annotations and other plot options
 are outside its scope.
 
-See `test/unit/core/category-mark-extension.test.js` for repeated switches
+See `test/unit/actions/charts/switch-category-mark.test.js` for repeated switches
 across a filter revision and checks of the materialized graphics.

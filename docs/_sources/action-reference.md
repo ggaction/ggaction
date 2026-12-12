@@ -125,6 +125,7 @@ interface ChartProgramActions {
   createRadarPlot(options: CreateRadarPlotOptions): ChartProgram;
   createRugPlot(options: CreateRugPlotOptions): ChartProgram;
   createStripPlot(options: CreateStripPlotOptions): ChartProgram;
+  switchCategoryMark(options: SwitchCategoryMarkOptions): ChartProgram;
   createBarPlot(options: CreateBarPlotOptions): ChartProgram;
   createHistogram(options: CreateHistogramOptions): ChartProgram;
   createHeatmap(options: CreateHeatmapOptions): ChartProgram;
@@ -1122,6 +1123,32 @@ Their orientation defaults to vertical (or follows the range channel); use
 5 pixels and accepts `width: { pixels }`, with overlay layout only. Numeric bars
 extend to zero unless explicit lower/upper bounds are supplied.
 Category-first child calls infer the ordinary single-field measure's mean in either orientation; temporal categories are supported on both axes.
+[Basic Charts](../api/basic-charts.md#createbarplot)
+
+### `switchCategoryMark`
+
+```javascript
+switchCategoryMark({ target?, to, fill?, radius? })
+```
+
+Switch between bars and one point per category. Use the full program with
+one guide-free layer, nominal X, linear Y and no extra encoding channels.
+Omit `target` to infer the only layer. Choose the other type with
+`to: "bar"` or `to: "point"`.
+
+For bars aggregating source rows with sum, mean, median, min or max, the
+point view uses a vertical `createDotPlot` with that statistic. It owns the
+temporary summary. Switching back restores the current source and measure
+and removes the owned summary. Keep its generated dataset ID available.
+An existing one-group summary created separately with `createSummaryData`
+stays bound in both views. The action preserves layer, coordinate and
+scale IDs and reapplies the category order. Sort by an input field if you
+intend to switch back. Ordering by a dot-only output field prevents that
+switch. Stacks, mark filters and incomplete source rows are outside this scope. The X scale changes between band and point. Y uses nice bounds
+for bars and raw bounds for points. The new mark gets fresh styling.
+Specify `fill` to override the default. Points use full opacity and a positive
+finite `radius` in logical pixels (default 4). Bars have no stroke and reject
+a radius. Unsupported layers and invalid options leave the input unchanged.
 [Basic Charts](../api/basic-charts.md#createbarplot)
 
 ### `createHistogram`
@@ -2257,7 +2284,9 @@ orderCategories({ target?, channel, by, direction? })
 Assign explicit or computed semantic order to a nominal/ordinal Cartesian x/y or
 Polar theta position. Omitted explicit values and computed ties preserve source
 first-appearance order. The scale, connected marks, axis, and selection-item
-order are updated together. [Category ordering](../api/position/category-ordering.md)
+order are updated together. On summarized dot plots, counts and input-field
+aggregates use the observations, while ordering by a displayed output field
+uses the summary. [Category ordering](../api/position/category-ordering.md)
 
 ### `removeCategoryOrder`
 

@@ -1,3 +1,4 @@
+import { categoryOrderDataset } from "../../selectors/datasets.js";
 import { resolveCategoryOrderAssignment } from "../../materialization/categoryOrder.js";
 import { closedAction } from "../../core/action.js";
 
@@ -47,7 +48,7 @@ export const orderCategories = /* @__PURE__ */ closedAction(
   function (args = {}) {
     const { layer, encoding, dataset } = resolveCategoryOrderAssignment(this, args, "orderCategories");
     const order = normalizeCategoryOrder(args);
-    resolveCategoryOrder(dataset.values, encoding.field, order);
+    resolveCategoryOrder(categoryOrderDataset(this, layer, dataset, order).values, encoding.field, order);
     const edited = this.editSemantic({
       property: `layer[${layer.id}].encoding.${args.channel}.categoryOrder`,
       value: order

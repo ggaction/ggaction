@@ -426,6 +426,10 @@
       "path order",
       "line sorting"
     ],
+    "CategoryMark": [
+      "category mark",
+      "switch between bars and points"
+    ],
     "Categories": [
       "category order",
       "ordinal sorting"
@@ -1554,6 +1558,9 @@
     "editGraphics": {
       "target": "graphic-1",
       "remove": true
+    },
+    "switchCategoryMark": {
+      "to": "point"
     },
     "orderCategories": {
       "channel": "x",
