@@ -12,6 +12,7 @@ import {
       type BinDataOptions,
       type EditBin2DDataOptions,
       type CreateBarPlotOptions,
+      type SwitchCategoryMarkOptions,
       type CreateHeatmapOptions,
       type CreateHistogramOptions,
       type CreateLinePlotOptions,
@@ -623,7 +624,8 @@ import {
     basicChart().removePointRadius();
     // @ts-expect-error Basic does not add Rule editing.
     basicChart().editRuleMark({ opacity: 0.5 });
-    program.switchCategoryMark({ to: "point", radius: 5, fill: "red" })
+    const markSwitch: SwitchCategoryMarkOptions = { to: "point", radius: 5, fill: "red" };
+    program.switchCategoryMark(markSwitch)
       .switchCategoryMark({ target: "teams", to: "bar" });
     // @ts-expect-error A bar has no point radius.
     program.switchCategoryMark({ to: "bar", radius: 5 });
