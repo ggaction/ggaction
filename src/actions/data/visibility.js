@@ -7,7 +7,7 @@ import { resolveLegendBlock } from "../../materialization/legendTargets.js";
 import { validateVisibilityBinding } from "../../materialization/markVisibility.js";
 import { assertIndependentOverlayGeometry } from "../../grammar/overlay.js";
 import { applyLayerDataRematerialization } from "../../materialization/dependencies.js";
-import { findMarkVisibilityDataset, unfilteredMarkDataset, hasDataset } from "../../selectors/datasets.js";
+import { findMarkVisibilityDataset, unfilteredMarkDataset, nextGeneratedDatasetId } from "../../selectors/datasets.js";
 import { requireLayer, resolveEligibleLayer } from "../../selectors/layers.js";
 
 export function preserveMarkVisibility(program, target, operation) {
@@ -21,9 +21,7 @@ export function preserveMarkVisibility(program, target, operation) {
 function installMarkVisibility(program, target, visibility) {
   const layer = requireLayer(program, target);
   validateVisibilityBinding(layer, visibility);
-  const base = `${target}VisibleData`;
-  let id = base, index = 2;
-  while (hasDataset(program, id)) id = `${base}${index++}`;
+  const id = nextGeneratedDatasetId(program, `${target}VisibleData`);
   const { items } = resolveMarkVisibilitySelection(program, target, visibility);
   const boundaries = retainedHistogramBoundaries(layer, items);
   const originalBin = layer.mark?.type === "bar" ? layer.encoding?.x?.bin : undefined;

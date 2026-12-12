@@ -1,4 +1,4 @@
-import { findDataset, hasDataset } from "../../selectors/datasets.js";
+import { findDataset, nextGeneratedDatasetId } from "../../selectors/datasets.js";
 import { markFilterSourceIndices } from "../../materialization/selection/rows.js";
 import { findRaincloudParent } from "../../selectors/raincloud.js";
 import { normalizeMarkSelector, selectMarkItemKeys } from "../../grammar/markSelection.js";
@@ -41,9 +41,7 @@ export function filterRaincloud(program, args, owner, selectorOptions) {
   const source = previous?.source ?? owner.source;
   // Validate against observations before changing any owner or resource.
   deriveRaincloudFilteredRows(findDataset(program, source).values, selectors);
-  const base = `${owner.id}FilteredData`;
-  let id = base;
-  for (let revision = 2; hasDataset(program, id); revision += 1) id = `${base}${revision}`;
+  const id = nextGeneratedDatasetId(program, `${owner.id}FilteredData`);
   let next = program.createDerivedData({ id, source,
     transform: [normalizeMarkFilterTransform(owner.id, selectors)] })
     .materializeMarkFilteredData({ id });

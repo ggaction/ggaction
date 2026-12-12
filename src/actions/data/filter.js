@@ -32,7 +32,7 @@ import {
   applyLayerEmptyDataView
 } from "../../materialization/dependencies.js";
 import {
-  hasDataset,
+  nextGeneratedDatasetId,
   findDataset,
   resolveDatasetReference,
   requireLayer,
@@ -239,14 +239,6 @@ function removeActiveMarkFilter(program, layer, owner) {
   return applyLayerDataRematerialization(next, layer.id);
 }
 
-function nextMarkFilterDatasetId(program, layerId) {
-  const base = `${layerId}FilteredData`;
-  if (!hasDataset(program, base)) return base;
-  let revision = 2;
-  while (hasDataset(program, `${base}${revision}`)) revision += 1;
-  return `${base}${revision}`;
-}
-
 function sameSelector(left, right) {
   return JSON.stringify(left) === JSON.stringify(right);
 }
@@ -343,7 +335,7 @@ export const filterMarks = /* @__PURE__ */ closedAction(
       baseLayer.encoding?.x?.bin !== undefined
       ? baseLayer.encoding.x.bin
       : undefined;
-    const derivedId = nextMarkFilterDatasetId(next, layer.id);
+    const derivedId = nextGeneratedDatasetId(next, `${layer.id}FilteredData`);
     next = next
       .createDerivedData({
         id: derivedId,

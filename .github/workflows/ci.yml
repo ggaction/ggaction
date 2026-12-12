@@ -318,7 +318,8 @@ jobs:
           retention-days: 7
 
   documentation:
-    runs-on: ubuntu-latest
+    # The pinned Ruby 3.2.6 build is unavailable on Ubuntu 26.04.
+    runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
       - name: Check out repository

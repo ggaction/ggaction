@@ -226,6 +226,12 @@ Use the [primitive extension API](./primitives.md) to express semantic and
 graphical changes. A semantic edit never materializes graphics automatically;
 the enclosing action must invoke every required graphical operation.
 
+The [category mark example](https://github.com/ggaction/ggaction/tree/{{ site.data.provenance.exampleSourceRef }}/examples/extension-category-mark)
+registers an optional action that switches a grouped summary between bars
+and points. It reuses the summary, updates the position scales, builds the
+new graphics and reapplies the category order. The example uses a single
+guide-free layer with a nominal x group and a linear y measure.
+
 ## Installed guide
 
 The installed package includes `node_modules/ggaction/knowledge/extension-authoring.md`.

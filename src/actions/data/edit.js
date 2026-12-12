@@ -17,7 +17,7 @@ import {
 } from "../../grammar/transforms.js";
 import {
   findDataset,
-  hasDataset
+  nextGeneratedDatasetId
 } from "../../selectors/datasets.js";
 import { withLogicalDataReplacements, withLogicalDataReplacementsStages } from
   "../../materialization/revisionIdentity.js";
@@ -214,13 +214,9 @@ function ownerForCurrent(program, dataset) {
 }
 
 function nextRevisionId(program, owner, role, reserved, occupied) {
-  let revision = 1;
-  const prefix = `${owner}${role}Revision`;
-  while (
-    (occupied === undefined ? hasDataset(program, `${prefix}${revision}`) : occupied.has(`${prefix}${revision}`)) ||
-    reserved.has(`${prefix}${revision}`)
-  ) revision += 1;
-  const id = `${prefix}${revision}`;
+  const id = nextGeneratedDatasetId(program, `${owner}${role}Revision`, {
+    numbered: true, reserved, occupied
+  });
   reserved.add(id);
   return id;
 }

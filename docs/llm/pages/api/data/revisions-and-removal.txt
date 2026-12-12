@@ -143,7 +143,9 @@ const descending = ordered.editSortedData({
 
 An edit must change the requested transform or source. A semantic no-op throws
 before creating a revision. Successful revisions use deterministic IDs of the
-form `<owner><Role>Revision<n>`. Earlier `ChartProgram` values remain unchanged.
+form `<owner><Role>Revision<n>`. Generated IDs skip existing datasets, names
+reserved by other revisions in the same edit, and logical names that still
+identify a dataset after an edit. Earlier `ChartProgram` values remain unchanged.
 The returned program keeps the previous current dataset unless it pointed at the
 edited current revision, in which case it moves to the new revision.
 

@@ -128,7 +128,10 @@ Filter existing final mark items without changing the source dataset.
 `filterMarks` uses the same selector grammar as `selectMarks`, infers the current
 mark when possible, creates a namespaced immutable dataset such as
 `pointsFilteredData`, rebinds only that mark, and rematerializes its scales,
-graphics, and connected guides.
+graphics, and connected guides. If the generated name is already in use,
+the filter tries `pointsFilteredData2`, `pointsFilteredData3`, and so on.
+A logical dataset name stays in use even when an edit moves its data to a
+[new revision](../../../../api/data/revisions-and-removal/).
 
 Graph plots default to an induced view: select node items and retain each original edge
 whose two endpoints are visible. The stored graph and layout remain unchanged,
