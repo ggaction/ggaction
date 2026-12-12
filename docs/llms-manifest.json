@@ -3,9 +3,9 @@
   "packageVersion": "0.0.29",
   "sourceStatus": "checked-out-repository-documentation",
   "provenance": {
-    "status": "published-release",
-    "contractId": "sha256:ae5ac74e63209bcc76d3b2bf2525b4d3429014b62c0bc4c86656365a2109172b",
-    "sourceCommit": "fb9898a87add5d02264f7ef0facd07bce8361bc4",
+    "status": "development",
+    "contractId": "sha256:b0d6a422add8f608c0d2102a0b7568cef0ecf13d30611a8b096df85d6418bfb1",
+    "sourceCommit": "dbe82b39659424273c17561ed7d7aa8b45a2d2fd",
     "baseline": {
       "tag": "v0.0.13",
       "commit": "6115fdd286303fc77e60a92fa3baf634cb282b8c",
@@ -69,7 +69,7 @@
         "related"
       ],
       "bytes": 12058,
-      "sha256": "adde491e0934073f0b012c4a36bb00aefb0aeb04f5c4da144dcb0ea8d84c13f3"
+      "sha256": "68425465051936b94934848144fb1e0640cb1364b0abf1dea93896ff8d0829cd"
     },
     {
       "order": 4,
@@ -914,8 +914,8 @@
         "set-mark-visibility",
         "related"
       ],
-      "bytes": 11772,
-      "sha256": "815b72d50cec260a5932e143bf29ebf828b9fae272920a247ff238a3b612869e"
+      "bytes": 12012,
+      "sha256": "217d99a6af943c9919aed5d59ca014ced0849a60c8dbabb50c65d01f82a0ca69"
     },
     {
       "order": 56,
@@ -2368,8 +2368,8 @@
         "removemarkvisibility",
         "related"
       ],
-      "bytes": 273603,
-      "sha256": "091915dba16b5c7d3187fe22359451b29564869ff7d02032b0cbf69fd8a63530"
+      "bytes": 274575,
+      "sha256": "2063c2b5c4f12b517d593fd9d9272d7e5b4490d8b2ce46c131351e40aaff1100"
     },
     {
       "order": 128,
@@ -2447,8 +2447,8 @@
         "edittableplot",
         "related"
       ],
-      "bytes": 168535,
-      "sha256": "2077bcb83d80ee89bba3de77038c03c561304cb51580ec6815505adb44a88b80"
+      "bytes": 168979,
+      "sha256": "b9be4ec58d597e54605d2cdd29d84bce7c12758f3cae4f7d86b0a4fdb41c8aa3"
     },
     {
       "order": 129,
@@ -2499,8 +2499,8 @@
         "encodechannels",
         "related"
       ],
-      "bytes": 84397,
-      "sha256": "03d7bf66b63798cb149bf591f6cb96ac82ac4cfccc1bf157eb8438cf44595906"
+      "bytes": 84421,
+      "sha256": "f1179eb93a35b4fbb71f6e20f77e7d1dc5441ade88ae6d4e208e8ca25d489c3f"
     },
     {
       "order": 130,
@@ -2561,8 +2561,8 @@
         "semantic-resources-and-regression-layers",
         "related"
       ],
-      "bytes": 94470,
-      "sha256": "e6f2f25b1476d85f71985e25489a20373d27bbc0a51e9f70dd4cb47a6407a57a"
+      "bytes": 94722,
+      "sha256": "4b6368c3ef0384a9c0ab74790e6d6ce9b91ac4a861d3cfbf3ceaa5216b19fd0b"
     },
     {
       "order": 131,
@@ -2659,8 +2659,8 @@
         "focused-legend-edits",
         "related"
       ],
-      "bytes": 157020,
-      "sha256": "6adafd803d4d42097aff4b0a1f3a08353ec13fd254a6e5786df0d988f1cae2a7"
+      "bytes": 157044,
+      "sha256": "8f1abe9793aed6f4e043ae6b1a0f00d8bdcccccae200a4b827aa971cb8bc24dd"
     },
     {
       "order": 132,
@@ -2686,8 +2686,8 @@
         "directional-grids",
         "related"
       ],
-      "bytes": 16856,
-      "sha256": "c787ee28f094af38ffea937212c06b71d298bdafc97377504ea2b665a85895da"
+      "bytes": 16892,
+      "sha256": "2309cdaf3e7680b72a99f5b103e84d6478fe1e22a176456f88847c073035eafe"
     },
     {
       "order": 133,
@@ -3716,7 +3716,7 @@
         "store-fully-materialized-paths-in-columns"
       ],
       "bytes": 26367,
-      "sha256": "cf9381c8bcbb853abae9df2d8345c3d822f633d93bf954a536eaa3cf204b1478"
+      "sha256": "3f322a3aaea31ea333f8e9b80195ac91e6a1363f48de26786361ff7485abb6a1"
     },
     {
       "order": 138,
@@ -3778,8 +3778,8 @@
         "edit-sorted-data",
         "removedata-id"
       ],
-      "bytes": 10110,
-      "sha256": "a7d86798f00ea156e0652335bf378b9051c42724b124d3b8906a68755f843bab"
+      "bytes": 10263,
+      "sha256": "fbe765095559c7ec4aaa2ae9d46a5fa34c013412044747e921ef599aabd18f01"
     },
     {
       "order": 142,
@@ -4059,8 +4059,8 @@
         "migration-from-v0026",
         "migration-from-v0013"
       ],
-      "bytes": 5629,
-      "sha256": "07e0e08a8fead058d8c8a7d9852ff6533909c442170c2cbeac63576f263cdeb0"
+      "bytes": 5623,
+      "sha256": "74b2bc2d9ce4bf968f9d3387efd96f6cf19a2d436c129743a54084f129f8630f"
     },
     {
       "order": 159,
