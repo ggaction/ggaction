@@ -7,15 +7,15 @@ acceleration by Origin. `createErrorBar()` infers the encoded point layer,
 derives one mean and two-sided 95% Student-t confidence interval per group,
 then creates concrete vertical rules and fixed-width caps. The source rows remain immutable.
 The repository contains a
-[runnable browser example](https://github.com/ggaction/ggaction/tree/0b04b8acbaa5499ca2fa952f71afb58de12a41c8/examples/cars-error-bar)
-and its [complete program](https://github.com/ggaction/ggaction/blob/0b04b8acbaa5499ca2fa952f71afb58de12a41c8/examples/cars-error-bar/program.js).
+[runnable browser example](https://github.com/ggaction/ggaction/tree/f2cb783be3032051cb2d259862fdc3870525b6ca/examples/cars-error-bar)
+and its [complete program](https://github.com/ggaction/ggaction/blob/f2cb783be3032051cb2d259862fdc3870525b6ca/examples/cars-error-bar/program.js).
 
 Start with the Vite project from [Getting Started](../../../getting-started/), then
 place the tutorial dataset in Vite's public directory:
 
 ```bash
 mkdir -p public
-curl --fail --location https://raw.githubusercontent.com/ggaction/ggaction/0b04b8acbaa5499ca2fa952f71afb58de12a41c8/data/cars.json --output public/cars.json
+curl --fail --location https://raw.githubusercontent.com/ggaction/ggaction/f2cb783be3032051cb2d259862fdc3870525b6ca/data/cars.json --output public/cars.json
 ```
 
 ## Complete program

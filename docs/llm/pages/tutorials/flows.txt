@@ -224,7 +224,7 @@ For feedback, select `method: "cyclic"`. All edges remain represented, including
 self-loops when the flow graph explicitly enables them. Outside lanes are part
 of the stored bounds, so fitting and clipping include their full extent.
 
-The [shared example source](https://github.com/ggaction/ggaction/blob/0b04b8acbaa5499ca2fa952f71afb58de12a41c8/examples/flow-layouts/program.js)
+The [shared example source](https://github.com/ggaction/ggaction/blob/f2cb783be3032051cb2d259862fdc3870525b6ca/examples/flow-layouts/program.js)
 also demonstrates vertical flow and typed per-item colors, and draws the small
 figures on this page.
 See [Flow Data and Sankey Layouts](../../../api/flows/) for exact options, selection

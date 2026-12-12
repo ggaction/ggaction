@@ -264,6 +264,7 @@ interface ChartProgramActions {
   createRaincloudPlot(options: TargetedOptions<CreateRaincloudPlotOptions>): ChartProgram;
   editRaincloudPlot(options: TargetedOptions<EditRaincloudPlotOptions>): ChartProgram;
   createAreaPlot(options: TargetedOptions<CreateAreaPlotOptions>): ChartProgram;
+  switchCategoryMark(options: TargetedOptions<SwitchCategoryMarkOptions>): ChartProgram;
   createBarPlot(options: TargetedOptions<CreateBarPlotOptions>): ChartProgram;
   createHistogram(options: TargetedOptions<CreateHistogramOptions>): ChartProgram;
   createPiePlot(options: TargetedOptions<CreatePiePlotOptions>): ChartProgram;
@@ -13135,6 +13136,22 @@ export interface SummaryDataOptions {
 ```
 
 Related types: [`SummaryAggregateOptions`](../../../reference/types/#type-summaryaggregateoptions) · [`StatisticalWeight`](../../../reference/types/#type-statisticalweight).
+
+### `SwitchCategoryMarkOptions` {#type-switchcategorymarkoptions}
+
+ Expand SwitchCategoryMarkOptions
+
+```typescript
+export type SwitchCategoryMarkOptions = {
+  target?: string;
+  fill?: FillPaint;
+} & (
+  | { to: "point"; radius?: number }
+  | { to: "bar"; radius?: never }
+);
+```
+
+Related types: [`FillPaint`](../../../reference/types/#type-fillpaint).
 
 ### `TableBandPaint` {#type-tablebandpaint}
 

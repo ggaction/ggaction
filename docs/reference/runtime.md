@@ -205,6 +205,7 @@ export type {
   CreateGuidesOptions,
   CreateGridOptions,
   CreateBarPlotOptions,
+  SwitchCategoryMarkOptions,
   BarRangePositionChannel,
   CreateHeatmapOptions,
   CreateHistogramOptions,

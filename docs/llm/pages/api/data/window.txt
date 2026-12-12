@@ -126,5 +126,5 @@ instead of replacing or rebinding consumers.
 ## Related
 
 [Data overview](../../../../api/data/) · [Source and derived data](../../../../api/data/source-and-derived/) ·
-[Runnable airline-passenger example](https://github.com/ggaction/ggaction/blob/0b04b8acbaa5499ca2fa952f71afb58de12a41c8/examples/airline-passenger-moving-windows/program.js) ·
+[Runnable airline-passenger example](https://github.com/ggaction/ggaction/blob/f2cb783be3032051cb2d259862fdc3870525b6ca/examples/airline-passenger-moving-windows/program.js) ·
 [Action reference](../../../../reference/actions/)

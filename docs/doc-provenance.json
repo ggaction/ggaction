@@ -2,16 +2,16 @@
   "schemaVersion": 1,
   "status": "development",
   "packageVersion": "0.0.29",
-  "contractId": "sha256:b0d6a422add8f608c0d2102a0b7568cef0ecf13d30611a8b096df85d6418bfb1",
-  "sourceCommit": "dbe82b39659424273c17561ed7d7aa8b45a2d2fd",
-  "sourceRef": "dbe82b39659424273c17561ed7d7aa8b45a2d2fd",
-  "exampleSourceRef": "0b04b8acbaa5499ca2fa952f71afb58de12a41c8",
+  "contractId": "sha256:966a40a9357bb43f758ece69cc944b0f6803de5ae63913119531aa7084ea216a",
+  "sourceCommit": "18dfd84b75c82ffa9d3291a5d749aacb010000e4",
+  "sourceRef": "18dfd84b75c82ffa9d3291a5d749aacb010000e4",
+  "exampleSourceRef": "f2cb783be3032051cb2d259862fdc3870525b6ca",
   "baseline": {
     "tag": "v0.0.13",
     "commit": "6115fdd286303fc77e60a92fa3baf634cb282b8c",
     "actionCount": 234
   },
-  "actionCount": 380,
+  "actionCount": 381,
   "actionAvailability": {
     "createCanvas": {
       "availableBy": "v0.0.13"
@@ -900,6 +900,10 @@
     },
     "createAreaPlot": {
       "availableBy": "v0.0.13"
+    },
+    "switchCategoryMark": {
+      "introducedAfter": "v0.0.13",
+      "status": "development"
     },
     "createBarPlot": {
       "availableBy": "v0.0.13"

@@ -3884,6 +3884,59 @@ child-ID filters remain display-only. Parent filters support replace, compose,
 and removal, and require observations suitable for the enabled statistics.
 
 
+## `switchCategoryMark`
+
+**API layer:** user-facing. **Authoring roles:** H3.
+
+**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+
+```typescript
+switchCategoryMark(options: TargetedOptions<SwitchCategoryMarkOptions>): ChartProgram;
+```
+
+Named option contracts: [`TargetedOptions`](./../types.md#type-targetedoptions) · [`SwitchCategoryMarkOptions`](./../types.md#type-switchcategorymarkoptions).
+
+<details markdown="1">
+<summary>Declared options</summary>
+
+Generated from the current TypeScript declaration. Union branches can require different combinations; optional does not mean every combination is valid.
+
+| Option | Presence | Type |
+| --- | --- | --- |
+| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `fill` | Optional / branch-dependent | `FillPaint \| undefined` |
+| `to` | Required | `"bar" \| "point"` |
+| `radius` | Optional / branch-dependent | `number \| undefined` |
+
+</details>
+
+The following call patterns are abbreviated examples; the declaration above owns the complete option set.
+
+```javascript
+switchCategoryMark({ target?, to, fill?, radius? })
+```
+
+Switch between bars and one point per category. Use the full program with
+one guide-free layer, nominal X, linear Y and no extra encoding channels.
+Omit `target` to infer the only layer. Choose the other type with
+`to: "bar"` or `to: "point"`.
+
+For bars aggregating source rows with sum, mean, median, min or max, the
+point view uses a vertical `createDotPlot` with that statistic. It owns the
+temporary summary. Switching back restores the current source and measure
+and removes the owned summary. Keep its generated dataset ID available.
+An existing one-group summary created separately with `createSummaryData`
+stays bound in both views. The action preserves layer, coordinate and
+scale IDs and reapplies the category order. Sort by an input field if you
+intend to switch back. Ordering by a dot-only output field prevents that
+switch. Stacks, mark filters and incomplete source rows are outside this scope. The X scale changes between band and point. Y uses nice bounds
+for bars and raw bounds for points. The new mark gets fresh styling.
+Specify `fill` to override the default. Points use full opacity and a positive
+finite `radius` in logical pixels (default 4). Bars have no stroke and reject
+a radius. Unsupported layers and invalid options leave the input unchanged.
+[Basic Charts](../../api/basic-charts.md#createbarplot)
+
+
 ## `createBarPlot`
 
 **API layer:** user-facing. **Authoring roles:** H0.

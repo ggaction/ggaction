@@ -21,6 +21,11 @@ const ordered = program.orderCategories({
 `target` defaults to the current compatible mark, then the unique compatible
 mark. `channel` is required and accepts categorical Cartesian `"x"`/`"y"` and Polar `"theta"` on Arc, Point, or Line marks.
 
+On a summarized dot plot, `by: "count"` counts the input observations in each
+category. A field in the generated summary orders the displayed values.
+For other fields, the ordering uses the source rows. This lets a chart
+show means and remain sorted by totals when switching between bars and points.
+
 Choose exactly one ordering mode:
 
 | Mode | Value | Result |

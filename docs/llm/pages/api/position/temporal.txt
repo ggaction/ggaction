@@ -68,7 +68,7 @@ Primary and secondary endpoints can specify different input units on one scale.
 Domains and tick values are already timestamps and are never parsed again.
 Channel selectors read normalized values; raw-field selectors read original rows.
 
-See the runnable [three-variant example](https://github.com/ggaction/ggaction/tree/0b04b8acbaa5499ca2fa952f71afb58de12a41c8/examples/temporal-input).
+See the runnable [three-variant example](https://github.com/ggaction/ggaction/tree/f2cb783be3032051cb2d259862fdc3870525b6ca/examples/temporal-input).
 
 ## Aggregate line `encodeY(options)`
 

@@ -674,8 +674,8 @@ test("derives a bounded public option inventory without runtime prototype paths"
     "option-path:createData.values[]"), false);
   assert.equal(ledger.requirements.some(requirement => requirement.id ===
     "option-path:createDerivedData.transform[].type"), false);
-  // Graph plot maxItems options (2) and the route update action family (342 more values).
-  assert.equal(ledger.requirements.length, 44237);
+  // The category switch adds one action, 29 paths, 15 path literals and one family literal.
+  assert.equal(ledger.requirements.length, 44283);
   assert.deepEqual(ledger.requirements.filter(requirement =>
     /^(?:option-path:)(?:createTitle|editTitle)\.subtitleLineHeight$/u.test(requirement.id)
   ).map(requirement => requirement.id).sort(), [

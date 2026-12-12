@@ -37,7 +37,8 @@
     "createSummaryData",
     "createPointMark",
     "encodeX",
-    "encodeY"
+    "encodeY",
+    "encodePointRadius"
   ],
   "editableVia": [
     "editEndpointPlot"
