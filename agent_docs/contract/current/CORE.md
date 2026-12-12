@@ -1372,6 +1372,8 @@ See [Text annotation](MARKS.md#createannotation) and `test/unit/annotation-scree
   보고하고 쓰기 전에 중단한다. Recompute는 `dataset.source` DAG의 reachable closure를 semantic dataset 순서 기반
   topological order로 새 immutable revisions에 materialize한다. Cycle, unsupported transform, 잘못된 downstream field,
   non-finite output 또는 visual consumer incompatibility가 하나라도 있으면 원본 state와 trace를 그대로 보존한다.
+- Revision ID를 자동 선택할 때는 현재 dataset ID, 계속 사용 중인 logical owner ID와 같은 계획에서 이미 예약된
+  ID를 모두 건너뛴다. 명시한 ID의 중복 거부 규칙은 유지한다.
 - Output roles: 같은 semantic output role의 일대일 rename만 direct layer encoding, category-order summary,
   weighted theta, Parallel dimension/key, selection selector와 jitter key에 전달한다. Downstream expression/predicate의
   임의 field 문자열은 치환하지 않는다.
@@ -1396,7 +1398,8 @@ See [Text annotation](MARKS.md#createannotation) and `test/unit/annotation-scree
 - ✅ Covered: explicit owner/current target, lazy legacy owner, wrong/source/chart-owned/stale target, complete definition,
   resolved/source injection, same-type enforcement, no-op, deterministic revision IDs, default reject, full DAG recompute,
   sibling preservation, logical-source reuse, direct output-role rename와 원자적 downstream failure.
-- Evidence: `test/unit/actions/data/derived-editing.test.js`, `test/unit/actions/data/bin2d-data.test.js`.
+- Evidence: `test/unit/actions/data/derived-editing.test.js`, `test/unit/actions/data/bin2d-data.test.js`,
+  `test/unit/actions/data/generated-dataset-ids.test.js`.
 
 ## Focused derived-data editor rules
 

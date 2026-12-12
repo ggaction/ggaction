@@ -20,6 +20,19 @@ export function hasDatasetOwner(program, id) {
   return currentOwnerMatches(program, id).length > 0;
 }
 
+// A logical owner keeps its name when its original snapshot is retired.
+// A batch planner may supply the same occupied namespace and pending IDs.
+export function nextGeneratedDatasetId(program, base, { numbered = false, occupied, reserved } = {}) {
+  let index = 1;
+  let id = numbered ? base + index : base;
+  while (reserved?.has(id) ||
+    (occupied ? occupied.has(id) : hasDataset(program, id) || hasDatasetOwner(program, id))) {
+    index += 1;
+    id = base + index;
+  }
+  return id;
+}
+
 export function resolveDatasetReference(program, id, label = "Dataset") {
   const matches = currentOwnerMatches(program, id);
   if (matches.length > 1) {

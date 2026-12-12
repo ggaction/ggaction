@@ -110,7 +110,9 @@ type MarkSelector =
 - Repeated lifecycle: 같은 마지막 selector의 반복은 semantic/graphic idempotent다. 다른 selector를 반복하면
   `mode`가 필요하다. `replace`는 canonical source에서 새 recipe를 시작하고 `compose`는 기존 recipe 결과에
   다음 selector를 순서대로 적용한다. 이전 filtered dataset을 downstream dataset이 참조하면 그 snapshot은
-  보존하고 `${target}FilteredData2`, `3`, …의 첫 빈 revision ID를 사용한다.
+  보존하고 `${target}FilteredData2`, `3`, …의 첫 빈 revision ID를 사용한다. Snapshot이 바뀌어도 logical owner가
+  사용하는 이름은 빈 ID가 아니다. 가시성 필터에도 같은 규칙이 적용된다.
+  근거는 `test/unit/actions/data/generated-dataset-ids.test.js`에 있다.
 - Raincloud parent: an explicit facade ID accepts field/item selectors over raw observations and
   recomputes all enabled components. Comparisons, sets, ranges and grouped ranks use the same
   selector algebra. The recipe is retained across appearance/component edits; explicit source
