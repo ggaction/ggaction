@@ -226,6 +226,19 @@ Use the [primitive extension API](./primitives.md) to express semantic and
 graphical changes. A semantic edit never materializes graphics automatically;
 the enclosing action must invoke every required graphical operation.
 
+## Switch a grouped chart between bars and points
+
+The [category mark example](https://github.com/ggaction/ggaction/tree/{{ site.data.provenance.exampleSourceRef }}/examples/extension-category-mark)
+registers an optional action with the full program. Import its `switch.js` once,
+then call `program.switchCategoryMark({ target: "teams", to: "point", radius: 5 })`.
+Call `switchCategoryMark({ to: "bar" })` on the result to switch back.
+
+The example uses a single guide-free layer with a nominal x group and a
+linear y measure from `createSummaryData`. It reuses the summary, updates the
+position scales, builds the new graphics and reapplies the category order.
+The new plot gets fresh mark styles. Supply `fill` and an optional point
+`radius` when switching. The trace exposes each child action.
+
 ## Installed guide
 
 The installed package includes `node_modules/ggaction/knowledge/extension-authoring.md`.
