@@ -358,7 +358,9 @@ const EXPECTED_DRAW_ORDER = Object.freeze({
     "xAxisLine", "xAxisTicks", "xAxisLabels", "xAxisTitle",
     "yAxisLine", "yAxisTicks", "yAxisLabels", "yAxisTitle",
     "gradientPlotDensityLegend", "gradientPlotDensityLegendLabels",
-    "gradientPlotDensityLegendTitle", "chartTitle", "chartSubtitle"
+    "gradientPlotDensityLegendTitle",
+    "colorLegendSymbols", "colorLegendLabels", "colorLegendTitle",
+    "chartTitle", "chartSubtitle"
   ],
   "gapminder-error-band": [
     "canvas", "horizontalGridLines", "errorBand", "errorBandLowerBoundary",

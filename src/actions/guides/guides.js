@@ -9,6 +9,7 @@ import {
   resolveGuideApplicability
 } from "./applicability.js";
 import { cartesianAxisOwners } from "../../selectors/axes.js";
+import { LEGEND_CHANNELS } from "../../core/vocabulary.js";
 import { findDataset } from "../../selectors/datasets.js";
 import { findUpstreamTransform } from
   "../../materialization/dataProvenance.js";
@@ -155,7 +156,6 @@ function missingGrid(program, grid) {
 // A mark lacks its legend when no legend is drawn for it and one of its
 // legend channels reads a scale no legend shows: two marks coloured by one
 // scale share the legend the first of them drew.
-const LEGEND_SCALE_CHANNELS = Object.freeze(["color", "stroke", "shape", "strokeDash", "size", "opacity", "strokeWidth"]);
 function missingLegendTargets(program, layers) {
   const configs = [
     ...Object.values(program.guideConfigs.legend ?? {}),
@@ -164,7 +164,7 @@ function missingLegendTargets(program, layers) {
   const targets = new Set(configs.map(config => config.target).filter(Boolean));
   const scales = new Set(configs.flatMap(config => config.scales ?? (config.scale === undefined ? [] : [config.scale])));
   return layers.filter(layer => !targets.has(layer.id) && hasInferableLegend(program, [layer]) &&
-    LEGEND_SCALE_CHANNELS.some(channel => layer.encoding?.[channel]?.scale !== undefined &&
+    LEGEND_CHANNELS.some(channel => layer.encoding?.[channel]?.scale !== undefined &&
       !scales.has(layer.encoding[channel].scale)));
 }
 

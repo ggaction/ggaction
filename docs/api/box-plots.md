@@ -72,13 +72,14 @@ createBoxPlot({
 | `box` | `fill`, `opacity`, `stroke`, `strokeWidth`, `cornerRadius`, and stroke details | blue, opaque, `1.5` stroke, square corners |
 | `median` | `stroke`, `strokeWidth`, stroke details, and `width: { pixels }` | dark stroke with width `1.5`; span follows box body |
 | `outlier` | `fill`, `shape`, `radius`, `opacity`, and stroke details | black (`#111111`) diamond, radius `3`, opacity `0.75` |
-| `guides` | `false` or applicable axis/grid/legend options | omitted: no guides; explicit `{}` creates applicable guides |
+| `guides` | `false` or applicable axis/grid/legend options | omitted or `{}`: applicable axes, grid, and a legend for a color field; `false`: none |
 
 `createBoxPlot()` may also establish an incomplete owner first. Compatible
 `encodeX` and `encodeY` calls can follow later; the completed semantic and
 graphical state is the same as supplying both channels at creation time.
-Stored explicit guide options are applied when those deferred positions become
-complete. Omission and `guides: false` preserve the historical no-guide result.
+Stored guide options, or the default guides when `guides` is omitted, are
+applied when those deferred positions become complete; `guides: false` draws
+none, as on every other create facade.
 Completion reuses compatible guides, preserves their titles and styles, and
 creates only missing components. Creating the deferred owner alone does not
 produce a finished chart.

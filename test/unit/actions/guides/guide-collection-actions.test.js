@@ -110,8 +110,12 @@ test("automatic guide creation preserves existing collections and adds a missing
   const xAxis = base.graphicSpec.objects.xAxisLine;
   const grid = base.graphicSpec.objects.horizontalGridLines;
 
-  const program = base
-    .encodeColor({ field: "origin" })
+  // An appended colour brings its legend; once removed, createGuides draws
+  // it again as the one guide missing, shared by the points and their fits.
+  const coloured = base.encodeColor({ field: "origin" });
+  assert.equal(coloured.semanticSpec.guides.legend.color.scale, "color");
+  const program = coloured
+    .removeLegend()
     .editPointMark({ opacity: 0.35 })
     .createRegression()
     .createGuides();
@@ -123,6 +127,7 @@ test("automatic guide creation preserves existing collections and adds a missing
   assert.deepEqual(program.graphicSpec.objects.xAxisLine, xAxis);
   assert.deepEqual(program.graphicSpec.objects.horizontalGridLines, grid);
   assert.equal(program.semanticSpec.guides.legend.color.scale, "color");
+  assert.deepEqual(Object.keys(program.semanticSpec.guides.legend), ["color"]);
   assert.equal(base.semanticSpec.guides.legend, undefined);
 });
 

@@ -129,9 +129,9 @@ values are observed.
 ```
 
 When `strokeWidth` is supplied without a constant stroke, each outline follows
-its materialized fill. A category-color legend is omitted by default because
-the categorical axis already identifies the same field; request
-`guides: { legend: {} }` to show it explicitly.
+its materialized fill. A color field brings its color legend whenever guides
+are on, as on every other mark, even when the categorical axis already names
+the same field; pass `guides: { legend: false }`, as above, to leave it out.
 The `area` style also accepts `lineCap`, `lineJoin`, and `miterLimit` from the
 shared [Mark Style](./appearance/mark-style.md#stroke-caps-joins-and-rounded-rectangles)
 contract.

@@ -718,7 +718,8 @@ config normalization과 rematerialization을 공유한다. Evidence:
 - Lifecycle: aggregate create-only다. 생성 뒤 변경과 제거는 axis, grid와 legend child action이 소유한다.
   Generic `editGuides`는 의도적으로 없으며 aggregate에 별도 edit gap은 없다.
 - 생략한 branch의 자동 추론은 guide 종류와 관계없이 한 규칙을 따른다: chart가 보이지 않는 applicable guide를
-  하나씩 만든다(axis는 channel별 x/y/theta/radius, grid는 방향별, legend는 mark별). 이미 있는 guide는 그대로
+  하나씩 만든다(axis는 channel별 x/y/theta/radius, grid는 방향별, legend는 mark별이며 다른 legend가 이미
+  보여 주는 scale만 쓰는 mark는 그 legend를 공유한다). 이미 있는 guide는 그대로
   두며 다시 만들거나 옵션을 바꾸지 않는다. 그래서 제거된 axis, grid, legend는 모두 인자 없는 `createGuides()`로
   돌아오고(예: `removeXAxis()` 뒤 x axis만 다시 생기고 y axis와 그 편집은 유지), facade가 만든 guide 뒤에 새
   appearance encoding을 추가하면 새 legend만 생긴다. `removeLegend({ suppress: true })`로 제거한 legend는
