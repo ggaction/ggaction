@@ -4,19 +4,18 @@ import path from "node:path";
 
 import { build } from "vite";
 
-// Ceilings for the append-only editing work in progress (measured on Node 24 in
-// CI: 849,751 / 446,764 / 1,068,997 gzip bytes for the full, basic and live
-// entries at the second batch). Release preparation replaces them with the
-// measured maxima.
-export const BROWSER_BUNDLE_GZIP_LIMITS = Object.freeze({
-  ggaction: 865_000,
-  "ggaction/basic": 455_000,
-  "ggaction/svg": 27_461, // Partition path runs: Node20/24 27,461 gzip bytes.
-  "ggaction/graph": 78_097, // Review fixes: Node20/24 78,097 gzip bytes.
-  "ggaction/animation": 365_000,
-  "ggaction/interaction": 147_500,
-  "ggaction/live": 1_085_000
-});
+import { sizeCeilings } from "./size-ceilings.js";
+
+// Gzip ceilings of a minimal production Vite build per entry. They are not
+// written here: each is the size the last release measured (the maximum over
+// Node 20, 22 and 24, recorded in scripts/release-sizes.json) plus the margin
+// stated in scripts/size-ceilings.js, so ordinary changes may grow a bundle a
+// little without editing anything. A change that needs more fails
+// test:package: make the bundle smaller, or change the margin as a reviewed
+// policy decision. After each release scripts/record-release-sizes.js records
+// the new sizes. agent_docs/SECOND_ARCHITECTURE.md shows the same table, and
+// documentation-truth.test.js keeps the two equal.
+export const BROWSER_BUNDLE_GZIP_LIMITS = sizeCeilings().browserBundleGzipBytes;
 
 function minimalBrowserSource(specifier) {
   if (specifier === "ggaction/live") return `import { chart } from "ggaction/live"; globalThis.liveChart = chart;`;
