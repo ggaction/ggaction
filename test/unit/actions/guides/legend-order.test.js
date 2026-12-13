@@ -131,8 +131,9 @@ test("supports theta count and summary ties, while rejecting incompatible shared
     .resolvedScales.theta.domain, ["A", "B", "C"]);
   assert.deepEqual(p.orderCategories({ channel: "theta", by: { field: "value", aggregate: "sum" }, direction: "descending" })
     .resolvedScales.theta.domain, ["C", "B", "A"]);
-  rejectsUnchanged(p.editScale({ id: "theta", domain: ["A", "B", "C"] }),
-    q => q.orderCategories({ channel: "theta", values: ["C"] }), /explicit domain/);
+  // An explicit domain and a category order combine: the order sequences the domain.
+  assert.deepEqual(p.editScale({ id: "theta", domain: ["A", "B", "C"] })
+    .orderCategories({ channel: "theta", values: ["C"] }).resolvedScales.theta.domain, ["C", "A", "B"]);
   const shared = p.createArcMark({ id: "other", data: "data" })
     .encodeTheta({ field: "category", fieldType: "nominal", aggregate: "count" });
   const ordered = shared.orderCategories({ target: "p", channel: "theta", values: ["C"] });

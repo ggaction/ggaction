@@ -46,11 +46,11 @@ function rematerializeAssignment(program, scaleId) {
 export const orderCategories = /* @__PURE__ */ closedAction(
   { op: "orderCategories", description: "Assign semantic order to a categorical position." }, ORDER_OPTIONS,
   function (args = {}) {
-    const { layer, encoding, dataset } = resolveCategoryOrderAssignment(this, args, "orderCategories");
+    const { layer, encoding, dataset, channel } = resolveCategoryOrderAssignment(this, args, "orderCategories");
     const order = normalizeCategoryOrder(args);
     resolveCategoryOrder(categoryOrderDataset(this, layer, dataset, order).values, encoding.field, order);
     const edited = this.editSemantic({
-      property: `layer[${layer.id}].encoding.${args.channel}.categoryOrder`,
+      property: `layer[${layer.id}].encoding.${channel}.categoryOrder`,
       value: order
     });
     return rematerializeAssignment(edited, encoding.scale);
@@ -60,7 +60,7 @@ export const orderCategories = /* @__PURE__ */ closedAction(
 export const removeCategoryOrder = /* @__PURE__ */ closedAction(
   { op: "removeCategoryOrder", description: "Restore automatic category order." }, REMOVE_OPTIONS,
   function (args = {}) {
-    const { layer, encoding } = resolveCategoryOrderAssignment(
+    const { layer, encoding, channel } = resolveCategoryOrderAssignment(
       this,
       args,
       "removeCategoryOrder",
@@ -68,11 +68,11 @@ export const removeCategoryOrder = /* @__PURE__ */ closedAction(
     );
     if (encoding.categoryOrder === undefined) {
       throw new Error(
-        `Mark "${layer.id}" ${args.channel} encoding has no category order assignment.`
+        `Mark "${layer.id}" ${channel} encoding has no category order assignment.`
       );
     }
     const edited = this.editSemantic({
-        property: `layer[${layer.id}].encoding.${args.channel}.categoryOrder`,
+        property: `layer[${layer.id}].encoding.${channel}.categoryOrder`,
         remove: true
       });
     return rematerializeAssignment(edited, encoding.scale);

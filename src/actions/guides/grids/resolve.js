@@ -1,4 +1,4 @@
-import { valuesFromTickConfig } from "../../../materialization/guides/tickValues.js";
+import { valuesFromTickConfig, assertGuideValuesInDomain } from "../../../materialization/guides/tickValues.js";
 import { positionGuideLayers } from "../../../materialization/positionGuides.js";
 import { cartesianAxisOwners } from "../../../selectors/axes.js";
 import { gridNames } from "../../../selectors/grids.js";
@@ -183,6 +183,7 @@ export function resolveGridResources(program, direction, args) {
 }
 
 export function resolveGridConfig(program, direction, args, resources) {
+  if (Array.isArray(args.values)) assertGuideValuesInDomain(program.resolvedScales[resources.scale], args.values, "Grid");
   const hasExplicitValues = Object.hasOwn(args, "values") ||
     Object.hasOwn(args, "count");
   const explicit = Object.hasOwn(args, "values")

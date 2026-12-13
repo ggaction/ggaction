@@ -1,4 +1,5 @@
-import { valuesFromTickConfig } from "../../../materialization/guides/tickValues.js";
+import { valuesFromTickConfig, assertGuideValuesInDomain } from "../../../materialization/guides/tickValues.js";
+import { withDeferredAxisLabelSync } from "./ticks.js";
 import { assertAxisFrame, previewAxisFrame } from "./frame.js";
 import { normalizeResponsiveLabels } from "../../../grammar/responsiveLabels.js";
 import { resolveAxisLabelCandidates } from "../../../materialization/axisLabelCandidates.js";
@@ -257,6 +258,7 @@ export function resolveAxisLabelEditConfig(program, channel, args, axisId = chan
     if (!Object.hasOwn(args, "rounding")) delete config.rounding;
   } else delete config.values;
   validateConfig(channel, config);
+  if (Object.hasOwn(args, "values")) assertGuideValuesInDomain(program.resolvedScales[config.scale], config.values, "Label");
   return config;
 }
 
@@ -268,20 +270,22 @@ function makeEdit(channel) {
     const axisId = selected.id; args = selected.options;
     const id = axisGraphicIds(channel, axisId)[2];
     if (this.graphicSpec.objects[id]?.type !== "text") throw new Error(`${op} requires existing axis labels.`);
-    const config = resolveAxisLabelEditConfig(this, channel, args, axisId);
-    const ticks = this.guideConfigs.axis?.[axisId]?.ticks;
+    let program = this;
+    let config = resolveAxisLabelEditConfig(program, channel, args, axisId);
+    let ticks = program.guideConfigs.axis?.[axisId]?.ticks;
     const sample = Object.fromEntries(SAMPLE_OPTIONS.filter(key => Object.hasOwn(args, key)).map(key => [key, args[key]]));
     if (ticks !== undefined && Object.keys(sample).length > 0 && !sharesTickSample(ticks, config)) {
-      // Ticks and labels share one sample decision: the ticks take the request
-      // first and pass it back, then the remaining label options apply.
-      const target = axisTargetArgs(axisId, channel);
-      const sampled = this[channel === "x" ? "editXAxisTicks" : "editYAxisTicks"]({ ...target, ...sample });
-      const rest = Object.fromEntries(Object.entries(args).filter(([key]) => !SAMPLE_OPTIONS.includes(key)));
-      return Object.keys(rest).some(key => key !== "target") ? sampled[op]({ ...target, ...rest }) : sampled;
+      // Ticks and labels share one sample decision. The ticks take it first;
+      // these labels then apply it together with their own options.
+      const editTicks = channel === "x" ? "editXAxisTicks" : "editYAxisTicks";
+      program = withDeferredAxisLabelSync(program, axisId,
+        candidate => candidate[editTicks]({ ...axisTargetArgs(axisId, channel), ...sample }));
+      config = resolveAxisLabelEditConfig(program, channel, args, axisId);
+      ticks = program.guideConfigs.axis[axisId].ticks;
     }
     assertTickCompatibility(ticks, config, op);
-    const resolved = resolveAxisLabels(this, channel, config, axisId);
-    let next = this._withGuideConfig(axisId, "labels", { ...config,
+    const resolved = resolveAxisLabels(program, channel, config, axisId);
+    let next = program._withGuideConfig(axisId, "labels", { ...config,
       ...(resolved.responsiveResult === undefined ? {} : { responsiveResult: resolved.responsiveResult }) });
     const properties = {
       length: resolved.text.length,
@@ -298,7 +302,7 @@ function makeEdit(channel) {
       textBaseline: resolved.textBaseline
     };
     const rotation = resolved.responsiveResult?.rotation ?? config.rotation;
-    if (rotation !== 0 || this.graphicSpec.objects[id].items.some(
+    if (rotation !== 0 || program.graphicSpec.objects[id].items.some(
       item => Object.hasOwn(item.properties, "rotation")
     )) properties.rotation = rotation;
     for (const [property, value] of Object.entries(properties)) {
@@ -366,6 +370,7 @@ function makeCreate(channel) {
       config.count ??= ticks?.count ?? DEFAULTS.count;
     }
     validateConfig(channel, config);
+    if (hasValues) assertGuideValuesInDomain(resolvedScale, config.values, "Label");
     assertTickCompatibility(ticks, config, op);
     resolveAxisLabels(this, channel, config, axisId);
     assertAxisFrame(previewAxisFrame(this, channel, axisId, { scale }, { labels: true }));

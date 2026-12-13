@@ -94,6 +94,8 @@ test("Parallel preparation and native materialization share their established ti
   assert.throws(() => resolveParallelTickValues({ type: "linear", domain: [0, 10] }, { mode: "values", values: [11] }, "d"), /distinct/);
   assert.throws(() => resolveParallelTickValues({ type: "linear", domain: [0, 10] }, { mode: "auto", labelMap: [] }, "d"), /categorical/);
   const program = scale => ({ resolvedScales: { value: scale } }), config = { scale: "value", mode: "auto", count: 3 };
+  // A stored Cartesian sample draws only the values the current domain covers.
+  assert.deepEqual(valuesFromTickConfig(program({ type: "linear", domain: [0, 10] }), { scale: "value", mode: "values", values: [-1, 5, 20] }), [5]);
   assert.deepEqual(valuesFromTickConfig(program({ type: "log", domain: [1, 100], base: 10 }), config), [1, 10, 100]);
   assert.ok(valuesFromTickConfig(program({ type: "pow", domain: [1, 100], exponent: 2 }), config).length > 0);
   assert.ok(valuesFromTickConfig(program({ type: "symlog", domain: [-100, 100], constant: 2 }), config).length > 0);

@@ -24,7 +24,7 @@ test("keeps category-order runtime, declarations, current contract, and inventor
   );
   assert.match(
     programTypes,
-    /^  removeCategoryOrder\(options: TargetedOptions<RemoveCategoryOrderOptions>\): ChartProgram;$/m
+    /^  removeCategoryOrder\(options\?: TargetedOptions<RemoveCategoryOrderOptions>\): ChartProgram;$/m
   );
   for (const exported of [
     "CategoryOrder",

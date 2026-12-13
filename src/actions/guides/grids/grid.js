@@ -1,4 +1,5 @@
 import { withGuideVisibilityPaint } from "../../../materialization/guides/visibility.js";
+import { assertGuideValuesInDomain } from "../../../materialization/guides/tickValues.js";
 import { editGraphicProperties } from "../../primitives/graphicProperties.js";
 import { action, closedAction } from "../../../core/action.js";
 import { isPlainObject } from "../../../core/immutable.js";
@@ -157,6 +158,7 @@ function makeEdit(direction) {
         throw new Error(`${editOperation} requires an existing ${direction} grid.`);
       }
       const config = editGridConfig(storedConfig, args);
+      if (Array.isArray(args.values)) assertGuideValuesInDomain(this.resolvedScales[config.scale], args.values, "Grid");
       return this
         ._withGridConfig(direction, config)
         [operation.rematerialize]();

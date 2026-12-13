@@ -1,3 +1,4 @@
+import { editBeneathMarkFilters } from "../data/markFilterScope.js";
 import { closedAction } from "../../core/action.js";
 import { isPlainObject } from "../../core/immutable.js";
 import { validateUserId } from "../../core/identifiers.js";
@@ -212,6 +213,9 @@ export const editBoxPlot = /* @__PURE__ */ closedAction(
     missing: "No box-plot owner is available.",
     ambiguous: "Box-plot owner is ambiguous; provide target."
   }, validateUserId);
+    const beneath = editBeneathMarkFilters(this, owner.id, "editBoxPlot",
+      program => program.editBoxPlot({ ...args, target: owner.id }));
+    if (beneath !== undefined) return beneath;
     const current = this.markConfigs[owner.id].boxPlot;
     const summary = args.summary !== undefined
       ? args.summary === false ? undefined : normalizeBoxSummary(args.summary)

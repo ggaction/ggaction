@@ -96,16 +96,19 @@ function summaryValues(rows, categoryField, summary) {
   ]));
 }
 
-export function resolveCategoryOrder(rows, categoryField, order) {
+// `strict` checks a list as its author gives it. A stored list is applied to
+// whatever categories the data holds now: listed values that are absent are
+// skipped, and they take their place again if the data brings them back.
+export function resolveCategoryOrder(rows, categoryField, order, { strict = true } = {}) {
   const categories = observedCategories(rows, categoryField);
   if (Object.hasOwn(order, "values")) {
-    for (const value of order.values) {
-      if (!categories.some(category => sameValue(category, value))) {
-        throw new Error(`Unknown category order value "${value}".`);
-      }
+    const listed = order.values.filter(value => categories.some(category => sameValue(category, value)));
+    if (strict && listed.length !== order.values.length) {
+      const unknown = order.values.find(value => !listed.some(known => sameValue(known, value)));
+      throw new Error(`Unknown category order value "${unknown}".`);
     }
     return cloneAndFreeze([
-      ...order.values,
+      ...listed,
       ...categories.filter(category =>
         !order.values.some(value => sameValue(value, category)))
     ]);

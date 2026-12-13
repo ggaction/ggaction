@@ -1,3 +1,4 @@
+import { editBeneathMarkFilters } from "../data/markFilterScope.js";
 import { storedSelectionSelector } from "../../selectors/selectionResources.js";
 import { action } from "../../core/action.js";
 import { validateUserId } from "../../core/identifiers.js";
@@ -69,6 +70,9 @@ export const editViolinPlot = /* @__PURE__ */ action(
       throw new Error(`${OPERATION} requires at least one violin-plot option.`);
     }
     const owner = resolveConfiguredOwner(this, args.target, { config: "violinPlot", operation: OPERATION, kind: "violin", materialized: true }, validateUserId);
+    const beneath = editBeneathMarkFilters(this, owner.id, OPERATION,
+      program => program.editViolinPlot({ ...args, target: owner.id }));
+    if (beneath !== undefined) return beneath;
     const current = this.markConfigs[owner.id].violinPlot;
     const source = Object.hasOwn(args, "data")
       ? validateUserId(args.data, "Violin-plot data id")

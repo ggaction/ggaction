@@ -230,9 +230,11 @@ test("rejects invalid targets, channels, assignments, and values atomically", ()
     id: "x",
     domain: ["Alpha", "Beta", "Gamma"]
   });
-  assert.throws(
-    () => explicitScale.orderCategories({ target: "bars", channel: "x", by: "category" }),
-    /cannot combine an explicit domain with category order/
+  // An explicit domain holds the categories; a later order rule sequences them.
+  assert.deepEqual(
+    explicitScale.orderCategories({ target: "bars", channel: "x", by: "category", direction: "descending" })
+      .resolvedScales.x.domain,
+    ["Gamma", "Beta", "Alpha"]
   );
 
   const ambiguous = base
@@ -249,7 +251,7 @@ test("rejects invalid targets, channels, assignments, and values atomically", ()
 });
 
 
-test("native filtered category order retains typed authored intent and rejects unknown stored values", () => {
+test("native filtered category order retains typed authored intent and skips absent stored values", () => {
   const p = barBase({ horizontal: true, values: [
     { category: 1, value: 2 }, { category: "1", value: 3 }, { category: false, value: 5 }
   ] }).orderCategories({ target: "bars", channel: "y", values: [false, "1"] });
@@ -260,6 +262,7 @@ test("native filtered category order retains typed authored intent and rejects u
   assert.equal(filtered.semanticSpec.datasets[0], source);
   assert.deepEqual(filtered.removeMarkFilter({ target: "bars" }).resolvedScales.y.domain, [false, "1", 1]);
   assert.throws(() => filtered.orderCategories({ target: "bars", channel: "y", values: ["1"] }), /Unknown category/);
-  const invalid = filtered.editSemantic({ property: "layer[bars].encoding.y.categoryOrder", value: { values: ["Missing"] } });
-  assert.throws(() => invalid.rematerializeScale({ id: "y" }), /Unknown category/);
+  // A stored list is applied to the categories that exist: absent values are skipped.
+  const stale = filtered.editSemantic({ property: "layer[bars].encoding.y.categoryOrder", value: { values: ["Missing", 1] } });
+  assert.deepEqual(stale.rematerializeScale({ id: "y" }).resolvedScales.y.domain, [1, false]);
 });

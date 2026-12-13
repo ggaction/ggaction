@@ -303,7 +303,11 @@ export function deriveTransformSchema(inputSchema, transform, values, { sourceId
   }
   const definition = { ...transform, __sourceId: sourceId, __ownerId: ownerId };
   const retain = ["filter", "markFilter", "graphSubset", "sort", "computed", "timeUnit", "window", "normalize", "stack", "impute", "complete"];
-  let fields = retain.includes(transform.type) ? input.fields.map(field => ({ ...field })) : [];
+  // Computed box outliers are source observations: an empty result still has
+  // the source columns, so a dependent filter on them stays valid.
+  const sourceRows = retain.includes(transform.type) ||
+    transform.type === "boxOutlier" && transform.method !== "precomputed";
+  let fields = sourceRows ? input.fields.map(field => ({ ...field })) : [];
   const push = field => {
     if (field === undefined) return;
     fields = fields.filter(item => item.name !== field.name);

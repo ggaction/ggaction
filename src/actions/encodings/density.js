@@ -1,3 +1,4 @@
+import { editBeneathMarkFilters } from "../data/markFilterScope.js";
 import { assertProgramSingleY } from "../../materialization/frameState.js";
 import { previewNativePositionFrame } from "./position/resolve.js";
 import { storedSelectionSelector } from "../../selectors/selectionResources.js";
@@ -5,6 +6,7 @@ import { action } from "../../core/action.js";
 import { validateUserId } from "../../core/identifiers.js";
 import {
   findDataset,
+  findMarkFilterDataset,
   findLayer,
   hasDataset,
   resolveEligibleLayer
@@ -229,7 +231,9 @@ function findDensityArea(program, requested) {
     target,
     label: "density area",
     predicate(layer) {
-      const dataset = findDataset(program, layer.data);
+      // A filtered density area is still the density area behind its filter.
+      const filtered = findMarkFilterDataset(program, layer);
+      const dataset = findDataset(program, filtered?.source ?? layer.data);
       return layer.mark?.type === "area" &&
         dataset?.transform?.length === 1 &&
         dataset.transform[0].type === "density";
@@ -272,6 +276,9 @@ const editDensity = /* @__PURE__ */ action(
       throw new Error("editDensity requires at least one density option.");
     }
     const layer = findDensityArea(this, args.target);
+    const beneath = editBeneathMarkFilters(this, layer.id, "editDensity",
+      program => program.editDensity({ ...args, target: layer.id }));
+    if (beneath !== undefined) return beneath;
     const previous = findDataset(this, layer.data);
     const transform = previous.transform[0];
     const source = Object.hasOwn(args, "source")

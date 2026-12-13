@@ -978,13 +978,16 @@ encodeX2(options: RulePositionAssignment | AreaSecondaryXAssignment): ChartProgr
 
 ## `orderCategories`
 
-- Signature: `orderCategories({ target?, channel, values } | { target?, channel, by, direction? })`.
+- Signature: `orderCategories({ target?, channel?, values } | { target?, channel?, by, direction? })`.
 - `channel`: nominal/ordinal Cartesian `"x" | "y"` 또는 Polar `"theta"` (Arc/Point/Line). Temporal/quantitative position과 appearance channel은
-  지원하지 않는다.
+  지원하지 않는다. 생략하면 target mark의 범주형 position이 하나일 때 그 channel을 쓴다. 둘 이상이면
+  (예: 양 축이 범주형인 heatmap) 후보를 나열하며 거부한다.
 - `target`: explicit compatible mark ID. 생략하면 current compatible mark, 아니면 unique compatible mark만
   추론하며 ambiguity는 explicit ID를 요구한다.
 - `values`: non-empty unique observed category list. 빠진 observed category는 source first appearance 순서로
   뒤에 붙고, dataset에 없는 값은 state 변경 전에 거부한다. Explicit mode는 `direction`과 함께 쓸 수 없다.
+  이 검사는 저자가 목록을 줄 때만 한다. 저장된 목록은 이후 field 재지정이나 data 축소로 일부 값이
+  사라져도 무효가 되지 않는다: 지금 없는 값은 건너뛰고, 다시 나타나면 제자리로 돌아온다.
 - `by`: `"category" | "count" | { field, aggregate }`. Summary `aggregate`는
   `"sum" | "mean" | "min" | "max"`이며 모든 source row의 summary field가 finite number여야 한다.
   Category mode는 하나의 primitive type만 비교하고 number는 numeric, boolean은 `false < true`, string은
@@ -1002,8 +1005,10 @@ encodeX2(options: RulePositionAssignment | AreaSecondaryXAssignment): ChartProgr
   이 규칙은 endpoint facade 전체(dot, lollipop, dumbbell)와 `filterMarks`가 걸린 mark에 똑같이 적용된다.
   Evidence: `test/unit/actions/charts/switch-category-mark.test.js`,
   `test/unit/actions/charts/authored-state-through-rebuilds.test.js`.
-- Scale authority: semantic scale domain은 `"auto"`여야 한다. Existing explicit domain과 category-order
-  assignment를 동시에 두어 precedence를 추측하지 않는다.
+- Scale authority: explicit domain은 scale이 담는 범주를, category order는 그 순서를 정한다. 둘은 서로를
+  막지 않는다. Explicit domain이 있는 scale에 order를 주면 domain의 범주를 그 규칙으로 정렬한다.
+  반대로 order가 있는 scale에 `editScale({ domain: [...] })`로 목록을 주면, 목록이 스스로 순서를 말하므로
+  기존 order assignment를 교체(제거)한다. Evidence: `test/unit/actions/charts/earlier-decisions-admit-later-edits.test.js`.
 - Shared scales: 같은 dataset/field를 읽는 consumer만 assignment를 공유할 수 있다. Facet shared policy는 base
   resolved order를 모든 셀에 적용하고 independent policy는 각 cell dataset에서 computed intent를 다시 푼다.
 - Active final-item filtering은 원 source에서 explicit stored order를 검증하고 현재 visible category로만 투영한다. 필터 해제는 authored order를 복원한다. 새 order 입력은 현재 관측 dataset에 없는 값을 여전히 거부한다.
@@ -1012,7 +1017,7 @@ encodeX2(options: RulePositionAssignment | AreaSecondaryXAssignment): ChartProgr
 
 ### Formal values — `orderCategories`
 
-- Implemented: `orderCategories({ target?: UserId; channel: "x" | "y" | "theta" } & ({ values: readonly CategoryValue[] } | { by: "category" | "count" | { field: FieldName; aggregate: "sum" | "mean" | "min" | "max" }; direction?: "ascending" | "descending" }))`.
+- Implemented: `orderCategories({ target?: UserId; channel?: "x" | "y" | "theta" } & ({ values: readonly CategoryValue[] } | { by: "category" | "count" | { field: FieldName; aggregate: "sum" | "mean" | "min" | "max" }; direction?: "ascending" | "descending" }))`.
 - Proposed (NOT IMPLEMENTED): locale/natural collation, comparator callbacks, null placement, temporal ordering,
   appearance-channel ordering and source-row reordering.
 
@@ -1021,7 +1026,8 @@ encodeX2(options: RulePositionAssignment | AreaSecondaryXAssignment): ChartProgr
 - ✅ Covered: complete/partial explicit list, unknown/duplicate values and first-appearance completion.
 - ✅ Covered: category/count and sum/mean/min/max in both direction families, stable ties and caller ownership.
 - ✅ Covered: x/y/theta, Bar/Point/Arc/Polar Line, current/unique/explicit/ambiguous target, incompatible channel/type and shared consumers.
-- ✅ Covered: linked categorical legend order, weighted sector conservation, explicit domain conflicts and reset.
+- ✅ Covered: linked categorical legend order, weighted sector conservation, explicit domain combination and reset.
+- ✅ Covered: omitted channel inference, stored list after re-encoding and narrower data.
 - Evidence for theta: `test/unit/actions/guides/legend-order.test.js`, `test/charts/theta-legend-order/`, `test/contracts/category-legend-order-types.test.js`.
 - ✅ Covered: scale domain, mark geometry, axes, selection item order, reassignment, shared/independent facet replay.
 - Evidence: `test/unit/grammar/category-order.test.js`,
@@ -1030,8 +1036,9 @@ encodeX2(options: RulePositionAssignment | AreaSecondaryXAssignment): ChartProgr
 
 ## `removeCategoryOrder`
 
-- Signature: `removeCategoryOrder({ target?, channel })`.
+- Signature: `removeCategoryOrder({ target?, channel? })`.
 - Target/channel resolution은 `orderCategories`와 같고 active category-order assignment가 반드시 있어야 한다.
+  `channel`을 생략하면 범주형 position이 여럿이어도 assignment가 하나뿐일 때 그 channel을 쓴다.
 - Effect: complete `encoding[channel].categoryOrder` assignment를 structural removal하고 automatic observed
   first-appearance domain, mark geometry, connected axis와 selection item order를 다시 materialize한다.
 - Earlier program, source row order, semantic scale definition과 guide identity는 유지한다.

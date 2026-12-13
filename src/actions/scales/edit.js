@@ -169,6 +169,17 @@ export const editScale = /* @__PURE__ */ action(
     const id = resolveScaleId(this, args.id);
     const scale = requireSemanticScale(this, id);
     const consumers = findScaleConsumers(this, id);
+    if (Array.isArray(args.domain) && consumers.some(consumer => consumer.encoding.categoryOrder !== undefined)) {
+      // A listed domain states its own sequence: it replaces an earlier order rule.
+      let released = this;
+      for (const consumer of consumers) {
+        if (consumer.encoding.categoryOrder === undefined) continue;
+        released = released.editSemantic({
+          property: `layer[${consumer.layer.id}].encoding.${consumer.channel}.categoryOrder`, remove: true
+        });
+      }
+      return released.editScale(args);
+    }
     const channel = resolveScaleConsumerChannel(consumers, id);
     const definition = prepareScaleEdit(this, scale, channel, consumers, args);
 

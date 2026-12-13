@@ -1,5 +1,5 @@
 import { resolveAxisTickGeometry } from "../../../grammar/axisGeometry.js";
-import { valuesFromTickConfig } from "../../../materialization/guides/tickValues.js";
+import { valuesFromTickConfig, assertGuideValuesInDomain } from "../../../materialization/guides/tickValues.js";
 import { assertAxisFrame, previewAxisFrame } from "./frame.js";
 import { selectCartesianAxis, axisTargetArgs } from "../../../selectors/axes.js";
 import { axisGraphicIds } from "../../../materialization/guides/resources.js";
@@ -166,6 +166,7 @@ export function resolveAxisTickEditConfig(program, channel, args, axisId = chann
     if (!Object.hasOwn(args, "rounding")) delete config.rounding;
   } else delete config.values;
   validateConfig(channel, config);
+  if (Object.hasOwn(args, "values")) assertGuideValuesInDomain(program.resolvedScales[config.scale], config.values, "Tick");
   return config;
 }
 
@@ -195,11 +196,24 @@ function makeEdit(channel) {
     const explicitSelection = explicitMode || Object.hasOwn(args, "rounding");
     // Ticks and labels share one sample decision; the sibling labels follow it.
     return explicitSelection ? applyMaterializationPlan(next,
-      planAxisTickGridRematerialization(next, channel, axisId, { syncLabels: true })) : next;
+      planAxisTickGridRematerialization(next, channel, axisId, {
+        syncLabels: next.context.deferAxisLabelSync !== axisId
+      })) : next;
   }));
 }
 
 const editXAxisTicks = /* @__PURE__ */ makeEdit("x"), editYAxisTicks = /* @__PURE__ */ makeEdit("y");
+
+// A caller that edits the sibling labels itself, with options of their own,
+// takes over the shared-sample pass the tick edit would otherwise run.
+export function withDeferredAxisLabelSync(program, axisId, apply) {
+  const result = apply(program._withContext({ deferAxisLabelSync: axisId }));
+  const { deferAxisLabelSync: _deferred, ...context } = result.context;
+  if (Object.hasOwn(program.context, "deferAxisLabelSync")) {
+    context.deferAxisLabelSync = program.context.deferAxisLabelSync;
+  }
+  return result._clone({ context });
+}
 
 function makeCreate(channel) {
   const op = channel === "x" ? "createXAxisTicks" : "createYAxisTicks";
@@ -228,7 +242,9 @@ function makeCreate(channel) {
       inferredValues === undefined ? args : { ...args, values: inferredValues };
     const config = patchGuideDash({ scale, position: defaultAxisPosition(channel), length: DEFAULTS.length, color: DEFAULTS.color, lineWidth: DEFAULTS.lineWidth, ...options, inferredValues: inferredValues !== undefined, mode: Object.hasOwn(options, "values") ? "values" : "count" }, args);
     if (config.mode === "values") delete config.count; else config.count ??= DEFAULTS.count;
-    validateConfig(channel, config); geometry(this, channel, config, axisId);
+    validateConfig(channel, config);
+    if (Object.hasOwn(args, "values")) assertGuideValuesInDomain(resolvedScale, config.values, "Tick");
+    geometry(this, channel, config, axisId);
     assertAxisFrame(previewAxisFrame(this, channel, axisId, { scale }, { ticks: true }));
     const next = this.editSemantic({ property: `guide.axis.${axisId}.scale`, value: scale })
       .createGraphics({

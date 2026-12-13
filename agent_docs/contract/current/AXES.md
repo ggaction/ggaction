@@ -88,7 +88,9 @@ Cartesian line/ticks/labels/title의 실제 occupied bounds는 각 component pos
   Polar/Parallel에서는 거부한다. values로 바꾸면 이전 rounding을 지운다. values-mode에서
   rounding을 선택하려면 count도 명시한다. count-mode에서는 현재 count를 유지한다.
   새 policy를 선택한 tick owner의 선택 편집은 기존 labels와 inferred grid를 ordered plan으로
-  함께 갱신한다. label 호출은 existing tick owner의 생략 정책을 상속하고 명시 충돌은 거부한다.
+  함께 갱신한다. label 호출은 existing tick owner의 생략 정책을 상속한다. label 쪽에서 표본
+  (`count`/`values`/`rounding`)을 명시하면 충돌로 거부하지 않고 tick owner가 먼저 그 표본을 받는다
+  (아래 "Shared sample" 규칙).
   새-policy labels를 먼저 만들었다면 후속 ticks도 그 유일한 선택 정책을 상속한다.
   label만 있는 축은 기존처럼 grid의 자동 정책을 선언하지 않는다. Inferred grid는 tick owner의
   정책을 재사용하며, 다른 owner 정책은 ambiguity 오류다. Explicit grid count/values는 기존
@@ -101,6 +103,16 @@ Cartesian line/ticks/labels/title의 실제 occupied bounds는 각 component pos
 - `values`: scale domain 안의 finite number/timestamp 또는 ordinal scalar array. histogram x는 둘 다
   생략하면 bin boundaries, ordinal x는 domain 전체를 사용한다. 생성 전 resolved cardinality는 최대
   `10,000`이다.
+- Shared sample: 한 축의 ticks와 labels는 표본 결정(`count` | `values`, `rounding`)을 하나만 가진다.
+  어느 쪽 편집기로 표본을 바꾸든 sibling이 같은 action 안에서 따라온다. `edit[XY]AxisTicks`는 표본을
+  바꾼 뒤 기존 labels를 같은 표본으로 다시 materialize하고, `edit[XY]AxisLabels`는 표본을 tick owner에
+  먼저 전달한 뒤 자신의 나머지 옵션(`overlap`, `rotation`, `format` 등)과 함께 한 번에 적용한다.
+  따라서 한쪽만 고친 뒤의 다음 guide 편집이 "tick/label 개수 불일치"로 실패하지 않는다.
+- Stored values: `values` 목록은 저자가 줄 때 한 번만 domain 내부인지 검사한다. 저장된 목록은 이후
+  data/scale/encoding 변경으로 domain이 줄어도 무효가 되지 않는다. 현재 domain이 덮지 않는 값은 그리지
+  않을 뿐이고(ticks, labels, grid 모두), domain이 다시 넓어지면 돌아온다. Config의 `values`는 저자가 준
+  그대로 유지한다. Polar guide는 기존 엄격 규칙(항상 domain 내부)을 유지한다.
+  Evidence: `test/unit/actions/charts/earlier-decisions-admit-later-edits.test.js`.
 - Shared histogram scale의 자동 boundaries는 모든 binned consumer가 같은 boundary array를 계산할 때만
   유일한 결과로 재사용한다. 서로 다른 boundaries면 explicit values 또는 독립 scale이 필요하다.
 - `alongOffset`: signed finite logical-pixel displacement, 기본 `0`. X는 오른쪽, Y는 아래쪽이 양수다. Scale domain/range, axis line, label/grid 위치를 바꾸지 않고 mapped tick 위치에 더한다.
@@ -239,7 +251,8 @@ Intent와 derived result는 guide config의 responsive와 responsiveResult에 �
 - `scale`: optional continuous scale ID; horizontal은 y, vertical은 x에서 유일하게 추론한다.
 - `coordinate`: optional Cartesian coordinate ID; encoded layers에서 추론한다.
 - `count`: positive integer, 최대 `10,000`, `values`와 mutually exclusive다.
-- `values`: 최대 `10,000`개의 non-empty finite number array이며 scale domain 안에 있어야 한다.
+- `values`: 최대 `10,000`개의 non-empty finite number array이며 줄 때 scale domain 안에 있어야 한다.
+  저장된 뒤에는 axis ticks의 "Stored values" 규칙을 따른다(현재 domain 밖 값은 그리지 않고 유지).
 - `color`: non-empty string, 기본 `"#e2e8f0"`.
 - `lineWidth`: non-negative finite number, 기본 `1`.
 - `strokeDash`: even-length non-negative finite number array, 기본 `[]`.

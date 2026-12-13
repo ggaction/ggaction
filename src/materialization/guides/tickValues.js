@@ -4,10 +4,36 @@ import { niceTicks, timeTicks, validateTickSelectionRounding } from "../../gramm
 
 // Read-only guide value selection and mapping shared by native actions, hit
 // association and animation preparation. No rematerialization or trace writes.
+const DISCRETE_SCALES = Object.freeze(["ordinal", "band", "point"]);
+
+function inDomain(scale) {
+  if (DISCRETE_SCALES.includes(scale.type)) {
+    const domain = new Set(scale.domain);
+    return value => domain.has(value);
+  }
+  const low = Math.min(...scale.domain), high = Math.max(...scale.domain);
+  return value => value >= low && value <= high;
+}
+
+// An authored value list is checked once, when it is given.
+export function assertGuideValuesInDomain(scale, values, label) {
+  if (scale?.domain === undefined || !Array.isArray(values)) return;
+  if (!values.every(inDomain(scale))) throw new RangeError(`${label} values must be inside the scale domain.`);
+}
+
+// The stored list is the author's sample decision; a later domain change does
+// not invalidate it. Values the current domain no longer covers are simply not
+// drawn, and they return when the domain covers them again.
+function displayedGuideValues(scale, values) {
+  if (scale?.domain === undefined || !Array.isArray(values)) return values;
+  const shown = values.filter(inDomain(scale));
+  return shown.length === values.length ? values : shown;
+}
+
 export function valuesFromTickConfig(program, config) {
   const scale = program.resolvedScales[config.scale];
   validateTickSelectionRounding(config, scale?.type);
-  if (config.mode === "values") return config.values;
+  if (config.mode === "values") return displayedGuideValues(scale, config.values);
   if (scale?.type === "time") return timeTicks(scale.domain, config.count);
   if (scale?.type === "linear") return niceTicks(scale.domain, config.count, config.rounding);
   if (isTransformedScaleType(scale?.type)) {
@@ -36,7 +62,8 @@ export function resolvePolarTickValues(program, config) {
     }
     return config.values;
   }
-  const values = valuesFromTickConfig(program, config);
+  // Polar guides keep the strict rule: a listed value is always inside the domain.
+  const values = config.mode === "values" ? config.values : valuesFromTickConfig(program, config);
   validateGeneratedItemLimit(values.length, "Polar guide value count");
   const low = Math.min(...scale.domain);
   const high = Math.max(...scale.domain);

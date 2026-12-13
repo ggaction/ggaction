@@ -119,6 +119,19 @@ function createLiteralReference(program, args, band) {
     );
   }
   const scale = binding.plot ? `${id}-${axis}` : binding.scale;
+  const categories = binding.plot || !["nominal", "ordinal"].includes(binding.fieldType)
+    ? undefined
+    : program.resolvedScales[scale]?.domain;
+  const stray = categories === undefined ? undefined : values.find(value => !categories.includes(value));
+  if (stray !== undefined) {
+    // A literal reference marks a place on the source's axis; it never adds a category to it.
+    const listed = categories.slice(0, 8).map(value => JSON.stringify(value)).join(", ");
+    throw new Error(
+      `${operation} ${axis} value ${JSON.stringify(stray)} is not a category of scale "${scale}" ` +
+      `(${listed}${categories.length > 8 ? ", …" : ""}). Use one of its categories, or ` +
+      `space: "plot" with a position in [0, 1] to place the reference independently of the categories.`
+    );
+  }
   const style = Object.fromEntries(
     styleOptions
       .filter(key => args[key] !== undefined)

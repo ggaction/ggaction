@@ -7,6 +7,7 @@ import { captureTargetSelections, restoreTargetSelections } from "../selection/a
 import { captureMarkLabels, restoreMarkLabels } from "./text/carry.js";
 import { retainBorrowingDependents, restoreBorrowingDependents } from "./dependentReferences.js";
 import { ownedDerivedData } from "./remove.js";
+import { releaseMarkFilters, replayMarkFilters } from "../data/markFilterScope.js";
 import { RECT_RADIUS_PROPERTIES } from "../../grammar/roundedRect.js";
 import { STROKE_STYLE_PROPERTIES } from "../../grammar/strokeStyle.js";
 import { POSITION_CHANNELS } from "../../core/vocabulary.js";
@@ -57,14 +58,7 @@ function captureLayer(program, id) {
  * release the state that would block its replacement.
  */
 export function detachOwnerIntent(program, ownerId) {
-  let next = program;
-  const filters = [];
-  for (const id of ownedClosure(program, ownerId)) {
-    const filter = next.markConfigs[id]?.markFilter;
-    if (filter?.selectors === undefined) continue;
-    filters.push({ target: id, selectors: filter.selectors });
-    next = next.removeMarkFilter({ target: id });
-  }
+  const { program: next, filters } = releaseMarkFilters(program, ownerId);
   const ids = ownedClosure(next, ownerId);
   const layers = ids.map(id => captureLayer(next, id));
   const scales = new Set(ids.flatMap(id => layerScales(findLayer(next, id))));
@@ -151,25 +145,6 @@ function restoreCategoryOrders(program, intent, operation) {
   return next;
 }
 
-function restoreFilters(program, intent, operation) {
-  let next = program;
-  for (const { target, selectors } of intent.filters) {
-    if (findLayer(next, target) === undefined) continue;
-    selectors.forEach((selector, index) => {
-      try {
-        next = next.filterMarks({ target, ...selector, ...(index === 0 ? {} : { mode: "compose" }) });
-      } catch (error) {
-        throw new Error(
-          `${operation} cannot keep the mark filter of "${target}": ${error.message} ` +
-          `Release it with removeMarkFilter({ target: "${target}" }) before this edit.`,
-          { cause: error }
-        );
-      }
-    });
-  }
-  return next;
-}
-
 /**
  * Hand the recorded decisions to the rebuilt owner. The owner keeps its id;
  * guides are matched by the scale they display. `revised` lists the mark style
@@ -184,6 +159,6 @@ export function reattachOwnerIntent(program, intent, operation, { revised = [] }
   next = restoreCategoryOrders(next, intent, operation);
   next = restoreTargetSelections(next, intent.selections, operation);
   next = restoreMarkLabels(next, intent.labels, operation);
-  next = restoreFilters(next, intent, operation);
+  next = replayMarkFilters(next, intent.filters, operation);
   return next._withContext(program.context);
 }

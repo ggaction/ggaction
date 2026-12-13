@@ -110,12 +110,12 @@ export function resolveConsumerCategoryOrder(program, consumer) {
   const dataset = requireConsumerDataset(program, consumer);
   if (order.values !== undefined && findMarkFilterDataset(program, consumer.layer) !== undefined) {
     const source = unfilteredMarkDataset(program, consumer.layer);
-    const authored = resolveCategoryOrder(source.values, consumer.encoding.field, order);
+    const authored = resolveCategoryOrder(source.values, consumer.encoding.field, order, { strict: false });
     const visible = new Set(readNominalField(dataset.values, consumer.encoding.field));
     return Object.freeze(authored.filter(value => visible.has(value)));
   }
   const source = categoryOrderDataset(program, consumer.layer, dataset, order);
-  const authored = resolveCategoryOrder(source.values, consumer.encoding.field, order);
+  const authored = resolveCategoryOrder(source.values, consumer.encoding.field, order, { strict: false });
   if (source === dataset) return authored;
   const visible = new Set(readNominalField(dataset.values, consumer.encoding.field));
   return Object.freeze(authored.filter(value => visible.has(value)));

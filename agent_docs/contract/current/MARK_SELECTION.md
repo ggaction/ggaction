@@ -113,6 +113,14 @@ type MarkSelector =
   보존하고 `${target}FilteredData2`, `3`, …의 첫 빈 revision ID를 사용한다. Snapshot이 바뀌어도 logical owner가
   사용하는 이름은 빈 ID가 아니다. 가시성 필터에도 같은 규칙이 적용된다.
   근거는 `test/unit/actions/data/generated-dataset-ids.test.js`에 있다.
+- Later edits beneath a filter: mark filter는 이후의 무관한 편집을 막지 않는다. (1) 필터 아래의 upstream
+  data revision(`editFilteredData({ dependents: "recompute" })` 등)은 revised source에서 mark를 먼저 다시
+  materialize한 뒤 같은 selector recipe를 다시 적용한다. Box plot의 outlier companion은 revision 뒤
+  outlier가 하나도 없어도 source 열 schema를 유지하므로 recipe가 그대로 유효하다. (2) 필터가 걸린
+  mark의 통계 자체를 고치는 owner editor(`editDensity`, `editViolinPlot`, `editBoxPlot`)는 필터를 잠시
+  내려놓고 편집한 뒤 같은 recipe를 다시 건다. Recipe를 새 결과에 다시 적용할 수 없으면
+  `<op> cannot keep the mark filter of "<target>": … Release it with removeMarkFilter({ target }) before this edit.`
+  로 거부하고 state는 바뀌지 않는다. Evidence: `test/unit/actions/charts/earlier-decisions-admit-later-edits.test.js`.
 - Raincloud parent: an explicit facade ID accepts field/item selectors over raw observations and
   recomputes all enabled components. Comparisons, sets, ranges and grouped ranks use the same
   selector algebra. The recipe is retained across appearance/component edits; explicit source

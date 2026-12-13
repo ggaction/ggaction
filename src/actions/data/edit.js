@@ -1,4 +1,7 @@
 import { reviseSourceDataResourcesStages } from "./resourceRevision.js";
+import { findLayer } from "../../selectors/layers.js";
+import { findRaincloudParent } from "../../selectors/raincloud.js";
+import { applyLayerDataRematerialization } from "../../materialization/dependencies.js";
 import { drainStages } from "../../core/stages.js";
 import { bindFilterTransform } from "./filterBinding.js";
 import { ownRecord } from "../../core/ownData.js";
@@ -322,6 +325,12 @@ function* applyRevisionPlanWithIdentityStages(program, resolved, plan, { retain,
         id: revision.transform.target,
         data: revision.source
       });
+      // A final-item filter selects among the items of its unfiltered source.
+      // The revised source must be drawn before the selection is resolved again.
+      if (findLayer(next, revision.transform.target) !== undefined && source.values?.length > 0 &&
+          findRaincloudParent(next, revision.transform.target) === undefined) {
+        next = applyLayerDataRematerialization(next, revision.transform.target);
+      }
     }
     next = next[policy.materializeOp]({ id: revision.id });
   }

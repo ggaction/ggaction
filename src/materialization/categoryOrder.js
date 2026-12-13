@@ -5,23 +5,36 @@ import { findScaleConsumers } from "./scales/consumers/index.js";
 import { CATEGORY_ORDER_CHANNELS } from "../grammar/categoryOrder.js";
 
 export function resolveCategoryOrderAssignment(program, args, operation, { activeOnly = false } = {}) {
-  if (!CATEGORY_ORDER_CHANNELS.includes(args.channel)) {
+  if (args.channel !== undefined && !CATEGORY_ORDER_CHANNELS.includes(args.channel)) {
     throw new Error(`${operation} channel must be x, y, or theta.`);
   }
   const requested = args.target === undefined
     ? undefined
     : validateUserId(args.target, "Mark id");
+  const channels = args.channel === undefined ? CATEGORY_ORDER_CHANNELS : [args.channel];
+  const eligible = (candidate, channel) => {
+    const encoding = candidate.encoding?.[channel];
+    return ["nominal", "ordinal"].includes(encoding?.fieldType) &&
+      typeof encoding.field === "string" && encoding.scale !== undefined &&
+      (!activeOnly || encoding.categoryOrder !== undefined);
+  };
   const layer = resolveEligibleLayer(program, {
     target: requested,
     label: "categorical position mark",
-    predicate: candidate => {
-      const encoding = candidate.encoding?.[args.channel];
-      return ["nominal", "ordinal"].includes(encoding?.fieldType) &&
-        typeof encoding.field === "string" && encoding.scale !== undefined &&
-        (!activeOnly || encoding.categoryOrder !== undefined);
-    }
+    predicate: candidate => channels.some(channel => eligible(candidate, channel))
   });
-  const encoding = layer.encoding[args.channel];
+  // The channel may be omitted when the mark has one categorical position.
+  const matching = channels.filter(channel => eligible(layer, channel));
+  const ordered = matching.filter(channel => layer.encoding[channel].categoryOrder !== undefined);
+  const resolved = matching.length === 1 ? matching
+    : operation === "removeCategoryOrder" && ordered.length === 1 ? ordered : matching;
+  if (resolved.length !== 1) {
+    throw new Error(
+      `${operation} channel is ambiguous for mark "${layer.id}"; provide channel (${matching.join(" or ")}).`
+    );
+  }
+  const channel = resolved[0];
+  const encoding = layer.encoding[channel];
   const dataset = findDataset(program, layer.data);
   if (dataset === undefined) {
     throw new Error(`Mark "${layer.id}" requires an existing dataset.`);
@@ -36,6 +49,6 @@ export function resolveCategoryOrderAssignment(program, args, operation, { activ
       `Category order scale "${encoding.scale}" has an incompatible shared consumer.`
     );
   }
-  return { layer, encoding, dataset };
+  return { layer, encoding, dataset, channel };
 }
 

@@ -6857,11 +6857,13 @@ export type CategoryOrder =
     };
 export type OrderCategoriesOptions = {
   target?: string;
-  channel: "x" | "y" | "theta";
+  /** Optional when the target mark has one categorical position. */
+  channel?: "x" | "y" | "theta";
 } & CategoryOrder;
 export interface RemoveCategoryOrderOptions {
   target?: string;
-  channel: "x" | "y" | "theta";
+  /** Optional when the target mark has one category order assignment. */
+  channel?: "x" | "y" | "theta";
 }
 
 export interface TitleOptions {
@@ -7288,7 +7290,7 @@ export class ChartProgram {
   orderCategories(options: TargetedOptions<OrderCategoriesOptions>): ChartProgram;
   encodeParallelCoordinates(options: TargetedOptions<ParallelCoordinatesEncodingOptions>): ChartProgram;
   removePathOrder(options?: TargetedOptions<RemovePathOrderOptions>): ChartProgram;
-  removeCategoryOrder(options: TargetedOptions<RemoveCategoryOrderOptions>): ChartProgram;
+  removeCategoryOrder(options?: TargetedOptions<RemoveCategoryOrderOptions>): ChartProgram;
   removeEncoding(options: TargetedOptions<{
     target?: string;
     channel:

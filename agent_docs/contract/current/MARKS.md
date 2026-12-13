@@ -1000,6 +1000,9 @@ Horizontal Cartesian lines transpose the same series derivation when X is quanti
   다른 definition 충돌 규칙도 그대로 따른다. Plot space의 source/temporalUnit과 data space의 data/coordinate는 오류다.
 - Data space의 temporalUnit은 source 기본값을 명시적으로 override할 수 있다. 참조 datum도 자동 도메인에
   기여한다. Source 도메인을 동결하거나 복제하지 않으며 explicit domain을 사용하면 범위를 고정할 수 있다.
+- Categorical axis: 선택 축이 nominal/ordinal이면 literal 값은 그 scale의 현재 범주 중 하나여야 한다.
+  범주가 아닌 값(숫자 포함)은 축에 유령 범주를 추가하지 않고, 범주 목록과 `space: "plot"` 대안을 알려 주며
+  state 변경 전에 거부한다. Evidence: `test/unit/actions/charts/earlier-decisions-admit-later-edits.test.js`.
 - Statistical branch는 non-reference Cartesian source mark ID, `axis: "x"|"y"`, 하나의 `statistic`을 요구한다.
   `statistic`은 `{op:"mean"|"median"|"min"|"max"}` 또는 `{op:"quantile",p}`이고 p는 inclusive [0,1]이다.
   `field` 생략은 source의 현재 axis field 역할을 매 replay마다 추적하며, 명시한 field는 source reencode 뒤에도 유지된다.
