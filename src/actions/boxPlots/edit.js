@@ -258,9 +258,12 @@ export const editBoxPlot = /* @__PURE__ */ closedAction(
       "editBoxPlot"
     );
     const outlier = resolveBoxOutlierAppearance(
-      { ...current.outlier, ...paintedOn(current.outlierId, ["shape", "radius", "opacity"]), ...outlierPatch },
+      { ...current.outlier, ...paintedOn(current.outlierId, ["fill", "shape", "radius", "opacity"]), ...outlierPatch },
       "editBoxPlot"
     );
+    // Outliers colored by a field keep that field until a fill is stated for them.
+    const outlierFill = program => Object.hasOwn(outlierPatch, "fill") ||
+      findLayer(program, current.outlierId)?.encoding?.color === undefined ? { fill: outlier.fill } : {};
     const boxStyleDetails = requestedRectStyleDetails(box, "Box body");
     const medianStyleDetails = requestedStrokeDetails(median, "Box median");
     if (Object.hasOwn(boxPatch, "fill") && owner.encoding?.color !== undefined) {
@@ -407,6 +410,7 @@ export const editBoxPlot = /* @__PURE__ */ closedAction(
             coordinate: owner.coordinate,
             categoryScale: category.scale,
             measureScale: measure.scale,
+            fill: outlier.fill,
             shape: outlier.shape,
             radius: outlier.radius,
             opacity: outlier.opacity,
@@ -429,6 +433,7 @@ export const editBoxPlot = /* @__PURE__ */ closedAction(
           next = next
             .editPointMark({
               target: current.outlierId,
+              ...outlierFill(next),
               shape: outlier.shape,
               opacity: outlier.opacity,
               ...requestedStrokeDetails(outlier, "Box outlier")
@@ -523,6 +528,7 @@ export const editBoxPlot = /* @__PURE__ */ closedAction(
       next = next
         .editPointMark({
           target: current.outlierId,
+          ...outlierFill(next),
           shape: outlier.shape,
           opacity: outlier.opacity,
           ...requestedStrokeDetails(outlier, "Box outlier")

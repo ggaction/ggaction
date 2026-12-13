@@ -14,7 +14,7 @@ const MEDIAN_OPTIONS = Object.freeze([
 ]);
 const OUTLIER_OPTIONS = Object.freeze([
   "id", "data", "category", "categoryType", "measure", "coordinate",
-  "categoryScale", "measureScale", "orientation", "shape", "radius", "opacity",
+  "categoryScale", "measureScale", "orientation", "fill", "shape", "radius", "opacity",
   ...STROKE_STYLE_PROPERTIES
 ]);
 
@@ -74,7 +74,7 @@ export const createBoxOutliers = /* @__PURE__ */ closedAction(
       id: args.id,
       data: args.data,
       shape: args.shape,
-      fill: "#111111",
+      fill: args.fill ?? "#111111",
       ...requestedStrokeDetails(args, "Box outlier")
     });
     next = next[categoryAction]({

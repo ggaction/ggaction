@@ -32,6 +32,7 @@ const DEFAULT_BOX = {
 };
 const DEFAULT_MEDIAN = { stroke: "#1f2937", strokeWidth: 1.5 };
 const DEFAULT_OUTLIER = {
+  fill: "#111111",
   shape: "diamond",
   radius: 3,
   opacity: 0.75

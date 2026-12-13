@@ -82,6 +82,7 @@ Resources and data:
 | `mark-type` | The named target is another type of mark than the action edits | The editor for that mark type, or `editPlot` |
 | `field-unavailable` | The field is not a column of the data the mark reads; `candidates` lists the columns | One of `candidates` |
 | `domain-required` | A scale has no rows to infer its domain from | Rows, or an explicit scale `domain` |
+| `no-selection` | The action needs a selection and the chart has none, such as `highlightMarks` without `select` | `selectMarks` (in `use`), or pass `select` to the action |
 
 Revising or redrawing a plot with `editPlot` and `switchMark`:
 

@@ -17014,7 +17014,7 @@
         {
           "name": "outlier",
           "required": false,
-          "type": "(StrokeStyleDetails & { shape?: PointShape | undefined; radius?: number | undefined; opacity?: number | undefined; }) | undefined"
+          "type": "(StrokeStyleDetails & { fill?: string | undefined; shape?: PointShape | undefined; radius?: number | undefined; opacity?: number | undefined; }) | undefined"
         },
         {
           "name": "guides",
@@ -17158,7 +17158,7 @@
         {
           "name": "outlier",
           "required": false,
-          "type": "(StrokeStyleDetails & { shape?: PointShape | undefined; radius?: number | undefined; opacity?: number | undefined; }) | undefined"
+          "type": "(StrokeStyleDetails & { fill?: string | undefined; shape?: PointShape | undefined; radius?: number | undefined; opacity?: number | undefined; }) | undefined"
         }
       ],
       "callPatterns": [

@@ -123,3 +123,19 @@ test("a role restated on a summarized plot is typed from the rows the plot was m
     assert.deepEqual(turned.resolvedScales[layer(turned, "p").encoding.y.scale].domain, COUNTRIES, `${edit} turned domain`);
   }
 });
+
+test("outlier fill is stated like every other box part and kept by later plot edits", () => {
+  const outlierRows = rows.map((row, i) => ({ ...row, sales: i === 5 ? 140 : i === 9 ? -60 : row.sales }));
+  const box = options => chart().createCanvas().createData({ id: "d", values: outlierRows })
+    .createBoxPlot({ id: "m", x: { field: "country" }, y: { field: "sales" }, ...options });
+  const fills = program => [...new Set(program.graphicSpec.objects.mOutliers.items.map(item => item.properties.fill))];
+  assert.deepEqual(fills(box()), ["#111111"]);
+  assert.deepEqual(fills(box({ outlier: { fill: "red" } })), ["red"]);
+  const edited = box().editBoxPlot({ outlier: { fill: "blue" } });
+  assert.deepEqual(fills(edited), ["blue"]);
+  assert.deepEqual(fills(edited.editPlot({ orientation: "horizontal" })), ["blue"]);
+  assert.deepEqual(fills(box().editPointMark({ target: "mOutliers", fill: "green" }).editBoxPlot({ outlier: { shape: "circle" } })), ["green"]);
+  // Outliers colored by a field keep it when another outlier property is edited.
+  const encoded = box().encodeColor({ target: "mOutliers", field: "country" }).editBoxPlot({ outlier: { shape: "circle" } });
+  assert.equal(encoded.semanticSpec.layers.find(layer => layer.id === "mOutliers").encoding.color.field, "country");
+});

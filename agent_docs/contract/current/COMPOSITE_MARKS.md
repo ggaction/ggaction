@@ -72,8 +72,9 @@ createBoxPlot({
 - Concrete order는 whiskers/caps → ranged bar body → median → outliers다. Body width는 category band의 `0.7`,
   box opacity는 `1`, box/median/whisker widths는 `1.5`, outliers는 black diamond radius `3`, opacity `0.75`다.
   Outlier rows가 없으면 outlier dataset/layer/graphic을 만들지 않는다.
-- `width.band`, box fill/opacity/stroke/strokeWidth, median stroke/strokeWidth와 outlier shape/radius/opacity를
-  override할 수 있다. `outliers: false`는 Tukey summary를 유지하면서 outlier dataset/layer/graphic을 만들지 않는다.
+- `width.band`, box fill/opacity/stroke/strokeWidth, median stroke/strokeWidth와 outlier fill/shape/radius/opacity를
+  override할 수 있다. Outlier fill 기본값은 `#111111`이며, outlier layer에 color field encoding이 있으면
+  fill을 명시하지 않은 `editBoxPlot` outlier 편집은 그 encoding을 유지한다. `outliers: false`는 Tukey summary를 유지하면서 outlier dataset/layer/graphic을 만들지 않는다.
 - Guide lifecycle은 기존 opt-in behavior를 보존한다. `guides` omission과 `false`는 guide를 만들지 않고,
   explicit `{}` 또는 `CreateGuidesOptions`만 complete materialization 뒤 applicable guide를 wrapped child로 만든다.
   Deferred x/y authoring도 stored guide intent를 completion 시 replay한다. 호환 guide는 재사용하고 missing

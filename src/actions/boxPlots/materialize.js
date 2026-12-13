@@ -189,6 +189,7 @@ export const materializeBoxPlot = /* @__PURE__ */ action(
         coordinate: layer.coordinate,
         categoryScale: category.scale,
         measureScale: measure.scale,
+        fill: config.outlier.fill,
         shape: config.outlier.shape,
         radius: config.outlier.radius,
         opacity: config.outlier.opacity,

@@ -1,3 +1,4 @@
+import { annotateError } from "../../core/diagnostics.js";
 import { resolveItemSelection } from "./itemSelection.js";
 import { validateUserId } from "../../core/identifiers.js";
 import { normalizeSelectionSelector } from "../../grammar/selectionExpression.js";
@@ -32,16 +33,23 @@ export function resolveStoredSelection(program, id, { sourceOnly = false, member
   const resolvedId = requested ?? (
     Object.keys(selections).length === 1 ? Object.keys(selections)[0] : undefined
   );
+  const candidates = Object.keys(selections);
   if (resolvedId === undefined) {
-    if (Object.keys(selections).length === 0) {
-      throw new Error("Selection resolution requires an existing selection.");
+    if (candidates.length === 0) {
+      throw annotateError(new Error(
+        "Selection resolution requires an existing selection. Select marks first with " +
+        "selectMarks({ target, where }), or pass `select` to an action that takes one, such as highlightMarks."
+      ), { code: "missing-resource", reason: "no-selection", use: "selectMarks", optionPath: "selection" });
     }
-    throw new Error("Selection is ambiguous; provide selection.");
+    throw annotateError(new Error(`Selection is ambiguous; provide selection. The chart has ${
+      candidates.map(id => `"${id}"`).join(", ")}.`), { code: "ambiguous-resource", optionPath: "selection", candidates });
   }
   validateUserId(resolvedId, "Selection id");
   const definition = selections[resolvedId];
   if (definition === undefined) {
-    throw new Error(`Unknown selection "${resolvedId}".`);
+    throw annotateError(new Error(`Unknown selection "${resolvedId}".${candidates.length === 0 ? ""
+      : ` The chart has ${candidates.map(id => `"${id}"`).join(", ")}.`}`),
+    { code: "missing-resource", resourceId: resolvedId, optionPath: "selection", candidates });
   }
   const predicate = selectionPredicate(program, definition);
   if (sourceOnly && predicate.property !== undefined) throw new Error("Facet source links cannot project a concrete-property selection; use fields or original rows.");
