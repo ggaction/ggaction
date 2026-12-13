@@ -656,6 +656,14 @@ measured content bounds. The parent Canvas includes the final footer, title and 
 The full-body `view` header anchor includes retained guides; `content` continues to measure
 marks and the plot only. Both anchors accept plot or content spacing.
 
+Content spacing packs each panel by its view rounded outward to whole pixels, and a `view`
+header stands `offset` away from that same rounded edge on whichever side it sits. A tick
+label or mark that leaves the plot by a fraction of a pixel therefore never puts one header
+a fraction of a pixel off the others: headers differ by whole pixels only, and where the
+packing lines panels up by their content (the top headers of the second row, the left headers
+of the second column) the headers share one line. The first row and first column share their
+plot origins instead. Plot spacing does not round, and the `content` anchor is unchanged.
+
 Use content spacing with wrapped `facet` or `repeatCharts`. Keyed `facetGrid` retains aligned
 tracks and rejects it. Shared top lanes require plot spacing. Repeat keeps axes local and
 rejects any `outer` channel. Per-channel policies require Cartesian coordinates.
