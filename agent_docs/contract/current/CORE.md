@@ -163,6 +163,10 @@ Evidence: `test/unit/actions/canvas/responsive-layout.test.js`, `responsive-life
   lane(선·눈금·라벨·제목)을 지나지 못하면 그 lane 바깥 8px로 밀린다. Config에 저장된 값은 바뀌지 않으므로 공간이
   생기면 저자가 준 위치로 돌아온다.
 - 채택된 layout의 text 폴백(저장되는 것은 결과뿐이고 저자의 config는 그대로다):
+  - Canvas pixel에 고정된 ink(`space: "screen"` annotation, item lineage `kind: "screen"`)는 margin을 바꿔도 움직이지
+    않으므로 margin solve(adopted/responsive의 following ink, exact plot의 필요 margin)에 넣지 않는다. 그 ink는 저자가 준
+    pixel에 그대로 그려지고, 이후 guide는 plot 기준으로 배치된다(`src/materialization/pinnedInk.js`,
+    `test/unit/actions/canvas/layout-history.test.js`: 네 모서리와 중앙 × legend 유무 × 기본·exact plot·responsive).
   - Text frame: 채택된 Canvas와 저자가 준 `responsive` Canvas에서는 Canvas 전체, strict가 아닌 exact-inner `plot`
     Canvas에서는 plot에 저자가 준 margin(`requestedMargin`)을 더한 영역이다. Strict Canvas에는 frame이 없다.
   - Top/bottom chart title은 frame 폭보다 넓은 줄을 frame에 맞춰 단어 단위로 줄바꿈한다(`maxWidth`가 authored된

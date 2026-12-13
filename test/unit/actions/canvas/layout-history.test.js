@@ -276,3 +276,32 @@ test("an exact plot does not offer a larger plot for two guides placed onto each
     });
   }
 });
+
+test("ink pinned to Canvas pixels takes no part in the margin solve", () => {
+  // A screen-space annotation stays where its author put it whatever the
+  // margins are; chasing it with the top margin never converged.
+  const sales = ["JP", "KR", "US", "DE", "FR"].flatMap((country, index) =>
+    [2020, 2021, 2022].map(year => ({ country, year, sales: 10 + index * 7 + year % 5 })));
+  const plots = {
+    "with a legend": program => program.createLinePlot({ x: "year", y: "sales", color: "country" }),
+    "without a legend": program => program.createLinePlot({ x: "year", y: "sales", groupBy: "country" })
+  };
+  const layouts = { "a default Canvas": {}, "an exact plot": { plot: { width: 400, height: 300 } },
+    "a responsive Canvas": { width: 640, height: 400, responsive: {} } };
+  for (const [layoutName, canvas] of Object.entries(layouts)) {
+    for (const [plotName, make] of Object.entries(plots)) {
+      const base = make(chart().createCanvas(canvas).createData({ values: sales }));
+      const { width, height } = size(base);
+      for (const [x, y] of [[10, 10], [width - 40, 10], [10, height - 10], [width - 40, height - 10], [width / 2, height / 2]]) {
+        const label = `${layoutName}, ${plotName}, (${x}, ${y})`;
+        const annotated = base.createAnnotation({ text: "Note", space: "screen", x, y });
+        assert.deepEqual(layout(annotated), layout(base), label);
+        const [item] = annotated.graphicSpec.objects.annotation.items;
+        assert.deepEqual([item.properties.x, item.properties.y], [x, y], label);
+        // A later guide is laid out around the plot, not around the note.
+        const titled = annotated.createTitle({ text: "Sales by year" });
+        assert.deepEqual(layout(titled), layout(base.createTitle({ text: "Sales by year" })), label);
+      }
+    }
+  }
+});
