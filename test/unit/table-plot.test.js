@@ -95,12 +95,33 @@ test("Table invalid final candidates reject before any state-changing child", ()
     createGraphics(args) { calls.push(args); return super.createGraphics(args); }
     editGraphics(args) { calls.push(args); return super.editGraphics(args); }
   }
-  for (const patch of [{ columns: [] }, { columns: ["missing"] }, { rowHeight: 200 }, { labels: { fontSize: 100 } }, { columns: [{ field: "amount", width: 1000 }] }, { rowLimit: -1 }]) {
+  for (const patch of [{ columns: [] }, { columns: ["missing"] }, { labels: { fontSize: 100 } }, { rowLimit: -1 }]) {
     calls.length = 0; assert.throws(() => new Capturing({ ...base() }).createTablePlot({ columns, ...patch })); assert.deepEqual(calls, []);
   }
-  const p = build(), before = serializeProgram(p);
-  assert.throws(() => new Capturing({ ...p }).editTablePlot({ rowHeight: 500 })); assert.deepEqual(calls, []);
+  // A table larger than its viewport is refused by an exact layout only.
+  const exact = () => base().editCanvas({ layout: "strict" });
+  for (const patch of [{ rowHeight: 200 }, { columns: [{ field: "amount", width: 1000 }] }]) {
+    calls.length = 0; assert.throws(() => new Capturing({ ...exact() }).createTablePlot({ columns, ...patch })); assert.deepEqual(calls, []);
+  }
+  const p = exact().createTablePlot({ columns }), before = serializeProgram(p);
+  calls.length = 0; assert.throws(() => new Capturing({ ...p }).editTablePlot({ rowHeight: 500 })); assert.deepEqual(calls, []);
   assert.equal(serializeProgram(p), before);
+});
+
+test("Table larger than its viewport grows the Canvas to hold its rows and fixed columns", () => {
+  const size = program => program.graphicSpec.objects.canvas.properties;
+  const tall = build({ rowHeight: 200 });
+  assert.deepEqual(tall.materializationConfigs.canvas.requestedSize, { width: 440, height: 240 });
+  assert.deepEqual([size(tall).width, size(tall).height], [440, 820]);
+  const wide = build({ columns: [{ field: "amount", width: 1000 }] });
+  assert.deepEqual([size(wide).width, size(wide).height], [1020, 240]);
+  const cells = graphics(wide).filter(item => item.type === "rect").map(item => item.properties);
+  assert.equal(cells.every(cell => cell.width === 1000 && cell.x >= 0 && cell.x + cell.width <= 1020), true);
+  // The other columns keep the width their text measures.
+  const mixed = build({ columns: ["name", { field: "amount", width: 1000 }] });
+  const named = graphics(mixed).filter(item => item.type === "rect").map(item => item.properties).filter(cell => cell.width !== 1000);
+  assert.ok(named.length > 0 && named.every(cell => cell.width > 30 && cell.x + cell.width + 1000 <= size(mixed).width));
+  assert.equal(size(build().editTablePlot({ rowHeight: 500 })).height, 2020);
 });
 
 test("Table nested targets and facets keep local clipped cell owners through source revisions", () => {

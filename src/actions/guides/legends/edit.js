@@ -15,6 +15,7 @@ import { mergeLegendTitleStyle } from "../../../grammar/legendTitleStyle.js";
 import { recordLegendOffsetIntent } from "./group.js";
 import { prepareLegendGroup } from "./group.js";
 import { PLOT_LEGEND_POSITIONS } from "../../../layout/legend.js";
+import { carriedLegendSettings } from "./carriedSettings.js";
 import { withGuideLayoutValidation } from "../../../materialization/guides/layout.js";
 import { resolveLegendStepConfig } from "./creation.js";
 import { normalizeLegendOrder } from "../../../grammar/categoryOrder.js";
@@ -102,12 +103,13 @@ function resolveColorRepresentationEdit(program, previous, args) {
   const switching = (previous.representation ?? "gradient") !== representation;
   const titleMode = args.title;
   const title = titleMode === "auto" ? findLayer(program, previous.target)?.encoding?.color?.field : typeof titleMode === "string" ? titleMode : previous.title;
+  const carried = carriedLegendSettings(previous, args);
   const common = {
     target: previous.target, position: args.position ?? previous.position,
-    align: args.align ?? previous.align, offset: args.offset ?? previous.offset,
+    align: args.align ?? carried.align, offset: args.offset ?? previous.offset,
     title, labels: mergeObject(previous.labels, args.labels), titleStyle: mergeLegendTitleStyle(previous.titleStyle, args.titleStyle, { edit: true }),
     border: mergeBorder(previous.border, args.border),
-    titlePosition: args.titlePosition ?? (switching && (representation === "gradient" || previous.titlePosition === "bottom") ? "top" : previous.titlePosition)
+    titlePosition: args.titlePosition ?? (switching && (representation === "gradient" || previous.titlePosition === "bottom") ? "top" : carried.titlePosition)
   };
   let normalized;
   if (representation === "symbols") {
@@ -119,9 +121,9 @@ function resolveColorRepresentationEdit(program, previous, args) {
     if (Object.hasOwn(args, "values")) delete sample.count;
     if (Object.hasOwn(args, "count")) sample.count = args.count;
     normalized = normalizeColorSymbols({ ...common, ...sample,
-      layout: args.layout ?? (switching ? undefined : previous.layout),
-      direction: args.direction ?? (switching || args.position !== undefined && args.position !== previous.position ? undefined : previous.direction),
-      columns: args.columns ?? (switching ? undefined : previous.columns),
+      layout: args.layout ?? (switching ? undefined : carried.layout),
+      direction: args.direction ?? (switching ? undefined : carried.direction),
+      columns: args.columns ?? (switching ? undefined : carried.columns),
       itemGap: args.itemGap ?? (switching ? undefined : previous.itemGap),
       symbol: args.symbol === "auto" ? "auto" : args.symbol === undefined ? (switching ? undefined : previous.symbol) : { ...(switching ? {} : previous.symbol), ...args.symbol }
     }, switching ? { count: previous.count } : previous, "edit");
@@ -175,7 +177,8 @@ function resolveContinuousEdit(program, kind, previous, args) {
   const title = titleMode === "auto"
     ? inferred
     : typeof titleMode === "string" ? titleMode : previous.title;
-  const titlePosition = args.titlePosition ?? previous.titlePosition;
+  const carried = carriedLegendSettings(previous, args);
+  const titlePosition = args.titlePosition ?? carried.titlePosition ?? "top";
   const enteringInline = kind === "opacity" &&
     titlePosition === "left" && previous.titlePosition !== "left";
   const labels = mergeObject(previous.labels, args.labels);
@@ -187,7 +190,7 @@ function resolveContinuousEdit(program, kind, previous, args) {
   const normalized = normalizeContinuousLegend({
     target: previous.target,
     position: args.position ?? previous.position,
-    align: args.align ?? previous.align,
+    align: args.align ?? carried.align,
     offset: args.offset ?? previous.offset,
     ...(gradient ? { count: sampling.count,
       ...(args.direction === "auto" ? {} : args.direction !== undefined ? { direction: args.direction }
@@ -271,15 +274,15 @@ function resolveIntervalEdit(program, previous, args, channel = "color") {
   const title = titleMode === "auto"
     ? layer?.encoding?.[channel]?.field
     : typeof titleMode === "string" ? titleMode : previous.title;
+  const carried = carriedLegendSettings(previous, args);
   const normalized = normalizeIntervalLegend({
     target: previous.target,
     position: args.position ?? previous.position,
-    align: args.align ?? previous.align,
-    direction: args.direction ?? (args.position !== undefined && args.position !== previous.position
-      ? undefined : previous.direction),
-    layout: args.layout === undefined ? previous.layout : args.layout,
-    columns: args.columns ?? previous.columns,
-    titlePosition: args.titlePosition ?? previous.titlePosition,
+    align: args.align ?? carried.align,
+    direction: args.direction ?? carried.direction,
+    layout: args.layout === undefined ? carried.layout : args.layout,
+    columns: args.columns ?? carried.columns,
+    titlePosition: args.titlePosition ?? carried.titlePosition,
     offset: args.offset ?? previous.offset,
     title,
     symbol: mergeObject(previous.symbol, args.symbol),
@@ -392,9 +395,7 @@ function resolveSampledLegendEdit(program, kind, previous, args, preserveAppeara
       previous.titleStyle ?? (size ? SIZE_LEGEND_TITLE_STYLE : STROKE_WIDTH_LEGEND_TITLE_STYLE), true
     )
   };
-  Object.assign(config, normalizeItemLegendLayout({ ...previous, ...args, titleStyle: config.titleStyle,
-    direction: args.direction ?? (args.position !== undefined && args.position !== previous.position
-      ? undefined : previous.direction) }));
+  Object.assign(config, normalizeItemLegendLayout({ ...carriedLegendSettings(previous, args), ...args, titleStyle: config.titleStyle }));
   config.border = normalizeLegendBorder(mergeBorder(previous.border, args.border));
   (size ? resolveSizeLegendLayout : resolveStrokeWidthLegendLayout)(program, config);
   return { config, titleMode, title, titleVisible };
@@ -482,19 +483,19 @@ function resolveCategoricalEdit(program, kind, previous, size, args, storedOrder
   const inferredSymbol = args.symbol === undefined
     ? previous.inferredSymbol
     : args.symbol === "auto";
+  const carried = carriedLegendSettings(previous, args);
   const normalized = normalizeOptions({
     target: previous.target,
     channels: previous.channels,
     ...(args.overflow === undefined && previous.overflow === undefined ? {} : { overflow: args.overflow === undefined ? previous.overflow : args.overflow }),
-    layout: args.layout === undefined ? previous.layout : args.layout,
+    layout: args.layout === undefined ? carried.layout : args.layout,
     position: args.position ?? previous.position,
-    align: args.align ?? previous.align,
-    direction: args.direction ?? (args.position !== undefined && args.position !== previous.position
-      ? undefined : previous.direction),
-    ...(args.columns === undefined && previous.columns === undefined
-      ? {} : { columns: args.columns ?? previous.columns }),
+    align: args.align ?? carried.align,
+    direction: args.direction ?? carried.direction,
+    ...(args.columns === undefined && carried.columns === undefined
+      ? {} : { columns: args.columns ?? carried.columns }),
     offset: args.offset ?? previous.offset,
-    titlePosition: args.titlePosition ?? previous.titlePosition,
+    titlePosition: args.titlePosition ?? carried.titlePosition,
     title,
     symbol: args.symbol === undefined ? previous.symbol
       : resolveLegendSymbol(

@@ -1,4 +1,5 @@
 import { positionBindings } from "../core/encodingBindings.js";
+import { annotateError } from "../core/diagnostics.js";
 import { cloneAndFreeze, isPlainObject } from "../core/immutable.js";
 import { validateNonEmptyString } from "../core/validation.js";
 import { resolveJitterSlotWidth } from "./jitter.js";
@@ -158,7 +159,7 @@ export function resolvePointPacking({
     );
     if (minimum > maximum) {
       if (policy.overflow === "error") {
-        throw new RangeError(`Point packing for "${target}" has no available category-slot position.`);
+        throw annotateError(new RangeError(`Point packing for "${target}" has no available category-slot position.`), { reason: "guide-space" });
       }
       placed.push({ ...entry, final: entry.base, offset: 0, unresolved: true, collisionCount: 0 });
       continue;
@@ -176,7 +177,7 @@ export function resolvePointPacking({
       continue;
     }
     if (policy.overflow === "error") {
-      throw new RangeError(`Point packing for "${target}" cannot avoid glyph overlap.`);
+      throw annotateError(new RangeError(`Point packing for "${target}" cannot avoid glyph overlap.`), { reason: "guide-space" });
     }
     const best = candidates.sort((left, right) =>
       left.collisions.length - right.collisions.length ||

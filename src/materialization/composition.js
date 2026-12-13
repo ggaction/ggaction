@@ -3,7 +3,7 @@ import { layoutCompositionLegends } from "../layout/compositionLegend.js";
 import { compositionLegends } from "./compositionLegends.js";
 import { translateGraphic } from "./graphicTranslation.js";
 import { compositionTitleLayout, compositionTitleRoom, materializeCompositionTitle, sameTitleLines } from "./compositionTitle.js";
-import { resolveGraphicBounds } from "../layout/canvas.js";
+import { resolveGraphicBounds, wholePixels } from "../layout/canvas.js";
 import { resolveSharedCompositionChildren } from "./compositionScales.js";
 import { resolvePlacedPlotBounds } from "../layout/composition.js";
 import { cloneAndFreeze, freezeOwned } from "../core/immutable.js";
@@ -143,7 +143,8 @@ export function prepareCompositionSnapshots(program) {
     // this data-region measurement; start/center/end layout uses child Canvases.
     const plot = legends.length ? placedPlot(baseLayout) : undefined;
     const retained = legends.length ? retainedCompositionBounds(program, children, baseLayout, legends) : [];
-    const { layout, frames: legendFrames } = layoutCompositionLegends(baseLayout, plot, legends, title, retained);
+    const { layout: measured, frames: legendFrames } = layoutCompositionLegends(baseLayout, plot, legends, title, retained);
+    const layout = { ...measured, width: wholePixels(measured.width), height: wholePixels(measured.height) };
     const dx = layout.children[0].x - baseLayout.children[0].x, dy = layout.children[0].y - baseLayout.children[0].y;
     const retainedBounds = retained.map(b => ({ left: b.left + dx, right: b.right + dx, top: b.top + dy, bottom: b.bottom + dy }));
     return { title, layout, legendFrames, retainedBounds };

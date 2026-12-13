@@ -41,12 +41,14 @@ test("all side legend families consistently reject non-center alignment", () => 
   }
 });
 
-test("moving a continuous legend to a side preserves alignment intent until explicitly changed", () => {
+test("a continuous legend that moves to a side takes the centre alignment a side has", () => {
   for (const kind of ["gradient", "opacity"]) for (const position of ["top", "bottom"]) {
     for (const align of ["left", "right"]) for (const side of ["left", "right"]) {
       const base = source(kind);
       const p = base.createLegend({ position, align, border: true });
-      rejectsUnchanged(p, () => p.editLegendLayout({ position: side }), /center alignment/);
+      assert.deepEqual(p.editLegendLayout({ position: side }).graphicSpec,
+        p.editLegendLayout({ position: side, align: "center" }).graphicSpec);
+      rejectsUnchanged(p, () => p.editLegendLayout({ position: side, align }), /center alignment/);
       const spacing = kind === "gradient" ? {} : { itemGap: p.guideConfigs.legend[kind].itemGap };
       const q = p.editLegendLayout({ position: side, align: "center" });
       assert.deepEqual(q.graphicSpec, base.createLegend({ position: side, align: "center", border: true, ...spacing }).graphicSpec);

@@ -163,6 +163,15 @@ export function canvasOverflowError(message, bounds, canvas) {
   });
 }
 
+// A layout that lacks room says so in one shape, so a Canvas that may adopt
+// measured layout makes the room or grows instead of refusing. `plotShortfall`
+// is how much wider and taller the plot has to be, when the layout measured it.
+export function layoutSpaceError(error, plotShortfall) {
+  return annotateError(error, { reason: "guide-space", ...(plotShortfall === undefined ? {} : { plotShortfall: {
+    width: Math.max(0, plotShortfall.width ?? 0), height: Math.max(0, plotShortfall.height ?? 0)
+  } }) });
+}
+
 // Exact inner dimensions opt in to domain-owned automatic guide margins.
 export function resolveCanvasPlot(args, previous) {
   const plot = Object.hasOwn(args, "plot") ? args.plot : previous;
@@ -174,4 +183,22 @@ export function resolveCanvasPlot(args, previous) {
     throw new Error("Canvas plot dimensions cannot be combined with fixed outer dimensions.");
   }
   return cloneAndFreeze(plot);
+}
+
+// A Canvas the layout sizes has whole pixels a side, never fewer than it needs:
+// page and raster output cannot draw a fraction of one.
+export function wholePixels(extent) {
+  return Math.abs(extent - Math.round(extent)) < 1e-9 ? Math.round(extent) : Math.ceil(extent);
+}
+
+// The Canvas around an exact plot is the plot and its margins, rounded up to
+// whole pixels so every renderer can draw it. What rounding adds joins the
+// right and bottom margins: the plot stays exactly the size its author gave.
+export function exactPlotCanvas(plot, margin) {
+  const width = wholePixels(plot.width + margin.left + margin.right), height = wholePixels(plot.height + margin.top + margin.bottom);
+  return { width, height, margin: {
+    ...margin,
+    right: margin.right + (width - plot.width - margin.left - margin.right),
+    bottom: margin.bottom + (height - plot.height - margin.top - margin.bottom)
+  } };
 }

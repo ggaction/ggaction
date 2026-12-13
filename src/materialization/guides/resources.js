@@ -73,7 +73,10 @@ export function resolveGuideCollisionBlocks(graphicSpec, guideConfigs, titleConf
     const ids = combined && policy === categorical
       ? [...policy.graphicIds, ...policies.find(item => item.kind === "size").graphicIds]
       : policy.graphicIds;
+    const length = blocks.length;
     append(`${policy.kind}${combined && policy === categorical ? "+size" : ""} legend`, "legend", localLegendPosition(config) ?? config.position, ids);
+    // This layout pins the legend to the Canvas edge: it does not follow the plot.
+    if (config.layout === "legacy-bottom" && blocks.length > length) blocks.at(-1).pinned = ids.filter(id => graphicSpec.objects[id] !== undefined);
   }
   return blocks;
 }

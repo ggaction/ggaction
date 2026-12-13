@@ -1,4 +1,6 @@
 import { cloneAndFreeze, isPlainObject } from "../core/immutable.js";
+import { annotateError } from "../core/diagnostics.js";
+import { canvasOverflowError } from "./canvas.js";
 import {
   resolveTextBounds,
   textBoundsFitCanvas,
@@ -678,7 +680,11 @@ export function assertPolarTextLayout({ canvas, items, label, deferCanvasFit = f
   }
   if (outside || overlap) {
     const verb = label.endsWith("labels") ? "require" : "requires";
-    throw new Error(`${label} ${verb} sufficient non-overlapping Canvas space.`);
+    const message = `${label} ${verb} sufficient non-overlapping Canvas space.`;
+    // Text that overlaps needs a larger circle; text that only leaves the
+    // Canvas names by how much, so the room can be made exactly.
+    throw overlap ? annotateError(new Error(message), { reason: "label-overlap" })
+      : canvasOverflowError(message, bounds, dimensions);
   }
 }
 

@@ -2,6 +2,7 @@ import { measureTextWidth, resolveTextBounds } from "../core/textMetrics.js";
 import { alignLegendStart, resolveLegendGrid, fittingLegendColumns, isPlotLegend, legendLabelLineHeight } from "./legend.js";
 import { alignLegendLabels, alignLegendTitle, resolveLegendTitleText } from "./legendText.js";
 import {resolveLegendContentSpacing} from "./legendSpacing.js";
+import { layoutSpaceError } from "./canvas.js";
 
 // The widest row an edge legend can have and stay on the Canvas, given the
 // plot edge or centre it is aligned to. Unknown without the Canvas.
@@ -159,8 +160,9 @@ export function resolveLegendItemLayout(plot, config, labels, symbol, canvas, pr
     if (titleVisible && itemBounds.some(bound => bound.top < bounds[0].bottom)) {
       throw new Error("Legacy bottom legend requires more space between its fixed title and item rows.");
     }
-    if (bounds.some(bound => bound.top <= plot.y + plot.height)) {
-      throw new Error("Legacy bottom legend requires more bottom-margin space.");
+    // While the layout is being measured the plot has yet to make this lane.
+    if (!canvas.deferCanvasFit && bounds.some(bound => bound.top <= plot.y + plot.height)) {
+      throw layoutSpaceError(new Error("Legacy bottom legend requires more bottom-margin space."));
     }
   }
   if (inside) {
@@ -170,7 +172,8 @@ export function resolveLegendItemLayout(plot, config, labels, symbol, canvas, pr
     const bottom = Math.max(...bounds.map(b => b.bottom));
     const inset = config.offset + (config.border === false ? 0 : config.border.padding + config.border.lineWidth / 2);
     if (right - left + 2 * inset > plot.width || bottom - top + 2 * inset > plot.height) {
-      throw new Error("In-plot legend does not fit the plot; reduce its content or dimensions.");
+      throw layoutSpaceError(new Error("In-plot legend does not fit the plot; reduce its content or dimensions."),
+        { width: right - left + 2 * inset - plot.width, height: bottom - top + 2 * inset - plot.height });
     }
     const dx = config.position.endsWith("left") ? plot.x + inset - left
       : plot.x + plot.width - inset - right;

@@ -67,12 +67,17 @@ test("hard lines keep blank rows and remeasure after font and block edits", () =
   assert.deepEqual(titleObject(block)[1].properties.lines.map(l => l.text), ["Alpha", "Beta"]);
 });
 
-test("a multiline in-plot overflow fails atomically", () => {
-  const base = chart().createCanvas({ width: 300, height: 200, margin: 60 }).createData({ values })
+test("a multiline in-plot overflow fails atomically on a strict Canvas and grows any other", () => {
+  const source = layout => chart().createCanvas({ width: 300, height: 200, margin: 60, ...(layout ? { layout } : {}) }).createData({ values })
     .createScatterPlot({ x: "x", y: "y", color: "group", guides: false });
-  const before = serializeProgram(base);
+  const base = source("strict"), before = serializeProgram(base);
   assert.throws(() => base.createLegend({ position: "top-right", title: "Alpha\n".repeat(20) }), /fit|space|Canvas/);
   assert.equal(serializeProgram(base), before);
+  const grown = source().createLegend({ position: "top-right", title: "Alpha\n".repeat(20) });
+  assert.deepEqual(grown.materializationConfigs.canvas.requestedSize, { width: 300, height: 200 });
+  assert.ok(grown.graphicSpec.objects.canvas.properties.height > 200);
+  const title = Object.values(grown.graphicSpec.objects).find(object => object.properties?.text === "Alpha\n".repeat(20));
+  assert.equal(title.properties.lines.length, 21);
 });
 
 test("Canvas draws resolved title lines instead of interpreting newline text", () => {

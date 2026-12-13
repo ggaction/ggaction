@@ -147,6 +147,16 @@ export function registerActionRecovery(recover) {
   if (!recoveries.includes(recover)) recoveries.push(recover);
 }
 
+// A rule a domain applies when a request an author wrote is rejected,
+// whichever action raised the error. `replay(program)` runs the request's own
+// implementation on another program, inside the request's trace entry; the
+// rule returns that result, or undefined to let the error stand.
+const requestRecoveries = [];
+export function registerRequestRecovery(recover) {
+  if (typeof recover !== "function") throw new TypeError("A request recovery must be a function.");
+  if (!requestRecoveries.includes(recover)) requestRecoveries.push(recover);
+}
+
 export function setActionCompletionHook(hook) {
   if (hook !== undefined && typeof hook !== "function") {
     throw new TypeError("Action completion hook must be a function.");
@@ -417,11 +427,19 @@ function defineAction(metadata, implementation, stages) {
               result = dispatch ? dispatch(entered, wrappedAction, args)
                 : staged ? yield* staged.call(entered, args) : implementation.call(entered, args);
             } catch (error) {
+              if (dispatch) throw error;
               // `operation` is written when an action fails, so an error without one is this action's own.
-              if (dispatch || recoveries.length === 0 || getErrorDetails(error)?.operation !== undefined) throw error;
-              for (const recover of recoveries) {
+              const offered = getErrorDetails(error)?.operation === undefined ? recoveries : [];
+              for (const recover of offered) {
                 result = recover(entered, args, error, ownedMetadata.op);
                 if (result !== undefined) break;
+              }
+              if (result === undefined && self.actionStack.length === 0) {
+                const replay = program => staged ? drainStages(staged.call(program, args)) : implementation.call(program, args);
+                for (const recover of requestRecoveries) {
+                  result = recover(entered, error, replay);
+                  if (result !== undefined) break;
+                }
               }
               if (result === undefined) throw error;
             }

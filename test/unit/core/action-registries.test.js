@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
-  action, registerActionRecovery, registerActionResultPolicy, registerActionRoute, registerRequestInvariant
+  action, registerActionRecovery, registerActionResultPolicy, registerActionRoute, registerRequestInvariant,
+  registerRequestRecovery, stagedAction
 } from "../../../src/core/action.js";
 import { ChartProgram } from "../../../src/core/ChartProgram.js";
 
@@ -21,13 +22,22 @@ define("misjudged", function () { return set(this, "misjudged", true); });
 define("routed", function () { return set(this, "routed", "implementation"); });
 define("refusing", function () { throw new Error("refusing cannot do that."); });
 define("delegating", function () { return this.refusing(); });
+define("cramped", function () {
+  if (this.context.room !== true) throw new Error("cramped needs room.");
+  return set(this, "cramped", "placed");
+});
+define("furnishing", function ({ value } = {}) { return set(this.cramped(), "furnished", value); });
+define("housing", function ({ value } = {}) { return this.furnishing({ value }); });
+TestProgram.prototype.stagedFurnishing = stagedAction({ op: "stagedFurnishing", description: "Test staged action." },
+  function* ({ value } = {}) { return set(this.cramped(), "furnished", value); });
 
 // Rules stay registered for the life of the process, so each one in this file
 // acts only on the programs that ask for it.
-const switches = { invariant: undefined, recovery: undefined };
+const switches = { invariant: undefined, recovery: undefined, request: undefined };
 const marks = result => set(result, "checked", (result.context.checked ?? 0) + 1);
 const invariant = (result, request) => switches.invariant?.(result, request) ?? result;
 const recovery = (program, args, error, operation) => switches.recovery?.(program, args, error, operation);
+const requestRecovery = (program, error, replay) => switches.request?.(program, error, replay);
 
 test("a result policy needs an operation name and a function", () => {
   assert.throws(() => registerActionResultPolicy(undefined, () => {}), /requires an operation name and a function/);
@@ -118,4 +128,27 @@ test("a recovery must be a function and answers only the failing action's own re
     assert.throws(() => new TestProgram().delegating(), /refusing cannot do that/);
     assert.deepEqual(offered, ["refusing"], "the outer action is not offered its child's error");
   } finally { switches.recovery = undefined; }
+});
+
+test("a request recovery must be a function and replays the request an author wrote", () => {
+  assert.throws(() => registerRequestRecovery("no"), /request recovery must be a function/);
+  registerRequestRecovery(requestRecovery);
+  registerRequestRecovery(requestRecovery);
+  const offered = [];
+  switches.request = (program, error, replay) => {
+    offered.push(error.message);
+    return program.context.rescue ? replay(set(program, "room", true)) : undefined;
+  };
+  try {
+    const rescued = set(new TestProgram(), "rescue", true);
+    const result = rescued.furnishing({ value: "chair" });
+    assert.deepEqual([result.context.cramped, result.context.furnished], ["placed", "chair"]);
+    assert.deepEqual(result.trace.children.map(node => node.op), ["furnishing"], "the replay stays inside the request's entry");
+    assert.deepEqual(offered, ["cramped needs room."], "the error an inner action raised reaches the request once");
+    assert.equal(rescued.stagedFurnishing({ value: "lamp" }).context.furnished, "lamp", "a staged request replays its stages");
+    offered.length = 0;
+    assert.equal(rescued.housing({ value: "desk" }).context.furnished, "desk");
+    assert.deepEqual(offered, ["cramped needs room."], "only the outermost request is offered the error");
+    assert.throws(() => new TestProgram().furnishing({ value: "chair" }), /cramped needs room/, "an unanswered refusal stands");
+  } finally { switches.request = undefined; }
 });

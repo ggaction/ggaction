@@ -1,3 +1,4 @@
+import { legendBlocksMayLeavePlot } from "../guides/canvas.js";
 import { intrinsicLegendConfig, localLegendPlacement } from "../legendGroups.js";
 import { legendGroupKinds } from "../guides/legendLaneState.js";
 import { resolveEffectiveLegendBlockConfig } from "../guides/legendConfig.js";
@@ -39,7 +40,7 @@ export function prepareAnimationLegendGroups(program, spend) {
       blocks.push({ kind, layout });
     }
     if (blocks.length === entries.length) result.set(target, prepareLegendGroupLayout({ frame, group, blocks,
-      allowOverflow: program.materializationConfigs.canvas?.plot !== undefined }));
+      allowOverflow: legendBlocksMayLeavePlot(program) }));
   }
   return result;
 }

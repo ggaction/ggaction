@@ -1,3 +1,4 @@
+import { legendBlocksMayLeavePlot } from "../guides/canvas.js";
 import { edgeKinds } from "../guides/legendLaneState.js";
 import { localLegendPlacement } from "../legendGroups.js";
 import { resolveGuideCollisionBlocks, effectiveLegendOffsetConfig } from "../guides/resources.js";
@@ -39,7 +40,7 @@ export function prepareAnimationLegendLanes(program, spend, { allowAxis = false 
       blocks.push({ kind, target: config.target, layout });
     }
     if (blocks.length !== entries.length) continue;
-    const layout = prepareLegendLaneLayout({ edge, frame, blocks, allowOverflow: program.materializationConfigs.canvas?.plot !== undefined });
+    const layout = prepareLegendLaneLayout({ edge, frame, blocks, allowOverflow: legendBlocksMayLeavePlot(program) });
     for (const { kind } of blocks) result.set(kind, layout);
   }
   return result;

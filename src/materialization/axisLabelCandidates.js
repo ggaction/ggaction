@@ -74,6 +74,7 @@ export function resolveAxisLabelCandidates(input) {
     sum + Math.ceil(values.length / stride) * (1 + rotations.length), 0), "Responsive label candidate work");
   let lastReason = "native-fit";
   let requiredBounds;
+  let asAuthored;
   const candidates = [
     { stage: "native", indices: all, options: config },
     { stage: "wrap", indices: all, options: { ...config, maxWidth: responsiveLabelWidth(input, config, all), wrap: config.wrap ?? "word" } }
@@ -128,10 +129,14 @@ export function resolveAxisLabelCandidates(input) {
       if (!RESPONSIVE_FAILURES.has(reason)) throw error;
       requiredBounds = getErrorDetails(error)?.requiredBounds ?? requiredBounds;
       lastReason = reason;
+      asAuthored ??= error;
     }
   }
+  const layout = { owner: axisId, reason: lastReason, requiredBounds, requiredPlotSize: responsive.minPlotSize };
+  // No policy was declared for the adopted default: when it runs out, the
+  // refusal is the one the labels as authored gave.
+  if (adoptedDefault) throw annotateError(asAuthored, { layout });
   throw annotateError(new Error(`Responsive ${channel}-axis labels cannot satisfy the declared fallback policy.`), {
-    reason: "layout-unsatisfied", layout: { owner: axisId, reason: lastReason, requiredBounds,
-      requiredPlotSize: responsive.minPlotSize }
+    reason: "layout-unsatisfied", layout
   });
 }

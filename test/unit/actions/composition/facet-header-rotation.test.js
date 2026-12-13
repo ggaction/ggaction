@@ -139,10 +139,15 @@ test("initial rotation is available to facet grids and field repetition", () => 
 });
 
 test("rotation preserves legacy Canvas anchors and rejects glyph overflow atomically", () => {
-  const p = createRegionChart().facet({ field: "region", columns: 1 });
+  const p = createRegionChart().editCanvas({ layout: "strict" }).facet({ field: "region", columns: 1 });
   const before = serializeProgram(p);
   assert.throws(() => p.editFacetHeaders({ rotation }), /space above every child plot/);
   assert.equal(serializeProgram(p), before);
+  // Unless the layout is exact, the rows part for a header the unit's margin cannot hold.
+  const flat = createRegionChart().facet({ field: "region", columns: 1 });
+  const turned = flat.editFacetHeaders({ rotation });
+  assert(headers(turned).every(x => x.rotation === -Math.PI / 2));
+  assert.ok(turned.graphicSpec.objects.canvas.properties.height > flat.graphicSpec.objects.canvas.properties.height);
   const roomy = createRegionChart()
     .editCanvas({ margin: { left: 50, top: 50, right: 15, bottom: 30 } })
     .facet({ field: "region", columns: 1, headers: { offset: 25 } });

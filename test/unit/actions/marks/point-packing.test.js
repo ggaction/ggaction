@@ -126,16 +126,21 @@ test("replays through scale, filter, highlight, and facet lifecycles", () => {
 });
 
 test("rejects overflow, duplicate keys, wrong axes, and jitter conflicts atomically", () => {
-  const tiny = chart()
-    .createCanvas({ width: 80, height: 80, margin: 20 })
+  // An exact layout refuses points its plot cannot pack; the default Canvas grows for them.
+  const sized = layout => chart()
+    .createCanvas({ width: 80, height: 80, margin: 20, ...(layout === undefined ? {} : { layout }) })
     .createData({ values: [{ id: "a", c: "A", v: 1 }, { id: "b", c: "A", v: 1 }] })
     .createPointMark()
     .encodeX({ field: "c", fieldType: "nominal" })
     .encodeY({ field: "v", fieldType: "quantitative" })
     .encodePointRadius({ value: 15 });
+  const tiny = sized("strict");
   const before = JSON.stringify(tiny);
   assert.throws(() => tiny.packPoints({ channel: "x", key: "id" }), /cannot avoid|no available/);
   assert.equal(JSON.stringify(tiny), before);
+  const grown = sized().packPoints({ channel: "x", key: "id" });
+  assert.deepEqual(grown.materializationConfigs.canvas.requestedSize, { width: 80, height: 80 });
+  assert.equal(grown.materializationConfigs.pointPacking.point.resolved.unresolvedItemCount, 0);
   const overlap = tiny.packPoints({ channel: "x", key: "id", overflow: "overlap" });
   assert.equal(overlap.materializationConfigs.pointPacking.point.resolved.unresolvedItemCount > 0, true);
   assert.throws(() => createProgram([

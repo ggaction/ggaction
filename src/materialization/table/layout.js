@@ -4,6 +4,7 @@ import { layoutTableCells } from "../../grammar/cells.js";
 import { resolveScaleDomain, mapContinuousScaleValues } from "../../grammar/scales/index.js";
 import { buildCurvePathCommands } from "../../grammar/curveCommands.js";
 import { tableTextProperties } from "./text.js";
+import { layoutSpaceError } from "../../layout/canvas.js";
 
 const range = (values, domain, output, clamp = false) => mapContinuousScaleValues(values, { type: "linear", domain, range: output, clamp });
 function textStyle(config, role) {
@@ -32,7 +33,11 @@ export function layoutTableContent(data, rowKeys, binding, config, frame, profil
     footer: binding.columns.some(column => column.footer !== false), ...(config.rowLimit === undefined ? {} : { rowLimit: config.rowLimit })
   });
   const notice = layout.omittedRowCount ? `${layout.visibleRowCount} of ${layout.sourceRowCount} rows shown` : undefined;
-  if (layout.height + (notice ? config.rowHeight : 0) > frame.height) throw new RangeError("Table rows exceed the viewport height; increase Canvas height or set a smaller rowLimit.");
+  const tableHeight = layout.height + (notice ? config.rowHeight : 0);
+  if (tableHeight > frame.height) {
+    throw layoutSpaceError(new RangeError("Table rows exceed the viewport height; increase Canvas height or set a smaller rowLimit."),
+      { height: tableHeight - frame.height });
+  }
   const cells = layout.cells.map(cell => {
     const column = binding.columns[cell.columnIndex], source = data.columns[cell.columnIndex];
     const sourceIndex = cell.rowIndex === null ? undefined : data.indices[cell.rowIndex];

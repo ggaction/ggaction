@@ -1,5 +1,5 @@
 import { resolveLegendBackgroundFromBounds } from "../../../materialization/guides/legendLayout.js";
-import { guideCanvasProperties } from "../../../materialization/guides/canvas.js";
+import { guideCanvasProperties, legendBlocksMayLeavePlot } from "../../../materialization/guides/canvas.js";
 import { translateGraphic } from "../../../materialization/graphicTranslation.js";
 import { editLegendBorderBounds } from "../../../materialization/legendBorder.js";
 import { resolveLegendAxisOffset, effectiveLegendOffsetConfig } from "../../../materialization/guides/resources.js";
@@ -243,7 +243,7 @@ export const rematerializeHorizontalLegendLane = /* @__PURE__ */ action(
           backgroundId: index === 0 ? undefined : block.backgroundId
         }))).map(child => ({ ...child, element: child.content }));
         const plan = resolveHorizontalLegendGroup({ edge, plot, canvas, groups: children,
-          allowOverflow: next.materializationConfigs.canvas?.plot !== undefined,
+          allowOverflow: legendBlocksMayLeavePlot(next),
           align: config.align, offset: resolveLegendAxisOffset(next, config, plot), border: group.border,
           backgroundId: group.backgroundId });
         next = applyHorizontalPlan(next, children, plan);
@@ -257,7 +257,7 @@ export const rematerializeHorizontalLegendLane = /* @__PURE__ */ action(
         plot,
         canvas,
         groups: horizontal,
-        allowOverflow: next.materializationConfigs.canvas?.plot !== undefined
+        allowOverflow: legendBlocksMayLeavePlot(next)
       });
       next = applyHorizontalPlan(next, horizontal, plan);
     }
@@ -283,7 +283,7 @@ export const rematerializeLegendGroups = /* @__PURE__ */ action(
       const collected = blocks.length > 0 && blocks.every(block => next.context.compositionCollectedLegends?.includes(block.id));
       const placements = resolveLegendGroupPlacement({ blocks, group: effectiveGroup, plot, canvas,
         deferCanvasFit: collected, deferPlotFit: collected,
-        allowOverflow: next.materializationConfigs.canvas?.plot !== undefined });
+        allowOverflow: legendBlocksMayLeavePlot(next) });
       for (const placement of placements) {
         const block = blocks.find(item => item.id === placement.id);
         for (const id of block.ids) next = translateGraphic(next, id, placement.dx, placement.dy);
@@ -316,7 +316,7 @@ export const rematerializeLegendGroups = /* @__PURE__ */ action(
       const [shift] = resolveLegendGroupPlacement({blocks: [{id: kind, bounds: unionLegendBounds(next, ids)}], group, plot, canvas,
         deferCanvasFit: next.context.compositionCollectedLegends?.includes(kind),
         deferPlotFit: next.context.compositionCollectedLegends?.includes(kind),
-        allowOverflow: next.materializationConfigs.canvas?.plot !== undefined});
+        allowOverflow: legendBlocksMayLeavePlot(next)});
       for (const id of ids) next = translateGraphic(next, id, shift.dx, shift.dy);
     }
     return next;

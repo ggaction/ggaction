@@ -48,13 +48,17 @@ test("large symbols, multiline titles and fonts reserve actual corner extents",(
   }
 });
 
-test("native corner pitch and inset remain unchanged and overflow fails immutably",()=>{
+test("native corner pitch and inset remain unchanged; overflow grows the Canvas, and fails immutably only on a strict one",()=>{
   const base=source(),before=serializeProgram(base);
   for(const position of corners) {
     const p=base.createLegend({position,title:"Energy"});
     assert.equal(p.guideConfigs.legend.series.itemGap,18);
     assert.equal(p.guideConfigs.legend.series.offset,8);
-    assert.throws(()=>p.editCanvas({width:200,height:200,margin:50}),/fit|space|outside|exceed/i);
+    assert.throws(()=>p.editCanvas({width:200,height:200,margin:50,layout:"strict"}),/fit|space|outside|exceed/i);
+    const grown=p.editCanvas({width:200,height:200,margin:50});
+    assert.deepEqual(grown.materializationConfigs.canvas.requestedSize,{width:200,height:200});
+    assert.equal(grown.guideConfigs.legend.series.position,position);
+    assert.ok(grown.graphicSpec.objects.canvas.properties.height>200);
     assert.deepEqual(p.editLegend({titleStyle:{fontSize:18}}).graphicSpec,
       base.createLegend({position,title:"Energy",titleStyle:{fontSize:18}}).graphicSpec);
   }

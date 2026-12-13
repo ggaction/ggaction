@@ -15,8 +15,8 @@ const rows = ["1931", "1932"].flatMap(year =>
     year, variety, yield: 10 + i, alternate: 20 + i
   })));
 
-function rose(fontSize = 18) {
-  return chart().createCanvas({ plot: { width: 200, height: 200 }, margin: 160 })
+function rose(fontSize = 18, layout = {}) {
+  return chart().createCanvas({ plot: { width: 200, height: 200 }, margin: 160, ...layout })
     .createData({ id: "data", values: rows })
     .createRosePlot({ id: "plot", category: "variety", value: "yield", guides: false })
     .createThetaAxis({ ticksAndLabels: { labels: { fontSize } }, title: false });
@@ -69,8 +69,10 @@ test("source label edits recalculate header lanes and reject insufficient intern
   assert.ok(bigger.graphicSpec.objects.canvas.properties.height > small.graphicSpec.objects.canvas.properties.height);
   const direct = rose(18).facet({ field: "year", spacing: "plot", gap: 200, guides: { legend: false } });
   assertEquivalentMeaning(bigger.graphicSpec, direct.graphicSpec);
-  assert.throws(() => rose().facet({ field: "year", columns: 1, spacing: "plot", gap: 30,
+  assert.throws(() => rose(18, { layout: "strict" }).facet({ field: "year", columns: 1, spacing: "plot", gap: 30,
     guides: { legend: false } }), /too small for the facet headers/);
+  // Unless the layout is exact, the gap is the least the plots stand apart.
+  assertHeaderClearance(rose().facet({ field: "year", columns: 1, spacing: "plot", gap: 30, guides: { legend: false } }));
 });
 
 test("parallel and Cartesian top guides share the same header clearance policy", () => {

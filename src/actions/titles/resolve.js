@@ -248,14 +248,17 @@ export function resolveTitleLayout(program, config) {
   const near = ["top", "left"].includes(config.position);
   const horizontal = ["top", "bottom"].includes(config.position);
   let block = buildTitleReadingBlock(texts, config, program.materializationConfigs.textMetrics);
-  if (horizontal && config.maxWidth === undefined && program.materializationConfigs.canvas?.responsive !== undefined) {
-    // Measured layout keeps the Canvas width: a line wider than the Canvas
-    // wraps to it. The authored config keeps no maxWidth, so a wider Canvas
-    // shows the line whole again.
-    const anchor = alignedTextAnchor(plot.x, plot.width, config.align) + (config.alongOffset ?? 0);
+  if (config.maxWidth === undefined && program.materializationConfigs.canvas?.responsive !== undefined) {
+    // Measured layout keeps the Canvas size: a line longer than the side of
+    // the Canvas it runs along wraps to it, across for a top or bottom title
+    // and down for a left or right one. The authored config keeps no
+    // maxWidth, so a larger Canvas shows the line whole again.
+    const [start, length, extent] = horizontal ? [plot.x, plot.width, canvas.properties.width]
+      : [plot.y, plot.height, canvas.properties.height];
+    const anchor = alignedTextAnchor(start, length, config.align) + (config.alongOffset ?? 0);
     const room = (config.align === "right" ? anchor
-      : config.align === "center" ? 2 * Math.min(anchor, canvas.properties.width - anchor)
-      : canvas.properties.width - anchor) - TITLE_EDGE_CLEARANCE;
+      : config.align === "center" ? 2 * Math.min(anchor, extent - anchor)
+      : extent - anchor) - TITLE_EDGE_CLEARANCE;
     if (block.width > room * WRAP_RESERVE && room >= MINIMUM_WRAPPED_TITLE_WIDTH) {
       block = buildTitleReadingBlock(texts, { ...config, maxWidth: room * WRAP_RESERVE, wrap: config.wrap ?? "word" },
         program.materializationConfigs.textMetrics);

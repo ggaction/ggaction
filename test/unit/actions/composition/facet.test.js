@@ -12,9 +12,9 @@ const rows = Object.freeze([
   Object.freeze({ x: 40, y: 40, group: "B", category: 4 })
 ]);
 
-function pointBase() {
+function pointBase(layout = {}) {
   return chart()
-    .createCanvas({ width: 220, height: 160, margin: 20 })
+    .createCanvas({ width: 220, height: 160, margin: 20, ...layout })
     .createData({ values: rows })
     .createPointMark()
     .encodeX({ field: "x", scale: { nice: false, zero: false } })
@@ -268,7 +268,7 @@ test("rejects clipped facet headers and shared legends atomically", () => {
   );
   assert.equal(headerBase.compositionSpec, undefined);
 
-  const validFacet = pointBase().facet({ field: "group" });
+  const validFacet = pointBase({ layout: "strict" }).facet({ field: "group" });
   assert.throws(
     () => validFacet.editFacetHeaders({ fontSize: 100 }),
     /Facet headers require sufficient non-overlapping space/
@@ -278,6 +278,12 @@ test("rejects clipped facet headers and shared legends atomically", () => {
       .properties.fontSize,
     12
   );
+  // Unless the layout is exact, the rows part for a header taller than the unit's margin.
+  const flat = pointBase().facet({ field: "group" });
+  const tall = flat.editFacetHeaders({ fontSize: 100 });
+  assert.equal(tall.graphicSpec.objects["facet-headers"].items[0].properties.fontSize, 100);
+  assert.equal(tall.graphicSpec.objects.canvas.properties.width, flat.graphicSpec.objects.canvas.properties.width);
+  assert.ok(tall.graphicSpec.objects.canvas.properties.height >= flat.graphicSpec.objects.canvas.properties.height + 100);
 
   const legendRows = Object.freeze(Array.from({ length: 20 }, (_, index) =>
     Object.freeze({

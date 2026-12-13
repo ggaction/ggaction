@@ -65,7 +65,14 @@ test("a unit with no room above its plot gains room for the facet headers", () =
   const top = fitted.materializationConfigs.canvas.margin.top;
   const parent = fitted.facet({ field: "region" });
   assert.equal(parent.compositionSpec.children.length, 3);
-  assert.ok(cells(parent)[0].materializationConfigs.canvas.margin.top > top);
+  // The unit keeps the margin it was fitted to and stands lower in the facet,
+  // so every header has a line of clear space between it and the plot.
+  assert.equal(cells(parent)[0].materializationConfigs.canvas.margin.top, top);
+  const height = program => program.graphicSpec.objects.canvas.properties.height;
+  assert.ok(height(parent) > height(fitted));
+  const header = parent.graphicSpec.objects[`${parent.compositionSpec.id}-headers`].items[0].properties;
+  const plotTop = height(parent) - height(fitted) + top;
+  assert.ok(header.y + header.fontSize / 2 + header.fontSize <= plotTop + 1e-9);
 
   // A strict layout keeps the margin its author gave and reports the conflict.
   const strict = chart().createCanvas({ width: 300, height: 240, layout: "strict",

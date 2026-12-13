@@ -207,3 +207,23 @@ test('plot field inspection follows source roles and explicit replacement data, 
   assert.equal(describeAction(composed, { action: 'editECDFPlot', target: { kind: 'mark', id: 'curve', childPath: ['left'] }, options: { field: 'other' } }).applicability, 'supported');
   assert.equal(program.trace.children.length, before);
 });
+
+test("inspectProgram says when a Canvas grew from the size its author requested", () => {
+  const rows = Array.from({ length: 12 }, (_, index) => ({ name: `Row ${index}`, value: index }));
+  const fits = chart().createCanvas({ width: 640, height: 400 }).createData({ values: rows }).createTablePlot({ columns: ["name", "value"] });
+  assert.deepEqual(inspectProgram(fits).findings, []);
+  const grown = chart().createCanvas({ width: 640, height: 300 }).createData({ values: rows }).createTablePlot({ columns: ["name", "value"] });
+  const { width, height } = grown.graphicSpec.objects.canvas.properties;
+  const [finding, ...others] = inspectProgram(grown).findings;
+  assert.deepEqual(others, []);
+  assert.deepEqual({ severity: finding.severity, code: finding.code, reason: finding.reason },
+    { severity: "info", code: "canvas-grown", reason: "guide-space" });
+  assert.ok(finding.message.startsWith(`The Canvas grew from the requested 640×300 to ${width}×${height} `));
+  assert.match(finding.message, /editCanvas\(\{ layout: "strict" \}\)/);
+  // Inside a composition the finding names the child, and a target elsewhere leaves it out.
+  const composed = hconcat({ programs: [grown, fits] });
+  const [nested] = inspectProgram(composed).findings;
+  assert.match(nested.message, /^The Canvas of child "view-1" grew from the requested 640×300 /);
+  assert.deepEqual(inspectProgram(composed, { target: { kind: "mark", id: "table", childPath: ["view-2"] } }).findings
+    .filter(item => item.code === "canvas-grown"), []);
+});

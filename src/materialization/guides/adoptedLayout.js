@@ -49,7 +49,10 @@ export function hasAdoptedLayout(program) {
 // author gave grows by what is missing: nothing is dropped, clipped or refused.
 // The authored size stays the intent (`requestedSize`), so every later edit
 // starts from it again and the Canvas returns to it once its guides fit.
-const GROWTH_FACTOR = 1.5, GROWTH_STEP = 64, GROWTH_ATTEMPTS = 8, GROWTH_PADDING = 4;
+const GROWTH_FACTOR = 1.5, GROWTH_STEP = 64, GROWTH_ATTEMPTS = 8, MEASURED_ATTEMPTS = 3, STEP_HALVINGS = 2, GROWTH_PADDING = 4;
+// Growth stops where renderers stop: common raster surfaces end at this side
+// length. Content that needs more is refused with that boundary named.
+export const MAXIMUM_GROWN_SIDE = 16384;
 
 export function requestedCanvasSize(program) {
   return program.materializationConfigs.canvas?.requestedSize;
@@ -74,18 +77,37 @@ export function atRequestedSize(program) {
 
 // The next size to try after `failure` at `size`: what the failed layout
 // measured it needs when it says, and a larger step when it cannot.
-function grownSize(size, failure) {
-  const required = getErrorDetails(failure)?.requiredCanvas;
+function grownSize(size, failure, stepping) {
+  const { requiredCanvas: required, plotShortfall: shortfall } = getErrorDetails(failure) ?? {};
   const larger = side => Math.ceil(Math.max(side * GROWTH_FACTOR, side + GROWTH_STEP));
   const step = { width: larger(size.width), height: larger(size.height) };
-  if (required === undefined || ![required.left, required.right, required.top, required.bottom].every(Number.isFinite)) return step;
+  const bounded = required !== undefined && [required.left, required.right, required.top, required.bottom].every(Number.isFinite);
+  const finite = value => Number.isFinite(value) ? value : 0;
   // Only a side that falls short grows, with a little air for estimated text widths.
   const needed = (side, extent) => extent > side ? Math.ceil(extent) + GROWTH_PADDING : side;
-  const measured = { width: needed(size.width, required.right - Math.min(0, required.left)),
-    height: needed(size.height, required.bottom - Math.min(0, required.top)) };
-  // A measurement that asks for nothing more is not a cure; step instead.
-  return measured.width === size.width && measured.height === size.height ? step
-    : { width: Math.min(measured.width, step.width * 4), height: Math.min(measured.height, step.height * 4) };
+  const measured = {
+    width: needed(size.width, Math.max(bounded ? required.right - Math.min(0, required.left) : 0, size.width + finite(shortfall?.width))),
+    height: needed(size.height, Math.max(bounded ? required.bottom - Math.min(0, required.top) : 0, size.height + finite(shortfall?.height)))
+  };
+  // A measurement that asks for nothing more is not a cure, and measurements
+  // that keep falling short are estimates; step instead.
+  const stepped = stepping || measured.width === size.width && measured.height === size.height;
+  const next = stepped ? step : { width: Math.min(measured.width, step.width * 4), height: Math.min(measured.height, step.height * 4) };
+  // A side the author already gave beyond the ceiling is kept as given.
+  const capped = (side, given) => Math.max(given, Math.min(side, MAXIMUM_GROWN_SIDE));
+  return { width: capped(next.width, size.width), height: capped(next.height, size.height), stepped };
+}
+
+// A refusal that leaves a layout transaction is that transaction's answer: the
+// margins, measured layout and growth its Canvas allows were tried. A request
+// refused for space outside any transaction has had none of them.
+const settled = new WeakSet();
+export function settleLayoutRefusal(error) {
+  if (isGuideSpaceError(error)) settled.add(error);
+  return error;
+}
+export function isUnsettledGuideSpaceError(error) {
+  return isGuideSpaceError(error) && !settled.has(error);
 }
 
 // `attempt(program)` runs one whole layout transaction and throws a guide-space
@@ -93,17 +115,34 @@ function grownSize(size, failure) {
 export function* growCanvasStages(program, failure, attempt) {
   const canvas = program.graphicSpec.objects.canvas.properties;
   const requested = requestedCanvasSize(program) ?? { width: canvas.width, height: canvas.height };
-  let size = requested, last = failure;
-  for (let index = 0; index < GROWTH_ATTEMPTS; index += 1) {
-    size = grownSize(size, last);
+  const tried = function* (size) {
     try {
-      return yield* attempt(withCanvasSize(program, size, requested));
+      return { result: yield* attempt(withCanvasSize(program, { width: size.width, height: size.height }, requested)) };
     } catch (error) {
       if (!isGuideSpaceError(error)) throw error;
-      last = error;
+      return { error };
     }
+  };
+  let size = requested, last = failure;
+  for (let index = 0; index < GROWTH_ATTEMPTS; index += 1) {
+    const before = size;
+    size = grownSize(size, last, index >= MEASURED_ATTEMPTS);
+    if (size.width === before.width && size.height === before.height) break;
+    let { result, error } = yield* tried(size);
+    if (result === undefined) { last = error; continue; }
+    // A step is a guess, so it overshoots: halve back toward the size that failed.
+    let low = before, high = size;
+    for (let halving = 0; size.stepped && halving < STEP_HALVINGS; halving += 1) {
+      const middle = { width: Math.ceil((low.width + high.width) / 2), height: Math.ceil((low.height + high.height) / 2) };
+      const smaller = yield* tried(middle);
+      if (smaller.result === undefined) low = middle;
+      else { high = middle; result = smaller.result; }
+    }
+    return result;
   }
-  throw failure;
+  const final = annotateError(new Error(`${failure.message} Growing the Canvas to ${size.width}×${size.height} ` +
+    `(at most ${MAXIMUM_GROWN_SIDE} pixels a side) did not make the room.`, { cause: failure }), getErrorDetails(failure));
+  throw final;
 }
 
 // The edit failed in the authored margins and in measured layout. Report the
@@ -117,14 +156,17 @@ export function explainGuideSpace(shortfall, measured, program) {
   const message = `${named} The ${canvas.width}×${canvas.height} Canvas cannot hold its guides ` +
     `and a plot of at least ${minimum.width}×${minimum.height}. Enlarge it with editCanvas({ width, height }), ` +
     `shorten or shrink the text, or use editCanvas({ plot: { width, height } }) so the Canvas grows around a fixed plot.`;
+  // What the plot lacks is what the released layout measured, not the first attempt.
+  const { plotShortfall: _first, ...first } = getErrorDetails(shortfall);
+  const plotShortfall = getErrorDetails(measured)?.plotShortfall;
   return annotateError(new Error(message, { cause: shortfall }), {
-    ...getErrorDetails(shortfall),
+    ...first,
     reason: "guide-space",
     canvas: { width: canvas.width, height: canvas.height },
     minPlotSize: { ...minimum },
-    // Only a layout that converged short of space knows what it needs.
-    ...(layout?.reason !== "insufficient-space" || layout.requiredBounds === undefined ? {}
-      : { requiredCanvas: layout.requiredBounds }),
+    ...(plotShortfall === undefined ? {} : { plotShortfall }),
+    // The last pass of the measured solve names the room its guides and minimum plot take.
+    ...(layout?.status !== "unsatisfied" || layout.requiredBounds === undefined ? {} : { requiredCanvas: layout.requiredBounds }),
     measuredLayout: layout === undefined ? measured.message : { status: layout.status, reason: layout.reason }
   });
 }

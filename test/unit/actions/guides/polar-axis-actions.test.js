@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { chart } from "../../../../src/index.js";
+import { resolveConcreteGraphicBounds } from "../../../../src/grammar/schemas/graphicBounds.js";
 
 function polarProgram() {
   return chart()
@@ -291,40 +292,41 @@ test("converges Polar guides after a position encoding reassignment", () => {
   assert.ok(reassigned.graphicSpec.objects.thetaGridLines);
 });
 
-test("rejects clipped Polar labels and titles before changing the program", () => {
+test("a strict Canvas rejects clipped Polar labels and titles before changing the program", () => {
   const rows = Object.freeze(Array.from({ length: 8 }, (_, index) =>
     Object.freeze({
       category: `This is an extremely long category label ${index}`,
       value: (index + 1) / 8
     })
   ));
-  const clippedLabels = chart()
-    .createCanvas({ width: 240, height: 240, margin: 10 })
+  const longLabels = canvas => chart()
+    .createCanvas({ width: 240, height: 240, margin: 10, ...canvas })
     .createData({ values: rows })
     .createLineMark({ closed: true })
     .encodeTheta({ field: "category", fieldType: "nominal" })
     .encodeR({ field: "value", scale: { domain: [0, 1] } });
+  const clippedLabels = longLabels({ layout: "strict" });
   assert.throws(
     () => clippedLabels.createThetaAxis(),
     /Theta axis labels require sufficient non-overlapping Canvas space/
   );
   assert.equal(clippedLabels.semanticSpec.guides.axis, undefined);
 
-  const clippedTitle = chart()
-    .createCanvas({ width: 240, height: 240, margin: 60 })
+  const longTitle = canvas => chart()
+    .createCanvas({ width: 240, height: 240, margin: 60, ...canvas })
     .createData({ values: [{ angle: 0, value: 0 }, { angle: 1, value: 1 }] })
     .createPointMark()
     .encodeTheta({ field: "angle" })
     .encodeR({ field: "value", scale: { zero: true } });
+  const clippedTitle = longTitle({ layout: "strict" });
+  const title = { text: "A tremendously long angular title that cannot fit" };
   assert.throws(
-    () => clippedTitle.createThetaAxis({
-      title: { text: "A tremendously long angular title that cannot fit" }
-    }),
+    () => clippedTitle.createThetaAxis({ title }),
     /Theta axis title requires sufficient non-overlapping Canvas space/
   );
   assert.equal(clippedTitle.semanticSpec.guides.axis, undefined);
 
-  const created = polarProgram().createThetaAxis();
+  const created = polarProgram().editCanvas({ layout: "strict" }).createThetaAxis();
   assert.throws(
     () => created.editThetaAxisLabels({ fontSize: 200 }),
     /Theta axis labels require sufficient non-overlapping Canvas space/
@@ -340,6 +342,20 @@ test("rejects clipped Polar labels and titles before changing the program", () =
     11
   );
   assert.equal(created.semanticSpec.guides.axis.theta.title, "a");
+
+  // Without the strict layout the Canvas grows to hold the same text, and
+  // the size its author gave stays the intent.
+  for (const grown of [longLabels().createThetaAxis(), longTitle().createThetaAxis({ title })]) {
+    const { width, height } = grown.graphicSpec.objects.canvas.properties;
+    assert.ok(width > 240 || height > 240);
+    assert.deepEqual(grown.materializationConfigs.canvas.requestedSize, { width: 240, height: 240 });
+    for (const id of ["thetaAxisLabels", "thetaAxisTitle"]) {
+      for (const item of grown.graphicSpec.objects[id]?.items ?? []) {
+        const bounds = resolveConcreteGraphicBounds(grown.graphicSpec, item.id);
+        assert.ok(bounds.left >= 0 && bounds.top >= 0 && bounds.right <= width && bounds.bottom <= height, `${item.id} leaves the Canvas`);
+      }
+    }
+  }
 });
 
 test("validates Polar axis conflicts before returning partial state", () => {

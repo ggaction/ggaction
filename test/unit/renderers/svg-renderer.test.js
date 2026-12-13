@@ -363,7 +363,9 @@ test("preserves extreme finite gradient and primitive geometry", () => {
   assert.ok(svg.includes(`x="${-Number.MAX_VALUE}"`));
 });
 
-test("rejects XML-forbidden scalars across content and attributes", () => {
+test("writes XML-forbidden scalars as the replacement character across content and attributes", () => {
+  // XML 1.0 cannot carry these characters. Text that data holds must not stop
+  // the drawing, so each is written as U+FFFD and the input stays as it was.
   for (const value of ["A\u0000B", "A\ud800B", "A\ufffeB", "A\uffffB"]) {
     const graphicSpec = completeGraphicSpec();
     graphicSpec.objects.plot.items.find(
@@ -371,30 +373,25 @@ test("rejects XML-forbidden scalars across content and attributes", () => {
     ).properties.text = value;
     const snapshot = structuredClone(graphicSpec);
 
-    assert.throws(
-      () => renderToSVG({ graphicSpec }),
-      /XML 1\.0-compatible strings/
-    );
+    const svg = renderToSVG({ graphicSpec });
+    assert.ok(svg.includes(">A\ufffdB<"));
+    assert.equal(svg.includes(value), false);
     assert.deepEqual(graphicSpec, snapshot);
   }
 
-  for (const options of [
-    { title: "invalid\u0001title" },
-    { description: "invalid\u0001description" }
+  for (const [options, written] of [
+    [{ title: "invalid\u0001title" }, ">invalid\ufffdtitle</title>"],
+    [{ description: "invalid\u0001description" }, ">invalid\ufffddescription</desc>"]
   ]) {
-    assert.throws(
-      () => renderToSVG({ graphicSpec: completeGraphicSpec() }, options),
-      /XML 1\.0-compatible strings/
-    );
+    assert.ok(renderToSVG({ graphicSpec: completeGraphicSpec() }, options).includes(written));
   }
   const attribute = completeGraphicSpec();
   attribute.objects.plot.items.find(
     item => item.id === "plot:text"
   ).properties.fontFamily = "invalid\u0002font";
-  assert.throws(
-    () => renderToSVG({ graphicSpec: attribute }),
-    /XML 1\.0-compatible strings/
-  );
+  const svg = renderToSVG({ graphicSpec: attribute });
+  assert.ok(svg.includes("invalid\ufffdfont"));
+  assert.equal(svg.includes("\u0002"), false);
 });
 
 test("preserves valid emoji, joiners, variation selectors, and RTL text", () => {

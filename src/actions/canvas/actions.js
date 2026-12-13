@@ -7,6 +7,7 @@ import { prepareCanvasResourceRevisionStages, applyCanvasResourceRevision, finis
 import {
   DEFAULT_CANVAS,
   createGraphicBounds,
+  exactPlotCanvas,
   DEFAULT_MARGIN,
   normalizeMargin,
   normalizePlotBorder,
@@ -110,8 +111,7 @@ function resolveCanvasState(properties, args, config = {}) {
   }
   if (plot !== undefined) {
     state.plot = plot;
-    state.width = plot.width + state.margin.left + state.margin.right;
-    state.height = plot.height + state.margin.top + state.margin.bottom;
+    Object.assign(state, exactPlotCanvas(plot, state.margin));
     state.size = { width: "explicit", height: "explicit" };
   }
   // Margins that leave no plot are a size the Canvas cannot be drawn at. Unless
