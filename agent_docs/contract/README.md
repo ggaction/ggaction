@@ -51,7 +51,7 @@ Regenerate the compact index with `npm run contracts:catalog`. Contract tests ve
 - **Primitive**: low-level semantic or graphic state operation.
 
 요청이 앞선 단계와 무관하게 같은 뜻을 갖게 하는 규칙(하나뿐인 resource의 create/edit/remove, id가 겹친 create,
-target 없는 호출, request invariant, 실패 details)은 [LIFECYCLE.md](LIFECYCLE.md)가 소유한다. Action 계약을 고치기
+아무것도 요구하지 않는 요청, 나중 말이 정하는 재진술, target 없는 호출, request invariant, 실패 details)은 [LIFECYCLE.md](LIFECYCLE.md)가 소유한다. Action 계약을 고치기
 전에 함께 읽는다.
 
 ## Authoring rules

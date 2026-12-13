@@ -105,8 +105,10 @@ p.editNormalizedData({ target: "normalized", method: "zscore", variance: "sample
 p.editCompleteData({ target: "completed", sequence: { start: 0, end: 2, step: 1 } });
 p.editImputedData({ target: "imputed", method: "constant", value: null });
 p.editBin2DData({ target: "cells", bins: 4, dependents: "recompute" });
-// @ts-expect-error target is mandatory for new focused editors
+// A focused editor may leave target to the chart's one dataset of its kind.
 p.editComputedData({ as: "result" });
+// @ts-expect-error the generic editor names its dataset
+p.editDerivedData({ definition: { type: "computed", as: "z", expression: { field: "x" } } });
 // @ts-expect-error generic definitions cannot replace their source
 p.editDerivedData({ target: "computed", definition: { type: "computed", source: "raw", as: "z", expression: { field: "x" } } });
 // @ts-expect-error horizon is chart-owned and not in the editable transform union

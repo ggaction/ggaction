@@ -20,7 +20,7 @@ test("keeps category-order runtime, declarations, current contract, and inventor
   assert.match(programTypes, /^export type CategoryOrder =$/m);
   assert.match(
     programTypes,
-    /^  orderCategories\(options: TargetedOptions<OrderCategoriesOptions>\): ChartProgram;$/m
+    /^  orderCategories\(options\?: TargetedOptions<OrderCategoriesOptions>\): ChartProgram;$/m
   );
   assert.match(
     programTypes,

@@ -197,7 +197,7 @@ editRadialGrid(options: EditPolarGridOptions): ChartProgram;
 - `count`는 explicit values를 제거하고 count mode를 사용한다. Finite `values`는 count를 제거하며,
   `values: "auto"`는 current axis/scale inference를 복원한다. `count`와 `values`는 mutually exclusive다.
 - Style option은 전달한 property만 바꾸고 wrapped `rematerializeHorizontalGrid`가 concrete lines를
-  완전히 다시 만든다. 최소 한 option이 필요하다.
+  완전히 다시 만든다. 최소 한 option이 필요하다. 저자가 쓴 빈 요청은 chart를 그대로 반환한다(LIFECYCLE.md).
 
 ### Formal values — `editHorizontalGrid`
 
@@ -232,7 +232,7 @@ editRadialGrid(options: EditPolarGridOptions): ChartProgram;
 ## `editGrid`
 
 - Signature: `editGrid({ horizontal?, vertical? })` where each selected direction is `EditGridOptions`.
-- 최소 한 direction patch가 필요하다. Boolean은 removal과 혼동되므로 받지 않으며 direction
+- 최소 한 direction patch가 필요하다. 저자가 쓴 빈 요청은 chart를 그대로 반환한다(LIFECYCLE.md). Boolean은 removal과 혼동되므로 받지 않으며 direction
   binding은 leaf edit과 동일하게 유지한다. Leaf edit는 singular guide lifecycle([`../README.md`](../README.md))을
   따르므로 없는 direction의 patch는 그 grid를 만든다(`visible: false`는 만든 뒤 숨긴다).
 - Effect: 모든 nested patch를 먼저 검증하고 wrapped `editHorizontalGrid`/`editVerticalGrid`를

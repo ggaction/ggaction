@@ -673,7 +673,7 @@
   },
   {
     "id": "docs/api/data/filtering.md#-filtermarks-target-mode-recompute-selector-filter-marks-:3",
-    "sha256": "b96ff556f3e855b7e130ddb501ebf6bb40ab04fd64604ba2d0efb542044405ba",
+    "sha256": "eb347996df8556c539bb1fa926708906aee1addc3c1e201ea24c38bfac743cbc",
     "mode": "contextual-fragment",
     "owner": "docs/api/data/filtering.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"`filterMarks({ target?, mode?, ...selector })` {#filter-marks}\" on docs/api/data/filtering.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
@@ -684,6 +684,13 @@
     "mode": "contextual-fragment",
     "owner": "docs/api/data/filtering.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"`removeMarkFilter({ target? } = {})`\" on docs/api/data/filtering.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
+  },
+  {
+    "id": "docs/api/data/filtering.md#-filtermarks-target-mode-recompute-selector-filter-marks-:4",
+    "sha256": "b96ff556f3e855b7e130ddb501ebf6bb40ab04fd64604ba2d0efb542044405ba",
+    "mode": "contextual-fragment",
+    "owner": "docs/api/data/filtering.md",
+    "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"`filterMarks({ target?, mode?, recompute?, ...selector })` {#filter-marks}\" on docs/api/data/filtering.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/api/data/missing-data.md#-createcompletedata-id-source-key-groupby-values-sequence-calendar-fill-members-createcompletedata-id-source-key-groupby-values-sequence-fill-members-:1",
@@ -1664,6 +1671,13 @@
     "mode": "contextual-fragment",
     "owner": "docs/api/position/category-ordering.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Polar categories and legend order\" on docs/api/position/category-ordering.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
+  },
+  {
+    "id": "docs/api/position/category-ordering.md#-ordercategories-options-:2",
+    "sha256": "6d4b56988404b61dbc4415afe62a424b88d46a71099327d9802367d7868e1d75",
+    "mode": "contextual-fragment",
+    "owner": "docs/api/position/category-ordering.md",
+    "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"`orderCategories(options)`\" on docs/api/position/category-ordering.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/api/position/histogram.md#at-a-glance:1",
@@ -3113,5 +3127,12 @@
     "mode": "contextual-fragment",
     "owner": "docs/editing-charts.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Revise or redraw any plot\" on docs/editing-charts.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
+  },
+  {
+    "id": "docs/editing-charts.md#saying-something-again:1",
+    "sha256": "9acb096b1b4a73474ce8bb3ac838be9caa566643d1f525267300e10a5870629e",
+    "mode": "contextual-fragment",
+    "owner": "docs/editing-charts.md",
+    "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Saying something again\" on docs/editing-charts.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   }
 ]

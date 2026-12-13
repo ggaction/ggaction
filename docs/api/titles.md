@@ -166,8 +166,8 @@ the cause from `getErrorDetails(error).reason`:
 Edits the chart title. On a chart with no title, `editTitle({ text })` creates
 it with the other options you pass, exactly as `createTitle` does. Without
 `text` there is nothing to create, and the call is rejected with
-`reason: "missing-resource"`. On a titled chart at least one option is
-required.
+`reason: "missing-resource"`. On a titled chart a call with no option returns
+the program unchanged.
 
 <!-- snippet-context:start -->
 

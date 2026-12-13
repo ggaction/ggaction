@@ -286,15 +286,15 @@ Evidence: `test/unit/grammar/stroke-style.test.js`, `test/unit/grammar/rounded-r
 - Signature: `editPointMark({ blend?, clip?, target?, maxItems?, shape?, fill?, outline?, opacity?, stroke?, strokeWidth?, lineCap?, lineJoin?, miterLimit? })`.
 - `target`은 existing point mark다. current compatible mark 또는 유일한 point mark로 infer하며
   ambiguity는 explicit target을 요구한다.
-- `shape`은 shared `PointShape` named 14종 또는 명시적 단순 polygon이다. Field-driven `encodeShape`가 있으면 constant shape
-  edit와 충돌하므로 오류다.
-- `fill`은 아래 shared `FillPaint` 계약이며 field-driven `encodeColor`가 있으면 충돌하므로 오류다.
+- `shape`은 shared `PointShape` named 14종 또는 명시적 단순 polygon이다. Field-driven `encodeShape`가 있으면 나중에 말한 constant shape이
+  그 encoding과 shape legend를 대체한다(LIFECYCLE.md의 Later statements decide).
+- `fill`은 아래 shared `FillPaint` 계약이며 field-driven `encodeColor`가 있으면 constant fill이 그 encoding과 legend를 대체한다.
 - `opacity`는 `[0, 1]`, `stroke`는 non-empty color string 또는 edit-time `false`, `strokeWidth`는 non-negative
   finite logical pixel이다. `stroke: false`는 outline과 stored width를 함께 비활성화하며 simultaneous
   `strokeWidth`는 오류다. 이후 string stroke는 point default width `1`로 복원한다.
 - `strokeWidth`는 constant string stroke 또는 field-driven stroke encoding이 활성화되어 있어야 한다.
-- Scalar opacity conflicts with active field opacity; use `encodeOpacity({ value })` for explicit replacement.
-- 최소 한 appearance 또는 `maxItems` property가 필요하며 omitted properties는 기존 stored config를 보존한다.
+- Scalar opacity said after an active field opacity replaces it, exactly as `encodeOpacity({ value })` does.
+- 최소 한 appearance 또는 `maxItems` property가 필요하며 omitted properties는 기존 stored config를 보존한다. 저자가 쓴 빈 요청은 chart를 그대로 반환한다(LIFECYCLE.md).
 - `maxItems`는 생성과 같은1..100000이며 생략 시 보존한다. 명시 `undefined`는 저장값을 제거하고
   기본50000으로 복귀한다. 새 limit에 대한 현재 raw/output 검산을 첫 state-changing child 이전에
   마치므로 낮추기·제거 실패는 이전 program과 trace를 보존한다.
@@ -311,9 +311,9 @@ Evidence: `test/unit/grammar/stroke-style.test.js`, `test/unit/grammar/rounded-r
 ### Value coverage — `editPointMark`
 
 - ✅ Covered: inferred/explicit target, fourteen named shapes and explicit area/radius polygons, preserved size intent and nested rematerialization trace.
-- ✅ Covered: missing/unknown/ambiguous target, invalid shape, field-driven shape conflict and immutable failure.
+- ✅ Covered: missing/unknown/ambiguous target, invalid shape, constant shape replacing a field-driven shape and immutable failure.
 - ✅ Covered: fill/opacity/stroke/strokeWidth validation and persistence across position rematerialization;
-  field-driven color conflict.
+  constant fill replacing a field-driven color. Evidence: `test/unit/actions/encodings/constant-replaces-encoding.test.js`.
 - ✅ Covered: outline disable, simultaneous/disabled width rejection, default-width restoration, Canvas replay.
 - No proposal: radius and field-driven opacity remain owned by their corresponding encoding actions.
 - Evidence: `test/unit/actions/marks/edit-point-mark.test.js`.
@@ -355,7 +355,7 @@ Evidence: `test/unit/grammar/stroke-style.test.js`, `test/unit/grammar/rounded-r
 
 - Signature: `editTickMark({ blend?, clip?, target?, length?, stroke?, strokeWidth?, opacity?, lineCap?, lineJoin?, miterLimit? })`.
 - `target`: current compatible Tick, otherwise unique Tick으로 infer하며 ambiguity는 explicit target을 요구한다.
-- 최소 한 edit property가 필요하다. Omitted properties는 current config를 보존한다.
+- 최소 한 edit property가 필요하다. 저자가 쓴 빈 요청은 chart를 그대로 반환한다(LIFECYCLE.md). Omitted properties는 current config를 보존한다.
 - Validation은 create action과 동일한 positive length, non-empty stroke, non-negative width와 unit opacity를 사용한다.
 - Effect: identity, data, coordinate, x/y와 angle assignment를 보존하고 mark config를 structural copy한 뒤
   wrapped `rematerializeTickMark`로 concrete endpoints와 appearance를 다시 만든다.
@@ -369,7 +369,7 @@ Evidence: `test/unit/grammar/stroke-style.test.js`, `test/unit/grammar/rounded-r
 ### Value coverage — `editTickMark`
 
 - ✅ Covered: inferred/explicit target, partial/full edit, resize persistence, immutable earlier program과 nested trace.
-- ✅ Covered: missing/unknown/ambiguous target, empty edit와 invalid scalar rejection.
+- ✅ Covered: missing/unknown/ambiguous target과 invalid scalar rejection, empty edit unchanged.
 - Evidence: `test/unit/actions/marks/tick-mark.test.js`.
 
 ## `jitterPoints`
@@ -540,7 +540,7 @@ mark/guide를 다시 계산한다. Explicit domain과 consumer가 없는 named s
 - `tension`: cardinal 전용 finite `[0,1]`, 생략 기본 0이다. Tangent에 `1-tension`을 곱한다. Endpoint는 기존 duplicate-neighbor 규칙, 2점은 linear fallback을 유지한다. 다른 curve로 편집하면 이전 tension을 제거하며 동시에 explicit tension을 지정하면 거부한다. Create/edit, facade forwarding, resize/grouping과 저장/복원에 유지한다.
 - Resource bound: line path 또는 완성된 area path가 30,000개를 초과하는 concrete command로
   확장되면 command 배열을 만들기 전에 deterministic `RangeError`로 거부한다.
-- `stroke`: Implemented non-empty constant color. Field-driven color encoding과 충돌한다.
+- `stroke`: Implemented non-empty constant color. Field-driven color encoding이 있으면 `editLineMark({ stroke })`가 그것을 대체한다(LIFECYCLE.md의 Later statements decide).
 - `opacity`: Implemented `[0, 1]` constant appearance이며 default concrete value는 `1`이다.
 - `closed`: Implemented boolean, 기본값은 `false`다. Polar line에서만 사용할 수 있으며 `true`이면
   각 series의 마지막 명령에 정확히 하나의 `Z`를 추가한다. 첫 data point를 복제하지 않는다.
@@ -589,7 +589,7 @@ Horizontal Cartesian lines transpose the same series derivation when X is quanti
   - ✅ Covered: 전체 8-value vocabulary, omission→linear, exact straight/step/cubic commands, short smooth-series fallback와 invalid rejection.
   - ✅ Covered: create-time config persistence, Canvas/scale/group rematerialization과 approved step primitive/public pair.
 - `stroke`, `opacity`
-  - ✅ Covered: representative creation, invalid values, color-encoding conflict and grouping rematerialization persistence.
+  - ✅ Covered: representative creation, invalid values, constant stroke replacing a color encoding and grouping rematerialization persistence.
 - `closed`
   - ✅ Covered: omission→false, Polar open/closed paths, one `Z` per series, edit convergence, Cartesian rejection,
     non-linear Polar rejection, reverse scales, resize, grouping, filtering and highlighting rematerialization.
@@ -609,9 +609,10 @@ Horizontal Cartesian lines transpose the same series derivation when X is quanti
   전달되면 stored line config와 every concrete series path를 갱신한다. `opacity`도 active field와 scalar edit가
   충돌한다. 명시적 mode replacement는 encodeStrokeWidth/encodeOpacity({ value })를 사용한다.
 - `curve`: shared `CurveInterpolation`. Field, grouping, coordinates와 scale semantics를 유지한 채 commands를 다시 만든다.
-- `stroke`: non-empty constant color이며 field-driven color encoding과 충돌한다. `opacity`는 `[0, 1]`이다.
+- `stroke`: non-empty constant color다. Field-driven color encoding이 있으면 나중에 말한 constant가 그 encoding과 legend를
+  대체하고, color field로만 나뉘던 series는 `group`으로 유지된다(LIFECYCLE.md의 Later statements decide). `opacity`는 `[0, 1]`이다.
 - `closed`: Polar line의 open/closed path를 전환하는 boolean이다. Cartesian line에는 적용할 수 없다.
-- 최소 한 변경값이 필요하다. 아직 x/y encoding이 완성되지 않은 line은 config만 저장하고, complete line은 wrapped
+- 최소 한 변경값이 필요하다. 저자가 쓴 빈 요청은 chart를 그대로 반환한다(LIFECYCLE.md). 아직 x/y encoding이 완성되지 않은 line은 config만 저장하고, complete line은 wrapped
   `rematerializeLineMark`를 호출한다.
 
 ### Formal values — `editLineMark`
@@ -624,9 +625,9 @@ Horizontal Cartesian lines transpose the same series derivation when X is quanti
 ### Value coverage — `editLineMark`
 
 - ✅ Covered: explicit/current/unique target, stroke width zero/positive와 전체 curve vocabulary.
-- ✅ Covered: empty edit, unknown option/target, ambiguity, invalid width/curve와 earlier-program immutability.
+- ✅ Covered: empty edit(unchanged), unknown option/target, ambiguity, invalid width/curve와 earlier-program immutability.
 - ✅ Covered: Canvas resize, group rematerialization, deterministic nested trace and approved monotone primitive/public pair.
-- ✅ Covered: constant stroke/opacity validation, create/edit convergence, color conflict and rematerialization persistence.
+- ✅ Covered: constant stroke/opacity validation, create/edit convergence, color-encoding replacement and rematerialization persistence.
 - ✅ Covered: open/closed Polar edit, exactly one closing command, invalid Cartesian/non-linear combinations and atomic failure.
 - Evidence: `test/unit/actions/marks/edit-line-mark.test.js` and
   `test/charts/cars-line-chart/variants/capabilities.test.js`.
@@ -665,7 +666,7 @@ Horizontal Cartesian lines transpose the same series derivation when X is quanti
 
 - Signature: `editBarMark({ clip?, target?, blend?, fill?, outline?, opacity?, stroke?, strokeWidth?, cornerRadius?, cornerRadiusTopLeft?, cornerRadiusTopRight?, cornerRadiusBottomRight?, cornerRadiusBottomLeft?, lineCap?, lineJoin?, miterLimit? })`.
 - `target`: current compatible bar, unique bar, or explicit existing bar ID.
-- `fill`: 아래 shared `FillPaint` 계약이다. 모든 구조화된 paint를 shared validator로 정규화한다. Field-driven color encoding과 함께 사용할 수 없다.
+- `fill`: 아래 shared `FillPaint` 계약이다. 모든 구조화된 paint를 shared validator로 정규화한다. Field-driven color encoding이 있으면 나중에 말한 fill이 그 encoding과 legend를 대체한다(LIFECYCLE.md의 Later statements decide).
 - `opacity`: unit interval. `stroke`: non-empty color or `false`; false는 concrete transparent zero-width outline로
   materialize한다. `strokeWidth`는 non-negative finite이며 removed stroke에 단독 적용할 수 없다.
 - `blend`: 생략은 보존, `"multiply"`, `"screen"`, `"difference"`는 final bar item 하나의 fill+outline을 합친 source에
@@ -686,7 +687,7 @@ Horizontal Cartesian lines transpose the same series derivation when X is quanti
 ### Value coverage — `editBarMark`
 
 - ✅ Covered: inferred/explicit target, fill, opacity, stroke, width, outline removal/restoration, combined edits.
-- ✅ Covered: color-fill conflict, empty/unknown/invalid options, missing target and immutable failure.
+- ✅ Covered: fill replacing a color encoding, empty edit unchanged, unknown/invalid options, missing target and immutable failure.
 - ✅ Covered: uncolored/color histogram, Canvas rematerialization and compatibility with selected bar overrides.
 - Evidence: `test/unit/actions/marks/edit-bar-mark.test.js` and
   `test/charts/mark-selection-bars/public.test.js`.
@@ -746,12 +747,12 @@ Horizontal Cartesian lines transpose the same series derivation when X is quanti
 ## `editAreaMark`
 
 - Signature: `editAreaMark({ blend?, clip?, target?, fill?, outline?, opacity?, stroke?, strokeWidth?, curve?, missing?, lineCap?, lineJoin?, miterLimit? })`.
-- Constant opacity edits reject an active field opacity encoding; `encodeOpacity({ value })` explicitly replaces that field assignment. A field opacity is one value per existing Area series, using the same public encoding and legend lifecycle as Line opacity.
+- A constant opacity said after an active field opacity encoding replaces that field assignment, as `encodeOpacity({ value })` does. A field opacity is one value per existing Area series, using the same public encoding and legend lifecycle as Line opacity.
 - `target`: existing area mark. Current compatible mark 또는 유일한 area mark를 infer하고 ambiguity는
   explicit target을 요구한다.
-- `fill`, `opacity`: constant graphical appearance다. Field-driven color encoding이 있으면 fill edit는
-  오류지만 opacity는 독립적으로 수정할 수 있다.
-- Structured fill은 각 concrete path bounds를 기준으로 적용된다. 기존 color encoding은 fallback fill보다 우선하며 color encoding 제거 시 persisted gradient가 복원된다. 기존 encoded-fill edit 충돌 오류는 유지한다.
+- `fill`, `opacity`: constant graphical appearance다. Field-driven color encoding이 있으면 나중에 말한 fill이 그 encoding과
+  legend를 대체하고(color field로만 나뉘던 series는 `group`으로 유지) opacity는 독립적으로 수정할 수 있다.
+- Structured fill은 각 concrete path bounds를 기준으로 적용된다. 기존 color encoding은 fallback fill보다 우선하며 color encoding 제거 시 persisted gradient가 복원된다. Color encoding 위에 말한 fill edit는 그 encoding을 대체한다.
 - `configureAreaStrokeFromFill`은 gradient fallback과 함께 사용할 수 없다. Gradient와 solid stroke를 한 edit에 지정하여 기존 fill-owned outline을 교체하는 것은 허용한다.
 - `stroke`: non-empty string은 outline을 생성/교체하고 `false`는 outline과 stored width를 제거한다.
 - `strokeWidth`: non-negative finite number. Width-only edit은 active outline을 요구한다.
@@ -770,7 +771,7 @@ Horizontal Cartesian lines transpose the same series derivation when X is quanti
 ### Value coverage — `editAreaMark`
 
 - ✅ Covered: inferred/explicit target, fill/opacity, outline create/replace/width/remove와 incomplete config.
-- ✅ Covered: empty/unknown/ambiguous target, invalid appearance, encoded-fill conflict, atomic failure and
+- ✅ Covered: empty edit unchanged, unknown/ambiguous target, invalid appearance, fill replacing an encoded fill, atomic failure and
   earlier-program immutability.
 - ✅ Covered: approved density primitive/public pair and fill → stroke Canvas order.
 - ✅ Covered: every curve token, invalid curve failure, earlier-program immutability and concrete closed commands.
@@ -821,8 +822,8 @@ Horizontal Cartesian lines transpose the same series derivation when X is quanti
 
 ### Value coverage — `editArcMark`
 
-- ✅ Covered: inferred target, geometry/appearance persistence, Canvas and scale rematerialization, color conflict,
-  invalid values and earlier-program immutability.
+- ✅ Covered: inferred target, geometry/appearance persistence, Canvas and scale rematerialization, fill replacing a
+  color encoding, invalid values and earlier-program immutability.
 - ✅ Covered: outline disable, disabled-width rejection and default-width restoration after Canvas rematerialization.
 - Evidence: `test/unit/actions/marks/arc-mark.test.js`.
 
@@ -863,7 +864,7 @@ Horizontal Cartesian lines transpose the same series derivation when X is quanti
 - Target resolution is explicit Rule → current Rule → unique Rule. Missing, non-Rule and ambiguous targets fail.
 - At least one style is required. Full closed-option and value validation happens before the first child action.
 - Requested children run in stroke → strokeWidth → strokeDash → opacity order and reuse their encoding owners.
-  Active field appearance conflicts with a scalar edit; call that encoder with `{ value }` to replace the binding.
+  A scalar said after an active field appearance replaces that binding, as the encoder called with `{ value }` does.
 - Width accepts zero; opacity is in `[0,1]`; stroke is a non-empty color string; dash uses shared names/patterns.
 - Endpoint, data, cap, and statistical ownership remain unchanged. ErrorBar appearance uses `editErrorBar`.
 - Complete rules rematerialize immediately; incomplete rules retain appearance until completion. Canvas changes,
@@ -878,7 +879,7 @@ Horizontal Cartesian lines transpose the same series derivation when X is quanti
 ### Value coverage — `editRuleMark`
 
 - ✅ Covered: creation/editor/lower-chain exact graphic, draw-order and Canvas call parity; child order, pending
-  style, full preflight, field conflicts, target inference, invalid values, resize and immutable failure.
+  style, full preflight, scalar over field replacement, target inference, invalid values, resize and immutable failure.
 - Evidence: `test/unit/actions/marks/rule-style-authoring.test.js`.
 
 ## `createRectMark`
@@ -935,7 +936,7 @@ Horizontal Cartesian lines transpose the same series derivation when X is quanti
 
 ### Value coverage — `editRectMark`
 
-- ✅ Covered: inferred target, appearance persistence, disabled stroke, color conflict, invalid values, empty edit,
+- ✅ Covered: inferred target, appearance persistence, disabled stroke, fill replacing a color encoding, invalid values, empty edit (unchanged),
   rematerialization, and earlier-program immutability.
 - Evidence: `test/unit/actions/marks/rect-mark.test.js`.
 
@@ -1291,7 +1292,10 @@ Horizontal Cartesian lines transpose the same series derivation when X is quanti
 
 ## `removeMarkLabels`
 
-- Signature: `removeMarkLabels({ target } | { source })`. Exactly one selector is required and no target inference occurs.
+- Signature: `removeMarkLabels({ target } | { source } | {})`. At most one selector is given. With neither, the source is the
+  current labelled mark, otherwise the one mark that has labels; several labelled marks refuse with
+  `removeMarkLabels source is ambiguous; provide source ("a" or "b")` (`code: "ambiguous-resource"`, `candidates`), and a
+  chart with no labels is returned unchanged (LIFECYCLE.md). Evidence: `test/unit/actions/charts/unchanged-requests.test.js`.
 - Full-only mutable-resource action. `target` accepts one source-owned Text label layer. Independent Text and annotations use
   `removeMark`. `source` accepts one existing Point/Line/Bar/Rule/Rect/Arc label source and removes every attached Text layer
   whose semantic `source` is that ID. An existing source with zero attached labels is a successful no-op.

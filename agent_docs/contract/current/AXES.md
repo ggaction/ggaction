@@ -200,7 +200,7 @@ Intent와 derived result는 guide config의 responsive와 responsiveResult에 �
 ## Shared ticks-and-labels contract
 
 - Create: `scale?`, `position?`, `count?`, `values?`, `ticks?`, `labels?`.
-- Edit: create option에서 scale을 제외하며 빈 edit는 오류다.
+- Edit: create option에서 scale을 제외한다. 빈 edit는 chart를 그대로 반환한다(LIFECYCLE.md의 Requests that ask for nothing).
 - `ticks`: `{ length?, color?, lineWidth?, alongOffset? }`.
 - `labels`: `{ offset?, format?, color?, fontSize?, fontFamily?, fontWeight?, rotation?, maxWidth?, wrap?, lineHeight?, overlap?, labelMap?, alongOffset?, flush?, flushThreshold?, colorMap?, responsive? }`; `labelMap`은 categorical/continuous Cartesian scale에 적용한다.
 - Effect: shared count/values를 tick과 label child에 원자적으로 전달한다. nested appearance는 해당 child만 바꾼다.
@@ -1176,7 +1176,7 @@ Ticks/labels의 count와 values는 배타적이고 같은 existing mode/default 
 - `position`, `count`, `values`
   - ✅ Covered: atomic policy changes and invalid mutual use.
 - `ticks`, `labels`
-  - ✅ Covered: only requested child edit, both child edit and empty edit rejection.
+  - ✅ Covered: only requested child edit, both child edit and empty edit unchanged.
 - ✅ Covered: top position and label format tokens follow leaf actions.
 - Evidence: `test/unit/actions/guides/axis-tick-group-actions.test.js`.
 
@@ -1332,7 +1332,7 @@ Ticks/labels의 count와 values는 배타적이고 같은 existing mode/default 
 
 - Signature: `removeXAxis({ coordinate?, scale? } = {})`.
 - Existing x-axis semantic branch, four concrete axis components and stored guide config를 함께 제거한다.
-- Optional selector는 제거할 resource와 정확히 일치해야 하며 missing resource는 오류다. Mark, scale,
+- Optional selector는 제거할 resource와 정확히 일치해야 한다. 제거할 axis가 없으면 chart를 그대로 반환한다(LIFECYCLE.md). Mark, scale,
   coordinate와 independently shared resources는 보존한다.
 - `context.currentGuide`가 제거된 axis를 가리키면 해당 transient pointer를 함께 비운다.
 

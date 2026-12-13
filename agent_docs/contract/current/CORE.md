@@ -176,7 +176,9 @@ viewport 준비와 실제 rematerialization은 이 후보와 기존 의존 계�
 - Signature: `editCanvas({ width?, height?, background?, margin?, plot?, plotBorder?, responsive?, layout? })`
 - `layout`: `"auto" | "strict"`. 생략하면 현재 정책을 유지한다. 값 계약은 `createCanvas`의
   "Guide space on a fixed Canvas"와 같다.
-- 목적과 필수 state: 기존 Canvas의 한 개 이상 property를 immutable하게 편집한다.
+- 목적과 필수 state: Canvas의 한 개 이상 property를 immutable하게 편집한다. Canvas가 없는 program에서는 같은 option으로
+  `createCanvas`를 wrapped child로 호출해 만든다(LIFECYCLE.md의 singular resource 규칙). 따라서
+  `editCanvas(options)`와 `createCanvas(options)`는 어느 쪽에서든 같은 Canvas를 남긴다.
 - `width`, `height`, `background`, `margin`
   - Status: Implemented. 값 계약은 `createCanvas`와 같다. 생략한 property는 기존 값을 유지한다.
   - Effect: width/height/margin은 auto-range scale을 시작점으로 모든 registered consumer의
@@ -186,6 +188,10 @@ viewport 준비와 실제 rematerialization은 이 후보와 기존 의존 계�
     이전 위치와 비교하지 않는다. 실제 title leaf와 최종 guide 검사로 새 상태의 충돌을 거부한다.
     Label-only edit이나 다른 owner의 title은 이 형제 replay 범위에 해당하지 않는다.
 - `plot`: 생략하면 기존 모드를 유지한다. 새 내부 크기 또는 `false`로 전환할 수 있다. 활성 모드에서 margin 편집은 내부 크기를 유지하며 외부 Canvas를 재계산한다.
+  `plot` 없이 outer `width`/`height`를 말하면 나중 말이 정한다: 저장된 exact plot 크기를 놓고 그 outer 크기의 Canvas가
+  되며 plot 크기는 margin에서 유도된다(말하지 않은 쪽 dimension은 현재 outer 값을 유지). 한 요청이 `plot`과
+  outer dimension을 함께 말하면 계속 `Canvas plot dimensions cannot be combined with fixed outer dimensions.`로 거부한다.
+  Evidence: `test/unit/actions/canvas/edit-canvas-short-forms.test.js`.
 - `plotBorder`: 생략하면 현재 설정을 유지한다. `false`는 설정을 비활성화하고 concrete border를 제거한다.
   객체는 complete style configuration이며 partial patch가 아니다. 생략한 style field는 이전 값 대신
   기본 `color: "#ddd"`, `lineWidth: 1`로 돌아간다. 다른 값/배치/검증 규칙은 `createCanvas`와 같다.
@@ -196,13 +202,14 @@ viewport 준비와 실제 rematerialization은 이 후보와 기존 의존 계�
   갖는다(COMPOSITION.md). 그 밖의 option은 모든 view에 말한다(LIFECYCLE.md의 Composition views). `createCanvas`도 Canvas가
   있는 program에서는 `editCanvas`이므로 composition에서 같은 뜻이다. Evidence:
   `test/unit/actions/composition/composition-views.test.js`.
-- 오류: 빈 edit, Canvas 부재, unknown option과 invalid resolved bounds를 거부한다.
+- 오류: unknown option과 invalid resolved bounds를 거부한다. 빈 edit는 chart를 그대로 반환한다(LIFECYCLE.md의
+  Requests that ask for nothing). Canvas 부재는 오류가 아니다(위 참조).
 - Coverage: `test/unit/actions/canvas/edit-canvas.test.js`가 partial edit, margin-only edit,
   auto/explicit range 차이와 rematerialization을 검증한다.
 
 ### Formal values — `editCanvas`
 
-- Implemented: `editCanvas({ width?: PositiveFinite; height?: PositiveFinite; background?: NonEmptyString; margin?: Margin; plot?: false | { width: PositiveFinite; height: PositiveFinite }; plotBorder?: false | { color?: NonEmptyString; lineWidth?: PositiveFinite; underlay?: boolean } })`; 최소 한 property가 필요하다.
+- Implemented: `editCanvas({ width?: PositiveFinite; height?: PositiveFinite; background?: NonEmptyString; margin?: Margin; plot?: false | { width: PositiveFinite; height: PositiveFinite }; plotBorder?: false | { color?: NonEmptyString; lineWidth?: PositiveFinite; underlay?: boolean } })`; 빈 요청은 chart를 그대로 반환하고, Canvas가 없으면 같은 option의 `createCanvas`다.
 - Proposed (NOT IMPLEMENTED): `createCanvas`의 `"auto"` dimension/margin과 동일하다.
 
 ### Value coverage — `editCanvas`
@@ -215,7 +222,10 @@ viewport 준비와 실제 rematerialization은 이 후보와 기존 의존 계�
 - `background`
   - ✅ Covered: background-only edit가 scale/mark/guide를 rematerialize하지 않음.
 - Empty options
-  - ✅ Covered: `{}` rejection.
+  - ✅ Covered: `{}`는 chart를 그대로 반환한다.
+- Missing Canvas, outer size over a plot size
+  - ✅ Covered: Canvas 없는 program에서의 생성, plot-mode Canvas의 outer size 교체, plot size로의 복귀와 한 요청의
+    동시 지정 거부. Evidence: `test/unit/actions/canvas/edit-canvas-short-forms.test.js`.
 - Proposed values는 `createCanvas`의 responsive/auto 후보와 동일하다.
 - Evidence: `test/unit/actions/canvas/edit-canvas.test.js`.
 
@@ -290,7 +300,7 @@ viewport 준비와 실제 rematerialization은 이 후보와 기존 의존 계�
 
 - Signature: `removeTextMetrics()`
 - 효과: active profile을 제거하고 기존 estimate로 같은 dependency closure를 재계산한다. Composition은 root와 descendants의 profile을 제거한다. Profile 이전의 typography나 다른 profile history를 복원하지 않는다.
-- 오류: active profile 없음, unknown/non-object options와 재계산 실패를 거부한다. 원본은 보존한다. Basic entry에는 두 metrics action 모두 없다.
+- 오류: unknown/non-object options와 재계산 실패를 거부한다. Active profile이 없으면 chart를 그대로 반환한다(LIFECYCLE.md). 원본은 보존한다. Basic entry에는 두 metrics action 모두 없다.
 - Evidence: `test/unit/actions/text-metrics.test.js`, `test/contracts/text-metrics-types.test.js`.
 
 ### Formal values — `removeTextMetrics`
@@ -434,7 +444,7 @@ viewport 준비와 실제 rematerialization은 이 후보와 기존 의존 계�
   이전 applicable background로 되돌린다.
 - 우선순위와 상호작용: explicit local style과 다른 owner의 frame은 보존한다. 마지막 frame이 사라지면
   theme config를 제거한다. 이전 immutable program과 composition input은 그대로다.
-- 오류: direct active theme이 없거나 option을 전달하면 거부한다.
+- 오류: option을 전달하면 거부한다. Direct active theme이 없으면 chart를 그대로 반환한다(LIFECYCLE.md).
 - Coverage: unit reset, self/descendants newest-scope removal, nested owner-only restoration, explicit style,
   highlight와 facet replay는 theme unit/contract suites가 검증한다.
 
@@ -1457,9 +1467,10 @@ See [Text annotation](MARKS.md#createannotation) and `test/unit/annotation-scree
 - `definition`: 현재 transform과 같은 type의 complete requested definition이다. Dataset envelope가 아니므로 `id`,
   `source`, `current`, materializer가 추가한 `resolved`를 받지 않는다. Complete transform의 domain option `values`는
   이 금지 목록과 무관하며 허용된다. Arrays, AST, aggregate/output maps는 전체 교체다.
-- `dependents`: `"reject" | "recompute"`, 기본 `"reject"`. Reject는 첫 downstream derived dataset을 deterministic하게
-  보고하고 쓰기 전에 중단한다. Recompute는 `dataset.source` DAG의 reachable closure를 semantic dataset 순서 기반
-  topological order로 새 immutable revisions에 materialize한다. Cycle, unsupported transform, 잘못된 downstream field,
+- `dependents`: `"reject" | "recompute"`, 기본 `"recompute"`. 고친 dataset에서 파생된 dataset은 그 edit를 따라간다:
+  Recompute는 `dataset.source` DAG의 reachable closure를 semantic dataset 순서 기반 topological order로 새 immutable
+  revisions에 materialize한다. `"reject"`는 명시적 guard다: 첫 downstream derived dataset을 deterministic하게 보고하고
+  쓰기 전에 중단한다. Cycle, unsupported transform, 잘못된 downstream field,
   non-finite output 또는 visual consumer incompatibility가 하나라도 있으면 원본 state와 trace를 그대로 보존한다.
 - Revision ID를 자동 선택할 때는 현재 dataset ID, 계속 사용 중인 logical owner ID와 같은 계획에서 이미 예약된
   ID를 모두 건너뛴다. 명시한 ID의 중복 거부 규칙은 유지한다.
@@ -1485,22 +1496,27 @@ See [Text annotation](MARKS.md#createannotation) and `test/unit/annotation-scree
 ### Value coverage — `editDerivedData`
 
 - ✅ Covered: explicit owner/current target, lazy legacy owner, wrong/source/chart-owned/stale target, complete definition,
-  resolved/source injection, same-type enforcement, no-op, deterministic revision IDs, default reject, full DAG recompute,
-  sibling preservation, logical-source reuse, direct output-role rename와 원자적 downstream failure.
+  resolved/source injection, same-type enforcement, no-op, deterministic revision IDs, default recompute, explicit reject,
+  full DAG recompute, sibling preservation, logical-source reuse, direct output-role rename와 원자적 downstream failure.
 - Evidence: `test/unit/actions/data/derived-editing.test.js`, `test/unit/actions/data/bin2d-data.test.js`,
-  `test/unit/actions/data/generated-dataset-ids.test.js`.
+  `test/unit/actions/data/generated-dataset-ids.test.js`, `test/unit/actions/data/derived-edit-short-forms.test.js`.
 
 ## Focused derived-data editor rules
 
-아래 focused actions는 모두 `target`을 필수로 받고 `dependents?`를 공유한다. 나머지 keys는 해당 create action에서
-`id`와 `source`를 뺀 partial transform options다. 최소 한 transform option이 필요하며 omission은 current requested
-definition을 보존한다. `undefined`와 `null`은 삭제 기호가 아니다. Arrays/objects/AST는 전체 교체다. `weight:false`는
+아래 focused actions는 모두 `target?`과 `dependents?`를 공유한다. `target`은 chart에 그 editor가 고치는 종류의
+standalone dataset이 하나뿐이면 생략할 수 있다(`soleDerivedOwner`, `src/actions/data/edit.js`). 하나도 없으면
+`<op> requires target. This chart has no standalone <type> dataset to edit.`(`code: "missing-resource"`), 둘 이상이면
+`<op> requires target. This chart has "a", "b": pass target.`(`code: "ambiguous-resource"`, `candidates`,
+`use: "<op>"`)로 거부한다. `dependents` 기본값은 `editDerivedData`와 같은 `"recompute"`다. 나머지 keys는 해당 create
+action에서 `id`와 `source`를 뺀 partial transform options다. 최소 한 transform option이 필요하며(대상만 말한 빈 요청은
+LIFECYCLE.md 규칙대로 chart를 그대로 반환한다) omission은 current requested definition을 보존한다.
+Evidence: `test/unit/actions/data/derived-edit-short-forms.test.js`. `undefined`와 `null`은 삭제 기호가 아니다. Arrays/objects/AST는 전체 교체다. `weight:false`는
 weight를 지원하는 focused editors에서만 stored weight를 제거한다. 각 action은 자신의 trace node 아래 wrapped
 `editDerivedData`를 두며 모든 lifecycle/error/immutability 규칙을 상속한다.
 
 ## `editComputedData`
 
-- Signature: `editComputedData({ target, as?, expression?, dependents? })`.
+- Signature: `editComputedData({ target?, as?, expression?, dependents? })`.
 - `as` 또는 typed `ComputedExpression` AST를 교체한다. Output rename은 direct semantic role만 rebind한다.
 
 ### Formal values — `editComputedData`
@@ -1515,7 +1531,7 @@ weight를 지원하는 focused editors에서만 stored weight를 제거한다. �
 
 ## `editFilteredData`
 
-- Signature: `editFilteredData({ target, field?, oneOf? | noneOf? | predicate? | range?, nulls?, dependents? })` or `editFilteredData({ target, where: ExpressionV2, dependents? })`.
+- Signature: `editFilteredData({ target?, field?, oneOf? | noneOf? | predicate? | range?, nulls?, dependents? })` or `editFilteredData({ target?, where: ExpressionV2, dependents? })`.
 - A complete `where` switches from a legacy field mode; a complete field/mode pair switches back. Expression edits rebind all parameter inputs, including inactive branches. `where` cannot be mixed with `field` or `nulls`.
 - Filter mode option을 제공하면 이전 mode keys를 모두 제거한 뒤 exactly-one mode를 검증한다. `field`만 편집하면
   현재 mode를 유지한다.
@@ -1532,7 +1548,7 @@ weight를 지원하는 focused editors에서만 stored weight를 제거한다. �
 
 ## `editLookupData`
 
-- Signature: `editLookupData({target, field?, lookup?, dependents?})`, Full 전용이다.
+- Signature: `editLookupData({target?, field?, lookup?, dependents?})`, Full 전용이다.
   최소 한 개 transform option이 필요하고 생략한 option은 유지한다. lookup을 제공하면
   data/key/fields와 선택 as를 가진 전체 객체로 교체한다. Default as는 해당 fields다.
 - 기존 focused derived editor의 reject/recompute 정책을 사용한다. Generic editDerivedData는
@@ -1556,14 +1572,14 @@ weight를 지원하는 focused editors에서만 stored weight를 제거한다. �
 
 ## `editFlattenData`
 
-- Signature: `editFlattenData({target, fields?, as?, dependents?})`, Full 전용이다.
+- Signature: `editFlattenData({target?, fields?, as?, dependents?})`, Full 전용이다.
 - 기존 logical owner/current snapshot을 명시하고, 최소1개 의미 있는 edit가 필요하다.
   기존 generic `editDerivedData({target, definition:{type:"flatten",fields,as},dependents?})`
   역시 같은 typed definition·preflight·revision 경로를 사용한다.
 - Omitted 옵션은 유지한다. fields 개수가 달라지면 같은 길이의 as를 명시한다. 입력 field별
   alias 역할을 사용하므로 alias rename은 호환되는 직접 소비자에 재결합하고, 참조 중인
   역할 제거/모호한 output/schema·값·한도·의존 소비자 불일치는 atomic하게 거부한다.
-- dependents는 기존 reject/recompute 정책이다. 원본/이전 dataset은 보존하고 성공 시
+- dependents는 공통 reject/recompute 정책(기본 recompute)이다. 원본/이전 dataset은 보존하고 성공 시
   immutable revision 및 영향받는 graphic/guide를 재계산한다. Basic은 생성 전용 surface다.
 - Coverage: `test/unit/actions/data/flatten-data.test.js`와
   `test/contracts/derived-editing-types.test.js`의 재결합/연쇄계산/atomic rejection/공개 타입 검증.
@@ -1583,7 +1599,7 @@ weight를 지원하는 focused editors에서만 stored weight를 제거한다. �
 
 ## `editFoldData`
 
-- Signature: `editFoldData({ target, fields?, as?, dependents? })`.
+- Signature: `editFoldData({ target?, fields?, as?, dependents? })`.
 - `fields`와 `{key,value}` output map은 각자 전체 교체다.
 
 ### Formal values — `editFoldData`
@@ -1598,7 +1614,7 @@ weight를 지원하는 focused editors에서만 stored weight를 제거한다. �
 
 ## `editSummaryData`
 
-- Signature: `editSummaryData({ target, groupBy?, aggregates?, members?, weight?, dependents? })`.
+- Signature: `editSummaryData({ target?, groupBy?, aggregates?, members?, weight?, dependents? })`.
 - `aggregates`는 전체 교체하며 output role은 unique aggregate operation+source field identity로만 대응한다. 배열 index로
   rename을 추론하지 않는다. `weight:false`는 weight를 제거한다.
 
@@ -1614,7 +1630,7 @@ weight를 지원하는 focused editors에서만 stored weight를 제거한다. �
 
 ## `editBinData`
 
-- Signature: `editBinData({ target, field?, maxBins? | step? | boundaries?, extent?, nice?, zero?, includeEmpty?, members?, as?, weight?, dependents? })`.
+- Signature: `editBinData({ target?, field?, maxBins? | step? | boundaries?, extent?, nice?, zero?, includeEmpty?, members?, as?, weight?, dependents? })`.
 - Bin mode key를 제공하면 이전 maxBins/step/boundaries mode를 지운다. `as`는 complete map replacement이고
   `weight:false`는 weight를 제거한다.
 
@@ -1630,7 +1646,7 @@ weight를 지원하는 focused editors에서만 stored weight를 제거한다. �
 
 ## `editTimeUnitData`
 
-- Signature: `editTimeUnitData({ target, field?, unit?, as?, temporalUnit?, timeZone?, weekStartsOn?, weekRule?, missing?, dependents? })`.
+- Signature: `editTimeUnitData({ target?, field?, unit?, as?, temporalUnit?, timeZone?, weekStartsOn?, weekRule?, missing?, dependents? })`.
 - Non-week unit으로 전환하면 week-only keys를 제거한다. Week로 전환하면 create defaults와 ISO/Monday constraint를
   동일하게 적용한다.
 
@@ -1646,7 +1662,7 @@ weight를 지원하는 focused editors에서만 stored weight를 제거한다. �
 
 ## `editWindowData`
 
-- Signature: `editWindowData({ target, partitionBy?, sortBy?, operations?, temporalUnit?, dependents? })`.
+- Signature: `editWindowData({ target?, partitionBy?, sortBy?, operations?, temporalUnit?, dependents? })`.
 - 모든 목록과 operation/frame 객체는 전체 교체이며 row/duration frame exclusivity와 duration temporal policy를
   create와 동일하게 검증한다.
 
@@ -1662,7 +1678,7 @@ weight를 지원하는 focused editors에서만 stored weight를 제거한다. �
 
 ## `editDensityData`
 
-- Signature: `editDensityData({ target, field?, groupBy?, bandwidth?, extent?, steps?, kernel?, normalization?, as?, weight?, dependents? })`.
+- Signature: `editDensityData({ target?, field?, groupBy?, bandwidth?, extent?, steps?, kernel?, normalization?, as?, weight?, dependents? })`.
 - Resolved bandwidth/extent는 carried state가 아니며 새 source/current requested definition에서 재계산한다.
   `weight:false`는 weight를 제거한다.
 
@@ -1678,7 +1694,7 @@ weight를 지원하는 focused editors에서만 stored weight를 제거한다. �
 
 ## `editStackData`
 
-- Signature: `editStackData({ target, category?, group?, value?, mode?, as?, dependents? })`.
+- Signature: `editStackData({ target?, category?, group?, value?, mode?, as?, dependents? })`.
 - Category/group/value grain과 complete output map을 final candidate에서 함께 검증한다.
 
 ### Formal values — `editStackData`
@@ -1693,7 +1709,7 @@ weight를 지원하는 focused editors에서만 stored weight를 제거한다. �
 
 ## `editRegressionData`
 
-- Signature: `editRegressionData({ target, x?, y?, groupBy?, method?, degree?, span?, robustIterations?, confidenceMethod?, level?, confidence?, interval?, dependents? })`.
+- Signature: `editRegressionData({ target?, x?, y?, groupBy?, method?, degree?, span?, robustIterations?, confidenceMethod?, level?, confidence?, interval?, dependents? })`.
 - Linear↔polynomial은 공통 confidence/interval을 보존하고 degree만 mode에 맞게 추가/제거한다. Loess 전환은
   confidence/interval을 제거하며 loess 밖으로 전환할 때 해당 defaults를 다시 정규화한다.
   Method를 바꾸면 inherited degree를 제거하고 새 method 기본값을 쓴다. 명시 degree는 새 method로 검증하며
@@ -1711,7 +1727,7 @@ weight를 지원하는 focused editors에서만 stored weight를 제거한다. �
 
 ## `editIntervalData`
 
-- Signature: `editIntervalData({ target, field?, groupBy?, center?, extent?, method?, level?, as?, dependents? })`.
+- Signature: `editIntervalData({ target?, field?, groupBy?, center?, extent?, method?, level?, as?, dependents? })`.
 - Non-CI extent로 전환하면 CI-only method/level을 제거한다. Mean/median과 extent의 valid pair는 final candidate에서
   검증하며 자동으로 반대쪽 option을 추측하지 않는다.
 
@@ -1727,7 +1743,7 @@ weight를 지원하는 focused editors에서만 stored weight를 제거한다. �
 
 ## `editECDFData`
 
-- Signature: `editECDFData({ target, field?, groupBy?, weight?, missing?, as?, dependents? })`.
+- Signature: `editECDFData({ target?, field?, groupBy?, weight?, missing?, as?, dependents? })`.
 - `weight:false`는 weight field를 제거하고 explicit output map은 전체 교체한다.
 
 ### Formal values — `editECDFData`
@@ -1742,7 +1758,7 @@ weight를 지원하는 focused editors에서만 stored weight를 제거한다. �
 
 ## `editNormalizedData`
 
-- Signature: `editNormalizedData({ target, field?, as?, groupBy?, method?, variance?, zeroDenominator?, baseline?, sortBy?, dependents? })`.
+- Signature: `editNormalizedData({ target?, field?, as?, groupBy?, method?, variance?, zeroDenominator?, baseline?, sortBy?, dependents? })`.
 - Method 변경은 새 method에서 유효한 shared options만 유지한다. Baseline-family 내부 전환은 baseline/sortBy를 유지하고,
   다른 family에서 들어오면 명시 patch 또는 create defaults를 사용한다.
 
@@ -1758,16 +1774,16 @@ weight를 지원하는 focused editors에서만 stored weight를 제거한다. �
 
 ## `editPivotData`
 
-- Signature: `editPivotData({ target, field?, value?, groupBy?, columns?, op?, fill?, dependents? })`.
+- Signature: `editPivotData({ target?, field?, value?, groupBy?, columns?, op?, fill?, dependents? })`.
 - Full-only focused editor for a standalone pivot owner. Target is the logical ID or current dataset snapshot; omitted transform options are preserved and arrays replace the whole value. Columns are never re-inferred by an edit.
 - Count 전환 시 이전 value를 제거하며 count에서 numeric op로 전환할 때 value가 필요하다. Count와 value를 함께 지정하면 오류다. `op:"none"`은 aggregation을 제거하고 duplicate cells가 있으면 실패한다.
-- Same typed column key의 as 변경은 직접 encoding/selection field를 새 alias로 rebind한다. Key 제거·교체로 필요한 consumer output이 없어지면 거부한다. `dependents` 기본 reject이며 recompute는 모든 downstream dataset을 stable topological order로 한 번씩 재계산한다.
+- Same typed column key의 as 변경은 직접 encoding/selection field를 새 alias로 rebind한다. Key 제거·교체로 필요한 consumer output이 없어지면 거부한다. `dependents` 기본 recompute이며 모든 downstream dataset을 stable topological order로 한 번씩 재계산한다.
 - 새 immutable revision을 만들고 logical identity, group-grain row identity와 source lineage를 보존한다. Invalid child, field, column, selector, guide 또는 output capacity는 이전 program과 trace를 보존한다.
 
 ### Formal values — `editPivotData`
 
 - Implemented: `editPivotData(options: EditPivotDataOptions): ChartProgram`.
-- Existing focused editor의 explicit target, nonempty patch, closed options와 `dependents:"reject"|"recompute"` 규칙을 공유한다.
+- Existing focused editor의 optional target(유일한 standalone pivot owner), nonempty patch, closed options와 `dependents:"reject"|"recompute"`(기본 recompute) 규칙을 공유한다.
 - Proposed (NOT IMPLEMENTED): No proposal in this contract.
 
 ### Value coverage — `editPivotData`
@@ -1779,7 +1795,7 @@ weight를 지원하는 focused editors에서만 stored weight를 제거한다. �
 
 ## `editCompleteData`
 
-- Signature: `editCompleteData({ target, key?, groupBy?, values? | sequence? | calendar?, fill?, members?, dependents? })`.
+- Signature: `editCompleteData({ target?, key?, groupBy?, values? | sequence? | calendar?, fill?, members?, dependents? })`.
 - `values`, `sequence` 또는 `calendar`를 제공하면 이전 domain mode를 제거한다. `values`는 materialized rows가 아니라 Complete의
   requested typed domain이다. `fill`은 whole-map replacement다.
 - Calendar도 whole-object replacement다. 생략은 현재 정책을 보존하며 모든 required fields를 제공한 새 정책만 받는다.
@@ -1797,7 +1813,7 @@ weight를 지원하는 focused editors에서만 stored weight를 제거한다. �
 
 ## `editImputedData`
 
-- Signature: `editImputedData({ target, fields?, groupBy?, sortBy?, method?, value?, edges?, maxGap?, dependents? })`.
+- Signature: `editImputedData({ target?, fields?, groupBy?, sortBy?, method?, value?, edges?, maxGap?, dependents? })`.
 - Constant↔ordered mode 전환에서 `value`를 정리하고 final method의 sort/value requirements를 검증한다.
 
 ### Formal values — `editImputedData`
@@ -2052,15 +2068,16 @@ source row의 prototype을 바꾸거나 결과를 누락하지 않는다. 뒤 op
 - Target: `target`은 materialization registry의 stable logical Bin2D owner ID다. 생략하면
   `context.currentData`가 가리키는 current revision의 owner, 그 다음 유일한 owner를 사용한다. Current match가 없고
   owner가 둘 이상이면 명시적 `target`을 요구하며 첫 owner를 선택하지 않는다.
-- Partial edit: `target` 외 최소 한 option과 complete candidate 기준 실제 source/transform 변화가 필요하다. Omitted
+- Partial edit: `target` 외 최소 한 option을 말한다. 빈 요청과 complete candidate 기준 source/transform 변화가 없는
+  요청은 chart를 그대로 반환한다(LIFECYCLE.md의 Requests that ask for nothing). Omitted
   top-level option은 current revision의 requested transform provenance에서 보존한다. Explicit `bins`와 `extent`는
   create-time vocabulary 전체를 교체하므로 `extent` object에서 생략한 axis는 automatic extent로 돌아간다.
 - Assignment edit: 생략하면 이전 정책을 보존한다. `"edges"`는 optional step provenance를 제거하고 기본 의미로 복구한다.
-  동일 정책만 지정하는 edit는 기존 no-op 오류로 거부한다.
+  동일 정책만 지정하는 edit는 변화가 없으므로 chart를 그대로 반환한다.
 - Output and members: explicit `as`는 `x0/x1/y0/y1/count`와, `members: true`일 때 `members`까지 complete output map을
   요구한다. `as`를 생략하고 members를 켜면 logical owner namespace의 members field를 추가하고, 끄면 prior members
   output을 제거한다. 다른 output field는 보존한다.
-- `dependents`: `"reject" | "recompute"`, 기본 `"reject"`. 공통 `editDerivedData` revision executor를 사용한다.
+- `dependents`: `"reject" | "recompute"`, 기본 `"recompute"`. 공통 `editDerivedData` revision executor를 사용한다.
   Recompute는 current Bin2D를 source로 삼는 전체 derived closure를 새 revision으로 갱신한다. `source`가 자기 downstream을
   가리키는 cycle과 downstream output-field incompatibility는 첫 쓰기 전에 거부한다.
 - Atomic effect: complete source rows와 transform을 계산하고 derived-dataset dependency 및 모든 direct visual
@@ -2070,7 +2087,7 @@ source row의 prototype을 바꾸거나 결과를 누락하지 않는다. 뒤 op
   `releaseDerivedData`로 정리한다. Logical owner ID와 consumer layer/scale/coordinate/guide/selection identity는 유지한다.
 - Compatibility: `createBin2DData({ id: existing, ...completeTransform })`의 full reauthor/revision 동작과
   `editBin2DData`의 optional target/source는 유지한다. Partial intent에는 `editBin2DData`를 사용한다. Derived dataset이
-  current revision을 직접 소비하면 기본 reject하고 명시적인 `dependents:"recompute"`만 cascade한다.
+  current revision을 직접 소비하면 기본으로 그 closure를 recompute하고 명시적인 `dependents:"reject"`만 거부한다.
 - Immutability: previous program, prior revision, source rows와 caller-owned nested options를 변경하지 않는다.
 
 ### Formal values — `editBin2DData`
@@ -2082,11 +2099,11 @@ source row의 prototype을 바꾸거나 결과를 누락하지 않는다. 뒤 op
 ### Value coverage — `editBin2DData`
 
 - Owner and partial state
-  - ✅ Covered: explicit/current/unique owner resolution, missing/empty/ambiguous/no-op rejection, every editable top-level
+  - ✅ Covered: explicit/current/unique owner resolution, missing/ambiguous rejection, empty/no-change unchanged, every editable top-level
     option, omission preservation, complete output map and members output transition.
 - Revision and dependencies
   - ✅ Covered: deterministic immutable revision, every direct layer rebind, scale/mark/guide rematerialization, prior release,
-    derived-consumer rejection, output-role rename across Cartesian/category/Polar/Parallel bindings and stored selection/jitter,
+    default derived-consumer recompute and explicit `dependents: "reject"`, output-role rename across Cartesian/category/Polar/Parallel bindings and stored selection/jitter,
     referenced optional-output removal rejection, downstream failure preflight and exact trace uniqueness.
 - Compatibility and immutability
   - ✅ Covered: repeated-create behavior, earlier program, source rows and caller option preservation, runtime/types/contracts,
@@ -2679,7 +2696,7 @@ Browser-safe `ggaction/persistence`의 네 함수는 action replay 없이 canoni
 
 ## `editSortedData`
 
-- Signature: `editSortedData({ target, sortBy, dependents? })`.
+- Signature: `editSortedData({ target?, sortBy, dependents? })`.
 - Effect: atomically creates the next physical revision for a standalone sorted-data owner, rebinds consumers, optionally recomputes descendants, and releases the unreferenced prior revision.
 - `sortBy` is a complete replacement using the same validation and stable-sort contract as `createSortedData`.
 

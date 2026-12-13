@@ -86,7 +86,10 @@ produce a finished chart.
 `color` is the same encoding as a later `encodeColor` call on the box body,
 including explicit color scales. It runs after position completion and before
 guides, and supports deferred positions. It does not split a category into
-additional summary groups. Choose either `color` or an explicit `box.fill`.
+additional summary groups. Choose either `color` or an explicit `box.fill` when
+creating the plot. On an existing plot the later statement decides:
+`editBoxPlot({ box: { fill } })` after a color encoding gives every box that
+fill and removes the encoding and its legend.
 
 The category/measure pairing determines orientation. This horizontal min–max
 example creates no outlier resources:

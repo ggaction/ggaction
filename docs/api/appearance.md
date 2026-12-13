@@ -79,9 +79,9 @@ replaces a field encoding. Area opacity supports scale edits, sampled legends,
 facets and composition target lists, including a shared edit with Line layers.
 Angle is a scale-free semantic encoding for point and Tick glyphs; circles
 accept it as a visual no-op.
-Size cannot be combined with a constant radius. Remove that assignment with
-`removePointRadius()` before encoding size. A constant `editPointMark`
-shape cannot be combined with field-driven `encodeShape`. Bar width can be
+Size and a constant radius replace each other, and so do a constant
+`editPointMark` shape and field-driven `encodeShape`: the one said later
+decides. Bar width can be
 assigned before positions. Completed aggregate or ranged bars use that width;
 group layout requires matching color and directional offset semantics.
 Histogram bins reject a saved category-slot width.

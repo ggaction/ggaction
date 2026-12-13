@@ -21,7 +21,7 @@ This heading shows common options. For the full callable contract and all branch
 | `data` | existing dataset ID | current dataset |
 | `maxItems` | integer from `1` to `100000` | `50000` |
 | `shape` | supported constant shape | `"circle"` |
-| `fill` | non-empty color string | theme color; conflicts with `encodeColor` |
+| `fill` | non-empty color string | theme color; replaced by a later `encodeColor({ field })` |
 | `opacity` | number from `0` to `1` | `1` |
 | `stroke` | non-empty color string | no outline |
 | `strokeWidth` | non-negative number | `1` when `stroke` is supplied; otherwise `0` |
@@ -98,8 +98,9 @@ are `circle`, `square`, `diamond`, four directional triangles, `plus`, `cross`,
 `star`, `hexagon`, `wye`, `wedge`, and `arrow`, or an explicit simple polygon
 described below. Named recipes preserve the same logical target area. `wedge` is a narrow upward triangle centered at its centroid; `arrow` is an upward
 seven-vertex arrow anchored at its bounding-box center. Angle encodings rotate either clockwise around
-that anchor. A constant shape conflicts with field-driven `encodeShape`, and constant
-fill conflicts with a semantic color encoding.
+that anchor. A constant shape and a field-driven `encodeShape` replace each other, as do a
+constant fill and a color encoding: the one said later decides, and a legend
+that no longer explains anything is removed.
 
 Pass `stroke: false` to disable an existing outline. This removes its stored
 width, rejects a simultaneous `strokeWidth`, and a later string stroke restores
@@ -233,8 +234,8 @@ is not currently supported.
 ## Errors and limitations
 
 Point IDs must be unique, the dataset must exist, opacity must be between `0`
-and `1`, and stroke width must be non-negative. At least one property is
-required by `editPointMark`; `strokeWidth` requires an active constant or field-driven stroke.
+and `1`, and stroke width must be non-negative. `editPointMark` with no
+property returns the program unchanged; `strokeWidth` requires an active constant or field-driven stroke.
 Jitter requires a complete Cartesian x/y point
 mark, a unique target, a valid offset form, and unique values for an explicit
 identity key.

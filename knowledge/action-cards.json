@@ -4482,7 +4482,7 @@
       "inference": [
         {
           "input": "target",
-          "strategy": "explicit"
+          "strategy": "explicit-current-unique-or-error"
         }
       ],
       "completionRequirements": {
@@ -4496,8 +4496,8 @@
       "options": [
         {
           "name": "target",
-          "required": true,
-          "type": "string | ActionTargetList | ScopedActionTarget"
+          "required": false,
+          "type": "string | ActionTargetList | ScopedActionTarget | undefined"
         },
         {
           "name": "dependents",
@@ -4516,7 +4516,7 @@
         }
       ],
       "callPatterns": [
-        "editComputedData({ target, dependents?, as?, expression? })"
+        "editComputedData({ target?, dependents?, as?, expression? })"
       ],
       "snippet": "program.editComputedData({ target: \"computed\", expression: { field: \"value\" } })",
       "errors": [],
@@ -4567,7 +4567,7 @@
       "inference": [
         {
           "input": "target",
-          "strategy": "explicit"
+          "strategy": "explicit-current-unique-or-error"
         }
       ],
       "completionRequirements": {
@@ -4616,8 +4616,8 @@
         },
         {
           "name": "target",
-          "required": true,
-          "type": "string | ActionTargetList | ScopedActionTarget"
+          "required": false,
+          "type": "string | ActionTargetList | ScopedActionTarget | undefined"
         },
         {
           "name": "dependents",
@@ -4679,7 +4679,7 @@
       "inference": [
         {
           "input": "target",
-          "strategy": "explicit"
+          "strategy": "explicit-current-unique-or-error"
         }
       ],
       "completionRequirements": {
@@ -4693,8 +4693,8 @@
       "options": [
         {
           "name": "target",
-          "required": true,
-          "type": "string | ActionTargetList | ScopedActionTarget"
+          "required": false,
+          "type": "string | ActionTargetList | ScopedActionTarget | undefined"
         },
         {
           "name": "dependents",
@@ -4713,7 +4713,7 @@
         }
       ],
       "callPatterns": [
-        "editLookupData({ target, dependents?, field?, lookup? })"
+        "editLookupData({ target?, dependents?, field?, lookup? })"
       ],
       "snippet": "program.editLookupData({ target: \"ages\", lookup: { data: \"people\", key: \"name\", fields: [\"age\"], as: [\"years\"] } })",
       "errors": [],
@@ -4765,7 +4765,7 @@
       "inference": [
         {
           "input": "target",
-          "strategy": "explicit"
+          "strategy": "explicit-current-unique-or-error"
         }
       ],
       "completionRequirements": {
@@ -4779,8 +4779,8 @@
       "options": [
         {
           "name": "target",
-          "required": true,
-          "type": "string | ActionTargetList | ScopedActionTarget"
+          "required": false,
+          "type": "string | ActionTargetList | ScopedActionTarget | undefined"
         },
         {
           "name": "dependents",
@@ -4799,7 +4799,7 @@
         }
       ],
       "callPatterns": [
-        "editFlattenData({ target, dependents?, fields?, as? })"
+        "editFlattenData({ target?, dependents?, fields?, as? })"
       ],
       "snippet": "program.editFlattenData({ target: \"expanded\", as: [\"amount\", \"category\"] })",
       "errors": [],
@@ -4851,7 +4851,7 @@
       "inference": [
         {
           "input": "target",
-          "strategy": "explicit"
+          "strategy": "explicit-current-unique-or-error"
         }
       ],
       "completionRequirements": {
@@ -4865,8 +4865,8 @@
       "options": [
         {
           "name": "target",
-          "required": true,
-          "type": "string | ActionTargetList | ScopedActionTarget"
+          "required": false,
+          "type": "string | ActionTargetList | ScopedActionTarget | undefined"
         },
         {
           "name": "dependents",
@@ -4885,7 +4885,7 @@
         }
       ],
       "callPatterns": [
-        "editFoldData({ target, dependents?, fields?, as? })"
+        "editFoldData({ target?, dependents?, fields?, as? })"
       ],
       "snippet": "program.editFoldData({ target: \"folded\", fields: [\"value\"] })",
       "errors": [],
@@ -4937,7 +4937,7 @@
       "inference": [
         {
           "input": "target",
-          "strategy": "explicit"
+          "strategy": "explicit-current-unique-or-error"
         }
       ],
       "completionRequirements": {
@@ -4951,8 +4951,8 @@
       "options": [
         {
           "name": "target",
-          "required": true,
-          "type": "string | ActionTargetList | ScopedActionTarget"
+          "required": false,
+          "type": "string | ActionTargetList | ScopedActionTarget | undefined"
         },
         {
           "name": "dependents",
@@ -4991,7 +4991,7 @@
         }
       ],
       "callPatterns": [
-        "editPivotData({ target, dependents?, field?, groupBy?, columns?, fill?, op?, value? })"
+        "editPivotData({ target?, dependents?, field?, groupBy?, columns?, fill?, op?, value? })"
       ],
       "snippet": "program.editPivotData({ target: \"wide\", op: \"count\" })",
       "errors": [],
@@ -5043,7 +5043,7 @@
       "inference": [
         {
           "input": "target",
-          "strategy": "explicit"
+          "strategy": "explicit-current-unique-or-error"
         }
       ],
       "completionRequirements": {
@@ -5057,8 +5057,8 @@
       "options": [
         {
           "name": "target",
-          "required": true,
-          "type": "string | ActionTargetList | ScopedActionTarget"
+          "required": false,
+          "type": "string | ActionTargetList | ScopedActionTarget | undefined"
         },
         {
           "name": "dependents",
@@ -5097,7 +5097,7 @@
         }
       ],
       "callPatterns": [
-        "editSummaryData({ target, dependents?, groupBy?, aggregates?, members?, missing?, empty?, weight? })"
+        "editSummaryData({ target?, dependents?, groupBy?, aggregates?, members?, missing?, empty?, weight? })"
       ],
       "snippet": "program.editSummaryData({ target: \"summary\", aggregates: [{ op: \"count\", as: \"count\" }] })",
       "errors": [],
@@ -5154,7 +5154,7 @@
       "inference": [
         {
           "input": "target",
-          "strategy": "explicit"
+          "strategy": "explicit-current-unique-or-error"
         },
         {
           "input": "extent",
@@ -5172,8 +5172,8 @@
       "options": [
         {
           "name": "target",
-          "required": true,
-          "type": "string | ActionTargetList | ScopedActionTarget"
+          "required": false,
+          "type": "string | ActionTargetList | ScopedActionTarget | undefined"
         },
         {
           "name": "dependents",
@@ -5242,7 +5242,7 @@
         }
       ],
       "callPatterns": [
-        "editBinData({ target, dependents?, maxBins?, step?, boundaries?, field?, extent?, nice? })"
+        "editBinData({ target?, dependents?, maxBins?, step?, boundaries?, field?, extent?, nice? })"
       ],
       "snippet": "program.editBinData({ target: \"bins\", maxBins: 12 })",
       "errors": [],
@@ -5298,7 +5298,7 @@
       "inference": [
         {
           "input": "target",
-          "strategy": "explicit"
+          "strategy": "explicit-current-unique-or-error"
         }
       ],
       "completionRequirements": {
@@ -5312,8 +5312,8 @@
       "options": [
         {
           "name": "target",
-          "required": true,
-          "type": "string | ActionTargetList | ScopedActionTarget"
+          "required": false,
+          "type": "string | ActionTargetList | ScopedActionTarget | undefined"
         },
         {
           "name": "dependents",
@@ -5362,7 +5362,7 @@
         }
       ],
       "callPatterns": [
-        "editTimeUnitData({ target, dependents?, missing?, field?, temporalUnit?, as?, timeZone?, unit? })"
+        "editTimeUnitData({ target?, dependents?, missing?, field?, temporalUnit?, as?, timeZone?, unit? })"
       ],
       "snippet": "program.editTimeUnitData({ target: \"buckets\", unit: \"month\" })",
       "errors": [],
@@ -5418,7 +5418,7 @@
       "inference": [
         {
           "input": "target",
-          "strategy": "explicit"
+          "strategy": "explicit-current-unique-or-error"
         }
       ],
       "completionRequirements": {
@@ -5432,8 +5432,8 @@
       "options": [
         {
           "name": "target",
-          "required": true,
-          "type": "string | ActionTargetList | ScopedActionTarget"
+          "required": false,
+          "type": "string | ActionTargetList | ScopedActionTarget | undefined"
         },
         {
           "name": "dependents",
@@ -5462,7 +5462,7 @@
         }
       ],
       "callPatterns": [
-        "editWindowData({ target, dependents?, partitionBy?, sortBy?, operations?, temporalUnit? })"
+        "editWindowData({ target?, dependents?, partitionBy?, sortBy?, operations?, temporalUnit? })"
       ],
       "snippet": "program.editWindowData({ target: \"windowed\", operations: [{ op: \"rowNumber\", as: \"rowNumber\" }] })",
       "errors": [],
@@ -5522,7 +5522,7 @@
       "inference": [
         {
           "input": "target",
-          "strategy": "explicit"
+          "strategy": "explicit-current-unique-or-error"
         },
         {
           "input": "bandwidth",
@@ -5544,8 +5544,8 @@
       "options": [
         {
           "name": "target",
-          "required": true,
-          "type": "string | ActionTargetList | ScopedActionTarget"
+          "required": false,
+          "type": "string | ActionTargetList | ScopedActionTarget | undefined"
         },
         {
           "name": "dependents",
@@ -5604,7 +5604,7 @@
         }
       ],
       "callPatterns": [
-        "editDensityData({ target, dependents?, field?, groupBy?, bandwidth?, extent?, steps?, kernel? })"
+        "editDensityData({ target?, dependents?, field?, groupBy?, bandwidth?, extent?, steps?, kernel? })"
       ],
       "snippet": "program.editDensityData({ target: \"density\", steps: 64 })",
       "errors": [],
@@ -5656,7 +5656,7 @@
       "inference": [
         {
           "input": "target",
-          "strategy": "explicit"
+          "strategy": "explicit-current-unique-or-error"
         }
       ],
       "completionRequirements": {
@@ -5670,8 +5670,8 @@
       "options": [
         {
           "name": "target",
-          "required": true,
-          "type": "string | ActionTargetList | ScopedActionTarget"
+          "required": false,
+          "type": "string | ActionTargetList | ScopedActionTarget | undefined"
         },
         {
           "name": "dependents",
@@ -5705,7 +5705,7 @@
         }
       ],
       "callPatterns": [
-        "editStackData({ target, dependents?, category?, group?, value?, mode?, as? })"
+        "editStackData({ target?, dependents?, category?, group?, value?, mode?, as? })"
       ],
       "snippet": "program.editStackData({ target: \"stacked\", mode: \"fill\" })",
       "errors": [],
@@ -5756,7 +5756,7 @@
       "inference": [
         {
           "input": "target",
-          "strategy": "explicit"
+          "strategy": "explicit-current-unique-or-error"
         }
       ],
       "completionRequirements": {
@@ -5770,8 +5770,8 @@
       "options": [
         {
           "name": "target",
-          "required": true,
-          "type": "string | ActionTargetList | ScopedActionTarget"
+          "required": false,
+          "type": "string | ActionTargetList | ScopedActionTarget | undefined"
         },
         {
           "name": "dependents",
@@ -5845,7 +5845,7 @@
         }
       ],
       "callPatterns": [
-        "editRegressionData({ target, dependents?, method?, interval?, degree?, span?, robustIterations?, confidenceMethod? })"
+        "editRegressionData({ target?, dependents?, method?, interval?, degree?, span?, robustIterations?, confidenceMethod? })"
       ],
       "snippet": "program.editRegressionData({ target: \"regression\", method: \"loess\" })",
       "errors": [],
@@ -5979,7 +5979,7 @@
       "inference": [
         {
           "input": "target",
-          "strategy": "explicit"
+          "strategy": "explicit-current-unique-or-error"
         }
       ],
       "completionRequirements": {
@@ -5993,8 +5993,8 @@
       "options": [
         {
           "name": "target",
-          "required": true,
-          "type": "string | ActionTargetList | ScopedActionTarget"
+          "required": false,
+          "type": "string | ActionTargetList | ScopedActionTarget | undefined"
         },
         {
           "name": "dependents",
@@ -6043,7 +6043,7 @@
         }
       ],
       "callPatterns": [
-        "editIntervalData({ target, dependents?, field?, groupBy?, center?, extent?, method?, level? })"
+        "editIntervalData({ target?, dependents?, field?, groupBy?, center?, extent?, method?, level? })"
       ],
       "snippet": "program.editIntervalData({ target: \"interval\", center: \"median\", extent: \"iqr\" })",
       "errors": [],
@@ -6095,7 +6095,7 @@
       "inference": [
         {
           "input": "target",
-          "strategy": "explicit"
+          "strategy": "explicit-current-unique-or-error"
         }
       ],
       "completionRequirements": {
@@ -6109,8 +6109,8 @@
       "options": [
         {
           "name": "target",
-          "required": true,
-          "type": "string | ActionTargetList | ScopedActionTarget"
+          "required": false,
+          "type": "string | ActionTargetList | ScopedActionTarget | undefined"
         },
         {
           "name": "dependents",
@@ -6144,7 +6144,7 @@
         }
       ],
       "callPatterns": [
-        "editECDFData({ target, dependents?, field?, groupBy?, missing?, as?, weight? })"
+        "editECDFData({ target?, dependents?, field?, groupBy?, missing?, as?, weight? })"
       ],
       "snippet": "program.editECDFData({ target: \"ecdf\", missing: \"error\" })",
       "errors": [],
@@ -6196,7 +6196,7 @@
       "inference": [
         {
           "input": "target",
-          "strategy": "explicit"
+          "strategy": "explicit-current-unique-or-error"
         }
       ],
       "completionRequirements": {
@@ -6210,8 +6210,8 @@
       "options": [
         {
           "name": "target",
-          "required": true,
-          "type": "string | ActionTargetList | ScopedActionTarget"
+          "required": false,
+          "type": "string | ActionTargetList | ScopedActionTarget | undefined"
         },
         {
           "name": "dependents",
@@ -6260,7 +6260,7 @@
         }
       ],
       "callPatterns": [
-        "editNormalizedData({ target, dependents?, field?, as?, groupBy?, method?, zeroDenominator?, variance? })"
+        "editNormalizedData({ target?, dependents?, field?, as?, groupBy?, method?, zeroDenominator?, variance? })"
       ],
       "snippet": "program.editNormalizedData({ target: \"normalized\", method: \"minmax\" })",
       "errors": [],
@@ -6312,7 +6312,7 @@
       "inference": [
         {
           "input": "target",
-          "strategy": "explicit"
+          "strategy": "explicit-current-unique-or-error"
         }
       ],
       "completionRequirements": {
@@ -6326,8 +6326,8 @@
       "options": [
         {
           "name": "target",
-          "required": true,
-          "type": "string | ActionTargetList | ScopedActionTarget"
+          "required": false,
+          "type": "string | ActionTargetList | ScopedActionTarget | undefined"
         },
         {
           "name": "sortBy",
@@ -6341,7 +6341,7 @@
         }
       ],
       "callPatterns": [
-        "editSortedData({ target, sortBy, dependents? })"
+        "editSortedData({ sortBy, target?, dependents? })"
       ],
       "snippet": "program.editSortedData({ target: \"sorted\", sortBy: [{ field: \"value\" }] })",
       "errors": [],
@@ -6393,7 +6393,7 @@
       "inference": [
         {
           "input": "target",
-          "strategy": "explicit"
+          "strategy": "explicit-current-unique-or-error"
         }
       ],
       "completionRequirements": {
@@ -6407,8 +6407,8 @@
       "options": [
         {
           "name": "target",
-          "required": true,
-          "type": "string | ActionTargetList | ScopedActionTarget"
+          "required": false,
+          "type": "string | ActionTargetList | ScopedActionTarget | undefined"
         },
         {
           "name": "dependents",
@@ -6452,7 +6452,7 @@
         }
       ],
       "callPatterns": [
-        "editCompleteData({ target, dependents?, key?, groupBy?, fill?, members?, values?, sequence? })"
+        "editCompleteData({ target?, dependents?, key?, groupBy?, fill?, members?, values?, sequence? })"
       ],
       "snippet": "program.editCompleteData({ target: \"complete\", values: [1, 2] })",
       "errors": [],
@@ -6504,7 +6504,7 @@
       "inference": [
         {
           "input": "target",
-          "strategy": "explicit"
+          "strategy": "explicit-current-unique-or-error"
         }
       ],
       "completionRequirements": {
@@ -6518,8 +6518,8 @@
       "options": [
         {
           "name": "target",
-          "required": true,
-          "type": "string | ActionTargetList | ScopedActionTarget"
+          "required": false,
+          "type": "string | ActionTargetList | ScopedActionTarget | undefined"
         },
         {
           "name": "dependents",
@@ -6563,7 +6563,7 @@
         }
       ],
       "callPatterns": [
-        "editImputedData({ target, dependents?, fields?, groupBy?, edges?, maxGap?, method?, value? })"
+        "editImputedData({ target?, dependents?, fields?, groupBy?, edges?, maxGap?, method?, value? })"
       ],
       "snippet": "program.editImputedData({ target: \"imputed\", value: 0 })",
       "errors": [],
@@ -11516,7 +11516,7 @@
         {
           "name": "field",
           "required": false,
-          "type": "string"
+          "type": "string | undefined"
         },
         {
           "name": "datum",
@@ -11663,7 +11663,7 @@
         {
           "name": "field",
           "required": false,
-          "type": "string"
+          "type": "string | undefined"
         },
         {
           "name": "datum",
@@ -13019,7 +13019,7 @@
         {
           "name": "field",
           "required": false,
-          "type": "string"
+          "type": "string | undefined"
         },
         {
           "name": "datum",
@@ -13153,7 +13153,7 @@
         {
           "name": "field",
           "required": false,
-          "type": "string"
+          "type": "string | undefined"
         },
         {
           "name": "datum",
@@ -14293,7 +14293,7 @@
       "layer": "user-facing",
       "domain": "encodings",
       "summary": "Assign explicit or computed semantic order to a nominal/ordinal Cartesian x/y or Polar theta position.",
-      "signature": "orderCategories(options: TargetedOptions<OrderCategoriesOptions>): ChartProgram;",
+      "signature": "orderCategories(options?: TargetedOptions<OrderCategoriesOptions>): ChartProgram;",
       "intents": [
         "order categories",
         "order",

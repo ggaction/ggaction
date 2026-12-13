@@ -194,7 +194,7 @@ fully readable. Partial or unrelated selections do not alter the legend.
 Selection and highlight intent is immutable and is reapplied after owning mark
 rematerialization, including Canvas changes and filtered data cardinality.
 Reapplying `highlightMarks` for the same selection replaces that appearance
-assignment.
+assignment; repeating the identical call returns the program unchanged.
 
 ## Selecting stable item keys
 
@@ -283,8 +283,10 @@ const released = revised.removeMarkSelection({
 });
 ```
 
-`removeMarkSelection` removes a dependent highlight first. Direct removal of a
-missing highlight or selection is an error. Omitted `selection` uses the current
+`removeMarkSelection` removes a dependent highlight first. When the chart has
+no highlight or no selection to remove, `removeMarkHighlight()` and
+`removeMarkSelection()` return the program unchanged; a `selection` id the
+chart does not have is an error. Omitted `selection` uses the current
 selection, then one unique stored selection; ambiguity requires an explicit ID.
 Changing the target or ID is a remove-then-`selectMarks` operation.
 
