@@ -136,6 +136,11 @@ export function createCarsRegressionScatterplotPrimitives(cars, {
     .editSemantic({
       property: "layer[points].encoding.shape.scale",
       value: "shape"
+    })
+    // The regression reads its fields from the points, so it follows them.
+    .editSemantic({
+      property: "layer[points].derivedBindings.regression",
+      value: { mode: "follow", roles: ["data", "x", "y"] }
     });
 
   if (values.regressionBands.length > 0) {

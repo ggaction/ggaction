@@ -91,10 +91,13 @@ test("matches primitive band and line graphics exactly", () => {
 test("records the regression aggregate and component hierarchy", () => {
   const program = pointProgram().createRegression();
   const node = program.trace.children.at(-1);
+  // The fields were read from the points, so the last child records that the
+  // regression follows them.
   assert.deepEqual(node.children.map(child => child.op), [
     "createRegressionData",
     "createRegressionBand",
-    "createRegressionLine"
+    "createRegressionLine",
+    "editSemantic"
   ]);
   assert.deepEqual(node.children[1].children.map(child => child.op), [
     "createErrorBand",
@@ -142,7 +145,7 @@ test("orchestrates polynomial, LOESS, prediction, and band opt-out", () => {
   });
   assert.deepEqual(
     polynomial.trace.children.at(-1).children.map(child => child.op),
-    ["createRegressionData", "createRegressionBand", "createRegressionLine"]
+    ["createRegressionData", "createRegressionBand", "createRegressionLine", "editSemantic"]
   );
 
   const loess = pointProgram().createRegression({ method: "loess" });
@@ -156,7 +159,7 @@ test("orchestrates polynomial, LOESS, prediction, and band opt-out", () => {
   });
   assert.deepEqual(
     loess.trace.children.at(-1).children.map(child => child.op),
-    ["createRegressionData", "createRegressionLine"]
+    ["createRegressionData", "createRegressionLine", "editSemantic"]
   );
   assert.equal(loess.graphicSpec.objects.pointsRegressionBands, undefined);
 
@@ -171,7 +174,7 @@ test("orchestrates polynomial, LOESS, prediction, and band opt-out", () => {
   const noBand = pointProgram().createRegression({ band: false });
   assert.deepEqual(
     noBand.trace.children.at(-1).children.map(child => child.op),
-    ["createRegressionData", "createRegressionLine"]
+    ["createRegressionData", "createRegressionLine", "editSemantic"]
   );
 });
 

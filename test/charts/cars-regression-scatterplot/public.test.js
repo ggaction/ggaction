@@ -66,10 +66,13 @@ test("builds the final public regression scatterplot contract", () => {
   assert.deepEqual(program.trace.children.map(node => node.op), expectedTopLevelActions);
 
   const regression = program.trace.children.find(node => node.op === "createRegression");
+  // The fields are read from the points, so the last child records that the
+  // regression follows them.
   assert.deepEqual(regression.children.map(node => node.op), [
     "createRegressionData",
     "createRegressionBand",
-    "createRegressionLine"
+    "createRegressionLine",
+    "editSemantic"
   ]);
   const guides = program.trace.children.find(node => node.op === "createGuides");
   assert.deepEqual(guides.children.map(node => node.op), [

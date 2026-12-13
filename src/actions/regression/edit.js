@@ -5,6 +5,7 @@ import {
 } from "../../materialization/dependencies.js";
 import { validateRegressionPlacement } from "../../grammar/regression/parameters.js";
 import { closedAction } from "../../core/action.js";
+import { annotateError } from "../../core/diagnostics.js";
 import { isPlainObject } from "../../core/immutable.js";
 import { validateUserId } from "../../core/identifiers.js";
 import {
@@ -267,7 +268,10 @@ export const editRegression = /* @__PURE__ */ closedAction(
     const current = this.markConfigs[owner.id].regression;
     const placement = validateRegressionPlacement(Object.hasOwn(args, "placement") ? args.placement : current.placement);
     const currentBinding = owner.derivedBindings?.regression?.mode === "follow" ? "follow" : "fixed";
-    const sourceBinding = args.sourceBinding ?? currentBinding;
+    // Data or fields named here are the author's from now on: the regression
+    // stays fitted to them unless the same request says it follows its points.
+    const sourceBinding = args.sourceBinding ??
+      (["data", "x", "y"].some(key => Object.hasOwn(args, key)) ? "fixed" : currentBinding);
     if (!["fixed", "follow"].includes(sourceBinding)) throw new Error('Regression sourceBinding must be "fixed" or "follow".');
     const followed = sourceBinding === "follow" ? {
       data: owner.data,
@@ -275,7 +279,10 @@ export const editRegression = /* @__PURE__ */ closedAction(
       y: owner.encoding?.y?.fieldType === "quantitative" ? owner.encoding.y.field : undefined
     } : undefined;
     if (sourceBinding === "follow" && (!followed.data || !followed.x || !followed.y)) {
-      throw new Error(`Following regression source "${owner.id}" requires quantitative x/y fields and data.`);
+      throw annotateError(
+        new Error(`Following regression source "${owner.id}" requires quantitative x/y fields and data.`),
+        { code: "incompatible-resource", reason: "regression-source", optionPath: "sourceBinding", target: owner.id }
+      );
     }
     for (const key of ["data", "x", "y"]) {
       if (followed !== undefined && Object.hasOwn(args, key) && args[key] !== followed[key]) {
@@ -297,6 +304,11 @@ export const editRegression = /* @__PURE__ */ closedAction(
         : requireRegressionField(args.groupBy, "Regression groupBy")
       : current.groupBy;
     const colorScale = regressionColorScale(owner, current, groupBy);
+    // A grouping named here is the author's from now on; one left alone stays
+    // what it was, read from the points or named.
+    const { groupByInferred: _inferred, ...named } = current;
+    void _inferred;
+    const stored = Object.hasOwn(args, "groupBy") ? named : current;
     const parameters = resolveParameters(current.parameters, args);
     const changesProvenance = source !== current.source ||
       x !== current.x || y !== current.y || groupBy !== current.groupBy;
@@ -403,7 +415,7 @@ export const editRegression = /* @__PURE__ */ closedAction(
       next = next._withMarkConfig(owner.id, {
         ...next.markConfigs[owner.id],
         regression: {
-          ...current,
+          ...stored,
           ...(Object.hasOwn(args, "placement") ? { placement } : {}),
           source,
           x,

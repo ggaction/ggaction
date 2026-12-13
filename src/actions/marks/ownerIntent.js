@@ -85,6 +85,38 @@ export function detachOwnerIntent(program, ownerId) {
   return { program: borrowing.program, intent: { ...intent, dependents: borrowing.dependents } };
 }
 
+/**
+ * Record what the author decided about parts of an owner (the band and the
+ * line of a regression) that are taken down and made again apart from the
+ * owner's own rebuild. The record answers to the last part named, the one
+ * that is always made again. The scales the parts are positioned by and their
+ * place among the marks are the owner's, and stay with the owner's record.
+ */
+export function detachPartsIntent(program, parts) {
+  let next = program;
+  const filters = [];
+  for (const part of parts) {
+    const released = releaseMarkFilters(next, part);
+    next = released.program;
+    filters.push(...released.filters);
+  }
+  const ids = [...new Set(parts.flatMap(part => ownedClosure(next, part)))];
+  const borrowing = retainBorrowingDependents(next, ids, new Set(), ownedDerivedData(next, ids));
+  return {
+    program: borrowing.program,
+    intent: {
+      owner: parts.at(-1),
+      layers: ids.map(id => captureLayer(next, id)),
+      filters,
+      drawOrder: [],
+      guides: captureGuideAppearance(next, new Set(), ids),
+      labels: captureMarkLabels(next, ids),
+      selections: captureTargetSelections(next, ids),
+      dependents: borrowing.dependents
+    }
+  };
+}
+
 function without(source, keys) {
   return Object.fromEntries(Object.entries(source).filter(([key]) => !keys.includes(key)));
 }
@@ -124,6 +156,15 @@ function restoredStyle(captured, rebuilt, layer, revised, made) {
     : { ...rebuilt, ...paint };
 }
 
+// An error band is drawn from the fill its own record holds, which its editor
+// keeps equal to the mark's: a fill that is restored is restored in both.
+function withBandFill(restored, rebuilt, layer) {
+  if (restored.errorBand === undefined || restored.fill === rebuilt.fill || layer.encoding?.color !== undefined) {
+    return restored;
+  }
+  return { ...restored, errorBand: { ...restored.errorBand, fill: restored.fill } };
+}
+
 function restoreMarkStyles(program, intent, revised, unrevised) {
   if (revised === "appearance") return program;
   let next = program;
@@ -138,6 +179,7 @@ function restoreMarkStyles(program, intent, revised, unrevised) {
       restored = restoredStyle(captured, rebuilt, layer, revised, reference.markConfigs[captured.madeId ?? captured.id] ?? {});
       if (JSON.stringify(restored) === JSON.stringify(rebuilt)) continue;
     }
+    restored = withBandFill(restored, rebuilt, layer);
     next = next._withMarkConfig(captured.id, restored);
     const step = getMarkMaterializationStep(next, layer);
     if (step !== undefined) next = applyMaterializationPlan(next, [step]);

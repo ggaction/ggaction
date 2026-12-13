@@ -4,18 +4,17 @@ import { closedAction } from "../../core/action.js";
 import { validateKeys } from "../../core/validation.js";
 import { normalizeRegressionParameters, normalizeRegressionPredict } from "../../grammar/regression/index.js";
 import { STROKE_STYLE_PROPERTIES } from "../../grammar/strokeStyle.js";
+import { planDerivedDataRevision } from "../../materialization/dataProvenance.js";
+import { isHeldRegressionFit, succeedRegressionFit } from "./succession.js";
 import {
   findRegressionPoint,
   inferRegressionGroup,
+  REGRESSION_FIT_OPTIONS,
   requireRegressionField,
   requireRegressionObject
 } from "./resolve.js";
 
-const REGRESSION_OPTIONS = Object.freeze([
-  "target", "x", "y", "groupBy", "method", "degree", "span", "robustIterations",
-  "confidenceMethod", "level", "confidence", "interval", "band", "line"
-  , "predict", "sourceBinding", "missing", "placement"
-]);
+const REGRESSION_OPTIONS = Object.freeze(["target", "x", "y", ...REGRESSION_FIT_OPTIONS]);
 
 export const createRegression = /* @__PURE__ */ closedAction(
   {
@@ -24,7 +23,10 @@ export const createRegression = /* @__PURE__ */ closedAction(
   }, REGRESSION_OPTIONS,
   function (args = {}) {
     const placement = validateRegressionPlacement(args.placement);
-    const sourceBinding = args.sourceBinding ?? "fixed";
+    // Fields read from the points follow the points; fields the author names
+    // stay as named. A stated binding decides either way.
+    const sourceBinding = args.sourceBinding ??
+      (args.x === undefined && args.y === undefined ? "follow" : "fixed");
     if (!["fixed", "follow"].includes(sourceBinding)) {
       throw new Error('Regression sourceBinding must be "fixed" or "follow".');
     }
@@ -81,7 +83,13 @@ export const createRegression = /* @__PURE__ */ closedAction(
     );
     const colorEncoding = point.encoding?.color;
     const namespace = point.id;
-    const dataId = `${namespace}RegressionData`;
+    const fitId = `${namespace}RegressionData`;
+    // An earlier fit of these points that another dataset still reads holds
+    // the id: this fit takes the next revision id and succeeds it.
+    const earlier = this.markConfigs[point.id]?.regression === undefined && isHeldRegressionFit(this, fitId);
+    const dataId = earlier
+      ? planDerivedDataRevision(this, { owner: point.id, role: "RegressionData", previous: fitId, consumers: [] }).id
+      : fitId;
     const bandId = `${namespace}RegressionBands`;
     const lineId = `${namespace}RegressionLines`;
     const colorScale =
@@ -130,6 +138,8 @@ export const createRegression = /* @__PURE__ */ closedAction(
         x,
         y,
         groupBy,
+        // A grouping read from the points' series is theirs to change later.
+        ...(Object.hasOwn(args, "groupBy") ? {} : { groupByInferred: true }),
         coordinate,
         xScale,
         yScale,
@@ -141,12 +151,15 @@ export const createRegression = /* @__PURE__ */ closedAction(
         parameters: regressionDefinition
       }
     });
+    if (earlier) next = succeedRegressionFit(next, fitId, dataId);
     if (placement === "plot-last") next = reconcileRegressionPlacement(next, point.id);
+    // Recording that it follows is not a request about the points: the fitted
+    // line stays the current mark and its data the current data, either way.
     return sourceBinding === "follow"
       ? next.editSemantic({
           property: `layer[${point.id}].derivedBindings.regression`,
           value: { mode: "follow", roles: ["data", "x", "y"] }
-        })
+        })._withContext(next.context)
       : next;
   }
 );
