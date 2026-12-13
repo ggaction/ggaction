@@ -310,7 +310,7 @@ test("rejects invalid weighted theta rows before state or trace changes", () => 
 });
 
 test("rejects invalid direct theta rows before state or trace changes", () => {
-  for (const value of [-1, Infinity, NaN, undefined, "2"]) {
+  for (const value of [-1, Infinity, NaN, undefined]) {
     const program = chart()
       .createCanvas({ width: 300, height: 300, margin: 30 })
       .createData({ values: [{ value }] })
@@ -331,6 +331,17 @@ test("rejects invalid direct theta rows before state or trace changes", () => {
   assert.throws(
     () => zeros.encodeTheta({ field: "value" }),
     /positive total/
+  );
+
+  // Text is read as categories unless the request says it is a measure.
+  const text = chart()
+    .createCanvas({ width: 300, height: 300, margin: 30 })
+    .createData({ values: [{ value: "2" }] })
+    .createArcMark();
+  assert.equal(text.encodeTheta({ field: "value" }).semanticSpec.layers[0].encoding.theta.fieldType, "nominal");
+  assert.throws(
+    () => text.encodeTheta({ field: "value", fieldType: "quantitative" }),
+    /non-negative finite numbers at row 0/
   );
 });
 

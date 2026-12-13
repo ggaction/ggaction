@@ -189,10 +189,8 @@ test("validates rule endpoint contracts atomically", () => {
     () => rule.encodeX({ field: "x1", datum: 1, fieldType: "quantitative" }),
     /exactly one/
   );
-  assert.throws(
-    () => rule.encodeX({ field: "x1" }),
-    /requires fieldType/
-  );
+  // A rule reads the type its field's own values state.
+  assert.equal(rule.encodeX({ field: "x1" }).semanticSpec.layers[0].encoding.x.fieldType, "quantitative");
   assert.throws(
     () => rule.encodeX({ datum: {} }),
     /datum requires an explicit fieldType/

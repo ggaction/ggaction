@@ -133,6 +133,59 @@ export function resolvePositionGuideRebinding(
   return { affected, ownsGrid, direction };
 }
 
+// An axis shows a discrete scale one tick per category and a continuous scale
+// by count. Ticks the scale inferred follow it to another kind; a list the
+// caller wrote stays theirs.
+function fitAxisToScale(program, axisId, resolved) {
+  let next = program;
+  const previousAxisConfig = next.guideConfigs.axis?.[axisId];
+  const previousTicks = previousAxisConfig?.ticks;
+  const previousLabels = previousAxisConfig?.labels;
+  const labelsFollowTicks = previousTicks !== undefined &&
+    previousLabels !== undefined &&
+    previousTicks.mode === previousLabels.mode &&
+    (previousTicks.mode === "count"
+      ? previousTicks.count === previousLabels.count
+      : previousTicks.values?.length === previousLabels.values?.length &&
+        previousTicks.values.every(
+          (value, index) => Object.is(value, previousLabels.values[index])
+        ));
+  const discrete = ["ordinal", "band", "point"].includes(resolved?.type);
+  const fit = config => {
+    if (config === undefined) return config;
+    if (discrete && config.mode !== "values") {
+      const fitted = { ...config, mode: "values", values: resolved.domain, inferredValues: true };
+      delete fitted.count;
+      return fitted;
+    }
+    if (!discrete && config.mode === "values" && config.inferredValues === true) {
+      const fitted = { ...config, mode: "count", count: DEFAULT_TICK_COUNT, inferredValues: true };
+      delete fitted.values;
+      return fitted;
+    }
+    return discrete && config.inferredValues === true ? { ...config, values: resolved.domain } : config;
+  };
+  const ticks = fit(previousTicks);
+  if (ticks !== previousTicks) next = next._withGuideConfig(axisId, "ticks", ticks);
+  if (previousLabels !== undefined && labelsFollowTicks) {
+    const labels = {
+      ...next.guideConfigs.axis[axisId].labels,
+      mode: ticks.mode,
+      inferredValues: ticks.inferredValues === true,
+      ...(ticks.mode === "values"
+        ? { values: ticks.values }
+        : { count: ticks.count })
+    };
+    if (ticks.mode === "values") delete labels.count;
+    else delete labels.values;
+    next = next._withGuideConfig(axisId, "labels", labels);
+  } else if (previousLabels !== undefined) {
+    const labels = fit(previousLabels);
+    if (labels !== previousLabels) next = next._withGuideConfig(axisId, "labels", labels);
+  }
+  return next;
+}
+
 export function rebindPositionGuides(program, channel, previousScale, nextScale, target) {
   const plan = resolvePositionGuideRebinding(program, channel, previousScale, nextScale, target);
   if (plan === undefined) return program;
@@ -142,19 +195,7 @@ export function rebindPositionGuides(program, channel, previousScale, nextScale,
     const axisId = owner.id;
     const ownsAxis = owner.semantic?.scale === previousScale;
     const refreshesReboundAxis = owner.semantic?.scale === nextScale;
-  if (ownsAxis || refreshesReboundAxis) {
-    const previousAxisConfig = next.guideConfigs.axis?.[axisId];
-    const previousTicks = previousAxisConfig?.ticks;
-    const previousLabels = previousAxisConfig?.labels;
-    const labelsFollowTicks = previousTicks !== undefined &&
-      previousLabels !== undefined &&
-      previousTicks.mode === previousLabels.mode &&
-      (previousTicks.mode === "count"
-        ? previousTicks.count === previousLabels.count
-        : previousTicks.values?.length === previousLabels.values?.length &&
-          previousTicks.values.every(
-            (value, index) => Object.is(value, previousLabels.values[index])
-          ));
+    if (!ownsAxis && !refreshesReboundAxis) continue;
     if (ownsAxis) {
       next = next.editSemantic({
         property: `guide.axis.${axisId}.scale`,
@@ -170,59 +211,7 @@ export function rebindPositionGuides(program, channel, previousScale, nextScale,
         }
       }
     }
-    const resolved = next.resolvedScales[nextScale] ??
-      findSemanticScale(next, nextScale);
-    const discrete = ["ordinal", "band", "point"].includes(resolved?.type);
-    let ticks = next.guideConfigs.axis?.[axisId]?.ticks;
-    if (ticks !== undefined && discrete && ticks.mode !== "values") {
-      ticks = {
-        ...ticks,
-        mode: "values",
-        values: resolved.domain,
-        inferredValues: true
-      };
-      delete ticks.count;
-      next = next._withGuideConfig(axisId, "ticks", ticks);
-    } else if (
-      ticks !== undefined &&
-      !discrete &&
-      ticks.mode === "values" &&
-      ticks.inferredValues === true
-    ) {
-      ticks = {
-        ...ticks,
-        mode: "count",
-        count: DEFAULT_TICK_COUNT,
-        inferredValues: true
-      };
-      delete ticks.values;
-      next = next._withGuideConfig(axisId, "ticks", ticks);
-    } else if (
-      ticks !== undefined &&
-      discrete &&
-      ticks.inferredValues === true
-    ) {
-      ticks = { ...ticks, values: resolved.domain };
-      next = next._withGuideConfig(axisId, "ticks", ticks);
-    }
-    if (previousLabels !== undefined && labelsFollowTicks && ticks !== undefined) {
-      const labels = {
-        ...next.guideConfigs.axis[axisId].labels,
-        mode: ticks.mode,
-        inferredValues: ticks.inferredValues === true,
-        ...(ticks.mode === "values"
-          ? { values: ticks.values }
-          : { count: ticks.count })
-      };
-      if (ticks.mode === "values") delete labels.count;
-      else delete labels.values;
-      next = next._withGuideConfig(
-        axisId,
-        "labels",
-        labels
-      );
-    }
-  }
+    next = fitAxisToScale(next, axisId, next.resolvedScales[nextScale] ?? findSemanticScale(next, nextScale));
   }
   if (ownsGrid) {
     next = next
@@ -234,6 +223,23 @@ export function rebindPositionGuides(program, channel, previousScale, nextScale,
         ...next.guideConfigs.grid[direction],
         scale: nextScale
       });
+  }
+  return next;
+}
+
+// The same scale now reads another kind of field. Its axes are fitted before
+// the scale changes, so nothing is drawn through a stale tick policy, and
+// again once the scale has resolved its own domain.
+export function refitPositionGuides(program, channel, scaleId, scale) {
+  const definition = getPositionChannelDefinition(channel);
+  if (definition?.guideChannel === undefined) return program;
+  const owners = ["x", "y"].includes(definition.guideChannel)
+    ? cartesianAxisOwners(program).filter(owner => owner.channel === definition.guideChannel)
+    : [{ id: definition.guideChannel, semantic: program.semanticSpec.guides.axis?.[definition.guideChannel] }];
+  let next = program;
+  for (const owner of owners) {
+    if (owner.semantic?.scale !== scaleId || next.guideConfigs.axis?.[owner.id] === undefined) continue;
+    next = fitAxisToScale(next, owner.id, scale ?? next.resolvedScales[scaleId] ?? findSemanticScale(next, scaleId));
   }
   return next;
 }

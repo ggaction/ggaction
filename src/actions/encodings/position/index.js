@@ -8,14 +8,18 @@ import {
 } from "../../../materialization/marks/index.js";
 import { resolvePositionEncoding, assertPositionEncodingFrame } from "./resolve.js";
 import { findLayer } from "../../../selectors/layers.js";
-import { findSemanticScale } from "../../../selectors/scales.js";
+import { findSemanticScale, isScaleReadByOtherLayers } from "../../../selectors/scales.js";
 import { applyPositionSemantics } from "./apply.js";
+import { defersEncodingMaterialization, encodeChannels } from "../channels.js";
 import {
   resolveTarget,
   applyEncodingScale,
   applyDetachedScaleRematerialization,
-  rebindPositionGuides
+  rebindPositionGuides,
+  refitPositionGuides
 } from "../shared.js";
+
+const isDiscreteScale = scale => ["ordinal", "band", "point"].includes(scale.type);
 
 function encodePosition(program, channel, args, operation) {
   program = rebindAlignedAreaPosition(program, channel, args);
@@ -58,6 +62,19 @@ function encodePosition(program, channel, args, operation) {
     clearRadialMapping
   } = resolved;
   if (layer.derivedBindings?.overlay) throw new Error("Overlay position follows its source; edit the source or detach the overlay first.");
+
+  // A scale this mark alone reads follows the mark to another kind of field.
+  // The scale, the encoding and the axes then change as one assignment, so
+  // nothing is drawn through a scale that cannot read its field.
+  const stored = previous?.scale === scale.id ? findSemanticScale(program, scale.id) : undefined;
+  const restated = layer.mark.type === "area" || previous?.field === field && previous?.fieldType === fieldType;
+  const follows = stored !== undefined && stored.type !== scale.type &&
+    (!restated || isDiscreteScale(stored) !== isDiscreteScale(scale)) &&
+    !isScaleReadByOtherLayers(program, scale.id, target);
+  if (follows && !defersEncodingMaterialization(program)) {
+    const { target: _target, ...payload } = args;
+    return encodeChannels.call(program, { target, channels: { [channel === "radius" ? "r" : channel]: payload } });
+  }
 
   if (args.scale?.id === undefined) assertSharedPositionMeaning(program, layer, channel, {
     ...(hasField ? { field } : { datum }), fieldType, temporalUnit,
@@ -106,8 +123,9 @@ function encodePosition(program, channel, args, operation) {
   }
   next = applyEncodingScale(next, scale, requestedScale, {
     reassignment: previous?.scale === scale.id,
-    allowTypeChange: layer.mark.type === "area" || previous?.field === field && previous?.fieldType === fieldType
+    allowTypeChange: restated || follows
   });
+  if (follows) next = refitPositionGuides(next, channel, scale.id);
   if (["bar", "area"].includes(layer.mark.type) && Object.hasOwn(args, "stack") && args.stack !== undefined) {
     next = next.editSemantic({ property: `layer[${target}].layout.mode`, value: stackLayoutMode(args.stack) });
   }

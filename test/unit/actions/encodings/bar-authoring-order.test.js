@@ -112,7 +112,7 @@ test("invalid partial input and incompatible completions reject without changing
   const initial = base();
   for (const [program, call, message] of [
     [initial, p => p.encodeY({ field: "missing" }), /field "missing" does not exist/],
-    [initial, p => p.encodeY({ field: "category" }), /numeric|finite/],
+    [initial.encodeX({ field: "category", fieldType: "nominal" }), p => p.encodeY({ field: "category" }), /numeric|finite|categorical/],
     [initial, p => p.encodeY({ field: "value", stack: "center" }), /Centered/],
     [initial, p => p.encodeBarWidth({ pixels: -1 }), /positive finite/],
     [initial.encodeY({ field: "value" }), p => p.encodeX({ field: "other" }), /opposite a categorical/],

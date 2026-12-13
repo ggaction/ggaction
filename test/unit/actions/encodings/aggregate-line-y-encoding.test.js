@@ -213,12 +213,10 @@ test("validates aggregate line y requirements", () => {
     "mean"
   );
   assert.deepEqual(aggregateYPartial.graphicSpec.objects.trends.items, []);
-  const beforeInvalidType = JSON.stringify(aggregateYPartial);
-  assert.throws(
-    () => aggregateYPartial.encodeX({ field: "year" }),
-    /Field "year" must contain a finite number at row 0/
-  );
-  assert.equal(JSON.stringify(aggregateYPartial), beforeInvalidType);
+  const beforeInferredType = JSON.stringify(aggregateYPartial);
+  // A field of text is read as categories when the request states no type.
+  assert.equal(aggregateYPartial.encodeX({ field: "year" }).semanticSpec.layers[0].encoding.x.fieldType, "nominal");
+  assert.equal(JSON.stringify(aggregateYPartial), beforeInferredType);
   const temporal = aggregateYPartial.encodeX({ field: "year", fieldType: "temporal" });
   assert.equal(temporal.semanticSpec.layers[0].encoding.x.fieldType, "temporal");
   assert.equal(temporal.graphicSpec.objects.trends.items[0].properties.commands.length, 2);

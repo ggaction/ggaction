@@ -203,8 +203,10 @@ export function inferAxisTitleText(program, channel, scaleId, displayed) {
   // Constant-only consumers (a literal reference line) name no field. The axis
   // keeps the title it already displays until a field-bearing consumer returns.
   if (titles.size === 0 && displayed !== undefined) return displayed;
-  if (titles.size !== 1) throw new Error(`Axis title text cannot be inferred for scale "${scaleId}".`);
-  return [...titles][0];
+  if (titles.size === 0) throw new Error(`Axis title text cannot be inferred for scale "${scaleId}".`);
+  // Marks that share an axis and measure different things are each named: a
+  // second plot must not fail because the first one titled the axis.
+  return [...titles].join(" / ");
 }
 
 function resolveGeometry(program, channel, config, axisId = channel) {

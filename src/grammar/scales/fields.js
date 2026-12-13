@@ -9,6 +9,22 @@ export function isNominalValue(value) {
   );
 }
 
+// The type a field's own values state when a request does not: numbers are
+// quantitative, text and booleans nominal. A field that mixes them, or holds
+// anything else, states nothing.
+export function fieldTypeOfValues(rows, field) {
+  let type;
+  for (const row of rows) {
+    const value = row?.[field];
+    if (value === undefined || value === null || value === "") continue;
+    const stated = typeof value === "number" && Number.isFinite(value) ? "quantitative"
+      : typeof value === "string" || typeof value === "boolean" ? "nominal" : undefined;
+    if (stated === undefined || (type !== undefined && type !== stated)) return undefined;
+    type = stated;
+  }
+  return type;
+}
+
 export function validateFieldType(fieldType) {
   if (!["quantitative", "ordinal", "temporal"].includes(fieldType)) {
     throw new Error(`Unsupported field type "${fieldType}".`);

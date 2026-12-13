@@ -6,11 +6,13 @@ import { positionBindings } from "../../../core/encodingBindings.js";
 import { conditionalPositionTemplate } from "../../../core/encodingBindings.js";
 import { isSourceOwnedText } from "../../../grammar/text.js";
 import { findSemanticScale } from "../../../selectors/scales.js";
+import { findDataset } from "../../../selectors/datasets.js";
 import { readAreaEndpoint, normalizeAreaBound } from "../../../grammar/areaEndpoints.js";
 import { readLinePosition } from "../../../grammar/lineMissing.js";
 import { validateUserId } from "../../../core/identifiers.js";
 import { getPositionCoordinateDefaults } from "../../../grammar/coordinates.js";
 import {
+  fieldTypeOfValues,
   isNominalValue,
   readNominalField,
   readQuantitativeField,
@@ -159,7 +161,9 @@ export function previewPositionSequence(program, layer, dataset, positions, { co
 // deferred materialization draft runs. The request owner is also used by the
 // ordinary resolver; values/domains remain validated by that ordinary path.
 export function previewPositionIdentityFrame(program, layer, channel, payloads, options) {
-  const plans = payloads.map(args => {
+  const dataset = findDataset(program, layer.data);
+  const plans = payloads.map(payload => {
+    const args = statePositionRequest(layer, channel, payload, dataset);
     const requested = resolvePositionScaleRequest(layer, channel, args);
     const id = resolvePositionScaleId(channel, requested);
     return { layer, coordinate: resolvePositionCoordinate(program, channel, layer, args.coordinate),
@@ -240,6 +244,34 @@ export function resolvePositionCoordinate(program, channel, layer, requestedId) 
   return { id, type: defaults.type };
 }
 
+// A position request is read against what the mark already says and against
+// its data, never against how the chart happened to be built. Options said
+// alone keep the encoded field or datum with its type, and an unstated type
+// that would read numbers is nominal for a field that holds none.
+export function statePositionRequest(layer, channel, args, dataset) {
+  const previous = layer.encoding?.[channel];
+  let stated = args;
+  // A count measures rows, not a field: it keeps none, and a histogram's
+  // count follows its binned x.
+  const counts = args.aggregate === "count" ||
+    (layer.mark.type === "bar" && channel === "y" && layer.encoding?.x?.bin !== undefined);
+  if (!Object.hasOwn(args, "field") && !Object.hasOwn(args, "datum") && previous !== undefined && !counts) {
+    if (previous.field !== undefined) stated = { ...args, field: previous.field };
+    else if (Object.hasOwn(previous, "datum")) stated = { ...args, datum: previous.datum };
+  }
+  if (stated.fieldType !== undefined || typeof stated.field !== "string") return stated;
+  if (previous?.field === stated.field && previous.fieldType !== undefined) {
+    return { ...stated, fieldType: previous.fieldType };
+  }
+  // A summary's type describes its output, which the request already implies.
+  if (["aggregate", "bin"].some(key => (Object.hasOwn(stated, key) ? stated[key] : previous?.[key]) !== undefined)) return stated;
+  const values = fieldTypeOfValues(dataset?.values ?? [], stated.field);
+  // A rule has no default type: its field states one or the request must.
+  if (layer.mark.type === "rule") return values === undefined ? stated : { ...stated, fieldType: values };
+  return values === "nominal" && (previous?.fieldType ?? "quantitative") === "quantitative"
+    ? { ...stated, fieldType: "nominal" } : stated;
+}
+
 export function resolvePositionEncoding(program, channel, args, operation) {
   validateOptions(args, POSITION_ENCODING_OPTIONS, operation);
   validatePositionChannel(channel);
@@ -258,6 +290,7 @@ export function resolveLayerPositionEncoding(program, channel, args, operation, 
   validatePositionChannel(channel);
   const target = layer.id;
   const previous = layer.encoding?.[channel];
+  args = statePositionRequest(layer, channel, args, sourceDataset);
   if (isSourceOwnedText(layer)) {
     throw new Error(`${operation} cannot replace source-owned Text positions; edit the source, use dx/dy, or create independent Text with data.`);
   }
