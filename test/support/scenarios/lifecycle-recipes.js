@@ -537,6 +537,9 @@ function buildRegressionLifecycle(factors) {
     .encodeX({ target: "points", field: "x", scale: { nice: true, zero: false } })
     .encodeY({ target: "points", field: "y", scale: { nice: true, zero: false } })
     .encodeColor({ target: "points", field: "group" })
+    // A first fit is taken back before the one the scenario keeps.
+    .createRegression({ target: "points" })
+    .removeRegression({ target: "points" })
     .createRegression({
       target: "points",
       method: "linear",
@@ -2340,7 +2343,7 @@ function lifecycleSignature(base, factors) {
     ],
     "action-horizon-lifecycle": ["encodeHorizon", "editHorizon"],
     "action-regression-lifecycle": [
-      "createRegression", "editRegressionBand", "editRegressionLine", "editRegression"
+      "createRegression", "removeRegression", "editRegressionBand", "editRegressionLine", "editRegression"
     ],
     "action-box-lifecycle": ["createBoxPlot", "editBoxPlot"],
     "action-gradient-lifecycle": ["createGradientPlot", "editGradientPlot"],
