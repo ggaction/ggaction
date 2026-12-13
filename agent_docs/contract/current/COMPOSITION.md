@@ -100,10 +100,24 @@ Evidence: `test/unit/layout/facet-top-lane.test.js`, `test/unit/actions/composit
 - Concat·layer처럼 서로 다른 child를 가진 composition은 어느 view를 고칠지 정할 수 없으므로 거부한다. Message는
   `target: { childPath: ["<first child>"] }`를 안내하고 details는
   `{ code: "incompatible-resource", reason: "composition", candidates: [child ids] }`이다.
-- Facet header는 각 child plot 위, source unit의 top margin에 놓인다. Unit의 top margin이 그만큼 없으면(예: `fitCanvas()`로
-  guide에 맞춘 unit) 기본 layout에서는 unit의 top margin을 header가 들어갈 만큼 늘리고(explicit height면 Canvas height도
-  같은 양만큼) 다시 구성한다. 늘려도 안 되거나 `layout: "strict"`이면 기존 오류를 `{ reason: "facet-header-space" }`와 함께 던진다.
-- Evidence: `test/unit/actions/composition/facet-appended-edits.test.js`.
+- Facet header는 각 child plot 위, source unit의 top margin에 놓인다. Unit에 그만큼의 자리가 없으면(예: `fitCanvas()`로
+  guide에 맞춘 unit, guide가 margin을 다 쓴 작은 unit, panel보다 넓은 header text) 기본 layout에서는 unit을 header가
+  들어갈 때까지 키워 다시 구성한다. 순서는 top margin과 높이(unit의 margin·guide·읽을 수 있는 plot이 함께 들어가는
+  높이까지 단계적으로), 그다음 폭(header가 panel보다 넓은 경우, explicit width이고 exact plot이 아닐 때)이다. 이미
+  자리가 있는 unit은 크기가 바뀌지 않는다. `facet`·`facetGrid`와 그 replay(`editFacetSource`, facet 위의 unit action)에
+  같은 규칙이 적용된다(`withHeaderRoom`, `src/actions/facets/actions.js`). 그래도 안 되거나 `layout: "strict"`이면 기존
+  오류를 `{ reason: "facet-header-space" }`와 함께 던진다.
+- Composition title: author가 `maxWidth`를 주지 않은 top/bottom title은 child 배치가 정한 composition 폭 안에서
+  (정렬 기준인 plot 영역의 변·중심에서 Canvas 끝까지, inset 8) 줄바꿈하고 layout을 그 높이로 다시 푼다. 폭에 들어가는
+  title은 한 줄 그대로이며 `maxWidth`가 있으면 그 값을 따른다(`compositionTitleRoom`,
+  `src/materialization/compositionTitle.js`). 현재 facet·facetGrid·repeat에 적용된다.
+- Facet 위의 legend 요청: parent legend가 없는 facet(`guides.legend: false`)에서는 각 panel이 unit의 legend를 그린다.
+  이때 `editLegend`·focused legend editor·`editLegendBlock`·`removeLegend`는 그 legend에 대한 요청이므로
+  `editFacetSource({ action })`와 같이 unit을 고치고 facet을 다시 구성한다. Parent legend가 있으면(`"shared"` 또는
+  authored) 지금처럼 parent owner를 고친다. Unit action을 template에 적용할 때 template은 자기 guide layout을 직접
+  맞춘다(facet의 지연된 layout 검사 context를 물려받지 않는다).
+- Evidence: `test/unit/actions/composition/facet-appended-edits.test.js`,
+  `test/unit/actions/composition/facet-space.test.js`.
 
 ## `facet`
 
@@ -147,7 +161,7 @@ Evidence: `test/unit/layout/facet-top-lane.test.js`, `test/unit/actions/composit
   categorical legend defaults to `"right"`; the legacy shared-string policy has no separate position input.
 - When shared-string inference finds continuous or discretized color/stroke on one eligible target, it creates independent native channel owners instead of an ordinal series. Remaining ordinal color/stroke/shape/strokeDash channels keep their compatible categorical block. Multiple numeric blocks retain their own scale and automatic samples; the private capture Canvas may grow to hold them, without resizing child plots. Explicitly authored child owners continue through the existing promotion path. Evidence: `test/unit/actions/composition/facet-legend-scale-inference.test.js`.
 - `guides.legend: LegendOptions` directly declares one parent guide. Its target names the source template mark; omitted target must be unique. Unit defaults apply independently of incidental child legend styles. Final placement uses the bounding rectangle of occupied child inner plots, including gaps. Corners and free `at` must fit that union; outside groups use actual retained guide lanes and the inferred parent Canvas. Child Canvas sizes/margins remain unchanged. Family validation, grouped/local placement, combined mappings, borders and samples reuse the unit owners.
-- `editLegend`, focused legend editors, `editLegendBlock` and `removeLegend` accept facet/facetGrid/repeat parents with an existing shared owner. Concat and absent owners reject. `createLegend` stays unit-only; use `editFacetGuides({legend:{…}})` to declare a missing parent owner. Source mark/channel selectors retain their unit closed contracts. A focused edit of `"shared"` normalizes the current native owner while preserving automatic title/sample/offset flags. Partial removal retains other blocks; final removal sets false and cannot resurrect on replay.
+- `editLegend`, focused legend editors, `editLegendBlock` and `removeLegend` accept facet/facetGrid/repeat parents. With a shared or authored parent owner they edit that owner; with none (`guides.legend: false`) they edit the unit's legend that every panel draws and replay the facet. Concat rejects. `createLegend` stays unit-only; use `editFacetGuides({legend:{…}})` to declare a missing parent owner. Source mark/channel selectors retain their unit closed contracts. A focused edit of `"shared"` normalizes the current native owner while preserving automatic title/sample/offset flags. Partial removal retains other blocks; final removal sets false and cannot resurrect on replay.
 - Authored intent is owned once by `compositionSpec.facet.guides.legend`. Public input remains closed `LegendOptions`; returned/imported authored state uses a private closed tagged block normal form. Parent native guide configs/graphics are derived from it. Child templates/programs do not store parent intent. False clears the parent owner, shared resets template promotion/inference, and another object replaces the declaration. Scale/data/source/theme/text metrics/headers/layout/persistence replay must preserve all authored settings or fail atomically on incompatible bindings, independent appearance scales, recipe changes, overflow or occupied-text collision. Existing no-override shared-string rendering remains unchanged.
 - A `combine: "color-size"` parent block retains both native color/size scale IDs, the identical numeric endpoint domain, samples and optional point clipping. Its color and size selectors address one owner. Editable persistence validates both scale references and the native combined guide meaning; partial removal clears that owner while preserving sibling blocks, and final removal cannot restore it during reflow.
 - Evidence for authored parent lifecycle: `test/unit/actions/composition/facet-parent-legend.test.js`, `test/contracts/named-cartesian-axis-types.test.js`. Normalized internal shape is an implementation contract, not a new accepted public input vocabulary.

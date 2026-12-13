@@ -56,6 +56,14 @@ export function ownership(program) {
 }
 
 
+/** The action that changes mark `id`: its plot's editor when a plot action made it, else its mark type's. */
+export function markEditAction(program, id) {
+  if (program.materializationConfigs.plots?.[plotOwner(program, id)] !== undefined) return "editPlot";
+  const type = program.semanticSpec.layers.find(layer => layer.id === id)?.mark?.type;
+  const name = typeof type === "string" ? `edit${type[0].toUpperCase()}${type.slice(1)}Mark` : undefined;
+  return typeof program[name] === "function" ? name : undefined;
+}
+
 /** The mark that owns the plot `id` is part of: `id` itself when nothing owns it. */
 export function plotOwner(program, id) {
   const owners = ownership(program);

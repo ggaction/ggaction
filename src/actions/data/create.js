@@ -1,4 +1,5 @@
 import { stagedClosedAction } from "../../core/action.js";
+import { duplicateIdError } from "../../core/diagnostics.js";
 import { resolveOptionalUserId } from "../../core/identifiers.js";
 import { validateDataRows } from "../../core/validation.js";
 import { hasDataset, hasDatasetOwner } from "../../selectors/index.js";
@@ -30,7 +31,7 @@ export const createData = /* @__PURE__ */ stagedClosedAction(
     validateRowsAgainstSchema(args.values, schema, "createData");
     yield;
     if (hasDataset(this, id) || hasDatasetOwner(this, id)) {
-      throw new Error(`Dataset "${id}" already exists.`);
+      throw duplicateIdError(`Dataset "${id}" already exists.`, id, "reviseData", `reviseData({ id: "${id}", ... })`);
     }
     const identity = yield* sourceIdentityForStages(args, args.values, args);
     let prepared = args.schema === undefined && update === undefined ? this

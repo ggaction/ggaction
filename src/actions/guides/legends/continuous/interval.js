@@ -96,7 +96,7 @@ export function resolveIntervalLayout(program, config, scale, label = "Interval 
   config = intrinsicLegendConfig(program, config);
   const { plot, canvas } = resolveContinuousBounds(program);
   const labels = formatDiscretizedIntervals(scale.thresholds, config.labels.format);
-  const layout = resolveLegendItemLayout(plot, config, labels, config.symbol, undefined, program.materializationConfigs.textMetrics);
+  const layout = resolveLegendItemLayout(plot, config, labels, config.symbol, canvas, program.materializationConfigs.textMetrics);
   const occupiedBounds = layout.bounds;
   assertLegendBoundsInsideCanvas(
     occupiedBounds,

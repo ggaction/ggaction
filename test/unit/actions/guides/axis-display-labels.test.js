@@ -105,13 +105,12 @@ test("rejects duplicate typed display values before changing axis state", () => 
     }),
     /duplicate typed value/
   );
-  assert.throws(
-    () => base.createXAxisLabels({
-      values: [1, "1", "KR", "XX"],
-      labelMap: [{ value: 1, label: "mapped label ".repeat(80) }]
-    }),
-    /fit|overlap/
-  );
+  // Exact layout refuses a label its margins cannot hold; the default grows the Canvas for it.
+  const long = { values: [1, "1", "KR", "XX"], labelMap: [{ value: 1, label: "mapped label ".repeat(80) }] };
+  const strict = base.editCanvas({ layout: "strict" });
+  assert.throws(() => strict.createXAxisLabels(long), /fit|overlap/);
+  assert.equal(strict.graphicSpec.objects.xAxisLabels, undefined);
+  assert.deepEqual(base.createXAxisLabels(long).materializationConfigs.canvas.requestedSize, { width: 420, height: 240 });
   assert.equal(base.graphicSpec.objects.xAxisLabels, undefined);
 });
 

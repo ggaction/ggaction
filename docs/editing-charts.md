@@ -202,6 +202,15 @@ unit.editXAxisTitle({ text: "Product" }).facet({ field: "region" });
 unit.facet({ field: "region" }).editXAxisTitle({ text: "Product" });
 ```
 
+A legend call is the same. On a facet whose panels each draw the unit's legend,
+`editLegend({ position: "bottom" })` moves it in every panel and `removeLegend()`
+removes it from every panel; on a facet with a shared parent legend it edits
+that one.
+
+A unit of any size can be faceted. When the unit has no room for the panel
+headers, it gains the height they need, and the width when a header is wider
+than its panel. A facet title wider than the facet wraps to it.
+
 A composition of different charts (`hconcat`, `vconcat`) has no single unit.
 Name the view the call edits:
 
@@ -248,8 +257,10 @@ Pass `layout: "strict"` to keep exact margins and receive an error instead:
 chart().createCanvas({ width: 640, height: 400, layout: "strict" });
 ```
 
-A Canvas that cannot hold its guides and a readable plot at all is still
-rejected, with the size that would fit in the error details.
+When the Canvas cannot hold its guides and a readable plot at the size you
+gave, an edge legend wraps first and then the Canvas grows by what is missing.
+It returns to your size when the guides fit again. No edit is refused for space
+unless you asked for `layout: "strict"`.
 
 ## When a call is rejected
 
@@ -273,10 +284,18 @@ A `create*` call for a guide the chart already has is not rejected: it revises
 that guide with what the call says, and changes nothing when it says nothing
 new. `createTitle({ text })` on a titled chart is `editTitle({ text })`, and
 `createAxes()` or `createLegend()` on a complete chart return it unchanged.
+The Canvas is the same: `createCanvas({ width: 800 })` on a chart that has one
+is `editCanvas({ width: 800 })`.
+
+A mark or a dataset has an id, so a second `create*` with that id could mean
+"change it" or "add another". It is rejected, and the message gives both ways
+on: `Mark "main" already exists. Use editPlot({ target: "main", ... }) to
+change it, or give the new one another id.`
 
 | `reason` | Meaning | Next call |
 | --- | --- | --- |
 | `duplicate-resource` | A `create*` named another scale or mark than the guide that is there follows | The action in `use`, usually the matching `edit*` |
+| `duplicate-id` | A `create*` named the id of a mark or dataset the chart already has | The action in `use` (`editPlot`, `edit<Type>Mark`, `reviseData`) to change it, or another id to add one |
 | `field-unavailable` | The field is a column of no data the mark can read | One of the columns in `candidates` |
 | `no-series` | A box or gradient plot was asked to split its marks by another field | A kind that has a series: `switchMark({ to: "violin" })`, or color by the plot's own category |
 | `split-unavailable` | The plot cannot be split by that field; the message carries why | A field the kind can split by, or another kind |
@@ -286,7 +305,7 @@ new. `createTitle({ text })` on a titled chart is `editTitle({ text })`, and
 | `discrete-axis` | A tick count was requested on a category axis | `values` on that axis, or the count on the other axis |
 | `selection-grain` | A selection names a field the drawn marks do not keep | Filter the data instead of the marks |
 | `composition` | A unit call on a composition of different charts | The same call with `target: { childPath: [...] }` |
-| `guide-space` | Strict layout, or a Canvas too small for its guides | A larger Canvas, or the default layout |
+| `guide-space` | Strict layout, an exact plot, or a facet or composition child whose guides do not fit | A larger Canvas, or the default layout |
 | `outside-domain` | A reference value beyond a fixed scale domain | A value inside the domain, or `editScale({ id, domain })` first |
 | `channel` | `orderCategories` named a channel without categories | Omit `channel`, or use one from `candidates` |
 

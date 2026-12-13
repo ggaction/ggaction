@@ -32,11 +32,17 @@ encodings.
 
 With `layout: "auto"`, a guide that does not fit the margins never rejects a
 call on a fixed-size Canvas: the outer size stays, the plot gives up the room,
-long titles wrap, and crowded axis labels rotate or thin. The margins are then
-a starting point, not a promise. Use `layout: "strict"` when the margins must
-hold exactly; a guide that does not fit them is rejected with
-`reason: "guide-space"`, as in earlier releases. `editCanvas({ layout })`
-switches an existing Canvas.
+long titles wrap, legends wrap into rows or columns, and crowded axis labels
+rotate or thin. The margins are then a starting point, not a promise. When the
+guides and a readable plot still do not fit, the Canvas grows by what is
+missing, keeps the size you gave in `materializationConfigs.canvas.requestedSize`,
+and returns to it as soon as a later edit fits. Use `layout: "strict"` when the
+margins and the size must hold exactly; a guide that does not fit them is
+rejected with `reason: "guide-space"`, as in earlier releases.
+`editCanvas({ layout })` switches an existing Canvas.
+
+`createCanvas` on a chart that already has a Canvas revises it:
+`createCanvas({ width: 800 })` is then `editCanvas({ width: 800 })`.
 
 <!-- snippet-context:start -->
 

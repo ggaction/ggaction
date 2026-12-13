@@ -141,7 +141,8 @@ type TitleWrap = "word" | "character";
 - `align`: `"left" | "center" | "right"`, 기본 center. right와 left side position은
   모든 family에서 center만 허용한다. Gradient/opacity도 non-center side alignment를 거절한다. Horizontal non-center legend를 side로 옮길 때는 같은 edit에서 align center를 명시해야 한다.
 - `direction`: `"horizontal" | "vertical"`; top/bottom item-grid fill order는 기본 horizontal이다. Categorical left/right는 기본/필수 vertical이며 columns는 양의 정수, 기본1이다. titlePosition top만 허용한다. Horizontal direction/left title은 오류다. 기존 horizontal grid를 side로 옮길 때 열 수는 유지할 수 있고 titlePosition top으로 맞춘다. Evidence: `test/unit/actions/guides/categorical-side-options.test.js`.
-- `columns`: positive integer; categorical grid의 최대 열 수. Top/bottom에서 생략하면 한 row에 가능한 item을 두고 left/right에서 생략하면 한 열이다. Side는 domain 순서대로 열을 먼저 채우며 rowCount=ceil(itemCount/columns), 각 열은 그 열의 가장 넓은 label+symbol을 측정한다. 열 사이 간격은 itemGap, 행 center 간격은 기존 max(itemGap,itemHeight)를 유지한다. Combined side lane에서 여러 열 block은 내부 symbol/label 간격을 바꾸지 않고 함께 이동한다.
+- `columns`: positive integer; categorical grid의 최대 열 수. Top/bottom에서 생략하면 한 row에 가능한 item을 두고 left/right에서 생략하면 한 열이다.
+  생략한 경우의 줄바꿈(모든 legend family 공통, `resolveLegendItemLayout`): top/bottom의 한 row가 Canvas를 벗어나면 Canvas 안에 들어가는 가장 많은 열로 감아 여러 row가 된다(row 한계 = 정렬 기준에서 Canvas 가장자리까지의 폭 − 가장자리 4px − border). Left/right의 한 열이 Canvas 높이를 넘으면 들어가는 가장 적은 열로 감는다. 따라서 legend는 Canvas를 키우기 전에 먼저 감긴다. `columns`를 준 legend는 준 그대로이며 감지 않는다. In-plot legend에는 적용하지 않는다. Side는 domain 순서대로 열을 먼저 채우며 rowCount=ceil(itemCount/columns), 각 열은 그 열의 가장 넓은 label+symbol을 측정한다. 열 사이 간격은 itemGap, 행 center 간격은 기존 max(itemGap,itemHeight)를 유지한다. Combined side lane에서 여러 열 block은 내부 symbol/label 간격을 바꾸지 않고 함께 이동한다.
 - Categorical `layout`은 `"edge" | "legacy-bottom"`, default `"edge"`다. Bottom도 omission이면 reserved-margin grid다.
   기존 Canvas 하단 고정 single-row는 position bottom + layout legacy-bottom으로 명시한다. Labels y=height−28,
   title y=height−52이며 align/itemGap/recipe/styles/border를 지원한다. Columns, vertical direction, left title,
@@ -279,6 +280,8 @@ Canonical automatically named two-dimensional count fields infer the legend titl
   - ✅ Covered: `"horizontal" | "vertical"` top/bottom fill order and invalid value.
 - `columns`
   - ✅ Covered: omitted, positive integer representative, invalid zero/non-integer.
+  - ✅ Covered: 생략 시 top/bottom row와 left/right 열의 자동 줄바꿈, authored `columns` 보존
+    (`test/unit/actions/canvas/canvas-growth.test.js`).
 - `offset`
   - ✅ Covered: default `8`, zero/positive, negative/non-finite rejection.
 - `titlePosition`

@@ -14,7 +14,9 @@ assignment는 concrete mark가 생기기 전까지 coordinate reference를 지�
 ## `createCanvas`
 
 - Signature: `createCanvas({ width?, height?, background?, margin?, plot?, plotBorder?, responsive?, layout? })`
-- 목적과 필수 state: Canvas가 없는 program에 logical Canvas와 plot bounds를 만든다.
+- 목적과 필수 state: Canvas가 없는 program에 logical Canvas와 plot bounds를 만든다. Canvas가 이미 있으면 같은
+  option의 `editCanvas`로 그 Canvas를 고치고, option이 없으면 program을 그대로 반환한다(`agent_docs/contract/LIFECYCLE.md`의
+  "하나뿐인 resource" 규칙). Evidence: `test/unit/actions/canvas/create-canvas.test.js`, `test/contracts/error-guidance.test.js`.
 - `layout`
   - Status: Implemented. `"auto" | "strict"`, 기본값 `"auto"`. 고정 외부 크기 Canvas에서 guide가 authored
     margin에 들어가지 않을 때의 정책이다. 아래 "Guide space on a fixed Canvas"가 전체 계약이다.
@@ -106,10 +108,26 @@ Evidence: `test/unit/actions/canvas/responsive-layout.test.js`, `responsive-life
      Guide ink와 Canvas 가장자리 사이에는 4px을 둔다.
   3. 그래도 실패하면 authored margin을 최소값에서 풀고(각 변 `min(authored, 8)`) 다시 측정한다. Legend를 다른
      변으로 옮겨 비게 된 margin이 plot을 막지 않게 한다.
-  4. 모두 실패하면 거부한다(아래 "담을 수 없을 때").
+  4. 그래도 실패하면 Canvas가 모자란 만큼 커진다(아래 "Canvas 성장"). 편집은 거부되지 않는다.
 - 채택 상태: `materializationConfigs.canvas`에 `responsive: { minPlotSize }`와 `adoptedLayout: true`로 남고 이후
-  편집은 2–4단계를 쓴다. 최소 plot은 `min(160, width / 2) × min(120, height / 2)`이며 Canvas 크기를 바꾸면 다시
-  계산한다. Action trace에는 저자의 action만 남는다(채택은 layout 결정이지 authoring action이 아니다).
+  편집은 2–4단계를 쓴다. 최소 plot은 `min(160, width / 2) × min(120, height / 2)`이며 저자가 준 Canvas 크기에서
+  계산한다(커진 크기에서 계산하지 않는다). Action trace에는 저자의 action만 남는다(채택은 layout 결정이지
+  authoring action이 아니다).
+- Canvas 성장: 저자가 준 크기에서 guide와 최소 plot을 함께 담을 수 없을 때의 마지막 단계다. 아무것도 버리거나
+  자르지 않는다.
+  - 다음 크기는 실패한 layout이 측정한 필요 크기(`insufficient-space`로 수렴한 경우의 `requiredBounds` + 4px)이고,
+    측정값이 없으면(label 폴백 실패, 반복 한계 등) 각 변을 `max(1.5배, +64px)`로 키운다. 최대 8회 시도하며, 모두
+    실패한 경우에만 아래 "담을 수 없을 때"로 거부한다.
+  - 저자가 준 크기는 `materializationConfigs.canvas.requestedSize: { width, height }`에 남는다. **이후의 모든 guide
+    transaction은 그 크기에서 다시 시작한다.** 따라서 큰 guide를 지우거나 줄이면 Canvas는 저자가 준 크기로 돌아오고
+    `requestedSize`는 사라진다. 같은 차트는 편집 순서와 무관하게 같은 크기가 된다.
+  - `editCanvas`의 layout 옵션(`width`, `height`, `margin`, `plot`, `responsive`, `layout`)은 커진 크기가 아니라
+    저자가 준 크기를 기준으로 해석한다. `background`만 바꾸는 편집은 layout을 다시 하지 않는다.
+  - Margin만으로 Canvas를 넘는 크기(`createCanvas({ width: 120, height: 90 })`와 기본 margin, `editCanvas({ width: 10 })`,
+    `editCanvas({ margin: 300 })`)도 같은 규칙이다. Strict가 아니면 거부하지 않고 성장한 상태에서 시작해 위 단계를 탄다.
+  - `layout: "strict"`, exact-inner `plot`, 저자가 준 `responsive` 정책에서는 성장하지 않는다.
+  - `width`/`height`가 양의 유한수가 아니면 `Canvas width must be a positive finite number.`로 거부한다(이전에는
+    `Responsive minPlotSize ...`라는 무관한 메시지였다).
 - 채택은 저자의 결정이 아니다: `editCanvas({ plot })`, `editCanvas({ layout: "strict" })`, 명시적 `responsive`
   옵션은 별도 해제 없이 채택 상태를 교체한다. `responsive: false`는 authored margin 배치로 돌아가며, 그 상태에서
   다시 안 들어가면 다시 채택한다. 같은 이유로 `plot`과 `responsive`는 서로 다른 호출에서는 상대를 교체하고,
@@ -133,7 +151,7 @@ Evidence: `test/unit/actions/canvas/responsive-layout.test.js`, `responsive-life
 - `layout: "strict"`: margin이 정확한 계약이다. 들어가지 않는 guide는 기존 메시지 그대로 거부한다.
   채택된 Canvas에 `"strict"`를 주면 authored margin 배치로 돌아가고, 그 margin이 모든 guide를 담지 못하면
   그 편집이 거부된다.
-- 담을 수 없을 때(margin을 풀어도 최소 plot을 지키지 못함): 첫 실패 메시지 뒤에
+- 담을 수 없을 때(`layout: "strict"`가 아닌 경우 8회의 성장으로도 담지 못함): 첫 실패 메시지 뒤에
   `The <W>×<H> Canvas cannot hold its guides and a plot of at least <w>×<h>. Enlarge it with editCanvas({ width, height }), shorten or shrink the text, or use editCanvas({ plot: { width, height } }) so the Canvas grows around a fixed plot.`
   를 붙여 거부하고, error details에 `reason: "guide-space"`, `canvas`, `minPlotSize`, `measuredLayout`을 싣는다.
   State는 바뀌지 않는다.
@@ -143,7 +161,8 @@ Evidence: `test/unit/actions/canvas/responsive-layout.test.js`, `responsive-life
   `switchCategoryMark`)는 하나의 guide layout transaction이다. 제거와 재생성 사이의 중간 상태는 layout
   되지 않으므로 measured layout에서도 동작한다.
 - Evidence: `test/unit/actions/canvas/guide-space-adoption.test.js`,
-  `test/unit/actions/canvas/adopted-layout-fallbacks.test.js`.
+  `test/unit/actions/canvas/adopted-layout-fallbacks.test.js`,
+  `test/unit/actions/canvas/canvas-growth.test.js`.
 
 ## `editCanvas`
 

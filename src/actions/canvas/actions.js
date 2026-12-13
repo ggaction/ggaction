@@ -13,7 +13,7 @@ import {
   validateCanvasState
 } from "../../layout/canvas.js";
 import { cloneAndFreeze } from "../../core/immutable.js";
-import { validateOptionObject } from "../../core/validation.js";
+import { validateOptionObject, validatePositiveFinite } from "../../core/validation.js";
 import { normalizeResponsiveCanvas } from "../../grammar/responsiveCanvas.js";
 import { adoptedResponsivePolicy } from "../../materialization/guides/adoptedLayout.js";
 import { withGuideLayoutTransaction, withGuideLayoutTransactionStages } from "../../materialization/guides/layout.js";
@@ -39,6 +39,7 @@ const CANVAS_OPTIONS = Object.freeze([
   "layout"
 ]);
 const LAYOUTS = Object.freeze(["auto", "strict"]);
+const LAYOUT_OPTIONS = Object.freeze(["width", "height", "margin", "plot", "responsive", "layout"]);
 
 function validateOptions(args, operation, { allowEmpty = false } = {}) {
   validateOptionObject(args, CANVAS_OPTIONS, operation, { allowEmpty });
@@ -57,8 +58,13 @@ function requireCanvas(program) {
 function resolveCanvasState(properties, args, config = {}) {
   const baseMargin = config.margin ?? DEFAULT_MARGIN;
   const baseSize = config.size ?? { width: "explicit", height: "explicit" };
+  // A Canvas that grew to hold its guides is laid out again from the size its
+  // author gave; an edit that changes no layout leaves it as it stands.
+  const relays = LAYOUT_OPTIONS.some(key => Object.hasOwn(args, key));
+  const authored = relays ? config.requestedSize ?? properties : properties;
   const state = {
-    width: properties.width, height: properties.height, background: properties.background,
+    width: authored.width, height: authored.height, background: properties.background,
+    ...(relays || config.requestedSize === undefined ? {} : { requestedSize: config.requestedSize }),
     ...args,
     margin: Object.hasOwn(args, "margin") ? normalizeMargin(args.margin, baseMargin) : baseMargin,
     requestedMargin: Object.hasOwn(args, "margin") ? normalizeMargin(args.margin, config.requestedMargin ?? baseMargin) : config.requestedMargin ?? baseMargin,
@@ -84,6 +90,10 @@ function resolveCanvasState(properties, args, config = {}) {
     throw new Error("Canvas responsive cannot be combined with exact inner plot dimensions.");
   }
   const plot = asksResponsive ? undefined : resolveCanvasPlot(args, config.plot);
+  if (plot === undefined) {
+    validatePositiveFinite(state.width, "Canvas width");
+    validatePositiveFinite(state.height, "Canvas height");
+  }
   // Measured layout the engine adopted is not an authored decision: an exact
   // plot, strict margins or an explicit responsive option replaces it.
   const keepsAdopted = config.adoptedLayout === true && !Object.hasOwn(args, "responsive") &&
@@ -91,7 +101,7 @@ function resolveCanvasState(properties, args, config = {}) {
   if (keepsAdopted) state.adoptedLayout = true;
   // The adopted minimum plot follows the Canvas size it was derived from.
   const responsive = Object.hasOwn(args, "responsive") ? normalizeResponsiveCanvas(args.responsive)
-    : keepsAdopted ? adoptedResponsivePolicy(state)
+    : keepsAdopted ? adoptedResponsivePolicy(state.requestedSize ?? state)
     : config.adoptedLayout === true || asksPlot ? undefined : config.responsive;
   if (responsive !== undefined) {
     state.responsive = responsive;
@@ -103,14 +113,28 @@ function resolveCanvasState(properties, args, config = {}) {
     state.height = plot.height + state.margin.top + state.margin.bottom;
     state.size = { width: "explicit", height: "explicit" };
   }
+  // Margins that leave no plot are a size the Canvas cannot be drawn at. Unless
+  // the author asked for exact layout, it starts grown to hold them and the
+  // layout that follows fits it from the size they gave.
+  const cramped = state.margin.left + state.margin.right >= state.width || state.margin.top + state.margin.bottom >= state.height;
+  const authoredResponsive = Object.hasOwn(args, "responsive") || config.responsive !== undefined && config.adoptedLayout !== true;
+  if (cramped && plot === undefined && layout !== "strict" && !authoredResponsive) {
+    const policy = adoptedResponsivePolicy(state), minimum = policy.minPlotSize;
+    state.requestedSize = { width: state.width, height: state.height };
+    state.width = Math.max(state.width, state.margin.left + state.margin.right + minimum.width);
+    state.height = Math.max(state.height, state.margin.top + state.margin.bottom + minimum.height);
+    state.adoptedLayout = true;
+    state.responsive = policy;
+  }
   validateCanvasState(state);
   return cloneAndFreeze(state);
 }
 
 function applyCanvasState(program, args, state) {
   let next = program;
+  const regrows = program.materializationConfigs.canvas?.requestedSize !== undefined && state.requestedSize === undefined;
   for (const property of ["width", "height", "background"]) {
-    if (Object.hasOwn(args, property) || state.plot !== undefined && property !== "background") {
+    if (Object.hasOwn(args, property) || (state.plot !== undefined || regrows) && property !== "background") {
       next = next.editGraphics({ target: CANVAS_GRAPHIC_ID, property, value: state[property] });
     }
   }
@@ -124,6 +148,7 @@ function canvasConfig(state) {
     ...(state.plot === undefined ? {} : { plot: state.plot, requestedMargin: state.requestedMargin }),
     ...(state.layout === undefined ? {} : { layout: state.layout }),
     ...(state.adoptedLayout === true && state.responsive !== undefined ? { adoptedLayout: true } : {}),
+    ...(state.requestedSize === undefined || state.adoptedLayout !== true ? {} : { requestedSize: state.requestedSize }),
     ...(state.plotBorder === false ? {} : { plotBorder: state.plotBorder }) };
 }
 
@@ -165,7 +190,7 @@ export function* editCanvasStages(program, args = {}, scope) {
   validateOptions(args, "editCanvas");
   const state = resolveCanvasState(requireCanvas(program).properties, args, program.materializationConfigs.canvas);
   assertBorderAvailable(program, state);
-  const changesLayout = ["width", "height", "margin", "plot", "responsive", "layout"].some(key => Object.hasOwn(args, key));
+  const changesLayout = LAYOUT_OPTIONS.some(key => Object.hasOwn(args, key));
   const preview = previewCanvasState(program, state);
   if (changesLayout) {
     const plot = state.responsive === undefined ? undefined : createGraphicBounds(state);

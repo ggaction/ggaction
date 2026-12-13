@@ -28,7 +28,9 @@ for (const scale of [{ palette: "tableau10" }, { type: "ordinal", palette: "tabl
     assert.equal(p.guideConfigs.legend.color.target, "plot");
     assert.equal(p.guideConfigs.legend.color.scales[0], color.scale);
     assert.equal(p.graphicSpec.objects.colorLegendSymbols.items.length, rows.length);
-    assert.ok(p.graphicSpec.objects.canvas.properties.height > before.graphicSpec.objects.canvas.properties.height);
+    // The Canvas grows around its exact plot to hold the categorical legend.
+    const canvas = program => program.graphicSpec.objects.canvas.properties;
+    assert.ok(canvas(p).width > canvas(before).width || canvas(p).height > canvas(before).height);
     assert.equal(serializeProgram(before), saved);
     assert.deepEqual(deserializeProgram(serializeProgram(p)).graphicSpec, p.graphicSpec);
     for (const id of [color.scale, "new-continuous-color"]) {

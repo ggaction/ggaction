@@ -65,8 +65,11 @@ test("initial title suppression avoids layout failure from an unused long field 
   const base = chart().createCanvas({ width: 500, height: 400, margin: 100 })
     .createData({ values: [{ x: 1, y: 1, [field]: "A" }, { x: 2, y: 2, [field]: "B" }] })
     .createScatterPlot({ x: "x", y: "y", color: field, guides: false });
-  assert.throws(() => base.createLegend(), /margin|Canvas/);
+  // Exact layout refuses the long title; the default grows the Canvas for it.
+  assert.throws(() => base.editCanvas({ layout: "strict" }).createLegend(), /margin|Canvas/);
+  assert.deepEqual(base.createLegend().materializationConfigs.canvas.requestedSize, { width: 500, height: 400 });
   const hidden = base.createLegend({ title: false });
+  assert.equal(hidden.materializationConfigs.canvas.requestedSize, undefined);
   assert.equal(hidden.guideConfigs.legend.color.title, field);
   assert.equal(hidden.guideConfigs.legend.color.titleVisible, false);
   assert.match(renderToSVG(hidden), /<svg/);

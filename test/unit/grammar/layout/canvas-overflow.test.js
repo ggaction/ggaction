@@ -111,7 +111,8 @@ test("Horizontal legend overflow includes the final placement rather than its lo
 });
 
 test("Title overflow is recoverable but an explicitly misplaced title is not", () => {
-  const source = chart().createCanvas({ width: 150, height: 150, margin: 40 });
+  // Both are refusals of exact layout; the default grows the Canvas for either.
+  const source = chart().createCanvas({ width: 150, height: 150, margin: 40, layout: "strict" });
   assert.throws(() => source.createTitle({ text: "A very long title extending beyond the canvas" }), error => {
     assert.ok(getErrorDetails(error)?.canvasOverflow.right > 0);
     return true;

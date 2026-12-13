@@ -74,9 +74,12 @@ test("Explicit inner constraints reject conflicting outer sizes and invalid poli
   assert.equal(serializeProgram(source), before);
 });
 
-test("Fixed outer Canvas behavior retains its overflow error", () => {
-  const source = chart().createCanvas({ width: 130, height: 130, margin: 50 }).createData({ values });
+test("Fixed outer Canvas behavior retains its overflow error under exact layout", () => {
+  const source = chart().createCanvas({ width: 130, height: 130, margin: 50, layout: "strict" }).createData({ values });
   assert.throws(() => source.createHeatmap(heatmap), /do not fit/);
+  // The default grows the Canvas instead and remembers the size it was given.
+  const grown = chart().createCanvas({ width: 130, height: 130, margin: 50 }).createData({ values }).createHeatmap(heatmap);
+  assert.deepEqual(grown.materializationConfigs.canvas.requestedSize, { width: 130, height: 130 });
 });
 
 test("Automatic title margins support all edges and subsequent guide authoring", () => {

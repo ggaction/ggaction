@@ -1,3 +1,4 @@
+import { annotateError } from "../core/diagnostics.js";
 import { validateRegressionPlacement } from "../grammar/regression/parameters.js";
 import { cartesianAxisOwners } from "../selectors/axes.js";
 import { axisGraphicIds } from "./guides/resources.js";
@@ -26,7 +27,9 @@ export function assertCanvasHierarchyAvailable(program) {
     ([, graphic]) => graphic.type === "canvas"
   );
   if (canvasByType !== undefined) {
-    throw new Error("createCanvas requires a program without a canvas.");
+    // A chart has one Canvas: the request to create it again revises it.
+    throw annotateError(new Error("createCanvas requires a program without a canvas. Use editCanvas to change it."),
+      { reason: "duplicate-resource", use: "editCanvas" });
   }
   for (const id of [CANVAS_GRAPHIC_ID, PLOT_GRAPHIC_ID]) {
     if (program.graphicSpec.objects[id] !== undefined) {

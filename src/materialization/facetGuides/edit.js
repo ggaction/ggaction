@@ -9,7 +9,9 @@ export function editFacetParentLegend(program, operation, args) {
     throw new Error(`${operation} supports only a unit chart or a facet parent shared legend.`);
   }
   const current = program.compositionSpec.facet.guides.legend;
-  if (current === false) throw new Error(`${operation} requires an existing facet parent legend.`);
+  // Without a parent legend every child draws the unit's own: the request is
+  // about that legend, so it edits the unit and the facet is laid out again.
+  if (current === false) return program.editFacetSource({ action: { method: operation, options: args } });
   const prepared = current === "shared" ? prepareSharedFacetLegend(program) : prepareAuthoredFacetLegend(program);
   if (prepared === undefined) throw new Error(`${operation} requires an existing facet parent legend.`);
   let source;

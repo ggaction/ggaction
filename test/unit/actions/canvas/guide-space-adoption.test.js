@@ -123,20 +123,15 @@ test("an exact plot replaces an adopted layout without an extra option", () => {
   assert.deepEqual(config.plot, { width: 500, height: 300 });
 });
 
-test("a Canvas that cannot hold its guides says what would", () => {
-  let failure;
-  try {
-    bars({ width: 260, height: 200 }).createTitle({ text: LONG_TITLE })
-      .encodeColor({ target: "main", field: "segment" }).createLegend({ position: "bottom" });
-  } catch (error) { failure = error; }
-  assert.ok(failure instanceof Error);
+test("a Canvas that cannot hold its guides grows and keeps the size it was given", () => {
+  const program = bars({ width: 260, height: 200 }).createTitle({ text: LONG_TITLE })
+    .encodeColor({ target: "main", field: "segment" }).createLegend({ position: "bottom" });
+  const config = program.materializationConfigs.canvas;
+  assert.deepEqual(config.requestedSize, { width: 260, height: 200 });
   // The minimum plot is the usual 160×120, or half of a Canvas too small for it.
-  assert.match(failure.message, /The 260×200 Canvas cannot hold its guides and a plot of at least 130×100\./);
-  assert.match(failure.message, /editCanvas\(\{ width, height \}\)/);
-  const details = getErrorDetails(failure);
-  assert.equal(details.reason, "guide-space");
-  assert.deepEqual(details.canvas, { width: 260, height: 200 });
-  assert.deepEqual(details.minPlotSize, { width: 130, height: 100 });
+  assert.deepEqual(config.responsive.minPlotSize, { width: 130, height: 100 });
+  assert.ok(size(program).height > 200);
+  // Canvas growth is covered in canvas-growth.test.js.
 });
 
 test("an adopted layout survives persistence and replays identically", () => {

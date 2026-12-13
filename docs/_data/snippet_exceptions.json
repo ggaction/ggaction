@@ -2604,6 +2604,13 @@
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"A guide does not fit the margins\" on docs/troubleshooting.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
+    "id": "docs/troubleshooting.md#a-guide-does-not-fit-the-margins:3",
+    "sha256": "367d9c5040f5a02343f190a2bbd72fcc075f150f3c82d10c51f31b2d87cbeaad",
+    "mode": "contextual-fragment",
+    "owner": "docs/troubleshooting.md",
+    "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"A guide does not fit the margins\" on docs/troubleshooting.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
+  },
+  {
     "id": "docs/tutorials/area-layout.md#choose-bounds-and-orientation:1",
     "sha256": "01822313970f189c19b1096e5dfca81c3394b03c66d0f3a99e5cfd8845c7c101",
     "mode": "contextual-fragment",

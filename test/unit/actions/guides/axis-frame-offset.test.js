@@ -81,10 +81,15 @@ test("component recreation, scale/Canvas refresh, persistence and facets retain 
 
 test("invalid frame edits and malformed persisted frames reject atomically", () => {
   const p = base().createXAxis(), before = serializeProgram(p);
-  for (const offset of [-1, NaN, Infinity, undefined, null, "20", 10000]) {
+  for (const offset of [-1, NaN, Infinity, undefined, null, "20"]) {
     assert.throws(() => p.editXAxis({ offset }));
     assert.throws(() => base().createXAxis({ offset }));
   }
+  // An offset past the Canvas is refused under exact layout; the default grows the Canvas to hold it.
+  const strict = base().editCanvas({ layout: "strict" });
+  assert.throws(() => strict.createXAxis().editXAxis({ offset: 10000 }));
+  assert.throws(() => strict.createXAxis({ offset: 10000 }));
+  assert.deepEqual(p.editXAxis({ offset: 10000 }).materializationConfigs.canvas.requestedSize, { width: 900, height: 800 });
   assert.throws(() => base().editXAxis({ offset: 20 }), /existing/);
   const envelope = JSON.parse(before), state = decodeValue(envelope.payload);
   state.materializationConfigs.guides.axis.x.frame = { offset: -1 };

@@ -136,7 +136,9 @@ test("exact plot fitting reclaims automatic space after persistence without chan
   const small = deserializeProgram(serializeProgram(large))
     .encodeColor({target:"plot",field:"group",fieldType:"nominal"})
     .fitCanvas({align:"center",padding:6});
-  assert.ok(small.graphicSpec.objects.canvas.properties.height < large.graphicSpec.objects.canvas.properties.height / 2);
+  // Sixty entries wrap into columns beside the plot; two entries need one narrow column.
+  const area = program => program.graphicSpec.objects.canvas.properties.width * program.graphicSpec.objects.canvas.properties.height;
+  assert.ok(area(small) < area(large) * 0.7);
   assert.deepEqual(small.materializationConfigs.canvas.plot,{width:314,height:314});
   assert.deepEqual(small.materializationConfigs.canvas.requestedMargin,{top:20,right:20,bottom:20,left:20});
   assert.deepEqual(small.fitCanvas({align:"center",padding:6}).graphicSpec,small.graphicSpec);

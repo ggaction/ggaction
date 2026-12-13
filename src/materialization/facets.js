@@ -1,4 +1,5 @@
-import { compositionTitleLayout as titleLayout, materializeCompositionTitle as materializeTitle } from "./compositionTitle.js";
+import { compositionTitleLayout as titleLayout, compositionTitleRoom as titleRoom, materializeCompositionTitle as materializeTitle,
+  sameTitleLines } from "./compositionTitle.js";
 import { restoreLegendItemsOffset, applyLegendItemsOffset } from "./legendItemsOffset.js";
 import { walkGraphicTreeEvents } from "../grammar/schemas/graphicTree.js";
 import { measureFacetContentChildren } from "./facetContentBounds.js";
@@ -93,7 +94,14 @@ export function resolveFacetProgramLayout(program, preparedLegend) {
     throw new Error("resolveFacetProgramLayout requires a facet composition.");
   }
   preparedLegend ??= prepareSharedFacetLegend(program);
-  const title = titleLayout(program);
+  // The children set the width; a title wider than that wraps to it and the
+  // layout is resolved again around the taller title.
+  const draft = facetLayoutAround(program, preparedLegend, titleLayout(program));
+  const fitted = titleLayout(program, titleRoom(draft.layout, draft.plot, draft.title.config));
+  return sameTitleLines(fitted, draft.title) ? draft : facetLayoutAround(program, preparedLegend, fitted);
+}
+
+function facetLayoutAround(program, preparedLegend, title) {
   const spec = program.compositionSpec;
   const preparedHeaders = prepareFacetHeaders(
     program,

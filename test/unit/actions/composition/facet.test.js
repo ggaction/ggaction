@@ -246,13 +246,17 @@ test("rejects clipped facet headers and shared legends atomically", () => {
       group: "This is a tremendously long facet header that should overlap its neighbour B"
     })
   ]);
-  const headerBase = chart()
-    .createCanvas({ width: 120, height: 100, margin: 10 })
+  // Exact layout refuses a unit its headers do not fit; the default widens the unit for them.
+  const headerUnit = layout => chart()
+    .createCanvas({ width: 120, height: 100, margin: 10, ...(layout === undefined ? {} : { layout }) })
     .createData({ values: headerRows })
     .createPointMark()
     .encodeX({ field: "x", scale: { nice: false, zero: false } })
     .encodeY({ field: "y", scale: { nice: false, zero: false } })
     .encodeRadius({ value: 2 });
+  const headerBase = headerUnit("strict");
+  const widened = headerUnit().facet({ field: "group", gap: 0, padding: 0, guides: { legend: false } });
+  assert.ok(Object.values(widened.children)[0].graphicSpec.objects.canvas.properties.width > 120);
   assert.throws(
     () => headerBase.facet({
       field: "group",

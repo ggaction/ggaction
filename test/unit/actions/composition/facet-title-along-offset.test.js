@@ -72,8 +72,11 @@ test("unit title resolution stays unchanged and invalid facet offsets fail atomi
     assert.throws(() => facet.editTitle({ alongOffset }), /finite number/);
   }
   for (const alongOffset of [-10000, 10000]) assert.throws(() => facet.editTitle({ alongOffset }), /outside the Canvas/);
-  assert.throws(() => unit().facet({ field: "group" }).createTitle({ text: "Long title ".repeat(100) }), /outside the Canvas/);
-  assert.throws(() => facet.editTitle({ subtitle: "Long subtitle ".repeat(100) }), /outside the Canvas/);
+  // A title with no width of its own wraps to the facet; one told to stay wider than the facet is refused.
+  const long = unit().facet({ field: "group" }).createTitle({ text: "Long title ".repeat(100) });
+  assert.ok(properties(long, "chartTitle").length > 1);
+  assert.ok(properties(facet.editTitle({ subtitle: "Long subtitle ".repeat(100) }), "chartSubtitle").length > 2);
+  assert.throws(() => unit().facet({ field: "group" }).createTitle({ text: "Long title ".repeat(100), maxWidth: 100000 }), /outside the Canvas/);
   assert.equal(serializeProgram(facet), saved);
 });
 

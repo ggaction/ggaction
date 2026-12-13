@@ -10,7 +10,8 @@ import { applyMaterializationPlan } from "../planner.js";
 import { assertGuideCollisionBlocks } from "../../layout/guideCollisions.js";
 import { resolveGuideCollisionBlocks } from "./resources.js";
 import { hasPlotUnderlays } from "../plotDrawOrder.js";
-import { canAdoptMeasuredLayout, adoptMeasuredLayout, hasAdoptedLayout, isGuideSpaceError, explainGuideSpace } from "./adoptedLayout.js";
+import { canAdoptMeasuredLayout, adoptMeasuredLayout, hasAdoptedLayout, isGuideSpaceError, explainGuideSpace,
+  atRequestedSize, growCanvasStages } from "./adoptedLayout.js";
 import { prepareCanvasResourceRevisionStages, applyCanvasResourceRevision, finishCanvasStages } from "../canvasResourceRevision.js";
 export { resolveGuideCollisionBlocks } from "./resources.js";
 
@@ -103,15 +104,30 @@ function* adoptedTransactionStages(program, apply, validateCandidate, scope, sho
   }
 }
 
+// Adopted layout at the authored size first; when the Canvas cannot hold its
+// guides and the minimum plot there, the Canvas grows until it can.
+function* fittedTransactionStages(program, apply, validateCandidate, scope, shortfall) {
+  const attempt = function* (candidate, first) {
+    return yield* adoptedTransactionStages(candidate, apply, validateCandidate, scope, first);
+  };
+  try {
+    return yield* attempt(atRequestedSize(program), shortfall);
+  } catch (error) {
+    if (!isGuideSpaceError(error)) throw error;
+    return yield* growCanvasStages(program, error, attempt);
+  }
+}
+
 // A fixed-size Canvas places guides in its authored margins. When they do not
 // fit, it keeps its outer size and adopts measured layout (authored margins
-// become minimums, the plot yields the space) instead of failing the edit.
-// `layout: "strict"` keeps the margins exact.
+// become minimums, the plot yields the space). When even the minimum plot does
+// not fit, the Canvas grows by what is missing. No step fails the edit.
+// `layout: "strict"` keeps the margins and the size exact.
 export function* withGuideLayoutTransactionStages(program, apply, options = {}, scope) {
   if (program.context.deferGuideLayoutValidation === true) return yield* apply(program);
   if (program.materializationConfigs.canvas?.responsive !== undefined) {
     return hasAdoptedLayout(program)
-      ? yield* adoptedTransactionStages(program, apply, options.validateCandidate, scope)
+      ? yield* fittedTransactionStages(program, apply, options.validateCandidate, scope)
       : yield* measuredTransactionStages(program, apply, options.validateCandidate, scope);
   }
   if (!canAdoptMeasuredLayout(program)) {
@@ -124,7 +140,7 @@ export function* withGuideLayoutTransactionStages(program, apply, options = {}, 
     if (!isGuideSpaceError(error)) throw error;
     shortfall = error;
   }
-  return yield* adoptedTransactionStages(adoptMeasuredLayout(program), apply, options.validateCandidate, scope, shortfall);
+  return yield* fittedTransactionStages(adoptMeasuredLayout(program), apply, options.validateCandidate, scope, shortfall);
 }
 
 function* authoredMarginTransactionStages(program, apply, { validateCandidate } = {}, scope) {

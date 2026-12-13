@@ -17,6 +17,8 @@ import {
   POSITION_CHANNELS
 } from "../../core/vocabulary.js";
 import { validateOptionObject } from "../../core/validation.js";
+import { duplicateIdError } from "../../core/diagnostics.js";
+import { markEditAction } from "../../selectors/markOwners.js";
 
 export function validateMarkOptions(args, supported, operation) {
   validateOptionObject(args, supported, operation);
@@ -53,10 +55,14 @@ export function resolveMarkId(program, requested, {
   });
 }
 
+/** The rejection for a mark id that is taken, naming the action that changes that mark. */
+export function duplicateMark(program, id) {
+  const use = markEditAction(program, id);
+  return duplicateIdError(`Mark "${id}" already exists.`, id, use, use && `${use}({ target: "${id}", ... })`);
+}
+
 export function assertMarkAvailable(program, id) {
-  if (hasLayer(program, id)) {
-    throw new Error(`Mark "${id}" already exists.`);
-  }
+  if (hasLayer(program, id)) throw duplicateMark(program, id);
 
   if (Object.hasOwn(program.graphicSpec.objects, id)) {
     throw new Error(`Graphic "${id}" already exists.`);

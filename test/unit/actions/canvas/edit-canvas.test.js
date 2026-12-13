@@ -114,9 +114,10 @@ test("rejects invalid editCanvas calls", () => {
     /Unknown editCanvas option/
   );
   assert.throws(
-    () => createConcreteCanvas().editCanvas({ width: 100 }),
+    () => createConcreteCanvas().editCanvas({ width: 100, layout: "strict" }),
     /horizontal margins/
   );
+  assert.equal(createConcreteCanvas().editCanvas({ width: 100 }).graphicSpec.objects.canvas.properties.width, 100);
 });
 
 test("rematerializes auto-range position scales after bounds change", () => {

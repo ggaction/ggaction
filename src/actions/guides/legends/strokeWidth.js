@@ -66,7 +66,7 @@ export function resolveStrokeWidthLegendLayout(program, config) {
     "quantitative",
     effective.labels.format
   );
-  const layout = resolveLegendItemLayout(plot, effective, labels, { width: 32, height: 0, strokeWidth: widths }, undefined, program.materializationConfigs.textMetrics);
+  const layout = resolveLegendItemLayout(plot, effective, labels, { width: 32, height: 0, strokeWidth: widths }, canvas, program.materializationConfigs.textMetrics);
   assertLegendBoundsInsideCanvas(layout.bounds, canvas, "Stroke-width legend layout", effective);
   const background = resolveLegendBackgroundFromBounds(layout.bounds, effective.border, canvas, "Stroke-width legend", effective);
   return { ...layout, widths, labels, background, config: effective };

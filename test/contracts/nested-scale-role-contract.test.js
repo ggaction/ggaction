@@ -535,6 +535,7 @@ function buildScaleWitness(action, path, type) {
           ? positionChannel(type)
           : "value",
         ...(action === "createLollipopPlot" && type === "log" ? { baseline: 1 } : {}),
+        ...(path.startsWith("color.") ? { color: { field: "category", scale: colorScale(type) } } : {}),
         guides: false
       });
     case "createDumbbellPlot":
@@ -548,9 +549,15 @@ function buildScaleWitness(action, path, type) {
         end: path.startsWith("end.")
           ? positionChannel(type, "y")
           : "y",
+        ...(path.startsWith("color.") ? { color: { field: "category", scale: colorScale(type) } } : {}),
         guides: false
       });
     case "editEndpointPlot":
+      if (path.startsWith("color.")) {
+        return source()
+          .createDotPlot({ category: "category", value: "value", guides: false })
+          .editEndpointPlot({ color: { field: "category", scale: colorScale(type) } });
+      }
       if (path.startsWith("category.") || path.startsWith("value.")) {
         return source()
           .createDotPlot({ category: "category", value: "value", guides: false })
@@ -952,10 +959,10 @@ test("derives only role-reachable nested scale type paths", async () => {
   const conditional = scaleTypes.filter(option => option.path.startsWith("otherwise."));
   assert.deepEqual(conditional.map(option => option.action).sort(), ["encodeColor", "encodeOpacity", "encodeR", "encodeShape", "encodeSize", "encodeStroke", "encodeStrokeDash", "encodeStrokeWidth", "encodeTheta", "encodeX", "encodeXOffset", "encodeY", "encodeYOffset"].sort());
   for (const option of conditional) assert.deepEqual(option.values, options.get(`option-path:${option.action}.${option.path.slice("otherwise.".length)}`).values);
-  assert.equal(scaleTypes.filter(option => !["createAdjacentPlot", "createLayerPlot"].includes(option.action) && !conditional.includes(option)).length, 178);
+  assert.equal(scaleTypes.filter(option => !["createAdjacentPlot", "createLayerPlot"].includes(option.action) && !conditional.includes(option)).length, 181);
   assert.equal(scaleTypes.filter(option => option.action === "createAdjacentPlot").length, 22);
   assert.equal(scaleTypes.filter(option => option.action === "createLayerPlot").length, 22);
-  assert.equal(scaleTypes.filter(option => !["createAdjacentPlot", "createLayerPlot"].includes(option.action) && !conditional.includes(option)).reduce((sum, option) => sum + option.values.length, 0), 879);
+  assert.equal(scaleTypes.filter(option => !["createAdjacentPlot", "createLayerPlot"].includes(option.action) && !conditional.includes(option)).reduce((sum, option) => sum + option.values.length, 0), 882);
   for (const action of ["createWaterfallPlot", "editWaterfallPlot"]) {
     assert.deepEqual(options.get(`option-path:${action}.yScale.type`).values,
       ["string:linear", "string:pow", "string:sqrt", "string:symlog"]);

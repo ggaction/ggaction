@@ -25,10 +25,33 @@ test("details name the invoked action and the innermost action that failed", () 
   assert.equal(details.action, "createGuides");
   assert.notEqual(details.operation, undefined);
 
-  const direct = failure(() => bars().createTitle({ text: "A" }).createTitle({ text: "B" }));
-  assert.equal(direct.details.action, "createTitle");
-  assert.equal(direct.details.operation, "createTitle");
-  assert.equal(direct.details.use, "editTitle");
+  const direct = failure(() => bars().createBarPlot({ id: "main", x: "region", y: "sales" }));
+  assert.equal(direct.details.action, "createBarPlot");
+  assert.equal(direct.details.operation, "createBarPlot");
+  assert.equal(direct.details.use, "editPlot");
+});
+
+test("an id that is taken names the action that changes what has it", () => {
+  const plot = failure(() => bars().createPointMark({ id: "main" }));
+  assert.match(plot.error.message, /Mark "main" already exists\. Use editPlot\(\{ target: "main", \.\.\. \}\) to change it, or give the new one another id\./);
+  assert.equal(plot.details.code, "duplicate-id");
+  assert.equal(plot.details.resourceId, "main");
+
+  const mark = failure(() => base().createBarMark({ id: "m" }).createBarMark({ id: "m" }));
+  assert.equal(mark.details.use, "editBarMark");
+
+  const data = failure(() => base().createData({ id: "raw", values: rows }).createData({ id: "raw", values: rows }));
+  assert.match(data.error.message, /Dataset "raw" already exists\. Use reviseData\(\{ id: "raw", \.\.\. \}\) to change it/);
+  assert.equal(data.details.use, "reviseData");
+});
+
+test("the one title, legend and Canvas a chart has are revised by asking for them again", () => {
+  const titled = bars().createTitle({ text: "A" }).createTitle({ text: "B" });
+  assert.equal(titled.graphicSpec.objects.chartTitle.properties.text, "B");
+  const resized = bars().createCanvas({ width: 800 });
+  assert.equal(resized.graphicSpec.objects.canvas.properties.width, 800);
+  const plain = bars();
+  assert.deepEqual(plain.createCanvas().graphicSpec, plain.graphicSpec);
 });
 
 test("a target of another mark type says what it is", () => {
@@ -75,13 +98,18 @@ test("an executed description reports what the call would do", () => {
   assert.equal(staticOnly.applicability, "supported");
   assert.equal(staticOnly.checks.find(check => check.name === "execution").status, "not_run");
 
-  const failed = describeAction(program, { action: "createTitle", options: { text: "Again" }, execute: true });
+  // The one title a chart has is revised by asking for it again.
+  const revised = describeAction(program, { action: "createTitle", options: { text: "Again" }, execute: true });
+  assert.equal(revised.applicability, "supported");
+
+  const plot = { id: "main", x: "region", y: "sales" };
+  const failed = describeAction(program, { action: "createBarPlot", options: plot, execute: true });
   assert.equal(failed.applicability, "incompatible");
   const execution = failed.checks.find(check => check.name === "execution");
   assert.equal(execution.status, "failed");
-  assert.equal(execution.findings[0].reason, "duplicate-resource");
-  assert.equal(execution.findings[0].use, "editTitle");
-  assert.match(execution.findings[0].message, /Use editTitle to change it/);
+  assert.equal(execution.findings[0].reason, "duplicate-id");
+  assert.equal(execution.findings[0].use, "editPlot");
+  assert.match(execution.findings[0].message, /Use editPlot\(\{ target: "main", \.\.\. \}\) to change it/);
 
   const passed = describeAction(program, { action: "editTitle", options: { text: "Again" }, execute: true });
   assert.equal(passed.applicability, "supported");

@@ -66,9 +66,11 @@ test("final alignment fits Canvas edges even when intrinsic coordinates overflow
     const p = source.createLegend(options);
     assertAligned(p, options, 0, 1200);
     assert.ok(bounds(p).left >= -1e-8 && bounds(p).right <= 1200 + 1e-8);
-    const before = JSON.stringify(p);
-    assert.throws(() => p.editLegend({ offset: 1000 }), /margin|Canvas/);
-    assert.equal(JSON.stringify(p), before);
+    // Exact layout refuses an offset past the Canvas; the default grows the Canvas to hold it.
+    const strict = p.editCanvas({ layout: "strict" }), before = JSON.stringify(strict);
+    assert.throws(() => strict.editLegend({ offset: 1000 }), /margin|Canvas/);
+    assert.equal(JSON.stringify(strict), before);
+    assert.notEqual(p.editLegend({ offset: 1000 }).materializationConfigs.canvas.requestedSize, undefined);
   }
 });
 

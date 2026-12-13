@@ -19,9 +19,12 @@ test("hidden continuous titles do not reject fitting Canvas sizes or enlarge bor
       .editCanvas({ width: 800, margin: { right: 300 } });
     assertEquivalentMeaning(hidden.graphicSpec, short.graphicSpec);
     assert.equal(hidden.guideConfigs.legend[kind].titleVisible, false);
-    const before = JSON.stringify(hidden);
-    assert.throws(() => hidden.editLegend({ title: "Long legend title ".repeat(6) }), /margin|Canvas|fixed title and item rows/);
-    assert.equal(JSON.stringify(hidden), before);
+    // Exact layout refuses the long title; the default grows the Canvas for it.
+    const strict = hidden.editCanvas({ layout: "strict" }), before = JSON.stringify(strict);
+    assert.throws(() => strict.editLegend({ title: "Long legend title ".repeat(6) }), /margin|Canvas|fixed title and item rows/);
+    assert.equal(JSON.stringify(strict), before);
+    const shown = hidden.editLegend({ title: "Long legend title ".repeat(6) });
+    assert.notEqual(shown.guideConfigs.legend[kind].titleVisible, false);
   }
 });
 
@@ -48,9 +51,17 @@ test("hidden categorical titles contribute no height, inline gap or legacy borde
       const styled = hidden.editLegend({ titleStyle: { fontSize: 1000 } });
       assert.deepEqual(styled.graphicSpec, hidden.graphicSpec);
       assert.equal(styled.guideConfigs.legend[kind].titleStyle.fontSize, 1000);
-      const before = JSON.stringify(styled);
-      assert.throws(() => styled.editLegend({ title: "auto" }), /margin|Canvas|fixed title and item rows/, `${kind}/${position}/border:${border}`);
-      assert.equal(JSON.stringify(styled), before);
+      // A 1000px title is refused under exact layout, and by the legacy layout whose rows are fixed;
+      // elsewhere the default grows the Canvas for it.
+      const strict = styled.editCanvas({ layout: "strict" }), before = JSON.stringify(strict);
+      assert.throws(() => strict.editLegend({ title: "auto" }), /margin|Canvas|fixed title and item rows/, `${kind}/${position}/border:${border}`);
+      assert.equal(JSON.stringify(strict), before);
+      if (position === "legacy-bottom") {
+        assert.throws(() => styled.editLegend({ title: "auto" }), /fixed title and item rows/);
+      } else {
+        assert.deepEqual(styled.editLegend({ title: "auto" }).materializationConfigs.canvas.requestedSize,
+          { width: 1000, height: 800 }, `${kind}/${position}/border:${border}`);
+      }
       assert.deepEqual(hidden.editLegend({ title: "auto" }).graphicSpec, visible.graphicSpec);
       assert.deepEqual(styled.editCanvas({ width: 1100 }).graphicSpec, hidden.editCanvas({ width: 1100 }).graphicSpec);
       assert.deepEqual(styled.editScale({ id: "x", domain: [-5, 15] }).graphicSpec,

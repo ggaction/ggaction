@@ -14,7 +14,23 @@ This release makes a chart editable by appending one call: the call does not dep
 
 ### Changed behavior
 
-- **Layout on a fixed Canvas.** A guide that does not fit the margins no longer rejects the edit. The Canvas keeps its outer size, the plot gives up the room, long titles wrap, and crowded axis labels wrap, rotate or thin out. Authored margins and legend or axis-title offsets act as minimums. Pass `layout: "strict"` to `createCanvas` or `editCanvas` for the previous behavior. A Canvas too small for its guides and a readable plot is still rejected, and the error names the size that fits.
+- **Layout on a fixed Canvas.** A guide that does not fit the margins no longer rejects the edit. The Canvas keeps its outer size, the plot gives up the room, long titles wrap, and crowded axis labels wrap, rotate or thin out. Authored margins and legend or axis-title offsets act as minimums. Pass `layout: "strict"` to `createCanvas` or `editCanvas` for the previous behavior.
+- **No chart is refused for space.** When the Canvas cannot hold its guides and a readable plot at the size it was given, it grows by what is missing instead of rejecting the edit. The given size stays the intent (`materializationConfigs.canvas.requestedSize`): the Canvas returns to it when the guides fit again, and `editCanvas` edits that size. This covers long titles on small Canvases, many categories, and sizes smaller than the default margins (`createCanvas({ width: 120, height: 90 })`, `editCanvas({ width: 10 })`), which used to fail with a bare `RangeError`. `layout: "strict"` keeps the exact size and still rejects.
+- **Legends wrap.** A top or bottom legend whose row is wider than the Canvas wraps into rows, and a side legend taller than the Canvas wraps into columns, before the plot or the Canvas gives way. They used to run off the Canvas and reject the edit. An authored `columns` is kept as written.
+- **A taken id says what to do.** Creating a mark or dataset whose id is taken
+  is still rejected, and the message now names the action that changes what has
+  it (`editPlot`, `edit<Type>Mark`, `reviseData`) and that another id adds a
+  second one. Error details carry `code: "duplicate-id"`, `resourceId` and `use`.
+- **`createCanvas` on a chart that has a Canvas revises it**, as `createTitle`
+  and `createLegend` already did for theirs.
+- **Facets of any unit size.** `facet` and `facetGrid` no longer refuse a unit
+  that is too small for its panel headers: the unit gains the height, and for a
+  header wider than its panel the width, that they need. A facet title wider
+  than the facet wraps to it. `layout: "strict"` on the unit keeps the refusal.
+- **Legend requests on a facet.** `editLegend`, the focused legend editors and
+  `removeLegend` on a facet that has no parent legend now edit the legend each
+  panel draws, instead of failing with "requires an existing facet parent
+  legend".
 - **Untargeted calls.** A call without `target` edits the chart's mark even when a label, annotation or reference line was created last. Previously `createMarkLabels().encodeColor(...)` colored the labels; it now colors their source mark. Style labels with `editTextMark` or name them as `target`.
 - **Appended field encodings.** `encodeColor({ field })` and the other appearance encoders, appended to a plot, draw what the plot's create action draws with that option. The legend of the encoding follows it onto a plot that shows guides (not onto one created with `guides: false` or `legend: false`, and not after you removed its legends). A dot, lollipop, density, ECDF or violin plot colored by another column of its data is redrawn with that column as its series; a box or gradient plot refuses with `reason: "no-series"`. `createDotPlot`, `createLollipopPlot` and `editEndpointPlot` take the series as `color`.
 - **Creating a guide that is there.** `createTitle`, `createLegend` and its typed variants, `createAxes`, `createGrid`, `createGuides` and every axis and grid component creator revise the existing guide with what the call says and return the program unchanged when it says nothing new. Only a call that names another scale or mark than the guide follows is still rejected with `reason: "duplicate-resource"`. `createSizeLegend` and `createStrokeWidthLegend` no longer silently replace a legend and its authored offsets.

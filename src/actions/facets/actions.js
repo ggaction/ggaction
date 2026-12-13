@@ -140,11 +140,17 @@ export function facetUnitTemplate(program, sourceAction = false) {
       canvas: seed.materializationConfigs.canvas
     }),
     children: {},
-    context: program.context,
+    context: sourceAction ? unitContext(program.context) : program.context,
     trace: program.trace,
     actionStack: program.actionStack,
     actionSequence: program._actionSequence
   });
+}
+
+// A unit action applied to the template lays out the unit, whose guides the
+// facet's own pending layout check does not cover.
+function unitContext({ deferGuideLayoutValidation: _deferred, ...context }) {
+  return context;
 }
 
 function rederiveFacet(program, { scales, guides }) {
@@ -345,6 +351,10 @@ function composeDerivedFacet(program, args, { definition, derived, guides, scale
   );
 }
 
+const HEADER_WIDTH_STEPS = Object.freeze([1.25, 1.5, 2, 3, 4]);
+const HEADER_PLOT_HEIGHT = 136;
+const HEADER_HEIGHT_STEPS = Object.freeze([0, 48, 96, 192, 384]);
+
 // Headers sit above each child plot, in the top margin of the unit. A unit
 // whose margin was fitted to its own guides has no room left there: on the
 // default layout the unit gains that room instead of rejecting the facet.
@@ -360,12 +370,22 @@ function withHeaderRoom(unit, headers, compose) {
     const common = isPlainObject(headers) ? headers : {};
     const room = Math.ceil((Number.isFinite(common.offset) ? common.offset : 10) +
       1.5 * (Number.isFinite(common.fontSize) ? common.fontSize : 12));
-    for (const top of [room, 2 * room, 4 * room].filter(candidate => candidate > margin.top)) {
+    // The unit keeps a top margin only while its margins, its guides and a
+    // readable plot fit its height, so the header room is asked for with more
+    // height until they do.
+    const explicit = canvas.size?.height === "explicit";
+    const taller = (top, extra = 0) => ({ margin: { ...margin, top },
+      ...(explicit ? { height: Math.max(size.height + top - margin.top, top + margin.bottom + HEADER_PLOT_HEIGHT) + extra } : {}) });
+    const tops = [room, 2 * room, 4 * room].filter(candidate => candidate > margin.top);
+    const heights = explicit ? HEADER_HEIGHT_STEPS : [0];
+    // A header wider than its panel needs the panel wider, not taller.
+    const widths = canvas.size?.width === "explicit" && canvas.plot === undefined && Number.isFinite(size.width)
+      ? HEADER_WIDTH_STEPS.map(step => Math.ceil(size.width * step)) : [];
+    const attempts = [...tops.flatMap(top => heights.map(extra => taller(top, extra))),
+      ...widths.flatMap(width => [{ width }, ...tops.slice(0, 1).flatMap(top => heights.slice(0, 3).map(extra => ({ width, ...taller(top, extra) })))])];
+    for (const attempt of attempts) {
       try {
-        return compose(unit.editCanvas({
-          margin: { ...margin, top },
-          ...(canvas.size?.height === "explicit" ? { height: size.height + top - margin.top } : {})
-        }));
+        return compose(unit.editCanvas(attempt));
       } catch (retried) {
         if (getErrorDetails(retried)?.reason !== "facet-header-space") throw error;
       }

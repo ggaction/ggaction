@@ -95,6 +95,11 @@ test("invalid numeric tokens and overflowing ticks fail without mutating the rec
     assert.equal(serializeProgram(p), saved);
     assert.equal(p.trace, trace);
   }
-  assert.throws(() => p.applyTheme({ theme: { base: "light", tokens: { tickSize: 1000 } } }), /bounds|Canvas|overflow|space/i);
+  // Exact layout refuses ticks longer than the Canvas; the default grows the Canvas for them.
+  const strict = p.editCanvas({ layout: "strict" }), strictSaved = serializeProgram(strict);
+  assert.throws(() => strict.applyTheme({ theme: { base: "light", tokens: { tickSize: 1000 } } }), /bounds|Canvas|overflow|space/i);
+  assert.equal(serializeProgram(strict), strictSaved);
+  assert.deepEqual(p.applyTheme({ theme: { base: "light", tokens: { tickSize: 1000 } } }).materializationConfigs.canvas.requestedSize,
+    { width: 600, height: 450 });
   assert.equal(serializeProgram(p), saved);
 });

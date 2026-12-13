@@ -15,3 +15,13 @@ export function annotateError(error, details) {
   detailsByError.set(error, Object.freeze(merged));
   return error;
 }
+
+// A create action named an id that something already has. The rejection keeps
+// its sentence and adds the two ways on: the action that changes what is
+// there, and another id for a second one.
+export function duplicateIdError(message, id, use, call = use) {
+  const guidance = use === undefined ? " Give the new one another id."
+    : ` Use ${call} to change it, or give the new one another id.`;
+  return annotateError(new Error(`${message}${guidance}`),
+    { code: "duplicate-id", reason: "duplicate-id", resourceId: id, ...(use === undefined ? {} : { use }) });
+}

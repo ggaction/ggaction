@@ -642,6 +642,10 @@ function legendFollows(channel) {
     if (record === undefined || guides === false || guides?.legend === false) return result;
     const asked = guides?.legend?.channels;
     if (Array.isArray(asked) && !asked.includes(channel)) return result;
+    // A kind without a series (a box, a gradient) is created without a legend
+    // whatever colours it: its marks are named by the axis they stand on.
+    const kind = plotKindOfAction(record.action);
+    if (kind !== undefined && splitOptions(kind, args.field) === undefined) return result;
     const before = findLayer(source, id);
     const after = findLayer(result, id);
     if (after === undefined || !hasInferableLegend(result, [after])) return result;

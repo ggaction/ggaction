@@ -49,7 +49,9 @@ test("whole, focused and block edits own the parent and final removal cannot res
   assert.equal(removed.compositionSpec.facet.guides.legend, false);
   assert.equal(removed.guideConfigs.legend, undefined);
   assert.equal(removed.editCompositionLayout({ gap: 5 }).guideConfigs.legend, undefined);
-  assert.throws(() => removed.editLegendTitle({ fontSize: 12 }), /existing facet parent legend/u);
+  // A later legend request is about the legend the panels draw. Here that legend has no room
+  // between plot-spaced panels, and the removed parent owner stays removed.
+  assert.throws(() => removed.editLegendTitle({ fontSize: 12 }), /Plot spacing gap is too small/u);
   assert.equal(saved(p), before);
 });
 

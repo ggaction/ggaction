@@ -85,6 +85,12 @@ export function* withResponsiveLayoutStages(program, apply, validateCandidate, {
   const options = { canvas: { width: canvas.width, height: canvas.height }, minPlotSize: config.responsive.minPlotSize };
   const minimum = releaseMargins ? releasedMargin(config.margin) : config.margin;
   let plot = toBounds(createGraphicBounds({ ...canvas, margin: minimum }));
+  if (plot.right - plot.left <= 0 || plot.bottom - plot.top <= 0) {
+    // The margins alone exceed the Canvas: there is no plot to measure.
+    throw annotateError(new Error("Responsive layout is unsatisfied (insufficient-space)."), {
+      reason: "layout-unsatisfied", layout: { status: "unsatisfied", reason: "insufficient-space" }
+    });
+  }
   if (plot.right - plot.left < options.minPlotSize.width || plot.bottom - plot.top < options.minPlotSize.height) {
     throw failure(evaluateResponsiveLayout([{ plot, occupied: plot, lanes: [] }], options), "insufficient-space");
   }
