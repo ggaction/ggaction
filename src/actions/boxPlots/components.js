@@ -113,7 +113,9 @@ export function synchronizeBoxFilter(program, target, filteredData) {
     next = next.editSemantic({ property: `layer[${id}].data`, value: data });
     const { markFilter: previous, ...config } = next.markConfigs[id] ?? {};
     next = next._withMarkConfig(id, filteredData === undefined ? config : {
-      ...config, markFilter: { owner: target, dataset: data, empty: findDataset(next, data).values.length === 0 }
+      // Empty means the filter left no box. A plot that merely has no
+      // outliers is not an empty view and must not freeze the scale domains.
+      ...config, markFilter: { owner: target, dataset: data, empty: rows.length === 0 }
     });
   };
   for (const id of summaryMembers) bind(id, summary);

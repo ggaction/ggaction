@@ -228,3 +228,22 @@ test("owner rebuilds leave the parent untouched and replay deterministically", (
   assert.equal(snapshot(parent.editEndpointPlot({ target: "main", summary: "mean" })), snapshot(branches[0]));
   assert.equal(snapshot(parent.switchCategoryMark({ target: "main", to: "bar" })), snapshot(branches[3]));
 });
+
+test("a grid added on the category axis of an endpoint plot is drawn again after a rebuild", () => {
+  const lollipop = base().createLollipopPlot({
+    id: "main", category: "country", value: "sales", summary: "sum", orientation: "horizontal"
+  });
+  assert.deepEqual(Object.keys(lollipop.guideConfigs.grid), ["vertical"]);
+  const gridded = lollipop.editGrid({ horizontal: { color: "#f59e0b", lineWidth: 2 } });
+  const rebuilt = gridded.editEndpointPlot({ target: "main", summary: "mean" });
+  assert.equal(rebuilt.guideConfigs.grid.horizontal.color, "#f59e0b");
+  assert.equal(rebuilt.guideConfigs.grid.horizontal.lineWidth, 2);
+  assert.equal(rebuilt.guideConfigs.grid.horizontal.scale, gridded.guideConfigs.grid.horizontal.scale);
+  assert.notEqual(rebuilt.graphicSpec.objects.horizontalGridLines, undefined);
+
+  // The category scale moves to x with the orientation: so does its grid.
+  const turned = gridded.editEndpointPlot({ target: "main", orientation: "vertical" });
+  const category = gridded.guideConfigs.grid.horizontal.scale;
+  assert.equal(turned.guideConfigs.grid.vertical?.scale, category);
+  assert.equal(turned.guideConfigs.grid.vertical.color, "#f59e0b");
+});

@@ -1,8 +1,11 @@
 import { reviseSourceDataResourcesStages } from "./resourceRevision.js";
 import { findLayer } from "../../selectors/layers.js";
 import { findRaincloudParent } from "../../selectors/raincloud.js";
+import { synchronizeBoxFilter } from "../boxPlots/components.js";
+import { synchronizeEndpointFilter } from "./filterCompanions.js";
 import { applyLayerDataRematerialization } from "../../materialization/dependencies.js";
 import { drainStages } from "../../core/stages.js";
+import { withGuideLayoutTransaction } from "../../materialization/guides/layout.js";
 import { bindFilterTransform } from "./filterBinding.js";
 import { ownRecord } from "../../core/ownData.js";
 import {resolveDatasetTransformInputs} from "./shared.js";
@@ -297,6 +300,30 @@ export function* applyRevisionPlanStages(program, resolved, plan, { retain = new
     applyRevisionPlanWithIdentityStages(program, resolved, plan, { retain, parameterBudget }));
 }
 
+// A filtered plot's members (a box plot's outliers, a lollipop's stem) were
+// rebound while the plot's own records still named the datasets being
+// replaced. Bind them once more against the completed revision, so each reads
+// the revised rows and records whether its view is empty now.
+function settleFilteredPlotMembers(program, plan) {
+  let next = program;
+  for (const revision of plan.revisions) {
+    if (revision.transform?.type !== "markFilter" || revision.transform.visibility !== undefined) continue;
+    const target = revision.transform.target;
+    const config = next.markConfigs[target];
+    if (findLayer(next, target)?.data !== revision.id) continue;
+    if (config?.boxPlot?.materialized !== true && config?.endpointPlot?.roles === undefined) continue;
+    const superseded = findLayer(next, config.boxPlot?.outlierId)?.data;
+    next = synchronizeEndpointFilter(synchronizeBoxFilter(next, target, revision.id), target, revision.id);
+    const revised = [...plan.replacements.values()];
+    if (superseded !== undefined && superseded !== findLayer(next, config.boxPlot.outlierId)?.data &&
+        revised.includes(superseded) && findDataset(next, superseded)?.source !== undefined) {
+      next = next.releaseDerivedData({ id: superseded });
+    }
+    next = applyLayerDataRematerialization(next, target);
+  }
+  return next;
+}
+
 function* applyRevisionPlanWithIdentityStages(program, resolved, plan, { retain, parameterBudget }) {
   const root = plan.revisions[0];
   const changes = resolved === undefined ? new Map() : outputFieldChanges(
@@ -361,6 +388,7 @@ function* applyRevisionPlanWithIdentityStages(program, resolved, plan, { retain,
       );
     }
   }
+  next = settleFilteredPlotMembers(next, plan);
   next = yield* reviseSourceDataResourcesStages(next, plan.replacements, consumers.map(consumer => consumer.id));
   for (const revision of [...plan.revisions].reverse()) {
     if (retain.has(revision.old)) continue;
@@ -455,8 +483,10 @@ export function reviseDerivedData(program, {
     policy,
     source
   );
-  applyRevisionPlan(program, resolved, plan);
-  return applyRevisionPlan(program, resolved, plan);
+  // One layout transaction for the whole revision: the marks of a dependent
+  // are redrawn before the scales they share are, and a measured Canvas must
+  // not be solved against that intermediate state.
+  return withGuideLayoutTransaction(program, candidate => applyRevisionPlan(candidate, resolved, plan));
 }
 
 export const editDerivedData = /* @__PURE__ */ closedAction(

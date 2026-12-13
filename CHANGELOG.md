@@ -21,6 +21,8 @@ This release makes a chart editable by appending one call: the call does not dep
 - A stored tick sample, category order, mark filter or reference line no longer makes an unrelated later edit fail. Listed tick, label and grid values and listed category orders are checked when authored; afterwards values the data no longer covers are skipped and return when the data brings them back.
 - `orderCategories` infers its channel when the mark has one categorical position, summarizes the rows behind dot, lollipop, box, violin and ECDF plots, and accepts `aggregate: "median"`.
 - A font-size edit scales a stored line height it would outgrow instead of failing.
+- A filtered box plot keeps its y-axis in step with its data: a later data edit that brings larger values no longer leaves the whiskers and outliers outside the plot or fails with a guide-space error.
+- A grid added on the category axis of a lollipop or dot plot is drawn again after `editEndpointPlot`.
 - `filterMarks` on a lollipop or dumbbell plot filters the stem, start and connector with the endpoint, and a category order and a mark filter combine in either sequence on endpoint and box plots.
 - A reference line added to a filtered plot no longer blocks a later plot edit (`Dataset "…" already exists`).
 - `createMarkLabels()` attaches to the chart's mark after a dataset was added, and after a filtered plot's statistic changed.

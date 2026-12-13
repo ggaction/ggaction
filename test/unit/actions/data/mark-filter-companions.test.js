@@ -81,3 +81,31 @@ test("labels attach to the chart's mark when another dataset was added since", (
   assert.equal(layer(labeled, "labels").source, "main");
   assert.equal(count(labeled, "labels"), 5);
 });
+
+test("a filtered box plot follows its data when a later revision brings larger values", () => {
+  // The first two years hold far larger values and one extreme row.
+  const yearly = REGIONS.flatMap((region, index) => [2021, 2022, 2023, 2024].flatMap(year =>
+    [1, 2, 3, 4, 5, 6].map(step => ({
+      region, year,
+      sales: (10 + index * 3 + step * 4) * (year < 2023 ? 6 : 1) + (year === 2022 && step === 6 && index === 1 ? 900 : 0)
+    }))));
+  const since = (program, year) => program.editFilteredData({ target: "recent", field: "year", range: { min: year, max: 2024 }, dependents: "recompute" });
+  const box = keep(chart().createCanvas().createData({ id: "all", values: yearly })
+    .filterData({ id: "recent", source: "all", field: "year", range: { min: 2021, max: 2024 } })
+    .createBoxPlot({ id: "main", data: "recent", x: { field: "region", fieldType: "nominal" }, y: { field: "sales" } })
+    .createTitle({ text: "Sales by region, a title the default margin has no room for" }));
+  const datasets = box.semanticSpec.datasets.length;
+
+  const narrowed = since(box, 2023);
+  const widened = since(narrowed, 2022);
+  const [low, high] = widened.resolvedScales.y.domain;
+  const { whiskerId, outlierId } = widened.markConfigs.main.boxPlot;
+  const drawn = widened.semanticSpec.datasets.find(dataset => dataset.id === layer(widened, whiskerId).data).values;
+  assert.ok(drawn.every(row => row.__boxPlot_upperWhisker <= high && row.__boxPlot_lowerWhisker >= low));
+  assert.ok(high > narrowed.resolvedScales.y.domain[1]);
+  assert.equal(count(widened, "main"), 4);
+  assert.ok(count(widened, outlierId) > 0);
+  assert.equal(widened.markConfigs[outlierId].markFilter.empty, false);
+  // Every replaced dataset was released.
+  assert.equal(widened.semanticSpec.datasets.length, datasets);
+});

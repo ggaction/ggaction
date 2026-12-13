@@ -117,6 +117,11 @@ type MarkSelector =
   plot의 stem(lollipop), start와 connector(dumbbell)는 owner의 filtered dataset으로 함께 rebind되고
   `removeMarkFilter`에서 unfiltered dataset으로 돌아간다. 머리 없는 stem이 남지 않으며, category order와
   filter는 어느 순서로 적용해도 같은 domain이 된다.
+  Member의 `markFilter.empty`는 filter가 item을 하나도 남기지 않았다는 뜻이다. Outlier가 원래 없는 box plot은
+  empty view가 아니며 scale domain을 고정하지 않는다. Upstream data revision은 plan 끝에서 member를 완성된
+  revision에 다시 묶으므로(revised outlier rows, 현재의 empty 여부) 값이 커지는 revision 뒤에도 domain이
+  whisker와 outlier를 포함하고, 대체된 dataset은 모두 release된다. Revision 전체는 하나의 guide layout
+  transaction이라 measured Canvas가 중간 상태를 측정하지 않는다.
   Evidence: `test/unit/actions/data/mark-filter-companions.test.js`.
 - Later edits beneath a filter: mark filter는 이후의 무관한 편집을 막지 않는다. (1) 필터 아래의 upstream
   data revision(`editFilteredData({ dependents: "recompute" })` 등)은 revised source에서 mark를 먼저 다시

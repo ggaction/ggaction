@@ -126,10 +126,22 @@ function restoreAxis(program, captured) {
 function restoreGrid(program, captured) {
   const displaying = Object.entries(program.guideConfigs.grid ?? {})
     .filter(([, config]) => config?.scale === captured.scale);
+  const inferred = captured.config.inferredValues === false ? ["visible"] : ["visible", "count", "values"];
+  const keys = GRID_EDIT_OPTIONS.filter(key => !inferred.includes(key));
+  if (displaying.length === 0) {
+    // A grid the author added on a scale the rebuilt marks draw no grid for
+    // (the category axis of a lollipop) is drawn again where that scale now is.
+    const axis = cartesianAxisOwners(program).find(owner => owner.scale === captured.scale);
+    const direction = axis === undefined ? undefined : axis.channel === "x" ? "vertical" : "horizontal";
+    if (direction === undefined || program.guideConfigs.grid?.[direction] !== undefined) return program;
+    const authored = Object.fromEntries(keys
+      .filter(key => Object.hasOwn(captured.config, key))
+      .map(key => [key, captured.config[key]]));
+    return Object.keys(authored).length === 0 ? program : program.editGrid({ [direction]: authored });
+  }
   if (displaying.length !== 1) return program;
   const [direction, rebuilt] = displaying[0];
-  const inferred = captured.config.inferredValues === false ? ["visible"] : ["visible", "count", "values"];
-  const edit = authoredDelta(captured.config, rebuilt, GRID_EDIT_OPTIONS.filter(key => !inferred.includes(key)));
+  const edit = authoredDelta(captured.config, rebuilt, keys);
   return Object.keys(edit).length === 0 ? program : program.editGrid({ [direction]: edit });
 }
 

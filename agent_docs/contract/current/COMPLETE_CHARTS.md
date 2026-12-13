@@ -62,6 +62,8 @@ Owner를 지우고 수정된 옵션으로 다시 만드는 편집기(`editEndpoi
   구성요소, mark에 붙은 라벨(내용·선택·배치·모양), 선택과 강조, final-item filter(`filterMarks`).
 - Scale 기준: 축·격자 결정은 표시하는 scale을 따라간다. 방향을 바꿔 scale이 다른 축으로 가면 색·선 굵기·제목 같은
   결정은 함께 가고, 한쪽 변에만 뜻이 있는 배치(offset, rotation, 정렬)는 새 변의 기본값을 쓴다.
+  새 owner가 그 scale에 격자를 그리지 않더라도(lollipop의 범주 축에 저자가 더한 격자) 그 방향이 비어 있으면
+  같은 모양으로 다시 그린다. 재구성 뒤 current data는 filter가 다시 걸린 mark의 data다.
 - Scale 정의: 재구성 뒤에도 남는 position scale은 id로만 다시 묶는다. 작성자가 고친 domain 등은 유지된다.
 - 빌려 쓰는 layer: owner의 position scale을 상수로만 쓰거나(literal reference line) owner의 파생 표를 읽는 독립
   layer는 재구성 동안 물러났다가 같은 scale에 다시 묶인다. 방향이 바뀌면 그 scale을 따라 축을 옮긴다.
