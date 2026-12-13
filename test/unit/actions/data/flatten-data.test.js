@@ -6,6 +6,7 @@ import { chart as basicChart } from "../../../../src/basic.js";
 import { serializeProgram, deserializeProgram } from "../../../../src/persistence.js";
 import { deriveFlattenRows, normalizeFlattenTransform } from "../../../../src/grammar/flatten.js";
 import { renderToSVG } from "../../../../src/renderers/svg.js";
+import { assertLeavesChartUnchanged } from "../../../support/program-state.js";
 
 const rows = [
   { amounts: [1, 2], labels: ["A", "B"], group: "alpha" },
@@ -108,15 +109,16 @@ test("Full flattened edits create immutable revisions and rebind renamed scalar 
   assert.equal(next.graphicSpec.objects.scatterPlot.items.length,5);
   assertEquivalentMeaning(next.graphicSpec,p.graphicSpec);
   assert.deepEqual(next.semanticSpec.datasets[0].values,rows);
-  assert.throws(()=>p.editFlattenData({target:"expanded"}),/empty|requires|at least/i);
+  assertLeavesChartUnchanged(p,()=>p.editFlattenData({target:"expanded"}),"an edit that states nothing changes nothing");
 });
 
-test("Full dependent replay rejects by default and recomputes an expansion chain atomically", () => {
+test("Full dependent replay rejects on request and recomputes an expansion chain atomically", () => {
   const source=chart().createData({values:[{a:[1,2],b:[3,4]}]})
     .createFlattenData({id:"expanded",fields:["a"],as:["x"]})
     .createComputedData({id:"twice",as:"twice",expression:{op:"multiply",left:{field:"x"},right:{constant:2}}});
   const before=JSON.stringify(source);
-  assert.throws(()=>source.editFlattenData({target:"expanded",fields:["b"]}),/dependents/);
+  assert.throws(()=>source.editFlattenData({target:"expanded",fields:["b"],dependents:"reject"}),/dependents/);
+  assert.deepEqual(source.editFlattenData({target:"expanded",fields:["b"]}).semanticSpec.datasets.at(-1).values.map(r=>r.twice),[6,8]);
   const next=source.editFlattenData({target:"expanded",fields:["b"],dependents:"recompute"});
   assert.deepEqual(next.semanticSpec.datasets.at(-1).values.map(r=>r.twice),[6,8]);
   assert.equal(JSON.stringify(source),before);

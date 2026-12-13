@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { chart } from "../../../../src/index.js";
+import { assertLeavesChartUnchanged } from "../../../support/program-state.js";
 
 const rows = Object.freeze([
   Object.freeze({ x: 0, y: 2, low: 1, high: 3, group: "A", amount: 4 }),
@@ -166,10 +167,9 @@ test("validates target, channel, missing state, ambiguity, and selection depende
     () => base.removeEncoding({ target: "missing", channel: "color" }),
     /Unknown encoding target/
   );
-  assert.throws(
-    () => base.removeEncoding({ target: "points", channel: "size" }),
-    /has no size encoding/
-  );
+  // Removing an encoding the mark does not have changes nothing.
+  assertLeavesChartUnchanged(base, () => base.removeEncoding({ target: "points", channel: "size" }));
+  assertLeavesChartUnchanged(base, () => base.removeEncoding({ channel: "size" }));
   assert.throws(
     () => base.removeEncoding({ channel: "color", extra: true }),
     /Unknown removeEncoding option/
@@ -343,4 +343,19 @@ test("does not restore removed appearance through later Canvas, scale, or data e
   assert.notEqual(filtered.semanticSpec.scales.find(
     scale => scale.id === "point-size"
   ), undefined);
+});
+
+test("removing radius from a point mark with a constant radius restores the default", () => {
+  const points = chart().createCanvas({ width: 400, height: 300 })
+    .createData({ values: [{ a: 1, b: 2 }, { a: 2, b: 3 }] })
+    .createPointMark({ id: "points" }).encodeX({ field: "a" }).encodeY({ field: "b" });
+  const radii = program => [...new Set(program.graphicSpec.objects.points.items.map(item => item.properties.radius))];
+  const sized = points.encodeRadius({ value: 9 });
+  assert.deepEqual(radii(sized), [9]);
+  for (const options of [{ channel: "radius" }, { target: "points", channel: "radius" }]) {
+    const removed = sized.removeEncoding(options);
+    assert.deepEqual(radii(removed), radii(points));
+    assert.equal(removed.markConfigs.points?.radius, undefined);
+  }
+  assertLeavesChartUnchanged(points, () => points.removeEncoding({ channel: "radius" }), "no radius to remove");
 });

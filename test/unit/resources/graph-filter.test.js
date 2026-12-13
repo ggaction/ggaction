@@ -37,14 +37,15 @@ test("graph node filters preserve full topology, position, identity and induced 
 test("graph filter replace, compose, idempotence and removal use the existing lifecycle", () => {
   const p = base(), q = p.filterMarks(keepAB);
   assert.equal(q.filterMarks(keepAB).graphicSpec, q.graphicSpec);
-  assert.throws(() => q.filterMarks({ field: "key", op: "eq", value: "c" }), /mode/);
+  // A filter on another field joins the earlier one without a mode.
+  assert.deepEqual(graphics(q.filterMarks({ field: "key", op: "eq", value: "c" })), []);
   const composed = q.filterMarks({ mode: "compose", field: "key", op: "eq", value: "c" });
   assert.deepEqual(graphics(composed), []);
   assert.deepEqual(nodeKeys(q.filterMarks({ mode: "replace", field: "key", op: "eq", value: "c" })), ["c"]);
   assert.deepEqual(q.removeMarkFilter().graphicSpec, p.graphicSpec);
   assert.deepEqual(composed.removeMarkFilter().graphicSpec, p.graphicSpec);
   assert.equal(Object.hasOwn(q.removeMarkFilter().markConfigs.graphPlot.graphPlot, "view"), false);
-  assert.throws(() => p.removeMarkFilter(), /filter/);
+  assert.deepEqual(p.removeMarkFilter().graphicSpec, p.graphicSpec, "removing a filter that is not there changes nothing");
 });
 
 test("node row, grouped rank and body property selectors exclude edges before evaluation", () => {

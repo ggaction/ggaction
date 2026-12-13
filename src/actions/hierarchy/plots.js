@@ -1,3 +1,4 @@
+import { nothingStated } from "../../core/diagnostics.js";
 import { createPartitionPlot, editPartitionPlot } from "./partition.js";
 import { closedAction } from "../../core/action.js";
 import { normalizeHierarchyPlot, validateHierarchyPlotDefinition } from "../../grammar/hierarchy/plot.js";
@@ -33,7 +34,7 @@ function facade(method, editing) {
   const styleOptions = ["origin", "clip", "labels", ...(method === "tree" ? ["nodes", "links"] : ["cells"])];
   return closedAction({ op, description: `${editing ? "Edit" : "Create"} a resource-backed ${method} plot.` },
     [editing ? "target" : "id", "layout", ...styleOptions], function (args = {}) {
-      if (editing && !Object.keys(args).some(key => key !== "target")) throw new TypeError(`${op} requires a nonempty patch.`);
+      if (editing && !Object.keys(args).some(key => key !== "target")) throw nothingStated(new TypeError(`${op} requires a nonempty patch.`));
       const previous = editing ? resolveEligibleLayer(this, { target: args.target, predicate: layer => layer.mark.type === method, label: op }) : undefined;
       const id = previous?.id ?? resolveMarkId(this, args.id, { defaultId: method === "tree" ? "treePlot" : "treemapPlot", label: `${method} plot id`, markType: method, operation: op });
       if (!editing) assertMarkAvailable(this, id);

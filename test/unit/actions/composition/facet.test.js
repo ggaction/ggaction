@@ -369,10 +369,7 @@ test("validates facet scope, sources, guides, and structural edits atomically", 
     }),
     /not available on a facet/
   );
-  assert.throws(
-    () => faceted.editFacetHeaders(),
-    /requires at least one change/
-  );
+  assert.deepEqual(faceted.editFacetHeaders().graphicSpec, faceted.graphicSpec, "an edit that states nothing changes nothing");
   const titled = hconcat({ programs: [base, base] }).createTitle({ text: "Overview" });
   assert.equal(titled.semanticSpec.title.text, "Overview");
   assert.equal(titled.children["view-1"].semanticSpec.title.text, undefined);

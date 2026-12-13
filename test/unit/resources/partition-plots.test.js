@@ -130,7 +130,8 @@ test("coordinate and Canvas edits reuse mapping intent and invalid changes are a
   const shifted = polar.editCoordinate({ target: "p", polarFrame: { center: { x: 0.25, y: 0.5 } } });
   assert.notDeepEqual(item(shifted, "a").geometry[0].properties.commands, item(polar, "a").geometry[0].properties.commands);
   const before = serializeProgram(polar);
-  for (const patch of [{ focus: { key: "absent" } }, { padding: [-1, 2] }, { sweep: 0 }, { outerRadius: 1000 }, { labels: { minWidth: -1 } }, {}]) assert.throws(() => polar.editPartitionPlot(patch));
+  for (const patch of [{ focus: { key: "absent" } }, { padding: [-1, 2] }, { sweep: 0 }, { outerRadius: 1000 }, { labels: { minWidth: -1 } }]) assert.throws(() => polar.editPartitionPlot(patch));
+  assert.deepEqual(polar.editPartitionPlot({}).graphicSpec, polar.graphicSpec, "an edit that states nothing changes nothing");
   assert.equal(serializeProgram(polar), before);
 });
 

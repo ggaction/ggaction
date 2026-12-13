@@ -3,7 +3,7 @@ import { withGraphSourceRevisions, withGraphSourceProjection } from "./sourceRev
 import { orderResourceDependencies } from "../../materialization/resourceState.js";
 import { createInferredGraphData, editInferredGraphData } from "./inference.js";
 import { closedAction } from "../../core/action.js";
-import { annotateError } from "../../core/diagnostics.js";
+import { annotateError, nothingStated } from "../../core/diagnostics.js";
 import { validateUserId } from "../../core/identifiers.js";
 import { ownRecord } from "../../core/ownData.js";
 import { OBSERVED_GRAPH_FIELDS } from "../../grammar/graph/input.js";
@@ -26,7 +26,7 @@ export const createGraphData = /* @__PURE__ */ closedAction(
 export function editedObservedGraphResource(program, args, previous) {
   const { nodes, edges, definition = {} } = args;
   ownRecord(definition, "Graph definition patch");
-  if (Object.keys(args).every(key => key === "target")) throw new TypeError("Graph edits require a nonempty patch.");
+  if (Object.keys(args).every(key => key === "target")) throw nothingStated(new TypeError("Graph edits require a nonempty patch."));
   if (Object.entries(args).some(([key, value]) => key !== "target" && value === undefined)) throw new TypeError("Graph edits cannot contain undefined; omission preserves intent.");
   if (nodes === undefined && edges === undefined && !Object.keys(definition).length) throw new TypeError("Graph edits require a nonempty definition or input change.");
   const source = (requested, role) => requested === undefined ? resolveInputReference(program, previous.inputs[previous.options.roles[role]]) : requireMaterializedDataset(program, requested);

@@ -117,7 +117,8 @@ test("projection requests reject conflicts, unsafe descriptors and invalid type-
   assert.throws(() => base.createProjection({ id: "bad", type: "identity", fit: { get width() { reads++; return 100; }, height: 100 } }));
   assert.equal(reads, 0);
   const existing = fitted();
-  for (const args of [{}, { scalePx: undefined }, { type: "invalid" }]) assert.throws(() => existing.editProjection(args));
+  assert.deepEqual(existing.editProjection({}).graphicSpec, existing.graphicSpec, "an edit that states nothing changes nothing");
+  for (const args of [{ scalePx: undefined }, { type: "invalid" }]) assert.throws(() => existing.editProjection(args));
   assert.throws(() => existing.createProjection({ id: "map", type: "identity" }), /already/);
 });
 

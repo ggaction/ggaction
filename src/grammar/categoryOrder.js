@@ -7,6 +7,7 @@ export const CATEGORY_ORDER_CHANNELS = Object.freeze(["x", "y", "theta"]);
 
 const DIRECTIONS = ["ascending", "descending"];
 const AGGREGATES = ["sum", "mean", "median", "min", "max"];
+export const CATEGORY_ORDER_AGGREGATES = Object.freeze([...AGGREGATES]);
 
 
 const sameValue = Object.is;

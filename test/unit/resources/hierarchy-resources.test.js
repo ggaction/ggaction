@@ -58,8 +58,8 @@ test("hierarchy revision recomputes every dependent layout once and preserves un
   assert.equal(serializeProgram(p), before);
   assert.equal(serializeProgram(deserializeProgram(serializeProgram(q))), serializeProgram(q));
   assert.throws(() => p.editHierarchyData({ children: "kids" }), /form|Unsupported/);
-  assert.throws(() => p.editHierarchyData({}), /nonempty/);
-  assert.throws(() => p.editLayout({}), /nonempty/);
+  assert.deepEqual(p.editHierarchyData({}).graphicSpec, p.graphicSpec, "an edit that states nothing changes nothing");
+  assert.deepEqual(p.editLayout({}).graphicSpec, p.graphicSpec, "an edit that states nothing changes nothing");
 });
 
 test("raw source revision updates hierarchy and layout closures atomically", () => {

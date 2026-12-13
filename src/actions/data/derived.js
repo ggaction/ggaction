@@ -1,5 +1,5 @@
 import { bindFilterTransform } from "./filterBinding.js";
-import { duplicateIdError } from "../../core/diagnostics.js";
+import { duplicateIdError, noChange } from "../../core/diagnostics.js";
 import { bindComputedTransform } from "./computedBinding.js";
 import { validateDatasetTransformInput } from "../../grammar/transformInput.js";
 import { assertIndependentOverlayGeometry } from "../../grammar/overlay.js";
@@ -196,7 +196,7 @@ export const bindMarkData = /* @__PURE__ */ closedAction(
       throw new Error(`Mark dataset "${data}" requires materialized values.`);
     }
     if (layer.data === data) {
-      throw new Error(`Mark "${target}" already uses dataset "${data}".`);
+      throw noChange(`Mark "${target}" already uses dataset "${data}".`);
     }
     assertIndependentMark(this, layer);
 

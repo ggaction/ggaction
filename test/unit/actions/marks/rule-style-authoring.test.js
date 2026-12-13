@@ -39,7 +39,8 @@ test("Rule style preflights every field and value before any encoding child", ()
   }
   const program = position(source(new Probe()).createRuleMark());
   const before = JSON.stringify(program);
-  for (const args of [{}, { stroke: false }, { stroke: "" }, { strokeWidth: -1 },
+  assert.equal(JSON.stringify(program.editRuleMark({}).markConfigs), JSON.stringify(program.markConfigs), "an edit that states nothing changes nothing");
+  for (const args of [{ stroke: false }, { stroke: "" }, { strokeWidth: -1 },
     { strokeDash: [0, 0] }, { opacity: 2 }, { opacity: NaN }, { fill: "red" },
     { stroke: "red", strokeWidth: -1 }, { target: "missing", stroke: "red" }]) {
     assert.throws(() => program.editRuleMark(args));
@@ -54,8 +55,8 @@ test("Rule style preflights every field and value before any encoding child", ()
     ["opacity", "encodeOpacity", "weight", .5]
   ]) {
     const encoded = program[method]({ field });
-    assert.throws(() => encoded.editRuleMark({ stroke: "red", [channel]: value }), /conflicts with a field/);
-    assert.deepEqual(calls, []);
+    // A constant said after the field replaces it.
+    assert.equal(encoded.editRuleMark({ stroke: "red", [channel]: value }).semanticSpec.layers.at(-1).encoding?.[channel]?.field, undefined);
     const constant = encoded[method]({ value });
     assert.doesNotThrow(() => constant.editRuleMark({ [channel]: value }));
   }

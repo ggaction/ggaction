@@ -25,7 +25,10 @@ test("radius selection precedes non-circular shape geometry and ordinary size re
   const result = base().encodeShape({ value: "square" }).encodePointRadius(condition);
   assert.deepEqual(result.graphicSpec.objects.points.items.map(item => item.properties.width), [0, Math.sqrt(Math.PI * 100)]);
   assert.equal(result.encodeSize({ value: Math.PI * 4 }).semanticSpec.layers[0].conditionals?.pointRadius, undefined);
-  assert.throws(() => base().encodeSize({ field: "x" }).encodePointRadius(condition), /size encoding/);
+  // A conditional radius said after a size field replaces it.
+  const replaced = base().encodeSize({ field: "x" }).encodePointRadius(condition);
+  assert.equal(replaced.semanticSpec.layers[0].encoding.size, undefined);
+  assert.deepEqual(radii(replaced), [0, 10]);
 });
 test("point radius can be replaced, removed and revised without stale geometry", () => {
   const original = base(), result = original.encodePointRadius(condition);

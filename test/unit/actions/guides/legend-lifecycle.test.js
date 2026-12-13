@@ -174,10 +174,8 @@ test("validates legend content removal selectors atomically", () => {
   const program = compositeProgram();
   const invalidChannels = Object.freeze(["color", "strokeWidth"]);
   for (const channels of [
-    invalidChannels,
     [],
     ["color", "color"],
-    ["strokeWidth"],
     ["missing"],
     "color"
   ]) {
@@ -186,6 +184,10 @@ test("validates legend content removal selectors atomically", () => {
       /combined block|at least one|duplicate|no complete block|Unsupported|must be an array/
     );
   }
+  // A channel that has no legend block has nothing to remove; what is there goes.
+  assert.deepEqual(program.removeLegend({ channels: ["strokeWidth"] }).guideConfigs.legend, program.guideConfigs.legend);
+  assert.deepEqual(program.removeLegend({ channels: invalidChannels }).guideConfigs.legend,
+    program.removeLegend({ channels: ["color"] }).guideConfigs.legend);
   assert.deepEqual(invalidChannels, ["color", "strokeWidth"]);
   assert.ok(program.guideConfigs.legend.series);
   assert.ok(program.guideConfigs.legend.size);

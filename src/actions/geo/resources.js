@@ -1,5 +1,5 @@
 import { closedAction } from "../../core/action.js";
-import { annotateError } from "../../core/diagnostics.js";
+import { annotateError, nothingStated } from "../../core/diagnostics.js";
 import { ownRecord } from "../../core/ownData.js";
 import { validateUserId } from "../../core/identifiers.js";
 import { normalizeGeometryOptions } from "../../grammar/geo/options.js";
@@ -24,7 +24,7 @@ export const editGeometryData = /* @__PURE__ */ closedAction(
   { op: "editGeometryData", description: "Revise a geometry source while retaining its feature identity policy." },
   ["target", "values", "coordinateKind", "topoObject", "limits", "polygonWinding"], function (args = {}) {
     const previous = resolveGeometryResource(this, args.target, { method: "geo" }), { target, values, ...patch } = args;
-    if (Object.keys(args).every(key => key === "target") || Object.values(args).some(value => value === undefined)) throw new TypeError("Geometry edits require a nonempty patch without undefined values.");
+    if (Object.keys(args).every(key => key === "target") || Object.values(args).some(value => value === undefined)) throw nothingStated(new TypeError("Geometry edits require a nonempty patch without undefined values."));
     const { method, ...intent } = previous.options;
     if (patch.coordinateKind === "planar" && !Object.hasOwn(patch, "polygonWinding")) delete intent.polygonWinding;
     const resource = createGeometryResource({ id: previous.id, options: normalizeGeometryOptions({ ...intent, ...patch,

@@ -69,7 +69,8 @@ test("annotation placement, offsets and collision layout keep source-owned membe
 test("annotation edits reject ambiguous, encoded or invalid anchors before publishing any child effects", () => {
   const p = source().createAnnotation({ id: "note", text: "Old", x: 2, y: 3 });
   const saved = serializeProgram(p); let calls = 0;
-  for (const args of [{}, { target: "note" }, { target: "points", text: "x" }, { text: "" },
+  for (const args of [{}, { target: "note" }]) assert.deepEqual(p.editAnnotation(args).graphicSpec, p.graphicSpec, "an edit that states nothing changes nothing");
+  for (const args of [{ target: "points", text: "x" }, { text: "" },
     { text: "Changed", x: NaN }, { text: "Changed", opacity: 3 }, { text: "Changed", layout: { target: "points" } },
     { text: "Changed", placement: { anchor: "outsideEnd" } }, { source: "points" }, { space: "screen" },
     { get text() { calls++; return "x"; } }]) assert.throws(() => p.editAnnotation(args));

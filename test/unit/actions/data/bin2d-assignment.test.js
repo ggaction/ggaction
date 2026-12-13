@@ -3,6 +3,7 @@ import test from "node:test";
 import { chart } from "../../../../src/index.js";
 import { chart as basicChart } from "../../../../src/basic.js";
 import { deserializeProgram, serializeProgram } from "../../../../src/persistence.js";
+import { assertLeavesChartUnchanged } from "../../../support/program-state.js";
 
 const rows = Object.freeze([
   Object.freeze({ group: "A", x: -4.89, y: -4.67 }),
@@ -30,8 +31,9 @@ test("roundtrips, preserves and resets assignment through immutable edits", () =
   assert.equal(source.semanticSpec.datasets.length, 1);
   assert.equal(current(first).values.find(row => row.__cells_count === 2).__cells_x0, 0.6000000000000005);
   assert.equal(current(reset).values.find(row => row.__cells_count === 2).__cells_x0, 0.40000000000000036);
-  assert.throws(() => first.editBin2DData({ assignment: "step" }), /actual transform or source change/);
-  assert.throws(() => reset.editBin2DData({ assignment: "edges" }), /actual transform or source change/);
+  // Restating the current assignment changes nothing.
+  assertLeavesChartUnchanged(first, () => first.editBin2DData({ assignment: "step" }));
+  assertLeavesChartUnchanged(reset, () => reset.editBin2DData({ assignment: "edges" }));
   for (const assignment of [null, "approximate", false]) {
     assert.throws(() => first.editBin2DData({ assignment }), /assignment must/);
     assert.equal(serializeProgram(first), before);
@@ -41,8 +43,8 @@ test("roundtrips, preserves and resets assignment through immutable edits", () =
 
 test("recomputes dependent members when assignment changes", () => {
   const first = base().createBin2DData(options).filterData({ id: "occupied", source: "cells", field: "__cells_count", predicate: { op: "gt", value: 0 } });
-  assert.throws(() => first.editBin2DData({ target: "cells", assignment: "step" }), /depends on it/);
-  const next = first.editBin2DData({ target: "cells", assignment: "step", dependents: "recompute" });
+  assert.throws(() => first.editBin2DData({ target: "cells", assignment: "step", dependents: "reject" }), /depends on it/);
+  const next = first.editBin2DData({ target: "cells", assignment: "step" });
   const derived = next.semanticSpec.datasets.find(dataset => dataset.transform?.[0]?.type === "filter");
   assert.equal(derived.source, current(next).id);
   assert.deepEqual(derived.values, current(next).values);

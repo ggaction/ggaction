@@ -1,3 +1,4 @@
+import { nothingStated } from "../../core/diagnostics.js";
 import { currentIntervalRoleArgs, resolveIntervalRoleScales, applyIntervalStatistics } from "../intervals/revision.js";
 import { closedAction } from "../../core/action.js";
 import { validateUserId } from "../../core/identifiers.js";
@@ -418,7 +419,7 @@ export const editErrorBar = /* @__PURE__ */ closedAction(
   function (args = {}) {
     const editable = ERROR_BAR_EDIT_OPTIONS.filter(option => option !== "target");
     if (!editable.some(option => Object.hasOwn(args, option))) {
-      throw new Error("editErrorBar requires at least one change.");
+      throw nothingStated(new Error("editErrorBar requires at least one change."));
     }
     const owner = resolveOwner(this, args.target);
     const current = this.markConfigs[owner.id].errorBar;

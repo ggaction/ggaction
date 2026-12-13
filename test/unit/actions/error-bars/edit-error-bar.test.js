@@ -89,7 +89,7 @@ test("edits one error bar and reconciles its owned caps", () => {
 test("resolves one owner and validates edits before changing state", () => {
   const single = errorBar("first");
   assert.equal(single.editErrorBar({ opacity: 0.5 }).markConfigs.first.errorBar.opacity, 0.5);
-  assert.throws(() => single.editErrorBar({}), /requires at least one/);
+  assert.deepEqual(single.editErrorBar({}).graphicSpec, single.graphicSpec, "an edit that states nothing changes nothing");
   assert.throws(() => single.editErrorBar({ strokeWidth: -1 }), /strokeWidth/);
   assert.throws(() => single.editErrorBar({ unknown: true }), /Unknown editErrorBar option/);
 

@@ -140,7 +140,7 @@ test("stored geographic marks reject missing intent, incompatible geometry and m
   const saved = JSON.parse(serializeProgram(graticule)), state = decodeValue(saved.payload); delete state.semanticSpec.layers[0].geoBinding.graticule.stepDeg;
   assert.throws(() => deserializeProgram(JSON.stringify({ ...saved, payload: encodeValue(state) })), /resolved/);
   for (const args of [{ radiusPx: -1 }, { clip: "yes" }, { radiusDeg: 180 }, { radiusPx: 1, radiusDeg: 2 }, { opacity: 2 }, { coordinate: "absent" }, { geometry: "absent" }, { blend: "invalid" }, { fill: undefined }]) assert.throws(() => p.editGeoPointMark(args));
-  assert.throws(() => p.editGeoPointMark({}), /nonempty/);
+  assert.deepEqual(p.editGeoPointMark({}).graphicSpec, p.graphicSpec, "an edit that states nothing changes nothing");
   assert.equal(typeof basic().createGeoPointMark, "undefined");
 });
 

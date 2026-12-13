@@ -166,8 +166,9 @@ test("rejects invalid, empty, unknown, incompatible, and ambiguous edits atomica
   const base = pointProgram();
   const ambiguous = base._clone({ context: {} });
   const invalidOptions = { id: "x", reverse: "yes" };
+  assert.deepEqual(base.editScale({ id: "x" }).semanticSpec.scales, base.semanticSpec.scales,
+    "an edit that states nothing changes nothing");
   assertAtomicFailures(base, [
-    { operation: () => base.editScale({ id: "x" }), error: /at least one/ },
     {
       operation: () => base.editScale({ id: "missing", reverse: true }),
       error: /Unknown scale/

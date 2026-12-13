@@ -62,7 +62,8 @@ test("all inferred rules recompute subsets, including empty results, under their
 test("replace, compose, explicit induced switch and removal reevaluate the original graph recipe", () => {
   const p = base(), q = p.filterMarks({ ...keep, recompute: true });
   assert.equal(q.filterMarks(keep).graphicSpec, q.graphicSpec);
-  assert.throws(() => q.filterMarks({ field: "key", op: "eq", value: "c" }), /mode/);
+  // A filter said again on the same field replaces the earlier one without a mode.
+  assert.deepEqual(keys(q.filterMarks({ field: "key", op: "eq", value: "c" })), ["c"]);
   const replaced = q.filterMarks({ field: "key", op: "eq", value: "b", mode: "replace" });
   assert.deepEqual(keys(replaced), ["b"]);
   assert.equal(replaced.semanticSpec.datasets.length, 2);

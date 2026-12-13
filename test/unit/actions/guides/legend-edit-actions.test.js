@@ -12,6 +12,7 @@ import { createLeftLegendPrimitives } from
 import { assertChartProgramsEquivalent } from
   "../../../support/chart-equivalence.js";
 import { loadCars } from "../../../support/data.js";
+import { assertLeavesChartUnchanged } from "../../../support/program-state.js";
 
 const cars = loadCars();
 const rows = Object.freeze([
@@ -169,7 +170,7 @@ test("validates selectors, edits, kind options, and left margin atomically", () 
   const right = createCarsRegressionScatterplot(cars);
   const gradient = continuousProgram("color");
 
-  assert.throws(() => left.editLegend(), /at least one change/);
+  assertLeavesChartUnchanged(left, () => left.editLegend(), "an edit that states nothing changes nothing");
   assert.throws(() => left.editLegend({ unknown: true }), /Unknown editLegend option/);
   assert.throws(() => left.editLegend({ target: "missing", count: 3 }),
     /Unknown legend target/);
@@ -229,7 +230,7 @@ test("edits focused legend components through nested editLegend calls", () => {
 
 test("validates focused legend component boundaries", () => {
   const program = createLeftLegendCarsRegressionScatterplot(cars);
-  assert.throws(() => program.editLegendLayout(), /at least one component change/);
+  assertLeavesChartUnchanged(program, () => program.editLegendLayout(), "an edit that states nothing changes nothing");
   assert.equal(program.editLegendLabels({ target: "points", offset: 4 })
     .guideConfigs.legend.series.labels.offset, 4);
   const formatted = program.editLegendLabels({ target: "points", format: ".1f" });

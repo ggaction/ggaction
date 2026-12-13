@@ -291,7 +291,7 @@ test("rejects invalid composition edits without changing the source", () => {
   const trace = pair.trace;
   const graphics = pair.graphicSpec;
 
-  assert.throws(() => pair.editCompositionLayout(), /at least one layout option/);
+  assert.deepEqual(pair.editCompositionLayout().graphicSpec, pair.graphicSpec, "an edit that states nothing changes nothing");
   assert.throws(
     () => pair.editCompositionLayout({ align: "middle" }),
     /Unknown composition align/

@@ -70,7 +70,6 @@ test("invalid graph layouts and stale dependent coordinates fail without state o
     () => before.layoutGraph({ id: "fixed", method: "circular" }),
     () => before.layoutGraph({ id: "invalid", method: "fixed", options: { positions: positions.slice(0, 1) } }),
     () => before.layoutGraph({ id: "invalid", method: "force", options: undefined }),
-    () => before.editLayout({}),
     () => before.editLayout({ options: {} }),
     () => before.editLayout({ options: undefined }),
     () => before.editLayout({ options: { positions: undefined } }),

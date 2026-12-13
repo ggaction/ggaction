@@ -15,7 +15,7 @@ import { applyMaterializationPlan } from "../../materialization/dependencies.js"
 import { getMarkMaterializationStep } from "../../materialization/marks/index.js";
 import { buildMaterializationPlan } from "../../materialization/planner.js";
 import { freezeOwned, isPlainObject } from "../../core/immutable.js";
-import { getErrorDetails } from "../../core/diagnostics.js";
+import { getErrorDetails, noChange, nothingStated } from "../../core/diagnostics.js";
 import { findCanvasGraphic } from "../../materialization/graphicHierarchy.js";
 import { validateUserId } from "../../core/identifiers.js";
 import {
@@ -246,7 +246,7 @@ function resolveEditedFacetHeaders(currentHeaders, args, grid, operation = "edit
     throw new Error(`${operation} align must be start, center, or end.`);
   }
   if (role === "all" && Object.keys(args).every(key => key === "role")) {
-    throw new Error(`${operation} requires at least one change.`);
+    throw nothingStated(new Error(`${operation} requires at least one change.`));
   }
   const current = normalizeFacetHeadersConfig(currentHeaders);
   const owner = role === "all" ? "common" : role;
@@ -693,7 +693,7 @@ export const editFacetScales = /* @__PURE__ */ action(
     if (FACET_SCALE_CHANNELS.every(
       channel => scales[channel] === current.scales[channel]
     )) {
-      throw new Error("editFacetScales requires at least one channel policy change.");
+      throw noChange("editFacetScales requires at least one channel policy change.");
     }
     return rederiveFacet(this, {
       scales,
@@ -804,7 +804,7 @@ export const editFacetSource = /* @__PURE__ */ closedAction(
     const current = this.compositionSpec;
     const facetConfig = this.materializationConfigs.facets?.[current.id];
     if (Object.hasOwn(args, "program") === Object.hasOwn(args, "action")) {
-      throw new Error("editFacetSource requires exactly one of program or action.");
+      throw nothingStated(new Error("editFacetSource requires exactly one of program or action."));
     }
     let source = args.program, owner = this, parentGuides = current.facet.guides;
     if (args.action !== undefined) {

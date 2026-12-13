@@ -231,6 +231,12 @@ function instantiateProgram(state, ProgramClass) {
   });
 }
 
+// Inside an atomic assignment a scale and the encodings that read it change
+// together; nothing is drawn until the assignment is whole.
+export function defersEncodingMaterialization(program) {
+  return deferredClassByProgram.get(Object.getPrototypeOf(program.constructor)) === program.constructor;
+}
+
 export function createDeferredEncodingProgram(program) {
   return instantiateProgram(
     programState(program),

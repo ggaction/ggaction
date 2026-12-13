@@ -41,7 +41,7 @@ test('Radar invalid dimensions and non-wide targets reject atomically',()=>{
  const p=radar(), snapshot=serializeProgram(p);
  for(const wide of [{fields:['x']},{fields:['x','x']},{fields:['x','unknown']},{fields:['x','series']},{fields:['x','y'],as:{key:'k'}}])assert.throws(()=>p.editRadarPlot({target:'radar',wide}));
  assert.throws(()=>p.editRadarPlot({target:'unknown',wide:{fields:['x','y']}}));
- assert.throws(()=>p.editRadarPlot({}));
+ assert.deepEqual(p.editRadarPlot({}).graphicSpec, p.graphicSpec, "an edit that states nothing changes nothing");
  assert.deepEqual(serializeProgram(p),snapshot);
  const long=base().createPolarLinePlot({id:'other',theta:'x',radius:'y',guides:false});
  assert.throws(()=>long.editRadarPlot({target:'other',wide:{fields:['x','y']}}));

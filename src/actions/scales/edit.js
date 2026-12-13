@@ -1,3 +1,4 @@
+import { nothingStated } from "../../core/diagnostics.js";
 import { withGuideLayoutValidation } from "../../materialization/guides/layout.js";
 import {
   applyColorLegendTransition,
@@ -90,21 +91,10 @@ function planMarkRematerialization(program, consumers) {
   ];
 }
 
-function applyScaleEdit(program, {
-  id,
-  scale,
-  channel,
-  consumers,
-  definition,
-  legendTransitions
-}) {
+// The stored definition becomes the given one, property by property. This
+// writes semantics only: the caller materializes what reads the scale.
+export function writeScaleDefinition(program, id, scale, definition) {
   let next = program;
-  for (const transition of legendTransitions) {
-    next = next.removeLegend({
-      target: transition.args.target,
-      channels: [transition.channel]
-    });
-  }
   for (const property of EDITABLE) {
     if (
       Object.hasOwn(scale, property) &&
@@ -126,6 +116,25 @@ function applyScaleEdit(program, {
       value: definition[property]
     });
   }
+  return next;
+}
+
+function applyScaleEdit(program, {
+  id,
+  scale,
+  channel,
+  consumers,
+  definition,
+  legendTransitions
+}) {
+  let next = program;
+  for (const transition of legendTransitions) {
+    next = next.removeLegend({
+      target: transition.args.target,
+      channels: [transition.channel]
+    });
+  }
+  next = writeScaleDefinition(next, id, scale, definition);
   if (consumers.length === 0) return axisScaleBindings(next, id).length === 0 ? next : next.rematerializeScale({ id });
 
   const aspectCoordinates = findDataAspectCoordinatesForScale(next, id);
@@ -164,7 +173,7 @@ export const editScale = /* @__PURE__ */ action(
   withGuideLayoutValidation(function (args = {}) {
     validateOptionObject(args, OPTIONS, "editScale");
     if (!REQUESTED_CHANGES.some(property => Object.hasOwn(args, property))) {
-      throw new Error("editScale requires at least one editable property.");
+      throw nothingStated(new Error("editScale requires at least one editable property."));
     }
     const id = resolveScaleId(this, args.id);
     const scale = requireSemanticScale(this, id);

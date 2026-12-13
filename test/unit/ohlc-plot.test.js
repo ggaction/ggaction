@@ -82,7 +82,7 @@ test("OHLC complete invalid candidates fail before the first state-changing chil
   for (const patch of [{ low: null }, { high: "missing" }, { open: "missing" }, { width: { pixels: -1 } }, { doji: "rect" }, { labels: { content: "missing" } }, { x: { field: "x", scale: { domain: ["Z"] } } }, { guides: { axes: { y: { scale: "wrong" } } } }]) {
     calls.length = 0; assert.throws(() => p.createOHLCPlot({ ...options, ...patch })); assert.deepEqual(calls, []);
   }
-  assert.throws(() => build().editOHLCPlot({}), /nonempty/);
+  { const built = build(); assert.deepEqual(built.editOHLCPlot({}).graphicSpec, built.graphicSpec, "an edit that states nothing changes nothing"); }
 });
 
 test("OHLC temporal interval and quantitative pixel widths reuse exact shared mappings", () => {

@@ -81,7 +81,8 @@ test("revising an inactive level validates the whole hierarchy before one fitted
 
 test("LOD edits retain the current level identity and reject invalid or cyclic definitions atomically", () => {
   const p = plotted(5), before = serializeProgram(p);
-  const invalid = [() => p.editGeoLODData({}), () => p.editGeoLODData({ zoom: null }),
+  assert.deepEqual(p.editGeoLODData({}).graphicSpec, p.graphicSpec, "an edit that states nothing changes nothing");
+  const invalid = [() => p.editGeoLODData({ zoom: null }),
     () => p.editGeoLODData({ zoom: undefined }), () => p.editGeoLODData({ levels: [levels[0]] }),
     () => p.editGeoLODData({ levels: [{ ...levels[0], geometry: "regions" }, levels[1]] }),
     () => p.createGeoLODData({ id: "regions", levels }), () => p.createGeoLODData({ id: "other", levels: [] }),

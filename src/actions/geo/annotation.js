@@ -1,3 +1,4 @@
+import { nothingStated } from "../../core/diagnostics.js";
 import { closedAction } from "../../core/action.js";
 import { ownRecord } from "../../core/ownData.js";
 import { rejectUnknownProperties } from "../../core/validation.js";
@@ -29,7 +30,7 @@ function facade(editing) {
   return closedAction({ op, description: `${editing ? "Edit" : "Create"} text at a semantic geographic position or feature anchor.` },
     [editing ? "target" : "id", "coordinate", "anchor", "text", ...GEO_ANNOTATION_STYLE_FIELDS], function (args = {}) {
       if (Object.values(args).some(value => value === undefined)) throw new TypeError("Geographic annotation options cannot be undefined.");
-      if (editing && !Object.keys(args).some(key => key !== "target")) throw new TypeError("Geographic annotation edit requires a nonempty patch.");
+      if (editing && !Object.keys(args).some(key => key !== "target")) throw nothingStated(new TypeError("Geographic annotation edit requires a nonempty patch."));
       const predicate = layer => layer.mark.type === "geo" && layer.geoBinding.mode === "annotation";
       const previous = editing ? resolveEligibleLayer(this, { target: args.target, predicate, label: op }) : undefined;
       const id = previous?.id ?? resolveMarkId(this, args.id, { defaultId: "geo-annotation", label: "Geographic annotation id", markType: "geo", operation: op, predicate });

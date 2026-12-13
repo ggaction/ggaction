@@ -36,6 +36,7 @@ import {
   normalizeMarkFilterTransform,
   validateMarkFilterTransform
 } from "../../../../src/grammar/markFilter.js";
+import { assertLeavesChartUnchanged } from "../../../support/program-state.js";
 
 const rows = [
   { id: "a1", category: "A", x: 1, y: 10 },
@@ -310,9 +311,10 @@ test("validates mark selection and filter application atomically", () => {
     op: "eq",
     value: "A"
   });
-  assert.throws(
-    () => filtered.filterMarks({ field: "category", op: "eq", value: "B" }),
-    /requires mode "replace" or "compose"/
+  // A filter said again on the same field replaces the earlier one.
+  assert.deepEqual(
+    filtered.filterMarks({ field: "category", op: "eq", value: "B" }).graphicSpec,
+    base.filterMarks({ field: "category", op: "eq", value: "B" }).graphicSpec
   );
   assert.equal(base.semanticSpec.datasets.length, 1);
   assert.equal(base.semanticSpec.layers[0].data, "rows");
@@ -417,7 +419,7 @@ test("removes an active filter and restores source, domains, and histogram bins"
   assert.deepEqual(restored.graphicSpec, base.graphicSpec);
   assert.equal(restored.context.currentData, "rows");
   assert.equal(restored.markConfigs.points.markFilter, undefined);
-  assert.throws(() => base.removeMarkFilter(), /mark filter requires an eligible layer/);
+  assertLeavesChartUnchanged(base, () => base.removeMarkFilter(), "removing a filter that is not there changes nothing");
 
   const histogram = createCarsHistogram(loadCars());
   const originalBin = histogram.semanticSpec.layers

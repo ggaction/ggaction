@@ -108,7 +108,7 @@ test("flow removals and composition scope preserve independent shared consumers"
 test("invalid flow visual edits and malformed restoration fail atomically", () => {
   const program = plot(), snapshot = serializeProgram(program), trace = program.trace;
   for (const run of [
-    () => program.editFlowNodes({}), () => program.editFlowLinks({ links: { strokeWidth: -1 } }),
+    () => program.editFlowLinks({ links: { strokeWidth: -1 } }),
     () => program.editFlowNodes({ nodes: { overrides: [{ key: "missing", fill: "red" }] } }),
     () => program.editFlowNodes({ labels: { content: { field: "missing" } } }),
     () => program.createFlowNodes({}), () => program.createFlowLinks({ id: "second", layout: "missing" }),

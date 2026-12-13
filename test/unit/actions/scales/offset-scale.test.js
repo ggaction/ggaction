@@ -297,8 +297,9 @@ test("rejects invalid and unsupported focused offset edits atomically", () => {
     .encodeX({ target: "points", field: "category", fieldType: "nominal" })
     .encodeY({ target: "points", field: "value" });
 
+  assert.deepEqual(source.editXOffsetScale({ target: "bars" }).semanticSpec.scales, source.semanticSpec.scales,
+    "an edit that states nothing changes nothing");
   assertAtomicFailures(source, [
-    { operation: () => source.editXOffsetScale({ target: "bars" }), error: /at least one/ },
     { operation: () => source.editXOffsetScale({ target: "bars", range: [0, 50] }), error: /Unknown.*range/ },
     { operation: () => source.editXOffsetScale({ target: "bars", order: ["v", "u"] }), error: /Unknown.*order/ },
     { operation: () => source.editXOffsetScale({ target: "bars", type: "linear" }), error: /Unknown.*type/ },

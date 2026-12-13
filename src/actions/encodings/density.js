@@ -1,3 +1,4 @@
+import { nothingStated } from "../../core/diagnostics.js";
 import { editBeneathMarkFilters } from "../data/markFilterScope.js";
 import { assertProgramSingleY } from "../../materialization/frameState.js";
 import { previewNativePositionFrame } from "./position/resolve.js";
@@ -273,7 +274,7 @@ const editDensity = /* @__PURE__ */ action(
   function (args = {}) {
     validateOptions(args, EDIT_OPTIONS, "editDensity");
     if (!EDITABLE.some(option => Object.hasOwn(args, option))) {
-      throw new Error("editDensity requires at least one density option.");
+      throw nothingStated(new Error("editDensity requires at least one density option."));
     }
     const layer = findDensityArea(this, args.target);
     const beneath = editBeneathMarkFilters(this, layer.id, "editDensity",

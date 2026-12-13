@@ -267,10 +267,9 @@ test("rejects incompatible arc position and appearance contracts atomically", ()
     .encodeTheta({ field: "value" });
   assert.equal(thetaFirst.graphicSpec.objects.arc.items.length, 3);
   assertEquivalentMeaning(thetaFirst.graphicSpec.objects.arc, radiusFirst.graphicSpec.objects.arc);
-  assert.throws(
-    () => radial().editArcMark({ fill: "red" }),
-    /cannot be combined with a color encoding/
-  );
+  const constant = radial().editArcMark({ fill: "red" });
+  assert.equal(constant.semanticSpec.layers[0].encoding.color, undefined);
+  assert.deepEqual([...new Set(constant.graphicSpec.objects.arc.items.map(item => item.properties.fill))], ["red"]);
   assert.equal(JSON.stringify(program), before);
 });
 

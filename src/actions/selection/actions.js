@@ -8,6 +8,7 @@ import { highlightTargets } from "../../selectors/selectionTargets.js";
 import { storedSelectionSelector } from "../../selectors/selectionResources.js";
 import { writeSelectionState, linkSelectionOwner } from "./resources.js";
 import { action, closedAction } from "../../core/action.js";
+import { duplicateIdError, noChange, nothingThere, withGuidance } from "../../core/diagnostics.js";
 import { authoredStateNotKept } from "../../core/authoredState.js";
 import { validateUserId } from "../../core/identifiers.js";
 import { isPlainObject } from "../../core/immutable.js";
@@ -70,6 +71,33 @@ function resolveTarget(program, target, label = "mark selection") {
     label,
     predicate: layer => findSelectionPolicy(layer.mark?.type) !== undefined && (requested !== undefined || !isSourceOwnedText(layer))
   });
+}
+
+// The selection a removal is about, or the fact that the chart has none.
+function selectionToRemove(program, id) {
+  if (id === undefined && Object.keys(program.materializationConfigs.selections ?? {}).length === 0) {
+    throw nothingThere("Selection resolution requires an existing selection.");
+  }
+  return resolveStoredSelection(program, id);
+}
+
+const sameValue = (left, right) => JSON.stringify(left) === JSON.stringify(right);
+
+// An inline highlight without an id takes its target's one default selection.
+// When that is taken, a request that says what it already says changes
+// nothing; any other is refused with the id to revise it by, because the
+// request alone does not say whether it replaces the highlight or adds one.
+function assertDefaultSelectionFree(program, target, select, restates) {
+  const id = `${target}Selection`;
+  const definition = program.materializationConfigs.selections?.[id];
+  if (definition === undefined) return;
+  const stored = program.materializationConfigs.highlights?.[id];
+  if (definition.target === target && stored !== undefined &&
+      sameValue(storedSelectionSelector(program, definition), resolveMarkSelection(program, target, select).selector) &&
+      restates(stored)) {
+    throw noChange(`Selection "${id}" already highlights these marks this way.`);
+  }
+  throw duplicateIdError(`Selection "${id}" already exists.`, id, "highlightMarks", `highlightMarks({ id: "${id}", ... })`);
 }
 
 function hasLegendSelection(program, target, selection) {
@@ -426,12 +454,12 @@ export const removeMarkHighlight = /* @__PURE__ */ closedAction(
     description: "Remove one stored highlight assignment and restore the clean mark baseline."
   }, REMOVE_SELECTION_OPTIONS,
   function (args = {}) {
-    const current = resolveStoredSelection(this, args.selection);
+    const current = selectionToRemove(this, args.selection);
     const dependent = Object.entries(
       this.materializationConfigs.highlights ?? {}
     ).filter(([, config]) => config.selection === current.id || config.groupSelection === current.id);
     if (dependent.length === 0) {
-      throw new Error(
+      throw nothingThere(
         `Selection "${current.id}" has no highlight assignment.`
       );
     }
@@ -450,7 +478,7 @@ export const removeMarkSelection = /* @__PURE__ */ closedAction(
     description: "Remove one stored selection after removing its dependent highlight."
   }, REMOVE_SELECTION_OPTIONS,
   function (args = {}) {
-    const current = resolveStoredSelection(this, args.selection);
+    const current = selectionToRemove(this, args.selection);
     const componentDependents = Object.entries(this.materializationConfigs.selections ?? {}).filter(([, definition]) => definition.sourceSelection === current.id);
     const removing = new Set([current.id, ...componentDependents.map(([id]) => id)]);
     if (this.semanticSpec.layers.some(layer => Object.values(layer.conditionals ?? {}).some(definition => definition.selectionInputs.some(input => removing.has(input.selection))))) {
@@ -651,6 +679,18 @@ export const placeSelectedMarkItemsLast = /* @__PURE__ */ closedAction(
   }
 );
 
+// A highlight is replayed on the mark as it now is. A selection the changed
+// mark can no longer answer is named with the call that removes it.
+function storedSelectionKeys(program, selection) {
+  try {
+    return resolveStoredSelection(program, selection).keys;
+  } catch (error) {
+    throw withGuidance(error,
+      `Selection "${selection}" was made on the chart as it was: call removeMarkSelection({ selection: "${selection}" }) first, then repeat this call.`,
+      { resourceId: selection, use: "removeMarkSelection" });
+  }
+}
+
 export const rematerializeMarkHighlights = /* @__PURE__ */ closedAction(
   { op: "rematerializeMarkHighlights", description: "Reapply stored highlight assignments to one rematerialized mark." }, REMATERIALIZE_OPTIONS,
   function (args = {}) {
@@ -661,7 +701,7 @@ export const rematerializeMarkHighlights = /* @__PURE__ */ closedAction(
     const prepared = args.highlights.map(([id, config]) => ({
       id,
       config: normalizeStoredHighlightConfig(this, id, config),
-      keys: resolveStoredSelection(this, config.selection).keys
+      keys: storedSelectionKeys(this, config.selection)
     }));
     let next = this;
     for (const { id, config, keys } of prepared) {
@@ -705,11 +745,18 @@ function highlightSingle(args = {}) {
         if (next.materializationConfigs.selections[args.id].target !== layer.id) throw new Error("Highlight ID belongs to a different target.");
         if (next.materializationConfigs.highlights?.[args.id]) next = next.removeMarkHighlight({ selection: args.id });
         next = next.editMarkSelection({ selection: args.id, ...args.select });
-      } else next = next.selectMarks({
-        ...(args.id === undefined ? {} : { id: args.id }),
-        target: layer.id,
-        ...args.select
-      });
+      } else {
+        if (args.id === undefined) {
+          const asked = { markType: layer.mark.type, style, paintSource: requestedPaintSource(args, layer.mark.type, style), dimOthers, bringToFront };
+          assertDefaultSelectionFree(next, layer.id, args.select, stored =>
+            stored.groupSelection === undefined && Object.entries(asked).every(([key, value]) => sameValue(stored[key], value)));
+        }
+        next = next.selectMarks({
+          ...(args.id === undefined ? {} : { id: args.id }),
+          target: layer.id,
+          ...args.select
+        });
+      }
       resolved = resolveStoredSelection(next, args.id);
       resolved = { ...resolved, style };
     } else {
@@ -822,11 +869,14 @@ export const highlightMarks = /* @__PURE__ */ closedAction(
     const targets = args.target === undefined ? [] : highlightTargets(this, args.target);
     if (targets.length <= 1 || args.select === undefined) return highlightSingle.call(this, { ...args, ...(targets[0] ? { target: targets[0] } : {}) });
     const group = groupSelectionSource(this, targets[0], args.select);
+    // The request is kept on the owner's highlight: a member the owner gains later joins it.
+    const { id: _id, target: _target, select: _select, selection: _selection, ...request } = args;
+    if (args.id === undefined) {
+      assertDefaultSelectionFree(this, targets[0], args.select, stored => sameValue(stored.groupRequest, request));
+    }
     const baseId = args.id ?? resolveSelectionCreationId(this, undefined, targets[0]);
     let next = this;
     for (const target of targets) next = highlightGroupMember(next, this, args, baseId, targets[0], target, group);
-    // The request is kept on the owner's highlight: a member the owner gains later joins it.
-    const { id: _id, target: _target, select: _select, selection: _selection, ...request } = args;
     next = next._withHighlightConfig(baseId, { ...next.materializationConfigs.highlights[baseId], groupRequest: request });
     return next._withContext({ currentSelection: baseId });
   }

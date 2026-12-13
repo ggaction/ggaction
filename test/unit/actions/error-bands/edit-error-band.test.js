@@ -26,9 +26,9 @@ function errorBand() {
     .encodeColor({ target: "errorBand", field: "group" });
 }
 
-test("requires explicit color removal before a persistent constant band fill", () => {
+test("a constant band fill replaces a color encoding and persists", () => {
   const before = errorBand();
-  assert.throws(() => before.editErrorBand({ fill: "#7dd3fc" }), /conflicts with a color encoding/);
+  assert.equal(before.editErrorBand({ fill: "#7dd3fc" }).semanticSpec.layers[0].encoding.color, undefined);
   const edited = before.removeEncoding({ channel: "color" }).editErrorBand({
     fill: "#7dd3fc",
     opacity: 0.34,
@@ -77,7 +77,7 @@ test("creates and edits selected optional boundary components", () => {
 
 test("validates boundary selection and appearance atomically", () => {
   const before = errorBand();
-  assert.throws(() => before.editErrorBand({}), /requires at least one/);
+  assert.deepEqual(before.editErrorBand({}).graphicSpec, before.graphicSpec, "an edit that states nothing changes nothing");
   assert.throws(() => before.editErrorBandBoundary({ stroke: "red", boundary: "middle" }), /Unsupported/);
   assert.throws(() => before.editErrorBandBoundary({ strokeWidth: -1 }), /strokeWidth/);
   assert.throws(() => before.editErrorBandBoundary({ target: "missing", stroke: "red" }), /Unknown/);

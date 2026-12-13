@@ -107,7 +107,6 @@ test("invalid controls fail atomically and cannot inject selectors, owners or ex
     filter({ items: [] }, { payload: { select: { items: [] }, recompute: true } }),
     { type: "filter", target: "points", payload: {} }, { type: "filter", target: "points", payload: { clear: false } },
     { type: "filter", target: "points", payload: { clear: true, select: { items: [] } } },
-    { type: "filter", target: "points", payload: { clear: true } },
     { type: "reorder", target: "points", payload: { channel: "x", values: [1] } },
     { type: "reorder", target: "points", payload: { clear: true } },
     { type: "reorder", target: "points", payload: { clear: true, channel: "x", values: [] } }
@@ -115,8 +114,8 @@ test("invalid controls fail atomically and cannot inject selectors, owners or ex
     const state = session.getState(); assert.throws(() => session.dispatch(command), undefined, JSON.stringify(command));
     assert.equal(session.getState().program, p); assert.equal(session.getState().scene, state.scene); assert.equal(session.getState().revision, 0);
   }
-  assert.equal(events.length, 13); assert.ok(events.every(e => e.phase === "error"));
-  let reads = 0; assert.throws(() => session.dispatch(filter({ get items() { reads++; return []; } }))); assert.equal(reads, 0); assert.equal(events.length, 13);
+  assert.equal(events.length, 12); assert.ok(events.every(e => e.phase === "error"));
+  let reads = 0; assert.throws(() => session.dispatch(filter({ get items() { reads++; return []; } }))); assert.equal(reads, 0); assert.equal(events.length, 12);
   assert.equal(serializeProgram(p), saved); session.destroy();
   const unsupported = createInteractionSession({ program: points(basic), bindings: [] });
   assert.throws(() => unsupported.dispatch(filter({ items: [] })), /does not support/);

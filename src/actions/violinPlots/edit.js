@@ -1,3 +1,4 @@
+import { nothingStated } from "../../core/diagnostics.js";
 import { editBeneathMarkFilters } from "../data/markFilterScope.js";
 import { storedSelectionSelector } from "../../selectors/selectionResources.js";
 import { action } from "../../core/action.js";
@@ -67,7 +68,7 @@ export const editViolinPlot = /* @__PURE__ */ action(
   function (args = {}) {
     validateKeys(args, OPTIONS, OPERATION);
     if (!OPTIONS.slice(1).some(key => Object.hasOwn(args, key))) {
-      throw new Error(`${OPERATION} requires at least one violin-plot option.`);
+      throw nothingStated(new Error(`${OPERATION} requires at least one violin-plot option.`));
     }
     const owner = resolveConfiguredOwner(this, args.target, { config: "violinPlot", operation: OPERATION, kind: "violin", materialized: true }, validateUserId);
     const beneath = editBeneathMarkFilters(this, owner.id, OPERATION,

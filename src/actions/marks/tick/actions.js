@@ -1,3 +1,5 @@
+import { assertConstantsUnencoded } from "../../encodings/encodedProperty.js";
+import { nothingStated } from "../../../core/diagnostics.js";
 import { requestedMarkShadow } from "../../../grammar/markShadow.js";
 import { applyMarkBlend } from "../blend.js";
 import { validateRequestedMarkBlend } from "../../../grammar/markBlend.js";
@@ -168,17 +170,10 @@ export const editTickMark = /* @__PURE__ */ action(
     requestedMarkShadow(args);
     requestedStrokeDetails(args, "editTickMark");
     if (!["missing", ...APPEARANCE_OPTIONS].some(property => Object.hasOwn(args, property))) {
-      throw new Error(
-        "editTickMark requires length, stroke, strokeWidth, opacity, or missing."
-      );
+      throw nothingStated(new Error("editTickMark requires length, stroke, strokeWidth, opacity, or missing."));
     }
     const layer = resolveTick(this, args.target, "editTickMark");
-    if (Object.hasOwn(args, "stroke")) validateTickColorChannels(layer, "stroke");
-    if (Object.hasOwn(args, "stroke") && layer.encoding?.stroke !== undefined) {
-      throw new Error(
-        "editTickMark stroke conflicts with a field encoding; use encodeStroke with value to replace it."
-      );
-    }
+    assertConstantsUnencoded("editTickMark", layer, args, { stroke: ["color", "stroke"] });
     validateMarkClipCoordinate(this, layer, args.clip ?? this.markConfigs[layer.id]?.clip);
     let semantic = Object.hasOwn(args, "missing")
       ? this.editSemantic({

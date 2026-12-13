@@ -1,3 +1,4 @@
+import { nothingStated } from "../../core/diagnostics.js";
 import { closedAction } from "../../core/action.js";
 import { validateUserId } from "../../core/identifiers.js";
 import { normalizeFlowPlot, validateFlowPlotDefinition } from "../../grammar/flow/plot.js";
@@ -35,7 +36,7 @@ function facade(kind, editing) {
     [editing ? "target" : "id", "layout", "coordinate", ...styleKeys], function (args = {}) {
       if (Object.values(args).some(value => value === undefined)) throw new TypeError("Flow plot options cannot be undefined.");
       if (Object.hasOwn(args, "coordinate")) validateUserId(args.coordinate, "Flow coordinate");
-      if (editing && !Object.keys(args).some(key => key !== "target")) throw new TypeError("Flow plot edit requires a nonempty patch.");
+      if (editing && !Object.keys(args).some(key => key !== "target")) throw nothingStated(new TypeError("Flow plot edit requires a nonempty patch."));
       const previous = editing ? resolveEligibleLayer(this, { target: args.target, predicate: layer => layer.mark.type === kind, label: op }) : undefined;
       const id = previous?.id ?? resolveMarkId(this, args.id, { defaultId: node ? "flowNodes" : "flowLinks", label: "Flow mark id", markType: kind, operation: op });
       if (!editing) assertMarkAvailable(this, id);

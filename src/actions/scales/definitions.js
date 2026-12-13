@@ -120,24 +120,35 @@ export function resolvePositionScaleDefinition(
   optionsObject(options);
   validateKeys(options, POSITION_OPTIONS, "scale");
   const id = resolvePositionScaleId(channel, options);
-  const existing = findSemanticScale(program, id);
+  let existing = findSemanticScale(program, id);
   const discrete = ["ordinal", "nominal"].includes(fieldType);
   const expectedType = fieldType === "temporal"
     ? "time"
     : discrete
       ? defaults.discreteType ?? "point"
       : "linear";
-  const type = options.type ?? existing?.type ?? expectedType;
-  if (fieldType === "temporal") validateTimeScaleType(type);
-  else if (discrete) {
-    if (!isDiscretePositionScaleType(type)) {
-      throw new Error(
-        `Scale type "${type}" is not valid for discrete position.`
-      );
+  const admit = type => {
+    if (fieldType === "temporal") validateTimeScaleType(type);
+    else if (discrete) {
+      if (!isDiscretePositionScaleType(type)) {
+        throw new Error(
+          `Scale type "${type}" is not valid for discrete position.`
+        );
+      }
     }
+    else if (channel === "theta") validateLinearScaleType(type);
+    else validateScaleTypeForRole(type, SCALE_ROLES.quantitativePosition);
+  };
+  // A stored definition is kept while its type can read the field. A field of
+  // another kind starts from its own defaults; whether the stored scale may
+  // be replaced is the call of the action that applies the definition.
+  try {
+    if (existing !== undefined && options.type === undefined) admit(existing.type);
+  } catch {
+    existing = undefined;
   }
-  else if (channel === "theta") validateLinearScaleType(type);
-  else validateScaleTypeForRole(type, SCALE_ROLES.quantitativePosition);
+  const type = options.type ?? existing?.type ?? expectedType;
+  admit(type);
   const scale = {
     id,
     ...normalizeScaleDefinition({

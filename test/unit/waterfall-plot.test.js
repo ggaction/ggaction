@@ -76,7 +76,7 @@ test("Waterfall rejects malformed complete candidates before the first state-cha
  const calls=[];class Capturing extends ChartProgram {editSemantic(a){calls.push(a);return super.editSemantic(a);} createGraphics(a){calls.push(a);return super.createGraphics(a);}createScale(a){calls.push(a);return super.createScale(a);}}
  const p=new Capturing({...base()});
  for(const patch of [{role:null},{value:"absent"},{role:"absent"},{width:{pixels:-1}},{x:{field:"x",fieldType:"quantitative"}},{connectors:true},{labels:{content:"unknown"}},{guides:{axes:{y:{scale:"wrong"}}}}]){calls.length=0;assert.throws(()=>p.createWaterfallPlot({...options,...patch}));assert.deepEqual(calls,[]);}
- assert.throws(()=>build().editWaterfallPlot({}),/nonempty/);
+ { const built = build(); assert.deepEqual(built.editWaterfallPlot({}).graphicSpec, built.graphicSpec, "an edit that states nothing changes nothing"); }
 });
 test("Waterfall empty and stale materializations are explicit and stored roles are revalidated", async () => {
  const {waterfallSelectionPolicy:policy}=await import("../../src/materialization/selection/policies/waterfall.js");const p=build(),layer=p.semanticSpec.layers[0];

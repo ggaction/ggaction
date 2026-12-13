@@ -1,3 +1,4 @@
+import { nothingStated } from "../../../core/diagnostics.js";
 import { assertAxisFrame, previewCreateAxisFrame, previewEditAxisFrame } from "./frame.js";
 import { positionBindings } from "../../../core/encodingBindings.js";
 import { positionGuideLayers } from "../../../materialization/positionGuides.js";
@@ -386,7 +387,7 @@ const editAxes = /* @__PURE__ */ action(
         plan.push({ method, args: entry });
       }
     }
-    if (plan.length === 0) throw new Error("editAxes requires at least one axis change.");
+    if (plan.length === 0) throw nothingStated(new Error("editAxes requires at least one axis change."));
     const candidate = plan.reduce((program, step) => step.method === "editYAxis"
       ? previewEditAxisFrame(program, "y", step.args) : program, this);
     assertAxisFrame(candidate);

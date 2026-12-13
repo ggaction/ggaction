@@ -1,5 +1,6 @@
 import { assertIndependentOverlayGeometry } from "../../grammar/overlay.js";
 import { closedAction } from "../../core/action.js";
+import { nothingThere } from "../../core/diagnostics.js";
 import { validateUserId } from "../../core/identifiers.js";
 import { validateNonEmptyString } from "../../core/validation.js";
 import { readQuantitativeField } from "../../grammar/scales/index.js";
@@ -30,7 +31,7 @@ function resolvePathOrderLayer(program, target, { active = false } = {}) {
       throw new Error(`Unknown path order target "${requested}".`);
     }
     if (active && layer.encoding?.pathOrder === undefined) {
-      throw new Error(`Mark "${requested}" has no path order encoding.`);
+      throw nothingThere(`Mark "${requested}" has no path order encoding.`);
     }
     assertPathOrderCompatible(
       program,
@@ -57,8 +58,10 @@ function resolvePathOrderLayer(program, target, { active = false } = {}) {
   if (!active && pathLayers.length === 1) {
     assertPathOrderCompatible(program, pathLayers[0], "encodePathOrder");
   }
-  if (active && pathLayers.length === 1) {
-    throw new Error(`Mark "${pathLayers[0].id}" has no path order encoding.`);
+  if (active) {
+    throw nothingThere(pathLayers.length === 1
+      ? `Mark "${pathLayers[0].id}" has no path order encoding.`
+      : "path order requires an eligible layer.");
   }
   throw new Error("path order requires an eligible layer.");
 }

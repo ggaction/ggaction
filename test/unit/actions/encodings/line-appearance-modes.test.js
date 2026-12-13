@@ -43,7 +43,10 @@ for (const { channel, method, range, constant } of modes) {
     const args = { field: "weight", scale: { domain: [1, 3], range } };
     const field = position(base())[method](args);
     const snapshot = JSON.stringify(field);
-    assert.throws(() => field.editLineMark({ [channel]: constant }), /conflicts with a field encoding/);
+    // The typed editor says the same constant the encoder does.
+    const edited = field.editLineMark({ [channel]: constant });
+    assert.equal(edited.semanticSpec.layers[0].encoding[channel], undefined);
+    assert.deepEqual(values(edited, channel), [constant, constant]);
     assert.equal(JSON.stringify(field), snapshot);
     const scalar = field[method]({ value: constant });
     assert.equal(scalar.semanticSpec.layers[0].encoding[channel], undefined);

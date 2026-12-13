@@ -9,6 +9,7 @@ import { validateProgramState } from "../../../../src/persistence/validation.js"
 import { encodeRowKey } from "../../../../src/core/itemIdentity.js";
 import { resolveGraphResource } from "../../../../src/selectors/graphs.js";
 import { comparePrograms } from "../../../../src/inspection.js";
+import { assertLeavesChartUnchanged } from "../../../support/program-state.js";
 
 const nodeValues = [{ id: "a", label: "Alpha" }, { id: "b", label: "Beta" }];
 const edgeValues = [{ id: "first", from: "a", to: "b", weight: 0 }, { id: "second", from: "a", to: "b", weight: 2 }];
@@ -117,7 +118,6 @@ test("invalid graph creation, edits and data revisions fail atomically", () => {
   const before = base().createGraphData(create), snapshot = serializeProgram(before), trace = before.trace;
   for (const operation of [
     () => before.createGraphData(create),
-    () => before.editGraphData({}),
     () => before.editGraphData({ definition: {} }),
     () => before.editGraphData({ definition: undefined }),
     () => before.editGraphData({ target: "missing", definition: { directed: true } }),
@@ -128,6 +128,7 @@ test("invalid graph creation, edits and data revisions fail atomically", () => {
     () => before.reviseData({ source: "nodes", id: "incomplete", values: [nodeValues[0]] }),
     () => before.reviseData({ source: "edges", id: "invalid", values: [{ ...edgeValues[0], weight: Infinity }] })
   ]) { assert.throws(operation); assert.equal(serializeProgram(before), snapshot); assert.equal(before.trace, trace); }
+  assertLeavesChartUnchanged(before, () => before.editGraphData({}), "an edit that states nothing changes nothing");
   assert.throws(() => base().createGraphData({ ...create, nodes: undefined }));
   const two = before.createGraphData({ ...create, id: "other" });
   const noCurrent = two._clone({ context: { ...two.context, currentResources: {} } });

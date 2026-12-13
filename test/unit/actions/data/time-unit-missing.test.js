@@ -67,7 +67,7 @@ test("editing null policy recomputes derived consumers and retains strict defaul
     .createTimeUnitData({ id: "buckets", field: "date", unit: "year", as: "bucket" })
     .createComputedData({ id: "copy", as: "copy", expression: { field: "bucket" } });
   assert.equal(Object.hasOwn(dataset(p).transform[0], "missing"), false);
-  assert.throws(() => p.editTimeUnitData({ target: "buckets", missing: "null" }), /recompute/);
+  assert.throws(() => p.editTimeUnitData({ target: "buckets", missing: "null", dependents: "reject" }), /recompute/);
   const next = p.editTimeUnitData({ target: "buckets", missing: "null", dependents: "recompute" });
   const id = next.materializationConfigs.data.computed.copy.current;
   assert.deepEqual(dataset(next, id).values.map(r => r.copy), [Date.UTC(2024, 0, 1), Date.UTC(2025, 0, 1)]);

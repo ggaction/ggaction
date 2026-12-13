@@ -68,7 +68,7 @@ test("scoped projection edits preserve siblings and reject every invalid patch a
   assert.equal(s.getState().program.children.right, child);
   assert.deepEqual(s.getState().program.children.left.graphicSpec, child.editProjection({ target: "map", translatePx: [10, 20] }).graphicSpec);
   const before = s.getState(), bytes = serializeProgram(before.program); let calls = 0;
-  for (const payload of [{}, { scalePx: 0 }, { scalePx: Infinity }, { translatePx: [1] }, { centerDeg: [0, 0] },
+  for (const payload of [{ scalePx: 0 }, { scalePx: Infinity }, { translatePx: [1] }, { centerDeg: [0, 0] },
     { rotateDeg: [0, 0] }, { type: "mercator" }, { fit: { width: 400, height: 300 } }, { zoom: 2 }, { get scalePx() { calls++; return 2; } }]) {
     assert.throws(() => s.dispatch({ ...move(payload), target: { childPath: ["left"], id: "map" } }));
   }

@@ -62,7 +62,7 @@ test("source revisions update flow diagnostics and each dependent layout once", 
 test("invalid flow changes and new cycles reject atomically without losing existing graph APIs", () => {
   const program = flow().layoutFlow({ id: "dag", method: "dag" }), snapshot = serializeProgram(program), trace = program.trace;
   for (const run of [
-    () => program.editFlowData({}), () => program.editFlowData({ definition: { value: undefined } }),
+    () => program.editFlowData({ definition: { value: undefined } }),
     () => program.editFlowData({ definition: { directed: false } }), () => program.editGraphData({ target: "flow", definition: { weight: "value" } }),
     () => program.layoutGraph({ id: "wrong", method: "dag" }), () => program.layoutFlow({ id: "wrong", method: "fixed" }),
     () => program.reviseData({ source: "links", id: "negative", values: links.map(row => ({ ...row, value: -1 })) }),
@@ -126,8 +126,9 @@ test("flow input-role edits are explicit and reject duplicate or undefined autho
     () => program.layoutFlow({ id: "layout", method: "dag" }),
     () => program.layoutFlow({ id: "extra", method: "dag", options: undefined }),
     () => program.editFlowData({ target: "flow", nodes: undefined }),
-    () => program.createFlowData(), () => program.layoutFlow(), () => program.editFlowData()
+    () => program.createFlowData(), () => program.layoutFlow()
   ];
+  assert.deepEqual(program.editFlowData().graphicSpec, program.graphicSpec, "an edit that states nothing changes nothing");
   for (const run of candidates) { assert.throws(run); assert.equal(serializeProgram(program), before); }
   const alternate = program.createData({ id: "newNodes", values, keyField: "id" })
     .createData({ id: "newLinks", values: links.map(row => ({ ...row, value: 2 })), keyField: "id" })

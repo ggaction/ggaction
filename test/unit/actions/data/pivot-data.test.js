@@ -128,10 +128,10 @@ test("pivot aliases follow typed column roles through encodings and reject remov
   assert.throws(() => absent.editPivotData({ target: "wide", columns: [{ value: "x", as: "x" }] }), /Cannot remove referenced/);
 });
 
-test("pivot edit requires dependent recomputation and lookup diamonds materialize once in order", () => {
+test("pivot edit recomputes dependents and lookup diamonds materialize once in order", () => {
   const p = pivot().createComputedData({ id: "left", source: "raw", as: "copy", expression: { field: "value" } })
     .createLookupData({ id: "joined", field: "group", lookup: { data: "wide", key: "group", fields: ["y"], as: ["total"] } });
-  assert.throws(() => p.editPivotData({ target: "wide", op: "count" }), /recompute/);
+  assert.throws(() => p.editPivotData({ target: "wide", op: "count", dependents: "reject" }), /recompute/);
   const edited = p.editPivotData({ target: "wide", op: "count", dependents: "recompute" });
   assert.deepEqual(current(edited, "joined", "lookup").values.map(r => r.total), [1, 1, 1, 1]);
   const next = p.reviseData({ source: "raw", id: "newRaw", values: rows.map(r => ({ ...r, value: r.value === null ? null : r.value + 1 })) });

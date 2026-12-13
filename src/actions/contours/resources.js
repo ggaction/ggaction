@@ -1,5 +1,5 @@
 import { closedAction } from "../../core/action.js";
-import { annotateError } from "../../core/diagnostics.js";
+import { annotateError, nothingStated } from "../../core/diagnostics.js";
 import { validateUserId } from "../../core/identifiers.js";
 import { ownRecord } from "../../core/ownData.js";
 import { CONTOUR_DENSITY_FIELDS } from "../../grammar/contour/input.js";
@@ -46,7 +46,7 @@ export const editContourData = /* @__PURE__ */ closedAction(
   { op: "editContourData", description: "Revise contour data and its consumers." }, ["target", "grid", "thresholds", "data", "definition"], function (args = {}) {
     const previous = resolveContourResource(this, args.target);
     const patch = Object.fromEntries(Object.entries(args).filter(([key]) => key !== "target"));
-    if (!Object.keys(patch).length || Object.values(patch).some(value => value === undefined)) throw new TypeError("Contour edits require a nonempty patch without undefined values.");
+    if (!Object.keys(patch).length || Object.values(patch).some(value => value === undefined)) throw nothingStated(new TypeError("Contour edits require a nonempty patch without undefined values."));
     const density = previous.options.source === "density";
     if (density ? Object.hasOwn(args, "grid") : Object.hasOwn(args, "data") || Object.hasOwn(args, "definition")) throw new TypeError("Contour edits must preserve their source kind; density grid belongs in definition.");
     if (Object.hasOwn(args, "definition")) {

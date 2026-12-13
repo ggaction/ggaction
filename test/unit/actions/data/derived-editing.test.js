@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { chart } from "../../../../src/index.js";
+import { assertLeavesChartUnchanged } from "../../../support/program-state.js";
 
 const rows = Object.freeze([
   Object.freeze({
@@ -50,7 +51,7 @@ function deepFreeze(value) {
   return Object.freeze(value);
 }
 
-test("edits a derived dependency closure only when recompute is explicit", () => {
+test("edits a derived dependency closure unless reject is explicit", () => {
   const before = chart()
     .createData({ id: "raw", values: [{ x: 1 }, { x: 2 }, { x: 3 }] })
     .createComputedData({
@@ -69,11 +70,16 @@ test("edits a derived dependency closure only when recompute is explicit", () =>
   assert.throws(
     () => before.editComputedData({
       target: "twice",
-      expression: multiply("x", 3)
+      expression: multiply("x", 3),
+      dependents: "reject"
     }),
     /average.*depends.*recompute/
   );
   assert.equal(JSON.stringify(before), snapshot);
+  assert.deepEqual(
+    before.editComputedData({ target: "twice", expression: multiply("x", 3) }).semanticSpec,
+    before.editComputedData({ target: "twice", expression: multiply("x", 3), dependents: "recompute" }).semanticSpec
+  );
 
   const after = before.editComputedData({
     target: "twice",
@@ -385,10 +391,8 @@ test("supports full definitions, lazy legacy ownership, weight removal, and stal
     () => weighted.editSummaryData({ target: "weighted", weight: undefined }),
     /cannot be undefined/
   );
-  assert.throws(
-    () => weighted.editSummaryData({ target: "weighted" }),
-    /at least one transform option/
-  );
+  assertLeavesChartUnchanged(weighted, () => weighted.editSummaryData({ target: "weighted" }),
+    "an edit that states nothing changes nothing");
 
   const withoutOwner = created._clone({
     materializationConfigs: Object.fromEntries(
@@ -529,7 +533,7 @@ test("shares the revision executor with Bin2D and replays an edited definition i
       aggregates: [{ op: "sum", field: "count", as: "count" }]
     });
   assert.throws(
-    () => binned.editBin2DData({ target: "cells", bins: 1 }),
+    () => binned.editBin2DData({ target: "cells", bins: 1, dependents: "reject" }),
     /total.*depends.*recompute/
   );
   const revisedBins = binned.editBin2DData({

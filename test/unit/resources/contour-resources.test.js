@@ -49,7 +49,7 @@ test("density contours retain all row keys and source revisions recompute their 
 test("density and inline edits preserve source kind and fail without changing data or traces", () => {
   const program = density(), before = serializeProgram(program), trace = program.trace;
   for (const run of [
-    () => program.editContourData({}), () => program.editContourData({ grid }),
+    () => program.editContourData({ grid }),
     () => program.editContourData({ definition: {} }), () => program.editContourData({ thresholds: undefined }),
     () => program.editContourData({ thresholds: [1, 0] }),
     () => program.reviseData({ source: "points", id: "bad", values: rows.map(row => ({ ...row, w: -1 })) }),

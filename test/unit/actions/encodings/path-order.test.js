@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { chart } from "../../../../src/ChartProgram.js";
+import { assertLeavesChartUnchanged } from "../../../support/program-state.js";
 
 const rows = Object.freeze([
   Object.freeze({ x: 2, y: 20, lower: 18, upper: 22, year: 2000, group: "A" }),
@@ -145,10 +146,7 @@ test("validates values, options, target inference, and compatibility atomically"
     () => base.encodePathOrder({ field: "year", unknown: true }),
     /Unknown encodePathOrder option/
   );
-  assert.throws(
-    () => base.removePathOrder(),
-    /has no path order encoding/
-  );
+  assertLeavesChartUnchanged(base, () => base.removePathOrder(), "removing a path order that is not there changes nothing");
   assert.deepEqual(base.semanticSpec.layers[0].encoding.group, {
     field: "group",
     fieldType: "nominal"

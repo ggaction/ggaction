@@ -1,3 +1,4 @@
+import { noChange, nothingStated } from "../../core/diagnostics.js";
 import { closedAction } from "../../core/action.js";
 import { validateUserId } from "../../core/identifiers.js";
 
@@ -116,7 +117,7 @@ function applyBin2DRevision(program, {
   owner,
   source,
   transform,
-  dependents = "reject"
+  dependents
 }) {
   return reviseDerivedData(program, {
     resolved: resolveDerivedDataOwner(program, owner, "bin2d"),
@@ -174,7 +175,7 @@ export const editBin2DData = /* @__PURE__ */ closedAction(
   }, EDIT_OPTIONS,
   function (args = {}) {
     if (!EDITABLE.some(option => Object.hasOwn(args, option))) {
-      throw new Error("editBin2DData requires at least one transform or source option.");
+      throw nothingStated(new Error("editBin2DData requires at least one transform or source option."));
     }
     const owner = resolveBin2DOwner(this, args.target);
     const previous = requireCurrentBin2D(this, owner, ownerConfig(this, owner));
@@ -195,7 +196,7 @@ export const editBin2DData = /* @__PURE__ */ closedAction(
         requestedBin2DTransform(previous.transform[0])
       )
     ) {
-      throw new Error("editBin2DData requires an actual transform or source change.");
+      throw noChange("editBin2DData requires an actual transform or source change.");
     }
     preflight(this, source, transform);
     return applyBin2DRevision(this, {

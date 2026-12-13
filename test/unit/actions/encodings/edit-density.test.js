@@ -6,6 +6,7 @@ import { createCarsDensityAreaValues } from
   "../../../charts/cars-density-area/reference-values.js";
 import { loadCars } from "../../../support/data.js";
 import { linearPathCommands } from "../../../support/path.js";
+import { assertLeavesChartUnchanged } from "../../../support/program-state.js";
 
 function densityProgram(id = "densities") {
   return chart()
@@ -195,7 +196,7 @@ test("retains a previous revision while another layer still consumes it", () => 
 
 test("validates selection and edits atomically", () => {
   const before = densityProgram();
-  assert.throws(() => before.editDensity({}), /at least one density option/);
+  assertLeavesChartUnchanged(before, () => before.editDensity({}), "an edit that states nothing changes nothing");
   assert.throws(
     () => before.editDensity({ target: "missing", bandwidth: 1 }),
     /Unknown density area target/

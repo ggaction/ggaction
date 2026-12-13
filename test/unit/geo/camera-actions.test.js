@@ -86,9 +86,11 @@ test("resize centers the old viewport and explicitly preserves or fits its scale
   assert.deepEqual(getProjectionView(fitted).viewport, { x: 0, y: 0, width: 800, height: 600 });
 });
 
-test("resize retains exact plot intent and requires explicit detachment for outer Canvas dimensions", () => {
+test("resize retains exact plot intent until an outer Canvas dimension replaces it", () => {
   const p = base().editCanvas({ plot: { width: 200, height: 100 }, margin: 20 }), before = serializeProgram(p);
-  assert.throws(() => p.navigateProjection({ operation: { type: "resize", canvas: { width: 600 }, scaling: "fit" } }), /plot/);
+  const outer = p.navigateProjection({ operation: { type: "resize", canvas: { width: 600 }, scaling: "fit" } });
+  assert.equal(outer.materializationConfigs.canvas.plot, undefined);
+  assert.equal(outer.graphicSpec.objects.canvas.properties.width, 600);
   assert.equal(serializeProgram(p), before);
   const resized = p.navigateProjection({ operation: { type: "resize", canvas: { plot: { width: 400, height: 200 } }, scaling: "fit" } });
   assert.deepEqual(getProjectionView(resized).viewport, { x: 20, y: 20, width: 400, height: 200 });

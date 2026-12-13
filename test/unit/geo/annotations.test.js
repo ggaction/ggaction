@@ -173,7 +173,8 @@ test("annotation input validation is descriptor-safe and rejects ambiguous or un
   const p = annotated(), before = serializeProgram(p); let reads = 0;
   const anchor = { type: "position", get position() { reads++; return [0, 0]; } };
   assert.throws(() => p.editGeoAnnotation({ anchor })); assert.equal(reads, 0);
-  for (const patch of [{}, { text: null }, { text: undefined }, { anchor: { type: "position", position: [0, 0], geometry: "x" } }, { anchor: { type: "feature", key: "x" } }, { anchor: { type: "position", position: [Infinity, 0] } }, { fontSize: -1 }, { clip: 1 }, { blend: "invalid" }, { inheritColor: true }, { encoding: {} }]) assert.throws(() => p.editGeoAnnotation(patch));
+  assert.deepEqual(p.editGeoAnnotation({}).graphicSpec, p.graphicSpec, "an edit that states nothing changes nothing");
+  for (const patch of [{ text: null }, { text: undefined }, { anchor: { type: "position", position: [0, 0], geometry: "x" } }, { anchor: { type: "feature", key: "x" } }, { anchor: { type: "position", position: [Infinity, 0] } }, { fontSize: -1 }, { clip: 1 }, { blend: "invalid" }, { inheritColor: true }, { encoding: {} }]) assert.throws(() => p.editGeoAnnotation(patch));
   assert.equal(serializeProgram(p), before);
   assert.throws(() => base().createGeoAnnotation({ text: "Missing" }));
   const world = p.createGeometryData({ id: "world", format: "geojson", coordinateKind: "planar", featureKey: "id", values: values(point("a", 0, 0)) });

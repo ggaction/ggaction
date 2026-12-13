@@ -14,7 +14,7 @@ import {
 } from "./shared.js";
 import { findLayer } from "../../selectors/layers.js";
 import { validatePathSeriesAppearance } from "../../grammar/pathSeries.js";
-import { assertEncodingSelectionCompatibility } from "../../materialization/selection/compatibility.js";
+import { assertEncodingReleasable } from "./shared.js";
 import { applyRequestedItemMissingPolicy } from
   "../../grammar/itemMissing.js";
 
@@ -40,7 +40,7 @@ const encodeStrokeWidth = /* @__PURE__ */ action(
       }
       validateRuleStrokeWidth(args.value);
       const { id, layer } = resolveTarget(this, args.target, FIXED_APPEARANCE_MARK_TYPES.encodeStrokeWidth, "stroked mark");
-      assertEncodingSelectionCompatibility(this, id, ["strokeWidth"]);
+      assertEncodingReleasable(this, id, ["strokeWidth"]);
       if (!APPEARANCE_MARK_TYPES.encodeStrokeWidth.includes(layer.mark.type)) {
         const config = { ...this.markConfigs[id] };
         const appearance = layer.mark.type === "bar" ? { ...config.barAppearance } : config;

@@ -4,6 +4,7 @@ import test from "node:test";
 import { chart } from "../../../../src/index.js";
 import { resolveStoredSelection } from
   "../../../../src/materialization/selection/state.js";
+import { assertLeavesChartUnchanged } from "../../../support/program-state.js";
 
 const rows = Object.freeze([
   Object.freeze({ category: "Beta", value: 3, group: "East" }),
@@ -218,10 +219,8 @@ test("rejects invalid targets, channels, assignments, and values atomically", ()
     () => base.orderCategories({ target: "bars", channel: "x", values: ["Alpha", "Alpha"] }),
     /must be unique/
   );
-  assert.throws(
-    () => base.removeCategoryOrder({ target: "bars", channel: "x" }),
-    /has no category order assignment/
-  );
+  assertLeavesChartUnchanged(base, () => base.removeCategoryOrder({ target: "bars", channel: "x" }),
+    "removing a category order that is not there changes nothing");
   assert.throws(
     () => base.orderCategories({ target: "bars", channel: "x", by: "category", unknown: true }),
     /Unknown orderCategories option/

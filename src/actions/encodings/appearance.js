@@ -1,3 +1,4 @@
+import { encodedProperty } from "./encodedProperty.js";
 import { validateGeoEncodingChannel } from "../../grammar/geo/encoding.js";
 import { validatePointShape } from "../../grammar/pointShapes.js";
 import { APPEARANCE_MARK_TYPES } from "../../core/vocabulary.js";
@@ -6,7 +7,7 @@ import { canMaterializeBar } from "../../materialization/marks/index.js";
 import { action } from "../../core/action.js";
 import { validatePathSeriesAppearance } from "../../grammar/pathSeries.js";
 import { validatePathGroupAppearance } from "../../materialization/marks/grouping.js";
-import { assertEncodingSelectionCompatibility } from "../../materialization/selection/compatibility.js";
+import { assertEncodingReleasable } from "./shared.js";
 import {
   readScaleField,
   validateOpacityValue
@@ -110,7 +111,7 @@ const encodeRadius = /* @__PURE__ */ action(
 
     const layer = findLayer(this, target);
     if (layer.encoding?.size !== undefined || layer.conditionals?.size !== undefined) {
-      throw new Error("encodeRadius cannot be combined with a size encoding.");
+      throw encodedProperty("encodeRadius cannot be combined with a size encoding.", layer, ["size"]);
     }
     const baseline = layer.conditionals?.pointRadius === undefined ? this : this.editSemantic({ property: `layer[${target}].conditionals.pointRadius`, remove: true });
     return baseline
@@ -278,7 +279,7 @@ const encodeOpacity = /* @__PURE__ */ action(
     );
     if (hasValue) {
       validateOpacityValue(args.value, "encodeOpacity");
-      assertEncodingSelectionCompatibility(this, target, ["opacity"]);
+      assertEncodingReleasable(this, target, ["opacity"]);
       const config = withoutConstantOpacity(this, target).markConfigs[target];
       const withoutLegend = this.guideConfigs.legend?.opacity?.target === target
         ? this.removeOpacityLegend()

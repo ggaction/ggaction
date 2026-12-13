@@ -90,7 +90,8 @@ test("geographic route edits preserve explicit identity and reject ambiguous or 
   assert.equal(get(q, "route-geometry").revision, 1);
   assert.equal(get(q, "route-geometry").result.identity.logicalId, identity.logicalId);
   assert.deepEqual(get(q, "route-geometry").result.identity.rowKeys, identity.rowKeys);
-  for (const run of [() => p.editGeoRouteData({}), () => p.editGeoRouteData({ coordinateKind: undefined }),
+  assert.deepEqual(p.editGeoRouteData({}).graphicSpec, p.graphicSpec, "an edit that states nothing changes nothing");
+  for (const run of [() => p.editGeoRouteData({ coordinateKind: undefined }),
     () => p.editGeoRouteData({ routes: "missing" }), () => p.editGeoRouteData({ coordinateKind: "geographic" }),
     () => p.createGeoRouteData({ id: "route-geometry", routes: "routes", coordinateKind: "planar" }),
     () => p.createGeoRouteData({ id: "missing-source", coordinateKind: "planar" }),

@@ -5,6 +5,7 @@ import { validateLegendGroupState } from "../../../grammar/legendGroups.js";
 import { validateOptionObject, validateNonNegativeFinite } from "../../../core/validation.js";
 import { PLOT_LEGEND_POSITIONS } from "../../../layout/legend.js";
 import { legendGroup } from "../../../materialization/legendGroups.js";
+import { annotateError } from "../../../core/diagnostics.js";
 
 const EDGES = LEGEND_POSITIONS;
 
@@ -64,10 +65,18 @@ export function prepareLegendGroup(program, args, target, { creation = false, co
   } else {
     const anchors = configs.map(config => ({ position: config.position,
       align: config.align, offset: config.offset }));
-    if (anchors.length > 1 && !anchors.every(anchor => sameAnchor(anchor, anchors[0]))) {
-      throw new Error("Legend blockLayout requires an explicit anchor when existing blocks disagree.");
+    const edge = anchor => anchor.position === anchors[0].position && anchor.align === anchors[0].align;
+    if (anchors.length > 1 && !anchors.every(edge)) {
+      throw annotateError(new Error(
+        "Legend blockLayout requires an explicit anchor when existing blocks disagree. " +
+        `The legend blocks of "${target}" sit at ${[...new Set(anchors.map(anchor => anchor.position))].join(" and ")}: pass position to say where the group goes.`
+      ), { code: "invalid-option", optionPath: "position", candidates: [...new Set(anchors.map(anchor => anchor.position))] });
     }
-    placement = anchors[0] ?? { position: "right", align: "center", offset: nativeDefaultOffset };
+    // Blocks on one edge differ only in how far out their kind sits by
+    // default: the group stands where a stated position would put it.
+    placement = anchors.length === 0 ? { position: "right", align: "center", offset: nativeDefaultOffset }
+      : anchors.every(anchor => sameAnchor(anchor, anchors[0])) ? anchors[0]
+        : { position: anchors[0].position, align: anchors[0].align, offset: nativeDefaultOffset };
   }
   if (placement.at !== undefined && args.alongOffset !== undefined) throw new Error("Free legend placement requires position before alongOffset.");
   if (placement.position !== undefined) {

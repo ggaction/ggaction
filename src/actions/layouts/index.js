@@ -1,3 +1,4 @@
+import { nothingStated } from "../../core/diagnostics.js";
 import { editCalendarLayout } from "../calendar/resources.js";
 import { closedAction } from "../../core/action.js";
 import { resolveLayoutResource } from "../../selectors/layouts.js";
@@ -9,7 +10,7 @@ import { readNativeGraphRouteUpdatePlan } from "../../resources/graphRoutes.js";
 const OPTIONS = ["target", "order", "options", "node"];
 function resolveEdit(program, args) {
   const previous = resolveLayoutResource(program, args.target);
-  if (Object.keys(args).every(key => key === "target")) throw new TypeError("Layout edits require a nonempty patch.");
+  if (Object.keys(args).every(key => key === "target")) throw nothingStated(new TypeError("Layout edits require a nonempty patch."));
   if (Object.values(args).some(value => value === undefined)) throw new TypeError("Layout edits cannot contain undefined; omission preserves intent.");
   if (Object.hasOwn(args, "node") && (previous.inputs[0].kind !== "graph" || Object.hasOwn(args, "order"))) throw new TypeError("Node movement requires a graph layout and no hierarchy order.");
   return previous;

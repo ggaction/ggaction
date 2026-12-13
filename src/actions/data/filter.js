@@ -21,7 +21,8 @@ import {
 import {
   deriveMarkFilteredRows,
   markFilterSelectors,
-  normalizeMarkFilterTransform
+  normalizeMarkFilterTransform,
+  restateMarkFilter
 } from "../../grammar/markFilter.js";
 import { resolveMarkFilterSelection, resolveMarkVisibilitySelection } from "../../materialization/selection/filter.js";
 import { synchronizeBoxFilter } from "../boxPlots/components.js";
@@ -317,14 +318,7 @@ export const filterMarks = /* @__PURE__ */ closedAction(
     if (previousSelector !== undefined && sameSelector(previousSelector, resolved.selector)) {
       return this;
     }
-    if (owner !== undefined && args.mode === undefined) {
-      throw new Error(
-        "Repeated filterMarks requires mode \"replace\" or \"compose\"."
-      );
-    }
-    const selectors = owner === undefined || args.mode === "replace"
-      ? [resolved.selector]
-      : [...owner.selectors, resolved.selector];
+    const selectors = restateMarkFilter(owner?.selectors, resolved.selector, args.mode);
     let next = owner === undefined
       ? this
       : removeActiveMarkFilter(this, layer, owner);

@@ -1,3 +1,4 @@
+import { nothingStated } from "../../core/diagnostics.js";
 import { normalizeGeoCapacity } from "../../grammar/geo/capacity.js";
 import { preflightGeoConsumers } from "./closure.js";
 import { getLayerScaleIds } from "../../materialization/marks/index.js";
@@ -34,7 +35,7 @@ function facade(mode, editing, name) {
   return closedAction({ op, description: `${editing ? "Edit" : "Create"} geographic ${mode} geometry through a shared projection.` },
     [editing ? "target" : "id", "coordinate", "capacity", ...(graticule ? ["stepDeg", "extentDeg", "precisionDeg"] : ["geometry", "interpolation", "routeHint", ...(mode === "point" ? ["radiusDeg"] : [])]), ...GEO_STYLE_FIELDS], function (args = {}) {
       if (Object.values(args).some(value => value === undefined)) throw new TypeError("Geographic mark options cannot be undefined.");
-      if (editing && !Object.keys(args).some(key => key !== "target")) throw new TypeError("Geographic mark edit requires a nonempty patch.");
+      if (editing && !Object.keys(args).some(key => key !== "target")) throw nothingStated(new TypeError("Geographic mark edit requires a nonempty patch."));
       const previous = editing ? resolveEligibleLayer(this, { target: args.target, predicate: layer => layer.mark.type === "geo" && layer.geoBinding.mode === mode, label: op }) : undefined;
       const id = previous?.id ?? resolveMarkId(this, args.id, { defaultId: graticule ? "graticule" : `geo-${mode}`, label: "Geographic mark id", markType: "geo", operation: op, predicate: layer => layer.mark.type === "geo" && layer.geoBinding.mode === mode });
       if (!editing) assertMarkAvailable(this, id);

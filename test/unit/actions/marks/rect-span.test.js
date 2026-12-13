@@ -102,7 +102,9 @@ test("constant Rect final items share membership and anchor semantics with text,
 test("Rect datum validation and incompatible endpoints fail immutably", () => {
   const p = span();
   const saved = JSON.stringify(p);
-  for (const options of [{ datum: NaN }, { datum: Infinity }, { datum: 1, field: "v" }, {},
+  // A request that states no field or datum keeps the one already encoded.
+  assert.equal(p.encodeX({}).semanticSpec.layers[0].encoding.x.datum, 2);
+  for (const options of [{ datum: NaN }, { datum: Infinity }, { datum: 1, field: "v" },
     { datum: 2, aggregate: "sum" }, { datum: "bad", fieldType: "temporal" }, { datum: {}, fieldType: "nominal" }]) {
     assert.throws(() => p.encodeX(options), undefined, JSON.stringify(options));
     assert.equal(JSON.stringify(p), saved);

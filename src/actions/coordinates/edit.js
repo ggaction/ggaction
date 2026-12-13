@@ -1,3 +1,4 @@
+import { nothingStated } from "../../core/diagnostics.js";
 import { assertProgramSingleY } from "../../materialization/frameState.js";
 import { validateUserId } from "../../core/identifiers.js";
 import { validateOptionObject } from "../../core/validation.js";
@@ -39,7 +40,7 @@ export function editNativeCoordinate(program, args = {}) {
   const hasAspect = Object.hasOwn(args, "aspect");
   const hasPolarFrame = Object.hasOwn(args, "polarFrame");
   if (!hasAspect && !hasPolarFrame) {
-    throw new Error("editCoordinate requires aspect or polarFrame changes.");
+    throw nothingStated(new Error("editCoordinate requires aspect or polarFrame changes."));
   }
   const aspect = hasAspect ? normalizeCoordinateAspect(args.aspect) : undefined;
   if (hasPolarFrame && coordinate.type !== "polar") {

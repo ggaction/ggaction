@@ -1,3 +1,4 @@
+import { nothingStated } from "../../../core/diagnostics.js";
 import { isGuideSpaceError } from "../../../materialization/guides/adoptedLayout.js";
 import { resolveSizeLegendLayout } from "../../../materialization/guides/legendSamples.js";
 import { conditionalLegendLayer } from "../../../materialization/legendEncodings.js";
@@ -709,7 +710,7 @@ function editLegendImplementation(args = {}, skipGroup = false, positionIntent =
     validateOptionObject(args, OPTIONS, "editLegend");
     const changes = Object.keys(args).filter(key => key !== "target" && key !== "channel");
     if (changes.length === 0) {
-      throw new Error("editLegend requires at least one change.");
+      throw nothingStated(new Error("editLegend requires at least one change."));
     }
     if (args.title !== undefined && args.title !== false && args.title !== "auto" && (
       typeof args.title !== "string" || args.title.length === 0
@@ -921,7 +922,7 @@ function editAllLegendBlocks(program, args) {
   const blocks = legendBlockDescriptors(program, target);
   if (!blocks.length) throw new Error('editLegend channel "all" requires an existing legend.');
   const {channel: _channel, target: _target, ...patch} = args;
-  if (!Object.keys(patch).length) throw new Error("editLegend requires at least one change.");
+  if (!Object.keys(patch).length) throw nothingStated(new Error("editLegend requires at least one change."));
   const placementKeys = ["position", "blockLayout", "at", "layout", "align", "offset", "alongOffset"];
   const placement = Object.fromEntries(Object.entries(patch).filter(([key]) => placementKeys.includes(key)));
   const appearance = Object.fromEntries(Object.entries(patch).filter(([key]) => !placementKeys.includes(key)));

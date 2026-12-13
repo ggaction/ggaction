@@ -1,3 +1,4 @@
+import { nothingStated } from "../../core/diagnostics.js";
 import { closedAction } from "../../core/action.js";
 import { ownArray, ownRecord } from "../../core/ownData.js";
 import { GEO_LIMITS } from "../../grammar/geo/input.js";
@@ -38,7 +39,7 @@ export const editGeoLODData = /* @__PURE__ */ closedAction(
   { op: "editGeoLODData", description: "Revise geographic detail levels and all dependent representations." },
   ["target", "levels", "zoom"], function (args = {}) {
     const previous = resolveGeometryResource(this, args.target, { method: "geo-lod" });
-    if (Object.keys(args).every(key => key === "target") || Object.values(args).some(value => value === undefined)) throw new TypeError("Geographic level edits require a nonempty patch without undefined values.");
+    if (Object.keys(args).every(key => key === "target") || Object.values(args).some(value => value === undefined)) throw nothingStated(new TypeError("Geographic level edits require a nonempty patch without undefined values."));
     const supplied = Object.hasOwn(args, "levels") ? levelsFor(this, args.levels) : {
       levels: previous.options.levels, geometries: previous.inputs.map(ref => resolveInputReference(this, ref)) };
     const resource = createGeoLODResource({ program: this, id: previous.id, revision: previous.revision + 1,

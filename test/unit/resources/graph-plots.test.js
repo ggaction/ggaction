@@ -88,7 +88,7 @@ test("plot edits and Canvas reflow preserve the stored solver result", () => {
 test("scalar label and style failures preflight without mutating trace or state", () => {
   const p = base(), snapshot = serializeProgram(p), trace = p.trace;
   for (const run of [
-    () => p.editGraphPlot({}), () => p.editGraphPlot({ labels: { field: "missing" } }),
+    () => p.editGraphPlot({ labels: { field: "missing" } }),
     () => p.editGraphPlot({ labels: { offset: [0] } }), () => p.editGraphPlot({ nodes: { radius: -1 } }),
     () => p.editGraphPlot({ nodes: { overrides: [{ key: "missing" }] } }),
     () => p.editGraphPlot({ nodes: { overrides: [{ key: "a" }, { key: "a" }] } }),

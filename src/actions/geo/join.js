@@ -1,5 +1,5 @@
 import { closedAction } from "../../core/action.js";
-import { annotateError } from "../../core/diagnostics.js";
+import { annotateError, nothingStated } from "../../core/diagnostics.js";
 import { validateUserId } from "../../core/identifiers.js";
 import { createGeoJoinResource } from "../../materialization/geo/joinResource.js";
 import { resolveGeometryResource } from "../../selectors/geometry.js";
@@ -22,7 +22,7 @@ export const editGeoJoinData = /* @__PURE__ */ closedAction(
   { op: "editGeoJoinData", description: "Revise a geometry-table join and its dependent geographic consumers." },
   ["target", "geometry", "data", "geometryKey", "dataKey"], function (args = {}) {
     const previous = resolveGeometryResource(this, args.target, { method: "geo-join" });
-    if (Object.keys(args).every(key => key === "target") || Object.values(args).some(value => value === undefined)) throw new TypeError("Geographic join edits require a nonempty patch without undefined values.");
+    if (Object.keys(args).every(key => key === "target") || Object.values(args).some(value => value === undefined)) throw nothingStated(new TypeError("Geographic join edits require a nonempty patch without undefined values."));
     const { target, geometry, data, ...patch } = args, { method, ...definition } = previous.options;
     const resource = createGeoJoinResource({ id: previous.id, revision: previous.revision + 1, definition: { ...definition, ...patch },
       geometry: geometry === undefined ? resolveInputReference(this, previous.inputs[0]) : resolveGeometryResource(this, geometry),

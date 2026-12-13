@@ -52,7 +52,8 @@ test("TopoJSON stores the inferred object and switching an object allocates new 
 
 test("geometry errors remain atomic across identity policy, syntax, budgets and incompatible resource kinds", () => {
   const base = create(values("a"), { featureKey: "id" }), serialized = serializeProgram(base);
-  for (const patch of [{}, { values: undefined }, { featureKey: "other" }, { values: values("a", "a") },
+  assert.deepEqual(base.editGeometryData({}).graphicSpec, base.graphicSpec, "an edit that states nothing changes nothing");
+  for (const patch of [{ values: undefined }, { featureKey: "other" }, { values: values("a", "a") },
     { values: { type: "Point", coordinates: [0, 0] } }, { coordinateKind: "unknown" }, { limits: { maxFeatures: 0 } },
     { values: { type: "Feature", id: "a", properties: {}, geometry: { type: "Polygon", coordinates: [[[0, 0], [1, 0], [1, 1]]] } } }]) {
     assert.throws(() => base.editGeometryData(patch)); assert.equal(serializeProgram(base), serialized);

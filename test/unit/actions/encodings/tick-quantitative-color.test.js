@@ -67,7 +67,9 @@ test('temporal Tick color retains raw dates and uses the shared color legend',()
 });
 test('Tick color and stroke assignments reject ambiguous paint atomically',()=>{
  const p=position(base()).encodeColor(options),before=serializeProgram(p),s=position(base()).encodeStroke(options),strokeBefore=serializeProgram(s);
- for(const update of [()=>p.encodeStroke({value:'green'}),()=>p.encodeStroke(options),()=>p.editTickMark({stroke:'green'})])assert.throws(update,/Tick color and stroke cannot coexist/);
+ assert.throws(()=>p.encodeStroke(options),/Tick color and stroke cannot coexist/);
+ // A constant stroke is the later statement about the tick's colour.
+ for(const update of [()=>p.encodeStroke({value:'green'}),()=>p.editTickMark({stroke:'green'})]){const q=update();assert.equal(q.semanticSpec.layers[0].encoding.color,undefined);assert.deepEqual([...new Set(q.graphicSpec.objects[q.semanticSpec.layers[0].id].items.map(item=>item.properties.stroke))],['green']);}
  assert.throws(()=>s.encodeColor(options),/Tick color and stroke cannot coexist/);
  assert.equal(serializeProgram(p),before);assert.equal(serializeProgram(s),strokeBefore);
  const withLegend=p.createLegend({values:[40,60,80]}),removed=withLegend.removeEncoding({channel:'color'});
