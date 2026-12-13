@@ -270,6 +270,7 @@
   "facetGrid": "/reference/actions/charts-data/#facetgrid",
   "repeatCharts": "/reference/actions/charts-data/#repeatcharts",
   "editFacetSource": "/reference/actions/charts-data/#editfacetsource",
+  "removeFacet": "/reference/actions/charts-data/#removefacet",
   "editFacetHeaders": "/reference/actions/charts-data/#editfacetheaders",
   "editFacetScales": "/reference/actions/charts-data/#editfacetscales",
   "editFacetGuides": "/reference/actions/charts-data/#editfacetguides",

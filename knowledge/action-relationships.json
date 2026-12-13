@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "source": "generated lifecycle smoke corpus plus selection lifecycle",
-  "actionCount": 384,
+  "actionCount": 385,
   "relationships": [
     {
       "name": "createCanvas",
@@ -1370,7 +1370,15 @@
       "name": "removeTitle",
       "wraps": [
         "editSemantic",
-        "editGraphics"
+        "editGraphics",
+        "editXAxisLine",
+        "editXAxisTicks",
+        "editXAxisLabels",
+        "editXAxisTitle",
+        "editYAxisLine",
+        "editYAxisTicks",
+        "editYAxisLabels",
+        "editYAxisTitle"
       ]
     },
     {
@@ -1801,6 +1809,7 @@
     {
       "name": "facet",
       "wraps": [
+        "editCanvas",
         "filterData",
         "editXAxisLine",
         "editXAxisTicks",
@@ -1809,13 +1818,15 @@
         "editYAxisLine",
         "editYAxisTicks",
         "editYAxisLabels",
-        "editYAxisTitle"
+        "editYAxisTitle",
+        "editFacetSource"
       ]
     },
     {
       "name": "facetGrid",
       "wraps": [
-        "removeTitle",
+        "editCanvas",
+        "editFacetSource",
         "filterData",
         "editGraphics"
       ]
@@ -1823,21 +1834,42 @@
     {
       "name": "repeatCharts",
       "wraps": [
-        "removeTitle",
+        "editCanvas",
+        "editFacetSource",
         "encodeX"
       ]
     },
     {
       "name": "editFacetSource",
       "wraps": [
+        "editGraphics",
+        "editXAxisLine",
+        "editXAxisTicks",
+        "editXAxisLabels",
+        "editXAxisTitle",
+        "editYAxisLine",
+        "editYAxisTicks",
+        "editYAxisLabels",
+        "editYAxisTitle",
+        "editCanvas",
+        "facet",
+        "createTitle",
         "facetGrid",
         "removeTitle",
-        "createTitle"
+        "repeatCharts"
+      ]
+    },
+    {
+      "name": "removeFacet",
+      "wraps": [
+        "editCanvas"
       ]
     },
     {
       "name": "editFacetHeaders",
-      "wraps": []
+      "wraps": [
+        "editFacetSource"
+      ]
     },
     {
       "name": "editFacetScales",
@@ -1855,6 +1887,7 @@
         "editYAxisTicks",
         "editYAxisLabels",
         "editYAxisTitle",
+        "editGraphics",
         "removeTitle"
       ]
     },

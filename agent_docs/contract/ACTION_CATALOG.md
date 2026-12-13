@@ -279,6 +279,7 @@ Contract conventions live in [`README.md`](README.md); shared formal notation li
 | user-facing | [`facetGrid`](current/COMPOSITION.md#facetgrid) | composition | Mutable resource | Complete | ✅ / ✅ / ✅ |
 | user-facing | [`repeatCharts`](current/COMPOSITION.md#repeatcharts) | composition | Mutable resource | Complete | ✅ / ✅ / ✅ |
 | user-facing | [`editFacetSource`](current/COMPOSITION.md#editfacetsource) | composition | Mutable resource | Complete | ✅ / ✅ / ✅ |
+| user-facing | [`removeFacet`](current/COMPOSITION.md#removefacet) | composition | Mutable resource | Complete | ✅ / ✅ / ✅ |
 | user-facing | [`editFacetHeaders`](current/COMPOSITION.md#editFacetHeaders) | composition | Mutable resource | Complete | ✅ / ✅ / ✅ |
 | user-facing | [`editFacetScales`](current/COMPOSITION.md#editfacetscales) | composition | Mutable resource | Complete | ✅ / ✅ / ✅ |
 | user-facing | [`editFacetGuides`](current/COMPOSITION.md#editfacetguides) | composition | Mutable resource | Complete | ✅ / ✅ / ✅ |
