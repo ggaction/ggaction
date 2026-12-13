@@ -64,6 +64,21 @@ program.createGuides({
 | `grid` | `createGrid` options or `false` | automatic horizontal grid |
 | `legend` | `createLegend` options or `false` | automatic |
 
+An omitted branch adds only what the chart does not show, the same way for
+every kind of guide: each missing axis (x, y, theta, radius), each missing grid
+direction, and each mark's missing legend. Guides that are shown stay as they
+are, with their edits. So after `removeXAxis()`, `removeGrid()` or
+`removeLegend()`, a plain `createGuides()` brings that guide back and touches
+nothing else. A legend removed with `removeLegend({ suppress: true })` stays
+removed. When nothing is missing, the program is returned unchanged.
+
+Create actions follow the same default: omitting `guides`, or passing
+`guides: {}`, draws the guides that apply to the marks, box plots included,
+and `guides: false` draws none. Every field encoding on a channel that has a
+legend (color, stroke, a point's shape, a line's dash, size, opacity, stroke
+width) gets a legend whenever guides are on, whatever the mark, and whether
+the field was given at creation or added later with an encoder.
+
 `false` explicitly skips that guide:
 
 <!-- snippet-context:start -->

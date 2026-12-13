@@ -717,10 +717,14 @@ config normalization과 rematerialization을 공유한다. Evidence:
   아니므로 포함하지 않는다.
 - Lifecycle: aggregate create-only다. 생성 뒤 변경과 제거는 axis, grid와 legend child action이 소유한다.
   Generic `editGuides`는 의도적으로 없으며 aggregate에 별도 edit gap은 없다.
-- 인자 없이 자동 추론할 때 이미 저장된 axis, grid 또는 legend collection은 보존하고 아직 없는 applicable
-  collection만 생성한다. 따라서 high-level chart facade가 기본 axis/grid를 만든 뒤 새 appearance encoding을
-  추가하고 `createGuides()`를 호출하면 기존 guide를 다시 만들지 않고 새 legend만 생성한다. 명시적으로
-  전달한 branch object는 direct child의 create 계약을 따른다.
+- 생략한 branch의 자동 추론은 guide 종류와 관계없이 한 규칙을 따른다: chart가 보이지 않는 applicable guide를
+  하나씩 만든다(axis는 channel별 x/y/theta/radius, grid는 방향별, legend는 mark별). 이미 있는 guide는 그대로
+  두며 다시 만들거나 옵션을 바꾸지 않는다. 그래서 제거된 axis, grid, legend는 모두 인자 없는 `createGuides()`로
+  돌아오고(예: `removeXAxis()` 뒤 x axis만 다시 생기고 y axis와 그 편집은 유지), facade가 만든 guide 뒤에 새
+  appearance encoding을 추가하면 새 legend만 생긴다. `removeLegend({ suppress: true })`로 제거한 legend는
+  suppression이 기억하므로 돌아오지 않는다. 다른 mark의 legend가 slot을 차지해 한 mark의 legend를 만들 수
+  없으면 그 mark는 건너뛰고 나머지를 만든다. 아무것도 없을 때 결과는 입력 program과 같다. 명시적으로 전달한
+  branch object는 direct child의 create 계약을 따른다.
 - 명시한 collection branch와 `createAxes`/leaf 같은 direct child 호출은 singular guide lifecycle([`../README.md`](../README.md))의
   create 규칙을 따른다: 이미 있는 guide는 같은 binding이면 요청이 새로 말하는 것만 고치고, 없는 것은 만든다. Chart facade의
   component 단위 missing-only 보완과 호환성 검사는
@@ -742,6 +746,9 @@ config normalization과 rematerialization을 공유한다. Evidence:
 - `axes`, `grid`, `legend`
   - ✅ Covered: omission/applicability inference, `{}` explicit selection, nested options, `false` opt-out.
   - ✅ Covered: automatic progressive creation preserves stored collections and creates a newly applicable missing collection.
+  - ✅ Covered: each removed axis channel, grid direction and legend comes back alone for Cartesian, Polar and
+    distribution kinds; shown guides keep their edits; a suppressed legend stays removed; nothing missing leaves
+    the chart unchanged. Evidence: `test/unit/actions/guides/create-guides-restores-missing.test.js`.
   - ✅ Covered: theta-only arc의 theta axis/grid + color legend, radial guide absence.
   - ✅ Covered: unsupported/non-object values, no selected guide and ambiguous child errors.
   - ✅ Covered: all-three selection, nested forwarding and child order are executable; leaf actions own exhaustive
