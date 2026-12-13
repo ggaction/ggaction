@@ -40,8 +40,6 @@ const MARKS = [
 
 for (const [name, create, discrete] of MARKS) {
   for (const [channel, method] of [["x", "encodeX"], ["y", "encodeY"]]) {
-    // A line reads its y against its x, so its x is said first.
-    if (name === "line" && channel === "y") continue;
     test(`a field of text is a category on a ${name} mark's ${channel}`, () => {
       const encoded = create(base())[method]({ field: "region" });
       assert.equal(layer(encoded, "main").encoding[channel].fieldType, "nominal");
@@ -49,6 +47,16 @@ for (const [name, create, discrete] of MARKS) {
     });
   }
 }
+
+test("a line's categories may be said on y before its measure on x", () => {
+  const line = () => base().createLineMark({ id: "main" });
+  const yFirst = line().encodeY({ field: "region" }).encodeX({ field: "sales" });
+  const xFirst = line().encodeX({ field: "sales" }).encodeY({ field: "region" });
+  assert.deepEqual(yFirst.graphicSpec.objects.main.items.map(item => item.properties.commands),
+    xFirst.graphicSpec.objects.main.items.map(item => item.properties.commands));
+  assert.throws(() => line().encodeX({ field: "step", fieldType: "temporal" }).encodeY({ field: "region" }),
+    /Line y encoding of a nominal field requires a quantitative encoding on the other axis, or an aggregate\./);
+});
 
 test("a field of numbers is still a measure, and a stated type still decides", () => {
   const numbers = base().createPointMark({ id: "main" }).encodeX({ field: "price" });

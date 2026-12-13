@@ -112,3 +112,19 @@ test("an invalid constant is still refused and leaves the encoding", () => {
   assert.throws(() => encoded.editPointMark({ fill: "#0f766e", opacity: 2 }), /from 0 to 1/);
   assert.equal(layer(encoded, "main").encoding.color.field, "channel");
 });
+
+test("a box fill said after a color field replaces the encoding", () => {
+  const rows = ["North", "South", "East"].flatMap((region, r) =>
+    [3, 5, 8, 13, 21].map(value => ({ region, value: value + r })));
+  const box = chart().createCanvas({ width: 480, height: 320 }).createData({ id: "rows", values: rows })
+    .createBoxPlot({ id: "box", x: { field: "region", fieldType: "nominal" }, y: { field: "value" } });
+  const colored = box.encodeColor({ target: "box", field: "region" });
+  assert.ok(new Set(colored.graphicSpec.objects.box.items.map(item => item.properties.fill)).size > 1);
+  const constant = colored.editBoxPlot({ target: "box", box: { fill: "#0f766e" } });
+  assert.deepEqual([...new Set(constant.graphicSpec.objects.box.items.map(item => item.properties.fill))], ["#0f766e"]);
+  assert.equal(constant.semanticSpec.layers.find(layer => layer.id === "box").encoding.color, undefined);
+  assert.deepEqual(
+    constant.graphicSpec.objects.box.items.map(item => item.properties.fill),
+    box.editBoxPlot({ target: "box", box: { fill: "#0f766e" } }).graphicSpec.objects.box.items.map(item => item.properties.fill)
+  );
+});

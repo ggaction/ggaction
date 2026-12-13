@@ -1,5 +1,6 @@
 import { editBeneathMarkFilters } from "../data/markFilterScope.js";
 import { closedAction } from "../../core/action.js";
+import { encodedProperty } from "../encodings/encodedProperty.js";
 import { isPlainObject } from "../../core/immutable.js";
 import { validateUserId } from "../../core/identifiers.js";
 import { BOX_FIELDS, deriveBoxData, normalizeBoxTransform, normalizeBoxSummary } from
@@ -263,8 +264,11 @@ export const editBoxPlot = /* @__PURE__ */ closedAction(
     const boxStyleDetails = requestedRectStyleDetails(box, "Box body");
     const medianStyleDetails = requestedStrokeDetails(median, "Box median");
     if (Object.hasOwn(boxPatch, "fill") && owner.encoding?.color !== undefined) {
-      throw new Error(
-        "editBoxPlot box.fill cannot be combined with a color encoding."
+      // The later statement decides: the shared recovery releases the
+      // encoding and says this request again.
+      throw encodedProperty(
+        "editBoxPlot box.fill cannot be combined with a color encoding. Use encodeColor with value to replace it.",
+        owner, ["color"]
       );
     }
 
