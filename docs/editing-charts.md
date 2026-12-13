@@ -182,6 +182,8 @@ try {
 | `selection-grain` | A selection names a field the drawn marks do not keep | Filter the data instead of the marks |
 | `composition` | A unit call on a composition of different charts | The same call with `target: { childPath: [...] }` |
 | `guide-space` | Strict layout, or a Canvas too small for its guides | A larger Canvas, or the default layout |
+| `outside-domain` | A reference value beyond a fixed scale domain | A value inside the domain, or `editScale({ id, domain })` first |
+| `channel` | `orderCategories` named a channel without categories | Omit `channel`, or use one from `candidates` |
 
 To check a call before appending it, use
 [`describeAction`](./inspection.md#preflight-an-action) with `execute: true`.

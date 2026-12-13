@@ -84,7 +84,7 @@ function eligibleSource(program, layer, requestedData) {
   return encodings.x !== undefined && encodings.y !== undefined;
 }
 
-function resolveTextInheritance(program, args) {
+function resolveTextInheritance(program, args, { anyData = false } = {}) {
   if (Object.hasOwn(args, "source")) {
     if (Object.hasOwn(args, "data")) {
       throw new Error("createTextMark source and data are mutually exclusive.");
@@ -96,7 +96,7 @@ function resolveTextInheritance(program, args) {
     }));
   }
   if (Object.hasOwn(args, "data")) return undefined;
-  const requestedData = program.context.currentData;
+  const requestedData = anyData ? undefined : program.context.currentData;
   const candidates = program.semanticSpec.layers.filter(layer =>
     eligibleSource(program, layer, requestedData)
   );
@@ -369,7 +369,10 @@ const createMarkLabels = /* @__PURE__ */ action(
   },
   function (args = {}) {
     validateMarkOptions(args, LABEL_OPTIONS, "createMarkLabels");
-    const inherited = resolveTextInheritance(this, args);
+    // Labels always attach to a mark: when no mark reads the data in view
+    // (a dataset was added since), they attach to the chart's mark.
+    const inherited = resolveTextInheritance(this, args) ??
+      (Object.hasOwn(args, "data") ? undefined : resolveTextInheritance(this, args, { anyData: true }));
     if (inherited === undefined) {
       throw new Error("createMarkLabels requires an eligible source mark; provide source explicitly.");
     }

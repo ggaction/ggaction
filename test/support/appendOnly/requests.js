@@ -156,6 +156,18 @@ export const REQUESTS = Object.freeze([
     holds: program => items(program, "labels").length > 0
   },
   {
+    // A histogram bar stands for a bin of rows, not for one country.
+    name: "keepSome", kinds: Object.keys(CHART_KINDS).filter(kind => kind !== "histogram"),
+    run: program => program.filterMarks({ field: "country", op: "oneOf", values: ["JP", "KR", "US", "DE"] }),
+    holds: program => program.markConfigs[MARK]?.markFilter !== undefined &&
+      !JSON.stringify(items(program, MARK).map(item => item.id)).includes("FR")
+  },
+  {
+    name: "highlight", kinds: Object.keys(CHART_KINDS).filter(kind => kind !== "histogram"),
+    run: program => program.highlightMarks({ id: "focus", select: { field: "country", op: "eq", value: "KR" }, color: "#dc2626" }),
+    holds: program => program.materializationConfigs.highlights?.focus !== undefined && paints(program).includes("#dc2626")
+  },
+  {
     name: "theme", replaces: ["background", "xLabels", "yLabels", "grid"],
     run: program => program.applyTheme({ theme: "dark" }),
     holds: program => program.materializationConfigs.theme !== undefined

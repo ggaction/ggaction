@@ -981,7 +981,11 @@ encodeX2(options: RulePositionAssignment | AreaSecondaryXAssignment): ChartProgr
 - Signature: `orderCategories({ target?, channel?, values } | { target?, channel?, by, direction? })`.
 - `channel`: nominal/ordinal Cartesian `"x" | "y"` 또는 Polar `"theta"` (Arc/Point/Line). Temporal/quantitative position과 appearance channel은
   지원하지 않는다. 생략하면 target mark의 범주형 position이 하나일 때 그 channel을 쓴다. 둘 이상이면
-  (예: 양 축이 범주형인 heatmap) 후보를 나열하며 거부한다.
+  (예: 양 축이 범주형인 heatmap) 후보를 나열하며 거부한다. 명시한 `channel`에 범주가 없고 같은 mark의 다른
+  position에 있으면 `Unknown categorical position mark target "<id>" on channel "x". Its categories are on y: omit channel or
+  pass channel: "y".`로
+  거부하며 details의 `candidates`가 그 channel들이다. 한 plot의 member layer들(box와 outlier 등)은 각자 읽는
+  dataset이 달라도 같은 order를 공유한다.
 - `target`: explicit compatible mark ID. 생략하면 current compatible mark, 아니면 unique compatible mark만
   추론하며 ambiguity는 explicit ID를 요구한다.
 - `values`: non-empty unique observed category list. 빠진 observed category는 source first appearance 순서로

@@ -1,13 +1,14 @@
 import { requireStatisticalSource, statisticalRows, resolveBoundPopulation } from "../../materialization/statisticalPopulation.js";
 import { isSourceOwnedText } from "../../grammar/text.js";
 import { action, closedAction } from "../../core/action.js";
+import { annotateError } from "../../core/diagnostics.js";
 import { validateUserId } from "../../core/identifiers.js";
 
 import { findCoordinate } from "../../selectors/coordinates.js";
 import {
   findDataset,
   hasDataset,
-  hasDatasetOwner
+  hasDatasetOwner, unfilteredMarkDataset
 } from "../../selectors/datasets.js";
 import { findLayer, resolveEligibleLayer } from "../../selectors/layers.js";
 import { requireDerivedDataset } from "../data/shared.js";
@@ -80,7 +81,10 @@ function resolveLiteralBinding(program, args, axis, operation, band) {
   });
   const encoding = source.encoding[axis];
   return {
-    data: source.data,
+    // A reference belongs to the mark, not to the items a final-item filter
+    // currently leaves visible: it reads the same rows whether the filter was
+    // added before or after it, and never pins the filter's derived dataset.
+    data: unfilteredMarkDataset(program, source).id,
     coordinate: source.coordinate,
     scale: encoding.scale,
     fieldType: encoding.fieldType,
@@ -131,6 +135,20 @@ function createLiteralReference(program, args, band) {
       `(${listed}${categories.length > 8 ? ", …" : ""}). Use one of its categories, or ` +
       `space: "plot" with a position in [0, 1] to place the reference independently of the categories.`
     );
+  }
+  // A domain fixed by the author or by the statistic (a cumulative probability)
+  // is not widened by a reference; a value beyond it would be drawn off the plot.
+  const fixed = binding.plot || categories !== undefined ? undefined
+    : program.semanticSpec.scales.find(candidate => candidate.id === scale)?.domain;
+  if (Array.isArray(fixed) && fixed.length === 2 && fixed.every(Number.isFinite)) {
+    const outside = values.find(value =>
+      typeof value === "number" && (value < Math.min(...fixed) || value > Math.max(...fixed)));
+    if (outside !== undefined) {
+      throw annotateError(new Error(
+        `${operation} ${axis} value ${outside} is outside the fixed domain [${fixed.join(", ")}] of scale "${scale}". ` +
+        `Use a value inside it, or widen the domain first with editScale({ id: "${scale}", domain }).`
+      ), { code: "invalid-option", reason: "outside-domain", use: "editScale" });
+    }
   }
   const style = Object.fromEntries(
     styleOptions

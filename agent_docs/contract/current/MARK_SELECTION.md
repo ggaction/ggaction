@@ -113,6 +113,11 @@ type MarkSelector =
   보존하고 `${target}FilteredData2`, `3`, …의 첫 빈 revision ID를 사용한다. Snapshot이 바뀌어도 logical owner가
   사용하는 이름은 빈 ID가 아니다. 가시성 필터에도 같은 규칙이 적용된다.
   근거는 `test/unit/actions/data/generated-dataset-ids.test.js`에 있다.
+- Plot members: filter는 완전한 item을 남긴다. Box plot의 whisker·cap·median·outlier와 마찬가지로 endpoint
+  plot의 stem(lollipop), start와 connector(dumbbell)는 owner의 filtered dataset으로 함께 rebind되고
+  `removeMarkFilter`에서 unfiltered dataset으로 돌아간다. 머리 없는 stem이 남지 않으며, category order와
+  filter는 어느 순서로 적용해도 같은 domain이 된다.
+  Evidence: `test/unit/actions/data/mark-filter-companions.test.js`.
 - Later edits beneath a filter: mark filter는 이후의 무관한 편집을 막지 않는다. (1) 필터 아래의 upstream
   data revision(`editFilteredData({ dependents: "recompute" })` 등)은 revised source에서 mark를 먼저 다시
   materialize한 뒤 같은 selector recipe를 다시 적용한다. Box plot의 outlier companion은 revision 뒤

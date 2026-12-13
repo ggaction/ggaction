@@ -45,5 +45,8 @@ export function editBeneathMarkFilters(program, ownerId, operation, apply) {
   const released = releaseMarkFilters(program, ownerId);
   if (released.filters.length === 0) return undefined;
   const edited = apply(released.program);
-  return replayMarkFilters(edited, released.filters, operation)._withContext(edited.context);
+  const replayed = replayMarkFilters(edited, released.filters, operation);
+  // The edit decides the current mark; the data in view is the filtered data
+  // again, as it was before the edit.
+  return replayed._withContext({ ...edited.context, currentData: replayed.context.currentData });
 }

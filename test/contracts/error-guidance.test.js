@@ -93,3 +93,14 @@ test("an executed description reports what the call would do", () => {
   assert.equal(unknown.checks.find(check => check.name === "execution").status, "not_run");
   assert.throws(() => describeAction(program, { action: "editTitle", execute: "yes" }), /execute must be a boolean/);
 });
+
+test("a category order on the wrong channel names the channel that has the categories", () => {
+  const horizontal = chart().createCanvas()
+    .createData({ values: [{ group: "A", value: 3 }, { group: "B", value: 5 }] })
+    .createBarPlot({ id: "main", y: "group", x: { field: "value", aggregate: "sum" } });
+  let failure;
+  try { horizontal.orderCategories({ target: "main", channel: "x", by: { field: "value", aggregate: "sum" }, direction: "descending" }); } catch (error) { failure = error; }
+  assert.match(failure.message, /target "main" on channel "x"\. Its categories are on y: omit channel or pass channel: "y"\./);
+  assert.deepEqual(getErrorDetails(failure).candidates, ["y"]);
+  assert.equal(horizontal.orderCategories({ by: { field: "value", aggregate: "sum" }, direction: "descending" }).semanticSpec.layers[0].encoding.y.categoryOrder.direction, "descending");
+});

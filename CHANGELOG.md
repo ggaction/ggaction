@@ -21,11 +21,16 @@ This release makes a chart editable by appending one call: the call does not dep
 - A stored tick sample, category order, mark filter or reference line no longer makes an unrelated later edit fail. Listed tick, label and grid values and listed category orders are checked when authored; afterwards values the data no longer covers are skipped and return when the data brings them back.
 - `orderCategories` infers its channel when the mark has one categorical position, summarizes the rows behind dot, lollipop, box, violin and ECDF plots, and accepts `aggregate: "median"`.
 - A font-size edit scales a stored line height it would outgrow instead of failing.
+- `filterMarks` on a lollipop or dumbbell plot filters the stem, start and connector with the endpoint, and a category order and a mark filter combine in either sequence on endpoint and box plots.
+- A reference line added to a filtered plot no longer blocks a later plot edit (`Dataset "…" already exists`).
+- `createMarkLabels()` attaches to the chart's mark after a dataset was added, and after a filtered plot's statistic changed.
 - `editBoxPlot` keeps an earlier category order and paint given through `encodeColor` or `encodeOpacity` when it changes the measure, and no longer fails on an axis that shows labels without ticks.
 
 ### Errors and inspection
 
-- `getErrorDetails(error)` adds `action` (the action you called), `reason` and, when known, `use` (the action to call instead) and `candidates`. Reasons: `duplicate-resource`, `missing-resource`, `mark-type`, `encoded-property`, `discrete-axis`, `selection-grain`, `composition`, `facet-header-space`, `guide-space`.
+- `getErrorDetails(error)` adds `action` (the action you called), `reason` and, when known, `use` (the action to call instead) and `candidates`. Reasons: `duplicate-resource`, `missing-resource`, `mark-type`, `encoded-property`, `discrete-axis`, `selection-grain`, `composition`, `facet-header-space`, `guide-space`, `outside-domain`, `channel`.
+- A reference line beyond a fixed scale domain (set with `editScale`, or the 0–1 share of an ECDF) is refused with the domain and the way out instead of being drawn off the plot or reported as missing guide space.
+- `orderCategories` with a `channel` that has no categories names the channel that has them.
 - A target of another mark type, an unknown scale, a tick count on a category axis and a selection on a field the marks do not keep each say what the chart has and what to call.
 - `describeAction(program, { action, options, execute: true })` runs the call on the immutable program and reports the failure a static check cannot see.
 

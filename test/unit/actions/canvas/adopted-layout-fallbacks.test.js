@@ -116,8 +116,13 @@ test("an axis title longer than its axis wraps to the Canvas", () => {
 test("a mark far outside the plot does not take the plot's room", () => {
   const source = chart().createCanvas({ width: 520, height: 340, responsive: {} }).createData({ values: rows })
     .createECDFPlot({ field: "sales" });
-  // The cumulative share ends at 1; a line at 123 lies thousands of pixels away.
-  const marked = source.createReferenceLine({ y: 123 });
+  // The cumulative share ends at 1: a reference line there is refused, and a
+  // rule encoded at 123 by hand lies thousands of pixels away.
+  assert.throws(() => source.createReferenceLine({ y: 123 }), /outside the fixed domain \[0, 1\]/);
+  const ecdf = source.semanticSpec.layers[0];
+  const marked = source.createRuleMark({ id: "far", data: ecdf.data })
+    .encodeY({ target: "far", datum: 123, fieldType: "quantitative", scale: { id: ecdf.encoding.y.scale } });
+  assert.ok(Math.abs(marked.graphicSpec.objects.far.items[0].properties.y1) > 2000);
   assert.deepEqual(plotOf(marked), plotOf(source));
   assertRestores(marked);
 });

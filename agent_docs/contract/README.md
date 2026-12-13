@@ -88,7 +88,8 @@ Regenerate the compact index with `npm run contracts:catalog`. Contract tests ve
 - `action`: 호출자가 부른 outermost action. `operation`: 실패를 관측한 innermost wrapped action. Action wrapper가 붙인다.
 - `reason`: code를 좁히는 분류. 현재 `duplicate-resource`, `missing-resource`, `mark-type`(target이 다른 mark type이며
   `markType`을 함께 싣는다), `encoded-property`(constant가 field encoding과 충돌), `discrete-axis`, `selection-grain`,
-  `guide-space`.
+  `composition`, `facet-header-space`, `guide-space`, `outside-domain`(reference 값이 고정 domain 밖),
+  `channel`(category order의 channel에 범주가 없음).
 - `use`: library가 대신 부를 action을 알 때 그 이름(`editTitle`, `encodeColor`, `encodeStroke`, …).
 - `candidates`: 선택 가능한 resource id(unknown scale의 scale 목록, unknown mark target의 후보 등).
 - Message는 같은 내용을 문장으로 싣는다. 기존 message의 앞부분은 유지하고 안내는 뒤에 덧붙인다.

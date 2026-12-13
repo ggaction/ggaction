@@ -25,6 +25,7 @@ import {
 } from "../../grammar/markFilter.js";
 import { resolveMarkFilterSelection, resolveMarkVisibilitySelection } from "../../materialization/selection/filter.js";
 import { synchronizeBoxFilter } from "../boxPlots/components.js";
+import { synchronizeEndpointFilter } from "./filterCompanions.js";
 import { findSelectionPolicy } from
   "../../materialization/selection/policies/index.js";
 import {
@@ -148,7 +149,7 @@ export const materializeMarkFilteredData = /* @__PURE__ */ closedAction(
           values: currentRows,
           target: transform.target
         });
-        preview = synchronizeBoxFilter(preview, transform.target, id);
+        preview = synchronizeEndpointFilter(synchronizeBoxFilter(preview, transform.target, id), transform.target, id);
         preview = currentRows.length === 0
           ? applyLayerEmptyDataView(preview, transform.target)
           : applyLayerDataRematerialization(preview, transform.target);
@@ -180,7 +181,7 @@ export const materializeMarkFilteredData = /* @__PURE__ */ closedAction(
         empty: currentRows.length === 0
       }
     });
-    next = synchronizeBoxFilter(next, transform.target, id);
+    next = synchronizeEndpointFilter(synchronizeBoxFilter(next, transform.target, id), transform.target, id);
     return currentRows.length === 0
       ? next.materializeEmptyMark({ id: transform.target })
       : applyLayerDataRematerialization(next, transform.target);
@@ -226,7 +227,7 @@ function withoutMarkFilterConfig(program, id) {
 
 
 function removeActiveMarkFilter(program, layer, owner) {
-  let next = synchronizeBoxFilter(program, layer.id).editSemantic({
+  let next = synchronizeEndpointFilter(synchronizeBoxFilter(program, layer.id), layer.id).editSemantic({
     property: `layer[${layer.id}].data`,
     value: owner.source
   });

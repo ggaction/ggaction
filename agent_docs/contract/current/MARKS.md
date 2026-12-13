@@ -1003,6 +1003,15 @@ Horizontal Cartesian lines transpose the same series derivation when X is quanti
 - Categorical axis: 선택 축이 nominal/ordinal이면 literal 값은 그 scale의 현재 범주 중 하나여야 한다.
   범주가 아닌 값(숫자 포함)은 축에 유령 범주를 추가하지 않고, 범주 목록과 `space: "plot"` 대안을 알려 주며
   state 변경 전에 거부한다. Evidence: `test/unit/actions/charts/earlier-decisions-admit-later-edits.test.js`.
+- Fixed domain: 선택 축 scale의 semantic domain이 숫자 두 개로 고정되어 있으면(저자가 `editScale({ domain })`로
+  고정했거나 ECDF의 누적 비율처럼 통계가 고정한 경우) reference는 그 domain을 넓히지 않는다. 범위 밖 값은
+  plot 밖에 그려지는 대신 `<op> <axis> value <v> is outside the fixed domain [a, b] of scale "<id>"`로 거부되고
+  details는 `reason: "outside-domain"`, `use: "editScale"`이다.
+- Bound data: literal reference는 source의 `filterMarks` wrapper가 아니라 그 아래의 unfiltered dataset에
+  묶인다. 따라서 filter를 reference 앞에 걸었든 뒤에 걸었든 같은 상태가 되고, reference가 filter의
+  derived dataset을 붙잡아 이후 owner 편집을 막지 않는다.
+  Evidence: `test/unit/actions/marks/reference-fixed-domain.test.js`,
+  `test/unit/actions/data/mark-filter-companions.test.js`.
 - Statistical branch는 non-reference Cartesian source mark ID, `axis: "x"|"y"`, 하나의 `statistic`을 요구한다.
   `statistic`은 `{op:"mean"|"median"|"min"|"max"}` 또는 `{op:"quantile",p}`이고 p는 inclusive [0,1]이다.
   `field` 생략은 source의 현재 axis field 역할을 매 replay마다 추적하며, 명시한 field는 source reencode 뒤에도 유지된다.
@@ -1101,6 +1110,8 @@ Horizontal Cartesian lines transpose the same series derivation when X is quanti
 - Aggregate create-only facade: wrapped `createTextMark`, `encodeText`, then optional `layoutLabels` remain visible children.
   Subsequent edits use those child resources through `editTextMark`, `encodeText`, `layoutLabels`, and `removeLabelLayout`.
 - The source uses exactly the explicit/current/unique inference of `createTextMark`; no eligible source is an error.
+  Labels always attach to a mark, so when no mark reads the current data (a dataset was added since the chart was
+  drawn) the same inference runs over every mark instead of failing.
   Explicit incomplete sources are supported. Independent `data`, the lower-level `text` alias, and `target` are not options.
 - The omitted ID is `<source>-labels`; an existing semantic or graphical resource at that ID is an error. Use an explicit
   ID for an additional label layer on the same source. Different sources have independent default label IDs.

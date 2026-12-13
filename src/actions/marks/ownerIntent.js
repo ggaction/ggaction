@@ -159,6 +159,10 @@ export function reattachOwnerIntent(program, intent, operation, { revised = [] }
   next = restoreCategoryOrders(next, intent, operation);
   next = restoreTargetSelections(next, intent.selections, operation);
   next = restoreMarkLabels(next, intent.labels, operation);
-  next = replayMarkFilters(next, intent.filters, operation);
-  return next._withContext(program.context);
+  const replayed = replayMarkFilters(next, intent.filters, operation);
+  // The rebuilt owner stays the current mark; the data in view is its filtered
+  // data again when a filter was replayed.
+  return replayed._withContext(intent.filters.length === 0
+    ? program.context
+    : { ...program.context, currentData: replayed.context.currentData });
 }

@@ -1,6 +1,8 @@
+import { annotateError } from "../core/diagnostics.js";
 import { validateUserId } from "../core/identifiers.js";
 import { findDataset, observationDataset } from "../selectors/datasets.js";
-import { resolveEligibleLayer } from "../selectors/layers.js";
+import { findLayer, resolveEligibleLayer } from "../selectors/layers.js";
+import { ownership } from "../selectors/markOwners.js";
 import { findScaleConsumers } from "./scales/consumers/index.js";
 import { CATEGORY_ORDER_CHANNELS } from "../grammar/categoryOrder.js";
 
@@ -18,6 +20,16 @@ export function resolveCategoryOrderAssignment(program, args, operation, { activ
       typeof encoding.field === "string" && encoding.scale !== undefined &&
       (!activeOnly || encoding.categoryOrder !== undefined);
   };
+  const named = requested === undefined || args.channel === undefined ? undefined : findLayer(program, requested);
+  if (named !== undefined && !activeOnly && !eligible(named, args.channel)) {
+    const others = CATEGORY_ORDER_CHANNELS.filter(channel => eligible(named, channel));
+    if (others.length > 0) {
+      throw annotateError(new Error(
+        `Unknown categorical position mark target "${requested}" on channel "${args.channel}". ` +
+        `Its categories are on ${others.join(" and ")}: omit channel or pass channel: "${others[0]}".`
+      ), { code: "invalid-option", reason: "channel", candidates: others });
+    }
+  }
   const layer = resolveEligibleLayer(program, {
     target: requested,
     label: "categorical position mark",
@@ -43,9 +55,19 @@ export function resolveCategoryOrderAssignment(program, args, operation, { activ
   // Layers of one statistical plot read different summaries of the same rows
   // (a box and its outliers): they share one category order.
   const observed = value => observationDataset(program, value)?.id;
+  // So do the members of one plot whatever each currently reads: a filtered
+  // box keeps its outliers in a dataset of their own.
+  const owners = ownership(program);
+  const plotOf = id => {
+    const seen = new Set();
+    let current = id;
+    while (owners.has(current) && !seen.has(current)) { seen.add(current); current = owners.get(current); }
+    return current;
+  };
   const incompatible = consumers.find(consumer =>
     consumer.layer.id !== layer.id &&
     (consumer.encoding.field !== encoding.field || (consumer.layer.data !== layer.data &&
+      plotOf(consumer.layer.id) !== plotOf(layer.id) &&
       observed(findDataset(program, consumer.layer.data)) !== observed(dataset)))
   );
   if (incompatible !== undefined) {
