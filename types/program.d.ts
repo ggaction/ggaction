@@ -6563,10 +6563,12 @@ type RegressionCommonOptions = {
   x?: string;
   y?: string;
   /**
-   * One fit per value of this field, or `false` for one fit of all points. Omitted, the grouping is the
-   * series of the points, and a regression that follows its points regroups when their series changes.
+   * One fit per value of this field, or `false` for one fit of all points. Omitted or `true`, the
+   * grouping is the series of the points (the field they are colored or shaped by), and a regression
+   * that follows its points regroups when their series changes. Only `true` stands for the series:
+   * every string is a field name.
    */
-  groupBy?: string | false;
+  groupBy?: string | boolean;
   line?: StrokeStyleDetails & { strokeWidth?: number; curve?: CurveInterpolation };
   /**
    * `"follow"` refits when the points' data, x or y change; `"fixed"` keeps what it was fitted to.
@@ -6597,7 +6599,12 @@ export interface EditRegressionOptions {
   data?: string;
   x?: string;
   y?: string;
-  groupBy?: string | false;
+  /**
+   * A field or `false` names the grouping, and it then stays as named. `true` hands it back to the
+   * points: the regression is grouped by their series now and, while it follows them, whenever
+   * their series changes.
+   */
+  groupBy?: string | boolean;
   method?: RegressionMethod;
   degree?: number;
   span?: number;

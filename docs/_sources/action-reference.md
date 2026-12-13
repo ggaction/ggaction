@@ -954,7 +954,7 @@ createRegressionPlot({ id?, data?, coordinate?, x, y, color?, size?, shape?, poi
 
 Create a scatter plot with fitted regression data, a line, and optional interval bands.
 `groupBy: false` is preserved as an explicit
-ungrouped model request.
+ungrouped model request, and `groupBy: true` reads the grouping from the points' series.
 
 ### `createLinePlot`
 
@@ -2799,7 +2799,9 @@ Set LOESS `degree: 2` for local quadratic fits.
 Called without `x` and `y`, the regression follows its points
 (`sourceBinding: "follow"`): later edits to their data, fields, or series fit it
 again, and `editPlot` and `switchMark` keep it. Stating `x` or `y` makes it
-`"fixed"`.
+`"fixed"`. `groupBy` is a field, `false` for one fit, or `true` for the series
+of the points, which is also what omission means. On points that already have
+a regression the call revises that regression with what it states.
 [Regression](../api/regression.md)
 
 ### `editRegression`
@@ -2814,7 +2816,8 @@ editRegression({
 Revise the model through its stable point owner. Data-role or statistical
 changes create and rebind one immutable derived-data revision; `groupBy: false`
 removes grouping. Component-only changes retain the current fitted rows.
-Naming `data`, `x`, or `y` makes a following regression fixed to them.
+Naming `data`, `x`, or `y` makes a following regression fixed to them, and
+`groupBy: true` hands a named grouping back to the series of the points.
 [Regression](../api/regression.md#editing-a-regression)
 
 ### `removeRegression`

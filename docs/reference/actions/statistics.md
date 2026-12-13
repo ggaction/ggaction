@@ -1077,7 +1077,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 | `x` | Optional / branch-dependent | `string \| undefined` |
 | `y` | Optional / branch-dependent | `string \| undefined` |
-| `groupBy` | Optional / branch-dependent | `string \| false \| undefined` |
+| `groupBy` | Optional / branch-dependent | `string \| boolean \| undefined` |
 | `line` | Optional / branch-dependent | `(StrokeStyleDetails & { strokeWidth?: number \| undefined; curve?: CurveInterpolation \| undefined; }) \| undefined` |
 | `sourceBinding` | Optional / branch-dependent | `"fixed" \| "follow" \| undefined` |
 | `missing` | Optional / branch-dependent | `"drop" \| "error" \| undefined` |
@@ -1110,7 +1110,9 @@ Set LOESS `degree: 2` for local quadratic fits.
 Called without `x` and `y`, the regression follows its points
 (`sourceBinding: "follow"`): later edits to their data, fields, or series fit it
 again, and `editPlot` and `switchMark` keep it. Stating `x` or `y` makes it
-`"fixed"`.
+`"fixed"`. `groupBy` is a field, `false` for one fit, or `true` for the series
+of the points, which is also what omission means. On points that already have
+a regression the call revises that regression with what it states.
 [Regression](../../api/regression.md)
 
 
@@ -1138,7 +1140,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `data` | Optional / branch-dependent | `string \| undefined` |
 | `x` | Optional / branch-dependent | `string \| undefined` |
 | `y` | Optional / branch-dependent | `string \| undefined` |
-| `groupBy` | Optional / branch-dependent | `string \| false \| undefined` |
+| `groupBy` | Optional / branch-dependent | `string \| boolean \| undefined` |
 | `method` | Optional / branch-dependent | `RegressionMethod \| undefined` |
 | `degree` | Optional / branch-dependent | `number \| undefined` |
 | `span` | Optional / branch-dependent | `number \| undefined` |
@@ -1167,7 +1169,8 @@ editRegression({
 Revise the model through its stable point owner. Data-role or statistical
 changes create and rebind one immutable derived-data revision; `groupBy: false`
 removes grouping. Component-only changes retain the current fitted rows.
-Naming `data`, `x`, or `y` makes a following regression fixed to them.
+Naming `data`, `x`, or `y` makes a following regression fixed to them, and
+`groupBy: true` hands a named grouping back to the series of the points.
 [Regression](../../api/regression.md#editing-a-regression)
 
 

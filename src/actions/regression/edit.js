@@ -25,7 +25,11 @@ import { planDerivedDataRevision } from
 import { findLayer } from "../../selectors/layers.js";
 import { removeOwnedMark } from "../marks/remove.js";
 import { removeOwnedColorLegends } from "../guides/legends/remove.js";
-import { requireRegressionField } from "./resolve.js";
+import {
+  followedRegressionGroup, impliedRegressionMark, regressionColorScale, regressionOwners, requireRegressionField,
+  SERIES_GROUP
+} from "./resolve.js";
+import { releaseRegressionColorScale } from "./remove.js";
 import { buildSourceRevisionPlan, applyRevisionPlan } from "../data/edit.js";
 
 const OPTIONS = Object.freeze([
@@ -41,23 +45,32 @@ const LINE_OPTIONS = Object.freeze([
   "strokeWidth", "curve", ...STROKE_STYLE_PROPERTIES
 ]);
 
-function resolveRegressionOwner(program, requested) {
-  const eligible = program.semanticSpec.layers.filter(
-    layer => program.markConfigs[layer.id]?.regression !== undefined
-  );
+export function resolveRegressionOwner(program, requested) {
+  const eligible = regressionOwners(program);
   if (requested !== undefined) {
     const id = validateUserId(requested, "Regression owner id");
     const layer = findLayer(program, id);
     if (layer === undefined || !eligible.includes(layer)) {
-      throw new Error(`Unknown regression owner "${id}".`);
+      throw annotateError(new Error(`Unknown regression owner "${id}".`),
+        { code: "missing-resource", resourceId: id, optionPath: "target", candidates: eligible.map(owner => owner.id) });
     }
     return layer;
   }
-  const current = findLayer(program, program.context.currentMark);
-  if (current !== undefined && eligible.includes(current)) return current;
-  if (eligible.length === 1) return eligible[0];
+  const implied = impliedRegressionMark(program, eligible);
+  if (implied !== undefined) return implied;
   if (eligible.length === 0) throw new Error("No regression owner is available.");
-  throw new Error("Regression owner is ambiguous; provide target.");
+  throw annotateError(new Error("Regression owner is ambiguous; provide target."),
+    { code: "ambiguous-resource", optionPath: "target", candidates: eligible.map(owner => owner.id) });
+}
+
+// The grouping the points' series give a regression that is handed back to them.
+function seriesGroup(owner, current) {
+  const { groupBy, ambiguous } = followedRegressionGroup(owner, current);
+  if (ambiguous === undefined) return groupBy;
+  throw annotateError(new Error(
+    `editRegression groupBy: true is ambiguous: "${owner.id}" is drawn in more than one series ` +
+    `(${ambiguous.map(field => `"${field}"`).join(", ")}). Name the field.`
+  ), { code: "ambiguous-resource", optionPath: "groupBy", target: owner.id, candidates: ambiguous });
 }
 
 function requirePatch(value, keys, label) {
@@ -160,15 +173,6 @@ function resolveParameters(previous, args) {
     ...(predict === undefined ? {} : { predict }),
     ...(missing === undefined ? {} : { missing })
   };
-}
-
-function regressionColorScale(owner, current, groupBy) {
-  if (groupBy === undefined || groupBy === current.groupBy) {
-    return current.colorScale;
-  }
-  return owner.encoding?.color?.field === groupBy
-    ? owner.encoding.color.scale
-    : `${owner.id}RegressionColor`;
 }
 
 function updateRegressionLineSemantics(program, current, {
@@ -298,20 +302,23 @@ export const editRegression = /* @__PURE__ */ closedAction(
     const y = followed?.y ?? (Object.hasOwn(args, "y")
       ? requireRegressionField(args.y, "Regression y")
       : current.y);
-    const groupBy = Object.hasOwn(args, "groupBy")
-      ? args.groupBy === false
-        ? undefined
-        : requireRegressionField(args.groupBy, "Regression groupBy")
-      : current.groupBy;
-    const colorScale = regressionColorScale(owner, current, groupBy);
-    // A grouping named here is the author's from now on; one left alone stays
-    // what it was, read from the points or named.
+    const groupBy = !Object.hasOwn(args, "groupBy") ? current.groupBy
+      : args.groupBy === SERIES_GROUP ? seriesGroup(owner, current.groupBy)
+        : args.groupBy === false ? undefined : requireRegressionField(args.groupBy, "Regression groupBy");
+    // Grouped by the field its points are colored by, the lines share their
+    // palette; any other grouping is colored on the regression's own scale.
+    const colorScale = regressionColorScale(owner, groupBy);
+    // A grouping named here is the author's from now on, and one handed back
+    // to the points is theirs again; one left alone stays what it was.
     const { groupByInferred: _inferred, ...named } = current;
     void _inferred;
-    const stored = Object.hasOwn(args, "groupBy") ? named : current;
+    const stored = !Object.hasOwn(args, "groupBy") ? current
+      : args.groupBy === SERIES_GROUP ? { ...named, groupByInferred: true } : named;
     const parameters = resolveParameters(current.parameters, args);
     const changesProvenance = source !== current.source ||
       x !== current.x || y !== current.y || groupBy !== current.groupBy;
+    // The points took up, or gave up, the field the lines are grouped by.
+    const changesPalette = groupBy !== undefined && colorScale !== current.colorScale;
     const changesParameters = JSON.stringify(parameters) !==
       JSON.stringify(current.parameters);
     const changesStatistics = changesProvenance || changesParameters;
@@ -401,7 +408,7 @@ export const editRegression = /* @__PURE__ */ closedAction(
           });
       }
 
-      if (changesProvenance) {
+      if (changesProvenance || changesPalette) {
         next = updateRegressionLineSemantics(next, current, { x, y, groupBy, colorScale });
         next = updateRegressionBandSemantics(next, bandId, { x, groupBy });
       }
@@ -436,6 +443,8 @@ export const editRegression = /* @__PURE__ */ closedAction(
         const layers = bandId === undefined ? [current.lineId] : [bandId, current.lineId];
         next = applyMaterializationPlan(next, planLayersDataRematerialization(next, layers));
       }
+      // The scale the regression made for a grouping it no longer has goes with it.
+      next = releaseRegressionColorScale(next, owner.id);
       const binding = findLayer(next, owner.id)?.derivedBindings?.regression;
       if (sourceBinding === "follow" && binding?.mode !== "follow") {
         next = next.editSemantic({ property: `layer[${owner.id}].derivedBindings.regression`, value: { mode: "follow", roles: ["data", "x", "y"] } });

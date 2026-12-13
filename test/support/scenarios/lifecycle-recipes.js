@@ -537,8 +537,8 @@ function buildRegressionLifecycle(factors) {
     .encodeX({ target: "points", field: "x", scale: { nice: true, zero: false } })
     .encodeY({ target: "points", field: "y", scale: { nice: true, zero: false } })
     .encodeColor({ target: "points", field: "group" })
-    // A first fit is taken back before the one the scenario keeps.
-    .createRegression({ target: "points" })
+    // A first fit taken off again: the regression below starts from the points alone.
+    .createRegression({ target: "points", method: "loess" })
     .removeRegression({ target: "points" })
     .createRegression({
       target: "points",
@@ -2643,7 +2643,7 @@ export const LIFECYCLE_EXPECTED_ACTIONS = Object.freeze([
   "editECDFData", "editNormalizedData", "editCompleteData", "editImputedData",
   "editAreaMark", "editRuleMark", "encodeShape", "encodeAngle", "removePointRadius",
   "encodeYOffset", "encodeParallelCoordinates", "removeEncoding", "encodeHorizon",
-  "editHorizon", "createRegression", "editRegression", "editErrorBar",
+  "editHorizon", "createRegression", "editRegression", "removeRegression", "editErrorBar",
   "editErrorBand", "editErrorBandBoundary", "editBoxPlot", "createGradientPlot",
   "editGradientPlot", "createViolinPlot", "editXAxisTicksAndLabels",
   "editYAxisTicksAndLabels", "editXAxis", "editYAxis", "removeXAxis",

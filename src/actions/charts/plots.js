@@ -480,7 +480,7 @@ function rebuildPlot(program, owner, current, operation, { action: method, optio
   const toChannels = kind === undefined ? {} : roleChannels(kind, roles);
   const followed = retainOverlays(program, ownedClosure(program, owner.id));
   const retained = retainStatisticalDependents(followed.program, owner.id);
-  const fitted = retainRegression(retained.program, owner.id, current.action);
+  const fitted = retainRegression(retained.program, owner.id, current.action, method);
   const detached = detachOwnerIntent(fitted.program, owner.id);
   const before = findLayer(detached.program, owner.id);
   const source = plotSource(detached.program, owner.id, current.record) ?? current.source;
@@ -568,7 +568,8 @@ function rebuildPlot(program, owner, current, operation, { action: method, optio
   const scaleMap = { get: id => replaced.has(id) ? shown.get(id) : { id, sameField: true } };
   next = showCarriedGuides(next, program, { layer: owner, ownerId, scales: scaleMap, stated: options.guides });
   next = reattachOwnerIntent(next, detached.intent, operation, { baseline, owner: ownerId, scales: scaleMap });
-  next = restoreRegression(next, fitted.regressions, { owner: ownerId, operation });
+  next = restoreRegression(next, fitted.regressions,
+    { owner: ownerId, operation, fromAxis: fromChannels.value, toAxis: toChannels.value });
   next = restoreStatisticalDependents(next, retained.references, {
     fromAxis: fromChannels.value ?? "y", toAxis: toChannels.value ?? fromChannels.value ?? "y", fallbackSource: ownerId,
     scales: scaleMap, operation

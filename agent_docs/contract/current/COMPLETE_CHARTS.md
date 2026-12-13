@@ -454,6 +454,15 @@ span?, confidenceMethod?, level?, confidence?, interval?, band?, line?, guides? 
 - X/y는 quantitative Scatter position이다. Point appearance와 color/size/shape는 `createScatterPlot`, model과
   band/line은 `createRegression`의 현재 vocabulary를 그대로 사용한다.
 - `groupBy:false`는 inferred color/shape series를 끄는 명시적 ungrouped 요청이며 trace와 JSON에서 보존된다.
+  `groupBy:true`는 생략과 같이 point의 series를 읽는다.
+- Plot 기록은 point의 자리와 회귀를 맞추는 방법을 말한다. 이 plot의 회귀에 `editRegression`(또는 있는 회귀 위의
+  `createRegression`)으로 준 fit option은 기록의 일부가 되어 기록이 언제나 지금의 회귀를 다시 만들고(model, band
+  유무, `predict`), `x`/`y`/`data`는 회귀 자신의 source로 남아 기록에는 `sourceBinding`만 적힌다
+  ([`editRegression`](STATISTICS.md#editregression)). Fixed 회귀는 `editPlot` 뒤에도 맞춘 field에 남고,
+  `editPlot({ sourceBinding: "follow" })`는 point를 다시 읽게 한다. Quantitative가 아닌 position으로의 `editPlot`은
+  `regression-not-kept`/`use: "removeRegression"`으로 거부한다. 다른 종류로의 `switchMark`는 그 종류의 plot만
+  만들며 plot 요청이 맞춘 회귀는 binding과 무관하게 함께 사라진다
+  ([`createRegression`](STATISTICS.md#createregression)의 Plot revision).
   Linear/polynomial/LOESS/exp의 method-specific option과 band 지원 경계는 regression owner가 검증한다.
 - Facade는 Scatter를 guide 없이 먼저 만들고 regression derived data·band·line을 같은 position scale에 연결한
   뒤 scoped guides를 한 번 확보한다. Regression이 확장한 domain과 최종 guide가 같은 scale 결과를 소비한다.
@@ -470,8 +479,11 @@ span?, confidenceMethod?, level?, confidence?, interval?, band?, line?, guides? 
 
 - ✅ Covered: shortest linear fit, explicit ungrouped serialization, confidence provenance, method-specific strict
   types, point/model hierarchy, default/disabled guides와 immutable failure.
+- ✅ Covered: `groupBy: true`, 회귀 편집 뒤 기록과 binding의 일치(두 순서), 기록이 지금의 회귀를 다시 만듦,
+  turn, nominal position `editPlot`의 `regression-not-kept`, 다른 종류로의 `switchMark`.
 - Evidence: `test/unit/actions/charts/interval-regression-facades.test.js`,
-  `test/contracts/interval-regression-facade-types.test.js`와 기존 regression suite.
+  `test/contracts/interval-regression-facade-types.test.js`,
+  `test/unit/actions/regression/regression-later-requests.test.js`와 기존 regression suite.
 
 ## `createPolarScatterPlot`
 

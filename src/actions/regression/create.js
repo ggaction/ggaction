@@ -9,9 +9,12 @@ import { isHeldRegressionFit, succeedRegressionFit } from "./succession.js";
 import {
   findRegressionPoint,
   inferRegressionGroup,
+  readsSeriesGroup,
   REGRESSION_FIT_OPTIONS,
+  regressionColorScale,
   requireRegressionField,
-  requireRegressionObject
+  requireRegressionObject,
+  statedRegressionRevision
 } from "./resolve.js";
 
 const REGRESSION_OPTIONS = Object.freeze(["target", "x", "y", ...REGRESSION_FIT_OPTIONS]);
@@ -31,6 +34,14 @@ export const createRegression = /* @__PURE__ */ closedAction(
       throw new Error('Regression sourceBinding must be "fixed" or "follow".');
     }
     const point = findRegressionPoint(this, args.target);
+    // Points carry one regression. Asked for again, it is the same regression:
+    // the request revises it with what it states, as a second createTitle or
+    // createLegend revises the one that is there, and a request that states
+    // nothing leaves it as it is.
+    if (this.markConfigs[point.id]?.regression !== undefined) {
+      const stated = statedRegressionRevision(args);
+      return Object.keys(stated).length === 0 ? this : this.editRegression({ ...stated, target: point.id });
+    }
     const x = args.x === undefined
       ? point.encoding.x.field
       : requireRegressionField(args.x, "Regression x");
@@ -81,21 +92,17 @@ export const createRegression = /* @__PURE__ */ closedAction(
       ["strokeWidth", "curve", ...STROKE_STYLE_PROPERTIES],
       "regression line"
     );
-    const colorEncoding = point.encoding?.color;
     const namespace = point.id;
     const fitId = `${namespace}RegressionData`;
     // An earlier fit of these points that another dataset still reads holds
     // the id: this fit takes the next revision id and succeeds it.
-    const earlier = this.markConfigs[point.id]?.regression === undefined && isHeldRegressionFit(this, fitId);
+    const earlier = isHeldRegressionFit(this, fitId);
     const dataId = earlier
       ? planDerivedDataRevision(this, { owner: point.id, role: "RegressionData", previous: fitId, consumers: [] }).id
       : fitId;
     const bandId = `${namespace}RegressionBands`;
     const lineId = `${namespace}RegressionLines`;
-    const colorScale =
-      groupBy !== undefined && colorEncoding?.field === groupBy
-        ? colorEncoding.scale
-        : `${namespace}RegressionColor`;
+    const colorScale = regressionColorScale(point, groupBy);
 
     let next = this
       .createRegressionData({
@@ -139,7 +146,7 @@ export const createRegression = /* @__PURE__ */ closedAction(
         y,
         groupBy,
         // A grouping read from the points' series is theirs to change later.
-        ...(Object.hasOwn(args, "groupBy") ? {} : { groupByInferred: true }),
+        ...(readsSeriesGroup(args) ? { groupByInferred: true } : {}),
         coordinate,
         xScale,
         yScale,

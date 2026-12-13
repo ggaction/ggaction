@@ -168,7 +168,8 @@ name, so `{ y: { aggregate: "mean" } }` keeps the field.
 category, the measured field, its statistic, and the series carry over. Colors,
 labels, filters, category order, axis titles, scale settings, reference lines,
 overlays, and a regression added with `createRegression` stay with the plot
-through both calls. A regression is fitted again to the fields the plot shows;
+through both calls. A regression is fitted again to the fields the plot shows,
+and one that was given its own fields turns with the plot;
 a plot that is no longer a scatter of two quantities cannot hold one, and the
 call says to append `removeRegression()` first.
 
@@ -404,7 +405,9 @@ that guide with what the call says, and changes nothing when it says nothing
 new. `createTitle({ text })` on a titled chart is `editTitle({ text })`, and
 `createAxes()` or `createLegend()` on a complete chart return it unchanged.
 The Canvas is the same: `createCanvas({ width: 800 })` on a chart that has one
-is `editCanvas({ width: 800 })`.
+is `editCanvas({ width: 800 })`. So is a regression, because points carry one:
+`createRegression({ method: "loess" })` on points that have a regression is
+`editRegression({ method: "loess" })`.
 
 A mark or a dataset has an id, so a second `create*` with that id could mean
 "change it" or "add another". It is rejected, and the message gives both ways

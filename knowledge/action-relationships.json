@@ -887,9 +887,9 @@
       "name": "createRegression",
       "wraps": [
         "createRegressionData",
-        "createRegressionBand",
         "createRegressionLine",
-        "editSemantic"
+        "editSemantic",
+        "createRegressionBand"
       ]
     },
     {
