@@ -275,8 +275,13 @@ export function materializeCompositionGraphics(program) {
       plots: layout.children.map(({ id }) => ({ id, ...compositionPlotBounds(children[id]) })) });
     next = materializeCompositionTitle(next, plot, title);
   }
+  const { requestedSize, settledSize } = program.materializationConfigs.canvas ?? {};
   return next._withCanvasConfig({
     margin: ZERO_MARGIN,
-    size: { width: "auto", height: "auto" }
+    size: { width: "auto", height: "auto" },
+    // The whole-figure size asked of the composition stays asked, and the
+    // closest size it was settled at when it cannot have it.
+    ...(requestedSize === undefined ? {} : { requestedSize }),
+    ...(settledSize === undefined ? {} : { settledSize })
   });
 }

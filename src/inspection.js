@@ -727,13 +727,23 @@ export function inspectProgram(program, { target } = {}) {
           axis.labels?.responsiveResult === undefined ? [] : [{ id, policy: axis.labels.responsive ?? ADOPTED_LABEL_POLICY, result: axis.labels.responsiveResult }]) });
     }
     const requested = current.materializationConfigs.canvas?.requestedSize;
-    if (requested !== undefined && (target === undefined || canonical(path) === canonical(target.childPath ?? []))) {
-      const { width, height } = current.graphicSpec.objects.canvas.properties;
+    const drawn = current.graphicSpec.objects.canvas?.properties;
+    // A composition keeps the whole size asked of it; it grew only when it is
+    // drawn at another (a composed Canvas is whole pixels).
+    const grew = requested !== undefined && ["width", "height"].some(side =>
+      requested[side] !== undefined && Math.abs(drawn[side] - requested[side]) >= 1);
+    if (grew && (target === undefined || canonical(path) === canonical(target.childPath ?? []))) {
+      const { width, height } = drawn;
+      const asked = `${requested.width ?? width}×${requested.height ?? height}`;
       // The author asked for one size and the chart is drawn at another: say so.
       grown.push({ severity: "info", code: "canvas-grown", reason: "guide-space",
-        message: `The Canvas${path.length === 0 ? "" : ` of child "${path.join("/")}"`} grew from the requested ` +
-          `${requested.width}×${requested.height} to ${width}×${height} to hold its guides and marks. ` +
-          "Use editCanvas({ layout: \"strict\" }) to keep the requested size and refuse instead." });
+        message: current.compositionSpec === undefined
+          ? `The Canvas${path.length === 0 ? "" : ` of child "${path.join("/")}"`} grew from the requested ` +
+            `${asked} to ${width}×${height} to hold its guides and marks. ` +
+            "Use editCanvas({ layout: \"strict\" }) to keep the requested size and refuse instead."
+          : `The composed Canvas${path.length === 0 ? "" : ` of child "${path.join("/")}"`} grew from the requested ` +
+            `${asked} to ${width}×${height}: its views cannot be drawn at a smaller share. ` +
+            "Use editCanvas({ width, height }) to ask for a larger figure, or fewer columns or rows." });
     }
     const appearance = appearanceContext(current, ACTION_DESCRIPTORS);
     const scopedKey = key => namespaces.reduceRight((result, namespace) => namespaceItemKey(result, namespace), key);

@@ -301,8 +301,13 @@ export function materializeFacetGraphics(program) {
   assertFacetFieldTitles(next, preparedHeaders);
   assertFacetTopLane(next, { layout, plots,
     headerId: facetHeaderGraphicId(program.compositionSpec.id), titleIds: TITLE_IDS });
+  const { requestedSize, settledSize } = program.materializationConfigs.canvas ?? {};
   return applyLegendItemsOffset(next)._withCanvasConfig({
     margin: ZERO_MARGIN,
-    size: { width: "auto", height: "auto" }
+    size: { width: "auto", height: "auto" },
+    // The whole-figure size asked of the composition stays asked, and the
+    // closest size it was settled at when it cannot have it.
+    ...(requestedSize === undefined ? {} : { requestedSize }),
+    ...(settledSize === undefined ? {} : { settledSize })
   });
 }
