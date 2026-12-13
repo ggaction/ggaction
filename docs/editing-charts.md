@@ -188,13 +188,14 @@ statistic. `switchMark` reads `category`, `value`, and `aggregate` the same way
 action, such as `maxBins` for a histogram.
 
 A series goes to every kind that can draw one, including a histogram, a density
-plot, and an ECDF, which draw one distribution per series. A kind that has no
-series, such as a box plot or a pie, does not drop it silently: the call is
-rejected with reason `series-not-kept`, and `color: false` in the same call
-hands the plot over without it.
+plot, and an ECDF, which draw one distribution per series, and a box or violin
+plot, which stands one box or violin per series value side by side in each
+category's band. A kind that has no series, such as a gradient plot or a pie,
+does not drop it silently: the call is rejected with reason `series-not-kept`,
+and `color: false` in the same call hands the plot over without it.
 
 ```javascript
-program.switchMark({ to: "box", color: false });
+program.switchMark({ to: "pie", color: false });
 ```
 
 ```javascript
@@ -357,13 +358,17 @@ program.createBarPlot({ x: "region", y: { field: "sales", aggregate: "sum" } })
   that legend, and so does a later one while the plot's legends are shown. A
   plot created with `guides: false` or `legend: false` keeps none, and a legend
   you removed is not made again.
-- **Summarized plots are split.** A dot, lollipop, density, ECDF or violin plot
-  draws one mark for many rows, so its marks do not carry the other columns.
-  Coloring one by another column of its data redraws the plot with that column
-  as its series: one point per region becomes one point per region and channel.
-  `createDotPlot` and `createLollipopPlot` take the same request as `color`.
-- **A kind without a series says so.** A box or gradient plot is refused with
-  `reason: "no-series"`; a column that exists nowhere is refused with
+- **Summarized plots are split.** A dot, lollipop, box, density, ECDF or violin
+  plot draws one mark for many rows, so its marks do not carry the other
+  columns. Coloring one by another column of its data redraws the plot with
+  that column as its series: one point per region becomes one point per region
+  and channel, one box per region becomes one box per region and channel side
+  by side. `createDotPlot`, `createLollipopPlot`, `createBoxPlot` and
+  `createViolinPlot` take the same request as `color`. Removing that color with
+  `removeEncoding({ target, channel: "color" })` draws the plot without the
+  series again.
+- **A kind without a series says so.** A gradient or raincloud plot is refused
+  with `reason: "no-series"`; a column that exists nowhere is refused with
   `reason: "field-unavailable"` and the columns there are.
 
 ## Layout on a fixed Canvas
@@ -421,7 +426,7 @@ change it, or give the new one another id.`
 | `duplicate-resource` | A `create*` named another scale or mark than the guide that is there follows | The action in `use`, usually the matching `edit*` |
 | `duplicate-id` | A `create*` named the id of a mark or dataset the chart already has | The action in `use` (`editPlot`, `edit<Type>Mark`, `reviseData`) to change it, or another id to add one |
 | `field-unavailable` | The field is a column of no data the mark can read | One of the columns in `candidates` |
-| `no-series` | A box or gradient plot was asked to split its marks by another field | A kind that has a series: `switchMark({ to: "violin" })`, or color by the plot's own category |
+| `no-series` | A gradient or raincloud plot was asked to split its marks by another field | A kind that has a series: `switchMark({ to: "box" })` or `"violin"`, or color by the plot's own category |
 | `split-unavailable` | The plot cannot be split by that field; the message carries why | A field the kind can split by, or another kind |
 | `missing-resource` | Nothing to edit and nothing it could be made from | Add what the message names, such as a color field for a legend |
 | `mark-type` | The named target is another kind of mark | A call for that mark type, or `encodeColor({ value })` |

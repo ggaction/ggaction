@@ -233,6 +233,9 @@ Evidence: `test/unit/actions/encodings/basic-scale-reassignment.test.js`, `test/
   `use: "removeMarkSelection"`. The same typed refusal answers a constant or a re-encoding that would release such a channel.
 - Source datasets, named scales and coordinates are retained. `pathOrder` remains owned by `removePathOrder`, and
   Parallel dimensions remain owned by `encodeParallelCoordinates`.
+- Top-level 요청이 recorded summarizing plot(mark data가 plot source와 다른 dot·lollipop·box·violin)의 series
+  channel을 지우면 plot을 series 없이 다시 그린다(COMPLETE_CHARTS.md, Appended field encodings의 Unsplit). 결과는
+  series 없이 새로 만든 plot과 같다. Mark가 source row를 읽는 plot과 action 내부 호출은 위 규칙 그대로다.
 
 ### Formal values — `removeEncoding`
 
@@ -248,6 +251,8 @@ Evidence: `test/unit/actions/encodings/basic-scale-reassignment.test.js`, `test/
   `test/unit/actions/charts/unchanged-requests.test.js`.
 - ✅ Covered: range endpoint and grouped-bar cascades, guide/legend cleanup, scale preservation, incomplete recovery,
   clean highlight replay and later Canvas/scale/data rematerialization.
+- ✅ Covered: series removal from a split box/violin plot equals a fresh unsplit plot. Evidence:
+  `test/unit/actions/statistics/grouped-distributions.test.js`.
 - ✅ Covered: caller option and earlier-program immutability plus unsupported `pathOrder` rejection.
 - Evidence: `test/unit/actions/encodings/remove-encoding.test.js`.
 
@@ -637,8 +642,11 @@ type AggregateOperation =
 - Signature: `encodeXOffset({ field, target?, fieldType?, scale?, paddingInner?, paddingOuter? })`
 - `field`: categorical grouping field. Categorical x position을 가진 point/rule 또는 complete histogram/ordinal
   aggregate bar에 허용된다. Existing grouped bar color가 있으면 같은 field만 직접 설정할 수 있고 field 교체는
-  atomic `encodeColor`가 소유한다.
-- `target`: optional eligible bar, point, or rule ID.
+  atomic `encodeColor`가 소유한다. Category-placed density area(`placement.type: "category"`, placement channel이
+  x)에도 허용되며 이때 field는 `placement.series.field`와 같아야 한다. Area는 각 (category, series) density
+  path를 그 slot 중심에 놓고 slot bandwidth로 폭을 정한다. Ranged bar(box body)는 `layout: "group"`으로
+  같은 sub-band rectangle을 쓴다.
+- `target`: optional eligible bar, point, rule, or category-density area ID.
 - `fieldType`: `"nominal" | "ordinal"`; 기본값은 nominal이다.
 - `scale`: ordinal scale contract; 기본 ID `xOffset`, domain은 grouping order, automatic range는 parent x band 또는
   point-scale step 크기의 categorical slot이다.
@@ -674,12 +682,16 @@ type AggregateOperation =
   - ✅ Covered: categorical point-scale slots, reversed offset range, parent scale edit, Canvas resize, vertical error-bar
     main/cap alignment and cap reconstruction.
 - Evidence: `test/unit/actions/encodings/x-offset-encoding.test.js`.
+- Category-density area와 ranged bar
+  - ✅ Covered: grouped violin slot containment/non-overlap, grouped box body/whisker/cap/median/outlier slot alignment.
+  - Evidence: `test/unit/actions/statistics/grouped-distributions.test.js`.
 
 ## `encodeYOffset`
 
 - Signature: `encodeYOffset({ field, target?, fieldType?, scale?, paddingInner?, paddingOuter? })`
-- `encodeXOffset`과 같은 categorical sub-slot 계약을 y category에 적용한다. Categorical y를 가진 point/rule 또는
-  horizontal aggregate bar를 지원하며 grouped bar color가 있으면 같은 field를 사용해야 한다.
+- `encodeXOffset`과 같은 categorical sub-slot 계약을 y category에 적용한다. Categorical y를 가진 point/rule,
+  horizontal aggregate/ranged bar 또는 y category-placed density area를 지원하며 grouped bar color가 있으면 같은
+  field를 사용해야 한다.
 - 기본 scale ID는 `yOffset`이며 auto range는 parent y band 또는 point-scale step 크기다. Explicit/reversed range,
   padding intent, Canvas/parent-scale rematerialization과 shared-consumer compatibility는 xOffset과 동일하다.
 - `encodeColor({ layout: "group" })`은 horizontal bar에서 이 action을 wrapped child로 호출한다.
@@ -1209,9 +1221,13 @@ encodeX2(options: RulePositionAssignment | AreaSecondaryXAssignment): ChartProgr
 - `densityScale`: position scale object, 기본 `{ nice: true, zero: true }`; baseline을 그리기 위해 domain이
   zero를 포함해야 한다.
 - `placement`: 생략 또는 `{ type: "baseline" }`은 기존 baseline이다. Category branch는
-  `{ type: "category", side?, width?, split?, scale? }`를 받는다. `side` default는 `"both"`,
+  `{ type: "category", side?, width?, split?, series?, scale? }`를 받는다. `side` default는 `"both"`,
   `width` default는 `{ band: 0.8, resolve: "shared" }`다. Split은 exactly two value를 left/right 또는
-  top/bottom half로 배치하며 `side`와 mutually exclusive다. Category branch에서 `densityScale`은
+  top/bottom half로 배치하며 `side`와 mutually exclusive다. `series: { field }`는 category·split과 다른 field로
+  (category, series[, split])마다 독립 profile을 계산하고 output row에 series 값을 남긴다; 값 수 제한은 없으며
+  missing series row는 생략한다. Series를 band 안에 나란히 놓는 것은 같은 field의 `encodeXOffset`/`encodeYOffset`이
+  소유한다(offset이 없으면 series profile은 category 중심에 겹친다). Independent width resolve는
+  (category, series[, split]) 단위로 최대값을 찾는다. Category branch에서 `densityScale`은
   category scale과 의미가 겹치므로 거부한다.
 - Effect: density data 생성, layer data rebinding, x/y encoding, optional group encoding, baseline-closed 또는
   category-centered full/half closed area path materialization을 하나의 hierarchy로 수행한다.
@@ -1249,6 +1265,8 @@ encodeX2(options: RulePositionAssignment | AreaSecondaryXAssignment): ChartProgr
 - `placement`
   - ✅ Covered: baseline omission compatibility, full/left/right/top/bottom, split inferred/explicit domain,
     shared/independent width, band containment, category scale, invalid side/split/band/densityScale combinations.
+  - ✅ Covered: `series` per-(category, series) profiles equal to the profiles of that series' rows alone, offset slots
+    and removal (`test/unit/actions/statistics/grouped-distributions.test.js`).
 - Evidence: density encoding/data/mark/chart tests.
 
 ## `editDensity`
@@ -2005,7 +2023,8 @@ encodeX2(options: RulePositionAssignment | AreaSecondaryXAssignment): ChartProgr
 - Implemented: `layoutSeries({target?,mode}): ChartProgram`. Assignment, full and Basic; Basic supports Bar only
   and excludes center/wiggle from its type. Target uses current/unique eligible Bar or Area. Mode is required.
 - Modes: group/stack/fill/overlay/diverging/center/wiggle. Aggregate/histogram Bar supports all except center/wiggle;
-  ranged Bar supports overlay only. Raw Area supports all except group, with center vertical only.
+  ranged Bar supports overlay and group (each interval in its category sub-band, as a grouped box body stands).
+  Raw Area supports all except group, with center vertical only.
   Two-field ribbons only overlay. Density delegates to its existing statistical grain/orientation limits.
   Horizon, Line, Point, Arc, Rect and Rule use their own layout owners and reject this action.
 - Canonical state: `layer.layout.mode`. Identity: `encoding.group` field/fields, in stable first-source appearance.

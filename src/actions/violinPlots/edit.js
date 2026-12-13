@@ -7,6 +7,7 @@ import { validateKeys } from "../../core/validation.js";
 import { findDataset } from "../../selectors/datasets.js";
 import { findLayer, resolveConfiguredOwner } from "../../selectors/layers.js";
 import { rebindDistributionGuides } from "../distributions/revision.js";
+import { distributionSeriesField, placeSeriesPart, releaseSeriesPart, releaseSeriesScale } from "../distributions/series.js";
 import {
   resolveViolinDensity,
   resolveViolinRoles,
@@ -116,7 +117,15 @@ export const editViolinPlot = /* @__PURE__ */ action(
       args, valueChannel, owner.encoding[valueChannel].scale
     );
     const { width, side, ...densityOptions } = density;
-    let next = this;
+    // The colour names the series unless it names the category or the split;
+    // a revised category or split can make a series of it or take it away.
+    // A colour on the split follows the split to its new field.
+    const color = current.colorRole === "split" && owner.encoding?.color !== undefined
+      ? { ...owner.encoding.color, field: split?.field } : owner.encoding?.color;
+    const series = distributionSeriesField(color, [roles.category.field, split?.field].filter(Boolean));
+    const movesSeries = current.series !== series ||
+      (series !== undefined && roles.orientation !== current.orientation);
+    let next = movesSeries && current.series !== undefined ? releaseSeriesPart(this, owner.id) : this;
     if (current.colorRole === "split" && changesSplit) {
       next = next.editSemantic({
         property: `layer[${owner.id}].encoding.color.field`,
@@ -135,10 +144,15 @@ export const editViolinPlot = /* @__PURE__ */ action(
         type: "category",
         ...(side === undefined ? {} : { side }),
         width,
+        ...(series === undefined ? {} : { series: { field: series } }),
         ...(split === undefined ? {} : { split }),
         ...(categoryScale === undefined ? {} : { scale: categoryScale })
       }
     });
+    if (movesSeries) {
+      next = series === undefined ? releaseSeriesScale(next, owner.id)
+        : placeSeriesPart(next, owner.id, { ownerId: owner.id, series, color, orientation: roles.orientation });
+    }
     next = rebindDistributionGuides(next, {
       oldXScale: owner.encoding.x.scale,
       oldYScale: owner.encoding.y.scale,
@@ -153,10 +167,15 @@ export const editViolinPlot = /* @__PURE__ */ action(
     });
     const revisedLayer = findLayer(next, owner.id);
     const transform = findDataset(next, revisedLayer.data).transform[0];
+    const { series: _series, ...unsplit } = current;
+    void _series;
     next = next._withMarkConfig(owner.id, {
       ...next.markConfigs[owner.id],
       violinPlot: {
-        ...current,
+        ...unsplit,
+        ...(series === undefined ? {} : { series }),
+        colorRole: color?.field === undefined ? undefined : color.field === roles.category.field ? "category"
+          : color.field === split?.field ? "split" : "series",
         materialized: true,
         source,
         orientation: roles.orientation,

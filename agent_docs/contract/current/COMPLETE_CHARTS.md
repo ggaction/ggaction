@@ -193,9 +193,11 @@ Owner를 지우고 수정된 옵션으로 다시 만드는 편집기(`editPlot`,
   지운 범례는 다른 이름으로도 되살아나지 않는다. 격자가 읽던 scale에 새 plot의 격자가 없으면(측정값이 반대 축으로 간
   histogram) 저자가 준 선 모양(색·굵기·dash)은 같은 방향의 격자에 남는다. 요청의 `guides`가 마지막 결정이다.
 - series는 그릴 수 있는 모든 종류로 그 종류의 option으로 넘어간다(`plotKinds.js`의 `split`; histogram `color`,
-  density/ECDF `groupBy`+`color`, violin `split`+`color`). category 축이 없는 종류(histogram, density, ECDF)는 series가
+  density/ECDF `groupBy`+`color`, box·violin `color`). category 축이 없는 종류(histogram, density, ECDF)는 series가
   없으면 plot의 category로 mark를 나누며, 그 category는 series가 아니라 `along` role로 남아 bar로 돌아가면 x가 된다.
-  series를 그릴 수 없는 종류(box, gradient, raincloud, pie, rose, radialBar; 값이 2개가 아닌 field의 violin)는
+  Box·violin은 series마다 box/violin 하나를 category band 안에 나란히 놓는다(값 수 제한 없음; violin 반쪽은 명시
+  `split`).
+  series를 그릴 수 없는 종류(gradient, raincloud, pie, rose, radialBar)는
   `reason: "series-not-kept"`, `use: "switchMark"`, `field`로 거부하고 `switchMark({ to, color: false })`를 안내한다.
   `color: false`(`groupBy: false`, `split: false` 동일)는 series 없이 넘기며 생성 뒤에 묶은 color/group field도 내려놓는다.
   `editPlot({ color: false })`는 그 종류의 series option을 모두 지운다.
@@ -370,19 +372,25 @@ Recorded plot에 덧붙인 appearance field encoding(`encodeColor`, `encodeStrok
 option을 준 것과 같은 요청이다. 규칙은 채널과 종류에 공통이고 `src/actions/charts/plots.js` 한 곳에 있다. top-level
 요청에만 적용하며 action이 내부에서 부르는 encoder에는 적용하지 않는다.
 
-- **Split.** Mark가 읽는 dataset에는 그 field가 없고 plot의 source에는 있을 때(dot·lollipop·density·ECDF·violin처럼
+- **Split.** Mark가 읽는 dataset에는 그 field가 없고 plot의 source에는 있을 때(dot·lollipop·box·density·ECDF·violin처럼
   mark 하나가 여러 row를 요약하는 plot) plot을 그 field를 series로 해서 다시 그린다: 종류표(`PLOT_KINDS[kind].split`)가
   주는 option으로 `editPlot`을 wrapped child로 호출하고, 그 option이 요청한 채널을 이미 묶지 않았으면 같은 encoder를
-  이어서 호출한다. 표기: bar·line·point·dot·lollipop·histogram·strip·beeswarm·regression `{ color }`, area·density
-  `{ groupBy, color }`, ECDF `{ groupBy }`, violin `{ split: { field }, color }`.
-- **Series가 없는 종류**(box, gradient, raincloud, pie, rose, radial bar, heatmap)는 `reason: "no-series"`로 거부한다.
-  다시 그리기가 실패하면(violin split은 값이 정확히 둘이어야 한다) 그 이유를 실은 `reason: "split-unavailable"`로 거부한다.
+  이어서 호출한다. 표기: bar·line·point·dot·lollipop·histogram·strip·beeswarm·regression·box·violin `{ color }`,
+  area·density `{ groupBy, color }`, ECDF `{ groupBy }`.
+- **Series가 없는 종류**(gradient, raincloud, pie, rose, radial bar, heatmap)는 `reason: "no-series"`로 거부한다.
+  다시 그리기가 실패하면 그 이유를 실은 `reason: "split-unavailable"`로 거부한다.
+- **Unsplit.** Split으로 생긴 series를 `removeEncoding({ target, channel })`으로 지우면(종류표의 split option이 그
+  채널 하나뿐이고, 그 field가 plot의 series이며, mark data가 source와 다를 때) plot을 그 option 없이
+  `editPlot({ target, [channel]: undefined })`로 다시 그린다. 결과는 series 없이 새로 만든 plot과 같다. Mark가 source
+  row를 그대로 읽는 plot의 encoding 제거는 기존 `removeEncoding` 그대로다.
 - **어느 data에도 없는 field**는 `reason: "field-unavailable"`와 `candidates`(mark가 읽는 data의 열)로 거부한다. 이 오류는
   field reader(`src/grammar/scales/fields.js`)가 내며 encoder 종류와 무관하다.
 - **Legend가 따라온다.** Field encoding 뒤에 그 layer의 legend가 추론 가능해졌고, (a) 이전에 legend로 설명할 appearance
   encoding이 하나도 없었거나 (b) 그 mark의 legend가 지금 화면에 있으면, plot record의 guide option으로 그 채널의 legend를
   만든다(`fulfillFacadeGuides`). `guides: false`나 `legend: false`로 만든 plot, `legend.channels`가 그 채널을 빼는 plot,
-  author가 legend를 지운 plot에는 만들지 않는다. Suppressed channel은 기존 자동 추론 규칙대로 제외된다. 다른 plot의
+  author가 legend를 지운 plot에는 만들지 않는다. Guide를 요청할 때만 그리는 종류(`PLOT_KINDS[kind].guidesWhenAsked`,
+  현재 box)는 `guides`를 생략하고 만든 plot을 `guides: false`처럼 다루며 rebuild도 axis 부재를 guide 요청으로 바꾸지
+  않는다. Suppressed channel은 기존 자동 추론 규칙대로 제외된다. 다른 plot의
   legend가 자리를 차지해 만들 수 없으면 encoding만 남긴다.
 - 결과: `createBarPlot(...).encodeColor({ field })`는 `createBarPlot({ ..., color })`와 같은 그림이다(bar, line,
   histogram, dot, lollipop에서 SVG 동일성 검증).

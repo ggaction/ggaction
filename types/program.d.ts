@@ -657,6 +657,14 @@ export interface DensityPlacementSplit {
   field: string;
   domain?: readonly [unknown, unknown];
 }
+/**
+ * One more field the densities of each category are taken by. Each value has
+ * its own density; an `encodeXOffset`/`encodeYOffset` of the same field on the
+ * category axis stands each in its slot of the band (a violin plot's series).
+ */
+export interface DensityPlacementSeries {
+  field: string;
+}
 export interface BaselineDensityPlacement {
   type: "baseline";
 }
@@ -664,6 +672,7 @@ export interface CategoryDensityPlacement {
   type: "category";
   side?: DensityPlacementSide;
   width?: DensityPlacementWidth;
+  series?: DensityPlacementSeries;
   split?: DensityPlacementSplit;
   scale?: NonPointBandPositionScaleOptions;
 }
@@ -787,6 +796,7 @@ export interface DatasetDensityTransform {
       readonly band: number;
       readonly resolve: DensityWidthResolution;
     };
+    readonly series?: { readonly field: string };
     readonly split?: {
       readonly field: string;
       readonly domain?: readonly [unknown, unknown];
@@ -804,6 +814,7 @@ export interface DatasetDensityTransform {
         readonly bandwidth?: never;
         readonly bandwidths: readonly {
           readonly group?: unknown;
+          readonly series?: unknown;
           readonly split?: unknown;
           readonly bandwidth: number;
         }[];
@@ -4498,6 +4509,12 @@ export interface BoxPlotOptions {
   x?: string | BoxPlotPositionChannel;
   y?: string | BoxPlotPositionChannel;
   coordinate?: string;
+  /**
+   * A field other than the category is the plot's series: one box per
+   * category and series value, side by side in the category band, with its
+   * legend when the plot shows guides. The category itself, or a constant,
+   * only paints the boxes.
+   */
   color?: string | {
     field: string;
     fieldType?: "nominal" | "ordinal";
@@ -4648,6 +4665,11 @@ export interface ViolinPlotOptions {
   x: ViolinPlotPositionChannel;
   y: ViolinPlotPositionChannel;
   split?: ViolinPlotSplitOptions;
+  /**
+   * The category or the split field paints the violins; any other field is
+   * the plot's series: one violin per category and series value, side by
+   * side in the category band.
+   */
   color?: ViolinPlotColorOptions;
   density?: ViolinPlotDensityOptions;
   area?: ViolinPlotAreaOptions;

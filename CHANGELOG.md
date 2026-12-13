@@ -8,6 +8,9 @@ This release makes a chart editable by appending one call: the call does not dep
 
 ### New actions
 
+- **Box and violin plots split by a second field.** A `color` field other than the category (or a violin's split) draws one box or violin per category and series value, side by side in the band, with a series legend when the plot shows guides: `createBoxPlot({ color })`, `createViolinPlot({ color })`, `encodeColor({ target, field })` or `editPlot({ color })`. Quartiles, whiskers, outliers and densities are computed per category and series. `encodeDensity` category placement accepts `series: { field }` (`DensityPlacementSeries`), offsets accept a category-placed density area, and ranged bars accept `layoutSeries({ mode: "group" })`.
+- **`removeEncoding({ target, channel: "color" })` takes a series back off** a dot, lollipop, box or violin plot: one mark per category again, the same as a freshly made plot.
+
 - **Horizontal histograms.** `createHistogram({ field, orientation: "horizontal" })` and `encodeHistogram({ orientation })` bin along y and count along x; `xScale` and `yScale` keep their channels. `editPlot({ orientation })` turns a histogram, or a bar plot with a binned position, either way and keeps its series, filters, styles, titles and count-axis settings, and `switchMark` from a horizontal plot to a histogram gives a horizontal histogram.
 - **A bar can be binned on y.** `encodeY({ field, bin })` with a count or aggregate on x (or `createBarPlot({ y: { field, bin }, x: { aggregate } })`) gives the same bins, counts, stacks, weights, filters, facets, tick values, labels, selections and animations as the x-binned bar, transposed. Binned-bar errors name the channel involved.
 
@@ -31,6 +34,8 @@ This release makes a chart editable by appending one call: the call does not dep
 - Both keep what was authored on the plot after it was created: mark paint, field and conditional encodings, labels, filters, selections, category order, axis, grid and legend edits, scale settings, statistics revised on the plot's own data, reference lines, overlays, and the plot's place among the marks drawn with it. A guide the author removed stays removed.
 
 ### Changed behavior
+
+- Violins coloured by a two-value field stand side by side instead of splitting into halves; pass `split: { field }` for half violins.
 
 - `reason: "single-orientation"` no longer applies to histograms; density, ECDF, polar kinds and heatmaps still have one orientation. A `role-missing` hint from `switchMark` names the option on the axis the plot currently uses, such as `y` for a horizontal histogram.
 

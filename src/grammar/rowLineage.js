@@ -9,6 +9,7 @@ import { deriveSortedRows } from "./sort.js";
 import { deriveBinRows } from "./bin.js";
 import { deriveBin2DRows } from "./bin2d.js";
 import { deriveBoxData } from "./boxPlot.js";
+import { transformGroupFields } from "./transformGroups.js";
 import { deriveCompleteRows } from "./complete.js";
 import { windowRowContributions } from "./window.js";
 import { normalizedRowContributions } from "./normalize.js";
@@ -63,13 +64,7 @@ function retainedIndices(source, retained) {
   });
 }
 
-function groupFields(t) {
-  return [...new Set([
-    ...(Array.isArray(t.groupBy) ? t.groupBy : t.groupBy === undefined ? [] : [t.groupBy]),
-    ...(t.category === undefined ? [] : [t.category]),
-    ...(t.placement?.split?.field === undefined ? [] : [t.placement.split.field])
-  ])];
-}
+const groupFields = transformGroupFields;
 
 function memberField(rows) {
   const fields = new Set(rows.flatMap(row => Object.keys(row)));
@@ -175,9 +170,10 @@ function transformMapping(source, values, t, context) {
   if (t.type === "boxOutlier" && t.method === "precomputed") return [];
   if (t.type === "boxOutlier") {
     const summaries = deriveBoxData(source.values, { ...t, type: "boxSummary" }).summaries;
-    const groups = new Map(summaries.map(row => [groupingIdentity([row[t.category]]), row]));
+    const fields = [t.category, ...(t.groupBy ?? [])];
+    const groups = new Map(summaries.map(row => [groupingIdentity(fields.map(field => row[field])), row]));
     return preserve(source.values.flatMap((row, index) => {
-      const group = groups.get(groupingIdentity([row[t.category]]));
+      const group = groups.get(groupingIdentity(fields.map(field => row[field])));
       return group && row[t.category] !== "" && Number.isFinite(row[t.field]) && (row[t.field] < group[t.as.lowerWhisker] || row[t.field] > group[t.as.upperWhisker]) ? [index] : [];
     }));
   }
