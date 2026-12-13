@@ -177,8 +177,9 @@ test("palette range objects have actual public 5/3 witnesses at every restored c
   const {REALISTIC_STATISTICAL_FACADE_COVERAGE_RECIPES:statisticalRecipes}=await import("../support/scenarios/realistic-statistical-facade-coverage-recipes.js");
   const inventory=await publicInventory();
   const options=inventory.optionPaths.filter(option=>option.required&&/(?:^|\.)range\.palette(?:\.|$)/u.test(option.path));
-  assert.equal(options.length,200);
-  assert.equal(digest(options.map(value=>value.id)),"b3c9eb622b877a277f4b71834559776054419a497a0f0e74414be4748bd58a8f");
+  // Endpoint plots take a series as `color`: createDotPlot, createLollipopPlot and editEndpointPlot add four paths each.
+  assert.equal(options.length,212);
+  assert.equal(digest(options.map(value=>value.id)),"ba3888908dcce21ed1f2022a28276f1cc324b77926cdaf7119ac34c0e24fd3b0");
   const nativeOptions=options.filter(option=>["createTrailPlot","editTrailPlot","createTablePlot","editTablePlot"].includes(option.action));
   assert.deepEqual(nativeOptions.map(option=>option.id).sort(),
     ["createTrailPlot","editTrailPlot","createTablePlot","editTablePlot"].flatMap(action=>
@@ -234,6 +235,17 @@ test("palette range objects have actual public 5/3 witnesses at every restored c
           color:{field:"positiveY",fieldType:"quantitative",scale:{id:"layerPaletteColor",type:"sequential",range:{palette:{name:"blues",extent:[.1,.9]}}}},
           stroke:{field:"positiveY",fieldType:"quantitative",scale:{id:"layerPaletteStroke",type:"sequential",range:{palette:{name:"reds",extent:[.1,.9]}}}}}}});
       record(layer,dataset,{provenance:direct.provenance});
+      // An endpoint plot's series colour takes the same palette range object, at creation and as a revision.
+      const analysisRows=direct.program.semanticSpec.datasets.find(data=>data.id==="analysisRows").values;
+      const endpointPanel=()=>chart().createCanvas({width:960,height:640}).createData({id:"analysisRows",values:analysisRows});
+      for(const name of ["viridis","magma","plasma"]){
+        const color={field:"category",fieldType:"ordinal",scale:{type:"ordinal",domain:"auto",range:{palette:{name,count:7,extent:[.08,.92]}}}};
+        const endpoint={data:"analysisRows",category:"category",value:"positiveY",summary:"mean",guides:false};
+        record(endpointPanel().createDotPlot({id:"paletteDot",...endpoint,color}),dataset,{provenance:direct.provenance});
+        record(endpointPanel().createLollipopPlot({id:"paletteLollipop",...endpoint,color}),dataset,{provenance:direct.provenance});
+        record(endpointPanel().createDotPlot({id:"paletteRevised",...endpoint}).editEndpointPlot({target:"paletteRevised",color}),
+          dataset,{provenance:direct.provenance});
+      }
 
 
       const guide=guideRecipes.find(recipe=>recipe.factors.variant?.some(variant=>variant.id==="color-pow"));
@@ -269,7 +281,7 @@ test("palette range objects have actual public 5/3 witnesses at every restored c
   }
   const missing=[...stats].filter(([id,value])=>value.occurrences<5||value.datasets.size<3||id.endsWith(".name")&&value.values.size<3).map(([id,value])=>({id,occurrences:value.occurrences,datasets:[...value.datasets],values:[...value.values]}));
   assert.deepEqual(missing,[]);
-  assert.equal(builds,265);
+  assert.equal(builds,310);
   console.log(JSON.stringify({paletteRequirementCount:options.length,paletteRequirementSha256:digest(options.map(value=>value.id)),actualBuilds:builds,minimumOccurrences:5,minimumDatasets:3}));
 });
 

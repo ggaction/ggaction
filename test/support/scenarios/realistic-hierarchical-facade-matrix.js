@@ -1942,7 +1942,11 @@ function radialOptions(program, action, index, paintIndex) {
       field: "bucket", fieldType: index % 2 === 0 ? "nominal" : "ordinal",
       scale: pieCategoryScale(`${suffix}-theta`, index)
     },
-    ...(weighted ? { value: "positiveY", aggregate: "sum" } : { aggregate: "count" }),
+    // A measure also reads as `{ field, aggregate }`, the way a position channel states it;
+    // every other profile keeps the action's own spelling.
+    ...(weighted
+      ? index % 4 === 0 ? { value: { field: "positiveY", aggregate: "sum" } } : { value: "positiveY", aggregate: "sum" }
+      : index % 4 === 1 ? { value: { aggregate: "count" } } : { aggregate: "count" }),
     color: hasColor
       ? {
           ...colorChannel(`${suffix}-color`, index, { categorical: true }),

@@ -405,8 +405,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `rowMap` | Optional / branch-dependent | `readonly (number \| null)[] \| undefined` |
 | `values` | Required | `readonly (Row extends readonly unknown[] ? never : Row & StoredCell<Row>)[]` |
 | `schema` | Optional / branch-dependent | `SourceSchemaInput \| undefined` |
-| `source` | Required | `string` |
-| `id` | Required | `string` |
+| `source` | Optional / branch-dependent | `string \| undefined` |
+| `id` | Optional / branch-dependent | `string \| undefined` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
@@ -3964,6 +3964,10 @@ Generated from the current TypeScript declaration. Union branches can require di
 | --- | --- | --- |
 | `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 | `orientation` | Optional / branch-dependent | `unknown` |
+| `category` | Optional / branch-dependent | `unknown` |
+| `value` | Optional / branch-dependent | `unknown` |
+| `aggregate` | Optional / branch-dependent | `unknown` |
+| `summary` | Optional / branch-dependent | `unknown` |
 
 </details>
 
@@ -4238,7 +4242,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `radius` | Optional / branch-dependent | `PieRadiusChannel \| undefined` |
 | `arc` | Optional / branch-dependent | `(StrokeStyleDetails & { innerRadius?: ArcInnerRadius \| undefined; padAngle?: number \| undefined; fill?: FillPaint \| undefined; opacity?: number \| undefined; stroke?: string \| undefined; strokeWidth?: number \| undefined; }) \| undefined` |
 | `guides` | Optional / branch-dependent | `false \| { axes?: false \| undefined; grid?: false \| undefined; legend?: false \| PieLegendOptions \| undefined; } \| undefined` |
-| `value` | Optional / branch-dependent | `string \| undefined` |
+| `value` | Optional / branch-dependent | `string \| { aggregate: "count"; } \| { field: string; aggregate?: "sum" \| undefined; } \| undefined` |
 | `aggregate` | Optional / branch-dependent | `"count" \| "sum" \| undefined` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
 
@@ -4301,7 +4305,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `radiusScale` | Optional / branch-dependent | `MeasuredRadiusScaleOptions \| undefined` |
 | `arc` | Optional / branch-dependent | `(StrokeStyleDetails & { innerRadius?: ArcInnerRadius \| undefined; padAngle?: 0 \| undefined; fill?: FillPaint \| undefined; opacity?: number \| undefined; stroke?: string \| undefined; strokeWidth?: number \| undefined; }) \| undefined` |
 | `guides` | Optional / branch-dependent | `false \| MeasuredRadialGuideOptions \| undefined` |
-| `value` | Optional / branch-dependent | `string \| undefined` |
+| `value` | Optional / branch-dependent | `string \| { aggregate: "count"; } \| { field: string; aggregate?: "sum" \| undefined; } \| undefined` |
 | `aggregate` | Optional / branch-dependent | `"count" \| "sum" \| undefined` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
 
@@ -4347,7 +4351,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `radiusScale` | Optional / branch-dependent | `MeasuredRadiusScaleOptions \| undefined` |
 | `arc` | Optional / branch-dependent | `(StrokeStyleDetails & { innerRadius?: ArcInnerRadius \| undefined; padAngle?: 0 \| undefined; fill?: FillPaint \| undefined; opacity?: number \| undefined; stroke?: string \| undefined; strokeWidth?: number \| undefined; }) \| undefined` |
 | `guides` | Optional / branch-dependent | `false \| MeasuredRadialGuideOptions \| undefined` |
-| `value` | Optional / branch-dependent | `string \| undefined` |
+| `value` | Optional / branch-dependent | `string \| { aggregate: "count"; } \| { field: string; aggregate?: "sum" \| undefined; } \| undefined` |
 | `aggregate` | Optional / branch-dependent | `"count" \| "sum" \| undefined` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
 

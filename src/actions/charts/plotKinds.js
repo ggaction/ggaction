@@ -73,7 +73,8 @@ function readPositions(options, context) {
 function readCategoryValue(aggregateKey) {
   return (options, context, { partial = false } = {}) => {
     const category = typed(options.category, context);
-    const aggregate = options[aggregateKey];
+    // `value: { field, aggregate }` states the summary the way a position channel does.
+    const aggregate = options[aggregateKey] ?? (typeof options.value?.aggregate === "string" ? options.value.aggregate : undefined);
     const field = fieldOf(options.value);
     // An aggregate named alone beside a request revises the value it has.
     if (partial && field === undefined && category === undefined && typeof aggregate === "string") return { aggregate };
@@ -129,7 +130,9 @@ function writeCategoryValue(aggregateKey, series = () => ({})) {
   return roles => ({
     ...series(roles),
     category: roles.along.field,
-    ...(roles.value?.field === undefined ? {} : { value: roles.value.field }),
+    // Counted rows name no field where the count is the whole request.
+    ...(roles.value?.field === undefined || aggregateKey === "aggregate" && roles.value.aggregate === "count"
+      ? {} : { value: roles.value.field }),
     ...(roles.value?.aggregate === undefined || aggregateKey === "aggregate" && roles.value.aggregate === "sum" &&
       roles.value.field !== undefined ? {} : { [aggregateKey]: roles.value.aggregate }),
     ...(aggregateKey === "summary" ? { orientation: roles.orientation ?? "vertical" } : {})
@@ -163,15 +166,15 @@ export const PLOT_KINDS = Object.freeze({
     split: BY_GROUP_AND_COLOR },
   point: { action: "createScatterPlot", spelling: "positions", mark: "point", needs: POSITIONS, aggregates: false, read: readPositions,
     write: writePositions({ aggregates: false }), split: BY_COLOR },
-  dot: { action: "createDotPlot", spelling: "category", needs: CATEGORY, read: readCategoryValue("summary"),
+  dot: { action: "createDotPlot", spelling: "category", summarized: "summary", needs: CATEGORY, read: readCategoryValue("summary"),
     write: writeCategoryValue("summary", colored), split: BY_COLOR },
-  lollipop: { action: "createLollipopPlot", spelling: "category", needs: CATEGORY, read: readCategoryValue("summary"),
+  lollipop: { action: "createLollipopPlot", spelling: "category", summarized: "summary", needs: CATEGORY, read: readCategoryValue("summary"),
     write: writeCategoryValue("summary", colored), split: BY_COLOR },
-  pie: { action: "createPiePlot", spelling: "category", mark: "arc", needs: { along: "category" }, polar: true, totals: true,
+  pie: { action: "createPiePlot", spelling: "category", summarized: "aggregate", mark: "arc", needs: { along: "category" }, polar: true, totals: true,
     read: readCategoryValue("aggregate"), write: writeCategoryValue("aggregate") },
-  rose: { action: "createRosePlot", spelling: "category", needs: { along: "category" }, polar: true, totals: true,
+  rose: { action: "createRosePlot", spelling: "category", summarized: "aggregate", needs: { along: "category" }, polar: true, totals: true,
     read: readCategoryValue("aggregate"), write: writeCategoryValue("aggregate") },
-  radialBar: { action: "createRadialBarPlot", spelling: "category", needs: { along: "category" }, polar: true, totals: true,
+  radialBar: { action: "createRadialBarPlot", spelling: "category", summarized: "aggregate", needs: { along: "category" }, polar: true, totals: true,
     read: readCategoryValue("aggregate"), write: writeCategoryValue("aggregate") },
   histogram: { action: "createHistogram", spelling: "field", needs: FIELD, axes: "field", read: readField,
     write: roles => ({ field: roles.value.field }), split: BY_COLOR },
@@ -188,7 +191,7 @@ export const PLOT_KINDS = Object.freeze({
     write: writePositions({ aggregates: false }), split: BY_COLOR },
   beeswarm: { action: "createBeeswarmPlot", spelling: "positions", needs: CATEGORY, aggregates: "ignored", read: readPositions,
     write: writePositions({ aggregates: false }), split: BY_COLOR },
-  raincloud: { action: "createRaincloudPlot", spelling: "category", needs: CATEGORY, aggregates: "ignored",
+  raincloud: { action: "createRaincloudPlot", spelling: "category", summarized: "summary", needs: CATEGORY, aggregates: "ignored",
     read: readCategoryValue("summary"),
     write: roles => ({ category: roles.along.field, value: roles.value.field,
       orientation: roles.orientation ?? "vertical" }) },
@@ -217,6 +220,29 @@ const ROLE_OPTIONS = Object.freeze({
   field: { value: "field", series: "color" },
   grid: { along: "x", value: "color", series: "y" }
 });
+
+// The words every plot answers to, whatever its own create action calls them:
+// a category, a value (a field, or `{ field, aggregate }`), and the summary
+// taken per category under either of the names the create actions give it.
+const SHARED_WORDS = Object.freeze(["category", "value", "summary", "aggregate"]);
+const readShared = readCategoryValue("summary");
+
+/**
+ * Role words a kind's create action does not take, split from the rest of a
+ * request and read as roles. `undefined` when the request has none.
+ */
+export function sharedRoles(kind, changes, context) {
+  const definition = PLOT_KINDS[kind];
+  const own = new Set([...Object.values(ROLE_OPTIONS[definition.spelling]), definition.summarized]);
+  const foreign = Object.keys(changes).filter(word => SHARED_WORDS.includes(word) && !own.has(word));
+  if (foreign.length === 0) return undefined;
+  const said = {};
+  for (const word of foreign) said[word === "aggregate" ? "summary" : word] = changes[word];
+  const { along, value, aggregate } = readShared(said, context, { partial: true });
+  const rest = Object.fromEntries(Object.entries(changes).filter(([word]) => !foreign.includes(word)));
+  return { words: foreign, rest, roles: { ...(along === undefined ? {} : { along }), ...(value === undefined ? {} : { value }),
+    ...(aggregate === undefined ? {} : { aggregate }) } };
+}
 
 /** The option of a kind's create action that names one role. */
 export function roleOption(kind, role) {

@@ -4,7 +4,7 @@
 
 Package metadata version: 0.0.29.
 
-Contract: sha256:dab8ee8d4f8cf99aff2c78c1bd0123fd20f0a258f4aac6ca1321ec8d5ab3c7b8. Status: development. Runtime source: uncommitted. Release baseline: v0.0.13.
+Contract: sha256:f635a495b175795d67ed152d940688251c6e432cfc360249fb9b2ba10b263409. Status: development. Runtime source: uncommitted. Release baseline: v0.0.13.
 
 Source status: generated from the checked-out repository documentation. A branch may contain unreleased changes; verify the installed package version and types before generating code.
 
@@ -337,6 +337,7 @@ violin, ECDF, or pie chart unless the note says otherwise.
 | Resize | `editCanvas({ width, height })` |
 | Tighten margins to the content | `fitCanvas()` |
 | Change the theme | `applyTheme({ theme: "dark" })` |
+| Replace the rows | `reviseData({ values })` |
 | Remove a guide | `removeTitle()`, `removeLegend()`, `removeGrid()`, `removeXAxis()` |
 
 Axis and grid calls apply to charts with x and y axes. `orderCategories`
@@ -351,17 +352,25 @@ added to it since.
 
 | Request | Call |
 | --- | --- |
-| Show another statistic | `editPlot({ y: { aggregate: "mean" } })` |
-| Measure another field | `editPlot({ y: { field } })` |
-| Group by another category | `editPlot({ x: field })` |
+| Show another statistic | `editPlot({ aggregate: "mean" })` |
+| Measure another field | `editPlot({ value: field })` |
+| Measure another field another way | `editPlot({ value: { field, aggregate: "mean" } })` |
+| Group by another category | `editPlot({ category: field })` |
 | Split into series | `editPlot({ color: field })` |
 | Turn the plot | `editPlot({ orientation: "horizontal" })` |
 | Draw it as another kind | `switchMark({ to: "line" })` |
 
-`editPlot` takes any option of the action that created the plot, under the
-same name: `value` and `summary` for a dot or lollipop plot, `field` and
-`maxBins` for a histogram, `category` for a pie. An object option keeps the keys
-you do not name, so `{ y: { aggregate: "mean" } }` keeps the field.
+`category`, `value`, and `aggregate` name the same three things on every kind
+of plot, so these lines do not depend on how the plot was created: on a bar
+plot `value` is its `y` (or its `x` when the bars are horizontal), and on a dot
+plot `aggregate` is its `summary`. A `value` given as a field alone keeps the
+statistic the plot already shows. A plot that draws one mark per row, such as
+a scatter plot or a histogram, has no statistic to change and says so.
+
+`editPlot` also takes any option of the action that created the plot, under
+the same name: `y` for a bar plot, `summary` for a dot or lollipop plot, `field`
+and `maxBins` for a histogram. An object option keeps the keys you do not
+name, so `{ y: { aggregate: "mean" } }` keeps the field.
 
 `switchMark` accepts `bar`, `line`, `area`, `point`, `dot`, `lollipop`, `pie`,
 `rose`, `radialBar`, `histogram`, `density`, `ecdf`, `box`, `violin`,
@@ -385,8 +394,9 @@ const revised = chart()
   .createBarPlot({ id: "revenue", x: "country", y: { field: "revenue", aggregate: "sum" } })
   .orderCategories({ by: { field: "revenue", aggregate: "sum" }, direction: "descending" })
   .editYAxisTitle({ text: "Revenue" })
-  .editPlot({ y: { aggregate: "mean" } })   // mean instead of sum; order and title stay
+  .editPlot({ aggregate: "mean" })          // mean instead of sum; order and title stay
   .switchMark({ to: "lollipop" })           // the same means as lollipops
+  .editPlot({ aggregate: "median" })        // the same line again, now on a lollipop plot
   .editPlot({ orientation: "horizontal" }); // countries down the side
 ```
 
@@ -21860,7 +21870,7 @@ dependent chart, or rebuild a program from application-owned rows.
 | Change | Action or workflow | Prerequisite |
 | --- | --- | --- |
 | CSV/JSON, named, or URL data | `prepareDataUpdate` then `applyDataUpdate` | Explicit host loader and current request token |
-| New rows with compatible fields | `reviseData({ source, id, values })` | Existing source ID and fresh revision ID; dependent transforms remain valid |
+| New rows with compatible fields | `reviseData({ values })` | The chart reads one source, or `source` names it; dependent transforms remain valid |
 | Large compatible row refresh | `reviseDataInSlices(program, options, { sliceMs?, signal? })` | Same as `reviseData`; await the promise |
 | Scalar input change | `editParameter({ target, value })`, or a prepared parameter request for URL sources | Existing parameter |
 | Attached live chart | `setData(rows)` from [`ggaction/live`](./api/live/) | Runs `reviseData` and animates the change |
@@ -21876,11 +21886,9 @@ fields:
 - On a page with an attached [live chart](./api/live/), call
  `chart.setData(rows)`. It finds the current data for you and animates the
  change.
-- With an immutable program, call
- `program.reviseData({ source: "sales", id: "sales-2", values: rows })` and
- render the returned program. The next update names the latest revision:
- `{ source: "sales-2", id: "sales-3", … }`. Naming an older dataset as the
- `source` leaves the marks drawing the older rows.
+- With an immutable program, call `program.reviseData({ values: rows })` and
+ render the returned program. Every later update is the same call: it revises
+ the data the chart reads now, whatever updates came before it.
 
 Give the rows a `keyField` in `createData` when the marks should move between
 updates. Without keys, an animated update fades the old marks out and the new
@@ -21941,10 +21949,19 @@ for parsing, callback payloads, keys, abort and scope rules.
 
 ## Revise a source and its dependent chart
 
-`reviseData({ source, id, values })` is a Full-entry action. Both IDs are required:
-`source` names an existing materialized original dataset, and `id` is a fresh,
-distinct dataset ID. The action retains the original rows and creates an immutable
-revision. Derived transforms, marks, scales, guides, labels, selections, and
+`reviseData({ values })` is a Full-entry action. It revises the data the chart
+is drawn from, so a call does not need to know which revision is current:
+
+- `source` names the data. Omit it when the chart's marks read one source.
+ The ID of an earlier revision means its current revision, so
+ `reviseData({ source: "sales", values })` keeps working after earlier updates.
+ A chart that reads several sources needs `source`; the error lists them in
+ `candidates`.
+- `id` names the new revision. Omit it and the revision is named after the
+ source's first ID (`sales`, then `sales2`, `sales3`). A given `id` must be
+ fresh.
+
+The action retains the original rows and creates an immutable revision. Derived transforms, marks, scales, guides, labels, selections, and
 highlights follow the new source while stable chart IDs and explicit styles remain.
 
 ```javascript
@@ -21955,16 +21972,15 @@ const before = chart()
   .createData({ id: "sales", values: [{ quarter: "Q1", revenue: 12 }] })
   .createBarPlot({ x: "quarter", y: "revenue", guides: false });
 const after = before.reviseData({
-  source: "sales",
-  id: "salesUpdated",
   values: [{ quarter: "Q1", revenue: 15 }, { quarter: "Q2", revenue: 20 }]
 });
+// The same revision with both IDs spelled out:
+// before.reviseData({ source: "sales", id: "sales2", values: [...] });
 ```
 
 Invalid rows, missing fields, incompatible selections, or failed materialization
-reject the whole revision; `before` remains usable. Follow-up refreshes use the
-current source ID and another fresh ID. Old source snapshots are not deleted
-automatically. Standalone derived-data definitions keep their existing logical
+reject the whole revision; `before` remains usable. Old source snapshots are not
+deleted automatically. Standalone derived-data definitions keep their existing logical
 editor targets.
 
 `reviseDataInSlices(program, options, { sliceMs?, signal? })` from `ggaction`
@@ -24024,8 +24040,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `rowMap` | Optional / branch-dependent | `readonly (number \| null)[] \| undefined` |
 | `values` | Required | `readonly (Row extends readonly unknown[] ? never : Row & StoredCell<Row>)[]` |
 | `schema` | Optional / branch-dependent | `SourceSchemaInput \| undefined` |
-| `source` | Required | `string` |
-| `id` | Required | `string` |
+| `source` | Optional / branch-dependent | `string \| undefined` |
+| `id` | Optional / branch-dependent | `string \| undefined` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
 
 The following call patterns are abbreviated examples; the declaration above owns the complete option set.
@@ -27226,6 +27242,10 @@ Generated from the current TypeScript declaration. Union branches can require di
 | --- | --- | --- |
 | `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 | `orientation` | Optional / branch-dependent | `unknown` |
+| `category` | Optional / branch-dependent | `unknown` |
+| `value` | Optional / branch-dependent | `unknown` |
+| `aggregate` | Optional / branch-dependent | `unknown` |
+| `summary` | Optional / branch-dependent | `unknown` |
 
 The following call patterns are abbreviated examples; the declaration above owns the complete option set.
 
@@ -27476,7 +27496,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `radius` | Optional / branch-dependent | `PieRadiusChannel \| undefined` |
 | `arc` | Optional / branch-dependent | `(StrokeStyleDetails & { innerRadius?: ArcInnerRadius \| undefined; padAngle?: number \| undefined; fill?: FillPaint \| undefined; opacity?: number \| undefined; stroke?: string \| undefined; strokeWidth?: number \| undefined; }) \| undefined` |
 | `guides` | Optional / branch-dependent | `false \| { axes?: false \| undefined; grid?: false \| undefined; legend?: false \| PieLegendOptions \| undefined; } \| undefined` |
-| `value` | Optional / branch-dependent | `string \| undefined` |
+| `value` | Optional / branch-dependent | `string \| { aggregate: "count"; } \| { field: string; aggregate?: "sum" \| undefined; } \| undefined` |
 | `aggregate` | Optional / branch-dependent | `"count" \| "sum" \| undefined` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
 
@@ -27535,7 +27555,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `radiusScale` | Optional / branch-dependent | `MeasuredRadiusScaleOptions \| undefined` |
 | `arc` | Optional / branch-dependent | `(StrokeStyleDetails & { innerRadius?: ArcInnerRadius \| undefined; padAngle?: 0 \| undefined; fill?: FillPaint \| undefined; opacity?: number \| undefined; stroke?: string \| undefined; strokeWidth?: number \| undefined; }) \| undefined` |
 | `guides` | Optional / branch-dependent | `false \| MeasuredRadialGuideOptions \| undefined` |
-| `value` | Optional / branch-dependent | `string \| undefined` |
+| `value` | Optional / branch-dependent | `string \| { aggregate: "count"; } \| { field: string; aggregate?: "sum" \| undefined; } \| undefined` |
 | `aggregate` | Optional / branch-dependent | `"count" \| "sum" \| undefined` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
 
@@ -27577,7 +27597,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `radiusScale` | Optional / branch-dependent | `MeasuredRadiusScaleOptions \| undefined` |
 | `arc` | Optional / branch-dependent | `(StrokeStyleDetails & { innerRadius?: ArcInnerRadius \| undefined; padAngle?: 0 \| undefined; fill?: FillPaint \| undefined; opacity?: number \| undefined; stroke?: string \| undefined; strokeWidth?: number \| undefined; }) \| undefined` |
 | `guides` | Optional / branch-dependent | `false \| MeasuredRadialGuideOptions \| undefined` |
-| `value` | Optional / branch-dependent | `string \| undefined` |
+| `value` | Optional / branch-dependent | `string \| { aggregate: "count"; } \| { field: string; aggregate?: "sum" \| undefined; } \| undefined` |
 | `aggregate` | Optional / branch-dependent | `"count" \| "sum" \| undefined` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
 
@@ -39397,6 +39417,7 @@ export type {
   EditECDFPlotOptions,
   EndpointCategoryChannel,
   EndpointSeriesChannel,
+  PartOfWholeMeasure,
   EndpointValueChannel,
   EndpointPlotSummary,
   EndpointLabelOptions,
@@ -44573,10 +44594,10 @@ export type CreatePiePlotOptions = {
   radius?: PieRadiusChannel;
   arc?: StrokeStyleDetails & { innerRadius?: ArcInnerRadius; padAngle?: number; fill?: FillPaint; opacity?: number; stroke?: string; strokeWidth?: number };
   guides?: false | { axes?: false; grid?: false; legend?: false | PieLegendOptions };
-} & ({ value?: never; aggregate?: "count" } | { value: string; aggregate?: "sum" });
+} & PartOfWholeMeasure;
 ```
 
-Related types: [`PieCategory`](./reference/types/#type-piecategory) · [`PieColor`](./reference/types/#type-piecolor) · [`PieRadiusChannel`](./reference/types/#type-pieradiuschannel) · [`StrokeStyleDetails`](./reference/types/#type-strokestyledetails) · [`ArcInnerRadius`](./reference/types/#type-arcinnerradius) · [`FillPaint`](./reference/types/#type-fillpaint) · [`PieLegendOptions`](./reference/types/#type-pielegendoptions).
+Related types: [`PieCategory`](./reference/types/#type-piecategory) · [`PieColor`](./reference/types/#type-piecolor) · [`PieRadiusChannel`](./reference/types/#type-pieradiuschannel) · [`StrokeStyleDetails`](./reference/types/#type-strokestyledetails) · [`ArcInnerRadius`](./reference/types/#type-arcinnerradius) · [`FillPaint`](./reference/types/#type-fillpaint) · [`PieLegendOptions`](./reference/types/#type-pielegendoptions) · [`PartOfWholeMeasure`](./reference/types/#type-partofwholemeasure).
 
 ### `CreatePolarLinePlotOptions` {#type-createpolarlineplotoptions}
 
@@ -44850,10 +44871,10 @@ export type CreateRosePlotOptions = Omit<CreatePiePlotOptions, "guides" | "arc" 
   radiusScale?: MeasuredRadiusScaleOptions;
   arc?: StrokeStyleDetails & { innerRadius?: ArcInnerRadius; padAngle?: 0; fill?: FillPaint; opacity?: number; stroke?: string; strokeWidth?: number };
   guides?: false | MeasuredRadialGuideOptions;
-} & ({ value?: never; aggregate?: "count" } | { value: string; aggregate?: "sum" });
+} & PartOfWholeMeasure;
 ```
 
-Related types: [`CreatePiePlotOptions`](./reference/types/#type-createpieplotoptions) · [`MeasuredRadiusScaleOptions`](./reference/types/#type-measuredradiusscaleoptions) · [`StrokeStyleDetails`](./reference/types/#type-strokestyledetails) · [`ArcInnerRadius`](./reference/types/#type-arcinnerradius) · [`FillPaint`](./reference/types/#type-fillpaint) · [`MeasuredRadialGuideOptions`](./reference/types/#type-measuredradialguideoptions).
+Related types: [`CreatePiePlotOptions`](./reference/types/#type-createpieplotoptions) · [`MeasuredRadiusScaleOptions`](./reference/types/#type-measuredradiusscaleoptions) · [`StrokeStyleDetails`](./reference/types/#type-strokestyledetails) · [`ArcInnerRadius`](./reference/types/#type-arcinnerradius) · [`FillPaint`](./reference/types/#type-fillpaint) · [`MeasuredRadialGuideOptions`](./reference/types/#type-measuredradialguideoptions) · [`PartOfWholeMeasure`](./reference/types/#type-partofwholemeasure).
 
 ### `CreateRugPlotOptions` {#type-createrugplotoptions}
 
@@ -47561,6 +47582,10 @@ Related types: [`FocusedDerivedDataEdit`](./reference/types/#type-focusedderived
 export type EditPlotOptions = {
   target?: string;
   orientation?: "vertical" | "horizontal";
+  category?: unknown;
+  value?: unknown;
+  aggregate?: string;
+  summary?: string | false;
   [option: string]: unknown;
 };
 /** `to` and any option of the new kind's create action, given in the same call. */
@@ -48190,10 +48215,12 @@ export type EndpointValueChannel = string | {
   field: string;
   fieldType?: "quantitative";
   scale?: NonPointQuantitativePositionScaleOptions;
+  /** The summary taken per category, stated the way a position channel states it. The same request as `summary`. */
+  aggregate?: Exclude<EndpointPlotSummary, false>;
 };
 ```
 
-Related types: [`NonPointQuantitativePositionScaleOptions`](./reference/types/#type-nonpointquantitativepositionscaleoptions).
+Related types: [`NonPointQuantitativePositionScaleOptions`](./reference/types/#type-nonpointquantitativepositionscaleoptions) · [`EndpointPlotSummary`](./reference/types/#type-endpointplotsummary).
 
 ### `ErrorBandExplicitIntervalChannel` {#type-errorbandexplicitintervalchannel}
 
@@ -51863,6 +51890,16 @@ Related types: [`ConfidenceIntervalMethod`](./reference/types/#type-confidencein
 export type ParseTimeFormat = "auto" | "%Y-%m-%d" | "%d/%m/%Y" | "%m/%d/%Y";
 ```
 
+### `PartOfWholeMeasure` {#type-partofwholemeasure}
+
+ Expand PartOfWholeMeasure
+
+```typescript
+export type PartOfWholeMeasure =
+  | { value?: never | { aggregate: "count" }; aggregate?: "count" }
+  | { value: string | { field: string; aggregate?: "sum" }; aggregate?: "sum" };
+```
+
 ### `PartitionPlotOptions` {#type-partitionplotoptions}
 
  Expand PartitionPlotOptions
@@ -51995,6 +52032,11 @@ Related types: [`SeparateFilledLegendOptions`](./reference/types/#type-separatef
 export type PieRadiusChannel = string | {
   scale?: RadiusScaleOptions;
 } & ({ field: string; aggregate?: "sum" } | { field?: never; aggregate: "count" });
+
+/**
+ * What each sector measures: counted rows, or the sum of a field. `value` may
+ * state the sum the way a position channel does, `{ field, aggregate: "sum" }`.
+ */
 ```
 
 Related types: [`RadiusScaleOptions`](./reference/types/#type-radiusscaleoptions).
@@ -52052,6 +52094,10 @@ export type PlotKind =
  * Any option of the create action that made the plot, restated. An object
  * option keeps the keys the change does not name; `undefined` withdraws an
  * option. `orientation` turns any plot that has two.
+ *
+ * `category`, `value` and `aggregate` (or `summary`) name the plot's roles on
+ * every kind, whatever its own create action calls them: on a bar plot they
+ * are written as its `x` and `y`.
  */
 ```
 
@@ -53651,8 +53697,10 @@ export type ReviseDataOptions<Row extends object> = ({ keys?: never; rowMap?: re
   | { keys: readonly RowKey[]; rowMap?: never }) & {
   values: readonly (Row extends readonly unknown[] ? never : Row & StoredCell<Row>)[];
   schema?: SourceSchemaInput;
-  source: string;
-  id: string;
+  /** The data to revise. Omitted, it is the one source the chart's marks read. An earlier revision's id means its current revision. */
+  source?: string;
+  /** The id of the new revision. Omitted, it is generated from the source's first id ("sales" → "sales2"). */
+  id?: string;
 };
 ```
 
@@ -59342,7 +59390,7 @@ The comparison baseline below is the older release used by the migration notes.
 
 | Identity | Value |
 | --- | --- |
-| Contract fingerprint | `sha256:dab8ee8d4f8cf99aff2c78c1bd0123fd20f0a258f4aac6ca1321ec8d5ab3c7b8` |
+| Contract fingerprint | `sha256:f635a495b175795d67ed152d940688251c6e432cfc360249fb9b2ba10b263409` |
 | Example and dataset source | `f2cb783be3032051cb2d259862fdc3870525b6ca` |
 | Runtime source commit | `current` |
 | Published comparison baseline | `v0.0.13` |

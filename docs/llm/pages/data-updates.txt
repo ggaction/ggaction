@@ -9,7 +9,7 @@ dependent chart, or rebuild a program from application-owned rows.
 | Change | Action or workflow | Prerequisite |
 | --- | --- | --- |
 | CSV/JSON, named, or URL data | `prepareDataUpdate` then `applyDataUpdate` | Explicit host loader and current request token |
-| New rows with compatible fields | `reviseData({ source, id, values })` | Existing source ID and fresh revision ID; dependent transforms remain valid |
+| New rows with compatible fields | `reviseData({ values })` | The chart reads one source, or `source` names it; dependent transforms remain valid |
 | Large compatible row refresh | `reviseDataInSlices(program, options, { sliceMs?, signal? })` | Same as `reviseData`; await the promise |
 | Scalar input change | `editParameter({ target, value })`, or a prepared parameter request for URL sources | Existing parameter |
 | Attached live chart | `setData(rows)` from [`ggaction/live`](../../api/live/) | Runs `reviseData` and animates the change |
@@ -25,11 +25,9 @@ fields:
 - On a page with an attached [live chart](../../api/live/), call
  `chart.setData(rows)`. It finds the current data for you and animates the
  change.
-- With an immutable program, call
- `program.reviseData({ source: "sales", id: "sales-2", values: rows })` and
- render the returned program. The next update names the latest revision:
- `{ source: "sales-2", id: "sales-3", … }`. Naming an older dataset as the
- `source` leaves the marks drawing the older rows.
+- With an immutable program, call `program.reviseData({ values: rows })` and
+ render the returned program. Every later update is the same call: it revises
+ the data the chart reads now, whatever updates came before it.
 
 Give the rows a `keyField` in `createData` when the marks should move between
 updates. Without keys, an animated update fades the old marks out and the new
@@ -90,10 +88,19 @@ for parsing, callback payloads, keys, abort and scope rules.
 
 ## Revise a source and its dependent chart
 
-`reviseData({ source, id, values })` is a Full-entry action. Both IDs are required:
-`source` names an existing materialized original dataset, and `id` is a fresh,
-distinct dataset ID. The action retains the original rows and creates an immutable
-revision. Derived transforms, marks, scales, guides, labels, selections, and
+`reviseData({ values })` is a Full-entry action. It revises the data the chart
+is drawn from, so a call does not need to know which revision is current:
+
+- `source` names the data. Omit it when the chart's marks read one source.
+ The ID of an earlier revision means its current revision, so
+ `reviseData({ source: "sales", values })` keeps working after earlier updates.
+ A chart that reads several sources needs `source`; the error lists them in
+ `candidates`.
+- `id` names the new revision. Omit it and the revision is named after the
+ source's first ID (`sales`, then `sales2`, `sales3`). A given `id` must be
+ fresh.
+
+The action retains the original rows and creates an immutable revision. Derived transforms, marks, scales, guides, labels, selections, and
 highlights follow the new source while stable chart IDs and explicit styles remain.
 
 ```javascript
@@ -104,16 +111,15 @@ const before = chart()
   .createData({ id: "sales", values: [{ quarter: "Q1", revenue: 12 }] })
   .createBarPlot({ x: "quarter", y: "revenue", guides: false });
 const after = before.reviseData({
-  source: "sales",
-  id: "salesUpdated",
   values: [{ quarter: "Q1", revenue: 15 }, { quarter: "Q2", revenue: 20 }]
 });
+// The same revision with both IDs spelled out:
+// before.reviseData({ source: "sales", id: "sales2", values: [...] });
 ```
 
 Invalid rows, missing fields, incompatible selections, or failed materialization
-reject the whole revision; `before` remains usable. Follow-up refreshes use the
-current source ID and another fresh ID. Old source snapshots are not deleted
-automatically. Standalone derived-data definitions keep their existing logical
+reject the whole revision; `before` remains usable. Old source snapshots are not
+deleted automatically. Standalone derived-data definitions keep their existing logical
 editor targets.
 
 `reviseDataInSlices(program, options, { sliceMs?, signal? })` from `ggaction`

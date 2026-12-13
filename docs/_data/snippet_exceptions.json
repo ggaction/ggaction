@@ -2206,7 +2206,7 @@
   },
   {
     "id": "docs/data-updates.md#revise-a-source-and-its-dependent-chart:1",
-    "sha256": "346467d64f1f059f4c3d34a5f5e40174c2fa78b7002f8226582f59a3bd7496d5",
+    "sha256": "d57c79469eca38f61aaab520ccb42e1b3b91325b5052cc8225541a5fdfaf37d0",
     "mode": "contextual-fragment",
     "owner": "docs/data-updates.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Revise a source and its dependent chart\" on docs/data-updates.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."

@@ -864,7 +864,7 @@
       "inference": [
         {
           "input": "source",
-          "strategy": "explicit"
+          "strategy": "explicit-current-unique-or-error"
         },
         {
           "input": "target",
@@ -901,13 +901,13 @@
         },
         {
           "name": "source",
-          "required": true,
-          "type": "string"
+          "required": false,
+          "type": "string | undefined"
         },
         {
           "name": "id",
-          "required": true,
-          "type": "string"
+          "required": false,
+          "type": "string | undefined"
         },
         {
           "name": "target",
@@ -916,9 +916,9 @@
         }
       ],
       "callPatterns": [
-        "reviseData({ values, source, id, target?, keys?, rowMap?, schema? })"
+        "reviseData({ values, source?, id?, target?, keys?, rowMap?, schema? })"
       ],
-      "snippet": "program.reviseData({ values: [{ category: \"A\", value: 1 }], source: \"data-1\", id: \"data-1\" })",
+      "snippet": "program.reviseData({ values: [{ category: \"A\", value: 1 }] })",
       "errors": [],
       "route": "/reference/actions/charts-data/#revisedata"
     },
@@ -37105,10 +37105,30 @@
           "name": "orientation",
           "required": false,
           "type": "unknown"
+        },
+        {
+          "name": "category",
+          "required": false,
+          "type": "unknown"
+        },
+        {
+          "name": "value",
+          "required": false,
+          "type": "unknown"
+        },
+        {
+          "name": "aggregate",
+          "required": false,
+          "type": "unknown"
+        },
+        {
+          "name": "summary",
+          "required": false,
+          "type": "unknown"
         }
       ],
       "callPatterns": [
-        "editPlot({ target?, orientation? })"
+        "editPlot({ target?, orientation?, category?, value?, aggregate?, summary? })"
       ],
       "snippet": "program.editPlot({ orientation: \"horizontal\" })",
       "errors": [],
@@ -38282,7 +38302,7 @@
         {
           "name": "value",
           "required": false,
-          "type": "string | undefined"
+          "type": "string | { aggregate: \"count\"; } | { field: string; aggregate?: \"sum\" | undefined; } | undefined"
         },
         {
           "name": "aggregate",
@@ -38429,7 +38449,7 @@
         {
           "name": "value",
           "required": false,
-          "type": "string | undefined"
+          "type": "string | { aggregate: \"count\"; } | { field: string; aggregate?: \"sum\" | undefined; } | undefined"
         },
         {
           "name": "aggregate",
@@ -38575,7 +38595,7 @@
         {
           "name": "value",
           "required": false,
-          "type": "string | undefined"
+          "type": "string | { aggregate: \"count\"; } | { field: string; aggregate?: \"sum\" | undefined; } | undefined"
         },
         {
           "name": "aggregate",

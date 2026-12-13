@@ -59,6 +59,7 @@ violin, ECDF, or pie chart unless the note says otherwise.
 | Resize | `editCanvas({ width, height })` |
 | Tighten margins to the content | `fitCanvas()` |
 | Change the theme | `applyTheme({ theme: "dark" })` |
+| Replace the rows | `reviseData({ values })` |
 | Remove a guide | `removeTitle()`, `removeLegend()`, `removeGrid()`, `removeXAxis()` |
 
 Axis and grid calls apply to charts with x and y axes. `orderCategories`
@@ -73,17 +74,25 @@ added to it since.
 
 | Request | Call |
 | --- | --- |
-| Show another statistic | `editPlot({ y: { aggregate: "mean" } })` |
-| Measure another field | `editPlot({ y: { field } })` |
-| Group by another category | `editPlot({ x: field })` |
+| Show another statistic | `editPlot({ aggregate: "mean" })` |
+| Measure another field | `editPlot({ value: field })` |
+| Measure another field another way | `editPlot({ value: { field, aggregate: "mean" } })` |
+| Group by another category | `editPlot({ category: field })` |
 | Split into series | `editPlot({ color: field })` |
 | Turn the plot | `editPlot({ orientation: "horizontal" })` |
 | Draw it as another kind | `switchMark({ to: "line" })` |
 
-`editPlot` takes any option of the action that created the plot, under the
-same name: `value` and `summary` for a dot or lollipop plot, `field` and
-`maxBins` for a histogram, `category` for a pie. An object option keeps the keys
-you do not name, so `{ y: { aggregate: "mean" } }` keeps the field.
+`category`, `value`, and `aggregate` name the same three things on every kind
+of plot, so these lines do not depend on how the plot was created: on a bar
+plot `value` is its `y` (or its `x` when the bars are horizontal), and on a dot
+plot `aggregate` is its `summary`. A `value` given as a field alone keeps the
+statistic the plot already shows. A plot that draws one mark per row, such as
+a scatter plot or a histogram, has no statistic to change and says so.
+
+`editPlot` also takes any option of the action that created the plot, under
+the same name: `y` for a bar plot, `summary` for a dot or lollipop plot, `field`
+and `maxBins` for a histogram. An object option keeps the keys you do not
+name, so `{ y: { aggregate: "mean" } }` keeps the field.
 
 `switchMark` accepts `bar`, `line`, `area`, `point`, `dot`, `lollipop`, `pie`,
 `rose`, `radialBar`, `histogram`, `density`, `ecdf`, `box`, `violin`,
@@ -107,8 +116,9 @@ const revised = chart()
   .createBarPlot({ id: "revenue", x: "country", y: { field: "revenue", aggregate: "sum" } })
   .orderCategories({ by: { field: "revenue", aggregate: "sum" }, direction: "descending" })
   .editYAxisTitle({ text: "Revenue" })
-  .editPlot({ y: { aggregate: "mean" } })   // mean instead of sum; order and title stay
+  .editPlot({ aggregate: "mean" })          // mean instead of sum; order and title stay
   .switchMark({ to: "lollipop" })           // the same means as lollipops
+  .editPlot({ aggregate: "median" })        // the same line again, now on a lollipop plot
   .editPlot({ orientation: "horizontal" }); // countries down the side
 ```
 

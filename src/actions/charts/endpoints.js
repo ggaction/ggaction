@@ -19,6 +19,7 @@ import { findDataset } from "../../selectors/datasets.js";
 import { findSemanticScale } from "../../selectors/scales.js";
 import {
   applyFacadeGuides,
+  liftMeasure,
   retainFacadeAxisPresence,
   normalizeAppearance,
   normalizeFieldEncoding,
@@ -294,8 +295,9 @@ function finish(program, { id, source, data, kind, roles, summary, orientation, 
 
 export const createDotPlot = /* @__PURE__ */ action(
   { op: "createDotPlot", description: "Create raw or explicitly summarized categorical dots." },
-  function (args = {}) {
+  function (given = {}) {
     const operation = "createDotPlot";
+    const args = liftMeasure(given, operation, "summary");
     validateFacadeOptions(args, DOT_OPTIONS, operation);
     const id = resolveFacadeId(this, args.id, { defaultId: "dotPlot", operation });
     const source = resolveFacadeData(this, args.data, operation);
@@ -328,8 +330,9 @@ export const createDotPlot = /* @__PURE__ */ action(
 
 export const createLollipopPlot = /* @__PURE__ */ action(
   { op: "createLollipopPlot", description: "Create categorical value points with baseline stems." },
-  function (args = {}) {
+  function (given = {}) {
     const operation = "createLollipopPlot";
+    const args = liftMeasure(given, operation, "summary");
     validateFacadeOptions(args, LOLLIPOP_OPTIONS, operation);
     const id = resolveFacadeId(this, args.id, { defaultId: "lollipopPlot", operation });
     const source = resolveFacadeData(this, args.data, operation);
@@ -375,8 +378,9 @@ export const createLollipopPlot = /* @__PURE__ */ action(
 
 export const createDumbbellPlot = /* @__PURE__ */ action(
   { op: "createDumbbellPlot", description: "Create two categorical endpoints joined by a connector." },
-  function (args = {}) {
+  function (given = {}) {
     const operation = "createDumbbellPlot";
+    const args = liftMeasure(given, operation, "summary", ["start", "end"]);
     validateFacadeOptions(args, DUMBBELL_OPTIONS, operation);
     const id = resolveFacadeId(this, args.id, { defaultId: "dumbbellPlot", operation });
     const source = resolveFacadeData(this, args.data, operation);
@@ -528,7 +532,8 @@ function reviseRoleGuideSamples(program, owner, current, revised, changes) {
 
 export const editEndpointPlot = /* @__PURE__ */ action(
   { op: "editEndpointPlot", description: "Atomically revise an endpoint plot's semantic roles." },
-  withGuideLayoutValidation(function (args = {}) {
+  withGuideLayoutValidation(function (given = {}) {
+    const args = liftMeasure(given, "editEndpointPlot", "summary", ["value", "start", "end"]);
     validateFacadeOptions(args, EDIT_OPTIONS, "editEndpointPlot");
     const changes = Object.keys(args).filter(key => key !== "target");
     if (changes.length === 0) {

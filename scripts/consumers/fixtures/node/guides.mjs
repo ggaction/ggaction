@@ -92,7 +92,8 @@ export const cases = [
   { id: "guides/create-canvas", async run() {
 for (const factory of [chart,basicChart]) {
       const rows=Array.from({length:10},(_,i)=>({rank:i+1,group:"An intentionally long category "+(i+1)}));
-      const base=factory().createCanvas({width:500,height:220,margin:{left:320,right:20,top:20,bottom:60}})
+      // The strict layout reports an overlap; the default layout makes room for it.
+      const base=factory().createCanvas({width:500,height:220,margin:{left:320,right:20,top:20,bottom:60},layout:"strict"})
         .createData({values:rows}).createScatterPlot({x:"rank",y:{field:"group",fieldType:"nominal"},guides:false});
       const labels={fontSize:14,overlap:"allow"};
       assert.throws(()=>base.createAxes({x:false,y:{ticksAndLabels:{labels},title:{text:"Group",fontSize:11,offset:80}}}),/title overlaps the axis labels/);
@@ -1175,7 +1176,7 @@ for (const create of [chart, basicChart]) for (const position of ["top", "bottom
   } },
   { id: "guides/create-canvas-22", async run() {
 {
-      const source = chart().createCanvas({ width: 1200, height: 1000, margin: 300 })
+      const source = chart().createCanvas({ width: 1200, height: 1000, margin: 300, layout: "strict" })
         .createData({ values: [{ x: 0, y: 0, m: 0 }, { x: 10, y: 10, m: 10 }] })
         .createPointMark().encodeX({ field: "x" }).encodeY({ field: "y" })
         .encodeColor({ field: "m", fieldType: "quantitative" });

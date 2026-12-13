@@ -29,7 +29,7 @@ export class LiveChart {
   #program; #element; #canvas; #svg; #pixelRatio = 1;
   #features = []; #session; #unmount; #tooltip; #marker; #controls = [];
   #listeners = new Map(); #history = []; #future = []; #baseline; #items = new WeakMap();
-  #wheel; #pan; #panStart; #resize; #links = new Set(); #applyingLink = false; #disposed = false; #revision = 0;
+  #wheel; #pan; #panStart; #resize; #links = new Set(); #applyingLink = false; #disposed = false;
 
   constructor(program = programChart()) {
     if (!(program instanceof ChartProgram)) throw new TypeError("A live chart requires a ChartProgram.");
@@ -150,9 +150,7 @@ export class LiveChart {
 
   setData(rows, { source, animate = true, duration = 500, easing = "cubic-in-out" } = {}) {
     this.#alive();
-    const from = sourceDataset(this.#program, source);
-    const id = `${from.replace(/_live\d+$/, "")}_live${++this.#revision}`;
-    const next = this.#program.reviseData({ source: from, id, values: rows });
+    const next = this.#program.reviseData({ source: sourceDataset(this.#program, source), values: rows });
     const done = animate && this.#canvas !== undefined ? this.animateTo(next, { duration, easing }) : Promise.resolve(this.#replace(next));
     return done.then(() => { this.#baseline = this.#program; return this; });
   }

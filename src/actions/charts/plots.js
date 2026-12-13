@@ -15,11 +15,12 @@ import { withGuideLayoutValidation } from "../../materialization/guides/layout.j
 import { detachOwnerIntent, reattachOwnerIntent } from "../marks/ownerIntent.js";
 import { retainStatisticalDependents, restoreStatisticalDependents } from "../marks/dependentReferences.js";
 import { retainOverlays, restoreOverlays } from "../overlays/carry.js";
-import { retainFacadeAxisPresence } from "./shared.js";
+import { liftMeasure, retainFacadeAxisPresence } from "./shared.js";
 import { mergeOptions, plotRecord, plotSource, withPlotRecord } from "./plotRecord.js";
 import {
   PLOT_KINDS, isDiscrete, plotKindNames, plotKindOfAction, plotKindOfMark, readLayerRoles, resolvePlotKind,
-  roleChannels, roleOption, splitOptions
+  roleChannels, roleOption, splitOptions,
+  sharedRoles
 } from "./plotKinds.js";
 import { CHANNEL_METHODS } from "../encodings/channels.js";
 import { hasInferableLegend } from "../guides/applicability.js";
@@ -463,6 +464,43 @@ function rebuild(program, owner, current, operation, { action: method, options, 
   return record === undefined || roles === undefined ? next : withPlotRecord(next, ownerId, { ...record, roles });
 }
 
+const sameWritten = (left, right) => canonicalJSON(left ?? null) === canonicalJSON(right ?? null);
+
+// A revision names roles in the words the author has: a bar's `value`, a
+// dot's `aggregate`, a measure as `{ field, aggregate }`. Words the plot's
+// create action does not take are read as roles, and what they change is
+// written in that action's own spelling; a summary stated inside the value is
+// moved to the option the action has for it.
+function inOwnWords(kind, current, changes, owner, operation) {
+  const definition = PLOT_KINDS[kind];
+  const lifted = definition.summarized === undefined ? changes
+    : liftMeasure(changes, operation, definition.summarized);
+  const shared = sharedRoles(kind, lifted, current.context);
+  if (shared === undefined) return lifted;
+  const roles = mergeRoles(current.roles, shared.roles);
+  // A value restated by field alone keeps the summary it is drawn with.
+  if (shared.roles.value !== undefined && shared.roles.value.aggregate === undefined &&
+      shared.roles.aggregate === undefined && current.roles.value?.aggregate !== undefined) {
+    roles.value = { ...shared.roles.value, aggregate: current.roles.value.aggregate };
+  }
+  let before, after;
+  try { before = definition.write(current.roles); after = definition.write(roles); }
+  catch { return lifted; }
+  const own = {};
+  for (const key of new Set([...Object.keys(before), ...Object.keys(after)])) {
+    if (!sameWritten(before[key], after[key])) own[key] = after[key];
+  }
+  const restated = Object.entries(shared.roles).some(([role, read]) => role === "aggregate"
+    ? current.roles.value?.aggregate !== read : !sameWritten(current.roles[role], roles[role]));
+  if (Object.keys(own).length === 0 && restated) {
+    throw annotateError(new Error(
+      `${operation} cannot state ${shared.words.map(word => `"${word}"`).join(", ")} on "${owner.id}": ` +
+      `${definition.action} draws one mark per row and takes no summary.`
+    ), { code: "incompatible-resource", reason: "no-such-role", target: owner.id, optionPath: shared.words[0] });
+  }
+  return { ...shared.rest, ...own };
+}
+
 export const editPlot = /* @__PURE__ */ action(
   { op: "editPlot", description: "Revise a plot by restating any option it can be created with." },
   withGuideLayoutValidation(function (args = {}) {
@@ -479,13 +517,13 @@ export const editPlot = /* @__PURE__ */ action(
     }
     const current = currentPlot(this, owner, operation);
     const kind = current.kind;
-    const { orientation, ...stated } = changes;
+    const { orientation, ...stated } = kind === undefined ? changes : inOwnWords(kind, current, changes, owner, operation);
     // A bar of two numeric positions takes the word in its own sense.
     const turns = orientation !== undefined && kind !== undefined &&
       !(kind === "bar" && !isDiscrete(current.roles.along));
     const options = turns
       ? mergeOptions(orientedOptions(kind, current.roles, current.options, orientation, owner, operation), stated)
-      : mergeOptions(current.options, changes);
+      : mergeOptions(current.options, orientation === undefined ? stated : { ...stated, orientation });
     const roles = kind === undefined ? undefined
       : { ...mergeRoles(current.roles, PLOT_KINDS[kind].read(options, current.context)),
         ...(turns ? { orientation } : {}) };

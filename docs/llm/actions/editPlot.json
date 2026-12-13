@@ -69,10 +69,30 @@
       "name": "orientation",
       "required": false,
       "type": "unknown"
+    },
+    {
+      "name": "category",
+      "required": false,
+      "type": "unknown"
+    },
+    {
+      "name": "value",
+      "required": false,
+      "type": "unknown"
+    },
+    {
+      "name": "aggregate",
+      "required": false,
+      "type": "unknown"
+    },
+    {
+      "name": "summary",
+      "required": false,
+      "type": "unknown"
     }
   ],
   "callPatterns": [
-    "editPlot({ target?, orientation? })"
+    "editPlot({ target?, orientation?, category?, value?, aggregate?, summary? })"
   ],
   "snippet": "program.editPlot({ orientation: \"horizontal\" })",
   "errors": [],

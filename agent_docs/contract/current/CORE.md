@@ -527,8 +527,15 @@ See [Text annotation](MARKS.md#createannotation) and `test/unit/annotation-scree
 
 ## `reviseData`
 
-- Signature: `reviseData({ source, id, values, schema?, keys?, rowMap? })`. Full 전용 immutable source revision이다.
-- `source`와 `id`는 필수 explicit user ID다. source는 materialized 원본 dataset이어야 하며 derived snapshot은 거부한다. 새 id는 source와 다르고 dataset/logical owner와 충돌하지 않아야 한다.
+- Signature: `reviseData({ source?, id?, values, schema?, keys?, rowMap? })`. Full 전용 immutable source revision이다.
+- 요청은 snapshot이 아니라 data를 가리킨다. Source는 revision을 거쳐도 하나의 `logicalId`를 유지하므로 `source`로 준 id가
+  이전 revision이면 같은 logical source의 최신 revision을 고친다(이전에는 은퇴한 snapshot을 고쳐 chart가 그대로였다).
+  `source`를 생략하면 chart의 mark가 직접 또는 derived data를 거쳐 읽는 원본이 하나일 때 그것이다. Mark가 없으면 원본
+  dataset 전체에서 고른다. 둘 이상이면 `code: "ambiguous-resource"`, `optionPath: "source"`, `candidates`로, 하나도 없으면
+  `code: "missing-resource"`로 거부한다.
+- `id`를 생략하면 그 source의 첫 revision id에 번호를 붙여 만든다(`sales` → `sales2`, `sales3`). 준 `id`는 explicit user ID
+  규칙을 따른다. source는 materialized 원본 dataset이어야 하며 derived snapshot은 거부한다. 새 id는 source와 다르고
+  dataset/logical owner와 충돌하지 않아야 한다.
 - `values`는 createData와 같은 dense plain-object row 및 immutable cell 계약이다. 외부 값을 복사·동결하며 과거 원본은 보존한다.
 - Effect: 새 source를 createData wrapped child로 만들고, 해당 source의 transitive derived DAG를 기존 transform policy/materializer로 재계산한다. Stable mark/composite ID와 명시적 style을 유지하면서 layer와 typed private data reference 및 logical owner를 rebind한다. Scale/mark/guide/label/highlight를 기존 materialization 경로로 갱신하고 highlight 없는 stored selection도 final item grain에서 검증한다. 참조되지 않는 과거 derived revision은 기존 release lifecycle을 따른다. 원본은 자동 삭제하지 않는다.
 - Unit과 retained-source facet/grid/repeat를 지원한다. Facet은 기존 values/grid/repeat/layout/scale/guide recipe를 보존하여 child를 다시 derive한다. 새로운 category를 자동으로 recipe에 추가하지 않는다. Concat은 명시적 child를 revise한 뒤 replaceCompositionChild로 조합한다.
@@ -542,7 +549,7 @@ See [Text annotation](MARKS.md#createannotation) and `test/unit/annotation-scree
 
 ### Formal values — `reviseData`
 
-- Implemented: `reviseData<Row extends object>(options: ReviseDataOptions<Row>): ChartProgram`; `source: string`, `id: string`, `values: CreateDataOptions<Row>["values"]`.
+- Implemented: `reviseData<Row extends object>(options: ReviseDataOptions<Row>): ChartProgram`; `source?: string`, `id?: string`, `values: CreateDataOptions<Row>["values"]`.
 - Proposed (NOT IMPLEMENTED): none.
 - No proposal: in-place source overwrite, automatic public revision ID, implicit concat child selection.
 

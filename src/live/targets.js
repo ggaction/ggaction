@@ -1,3 +1,4 @@
+import { chartSourceDatasets, currentSourceRevision, requireDataset } from "../selectors/datasets.js";
 import { findLayer } from "../selectors/layers.js";
 
 // Default owners for live conveniences. Each resolves from the current
@@ -49,12 +50,12 @@ export function panDomain({ type, domain, range }, delta) {
 }
 
 // The original dataset that a mark draws, possibly through earlier live revisions.
+// The data a live update reads is the data reviseData revises.
 export function sourceDataset(program, source) {
-  if (source !== undefined) return source;
-  const used = new Set(program.semanticSpec.layers.map(layer => layer.data).filter(value => typeof value === "string"));
-  const originals = program.semanticSpec.datasets.filter(dataset => dataset.source === undefined && used.has(dataset.id));
+  if (source !== undefined) return currentSourceRevision(program, requireDataset(program, source)).id;
+  const originals = chartSourceDatasets(program);
   if (originals.length !== 1) throw new TypeError(`setData requires an explicit source when the chart draws ${originals.length} original datasets.`);
-  return originals[0].id;
+  return originals[0];
 }
 
 export function legendChannel(program, target, channel) {

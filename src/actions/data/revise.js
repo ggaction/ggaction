@@ -2,7 +2,8 @@ import { invokeActionStages, stagedClosedAction } from "../../core/action.js";
 import { drainStages } from "../../core/stages.js";
 import { validateUserId } from "../../core/identifiers.js";
 
-import { requireDataset } from "../../selectors/datasets.js";
+import { annotateError } from "../../core/diagnostics.js";
+import { chartSourceDatasets, currentSourceRevision, firstSourceRevision, hasDataset, hasDatasetOwner, requireDataset } from "../../selectors/datasets.js";
 import { requireLayer } from "../../selectors/layers.js";
 import { applyRevisionPlanStages, buildSourceRevisionPlan } from "./edit.js";
 import { resolveStoredSelection } from "../../materialization/selection/state.js";
@@ -86,14 +87,36 @@ export function* reviseUnitDataStages(program, { source, id, values, schema, ide
   return { program: next, plan };
 }
 
+function resolveRevisedSource(program, requested) {
+  if (requested !== undefined) {
+    return currentSourceRevision(program, requireDataset(program, validateUserId(requested, "Source dataset id"))).id;
+  }
+  const sources = chartSourceDatasets(program);
+  if (sources.length === 1) return sources[0];
+  throw annotateError(new Error(sources.length === 0
+    ? "reviseData found no source data to revise. Add it first with createData({ values })."
+    : `reviseData requires source: the chart reads ${sources.length} datasets (${sources.map(id => `"${id}"`).join(", ")}).`
+  ), { code: sources.length === 0 ? "missing-resource" : "ambiguous-resource", optionPath: "source", candidates: sources });
+}
+
+// The first revision of "raw" is "raw2"; a named revision is the author's to choose.
+function nextRevisionName(program, source) {
+  const base = firstSourceRevision(program, source).id;
+  let index = 2;
+  while (hasDataset(program, `${base}${index}`) || hasDatasetOwner(program, `${base}${index}`)) index += 1;
+  return `${base}${index}`;
+}
+
 export const reviseData = /* @__PURE__ */ stagedClosedAction(
   { op: "reviseData", description: "Revise source data and its dependent chart.", scope: "any" }, ["source", "id", "values", "schema", "keys", "rowMap"],
-  function* (args = {}) {
-    const source = validateUserId(args.source, "Source dataset id");
-    const id = validateUserId(args.id, "Revision dataset id");
+  function* (given = {}) {
     if (this.compositionSpec !== undefined && this.compositionSpec.type !== "facet") {
       throw new Error("Revise an explicit child, then use replaceCompositionChild for concat.");
     }
+    const source = resolveRevisedSource(this, given.source);
+    const id = given.id === undefined ? nextRevisionName(this, requireDataset(this, source))
+      : validateUserId(given.id, "Revision dataset id");
+    const args = { ...given, source, id };
     const original = requireDataset(this, source);
     if (original.source !== undefined || !Array.isArray(original.values)) {
       throw new Error(`Source "${source}" must be a materialized original dataset.`);

@@ -124,7 +124,7 @@
     {
       "name": "value",
       "required": false,
-      "type": "string | undefined"
+      "type": "string | { aggregate: \"count\"; } | { field: string; aggregate?: \"sum\" | undefined; } | undefined"
     },
     {
       "name": "aggregate",

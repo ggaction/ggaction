@@ -1,3 +1,4 @@
+import { annotateError } from "../../core/diagnostics.js";
 import { resolveOptionalUserId, validateUserId } from "../../core/identifiers.js";
 import { isPlainObject } from "../../core/immutable.js";
 import { validateNonEmptyString, validateOptionObject } from "../../core/validation.js";
@@ -207,10 +208,35 @@ export function normalizeArcCategory(value, operation) {
     ...(category.scale === undefined ? {} : { scale: omitUndefinedOptions(category.scale) }) };
 }
 
+// A measure reads the same in every chart action: `{ field, aggregate }`, the
+// way a position channel states it. An action that names the summary beside
+// the value (`summary`, `aggregate`) takes that request in its own spelling.
+export function liftMeasure(args, operation, key, roles = ["value"]) {
+  let lifted = args;
+  for (const role of roles) {
+    const value = lifted?.[role];
+    if (value === null || typeof value !== "object" || Array.isArray(value)) continue;
+    const { aggregate, ...rest } = value;
+    if (aggregate !== undefined && lifted[key] !== undefined && lifted[key] !== false && lifted[key] !== aggregate) {
+      throw annotateError(new Error(
+        `${operation} states the summary twice: ${role}.aggregate "${aggregate}" and ${key} "${lifted[key]}".`
+      ), { code: "invalid-value", optionPath: `${role}.aggregate` });
+    }
+    const keys = Object.keys(rest);
+    // `{ aggregate: "count" }` names no field: the role is counted rows.
+    lifted = { ...lifted, [role]: keys.length === 0 ? undefined : keys.length === 1 && keys[0] === "field" ? rest.field : rest,
+      ...(aggregate === undefined ? {} : { [key]: aggregate }) };
+  }
+  return lifted;
+}
+
 export function normalizeCategoryAggregate(args, operation) {
   const aggregate = args.aggregate === undefined ? args.value === undefined ? "count" : "sum" : args.aggregate;
   if (!["count", "sum"].includes(aggregate) || (aggregate === "sum") !== (args.value !== undefined)) {
-    throw new Error(`${operation} requires count without value or sum with value.`);
+    throw annotateError(new Error(`${operation} requires count without value or sum with value.` +
+      (["count", "sum"].includes(aggregate) ? "" :
+        ` Its sectors are parts of a whole, which a ${aggregate} per category is not: a bar or dot plot draws that.`)
+    ), { code: "invalid-value", reason: "not-a-part-of-whole", optionPath: "aggregate", candidates: ["count", "sum"] });
   }
   if (args.value !== undefined) validateNonEmptyString(args.value, `${operation} value`);
   return aggregate;

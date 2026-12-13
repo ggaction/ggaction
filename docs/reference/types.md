@@ -3865,12 +3865,12 @@ export type CreatePiePlotOptions = {
   radius?: PieRadiusChannel;
   arc?: StrokeStyleDetails & { innerRadius?: ArcInnerRadius; padAngle?: number; fill?: FillPaint; opacity?: number; stroke?: string; strokeWidth?: number };
   guides?: false | { axes?: false; grid?: false; legend?: false | PieLegendOptions };
-} & ({ value?: never; aggregate?: "count" } | { value: string; aggregate?: "sum" });
+} & PartOfWholeMeasure;
 ```
 
 </details>
 
-Related types: [`PieCategory`](#type-piecategory) · [`PieColor`](#type-piecolor) · [`PieRadiusChannel`](#type-pieradiuschannel) · [`StrokeStyleDetails`](#type-strokestyledetails) · [`ArcInnerRadius`](#type-arcinnerradius) · [`FillPaint`](#type-fillpaint) · [`PieLegendOptions`](#type-pielegendoptions).
+Related types: [`PieCategory`](#type-piecategory) · [`PieColor`](#type-piecolor) · [`PieRadiusChannel`](#type-pieradiuschannel) · [`StrokeStyleDetails`](#type-strokestyledetails) · [`ArcInnerRadius`](#type-arcinnerradius) · [`FillPaint`](#type-fillpaint) · [`PieLegendOptions`](#type-pielegendoptions) · [`PartOfWholeMeasure`](#type-partofwholemeasure).
 
 ### `CreatePolarLinePlotOptions` {#type-createpolarlineplotoptions}
 
@@ -4193,12 +4193,12 @@ export type CreateRosePlotOptions = Omit<CreatePiePlotOptions, "guides" | "arc" 
   radiusScale?: MeasuredRadiusScaleOptions;
   arc?: StrokeStyleDetails & { innerRadius?: ArcInnerRadius; padAngle?: 0; fill?: FillPaint; opacity?: number; stroke?: string; strokeWidth?: number };
   guides?: false | MeasuredRadialGuideOptions;
-} & ({ value?: never; aggregate?: "count" } | { value: string; aggregate?: "sum" });
+} & PartOfWholeMeasure;
 ```
 
 </details>
 
-Related types: [`CreatePiePlotOptions`](#type-createpieplotoptions) · [`MeasuredRadiusScaleOptions`](#type-measuredradiusscaleoptions) · [`StrokeStyleDetails`](#type-strokestyledetails) · [`ArcInnerRadius`](#type-arcinnerradius) · [`FillPaint`](#type-fillpaint) · [`MeasuredRadialGuideOptions`](#type-measuredradialguideoptions).
+Related types: [`CreatePiePlotOptions`](#type-createpieplotoptions) · [`MeasuredRadiusScaleOptions`](#type-measuredradiusscaleoptions) · [`StrokeStyleDetails`](#type-strokestyledetails) · [`ArcInnerRadius`](#type-arcinnerradius) · [`FillPaint`](#type-fillpaint) · [`MeasuredRadialGuideOptions`](#type-measuredradialguideoptions) · [`PartOfWholeMeasure`](#type-partofwholemeasure).
 
 ### `CreateRugPlotOptions` {#type-createrugplotoptions}
 
@@ -7411,6 +7411,10 @@ Related types: [`FocusedDerivedDataEdit`](#type-focusedderiveddataedit) · [`Piv
 export type EditPlotOptions = {
   target?: string;
   orientation?: "vertical" | "horizontal";
+  category?: unknown;
+  value?: unknown;
+  aggregate?: string;
+  summary?: string | false;
   [option: string]: unknown;
 };
 /** `to` and any option of the new kind's create action, given in the same call. */
@@ -8178,12 +8182,14 @@ export type EndpointValueChannel = string | {
   field: string;
   fieldType?: "quantitative";
   scale?: NonPointQuantitativePositionScaleOptions;
+  /** The summary taken per category, stated the way a position channel states it. The same request as `summary`. */
+  aggregate?: Exclude<EndpointPlotSummary, false>;
 };
 ```
 
 </details>
 
-Related types: [`NonPointQuantitativePositionScaleOptions`](#type-nonpointquantitativepositionscaleoptions).
+Related types: [`NonPointQuantitativePositionScaleOptions`](#type-nonpointquantitativepositionscaleoptions) · [`EndpointPlotSummary`](#type-endpointplotsummary).
 
 ### `ErrorBandExplicitIntervalChannel` {#type-errorbandexplicitintervalchannel}
 
@@ -12627,6 +12633,19 @@ export type ParseTimeFormat = "auto" | "%Y-%m-%d" | "%d/%m/%Y" | "%m/%d/%Y";
 
 </details>
 
+### `PartOfWholeMeasure` {#type-partofwholemeasure}
+
+<details markdown="1">
+<summary>Expand PartOfWholeMeasure</summary>
+
+```typescript
+export type PartOfWholeMeasure =
+  | { value?: never | { aggregate: "count" }; aggregate?: "count" }
+  | { value: string | { field: string; aggregate?: "sum" }; aggregate?: "sum" };
+```
+
+</details>
+
 ### `PartitionPlotOptions` {#type-partitionplotoptions}
 
 <details markdown="1">
@@ -12784,6 +12803,11 @@ Related types: [`SeparateFilledLegendOptions`](#type-separatefilledlegendoptions
 export type PieRadiusChannel = string | {
   scale?: RadiusScaleOptions;
 } & ({ field: string; aggregate?: "sum" } | { field?: never; aggregate: "count" });
+
+/**
+ * What each sector measures: counted rows, or the sum of a field. `value` may
+ * state the sum the way a position channel does, `{ field, aggregate: "sum" }`.
+ */
 ```
 
 </details>
@@ -12853,6 +12877,10 @@ export type PlotKind =
  * Any option of the create action that made the plot, restated. An object
  * option keeps the keys the change does not name; `undefined` withdraws an
  * option. `orientation` turns any plot that has two.
+ *
+ * `category`, `value` and `aggregate` (or `summary`) name the plot's roles on
+ * every kind, whatever its own create action calls them: on a bar plot they
+ * are written as its `x` and `y`.
  */
 ```
 
@@ -14800,8 +14828,10 @@ export type ReviseDataOptions<Row extends object> = ({ keys?: never; rowMap?: re
   | { keys: readonly RowKey[]; rowMap?: never }) & {
   values: readonly (Row extends readonly unknown[] ? never : Row & StoredCell<Row>)[];
   schema?: SourceSchemaInput;
-  source: string;
-  id: string;
+  /** The data to revise. Omitted, it is the one source the chart's marks read. An earlier revision's id means its current revision. */
+  source?: string;
+  /** The id of the new revision. Omitted, it is generated from the source's first id ("sales" → "sales2"). */
+  id?: string;
 };
 ```
 

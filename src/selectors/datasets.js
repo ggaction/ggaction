@@ -49,6 +49,48 @@ export function categoryOrderDataset(program, layer, dataset, order) {
   return current;
 }
 
+const isOriginalDataset = dataset => dataset.source === undefined && Array.isArray(dataset.values);
+
+// A source keeps one logical identity through its revisions. A request names
+// the data, not a snapshot of it: an earlier revision stands for the latest.
+export function currentSourceRevision(program, dataset) {
+  let latest = dataset;
+  if (dataset.logicalId === undefined) return latest;
+  for (const candidate of program.semanticSpec.datasets) {
+    if (isOriginalDataset(candidate) && candidate.logicalId === dataset.logicalId && candidate.revision > latest.revision) latest = candidate;
+  }
+  return latest;
+}
+
+export function firstSourceRevision(program, dataset) {
+  if (dataset.logicalId === undefined) return dataset;
+  return program.semanticSpec.datasets.find(candidate =>
+    isOriginalDataset(candidate) && candidate.logicalId === dataset.logicalId && candidate.revision === 0) ?? dataset;
+}
+
+// The ids of the original datasets the chart is drawn from: the ones its marks
+// read, directly or through derived data, or failing any mark every source
+// there is. Each is named by its current revision.
+export function chartSourceDatasets(program) {
+  const datasets = new Map(program.semanticSpec.datasets.map(dataset => [dataset.id, dataset]));
+  const read = new Set();
+  for (const layer of program.semanticSpec.layers) {
+    let current = datasets.get(layer.data);
+    const seen = new Set();
+    while (current !== undefined && !seen.has(current.id)) {
+      seen.add(current.id);
+      if (current.source === undefined) {
+        if (isOriginalDataset(current)) read.add(currentSourceRevision(program, current).id);
+        break;
+      }
+      current = datasets.get(current.source);
+    }
+  }
+  if (read.size > 0) return [...read];
+  return [...new Set(program.semanticSpec.datasets.filter(isOriginalDataset)
+    .map(dataset => currentSourceRevision(program, dataset).id))];
+}
+
 function currentOwnerMatches(program, id) {
   const families = program.materializationConfigs.data ?? {};
   return Object.entries(families).flatMap(([family, owners]) =>

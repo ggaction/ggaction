@@ -44,7 +44,7 @@
   "inference": [
     {
       "input": "source",
-      "strategy": "explicit"
+      "strategy": "explicit-current-unique-or-error"
     },
     {
       "input": "target",
@@ -81,13 +81,13 @@
     },
     {
       "name": "source",
-      "required": true,
-      "type": "string"
+      "required": false,
+      "type": "string | undefined"
     },
     {
       "name": "id",
-      "required": true,
-      "type": "string"
+      "required": false,
+      "type": "string | undefined"
     },
     {
       "name": "target",
@@ -96,9 +96,9 @@
     }
   ],
   "callPatterns": [
-    "reviseData({ values, source, id, target?, keys?, rowMap?, schema? })"
+    "reviseData({ values, source?, id?, target?, keys?, rowMap?, schema? })"
   ],
-  "snippet": "program.reviseData({ values: [{ category: \"A\", value: 1 }], source: \"data-1\", id: \"data-1\" })",
+  "snippet": "program.reviseData({ values: [{ category: \"A\", value: 1 }] })",
   "errors": [],
   "route": "/reference/actions/charts-data/#revisedata"
 }

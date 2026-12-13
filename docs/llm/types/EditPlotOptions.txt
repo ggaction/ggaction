@@ -1,6 +1,10 @@
 export type EditPlotOptions = {
   target?: string;
   orientation?: "vertical" | "horizontal";
+  category?: unknown;
+  value?: unknown;
+  aggregate?: string;
+  summary?: string | false;
   [option: string]: unknown;
 };
 /** `to` and any option of the new kind's create action, given in the same call. */

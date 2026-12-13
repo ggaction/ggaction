@@ -244,6 +244,7 @@ export type {
   EditECDFPlotOptions,
   EndpointCategoryChannel,
   EndpointSeriesChannel,
+  PartOfWholeMeasure,
   EndpointValueChannel,
   EndpointPlotSummary,
   EndpointLabelOptions,

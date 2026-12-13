@@ -4,7 +4,7 @@
   "sourceStatus": "checked-out-repository-documentation",
   "provenance": {
     "status": "development",
-    "contractId": "sha256:dab8ee8d4f8cf99aff2c78c1bd0123fd20f0a258f4aac6ca1321ec8d5ab3c7b8",
+    "contractId": "sha256:f635a495b175795d67ed152d940688251c6e432cfc360249fb9b2ba10b263409",
     "sourceCommit": null,
     "baseline": {
       "tag": "v0.0.13",
@@ -69,8 +69,8 @@
         "layout-on-a-fixed-canvas",
         "when-a-call-is-rejected"
       ],
-      "bytes": 13330,
-      "sha256": "4585a7271c407fe81fb7ab00b3177a871ba5589e3105e9bada215d19a540a3f2"
+      "bytes": 14014,
+      "sha256": "fa831113f4b379ef4bfa3046b98ac7cdcfaeadf04036ad14d71ac5b65f560e6c"
     },
     {
       "order": 4,
@@ -2095,8 +2095,8 @@
         "snapshot-formats",
         "related"
       ],
-      "bytes": 19592,
-      "sha256": "14ca47f6fcc7baa658790988167142a7545dd24f617f70dd82b6f1781f6a7260"
+      "bytes": 19945,
+      "sha256": "44b3281f872f56374878154695297e31d1e01bafec8cfa5317f1e436249723de"
     },
     {
       "order": 120,
@@ -2392,8 +2392,8 @@
         "removemarkvisibility",
         "related"
       ],
-      "bytes": 280847,
-      "sha256": "64ca0832ecec12fd151ca12539e373965171316711683cfebfcdb4c2c3037560"
+      "bytes": 281379,
+      "sha256": "5356efc6a0458824377b970acd46f15e231cb28dae580a392ab955f69cd94348"
     },
     {
       "order": 129,
@@ -2756,8 +2756,8 @@
         "rendering-functions",
         "internal-trace-operations"
       ],
-      "bytes": 107841,
-      "sha256": "1cfa1a7808cfe8e916f91b86514c9604fe055ebd342ef98a899cfb0409807ec8"
+      "bytes": 107863,
+      "sha256": "441744a825e612a891dc67a0d8c2818e9c4565c3c7f4d79922daedf2307d57fe"
     },
     {
       "order": 136,
@@ -3445,6 +3445,7 @@
         "type-parametervalue",
         "type-parameterizedaggregateoperation",
         "type-parsetimeformat",
+        "type-partofwholemeasure",
         "type-partitionplotoptions",
         "type-pathfillrule",
         "type-pathlegendoptions",
@@ -3705,8 +3706,8 @@
         "type-zerosupportingpositionscaletype",
         "related"
       ],
-      "bytes": 522813,
-      "sha256": "11e938843ca7fc9170ad9f007829baefa46e0ab8c1646c34855eec5e6104e8d8"
+      "bytes": 524058,
+      "sha256": "85d52f7164efbc3516f07f0640316a91e9d2c62cd43f995e4133fcc85317fb9f"
     },
     {
       "order": 137,
@@ -4089,7 +4090,7 @@
         "migration-from-v0013"
       ],
       "bytes": 5590,
-      "sha256": "d1469f612b9799e5ef5d7023cccf1746dac4382c054871839434bb6660bc38a8"
+      "sha256": "4dfa44daa811229b31f62b8eafe5112ec99d7171524bf46467acf025369a6cdf"
     },
     {
       "order": 160,

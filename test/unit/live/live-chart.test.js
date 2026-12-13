@@ -99,7 +99,8 @@ test("data changes animate through the engine and linked charts share selections
   await changed;
   assert.deepEqual(live.program.semanticSpec.datasets.find(dataset => dataset.id === live.program.semanticSpec.layers[0].data).values.map(row => row.y), [2.5, 4.5, 1.5]);
   await live.setData(rows, { animate: false });
-  assert.equal(live.program.semanticSpec.layers[0].data, "rows_live2");
+  // A live update is the same revision reviseData({ values }) makes.
+  assert.equal(live.program.semanticSpec.layers[0].data, "rows3");
   const other = points(chart().addCanvas(env.canvas())).addClickSelect(), first = live.addBrush();
   first.linkTo(other, { by: "kind" });
   let linked; other.on("select", event => { linked = event.selected.points?.map(fields => fields.id); });

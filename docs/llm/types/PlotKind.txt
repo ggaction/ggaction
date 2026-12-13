@@ -7,4 +7,8 @@ export type PlotKind =
  * Any option of the create action that made the plot, restated. An object
  * option keeps the keys the change does not name; `undefined` withdraws an
  * option. `orientation` turns any plot that has two.
+ *
+ * `category`, `value` and `aggregate` (or `summary`) name the plot's roles on
+ * every kind, whatever its own create action calls them: on a bar plot they
+ * are written as its `x` and `y`.
  */

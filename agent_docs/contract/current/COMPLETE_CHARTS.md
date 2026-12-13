@@ -133,6 +133,10 @@ Owner를 지우고 수정된 옵션으로 다시 만드는 편집기(`editPlot`,
 - `orientation: "vertical" | "horizontal"`은 방향이 둘인 모든 종류에서 같은 뜻이다(값이 뻗는 축). 생성 action이 이
   단어를 받는 종류에는 그대로 전달하고, position을 `x`/`y`로 받는 종류는 두 option을 맞바꾼다. 한 축만 쓰는 종류
   (histogram, density, ECDF), 극좌표 종류, heatmap은 `reason: "single-orientation"`으로 거부한다.
+- Role 단어는 종류와 무관하게 같다: `category`, `value`(field 또는 `{ field, aggregate }`), `aggregate`/`summary`. plot의
+  생성 action이 받지 않는 단어는 role로 읽고, 그 role이 바꾼 것만 그 action의 철자로 쓴다(`kinds` 표의 `read`/`write`).
+  bar의 `value`는 값 축(`y`, 가로면 `x`)이 되고 dot의 `aggregate`는 `summary`가 된다. field만 다시 말한 `value`는 그리던
+  summary를 유지한다. 생성 action에 그 role이 없으면 `reason: "no-such-role"`로 거부한다(scatter·histogram의 summary).
 - 저자의 것과 요청이 만든 것의 구분은 baseline(수정 전 요청으로 다시 만든 결과) 비교다. mark 상수 모양, encoding,
   scale 설정(domain은 같은 field일 때만), 축·격자·범례, 자기 파생 dataset의 통계 설정, 그림 순서(형제 사이 위치와
   Canvas 위 자기 graphic의 위치) 모두 같은 기준을 쓴다. 저자가 지운 격자·범례·축은 다시 생기지 않고, guides 없이
@@ -216,6 +220,18 @@ Decisions authored after construction follow "Authored state through owner rebui
 - ✅ Covered: source/field/group/weight/missing/output revision, label and denominator convergence, derived-data
   release, target inference, nested trace and atomic invalid failure.
 - Evidence: `test/unit/actions/charts/ecdf-facade.test.js`.
+
+## Measure vocabulary
+
+- 측정값은 모든 chart action에서 `{ field, aggregate }`로 읽힌다(position channel의 철자). summary를 value 옆에 따로
+  받는 action은 같은 요청을 자기 option으로 옮긴다: `createDotPlot`·`createLollipopPlot`·`createDumbbellPlot`(`start`/`end`)·
+  `editEndpointPlot`은 `summary`, `createPiePlot`·`createRosePlot`·`createRadialBarPlot`은 `aggregate`. 한 곳
+  (`charts/shared.js`의 `liftMeasure`)이 옮긴다.
+- 같은 요청에서 두 철자가 다른 값을 말하면 `code: "invalid-value"`, `optionPath: "<role>.aggregate"`로 거부한다.
+- Part-of-whole 종류(pie, rose, radialBar)의 sector는 전체의 부분이다. `count`(value 없이)와 `sum`(value와)만 받고
+  그 밖의 aggregate는 `reason: "not-a-part-of-whole"`, `candidates: ["count", "sum"]`로 거부한다. `value: { aggregate:
+  "count" }`는 field 없는 count다.
+- Evidence: `test/unit/actions/charts/measure-vocabulary.test.js`.
 
 ## Complete-case policy for statistical facades
 

@@ -110,3 +110,41 @@ test("data reference rebinding never renames a statistical reference's mark sour
   assert.notDeepEqual(n.semanticSpec.datasets.find(d=>d.id===layer.data).values,
     p.semanticSpec.datasets.find(d=>d.id===beforeLayer.data).values);
 });
+
+test("a revision names the data, not a snapshot: source and id can be left to the chart", () => {
+  const first = [{ quarter: "Q1", revenue: 12 }, { quarter: "Q2", revenue: 9 }];
+  const second = [{ quarter: "Q1", revenue: 15 }, { quarter: "Q2", revenue: 20 }, { quarter: "Q3", revenue: 7 }];
+  const before = chart().createCanvas().createData({ id: "sales", values: first })
+    .createBarPlot({ id: "bars", x: "quarter", y: { field: "revenue", aggregate: "sum" } });
+  const originals = program => program.semanticSpec.datasets.filter(dataset => dataset.source === undefined).map(dataset => dataset.id);
+  const reads = program => program.semanticSpec.layers.find(layer => layer.id === "bars").data;
+  const bars = program => program.graphicSpec.objects.bars.items.length;
+
+  const once = before.reviseData({ values: second });
+  assert.deepEqual(originals(once), ["sales", "sales2"]);
+  assert.equal(reads(once), "sales2");
+  assert.equal(bars(once), 3);
+  assert.equal(renderToSVG(once), renderToSVG(before.reviseData({ source: "sales", id: "sales2", values: second })));
+
+  // The next request reads the same, whatever happened before it.
+  const twice = once.reviseData({ values: first });
+  assert.equal(reads(twice), "sales3");
+  assert.equal(bars(twice), 2);
+  // The id of an earlier revision means the data, so the chart follows.
+  const third = twice.reviseData({ source: "sales", values: second });
+  assert.equal(reads(third), "sales4");
+  assert.equal(bars(third), 3);
+  assert.equal(bars(before), 2);
+
+  // A chart that reads several sources asks which.
+  const two = chart().createCanvas().createData({ id: "a", values: [{ x: 1, y: 2 }, { x: 2, y: 1 }] })
+    .createData({ id: "b", values: [{ x: 1, y: 1 }, { x: 3, y: 2 }] })
+    .createScatterPlot({ id: "first", data: "a", x: "x", y: "y" })
+    .createScatterPlot({ id: "second", data: "b", x: "x", y: "y", guides: false });
+  assert.throws(() => two.reviseData({ values: [{ x: 5, y: 5 }] }), error => {
+    assert.match(error.message, /requires source: the chart reads 2 datasets \("a", "b"\)/);
+    return true;
+  });
+  assert.deepEqual(originals(two.reviseData({ source: "b", values: [{ x: 5, y: 5 }] })), ["a", "b", "b2"]);
+  assert.throws(() => chart().createCanvas().reviseData({ values: first }), /no source data to revise/);
+});

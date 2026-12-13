@@ -26,7 +26,7 @@ export const cases = [{ id: "guides/prospective-numeric-axis-title-replay", asyn
     assert.equal(png.width, 154); assert.equal(png.height, 177);
   }
   const createFramed = offset => chart()
-    .createCanvas({ width: 270, height: 295, margin: { left: 57, right: 13, top: 57, bottom: 38 } })
+    .createCanvas({ width: 270, height: 295, margin: { left: 57, right: 13, top: 57, bottom: 38 }, layout: "strict" })
     .createData({ values: [{ x: 0, y: 6 }, { x: 1, y: 10 }, { x: 2, y: 16 }] })
     .createLinePlot({ x: { field: "x", scale: { domain: [0, 2] } },
       y: { field: "y", scale: { domain: [5, 16] } }, guides: false })
