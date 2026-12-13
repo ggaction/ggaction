@@ -1065,22 +1065,33 @@ meaning from final coordinates, and unsupported dependent blocks keep a group fa
 
 Production Vite consumer의 minimal build는 다음 gzip upper bound를 넘지 않아야 한다.
 
-| Entry | Current gzip ceiling |
-| --- | --- |
-| `ggaction` | 865,000 bytes |
-| `ggaction/basic` | 455,000 bytes |
-| `ggaction/svg` | 27,461 bytes |
-| `ggaction/graph` | 78,097 bytes |
-| `ggaction/interaction` | 147,500 bytes |
-| `ggaction/animation` | 365,000 bytes |
-| `ggaction/live` | 1,085,000 bytes |
+| Entry | Release size (0.0.29) | Gzip ceiling |
+| --- | --- | --- |
+| `ggaction` | 804,801 bytes | 886,000 bytes |
+| `ggaction/basic` | 430,484 bytes | 474,000 bytes |
+| `ggaction/svg` | 27,461 bytes | 31,000 bytes |
+| `ggaction/graph` | 78,097 bytes | 86,000 bytes |
+| `ggaction/animation` | 360,125 bytes | 397,000 bytes |
+| `ggaction/interaction` | 144,184 bytes | 159,000 bytes |
+| `ggaction/live` | 1,023,988 bytes | 1,127,000 bytes |
 
+Ceiling은 손으로 쓰지 않는다. 마지막 release가 측정한 크기(`scripts/release-sizes.json`)에
+`scripts/size-ceilings.js`의 margin 10%를 더하고 1,000 bytes 단위로 올린 값이다. Package entry 수와
+packed/unpacked bytes(`scripts/package-artifact.js`), documentation search index
+(`scripts/generate-doc-search-index.js`)도 같은 규칙을 따른다(entry 수는 10 단위). Gzip 크기는 같은
+minified bytes라도 Node가 포함한 zlib 버전에 따라 달라지므로 release size는 CI matrix(Node 20·22·24)의
+최댓값이다.
 
-
-이 값은 current executable regression ceiling이며 측정 결과 자체가 아니다. Canonical numeric owner는
-`scripts/browser-bundle-size.js`이고 package consumer와 documentation contract가 같은 값을 검증한다.
-Gzip 크기는 같은 minified bytes라도 Node가 포함한 zlib 버전에 따라 달라질 수 있으므로 지원하는
-Node 20·22·24 matrix의 최댓값을 포함해야 한다.
+- 평소의 변경은 ceiling까지 커질 수 있고, 그때 이 표나 어떤 숫자도 고치지 않는다.
+- Ceiling을 넘는 변경은 `package:check`, `test:package` 또는 documentation build에서 측정값과 ceiling을
+  보이며 실패한다. 크기를 줄이거나, 증가가 의도한 결정이면 별도 commit에서
+  `scripts/size-ceilings.js`의 `SIZE_MARGIN_PERCENT`를 올리고 그 이유를 적는다. 이것은 policy 변경으로
+  review된다. Release size는 release 때만 기록한다.
+- Release가 CI를 통과하면 그 run의 `sizes-node-*` artifact(package job이 Node별로 올리는
+  `.artifacts/sizes/`)를 내려받아 `node scripts/record-release-sizes.js --release <version> <folders>`를
+  실행한다. Script가 `scripts/release-sizes.json`, 이 표, README의 basic ceiling 문장을 함께 고친다.
+- `documentation-truth.test.js`는 이 표와 README가 script가 쓰는 내용과 같은지,
+  `size-ceilings.test.js`는 모든 ceiling이 release size와 margin에서 나오는지 검사한다.
 
 2026-10-25 옵션 감사 수정의 동일 staged-package/Vite 비교에서 기존 HEAD
 `aa8f1e28`는 Full476,183/Basic241,647gzip bytes로 이전 상한을 이미 초과했다.
