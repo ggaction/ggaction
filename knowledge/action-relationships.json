@@ -1862,7 +1862,16 @@
     {
       "name": "removeFacet",
       "wraps": [
-        "editCanvas"
+        "editXAxisLine",
+        "editXAxisTicks",
+        "editXAxisLabels",
+        "editXAxisTitle",
+        "editYAxisLine",
+        "editYAxisTicks",
+        "editYAxisLabels",
+        "editYAxisTitle",
+        "editCanvas",
+        "createTitle"
       ]
     },
     {

@@ -7,7 +7,7 @@ export const visualVariants = Object.freeze([
     chart: "repeat-charts",
     variant: "three-independent-metrics",
     title: "Repeated Metric Charts",
-    callChain: "program.repeatCharts({ id: \"metrics\", target: \"product\", channel: \"x\", fields: [\"speed\", \"quality\", \"cost\"], gap: 14, guides: { legend: \"shared\" } });",
+    callChain: "program.repeatCharts({ id: \"metrics\", target: \"product\", channel: \"x\", fields: [\"speed\", \"quality\", \"cost\"], gap: 14, guides: { legend: \"shared\" } }).editCanvas({ width: 220, height: 150, target: { childPath: [], facetSource: true } });",
     primitive: createRepeatChartsPrimitive,
     userFacing: createRepeatChartsExample,
     width: 688,
