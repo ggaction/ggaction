@@ -98,29 +98,6 @@ const KNOWN_FAILURES = Object.freeze([
     }
   },
   {
-    finding: "FLOW-22", description: "a violin plot keeps its first axis titles after editPlot changes a role",
-    match: { property: "axis-title-inferred", kind: "violin" },
-    repro: { base: "gapminder-violin", steps: [["editPlot.value", { value: "pop" }]] }
-  },
-  {
-    finding: "FLOW-22", description: "a plot switched from a violin keeps the violin's value title",
-    match: { property: "axis-title-inferred", base: "gapminder-violin" },
-    repro: {
-      base: "gapminder-violin",
-      steps: [["switchMark", { to: "bar", aggregate: "max" }], ["editPlot.value", { value: "fertility" }]]
-    }
-  },
-  {
-    finding: "API-32", description: "a series hidden by editPlot({ color: false }) comes back when switchMark redraws the plot as a box or violin",
-    match: { property: "mark-count", key: "switchMark", after: "editPlot.colorOff" },
-    repro: { base: "sales-grouped-bar", steps: [["editPlot.colorOff", { color: false }], ["switchMark", { to: "box" }]] }
-  },
-  {
-    finding: "API-32", description: "editPlot({ color: false }) keeps the series of a line with a constant colour",
-    match: { property: "mark-count", key: "editPlot.colorOff", kind: "line" },
-    repro: { base: "sales-line", steps: [["encodeColor.value", { value: "#be123c" }], ["editPlot.colorOff", { color: false }]] }
-  },
-  {
     finding: "API-23", description: "removeEncoding({ channel: \"color\" }) after a constant colour is refused (missing-resource)",
     match: { invariant: "refused", property: "missing-resource", key: "removeEncoding.color" },
     repro: { base: "sales-line", steps: [["encodeColor.value", { value: "#be123c" }], ["removeEncoding.color", { channel: "color" }]] }
@@ -166,15 +143,6 @@ const KNOWN_FAILURES = Object.freeze([
       base: "sales-grouped-bar",
       steps: [["removeEncoding.color", { channel: "color" }], ["switchMark", { to: "violin" }],
         ["switchMark", { to: "bar", aggregate: "sum" }], ["editPlot.color", { color: "segment" }]]
-    }
-  },
-  {
-    finding: "FLOW-08", description: "a category order by the plot's measure stays on the old measure after editPlot({ value })",
-    match: { property: "order", key: ["editPlot.value", "editPlot.aggregate", "reviseData"] },
-    repro: {
-      base: "sales-bar",
-      steps: [["editPlot.value", { value: "price" }], ["orderCategories", { direction: "ascending" }],
-        ["editPlot.value", { value: "sales" }]]
     }
   },
   {
