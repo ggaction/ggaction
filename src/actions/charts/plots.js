@@ -660,10 +660,18 @@ function statisticPath(kind, changes, owner, operation) {
   // A kind's own option of that name that is no statistic (a raincloud's
   // summary component) is not one.
   const own = definition.statistics === undefined ? definition.summarized : undefined;
+  // `summary` is also the name of other options (a box plot's precomputed
+  // columns): there only a statistic is one. `aggregate` always is.
   const paths = [...new Set(["aggregate", "summary", definition.summarized])]
-    .filter(key => key !== undefined && key !== own && Object.hasOwn(changes, key));
+    .filter(key => key !== undefined && key !== own && Object.hasOwn(changes, key) &&
+      (key === "aggregate" || isStatistic(changes[key]) || changes[key] === null));
   for (const key of new Set(["value", roleOption(kind, "value")])) {
-    if (key !== undefined && isPlainObject(changes[key]) && Object.hasOwn(changes[key], "aggregate")) paths.push(`${key}.aggregate`);
+    // In a kind's own option, `aggregate` may name something else (a box
+    // plot's summary columns); there only a statistic is one.
+    const stated = isPlainObject(changes[key]) && Object.hasOwn(changes[key], "aggregate") ? changes[key].aggregate : undefined;
+    if (key !== undefined && stated !== undefined && (key === "value" || isStatistic(stated) || stated === null)) {
+      paths.push(`${key}.aggregate`);
+    }
   }
   const values = paths.map(path => statedStatistic(changes, path).value);
   const other = values.findIndex(value => !sameWritten(value, values[0]));
