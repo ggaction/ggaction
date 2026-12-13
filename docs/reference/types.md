@@ -224,7 +224,7 @@ interface ChartProgramActions {
   orderCategories(options: TargetedOptions<OrderCategoriesOptions>): ChartProgram;
   encodeParallelCoordinates(options: TargetedOptions<ParallelCoordinatesEncodingOptions>): ChartProgram;
   removePathOrder(options?: TargetedOptions<RemovePathOrderOptions>): ChartProgram;
-  removeCategoryOrder(options: TargetedOptions<RemoveCategoryOrderOptions>): ChartProgram;
+  removeCategoryOrder(options?: TargetedOptions<RemoveCategoryOrderOptions>): ChartProgram;
   removeEncoding(options: TargetedOptions<{ target?: string; channel: | "x" | "y" | "x2" | "y2" | "xOffset" | "yOffset" | "theta" | "radius" | "color" | "stroke" | "strokeDash" | "strokeWidth" | "size" | "shape" | "angle" | "group" | "opacity" | "text" | "dx" | "dy"; }>): ChartProgram;
   encodeText(options: TargetedOptions<TextEncodingOptions | ConditionalEncodingOptions<TextEncodingOptions>>): ChartProgram;
   encodeDx(options: TargetedOptions<TextOffsetEncodingOptions | ConditionalEncodingOptions<TextOffsetEncodingOptions>>): ChartProgram;
@@ -1914,6 +1914,11 @@ export interface CanvasOptions {
   responsive?: false | ResponsiveCanvasOptions;
   /** Exact inner dimensions with automatic outer guide margins; false disables this mode. */
   plot?: { width: number; height: number } | false;
+  /**
+   * What a fixed-size Canvas does when guides do not fit its margins. "auto" (default) keeps the
+   * outer size and takes the space from the plot; "strict" keeps the margins exact and rejects the edit.
+   */
+  layout?: "auto" | "strict";
   /** Optional inner plot outline. Defaults off; an object replaces the complete style on edit. */
   plotBorder?: false | {
     /** Non-empty color string. Defaults to #ddd. */
@@ -2380,7 +2385,7 @@ Related types: [`CategoryValue`](#type-categoryvalue) · [`CategoryOrderSummary`
 ```typescript
 export type CategoryOrderSummary = {
   field: string;
-  aggregate: "sum" | "mean" | "min" | "max";
+  aggregate: "sum" | "mean" | "median" | "min" | "max";
 };
 ```
 
@@ -12205,7 +12210,8 @@ Related types: [`ScaleFields`](#type-scalefields).
 ```typescript
 export type OrderCategoriesOptions = {
   target?: string;
-  channel: "x" | "y" | "theta";
+  /** Optional when the target mark has one categorical position. */
+  channel?: "x" | "y" | "theta";
 } & CategoryOrder;
 ```
 
@@ -14381,7 +14387,8 @@ export interface RemoveAxisOptions {
 ```typescript
 export interface RemoveCategoryOrderOptions {
   target?: string;
-  channel: "x" | "y" | "theta";
+  /** Optional when the target mark has one category order assignment. */
+  channel?: "x" | "y" | "theta";
 }
 ```
 

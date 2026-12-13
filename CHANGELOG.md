@@ -4,6 +4,35 @@ All notable changes to `ggaction` are recorded in this file.
 
 ## Unreleased
 
+This release makes a chart editable by appending one call: the call does not depend on how the earlier calls built the chart. See [Editing a Chart](https://ggaction.github.io/ggaction/editing-charts/).
+
+### Changed behavior
+
+- **Layout on a fixed Canvas.** A guide that does not fit the margins no longer rejects the edit. The Canvas keeps its outer size, the plot gives up the room, long titles wrap, and crowded axis labels wrap, rotate or thin out. Authored margins and legend or axis-title offsets act as minimums. Pass `layout: "strict"` to `createCanvas` or `editCanvas` for the previous behavior. A Canvas too small for its guides and a readable plot is still rejected, and the error names the size that fits.
+- **Untargeted calls.** A call without `target` edits the chart's mark even when a label, annotation or reference line was created last. Previously `createMarkLabels().encodeColor(...)` colored the labels; it now colors their source mark. Style labels with `editTextMark` or name them as `target`.
+- **Singular guides.** `editTitle`, `editLegend`, the axis line, tick, label and title editors, and the grid editors (Cartesian and polar) create the guide from the same options when the chart has none. `removeTitle`, `removeLegend`, the axis removers and `removeGrid` return the program unchanged when there is nothing to remove. A strict `create*` on an existing guide names the `edit*` to use.
+- **Facets.** A unit action called on a facet, facet grid or repeat edits the retained unit and replays the composition, as `editFacetSource({ action })` does. A unit whose top margin has no room for facet headers gains that room instead of rejecting `facet`.
+- **Constant color.** `encodeColor({ value })` on a line or area that was split only by its color field keeps the series as a group, so the lines stay separate in one color.
+- **Mark labels.** `createMarkLabels()` with no content shows the series name at the end of a line and the plotted quantity above a point; bars and sectors still show their value.
+
+### Earlier decisions survive later edits
+
+- `editEndpointPlot`, `editECDFPlot`, `editRaincloudPlot` and `switchCategoryMark` rebuild their marks and now carry every decision made after construction: category order, mark paint, guide appearance and authored titles, attached labels, selections and highlights, and mark filters. Changing the statistic of a sorted dot plot keeps the order.
+- A stored tick sample, category order, mark filter or reference line no longer makes an unrelated later edit fail. Listed tick, label and grid values and listed category orders are checked when authored; afterwards values the data no longer covers are skipped and return when the data brings them back.
+- `orderCategories` infers its channel when the mark has one categorical position, summarizes the rows behind dot, lollipop, box, violin and ECDF plots, and accepts `aggregate: "median"`.
+- A font-size edit scales a stored line height it would outgrow instead of failing.
+
+### Errors and inspection
+
+- `getErrorDetails(error)` adds `action` (the action you called), `reason` and, when known, `use` (the action to call instead) and `candidates`. Reasons: `duplicate-resource`, `missing-resource`, `mark-type`, `encoded-property`, `discrete-axis`, `selection-grain`, `composition`, `facet-header-space`, `guide-space`.
+- A target of another mark type, an unknown scale, a tick count on a category axis and a selection on a field the marks do not keep each say what the chart has and what to call.
+- `describeAction(program, { action, options, execute: true })` runs the call on the immutable program and reports the failure a static check cannot see.
+
+### Documentation and tests
+
+- New page: Editing a Chart, with the request-to-call table, target rules and the recovery table. Troubleshooting, Errors and Recovery, Program Inspection and the LLM authoring contract describe the new defaults.
+- `test/contracts/append-only-editing.test.js` applies seeded sessions of target-free requests to ten chart kinds on the default Canvas and checks every step draws, leaves the earlier program unchanged and keeps earlier decisions.
+
 - Add `switchCategoryMark` to the full program for single-layer, guide-free grouped bars and points. It reuses explicit summaries and manages a temporary summary when switching aggregate bars to dots.
 - On summarized dot plots, `orderCategories` now counts source observations and can order by input fields. Ordering by an output field still uses the summarized values.
 
