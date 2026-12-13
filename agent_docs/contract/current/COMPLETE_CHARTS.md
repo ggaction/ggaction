@@ -239,7 +239,7 @@ Owner를 지우고 수정된 옵션으로 다시 만드는 편집기(`editPlot`,
 Field preflight for plot editors uses the owning source dataset (or explicit replacement `data`), including composed children. Ordinary encoding field checks continue to use the mark-bound dataset.
 
 `editECDFPlot({ target?, data?, coordinate?, field?, groupBy?, weight?, missing?, as?, color? })` revises one stable ECDF
-owner atomically. Omitted target uses current/unique eligible owner inference. `groupBy:false` removes grouping and
+owner atomically. target만 준 요청은 target을 확인한 뒤 차트를 그대로 반환한다(LIFECYCLE.md); 알 수 없는 target은 여전히 거부한다. Omitted target uses current/unique eligible owner inference. `groupBy:false` removes grouping and
 `weight:false` returns to unweighted count. `color:false` removes grouped color; `groupBy:false` also removes its
 coupled color when no replacement is supplied. The action rebuilds the immutable derived dataset under the stable
 owned ID, reuses stored appearance/color/labels/guides, and rejects the entire edit before returning any partial
@@ -388,6 +388,7 @@ option을 준 것과 같은 요청이다. 규칙은 채널과 종류에 공통�
 
 `editEndpointPlot({ target?, data?, coordinate?, category?, value?, color?, start?, end?, orientation?, summary?, baseline? })`
 은 target 종류에 맞는 semantic role만 받아(dot·lollipop의 `color`는 series이며 `false`로 없앤다) owned Point·Rule·label·summary data를 한 immutable action에서 교체한다.
+target만 준 요청은 target을 확인한 뒤 차트를 그대로 반환한다(LIFECYCLE.md); 알 수 없는 target은 여전히 거부한다.
 생성 때 저장한 appearance와 guide 정책은 유지한다.
 생성 이후 삭제한 축은 role edit에서도 삭제 상태를 유지한다. 원래 constructor 옵션으로 되살리지 않는다.
 명시적 tick sample 목록은 AXES의 "Stored values" 규칙을 따른다: 목록은 저장된 채 남고, 축이 다른 변수를 보이는
@@ -726,7 +727,7 @@ Default id는 `raincloudPlot`; lifecycle은 stable mutable composite다.
 
 `editRaincloudPlot({ target?, data?, category?, value?, orientation?, side?, density?, summary?, points?, color? })`.
 
-- Parent id 또는 current/unique owner로 stable Raincloud을 찾는다. Omitted role/component는 보존하고 object는 같은
+- Parent id 또는 current/unique owner로 stable Raincloud을 찾는다. target만 준 요청은 target을 확인한 뒤 차트를 그대로 반환한다(LIFECYCLE.md); 알 수 없는 target은 여전히 거부한다. Omitted role/component는 보존하고 object는 같은
   type의 partial patch, 다른 explicit type은 replacement, false는 component 또는 color 제거다.
 - Source/category/value/orientation/side 변경은 existing parent closure를 immutable candidate에서 제거한 뒤 같은
   parent와 child IDs로 전체 recipe를 다시 만든다. 어떤 child validation이라도 실패하면 caller, 이전 program,

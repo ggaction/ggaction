@@ -1,3 +1,4 @@
+import { nothingStated } from "../../core/diagnostics.js";
 import { withGuideLayoutValidation } from "../../materialization/guides/layout.js";
 import { assertFacadeBindingFrame } from "./frame.js";
 import { previewMarkRemovalFrame } from "../marks/remove.js";
@@ -412,10 +413,10 @@ export const editRaincloudPlot = /* @__PURE__ */ action(
   withGuideLayoutValidation(function (args = {}) {
     const operation = "editRaincloudPlot";
     validateFacadeOptions(args, EDIT_OPTIONS, operation);
-    if (!EDIT_OPTIONS.slice(1).some(key => Object.hasOwn(args, key))) {
-      throw new Error(`${operation} requires at least one Raincloud option.`);
-    }
     const ownerId = raincloudOwner(this, args.target);
+    if (!EDIT_OPTIONS.slice(1).some(key => Object.hasOwn(args, key))) {
+      throw nothingStated(new Error(`${operation} requires at least one Raincloud option.`));
+    }
     const current = this.markConfigs[ownerId].raincloudPlot;
     const candidate = args => {
       const category = Object.hasOwn(args, "category") ? args.category : current.category;

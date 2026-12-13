@@ -1864,6 +1864,9 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `series` | Optional / branch-dependent | `"source" \| "total" \| undefined` |
 | `missing` | Optional / branch-dependent | `"break" \| "connect" \| undefined` |
 | `orderBy` | Optional / branch-dependent | `"x" \| "y" \| undefined` |
+| `type` | Optional / branch-dependent | `"line" \| "point" \| undefined` |
+| `line` | Optional / branch-dependent | `OverlayLineAppearance \| undefined` |
+| `point` | Optional / branch-dependent | `OverlayPointAppearance \| undefined` |
 
 </details>
 

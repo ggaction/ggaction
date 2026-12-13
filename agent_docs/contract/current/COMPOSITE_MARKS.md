@@ -145,6 +145,8 @@ editBoxPlot({
 }): ChartProgram;
 ```
 
+target만 준 요청은 target을 확인한 뒤 차트를 그대로 반환한다(LIFECYCLE.md); 알 수 없는 target은 여전히 거부한다.
+
 - `target` is the stable box owner, never a generated whisker, cap, median or outlier ID. Omission resolves current,
   then unique owner and rejects ambiguity.
 - `data`, `x`, `y`는 create-time position vocabulary의 partial edit다. Omitted option은 current raw source와 role을

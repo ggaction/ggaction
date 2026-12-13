@@ -181,7 +181,8 @@ test("rejects invalid components, roles, colors, targets, and owned-child remova
   const program = create();
   assert.throws(() => program.editRaincloudPlot({ target: "missing", side: "after" }),
     /Unknown Raincloud/);
-  assert.throws(() => program.editRaincloudPlot({ target: "rain" }), /at least one/);
+  // An authored request that names only the plot changes nothing (LIFECYCLE.md).
+  assert.deepEqual(program.editRaincloudPlot({ target: "rain" }).semanticSpec, program.semanticSpec);
   assert.throws(() => program.removeMark({ target: "rainPoints" }), /owned by "rainCloud"/);
   assert.equal(program.semanticSpec.layers.some(layer => layer.id === "rainPoints"), true);
 });

@@ -1,3 +1,4 @@
+import { nothingStated } from "../../core/diagnostics.js";
 import { editBeneathMarkFilters } from "../data/markFilterScope.js";
 import { closedAction } from "../../core/action.js";
 import { encodedProperty } from "../encodings/encodedProperty.js";
@@ -206,14 +207,13 @@ export const editBoxPlot = /* @__PURE__ */ closedAction(
     description: "Revise one box plot and its owned components."
   }, OPTIONS,
   function (args = {}) {
-    if (!OPTIONS.slice(1).some(key => Object.hasOwn(args, key))) {
-      throw new Error("editBoxPlot requires at least one box-plot option.");
-    }
+    const asksForChange = OPTIONS.slice(1).some(key => Object.hasOwn(args, key));
     const owner = resolveConfiguredOwner(this, args.target, {
     config: "boxPlot", kind: "box", materialized: true,
     missing: "No box-plot owner is available.",
     ambiguous: "Box-plot owner is ambiguous; provide target."
   }, validateUserId);
+    if (!asksForChange) throw nothingStated(new Error("editBoxPlot requires at least one box-plot option."));
     const beneath = editBeneathMarkFilters(this, owner.id, "editBoxPlot",
       program => program.editBoxPlot({ ...args, target: owner.id }));
     if (beneath !== undefined) return beneath;

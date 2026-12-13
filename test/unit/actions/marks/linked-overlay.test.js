@@ -263,3 +263,30 @@ test("line selection resolves final series membership and missing segments", () 
   assert.equal(broken[0].key, connected[0].key);
   assert.notEqual(broken[0].topology, connected[0].topology);
 });
+
+test("an overlay changes between line and points and keeps what was authored on it", () => {
+  const scatterRows = Array.from({ length: 12 }, (_, i) => ({ x: i, y: (i * 7) % 11 }));
+  const scatter = () => chart().createCanvas().createData({ id: "d", values: scatterRows })
+    .createScatterPlot({ id: "plot", x: "x", y: "y" });
+  const line = scatter().createOverlay({ id: "trend", source: "plot", line: { stroke: "red", opacity: 0.5 } });
+  const points = line.editOverlay({ target: "trend", type: "point" });
+  const layer = points.semanticSpec.layers.find(item => item.id === "trend");
+  assert.equal(layer.mark.type, "point");
+  assert.equal(points.graphicSpec.objects.trend.items.length, scatterRows.length);
+  // The overlay's own color moves from the line's stroke to the points' fill.
+  assert.deepEqual([...new Set(points.graphicSpec.objects.trend.items.map(item => item.properties.fill))], ["red"]);
+  assert.equal(points.markConfigs.trend.opacity, 0.5);
+  assert.equal(points.markConfigs.trend.stroke, undefined);
+  const back = points.editOverlay({ target: "trend", type: "line" });
+  assert.deepEqual(back.graphicSpec.objects.trend.items.map(item => item.properties),
+    line.graphicSpec.objects.trend.items.map(item => item.properties));
+  // Appearance stated with the type wins over the carried paint.
+  const curved = scatter().createOverlay({ id: "trend", source: "plot", type: "point", point: { fill: "teal" } })
+    .editOverlay({ target: "trend", type: "line", line: { curve: "monotone", stroke: "navy" } });
+  assert.equal(curved.markConfigs.trend.curve, "monotone");
+  assert.deepEqual([...new Set(curved.graphicSpec.objects.trend.items.map(item => item.properties.stroke))], ["navy"]);
+  assert.throws(() => line.editOverlay({ target: "trend", type: "point", line: { stroke: "red" } }), /^Error: Overlay appearance must match its type\. Pass `point`/);
+  const unchanged = line.editOverlay({ target: "trend" });
+  assert.deepEqual(unchanged.semanticSpec, line.semanticSpec);
+  assert.deepEqual(unchanged.graphicSpec, line.graphicSpec);
+});

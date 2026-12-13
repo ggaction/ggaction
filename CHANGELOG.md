@@ -29,6 +29,10 @@ This release makes a chart editable by appending one call: the call does not dep
 
 ### Changed behavior
 
+- `editBoxPlot`, `editEndpointPlot`, `editECDFPlot` and `editRaincloudPlot` with only a target return the chart unchanged, like every other editor; an unknown target is still refused, now before the empty request is judged.
+
+- `editOverlay` takes `type` (with the matching `line` or `point` appearance) to turn a line overlay into points and back. What was authored on the overlay is carried through the common rebuild path; its own color moves between a line's `stroke` and the points' `fill`. An `editOverlay` with only a target returns the chart unchanged.
+
 - Box plot outliers take a `fill` like every other box part (`createBoxPlot` / `editBoxPlot` `outlier: { fill }`, default `#111111`). An outlier edit that states no fill keeps a color field encoded on the outliers.
 - A call that needs a selection on a chart without one now says so with `reason: "no-selection"` and `use: "selectMarks"`; an ambiguous or unknown selection lists the chart's selections as `candidates`.
 

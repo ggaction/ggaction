@@ -142,6 +142,18 @@ test("an edit that states no change returns the chart unchanged", () => {
   }
   assertUnchanged(bars, chart => chart.editBarMark({ target: "main" }), "editBarMark({ target })");
   assertUnchanged(bars, chart => chart.editScale({ id: "y" }), "editScale({ id })");
+  // The plot editors that rebuild their marks answer the same way, and an
+  // unknown target is still refused.
+  const box = base().createBoxPlot({ id: "box", x: { field: "region" }, y: { field: "sales" } });
+  const dots = base().createDotPlot({ id: "dot", category: "region", value: "sales", summary: "sum" });
+  const ecdf = base().createECDFPlot({ id: "ecdf", field: "sales" });
+  const rain = base().createRaincloudPlot({ id: "rain", category: "region", value: "sales" });
+  const overlay = points.createOverlay({ id: "trend", source: "main" });
+  for (const [action, program, target] of [["editBoxPlot", box, "box"], ["editEndpointPlot", dots, "dot"],
+    ["editECDFPlot", ecdf, "ecdf"], ["editRaincloudPlot", rain, "rain"], ["editOverlay", overlay, "trend"]]) {
+    assertUnchanged(program, chart => chart[action]({ target }), `${action}({ target })`);
+    assert.throws(() => program[action]({ target: "absent" }), /absent/, `${action} with an unknown target`);
+  }
 });
 
 test("an edit with an unknown option or an invalid value is still refused", () => {

@@ -1,3 +1,4 @@
+import { nothingStated } from "../../core/diagnostics.js";
 import { withGuideLayoutValidation } from "../../materialization/guides/layout.js";
 import { assertFacadeBindingFrame } from "./frame.js";
 import { previewMarkRemovalFrame } from "../marks/remove.js";
@@ -466,10 +467,10 @@ export const editEndpointPlot = /* @__PURE__ */ action(
     const args = liftMeasure(given, "editEndpointPlot", "summary", ["value", "start", "end"]);
     validateFacadeOptions(args, EDIT_OPTIONS, "editEndpointPlot");
     const changes = Object.keys(args).filter(key => key !== "target");
-    if (changes.length === 0) {
-      throw new Error("editEndpointPlot requires at least one endpoint-plot option.");
-    }
     const owner = resolveConfiguredOwner(this, args.target, { config: "endpointPlot", operation: "editEndpointPlot", kind: "endpoint", article: "an" }, validateUserId);
+    if (changes.length === 0) {
+      throw nothingStated(new Error("editEndpointPlot requires at least one endpoint-plot option."));
+    }
     const current = this.markConfigs[owner.id].endpointPlot;
     const allowed = KIND_ROLES[current.kind];
     const invalid = changes.find(key => !allowed.has(key));

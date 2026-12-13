@@ -1,3 +1,4 @@
+import { nothingStated } from "../../core/diagnostics.js";
 import { withGuideLayoutValidation } from "../../materialization/guides/layout.js";
 import { positionScaleBindings } from "../encodings/position/scope.js";
 import { assertFacadeBindingFrame } from "./frame.js";
@@ -152,10 +153,10 @@ export const editECDFPlot = /* @__PURE__ */ action(
   withGuideLayoutValidation(function (args = {}) {
     validateFacadeOptions(args, EDIT_OPTIONS, "editECDFPlot");
     const changes = Object.keys(args).filter(key => key !== "target");
-    if (changes.length === 0) {
-      throw new Error("editECDFPlot requires at least one ECDF option.");
-    }
     const owner = resolveConfiguredOwner(this, args.target, { config: "ecdfPlot", operation: "editECDFPlot", kind: "ECDF", article: "an" }, validateUserId);
+    if (changes.length === 0) {
+      throw nothingStated(new Error("editECDFPlot requires at least one ECDF option."));
+    }
     const current = this.markConfigs[owner.id].ecdfPlot;
     const revised = { ...current.options };
     for (const key of changes) {
