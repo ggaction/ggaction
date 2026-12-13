@@ -537,6 +537,9 @@ function buildRegressionLifecycle(factors) {
     .encodeX({ target: "points", field: "x", scale: { nice: true, zero: false } })
     .encodeY({ target: "points", field: "y", scale: { nice: true, zero: false } })
     .encodeColor({ target: "points", field: "group" })
+    // A first fit taken off again: the regression below starts from the points alone.
+    .createRegression({ target: "points", method: "loess" })
+    .removeRegression({ target: "points" })
     .createRegression({
       target: "points",
       method: "linear",
@@ -2340,7 +2343,7 @@ function lifecycleSignature(base, factors) {
     ],
     "action-horizon-lifecycle": ["encodeHorizon", "editHorizon"],
     "action-regression-lifecycle": [
-      "createRegression", "editRegressionBand", "editRegressionLine", "editRegression"
+      "createRegression", "removeRegression", "editRegressionBand", "editRegressionLine", "editRegression"
     ],
     "action-box-lifecycle": ["createBoxPlot", "editBoxPlot"],
     "action-gradient-lifecycle": ["createGradientPlot", "editGradientPlot"],
@@ -2640,7 +2643,7 @@ export const LIFECYCLE_EXPECTED_ACTIONS = Object.freeze([
   "editECDFData", "editNormalizedData", "editCompleteData", "editImputedData",
   "editAreaMark", "editRuleMark", "encodeShape", "encodeAngle", "removePointRadius",
   "encodeYOffset", "encodeParallelCoordinates", "removeEncoding", "encodeHorizon",
-  "editHorizon", "createRegression", "editRegression", "editErrorBar",
+  "editHorizon", "createRegression", "editRegression", "removeRegression", "editErrorBar",
   "editErrorBand", "editErrorBandBoundary", "editBoxPlot", "createGradientPlot",
   "editGradientPlot", "createViolinPlot", "editXAxisTicksAndLabels",
   "editYAxisTicksAndLabels", "editXAxis", "editYAxis", "removeXAxis",

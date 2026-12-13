@@ -150,7 +150,8 @@ export function registerActionRecovery(recover) {
 // A rule a domain applies when a request an author wrote is rejected,
 // whichever action raised the error. `replay(program)` runs the request's own
 // implementation on another program, inside the request's trace entry; the
-// rule returns that result, or undefined to let the error stand.
+// rule returns that result, or undefined to let the error stand. It is told
+// the request's operation last, as an action recovery is.
 const requestRecoveries = [];
 export function registerRequestRecovery(recover) {
   if (typeof recover !== "function") throw new TypeError("A request recovery must be a function.");
@@ -470,7 +471,7 @@ function defineAction(metadata, implementation, stages) {
               if (result === undefined && self.actionStack.length === 0) {
                 const replay = program => staged ? drainStages(staged.call(program, args)) : implementation.call(program, args);
                 for (const recover of requestRecoveries) {
-                  result = recover(entered, error, replay);
+                  result = recover(entered, error, replay, ownedMetadata.op);
                   if (result !== undefined) break;
                 }
               }

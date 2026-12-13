@@ -1,8 +1,10 @@
 import { requireStringValue as requireRegressionField } from "../../core/validation.js";
 export { requireStringValue as requireRegressionField } from "../../core/validation.js";
 import { authoredStateNotKept } from "../../core/authoredState.js";
+import { annotateError } from "../../core/diagnostics.js";
 import { isPlainObject } from "../../core/immutable.js";
-import { findLayer } from "../../selectors/layers.js";
+import { findLayer, selectImplicitLayer } from "../../selectors/layers.js";
+import { plotOwner } from "../../selectors/markOwners.js";
 
 // What a regression is asked for beside the points and the fields it is fitted to.
 export const REGRESSION_FIT_OPTIONS = Object.freeze([
@@ -11,8 +13,48 @@ export const REGRESSION_FIT_OPTIONS = Object.freeze([
   , "predict", "sourceBinding", "missing", "placement"
 ]);
 
+// The options that together name the model a regression is fitted by. They are
+// one decision: a request that names any of them names the model.
+export const REGRESSION_MODEL_OPTIONS = Object.freeze([
+  "method", "degree", "span", "robustIterations", "confidenceMethod", "level", "confidence", "interval"
+]);
+
 // The plot whose own request fits a regression to the points it draws.
 export const REGRESSION_PLOT_ACTION = "createRegressionPlot";
+
+// `groupBy: true` is "grouped as the points are": what leaving `groupBy` out
+// means, sayable where a grouping was named before. It is not a word, so no
+// field name is taken (a column may be called "auto"); `false` is its opposite.
+export const SERIES_GROUP = true;
+
+/**
+ * What a createRegression request states, said to the regression that is
+ * already there: every option it gives a value, and a grouping withdrawn by
+ * an explicit `undefined` as one fit for all points (`false`), which is what
+ * that means on a first request.
+ */
+export function statedRegressionRevision(args) {
+  const stated = Object.fromEntries(Object.entries(args).filter(([key, value]) => key !== "target" && value !== undefined));
+  if (Object.hasOwn(args, "groupBy") && args.groupBy === undefined) stated.groupBy = false;
+  return stated;
+}
+
+/** Whether a request leaves the grouping to the points: it names none, or says so. */
+export function readsSeriesGroup(args) {
+  return !Object.hasOwn(args, "groupBy") || args.groupBy === SERIES_GROUP;
+}
+
+/** The marks that carry a regression, in layer order. */
+export function regressionOwners(program) {
+  return program.semanticSpec.layers.filter(layer => program.markConfigs[layer.id]?.regression !== undefined);
+}
+
+// The mark an untargeted regression request is about, among `candidates`: the
+// one being worked on, or the one the current mark belongs to (a fit line is
+// the current mark right after its regression is made), or the only one.
+export function impliedRegressionMark(program, candidates) {
+  return selectImplicitLayer(program, candidates, plotOwner(program, program.context.currentMark));
+}
 
 export function requireRegressionObject(value, label) {
   if (!isPlainObject(value)) {
@@ -71,28 +113,42 @@ export function regressionGroupNotKept(operation, id, cause, candidates) {
   });
 }
 
+// What the mark a refusal is about lacks. Kept beside the error, not in its details.
+const sourceProblems = new WeakMap();
+
+/** The sentence a `regression-source` refusal gave for the mark that cannot hold a regression. */
+export function refusedRegressionSource(error) {
+  return sourceProblems.get(error);
+}
+
 export function findRegressionPoint(program, requested) {
-  const eligible = program.semanticSpec.layers.filter(layer =>
-    layer.mark?.type === "point" &&
-    layer.encoding?.x?.fieldType === "quantitative" &&
-    layer.encoding?.y?.fieldType === "quantitative"
-  );
+  const eligible = program.semanticSpec.layers.filter(layer => regressionSourceProblem(layer) === undefined);
   if (requested !== undefined) {
     const selected = findLayer(program, requested);
-    if (selected === undefined || !eligible.includes(selected)) {
-      throw new Error(`Unknown regression point target "${requested}".`);
+    if (selected === undefined) {
+      throw annotateError(new Error(`Unknown regression point target "${requested}".`),
+        { code: "missing-resource", resourceId: requested, optionPath: "target", candidates: eligible.map(layer => layer.id) });
+    }
+    const problem = regressionSourceProblem(selected);
+    // The mark is there and cannot hold a regression: the reason is what it draws.
+    if (problem !== undefined) {
+      const error = annotateError(new Error(`A regression cannot be fitted to "${selected.id}": ${problem}`),
+        { code: "incompatible-resource", reason: "regression-source", target: selected.id, optionPath: "target",
+          candidates: eligible.map(layer => layer.id) });
+      sourceProblems.set(error, problem);
+      throw error;
     }
     return selected;
   }
-  const current = findLayer(program, program.context.currentMark);
-  if (current !== undefined && eligible.includes(current)) return current;
-  if (eligible.length === 1) return eligible[0];
+  const implied = impliedRegressionMark(program, eligible);
+  if (implied !== undefined) return implied;
   if (eligible.length === 0) {
     throw new Error(
       "createRegression requires an eligible quantitative point mark."
     );
   }
-  throw new Error("createRegression target is ambiguous; provide target.");
+  throw annotateError(new Error("createRegression target is ambiguous; provide target."),
+    { code: "ambiguous-resource", optionPath: "target", candidates: eligible.map(layer => layer.id) });
 }
 
 // The fields a regression may be grouped by when its author names none: the
@@ -107,17 +163,35 @@ function seriesFields(layer) {
   )];
 }
 
+/** Whether the regression of `id` follows its points' data and fields. */
+export function followsRegressionSource(program, id) {
+  return findLayer(program, id)?.derivedBindings?.regression?.mode === "follow";
+}
+
 export function inferRegressionGroup(layer, args) {
-  if (Object.hasOwn(args, "groupBy")) {
+  if (!readsSeriesGroup(args)) {
     return args.groupBy === undefined || args.groupBy === false
       ? undefined
       : requireRegressionField(args.groupBy, "Regression groupBy");
   }
   const candidates = seriesFields(layer);
   if (candidates.length > 1) {
-    throw new Error("createRegression groupBy is ambiguous; provide groupBy.");
+    throw annotateError(new Error("createRegression groupBy is ambiguous; provide groupBy."),
+      { code: "ambiguous-resource", optionPath: "groupBy", candidates });
   }
   return candidates[0];
+}
+
+/**
+ * The scale a regression's lines are colored on, for one grouping: the
+ * points' own color scale when they are colored by the same field, so line
+ * and points share one palette, and otherwise a scale of the regression's
+ * own (made only while it is grouped).
+ */
+export function regressionColorScale(layer, groupBy) {
+  const color = layer.encoding?.color;
+  return groupBy !== undefined && color?.field === groupBy && color.scale !== undefined
+    ? color.scale : `${layer.id}RegressionColor`;
 }
 
 /**

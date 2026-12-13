@@ -266,9 +266,11 @@ test("derives a bounded public option inventory without runtime prototype paths"
       "option-path:editTitle.subtitleLineHeight"
     ]);
   assert.equal(inventory.counts.topLevelCategoricalPaths, 1308);
-  assert.equal(inventory.counts.topLevelLiteralValues, 4677);
+  // A regression grouping also takes `true` for the points' series (createRegression, editRegression,
+  // createRegressionPlot): literal values 4677 -> 4680, path literal requirements 17894 -> 17899.
+  assert.equal(inventory.counts.topLevelLiteralValues, 4680);
   assert.equal(inventory.counts.literalFamilies, 295);
-  assert.equal(inventory.counts.pathLiteralRequirements, 17894);
+  assert.equal(inventory.counts.pathLiteralRequirements, 17899);
   // The prepared route update handle names any public action since ccfac9c8f, so
   // its unassigned action family lists every discovered action (35 -> 378 values).
   assert.equal(inventory.counts.familyLiteralRequirements, 966);
@@ -675,7 +677,8 @@ test("derives a bounded public option inventory without runtime prototype paths"
   assert.equal(ledger.requirements.some(requirement => requirement.id ===
     "option-path:createDerivedData.transform[].type"), false);
   // The category switch adds one action, 29 paths, 15 path literals and one family literal.
-  assert.equal(ledger.requirements.length, 44506);
+  // A regression grouping's `true` adds five path literals.
+  assert.equal(ledger.requirements.length, 44511);
   assert.deepEqual(ledger.requirements.filter(requirement =>
     /^(?:option-path:)(?:createTitle|editTitle)\.subtitleLineHeight$/u.test(requirement.id)
   ).map(requirement => requirement.id).sort(), [
