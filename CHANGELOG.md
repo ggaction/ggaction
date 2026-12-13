@@ -41,7 +41,7 @@ This release makes a chart editable by appending one call: the call does not dep
 
 - A fixed regression of a plot made by `createRegressionPlot` keeps the fields it was fitted to through `editPlot`; it used to refit to a restated `y`. A regression plot switched to another kind loses its regression whatever its binding.
 
-- A turned fallback axis label keeps its lines as long as the room away from the axis allows (at least a third of the Canvas's shorter side) instead of wrapping to the along-axis `maxWidth`: the lines of a turned label stack across the axis, so narrow wrapping made it wider than the gap it was turned to fit. The lines of a turned label used to be drawn over one another.
+- An axis label fallback the author wrote (`labels.responsive`) keeps thinning by multiples of its `skipStride` when one step is not enough, and as its last step keeps the first label alone instead of refusing the chart; an authored `maxWidth` holds for turned labels too. Without an authored width, a turned label's lines run as long as the room away from the axis allows (at least a third of the Canvas's shorter side). The lines of a turned label used to be drawn over one another.
 
 - `editBoxPlot`, `editEndpointPlot`, `editECDFPlot` and `editRaincloudPlot` with only a target return the chart unchanged, like every other editor; an unknown target is still refused, now before the empty request is judged.
 

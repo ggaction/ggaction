@@ -138,7 +138,7 @@ test("public responsive axes use the same current candidate without changing sou
   }
 });
 
-test("a turned fallback label runs as one line when the along-axis width would stack its lines across the gap", () => {
+test("an authored label fallback thins further instead of refusing, and keeps its authored width", () => {
   const volumes = [493729600, 601904800, 552160000, 477131200, 447610800, 462229600, 594459600, 605892000, 432894000, 594067600, 730007600, 612152800];
   const rows = volumes.map((volume, index) => ({ volume, index }));
   const max = Math.max(...volumes), values = volumes.slice(0, 3);
@@ -147,7 +147,11 @@ test("a turned fallback label runs as one line when the along-axis width would s
     .encodeX({ field: "volume", scale: { domain: [0, max], nice: false } }).encodeY({ field: "index" })
     .createXAxis({ ticksAndLabels: { values, labels: { fontSize: 10, maxWidth: 30, wrap: "character", responsive: { maxLines: 6 },
       labelMap: values.map(value => ({ value, label: String(value) })) } } });
-  const labels = p.graphicSpec.objects.xAxisLabels.items.map(item => item.properties);
-  assert.ok(labels.every(label => Math.abs(Math.sin(label.rotation ?? 0)) > 0.5), "the labels turn");
-  assert.deepEqual(labels.map(label => label.text), labels.map(label => String(label.text)).filter(text => values.map(String).includes(text)));
+  const find = value => value === null || typeof value !== "object" ? undefined
+    : value.responsiveResult?.indices ? value.responsiveResult : Object.values(value).map(find).find(Boolean);
+  const result = find(p.materializationConfigs);
+  assert.ok(result, "the fallback is recorded");
+  assert.equal(result.maxWidth, 30, "the authored width holds");
+  assert.ok(result.indices.length >= 1 && result.indices.every(index => index % 2 === 0), "every kept label is a multiple of the stride");
+  assert.doesNotThrow(() => serializeProgram(p));
 });

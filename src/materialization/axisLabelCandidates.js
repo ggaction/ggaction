@@ -64,11 +64,16 @@ export function resolveAxisLabelCandidates(input) {
   if (policy === undefined || responsive === undefined) return candidate(input, config);
   const adoptedDefault = config.responsive === undefined;
   const all = values.map((_, index) => index);
-  // A policy the author wrote thins by the stride it names and no further.
-  // The adopted default keeps thinning (every 2nd, 4th, 6th, 8th, 12th, ...
-  // label) until the labels fit the Canvas the author gave: the marks stay,
-  // and the Canvas only grows for labels that do not fit even two at a time.
-  const strides = adoptedDefault ? thinningStrides(policy.skipStride, values.length) : [policy.skipStride];
+  // Thinning keeps going by multiples of the policy's stride (every 2nd, 4th,
+  // 6th, 8th, 12th, ... label) until the labels fit the Canvas the author
+  // gave: the marks and ticks stay, and every kept label is still a multiple
+  // of the stride the policy names. The adopted default grows the Canvas for
+  // labels that do not fit even two at a time.
+  // An authored policy names no Canvas growth, so its last step keeps the
+  // first label alone rather than refuse the chart.
+  const thinning = thinningStrides(policy.skipStride, values.length);
+  const strides = adoptedDefault || values.length <= 1 ? thinning
+    : [...thinning, policy.skipStride * Math.ceil(values.length / policy.skipStride)].filter((stride, index, all) => all.indexOf(stride) === index);
   const rotations = policy.rotationCandidates.filter(rotation => config.flush !== true || rotation === 0);
   validateWorkLimit(values.length * (2 + rotations.length) + strides.reduce((sum, stride) =>
     sum + Math.ceil(values.length / stride) * (1 + rotations.length), 0), "Responsive label candidate work");
@@ -82,10 +87,10 @@ export function resolveAxisLabelCandidates(input) {
   const categories = channel === "x" && ["ordinal", "band", "point"].includes(scale?.type);
   // A turned label runs away from the axis: its length is bounded by the
   // Canvas, not by the gap to the next label.
-  // `maxWidth` limits a label laid along the axis, where its neighbours
-  // compete for the room; a turned label's lines stack across the axis, so
-  // its lines may run as long as the room away from the axis allows.
-  const turnedOptions = { ...config, maxWidth: Math.max(1, config.maxWidth ?? 0,
+  // Without an authored `maxWidth`, a turned label's lines may run as long as
+  // the room away from the axis allows: they stack across the axis, so the
+  // gap to the next label does not bound them. An authored width is kept.
+  const turnedOptions = { ...config, maxWidth: config.maxWidth ?? Math.max(1,
     canvas === undefined ? 0 : Math.min(canvas.width, canvas.height) / 3), wrap: config.wrap ?? "word" };
   const turned = !(adoptedDefault && categories) ? undefined : turnedOptions;
   if (turned !== undefined) {
@@ -98,7 +103,7 @@ export function resolveAxisLabelCandidates(input) {
     candidates.push(skip);
     for (const rotation of rotations) {
       candidates.push({ ...skip, stage: "rotate", options: { ...turnedOptions,
-        maxWidth: Math.max(turnedOptions.maxWidth, skip.options.maxWidth), rotation } });
+        maxWidth: config.maxWidth ?? Math.max(turnedOptions.maxWidth, skip.options.maxWidth), rotation } });
     }
   }
   // The adopted default never breaks inside a word ("185" / "0"): a label that
