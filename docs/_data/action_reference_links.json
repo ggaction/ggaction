@@ -133,6 +133,7 @@
   "encodeBarWidth": "/reference/actions/encodings/#encodebarwidth",
   "createRegression": "/reference/actions/statistics/#createregression",
   "editRegression": "/reference/actions/statistics/#editregression",
+  "removeRegression": "/reference/actions/statistics/#removeregression",
   "createErrorBar": "/reference/actions/statistics/#createerrorbar",
   "editErrorBar": "/reference/actions/statistics/#editerrorbar",
   "createErrorBand": "/reference/actions/statistics/#createerrorband",

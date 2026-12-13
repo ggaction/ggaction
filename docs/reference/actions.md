@@ -397,6 +397,7 @@ Use document search with `Ctrl+K`, or filter the alphabetical list by action nam
 | [`removePointPacking`](./actions/marks.md#removepointpacking) | H3 | user-facing | marks |
 | [`removePointRadius`](./actions/encodings.md#removepointradius) | H2, H3 | user-facing | encodings |
 | [`removeRadialAxis`](./actions/guides.md#removeradialaxis) | H3 | user-facing | axes |
+| [`removeRegression`](./actions/statistics.md#removeregression) | H1, H3 | user-facing | statistics |
 | [`removeResource`](./actions/charts-data.md#removeresource) | H3 | user-facing | core |
 | [`removeScale`](./actions/charts-data.md#removescale) | H2 | user-facing | core |
 | [`removeTextMetrics`](./actions/charts-data.md#removetextmetrics) | H3 | user-facing | core |

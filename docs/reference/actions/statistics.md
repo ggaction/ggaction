@@ -1099,7 +1099,7 @@ The following call patterns are abbreviated examples; the declaration above owns
 ```javascript
 createRegression({
   target?, x?, y?, groupBy?, method?, degree?, span?, robustIterations?,
-  confidenceMethod?, level?, confidence?, interval?, band?, line?
+  confidenceMethod?, level?, confidence?, interval?, band?, line?, sourceBinding?
 })
 ```
 
@@ -1107,6 +1107,10 @@ Infer an eligible point layer and create immutable fitted data, optional grouped
 interval-band paths, and grouped line paths. Method defaults to `"linear"`;
 polynomial degree to `2`; LOESS degree to `1`, span to `0.75`, and `robustIterations` to `0`.
 Set LOESS `degree: 2` for local quadratic fits.
+Called without `x` and `y`, the regression follows its points
+(`sourceBinding: "follow"`): later edits to their data, fields, or series fit it
+again, and `editPlot` and `switchMark` keep it. Stating `x` or `y` makes it
+`"fixed"`.
 [Regression](../../api/regression.md)
 
 
@@ -1156,14 +1160,52 @@ The following call patterns are abbreviated examples; the declaration above owns
 ```javascript
 editRegression({
   target?, data?, x?, y?, groupBy?, method?, degree?, span?, robustIterations?,
-  confidenceMethod?, level?, confidence?, interval?, band?, line?
+  confidenceMethod?, level?, confidence?, interval?, band?, line?, sourceBinding?
 })
 ```
 
 Revise the model through its stable point owner. Data-role or statistical
 changes create and rebind one immutable derived-data revision; `groupBy: false`
 removes grouping. Component-only changes retain the current fitted rows.
+Naming `data`, `x`, or `y` makes a following regression fixed to them.
 [Regression](../../api/regression.md#editing-a-regression)
+
+
+## `removeRegression`
+
+**API layer:** user-facing. **Authoring roles:** H1, H3.
+
+**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+
+```typescript
+removeRegression(options?: TargetedOptions<RemoveRegressionOptions>): ChartProgram;
+```
+
+Named option contracts: [`TargetedOptions`](./../types.md#type-targetedoptions) · [`RemoveRegressionOptions`](./../types.md#type-removeregressionoptions).
+
+<details markdown="1">
+<summary>Declared options</summary>
+
+Generated from the current TypeScript declaration. Union branches can require different combinations; optional does not mean every combination is valid.
+
+| Option | Presence | Type |
+| --- | --- | --- |
+| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+
+</details>
+
+The following call patterns are abbreviated examples; the declaration above owns the complete option set.
+
+```javascript
+removeRegression({ target? })
+```
+
+Remove a regression's fitted line, band, and fitted data and keep the points it
+was fitted to with their scales and guides. `target` is the id of the points, or
+of the band or line; omission resolves the current or only regression. A
+regression plot becomes a scatter plot. With no regression in the chart the call
+changes nothing.
+[Regression](../../api/regression.md#removing-a-regression)
 
 
 ## `createErrorBar`

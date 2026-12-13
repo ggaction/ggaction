@@ -487,6 +487,7 @@ export type {
   RemoveLegendOptions,
   RemoveMarkOptions,
   RemovePathOrderOptions,
+  RemoveRegressionOptions,
   ScaleRange,
   ScaleOptions,
   ScaleType,
