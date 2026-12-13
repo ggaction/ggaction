@@ -117,6 +117,13 @@ export function registerActionResultPolicy(operation, policy) {
 // returns the result or a completed one; what it adds belongs to the request's
 // trace entry. Registered once per rule; each must be cheap when it has nothing to do.
 const requestInvariants = [];
+// Requests open on the call stack. An action may build another program with
+// requests of its own (a facet deriving its cells); those are not requests an
+// author wrote, and rules about the author's request ask for the outermost one.
+let openRequests = 0;
+export function isNestedRequest() {
+  return openRequests > 1;
+}
 export function registerRequestInvariant(invariant) {
   if (typeof invariant !== "function") throw new TypeError("A request invariant must be a function.");
   if (!requestInvariants.includes(invariant)) requestInvariants.push(invariant);
@@ -448,6 +455,8 @@ function defineAction(metadata, implementation, stages) {
         });
         sourceByEnteredAction.set(entered, self);
         const invocation = ++invocations;
+        const request = !dispatch && self.actionStack.length === 0;
+        if (request) openRequests += 1;
         try {
           // Only the request the author wrote is routed; calls an action makes are its own.
           const route = dispatch || self.actionStack.length !== 0 ? undefined : requestRoutes.get(ownedMetadata.op);
@@ -514,6 +523,7 @@ function defineAction(metadata, implementation, stages) {
           if (self.actionStack.length === 0) validateActionResult(self.constructor, result);
           return result._exitAction();
         } finally {
+          if (request) openRequests -= 1;
           sourceByEnteredAction.delete(entered);
         }
       };

@@ -235,12 +235,14 @@ function applyResolvedDomains(
       marks: reusePlannedMarkScales(candidate, marks, Object.keys(resolution.scales)),
       guides
     }));
-  if (next.materializationConfigs.canvas?.responsive === undefined) return apply(next);
-  // Responsive passes must update ranges for the solved plot without replacing
+  const canvas = next.materializationConfigs.canvas;
+  if (canvas?.responsive === undefined && canvas?.plot === undefined) return apply(next);
+  // Responsive passes must update ranges for the solved plot, and exact-plot
+  // passes must move the plot as its margins grow or shrink, without replacing
   // the facet's already-resolved shared or independent domain with local data.
   const domains = Object.fromEntries(Object.keys(resolution.scales).map(id => [id, next.resolvedScales[id].domain]));
   return withFacetScaleDomains(next, domains, !materializeMarks,
-    scoped => withGuideLayoutTransaction(scoped, apply));
+    canvas.responsive === undefined ? apply : scoped => withGuideLayoutTransaction(scoped, apply));
 }
 
 function materializeFacetCell(

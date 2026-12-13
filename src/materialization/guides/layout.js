@@ -4,16 +4,17 @@ import { restoreLegendItemsOffset, applyLegendItemsOffset } from "../legendItems
 import {resetLegendClipGraphics, hasLegendClipGraphics}from"../legendClip.js";
 import { localLegendPosition } from "../legendGroups.js";
 import { needsLegendAxisReflow, needsSideLegendAxisReflow } from "./resources.js";
-import { getErrorDetails } from "../../core/diagnostics.js";
+import { getErrorDetails, withGuidance } from "../../core/diagnostics.js";
 import { planCanvasRematerialization } from "../layout.js";
 import { applyMaterializationPlan } from "../planner.js";
 import { assertGuideCollisionBlocks } from "../../layout/guideCollisions.js";
-import { exactPlotCanvas } from "../../layout/canvas.js";
+import { exactPlotCanvas, resolveGraphicBounds } from "../../layout/canvas.js";
 import { resolveGuideCollisionBlocks } from "./resources.js";
 import { hasPlotUnderlays } from "../plotDrawOrder.js";
 import { canAdoptMeasuredLayout, adoptMeasuredLayout, hasAdoptedLayout, isGuideSpaceError, isUnsettledGuideSpaceError,
   settleLayoutRefusal, explainGuideSpace, atRequestedSize, growCanvasStages } from "./adoptedLayout.js";
-import { registerRequestRecovery } from "../../core/action.js";
+import { isNestedRequest, registerRequestRecovery, registerRequestInvariant } from "../../core/action.js";
+import { resolveConcreteGraphicBounds } from "../../grammar/schemas/graphicBounds.js";
 import { prepareCanvasResourceRevisionStages, applyCanvasResourceRevision, finishCanvasStages } from "../canvasResourceRevision.js";
 export { resolveGuideCollisionBlocks } from "./resources.js";
 
@@ -127,12 +128,70 @@ function* fittedTransactionStages(program, apply, validateCandidate, scope, shor
 // `layout: "strict"` keeps the margins and the size exact.
 export function* withGuideLayoutTransactionStages(program, apply, options = {}, scope) {
   if (program.context.deferGuideLayoutValidation === true) return yield* apply(program);
+  let result;
   try {
-    return yield* layoutTransactionStages(program, apply, options, scope);
+    result = yield* layoutTransactionStages(program, apply, options, scope);
   } catch (error) {
     throw settleLayoutRefusal(error);
   }
+  laidOut.add(result.graphicSpec);
+  return result;
 }
+
+// Concrete output a layout transaction produced: its Canvas and plot are what
+// that content needs.
+const laidOut = new WeakSet();
+
+// A Canvas whose layout the engine owns: one that adopted measured layout or
+// follows an authored responsive policy, and one around an exact plot. A
+// fixed Canvas with authored margins has nothing to give back.
+// A program an internal owner is still assembling (a facet cell, a collected
+// or intrinsic legend source, a step inside a layout transaction) is laid out
+// by that owner, not after each of its steps.
+function ownsCanvasLayout(program) {
+  const config = program.materializationConfigs.canvas, context = program.context;
+  return config !== undefined && (config.responsive !== undefined || config.plot !== undefined) &&
+    program.compositionSpec === undefined && context.facetMaterialization === undefined &&
+    context.deferGuideLayoutValidation !== true && context.facetLegendIntrinsic === undefined &&
+    context.compositionCollectedLegends === undefined &&
+    program.graphicSpec.objects.canvas?.type === "canvas";
+}
+
+// Where every drawn graphic reaches, rounded to the layout's quarter-pixel grid.
+const inkSignatures = new WeakMap();
+function inkSignature(program) {
+  const graphic = program.graphicSpec;
+  if (inkSignatures.has(graphic)) return inkSignatures.get(graphic);
+  const canvas = graphic.objects.canvas;
+  const ids = graphic.order.flatMap(id => id === "canvas" ? canvas?.children ?? [] : [id]);
+  const quarter = value => Math.round(value * 4) / 4;
+  const signature = JSON.stringify([canvas?.properties?.width, canvas?.properties?.height, ids.map(id => {
+    const bounds = resolveConcreteGraphicBounds(graphic, id, program.materializationConfigs.textMetrics);
+    return bounds === undefined ? [id] : [id, quarter(bounds.left), quarter(bounds.right), quarter(bounds.top), quarter(bounds.bottom)];
+  })]);
+  inkSignatures.set(graphic, signature);
+  return signature;
+}
+
+function sameCanvasConfig(first, second) {
+  const a = first.materializationConfigs.canvas, b = second.materializationConfigs.canvas;
+  return a === b || JSON.stringify(a) === JSON.stringify(b);
+}
+
+// The Canvas size and plot are a function of what the chart holds and the size
+// its author gave, never of what an earlier step held. A request that changed
+// what is drawn without a layout pass (a removed legend, a filter, a mark edit)
+// is laid out once more, so room it freed returns to the plot and a grown
+// Canvas shrinks back toward the size its author gave.
+function settleOwnedCanvasLayout(result, { source }) {
+  if (isNestedRequest() || !ownsCanvasLayout(result) || laidOut.has(result.graphicSpec)) return result;
+  if (result.graphicSpec === source.graphicSpec && result.materializationConfigs.canvas === source.materializationConfigs.canvas) return result;
+  if (source.graphicSpec?.objects?.canvas?.type === "canvas" && sameCanvasConfig(result, source) &&
+      inkSignature(result) === inkSignature(source)) return result;
+  return withGuideLayoutTransaction(result, candidate => candidate.materializationConfigs.canvas?.responsive === undefined
+    ? applyMaterializationPlan(candidate, planCanvasRematerialization(candidate)) : candidate);
+}
+registerRequestInvariant(settleOwnedCanvasLayout);
 
 function* layoutTransactionStages(program, apply, options, scope) {
   if (program.materializationConfigs.canvas?.responsive !== undefined) {
@@ -141,7 +200,11 @@ function* layoutTransactionStages(program, apply, options, scope) {
       : yield* measuredTransactionStages(program, apply, options.validateCandidate, scope);
   }
   if (!canAdoptMeasuredLayout(program)) {
-    return yield* authoredMarginTransactionStages(program, apply, options, scope);
+    try {
+      return yield* authoredMarginTransactionStages(program, apply, options, scope);
+    } catch (error) {
+      throw exactPlotRefusal(program, error);
+    }
   }
   let shortfall;
   try {
@@ -153,33 +216,108 @@ function* layoutTransactionStages(program, apply, options, scope) {
   return yield* fittedTransactionStages(adoptMeasuredLayout(program), apply, options.validateCandidate, scope, shortfall);
 }
 
-function* authoredMarginTransactionStages(program, apply, { validateCandidate } = {}, scope) {
+// Margins grow around an exact plot, but the plot keeps the size its author
+// gave. What needs a larger plot (an in-plot legend, table rows, packed points,
+// labels around a circle) is refused with what the plot lacks and two calls
+// that cure it: a plot that size, or no exact plot, so the Canvas keeps its
+// outer size and grows to hold it.
+function exactPlotRefusal(program, error) {
   const plot = program.materializationConfigs.canvas?.plot;
-  let margin = program.materializationConfigs.canvas?.margin;
+  const details = getErrorDetails(error);
+  if (plot === undefined || !isGuideSpaceError(error) || details.canvasOverflow !== undefined || details.use !== undefined) return error;
+  const shortfall = details.plotShortfall;
+  const needed = shortfall === undefined || !(shortfall.width > 0 || shortfall.height > 0) ? undefined : {
+    width: Math.ceil(plot.width + Math.max(0, shortfall.width)), height: Math.ceil(plot.height + Math.max(0, shortfall.height))
+  };
+  const larger = needed === undefined ? "a larger plot with editCanvas({ plot: { width, height } })"
+    : `a ${needed.width}×${needed.height} plot with editCanvas({ plot: { width: ${needed.width}, height: ${needed.height} } })`;
+  // A strict Canvas without an exact plot does not grow either.
+  const unfixed = program.materializationConfigs.canvas.layout === "strict" ? "."
+    : ", or use editCanvas({ plot: false }) so the Canvas keeps its outer size and grows to hold it.";
+  return withGuidance(error, `The ${plot.width}×${plot.height} plot you gave cannot hold it. Give it ${larger}${unfixed}`,
+    { use: "editCanvas", ...(needed === undefined ? {} : { requiredPlot: needed }) });
+}
+
+function exactPlotCandidate(program, plot, margin) {
+  const outer = exactPlotCanvas(plot, margin);
+  const candidate = program
+    .editGraphics({ target: "canvas", property: "width", value: outer.width })
+    .editGraphics({ target: "canvas", property: "height", value: outer.height })
+    ._withCanvasConfig({ ...program.materializationConfigs.canvas, margin: outer.margin });
+  return applyMaterializationPlan(candidate, planCanvasRematerialization(candidate));
+}
+
+// Margins on the layout's quarter-pixel grid that grow only the sides `overflow` names.
+function grownMargin(margin, overflow) {
+  return Object.fromEntries(Object.keys(margin).map(side => [side,
+    overflow[side] > 0 ? Math.ceil((margin[side] + overflow[side]) * 4) / 4 : margin[side]]));
+}
+
+const MARGIN_SIDES = Object.freeze(["top", "right", "bottom", "left"]);
+
+// The margins an exact plot needs for what it now draws: the authored margins,
+// or more on a side whose ink reaches past them.
+function neededExactPlotMargin(program, requested) {
+  const graphic = program.graphicSpec, canvas = graphic.objects.canvas;
+  const plot = resolveGraphicBounds(program);
+  const reach = { top: 0, right: 0, bottom: 0, left: 0 };
+  for (const id of graphic.order.flatMap(id => id === "canvas" ? canvas.children ?? [] : [id])) {
+    const bounds = resolveConcreteGraphicBounds(graphic, id, program.materializationConfigs.textMetrics);
+    if (bounds === undefined || ![bounds.left, bounds.right, bounds.top, bounds.bottom].every(Number.isFinite)) continue;
+    reach.left = Math.max(reach.left, plot.x - bounds.left);
+    reach.right = Math.max(reach.right, bounds.right - plot.x - plot.width);
+    reach.top = Math.max(reach.top, plot.y - bounds.top);
+    reach.bottom = Math.max(reach.bottom, bounds.bottom - plot.y - plot.height);
+  }
+  return Object.fromEntries(MARGIN_SIDES.map(side => [side, Math.max(requested[side], Math.ceil(reach[side] * 4) / 4)]));
+}
+
+function* exactPlotPassStages(program, candidate, apply, scope) {
+  let result = yield* applyGuidePassStages(candidate, apply);
+  const resources = yield* prepareCanvasResourceRevisionStages(result, scope);
+  if (resources !== undefined) {
+    result = applyCanvasResourceRevision(result, resources);
+    result = applyMaterializationPlan(result, planCanvasRematerialization(result));
+  }
+  return result;
+}
+
+function* authoredMarginTransactionStages(program, apply, { validateCandidate } = {}, scope) {
+  const config = program.materializationConfigs.canvas;
+  const plot = config?.plot;
+  const prepared = current => resetLegendClipGraphics(restoreLegendItemsOffset(restoreGuideVisibilityPaint(current)))._withContext({ deferGuideLayoutValidation: true });
+  let margin = config?.margin;
   let result;
   for (let attempt = 0; ; attempt += 1) {
     try {
-      let candidate = resetLegendClipGraphics(restoreLegendItemsOffset(restoreGuideVisibilityPaint(program)))._withContext({ deferGuideLayoutValidation: true });
+      let candidate = prepared(program);
       if (attempt > 0) {
-        const outer = exactPlotCanvas(plot, margin);
-        margin = outer.margin;
-        candidate = candidate
-          .editGraphics({ target: "canvas", property: "width", value: outer.width })
-          .editGraphics({ target: "canvas", property: "height", value: outer.height })
-          ._withCanvasConfig({ ...candidate.materializationConfigs.canvas, margin });
-        candidate = applyMaterializationPlan(candidate, planCanvasRematerialization(candidate));
+        candidate = exactPlotCandidate(candidate, plot, margin);
+        margin = candidate.materializationConfigs.canvas.margin;
       }
-      result = yield* applyGuidePassStages(candidate, apply);
-      const resources = yield* prepareCanvasResourceRevisionStages(result, scope);
-      if (resources !== undefined) {
-        result = applyCanvasResourceRevision(result, resources);
-        result = applyMaterializationPlan(result, planCanvasRematerialization(result));
-      }
+      result = yield* exactPlotPassStages(program, candidate, apply, scope);
       break;
     } catch (error) {
       const details = getErrorDetails(error), overflow = details?.canvasOverflow;
       if (plot === undefined || overflow === undefined || details.requiresExplicitCanvas || attempt >= 16) throw error;
-      margin = Object.fromEntries(Object.keys(margin).map(side => [side, overflow[side] > 0 ? Math.ceil((margin[side] + overflow[side]) * 4) / 4 : margin[side]]));
+      margin = grownMargin(margin, overflow);
+    }
+  }
+  // The margins around an exact plot are a function of what it draws now and
+  // the margins its author gave, never of what an earlier guide needed: room a
+  // removed or smaller guide held returns, and the Canvas shrinks with it.
+  if (plot !== undefined && config.requestedMargin !== undefined) {
+    let needed = neededExactPlotMargin(result, config.requestedMargin);
+    for (let attempt = 0; attempt < 16 && MARGIN_SIDES.some(side => needed[side] < result.materializationConfigs.canvas.margin[side]); attempt += 1) {
+      try {
+        result = yield* exactPlotPassStages(program, exactPlotCandidate(prepared(result), plot, needed), function* (candidate) { return candidate; }, scope);
+        break;
+      } catch (error) {
+        const overflow = getErrorDetails(error)?.canvasOverflow;
+        // What the content measured at the larger margins stands.
+        if (overflow === undefined) break;
+        needed = grownMargin(needed, overflow);
+      }
     }
   }
   const { deferGuideLayoutValidation: _deferred, ...context } = result.context;
@@ -194,7 +332,8 @@ function* authoredMarginTransactionStages(program, apply, { validateCandidate } 
 // needs a larger plot than the Canvas leaves it) is run again inside one, so
 // the Canvas makes the room the same way it does for a guide.
 function replayInLayoutTransaction(program, error, replay) {
-  if (!isUnsettledGuideSpaceError(error) || !(canAdoptMeasuredLayout(program) || hasAdoptedLayout(program))) return undefined;
+  const exactPlot = program.materializationConfigs.canvas?.plot !== undefined && ownsCanvasLayout(program) && !isNestedRequest();
+  if (!isUnsettledGuideSpaceError(error) || !(canAdoptMeasuredLayout(program) || hasAdoptedLayout(program) || exactPlot)) return undefined;
   return withGuideLayoutTransaction(program, replay);
 }
 registerRequestRecovery(replayInLayoutTransaction);
