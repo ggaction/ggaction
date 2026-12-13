@@ -255,6 +255,7 @@ test("keeps a bottom shared legend below the plot after facet layout edits", () 
 
   assert.equal(edited.guideConfigs.legend.color.position, "bottom");
   assert.ok(owner.top > facetPlotUnion(edited).bottom);
+  // The unit's Canvas is the whole figure: the gap and padding come out of the cells.
   assert.equal(faceted.graphicSpec.objects.canvas.properties.width, 500);
-  assert.equal(edited.graphicSpec.objects.canvas.properties.width, 516);
+  assert.equal(edited.graphicSpec.objects.canvas.properties.width, 500);
 });

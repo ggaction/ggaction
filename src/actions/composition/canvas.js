@@ -199,7 +199,7 @@ const SHARE_OUTS = 4;
 // legend takes another row, a view keeps the room its guides need), so the
 // share is settled again until the Canvas has the size asked for or stops
 // getting closer to it. A share-out is kept only when it brings the figure
-// closer: views that cannot be drawn at their share grow, and sharing out
+// closer on every side it shares out: views that cannot be drawn at their share grow, and sharing out
 // less to make up for that only makes them grow again. When sharing out every
 // side that misses does not bring the figure closer, each side is tried
 // alone: a side held by something other than the views (a legend taller than
@@ -227,7 +227,10 @@ function settle(program, asked, editCanvas, keepModes) {
         if (!keepModes) throw error;
         continue;
       }
-      if (missBy(candidate, asked) <= missBy(next, asked) - 0.5) {
+      // Every side shared out must come closer: a side the views cannot
+      // bring closer (a legend that holds the height) keeps their size.
+      if (missBy(candidate, asked) <= missBy(next, asked) - 0.5 &&
+          sides.every(side => missOn(candidate, asked, side) < missOn(next, asked, side) - 0.25)) {
         closer = candidate;
         break;
       }

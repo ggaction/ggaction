@@ -481,6 +481,10 @@
       "regression",
       "fitted line and band"
     ],
+    "Facet": [
+      "facet",
+      "small multiples"
+    ],
     "RegressionLine": [
       "regression line",
       "fitted curve"
