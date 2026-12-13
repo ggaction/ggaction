@@ -125,7 +125,7 @@ test("calls every user-facing action directly from a generated scenario root", (
     directTraceOperations(buildScenario(descriptor), directOperations);
   }
 
-  assert.equal(publicActions.length, 374);
+  assert.equal(publicActions.length, 375);
   for (const operation of [
     "switchCategoryMark", "editPlot", "switchMark", "createTablePlot", "editTablePlot", "createTrailPlot", "editTrailPlot", "createWaterfallPlot", "editWaterfallPlot", "createOHLCPlot", "editOHLCPlot",
     "bundleGraphEdges", "editEdgeRoute", "applyGraphEdgeRoutesUpdate",
