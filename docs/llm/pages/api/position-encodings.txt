@@ -66,6 +66,11 @@ areas, signed values, duplicate group/x rows, or missing positions.
 - `target` defaults to the current compatible mark.
 - `coordinate` uses the layer coordinate, then the documented `main`
  Cartesian or `polar` Polar default for the requested channel family.
+- `fieldType` defaults to the type the channel already has, then to the type of the field's values:
+ numbers are `"quantitative"`, text is `"nominal"`, and date text (`YYYY-MM-DD`, with or without a time) is
+ `"temporal"` on a line, area, point, rule, tick or text mark and `"nominal"` on a bar or rect, which stand on a band.
+ A field that mixes numbers with text stays quantitative, so the error names the row that does not fit.
+ A summarized or binned field (`aggregate`, `bin`) and an arc channel keep their own rule.
 - Scale IDs default to their channel names: `x`, `y`, `theta`, `radius`, `xOffset`, and `yOffset`.
 - Automatic continuous y ranges run bottom-to-top. Discrete y positions run
  top-to-bottom so horizontal categories follow domain order.

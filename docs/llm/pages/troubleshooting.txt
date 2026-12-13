@@ -162,6 +162,19 @@ program.encodeX({ field: "year", fieldType: "temporal" });
 Use one consistent representation per field. Invalid or mixed ambiguous values
 fail before a time scale or partial graphic is created.
 
+Date text such as `"2024-03-01"` is read as temporal without `fieldType` on a
+line, area or point. State `fieldType: "temporal"` for four-digit years and
+timestamps, which are numbers and would otherwise be measured.
+
+## A field "must contain a finite number"
+
+The field holds numbers and something else, or a type was stated that its values
+do not have. A field named without `fieldType` takes the type of its values —
+numbers measure, text names categories, date text lies on a time axis — so this
+error means the values disagree. The message names the first row that does not
+fit: clean that value, or state the type you mean, for example
+`fieldType: "nominal"` to treat every value as a category.
+
 ## A filter produces an empty mark
 
 `filterData` creates a derived dataset and leaves the source unchanged. An empty

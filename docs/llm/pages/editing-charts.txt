@@ -96,6 +96,30 @@ category, the measured field, its statistic, and the series carry over. Colors,
 labels, filters, category order, axis titles, scale settings, reference lines,
 and overlays stay with the plot through both calls.
 
+What the chart showed, it keeps showing. Axes and grid lines stay for the plot
+that replaces the old one, a legend follows the field it explained with its
+position and title, and a grid or legend you removed stays removed. A reference
+line or band follows the axis it was drawn against: turning the plot turns it,
+so `createReferenceLine({ y: 100 })` on vertical bars is at `x: 100` once the
+bars are horizontal.
+
+Both calls take several statements at once. `editPlot({ orientation:
+"horizontal", aggregate: "mean" })` revises the statistic and turns the plot,
+and `switchMark({ to: "line", aggregate: "mean" })` redraws it with another
+statistic. `switchMark` reads `category`, `value`, and `aggregate` the same way
+`editPlot` does, and also takes the options of the new kind's own create
+action, such as `maxBins` for a histogram.
+
+A series goes to every kind that can draw one, including a histogram, a density
+plot, and an ECDF, which draw one distribution per series. A kind that has no
+series, such as a box plot or a pie, does not drop it silently: the call is
+rejected with reason `series-not-kept`, and `color: false` in the same call
+hands the plot over without it.
+
+```javascript
+program.switchMark({ to: "box", color: false });
+```
+
 ```javascript
 import { chart } from "ggaction";
 

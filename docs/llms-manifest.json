@@ -4,8 +4,8 @@
   "sourceStatus": "checked-out-repository-documentation",
   "provenance": {
     "status": "development",
-    "contractId": "sha256:c687589b76dcabce434974adea206048554c12977e39f3d48c77d40c46ead445",
-    "sourceCommit": null,
+    "contractId": "sha256:5cf0efebafa0d6f692aaef35a1a84101478139924710f35e04e4c81f6ae481ac",
+    "sourceCommit": "1b461efb54281b2290bbb534aac25455cec3c6a0",
     "baseline": {
       "tag": "v0.0.13",
       "commit": "6115fdd286303fc77e60a92fa3baf634cb282b8c",
@@ -70,8 +70,8 @@
         "layout-on-a-fixed-canvas",
         "when-a-call-is-rejected"
       ],
-      "bytes": 16606,
-      "sha256": "71dc2ffc1f1b271a2eca012861347ad521e8d1552c935d0f53ad1b06bd8dbd18"
+      "bytes": 17851,
+      "sha256": "415a1ea6e09580d8304aea4abb3cc1aba08c03052ae4746550465760ebcfb084"
     },
     {
       "order": 4,
@@ -90,8 +90,8 @@
         "long-requests-and-execution-recovery",
         "related"
       ],
-      "bytes": 16032,
-      "sha256": "e50ee82a349c81b68d754e7314550b4dc371c75c9a28595f0f912f41486dcab8"
+      "bytes": 16104,
+      "sha256": "c2c60d9e0ee621cdc980be93b44a0a9445467aa189a3e7f265609eff1b16e231"
     },
     {
       "order": 5,
@@ -762,6 +762,7 @@
         "createguides-selects-nothing",
         "createdata-rejects-the-dataset",
         "temporal-values-cannot-be-parsed",
+        "a-field-must-contain-a-finite-number",
         "a-filter-produces-an-empty-mark",
         "an-encoding-is-incompatible-with-the-mark",
         "a-facet-or-composition-cannot-share-a-resource",
@@ -773,8 +774,8 @@
         "data-changes-do-not-move-the-marks",
         "inspect-the-program"
       ],
-      "bytes": 12743,
-      "sha256": "b1a84861abbbeea6231659f2a5b967ae523f0c9a9d7613f6be04af8c01396a90"
+      "bytes": 13449,
+      "sha256": "51ec168cde7c23a62ec5849c19b179026a28581f0a5410fa3b9933a81a7f4e4c"
     },
     {
       "order": 48,
@@ -1502,8 +1503,8 @@
         "area-bounds",
         "related"
       ],
-      "bytes": 12213,
-      "sha256": "e98ef418038d6e32ecbf69a136ba99ae32b9b192d5a1667ec5dbc8c0dd545218"
+      "bytes": 12735,
+      "sha256": "fbedac45272c3f128d7bc58c12ce82e0c5795cc829f8e3930f862386038cc41f"
     },
     {
       "order": 85,
@@ -1534,8 +1535,8 @@
         "errors-and-limitations",
         "related"
       ],
-      "bytes": 6755,
-      "sha256": "a09cf25a501f867905de056a2dc02e0680d5dd32c968dbfa79def26cfc6686af"
+      "bytes": 6804,
+      "sha256": "77266bad32c807f540bdd2191bdf3ee907141af66898de077cec78e5c1521651"
     },
     {
       "order": 87,
@@ -2138,8 +2139,8 @@
         "diagnosis-order",
         "related"
       ],
-      "bytes": 13866,
-      "sha256": "949bebcf3f4cfd70bb430ec26ccbd1bd1d4836494683de046f177c55a9e42737"
+      "bytes": 15200,
+      "sha256": "8a5b1a9f8bca4bd96e603dadfdf2992fdf26c44eced2199ed03c1138fb1eee63"
     },
     {
       "order": 122,
@@ -3750,8 +3751,8 @@
         "store-fully-materialized-circles-in-columns",
         "store-fully-materialized-paths-in-columns"
       ],
-      "bytes": 26295,
-      "sha256": "a7d3808413adff1353facf1a5cb1f44cea92e95e45c6044f6ff254932e4a28e0"
+      "bytes": 26367,
+      "sha256": "5a7c0d95a44e13f8d34224bb6d909ba971988f25aab38b0f34cb08e3e48f3642"
     },
     {
       "order": 139,
@@ -4094,8 +4095,8 @@
         "migration-from-v0026",
         "migration-from-v0013"
       ],
-      "bytes": 5590,
-      "sha256": "f030a77667a66c000d2cc48a9f870fda7545e844be0e3ca05bde252c1bd5ac2f"
+      "bytes": 5623,
+      "sha256": "839cdc357f538f586934808a7bf7dec61c256e72b4785ce48193f81b3108b45f"
     },
     {
       "order": 160,
