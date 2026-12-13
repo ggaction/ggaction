@@ -376,6 +376,17 @@ const createMarkLabels = /* @__PURE__ */ action(
     if (inherited === undefined) {
       throw new Error("createMarkLabels requires an eligible source mark; provide source explicitly.");
     }
+    // A box stands for a range; with no content named its labels show the
+    // median, read from and placed at the median line.
+    const box = this.markConfigs[inherited.source]?.boxPlot;
+    if (box?.materialized === true && findLayer(this, box.medianId) !== undefined &&
+        !["field", "value", "content"].some(option => Object.hasOwn(args, option))) {
+      return this.createMarkLabels({
+        ...args,
+        source: box.medianId,
+        id: args.id === undefined ? `${inherited.source}-labels` : args.id
+      });
+    }
     const id = validateUserId(args.id === undefined ? `${inherited.source}-labels` : args.id, "Text mark id");
     assertMarkAvailable(this, id);
     const selection = normalizeLabelSelectionCreate(args);

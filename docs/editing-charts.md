@@ -46,9 +46,9 @@ violin, ECDF, or pie chart unless the note says otherwise.
 | Set or change an axis title | `editXAxisTitle({ text })`, `editYAxisTitle({ text })` |
 | Give every mark one color | `encodeColor({ value })` |
 | Color by a field | `encodeColor({ field })` |
-| Change opacity | `encodeOpacity({ value })` (not pie) |
+| Change opacity | `encodeOpacity({ value })` |
 | Order categories | `orderCategories({ by: { field, aggregate }, direction })` |
-| Add data labels | `createMarkLabels()` (not box or violin) |
+| Add data labels | `createMarkLabels()` (a box plot labels its medians; not violin) |
 | Add a reference line | `createReferenceLine({ y })` or `({ x })` |
 | Add a note | `createAnnotation({ text, space: "screen", x, y })` |
 | Move or create the legend | `editLegend({ position })` |

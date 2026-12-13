@@ -42,6 +42,28 @@ test("a line shows the series it draws, after its end", () => {
   assert.equal(style(lines).textAlign, "left");
 });
 
+test("a box shows its median, beside or under the median line", () => {
+  const upright = base().createBoxPlot({ id: "main", x: { field: "region", fieldType: "nominal" }, y: { field: "sales" } })
+    .createMarkLabels();
+  assert.deepEqual(texts(upright), ["25", "32", "39"]);
+  assert.deepEqual([style(upright).textAlign, style(upright).textBaseline], ["left", "middle"]);
+  const median = upright.markConfigs.main.boxPlot.medianId;
+  assert.equal(upright.semanticSpec.layers.find(layer => layer.id === "main-labels").source, median);
+  assert.equal(style(upright).y, upright.graphicSpec.objects[median].items[0].properties.y1);
+
+  const level = base().createBoxPlot({ id: "main", y: { field: "region", fieldType: "nominal" }, x: { field: "sales" } })
+    .createMarkLabels();
+  assert.deepEqual([style(level).textAlign, style(level).textBaseline], ["center", "top"]);
+
+  // The labels stay with the plot when it is filtered and when it measures another field.
+  const filtered = upright.filterMarks({ target: "main", field: "region", op: "oneOf", values: ["North", "East"] });
+  assert.deepEqual(texts(filtered), ["25", "39"]);
+  assert.deepEqual(texts(upright.editBoxPlot({ target: "main", y: { field: "price" } })), ["6", "7", "8"]);
+  // Named content keeps reading the box itself.
+  assert.throws(() => base().createBoxPlot({ id: "main", x: { field: "region", fieldType: "nominal" }, y: { field: "sales" } })
+    .createMarkLabels({ content: "value" }), /Ranged Bar text requires an explicit field or value/);
+});
+
 test("named content and placement are the author's", () => {
   const scatter = base().createScatterPlot({ id: "main", x: "price", y: "sales" });
   const named = scatter.createMarkLabels({ field: "region" });

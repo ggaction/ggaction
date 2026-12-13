@@ -1614,7 +1614,10 @@ encodeX2(options: RulePositionAssignment | AreaSecondaryXAssignment): ChartProgr
 - 상수로 전환할 때 target이 소유한 opacity legend만 제거하며 다른 layer의 범례는 보존한다.
 - `value`: field와 mutually exclusive인 finite `[0, 1]` number.
 - `field`: value와 mutually exclusive인 quantitative point/rule/line/area/bar/rect field. auto linear range는 `[0.2, 1]`이다.
-- `target`: optional point, rule, line, area, bar 또는 rect ID.
+- `target`: optional point, rule, line, area, bar 또는 rect ID. Constant mode는 Arc target(pie·donut)도 받는다:
+  명시한 target이나 implicit target이 Arc이면 wrapped `editArcMark({ target, opacity })`로 위임하므로 같은 호출이
+  어떤 chart에서도 통한다. Field mode의 Arc는 여전히 지원하지 않는다.
+  Evidence: `test/unit/actions/encodings/constant-opacity-any-mark.test.js`.
 - Effect: constant는 graphical config, field는 semantic encoding과 linear scale을 저장한다. 같은 target에
   다시 호출하면 constant↔field 또는 field↔field를 structural copy로 교체하고 target mark/legend를 rematerialize한다.
 - Line은 final-series grain이며 모든 source row의 field 값이 같아야 한다. Width처럼 implicit grouping을

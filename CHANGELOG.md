@@ -31,6 +31,7 @@ This release makes a chart editable by appending one call: the call does not dep
 ### Errors and inspection
 
 - `getErrorDetails(error)` adds `action` (the action you called), `reason` and, when known, `use` (the action to call instead) and `candidates`. Reasons: `duplicate-resource`, `missing-resource`, `mark-type`, `encoded-property`, `discrete-axis`, `selection-grain`, `composition`, `facet-header-space`, `guide-space`, `outside-domain`, `channel`.
+- `createMarkLabels()` on a box plot shows each median beside its median line, and `encodeOpacity({ value })` applies to a pie or donut, so both calls work on every chart kind that has items to label or paint.
 - A reference line beyond a fixed scale domain (set with `editScale`, or the 0–1 share of an ECDF) is refused with the domain and the way out instead of being drawn off the plot or reported as missing guide space.
 - `orderCategories` with a `channel` that has no categories names the channel that has them.
 - A target of another mark type, an unknown scale, a tick count on a category axis and a selection on a field the marks do not keep each say what the chart has and what to call.

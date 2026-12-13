@@ -96,7 +96,7 @@ export const REQUESTS = Object.freeze([
     holds: program => paints(program).includes("#c2410c")
   },
   {
-    name: "opacity", kinds: CARTESIAN,
+    name: "opacity",
     run: program => program.encodeOpacity({ value: 0.45 }),
     holds: program => items(program, MARK).every(item => item.properties.opacity === 0.45 ||
       item.properties.fillOpacity === 0.45 || item.properties.strokeOpacity === 0.45)
@@ -151,7 +151,8 @@ export const REQUESTS = Object.freeze([
     holds: program => JSON.stringify(program.graphicSpec.objects).includes("#f59e0b")
   },
   {
-    name: "labels", kinds: ["bar", "line", "scatter", "histogram", "dot", "lollipop", "ecdf", "pie"],
+    // A violin is one outline per category: it has no item to label.
+    name: "labels", kinds: Object.keys(CHART_KINDS).filter(kind => kind !== "violin"),
     run: program => program.createMarkLabels({ id: "labels" }),
     holds: program => items(program, "labels").length > 0
   },

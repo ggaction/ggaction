@@ -47,6 +47,13 @@ export function defaultMarkLabelOffset(source) {
   const type = source?.mark?.type;
   if (type === "line" || type === "trail") return { align: "left", dx: 6 };
   if (type === "point") return { baseline: "bottom", dy: -6 };
+  // A rule is a thin line at its quantity; its label is anchored at the end
+  // of the line and continues it: after a level line, under an upright one.
+  if (type === "rule") {
+    return source.encoding?.y?.fieldType === "quantitative"
+      ? { align: "left", baseline: "middle", dx: 4 }
+      : { align: "center", baseline: "top", dy: 3 };
+  }
   return {};
 }
 

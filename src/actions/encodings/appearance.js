@@ -17,6 +17,7 @@ import {
 } from "../scales/definitions.js";
 import {
   findLayer,
+  selectImplicitLayer,
   resolveEligibleLayer
 } from "../../selectors/layers.js";
 import {
@@ -237,6 +238,14 @@ function withoutConstantOpacity(program, target) {
   return program._withMarkConfig(target, config);
 }
 
+function constantArcTarget(program, target) {
+  if (target !== undefined && typeof target !== "string") return undefined;
+  const layer = target !== undefined ? findLayer(program, target) : selectImplicitLayer(program,
+    program.semanticSpec.layers.filter(candidate =>
+      candidate.mark?.type === "arc" || APPEARANCE_MARK_TYPES.encodeOpacity.includes(candidate.mark?.type)));
+  return layer?.mark?.type === "arc" ? layer.id : undefined;
+}
+
 const encodeOpacity = /* @__PURE__ */ action(
   {
     op: "encodeOpacity",
@@ -251,6 +260,15 @@ const encodeOpacity = /* @__PURE__ */ action(
     }
     if (hasValue && (args.fieldType !== undefined || args.scale !== undefined)) {
       throw new Error("Constant opacity does not accept fieldType or scale.");
+    }
+    if (hasValue) {
+      // One opacity for a pie or donut is a property of its arcs: the same
+      // call works whatever mark the chart draws.
+      const arc = constantArcTarget(this, args.target);
+      if (arc !== undefined) {
+        validateOpacityValue(args.value, "encodeOpacity");
+        return this.editArcMark({ target: arc, opacity: args.value });
+      }
     }
     const { id: target, dataset: sourceDataset, layer } = resolveTarget(
       this,

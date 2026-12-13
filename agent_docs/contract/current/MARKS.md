@@ -1119,8 +1119,11 @@ Horizontal Cartesian lines transpose the same series derivation when X is quanti
   as `encodeText`. Omitting all three infers what the source stands for, so the same call works whatever mark an earlier
   step made (shared `defaultMarkLabelContent`): a Bar or Arc shows `content: "value"`; a Line or Trail shows its series
   field (`color`, then `stroke`, then `group`); any other source shows its unaggregated quantitative position field (`y`
-  when both positions are quantitative). A source with none of these — a summarized position, a ranged Bar, a Line
-  without a series field — still requires an explicit field or constant, and the error says so.
+  when both positions are quantitative). A box-plot owner shows its median: the labels read from and are anchored at
+  the plot's median Rule (`source` becomes that member, the default ID stays `<owner>-labels`), beside a level median
+  line and under an upright one, and they follow the plot through `filterMarks` and `editBoxPlot`. A source with none
+  of these — a summarized position, a ranged Bar that is not a box, a Line without a series field, a violin's area —
+  still requires an explicit field or constant, and the error says so.
   `format` defaults to `"auto"`, including fractional shares; specify `".0%"` or another percent token for percentages.
 - Appearance defaults to centered/middle text at the source's existing final-item anchor. When the content was inferred
   for a Point, Line or Trail and the author gave none of `align`, `baseline`, `dx`, `dy` or `placement`, the label is placed
