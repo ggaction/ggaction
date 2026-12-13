@@ -1,10 +1,13 @@
 // Chart kinds and edit requests for append-only editing checks.
 //
 // A request is one call that reads nothing from the program it extends: the
-// same line is appended whatever chart the earlier lines built. `holds` reads
-// the result and tells whether the decision is still in effect.
+// same line is appended whatever chart the earlier lines built, and no request
+// names a target. `holds` reads the result and tells whether the decision is
+// still in effect.
 
 import { chart } from "ggaction";
+
+import { programStateDigest } from "../program-state.js";
 
 export const MARK = "main";
 
@@ -56,24 +59,56 @@ const graphic = (program, id) => program.graphicSpec.objects[id];
 const items = (program, id) => graphic(program, id)?.items ?? [];
 const paints = program => items(program, MARK).flatMap(item => [item.properties.fill, item.properties.stroke]);
 
-// Changing what a plot measures is the one request that names its plot: these
-// editors rebuild marks, which is where an earlier decision is easiest to lose.
+// What the plot measures and how it is drawn, as text: the main layer's
+// encoding and the transforms of the datasets, without the rows themselves.
+const measured = program => JSON.stringify([layer(program),
+  program.semanticSpec.datasets.map(dataset => dataset.transform ?? null)]);
+
+// Changing what a plot measures rebuilds its marks, which is where an earlier
+// decision is easiest to lose. The role words of editPlot say it the same way
+// on every kind; `shows` is what the rebuilt plot measures.
 const REMEASURE = Object.freeze({
-  bar: program => program.encodeY({ target: MARK, field: "price", aggregate: "sum" }),
-  line: program => program.encodeY({ target: MARK, field: "price", aggregate: "mean" }),
-  histogram: program => program.encodeHistogram({ target: MARK, field: "sales" }),
-  dot: program => program.editEndpointPlot({ target: MARK, summary: "mean" }),
-  lollipop: program => program.editEndpointPlot({ target: MARK, summary: "mean" }),
-  box: program => program.editBoxPlot({ target: MARK, y: { field: "price" } }),
-  violin: program => program.editViolinPlot({ target: MARK, y: { field: "price", fieldType: "quantitative" } }),
-  ecdf: program => program.editECDFPlot({ target: MARK, field: "price" })
+  bar: { request: { value: "price" }, shows: "price" },
+  line: { request: { value: "price" }, shows: "price" },
+  scatter: { request: { x: "year" }, shows: "year" },
+  histogram: { request: { value: "sales" }, shows: "sales" },
+  dot: { request: { aggregate: "mean" }, shows: "mean" },
+  lollipop: { request: { aggregate: "mean" }, shows: "mean" },
+  box: { request: { value: "price" }, shows: "price" },
+  violin: { request: { value: "price" }, shows: "price" },
+  ecdf: { request: { value: "price" }, shows: "price" },
+  pie: { request: { value: "price" }, shows: "price" }
 });
+
+// Plots with a category axis turn; a summary plot is redrawn as another kind.
+const TURNS = ["bar", "dot", "lollipop", "box", "violin"];
+const REDRAW = Object.freeze({ bar: "lollipop", dot: "bar", lollipop: "dot" });
+const MARK_TYPE = Object.freeze({ bar: "rect", dot: "circle", lollipop: "circle" });
+// A line is already split into series by country; giving it another field
+// is the `color` request's replacement, not a new decision.
+const SERIES = ["bar", "scatter", "histogram", "dot", "lollipop"];
 
 export const REQUESTS = Object.freeze([
   {
     name: "remeasure", kinds: Object.keys(REMEASURE),
-    run: (program, kind) => REMEASURE[kind](program),
-    holds: () => true
+    run: (program, kind) => program.editPlot(REMEASURE[kind].request),
+    holds: (program, kind) => measured(program).includes(REMEASURE[kind].shows)
+  },
+  {
+    name: "turn", kinds: TURNS,
+    run: program => program.editPlot({ orientation: "horizontal" }),
+    holds: program => layer(program).encoding.y?.field === "country"
+  },
+  {
+    name: "redraw", kinds: Object.keys(REDRAW),
+    run: (program, kind) => program.switchMark({ to: REDRAW[kind] }),
+    holds: (program, kind) => graphic(program, MARK)?.type === MARK_TYPE[REDRAW[kind]]
+  },
+  {
+    // Coloured by a field, the marks take more than one colour.
+    name: "series", kinds: SERIES, replaces: ["color"],
+    run: program => program.editPlot({ color: "segment" }),
+    holds: program => new Set(paints(program).filter(Boolean)).size > 1
   },
   {
     name: "title",
@@ -91,7 +126,7 @@ export const REQUESTS = Object.freeze([
     holds: program => JSON.stringify(program.graphicSpec.objects).includes("Custom Y title")
   },
   {
-    name: "color", replaces: ["legendPosition"],
+    name: "color", replaces: ["legendPosition", "series"],
     run: program => program.encodeColor({ value: "#c2410c" }),
     holds: program => paints(program).includes("#c2410c")
   },
@@ -120,9 +155,11 @@ export const REQUESTS = Object.freeze([
   },
   {
     // An ECDF has a cumulative share on y: 180 is far outside what it draws.
-    name: "referenceLine", kinds: CARTESIAN.filter(kind => kind !== "ecdf"),
-    run: program => program.createReferenceLine({ id: "target", y: 180 }),
-    holds: program => graphic(program, "target") !== undefined
+    // A reference line names a position axis, not a role: after a turn, y is
+    // the category axis, so the request would have to read the orientation.
+    name: "referenceLine", kinds: CARTESIAN.filter(kind => kind !== "ecdf"), unlessAfter: ["turn"],
+    run: program => program.createReferenceLine({ id: "goal", y: 180 }),
+    holds: program => graphic(program, "goal") !== undefined
   },
   {
     name: "annotation",
@@ -176,7 +213,7 @@ export const REQUESTS = Object.freeze([
   {
     name: "fit",
     run: program => program.fitCanvas(),
-    holds: () => true
+    holds: program => outsideCanvas(program).length === 0
   }
 ]);
 
@@ -202,30 +239,42 @@ export function pickRequests(kind, seed, length) {
   return picked;
 }
 
-// Applies the requests in order. Each step must succeed, draw, and leave the
-// program it extended untouched; at the end every earlier decision that no
-// later request replaced must still hold.
+// Marks and labels whose position lies outside the Canvas.
+export function outsideCanvas(program) {
+  const { width, height } = graphic(program, "canvas").properties;
+  return [MARK, `${MARK}-labels`].flatMap(id => items(program, id).filter(({ properties }) =>
+    [properties.x, properties.y].every(Number.isFinite) &&
+      (properties.x < -0.5 || properties.y < -0.5 || properties.x > width + 0.5 || properties.y > height + 0.5))
+    .map(item => item.id));
+}
+
+// Applies the requests in order. Each step must succeed, draw inside the
+// Canvas, and leave the program it extended untouched (its meaning, drawn
+// output and settings); at the end every earlier decision that no later
+// request replaced must still hold.
 export function runSession(kind, requests, render) {
   let program = CHART_KINDS[kind]();
   const applied = [];
+  const failed = (request, reason) => ({ ok: false, step: request.name, after: applied.map(done => done.name), reason });
   for (const request of requests) {
     const before = program;
-    const snapshot = JSON.stringify(before.graphicSpec);
+    const snapshot = programStateDigest(before);
     try {
       program = request.run(before, kind);
       render(program);
     } catch (error) {
-      return { ok: false, step: request.name, after: applied.map(done => done.name), reason: `failed: ${error.message}` };
+      return failed(request, `failed: ${error.message}`);
     }
-    if (JSON.stringify(before.graphicSpec) !== snapshot) {
-      return { ok: false, step: request.name, after: applied.map(done => done.name), reason: "changed the program it extended" };
-    }
+    if (programStateDigest(before) !== snapshot) return failed(request, "changed the program it extended");
+    const outside = outsideCanvas(program);
+    if (outside.length) return failed(request, `drew ${outside.length} items outside the Canvas`);
     applied.push(request);
   }
   for (const [index, request] of applied.entries()) {
     const replaced = applied.slice(index + 1).some(later => later.replaces?.includes(request.name));
-    if (!replaced && !request.holds(program)) {
-      return { ok: false, step: request.name, after: applied.map(done => done.name), reason: "an earlier decision was lost" };
+    if (!replaced && !request.holds(program, kind)) {
+      return { ok: false, lost: request.name, after: applied.map(done => done.name),
+        reason: `the decision of "${request.name}" was lost` };
     }
   }
   return { ok: true, program };
