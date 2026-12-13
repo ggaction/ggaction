@@ -140,7 +140,7 @@ The grouping follows the same rule. With `groupBy` left out, the regression
 fits one line per series of its points and regroups when their color or shape
 field is added, changed, or removed. A stated `groupBy`, including `false`,
 stays as stated. See [Editing the chart after a
-regression](#editing-the-chart-after-a-regression).
+regression](../../../api/regression/#editing-the-chart-after-a-regression).
 
 Appearance-only edits preserve fitted rows. Statistical, field, or
 prediction-grid edits create one new immutable fitted dataset.
