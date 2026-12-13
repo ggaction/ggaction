@@ -98,3 +98,30 @@ test("two marks coloured by one scale share the legend the first of them drew", 
     assert.equal(legends[0].target, "p");
   }
 });
+
+// A box or violin reached by switchMark follows the same rule as one created
+// directly: its plot keeps the default guides, so an appended colour field
+// draws its legend; a plot created with guides: false or legend: false does not.
+for (const [from, create] of Object.entries({
+  bar: b => b.createBarPlot({ id: "p", x: "c", y: "v" }),
+  lollipop: b => b.createLollipopPlot({ id: "p", category: "c", value: "v" }),
+  scatter: b => b.createScatterPlot({ id: "p", x: "c", y: "v" }),
+  box: b => b.createBoxPlot({ id: "p", x: "c", y: "v" })
+})) {
+  for (const to of ["box", "violin"]) {
+    if (from === to) continue;
+    test(`${from} switched to ${to}: an appended colour field draws its legend`, () => {
+      const switched = create(base()).switchMark({ target: "p", to });
+      assert.deepEqual(legendChannels(switched.encodeColor({ target: "p", field: "c" })), ["color"]);
+    });
+  }
+}
+
+for (const guides of [false, { legend: false }]) {
+  for (const kind of ["box", "violin"]) {
+    test(`${kind} created with guides ${JSON.stringify(guides)}: an appended colour stays without a legend`, () => {
+      const program = base()[kind === "box" ? "createBoxPlot" : "createViolinPlot"]({ id: "p", x: "c", y: "v", guides });
+      assert.deepEqual(legendChannels(program.encodeColor({ target: "p", field: "c" })), []);
+    });
+  }
+}
