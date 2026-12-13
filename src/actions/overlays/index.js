@@ -143,7 +143,7 @@ const createOverlay = /* @__PURE__ */ closedAction({
   const binding = normalizeOverlayBinding({ source: source.id, basis: args.basis ?? "visibleItems", mode: "follow",
     series: args.series ?? "source", missing: args.missing ?? "break",
     inheritColor: args[type]?.[type === "line" ? "stroke" : "fill"] === undefined,
-    ...(args.orderBy === undefined ? type === "point" && source.mark.type === "point" ? { orderBy: "x" } : {} : { orderBy: args.orderBy }) });
+    ...(args.orderBy === undefined ? {} : { orderBy: args.orderBy }) });
   resolveOverlayGeometry(this, binding);
   const id = resolveFacadeId(this, args.id, { defaultId: "overlay", operation: "createOverlay" });
   let next = this[type === "line" ? "createLineMark" : "createPointMark"]({

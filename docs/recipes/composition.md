@@ -57,7 +57,8 @@ grouping or stacking. Source edits update the overlay automatically through that
 
 Use `type: "point"` for points at those same result positions. The default `series: "source"`
 keeps each source group; `series: "total"` follows the outer endpoints of stacked bars.
-To connect scatterplot results, supply an explicit `orderBy: "x"` or `"y"`.
+An overlay through points runs along the axis that names them (x through a
+scatterplot); pass `orderBy: "x"` or `"y"` to connect them the other way.
 Style the new layer with the usual `encodeColor`, `encodeSize`, `encodeStroke` and mark editors.
 Field mappings use the current result items, including after source filters and within each facet.
 Edit the source to change linked positions. `editOverlay({ target: "trend", follow: false })`

@@ -127,7 +127,28 @@ test("source scatter anchors stay centered for every glyph shape", () => {
       assert.ok(Math.abs(point.y - original[index].y) < 1e-8, shape);
     });
   }
-  assert.throws(() => base.createOverlay({ source: "points" }), /orderBy/);
+  // Unstated, the order is the axis that names the points: x through a scatter.
+  assert.deepEqual(commands(base.createOverlay({ id: "trend", source: "points" })),
+    commands(base.createOverlay({ id: "trend", source: "points", orderBy: "x" })));
+});
+
+test("an overlay through points follows the axis that names them, also after the plot is turned", () => {
+  const rows = ["JP", "KR", "US", "DE"].flatMap((country, index) => [1, 2, 3].map(step => ({ country, sales: 10 * (index + 1) + step })));
+  const dots = orientation => chart().createCanvas().createData({ id: "d", values: rows })
+    .createDotPlot({ id: "plot", category: "country", value: "sales", orientation });
+  for (const [orientation, order] of [["vertical", "x"], ["horizontal", "y"]]) {
+    const unstated = dots(orientation).createOverlay({ id: "trend", source: "plot", type: "line" });
+    const stated = dots(orientation).createOverlay({ id: "trend", source: "plot", type: "line", orderBy: order });
+    assert.deepEqual(unstated.graphicSpec.objects.trend.items.map(item => item.properties),
+      stated.graphicSpec.objects.trend.items.map(item => item.properties), orientation);
+  }
+  const turned = dots("horizontal").createOverlay({ id: "trend", source: "plot", type: "line" }).editPlot({ orientation: "vertical" });
+  const direct = dots("vertical").createOverlay({ id: "trend", source: "plot", type: "line" });
+  assert.deepEqual(turned.graphicSpec.objects.trend.items.map(item => item.properties),
+    direct.graphicSpec.objects.trend.items.map(item => item.properties));
+  // A summary restated on the plot keeps the overlay.
+  assert.ok(dots("horizontal").createOverlay({ id: "trend", source: "plot", type: "line" })
+    .editEndpointPlot({ summary: "median" }).graphicSpec.objects.trend.items.length > 0);
 });
 test("facets rebuild the overlay independently inside each cell", () => {
   const p = bars({ color: { field: "group", layout: "stack" } })

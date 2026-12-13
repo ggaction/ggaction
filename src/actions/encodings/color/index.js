@@ -89,9 +89,13 @@ const encodeColor = /* @__PURE__ */ action(
         area: "editAreaMark", arc: "editArcMark", rect: "editRectMark", text: "editTextMark" }[layer.mark.type];
       return next[method]({ target, [layer.mark.type === "line" ? "stroke" : "fill"]: value });
     }
-    const requestedFieldType = args.fieldType ?? "nominal";
+    // An aggregate names a measure, so a color that states one is quantitative.
+    const requestedFieldType = args.fieldType ?? (args.aggregate === undefined ? "nominal" : "quantitative");
     if (!["nominal", "ordinal"].includes(requestedFieldType)) {
-      return encodeContinuousColor(this, {
+      // A measure color replaces a series color. The series stay split as laid out; each part is painted by its measure.
+      const series = overlayTarget?.mark?.type === "bar" &&
+        ["nominal", "ordinal"].includes(overlayTarget.encoding?.color?.fieldType);
+      return encodeContinuousColor(series ? releaseEncoding(this, overlayTarget.id, "color") : this, {
         ...args,
         fieldType: requestedFieldType
       });

@@ -69,6 +69,15 @@ function itemGroups(items, source, binding) {
   return [...groups.values()];
 }
 
+// Points are read along the axis that names them: the one position that is
+// not a measure, or x when both are (the way a line through a scatter runs).
+// An order the author did not state follows the plot when it is turned.
+function pointOrder(source) {
+  const named = ["x", "y"].filter(channel => source.encoding?.[channel] !== undefined &&
+    source.encoding[channel].fieldType !== "quantitative");
+  return named.length === 1 ? named[0] : "x";
+}
+
 export function resolveOverlaySeries(program, binding, { geometry = true, pointAppearance, resolvers, includePositionBindings = false } = {}) {
   const source = requireLayer(program, binding.source);
   const dataset = applyItemMissingPolicy(source, requireMaterializedDataset(program, source.data));
@@ -78,8 +87,8 @@ export function resolveOverlaySeries(program, binding, { geometry = true, pointA
   if (["bar", "point"].includes(source.mark.type)) {
     const itemResolvers = resolvers === undefined ? undefined : { ...resolvers, identityOnly: false };
     const bar = source.mark.type === "bar";
-    if (!bar && !binding.orderBy) throw new Error("Connecting point results requires explicit orderBy x or y.");
-    const channels = bar ? resolveBarChannels(source) : { category: binding.orderBy, measure: binding.orderBy === "y" ? "x" : "y" };
+    const order = binding.orderBy ?? pointOrder(source);
+    const channels = bar ? resolveBarChannels(source) : { category: order, measure: order === "y" ? "x" : "y" };
     // Scale domains need the new final item grain before source graphics have
     // been rebuilt (for example, after facet filtering). Geometry consumers
     // still resolve and validate the fully materialized source collections.

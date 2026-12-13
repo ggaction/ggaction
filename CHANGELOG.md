@@ -129,6 +129,11 @@ This release makes a chart editable by appending one call: the call does not dep
 - A reference line added to a filtered plot no longer blocks a later plot edit (`Dataset "…" already exists`).
 - `createMarkLabels()` attaches to the chart's mark after a dataset was added, and after a filtered plot's statistic changed.
 - `editBoxPlot` keeps an earlier category order and paint given through `encodeColor` or `encodeOpacity` when it changes the measure, and no longer fails on an axis that shows labels without ticks.
+- Paint given to a part of a box plot or an error bar through a mark action (the median, a whisker, one cap, the outliers) is kept by every later `editBoxPlot`, `editErrorBar` and `editPlot`. An edit that states a part's paint (`whisker: { stroke }`, `editErrorBar({ stroke })`) states it for all of that part.
+- A grid the author removed stays removed when the plot is turned or switched to another kind.
+- `editBoxPlot`, `editViolinPlot` and `editGradientPlot` read a restated role from the rows the plot was made from, so `x: "group"` works without a `fieldType`.
+- `encodeColor` with a measure (`{ field, aggregate }` or `fieldType: "quantitative"`) on stacked or grouped bars replaces the series color instead of failing: the series stay split and each part is painted by its measure. A color that states an `aggregate` is quantitative without a `fieldType`.
+- An overlay through points no longer needs `orderBy`: it runs along the axis that names the points (x through a scatter), and an order that was not stated follows the plot when it is turned.
 
 ### Errors and inspection
 

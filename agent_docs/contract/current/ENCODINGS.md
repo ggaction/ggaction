@@ -575,7 +575,7 @@ type AggregateOperation =
   ungrouped. Horizon omission/undefined infers stored group. Their editors preserve omitted grouping, reject
   explicit undefined and clear with false. `"auto"` stays a literal field name, not a sentinel.
 - Data-only groupBy options are unchanged. False is normalized before transform creation and is not stored as a field.
-- Numeric color remains nominal by default and repeated Bar values still use mean. Explicit type and aggregate win.
+- Numeric color remains nominal by default and repeated Bar values still use mean. Explicit type and aggregate win. `aggregate`만 적은 color는 `fieldType` 없이 quantitative로 읽는다. Stack/group series color가 있는 aggregate bar에 quantitative color를 적으면 series color를 대체한다: series 분할(`group`, `xOffset`)은 그대로 남고 각 조각이 자기 measure로 칠해지며 범례는 gradient로 바뀐다.
 - ✅ Covered: parser boundaries, owner/entry matrix, same/new binding transitions, scale/Canvas/legend/selection,
   grouping opt-out and independent primitive/public graphics and pixels. Evidence:
   `test/unit/actions/encodings/temporal-input-units.test.js`, `group-inference-opt-out.test.js`,
