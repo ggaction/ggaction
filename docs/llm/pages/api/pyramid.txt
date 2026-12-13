@@ -52,8 +52,9 @@ Labels wrap within a rectangle inset by 4 pixels inside each stage, using words
 and then grapheme clusters for long words. Lines are spaced at 1.2 times the font
 size. If that rectangle is too small, vertical stages use the empty lane to their
 right; horizontal stages use the lane below. Labels remain inside the plot and
-within their own stage interval. If neither location fits, the action fails before
-changing the chart. Increase the Canvas size, reduce `labels.fontSize`, or use
+within their own stage interval. If neither location fits, the Canvas grows until
+one does. On a `layout: "strict"` Canvas the action fails before changing the
+chart: increase the Canvas size, reduce `labels.fontSize`, or use
 `labels: false`. Stage values and geometry are never changed to fit text.
 A prepared font profile must include the wrapping measurements; prepare metrics
 again before edits that introduce new text or font sizes.

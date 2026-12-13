@@ -2,16 +2,16 @@
   "schemaVersion": 1,
   "status": "development",
   "packageVersion": "0.0.29",
-  "contractId": "sha256:5cf0efebafa0d6f692aaef35a1a84101478139924710f35e04e4c81f6ae481ac",
-  "sourceCommit": "1b461efb54281b2290bbb534aac25455cec3c6a0",
-  "sourceRef": "1b461efb54281b2290bbb534aac25455cec3c6a0",
+  "contractId": "sha256:72ebab568689928ced34cfa156fe9907ffe90fd3796b27780e01695a51fa239b",
+  "sourceCommit": "4047cb718a2dd405d9065f3ca4958c8f2a6095ac",
+  "sourceRef": "4047cb718a2dd405d9065f3ca4958c8f2a6095ac",
   "exampleSourceRef": "f2cb783be3032051cb2d259862fdc3870525b6ca",
   "baseline": {
     "tag": "v0.0.13",
     "commit": "6115fdd286303fc77e60a92fa3baf634cb282b8c",
     "actionCount": 234
   },
-  "actionCount": 383,
+  "actionCount": 384,
   "actionAvailability": {
     "createCanvas": {
       "availableBy": "v0.0.13"
@@ -806,6 +806,10 @@
     },
     "editRegression": {
       "availableBy": "v0.0.13"
+    },
+    "removeRegression": {
+      "introducedAfter": "v0.0.13",
+      "status": "development"
     },
     "createErrorBar": {
       "availableBy": "v0.0.13"

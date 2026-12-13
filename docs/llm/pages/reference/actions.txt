@@ -385,6 +385,7 @@ Use document search with `Ctrl+K`, or filter the alphabetical list by action nam
 | [`removePointPacking`](../../../reference/actions/marks/#removepointpacking) | H3 | user-facing | marks |
 | [`removePointRadius`](../../../reference/actions/encodings/#removepointradius) | H2, H3 | user-facing | encodings |
 | [`removeRadialAxis`](../../../reference/actions/guides/#removeradialaxis) | H3 | user-facing | axes |
+| [`removeRegression`](../../../reference/actions/statistics/#removeregression) | H1, H3 | user-facing | statistics |
 | [`removeResource`](../../../reference/actions/charts-data/#removeresource) | H3 | user-facing | core |
 | [`removeScale`](../../../reference/actions/charts-data/#removescale) | H2 | user-facing | core |
 | [`removeTextMetrics`](../../../reference/actions/charts-data/#removetextmetrics) | H3 | user-facing | core |

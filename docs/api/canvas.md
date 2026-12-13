@@ -91,6 +91,12 @@ growth.
   and the message ends with `Growing the Canvas to <width>×<height> (at most
   16384 pixels a side) did not make the room.`
 
+<!-- snippet-context:start -->
+
+> **Fragment.** Not a complete program: it continues the setup described in this section.
+
+<!-- snippet-context:end -->
+
 ```javascript
 import { chart } from "ggaction";
 import { inspectProgram } from "ggaction/inspection";

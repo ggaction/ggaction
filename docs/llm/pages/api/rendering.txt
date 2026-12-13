@@ -291,10 +291,12 @@ limits above. PDF is vector output and does not accept `pixelRatio`, but its
 page and drawing geometry use the Canvas-backed native limits. Native numeric
 range failures are rejected before Canvas mutation or PNG/PDF file replacement.
 SVG uses neither native nor raster limits. PDF options and metadata use closed
-key sets. SVG `resourceNamespace` follows the identifier form above, and SVG
-text, attributes, titles, and descriptions reject characters that XML 1.0
-cannot represent; emoji, joiners, variation selectors, and right-to-left text
-remain unchanged.
+key sets. SVG `resourceNamespace` follows the identifier form above. A character that
+XML 1.0 cannot represent (a control character other than tab, line feed, and
+carriage return, or an unpaired surrogate) in SVG text, an attribute, a title,
+or a description is written as U+FFFD, the replacement character, so a chart
+that was built always renders; emoji, joiners, variation selectors, and
+right-to-left text remain unchanged.
 
 ## Accessible data alternatives
 

@@ -17,5 +17,6 @@ export interface EditRegressionOptions {
   predict?: RegressionPredictOptions | false;
   band?: false | RegressionBandOptions;
   line?: StrokeStyleDetails & { strokeWidth?: number; curve?: CurveInterpolation };
+  /** Naming `data`, `x` or `y` without it makes the regression `"fixed"` to what was named. */
   sourceBinding?: "fixed" | "follow";
 }

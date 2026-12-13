@@ -148,8 +148,9 @@ normal paint contract. Color legends and scale edits use native color scales. Se
 `createTablePlot`/`editTablePlot({color})`; generic position and appearance encoders
 are not Table actions.
 
-The requested rows, header, footer and notice must fit the Canvas viewport height;
-increase the height or choose a smaller row limit explicitly. Limits are 10,000
+On the default layout the Canvas grows to hold the requested rows, header, footer
+and notice. With `layout: "strict"` or exact `plot` dimensions they must fit the
+viewport height: increase the height or choose a smaller row limit explicitly. Limits are 10,000
 source rows, columns, cells and generated graphics, 10,000 total nested samples,
 and bounded text/layout work. Overflows fail before writing state.
 

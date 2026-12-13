@@ -118,10 +118,19 @@ preserves the current choice, and `0` restores the unrotated layout.
 For role headers, `offset` measures the outward gap to the rotated text block;
 `align` positions that block along the plot edge. The layout reserves its rotated
 width or height. With plot spacing, an outer rotated header uses existing child
-margin space before reserving more. Child plots keep their sizes. Text that
-crosses the Canvas, another header or a retained guide still fails clearly.
-Legacy headers inside child canvases retain their existing anchor when rotated;
-increase their margin or offset when the rotated text needs more room.
+margin space before reserving more. Child plots keep their sizes. A header
+beside its panels that is turned to read along them and is longer than they are
+tall wraps to their height. `offset` is a minimum: when an axis title or another
+guide of the panel reaches the lane a header stands in, the header moves out
+past the guide, and a header title moves out with it. Text that still crosses
+the Canvas or another header fails clearly, and panels made on a
+`layout: "strict"` Canvas keep the written text and offset and fail instead.
+Legacy headers inside child canvases retain their existing anchor when rotated.
+A header too large for the panel's top margin (large type, rotation, several
+lines) moves the panel down by what is missing plus one line of header type;
+the panel keeps its size and margins. Panels made on a `layout: "strict"`
+Canvas reject such a header instead. A composed facet, like every composition,
+has a whole-pixel width and height.
 
 For an existing facet with plot spacing, the fragment
 `program.editFacetHeaders({ anchor: "content" })` moves each header outward when its
@@ -463,7 +472,10 @@ See the [runnable repeat example](https://github.com/ggaction/ggaction/tree/f2cb
 ## Space between plots
 
 Use `facet({ field: "group", spacing: "plot", gap: 5 })` when the five-pixel gap
-should separate the data regions. The default `"canvas"` mode includes both
+should separate the data regions. The gap is a minimum: headers and axes that
+stand between two plots widen it by what they need, and the stored `gap` stays
+the value you wrote. Panels made on a `layout: "strict"` Canvas keep the exact
+gap and reject a facet whose headers or axes do not fit it. The default `"canvas"` mode includes both
 children's margins between those regions. Plot mode retains each data region's
 size and reserves child margins once around the outer grid. Panel backgrounds
 cover their plots; the parent background covers the surrounding area.
@@ -568,6 +580,14 @@ can give panels in the same logical row different plot origins. `gap` adds clear
 measured content bounds. The parent Canvas includes the final footer, title and legend lanes.
 The full-body `view` header anchor includes retained guides; `content` continues to measure
 marks and the plot only. Both anchors accept plot or content spacing.
+
+Content spacing packs each panel by its view rounded outward to whole pixels, and a `view`
+header stands `offset` away from that same rounded edge on whichever side it sits. A tick
+label or mark that leaves the plot by a fraction of a pixel therefore never puts one header
+a fraction of a pixel off the others: headers differ by whole pixels only, and where the
+packing lines panels up by their content (the top headers of the second row, the left headers
+of the second column) the headers share one line. The first row and first column share their
+plot origins instead. Plot spacing does not round, and the `content` anchor is unchanged.
 
 Use content spacing with wrapped `facet` or `repeatCharts`. Keyed `facetGrid` retains aligned
 tracks and rejects it. Shared top lanes require plot spacing. Repeat keeps axes local and

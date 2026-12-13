@@ -906,6 +906,18 @@
   {
     "file": "api/canvas.md",
     "block": 2,
+    "heading": "When the Canvas grows",
+    "mode": "fragment",
+    "environment": "esm-context",
+    "receivers": [],
+    "resources": [],
+    "prerequisites": "Not a complete program: it continues the setup described in this section.",
+    "sha256": "e79d52b69a08a1673effbc04a529e0ffa652586557430903f8e1bbacdcdc2fd2",
+    "executable": false
+  },
+  {
+    "file": "api/canvas.md",
+    "block": 3,
     "heading": "Exact inner dimensions",
     "mode": "fragment",
     "environment": "esm-context",
@@ -917,7 +929,7 @@
   },
   {
     "file": "api/canvas.md",
-    "block": 3,
+    "block": 4,
     "heading": "`editCanvas(options)`",
     "mode": "fragment",
     "environment": "esm-context",
@@ -931,7 +943,7 @@
   },
   {
     "file": "api/canvas.md",
-    "block": 4,
+    "block": 5,
     "heading": "`fitCanvas(options?)`",
     "mode": "fragment",
     "environment": "esm-context",
@@ -4720,6 +4732,20 @@
     "prerequisites": "Not a complete program: it continues the setup described in this section.",
     "sha256": "011127aa6906eb10308540aa2050fd128b1108f956ff9e13e42298ce034ba6eb",
     "executable": false
+  },
+  {
+    "file": "api/regression.md",
+    "block": 8,
+    "heading": "Editing the chart after a regression",
+    "mode": "complete",
+    "environment": "node-esm",
+    "receivers": [],
+    "resources": [
+      "target: \"points\""
+    ],
+    "prerequisites": "Standalone ES module with ggaction installed; all observations are declared in the sample.",
+    "sha256": "be352d18543d7b0ed50e4099bf08c6ed94cb4c0512c6b33f33b1b2a083e005d8",
+    "executable": true
   },
   {
     "file": "api/rendering.md",

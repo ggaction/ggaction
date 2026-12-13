@@ -195,12 +195,12 @@ coordinate frame aspect changes, and serialization preserve the binding. The
 Create a missing Polar axis component without rebuilding the other components.
 These actions are available from `ggaction`.
 
-Polar axis text is drawn around the plot circle and is not fitted by the
-default Cartesian layout. A theta axis whose labels do not fit between the
-circle and the Canvas edge is rejected (`Theta axis labels require sufficient
-non-overlapping Canvas space.`), so the example below keeps `margin: 80` on its
-480 by 480 Canvas. Enlarge the Canvas or the margin with
-`editCanvas({ width, height, margin })` and append the axis call again.
+Polar axis text is drawn around the plot circle. It is not wrapped, turned, or
+thinned: a theta axis whose labels do not fit between the circle and the Canvas
+edge takes the margins and then grows the Canvas. On a `layout: "strict"` Canvas
+it is rejected (`Theta axis labels require sufficient non-overlapping Canvas
+space.`). The example below keeps `margin: 80` on its 480 by 480 Canvas so the
+labels fit the size as written.
 
 | Component | Theta action | Radial action |
 | --- | --- | --- |

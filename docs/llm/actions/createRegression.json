@@ -32,10 +32,12 @@
   "wraps": [
     "createRegressionData",
     "createRegressionBand",
-    "createRegressionLine"
+    "createRegressionLine",
+    "editSemantic"
   ],
   "editableVia": [
-    "editRegression"
+    "editRegression",
+    "removeRegression"
   ],
   "supports": {
     "entryPoints": [

@@ -36,7 +36,8 @@
     "editRegressionLine"
   ],
   "editableVia": [
-    "editRegression"
+    "editRegression",
+    "removeRegression"
   ],
   "supports": {
     "entryPoints": [

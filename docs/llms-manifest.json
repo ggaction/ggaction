@@ -4,8 +4,8 @@
   "sourceStatus": "checked-out-repository-documentation",
   "provenance": {
     "status": "development",
-    "contractId": "sha256:5cf0efebafa0d6f692aaef35a1a84101478139924710f35e04e4c81f6ae481ac",
-    "sourceCommit": "1b461efb54281b2290bbb534aac25455cec3c6a0",
+    "contractId": "sha256:72ebab568689928ced34cfa156fe9907ffe90fd3796b27780e01695a51fa239b",
+    "sourceCommit": "4047cb718a2dd405d9065f3ca4958c8f2a6095ac",
     "baseline": {
       "tag": "v0.0.13",
       "commit": "6115fdd286303fc77e60a92fa3baf634cb282b8c",
@@ -70,8 +70,8 @@
         "layout-on-a-fixed-canvas",
         "when-a-call-is-rejected"
       ],
-      "bytes": 17851,
-      "sha256": "415a1ea6e09580d8304aea4abb3cc1aba08c03052ae4746550465760ebcfb084"
+      "bytes": 18173,
+      "sha256": "08c6556b0cc539061a05cb8c85dbac741a20a39f99b206b9851a92795ff13193"
     },
     {
       "order": 4,
@@ -91,7 +91,7 @@
         "related"
       ],
       "bytes": 16104,
-      "sha256": "c2c60d9e0ee621cdc980be93b44a0a9445467aa189a3e7f265609eff1b16e231"
+      "sha256": "fc8a112d9c0a7edd1e8dc9b312cbbc95e562bed54dd18e23b77e3ad3fc52decc"
     },
     {
       "order": 5,
@@ -654,8 +654,8 @@
         "the-library-infers",
         "continue"
       ],
-      "bytes": 5680,
-      "sha256": "95c6f182034488bde9b0cf8c55da853dddd244170ee52bfbb1d1b71b26199711"
+      "bytes": 5753,
+      "sha256": "f98159d10a579badb65356690e2eb893860b47118670adb28155e1d6efb1165b"
     },
     {
       "order": 41,
@@ -755,6 +755,7 @@
       "headings": [
         "troubleshooting",
         "a-guide-does-not-fit-the-margins",
+        "the-chart-is-larger-than-the-size-i-asked-for",
         "a-target-cannot-be-inferred",
         "a-mark-is-not-ready-to-materialize",
         "a-scale-cannot-be-shared",
@@ -774,8 +775,8 @@
         "data-changes-do-not-move-the-marks",
         "inspect-the-program"
       ],
-      "bytes": 13449,
-      "sha256": "51ec168cde7c23a62ec5849c19b179026a28581f0a5410fa3b9933a81a7f4e4c"
+      "bytes": 15285,
+      "sha256": "e268abe5d8fd4f1c257a0ee53a4834b65c5524e8a7386c3e6b454af2af04c0ef"
     },
     {
       "order": 48,
@@ -871,6 +872,7 @@
         "canvas",
         "at-a-glance",
         "createcanvasoptions",
+        "when-the-canvas-grows",
         "exact-inner-dimensions",
         "editcanvasoptions",
         "fitcanvasoptions",
@@ -878,8 +880,8 @@
         "keep-the-outer-canvas-fixed",
         "related"
       ],
-      "bytes": 9851,
-      "sha256": "cd249592e76e6b07504a4d6babf5101d16fb7845d319e6e2d2710712a900bd0d"
+      "bytes": 12999,
+      "sha256": "24d6707d453ebb663edcf827678723bcb2db1a923cc985b23ac28d775d618655"
     },
     {
       "order": 54,
@@ -1177,11 +1179,13 @@
         "createregressionoptions",
         "editing-a-regression",
         "editing-generated-components",
+        "editing-the-chart-after-a-regression",
+        "removing-a-regression",
         "errors-and-limitations",
         "related"
       ],
-      "bytes": 12144,
-      "sha256": "ceb202b6b33dd4568bc278e9e260bb1dec2a59ba892716cf95e342018c2781d6"
+      "bytes": 17805,
+      "sha256": "1eadb4cad63297641a853c2d39631371834c589b3116c7f507e216d2c5234e68"
     },
     {
       "order": 70,
@@ -1284,8 +1288,8 @@
         "strip-plot",
         "related"
       ],
-      "bytes": 6954,
-      "sha256": "54a9e578802d90018dbbfaa7db70a08f109ecfc0c9eecf731d62316343e4b724"
+      "bytes": 7035,
+      "sha256": "388e1521c07d61bd772ff8977488e946c7c56002a55e721dd1d9d8168ef8e746"
     },
     {
       "order": 76,
@@ -1321,8 +1325,8 @@
         "shift-a-title-along-its-edge",
         "related"
       ],
-      "bytes": 11516,
-      "sha256": "20ea5bbbc6d6627d2e7bcb55023ba11a264e89e59d67b636cc44a74c812e7d60"
+      "bytes": 11652,
+      "sha256": "4feab50f6d0298ecc009add75903b3c7b8102ad638ca9bb659d76245341b1b7c"
     },
     {
       "order": 78,
@@ -1355,8 +1359,8 @@
         "weighted-concrete-blends",
         "related"
       ],
-      "bytes": 43486,
-      "sha256": "7a14c9d1ebe8314e4fde4cfe252a95ec115f431d78d64925eeb39d5a4bc6df4a"
+      "bytes": 43667,
+      "sha256": "92ffe09a7c01d456fc51a5f6a0748e14eb32e19bc675dfc51ac9d762f767f456"
     },
     {
       "order": 79,
@@ -1483,8 +1487,8 @@
         "shared-color-legends",
         "nested-responsive-panels"
       ],
-      "bytes": 10670,
-      "sha256": "a6baeed24636e80f59ecd84c36b7e985f4dff943e9ff6f6e03f878cc11805d98"
+      "bytes": 10792,
+      "sha256": "7765b47458c26dd55ff9bc25d7b3414ae5e3005c49999fd7d76a1d2fe50be9dc"
     },
     {
       "order": 84,
@@ -1856,8 +1860,8 @@
         "errors-and-limitations",
         "related"
       ],
-      "bytes": 21390,
-      "sha256": "d990c4910802b98f0c38c72575e35bff246367b1957438a65267dd820b6f99b9"
+      "bytes": 21383,
+      "sha256": "567e48c9d2b86ae1369f388488a357dbac8ae27362b01b3ef404dd9172a9f44b"
     },
     {
       "order": 106,
@@ -1915,8 +1919,8 @@
         "quantitative-color-and-size",
         "related"
       ],
-      "bytes": 21840,
-      "sha256": "83195e587859036ef35f9a86a04a04f4f6c6d1c4cd88c7844c5413a12b277ca7"
+      "bytes": 21893,
+      "sha256": "f4b89c5fda5ec7b2971b9b6d5282c400a8ca90d259ac9d0de827edc99708a0b7"
     },
     {
       "order": 109,
@@ -1970,8 +1974,8 @@
         "dashed-frames",
         "related"
       ],
-      "bytes": 28868,
-      "sha256": "a75aa39e3ec70220f551f485c9fc7fc070505fabc93533036a8bae3bbde782da"
+      "bytes": 29357,
+      "sha256": "39a51b147f3e84615aef5fbc0c6de01b5d9cdf19614d2227c82f6850b0350f48"
     },
     {
       "order": 112,
@@ -2134,13 +2138,14 @@
         "error-categories",
         "structured-diagnostics",
         "reasons",
+        "layout-details",
         "recover-without-losing-the-previous-chart",
         "common-failures",
         "diagnosis-order",
         "related"
       ],
-      "bytes": 15200,
-      "sha256": "8a5b1a9f8bca4bd96e603dadfdf2992fdf26c44eced2199ed03c1138fb1eee63"
+      "bytes": 19519,
+      "sha256": "54a4386b708b6081c524f44de5bc1a28514ff5a54177a21b01c9fcd27c680906"
     },
     {
       "order": 122,
@@ -2238,8 +2243,8 @@
         "action-reference",
         "exact-action-lookup"
       ],
-      "bytes": 40600,
-      "sha256": "76e35dc5892836bd0ff3be6cacf63a71a37468a1b99c37c9842ebf55e8213f29"
+      "bytes": 40711,
+      "sha256": "fa54cad9ed1099ba86b063b4f57a2f315117f46220852b278a04a935f743f50d"
     },
     {
       "order": 128,
@@ -2569,6 +2574,7 @@
         "createecdfdata",
         "createregression",
         "editregression",
+        "removeregression",
         "createerrorbar",
         "editerrorbar",
         "createerrorband",
@@ -2591,8 +2597,8 @@
         "semantic-resources-and-regression-layers",
         "related"
       ],
-      "bytes": 94802,
-      "sha256": "4b827e315b73669ecddfe8e866d08f7f773d400deab9af1b16589b5c2957412c"
+      "bytes": 96455,
+      "sha256": "c49b6c666efdb1082cfc9c672519fa4c043b69a16e9bba8bf37f6205cce24d5d"
     },
     {
       "order": 132,
@@ -2762,8 +2768,8 @@
         "rendering-functions",
         "internal-trace-operations"
       ],
-      "bytes": 107863,
-      "sha256": "441744a825e612a891dc67a0d8c2818e9c4565c3c7f4d79922daedf2307d57fe"
+      "bytes": 109173,
+      "sha256": "33ad2633e04aeb9f8d4030b5b68ba1d4d9b124752638e0a92361222ecdbfd9d9"
     },
     {
       "order": 136,
@@ -3570,6 +3576,7 @@
         "type-removeparameteroptions",
         "type-removepathorderoptions",
         "type-removepointpackingoptions",
+        "type-removeregressionoptions",
         "type-removeresourceoptions",
         "type-removestoredresourceoptions",
         "type-reordercompositionchildrenoptions",
@@ -3712,8 +3719,8 @@
         "type-zerosupportingpositionscaletype",
         "related"
       ],
-      "bytes": 524524,
-      "sha256": "e05ce0f7c4de517659a7949ca1f0dcc10dc1e9b0422b9b764b0015f4f2704b78"
+      "bytes": 525496,
+      "sha256": "da1b5450de6ed2035603b926f7f12da6e34b46614fbdaa9fceecaf5d83b17563"
     },
     {
       "order": 137,
@@ -3752,7 +3759,7 @@
         "store-fully-materialized-paths-in-columns"
       ],
       "bytes": 26367,
-      "sha256": "5a7c0d95a44e13f8d34224bb6d909ba971988f25aab38b0f34cb08e3e48f3642"
+      "sha256": "01b6e7b21e7c59c9a007be0e2d82414741ad2e7d4fa503bcefed244d446b9c42"
     },
     {
       "order": 139,
@@ -3835,8 +3842,8 @@
         "name-the-complete-facet-field",
         "independently-packed-panels"
       ],
-      "bytes": 28399,
-      "sha256": "efc1598e3fc0210c6fb4a9cb52d4431ca10b0b9285a9898621520fac07c38add"
+      "bytes": 29954,
+      "sha256": "399c69ab2923f39bca8571cc891bec9db988f20bfec5e9806d8cd730c3d2b812"
     },
     {
       "order": 144,
@@ -3854,8 +3861,8 @@
         "insert-remove-and-reorder-named-concat-children",
         "layer-a-native-chart"
       ],
-      "bytes": 17235,
-      "sha256": "00727a8a747a790ddd48a953c4792f7e075361c353f3742e618d0c50b4c3943f"
+      "bytes": 17411,
+      "sha256": "12f093fb252c9abfad8cbd5226fbdc307a0e06021a43bae70fa3fd968c9f6373"
     },
     {
       "order": 145,
@@ -4096,7 +4103,7 @@
         "migration-from-v0013"
       ],
       "bytes": 5623,
-      "sha256": "839cdc357f538f586934808a7bf7dec61c256e72b4785ce48193f81b3108b45f"
+      "sha256": "89e381860129be0a47f0e3c0322eac42bede3ed4a17148dcc5451946e5a9f7b3"
     },
     {
       "order": 160,
@@ -4470,8 +4477,8 @@
         "createpyramidplot",
         "editpyramidplot"
       ],
-      "bytes": 5327,
-      "sha256": "cd3f252c0d1d0a21c920096353bb8816bd6e60159013ab05a9a1ee875f25a740"
+      "bytes": 5391,
+      "sha256": "63a5f7ba9bb4e1309ec6ebbf0e9eb1c402b23bed22cd0b057d41980ec5833eb4"
     },
     {
       "order": 182,
@@ -4577,8 +4584,8 @@
         "createtableplot",
         "edittableplot"
       ],
-      "bytes": 8721,
-      "sha256": "4b7ad2967986bc4163022d4ee5dbe97ac5b9f8b65fbae3aeebb3f1c214c327bc"
+      "bytes": 8818,
+      "sha256": "2dc90fdb3cdd2ba386937788e4211bf62b44453a7915160525cc4cc381089716"
     },
     {
       "order": 190,

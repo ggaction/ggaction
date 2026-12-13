@@ -6532,8 +6532,16 @@ type RegressionCommonOptions = {
   target?: string;
   x?: string;
   y?: string;
+  /**
+   * One fit per value of this field, or `false` for one fit of all points. Omitted, the grouping is the
+   * series of the points, and a regression that follows its points regroups when their series changes.
+   */
   groupBy?: string | false;
   line?: StrokeStyleDetails & { strokeWidth?: number; curve?: CurveInterpolation };
+  /**
+   * `"follow"` refits when the points' data, x or y change; `"fixed"` keeps what it was fitted to.
+   * Default `"follow"` when both x and y are read from the points, `"fixed"` when either is stated.
+   */
   sourceBinding?: "fixed" | "follow";
   missing?: "error" | "drop";
 };
@@ -6572,7 +6580,16 @@ export interface EditRegressionOptions {
   predict?: RegressionPredictOptions | false;
   band?: false | RegressionBandOptions;
   line?: StrokeStyleDetails & { strokeWidth?: number; curve?: CurveInterpolation };
+  /** Naming `data`, `x` or `y` without it makes the regression `"fixed"` to what was named. */
   sourceBinding?: "fixed" | "follow";
+}
+
+export interface RemoveRegressionOptions {
+  /**
+   * The points the regression was fitted to, or its band or line. Optional when one mark has a
+   * regression, or when the current mark has one or is part of one.
+   */
+  target?: string;
 }
 
 export interface RemoveAxisOptions {
@@ -7375,6 +7392,7 @@ export class ChartProgram {
 
   createRegression(options?: TargetedOptions<RegressionOptions>): ChartProgram;
   editRegression(options: TargetedOptions<EditRegressionOptions>): ChartProgram;
+  removeRegression(options?: TargetedOptions<RemoveRegressionOptions>): ChartProgram;
   createErrorBar(options?: TargetedOptions<ErrorBarOptions>): ChartProgram;
   editErrorBar(options: TargetedOptions<EditErrorBarOptions>): ChartProgram;
   createErrorBand(options?: TargetedOptions<ErrorBandOptions>): ChartProgram;

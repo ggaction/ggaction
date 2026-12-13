@@ -96,7 +96,9 @@ For a left or right title, the same values mean the top, center, and bottom of
 the plot edge. Left titles rotate counter-clockwise and right titles rotate
 clockwise; top and bottom titles remain horizontal.
 
-Set `maxWidth` to wrap text before edge rotation. Word wrapping prefers
+Set `maxWidth` to wrap text before edge rotation. On the default layout a left
+or right title without `maxWidth` wraps to the height of the Canvas it runs
+along before the Canvas grows. Word wrapping prefers
 whitespace and falls back to Unicode-safe character wrapping for an oversized
 word. Both modes preserve whole Unicode grapheme clusters, including combining
 marks, Hangul syllable sequences, and emoji sequences. A single cluster wider

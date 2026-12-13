@@ -1,0 +1,7 @@
+export interface RemoveRegressionOptions {
+  /**
+   * The points the regression was fitted to, or its band or line. Optional when one mark has a
+   * regression, or when the current mark has one or is part of one.
+   */
+  target?: string;
+}

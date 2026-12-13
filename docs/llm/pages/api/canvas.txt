@@ -48,6 +48,67 @@ const program = chart().createCanvas({
 });
 ```
 
+### When the Canvas grows
+
+On the default layout no call is refused for space. The order is always the
+same: the margins you wrote, then a measured layout that releases them, then
+growth.
+
+- Marks ask for room the same way guides do. A table with more rows than its
+ viewport holds, points that cannot be packed without overlapping, a pyramid
+ label, and a legend placed in a plot corner that is larger than the plot all
+ grow the Canvas instead of failing.
+- Growth is by the measured shortfall and only on the side that is short: a
+ table that needs more rows gets taller, not wider.
+- A lopsided result is checked against the shape you asked for. When one side
+ has grown more than twice as much as the other, the Canvas is also tried at
+ your aspect ratio with no more area, and that Canvas is used when the content
+ fits it. A legend with sixty entries under a 160 by 120 chart wraps into
+ columns on a Canvas of about 680 by 510 instead of running down one 160 by
+ 2650 column; a long table still grows only taller, because its rows do not
+ re-wrap.
+- The size you wrote stays in
+ `program.materializationConfigs.canvas.requestedSize`, and the Canvas returns
+ to it as soon as a later edit fits.
+- `inspectProgram(program).findings` reports every grown Canvas as
+ `{ severity: "info", code: "canvas-grown", reason: "guide-space", message }`.
+ The message names both sizes.
+- Outer sizes are whole pixels. With exact inner `plot` dimensions the plot keeps
+ the size you gave and a fraction of a pixel is added to the right or bottom
+ margin.
+- A side never grows beyond 16384 pixels. Content that needs more is rejected,
+ and the message ends with `Growing the Canvas to × (at most
+ 16384 pixels a side) did not make the room.`
+
+> **Fragment.** Not a complete program: it continues the setup described in this section.
+
+```javascript
+import { chart } from "ggaction";
+import { inspectProgram } from "ggaction/inspection";
+
+const rows = Array.from({ length: 12 }, (_, index) => ({
+  name: `Row ${index + 1}`,
+  value: index * 3
+}));
+const program = chart()
+  .createCanvas({ width: 320, height: 240 })
+  .createData({ values: rows })
+  .createTablePlot({ columns: ["name", "value"] });
+
+console.log(program.graphicSpec.objects.canvas.properties.height); // 384
+console.log(program.materializationConfigs.canvas.requestedSize); // { width: 320, height: 240 }
+console.log(inspectProgram(program).findings[0].code); // "canvas-grown"
+```
+
+`layout: "strict"` never grows the Canvas, releases a margin, or moves what you
+placed. The same table is then rejected with `reason: "guide-space"` and
+`plotShortfall: { width: 0, height: 214 }`, the plot size that is missing. An
+exact size you wrote is also kept on the default layout. With exact
+`plot: { width, height }`, an in-plot legend or a table larger than that plot,
+and a legend group whose `at` or `offset` puts it outside the Canvas, are still
+rejected; so is a table column whose written `width` cannot hold its
+truncation mark.
+
 ### Exact inner dimensions
 
 Use `createCanvas({ plot: { width: 30, height: 30 } })` to fix the data region
@@ -166,7 +227,9 @@ called; later edits are fitted by another explicit call.
 ## Errors and limitations
 
 Only one Canvas can exist in a program. Dimensions must remain positive and
-margins must leave positive plot bounds. `fitCanvas` is a Full unit action;
+margins must leave positive plot bounds. On the default layout a Canvas that
+would have to grow past 16384 pixels on a side is rejected; see
+[When the Canvas grows](../../../api/canvas/#when-the-canvas-grows). `fitCanvas` is a Full unit action;
 Basic does not expose it and compositions reject it.
 An enabled plot border must fit strictly inside both plot dimensions, including
 after Canvas edits. `plotBorder: true` and unknown border style keys are rejected.

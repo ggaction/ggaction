@@ -4,7 +4,7 @@
 
 Package metadata version: 0.0.29.
 
-Contract: sha256:5cf0efebafa0d6f692aaef35a1a84101478139924710f35e04e4c81f6ae481ac. Status: development. Runtime source: 1b461efb54281b2290bbb534aac25455cec3c6a0. Release baseline: v0.0.13.
+Contract: sha256:72ebab568689928ced34cfa156fe9907ffe90fd3796b27780e01695a51fa239b. Status: development. Runtime source: 4047cb718a2dd405d9065f3ca4958c8f2a6095ac. Release baseline: v0.0.13.
 
 Source status: generated from the checked-out repository documentation. A branch may contain unreleased changes; verify the installed package version and types before generating code.
 
@@ -352,6 +352,7 @@ violin, ECDF, or pie chart unless the note says otherwise.
 | Order categories | `orderCategories({ by: { field, aggregate }, direction })` |
 | Add data labels | `createMarkLabels()` (any plot; a box, gradient or raincloud plot labels its centre line) |
 | Add a reference line | `createReferenceLine({ y })` or `({ x })` |
+| Add or take off a trend line (scatter plot) | `createRegression()`, `removeRegression()` |
 | Add a note | `createAnnotation({ text, space: "screen", x, y })` |
 | Move or create the legend | `editLegend({ position })` |
 | Style axis labels | `editXAxisLabels({ fontSize, color })`, `editYAxisLabels(...)` |
@@ -399,7 +400,10 @@ name, so `{ y: { aggregate: "mean" } }` keeps the field.
 `gradient`, `strip`, `beeswarm`, `raincloud`, `regression`, and `heatmap`. The
 category, the measured field, its statistic, and the series carry over. Colors,
 labels, filters, category order, axis titles, scale settings, reference lines,
-and overlays stay with the plot through both calls.
+overlays, and a regression added with `createRegression` stay with the plot
+through both calls. A regression is fitted again to the fields the plot shows;
+a plot that is no longer a scatter of two quantities cannot hold one, and the
+call says to append `removeRegression()` first.
 
 What the chart showed, it keeps showing. Axes and grid lines stay for the plot
 that replaces the old one, a legend follows the field it explained with its
@@ -695,9 +699,9 @@ these totals rather than being removed after the run.
 These results describe one fixed task set and its model and provider conditions;
 they are evidence for the authoring route, not a performance guarantee for every
 request. See the
-[compact benchmark record](https://github.com/ggaction/ggaction/tree/1b461efb54281b2290bbb534aac25455cec3c6a0/benchmarks/llm-authoring-v1)
+[compact benchmark record](https://github.com/ggaction/ggaction/tree/4047cb718a2dd405d9065f3ca4958c8f2a6095ac/benchmarks/llm-authoring-v1)
 for the reviewable aggregate data and the
-[complete evaluation record](https://github.com/ggaction/ggaction/blob/1b461efb54281b2290bbb534aac25455cec3c6a0/agent_docs/impl/roadmap5.4/phase6/ATTEMPT11.md)
+[complete evaluation record](https://github.com/ggaction/ggaction/blob/4047cb718a2dd405d9065f3ca4958c8f2a6095ac/agent_docs/impl/roadmap5.4/phase6/ATTEMPT11.md)
 for the condition definitions, paired comparisons, cost boundaries, provider
 failure analysis, and limitations.
 
@@ -4966,7 +4970,8 @@ grouping or stacking. Source edits update the overlay automatically through that
 
 Use `type: "point"` for points at those same result positions. The default `series: "source"`
 keeps each source group; `series: "total"` follows the outer endpoints of stacked bars.
-To connect scatterplot results, supply an explicit `orderBy: "x"` or `"y"`.
+An overlay through points runs along the axis that names them (x through a
+scatterplot); pass `orderBy: "x"` or `"y"` to connect them the other way.
 Style the new layer with the usual `encodeColor`, `encodeSize`, `encodeStroke` and mark editors.
 Field mappings use the current result items, including after source filters and within each facet.
 Edit the source to change linked positions. `editOverlay({ target: "trend", follow: false })`
@@ -5455,8 +5460,42 @@ const small = chart().createCanvas({ width: 320, height: 240 });
 // ... removing the title brings it back to 320 by 240
 ```
 
-Only `layout: "strict"` refuses a chart for space. See
-[Errors and Recovery](./errors-and-recovery/) for its error details.
+Marks take the same road. A table with more rows than fit, points that cannot
+be packed without overlapping, a legend in a plot corner that is larger than
+the plot, and radar or rose labels that do not fit around the circle grow the
+Canvas instead of failing. In a facet, the gap of `spacing: "plot"` widens to
+hold the headers and axes between the plots, and a header too large for the
+panel margin moves the panel down.
+
+`layout: "strict"` refuses a chart for space. So does an exact size or
+placement you wrote yourself: an in-plot legend, a table, or a legend group
+placed with `at` or `offset` that does not fit a Canvas with exact
+`plot: { width, height }`; `align` or `titlePosition` written on a side
+legend; a table column whose written `width` cannot hold its truncation mark;
+facet headers in `topLane: "shared"`; and a `responsive` Canvas policy. See
+[Errors and Recovery](./errors-and-recovery/#reasons) for the error details.
+
+## The chart is larger than the size I asked for
+
+The Canvas grew because the content did not fit the size you gave.
+`inspectProgram(program).findings` says so with `code: "canvas-grown"`, and the
+message names both sizes:
+
+```javascript
+import { inspectProgram } from "ggaction/inspection";
+
+const grown = inspectProgram(program).findings
+  .filter(finding => finding.code === "canvas-grown");
+```
+
+Growth is by what was measured to be missing, on the short side only, and never
+beyond 16384 pixels a side. When that would make one side grow more than twice
+as much as the other, the Canvas keeps the shape you asked for instead, if the
+content fits that shape in no more area. To get the size back, give the content less to
+hold: shorten titles and labels, pass legend `columns`, set a table `rowLimit`,
+or use a seeded strip instead of a packed beeswarm. The Canvas returns to the
+size you asked for as soon as the content fits. To receive an error instead of
+a larger chart, use `editCanvas({ layout: "strict" })`.
 
 ## A target cannot be inferred
 
@@ -6660,6 +6699,67 @@ const program = chart().createCanvas({
 });
 ```
 
+### When the Canvas grows
+
+On the default layout no call is refused for space. The order is always the
+same: the margins you wrote, then a measured layout that releases them, then
+growth.
+
+- Marks ask for room the same way guides do. A table with more rows than its
+ viewport holds, points that cannot be packed without overlapping, a pyramid
+ label, and a legend placed in a plot corner that is larger than the plot all
+ grow the Canvas instead of failing.
+- Growth is by the measured shortfall and only on the side that is short: a
+ table that needs more rows gets taller, not wider.
+- A lopsided result is checked against the shape you asked for. When one side
+ has grown more than twice as much as the other, the Canvas is also tried at
+ your aspect ratio with no more area, and that Canvas is used when the content
+ fits it. A legend with sixty entries under a 160 by 120 chart wraps into
+ columns on a Canvas of about 680 by 510 instead of running down one 160 by
+ 2650 column; a long table still grows only taller, because its rows do not
+ re-wrap.
+- The size you wrote stays in
+ `program.materializationConfigs.canvas.requestedSize`, and the Canvas returns
+ to it as soon as a later edit fits.
+- `inspectProgram(program).findings` reports every grown Canvas as
+ `{ severity: "info", code: "canvas-grown", reason: "guide-space", message }`.
+ The message names both sizes.
+- Outer sizes are whole pixels. With exact inner `plot` dimensions the plot keeps
+ the size you gave and a fraction of a pixel is added to the right or bottom
+ margin.
+- A side never grows beyond 16384 pixels. Content that needs more is rejected,
+ and the message ends with `Growing the Canvas to × (at most
+ 16384 pixels a side) did not make the room.`
+
+> **Fragment.** Not a complete program: it continues the setup described in this section.
+
+```javascript
+import { chart } from "ggaction";
+import { inspectProgram } from "ggaction/inspection";
+
+const rows = Array.from({ length: 12 }, (_, index) => ({
+  name: `Row ${index + 1}`,
+  value: index * 3
+}));
+const program = chart()
+  .createCanvas({ width: 320, height: 240 })
+  .createData({ values: rows })
+  .createTablePlot({ columns: ["name", "value"] });
+
+console.log(program.graphicSpec.objects.canvas.properties.height); // 384
+console.log(program.materializationConfigs.canvas.requestedSize); // { width: 320, height: 240 }
+console.log(inspectProgram(program).findings[0].code); // "canvas-grown"
+```
+
+`layout: "strict"` never grows the Canvas, releases a margin, or moves what you
+placed. The same table is then rejected with `reason: "guide-space"` and
+`plotShortfall: { width: 0, height: 214 }`, the plot size that is missing. An
+exact size you wrote is also kept on the default layout. With exact
+`plot: { width, height }`, an in-plot legend or a table larger than that plot,
+and a legend group whose `at` or `offset` puts it outside the Canvas, are still
+rejected; so is a table column whose written `width` cannot hold its
+truncation mark.
+
 ### Exact inner dimensions
 
 Use `createCanvas({ plot: { width: 30, height: 30 } })` to fix the data region
@@ -6778,7 +6878,9 @@ called; later edits are fitted by another explicit call.
 ## Errors and limitations
 
 Only one Canvas can exist in a program. Dimensions must remain positive and
-margins must leave positive plot bounds. `fitCanvas` is a Full unit action;
+margins must leave positive plot bounds. On the default layout a Canvas that
+would have to grow past 16384 pixels on a side is rejected; see
+[When the Canvas grows](./api/canvas/#when-the-canvas-grows). `fitCanvas` is a Full unit action;
 Basic does not expose it and compositions reject it.
 An enabled plot border must fit strictly inside both plot dimensions, including
 after Canvas edits. `plotBorder: true` and unknown border style keys are rejected.
@@ -10130,6 +10232,7 @@ The fitted values match the quadratic observations within floating-point precisi
 | --- | --- | --- |
 | `createRegression(options?)` | Nothing when one eligible point layer exists | Target, x, y, grouping, linear method, 95% mean interval, band and line appearance |
 | `editRegression(options)` | At least one model or component option | Current or unique owner; unchanged values and fitted data retained |
+| `removeRegression(options?)` | Nothing when one mark has a regression | Current or only regression; the points, their scales and their guides stay |
 
 ## `createRegression(options?)`
 
@@ -10167,7 +10270,7 @@ program.createRegression({
 | `placement` | `"source"` or `"plot-last"` | `"source"` |
 | `target` | eligible point mark ID | inferred |
 | `x`, `y` | quantitative field names | target x/y fields |
-| `groupBy` | nominal field name or `false` (legacy explicit `undefined` also supported) | unique color/shape field |
+| `groupBy` | nominal field name or `false` (legacy explicit `undefined` also supported) | unique color/shape field of the points, read again when they change |
 | `method` | `"linear"`, `"polynomial"`, `"loess"`, or `"exp"` | `"linear"` |
 | `degree` | polynomial: integer `1..32`; LOESS: `1` or `2` | polynomial: `2`; LOESS: `1` |
 | `span` | number greater than `0` and at most `1` for LOESS | `0.75` |
@@ -10178,7 +10281,7 @@ program.createRegression({
 | `interval` | `"mean"`, `"prediction"`, or `false` | `"mean"` |
 | `predict` | `{ values }` or `{ domain, steps }` | observed unique x values |
 | `missing` | `"error"` or `"drop"` | compatibility behavior when omitted |
-| `sourceBinding` | `"fixed"` or `"follow"` | `"fixed"` |
+| `sourceBinding` | `"fixed"` or `"follow"` | `"follow"` when `x` and `y` are both read from the points; `"fixed"` when either is stated |
 | `band` | appearance object or `false` | default band; no band for LOESS |
 | `band.color` | color string | `"#111111"` |
 | `band.opacity` | number from `0` to `1` | `0.18` |
@@ -10219,9 +10322,22 @@ span, robust iterations, interval objects, and band objects are rejected.
 Unrepresentable coefficients or nonpositive/nonfinite predictions fail
 atomically. Existing explicit prediction positions remain available.
 
-`sourceBinding: "fixed"` keeps the regression attached to the source snapshot
-used at creation. `"follow"` refits when `reviseData` advances that logical
-source. Appearance-only edits preserve fitted rows. Statistical, field, or
+A regression that reads its fields from the points follows them. Called without
+`x` and `y`, `createRegression()` uses `sourceBinding: "follow"`: it is fitted
+again whenever a later call changes the data, the x field, or the y field of
+its points, including when `reviseData` advances their data. Stating `x` or `y`
+makes the regression `"fixed"` to the fields you named, and it stays on them
+when the points change. An explicit `sourceBinding` decides either way, so
+`createRegression({ sourceBinding: "fixed" })` pins a regression to the fields
+the points show now. `createRegressionPlot` follows its points.
+
+The grouping follows the same rule. With `groupBy` left out, the regression
+fits one line per series of its points and regroups when their color or shape
+field is added, changed, or removed. A stated `groupBy`, including `false`,
+stays as stated. See [Editing the chart after a
+regression](#editing-the-chart-after-a-regression).
+
+Appearance-only edits preserve fitted rows. Statistical, field, or
 prediction-grid edits create one new immutable fitted dataset.
 
 LOESS defaults to an ordinary local-linear fit. Set `degree: 2` for local quadratic
@@ -10258,7 +10374,8 @@ program. The exact generated IDs are internal and are not required in ordinary
 chart-authoring code.
 
 Its trace records `createRegressionData`, optional `createRegressionBand`, and
-`createRegressionLine` as meaningful children. The band child validates
+`createRegressionLine` as meaningful children, followed by one `editSemantic`
+child when the regression follows its points. The band child validates
 regression provenance and delegates its interval geometry to a nested
 `createErrorBand` call. See
 [Actions and trace trees](./concepts/actions-and-trace/) when that
@@ -10295,7 +10412,11 @@ const rebound = program.editRegression({
 
 `method`, `degree`, `span`, `robustIterations`, `confidenceMethod`, `level`, `confidence`, `interval`,
 `predict`, `missing`, and `sourceBinding` follow the same
-method-specific rules as creation. A data-role or statistical change creates
+method-specific rules as creation. Naming `data`, `x`, or `y` here states what
+the regression explains, so it becomes `"fixed"` to them and no longer follows
+its points; add `sourceBinding: "follow"` to the same call to keep following.
+Naming `groupBy` likewise stops the grouping from following the points' series.
+A data-role or statistical change creates
 one new immutable fitted-data revision, rebinds every owned regression
 component, and releases the old revision when nothing references it.
 `groupBy: false` removes line color/group and band grouping. Component IDs,
@@ -10329,6 +10450,87 @@ explicit target. Band edits delegate to `editAreaMark`; line edits delegate to
 and scales. `stroke: false` removes a band outline. Band curves use the same
 eight-value interpolation vocabulary as area and line marks.
 
+## Editing the chart after a regression
+
+A regression stays with its points through the calls appended after it.
+
+> **Runnable complete example.** Standalone ES module with ggaction installed; all observations are declared in the sample.
+
+```javascript
+import { chart } from "ggaction";
+
+const visits = Array.from({ length: 12 }, (_, index) => ({
+  week: index + 1,
+  signups: 2 * index + 3 + (index % 3),
+  churn: 40 - 3 * index + (index % 4),
+  plan: index % 2 === 0 ? "free" : "paid"
+}));
+const trend = chart()
+  .createCanvas({ width: 480, height: 320, margin: 50 })
+  .createData({ values: visits })
+  .createScatterPlot({ id: "points", x: "week", y: "signups" })
+  .createRegression();
+
+// The line is fitted to churn, then once per plan.
+const byPlan = trend
+  .editPlot({ y: "churn" })
+  .encodeColor({ target: "points", field: "plan" });
+
+// A line plot cannot hold a regression: remove it, then redraw.
+const withoutTrend = byPlan
+  .removeRegression({ target: "points" })
+  .switchMark({ to: "line" });
+```
+
+| Later call | A following regression | A fixed regression |
+| --- | --- | --- |
+| `encodeX`, `encodeY`, `reviseData`, `filterMarks` on the points | Fitted again to what the points show | Keeps its fields and data |
+| `encodeColor`, `encodeShape`, `removeEncoding` on the points | Regroups, unless `groupBy` was stated | Keeps its grouping |
+| `editPlot`, `switchMark({ to: "point" })` | Fitted again on the plot that replaces the points, to its fields and series | Fitted again to its own fields and grouping |
+| `switchMark({ to: "regression" })` | Becomes the regression of the regression plot | The same, when its fields are the plot's fields |
+
+Through `editPlot` and `switchMark` the regression keeps its method and
+parameters, its placement, its binding, whether it has a band, and what was
+set on the band and line with `editRegressionBand`, `editRegressionLine`, or
+`editRegression`. Labels and legends attached to the fitted line stay, and a
+dataset made with `createRegressionStatisticsData` reads the new fit.
+
+A call that would leave the regression without points to explain is rejected,
+and the program it was called on is unchanged:
+
+- `reason: "regression-not-kept"`, `use: "removeRegression"`: the points would
+ stop being a point mark with two quantitative positions, as after
+ `switchMark({ to: "line" })`, `editPlot({ x: "plan" })`, or
+ `encodeX({ target: "points", field: "plan", fieldType: "nominal" })`. Append
+ `removeRegression({ target })` first, then the call again.
+- `reason: "regression-group-not-kept"`, `use: "editRegression"`: the points'
+ new series cannot each be fitted, for example because a group has fewer than
+ three rows, or color and shape name different fields. State the grouping
+ with `editRegression({ target, groupBy: false })` or a `groupBy` field, then
+ the call again.
+
+Both carry `target`, the id of the points. See
+[Errors and recovery](./errors-and-recovery/).
+
+## Removing a regression
+
+`removeRegression({ target? })` takes the fitted line, its band, and the fitted
+data off the chart and leaves the points, their scales, and their guides as
+they were. `target` is the id of the points; the id of the band or the line
+names the same regression. Without a target the call removes the regression
+of the current mark, or the only regression in the chart, and is rejected with
+`ambiguous-resource` when several marks have one and none is current. A color
+scale the regression made for its own groups is removed with it.
+
+On a plot made by `createRegressionPlot` the call leaves a scatter plot of the
+same points, and later `editPlot` or `switchMark` calls treat it as one. When
+no mark has a regression the call changes nothing, like `removeGrid()` and
+`removeLegend()`. A `target` that is not a mark of the chart is rejected with
+`missing-resource`.
+
+`removeMark` does not remove a band or a line on its own: it names
+`removeRegression` (in `use`) with the id of the points.
+
 ## Errors and limitations
 
 The action rejects ambiguous point targets, missing quantitative x/y
@@ -10336,6 +10538,11 @@ encodings, incompatible coordinates or scales, ambiguous nominal grouping,
 invalid method-specific parameters, and groups that cannot support the chosen
 fit. LOESS confidence bands are not supported.
 Failed calls leave the earlier immutable program unchanged.
+
+A fixed regression whose fields were stated keeps those fields when the plot
+is turned with `editPlot({ orientation })`; state `x` and `y` again with
+`editRegression` after the turn. There is no option that returns a stated
+`groupBy` to following the points; create the regression again without it.
 
 ## Related
 
@@ -11557,8 +11764,9 @@ quantitative field. By default it is vertical, draws the density on the
  layer uses the same color.
 
 A packed beeswarm needs room for every glyph. With a few hundred rows in a
-narrow slot, packing fails with *Point packing … cannot avoid glyph overlap*.
-Switch to a seeded strip, as the example does:
+narrow slot the Canvas grows until they fit; on a `layout: "strict"` Canvas
+packing fails with *Point packing … cannot avoid glyph overlap*. To keep the
+size, switch to a seeded strip, as the example does:
 `points: { type: "strip", jitter: { maxOffset: { band: 0.12 }, seed: 1 } }`.
 Change the plot later with `editRaincloudPlot`; omitted options keep their
 current values.
@@ -11951,7 +12159,9 @@ For a left or right title, the same values mean the top, center, and bottom of
 the plot edge. Left titles rotate counter-clockwise and right titles rotate
 clockwise; top and bottom titles remain horizontal.
 
-Set `maxWidth` to wrap text before edge rotation. Word wrapping prefers
+Set `maxWidth` to wrap text before edge rotation. On the default layout a left
+or right title without `maxWidth` wraps to the height of the Canvas it runs
+along before the Canvas grows. Word wrapping prefers
 whitespace and falls back to Unicode-safe character wrapping for an oversized
 word. Both modes preserve whole Unicode grapheme clusters, including combining
 marks, Hangul syllable sequences, and emoji sequences. A single cluster wider
@@ -12372,10 +12582,12 @@ limits above. PDF is vector output and does not accept `pixelRatio`, but its
 page and drawing geometry use the Canvas-backed native limits. Native numeric
 range failures are rejected before Canvas mutation or PNG/PDF file replacement.
 SVG uses neither native nor raster limits. PDF options and metadata use closed
-key sets. SVG `resourceNamespace` follows the identifier form above, and SVG
-text, attributes, titles, and descriptions reject characters that XML 1.0
-cannot represent; emoji, joiners, variation selectors, and right-to-left text
-remain unchanged.
+key sets. SVG `resourceNamespace` follows the identifier form above. A character that
+XML 1.0 cannot represent (a control character other than tab, line feed, and
+carriage return, or an unpaired surrogate) in SVG text, an attribute, a title,
+or a description is written as U+FFFD, the replacement character, so a chart
+that was built always renders; emoji, joiners, variation selectors, and
+right-to-left text remain unchanged.
 
 ## Accessible data alternatives
 
@@ -16047,7 +16259,7 @@ in composition order supplies its presentation; all use the shared scale domain.
 Child guide definitions remain intact, so disabling color sharing restores their
 local legends. Combined legends that also explain unshared channels (such as
 shape or size) remain local. Nested shared color guides are collected once.
-Legend reservation and parent titles are included in the final Canvas bounds. A top or bottom parent title wider than the composition wraps to it and the composition grows taller; pass `maxWidth` to choose the width yourself.
+Legend reservation and parent titles are included in the final Canvas bounds. A top or bottom parent title wider than the composition wraps to it and the composition grows taller; a left or right parent title wraps to the composition height. Pass `maxWidth` to choose the width yourself. The composed width and height are whole pixels, rounded up.
 
 ## Nested responsive panels
 
@@ -19634,12 +19846,12 @@ coordinate frame aspect changes, and serialization preserve the binding. The
 Create a missing Polar axis component without rebuilding the other components.
 These actions are available from `ggaction`.
 
-Polar axis text is drawn around the plot circle and is not fitted by the
-default Cartesian layout. A theta axis whose labels do not fit between the
-circle and the Canvas edge is rejected (`Theta axis labels require sufficient
-non-overlapping Canvas space.`), so the example below keeps `margin: 80` on its
-480 by 480 Canvas. Enlarge the Canvas or the margin with
-`editCanvas({ width, height, margin })` and append the axis call again.
+Polar axis text is drawn around the plot circle. It is not wrapped, turned, or
+thinned: a theta axis whose labels do not fit between the circle and the Canvas
+edge takes the margins and then grows the Canvas. On a `layout: "strict"` Canvas
+it is rejected (`Theta axis labels require sufficient non-overlapping Canvas
+space.`). The example below keeps `margin: 80` on its 480 by 480 Canvas so the
+labels fit the size as written.
 
 | Component | Theta action | Radial action |
 | --- | --- | --- |
@@ -20377,7 +20589,7 @@ distance while active; resetting them restores that retained fallback.
 For a combined categorical-and-size legend, `title: false` hides the categorical
 title; the size block retains its independent title, matching `editLegend`.
 Bottom legends use the same item grid as top legends and can use left, center,
-or right alignment; side legends require center alignment. Left categorical,
+or right alignment; side legends use center alignment, and moving a legend to a side resets a stored alignment. Left categorical,
 composite point, and size blocks use vertical flow and preserve symbol-to-label
 and resolved-domain order. Both sides use vertical direction and a top title. `columns` is a positive
 integer and defaults to one on the sides. Items fill each column from top to
@@ -21188,11 +21400,13 @@ For example, after a target's legends exist, call
 to move the complete group inside that plot corner. A top or bottom row may be
 wider than the plot; on the default layout the Canvas grows to hold a
 `blockLayout: "row"` group that is wider than the Canvas. It retains every
-sample, font, symbol and block's own item direction. An in-plot group is an
-explicit placement, so it must fit entirely inside its plot inset. That is
-still an error on the default layout (`In-plot legend group does not fit the
-plot inset.`): no content is hidden, shrunk, wrapped into an unrequested row or
-moved to another edge, and the Canvas is not grown for it.
+sample, font, symbol and block's own item direction. An in-plot group stays in
+the corner you chose and must fit entirely inside its plot inset: no content is
+hidden, shrunk, wrapped into an unrequested row or moved to another edge. On the
+default layout the Canvas grows by what the plot is missing. With
+`layout: "strict"` or exact `plot: { width, height }` dimensions the call is
+rejected (`In-plot legend group does not fit the plot inset.`) and
+`getErrorDetails(error).plotShortfall` gives the missing width and height.
 An explicitly positioned group also keeps this rule when the Canvas uses inner
 plot sizing. Append `editCanvas({ width, height })` and then the group edit
 again, or choose an edge position; a failed group edit leaves both the
@@ -21293,9 +21507,13 @@ Bottom titles follow the complete strip/tick/label bounds with a 12-pixel gap. E
 color and typography; use `labels.offset` for label spacing. Interval legends support the four edges and four plot corners and
 `layout: "edge"`; top/bottom grids also accept alignment, direction, columns
 and inline titles. Side positions require vertical flow, center alignment,
-a top title and one column. When changing position, omitted direction follows
-the new edge; explicitly stored columns/alignment/title placement remain and
-must be made compatible in the same edit. A horizontal opacity legend can switch to
+a top title and one column. Moving a legend resets the settings that do not
+apply on the new side: after `editLegend({ position: "right" })` a stored
+`align: "left"`, `titlePosition: "left"`, horizontal `direction`, and
+`layout: "legacy-bottom"` return to the side defaults (center, top, vertical,
+`"edge"`), while `columns`, spacing, styles, and the border are kept. Moving
+back does not restore them. A setting written in the same edit is checked as
+written, so `editLegend({ position: "right", align: "left" })` is rejected. A horizontal opacity legend can switch to
 `titlePosition: "left"`; unless spacing is supplied in the same edit, the
 inline mode selects its 8-pixel symbol-label and 20-pixel sample defaults.
 Editing an opacity sample radius, stroke width or text size recomputes item
@@ -23078,7 +23296,8 @@ option or resource-limit validator supplies them; native/filesystem failures
 can return `undefined`.
 
 Optional fields are `action`, `operation`, `reason`, `use`, `optionPath`, `resourceId`, `candidates`,
-`limit`, `actual`, `ownerId`, `expected`, and `dependencies`. `action` is the action you called and `operation` identifies the innermost wrapped action that
+`limit`, `actual`, `ownerId`, `expected`, and `dependencies`; layout failures add the fields under
+[Layout details](./errors-and-recovery/#layout-details). `action` is the action you called and `operation` identifies the innermost wrapped action that
 observed the error (or an explicitly named renderer); they differ when a chart-level action fails inside one of its steps.
 `reason` narrows the code; every value is listed under [Reasons](./errors-and-recovery/#reasons). `use` names the action to call instead when the library knows it: a
 `createHorizontalGrid` that names another scale than the grid already follows reports `use: "editHorizontalGrid"`. `optionPath` identifies
@@ -23086,9 +23305,9 @@ the supplied key or the validator's named quantity. `candidates` lists resource
 IDs. `ownerId` identifies a failed dependency owner; `dependencies` lists its
 blocking resources. `expected` is a string or number describing the required
 identity or revision. `actual` and `limit` are numeric measurements or bounds. For a
-`spacing: "plot"` facet whose `gap` is smaller than its headers, `optionPath: "gap"` reports the requested gap in `actual`
+`spacing: "plot"` facet of `layout: "strict"` panels whose `gap` is smaller than its headers, `optionPath: "gap"` reports the requested gap in `actual`
 and the minimum header clearance in `limit`. Retry with that clearance and
-validate again: other retained guides can require additional space. No row values or complete program
+validate again: other retained guides can require additional space. On the default layout the gap is a minimum and widens by itself. No row values or complete program
 state are included. Use codes and available fields for recovery, and retain
 the message for human diagnosis. Do not parse complete message text.
 
@@ -23131,6 +23350,8 @@ Revising or redrawing a plot with `editPlot` and `switchMark`:
 | `mark-filter-not-kept` | A filter set with `filterMarks` cannot be applied to the revised plot, for example because it tests a field the new marks do not keep | `removeMarkFilter({ target })` (in `use`), then the call again |
 | `selection-not-kept` | A selection made with `selectMarks` no longer matches marks of the revised plot | `removeMarkSelection({ selection })` (in `use`) or `editMarkSelection`, then the call again |
 | `statistic-not-kept` | Settings stated on the plot's statistic, such as a bandwidth, do not fit the revised plot | The call without them, then `editPlot` (in `use`) to state them again |
+| `regression-not-kept` | A regression was fitted to the plot's points, and the revised plot is not a point mark with two quantitative positions, such as a line or bar plot or a scatter with a category on x. Also raised by `encodeX`, `encodeY`, and `removeEncoding` on such points | `removeRegression({ target })` (in `use`) with the id of the points in `target`, then the call again |
+| `regression-group-not-kept` | A regression that takes its grouping from its points cannot be fitted to their new series: a group has too few rows, or color and shape name different fields (`candidates` lists them) | `editRegression({ target, groupBy: false })` (in `use`) or a `groupBy` field, then the call again |
 
 Encodings, selections, and axes:
 
@@ -23149,22 +23370,59 @@ Compositions and facets:
 | `reason` | The call was rejected because | Next call |
 | --- | --- | --- |
 | `composition` | No view of a composition accepts the call; the message carries each view's own reason and `candidates` lists the view ids. When every view refuses for the same reason, that reason is reported instead | A call one view accepts, or `target: { childPath: [...] }` to name the view |
-| `facet-header-space` | Facet header text is larger than the space above each panel holds, such as `headers: { fontSize: 24 }` over 240 by 200 panels | Smaller header text |
+| `facet-header-space` | Facet headers do not fit where they were placed: headers that cross each other or leave the facet sideways, or any header that does not fit `layout: "strict"` panels. On the default layout a header above a panel that is too large for the panel margin moves the panel down, a turned header beside a panel wraps to the panel, and a header whose lane an axis title needs moves out past it | Shorter or smaller header text, a larger panel, or headers above the panels |
 
 Layout. On a Canvas made with `createCanvas()` or `createCanvas({ width,
 height })`, a title, legend, axis label, or tick that needs more room is not an
 error: the plot gives up space and the Canvas grows when that is not enough
 (see [Layout on a fixed Canvas](./editing-charts/#layout-on-a-fixed-canvas)).
-The first four reasons below are raised when the author asked for an exact
-layout:
+The same holds for marks that need a larger plot: a table, packed points, a
+pyramid label, a legend in a plot corner. The first four reasons below are
+raised when the author asked for an exact layout, or when the Canvas would have
+to grow past 16384 pixels a side:
 
 | `reason` | The call was rejected because | Next call |
 | --- | --- | --- |
-| `guide-space` | `layout: "strict"`: the chart title needs more margin on its edge than the Canvas has | A larger `margin`, or `editCanvas({ layout: "auto" })` |
-| `canvas-overflow` | `layout: "strict"`: an axis or legend extends past the authored margin. Any layout: `editLegendLayout({ at })` places the legend group outside the Canvas | A larger `margin` or Canvas, the default layout, or an anchor inside the Canvas |
+| `guide-space` | `layout: "strict"`: the chart title needs more margin on its edge than the Canvas has, or a mark or in-plot legend needs a larger plot (`plotShortfall` says by how much). Exact `plot: { width, height }`: an in-plot legend or table does not fit the plot you gave. Default layout: the content needs a Canvas larger than 16384 pixels a side; the message ends with `Growing the Canvas to <width>×<height> (at most 16384 pixels a side) did not make the room.` | `editCanvas({ width, height })` with `canvas` enlarged by `plotShortfall`, less content (`rowLimit`, legend `columns`, shorter text), or `editCanvas({ layout: "auto" })` |
+| `canvas-overflow` | `layout: "strict"`: an axis, legend, or polar label extends past the Canvas; `canvasOverflow` gives the distance on each side. Exact `plot: { width, height }`: a legend group placed with `at` or an explicit `offset` extends past the Canvas (`requiresExplicitCanvas: true`) | A `margin` or Canvas larger by `canvasOverflow`, the default layout, or an anchor inside the Canvas |
 | `guide-collision` | `layout: "strict"`: two guides overlap on one edge, such as an axis title on its own labels or a legend on an axis | A larger `margin`, another `offset`, or the default layout |
-| `label-overlap` | `layout: "strict"` or an exact `plot: { width, height }`: axis labels overlap each other | Fewer or shorter labels, `labels: { overlap: "allow" }` at creation, or the default layout |
+| `label-overlap` | `layout: "strict"`: axis labels overlap each other. Default layout: they still overlap after wrapping, turning, and thinning, which a `responsive` label policy you wrote can cause | Fewer or shorter labels, `labels: { overlap: "allow" }` at creation, or the default layout without a label policy |
 | `layout-unsatisfied` | `responsive.minPlotSize` asks for a larger plot than the Canvas can give | A smaller `minPlotSize`, or a larger Canvas |
+
+### Layout details
+
+A layout failure can carry these fields in addition to the ones above. All
+lengths are logical pixels.
+
+| Field | Value | Use it to |
+| --- | --- | --- |
+| `plotShortfall` | `{ width, height }`: how much wider and taller the plot must be | Enlarge the Canvas by that much |
+| `requiredCanvas` | `{ left, right, top, bottom }`: the bounds the measured layout needed | Set the Canvas to at least `right - left` by `bottom - top` |
+| `canvasOverflow` | `{ top, right, bottom, left }`: how far content extends past each Canvas edge, `0` on a side that fits | Add that much margin or Canvas on each side |
+| `requiresExplicitCanvas` | `true` when a legend group you placed with `at` or `offset` leaves a Canvas with exact `plot` dimensions: the library does not move it or grow the margins for it | Change the placement, or set the margin yourself |
+| `canvas` | `{ width, height }`: the size you asked for | Compare with what is needed |
+| `minPlotSize` | `{ width, height }`: the smallest plot the layout keeps | See why the guides did not fit beside it |
+| `measuredLayout` | `{ status, reason }` of the measured layout, or its message | Tell a layout that ran out of space (`insufficient-space`) from one that did not settle |
+| `layout` | The complete result of a `responsive` Canvas solve, with `reason: "layout-unsatisfied"` | Read `requiredBounds` and `requiredPlotSize` |
+
+```javascript
+import { getErrorDetails } from "ggaction/diagnostics";
+
+try {
+  strictChart.createTablePlot({ columns: ["name", "value"] });
+} catch (error) {
+  const details = getErrorDetails(error);
+  if (details?.reason === "guide-space" && details.plotShortfall) {
+    const { width, height } = strictChart.graphicSpec.objects.canvas.properties;
+    strictChart
+      .editCanvas({
+        width: width + details.plotShortfall.width,
+        height: height + details.plotShortfall.height
+      })
+      .createTablePlot({ columns: ["name", "value"] });
+  }
+}
+```
 
 ## Recover without losing the previous chart
 
@@ -23201,13 +23459,16 @@ logs; do not log sensitive row contents by default.
  `scale`, or coordinate ID. The library does not invent numeric suffixes.
 - **Missing field or incompatible field type:** inspect the input schema and
  choose the intended field; do not substitute the first numeric column.
-- **A guide needs more room:** on the default layout this is not a failure.
+- **A guide or mark needs more room:** on the default layout this is not a failure.
  The plot gives up space, long titles and legends wrap, crowded axis labels
  turn and thin, and the Canvas grows when needed; the size you asked for stays
- in `program.materializationConfigs.canvas.requestedSize`. Only
+ in `program.materializationConfigs.canvas.requestedSize` and
+ `inspectProgram(program).findings` reports `canvas-grown`.
  `createCanvas({ layout: "strict" })` rejects the call (`guide-space`,
  `canvas-overflow`, `guide-collision`, `label-overlap`); there, increase the
- margin or return to the default layout. CSS overflow does not fix graphic
+ margin or the Canvas by the reported `plotShortfall` or `canvasOverflow`, or
+ return to the default layout. An exact placement you wrote (a legend `at`,
+ an exact `plot`) is rejected on either layout. CSS overflow does not fix graphic
  bounds.
 - **A guide is missing or already there:** `edit*` actions for the title, a
  mark's legend, an axis part, or a grid create it when it is missing,
@@ -24313,6 +24574,7 @@ Use document search with `Ctrl+K`, or filter the alphabetical list by action nam
 | [`removePointPacking`](./reference/actions/marks/#removepointpacking) | H3 | user-facing | marks |
 | [`removePointRadius`](./reference/actions/encodings/#removepointradius) | H2, H3 | user-facing | encodings |
 | [`removeRadialAxis`](./reference/actions/guides/#removeradialaxis) | H3 | user-facing | axes |
+| [`removeRegression`](./reference/actions/statistics/#removeregression) | H1, H3 | user-facing | statistics |
 | [`removeResource`](./reference/actions/charts-data/#removeresource) | H3 | user-facing | core |
 | [`removeScale`](./reference/actions/charts-data/#removescale) | H2 | user-facing | core |
 | [`removeTextMetrics`](./reference/actions/charts-data/#removetextmetrics) | H3 | user-facing | core |
@@ -35490,7 +35752,7 @@ The following call patterns are abbreviated examples; the declaration above owns
 ```javascript
 createRegression({
   target?, x?, y?, groupBy?, method?, degree?, span?, robustIterations?,
-  confidenceMethod?, level?, confidence?, interval?, band?, line?
+  confidenceMethod?, level?, confidence?, interval?, band?, line?, sourceBinding?
 })
 ```
 
@@ -35498,6 +35760,10 @@ Infer an eligible point layer and create immutable fitted data, optional grouped
 interval-band paths, and grouped line paths. Method defaults to `"linear"`;
 polynomial degree to `2`; LOESS degree to `1`, span to `0.75`, and `robustIterations` to `0`.
 Set LOESS `degree: 2` for local quadratic fits.
+Called without `x` and `y`, the regression follows its points
+(`sourceBinding: "follow"`): later edits to their data, fields, or series fit it
+again, and `editPlot` and `switchMark` keep it. Stating `x` or `y` makes it
+`"fixed"`.
 [Regression](./api/regression/)
 
 ## `editRegression`
@@ -35543,14 +35809,48 @@ The following call patterns are abbreviated examples; the declaration above owns
 ```javascript
 editRegression({
   target?, data?, x?, y?, groupBy?, method?, degree?, span?, robustIterations?,
-  confidenceMethod?, level?, confidence?, interval?, band?, line?
+  confidenceMethod?, level?, confidence?, interval?, band?, line?, sourceBinding?
 })
 ```
 
 Revise the model through its stable point owner. Data-role or statistical
 changes create and rebind one immutable derived-data revision; `groupBy: false`
 removes grouping. Component-only changes retain the current fitted rows.
+Naming `data`, `x`, or `y` makes a following regression fixed to them.
 [Regression](./api/regression/#editing-a-regression)
+
+## `removeRegression`
+
+**API layer:** user-facing. **Authoring roles:** H1, H3.
+
+**Availability:** Development; added after v0.0.13. See [release compatibility](./version/).
+
+```typescript
+removeRegression(options?: TargetedOptions<RemoveRegressionOptions>): ChartProgram;
+```
+
+Named option contracts: [`TargetedOptions`](./reference/types/#type-targetedoptions) · [`RemoveRegressionOptions`](./reference/types/#type-removeregressionoptions).
+
+ Declared options
+
+Generated from the current TypeScript declaration. Union branches can require different combinations; optional does not mean every combination is valid.
+
+| Option | Presence | Type |
+| --- | --- | --- |
+| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+
+The following call patterns are abbreviated examples; the declaration above owns the complete option set.
+
+```javascript
+removeRegression({ target? })
+```
+
+Remove a regression's fitted line, band, and fitted data and keep the points it
+was fitted to with their scales and guides. `target` is the id of the points, or
+of the band or line; omission resolves the current or only regression. A
+regression plot becomes a scatter plot. With no regression in the chart the call
+changes nothing.
+[Regression](./api/regression/#removing-a-regression)
 
 ## `createErrorBar`
 
@@ -40292,6 +40592,7 @@ export type {
   RemoveLegendOptions,
   RemoveMarkOptions,
   RemovePathOrderOptions,
+  RemoveRegressionOptions,
   ScaleRange,
   ScaleOptions,
   ScaleType,
@@ -40762,6 +41063,22 @@ export interface ErrorDetails {
   readonly role?: string;
   /** The encoding channel a rejected decision belongs to. */
   readonly channel?: string;
+  /** How much larger the plot would have to be, in pixels, for the refused content to fit. */
+  readonly plotShortfall?: { readonly width: number; readonly height: number };
+  /** The space the refused content needs on each side of the plot, in pixels. */
+  readonly requiredCanvas?: { readonly left: number; readonly right: number; readonly top: number; readonly bottom: number };
+  /** How far the refused content reaches past each Canvas edge, in pixels. */
+  readonly canvasOverflow?: { readonly top: number; readonly right: number; readonly bottom: number; readonly left: number };
+  /** True when only a Canvas size the author states can hold the content. */
+  readonly requiresExplicitCanvas?: boolean;
+  /** The Canvas size the refusal was measured against. */
+  readonly canvas?: { readonly width: number; readonly height: number };
+  /** The smallest plot the layout keeps. */
+  readonly minPlotSize?: { readonly width: number; readonly height: number };
+  /** The measured layout the refusal came from. */
+  readonly measuredLayout?: string | { readonly status: string; readonly reason: string };
+  /** The layout constraint that could not be satisfied. */
+  readonly layout?: { readonly status: "unsatisfied"; readonly reason: string; readonly [key: string]: unknown };
 }
 
 export function getErrorDetails(error: unknown): ErrorDetails | undefined;
@@ -42186,6 +42503,7 @@ interface ChartProgramActions {
   encodeChannels(options: TargetedOptions<EncodeChannelsOptions>): ChartProgram;
   createRegression(options?: TargetedOptions<RegressionOptions>): ChartProgram;
   editRegression(options: TargetedOptions<EditRegressionOptions>): ChartProgram;
+  removeRegression(options?: TargetedOptions<RemoveRegressionOptions>): ChartProgram;
   createErrorBar(options?: TargetedOptions<ErrorBarOptions>): ChartProgram;
   editErrorBar(options: TargetedOptions<EditErrorBarOptions>): ChartProgram;
   createErrorBand(options?: TargetedOptions<ErrorBandOptions>): ChartProgram;
@@ -48412,6 +48730,7 @@ export interface EditRegressionOptions {
   predict?: RegressionPredictOptions | false;
   band?: false | RegressionBandOptions;
   line?: StrokeStyleDetails & { strokeWidth?: number; curve?: CurveInterpolation };
+  /** Naming `data`, `x` or `y` without it makes the regression `"fixed"` to what was named. */
   sourceBinding?: "fixed" | "follow";
 }
 ```
@@ -53871,8 +54190,16 @@ type RegressionCommonOptions = {
   target?: string;
   x?: string;
   y?: string;
+  /**
+   * One fit per value of this field, or `false` for one fit of all points. Omitted, the grouping is the
+   * series of the points, and a regression that follows its points regroups when their series changes.
+   */
   groupBy?: string | false;
   line?: StrokeStyleDetails & { strokeWidth?: number; curve?: CurveInterpolation };
+  /**
+   * `"follow"` refits when the points' data, x or y change; `"fixed"` keeps what it was fitted to.
+   * Default `"follow"` when both x and y are read from the points, `"fixed"` when either is stated.
+   */
   sourceBinding?: "fixed" | "follow";
   missing?: "error" | "drop";
 };
@@ -54217,6 +54544,20 @@ export interface RemovePathOrderOptions {
 
 ```typescript
 export interface RemovePointPackingOptions {
+  target?: string;
+}
+```
+
+### `RemoveRegressionOptions` {#type-removeregressionoptions}
+
+ Expand RemoveRegressionOptions
+
+```typescript
+export interface RemoveRegressionOptions {
+  /**
+   * The points the regression was fitted to, or its band or line. Optional when one mark has a
+   * regression, or when the current mark has one or is part of one.
+   */
   target?: string;
 }
 ```
@@ -56795,12 +57136,12 @@ the complete render before native output changes. SVG preserves all finite
 JavaScript coordinates.
 
 The complete low-level line-chart example is available in
-[`primitive.program.js`](https://github.com/ggaction/ggaction/blob/1b461efb54281b2290bbb534aac25455cec3c6a0/test/charts/cars-line-chart/primitive.program.js).
+[`primitive.program.js`](https://github.com/ggaction/ggaction/blob/4047cb718a2dd405d9065f3ca4958c8f2a6095ac/test/charts/cars-line-chart/primitive.program.js).
 It explicitly authors semantic line state, paths, axes, a combined legend, and
 title graphics without chart-level convenience actions.
 
 The regression scatterplot baseline in
-[`primitive.program.js`](https://github.com/ggaction/ggaction/blob/1b461efb54281b2290bbb534aac25455cec3c6a0/test/charts/cars-regression-scatterplot/primitive.program.js)
+[`primitive.program.js`](https://github.com/ggaction/ggaction/blob/4047cb718a2dd405d9065f3ca4958c8f2a6095ac/test/charts/cars-regression-scatterplot/primitive.program.js)
 uses a heterogeneous point collection, grouped filled confidence-band paths,
 grouped line paths, and two concrete legends.
 
@@ -58090,10 +58431,19 @@ preserves the current choice, and `0` restores the unrotated layout.
 For role headers, `offset` measures the outward gap to the rotated text block;
 `align` positions that block along the plot edge. The layout reserves its rotated
 width or height. With plot spacing, an outer rotated header uses existing child
-margin space before reserving more. Child plots keep their sizes. Text that
-crosses the Canvas, another header or a retained guide still fails clearly.
-Legacy headers inside child canvases retain their existing anchor when rotated;
-increase their margin or offset when the rotated text needs more room.
+margin space before reserving more. Child plots keep their sizes. A header
+beside its panels that is turned to read along them and is longer than they are
+tall wraps to their height. `offset` is a minimum: when an axis title or another
+guide of the panel reaches the lane a header stands in, the header moves out
+past the guide, and a header title moves out with it. Text that still crosses
+the Canvas or another header fails clearly, and panels made on a
+`layout: "strict"` Canvas keep the written text and offset and fail instead.
+Legacy headers inside child canvases retain their existing anchor when rotated.
+A header too large for the panel's top margin (large type, rotation, several
+lines) moves the panel down by what is missing plus one line of header type;
+the panel keeps its size and margins. Panels made on a `layout: "strict"`
+Canvas reject such a header instead. A composed facet, like every composition,
+has a whole-pixel width and height.
 
 For an existing facet with plot spacing, the fragment
 `program.editFacetHeaders({ anchor: "content" })` moves each header outward when its
@@ -58435,7 +58785,10 @@ See the [runnable repeat example](https://github.com/ggaction/ggaction/tree/f2cb
 ## Space between plots
 
 Use `facet({ field: "group", spacing: "plot", gap: 5 })` when the five-pixel gap
-should separate the data regions. The default `"canvas"` mode includes both
+should separate the data regions. The gap is a minimum: headers and axes that
+stand between two plots widen it by what they need, and the stored `gap` stays
+the value you wrote. Panels made on a `layout: "strict"` Canvas keep the exact
+gap and reject a facet whose headers or axes do not fit it. The default `"canvas"` mode includes both
 children's margins between those regions. Plot mode retains each data region's
 size and reserves child margins once around the outer grid. Panel backgrounds
 cover their plots; the parent background covers the surrounding area.
@@ -58540,6 +58893,14 @@ can give panels in the same logical row different plot origins. `gap` adds clear
 measured content bounds. The parent Canvas includes the final footer, title and legend lanes.
 The full-body `view` header anchor includes retained guides; `content` continues to measure
 marks and the plot only. Both anchors accept plot or content spacing.
+
+Content spacing packs each panel by its view rounded outward to whole pixels, and a `view`
+header stands `offset` away from that same rounded edge on whichever side it sits. A tick
+label or mark that leaves the plot by a fraction of a pixel therefore never puts one header
+a fraction of a pixel off the others: headers differ by whole pixels only, and where the
+packing lines panels up by their content (the top headers of the second row, the left headers
+of the second column) the headers share one line. The first row and first column share their
+plot origins instead. Plot spacing does not round, and the `content` anchor is unchanged.
 
 Use content spacing with wrapped `facet` or `repeatCharts`. Keyed `facetGrid` retains aligned
 tracks and rejects it. Shared top lanes require plot spacing. Repeat keeps axes local and
@@ -58805,7 +59166,9 @@ Scoped legend edits move or resize the visible block in the combined plot frame,
 when its original owner is a nested or faceted child.
 
 For lower-level `hconcat`/`vconcat`, opt in with `legends: "collect"`. Their default
-`"local"` preserves independent panel placement. Use `editCompositionLayout({ legends: "local" })`
+`"local"` preserves independent panel placement. Collected legends that share a
+plot corner are placed next to each other along the composition direction with
+a 24-pixel gap; a legend placed with `at` stays where you put it. Use `editCompositionLayout({ legends: "local" })`
 to restore local placement, or `"collect"` to collect existing blocks. This changes guide
 placement, not scale sharing. Facets continue to use `editFacetGuides`.
 
@@ -60080,11 +60443,11 @@ The comparison baseline below is the older release used by the migration notes.
 
 | Identity | Value |
 | --- | --- |
-| Contract fingerprint | `sha256:5cf0efebafa0d6f692aaef35a1a84101478139924710f35e04e4c81f6ae481ac` |
+| Contract fingerprint | `sha256:72ebab568689928ced34cfa156fe9907ffe90fd3796b27780e01695a51fa239b` |
 | Example and dataset source | `f2cb783be3032051cb2d259862fdc3870525b6ca` |
-| Runtime source commit | `1b461efb54281b2290bbb534aac25455cec3c6a0` |
+| Runtime source commit | `4047cb718a2dd405d9065f3ca4958c8f2a6095ac` |
 | Published comparison baseline | `v0.0.13` |
-| Declared actions here | 383 |
+| Declared actions here | 384 |
 | Declared actions in that release | 234 |
 
 ## Choose the matching documentation
@@ -65322,8 +65685,9 @@ Labels wrap within a rectangle inset by 4 pixels inside each stage, using words
 and then grapheme clusters for long words. Lines are spaced at 1.2 times the font
 size. If that rectangle is too small, vertical stages use the empty lane to their
 right; horizontal stages use the lane below. Labels remain inside the plot and
-within their own stage interval. If neither location fits, the action fails before
-changing the chart. Increase the Canvas size, reduce `labels.fontSize`, or use
+within their own stage interval. If neither location fits, the Canvas grows until
+one does. On a `layout: "strict"` Canvas the action fails before changing the
+chart: increase the Canvas size, reduce `labels.fontSize`, or use
 `labels: false`. Stage values and geometry are never changed to fit text.
 A prepared font profile must include the wrapping measurements; prepare metrics
 again before edits that introduce new text or font sizes.
@@ -66289,8 +66653,9 @@ normal paint contract. Color legends and scale edits use native color scales. Se
 `createTablePlot`/`editTablePlot({color})`; generic position and appearance encoders
 are not Table actions.
 
-The requested rows, header, footer and notice must fit the Canvas viewport height;
-increase the height or choose a smaller row limit explicitly. Limits are 10,000
+On the default layout the Canvas grows to hold the requested rows, header, footer
+and notice. With `layout: "strict"` or exact `plot` dimensions they must fit the
+viewport height: increase the height or choose a smaller row limit explicitly. Limits are 10,000
 source rows, columns, cells and generated graphics, 10,000 total nested samples,
 and bounded text/layout work. Overflows fail before writing state.
 

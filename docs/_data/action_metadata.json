@@ -1097,6 +1097,15 @@
     "layer": "user-facing",
     "domain": "statistics"
   },
+  "removeRegression": {
+    "operation": "remove",
+    "authoringRoles": [
+      "H1",
+      "H3"
+    ],
+    "layer": "user-facing",
+    "domain": "statistics"
+  },
   "createErrorBar": {
     "operation": "create",
     "authoringRoles": [

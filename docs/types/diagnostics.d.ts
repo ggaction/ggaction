@@ -31,6 +31,22 @@ export interface ErrorDetails {
   readonly role?: string;
   /** The encoding channel a rejected decision belongs to. */
   readonly channel?: string;
+  /** How much larger the plot would have to be, in pixels, for the refused content to fit. */
+  readonly plotShortfall?: { readonly width: number; readonly height: number };
+  /** The space the refused content needs on each side of the plot, in pixels. */
+  readonly requiredCanvas?: { readonly left: number; readonly right: number; readonly top: number; readonly bottom: number };
+  /** How far the refused content reaches past each Canvas edge, in pixels. */
+  readonly canvasOverflow?: { readonly top: number; readonly right: number; readonly bottom: number; readonly left: number };
+  /** True when only a Canvas size the author states can hold the content. */
+  readonly requiresExplicitCanvas?: boolean;
+  /** The Canvas size the refusal was measured against. */
+  readonly canvas?: { readonly width: number; readonly height: number };
+  /** The smallest plot the layout keeps. */
+  readonly minPlotSize?: { readonly width: number; readonly height: number };
+  /** The measured layout the refusal came from. */
+  readonly measuredLayout?: string | { readonly status: string; readonly reason: string };
+  /** The layout constraint that could not be satisfied. */
+  readonly layout?: { readonly status: "unsatisfied"; readonly reason: string; readonly [key: string]: unknown };
 }
 
 export function getErrorDetails(error: unknown): ErrorDetails | undefined;
