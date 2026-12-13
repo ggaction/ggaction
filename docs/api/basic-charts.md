@@ -158,7 +158,8 @@ append `editPlot` after `switchMark`.
 
 Role words name what an option does rather than where it is drawn, so the same
 word works whether the plot is vertical or horizontal and whatever kind it is.
-Every complete-plot action reads them when it creates a plot, and `editPlot`
+Every complete-plot action reads them when it creates a plot, also as the
+`plot.options` of `createLayerPlot` and `createAdjacentPlot`, and `editPlot`
 reads them when it restates one:
 
 | Role word | Means | Shapes | Example |

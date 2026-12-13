@@ -301,7 +301,8 @@ color field가 grain에 없으면 각 action의 기존 오류가 난다. `groupB
 option 옆에 같은 role 단어를 같은 모양으로 읽는다. 표 하나(`src/actions/charts/roleWords.js`의 `TABLE`)가 종류마다
 role이 어느 option인지 말하고, `action()`의 argument reader(`registerActionArgumentReader`)가 구현보다 먼저 인자를
 자기 철자로 옮긴다. 구현, plot record, `editPlot`·`switchMark`는 자기 철자만 본다. trace에는 호출한 단어가 남는다.
-Full과 Basic program이 같은 reader를 쓴다.
+Full과 Basic program이 같은 reader를 쓴다. `createLayerPlot`·`createAdjacentPlot`의 `plot.options`도 상속을 채우기 전에
+같은 표로 읽는다. 인자에 getter가 있으면 reader는 읽지 않고 action 자신의 검증이 거부한다.
 
 - 단어: `category`(mark가 서는 이산 field. 다른 type의 field는 값으로 읽어 `fieldType: "nominal"`, 순서형이면
   `"ordinal"`을 붙인다), `value`(측정 field: `"field"`, `{ field }`, summary를 받는 종류에서 `{ field, aggregate }`),
@@ -316,7 +317,7 @@ Full과 Basic program이 같은 reader를 쓴다.
   type에서 읽은 방향, 그 밖에는 vertical)에 따라 category와 value를 x/y에 놓는다. category·value 종류(dot, lollipop,
   dumbbell, raincloud)는 `x`/`y`를 field type과 `aggregate`로 category와 value로 읽고 방향을 정한다. 둘 다 측정이거나
   둘 다 category면 `reason: "role-missing"`. 극좌표 종류는 `theta`·`radius`를 같은 방식으로 읽는다.
-- 거부: 종류에 없는 role은 `code: "invalid-option"`, `reason: "no-such-role"`, `optionPath`, `candidates`(종류가 가진
+- 거부: 종류에 없는 role은 `code: "incompatible-resource"`, `reason: "no-such-role"`, `optionPath`, `candidates`(종류가 가진
   role 단어와 자기 고유 단어), 형제 action이 그 role을 가지면 `use`(scatter의 summary → `createDotPlot`, dumbbell의
   `value` → `createDotPlot`, pie의 `x` → `createBarPlot`, histogram의 summary → `createBarPlot`). 방향이 하나인 종류의
   `orientation`은 `reason: "single-orientation"`. 한 role을 두 번 다른 값으로 말하면(`category`와 그것이 놓일

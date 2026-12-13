@@ -16959,12 +16959,22 @@
         {
           "name": "target",
           "required": false,
-          "type": "string | ActionTargetList | ScopedActionTarget | undefined"
+          "type": "string | undefined"
         },
         {
           "name": "data",
           "required": false,
           "type": "string | undefined"
+        },
+        {
+          "name": "x",
+          "required": false,
+          "type": "string | BoxPlotPositionChannel | undefined"
+        },
+        {
+          "name": "y",
+          "required": false,
+          "type": "string | BoxPlotPositionChannel | undefined"
         },
         {
           "name": "coordinate",
@@ -17020,16 +17030,6 @@
           "name": "split",
           "required": false,
           "type": "PlotSeriesRole | undefined"
-        },
-        {
-          "name": "x",
-          "required": false,
-          "type": "string | BoxPlotPositionChannel | undefined"
-        },
-        {
-          "name": "y",
-          "required": false,
-          "type": "string | BoxPlotPositionChannel | undefined"
         },
         {
           "name": "category",
@@ -17285,12 +17285,22 @@
         {
           "name": "target",
           "required": false,
-          "type": "string | ActionTargetList | ScopedActionTarget | undefined"
+          "type": "string | undefined"
         },
         {
           "name": "data",
           "required": false,
           "type": "string | undefined"
+        },
+        {
+          "name": "x",
+          "required": false,
+          "type": "string | BoxPlotPositionChannel | undefined"
+        },
+        {
+          "name": "y",
+          "required": false,
+          "type": "string | BoxPlotPositionChannel | undefined"
         },
         {
           "name": "coordinate",
@@ -17336,16 +17346,6 @@
           "name": "split",
           "required": false,
           "type": "PlotSeriesRole | undefined"
-        },
-        {
-          "name": "x",
-          "required": false,
-          "type": "string | BoxPlotPositionChannel | undefined"
-        },
-        {
-          "name": "y",
-          "required": false,
-          "type": "string | BoxPlotPositionChannel | undefined"
         },
         {
           "name": "category",
@@ -17590,6 +17590,16 @@
           "type": "string | undefined"
         },
         {
+          "name": "x",
+          "required": true,
+          "type": "ViolinPlotPositionChannel"
+        },
+        {
+          "name": "y",
+          "required": true,
+          "type": "ViolinPlotPositionChannel"
+        },
+        {
           "name": "split",
           "required": false,
           "type": "ViolinPlotSplitOptions | undefined"
@@ -17635,16 +17645,6 @@
           "type": "PlotOrientationRole | undefined"
         },
         {
-          "name": "x",
-          "required": false,
-          "type": "ViolinPlotPositionChannel"
-        },
-        {
-          "name": "y",
-          "required": false,
-          "type": "ViolinPlotPositionChannel"
-        },
-        {
           "name": "target",
           "required": false,
           "type": "ActionTargetList | ScopedActionTarget"
@@ -17654,7 +17654,7 @@
         "createViolinPlot({ x, y, density?, area? })",
         "createViolinPlot({ x, y, split, color?, guides? })"
       ],
-      "snippet": "program.createViolinPlot({})",
+      "snippet": "program.createViolinPlot({ x: \"x\", y: \"y\" })",
       "errors": [],
       "route": "/reference/actions/statistics/#createviolinplot"
     },
@@ -34319,6 +34319,11 @@
           "type": "PointFacadePositionChannel"
         },
         {
+          "name": "y",
+          "required": true,
+          "type": "PointFacadePositionChannel"
+        },
+        {
           "name": "color",
           "required": false,
           "type": "BasicColorChannel | undefined"
@@ -34359,25 +34364,20 @@
           "type": "PlotSeriesRole | undefined"
         },
         {
-          "name": "y",
+          "name": "target",
           "required": false,
-          "type": "PointFacadePositionChannel"
+          "type": "ActionTargetList | ScopedActionTarget"
         },
         {
           "name": "value",
           "required": false,
           "type": "PlotMeasureRole"
-        },
-        {
-          "name": "target",
-          "required": false,
-          "type": "ActionTargetList | ScopedActionTarget"
         }
       ],
       "callPatterns": [
-        "createScatterPlot({ x, id?, data?, coordinate?, target?, missing?, color?, stroke? })"
+        "createScatterPlot({ x, y, id?, data?, coordinate?, target?, missing?, color? })"
       ],
-      "snippet": "program.createScatterPlot({ x: \"x\" })",
+      "snippet": "program.createScatterPlot({ x: \"x\", y: \"y\" })",
       "errors": [],
       "route": "/reference/actions/charts-data/#createscatterplot"
     },
@@ -34474,6 +34474,16 @@
           "type": "string | undefined"
         },
         {
+          "name": "x",
+          "required": true,
+          "type": "TextPlotPositionChannel"
+        },
+        {
+          "name": "y",
+          "required": true,
+          "type": "TextPlotPositionChannel"
+        },
+        {
           "name": "text",
           "required": true,
           "type": "string | Omit<{ target?: string | undefined; format?: ValueFormat | undefined; } & { field: string; value?: undefined; content?: undefined; normalizeBy?: undefined; }, \"coordinate\" | \"target\"> | Omit<...>"
@@ -34504,14 +34514,9 @@
           "type": "PlotSeriesRole | undefined"
         },
         {
-          "name": "x",
+          "name": "target",
           "required": false,
-          "type": "TextPlotPositionChannel"
-        },
-        {
-          "name": "y",
-          "required": false,
-          "type": "TextPlotPositionChannel"
+          "type": "ActionTargetList | ScopedActionTarget"
         },
         {
           "name": "category",
@@ -34527,11 +34532,6 @@
           "name": "orientation",
           "required": false,
           "type": "PlotOrientationRole | undefined"
-        },
-        {
-          "name": "target",
-          "required": false,
-          "type": "ActionTargetList | ScopedActionTarget"
         }
       ],
       "callPatterns": [
@@ -34622,6 +34622,26 @@
       },
       "options": [
         {
+          "name": "value",
+          "required": true,
+          "type": "EndpointValueChannel"
+        },
+        {
+          "name": "color",
+          "required": false,
+          "type": "EndpointSeriesChannel | undefined"
+        },
+        {
+          "name": "point",
+          "required": false,
+          "type": "(StrokeStyleDetails & { maxItems?: number | undefined; clip?: boolean | undefined; radius?: number | undefined; shape?: PointShape | undefined; fill?: string | undefined; opacity?: number | undefined; stroke?: FilledMarkStroke | undefined; strokeWidth?: number | undefined; }) | undefined"
+        },
+        {
+          "name": "labels",
+          "required": false,
+          "type": "false | EndpointLabelOptions | undefined"
+        },
+        {
           "name": "missing",
           "required": false,
           "type": "\"error\" | \"skip\" | undefined"
@@ -34640,6 +34660,11 @@
           "name": "coordinate",
           "required": false,
           "type": "string | undefined"
+        },
+        {
+          "name": "category",
+          "required": true,
+          "type": "EndpointCategoryChannel"
         },
         {
           "name": "orientation",
@@ -34662,21 +34687,6 @@
           "type": "EndpointPlotSummary | undefined"
         },
         {
-          "name": "color",
-          "required": false,
-          "type": "EndpointSeriesChannel | undefined"
-        },
-        {
-          "name": "point",
-          "required": false,
-          "type": "(StrokeStyleDetails & { maxItems?: number | undefined; clip?: boolean | undefined; radius?: number | undefined; shape?: PointShape | undefined; fill?: string | undefined; opacity?: number | undefined; stroke?: FilledMarkStroke | undefined; strokeWidth?: number | undefined; }) | undefined"
-        },
-        {
-          "name": "labels",
-          "required": false,
-          "type": "false | EndpointLabelOptions | undefined"
-        },
-        {
           "name": "groupBy",
           "required": false,
           "type": "PlotSeriesRole | undefined"
@@ -34695,16 +34705,6 @@
           "name": "y",
           "required": false,
           "type": "EndpointPositionRole"
-        },
-        {
-          "name": "value",
-          "required": false,
-          "type": "EndpointValueChannel"
-        },
-        {
-          "name": "category",
-          "required": false,
-          "type": "EndpointCategoryChannel"
         },
         {
           "name": "target",
@@ -34803,44 +34803,9 @@
       },
       "options": [
         {
-          "name": "missing",
-          "required": false,
-          "type": "\"error\" | \"skip\" | undefined"
-        },
-        {
-          "name": "id",
-          "required": false,
-          "type": "string | undefined"
-        },
-        {
-          "name": "data",
-          "required": false,
-          "type": "string | undefined"
-        },
-        {
-          "name": "coordinate",
-          "required": false,
-          "type": "string | undefined"
-        },
-        {
-          "name": "orientation",
-          "required": false,
-          "type": "\"horizontal\" | \"vertical\" | undefined"
-        },
-        {
-          "name": "summary",
-          "required": false,
-          "type": "EndpointPlotSummary | undefined"
-        },
-        {
-          "name": "guides",
-          "required": false,
-          "type": "false | CartesianSeparateGuideOptions | undefined"
-        },
-        {
-          "name": "aggregate",
-          "required": false,
-          "type": "EndpointPlotSummary | undefined"
+          "name": "value",
+          "required": true,
+          "type": "EndpointValueChannel"
         },
         {
           "name": "color",
@@ -34868,6 +34833,51 @@
           "type": "false | EndpointLabelOptions | undefined"
         },
         {
+          "name": "missing",
+          "required": false,
+          "type": "\"error\" | \"skip\" | undefined"
+        },
+        {
+          "name": "id",
+          "required": false,
+          "type": "string | undefined"
+        },
+        {
+          "name": "data",
+          "required": false,
+          "type": "string | undefined"
+        },
+        {
+          "name": "coordinate",
+          "required": false,
+          "type": "string | undefined"
+        },
+        {
+          "name": "category",
+          "required": true,
+          "type": "EndpointCategoryChannel"
+        },
+        {
+          "name": "orientation",
+          "required": false,
+          "type": "\"horizontal\" | \"vertical\" | undefined"
+        },
+        {
+          "name": "summary",
+          "required": false,
+          "type": "EndpointPlotSummary | undefined"
+        },
+        {
+          "name": "guides",
+          "required": false,
+          "type": "false | CartesianSeparateGuideOptions | undefined"
+        },
+        {
+          "name": "aggregate",
+          "required": false,
+          "type": "EndpointPlotSummary | undefined"
+        },
+        {
           "name": "groupBy",
           "required": false,
           "type": "PlotSeriesRole | undefined"
@@ -34886,16 +34896,6 @@
           "name": "y",
           "required": false,
           "type": "EndpointPositionRole"
-        },
-        {
-          "name": "value",
-          "required": false,
-          "type": "EndpointValueChannel"
-        },
-        {
-          "name": "category",
-          "required": false,
-          "type": "EndpointCategoryChannel"
         },
         {
           "name": "target",
@@ -35041,6 +35041,11 @@
           "type": "string | undefined"
         },
         {
+          "name": "category",
+          "required": true,
+          "type": "EndpointCategoryChannel"
+        },
+        {
           "name": "orientation",
           "required": false,
           "type": "\"horizontal\" | \"vertical\" | undefined"
@@ -35059,11 +35064,6 @@
           "name": "aggregate",
           "required": false,
           "type": "EndpointPlotSummary | undefined"
-        },
-        {
-          "name": "category",
-          "required": false,
-          "type": "EndpointCategoryChannel"
         },
         {
           "name": "x",
@@ -35308,11 +35308,6 @@
       },
       "options": [
         {
-          "name": "category",
-          "required": false,
-          "type": "PlotSeriesRole | undefined"
-        },
-        {
           "name": "id",
           "required": false,
           "type": "string | undefined"
@@ -35326,6 +35321,11 @@
           "name": "coordinate",
           "required": false,
           "type": "string | undefined"
+        },
+        {
+          "name": "field",
+          "required": true,
+          "type": "string"
         },
         {
           "name": "groupBy",
@@ -35368,6 +35368,11 @@
           "type": "false | CartesianPathGuideOptions | undefined"
         },
         {
+          "name": "category",
+          "required": false,
+          "type": "PlotSeriesRole | undefined"
+        },
+        {
           "name": "split",
           "required": false,
           "type": "PlotSeriesRole | undefined"
@@ -35383,20 +35388,15 @@
           "type": "PlotMeasureRole"
         },
         {
-          "name": "field",
-          "required": false,
-          "type": "string"
-        },
-        {
           "name": "target",
           "required": false,
           "type": "ActionTargetList | ScopedActionTarget"
         }
       ],
       "callPatterns": [
-        "createECDFPlot({ id?, data?, coordinate?, target?, category?, groupBy?, weight?, missing? })"
+        "createECDFPlot({ field, id?, data?, coordinate?, target?, groupBy?, weight?, missing? })"
       ],
-      "snippet": "program.createECDFPlot({})",
+      "snippet": "program.createECDFPlot({ field: \"value\" })",
       "errors": [],
       "route": "/reference/actions/charts-data/#createecdfplot"
     },
@@ -35486,6 +35486,11 @@
           "type": "string | undefined"
         },
         {
+          "name": "field",
+          "required": false,
+          "type": "string | undefined"
+        },
+        {
           "name": "missing",
           "required": false,
           "type": "\"drop\" | \"error\" | undefined"
@@ -35494,11 +35499,6 @@
           "name": "as",
           "required": false,
           "type": "ECDFOutputFields | undefined"
-        },
-        {
-          "name": "field",
-          "required": false,
-          "type": "unknown"
         },
         {
           "name": "groupBy",
@@ -35517,9 +35517,9 @@
         }
       ],
       "callPatterns": [
-        "editECDFPlot({ target?, data?, coordinate?, missing?, as?, field?, groupBy?, weight? })"
+        "editECDFPlot({ target?, data?, coordinate?, field?, missing?, as?, groupBy?, weight? })"
       ],
-      "snippet": "program.editECDFPlot({ missing: \"drop\" })",
+      "snippet": "program.editECDFPlot({ field: \"value\" })",
       "errors": [],
       "route": "/reference/actions/charts-data/#editecdfplot"
     },
@@ -35650,19 +35650,24 @@
           "type": "false | CartesianSeparateGuideOptions | undefined"
         },
         {
+          "name": "x",
+          "required": true,
+          "type": "string | ErrorBarIntervalChannel | ErrorBarPositionChannel"
+        },
+        {
+          "name": "y",
+          "required": true,
+          "type": "string | ErrorBarIntervalChannel | ErrorBarPositionChannel"
+        },
+        {
           "name": "split",
           "required": false,
           "type": "PlotSeriesRole | undefined"
         },
         {
-          "name": "x",
+          "name": "target",
           "required": false,
-          "type": "string | ErrorBarPositionChannel"
-        },
-        {
-          "name": "y",
-          "required": false,
-          "type": "string | ErrorBarIntervalChannel"
+          "type": "ActionTargetList | ScopedActionTarget"
         },
         {
           "name": "category",
@@ -35688,11 +35693,6 @@
           "name": "summary",
           "required": false,
           "type": "\"mean\" | \"median\" | undefined"
-        },
-        {
-          "name": "target",
-          "required": false,
-          "type": "ActionTargetList | ScopedActionTarget"
         }
       ],
       "callPatterns": [
@@ -35795,6 +35795,11 @@
         },
         {
           "name": "x",
+          "required": true,
+          "type": "RegressionPlotPositionChannel"
+        },
+        {
+          "name": "y",
           "required": true,
           "type": "RegressionPlotPositionChannel"
         },
@@ -35907,11 +35912,6 @@
           "name": "value",
           "required": false,
           "type": "PlotMeasureRole"
-        },
-        {
-          "name": "y",
-          "required": false,
-          "type": "RegressionPlotPositionChannel"
         },
         {
           "name": "target",
@@ -36042,6 +36042,16 @@
           "type": "(StrokeStyleDetails & { clip?: boolean | undefined; missing?: \"break\" | \"error\" | undefined; strokeWidth?: number | undefined; curve?: CurveInterpolation | undefined; tension?: number | undefined; stroke?: string | undefined; opacity?: number | undefined; closed?: false | undefined; }) | undefined"
         },
         {
+          "name": "x",
+          "required": true,
+          "type": "{ field: string; fieldType?: \"quantitative\" | undefined; aggregate?: AggregateOperation | undefined; scale?: NonPointQuantitativePositionScaleOptions | undefined; } | { ...; } | LineXPositionChannel"
+        },
+        {
+          "name": "y",
+          "required": true,
+          "type": "string | (({ field: string; } & ({ fieldType: \"nominal\" | \"ordinal\"; scale?: NonPointCategoricalPositionScaleOptions | undefined; } | { ...; } | { ...; })) & { ...; }) | ({ ...; } & { ...; }) | ({ ...; } & { ...; }) | ({ ...; } & { ...; })"
+        },
+        {
           "name": "guides",
           "required": false,
           "type": "false | LinePlotGuides<\"horizontal\"> | LinePlotGuides<\"vertical\"> | undefined"
@@ -36052,14 +36062,9 @@
           "type": "PlotSeriesRole | undefined"
         },
         {
-          "name": "x",
+          "name": "target",
           "required": false,
-          "type": "LineXPositionChannel"
-        },
-        {
-          "name": "y",
-          "required": false,
-          "type": "string | ({ field: string; } & { fieldType?: \"quantitative\" | undefined; aggregate?: AggregateOperation | undefined; scale?: NonPointQuantitativePositionScaleOptions | undefined; }) | ({ ...; } & { ...; })"
+          "type": "ActionTargetList | ScopedActionTarget"
         },
         {
           "name": "category",
@@ -36085,17 +36090,12 @@
           "name": "summary",
           "required": false,
           "type": "AggregateOperation | undefined"
-        },
-        {
-          "name": "target",
-          "required": false,
-          "type": "ActionTargetList | ScopedActionTarget"
         }
       ],
       "callPatterns": [
-        "createLinePlot({ id?, data?, coordinate?, target?, color?, groupBy?, strokeDash?, line? })"
+        "createLinePlot({ x, y, id?, data?, coordinate?, target?, color?, groupBy? })"
       ],
-      "snippet": "program.createLinePlot({})",
+      "snippet": "program.createLinePlot({ x: \"x\", y: \"y\" })",
       "errors": [],
       "route": "/reference/actions/charts-data/#createlineplot"
     },
@@ -36190,6 +36190,16 @@
           "type": "string | undefined"
         },
         {
+          "name": "theta",
+          "required": true,
+          "type": "PolarThetaChannel"
+        },
+        {
+          "name": "radius",
+          "required": true,
+          "type": "PolarRadiusChannel"
+        },
+        {
           "name": "color",
           "required": false,
           "type": "BasicColorChannel | undefined"
@@ -36225,14 +36235,9 @@
           "type": "PlotSeriesRole | undefined"
         },
         {
-          "name": "theta",
+          "name": "target",
           "required": false,
-          "type": "PolarThetaChannel"
-        },
-        {
-          "name": "radius",
-          "required": false,
-          "type": "PolarRadiusChannel"
+          "type": "ActionTargetList | ScopedActionTarget"
         },
         {
           "name": "category",
@@ -36243,11 +36248,6 @@
           "name": "value",
           "required": false,
           "type": "PlotMeasureRole"
-        },
-        {
-          "name": "target",
-          "required": false,
-          "type": "ActionTargetList | ScopedActionTarget"
         }
       ],
       "callPatterns": [
@@ -36350,6 +36350,16 @@
           "type": "string | undefined"
         },
         {
+          "name": "theta",
+          "required": true,
+          "type": "PolarThetaChannel"
+        },
+        {
+          "name": "radius",
+          "required": true,
+          "type": "PolarRadiusChannel"
+        },
+        {
           "name": "color",
           "required": false,
           "type": "LineCategoricalColorChannel<NonPointCategoricalColorScaleOptions> | undefined"
@@ -36380,14 +36390,9 @@
           "type": "PlotSeriesRole | undefined"
         },
         {
-          "name": "theta",
+          "name": "target",
           "required": false,
-          "type": "PolarThetaChannel"
-        },
-        {
-          "name": "radius",
-          "required": false,
-          "type": "PolarRadiusChannel"
+          "type": "ActionTargetList | ScopedActionTarget"
         },
         {
           "name": "category",
@@ -36398,11 +36403,6 @@
           "name": "value",
           "required": false,
           "type": "PlotMeasureRole"
-        },
-        {
-          "name": "target",
-          "required": false,
-          "type": "ActionTargetList | ScopedActionTarget"
         }
       ],
       "callPatterns": [
@@ -36488,16 +36488,6 @@
       },
       "options": [
         {
-          "name": "aggregate",
-          "required": false,
-          "type": "AggregateOperation | undefined"
-        },
-        {
-          "name": "summary",
-          "required": false,
-          "type": "AggregateOperation | undefined"
-        },
-        {
           "name": "id",
           "required": false,
           "type": "string | undefined"
@@ -36543,9 +36533,29 @@
           "type": "false | RadarGuideOptions | undefined"
         },
         {
+          "name": "category",
+          "required": false,
+          "type": "RadarCategoryChannel | undefined"
+        },
+        {
+          "name": "value",
+          "required": false,
+          "type": "{ field: string; aggregate: AggregateOperation; } | PolarRadiusChannel | undefined"
+        },
+        {
           "name": "wide",
           "required": false,
           "type": "RadarWideOptions | undefined"
+        },
+        {
+          "name": "aggregate",
+          "required": false,
+          "type": "AggregateOperation | undefined"
+        },
+        {
+          "name": "summary",
+          "required": false,
+          "type": "AggregateOperation | undefined"
         },
         {
           "name": "split",
@@ -36566,16 +36576,6 @@
           "name": "target",
           "required": false,
           "type": "ActionTargetList | ScopedActionTarget"
-        },
-        {
-          "name": "category",
-          "required": false,
-          "type": "RadarCategoryChannel"
-        },
-        {
-          "name": "value",
-          "required": false,
-          "type": "{ field: string; aggregate: AggregateOperation; } | PolarRadiusChannel"
         }
       ],
       "callPatterns": [
@@ -36765,9 +36765,19 @@
           "type": "false | RugGuideOptions | undefined"
         },
         {
-          "name": "edge",
+          "name": "x",
           "required": false,
-          "type": "\"bottom\" | \"left\" | \"right\" | \"top\" | undefined"
+          "type": "RugMeasureChannel | undefined"
+        },
+        {
+          "name": "y",
+          "required": false,
+          "type": "RugMeasureChannel | undefined"
+        },
+        {
+          "name": "edge",
+          "required": true,
+          "type": "\"bottom\" | \"left\" | \"right\" | \"top\""
         },
         {
           "name": "value",
@@ -36778,16 +36788,6 @@
           "name": "orientation",
           "required": false,
           "type": "PlotOrientationRole | undefined"
-        },
-        {
-          "name": "x",
-          "required": false,
-          "type": "RugMeasureChannel"
-        },
-        {
-          "name": "y",
-          "required": false,
-          "type": "RugMeasureChannel"
         },
         {
           "name": "target",
@@ -36925,6 +36925,16 @@
           "type": "false | ColorMappedPointGuideOptions | undefined"
         },
         {
+          "name": "x",
+          "required": true,
+          "type": "string | { field: string; fieldType?: \"quantitative\" | undefined; temporalUnit?: undefined; scale?: NonPointQuantitativePositionScaleOptions | undefined; } | { ...; } | { ...; }"
+        },
+        {
+          "name": "y",
+          "required": false,
+          "type": "string | { field: string; fieldType?: \"quantitative\" | undefined; temporalUnit?: undefined; scale?: NonPointQuantitativePositionScaleOptions | undefined; } | { ...; } | { ...; } | undefined"
+        },
+        {
           "name": "jitter",
           "required": false,
           "type": "false | StripBandJitterOptions | StripPixelJitterOptions | undefined"
@@ -36953,16 +36963,6 @@
           "name": "orientation",
           "required": false,
           "type": "PlotOrientationRole | undefined"
-        },
-        {
-          "name": "x",
-          "required": false,
-          "type": "RugMeasureChannel"
-        },
-        {
-          "name": "y",
-          "required": false,
-          "type": "StripCategoryChannel"
         },
         {
           "name": "target",
@@ -37103,6 +37103,16 @@
           "type": "false | ColorMappedPointGuideOptions | undefined"
         },
         {
+          "name": "x",
+          "required": true,
+          "type": "string | { field: string; fieldType?: \"quantitative\" | undefined; temporalUnit?: undefined; scale?: NonPointQuantitativePositionScaleOptions | undefined; } | { ...; } | { ...; }"
+        },
+        {
+          "name": "y",
+          "required": true,
+          "type": "string | { field: string; fieldType?: \"quantitative\" | undefined; temporalUnit?: undefined; scale?: NonPointQuantitativePositionScaleOptions | undefined; } | { ...; } | { ...; }"
+        },
+        {
           "name": "groupBy",
           "required": false,
           "type": "PlotSeriesRole | undefined"
@@ -37126,16 +37136,6 @@
           "name": "orientation",
           "required": false,
           "type": "PlotOrientationRole | undefined"
-        },
-        {
-          "name": "x",
-          "required": false,
-          "type": "RugMeasureChannel"
-        },
-        {
-          "name": "y",
-          "required": false,
-          "type": "StripCategoryChannel"
         },
         {
           "name": "target",
@@ -37251,6 +37251,16 @@
           "type": "string | undefined"
         },
         {
+          "name": "category",
+          "required": true,
+          "type": "RaincloudCategoryChannel"
+        },
+        {
+          "name": "value",
+          "required": true,
+          "type": "RaincloudValueChannel"
+        },
+        {
           "name": "orientation",
           "required": false,
           "type": "\"horizontal\" | \"vertical\" | undefined"
@@ -37296,14 +37306,9 @@
           "type": "PlotSeriesRole | undefined"
         },
         {
-          "name": "category",
+          "name": "target",
           "required": false,
-          "type": "RaincloudCategoryChannel"
-        },
-        {
-          "name": "value",
-          "required": false,
-          "type": "RaincloudValueChannel"
+          "type": "ActionTargetList | ScopedActionTarget"
         },
         {
           "name": "x",
@@ -37314,11 +37319,6 @@
           "name": "y",
           "required": false,
           "type": "RaincloudPositionRole"
-        },
-        {
-          "name": "target",
-          "required": false,
-          "type": "ActionTargetList | ScopedActionTarget"
         }
       ],
       "callPatterns": [
@@ -37893,6 +37893,16 @@
           "type": "false | ColorGuides | undefined"
         },
         {
+          "name": "x",
+          "required": true,
+          "type": "BarRangePositionChannel | BarRangeOppositePositionChannel | (Omit<PositionEncodingBase, \"coordinate\" | \"target\"> & { ...; } & { ...; }) | (Omit<...> & ... 1 more ... & { ...; }) | (Omit<...> & ... 1 more ... & { ...; }) | (Omit<...> & ... 1 more ... & { ...; })"
+        },
+        {
+          "name": "y",
+          "required": true,
+          "type": "BarRangePositionChannel | BarRangeOppositePositionChannel | ({ field: string; bin?: undefined; fieldType: \"temporal\"; temporalUnit?: TemporalInputUnit | undefined; aggregate?: undefined; stack?: undefined; scale?: NonPointTemporalPositionScaleOptions | undefined; } & { ...; }) | ({ ...; } & ... 1 more ... & { ...; }..."
+        },
+        {
           "name": "groupBy",
           "required": false,
           "type": "PlotSeriesRole | undefined"
@@ -37923,16 +37933,6 @@
           "type": "AggregateOperation | undefined"
         },
         {
-          "name": "x",
-          "required": false,
-          "type": "string | (Omit<PositionEncodingBase, \"coordinate\" | \"target\"> & { fieldType?: \"quantitative\" | undefined; aggregate?: undefined; scale?: NonPointZeroSupportingPositionScaleOptions | undefined; } & { ...; }) | (Omit<...> & ... 1 more ... & { ...; }) | (Omit<...> & ... 1 more ... & { ...; }) | (Omit<...> & ... 1 more ..."
-        },
-        {
-          "name": "y",
-          "required": false,
-          "type": "string | ({ field: string; bin?: undefined; fieldType: \"temporal\"; temporalUnit?: TemporalInputUnit | undefined; aggregate?: undefined; stack?: undefined; scale?: NonPointTemporalPositionScaleOptions | undefined; } & { ...; }) | ({ ...; } & ... 1 more ... & { ...; }) | ({ ...; } & ... 1 more ... & { ...; }) | ({ ......"
-        },
-        {
           "name": "target",
           "required": false,
           "type": "ActionTargetList | ScopedActionTarget"
@@ -37942,7 +37942,7 @@
         "createBarPlot({ x, y, width?, color? })",
         "createBarPlot({ x: { lower, upper, scale? }, y, width?, guides? })"
       ],
-      "snippet": "program.createBarPlot({})",
+      "snippet": "program.createBarPlot({ x: \"x\", y: \"y\" })",
       "errors": [],
       "route": "/reference/actions/charts-data/#createbarplot"
     },
@@ -38075,11 +38075,6 @@
           "type": "StackMode | undefined"
         },
         {
-          "name": "category",
-          "required": false,
-          "type": "PlotSeriesRole | undefined"
-        },
-        {
           "name": "id",
           "required": false,
           "type": "string | undefined"
@@ -38095,6 +38090,11 @@
           "type": "string | undefined"
         },
         {
+          "name": "field",
+          "required": true,
+          "type": "string"
+        },
+        {
           "name": "color",
           "required": false,
           "type": "HistogramCategoricalColorChannel | undefined"
@@ -38108,6 +38108,11 @@
           "name": "guides",
           "required": false,
           "type": "false | (Omit<CartesianCategoricalGuideOptions, \"grid\"> & { grid?: false | ContinuousCartesianGridOptions | undefined; }) | undefined"
+        },
+        {
+          "name": "category",
+          "required": false,
+          "type": "PlotSeriesRole | undefined"
         },
         {
           "name": "groupBy",
@@ -38130,11 +38135,6 @@
           "type": "PlotMeasureRole"
         },
         {
-          "name": "field",
-          "required": false,
-          "type": "string"
-        },
-        {
           "name": "target",
           "required": false,
           "type": "ActionTargetList | ScopedActionTarget"
@@ -38144,7 +38144,7 @@
         "createHistogram({ field, maxBins? | binStep? | binBoundaries? })",
         "createHistogram({ field, color?, stack?, guides? })"
       ],
-      "snippet": "program.createHistogram({})",
+      "snippet": "program.createHistogram({ field: \"value\" })",
       "errors": [],
       "route": "/reference/actions/charts-data/#createhistogram"
     },
@@ -38231,8 +38231,8 @@
       "options": [
         {
           "name": "x",
-          "required": false,
-          "type": "BinnedHeatmapPositionChannel | HeatmapCategoryPositionChannel | undefined"
+          "required": true,
+          "type": "BinnedHeatmapPositionChannel | HeatmapCategoryPositionChannel"
         },
         {
           "name": "y",
@@ -38285,6 +38285,11 @@
           "type": "AggregateOperation | undefined"
         },
         {
+          "name": "target",
+          "required": false,
+          "type": "ActionTargetList | ScopedActionTarget"
+        },
+        {
           "name": "category",
           "required": false,
           "type": "PlotCategoryRole"
@@ -38293,11 +38298,6 @@
           "name": "value",
           "required": false,
           "type": "PlotSummarizedMeasureRole<AggregateOperation>"
-        },
-        {
-          "name": "target",
-          "required": false,
-          "type": "ActionTargetList | ScopedActionTarget"
         }
       ],
       "callPatterns": [
@@ -38887,16 +38887,6 @@
       },
       "options": [
         {
-          "name": "aggregate",
-          "required": false,
-          "type": "\"count\" | \"sum\" | undefined"
-        },
-        {
-          "name": "summary",
-          "required": false,
-          "type": "\"count\" | \"sum\" | undefined"
-        },
-        {
           "name": "id",
           "required": false,
           "type": "string | undefined"
@@ -38937,14 +38927,24 @@
           "type": "false | { axes?: false | undefined; grid?: false | undefined; legend?: false | PieLegendOptions | undefined; } | undefined"
         },
         {
+          "name": "value",
+          "required": false,
+          "type": "string | { aggregate: \"count\"; } | { field: string; aggregate?: \"sum\" | undefined; } | undefined"
+        },
+        {
+          "name": "aggregate",
+          "required": false,
+          "type": "\"count\" | \"sum\" | undefined"
+        },
+        {
+          "name": "summary",
+          "required": false,
+          "type": "\"count\" | \"sum\" | undefined"
+        },
+        {
           "name": "theta",
           "required": false,
           "type": "PlotSummarizedMeasureRole<\"sum\">"
-        },
-        {
-          "name": "value",
-          "required": false,
-          "type": "{ aggregate: \"count\"; } | undefined"
         },
         {
           "name": "target",
@@ -39047,11 +39047,6 @@
       },
       "options": [
         {
-          "name": "aggregate",
-          "required": false,
-          "type": "\"count\" | \"sum\" | undefined"
-        },
-        {
           "name": "id",
           "required": false,
           "type": "string | undefined"
@@ -39067,14 +39062,14 @@
           "type": "string | undefined"
         },
         {
+          "name": "category",
+          "required": true,
+          "type": "PieCategory"
+        },
+        {
           "name": "color",
           "required": false,
           "type": "false | PieColor | undefined"
-        },
-        {
-          "name": "summary",
-          "required": false,
-          "type": "\"count\" | \"sum\" | undefined"
         },
         {
           "name": "radiusScale",
@@ -39092,6 +39087,21 @@
           "type": "false | MeasuredRadialGuideOptions | undefined"
         },
         {
+          "name": "value",
+          "required": false,
+          "type": "string | { aggregate: \"count\"; } | { field: string; aggregate?: \"sum\" | undefined; } | undefined"
+        },
+        {
+          "name": "aggregate",
+          "required": false,
+          "type": "\"count\" | \"sum\" | undefined"
+        },
+        {
+          "name": "summary",
+          "required": false,
+          "type": "\"count\" | \"sum\" | undefined"
+        },
+        {
           "name": "theta",
           "required": false,
           "type": "PieCategory"
@@ -39102,23 +39112,13 @@
           "type": "PlotSummarizedMeasureRole<\"sum\"> | undefined"
         },
         {
-          "name": "category",
-          "required": false,
-          "type": "PieCategory"
-        },
-        {
-          "name": "value",
-          "required": false,
-          "type": "{ aggregate: \"count\"; } | undefined"
-        },
-        {
           "name": "target",
           "required": false,
           "type": "ActionTargetList | ScopedActionTarget"
         }
       ],
       "callPatterns": [
-        "createRosePlot({ id?, data?, coordinate?, target?, aggregate?, color?, summary?, radiusScale? })"
+        "createRosePlot({ category, id?, data?, coordinate?, target?, color?, radiusScale?, arc? })"
       ],
       "snippet": "program.createRosePlot({ category: \"category\" })",
       "errors": [],
@@ -39211,11 +39211,6 @@
       },
       "options": [
         {
-          "name": "aggregate",
-          "required": false,
-          "type": "\"count\" | \"sum\" | undefined"
-        },
-        {
           "name": "id",
           "required": false,
           "type": "string | undefined"
@@ -39231,14 +39226,14 @@
           "type": "string | undefined"
         },
         {
+          "name": "category",
+          "required": true,
+          "type": "PieCategory"
+        },
+        {
           "name": "color",
           "required": false,
           "type": "false | PieColor | undefined"
-        },
-        {
-          "name": "summary",
-          "required": false,
-          "type": "\"count\" | \"sum\" | undefined"
         },
         {
           "name": "radiusScale",
@@ -39256,6 +39251,21 @@
           "type": "false | MeasuredRadialGuideOptions | undefined"
         },
         {
+          "name": "value",
+          "required": false,
+          "type": "string | { aggregate: \"count\"; } | { field: string; aggregate?: \"sum\" | undefined; } | undefined"
+        },
+        {
+          "name": "aggregate",
+          "required": false,
+          "type": "\"count\" | \"sum\" | undefined"
+        },
+        {
+          "name": "summary",
+          "required": false,
+          "type": "\"count\" | \"sum\" | undefined"
+        },
+        {
           "name": "theta",
           "required": false,
           "type": "PieCategory"
@@ -39266,23 +39276,13 @@
           "type": "PlotSummarizedMeasureRole<\"sum\"> | undefined"
         },
         {
-          "name": "category",
-          "required": false,
-          "type": "PieCategory"
-        },
-        {
-          "name": "value",
-          "required": false,
-          "type": "{ aggregate: \"count\"; } | undefined"
-        },
-        {
           "name": "target",
           "required": false,
           "type": "ActionTargetList | ScopedActionTarget"
         }
       ],
       "callPatterns": [
-        "createRadialBarPlot({ id?, data?, coordinate?, target?, aggregate?, color?, summary?, radiusScale? })"
+        "createRadialBarPlot({ category, id?, data?, coordinate?, target?, color?, radiusScale?, arc? })"
       ],
       "snippet": "program.createRadialBarPlot({ category: \"category\" })",
       "errors": [],
@@ -39400,6 +39400,11 @@
           "type": "string | undefined"
         },
         {
+          "name": "field",
+          "required": true,
+          "type": "string"
+        },
+        {
           "name": "groupBy",
           "required": false,
           "type": "string | false | undefined"
@@ -39470,19 +39475,19 @@
           "type": "false | DensityPlotGuideOptions | undefined"
         },
         {
-          "name": "split",
-          "required": false,
-          "type": "PlotSeriesRole | undefined"
-        },
-        {
           "name": "category",
           "required": false,
           "type": "PlotSeriesRole | undefined"
         },
         {
-          "name": "field",
+          "name": "split",
           "required": false,
-          "type": "string"
+          "type": "PlotSeriesRole | undefined"
+        },
+        {
+          "name": "target",
+          "required": false,
+          "type": "ActionTargetList | ScopedActionTarget"
         },
         {
           "name": "value",
@@ -39503,11 +39508,6 @@
           "name": "y",
           "required": false,
           "type": "PlotMeasureRole"
-        },
-        {
-          "name": "target",
-          "required": false,
-          "type": "ActionTargetList | ScopedActionTarget"
         }
       ],
       "callPatterns": [
@@ -39625,6 +39625,11 @@
           "type": "string | HorizonXEncoding"
         },
         {
+          "name": "y",
+          "required": true,
+          "type": "string | HorizonYEncoding"
+        },
+        {
           "name": "groupBy",
           "required": false,
           "type": "string | false | undefined"
@@ -39680,19 +39685,14 @@
           "type": "PlotSeriesRole | undefined"
         },
         {
-          "name": "y",
+          "name": "target",
           "required": false,
-          "type": "string | HorizonYEncoding"
+          "type": "ActionTargetList | ScopedActionTarget"
         },
         {
           "name": "value",
           "required": false,
           "type": "PlotMeasureRole"
-        },
-        {
-          "name": "target",
-          "required": false,
-          "type": "ActionTargetList | ScopedActionTarget"
         }
       ],
       "callPatterns": [
@@ -39829,6 +39829,21 @@
           "type": "\"center\" | \"diverging\" | \"fill\" | \"overlay\" | \"stack\" | \"wiggle\" | undefined"
         },
         {
+          "name": "valueChannel",
+          "required": false,
+          "type": "\"x\" | \"y\" | undefined"
+        },
+        {
+          "name": "x",
+          "required": true,
+          "type": "{ field: string; aggregate?: AggregateOperation | undefined; scale?: NonPointQuantitativePositionScaleOptions | undefined; } | AreaPlotIndependentChannel | ({ ...; } & ({ ...; } | { ...; }))"
+        },
+        {
+          "name": "y",
+          "required": true,
+          "type": "{ field: string; aggregate?: AggregateOperation | undefined; scale?: NonPointQuantitativePositionScaleOptions | undefined; } | { ...; } | AreaPlotIndependentChannel | ({ ...; } & ({ ...; } | { ...; })) | ({ ...; } & ({ ...; } | { ...; }))"
+        },
+        {
           "name": "baseline",
           "required": false,
           "type": "number | undefined"
@@ -39862,21 +39877,6 @@
           "name": "summary",
           "required": false,
           "type": "AggregateOperation | undefined"
-        },
-        {
-          "name": "valueChannel",
-          "required": false,
-          "type": "\"y\" | undefined"
-        },
-        {
-          "name": "x",
-          "required": false,
-          "type": "string | ({ field: string; } & { fieldType?: \"quantitative\" | undefined; scale?: NonPointQuantitativePositionScaleOptions | undefined; }) | ({ ...; } & { ...; })"
-        },
-        {
-          "name": "y",
-          "required": false,
-          "type": "string | { field: string; scale?: NonPointZeroSupportingPositionScaleOptions | undefined; } | ({ scale?: NonPointZeroSupportingPositionScaleOptions | undefined; } & ({ ...; } | { ...; }))"
         },
         {
           "name": "target",
@@ -47904,6 +47904,11 @@
           "type": "string | undefined"
         },
         {
+          "name": "stage",
+          "required": true,
+          "type": "string"
+        },
+        {
           "name": "value",
           "required": true,
           "type": "string"
@@ -47934,18 +47939,13 @@
           "type": "PlotCategoryRole"
         },
         {
-          "name": "stage",
-          "required": false,
-          "type": "string"
-        },
-        {
           "name": "target",
           "required": false,
           "type": "ActionTargetList | ScopedActionTarget"
         }
       ],
       "callPatterns": [
-        "createPyramidPlot({ value, id?, data?, coordinate?, target?, orientation?, gap?, percentBase? })"
+        "createPyramidPlot({ stage, value, id?, data?, coordinate?, target?, orientation?, gap? })"
       ],
       "snippet": "program.createPyramidPlot({ stage: \"stage\", value: \"value\" })",
       "errors": [],
@@ -48202,6 +48202,11 @@
           "type": "string | undefined"
         },
         {
+          "name": "x",
+          "required": true,
+          "type": "OHLCX"
+        },
+        {
           "name": "low",
           "required": true,
           "type": "string"
@@ -48272,23 +48277,18 @@
           "type": "false | ColorGuides | undefined"
         },
         {
-          "name": "x",
+          "name": "target",
           "required": false,
-          "type": "OHLCX"
+          "type": "ActionTargetList | ScopedActionTarget"
         },
         {
           "name": "category",
           "required": false,
           "type": "PlotCategoryRole"
-        },
-        {
-          "name": "target",
-          "required": false,
-          "type": "ActionTargetList | ScopedActionTarget"
         }
       ],
       "callPatterns": [
-        "createOHLCPlot({ low, high, open, close, id?, data?, coordinate?, yScale? })"
+        "createOHLCPlot({ x, low, high, open, close, id?, data?, coordinate? })"
       ],
       "snippet": "program.createOHLCPlot({ x: \"date\", low: \"low\", high: \"high\", open: \"open\", close: \"close\" })",
       "errors": [],
@@ -48566,7 +48566,17 @@
           "type": "string | undefined"
         },
         {
+          "name": "x",
+          "required": true,
+          "type": "WaterfallX"
+        },
+        {
           "name": "role",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "name": "value",
           "required": true,
           "type": "string"
         },
@@ -48616,14 +48626,9 @@
           "type": "false | ColorGuides | undefined"
         },
         {
-          "name": "x",
+          "name": "target",
           "required": false,
-          "type": "WaterfallX"
-        },
-        {
-          "name": "value",
-          "required": false,
-          "type": "string"
+          "type": "ActionTargetList | ScopedActionTarget"
         },
         {
           "name": "category",
@@ -48634,15 +48639,10 @@
           "name": "y",
           "required": false,
           "type": "(PlotMeasureRole | undefined) & PlotMeasureRole"
-        },
-        {
-          "name": "target",
-          "required": false,
-          "type": "ActionTargetList | ScopedActionTarget"
         }
       ],
       "callPatterns": [
-        "createWaterfallPlot({ role, id?, data?, coordinate?, yScale?, target?, reset?, width? })"
+        "createWaterfallPlot({ x, role, value, id?, data?, coordinate?, yScale?, target? })"
       ],
       "snippet": "program.createWaterfallPlot({ x: \"stage\", role: \"role\", value: \"amount\" })",
       "errors": [],
@@ -48966,6 +48966,21 @@
           "type": "TrailPosition | undefined"
         },
         {
+          "name": "y",
+          "required": false,
+          "type": "TrailPosition | undefined"
+        },
+        {
+          "name": "theta",
+          "required": false,
+          "type": "PolarThetaChannel | undefined"
+        },
+        {
+          "name": "radius",
+          "required": false,
+          "type": "PolarRadiusChannel | undefined"
+        },
+        {
           "name": "order",
           "required": false,
           "type": "string | false | { readonly field: string; readonly order?: \"ascending\" | \"descending\" | undefined; } | undefined"
@@ -48994,21 +49009,6 @@
           "name": "value",
           "required": false,
           "type": "PlotMeasureRole"
-        },
-        {
-          "name": "y",
-          "required": false,
-          "type": "TrailPosition"
-        },
-        {
-          "name": "theta",
-          "required": false,
-          "type": "PolarThetaChannel"
-        },
-        {
-          "name": "radius",
-          "required": false,
-          "type": "PolarRadiusChannel"
         },
         {
           "name": "target",

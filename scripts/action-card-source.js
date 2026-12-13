@@ -359,6 +359,25 @@ const plotRoleOptionTypes = Object.freeze({
   })
 });
 
+// `Create<Kind>Options` is a union of the kind's own options and the same
+// request in the shared role words (`WithRoleWords<Own, ...>`); the own type,
+// the first argument, is read. An alias of another such type is followed.
+function ownOptionsType(checker, source, signature) {
+  let name = signature.match(/^\w+\(options\??: (?:TargetedOptions<)?(Create\w+Options)>?\)/u)?.[1];
+  for (let depth = 0; name !== undefined && depth < 4; depth += 1) {
+    const definition = new RegExp(`^export type ${name} = (\\w+)(<\\s*(\\w+))?`, "mu").exec(source);
+    if (definition === null) return undefined;
+    if (definition[1] !== "WithRoleWords") { name = definition[2] === undefined ? definition[1] : undefined; continue; }
+    const own = definition[3];
+    for (const keyword of ["export interface ", "export type "]) {
+      const at = source.search(new RegExp(`^${keyword}${own}\\b`, "mu"));
+      if (at !== -1) return checker.getTypeAtPosition(declarationFile, at + keyword.length);
+    }
+    return undefined;
+  }
+  return undefined;
+}
+
 export async function declaredActionMetadata(actions) {
   const source = await readFile(declarationFile, "utf8");
   const api = new API({ cwd: root });
@@ -405,16 +424,28 @@ export async function declaredActionMetadata(actions) {
           const own = type === "unknown" ? wrappedProperties.find(candidate => candidate.name === property.name) : undefined;
           return own ? typeOf(own, own.valueDeclaration?.resolve(project) ?? declaration) : type;
         };
+        // A complete-plot action takes its own options or the same request in
+        // the shared role words. Its card states its own options as they are
+        // declared, required ones included, and the role words after them.
+        const own = ownOptionsType(checker, source, exactSignature);
+        const ownProperties = own ? topLevelPropertySymbols(checker, own, project, declaration) : [];
+        const ownNames = ownProperties.map(property => property.name);
+        // Required where every branch of its own options requires it.
+        const ownCommon = new Map(own ? checker.getPropertiesOfType(own).map(property => [property.name, property]) : []);
         const properties = topLevelPropertySymbols(checker, parameterType, project, declaration);
-        if (wrappedType) properties.sort((a, b) =>
+        if (own) properties.unshift(...ownProperties.filter(property => !properties.some(other => other.name === property.name)));
+        if (own) properties.sort((a, b) =>
+          (ownNames.includes(a.name) ? ownNames.indexOf(a.name) : ownNames.length) - (ownNames.includes(b.name) ? ownNames.indexOf(b.name) : ownNames.length));
+        else if (wrappedType) properties.sort((a, b) =>
           (order.includes(a.name) ? order.indexOf(a.name) : order.length) - (order.includes(b.name) ? order.indexOf(b.name) : order.length));
         for (const property of properties) {
           const propertyDeclaration = property.valueDeclaration?.resolve(project) ?? declaration;
-          const commonProperty = commonProperties.get(property.name);
+          const ownProperty = ownProperties.find(candidate => candidate.name === property.name);
+          const commonProperty = ownProperty ?? commonProperties.get(property.name);
           options.push({
             name: property.name,
-            required: commonProperty !== undefined &&
-              (commonProperty.flags & SymbolFlags.Optional) === 0,
+            required: own ? ownCommon.has(property.name) && (ownCommon.get(property.name).flags & SymbolFlags.Optional) === 0 :
+              commonProperty !== undefined && (commonProperty.flags & SymbolFlags.Optional) === 0,
             // Keep the exact named public payload instead of an expanded,
             // truncated Omit union for conditional branches.
             type: conditional && ["conditions", "otherwise"].includes(property.name)

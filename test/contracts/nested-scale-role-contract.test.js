@@ -5,6 +5,7 @@ import test from "node:test";
 import { chart } from "../../src/index.js";
 import { buildPublicOptionInventory } from
   "../support/scenarios/coverage-inventory.js";
+import { roleEntry, ROLE_WORDS } from "../../src/actions/charts/roleWords.js";
 
 const actionCards = JSON.parse(readFileSync(
   new URL("../../knowledge/action-cards.json", import.meta.url),
@@ -274,7 +275,42 @@ function directAction(program, action) {
   return undefined;
 }
 
+// A shared role word names a role the kind has under its own word, so its scale
+// path is witnessed by the own-word recipe restated in the shared word: each own
+// word is tried, and the library refuses a word that does not name that role.
+function roleWordScaleWitness(action, path, type) {
+  const entry = roleEntry(action);
+  const [word, ...rest] = path.split(".");
+  if (entry === undefined || !ROLE_WORDS.includes(word) || entry.own.includes(word)) return undefined;
+  const errors = [];
+  for (const own of [...new Set([...entry.own, ...(entry.measures ?? []), "x", "y", "category", "value"])]) {
+    if (own === word || !ROLE_WORDS.concat(entry.measures ?? []).includes(own)) continue;
+    const previousObserver = observeRecipe;
+    let receiver, input;
+    observeRecipe = (target, method, args) => {
+      previousObserver?.(target, method, args);
+      if (method === action) { receiver = target; input = args; }
+    };
+    try { buildScaleWitness(action, [own, ...rest].join("."), type); }
+    catch (error) { errors.push(`${own}: ${error.message}`); continue; }
+    finally { observeRecipe = previousObserver; }
+    if (input === undefined || !Object.hasOwn(input, own)) continue;
+    const { [own]: role, ...others } = input;
+    try {
+      const restated = { ...others, [word]: role };
+      const program = receiver[action](restated);
+      if (Object.values(program.resolvedScales).some(scale => scale.type === type)) {
+        observeRecipe?.(receiver, action, restated);
+        return program;
+      }
+    } catch (error) { errors.push(`${own} as ${word}: ${error.message}`); }
+  }
+  throw new Error(`No own-word witness restates ${action}.${path}=${type}: ${errors.join("; ")}`);
+}
+
 function buildScaleWitness(action, path, type) {
+  const restated = roleWordScaleWitness(action, path, type);
+  if (restated !== undefined) return restated;
   if (path.startsWith("otherwise.")) {
     // Trace arguments summarize arrays; reuse the observed public input so
     // discretized color and size ranges remain actual encoder payloads.
@@ -959,10 +995,10 @@ test("derives only role-reachable nested scale type paths", async () => {
   const conditional = scaleTypes.filter(option => option.path.startsWith("otherwise."));
   assert.deepEqual(conditional.map(option => option.action).sort(), ["encodeColor", "encodeOpacity", "encodeR", "encodeShape", "encodeSize", "encodeStroke", "encodeStrokeDash", "encodeStrokeWidth", "encodeTheta", "encodeX", "encodeXOffset", "encodeY", "encodeYOffset"].sort());
   for (const option of conditional) assert.deepEqual(option.values, options.get(`option-path:${option.action}.${option.path.slice("otherwise.".length)}`).values);
-  assert.equal(scaleTypes.filter(option => !["createAdjacentPlot", "createLayerPlot"].includes(option.action) && !conditional.includes(option)).length, 181);
+  assert.equal(scaleTypes.filter(option => !["createAdjacentPlot", "createLayerPlot"].includes(option.action) && !conditional.includes(option)).length, 194);
   assert.equal(scaleTypes.filter(option => option.action === "createAdjacentPlot").length, 22);
   assert.equal(scaleTypes.filter(option => option.action === "createLayerPlot").length, 22);
-  assert.equal(scaleTypes.filter(option => !["createAdjacentPlot", "createLayerPlot"].includes(option.action) && !conditional.includes(option)).reduce((sum, option) => sum + option.values.length, 0), 882);
+  assert.equal(scaleTypes.filter(option => !["createAdjacentPlot", "createLayerPlot"].includes(option.action) && !conditional.includes(option)).reduce((sum, option) => sum + option.values.length, 0), 921);
   for (const action of ["createWaterfallPlot", "editWaterfallPlot"]) {
     assert.deepEqual(options.get(`option-path:${action}.yScale.type`).values,
       ["string:linear", "string:pow", "string:sqrt", "string:symlog"]);

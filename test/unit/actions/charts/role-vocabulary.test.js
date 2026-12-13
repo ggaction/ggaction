@@ -162,7 +162,7 @@ test("every create facade is in the role table, and every role it lacks is refus
       // stand one way.
       const reason = word === "orientation" && roleEntry(create).place !== "none" ? "single-orientation" : "no-such-role";
       assert.equal(details.reason, reason, `${create} ${word}: ${error.message}`);
-      assert.equal(details.code, "invalid-option", `${create} ${word}`);
+      assert.equal(details.code, "incompatible-resource", `${create} ${word}`);
       if (reason !== "no-such-role") continue;
       assert.deepEqual(details.candidates.slice(0, has.size), [...has], `${create} ${word} candidates`);
       if (details.use !== undefined) {

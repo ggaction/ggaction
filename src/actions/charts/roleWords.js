@@ -230,14 +230,14 @@ function noSuchRole(operation, entry, word, { why, use, path = word } = {}) {
     (reason === undefined ? "." : `: ${reason}.`) +
     (sibling === undefined ? "" : ` ${sibling} has ${article(noun)} ${noun}.`) +
     (candidates.length === 0 ? "" : ` It takes ${candidates.join(", ")}.`)
-  ), { code: "invalid-option", reason: "no-such-role", optionPath: path, candidates,
+  ), { code: "incompatible-resource", reason: "no-such-role", optionPath: path, candidates,
     ...(sibling === undefined ? {} : { use: sibling }) });
 }
 
 function oneOrientation(operation) {
   return annotateError(new Error(
     `Unknown ${operation} option "orientation". ${operation} has one orientation.`
-  ), { code: "invalid-option", reason: "single-orientation", optionPath: "orientation" });
+  ), { code: "incompatible-resource", reason: "single-orientation", optionPath: "orientation" });
 }
 
 function show(value) {

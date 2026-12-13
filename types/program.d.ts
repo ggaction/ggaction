@@ -5143,12 +5143,12 @@ export interface CreateECDFPlotOwnOptions {
   guides?: false | CartesianPathGuideOptions;
 }
 export type EditECDFPlotOptions = { target?: string } & Partial<Pick<
-  CreateECDFPlotOptions,
+  CreateECDFPlotOwnOptions,
   "data" | "coordinate" | "field" | "missing" | "as"
 >> & {
-  groupBy?: CreateECDFPlotOptions["groupBy"] | false;
+  groupBy?: CreateECDFPlotOwnOptions["groupBy"] | false;
   weight?: string | false;
-  color?: CreateECDFPlotOptions["color"] | false;
+  color?: CreateECDFPlotOwnOptions["color"] | false;
 };
 
 export type PolarThetaChannel = string | ({ field: string; scale?: ThetaScaleOptions } & (

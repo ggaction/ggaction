@@ -15,6 +15,7 @@ import { hconcatAction, vconcatAction } from "./actions.js";
 import { plotComposition } from "../../selectors/plotComposition.js";
 import { inferCompositionOptions, constructorChannels } from "../../grammar/plotComposition.js";
 import { COMPOSITION_PLOT_ACTIONS } from "../../grammar/plotComposition.js";
+import { readRoleWords } from "../charts/roleWords.js";
 export const ADJACENT_PLOT_ACTIONS = COMPOSITION_PLOT_ACTIONS;
 
 const createAdjacentPlot = /* @__PURE__ */ closedAction({
@@ -34,9 +35,11 @@ const createAdjacentPlot = /* @__PURE__ */ closedAction({
   const id = args.id === undefined ? "adjacent" : validateUserId(args.id, "Adjacent view id");
   const sourceId = grouped ? this.compositionSpec.id : source.id;
   if (id === sourceId) throw new Error("Adjacent view id must differ from its source view id.");
-  const supplied = plot.options ?? {};
-  if (supplied === null || typeof supplied !== "object" || Array.isArray(supplied)) throw new TypeError("Adjacent plot options must be an object.");
-  if (Object.hasOwn(supplied, "id")) throw new Error("Adjacent plot id is owned by the adjacent view; use the top-level id.");
+  const given = plot.options ?? {};
+  if (given === null || typeof given !== "object" || Array.isArray(given)) throw new TypeError("Adjacent plot options must be an object.");
+  if (Object.hasOwn(given, "id")) throw new Error("Adjacent plot id is owned by the adjacent view; use the top-level id.");
+  // The plot's options in its own words, so what it inherits fills what it lacks.
+  const supplied = readRoleWords(template, action, given);
   const meaning = plotComposition(template,source.id);
   const dataset = requireMaterializedDataset(template, supplied.data ?? meaning.data);
   const bounds = compositionPlotBounds(this);
