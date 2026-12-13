@@ -3,8 +3,8 @@
   "status": "development",
   "packageVersion": "0.0.29",
   "contractId": "sha256:f635a495b175795d67ed152d940688251c6e432cfc360249fb9b2ba10b263409",
-  "sourceCommit": null,
-  "sourceRef": "main",
+  "sourceCommit": "e9afad77da41ab4991e6c808e5c9becd1307687e",
+  "sourceRef": "e9afad77da41ab4991e6c808e5c9becd1307687e",
   "exampleSourceRef": "f2cb783be3032051cb2d259862fdc3870525b6ca",
   "baseline": {
     "tag": "v0.0.13",

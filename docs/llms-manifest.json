@@ -5,7 +5,7 @@
   "provenance": {
     "status": "development",
     "contractId": "sha256:f635a495b175795d67ed152d940688251c6e432cfc360249fb9b2ba10b263409",
-    "sourceCommit": null,
+    "sourceCommit": "e9afad77da41ab4991e6c808e5c9becd1307687e",
     "baseline": {
       "tag": "v0.0.13",
       "commit": "6115fdd286303fc77e60a92fa3baf634cb282b8c",
@@ -88,8 +88,8 @@
         "long-requests-and-execution-recovery",
         "related"
       ],
-      "bytes": 11986,
-      "sha256": "c14c078d0d79db1cb04ee38a587d53a79e71b64caa952352b8ea4e083bc94523"
+      "bytes": 12058,
+      "sha256": "5324baec4f11e5fb084a78cfab440e37566a93b73150f0eb3bc6f7ddf40bb06d"
     },
     {
       "order": 5,
@@ -3745,8 +3745,8 @@
         "store-fully-materialized-circles-in-columns",
         "store-fully-materialized-paths-in-columns"
       ],
-      "bytes": 26295,
-      "sha256": "a7d3808413adff1353facf1a5cb1f44cea92e95e45c6044f6ff254932e4a28e0"
+      "bytes": 26367,
+      "sha256": "88927de2a7522e2202d416642014217d9ddea9f61cb65a2a51af42130bf8843b"
     },
     {
       "order": 139,
@@ -4089,8 +4089,8 @@
         "migration-from-v0026",
         "migration-from-v0013"
       ],
-      "bytes": 5590,
-      "sha256": "4dfa44daa811229b31f62b8eafe5112ec99d7171524bf46467acf025369a6cdf"
+      "bytes": 5623,
+      "sha256": "fd45c785a6468a7f6eed3145cd7b59fa19823af3f26e61e5c232a9fcc34cf5b7"
     },
     {
       "order": 160,
