@@ -1067,13 +1067,13 @@ Production Vite consumer의 minimal build는 다음 gzip upper bound를 넘지 �
 
 | Entry | Current gzip ceiling |
 | --- | --- |
-| `ggaction` | 845,000 bytes |
-| `ggaction/basic` | 445,000 bytes |
+| `ggaction` | 865,000 bytes |
+| `ggaction/basic` | 455,000 bytes |
 | `ggaction/svg` | 27,461 bytes |
 | `ggaction/graph` | 78,097 bytes |
 | `ggaction/interaction` | 147,500 bytes |
 | `ggaction/animation` | 365,000 bytes |
-| `ggaction/live` | 1,065,000 bytes |
+| `ggaction/live` | 1,085,000 bytes |
 
 
 

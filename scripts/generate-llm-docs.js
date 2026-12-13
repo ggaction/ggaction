@@ -109,7 +109,8 @@ function canonicalHtmlTarget(target, context = {}) {
 
 export function rewriteMarkdownLinks(markdown, context = {}) {
   return protectCode(markdown, source => source
-    .replace(/(!?\[[^\]\n]*\])\(([^)\n]+)\)/g, (_match, label, destination) => {
+    // A label may wrap onto the next line, as Markdown allows; a blank line ends it.
+    .replace(/(!?\[(?:[^\]\n]|\n(?![ \t]*\n))*\])\(([^)\n]+)\)/g, (_match, label, destination) => {
       const { target, suffix } = splitTarget(destination);
       return `${label}(${canonicalTarget(target, context)}${suffix})`;
     })

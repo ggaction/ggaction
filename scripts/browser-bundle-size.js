@@ -5,17 +5,17 @@ import path from "node:path";
 import { build } from "vite";
 
 // Ceilings for the append-only editing work in progress (measured on Node 24 in
-// CI: 829,541 / 436,628 / 361,023 / 145,265 / 1,048,761 gzip bytes; the full
-// entry later measured 831,281 on Node 20). Release preparation replaces them
-// with the measured maxima.
+// CI: 849,751 / 446,764 / 1,068,997 gzip bytes for the full, basic and live
+// entries at the second batch). Release preparation replaces them with the
+// measured maxima.
 export const BROWSER_BUNDLE_GZIP_LIMITS = Object.freeze({
-  ggaction: 845_000,
-  "ggaction/basic": 445_000,
+  ggaction: 865_000,
+  "ggaction/basic": 455_000,
   "ggaction/svg": 27_461, // Partition path runs: Node20/24 27,461 gzip bytes.
   "ggaction/graph": 78_097, // Review fixes: Node20/24 78,097 gzip bytes.
   "ggaction/animation": 365_000,
   "ggaction/interaction": 147_500,
-  "ggaction/live": 1_065_000
+  "ggaction/live": 1_085_000
 });
 
 function minimalBrowserSource(specifier) {
