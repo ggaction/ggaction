@@ -228,9 +228,14 @@ function prepareContentBounds(program, descriptors, profile) {
     boundsById.set(id, clipped === undefined || clipped.left > clipped.right || clipped.top > clipped.bottom
       ? bounds : union([bounds, clipped]));
   }
+  // Content flow packs each cell by its view rounded outward to whole pixels
+  // from the plot origin. A header anchored to the view stands off that same
+  // edge, so headers line up wherever the flow lines the packed edges up.
+  const packed = program.compositionSpec.spacing === "content";
+  const near = value => packed ? Math.floor(value) : value, far = value => packed ? Math.ceil(value) : value;
   const viewById = views === undefined ? undefined : new Map([...views].map(([id, item]) => [id, {
-    left: item.bounds.left + item.plot.x, right: item.bounds.right + item.plot.x,
-    top: item.bounds.top + item.plot.y, bottom: item.bounds.bottom + item.plot.y
+    left: near(item.bounds.left) + item.plot.x, right: far(item.bounds.right) + item.plot.x,
+    top: near(item.bounds.top) + item.plot.y, bottom: far(item.bounds.bottom) + item.plot.y
   }]));
   for (const descriptor of descriptors) {
     if (!["content", "view"].includes(descriptor.config.anchor)) continue;

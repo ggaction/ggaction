@@ -114,6 +114,25 @@ content spacing. Both preserve long-axis plot alignment. Role titles keep their 
 Evidence: `test/unit/actions/composition/facet-content-flow.test.js`,
 `test/contracts/facet-content-header-types.test.js`.
 
+Content spacing에서 `anchor:"view"` header가 서는 기준선은 content flow가 그 cell을 pack할 때 쓴 것과 같은 선이다.
+Flow는 각 cell의 view를 plot 원점에서 바깥쪽 정수 pixel로 올림해 pack한다(위·왼쪽은 `ceil(-top)`·`ceil(-left)`,
+아래·오른쪽은 `ceil(bottom)`·`ceil(right)`). Header는 이 올림한 선에서 `offset`만큼 떨어진다. 올림하지 않은 view에서
+재지 않는다. Header가 설 수 있는 네 변(top, bottom, left, right) 모두 같은 규칙이고 mark 종류와 무관하다.
+
+- 결과: 한 cell의 guide나 mark가 plot 밖으로 소수 pixel만큼 나가도 header의 plot 쪽 변은 모든 cell에서 서로
+  정수 pixel만큼만 다르다. Flow가 pack한 변을 한 선에 맞추는 cell들(둘째 row의 top, 둘째 column의 left)에서는
+  header도 한 선에 선다. 첫 row와 첫 column은 flow가 plot 원점을 공유시키고, 셋째 row/column부터는 flow가
+  column/row마다 따로 쌓으므로 앞 cell의 올림한 overflow 차이만큼 정수 pixel씩 다를 수 있다. Flow의 plot 원점
+  규칙은 바꾸지 않는다.
+- `offset`과 header 글자 extent의 합이 정수이면 plot 원점은 이전과 같다. 소수이면 flow의 올림 때문에 원점이
+  최대 1px 달라질 수 있다.
+- 바뀌지 않는 것: canvas/plot spacing은 정수 pack을 하지 않으므로 `anchor:"view"`가 올림하지 않은 view를 쓴다.
+  `anchor:"content"`(mark와 plot만)와 기본 plot anchor의 geometry는 그대로다. Strict unit의 header 거부도 그대로다.
+- 이 선은 저장하지 않는 derived geometry다. Immutable edit, source replay, `serializeProgram`/`deserializeProgram`은
+  같은 header 위치를 다시 만든다.
+
+Evidence: `test/unit/actions/composition/facet-view-header-edges.test.js`.
+
 ## Shared facet top lane
 
 The existing `facet`, `facetGrid`, `repeatCharts`, and facet `editCompositionLayout` accept
@@ -246,8 +265,9 @@ Evidence: `test/unit/layout/facet-top-lane.test.js`, `test/unit/actions/composit
   base/children, four-edge shared-legend placement and layout-edit preservation, incompatible guide, invalid
   channel, dependency, and ambiguous-source rejection; Polar theta/radius and Parallel dimension domains, local Pie
   denominators, local frames/axes, attached-label replay, transform-produced empty cells, and non-Cartesian outer-axis
-  rejection.
-- Evidence: `test/unit/grammar/facets.test.js`, `test/unit/grammar/facet-dependencies.test.js`,
+  rejection; content-spaced view headers on the whole-pixel packed edge of every side.
+- Evidence: `test/unit/actions/composition/facet-view-header-edges.test.js`,
+  `test/unit/grammar/facets.test.js`, `test/unit/grammar/facet-dependencies.test.js`,
   `test/unit/grammar/facet-scales.test.js`, `test/unit/actions/composition/facet-derivation.test.js`,
   `test/unit/actions/composition/facet.test.js`, `test/unit/actions/composition/facet-derived-families.test.js`,
   `test/unit/actions/composition/facet-editing.test.js`,
