@@ -22,6 +22,25 @@ export function markFilterSelectors(transform) {
   return cloneAndFreeze(selectors.map(normalizeMarkSelector));
 }
 
+// What a filter is about: the field, channel or property it reads at its grain.
+function filterSubject(selector) {
+  const key = ["field", "channel", "property"].find(name => selector[name] !== undefined);
+  return key === undefined ? undefined : `${selector.grain ?? "item"}:${key}:${selector[key]}`;
+}
+
+// A filter said again. With no mode, a filter replaces the earlier filters
+// about the same subject, in their place, and joins the filters about other
+// subjects; `mode` states either reading outright.
+export function restateMarkFilter(previous, selector, mode) {
+  if (previous === undefined || mode === "replace") return [selector];
+  const subject = filterSubject(selector);
+  if (mode === "compose" || subject === undefined ||
+      !previous.some(candidate => filterSubject(candidate) === subject)) return [...previous, selector];
+  const first = previous.findIndex(candidate => filterSubject(candidate) === subject);
+  return previous.flatMap((candidate, index) =>
+    filterSubject(candidate) !== subject ? [candidate] : index === first ? [selector] : []);
+}
+
 export function validateMarkFilterTransform(transform) {
   if (!isPlainObject(transform)) {
     throw new TypeError("Mark filter transform must be a plain object.");

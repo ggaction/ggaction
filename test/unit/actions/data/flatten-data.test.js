@@ -112,12 +112,13 @@ test("Full flattened edits create immutable revisions and rebind renamed scalar 
   assertLeavesChartUnchanged(p,()=>p.editFlattenData({target:"expanded"}),"an edit that states nothing changes nothing");
 });
 
-test("Full dependent replay rejects by default and recomputes an expansion chain atomically", () => {
+test("Full dependent replay rejects on request and recomputes an expansion chain atomically", () => {
   const source=chart().createData({values:[{a:[1,2],b:[3,4]}]})
     .createFlattenData({id:"expanded",fields:["a"],as:["x"]})
     .createComputedData({id:"twice",as:"twice",expression:{op:"multiply",left:{field:"x"},right:{constant:2}}});
   const before=JSON.stringify(source);
-  assert.throws(()=>source.editFlattenData({target:"expanded",fields:["b"]}),/dependents/);
+  assert.throws(()=>source.editFlattenData({target:"expanded",fields:["b"],dependents:"reject"}),/dependents/);
+  assert.deepEqual(source.editFlattenData({target:"expanded",fields:["b"]}).semanticSpec.datasets.at(-1).values.map(r=>r.twice),[6,8]);
   const next=source.editFlattenData({target:"expanded",fields:["b"],dependents:"recompute"});
   assert.deepEqual(next.semanticSpec.datasets.at(-1).values.map(r=>r.twice),[6,8]);
   assert.equal(JSON.stringify(source),before);

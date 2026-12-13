@@ -15,6 +15,9 @@ import { findSemanticScale } from "../../selectors/scales.js";
 import { validateOptionObject } from "../../core/validation.js";
 import { getMarkGraphicTypes, getPositionChannelDefinition } from "../../core/vocabulary.js";
 import { DEFAULT_TICK_COUNT } from "../guides/tickValues.js";
+import { annotateError, withGuidance } from "../../core/diagnostics.js";
+import { assertEncodingSelectionCompatibility } from "../../materialization/selection/compatibility.js";
+import { storedSelectionSelector } from "../../selectors/selectionResources.js";
 
 export function validateOptions(args, supported, operation) {
   validateOptionObject(args, supported, operation);
@@ -74,11 +77,25 @@ export function releaseDetachedEncodingScale(program, id) {
   return removeScale.call(program, { id });
 }
 
+// An encoding a stored selection reads stays while the selection does: the
+// refusal names the selection and the call that removes it.
+export function assertEncodingReleasable(program, target, channels) {
+  try {
+    assertEncodingSelectionCompatibility(program, target, channels);
+  } catch (error) {
+    const reader = Object.entries(program.materializationConfigs.selections ?? {}).find(([, selection]) =>
+      selection.target === target && channels.includes(storedSelectionSelector(program, selection).channel));
+    if (reader === undefined) throw error;
+    throw withGuidance(error, `Call removeMarkSelection({ selection: "${reader[0]}" }) first, then repeat this call.`,
+      { code: "incompatible-resource", reason: "selection-reference", resourceId: reader[0], use: "removeMarkSelection" });
+  }
+}
+
 export function applyEncodingScale(
   program,
   definition,
   options = {},
-  { reassignment = false, allowTypeChange = false } = {}
+  { reassignment = false, allowTypeChange = false, use } = {}
 ) {
   const existing = findSemanticScale(program, definition.id);
   if (existing === undefined) {
@@ -86,9 +103,11 @@ export function applyEncodingScale(
   }
   if (existing.type !== definition.type) {
     if (reassignment && allowTypeChange) return editScaleForEncoding(program, { ...definition });
-    throw new Error(
-      `Scale "${definition.id}" cannot change type from "${existing.type}" to "${definition.type}".`
-    );
+    // Other marks read this scale as the type it has: the new field takes a scale of its own.
+    throw annotateError(new Error(
+      `Scale "${definition.id}" cannot change type from "${existing.type}" to "${definition.type}". ` +
+      `Other encodings read scale "${definition.id}" as ${existing.type}: pass scale: { id: "<new id>" } to give this one a scale of its own.`
+    ), { code: "incompatible-resource", reason: "shared-scale", resourceId: definition.id, ...(use === undefined ? {} : { use }) });
   }
 
   const patch = { id: definition.id };

@@ -128,13 +128,17 @@ test("accepts a filtered source and rejects unsupported dependent replacement", 
   });
 
   assert.equal(binned.semanticSpec.datasets[2].values.length, 4);
-  assert.throws(
-    () => dependent.createBin2DData(binOptions({
-      source: "groupA",
-      extent: { x: [0, 1], y: [0, 1] }
-    })),
-    /while derived dataset "occupiedCells" depends on it/
-  );
+  // Creating the bins again revises them, and what reads them follows.
+  const recreated = dependent.createBin2DData(binOptions({
+    source: "groupA",
+    extent: { x: [0, 2], y: [0, 2] }
+  }));
+  const cells = recreated.semanticSpec.datasets.find(dataset =>
+    dataset.id === recreated.materializationConfigs.data.bin2d.cells.current);
+  const occupied = recreated.semanticSpec.datasets.find(dataset =>
+    dataset.id === recreated.materializationConfigs.data.filter.occupiedCells.current);
+  assert.equal(occupied.source, cells.id);
+  assert.deepEqual(occupied.values, cells.values.filter(row => row.count > 0));
   const densityDependent = binned.createDensityData({
     id: "cellDensity",
     source: "cells",
@@ -142,7 +146,7 @@ test("accepts a filtered source and rejects unsupported dependent replacement", 
     steps: 8
   });
   assert.throws(
-    () => densityDependent.editBin2DData({ target: "cells", bins: 1 }),
+    () => densityDependent.editBin2DData({ target: "cells", bins: 1, dependents: "reject" }),
     /while derived dataset "cellDensity" depends on it/
   );
   assert.equal(dependent.semanticSpec.datasets.at(-1).id, "occupiedCells");
@@ -674,7 +678,7 @@ test("rejects a derived consumer before editing its logical owner", () => {
     });
 
   assert.throws(
-    () => dependent.editBin2DData({ target: "cells", bins: 1 }),
+    () => dependent.editBin2DData({ target: "cells", bins: 1, dependents: "reject" }),
     /while derived dataset "occupiedCells" depends on it/
   );
   assert.equal(dependent.materializationConfigs.data.bin2d.cells.current, "cells");

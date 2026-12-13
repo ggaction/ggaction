@@ -12,7 +12,7 @@ import { readLinePosition } from "../../../grammar/lineMissing.js";
 import { validateUserId } from "../../../core/identifiers.js";
 import { getPositionCoordinateDefaults } from "../../../grammar/coordinates.js";
 import {
-  fieldTypeOfValues,
+  inferFieldTypeOfValues,
   isNominalValue,
   readNominalField,
   readQuantitativeField,
@@ -196,6 +196,9 @@ export function previewNativePositionFrame(program, layer, requestedCoordinate, 
     } };
 }
 
+// Marks that stand on a band: a date names the band it stands on.
+const BAND_POSITION_MARKS = Object.freeze(["bar", "rect"]);
+
 function inferDatumFieldType(datum, operation) {
   if (Number.isFinite(datum)) return "quantitative";
   if (isNominalValue(datum)) return "nominal";
@@ -247,7 +250,7 @@ export function resolvePositionCoordinate(program, channel, layer, requestedId) 
 // A position request is read against what the mark already says and against
 // its data, never against how the chart happened to be built. Options said
 // alone keep the encoded field or datum with its type, and an unstated type
-// that would read numbers is nominal for a field that holds none.
+// that would read numbers is the type of a field that holds none.
 export function statePositionRequest(layer, channel, args, dataset) {
   const previous = layer.encoding?.[channel];
   let stated = args;
@@ -265,11 +268,18 @@ export function statePositionRequest(layer, channel, args, dataset) {
   }
   // A summary's type describes its output, which the request already implies.
   if (["aggregate", "bin"].some(key => (Object.hasOwn(stated, key) ? stated[key] : previous?.[key]) !== undefined)) return stated;
-  const values = fieldTypeOfValues(dataset?.values ?? [], stated.field);
+  // An arc's angle is a measure unless it counts or sums.
+  const values = layer.mark.type === "arc" ? undefined : inferFieldTypeOfValues(dataset?.values, stated.field,
+    { temporal: !BAND_POSITION_MARKS.includes(layer.mark.type) });
+  if (values === undefined) return stated;
   // A rule has no default type: its field states one or the request must.
-  if (layer.mark.type === "rule") return values === undefined ? stated : { ...stated, fieldType: values };
-  return values === "nominal" && (previous?.fieldType ?? "quantitative") === "quantitative"
-    ? { ...stated, fieldType: "nominal" } : stated;
+  if (layer.mark.type === "rule") return { ...stated, fieldType: values };
+  // The type the channel had is kept while it can read the field: numbers
+  // read as any type and categories take any text, but text is no measure
+  // and only dates lie on a time axis.
+  const kept = previous?.fieldType ?? "quantitative";
+  return values === "quantitative" || kept === values || ["nominal", "ordinal"].includes(kept)
+    ? stated : { ...stated, fieldType: values };
 }
 
 export function resolvePositionEncoding(program, channel, args, operation) {

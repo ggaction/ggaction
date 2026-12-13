@@ -108,7 +108,8 @@ test("preserves automatic size intent until a dimension is explicitly edited", (
 });
 
 test("rejects invalid editCanvas calls", () => {
-  assert.throws(() => chart().editCanvas({ width: 640 }), /existing canvas/);
+  // A chart with no Canvas gets the one the request describes.
+  assert.equal(chart().editCanvas({ width: 640 }).graphicSpec.objects.canvas.properties.width, 640);
   const concrete = createConcreteCanvas();
   assertLeavesChartUnchanged(concrete, () => concrete.editCanvas({}), "an edit that states nothing changes nothing");
   assert.throws(

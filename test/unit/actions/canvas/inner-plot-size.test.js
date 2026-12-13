@@ -70,7 +70,11 @@ test("Explicit inner constraints reject conflicting outer sizes and invalid poli
   }
   const source = chart().createCanvas({ plot: { width: 30, height: 30 } });
   const before = serializeProgram(source);
-  assert.throws(() => source.editCanvas({ width: 100 }), /cannot be combined/);
+  // One request cannot state both; an outer size said later replaces the plot size.
+  assert.throws(() => source.editCanvas({ width: 100, plot: { width: 30, height: 30 } }), /cannot be combined/);
+  const outer = source.editCanvas({ width: 100 });
+  assert.equal(outer.graphicSpec.objects.canvas.properties.width, 100);
+  assert.equal(outer.materializationConfigs.canvas.plot, undefined);
   assert.equal(serializeProgram(source), before);
 });
 

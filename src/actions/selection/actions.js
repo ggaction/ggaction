@@ -8,7 +8,7 @@ import { highlightTargets } from "../../selectors/selectionTargets.js";
 import { storedSelectionSelector } from "../../selectors/selectionResources.js";
 import { writeSelectionState, linkSelectionOwner } from "./resources.js";
 import { action, closedAction } from "../../core/action.js";
-import { duplicateIdError, noChange, nothingThere } from "../../core/diagnostics.js";
+import { duplicateIdError, noChange, nothingThere, withGuidance } from "../../core/diagnostics.js";
 import { authoredStateNotKept } from "../../core/authoredState.js";
 import { validateUserId } from "../../core/identifiers.js";
 import { isPlainObject } from "../../core/immutable.js";
@@ -679,6 +679,18 @@ export const placeSelectedMarkItemsLast = /* @__PURE__ */ closedAction(
   }
 );
 
+// A highlight is replayed on the mark as it now is. A selection the changed
+// mark can no longer answer is named with the call that removes it.
+function storedSelectionKeys(program, selection) {
+  try {
+    return resolveStoredSelection(program, selection).keys;
+  } catch (error) {
+    throw withGuidance(error,
+      `Selection "${selection}" was made on the chart as it was: call removeMarkSelection({ selection: "${selection}" }) first, then repeat this call.`,
+      { resourceId: selection, use: "removeMarkSelection" });
+  }
+}
+
 export const rematerializeMarkHighlights = /* @__PURE__ */ closedAction(
   { op: "rematerializeMarkHighlights", description: "Reapply stored highlight assignments to one rematerialized mark." }, REMATERIALIZE_OPTIONS,
   function (args = {}) {
@@ -689,7 +701,7 @@ export const rematerializeMarkHighlights = /* @__PURE__ */ closedAction(
     const prepared = args.highlights.map(([id, config]) => ({
       id,
       config: normalizeStoredHighlightConfig(this, id, config),
-      keys: resolveStoredSelection(this, config.selection).keys
+      keys: storedSelectionKeys(this, config.selection)
     }));
     let next = this;
     for (const { id, config, keys } of prepared) {

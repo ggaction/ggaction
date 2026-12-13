@@ -112,7 +112,8 @@ test("invalid partial input and incompatible completions reject without changing
   const initial = base();
   for (const [program, call, message] of [
     [initial, p => p.encodeY({ field: "missing" }), /field "missing" does not exist/],
-    [initial.encodeX({ field: "category", fieldType: "nominal" }), p => p.encodeY({ field: "category" }), /numeric|finite|categorical/],
+    [initial, p => p.encodeY({ field: "category", fieldType: "quantitative" }), /numeric|finite/],
+    [initial, p => p.encodeY({ field: "category", aggregate: "mean" }), /numeric|finite/],
     [initial, p => p.encodeY({ field: "value", stack: "center" }), /Centered/],
     [initial, p => p.encodeBarWidth({ pixels: -1 }), /positive finite/],
     [initial.encodeY({ field: "value" }), p => p.encodeX({ field: "other" }), /opposite a categorical/],
@@ -127,6 +128,15 @@ test("invalid partial input and incompatible completions reject without changing
     assert.deepEqual(state(program), snapshot);
     assert.equal(program.trace, trace);
   }
+});
+
+test("a category named by its field alone is the bar's category on whichever axis it is named", () => {
+  // Text names categories: the bar waits for its measure on the other axis.
+  const waiting = base().encodeY({ field: "category" });
+  assert.equal(waiting.semanticSpec.layers[0].encoding.y.fieldType, "nominal");
+  const horizontal = waiting.encodeX({ field: "value" });
+  assertEquivalentMeaning(state(horizontal),
+    state(base().encodeY({ field: "category", fieldType: "nominal" }).encodeX({ field: "value" })));
 });
 
 test("grouped bars preserve early width and removing position clears items while retaining width", () => {

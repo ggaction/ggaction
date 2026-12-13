@@ -7,7 +7,7 @@ import { canMaterializeBar } from "../../materialization/marks/index.js";
 import { action } from "../../core/action.js";
 import { validatePathSeriesAppearance } from "../../grammar/pathSeries.js";
 import { validatePathGroupAppearance } from "../../materialization/marks/grouping.js";
-import { assertEncodingSelectionCompatibility } from "../../materialization/selection/compatibility.js";
+import { assertEncodingReleasable } from "./shared.js";
 import {
   readScaleField,
   validateOpacityValue
@@ -279,7 +279,7 @@ const encodeOpacity = /* @__PURE__ */ action(
     );
     if (hasValue) {
       validateOpacityValue(args.value, "encodeOpacity");
-      assertEncodingSelectionCompatibility(this, target, ["opacity"]);
+      assertEncodingReleasable(this, target, ["opacity"]);
       const config = withoutConstantOpacity(this, target).markConfigs[target];
       const withoutLegend = this.guideConfigs.legend?.opacity?.target === target
         ? this.removeOpacityLegend()

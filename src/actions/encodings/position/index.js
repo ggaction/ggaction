@@ -11,6 +11,7 @@ import { findLayer } from "../../../selectors/layers.js";
 import { findSemanticScale, isScaleReadByOtherLayers } from "../../../selectors/scales.js";
 import { applyPositionSemantics } from "./apply.js";
 import { defersEncodingMaterialization, encodeChannels } from "../channels.js";
+import { writeScaleDefinition } from "../../scales/edit.js";
 import {
   resolveTarget,
   applyEncodingScale,
@@ -121,11 +122,18 @@ function encodePosition(program, channel, args, operation) {
   ) {
     next = next.editScale({ id: scale.id, radialMapping: undefined });
   }
+  // The definition changes kind in the same step as the encoding it reads,
+  // and the axes with it: no program in between holds a field its scale
+  // cannot read or an axis its scale cannot tick.
+  if (follows) {
+    next = writeScaleDefinition(next, scale.id, stored, scale).rematerializeScale({ id: scale.id });
+    next = refitPositionGuides(next, channel, scale.id);
+  }
   next = applyEncodingScale(next, scale, requestedScale, {
     reassignment: previous?.scale === scale.id,
-    allowTypeChange: restated || follows
+    allowTypeChange: restated,
+    use: operation
   });
-  if (follows) next = refitPositionGuides(next, channel, scale.id);
   if (["bar", "area"].includes(layer.mark.type) && Object.hasOwn(args, "stack") && args.stack !== undefined) {
     next = next.editSemantic({ property: `layer[${target}].layout.mode`, value: stackLayoutMode(args.stack) });
   }

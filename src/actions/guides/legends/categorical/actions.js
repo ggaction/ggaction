@@ -1,4 +1,5 @@
 import { duplicateGuide, guideBinding } from "../../singular.js";
+import { CATEGORICAL_LEGEND_KINDS, legendBlockChannels } from "../../../../grammar/legendBlocks.js";
 import { resolveColorSizeLayout } from "../../../../materialization/guides/legendSamples.js";
 import { conditionalLegendLayer } from "../../../../materialization/legendEncodings.js";
 import { resolveColorSizeConfig, createColorSizeLegendFromConfig, materializeColorSizeLegend } from "../colorSize.js";
@@ -239,10 +240,40 @@ export function resolveCategoricalLegendConfig(program, args = {}) {
   return config;
 }
 
+const BLOCK_IDENTITY = Object.freeze(["target", "kind", "channels", "scales", "field"]);
+
+// The settings an earlier block was told are the ones that differ from what
+// its own defaults give. They carry to the block that replaces it; the rest
+// are the new block's defaults or this request's words.
+function restateCategoricalLegend(program, earlier, earlierKind, config, args) {
+  const defaults = resolveCategoricalLegendConfig(program, { target: earlier.target, channels: earlier.channels });
+  const carried = resolveCategoricalLegendRevision(program, earlierKind, earlier, config.channels, { validateLayout: false }).config;
+  const stated = key => Object.hasOwn(args, key) ||
+    (["inferredTitle", "titleVisible"].includes(key) && Object.hasOwn(args, "title")) ||
+    (key === "inferredSymbol" && Object.hasOwn(args, "symbol"));
+  return { ...config, ...Object.fromEntries(Object.entries(carried).filter(([key]) =>
+    !BLOCK_IDENTITY.includes(key) && !stated(key) && !sameGuideValue(earlier[key], defaults[key]))) };
+}
+
 export const createCategoricalLegend = /* @__PURE__ */ action(
   { op: "createCategoricalLegend", description: "Create one categorical legend block." },
   withGuideLayoutValidation(function (args = {}) {
     const config = resolveCategoricalLegendConfig(this, args);
+    // A legend said for a mark's channels replaces the blocks that explained
+    // only some of them. What the categorical block it replaces was told, and
+    // this request does not state, the new block keeps.
+    const covered = this.semanticSpec.guides.legend?.[config.kind] !== undefined ? []
+      : Object.entries(this.guideConfigs.legend ?? {}).filter(([kind, earlier]) =>
+        earlier.target === config.target &&
+        legendBlockChannels(kind, earlier).every(channel => config.channels.includes(channel))).map(([kind]) => kind);
+    if (covered.length > 0) {
+      const kept = covered.find(kind => CATEGORICAL_LEGEND_KINDS.includes(kind));
+      const restated = kept === undefined ? config : restateCategoricalLegend(this, this.guideConfigs.legend[kept], kept, config, args);
+      const cleared = removeLegendKinds(this, covered);
+      resolveLayout(cleared, restated);
+      return createCategoricalLegendFromConfig(cleared, restated, args.order === undefined
+        ? this.semanticSpec.guides.legend?.[kept]?.order : normalizeLegendOrder(args.order));
+    }
     if (this.semanticSpec.guides.legend?.[config.kind] !== undefined) {
       const previous = this.guideConfigs.legend?.[config.kind];
       // A color-only line legend historically occupies the series slot. A

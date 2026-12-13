@@ -60,8 +60,10 @@ test("parent observation filtering recomputes density, box statistics and raw po
 
 test("parent filter composition, replacement and ranked grouped selection preserve the raw population", () => {
   const p = base().filterMarks({ target: "plot", field: "category", op: "eq", value: "A" });
-  assert.throws(() => p.filterMarks({ target: "plot", field: "value", op: "gte", value: 2 }), /replace.*compose/);
   const composed = p.filterMarks({ target: "plot", field: "value", op: "gte", value: 2, mode: "compose" });
+  // A filter on another field joins the earlier one without a mode.
+  const joined = p.filterMarks({ target: "plot", field: "value", op: "gte", value: 2 });
+  assert.deepEqual(dataset(joined, owner(joined).source).values, dataset(composed, owner(composed).source).values);
   assert.deepEqual(dataset(composed, owner(composed).source).values, rows.slice(1, 3));
   const replaced = composed.filterMarks({ target: "plot", field: "category", op: "eq", value: "B", mode: "replace" });
   assert.deepEqual(dataset(replaced, owner(replaced).source).values, rows.slice(3));

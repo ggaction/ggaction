@@ -117,7 +117,7 @@ function applyBin2DRevision(program, {
   owner,
   source,
   transform,
-  dependents = "reject"
+  dependents
 }) {
   return reviseDerivedData(program, {
     resolved: resolveDerivedDataOwner(program, owner, "bin2d"),

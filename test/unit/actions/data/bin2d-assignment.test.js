@@ -43,8 +43,8 @@ test("roundtrips, preserves and resets assignment through immutable edits", () =
 
 test("recomputes dependent members when assignment changes", () => {
   const first = base().createBin2DData(options).filterData({ id: "occupied", source: "cells", field: "__cells_count", predicate: { op: "gt", value: 0 } });
-  assert.throws(() => first.editBin2DData({ target: "cells", assignment: "step" }), /depends on it/);
-  const next = first.editBin2DData({ target: "cells", assignment: "step", dependents: "recompute" });
+  assert.throws(() => first.editBin2DData({ target: "cells", assignment: "step", dependents: "reject" }), /depends on it/);
+  const next = first.editBin2DData({ target: "cells", assignment: "step" });
   const derived = next.semanticSpec.datasets.find(dataset => dataset.transform?.[0]?.type === "filter");
   assert.equal(derived.source, current(next).id);
   assert.deepEqual(derived.values, current(next).values);

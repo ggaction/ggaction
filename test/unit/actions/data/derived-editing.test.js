@@ -51,7 +51,7 @@ function deepFreeze(value) {
   return Object.freeze(value);
 }
 
-test("edits a derived dependency closure only when recompute is explicit", () => {
+test("edits a derived dependency closure unless reject is explicit", () => {
   const before = chart()
     .createData({ id: "raw", values: [{ x: 1 }, { x: 2 }, { x: 3 }] })
     .createComputedData({
@@ -70,11 +70,16 @@ test("edits a derived dependency closure only when recompute is explicit", () =>
   assert.throws(
     () => before.editComputedData({
       target: "twice",
-      expression: multiply("x", 3)
+      expression: multiply("x", 3),
+      dependents: "reject"
     }),
     /average.*depends.*recompute/
   );
   assert.equal(JSON.stringify(before), snapshot);
+  assert.deepEqual(
+    before.editComputedData({ target: "twice", expression: multiply("x", 3) }).semanticSpec,
+    before.editComputedData({ target: "twice", expression: multiply("x", 3), dependents: "recompute" }).semanticSpec
+  );
 
   const after = before.editComputedData({
     target: "twice",
@@ -528,7 +533,7 @@ test("shares the revision executor with Bin2D and replays an edited definition i
       aggregates: [{ op: "sum", field: "count", as: "count" }]
     });
   assert.throws(
-    () => binned.editBin2DData({ target: "cells", bins: 1 }),
+    () => binned.editBin2DData({ target: "cells", bins: 1, dependents: "reject" }),
     /total.*depends.*recompute/
   );
   const revisedBins = binned.editBin2DData({

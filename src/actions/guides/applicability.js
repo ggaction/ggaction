@@ -52,9 +52,15 @@ export function hasInferableLegend(program, layers = program.semanticSpec.layers
     !isHorizonLayer(program, layer) && (
       isOpacityLegendLayer(layer) ||
       (layer.mark?.type === "point" &&
-        ["color", "shape", "size", "stroke"].some(
-          channel => layer.encoding?.[channel]?.scale !== undefined
-        )) ||
+        layer.encoding?.size?.scale !== undefined) ||
+      (layer.mark?.type === "point" &&
+        layer.encoding?.stroke?.scale !== undefined) ||
+      (layer.mark?.type === "point" &&
+        layer.encoding?.color?.scale !== undefined &&
+        (layer.encoding?.shape?.scale !== undefined ||
+          ["sequential", "log", "sqrt", "symlog", "quantize", "quantile", "threshold"].includes(
+            findSemanticScale(program, layer.encoding.color.scale)?.type
+          ))) ||
       (layer.mark?.type === "line" &&
         ["color", "stroke", "strokeDash"].some(
           channel => layer.encoding?.[channel]?.scale !== undefined

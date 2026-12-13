@@ -53,8 +53,8 @@ test("duplicate-key reference revision fails atomically",()=>{
 test("lookup editor renames direct chart consumers and remains addressable",()=>{
  const p=bars(),n=p.editLookupData({target:"ages",lookup:{data:"people",key:"name",fields:["age"],as:["years"]}});assert.deepEqual(current(n,"ages").values.map(r=>r.years),[39,25,32]);assert.equal(n.semanticSpec.layers[0].encoding.y.field,"years");assert(n.editLookupData({target:"ages",lookup:{data:"people",key:"name",fields:["height"],as:["years"]}}));assert.equal(p.semanticSpec.layers[0].encoding.y.field,"age");
 });
-test("lookup editor requires explicit downstream recomputation",()=>{
- const p=joined().createComputedData({id:"twice",as:"twiceAge",expression:{op:"multiply",left:{field:"age"},right:{constant:2}}});const patch={target:"ages",lookup:{data:"people",key:"name",fields:["height"],as:["age"]}};assert.throws(()=>p.editLookupData(patch),/recompute/);const n=p.editLookupData({...patch,dependents:"recompute"}),id=n.materializationConfigs.data.computed.twice.current;assert.deepEqual(get(n,id).values.map(r=>r.twiceAge),[364,360,348]);
+test("lookup editor recomputes downstream unless reject is explicit",()=>{
+ const p=joined().createComputedData({id:"twice",as:"twiceAge",expression:{op:"multiply",left:{field:"age"},right:{constant:2}}});const patch={target:"ages",lookup:{data:"people",key:"name",fields:["height"],as:["age"]}};assert.throws(()=>p.editLookupData({...patch,dependents:"reject"}),/recompute/);assert.deepEqual(p.editLookupData(patch).semanticSpec,p.editLookupData({...patch,dependents:"recompute"}).semanticSpec);const n=p.editLookupData({...patch,dependents:"recompute"}),id=n.materializationConfigs.data.computed.twice.current;assert.deepEqual(get(n,id).values.map(r=>r.twiceAge),[364,360,348]);
 });
 test("revising a derived reference rebinds the lookup dependency",()=>{
  const p=chart().createData({id:"people",values:people}).createComputedData({id:"right",as:"number",expression:{op:"multiply",left:{field:"age"},right:{constant:2}}}).createData({id:"groups",values:groups}).createLookupData({id:"ages",field:"person",lookup:{data:"right",key:"name",fields:["number"],as:["age"]}});

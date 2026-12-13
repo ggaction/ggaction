@@ -1,7 +1,8 @@
 import { categoryOrderDataset } from "../../selectors/datasets.js";
 import { resolveCategoryOrderAssignment } from "../../materialization/categoryOrder.js";
 import { closedAction } from "../../core/action.js";
-import { nothingThere } from "../../core/diagnostics.js";
+import { annotateError, nothingThere } from "../../core/diagnostics.js";
+import { compositionChannel } from "../../selectors/plotComposition.js";
 
 import { findScaleConsumers } from "../../materialization/scales/consumers/index.js";
 import {
@@ -14,6 +15,7 @@ import {
 } from "../../materialization/marks/index.js";
 import { buildMaterializationPlan } from "../../materialization/planner.js";
 import {
+  CATEGORY_ORDER_AGGREGATES,
   normalizeCategoryOrder,
   resolveCategoryOrder
 } from "../../grammar/categoryOrder.js";
@@ -21,6 +23,31 @@ import {
 const ORDER_OPTIONS = Object.freeze(["target", "channel", "values", "by", "direction"]);
 const REMOVE_OPTIONS = Object.freeze(["target", "channel"]);
 
+
+const MEASURE_CHANNEL = Object.freeze({ x: "y", y: "x", theta: "radius" });
+
+// What a plot draws for each category, said the way a category order says it.
+// A request that names no order means this one: the bars sorted by their own
+// height, the slices by their own share.
+function ownMeasure(program, layer, channel) {
+  const category = layer.encoding[channel];
+  if (channel === "theta" && category.aggregate === "count") return "count";
+  if (channel === "theta" && category.aggregate === "sum" && typeof category.weight === "string") {
+    return { field: category.weight, aggregate: "sum" };
+  }
+  const measure = layer.encoding[MEASURE_CHANNEL[channel]];
+  const meaning = measure === undefined ? undefined : compositionChannel(program, measure, layer.data);
+  const operations = meaning?.measurement.operations ?? [];
+  if (operations.length === 1 && operations[0] === "count") return "count";
+  if (operations.length === 1 && typeof meaning.field === "string" && CATEGORY_ORDER_AGGREGATES.includes(operations[0])) {
+    return { field: meaning.field, aggregate: operations[0] };
+  }
+  const field = typeof meaning?.field === "string" ? `"${meaning.field}"` : "<field>";
+  throw annotateError(new Error(
+    `Category order requires exactly one of values or by. Mark "${layer.id}" draws no single summary for each category: ` +
+    `pass by: { field: ${field}, aggregate } with ${CATEGORY_ORDER_AGGREGATES.join(", ")}, or by: "category".`
+  ), { code: "invalid-option", optionPath: "by", use: "orderCategories", candidates: CATEGORY_ORDER_AGGREGATES });
+}
 
 function rematerializeAssignment(program, scaleId) {
   const consumers = findScaleConsumers(program, scaleId);
@@ -48,7 +75,8 @@ export const orderCategories = /* @__PURE__ */ closedAction(
   { op: "orderCategories", description: "Assign semantic order to a categorical position." }, ORDER_OPTIONS,
   function (args = {}) {
     const { layer, encoding, dataset, channel } = resolveCategoryOrderAssignment(this, args, "orderCategories");
-    const order = normalizeCategoryOrder(args);
+    const order = normalizeCategoryOrder(args.values === undefined && args.by === undefined
+      ? { ...args, by: ownMeasure(this, layer, channel) } : args);
     resolveCategoryOrder(categoryOrderDataset(this, layer, dataset, order).values, encoding.field, order);
     const edited = this.editSemantic({
       property: `layer[${layer.id}].encoding.${channel}.categoryOrder`,

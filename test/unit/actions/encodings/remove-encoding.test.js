@@ -344,3 +344,18 @@ test("does not restore removed appearance through later Canvas, scale, or data e
     scale => scale.id === "point-size"
   ), undefined);
 });
+
+test("removing radius from a point mark with a constant radius restores the default", () => {
+  const points = chart().createCanvas({ width: 400, height: 300 })
+    .createData({ values: [{ a: 1, b: 2 }, { a: 2, b: 3 }] })
+    .createPointMark({ id: "points" }).encodeX({ field: "a" }).encodeY({ field: "b" });
+  const radii = program => [...new Set(program.graphicSpec.objects.points.items.map(item => item.properties.radius))];
+  const sized = points.encodeRadius({ value: 9 });
+  assert.deepEqual(radii(sized), [9]);
+  for (const options of [{ channel: "radius" }, { target: "points", channel: "radius" }]) {
+    const removed = sized.removeEncoding(options);
+    assert.deepEqual(radii(removed), radii(points));
+    assert.equal(removed.markConfigs.points?.radius, undefined);
+  }
+  assertLeavesChartUnchanged(points, () => points.removeEncoding({ channel: "radius" }), "no radius to remove");
+});

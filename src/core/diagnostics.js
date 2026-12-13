@@ -20,6 +20,13 @@ export function annotateError(error, details) {
 // action wrapper answers such a request with the program unchanged, so the
 // call reads the same whatever an earlier step did.
 
+/** The same refusal, with the call that clears it appended for the caller. */
+export function withGuidance(error, guidance, details = {}) {
+  if (!(error instanceof Error)) return error;
+  const guided = new error.constructor(`${error.message} ${guidance}`, { cause: error });
+  return annotateError(guided, { ...details, ...getErrorDetails(error) });
+}
+
 /** Nothing of the kind a request is about is there: a removal has nothing to remove. */
 export function nothingThere(message, details = {}) {
   return annotateError(new Error(message), { code: "missing-resource", ...details });

@@ -2,6 +2,7 @@ import { closedAction } from "../../core/action.js";
 import { requireLayer } from "../../selectors/layers.js";
 import { activeGraphFilter, graphRecomputeOwners } from "../../selectors/graphFilters.js";
 import { normalizeMarkSelector } from "../../grammar/markSelection.js";
+import { restateMarkFilter } from "../../grammar/markFilter.js";
 import { validateGraphPlotDefinition } from "../../grammar/graph/plot.js";
 import { normalizeGraphSubsetTransform, deriveGraphSubsetRows } from "../../grammar/graph/subset.js";
 import { resolveGraphPlot } from "../../materialization/graph/plot.js";
@@ -72,8 +73,7 @@ function filterGraphPlot(program, layer, selector, mode, recompute) {
   const enabled = recompute ?? (previous?.recompute !== undefined);
   const same = previous !== undefined && canonicalJSON(encodeValue(previous.selectors.at(-1))) === canonicalJSON(encodeValue(normalized));
   if (same && enabled === (previous.recompute !== undefined)) return program;
-  if (previous !== undefined && !same && mode === undefined) throw new Error('Repeated filterMarks requires mode "replace" or "compose".');
-  const selectors = previous === undefined || mode === "replace" ? [normalized] : same ? previous.selectors : [...previous.selectors, normalized];
+  const selectors = same && mode !== "replace" ? previous.selectors : restateMarkFilter(previous?.selectors, normalized, mode);
   return enabled ? recomputeView(program, layer, selectors) : restoreView(program, layer, { selectors });
 }
 

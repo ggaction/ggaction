@@ -1,28 +1,36 @@
 import { annotateError } from "../../core/diagnostics.js";
 import { cloneAndFreeze, isOwned } from "../../core/immutable.js";
 
+const DATE_TEXT = /^\d{4}[-/]\d{2}[-/]\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?)?$/;
+
+/**
+ * The type a field's values have when a request names the field and no type:
+ * numbers measure, dates lie on a time axis where the caller draws one, and
+ * anything else names categories. `undefined` when there are no values or
+ * they do not agree (numbers beside text): the caller's own default decides,
+ * and reading the field then reports the row that does not fit.
+ */
+export function inferFieldTypeOfValues(rows, field, { temporal = false } = {}) {
+  let numbers = 0, dates = 0, others = 0;
+  for (const row of rows ?? []) {
+    const value = row?.[field];
+    if (value === undefined || value === null || value === "") continue;
+    // A number that is not finite is still a measure: reading it says so.
+    if (typeof value === "number") numbers += 1;
+    else if (typeof value === "string" && DATE_TEXT.test(value)) dates += 1;
+    else others += 1;
+  }
+  if (numbers + dates + others === 0) return undefined;
+  if (numbers > 0) return dates + others === 0 ? "quantitative" : undefined;
+  return temporal && others === 0 ? "temporal" : "nominal";
+}
+
 export function isNominalValue(value) {
   return (
     typeof value === "string" ||
     typeof value === "boolean" ||
     (typeof value === "number" && Number.isFinite(value))
   );
-}
-
-// The type a field's own values state when a request does not: numbers are
-// quantitative, text and booleans nominal. A field that mixes them, or holds
-// anything else, states nothing.
-export function fieldTypeOfValues(rows, field) {
-  let type;
-  for (const row of rows) {
-    const value = row?.[field];
-    if (value === undefined || value === null || value === "") continue;
-    const stated = typeof value === "number" && Number.isFinite(value) ? "quantitative"
-      : typeof value === "string" || typeof value === "boolean" ? "nominal" : undefined;
-    if (stated === undefined || (type !== undefined && type !== stated)) return undefined;
-    type = stated;
-  }
-  return type;
 }
 
 export function validateFieldType(fieldType) {

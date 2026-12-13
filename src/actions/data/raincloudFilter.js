@@ -2,7 +2,7 @@ import { findDataset, nextGeneratedDatasetId } from "../../selectors/datasets.js
 import { markFilterSourceIndices } from "../../materialization/selection/rows.js";
 import { findRaincloudParent } from "../../selectors/raincloud.js";
 import { normalizeMarkSelector, selectMarkItemKeys } from "../../grammar/markSelection.js";
-import { deriveMarkFilteredRows, normalizeMarkFilterTransform } from "../../grammar/markFilter.js";
+import { deriveMarkFilteredRows, normalizeMarkFilterTransform, restateMarkFilter } from "../../grammar/markFilter.js";
 
 export function deriveRaincloudFilteredRows(values, selectors) {
   let rows = values;
@@ -33,11 +33,7 @@ export function filterRaincloud(program, args, owner, selectorOptions) {
   const selector = normalizeMarkSelector(selectorOptions);
   const previous = owner.sourceFilter;
   if (previous !== undefined && JSON.stringify(previous.selectors.at(-1)) === JSON.stringify(selector)) return program;
-  if (previous !== undefined && args.mode === undefined) {
-    throw new Error('Repeated filterMarks requires mode "replace" or "compose".');
-  }
-  const selectors = previous === undefined || args.mode === "replace"
-    ? [selector] : [...previous.selectors, selector];
+  const selectors = restateMarkFilter(previous?.selectors, selector, args.mode);
   const source = previous?.source ?? owner.source;
   // Validate against observations before changing any owner or resource.
   deriveRaincloudFilteredRows(findDataset(program, source).values, selectors);

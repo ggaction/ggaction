@@ -311,9 +311,10 @@ test("validates mark selection and filter application atomically", () => {
     op: "eq",
     value: "A"
   });
-  assert.throws(
-    () => filtered.filterMarks({ field: "category", op: "eq", value: "B" }),
-    /requires mode "replace" or "compose"/
+  // A filter said again on the same field replaces the earlier one.
+  assert.deepEqual(
+    filtered.filterMarks({ field: "category", op: "eq", value: "B" }).graphicSpec,
+    base.filterMarks({ field: "category", op: "eq", value: "B" }).graphicSpec
   );
   assert.equal(base.semanticSpec.datasets.length, 1);
   assert.equal(base.semanticSpec.layers[0].data, "rows");

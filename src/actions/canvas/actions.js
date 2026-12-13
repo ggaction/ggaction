@@ -90,7 +90,10 @@ function resolveCanvasState(properties, args, config = {}) {
   if (asksPlot && asksResponsive) {
     throw new Error("Canvas responsive cannot be combined with exact inner plot dimensions.");
   }
-  const plot = asksResponsive ? undefined : resolveCanvasPlot(args, config.plot);
+  // So does an outer size: said in an edit, it replaces the exact plot the
+  // Canvas had, and the plot becomes what the margins leave.
+  const asksOuter = !Object.hasOwn(args, "plot") && ["width", "height"].some(key => Object.hasOwn(args, key));
+  const plot = asksResponsive ? undefined : resolveCanvasPlot(args, asksOuter ? undefined : config.plot);
   if (plot === undefined) {
     validatePositiveFinite(state.width, "Canvas width");
     validatePositiveFinite(state.height, "Canvas height");
@@ -187,6 +190,11 @@ export const editCanvas = /* @__PURE__ */ action(
     if (this.compositionSpec !== undefined) {
       validateOptions(args, "editCanvas");
       return editComposedCanvas(this, args, editCanvas);
+    }
+    // A chart with no Canvas yet gets the one the request describes.
+    if (findCanvasGraphic(this)?.type !== "canvas") {
+      validateOptions(args, "editCanvas");
+      return this.createCanvas(args);
     }
     return finishCanvasStages(editCanvasStages(this, args));
   }

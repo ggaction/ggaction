@@ -1,4 +1,4 @@
-import { nothingStated } from "../../core/diagnostics.js";
+import { annotateError, nothingStated } from "../../core/diagnostics.js";
 import { reviseSourceDataResourcesStages } from "./resourceRevision.js";
 import { findLayer } from "../../selectors/layers.js";
 import { findRaincloudParent } from "../../selectors/raincloud.js";
@@ -178,8 +178,10 @@ export function resolveDerivedDataOwner(program, target, type) {
   };
 }
 
+// An edit flows to the datasets derived from the one it changes; "reject"
+// is the explicit guard for a caller who wants to be stopped instead.
 export function normalizeDerivedDependentPolicy(value) {
-  const policy = value ?? "reject";
+  const policy = value ?? "recompute";
   if (!DEPENDENT_POLICIES.has(policy)) {
     throw new Error(
       'Derived data dependents must be "reject" or "recompute".'
@@ -473,7 +475,7 @@ function sameRequested(left, right) {
 export function reviseDerivedData(program, {
   resolved,
   definition,
-  dependents = "reject",
+  dependents,
   source = resolved.dataset.source
 }) {
   const policy = normalizeDerivedDependentPolicy(dependents);
@@ -527,15 +529,24 @@ export const editDerivedData = /* @__PURE__ */ closedAction(
   }
 );
 
+// A focused editor names its dataset by kind: the one standalone dataset of
+// that kind is the target when none is given.
+function soleDerivedOwner(program, type, op) {
+  const owners = ownerRecords(program, type).filter(record => record.dataset !== undefined).map(record => record.owner);
+  if (owners.length === 1) return owners[0];
+  throw annotateError(new TypeError(owners.length === 0
+    ? `${op} requires target. This chart has no standalone ${type} dataset to edit.`
+    : `${op} requires target. This chart has ${owners.map(id => `"${id}"`).join(", ")}: pass target.`),
+  { code: owners.length === 0 ? "missing-resource" : "ambiguous-resource", candidates: owners, use: op });
+}
+
 function focusedEditor(op, type, properties) {
   const supported = Object.freeze(["target", "dependents", ...properties]);
   return action(
     { op, description: `Partially revise one standalone ${type} dataset.` },
     function (args = {}) {
       validateKeys(args, supported, op);
-      if (!Object.hasOwn(args, "target")) {
-        throw new TypeError(`${op} requires target.`);
-      }
+      const target = Object.hasOwn(args, "target") ? args.target : soleDerivedOwner(this, type, op);
       const patch = Object.fromEntries(Object.entries(args).filter(
         ([key]) => key !== "target" && key !== "dependents"
       ));
@@ -550,14 +561,14 @@ function focusedEditor(op, type, properties) {
           `${op} ${undefinedKey} cannot be undefined; omission preserves it.`
         );
       }
-      const resolved = resolveDerivedDataOwner(this, args.target, type);
+      const resolved = resolveDerivedDataOwner(this, target, type);
       const definition = normalizeDatasetTransformEdit(
         resolved.dataset.transform[0],
         patch,
         resolved.owner
       );
       return this.editDerivedData({
-        target: args.target,
+        target,
         definition,
         ...(args.dependents === undefined
           ? {}

@@ -28,7 +28,7 @@ import { clearMarkGraphic } from "./shared.js";
 import { applyDetachedScaleRematerialization } from "../../materialization/dependencies.js";
 import { findDataset } from "../../selectors/datasets.js";
 import { assertPathGroupCompatible, validatePathGroupAppearance } from "../../materialization/marks/grouping.js";
-import { assertEncodingSelectionCompatibility } from "../../materialization/selection/compatibility.js";
+import { assertEncodingReleasable } from "./shared.js";
 import { planLegendBlockTransitions } from "../guides/legends/transition.js";
 import { withGuideLayoutValidation } from "../../materialization/guides/layout.js";
 
@@ -72,6 +72,21 @@ function resolveTarget(program, requested, channel) {
   }
   throw annotateError(new Error(`removeEncoding ${channel} target is ambiguous; provide target.`),
     { code: "ambiguous-resource", optionPath: "target", candidates: candidates.map(layer => layer.id) });
+}
+
+// "radius" names two things a caller cannot tell apart from the chart: the
+// polar position and the radius encodeRadius gives a point. Where no mark has
+// the position, removing it means the point radius.
+function statesPointRadius(program, target) {
+  if (typeof program.removePointRadius !== "function") return false;
+  const encodes = layer => layer.encoding?.radius !== undefined || layer.conditionals?.radius !== undefined;
+  const states = layer => layer.mark?.type === "point" && !encodes(layer) &&
+    (program.markConfigs[layer.id]?.radius !== undefined || layer.conditionals?.pointRadius !== undefined);
+  if (target !== undefined) {
+    const layer = findLayer(program, target);
+    return layer !== undefined && states(layer);
+  }
+  return !program.semanticSpec.layers.some(encodes) && program.semanticSpec.layers.some(states);
 }
 
 function activeCascade(layer, channel) {
@@ -220,11 +235,19 @@ export const removeEncoding = /* @__PURE__ */ closedAction(
         `Unsupported removable encoding channel "${args.channel}".`
       );
     }
+    if (args.channel === "radius" && statesPointRadius(this, args.target)) {
+      return this.removePointRadius(args.target === undefined ? {} : { target: args.target });
+    }
     const layer = resolveTarget(this, args.target, args.channel);
     if (layer.derivedBindings?.overlay && ["x", "y", "x2", "y2", "xOffset", "yOffset", "group", "pathOrder"].includes(args.channel)) {
       throw new Error("Overlay geometry follows its source; edit the source or detach the overlay first.");
     }
-    if (args.channel === "group" && layer.layout?.mode !== undefined && layer.layout.mode !== "overlay") throw new Error("Remove active series layout before removing its group.");
+    if (args.channel === "group" && layer.layout?.mode !== undefined && layer.layout.mode !== "overlay") {
+      throw annotateError(new Error(
+        `Remove active series layout before removing its group. Mark "${layer.id}" lays its series out as "${layer.layout.mode}": ` +
+        `call layoutSeries({ target: "${layer.id}", mode: "overlay" }) first, then repeat this call.`
+      ), { code: "incompatible-resource", reason: "series-layout", resourceId: layer.id, use: "layoutSeries" });
+    }
     if (args.channel === "theta" && layer.mark.type === "arc" &&
       ["count", "sum"].includes(layer.encoding?.radius?.aggregate)) {
       throw new Error("Remove measured radius before removing its category theta encoding.");
@@ -233,7 +256,7 @@ export const removeEncoding = /* @__PURE__ */ closedAction(
     const candidate = { ...layer, encoding: { ...layer.encoding }, conditionals: { ...layer.conditionals } };
     for (const channel of channels) { delete candidate.encoding[channel]; delete candidate.conditionals[channel]; }
     validateLayerVisibility(this, candidate);
-    assertEncodingSelectionCompatibility(this, layer.id, channels);
+    assertEncodingReleasable(this, layer.id, channels);
     for (const kind of ["series", "color", "stroke"]) {
       const config = this.guideConfigs.legend?.[kind];
       const order = this.semanticSpec.guides.legend?.[kind]?.order;

@@ -14,8 +14,7 @@ import { validateContinuousColorConsumer, validateTickColorChannels } from
 import { validatePathGroupAppearance } from "../../materialization/marks/grouping.js";
 import { resolveColorReassignmentScaleOptions } from "./color/policy.js";
 import { validateRuleStroke } from "../../grammar/ruleAppearance.js";
-import { assertEncodingSelectionCompatibility } from
-  "../../materialization/selection/compatibility.js";
+import { assertEncodingReleasable } from "./shared.js";
 import {
   resolveColorScaleDefinition,
   resolveQuantitativeColorScaleDefinition
@@ -153,7 +152,7 @@ export const encodeStroke = /* @__PURE__ */ action(
           ._withMarkConfig(target, { ...this.markConfigs[target], stroke: value })
           .rematerializeRuleMark({ id: target });
       }
-      assertEncodingSelectionCompatibility(this, target, ["stroke"]);
+      assertEncodingReleasable(this, target, ["stroke"]);
       let next = hasStrokeLegend(this, target)
         ? this.removeLegend({ target, channels: ["stroke"] })
         : this;
