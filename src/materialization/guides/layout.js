@@ -188,6 +188,7 @@ function settleOwnedCanvasLayout(result, { source }) {
   if (result.graphicSpec === source.graphicSpec && result.materializationConfigs.canvas === source.materializationConfigs.canvas) return result;
   if (source.graphicSpec?.objects?.canvas?.type === "canvas" && sameCanvasConfig(result, source) &&
       inkSignature(result) === inkSignature(source)) return result;
+  if (settledAroundExactPlot(result)) return result;
   return withGuideLayoutTransaction(result, candidate => candidate.materializationConfigs.canvas?.responsive === undefined
     ? applyMaterializationPlan(candidate, planCanvasRematerialization(candidate)) : candidate);
 }
@@ -221,7 +222,7 @@ function* layoutTransactionStages(program, apply, options, scope) {
 // labels around a circle) is refused with what the plot lacks and two calls
 // that cure it: a plot that size, or no exact plot, so the Canvas keeps its
 // outer size and grows to hold it. Two guides placed onto each other at the
-// offsets their author wrote (\`guide-collision\`) are not cured by a larger
+// offsets their author wrote (`guide-collision`) are not cured by a larger
 // plot, so that refusal keeps its own guidance.
 function exactPlotRefusal(program, error) {
   const plot = program.materializationConfigs.canvas?.plot;
@@ -273,6 +274,16 @@ function neededExactPlotMargin(program, requested) {
     reach.bottom = Math.max(reach.bottom, bounds.bottom - plot.y - plot.height);
   }
   return Object.fromEntries(MARGIN_SIDES.map(side => [side, Math.max(requested[side], Math.ceil(reach[side] * 4) / 4)]));
+}
+
+// Around an exact plot a layout pass only moves the margins, so one whose
+// margins already are what its ink needs has nothing left to settle.
+function settledAroundExactPlot(program) {
+  const config = program.materializationConfigs.canvas;
+  if (config.plot === undefined || config.responsive !== undefined || hasAdoptedLayout(program) ||
+      typeof config.margin !== "object" || config.margin === null) return false;
+  const needed = neededExactPlotMargin(program, config.requestedMargin ?? config.margin);
+  return MARGIN_SIDES.every(side => needed[side] === config.margin[side]);
 }
 
 function* exactPlotPassStages(program, candidate, apply, scope) {
