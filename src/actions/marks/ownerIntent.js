@@ -8,7 +8,7 @@ import { captureTargetSelections, restoreTargetSelections } from "../selection/a
 import { captureMarkLabels, restoreMarkLabels } from "./text/carry.js";
 import { retainBorrowingDependents, restoreBorrowingDependents } from "./dependentReferences.js";
 import { ownedDerivedData } from "./remove.js";
-import { releaseMarkFilters, replayMarkFilters } from "../data/markFilterScope.js";
+import { releaseMarkFilters, releaseSourceFilter, replayMarkFilters } from "../data/markFilterScope.js";
 import { RECT_RADIUS_PROPERTIES } from "../../grammar/roundedRect.js";
 import { STROKE_STYLE_PROPERTIES } from "../../grammar/strokeStyle.js";
 import { POSITION_CHANNELS } from "../../core/vocabulary.js";
@@ -23,7 +23,8 @@ import { captureLayerEncodings, restoreLayerEncodings } from "../encodings/carry
 // Carried: category order, constant mark appearance, field and conditional
 // encodings of every non-position channel with their scales and legends,
 // axis/grid/legend appearance and authored titles, attached labels, selections
-// and highlights, and the final-item filter. A decision the revised plot can no
+// and highlights, point jitter and packing, the final-item filter, and a filter
+// on a composite plot's observations. A decision the revised plot can no
 // longer honor is reported with the action that resolves it; it is never
 // dropped silently.
 
@@ -55,8 +56,32 @@ function captureLayer(program, id) {
     style: pick(config, MARK_STYLE_KEYS),
     barAppearance: config.barAppearance,
     bindings: captureLayerEncodings(program, layer),
-    categoryOrders
+    categoryOrders,
+    placement: capturePointPlacement(program, layer)
   };
+}
+
+// Where points are moved off their positions (jitterPoints, packPoints) is a
+// decision about the points, kept with the scale of the axis they move along.
+// The stored policy also holds what materialization resolved; the decision is
+// the options its action takes.
+const PLACEMENTS = Object.freeze({
+  jitter: { config: "jitters", apply: "jitterPoints", release: "removeJitter",
+    options: ["channel", "maxOffset", "seed", "key"] },
+  packing: { config: "pointPacking", apply: "packPoints", release: "removePointPacking",
+    options: ["channel", "maxOffset", "padding", "key", "overflow"] }
+});
+
+function placementPolicy(program, kind, id) {
+  const stored = program.materializationConfigs[PLACEMENTS[kind].config]?.[id];
+  return stored === undefined ? undefined : pick(stored, PLACEMENTS[kind].options);
+}
+
+function capturePointPlacement(program, layer) {
+  return Object.fromEntries(Object.keys(PLACEMENTS).map(kind => {
+    const policy = placementPolicy(program, kind, layer.id);
+    return [kind, policy === undefined ? undefined : { policy, scale: layer.encoding?.[policy.channel]?.scale }];
+  }));
 }
 
 /**
@@ -64,7 +89,10 @@ function captureLayer(program, id) {
  * release the state that would block its replacement.
  */
 export function detachOwnerIntent(program, ownerId) {
-  const { program: next, filters } = releaseMarkFilters(program, ownerId);
+  const observed = releaseSourceFilter(program, ownerId);
+  const released = releaseMarkFilters(observed.program, ownerId);
+  const next = released.program;
+  const filters = [...observed.filters, ...released.filters];
   const ids = ownedClosure(next, ownerId);
   const layers = ids.map(id => captureLayer(next, id));
   const scales = new Set(ids.flatMap(id => layerScales(findLayer(next, id))));
@@ -187,6 +215,61 @@ function restoreMarkStyles(program, intent, revised, unrevised) {
   return next;
 }
 
+// The rebuilt request places its own points (a strip plot's jitter, a beeswarm's
+// packing); a placement the author added, changed or removed afterwards is
+// stated again, along the axis that shows the same scale. Where the request
+// being applied changed the placement its own options make, it decides.
+function restorePointPlacement(program, intent, operation, unrevised, scales) {
+  let next = program;
+  for (const captured of intent.layers) {
+    const layer = findLayer(next, captured.id);
+    if (layer === undefined || layer.mark?.type !== "point" || captured.placement === undefined) continue;
+    const changes = [];
+    for (const kind of Object.keys(PLACEMENTS)) {
+      const before = captured.placement[kind];
+      const rebuilt = placementPolicy(next, kind, captured.id);
+      if (sameValue(before?.policy, rebuilt)) continue;
+      const reference = unrevised?.();
+      if (reference === undefined) {
+        if (before === undefined) continue;
+      } else {
+        const made = placementPolicy(reference, kind, captured.madeId ?? captured.id);
+        if (sameValue(before?.policy, made) || !sameValue(rebuilt, made)) continue;
+      }
+      changes.push({ kind, before, rebuilt });
+    }
+    // Jitter and packing exclude each other: what goes, goes first.
+    for (const { kind, rebuilt } of changes) {
+      if (rebuilt !== undefined) next = next[PLACEMENTS[kind].release]({ target: captured.id });
+    }
+    for (const { kind, before } of changes) {
+      if (before === undefined) continue;
+      const other = Object.keys(PLACEMENTS).find(name => name !== kind);
+      // The request placed the points its own way: the later statement decides.
+      if (placementPolicy(next, other, captured.id) !== undefined) continue;
+      const request = before.policy;
+      const scale = scales?.get(before.scale)?.id ?? before.scale;
+      const now = findLayer(next, captured.id);
+      const channel = request.channel === "both" ? "both"
+        : ["x", "y"].find(name => now.encoding?.[name]?.scale === scale) ?? request.channel;
+      try {
+        next = next[PLACEMENTS[kind].apply]({ ...request, channel, target: captured.id });
+      } catch (error) {
+        throw authoredStateNotKept(operation, {
+          what: `the ${kind} of "${captured.id}"`, cause: error, target: captured.id,
+          guidance: `Release it with ${PLACEMENTS[kind].release}({ target: "${captured.id}" }) before this edit.`,
+          reason: "point-placement-not-kept", use: PLACEMENTS[kind].release
+        });
+      }
+    }
+  }
+  return next;
+}
+
+function sameValue(left, right) {
+  return JSON.stringify(left) === JSON.stringify(right);
+}
+
 // A category order belongs to the category the mark shows, not to the scale id
 // that happens to position it. The rebuilt mark receives it on the channel that
 // still reads the same scale (also after an orientation change), else on the
@@ -292,7 +375,9 @@ function renamedIntent(intent, to) {
  * what the author appended from what the owner's own request produces, for
  * encodings, mark appearance and guides alike.
  */
-export function reattachOwnerIntent(program, recorded, operation, { revised = [], baseline, owner, scales } = {}) {
+export function reattachOwnerIntent(program, recorded, operation, {
+  revised = [], baseline, owner, scales, sourceReplaced = false
+} = {}) {
   const intent = renamedIntent(recorded, owner);
   if (findLayer(program, intent.owner) === undefined) return program;
   const channels = Array.isArray(revised) ? revised : [];
@@ -309,12 +394,14 @@ export function reattachOwnerIntent(program, recorded, operation, { revised = []
   let next = restoreBorrowingDependents(program, intent.dependents, intent.owner, { scales, operation });
   next = restoreMarkStyles(next, intent, revised, unrevised);
   next = restoreLayerEncodings(next, intent.layers, operation, { part: "encoding", revised: channels, baseline: unrevised });
+  next = restorePointPlacement(next, intent, operation, unrevised, scales);
   next = restoreGuideAppearance(next, intent.guides, { baseline: unrevised, scales });
   next = restoreCategoryOrders(next, intent, operation, scales);
   next = restoreTargetSelections(next, intent.selections, operation);
   next = restoreLayerEncodings(next, intent.layers, operation, { part: "conditionals", revised: channels, baseline: unrevised });
   next = restoreMarkLabels(next, intent.labels, operation);
-  const replayed = restoreDrawOrder(replayMarkFilters(next, intent.filters, operation), intent, recorded.owner);
+  const replayed = restoreDrawOrder(replayMarkFilters(next, intent.filters, operation, { sourceReplaced }),
+    intent, recorded.owner);
   // The rebuilt owner stays the current mark; the data in view is its filtered
   // data again when a filter was replayed.
   return replayed._withContext(intent.filters.length === 0

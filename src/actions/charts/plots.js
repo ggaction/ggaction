@@ -567,7 +567,8 @@ function rebuildPlot(program, owner, current, operation, { action: method, optio
   const replaced = new Set(scales.filter(scale => positioned.has(scale.id)).map(scale => scale.id));
   const scaleMap = { get: id => replaced.has(id) ? shown.get(id) : { id, sameField: true } };
   next = showCarriedGuides(next, program, { layer: owner, ownerId, scales: scaleMap, stated: options.guides });
-  next = reattachOwnerIntent(next, detached.intent, operation, { baseline, owner: ownerId, scales: scaleMap });
+  next = reattachOwnerIntent(next, detached.intent, operation, { baseline, owner: ownerId, scales: scaleMap,
+    sourceReplaced: request.data !== undefined && request.data !== made.data });
   next = restoreRegression(next, fitted.regressions, { owner: ownerId, operation });
   next = restoreStatisticalDependents(next, retained.references, {
     fromAxis: fromChannels.value ?? "y", toAxis: toChannels.value ?? fromChannels.value ?? "y", fallbackSource: ownerId,
@@ -616,6 +617,26 @@ function inOwnWords(kind, current, changes, owner, operation) {
   return { literal: shared.rest, worded: own };
 }
 
+// `color: false` (or a series option withdrawn) puts the plot's series down,
+// whichever way it came: named in the request or bound after creation with
+// encodeColor or encodeGroup. A series bound after creation is not part of the
+// request a rebuild starts from, so it is taken off before the rebuild and is
+// not carried as an authored encoding.
+function putsSeriesDown(changes) {
+  return SERIES_OPTIONS.some(key => changes[key] === false || Object.hasOwn(changes, key) && changes[key] === undefined);
+}
+
+function withoutLiveSeries(program, ownerId, along) {
+  let next = program;
+  for (const channel of ["color", "group"]) {
+    const encoding = findLayer(next, ownerId)?.encoding?.[channel];
+    if (typeof encoding?.field === "string" && encoding.field !== along?.field) {
+      try { next = next.removeEncoding({ target: ownerId, channel }); } catch { /* the plot's own request holds it */ }
+    }
+  }
+  return next;
+}
+
 function replaceOptions(options, changes) {
   const next = { ...options };
   for (const [key, value] of Object.entries(changes)) {
@@ -656,7 +677,8 @@ export function revisePlot(program, owner, changes, operation, { whole = false }
     : { ...mergeRoles(current.roles, PLOT_KINDS[kind].read(options, current.context)),
       ...(turns ? { orientation } : {}) };
   // The create action the plot is rebuilt through validates its own request.
-  return rebuild(program, owner, current, operation, { action: current.action, options, kind, roles });
+  const from = putsSeriesDown(changes) ? withoutLiveSeries(program, owner.id, current.roles?.along) : program;
+  return rebuild(from, findLayer(from, owner.id), current, operation, { action: current.action, options, kind, roles });
 }
 
 /**
@@ -753,15 +775,7 @@ export const switchMark = /* @__PURE__ */ action(
         ? {} : { coordinate: current.options.coordinate }),
       ...(current.options.guides === undefined ? {} : { guides: current.options.guides }) };
     // A series bound after the plot was made is put down with the request.
-    let from = this;
-    if (plain) {
-      for (const channel of ["color", "group"]) {
-        if (typeof findLayer(from, owner.id)?.encoding?.[channel]?.field === "string" &&
-          findLayer(from, owner.id).encoding[channel].field !== roles.along?.field) {
-          try { from = from.removeEncoding({ target: owner.id, channel }); } catch { /* the plot's own request holds it */ }
-        }
-      }
-    }
+    const from = plain ? withoutLiveSeries(this, owner.id, roles.along) : this;
     return rebuild(from, findLayer(from, owner.id), current, operation, { action: definition.action, options, kind,
       // The series is the one the plot was handed over with: a category that
       // separates the marks of a plot without a category axis is still its category.

@@ -456,11 +456,8 @@ export const editRaincloudPlot = /* @__PURE__ */ action(
     const stated = {};
     for (const key of Object.keys(args)) if (key !== "target") stated[key] = candidateArgs[key];
     if (!Object.hasOwn(args, "color") && candidateArgs.color !== current.color) stated.color = candidateArgs.color;
-    const revised = revisePlot(this, findLayer(this, ownerId), stated, operation, { whole: true });
-    // The plot keeps reading its filtered observations unless other data is named.
-    if (Object.hasOwn(args, "data") || current.sourceFilter === undefined) return revised;
-    const id = raincloudOwner(revised, current.id);
-    return revised._withMarkConfig(id, { ...revised.markConfigs[id],
-      raincloudPlot: { ...revised.markConfigs[id].raincloudPlot, sourceFilter: current.sourceFilter } });
+    // A filter on the plot's observations comes through the revision as every
+    // other decision does, unless the revision names other data.
+    return revisePlot(this, findLayer(this, ownerId), stated, operation, { whole: true });
   })
 );

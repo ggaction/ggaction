@@ -34,15 +34,17 @@ function withoutKeys(source, keys) {
   return Object.fromEntries(Object.entries(source).filter(([key]) => !keys.includes(key)));
 }
 
-// Which ticks to show is a decision about one variable: a count belongs to a
-// continuous axis, chosen values to the field they were chosen from.
-function sampleDelta(before, rebuilt, made, sameField = true) {
+// Which ticks to show is the author's decision until they make another: a
+// count belongs to a continuous axis, and chosen values stay stored when the
+// axis comes to show another variable. While they name nothing on it the axis
+// shows its own samples, and they return with the variable (AXES "Stored values").
+function sampleDelta(before, rebuilt, made) {
   if (before.mode === "count") {
     if (rebuilt?.mode === "values" && rebuilt.inferredValues !== false) return {};
     return authoredDelta(before, rebuilt, ["count", "rounding"], made);
   }
   if (before.mode === "values" && before.inferredValues === false) {
-    return sameField ? authoredDelta(before, rebuilt, ["values"], made) : {};
+    return authoredDelta(before, rebuilt, ["values"], made);
   }
   return {};
 }
@@ -95,7 +97,7 @@ function axisEdit(captured, axis, made, sameField) {
   if (ticks !== undefined && labels !== undefined) {
     // Ticks and labels share one sample decision.
     const group = {
-      ...sampleDelta(before.ticks, rebuilt.ticks, made?.ticks, sameField),
+      ...sampleDelta(before.ticks, rebuilt.ticks, made?.ticks),
       ...(Object.keys(ticks).length > 0 ? { ticks } : {}),
       ...(Object.keys(labels).length > 0 ? { labels } : {})
     };
@@ -103,7 +105,7 @@ function axisEdit(captured, axis, made, sameField) {
   } else {
     for (const [component, style] of [["ticks", ticks], ["labels", labels]]) {
       if (style === undefined) continue;
-      const edit = { ...sampleDelta(before[component], rebuilt[component], made?.[component], sameField), ...style };
+      const edit = { ...sampleDelta(before[component], rebuilt[component], made?.[component]), ...style };
       if (Object.keys(edit).length > 0) args[component] = edit;
     }
   }
@@ -178,8 +180,7 @@ function restoreGrid(program, captured, { baseline, scales } = {}) {
   if (shown === undefined) return program;
   const displaying = Object.entries(program.guideConfigs.grid ?? {})
     .filter(([, config]) => config?.scale === shown.id);
-  const inferred = captured.config.inferredValues === false && shown.sameField
-    ? ["visible"] : ["visible", "count", "values"];
+  const inferred = captured.config.inferredValues === false ? ["visible"] : ["visible", "count", "values"];
   const keys = GRID_EDIT_OPTIONS.filter(key => !inferred.includes(key));
   const made = () => {
     const reference = baseline?.();
@@ -189,9 +190,13 @@ function restoreGrid(program, captured, { baseline, scales } = {}) {
   if (displaying.length === 0) {
     if (made() === undefined) {
       // A grid the author added on a scale the rebuilt marks draw no grid for
-      // (the category axis of a lollipop) is drawn again where that scale now is.
+      // (the category axis of a lollipop) is drawn again where that scale now
+      // is: along the axis that shows it, or, on a plot drawn without axes,
+      // across the position its marks read it on.
       const axis = cartesianAxisOwners(program).find(owner => owner.scale === shown.id);
-      const direction = axis === undefined ? undefined : axis.channel === "x" ? "vertical" : "horizontal";
+      const channel = axis?.channel ?? ["x", "y"].find(name =>
+        program.semanticSpec.layers.some(layer => layer.encoding?.[name]?.scale === shown.id));
+      const direction = channel === undefined ? undefined : channel === "x" ? "vertical" : "horizontal";
       if (direction === undefined || program.guideConfigs.grid?.[direction] !== undefined) return program;
       const authored = Object.fromEntries(keys
         .filter(key => Object.hasOwn(captured.config, key))
