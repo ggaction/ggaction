@@ -24,6 +24,11 @@ New here? [Build your first chart](./getting-started.md), then
 [make it interactive](./tutorials/interactive-chart.md) or
 [choose from every chart family](./api/chart-picker.md).
 
+To change a chart, append one call to it, such as
+`program.editTitle({ text: "Sales by region" })` or
+`program.editPlot({ aggregate: "mean" })`. You do not go back to earlier code.
+[Editing a Chart](./editing-charts.md) lists the call for each kind of change.
+
 <div class="docs-entry-grid">
   <a href="./getting-started/">
     <strong>Build your first chart</strong>

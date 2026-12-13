@@ -22,7 +22,10 @@ source through `reviseData`; generic transform definitions cannot replace `sourc
 ## Keeping rows identified across source revisions
 
 `reviseData({source, id, values, schema?, keys?, rowMap?})` creates an immutable
-snapshot and refreshes its consumers. A source created with `keyField` or
+snapshot and refreshes its consumers. `source` and `id` may be omitted when the
+chart reads one source: `reviseData({ values })` revises that source and names
+the revision itself (`sales2`, then `sales3`, for a source named `sales`), so
+every later update is the same appended call. A source created with `keyField` or
 `keyFields` keeps that definition. A source created with separate `keys`
 requires a complete new `keys` array. Matching keys retain item identity even
 when row order or values change; a removed key can reappear later.
@@ -114,8 +117,11 @@ and must be changed through that chart's editor. At creation time, `source` acce
 ordinary physical dataset ID or a logical owner ID; a logical source always
 resolves to its current revision at call time. Focused editors do not accept a
 new `source` (except the separately documented `editBin2DData` compatibility API).
-To replace source rows, create a new source and rebuild its derivation, then
-use `bindMarkData` for eligible independent marks.
+To replace source rows, append `reviseData({ values })`: it revises the source
+and replays every transform derived from it, so the derivation is not rebuilt
+by hand. Create a new source and a new derivation, then `bindMarkData` for
+eligible independent marks, only when the marks should read a differently
+structured pipeline.
 
 `dependents` defaults to `"reject"`. An edit therefore fails atomically when a
 derived dataset reads the target. Pass `dependents: "recompute"` to revise the

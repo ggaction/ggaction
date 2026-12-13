@@ -83,6 +83,31 @@ test("exposes exactly one read-only search tool with a byte-equal direct payload
   }
 });
 
+test("answers a request to change an existing chart with calls to append", async () => {
+  const { client, close } = await connectedPair();
+  try {
+    const listed = await client.listTools();
+    assert.match(listed.tools[0].description, /a change to the chart the caller already has/);
+    assert.match(listed.tools[0].inputSchema.properties.query.description, /change requested to an existing chart/);
+
+    const query = "make it horizontal and sort the bars by revenue descending";
+    const called = await client.callTool({ name: SEARCH_TOOL_NAME, arguments: { query } });
+    assert.deepEqual(called.content, [{ type: "text", text: searchGgactionText(query) }]);
+    const packet = JSON.parse(called.content[0].text);
+    assert.equal(packet.schemaVersion, 5);
+    assert.deepEqual(packet.authoring.prerequisites, []);
+    assert.deepEqual(packet.authoring.steps, [
+      'program = program.editPlot({ orientation: "horizontal" })',
+      'program = program.orderCategories({ by: { field: "revenue", aggregate: "sum" }, direction: "descending" })'
+    ]);
+    assert.deepEqual(packet.placeholderBindings.map(entry => [entry.name, entry.kind]), [["program", "program"]]);
+    assert.equal(packet.unresolved.length, 0);
+    assert.deepEqual(packet.unmatchedRequirements, []);
+  } finally {
+    await close();
+  }
+});
+
 test("keeps resource discovery bounded and reads exact cards and recipes", async () => {
   const resourcesArtifact = JSON.parse(readFileSync(
     new URL("../../knowledge/mcp-resources.json", import.meta.url),
@@ -114,11 +139,11 @@ test("keeps resource discovery bounded and reads exact cards and recipes", async
   assert.equal(JSON.parse(overview.text).packageVersion, packageVersion);
   assert.equal(JSON.parse(recipe.text).packageVersion, packageVersion);
   assert.deepEqual(JSON.parse(recipe.text).packet.exactCalls, [
-    "program.createScatterPlot({ x: { field: \"x\", fieldType: \"quantitative\" }, y: { field: \"y\", fieldType: \"quantitative\" }, color: \"category\", guides: { legend: { position: \"bottom\", offset: 70 } } })",
+    "program.createScatterPlot({ x: { field: \"x\", fieldType: \"quantitative\" }, y: { field: \"y\", fieldType: \"quantitative\" }, color: \"category\", guides: { legend: { position: \"bottom\" } } })",
     "renderToSVG(program)"
   ]);
   assert.deepEqual(JSON.parse(recipe.text).packet.authoring.steps, [
-    'program = program.createScatterPlot({ x: { field: "x", fieldType: "quantitative" }, y: { field: "y", fieldType: "quantitative" }, color: "category", guides: { legend: { position: "bottom", offset: 70 } } })',
+    'program = program.createScatterPlot({ x: { field: "x", fieldType: "quantitative" }, y: { field: "y", fieldType: "quantitative" }, color: "category", guides: { legend: { position: "bottom" } } })',
     "const output = renderToSVG(program)"
   ]);
   for (const resource of [overview, card, recipe]) {

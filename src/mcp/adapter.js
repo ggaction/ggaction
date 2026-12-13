@@ -28,7 +28,7 @@ export const OVERVIEW_URI = "ggaction://overview";
 export const SEARCH_TOOL = Object.freeze({
   name: SEARCH_TOOL_NAME,
   title: "Search ggaction authoring knowledge",
-  description: "Resolve one complete ggaction chart request into a bounded ordered task packet with exact imports, authoring prerequisites, syntax-valid immutable steps, applied options, explicit placeholders and unmatched requirements, terminal unsupported constraints, and unresolved decisions.",
+  description: "Resolve one complete ggaction chart request, for a new chart or for a change to the chart the caller already has, into a bounded ordered task packet with exact imports, authoring prerequisites, syntax-valid immutable steps, applied options, explicit placeholders and unmatched requirements, terminal unsupported constraints, and unresolved decisions. A change request returns the calls to append to the caller's program and no prerequisites.",
   inputSchema: Object.freeze({
     type: "object",
     additionalProperties: false,
@@ -38,7 +38,7 @@ export const SEARCH_TOOL = Object.freeze({
         type: "string",
         minLength: 1,
         maxLength: 500,
-        description: "The exact user chart-authoring request, including chart, encodings, guides, layout, and output format. Do not append dataset contents, code scaffolding, or evaluator instructions."
+        description: "The exact user chart-authoring request, including chart, encodings, guides, layout, and output format, or the exact change requested to an existing chart. Do not append dataset contents, code scaffolding, or evaluator instructions."
       })
     })
   }),

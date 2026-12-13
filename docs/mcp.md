@@ -7,7 +7,10 @@ title: Local MCP for LLM Chart Authoring
 
 The `ggaction` package includes a local, read-only MCP server that helps a
 language model choose current actions and syntax-valid call templates without
-preloading the complete documentation. It runs over standard input/output on the user's
+preloading the complete documentation. It answers both jobs a model has: a
+request for a new chart returns the calls that create it, and a request to
+change the chart the caller already has returns the calls to append to that
+program. It runs over standard input/output on the user's
 machine. It does not require a hosted server, account, or authentication.
 
 The server does not execute chart code, render output, read request-selected
@@ -102,6 +105,13 @@ not append dataset contents, code scaffolding, or evaluator instructions:
 scatter plot with a color legend at bottom as svg
 ```
 
+A request to change an existing chart is sent the same way, in the user's
+words and without the program:
+
+```text
+make it horizontal and sort the bars by revenue descending
+```
+
 The versioned result is a bounded JSON task packet with:
 
 - `schemaVersion` and `packageVersion` — the packet shape and installed
@@ -113,7 +123,8 @@ The versioned result is a bounded JSON task packet with:
 - `appliedOptions` — query text that was parsed into a concrete action or
   renderer option
 - `placeholderBindings` — required rows, fields, host objects, child programs,
-  text, or existing resources that the caller must supply or confirm
+  text, existing resources, or the program being revised, which the caller
+  must supply or confirm
 - `unmatchedRequirements` — request details retained because they could not be
   applied safely
 - `authoring` — exact package imports, `chart()` initialization, reusable
@@ -142,24 +153,80 @@ import { chart } from "ggaction";
 import { renderToSVG } from "ggaction/svg";
 
 let program = chart()
-program = program.createCanvas({
-  width: 800,
-  height: 600,
-  margin: { top: 140, right: 220, bottom: 120, left: 260 }
-})
+program = program.createCanvas({ width: 800, height: 600 })
 program = program.createData({ values })
 program = program.createScatterPlot({
   x: { field: "x", fieldType: "quantitative" },
-  y: { field: "y", fieldType: "quantitative" }
+  y: { field: "y", fieldType: "quantitative" },
+  color: "category",
+  guides: { legend: { position: "bottom" } }
 })
 const output = renderToSVG(program)
 ```
 
-In this example, `values` is a required caller binding and `x` and `y` are
-reported field placeholders. Replace or confirm every
+This is the packet for the scatter request above. `values` is a required
+caller binding and `x`, `y`, and `category` are reported field placeholders.
+Replace or confirm every
 `placeholderBindings` entry before treating the template as a completed user
 program. If `unmatchedRequirements` or `unresolved` is non-empty, do not claim
 that the request is fully implemented.
+
+A plan states the Canvas size only. It carries no margins and no guide
+offsets: the Canvas makes room for the axes, title, and legend a plan adds, so
+do not add margins to a returned call.
+
+## Revision requests
+
+A request that changes a chart instead of naming a new one returns a revision
+packet. Its steps are appended to the program the caller already has:
+
+- `authoring.prerequisites` is empty. The Canvas and data are already in the
+  program.
+- `placeholderBindings` has a `program` entry of kind `program`. Bind it to the
+  current `ChartProgram` and do not run `authoring.initialize`.
+- `authoring.steps` has one appended call for each change the request states,
+  in an order that runs: a change of chart kind first, then orientation,
+  statistic, category order, encodings, filters and highlights, labels and
+  reference lines, guides, Canvas, and data.
+- A field the request names is used as written. A field it only implies, as in
+  `sort by value`, is a reported field placeholder.
+
+For the revision request above, the steps are this fragment. It needs the
+caller's `program`; here that is a bar chart of `revenue` by category:
+
+```javascript
+program = program.editPlot({ orientation: "horizontal" })
+program = program.orderCategories({
+  by: { field: "revenue", aggregate: "sum" },
+  direction: "descending"
+})
+```
+
+| Request | Appended call |
+| --- | --- |
+| `make it horizontal` | `editPlot({ orientation: "horizontal" })` |
+| `show the average instead` | `editPlot({ aggregate: "mean" })` |
+| `set the value to cost` | `editPlot({ value: "cost" })` |
+| `switch to a line chart` | `switchMark({ to: "line" })` |
+| `sort by revenue descending` | `orderCategories({ by: { field: "revenue", aggregate: "sum" }, direction: "descending" })` |
+| `colour by region` | `encodeColor({ field: "region" })` |
+| `only show rows where revenue > 20` | `filterMarks({ field: "revenue", op: "gt", value: 20 })` |
+| `highlight the bars where revenue is above 20` | `highlightMarks({ select: { field: "revenue", op: "gt", value: 20 } })` |
+| `add data labels` | `createMarkLabels({})` |
+| `add a horizontal reference line at 50` | `createReferenceLine({ y: 50 })` |
+| `change the title to Sales by country` | `editTitle({ text: "Sales by country" })` |
+| `rename the x axis to Country` | `editXAxisTitle({ text: "Country" })` |
+| `move the legend to the bottom` | `editLegend({ position: "bottom" })` |
+| `remove the grid` | `removeGrid({})` |
+| `make it 900 wide` | `editCanvas({ width: 900 })` |
+| `update the data` | `reviseData({ values })` with `values` as a caller binding |
+
+The resolver sees the request, not the chart. A sort that names no statistic
+is planned with `sum`; set it to the statistic the chart shows. A change the
+request does not determine stays open instead of being guessed: `flip the axes`
+reports `request.orientation`, and a reference line with no axis reports
+`request.referenceLine.axis`. A request that names a chart to build, such as
+`bar chart sorted by value`, is planned as a new chart.
 
 The bounded parser does not interpret negation or exclusion clauses such as
 `no legend`, `without axes`, or `do not add regression`. These requests return
@@ -176,10 +243,8 @@ stable mark target. It does not invent a missing chart, label positions,
 legend channel, or composition children; those
 remain explicit `unresolved` decisions.
 
-Generic `area chart` requests leave `chart.area.baseline` unresolved because
-the x/y scaffold does not choose a baseline. Generic `strip plot` requests use
-a point-mark scaffold and leave `chart.strip.placement` unresolved until the
-measure and category or constant placement are specified. Raw `area mark` and
+Generic `area chart` and `strip plot` requests resolve to `createAreaPlot` and
+`createStripPlot`. Raw `area mark` and
 `tick mark` requests remain lower-level mark operations.
 
 Specific phrases such as `radial bar chart` and `polar area chart` take
@@ -248,7 +313,27 @@ the one search call and add documentation only for explicit gaps.
 
 ## Long requests and execution recovery
 
-Each query is limited to 500 characters. Preserve the full user request in the host, split longer requests into bounded tasks, and track every requirement across packets. A resolved packet is not an execution guarantee. If execution fails, inspect `ggaction/diagnostics`, retain the prior program, and consult the exact action/type and public recovery guide. The MCP fallback URI allowlist still applies; external public-documentation access is a separate host capability. Never drop requirements to fit the query limit.
+Each query is limited to 500 characters. Preserve the full user request in the host, split longer requests into bounded tasks, and track every requirement across packets. Never drop requirements to fit the query limit.
+
+A resolved packet is not an execution guarantee: the resolver sees neither the
+caller's data nor, for a revision, the chart. Run each step and keep the
+program you had; a refused call leaves it unchanged. When a step throws, read
+`getErrorDetails(error)` from `ggaction/diagnostics`:
+
+- `code` and `reason` say what was refused.
+- `use` names the action to call instead.
+- `optionPath` names the option to add or correct.
+- `candidates` lists the IDs, fields, or values to choose from.
+
+To check a step before running it, call
+`describeAction(program, { action, options, execute: true })` from
+`ggaction/inspection`. It runs the same call and keeps nothing:
+`applicability: "supported"` means the call is accepted, and a refusal puts
+its `reason`, `use`, and `candidates` in `findings`.
+[LLM Chart Authoring Contract](./llm-authoring.md#recovering-from-a-refused-call)
+has the loop as code and [Errors and Recovery](./errors-and-recovery.md) has
+the full table. The MCP fallback URI allowlist still applies; external
+public-documentation access is a separate host capability.
 
 ## Related
 

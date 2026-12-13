@@ -15,6 +15,9 @@ import {
   validateCallPatternOptions
 } from "../../scripts/action-card-source.js";
 import { chart } from "../../src/index.js";
+import { PLOT_KINDS } from "../../src/actions/charts/plotKinds.js";
+import { isPlotCreator } from "../../src/actions/charts/plotRecord.js";
+import { getErrorDetails } from "../../src/diagnostics.js";
 import { buildActionRelationships } from "../../scripts/action-relationship-source.js";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
@@ -329,4 +332,103 @@ test("advertised bar calls execute and direction-only guide branches retain thei
   assert.equal(onlyY.graphicSpec.objects.xAxisLabels, undefined);
   assert.ok(onlyY.graphicSpec.objects.yAxisLabels.items.length > 0);
   assert.equal(onlyY.graphicSpec.objects.scatterPlot.items.length, rows.length);
+});
+
+test("plot creator cards name the actions that revise them, as the library defines them", async () => {
+  const { artifact } = await buildActionCards();
+  const byName = new Map(artifact.cards.map(card => [card.name, card]));
+  const redrawable = Object.values(PLOT_KINDS).map(kind => kind.action);
+  assert.equal(redrawable.length, 20);
+  for (const name of redrawable) {
+    assert.deepEqual(byName.get(name).editableVia.slice(0, 2), ["editPlot", "switchMark"], name);
+  }
+  assert.deepEqual(byName.get("createBarPlot").editableVia, ["editPlot", "switchMark"]);
+  assert.deepEqual(byName.get("createDotPlot").editableVia, ["editPlot", "switchMark", "editEndpointPlot"]);
+  assert.deepEqual(byName.get("createBoxPlot").editableVia, ["editPlot", "switchMark", "editBoxPlot"]);
+  // A plot outside the kind registry is revised but not redrawn as another kind.
+  for (const name of ["createIntervalPlot", "createPolarScatterPlot", "createParallelCoordinates"]) {
+    assert.equal(isPlotCreator(name), true, name);
+    assert.deepEqual(byName.get(name).editableVia, ["editPlot"], name);
+  }
+  assert.deepEqual(byName.get("createTreePlot").editableVia, ["editTreePlot", "removeMark"]);
+  assert.deepEqual(byName.get("createLayerPlot").editableVia, ["encodeColor", "encodeOpacity", "removeMark"]);
+  assert.equal(
+    artifact.cards.filter(card => isPlotCreator(card.name) && card.editableVia.length === 0).length,
+    0
+  );
+
+  const rows = [{ category: "A", value: 2, other: 5 }, { category: "A", value: 4, other: 6 }, { category: "B", value: 3, other: 7 }];
+  const base = () => chart().createCanvas({ width: 400, height: 300 }).createData({ values: rows });
+  const bar = base().createBarPlot({ id: "bars", x: "category", y: { field: "value", aggregate: "mean" } });
+  assert.equal(bar.switchMark({ to: "line" }).semanticSpec.layers.find(layer => layer.id === "bars").mark.type, "line");
+  assert.equal(bar.editPlot({ orientation: "horizontal" }).semanticSpec.layers[0].encoding.y.field, "category");
+  const refusal = action => {
+    try {
+      action();
+    } catch (error) {
+      return getErrorDetails(error);
+    }
+    return undefined;
+  };
+  assert.equal(refusal(() => bar.createBarPlot({ id: "bars", x: "category", y: "value" })).use, "editPlot");
+  assert.equal(
+    refusal(() => base().createParallelCoordinates({ dimensions: ["value", "other"] }).switchMark({ to: "line" })).reason,
+    "no-shared-roles"
+  );
+});
+
+test("editPlot and switchMark cards state their options and the recovery the library reports", async () => {
+  const { artifact } = await buildActionCards();
+  const byName = new Map(artifact.cards.map(card => [card.name, card]));
+  const optionTypes = name => Object.fromEntries(byName.get(name).options.map(option => [option.name, option.type]));
+  assert.deepEqual(optionTypes("editPlot"), {
+    target: "string | ActionTargetList | ScopedActionTarget | undefined",
+    orientation: '"horizontal" | "vertical" | undefined',
+    category: "string | { field: string } | undefined",
+    value: "string | { field: string; aggregate?: string } | undefined",
+    aggregate: "string | undefined",
+    summary: "string | false | undefined"
+  });
+  assert.deepEqual(optionTypes("switchMark"), {
+    target: "string | ActionTargetList | ScopedActionTarget | undefined",
+    to: "PlotKind",
+    orientation: '"horizontal" | "vertical" | undefined'
+  });
+  assert.match(artifact.errorPolicy, /getErrorDetails\(error\): code, reason, use, candidates/);
+  assert.match(artifact.errorPolicy, /describeAction\(program, \{ action, options, execute: true \}\)/);
+  for (const name of ["editPlot", "switchMark"]) assert.equal(byName.get(name).errors.length, 2, name);
+
+  const rows = [{ category: "A", value: 2, other: 5 }, { category: "A", value: 4, other: 6 }, { category: "B", value: 3, other: 7 }];
+  const base = () => chart().createCanvas({ width: 400, height: 300 }).createData({ values: rows });
+  const bar = base().createBarPlot({ x: "category", y: { field: "value", aggregate: "mean" } });
+  const scatter = base().createScatterPlot({ x: "value", y: "other" });
+  const details = action => {
+    try {
+      action();
+    } catch (error) {
+      return getErrorDetails(error);
+    }
+    return undefined;
+  };
+  // Each documented refusal carries the fields its fix reads.
+  const [noRole, noPlot] = byName.get("editPlot").errors;
+  const role = details(() => scatter.editPlot({ aggregate: "mean" }));
+  assert.match(noRole.error, new RegExp(`"${role.code}".*"${role.reason}"`));
+  assert.equal(role.optionPath, "aggregate");
+  assert.equal(details(() => base().createHistogram({ field: "value" }).editPlot({ orientation: "horizontal" })).reason, "single-orientation");
+  const missing = details(() => chart().editPlot({ orientation: "horizontal" }));
+  assert.match(noPlot.error, new RegExp(`"${missing.code}"`));
+  assert.equal(typeof missing.use, "string");
+  assert.deepEqual(details(() => bar.editPlot({ target: "absent", aggregate: "sum" })).candidates, ["barPlot"]);
+  assert.equal(bar.editPlot({ category: { field: "other" }, value: { field: "value", aggregate: "sum" } })
+    .semanticSpec.layers[0].encoding.x.field, "other");
+
+  const [unknownKind, notTotal] = byName.get("switchMark").errors;
+  const kind = details(() => bar.switchMark({ to: "sparkle" }));
+  assert.match(unknownKind.error, new RegExp(`"${kind.code}".*"${kind.optionPath}"`));
+  assert.deepEqual(kind.candidates, Object.keys(PLOT_KINDS));
+  const total = details(() => bar.switchMark({ to: "pie" }));
+  assert.match(notTotal.error, new RegExp(`"${total.reason}"`));
+  assert.equal(total.optionPath, "aggregate");
+  assert.equal(bar.switchMark({ to: "pie", aggregate: total.candidates[0] }).semanticSpec.layers[0].mark.type, "arc");
 });

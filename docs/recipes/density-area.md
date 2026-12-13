@@ -35,6 +35,8 @@ const program = chart()
 render(program, document.querySelector("#chart").getContext("2d"));
 ```
 
+The `margin` passed to `createCanvas` is optional: without it, the default layout makes room for the guides this chart draws.
+
 ## You must decide
 
 - Quantitative source field

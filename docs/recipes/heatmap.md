@@ -40,6 +40,8 @@ const program = chart()
 render(program, document.querySelector("#chart").getContext("2d"));
 ```
 
+The `margin` passed to `createCanvas` is optional: without it, the default layout makes room for the guides this chart draws.
+
 ## Raw-row binned flow
 
 {% include runnable-recipe-note.html %}
@@ -86,7 +88,7 @@ the resolved bin extents, a continuous count scale, source-facing axis titles,
 and a `Count` legend. It disables separate chart grid lines unless requested.
 
 Use `rect: { opacity, stroke, strokeWidth }` for cell appearance. Cell fill is
-owned by the required color encoding. The following continuation applies only to the **pre-gridded flow** above, whose source rows contain `value`. Set `program` to that branch; the raw-row binned branch owns generated count data and cannot use this source-field label:
+owned by the required color encoding. The following continuation applies only to the **pre-gridded flow** above, whose source rows contain `life_expect`. Set `program` to that branch; the raw-row binned branch owns generated count data and cannot use this source-field label:
 
 <!-- snippet-context:start -->
 
@@ -97,7 +99,7 @@ owned by the required color encoding. The following continuation applies only to
 ```javascript
 const labeled = program
   .createTextMark({ align: "center", baseline: "middle" })
-  .encodeText({ field: "value", format: ".0f" });
+  .encodeText({ field: "life_expect", format: ".0f" });
 ```
 
 ## Continue

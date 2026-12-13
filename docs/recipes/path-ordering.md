@@ -39,8 +39,8 @@ render(program, document.querySelector("#chart").getContext("2d"));
 `observations` is an array of plain row objects. Source rows may be shuffled;
 the order field controls vertices independently inside each color/group series.
 Each row has finite `fertility`, `life_expect`, and `year`, plus a non-empty
-`country`. Provide several years per country. The explicit right margin is
-for the country legend; longer names may require a wider margin.
+`country`. Provide several years per country. The explicit `margin` is
+optional: without it, the default layout makes room for the country legend.
 
 ## You must decide
 

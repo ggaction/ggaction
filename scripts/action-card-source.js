@@ -12,6 +12,7 @@ import {
   authoringRoles,
   completionRequirements,
   editableVia,
+  recoveryErrors,
   optionInference,
   optionUnits,
   supportedEntryPoints
@@ -349,6 +350,15 @@ function topLevelPropertySymbols(checker, type, project, declaration) {
   return [...properties.values()].filter(property => !prohibited(property));
 }
 
+// A role word is declared `unknown` because each plot kind reads it in its own
+// options; the card states the forms editPlot reads it from.
+const plotRoleOptionTypes = Object.freeze({
+  editPlot: Object.freeze({
+    category: "string | { field: string } | undefined",
+    value: "string | { field: string; aggregate?: string } | undefined"
+  })
+});
+
 export async function declaredActionMetadata(actions) {
   const source = await readFile(declarationFile, "utf8");
   const api = new API({ cwd: root });
@@ -385,7 +395,16 @@ export async function declaredActionMetadata(actions) {
         // a union branch. Inspect the full property type so selector support is not lost.
         const wrappedType = checker.typeToString(parameterType).startsWith("TargetedOptions<")
           ? parameterType.getAliasTypeArguments()[0] : undefined;
-        const order = wrappedType ? topLevelPropertySymbols(checker, wrappedType, project, declaration).map(property => property.name) : [];
+        const wrappedProperties = wrappedType ? topLevelPropertySymbols(checker, wrappedType, project, declaration) : [];
+        const order = wrappedProperties.map(property => property.name);
+        const typeOf = (property, location) => checker.typeToString(checker.getTypeOfSymbolAtLocation(property, location));
+        // An index signature on the wrapped options makes the target wrapper
+        // report each declared key as unknown; read such a key where it is declared.
+        const declaredType = (property, location) => {
+          const type = typeOf(property, location);
+          const own = type === "unknown" ? wrappedProperties.find(candidate => candidate.name === property.name) : undefined;
+          return own ? typeOf(own, own.valueDeclaration?.resolve(project) ?? declaration) : type;
+        };
         const properties = topLevelPropertySymbols(checker, parameterType, project, declaration);
         if (wrappedType) properties.sort((a, b) =>
           (order.includes(a.name) ? order.indexOf(a.name) : order.length) - (order.includes(b.name) ? order.indexOf(b.name) : order.length));
@@ -400,9 +419,8 @@ export async function declaredActionMetadata(actions) {
             // truncated Omit union for conditional branches.
             type: conditional && ["conditions", "otherwise"].includes(property.name)
               ? `${conditional}["${property.name}"]` : ["createProjection", "editProjection"].includes(action.name) && property.name === "type"
-              ? "ProjectionType" : checker.typeToString(
-              checker.getTypeOfSymbolAtLocation(commonProperty ?? property, propertyDeclaration)
-            )
+              ? "ProjectionType" : plotRoleOptionTypes[action.name]?.[property.name]
+              ?? declaredType(commonProperty ?? property, propertyDeclaration)
           });
         }
       }
@@ -689,9 +707,10 @@ export function compactActionCardByteLimit(name) {
   // Legend cards also retain the closed overflow summary-symbol policy and three-channel combination literal.
   // Angular pointer metadata measures editMarkSelection at 3606 bytes.
   // Screen anchor and membership unions measure createAnnotation4265/editAnnotation3772 bytes.
-  // Explicit point maxItems measures createRegressionPlot3667 bytes; only its ceiling rises to3670.
+  // Explicit point maxItems measures createRegressionPlot3667 bytes; naming its
+  // plot editors (editPlot, switchMark) measures 3690, so only its ceiling rises to 3695.
   return 180 + ({editMarkSelection: 3430, editLegend: 4505, createLegend: 3873, createMarkLabels: 3890,
-    createAnnotation: 4090, editAnnotation: 3600, createRegressionPlot: 3490, createReferenceBand: 3630}[name] ?? 3360);
+    createAnnotation: 4090, editAnnotation: 3600, createRegressionPlot: 3515, createReferenceBand: 3630}[name] ?? 3360);
 }
 
 export async function buildActionCards() {
@@ -773,7 +792,7 @@ export async function buildActionCards() {
       })),
       callPatterns: callPatterns(action, declaration.options, intentSource),
       snippet,
-      errors: intentSource.errorOverrides[action.name] ?? [],
+      errors: intentSource.errorOverrides[action.name] ?? recoveryErrors(action),
       route: routes[action.name]
     };
   });
@@ -783,7 +802,7 @@ export async function buildActionCards() {
       schemaVersion: 3,
       packageVersion,
       typeSource: "types/program.d.ts",
-      errorPolicy: "An empty errors array means the compact card has no curated error override; consult the canonical route for validation, inference, and recovery behavior.",
+      errorPolicy: "An empty errors array means the compact card has no curated error override. For any refused call read getErrorDetails(error): code, reason, use, candidates; call the action in use or retry with a candidate. Preflight with describeAction(program, { action, options, execute: true }).",
       count: cards.length,
       cards
     },

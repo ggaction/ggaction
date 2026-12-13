@@ -51,7 +51,7 @@ Linear x places 1, 10, and 100 at unequal gaps. Log x places them at equal gaps.
 
 ## Boundaries and failure behavior
 
-A log domain and every mapped value must be positive. `editXScale` refreshes existing consumers and guides; the following `editXAxis` chooses explicit ticks and formatting rather than creating a second axis. Supplying both count and values is invalid. Canvas margins must already hold the final guides.
+A log domain and every mapped value must be positive. `editXScale` refreshes existing consumers and guides; the following `editXAxis` chooses explicit ticks and formatting rather than creating a second axis. Supplying both count and values is invalid. The Canvas margins do not have to hold the final guides in advance: the default layout makes room for them, and only `createCanvas({ layout: "strict" })` rejects a guide that does not fit.
 
 ## Related
 

@@ -7,6 +7,13 @@
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"A grammar of graphical action\" on README.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
+    "id": "README.md#revise-by-appending-calls:1",
+    "sha256": "998a7a9e0ab2ac5d13b0e91a4efbd82be912c9975cb53079f429ee89409b3388",
+    "mode": "contextual-fragment",
+    "owner": "README.md",
+    "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Revise by appending calls\" on README.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
+  },
+  {
     "id": "docs/accessibility.md#accessible-svg:1",
     "sha256": "1b96098853ff17860502f83aec807be146d3ff68ed79fa78d07568e9ca5587b1",
     "mode": "contextual-fragment",
@@ -334,6 +341,20 @@
     "mode": "contextual-fragment",
     "owner": "docs/api/basic-charts.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"`createTextPlot`\" on docs/api/basic-charts.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
+  },
+  {
+    "id": "docs/api/basic-charts.md#revise-or-redraw-a-plot:1",
+    "sha256": "150b20feb556c213f7b540ffb8b6598de5bd345932ed75c85091984d85d77b6d",
+    "mode": "contextual-fragment",
+    "owner": "docs/api/basic-charts.md",
+    "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Revise or redraw a plot\" on docs/api/basic-charts.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
+  },
+  {
+    "id": "docs/api/basic-charts.md#revise-or-redraw-a-plot:2",
+    "sha256": "83991ba0edae4fc1200f4414601e91d9b35f8de8d68c89724d7671d4b0dd9655",
+    "mode": "contextual-fragment",
+    "owner": "docs/api/basic-charts.md",
+    "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Revise or redraw a plot\" on docs/api/basic-charts.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/api/box-plots.md#at-a-glance:1",
@@ -2254,13 +2275,6 @@
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Faceted charts\" on docs/editing-charts.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
-    "id": "docs/editing-charts.md#faceted-charts:2",
-    "sha256": "a03dcdd4035460be2036d5fee9dd8e46b619e67cf6e215c84d983a0b3e61ac6f",
-    "mode": "contextual-fragment",
-    "owner": "docs/editing-charts.md",
-    "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Faceted charts\" on docs/editing-charts.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
-  },
-  {
     "id": "docs/editing-charts.md#layout-on-a-fixed-canvas:1",
     "sha256": "67b249e6686d82ed0da479d975de99940db5cc2801d5c4a12caeab99043f489f",
     "mode": "contextual-fragment",
@@ -2471,11 +2485,32 @@
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Renderer selection\" on docs/llm-authoring.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
+    "id": "docs/llm-authoring.md#editing-an-existing-program:1",
+    "sha256": "111353ee2feeb37025edc15e68e1fc73a6d7870ed285c47c1ed328360b1ac89b",
+    "mode": "contextual-fragment",
+    "owner": "docs/llm-authoring.md",
+    "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Editing an existing program\" on docs/llm-authoring.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
+  },
+  {
+    "id": "docs/llm-authoring.md#recovering-from-a-refused-call:1",
+    "sha256": "84da728e72c01cd4682b0ee45ccda8696449dd0019600cde51e1b8b2e34ba4cb",
+    "mode": "contextual-fragment",
+    "owner": "docs/llm-authoring.md",
+    "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Recovering from a refused call\" on docs/llm-authoring.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
+  },
+  {
     "id": "docs/mcp.md#one-tool-workflow:1",
-    "sha256": "de164ebcbfd544edff53e2fda6c858b4b70018897db6f601613cd0bffb21437f",
+    "sha256": "fff32ce7851406b9baf313b1964e722f3aea8c6d7ed4e1160526c5a1184cf7ba",
     "mode": "contextual-fragment",
     "owner": "docs/mcp.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"One-tool workflow\" on docs/mcp.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
+  },
+  {
+    "id": "docs/mcp.md#revision-requests:1",
+    "sha256": "769518bb756da56581353a4013e5ae09c801255f2f478b8b8b167ca56741ce5c",
+    "mode": "contextual-fragment",
+    "owner": "docs/mcp.md",
+    "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Revision requests\" on docs/mcp.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/performance.md#measure-authoring-and-rendering-separately:1",
@@ -2493,7 +2528,7 @@
   },
   {
     "id": "docs/recipes/heatmap.md#the-library-infers:1",
-    "sha256": "603fdd14c286138eae03766e891c02a378ddbf0fbf9067c4808b9e3b51f14061",
+    "sha256": "c1f7fab3688ea2af575cf7b38e9dce09984001ce6889e83937360bc60b9d5e71",
     "mode": "contextual-fragment",
     "owner": "docs/recipes/heatmap.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"The library infers\" on docs/recipes/heatmap.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
@@ -3031,6 +3066,13 @@
     "reason": "Complete Node.js script that reads public/cars.json from the project created in step 1 and writes cars.png with the optional native Canvas peer; the same program renders to PNG in the documentation image generator."
   },
   {
+    "id": "docs/getting-started.md#4-change-the-chart:2",
+    "sha256": "9db09932fb11635c1c232d8f28e8075893923dd8d8f85c439ce69dd810a1a216",
+    "mode": "contextual-fragment",
+    "owner": "docs/getting-started.md",
+    "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"4. Change the chart\" on docs/getting-started.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
+  },
+  {
     "id": "docs/api/graphs.md#run-inference-in-a-browser-worker:1",
     "sha256": "76b1757fe88f5c7ab1b6f2400feb0ef336e3b39b33eb5f347e08f3eca86588c9",
     "mode": "contextual-fragment",
@@ -3050,5 +3092,19 @@
     "mode": "contextual-fragment",
     "owner": "docs/editing-charts.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Field encodings on a finished plot\" on docs/editing-charts.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
+  },
+  {
+    "id": "docs/editing-charts.md#compositions-of-charts:1",
+    "sha256": "3a5dea04e0712dd41aa0fb248d1f0dc2015cfcd73c201591af9219351d05132c",
+    "mode": "contextual-fragment",
+    "owner": "docs/editing-charts.md",
+    "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Compositions of charts\" on docs/editing-charts.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
+  },
+  {
+    "id": "docs/editing-charts.md#compositions-of-charts:2",
+    "sha256": "2ab8afcb132b881dc3ca522217d6dfb04b48717333b1df22718379768a07f13c",
+    "mode": "contextual-fragment",
+    "owner": "docs/editing-charts.md",
+    "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Compositions of charts\" on docs/editing-charts.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   }
 ]

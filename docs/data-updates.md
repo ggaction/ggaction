@@ -6,8 +6,9 @@ title: Data Updates and Live Refresh
 # Data Updates and Live Refresh
 
 Source dataset values are immutable after creation. `createData` copies and freezes
-caller-owned rows. Use `reviseData` to add a fresh source snapshot and update its
-dependent chart, or rebuild a program from application-owned rows.
+caller-owned rows. To change what a chart shows, append
+`reviseData({ values })`: it adds a fresh source snapshot and updates the chart
+that reads it. The chart does not have to be rebuilt from its first call.
 
 ## Choose an update path
 
@@ -18,7 +19,9 @@ dependent chart, or rebuild a program from application-owned rows.
 | Large compatible row refresh | `reviseDataInSlices(program, options, { sliceMs?, signal? })` | Same as `reviseData`; await the promise |
 | Scalar input change | `editParameter({ target, value })`, or a prepared parameter request for URL sources | Existing parameter |
 | Attached live chart | `setData(rows)` from [`ggaction/live`](./api/live.md) | Runs `reviseData` and animates the change |
-| Field names, types, or chart topology change | Rebuild from application-owned rows | Update affected encodings and transform definitions together |
+| New rows carry another field to show | `reviseData({ values })`, then `editPlot({ value: field })` or an `encode*` call | The rows still have every field the chart reads |
+| Field names change | `createData({ id, values })`, then `editPlot({ data: id, category, value })` naming the new fields | A new dataset `id`; `reviseData` rejects rows that lack a field the chart reads |
+| The chart should be another kind | `switchMark({ to })` | A plot made by a `create*Plot` action; see [Editing a Chart](./editing-charts.md#revise-or-redraw-any-plot) |
 | Transform parameters change | The owning `edit*Data` action | Existing logical transform ID and valid options |
 | One mark should use independent data | `createData` then the mark's data editor | Explicit target and a compatible replacement schema |
 
@@ -158,8 +161,12 @@ const revised = await reviseDataInSlices(program, {
 
 Retained-source facets, facet grids, and repeats rederive their cells using the
 existing recipe, including its selected values and fields. They do not add new
-facet categories automatically. For concat, revise an explicit child and pass it
-to `replaceCompositionChild({ target, program })`.
+facet categories automatically. On a concat parent, `reviseData({ values })`
+with no view named revises every child view that accepts the rows, as other
+appended calls do (see
+[Compositions of charts](./editing-charts.md#compositions-of-charts)). To put a
+separately built program in a child's place, pass it to
+`replaceCompositionChild({ target, program })`.
 
 An unused source dataset can be removed with
 [`removeData`](./api/data/revisions-and-removal.md#removedata-id); removing the resource does
@@ -167,9 +174,16 @@ not mutate its values in an earlier snapshot.
 
 ## Rebuild from source rows
 
+No row update requires a rebuild: `reviseData({ values })` and the calls in the
+table above are appended to the program you have. Building the whole chart in
+one function is still a reasonable host pattern when that function is the only
+place the chart is defined, for example when every refresh also passes a new
+logical width.
+
 In this integration example, `loadSales()` and the 2D `context` are supplied
 by the host application; `chart`, `render`, and the immutable program are the
-ggaction boundary.
+ggaction boundary. The explicit `margin` is optional; the default layout makes
+room for the legend without it.
 
 ```javascript
 import { chart, render } from "ggaction";
@@ -219,8 +233,11 @@ labels, selections, and highlights before returning the revised program.
 Composite charts keep their source changes in the corresponding aggregate edit
 action so all owned layers change together.
 
-Use `reviseData` when new rows retain compatible field meanings. Rebuild when the
-new schema or intended chart structure requires a different authoring flow.
+Use `reviseData` when the new rows still have the fields the chart reads. When
+they do not, `reviseData` is rejected and the earlier program stays valid: add
+the rows with `createData({ id, values })` and append
+`editPlot({ data: id, ... })` with the new field names. When the chart itself
+should change, append `editPlot` or `switchMark`.
 
 ## Async update policy
 
@@ -237,15 +254,15 @@ new schema or intended chart structure requires a different authoring flow.
 - Only `reviseDataInSlices` and `loadProgramInSlices` yield during work.
   `applyDataUpdate`, parameter and derived-data edits, and `ggaction/live`
   `setData`/`load` run synchronously.
-- Rebuild once for a batch. Do not call `createData` once per row or grow a
-  trace as an event log.
+- Revise once for a batch, with one `reviseData({ values })` that carries all
+  rows. Do not call `createData` once per row or grow a trace as an event log.
 - Keep the current logical size in host state so data refresh and responsive
   layout use the same build function.
 
 ## Derived data
 
 Derived datasets record one normalized transform and source provenance.
-Higher-level materializers create concrete derived values. For compatible source updates, `reviseData` replays dependent transforms and rematerializes consumers in a new snapshot. Rebuild explicitly when changing the schema or topology beyond its contract. Use a focused transform editor to change its configuration, or `bindMarkData` to attach an independent dataset. Earlier snapshots remain immutable.
+Higher-level materializers create concrete derived values. For compatible source updates, `reviseData` replays dependent transforms and rematerializes consumers in a new snapshot. Rows that lack a field a transform or encoding reads are rejected; add them as a new dataset and point the plot at it with `editPlot({ data, ... })`. Use a focused transform editor to change its configuration, or `bindMarkData` to attach an independent dataset. Earlier snapshots remain immutable.
 
 ## Save and restore snapshots
 

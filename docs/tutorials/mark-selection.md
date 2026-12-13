@@ -93,6 +93,8 @@ const program = createGroupedMaximumPointHighlight(cars);
 render(program, document.querySelector("#chart").getContext("2d"));
 ```
 
+The `margin` passed to `createCanvas` is optional: without it, the default layout makes room for the guides this chart draws.
+
 ## Highlight grouped maximum points
 
 ![Maximum-horsepower point in each Origin highlighted as a red diamond](../assets/images/mark-selection-points.png){: loading="eager" fetchpriority="high" width="1520" height="880" }

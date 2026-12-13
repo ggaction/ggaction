@@ -11,13 +11,20 @@ title: Titles
 
 | Action | Shortest call | Inference/defaults | Result |
 | --- | --- | --- | --- |
-| `createTitle` | `createTitle({ text: "Title" })` | Top, plot-left alignment, default styles | Semantic text and concrete title graphics |
-| `editTitle` | `editTitle({ position: "bottom" })` | Preserves omitted text, layout, wrapping, and style | Rematerialized title graphics |
-| `removeTitle` | `removeTitle()` | Existing chart title | Title and subtitle resource removed |
+| `createTitle` | `createTitle({ text: "Title" })` | Top, plot-left alignment, default styles | Semantic text and concrete title graphics; revises the title when the chart has one |
+| `editTitle` | `editTitle({ text: "Title" })` | Preserves omitted text, layout, wrapping, and style; creates the title from `text` when the chart has none | Rematerialized title graphics |
+| `removeTitle` | `removeTitle()` | The chart title, if any | Title and subtitle resource removed; no change when there is none |
+
+A chart has one title with an optional subtitle, on any Canvas edge. The three
+actions can be appended in any order without checking what is there. See
+[Editing a Chart](../editing-charts.md) for the same rule on legends, axes,
+and grids.
 
 ## `createTitle(options)`
 
-Creates one chart title and an optional subtitle on any Canvas edge.
+Creates one chart title and an optional subtitle on any Canvas edge. On a chart
+that already has a title, the call revises it: the options you pass replace the
+stored ones, and the subtitle, position, and styles you do not pass stay.
 
 Facet and concat parents support the same four edges. Their inferred Canvas reserves an outer
 lane for the title and subtitle, outside retained axes, headers and shared legends.
@@ -135,13 +142,32 @@ guides or resizing the Canvas recalculates the clearance; it does not accumulate
 extra spacing. The plot dimensions stay fixed while insufficient outer margins
 grow to contain the title.
 
-With a fixed outer `width` and `height`, the requested margins must contain the
-title and avoid same-edge guide collisions. Insufficient space is an error;
-increase the margins or change the placement explicitly.
+With a fixed outer `width` and `height`, or with `createCanvas()`, the margins
+are minimums and a title is not refused for space. The plot gives up the room
+the title needs, and the title is placed clear of an axis or legend on the same
+edge. A top or bottom title wider than the plot wraps to the plot width when
+`maxWidth` is not set. When the Canvas still cannot hold the title and a
+readable plot, the Canvas grows by what is missing and returns to the size you
+gave once the title fits again, for example after `removeTitle()` or a shorter
+`editTitle({ text })`. See [Canvas](./canvas.md#createcanvasoptions).
+
+Only `createCanvas({ layout: "strict" })` keeps the margins exact. There a
+title that does not fit is rejected and the earlier program stays valid. Read
+the cause from `getErrorDetails(error).reason`:
+
+| `reason` | The title |
+| --- | --- |
+| `guide-space` | needs more margin on its edge than the Canvas has |
+| `canvas-overflow` | extends past the Canvas, for example a long line without `maxWidth` |
+| `guide-collision` | overlaps an axis part or a legend on the same edge |
 
 ## `editTitle(options)`
 
-Partially edits the existing title. At least one option is required.
+Edits the chart title. On a chart with no title, `editTitle({ text })` creates
+it with the other options you pass, exactly as `createTitle` does. Without
+`text` there is nothing to create, and the call is rejected with
+`reason: "missing-resource"`. On a titled chart at least one option is
+required.
 
 <!-- snippet-context:start -->
 
@@ -179,7 +205,8 @@ graphics, and stored layout settings:
 const untitled = program.removeTitle();
 ```
 
-The action accepts no options and requires an existing title.
+The action accepts no options. On a chart with no title it returns the program
+unchanged, so it can be appended without checking first.
 
 ## Stored result
 
@@ -192,15 +219,20 @@ Canvas size and margin changes explicitly rematerialize their positions.
 
 The library supports one title and one optional subtitle. `wrap` and
 `lineHeight` require `maxWidth`; explicit `lineHeight` must cover every visible
-font size. Missing margin space and same-edge guide collisions are errors.
-The collision check includes Cartesian axis components and every legend family,
-including borders and combined categorical/size groups. Creating the title first
-or last follows the same rule. Canvas and scale updates check the final positions
-of dependent guides; rejected changes leave the earlier program unchanged.
+font size.
+
+Missing margin space and same-edge guide collisions are errors only with
+`createCanvas({ layout: "strict" })`; the default layout makes room instead
+(see [Position, alignment, and wrapping](#position-alignment-and-wrapping)).
+The strict collision check includes Cartesian axis components and every legend
+family, including borders and combined categorical/size groups. Creating the
+title first or last follows the same rule. Canvas and scale updates check the
+final positions of dependent guides; rejected changes leave the earlier program
+unchanged.
 
 ## Shift a title along its edge
 
-Use `alongOffset` in `createTitle` or `editTitle` to move the complete title/subtitle block along its selected edge. The signed finite logical-pixel value defaults to zero: positive moves top/bottom titles right and left/right titles down. It is independent of the existing outward `offset`. On facet parents, the horizontal shift uses the translated child-plot union and remains through facet layout, guide, and scale edits. Facet title and subtitle text must fit the composed Canvas. The shift remains through Canvas edits, and all occupied-bounds and guide-collision checks still apply. Set it to zero to restore the normal alignment anchor.
+Use `alongOffset` in `createTitle` or `editTitle` to move the complete title/subtitle block along its selected edge. The signed finite logical-pixel value defaults to zero: positive moves top/bottom titles right and left/right titles down. It is independent of the existing outward `offset`. On facet parents, the horizontal shift uses the translated child-plot union and remains through facet layout, guide, and scale edits. On a unit chart with the default layout, a shift that moves the title past the Canvas edge grows the Canvas. On a facet or concat parent, a title wider than the composition wraps to it, but a shift that places text outside the composed Canvas is rejected. The shift remains through Canvas edits. With `layout: "strict"`, all occupied-bounds and guide-collision checks still apply. Set it to zero to restore the normal alignment anchor.
 
 
 ## Related

@@ -37,7 +37,8 @@ render(program, document.querySelector("#chart").getContext("2d"));
 
 `values` contains finite numeric `value` and ordered numeric or ISO-date
 `time` values, with one observation per time. For example, use monthly dates
-such as `"2024-01-01"`. The bottom margin accommodates their automatic labels.
+such as `"2024-01-01"`. The `margin` is optional: without it, the default
+layout makes room for the automatic labels.
 
 - The ordered quantitative or temporal x field
 - The quantitative y field

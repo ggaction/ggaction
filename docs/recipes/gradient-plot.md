@@ -36,6 +36,8 @@ const program = chart()
 render(program, document.querySelector("#chart").getContext("2d"));
 ```
 
+The `margin` passed to `createCanvas` is optional: without it, the default layout makes room for the guides this chart draws.
+
 `cars` contains plain rows with non-empty categorical `Origin` and finite
 numeric `Acceleration`. Use axis option objects for this facade; the nominal
 and quantitative roles determine the orientation. Provide several observations

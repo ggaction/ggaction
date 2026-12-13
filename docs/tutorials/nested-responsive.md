@@ -66,7 +66,8 @@ width: 420 })`.
 The parent snapshots and placement update, and the overview is retained.
 Changing data, a descendant theme or prepared text metrics also refreshes the
 relevant ancestors. Shared scale domains remain shared during that layout work.
-An insufficient width fails without changing the original report or its trace.
+A width too small for the `minPlotSize` this source declares fails with
+`reason: "layout-unsatisfied"`, without changing the original report or its trace.
 Font-bound labels require exact prepared measurements; a new unmeasured label
 requires another preparation before it can be authored.
 

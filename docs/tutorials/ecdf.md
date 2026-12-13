@@ -87,9 +87,10 @@ The runnable repository version is in
 [`examples/ecdf-plot`](https://github.com/ggaction/ggaction/tree/{{ site.data.provenance.exampleSourceRef }}/examples/ecdf-plot).
 
 This example uses colored paths and endpoint labels without axes or a legend,
-matching the repository program and image. To add a legend, reserve space on
-its chosen edge before creating guides; the 55-pixel margin is for this
-guide-free example. Use a browser module with a `<canvas id="chart"></canvas>`.
+matching the repository program and image. To add axes and a legend, append
+`createGuides()`; the layout makes room for them inside the same Canvas, so the
+55-pixel margin of this guide-free example does not have to change. Use a
+browser module with a `<canvas id="chart"></canvas>`.
 
 ## How the step data is defined
 

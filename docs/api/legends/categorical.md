@@ -133,8 +133,9 @@ composite point, and size blocks use vertical flow and preserve symbol-to-label
 and resolved-domain order. Both sides use vertical direction and a top title. `columns` is a positive
 integer and defaults to one on the sides. Items fill each column from top to
 bottom in domain order before starting the next column. Each column reserves
-its measured symbol and label width; `itemGap` separates columns. Provide
-enough side margin for the complete grid. Moving a horizontal grid to either
+its measured symbol and label width; `itemGap` separates columns. The plot
+gives up the side room the complete grid needs, so the `right: 300` margin in
+the example below is optional. Moving a horizontal grid to either
 side preserves its column count; use `titlePosition: "top"` when needed.
 Incompatible direction or title options produce an error.
 
@@ -171,15 +172,20 @@ the title at height minus 52. It supports alignment, item gap, symbols, styles,
 and borders; columns, vertical direction, a left title, or a custom plot offset
 require `layout: "edge"`. Layout mode is preserved by edits and replay.
 Large text or symbols that overlap the fixed title row, cross the plot, or
-exceed the Canvas produce an error; the fixed anchors do not move.
+exceed the Canvas produce an error; the fixed anchors do not move. This mode is
+the one legend layout that still needs its room prepared: on a Canvas with the
+default 60-pixel bottom margin it is rejected (`Legacy bottom legend requires
+more bottom-margin space.`), so give the Canvas a larger bottom margin first or
+use the default `layout: "edge"`.
 
 Top and bottom legends use a general item grid. `columns` caps the column count;
 `direction: "horizontal"` fills rows first and `"vertical"` fills columns
 first. For a single edge legend, `align` positions the actual outer bounds of
 the complete title, items and border against the plot left edge, center or right
 edge. Strokes and label extents count toward these bounds. `offset` measures
-the gap from the plot to the nearest outer legend edge. The final block must
-fit the requested Canvas. The title appears above the grid by default, or beside it with
+the gap from the plot to the nearest outer legend edge. A block wider than the
+plot wraps into more rows, and the Canvas grows when it still needs more room;
+with `layout: "strict"` the final block must fit the requested Canvas. The title appears above the grid by default, or beside it with
 `titlePosition: "left"`.
 
 Each item reserves the actual extent of every symbol layer, including strokes

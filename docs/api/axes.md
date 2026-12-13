@@ -12,15 +12,29 @@ title: Axes
 | Action | Shortest call | Inference/defaults | Result |
 | --- | --- | --- | --- |
 | `createAxes` | `createAxes()` | Stored coordinate family, position scales, titles | Complete x/y, theta/radius, or Parallel dimension axes |
-| `editXAxis` | `editXAxis({ ticks: false })` | Existing x-axis components | Selected components edited or removed |
+| `editXAxis` | `editXAxis({ ticks: false })` | X-axis components; a component given as an object is created when it is missing | Selected components edited, created, or removed |
 | `editYAxis` | `editYAxis({ position: "right" })` | Existing y-axis components | Retained components moved together |
-| `removeXAxis` / `removeYAxis` | `removeXAxis()` | Existing complete axis | Semantic, graphic, and stored axis state removed |
+| `removeXAxis` / `removeYAxis` | `removeXAxis()` | The complete axis, if any | Semantic, graphic, and stored axis state removed; no change when there is none |
 
-Cartesian axis lines, ticks, labels and titles must not overlap a chart title or
-legend on the same edge. This applies to creation, focused and whole-axis edits,
-and Canvas or scale updates, regardless of authoring order. Increase the margin
-or change offsets when space is insufficient; a failed action preserves the
-earlier program.
+An axis is made of a line, ticks, labels, and a title, and each part exists at
+most once per axis. Its actions can therefore be appended without checking what
+is there: an `edit*` action creates a missing part from the options it is
+given, a `create*` action revises a part that exists, and a `remove*` action
+changes nothing when the part is missing. See
+[Editing a Chart](../editing-charts.md).
+
+Axis lines, ticks, labels, and titles do not need margin prepared for them. On
+a Canvas made with `createCanvas()` or `createCanvas({ width, height })`, the
+margins are minimums: the plot gives up the room an axis needs, an axis is
+placed clear of a chart title or legend on the same edge, crowded labels wrap,
+turn, and then thin, and the Canvas grows when that is still not enough. This
+holds for creation, focused and whole-axis edits, and Canvas or scale updates,
+in any authoring order. Only `createCanvas({ layout: "strict" })` keeps exact
+margins and rejects the action instead, with `reason: "canvas-overflow"` when
+axis text does not fit the margin, `"guide-collision"` when two guides overlap
+on one edge, and `"label-overlap"` when labels overlap each other. A rejected
+action preserves the earlier program. Polar axes are the exception: see
+[Polar component creation](#polar-component-creation).
 
 Automatic axis titles use the source field or aggregate. Statistical reference
 lines and bands reuse that title; their internal output columns do not introduce
@@ -62,11 +76,14 @@ The stored offset retains this intent. Label text, fonts, scales, data, Canvas,
 theme and text metrics can change the resulting distance without replacing it
 with a fixed number. Empty display labels do not contribute; at least one
 nonempty label on the same side is required. Remove the title together with its
-last labels, or switch its offset to a number. The existing collision and Canvas
-checks still apply, including when `overlap: "allow"` is set.
+last labels, or switch its offset to a number.
 With `createCanvas({ plot: { width, height } })`, automatic guide margins also
 fit relative titles: the requested font, gap, and plot dimensions stay exact.
-A fixed outer Canvas still rejects a title that exceeds its authored margins.
+On a fixed outer Canvas the `margin: 90` above is optional. The plot gives up
+the room the title needs, and a gap too large for the Canvas grows the Canvas.
+With `layout: "strict"`, a relative title that exceeds the authored margin is
+rejected with `reason: "canvas-overflow"`, including when `overlap: "allow"`
+is set.
 
 Numeric offsets keep their signed distance from the axis frame; omitted offsets
 keep their existing automatic defaults. An omitted edit preserves either mode.
@@ -78,9 +95,11 @@ title option, an axis frame offset, or a label offset.
 Rotated Cartesian labels stay outside their selected plot edge in both fixed-size
 and automatic-plot Canvases. `offset` measures the gap to the complete rotated
 text bounds. Vertical X-axis labels are centered over their ticks; slanted labels
-use an end anchor inferred from their rotation and axis side. Reserve enough
-margin for the full label length and the axis title. Rotation does not enlarge a
-fixed Canvas or change its margins.
+use an end anchor inferred from their rotation and axis side. You do not need
+to reserve margin for the label length: the plot gives up the room, and when the
+labels and the axis title still do not fit, the Canvas grows. With
+`layout: "strict"` the margins stay exact and labels that exceed them are
+rejected with `reason: "canvas-overflow"`.
 
 ## Choose nearest-step linear ticks
 
@@ -190,12 +209,21 @@ const ruler = chart().createCanvas({ margin: 80 })
 The title defaults to the scale ID. Set `title: false` to omit it or use
 `title: { text: "Amount" }`. Both resource IDs are required for standalone
 creation; an automatic domain needs data consumers. Scale edits, Canvas resize,
-coordinate frame aspect changes, and serialization preserve the binding.
+coordinate frame aspect changes, and serialization preserve the binding. The
+`margin: 80` is a choice of whitespace: the same axis is created on
+`createCanvas()`.
 
 ## Polar component creation
 
 Create a missing Polar axis component without rebuilding the other components.
 These actions are available from `ggaction`.
+
+Polar axis text is drawn around the plot circle and is not fitted by the
+default Cartesian layout. A theta axis whose labels do not fit between the
+circle and the Canvas edge is rejected (`Theta axis labels require sufficient
+non-overlapping Canvas space.`), so the example below keeps `margin: 80` on its
+480 by 480 Canvas. Enlarge the Canvas or the margin with
+`editCanvas({ width, height, margin })` and append the axis call again.
 
 | Component | Theta action | Radial action |
 | --- | --- | --- |
@@ -234,9 +262,11 @@ const program = chart()
 
 All eight actions accept optional `scale` and `coordinate` IDs. Existing axis
 bindings take precedence over inference; otherwise exactly one compatible Polar
-encoding must identify the resources. Use the matching focused editor to change
-an existing component. Duplicate creation fails. After `removeThetaAxis()` or
-`removeRadialAxis()`, the same create actions can rebuild selected components.
+encoding must identify the resources. A create action on a component that
+exists revises it with the options given and changes nothing when they say
+nothing new; the matching focused editor creates a component that is missing.
+After `removeThetaAxis()` or `removeRadialAxis()`, either action rebuilds
+selected components.
 
 Tick and label creation accepts either `count` or exact data-space `values`.
 Other style options match the corresponding focused editor below. Radial
@@ -257,9 +287,11 @@ At least one component must remain enabled. To disable an entire axis, use
 the outer `createAxes({ x: false, ... })` selection.
 
 The corresponding complete editors accept `false` for `line`, `ticks`,
-`labels`, `ticksAndLabels`, and `title` to remove existing components.
-An object edits an existing component; an omitted option preserves it.
-Restore a missing component with its focused create action.
+`labels`, `ticksAndLabels`, and `title` to remove existing components; `false`
+for a component that is already absent changes nothing. An object edits an
+existing component and creates a missing one from the same options; an omitted
+option preserves it. A focused editor such as `editXAxisTitle({ text })` or a
+focused create action restores a missing component the same way.
 
 `ticksAndLabels: false` removes both existing components. If only one remains,
 remove it with `ticks: false` or `labels: false`. Do not combine the group with
@@ -282,8 +314,8 @@ display mapping, formatting, wrapping, Polar/Parallel decisions, and examples.
 
 ## Editing a complete axis
 
-Use `editXAxis()` or `editYAxis()` when several components of one existing
-axis should change together:
+Use `editXAxis()` or `editYAxis()` when several components of one axis should
+change together:
 
 <!-- snippet-context:start -->
 
@@ -305,19 +337,22 @@ program
   .editYAxis({ position: "right" });
 ```
 
-The complete edit facade does not create an axis or change its scale and
-coordinate binding. Each component accepts its existing edit object or `false`;
+The complete edit facade does not change the axis's scale and coordinate
+binding. Each component accepts its edit object or `false`. An object edits the
+component, or creates it when the axis does not have it: on a chart made with
+`guides: false`, `editXAxis({ title: { text: "Year" } })` adds the x-axis title.
 `false` removes that component's stored materialization config and concrete
 graphic together; title removal also clears its semantic text. `ticksAndLabels:
 false` removes both components and cannot be combined with standalone `ticks`
 or `labels`. Omitted components remain unchanged unless `position` is present,
-which moves every retained component on that axis.
+which moves every retained component on that axis. `position` alone needs at
+least one component to move and is rejected on an axis that has none.
 
 Removing the last component also clears the empty complete-axis semantic and
-stored config. Recreate one component with its ordinary `create*AxisLine`,
-`create*AxisTicksAndLabels`, or `create*AxisTitle` action, or recreate the full
-axis with `createXAxis()`/`createYAxis()`. Later Canvas and scale edits do not
-restore removed components.
+stored config. Bring one component back with its editor or its
+`create*AxisLine`, `create*AxisTicksAndLabels`, or `create*AxisTitle` action,
+or the full axis with `createXAxis()`/`createYAxis()`. Later Canvas and scale
+edits do not restore removed components.
 
 Use `editThetaAxis()` for grouped theta component edits. Use
 `editRadialAxis({ angle: 180 })` to move the radial line, ticks, labels, and
@@ -344,8 +379,9 @@ const withoutXAxis = program.removeXAxis();
 const selected = program.removeYAxis({ scale: "y", coordinate: "main" });
 ```
 
-Optional selectors must match the existing resource. A missing or mismatched
-axis throws before anything changes.
+Without selectors, removing an axis the chart does not have returns the program
+unchanged. Optional selectors must match an existing resource: a `scale` or
+`coordinate` that no axis uses throws before anything changes.
 
 | Option | Meaning |
 | --- | --- |
@@ -379,7 +415,7 @@ program.editAxes({
 });
 ```
 
-`editAxes` groups existing channel editors in one atomic call. Omitted axes are preserved; it never creates an absent axis. See the [action reference](../reference/actions/guides.md#editaxes) for the complete signature.
+`editAxes` groups the channel editors in one atomic call. Omitted axes are preserved. Like those editors, a component given as an object is created when its axis does not have it. See the [action reference](../reference/actions/guides.md#editaxes) for the complete signature.
 
 ## Errors and limitations
 

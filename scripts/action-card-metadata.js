@@ -1,3 +1,5 @@
+import { PLOT_KINDS } from "../src/actions/charts/plotKinds.js";
+import { isPlotCreator } from "../src/actions/charts/plotRecord.js";
 import { SCALE_OPTION_UNITS } from "../src/grammar/scales/types.js";
 
 const ROLE_ORDER = Object.freeze(["H0", "H1", "H2", "H3", "H4"]);
@@ -298,9 +300,53 @@ function referencedUpdateActions(action, actionNames) {
     .filter(name => actionNames.has(name));
 }
 
+const redrawablePlotCreators = new Set(Object.values(PLOT_KINDS).map(kind => kind.action));
+
+// The library's own rules, not a list kept here: every plot creator leaves a
+// record that editPlot revises, and a plot whose kind is in the kind registry
+// can be redrawn as another kind by switchMark.
+function plotEditors(name) {
+  if (!isPlotCreator(name)) return [];
+  return redrawablePlotCreators.has(name) ? ["editPlot", "switchMark"] : ["editPlot"];
+}
+
 export function editableVia(action, actionNames) {
-  if (explicitFacadeEditors[action.name]) return explicitFacadeEditors[action.name];
+  // A plot with a lifecycle of its own keeps the editors that lifecycle names.
   if (explicitLifecycleEditors[action.name]) return explicitLifecycleEditors[action.name];
+  return unique([...plotEditors(action.name), ...kindEditors(action, actionNames)]);
+}
+
+// Refusals of the two actions that revise any plot, each with the recovery its
+// structured details name. Read them with getErrorDetails(error).
+const revisionErrors = Object.freeze({
+  editPlot: [
+    {
+      error: 'code "incompatible-resource", reason "no-such-role" or "single-orientation": the plot kind does not take the option at details.optionPath.',
+      fix: "Drop that option, or use an option of the action that created the plot."
+    },
+    {
+      error: 'code "missing-resource": the chart has no plot, or target names none.',
+      fix: "Call the action in details.use to create a plot, or pass a target from details.candidates."
+    }
+  ],
+  switchMark: [
+    {
+      error: 'code "invalid-option" at details.optionPath "to": the kind is not one switchMark draws.',
+      fix: "Use a kind from details.candidates."
+    },
+    {
+      error: 'reason "not-a-total": the new kind shows parts of a whole and the current statistic does not add up.',
+      fix: 'Repeat the call with aggregate from details.candidates, for example switchMark({ to: "pie", aggregate: "sum" }).'
+    }
+  ]
+});
+
+export function recoveryErrors(action) {
+  return revisionErrors[action.name] ?? [];
+}
+
+function kindEditors(action, actionNames) {
+  if (explicitFacadeEditors[action.name]) return explicitFacadeEditors[action.name];
   if (action.domain === "charts") return [];
   const candidates = [];
   if (action.name.startsWith("edit")) candidates.push(action.name);

@@ -14,7 +14,11 @@ legend on a facet, row-column facet grid or field-repeat parent. Targets name so
 marks, and channel selectors keep their normal meaning. Declare a missing parent with
 `editFacetGuides({ legend: { position: "top-left" } })`; the complete placement and
 lifecycle contract is in [Facets and Field Repetition](../composition/facets.md#declare-a-legend-for-the-complete-facet).
-Concat parents do not support these operations.
+A concat parent has no legend of its own. A legend call appended to `hconcat` or
+`vconcat` with no view named is applied to every child view that accepts it:
+`editLegend({ position: "bottom" })` moves the legend in each child and
+`removeLegend()` removes it from each. See
+[Compositions of charts](../../editing-charts.md#compositions-of-charts).
 
 ## Keep explicit title lines
 
@@ -42,13 +46,17 @@ all legend blocks owned by one target, such as color, size, and opacity:
 For example, after a target's legends exist, call
 `program.editLegendLayout({ position: "bottom-right", blockLayout: "row" })`
 to move the complete group inside that plot corner. A top or bottom row may be
-wider than the plot if it fits the declared Canvas. It retains every sample,
-font, symbol and block's own item direction. An in-plot group must fit entirely
-inside its plot inset. Insufficient space produces an error; no content is
-hidden, shrunk, wrapped into an unrequested row or moved to another edge.
+wider than the plot; on the default layout the Canvas grows to hold a
+`blockLayout: "row"` group that is wider than the Canvas. It retains every
+sample, font, symbol and block's own item direction. An in-plot group is an
+explicit placement, so it must fit entirely inside its plot inset. That is
+still an error on the default layout (`In-plot legend group does not fit the
+plot inset.`): no content is hidden, shrunk, wrapped into an unrequested row or
+moved to another edge, and the Canvas is not grown for it.
 An explicitly positioned group also keeps this rule when the Canvas uses inner
-plot sizing. Allocate more space with a separate `editCanvas` call before
-retrying; a failed group edit leaves both the placement and Canvas unchanged.
+plot sizing. Append `editCanvas({ width, height })` and then the group edit
+again, or choose an edge position; a failed group edit leaves both the
+placement and Canvas unchanged.
 
 The new fields opt into whole-target grouping. Omit `target` only when one
 eligible target is inferable. An established group supplies placement to later
@@ -64,7 +72,9 @@ and external row gap is 40.
 For a free anchor, use `program.editLegendLayout({ at: { x: 120, y: 40 } })`.
 The anchor measures the complete visible group, including borders and strokes,
 from the plot rectangle's origin. Negative finite coordinates are allowed when
-the group still fits the Canvas. Do not combine `at` with `position`, `align`,
+the group still fits the Canvas. An anchor that puts the group outside the
+Canvas is rejected with `reason: "canvas-overflow"` on every layout, because
+the position is yours. Do not combine `at` with `position`, `align`,
 or `offset` in the same call. A later explicit `position` clears the free
 anchor; an `at` edit replaces the edge anchor. Previously stored default
 alignment and offset do not conflict with a new free anchor. New free groups
@@ -73,13 +83,17 @@ Canvas, styles and content changes recompute the same requested placement.
 
 ## Updates and trace
 
-Legend creation and editing check the final occupied bounds against chart titles,
-Cartesian axis components and independent legend groups on the same edge.
-The check includes borders, strokes and rotated text. A categorical legend with
-its size companion counts as one group. Overlap is an error in either authoring
-order; provide more margin space or different offsets. Canvas and scale updates
-apply the same check after dependent guides have moved. A failed action leaves
-the earlier program unchanged.
+Legend creation and editing measure the final occupied bounds against chart
+titles, Cartesian axis components and independent legend groups on the same
+edge. The measurement includes borders, strokes and rotated text. A categorical
+legend with its size companion counts as one group. On the default layout an
+edge legend that would overlap another guide is placed clear of it, in either
+authoring order, and the plot gives up the room; you do not provide margin for
+it. With `createCanvas({ layout: "strict" })` the overlap is an error with
+`reason: "guide-collision"`, and a legend beyond the authored margin is an
+error with `reason: "canvas-overflow"`. Canvas and scale updates apply the same
+rule after dependent guides have moved. A failed action leaves the earlier
+program unchanged.
 
 When you omit an external legend's `offset`, its existing family gap follows
 any axis on the same edge. This applies to all four edges, including named
@@ -96,9 +110,17 @@ plot after content, border, style or Canvas changes. Its `offset` includes the
 border stroke, so adding a border preserves the requested plot-to-legend gap.
 Explicit `legacy-bottom` retains its fixed Canvas anchors.
 
-`editLegend()` updates one existing stable legend. Omit `target` when exactly
+`editLegend()` updates one stable legend. Omit `target` when exactly
 one legend target exists; otherwise pass its mark ID. It accepts content, layout and appearance changes supported by the resulting
 legend kind. Mark encodings and scales stay unchanged.
+
+When the mark has no legend, `editLegend` creates it from the same options, so
+`editLegend({ position: "bottom" })` works after `removeLegend()` and on a plot
+made with `guides: { legend: false }`. A mark with no field encoding that a
+legend could explain is rejected with `reason: "missing-resource"`; add the
+encoding first, for example `encodeColor({ field })`. `createLegend()` on a mark
+that already has its legend returns the chart unchanged, and
+`createLegend({ position })` revises that legend.
 
 <!-- snippet-context:start -->
 
@@ -125,7 +147,7 @@ position also requires `layout: "edge"` in that edit. A string title becomes exp
 inference, and `title: false` hides the concrete title without discarding the
 stored semantic title. A hidden categorical title contributes no height or inline
 gap to the grid or border. Changing its stored text style leaves the visible
-legend unchanged; restoration checks that the visible title fits. Legacy-bottom
+legend unchanged; a restored title takes the room it needs. Legacy-bottom
 sample positions stay fixed, with a border around the visible items. Gradient and opacity legends accept only their
 kind-compatible options. Both require center alignment at the left or right
 side. Gradient title placement accepts `titlePosition: "top" | "bottom"` through
@@ -142,8 +164,8 @@ must be made compatible in the same edit. A horizontal opacity legend can switch
 inline mode selects its 8-pixel symbol-label and 20-pixel sample defaults.
 Editing an opacity sample radius, stroke width or text size recomputes item
 spacing from its visible bounds. `labels.offset` remains the gap outside the
-circle stroke. Hidden titles use no space; restoring a title checks the newly
-occupied bounds before returning a program.
+circle stroke. Hidden titles use no space; restoring a title lays out the newly
+occupied bounds again and grows the Canvas when they need more room.
 
 Standalone size legends support `title`, `count`, `labels`, `titleStyle`, border,
 and edge/corner layout through the same editing actions. On a Full program
@@ -217,7 +239,7 @@ The default offset is 30 and vertical item gap is 18. Side title and
 first sample centers are 20 and 52 pixels below the plot top. Thick side samples and large labels
 move down as needed to keep a 12-pixel gap below the title. Horizontal grids
 measure the thickest sample when allocating rows. Hidden titles do not occupy
-space; visible content and borders must fit the Canvas.
+space; with `layout: "strict"`, visible content and borders must fit the Canvas.
 
 For a line or rule with an existing stroke-width legend (fragment):
 
@@ -432,7 +454,9 @@ content spacing takes precedence over the corresponding old gap while active.
 When combining blocks with conflicting spacing policies, choose the resulting
 policy explicitly in the same whole edit. A split that would leave row padding
 on a gradient requires an explicit `rowPadding: "auto"` reset. No layout edit
-enlarges the Canvas or drops items to make content fit.
+drops items to make content fit. On the default layout an edit that needs more
+room than the Canvas has grows the Canvas; with `layout: "strict"` it is
+rejected.
 
 Legend label and title weights follow the shared
 [Canvas font-weight policy](../marks/text.md#font-weights).
@@ -453,7 +477,10 @@ const withoutLegend = program.removeLegend({ target: "points" });
 ```
 
 `target` may be omitted when exactly one legend owner exists. Independent
-legend owners require an explicit target.
+legend owners require an explicit target. When the mark has no legend,
+`removeLegend()` returns the chart unchanged. A removed legend is not made
+again by a later field encoding; bring it back with `createLegend()` or
+`editLegend(...)`.
 
 Pass `channels` to remove only the selected content:
 

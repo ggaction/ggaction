@@ -101,6 +101,25 @@ console.log(outlined.trace.children.at(-1).op);   // "editPointMark"
 All three remain renderable and inspectable. They are immutable values, not an
 automatic undo stack; the application chooses which to retain or render.
 
+### Revise by appending calls
+
+A change is one more call on the program you have. You do not return to the
+`create` calls, and no margin has to be prepared:
+
+```javascript
+const revised = checkpoint
+  .editTitle({ text: "Displacement and acceleration" })
+  .editLegend({ position: "bottom" });
+
+console.log(revised.trace.children.at(-1).op); // "editLegend"
+```
+
+`editTitle` and `editLegend` create the title and the legend, because this chart
+had neither, and the layout makes room for both inside the same 640 by 400
+Canvas. `editPlot` restates any option of a plot and `switchMark` redraws it as
+another kind. See
+[Editing a Chart](https://ggaction.github.io/ggaction/editing-charts/).
+
 Use `createLinePlot`, `createBarPlot`, `createHistogram`, and `createHeatmap` for
 the other basic Cartesian charts. The `ggaction/basic` entry keeps this common
 creation path at or below the current 445,000-byte gzip regression ceiling while
@@ -150,8 +169,8 @@ const program = chart()
 ```
 
 Here `createRegression()` infers groups from the point layer, uses a linear
-model, and includes a 95% mean-response interval band. The right margin reserves
-space for the resulting legend. The [regression recipe](https://ggaction.github.io/ggaction/recipes/regression-scatterplot/)
+model, and includes a 95% mean-response interval band. The explicit margin is
+optional: the layout makes room for the resulting legend without it. The [regression recipe](https://ggaction.github.io/ggaction/recipes/regression-scatterplot/)
 provides data and rendering setup ([source](./examples/cars-regression-scatterplot/)); [regression options](https://ggaction.github.io/ggaction/api/regression/)
 control grouping, model, interval, and whether a band is drawn.
 
@@ -229,6 +248,7 @@ browser DOM to draw.
 ## Documentation
 
 - [Getting Started](https://ggaction.github.io/ggaction/getting-started/)
+- [Editing a Chart](https://ggaction.github.io/ggaction/editing-charts/)
 - [Chart Gallery](https://ggaction.github.io/ggaction/gallery/)
 - [Make a Chart Interactive](https://ggaction.github.io/ggaction/tutorials/interactive-chart/)
 - [Tutorials and Examples](https://ggaction.github.io/ggaction/tutorials/)
