@@ -9,7 +9,11 @@ Apply these instructions to Canvas and plot bounds, guides, titles, facets, and 
 - Compute facet edge guides from the actual occupied topology, including ragged final rows.
 - Compute occupied bounds from final concrete geometry, including rotation, strokes, collection children, and translated descendants.
 - Validate same-edge title, axis, legend, and reserved-block collisions symmetrically from final state. Equivalent final options must accept or reject identically regardless of authoring order.
-- Report insufficient layout space clearly. Do not silently expand the Canvas, alter margins, or move user-requested content.
+- On a default Canvas a request that needs room gets it, in this order: the authored margins, then measured layout, then growth by the measured shortfall up to the ceiling. Grow only the side that falls short.
+- Keep the authored size in `requestedSize`, return to it once the content fits, and report growth as the `canvas-grown` inspection finding.
+- `layout: "strict"` refuses as before and never expands the Canvas, alters margins, or moves user-requested content. Authored exact placements may still refuse.
+- Annotate every refusal that more room cures at its source with a layout `reason` and, where measurable, `plotShortfall` or `requiredCanvas`. Never read a message to decide.
+- Try the placement as written first and make room only when it does not fit, so accepted output keeps its geometry.
 - Resolve text wrapping, Unicode boundaries, measurement policy, and line positions deterministically during layout and store concrete text children in `graphicSpec`.
 - Layout-resource edits and Canvas edits must converge to the same `graphicSpec` for equivalent final options.
 - Share scales and guides across layers or child programs only after validating semantic compatibility, not merely matching IDs or channel names.

@@ -205,3 +205,23 @@ test("a title beside the plot wraps down the Canvas before the Canvas grows", ()
     assert.equal(titled.titleConfig.maxWidth, undefined, "the wrap is the layout's, not an authored width");
   }
 });
+
+test("a legend that re-wraps as the plot narrows grows the Canvas by what was measured, not past it", () => {
+  // Releasing the margins widens the plot, so the legend below it first wraps
+  // into two columns and then, once the axis takes its lane, back into one.
+  for (const groups of [12, 24, 60]) {
+    const program = chart().createCanvas({ width: 160, height: 120 })
+      .createData({ values: Array.from({ length: 2 * groups }, (_, index) => ({ x: index, y: (index * 7) % 11, group: `G${index % groups}` })) })
+      .createLinePlot({ x: "x", y: "y", color: "group", guides: { legend: { position: "bottom" } } });
+    const grown = size(program), profile = program.materializationConfigs.textMetrics;
+    const legend = ["seriesLegendSymbols", "seriesLegendLabels"]
+      .map(id => resolveConcreteGraphicBounds(program.graphicSpec, id, profile));
+    const extent = Math.max(...legend.map(bounds => bounds.bottom)) - Math.min(...legend.map(bounds => bounds.top));
+    assert.deepEqual(requested(program), { width: 160, height: 120 });
+    assert.equal(grown.width, 160, "the width held the legend: only the height grows");
+    for (const bounds of legend) assert.ok(bounds.left >= 0 && bounds.right <= grown.width && bounds.bottom <= grown.height);
+    // The measured need is the legend and the plot that was above it; a step
+    // past that measurement made the Canvas more than twice the legend.
+    assert.ok(grown.height < 2 * extent, `${groups} entries: ${grown.height} for a legend of ${extent}`);
+  }
+});

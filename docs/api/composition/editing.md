@@ -293,7 +293,9 @@ Scoped legend edits move or resize the visible block in the combined plot frame,
 when its original owner is a nested or faceted child.
 
 For lower-level `hconcat`/`vconcat`, opt in with `legends: "collect"`. Their default
-`"local"` preserves independent panel placement. Use `editCompositionLayout({ legends: "local" })`
+`"local"` preserves independent panel placement. Collected legends that share a
+plot corner are placed next to each other along the composition direction with
+a 24-pixel gap; a legend placed with `at` stays where you put it. Use `editCompositionLayout({ legends: "local" })`
 to restore local placement, or `"collect"` to collect existing blocks. This changes guide
 placement, not scale sharing. Facets continue to use `editFacetGuides`.
 

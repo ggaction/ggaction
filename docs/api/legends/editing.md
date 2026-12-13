@@ -48,11 +48,13 @@ For example, after a target's legends exist, call
 to move the complete group inside that plot corner. A top or bottom row may be
 wider than the plot; on the default layout the Canvas grows to hold a
 `blockLayout: "row"` group that is wider than the Canvas. It retains every
-sample, font, symbol and block's own item direction. An in-plot group is an
-explicit placement, so it must fit entirely inside its plot inset. That is
-still an error on the default layout (`In-plot legend group does not fit the
-plot inset.`): no content is hidden, shrunk, wrapped into an unrequested row or
-moved to another edge, and the Canvas is not grown for it.
+sample, font, symbol and block's own item direction. An in-plot group stays in
+the corner you chose and must fit entirely inside its plot inset: no content is
+hidden, shrunk, wrapped into an unrequested row or moved to another edge. On the
+default layout the Canvas grows by what the plot is missing. With
+`layout: "strict"` or exact `plot: { width, height }` dimensions the call is
+rejected (`In-plot legend group does not fit the plot inset.`) and
+`getErrorDetails(error).plotShortfall` gives the missing width and height.
 An explicitly positioned group also keeps this rule when the Canvas uses inner
 plot sizing. Append `editCanvas({ width, height })` and then the group edit
 again, or choose an edge position; a failed group edit leaves both the
@@ -157,9 +159,13 @@ Bottom titles follow the complete strip/tick/label bounds with a 12-pixel gap. E
 color and typography; use `labels.offset` for label spacing. Interval legends support the four edges and four plot corners and
 `layout: "edge"`; top/bottom grids also accept alignment, direction, columns
 and inline titles. Side positions require vertical flow, center alignment,
-a top title and one column. When changing position, omitted direction follows
-the new edge; explicitly stored columns/alignment/title placement remain and
-must be made compatible in the same edit. A horizontal opacity legend can switch to
+a top title and one column. Moving a legend resets the settings that do not
+apply on the new side: after `editLegend({ position: "right" })` a stored
+`align: "left"`, `titlePosition: "left"`, horizontal `direction`, and
+`layout: "legacy-bottom"` return to the side defaults (center, top, vertical,
+`"edge"`), while `columns`, spacing, styles, and the border are kept. Moving
+back does not restore them. A setting written in the same edit is checked as
+written, so `editLegend({ position: "right", align: "left" })` is rejected. A horizontal opacity legend can switch to
 `titlePosition: "left"`; unless spacing is supplied in the same edit, the
 inline mode selects its 8-pixel symbol-label and 20-pixel sample defaults.
 Editing an opacity sample radius, stroke width or text size recomputes item

@@ -14,7 +14,7 @@ Geo shape/point/line field color and Geo point size reuse categorical, continuou
 - 기본 간격의 생략 여부는 private `inferredOffset` boolean으로 보존하며 creation order, axis 편집·제거, Canvas replay, group과 저장·복원에서도 다시 계산한다. 이 marker가 없는 이전 snapshot은 고정 offset으로 보수적으로 읽는다. 잘못된 marker 타입은 저장·복원 시 거부한다.
 - 서로 독립적인 legend group과 title↔axis, title↔legend, axis↔legend의 strict intersection은 오류다. 경계가 닿는 것만으로는 오류가 아니다.
 - Create/edit와 Canvas/scale/dependent replay는 해당 aggregate의 최종 guide geometry를 검증한다. 실패 시 이전 program의 semantic/graphic/config/context/trace는 변하지 않는다.
-- 고정 outer Canvas에서 공간이 부족하면 margin 또는 offset을 명시적으로 바꿔야 한다. `createCanvas({ plot: { width, height } })`로 exact-inner sizing을 명시하면 축·범례·제목의 측정된 overflow만큼 outer margin과 Canvas가 확대되며 plot 크기는 보존한다. Legend group의 Canvas overflow도 같은 구조화된 진단으로 전달한다. 명시한 offset, free placement와 plot corner의 간격은 임의로 바꾸지 않는다. Public extension primitive의 의도된 overlay는 이 domain 검증에 포함하지 않는다.
+- 고정 outer Canvas가 `layout: "strict"`이면 공간 부족은 오류이며 margin 또는 offset을 명시적으로 바꿔야 한다. 기본 Canvas는 CORE.md의 "Guide space on a fixed Canvas"와 "Space refusals on a default Canvas" 순서로 방을 낸다(아래 "Legend space on a default Canvas"). `createCanvas({ plot: { width, height } })`로 exact-inner sizing을 명시하면 축·범례·제목의 측정된 overflow만큼 outer margin과 Canvas가 확대되며 plot 크기는 보존한다. Legend group의 Canvas overflow도 같은 구조화된 진단으로 전달한다. 명시한 offset, free placement와 plot corner의 간격은 임의로 바꾸지 않는다. Public extension primitive의 의도된 overlay는 이 domain 검증에 포함하지 않는다.
 - Chart title을 먼저 만들어도 bordered gradient/opacity를 생성·편집·재생성할 수 있으며, 동등한 최종 옵션은 title-last와 같은 graphicSpec/drawing order가 된다.
 - Evidence: `test/unit/actions/guides/guide-collisions.test.js`, packed Node consumer와 동일 artifact browser Canvas/SVG.
 - ✅ Side inferred clearance는 named/canonical Y axis의 실제 occupied bounds와 border/stroke를 포함하며 axis-first/legend-first, edit/remove, Canvas/data/scale/persistence, combined lane/group에서도 동일하다. Explicit offset과 무관한 edge의 기존 geometry/trace는 유지한다. Evidence: `test/unit/actions/guides/default-side-legend-offset.test.js`.
@@ -100,7 +100,7 @@ type TitleWrap = "word" | "character";
 - `blockLayout?: "row" | "column" | "wrap"`과 `at?: {x:Finite,y:Finite}`는 선택된 하나의 target이 소유한 모든 범례 block의 명시적 그룹 배치다. `direction`/`columns`는 각 block 내부 items만 다루며 group 배치가 sample·글꼴·심볼·순서를 바꾸지 않는다. Target이 모호하면 명시해야 하며 첫 resource를 선택하지 않는다.
 - 새 옵션 없는 기존 edge call은 기존 선택/배치를 보존한다. 새 옵션 또는 새 multi-corner가 group에 opt-in한다. 그룹의 effective placement는 target-owned group 설정이 권위이며 각 family의 intrinsic legacy position은 이를 덮어쓰지 않는다. Group의 새 member는 생략된 placement를 상속하며 명시적으로 충돌하는 anchor는 거부한다. Group layout edit는 전원을 원자적으로 옮긴다. `blockLayout`만 주었는데 기존 anchor가 여럿이면 새 position/at를 요구한다.
 - `row`는 occupied top을 맞춰 한 줄, `column`은 세로 stack, `wrap`은 edge별 기존 wrapping이다. Corner wrap은 inset 폭을 사용한다. Stable family order를 유지한다. 기존 side column/top-bottom wrap은 바꾸지 않고 새 multi-corner 기본은 row, 새 free group 기본은 column이다. Corner inset8, corner block gap24, external row gap40이며 명시적 group offset은 finite/nonnegative다. Corner로 새로 들어갈 때 offset 생략은8로 정규화하며 기존 member의 normalized8/30 차이를 충돌로 보지 않는다.
-- External row는 plot 폭을 넘을 수 있지만 모든 occupied content/border/stroke가 Canvas 안에 들어가야 한다. Corner group은 전체 union이 plot inset 안에 들어가야 한다. 공간 부족은 atomic error이며 자동 wrap·글꼴/심볼 축소·항목 생략·Canvas 확대·오른쪽 fallback을 하지 않는다.
+- External row는 plot 폭을 넘을 수 있지만 모든 occupied content/border/stroke가 Canvas 안에 들어가야 한다. Corner group은 전체 union이 plot inset 안에 들어가야 한다. `layout: "strict"`와 exact-inner `plot`에서 공간 부족은 atomic error다. 기본 Canvas는 plot에 모자란 폭·높이(`plotShortfall`)만큼 Canvas를 키운다. 어느 경우에도 글꼴/심볼 축소·항목 생략·오른쪽 fallback은 하지 않는다.
 - `at`는 occupied group top-left를 `(plot.left+x,plot.top+y)`에 고정한다. 유한한 음수도 Canvas 안에 들어가면 허용하며 누락/추가 key·NaN·Infinity는 거부한다. 같은 call의 position/align/offset과 충돌하지만 기존 normalized default는 충돌이 아니다. at edit는 edge anchor를 대체하고 position edit는 at를 해제한다. Group policy는 data/scale/Canvas/content/style 및 remove/recreate 재생을 통해 유지되며 입력/이전 program은 불변이다.
 - `target`: compatible mark ID; 생략하면 current 또는 유일한 eligible mark를 추론한다. Sequential gradient는
   point와 aggregate bar를 지원한다.
@@ -146,7 +146,8 @@ type TitleWrap = "word" | "character";
 - Categorical `layout`은 `"edge" | "legacy-bottom"`, default `"edge"`다. Bottom도 omission이면 reserved-margin grid다.
   기존 Canvas 하단 고정 single-row는 position bottom + layout legacy-bottom으로 명시한다. Labels y=height−28,
   title y=height−52이며 align/itemGap/recipe/styles/border를 지원한다. Columns, vertical direction, left title,
-  offset≠8은 edge에서만 지원한다. Legacy mode에서 다른 edge로 옮길 때 layout edge도 같은 edit에 명시한다.
+  offset≠8은 edge에서만 지원한다. Legacy mode의 legend를 다른 edge로 옮기면 layout은 `edge`로 돌아간다(아래 "Legend space on a default Canvas"의 이동 규칙).
+  Measured layout에서는 Canvas 하단에 고정된 lane을 plot이 내준다. Plot의 bottom 예약은 따라 움직이는 guide(축)의 ink와 고정 lane의 높이를 더한 값이다.
   기존 compact examples는 legacy-bottom으로 migration한다. Interval은 layout:"edge"를 지원하며 legacy-bottom은 거부한다. Stroke-width도 layout:"edge"를 지원한다. Size도 layout:"edge"를 지원한다. Gradient/opacity의 layout option은 아직 지원하지 않는다.
 - `offset`: non-negative finite number, 기본 `8`; 명시하면 plot과 legend block 간 거리다. 외부 네 edge에서 생략한 기본값은 위 shared guide collision 계약의 실제 axis lane 뒤에 놓인다.
 - `titlePosition`: `"top" | "left" | "bottom"`, 기본 top. `"left"`는 horizontal categorical과 sampled opacity
@@ -397,12 +398,12 @@ and absent shared owners reject. Selected member removal follows native fused-bl
 - Exact values survive legend layout/style/title, theme and Canvas replay. Scale, data, encoding or facet replay that makes a stored exact value invalid fails before returning a new program. Shared facets validate against the shared effective domain; independent facets require the values to fit every participating domain. A combined categorical+size target rejects root `values` until an explicit block selector chooses one sampled block.
 - Categorical `layout` omission은 stored edge/legacy-bottom을 보존한다. Style/title/border edit나 Canvas/scale/encoding replay가
   mode를 바꾸지 않는다. Explicit editLegend/editLegendLayout({layout})만 mode를 전환한다.
-- All legend families accept four edges and four plot corners. Left requires center alignment and vertical flow. Edge 변경 시 omitted direction은 새 edge의 default로 추론한다. `count` rematerializes an existing size block.
+- All legend families accept four edges and four plot corners. Left/right는 center alignment, vertical flow, top title이다. Edge 변경 시 omitted direction은 새 edge의 default로 추론하고, 새 edge에 적용되지 않는 저장된 설정은 초기화한다(아래 "Legend space on a default Canvas"의 이동 규칙). `count` rematerializes an existing size block.
 - Gradient의 titlePosition top/bottom은 createLegend/editLegend/editLegendLayout 모두 허용하고 left는 모두 거절한다. Side alignment와 titleStyle의 동일 validation/immutable rejection evidence는 `test/unit/actions/guides/legend-option-parity.test.js`다.
 - Gradient edits own `count` and `gradient`; opacity edits own `count`, `itemGap`, and a single point symbol recipe.
   Horizontal opacity edits also own `titlePosition`; entering `"left"` without explicit spacing selects the inline
   8-pixel symbol-label and 20-pixel sample defaults.
-  Interval edits own all four positions, layout:"edge", horizontal align/direction/columns/titlePosition, swatch recipe, text style와 title visibility. Side는 vertical, center align, top title, single column이며 columns1은 허용한다. Position 변경 시 omitted direction은 새 edge에 맞춰 추론한다. 다른 명시된 layout controls는 유지하며 incompatible side controls는 오류다.
+  Interval edits own all four positions, layout:"edge", horizontal align/direction/columns/titlePosition, swatch recipe, text style와 title visibility. Side는 vertical, center align, top title, single column이며 columns1은 허용한다. Position 변경 시 omitted direction은 새 edge에 맞춰 추론한다. 새 edge에 적용되는 layout controls는 유지하고, 적용되지 않는 저장된 align/titlePosition은 초기화한다. 같은 edit에 직접 쓴 incompatible side controls는 오류다.
   Kind-incompatible options fail before the prior program changes.
 - Standalone size edits own edge/corner/grid layout, border, `title`, `count`, `labels`, and `titleStyle`, including focused title/label/count actions. Continuous count is 2..10,000; discrete size legends reject explicit count and always materialize every interval. Custom/auto/hidden title and partial styles survive Canvas/scale/filter replay. Labels default to font12/normal and offset12 after the sample slot; titles to font13/600. Side 전체 occupied top은 plot.y이며 item pitch는 최소18이다. Equal-area scale mapping, formatter와 symbol defaults를 유지한다. Unrelated categorical targets never supply inherited appearance or placement. Basic creates size legends but does not expose editors. Symbol, gradient and order remain unsupported for standalone size.
 - Sampled size/stroke-width titleStyle accepts color/fontSize/fontFamily/fontWeight/align; offset belongs to labels.
@@ -426,6 +427,9 @@ and absent shared owners reject. Selected member removal follows native fused-bl
 - Evidence: `test/unit/actions/guides/legend-content-editing.test.js` and content-editing pairs in `test/contracts/legend-content-render.test.js`.
 
 - ✅ Covered: inferred/explicit target and ambiguity/missing-target errors.
+- ✅ Covered: `position`만 바꾸는 이동에서 적용되지 않는 align/titlePosition/direction/legacy layout의 초기화, columns와
+  style의 유지, 같은 edit에 쓴 incompatible 설정의 거부, 모든 legend family. Evidence:
+  `test/unit/actions/guides/legend-move-settings.test.js`.
 - ✅ Covered: left combined categorical/size position, partial nested style/border/count edits, and exact primitive
   equivalence.
 - ✅ Covered: custom/hidden/auto title transitions and symbol recipe reconciliation.
@@ -446,6 +450,27 @@ and absent shared owners reject. Selected member removal follows native fused-bl
   `test/unit/actions/guides/legend-edit-actions.test.js`,
   `test/unit/actions/guides/stroke-width-legend.test.js`,
   `test/unit/actions/guides/legend-lifecycle.test.js`, and regression-scatterplot left-legend variant.
+
+### Legend space on a default Canvas
+
+기본 Canvas(`layout: "strict"`가 아님)에서 legend는 공간 때문에 거부되지 않는다.
+
+- 순서: authored margin → measured layout(legend가 감기고, plot보다 넓은 top/bottom block은 margin까지 뻗음) →
+  Canvas 성장. In-plot(corner) legend와 gradient group이 plot inset보다 크면 plot에 모자란 폭·높이
+  (`plotShortfall`)만큼 Canvas가 커진다. 자리는 저자가 준 corner 그대로다.
+- 유지하는 거부: `layout: "strict"`, exact-inner `plot`보다 큰 in-plot legend
+  (`In-plot legend does not fit the plot; reduce its content or dimensions.`), exact-inner `plot` Canvas에서 `at`과
+  명시적 `offset`으로 준 legend group의 자리가 Canvas를 벗어나는 경우(`requiresExplicitCanvas: true`).
+- 이동 규칙: `editLegend`/`editLegendLayout`로 `position`만 바꾸면 새 자리에 적용되지 않는 저장된 설정은 그 자리의
+  기본값으로 돌아간다. Side(left/right)와 corner로 가면 `align`은 center, `titlePosition`은 top, `direction`은
+  vertical이 되고 categorical `layout: "legacy-bottom"`은 `edge`가 된다. `columns`, `itemGap`, `offset`, label/title
+  style, border, symbol recipe는 유지한다. 다시 top/bottom으로 옮겨도 초기화된 값은 돌아오지 않는다.
+- 같은 edit에 직접 쓴 설정은 쓴 그대로 판단한다. `editLegend({ position: "right", align: "left" })`는
+  `Side legends currently require center alignment.`로, `titlePosition: "left"`는
+  `Side legends require a top title.`로 계속 거부한다.
+- Evidence: `test/unit/actions/guides/legend-move-settings.test.js`,
+  `test/unit/actions/canvas/plot-space-growth.test.js`, `test/unit/actions/in-plot-legends.test.js`,
+  `test/unit/actions/guides/grouped-legend-placement.test.js`.
 
 ## `editLegendBlock`
 
@@ -729,6 +754,11 @@ config normalization과 rematerialization을 공유한다. Evidence:
 - `alongOffset`: finite signed logical pixel, 기본 `0`. Top/bottom의 title/subtitle 전체 block을 X 방향, left/right는 Y 방향으로 같은 양만큼 옮긴다. 양수는 right/down이며 기존 outward `offset`과 독립이다. 실제 bounds/guide 충돌 검증은 이동 후 적용하고 edit/reset/Canvas replay에서도 유지한다.
 - `gap`: non-negative finite number, 기본 `8`; title/subtitle 사이 거리다.
 - `maxWidth`: positive finite reading-axis width. 지정하면 wrapping이 활성화되고 `wrap` 기본값은 `"word"`다.
+  `maxWidth`를 생략한 left/right title은 자신이 따라 놓이는 Canvas 변의 길이에 맞춰 word wrap한다(unit chart는
+  Canvas height, composition과 facet parent는 합성 Canvas height). Canvas는 그 뒤에도 모자랄 때만 커진다. 이 wrap은
+  layout의 것이며 `titleConfig.maxWidth`로 저장하지 않는다. Top/bottom title의 기존 동작은 그대로다.
+  Evidence: `test/unit/actions/canvas/plot-space-growth.test.js`,
+  `test/unit/actions/composition/composed-space-fallbacks.test.js`.
 - `wrap`: `"word" | "character"`; `maxWidth` 없이 지정하면 오류다. word mode의 oversized token은
   character fallback을 사용하고 두 mode 모두 Unicode grapheme cluster를 보존한다. 결합 문자, 한글 자모 조합, emoji modifier·ZWJ·flag cluster를 나누지 않으며 cluster 하나가 maxWidth보다 넓어도 그대로 한 줄에 둔다.
   Boundary는 실행 환경의 `Intl.Segmenter` grapheme 정책을 사용하고 renderer는 저장된 concrete line만 그린다.
@@ -758,7 +788,8 @@ config normalization과 rematerialization을 공유한다. Evidence:
 - `text`, `subtitle`
   - ✅ Covered: required non-empty title, subtitle omitted/present, empty/non-string rejection.
 - `position`
-  - ✅ Covered: omission→`"top"`, all four positions, rotation, align/offset, invalid value.
+  - ✅ Covered: omission→`"top"`, all four positions, rotation, align/offset, invalid value, `maxWidth` 없는 left/right
+    title의 Canvas 변 길이 wrap(unit, composition, facet).
 - `align`
   - ✅ Covered: `"left" | "center" | "right"`, default left, invalid value, asymmetric unit margins와
     facet child-plot union.
@@ -828,7 +859,7 @@ Along-offset evidence: `test/unit/actions/guides/title-along-offset.test.js`는 
 
 ### Stroke-width item layout
 
-Full의 createLegend/editLegend/editLegendLayout은 position right/left/top/bottom, layout edge, align/direction/columns/titlePosition, offset/itemGap과 border를 지원한다. Side는 vertical/center/one column/top title이다. Default offset30, side itemGap18, line length32, label offset12와 기존 font/color/scale formatter를 유지한다. 공통 item layout 뒤 전체 occupied top을 plot.y에 맞춘다. Side에서 두꺼운 sample/큰 label/title이 기본 시작 좌표를 넘으면 title 아래 gap12를 확보하도록 첫 sample을 내린다. Horizontal은 maximum sample stroke width를 row height에 포함하며 각 sample stroke extent와 실제 visible labels/title을 Canvas bounds 및 border 계산에 포함한다. Hidden title은 제외하고 stored title은 보존한다. 생성·편집·Canvas/scale replay 모두 공간 부족을 오류로 반환한다.
+Full의 createLegend/editLegend/editLegendLayout은 position right/left/top/bottom, layout edge, align/direction/columns/titlePosition, offset/itemGap과 border를 지원한다. Side는 vertical/center/one column/top title이다. Default offset30, side itemGap18, line length32, label offset12와 기존 font/color/scale formatter를 유지한다. 공통 item layout 뒤 전체 occupied top을 plot.y에 맞춘다. Side에서 두꺼운 sample/큰 label/title이 기본 시작 좌표를 넘으면 title 아래 gap12를 확보하도록 첫 sample을 내린다. Horizontal은 maximum sample stroke width를 row height에 포함하며 각 sample stroke extent와 실제 visible labels/title을 Canvas bounds 및 border 계산에 포함한다. Hidden title은 제외하고 stored title은 보존한다. `layout: "strict"`에서는 생성·편집·Canvas/scale replay 모두 공간 부족을 오류로 반환하고, 기본 Canvas는 방을 낸다.
 
 Basic의 기존 export/encoding/family 경계는 유지한다. Width는 Full-only이며 새 direct action은 없다. Symbol recipe/gradient/order는 거부한다. TitleStyle의 offset도 거부하며 labels offset은 허용한다.
 
@@ -851,7 +882,7 @@ Categorical+size create/edit/content replacement은 모든 edge를 허용하고 
 
 각 block의 실제 title/text/symbol/stroke/nested border bounds를 측정해 categorical→size 순서로 gap40을 두고 배치한다. Plot 폭을 넘으면 다음 outward row로 wrap한다. Top title/content 간격은12이며 sample보다 큰 label도 content 높이에 포함한다. Inline title은 content와 함께 이동한다. 두 block union을 categorical border로 둘러싸고, single combined group의 outer occupied bounds를 plot 폭의 align과 plot edge offset에 맞춘다. 여러 group이 있으면 결합 내부를 보존한 채 atomic block으로 기존 horizontal lane에 넣는다. Size graphics는 categorical 뒤, independent continuous companion 앞에 생성해 creation/content replay의 drawing order도 보존한다.
 
-Canvas overflow 또는 최종 chart title/x-axis guide와 교차하면 immutable failure다. Evidence: `test/unit/actions/guides/combined-legend-edges.test.js`, `test/contracts/combined-legend-edges.test.js`, packed consumer/browser 및 Cars replay. 다른 family의 전체 C2 collision/transition matrix 완료를 뜻하지 않는다.
+`layout: "strict"`에서 Canvas overflow 또는 최종 chart title/x-axis guide와 교차하면 immutable failure다. 기본 Canvas에서 plot 폭보다 넓은 두 block row는 measured layout에서 margin까지 뻗고, 그래도 모자라면 Canvas가 그 폭만큼 커진다. Evidence: `test/unit/actions/guides/combined-legend-edges.test.js`, `test/unit/actions/canvas/plot-space-growth.test.js`, `test/contracts/combined-legend-edges.test.js`, packed consumer/browser 및 Cars replay. 다른 family의 전체 C2 collision/transition matrix 완료를 뜻하지 않는다.
 
 ### 항목형 interval/stroke-width의 실제 sample spacing
 

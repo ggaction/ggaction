@@ -82,8 +82,12 @@ assignment는 concrete mark가 생기기 전까지 coordinate reference를 지�
 - `margin`
   - ✅ Covered: 생략, scalar, partial/full object, zero, negative/non-finite rejection, plot보다 큰 margin rejection.
   - 🟣 Proposed: `"auto"` margin. guide/title text measurement가 생기기 전에는 안전하게 계산할 수 없다.
+- `layout`
+  - ✅ Covered: 기본 Canvas의 성장(측정된 부족분만큼, 모자란 변만), `requestedSize` 기록과 복귀, 16384px 상한과 그
+    메시지, exact-inner `plot`의 정수 pixel 외부 크기, `"strict"`의 기존 거부 유지.
 - Evidence: `test/unit/actions/canvas/create-canvas.test.js`,
-  `test/unit/grammar/layout/canvas-layout.test.js`.
+  `test/unit/grammar/layout/canvas-layout.test.js`, `test/unit/actions/canvas/plot-space-growth.test.js`,
+  `test/unit/layout/canvas-space.test.js`.
 
 ### Responsive fixed Canvas
 
@@ -115,9 +119,16 @@ Evidence: `test/unit/actions/canvas/responsive-layout.test.js`, `responsive-life
   authoring action이 아니다).
 - Canvas 성장: 저자가 준 크기에서 guide와 최소 plot을 함께 담을 수 없을 때의 마지막 단계다. 아무것도 버리거나
   자르지 않는다.
-  - 다음 크기는 실패한 layout이 측정한 필요 크기(`insufficient-space`로 수렴한 경우의 `requiredBounds` + 4px)이고,
-    측정값이 없으면(label 폴백 실패, 반복 한계 등) 각 변을 `max(1.5배, +64px)`로 키운다. 최대 8회 시도하며, 모두
-    실패한 경우에만 아래 "담을 수 없을 때"로 거부한다.
+  - 다음 크기는 실패한 layout이 측정한 값으로 정한다. 해석기가 unsatisfied로 끝난 마지막 pass의 `requiredBounds`
+    (error detail `requiredCanvas`)와 실패 원인이 실은 plot 부족분(error detail `plotShortfall: { width, height }`)
+    중 큰 쪽에 4px을 더한다. **모자란 변만 커진다.** 이미 맞는 변은 저자가 준 길이를 유지한다.
+  - 측정값이 더 요구하지 않거나 측정으로 세 번 시도해도 모자라면 각 변을 `max(1.5배, +64px)`로 키우고, 성공하면
+    실패했던 크기 쪽으로 두 번 절반씩 되돌린다. 최대 8회 시도한다.
+  - Plot이 좁아지면서 다시 감기는 guide(top/bottom legend)가 있어도 성장은 측정값을 넘지 않는다. 해석기는
+    측정된 예약에서 추정한 수렴점으로 건너뛰되, 그 추정이 plot을 최소 크기 아래로 만들면 측정된 한 걸음만 쓴다.
+  - 한 변의 상한은 16384px이다(raster surface의 한계). 저자가 이미 그보다 크게 준 변은 그대로 둔다. 상한까지
+    커져도 담지 못하면 첫 실패 메시지 뒤에
+    `Growing the Canvas to <W>×<H> (at most 16384 pixels a side) did not make the room.`을 붙여 거부한다.
   - 저자가 준 크기는 `materializationConfigs.canvas.requestedSize: { width, height }`에 남는다. **이후의 모든 guide
     transaction은 그 크기에서 다시 시작한다.** 따라서 큰 guide를 지우거나 줄이면 Canvas는 저자가 준 크기로 돌아오고
     `requestedSize`는 사라진다. 같은 차트는 편집 순서와 무관하게 같은 크기가 된다.
@@ -153,16 +164,55 @@ Evidence: `test/unit/actions/canvas/responsive-layout.test.js`, `responsive-life
   그 편집이 거부된다.
 - 담을 수 없을 때(`layout: "strict"`가 아닌 경우 8회의 성장으로도 담지 못함): 첫 실패 메시지 뒤에
   `The <W>×<H> Canvas cannot hold its guides and a plot of at least <w>×<h>. Enlarge it with editCanvas({ width, height }), shorten or shrink the text, or use editCanvas({ plot: { width, height } }) so the Canvas grows around a fixed plot.`
-  를 붙여 거부하고, error details에 `reason: "guide-space"`, `canvas`, `minPlotSize`, `measuredLayout`을 싣는다.
-  State는 바뀌지 않는다.
+  를 붙이고, 성장을 시도한 경우 위 `Growing the Canvas to ...` 문장을 이어 붙여 거부한다. Error details에
+  `reason: "guide-space"`, `canvas`, `minPlotSize`, `measuredLayout`, 그리고 측정된 경우 `plotShortfall`과
+  `requiredCanvas`를 싣는다. State는 바뀌지 않는다.
 - 범위: 단일 unit chart만 채택한다. Exact-inner `plot`은 기존처럼 Canvas를 키우고, facet cell과 composition
-  child는 owner의 layout을 따른다.
+  child는 owner의 layout을 따른다(COMPOSITION.md의 "Room inside facets and compositions").
+- Exact-inner `plot` Canvas의 외부 크기는 정수 pixel이다. Plot과 margin의 합이 정수가 아니면 올림하고 남는
+  부분은 right/bottom margin에 더한다. Plot 크기와 left/top margin은 저자가 준 그대로다.
+- Strict가 아닌 exact-inner `plot` Canvas도 axis label에 위 기본 폴백(wrap → rotate/skip)을 쓴다. 폴백이 모두
+  실패하면 작성된 label 그대로의 충돌 메시지(`The x-axis labels overlap each other.` 등)로 거부한다.
+- 회전된 여러 줄 label은 읽는 방향을 가로질러 줄을 나란히 쌓는다. 같은 띠에 두 줄을 겹쳐 그리지 않는다.
 - Owner를 지우고 다시 만드는 편집기(`editEndpointPlot`, `editECDFPlot`, `editRaincloudPlot`,
   `switchCategoryMark`)는 하나의 guide layout transaction이다. 제거와 재생성 사이의 중간 상태는 layout
   되지 않으므로 measured layout에서도 동작한다.
 - Evidence: `test/unit/actions/canvas/guide-space-adoption.test.js`,
   `test/unit/actions/canvas/adopted-layout-fallbacks.test.js`,
-  `test/unit/actions/canvas/canvas-growth.test.js`.
+  `test/unit/actions/canvas/canvas-growth.test.js`,
+  `test/unit/actions/canvas/plot-space-growth.test.js`, `test/unit/layout/canvas-space.test.js`.
+
+### Space refusals on a default Canvas
+
+기본 Canvas(`layout: "strict"`가 아님)에서는 공간이 모자라다는 이유로 요청을 거부하지 않는다. 규칙은 하나다.
+
+- 공간이 더 있으면 해결되는 거부는 발생 지점에서 layout `reason`(`guide-space`, `label-overlap`,
+  `canvas-overflow`, `guide-collision`, `layout-unsatisfied`)을 싣고, 측정할 수 있으면 `plotShortfall`
+  (plot이 더 필요한 폭·높이) 또는 `requiredCanvas`를 싣는다. 메시지 문자열은 판단에 쓰지 않는다.
+- 저자가 쓴 최상위 요청이 guide layout transaction 밖에서 이런 이유로 거부되면(예: mark가 plot보다 큰 경우) 같은
+  요청을 transaction 안에서 다시 실행한다. 그래서 mark와 table도 "authored margin → measured layout → margin
+  해제 → Canvas 성장" 순서를 탄다. Transaction을 이미 거친 거부는 다시 실행하지 않는다. Trace에는 저자의
+  요청 하나만 남는다.
+- 이 규칙으로 기본 Canvas에서 성장하게 된 거부: table의 row가 viewport보다 높음, 고정 column 폭 합이 viewport보다
+  넓음, 남는 폭을 나눠 받는 column이 생략 표시(…)도 담지 못함; beeswarm/point packing의 glyph 겹침; pyramid label;
+  in-plot(corner) legend와 gradient group이 plot inset에 안 들어감; top/bottom의 두 block legend가 plot 폭보다
+  넓음; legacy-bottom legend lane; polar theta/radial label이 겹치거나 Canvas 밖으로 나감.
+- 기본 Canvas에서도 유지하는 거부(저자가 정확한 값을 준 경우와 Canvas 크기로 해결되지 않는 경우):
+  - `layout: "strict"`의 모든 거부.
+  - Exact-inner `plot` Canvas에서 `at`/명시적 `offset`으로 둔 legend group이 Canvas를 벗어나는 경우
+    (`reason: "canvas-overflow"`, `requiresExplicitCanvas: true`; fixed outer Canvas에서는 같은 자리를 위해 Canvas가
+    커진다), exact-inner `plot`보다 큰 in-plot legend와 table, 같은 편집에서 side legend에 직접 쓴
+    `align`/`titlePosition`.
+  - 저자가 준 `responsive` Canvas 정책과 axis label `responsive` 정책이 만족되지 않는 경우(성장 후에도 실패하면 거부).
+  - Table: 저자가 폭을 쓴 column이 생략 표시를 담지 못함, `rowHeight`가 `fontSize`보다 작음.
+  - Facet: `topLane: "shared"`의 충돌, side role header의 공간 부족, plot spacing에서 방을 내준 뒤에도 남는 guide 충돌.
+- `inspectProgram().findings`는 `requestedSize`가 있는 Canvas마다
+  `{ severity: "info", code: "canvas-grown", reason: "guide-space", message }`를 낸다. Message는 요청한 크기와 커진
+  크기, 그리고 `editCanvas({ layout: "strict" })`를 안내한다. Composition child는 child path를 함께 적는다.
+- Evidence: `test/unit/actions/canvas/plot-space-growth.test.js`, `test/unit/core/action-registries.test.js`,
+  `test/unit/inspection.test.js`, `test/unit/table-plot.test.js`, `test/unit/materialization/table-content.test.js`,
+  `test/unit/pyramid-plot.test.js`, `test/unit/actions/marks/point-packing.test.js`,
+  `test/unit/actions/guides/polar-axis-actions.test.js`.
 
 ## `editCanvas`
 

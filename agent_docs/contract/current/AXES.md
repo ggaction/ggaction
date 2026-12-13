@@ -150,7 +150,8 @@ Cartesian line/ticks/labels/title의 실제 occupied bounds는 각 component pos
   선택한 축 바깥쪽에 `offset` 간격으로 배치한다. X축의 기울어진 label은 회전 방향과
   top/bottom 위치에서 문자열 끝 정렬을 추론하고 middle baseline을 사용하므로 세로 글리프가
   tick 위에 수평으로 가운데 정렬된다. 회전된 동일 collection의 충돌은 공통 회전 좌표계에서
-  검사하며, 공간이 부족하면 Canvas나 여백을 변경하지 않고 거부한다.
+  검사한다. `layout: "strict"`에서 공간이 부족하면 Canvas나 여백을 변경하지 않고 거부한다. 기본 Canvas는
+  아래 "Label space on a default Canvas"를 따른다.
 - `maxWidth`: positive finite measured width다. 지정하면 각 tick text를 deterministic shared text metric으로
   concrete line item에 줄바꿈한다. Edit의 `false`는 wrap policy를 제거하며 같은 호출에서 `wrap`이나
   `lineHeight`와 함께 쓸 수 없다.
@@ -197,6 +198,23 @@ Author가 policy를 쓰지 않은 adopted 기본(고정 outer Canvas의 measured
 
 Intent와 derived result는 guide config의 responsive와 responsiveResult에 각각 저장한다. Result는 stage/reason/indices/rotation 및 optional maxWidth/wrap이며 실제 concrete text/hit metadata가 같은 선택을 사용한다. Omission 보존, false 제거다. Canvas mode를 끄면 label intent만 dormant로 보존하고 result를 제거한다. Polar/Parallel에는 label fallback 옵션이 없다. Evidence는 CORE의 responsive 단일 검증 묶음과 같다.
 
+### Label space on a default Canvas
+
+- 기본 Canvas(`layout: "strict"`가 아님)에서 겹치거나 Canvas를 벗어나는 축 label은 거부하지 않는다. Author가
+  policy를 쓰지 않은 축은 위 adopted 기본 사다리(wrap → rotate → skip)를 쓰고, 그것으로도 안 되면 Canvas가 커진다.
+- 이 기본 폴백은 fixed outer Canvas뿐 아니라 strict가 아닌 exact-inner `plot` Canvas와 composition child
+  (`align: "plot"`으로 exact plot이 된 child 포함)에도 적용한다. 폴백이 모두 실패하면 작성된 label 그대로의 충돌
+  메시지(`The x-axis labels overlap each other.` 등, `reason: "label-overlap"`)로 거부한다.
+- 회전한 여러 줄 label은 줄을 읽는 방향의 수직으로 `lineHeight`만큼 떨어뜨려 나란히 놓는다. −90°로 돌린 두 줄
+  label은 한 tick 아래 두 개의 세로 띠가 되며 같은 띠에 겹쳐 그리지 않는다. Collision 검사와 margin 예약은 그
+  전체 폭을 쓴다.
+- Author가 쓴 `responsive` label policy는 쓴 후보만 시도한다. 후보가 모두 실패하면 Canvas가 커지고, 상한까지
+  커져도 실패하면 거부한다.
+- 명시적 `flush: true`와 `overlap: "error"`로 쓴 축 제목 충돌의 기존 거부는 그대로다.
+- Evidence: `test/unit/actions/canvas/adopted-layout-fallbacks.test.js`,
+  `test/unit/actions/composition/composed-space-fallbacks.test.js`,
+  `test/unit/actions/guides/polar-axis-actions.test.js`, `test/charts/fitted-long-labels/primitive.test.js`.
+
 ## Shared ticks-and-labels contract
 
 - Create: `scale?`, `position?`, `count?`, `values?`, `ticks?`, `labels?`.
@@ -235,7 +253,8 @@ Intent와 derived result는 guide config의 responsive와 responsiveResult에 �
   defaults와 오류 정책은 그대로다. Polar/Parallel에는 객체형을 허용하지 않는다.
   `createCanvas({plot:{width,height}})`의 자동 guide margin fitting은 relative title에도 적용한다.
   네 방향 모두 font/gap을 보존하며 필요한 margin만 늘리고 plot 크기는 유지한다.
-  fixed outer Canvas에서는 margin 초과를 계속 오류로 거부하며 이전 program/trace는 불변이다.
+  `layout: "strict"`인 fixed outer Canvas에서는 margin 초과를 계속 오류로 거부하며 이전 program/trace는 불변이다.
+  기본 Canvas는 CORE.md의 "Guide space on a fixed Canvas" 순서로 방을 낸다.
   Evidence: `test/unit/actions/guides/axis-title-label-relative-offset.test.js`,
   `test/browser/axis-title-label-relative-offset.browser.js` (네 independent child의 정확한
   anchors와 같은 실행 numeric public reference 대비 decoded RGBA exact equality).
@@ -527,7 +546,10 @@ styles. Polar/Parallel tick options are unchanged. Evidence:
 axis를 만든다. Theta axis는 outer circle, outward ticks, perimeter labels와 아래 title을 소유한다. Radial axis는
 기본 `90` degree center-to-edge baseline과 perpendicular ticks, labels, title을 소유한다.
 Polar label/title의 resolved text bounds가 Canvas를 벗어나거나 같은 label collection 안에서 충돌하면
-insufficient-space 오류로 전체 create/edit을 원자적으로 거부한다. Continuous-theta의 같은 anchor를 공유하는
+`layout: "strict"`에서는 insufficient-space 오류로 전체 create/edit을 원자적으로 거부한다. 이 거부는
+`reason: "label-overlap"`(충돌) 또는 `reason: "canvas-overflow"`와 `canvasOverflow`(이탈)를 싣는다. 기본 Canvas는
+같은 원인으로 margin을 풀고 Canvas를 키운다(radar, rose, radial bar의 긴 label 포함). Polar에는 label
+wrap/rotate/skip 폴백이 없으므로 방은 Canvas가 낸다. Continuous-theta의 같은 anchor를 공유하는
 두 seam endpoint label은 이 collision 검사에서 하나의 의도된 endpoint로 취급한다.
 
 ```typescript
@@ -683,7 +705,7 @@ Ticks/labels의 count와 values는 배타적이고 같은 existing mode/default 
 
 ### Value coverage — `createThetaAxisLabels`
 
-- ✅ Covered: full/Basic classification, independent creation and aggregate equivalence, create order, restore, categorical typed display map/reset, continuous-theta rejection, resource/style errors, angle ownership, scale/Canvas replay and immutability.
+- ✅ Covered: full/Basic classification, independent creation and aggregate equivalence, create order, restore, categorical typed display map/reset, continuous-theta rejection, resource/style errors, angle ownership, scale/Canvas replay and immutability; 기본 Canvas에서 긴 theta label의 Canvas 성장과 `layout: "strict"`의 거부.
 - Evidence: `test/unit/actions/guides/polar-component-creation.test.js`, `test/contracts/polar-component-types.test.js`, `test/unit/actions/guides/polar-axis-actions.test.js`.
 
 ## `createRadialAxisLabels`
