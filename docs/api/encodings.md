@@ -354,6 +354,24 @@ when no mark encodes a Polar radius. A `group` that an active series layout
 reads is not removed: the error has reason `series-layout` and tells you to
 call `layoutSeries({ target, mode: "overlay" })` first.
 
+A position that a drawn mark needs is never removed, in any coordinate system:
+without it the mark would draw nothing. Removing the y of a scatter plot, the
+theta of a pie, the radius of a polar scatter, the y2 of an area or the offset
+of grouped bars fails before changing state with reason `position-required`.
+The message and `use` name the call that replaces the position instead:
+`editPlot` for a plot, the channel's encoder for a mark built from encoders,
+`encodeHistogram`, `editDensity` or `editHorizon` for a derived position, and
+`layoutSeries({ target, mode: "stack" })` for an offset. To take the whole mark
+away, use `removeMark`. A mark that is not drawn yet, or one that still draws
+without the position (a rule keeps its x), loses it as before.
+
+Calling a field encoder again without `field` keeps the field it already
+encodes: `encodeColor({ palette: "set2" })` recolors the same field, and the
+same holds for `encodeStroke`, `encodeSize`, `encodeShape`, `encodeOpacity`,
+`encodeStrokeWidth`, `encodeStrokeDash`, `encodeAngle`, `encodeText` and
+`encodeGroup`. Calling `encodeDensity` or `encodeHorizon` again on a mark that
+already draws one revises it like `editDensity` or `editHorizon`.
+
 ## Shared inference and ordering
 
 - `target` uses the current compatible mark, then one unique compatible mark.

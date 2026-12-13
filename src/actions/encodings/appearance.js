@@ -1,4 +1,5 @@
 import { encodedProperty } from "./encodedProperty.js";
+import { encoderSourceError, restateEncodedField } from "./shared.js";
 import { validateGeoEncodingChannel } from "../../grammar/geo/encoding.js";
 import { validatePointShape } from "../../grammar/pointShapes.js";
 import { APPEARANCE_MARK_TYPES } from "../../core/vocabulary.js";
@@ -164,9 +165,10 @@ const encodeSize = /* @__PURE__ */ action(
   },
   function (args = {}) {
     validateOptions(args, [...FIELD_OPTIONS, "value"], "encodeSize");
+    args = restateEncodedField(this, args, "size", { types: APPEARANCE_MARK_TYPES.encodeSize, options: FIELD_OPTIONS });
     const hasValue = Object.hasOwn(args, "value");
     if (hasValue === Object.hasOwn(args, "field")) {
-      throw new Error("encodeSize requires exactly one of value or field.");
+      throw encoderSourceError("encodeSize requires exactly one of value or field.");
     }
     if (hasValue) {
       if (args.fieldType !== undefined || args.scale !== undefined) {
@@ -195,9 +197,10 @@ const encodeShape = /* @__PURE__ */ action(
   },
   function (args = {}) {
     validateOptions(args, [...FIELD_OPTIONS, "value"], "encodeShape");
+    args = restateEncodedField(this, args, "shape", { types: APPEARANCE_MARK_TYPES.encodeShape, options: FIELD_OPTIONS });
     const hasValue = Object.hasOwn(args, "value");
     if (hasValue === Object.hasOwn(args, "field")) {
-      throw new Error("encodeShape requires exactly one of value or field.");
+      throw encoderSourceError("encodeShape requires exactly one of value or field.");
     }
     if (hasValue) {
       if (args.fieldType !== undefined || args.scale !== undefined) {
@@ -254,10 +257,11 @@ const encodeOpacity = /* @__PURE__ */ action(
   },
   function (args = {}) {
     validateOptions(args, OPACITY_OPTIONS, "encodeOpacity");
+    args = restateEncodedField(this, args, "opacity", { types: APPEARANCE_MARK_TYPES.encodeOpacity, options: OPACITY_OPTIONS });
     const hasValue = Object.hasOwn(args, "value");
     const hasField = Object.hasOwn(args, "field");
     if (hasValue === hasField) {
-      throw new Error("encodeOpacity requires exactly one of value or field.");
+      throw encoderSourceError("encodeOpacity requires exactly one of value or field.");
     }
     if (hasValue && (args.fieldType !== undefined || args.scale !== undefined)) {
       throw new Error("Constant opacity does not accept fieldType or scale.");

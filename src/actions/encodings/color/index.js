@@ -18,8 +18,10 @@ import {
 import { resolveColorScaleDefinition } from "../../scales/definitions.js";
 import {
   applyEncodingScale,
+  encoderSourceError,
   releaseDetachedEncodingScale,
   resolveTarget,
+  restateEncodedField,
   validateOptions
 } from "../shared.js";
 import {
@@ -58,9 +60,10 @@ const encodeColor = /* @__PURE__ */ action(
   },
   withGuideLayoutValidation(function (args = {}) {
     validateOptions(args, COLOR_ENCODING_OPTIONS, "encodeColor");
+    args = restateEncodedField(this, args, "color", { types: APPEARANCE_MARK_TYPES.encodeColor, options: COLOR_ENCODING_OPTIONS });
     const hasValue = Object.hasOwn(args, "value");
     if (hasValue === Object.hasOwn(args, "field")) {
-      throw new Error("encodeColor requires exactly one of value or field.");
+      throw encoderSourceError("encodeColor requires exactly one of value or field.");
     }
     const raincloud = findRaincloudParent(this, args.target);
     if (raincloud !== undefined) {
@@ -157,9 +160,14 @@ const encodeColor = /* @__PURE__ */ action(
     const scale = resolveColorScaleDefinition(this, requestedScale);
     const color = { field: args.field, fieldType, scale: scale.id };
     const lineFallback = validateCategoricalColorConsumer(layer, color, scale);
+    // An area coloured by a category without series of its own is split into
+    // those series, as an area plot created with the colour is.
+    const infersAreaGroup = ordinaryGroup && layer.encoding?.group === undefined &&
+      ["ordinal", "band", "point"].includes(scale.type);
     if (layer.mark.type === "line" || ordinaryGroup) {
       validatePathSeriesAppearance(dataset.values, {
-        ...layer, encoding: { ...layer.encoding, color }
+        ...layer, encoding: { ...layer.encoding, color,
+          ...(infersAreaGroup ? { group: { field: args.field, fieldType: "nominal" } } : {}) }
       }, [...this.semanticSpec.scales.filter(item => item.id !== scale.id), scale]);
     }
     if (lineFallback) {
@@ -178,7 +186,7 @@ const encodeColor = /* @__PURE__ */ action(
 
     return withColorLegendReassignment(baseline, layer, scale, candidate => {
       const prepared = baseline === this ? candidate : releaseDetachedEncodingScale(candidate, scale.id);
-      let next = layer.mark.type === "bar" || createsCenterGroup
+      let next = layer.mark.type === "bar" || createsCenterGroup || infersAreaGroup
         ? inferSeriesGroup(prepared, layer, args.field, "color")
         : prepared;
       next = applyTemporalUnit(next, target, "color", undefined, layer.encoding?.color).editSemantic({

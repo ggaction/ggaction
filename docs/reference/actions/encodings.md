@@ -1460,7 +1460,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `field` | Required | `string` |
+| `field` | Optional / branch-dependent | `string \| undefined` |
 | `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 | `coordinate` | Optional / branch-dependent | `string \| undefined` |
 | `stack` | Optional / branch-dependent | `StackMode \| undefined` |

@@ -14912,8 +14912,8 @@
       "options": [
         {
           "name": "field",
-          "required": true,
-          "type": "string"
+          "required": false,
+          "type": "string | undefined"
         },
         {
           "name": "target",
@@ -14962,7 +14962,7 @@
         }
       ],
       "callPatterns": [
-        "encodeHistogram({ field, target?, coordinate?, xScale?, yScale?, stack?, weight?, maxBins? })"
+        "encodeHistogram({ target?, coordinate?, xScale?, yScale?, field?, stack?, weight?, maxBins? })"
       ],
       "snippet": "program.encodeHistogram({ field: \"value\" })",
       "errors": [],

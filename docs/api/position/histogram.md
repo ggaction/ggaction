@@ -51,6 +51,13 @@ and selection membership. Zero-weight rows are validated but do not extend the
 automatic x domain or become members. `kind: "reliability"` accepts any finite
 non-negative weight; `kind: "frequency"` requires safe integers.
 
+Calling `encodeHistogram` again on a mark that already draws a histogram changes
+only what the call states. The field may be left out, and the weight, the stack
+and the kind of bins stay as they were: `encodeHistogram({ maxBins: 6 })` rebins
+the same weighted field. Stating one of `maxBins`, `binStep` or `binBoundaries`
+replaces the other two, and `weight: undefined` removes the weight. A histogram
+plot records the same change, so a later `editPlot` draws the same bins.
+
 ## Binned bar `encodeX(options)`
 
 | Option | Type | Default |

@@ -1,4 +1,5 @@
 import { APPEARANCE_MARK_TYPES } from "../../core/vocabulary.js";
+import { encoderSourceError, restateEncodedField } from "./shared.js";
 import { action } from "../../core/action.js";
 import {
   normalizeStrokeDashPattern,
@@ -69,10 +70,11 @@ const encodeStrokeDash = /* @__PURE__ */ action(
   },
   function (args = {}) {
     validateOptions(args, STROKE_DASH_ENCODING_OPTIONS, "encodeStrokeDash");
+    args = restateEncodedField(this, args, "strokeDash", { types: APPEARANCE_MARK_TYPES.encodeStrokeDash, options: STROKE_DASH_ENCODING_OPTIONS });
     const hasField = Object.hasOwn(args, "field");
     const hasValue = Object.hasOwn(args, "value");
     if (hasField === hasValue) {
-      throw new Error("encodeStrokeDash requires exactly one of field or value.");
+      throw encoderSourceError("encodeStrokeDash requires exactly one of field or value.");
     }
     if (hasValue && (args.fieldType !== undefined || args.scale !== undefined)) {
       throw new Error("Constant stroke dash does not accept fieldType or scale.");
