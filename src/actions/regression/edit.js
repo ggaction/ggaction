@@ -5,7 +5,7 @@ import {
 } from "../../materialization/dependencies.js";
 import { validateRegressionPlacement } from "../../grammar/regression/parameters.js";
 import { closedAction } from "../../core/action.js";
-import { annotateError } from "../../core/diagnostics.js";
+import { annotateError, nothingStated } from "../../core/diagnostics.js";
 import { isPlainObject } from "../../core/immutable.js";
 import { validateUserId } from "../../core/identifiers.js";
 import {
@@ -265,10 +265,10 @@ export const editRegression = /* @__PURE__ */ closedAction(
     description: "Revise a regression model and its owned visible components."
   }, OPTIONS,
   function (args = {}) {
-    if (!OPTIONS.slice(1).some(key => Object.hasOwn(args, key))) {
-      throw new Error("editRegression requires a statistical or component option.");
-    }
     const owner = resolveRegressionOwner(this, args.target);
+    if (!OPTIONS.slice(1).some(key => Object.hasOwn(args, key))) {
+      throw nothingStated(new Error("editRegression requires a statistical or component option."));
+    }
     const current = this.markConfigs[owner.id].regression;
     const placement = validateRegressionPlacement(Object.hasOwn(args, "placement") ? args.placement : current.placement);
     const currentBinding = owner.derivedBindings?.regression?.mode === "follow" ? "follow" : "fixed";

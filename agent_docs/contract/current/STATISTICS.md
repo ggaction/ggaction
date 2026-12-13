@@ -491,7 +491,8 @@ without naming generated child layers.
   ordinary targets. Omission resolves the regression of the mark being worked on (the current mark, or the points the
   current mark belongs to: the fit line is current right after `createRegression`), then one unique regression owner,
   and rejects ambiguity with `{ code: "ambiguous-resource", optionPath: "target", candidates }`. An unknown owner is
-  `{ code: "missing-resource", resourceId, optionPath: "target", candidates }`.
+  `{ code: "missing-resource", resourceId, optionPath: "target", candidates }`. Owner를 확인한 뒤 변경값이 없는
+  요청은 차트를 그대로 반환한다(LIFECYCLE.md).
 - Regression plot의 기록(one source of truth): `createRegressionPlot`의 요청은 point가 놓이는 자리(`x`, `y`,
   `data`)와 회귀를 맞추는 방법(fit options)을 말한다. 그 plot의 회귀에 대한 top-level `editRegression`(또는 있는
   회귀 위의 `createRegression`)이 말한 fit option(`groupBy`, `method`, `degree`, `span`, `robustIterations`,
@@ -676,7 +677,7 @@ without naming generated child layers.
 - Target은 regression-derived area component이며 unique compatible band를 infer할 수 있다.
 - Effect: regression-specific target validation 뒤 wrapped `editAreaMark`를 호출한다. Statistical data,
   result fields, grouping, coordinate와 scales는 유지한다.
-- 최소 한 변경값이 필요하다.
+- 변경값 없이 target만 준 요청은 target을 확인한 뒤 차트를 그대로 반환한다(LIFECYCLE.md); 알 수 없는 target은 여전히 거부한다.
 
 ### Formal values — `editRegressionBand`
 
@@ -696,7 +697,7 @@ without naming generated child layers.
 - Target은 regression-derived line component이며 unique compatible line을 infer할 수 있다.
 - Effect: regression-specific target validation 뒤 wrapped `editLineMark`를 호출한다. Statistical data,
   result fields, grouping, coordinate와 scales는 유지한다.
-- 최소 한 변경값이 필요하다.
+- 변경값 없이 target만 준 요청은 target을 확인한 뒤 차트를 그대로 반환한다(LIFECYCLE.md); 알 수 없는 target은 여전히 거부한다.
 
 ### Formal values — `editRegressionLine`
 

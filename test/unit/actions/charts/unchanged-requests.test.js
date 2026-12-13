@@ -149,8 +149,11 @@ test("an edit that states no change returns the chart unchanged", () => {
   const ecdf = base().createECDFPlot({ id: "ecdf", field: "sales" });
   const rain = base().createRaincloudPlot({ id: "rain", category: "region", value: "sales" });
   const overlay = points.createOverlay({ id: "trend", source: "main" });
+  const fitted = points.createRegression({ target: "main" });
   for (const [action, program, target] of [["editBoxPlot", box, "box"], ["editEndpointPlot", dots, "dot"],
-    ["editECDFPlot", ecdf, "ecdf"], ["editRaincloudPlot", rain, "rain"], ["editOverlay", overlay, "trend"]]) {
+    ["editECDFPlot", ecdf, "ecdf"], ["editRaincloudPlot", rain, "rain"], ["editOverlay", overlay, "trend"],
+    ["editRegression", fitted, "main"], ["editRegressionLine", fitted, "mainRegressionLines"],
+    ["editRegressionBand", fitted, "mainRegressionBands"]]) {
     assertUnchanged(program, chart => chart[action]({ target }), `${action}({ target })`);
     assert.throws(() => program[action]({ target: "absent" }), /absent/, `${action} with an unknown target`);
   }

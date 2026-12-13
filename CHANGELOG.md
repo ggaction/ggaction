@@ -29,6 +29,8 @@ This release makes a chart editable by appending one call: the call does not dep
 
 ### Changed behavior
 
+- A fixed regression of a plot made by `createRegressionPlot` keeps the fields it was fitted to through `editPlot`; it used to refit to a restated `y`. A regression plot switched to another kind loses its regression whatever its binding.
+
 - A turned fallback axis label keeps its lines as long as the room away from the axis allows (at least a third of the Canvas's shorter side) instead of wrapping to the along-axis `maxWidth`: the lines of a turned label stack across the axis, so narrow wrapping made it wider than the gap it was turned to fit. The lines of a turned label used to be drawn over one another.
 
 - `editBoxPlot`, `editEndpointPlot`, `editECDFPlot` and `editRaincloudPlot` with only a target return the chart unchanged, like every other editor; an unknown target is still refused, now before the empty request is judged.
@@ -140,6 +142,13 @@ This release makes a chart editable by appending one call: the call does not dep
 
 ### Earlier decisions survive later edits
 
+- **A second `createRegression` revises the regression that is there.** Points carry one regression: on points that already have one, the call states its options to it as `editRegression` would, and returns the chart unchanged when it states nothing. It used to fail with `Dataset "…RegressionData" already exists`.
+- **A regression given its fields turns with its plot.** After `editPlot({ orientation: "horizontal" })`, a fixed regression explains what is now vertical by what is now horizontal, as a following one does.
+- **A regression plot's request and its regression agree.** `editRegression({ y })` no longer moves the plot's points: the field stays the regression's and the request records `sourceBinding: "fixed"`, in either order with `editPlot`. Fit options said to the regression are recorded so the plot rebuilds the regression as it is: `editPlot` no longer fails or brings back a removed band after a change of method, level, interval or prediction grid. `editPlot({ sourceBinding: "follow" })` hands the regression back to the points.
+- **`groupBy: true`** hands a named regression grouping back to the points' series (`editRegression`); `createRegression` and `createRegressionPlot` accept it as the same as leaving `groupBy` out. Color and shape that name different fields are refused as `ambiguous-resource` with `optionPath: "groupBy"` and the candidates.
+- `editRegression`, `editRegressionLine` and `editRegressionBand` with nothing to change return the chart as it is after checking their target, as the other editors do.
+- **No leftover regression color scale.** The scale a regression made for its groups is removed once nothing reads it; lines grouped by the points' color field share the points' palette, whichever was set first.
+
 - Every complete-plot action records its request on the plot it creates (`materializationConfigs.plots`). The plot editors (`editBoxPlot`, `editViolinPlot`, `editDensity`, `editEndpointPlot` and the others) and a top-level `encodeX` or `encodeY` keep that record current, so a later rebuild starts from the plot as it is now.
 - `removeMark` on a recorded plot also removes the datasets the plot derived for itself and the graphics it drew on the Canvas (a gradient plot's density legend), and no longer fails with `Scale "…" has no supported consumers` on a rose, radial bar or heatmap whose Canvas adopted a measured layout.
 
@@ -160,6 +169,8 @@ This release makes a chart editable by appending one call: the call does not dep
 - An overlay through points no longer needs `orderBy`: it runs along the axis that names the points (x through a scatter), and an order that was not stated follows the plot when it is turned.
 
 ### Errors and inspection
+
+- A plot made by `createRegressionPlot` revised onto a category (`editPlot({ x: "region" })`) is refused with `reason: "regression-not-kept"`, `target` and `use: "removeRegression"` instead of `Unknown regression point target`. A `createRegression` target that cannot hold a regression is refused with `reason: "regression-source"` and says why.
 
 - A field that is a column of no data the mark reads is reported as that, with the columns there are (`reason: "field-unavailable"`, `candidates`), instead of `must contain a nominal value at row 0`.
 - `getErrorDetails(error)` adds `action` (the action you called), `reason` and, when known, `use` (the action to call instead) and `candidates`. Reasons: `duplicate-resource`, `missing-resource`, `mark-type`, `encoded-property`, `discrete-axis`, `selection-grain`, `composition`, `facet-header-space`, `guide-space`, `outside-domain`, `channel`.
