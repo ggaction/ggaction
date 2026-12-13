@@ -91,6 +91,18 @@ Regenerate the compact index with `npm run contracts:catalog`. Contract tests ve
 - Shared owner: `selectImplicitLayer` (`src/selectors/layers.js`).
 - Evidence: `test/contracts/append-only-editing.test.js`, `test/contracts/selectors.test.js`.
 
+### Request invariants
+
+- 어떤 action이었는지와 무관하게, author가 쓴 최상위 요청이 끝날 때마다 성립해야 하는 규칙은 한 곳에 등록한다:
+  `registerRequestInvariant(fn)` (`src/core/action.js`). `fn(result, { source, operation, args })`는 result를 그대로
+  돌려주거나 보완한 program을 돌려준다. 보완은 그 요청의 trace entry에 속한다. 중첩 호출과 scoped dispatch에서는 실행하지
+  않는다(안쪽 호출의 결과는 바깥 요청이 끝날 때 한 번 본다). 할 일이 없을 때 싸야 한다.
+- 한 action에만 해당하는 규칙은 `registerActionResultPolicy`, 요청을 다른 action으로 답하는 규칙은 `registerActionRoute`,
+  action 자신의 거부를 받아 대신 답하는 규칙은 `registerActionRecovery`다. 특정 action 목록을 나열해야 성립하는 규칙을
+  invariant로 쓰지 않는다.
+- 현재 invariant: plot owner highlight가 소유자의 새 구성원을 포함한다(`extendGroupHighlights`, MARK_SELECTION.md).
+- Evidence: `test/unit/actions/charts/box-highlight-carry.test.js`.
+
 ### Failure details
 
 실패한 호출은 앞의 code를 읽지 않고도 다음 호출을 쓸 수 있을 만큼 말해야 한다. `getErrorDetails(error)`의 공통 field:

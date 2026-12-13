@@ -116,7 +116,9 @@ export const reviseData = /* @__PURE__ */ stagedClosedAction(
     const source = resolveRevisedSource(this, given.source);
     const id = given.id === undefined ? nextRevisionName(this, requireDataset(this, source))
       : validateUserId(given.id, "Revision dataset id");
-    const args = { ...given, source, id };
+    // The request object itself carries a prepared update's or a native route's
+    // identity, so it is read as given; only the two names are resolved here.
+    const args = given;
     const original = requireDataset(this, source);
     if (original.source !== undefined || !Array.isArray(original.values)) {
       throw new Error(`Source "${source}" must be a materialized original dataset.`);

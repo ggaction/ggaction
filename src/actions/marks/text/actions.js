@@ -36,6 +36,7 @@ import { rematerializeLabelsBeforeHighlights } from
 import { normalizeLabelSelectionCreate } from
   "../../../grammar/markLabelSelection.js";
 import { findLayer, resolveEligibleLayer, selectImplicitLayer } from "../../../selectors/layers.js";
+import { plotLabelAnchor, plotOwner } from "../../../selectors/markOwners.js";
 import {
   applyLayeredMarkInheritance,
   assertMarkAvailable,
@@ -376,16 +377,21 @@ const createMarkLabels = /* @__PURE__ */ action(
     if (inherited === undefined) {
       throw new Error("createMarkLabels requires an eligible source mark; provide source explicitly.");
     }
-    // A box stands for a range; with no content named its labels show the
-    // median, read from and placed at the median line.
-    const box = this.markConfigs[inherited.source]?.boxPlot;
-    if (box?.materialized === true && findLayer(this, box.medianId) !== undefined &&
-        !["field", "value", "content"].some(option => Object.hasOwn(args, option))) {
-      return this.createMarkLabels({
-        ...args,
-        source: box.medianId,
-        id: args.id === undefined ? `${inherited.source}-labels` : args.id
-      });
+    // With no content named, a plot's labels are read from the mark that
+    // carries what the plot stands for: its owner, or the centre line of the
+    // range it draws. A mark the author names inside a plot is taken as named.
+    const inferredContent = !["field", "value", "content"].some(option => Object.hasOwn(args, option));
+    if (inferredContent) {
+      const plot = plotOwner(this, inherited.source);
+      const anchor = plotLabelAnchor(this, plot);
+      const named = Object.hasOwn(args, "source") && inherited.source !== plot;
+      if (anchor !== inherited.source && !named && isTextSource(findLayer(this, anchor))) {
+        return this.createMarkLabels({
+          ...args,
+          source: anchor,
+          id: args.id === undefined ? `${plot}-labels` : args.id
+        });
+      }
     }
     const id = validateUserId(args.id === undefined ? `${inherited.source}-labels` : args.id, "Text mark id");
     assertMarkAvailable(this, id);

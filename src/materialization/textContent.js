@@ -5,6 +5,8 @@ import { resolveMarkLabelValues } from "../grammar/markLabels.js";
 import { formatTextValue } from "../grammar/text.js";
 import { findLayer } from "../selectors/layers.js";
 
+const PATH_MARKS = Object.freeze(["line", "trail", "area"]);
+
 export function sourceValue(item, source, field) {
   const measure = source.mark.type === "bar" ? resolveBarChannels(source).measure
     : source.mark.type === "arc" ? "radius" : undefined;
@@ -15,6 +17,14 @@ export function sourceValue(item, source, field) {
       : item.channels[measure];
   }
   if (Object.hasOwn(item.fields, field)) return item.fields[field];
+  if (PATH_MARKS.includes(source.mark.type) && item.geometry?.end !== undefined) {
+    // A path's summarized position is read where the path ends, not from a row.
+    for (const [channel, encoding] of Object.entries(source.encoding ?? {})) {
+      if (encoding?.field === field && encoding.aggregate != null && item.geometry.end[channel] !== undefined) {
+        return item.geometry.end[channel];
+      }
+    }
+  }
   for (const [channel, encoding] of Object.entries(source.encoding ?? {})) {
     if (encoding?.field !== field || item.channels[channel] === undefined) continue;
     if (source.mark.type === "bar" && item.channels[`${channel}2`] !== undefined) {
@@ -25,7 +35,7 @@ export function sourceValue(item, source, field) {
   if (item.members.length === 1 && Object.hasOwn(item.members[0], field)) {
     return item.members[0][field];
   }
-  if (["line", "trail"].includes(source.mark.type) && item.members.length > 0) {
+  if (PATH_MARKS.includes(source.mark.type) && item.members.length > 0) {
     const endpoint = item.members.at(-1);
     if (Object.hasOwn(endpoint, field)) return endpoint[field];
   }

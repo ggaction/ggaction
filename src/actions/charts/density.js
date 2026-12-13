@@ -3,10 +3,7 @@ import { resolveDensityCreation } from "../encodings/density.js";
 import { action } from "../../core/action.js";
 import { STROKE_STYLE_PROPERTIES } from "../../grammar/strokeStyle.js";
 import { validateNonEmptyString, validateOptionObject } from "../../core/validation.js";
-import {
-  applyFacadeGuides, normalizeAppearance, normalizeCategoricalColor, normalizeCategoricalGuides,
-  omitUndefinedOptions, resolveFacadeData, resolveFacadeId, validateFacadeOptions
-} from "./shared.js";
+import { applyFacadeGuides, normalizeAppearance, normalizeCategoricalColor, normalizeCategoricalGuides, omitUndefinedOptions, resolveFacadeData, resolveFacadeId, validateFacadeOptions, seriesFromColor } from "./shared.js";
 
 const OPERATION = "createDensityPlot";
 const OPTIONS = ["id", "data", "coordinate", "field", "groupBy", "bandwidth", "extent", "steps",
@@ -18,8 +15,9 @@ const AREA_OPTIONS = [
 
 export const createDensityPlot = /* @__PURE__ */ action({
   op: OPERATION, description: "Create a baseline kernel-density area plot with optional explicit groups."
-}, function (args = {}) {
-  validateFacadeOptions(args, OPTIONS, OPERATION);
+}, function (given = {}) {
+  validateFacadeOptions(given, OPTIONS, OPERATION);
+  const args = seriesFromColor(given);
   const id = resolveFacadeId(this, args.id, { defaultId: "densityPlot", operation: OPERATION });
   const data = resolveFacadeData(this, args.data, OPERATION);
   validateNonEmptyString(args.field, `${OPERATION} field`);

@@ -208,6 +208,15 @@ export function normalizeArcCategory(value, operation) {
     ...(category.scale === undefined ? {} : { scale: omitUndefinedOptions(category.scale) }) };
 }
 
+// A colour field separates a path plot into one path per value, the way it
+// separates a line. A create action that also takes `groupBy` reads the series
+// from the colour when its author names no grouping.
+export function seriesFromColor(args) {
+  if (args.groupBy !== undefined || args.color === undefined || args.color === false || args.color === null) return args;
+  const field = typeof args.color === "string" ? args.color : args.color.field;
+  return typeof field === "string" && field.length > 0 ? { ...args, groupBy: field } : args;
+}
+
 // A measure reads the same in every chart action: `{ field, aggregate }`, the
 // way a position channel states it. An action that names the summary beside
 // the value (`summary`, `aggregate`) takes that request in its own spelling.

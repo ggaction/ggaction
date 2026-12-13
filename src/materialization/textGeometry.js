@@ -17,7 +17,7 @@ import {
   normalizeMarkLabelPlacement,
   resolveMarkLabelPlacement
 } from "../layout/labels.js";
-import { resolveMarkLabelValues } from "../grammar/markLabels.js";
+import { areaBandAxis, resolveMarkLabelValues } from "../grammar/markLabels.js";
 import { formatTextValue, resolveTextLines, resolveTextOffsetDataset, textOffsetValue } from "../grammar/text.js";
 import { normalizePositionDatum } from "../grammar/positionDatum.js";
 import { mapOrdinalPositionValues } from "../grammar/scales/index.js";
@@ -53,8 +53,33 @@ function barAnchor(program, source, item) {
       };
 }
 
+// An area's label is anchored at the end of its band, like a line's at the end
+// of the line. A band that rests on its baseline is read at its measured edge;
+// one that floats (a stacked layer, a violin, a range) at its middle.
+function areaAnchor(program, source, item) {
+  const commands = findGraphic(program.graphicSpec, item.graphicIds?.at(-1))?.object?.properties?.commands;
+  const points = Array.isArray(commands)
+    ? commands.filter(command => Number.isFinite(command.x) && Number.isFinite(command.y))
+    : [];
+  if (points.length === 0) return { x: undefined, y: undefined };
+  const band = areaBandAxis(source);
+  const along = band === "y" ? "x" : "y";
+  // The path starts where its series does, so its end is the farthest point from there.
+  const reach = point => Math.abs(point[along] - points[0][along]);
+  const end = points.reduce((far, point) => reach(point) > reach(far) ? point : far)[along];
+  const edge = points.filter(point => Math.abs(point[along] - end) < 0.5).map(point => point[band]);
+  const low = Math.min(...edge), high = Math.max(...edge);
+  const rests = source.encoding?.[`${band}2`]?.datum !== undefined && (source.layout?.mode ?? "overlay") === "overlay";
+  // The path closes along its baseline, so the last point lies on it.
+  const baseline = points.at(-1)[band];
+  const across = !rests ? (low + high) / 2
+    : Math.abs(low - baseline) > Math.abs(high - baseline) ? low : high;
+  return { [along]: end, [band]: across };
+}
+
 function sourceAnchor(program, source, item) {
   if (source.mark.type === "bar") return barAnchor(program, source, item);
+  if (source.mark.type === "area") return areaAnchor(program, source, item);
   if (source.mark.type === "rect") {
     return {
       x: item.properties.x + item.properties.width / 2,

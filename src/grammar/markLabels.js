@@ -21,9 +21,15 @@ export function validateMarkLabelNormalization(normalizeBy) {
 }
 
 // What a label shows when its author names no content: a bar or sector its
-// value, a line the series it draws, any other mark the quantity it is placed
-// by (y when both positions are quantities). A summarized position has no
-// single row to read, so it keeps the explicit-field requirement.
+// value, a path (line, area, trail) the series it draws, any other mark the
+// quantity it is placed by (y when both positions are quantities), and a cell
+// placed by two categories the quantity it is shaded by. A path with no series
+// shows the quantity at its end, summarized or not. A summarized position of
+// any other mark has no single row to read, so it keeps the explicit-field
+// requirement.
+const PATH_MARKS = Object.freeze(["line", "trail", "area"]);
+const SERIES_CHANNELS = Object.freeze(["color", "stroke", "fill", "group", "detail"]);
+
 export function defaultMarkLabelContent(source) {
   const type = source?.mark?.type;
   if (type === "bar" || type === "arc") return { content: "value" };
@@ -31,21 +37,39 @@ export function defaultMarkLabelContent(source) {
     const encoding = source?.encoding?.[channel];
     return typeof encoding?.field === "string" ? encoding : undefined;
   };
-  if (type === "line" || type === "trail") {
-    // One label per series: a position along the line is not what it stands for.
-    const series = ["color", "stroke", "group"].map(fieldOf).find(encoding => encoding !== undefined);
-    return series === undefined ? { content: "value" } : { field: series.field };
+  if (PATH_MARKS.includes(type)) {
+    // One label per series: a position along the path is not what it stands for.
+    const series = SERIES_CHANNELS.map(fieldOf).find(encoding => encoding !== undefined);
+    if (series !== undefined) return { field: series.field };
   }
-  const measures = ["y", "x"].map(fieldOf)
-    .filter(encoding => encoding?.fieldType === "quantitative" && encoding.aggregate === undefined);
-  return measures.length === 0 ? { content: "value" } : { field: measures[0].field };
+  // A path reads a summarized position where it ends; a row mark has no row to read it from.
+  const quantity = encoding => encoding?.fieldType === "quantitative" &&
+    (encoding.aggregate === undefined || PATH_MARKS.includes(type));
+  const measures = ["y", "x"].map(fieldOf).filter(quantity);
+  if (measures.length > 0) return { field: measures[0].field };
+  const shade = ["color", "fill", "size"].map(fieldOf).find(quantity);
+  return shade === undefined ? { content: "value" } : { field: shade.field };
+}
+
+// The axis an area's band is thick along: the one it has both ends of, else
+// the category it is centred on (a violin), else y (a density curve).
+export function areaBandAxis(source) {
+  const encoding = source?.encoding ?? {};
+  if (encoding.x2 !== undefined) return "x";
+  if (encoding.y2 !== undefined) return "y";
+  return ["nominal", "ordinal"].includes(encoding.x?.fieldType) && encoding.y?.fieldType === "quantitative" ? "x" : "y";
 }
 
 // Where an inferred label sits so that it does not cover its mark: above a
-// point, after the end of a line. Bars and sectors keep the centered default.
+// point, after the end of a path. Bars and sectors keep the centered default.
 export function defaultMarkLabelOffset(source) {
   const type = source?.mark?.type;
   if (type === "line" || type === "trail") return { align: "left", dx: 6 };
+  // An area ends where its independent axis does: to the right of a band
+  // drawn along x, above one drawn along y.
+  if (type === "area") {
+    return areaBandAxis(source) === "y" ? { align: "left", dx: 6 } : { align: "center", baseline: "bottom", dy: -6 };
+  }
   if (type === "point") return { baseline: "bottom", dy: -6 };
   // A rule is a thin line at its quantity; its label is anchored at the end
   // of the line and continues it: after a level line, under an upright one.

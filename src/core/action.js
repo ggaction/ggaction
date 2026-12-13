@@ -99,6 +99,16 @@ export function registerActionResultPolicy(operation, policy) {
   resultPolicies.set(operation, policy);
 }
 
+// A rule that holds after every request an author writes, whichever action it
+// was. It sees the result and the program the request started from, and
+// returns the result or a completed one; what it adds belongs to the request's
+// trace entry. Registered once per rule; each must be cheap when it has nothing to do.
+const requestInvariants = [];
+export function registerRequestInvariant(invariant) {
+  if (typeof invariant !== "function") throw new TypeError("A request invariant must be a function.");
+  if (!requestInvariants.includes(invariant)) requestInvariants.push(invariant);
+}
+
 // A rule a domain applies to a top-level request of one named action before
 // its implementation runs: it may answer the request by other actions, which
 // then run as this action's children, or return undefined to let it proceed.
@@ -409,6 +419,15 @@ function defineAction(metadata, implementation, stages) {
             result = policy(result, { source: self, operation: ownedMetadata.op, args });
             if (!(result instanceof self.constructor)) {
               throw new TypeError(`${ownedMetadata.op} result policy must return a ChartProgram.`);
+            }
+          }
+
+          if (!dispatch && self.actionStack.length === 0) {
+            for (const invariant of requestInvariants) {
+              result = invariant(result, { source: self, operation: ownedMetadata.op, args });
+              if (!(result instanceof self.constructor)) {
+                throw new TypeError(`A request invariant must return a ChartProgram (after ${ownedMetadata.op}).`);
+              }
             }
           }
 

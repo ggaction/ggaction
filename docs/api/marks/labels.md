@@ -36,13 +36,32 @@ Use `source` to choose explicitly. The default ID is `<source>-labels`; addition
 label layers on the same source require explicit IDs. Each label uses the source's
 final visual item, so aggregated marks do not get duplicate labels for input rows.
 
-Omitting `field`, `value`, and `content` selects `content: "value"` for a supported
-Bar or Arc. Use `content: "category"` or `"share"` for other semantic content, `field`
-for raw/common fields, or `value` for a constant. These choices are exclusive.
-Point, Line, Rule, and Rect labels require a field or constant. A Line source
-creates one label at the final coordinate of each series and reads explicit fields
-from that final ordered row. Format defaults to
-`"auto"`; shares need an explicit percent format to display percentages.
+`createMarkLabels()` with no `field`, `value`, or `content` works on every plot.
+The label shows what the mark is there to show:
+
+| Source | Default label |
+| --- | --- |
+| Bar, Arc | `content: "value"`, the drawn quantity |
+| Line, Trail, Area with a series | the series name, at the end of each series |
+| Line, Trail, Area without a series | the plotted quantity where the path ends |
+| Point, Rule, Tick | the plotted quantity (`y`, else `x`) |
+| Rect (heatmap cell) | the quantity the cell is shaded by |
+
+A plot that draws a range around a centre line (box, gradient, raincloud) is labelled
+at that line, so the labels read the medians. A plot whose other marks sit beside its
+owner (a regression line over points) is labelled at the owner. Name `source` to label
+another member of the plot instead.
+
+Use `content: "category"` or `"share"` for other semantic content, `field` for a field
+of the source, or `value` for a constant. These choices are exclusive. A path source
+creates one label at the final coordinate of each series. A field the path summarizes
+(`y: { field, aggregate }`) reads the summary at that end; any other field reads the
+final ordered row. An Area label sits at the measured edge of an overlaid band and in
+the middle of a stacked or ranged one.
+
+Format defaults to `"auto"`: a number prints as written when that is short and
+otherwise keeps four significant digits (`24.33`, not `24.333333333333332`). Shares
+need an explicit percent format to display percentages.
 
 Text is centered horizontally and vertically at the existing source anchor. Use
 `baseline: "bottom", dy: -4` to place labels above an endpoint, or other ordinary

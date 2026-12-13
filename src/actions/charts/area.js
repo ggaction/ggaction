@@ -7,18 +7,15 @@ import { action } from "../../core/action.js";
 import { STROKE_STYLE_PROPERTIES } from "../../grammar/strokeStyle.js";
 import { normalizeGroupFields } from "../../grammar/pathSeries.js";
 import { normalizeAreaBound, validateAreaEndpointPair } from "../../grammar/areaEndpoints.js";
-import {
-  applyFacadeGuides, normalizeAppearance, normalizeCategoricalColor, normalizeCategoricalGuides,
-  normalizeFieldEncoding, omitUndefinedOptions, positionArgs, resolveFacadeData, resolveFacadeId,
-  validateFacadeOptions
-} from "./shared.js";
+import { applyFacadeGuides, normalizeAppearance, normalizeCategoricalColor, normalizeCategoricalGuides, normalizeFieldEncoding, omitUndefinedOptions, positionArgs, resolveFacadeData, resolveFacadeId, validateFacadeOptions, seriesFromColor } from "./shared.js";
 
 const OPERATION = "createAreaPlot";
 const OPTIONS = ["id", "data", "coordinate", "x", "y", "valueChannel", "baseline", "groupBy", "layout", "missing", "color", "area", "guides"];
 
-export const createAreaPlot = /* @__PURE__ */ action({ op: OPERATION, description: "Create a simple, ranged, or stacked Cartesian area plot." }, function (args = {}) {
-  validateFacadeOptions(args, OPTIONS, OPERATION);
-  for (const [key, value] of Object.entries(args)) if (value === null) throw new TypeError(`${OPERATION} ${key} cannot be null.`);
+export const createAreaPlot = /* @__PURE__ */ action({ op: OPERATION, description: "Create a simple, ranged, or stacked Cartesian area plot." }, function (given = {}) {
+  validateFacadeOptions(given, OPTIONS, OPERATION);
+  for (const [key, value] of Object.entries(given)) if (value === null) throw new TypeError(`${OPERATION} ${key} cannot be null.`);
+  const args = seriesFromColor(given);
   const id = resolveFacadeId(this, args.id, { defaultId: "areaPlot", operation: OPERATION });
   const data = resolveFacadeData(this, args.data, OPERATION);
   const valueChannel = args.valueChannel ?? "y";

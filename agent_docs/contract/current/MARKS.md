@@ -1116,19 +1116,36 @@ Horizontal Cartesian lines transpose the same series derivation when X is quanti
 - The omitted ID is `<source>-labels`; an existing semantic or graphical resource at that ID is an error. Use an explicit
   ID for an additional label layer on the same source. Different sources have independent default label IDs.
 - `field`, `value`, and `content` are mutually exclusive with the same semantics, supported marks, formatting and validation
-  as `encodeText`. Omitting all three infers what the source stands for, so the same call works whatever mark an earlier
-  step made (shared `defaultMarkLabelContent`): a Bar or Arc shows `content: "value"`; a Line or Trail shows its series
-  field (`color`, then `stroke`, then `group`); any other source shows its unaggregated quantitative position field (`y`
-  when both positions are quantitative). A box-plot owner shows its median: the labels read from and are anchored at
-  the plot's median Rule (`source` becomes that member, the default ID stays `<owner>-labels`), beside a level median
-  line and under an upright one, and they follow the plot through `filterMarks` and `editBoxPlot`. A source with none
-  of these — a summarized position, a ranged Bar that is not a box, a Line without a series field, a violin's area —
-  still requires an explicit field or constant, and the error says so.
+  as `encodeText`. Omitting all three infers what the source stands for, so the same call works whatever plot an earlier
+  step made (shared `defaultMarkLabelContent`): a Bar or Arc shows `content: "value"`; a path (Line, Trail, Area) shows its
+  series field (`color`, then `stroke`, `fill`, `group`, `detail`) and, with no series, the quantitative position at its
+  end, summarized or not; any other source shows its unaggregated quantitative position field (`y` when both positions
+  are quantitative), and a mark placed by two categories shows the quantitative field it is shaded or sized by.
+- With no content named, a plot's labels are read from the mark that carries what the plot stands for (shared
+  `plotLabelAnchor`). The plot is the inferred source's owner chain (`ownedChildren`). A plot that draws a range per
+  category — a mark with a field at both ends of one axis, such as a box, a gradient band or the summary inside a
+  raincloud — is labelled at its centre: the one Point or Rule among its marks that draws a single quantity on the same
+  data and is not an end of any range (a box's median, a gradient's centre). Every other plot is labelled at its owner
+  (a regression plot at its points, whichever member is current). `source` becomes that mark and the default ID is
+  `<owner>-labels`; the labels follow the plot through `filterMarks` and its editor. A `source` that names a member
+  inside a plot is taken as named, and naming `field`, `value` or `content` keeps the named or inferred source.
+  No kind is listed: the rule reads ownership and encodings only.
+- An Area is a label source with the Line's grain: one label per final series item. Its anchor is the end of its band
+  along the independent axis (shared `areaBandAxis`): on the measured edge when the band rests on its baseline
+  (`<axis>2` is a datum and the layout is overlay), at the middle of the end when it floats (a stacked layer, a range,
+  a violin). An explicit field reads the final ordered member row, as for a Line.
+- A path's summarized position (`aggregate` on the Line's measure) is read where the path ends: the series item carries
+  the last drawn point (`geometry.end`) and `field` returns that value, not a member row's.
+  A row mark with a summarized position, or a source with no quantity at all, still requires an explicit field or
+  constant, and the error says so.
   `format` defaults to `"auto"`, including fractional shares; specify `".0%"` or another percent token for percentages.
+  With `"auto"` a number prints as written when its decimal expansion is short (up to three fractional digits:
+  `1234.56`, `0.125`); a longer expansion (a mean, a ratio, floating-point noise) keeps four significant digits and never
+  fewer than two decimals (`24.333…` → `24.33`, `0.1 + 0.2` → `0.3`). Strings and integers are unchanged.
 - Appearance defaults to centered/middle text at the source's existing final-item anchor. When the content was inferred
-  for a Point, Line or Trail and the author gave none of `align`, `baseline`, `dx`, `dy` or `placement`, the label is placed
+  for a Point, Line, Trail or Area and the author gave none of `align`, `baseline`, `dx`, `dy` or `placement`, the label is placed
   clear of its mark instead (shared `defaultMarkLabelOffset`): above a Point (`baseline: "bottom"`, `dy: -6`), after the
-  end of a Line or Trail (`align: "left"`, `dx: 6`). An explicit `field` keeps the centered default. Other appearance defaults and
+  end of a Line, a Trail or an Area drawn along x (`align: "left"`, `dx: 6`), above an Area drawn along y. An explicit `field` keeps the centered default. Other appearance defaults and
   source-fill contrast use `createTextMark`. Semantic placement is opt-in; when omitted, no sign-dependent offset is inferred.
   An outside semantic placement uses the ordinary text fill unless the author supplied an explicit fill, while inside and
   center Arc/Rect labels retain source-fill contrast. Explicit appearance overrides the facade defaults.
@@ -1178,11 +1195,13 @@ Horizontal Cartesian lines transpose the same series derivation when X is quanti
 
 ### Value coverage — `createMarkLabels`
 
-- ✅ Covered: shortest call, source-owned IDs, explicit/inferred Point/Bar/Line/Rule/Rect/Arc sources, all text content branches, appearance overrides,
+- ✅ Covered: shortest call on every complete-plot kind, source-owned IDs, explicit/inferred Point/Bar/Line/Area/Rule/Rect/Arc sources,
+  range plots labelled at their centre, summarized paths, readable automatic numbers, all text content branches, appearance overrides,
   incomplete source completion, optional layout and lower edits, resize/filter replay, source removal, nested trace,
   inline/named/all membership, rank ties and source order, empty matches, complete-source share denominators, selection edit/removal dependencies,
   invalid-state atomicity, literal primitive/public graphics and Canvas/PNG equality, public types and installed package/browser discovery.
-- Evidence: `test/unit/actions/marks/mark-labels.test.js`, `test/contracts/mark-label-content.test.js`,
+- Evidence: `test/unit/actions/marks/mark-labels.test.js`, `test/unit/actions/marks/mark-label-defaults.test.js`,
+  `test/contracts/mark-label-content.test.js`,
   `test/contracts/selected-labels.test.js`, `test/contracts/semantic-label-anchors.test.js`,
   `test/contracts/text-content-types.test.js`, `scripts/package-consumer.js`,
   `test/browser/package-consumer.browser.js`.

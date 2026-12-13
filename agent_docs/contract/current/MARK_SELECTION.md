@@ -414,6 +414,13 @@ type MarkSelector =
   override to every attached rect. Assignment intent is stored in `materializationConfigs.highlights`; reapplying the
   same selection immutably replaces it. Every owning mark rematerializer rebuilds base children, resolves selected keys once,
   then passes the same key snapshot to highlight, dimming and ordering children.
+- Plot owner highlight: target이 다른 mark를 소유하면(상자 그림의 수염·중앙선·이상치 등) `highlightTargets`의 모든 구성원에
+  같은 요청을 적용하고, 소유자 highlight에 `groupSelection`과 원래 요청(`groupRequest`: id·target·select·selection을 뺀 옵션)을
+  기록한다. 이후 어떤 action이든 소유자가 **요청 당시 없던** 구성원을 얻으면(예: `editBoxPlot({ outliers: true })`, 수염 방식 변경으로
+  다시 만들어진 이상치) 그 구성원이 같은 요청으로 합류한다(`extendGroupHighlights`, core의 request invariant로 최상위 요청마다 한 번 실행).
+  요청 당시 이미 있던 구성원은 다시 건드리지 않으므로 author가 `removeMarkHighlight`로 푼 구성원은 풀린 채로 남는다.
+  결과: "강조 → plot 편집"과 "plot 편집 → 강조"가 같은 그림을 만든다.
+- Box median span은 소유 상자와 **row로** 짝을 맞춘다. `bringToFront`가 상자의 그리기 순서를 바꿔도 중앙선이 다른 상자에 붙지 않는다.
 - When a categorical selection exactly includes or excludes whole groups matching the target legend field, legend symbols
   reflect selected appearance and complement opacity. Legend labels remain unchanged. Partial/non-corresponding selections
   leave the legend untouched.
@@ -437,6 +444,9 @@ type MarkSelector =
   - ✅ Covered: approved maximum-`y2` item/stack primitive-public pairs and Canvas rematerialization.
 - Complement and ordering
   - ✅ Covered: disabled/default/explicit dimming, selected-last order, disabled front placement and empty-selection no-op.
+- Plot owner highlight through revisions
+  - ✅ Covered: box plot에서 측정값 변경(전용 편집기와 `editPlot` 역할어), 수염 방식 왕복, 수염 계수, 이상치 끄고 켜기 각각에 대해
+    "강조 후 편집"과 "편집 후 강조"의 SVG가 같다. Evidence: `test/unit/actions/charts/box-highlight-carry.test.js`.
 - Persistence and visual equality
   - ✅ Covered: Canvas resize and filtered cardinality rematerialization; approved primitive/public semantic,
     graphic, renderer-call and same-run pixel equality.

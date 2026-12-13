@@ -294,6 +294,22 @@ const rematerializeRuleMark = /* @__PURE__ */ action(
     const y1 = [];
     const x2 = [];
     const y2 = [];
+    // A box span follows the box drawn for the same row. The boxes are paired
+    // by the row they read, not by draw order: a highlight on the owner draws
+    // its selection last.
+    let boxes;
+    const boxOf = index => {
+      if (boxes === undefined) {
+        boxes = new Map();
+        const graphics = new Map((resolved.graphicSpec.objects[boxSpan]?.items ?? []).map(item => [item.id, item]));
+        for (const item of resolveMarkItems(resolved, boxSpan, "item")) {
+          for (const row of item.rows) {
+            if (row.data === layer.data) boxes.set(row.index, graphics.get(item.graphicIds[0]));
+          }
+        }
+      }
+      return boxes.get(index);
+    };
     for (let index = 0; index < derived.length; index += 1) {
       let startX;
       let startY;
@@ -317,7 +333,7 @@ const rematerializeRuleMark = /* @__PURE__ */ action(
         startY = endY = mapped.y[index];
       } else if (mode === "box-span") {
         const owner = resolved.graphicSpec.objects[boxSpan];
-        const item = owner?.items?.[index];
+        const item = boxOf(index) ?? owner?.items?.[index];
         const box = readRectItemGeometry({
           type: item?.type ?? owner?.type,
           properties: item?.properties

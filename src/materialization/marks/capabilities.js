@@ -178,6 +178,7 @@ const TEXT_SOURCE_CAPABILITIES = Object.freeze({
   trail: (_program, layer) => layer.trail !== undefined && (hasCartesianPositionScales(layer) || hasPolarPositionScales(layer)),
   point: canMaterializePoint,
   line: canMaterializeLine,
+  area: canMaterializeArea,
   bar: canMaterializeBar,
   rule: canMaterializeRule,
   rect: (program, layer) => canMaterializeRect(program, layer) ||

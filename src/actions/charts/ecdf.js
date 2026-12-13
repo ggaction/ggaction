@@ -10,17 +10,7 @@ import { resolveConfiguredOwner } from "../../selectors/layers.js";
 import { validateNonEmptyString, validateOptionObject } from "../../core/validation.js";
 import { normalizeGroupFields } from "../../grammar/pathSeries.js";
 import { STROKE_STYLE_PROPERTIES } from "../../grammar/strokeStyle.js";
-import {
-  applyFacadeGuides,
-  retainFacadeAxisPresence,
-  normalizeAppearance,
-  normalizeCategoricalColor,
-  normalizeGuides,
-  resolveFacadeData,
-  resolveFacadeId,
-  targetArgs,
-  validateFacadeOptions
-} from "./shared.js";
+import { applyFacadeGuides, retainFacadeAxisPresence, normalizeAppearance, normalizeCategoricalColor, normalizeGuides, resolveFacadeData, resolveFacadeId, targetArgs, validateFacadeOptions, seriesFromColor } from "./shared.js";
 
 const OPTIONS = Object.freeze([
   "id", "data", "coordinate", "field", "groupBy", "weight", "missing",
@@ -83,9 +73,10 @@ export const createECDFPlot = /* @__PURE__ */ action(
     op: "createECDFPlot",
     description: "Create a right-continuous empirical cumulative distribution plot."
   },
-  function (args = {}) {
+  function (given = {}) {
     const operation = "createECDFPlot";
-    validateFacadeOptions(args, OPTIONS, operation);
+    validateFacadeOptions(given, OPTIONS, operation);
+    const args = seriesFromColor(given);
     const id = resolveFacadeId(this, args.id, { defaultId: "ecdfPlot", operation });
     const source = resolveFacadeData(this, args.data, operation);
     validateNonEmptyString(args.field, `${operation} field`);
@@ -178,6 +169,7 @@ export const editECDFPlot = /* @__PURE__ */ action(
       else if (key === "color" && args[key] === false) delete revised.color;
       else revised[key] = args[key];
     }
+    Object.assign(revised, seriesFromColor(revised));
     const scales = Object.fromEntries(["x", "y"].map(channel => [channel, owner.encoding[channel].scale]));
     const detached = detachOwnerIntent(this, owner.id);
     assertFacadeBindingFrame(previewMarkRemovalFrame(detached.program, owner.id), { id: owner.id, data: current.data,

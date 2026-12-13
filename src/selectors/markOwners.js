@@ -55,3 +55,43 @@ export function ownership(program) {
   return ownerByChild;
 }
 
+
+/** The mark that owns the plot `id` is part of: `id` itself when nothing owns it. */
+export function plotOwner(program, id) {
+  const owners = ownership(program);
+  const seen = new Set();
+  let root = id;
+  while (owners.has(root) && !seen.has(root)) { seen.add(root); root = owners.get(root); }
+  return root;
+}
+
+// The axis a mark draws a range along: the one it has a field at both ends of.
+function rangeAxis(layer) {
+  const axes = ["x", "y"].filter(axis =>
+    typeof layer.encoding?.[axis]?.field === "string" && typeof layer.encoding?.[`${axis}2`]?.field === "string");
+  return axes.length === 1 ? axes[0] : undefined;
+}
+
+/**
+ * The mark a plot's labels are read from when their author names neither a
+ * mark nor a content. A plot that draws a range per category (a box, a
+ * gradient band, the summary inside a raincloud) stands for the quantity at
+ * its centre: the one point or rule among its marks that draws a single
+ * quantity on the same data and is not an end of any range. Every other plot
+ * is labelled at the mark that owns it.
+ */
+export function plotLabelAnchor(program, id) {
+  const root = plotOwner(program, id);
+  const members = ownedClosure(program, root)
+    .map(member => program.semanticSpec.layers.find(layer => layer.id === member))
+    .filter(layer => layer !== undefined && layer.mark?.type !== "text");
+  const ranges = members.filter(layer => rangeAxis(layer) !== undefined);
+  if (ranges.length === 0) return root;
+  const axis = rangeAxis(ranges[0]);
+  const ends = new Set(ranges.flatMap(layer => [layer.encoding[axis]?.field, layer.encoding[`${axis}2`]?.field]));
+  const data = new Set(ranges.map(layer => layer.data));
+  const centres = members.filter(layer =>
+    ["rule", "point"].includes(layer.mark?.type) && data.has(layer.data) && rangeAxis(layer) === undefined &&
+    typeof layer.encoding?.[axis]?.field === "string" && !ends.has(layer.encoding[axis].field));
+  return centres.length === 1 ? centres[0].id : root;
+}

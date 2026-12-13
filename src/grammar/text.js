@@ -122,11 +122,24 @@ export function validateTextFormat(format) {
   return validateValueFormat(format, "Text format");
 }
 
+// A number with no format prints the way it was written when that is short
+// (1234.56, 0.125). A long expansion (a mean, a ratio, floating-point noise)
+// keeps four significant digits and never fewer than two decimals.
+function readableNumber(value) {
+  const text = String(value);
+  if (!Number.isFinite(value) || Number.isInteger(value)) return text;
+  const written = text.includes("e") ? Infinity : text.split(".")[1].length;
+  if (written <= 3) return text;
+  const magnitude = Math.floor(Math.log10(Math.abs(value)));
+  const decimals = Math.min(Math.max(2, 3 - magnitude), 12);
+  return String(Number(value.toFixed(decimals)));
+}
+
 export function formatTextValue(value, format = "auto") {
   const resolved = validateTextFormat(format);
   if (value === undefined || value === null) return undefined;
   if (resolved === "auto") {
-    const text = String(value);
+    const text = typeof value === "number" ? readableNumber(value) : String(value);
     return text.length === 0 ? undefined : text;
   }
   return formatValue(value, {

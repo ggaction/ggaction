@@ -50,7 +50,7 @@ violin, ECDF, or pie chart unless the note says otherwise.
 | Color by a field | `encodeColor({ field })` |
 | Change opacity | `encodeOpacity({ value })` |
 | Order categories | `orderCategories({ by: { field, aggregate }, direction })` |
-| Add data labels | `createMarkLabels()` (a box plot labels its medians; not violin) |
+| Add data labels | `createMarkLabels()` (any plot; a box, gradient or raincloud plot labels its centre line) |
 | Add a reference line | `createReferenceLine({ y })` or `({ x })` |
 | Add a note | `createAnnotation({ text, space: "screen", x, y })` |
 | Move or create the legend | `editLegend({ position })` |

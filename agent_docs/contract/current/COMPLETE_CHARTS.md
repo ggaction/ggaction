@@ -34,7 +34,8 @@ Cartesian point/line/area/tick/Rule style objects that forward ordinary mark app
 - Probability scale domain은 정확히 `[0,1]`이다. Value scale은 유효 support extent를 사용하고 zero를
   강제로 포함하지 않는다.
 - `groupBy`는 통계 grain과 path identity를 함께 정한다. Field color는 그 grain에 포함된 categorical
-  field만 허용하므로 appearance가 분모를 암묵적으로 바꾸지 않는다.
+  field만 허용하므로 appearance가 분모를 암묵적으로 바꾸지 않는다. `groupBy`를 생략하고 field color만 주면
+  그 field가 series다([path series from color](#path-series-from-color)).
 - `labels:{}`는 ordinary `createMarkLabels`로 각 Line series의 마지막 endpoint를 표시한다. 일반 Line도
   source-owned label의 final-series anchor를 지원하므로 Canvas/scale/data rematerialization을 공유한다.
 - Effects: `createECDFData → createLineMark(curve:"step-after") → encodeX/Y → encodeGroup? → encodeColor? →
@@ -220,6 +221,19 @@ Decisions authored after construction follow "Authored state through owner rebui
 - ✅ Covered: source/field/group/weight/missing/output revision, label and denominator convergence, derived-data
   release, target inference, nested trace and atomic invalid failure.
 - Evidence: `test/unit/actions/charts/ecdf-facade.test.js`.
+
+## Path series from color
+
+Path를 그리는 create action은 색 field 하나로 series를 나눈다. Line은 `color`만으로 series가 되고, `groupBy`도 받는
+action(`createAreaPlot`, `createDensityPlot`, `createECDFPlot`, `editECDFPlot`)은 `groupBy`가 생략되고 `color`가 field를
+가리키면 그 field를 `groupBy`로 읽는다(shared `seriesFromColor`). 작성자가 `groupBy`를 준 경우는 그대로이고, 그때
+color field가 grain에 없으면 각 action의 기존 오류가 난다. `groupBy`만 주고 `color`를 생략하면 색 없는 series다.
+
+- Implemented: `createAreaPlot({ x, y, color })`, `createDensityPlot({ field, color })`, `createECDFPlot({ field, color })`,
+  `editECDFPlot({ color })`가 값마다 path 하나를 그린다.
+- Proposed (NOT IMPLEMENTED): 여러 field의 `groupBy`를 color 하나에서 추론하는 것.
+- ✅ Covered: 네 action과 Line의 같은 요청, 명시한 `groupBy` 보존.
+- Evidence: `test/unit/actions/marks/mark-label-defaults.test.js`, `test/unit/actions/charts/density-plot.test.js`.
 
 ## Measure vocabulary
 
@@ -803,6 +817,7 @@ Default id는 `piePlot`, lifecycle은 Aggregate create-only다.
 Default id는 `densityPlot`, lifecycle은 Aggregate create-only다.
 
 - Field는 필수 quantitative source field다. GroupBy 생략/false는 ungrouped, string은 explicit group이다.
+  `groupBy`를 생략하고 field color만 주면 그 field가 group이다([path series from color](#path-series-from-color)).
   새 Area에 resolved data를 명시하며 다른 mark의 group/position을 상속하지 않는다.
 - 기존 kernel vocabulary, gaussian default, bandwidth/extent auto, steps 100, unit normalization을 유지한다.
   유효 numeric rows만 사용한다. Constant/singleton은 explicit positive bandwidth와 increasing extent로 작성한다.

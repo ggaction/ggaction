@@ -28,7 +28,8 @@ const invalid = [
   {}, { field: "" }, { field: "missing" }, { field: "value", source: "source" },
   { field: "value", placement: { type: "baseline" } }, { field: "value", x: "value" },
   { field: "value", groupBy: [] }, { field: "value", groupBy: "missing" },
-  { field: "value", color: false }, { field: "value", color: "group" },
+  // A colour field with no grouping is not here: it names the series (mark-label-defaults.test.js).
+  { field: "value", color: false },
   { field: "value", groupBy: "group", color: "value" },
   { field: "value", groupBy: "group", color: { field: "group", fieldType: "quantitative" } },
   { field: "value", groupBy: "group", color: { field: "group", layout: "stack" } },

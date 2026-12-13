@@ -751,6 +751,63 @@ function highlightSingle(args = {}) {
       : next;
   }
 
+// The owner's selection as rows of its original data: what a member drawn at
+// another grain can select by.
+function groupSelectionSource(program, primaryTarget, select) {
+  const primary = resolveMarkSelection(program, primaryTarget, select);
+  const selected = new Set(primary.keys);
+  const rows = primary.items.filter(item => selected.has(item.key)).flatMap(item => item.rows);
+  // Follow the explicit primary owner ancestry; dataset array order has no meaning.
+  let source = requireDataset(program, findLayer(program, primaryTarget).data);
+  while (source.source !== undefined) source = requireDataset(program, source.source);
+  return { source, select: source
+    ? { rows: { data: source.id, indices: [...new Set(rows.filter(ref => ref.data === source.id).map(ref => ref.index))] } }
+    : select };
+}
+
+function highlightGroupMember(next, origin, args, baseId, primaryTarget, target, group) {
+  const local = { ...args, id: target === primaryTarget ? baseId : `${baseId}-${target}`, target,
+    select: target === primaryTarget ? args.select : group.select };
+  if (target !== primaryTarget && args.select.field && !['min', 'max'].includes(args.select.op)) {
+    try { resolveMarkSelection(origin, target, args.select); local.select = args.select; } catch { /* Keep the owner's source-row selection for mixed-grain components. */ }
+  }
+  // Common color/opacity propagate; shape and area are component-specific.
+  const type = findLayer(origin, target).mark.type;
+  if (type !== 'point') { delete local.size; delete local.shape; }
+  if (!['line', 'rule', 'tick'].includes(type)) delete local.strokeDash;
+  if (type === 'bar') delete local.offset;
+  if (target !== primaryTarget && ['line', 'rule', 'tick'].includes(type) && local.fill) { local.color = local.fill; delete local.fill; }
+  next = highlightSingle.call(next, local);
+  if (target !== primaryTarget && group.source) next = linkSelectionOwner(next, local.id, baseId);
+  return next._withHighlightConfig(local.id, { ...next.materializationConfigs.highlights[local.id], groupSelection: baseId });
+}
+
+/**
+ * A highlight made on a plot's owner covers what the owner owns. A member the
+ * owner gains afterwards (a box plot's outliers turned back on) joins it with
+ * the owner's request; a member the author released stays released, because
+ * only marks that did not exist before the request are considered.
+ */
+export function extendGroupHighlights(result, { source }) {
+  const highlights = result.materializationConfigs.highlights;
+  if (highlights === undefined) return result;
+  let next = result;
+  for (const [id, config] of Object.entries(highlights)) {
+    if (config.groupSelection !== id || config.groupRequest === undefined) continue;
+    const gained = highlightTargets(result, config.target).slice(1).filter(target =>
+      findLayer(source, target) === undefined &&
+      next.materializationConfigs.highlights?.[`${id}-${target}`] === undefined &&
+      next.materializationConfigs.selections?.[`${id}-${target}`] === undefined &&
+      findSelectionPolicy(findLayer(result, target)?.mark?.type) !== undefined);
+    if (gained.length === 0) continue;
+    const select = resolveStoredSelection(next, id).selector;
+    const args = { ...config.groupRequest, id, target: config.target, select };
+    const group = groupSelectionSource(next, config.target, select);
+    for (const target of gained) next = highlightGroupMember(next, next, args, id, config.target, target, group);
+  }
+  return next;
+}
+
 export const highlightMarks = /* @__PURE__ */ closedAction(
   { op: "highlightMarks", description: "Select and emphasize final visual mark items." }, HIGHLIGHT_OPTIONS,
   function (args = {}) {
@@ -764,33 +821,13 @@ export const highlightMarks = /* @__PURE__ */ closedAction(
     }
     const targets = args.target === undefined ? [] : highlightTargets(this, args.target);
     if (targets.length <= 1 || args.select === undefined) return highlightSingle.call(this, { ...args, ...(targets[0] ? { target: targets[0] } : {}) });
-    const primary = resolveMarkSelection(this, targets[0], args.select);
-    const selected = new Set(primary.keys);
-    const rows = primary.items.filter(item => selected.has(item.key)).flatMap(item => item.rows);
-    // Follow the explicit primary owner ancestry; dataset array order has no meaning.
-    let source = requireDataset(this, findLayer(this, targets[0]).data);
-    while (source.source !== undefined) source = requireDataset(this, source.source);
-    const select = source ? { rows: { data: source.id, indices: [...new Set(rows.filter(ref => ref.data === source.id).map(ref => ref.index))] } } : args.select;
+    const group = groupSelectionSource(this, targets[0], args.select);
     const baseId = args.id ?? resolveSelectionCreationId(this, undefined, targets[0]);
     let next = this;
-    for (const target of targets) {
-      const local = { ...args, id: target === targets[0] ? baseId : `${baseId}-${target}`, target,
-        select: target === targets[0] ? args.select : select };
-      if (target !== targets[0] && args.select.field && !['min', 'max'].includes(args.select.op)) {
-        try { resolveMarkSelection(this, target, args.select); local.select = args.select; } catch { /* Keep the owner's source-row selection for mixed-grain components. */ }
-      }
-      // Common color/opacity propagate; shape and area are component-specific.
-      const type = findLayer(this, target).mark.type;
-      if (type !== 'point') { delete local.size; delete local.shape; }
-      if (!['line', 'rule', 'tick'].includes(type)) delete local.strokeDash;
-      if (type === 'bar') delete local.offset;
-      if (target !== targets[0] && ['line', 'rule', 'tick'].includes(type) && local.fill) { local.color = local.fill; delete local.fill; }
-      next = highlightSingle.call(next, local);
-      if (target !== targets[0] && source) {
-        next = linkSelectionOwner(next, local.id, baseId);
-      }
-      next = next._withHighlightConfig(local.id, { ...next.materializationConfigs.highlights[local.id], groupSelection: baseId });
-    }
+    for (const target of targets) next = highlightGroupMember(next, this, args, baseId, targets[0], target, group);
+    // The request is kept on the owner's highlight: a member the owner gains later joins it.
+    const { id: _id, target: _target, select: _select, selection: _selection, ...request } = args;
+    next = next._withHighlightConfig(baseId, { ...next.materializationConfigs.highlights[baseId], groupRequest: request });
     return next._withContext({ currentSelection: baseId });
   }
 );

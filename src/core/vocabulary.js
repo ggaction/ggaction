@@ -1,4 +1,4 @@
-export const TEXT_SOURCE_MARK_TYPES = Object.freeze(["point", "bar", "line", "rule", "rect", "arc", "geo", "trail"]);
+export const TEXT_SOURCE_MARK_TYPES = Object.freeze(["point", "bar", "line", "area", "rule", "rect", "arc", "geo", "trail"]);
 export const GRAPH_LAYOUT_METHODS = Object.freeze(["fixed", "circular", "force"]);
 
 export const MARK_TYPES = Object.freeze([
