@@ -217,6 +217,7 @@ interface ChartProgramActions {
   editCompositionLayout(options: EditCompositionLayoutOptions): ChartProgram;
   replaceCompositionChild(options: ReplaceCompositionChildOptions): ChartProgram;
   facet(options: FacetOptions): ChartProgram;
+  removeFacet(options?: RemoveFacetOptions): ChartProgram;
   editFacetHeaders(options: EditFacetHeadersOptions): ChartProgram;
   editSemantic(options: EditSemanticOptions): ChartProgram;
   createGraphics(options: { id: string; type: GraphicType; length?: number; parent?: string; before?: string; after?: string; }): ChartProgram;
@@ -448,15 +449,22 @@ scale policies can be `"shared"` or `"independent"` by supported role, including
 Polar `theta`/public `r` and all `parallelDimensions`. Layered regression data,
 statistical descendants, data-bound Cartesian text, attached labels, and references
 recompute per cell. Text needs x/y scales and a text encoding.
+The unit's Canvas size is the size of the whole figure: the cells share it after
+gaps, padding, headers, legends and titles, and later edits keep that size. An
+exact `plot` size, or a Canvas size said to the facet source
+(`target: { childPath: [], facetSource: true }`), states each cell instead.
+A `facet`, `facetGrid` or `repeatCharts` call on a facet revises it: the new
+request decides the partition and the other decisions are kept.
 `guides: { axes: "outer" }` keeps axes only on occupied outer cells, while
 `guides: { legend: "shared" }` promotes one compatible parent-owned legend at
 the child legend's configured `left`, `right`, `top`, or `bottom` edge. Top and
 bottom promotion also preserves the child legend's horizontal alignment;
-author those options with `createLegend` before calling `facet`. Promoted outside
+author those options on the unit, or edit the parent legend with `editLegend`
+after `facet`. Promoted outside
 legends use the existing recipe offset from the combined panel plots. Omitted
 offsets clear retained axis and header text; explicit colliding offsets reject.
-Child Canvas dimensions and margins remain intact, and the inferred parent
-Canvas contains the child snapshots and the complete legend bounds.
+Child margins remain intact. The legend's room comes out of the figure's size,
+and the parent Canvas grows only on a side where the cells cannot give it.
 A `guides.legend` object declares a native parent legend against the final child-plot
 union using ordinary `LegendOptions` defaults. Existing whole/focused/block legend
 editors and removal accept that facet, grid or repeat parent. Declare an absent
@@ -485,8 +493,8 @@ layout, and precedence as `editFacetHeaders`; authored styles survive themes
 and source replay. Omitting `headers` preserves the default headers.
 With `spacing: "plot"`, headers stay aligned to their panel plots and sit outside
 retained axis text and local legend ink, including outward Polar labels. Header lanes
-are recalculated after guide edits. The requested plot gap and child Canvas sizes
-remain unchanged; insufficient interior guide/header space rejects the operation.
+are recalculated after guide edits. The requested plot gap remains and header lanes
+take their room from the cells; insufficient interior guide/header space rejects the operation.
 
 ### `facetGrid`
 
@@ -521,13 +529,28 @@ editFacetSource({ action: { method, options? } })
 ```
 
 Reapply the current facet, grid, or repeat recipe to a revised complete unit
-program while preserving the partition dataset ID, ordered domains, layout,
-scale/guide policy, headers, and parent title. All stored facet values must
-remain observed; create a new composition when the dataset ID, domain, or
-repeat field list changes. Alternatively, pass one actual unit chart-authoring action
-name and its options to edit the retained full-data source in the same transaction.
+program while preserving the partition dataset ID, layout, scale/guide policy,
+headers, and parent title. Values you chose must remain observed; values that
+followed the data follow the revised data, so a new value adds a cell. To change
+the partition field, dataset ID or repeat field list, call `facet`, `facetGrid` or
+`repeatCharts` on the facet. The revised program's Canvas is the whole figure.
+Alternatively, pass one actual unit chart-authoring action
+name and its options to edit the retained full-data source in the same transaction;
+a Canvas size in that action is the size of each cell.
 Specify exactly one of `program` or `action`; extension primitives, materializers,
 and composition actions cannot be source edits.
+
+### `removeFacet`
+
+```javascript
+removeFacet()
+```
+
+Return a facet, grid or repeat to the one chart it draws. The result is the
+complete source chart with every edit appended after the facet, the parent title
+and the figure's size. On a concatenation each facet view returns to its chart.
+With no facet in the chart the call changes nothing.
+[Facets](../api/composition/facets.md#change-the-partition-or-return-to-one-chart)
 
 ### `editFacetHeaders`
 

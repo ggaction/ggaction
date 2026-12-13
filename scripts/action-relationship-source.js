@@ -530,6 +530,11 @@ export function buildActionRelationshipPrograms() {
       .createScatterPlot({ id: "points", x: "x", y: "y", guides: false })
       .createRegression()
       .removeRegression({ target: "points" }),
+    chart().createCanvas({ width: 400, height: 300, margin: 40 })
+      .createData({ values: [{ x: 1, y: 2, g: "A" }, { x: 2, y: 4, g: "B" }] })
+      .createScatterPlot({ id: "points", x: "x", y: "y", guides: false })
+      .facet({ field: "g" })
+      .removeFacet(),
     ...[false, true].map(band => chart()
       .createCanvas({ width: 400, height: 300, margin: 40 })
       .createData({ values: [{ x: 1, y: 2 }, { x: 2, y: 4 }] })

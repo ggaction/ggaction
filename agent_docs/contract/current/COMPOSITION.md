@@ -6,6 +6,34 @@ Nested snapshots preserve complete child ancestry with collision-free graphic ID
 own namespace prefix; existing identifiers are not encoded again. Identifier length grows linearly with ancestry.
 Exact internal graphic ID spelling is not a public authoring option.
 
+## Canvas size of a composition
+
+Canvas의 `width`·`height`는 하나의 뜻만 가진다: 그림 전체의 크기다.
+
+- Facet·facetGrid·repeatCharts는 한 chart를 여러 번 그린다. 그 chart의 Canvas 크기(저자가 준 값, 없으면 기본
+  640×400)가 그림 전체이고 cell들이 gap·padding·header·legend·title을 뺀 나머지를 나눠 갖는다. Wrap(한 row),
+  `columns` wrap, grid, repeat 모두 같다. 예: 기본 Canvas의 두 cell facet은 640×400이고 cell은 (640 − 16) / 2 = 312 폭이다.
+- Cell 하나의 크기를 말하는 방법은 두 가지다: exact `plot` 크기, 또는 facet source에 말한 Canvas 크기
+  (`editCanvas({ ..., target: { childPath: [...], facetSource: true } })`, `editFacetSource({ action: { method: "editCanvas" | "createCanvas", options } })`
+  에 width/height/plot이 있을 때). 이때는 전체 크기 요청이 없고 그림은 cell과 그 room만큼 커진다.
+- Concat(`hconcat`·`vconcat`)은 서로 다른 chart를 그리므로 각 view는 자기 Canvas 크기로 그려진다. Composition 자신에
+  `editCanvas`/`createCanvas`로 준 width/height는 그 composition의 전체 크기이고 view들이 비율대로 나눠 갖는다.
+- `editFacetSource({ program })`은 주어진 chart를 다시 facet하는 것이므로 그 chart의 Canvas가 전체 크기다.
+- 요청된 전체 크기는 composition parent의 `materializationConfigs.canvas.requestedSize`에 저장되고, 모든 top-level
+  요청 뒤에 다시 맞춘다(request invariant `holdComposedSizes`, `src/actions/composition/canvas.js`). 그래서 나중의
+  title·legend·header·gap·padding·columns·`topLane`·data revision은 그림을 키우지 않고 cell에서 자리를 가져온다.
+- Cell이 몫(share)으로 그려질 수 없으면(최소 plot, header·legend가 몫보다 큼) 그림은 그릴 수 있는 가장 가까운 크기가
+  된다. 각 변은 따로 맞춘다: cell을 줄여도 가까워지지 않는 변(예: grid보다 긴 shared legend)은 cell 크기를 그대로 두고
+  다른 변만 맞춘다. 이때 inspection은 `canvas-grown` finding("The composed Canvas grew from the requested W×H …")을
+  남긴다. 저자가 말한 크기(`editCanvas`/`createCanvas` on the composition)를 view가 strict layout 때문에 거부하면 그
+  거부를 그대로 던지고, 몫 나누기 중의 거부는 지금까지 찾은 가장 가까운 그림을 남긴다.
+- 몫으로 나눈 크기는 저자가 unit에 준 크기가 아니므로 unit의 size mode(`auto`/`explicit`)를 유지하고, 다른 몫에서
+  engine이 채택한 measured layout(`adoptedLayout`)은 다음 몫이나 `removeFacet`에서 버리고 저자가 준 margin에서 다시 푼다.
+- Facet 생성은 unit을 먼저 자기 몫으로 맞춘 뒤 cell을 한 번 파생한다. 그 몫이 header·legend를 담지 못하면
+  (`facet-header-space` 또는 guide-space 이유) unit 자체 크기로 구성하고 몫을 다시 나눈다.
+- Evidence: `test/unit/actions/composition/facet-figure-size.test.js`,
+  `test/unit/actions/composition/composed-space-fallbacks.test.js`, `test/unit/actions/composition/composition-views.test.js`.
+
 ## Room inside facets and compositions
 
 Facet cell과 composition child는 스스로 Canvas를 키우지 않는다. Owner가 방을 낸다. 규칙은 CORE.md의
@@ -18,11 +46,11 @@ Facet cell과 composition child는 스스로 Canvas를 키우지 않는다. Owne
   실제 ink가 `gap`보다 크면 그만큼 벌린다. 저장된 `compositionSpec.gap`은 저자가 준 값 그대로다.
 - Canvas spacing의 legacy header가 unit의 top margin에 들어가지 않으면(큰 `fontSize`, 회전, 여러 줄) unit이
   아래로 내려간다. Header는 row 위쪽의 쓰인 자리(`offset`)에 그대로 있고, plot은 header 아래로 header 글자 크기
-  한 줄만큼 떨어진다. 같은 row의 cell은 같은 만큼 내려간다. Unit의 size와 margin은 바뀌지 않는다. 빈 문자열로
-  가린 header는 lane을 요구하지 않는다.
+  한 줄만큼 떨어진다. 같은 row의 cell은 같은 만큼 내려간다. Unit의 margin은 바뀌지 않고, lane의 높이는 전체 크기 안에서 cell이
+  내준다("Canvas size of a composition"). 빈 문자열로 가린 header는 lane을 요구하지 않는다.
 - `guides: { legend: "shared" }`의 legacy categorical shared legend(unit에 legend guide가 없어 facet이 color
-  domain에서 직접 만드는 legend)가 grid 옆 lane보다 넓거나 grid보다 길면 합성 Canvas가 그만큼 넓어지고 길어진다.
-  Unit Canvas의 크기는 그대로다.
+  domain에서 직접 만드는 legend)의 자리는 전체 크기 안에서 cell이 내준다. Cell을 줄여도 legend가 들어가지 않는 변만
+  합성 Canvas가 그만큼 넓어지고 길어진다(가장 가까운 크기, `canvas-grown`).
 - 합성 Canvas(concat, facet, repeat)의 width/height는 정수 pixel이다. 내용이 정수가 아닌 크기를 요구하면 올림한다.
 - Composition child는 기본 Canvas의 axis label 폴백(wrap → rotate/skip)을 그대로 쓴다. `align: "plot"`으로
   exact plot이 된 child도 strict가 아니면 같다.
@@ -158,7 +186,9 @@ Evidence: `test/unit/layout/facet-top-lane.test.js`, `test/unit/actions/composit
 - Facet, facetGrid, repeatCharts의 결과는 하나의 source unit을 여러 번 그린 것이다. 그 composition에 scope가 `unit`인
   public authoring action을 직접 호출하면 `editFacetSource({ action: { method, options } })`와 같다. 즉 action은
   retained source unit에 실행되고 recipe가 다시 적용된다. Trace에는 `editFacetSource` 아래에 원래 action이 남는다.
-  `unit.edit(...).facet(...)`과 `unit.facet(...).edit(...)`은 같은 cell을 만든다.
+  `unit.edit(...).facet(...)`과 `unit.facet(...).edit(...)`은 같은 cell을 만든다. Source unit에서 action은 저자가 쓴
+  독립 request로 실행되므로 request 정책(새 encoding을 따르는 legend, route, 자리를 내는 재시도, invariant)이 facet이
+  없을 때와 같다. 그래서 `chart.facet(...).edit(...).removeFacet()`은 `chart.edit(...)`과 같다.
 - 위임은 top-level 호출에만 적용되고 `editFacetSource`가 받지 않는 primitive/materialization 함수는 기존처럼 거부한다.
   Scoped target(`target: { childPath }`)과 composition-scope action의 동작은 바뀌지 않는다.
 - Concat·layer처럼 서로 다른 child를 가진 composition은 어느 view를 고칠지 정할 수 없으므로 거부한다. Message는
@@ -169,7 +199,9 @@ Evidence: `test/unit/layout/facet-top-lane.test.js`, `test/unit/actions/composit
   들어갈 때까지 키워 다시 구성한다. 순서는 top margin과 높이(unit의 margin·guide·읽을 수 있는 plot이 함께 들어가는
   높이까지 단계적으로), 그다음 폭(header가 panel보다 넓은 경우, explicit width이고 exact plot이 아닐 때)이다. 이미
   자리가 있는 unit은 크기가 바뀌지 않는다. `facet`·`facetGrid`와 그 replay(`editFacetSource`, facet 위의 unit action)에
-  같은 규칙이 적용된다(`withHeaderRoom`, `src/actions/facets/actions.js`). 그래도 안 되거나 `layout: "strict"`이면 기존
+  같은 규칙이 적용된다(`withHeaderRoom`, `src/actions/facets/actions.js`). Facet에 덧붙인 top-level 요청(큰 header,
+  header lane, title 등)이 cell의 몫으로는 header 자리가 없어 실패하면, 같은 순서로 cell에 자리를 낸 뒤 그 요청을 다시
+  실행하고 그림은 가장 가까운 크기가 된다(request recovery `recoverFacetRoom`). 그래도 안 되거나 `layout: "strict"`이면 기존
   오류를 `{ reason: "facet-header-space" }`와 함께 던진다.
 - Composition title: author가 `maxWidth`를 주지 않은 top/bottom title은 child 배치가 정한 composition 폭 안에서
   (정렬 기준인 plot 영역의 변·중심에서 Canvas 끝까지, inset 8) 줄바꿈하고 layout을 그 높이로 다시 푼다. 폭에 들어가는
@@ -198,6 +230,18 @@ Evidence: `test/unit/layout/facet-top-lane.test.js`, `test/unit/actions/composit
 - Evidence: `test/unit/actions/composition/facet-text.test.js`.
 - Facet values use source first-appearance order. Explicit `values` is a unique observed-value list whose exact order controls
   child, header and layout order. Omitted `columns` creates one row; a positive integer wraps cells row-major.
+- The unit's Canvas size is the whole figure; the cells share it ("Canvas size of a composition").
+- Facet 위의 `facet`·`facetGrid`·`repeatCharts`(직접 호출 또는 `editFacetSource({ action })`)는 같은 chart의 다른 facet이다:
+  다른 create-over-existing처럼 뒤 요청이 앞 facet을 고친다. Partition(field, values, rows/columns, data, repeat fields)은
+  새 요청이 정하고, 그 밖의 결정은 새 요청이 다시 말하지 않으면 유지한다: id, gap, align, padding, spacing/topLane(grid가
+  받지 않는 `"content"` 제외), wrap `columns`(cell보다 적을 때만), 새 family에 유효한 axes policy, legend(shared 또는 authored),
+  사용 중인 scale policy(반복 channel의 policy 제외), header 설정(grid가 아니면 row role은 기본값, grid의 column side는
+  top/bottom만), parent title, 전체 크기 요청. 유지할 수 없는 결정은 거부하지 않고 버린다(이 요청이 말한 것이 아니므로).
+  결과는 source chart를 한 번 facet한 것과 같고 trace는 `editFacetSource` 아래의 새 facet action이다. 실패하면 앞 facet은 그대로다.
+- Data revision(`reviseData` 등)에서 저자가 고르지 않은 partition은 revised data를 따른다: 관측된 순서와 같던 values는 새
+  관측값으로 바뀌어 새 값은 cell을 더하고, 저자가 고른 values는 그대로이며, 한 row facet은 한 row로 남는다. Grid의 각
+  role도 같다. Evidence: `test/unit/actions/composition/facet-figure-size.test.js`,
+  `test/unit/actions/composition/facet-revision.test.js`.
 - Omitted scale policies are shared unless another explicitly selected channel uses the same physical scale. In that case omitted aliases inherit its policy transitively; two explicitly contradictory policies still reject. `x`, `y`, `xOffset`, `yOffset`, `theta`, `r`, `color`, `stroke`, `size`, `shape`,
   `opacity`, `strokeDash`, and `parallelDimensions` accept `"shared" | "independent"` when the role is used. Public
   `r` resolves the semantic `radius` binding; `radius` is not an accepted facet-policy alias. The single
@@ -363,9 +407,12 @@ Evidence: `test/unit/layout/facet-top-lane.test.js`, `test/unit/actions/composit
 - Requires a facet, grid or repeat parent and one complete unit `ChartProgram`. It reapplies the current partition or
   repeat recipe to the revised unit while preserving explicit value/field order, IDs when the recipe cardinality is
   unchanged, layout, scale/guide policy, parent header styling and parent title.
-- The stored partition dataset ID, ordered domains and repeat fields are part of that recipe. Every stored facet value
-  must remain observed in the revised source. Changing a dataset ID, domain or repeated field list requires creating a
-  new composition from the revised unit.
+- The stored partition dataset ID, ordered domains and repeat fields are part of that recipe. Values the author chose
+  must remain observed in the revised source; values that followed the data (the observed first-appearance order) follow
+  the revised source, so a new value adds a cell. Changing the partition field, a dataset ID or the repeated field list is
+  a facet over the facet (`facet`·`facetGrid`·`repeatCharts`), which revises it.
+- `{ program }`은 그 chart를 다시 facet하는 것이므로 그 chart의 Canvas가 전체 크기다. `{ action }`은 지금의 전체 크기를
+  유지하고, 그 action이 Canvas width/height/plot을 말하면 cell 하나의 크기이다("Canvas size of a composition").
 - Validation and all cell derivation occur on an immutable branch. A missing field/target, unsupported family,
   incompatible guide or incomplete program leaves both the previous parent and caller program unchanged.
 
@@ -380,6 +427,32 @@ Evidence: `test/unit/layout/facet-top-lane.test.js`, `test/unit/actions/composit
   stable policy and IDs, attached-label/selection/placement/theme/style preservation, revised-unit Canvas replay,
   title/header preservation, nested action trace and immutable failure.
 - Evidence: `test/unit/actions/composition/facet-grid-repeat.test.js`, `test/unit/actions/facet-source-action.test.js`.
+
+## `removeFacet`
+
+- Signature: `removeFacet()`. 받는 option은 없다(scoped `target`만 받는다). Unknown option은 기존 option validator 오류
+  (`Unknown removeFacet option "…".`, `code: "invalid-option"`)로 거부한다.
+- Facet·facetGrid·repeatCharts를 그것이 그리는 하나의 chart로 되돌린다. 결과는 완전한 source unit이다: partition된
+  seed child가 아니라 full-data item과 원래 axis 설정(outer axes로 숨긴 부분 포함)을 복원하고, facet 뒤에 덧붙인
+  모든 unit edit(encoding, aggregate, filter, style, legend 등)을 유지한다. Parent title은 unit title로 돌아오고, 요청된
+  전체 크기가 있으면 unit의 Canvas가 그 크기가 된다(unit의 size mode 유지). 몫 때문에 채택된 measured layout은 버린다.
+  그래서 `chart.facet(...).edit(...).removeFacet()`은 `chart.edit(...)`과 같은 semanticSpec·graphicSpec·scale을 만든다.
+- Concat에서는 view 중 facet인 것을 각각 자기 chart로 되돌리고 나머지 view는 그대로 둔다(scoped target으로 각 facet view에 실행).
+- Facet이 없는 chart(unit, facet view가 없는 concat)에서는 지울 것이 없으므로 다른 `remove*`처럼 chart를 그대로 반환한다
+  (trace에는 요청이 남는다).
+- Evidence: `test/unit/actions/composition/remove-facet.test.js`.
+
+### Formal values — `removeFacet`
+
+- Implemented: `removeFacet(options?: { target?: ActionTarget | ActionTarget[] }): ChartProgram`.
+- Proposed (NOT IMPLEMENTED): —
+
+### Value coverage — `removeFacet`
+
+- ✅ Covered: wrap, wrapped, grid and repeat removal; color, aggregate, filter, title, legend and style edits appended
+  after the facet; stated Canvas, a size asked of the facet and a title promoted before faceting; outer axes and shared
+  legends; further edits after removal; unit and plain-concat no-op; concat facet views; unknown-option rejection.
+- Evidence: `test/unit/actions/composition/remove-facet.test.js`.
 
 ## `editFacetHeaders`
 

@@ -128,7 +128,7 @@ Compositions and facets:
 | `reason` | The call was rejected because | Next call |
 | --- | --- | --- |
 | `composition` | No view of a composition accepts the call; the message carries each view's own reason and `candidates` lists the view ids. When every view refuses for the same reason, that reason is reported instead | A call one view accepts, or `target: { childPath: [...] }` to name the view |
-| `facet-header-space` | Facet headers do not fit where they were placed: headers that cross each other or leave the facet sideways, or any header that does not fit `layout: "strict"` panels. On the default layout a header above a panel that is too large for the panel margin moves the panel down, a turned header beside a panel wraps to the panel, and a header whose lane an axis title needs moves out past it | Shorter or smaller header text, a larger panel, or headers above the panels |
+| `facet-header-space` | Facet headers do not fit where they were placed: headers that cross each other or leave the facet sideways, or any header that does not fit `layout: "strict"` panels. On the default layout a header above a panel that is too large for the panel margin moves the panel down, a turned header beside a panel wraps to the panel, a header whose lane an axis title needs moves out past it, and a call appended to a facet whose panels' share of the figure has no room for its headers gives the panels that room | Shorter or smaller header text, a larger panel, or headers above the panels |
 
 Layout. On a Canvas made with `createCanvas()` or `createCanvas({ width,
 height })`, a title, legend, axis label, or tick that needs more room is not an
@@ -221,7 +221,9 @@ logs; do not log sensitive row contents by default.
   The plot gives up space, long titles and legends wrap, crowded axis labels
   turn and thin, and the Canvas grows when needed; the size you asked for stays
   in `program.materializationConfigs.canvas.requestedSize` and
-  `inspectProgram(program).findings` reports `canvas-grown`.
+  `inspectProgram(program).findings` reports `canvas-grown`. On a facet or
+  composition the whole figure keeps its size (the unit's Canvas on a facet, or
+  the size asked of the composition) and the views give up the space first.
   `createCanvas({ layout: "strict" })` rejects the call (`guide-space`,
   `canvas-overflow`, `guide-collision`, `label-overlap`); there, increase the
   margin or the Canvas by the reported `plotShortfall` or `canvasOverflow`, or

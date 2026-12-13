@@ -41,7 +41,9 @@ request, and what to do when a call is rejected.
    legend on another side fits inside the same Canvas size; the plot gives up
    the space.
 7. **A faceted chart is edited like its unit.** A call appended to a facet,
-   facet grid, or repeat edits the unit chart and every cell follows.
+   facet grid, or repeat edits the unit chart and every cell follows. The
+   unit's Canvas size stays the size of the whole figure, and `removeFacet()`
+   returns to the one chart.
 8. **A rejected call changes nothing and names the next call.** The program you
    called it on stays valid.
 
@@ -64,6 +66,7 @@ violin, ECDF, or pie chart unless the note says otherwise.
 | Add data labels | `createMarkLabels()` (any plot; a box, gradient or raincloud plot labels its centre line) |
 | Add a reference line | `createReferenceLine({ y })` or `({ x })` |
 | Add or take off a trend line (scatter plot) | `createRegression()`, `removeRegression()` |
+| Facet by another field, or return to one chart | `facet({ field })` on the facet, `removeFacet()` |
 | Add a note | `createAnnotation({ text, space: "screen", x, y })` |
 | Move or create the legend | `editLegend({ position })` |
 | Style axis labels | `editXAxisLabels({ fontSize, color })`, `editYAxisLabels(...)` |
@@ -302,9 +305,21 @@ A legend call is the same. On a facet whose panels each draw the unit's legend,
 removes it from every panel; on a facet with a shared parent legend it edits
 that one.
 
-A unit of any size can be faceted. When the unit has no room for the panel
-headers, it gains the height they need, and the width when a header is wider
-than its panel. A facet title wider than the facet wraps to it.
+The unit's Canvas size is the size of the whole figure: the panels share it,
+and later titles, legends, headers and layout edits take their room from the
+panels. `editCanvas({ width, height })` on the facet asks for a new whole size.
+A unit of any size can be faceted. When a panel's share has no room for its
+header, the panels gain the room they need and the figure takes the closest
+size that draws them. A facet title wider than the facet wraps to it.
+
+Faceting is an edit like any other. `facet` on a facet changes the partition
+and keeps the other facet decisions; `removeFacet()` returns to the chart with
+everything appended after the facet:
+
+```javascript
+unit.facet({ field: "region" }).facet({ field: "segment" }); // the same as unit.facet({ field: "segment" })
+unit.facet({ field: "region" }).encodeColor({ field: "segment" }).removeFacet(); // unit.encodeColor({ field: "segment" })
+```
 
 ## Compositions of charts
 
@@ -325,9 +340,9 @@ unit. When no view accepts the call it is rejected: with the one reason when
 the views agree, otherwise with each view's reason after its name.
 
 The Canvas of a composition is the composed one. `editCanvas({ width, height })`
-gives the whole composition that size: the room the composition adds around
-its views stays, and the views share the rest in the proportions they have. A
-facet shares it among its columns and rows. Everything else asked of the
+gives the whole composition that size, and later edits keep it: the room the
+composition adds around its views stays, and the views share the rest in the
+proportions they have. A facet shares it among its columns and rows. Everything else asked of the
 Canvas (`background`, `margin`, `layout`) and `fitCanvas()` are asked of each
 view. `createTitle` and `editTitle` title the composition itself.
 

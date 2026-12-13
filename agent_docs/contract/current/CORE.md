@@ -257,10 +257,11 @@ viewport 준비와 실제 rematerialization은 이 후보와 기존 의존 계�
   테두리만 편집해도 mark/scales의 의미나 geometry는 바뀌지 않는다. 새 plot 크기에 폭이 맞지 않으면 immutable하게 거부한다.
   - Coverage: `test/unit/actions/canvas/plot-border.test.js`가 omission 보존, complete object reset,
     `false` 제거, bounds 변경과 source/facet replay 및 실패 시 이전 program 보존을 검증한다.
-- Composition: composition program의 Canvas는 합성된 Canvas다. `width`·`height`는 합성 크기를 요청하고 view가 그것을 나눠
-  갖는다(COMPOSITION.md). 그 밖의 option은 모든 view에 말한다(LIFECYCLE.md의 Composition views). `createCanvas`도 Canvas가
-  있는 program에서는 `editCanvas`이므로 composition에서 같은 뜻이다. Evidence:
-  `test/unit/actions/composition/composition-views.test.js`.
+- Composition: composition program의 Canvas는 합성된 Canvas다. `width`·`height`는 그림 전체 크기를 요청하고 view가 그것을
+  나눠 가지며, 그 요청은 이후의 요청 뒤에도 유지된다(COMPOSITION.md의 "Canvas size of a composition"). Facet이 그리는
+  unit의 Canvas 크기도 그림 전체이다. 그 밖의 option은 모든 view에 말한다(LIFECYCLE.md의 Composition views). `createCanvas`도
+  Canvas가 있는 program에서는 `editCanvas`이므로 composition에서 같은 뜻이다. Evidence:
+  `test/unit/actions/composition/composition-views.test.js`, `test/unit/actions/composition/facet-figure-size.test.js`.
 - 오류: unknown option과 invalid resolved bounds를 거부한다. 빈 edit는 chart를 그대로 반환한다(LIFECYCLE.md의
   Requests that ask for nothing). Canvas 부재는 오류가 아니다(위 참조).
 - Coverage: `test/unit/actions/canvas/edit-canvas.test.js`가 partial edit, margin-only edit,

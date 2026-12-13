@@ -9,6 +9,74 @@ title: Facets and Field Repetition
 
 [Family overview](./../composition.md) · [Exact action lookup](./../../reference/actions.md)
 
+## The Canvas size is the whole figure
+
+A facet, grid or field repetition draws one chart several times. The size of
+that chart's Canvas, stated or the default 640 × 400, is the size of the whole
+figure: the cells share it after the gaps, padding, headers, legends and title.
+Every form keeps it, whether the cells stand in one row, wrap into `columns`,
+form a row-column grid or repeat fields. Two cells of a default Canvas are each
+(640 − 16) / 2 = 312 pixels wide.
+
+<!-- snippet-context:start -->
+
+> **Fragment.** Not a complete program: it continues the setup described in this section.
+
+<!-- snippet-context:end -->
+
+```javascript
+const unit = chart()
+  .createCanvas({ width: 900, height: 400 })
+  .createData({ values: cars })
+  .createScatterPlot({ x: "Horsepower", y: "Miles_per_Gallon" });
+
+// 900 × 400 is the whole figure; the three Origin cells share it.
+const faceted = unit.facet({ field: "Origin" });
+
+// Later edits take their room from the cells: the figure stays 900 × 400.
+const titled = faceted.createTitle({ text: "Cars by origin" });
+
+// A size asked of the facet is the new whole figure.
+const wider = titled.editCanvas({ width: 1200 });
+
+// A size said to the chart the facet draws is the size of each cell,
+// and the figure grows with its cells.
+const perCell = faceted.editCanvas({ width: 300, height: 260, target: { childPath: [], facetSource: true } });
+```
+
+An exact `plot` size on the unit also states each cell. When the cells cannot
+be drawn at their share, the figure takes the closest size that draws them and
+`inspectProgram` reports a `canvas-grown` finding; ask for that size with
+`editCanvas({ width, height })` or use fewer columns or rows. A concatenation
+draws several charts, so each view keeps its own Canvas size, and a size asked
+of the concatenation is its whole figure.
+
+## Change the partition or return to one chart
+
+Faceting is an edit like any other. A `facet`, `facetGrid` or `repeatCharts`
+call on a facet revises it: the new request decides the partition, and the
+gap, padding, alignment, spacing, wrapping, guide and scale policies, headers,
+parent title and figure size are kept unless the new request restates them.
+`removeFacet()` returns to the one chart the facet draws, with every edit
+appended after the facet:
+
+<!-- snippet-context:start -->
+
+> **Fragment.** Not a complete program: it continues the setup described in this section.
+
+<!-- snippet-context:end -->
+
+```javascript
+const byCylinders = faceted.facet({ field: "Cylinders" });
+const single = byCylinders.encodeColor({ field: "Origin" }).removeFacet();
+// single draws the same chart as unit.encodeColor({ field: "Origin" }).
+```
+
+A unit edit appended to a facet edits the chart it draws, as the same edit would
+without the facet; a new legend follows a new color encoding, for example. When
+the data is revised, a partition you did not choose follows the revised data,
+so a new value adds a cell inside the same figure; values you chose stay.
+
 ## Use different horizontal and vertical gaps
 
 A facet can set `gap: { x: 32, y: 48 }` to leave more space between rows than
@@ -25,7 +93,7 @@ This complete example preserves one plot per panel:
 import { chart } from "ggaction";
 
 const program = chart()
-  .createCanvas({ width: 240, height: 180 })
+  .createCanvas({ width: 512, height: 408 })
   .createData({ values: [
     { panel: "A", x: 1, y: 2 }, { panel: "B", x: 2, y: 3 },
     { panel: "C", x: 3, y: 1 }, { panel: "D", x: 4, y: 4 }
@@ -141,7 +209,7 @@ preserves the current choice, and `0` restores the unrotated layout.
 For role headers, `offset` measures the outward gap to the rotated text block;
 `align` positions that block along the plot edge. The layout reserves its rotated
 width or height. With plot spacing, an outer rotated header uses existing child
-margin space before reserving more. Child plots keep their sizes. A header
+margin space before reserving more; the room it reserves comes out of the panels. A header
 beside its panels that is turned to read along them and is longer than they are
 tall wraps to their height. `offset` is a minimum: when an axis title or another
 guide of the panel reaches the lane a header stands in, the header moves out
@@ -151,7 +219,7 @@ the Canvas or another header fails clearly, and panels made on a
 Legacy headers inside child canvases retain their existing anchor when rotated.
 A header too large for the panel's top margin (large type, rotation, several
 lines) moves the panel down by what is missing plus one line of header type;
-the panel keeps its size and margins. Panels made on a `layout: "strict"`
+the panel gives up that height and keeps its margins. Panels made on a `layout: "strict"`
 Canvas reject such a header instead. A composed facet, like every composition,
 has a whole-pixel width and height.
 
@@ -162,7 +230,7 @@ This uses concrete mark geometry, including strokes and clipping, regardless of
 opacity; axes, legends and titles are excluded. The same option works in initial
 `headers`, including row and column overrides. Field titles keep their plot anchor.
 Omission or `anchor: "plot"` preserves the existing placement. Content anchoring
-requires `spacing: "plot"` or `"content"` and sufficient space; it never changes child plot sizes.
+requires `spacing: "plot"` or `"content"` and sufficient space; the room it takes comes out of the panels, not out of the figure's size.
 
 ## Repeat the current chart by a field
 
@@ -245,7 +313,8 @@ shared-scale panels, and `editFacetSource` can add, replace, or remove the filte
 | `guides.axes` | `"each"` | `"outer"` keeps occupied-edge Cartesian x/y axes; `{ x: "outer", y: "each" }` shares only X; Polar and Parallel axes remain local and reject `"outer"` |
 | `guides.legend` | `false` | `"shared"` promotes one compatible parent-owned categorical, gradient, discretized-color, size, or opacity legend |
 
-Author the legend position on the unit chart before calling `facet`. Promotion
+Author the legend position on the unit chart, or edit the parent legend after
+faceting with `editLegend({ position: "bottom" })`. Promotion
 preserves an explicit `left`, `right`, `top`, or `bottom` edge and the
 horizontal `align` used by top and bottom legends; there is no separate facet
 legend-position option:
@@ -282,8 +351,8 @@ const facetedWithBottomLegend = source.facet({
 });
 ```
 
-For a promoted top or bottom legend, the parent reserves a horizontal lane and
-keeps the child-grid width unchanged. Left and right legends reserve a vertical
+For a promoted top or bottom legend, the parent reserves a horizontal lane out
+of the figure's height and keeps the child-grid width unchanged. Left and right legends reserve a vertical
 lane instead. If the source has no concrete legend and `facet` infers the
 legacy categorical shared legend, the default remains `right`. Subsequent
 `editCompositionLayout` calls preserve the promoted edge and alignment.
@@ -400,7 +469,7 @@ role and retain one header per cell. Supported sides depend on the facet topolog
 For one-field facets, `editFacetHeaders({ role: "column", side: "right" })`
 places each value beside its own panel. Left/right headers reserve measured
 width for every physical column, including wrapped grids with zero gap or
-padding. Child plot sizes stay unchanged. `align` follows the vertical plot
+padding; that width comes out of the panels. `align` follows the vertical plot
 span on the sides and the horizontal plot span at the top/bottom.
 Role settings override the common style and map.
 `labelMap: "auto"` on a role returns to the common map, while an unqualified
@@ -549,8 +618,8 @@ The same option works with `facetGrid`, `repeatCharts`, and facet
 `editCompositionLayout`. Headers and retained guides must fit the specified gap;
 otherwise the action reports a collision. `guides: { axes: "outer" }` removes
 interior axes, but remaining edge labels still need enough space. Increasing the
-gap or changing guide/header settings resolves those collisions without changing
-panel dimensions.
+gap or changing guide/header settings resolves those collisions; the panels
+share what remains of the figure.
 
 ## Share the existing top margin
 
@@ -558,7 +627,8 @@ panel dimensions.
 
 With plot spacing, `topLane: "shared"` lets the parent title and top headers use the
 existing child top margin and parent padding. The default `"stacked"` reserves their
-height separately. This complete program retains seven 40 × 200 plots inside a
+height separately. This complete program states each panel's 136 × 262 Canvas
+through the facet source and retains seven 40 × 200 plots inside a
 508 × 262 Canvas, including the upper Y-axis endpoint:
 
 <!-- snippet-context:start -->
@@ -584,7 +654,10 @@ export function createFacetLaneUnit() {
 }
 
 export function createFacetSharedTopLaneProgram() {
+  // Each panel is the unit's 136 by 262 Canvas: a size said to the facet
+  // source is the size of each cell.
   return createFacetLaneUnit().facet({field:'panel',values:days})
+    .editCanvas({width:136,height:262,target:{childPath:[],facetSource:true}})
     .editFacetGuides({axes:'outer',legend:'shared'})
     .editCompositionLayout({spacing:'plot',gap:22})
     .editFacetHeaders({fontSize:10,fontWeight:400,offset:10.609375})
@@ -599,7 +672,8 @@ const program = createFacetSharedTopLaneProgram();
 The same option works at facet, grid and repeat creation or in
 `editCompositionLayout`. Text must fit and clear the plots and retained labels;
 insufficient space reports a collision. Adjust explicit padding, title or header
-settings to make space. The action keeps child dimensions and font sizes.
+settings to make space. The action keeps font sizes; panels whose size was
+stated keep it, and panels that share a figure size take the height it frees.
 
 Omitting the option in an edit preserves it. Reset with
 `editCompositionLayout({ topLane: "stacked" })`. To switch back to Canvas spacing,
@@ -650,7 +724,7 @@ Use `program.facet({ field: "group", columns: 2, spacing: "content", gap: 16,
 headers: { anchor: "view" }, guides: { axes: { x: "outer", y: "each" } } })`.
 The program must already contain a `group` field and Cartesian mark encodings.
 
-Panel plot sizes and logical group order stay fixed. Different axis labels or mark overflow
+Logical group order stays fixed and the panels share the figure's size. Different axis labels or mark overflow
 can give panels in the same logical row different plot origins. `gap` adds clearance between
 measured content bounds. The parent Canvas includes the final footer, title and legend lanes.
 The full-body `view` header anchor includes retained guides; `content` continues to measure
