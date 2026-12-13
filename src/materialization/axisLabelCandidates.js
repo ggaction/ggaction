@@ -70,8 +70,8 @@ export function resolveAxisLabelCandidates(input) {
   // and the Canvas only grows for labels that do not fit even two at a time.
   const strides = adoptedDefault ? thinningStrides(policy.skipStride, values.length) : [policy.skipStride];
   const rotations = policy.rotationCandidates.filter(rotation => config.flush !== true || rotation === 0);
-  validateWorkLimit(values.length * (2 + rotations.length) + strides.reduce((sum, stride) =>
-    sum + Math.ceil(values.length / stride) * (1 + rotations.length), 0), "Responsive label candidate work");
+  validateWorkLimit(values.length * (2 + 2 * rotations.length) + strides.reduce((sum, stride) =>
+    sum + Math.ceil(values.length / stride) * (1 + 2 * rotations.length), 0), "Responsive label candidate work");
   let lastReason = "native-fit";
   let requiredBounds;
   let asAuthored;
@@ -80,32 +80,35 @@ export function resolveAxisLabelCandidates(input) {
     { stage: "wrap", indices: all, options: { ...config, maxWidth: responsiveLabelWidth(input, config, all), wrap: config.wrap ?? "word" } }
   ];
   const categories = channel === "x" && ["ordinal", "band", "point"].includes(scale?.type);
-  // A turned label runs away from the axis: its length is bounded by the
-  // Canvas, not by the gap to the next label.
-  // `maxWidth` limits a label laid along the axis, where its neighbours
-  // compete for the room; a turned label's lines stack across the axis, so
-  // its lines may run as long as the room away from the axis allows.
-  const turnedOptions = { ...config, maxWidth: Math.max(1, config.maxWidth ?? 0,
-    canvas === undefined ? 0 : Math.min(canvas.width, canvas.height) / 3), wrap: config.wrap ?? "word" };
-  const turned = !(adoptedDefault && categories) ? undefined : turnedOptions;
-  if (turned !== undefined) {
-    // Category names are the data: turn all of them before dropping any.
-    for (const rotation of rotations) candidates.push({ stage: "rotate", indices: all, options: { ...turned, rotation } });
-  }
-  for (const stride of strides) {
-    const skipped = all.filter(index => index % stride === 0);
-    const skip = { stage: "skip", indices: skipped, options: { ...config, maxWidth: responsiveLabelWidth(input, config, skipped), wrap: config.wrap ?? "word" } };
-    candidates.push(skip);
-    for (const rotation of rotations) {
-      candidates.push({ ...skip, stage: "rotate", options: { ...turnedOptions,
-        maxWidth: Math.max(turnedOptions.maxWidth, skip.options.maxWidth), rotation } });
-    }
-  }
   // The adopted default never breaks inside a word ("185" / "0"): a label that
   // would need it turns or thins instead.
   const widestWord = !adoptedDefault ? 0 : Math.max(0, ...axisLabelTexts(values, scale, config)
     .flatMap(text => text.split(/\s+/u)).map(word => measureTextWidth(word,
       { fontSize: config.fontSize, fontFamily: config.fontFamily, fontWeight: config.fontWeight }, profile)));
+  // `maxWidth` limits a label laid along the axis, where its neighbours
+  // compete for the room; a turned label's lines stack across the axis, so
+  // its lines may run as long as the room away from the axis allows, and it
+  // keeps its longest word whole; the margin it then needs is the Canvas's to make.
+  const turnedOptions = { ...config, maxWidth: Math.max(1, config.maxWidth ?? 0, widestWord,
+    canvas === undefined ? 0 : Math.min(canvas.width, canvas.height) / 3), wrap: config.wrap ?? "word" };
+  const turned = !(adoptedDefault && categories) ? undefined : turnedOptions;
+  // Wrapping a turned label makes it shorter and thicker. When the thicker
+  // label no longer fits between its neighbours, it turns on one line.
+  const widestLabel = turned === undefined || config.maxWidth !== undefined ? 0 : Math.max(0, ...axisLabelTexts(values, scale, config)
+    .map(text => measureTextWidth(text, { fontSize: config.fontSize, fontFamily: config.fontFamily, fontWeight: config.fontWeight }, profile)));
+  const straight = widestLabel > turned?.maxWidth ? { ...turned, maxWidth: Math.ceil(widestLabel) + 1 } : undefined;
+  // A thinned label also has the along-axis room its neighbours left it.
+  const turnings = (indices, along = 0) => [turnedOptions, straight].filter(options => options !== undefined)
+    .flatMap(options => rotations.map(rotation => ({ stage: "rotate", indices,
+      options: { ...options, maxWidth: Math.max(options.maxWidth, along), rotation } })));
+  // Category names are the data: turn all of them before dropping any.
+  if (turned !== undefined) candidates.push(...turnings(all));
+  for (const stride of strides) {
+    const skipped = all.filter(index => index % stride === 0);
+    const skip = { stage: "skip", indices: skipped, options: { ...config, maxWidth: responsiveLabelWidth(input, config, skipped), wrap: config.wrap ?? "word" } };
+    candidates.push(skip);
+    candidates.push(...turnings(skipped, skip.options.maxWidth));
+  }
   for (const current of candidates) {
     try {
       if (current.options.maxWidth !== undefined && current.options.maxWidth < widestWord && config.maxWidth === undefined) {
