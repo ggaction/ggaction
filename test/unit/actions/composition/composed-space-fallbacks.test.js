@@ -179,3 +179,76 @@ test("a facet header its unit's top margin cannot hold gets a lane above the uni
   assert.ok(plots(blank).every(plot => !overlap(headers(blank)[0], plot)));
   assert.equal(new Set(plots(blank).map(plot => plot.top)).size, 1);
 });
+
+const headerBounds = program => program.graphicSpec.objects[`${program.compositionSpec.id}-headers`].items
+  .filter(item => item.properties.text !== "")
+  .map(item => ({ text: item.properties.text, ...resolveTextBounds(item.properties, program.materializationConfigs.textMetrics) }));
+const named = Array.from({ length: 40 }, (_, index) => ({
+  x: index, y: (index * 7) % 11, panel: `${["Northern", "Southern"][index % 2]} region of the survey`
+}));
+const turned = { role: "column", side: "left", rotation: { value: -90, unit: "degrees" } };
+
+test("a turned header beside its panel wraps to the panel before the facet is refused", () => {
+  const unit = (canvas, values = named) => chart().createCanvas({ width: 240, height: 180, ...canvas })
+    .createData({ values }).createScatterPlot({ x: "x", y: "y" });
+  const plotHeight = 180 - 30 - 60;
+  for (const program of [
+    unit().facet({ field: "panel" }).editFacetHeaders(turned),
+    unit().facet({ field: "panel", headers: { column: { side: "left", rotation: -Math.PI / 2 } } }),
+    unit().facet({ field: "panel", spacing: "plot", gap: 10 }).editFacetHeaders(turned)
+  ]) {
+    const headers = headerBounds(program);
+    assert.equal(headers.length, 2);
+    for (const header of headers) {
+      assert.match(header.text, /\n/, "the name is longer than the panel is tall, so it takes a second line");
+      assert.equal(header.text.replaceAll("\n", " "), named.find(row => header.text.startsWith(row.panel.slice(0, 8))).panel);
+      assert.ok(header.bottom - header.top <= plotHeight + 1e-6);
+      assert.ok(header.left >= 0 && header.top >= 0 && header.right <= size(program).width && header.bottom <= size(program).height);
+    }
+    assert.equal(Object.values(program.children)[0].graphicSpec.objects.canvas.properties.height, 180, "the panels keep their size");
+    assert.ok(renderToSVG(program).includes("<svg"));
+  }
+  // A name the panel holds is drawn as written, on one line.
+  const short = unit({}, named.map(row => ({ ...row, panel: row.panel.slice(0, 5) }))).facet({ field: "panel" }).editFacetHeaders(turned);
+  for (const header of headerBounds(short)) assert.doesNotMatch(header.text, /\n/);
+  // A unit that asked for exact layout keeps the header as written and refuses.
+  const strict = unit({ layout: "strict" }).facet({ field: "panel" });
+  assert.throws(() => strict.editFacetHeaders(turned), /Facet role headers require sufficient non-overlapping reserved space\./);
+});
+
+test("a facet header offset is the least the header stands off: an axis title in its lane sends it out", () => {
+  const regions = Array.from({ length: 24 }, (_, index) => ({ x: index, y: (index * 5) % 9, region: index % 2 === 0 ? "North" : "South" }));
+  const facet = (canvas, gap = 25) => chart().createCanvas({ width: 215, height: 110, margin: { left: 80, top: 20, right: 15, bottom: 30 }, ...canvas })
+    .createData({ values: regions }).createScatterPlot({ x: "x", y: "y", guides: { axes: { y: { title: false } } } })
+    .facet({ field: "region", columns: 1, headers: { fontSize: 12, column: { side: "left", offset: 35, rotation: -Math.PI / 2 } } })
+    .editCompositionLayout({ spacing: "plot", gap })
+    .editFacetHeaders({ role: "column", title: { text: "Region", offset: 64 } });
+  const titles = program => Object.keys(program.graphicSpec.objects).filter(id => id.endsWith("_yAxisTitle"))
+    .map(id => resolveConcreteGraphicBounds(program.graphicSpec, id));
+  const written = facet();
+  const before = headerBounds(written);
+  assert.equal(titles(written).length, 0);
+  // The axis title takes the lane the headers were written into.
+  const titled = written.createYAxisTitle({ text: "Yield" });
+  const after = headerBounds(titled), axisTitles = titles(titled);
+  assert.equal(axisTitles.length, 2);
+  for (const [index, header] of after.entries()) {
+    assert.equal(header.text, before[index].text);
+    for (const title of axisTitles) assert.ok(!overlap(header, title), `${header.text} stands clear of the axis title`);
+    assert.ok(header.left >= -1e-6 && header.right <= size(titled).width + 1e-6);
+  }
+  const region = after.find(header => header.text === "Region");
+  for (const header of after.filter(item => item !== region)) {
+    assert.ok(header.right <= Math.min(...axisTitles.map(title => title.left)), "the header moved out past the axis title");
+    assert.ok(region.right <= header.left, "and its own title moved out with it");
+  }
+  // Without the axis title the written offsets are exact.
+  const plotLeft = Math.min(...Object.keys(written.graphicSpec.objects).filter(id => id.endsWith("_plot-background"))
+    .map(id => resolveConcreteGraphicBounds(written.graphicSpec, id).left));
+  for (const header of before.filter(item => item.text !== "Region")) assert.ok(Math.abs(plotLeft - header.right - 35) < 1e-6);
+  // A unit that asked for exact layout keeps the written offset and refuses
+  // the collision, in a gap that holds its axes.
+  const strict = facet({ layout: "strict", height: 150, margin: { left: 80, top: 20, right: 15, bottom: 60 } }, 90);
+  assert.ok(headerBounds(facet({}, 90).createYAxisTitle({ text: "Yield" })).length === 3);
+  assert.throws(() => strict.createYAxisTitle({ text: "Yield" }), /Plot spacing gap is too small for the retained facet guides or headers\./);
+});

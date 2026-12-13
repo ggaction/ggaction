@@ -10,6 +10,7 @@ Apply these instructions to Canvas and plot bounds, guides, titles, facets, and 
 - Compute occupied bounds from final concrete geometry, including rotation, strokes, collection children, and translated descendants.
 - Validate same-edge title, axis, legend, and reserved-block collisions symmetrically from final state. Equivalent final options must accept or reject identically regardless of authoring order.
 - On a default Canvas a request that needs room gets it, in this order: the authored margins, then measured layout, then growth by the measured shortfall up to the ceiling. Grow only the side that falls short.
+- When one-sided growth leaves one side grown more than twice as much as the other, also try the requested aspect ratio at no more area, and keep it when it fits. State growth rules by size and shape, never by chart kind or guide position.
 - Keep the authored size in `requestedSize`, return to it once the content fits, and report growth as the `canvas-grown` inspection finding.
 - `layout: "strict"` refuses as before and never expands the Canvas, alters margins, or moves user-requested content. Authored exact placements may still refuse.
 - Annotate every refusal that more room cures at its source with a layout `reason` and, where measurable, `plotShortfall` or `requiredCanvas`. Never read a message to decide.

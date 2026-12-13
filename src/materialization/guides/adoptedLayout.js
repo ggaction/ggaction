@@ -98,6 +98,27 @@ function grownSize(size, failure, stepping) {
   return { width: capped(next.width, size.width), height: capped(next.height, size.height), stepped };
 }
 
+// Growth on one side alone can leave a Canvas far from the shape its author
+// gave. Once the grown sides differ by more than LOPSIDED_GROWTH in how much
+// they grew, the requested shape is tried at no more area: content that
+// re-wraps when it gets the other direction fits a smaller, better-shaped
+// Canvas there, and content that does not keeps the one-sided size.
+const LOPSIDED_GROWTH = 2, SHAPE_HALVINGS = 3;
+function* requestedShapeStages(requested, grown, tried) {
+  const wider = grown.width / requested.width, taller = grown.height / requested.height;
+  if (Math.max(wider, taller) <= LOPSIDED_GROWTH * Math.min(wider, taller)) return undefined;
+  const side = (given, scale) => Math.max(given, Math.min(Math.ceil(given * scale), MAXIMUM_GROWN_SIDE));
+  const scaled = scale => ({ width: side(requested.width, scale), height: side(requested.height, scale) });
+  let low = 1, high = Math.sqrt(wider * taller);
+  let { result } = yield* tried(scaled(high));
+  for (let halving = 0; result !== undefined && halving < SHAPE_HALVINGS; halving += 1) {
+    const middle = (low + high) / 2, smaller = yield* tried(scaled(middle));
+    if (smaller.result === undefined) low = middle;
+    else { high = middle; result = smaller.result; }
+  }
+  return result;
+}
+
 // A refusal that leaves a layout transaction is that transaction's answer: the
 // margins, measured layout and growth its Canvas allows were tried. A request
 // refused for space outside any transaction has had none of them.
@@ -138,7 +159,7 @@ export function* growCanvasStages(program, failure, attempt) {
       if (smaller.result === undefined) low = middle;
       else { high = middle; result = smaller.result; }
     }
-    return result;
+    return (yield* requestedShapeStages(requested, high, tried)) ?? result;
   }
   const final = annotateError(new Error(`${failure.message} Growing the Canvas to ${size.width}×${size.height} ` +
     `(at most ${MAXIMUM_GROWN_SIDE} pixels a side) did not make the room.`, { cause: failure }), getErrorDetails(failure));

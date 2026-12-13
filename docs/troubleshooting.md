@@ -70,8 +70,7 @@ placement you wrote yourself: an in-plot legend, a table, or a legend group
 placed with `at` or `offset` that does not fit a Canvas with exact
 `plot: { width, height }`; `align` or `titlePosition` written on a side
 legend; a table column whose written `width` cannot hold its truncation mark;
-facet headers placed on a side or in `topLane: "shared"`; and a `responsive`
-Canvas policy. See
+facet headers in `topLane: "shared"`; and a `responsive` Canvas policy. See
 [Errors and Recovery](./errors-and-recovery.md#reasons) for the error details.
 
 ## The chart is larger than the size I asked for
@@ -88,7 +87,9 @@ const grown = inspectProgram(program).findings
 ```
 
 Growth is by what was measured to be missing, on the short side only, and never
-beyond 16384 pixels a side. To get the size back, give the content less to
+beyond 16384 pixels a side. When that would make one side grow more than twice
+as much as the other, the Canvas keeps the shape you asked for instead, if the
+content fits that shape in no more area. To get the size back, give the content less to
 hold: shorten titles and labels, pass legend `columns`, set a table `rowLimit`,
 or use a seeded strip instead of a packed beeswarm. The Canvas returns to the
 size you asked for as soon as the content fits. To receive an error instead of

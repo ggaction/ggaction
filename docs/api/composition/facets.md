@@ -141,8 +141,13 @@ preserves the current choice, and `0` restores the unrotated layout.
 For role headers, `offset` measures the outward gap to the rotated text block;
 `align` positions that block along the plot edge. The layout reserves its rotated
 width or height. With plot spacing, an outer rotated header uses existing child
-margin space before reserving more. Child plots keep their sizes. Text that
-crosses the Canvas, another header or a retained guide still fails clearly.
+margin space before reserving more. Child plots keep their sizes. A header
+beside its panels that is turned to read along them and is longer than they are
+tall wraps to their height. `offset` is a minimum: when an axis title or another
+guide of the panel reaches the lane a header stands in, the header moves out
+past the guide, and a header title moves out with it. Text that still crosses
+the Canvas or another header fails clearly, and panels made on a
+`layout: "strict"` Canvas keep the written text and offset and fail instead.
 Legacy headers inside child canvases retain their existing anchor when rotated.
 A header too large for the panel's top margin (large type, rotation, several
 lines) moves the panel down by what is missing plus one line of header type;

@@ -122,6 +122,13 @@ Evidence: `test/unit/actions/canvas/responsive-layout.test.js`, `responsive-life
   - 다음 크기는 실패한 layout이 측정한 값으로 정한다. 해석기가 unsatisfied로 끝난 마지막 pass의 `requiredBounds`
     (error detail `requiredCanvas`)와 실패 원인이 실은 plot 부족분(error detail `plotShortfall: { width, height }`)
     중 큰 쪽에 4px을 더한다. **모자란 변만 커진다.** 이미 맞는 변은 저자가 준 길이를 유지한다.
+  - 한쪽만 커진 결과가 치우치면 요청한 모양을 함께 시도한다. 성공한 크기에서 두 변의 성장 배율
+    (`width / requestedSize.width`, `height / requestedSize.height`) 중 큰 쪽이 작은 쪽의 2배를 넘으면, 같은 넓이의
+    요청 종횡비 크기(`scale = sqrt(두 배율의 곱)`, 각 변 `ceil(requested × scale)`)를 시도한다. 그것이 내용을 담으면
+    `scale`을 1 쪽으로 세 번 이분해 담는 가장 작은 크기를 쓰고, 담지 못하면 한쪽만 커진 크기를 그대로 쓴다. 그래서
+    다른 방향의 공간을 얻으면 다시 감기는 내용(여러 열로 감기는 legend, 줄바꿈되는 title)은 더 작고 요청한 모양에
+    가까운 Canvas를 얻고, 그렇지 않은 내용(row가 많은 table)은 모자란 변만 커진다. 이 규칙은 chart 종류나 guide
+    위치를 보지 않는다. 16384px 상한, 정수 pixel, `requestedSize`, `canvas-grown` finding은 그대로다.
   - 측정값이 더 요구하지 않거나 측정으로 세 번 시도해도 모자라면 각 변을 `max(1.5배, +64px)`로 키우고, 성공하면
     실패했던 크기 쪽으로 두 번 절반씩 되돌린다. 최대 8회 시도한다.
   - Plot이 좁아지면서 다시 감기는 guide(top/bottom legend)가 있어도 성장은 측정값을 넘지 않는다. 해석기는
@@ -180,7 +187,8 @@ Evidence: `test/unit/actions/canvas/responsive-layout.test.js`, `responsive-life
 - Evidence: `test/unit/actions/canvas/guide-space-adoption.test.js`,
   `test/unit/actions/canvas/adopted-layout-fallbacks.test.js`,
   `test/unit/actions/canvas/canvas-growth.test.js`,
-  `test/unit/actions/canvas/plot-space-growth.test.js`, `test/unit/layout/canvas-space.test.js`.
+  `test/unit/actions/canvas/plot-space-growth.test.js`(치우친 성장의 요청 종횡비 후보, 다시 감기지 않는 내용의 한쪽
+  성장 포함), `test/unit/layout/canvas-space.test.js`.
 
 ### Space refusals on a default Canvas
 
@@ -205,7 +213,8 @@ Evidence: `test/unit/actions/canvas/responsive-layout.test.js`, `responsive-life
     `align`/`titlePosition`.
   - 저자가 준 `responsive` Canvas 정책과 axis label `responsive` 정책이 만족되지 않는 경우(성장 후에도 실패하면 거부).
   - Table: 저자가 폭을 쓴 column이 생략 표시를 담지 못함, `rowHeight`가 `fontSize`보다 작음.
-  - Facet: `topLane: "shared"`의 충돌, side role header의 공간 부족, plot spacing에서 방을 내준 뒤에도 남는 guide 충돌.
+  - Facet: `topLane: "shared"`의 충돌, 줄바꿈한 뒤에도 들어가지 않는 side role header, plot spacing에서 방을 내준 뒤에도
+    남는 guide 충돌.
 - `inspectProgram().findings`는 `requestedSize`가 있는 Canvas마다
   `{ severity: "info", code: "canvas-grown", reason: "guide-space", message }`를 낸다. Message는 요청한 크기와 커진
   크기, 그리고 `editCanvas({ layout: "strict" })`를 안내한다. Composition child는 child path를 함께 적는다.

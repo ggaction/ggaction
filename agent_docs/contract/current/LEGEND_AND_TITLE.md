@@ -458,6 +458,8 @@ and absent shared owners reject. Selected member removal follows native fused-bl
 - 순서: authored margin → measured layout(legend가 감기고, plot보다 넓은 top/bottom block은 margin까지 뻗음) →
   Canvas 성장. In-plot(corner) legend와 gradient group이 plot inset보다 크면 plot에 모자란 폭·높이
   (`plotShortfall`)만큼 Canvas가 커진다. 자리는 저자가 준 corner 그대로다.
+- Legend 때문에 Canvas가 한쪽으로만 크게 커지면(성장 배율의 차이가 2배 초과) CORE.md의 요청 종횡비 후보가 적용된다.
+  160×120 Canvas의 60개 항목 bottom legend는 한 열로 160×2648이 되는 대신 여러 열로 감겨 약 678×509가 된다.
 - 유지하는 거부: `layout: "strict"`, exact-inner `plot`보다 큰 in-plot legend
   (`In-plot legend does not fit the plot; reduce its content or dimensions.`), exact-inner `plot` Canvas에서 `at`과
   명시적 `offset`으로 준 legend group의 자리가 Canvas를 벗어나는 경우(`requiresExplicitCanvas: true`).
