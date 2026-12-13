@@ -3,6 +3,7 @@ import test from "node:test";
 
 import { chart } from "ggaction";
 import { getErrorDetails } from "ggaction/diagnostics";
+import { inspectProgram } from "ggaction/inspection";
 import { deserializeProgram, serializeProgram } from "ggaction/persistence";
 import { renderToSVG } from "ggaction/svg";
 
@@ -209,19 +210,49 @@ test("a title beside the plot wraps down the Canvas before the Canvas grows", ()
 test("a legend that re-wraps as the plot narrows grows the Canvas by what was measured, not past it", () => {
   // Releasing the margins widens the plot, so the legend below it first wraps
   // into two columns and then, once the axis takes its lane, back into one.
-  for (const groups of [12, 24, 60]) {
-    const program = chart().createCanvas({ width: 160, height: 120 })
-      .createData({ values: Array.from({ length: 2 * groups }, (_, index) => ({ x: index, y: (index * 7) % 11, group: `G${index % groups}` })) })
-      .createLinePlot({ x: "x", y: "y", color: "group", guides: { legend: { position: "bottom" } } });
-    const grown = size(program), profile = program.materializationConfigs.textMetrics;
-    const legend = ["seriesLegendSymbols", "seriesLegendLabels"]
-      .map(id => resolveConcreteGraphicBounds(program.graphicSpec, id, profile));
-    const extent = Math.max(...legend.map(bounds => bounds.bottom)) - Math.min(...legend.map(bounds => bounds.top));
+  const program = chart().createCanvas({ width: 160, height: 120 })
+    .createData({ values: Array.from({ length: 24 }, (_, index) => ({ x: index, y: (index * 7) % 11, group: `G${index % 12}` })) })
+    .createLinePlot({ x: "x", y: "y", color: "group", guides: { legend: { position: "bottom" } } });
+  const grown = size(program), profile = program.materializationConfigs.textMetrics;
+  const legend = ["seriesLegendSymbols", "seriesLegendLabels"]
+    .map(id => resolveConcreteGraphicBounds(program.graphicSpec, id, profile));
+  const extent = Math.max(...legend.map(bounds => bounds.bottom)) - Math.min(...legend.map(bounds => bounds.top));
+  assert.deepEqual(requested(program), { width: 160, height: 120 });
+  assert.equal(grown.width, 160, "the width held the legend: only the height grows");
+  for (const bounds of legend) assert.ok(bounds.left >= 0 && bounds.right <= grown.width && bounds.bottom <= grown.height);
+  // The measured need is the legend and the plot that was above it; a step
+  // past that measurement made the Canvas more than twice the legend.
+  assert.ok(grown.height < 2 * extent, `${grown.height} for a legend of ${extent}`);
+});
+
+const grouped = (canvas, groups, position) => chart().createCanvas(canvas)
+  .createData({ values: Array.from({ length: 2 * groups }, (_, index) => ({ x: index, y: (index * 7) % 11, group: `G${index % groups}` })) })
+  .createLinePlot({ x: "x", y: "y", color: "group", guides: { legend: { position } } });
+
+test("growth that would leave the Canvas lopsided keeps the requested shape when that takes no more area", () => {
+  // Sixty entries below a 160 by 120 chart: one column on the width as given
+  // is some 2600 pixels tall, and the same shape holds them in several columns.
+  for (const position of ["bottom", "right"]) {
+    const program = grouped({ width: 160, height: 120 }, 60, position);
+    const grown = size(program);
     assert.deepEqual(requested(program), { width: 160, height: 120 });
-    assert.equal(grown.width, 160, "the width held the legend: only the height grows");
-    for (const bounds of legend) assert.ok(bounds.left >= 0 && bounds.right <= grown.width && bounds.bottom <= grown.height);
-    // The measured need is the legend and the plot that was above it; a step
-    // past that measurement made the Canvas more than twice the legend.
-    assert.ok(grown.height < 2 * extent, `${groups} entries: ${grown.height} for a legend of ${extent}`);
+    assert.ok(Math.abs(grown.width / grown.height - 160 / 120) < 0.02, `${position}: ${grown.width}x${grown.height} keeps 4:3`);
+    assert.ok(grown.width * grown.height < 160 * 2648, `${position}: ${grown.width}x${grown.height} takes less area than one-sided growth`);
+    assert.ok(Number.isInteger(grown.width) && Number.isInteger(grown.height));
+    for (const id of ["seriesLegendSymbols", "seriesLegendLabels"]) {
+      const bounds = resolveConcreteGraphicBounds(program.graphicSpec, id, program.materializationConfigs.textMetrics);
+      assert.ok(bounds.left >= 0 && bounds.top >= 0 && bounds.right <= grown.width && bounds.bottom <= grown.height);
+    }
+    assert.equal(inspectProgram(program).findings.filter(finding => finding.code === "canvas-grown").length, 1);
   }
+});
+
+test("content that does not re-wrap keeps one-sided growth, and mild growth is not second-guessed", () => {
+  // Forty table rows need the height whatever the width: the requested shape
+  // at the same area does not hold them, so only the height grows.
+  const rows = table({ width: 320, height: 240 }, 40);
+  assert.equal(size(rows).width, 320);
+  assert.ok(size(rows).height > 1000);
+  // Twelve rows grow the height by less than twice the width's share.
+  assert.deepEqual(size(table({ width: 320, height: 240 }, 12)), { width: 320, height: 384 });
 });

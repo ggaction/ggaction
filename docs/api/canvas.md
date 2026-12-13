@@ -71,6 +71,13 @@ growth.
   grow the Canvas instead of failing.
 - Growth is by the measured shortfall and only on the side that is short: a
   table that needs more rows gets taller, not wider.
+- A lopsided result is checked against the shape you asked for. When one side
+  has grown more than twice as much as the other, the Canvas is also tried at
+  your aspect ratio with no more area, and that Canvas is used when the content
+  fits it. A legend with sixty entries under a 160 by 120 chart wraps into
+  columns on a Canvas of about 680 by 510 instead of running down one 160 by
+  2650 column; a long table still grows only taller, because its rows do not
+  re-wrap.
 - The size you wrote stays in
   `program.materializationConfigs.canvas.requestedSize`, and the Canvas returns
   to it as soon as a later edit fits.

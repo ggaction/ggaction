@@ -119,7 +119,6 @@ function facetLayoutAround(program, preparedLegend, title) {
 
 function facetGuidesFit(program, { layout, plots, preparedHeaders }) {
   const spacing = program.compositionSpec.spacing;
-  if (spacing === "content" || (spacing !== "plot" && preparedHeaders.headers.mode !== "legacy")) return true;
   const profile = program.materializationConfigs.textMetrics;
   if (!facetHeadersFit(layout, plots, preparedHeaders, profile)) return false;
   if (spacing !== "plot") return true;

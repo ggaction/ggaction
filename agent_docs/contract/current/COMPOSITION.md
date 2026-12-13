@@ -29,7 +29,14 @@ Facet cell과 composition child는 스스로 Canvas를 키우지 않는다. Owne
 - `legends: "collect"`로 모은 legend 중 같은 plot corner에 놓이는 것은 composition 방향으로 24px 간격을 두고
   나란히 놓는다. 같은 좌표에 겹쳐 그리지 않는다. `at`을 준 legend는 쓰인 자리 그대로다.
 - Composition과 facet의 left/right title은 Canvas의 그 변 길이에 맞춰 줄바꿈한다(`maxWidth`가 authored된 경우 제외).
-- 유지하는 거부: `topLane: "shared"`의 title/header/plot 충돌, side role header의 공간 부족
+- Plot 옆(left/right)에 놓이고 plot을 따라 읽히도록 ±90° 회전한 role header가 쓰인 대로 들어가지 않으면, 그 header가
+  가리키는 plot의 높이에 맞춰 word wrap한다(side title과 같은 줄바꿈; 긴 단어는 character fallback). 저자가 준 hard
+  line은 유지한다. 들어가는 header는 한 줄 그대로이고 unit의 size는 바뀌지 않는다.
+- Role header와 그 title의 `offset`은 최소 거리다. Plot spacing에서 unit이 남기는 guide(축 title 등)가 header가 선
+  lane까지 나오면 회전한 header도 회전하지 않은 header처럼 그 guide 바깥으로 `offset`만큼 물러나고, 저자가 준
+  `title.offset`은 물러난 header 바깥 8px보다 작을 때 그만큼 커진다. 저장된 offset은 저자가 준 값 그대로이며,
+  guide가 lane에 닿지 않으면 쓰인 거리 그대로다.
+- 유지하는 거부: `topLane: "shared"`의 title/header/plot 충돌, 줄바꿈하고 물러난 뒤에도 들어가지 않는 role header
   (`Facet role headers require sufficient non-overlapping reserved space.`), 방을 낸 뒤에도 남는 plot-spacing
   guide 충돌(`Plot spacing gap is too small for the retained facet guides or headers.`), header가 합성 Canvas의
   좌우로 나가는 경우(이때 `facet`/`facetGrid` 생성은 기존처럼 unit 폭을 넓혀 다시 시도한다), layout이 lane을 예약하지
@@ -38,6 +45,7 @@ Facet cell과 composition child는 스스로 Canvas를 키우지 않는다. Owne
 - Evidence: `test/unit/actions/composition/composed-space-fallbacks.test.js`,
   `test/unit/actions/composition/facet-plot-spacing.test.js`,
   `test/unit/actions/composition/facet-header-rotation.test.js`,
+  `test/unit/actions/composition/facet-field-titles.test.js`,
   `test/unit/actions/composition/facet-appended-edits.test.js`, `test/unit/actions/composition/facet.test.js`,
   `test/unit/actions/composition/facet-parent-legend.test.js`, `test/unit/layout/canvas-space.test.js`.
 

@@ -117,7 +117,7 @@ Compositions and facets:
 | `reason` | The call was rejected because | Next call |
 | --- | --- | --- |
 | `composition` | No view of a composition accepts the call; the message carries each view's own reason and `candidates` lists the view ids. When every view refuses for the same reason, that reason is reported instead | A call one view accepts, or `target: { childPath: [...] }` to name the view |
-| `facet-header-space` | Facet headers do not fit where they were placed: headers on a side that are longer than the panel, headers that cross each other or leave the facet sideways, or any header that does not fit `layout: "strict"` panels. On the default layout a header above a panel that is too large for the panel margin is not an error: the panel moves down | Shorter or smaller header text, a larger panel, or headers above the panels |
+| `facet-header-space` | Facet headers do not fit where they were placed: headers that cross each other or leave the facet sideways, or any header that does not fit `layout: "strict"` panels. On the default layout a header above a panel that is too large for the panel margin moves the panel down, a turned header beside a panel wraps to the panel, and a header whose lane an axis title needs moves out past it | Shorter or smaller header text, a larger panel, or headers above the panels |
 
 Layout. On a Canvas made with `createCanvas()` or `createCanvas({ width,
 height })`, a title, legend, axis label, or tick that needs more room is not an

@@ -1,5 +1,6 @@
 import { bindTextFontProperties } from "./textFont.js";
 import { resolveLegendTitleText } from "../layout/legendText.js";
+import { wrapText } from "../layout/text.js";
 import { measureFacetContentChildren } from "./facetContentBounds.js";
 import { facetAxisMode, hasOuterFacetAxes } from "../core/facetAxisPolicy.js";
 import { isPlainObject } from "../core/immutable.js";
@@ -300,13 +301,34 @@ function marginHeaderLift(descriptor, unit, profile) {
   return { up, lane: Math.max(up, up - config.offset - ink.top) };
 }
 
-// `room` asks for the placement that parts the rows for a header its unit's
-// top margin cannot hold; without it every header stands where it was written.
+// A header beside its plots, turned to read along them, has the height of
+// those plots to stand in. A longer one wraps to it, as a side title does.
+function wrappedAlongPlots(program, descriptor, profile) {
+  const { config, text } = descriptor;
+  if (text === "" || !["left", "right"].includes(config.side) ||
+      Math.abs(Math.abs(config.rotation ?? 0) - Math.PI / 2) > 1e-9) return text;
+  const cells = new Map((program.compositionSpec.facet.grid?.cells ?? []).map(cell => [cell.id, cell.row]));
+  const heights = new Map(descriptor.ids.map(id => [cells.get(id) ?? id, resolveGraphicBounds(program.children[id]).height]));
+  const length = [...heights.values()].reduce((sum, height) => sum + height, 0);
+  return wrapText(text, { maxWidth: length, style: config, profile }).join("\n");
+}
+
+// `room` asks for the placement that makes room where the written one does not
+// fit: the rows part for a header its unit's top margin cannot hold, a turned
+// header longer than its plots wraps to them, and a header whose lane a guide
+// reaches into stands out past the guide. Without it every header stands
+// where it was written.
 export function prepareFacetHeaders(program, headersConfig, room = false) {
   const headers = normalizeFacetHeadersConfig(headersConfig);
   const descriptors = headers.mode === "legacy"
     ? legacyDescriptors(program, headers)
     : roleDescriptors(program, headers);
+  if (room) {
+    for (const descriptor of descriptors) {
+      if (headers.mode === "roles") descriptor.text = wrappedAlongPlots(program, descriptor, program.materializationConfigs.textMetrics);
+      descriptor.pastGuides = true;
+    }
+  }
   const rows = program.compositionSpec.facet.grid === undefined
     ? Math.ceil(program.compositionSpec.children.length / program.compositionSpec.columns)
     : Math.max(...program.compositionSpec.facet.grid.cells.map(cell => cell.row)) + 1;
@@ -373,7 +395,7 @@ export function prepareFacetHeaders(program, headersConfig, room = false) {
     }
   }
   const titles = prepareFacetHeaderTitles({ roles, descriptors, space, headerLayout, profile,
-    ids: program.compositionSpec.children });
+    ids: program.compositionSpec.children, room });
   return { headers, descriptors, titles, headerLayout, ...(contentById === undefined ? {} : { contentById }),
     ...((hasTitles || descriptors.some(item => hasRotation(item.config))) && profile !== undefined ? { profile } : {}) };
 }
@@ -430,21 +452,25 @@ function alignedBlockAnchor(start, end, minimum, maximum, align) {
 
 function rotatedRoleAnchor(descriptor, plot, snapshots, profile) {
   const { config } = descriptor, bounds = rotatedBounds(descriptor, profile);
+  // The written offset is the least a header stands off its plots: a guide
+  // that reaches into its lane sends the header out past the guide.
+  const past = descriptor.pastGuides && !["content", "view"].includes(config.anchor)
+    ? descriptor.clearance?.[config.side] ?? 0 : 0;
   const common = { textAlign: "center", textBaseline: "middle", rotation: config.rotation };
   if (["top", "bottom"].includes(config.side)) {
     return {
       ...common,
       x: alignedBlockAnchor(plot.left, plot.right, bounds.left, bounds.right, config.align),
       y: config.side === "top"
-        ? snapshots.top - config.offset - bounds.bottom
-        : snapshots.bottom + config.offset - bounds.top
+        ? snapshots.top - past - config.offset - bounds.bottom
+        : snapshots.bottom + past + config.offset - bounds.top
     };
   }
   return {
     ...common,
     x: config.side === "left"
-      ? snapshots.left - config.offset - bounds.right
-      : snapshots.right + config.offset - bounds.left,
+      ? snapshots.left - past - config.offset - bounds.right
+      : snapshots.right + past + config.offset - bounds.left,
     y: alignedBlockAnchor(plot.top, plot.bottom, bounds.top, bounds.bottom, config.align)
   };
 }
