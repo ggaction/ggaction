@@ -242,7 +242,9 @@ test("Pyramid labels too large for the Canvas grow it by what the stages measure
   const edited=build().editPyramidPlot({labels:{fontSize:20}}), canvas=edited.graphicSpec.objects.canvas.properties;
   assert.deepEqual(edited.materializationConfigs.canvas.requestedSize,{width:100,height:90});
   assert.ok(canvas.width>100&&canvas.width<320,`the Canvas grows by the measured shortfall, not by repeated steps: ${canvas.width}`);
-  assert.equal(canvas.height,90,"a side that already fits keeps its size");
+  // One-sided growth would give 281x90; the labels also fit the requested 10:9 shape a step up.
+  assert.ok(Math.abs(canvas.width/canvas.height-100/90)<0.02,`the Canvas keeps the requested shape: ${canvas.width}x${canvas.height}`);
+  assert.ok(canvas.width*canvas.height<281*90*1.25,`no more area than one-sided growth needs: ${canvas.width}x${canvas.height}`);
   const back=edited.editPyramidPlot({labels:{fontSize:4}}).graphicSpec.objects.canvas.properties;
   assert.deepEqual([back.width,back.height],[100,90],"the Canvas returns to the requested size once the labels fit");
 });

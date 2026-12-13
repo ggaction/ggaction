@@ -15,6 +15,7 @@ import { canAdoptMeasuredLayout, adoptMeasuredLayout, hasAdoptedLayout, isGuideS
   settleLayoutRefusal, explainGuideSpace, atRequestedSize, growCanvasStages } from "./adoptedLayout.js";
 import { isNestedRequest, registerRequestRecovery, registerRequestInvariant } from "../../core/action.js";
 import { resolveConcreteGraphicBounds } from "../../grammar/schemas/graphicBounds.js";
+import { isPreparedRequirement } from "../../core/preparedRequirement.js";
 import { prepareCanvasResourceRevisionStages, applyCanvasResourceRevision, finishCanvasStages } from "../canvasResourceRevision.js";
 export { resolveGuideCollisionBlocks } from "./resources.js";
 
@@ -189,8 +190,16 @@ function settleOwnedCanvasLayout(result, { source }) {
   if (source.graphicSpec?.objects?.canvas?.type === "canvas" && sameCanvasConfig(result, source) &&
       inkSignature(result) === inkSignature(source)) return result;
   if (settledAroundExactPlot(result)) return result;
-  return withGuideLayoutTransaction(result, candidate => candidate.materializationConfigs.canvas?.responsive === undefined
-    ? applyMaterializationPlan(candidate, planCanvasRematerialization(candidate)) : candidate);
+  try {
+    return withGuideLayoutTransaction(result, candidate => candidate.materializationConfigs.canvas?.responsive === undefined
+      ? applyMaterializationPlan(candidate, planCanvasRematerialization(candidate)) : candidate);
+  } catch (error) {
+    // Bounded edge routes are laid out only by prepared, staged work; a
+    // synchronous pass cannot redo them, so the request keeps its own layout
+    // and the next staged Canvas edit settles it.
+    if (isPreparedRequirement(error)) return result;
+    throw error;
+  }
 }
 registerRequestInvariant(settleOwnedCanvasLayout);
 
