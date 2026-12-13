@@ -27,7 +27,9 @@ request, and what to do when a call is rejected.
    the edit itself states wins: `editPlot({ bar: { fill } })` after
    `editBarMark({ fill })` draws the new fill.
 2. **A call without `target` edits the chart's mark.** Labels, annotations,
-   and reference lines added earlier do not change what the call means.
+   and reference lines added earlier do not change what the call means. A
+   plot appended without `data` reads the data you created, not a table a
+   plot made for its own marks, such as a dot plot's summary.
 3. **Editing something that is not there creates it.** `editTitle`,
    `editLegend`, `editCanvas`, the axis editors, and the grid editors create
    the title, legend, Canvas, axis part, or grid from the same options when
@@ -295,7 +297,23 @@ const svg = renderToSVG(program);
 
 A chart that layers different marks, such as bars with a line on top, has more
 than one mark a call could mean. The call then uses the mark made last, or asks
-for a target when that does not decide it:
+for a target when that does not decide it. Three rules keep the choice in view:
+
+- A removal is never decided by which mark was made last. `removeMark()`,
+  `removeMarkLabels()`, `removeRegression()`, `removeEncoding()`,
+  `removeMarkFilter()`, `removeMarkVisibility()`, `removeJitter()`,
+  `removePointPacking()`, and `removeCategoryOrder()` without `target` act on
+  the one mark that has what they remove; with several they are rejected with
+  `code: "ambiguous-resource"` and the ids in `candidates`.
+- A call the mark made last cannot take does not move to another mark.
+  `editPlot({ aggregate: "mean" })` after a scatter plot is rejected, and
+  `candidates` lists the marks that take it.
+- `describeAction(program, { action, options, execute: true })` names the mark
+  a call without `target` changes in its `target` check: `reason:
+  "current-mark"` for the mark made last, `"only-candidate"` for the one mark
+  the action applies to.
+
+Name the mark to decide it yourself:
 
 ```javascript
 program.encodeColor({ target: "revenue", value: "#0f766e" });
@@ -436,7 +454,7 @@ try {
 } catch (error) {
   const details = getErrorDetails(error);
   // On a chart whose marks have no color field:
-  // { code: "action-failed", reason: "missing-resource", resource: "legend", action: "createLegend", ... }
+  // { code: "missing-resource", reason: "missing-resource", use: "encodeColor", resource: "legend", action: "createLegend", ... }
   if (details?.reason === "missing-resource") program = program.encodeColor({ field: "segment" });
 }
 ```
@@ -458,7 +476,11 @@ change it, or give the new one another id.`
 | `reason` | Meaning | Next call |
 | --- | --- | --- |
 | `duplicate-resource` | A `create*` named another scale or mark than the guide that is there follows | The action in `use`, usually the matching `edit*` |
-| `duplicate-id` | A `create*` named the id of a mark or dataset the chart already has | The action in `use` (`editPlot`, `edit<Type>Mark`, `reviseData`) to change it, or another id to add one |
+| `duplicate-id` | A `create*` named the id of a mark or dataset the chart already has, or left out `id` while its default id is taken | The action in `use` (`editPlot`, `edit<Type>Mark`, `reviseData`, `editDerivedData`) with the id in `target`, or another id to add one |
+| `chart-owned` | A data call named a table a plot made for its own marks; `target` is the plot | The plot's editor in `use`, such as `editPlot({ target })`, or `removeMark({ target })` |
+| `owned-mark` | `removeMark` named a part of a plot, such as a box plot's whisker | `removeMark({ target })` with the plot in `target` (in `use`) |
+| `legend-not-kept` | A color re-encoding needs another kind of legend, and the legend has settings that kind cannot keep | `removeLegend({ target })` (in `use`), then repeat the call |
+| `data-order` | `orderCategories` on a waterfall or OHLC plot, which draws its categories in row order | Order the rows, or `editXScale({ target, domain })` (in `use`) |
 | `field-unavailable` | The field is a column of no data the mark can read | One of the columns in `candidates` |
 | `no-series` | A gradient or raincloud plot was asked to split its marks by another field | A kind that has a series: `switchMark({ to: "box" })` or `"violin"`, or color by the plot's own category |
 | `split-unavailable` | The plot cannot be split by that field; the message carries why | A field the kind can split by, or another kind |

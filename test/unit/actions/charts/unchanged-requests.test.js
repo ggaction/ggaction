@@ -94,9 +94,10 @@ test("untargeted label removal resolves the labelled mark or names the candidate
     .createPointMark({ id: "trend" })
     .encodeX({ field: "region", fieldType: "nominal" }).encodeY({ field: "sales" })
     .createMarkLabels({ id: "trendLabels", source: "trend" });
-  // The labels made last are the current ones.
-  assert.deepEqual(two.removeMarkLabels().semanticSpec.layers.map(layer => layer.id), ["main", "barLabels", "trend"]);
-  const { error, details } = refusal(() => two._withContext({ currentMark: undefined }).removeMarkLabels());
+  // A removal is never decided by which labels were made last.
+  assert.deepEqual(two.removeMarkLabels({ source: "trend" }).semanticSpec.layers.map(layer => layer.id), ["main", "barLabels", "trend"]);
+  assert.deepEqual(bars.createMarkLabels({ id: "barLabels" }).removeMarkLabels().semanticSpec.layers.map(layer => layer.id), ["main"]);
+  const { error, details } = refusal(() => two.removeMarkLabels());
   assert.match(error.message, /removeMarkLabels source is ambiguous; provide source \("main" or "trend"\)/);
   assert.equal(details.code, "ambiguous-resource");
   assert.deepEqual([...details.candidates], ["main", "trend"]);

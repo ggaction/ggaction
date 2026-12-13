@@ -744,7 +744,25 @@ type BasicMethodKey =
   | "createHorizontalGrid"
   | "createVerticalGrid"
   | "createLegend"
-  | "createGuides";
+  | "createGuides"
+  | "editCanvas"
+  | "editPointMark"
+  | "editLineMark"
+  | "editBarMark"
+  | "editRectMark"
+  | "editAxes"
+  | "editXAxisLine"
+  | "editYAxisLine"
+  | "editXAxisTicks"
+  | "editYAxisTicks"
+  | "editXAxisLabels"
+  | "editYAxisLabels"
+  | "editXAxisTicksAndLabels"
+  | "editYAxisTicksAndLabels"
+  | "editXAxisTitle"
+  | "editYAxisTitle"
+  | "editSemantic"
+  | "editGraphics";
 
 type RebindMethod<T> = T extends (...args: infer Args) => ChartProgram
   ? (...args: { [K in keyof Args]: Exclude<Args[K], { target: ScopedActionTarget | readonly unknown[] }> }) => BasicChartProgram
@@ -948,19 +966,27 @@ export interface ErrorDetails {
    * "guide-space". A plot edit that cannot carry an earlier decision reports
    * "<decision>-not-kept" ("encoding-not-kept", "mark-filter-not-kept",
    * "category-order-not-kept", "labels-not-kept", "selection-not-kept",
-   * "overlay-not-kept", "statistic-not-kept") and names the releasing action in `use`.
+   * "overlay-not-kept", "statistic-not-kept", "legend-not-kept") and names the releasing action in `use`.
+   * A resource a plot made for itself is changed through the plot: "chart-owned"
+   * (a dataset) and "owned-mark" (a part) name the plot in `target` and its
+   * editor in `use`.
    * A request the chart cannot take as it stands names what stands in the way:
    * "encoded-property" (a constant over a field encoding), "series-layout",
-   * "selection-reference", "shared-scale", each with the next call in `use`.
+   * "selection-reference", "shared-scale", "data-order" (category order on a
+   * plot that draws its rows in order), each with the next call in `use`.
    * "no-change" marks a request that restates the chart; like a removal with
    * nothing to remove ("missing-resource") or an edit that states nothing
    * ("invalid-option"), it is answered with the chart unchanged when it is the
    * called action's own refusal.
    */
   readonly reason?: string;
-  /** The action to call instead of, or before, the rejected one. */
+  /** The action to call instead of, or before, the rejected one. Only an action the program has. */
   readonly use?: string;
-  /** The mark or plot the rejected call addressed. */
+  /**
+   * The resource the `use` call addresses, or the mark or plot the rejected call
+   * addressed: pass it as that call's `target` (`source` for `reviseData`, `id`
+   * for `removeData`).
+   */
   readonly target?: string;
   /** The role a plot kind lacks ("along", "value" or "series") when `reason` is "role-missing". */
   readonly role?: string;

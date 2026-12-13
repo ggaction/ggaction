@@ -7,8 +7,10 @@ import { createComputedData, materializeComputedData } from "./computed.js";
 import { createDerivedData } from "./derived.js";
 import { createBasicBin2DData } from "./basicBin2d.js";
 import { materializeBin2DData } from "./bin2dMaterialize.js";
+import { registerAuthoredCurrentData } from "./currentData.js";
 
 export function registerBasicDataActions(ProgramClass) {
+  registerAuthoredCurrentData();
   ProgramClass.prototype.createData = createData;
   ProgramClass.prototype.applyDataUpdate = applyCreateDataUpdate;
   ProgramClass.prototype.createParameter = createParameter;

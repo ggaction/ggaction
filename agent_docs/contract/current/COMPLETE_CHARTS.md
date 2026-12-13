@@ -134,7 +134,11 @@ Owner를 지우고 수정된 옵션으로 다시 만드는 편집기(`editPlot`,
 - 병합은 한 단계다. object option은 변경이 말하지 않은 key를 유지하고, field를 문자열로 쓴 option에 `field` 없는
   object를 주면 그 field를 유지한다(`editPlot({ y: { aggregate: "mean" } })`). `undefined`는 option을 철회한다.
 - `target` 생략 시 chart의 유일한 plot, 여럿이면 current mark가 속한 plot. plot에 붙은 것(overlay, reference line,
-  label)은 후보가 아니다. 모호하면 `ambiguous-resource`와 후보를 낸다.
+  label)은 후보가 아니다. 모호하면 `ambiguous-resource`와 후보를 낸다. current mark의 plot이 요청을 받을 수 없으면
+  (scatter에 `aggregate`) 다른 plot으로 옮기지 않고 거부하며, 거부 details의 `candidates`가 그 요청을 받는 mark를
+  낸다(`registerRequestRefusal`, `src/actions/marks/shared.js`). `describeAction(..., { execute: true })`는 target 없이
+  성공한 call이 바꾼 plot을 `target` check(`code: "resolved-target"`, `reason: "current-mark" | "only-candidate"`)로
+  낸다.
 - `orientation: "vertical" | "horizontal"`은 방향이 둘인 모든 종류에서 같은 뜻이다(값이 뻗는 축). 생성 action이 이
   단어를 받는 종류에는 그대로 전달하고, position을 `x`/`y`로 받는 종류는 두 option을 맞바꾼다. Histogram은
   `orientation`을 받는다: horizontal은 y를 bin하고 x로 count하며(binned position), 측정값 축의 결정(제목, domain)은

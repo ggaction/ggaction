@@ -1,4 +1,4 @@
-import { noChange, nothingStated } from "../../core/diagnostics.js";
+import { noChange, nothingStated, annotateError } from "../../core/diagnostics.js";
 import { closedAction } from "../../core/action.js";
 import { validateUserId } from "../../core/identifiers.js";
 
@@ -55,11 +55,13 @@ function resolveBin2DOwner(program, requested) {
   );
   if (current.length === 1) return current[0][0];
   if (current.length > 1) {
-    throw new Error("2D bin owner is ambiguous; provide target.");
+    throw annotateError(new Error("2D bin owner is ambiguous; provide target."),
+      { code: "ambiguous-resource", optionPath: "target", candidates: current.map(([id]) => id) });
   }
   if (owners.length === 1) return owners[0][0];
-  if (owners.length === 0) throw new Error("No 2D bin owner is available.");
-  throw new Error("2D bin owner is ambiguous; provide target.");
+  if (owners.length === 0) throw annotateError(new Error("No 2D bin owner is available."), { code: "missing-resource" });
+  throw annotateError(new Error("2D bin owner is ambiguous; provide target."),
+    { code: "ambiguous-resource", optionPath: "target", candidates: owners.map(([id]) => id) });
 }
 
 function requireCurrentBin2D(program, id, config) {

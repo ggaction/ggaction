@@ -561,8 +561,8 @@ without naming generated child layers.
 ## `removeRegression`
 
 - Signature: `removeRegression({ target? })`.
-- `target`: 회귀를 맞춘 point mark ID, 또는 그 회귀의 band/line ID(같은 회귀로 해석한다). 생략하면 current mark의
-  plot owner가 가진 회귀, 아니면 chart에 하나뿐인 회귀다. 회귀가 여럿이고 current mark가 어느 것도 가리키지 않으면
+- `target`: 회귀를 맞춘 point mark ID, 또는 그 회귀의 band/line ID(같은 회귀로 해석한다). 생략하면 chart에 하나뿐인
+  회귀다. 제거는 current mark로 정하지 않는다: 회귀가 여럿이면
   `{ code: "ambiguous-resource", optionPath: "target", candidates }`로 거부한다. Mark가 아닌 ID는
   `{ code: "missing-resource", resourceId, optionPath: "target", candidates }`로 거부한다.
 - Effect: 그 회귀의 line과 band layer(그 위에 붙인 label·legend 포함), fitted derived dataset, 회귀가 자기 그룹을

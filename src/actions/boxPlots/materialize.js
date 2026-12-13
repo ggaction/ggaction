@@ -1,4 +1,5 @@
 import { boxBarWidth, boxWhiskerAppearance } from "./options.js";
+import { annotateError } from "../../core/diagnostics.js";
 import { applyFacadeGuides } from "../charts/shared.js";
 import { action } from "../../core/action.js";
 import { validateUserId } from "../../core/identifiers.js";
@@ -34,9 +35,9 @@ export const materializeBoxPlot = /* @__PURE__ */ action(
     if (x?.field === undefined || y?.field === undefined) return this;
     const orientation = resolveBoxOrientation(x, y);
     if (orientation === undefined) {
-      throw new Error(
+      throw annotateError(new Error(
         "createBoxPlot requires one categorical axis and one quantitative axis."
-      );
+      ), { code: "invalid-value", candidates: ["x", "y"] });
     }
     const category = orientation === "vertical" ? x : y;
     const measure = orientation === "vertical" ? y : x;

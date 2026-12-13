@@ -116,7 +116,8 @@ test("filters the current mark through an immutable derived dataset", () => {
     values: [rows[0], rows[2]]
   });
   assert.equal(program.semanticSpec.layers[0].data, "pointsFilteredData");
-  assert.equal(program.context.currentData, "pointsFilteredData");
+  // The filtered rows are the mark's own: a later request that names no data reads the author's.
+  assert.equal(program.context.currentData, "rows");
   assert.deepEqual(program.resolvedScales.x.domain, [1, 3]);
   assert.deepEqual(program.resolvedScales.y.domain, [10, 30]);
   assert.equal(program.graphicSpec.objects.points.items.length, 2);

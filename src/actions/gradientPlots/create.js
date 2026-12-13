@@ -1,4 +1,5 @@
 import { assertFacadeBindingFrame } from "../charts/frame.js";
+import { annotateError } from "../../core/diagnostics.js";
 import { closedAction } from "../../core/action.js";
 
 import { findDataset } from "../../selectors/datasets.js";
@@ -45,9 +46,9 @@ export const createGradientPlot = /* @__PURE__ */ closedAction(
       positions.x !== undefined && positions.y !== undefined &&
       positions.orientation === undefined
     ) {
-      throw new Error(
+      throw annotateError(new Error(
         "createGradientPlot requires one categorical axis and one quantitative axis."
-      );
+      ), { code: "invalid-value", candidates: ["x", "y"] });
     }
     const density = resolveGradientDensity(args.density);
     const width = resolveGradientWidth(args.width);

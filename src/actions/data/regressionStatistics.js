@@ -7,6 +7,7 @@ import {
   regressionStatisticsRows
 } from "../../grammar/regression/statistics.js";
 import { requireDerivedDataset } from "./shared.js";
+import { datasetTaken } from "./taken.js";
 import { resolveDerivedDataOwner, reviseDerivedData } from "./edit.js";
 
 function ensureFitStatistics(program, source) {
@@ -45,7 +46,7 @@ export const createRegressionStatisticsData = /* @__PURE__ */ closedAction(
   { op: "createRegressionStatisticsData", description: "Create counts, coefficients and R-squared from a linear regression dataset." }, ["id", "source"],
   function (args = {}) {
     const id = validateUserId(args.id, "Regression statistics dataset id");
-    if (hasDataset(this, id) || hasDatasetOwner(this, id)) throw new Error(`Dataset "${id}" already exists.`);
+    if (hasDataset(this, id) || hasDatasetOwner(this, id)) throw datasetTaken(this, id);
     const source = resolveDatasetReference(this,
       validateUserId(args.source, "Regression statistics source id"), "Regression statistics source");
     const next = ensureFitStatistics(this, source)

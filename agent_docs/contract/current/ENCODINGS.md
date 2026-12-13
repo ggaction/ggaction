@@ -205,8 +205,8 @@ Evidence: `test/unit/actions/encodings/basic-scale-reassignment.test.js`, `test/
 - `channel` is the closed vocabulary `"x" | "y" | "x2" | "y2" | "xOffset" | "yOffset" |
   "theta" | "radius" | "color" | "stroke" | "strokeDash" | "strokeWidth" | "size" | "shape" | "group" |
   "angle" | "opacity" | "text" | "dx" | "dy"`.
-- `target` resolves the current mark when it owns the requested channel, otherwise the unique active owner;
-  ambiguous ownership requires an explicit mark ID. A channel the resolved mark does not encode leaves the chart
+- `target` resolves the unique active owner of the channel, never the mark made last;
+  ambiguous ownership requires an explicit mark ID (`code: "ambiguous-resource"`, `candidates`). A channel the resolved mark does not encode leaves the chart
   unchanged (LIFECYCLE.md, Requests that ask for nothing); an unknown `target` is still refused.
 - `channel: "radius"` names what the author sees as the point's radius. When no mark holds a Polar radius encoding it
   removes the point's constant glyph radius through wrapped `removePointRadius`; a Polar radius encoding is removed as before.
@@ -1134,8 +1134,9 @@ encodeX2(options: RulePositionAssignment | AreaSecondaryXAssignment): ChartProgr
 ## `removeCategoryOrder`
 
 - Signature: `removeCategoryOrder({ target?, channel? })`.
-- Target/channel resolution은 `orderCategories`와 같다. Active category-order assignment가 없으면 chart를 그대로
-  반환한다(LIFECYCLE.md).
+- Target/channel resolution은 `orderCategories`와 같다. 단 removal이므로 target을 recency(current mark)로 고르지
+  않는다: assignment가 있는 mark가 하나면 그 mark, 여럿이면 `code: "ambiguous-resource"`와 `candidates`로 거절한다.
+  Active category-order assignment가 없으면 chart를 그대로 반환한다(LIFECYCLE.md).
   `channel`을 생략하면 범주형 position이 여럿이어도 assignment가 하나뿐일 때 그 channel을 쓴다.
 - Effect: complete `encoding[channel].categoryOrder` assignment를 structural removal하고 automatic observed
   first-appearance domain, mark geometry, connected axis와 selection item order를 다시 materialize한다.

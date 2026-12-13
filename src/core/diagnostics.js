@@ -48,9 +48,43 @@ export function nothingStated(error) {
 // A create action named an id that something already has. The rejection keeps
 // its sentence and adds the two ways on: the action that changes what is
 // there, and another id for a second one.
+const duplicateSentences = new WeakMap();
 export function duplicateIdError(message, id, use, call = use) {
   const guidance = use === undefined ? " Give the new one another id."
     : ` Use ${call} to change it, or give the new one another id.`;
-  return annotateError(new Error(`${message}${guidance}`),
+  const error = annotateError(new Error(`${message}${guidance}`),
     { code: "duplicate-id", reason: "duplicate-id", resourceId: id, ...(use === undefined ? {} : { use }) });
+  duplicateSentences.set(error, message);
+  return error;
 }
+
+/** The sentence a duplicate-id rejection states before its advice. */
+export function duplicateIdSentence(error) {
+  return duplicateSentences.get(error);
+}
+
+// The request named something a chart action made for one of its marks: the
+// author never named it, so only its owner's action changes it. The rejection
+// keeps its sentence and names that owner and the call that reaches it.
+export function chartOwned(message, id, owner, use) {
+  const call = use === undefined ? "" : ` Use ${use}({ target: "${owner}"${/^edit/.test(use) ? ", ... " : " "}}) instead.`;
+  return annotateError(new Error(`${message} It belongs to "${owner}".${call}`), {
+    code: "incompatible-resource", reason: "chart-owned", resourceId: id, target: owner, ...(use === undefined ? {} : { use })
+  });
+}
+
+/** An encoder told neither or both of value and field. */
+export function valueOrField(operation) {
+  return annotateError(new Error(`${operation} requires exactly one of value or field.`),
+    { code: "invalid-option", optionPath: "field", candidates: ["field", "value"] });
+}
+
+/** A field no row of the data carries, with the columns it does have. */
+export function unavailableField(message, rows, field) {
+  const columns = [...new Set((Array.isArray(rows) ? rows : []).slice(0, 64)
+    .flatMap(row => row !== null && typeof row === "object" ? Object.keys(row) : []))]
+    .filter(name => !name.startsWith("__"));
+  return annotateError(new Error(message + (columns.length === 0 ? "" : ` Its columns are ${columns.map(name => `"${name}"`).join(", ")}.`)),
+    { code: "invalid-value", reason: "field-unavailable", field, candidates: columns });
+}
+

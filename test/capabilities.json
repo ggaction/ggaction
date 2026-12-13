@@ -1235,6 +1235,10 @@
       },
       {
         "type": "file",
+        "path": "unit/inspection-resolved-target.test.js"
+      },
+      {
+        "type": "file",
         "path": "unit/interaction-native-composition.test.js"
       },
       {

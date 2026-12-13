@@ -2318,7 +2318,7 @@
   },
   {
     "id": "docs/editing-charts.md#when-a-call-is-rejected:1",
-    "sha256": "b314c5d90a7e8469cbe5c43ce249ee2d1319c656212c6bf722d5ffb18f6e765a",
+    "sha256": "cba2558428e7ea5ac19d40225d9d456af49f39f805a83e4e079e5b3ca4b9a593",
     "mode": "contextual-fragment",
     "owner": "docs/editing-charts.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"When a call is rejected\" on docs/editing-charts.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."

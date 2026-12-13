@@ -35,6 +35,9 @@ This release makes a chart editable by appending one call: the call does not dep
 
 ### Changed behavior
 
+- **Removals without `target` are never decided by the mark made last**: with several candidates they refuse with `ambiguous-resource` and `candidates`. A targetless request the current mark cannot take is refused, with the marks that take it in `candidates`.
+- A plot appended without `data` reads the author's data, never a plot's own summary or fit table. `ggaction/basic` gains `editCanvas`, and its types declare the editors its runtime has.
+
 - **An exact-plot or responsive Canvas is a function of what it holds now**: adding then removing a guide returns the Canvas to its size, and crowded axis labels and long titles on an exact plot wrap, turn or thin as on the default layout instead of being refused.
 - In-plot legends wrap into columns down the plot, and lopsided growth keeps the requested shape: 60 legend entries on a 160×120 Canvas give a 4:3 Canvas between about 570×430 and 800×600 depending on labels and position (this corrects the earlier "about 680×510").
 
@@ -189,6 +192,12 @@ This release makes a chart editable by appending one call: the call does not dep
 - An overlay through points no longer needs `orderBy`: it runs along the axis that names the points (x through a scatter), and an order that was not stated follows the plot when it is turned.
 
 ### Errors and inspection
+
+- **Every refusal from validating a request carries a specific `code`**, and `use` always names an action the program has (the Basic entry drops a `use` it lacks and says the full entry has it); `target` is what that call addresses.
+- A table or part a plot made for its own marks is changed through the plot: `chart-owned` and `owned-mark` refusals name the plot and its editor.
+- Creating a second resource with a taken default id is refused with `duplicate-id`, naming the holder and its editor; ids are never invented.
+- `orderCategories` on waterfall and OHLC plots refuses with `data-order` (`use: "editXScale"`); colour re-encoding that needs another legend kind refuses with `legend-not-kept` (`use: "removeLegend"`). Unknown `removeData`/`removeScale`/`removeCoordinate` ids come with `candidates`.
+- `describeAction(..., { execute: true })` reports the mark a targetless call changed.
 
 - Automatic layout decisions are reported as `labels-adapted`, `title-wrapped` and `legend-wrapped` inspection findings.
 - An exact plot that cannot hold an in-plot guide names the plot that can (`requiredPlot`, `use: "editCanvas"`); a negative title offset no Canvas cures is refused at once with the offset that fits (`use: "editTitle"`); values a side or corner legend cannot take are typed `fixed-placement` with `use: "editLegend"`.

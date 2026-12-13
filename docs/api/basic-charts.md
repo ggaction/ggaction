@@ -132,6 +132,14 @@ Basic also supports `createParameter` and `createComputedData`, including explic
 version 2 expressions. Parameter editing/removal and derived-data editing remain
 Full actions. [Expressions and parameters](./data/expressions-and-normalization.md)
 
+What a Basic program can change after creation is its Canvas (`editCanvas`, and
+`createCanvas` again), its marks (`editPointMark`, `editLineMark`,
+`editBarMark`, `editRectMark`), and its axes (`editAxes` and the axis line,
+tick, label, and title editors). `editTitle`, `editPlot`, `switchMark`,
+`reviseData`, and the remove actions are Full actions: build the chart from
+`ggaction` to append them. A Basic refusal names in `use` only a call the Basic
+program has; when the next step is a Full action, the message says so.
+
 ## Revise or redraw a plot
 
 A plot made by one of these facades, or by any other `create*Plot` action, is

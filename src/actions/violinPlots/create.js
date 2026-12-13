@@ -1,4 +1,5 @@
 import { assertFacadeBindingFrame } from "../charts/frame.js";
+import { annotateError } from "../../core/diagnostics.js";
 import { inferPositionFieldType } from "../distributions/fieldTypes.js";
 import { resolveDensityCreation } from "../encodings/density.js";
 import { action } from "../../core/action.js";
@@ -54,11 +55,11 @@ export function resolveViolinRoles(dataset, xValue, yValue, operation) {
   if (xCategorical === yCategorical || (
     x.fieldType !== "quantitative" && y.fieldType !== "quantitative"
   )) {
-    throw new Error(roleError);
+    throw annotateError(new Error(roleError), { code: "invalid-value", candidates: ["x", "y"] });
   }
   const category = xCategorical ? x : y;
   const value = xCategorical ? y : x;
-  if (value.fieldType !== "quantitative") throw new Error(roleError);
+  if (value.fieldType !== "quantitative") throw annotateError(new Error(roleError), { code: "invalid-value", candidates: ["x", "y"] });
   return {
     x,
     y,

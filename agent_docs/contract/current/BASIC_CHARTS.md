@@ -1,6 +1,12 @@
 # Current Basic Chart facade contracts
 
 Basic Chart facade는 existing domain action을 wrapped child로 조합하는 user-facing aggregate create action이다.
+
+Basic entry의 생성 후 편집: `editCanvas`(`createCanvas` 재호출은 이것으로 revise), `editPointMark`, `editLineMark`,
+`editBarMark`, `editRectMark`, `editAxes`와 axis line·tick·label·title editors, `editSemantic`, `editGraphics`를
+runtime과 `types/basic.d.ts`가 함께 제공한다. `editTitle`, `editPlot`, `switchMark`, `reviseData`와 remove actions는 Full
+action이다(gzip 상한 455,000 bytes, `scripts/browser-bundle-size.js`). Basic 거부의 `use`는 Basic program에 있는
+action만 낸다: 없는 action이면 `use`를 빼고 message에 full `ggaction` entry를 말한다(`callableUse`, `src/core/action.js`).
 별도 semantic schema, compiler, materialization config와 renderer branch를 만들지 않는다. Canvas와 source dataset은
 선행 state에 있어야 하고 생성 후 편집은 resource-specific action을 사용한다.
 

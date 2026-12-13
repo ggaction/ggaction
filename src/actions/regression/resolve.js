@@ -143,9 +143,9 @@ export function findRegressionPoint(program, requested) {
   const implied = impliedRegressionMark(program, eligible);
   if (implied !== undefined) return implied;
   if (eligible.length === 0) {
-    throw new Error(
+    throw annotateError(new Error(
       "createRegression requires an eligible quantitative point mark."
-    );
+    ), { code: "missing-resource" });
   }
   throw annotateError(new Error("createRegression target is ambiguous; provide target."),
     { code: "ambiguous-resource", optionPath: "target", candidates: eligible.map(layer => layer.id) });

@@ -1,4 +1,5 @@
 import { statisticalReferencePositions } from "../../../grammar/statisticalReference.js";
+import { unavailableField } from "../../../core/diagnostics.js";
 import { findLayer } from "../../../selectors/layers.js";
 import { validatePositionSource } from "../../../grammar/positionPolicies/source.js";
 import { assertProgramSingleY } from "../../../materialization/frameState.js";
@@ -372,7 +373,7 @@ export function resolveLayerPositionEncoding(program, channel, args, operation, 
   if (layer.mark.type === "bar" && program.markConfigs[target]?.boxPlot === undefined) {
     if (fieldType === "quantitative" && dataset.values.length > 0 &&
       !dataset.values.some(row => Object.hasOwn(row, field))) {
-      throw new Error(`${operation} field "${field}" does not exist in the dataset.`);
+      throw unavailableField(`${operation} field "${field}" does not exist in the dataset.`, dataset.values, field);
     }
     if (fieldType === "quantitative") {
       validateAggregateFieldValues(dataset.values, field, fieldType);

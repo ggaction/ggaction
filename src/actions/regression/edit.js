@@ -58,7 +58,7 @@ export function resolveRegressionOwner(program, requested) {
   }
   const implied = impliedRegressionMark(program, eligible);
   if (implied !== undefined) return implied;
-  if (eligible.length === 0) throw new Error("No regression owner is available.");
+  if (eligible.length === 0) throw annotateError(new Error("No regression owner is available."), { code: "missing-resource" });
   throw annotateError(new Error("Regression owner is ambiguous; provide target."),
     { code: "ambiguous-resource", optionPath: "target", candidates: eligible.map(owner => owner.id) });
 }
