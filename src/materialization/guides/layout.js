@@ -16,6 +16,7 @@ import { canAdoptMeasuredLayout, adoptMeasuredLayout, hasAdoptedLayout, isGuideS
 import { isNestedRequest, registerRequestRecovery, registerRequestInvariant } from "../../core/action.js";
 import { resolveConcreteGraphicBounds } from "../../grammar/schemas/graphicBounds.js";
 import { isPreparedRequirement } from "../../core/preparedRequirement.js";
+import { isCanvasPinnedInk } from "../pinnedInk.js";
 import { prepareCanvasResourceRevisionStages, applyCanvasResourceRevision, finishCanvasStages } from "../canvasResourceRevision.js";
 export { resolveGuideCollisionBlocks } from "./resources.js";
 
@@ -275,6 +276,7 @@ function neededExactPlotMargin(program, requested) {
   const plot = resolveGraphicBounds(program);
   const reach = { top: 0, right: 0, bottom: 0, left: 0 };
   for (const id of graphic.order.flatMap(id => id === "canvas" ? canvas.children ?? [] : [id])) {
+    if (isCanvasPinnedInk(graphic, id)) continue;
     const bounds = resolveConcreteGraphicBounds(graphic, id, program.materializationConfigs.textMetrics);
     if (bounds === undefined || ![bounds.left, bounds.right, bounds.top, bounds.bottom].every(Number.isFinite)) continue;
     reach.left = Math.max(reach.left, plot.x - bounds.left);
