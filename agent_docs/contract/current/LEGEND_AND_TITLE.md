@@ -478,6 +478,11 @@ and absent shared owners reject. Selected member removal follows native fused-bl
   top-left 760×570이고, `Group name <n>`이면 right 574×431, top 733×550이다.
 - 저자가 `columns`를 쓰지 않은 legend가 여러 열 또는 행으로 감기면 `inspectProgram().findings`에 `legend-wrapped`
   finding이 생긴다.
+- Side(left/right)와 corner legend에 받을 수 없는 `align`(center 외), `direction`(vertical 외), `titlePosition`(top 외),
+  item legend의 `columns`(1 외)를 쓰면 기존 메시지 뒤에 `Leave <option> out, or place the legend above or below the plot: editLegend({ position: "bottom", <option>: <value> }).`
+  를 붙여 거부한다. Details는 `code: "invalid-value"`, `reason: "fixed-placement"`, `optionPath`, `use: "editLegend"`이며
+  안내한 호출은 그대로 받아들여진다(`src/actions/guides/legends/placement.js`,
+  `test/unit/actions/guides/legend-move-settings.test.js`).
 - 유지하는 거부: `layout: "strict"`, 열로 감아도 exact-inner `plot`에 들어가지 않는 in-plot legend
   (`In-plot legend does not fit the plot; reduce its content or dimensions.` 뒤에 CORE.md의 `editCanvas` 안내,
   `use: "editCanvas"`, `requiredPlot`), exact-inner `plot` Canvas에서 `at`과 명시적 `offset`으로 준 legend group의

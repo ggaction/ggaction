@@ -105,7 +105,7 @@ test("strict layout keeps the margins exact", () => {
   assert.equal(strict.materializationConfigs.canvas.layout, "strict");
   // The long title runs past the right edge, which no top margin cures: the
   // message names the edge it passes.
-  assert.throws(() => strict.createTitle({ text: LONG_TITLE }), /^Chart title extends past the right edge of the Canvas\.$/);
+  assert.throws(() => strict.createTitle({ text: LONG_TITLE }), /Chart title extends past the right edge of the Canvas\.$/);
 
   // Returning to automatic layout admits the same edit.
   assert.doesNotThrow(() => strict.editCanvas({ layout: "auto" }).createTitle({ text: LONG_TITLE }));

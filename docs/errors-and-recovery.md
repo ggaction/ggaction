@@ -121,6 +121,7 @@ Encodings, selections, and axes:
 | `selection-grain` | A selection names a field the drawn marks do not keep, because each mark stands for several rows; `candidates` lists the fields they do keep | Select by one of `candidates`, or filter the data instead of the marks |
 | `channel` | `orderCategories` named a channel that has no categories; `candidates` lists the channel that does | Omit `channel`, or use one of `candidates` |
 | `discrete-axis` | A tick `count` was requested on a category axis | `values` on that axis, or `count` on the other axis |
+| `fixed-placement` | A legend beside the plot or in a plot corner was given an `align`, `direction`, `titlePosition`, or (item legends) `columns` it cannot take; `optionPath` names the option | The option left out, or the call in `use` with `position: "bottom"`, as the message shows: `editLegend({ position: "bottom", align: "left" })` |
 | `outside-domain` | A reference value lies beyond a fixed scale domain | A value inside the domain, or the action in `use` (`editScale({ id, domain })`) first |
 
 Compositions and facets:

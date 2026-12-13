@@ -71,7 +71,8 @@ placed with `at` or `offset` that does not fit a Canvas with exact
 `plot: { width, height }` (the message names a plot that holds it, and
 `editCanvas({ plot: false })`); a negative title `offset` that moves the title
 over the plot or past the Canvas edge (the message names the offset that fits);
-`align` or `titlePosition` written on a side legend; a table column whose written `width` cannot hold its truncation mark;
+`align` or `titlePosition` written on a side legend (`reason: "fixed-placement"`;
+the message names the option and `editLegend({ position: "bottom", ... })`); a table column whose written `width` cannot hold its truncation mark;
 facet headers in `topLane: "shared"`; and a `responsive` Canvas policy. See
 [Errors and Recovery](./errors-and-recovery.md#reasons) for the error details.
 
