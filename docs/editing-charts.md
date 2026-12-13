@@ -18,9 +18,11 @@ request, and what to do when a call is rejected.
 
 ## What an appended call can rely on
 
-1. **Earlier decisions stay.** A category order, a color, labels, highlights,
-   and filters set by earlier calls survive later edits, including edits that
-   rebuild the plot such as changing its statistic or its measure.
+1. **Earlier decisions stay.** A category order, a constant style, a field
+   bound to color, size, shape or another appearance channel with its palette
+   and legend, labels, highlights, and filters set by earlier calls survive
+   later edits, including edits that rebuild the plot such as changing its
+   statistic or its measure.
 2. **A call without `target` edits the chart's mark.** Labels, annotations,
    and reference lines added earlier do not change what the call means.
 3. **Editing something that is not there creates it.** `editTitle`,

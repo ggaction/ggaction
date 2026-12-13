@@ -525,7 +525,8 @@ export const editEndpointPlot = /* @__PURE__ */ action(
     if (invalid !== undefined) {
       throw new Error(`editEndpointPlot ${invalid} is not available for ${current.kind} plots.`);
     }
-    const revised = { ...current.options, guides: retainFacadeAxisPresence(this, owner, current.options.guides) };
+    const unrevised = { ...current.options, guides: retainFacadeAxisPresence(this, owner, current.options.guides) };
+    const revised = { ...unrevised };
     for (const key of changes) revised[key] = args[key];
     const axes = { fromAxis: current.orientation === "vertical" ? "y" : "x",
       toAxis: revised.orientation === "vertical" ? "y" : "x" };
@@ -541,9 +542,11 @@ export const editEndpointPlot = /* @__PURE__ */ action(
     assertEndpointFrame(previewMarkRemovalFrame(detached.program, owner.id), { id: owner.id, source: revised.data,
       category, value, summary: normalizeSummary(revised.summary, operation), orientation: normalizeOrientation(revised.orientation, operation),
       coordinate: revised.coordinate, guides: revised.guides, role: current.kind === "dumbbell" ? "end" : "value" });
-    let next = detached.program.removeMark({ target: owner.id });
-    next = reviseRequestedScales(next, owner.id, revised, changes);
-    const rebuilt = reattachOwnerIntent(next[KIND_METHOD[current.kind]](revised), detached.intent, operation);
+    const removed = detached.program.removeMark({ target: owner.id });
+    const next = reviseRequestedScales(removed, owner.id, revised, changes);
+    const rebuilt = reattachOwnerIntent(next[KIND_METHOD[current.kind]](revised), detached.intent, operation, {
+      baseline: () => removed[KIND_METHOD[current.kind]](unrevised)
+    });
     return restoreStatisticalDependents(rebuilt, retained.references, { ...axes, fallbackSource: owner.id });
   })
 );

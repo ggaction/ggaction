@@ -376,9 +376,7 @@
         },
         {
           "id": "action.orderCategories",
-          "options": [
-            "channel"
-          ]
+          "options": []
         }
       ],
       "unresolved": []

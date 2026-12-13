@@ -11,16 +11,20 @@ import { releaseMarkFilters, replayMarkFilters } from "../data/markFilterScope.j
 import { RECT_RADIUS_PROPERTIES } from "../../grammar/roundedRect.js";
 import { STROKE_STYLE_PROPERTIES } from "../../grammar/strokeStyle.js";
 import { POSITION_CHANNELS } from "../../core/vocabulary.js";
+import { annotateError } from "../../core/diagnostics.js";
+import { captureLayerEncodings, restoreLayerEncodings } from "../encodings/carry.js";
 
 // An owner editor that replaces its marks (remove, then create with revised
 // options) must hand every later-authored decision back to the replacement.
 // This module owns that rule so each facade does not keep its own partial list:
 // detach before the removal, reattach after the rebuild.
 //
-// Carried: category order, constant mark appearance, axis/grid/legend
-// appearance and authored titles, attached labels, selections and highlights,
-// and the final-item filter. A decision the revised plot can no longer honor is reported with the
-// action that resolves it; it is never dropped silently.
+// Carried: category order, constant mark appearance, field and conditional
+// encodings of every non-position channel with their scales and legends,
+// axis/grid/legend appearance and authored titles, attached labels, selections
+// and highlights, and the final-item filter. A decision the revised plot can no
+// longer honor is reported with the action that resolves it; it is never
+// dropped silently.
 
 const MARK_STYLE_KEYS = Object.freeze([
   "fill", "opacity", "stroke", "strokeWidth", "strokeDash", ...STROKE_STYLE_PROPERTIES,
@@ -49,6 +53,7 @@ function captureLayer(program, id) {
     markType: layer.mark?.type,
     style: pick(config, MARK_STYLE_KEYS),
     barAppearance: config.barAppearance,
+    bindings: captureLayerEncodings(program, layer),
     categoryOrders
   };
 }
@@ -116,10 +121,21 @@ function restoreMarkStyles(program, intent, revised) {
   return next;
 }
 
-function categoryOrderTarget(program, captured, layer) {
-  const sameChannel = layer.encoding?.[captured.channel];
-  if (sameChannel?.scale === captured.scale) return captured.channel;
-  return POSITION_CHANNELS.find(channel => layer.encoding?.[channel]?.scale === captured.scale);
+// A category order belongs to the category the mark shows, not to the scale id
+// that happens to position it. The rebuilt mark receives it on the channel that
+// still reads the same scale (also after an orientation change), else on the
+// one discrete position channel that shows the category now. Two candidates
+// with nothing to tell them apart are never connected by guess.
+function categoryOrderTarget(captured, layer) {
+  if (layer.encoding?.[captured.channel]?.scale === captured.scale) return { channel: captured.channel };
+  const sameScale = POSITION_CHANNELS.filter(channel => layer.encoding?.[channel]?.scale === captured.scale);
+  if (sameScale.length === 1) return { channel: sameScale[0] };
+  const discrete = POSITION_CHANNELS.filter(channel =>
+    ["nominal", "ordinal"].includes(layer.encoding?.[channel]?.fieldType));
+  const sameField = discrete.filter(channel => layer.encoding[channel].field === captured.field);
+  if (sameField.length === 1) return { channel: sameField[0] };
+  if (discrete.length === 1) return { channel: discrete[0] };
+  return { candidates: sameField.length > 1 ? sameField : discrete };
 }
 
 function restoreCategoryOrders(program, intent, operation) {
@@ -128,8 +144,18 @@ function restoreCategoryOrders(program, intent, operation) {
     for (const entry of captured.categoryOrders) {
       const layer = findLayer(next, captured.id);
       if (layer === undefined) continue;
-      const channel = categoryOrderTarget(next, entry, layer);
-      if (channel === undefined) continue;
+      const { channel, candidates } = categoryOrderTarget(entry, layer);
+      if (channel === undefined) {
+        // No discrete position is left to order: the revised plot has no category axis.
+        if (candidates.length === 0) continue;
+        throw annotateError(new Error(
+          `${operation} cannot keep the category order of "${captured.id}": channels ` +
+          `${candidates.join(" and ")} both show categories. Name one with orderCategories({ target: ` +
+          `"${captured.id}", channel }) after this edit, or release the order with removeCategoryOrder({ target: ` +
+          `"${captured.id}", channel: "${entry.channel}" }) before it.`
+        ), { code: "ambiguous-resource", reason: "category-order-not-kept", use: "removeCategoryOrder",
+          target: captured.id, candidates });
+      }
       try {
         next = next.orderCategories({ target: captured.id, channel, ...entry.order });
       } catch (error) {
@@ -148,16 +174,31 @@ function restoreCategoryOrders(program, intent, operation) {
 /**
  * Hand the recorded decisions to the rebuilt owner. The owner keeps its id;
  * guides are matched by the scale they display. `revised` lists the mark style
- * properties the edit itself sets ("appearance" for all of them): the request
- * being applied always wins over the state it replaces.
+ * properties and encoding channels the edit itself sets ("appearance" for all
+ * style properties): the request being applied always wins over the state it
+ * replaces. `baseline` rebuilds the owner from its unrevised options; it tells
+ * an encoding the author appended from one the owner's options produce.
  */
-export function reattachOwnerIntent(program, intent, operation, { revised = [] } = {}) {
+export function reattachOwnerIntent(program, intent, operation, { revised = [], baseline } = {}) {
   if (findLayer(program, intent.owner) === undefined) return program;
+  const channels = Array.isArray(revised) ? revised : [];
+  // The baseline is built only when a rebuilt layer or legend differs from
+  // what was captured; an owner that cannot rebuild its unrevised options
+  // answers as if it had none.
+  let reference;
+  const unrevised = baseline === undefined ? undefined : () => {
+    if (reference === undefined) {
+      try { reference = { program: baseline() }; } catch { reference = { program: undefined }; }
+    }
+    return reference.program;
+  };
   let next = restoreBorrowingDependents(program, intent.dependents, intent.owner);
   next = restoreMarkStyles(next, intent, revised);
-  next = restoreGuideAppearance(next, intent.guides);
+  next = restoreLayerEncodings(next, intent.layers, operation, { part: "encoding", revised: channels, baseline: unrevised });
+  next = restoreGuideAppearance(next, intent.guides, { baseline: unrevised });
   next = restoreCategoryOrders(next, intent, operation);
   next = restoreTargetSelections(next, intent.selections, operation);
+  next = restoreLayerEncodings(next, intent.layers, operation, { part: "conditionals", revised: channels, baseline: unrevised });
   next = restoreMarkLabels(next, intent.labels, operation);
   const replayed = replayMarkFilters(next, intent.filters, operation);
   // The rebuilt owner stays the current mark; the data in view is its filtered

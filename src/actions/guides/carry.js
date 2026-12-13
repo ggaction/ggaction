@@ -165,10 +165,24 @@ function restoreLegend(program, captured) {
   return next.rematerializeLegend();
 }
 
-export function restoreGuideAppearance(program, captured) {
+// A legend the author added for an encoding the owner's options do not produce
+// is not part of the rebuild. It returns once its encoding does, unless the
+// unrevised owner (`baseline`) had it and the edit is what removed it.
+function recreateLegend(program, captured, baseline) {
+  if (program.guideConfigs.legend?.[captured.kind] !== undefined) return program;
+  if (baseline?.()?.guideConfigs.legend?.[captured.kind] !== undefined) return program;
+  try {
+    return program.createLegend({ target: captured.config.target });
+  } catch {
+    // Nothing the legend described is encoded any more.
+    return program;
+  }
+}
+
+export function restoreGuideAppearance(program, captured, { baseline } = {}) {
   let next = program;
   for (const axis of captured.axes) next = restoreAxis(next, axis);
   for (const grid of captured.grids) next = restoreGrid(next, grid);
-  for (const legend of captured.legends) next = restoreLegend(next, legend);
+  for (const legend of captured.legends) next = restoreLegend(recreateLegend(next, legend, baseline), legend);
   return next;
 }

@@ -38,7 +38,7 @@ export const ENCODING_CHANNEL_ORDER = Object.freeze([
   "opacity", "strokeWidth", "strokeDash", "angle", "text", "dx", "dy"
 ]);
 
-const CHANNEL_METHODS = Object.freeze({
+export const CHANNEL_METHODS = Object.freeze({
   x: "encodeX",
   y: "encodeY",
   x2: "encodeX2",

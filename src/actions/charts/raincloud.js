@@ -437,32 +437,35 @@ export const editRaincloudPlot = /* @__PURE__ */ action(
     }
     const ownerId = raincloudOwner(this, args.target);
     const current = this.markConfigs[ownerId].raincloudPlot;
-    const category = Object.hasOwn(args, "category") ? args.category : current.category;
-    const color = Object.hasOwn(args, "color") ? args.color
-      : Object.hasOwn(args, "category") && current.color?.field === current.category.field
-        ? { ...current.color, field: normalizeEncoding(category, "Raincloud category").field }
-        : current.color;
-    const candidateArgs = {
-      id: current.id,
-      data: Object.hasOwn(args, "data") ? args.data : current.source,
-      missing: args.missing ?? current.missing,
-      ...(current.coordinate === undefined ? {} : { coordinate: current.coordinate }),
-      category,
-      value: Object.hasOwn(args, "value") ? args.value : current.value,
-      orientation: args.orientation ?? current.orientation,
-      side: args.side ?? current.side,
-      density: Object.hasOwn(args, "density")
-        ? normalizeDensity(args.density, current.density)
-        : current.density,
-      summary: Object.hasOwn(args, "summary")
-        ? normalizeSummary(args.summary, current.summary)
-        : current.summary,
-      points: Object.hasOwn(args, "points")
-        ? normalizePoints(args.points, current.points)
-        : current.points,
-      color,
-      guides: current.guides
+    const candidate = args => {
+      const category = Object.hasOwn(args, "category") ? args.category : current.category;
+      const color = Object.hasOwn(args, "color") ? args.color
+        : Object.hasOwn(args, "category") && current.color?.field === current.category.field
+          ? { ...current.color, field: normalizeEncoding(category, "Raincloud category").field }
+          : current.color;
+      return {
+        id: current.id,
+        data: Object.hasOwn(args, "data") ? args.data : current.source,
+        missing: args.missing ?? current.missing,
+        ...(current.coordinate === undefined ? {} : { coordinate: current.coordinate }),
+        category,
+        value: Object.hasOwn(args, "value") ? args.value : current.value,
+        orientation: args.orientation ?? current.orientation,
+        side: args.side ?? current.side,
+        density: Object.hasOwn(args, "density")
+          ? normalizeDensity(args.density, current.density)
+          : current.density,
+        summary: Object.hasOwn(args, "summary")
+          ? normalizeSummary(args.summary, current.summary)
+          : current.summary,
+        points: Object.hasOwn(args, "points")
+          ? normalizePoints(args.points, current.points)
+          : current.points,
+        color,
+        guides: current.guides
+      };
     };
+    const candidateArgs = candidate(args);
     const axes = { fromAxis: current.orientation === "vertical" ? "y" : "x",
       toAxis: candidateArgs.orientation === "vertical" ? "y" : "x" };
     const retained = retainStatisticalDependents(this, ownerId);
@@ -471,13 +474,17 @@ export const editRaincloudPlot = /* @__PURE__ */ action(
     assertRaincloudFrame(frameView, normalizeCreate(frameView, candidateArgs, operation));
     const withoutCurrent = detached.program.removeMark({ target: ownerId });
     const revised = normalizeCreate(withoutCurrent, candidateArgs, operation);
-    const rebuilt = reattachOwnerIntent(buildRaincloud(alignExistingRoleScales(withoutCurrent, revised), {
-      ...revised,
-      ...(!Object.hasOwn(args, "data") && current.sourceFilter !== undefined
-        ? { sourceFilter: current.sourceFilter } : {})
-    }), detached.intent, operation, {
+    const rebuild = (request, sourceFilter) => {
+      const normalized = request === candidateArgs ? revised : normalizeCreate(withoutCurrent, request, operation);
+      return buildRaincloud(alignExistingRoleScales(withoutCurrent, normalized), {
+        ...normalized,
+        ...(sourceFilter && current.sourceFilter !== undefined ? { sourceFilter: current.sourceFilter } : {})
+      });
+    };
+    const rebuilt = reattachOwnerIntent(rebuild(candidateArgs, !Object.hasOwn(args, "data")), detached.intent, operation, {
       // Component and color patches carry appearance of their own.
-      revised: ["color", "density", "summary", "points"].some(key => Object.hasOwn(args, key)) ? "appearance" : []
+      revised: ["color", "density", "summary", "points"].some(key => Object.hasOwn(args, key)) ? "appearance" : [],
+      baseline: () => rebuild(candidate({}), true)
     });
     return restoreStatisticalDependents(rebuilt, retained.references, {
       ...axes, fallbackSource: raincloudOwner(rebuilt, current.id)

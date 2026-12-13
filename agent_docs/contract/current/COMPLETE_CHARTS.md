@@ -58,8 +58,27 @@ Owner를 지우고 수정된 옵션으로 다시 만드는 편집기(`editEndpoi
 `switchCategoryMark`)는 생성 이후에 선언된 결정을 새 owner에게 그대로 넘긴다. 앞선 호출을 다시 쓰지 않고 뒤에
 붙이는 편집만으로 차트를 고칠 수 있게 하는 규칙이며, `src/actions/marks/ownerIntent.js`가 한 곳에서 소유한다.
 
-- 이월 대상: 범주 순서(`orderCategories`), mark의 상수 모양, 축·격자·범례의 모양과 직접 쓴 제목, 삭제해 둔 축
-  구성요소, mark에 붙은 라벨(내용·선택·배치·모양), 선택과 강조, final-item filter(`filterMarks`).
+- 이월 대상: 범주 순서(`orderCategories`), mark의 상수 모양, position이 아닌 모든 channel의 field·조건부
+  encoding과 그 scale·범례, 축·격자·범례의 모양과 직접 쓴 제목, 삭제해 둔 축 구성요소, mark에 붙은
+  라벨(내용·선택·배치·모양), 선택과 강조, final-item filter(`filterMarks`).
+- Encoding 이월: owner가 자기 role에서 만드는 것은 position channel뿐이다. 그 밖의 channel(color, stroke, size,
+  shape, opacity, strokeWidth, strokeDash, angle, group, pathOrder, text 계열)에 묶인 field와 조건부 encoding은
+  저자의 결정으로 보고 재구성된 layer에 public `encode*` action으로 다시 묶는다. channel별·facade별 목록은 없다
+  (`src/actions/encodings/carry.js`). Scale은 id로 다시 묶으므로 저자가 정한 palette·range는 유지되고 `auto`
+  domain은 재구성된 data에서 다시 계산된다. 이전 graphic의 색이나 반지름은 복사하지 않는다.
+- 저자가 붙인 것과 owner의 옵션이 만든 것의 구분: 수정 전 옵션으로 owner를 다시 만든 결과(baseline)와 비교한다.
+  live layer에는 있고 baseline에 없으면 저자가 붙인 것이고(이월), baseline에는 있고 live에 없으면 저자가 해제한
+  것이다(해제 유지). 편집이 owner의 옵션을 바꿔 그 channel의 결과가 baseline과 달라졌다면 편집이 이긴다
+  (`editECDFPlot({ groupBy: false })`는 facade의 color와 group을 지운다). Baseline은 live와 재구성 결과가 다를
+  때만 만든다. Mark type이 바뀌는 전환은 baseline이 없으므로 새 type이 표현할 수 있는 encoding을 모두 이월한다.
+- 저자가 만든 범례: 이월된 encoding을 설명하던 범례가 재구성에 포함되지 않으면 encoding이 돌아온 뒤 다시 만들고
+  위치·모양을 되돌린다. 편집이 지운 범례(baseline에는 있던 것)는 되살리지 않는다.
+- 범주 순서의 소속: 순서는 scale id가 아니라 mark가 보여 주는 범주에 속한다. 재구성된 layer에서 같은 scale을
+  읽는 position channel(방향 전환 포함)에, 없으면 같은 field를 보여 주는 하나뿐인 discrete position channel에,
+  그것도 없으면 하나뿐인 discrete position channel에 다시 건다. 따라서 `category`의 scale id만 바꾸거나 다른
+  범주 field로 바꿔도 순서 규칙은 유지된다. 구분할 근거가 없는 후보가 둘 이상이면 임의로 연결하지 않고
+  `orderCategories({ channel })`/`removeCategoryOrder`를 안내하며 거부한다. discrete position이 없으면 순서는
+  적용할 대상이 없어 해제된다.
 - Scale 기준: 축·격자 결정은 표시하는 scale을 따라간다. 방향을 바꿔 scale이 다른 축으로 가면 색·선 굵기·제목 같은
   결정은 함께 가고, 한쪽 변에만 뜻이 있는 배치(offset, rotation, 정렬)는 새 변의 기본값을 쓴다.
   새 owner가 그 scale에 격자를 그리지 않더라도(lollipop의 범주 축에 저자가 더한 격자) 그 방향이 비어 있으면
@@ -72,7 +91,11 @@ Owner를 지우고 수정된 옵션으로 다시 만드는 편집기(`editEndpoi
 - 지킬 수 없는 결정: 수정된 plot이 더는 표현할 수 없는 결정(예: 사라진 field를 고르는 강조)은 조용히 버리지 않는다.
   편집 전체를 거부하고, 그 결정을 고치거나 해제하는 action 이름을 오류에 싣는다. 입력 program은 불변이다.
 - 해제한 결정(`removeCategoryOrder`, `removeMarkFilter` 등)은 이후 편집에서 되살아나지 않는다.
-- Evidence: `test/unit/actions/charts/authored-state-through-rebuilds.test.js`.
+- Field가 사라진 encoding: 재구성된 data에 그 field가 없으면 편집을 거부한다. 오류 details는
+  `{ reason: "encoding-not-kept", use: "removeEncoding", target, channel }`이고 메시지는 다시 묶는 `encode*`
+  호출과 `removeEncoding({ target, channel })`을 함께 싣는다.
+- Evidence: `test/unit/actions/charts/authored-state-through-rebuilds.test.js`,
+  `test/unit/actions/charts/field-encodings-through-rebuilds.test.js`.
 
 ## `editECDFPlot`
 

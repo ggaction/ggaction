@@ -167,7 +167,8 @@ export const editECDFPlot = /* @__PURE__ */ action(
     }
     const owner = resolveConfiguredOwner(this, args.target, { config: "ecdfPlot", operation: "editECDFPlot", kind: "ECDF", article: "an" }, validateUserId);
     const current = this.markConfigs[owner.id].ecdfPlot;
-    const revised = { ...current.options, guides: retainFacadeAxisPresence(this, owner, current.options.guides) };
+    const unrevised = { ...current.options, guides: retainFacadeAxisPresence(this, owner, current.options.guides) };
+    const revised = { ...unrevised };
     for (const key of changes) {
       if (key === "groupBy" && args[key] === false) {
         delete revised.groupBy;
@@ -183,10 +184,10 @@ export const editECDFPlot = /* @__PURE__ */ action(
       mark: { type: "line" }, coordinate: revised.coordinate, bindings: ecdfPositions(owner.id, revised.as, scales), guides: revised.guides });
     const removed = detached.program.removeMark({ target: owner.id });
     const retained = ["x", "y"].filter(channel => findSemanticScale(removed, scales[channel]) !== undefined);
-    return reattachOwnerIntent(
-      withPositionScaleBindings(revised, { ...scales, retained }, options => removed.createECDFPlot(options)),
-      detached.intent,
-      "editECDFPlot"
-    );
+    const rebuild = options =>
+      withPositionScaleBindings(options, { ...scales, retained }, bound => removed.createECDFPlot(bound));
+    return reattachOwnerIntent(rebuild(revised), detached.intent, "editECDFPlot", {
+      baseline: () => rebuild(unrevised)
+    });
   })
 );
