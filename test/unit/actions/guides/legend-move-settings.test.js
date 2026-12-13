@@ -43,3 +43,26 @@ test("a setting written with the move is judged as written", () => {
   assert.throws(() => legend.editLegend({ position: "top-left", align: "right" }), /In-plot legends require center alignment/);
   assert.equal(JSON.stringify(legend), before);
 });
+
+test("a value a side or corner legend cannot take names the option and a placement that takes it", async () => {
+  const { getErrorDetails } = await import("../../../../src/diagnostics.js");
+  const families = { categorical: { color: "g" }, gradient: { color: { field: "n", fieldType: "quantitative" } }, size: { size: "n" } };
+  for (const [family, encoding] of Object.entries(families)) {
+    const legend = base(encoding).createLegend({ position: "right" });
+    for (const [optionPath, value] of [["align", "left"], ["titlePosition", "left"]]) {
+      if (family === "gradient" && optionPath === "titlePosition") continue;
+      let use;
+      assert.throws(() => legend.editLegend({ [optionPath]: value }), error => {
+        const details = getErrorDetails(error);
+        assert.deepEqual([details.code, details.reason, details.optionPath, details.use],
+          ["invalid-value", "fixed-placement", optionPath, "editLegend"], `${family} ${optionPath}`);
+        use = /editLegend\((\{.*\})\)\.$/.exec(error.message)[1];
+        return true;
+      });
+      // The call the message names is accepted as written.
+      const options = { position: "bottom", [optionPath]: value };
+      assert.equal(use, `{ position: "bottom", ${optionPath}: "${value}" }`);
+      assert.equal(config(legend.editLegend(options))[optionPath], value, `${family} ${optionPath}`);
+    }
+  }
+});

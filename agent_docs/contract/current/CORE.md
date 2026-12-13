@@ -124,13 +124,16 @@ Evidence: `test/unit/actions/canvas/responsive-layout.test.js`, `responsive-life
     중 큰 쪽에 4px을 더한다. **모자란 변만 커진다.** 이미 맞는 변은 저자가 준 길이를 유지한다.
   - 한쪽만 커진 결과가 치우치면 요청한 모양을 함께 시도한다. 성공한 크기에서 두 변의 성장 배율
     (`width / requestedSize.width`, `height / requestedSize.height`) 중 큰 쪽이 작은 쪽의 2배를 넘으면, 같은 넓이의
-    요청 종횡비 크기(`scale = sqrt(두 배율의 곱)`, 각 변 `ceil(requested × scale)`)를 시도한다. 그것이 내용을 담으면
-    `scale`을 1 쪽으로 세 번 이분해 담는 가장 작은 크기를 쓰고, 담지 못하면 한쪽만 커진 크기를 그대로 쓴다. 그래서
+    요청 종횡비 크기(`scale = sqrt(두 배율의 곱)`, 각 변 `ceil(requested × scale)`)를 시도한다. 담지 못하면 `scale`을
+    1.25배씩 키워 다시 시도하되, 긴 변이 한쪽만 커진 크기의 긴 변 이상이 되거나 16384px에 닿으면 멈추고 한쪽만 커진
+    크기를 그대로 쓴다. 담는 크기를 찾으면 마지막으로 실패한 `scale`(처음에는 1) 쪽으로 세 번 이분해 담는 가장 작은
+    크기를 쓴다. 그래서
     다른 방향의 공간을 얻으면 다시 감기는 내용(여러 열로 감기는 legend, 줄바꿈되는 title)은 더 작고 요청한 모양에
     가까운 Canvas를 얻고, 그렇지 않은 내용(row가 많은 table)은 모자란 변만 커진다. 이 규칙은 chart 종류나 guide
     위치를 보지 않는다. 16384px 상한, 정수 pixel, `requestedSize`, `canvas-grown` finding은 그대로다.
   - 측정값이 더 요구하지 않거나 측정으로 세 번 시도해도 모자라면 각 변을 `max(1.5배, +64px)`로 키우고, 성공하면
-    실패했던 크기 쪽으로 두 번 절반씩 되돌린다. 최대 8회 시도한다.
+    실패했던 크기 쪽으로 두 번 절반씩 되돌린다. 측정값에 따른 성장이 한 변에서 64px을 넘었을 때도(넓어진 Canvas에서
+    side legend가 더 적은 열로 다시 감겨 측정이 과장된 경우) 같은 방식으로 두 번 절반씩 되돌린다. 최대 8회 시도한다.
   - Plot이 좁아지면서 다시 감기는 guide(top/bottom legend)가 있어도 성장은 측정값을 넘지 않는다. 해석기는
     측정된 예약에서 추정한 수렴점으로 건너뛰되, 그 추정이 plot을 최소 크기 아래로 만들면 측정된 한 걸음만 쓴다.
   - 한 변의 상한은 16384px이다(raster surface의 한계). 저자가 이미 그보다 크게 준 변은 그대로 둔다. 상한까지
@@ -139,8 +142,14 @@ Evidence: `test/unit/actions/canvas/responsive-layout.test.js`, `responsive-life
   - 저자가 준 크기는 `materializationConfigs.canvas.requestedSize: { width, height }`에 남는다. **이후의 모든 guide
     transaction은 그 크기에서 다시 시작한다.** 따라서 큰 guide를 지우거나 줄이면 Canvas는 저자가 준 크기로 돌아오고
     `requestedSize`는 사라진다. 같은 차트는 편집 순서와 무관하게 같은 크기가 된다.
+  - **Canvas 크기는 현재 내용과 저자가 준 크기의 함수다(이력의 함수가 아니다).** Canvas를 소유하는 단일 chart
+    (`responsive` 또는 `plot` Canvas, composition·facet cell 아님)에서 최상위 요청이 guide layout transaction을 거치지
+    않고(`removeLegend` 등) Canvas config나 top-level graphic의 ink bounds를 바꾸면, 요청 직후 같은 transaction을 한 번
+    실행한다(core request invariant, `src/materialization/guides/layout.js`). 그래서 guide를 추가했다 지우면 Canvas,
+    margin, plot이 그 guide가 없던 chart와 정확히 같다.
   - `editCanvas`의 layout 옵션(`width`, `height`, `margin`, `plot`, `responsive`, `layout`)은 커진 크기가 아니라
-    저자가 준 크기를 기준으로 해석한다. `background`만 바꾸는 편집은 layout을 다시 하지 않는다.
+    저자가 준 크기를 기준으로 해석한다. `background`만 바꾸는 편집은 layout을 다시 하지 않는다(ink와 layout config가
+    바뀌지 않으므로 위 invariant도 실행하지 않는다).
   - Margin만으로 Canvas를 넘는 크기(`createCanvas({ width: 120, height: 90 })`와 기본 margin, `editCanvas({ width: 10 })`,
     `editCanvas({ margin: 300 })`)도 같은 규칙이다. Strict가 아니면 거부하지 않고 성장한 상태에서 시작해 위 단계를 탄다.
   - `layout: "strict"`, exact-inner `plot`, 저자가 준 `responsive` 정책에서는 성장하지 않는다.
@@ -154,9 +163,17 @@ Evidence: `test/unit/actions/canvas/responsive-layout.test.js`, `responsive-life
   lane(선·눈금·라벨·제목)을 지나지 못하면 그 lane 바깥 8px로 밀린다. Config에 저장된 값은 바뀌지 않으므로 공간이
   생기면 저자가 준 위치로 돌아온다.
 - 채택된 layout의 text 폴백(저장되는 것은 결과뿐이고 저자의 config는 그대로다):
-  - Top/bottom chart title은 Canvas 폭보다 넓은 줄을 Canvas 폭에 맞춰 단어 단위로 줄바꿈한다(`maxWidth`가
-    authored된 경우 제외).
-  - Axis title은 축 방향 Canvas 길이보다 길면 그 길이에 맞춰 줄바꿈한다.
+  - Text frame: 채택된 Canvas와 저자가 준 `responsive` Canvas에서는 Canvas 전체, strict가 아닌 exact-inner `plot`
+    Canvas에서는 plot에 저자가 준 margin(`requestedMargin`)을 더한 영역이다. Strict Canvas에는 frame이 없다.
+  - Top/bottom chart title은 frame 폭보다 넓은 줄을 frame에 맞춰 단어 단위로 줄바꿈한다(`maxWidth`가 authored된
+    경우 제외).
+  - Axis title은 축 방향 frame 길이보다 길면 그 길이에 맞춰 줄바꿈한다. Facet cell의 axis title도 cell frame에 맞춰
+    줄바꿈한다.
+  - 줄바꿈 여부는 측정한 한 줄이 남은 공간(frame 가장자리 clearance 제외)을 넘는지로만 정한다. 들어가는 줄은 그대로
+    두고, 줄바꿈할 때만 측정 오차용 여유(0.88)를 둔 폭으로 감는다(예: exact plot 320×240, left margin 65의 22px
+    title 298px은 남은 337px에 들어가 한 줄로 남는다; `test/charts/linked-composition/primitive.test.js`).
+  - Legend: side legend는 Canvas 높이, plot 모서리(in-plot) legend는 plot 높이에 맞춰 가장 적은 열로 감긴다.
+    Top/bottom legend는 행으로 감긴다. 저자가 쓴 `columns`는 그대로다. 이 규칙은 strict Canvas에도 같다.
   - Axis label은 `responsive` 정책을 주지 않아도 기본 정책(wrap → skip → rotate)을 쓴다. 단, 단어 중간에서는
     끊지 않으며("1850"을 "185"/"0"으로 나누지 않는다), discrete x축은 일부 라벨을 건너뛰기 전에 전체 라벨 회전을
     먼저 시도한다. 선택된 단계는 label config의 `responsiveResult`에 남는다. 작성자가 준 배치(`maxWidth`, `wrap`,
@@ -178,8 +195,19 @@ Evidence: `test/unit/actions/canvas/responsive-layout.test.js`, `responsive-life
   child는 owner의 layout을 따른다(COMPOSITION.md의 "Room inside facets and compositions").
 - Exact-inner `plot` Canvas의 외부 크기는 정수 pixel이다. Plot과 margin의 합이 정수가 아니면 올림하고 남는
   부분은 right/bottom margin에 더한다. Plot 크기와 left/top margin은 저자가 준 그대로다.
-- Strict가 아닌 exact-inner `plot` Canvas도 axis label에 위 기본 폴백(wrap → rotate/skip)을 쓴다. 폴백이 모두
-  실패하면 작성된 label 그대로의 충돌 메시지(`The x-axis labels overlap each other.` 등)로 거부한다.
+- Strict가 아닌 exact-inner `plot` Canvas도 axis label에 위 기본 폴백(wrap → rotate/skip)을 쓰고 margin이 그만큼
+  커진다. 회전 단계는 줄바꿈해 회전한 label 다음에 한 줄 그대로 회전한 label(`maxWidth`는 가장 넓은 label)을
+  시도한다. 폴백이 모두 실패하면 작성된 label 그대로의 충돌 메시지(`The x-axis labels overlap each other.` 등)로
+  거부한다. `layout: "strict"`인 exact-inner `plot`은 label을 쓴 그대로 두고 거부한다.
+- Exact-inner `plot` Canvas의 margin은 매 layout마다 다시 계산한다: 저자가 준 margin(`requestedMargin`)이 최소이고,
+  현재 ink가 plot 밖으로 나간 거리(quarter pixel 올림)가 그보다 크면 그 값이다. 그래서 guide를 지우거나 줄이면
+  margin과 외부 크기가 줄어든다. `editCanvas({ plot: false })`와 `editCanvas({ margin })`은 커진 margin이 아니라
+  저자가 준 margin에서 시작한다.
+- Exact-inner `plot` Canvas에서 plot 안에 들어가야 하는 것(in-plot legend, table, packed point 등)이 plot에 들어가지
+  않으면 같은 메시지 뒤에 `The <w>×<h> plot you gave cannot hold it. Give it a <W>×<H> plot with editCanvas({ plot: { width: W, height: H } }), or use editCanvas({ plot: false }) so the Canvas keeps its outer size and grows to hold it.`
+  를 붙여 거부한다(측정하지 못하면 `a larger plot with editCanvas({ plot: { width, height } })`, strict이면
+  `plot: false` 문장은 없다). Details: `reason: "guide-space"`, `use: "editCanvas"`, 측정된 경우
+  `requiredPlot: { width, height }`(정수 pixel, plot + `plotShortfall`의 올림)과 `plotShortfall`.
 - 회전된 여러 줄 label은 읽는 방향을 가로질러 줄을 나란히 쌓는다. 같은 띠에 두 줄을 겹쳐 그리지 않는다.
 - Owner를 지우고 다시 만드는 편집기(`editEndpointPlot`, `editECDFPlot`, `editRaincloudPlot`,
   `switchCategoryMark`)는 하나의 guide layout transaction이다. 제거와 재생성 사이의 중간 상태는 layout
@@ -209,8 +237,18 @@ Evidence: `test/unit/actions/canvas/responsive-layout.test.js`, `responsive-life
   - `layout: "strict"`의 모든 거부.
   - Exact-inner `plot` Canvas에서 `at`/명시적 `offset`으로 둔 legend group이 Canvas를 벗어나는 경우
     (`reason: "canvas-overflow"`, `requiresExplicitCanvas: true`; fixed outer Canvas에서는 같은 자리를 위해 Canvas가
-    커진다), exact-inner `plot`보다 큰 in-plot legend와 table, 같은 편집에서 side legend에 직접 쓴
-    `align`/`titlePosition`.
+    커진다), 열로 감아도 exact-inner `plot`에 들어가지 않는 in-plot legend와 table(위 `use: "editCanvas"` 안내), 같은
+    편집에서 side legend에 직접 쓴 `align`/`titlePosition`(`reason: "fixed-placement"`, `use: "editLegend"`).
+    Exact plot에서 저자가 쓴 offset 때문에 두 guide가 겹치는 `guide-collision`(예: 숫자 axis title offset 위로 커진
+    label)은 더 큰 plot으로 풀리지 않으므로 `editCanvas` 안내를 붙이지 않고 원래 메시지를 유지한다.
+  - 음수 chart title `offset`이 title을 plot 위로 옮기거나(plot에서 잰 배치: 채택·responsive·exact plot Canvas의 모든
+    변, strict의 bottom) Canvas 가장자리 밖으로 옮기는(strict의 top/left) 경우. Margin이나 Canvas 성장으로 해결되지
+    않으므로 성장을 시도하지 않는다. 메시지는 `Chart title requires more <side>-margin space. Its offset <o> moves it <d> px over the plot`
+    (또는 `past the Canvas edge`)`, which no margin or larger Canvas cures. Use editTitle({ offset: <n> }) or a larger offset.`
+    이고 details는 `code: "invalid-value"`, `reason: "guide-collision"`(가장자리 밖이면 `"canvas-overflow"`와
+    `canvasOverflow`), `optionPath: "offset"`, `use: "editTitle"`, `requiresExplicitCanvas: true`다.
+  - Strict title이 자기 변이 아니라 옆 가장자리를 넘으면(긴 top title이 오른쪽으로) 메시지는
+    `Chart title extends past the right edge of the Canvas.`처럼 넘은 변을 말한다.
   - 저자가 준 `responsive` Canvas 정책과 axis label `responsive` 정책이 만족되지 않는 경우(성장 후에도 실패하면 거부).
   - Table: 저자가 폭을 쓴 column이 생략 표시를 담지 못함, `rowHeight`가 `fontSize`보다 작음.
   - Facet: `topLane: "shared"`의 충돌, 줄바꿈한 뒤에도 들어가지 않는 side role header, plot spacing에서 방을 내준 뒤에도
@@ -221,7 +259,18 @@ Evidence: `test/unit/actions/canvas/responsive-layout.test.js`, `responsive-life
 - `inspectProgram().findings`는 plot 편집을 거쳐 다른 변수 위에 남은 저자의 축 제목마다
   `{ severity: "info", code: "authored-state-kept", reason: "axis-title-kept", resource: { kind: "guide", id }, use, message }`를
   낸다(COMPLETE_CHARTS `editPlot`). `use`는 `editXAxisTitle` 또는 `editYAxisTitle`이다.
-- Evidence: `test/unit/actions/canvas/plot-space-growth.test.js`, `test/unit/core/action-registries.test.js`,
+- 저자가 쓰지 않은 다른 모든 자동 layout 결정도 같은 경로로 `severity: "info"` finding이 되며 `resource`는 그 guide다
+  (`src/materialization/guides/layoutAdaptations.js`):
+  - `labels-adapted`(`reason: "label-overlap"`): axis label config의 `responsiveResult.stage`가 `native`가 아님.
+    Message는 축, 줄바꿈 여부, 그려진 label 수(`every 2nd label is drawn (40 of 80)`), 회전 각도를 말한다.
+  - `title-wrapped`(`reason: "guide-space"`): authored `maxWidth`가 없는 chart title·subtitle·axis title이 쓴 줄보다
+    많은 줄로 그려짐.
+  - `legend-wrapped`(`reason: "guide-space"`): authored `columns`가 없는 legend(legacy-bottom 제외)가 여러 열(side,
+    corner) 또는 여러 행(top/bottom)으로 감김. Message는 `editLegend({ columns })`를 안내한다.
+  - 그런 결정이 없는 chart는 finding이 없다.
+- Evidence: `test/unit/actions/canvas/layout-history.test.js`(guide 추가→제거가 정확히 원래 크기, exact plot의 label
+  폴백, `requiredPlot` 안내, 자동 결정 finding, 음수 title offset),
+  `test/unit/actions/canvas/plot-space-growth.test.js`, `test/unit/core/action-registries.test.js`,
   `test/unit/inspection.test.js`, `test/unit/table-plot.test.js`, `test/unit/materialization/table-content.test.js`,
   `test/unit/pyramid-plot.test.js`, `test/unit/actions/marks/point-packing.test.js`,
   `test/unit/actions/guides/polar-axis-actions.test.js`.

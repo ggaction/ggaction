@@ -1,4 +1,5 @@
 import { ADOPTED_LABEL_POLICY } from "./grammar/responsiveLabels.js";
+import { layoutAdaptations } from "./materialization/guides/layoutAdaptations.js";
 import { resolveTablePlot } from "./materialization/table/plot.js";
 import { resolveWaterfallPlot } from "./materialization/waterfall/plot.js";
 import { resolveOHLCPlot } from "./materialization/ohlc/plot.js";
@@ -757,6 +758,13 @@ export function inspectProgram(program, { target } = {}) {
     }
     if (target === undefined || canonical(path) === canonical(target.childPath ?? [])) {
       grown.push(...keptAxisTitleFindings(current, path));
+      // Text the layout drew differently from what was written: say so, so an
+      // editor reading the chart back sees what changed and why.
+      for (const { code, reason, guide, message } of layoutAdaptations(current)) {
+        grown.push({ severity: "info", code, reason,
+          message: path.length === 0 ? message : `In child "${path.join("/")}": ${message}`,
+          resource: resourceRef("guide", guide, path.length === 0 ? undefined : path) });
+      }
     }
     const appearance = appearanceContext(current, ACTION_DESCRIPTORS);
     const scopedKey = key => namespaces.reduceRight((result, namespace) => namespaceItemKey(result, namespace), key);

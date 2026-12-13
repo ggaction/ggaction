@@ -73,17 +73,29 @@ growth.
   table that needs more rows gets taller, not wider.
 - A lopsided result is checked against the shape you asked for. When one side
   has grown more than twice as much as the other, the Canvas is also tried at
-  your aspect ratio with no more area, and that Canvas is used when the content
-  fits it. A legend with sixty entries under a 160 by 120 chart wraps into
-  columns on a Canvas of about 680 by 510 instead of running down one 160 by
+  your aspect ratio, first with no more area and then a quarter larger at a
+  time, and the smallest such Canvas that holds the content is used while its
+  longer side stays below the lopsided one. A legend with sixty entries under a
+  160 by 120 chart wraps into columns (beside the plot or in a plot corner) or
+  rows (above or below it) on a 4:3 Canvas between about 570 by 430 and 800 by
+  600, depending on its labels and position, instead of running down one 160 by
   2650 column; a long table still grows only taller, because its rows do not
   re-wrap.
+- Legends wrap before the Canvas grows: a legend beside the plot wraps into
+  columns down the Canvas, a legend in a plot corner into columns down the
+  plot, and a legend above or below the plot into rows. A `columns` you write is
+  kept as written.
 - The size you wrote stays in
   `program.materializationConfigs.canvas.requestedSize`, and the Canvas returns
   to it as soon as a later edit fits.
 - `inspectProgram(program).findings` reports every grown Canvas as
   `{ severity: "info", code: "canvas-grown", reason: "guide-space", message }`.
-  The message names both sizes.
+  The message names both sizes. Every other decision the layout made for you is
+  reported the same way, with the guide in `resource`: `labels-adapted`
+  (`reason: "label-overlap"`; axis labels that were wrapped, turned, or thinned,
+  and how many are drawn), `title-wrapped` (a chart title, subtitle, or axis
+  title drawn on more lines than you wrote, when you gave no `maxWidth`), and
+  `legend-wrapped` (a legend wrapped into columns or rows you did not write).
 - Outer sizes are whole pixels. With exact inner `plot` dimensions the plot keeps
   the size you gave and a fraction of a pixel is added to the right or bottom
   margin.
@@ -119,25 +131,35 @@ console.log(inspectProgram(program).findings[0].code); // "canvas-grown"
 placed. The same table is then rejected with `reason: "guide-space"` and
 `plotShortfall: { width: 0, height: 214 }`, the plot size that is missing. An
 exact size you wrote is also kept on the default layout. With exact
-`plot: { width, height }`, an in-plot legend or a table larger than that plot,
-and a legend group whose `at` or `offset` puts it outside the Canvas, are still
-rejected; so is a table column whose written `width` cannot hold its
-truncation mark.
+`plot: { width, height }`, the plot is never shrunk: what must fit inside it,
+such as an in-plot legend that does not fit even in columns, a table, or packed
+points, is rejected with `reason: "guide-space"` and `use: "editCanvas"`. When
+the layout measured the plot it needs, `requiredPlot` gives that size and the
+message names `editCanvas({ plot: { width, height } })` with it; it also names
+`editCanvas({ plot: false })`, which keeps the outer size as the size you asked
+for and lets the Canvas grow. A legend group whose `at` or `offset` puts it
+outside the Canvas is rejected as well, and so is a table column whose written
+`width` cannot hold its truncation mark.
 
 ### Exact inner dimensions
 
 Use `createCanvas({ plot: { width: 30, height: 30 } })` to fix the data region
 while guide authoring measures and expands the outer Canvas. Both Full and Basic
 support this mode. Numeric margins provide initial space; insufficient sides grow
-on a quarter-pixel grid. Rotated axis labels use their measured outer edge and
-remain outside the plot. Chart titles are placed beyond the existing guides.
+on a quarter-pixel grid and return to the margins you wrote when the guide that
+needed them is removed or shrinks. Rotated axis labels use their measured outer
+edge and remain outside the plot. Chart titles are placed beyond the existing
+guides.
 
 Do not combine `plot` with outer `width` or `height`. On Full, use
 `editCanvas({ plot: { width: 60, height: 45 } })` to resize the data region, or
 `editCanvas({ plot: false })` to return to fixed outer dimensions. Font-metric
 updates rerun the same measured layout. Explicit scale ranges retain their usual
-fixed-coordinate behavior. Automatic margins do not resolve overlapping labels
-or other incompatible guide geometry; those errors still reject the action.
+fixed-coordinate behavior. Crowded axis labels wrap, turn, or thin, and long
+chart and axis titles wrap to the plot and its margins, as on the default
+layout, and each such decision is reported by `inspectProgram`. With
+`layout: "strict"` the labels and titles are kept as written and an overlap is
+rejected instead.
 
 **Plot outline.**
 

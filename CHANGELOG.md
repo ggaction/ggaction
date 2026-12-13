@@ -35,6 +35,9 @@ This release makes a chart editable by appending one call: the call does not dep
 
 ### Changed behavior
 
+- **An exact-plot or responsive Canvas is a function of what it holds now**: adding then removing a guide returns the Canvas to its size, and crowded axis labels and long titles on an exact plot wrap, turn or thin as on the default layout instead of being refused.
+- In-plot legends wrap into columns down the plot, and lopsided growth keeps the requested shape: 60 legend entries on a 160×120 Canvas give a 4:3 Canvas between about 570×430 and 800×600 depending on labels and position (this corrects the earlier "about 680×510").
+
 - Violins coloured by a two-value field stand side by side instead of splitting into halves; pass `split: { field }` for half violins.
 
 - `reason: "single-orientation"` no longer applies to histograms; density, ECDF, polar kinds and heatmaps still have one orientation. A `role-missing` hint from `switchMark` names the option on the axis the plot currently uses, such as `y` for a horizontal histogram.
@@ -186,6 +189,9 @@ This release makes a chart editable by appending one call: the call does not dep
 - An overlay through points no longer needs `orderBy`: it runs along the axis that names the points (x through a scatter), and an order that was not stated follows the plot when it is turned.
 
 ### Errors and inspection
+
+- Automatic layout decisions are reported as `labels-adapted`, `title-wrapped` and `legend-wrapped` inspection findings.
+- An exact plot that cannot hold an in-plot guide names the plot that can (`requiredPlot`, `use: "editCanvas"`); a negative title offset no Canvas cures is refused at once with the offset that fits (`use: "editTitle"`); values a side or corner legend cannot take are typed `fixed-placement` with `use: "editLegend"`.
 
 - `editPlot` and `switchMark` read a statistic as an operation, a parameter object or `false`, and refuse one the kind cannot draw (`statistic-unsupported`, with candidates) or one stated twice (`statistic-stated-twice`) instead of ignoring it.
 

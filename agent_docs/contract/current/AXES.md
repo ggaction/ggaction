@@ -194,7 +194,7 @@ Continuous labelMap evidence: `test/unit/actions/guides/continuous-axis-display-
 
 Native→wrap→skip→declared rotations 순서로 선택하고 maxLines를 넘겨 잘라내지 않는다. Skip은 raw0,k,2k만 남기며 ticks/domain/rows는 그대로다. 명시 maxWidth 보존(회전 후보에도 적용), maxWidth가 없으면 회전 후보의 줄 길이는 축을 따라 놓일 때의 폭과 축 바깥 공간(Canvas 짧은 변의 1/3) 중 큰 쪽이다: 회전한 label의 줄은 축을 가로질러 쌓이므로 축 방향 간격이 줄 길이를 제한하지 않는다. Author가 쓴 policy도 stride의 배수(2·4·6·8·12·…)로 계속 솎아내고, 그래도 맞지 않으면 마지막 단계로 첫 label 하나만 남긴다(거부하지 않음; ticks/domain/rows는 그대로). 자동 X width는 선택 anchors 간 최소 거리, 자동 Y width는 minimum plot 및 반대쪽 margin과 offset을 제외한 available lane이다. Empty labelMap은 계속 숨겨진다. Flush true는 비영 회전 후보를 제외한다. Missing exact metric은 fallback 사유가 아니라 준비 오류다. Exhaustion은 layout-unsatisfied와 requiredBounds를 반환한다.
 
-Author가 policy를 쓰지 않은 adopted 기본(고정 outer Canvas의 measured layout)은 같은 후보를 쓰되 skip을 한 번으로 끝내지 않는다: `skipStride`의 배수 2·4·6·8·12·16·24·…(매 단계가 직전의 절반 이상을 남김, label 두 개가 남는 데까지)를 차례로 시도하고 각 stride마다 unrotated wrap 다음 declared rotations를 본다. X의 categorical(ordinal/band/point) 축은 skip 전에 전체 label을 회전해 보고, 회전한 label의 `maxWidth`는 anchors 간격이 아니라 `min(canvas.width, canvas.height) / 3`이다. 따라서 label이 많은 축은 author가 준 Canvas 크기를 지키고 label만 솎이며 mark·tick·domain은 그대로다. 이 사다리로도 두 label이 들어가지 않을 때만 `layout-unsatisfied`가 되어 Canvas growth로 넘어간다. Author가 쓴 `responsive` policy는 정확히 그 `skipStride` 하나만 쓴다(`thinningStrides`, `src/materialization/axisLabelCandidates.js`). Evidence: `test/unit/actions/canvas/canvas-growth.test.js`, `test/unit/animation/axis-label-candidates.test.js`.
+Author가 policy를 쓰지 않은 adopted 기본(고정 outer Canvas의 measured layout)은 같은 후보를 쓰되 skip을 한 번으로 끝내지 않는다: `skipStride`의 배수 2·4·6·8·12·16·24·…(매 단계가 직전의 절반 이상을 남김, label 두 개가 남는 데까지)를 차례로 시도하고 각 stride마다 unrotated wrap 다음 declared rotations를 본다. X의 categorical(ordinal/band/point) 축은 skip 전에 전체 label을 회전해 보고, 회전한 label의 `maxWidth`는 작성자 `maxWidth`가 있으면 그 값이고, 없으면 anchors 간격이 아니라 `min(canvas.width, canvas.height) / 3`과 가장 긴 단어 폭 중 큰 값이다(솎은 label은 skip 후보의 축 방향 폭도 하한이다). 작성자 `maxWidth`가 없고 가장 넓은 label이 그보다 길면 줄바꿈해 회전한 후보 다음에 한 줄 그대로 회전한 후보(`maxWidth` = 가장 넓은 label)를 본다. 따라서 label이 많은 축은 author가 준 Canvas 크기를 지키고 label만 솎이며 mark·tick·domain은 그대로다. 이 사다리로도 두 label이 들어가지 않을 때만 `layout-unsatisfied`가 되어 Canvas growth로 넘어간다. Author가 쓴 `responsive` policy도 같은 배수 사다리를 쓰고, Canvas growth 대신 마지막 단계로 첫 label 하나만 남긴다(`thinningStrides`, `src/materialization/axisLabelCandidates.js`). Evidence: `test/unit/actions/canvas/canvas-growth.test.js`, `test/unit/animation/axis-label-candidates.test.js`.
 
 Intent와 derived result는 guide config의 responsive와 responsiveResult에 각각 저장한다. Result는 stage/reason/indices/rotation 및 optional maxWidth/wrap이며 실제 concrete text/hit metadata가 같은 선택을 사용한다. Omission 보존, false 제거다. Canvas mode를 끄면 label intent만 dormant로 보존하고 result를 제거한다. Polar/Parallel에는 label fallback 옵션이 없다. Evidence는 CORE의 responsive 단일 검증 묶음과 같다.
 
@@ -203,8 +203,11 @@ Intent와 derived result는 guide config의 responsive와 responsiveResult에 �
 - 기본 Canvas(`layout: "strict"`가 아님)에서 겹치거나 Canvas를 벗어나는 축 label은 거부하지 않는다. Author가
   policy를 쓰지 않은 축은 위 adopted 기본 사다리(wrap → rotate → skip)를 쓰고, 그것으로도 안 되면 Canvas가 커진다.
 - 이 기본 폴백은 fixed outer Canvas뿐 아니라 strict가 아닌 exact-inner `plot` Canvas와 composition child
-  (`align: "plot"`으로 exact plot이 된 child 포함)에도 적용한다. 폴백이 모두 실패하면 작성된 label 그대로의 충돌
-  메시지(`The x-axis labels overlap each other.` 등, `reason: "label-overlap"`)로 거부한다.
+  (`align: "plot"`으로 exact plot이 된 child 포함)에도 적용한다. Exact plot에서는 plot 크기를 지키고 margin이 커진다.
+  회전 단계마다 줄바꿈해 회전한 후보 다음에 한 줄 그대로 회전한 후보를 본다. 폴백이 모두 실패하면 작성된 label
+  그대로의 충돌 메시지(`The x-axis labels overlap each other.` 등, `reason: "label-overlap"`)로 거부한다.
+- 기본 폴백이 고른 결과(`responsiveResult.stage`가 `native`가 아님)는 `inspectProgram().findings`의
+  `labels-adapted` finding으로 보고한다(CORE.md "Space refusals on a default Canvas").
 - 회전한 여러 줄 label은 줄을 읽는 방향의 수직으로 `lineHeight`만큼 떨어뜨려 나란히 놓는다. −90°로 돌린 두 줄
   label은 한 tick 아래 두 개의 세로 띠가 되며 같은 띠에 겹쳐 그리지 않는다. Collision 검사와 margin 예약은 그
   전체 폭을 쓴다.

@@ -125,6 +125,7 @@ Encodings, selections, and axes:
 | `selection-grain` | A selection names a field the drawn marks do not keep, because each mark stands for several rows; `candidates` lists the fields they do keep | Select by one of `candidates`, or filter the data instead of the marks |
 | `channel` | `orderCategories` named a channel that has no categories; `candidates` lists the channel that does | Omit `channel`, or use one of `candidates` |
 | `discrete-axis` | A tick `count` was requested on a category axis | `values` on that axis, or `count` on the other axis |
+| `fixed-placement` | A legend beside the plot or in a plot corner was given an `align`, `direction`, `titlePosition`, or (item legends) `columns` it cannot take; `optionPath` names the option | The option left out, or the call in `use` with `position: "bottom"`, as the message shows: `editLegend({ position: "bottom", align: "left" })` |
 | `outside-domain` | A reference value lies beyond a fixed scale domain | A value inside the domain, or the action in `use` (`editScale({ id, domain })`) first |
 
 Compositions and facets:
@@ -145,10 +146,10 @@ to grow past 16384 pixels a side:
 
 | `reason` | The call was rejected because | Next call |
 | --- | --- | --- |
-| `guide-space` | `layout: "strict"`: the chart title needs more margin on its edge than the Canvas has, or a mark or in-plot legend needs a larger plot (`plotShortfall` says by how much). Exact `plot: { width, height }`: an in-plot legend or table does not fit the plot you gave. Default layout: the content needs a Canvas larger than 16384 pixels a side; the message ends with `Growing the Canvas to <width>×<height> (at most 16384 pixels a side) did not make the room.` | `editCanvas({ width, height })` with `canvas` enlarged by `plotShortfall`, less content (`rowLimit`, legend `columns`, shorter text), or `editCanvas({ layout: "auto" })` |
-| `canvas-overflow` | `layout: "strict"`: an axis, legend, or polar label extends past the Canvas; `canvasOverflow` gives the distance on each side. Exact `plot: { width, height }`: a legend group placed with `at` or an explicit `offset` extends past the Canvas (`requiresExplicitCanvas: true`) | A `margin` or Canvas larger by `canvasOverflow`, the default layout, or an anchor inside the Canvas |
-| `guide-collision` | `layout: "strict"`: two guides overlap on one edge, such as an axis title on its own labels or a legend on an axis | A larger `margin`, another `offset`, or the default layout |
-| `label-overlap` | `layout: "strict"`: axis labels overlap each other. Default layout: they still overlap after wrapping, turning, and thinning, which a `responsive` label policy you wrote can cause | Fewer or shorter labels, `labels: { overlap: "allow" }` at creation, or the default layout without a label policy |
+| `guide-space` | `layout: "strict"`: the chart title needs more margin on its edge than the Canvas has, or a mark or in-plot legend needs a larger plot (`plotShortfall` says by how much). Exact `plot: { width, height }`: an in-plot legend, table, or packed points do not fit the plot you gave; `use` is `"editCanvas"`, `requiredPlot` gives the plot that holds them when it was measured, and the message names `editCanvas({ plot: { width, height } })` and `editCanvas({ plot: false })`. Default layout: the content needs a Canvas larger than 16384 pixels a side; the message ends with `Growing the Canvas to <width>×<height> (at most 16384 pixels a side) did not make the room.` | `editCanvas({ width, height })` with `canvas` enlarged by `plotShortfall`, `editCanvas({ plot: requiredPlot })` or `editCanvas({ plot: false })` on an exact plot, less content (`rowLimit`, legend `columns`, shorter text), or `editCanvas({ layout: "auto" })` |
+| `canvas-overflow` | `layout: "strict"`: an axis, legend, or polar label extends past the Canvas; `canvasOverflow` gives the distance on each side. Exact `plot: { width, height }`: a legend group placed with `at` or an explicit `offset` extends past the Canvas (`requiresExplicitCanvas: true`). Any layout: a negative chart title `offset` moves a title placed from the Canvas edge (`layout: "strict"`, top or left) past that edge (`code: "invalid-value"`, `optionPath: "offset"`, `use: "editTitle"`) | A `margin` or Canvas larger by `canvasOverflow`, the default layout, or an anchor inside the Canvas; for a title, `editTitle({ offset })` with the offset the message names |
+| `guide-collision` | `layout: "strict"`: two guides overlap on one edge, such as an axis title on its own labels or a legend on an axis. Any layout: a negative chart title `offset` moves the title over the plot, which no margin cures (`code: "invalid-value"`, `optionPath: "offset"`, `use: "editTitle"`, `requiresExplicitCanvas: true`) | A larger `margin`, another `offset`, or the default layout; for a title, `editTitle({ offset })` with the offset the message names |
+| `label-overlap` | `layout: "strict"` (also with an exact `plot`): axis labels overlap each other. Default layout and exact `plot`: they still overlap after wrapping, turning, and thinning, which a `responsive` label policy you wrote can cause | Fewer or shorter labels, `labels: { overlap: "allow" }` at creation, or the default layout without a label policy |
 | `layout-unsatisfied` | `responsive.minPlotSize` asks for a larger plot than the Canvas can give | A smaller `minPlotSize`, or a larger Canvas |
 
 ### Layout details
@@ -161,7 +162,8 @@ lengths are logical pixels.
 | `plotShortfall` | `{ width, height }`: how much wider and taller the plot must be | Enlarge the Canvas by that much |
 | `requiredCanvas` | `{ left, right, top, bottom }`: the bounds the measured layout needed | Set the Canvas to at least `right - left` by `bottom - top` |
 | `canvasOverflow` | `{ top, right, bottom, left }`: how far content extends past each Canvas edge, `0` on a side that fits | Add that much margin or Canvas on each side |
-| `requiresExplicitCanvas` | `true` when a legend group you placed with `at` or `offset` leaves a Canvas with exact `plot` dimensions: the library does not move it or grow the margins for it | Change the placement, or set the margin yourself |
+| `requiresExplicitCanvas` | `true` when a placement you wrote is the cause, not the room: a legend group placed with `at` or `offset` that leaves a Canvas with exact `plot` dimensions, or a negative title `offset`. The library does not move it, grow the margins, or grow the Canvas for it | Change the placement, or set the margin yourself |
+| `requiredPlot` | `{ width, height }`: on a Canvas with exact `plot` dimensions, the whole-pixel plot that holds what did not fit | `editCanvas({ plot: requiredPlot })` |
 | `canvas` | `{ width, height }`: the size you asked for | Compare with what is needed |
 | `minPlotSize` | `{ width, height }`: the smallest plot the layout keeps | See why the guides did not fit beside it |
 | `measuredLayout` | `{ status, reason }` of the measured layout, or its message | Tell a layout that ran out of space (`insufficient-space`) from one that did not settle |
@@ -229,8 +231,10 @@ logs; do not log sensitive row contents by default.
   `createCanvas({ layout: "strict" })` rejects the call (`guide-space`,
   `canvas-overflow`, `guide-collision`, `label-overlap`); there, increase the
   margin or the Canvas by the reported `plotShortfall` or `canvasOverflow`, or
-  return to the default layout. An exact placement you wrote (a legend `at`,
-  an exact `plot`) is rejected on either layout. CSS overflow does not fix graphic
+  return to the default layout. An exact placement you wrote (a legend `at`, a
+  negative title `offset`) is rejected on either layout, and so is an in-plot
+  legend or table that does not fit an exact `plot`; that refusal names a plot
+  that holds it and `editCanvas({ plot: false })`. CSS overflow does not fix graphic
   bounds.
 - **A guide is missing or already there:** `edit*` actions for the title, a
   mark's legend, an axis part, or a grid create it when it is missing,

@@ -68,8 +68,11 @@ panel margin moves the panel down.
 `layout: "strict"` refuses a chart for space. So does an exact size or
 placement you wrote yourself: an in-plot legend, a table, or a legend group
 placed with `at` or `offset` that does not fit a Canvas with exact
-`plot: { width, height }`; `align` or `titlePosition` written on a side
-legend; a table column whose written `width` cannot hold its truncation mark;
+`plot: { width, height }` (the message names a plot that holds it, and
+`editCanvas({ plot: false })`); a negative title `offset` that moves the title
+over the plot or past the Canvas edge (the message names the offset that fits);
+`align` or `titlePosition` written on a side legend (`reason: "fixed-placement"`;
+the message names the option and `editLegend({ position: "bottom", ... })`); a table column whose written `width` cannot hold its truncation mark;
 facet headers in `topLane: "shared"`; and a `responsive` Canvas policy. See
 [Errors and Recovery](./errors-and-recovery.md#reasons) for the error details.
 
@@ -88,12 +91,29 @@ const grown = inspectProgram(program).findings
 
 Growth is by what was measured to be missing, on the short side only, and never
 beyond 16384 pixels a side. When that would make one side grow more than twice
-as much as the other, the Canvas keeps the shape you asked for instead, if the
-content fits that shape in no more area. To get the size back, give the content less to
+as much as the other, the Canvas keeps the shape you asked for instead, at the
+smallest size of that shape that holds the content, while its longer side stays
+below the lopsided one. To get the size back, give the content less to
 hold: shorten titles and labels, pass legend `columns`, set a table `rowLimit`,
 or use a seeded strip instead of a packed beeswarm. The Canvas returns to the
 size you asked for as soon as the content fits. To receive an error instead of
 a larger chart, use `editCanvas({ layout: "strict" })`.
+
+## Labels are missing or a title has more lines than I wrote
+
+Crowded axis labels are wrapped, turned, or thinned, and long titles wrap,
+before the Canvas grows. Each such decision is a finding with the guide in
+`resource`: `labels-adapted` says how many labels are drawn and how they are
+turned, `title-wrapped` how many lines a title takes, and `legend-wrapped` how
+many columns or rows a legend takes. Give fewer or shorter labels, a title
+`maxWidth`, or legend `columns` to decide it yourself.
+
+```javascript
+import { inspectProgram } from "ggaction/inspection";
+
+const adapted = inspectProgram(program).findings
+  .filter(finding => ["labels-adapted", "title-wrapped", "legend-wrapped"].includes(finding.code));
+```
 
 ## A target cannot be inferred
 

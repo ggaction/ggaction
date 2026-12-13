@@ -44,8 +44,10 @@ export interface ErrorDetails {
   readonly requiredCanvas?: { readonly left: number; readonly right: number; readonly top: number; readonly bottom: number };
   /** How far the refused content reaches past each Canvas edge, in pixels. */
   readonly canvasOverflow?: { readonly top: number; readonly right: number; readonly bottom: number; readonly left: number };
-  /** True when only a Canvas size the author states can hold the content. */
+  /** True when a placement the author wrote (a legend `at` or `offset`, a negative title `offset`) is the cause, not the room: no margin or larger Canvas is made for it. */
   readonly requiresExplicitCanvas?: boolean;
+  /** On a Canvas with exact `plot` dimensions: the whole-pixel plot that holds the refused content, for `editCanvas({ plot })`. */
+  readonly requiredPlot?: { readonly width: number; readonly height: number };
   /** The Canvas size the refusal was measured against. */
   readonly canvas?: { readonly width: number; readonly height: number };
   /** The smallest plot the layout keeps. */
