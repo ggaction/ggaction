@@ -6,6 +6,12 @@ All notable changes to `ggaction` are recorded in this file.
 
 This release makes a chart editable by appending one call: the call does not depend on how the earlier calls built the chart. See [Editing a Chart](https://ggaction.github.io/ggaction/editing-charts/).
 
+### New actions
+
+- **`editPlot`.** Revises any plot by restating an option of the action that created it: `editPlot({ y: { aggregate: "mean" } })`, `editPlot({ color: "segment" })`, `editPlot({ orientation: "horizontal" })`. It works on every complete-plot action, including the ones that had no editor (bar, line, area, scatter, histogram, heatmap, pie, rose, radial bar, density, strip, beeswarm, regression and others), and on a mark assembled from encoders.
+- **`switchMark`.** Redraws a plot as another kind and keeps its fields, statistic and series: `switchMark({ to: "line" })`. It switches among bar, line, area, point, dot, lollipop, pie, rose, radial bar, histogram, density, ECDF, box, violin, gradient, strip, beeswarm, raincloud, regression and heatmap. When the new kind needs a variable the plot lacks, the error names the option and the fields that fit.
+- Both keep what was authored on the plot after it was created: mark paint, field and conditional encodings, labels, filters, selections, category order, axis, grid and legend edits, scale settings, statistics revised on the plot's own data, reference lines, overlays, and the plot's place among the marks drawn with it. A guide the author removed stays removed.
+
 ### Changed behavior
 
 - **Layout on a fixed Canvas.** A guide that does not fit the margins no longer rejects the edit. The Canvas keeps its outer size, the plot gives up the room, long titles wrap, and crowded axis labels wrap, rotate or thin out. Authored margins and legend or axis-title offsets act as minimums. Pass `layout: "strict"` to `createCanvas` or `editCanvas` for the previous behavior. A Canvas too small for its guides and a readable plot is still rejected, and the error names the size that fits.
@@ -18,6 +24,9 @@ This release makes a chart editable by appending one call: the call does not dep
 - **Mark labels.** `createMarkLabels()` with no content shows the series name at the end of a line and the plotted quantity above a point; bars and sectors still show their value.
 
 ### Earlier decisions survive later edits
+
+- Every complete-plot action records its request on the plot it creates (`materializationConfigs.plots`). The plot editors (`editBoxPlot`, `editViolinPlot`, `editDensity`, `editEndpointPlot` and the others) and a top-level `encodeX` or `encodeY` keep that record current, so a later rebuild starts from the plot as it is now.
+- `removeMark` on a recorded plot also removes the datasets the plot derived for itself and the graphics it drew on the Canvas (a gradient plot's density legend), and no longer fails with `Scale "…" has no supported consumers` on a rose, radial bar or heatmap whose Canvas adopted a measured layout.
 
 - `editEndpointPlot`, `editECDFPlot`, `editRaincloudPlot` and `switchCategoryMark` rebuild their marks and now carry every decision made after construction: category order, mark paint, guide appearance and authored titles, attached labels, selections and highlights, and mark filters. Changing the statistic of a sorted dot plot keeps the order.
 - A stored tick sample, category order, mark filter or reference line no longer makes an unrelated later edit fail. Listed tick, label and grid values and listed category orders are checked when authored; afterwards values the data no longer covers are skipped and return when the data brings them back.

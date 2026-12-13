@@ -3,6 +3,6 @@ export interface RadarWideOptions {
   summary?: false | "mean" | "median";
   /** Explicit min-max normalization of each selected dimension across the resulting profiles. Constant dimensions map to zero. */
   normalize?: false | "minmax";
-  fields: readonly [string, string, string, ...string[]];
+  fields: readonly [string, string, ...string[]];
   as?: { key?: string; value?: string };
 }

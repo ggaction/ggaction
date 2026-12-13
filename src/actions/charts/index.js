@@ -10,6 +10,7 @@ import { createRosePlot, createRadialBarPlot } from "./radial.js";
 import { createAreaPlot } from "./area.js";
 import { createHeatmap } from "./heatmap.js";
 import { switchCategoryMark } from "./switchCategoryMark.js";
+import { editPlot, switchMark } from "./plots.js";
 import { createBarPlot } from "./bar.js";
 import { createHistogram } from "./histogram.js";
 import { createLinePlot } from "./line.js";
@@ -39,6 +40,8 @@ export function registerChartActions(ProgramClass) {
   ProgramClass.prototype.createRadialBarPlot = createRadialBarPlot;
   ProgramClass.prototype.createAreaPlot = createAreaPlot;
   ProgramClass.prototype.switchCategoryMark = switchCategoryMark;
+  ProgramClass.prototype.editPlot = editPlot;
+  ProgramClass.prototype.switchMark = switchMark;
   ProgramClass.prototype.createBarPlot = createBarPlot;
   ProgramClass.prototype.createHeatmap = createHeatmap;
   ProgramClass.prototype.createHistogram = createHistogram;

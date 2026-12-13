@@ -1,0 +1,269 @@
+import { isPlainObject } from "../../core/immutable.js";
+
+// What every plot kind has in common, so one kind can be rebuilt as another.
+//
+// A plot answers the same few questions whatever its marks are:
+//   along        the variable the marks are laid out along (a category or a
+//                continuous variable), with its field type
+//   value        the variable that is measured, with the aggregate if any
+//   series       the variable that separates the marks into series
+//   orientation  "vertical" when `along` runs on x, "horizontal" on y
+//
+// Each kind below names its complete-plot action and says how that action
+// spells those roles. Switching kind is then one rule for all of them: read
+// the roles out of the current plot, write them in the new kind's options.
+// A kind is added here once and is reachable from every other kind.
+
+const DISCRETE = new Set(["nominal", "ordinal"]);
+
+function spec(value) {
+  if (typeof value === "string") return { field: value };
+  return isPlainObject(value) ? value : undefined;
+}
+
+function fieldOf(value) {
+  if (Array.isArray(value)) return typeof value[0] === "string" ? value[0] : undefined;
+  return spec(value)?.field;
+}
+
+export function isDiscrete(role) {
+  return DISCRETE.has(role?.fieldType);
+}
+
+function typed(value, context) {
+  const entry = spec(value);
+  if (typeof entry?.field !== "string") return undefined;
+  return { field: entry.field, fieldType: entry.fieldType ?? context.fieldType(entry.field),
+    ...(entry.aggregate === undefined ? {} : { aggregate: entry.aggregate }) };
+}
+
+function measure(role) {
+  if (role === undefined) return undefined;
+  return { field: role.field, ...(role.aggregate === undefined ? {} : { aggregate: role.aggregate }) };
+}
+
+function seriesOf(options, context, taken = []) {
+  for (const key of ["groupBy", "color"]) {
+    const field = fieldOf(options[key]);
+    if (typeof field === "string" && !taken.includes(field) && context.hasField(field)) return { field };
+  }
+  return undefined;
+}
+
+// Two position options: the measured one is the aggregated one, else the
+// continuous one that faces a category, else y.
+function readPositions(options, context) {
+  const x = typed(options.x, context);
+  const y = typed(options.y, context);
+  if (x === undefined && y === undefined) return undefined;
+  const valueOnX = options.valueChannel === "x" || options.valueChannel === undefined && (
+    y === undefined || x?.aggregate !== undefined ||
+    x !== undefined && y.aggregate === undefined && isDiscrete(y) && !isDiscrete(x));
+  const [along, value] = valueOnX ? [y, x] : [x, y];
+  return {
+    ...(along === undefined ? {} : { along: { field: along.field, fieldType: along.fieldType } }),
+    ...(value === undefined ? {} : { value: measure(value) }),
+    orientation: valueOnX ? "horizontal" : "vertical",
+    series: seriesOf(options, context, [along?.field])
+  };
+}
+
+// `partial`: options given beside a request, not a whole request, so a
+// missing value says nothing (a whole pie request without one counts rows).
+function readCategoryValue(aggregateKey) {
+  return (options, context, { partial = false } = {}) => {
+    const category = typed(options.category, context);
+    const aggregate = options[aggregateKey];
+    const field = fieldOf(options.value);
+    // An aggregate named alone beside a request revises the value it has.
+    if (partial && field === undefined && category === undefined && typeof aggregate === "string") return { aggregate };
+    return {
+      ...(category === undefined ? {} : { along: { field: category.field,
+        fieldType: isDiscrete(category) ? category.fieldType : "nominal" } }),
+      ...(field === undefined
+        ? (aggregate === "count" || aggregateKey === "aggregate" && !partial ? { value: { aggregate: "count" } } : {})
+        : { value: { field, ...(typeof aggregate === "string" ? { aggregate }
+          : aggregateKey === "aggregate" ? { aggregate: "sum" } : {}) } }),
+      orientation: options.orientation ?? context.orientationOf(category?.field),
+      series: seriesOf(options, context, [category?.field])
+    };
+  };
+}
+
+function readField(options, context) {
+  const field = typeof options.field === "string" ? options.field : undefined;
+  return { ...(field === undefined ? {} : { value: { field } }), series: seriesOf(options, context, [field]) };
+}
+
+function position(role) {
+  return role.fieldType === undefined ? role.field : { field: role.field, fieldType: role.fieldType };
+}
+
+function measured(role, aggregates = true) {
+  return aggregates && role.aggregate !== undefined ? { field: role.field, aggregate: role.aggregate } : role.field;
+}
+
+function placed(roles, along, value) {
+  return roles.orientation === "horizontal" ? { x: value, y: along } : { x: along, y: value };
+}
+
+function colored(roles) {
+  return roles.series === undefined ? {} : { color: roles.series.field };
+}
+
+function grouped(roles) {
+  const field = roles.series?.field ?? (isDiscrete(roles.along) ? roles.along.field : undefined);
+  return field === undefined ? {} : { groupBy: field };
+}
+
+function writePositions({ aggregates = true, series = colored } = {}) {
+  return roles => ({ ...placed(roles, position(roles.along), measured(roles.value, aggregates)), ...series(roles) });
+}
+
+function writeTypedPositions(roles) {
+  return placed(roles, { field: roles.along.field, fieldType: roles.along.fieldType },
+    { field: roles.value.field, fieldType: "quantitative" });
+}
+
+function writeCategoryValue(aggregateKey) {
+  return roles => ({
+    category: roles.along.field,
+    ...(roles.value?.field === undefined ? {} : { value: roles.value.field }),
+    ...(roles.value?.aggregate === undefined || aggregateKey === "aggregate" && roles.value.aggregate === "sum" &&
+      roles.value.field !== undefined ? {} : { [aggregateKey]: roles.value.aggregate }),
+    ...(aggregateKey === "summary" ? { orientation: roles.orientation ?? "vertical" } : {})
+  });
+}
+
+const CATEGORY = Object.freeze({ along: "category", value: true });
+const POSITIONS = Object.freeze({ along: "any", value: true });
+const CONTINUOUS = Object.freeze({ along: "continuous", value: true });
+const FIELD = Object.freeze({ value: true });
+
+// `needs.along`: "category" a discrete variable, "any" a variable of any type.
+// `aggregates: false`: the action draws one mark per row, so an aggregated
+// value is summarized into its own dataset first.
+// `axes`: where the roles sit; "field" kinds measure along x and count on y.
+export const PLOT_KINDS = Object.freeze({
+  bar: { action: "createBarPlot", spelling: "positions", mark: "bar", needs: CATEGORY, read: readPositions, write: writePositions() },
+  line: { action: "createLinePlot", spelling: "positions", mark: "line", needs: POSITIONS, read: readPositions, write: writePositions() },
+  area: { action: "createAreaPlot", spelling: "positions", mark: "area", needs: POSITIONS, aggregates: false, read: readPositions,
+    write: roles => ({ ...placed(roles, position(roles.along), roles.value.field),
+      ...(roles.orientation === "horizontal" ? { valueChannel: "x" } : {}),
+      ...(roles.series === undefined ? {} : { groupBy: roles.series.field, color: roles.series.field }) }) },
+  point: { action: "createScatterPlot", spelling: "positions", mark: "point", needs: POSITIONS, aggregates: false, read: readPositions,
+    write: writePositions({ aggregates: false }) },
+  dot: { action: "createDotPlot", spelling: "category", needs: CATEGORY, read: readCategoryValue("summary"), write: writeCategoryValue("summary") },
+  lollipop: { action: "createLollipopPlot", spelling: "category", needs: CATEGORY, read: readCategoryValue("summary"),
+    write: writeCategoryValue("summary") },
+  pie: { action: "createPiePlot", spelling: "category", mark: "arc", needs: { along: "category" }, polar: true, totals: true,
+    read: readCategoryValue("aggregate"), write: writeCategoryValue("aggregate") },
+  rose: { action: "createRosePlot", spelling: "category", needs: { along: "category" }, polar: true, totals: true,
+    read: readCategoryValue("aggregate"), write: writeCategoryValue("aggregate") },
+  radialBar: { action: "createRadialBarPlot", spelling: "category", needs: { along: "category" }, polar: true, totals: true,
+    read: readCategoryValue("aggregate"), write: writeCategoryValue("aggregate") },
+  histogram: { action: "createHistogram", spelling: "field", needs: FIELD, axes: "field", read: readField,
+    write: roles => ({ field: roles.value.field }) },
+  density: { action: "createDensityPlot", spelling: "field", needs: FIELD, axes: "field", read: readField,
+    write: roles => ({ field: roles.value.field, ...grouped(roles) }) },
+  ecdf: { action: "createECDFPlot", spelling: "field", needs: FIELD, axes: "field", read: readField,
+    write: roles => ({ field: roles.value.field, ...grouped(roles) }) },
+  box: { action: "createBoxPlot", spelling: "positions", needs: CATEGORY, aggregates: "ignored", read: readPositions, write: writeTypedPositions },
+  violin: { action: "createViolinPlot", spelling: "positions", needs: CATEGORY, aggregates: "ignored", read: readPositions,
+    write: writeTypedPositions },
+  gradient: { action: "createGradientPlot", spelling: "positions", needs: CATEGORY, aggregates: "ignored", read: readPositions,
+    write: writeTypedPositions },
+  strip: { action: "createStripPlot", spelling: "positions", needs: CATEGORY, aggregates: "ignored", read: readPositions,
+    write: writePositions({ aggregates: false }) },
+  beeswarm: { action: "createBeeswarmPlot", spelling: "positions", needs: CATEGORY, aggregates: "ignored", read: readPositions,
+    write: writePositions({ aggregates: false }) },
+  raincloud: { action: "createRaincloudPlot", spelling: "category", needs: CATEGORY, aggregates: "ignored",
+    read: readCategoryValue("summary"),
+    write: roles => ({ category: roles.along.field, value: roles.value.field,
+      orientation: roles.orientation ?? "vertical" }) },
+  regression: { action: "createRegressionPlot", spelling: "positions", needs: CONTINUOUS, aggregates: "ignored", read: readPositions,
+    write: writePositions({ aggregates: false }) },
+  heatmap: { action: "createHeatmap", spelling: "grid", mark: "rect", needs: { along: "category", value: true, series: true },
+    aggregates: false,
+    read: (options, context) => {
+      const x = typed(options.x, context);
+      const y = typed(options.y, context);
+      const color = typed(options.color, context);
+      return { ...(x === undefined ? {} : { along: { field: x.field, fieldType: x.fieldType } }),
+        ...(y === undefined ? {} : { series: { field: y.field } }),
+        ...(color === undefined ? {} : { value: measure(color) }), orientation: "vertical" };
+    },
+    write: roles => ({ x: roles.along.field, y: roles.series.field,
+      color: { field: roles.value.field, fieldType: "quantitative" } }) }
+});
+
+// `spelling` says how a kind's create action names its roles: "positions" by
+// channel (x, y), "category" as a category and a value, "field" as one
+// measured field, "grid" as two categories and a colour.
+const ROLE_OPTIONS = Object.freeze({
+  positions: { along: "x", value: "y", series: "color" },
+  category: { along: "category", value: "value", series: "color" },
+  field: { value: "field", series: "color" },
+  grid: { along: "x", value: "color", series: "y" }
+});
+
+/** The option of a kind's create action that names one role. */
+export function roleOption(kind, role) {
+  return ROLE_OPTIONS[PLOT_KINDS[kind].spelling][role];
+}
+
+/** Whether an action takes its positions as `x` and `y` options. */
+export function takesPositionOptions(action) {
+  const kind = plotKindOfAction(action);
+  return kind !== undefined && ["positions", "grid"].includes(PLOT_KINDS[kind].spelling);
+}
+
+const ALIASES = Object.freeze({ scatter: "point", points: "point", bars: "bar", lines: "line" });
+
+export function plotKindNames() {
+  return Object.keys(PLOT_KINDS);
+}
+
+export function resolvePlotKind(name) {
+  const kind = ALIASES[name] ?? name;
+  return Object.hasOwn(PLOT_KINDS, kind) ? kind : undefined;
+}
+
+export function plotKindOfAction(action) {
+  return Object.keys(PLOT_KINDS).find(kind => PLOT_KINDS[kind].action === action);
+}
+
+export function plotKindOfMark(type) {
+  return Object.keys(PLOT_KINDS).find(kind => PLOT_KINDS[kind].mark === type);
+}
+
+// The channels the two position roles sit on, for one kind and orientation.
+export function roleChannels(kind, roles) {
+  const definition = PLOT_KINDS[kind];
+  if (definition === undefined || definition.polar === true) return {};
+  if (definition.axes === "field") return { value: "x" };
+  if (kind === "heatmap") return { along: "x" };
+  return roles.orientation === "horizontal" ? { along: "y", value: "x" } : { along: "x", value: "y" };
+}
+
+// Roles a layer assembled from encoders carries: the same reading, taken from
+// its position encodings instead of a creation request.
+export function readLayerRoles(layer, context) {
+  const encoding = layer.encoding ?? {};
+  const entry = channel => encoding[channel]?.field === undefined ? undefined : {
+    field: encoding[channel].field, fieldType: encoding[channel].fieldType,
+    ...(encoding[channel].aggregate === undefined ? {} : { aggregate: encoding[channel].aggregate })
+  };
+  if (layer.mark?.type === "arc") {
+    const category = encoding.color?.field ?? encoding.theta?.field;
+    if (category === undefined) return undefined;
+    return { along: { field: category, fieldType: "nominal" }, value: { aggregate: "count" } };
+  }
+  const options = { ...(entry("x") === undefined ? {} : { x: entry("x") }), ...(entry("y") === undefined ? {} : { y: entry("y") }) };
+  if (encoding.x?.bin !== undefined && encoding.x?.bin !== false) return { value: { field: encoding.x.field } };
+  const roles = readPositions(options, context);
+  if (roles === undefined) return undefined;
+  const series = [encoding.color?.field, encoding.group?.field]
+    .find(field => typeof field === "string" && field !== roles.along?.field);
+  return { ...roles, series: series === undefined ? undefined : { field: series } };
+}

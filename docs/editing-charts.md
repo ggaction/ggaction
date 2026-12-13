@@ -66,6 +66,64 @@ applies to charts with a category axis or sectors; `aggregate` is one of
 `sum`, `mean`, `median`, `min`, or `max` and is computed from the rows behind
 the mark, so the same call orders a box plot and a bar chart.
 
+## Revise or redraw any plot
+
+Two calls change the plot itself, whatever action created it and whatever was
+added to it since.
+
+| Request | Call |
+| --- | --- |
+| Show another statistic | `editPlot({ y: { aggregate: "mean" } })` |
+| Measure another field | `editPlot({ y: { field } })` |
+| Group by another category | `editPlot({ x: field })` |
+| Split into series | `editPlot({ color: field })` |
+| Turn the plot | `editPlot({ orientation: "horizontal" })` |
+| Draw it as another kind | `switchMark({ to: "line" })` |
+
+`editPlot` takes any option of the action that created the plot, under the
+same name: `value` and `summary` for a dot or lollipop plot, `field` and
+`maxBins` for a histogram, `category` for a pie. An object option keeps the keys
+you do not name, so `{ y: { aggregate: "mean" } }` keeps the field.
+
+`switchMark` accepts `bar`, `line`, `area`, `point`, `dot`, `lollipop`, `pie`,
+`rose`, `radialBar`, `histogram`, `density`, `ecdf`, `box`, `violin`,
+`gradient`, `strip`, `beeswarm`, `raincloud`, `regression`, and `heatmap`. The
+category, the measured field, its statistic, and the series carry over. Colors,
+labels, filters, category order, axis titles, scale settings, reference lines,
+and overlays stay with the plot through both calls.
+
+```javascript
+import { chart } from "ggaction";
+
+const sales = [
+  { country: "JP", segment: "a", revenue: 10 }, { country: "JP", segment: "b", revenue: 30 },
+  { country: "KR", segment: "a", revenue: 40 }, { country: "KR", segment: "b", revenue: 50 },
+  { country: "US", segment: "a", revenue: 70 }, { country: "US", segment: "b", revenue: 20 }
+];
+
+const revised = chart()
+  .createCanvas({ width: 640, height: 400 })
+  .createData({ id: "sales", values: sales })
+  .createBarPlot({ id: "revenue", x: "country", y: { field: "revenue", aggregate: "sum" } })
+  .orderCategories({ by: { field: "revenue", aggregate: "sum" }, direction: "descending" })
+  .editYAxisTitle({ text: "Revenue" })
+  .editPlot({ y: { aggregate: "mean" } })   // mean instead of sum; order and title stay
+  .switchMark({ to: "lollipop" })           // the same means as lollipops
+  .editPlot({ orientation: "horizontal" }); // countries down the side
+```
+
+When the new kind needs a variable the plot does not have, the call is
+rejected with the option to add and the fields that fit. A histogram has one
+measured field, so drawing it as bars needs a category:
+
+```javascript
+program.switchMark({ to: "bar", x: "country" });
+```
+
+A kind whose parts add up to a whole (`pie`, `rose`, `radialBar`) draws sums
+and counts only; switching from a mean asks for `aggregate: "sum"` in the same
+call. A histogram, density plot, ECDF, pie, and heatmap have one orientation.
+
 ## A session of appended requests
 
 The program below builds a dot plot and then applies six requests in the order
@@ -121,7 +179,8 @@ program.editRuleMark({ strokeDash: "dashed" });            // reference line
 ```
 
 Read mark IDs from the program with
-[`describeProgram`](./inspection.md) when you did not write the earlier calls.
+[`inspectProgram(program).views`](./inspection.md) when you did not write the
+earlier calls.
 
 ## Faceted charts
 

@@ -96,6 +96,7 @@ export function ownedDerivedData(program, ids) {
       config.violinPlot?.materialized === true ? layer?.data : undefined,
       config.ecdfPlot?.data,
       config.endpointPlot?.data,
+      program.materializationConfigs.plots?.[id]?.summaryId,
       config.statisticalReference?.dataId
     ]) {
       if (candidate !== undefined) candidates.add(candidate);
@@ -103,6 +104,17 @@ export function ownedDerivedData(program, ids) {
     const dataset = findDataset(program, layer?.data);
     if (dataset?.transform?.[0]?.type === "markFilter") {
       candidates.add(dataset.id);
+    }
+    // Any recorded plot: the datasets its creator derived between its source
+    // and its marks, counted at creation so a data revision cannot hide them.
+    let remaining = program.materializationConfigs.plots?.[id]?.depth ?? 0;
+    const seen = new Set();
+    for (let current = dataset; current !== undefined && remaining > 0 && !seen.has(current.id);
+      current = findDataset(program, current.source)) {
+      seen.add(current.id);
+      if (current.transform?.[0]?.type === "markFilter") continue;
+      candidates.add(current.id);
+      remaining -= 1;
     }
   }
   // Release leaf transforms before their complete-case input chain.
@@ -294,8 +306,16 @@ export const removeMark = /* @__PURE__ */ closedAction(
       next = next._withoutMaterializationConfig(["jitters", id]);
       next = next._withoutMaterializationConfig(["pointPacking", id]);
       next = next._withoutMaterializationConfig(["labelLayouts", id]);
+      next = next._withoutMaterializationConfig(["plots", id]);
     }
 
+    // What a recorded plot drew on the Canvas for itself goes with it, unless
+    // a guide owner above already took it.
+    for (const id of ids) {
+      for (const graphic of this.materializationConfigs.plots?.[id]?.graphics ?? []) {
+        if (next.graphicSpec.objects[graphic] !== undefined) next = next.editGraphics({ target: graphic, remove: true });
+      }
+    }
     next = cleanupPositionGuides(next, positionScales);
     for (const id of derived) {
       if (findDataset(next, id)?.source !== undefined) {

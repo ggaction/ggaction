@@ -8,6 +8,7 @@ import { highlightTargets } from "../../selectors/selectionTargets.js";
 import { storedSelectionSelector } from "../../selectors/selectionResources.js";
 import { writeSelectionState, linkSelectionOwner } from "./resources.js";
 import { action, closedAction } from "../../core/action.js";
+import { authoredStateNotKept } from "../../core/authoredState.js";
 import { validateUserId } from "../../core/identifiers.js";
 import { isPlainObject } from "../../core/immutable.js";
 import { validateKeys, validateWorkLimit } from "../../core/validation.js";
@@ -190,11 +191,11 @@ export function restoreTargetSelections(program, { selections, highlights }, ope
     try {
       resolved = resolveMarkSelection(next, target, selector);
     } catch (error) {
-      throw new Error(
-        `${operation} cannot keep selection "${id}" on "${target}": ${error.message} ` +
-        `Revise it with editMarkSelection or release it with removeMarkSelection({ selection: "${id}" }) before this edit.`,
-        { cause: error }
-      );
+      throw authoredStateNotKept(operation, {
+        what: `selection "${id}" on "${target}"`, cause: error, target, selection: id,
+        guidance: `Revise it with editMarkSelection or release it with removeMarkSelection({ selection: "${id}" }) before this edit.`,
+        reason: "selection-not-kept", use: "removeMarkSelection"
+      });
     }
     next = writeSelectionState(next, id, target, resolved.selector);
     if (sourceSelection !== undefined && restored.has(sourceSelection)) {

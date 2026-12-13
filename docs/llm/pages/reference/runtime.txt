@@ -199,6 +199,9 @@ export type {
   CreateGridOptions,
   CreateBarPlotOptions,
   SwitchCategoryMarkOptions,
+  EditPlotOptions,
+  SwitchMarkOptions,
+  PlotKind,
   BarRangePositionChannel,
   CreateHeatmapOptions,
   CreateHistogramOptions,
@@ -927,6 +930,24 @@ export interface ErrorDetails {
   readonly candidates?: readonly string[];
   readonly limit?: number;
   readonly actual?: number;
+  /** The public action that was called when the error was raised. */
+  readonly action?: string;
+  /**
+   * A stable, more specific cause within `code`, such as "role-missing" or
+   * "guide-space". A plot edit that cannot carry an earlier decision reports
+   * "<decision>-not-kept" ("encoding-not-kept", "mark-filter-not-kept",
+   * "category-order-not-kept", "labels-not-kept", "selection-not-kept",
+   * "overlay-not-kept", "statistic-not-kept") and names the releasing action in `use`.
+   */
+  readonly reason?: string;
+  /** The action to call instead of, or before, the rejected one. */
+  readonly use?: string;
+  /** The mark or plot the rejected call addressed. */
+  readonly target?: string;
+  /** The role a plot kind lacks ("along", "value" or "series") when `reason` is "role-missing". */
+  readonly role?: string;
+  /** The encoding channel a rejected decision belongs to. */
+  readonly channel?: string;
 }
 
 export function getErrorDetails(error: unknown): ErrorDetails | undefined;

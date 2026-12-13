@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 3,
+  "name": "editPlot",
+  "layer": "user-facing",
+  "domain": "charts",
+  "summary": "Revise a plot by restating any option it can be created with: a field, a statistic, a series, a style, a guide.",
+  "signature": "editPlot(options: TargetedOptions<EditPlotOptions>): ChartProgram;",
+  "intents": [
+    "edit plot",
+    "edit",
+    "change",
+    "complete chart",
+    "chart facade",
+    "plot",
+    "change the statistic, field, series or orientation of a chart"
+  ],
+  "lifecycle": "Mutable resource",
+  "resources": {
+    "prerequisites": [
+      "existing plot",
+      "canvas and dataset context"
+    ],
+    "owns": [],
+    "idOptions": [
+      "target"
+    ]
+  },
+  "authoringRoles": [
+    "H3"
+  ],
+  "wraps": [
+    "removeMark",
+    "removeScale",
+    "createDotPlot",
+    "createBarPlot"
+  ],
+  "editableVia": [
+    "editPlot",
+    "switchMark",
+    "removeMark"
+  ],
+  "supports": {
+    "entryPoints": [
+      "default"
+    ]
+  },
+  "units": [],
+  "inference": [
+    {
+      "input": "target",
+      "strategy": "explicit-current-unique-or-error"
+    }
+  ],
+  "completionRequirements": {
+    "state": "contextual",
+    "requires": [
+      "existing plot",
+      "canvas and dataset context"
+    ],
+    "allowsEmpty": false
+  },
+  "options": [
+    {
+      "name": "target",
+      "required": false,
+      "type": "string | ActionTargetList | ScopedActionTarget | undefined"
+    },
+    {
+      "name": "orientation",
+      "required": false,
+      "type": "unknown"
+    }
+  ],
+  "callPatterns": [
+    "editPlot({ target?, orientation? })"
+  ],
+  "snippet": "program.editPlot({ orientation: \"horizontal\" })",
+  "errors": [],
+  "route": "/reference/actions/charts-data/#editplot"
+}

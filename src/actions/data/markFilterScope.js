@@ -1,3 +1,4 @@
+import { authoredStateNotKept } from "../../core/authoredState.js";
 import { findLayer } from "../../selectors/layers.js";
 import { ownedClosure } from "../../selectors/markOwners.js";
 
@@ -26,11 +27,11 @@ export function replayMarkFilters(program, filters, operation) {
       try {
         next = next.filterMarks({ target, ...selector, ...(index === 0 ? {} : { mode: "compose" }) });
       } catch (error) {
-        throw new Error(
-          `${operation} cannot keep the mark filter of "${target}": ${error.message} ` +
-          `Release it with removeMarkFilter({ target: "${target}" }) before this edit.`,
-          { cause: error }
-        );
+        throw authoredStateNotKept(operation, {
+          what: `the mark filter of "${target}"`, cause: error, target,
+          guidance: `Release it with removeMarkFilter({ target: "${target}" }) before this edit.`,
+          reason: "mark-filter-not-kept", use: "removeMarkFilter"
+        });
       }
     });
   }

@@ -13,6 +13,9 @@ import {
       type EditBin2DDataOptions,
       type CreateBarPlotOptions,
       type SwitchCategoryMarkOptions,
+      type EditPlotOptions,
+      type SwitchMarkOptions,
+      type PlotKind,
       type CreateHeatmapOptions,
       type CreateHistogramOptions,
       type CreateLinePlotOptions,
@@ -633,6 +636,16 @@ import {
     program.switchCategoryMark({ to: "line" });
     // @ts-expect-error The grouped summary action requires the full program.
     basicChart().switchCategoryMark({ to: "point" });
+    const plotEdit: EditPlotOptions = { y: { aggregate: "mean" }, orientation: "horizontal" };
+    const kind: PlotKind = "lollipop";
+    const markKind: SwitchMarkOptions = { to: kind, x: "category" };
+    program.editPlot(plotEdit).switchMark(markKind).switchMark({ target: "teams", to: "line" });
+    // @ts-expect-error A switch names the kind to draw.
+    program.switchMark({ x: "category" });
+    // @ts-expect-error Only kinds of plot are accepted.
+    program.switchMark({ to: "sparkle" });
+    // @ts-expect-error Plot revision requires the full program.
+    basicChart().editPlot({ orientation: "horizontal" });
     program.createBarPlot({ x: "category", y: "y", bar: { stroke: false } });
     program.createHistogram({ field: "x", bar: { stroke: false } });
     basicChart().createPointMark({ stroke: false });

@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "status": "development",
   "packageVersion": "0.0.29",
-  "contractId": "sha256:b90947192e57de6d79021f34f168cbb8adabdbc05cdf711aeca9c7268bb46f98",
+  "contractId": "sha256:ddcef321bfbd0a11f0e7ebe7ba01a2ac5a4e2a9643c3b438073f94841b17f189",
   "sourceCommit": null,
   "sourceRef": "main",
   "exampleSourceRef": "f2cb783be3032051cb2d259862fdc3870525b6ca",
@@ -11,7 +11,7 @@
     "commit": "6115fdd286303fc77e60a92fa3baf634cb282b8c",
     "actionCount": 234
   },
-  "actionCount": 381,
+  "actionCount": 383,
   "actionAvailability": {
     "createCanvas": {
       "availableBy": "v0.0.13"
@@ -902,6 +902,14 @@
       "availableBy": "v0.0.13"
     },
     "switchCategoryMark": {
+      "introducedAfter": "v0.0.13",
+      "status": "development"
+    },
+    "editPlot": {
+      "introducedAfter": "v0.0.13",
+      "status": "development"
+    },
+    "switchMark": {
       "introducedAfter": "v0.0.13",
       "status": "development"
     },

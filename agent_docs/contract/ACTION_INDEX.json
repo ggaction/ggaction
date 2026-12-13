@@ -5332,6 +5332,42 @@
       }
     },
     {
+      "name": "editPlot",
+      "layer": "user-facing",
+      "domain": "charts",
+      "status": "implemented",
+      "lifecycle": "Mutable resource",
+      "update": "Revise any plot by restating options of its create action; authored state follows the rebuilt plot",
+      "audit": "Complete",
+      "coverage": {
+        "contract": "complete",
+        "effects": "complete",
+        "tests": "complete"
+      },
+      "contract": {
+        "file": "agent_docs/contract/current/COMPLETE_CHARTS.md",
+        "anchor": "editplot"
+      }
+    },
+    {
+      "name": "switchMark",
+      "layer": "user-facing",
+      "domain": "charts",
+      "status": "implemented",
+      "lifecycle": "Mutable resource",
+      "update": "Redraw a plot as another kind with the same fields; authored state follows the rebuilt plot",
+      "audit": "Complete",
+      "coverage": {
+        "contract": "complete",
+        "effects": "complete",
+        "tests": "complete"
+      },
+      "contract": {
+        "file": "agent_docs/contract/current/COMPLETE_CHARTS.md",
+        "anchor": "switchmark"
+      }
+    },
+    {
       "name": "createBarPlot",
       "layer": "user-facing",
       "domain": "charts",

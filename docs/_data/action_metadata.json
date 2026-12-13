@@ -2399,6 +2399,22 @@
     "layer": "user-facing",
     "domain": "charts"
   },
+  "editPlot": {
+    "operation": "edit",
+    "authoringRoles": [
+      "H3"
+    ],
+    "layer": "user-facing",
+    "domain": "charts"
+  },
+  "switchMark": {
+    "operation": "edit",
+    "authoringRoles": [
+      "H3"
+    ],
+    "layer": "user-facing",
+    "domain": "charts"
+  },
   "createBarPlot": {
     "operation": "create",
     "authoringRoles": [

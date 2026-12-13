@@ -1,3 +1,4 @@
+import { authoredStateNotKept } from "../../../core/authoredState.js";
 import { findLayer } from "../../../selectors/layers.js";
 
 // Labels attached to a mark are removed with it. When an owner editor replaces
@@ -84,12 +85,12 @@ export function restoreMarkLabels(program, labels, operation) {
         next = next._withMarkConfig(label.id, restored).rematerializeTextMark({ id: label.id });
       }
     } catch (error) {
-      throw new Error(
-        `${operation} cannot keep labels "${label.id}" on "${label.source}": ${error.message} ` +
-        `Recreate them with createMarkLabels after this edit, or release them first with ` +
-        `removeMarkLabels({ target: "${label.id}" }).`,
-        { cause: error }
-      );
+      throw authoredStateNotKept(operation, {
+        what: `labels "${label.id}" on "${label.source}"`, cause: error, target: label.id,
+        guidance: `Recreate them with createMarkLabels after this edit, or release them first with ` +
+          `removeMarkLabels({ target: "${label.id}" }).`,
+        reason: "labels-not-kept", use: "removeMarkLabels"
+      });
     }
   }
   return next;

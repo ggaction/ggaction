@@ -1011,5 +1011,19 @@
       "mark": "dotPlot",
       "items": 4
     }
+  },
+  {
+    "id": "editing-revise-or-redraw-plot",
+    "file": "editing-charts.md",
+    "contains": "const revised = chart()",
+    "mode": "complete",
+    "environment": "node-esm",
+    "result": "revised",
+    "prerequisites": "Run this standalone ES module; all data and imports are included. Each revision is one appended call.",
+    "rendering": "authoring-only",
+    "expect": {
+      "mark": "revenue",
+      "items": 3
+    }
   }
 ]

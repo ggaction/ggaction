@@ -1,4 +1,5 @@
 import { findLayer } from "../../selectors/layers.js";
+import { findGraphicParent } from "../../grammar/schemas/graphicTree.js";
 import { ownedClosure } from "../../selectors/markOwners.js";
 import { applyMaterializationPlan } from "../../materialization/planner.js";
 import { getMarkMaterializationStep } from "../../materialization/marks/index.js";
@@ -11,7 +12,7 @@ import { releaseMarkFilters, replayMarkFilters } from "../data/markFilterScope.j
 import { RECT_RADIUS_PROPERTIES } from "../../grammar/roundedRect.js";
 import { STROKE_STYLE_PROPERTIES } from "../../grammar/strokeStyle.js";
 import { POSITION_CHANNELS } from "../../core/vocabulary.js";
-import { annotateError } from "../../core/diagnostics.js";
+import { authoredStateNotKept } from "../../core/authoredState.js";
 import { captureLayerEncodings, restoreLayerEncodings } from "../encodings/carry.js";
 
 // An owner editor that replaces its marks (remove, then create with revised
@@ -67,10 +68,15 @@ export function detachOwnerIntent(program, ownerId) {
   const ids = ownedClosure(next, ownerId);
   const layers = ids.map(id => captureLayer(next, id));
   const scales = new Set(ids.flatMap(id => layerScales(findLayer(next, id))));
+  const parent = findGraphicParent(next.graphicSpec, ownerId)?.id;
   const intent = {
     owner: ownerId,
     layers,
     filters,
+    // Where the owner is drawn among its siblings: a rebuild appends its marks
+    // last, which would lift a plot over everything drawn after it.
+    drawOrder: [...new Set([parent, "canvas"])].filter(id => next.graphicSpec.objects[id]?.children !== undefined)
+      .map(id => ({ parent: id, children: [...next.graphicSpec.objects[id].children] })),
     guides: captureGuideAppearance(next, scales, ids),
     labels: captureMarkLabels(next, ids),
     selections: captureTargetSelections(next, ids)
@@ -83,20 +89,33 @@ function without(source, keys) {
   return Object.fromEntries(Object.entries(source).filter(([key]) => !keys.includes(key)));
 }
 
+// What the author set, as opposed to what the owner's own request produced:
+// with `made` (the same mark of an unrevised rebuild) only a value that
+// differs from it is the author's. Without it every captured value counts.
+function authoredEntries(captured, made) {
+  if (made === undefined) return captured;
+  return Object.fromEntries(Object.entries(captured)
+    .filter(([key, value]) => JSON.stringify(value) !== JSON.stringify(made[key])));
+}
+
 // `revised` names the appearance the edit itself decides; the edit wins there.
-function restoredStyle(captured, rebuilt, layer, revised) {
+function restoredStyle(captured, rebuilt, layer, revised, made) {
+  const style = authoredEntries(captured.style, made === undefined ? undefined : pick(made, MARK_STYLE_KEYS));
+  const barAppearance = captured.barAppearance === undefined ? undefined
+    : authoredEntries(captured.barAppearance, made === undefined ? undefined : made.barAppearance ?? {});
   if (captured.markType === layer.mark?.type) {
     return {
       ...rebuilt,
-      ...without(captured.style, revised),
-      ...(captured.barAppearance === undefined ? {}
-        : { barAppearance: { ...rebuilt.barAppearance, ...without(captured.barAppearance, revised) } })
+      ...without(style, revised),
+      ...(barAppearance === undefined || made !== undefined && Object.keys(barAppearance).length === 0 ? {}
+        : { barAppearance: { ...rebuilt.barAppearance, ...without(barAppearance, revised) } })
     };
   }
   // A changed mark type keeps the paint decisions both types understand.
   const paint = without(captured.markType === "bar"
-    ? pick(captured.barAppearance ?? {}, SHARED_PAINT_KEYS)
-    : pick(captured.style, SHARED_PAINT_KEYS), revised);
+    ? pick(barAppearance ?? {}, SHARED_PAINT_KEYS)
+    : pick(style, SHARED_PAINT_KEYS), revised);
+  for (const key of Object.keys(paint)) if (paint[key] === undefined || paint[key] === "") delete paint[key];
   if (Object.keys(paint).length === 0) return rebuilt;
   if (layer.encoding?.color !== undefined) delete paint.fill;
   if (paint.stroke === undefined || paint.stroke === false) delete paint.strokeWidth;
@@ -105,15 +124,20 @@ function restoredStyle(captured, rebuilt, layer, revised) {
     : { ...rebuilt, ...paint };
 }
 
-function restoreMarkStyles(program, intent, revised) {
+function restoreMarkStyles(program, intent, revised, unrevised) {
   if (revised === "appearance") return program;
   let next = program;
   for (const captured of intent.layers) {
     const layer = findLayer(next, captured.id);
     if (layer === undefined) continue;
     const rebuilt = next.markConfigs[captured.id] ?? {};
-    const restored = restoredStyle(captured, rebuilt, layer, revised);
+    let restored = restoredStyle(captured, rebuilt, layer, revised);
     if (JSON.stringify(restored) === JSON.stringify(rebuilt)) continue;
+    const reference = unrevised?.();
+    if (reference !== undefined) {
+      restored = restoredStyle(captured, rebuilt, layer, revised, reference.markConfigs[captured.madeId ?? captured.id] ?? {});
+      if (JSON.stringify(restored) === JSON.stringify(rebuilt)) continue;
+    }
     next = next._withMarkConfig(captured.id, restored);
     const step = getMarkMaterializationStep(next, layer);
     if (step !== undefined) next = applyMaterializationPlan(next, [step]);
@@ -138,48 +162,96 @@ function categoryOrderTarget(captured, layer) {
   return { candidates: sameField.length > 1 ? sameField : discrete };
 }
 
-function restoreCategoryOrders(program, intent, operation) {
+function restoreCategoryOrders(program, intent, operation, scales) {
   let next = program;
   for (const captured of intent.layers) {
-    for (const entry of captured.categoryOrders) {
+    for (const stored of captured.categoryOrders) {
       const layer = findLayer(next, captured.id);
       if (layer === undefined) continue;
+      const entry = scales?.get(stored.scale) === undefined ? stored : { ...stored, scale: scales.get(stored.scale).id };
       const { channel, candidates } = categoryOrderTarget(entry, layer);
       if (channel === undefined) {
         // No discrete position is left to order: the revised plot has no category axis.
         if (candidates.length === 0) continue;
-        throw annotateError(new Error(
-          `${operation} cannot keep the category order of "${captured.id}": channels ` +
-          `${candidates.join(" and ")} both show categories. Name one with orderCategories({ target: ` +
-          `"${captured.id}", channel }) after this edit, or release the order with removeCategoryOrder({ target: ` +
-          `"${captured.id}", channel: "${entry.channel}" }) before it.`
-        ), { code: "ambiguous-resource", reason: "category-order-not-kept", use: "removeCategoryOrder",
-          target: captured.id, candidates });
+        throw authoredStateNotKept(operation, {
+          what: `the category order of "${captured.id}"`,
+          cause: `channels ${candidates.join(" and ")} both show categories.`,
+          guidance: `Name one with orderCategories({ target: "${captured.id}", channel }) after this edit, or ` +
+            `release the order with removeCategoryOrder({ target: "${captured.id}", channel: "${entry.channel}" }) before it.`,
+          code: "ambiguous-resource", reason: "category-order-not-kept", use: "removeCategoryOrder",
+          target: captured.id, candidates
+        });
       }
       try {
         next = next.orderCategories({ target: captured.id, channel, ...entry.order });
       } catch (error) {
-        throw new Error(
-          `${operation} cannot keep the category order of "${captured.id}": ${error.message} ` +
-          `Revise it with orderCategories or release it with removeCategoryOrder({ target: "${captured.id}", ` +
-          `channel: "${entry.channel}" }) before this edit.`,
-          { cause: error }
-        );
+        throw authoredStateNotKept(operation, {
+          what: `the category order of "${captured.id}"`, cause: error, target: captured.id,
+          guidance: `Revise it with orderCategories or release it with removeCategoryOrder({ target: ` +
+            `"${captured.id}", channel: "${entry.channel}" }) before this edit.`,
+          reason: "category-order-not-kept", use: "removeCategoryOrder", channel: entry.channel
+        });
       }
     }
   }
   return next;
 }
 
+// Every graphic returns to its place among its siblings; marks the rebuild
+// introduced take the place the owner had.
+function restoreDrawOrder(program, intent, owner) {
+  let next = program;
+  for (const recorded of intent.drawOrder ?? []) {
+    const current = next.graphicSpec.objects[recorded.parent]?.children;
+    if (current === undefined) continue;
+    const place = new Map(recorded.children.map((id, index) => [id, index]));
+    const origin = place.get(owner) ?? recorded.children.length;
+    const rank = id => place.get(id) ?? origin;
+    const ordered = current.map((id, index) => ({ id, index }))
+      .sort((left, right) => rank(left.id) - rank(right.id) || left.index - right.index).map(entry => entry.id);
+    if (ordered.every((id, index) => id === current[index])) continue;
+    next = next.editGraphics({ target: recorded.parent, property: "children", value: ordered });
+  }
+  return next;
+}
+
+// The rebuilt owner may answer to another id (a plot whose marks are named
+// from its request id). What was recorded about the old owner is the new
+// owner's; marks only the old kind had are left behind with it.
+function renamedIntent(intent, to) {
+  const from = intent.owner;
+  if (to === undefined || to === from) return intent;
+  const moved = id => id === from ? to : id;
+  return {
+    ...intent,
+    owner: to,
+    layers: intent.layers.map(layer => layer.id === from ? { ...layer, id: to, madeId: from } : layer),
+    filters: intent.filters.map(filter => ({ ...filter, target: moved(filter.target) })),
+    labels: intent.labels.map(label => ({ ...label, source: moved(label.source) })),
+    selections: {
+      selections: intent.selections.selections.map(selection => ({ ...selection, target: moved(selection.target) })),
+      highlights: intent.selections.highlights.map(([id, config]) => [id, { ...config, target: moved(config.target) }])
+    },
+    guides: {
+      ...intent.guides,
+      legends: intent.guides.legends.map(legend => ({ ...legend, config: { ...legend.config, target: moved(legend.config.target) } }))
+    }
+  };
+}
+
 /**
- * Hand the recorded decisions to the rebuilt owner. The owner keeps its id;
- * guides are matched by the scale they display. `revised` lists the mark style
- * properties and encoding channels the edit itself sets ("appearance" for all
- * style properties): the request being applied always wins over the state it
+ * Hand the recorded decisions to the rebuilt owner. The owner keeps its id
+ * unless `owner` names the id it answers to now; guides are matched by the
+ * scale they display, through `scales` when the rebuild replaced scales
+ * (old id to `{ id, sameField }`). `revised` lists the mark style properties
+ * and encoding channels the edit itself sets ("appearance" for all style
+ * properties): the request being applied always wins over the state it
  * replaces. `baseline` rebuilds the owner from its unrevised options; it tells
- * an encoding the author appended from one the owner's options produce.
+ * what the author appended from what the owner's own request produces, for
+ * encodings, mark appearance and guides alike.
  */
-export function reattachOwnerIntent(program, intent, operation, { revised = [], baseline } = {}) {
+export function reattachOwnerIntent(program, recorded, operation, { revised = [], baseline, owner, scales } = {}) {
+  const intent = renamedIntent(recorded, owner);
   if (findLayer(program, intent.owner) === undefined) return program;
   const channels = Array.isArray(revised) ? revised : [];
   // The baseline is built only when a rebuilt layer or legend differs from
@@ -193,14 +265,14 @@ export function reattachOwnerIntent(program, intent, operation, { revised = [], 
     return reference.program;
   };
   let next = restoreBorrowingDependents(program, intent.dependents, intent.owner);
-  next = restoreMarkStyles(next, intent, revised);
+  next = restoreMarkStyles(next, intent, revised, unrevised);
   next = restoreLayerEncodings(next, intent.layers, operation, { part: "encoding", revised: channels, baseline: unrevised });
-  next = restoreGuideAppearance(next, intent.guides, { baseline: unrevised });
-  next = restoreCategoryOrders(next, intent, operation);
+  next = restoreGuideAppearance(next, intent.guides, { baseline: unrevised, scales });
+  next = restoreCategoryOrders(next, intent, operation, scales);
   next = restoreTargetSelections(next, intent.selections, operation);
   next = restoreLayerEncodings(next, intent.layers, operation, { part: "conditionals", revised: channels, baseline: unrevised });
   next = restoreMarkLabels(next, intent.labels, operation);
-  const replayed = replayMarkFilters(next, intent.filters, operation);
+  const replayed = restoreDrawOrder(replayMarkFilters(next, intent.filters, operation), intent, recorded.owner);
   // The rebuilt owner stays the current mark; the data in view is its filtered
   // data again when a filter was replayed.
   return replayed._withContext(intent.filters.length === 0

@@ -220,15 +220,15 @@ const publicInventory = () => publicInventoryPromise ??= buildPublicOptionInvent
 test("derives a bounded public option inventory without runtime prototype paths", async () => {
   const inventory = await publicInventory();
 
-  assert.equal(inventory.counts.publicActions, 372);
+  assert.equal(inventory.counts.publicActions, 374);
   const markSwitch = inventory.optionPaths.filter(option => option.action === "switchCategoryMark" && option.topLevel);
   assert.deepEqual(markSwitch.map(option => option.path).sort(), ["fill", "radius", "target", "to"]);
   assert.deepEqual(markSwitch.find(option => option.path === "to").values, ["string:bar", "string:point"]);
-  assert.equal(inventory.counts.topLevelOptionPaths, 3690);
-  assert.equal(inventory.counts.nestedOptionPaths, 33448);
-  assert.equal(inventory.counts.optionPaths, 37138);
-  assert.equal(inventory.counts.requiredOptionPaths, 25174);
-  assert.equal(inventory.counts.excludedOptionPaths, 11964);
+  assert.equal(inventory.counts.topLevelOptionPaths, 3697);
+  assert.equal(inventory.counts.nestedOptionPaths, 33466);
+  assert.equal(inventory.counts.optionPaths, 37163);
+  assert.equal(inventory.counts.requiredOptionPaths, 25187);
+  assert.equal(inventory.counts.excludedOptionPaths, 11976);
   for (const action of ["navigateProjection", "createGeoAnnotation", "editGeoAnnotation", "createTablePlot", "editTablePlot", "createTrailPlot", "editTrailPlot", "createWaterfallPlot", "editWaterfallPlot", "createGeoLODData", "editGeoLODData", "createOHLCPlot", "editOHLCPlot", "createPyramidPlot", "editPyramidPlot", "createGeoJoinData", "editGeoJoinData", "createGeoRouteData", "editGeoRouteData", "createGeometryData", "editGeometryData", "createProjection", "editProjection", "createGeoShapeMark", "editGeoShapeMark", "createGeoPointMark", "editGeoPointMark", "createGeoLineMark", "editGeoLineMark", "createGraticule", "editGraticule"]) {
     assert.ok(inventory.publicActions.some(value => value.name === action), action);
   }
@@ -265,14 +265,14 @@ test("derives a bounded public option inventory without runtime prototype paths"
       "option-path:createTitle.subtitleLineHeight",
       "option-path:editTitle.subtitleLineHeight"
     ]);
-  assert.equal(inventory.counts.topLevelCategoricalPaths, 1301);
-  assert.equal(inventory.counts.topLevelLiteralValues, 4643);
-  assert.equal(inventory.counts.literalFamilies, 293);
-  assert.equal(inventory.counts.pathLiteralRequirements, 17792);
+  assert.equal(inventory.counts.topLevelCategoricalPaths, 1306);
+  assert.equal(inventory.counts.topLevelLiteralValues, 4675);
+  assert.equal(inventory.counts.literalFamilies, 295);
+  assert.equal(inventory.counts.pathLiteralRequirements, 17803);
   // The prepared route update handle names any public action since ccfac9c8f, so
   // its unassigned action family lists every discovered action (35 -> 378 values).
-  assert.equal(inventory.counts.familyLiteralRequirements, 939);
-  assert.equal(inventory.counts.pathDiversityRequirements, 603);
+  assert.equal(inventory.counts.familyLiteralRequirements, 965);
+  assert.equal(inventory.counts.pathDiversityRequirements, 604);
   for (const action of ["createAreaPlot", "layoutSeries", "encodeColor"]) {
     const path = action === "layoutSeries" ? "mode" : "layout";
     assert.ok(inventory.optionPaths.find(option => option.action === action && option.path === path).values.includes("string:wiggle"));
@@ -547,7 +547,7 @@ test("derives a bounded public option inventory without runtime prototype paths"
       ...counts,
       [value.reason]: (counts[value.reason] ?? 0) + 1
     }), {}),
-    { "redacted-array": 11964 }
+    { "redacted-array": 11976 }
   );
   for (const id of ["createCanvas.responsive.minPlotSize.width", "editCanvas.responsive.minPlotSize.height",
     "createXAxisLabels.responsive.maxLines", "editYAxisLabels.responsive.skipStride"]) {
@@ -675,7 +675,7 @@ test("derives a bounded public option inventory without runtime prototype paths"
   assert.equal(ledger.requirements.some(requirement => requirement.id ===
     "option-path:createDerivedData.transform[].type"), false);
   // The category switch adds one action, 29 paths, 15 path literals and one family literal.
-  assert.equal(ledger.requirements.length, 44283);
+  assert.equal(ledger.requirements.length, 44335);
   assert.deepEqual(ledger.requirements.filter(requirement =>
     /^(?:option-path:)(?:createTitle|editTitle)\.subtitleLineHeight$/u.test(requirement.id)
   ).map(requirement => requirement.id).sort(), [

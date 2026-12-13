@@ -22,11 +22,13 @@ import { npmInvocation } from "./npm-command.js";
 const root = fileURLToPath(new URL("../", import.meta.url));
 
 
-// Measured maxima on Node 20/22/24 for the 0.0.29 documentation release.
+// Ceiling for the work after 0.0.29 (measured at 1303 entries, 1949175 packed
+// and 8663060 unpacked bytes on Node 20). Release preparation sets these to the
+// maxima measured on Node 20/22/24 for the artifact being released.
 export const PACKAGE_LIMITS = Object.freeze({
-  entries: 1288,
-  packedBytes: 1895091,
-  unpackedBytes: 8475100
+  entries: 1320,
+  packedBytes: 1980000,
+  unpackedBytes: 8800000
 });
 
 const REQUIRED_FILES = Object.freeze([

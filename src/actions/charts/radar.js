@@ -79,13 +79,17 @@ function normalizeValue(value, operation) {
   return { ...omitUndefinedOptions(result), fieldType: "quantitative" };
 }
 
-function normalizeWide(value, id, operation, minimum = 3) {
+// A radar profile needs two dimensions to have a shape. Creation and revision
+// accept the same set, so a plot one of them produced can be made by the other.
+const MINIMUM_DIMENSIONS = 2;
+
+function normalizeWide(value, id, operation) {
   if (!isPlainObject(value)) {
     throw new TypeError(`${operation} wide must be a plain object.`);
   }
   validateOptionObject(value, WIDE_OPTIONS, `${operation} wide`);
-  if (!Array.isArray(value.fields) || value.fields.length < minimum) {
-    throw new Error(`${operation} wide.fields must contain at least ${minimum === 3 ? "three" : "two"} fields.`);
+  if (!Array.isArray(value.fields) || value.fields.length < MINIMUM_DIMENSIONS) {
+    throw new Error(`${operation} wide.fields must contain at least two fields.`);
   }
   const fields = [...value.fields];
   for (const field of fields) validateNonEmptyString(field, `${operation} wide field`);
@@ -121,8 +125,8 @@ function orderedCategories(rows, field, requested, operation) {
     throw new TypeError(`${operation} order must be an array.`);
   }
   const order = requested === undefined ? observed : [...requested];
-  if (order.length < 3 || new Set(order).size !== order.length) {
-    throw new Error(`${operation} order must contain at least three distinct categories.`);
+  if (order.length < MINIMUM_DIMENSIONS || new Set(order).size !== order.length) {
+    throw new Error(`${operation} order must contain at least two distinct categories.`);
   }
   const observedSet = new Set(observed);
   if (
@@ -358,7 +362,7 @@ export const editRadarPlot = /* @__PURE__ */ action(
     const prior = stored?.wide ?? previous.transform[0];
     const source = findDataset(this, stored?.source ?? previous.source);
     const wide = normalizeWide({ summary: prior.summary, normalize: prior.normalize, ...args.wide, as: prior.as,
-      fields: args.wide.fields }, owner.id, operation, 2);
+      fields: args.wide.fields }, owner.id, operation);
     for (const field of wide.fields) readQuantitativeField(source.values, field);
     const group = owner.encoding.group;
     const groupBy = group?.fields ?? (group?.field ? [group.field] : []);

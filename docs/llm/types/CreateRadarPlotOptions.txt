@@ -6,7 +6,6 @@ export type CreateRadarPlotOptions = {
   order?: readonly [
     RadarCategoryValue,
     RadarCategoryValue,
-    RadarCategoryValue,
     ...RadarCategoryValue[]
   ];
   color?: LineCategoricalColorChannel;

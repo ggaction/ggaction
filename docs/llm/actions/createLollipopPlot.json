@@ -39,7 +39,9 @@
     "encodeX",
     "encodeY",
     "encodeX2",
-    "createPointMark"
+    "createPointMark",
+    "encodeY2",
+    "createGuides"
   ],
   "editableVia": [
     "editEndpointPlot"

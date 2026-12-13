@@ -126,6 +126,8 @@ interface ChartProgramActions {
   createRugPlot(options: CreateRugPlotOptions): ChartProgram;
   createStripPlot(options: CreateStripPlotOptions): ChartProgram;
   switchCategoryMark(options: SwitchCategoryMarkOptions): ChartProgram;
+  editPlot(options: EditPlotOptions): ChartProgram;
+  switchMark(options: SwitchMarkOptions): ChartProgram;
   createBarPlot(options: CreateBarPlotOptions): ChartProgram;
   createHistogram(options: CreateHistogramOptions): ChartProgram;
   createHeatmap(options: CreateHeatmapOptions): ChartProgram;
@@ -1149,7 +1151,40 @@ for bars and raw bounds for points. The new mark gets fresh styling.
 Specify `fill` to override the default. Points use full opacity and a positive
 finite `radius` in logical pixels (default 4). Bars have no stroke and reject
 a radius. Unsupported layers and invalid options leave the input unchanged.
+For any other pair of kinds, orientation, series or layout, use `switchMark`.
 [Basic Charts](../api/basic-charts.md#createbarplot)
+
+### `editPlot`
+
+```javascript
+editPlot({ target?, orientation?, ...options of the plot's create action })
+```
+
+Revise a plot by restating any option it can be created with: a field, a
+statistic, a series, a style, a guide. The plot is rebuilt from its own request
+with the change merged in, and everything authored on it since creation
+(colours, labels, filters, category order, axis and legend edits, scale
+settings, reference lines, overlays) follows the rebuilt plot. An object option
+keeps the keys the change does not name, so `editPlot({ y: { aggregate: "mean" } })`
+changes the statistic and keeps the field. `orientation` turns any plot that has
+two orientations. Omit `target` when the chart has one plot.
+[Editing Charts](../editing-charts.md#revise-or-redraw-any-plot)
+
+### `switchMark`
+
+```javascript
+switchMark({ target?, to, orientation?, ...options of the new kind's create action })
+```
+
+Redraw a plot as another kind and keep its fields. `to` is one of `bar`,
+`line`, `area`, `point`, `dot`, `lollipop`, `pie`, `rose`, `radialBar`,
+`histogram`, `density`, `ecdf`, `box`, `violin`, `gradient`, `strip`,
+`beeswarm`, `raincloud`, `regression` or `heatmap`. The category, the measured
+field, its statistic and the series carry over, and so does what was authored
+on the plot. When the new kind needs a variable the plot does not have, the
+error names the option and the fields that fit; give it in the same call, as in
+`switchMark({ to: "bar", x: "country" })`.
+[Editing Charts](../editing-charts.md#revise-or-redraw-any-plot)
 
 ### `createHistogram`
 

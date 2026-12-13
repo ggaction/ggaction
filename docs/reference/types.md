@@ -272,6 +272,8 @@ interface ChartProgramActions {
   editRaincloudPlot(options: TargetedOptions<EditRaincloudPlotOptions>): ChartProgram;
   createAreaPlot(options: TargetedOptions<CreateAreaPlotOptions>): ChartProgram;
   switchCategoryMark(options: TargetedOptions<SwitchCategoryMarkOptions>): ChartProgram;
+  editPlot(options: TargetedOptions<EditPlotOptions>): ChartProgram;
+  switchMark(options: TargetedOptions<SwitchMarkOptions>): ChartProgram;
   createBarPlot(options: TargetedOptions<CreateBarPlotOptions>): ChartProgram;
   createHistogram(options: TargetedOptions<CreateHistogramOptions>): ChartProgram;
   createPiePlot(options: TargetedOptions<CreatePiePlotOptions>): ChartProgram;
@@ -3962,7 +3964,6 @@ export type CreateRadarPlotOptions = {
   order?: readonly [
     RadarCategoryValue,
     RadarCategoryValue,
-    RadarCategoryValue,
     ...RadarCategoryValue[]
   ];
   color?: LineCategoricalColorChannel;
@@ -7397,6 +7398,22 @@ export type EditPivotDataOptions = FocusedDerivedDataEdit<PivotDataOptions>;
 </details>
 
 Related types: [`FocusedDerivedDataEdit`](#type-focusedderiveddataedit) · [`PivotDataOptions`](#type-pivotdataoptions).
+
+### `EditPlotOptions` {#type-editplotoptions}
+
+<details markdown="1">
+<summary>Expand EditPlotOptions</summary>
+
+```typescript
+export type EditPlotOptions = {
+  target?: string;
+  orientation?: "vertical" | "horizontal";
+  [option: string]: unknown;
+};
+/** `to` and any option of the new kind's create action, given in the same call. */
+```
+
+</details>
 
 ### `EditPolarAxisOptions` {#type-editpolaraxisoptions}
 
@@ -12800,6 +12817,26 @@ export type PivotNumericOperation = "none" | "sum" | "mean" | "min" | "max";
 
 </details>
 
+### `PlotKind` {#type-plotkind}
+
+<details markdown="1">
+<summary>Expand PlotKind</summary>
+
+```typescript
+export type PlotKind =
+  | "bar" | "line" | "area" | "point" | "dot" | "lollipop" | "pie" | "rose" | "radialBar"
+  | "histogram" | "density" | "ecdf" | "box" | "violin" | "gradient" | "strip" | "beeswarm"
+  | "raincloud" | "regression" | "heatmap"
+  | "scatter" | "points" | "bars" | "lines";
+/**
+ * Any option of the create action that made the plot, restated. An object
+ * option keeps the keys the change does not name; `undefined` withdraws an
+ * option. `orientation` turns any plot that has two.
+ */
+```
+
+</details>
+
 ### `PointFacadePositionChannel` {#type-pointfacadepositionchannel}
 
 <details markdown="1">
@@ -13717,7 +13754,7 @@ export interface RadarWideOptions {
   summary?: false | "mean" | "median";
   /** Explicit min-max normalization of each selected dimension across the resulting profiles. Constant dimensions map to zero. */
   normalize?: false | "minmax";
-  fields: readonly [string, string, string, ...string[]];
+  fields: readonly [string, string, ...string[]];
   as?: { key?: string; value?: string };
 }
 ```
@@ -15729,11 +15766,30 @@ export type SwitchCategoryMarkOptions = {
   | { to: "point"; radius?: number }
   | { to: "bar"; radius?: never }
 );
+/** The kinds a plot can be redrawn as. `scatter`, `points`, `bars` and `lines` are accepted spellings. */
 ```
 
 </details>
 
 Related types: [`FillPaint`](#type-fillpaint).
+
+### `SwitchMarkOptions` {#type-switchmarkoptions}
+
+<details markdown="1">
+<summary>Expand SwitchMarkOptions</summary>
+
+```typescript
+export type SwitchMarkOptions = {
+  target?: string;
+  to: PlotKind;
+  orientation?: "vertical" | "horizontal";
+  [option: string]: unknown;
+};
+```
+
+</details>
+
+Related types: [`PlotKind`](#type-plotkind).
 
 ### `TableBandPaint` {#type-tablebandpaint}
 

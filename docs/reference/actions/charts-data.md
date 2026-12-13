@@ -3551,7 +3551,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `data` | Optional / branch-dependent | `string \| undefined` |
 | `coordinate` | Optional / branch-dependent | `string \| undefined` |
 | `groupBy` | Optional / branch-dependent | `string \| readonly [string, ...string[]] \| undefined` |
-| `order` | Optional / branch-dependent | `readonly [RadarCategoryValue, RadarCategoryValue, RadarCategoryValue, ...RadarCategoryValue[]] \| undefined` |
+| `order` | Optional / branch-dependent | `readonly [RadarCategoryValue, RadarCategoryValue, ...RadarCategoryValue[]] \| undefined` |
 | `color` | Optional / branch-dependent | `LineCategoricalColorChannel<NonPointCategoricalColorScaleOptions> \| undefined` |
 | `strokeDash` | Optional / branch-dependent | `Omit<{ value: DashPattern \| DashStyle; field?: undefined; target?: string \| undefined; fieldType?: undefined; scale?: undefined; }, "target"> \| (Omit<Omit<...>, "scale"> & { ...; }) \| undefined` |
 | `line` | Optional / branch-dependent | `(Omit<StrokeStyleDetails & { clip?: boolean \| undefined; missing?: "break" \| "error" \| undefined; strokeWidth?: number \| undefined; curve?: CurveInterpolation \| undefined; tension?: number \| undefined; stroke?: string \| undefined; opacity?: number \| undefined; closed?: false \| undefined; }, "clip" \| ... 3 more ... \|...` |
@@ -3936,7 +3936,91 @@ for bars and raw bounds for points. The new mark gets fresh styling.
 Specify `fill` to override the default. Points use full opacity and a positive
 finite `radius` in logical pixels (default 4). Bars have no stroke and reject
 a radius. Unsupported layers and invalid options leave the input unchanged.
+For any other pair of kinds, orientation, series or layout, use `switchMark`.
 [Basic Charts](../../api/basic-charts.md#createbarplot)
+
+
+## `editPlot`
+
+**API layer:** user-facing. **Authoring roles:** H3.
+
+**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+
+```typescript
+editPlot(options: TargetedOptions<EditPlotOptions>): ChartProgram;
+```
+
+Named option contracts: [`TargetedOptions`](./../types.md#type-targetedoptions) · [`EditPlotOptions`](./../types.md#type-editplotoptions).
+
+<details markdown="1">
+<summary>Declared options</summary>
+
+Generated from the current TypeScript declaration. Union branches can require different combinations; optional does not mean every combination is valid.
+
+| Option | Presence | Type |
+| --- | --- | --- |
+| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `orientation` | Optional / branch-dependent | `unknown` |
+
+</details>
+
+The following call patterns are abbreviated examples; the declaration above owns the complete option set.
+
+```javascript
+editPlot({ target?, orientation?, ...options of the plot's create action })
+```
+
+Revise a plot by restating any option it can be created with: a field, a
+statistic, a series, a style, a guide. The plot is rebuilt from its own request
+with the change merged in, and everything authored on it since creation
+(colours, labels, filters, category order, axis and legend edits, scale
+settings, reference lines, overlays) follows the rebuilt plot. An object option
+keeps the keys the change does not name, so `editPlot({ y: { aggregate: "mean" } })`
+changes the statistic and keeps the field. `orientation` turns any plot that has
+two orientations. Omit `target` when the chart has one plot.
+[Editing Charts](../../editing-charts.md#revise-or-redraw-any-plot)
+
+
+## `switchMark`
+
+**API layer:** user-facing. **Authoring roles:** H3.
+
+**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+
+```typescript
+switchMark(options: TargetedOptions<SwitchMarkOptions>): ChartProgram;
+```
+
+Named option contracts: [`TargetedOptions`](./../types.md#type-targetedoptions) · [`SwitchMarkOptions`](./../types.md#type-switchmarkoptions).
+
+<details markdown="1">
+<summary>Declared options</summary>
+
+Generated from the current TypeScript declaration. Union branches can require different combinations; optional does not mean every combination is valid.
+
+| Option | Presence | Type |
+| --- | --- | --- |
+| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `to` | Required | `unknown` |
+| `orientation` | Optional / branch-dependent | `unknown` |
+
+</details>
+
+The following call patterns are abbreviated examples; the declaration above owns the complete option set.
+
+```javascript
+switchMark({ target?, to, orientation?, ...options of the new kind's create action })
+```
+
+Redraw a plot as another kind and keep its fields. `to` is one of `bar`,
+`line`, `area`, `point`, `dot`, `lollipop`, `pie`, `rose`, `radialBar`,
+`histogram`, `density`, `ecdf`, `box`, `violin`, `gradient`, `strip`,
+`beeswarm`, `raincloud`, `regression` or `heatmap`. The category, the measured
+field, its statistic and the series carry over, and so does what was authored
+on the plot. When the new kind needs a variable the plot does not have, the
+error names the option and the fields that fit; give it in the same call, as in
+`switchMark({ to: "bar", x: "country" })`.
+[Editing Charts](../../editing-charts.md#revise-or-redraw-any-plot)
 
 
 ## `createBarPlot`

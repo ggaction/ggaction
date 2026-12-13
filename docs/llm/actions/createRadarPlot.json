@@ -94,7 +94,7 @@
     {
       "name": "order",
       "required": false,
-      "type": "readonly [RadarCategoryValue, RadarCategoryValue, RadarCategoryValue, ...RadarCategoryValue[]] | undefined"
+      "type": "readonly [RadarCategoryValue, RadarCategoryValue, ...RadarCategoryValue[]] | undefined"
     },
     {
       "name": "color",

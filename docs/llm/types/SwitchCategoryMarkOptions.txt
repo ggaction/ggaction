@@ -5,3 +5,4 @@ export type SwitchCategoryMarkOptions = {
   | { to: "point"; radius?: number }
   | { to: "bar"; radius?: never }
 );
+/** The kinds a plot can be redrawn as. `scatter`, `points`, `bars` and `lines` are accepted spellings. */

@@ -84,6 +84,21 @@ function validateActionResult(ProgramClass, result) {
   }
 }
 
+// A rule a domain applies to every successful result of one named action,
+// inside that action: the change belongs to the action's own trace entry.
+// One policy per operation; a second registration for it is a programming error.
+const resultPolicies = new Map();
+export function registerActionResultPolicy(operation, policy) {
+  if (typeof operation !== "string" || typeof policy !== "function") {
+    throw new TypeError("An action result policy requires an operation name and a function.");
+  }
+  const existing = resultPolicies.get(operation);
+  if (existing !== undefined && existing !== policy) {
+    throw new Error(`Action "${operation}" already has a result policy.`);
+  }
+  resultPolicies.set(operation, policy);
+}
+
 export function setActionCompletionHook(hook) {
   if (hook !== undefined && typeof hook !== "function") {
     throw new TypeError("Action completion hook must be a function.");
@@ -346,6 +361,15 @@ function defineAction(metadata, implementation, stages) {
   
           if (!(result instanceof self.constructor)) {
             throw new TypeError(`${ownedMetadata.op} must return a ChartProgram.`);
+          }
+
+          // A scoped call ran the policy inside the view it was dispatched to.
+          const policy = dispatch ? undefined : resultPolicies.get(ownedMetadata.op);
+          if (policy !== undefined) {
+            result = policy(result, { source: self, operation: ownedMetadata.op, args });
+            if (!(result instanceof self.constructor)) {
+              throw new TypeError(`${ownedMetadata.op} result policy must return a ChartProgram.`);
+            }
           }
 
           if (self.actionStack.length === 0 && actionCompletionHook !== undefined) {

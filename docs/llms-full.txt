@@ -4,7 +4,7 @@
 
 Package metadata version: 0.0.29.
 
-Contract: sha256:b90947192e57de6d79021f34f168cbb8adabdbc05cdf711aeca9c7268bb46f98. Status: development. Runtime source: uncommitted. Release baseline: v0.0.13.
+Contract: sha256:ddcef321bfbd0a11f0e7ebe7ba01a2ac5a4e2a9643c3b438073f94841b17f189. Status: development. Runtime source: uncommitted. Release baseline: v0.0.13.
 
 Source status: generated from the checked-out repository documentation. A branch may contain unreleased changes; verify the installed package version and types before generating code.
 
@@ -296,9 +296,11 @@ request, and what to do when a call is rejected.
 
 ## What an appended call can rely on
 
-1. **Earlier decisions stay.** A category order, a color, labels, highlights,
- and filters set by earlier calls survive later edits, including edits that
- rebuild the plot such as changing its statistic or its measure.
+1. **Earlier decisions stay.** A category order, a constant style, a field
+ bound to color, size, shape or another appearance channel with its palette
+ and legend, labels, highlights, and filters set by earlier calls survive
+ later edits, including edits that rebuild the plot such as changing its
+ statistic or its measure.
 2. **A call without `target` edits the chart's mark.** Labels, annotations,
  and reference lines added earlier do not change what the call means.
 3. **Editing something that is not there creates it.** `editTitle`,
@@ -341,6 +343,64 @@ Axis and grid calls apply to charts with x and y axes. `orderCategories`
 applies to charts with a category axis or sectors; `aggregate` is one of
 `sum`, `mean`, `median`, `min`, or `max` and is computed from the rows behind
 the mark, so the same call orders a box plot and a bar chart.
+
+## Revise or redraw any plot
+
+Two calls change the plot itself, whatever action created it and whatever was
+added to it since.
+
+| Request | Call |
+| --- | --- |
+| Show another statistic | `editPlot({ y: { aggregate: "mean" } })` |
+| Measure another field | `editPlot({ y: { field } })` |
+| Group by another category | `editPlot({ x: field })` |
+| Split into series | `editPlot({ color: field })` |
+| Turn the plot | `editPlot({ orientation: "horizontal" })` |
+| Draw it as another kind | `switchMark({ to: "line" })` |
+
+`editPlot` takes any option of the action that created the plot, under the
+same name: `value` and `summary` for a dot or lollipop plot, `field` and
+`maxBins` for a histogram, `category` for a pie. An object option keeps the keys
+you do not name, so `{ y: { aggregate: "mean" } }` keeps the field.
+
+`switchMark` accepts `bar`, `line`, `area`, `point`, `dot`, `lollipop`, `pie`,
+`rose`, `radialBar`, `histogram`, `density`, `ecdf`, `box`, `violin`,
+`gradient`, `strip`, `beeswarm`, `raincloud`, `regression`, and `heatmap`. The
+category, the measured field, its statistic, and the series carry over. Colors,
+labels, filters, category order, axis titles, scale settings, reference lines,
+and overlays stay with the plot through both calls.
+
+```javascript
+import { chart } from "ggaction";
+
+const sales = [
+  { country: "JP", segment: "a", revenue: 10 }, { country: "JP", segment: "b", revenue: 30 },
+  { country: "KR", segment: "a", revenue: 40 }, { country: "KR", segment: "b", revenue: 50 },
+  { country: "US", segment: "a", revenue: 70 }, { country: "US", segment: "b", revenue: 20 }
+];
+
+const revised = chart()
+  .createCanvas({ width: 640, height: 400 })
+  .createData({ id: "sales", values: sales })
+  .createBarPlot({ id: "revenue", x: "country", y: { field: "revenue", aggregate: "sum" } })
+  .orderCategories({ by: { field: "revenue", aggregate: "sum" }, direction: "descending" })
+  .editYAxisTitle({ text: "Revenue" })
+  .editPlot({ y: { aggregate: "mean" } })   // mean instead of sum; order and title stay
+  .switchMark({ to: "lollipop" })           // the same means as lollipops
+  .editPlot({ orientation: "horizontal" }); // countries down the side
+```
+
+When the new kind needs a variable the plot does not have, the call is
+rejected with the option to add and the fields that fit. A histogram has one
+measured field, so drawing it as bars needs a category:
+
+```javascript
+program.switchMark({ to: "bar", x: "country" });
+```
+
+A kind whose parts add up to a whole (`pie`, `rose`, `radialBar`) draws sums
+and counts only; switching from a mean asks for `aggregate: "sum"` in the same
+call. A histogram, density plot, ECDF, pie, and heatmap have one orientation.
 
 ## A session of appended requests
 
@@ -397,7 +457,8 @@ program.editRuleMark({ strokeDash: "dashed" });            // reference line
 ```
 
 Read mark IDs from the program with
-[`describeProgram`](./inspection/) when you did not write the earlier calls.
+[`inspectProgram(program).views`](./inspection/) when you did not write the
+earlier calls.
 
 ## Faceted charts
 
@@ -740,11 +801,7 @@ import { chart } from "ggaction";
 
 export function buildChart(rows) {
   let program = chart()
-  program = program.createCanvas({
-    width: 800,
-    height: 600,
-    margin: { top: 140, right: 220, bottom: 120, left: 260 }
-  })
+  program = program.createCanvas({ width: 800, height: 600 })
   program = program.createData({ values: rows })
   return program
 }
@@ -786,13 +843,19 @@ rewrite or reorder its earlier calls:
  `encodeOpacity({ value })`, `orderCategories(...)`, `createMarkLabels()`, and
  `createReferenceLine(...)` mean the same on every chart kind and after any
  earlier labels, annotations, or reference lines.
+- To change the plot itself, restate an option of the action that created it:
+ `editPlot({ y: { aggregate: "mean" } })`, `editPlot({ color: "segment" })`,
+ `editPlot({ orientation: "horizontal" })`. To draw it as another kind, call
+ `switchMark({ to: "line" })`. Both work on every plot kind and keep what was
+ added to the plot since it was created. Do not remove and recreate a plot.
 - Use the `edit*` form for titles, legends, axis parts, and grids. It creates
  the guide when the chart has none. `remove*` of a missing guide is a no-op.
 - Do not reserve margins for a later guide. On a fixed Canvas the plot gives
  up the room; pass `layout: "strict"` only when exact margins are required.
 - A unit call appended to a facet, facet grid, or repeat edits every cell.
 - When a call throws, read `getErrorDetails(error)`: `use` names the action to
- call instead and `candidates` lists the IDs to choose from.
+ call instead, `optionPath` names the option to add or correct, and
+ `candidates` lists the IDs or fields to choose from.
 
 [Editing a Chart](./editing-charts/) has the request-to-call table and the
 recovery table.
@@ -6129,6 +6192,15 @@ encodings.
 | `plotBorder` | `false` or `{ color?, lineWidth?, underlay? }` | `false` |
 | `background` | non-empty string | `"white"` |
 | `margin` | non-negative number or side object | `{ top: 30, right: 30, bottom: 60, left: 70 }` |
+| `layout` | `"auto"` or `"strict"` | `"auto"` |
+
+With `layout: "auto"`, a guide that does not fit the margins never rejects a
+call on a fixed-size Canvas: the outer size stays, the plot gives up the room,
+long titles wrap, and crowded axis labels rotate or thin. The margins are then
+a starting point, not a promise. Use `layout: "strict"` when the margins must
+hold exactly; a guide that does not fit them is rejected with
+`reason: "guide-space"`, as in earlier releases. `editCanvas({ layout })`
+switches an existing Canvas.
 
 > **Fragment.** Not a complete program: it continues the setup described in this section.
 
@@ -23399,6 +23471,7 @@ Use document search with `Ctrl+K`, or filter the alphabetical list by action nam
 | [`editParameter`](./reference/actions/charts-data/#editparameter) | H3 | user-facing | core |
 | [`editPartitionPlot`](./reference/actions/charts-data/#editpartitionplot) | H1, H3 | user-facing | charts |
 | [`editPivotData`](./reference/actions/statistics/#editpivotdata) | H1, H3 | user-facing | statistics |
+| [`editPlot`](./reference/actions/charts-data/#editplot) | H3 | user-facing | charts |
 | [`editPointMark`](./reference/actions/marks/#editpointmark) | H3 | user-facing | marks |
 | [`editProjection`](./reference/actions/charts-data/#editprojection) | H3 | user-facing | core |
 | [`editPyramidPlot`](./reference/actions/marks/#editpyramidplot) | H3 | user-facing | marks |
@@ -23549,6 +23622,7 @@ Use document search with `Ctrl+K`, or filter the alphabetical list by action nam
 | [`selectMarks`](./reference/actions/advanced/#selectmarks) | H3 | advanced | mark-selection |
 | [`setMarkVisibility`](./reference/actions/advanced/#setmarkvisibility) | H3 | advanced | mark-selection |
 | [`switchCategoryMark`](./reference/actions/charts-data/#switchcategorymark) | H3 | user-facing | charts |
+| [`switchMark`](./reference/actions/charts-data/#switchmark) | H3 | user-facing | charts |
 
 <!-- Source: /reference/actions/charts-data/ -->
 
@@ -26737,7 +26811,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `data` | Optional / branch-dependent | `string \| undefined` |
 | `coordinate` | Optional / branch-dependent | `string \| undefined` |
 | `groupBy` | Optional / branch-dependent | `string \| readonly [string, ...string[]] \| undefined` |
-| `order` | Optional / branch-dependent | `readonly [RadarCategoryValue, RadarCategoryValue, RadarCategoryValue, ...RadarCategoryValue[]] \| undefined` |
+| `order` | Optional / branch-dependent | `readonly [RadarCategoryValue, RadarCategoryValue, ...RadarCategoryValue[]] \| undefined` |
 | `color` | Optional / branch-dependent | `LineCategoricalColorChannel<NonPointCategoricalColorScaleOptions> \| undefined` |
 | `strokeDash` | Optional / branch-dependent | `Omit<{ value: DashPattern \| DashStyle; field?: undefined; target?: string \| undefined; fieldType?: undefined; scale?: undefined; }, "target"> \| (Omit<Omit<...>, "scale"> & { ...; }) \| undefined` |
 | `line` | Optional / branch-dependent | `(Omit<StrokeStyleDetails & { clip?: boolean \| undefined; missing?: "break" \| "error" \| undefined; strokeWidth?: number \| undefined; curve?: CurveInterpolation \| undefined; tension?: number \| undefined; stroke?: string \| undefined; opacity?: number \| undefined; closed?: false \| undefined; }, "clip" \| ... 3 more ... \|...` |
@@ -27092,7 +27166,83 @@ for bars and raw bounds for points. The new mark gets fresh styling.
 Specify `fill` to override the default. Points use full opacity and a positive
 finite `radius` in logical pixels (default 4). Bars have no stroke and reject
 a radius. Unsupported layers and invalid options leave the input unchanged.
+For any other pair of kinds, orientation, series or layout, use `switchMark`.
 [Basic Charts](./api/basic-charts/#createbarplot)
+
+## `editPlot`
+
+**API layer:** user-facing. **Authoring roles:** H3.
+
+**Availability:** Development; added after v0.0.13. See [release compatibility](./version/).
+
+```typescript
+editPlot(options: TargetedOptions<EditPlotOptions>): ChartProgram;
+```
+
+Named option contracts: [`TargetedOptions`](./reference/types/#type-targetedoptions) · [`EditPlotOptions`](./reference/types/#type-editplotoptions).
+
+ Declared options
+
+Generated from the current TypeScript declaration. Union branches can require different combinations; optional does not mean every combination is valid.
+
+| Option | Presence | Type |
+| --- | --- | --- |
+| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `orientation` | Optional / branch-dependent | `unknown` |
+
+The following call patterns are abbreviated examples; the declaration above owns the complete option set.
+
+```javascript
+editPlot({ target?, orientation?, ...options of the plot's create action })
+```
+
+Revise a plot by restating any option it can be created with: a field, a
+statistic, a series, a style, a guide. The plot is rebuilt from its own request
+with the change merged in, and everything authored on it since creation
+(colours, labels, filters, category order, axis and legend edits, scale
+settings, reference lines, overlays) follows the rebuilt plot. An object option
+keeps the keys the change does not name, so `editPlot({ y: { aggregate: "mean" } })`
+changes the statistic and keeps the field. `orientation` turns any plot that has
+two orientations. Omit `target` when the chart has one plot.
+[Editing Charts](./editing-charts/#revise-or-redraw-any-plot)
+
+## `switchMark`
+
+**API layer:** user-facing. **Authoring roles:** H3.
+
+**Availability:** Development; added after v0.0.13. See [release compatibility](./version/).
+
+```typescript
+switchMark(options: TargetedOptions<SwitchMarkOptions>): ChartProgram;
+```
+
+Named option contracts: [`TargetedOptions`](./reference/types/#type-targetedoptions) · [`SwitchMarkOptions`](./reference/types/#type-switchmarkoptions).
+
+ Declared options
+
+Generated from the current TypeScript declaration. Union branches can require different combinations; optional does not mean every combination is valid.
+
+| Option | Presence | Type |
+| --- | --- | --- |
+| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `to` | Required | `unknown` |
+| `orientation` | Optional / branch-dependent | `unknown` |
+
+The following call patterns are abbreviated examples; the declaration above owns the complete option set.
+
+```javascript
+switchMark({ target?, to, orientation?, ...options of the new kind's create action })
+```
+
+Redraw a plot as another kind and keep its fields. `to` is one of `bar`,
+`line`, `area`, `point`, `dot`, `lollipop`, `pie`, `rose`, `radialBar`,
+`histogram`, `density`, `ecdf`, `box`, `violin`, `gradient`, `strip`,
+`beeswarm`, `raincloud`, `regression` or `heatmap`. The category, the measured
+field, its statistic and the series carry over, and so does what was authored
+on the plot. When the new kind needs a variable the plot does not have, the
+error names the option and the fields that fit; give it in the same call, as in
+`switchMark({ to: "bar", x: "country" })`.
+[Editing Charts](./editing-charts/#revise-or-redraw-any-plot)
 
 ## `createBarPlot`
 
@@ -39146,6 +39296,9 @@ export type {
   CreateGridOptions,
   CreateBarPlotOptions,
   SwitchCategoryMarkOptions,
+  EditPlotOptions,
+  SwitchMarkOptions,
+  PlotKind,
   BarRangePositionChannel,
   CreateHeatmapOptions,
   CreateHistogramOptions,
@@ -39874,6 +40027,24 @@ export interface ErrorDetails {
   readonly candidates?: readonly string[];
   readonly limit?: number;
   readonly actual?: number;
+  /** The public action that was called when the error was raised. */
+  readonly action?: string;
+  /**
+   * A stable, more specific cause within `code`, such as "role-missing" or
+   * "guide-space". A plot edit that cannot carry an earlier decision reports
+   * "<decision>-not-kept" ("encoding-not-kept", "mark-filter-not-kept",
+   * "category-order-not-kept", "labels-not-kept", "selection-not-kept",
+   * "overlay-not-kept", "statistic-not-kept") and names the releasing action in `use`.
+   */
+  readonly reason?: string;
+  /** The action to call instead of, or before, the rejected one. */
+  readonly use?: string;
+  /** The mark or plot the rejected call addressed. */
+  readonly target?: string;
+  /** The role a plot kind lacks ("along", "value" or "series") when `reason` is "role-missing". */
+  readonly role?: string;
+  /** The encoding channel a rejected decision belongs to. */
+  readonly channel?: string;
 }
 
 export function getErrorDetails(error: unknown): ErrorDetails | undefined;
@@ -41330,6 +41501,8 @@ interface ChartProgramActions {
   editRaincloudPlot(options: TargetedOptions<EditRaincloudPlotOptions>): ChartProgram;
   createAreaPlot(options: TargetedOptions<CreateAreaPlotOptions>): ChartProgram;
   switchCategoryMark(options: TargetedOptions<SwitchCategoryMarkOptions>): ChartProgram;
+  editPlot(options: TargetedOptions<EditPlotOptions>): ChartProgram;
+  switchMark(options: TargetedOptions<SwitchMarkOptions>): ChartProgram;
   createBarPlot(options: TargetedOptions<CreateBarPlotOptions>): ChartProgram;
   createHistogram(options: TargetedOptions<CreateHistogramOptions>): ChartProgram;
   createPiePlot(options: TargetedOptions<CreatePiePlotOptions>): ChartProgram;
@@ -44446,7 +44619,6 @@ export type CreateRadarPlotOptions = {
   order?: readonly [
     RadarCategoryValue,
     RadarCategoryValue,
-    RadarCategoryValue,
     ...RadarCategoryValue[]
   ];
   color?: LineCategoricalColorChannel;
@@ -47339,6 +47511,19 @@ export type EditPivotDataOptions = FocusedDerivedDataEdit<PivotDataOptions>;
 ```
 
 Related types: [`FocusedDerivedDataEdit`](./reference/types/#type-focusedderiveddataedit) · [`PivotDataOptions`](./reference/types/#type-pivotdataoptions).
+
+### `EditPlotOptions` {#type-editplotoptions}
+
+ Expand EditPlotOptions
+
+```typescript
+export type EditPlotOptions = {
+  target?: string;
+  orientation?: "vertical" | "horizontal";
+  [option: string]: unknown;
+};
+/** `to` and any option of the new kind's create action, given in the same call. */
+```
 
 ### `EditPolarAxisOptions` {#type-editpolaraxisoptions}
 
@@ -51797,6 +51982,23 @@ Related types: [`PivotColumn`](./reference/types/#type-pivotcolumn) · [`PivotNu
 export type PivotNumericOperation = "none" | "sum" | "mean" | "min" | "max";
 ```
 
+### `PlotKind` {#type-plotkind}
+
+ Expand PlotKind
+
+```typescript
+export type PlotKind =
+  | "bar" | "line" | "area" | "point" | "dot" | "lollipop" | "pie" | "rose" | "radialBar"
+  | "histogram" | "density" | "ecdf" | "box" | "violin" | "gradient" | "strip" | "beeswarm"
+  | "raincloud" | "regression" | "heatmap"
+  | "scatter" | "points" | "bars" | "lines";
+/**
+ * Any option of the create action that made the plot, restated. An object
+ * option keeps the keys the change does not name; `undefined` withdraws an
+ * option. `orientation` turns any plot that has two.
+ */
+```
+
 ### `PointFacadePositionChannel` {#type-pointfacadepositionchannel}
 
  Expand PointFacadePositionChannel
@@ -52548,7 +52750,7 @@ export interface RadarWideOptions {
   summary?: false | "mean" | "median";
   /** Explicit min-max normalization of each selected dimension across the resulting profiles. Constant dimensions map to zero. */
   normalize?: false | "minmax";
-  fields: readonly [string, string, string, ...string[]];
+  fields: readonly [string, string, ...string[]];
   as?: { key?: string; value?: string };
 }
 ```
@@ -54221,9 +54423,25 @@ export type SwitchCategoryMarkOptions = {
   | { to: "point"; radius?: number }
   | { to: "bar"; radius?: never }
 );
+/** The kinds a plot can be redrawn as. `scatter`, `points`, `bars` and `lines` are accepted spellings. */
 ```
 
 Related types: [`FillPaint`](./reference/types/#type-fillpaint).
+
+### `SwitchMarkOptions` {#type-switchmarkoptions}
+
+ Expand SwitchMarkOptions
+
+```typescript
+export type SwitchMarkOptions = {
+  target?: string;
+  to: PlotKind;
+  orientation?: "vertical" | "horizontal";
+  [option: string]: unknown;
+};
+```
+
+Related types: [`PlotKind`](./reference/types/#type-plotkind).
 
 ### `TableBandPaint` {#type-tablebandpaint}
 
@@ -59068,11 +59286,11 @@ The comparison baseline below is the older release used by the migration notes.
 
 | Identity | Value |
 | --- | --- |
-| Contract fingerprint | `sha256:b90947192e57de6d79021f34f168cbb8adabdbc05cdf711aeca9c7268bb46f98` |
+| Contract fingerprint | `sha256:ddcef321bfbd0a11f0e7ebe7ba01a2ac5a4e2a9643c3b438073f94841b17f189` |
 | Example and dataset source | `f2cb783be3032051cb2d259862fdc3870525b6ca` |
 | Runtime source commit | `current` |
 | Published comparison baseline | `v0.0.13` |
-| Declared actions here | 381 |
+| Declared actions here | 383 |
 | Declared actions in that release | 234 |
 
 ## Choose the matching documentation

@@ -172,6 +172,16 @@ test("a later request about the same channel wins over the earlier binding", () 
   assert.deepEqual(shown(rebound, "color"), { JP: "#aa0000", KR: "#00aa00", US: "#0000aa" });
 });
 
+test("a constant dash pattern on a stem keeps its pattern through the rebuild", () => {
+  const dashed = plots.lollipop(rows).encodeStrokeDash({ target: "mainStem", value: [4, 2] });
+  for (const edit of [{ summary: "mean" }, { orientation: "horizontal" }, { category: "country" }]) {
+    const revised = dashed.editEndpointPlot({ target: "main", ...edit });
+    assert.deepEqual(layer(revised, "mainStem").encoding.strokeDash, { datum: [4, 2] }, JSON.stringify(edit));
+    assert.ok(revised.graphicSpec.objects.mainStem.items.every(item =>
+      JSON.stringify(item.properties.strokeDash) === "[4,2]"), JSON.stringify(edit));
+  }
+});
+
 test("a conditional color keeps its branches through the rebuild", () => {
   const isKorea = { version: 2, registry: "standard@1", root: {
     type: "binary", op: "eq", left: { type: "field", name: "country" }, right: { type: "literal", value: "KR" }

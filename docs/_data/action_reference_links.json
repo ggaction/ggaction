@@ -293,6 +293,8 @@
   "createRaincloudPlot": "/reference/actions/charts-data/#createraincloudplot",
   "editRaincloudPlot": "/reference/actions/charts-data/#editraincloudplot",
   "switchCategoryMark": "/reference/actions/charts-data/#switchcategorymark",
+  "editPlot": "/reference/actions/charts-data/#editplot",
+  "switchMark": "/reference/actions/charts-data/#switchmark",
   "createBarPlot": "/reference/actions/charts-data/#createbarplot",
   "createHistogram": "/reference/actions/charts-data/#createhistogram",
   "createHeatmap": "/reference/actions/charts-data/#createheatmap",

@@ -1,0 +1,531 @@
+import { action, getWrappedActionMetadata } from "../../core/action.js";
+import { annotateError } from "../../core/diagnostics.js";
+import { authoredStateNotKept } from "../../core/authoredState.js";
+import { canonicalJSON } from "../../core/contentDigest.js";
+import { validateUserId } from "../../core/identifiers.js";
+import { isPlainObject } from "../../core/immutable.js";
+import { POSITION_ENCODING_CHANNELS } from "../../core/vocabulary.js";
+import { findDataset } from "../../selectors/datasets.js";
+import { findLayer, selectImplicitLayer } from "../../selectors/layers.js";
+import { ownedClosure, ownership } from "../../selectors/markOwners.js";
+import { findSemanticScale } from "../../selectors/scales.js";
+import { findScaleConsumers } from "../../materialization/scales/consumers/common.js";
+import { requestedDatasetTransform } from "../../grammar/transforms.js";
+import { withGuideLayoutValidation } from "../../materialization/guides/layout.js";
+import { detachOwnerIntent, reattachOwnerIntent } from "../marks/ownerIntent.js";
+import { retainStatisticalDependents, restoreStatisticalDependents } from "../marks/dependentReferences.js";
+import { retainOverlays, restoreOverlays } from "../overlays/carry.js";
+import { retainFacadeAxisPresence } from "./shared.js";
+import { mergeOptions, plotRecord, plotSource, withPlotRecord } from "./plotRecord.js";
+import {
+  PLOT_KINDS, isDiscrete, plotKindNames, plotKindOfAction, plotKindOfMark, readLayerRoles, resolvePlotKind,
+  roleChannels, roleOption
+} from "./plotKinds.js";
+
+// editPlot and switchMark are one mechanism: a plot is the request that made
+// it. Revising the plot changes that request; switching its kind writes the
+// same roles as another kind's request. Either way the plot is removed and
+// built again, and everything authored on it since is handed to the new one.
+
+const DISCRETE_SCALES = new Set(["band", "point", "ordinal"]);
+const ROLE_NOUN = Object.freeze({
+  category: "a category to lay its marks along",
+  continuous: "a continuous field to lay its marks along",
+  any: "a field to lay its marks along",
+  value: "a measured field",
+  series: "a second category"
+});
+
+function rootOf(owners, id) {
+  const seen = new Set();
+  let root = id;
+  while (owners.has(root) && !seen.has(root)) { seen.add(root); root = owners.get(root); }
+  return root;
+}
+
+function isPlot(program, layer, owners) {
+  if (plotRecord(program, layer.id) !== undefined) return true;
+  // A mark that follows another (an overlay, a reference line, a layer drawn
+  // from a mark) explains that mark's plot; it is not a plot of its own.
+  return !owners.has(layer.id) && program.markConfigs[layer.id]?.statisticalReference === undefined &&
+    layer.source === undefined && layer.derivedBindings?.overlay === undefined &&
+    plotKindOfMark(layer.mark?.type) !== undefined &&
+    POSITION_ENCODING_CHANNELS.some(channel => layer.encoding?.[channel]?.field !== undefined);
+}
+
+function resolvePlot(program, target, operation) {
+  const owners = ownership(program);
+  const plots = program.semanticSpec.layers.filter(layer => isPlot(program, layer, owners));
+  if (target !== undefined) {
+    const id = validateUserId(target, `${operation} target`);
+    if (findLayer(program, id) === undefined) {
+      throw annotateError(new Error(`${operation} target "${id}" is not a mark of this chart.`),
+        { code: "missing-resource", optionPath: "target", candidates: plots.map(layer => layer.id) });
+    }
+    const root = rootOf(owners, id);
+    const owner = plots.find(layer => layer.id === root) ?? plots.find(layer => layer.id === id);
+    if (owner !== undefined) return owner;
+    throw annotateError(new Error(`${operation} target "${id}" is not a plot. It revises a plot made by a ` +
+      "complete-plot action or a mark with a field on x or y."),
+    { code: "incompatible-resource", optionPath: "target", candidates: plots.map(layer => layer.id) });
+  }
+  const selected = selectImplicitLayer(program, plots, rootOf(owners, program.context.currentMark));
+  if (selected !== undefined) return selected;
+  if (plots.length === 0) {
+    throw annotateError(new Error(`${operation} requires a plot. Create one first, for example with createBarPlot.`),
+      { code: "missing-resource", use: "createBarPlot" });
+  }
+  throw annotateError(new Error(`${operation} target is ambiguous; provide target.`),
+    { code: "ambiguous-resource", optionPath: "target", candidates: plots.map(layer => layer.id) });
+}
+
+function fieldContext(program, layer, source) {
+  const rows = findDataset(program, source)?.values ?? [];
+  const sample = field => rows.find(row => row !== null && typeof row === "object" && row[field] != null)?.[field];
+  return {
+    hasField: field => rows.length === 0 || rows.some(row => row !== null && typeof row === "object" && Object.hasOwn(row, field)),
+    fieldType(field) {
+      for (const encoding of Object.values(layer?.encoding ?? {})) {
+        if (encoding?.field === field && typeof encoding.fieldType === "string") return encoding.fieldType;
+      }
+      const value = sample(field);
+      return typeof value === "number" ? "quantitative" : value instanceof Date ? "temporal" : "nominal";
+    },
+    orientationOf(field) {
+      if (field === undefined) return undefined;
+      if (layer?.encoding?.y?.field === field) return "horizontal";
+      if (layer?.encoding?.x?.field === field) return "vertical";
+      return undefined;
+    }
+  };
+}
+
+function mergeRoles(remembered = {}, read = {}) {
+  const roles = { ...remembered };
+  if (typeof read.aggregate === "string" && roles.value !== undefined) roles.value = { ...roles.value, aggregate: read.aggregate };
+  for (const key of ["along", "series", "orientation"]) if (read[key] !== undefined) roles[key] = read[key];
+  if (read.value !== undefined) {
+    // The same field keeps the aggregate a kind without one could not spell.
+    roles.value = remembered.value?.field === read.value.field && read.value.aggregate === undefined &&
+      remembered.value.aggregate !== undefined ? { ...read.value, aggregate: remembered.value.aggregate } : read.value;
+  }
+  return roles;
+}
+
+// What the plot is now: its creation request, or for a mark assembled from
+// encoders the request its mark type would be created with.
+function currentPlot(program, owner, operation) {
+  const record = plotRecord(program, owner.id);
+  if (record !== undefined && record.reencoded !== true) {
+    const kind = plotKindOfAction(record.action);
+    const source = plotSource(program, owner.id, record) ?? record.options.data ?? owner.data;
+    const context = fieldContext(program, owner, source);
+    const roles = kind === undefined ? undefined
+      : withLiveSeries(mergeRoles(record.roles, PLOT_KINDS[kind].read(record.options, context)), owner);
+    return { record, kind, source, context, roles, action: record.action, options: record.options,
+      requestId: record.options.id ?? owner.id };
+  }
+  const kind = plotKindOfMark(owner.mark?.type);
+  const context = fieldContext(program, owner, owner.data);
+  const roles = kind === undefined ? undefined : readLayerRoles(owner, context);
+  if (roles === undefined) {
+    throw annotateError(new Error(`${operation} cannot read "${owner.id}" as a plot: its positions were bound ` +
+      "directly. Revise them with the encoders that bound them (encodeX, encodeY)."),
+    { code: "incompatible-resource", reason: "not-a-plot-request", use: "encodeX", target: owner.id });
+  }
+  assertRoles(kind, roles, owner, operation, kind);
+  return { record, kind, source: owner.data, context, roles, action: PLOT_KINDS[kind].action,
+    options: { id: owner.id, data: owner.data, ...PLOT_KINDS[kind].write(roles) }, requestId: owner.id };
+}
+
+// A series bound after creation (encodeColor, encodeGroup with a field) is a
+// role of the plot as much as one named in its request.
+function withLiveSeries(roles, owner) {
+  if (roles.series !== undefined) return roles;
+  for (const channel of ["color", "group"]) {
+    const encoding = owner.encoding?.[channel];
+    if (typeof encoding?.field === "string" && isDiscrete(encoding) && encoding.field !== roles.along?.field) {
+      return { ...roles, series: { field: encoding.field } };
+    }
+  }
+  return roles;
+}
+
+function dataFields(program, source) {
+  const first = findDataset(program, source)?.values?.[0];
+  return first === null || typeof first !== "object" ? [] : Object.keys(first);
+}
+
+function assertRoles(kind, roles, owner, operation, to, program, source, context) {
+  const needs = PLOT_KINDS[kind].needs;
+  const missing = needs.along !== undefined && (roles.along === undefined ||
+    needs.along === "category" && !isDiscrete(roles.along) ||
+    needs.along === "continuous" && isDiscrete(roles.along)) ? "along"
+    : needs.value === true && roles.value?.field === undefined ? "value"
+      : needs.series === true && roles.series === undefined ? "series" : undefined;
+  if (missing === undefined) {
+    // Sectors add up to a whole: a mean or a median per category does not.
+    if (PLOT_KINDS[kind].totals === true && roles.value?.field !== undefined &&
+      !["sum", "count", undefined].includes(roles.value.aggregate)) {
+      throw annotateError(new Error(
+        `${operation} cannot draw "${owner.id}" as ${/^[aeiou]/.test(to) ? "an" : "a"} ${to}: its sectors add up to a ` +
+        `whole, and ${roles.value.aggregate}(${roles.value.field}) does not add up. Say which total to show in the ` +
+        `same call: ${operation}({ ${operation === "switchMark" ? `to: "${to}", ` : ""}aggregate: "sum" }).`
+      ), { code: "invalid-option", reason: "not-a-total", optionPath: "aggregate", target: owner.id, candidates: ["sum", "count"] });
+    }
+    return;
+  }
+  const option = roleOption(kind, missing);
+  const wanted = field => missing === "value" || needs.along === "continuous" && missing === "along"
+    ? !isDiscrete({ fieldType: context.fieldType(field) }) : isDiscrete({ fieldType: context.fieldType(field) });
+  const candidates = program === undefined ? [] : dataFields(program, source).filter(field => wanted(field) &&
+    field !== roles.value?.field && (field !== roles.along?.field || missing === "along"));
+  throw annotateError(new Error(
+    `${operation} cannot draw "${owner.id}" as ${/^[aeiou]/.test(to) ? "an" : "a"} ${to}: it needs ` +
+    `${ROLE_NOUN[missing === "along" ? needs.along : missing]}` +
+    ` and this plot has none. Name it in the same call: ${operation}({ ${operation === "switchMark" ? `to: "${to}", ` : ""}` +
+    `${option}: "${candidates[0] ?? "<field>"}" }).`
+  ), { code: "invalid-option", reason: "role-missing", role: missing, optionPath: option, target: owner.id, candidates });
+}
+
+function once(build) {
+  let state;
+  return () => {
+    if (state === undefined) {
+      try { state = { value: build() }; } catch (error) { state = { error }; }
+    }
+    if (state.error !== undefined) throw state.error;
+    return state.value;
+  };
+}
+
+function withoutId({ id, ...definition }) {
+  void id;
+  return definition;
+}
+
+// A setting the author gave a position scale follows the role it was given
+// to. What the old plot's own request produced is not a setting: only a value
+// that differs from an unrevised rebuild is carried.
+function carryScaleSettings(program, pairs, baseline) {
+  let next = program;
+  for (const { from, to, sameField, position = true } of pairs) {
+    const target = findSemanticScale(next, to);
+    if (target === undefined || canonicalJSON(withoutId(from)) === canonicalJSON(withoutId(target))) continue;
+    let made;
+    try { made = findSemanticScale(baseline(), from.id); } catch { continue; }
+    if (made === undefined) continue;
+    const sameClass = DISCRETE_SCALES.has(from.type) === DISCRETE_SCALES.has(target.type);
+    for (const [key, value] of Object.entries(from)) {
+      // A position range is laid out; a colour, size or shape range is a palette.
+      if (key === "id" || key === "range" && position || canonicalJSON(value) === canonicalJSON(made[key])) continue;
+      if (canonicalJSON(value) === canonicalJSON(findSemanticScale(next, to)?.[key])) continue;
+      if (key === "domain" && !sameField) continue;
+      if (!sameClass && key !== "reverse") continue;
+      if (key === "type" && !sameClass) continue;
+      // A setting the new scale type has no place for is released with it.
+      try { next = next.editScale({ id: to, [key]: value }); } catch { /* released */ }
+    }
+  }
+  return next;
+}
+
+// The scales the plot brought with it: the ones its creator made, or for a
+// mark assembled from encoders the ones its own encodings read.
+function ownScales(program, layer, record) {
+  const ids = record?.scales ?? Object.values(layer.encoding ?? {}).map(encoding => encoding?.scale);
+  return [...new Set(ids.filter(id => typeof id === "string"))]
+    .map(id => findSemanticScale(program, id)).filter(Boolean);
+}
+
+function fieldReading(layer, scale) {
+  return Object.values(layer?.encoding ?? {}).find(encoding => encoding?.scale === scale)?.field;
+}
+
+
+
+function scaleOf(layer, channel) {
+  return typeof channel === "string" ? layer?.encoding?.[channel]?.scale : undefined;
+}
+
+// An axis the author removed after creation stays removed: the rebuild asks
+// only for the axes the plot has now (two Cartesian kinds share them).
+function carriedGuides(program, owner, guides, from, to) {
+  if (guides === false) return { guides: false };
+  const polar = PLOT_KINDS[from]?.polar === true || PLOT_KINDS[to]?.polar === true;
+  if (polar && from !== to) return {};
+  const cartesian = owner.encoding?.x?.scale !== undefined || owner.encoding?.y?.scale !== undefined;
+  if (!cartesian || polar) return guides === undefined ? {} : { guides };
+  // Only the absence is stated: an axis that is there may belong to another
+  // plot of the chart, and asking for it by name would claim it.
+  const present = retainFacadeAxisPresence(program, owner, guides).axes;
+  const axes = { ...guides?.axes };
+  for (const channel of ["x", "y"]) if (present[channel] === false) axes[channel] = false;
+  if (Object.keys(axes).length === 0) return guides === undefined ? {} : { guides };
+  return { guides: { ...guides, axes } };
+}
+
+const ORIENTATIONS = Object.freeze(["vertical", "horizontal"]);
+
+// "horizontal" and "vertical" mean the same for every kind that lays a value
+// against another variable: which axis the value runs along. Kinds whose
+// action takes the word itself receive it; for the others the two position
+// options trade places. A kind measured along x alone has one orientation.
+function orientedOptions(kind, roles, options, orientation, owner, operation) {
+  if (!ORIENTATIONS.includes(orientation)) {
+    throw annotateError(new Error(`${operation} orientation must be "vertical" or "horizontal".`),
+      { code: "invalid-option", optionPath: "orientation", candidates: [...ORIENTATIONS] });
+  }
+  const definition = PLOT_KINDS[kind];
+  if (definition.spelling === "field" || definition.spelling === "grid" || definition.polar === true) {
+    throw annotateError(new Error(
+      `${operation} cannot turn "${owner.id}": ${/^[aeiou]/.test(kind) ? "an" : "a"} ${kind} has one orientation.`
+    ), { code: "incompatible-resource", reason: "single-orientation", optionPath: "orientation", target: owner.id });
+  }
+  if (definition.spelling !== "positions") return { ...options, orientation };
+  if ((roles.orientation ?? "vertical") === orientation) return options;
+  const { x, y, valueChannel, ...rest } = options;
+  void valueChannel;
+  return { ...rest, ...(y === undefined ? {} : { x: y }), ...(x === undefined ? {} : { y: x }),
+    ...(kind === "area" && orientation === "horizontal" ? { valueChannel: "x" } : {}) };
+}
+
+// A grid or legend the author removed stays removed too. It is one the plot
+// did not have before the rebuild although its own request draws it (the
+// unrevised rebuild has it): the rebuild brought it back, so it goes again.
+function removeRevivedGuides(program, before, baseline, targets) {
+  let next = program;
+  const made = once(() => { try { return baseline(); } catch { return undefined; } });
+  for (const [direction, config] of Object.entries(next.guideConfigs.grid ?? {})) {
+    if (config === undefined || before.guideConfigs.grid?.[direction] !== undefined) continue;
+    if (made()?.guideConfigs.grid?.[direction] !== undefined) next = next.removeGrid({ [direction]: true });
+  }
+  for (const [kind, config] of Object.entries(next.guideConfigs.legend ?? {})) {
+    if (config === undefined || before.guideConfigs.legend?.[kind] !== undefined) continue;
+    const drawn = made()?.guideConfigs.legend?.[kind];
+    if (drawn === undefined || !targets.includes(drawn.target)) continue;
+    try { next = next.removeLegend({ target: config.target }); } catch { /* another kind of legend shares the block */ }
+  }
+  return next;
+}
+
+function summarySource(program, owner, kind, roles, source) {
+  if (PLOT_KINDS[kind]?.aggregates !== false || roles.value?.aggregate === undefined) return { program, data: source };
+  const id = `${owner.id}SummaryData`;
+  const groupBy = [roles.along?.field, roles.series?.field].filter((field, index, all) =>
+    typeof field === "string" && all.indexOf(field) === index);
+  return {
+    program: program.createSummaryData({ id, source, groupBy,
+      aggregates: [{ op: roles.value.aggregate, field: roles.value.field, as: roles.value.field }] }),
+    data: id, summaryId: id
+  };
+}
+
+// The datasets a plot derived for itself, nearest its marks first, each with
+// the definition it was asked for.
+function ownTransforms(program, owner) {
+  const list = [];
+  const seen = new Set();
+  let remaining = plotRecord(program, owner)?.depth ?? 0;
+  for (let dataset = findDataset(program, findLayer(program, owner)?.data);
+    dataset !== undefined && remaining > 0 && !seen.has(dataset.id); dataset = findDataset(program, dataset.source)) {
+    seen.add(dataset.id);
+    const transform = dataset.transform?.[0];
+    if (transform?.type === "markFilter") continue;
+    remaining -= 1;
+    let requested;
+    try { requested = requestedDatasetTransform(transform); } catch { requested = undefined; }
+    list.push({ id: dataset.id, type: transform?.type, requested });
+  }
+  return list;
+}
+
+// A statistic revised on the plot's own data (a density's bandwidth, a bin
+// width) is authored like a colour is: what differs from the unrevised
+// rebuild is put back, unless this revision decided that setting itself.
+function carryOwnTransforms(program, captured, owner, baseline, operation) {
+  let next = program;
+  let made;
+  for (const [index, before] of captured.entries()) {
+    const now = ownTransforms(next, owner)[index];
+    if (before.requested === undefined || now?.requested === undefined || now.type !== before.type ||
+      canonicalJSON(before.requested) === canonicalJSON(now.requested)) continue;
+    if (made === undefined) {
+      try { const base = baseline(); made = ownTransforms(base, createdOwnerOf(base, owner)); } catch { return next; }
+    }
+    const origin = made[index];
+    if (origin?.type !== before.type || origin.requested === undefined) continue;
+    const authored = Object.entries(before.requested).filter(([key, value]) =>
+      canonicalJSON(value) !== canonicalJSON(origin.requested[key]) &&
+      canonicalJSON(now.requested[key]) === canonicalJSON(origin.requested[key]));
+    if (authored.length === 0) continue;
+    try {
+      next = next.editDerivedData({ target: now.id, definition: { ...now.requested, ...Object.fromEntries(authored) } });
+    } catch (error) {
+      throw authoredStateNotKept(operation, {
+        what: `the ${before.type} settings of "${owner}" (${authored.map(([key]) => key).join(", ")})`,
+        cause: error, target: owner, guidance: "State them again with editPlot after this call.",
+        reason: "statistic-not-kept", use: "editPlot"
+      });
+    }
+  }
+  return next;
+}
+
+function createdOwnerOf(program, owner) {
+  return plotRecord(program, owner) !== undefined ? owner
+    : Object.keys(program.materializationConfigs.plots ?? {}).find(id => id.startsWith(owner) || owner.startsWith(id)) ?? owner;
+}
+
+function createdOwner(program, requestId, method) {
+  return Object.entries(program.materializationConfigs.plots ?? {})
+    .filter(([, record]) => record?.action === method && record.options.id === requestId)
+    .map(([id]) => id)[0] ?? requestId;
+}
+
+// `made` is the request the current plot is compared against to tell what
+// its author added: its own options for a revision, its roles alone for a
+// switch (appearance it was created with then follows it to the new kind).
+function rebuild(program, owner, current, operation, { action: method, options, kind, roles, made = current.options }) {
+  const fromChannels = current.kind === undefined ? {} : roleChannels(current.kind, current.roles);
+  const toChannels = kind === undefined ? {} : roleChannels(kind, roles);
+  const followed = retainOverlays(program, ownedClosure(program, owner.id));
+  const retained = retainStatisticalDependents(followed.program, owner.id);
+  const detached = detachOwnerIntent(retained.program, owner.id);
+  const before = findLayer(detached.program, owner.id);
+  const source = plotSource(detached.program, owner.id, current.record) ?? current.source;
+  const scales = ownScales(detached.program, before, current.record);
+  const transforms = ownTransforms(detached.program, owner.id);
+  const guides = carriedGuides(program, owner, options.guides, current.kind, kind);
+  let removed = detached.program.removeMark({ target: owner.id });
+  const dropped = new Set();
+  for (const scale of scales) {
+    if (findSemanticScale(removed, scale.id) !== undefined && findScaleConsumers(removed, scale.id).length === 0) {
+      removed = removed.removeScale({ id: scale.id });
+      dropped.add(scale.id);
+    }
+  }
+  const { guides: _guides, ...request } = options;
+  void _guides;
+  const build = (from, name, plotKind, plotRoles, spelled) => {
+    const prepared = plotRoles === undefined ? { program: from, data: source }
+      : summarySource(from, owner, plotKind, plotRoles, source);
+    const declared = getWrappedActionMetadata(prepared.program[name])?.options;
+    const built = prepared.program[name]({ ...spelled, id: current.requestId,
+      ...(declared !== undefined && !declared.includes("data") ? {} : { data: prepared.data }) });
+    if (prepared.summaryId === undefined) return built;
+    const id = createdOwner(built, current.requestId, name);
+    return withPlotRecord(built, id, { ...plotRecord(built, id), summaryId: prepared.summaryId, depth: 1 });
+  };
+  const baseline = once(() => {
+    const { guides: madeGuides, ...spelled } = made;
+    const kept = carriedGuides(program, owner, madeGuides, current.kind, current.kind);
+    return build(removed, current.action, current.kind, current.roles, { ...spelled, ...kept });
+  });
+  let next = build(removed, method, kind, roles, { ...request, ...guides });
+  const ownerId = createdOwner(next, current.requestId, method);
+  const after = findLayer(next, ownerId);
+  const pairs = [];
+  const byRole = current.kind !== undefined && kind !== undefined;
+  for (const key of byRole ? ["along", "value"] : POSITION_ENCODING_CHANNELS) {
+    const [fromChannel, toChannel] = byRole ? [fromChannels[key], toChannels[key]] : [key, key];
+    const from = scales.find(scale => scale.id === scaleOf(before, fromChannel));
+    const to = scaleOf(after, toChannel);
+    if (from === undefined || to === undefined) continue;
+    pairs.push({ from, to, sameField: byRole ? current.roles[key]?.field === roles[key]?.field
+      : before.encoding[key]?.field === after.encoding[key]?.field });
+  }
+  // A palette or legend scale answers to its id, whatever the kind.
+  const positioned = new Set(POSITION_ENCODING_CHANNELS.map(channel => scaleOf(before, channel)).filter(Boolean));
+  for (const from of scales) {
+    if (positioned.has(from.id) || findSemanticScale(next, from.id) === undefined) continue;
+    pairs.push({ from, to: from.id, position: false,
+      sameField: fieldReading(before, from.id) === fieldReading(after, from.id) });
+  }
+  next = carryScaleSettings(next, pairs.filter(pair => dropped.has(pair.from.id)), baseline);
+  // Guides follow the role their scale showed. A replaced scale without a
+  // counterpart showed a role the new plot has no place for.
+  const shown = new Map(scales.filter(scale => !dropped.has(scale.id)).map(scale => [scale.id, { id: scale.id, sameField: true }]));
+  for (const pair of pairs) if (pair.position !== false) shown.set(pair.from.id, { id: pair.to, sameField: pair.sameField });
+  const replaced = new Set(scales.filter(scale => positioned.has(scale.id)).map(scale => scale.id));
+  const scaleMap = { get: id => replaced.has(id) ? shown.get(id) : { id, sameField: true } };
+  next = reattachOwnerIntent(next, detached.intent, operation, { baseline, owner: ownerId, scales: scaleMap });
+  next = restoreStatisticalDependents(next, retained.references, {
+    fromAxis: fromChannels.value ?? "y", toAxis: toChannels.value ?? fromChannels.value ?? "y", fallbackSource: ownerId
+  });
+  next = removeRevivedGuides(next, program, baseline, ownedClosure(program, owner.id));
+  next = carryOwnTransforms(next, transforms, ownerId, baseline, operation);
+  next = restoreOverlays(next, followed.overlays, { owner: ownerId, operation });
+  const record = plotRecord(next, ownerId);
+  return record === undefined || roles === undefined ? next : withPlotRecord(next, ownerId, { ...record, roles });
+}
+
+export const editPlot = /* @__PURE__ */ action(
+  { op: "editPlot", description: "Revise a plot by restating any option it can be created with." },
+  withGuideLayoutValidation(function (args = {}) {
+    const operation = "editPlot";
+    const { target, ...changes } = args;
+    const owner = resolvePlot(this, target, operation);
+    if (Object.keys(changes).length === 0) {
+      throw annotateError(new Error("editPlot requires at least one option of the plot's create action."),
+        { code: "invalid-option", target: owner.id });
+    }
+    if (Object.hasOwn(changes, "id")) {
+      throw annotateError(new Error("editPlot keeps the plot's id; a plot is renamed by creating it under the new id."),
+        { code: "invalid-option", optionPath: "id", target: owner.id });
+    }
+    const current = currentPlot(this, owner, operation);
+    const kind = current.kind;
+    const { orientation, ...stated } = changes;
+    // A bar of two numeric positions takes the word in its own sense.
+    const turns = orientation !== undefined && kind !== undefined &&
+      !(kind === "bar" && !isDiscrete(current.roles.along));
+    const options = turns
+      ? mergeOptions(orientedOptions(kind, current.roles, current.options, orientation, owner, operation), stated)
+      : mergeOptions(current.options, changes);
+    const roles = kind === undefined ? undefined
+      : { ...mergeRoles(current.roles, PLOT_KINDS[kind].read(options, current.context)),
+        ...(turns ? { orientation } : {}) };
+    // The create action the plot is rebuilt through validates its own request.
+    return rebuild(this, owner, current, operation, { action: current.action, options, kind, roles });
+  })
+);
+
+export const switchMark = /* @__PURE__ */ action(
+  { op: "switchMark", description: "Redraw a plot as another kind of plot, keeping its fields and what was authored on it." },
+  withGuideLayoutValidation(function (args = {}) {
+    const operation = "switchMark";
+    const { target, to, orientation, ...given } = args;
+    const kind = typeof to === "string" ? resolvePlotKind(to) : undefined;
+    if (kind === undefined) {
+      throw annotateError(new Error(`switchMark to must be one of ${plotKindNames().join(", ")}.`),
+        { code: "invalid-option", optionPath: "to", candidates: plotKindNames() });
+    }
+    const owner = resolvePlot(this, target, operation);
+    const current = currentPlot(this, owner, operation);
+    if (current.kind === undefined) {
+      throw annotateError(new Error(
+        `switchMark cannot redraw "${owner.id}": a ${current.action} plot has no category, value and series ` +
+        `to hand to another kind. It switches between ${plotKindNames().join(", ")}.`
+      ), { code: "incompatible-resource", reason: "no-shared-roles", target: owner.id, candidates: plotKindNames() });
+    }
+    const definition = PLOT_KINDS[kind];
+    // Options of the new kind given with the switch name roles before the rest is written.
+    const roles = mergeRoles(current.roles, definition.read(given, current.context, { partial: true }));
+    if (orientation !== undefined) {
+      orientedOptions(kind, roles, {}, orientation, owner, operation);
+      roles.orientation = orientation;
+    }
+    assertRoles(kind, roles, owner, operation, kind, this, current.source, current.context);
+    const options = { ...definition.write(roles), ...given,
+      ...(current.options.coordinate === undefined || definition.polar === true || PLOT_KINDS[current.kind].polar === true
+        ? {} : { coordinate: current.options.coordinate }),
+      ...(current.options.guides === undefined ? {} : { guides: current.options.guides }) };
+    return rebuild(this, owner, current, operation, { action: definition.action, options, kind,
+      roles: { ...mergeRoles(roles, definition.read(options, current.context)),
+        ...(orientation === undefined ? {} : { orientation }) },
+      made: { ...PLOT_KINDS[current.kind].write(current.roles),
+        ...(current.options.coordinate === undefined ? {} : { coordinate: current.options.coordinate }),
+        ...(current.options.guides === undefined ? {} : { guides: current.options.guides }) } });
+  })
+);

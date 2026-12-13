@@ -21,6 +21,15 @@ encodings.
 | `plotBorder` | `false` or `{ color?, lineWidth?, underlay? }` | `false` |
 | `background` | non-empty string | `"white"` |
 | `margin` | non-negative number or side object | `{ top: 30, right: 30, bottom: 60, left: 70 }` |
+| `layout` | `"auto"` or `"strict"` | `"auto"` |
+
+With `layout: "auto"`, a guide that does not fit the margins never rejects a
+call on a fixed-size Canvas: the outer size stays, the plot gives up the room,
+long titles wrap, and crowded axis labels rotate or thin. The margins are then
+a starting point, not a promise. Use `layout: "strict"` when the margins must
+hold exactly; a guide that does not fit them is rejected with
+`reason: "guide-space"`, as in earlier releases. `editCanvas({ layout })`
+switches an existing Canvas.
 
 > **Fragment.** Not a complete program: it continues the setup described in this section.
 

@@ -14,11 +14,7 @@ import { chart } from "ggaction";
 
 export function buildChart(rows) {
   let program = chart()
-  program = program.createCanvas({
-    width: 800,
-    height: 600,
-    margin: { top: 140, right: 220, bottom: 120, left: 260 }
-  })
+  program = program.createCanvas({ width: 800, height: 600 })
   program = program.createData({ values: rows })
   return program
 }
@@ -60,13 +56,19 @@ rewrite or reorder its earlier calls:
  `encodeOpacity({ value })`, `orderCategories(...)`, `createMarkLabels()`, and
  `createReferenceLine(...)` mean the same on every chart kind and after any
  earlier labels, annotations, or reference lines.
+- To change the plot itself, restate an option of the action that created it:
+ `editPlot({ y: { aggregate: "mean" } })`, `editPlot({ color: "segment" })`,
+ `editPlot({ orientation: "horizontal" })`. To draw it as another kind, call
+ `switchMark({ to: "line" })`. Both work on every plot kind and keep what was
+ added to the plot since it was created. Do not remove and recreate a plot.
 - Use the `edit*` form for titles, legends, axis parts, and grids. It creates
  the guide when the chart has none. `remove*` of a missing guide is a no-op.
 - Do not reserve margins for a later guide. On a fixed Canvas the plot gives
  up the room; pass `layout: "strict"` only when exact margins are required.
 - A unit call appended to a facet, facet grid, or repeat edits every cell.
 - When a call throws, read `getErrorDetails(error)`: `use` names the action to
- call instead and `candidates` lists the IDs to choose from.
+ call instead, `optionPath` names the option to add or correct, and
+ `candidates` lists the IDs or fields to choose from.
 
 [Editing a Chart](../../editing-charts/) has the request-to-call table and the
 recovery table.

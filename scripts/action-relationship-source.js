@@ -567,6 +567,9 @@ export function buildActionRelationshipPrograms() {
     chart().createCanvas().createData({ values: [{ team: "A", score: 1 }, { team: "A", score: 3 }] })
       .createBarPlot({ x: "team", y: "score", guides: false })
       .switchCategoryMark({ to: "point", radius: 5 }).switchCategoryMark({ to: "bar" }),
+    chart().createCanvas().createData({ values: [{ team: "A", score: 1 }, { team: "A", score: 3 }, { team: "B", score: 4 }] })
+      .createBarPlot({ x: "team", y: { field: "score", aggregate: "sum" } })
+      .editPlot({ y: { aggregate: "mean" } }).switchMark({ to: "lollipop" }).switchMark({ to: "bar" }),
     ...selectionLifecyclePrograms(),
     ...focusedScaleEditorPrograms(),
     ...atomicEncodingPrograms(),

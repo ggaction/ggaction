@@ -1,0 +1,6 @@
+export type SwitchMarkOptions = {
+  target?: string;
+  to: PlotKind;
+  orientation?: "vertical" | "horizontal";
+  [option: string]: unknown;
+};

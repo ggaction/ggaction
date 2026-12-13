@@ -1,0 +1,237 @@
+import { registerActionResultPolicy } from "../../core/action.js";
+import { isPlainObject } from "../../core/immutable.js";
+import { POSITION_ENCODING_CHANNELS } from "../../core/vocabulary.js";
+import { findDataset } from "../../selectors/datasets.js";
+import { findLayer } from "../../selectors/layers.js";
+import { findGraphicParent } from "../../grammar/schemas/graphicTree.js";
+import { ownership } from "../../selectors/markOwners.js";
+import { takesPositionOptions } from "./plotKinds.js";
+
+// Every complete-plot action leaves the request it was created with on the
+// owner it created. That one record is what lets any plot be revised or
+// switched to another kind later without a per-plot editor: the plot is built
+// again from the record with the changed options.
+//
+// The rule is by name, not by list: an action called create…Plot (and the three
+// complete charts named otherwise) that creates a mark owner is a plot creator.
+
+const NAMED_CREATORS = Object.freeze(["createHistogram", "createHeatmap", "createParallelCoordinates"]);
+// These place a plot beside or over another; the plot they place records itself.
+const COMPOSERS = Object.freeze(["createLayerPlot", "createAdjacentPlot"]);
+const CREATOR = /^create[A-Z][A-Za-z0-9]*Plot$/;
+const POSITION_ENCODERS = Object.freeze([
+  "encodeX", "encodeY", "encodeX2", "encodeY2", "encodeTheta", "encodeR", "encodeXRange", "encodeYRange"
+]);
+
+// The record is authoring intent of its own, kept beside the mark's config
+// rather than inside it: a kind's config stays exactly what that kind declares.
+const recordPath = owner => ["plots", owner];
+
+export function plotRecord(program, owner) {
+  return program.materializationConfigs.plots?.[owner];
+}
+
+export function withPlotRecord(program, owner, record) {
+  return program._withMaterializationConfig(recordPath(owner), record);
+}
+
+export function withoutPlotRecord(program, owner) {
+  return program._withoutMaterializationConfig(recordPath(owner));
+}
+
+// One level of merging: an object option keeps the keys the change does not
+// name, a field named as a bare string takes the rest of the object, and
+// `undefined` withdraws an option.
+function mergeOption(previous, next) {
+  if (!isPlainObject(next)) return next;
+  if (isPlainObject(previous)) return { ...previous, ...next };
+  if (typeof previous === "string" && !Object.hasOwn(next, "field")) return { field: previous, ...next };
+  return next;
+}
+
+export function mergeOptions(options, changes) {
+  const merged = { ...options };
+  for (const [key, value] of Object.entries(changes)) {
+    if (value === undefined) delete merged[key];
+    else merged[key] = mergeOption(options[key], value);
+  }
+  return merged;
+}
+
+export function isPlotCreator(name) {
+  return !COMPOSERS.includes(name) && (CREATOR.test(name) || NAMED_CREATORS.includes(name));
+}
+
+function rootOf(owners, id) {
+  const seen = new Set();
+  let root = id;
+  while (owners.has(root) && !seen.has(root)) { seen.add(root); root = owners.get(root); }
+  return root;
+}
+
+// The owner a creator made: the id it was asked for, else the one root the new
+// layers share, else the root of the mark it left current.
+function createdOwner(result, source, args) {
+  const before = new Set(source.semanticSpec.layers.map(layer => layer.id));
+  const created = result.semanticSpec.layers.filter(layer => !before.has(layer.id)).map(layer => layer.id);
+  if (created.length === 0) return undefined;
+  if (typeof args.id === "string" && created.includes(args.id)) return args.id;
+  const owners = ownership(result);
+  const roots = [...new Set(created.map(id => rootOf(owners, id)))].filter(id => created.includes(id));
+  if (roots.length === 1) return roots[0];
+  const current = rootOf(owners, result.context.currentMark);
+  return created.includes(current) ? current : undefined;
+}
+
+function recordCreation(result, { source, operation, args }) {
+  const owner = createdOwner(result, source, args);
+  if (owner === undefined) return result;
+  const datasets = new Set(source.semanticSpec.datasets.map(dataset => dataset.id));
+  const scales = new Set(source.semanticSpec.scales.map(scale => scale.id));
+  // How many datasets the creator derived between its source and the owner's
+  // marks. A count, not ids: a data revision renames them and keeps the chain.
+  let depth = 0;
+  const seen = new Set();
+  for (let id = findLayer(result, owner)?.data; typeof id === "string" && !datasets.has(id) && !seen.has(id);
+    id = findDataset(result, id)?.source) {
+    seen.add(id);
+    depth += 1;
+  }
+  // The id the creator named its marks from: the one it was given, else what
+  // the marks it created share (a raincloud's owner is "<id>Cloud").
+  const before = new Set(source.semanticSpec.layers.map(layer => layer.id));
+  const created = result.semanticSpec.layers.filter(layer => !before.has(layer.id)).map(layer => layer.id);
+  let shared = owner;
+  for (const id of created) while (!id.startsWith(shared)) shared = shared.slice(0, -1);
+  // A plot is one request. The complete-plot actions it is assembled from
+  // (a raincloud's box summary) are its parts, not plots to revise on their own.
+  for (const id of created) if (id !== owner) result = withoutPlotRecord(result, id);
+  // Graphics the creator drew straight on the Canvas for itself (a gradient
+  // plot's density legend). Guides and marks have their own owners; these
+  // have only the plot, so its removal takes them.
+  const drawn = new Set(Object.keys(source.graphicSpec.objects));
+  const legends = Object.keys(result.guideConfigs.legend ?? {}).map(kind => `${kind}Legend`);
+  const graphics = Object.entries(result.graphicSpec.objects)
+    .filter(([id, object]) => !drawn.has(id) && object.children === undefined &&
+      findGraphicParent(result.graphicSpec, id)?.id === "canvas" && !created.includes(id) &&
+      !legends.some(prefix => id.startsWith(prefix)))
+    .map(([id]) => id);
+  return withPlotRecord(result, owner, {
+    action: operation,
+    options: { ...args, id: typeof args.id === "string" ? args.id : shared.length > 0 ? shared : owner },
+    depth,
+    ...(graphics.length === 0 ? {} : { graphics }),
+    scales: result.semanticSpec.scales.map(scale => scale.id).filter(id => !scales.has(id))
+  });
+}
+
+// A position bound directly on a recorded plot revises its request. Where the
+// create action names that position by its channel (x, y), the record takes
+// the new binding as that option; where it names it otherwise (a category, a
+// measured field), the record cannot say what the encoder meant and is marked,
+// so the plot is read from its mark from then on. Datasets and scales the
+// binding derived for the plot (a plot created without positions is completed
+// here) are the plot's own.
+function recordReencoding(result, { source, operation, args }) {
+  if (source.actionStack.length !== 0) return result;
+  const target = typeof args.target === "string" ? args.target : result.context.currentMark;
+  const owner = rootOf(ownership(result), target);
+  const record = plotRecord(result, owner);
+  if (record === undefined || record.reencoded === true) return result;
+  const channel = { encodeX: "x", encodeY: "y" }[operation];
+  const { target: _target, ...binding } = args;
+  void _target;
+  const named = channel !== undefined && target === owner &&
+    (Object.hasOwn(record.options, channel) || takesPositionOptions(record.action));
+  const datasets = new Set(source.semanticSpec.datasets.map(dataset => dataset.id));
+  const scales = new Set(source.semanticSpec.scales.map(scale => scale.id));
+  let derived = 0;
+  const seen = new Set();
+  for (let id = findLayer(result, owner)?.data; typeof id === "string" && !seen.has(id); id = findDataset(result, id)?.source) {
+    seen.add(id);
+    if (!datasets.has(id)) derived += 1;
+  }
+  const previous = record.options[channel];
+  return withPlotRecord(result, owner, {
+    ...record,
+    ...(named ? { options: { ...record.options, [channel]: typeof previous === "string" && binding.field === undefined
+      ? { field: previous, ...binding } : previous !== null && typeof previous === "object" ? { ...previous, ...binding } : binding } }
+      : { reencoded: true }),
+    depth: record.depth + derived,
+    scales: [...record.scales, ...result.semanticSpec.scales.map(scale => scale.id)
+      .filter(id => !scales.has(id) && !record.scales.includes(id))]
+  });
+}
+
+// The plot editors revise what the create action of the same name made
+// (editBoxPlot, createBoxPlot; editDensity, createDensityPlot); the endpoint
+// editor revises its three kinds.
+// Their options are options of that create action, so the request they make
+// is merged into the record and a later rebuild starts from it.
+const FAMILY_EDITORS = Object.freeze({
+  editEndpointPlot: ["createDotPlot", "createLollipopPlot", "createDumbbellPlot"]
+});
+
+function recordRevision(creators) {
+  return (result, { source, args }) => {
+    if (source.actionStack.length !== 0) return result;
+    const records = Object.entries(result.materializationConfigs.plots ?? {})
+      .filter(([, record]) => creators.includes(record.action));
+    if (records.length === 0) return result;
+    const owners = ownership(result);
+    const entry = typeof args.target === "string"
+      ? records.filter(([id, record]) => id === args.target || record.options.id === args.target ||
+        id === rootOf(owners, args.target))[0]
+      : records.length === 1 ? records[0]
+        : records.filter(([id]) => id === rootOf(owners, source.context.currentMark))[0];
+    if (entry === undefined) return result;
+    // The dataset a plot draws from is read from its marks, not from the record.
+    const { target: _target, source: _source, ...changes } = args;
+    void _target; void _source;
+    return withPlotRecord(result, entry[0], { ...entry[1], options: mergeOptions(entry[1].options, changes) });
+  };
+}
+
+export function registerPlotRecords(ProgramClass) {
+  const names = Object.getOwnPropertyNames(ProgramClass.prototype);
+  for (const name of names) {
+    if (!isPlotCreator(name)) continue;
+    registerActionResultPolicy(name, recordCreation);
+    // editBoxPlot revises createBoxPlot; editDensity revises createDensityPlot.
+    for (const editor of new Set([name.replace(/^create/, "edit"), name.replace(/^create/, "edit").replace(/Plot$/, "")])) {
+      if (names.includes(editor)) registerActionResultPolicy(editor, recordRevision([name]));
+    }
+  }
+  for (const [editor, creators] of Object.entries(FAMILY_EDITORS)) {
+    if (names.includes(editor)) registerActionResultPolicy(editor, recordRevision(creators));
+  }
+  for (const name of POSITION_ENCODERS) registerActionResultPolicy(name, recordReencoding);
+}
+
+/** Owners that carry a creation record, in layer order. */
+export function recordedPlots(program) {
+  return program.semanticSpec.layers.filter(layer => plotRecord(program, layer.id) !== undefined);
+}
+
+// The dataset a recorded plot draws from now: its layer's data, above the
+// final-item filter and every dataset the plot derived for itself. A filter on
+// the source, or a revision of it, is therefore what a rebuild starts from.
+export function plotSource(program, owner, record = plotRecord(program, owner)) {
+  const seen = new Set();
+  let remaining = record?.depth ?? 0;
+  let id = findLayer(program, owner)?.data;
+  while (typeof id === "string" && !seen.has(id)) {
+    const dataset = findDataset(program, id);
+    if (dataset === undefined) return undefined;
+    const filter = dataset.transform?.[0]?.type === "markFilter";
+    if (!filter && remaining === 0) return id;
+    if (!filter) remaining -= 1;
+    seen.add(id);
+    id = dataset.source;
+  }
+  return undefined;
+}
+
+export function positionScales(layer) {
+  return POSITION_ENCODING_CHANNELS.map(channel => layer?.encoding?.[channel]?.scale).filter(Boolean);
+}

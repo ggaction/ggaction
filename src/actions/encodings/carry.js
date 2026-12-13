@@ -1,5 +1,6 @@
 import { APPEARANCE_MARK_TYPES, POSITION_ENCODING_CHANNELS } from "../../core/vocabulary.js";
-import { annotateError } from "../../core/diagnostics.js";
+import { getErrorDetails } from "../../core/diagnostics.js";
+import { authoredStateNotKept } from "../../core/authoredState.js";
 import { findDataset } from "../../selectors/datasets.js";
 import { findLayer } from "../../selectors/layers.js";
 import { findSemanticScale } from "../../selectors/scales.js";
@@ -45,10 +46,16 @@ function scaleRequest(program, id, definition) {
   return Object.fromEntries(Object.entries(definition).filter(([, value]) => value !== "auto"));
 }
 
+// A stored binding back in the words its encoder accepts: a scale by id (or as
+// declared), and a constant under `value` (layers keep it as `datum`).
 function encodingRequest(program, stored, scales) {
   if (stored === null || typeof stored !== "object" || Array.isArray(stored)) return stored;
-  const { scale, ...rest } = stored;
-  return typeof scale === "string" ? { ...rest, scale: scaleRequest(program, scale, scales[scale]) } : stored;
+  const { scale, datum, ...rest } = stored;
+  return {
+    ...rest,
+    ...(Object.hasOwn(stored, "datum") ? { value: datum } : {}),
+    ...(typeof scale === "string" ? { scale: scaleRequest(program, scale, scales[scale]) } : {})
+  };
 }
 
 function conditionalRequest(program, definition, scales) {
@@ -68,12 +75,12 @@ function supports(layer, channel) {
 
 function notKept(operation, id, channel, kind, error) {
   const method = CHANNEL_METHODS[channel];
-  return annotateError(new Error(
-    `${operation} cannot keep the ${channel} ${kind} of "${id}": ${error.message} ` +
-    `Bind it to a field of the revised plot with ${method}({ target: "${id}", field }) or release it with ` +
-    `removeEncoding({ target: "${id}", channel: "${channel}" }) before this edit.`,
-    { cause: error }
-  ), { code: "incompatible-resource", reason: "encoding-not-kept", use: "removeEncoding", target: id, channel });
+  return authoredStateNotKept(operation, {
+    what: `the ${channel} ${kind} of "${id}"`, cause: error, target: id, channel,
+    guidance: `Bind it to a field of the revised plot with ${method}({ target: "${id}", field }) or release it with ` +
+      `removeEncoding({ target: "${id}", channel: "${channel}" }) before this edit.`,
+    reason: "encoding-not-kept", use: "removeEncoding"
+  });
 }
 
 // The field an encoding reads must still be a column of the rebuilt mark's
@@ -83,6 +90,26 @@ function assertFieldAvailable(program, layer, stored) {
   const rows = findDataset(program, layer.data)?.values;
   if (!Array.isArray(rows) || rows.length === 0 || rows.some(row => Object.hasOwn(row, stored.field))) return;
   throw new Error(`Field "${stored.field}" is not in the data the revised plot draws.`);
+}
+
+// A stored encoding holds what its encoder resolved beside what it was asked
+// (a field's type, say). An encoder that does not take a resolved property as
+// an option resolves it again, so the request is made without that property.
+function replay(program, method, request) {
+  let args = request;
+  for (let attempts = Object.keys(request).length; attempts > 0; attempts -= 1) {
+    try {
+      return program[method](args);
+    } catch (error) {
+      const details = getErrorDetails(error);
+      const key = details?.code === "invalid-option" ? details.optionPath : undefined;
+      if (typeof key !== "string" || ["target", "field", "value"].includes(key) || !Object.hasOwn(args, key)) throw error;
+      const { [key]: _resolved, ...rest } = args;
+      void _resolved;
+      args = rest;
+    }
+  }
+  return program[method](args);
 }
 
 function decide({ captured, rebuilt, baseline, revised, channel }) {
@@ -117,7 +144,7 @@ export function restoreLayerEncodings(program, layers, operation, { part, revise
       if (layer === undefined) break;
       const rebuilt = authorable(layer[part])[channel];
       if (same(before[channel], rebuilt)) continue;
-      const base = baselineLayer(captured.id);
+      const base = baselineLayer(captured.madeId ?? captured.id);
       const verdict = decide({
         captured: before[channel], rebuilt, revised, channel,
         baseline: base === undefined ? undefined : { value: authorable(base.layer?.[part])[channel] }
@@ -134,13 +161,19 @@ export function restoreLayerEncodings(program, layers, operation, { part, revise
       const kind = part === "encoding" ? "encoding" : "conditional encoding";
       try {
         if (part === "encoding") assertFieldAvailable(next, layer, before[channel]);
-        next = next[method]({
+      } catch (error) {
+        throw notKept(operation, captured.id, channel, kind, error);
+      }
+      try {
+        next = replay(next, method, {
           target: captured.id,
           ...(part === "encoding"
             ? encodingRequest(next, before[channel], captured.bindings.scales)
             : conditionalRequest(next, before[channel], captured.bindings.scales))
         });
       } catch (error) {
+        // A mark of another type that refuses the channel has no place for it.
+        if (captured.markType !== layer.mark?.type) continue;
         throw notKept(operation, captured.id, channel, kind, error);
       }
     }

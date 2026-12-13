@@ -27,6 +27,7 @@ function operation(name) {
     name === "layoutLabels" ||
     name === "layoutSeries" ||
     name === "switchCategoryMark" ||
+    name === "switchMark" ||
     name === "orderCategories" ||
     name === "replaceCompositionChild" ||
     name === "replaceImageResource" ||

@@ -4,7 +4,7 @@
   "sourceStatus": "checked-out-repository-documentation",
   "provenance": {
     "status": "development",
-    "contractId": "sha256:b90947192e57de6d79021f34f168cbb8adabdbc05cdf711aeca9c7268bb46f98",
+    "contractId": "sha256:ddcef321bfbd0a11f0e7ebe7ba01a2ac5a4e2a9643c3b438073f94841b17f189",
     "sourceCommit": null,
     "baseline": {
       "tag": "v0.0.13",
@@ -61,14 +61,15 @@
         "editing-a-chart",
         "what-an-appended-call-can-rely-on",
         "one-request-one-line",
+        "revise-or-redraw-any-plot",
         "a-session-of-appended-requests",
         "name-a-target-when-the-chart-has-several-marks",
         "faceted-charts",
         "layout-on-a-fixed-canvas",
         "when-a-call-is-rejected"
       ],
-      "bytes": 8362,
-      "sha256": "e5624358cb98241446d142a5cc7a0291cce2787b610a9792123c101c12809a98"
+      "bytes": 11177,
+      "sha256": "37c8559c9adf53e9b67852c2e19da71caf7f8a1fa3a0047bed4806f70d85ce3e"
     },
     {
       "order": 4,
@@ -103,8 +104,8 @@
         "terminal-limitations-and-open-decisions",
         "compact-knowledge-route"
       ],
-      "bytes": 6633,
-      "sha256": "f543cf4515ea8aac99f9ceeddc80e1a2d60e9bfb9caaade43c5c33dc5544e9da"
+      "bytes": 7008,
+      "sha256": "f6a9a78781e54b711245b1070bc9121365be0332ca9cf4dca9155ec55724a902"
     },
     {
       "order": 6,
@@ -871,8 +872,8 @@
         "keep-the-outer-canvas-fixed",
         "related"
       ],
-      "bytes": 8605,
-      "sha256": "cea3f6df9db65193b4756dede0a1314a9470704ae365f0edaa3ed0c28566a158"
+      "bytes": 9133,
+      "sha256": "f19c1300f460545dce878bc0ca780a48457a52fe5f552f75e1f55027f0b163b4"
     },
     {
       "order": 54,
@@ -2230,8 +2231,8 @@
         "action-reference",
         "exact-action-lookup"
       ],
-      "bytes": 40420,
-      "sha256": "1c13477b7456220887ac1483533a3c576629af21f02fd254ac0dbc420df358a3"
+      "bytes": 40600,
+      "sha256": "76e35dc5892836bd0ff3be6cacf63a71a37468a1b99c37c9842ebf55e8213f29"
     },
     {
       "order": 128,
@@ -2332,6 +2333,8 @@
         "createraincloudplot",
         "editraincloudplot",
         "switchcategorymark",
+        "editplot",
+        "switchmark",
         "createbarplot",
         "createhistogram",
         "createheatmap",
@@ -2388,8 +2391,8 @@
         "removemarkvisibility",
         "related"
       ],
-      "bytes": 277196,
-      "sha256": "1c6033a96165ff02cceb228a159d4e902f06b3d374d41b327d92f4a64ab0a27c"
+      "bytes": 280595,
+      "sha256": "fba684cbe3e522d5a2f39da53dc261f0c6ecf97363a98f51bec91bff34031fbe"
     },
     {
       "order": 129,
@@ -2752,8 +2755,8 @@
         "rendering-functions",
         "internal-trace-operations"
       ],
-      "bytes": 106844,
-      "sha256": "1f721f07103cb20517ea8ab11a5a7203789623a2bbedea1c1fdb31a3f08b1a99"
+      "bytes": 107816,
+      "sha256": "f0167000ffc74959204a1e0627fe386ca7e7e4625cf8cd19c35c45534b4740c3"
     },
     {
       "order": 136,
@@ -3136,6 +3139,7 @@
         "type-editparameteroptions",
         "type-editpartitionplotoptions",
         "type-editpivotdataoptions",
+        "type-editplotoptions",
         "type-editpolaraxisoptions",
         "type-editpolargridoptions",
         "type-editprojectionoptions",
@@ -3451,6 +3455,7 @@
         "type-pivotcolumn",
         "type-pivotdataoptions",
         "type-pivotnumericoperation",
+        "type-plotkind",
         "type-pointfacadepositionchannel",
         "type-pointpackingmaxoffset",
         "type-pointpolygonshape",
@@ -3620,6 +3625,7 @@
         "type-summaryaggregateoptions",
         "type-summarydataoptions",
         "type-switchcategorymarkoptions",
+        "type-switchmarkoptions",
         "type-tablebandpaint",
         "type-tablecellpaint",
         "type-tablecolumn",
@@ -3697,8 +3703,8 @@
         "type-zerosupportingpositionscaletype",
         "related"
       ],
-      "bytes": 520627,
-      "sha256": "a1c8cabf6c4e9fca7f3b7d16698fc22ff904664c3254f0eb2c61d7c39f3e24b4"
+      "bytes": 522026,
+      "sha256": "5f3ceb0b48689eb1c795b019a0085003d660ac19c77bf831c33ce8968e51240f"
     },
     {
       "order": 137,
@@ -4081,7 +4087,7 @@
         "migration-from-v0013"
       ],
       "bytes": 5590,
-      "sha256": "d644ef0b094ac99d36cad553208b01faf1eb228c91d5189941c0b3993b608688"
+      "sha256": "2ea0775fe6d5f08d36b6f0277fc6863078e1819d79f287e7658806a75f2bd9d8"
     },
     {
       "order": 160,

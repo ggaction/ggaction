@@ -251,6 +251,7 @@ Use document search with `Ctrl+K`, or filter the alphabetical list by action nam
 | [`editParameter`](../../../reference/actions/charts-data/#editparameter) | H3 | user-facing | core |
 | [`editPartitionPlot`](../../../reference/actions/charts-data/#editpartitionplot) | H1, H3 | user-facing | charts |
 | [`editPivotData`](../../../reference/actions/statistics/#editpivotdata) | H1, H3 | user-facing | statistics |
+| [`editPlot`](../../../reference/actions/charts-data/#editplot) | H3 | user-facing | charts |
 | [`editPointMark`](../../../reference/actions/marks/#editpointmark) | H3 | user-facing | marks |
 | [`editProjection`](../../../reference/actions/charts-data/#editprojection) | H3 | user-facing | core |
 | [`editPyramidPlot`](../../../reference/actions/marks/#editpyramidplot) | H3 | user-facing | marks |
@@ -401,3 +402,4 @@ Use document search with `Ctrl+K`, or filter the alphabetical list by action nam
 | [`selectMarks`](../../../reference/actions/advanced/#selectmarks) | H3 | advanced | mark-selection |
 | [`setMarkVisibility`](../../../reference/actions/advanced/#setmarkvisibility) | H3 | advanced | mark-selection |
 | [`switchCategoryMark`](../../../reference/actions/charts-data/#switchcategorymark) | H3 | user-facing | charts |
+| [`switchMark`](../../../reference/actions/charts-data/#switchmark) | H3 | user-facing | charts |

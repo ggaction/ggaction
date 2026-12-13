@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "source": "generated lifecycle smoke corpus plus selection lifecycle",
-  "actionCount": 381,
+  "actionCount": 383,
   "relationships": [
     {
       "name": "createCanvas",
@@ -553,7 +553,10 @@
         "editYAxisLine",
         "editYAxisTicks",
         "editYAxisLabels",
-        "editYAxisTitle"
+        "editYAxisTitle",
+        "removeXAxis",
+        "removeYAxis",
+        "removeGrid"
       ]
     },
     {
@@ -1891,7 +1894,9 @@
         "encodeX",
         "encodeY",
         "encodeX2",
-        "createPointMark"
+        "createPointMark",
+        "encodeY2",
+        "createGuides"
       ]
     },
     {
@@ -2043,6 +2048,24 @@
         "createDotPlot",
         "createScatterPlot",
         "orderCategories"
+      ]
+    },
+    {
+      "name": "editPlot",
+      "wraps": [
+        "removeMark",
+        "removeScale",
+        "createDotPlot",
+        "createBarPlot"
+      ]
+    },
+    {
+      "name": "switchMark",
+      "wraps": [
+        "removeMark",
+        "removeScale",
+        "createBarPlot",
+        "createLollipopPlot"
       ]
     },
     {

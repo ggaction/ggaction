@@ -430,6 +430,11 @@
       "category mark",
       "switch between bars and points"
     ],
+    "Plot": [
+      "plot",
+      "change the statistic, field, series or orientation of a chart",
+      "revise how a chart was created"
+    ],
     "Categories": [
       "category order",
       "ordinal sorting"
@@ -1561,6 +1566,12 @@
     },
     "switchCategoryMark": {
       "to": "point"
+    },
+    "editPlot": {
+      "orientation": "horizontal"
+    },
+    "switchMark": {
+      "to": "line"
     },
     "orderCategories": {
       "channel": "x",

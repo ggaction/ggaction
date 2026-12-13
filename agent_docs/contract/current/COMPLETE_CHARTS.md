@@ -54,8 +54,8 @@ Cartesian point/line/area/tick/Rule style objects that forward ordinary mark app
 
 ## Authored state through owner rebuilds
 
-Owner를 지우고 수정된 옵션으로 다시 만드는 편집기(`editEndpointPlot`, `editECDFPlot`, `editRaincloudPlot`,
-`switchCategoryMark`)는 생성 이후에 선언된 결정을 새 owner에게 그대로 넘긴다. 앞선 호출을 다시 쓰지 않고 뒤에
+Owner를 지우고 수정된 옵션으로 다시 만드는 편집기(`editPlot`, `switchMark`, `editEndpointPlot`, `editECDFPlot`,
+`editRaincloudPlot`, `switchCategoryMark`)는 생성 이후에 선언된 결정을 새 owner에게 그대로 넘긴다. 앞선 호출을 다시 쓰지 않고 뒤에
 붙이는 편집만으로 차트를 고칠 수 있게 하는 규칙이며, `src/actions/marks/ownerIntent.js`가 한 곳에서 소유한다.
 
 - 이월 대상: 범주 순서(`orderCategories`), mark의 상수 모양, position이 아닌 모든 channel의 field·조건부
@@ -90,12 +90,106 @@ Owner를 지우고 수정된 옵션으로 다시 만드는 편집기(`editEndpoi
   이월된 값보다 우선한다.
 - 지킬 수 없는 결정: 수정된 plot이 더는 표현할 수 없는 결정(예: 사라진 field를 고르는 강조)은 조용히 버리지 않는다.
   편집 전체를 거부하고, 그 결정을 고치거나 해제하는 action 이름을 오류에 싣는다. 입력 program은 불변이다.
+  거부는 결정의 종류와 무관하게 한 함수(`src/core/authoredState.js`)가 만든다. 메시지는
+  `<operation> cannot keep <what>: <why> <guidance>`, details는 `{ code, reason, use, target }`이고 `reason`은
+  `encoding-not-kept`, `mark-filter-not-kept`, `category-order-not-kept`, `labels-not-kept`, `selection-not-kept`,
+  `overlay-not-kept`, `statistic-not-kept` 중 하나, `use`는 그 결정을 해제하거나 다시 말하는 action이다.
 - 해제한 결정(`removeCategoryOrder`, `removeMarkFilter` 등)은 이후 편집에서 되살아나지 않는다.
 - Field가 사라진 encoding: 재구성된 data에 그 field가 없으면 편집을 거부한다. 오류 details는
   `{ reason: "encoding-not-kept", use: "removeEncoding", target, channel }`이고 메시지는 다시 묶는 `encode*`
   호출과 `removeEncoding({ target, channel })`을 함께 싣는다.
 - Evidence: `test/unit/actions/charts/authored-state-through-rebuilds.test.js`,
   `test/unit/actions/charts/field-encodings-through-rebuilds.test.js`.
+
+## Plot record
+
+모든 complete-plot 생성 action(`create…Plot`, `createHistogram`, `createHeatmap`,
+`createParallelCoordinates`; 다른 plot을 배치하는 `createLayerPlot`·`createAdjacentPlot` 제외)은 자신이 만든 owner에
+생성 요청을 남긴다. 저장 위치는 `materializationConfigs.plots[owner]`이고 mark config와 분리된다.
+
+- 내용: `{ action, options, depth, scales, graphics?, roles?, summaryId?, reencoded? }`. `options`는 호출 인자이며
+  `id`는 요청 id(주어진 id, 없으면 생성된 layer id들의 공통 접두)다. `depth`는 생성 action이 source와 mark 사이에 만든
+  파생 dataset 수, `scales`는 생성 action이 만든 scale, `graphics`는 Canvas에 직접 그린 자신의 graphic이다.
+- 등록은 이름 규칙으로 한다. action별 목록은 없다(`src/actions/charts/plotRecord.js`).
+- 부품: 다른 complete-plot action을 내부에서 부른 경우(Raincloud의 box summary) 부품의 record는 남기지 않는다.
+- 요청의 갱신: 같은 이름의 편집기(`editBoxPlot`↔`createBoxPlot`, `editDensity`↔`createDensityPlot`)와
+  `editEndpointPlot`의 top-level 호출은 인자를 record의 options에 병합한다. top-level `encodeX`/`encodeY`는 생성
+  action이 position을 `x`/`y`로 받는 plot이면 그 option을 갱신하고, 아니면 `reencoded`로 표시해 이후에는 mark의
+  encoding에서 role을 읽는다. position 없이 만든 plot을 encoder가 완성하며 생긴 파생 dataset·scale은 record에 더한다.
+- `removeMark`는 record와 함께 `depth`개의 자기 파생 dataset, `summaryId`, `graphics`를 지운다.
+- 영속화: record는 `serializeProgram`/`deserializeProgram` 왕복에서 그대로 유지된다.
+- Evidence: `test/unit/actions/charts/plot-revision.test.js`.
+
+## `editPlot`
+
+`editPlot({ target?, orientation?, ...생성 action의 option })`
+
+- 어떤 plot이든 생성 action의 option을 다시 말해 고친다. plot을 record의 요청에 변경을 병합한 요청으로 다시 만들고,
+  [Authored state through owner rebuilds](#authored-state-through-owner-rebuilds)의 규칙으로 생성 이후의 결정을 넘긴다.
+- 병합은 한 단계다. object option은 변경이 말하지 않은 key를 유지하고, field를 문자열로 쓴 option에 `field` 없는
+  object를 주면 그 field를 유지한다(`editPlot({ y: { aggregate: "mean" } })`). `undefined`는 option을 철회한다.
+- `target` 생략 시 chart의 유일한 plot, 여럿이면 current mark가 속한 plot. plot에 붙은 것(overlay, reference line,
+  label)은 후보가 아니다. 모호하면 `ambiguous-resource`와 후보를 낸다.
+- `orientation: "vertical" | "horizontal"`은 방향이 둘인 모든 종류에서 같은 뜻이다(값이 뻗는 축). 생성 action이 이
+  단어를 받는 종류에는 그대로 전달하고, position을 `x`/`y`로 받는 종류는 두 option을 맞바꾼다. 한 축만 쓰는 종류
+  (histogram, density, ECDF), 극좌표 종류, heatmap은 `reason: "single-orientation"`으로 거부한다.
+- 저자의 것과 요청이 만든 것의 구분은 baseline(수정 전 요청으로 다시 만든 결과) 비교다. mark 상수 모양, encoding,
+  scale 설정(domain은 같은 field일 때만), 축·격자·범례, 자기 파생 dataset의 통계 설정, 그림 순서(형제 사이 위치와
+  Canvas 위 자기 graphic의 위치) 모두 같은 기준을 쓴다. 저자가 지운 격자·범례·축은 다시 생기지 않고, guides 없이
+  만든 plot에 저자가 더한 축은 다시 그린다.
+- plot을 따라가는 overlay는 재구성 동안 내려졌다가 같은 binding과 모양으로 다시 올라간다.
+- 거부: 빈 편집, `id` 변경, 알 수 없는 target. 생성 action이 요청을 거부하면 그 오류가 그대로 나온다.
+- encoder로 조립한 mark(record 없음)는 mark type의 생성 action 요청으로 읽어 같은 방식으로 다시 만든다.
+
+### Formal values — `editPlot`
+
+- Implemented: `editPlot(options: EditPlotOptions): ChartProgram`.
+- Optional: `target`, `orientation`("vertical" | "horizontal"), 그리고 plot을 만든 생성 action의 모든 option.
+  변경이 하나도 없으면 거부한다.
+- Planned (NOT IMPLEMENTED): —
+- Proposed (NOT IMPLEMENTED): 조립한 mark의 series를 여러 channel에서 동시에 읽는 요청.
+
+### Value coverage — `editPlot`
+
+- ✅ Covered: 15개 종류에서 자기 요청 재진술이 항등, action corpus 전체의 recorded plot 항등, option 수정(field,
+  statistic, series, style, guide), 방향 전환과 복귀, 저자 상태(fill, 축 제목, scale domain, 범주 순서, 지운 격자,
+  더한 축) 유지, 다른 편집기·encoder를 거친 뒤의 수정, 그림 순서, overlay 동행, 영속화 왕복, atomic rejection.
+- Evidence: `test/unit/actions/charts/plot-revision.test.js`.
+
+## `switchMark`
+
+`switchMark({ target?, to, orientation?, ...새 종류 생성 action의 option })`
+
+- plot을 다른 종류로 다시 그린다. `to`는 `bar`, `line`, `area`, `point`, `dot`, `lollipop`, `pie`, `rose`,
+  `radialBar`, `histogram`, `density`, `ecdf`, `box`, `violin`, `gradient`, `strip`, `beeswarm`, `raincloud`,
+  `regression`, `heatmap`(별칭 `scatter`, `points`, `bars`, `lines`).
+- 종류 사이에 옮기는 것은 role이다: `along`(mark를 늘어놓는 변수), `value`(측정 field와 통계), `series`,
+  `orientation`. 각 종류는 자기 생성 action의 option으로 role을 읽고 쓰는 방법 하나만 선언한다
+  (`src/actions/charts/plotKinds.js`). 종류 쌍별 코드는 없다.
+- 통계를 직접 받지 않는 종류(area, point, heatmap)로 갈 때는 같은 통계의 summary dataset을 만들어 그린다. 그 dataset은
+  plot의 것이며 되돌아갈 때 지워지고 통계는 role에 남는다.
+- 새 종류에 필요한 role이 없으면 `reason: "role-missing"`, `role`, `optionPath`, 맞는 field `candidates`와 함께
+  거부하고 같은 호출에 줄 option을 메시지에 싣는다. 조각이 전체를 이루는 종류(pie, rose, radialBar)는 합·개수만
+  받는다(`reason: "not-a-total"`).
+- 생성 이후의 결정은 `editPlot`과 같은 규칙으로 넘어간다. 축·격자·scale 설정은 role을 따라가므로 방향이 다른 종류로
+  가도 같은 변수에 남는다. 새 종류가 표현할 수 없는 encoding은 해제된다.
+- `switchCategoryMark`는 summary를 유지하는 bar↔point 전환으로 남는다.
+
+### Formal values — `switchMark`
+
+- Implemented: `switchMark(options: SwitchMarkOptions): ChartProgram`.
+- Required: `to`(`PlotKind`); optional: `target`, `orientation`, 새 종류 생성 action의 모든 option.
+- Planned (NOT IMPLEMENTED): —
+- Proposed (NOT IMPLEMENTED): item이 series인 종류로 갈 때 item 단위 mark filter를 series filter로 옮기기.
+
+### Value coverage — `switchMark`
+
+- ✅ Covered: 범주 종류 12개 사이의 모든 전환과 복귀(부모 불변), field·통계·값 유지, 20개 종류 × 23개 출발
+  차트 행렬(313개 전환과 복귀, 127개는 role 경계로 거부), role-missing/not-a-total/알 수 없는 `to` 진단, 저자 상태
+  유지, 두 plot이 축을 공유할 때의 targeted/untargeted 전환, 제거 뒤 잔여물 없음.
+- ✅ Covered: item 단위 mark filter가 걸린 plot을 item이 series인 종류(line, area)로 바꾸는 요청은 item에 그 field가
+  하나로 정해지지 않으므로 `mark-filter-not-kept`와 `use: "removeMarkFilter"`로 거부한다.
+- Evidence: `test/unit/actions/charts/plot-revision.test.js`.
 
 ## `editECDFPlot`
 
@@ -335,14 +429,14 @@ Default id는 `polarLinePlot`, lifecycle은 Aggregate create-only다.
 guides? })` 또는 `createRadarPlot({ id?, data?, coordinate?, wide, groupBy?, order?, color?, strokeDash?,
 line?, guides? })`. Default id는 `radarPlot`, lifecycle은 Aggregate create-only다.
 
-- Long form은 nominal/ordinal category와 quantitative value를 요구한다. Wide form은 최소 세 개의 명시적
+- Long form은 nominal/ordinal category와 quantitative value를 요구한다. Wide form은 최소 두 개의 명시적
   field를 `createFoldData`로 펼치며 기본 output은 `${id}Dimension`/`${id}Value`, dataset id는
   `${id}FoldData`다. 기본 `wide.summary:false`에서는 원본 wide row가 둘 이상이면 `groupBy`를
   반드시 지정하고 각 그룹에 한 원본 행만 허용한다. 명시적인 `wide.summary:"mean"|"median"`은
   `createSummaryData`로 그룹당 한 프로필을 만든다. `groupBy` 생략 시 전체를 한 프로필로 집계한다.
   Color/strokeDash는 독립된 표시 역할이며 summary에 보존된다. 같은 series 안에서 표시 값이 달라
   중복 profile이 생기는 경우 거부한다.
-- 모든 series는 같은 최소 세 category를 정확히 한 번씩 가져야 한다. `order`는 전체 category 또는 wide
+- 모든 series는 같은 최소 두 category를 정확히 한 번씩 가져야 한다. `order`는 전체 category 또는 wide
   field를 빠짐·중복 없이 한 번씩 포함하며 theta scale domain이 된다. Missing dimension, duplicate
   series/category와 nonfinite value는 전체 facade를 거부한다.
 - Value는 기본적으로 원래 단위를 유지한다. `wide.normalize:"minmax"`를 명시하면 summary 후

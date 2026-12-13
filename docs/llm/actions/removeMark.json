@@ -37,7 +37,10 @@
     "editYAxisLine",
     "editYAxisTicks",
     "editYAxisLabels",
-    "editYAxisTitle"
+    "editYAxisTitle",
+    "removeXAxis",
+    "removeYAxis",
+    "removeGrid"
   ],
   "editableVia": [],
   "supports": {

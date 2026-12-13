@@ -5133,7 +5133,7 @@ export interface RadarWideOptions {
   summary?: false | "mean" | "median";
   /** Explicit min-max normalization of each selected dimension across the resulting profiles. Constant dimensions map to zero. */
   normalize?: false | "minmax";
-  fields: readonly [string, string, string, ...string[]];
+  fields: readonly [string, string, ...string[]];
   as?: { key?: string; value?: string };
 }
 export type CreateRadarPlotOptions = {
@@ -5142,7 +5142,6 @@ export type CreateRadarPlotOptions = {
   coordinate?: string;
   groupBy?: string | readonly [string, ...string[]];
   order?: readonly [
-    RadarCategoryValue,
     RadarCategoryValue,
     RadarCategoryValue,
     ...RadarCategoryValue[]
@@ -5465,6 +5464,29 @@ export type SwitchCategoryMarkOptions = {
   | { to: "point"; radius?: number }
   | { to: "bar"; radius?: never }
 );
+/** The kinds a plot can be redrawn as. `scatter`, `points`, `bars` and `lines` are accepted spellings. */
+export type PlotKind =
+  | "bar" | "line" | "area" | "point" | "dot" | "lollipop" | "pie" | "rose" | "radialBar"
+  | "histogram" | "density" | "ecdf" | "box" | "violin" | "gradient" | "strip" | "beeswarm"
+  | "raincloud" | "regression" | "heatmap"
+  | "scatter" | "points" | "bars" | "lines";
+/**
+ * Any option of the create action that made the plot, restated. An object
+ * option keeps the keys the change does not name; `undefined` withdraws an
+ * option. `orientation` turns any plot that has two.
+ */
+export type EditPlotOptions = {
+  target?: string;
+  orientation?: "vertical" | "horizontal";
+  [option: string]: unknown;
+};
+/** `to` and any option of the new kind's create action, given in the same call. */
+export type SwitchMarkOptions = {
+  target?: string;
+  to: PlotKind;
+  orientation?: "vertical" | "horizontal";
+  [option: string]: unknown;
+};
 export type CreateBarPlotOptions = {
   /** Forward the native mark missing-value policy. */
   missing?: "error" | "skip";
@@ -7350,6 +7372,8 @@ export class ChartProgram {
   editRaincloudPlot(options: TargetedOptions<EditRaincloudPlotOptions>): ChartProgram;
   createAreaPlot(options: TargetedOptions<CreateAreaPlotOptions>): ChartProgram;
   switchCategoryMark(options: TargetedOptions<SwitchCategoryMarkOptions>): ChartProgram;
+  editPlot(options: TargetedOptions<EditPlotOptions>): ChartProgram;
+  switchMark(options: TargetedOptions<SwitchMarkOptions>): ChartProgram;
   createBarPlot(options: TargetedOptions<CreateBarPlotOptions>): ChartProgram;
   createHistogram(options: TargetedOptions<CreateHistogramOptions>): ChartProgram;
   createPiePlot(options: TargetedOptions<CreatePiePlotOptions>): ChartProgram;
