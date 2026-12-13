@@ -26,7 +26,7 @@ test("completes the shortest density with one ungrouped baseline profile and no 
 
 const invalid = [
   {}, { field: "" }, { field: "missing" }, { field: "value", source: "source" },
-  { field: "value", placement: { type: "baseline" } }, { field: "value", x: "value" },
+  { field: "value", placement: { type: "baseline" } }, { field: "value", x: "group" },
   { field: "value", groupBy: [] }, { field: "value", groupBy: "missing" },
   // A colour field with no grouping is not here: it names the series (mark-label-defaults.test.js).
   { field: "value", color: false },

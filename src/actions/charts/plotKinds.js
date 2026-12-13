@@ -168,16 +168,17 @@ const BY_GROUP = field => ({ groupBy: field });
 const BY_GROUP_AND_COLOR = field => ({ groupBy: field, color: field });
 
 // `needs.along`: "category" a discrete variable, "any" a variable of any type.
-// `aggregates: false`: the action draws one mark per row, so an aggregated
-// value is summarized into its own dataset first.
+// `aggregates: false`: the action draws one mark per row and takes no summary,
+// so an aggregated value is summarized into its own dataset first. An action
+// that takes `{ field, aggregate }` (an area, a heatmap) summarizes itself.
 // `axes`: where the roles sit; "field" kinds measure along x and count on y.
 export const PLOT_KINDS = Object.freeze({
   bar: { action: "createBarPlot", spelling: "positions", mark: "bar", needs: CATEGORY, read: readPositions, write: writePositions(),
     split: BY_COLOR },
   line: { action: "createLinePlot", spelling: "positions", mark: "line", needs: POSITIONS, read: readPositions, write: writePositions(),
     split: BY_COLOR },
-  area: { action: "createAreaPlot", spelling: "positions", mark: "area", needs: POSITIONS, aggregates: false, read: readPositions,
-    write: roles => ({ ...placed(roles, position(roles.along), roles.value.field),
+  area: { action: "createAreaPlot", spelling: "positions", mark: "area", needs: POSITIONS, read: readPositions,
+    write: roles => ({ ...placed(roles, position(roles.along), measured(roles.value)),
       ...(roles.orientation === "horizontal" ? { valueChannel: "x" } : {}),
       ...(roles.series === undefined ? {} : { groupBy: roles.series.field, color: roles.series.field }) }),
     split: BY_GROUP_AND_COLOR },
@@ -215,7 +216,6 @@ export const PLOT_KINDS = Object.freeze({
   regression: { action: "createRegressionPlot", spelling: "positions", needs: CONTINUOUS, aggregates: "ignored", read: readPositions,
     write: writePositions({ aggregates: false }), split: BY_COLOR },
   heatmap: { action: "createHeatmap", spelling: "grid", mark: "rect", needs: { along: "category", value: true, series: true },
-    aggregates: false,
     read: (options, context) => {
       const x = typed(options.x, context);
       const y = typed(options.y, context);
@@ -225,7 +225,8 @@ export const PLOT_KINDS = Object.freeze({
         ...(color === undefined ? {} : { value: measure(color) }), orientation: "vertical" };
     },
     write: roles => ({ x: roles.along.field, y: roles.series.field,
-      color: { field: roles.value.field, fieldType: "quantitative" } }) }
+      color: { field: roles.value.field, fieldType: "quantitative",
+        ...(roles.value.aggregate === undefined ? {} : { aggregate: roles.value.aggregate }) } }) }
 });
 
 // `spelling` says how a kind's create action names its roles: "positions" by

@@ -1,0 +1,748 @@
+import { registerActionArgumentReader } from "../../core/action.js";
+import { annotateError } from "../../core/diagnostics.js";
+import { isPlainObject } from "../../core/immutable.js";
+import { inferFieldTypeOfValues } from "../../grammar/scales/fields.js";
+import { findDataset } from "../../selectors/datasets.js";
+import { carryPositionScaleBindings } from "../encodings/position/scope.js";
+import { PLOT_KINDS, SHARED_WORDS, plotKindOfAction } from "./plotKinds.js";
+import { isPlotCreator } from "./plotRecord.js";
+import { liftMeasure } from "./shared.js";
+
+// One vocabulary for the roles of every complete-plot action.
+//
+// A plot answers the same few questions whatever its marks are, and every
+// create action takes them in the same words and shapes:
+//
+//   category     the discrete field the marks stand on, or that names them
+//   value        the measured field: "field", { field }, or { field, aggregate }
+//   aggregate    the summary taken per category; `summary` is the same word
+//   color        the field that separates the marks into series
+//                (`groupBy` and `split` name the same role)
+//   x, y         a position, on a Cartesian kind
+//   theta, radius a position, on a polar kind
+//   orientation  "vertical" (the category runs along x, the value up y) or
+//                "horizontal"; a kind measured along one field stands
+//                vertical when its field runs along x
+//   data         the dataset the plot reads
+//
+// A kind may spell a role in words of its own (a histogram's `field`, a
+// pyramid's `stage`, an area's `valueChannel`, a dumbbell's `start` and
+// `end`). Those stay its words; the shared word is read as the same option,
+// so a request means the same whichever words it is written in. A role a kind
+// does not have is refused by name (`reason: "no-such-role"`), with the roles
+// it has in `candidates` and, where one has it, the sibling action in `use`.
+//
+// One table, read before every create action runs (the action then sees only
+// its own words, and so does the record of the request it made) and by
+// `editPlot` when it restates a plot.
+
+export const ROLE_WORDS = Object.freeze([
+  "category", "value", "aggregate", "summary", "color", "x", "y", "theta", "radius", "orientation", "data"
+]);
+const SERIES_WORDS = Object.freeze(["color", "groupBy", "split"]);
+const ORIENTATIONS = Object.freeze(["vertical", "horizontal"]);
+
+const POSITIONS = "positions"; // x and y
+const CATEGORY = "category";   // a category option beside a value option
+const FIELD = "field";         // one measured field
+const GRID = "grid";           // two categories and a measured colour
+const POLAR = "polar";         // theta and radius
+const EDGE = "edge";           // one position drawn at a plot edge
+const NONE = "none";           // no category or value: dimensions, columns, a layout
+
+function kind(place, spec) {
+  return Object.freeze({ place, series: [], use: {}, refuse: {}, rename: {}, ...spec });
+}
+
+const CARTESIAN_POINTS = Object.freeze({ aggregate: "createDotPlot", theta: "createPolarScatterPlot",
+  radius: "createPolarScatterPlot" });
+const DISTRIBUTION = "it draws the distribution of its values";
+const NO_LAYOUT_DATA = Object.freeze({ data: { why: "it draws a layout resource, named with layout" } });
+
+// `own`: the shared words the action takes itself. `series`: its own words for
+// the series, first preferred. `summary`: where an aggregate goes: "channel"
+// (inside the measured position), "data" (the action summarizes its rows
+// first), "center" (an interval's centre), or the name of its own option.
+// `names`: its own options that take a field name only (`{ field }` is read
+// as the name).
+// `orient`: how it is turned: "positions" (the category and the value trade
+// axes), "own" (its own orientation option), "numeric" (its own option for two
+// numeric positions), "edge", "single", or `{ word, vertical, horizontal }`.
+const TABLE = Object.freeze({
+  createBarPlot: kind(POSITIONS, { own: ["x", "y", "color", "data"], series: ["color"],
+    summary: "channel", orient: "numeric", use: { theta: "createRosePlot", radius: "createRosePlot" } }),
+  createLinePlot: kind(POSITIONS, { own: ["x", "y", "color", "data"], series: ["color", "groupBy"],
+    summary: "channel", orient: "positions", use: { theta: "createPolarLinePlot", radius: "createPolarLinePlot" } }),
+  createAreaPlot: kind(POSITIONS, { own: ["x", "y", "color", "data"], series: ["color", "groupBy"], summary: "data",
+    orient: { word: "valueChannel", vertical: "y", horizontal: "x" } }),
+  createScatterPlot: kind(POSITIONS, { own: ["x", "y", "color", "data"], series: ["color"], orient: "positions",
+    use: CARTESIAN_POINTS }),
+  createTextPlot: kind(POSITIONS, { own: ["x", "y", "color", "data"], series: ["color"], orient: "positions" }),
+  createStripPlot: kind(POSITIONS, { own: ["x", "y", "color", "data"], series: ["color"], orient: "positions",
+    use: CARTESIAN_POINTS }),
+  createBeeswarmPlot: kind(POSITIONS, { own: ["x", "y", "color", "data"], series: ["color"], orient: "positions",
+    use: CARTESIAN_POINTS }),
+  // A box plot's own `summary` is the box it draws, not a summary per category.
+  createBoxPlot: kind(POSITIONS, { summaryWhy: DISTRIBUTION, own: ["x", "y", "color", "data", "summary"], series: ["color"], orient: "positions",
+    use: CARTESIAN_POINTS }),
+  createViolinPlot: kind(POSITIONS, { summaryWhy: DISTRIBUTION, own: ["x", "y", "color", "data"], series: ["color", "split"], orient: "positions",
+    use: CARTESIAN_POINTS }),
+  createGradientPlot: kind(POSITIONS, { summaryWhy: DISTRIBUTION, own: ["x", "y", "color", "data"], series: ["color"], orient: "positions",
+    use: CARTESIAN_POINTS }),
+  createIntervalPlot: kind(POSITIONS, { own: ["x", "y", "color", "data"], series: ["color", "groupBy"],
+    summary: "center", orient: "positions" }),
+  createRegressionPlot: kind(POSITIONS, { own: ["x", "y", "color", "data"], series: ["color", "groupBy"], along: "continuous",
+    orient: "positions", use: { ...CARTESIAN_POINTS, category: "createStripPlot" } }),
+  createHorizonPlot: kind(POSITIONS, { own: ["x", "y", "data"], series: ["groupBy"], along: "continuous", orient: "single",
+    use: { aggregate: "createLinePlot", category: "createLinePlot" },
+    refuse: { color: { why: "its colours show how far each value reaches; its series are named with groupBy" } } }),
+  createTrailPlot: kind(POSITIONS, { own: ["x", "y", "theta", "radius", "color", "data"], series: ["color", "groupBy"],
+    orient: "single", use: { aggregate: "createLinePlot" } }),
+  createOHLCPlot: kind(CATEGORY, { own: ["x", "color", "data"], rename: { category: "x" }, orient: "single",
+    refuse: { value: { why: "its values are low, high, open and close" }, y: { why: "its values are low, high, open and close" } } }),
+  createWaterfallPlot: kind(CATEGORY, { own: ["x", "value", "color", "data"], rename: { category: "x", y: "value" },
+    orient: "single", names: ["value"] }),
+  createDotPlot: kind(CATEGORY, { own: ["category", "value", "summary", "orientation", "color", "data"], series: ["color"],
+    summary: "summary", orient: "own", cartesian: "horizontal" }),
+  createLollipopPlot: kind(CATEGORY, { own: ["category", "value", "summary", "orientation", "color", "data"], series: ["color"],
+    summary: "summary", orient: "own", cartesian: "horizontal" }),
+  createDumbbellPlot: kind(CATEGORY, { own: ["category", "summary", "orientation", "data"], measures: ["start", "end"],
+    summary: "summary", orient: "own", cartesian: "horizontal",
+    use: { value: "createDotPlot", color: "createDotPlot" },
+    refuse: { value: { why: "it measures two fields, start and end" } } }),
+  // A raincloud's own `summary` is the box it draws.
+  createRaincloudPlot: kind(CATEGORY, { summaryWhy: DISTRIBUTION, own: ["category", "value", "orientation", "color", "data", "summary"], series: ["color"],
+    orient: "own", cartesian: "vertical", use: { aggregate: "createDotPlot" } }),
+  createPiePlot: kind(CATEGORY, { own: ["category", "value", "aggregate", "color", "data", "radius"], summary: "aggregate",
+    orient: "single", polar: { theta: "value" }, use: { x: "createBarPlot", y: "createBarPlot" } }),
+  createRosePlot: kind(CATEGORY, { own: ["category", "value", "aggregate", "color", "data"], summary: "aggregate",
+    orient: "single", polar: { theta: "category", radius: "value" }, use: { x: "createBarPlot", y: "createBarPlot" } }),
+  createRadialBarPlot: kind(CATEGORY, { own: ["category", "value", "aggregate", "color", "data"], summary: "aggregate",
+    orient: "single", polar: { theta: "category", radius: "value" }, use: { x: "createBarPlot", y: "createBarPlot" } }),
+  createRadarPlot: kind(CATEGORY, { own: ["category", "value", "color", "data"], series: ["color", "groupBy"],
+    summary: "data", orient: "single", polar: { theta: "category", radius: "value" },
+    use: { x: "createLinePlot", y: "createLinePlot" } }),
+  // A pyramid's own `orientation` says where its apex points.
+  createPyramidPlot: kind(CATEGORY, { own: ["value", "color", "data", "orientation"], series: ["color"],
+    rename: { category: "stage" }, orient: "own", names: ["stage", "value"] }),
+  // `orientation` and `y` are forwarded to the histogram's own orientation.
+  createHistogram: kind(FIELD, { summaryWhy: DISTRIBUTION, own: ["color", "data", "orientation"], series: ["color"],
+    rename: { value: "field", x: "field", category: "color" }, orient: "own", horizontal: { orientation: "horizontal" },
+    valueScale: "xScale", use: { aggregate: "createBarPlot" } }),
+  createDensityPlot: kind(FIELD, { summaryWhy: DISTRIBUTION, own: ["color", "data"], series: ["color", "groupBy"],
+    rename: { value: "field", x: "field", category: "groupBy" }, orient: { word: "densityChannel", vertical: "y", horizontal: "x" },
+    horizontal: { densityChannel: "x" }, valueScale: "valueScale", use: { aggregate: "createBarPlot" } }),
+  createECDFPlot: kind(FIELD, { summaryWhy: DISTRIBUTION, own: ["color", "data"], series: ["color", "groupBy"],
+    rename: { value: "field", x: "field", category: "groupBy" }, orient: "single", use: { aggregate: "createBarPlot" },
+    refuse: { y: { why: "it measures along x, and its y is the cumulative share" } } }),
+  createRugPlot: kind(EDGE, { summaryWhy: DISTRIBUTION, own: ["x", "y", "data"], orient: "edge", use: { aggregate: "createBarPlot" } }),
+  createHeatmap: kind(GRID, { own: ["x", "y", "color", "data"], rename: { category: "x", value: "color" }, summary: "data",
+    orient: "single" }),
+  createPolarScatterPlot: kind(POLAR, { own: ["theta", "radius", "color", "data"], series: ["color"],
+    rename: { category: "theta", value: "radius" }, orient: "single",
+    use: { x: "createScatterPlot", y: "createScatterPlot" } }),
+  createPolarLinePlot: kind(POLAR, { own: ["theta", "radius", "color", "data"], series: ["color", "groupBy"],
+    rename: { category: "theta", value: "radius" }, orient: "single",
+    use: { x: "createLinePlot", y: "createLinePlot", aggregate: "createRadarPlot" } }),
+  createParallelCoordinates: kind(NONE, { own: ["color", "data"], series: ["color"], words: ["dimensions"],
+    why: "its axes are its dimensions" }),
+  createTablePlot: kind(NONE, { own: ["color", "data"], series: ["color"], words: ["columns"], why: "its fields are its columns" }),
+  createTreePlot: kind(NONE, { own: [], words: ["layout"], why: "it draws a hierarchy layout", refuse: NO_LAYOUT_DATA }),
+  createTreemapPlot: kind(NONE, { own: [], words: ["layout"], why: "it draws a hierarchy layout", refuse: NO_LAYOUT_DATA }),
+  createPartitionPlot: kind(NONE, { own: ["orientation"], words: ["layout"], why: "it draws a hierarchy layout",
+    refuse: NO_LAYOUT_DATA }),
+  createGraphPlot: kind(NONE, { own: [], words: ["layout"], why: "it draws a graph layout", refuse: NO_LAYOUT_DATA }),
+  createCalendarPlot: kind(NONE, { own: ["color"], series: [], words: ["layout"], why: "it draws a calendar layout",
+    refuse: NO_LAYOUT_DATA })
+});
+
+/** The role entry of a create action, or undefined for an action outside the table. */
+export function roleEntry(operation) {
+  return TABLE[operation];
+}
+
+/** The create actions the table speaks for. */
+export function roleTableActions() {
+  return Object.keys(TABLE);
+}
+
+/**
+ * The shared words a create action answers to: its own and the ones read as
+ * its own. The vocabulary inspection and refusals report.
+ */
+export function roleWordsOf(operation) {
+  const entry = TABLE[operation];
+  if (entry === undefined) return [];
+  const words = new Set();
+  for (const word of [...ROLE_WORDS, "groupBy", "split"]) if (hasRole(entry, word)) words.add(word);
+  return [...words];
+}
+
+function hasRole(entry, word) {
+  if (entry.refuse[word] !== undefined) return false;
+  if (entry.own.includes(word)) return true;
+  const { place } = entry;
+  switch (word) {
+    case "color": case "groupBy": case "split": return entry.series.length > 0;
+    case "data": return place !== NONE || entry.own.includes("data");
+    case "category":
+      return entry.rename.category !== undefined ||
+        place === POSITIONS && entry.along !== "continuous" || place === CATEGORY || place === GRID;
+    case "value":
+      return entry.rename.value !== undefined || entry.measures === undefined && [POSITIONS, CATEGORY, EDGE].includes(place);
+    case "aggregate": case "summary": return entry.summary !== undefined;
+    case "x": case "y":
+      return entry.rename[word] !== undefined || place === POSITIONS || place === EDGE ||
+        place === CATEGORY && entry.cartesian !== undefined || place === FIELD && word === "y" && entry.horizontal !== undefined;
+    case "theta": case "radius": return entry.polar?.[word] !== undefined;
+    case "orientation": return entry.orient !== "single" && entry.orient !== undefined;
+    default: return false;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Errors
+
+function roleNoun(word) {
+  return {
+    category: "category", value: "value", aggregate: "summary", summary: "summary", color: "series",
+    groupBy: "series", split: "series", x: "x position", y: "y position", theta: "angle position",
+    radius: "radial position", orientation: "orientation", data: "dataset"
+  }[word] ?? word;
+}
+
+function article(text) {
+  return /^[aeiou]/.test(text) ? "an" : "a";
+}
+
+function noSuchRole(operation, entry, word, { why, use, path = word } = {}) {
+  const refusal = entry.refuse[word] ?? {};
+  const summary = word === "aggregate" || word === "summary"
+    ? entry.summaryWhy ?? (entry.place === NONE ? undefined : "it draws one mark per row") : undefined;
+  const reason = refusal.why ?? why ?? summary ?? entry.why;
+  const sibling = refusal.use ?? use ?? entry.use[word] ??
+    (word === "summary" ? entry.use.aggregate : undefined);
+  const candidates = roleWordsOf(operation).concat(entry.words ?? []);
+  const noun = roleNoun(word);
+  const [channel, key] = path.includes(".") ? path.split(".") : [undefined, word];
+  return annotateError(new Error(
+    `Unknown ${operation}${channel === undefined ? "" : ` ${channel}`} option "${key}". ${operation} has no ${noun} role` +
+    (reason === undefined ? "." : `: ${reason}.`) +
+    (sibling === undefined ? "" : ` ${sibling} has ${article(noun)} ${noun}.`) +
+    (candidates.length === 0 ? "" : ` It takes ${candidates.join(", ")}.`)
+  ), { code: "invalid-option", reason: "no-such-role", optionPath: path, candidates,
+    ...(sibling === undefined ? {} : { use: sibling }) });
+}
+
+function oneOrientation(operation) {
+  return annotateError(new Error(
+    `Unknown ${operation} option "orientation". ${operation} has one orientation.`
+  ), { code: "invalid-option", reason: "single-orientation", optionPath: "orientation" });
+}
+
+function show(value) {
+  return typeof value === "string" ? `"${value}"` : JSON.stringify(value);
+}
+
+function stated(operation, role, word, given, own, existing) {
+  return annotateError(new Error(
+    `${operation} states the ${role} twice: ${word} ${show(given)} and ${own} ${show(existing)}. State it once.`
+  ), { code: "invalid-option", reason: "role-conflict", optionPath: word });
+}
+
+// Two statements of one role agree when every key both state is the same; a
+// field named as a string is `{ field }`.
+function sameValue(left, right) {
+  if (Object.is(left, right)) return true;
+  const field = value => typeof value === "string" ? { field: value } : value;
+  const a = field(left), b = field(right);
+  if (!isPlainObject(a) || !isPlainObject(b)) return false;
+  return Object.keys(a).every(key => a[key] === undefined || b[key] === undefined ||
+    JSON.stringify(a[key]) === JSON.stringify(b[key]));
+}
+
+// ---------------------------------------------------------------------------
+// Field types
+
+function rowsOf(program, args, current) {
+  const id = args.data ?? current?.data ?? program.context?.currentData ??
+    (program.semanticSpec.datasets.length === 1 ? program.semanticSpec.datasets[0].id : undefined);
+  return typeof id === "string" ? findDataset(program, id)?.values : undefined;
+}
+
+function spec(value) {
+  if (typeof value === "string") return { field: value };
+  return isPlainObject(value) ? value : undefined;
+}
+
+// What a position is: "measure" (a number, or a summary), "along" (anything
+// the marks stand on: a category, a date), or undefined when it cannot say.
+function natureOf(value, rows) {
+  const entry = spec(value);
+  if (entry === undefined) return undefined;
+  if (entry.aggregate !== undefined || entry.lower !== undefined || entry.upper !== undefined ||
+    entry.center !== undefined || entry.extent !== undefined || entry.bin !== undefined) return "measure";
+  const type = entry.fieldType ?? (typeof entry.field === "string" && rows !== undefined
+    ? inferFieldTypeOfValues(rows, entry.field, { temporal: true }) : undefined);
+  if (type === undefined) return undefined;
+  return type === "quantitative" ? "measure" : "along";
+}
+
+// The orientation two positions state: the value runs along y unless x is the
+// measure facing a position the marks stand on.
+function orientationOfPositions(x, y, rows) {
+  const nx = natureOf(x, rows);
+  const ny = natureOf(y, rows);
+  if (spec(x)?.aggregate !== undefined) return "horizontal";
+  if (spec(y)?.aggregate !== undefined) return "vertical";
+  if (nx === "measure" && ny === "along") return "horizontal";
+  if (nx === "along" && ny === "measure") return "vertical";
+  if (x !== undefined && y === undefined) return nx === "measure" ? "horizontal" : nx === "along" ? "vertical" : undefined;
+  if (y !== undefined && x === undefined) return ny === "measure" ? "vertical" : ny === "along" ? "horizontal" : undefined;
+  if (nx === "measure" && ny === "measure") return "vertical";
+  return undefined;
+}
+
+// A position the marks stand on (a category, a date), with its type stated.
+function typedField(value, rows) {
+  const entry = spec(value);
+  if (entry === undefined || entry.fieldType !== undefined || natureOf(entry, rows) !== "along") return value;
+  return { ...entry, fieldType: inferFieldTypeOfValues(rows, entry.field, { temporal: true }) };
+}
+
+// A category is discrete, and says so: a field read as anything else is read
+// as its values, so no kind takes it for the measure.
+function categoryValue(value, rows) {
+  const entry = spec(value);
+  if (entry === undefined || entry.fieldType !== undefined) return value;
+  const type = typeof entry.field === "string" && rows !== undefined
+    ? inferFieldTypeOfValues(rows, entry.field, { temporal: true }) : undefined;
+  return { ...entry, fieldType: type === "ordinal" ? "ordinal" : "nominal" };
+}
+
+// ---------------------------------------------------------------------------
+// Reading
+
+// Write a role under the option the kind names it with. The same role stated
+// twice must say the same thing.
+function put(out, operation, role, word, own, value) {
+  if (out[own] !== undefined && !sameValue(out[own], value)) {
+    throw stated(operation, role, word, value, own, out[own]);
+  }
+  out[own] = isPlainObject(out[own]) && isPlainObject(value) ? { ...value, ...out[own] } : value;
+}
+
+function unknownKey(operation, word, key) {
+  return annotateError(new Error(`Unknown ${operation} ${word} option "${key}".`),
+    { code: "invalid-option", optionPath: `${word}.${key}` });
+}
+
+// A measured field written to an option that takes a field name: a string or
+// `{ field }`, and a scale where the kind has an option for it.
+function fieldName(operation, entry, word, value, scaleWord) {
+  const given = spec(value);
+  if (given === undefined) return { field: value };
+  const { field, aggregate, scale, ...rest } = given;
+  if (aggregate !== undefined) throw noSuchRole(operation, entry, "aggregate", { path: `${word}.aggregate` });
+  const extra = Object.keys(rest)[0] ?? (scale !== undefined && scaleWord === undefined ? "scale" : undefined);
+  if (extra !== undefined) throw unknownKey(operation, word, extra);
+  return { field, ...(scale === undefined ? {} : { scale }) };
+}
+
+function withAggregate(value, aggregate) {
+  return { ...(spec(value) ?? {}), aggregate };
+}
+
+function validOrientation(operation, value) {
+  if (!ORIENTATIONS.includes(value)) {
+    throw annotateError(new Error(`${operation} orientation must be "vertical" or "horizontal".`),
+      { code: "invalid-option", optionPath: "orientation", candidates: [...ORIENTATIONS] });
+  }
+  return value;
+}
+
+function orientationConflict(operation, asked, said) {
+  return annotateError(new Error(
+    `${operation} states the orientation twice: orientation "${asked}" and positions that stand ${said}. ` +
+    `State the roles as category and value beside the orientation, or swap x and y.`
+  ), { code: "invalid-option", reason: "role-conflict", optionPath: "orientation" });
+}
+
+/**
+ * The arguments of a create action in its own words. With `current`, the
+ * request a plot was made with, the arguments are an `editPlot` restatement:
+ * a role lands where the plot has it now, a value object revises the option it
+ * names, and a turn moves what the plot has. `skip` names shared words the
+ * caller reads itself; they pass through unchanged.
+ */
+export function readRoleWords(program, operation, given, { current, skip = [] } = {}) {
+  const entry = TABLE[operation];
+  if (entry === undefined || !isPlainObject(given)) return given;
+  const editing = current !== undefined;
+  const base = current ?? {};
+  const own = new Set([...entry.own, ...entry.series]);
+  const shared = word => ROLE_WORDS.includes(word) || SERIES_WORDS.includes(word);
+  const foreign = word => Object.hasOwn(given, word) && !own.has(word) && !skip.includes(word);
+  const out = Object.fromEntries(Object.entries(given).filter(([word]) => !shared(word) || !foreign(word)));
+  const rows = rowsOf(program, given, current);
+  const context = { entry, operation, given, out, foreign, rows, editing, base };
+  for (const word of Object.keys(entry.refuse)) {
+    if (Object.hasOwn(given, word) && given[word] !== undefined) throw noSuchRole(operation, entry, word);
+  }
+
+  readSeries(context);
+  const beside = readSummary(context);
+  if (entry.place === NONE) {
+    for (const word of ROLE_WORDS) if (foreign(word)) throw noSuchRole(operation, entry, word);
+    return out;
+  }
+  if (entry.along === "continuous" && foreign("category")) throw noSuchRole(operation, entry, "category");
+  const readers = { [POSITIONS]: readPositionRoles, [CATEGORY]: readCategoryRoles, [FIELD]: readFieldRoles,
+    [GRID]: readGridRoles, [POLAR]: readPolarRoles, [EDGE]: readEdgeRoles };
+  const placed = readers[entry.place](context, beside);
+  for (const word of ["aggregate", "summary", "color", "data"]) placed.add(word);
+  for (const word of ROLE_WORDS) {
+    if (!foreign(word) || placed.has(word)) continue;
+    throw word === "orientation" ? oneOrientation(operation) : noSuchRole(operation, entry, word);
+  }
+  liftOwnMeasures(context);
+  refuseUnsummarized(context);
+  for (const option of entry.names ?? []) {
+    if (isPlainObject(out[option])) out[option] = fieldName(operation, entry, option, out[option]).field;
+  }
+  return out;
+}
+
+// The series under whichever word: the kind's own, preferred first. A request
+// made afresh with `false` asks for no series, which is what omitting it asks;
+// a kind's own `color: false` (a pie, a calendar without a colour scale) is
+// its own decision and stays.
+function readSeries({ entry, operation, given, out, foreign, editing }) {
+  for (const word of SERIES_WORDS) {
+    const value = given[word];
+    // `false` in a word the kind does not have says there is no such series.
+    // In a word of its own it keeps the kind's own meaning.
+    if (!editing && value === false && foreign(word)) {
+      delete out[word];
+      continue;
+    }
+    if (!foreign(word)) continue;
+    if (entry.series.length === 0) throw noSuchRole(operation, entry, word);
+    const target = entry.series[0];
+    put(out, operation, "series", word, target, target === "groupBy" ? spec(value)?.field ?? value : value);
+  }
+}
+
+// The summary beside the value, under either name. A kind that names it with
+// an option of its own takes it there; the rest take it inside the value.
+function readSummary({ entry, operation, given, out, foreign }) {
+  let beside;
+  for (const word of ["aggregate", "summary"]) {
+    if (!foreign(word)) continue;
+    if (entry.summary === undefined) throw noSuchRole(operation, entry, word);
+    if (entry.summary === "summary" || entry.summary === "aggregate") {
+      put(out, operation, "summary", word, entry.summary, given[word]);
+    } else if (beside !== undefined && beside !== given[word]) {
+      throw stated(operation, "summary", word, given[word], "aggregate", beside);
+    } else beside = given[word];
+  }
+  return beside;
+}
+
+// x and y: the category stands along one, the value runs along the other.
+function readPositionRoles({ entry, operation, given, out, foreign, rows, editing, base }, beside) {
+  const placed = new Set(["category", "value"]);
+  const word = isPlainObject(entry.orient) ? entry.orient : undefined;
+  const asked = foreign("orientation") ? validOrientation(operation, given.orientation) : undefined;
+  if (asked !== undefined && entry.orient === "single") throw oneOrientation(operation);
+  if (asked !== undefined) placed.add("orientation");
+  const ownSaid = word === undefined ? undefined : (out[word.word] ?? base[word.word]) === undefined ? undefined
+    : (out[word.word] ?? base[word.word]) === word.horizontal ? "horizontal" : "vertical";
+  // Where the roles stated in shared words go: on an edit, where the plot has
+  // them now (a turn asked beside them carries them over); made afresh, where
+  // the orientation, the kind's own option, or a position given literally says.
+  // A role stated beside one position given literally takes the other axis.
+  const lone = !editing && foreign("category") !== foreign("value") && (out.x === undefined) !== (out.y === undefined)
+    ? (out.x === undefined ? "x" : "y") : undefined;
+  const loneStands = lone === undefined ? undefined : (lone === "x") === foreign("category") ? "vertical" : "horizontal";
+  const stands = editing
+    ? ownSaid ?? orientationOfPositions(base.x, base.y, rows) ?? "vertical"
+    : asked ?? ownSaid ?? loneStands ?? orientationOfPositions(out.x, out.y, rows) ?? "vertical";
+  const [along, measure] = stands === "horizontal" ? ["y", "x"] : ["x", "y"];
+  if (foreign("category")) put(out, operation, "category", "category", along, categoryValue(given.category, rows));
+  if (foreign("value")) {
+    const value = given.value;
+    put(out, operation, "value", "value", measure, editing && typeof value === "string" ? { field: value } : value);
+  }
+  if (beside !== undefined) {
+    const object = spec(out[measure] ?? (editing ? base[measure] : undefined)) ?? {};
+    if (object.aggregate !== undefined && object.aggregate !== beside) {
+      throw stated(operation, "summary", "aggregate", beside, `${measure}.aggregate`, object.aggregate);
+    }
+    out[measure] = { ...object, aggregate: beside };
+  }
+  if (entry.summary === "center") centerFromAggregate(operation, out);
+  if (asked === undefined) return placed;
+  if (editing) {
+    if (asked === stands) return placed;
+    if (word !== undefined) out[word.word] = word[asked];
+    else if (entry.orient === "own" || entry.orient === "numeric") out.orientation = asked;
+    else {
+      // The two positions trade axes, with what this request stated on them,
+      // each saying what it is so the kind reads them the same way round.
+      const now = { ...base, ...out };
+      for (const [from, to] of [["x", "y"], ["y", "x"]]) out[to] = typedField(now[from], rows);
+    }
+    return placed;
+  }
+  if (word !== undefined) {
+    put(out, operation, "orientation", "orientation", word.word, word[asked]);
+    return placed;
+  }
+  const numeric = natureOf(out.x, rows) === "measure" && natureOf(out.y, rows) === "measure" &&
+    spec(out.x)?.aggregate === undefined && spec(out.y)?.aggregate === undefined;
+  if (entry.orient === "numeric" && numeric) {
+    out.orientation = asked;
+    return placed;
+  }
+  const said = orientationOfPositions(out.x, out.y, rows);
+  if (said !== undefined && said !== asked) throw orientationConflict(operation, asked, said);
+  if (entry.orient === "numeric") delete out.orientation;
+  return placed;
+}
+
+// An interval's centre is the summary its marks stand for.
+function centerFromAggregate(operation, out) {
+  for (const channel of ["x", "y"]) {
+    const object = spec(out[channel]);
+    if (object?.aggregate === undefined) continue;
+    if (!["mean", "median"].includes(object.aggregate)) {
+      throw annotateError(new Error(
+        `${operation} centres its interval on a mean or a median, not ${show(object.aggregate)}.`
+      ), { code: "invalid-value", optionPath: `${channel}.aggregate`, candidates: ["mean", "median"] });
+    }
+    const { aggregate, ...rest } = object;
+    if (rest.center !== undefined && rest.center !== aggregate) {
+      throw stated(operation, "summary", `${channel}.aggregate`, aggregate, `${channel}.center`, rest.center);
+    }
+    // A median interval spans the quartiles: the one extent it has.
+    out[channel] = { ...rest, center: aggregate, ...(aggregate === "median" && rest.extent === undefined ? { extent: "iqr" } : {}) };
+  }
+}
+
+// A category option beside a value option. Cartesian kinds read x and y as
+// those two roles; polar kinds read theta and radius.
+function readCategoryRoles({ entry, operation, given, out, foreign, rows, editing, base }, beside) {
+  const placed = new Set();
+  for (const [word, target] of Object.entries(entry.rename)) {
+    if (!foreign(word)) continue;
+    placed.add(word);
+    put(out, operation, roleNoun(word), word, target, given[word]);
+  }
+  if (foreign("orientation")) {
+    if (entry.orient === "single") throw oneOrientation(operation);
+  }
+  for (const word of ["theta", "radius"]) {
+    if (!foreign(word) || entry.polar?.[word] === undefined) continue;
+    placed.add(word);
+    put(out, operation, entry.polar[word], word, entry.polar[word], given[word]);
+  }
+  if (entry.cartesian !== undefined) readCartesianCategory({ entry, operation, given, out, foreign, rows, editing, base }, placed);
+  if (beside !== undefined) {
+    // A kind that summarizes its rows first takes the summary with its value.
+    const value = out.value ?? base.value;
+    if (value === undefined) throw noSuchRole(operation, entry, "aggregate");
+    out.value = withAggregate(value, beside);
+  }
+  return placed;
+}
+
+function readCartesianCategory({ entry, operation, given, out, foreign, rows, editing, base }, placed) {
+  const x = foreign("x") ? given.x : undefined;
+  const y = foreign("y") ? given.y : undefined;
+  if (x === undefined && y === undefined) return;
+  placed.add("x").add("y");
+  const nx = natureOf(x, rows);
+  const ny = natureOf(y, rows);
+  let categoryChannel;
+  if (x !== undefined && y !== undefined) {
+    categoryChannel = spec(x)?.aggregate !== undefined ? "y" : spec(y)?.aggregate !== undefined ? "x"
+      : nx === "along" && ny === "measure" ? "x" : ny === "along" && nx === "measure" ? "y" : undefined;
+    if (categoryChannel === undefined) {
+      const measures = nx === "measure";
+      throw annotateError(new Error(
+        `${operation} cannot tell its category from its value: x and y are both ${measures ? "measures" : "categories"}. ` +
+        `Name them: ${operation}({ category, ${entry.measures === undefined ? "value" : entry.measures.join(", ")} }).`
+      ), { code: "invalid-option", reason: "role-missing", role: measures ? "along" : "value",
+        optionPath: measures ? "category" : "value" });
+    }
+  } else {
+    const channel = x !== undefined ? "x" : "y";
+    const nature = x !== undefined ? nx : ny;
+    // On an edit a position restates the role the plot has on that axis.
+    const standing = editing ? base.orientation ?? entry.cartesian : undefined;
+    categoryChannel = standing !== undefined ? (channel === (standing === "horizontal" ? "y" : "x") ? channel : undefined)
+      : nature === "along" ? channel : nature === "measure" ? undefined
+        : channel === (entry.cartesian === "horizontal" ? "y" : "x") ? channel : undefined;
+  }
+  const given2 = { x, y };
+  const valueChannel = categoryChannel === undefined ? (x !== undefined ? "x" : "y") : categoryChannel === "x" ? "y" : "x";
+  if (categoryChannel !== undefined) put(out, operation, "category", categoryChannel, "category", given2[categoryChannel]);
+  if (given2[valueChannel] !== undefined) {
+    if (entry.measures !== undefined) throw noSuchRole(operation, entry, "value", { path: valueChannel });
+    put(out, operation, "value", valueChannel, "value", given2[valueChannel]);
+  }
+  if (editing || entry.orient !== "own") return;
+  const stands = categoryChannel === "y" || categoryChannel === undefined && valueChannel === "x" ? "horizontal" : "vertical";
+  if (out.orientation !== undefined && out.orientation !== stands) throw orientationConflict(operation, out.orientation, stands);
+  out.orientation = stands;
+}
+
+// One measured field: its own `field`. A category names the series; a field
+// along y stands the plot on its side where the kind can.
+function readFieldRoles({ entry, operation, given, out, foreign }) {
+  const placed = new Set();
+  for (const word of ["value", "x", "y"]) {
+    if (!foreign(word)) continue;
+    if (word === "y" && entry.horizontal === undefined) continue;
+    placed.add(word);
+    const { field, scale } = fieldName(operation, entry, word, given[word], entry.valueScale);
+    put(out, operation, "value", word, "field", field);
+    if (scale !== undefined) put(out, operation, "scale", `${word}.scale`, entry.valueScale, scale);
+    if (word === "y") for (const [key, value] of Object.entries(entry.horizontal)) put(out, operation, "orientation", "y", key, value);
+  }
+  if (foreign("category")) {
+    placed.add("category");
+    const target = entry.rename.category;
+    put(out, operation, "series", "category", target, target === "groupBy" ? spec(given.category)?.field ?? given.category : given.category);
+  }
+  if (foreign("orientation")) {
+    const asked = validOrientation(operation, given.orientation);
+    if (!isPlainObject(entry.orient)) throw oneOrientation(operation);
+    placed.add("orientation");
+    put(out, operation, "orientation", "orientation", entry.orient.word, entry.orient[asked]);
+  }
+  return placed;
+}
+
+// Two categories and a measured colour: the category is x, the value the colour.
+function readGridRoles({ entry, operation, given, out, foreign, rows, base }, beside) {
+  const placed = new Set();
+  if (foreign("category")) {
+    placed.add("category");
+    put(out, operation, "category", "category", entry.rename.category, categoryValue(given.category, rows));
+  }
+  if (foreign("value")) {
+    placed.add("value");
+    const value = spec(given.value) ?? given.value;
+    put(out, operation, "value", "value", entry.rename.value,
+      isPlainObject(value) ? { ...value, fieldType: value.fieldType ?? "quantitative" } : value);
+  }
+  if (beside !== undefined) {
+    const target = entry.rename.value;
+    const value = out[target] ?? base[target];
+    if (value === undefined) throw noSuchRole(operation, entry, "aggregate");
+    out[target] = withAggregate(value, beside);
+  }
+  return placed;
+}
+
+// theta and radius: the category stands around the circle, the value runs out.
+function readPolarRoles({ entry, operation, given, out, foreign, rows }) {
+  const placed = new Set();
+  if (foreign("category")) {
+    placed.add("category");
+    put(out, operation, "category", "category", entry.rename.category, categoryValue(given.category, rows));
+  }
+  if (foreign("value")) {
+    placed.add("value");
+    put(out, operation, "value", "value", entry.rename.value, given.value);
+  }
+  return placed;
+}
+
+// One position at a plot edge: the value runs along x (an upright rug) or y.
+function readEdgeRoles({ operation, given, out, foreign, editing, base }) {
+  const placed = new Set();
+  const asked = foreign("orientation") ? validOrientation(operation, given.orientation) : undefined;
+  const now = base.y !== undefined && base.x === undefined ? "y" : "x";
+  const channel = asked !== undefined ? (asked === "horizontal" ? "y" : "x")
+    : out.x !== undefined ? "x" : out.y !== undefined ? "y" : editing ? now : "x";
+  if (foreign("value")) {
+    placed.add("value");
+    put(out, operation, "value", "value", channel, given.value);
+  }
+  if (asked !== undefined) {
+    placed.add("orientation");
+    const other = channel === "x" ? "y" : "x";
+    if (editing && now !== channel) {
+      // Turned: the measure moves to the other axis, and its edge with it.
+      out[channel] ??= base[now];
+      out[now] = undefined;
+      const edge = out.edge ?? base.edge;
+      out.edge = { bottom: "left", top: "right", left: "bottom", right: "top" }[edge] ?? (channel === "x" ? "bottom" : "left");
+    } else if (!editing && out[other] !== undefined) {
+      throw orientationConflict(operation, asked, other === "x" ? "vertical" : "horizontal");
+    }
+  }
+  // A rug stands at the near edge of the axis it measures unless told otherwise.
+  if (!editing && given.edge === undefined) {
+    if (out.x !== undefined && out.y === undefined) out.edge = "bottom";
+    else if (out.y !== undefined && out.x === undefined) out.edge = "left";
+  }
+  return placed;
+}
+
+// A value stated with its summary, on a kind that names the summary beside
+// the value, is the same request as the two options apart.
+// A role it leaves without a field (`{ aggregate: "count" }`) is counted rows:
+// omitted on a new plot, withdrawn on an edit.
+function liftOwnMeasures({ entry, operation, out, editing }) {
+  if (entry.summary !== "summary" && entry.summary !== "aggregate") return;
+  const lifted = liftMeasure(out, operation, entry.summary, entry.measures ?? ["value"]);
+  for (const [option, value] of Object.entries(lifted)) {
+    if (value === undefined && !editing) delete out[option]; else out[option] = value;
+  }
+}
+
+// A kind that draws one mark per row has no summary: a measured position
+// stated with an aggregate asks for one.
+function refuseUnsummarized({ entry, operation, out }) {
+  if (entry.summary !== undefined) return;
+  for (const channel of ["x", "y", "value", "theta", "radius", "field"]) {
+    if (spec(out[channel])?.aggregate !== undefined) {
+      throw noSuchRole(operation, entry, "aggregate", { path: `${channel}.aggregate` });
+    }
+  }
+}
+
+/**
+ * The changes an `editPlot` request states, in the words of the plot's create
+ * action. Words the revision of a switchable kind reads as roles itself (a
+ * category, a value, a summary, and a turn where the kind has one) are left
+ * to it.
+ */
+export function restateRoleWords(program, operation, changes, current = {}) {
+  const entry = TABLE[operation];
+  if (entry === undefined) return changes;
+  const kind = plotKindOfAction(operation);
+  const skip = kind === undefined ? [] : [...SHARED_WORDS.filter(word => !entry.own.includes(word)),
+    ...(["positions", "category"].includes(PLOT_KINDS[kind].spelling) ? ["orientation"] : [])]
+    .filter(word => hasRole(entry, word));
+  return readRoleWords(program, operation, changes, { current, skip });
+}
+
+const readCreateArguments = (program, args, operation) =>
+  carryPositionScaleBindings(args, readRoleWords(program, operation, args));
+
+/**
+ * Register the shared reading for every complete-plot action of a program
+ * class. The reading belongs to the action, so the Full and Basic programs
+ * share it.
+ */
+export function registerRoleWords(ProgramClass) {
+  for (const name of Object.getOwnPropertyNames(ProgramClass.prototype)) {
+    if (!isPlotCreator(name) || TABLE[name] === undefined) continue;
+    registerActionArgumentReader(name, readCreateArguments);
+  }
+}

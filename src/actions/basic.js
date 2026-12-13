@@ -1,5 +1,6 @@
 import { registerBasicCanvasActions } from "./canvas/index.js";
 import { registerBasicChartActions } from "./charts/basic.js";
+import { registerRoleWords } from "./charts/roleWords.js";
 import { registerBasicCoordinateActions } from "./coordinates/actions.js";
 import { registerBasicDataActions } from "./data/basic.js";
 import { registerBasicEncodingActions } from "./encodings/basic.js";
@@ -20,4 +21,6 @@ export function registerBasicActions(ProgramClass) {
   registerBasicCoordinateActions(ProgramClass);
   registerBasicGuideActions(ProgramClass);
   registerBasicChartActions(ProgramClass);
+  // Last: the complete-plot actions read the shared role words.
+  registerRoleWords(ProgramClass);
 }

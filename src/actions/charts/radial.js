@@ -2,7 +2,7 @@ import { findSemanticScale } from "../../selectors/scales.js";
 import { action } from "../../core/action.js";
 import { STROKE_STYLE_PROPERTIES } from "../../grammar/strokeStyle.js";
 import {
-  applyFacadeGuides, normalizeAppearance, liftMeasure, normalizeArcCategory, normalizeCategoryAggregate,
+  applyFacadeGuides, normalizeAppearance, normalizeArcCategory, normalizeCategoryAggregate,
   normalizeCategoricalColor, normalizeCategoricalGuides, omitUndefinedOptions,
   resolveFacadeData, resolveFacadeId, validateFacadeOptions
 } from "./shared.js";
@@ -14,8 +14,9 @@ const ARC_OPTIONS = [
 ];
 const RADIUS_OPTIONS = ["id", "type", "domain", "range", "zero", "nice", "reverse", "clamp"];
 
-export function createArcPlot(program, given, { operation, defaultId, mapping }) {
-  const args = liftMeasure(given, operation, "aggregate");
+// The arguments arrive in the action's own words: the shared role reader has
+// already read `value: { field, aggregate }` as `value` and `aggregate`.
+export function createArcPlot(program, args, { operation, defaultId, mapping }) {
   const measured = mapping !== undefined;
   validateFacadeOptions(args, [...OPTIONS, measured ? "radiusScale" : "radius"], operation);
   const id = resolveFacadeId(program, args.id, { defaultId, operation });

@@ -137,6 +137,37 @@ export function registerActionRoute(operation, route) {
   requestRoutes.set(operation, route);
 }
 
+// A rule a domain applies to the arguments of one named action before anything
+// else reads them, at every depth: it returns them in the action's own words
+// (a shared word for a role becomes the option the action has for it). The
+// implementation, its route, its result policy and its recoveries all see what
+// it returns; the trace keeps what the caller wrote. A rejected word is thrown
+// here, before any state changes.
+const argumentReaders = new Map();
+export function registerActionArgumentReader(operation, reader) {
+  if (typeof operation !== "string" || typeof reader !== "function") {
+    throw new TypeError("An action argument reader requires an operation name and a function.");
+  }
+  const existing = argumentReaders.get(operation);
+  if (existing !== undefined && existing !== reader) {
+    throw new Error(`Action "${operation}" already has an argument reader.`);
+  }
+  argumentReaders.set(operation, reader);
+}
+
+// A reader reads plain data only. Arguments with getters are left to the
+// action's own validation, which refuses them without calling a getter.
+function readsAsData(value, seen = new Set()) {
+  if (value === null || typeof value !== "object") return true;
+  if (!Array.isArray(value) && !isPlainObject(value)) return true;
+  if (seen.has(value)) return true;
+  seen.add(value);
+  for (const descriptor of Object.values(Object.getOwnPropertyDescriptors(value))) {
+    if (!Object.hasOwn(descriptor, "value") || !readsAsData(descriptor.value, seen)) return false;
+  }
+  return true;
+}
+
 // A rule a domain applies when an action's own implementation rejects a
 // request: it may answer the request another way (its result is then this
 // action's result, made by child actions) or return undefined to let the
@@ -438,8 +469,11 @@ function defineAction(metadata, implementation, stages) {
         }
       }
       if (!dispatch && scope === "composition") self._assertCompositionProgram(ownedMetadata.op);
-  
+
       const summarizedArgs = summariesByArguments.get(args) ?? summarizeArgs(args);
+      // A scoped call reads its words inside the view it is dispatched to.
+      const reader = dispatch ? undefined : argumentReaders.get(ownedMetadata.op);
+      if (reader !== undefined && readsAsData(args)) args = reader(self, args, ownedMetadata.op);
       const staged = dispatch ? undefined : stages;
       const invoke = function* () {
         const entered = self._enterAction({

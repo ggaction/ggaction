@@ -17,6 +17,7 @@ import {
   positionArgs,
   resolveFacadeData,
   resolveFacadeId,
+  summarizeMeasure,
   targetArgs,
   validateFacadeOptions
 } from "./shared.js";
@@ -159,6 +160,11 @@ export const createHeatmap = /* @__PURE__ */ action(
       const x = normalizePosition(args.x, "x", true);
       const y = normalizePosition(args.y, "y", true);
       const color = args.color === undefined ? undefined : normalizeFieldEncoding(args.color, `${OPERATION} color`);
+      // A summarized colour is drawn from the rows summarized per cell.
+      const summarized = summarizeMeasure(this, { id, data, measure: color, operation: OPERATION, groupBy: [x.field, y.field] });
+      if (summarized !== undefined) {
+        return summarized.program.createHeatmap({ ...args, id, data: summarized.data, color: summarized.measure });
+      }
       assertFacadePositionFrame(this, { id, data, mark: { type: "rect", ...rect }, coordinate: args.coordinate,
         positions: [["x", x], ["y", y]], guides });
       let next = this
