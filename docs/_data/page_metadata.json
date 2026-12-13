@@ -12,6 +12,12 @@
     "description": "This walkthrough draws the scatterplot above from 392 real car models, changes it, and saves it as an image. It takes about ten minutes.",
     "image": "/assets/images/getting-started.png"
   },
+  "/editing-charts/": {
+    "title": "Editing a Chart",
+    "source": "docs/editing-charts.md",
+    "editSource": "docs/editing-charts.md",
+    "description": "A chart is a ChartProgram value and every action returns a new one. To change a chart, append one call to the program you already have."
+  },
   "/mcp/": {
     "title": "Local MCP for LLM Chart Authoring",
     "source": "docs/mcp.md",

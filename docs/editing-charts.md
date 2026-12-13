@@ -1,0 +1,187 @@
+---
+layout: default
+title: Editing a Chart
+---
+
+# Editing a Chart
+
+A chart is a `ChartProgram` value and every action returns a new one. To change
+a chart, append one call to the program you already have. You do not need to
+read, repeat, or rewrite the calls that built it.
+
+```javascript
+const next = program.editTitle({ text: "Sales by country" });
+```
+
+This page lists what an appended call can rely on, the call for each common
+request, and what to do when a call is rejected.
+
+## What an appended call can rely on
+
+1. **Earlier decisions stay.** A category order, a color, labels, highlights,
+   and filters set by earlier calls survive later edits, including edits that
+   rebuild the plot such as changing its statistic or its measure.
+2. **A call without `target` edits the chart's mark.** Labels, annotations,
+   and reference lines added earlier do not change what the call means.
+3. **Editing something that is not there creates it.** `editTitle`,
+   `editLegend`, the axis editors, and the grid editors create the title,
+   legend, axis part, or grid from the same options when the chart has none.
+   Removing something that is not there returns the program unchanged.
+4. **Guides get the room they need.** A longer title, larger labels, or a
+   legend on another side fits inside the same Canvas size; the plot gives up
+   the space.
+5. **A faceted chart is edited like its unit.** A call appended to a facet,
+   facet grid, or repeat edits the unit chart and every cell follows.
+6. **A rejected call changes nothing and names the next call.** The program you
+   called it on stays valid.
+
+## One request, one line
+
+Each line works on a bar, line, scatter, histogram, dot, lollipop, box,
+violin, ECDF, or pie chart unless the note says otherwise.
+
+| Request | Call |
+| --- | --- |
+| Set or change the title | `editTitle({ text })` |
+| Set or change an axis title | `editXAxisTitle({ text })`, `editYAxisTitle({ text })` |
+| Give every mark one color | `encodeColor({ value })` |
+| Color by a field | `encodeColor({ field })` |
+| Change opacity | `encodeOpacity({ value })` (not pie) |
+| Order categories | `orderCategories({ by: { field, aggregate }, direction })` |
+| Add data labels | `createMarkLabels()` (not box or violin) |
+| Add a reference line | `createReferenceLine({ y })` or `({ x })` |
+| Add a note | `createAnnotation({ text, space: "screen", x, y })` |
+| Move or create the legend | `editLegend({ position })` |
+| Style axis labels | `editXAxisLabels({ fontSize, color })`, `editYAxisLabels(...)` |
+| Style the grid | `editHorizontalGrid({ color })`, `editVerticalGrid({ color })` |
+| Resize | `editCanvas({ width, height })` |
+| Tighten margins to the content | `fitCanvas()` |
+| Change the theme | `applyTheme({ theme: "dark" })` |
+| Remove a guide | `removeTitle()`, `removeLegend()`, `removeGrid()`, `removeXAxis()` |
+
+Axis and grid calls apply to charts with x and y axes. `orderCategories`
+applies to charts with a category axis or sectors; `aggregate` is one of
+`sum`, `mean`, `median`, `min`, or `max` and is computed from the rows behind
+the mark, so the same call orders a box plot and a bar chart.
+
+## A session of appended requests
+
+The program below builds a dot plot and then applies six requests in the order
+they might arrive. No request reads the code above it.
+
+```javascript
+import { chart } from "ggaction";
+import { renderToSVG } from "ggaction/svg";
+
+const rows = [
+  { country: "JP", year: 2023, sales: 120 }, { country: "JP", year: 2024, sales: 180 },
+  { country: "KR", year: 2023, sales: 90 },  { country: "KR", year: 2024, sales: 60 },
+  { country: "US", year: 2023, sales: 210 }, { country: "US", year: 2024, sales: 150 },
+  { country: "DE", year: 2023, sales: 40 },  { country: "DE", year: 2024, sales: 260 }
+];
+
+let program = chart()
+  .createCanvas()
+  .createData({ values: rows })
+  .createDotPlot({ category: "country", value: "sales", summary: "sum", orientation: "vertical" });
+
+// "Sort the countries by total sales."
+program = program.orderCategories({ by: { field: "sales", aggregate: "sum" }, direction: "descending" });
+// "Show the mean instead of the sum." The order above is kept.
+program = program.editEndpointPlot({ summary: "mean" });
+// "Add a title."
+program = program.editTitle({ text: "Average sales by country, 2023 to 2024" });
+// "Label the dots."
+program = program.createMarkLabels();
+// "Make the dots orange." Edits the dots, not the labels added just before.
+program = program.encodeColor({ value: "#c2410c" });
+// "Mark the target."
+program = program.createReferenceLine({ y: 150 });
+
+const svg = renderToSVG(program);
+```
+
+## Name a target when the chart has several marks
+
+A chart that layers different marks, such as bars with a line on top, has more
+than one mark a call could mean. The call then uses the mark made last, or asks
+for a target when that does not decide it:
+
+```javascript
+program.encodeColor({ target: "revenue", value: "#0f766e" });
+```
+
+The parts attached to a mark are styled through their own editor or by name:
+
+```javascript
+program.editTextMark({ fill: "#111827", fontSize: 13 });   // data labels
+program.editRuleMark({ strokeDash: "dashed" });            // reference line
+```
+
+Read mark IDs from the program with
+[`describeProgram`](./inspection.md) when you did not write the earlier calls.
+
+## Faceted charts
+
+A unit call appended to a facet edits the unit and replays the facet. These two
+programs draw the same cells:
+
+```javascript
+unit.editXAxisTitle({ text: "Product" }).facet({ field: "region" });
+unit.facet({ field: "region" }).editXAxisTitle({ text: "Product" });
+```
+
+A composition of different charts (`hconcat`, `vconcat`) has no single unit.
+Name the view the call edits:
+
+```javascript
+dashboard.editTitle({ target: { childPath: ["left"] }, text: "Revenue" });
+```
+
+## Layout on a fixed Canvas
+
+`createCanvas({ width, height })` keeps the outer size you give. When a guide
+does not fit the margins, the plot gives up space and the guide is placed with
+a small gap to the Canvas edge; long titles wrap and crowded axis labels wrap,
+rotate, or thin out. The margins you set act as minimums.
+
+Pass `layout: "strict"` to keep exact margins and receive an error instead:
+
+```javascript
+chart().createCanvas({ width: 640, height: 400, layout: "strict" });
+```
+
+A Canvas that cannot hold its guides and a readable plot at all is still
+rejected, with the size that would fit in the error details.
+
+## When a call is rejected
+
+A rejected call leaves the program unchanged. Read the structured details to
+choose the next call without reading earlier code:
+
+```javascript
+import { getErrorDetails } from "ggaction/diagnostics";
+
+try {
+  program.createTitle({ text: "Sales" });
+} catch (error) {
+  const details = getErrorDetails(error);
+  // On a chart that already has a title:
+  // { code: "action-failed", reason: "duplicate-resource", use: "editTitle", action: "createTitle", ... }
+  if (details?.use === "editTitle") program = program.editTitle({ text: "Sales" });
+}
+```
+
+| `reason` | Meaning | Next call |
+| --- | --- | --- |
+| `duplicate-resource` | A strict `create*` found the guide already there | The action in `use`, usually the matching `edit*` |
+| `missing-resource` | Nothing to edit and nothing it could be made from | Add what the message names, such as a color field for a legend |
+| `mark-type` | The named target is another kind of mark | A call for that mark type, or `encodeColor({ value })` |
+| `encoded-property` | A constant conflicts with a field encoding | The action in `use` (`encodeColor` or `encodeStroke` with `value`) |
+| `discrete-axis` | A tick count was requested on a category axis | `values` on that axis, or the count on the other axis |
+| `selection-grain` | A selection names a field the drawn marks do not keep | Filter the data instead of the marks |
+| `composition` | A unit call on a composition of different charts | The same call with `target: { childPath: [...] }` |
+| `guide-space` | Strict layout, or a Canvas too small for its guides | A larger Canvas, or the default layout |
+
+To check a call before appending it, use
+[`describeAction`](./inspection.md#preflight-an-action) with `execute: true`.

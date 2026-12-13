@@ -10,6 +10,9 @@ renderer allocation failures instead of guessing. Actions are immutable: when
 an action throws, the input program remains usable. Async file renderers also
 return rejected promises for validation or filesystem failures.
 
+To choose the next call after a rejection, see the recovery table in
+[Editing a Chart](./editing-charts.md#when-a-call-is-rejected).
+
 ## Error categories
 
 | Category | Typical meaning | Response |

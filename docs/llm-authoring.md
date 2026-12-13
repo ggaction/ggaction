@@ -55,6 +55,28 @@ Every action returns a new `ChartProgram`, so retain each reassignment or use a
 fluent chain. See [Canvas](./api/canvas.md), [Data](./api/data.md), and the
 [ChartProgram type](./reference/types.md) for their normative contracts.
 
+## Editing an existing program
+
+To change a chart, append one call to the program you were given. Do not
+rewrite or reorder its earlier calls:
+
+- Earlier decisions survive later edits, including a category order across a
+  change of statistic or measure.
+- Omit `target` for the chart's own mark. `encodeColor({ value })`,
+  `encodeOpacity({ value })`, `orderCategories(...)`, `createMarkLabels()`, and
+  `createReferenceLine(...)` mean the same on every chart kind and after any
+  earlier labels, annotations, or reference lines.
+- Use the `edit*` form for titles, legends, axis parts, and grids. It creates
+  the guide when the chart has none. `remove*` of a missing guide is a no-op.
+- Do not reserve margins for a later guide. On a fixed Canvas the plot gives
+  up the room; pass `layout: "strict"` only when exact margins are required.
+- A unit call appended to a facet, facet grid, or repeat edits every cell.
+- When a call throws, read `getErrorDetails(error)`: `use` names the action to
+  call instead and `candidates` lists the IDs to choose from.
+
+[Editing a Chart](./editing-charts.md) has the request-to-call table and the
+recovery table.
+
 ## Common task families
 
 Choose one independent flow after Canvas and data setup. These are alternatives

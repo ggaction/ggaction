@@ -23,6 +23,7 @@ const SEARCH_ALIASES = new Map([
   ["/performance/", ["large dataset", "large chart", "render benchmark", "allocation limit"]],
   ["/data-updates/", ["update data", "live data", "streaming data", "replace data", "refresh chart"]],
   ["/errors-and-recovery/", ["error handling", "TypeError", "RangeError", "recovery"]],
+  ["/editing-charts/", ["edit chart", "change chart", "modify chart", "append", "update title", "change color", "sort bars"]],
   ["/compatibility/", ["browser support", "Node 20", "Node 22", "Node 24", "ESM only", "CommonJS"]],
   ["/fonts/", ["web font", "font loading", "font fallback", "font family"]],
   ["/typescript/", ["TypeScript setup", "strict types", "declaration file"]],

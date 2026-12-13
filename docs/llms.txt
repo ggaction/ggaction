@@ -10,6 +10,7 @@ HTML routes are canonical; the generated full-text bundle is available at
 
 - Documentation overview: ./
 - npm installation and first runnable chart: ./getting-started/
+- Change an existing chart by appending one call (request-to-call table, targets, facets, layout, error recovery): ./editing-charts/
 - Local one-tool MCP for compact chart-authoring knowledge: ./mcp/
 - Bounded complete-program bootstrap and canonical capability IDs: ./llm-authoring/
 - Chart recipes: ./recipes/
