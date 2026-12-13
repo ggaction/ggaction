@@ -2797,19 +2797,17 @@ and composition actions cannot be source edits.
 **Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
 
 ```typescript
-removeFacet(options?: TargetedOptions<RemoveFacetOptions>): ChartProgram;
+removeFacet(options?: RemoveFacetOptions): ChartProgram;
 ```
 
-Named option contracts: [`TargetedOptions`](./../types.md#type-targetedoptions) · [`RemoveFacetOptions`](./../types.md#type-removefacetoptions).
+Named option contracts: [`RemoveFacetOptions`](./../types.md#type-removefacetoptions).
 
 <details markdown="1">
 <summary>Declared options</summary>
 
 Generated from the current TypeScript declaration. Union branches can require different combinations; optional does not mean every combination is valid.
 
-| Option | Presence | Type |
-| --- | --- | --- |
-| `target` | Required | `ActionTargetList \| ScopedActionTarget` |
+This action takes no named options.
 
 </details>
 

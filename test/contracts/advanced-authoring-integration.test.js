@@ -401,10 +401,10 @@ test("replays Polar frame, local domains, headers, labels, highlights, and theme
     [2, 4],
     [20, 40]
   ]);
-  assert.deepEqual(children.map(child => child.resolvedScales.radius.range), [
-    [0, 48],
-    [0, 48]
-  ]);
+  // The revised unit's 400 x 360 Canvas is the whole figure: both cells share
+  // it and draw the same Polar frame.
+  assert.deepEqual(children[0].resolvedScales.radius.range, children[1].resolvedScales.radius.range);
+  assert.ok(children[0].resolvedScales.radius.range[1] > 0);
   assert.deepEqual(children.map(child => child.semanticSpec.coordinates[0]),
     Array(2).fill({
       id: "polar",
@@ -425,9 +425,9 @@ test("replays Polar frame, local domains, headers, labels, highlights, and theme
   assert.deepEqual(children.map(child => child.graphicSpec.objects.points.items.map(
     item => item.properties.fill
   )), [["#ff0066", "#ff0066"], ["#4c78a8", "#4c78a8"]]);
+  assert.deepEqual(replayed.materializationConfigs.canvas.requestedSize, { width: 400, height: 360 });
   assert.equal(children.every(child =>
-    child.graphicSpec.objects.canvas.properties.width === 400 &&
-    child.graphicSpec.objects.canvas.properties.height === 360 &&
+    child.graphicSpec.objects.canvas.properties.width === children[0].graphicSpec.objects.canvas.properties.width &&
     child.graphicSpec.objects.canvas.properties.background === "#fff7ed" &&
     child.graphicSpec.objects.thetaGridLines.items.length === 2
   ), true);

@@ -7,7 +7,7 @@ export const visualVariants = Object.freeze([
     chart: "facet-grid",
     variant: "two-by-three-full",
     title: "Two-dimensional Facet Grid",
-    callChain: "program.facetGrid({ id: \"matrix\", rows: { field: \"region\", values: [\"North\", \"South\"] }, columns: { field: \"period\", values: [\"Q1\", \"Q2\", \"Q3\"] }, combinations: \"full\", gap: 12 });",
+    callChain: "program.facetGrid({ id: \"matrix\", rows: { field: \"region\", values: [\"North\", \"South\"] }, columns: { field: \"period\", values: [\"Q1\", \"Q2\", \"Q3\"] }, combinations: \"full\", gap: 12 }).editCanvas({ width: 160, height: 130, target: { childPath: [], facetSource: true } });",
     primitive: createFacetGridPrimitive,
     userFacing: createFacetGridExample,
     width: 504,

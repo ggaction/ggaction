@@ -55,7 +55,8 @@ const compositionEditors = [
   "editFacetHeaders",
   "editFacetScales",
   "editFacetGuides",
-  "editCompositionLayout"
+  "editCompositionLayout",
+  "removeFacet"
 ];
 
 async function cards() {

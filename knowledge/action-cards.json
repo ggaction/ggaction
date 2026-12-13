@@ -33806,7 +33806,7 @@
       "layer": "user-facing",
       "domain": "composition",
       "summary": "Return a facet, grid or repeat to the one chart it draws.",
-      "signature": "removeFacet(options?: TargetedOptions<RemoveFacetOptions>): ChartProgram;",
+      "signature": "removeFacet(options?: RemoveFacetOptions): ChartProgram;",
       "intents": [
         "remove facet",
         "remove",
@@ -33822,9 +33822,7 @@
           "complete child chart program"
         ],
         "owns": [],
-        "idOptions": [
-          "target"
-        ]
+        "idOptions": []
       },
       "authoringRoles": [
         "H3"
@@ -33839,12 +33837,7 @@
         ]
       },
       "units": [],
-      "inference": [
-        {
-          "input": "target",
-          "strategy": "explicit"
-        }
-      ],
+      "inference": [],
       "completionRequirements": {
         "state": "contextual",
         "requires": [
@@ -33853,17 +33846,11 @@
         ],
         "allowsEmpty": false
       },
-      "options": [
-        {
-          "name": "target",
-          "required": true,
-          "type": "ActionTargetList | ScopedActionTarget"
-        }
-      ],
+      "options": [],
       "callPatterns": [
-        "removeFacet({ target })"
+        "removeFacet()"
       ],
-      "snippet": "program.removeFacet({ target: \"mark-1\" })",
+      "snippet": "program.removeFacet()",
       "errors": [],
       "route": "/reference/actions/charts-data/#removefacet"
     },

@@ -7641,7 +7641,7 @@ export class ChartProgram {
   facetGrid(options: TargetedOptions<FacetGridOptions>): ChartProgram;
   repeatCharts(options: TargetedOptions<RepeatChartsOptions>): ChartProgram;
   editFacetSource(options: TargetedOptions<EditFacetSourceOptions>): ChartProgram;
-  removeFacet(options?: TargetedOptions<RemoveFacetOptions>): ChartProgram;
+  removeFacet(options?: RemoveFacetOptions): ChartProgram;
   editFacetScales(options: TargetedOptions<FacetScaleResolutions>): ChartProgram;
   editFacetGuides(options: TargetedOptions<FacetGuideOptions>): ChartProgram;
   editFacetHeaders(options: TargetedOptions<EditFacetHeadersOptions>): ChartProgram;

@@ -26,5 +26,8 @@ export function createFacetGridExample(values = facetGridRows) {
       columns: { field: "period", values: ["Q1", "Q2", "Q3"] },
       combinations: "full",
       gap: 12
-    });
+    })
+    // Each cell is 160 by 130: a size said to the facet source is the size of
+    // each cell, and the figure grows with its cells.
+    .editCanvas({ width: 160, height: 130, target: { childPath: [], facetSource: true } });
 }
