@@ -194,6 +194,19 @@ Owner를 지우고 수정된 옵션으로 다시 만드는 편집기(`editPlot`,
   따라간다: 방향이 바뀌면 channel이 바뀌고(`y: 100` → `x: 100`), 종류가 scale id를 다르게 붙이면 같은 role의 새
   scale로 묶인다. 그 값을 놓을 x/y 축이 없는 종류(pie 등)로는 `reason: "reference-not-kept"`, `use: "removeMark"`,
   `target`으로 거부한다(`src/actions/marks/dependentReferences.js`).
+- 방향과 함께 말한 공용 단어(`editPlot({ orientation, aggregate | value | category })`)는 돌기 전 plot의 role로
+  읽고 turn이 그 role을 반대 축으로 옮긴다. 같은 call의 literal `x`/`y`는 돌고 난 plot의 position이다.
+- Along이 continuous인 종류(regression)는 두 position을 type으로 구분할 수 없으므로 lone `x`/`y`를 현재 방향의
+  축으로 읽는다(vertical: `x` → along, `y` → value). `role-missing` 거부가 알려 주는 call
+  (`optionPath` + `candidates[0]`)은 그대로 성공한다. Candidates는 measure가 필요하면 number field, category가
+  필요하면 그 밖의 field(날짜 포함)다.
+- Category 위에 서는 종류(bar, dot, box, strip 등)로 넘어가는 temporal along은 그 날짜들을 category로 읽는다
+  (`fieldType: "nominal"`, 새로 만들 때와 같음). Time axis를 그리는 종류(line, area, point)는 temporal을 유지하고,
+  `to` 옆에 날짜 field만 말하면(`x: "day"`) measure가 아니라 along이다. 아직 그리지 않은 field의 type은 position
+  encoder와 같은 값 추론으로 읽는다.
+- `describeAction`은 `editPlot`/`switchMark`의 option 어휘를 차트에서 읽는다: plot 자신의(`editPlot`) 또는 새 종류의
+  (`switchMark`) create action option + 공용 단어 + series 단어. 실행되는 요청을 단어 때문에 `incompatible`로 답하지
+  않으며 `execute: true` 결과는 실제 실행과 일치한다(`restatedPlotOptions`, `src/inspection.js`).
 - `to` 옆의 `aggregate`, `value`, `category`는 `editPlot`과 같은 공용 단어이며 새 종류의 option으로 읽는다. 위치 하나만
   주면 이산 field는 `along`, 연속·집계 field는 `value`다(`switchMark({ to: "bar", x: "country" })`).
 - `switchCategoryMark`는 summary를 유지하는 bar↔point 전환으로 남는다.

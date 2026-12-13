@@ -11,6 +11,7 @@ import { readLinePosition } from "../../../grammar/lineMissing.js";
 import { validateUserId } from "../../../core/identifiers.js";
 import { getPositionCoordinateDefaults } from "../../../grammar/coordinates.js";
 import {
+  inferFieldTypeOfValues,
   isNominalValue,
   readNominalField,
   readQuantitativeField,
@@ -192,6 +193,9 @@ export function previewNativePositionFrame(program, layer, requestedCoordinate, 
     } };
 }
 
+// Marks that stand on a band: a date names the band it stands on.
+const BAND_POSITION_MARKS = Object.freeze(["bar", "rect"]);
+
 function inferDatumFieldType(datum, operation) {
   if (Number.isFinite(datum)) return "quantitative";
   if (isNominalValue(datum)) return "nominal";
@@ -293,7 +297,14 @@ export function resolveLayerPositionEncoding(program, channel, args, operation, 
       : layer.mark.type === "arc" && channel === "theta" &&
           ["count", "sum"].includes(args.aggregate)
         ? "nominal"
-        : "quantitative"
+        // A field named without a type has the type of its values. A field
+        // being summarized or binned is a measure whatever it holds, and an
+        // arc's angle is one unless it counts or sums (the rule above).
+        : (hasField && typeof args.field === "string" && args.aggregate === undefined && args.bin === undefined &&
+            layer.mark.type !== "arc"
+            ? inferFieldTypeOfValues(sourceDataset?.values, args.field,
+                { temporal: !BAND_POSITION_MARKS.includes(layer.mark.type) })
+            : undefined) ?? "quantitative"
   );
   const fieldType = requestedFieldType === "nominal"
     ? "nominal"

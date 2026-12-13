@@ -304,6 +304,13 @@ Source-owned Text의 inherited aliases는 domain, guide inference/rebinding, sca
 - `fieldType`: Implemented. Point와 rect x/y는 quantitative/temporal/ordinal/nominal, line과 area는 아래 canonical
   compatibility matrix, bar는 quantitative/temporal/ordinal을 mark grain에 맞게 지원한다. Rect categorical x/y는
   band scale cell을 만들고 continuous x는 matching x2와 함께 ranged cell을 완성한다.
+  생략 시 channel에 이미 있는 fieldType을 유지하고, 없으면 field의 값에서 읽는다(`inferFieldTypeOfValues`,
+  `src/grammar/scales/fields.js`): 모든 값이 number면 quantitative, 모든 값이 날짜 문자열
+  (`YYYY-MM-DD` 또는 `YYYY/MM/DD`, 시각 선택)이면 temporal(band 위에 서는 bar/rect는 nominal), number가 하나도
+  없으면 nominal이다. Number와 text가 섞인 field는 quantitative로 두어 맞지 않는 row를 오류로 알린다.
+  `aggregate`나 `bin`이 있는 요청과 arc channel은 값 추론을 하지 않는다(요약되는 field는 measure, arc theta는
+  count/sum일 때만 nominal). `encodeY`와 polar position channel, 이 encoder를 거치는 모든 complete-plot
+  facade(`createLinePlot`, `createAreaPlot`, `createScatterPlot` 등)가 같은 규칙을 쓴다.
 - `scale`: Implemented. 위 shared contract를 사용한다. 기본 ID는 `x`, auto range는 left-to-right plot bounds다.
 - `coordinate`: Implemented, coordinate ID. 생략 시 positional action이 Cartesian `main` coordinate를
   만들거나 existing compatible coordinate를 사용하고 layer에 저장한다.
@@ -342,6 +349,10 @@ Source-owned Text의 inherited aliases는 domain, guide inference/rebinding, sca
 ### Formal values — `encodeX`
 
 - Implemented: `encodeX({ field: FieldName; target?: UserId; fieldType?: "quantitative" | "temporal" | "ordinal"; scale?: PositionScale; coordinate?: UserId; aggregate?: AggregateOperation; bin?: BinDefinition; stack?: "zero" | "normalize" | null })`; 실제 조합은 canonical matrix와 mark grain policy가 제한한다.
+- ✅ Covered: 생략된 `fieldType`의 값 추론(text → nominal, date text → temporal 또는 band mark에서 nominal, number →
+  quantitative, 섞인 값 → row 오류, 명시한 type과 기존 channel type 유지). Evidence:
+  `test/unit/actions/charts/plot-request-words.test.js`, `test/unit/actions/encodings/aggregate-line-y-encoding.test.js`,
+  `test/unit/actions/encodings/bar-authoring-order.test.js`.
 - Implemented quantitative extension: `{ scale?: { type?: "log" | "pow" | "sqrt" | "symlog"; base?: PositiveFiniteExceptOne; exponent?: PositiveFinite; constant?: PositiveFinite; clamp?: boolean; reverse?: boolean } }` for compatible point, line, area, bar and rule materializers.
 - Implemented point fallback: `{ scale?: { unknown?: Finite } }`; temporal `time` remains UTC-only.
 - Implemented Rule/Rect/independent Text datum shorthand: `encodeX({ datum, target?, fieldType?, scale?, coordinate? })`; omitted

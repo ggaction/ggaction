@@ -34,7 +34,7 @@ program.encodeX({
 | --- | --- | --- |
 | `field` | non-empty string | required |
 | `target` | line mark ID | current mark |
-| `fieldType` | `"temporal"` | required for line marks |
+| `fieldType` | `"temporal"` | inferred for date text (`YYYY-MM-DD`); state it for years and timestamps |
 | `coordinate` | coordinate ID | layer coordinate, then `"main"` |
 | `scale.id` | scale ID | `"x"` |
 | `scale.type` | `"time"` | `"time"` |

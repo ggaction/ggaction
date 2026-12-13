@@ -8,6 +8,7 @@ import { isPlainObject } from "../../core/immutable.js";
 import { POSITION_ENCODING_CHANNELS } from "../../core/vocabulary.js";
 import { collectResourceReferences } from "../../core/resourceReferences.js";
 import { findDataset } from "../../selectors/datasets.js";
+import { inferFieldTypeOfValues } from "../../grammar/scales/fields.js";
 import { findLayer, selectImplicitLayer } from "../../selectors/layers.js";
 import { ownedClosure, ownership } from "../../selectors/markOwners.js";
 import { findSemanticScale } from "../../selectors/scales.js";
@@ -23,7 +24,8 @@ import { mergeOptions, plotRecord, plotSource, withPlotRecord } from "./plotReco
 import {
   PLOT_KINDS, isDiscrete, plotKindNames, plotKindOfAction, plotKindOfMark, readLayerRoles, resolvePlotKind,
   roleChannels, roleOption, splitOptions, SERIES_OPTIONS, drawsSeries, seriesField, spellRoles,
-  sharedRoles
+  sharedRoles,
+  SHARED_WORDS
 } from "./plotKinds.js";
 import { CHANNEL_METHODS } from "../encodings/channels.js";
 import { hasInferableLegend } from "../guides/applicability.js";
@@ -97,8 +99,12 @@ function fieldContext(program, layer, source) {
       for (const encoding of Object.values(layer?.encoding ?? {})) {
         if (encoding?.field === field && typeof encoding.fieldType === "string") return encoding.fieldType;
       }
+      // A field the plot does not draw yet has the type of its values, read
+      // the way a position that names it alone reads them. Values that do
+      // not agree (a number beside text) are no measure and no time axis.
       const value = sample(field);
-      return typeof value === "number" ? "quantitative" : value instanceof Date ? "temporal" : "nominal";
+      return inferFieldTypeOfValues(rows, field, { temporal: true }) ??
+        (value instanceof Date ? "temporal" : "nominal");
     },
     orientationOf(field) {
       if (field === undefined) return undefined;
@@ -187,8 +193,9 @@ function assertRoles(kind, roles, owner, operation, to, program, source, context
     return;
   }
   const option = roleOption(kind, missing);
-  const wanted = field => missing === "value" || needs.along === "continuous" && missing === "along"
-    ? !isDiscrete({ fieldType: context.fieldType(field) }) : isDiscrete({ fieldType: context.fieldType(field) });
+  // A measure is a number; a category is anything else, a date included.
+  const wanted = field => (missing === "value" || needs.along === "continuous" && missing === "along") ===
+    (context.fieldType(field) === "quantitative");
   const candidates = program === undefined ? [] : dataFields(program, source).filter(field => wanted(field) &&
     field !== roles.value?.field && (field !== roles.along?.field || missing === "along"));
   throw annotateError(new Error(
@@ -568,14 +575,15 @@ function rebuildPlot(program, owner, current, operation, { action: method, optio
 // A revision names roles in the words the author has: a bar's `value`, a
 // dot's `aggregate`, a measure as `{ field, aggregate }`. Words the plot's
 // create action does not take are read as roles, and what they change is
-// written in that action's own spelling; a summary stated inside the value is
-// moved to the option the action has for it.
+// written in that action's own spelling (`worded`, in the plot's orientation
+// as it stands) beside the options stated literally; a summary stated inside
+// the value is moved to the option the action has for it.
 function inOwnWords(kind, current, changes, owner, operation) {
   const definition = PLOT_KINDS[kind];
   const lifted = definition.summarized === undefined ? changes
     : liftMeasure(changes, operation, definition.summarized);
   const shared = sharedRoles(kind, lifted, current.context);
-  if (shared === undefined) return lifted;
+  if (shared === undefined) return { literal: lifted, worded: {} };
   const roles = mergeRoles(current.roles, shared.roles);
   // A value restated by field alone keeps the summary it is drawn with.
   if (shared.roles.value !== undefined && shared.roles.value.aggregate === undefined &&
@@ -584,7 +592,7 @@ function inOwnWords(kind, current, changes, owner, operation) {
   }
   let before, after;
   try { before = definition.write(current.roles); after = definition.write(roles); }
-  catch { return lifted; }
+  catch { return { literal: lifted, worded: {} }; }
   const own = {};
   for (const key of new Set([...Object.keys(before), ...Object.keys(after)])) {
     if (!sameWritten(before[key], after[key])) own[key] = after[key];
@@ -597,7 +605,7 @@ function inOwnWords(kind, current, changes, owner, operation) {
       `${definition.action} draws one mark per row and takes no summary.`
     ), { code: "incompatible-resource", reason: "no-such-role", target: owner.id, optionPath: shared.words[0] });
   }
-  return { ...shared.rest, ...own };
+  return { literal: shared.rest, worded: own };
 }
 
 function replaceOptions(options, changes) {
@@ -617,7 +625,8 @@ function replaceOptions(options, changes) {
 export function revisePlot(program, owner, changes, operation, { whole = false } = {}) {
   const current = currentPlot(program, owner, operation);
   const kind = current.kind;
-  const { orientation, ...stated } = kind === undefined ? changes : inOwnWords(kind, current, changes, owner, operation);
+  const { literal: { orientation, ...literal }, worded } = kind === undefined
+    ? { literal: changes, worded: {} } : inOwnWords(kind, current, changes, owner, operation);
   // A bar of two numeric positions takes the word in its own sense.
   const turns = orientation !== undefined && kind !== undefined &&
     !(kind === "bar" && !isDiscrete(current.roles.along));
@@ -625,18 +634,38 @@ export function revisePlot(program, owner, changes, operation, { whole = false }
   // otherwise a stated object is merged into the option it revises.
   const merge = whole ? replaceOptions : mergeOptions;
   // `color: false` puts the series down, by whichever options the kind spells it.
-  if (!whole && kind !== undefined && SERIES_OPTIONS.some(key => stated[key] === false)) {
-    for (const key of new Set([...SERIES_OPTIONS.filter(option => stated[option] === false),
-      ...Object.keys(splitOptions(kind, "") ?? {})])) stated[key] = undefined;
+  if (!whole && kind !== undefined && SERIES_OPTIONS.some(key => literal[key] === false)) {
+    for (const key of new Set([...SERIES_OPTIONS.filter(option => literal[option] === false),
+      ...Object.keys(splitOptions(kind, "") ?? {})])) literal[key] = undefined;
   }
+  // Roles restated in shared words are the plot's roles before it turns: the
+  // turn then carries them to the other axis. A position stated literally is
+  // the position of the plot as it will be.
   const options = turns
-    ? merge(orientedOptions(kind, current.roles, current.options, orientation, owner, operation), stated)
-    : merge(current.options, orientation === undefined ? stated : { ...stated, orientation });
+    ? merge(orientedOptions(kind, current.roles, merge(current.options, worded), orientation, owner, operation), literal)
+    : merge(current.options, { ...literal, ...worded, ...(orientation === undefined ? {} : { orientation }) });
   const roles = kind === undefined ? undefined
     : { ...mergeRoles(current.roles, PLOT_KINDS[kind].read(options, current.context)),
       ...(turns ? { orientation } : {}) };
   // The create action the plot is rebuilt through validates its own request.
   return rebuild(program, owner, current, operation, { action: current.action, options, kind, roles });
+}
+
+/**
+ * editPlot and switchMark take the options of a create action — the plot's
+ * own, or the new kind's — beside the words every plot answers to. Their
+ * vocabulary is therefore a fact of the chart; inspection reads it here.
+ * `undefined`: the request names no plot or kind to read it from.
+ */
+export function restatedPlotOptions(program, operation, { target, to } = {}) {
+  try {
+    const create = operation === "switchMark"
+      ? PLOT_KINDS[resolvePlotKind(to)]?.action
+      : currentPlot(program, resolvePlot(program, target, operation), operation).action;
+    return create === undefined ? undefined : { create, words: [...SHARED_WORDS, ...SERIES_OPTIONS] };
+  } catch {
+    return undefined;
+  }
 }
 
 export const editPlot = /* @__PURE__ */ action(
@@ -686,8 +715,14 @@ export const switchMark = /* @__PURE__ */ action(
     const lifted = definition.summarized === undefined ? said : liftMeasure(said, operation, definition.summarized);
     const shared = sharedRoles(kind, lifted, current.context);
     const given = shared === undefined ? lifted : shared.rest;
-    const roles = mergeRoles(mergeRoles(current.roles, shared?.roles), definition.read(given, current.context, { partial: true }));
+    const roles = mergeRoles(mergeRoles(current.roles, shared?.roles), definition.read(given, current.context,
+        { partial: true, along: definition.needs.along, orientation: current.roles.orientation }));
     if (plain) delete roles.series;
+    // A kind that stands its marks on categories reads a date axis as its
+    // dates: each one is a category, as it is when the kind is made afresh.
+    if (definition.needs.along === "category" && roles.along?.fieldType === "temporal") {
+      roles.along = { field: roles.along.field, fieldType: "nominal" };
+    }
     if (orientation !== undefined) {
       orientedOptions(kind, roles, {}, orientation, owner, operation);
       roles.orientation = orientation;

@@ -52,15 +52,20 @@ function seriesOf(options, context, taken = []) {
 
 // Two position options: the measured one is the aggregated one, else the
 // continuous one that faces a category, else y.
-function readPositions(options, context, { partial = false } = {}) {
+function readPositions(options, context, { partial = false, along: laidAlong, orientation } = {}) {
   const x = typed(options.x, context);
   const y = typed(options.y, context);
   if (x === undefined && y === undefined) return undefined;
   // One position named beside a request says which role it is by what it is:
   // a category lays the marks along its axis, a measure is what they show.
+  // Where the kind lays its marks along a measure too, what it is cannot say:
+  // the axis it was named on does, in the plot's orientation as it stands.
   const lone = partial && options.valueChannel === undefined && (x === undefined) !== (y === undefined) ? x ?? y : undefined;
   if (lone !== undefined) {
-    const measured = lone.aggregate !== undefined || !isDiscrete(lone);
+    // A date is where a mark stands, never what it measures.
+    const measured = laidAlong === "continuous" && lone.aggregate === undefined && !isDiscrete(lone)
+      ? (x !== undefined) === (orientation === "horizontal")
+      : lone.aggregate !== undefined || lone.fieldType === "quantitative";
     return {
       ...(measured ? { value: measure(lone) } : { along: { field: lone.field, fieldType: lone.fieldType } }),
       orientation: (x !== undefined) === measured ? "horizontal" : "vertical",
@@ -69,7 +74,8 @@ function readPositions(options, context, { partial = false } = {}) {
   }
   const valueOnX = options.valueChannel === "x" || options.valueChannel === undefined && (
     y === undefined || x?.aggregate !== undefined ||
-    x !== undefined && y.aggregate === undefined && isDiscrete(y) && !isDiscrete(x));
+    x !== undefined && y.aggregate === undefined && isDiscrete(y) && !isDiscrete(x) ||
+    x !== undefined && y.aggregate === undefined && y.fieldType === "temporal" && x.fieldType === "quantitative");
   const [along, value] = valueOnX ? [y, x] : [x, y];
   return {
     ...(along === undefined ? {} : { along: { field: along.field, fieldType: along.fieldType } }),
@@ -235,7 +241,7 @@ const ROLE_OPTIONS = Object.freeze({
 // The words every plot answers to, whatever its own create action calls them:
 // a category, a value (a field, or `{ field, aggregate }`), and the summary
 // taken per category under either of the names the create actions give it.
-const SHARED_WORDS = Object.freeze(["category", "value", "summary", "aggregate"]);
+export const SHARED_WORDS = Object.freeze(["category", "value", "summary", "aggregate"]);
 const readShared = readCategoryValue("summary");
 
 /**

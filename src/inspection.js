@@ -30,6 +30,7 @@ import { plotComposition } from "./selectors/plotComposition.js";
 import { overlaySourceReason } from "./grammar/overlay.js";
 import { findUpstreamTransform } from "./materialization/dataProvenance.js";
 import { planLayerPlot } from "./actions/composition/layerPlan.js";
+import { restatedPlotOptions } from "./actions/charts/plots.js";
 import { resolveAdjacentSource } from "./materialization/adjacentSource.js";
 import { normalizeActionTargets } from "./grammar/actionTargets.js";
 import { resolveGraphicClipBounds, resolveGraphicParentOffset } from "./grammar/schemas/graphicBounds.js";
@@ -67,6 +68,7 @@ export function getExpressionFunctions(options = {}) {
 }
 
 const KINDS = new Set(["data", "mark", "scale", "coordinate", "guide", ...STORED_RESOURCE_KINDS]);
+const RESTATING_ACTIONS = new Set(["editPlot", "switchMark"]);
 const ACTION_DESCRIPTORS = new Map(BUILTIN_ACTION_DESCRIPTOR_RECORDS.map(
   ([name, options, idOptions, prerequisites, entryPoints]) => [name, {
     options: options.map(([path, required, kind, choices, unit]) => ({
@@ -233,6 +235,22 @@ export function describeAction(program, { action, target, options = {}, execute 
       && !APPEARANCE_MARK_TYPES[action].includes(targetResource.mark.type)) {
     descriptor = { ...descriptor, options: descriptor.options.filter(definition =>
       !["field", "fieldType", "scale"].includes(definition.path)) };
+  }
+  // An action that restates another action's request takes that action's
+  // options too: which one is a fact of the chart and of the request.
+  const restated = RESTATING_ACTIONS.has(action)
+    ? restatedPlotOptions(atChildPath(program, target?.childPath), action,
+        { target: options.target ?? (target?.kind === "mark" ? target.id : undefined), to: options.to })
+    : undefined;
+  if (restated !== undefined && descriptor !== undefined) {
+    const own = new Set(descriptor.options.map(definition => definition.path));
+    descriptor = { ...descriptor, options: [...descriptor.options,
+      ...(ACTION_DESCRIPTORS.get(restated.create)?.options ?? [])
+        .filter(definition => !own.has(definition.path) && definition.path !== "id")
+        .map(definition => ({ ...definition, required: false })),
+      ...restated.words.filter(word => !own.has(word) &&
+        !ACTION_DESCRIPTORS.get(restated.create)?.options.some(definition => definition.path === word))
+        .map(path => ({ path, required: false, kind: "object" }))] };
   }
   const optionNames = metadata.options ?? descriptor?.options.map(option => option.path);
   if (optionNames === undefined) {

@@ -90,6 +90,12 @@ Revising or redrawing a plot with `editPlot` and `switchMark`:
 | `category-order-not-kept` | The edit cannot keep the order set by `orderCategories` | `removeCategoryOrder` (in `use`) or a new `orderCategories`, then the edit again |
 | `labels-not-kept` | The new kind cannot draw the plot's mark labels | `removeMarkLabels({ target })` (in `use`) with the label id the message names, then the edit again |
 | `encoding-not-kept` | The new kind cannot draw one of the plot's field encodings | `removeEncoding` (in `use`), then the edit again |
+| `series-not-kept` | The new kind has no series, such as a box plot or a pie, or separates its marks by a field of exactly two values, such as a split violin; the plot is colored by another field | The same call with `color: false`, as the message shows: `switchMark({ to: "box", color: false })` |
+| `reference-not-kept` | A reference line, band, or statistic was drawn against an axis the new kind does not have, such as a value axis on a pie | `removeMark({ target })` (in `use`) with the mark the message names, then the call again |
+| `overlay-not-kept` | The new kind cannot carry an overlay drawn on the plot | `removeMark({ target })` (in `use`) with the overlay id the message names, then the call again |
+| `mark-filter-not-kept` | A filter set with `filterMarks` cannot be applied to the revised plot, for example because it tests a field the new marks do not keep | `removeMarkFilter({ target })` (in `use`), then the call again |
+| `selection-not-kept` | A selection made with `selectMarks` no longer matches marks of the revised plot | `removeMarkSelection({ selection })` (in `use`) or `editMarkSelection`, then the call again |
+| `statistic-not-kept` | Settings stated on the plot's statistic, such as a bandwidth, do not fit the revised plot | The call without them, then `editPlot` (in `use`) to state them again |
 
 Encodings, selections, and axes:
 

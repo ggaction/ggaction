@@ -3080,13 +3080,6 @@
     "reason": "Worker support file, not a page module. Its source is examples/graph-inference/browser-worker.js with the public ggaction/graph import, and the graph-inference-browser-worker case bundles and runs it in a module Worker in Chromium."
   },
   {
-    "id": "docs/editing-charts.md#revise-or-redraw-any-plot:2",
-    "sha256": "4df534eb979ad9c2835a14916a0cb974c5ea04fcb2f84f34fcc2121fdc294dfe",
-    "mode": "contextual-fragment",
-    "owner": "docs/editing-charts.md",
-    "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Revise or redraw any plot\" on docs/editing-charts.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
-  },
-  {
     "id": "docs/editing-charts.md#field-encodings-on-a-finished-plot:1",
     "sha256": "9348de0e31099d6db661f4f06834d16e7528ea05699c3e5f60522f50821c681b",
     "mode": "contextual-fragment",
@@ -3106,5 +3099,19 @@
     "mode": "contextual-fragment",
     "owner": "docs/editing-charts.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Compositions of charts\" on docs/editing-charts.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
+  },
+  {
+    "id": "docs/editing-charts.md#revise-or-redraw-any-plot:1",
+    "sha256": "6b2bde789a89ea391b2350f27fe4f7cca4f0936d2b9ba50328e2c893ebfe3a51",
+    "mode": "contextual-fragment",
+    "owner": "docs/editing-charts.md",
+    "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Revise or redraw any plot\" on docs/editing-charts.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
+  },
+  {
+    "id": "docs/editing-charts.md#revise-or-redraw-any-plot:3",
+    "sha256": "4df534eb979ad9c2835a14916a0cb974c5ea04fcb2f84f34fcc2121fdc294dfe",
+    "mode": "contextual-fragment",
+    "owner": "docs/editing-charts.md",
+    "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Revise or redraw any plot\" on docs/editing-charts.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   }
 ]
