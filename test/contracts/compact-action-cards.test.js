@@ -386,8 +386,8 @@ test("editPlot and switchMark cards state their options and the recovery the lib
     orientation: '"horizontal" | "vertical" | undefined',
     category: "string | { field: string } | undefined",
     value: "string | { field: string; aggregate?: string } | undefined",
-    aggregate: "string | undefined",
-    summary: "string | false | undefined"
+    aggregate: "false | AggregateOperation | undefined",
+    summary: "false | AggregateOperation | undefined"
   });
   assert.deepEqual(optionTypes("switchMark"), {
     target: "string | ActionTargetList | ScopedActionTarget | undefined",

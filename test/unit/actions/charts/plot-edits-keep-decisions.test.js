@@ -309,3 +309,18 @@ test("editRaincloudPlot and editECDFPlot take every option their create actions 
   assert.deepEqual(drawn(rain().editRaincloudPlot(turned)), drawn(rain(turned)));
   assert.deepEqual(drawn(rain().editRaincloudPlot(turned)), drawn(rain().editPlot(turned)));
 });
+
+test("a series put down with color: false is not handed to a later switch", () => {
+  const rows = Array.from({ length: 30 }, (_, index) => ({ cat: ["A", "B", "C", "D", "E"][index % 5],
+    series: ["u", "w", "x", "y", "z"][Math.floor(index / 6) % 5], v: (index * 7) % 11 }));
+  const lines = () => base(rows).createLinePlot({ id: "m", x: "cat", y: { field: "v", aggregate: "sum" }, color: "series" });
+  const appended = () => base(rows).createLinePlot({ id: "m", x: "cat", y: { field: "v", aggregate: "sum" } })
+    .encodeColor({ field: "series" });
+  for (const to of ["violin", "box"]) {
+    for (const make of [lines, appended]) {
+      const switched = make().editPlot({ color: false }).switchMark({ to });
+      assert.equal(switched.materializationConfigs.plots.m.roles?.series, undefined, to);
+      assert.deepEqual(drawn(switched), drawn(make().switchMark({ to, color: false })), to);
+    }
+  }
+});

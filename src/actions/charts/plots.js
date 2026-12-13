@@ -795,7 +795,10 @@ export function revisePlot(program, owner, changes, operation, { whole = false }
     assertStatistic(kind, asked.value, current.roles.value?.aggregate, owner, operation, statisticWord);
   }
   // The create action the plot is rebuilt through validates its own request.
-  const from = putsSeriesDown(changes) ? withoutLiveSeries(program, owner.id, current.roles?.along) : program;
+  // A series put down is no role the record hands to a later switch.
+  const plain = putsSeriesDown(changes);
+  if (plain && roles !== undefined && PLOT_KINDS[kind].read(options, current.context)?.series === undefined) delete roles.series;
+  const from = plain ? withoutLiveSeries(program, owner.id, current.roles?.along) : program;
   return rebuild(from, findLayer(from, owner.id), current, operation, { action: current.action, options, kind, roles });
 }
 
