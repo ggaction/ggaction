@@ -68,10 +68,11 @@ for (const [axis, channel, graphic, polar] of [
       const restored = replayed[`create${axis}Axis${part}`]()
         [`edit${axis}Axis${part}`]({ color: "#b91c1c" });
       assert.ok(restored.graphicSpec.objects[id(part)]);
-      assertAtomicFailures(q, [
-        { operation: () => q[`edit${axis}Axis`]({ [key]: false }) },
-        { operation: () => q[`edit${axis}Axis`]({ [key]: { color: "red" } }) }
-      ]);
+      // Removing the missing component changes nothing; editing it makes it.
+      assert.deepEqual(q[`edit${axis}Axis`]({ [key]: false }).graphicSpec, q.graphicSpec);
+      const made = q[`edit${axis}Axis`]({ [key]: { color: "#b91c1c" } });
+      assert.deepEqual(made.graphicSpec.objects[id(part)],
+        q[`create${axis}Axis${part}`]({ color: "#b91c1c" }).graphicSpec.objects[id(part)]);
     }
     assert.equal(JSON.stringify(p), before);
     const removed = p[`edit${axis}Axis`]({ line: false, ticksAndLabels: false, title: false });
@@ -91,8 +92,11 @@ for (const [axis, channel, graphic, polar] of [
       { operation: () => p[`edit${axis}Axis`]({ ticksAndLabels: false, labels: false }) },
       { operation: () => p[`edit${axis}Axis`]({ ticksAndLabels: { labels: false } }) }
     ]);
+    // A group removal takes the components that are there.
     const q = p[`edit${axis}Axis`]({ ticks: false });
-    assertAtomicFailures(q, [{ operation: () => q[`edit${axis}Axis`]({ ticksAndLabels: false }) }]);
+    const r = q[`edit${axis}Axis`]({ ticksAndLabels: false });
+    assert.equal(r.graphicSpec.objects[id("Labels")], undefined);
+    assert.deepEqual(r.graphicSpec.objects[id("Line")], q.graphicSpec.objects[id("Line")]);
   });
 }
 

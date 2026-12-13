@@ -41,7 +41,10 @@ test('editAxes rejects missing, malformed, empty, duplicate and late failing edi
   }
   const noAxes = chart().createCanvas({ width: 600, height: 400 }).createData({ values: [{ x: 1, y: 2 }] })
     .createScatterPlot({ x: 'x', y: 'y', guides: false });
-  assert.throws(() => noAxes.editAxes({ x: { labels: { fontSize: 11 } } }));
+  // A named component that is missing is made with the requested options.
+  const labelled = noAxes.editAxes({ x: { labels: { fontSize: 11 } } });
+  assert.equal(labelled.guideConfigs.axis.x.labels.fontSize, 11);
+  assert.equal(labelled.graphicSpec.objects.xAxisLine, undefined);
 });
 
 test('editAxes delegates explicit named owners without creating or rebinding axes', () => {

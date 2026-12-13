@@ -32,9 +32,8 @@ function makeRemoveAxis(channel) {
       const hasGraphic = graphicIds.some(
         id => this.graphicSpec.objects[id] !== undefined
       );
-      if (semantic === undefined && config === undefined && !hasGraphic) {
-        throw new Error(`${operation} requires an existing ${channel}-axis.`);
-      }
+      // Removing an axis that is not there changes nothing.
+      if (semantic === undefined && config === undefined && !hasGraphic) return this;
       if (args.scale !== undefined && semantic?.scale !== args.scale) {
         throw new Error(`${operation} found no axis for scale "${args.scale}".`);
       }

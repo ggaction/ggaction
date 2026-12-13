@@ -10,7 +10,7 @@ test("legend block lookup shares explicit and unique owner resolution without mu
   assert.deepEqual(legendTargets(p), ["points"]); assert.equal(resolveLegendTarget(p, undefined, "editLegend"), "points");
   assert.equal(resolveLegendBlock(p, { target: "points", channel: "color" }).kind, "color");
   assert.throws(() => resolveLegendTarget(empty, undefined, "removeLegend"), /existing legend/);
-  assert.throws(() => resolveLegendTarget(empty, undefined, "editLegend"), /ambiguous/);
+  assert.throws(() => resolveLegendTarget(empty, undefined, "editLegend"), /existing legend: this chart has none/);
   assert.throws(() => resolveLegendTarget(p, "absent", "editLegend"), /Unknown legend target/);
   assert.throws(() => resolveLegendBlock(p, { target: "points", channel: "x" }), /unsupported legend channel/);
   assert.throws(() => resolveLegendBlock(p, { target: "points", channel: "shape" }), /no legend block/);

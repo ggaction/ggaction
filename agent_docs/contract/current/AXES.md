@@ -152,7 +152,9 @@ Cartesian line/ticks/labels/title의 실제 occupied bounds는 각 component pos
   `lineHeight`와 함께 쓸 수 없다.
 - `wrap`: `"word" | "character"`, 기본값은 `"word"`다. 너무 긴 word와 character mode는 Unicode grapheme cluster 단위로 나누며 결합 문자·한글 자모·emoji cluster를 보존한다. cluster 하나가 maxWidth보다 넓어도 쪼개지 않는다. LF·CRLF·CR hard break와 빈 줄의 간격을 보존한다. Boundary는 `Intl.Segmenter` grapheme 정책을 사용한다.
   Evidence: `test/unit/actions/guides/grapheme-wrapping.test.js`, `test/browser/backend-compatibility.browser.js`.
-- `lineHeight`: fontSize 이상의 finite number다. 생략하면 `fontSize * 1.2`다.
+- `lineHeight`: fontSize 이상의 finite number다. 생략하면 `fontSize * 1.2`다. Edit가 `fontSize`만 바꾸고 저장된
+  `lineHeight`가 새 크기를 덮지 못하면, 저장된 leading 비율(`lineHeight / 이전 fontSize`)을 유지하도록 같은 비율로
+  커진다. 여전히 덮는 값은 그대로 두고, 한 호출에서 덮지 못하는 `lineHeight`를 직접 지정하면 오류다.
 - `overlap`: `"error" | "allow"`, 기본값은 `"error"`다. Allow는 label-label 교차만 허용하며 Canvas
   overflow는 계속 거부한다. 같은 축 제목이 명시적 `overlap: "allow"`를 저장한 경우에만 그 제목과의 교차도 허용한다.
   Axis title과 label의 교차는 실제 개별 concrete label item의 occupied bounds로 검사한다.
@@ -269,7 +271,7 @@ Evidence: `test/unit/actions/guides/axis-grid-along-offset.test.js`, `test/contr
 
 Cartesian/Polar complete 생성은 `line`, `ticksAndLabels`, `title`의 false를 해당 component 생략으로 처리한다. 생략/{}는 기본 생성이며 셋 모두 false는 no-enabled-component 오류다. Group 내부 ticks/labels는 스타일 객체만 받는다. 원하는 한 component만 추가할 때는 focused create를 사용한다.
 
-네 family의 complete edit는 line/ticks/labels/ticksAndLabels/title false로 existing component를 제거한다. Missing component 제거·편집은 오류이고 group false는 ticks와 labels 둘 다 요구한다. Group과 개별 ticks/labels를 동시에 지시할 수 없다. 마지막 component 제거는 전체 axis remove owner로 semantic/config/layout을 정리하고 grid·mark·scale은 유지한다. 삭제한 component는 replay에서 다시 생기지 않으며 복원은 focused create가 소유한다.
+네 family의 complete edit는 line/ticks/labels/ticksAndLabels/title false로 existing component를 제거한다. Cartesian·Polar complete edit는 singular guide lifecycle([`../README.md`](../README.md))을 따른다: missing component의 patch는 focused create로 위임되고, missing component 제거는 no-op이며, group false는 있는 쪽만 제거한다. Parallel field axes는 기존처럼 missing component 제거·편집이 오류다. Group과 개별 ticks/labels를 동시에 지시할 수 없다. 마지막 component 제거는 전체 axis remove owner로 semantic/config/layout을 정리하고 grid·mark·scale은 유지한다. 삭제한 component는 replay에서 다시 생기지 않으며 복원은 focused create가 소유한다.
 
 Radial angle edit는 existing component가 최소 하나 있어야 한다. Angle과 false를 함께 지정하면 유지되는 component만 새 각도로 갱신한다. Theta complete/focused create에는 angle이 없으며 과거 무시되던 complete angle도 이제 오류다. Facade 재사용은 disabled component를 만들지 않고 기존 component를 false로 선언하면 conflict로 거부한다.
 
@@ -830,7 +832,7 @@ Ticks/labels의 count와 values는 배타적이고 같은 existing mode/default 
 
 ### Value coverage — `removeThetaAxis`
 
-- ✅ Covered: complete removal, immutable prior state and missing-resource error.
+- ✅ Covered: complete removal, immutable prior state and missing-resource no-op.
 - No proposal; Evidence: Polar axis unit tests.
 
 ## `removeRadialAxis`
@@ -842,7 +844,7 @@ Ticks/labels의 count와 values는 배타적이고 같은 existing mode/default 
 
 ### Value coverage — `removeRadialAxis`
 
-- ✅ Covered: complete removal, immutable prior state and missing-resource error.
+- ✅ Covered: complete removal, immutable prior state and missing-resource no-op.
 - No proposal; Evidence: Polar axis unit tests.
 
 ## `createXAxis`
@@ -1001,7 +1003,7 @@ Ticks/labels의 count와 values는 배타적이고 같은 existing mode/default 
 
 ## `editXAxisTicks`
 
-- Shared tick edit contract를 사용한다. existing tick config가 필요하다.
+- Shared tick edit contract를 사용한다. Ticks가 없으면 같은 option으로 `create{X,Y}AxisTicks`에 위임한다(singular guide lifecycle).
 - Coverage: `test/unit/actions/guides/axis-tick-actions.test.js`.
 
 ### Formal values — `editXAxisTicks`
@@ -1081,7 +1083,7 @@ Ticks/labels의 count와 values는 배타적이고 같은 existing mode/default 
 
 ## `editXAxisLabels`
 
-- Shared label edit contract를 사용하며 existing config/graphic이 필요하다.
+- Shared label edit contract를 사용한다. Labels가 없으면 같은 option으로 `create{X,Y}AxisLabels`에 위임한다(singular guide lifecycle).
 - Coverage: `test/unit/actions/guides/axis-label-actions.test.js`.
 
 ### Formal values — `editXAxisLabels`

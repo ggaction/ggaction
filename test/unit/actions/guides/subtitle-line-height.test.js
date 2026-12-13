@@ -74,9 +74,12 @@ test("invalid spacing, hidden-style conflicts, and overflow leave earlier progra
     assert.throws(() => p.editTitle({ subtitleLineHeight: value }), /subtitleLineHeight/);
     assert.throws(() => base().createTitle({ ...options, subtitleLineHeight: value }), /subtitleLineHeight/);
   }
-  assert.throws(() => p.editTitle({ subtitleStyle: { fontSize: 11 } }), /subtitleLineHeight/);
+  // A font-size edit that leaves the spacing alone keeps its 10:8 leading;
+  // naming a spacing that cannot cover the text is still a contradiction.
+  assert.equal(p.editTitle({ subtitleStyle: { fontSize: 11 } }).titleConfig.subtitleLineHeight, 13.75);
+  assert.throws(() => p.editTitle({ subtitleStyle: { fontSize: 11 }, subtitleLineHeight: 10 }), /subtitleLineHeight/);
   const hidden = p.editTitle({ subtitle: false }), hiddenSaved = serializeProgram(hidden);
-  assert.throws(() => hidden.editTitle({ subtitleStyle: { fontSize: 11 } }), /subtitleLineHeight/);
+  assert.equal(hidden.editTitle({ subtitleStyle: { fontSize: 11 } }).titleConfig.subtitleLineHeight, 13.75);
   assert.equal(serializeProgram(hidden), hiddenSaved);
   assert.throws(() => p.editTitle({ subtitleLineHeight: 1000 }), /margin space/);
   assert.equal(serializeProgram(p), saved);

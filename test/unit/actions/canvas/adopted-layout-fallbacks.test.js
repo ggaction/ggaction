@@ -149,3 +149,24 @@ test("fitting probes exact margins and never adopts measured layout to pass", ()
   const titled = fitted.editLegend({ position: "bottom" });
   assert.equal(canvasOf(titled).adoptedLayout, true);
 });
+
+test("labels wrapped and turned by their author stay as authored when the layout is adopted", () => {
+  const markets = ["North America Enterprise", "European Mid Market", "Asia Pacific Consumer", "Latin America Growth"];
+  const authored = { maxWidth: 72, wrap: "word", lineHeight: 14, rotation: { value: -24, unit: "degrees" } };
+  const fitted = chart().createCanvas({ width: 680, height: 420, margin: 130 })
+    .createData({ values: markets.map((market, index) => ({ market, score: 58 + index * 7 })) })
+    .createScatterPlot({ x: { field: "market", fieldType: "nominal" }, y: "score", guides: false })
+    .createXAxis({ ticksAndLabels: { labels: authored } })
+    .createYAxis()
+    .fitCanvas({ padding: 4 });
+  const lines = itemsOf(fitted, "xAxisLabels").length;
+  assert.ok(lines > markets.length, "the authored width wraps each market name");
+
+  // The fitted margins have no room for a title, so the layout is adopted.
+  const titled = fitted.editTitle({ text: "Account scores by sales market, as reported at the end of the last quarter" });
+  assert.equal(canvasOf(titled).adoptedLayout, true);
+  assert.equal(titled.guideConfigs.axis.x.labels.responsiveResult, undefined);
+  assert.equal(itemsOf(titled, "xAxisLabels").length, lines);
+  assert.ok(itemsOf(titled, "xAxisLabels").every(label => label.rotation !== 0));
+  assertRestores(titled);
+});

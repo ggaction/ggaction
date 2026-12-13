@@ -1,3 +1,4 @@
+import { duplicateGuide } from "../../singular.js";
 import { resolveColorSizeLayout } from "../../../../materialization/guides/legendSamples.js";
 import { conditionalLegendLayer } from "../../../../materialization/legendEncodings.js";
 import { resolveColorSizeConfig, createColorSizeLegendFromConfig, materializeColorSizeLegend } from "../colorSize.js";
@@ -269,9 +270,7 @@ export const createCategoricalLegend = /* @__PURE__ */ action(
           }
         }
       }
-      throw new Error(
-        `createCategoricalLegend requires a missing legend for ${config.kind}.`
-      );
+      throw duplicateGuide(`createCategoricalLegend requires a missing legend for ${config.kind}.`, "editLegend");
     }
     resolveLayout(this, config);
     return createCategoricalLegendFromConfig(this, config,

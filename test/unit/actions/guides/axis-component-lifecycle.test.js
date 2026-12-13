@@ -141,19 +141,18 @@ test("preflights every selected operation before returning any state or trace", 
   assert.deepEqual(options, { line: false, title: { offset: Infinity } });
 });
 
-test("rejects missing removals and group-leaf conflicts before cleanup", () => {
+test("removing a missing component changes nothing and group-leaf conflicts reject before cleanup", () => {
   const withoutLine = completeAxes().editXAxis({ line: false });
-  assert.throws(
-    () => withoutLine.editXAxis({ line: false }),
-    /requires an existing x-axis line/
-  );
+  const again = withoutLine.editXAxis({ line: false });
+  assert.deepEqual(again.graphicSpec, withoutLine.graphicSpec);
+  assert.deepEqual(again.semanticSpec.guides, withoutLine.semanticSpec.guides);
 
+  // A group removal takes the components that are there.
   const withoutTicks = completeAxes().editXAxis({ ticks: false });
-  assert.throws(
-    () => withoutTicks.editXAxis({ ticksAndLabels: false }),
-    /requires an existing x-axis ticks/
-  );
   assert.ok(withoutTicks.graphicSpec.objects.xAxisLabels);
+  const withoutGroup = withoutTicks.editXAxis({ ticksAndLabels: false });
+  assert.equal(withoutGroup.graphicSpec.objects.xAxisLabels, undefined);
+  assert.ok(withoutGroup.graphicSpec.objects.xAxisLine);
 
   const program = completeAxes();
   assert.throws(

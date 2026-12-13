@@ -44,6 +44,8 @@ import { findLegendLayer as findLayer } from "../../../materialization/legendEnc
 import { resolveLegendGraphicPlacement } from
   "../../../materialization/graphicHierarchy.js";
 import { resolveLegendBlock, resolveLegendTarget, validateLegendChannels } from "./target.js";
+import { legendTargets } from "../../../materialization/legendTargets.js";
+import { missingGuide } from "../singular.js";
 import { isEnumeratedSizeScaleType } from "../../../grammar/scales/index.js";
 import { SIZE_LEGEND_LABELS, SIZE_LEGEND_TITLE_STYLE, createSizeLegendFromConfig } from "./size.js";
 import {
@@ -945,10 +947,38 @@ function editAllLegendBlocks(program, args) {
   return next;
 }
 
+// No legend for the requested mark yet: the edit is the request to make one.
+// Where the legend goes decides its inferred spacing, so placement options
+// create it there; the remaining options are then an ordinary edit.
+const CREATION_PLACEMENT = Object.freeze(["position", "direction", "layout", "align", "columns", "titlePosition", "blockLayout", "at"]);
+function missingLegendTarget(program, args) {
+  const targets = legendTargets(program);
+  const changes = Object.keys(args).some(key => !["target", "channel"].includes(key));
+  if (!changes) return false;
+  return args.target === undefined ? targets.length === 0
+    : typeof args.target === "string" && !targets.includes(args.target) && findLayer(program, args.target) !== undefined;
+}
+
+function createMissingLegend(program, args) {
+  const placement = Object.fromEntries(CREATION_PLACEMENT
+    .filter(key => Object.hasOwn(args, key) && args[key] !== "auto" && args[key] !== "inherit")
+    .map(key => [key, args[key]]));
+  let created;
+  try {
+    created = program.createLegend({ ...(args.target === undefined ? {} : { target: args.target }), ...placement });
+  } catch (error) {
+    throw missingGuide(`editLegend found no legend to edit and could not make one. ${error.message}`,
+      { resource: "legend", use: "createLegend" });
+  }
+  const rest = Object.fromEntries(Object.entries(args).filter(([key]) => !Object.hasOwn(placement, key)));
+  return Object.keys(rest).some(key => !["target", "channel"].includes(key)) ? created.editLegend(rest) : created;
+}
+
 export const editLegend = /* @__PURE__ */ action(
-  { op: "editLegend", description: "Edit one or all existing legend blocks.", scope: "any" },
+  { op: "editLegend", description: "Edit one or all legend blocks, creating the legend when its mark has none.", scope: "any" },
   withGuideLayoutValidation(function (args = {}) {
     if (this.compositionSpec !== undefined) return editFacetParentLegend(this, "editLegend", args);
+    if (missingLegendTarget(this, args)) return createMissingLegend(this, args);
     if (args.channel === "all") return editAllLegendBlocks(this, args);
     const split = splitGuideVisibility(args, ["labels", "titleStyle"]);
     if (Object.keys(split.visibility).length) {

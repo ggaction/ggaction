@@ -4,7 +4,6 @@ import { action } from "../../../../core/action.js";
 import { resolvePolarGuideResources } from "../resolve.js";
 import {
   AXIS_COMPONENTS,
-  assertRemovableAxisComponent,
   hasAxisComponent,
   removeAxisComponent,
   validateEnabledAxisComponents
@@ -180,7 +179,7 @@ function applyAxisEdit(program, kind, args) {
     : program;
   const edit = (component, options) => {
     if (options === false) {
-      next = removeAxisComponent(next, kind, component);
+      if (hasAxisComponent(next, kind, component)) next = removeAxisComponent(next, kind, component);
     } else if (options !== undefined || angleChanged && hasAxisComponent(next, kind, component)) {
       next = next[`edit${prefix(kind)}Axis${component[0].toUpperCase() + component.slice(1)}`](options ?? {});
     }
@@ -216,14 +215,12 @@ function makeEditAxis(kind) {
   }, withGuideLayoutValidation(function (args = {}) {
     const split = splitGuideVisibility(args); args = split.args;
     if (Object.keys(args).length || !Object.keys(split.visibility).length) validateAxisEditArgs(kind, args, operation);
-    if (!AXIS_COMPONENTS.some(component => hasAxisComponent(this, kind, component))) {
+    // A named component that is missing is created by its leaf edit, and
+    // removing one that is missing changes nothing; only an edit that names
+    // no component needs an axis to apply to.
+    const names = ["line", "ticks", "labels", "ticksAndLabels", "title"].some(key => args[key] !== undefined);
+    if (!names && !AXIS_COMPONENTS.some(component => hasAxisComponent(this, kind, component))) {
       throw new Error(`${operation} requires an existing ${kind}-axis component.`);
-    }
-    for (const component of AXIS_COMPONENTS) {
-      if (args[component] === false ||
-          args.ticksAndLabels === false && ["ticks", "labels"].includes(component)) {
-        assertRemovableAxisComponent(this, kind, component, operation);
-      }
     }
     // Validate the whole proposal on an immutable branch before returning changes.
     applyAxisEdit(this, kind, args);

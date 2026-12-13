@@ -15,6 +15,7 @@ import { withGuideLayoutValidation } from "../../../materialization/guides/layou
 import { hasAdoptedLayout } from "../../../materialization/guides/adoptedLayout.js";
 import { wrapText } from "../../../layout/text.js";
 import { action } from "../../../core/action.js";
+import { duplicateGuide } from "../singular.js";
 import { validateUserId } from "../../../core/identifiers.js";
 import {
   validateKeys,
@@ -251,11 +252,12 @@ function makeEdit(channel) {
   const operation = names(channel);
   return action({ op: operation.edit, description: `Edit the ${channel}-axis title.` }, withGuideLayoutValidation(function (args = {}) {
       validateKeys(args, EDIT_OPTIONS, operation.edit);
+    const requested = args;
     const selected = selectCartesianAxis(this, channel, args, { create: false });
     const axisId = selected.id; args = selected.options;
     const graphic = axisGraphicIds(channel, axisId)[3];
     validateAxisTextPlacement(args, { title: true });
-    if (this.graphicSpec.objects[graphic]?.type !== "text") throw new Error(`${operation.edit} requires an existing axis title.`);
+    if (this.graphicSpec.objects[graphic]?.type !== "text") return this[operation.create](requested);
     const previous = this.guideConfigs.axis?.[axisId]?.title;
     if (!previous) throw new Error(`${operation.edit} requires title configuration.`);
     const { text, rotation: requestedRotation, ...appearance } = args;
@@ -331,7 +333,7 @@ function makeCreate(channel) {
     const scale = validateUserId(requestedScale ?? channel, "Scale id");
     const guideScale = this.semanticSpec.guides.axis?.[axisId]?.scale;
     if (guideScale && guideScale !== scale) throw new Error(`${operation.create} conflicts with the existing axis scale.`);
-    if (this.graphicSpec.objects[graphic]) throw new Error(`${operation.create} requires a missing axis title.`);
+    if (this.graphicSpec.objects[graphic]) throw duplicateGuide(`${operation.create} requires a missing axis title.`, operation.edit);
     const inferredText = !Object.hasOwn(args, "text");
     const text = validateText(
       requestedText ?? inferAxisTitleText(this, channel, scale)

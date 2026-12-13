@@ -50,6 +50,22 @@ Regenerate the compact index with `npm run contracts:catalog`. Contract tests ve
 - **Stable resource, edit gap**: independently addressable resource whose edit contract is planned or proposed.
 - **Primitive**: low-level semantic or graphic state operation.
 
+### Singular guide lifecycle
+
+차트에 하나뿐인 guide(chart title, mark별 legend, axis별 line·ticks·labels·title, 방향별 grid)는 앞선 step이
+무엇을 했는지와 무관하게 같은 요청이 같은 뜻을 갖는다.
+
+- `edit*`: resource가 없으면 같은 option으로 대응 `create*`를 wrapped child로 호출한다. 있으면 기존 patch 의미 그대로다.
+- `remove*`: resource가 없으면 program을 그대로 반환한다.
+- `create*`: 엄격하다. 이미 있으면 거부하고 error details에 `reason: "duplicate-resource"`와 `use: "<edit action>"`를 싣는다.
+- 만들 수 없는 경우(title text 없음, legend로 설명할 encoding 없음)는 `reason: "missing-resource"`로 거부하고 필요한 것을 message에 적는다.
+- 여러 개 존재할 수 있는 resource(mark, dataset, scale, named axis target)는 이 예외에 속하지 않는다.
+- 적용 action: `editTitle`/`removeTitle`, `edit{X,Y}Axis{Line,Ticks,Labels,Title}`, `edit{X,Y}Axis`의 nested component,
+  `remove{X,Y}Axis`, `edit{Horizontal,Vertical}Grid`, `removeGrid`, `editLegend`/`removeLegend`,
+  `edit{Theta,Radial}Axis{Line,Ticks,Labels,Title}`, `edit{Theta,Radial}Axis`의 nested component,
+  `remove{Theta,Radial}Axis`, `edit{Theta,Radial}Grid`.
+- Evidence: `test/unit/actions/guides/singular-guide-lifecycle.test.js`.
+
 ## Authoring rules
 
 Each implemented action appears exactly once under `current/` and keeps its purpose, signature, defaults and inference, interactions, state effects, rematerialization effects, errors, formal values, value coverage, future state, and executable evidence together. Shared family behavior may be stated once in the same domain file. Planned values must stay out of current signatures and public docs.

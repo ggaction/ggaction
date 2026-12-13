@@ -2835,7 +2835,7 @@
       "domain": "axes",
       "status": "implemented",
       "lifecycle": "Mutable resource",
-      "update": "Edits the x-axis line",
+      "update": "Edits the x-axis line; creates the resource from the same options when it is missing",
       "audit": "Complete",
       "coverage": {
         "contract": "complete",
@@ -2853,7 +2853,7 @@
       "domain": "axes",
       "status": "implemented",
       "lifecycle": "Mutable resource",
-      "update": "Edits the y-axis line",
+      "update": "Edits the y-axis line; creates the resource from the same options when it is missing",
       "audit": "Complete",
       "coverage": {
         "contract": "complete",
@@ -2907,7 +2907,7 @@
       "domain": "axes",
       "status": "implemented",
       "lifecycle": "Mutable resource",
-      "update": "Edits x-axis ticks; signed along-axis displacement is preserved during replay",
+      "update": "Edits x-axis ticks; signed along-axis displacement is preserved during replay; creates the resource from the same options when it is missing",
       "audit": "Complete",
       "coverage": {
         "contract": "complete",
@@ -2925,7 +2925,7 @@
       "domain": "axes",
       "status": "implemented",
       "lifecycle": "Mutable resource",
-      "update": "Edits y-axis ticks; signed along-axis displacement is preserved during replay",
+      "update": "Edits y-axis ticks; signed along-axis displacement is preserved during replay; creates the resource from the same options when it is missing",
       "audit": "Complete",
       "coverage": {
         "contract": "complete",
@@ -2979,7 +2979,7 @@
       "domain": "axes",
       "status": "implemented",
       "lifecycle": "Mutable resource",
-      "update": "Edits x-axis label style/layout and sets or resets a typed categorical labelMap; signed along-axis displacement is preserved during replay; opt-in flush contains unrotated label bounds inside the axis span, with optional mapped-tick edge distance and auto reset; typed per-value color overrides retain global fallback",
+      "update": "Edits x-axis label style/layout and sets or resets a typed categorical labelMap; signed along-axis displacement is preserved during replay; opt-in flush contains unrotated label bounds inside the axis span, with optional mapped-tick edge distance and auto reset; typed per-value color overrides retain global fallback; creates the resource from the same options when it is missing",
       "audit": "Complete",
       "coverage": {
         "contract": "complete",
@@ -2997,7 +2997,7 @@
       "domain": "axes",
       "status": "implemented",
       "lifecycle": "Mutable resource",
-      "update": "Edits y-axis label style/layout and sets or resets a typed categorical labelMap; signed along-axis displacement is preserved during replay; opt-in flush contains unrotated label bounds inside the axis span, with optional mapped-tick edge distance and auto reset; typed per-value color overrides retain global fallback",
+      "update": "Edits y-axis label style/layout and sets or resets a typed categorical labelMap; signed along-axis displacement is preserved during replay; opt-in flush contains unrotated label bounds inside the axis span, with optional mapped-tick edge distance and auto reset; typed per-value color overrides retain global fallback; creates the resource from the same options when it is missing",
       "audit": "Complete",
       "coverage": {
         "contract": "complete",
@@ -3123,7 +3123,7 @@
       "domain": "axes",
       "status": "implemented",
       "lifecycle": "Mutable resource",
-      "update": "Edits the x-axis title",
+      "update": "Edits the x-axis title; creates the resource from the same options when it is missing",
       "audit": "Complete",
       "coverage": {
         "contract": "complete",
@@ -3141,7 +3141,7 @@
       "domain": "axes",
       "status": "implemented",
       "lifecycle": "Mutable resource",
-      "update": "Edits the y-axis title",
+      "update": "Edits the y-axis title; creates the resource from the same options when it is missing",
       "audit": "Complete",
       "coverage": {
         "contract": "complete",
@@ -3177,7 +3177,7 @@
       "domain": "axes",
       "status": "implemented",
       "lifecycle": "Mutable resource",
-      "update": "Edits or removes selected existing x-axis components, including typed Cartesian display labels; retained visibility preserves styles when hidden",
+      "update": "Edits or removes selected existing x-axis components, including typed Cartesian display labels; retained visibility preserves styles when hidden; creates a named component that is missing and skips removal of one that is not there",
       "audit": "Complete",
       "coverage": {
         "contract": "complete",
@@ -3195,7 +3195,7 @@
       "domain": "axes",
       "status": "implemented",
       "lifecycle": "Mutable resource",
-      "update": "Edits or removes selected existing y-axis components, including typed Cartesian display labels; retained visibility preserves styles when hidden",
+      "update": "Edits or removes selected existing y-axis components, including typed Cartesian display labels; retained visibility preserves styles when hidden; creates a named component that is missing and skips removal of one that is not there",
       "audit": "Complete",
       "coverage": {
         "contract": "complete",
@@ -3213,7 +3213,7 @@
       "domain": "axes",
       "status": "implemented",
       "lifecycle": "Mutable resource",
-      "update": "Removes the complete x-axis resource",
+      "update": "Removes the complete x-axis resource; returns the program unchanged when nothing is there",
       "audit": "Complete",
       "coverage": {
         "contract": "complete",
@@ -3231,7 +3231,7 @@
       "domain": "axes",
       "status": "implemented",
       "lifecycle": "Mutable resource",
-      "update": "Removes the complete y-axis resource",
+      "update": "Removes the complete y-axis resource; returns the program unchanged when nothing is there",
       "audit": "Complete",
       "coverage": {
         "contract": "complete",
@@ -3303,7 +3303,7 @@
       "domain": "grid",
       "status": "implemented",
       "lifecycle": "Mutable resource",
-      "update": "Edits one horizontal grid; signed along-axis displacement is preserved during replay; retained visibility preserves styles when hidden",
+      "update": "Edits one horizontal grid; signed along-axis displacement is preserved during replay; retained visibility preserves styles when hidden; creates the resource from the same options when it is missing",
       "audit": "Complete",
       "coverage": {
         "contract": "complete",
@@ -3321,7 +3321,7 @@
       "domain": "grid",
       "status": "implemented",
       "lifecycle": "Mutable resource",
-      "update": "Edits one vertical grid; signed along-axis displacement is preserved during replay; retained visibility preserves styles when hidden",
+      "update": "Edits one vertical grid; signed along-axis displacement is preserved during replay; retained visibility preserves styles when hidden; creates the resource from the same options when it is missing",
       "audit": "Complete",
       "coverage": {
         "contract": "complete",
@@ -3357,7 +3357,7 @@
       "domain": "grid",
       "status": "implemented",
       "lifecycle": "Mutable resource",
-      "update": "Removes selected existing grid directions",
+      "update": "Removes selected existing grid directions; returns the program unchanged when nothing is there",
       "audit": "Complete",
       "coverage": {
         "contract": "complete",
@@ -3393,7 +3393,7 @@
       "domain": "legend_and_title",
       "status": "implemented",
       "lifecycle": "Mutable resource",
-      "update": "Edit whole-target content, one channel block, or all blocks; retain independent body offsets, title anchors and omitted appearance",
+      "update": "Edit whole-target content, one channel block, or all blocks; retain independent body offsets, title anchors and omitted appearance; creates the resource from the same options when it is missing",
       "audit": "Complete",
       "coverage": {
         "contract": "complete",
@@ -3537,7 +3537,7 @@
       "domain": "legend_and_title",
       "status": "implemented",
       "lifecycle": "Mutable resource",
-      "update": "Removes owned or selected channel blocks; optional suppression excludes them from automatic guides until createLegend restores them",
+      "update": "Removes owned or selected channel blocks; optional suppression excludes them from automatic guides until createLegend restores them; returns the program unchanged when nothing is there",
       "audit": "Complete",
       "coverage": {
         "contract": "complete",
@@ -3573,7 +3573,7 @@
       "domain": "legend_and_title",
       "status": "implemented",
       "lifecycle": "Mutable resource",
-      "update": "Self",
+      "update": "Self; creates the title from the same options when it is missing and text is given",
       "audit": "Complete",
       "coverage": {
         "contract": "complete",
@@ -3591,7 +3591,7 @@
       "domain": "legend_and_title",
       "status": "implemented",
       "lifecycle": "Mutable resource",
-      "update": "Removes the complete chart title resource",
+      "update": "Removes the complete chart title resource; returns the program unchanged when nothing is there",
       "audit": "Complete",
       "coverage": {
         "contract": "complete",
@@ -4311,7 +4311,7 @@
       "domain": "axes",
       "status": "implemented",
       "lifecycle": "Mutable resource",
-      "update": "Edits selected theta-axis components, including typed Cartesian display labels; retained visibility preserves styles when hidden",
+      "update": "Edits selected theta-axis components, including typed Cartesian display labels; retained visibility preserves styles when hidden; creates a named component that is missing and skips removal of one that is not there",
       "audit": "Complete",
       "coverage": {
         "contract": "complete",
@@ -4329,7 +4329,7 @@
       "domain": "axes",
       "status": "implemented",
       "lifecycle": "Mutable resource",
-      "update": "Edits components and shared angle; retained visibility preserves styles when hidden",
+      "update": "Edits components and shared angle; retained visibility preserves styles when hidden; creates a named component that is missing and skips removal of one that is not there",
       "audit": "Complete",
       "coverage": {
         "contract": "complete",
@@ -4347,7 +4347,7 @@
       "domain": "axes",
       "status": "implemented",
       "lifecycle": "Mutable resource",
-      "update": "Removes the complete theta axis",
+      "update": "Removes the complete theta axis; returns the program unchanged when nothing is there",
       "audit": "Complete",
       "coverage": {
         "contract": "complete",
@@ -4365,7 +4365,7 @@
       "domain": "axes",
       "status": "implemented",
       "lifecycle": "Mutable resource",
-      "update": "Removes the complete radial axis",
+      "update": "Removes the complete radial axis; returns the program unchanged when nothing is there",
       "audit": "Complete",
       "coverage": {
         "contract": "complete",
@@ -4401,7 +4401,7 @@
       "domain": "axes",
       "status": "implemented",
       "lifecycle": "Mutable resource",
-      "update": "Edits theta baseline style",
+      "update": "Edits theta baseline style; creates the resource from the same options when it is missing",
       "audit": "Complete",
       "coverage": {
         "contract": "complete",
@@ -4437,7 +4437,7 @@
       "domain": "axes",
       "status": "implemented",
       "lifecycle": "Mutable resource",
-      "update": "Edits radial baseline style",
+      "update": "Edits radial baseline style; creates the resource from the same options when it is missing",
       "audit": "Complete",
       "coverage": {
         "contract": "complete",
@@ -4473,7 +4473,7 @@
       "domain": "axes",
       "status": "implemented",
       "lifecycle": "Mutable resource",
-      "update": "Edits theta ticks",
+      "update": "Edits theta ticks; creates the resource from the same options when it is missing",
       "audit": "Complete",
       "coverage": {
         "contract": "complete",
@@ -4509,7 +4509,7 @@
       "domain": "axes",
       "status": "implemented",
       "lifecycle": "Mutable resource",
-      "update": "Edits radial ticks",
+      "update": "Edits radial ticks; creates the resource from the same options when it is missing",
       "audit": "Complete",
       "coverage": {
         "contract": "complete",
@@ -4545,7 +4545,7 @@
       "domain": "axes",
       "status": "implemented",
       "lifecycle": "Mutable resource",
-      "update": "Edits theta label style and sets or resets a typed categorical labelMap",
+      "update": "Edits theta label style and sets or resets a typed categorical labelMap; creates the resource from the same options when it is missing",
       "audit": "Complete",
       "coverage": {
         "contract": "complete",
@@ -4581,7 +4581,7 @@
       "domain": "axes",
       "status": "implemented",
       "lifecycle": "Mutable resource",
-      "update": "Edits radial labels",
+      "update": "Edits radial labels; creates the resource from the same options when it is missing",
       "audit": "Complete",
       "coverage": {
         "contract": "complete",
@@ -4617,7 +4617,7 @@
       "domain": "axes",
       "status": "implemented",
       "lifecycle": "Mutable resource",
-      "update": "Edits theta title",
+      "update": "Edits theta title; creates the resource from the same options when it is missing",
       "audit": "Complete",
       "coverage": {
         "contract": "complete",
@@ -4653,7 +4653,7 @@
       "domain": "axes",
       "status": "implemented",
       "lifecycle": "Mutable resource",
-      "update": "Edits radial title",
+      "update": "Edits radial title; creates the resource from the same options when it is missing",
       "audit": "Complete",
       "coverage": {
         "contract": "complete",
@@ -4707,7 +4707,7 @@
       "domain": "grid",
       "status": "implemented",
       "lifecycle": "Mutable resource",
-      "update": "Edits theta grid; retained visibility preserves styles when hidden",
+      "update": "Edits theta grid; retained visibility preserves styles when hidden; creates the resource from the same options when it is missing",
       "audit": "Complete",
       "coverage": {
         "contract": "complete",
@@ -4725,7 +4725,7 @@
       "domain": "grid",
       "status": "implemented",
       "lifecycle": "Mutable resource",
-      "update": "Edits radial grid; retained visibility preserves styles when hidden",
+      "update": "Edits radial grid; retained visibility preserves styles when hidden; creates the resource from the same options when it is missing",
       "audit": "Complete",
       "coverage": {
         "contract": "complete",

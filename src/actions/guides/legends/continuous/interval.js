@@ -1,3 +1,4 @@
+import { duplicateGuide } from "../../singular.js";
 import { assertLegendBoundsInsideCanvas, resolveContinuousBounds, resolveLegendBackgroundFromBounds } from "../../../../materialization/guides/legendLayout.js";
 import { legendThemeGap } from "../../../theme/state.js";
 import { intrinsicLegendConfig } from "../../../../materialization/legendGroups.js";
@@ -219,7 +220,7 @@ export const createIntervalLegend = /* @__PURE__ */ action(
     const resolved = resolveIntervalConfig(this, config);
     resolveIntervalLayout(this, resolved.config, resolved.scale);
     if (this.graphicSpec.objects.colorLegendSymbols !== undefined) {
-      throw new Error("createIntervalLegend requires a missing interval legend.");
+      throw duplicateGuide("createIntervalLegend requires a missing interval legend.", "editLegend");
     }
     return createIntervalLegendFromConfig(this, resolved.config);
   }

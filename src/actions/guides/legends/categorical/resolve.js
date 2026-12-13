@@ -1,3 +1,4 @@
+import { annotateError } from "../../../../core/diagnostics.js";
 import { geoFeatureDataset } from "../../../../materialization/geo/featureDataset.js";
 import { conditionalLegendLayer } from "../../../../materialization/legendEncodings.js";
 import { resolveSizeShapeMapping } from "../../../../grammar/legendCombinations.js";
@@ -42,6 +43,11 @@ export function resolveTarget(program, requested) {
   const current = findLayer(program, program.context.currentMark);
   if (isCategoricalTarget(current)) return current;
   const candidates = program.semanticSpec.layers.map(layer => conditionalLegendLayer(layer)).filter(isCategoricalTarget);
+  if (candidates.length === 0) {
+    throw annotateError(new Error(
+      "createLegend found no mark with a color or stroke encoding to describe. Add one first, for example encodeColor({ field })."
+    ), { reason: "missing-resource", resource: "legend" });
+  }
   if (candidates.length !== 1) {
     throw new Error(
       "createLegend requires target when the categorical mark is ambiguous."

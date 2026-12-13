@@ -67,9 +67,10 @@ test("validates positions, style, scale state, duplicates, and missing edits", (
   assert.throws(() => program.createXAxisLine({ lineWidth: -1 }), /non-negative/);
   assert.throws(() => program.createXAxisLine({ color: "" }), /non-empty/);
   assert.throws(() => program.createXAxisLine({ scale: "missing" }), /requires scale/);
-  assert.throws(() => program.editXAxisLine(), /existing/);
+  // An edit of a missing line makes it, as its create would.
+  assert.deepEqual(program.editXAxisLine().graphicSpec, program.createXAxisLine().graphicSpec);
   const created = program.createXAxisLine();
-  assert.throws(() => created.createXAxisLine(), /missing x-axis line/);
+  assert.throws(() => created.createXAxisLine(), /missing x-axis line\. Use editXAxisLine to change it\./);
 });
 
 test("creates and rematerializes top and right axis lines", () => {

@@ -214,7 +214,7 @@ editRadialGrid(options: EditPolarGridOptions): ChartProgram;
 
 ## `editVerticalGrid`
 
-- Signature와 behavior는 horizontal edit와 같으며 existing vertical grid와 x scale을 사용한다.
+- Signature와 behavior는 horizontal edit와 같으며 vertical grid와 x scale을 사용한다.
 - Scale/coordinate binding을 유지하고 wrapped `rematerializeVerticalGrid`만 호출한다.
 
 ### Formal values — `editVerticalGrid`
@@ -232,8 +232,9 @@ editRadialGrid(options: EditPolarGridOptions): ChartProgram;
 ## `editGrid`
 
 - Signature: `editGrid({ horizontal?, vertical? })` where each selected direction is `EditGridOptions`.
-- 최소 한 existing direction patch가 필요하다. Boolean은 removal과 혼동되므로 받지 않으며 direction
-  binding은 leaf edit과 동일하게 유지한다.
+- 최소 한 direction patch가 필요하다. Boolean은 removal과 혼동되므로 받지 않으며 direction
+  binding은 leaf edit과 동일하게 유지한다. Leaf edit는 singular guide lifecycle([`../README.md`](../README.md))을
+  따르므로 없는 direction의 patch는 그 grid를 만든다(`visible: false`는 만든 뒤 숨긴다).
 - Effect: 모든 nested patch를 먼저 검증하고 wrapped `editHorizontalGrid`/`editVerticalGrid`를
   deterministic horizontal→vertical order로 호출한다.
 
@@ -250,9 +251,10 @@ editRadialGrid(options: EditPolarGridOptions): ChartProgram;
 ## `removeGrid`
 
 - Signature: `removeGrid({ horizontal?, vertical? } = {})`.
-- No options removes every existing direction. Explicit booleans select only `true` directions; an explicit
-  false/false selection is invalid. Each selected direction removes semantic guide state, concrete lines and
-  stored materialization config while preserving scales, coordinates and marks.
+- No options removes every existing direction. Explicit booleans select only `true` directions. Each selected
+  existing direction removes semantic guide state, concrete lines and stored materialization config while
+  preserving scales, coordinates and marks. A selected direction that has no grid, and a call that selects
+  nothing, change nothing (singular guide lifecycle).
 
 ### Formal values — `removeGrid`
 

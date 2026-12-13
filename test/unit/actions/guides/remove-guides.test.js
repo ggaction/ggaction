@@ -59,10 +59,9 @@ test("removes one selected grid direction and allows recreation", () => {
   assert.equal(removed.semanticSpec.guides.grid.vertical, undefined);
   assert.equal(removed.graphicSpec.objects.verticalGridLines, undefined);
   assert.ok(recreated.graphicSpec.objects.verticalGridLines);
-  assert.throws(
-    () => removed.removeGrid({ horizontal: false, vertical: false }),
-    /at least one selected direction/
-  );
+  // Selecting nothing, or a direction that has no grid, changes nothing.
+  assert.deepEqual(removed.removeGrid({ horizontal: false, vertical: false }).graphicSpec, removed.graphicSpec);
+  assert.deepEqual(removed.removeGrid({ vertical: true }).graphicSpec, removed.graphicSpec);
 });
 
 test("validates removal selectors before changing existing resources", () => {

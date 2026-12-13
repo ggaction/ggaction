@@ -364,6 +364,12 @@ and absent shared owners reject. Selected member removal follows native fused-bl
 - Signature: `editLegend({ target?, channel?, channels?, representation?, position?, blockLayout?, at?, layout?, align?, direction?, columns?, offset?, titlePosition?, title?, symbol?, labels?, titleStyle?, itemGap?, rowPadding?, titlePadding?, border?, count?, values?, gradient?, order?, overflow? })`.
 - `target` selects an existing logical legend by mark ID. It may be omitted only when exactly one target owns all
   active blocks; independent targets are ambiguous.
+- Legend가 없을 때(생략된 target에 legend가 하나도 없거나, 명시한 mark에 legend가 없을 때)는 singular guide
+  lifecycle([`../README.md`](../README.md))에 따라 legend를 만든다. 위치가 inferred spacing을 정하므로 placement
+  option(`position`, `direction`, `layout`, `align`, `columns`, `titlePosition`, `blockLayout`, `at`)은 wrapped
+  `createLegend`에 그대로 넘기고, 나머지 option은 만든 legend에 대한 ordinary edit로 적용한다. 따라서
+  `editLegend({ position: "bottom" })`의 결과는 `createLegend({ position: "bottom" })`과 같다. Legend로 설명할
+  encoding이 없으면 `reason: "missing-resource"`로 거부하고 message에 필요한 encoding을 적는다.
 - At least one non-selector change is required. Mark encodings and scale bindings remain unchanged.
 - `channel?: LegendChannel` selects exactly one existing block of the resolved target. It cannot accompany
   `channels`, `blockLayout`, or `at`; it never creates, removes, or replaces content. Combined member aliases
@@ -609,6 +615,7 @@ config normalization과 rematerialization을 공유한다. Evidence:
 - Signature: `removeLegend({ target?, channels?, suppress? } = {})`.
 - `target`은 explicit mark ID 또는 unique existing legend owner로 resolve한다. Multiple owners는 `channels`가 한
   target에만 존재하더라도 explicit target을 요구해서 기존 target inference를 유지한다.
+- Legend가 하나도 없는 unit chart에서 `target`·`channels` 없는 호출은 program을 그대로 반환한다(singular guide lifecycle).
 - Omitted `channels`는 one stable mark target에 속한 모든 categorical, size, continuous color, interval, opacity와
   stroke-width block을 complete semantic/graphic/config resource 단위로 제거하는 기존 behavior다.
 - Explicit `channels`는 unique non-empty subset of
@@ -766,6 +773,9 @@ config normalization과 rematerialization을 공유한다. Evidence:
 ## `editTitle`
 
 - Signature: `editTitle({ text?, subtitle?, position?, align?, offset?, alongOffset?, gap?, maxWidth?, wrap?, lineHeight?, subtitleLineHeight?, titleStyle?, subtitleStyle? })`.
+- `titleStyle.fontSize`/`subtitleStyle.fontSize`만 바꾸는 edit는 저장된 `lineHeight`·`subtitleLineHeight`가 새 크기를
+  덮지 못할 때 저장된 leading 비율을 유지하도록 같은 비율로 키운다(shared `carryLineHeight`). 여전히 덮는 값은 유지하고,
+  같은 호출에서 덮지 못하는 줄 간격을 직접 지정하면 오류다.
 - 기존 chart title이 필수이며 최소 한 option을 요구한다. Omitted property는 기존 값을 유지한다.
 - `text`와 string `subtitle`은 semantic text를 교체하고 `subtitle: false`는 semantic subtitle과 concrete
   subtitle graphics를 제거한다. 이후 string subtitle로 다시 만들 수 있다.
@@ -773,7 +783,9 @@ config normalization과 rematerialization을 공유한다. Evidence:
 - Layout/wrapping option은 stored complete config와 합친 뒤 `createTitle`과 동일한 contract로 검증한다.
 - Effect: semantic text edit와 graphical config update를 분리하고 wrapped `rematerializeTitle`을 호출한다.
   single text와 wrapped text collection, subtitle 존재 여부와 edge rotation 변화는 stale graphic 없이 reconcile한다.
-- Errors: missing title, empty/unknown edit, invalid value/dependency, insufficient margin와 same-edge collision.
+- Title이 없으면 singular guide lifecycle([`../README.md`](../README.md))에 따라 같은 option으로 `createTitle`에 위임한다
+  (`subtitle: false`는 생략과 같다). 이때 `text`가 없으면 `reason: "missing-resource"`로 거부한다.
+- Errors: text 없는 missing title, empty/unknown edit, invalid value/dependency, strict layout의 insufficient margin와 same-edge collision.
 
 ### Formal values — `editTitle`
 
@@ -797,7 +809,7 @@ Along-offset evidence: `test/unit/actions/guides/title-along-offset.test.js`는 
 
 - Signature: `removeTitle()`.
 - Removes semantic title/subtitle, every concrete title graphic and stored title materialization config. It accepts
-  no options and requires an existing title resource.
+  no options. Without a title resource it returns the program unchanged (singular guide lifecycle).
 
 ### Formal values — `removeTitle`
 

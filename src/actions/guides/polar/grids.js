@@ -1,3 +1,4 @@
+import { duplicateGuide } from "../singular.js";
 import { mapPolarGuideValues } from "../../../materialization/guides/tickValues.js";
 import { withGuideVisibilityPaint } from "../../../materialization/guides/visibility.js";
 import { editGraphicProperties } from "../../primitives/graphicProperties.js";
@@ -184,7 +185,7 @@ function makeCreate(kind) {
     const graphic = polarGuideNames(kind).grid;
     if (this.semanticSpec.guides.grid?.[kind] !== undefined ||
         this.graphicSpec.objects[graphic] !== undefined) {
-      throw new Error(`${operations.create} requires a missing grid.`);
+      throw duplicateGuide(`${operations.create} requires a missing grid.`, operations.edit);
     }
     const resources = resolvePolarGuideResources(
       this,
@@ -224,7 +225,7 @@ function makeEdit(kind) {
     validatePolarGridOptions(args, operations.edit, false);
     const previous = this.guideConfigs.grid?.[kind];
     if (previous === undefined) {
-      throw new Error(`${operations.edit} requires an existing grid.`);
+      return this[operations.create](args);
     }
     const resources = { scale: previous.scale, coordinate: previous.coordinate };
     const config = resolveConfig(this, kind, args, resources, previous);

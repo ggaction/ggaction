@@ -8,6 +8,7 @@ import {
   createCategoricalLegendFromConfig
 } from "./lifecycle.js";
 import { resolveLegendTarget, validateLegendChannels } from "./target.js";
+import { legendTargets } from "../../../materialization/legendTargets.js";
 import { planLegendBlockTransitions } from "./transition.js";
 import { legendBlockChannels } from "./target.js";
 import { suppressLegendChannels } from "../../../materialization/legendSuppression.js";
@@ -79,6 +80,8 @@ export const removeLegend = /* @__PURE__ */ closedAction(
       throw new TypeError("removeLegend suppress must be a boolean.");
     }
     if (this.compositionSpec !== undefined) return editFacetParentLegend(this, "removeLegend", args);
+    // Removing a legend that is not there changes nothing.
+    if (args.target === undefined && args.channels === undefined && legendTargets(this).length === 0) return this;
     const target = resolveLegendTarget(this, args.target, "removeLegend");
     const targetKinds = Object.entries(this.guideConfigs.legend ?? {})
       .filter(([, config]) => config?.target === target)

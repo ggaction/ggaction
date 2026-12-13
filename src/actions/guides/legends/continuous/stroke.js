@@ -1,3 +1,4 @@
+import { duplicateGuide } from "../../singular.js";
 import { action, closedAction } from "../../../../core/action.js";
 
 import { resolveLegendGraphicPlacement } from
@@ -66,7 +67,7 @@ export const createStrokeGradientLegend = /* @__PURE__ */ action(
   function (args = {}) {
     const resolved = resolveStrokeGradientLegendCreation(this, args);
     if (this.guideConfigs.legend?.strokeGradient !== undefined) {
-      throw new Error("createStrokeGradientLegend requires a missing stroke legend.");
+      throw duplicateGuide("createStrokeGradientLegend requires a missing stroke legend.", "editLegend");
     }
     return createStrokeGradientLegendFromConfig(this, resolved.config);
   }
@@ -195,7 +196,7 @@ export const createStrokeIntervalLegend = /* @__PURE__ */ closedAction(
   function (args = {}) {
     const resolved = resolveStrokeIntervalLegendCreation(this, args);
     if (this.guideConfigs.legend?.strokeInterval !== undefined) {
-      throw new Error("createStrokeIntervalLegend requires a missing stroke legend.");
+      throw duplicateGuide("createStrokeIntervalLegend requires a missing stroke legend.", "editLegend");
     }
     return createStrokeIntervalLegendFromConfig(this, resolved.config);
   }

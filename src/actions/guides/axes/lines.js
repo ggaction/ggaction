@@ -8,6 +8,7 @@ import { editGraphicProperties } from "../../primitives/graphicProperties.js";
 import { isSourceOwnedText } from "../../../grammar/text.js";
 import { withGuideLayoutValidation } from "../../../materialization/guides/layout.js";
 import { action } from "../../../core/action.js";
+import { duplicateGuide } from "../singular.js";
 import { validateUserId } from "../../../core/identifiers.js";
 import {
   validateKeys,
@@ -78,13 +79,14 @@ function createEditAxisLine(channel) {
     { op: operation, description: `Edit the concrete ${channel}-axis line.` },
     withGuideLayoutValidation(function (args = {}) {
       validateKeys(args, EDIT_OPTIONS, operation);
+      const requested = args;
       const selected = selectCartesianAxis(this, channel, args, { create: false });
       const axisId = selected.id; args = selected.options;
       const { graphic } = axisIds(channel, axisId);
       const line = this.graphicSpec.objects[graphic];
 
       if (line?.type !== "line") {
-        throw new Error(`${operation} requires an existing ${channel}-axis line.`);
+        return this[channel === "x" ? "createXAxisLine" : "createYAxisLine"](requested);
       }
 
       const previous = this.guideConfigs.axis?.[axisId]?.line;
@@ -140,7 +142,8 @@ function createAxisLine(channel) {
       const { graphic, guidePath } = axisIds(channel, axisId);
 
       if (this.graphicSpec.objects[graphic] !== undefined) {
-        throw new Error(`${operation} requires a missing ${channel}-axis line.`);
+        throw duplicateGuide(`${operation} requires a missing ${channel}-axis line.`,
+          channel === "x" ? "editXAxisLine" : "editYAxisLine");
       }
 
     assertAxisFrame(previewAxisFrame(this, channel, axisId, { scale }, { line: true }));

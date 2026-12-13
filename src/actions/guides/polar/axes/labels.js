@@ -1,3 +1,4 @@
+import { duplicateGuide } from "../../singular.js";
 import { mapPolarGuideValues } from "../../../../materialization/guides/tickValues.js";
 import { materializeHardTextLines } from "../../../../materialization/textLines.js";
 import { resolveTextLines } from "../../../../core/textMetrics.js";
@@ -153,7 +154,7 @@ function makeEditLabels(kind) {
     const previous = this.guideConfigs.axis?.[kind]?.labels;
     if (this.graphicSpec.objects[names.labels]?.type !== "text" ||
         previous === undefined) {
-      throw new Error(`${operation.edit} requires existing axis labels.`);
+      return this[operation.create](args);
     }
     const resources = {
       scale: previous.scale,
@@ -195,7 +196,7 @@ function makeCreateLabels(kind) {
     validateModeOptions(args, operation.create);
     const names = polarGuideNames(kind);
     if (this.graphicSpec.objects[names.labels] !== undefined) {
-      throw new Error(`${operation.create} requires missing axis labels.`);
+      throw duplicateGuide(`${operation.create} requires missing axis labels.`, operation.edit);
     }
     const resources = componentResources(this, kind, args, operation.create);
     const angle = resolveAngle(this, kind, args);

@@ -123,7 +123,9 @@ Evidence: `test/unit/actions/canvas/responsive-layout.test.js`, `responsive-life
   - Axis title은 축 방향 Canvas 길이보다 길면 그 길이에 맞춰 줄바꿈한다.
   - Axis label은 `responsive` 정책을 주지 않아도 기본 정책(wrap → skip → rotate)을 쓴다. 단, 단어 중간에서는
     끊지 않으며("1850"을 "185"/"0"으로 나누지 않는다), discrete x축은 일부 라벨을 건너뛰기 전에 전체 라벨 회전을
-    먼저 시도한다. 선택된 단계는 label config의 `responsiveResult`에 남는다.
+    먼저 시도한다. 선택된 단계는 label config의 `responsiveResult`에 남는다. 작성자가 준 배치(`maxWidth`, `wrap`,
+    `rotation`)로 그대로 들어가는 label은 줄 수 제한 없이 authored 상태를 유지하고 기록을 남기지 않는다. 기본 정책의
+    줄 수 제한은 정책이 스스로 만든 줄바꿈에만 적용한다.
   - 폭 추정은 실제 글꼴보다 좁을 수 있어 줄바꿈 폭에 12% 여유를 둔다.
 - Measured layout 해석기는 최대 8회 측정한다. Reservation이 기하급수적으로 수렴하는 경우(plot보다 넓은 bottom
   legend 등) 수렴 한계를 외삽해 다음 후보로 쓴다. Canvas에서 Canvas 크기 이상 떨어진 ink(domain 밖 reference

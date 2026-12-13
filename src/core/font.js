@@ -39,3 +39,11 @@ export function textMetricFontWeight(value = "normal") {
   if (/^[1-9]00$/u.test(value)) return Number(value);
   return undefined;
 }
+
+// A font-size edit that leaves lineHeight alone keeps the authored leading: a
+// stored lineHeight that no longer covers the new size grows by the same ratio.
+export function carryLineHeight(lineHeight, previousFontSize, fontSize) {
+  if (![lineHeight, previousFontSize, fontSize].every(Number.isFinite)) return lineHeight;
+  if (lineHeight >= fontSize || previousFontSize <= 0) return lineHeight;
+  return fontSize * (lineHeight / previousFontSize);
+}

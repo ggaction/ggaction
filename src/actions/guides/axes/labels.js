@@ -19,6 +19,8 @@ import { axisThemeTypography, axisThemeOffset } from "../../theme/state.js";
 import { validateAxisLabelFlushThreshold, validateAxisTextPlacement } from "../../../grammar/axisTextPlacement.js";
 import { withGuideLayoutValidation } from "../../../materialization/guides/layout.js";
 import { action } from "../../../core/action.js";
+import { duplicateGuide } from "../singular.js";
+import { carryLineHeight } from "../../../core/font.js";
 import { validateUserId } from "../../../core/identifiers.js";
 import {
   sameOrderedValues,
@@ -262,6 +264,9 @@ export function resolveAxisLabelEditConfig(program, channel, args, axisId = chan
     mode
   }, args, op);
   config = normalizeAxisLabelConfig(program, config, args, op);
+  if (!Object.hasOwn(args, "lineHeight") && config.lineHeight !== undefined) {
+    config.lineHeight = carryLineHeight(config.lineHeight, previous.fontSize, config.fontSize);
+  }
   if (mode === "values") {
     delete config.count;
     if (!Object.hasOwn(args, "rounding")) delete config.rounding;
@@ -275,10 +280,13 @@ function makeEdit(channel) {
   const op = channel === "x" ? "editXAxisLabels" : "editYAxisLabels";
   return action({ op, description: `Edit concrete ${channel}-axis labels.` }, withGuideLayoutValidation(function (args = {}) {
     validateOptions(args, op, false);
+    const requested = args;
     const selected = selectCartesianAxis(this, channel, args, { create: false });
     const axisId = selected.id; args = selected.options;
     const id = axisGraphicIds(channel, axisId)[2];
-    if (this.graphicSpec.objects[id]?.type !== "text") throw new Error(`${op} requires existing axis labels.`);
+    if (this.graphicSpec.objects[id]?.type !== "text") {
+      return this[channel === "x" ? "createXAxisLabels" : "createYAxisLabels"](requested);
+    }
     let program = this;
     let config = resolveAxisLabelEditConfig(program, channel, args, axisId);
     let ticks = program.guideConfigs.axis?.[axisId]?.ticks;
@@ -341,7 +349,7 @@ function makeCreate(channel) {
     const guideScale = this.semanticSpec.guides.axis?.[axisId]?.scale;
     if (guideScale && guideScale !== scale) throw new Error(`${op} conflicts with the existing axis scale.`);
     const id = axisGraphicIds(channel, axisId)[2];
-    if (this.graphicSpec.objects[id]) throw new Error(`${op} requires missing axis labels.`);
+    if (this.graphicSpec.objects[id]) throw duplicateGuide(`${op} requires missing axis labels.`, edit);
     const ticks = this.guideConfigs.axis?.[axisId]?.ticks;
     const hasValues = Object.hasOwn(args, "values");
     const hasCount = Object.hasOwn(args, "count");

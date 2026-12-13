@@ -88,6 +88,9 @@ export function resolveAxisLabelCandidates(input) {
       }
       const resolved = candidate(input, current.options, current.indices);
       requiredBounds = resolved.requiredBounds;
+      // Labels that fit as authored stay as authored and leave no record: the
+      // fallback's own line limit does not judge an authored wrap.
+      if (adoptedDefault && current.stage === "native") return resolved;
       const counts = new Map();
       for (const group of resolved.groups) counts.set(group, (counts.get(group) ?? 0) + 1);
       if ([...counts.values()].some(count => count > policy.maxLines)) {
@@ -98,8 +101,6 @@ export function resolveAxisLabelCandidates(input) {
           fontFamily: config.fontFamily, fontWeight: config.fontWeight, rotation: current.options.rotation }, profile);
         return measured.right - measured.left > canvas.width || measured.bottom - measured.top > canvas.height;
       })) throw annotateError(new Error("Responsive label exceeds Canvas dimensions."), { reason: "label-size" });
-      // The adopted default leaves no record on labels that fit as authored.
-      if (adoptedDefault && current.stage === "native") return resolved;
       return { ...resolved, responsiveResult: { stage: current.stage, reason: lastReason,
         indices: resolved.indices, rotation: current.options.rotation,
         ...(current.options.maxWidth === undefined ? {} : { maxWidth: current.options.maxWidth, wrap: current.options.wrap }) } };

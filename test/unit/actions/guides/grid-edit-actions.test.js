@@ -119,7 +119,11 @@ test("validates existing resources, edit options, and values atomically", () => 
     .encodeY({ field: "y" });
   const program = pointGrid();
 
-  assert.throws(() => withoutGrid.editHorizontalGrid({ count: 2 }), /existing horizontal grid/);
+  // An edit of a missing grid makes it, as its create would.
+  assert.deepEqual(withoutGrid.editHorizontalGrid({ count: 2 }).graphicSpec,
+    withoutGrid.createHorizontalGrid({ count: 2 }).graphicSpec);
+  const hidden = withoutGrid.editHorizontalGrid({ count: 2, visible: false });
+  assert.equal(hidden.guideConfigs.grid.horizontal.count, 2);
   assert.throws(() => program.editHorizontalGrid(), /at least one option/);
   assert.throws(() => program.editVerticalGrid({ scale: "x" }), /Unknown editVerticalGrid option/);
   assert.throws(

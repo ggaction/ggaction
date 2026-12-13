@@ -3,7 +3,7 @@ import { textBoundsFitCanvas } from "../../core/textMetrics.js";
 import { resolveGuideCollisionBlocks } from "../../materialization/guides/resources.js";
 import { canvasOverflowError } from "../../layout/canvas.js";
 import { annotateError } from "../../core/diagnostics.js";
-import { validateFontStyle } from "../../core/font.js";
+import { carryLineHeight, validateFontStyle } from "../../core/font.js";
 import { isPlainObject } from "../../core/immutable.js";
 import {
   validateKeys,
@@ -108,9 +108,13 @@ function normalizeConfig(args, defaults, { hasSubtitle }) {
   );
   const maxWidth = args.maxWidth ?? defaults.maxWidth;
   const wrap = args.wrap ?? defaults.wrap ?? (maxWidth === undefined ? undefined : "word");
-  const lineHeight = args.lineHeight ?? defaults.lineHeight;
+  // A stored lineHeight follows a font-size edit that would outgrow it.
+  const lineHeight = args.lineHeight ?? (defaults.lineHeight === undefined ? undefined : Math.max(
+    carryLineHeight(defaults.lineHeight, defaults.titleStyle?.fontSize, titleStyle.fontSize),
+    hasSubtitle ? carryLineHeight(defaults.lineHeight, defaults.subtitleStyle?.fontSize, subtitleStyle.fontSize) : -Infinity
+  ));
   const subtitleLineHeight = args.subtitleLineHeight === undefined
-    ? defaults.subtitleLineHeight
+    ? carryLineHeight(defaults.subtitleLineHeight, defaults.subtitleStyle?.fontSize, subtitleStyle.fontSize)
     : args.subtitleLineHeight;
   if (!POSITIONS.includes(position)) {
     throw new Error(`Unsupported title position "${position}".`);

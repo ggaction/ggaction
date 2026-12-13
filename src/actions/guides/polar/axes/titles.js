@@ -1,3 +1,4 @@
+import { duplicateGuide } from "../../singular.js";
 import { withGuideLayoutValidation } from "../../../../materialization/guides/layout.js";
 import { axisThemeTypography, axisThemeOffset } from "../../../theme/state.js";
 import { action } from "../../../../core/action.js";
@@ -115,7 +116,7 @@ function makeEditTitle(kind) {
     const previous = this.guideConfigs.axis?.[kind]?.title;
     if (this.graphicSpec.objects[names.title]?.type !== "text" ||
         previous === undefined) {
-      throw new Error(`${operation.edit} requires an existing axis title.`);
+      return this[operation.create](args);
     }
     const resources = {
       scale: previous.scale,
@@ -161,7 +162,7 @@ function makeCreateTitle(kind) {
     validateComponentCreateArgs(kind, args, TITLE_CREATE_OPTIONS, operation.create);
     const names = polarGuideNames(kind);
     if (this.graphicSpec.objects[names.title] !== undefined) {
-      throw new Error(`${operation.create} requires a missing axis title.`);
+      throw duplicateGuide(`${operation.create} requires a missing axis title.`, operation.edit);
     }
     const resources = componentResources(this, kind, args, operation.create);
     const angle = resolveAngle(this, kind, args);

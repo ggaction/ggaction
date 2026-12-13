@@ -256,7 +256,8 @@ test("removes complete Polar axes and preserves earlier programs", () => {
   assert.equal(removed.graphicSpec.objects.thetaAxisLine, undefined);
   assert.equal(removed.graphicSpec.objects.radialAxisTitle, undefined);
   assert.ok(created.graphicSpec.objects.thetaAxisLine);
-  assert.throws(() => removed.removeThetaAxis(), /requires an existing/);
+  // Removing an axis that is not there changes nothing.
+  assert.deepEqual(removed.removeThetaAxis().graphicSpec, removed.graphicSpec);
 });
 
 test("creates the approved default Polar guide hierarchy", () => {

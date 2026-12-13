@@ -1,3 +1,4 @@
+import { duplicateGuide } from "../../singular.js";
 import { assertLegendBoundsInsideCanvas, formatContinuousValues, resolveContinuousBounds, resolveLegendBackgroundFromBounds, resolveLegendTextBounds } from "../../../../materialization/guides/legendLayout.js";
 import { alignLegendLabels } from "../../../../layout/legendText.js";
 import{validateLegendClip}from"../../../../grammar/legendClip.js";
@@ -379,9 +380,7 @@ export const createOpacityLegend = /* @__PURE__ */ action(
     const resolved = resolveOpacityLegendCreation(this, args);
     resolveOpacityLayout(this, resolved.config, resolved.scale);
     if (this.graphicSpec.objects.opacityLegendSymbols !== undefined) {
-      throw new Error(
-        "createOpacityLegend requires a missing opacity legend."
-      );
+      throw duplicateGuide("createOpacityLegend requires a missing opacity legend.", "editLegend");
     }
     return createOpacityLegendFromConfig(this, resolved.config);
   }

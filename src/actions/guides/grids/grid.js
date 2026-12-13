@@ -2,6 +2,7 @@ import { withGuideVisibilityPaint } from "../../../materialization/guides/visibi
 import { assertGuideValuesInDomain } from "../../../materialization/guides/tickValues.js";
 import { editGraphicProperties } from "../../primitives/graphicProperties.js";
 import { action, closedAction } from "../../../core/action.js";
+import { duplicateGuide } from "../singular.js";
 import { isPlainObject } from "../../../core/immutable.js";
 import { noOptions, validateOptionObject } from "../../../core/validation.js";
 import {
@@ -108,7 +109,8 @@ function makeCreate(direction) {
         this.semanticSpec.guides.grid?.[direction] !== undefined ||
         this.graphicSpec.objects[operation.graphic] !== undefined
       ) {
-        throw new Error(`${operation.create} requires a missing grid.`);
+        throw duplicateGuide(`${operation.create} requires a missing grid.`,
+          `edit${direction === "horizontal" ? "Horizontal" : "Vertical"}Grid`);
       }
       const resources = resolveGridResources(this, direction, args);
       const config = resolveGridConfig(this, direction, args, resources);
@@ -155,7 +157,10 @@ function makeEdit(direction) {
         semantic.coordinate !== storedConfig.coordinate ||
         this.graphicSpec.objects[operation.graphic]?.type !== "line"
       ) {
-        throw new Error(`${editOperation} requires an existing ${direction} grid.`);
+        // No grid in this direction yet: this edit is the request to make one.
+        const { visible, ...rest } = args;
+        const created = this[operation.create](rest);
+        return visible === false ? created[editOperation]({ visible }) : created;
       }
       const config = editGridConfig(storedConfig, args);
       if (Array.isArray(args.values)) assertGuideValuesInDomain(this.resolvedScales[config.scale], args.values, "Grid");
@@ -332,16 +337,11 @@ const removeGrid = /* @__PURE__ */ closedAction(
     const selected = Object.keys(args).length === 0
       ? existing
       : AGGREGATE_OPTIONS.filter(direction => args[direction] === true);
-    if (selected.length === 0) {
-      throw new Error("removeGrid requires at least one selected direction.");
-    }
-    for (const direction of selected) {
-      if (!existing.includes(direction)) {
-        throw new Error(`removeGrid requires an existing ${direction} grid.`);
-      }
-    }
+    // Removing a grid that is not there changes nothing.
     let next = this;
-    for (const direction of selected) next = removeDirection(next, direction);
+    for (const direction of selected) {
+      if (existing.includes(direction)) next = removeDirection(next, direction);
+    }
     return next;
   }
 );

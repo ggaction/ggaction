@@ -10,6 +10,7 @@ import { withGuideLayoutValidation } from "../../../materialization/guides/layou
 import { applyMaterializationPlan } from "../../../materialization/planner.js";
 import { planAxisTickGridRematerialization } from "../../../materialization/scaleGuideDependencies.js";
 import { action } from "../../../core/action.js";
+import { duplicateGuide } from "../singular.js";
 import { validateUserId } from "../../../core/identifiers.js";
 import {
   validateGeneratedItemLimit,
@@ -174,10 +175,13 @@ function makeEdit(channel) {
   const op = channel === "x" ? "editXAxisTicks" : "editYAxisTicks";
   return action({ op, description: `Edit concrete ${channel}-axis ticks.` }, withGuideLayoutValidation(function (args = {}) {
     validateOptions(args, op, false);
+    const requested = args;
     const selected = selectCartesianAxis(this, channel, args, { create: false });
     const axisId = selected.id; args = selected.options;
     const id = axisGraphicIds(channel, axisId)[1];
-    if (this.graphicSpec.objects[id]?.type !== "line") throw new Error(`${op} requires existing axis ticks.`);
+    if (this.graphicSpec.objects[id]?.type !== "line") {
+      return this[channel === "x" ? "createXAxisTicks" : "createYAxisTicks"](requested);
+    }
     const config = resolveAxisTickEditConfig(this, channel, args, axisId);
     const previous = this.guideConfigs.axis?.[axisId]?.ticks;
     const explicitMode = Object.hasOwn(args, "values") || Object.hasOwn(args, "count");
@@ -226,7 +230,9 @@ function makeCreate(channel) {
     const existingGuide = this.semanticSpec.guides.axis?.[axisId]?.scale;
     if (existingGuide && existingGuide !== scale) throw new Error(`${op} conflicts with the existing axis scale.`);
     const id = axisGraphicIds(channel, axisId)[1];
-    if (this.graphicSpec.objects[id]) throw new Error(`${op} requires missing axis ticks.`);
+    if (this.graphicSpec.objects[id]) {
+      throw duplicateGuide(`${op} requires missing axis ticks.`, channel === "x" ? "editXAxisTicks" : "editYAxisTicks");
+    }
     const resolvedScale = this.resolvedScales[scale];
     const labels = this.guideConfigs.axis?.[axisId]?.labels;
     const inheritedSelection = labels?.rounding !== undefined && !Object.hasOwn(args, "values")

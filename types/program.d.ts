@@ -7397,6 +7397,10 @@ export class ChartProgram {
   editYAxisTicks(options?: TargetedOptions<Omit<AxisTickOptions<YAxisPosition>, "scale">>): ChartProgram;
   createXAxisLabels(options?: TargetedOptions<AxisLabelOptions<XAxisPosition>>): ChartProgram;
   createYAxisLabels(options?: TargetedOptions<AxisLabelOptions<YAxisPosition>>): ChartProgram;
+  /**
+   * Each focused axis editor (line, ticks, labels, title; x, y, theta, radial) creates its
+   * component from the same options when the axis does not have it yet.
+   */
   editXAxisLabels(options?: TargetedOptions<Omit<AxisLabelOptions<XAxisPosition>, "scale">>): ChartProgram;
   editYAxisLabels(options?: TargetedOptions<Omit<AxisLabelOptions<YAxisPosition>, "scale">>): ChartProgram;
   createXAxisTicksAndLabels(options?: TargetedOptions<AxisTicksAndLabelsOptions<XAxisPosition>>): ChartProgram;
@@ -7407,10 +7411,15 @@ export class ChartProgram {
   createYAxisTitle(options?: TargetedOptions<AxisTitleOptions<YAxisPosition>>): ChartProgram;
   editXAxisTitle(options?: TargetedOptions<Omit<AxisTitleOptions<XAxisPosition>, "scale">>): ChartProgram;
   editYAxisTitle(options?: TargetedOptions<Omit<AxisTitleOptions<YAxisPosition>, "scale">>): ChartProgram;
+  /**
+   * Edit, create or remove the named components of one axis. A named component that is missing
+   * is created; `false` for one that is not there changes nothing.
+   */
   editXAxis(options: TargetedOptions<EditAxisOptions<XAxisPosition>>): ChartProgram;
   editYAxis(options: TargetedOptions<EditAxisOptions<YAxisPosition>>): ChartProgram;
   editThetaAxis(options: TargetedOptions<EditThetaAxisOptions>): ChartProgram;
   editRadialAxis(options: TargetedOptions<EditRadialAxisOptions>): ChartProgram;
+  /** Remove one axis. An axis that is not there leaves the program unchanged. */
   removeXAxis(options?: TargetedOptions<RemoveAxisOptions>): ChartProgram;
   removeYAxis(options?: TargetedOptions<RemoveAxisOptions>): ChartProgram;
   removeThetaAxis(options?: TargetedOptions<Omit<RemoveAxisOptions, "target">>): ChartProgram;
@@ -7420,14 +7429,20 @@ export class ChartProgram {
   createVerticalGrid(options?: TargetedOptions<GridDirectionOptions>): ChartProgram;
   createThetaGrid(options?: TargetedOptions<PolarGridOptions>): ChartProgram;
   createRadialGrid(options?: TargetedOptions<PolarGridOptions>): ChartProgram;
+  /** Edit one grid direction, creating it from the same options when it is missing. */
   editHorizontalGrid(options: TargetedOptions<EditGridOptions>): ChartProgram;
   editVerticalGrid(options: TargetedOptions<EditGridOptions>): ChartProgram;
   editThetaGrid(options: TargetedOptions<EditPolarGridOptions>): ChartProgram;
   editRadialGrid(options: TargetedOptions<EditPolarGridOptions>): ChartProgram;
   editGrid(options: TargetedOptions<EditGridDirectionsOptions>): ChartProgram;
+  /** Remove the selected grid directions that exist; a direction without a grid is skipped. */
   removeGrid(options?: TargetedOptions<RemoveGridOptions>): ChartProgram;
   /** Combined categorical and size legends support all four edges and plot corners with layout "edge". */
   createLegend(options?: TargetedOptions<LegendOptions>): ChartProgram;
+  /**
+   * Edit a legend. A mark without one gets it first, placed by the placement options given here,
+   * so `editLegend({ position: "bottom" })` equals `createLegend({ position: "bottom" })`.
+   */
   editLegend(options: TargetedOptions<EditLegendOptions>): ChartProgram;
   editLegendBlock(options: TargetedOptions<EditLegendBlockOptions>): ChartProgram;
   editLegendLayout(options: TargetedOptions<EditLegendLayoutOptions>): ChartProgram;
@@ -7435,12 +7450,17 @@ export class ChartProgram {
   editLegendTitle(options: TargetedOptions<EditLegendTitleOptions>): ChartProgram;
   editLegendSymbols(options: TargetedOptions<EditLegendSymbolsOptions>): ChartProgram;
   editLegendBorder(options: TargetedOptions<EditLegendBorderOptions>): ChartProgram;
+  /** Remove a legend. Without `target` or `channels`, a chart that has none is returned unchanged. */
   removeLegend(options?: TargetedOptions<RemoveLegendOptions>): ChartProgram;
   createGuides(options?: TargetedOptions<CreateGuidesOptions>): ChartProgram;
   /** Omit target for one overall unit/facet/concat title; childPath targets one view. */
   createTitle(options: TargetedOptions<TitleOptions>): ChartProgram;
-  /** Edit the selected view title, or the overall composition title when target is omitted. */
+  /**
+   * Edit the selected view title, or the overall composition title when target is omitted.
+   * A chart without a title gets one from the same options; that needs `text`.
+   */
   editTitle(options: TargetedOptions<EditTitleOptions>): ChartProgram;
+  /** Remove the chart title. A chart without one is returned unchanged. */
   removeTitle(): ChartProgram;
 
   createCoordinate(options?: TargetedOptions<CreateCoordinateOptions>): ChartProgram;

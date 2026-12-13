@@ -16,7 +16,6 @@ import {
   AXIS_COMPONENTS,
   axisComponentId as graphicId,
   hasAxisComponent as hasComponent,
-  assertRemovableAxisComponent as assertRemovable,
   removeAxisComponent as removeComponent
 } from "./components.js";
 
@@ -93,10 +92,13 @@ function names(channel) {
   };
 }
 
+// A component that is missing is created by its leaf edit, which validates
+// the creation itself; only existing components have an edit to preflight.
 function validateNestedEditConfig(program, channel, args, axisId) {
-  if (isPlainObject(args.ticks)) resolveAxisTickEditConfig(program, channel, args.ticks, axisId);
-  if (isPlainObject(args.labels)) resolveAxisLabelEditConfig(program, channel, args.labels, axisId);
-  if (isPlainObject(args.ticksAndLabels)) {
+  const has = component => hasComponent(program, channel, component, axisId);
+  if (isPlainObject(args.ticks) && has("ticks")) resolveAxisTickEditConfig(program, channel, args.ticks, axisId);
+  if (isPlainObject(args.labels) && has("labels")) resolveAxisLabelEditConfig(program, channel, args.labels, axisId);
+  if (isPlainObject(args.ticksAndLabels) && has("ticks") && has("labels")) {
     validateAxisTickGroupEditConfig(program, channel, args.ticksAndLabels, axisId);
   }
 }
@@ -108,8 +110,8 @@ function buildPlan(program, channel, args, operation, axisId = channel) {
   const addLeaf = (component, edit) => {
     const value = args[component];
     if (value === false) {
-      assertRemovable(program, channel, component, operation.operation, axisId);
-      plan.push({ kind: "remove", component });
+      // Removing a component that is not there changes nothing.
+      if (hasComponent(program, channel, component, axisId)) plan.push({ kind: "remove", component });
     } else if (value !== undefined) {
       plan.push({ kind: "edit", operation: edit, args: { ...shared, ...value } });
     } else if ((args.position !== undefined || Object.hasOwn(args, "offset") || Object.hasOwn(args, "underlay")) && hasComponent(program, channel, component, axisId)) {
@@ -119,12 +121,9 @@ function buildPlan(program, channel, args, operation, axisId = channel) {
 
   addLeaf("line", operation.line);
   if (args.ticksAndLabels === false) {
-    assertRemovable(program, channel, "ticks", operation.operation, axisId);
-    assertRemovable(program, channel, "labels", operation.operation, axisId);
-    plan.push(
-      { kind: "remove", component: "ticks" },
-      { kind: "remove", component: "labels" }
-    );
+    for (const component of ["ticks", "labels"]) {
+      if (hasComponent(program, channel, component, axisId)) plan.push({ kind: "remove", component });
+    }
   } else if (args.ticksAndLabels !== undefined) {
     plan.push({
       kind: "edit",
@@ -137,7 +136,9 @@ function buildPlan(program, channel, args, operation, axisId = channel) {
   }
   addLeaf("title", operation.title);
 
-  if (plan.length === 0) {
+  const removesOnly = ["line", "ticks", "labels", "ticksAndLabels", "title"].some(key => args[key] === false) &&
+    !["position", "offset", "underlay"].some(key => Object.hasOwn(args, key));
+  if (plan.length === 0 && !removesOnly) {
     throw new Error(`${operation.operation} requires an existing ${channel}-axis component.`);
   }
   return plan;
