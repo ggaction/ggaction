@@ -4,7 +4,7 @@
 
 Package metadata version: 0.0.29.
 
-Contract: sha256:f635a495b175795d67ed152d940688251c6e432cfc360249fb9b2ba10b263409. Status: development. Runtime source: e9afad77da41ab4991e6c808e5c9becd1307687e. Release baseline: v0.0.13.
+Contract: sha256:8698fa269f9467fb0eb7417fb204e4064a903882456762f3513f5b9ce37b2d0a. Status: development. Runtime source: 0e55a94dad4a9851ed4b3e5410a4e2797d072348. Release baseline: v0.0.13.
 
 Source status: generated from the checked-out repository documentation. A branch may contain unreleased changes; verify the installed package version and types before generating code.
 
@@ -328,7 +328,7 @@ violin, ECDF, or pie chart unless the note says otherwise.
 | Color by a field | `encodeColor({ field })` |
 | Change opacity | `encodeOpacity({ value })` |
 | Order categories | `orderCategories({ by: { field, aggregate }, direction })` |
-| Add data labels | `createMarkLabels()` (a box plot labels its medians; not violin) |
+| Add data labels | `createMarkLabels()` (any plot; a box, gradient or raincloud plot labels its centre line) |
 | Add a reference line | `createReferenceLine({ y })` or `({ x })` |
 | Add a note | `createAnnotation({ text, space: "screen", x, y })` |
 | Move or create the legend | `editLegend({ position })` |
@@ -603,9 +603,9 @@ these totals rather than being removed after the run.
 These results describe one fixed task set and its model and provider conditions;
 they are evidence for the authoring route, not a performance guarantee for every
 request. See the
-[compact benchmark record](https://github.com/ggaction/ggaction/tree/e9afad77da41ab4991e6c808e5c9becd1307687e/benchmarks/llm-authoring-v1)
+[compact benchmark record](https://github.com/ggaction/ggaction/tree/0e55a94dad4a9851ed4b3e5410a4e2797d072348/benchmarks/llm-authoring-v1)
 for the reviewable aggregate data and the
-[complete evaluation record](https://github.com/ggaction/ggaction/blob/e9afad77da41ab4991e6c808e5c9becd1307687e/agent_docs/impl/roadmap5.4/phase6/ATTEMPT11.md)
+[complete evaluation record](https://github.com/ggaction/ggaction/blob/0e55a94dad4a9851ed4b3e5410a4e2797d072348/agent_docs/impl/roadmap5.4/phase6/ATTEMPT11.md)
 for the condition definitions, paired comparisons, cost boundaries, provider
 failure analysis, and limitations.
 
@@ -56130,12 +56130,12 @@ the complete render before native output changes. SVG preserves all finite
 JavaScript coordinates.
 
 The complete low-level line-chart example is available in
-[`primitive.program.js`](https://github.com/ggaction/ggaction/blob/e9afad77da41ab4991e6c808e5c9becd1307687e/test/charts/cars-line-chart/primitive.program.js).
+[`primitive.program.js`](https://github.com/ggaction/ggaction/blob/0e55a94dad4a9851ed4b3e5410a4e2797d072348/test/charts/cars-line-chart/primitive.program.js).
 It explicitly authors semantic line state, paths, axes, a combined legend, and
 title graphics without chart-level convenience actions.
 
 The regression scatterplot baseline in
-[`primitive.program.js`](https://github.com/ggaction/ggaction/blob/e9afad77da41ab4991e6c808e5c9becd1307687e/test/charts/cars-regression-scatterplot/primitive.program.js)
+[`primitive.program.js`](https://github.com/ggaction/ggaction/blob/0e55a94dad4a9851ed4b3e5410a4e2797d072348/test/charts/cars-regression-scatterplot/primitive.program.js)
 uses a heterogeneous point collection, grouped filled confidence-band paths,
 grouped line paths, and two concrete legends.
 
@@ -58233,13 +58233,32 @@ Use `source` to choose explicitly. The default ID is `<source>-labels`; addition
 label layers on the same source require explicit IDs. Each label uses the source's
 final visual item, so aggregated marks do not get duplicate labels for input rows.
 
-Omitting `field`, `value`, and `content` selects `content: "value"` for a supported
-Bar or Arc. Use `content: "category"` or `"share"` for other semantic content, `field`
-for raw/common fields, or `value` for a constant. These choices are exclusive.
-Point, Line, Rule, and Rect labels require a field or constant. A Line source
-creates one label at the final coordinate of each series and reads explicit fields
-from that final ordered row. Format defaults to
-`"auto"`; shares need an explicit percent format to display percentages.
+`createMarkLabels()` with no `field`, `value`, or `content` works on every plot.
+The label shows what the mark is there to show:
+
+| Source | Default label |
+| --- | --- |
+| Bar, Arc | `content: "value"`, the drawn quantity |
+| Line, Trail, Area with a series | the series name, at the end of each series |
+| Line, Trail, Area without a series | the plotted quantity where the path ends |
+| Point, Rule, Tick | the plotted quantity (`y`, else `x`) |
+| Rect (heatmap cell) | the quantity the cell is shaded by |
+
+A plot that draws a range around a centre line (box, gradient, raincloud) is labelled
+at that line, so the labels read the medians. A plot whose other marks sit beside its
+owner (a regression line over points) is labelled at the owner. Name `source` to label
+another member of the plot instead.
+
+Use `content: "category"` or `"share"` for other semantic content, `field` for a field
+of the source, or `value` for a constant. These choices are exclusive. A path source
+creates one label at the final coordinate of each series. A field the path summarizes
+(`y: { field, aggregate }`) reads the summary at that end; any other field reads the
+final ordered row. An Area label sits at the measured edge of an overlaid band and in
+the middle of a stacked or ranged one.
+
+Format defaults to `"auto"`: a number prints as written when that is short and
+otherwise keeps four significant digits (`24.33`, not `24.333333333333332`). Shares
+need an explicit percent format to display percentages.
 
 Text is centered horizontally and vertically at the existing source anchor. Use
 `baseline: "bottom", dy: -4` to place labels above an endpoint, or other ordinary
@@ -59390,9 +59409,9 @@ The comparison baseline below is the older release used by the migration notes.
 
 | Identity | Value |
 | --- | --- |
-| Contract fingerprint | `sha256:f635a495b175795d67ed152d940688251c6e432cfc360249fb9b2ba10b263409` |
+| Contract fingerprint | `sha256:8698fa269f9467fb0eb7417fb204e4064a903882456762f3513f5b9ce37b2d0a` |
 | Example and dataset source | `f2cb783be3032051cb2d259862fdc3870525b6ca` |
-| Runtime source commit | `e9afad77da41ab4991e6c808e5c9becd1307687e` |
+| Runtime source commit | `0e55a94dad4a9851ed4b3e5410a4e2797d072348` |
 | Published comparison baseline | `v0.0.13` |
 | Declared actions here | 383 |
 | Declared actions in that release | 234 |

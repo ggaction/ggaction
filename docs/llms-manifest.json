@@ -4,8 +4,8 @@
   "sourceStatus": "checked-out-repository-documentation",
   "provenance": {
     "status": "development",
-    "contractId": "sha256:f635a495b175795d67ed152d940688251c6e432cfc360249fb9b2ba10b263409",
-    "sourceCommit": "e9afad77da41ab4991e6c808e5c9becd1307687e",
+    "contractId": "sha256:8698fa269f9467fb0eb7417fb204e4064a903882456762f3513f5b9ce37b2d0a",
+    "sourceCommit": "0e55a94dad4a9851ed4b3e5410a4e2797d072348",
     "baseline": {
       "tag": "v0.0.13",
       "commit": "6115fdd286303fc77e60a92fa3baf634cb282b8c",
@@ -69,8 +69,8 @@
         "layout-on-a-fixed-canvas",
         "when-a-call-is-rejected"
       ],
-      "bytes": 14014,
-      "sha256": "fa831113f4b379ef4bfa3046b98ac7cdcfaeadf04036ad14d71ac5b65f560e6c"
+      "bytes": 14039,
+      "sha256": "2fa6beda25150e1ef55002c06834077f68ac8d76bf884be6e7bd0dc4bdea93d3"
     },
     {
       "order": 4,
@@ -89,7 +89,7 @@
         "related"
       ],
       "bytes": 12058,
-      "sha256": "5324baec4f11e5fb084a78cfab440e37566a93b73150f0eb3bc6f7ddf40bb06d"
+      "sha256": "4643159d91adb79caf55f1052c6ffab54057316d661fba7ee3f00f4ccbf0dcb7"
     },
     {
       "order": 5,
@@ -3746,7 +3746,7 @@
         "store-fully-materialized-paths-in-columns"
       ],
       "bytes": 26367,
-      "sha256": "88927de2a7522e2202d416642014217d9ddea9f61cb65a2a51af42130bf8843b"
+      "sha256": "aca00288d3c42e012388b7a4271ba542f6fc0f8a3e77ee4266a53c2cfb9b9358"
     },
     {
       "order": 139,
@@ -3864,8 +3864,8 @@
         "removemarklabelsoptions",
         "geographic-sources"
       ],
-      "bytes": 10151,
-      "sha256": "96a7b201be0bd480ee1f8dabe8ed64a8b63299cc8e2b510885ff32242d5ed697"
+      "bytes": 11114,
+      "sha256": "60ad0fcc66f5191cc418260f68ab6c3c8d96a7e4fefe6e5c697dd15367ac089d"
     },
     {
       "order": 146,
@@ -4090,7 +4090,7 @@
         "migration-from-v0013"
       ],
       "bytes": 5623,
-      "sha256": "fd45c785a6468a7f6eed3145cd7b59fa19823af3f26e61e5c232a9fcc34cf5b7"
+      "sha256": "0b83f65e80dffef250144927e630949005fb760be1c4b62a19a4ca48297c32e0"
     },
     {
       "order": 160,
