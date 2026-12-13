@@ -4,7 +4,7 @@
 
 Package metadata version: 0.0.29.
 
-Contract: sha256:8698fa269f9467fb0eb7417fb204e4064a903882456762f3513f5b9ce37b2d0a. Status: development. Runtime source: 0e55a94dad4a9851ed4b3e5410a4e2797d072348. Release baseline: v0.0.13.
+Contract: sha256:835de843872594a61beb37faaf1de8ab677f3134a6292b76c5b4484ead59e299. Status: development. Runtime source: d2c2fd8f734a9d2677d6e89c5810a7bc14ec778c. Release baseline: v0.0.13.
 
 Source status: generated from the checked-out repository documentation. A branch may contain unreleased changes; verify the installed package version and types before generating code.
 
@@ -480,6 +480,15 @@ unit.editXAxisTitle({ text: "Product" }).facet({ field: "region" });
 unit.facet({ field: "region" }).editXAxisTitle({ text: "Product" });
 ```
 
+A legend call is the same. On a facet whose panels each draw the unit's legend,
+`editLegend({ position: "bottom" })` moves it in every panel and `removeLegend()`
+removes it from every panel; on a facet with a shared parent legend it edits
+that one.
+
+A unit of any size can be faceted. When the unit has no room for the panel
+headers, it gains the height they need, and the width when a header is wider
+than its panel. A facet title wider than the facet wraps to it.
+
 A composition of different charts (`hconcat`, `vconcat`) has no single unit.
 Name the view the call edits:
 
@@ -526,8 +535,10 @@ Pass `layout: "strict"` to keep exact margins and receive an error instead:
 chart().createCanvas({ width: 640, height: 400, layout: "strict" });
 ```
 
-A Canvas that cannot hold its guides and a readable plot at all is still
-rejected, with the size that would fit in the error details.
+When the Canvas cannot hold its guides and a readable plot at the size you
+gave, an edge legend wraps first and then the Canvas grows by what is missing.
+It returns to your size when the guides fit again. No edit is refused for space
+unless you asked for `layout: "strict"`.
 
 ## When a call is rejected
 
@@ -551,10 +562,18 @@ A `create*` call for a guide the chart already has is not rejected: it revises
 that guide with what the call says, and changes nothing when it says nothing
 new. `createTitle({ text })` on a titled chart is `editTitle({ text })`, and
 `createAxes()` or `createLegend()` on a complete chart return it unchanged.
+The Canvas is the same: `createCanvas({ width: 800 })` on a chart that has one
+is `editCanvas({ width: 800 })`.
+
+A mark or a dataset has an id, so a second `create*` with that id could mean
+"change it" or "add another". It is rejected, and the message gives both ways
+on: `Mark "main" already exists. Use editPlot({ target: "main", ... }) to
+change it, or give the new one another id.`
 
 | `reason` | Meaning | Next call |
 | --- | --- | --- |
 | `duplicate-resource` | A `create*` named another scale or mark than the guide that is there follows | The action in `use`, usually the matching `edit*` |
+| `duplicate-id` | A `create*` named the id of a mark or dataset the chart already has | The action in `use` (`editPlot`, `edit<Type>Mark`, `reviseData`) to change it, or another id to add one |
 | `field-unavailable` | The field is a column of no data the mark can read | One of the columns in `candidates` |
 | `no-series` | A box or gradient plot was asked to split its marks by another field | A kind that has a series: `switchMark({ to: "violin" })`, or color by the plot's own category |
 | `split-unavailable` | The plot cannot be split by that field; the message carries why | A field the kind can split by, or another kind |
@@ -564,7 +583,7 @@ new. `createTitle({ text })` on a titled chart is `editTitle({ text })`, and
 | `discrete-axis` | A tick count was requested on a category axis | `values` on that axis, or the count on the other axis |
 | `selection-grain` | A selection names a field the drawn marks do not keep | Filter the data instead of the marks |
 | `composition` | A unit call on a composition of different charts | The same call with `target: { childPath: [...] }` |
-| `guide-space` | Strict layout, or a Canvas too small for its guides | A larger Canvas, or the default layout |
+| `guide-space` | Strict layout, an exact plot, or a facet or composition child whose guides do not fit | A larger Canvas, or the default layout |
 | `outside-domain` | A reference value beyond a fixed scale domain | A value inside the domain, or `editScale({ id, domain })` first |
 | `channel` | `orderCategories` named a channel without categories | Omit `channel`, or use one from `candidates` |
 
@@ -603,9 +622,9 @@ these totals rather than being removed after the run.
 These results describe one fixed task set and its model and provider conditions;
 they are evidence for the authoring route, not a performance guarantee for every
 request. See the
-[compact benchmark record](https://github.com/ggaction/ggaction/tree/0e55a94dad4a9851ed4b3e5410a4e2797d072348/benchmarks/llm-authoring-v1)
+[compact benchmark record](https://github.com/ggaction/ggaction/tree/d2c2fd8f734a9d2677d6e89c5810a7bc14ec778c/benchmarks/llm-authoring-v1)
 for the reviewable aggregate data and the
-[complete evaluation record](https://github.com/ggaction/ggaction/blob/0e55a94dad4a9851ed4b3e5410a4e2797d072348/agent_docs/impl/roadmap5.4/phase6/ATTEMPT11.md)
+[complete evaluation record](https://github.com/ggaction/ggaction/blob/d2c2fd8f734a9d2677d6e89c5810a7bc14ec778c/agent_docs/impl/roadmap5.4/phase6/ATTEMPT11.md)
 for the condition definitions, paired comparisons, cost boundaries, provider
 failure analysis, and limitations.
 
@@ -5143,9 +5162,25 @@ const exact = chart().createCanvas({
 });
 ```
 
-A Canvas too small for its guides and a readable plot is rejected in every
-mode. The error details name the size that would fit; see
-[Errors and Recovery](./errors-and-recovery/).
+A legend along an edge wraps before anything else gives way: a top or bottom
+legend becomes several rows, and a long side legend several columns. Pass
+`columns` to choose the grid yourself.
+
+When the Canvas still cannot hold its guides and a readable plot, it grows by
+what is missing, so the chart is always drawn whole. The size you gave stays the
+intent: the Canvas returns to it as soon as the guides fit again, and
+`editCanvas({ width, height })` edits that size, not the grown one. Read it from
+`program.materializationConfigs.canvas.requestedSize`; the entry is absent on a
+Canvas that did not grow.
+
+```javascript
+const small = chart().createCanvas({ width: 320, height: 240 });
+// ... a long title makes this Canvas taller than 240
+// ... removing the title brings it back to 320 by 240
+```
+
+Only `layout: "strict"` refuses a chart for space. See
+[Errors and Recovery](./errors-and-recovery/) for its error details.
 
 ## A target cannot be inferred
 
@@ -6240,11 +6275,17 @@ encodings.
 
 With `layout: "auto"`, a guide that does not fit the margins never rejects a
 call on a fixed-size Canvas: the outer size stays, the plot gives up the room,
-long titles wrap, and crowded axis labels rotate or thin. The margins are then
-a starting point, not a promise. Use `layout: "strict"` when the margins must
-hold exactly; a guide that does not fit them is rejected with
-`reason: "guide-space"`, as in earlier releases. `editCanvas({ layout })`
-switches an existing Canvas.
+long titles wrap, legends wrap into rows or columns, and crowded axis labels
+rotate or thin. The margins are then a starting point, not a promise. When the
+guides and a readable plot still do not fit, the Canvas grows by what is
+missing, keeps the size you gave in `materializationConfigs.canvas.requestedSize`,
+and returns to it as soon as a later edit fits. Use `layout: "strict"` when the
+margins and the size must hold exactly; a guide that does not fit them is
+rejected with `reason: "guide-space"`, as in earlier releases.
+`editCanvas({ layout })` switches an existing Canvas.
+
+`createCanvas` on a chart that already has a Canvas revises it:
+`createCanvas({ width: 800 })` is then `editCanvas({ width: 800 })`.
 
 > **Fragment.** Not a complete program: it continues the setup described in this section.
 
@@ -22505,7 +22546,7 @@ can return `undefined`.
 Optional fields are `action`, `operation`, `reason`, `use`, `optionPath`, `resourceId`, `candidates`,
 `limit`, `actual`, `ownerId`, `expected`, and `dependencies`. `action` is the action you called and `operation` identifies the innermost wrapped action that
 observed the error (or an explicitly named renderer); they differ when a chart-level action fails inside one of its steps.
-`reason` narrows the code (`duplicate-resource`, `missing-resource`, `mark-type`, `encoded-property`, `discrete-axis`,
+`reason` narrows the code (`duplicate-resource`, `duplicate-id`, `missing-resource`, `mark-type`, `encoded-property`, `discrete-axis`,
 `selection-grain`, `composition`, `facet-header-space`, `guide-space`, `outside-domain`, `channel`, `field-unavailable`, `no-series`, `split-unavailable`), and `use` names the action to call instead when the library knows it: a
 `createHorizontalGrid` that names another scale than the grid already follows reports `use: "editHorizontalGrid"`. `optionPath` identifies
 the supplied key or the validator's named quantity. `candidates` lists resource
@@ -56130,12 +56171,12 @@ the complete render before native output changes. SVG preserves all finite
 JavaScript coordinates.
 
 The complete low-level line-chart example is available in
-[`primitive.program.js`](https://github.com/ggaction/ggaction/blob/0e55a94dad4a9851ed4b3e5410a4e2797d072348/test/charts/cars-line-chart/primitive.program.js).
+[`primitive.program.js`](https://github.com/ggaction/ggaction/blob/d2c2fd8f734a9d2677d6e89c5810a7bc14ec778c/test/charts/cars-line-chart/primitive.program.js).
 It explicitly authors semantic line state, paths, axes, a combined legend, and
 title graphics without chart-level convenience actions.
 
 The regression scatterplot baseline in
-[`primitive.program.js`](https://github.com/ggaction/ggaction/blob/0e55a94dad4a9851ed4b3e5410a4e2797d072348/test/charts/cars-regression-scatterplot/primitive.program.js)
+[`primitive.program.js`](https://github.com/ggaction/ggaction/blob/d2c2fd8f734a9d2677d6e89c5810a7bc14ec778c/test/charts/cars-regression-scatterplot/primitive.program.js)
 uses a heterogeneous point collection, grouped filled confidence-band paths,
 grouped line paths, and two concrete legends.
 
@@ -59409,9 +59450,9 @@ The comparison baseline below is the older release used by the migration notes.
 
 | Identity | Value |
 | --- | --- |
-| Contract fingerprint | `sha256:8698fa269f9467fb0eb7417fb204e4064a903882456762f3513f5b9ce37b2d0a` |
+| Contract fingerprint | `sha256:835de843872594a61beb37faaf1de8ab677f3134a6292b76c5b4484ead59e299` |
 | Example and dataset source | `f2cb783be3032051cb2d259862fdc3870525b6ca` |
-| Runtime source commit | `0e55a94dad4a9851ed4b3e5410a4e2797d072348` |
+| Runtime source commit | `d2c2fd8f734a9d2677d6e89c5810a7bc14ec778c` |
 | Published comparison baseline | `v0.0.13` |
 | Declared actions here | 383 |
 | Declared actions in that release | 234 |

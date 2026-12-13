@@ -4,8 +4,8 @@
   "sourceStatus": "checked-out-repository-documentation",
   "provenance": {
     "status": "development",
-    "contractId": "sha256:8698fa269f9467fb0eb7417fb204e4064a903882456762f3513f5b9ce37b2d0a",
-    "sourceCommit": "0e55a94dad4a9851ed4b3e5410a4e2797d072348",
+    "contractId": "sha256:835de843872594a61beb37faaf1de8ab677f3134a6292b76c5b4484ead59e299",
+    "sourceCommit": "d2c2fd8f734a9d2677d6e89c5810a7bc14ec778c",
     "baseline": {
       "tag": "v0.0.13",
       "commit": "6115fdd286303fc77e60a92fa3baf634cb282b8c",
@@ -69,8 +69,8 @@
         "layout-on-a-fixed-canvas",
         "when-a-call-is-rejected"
       ],
-      "bytes": 14039,
-      "sha256": "2fa6beda25150e1ef55002c06834077f68ac8d76bf884be6e7bd0dc4bdea93d3"
+      "bytes": 15262,
+      "sha256": "76b792b0091bdbe89ecb39d1375d47dc94e6c7602b406287d64442ab785cf0ca"
     },
     {
       "order": 4,
@@ -89,7 +89,7 @@
         "related"
       ],
       "bytes": 12058,
-      "sha256": "4643159d91adb79caf55f1052c6ffab54057316d661fba7ee3f00f4ccbf0dcb7"
+      "sha256": "35a88b056a4dde17143e3a504c9eaaebb4348eaa6d87df8ad19668b7e42841de"
     },
     {
       "order": 5,
@@ -770,8 +770,8 @@
         "data-changes-do-not-move-the-marks",
         "inspect-the-program"
       ],
-      "bytes": 11629,
-      "sha256": "52b434010f76a00e77d68d5d3a00e5cf32c277d1bfaa680685c6305c24d28a89"
+      "bytes": 12374,
+      "sha256": "804f37496b8a080f933362ebbfe83b42c13443a38cd95b83edffa74a594b0328"
     },
     {
       "order": 48,
@@ -873,8 +873,8 @@
         "keep-the-outer-canvas-fixed",
         "related"
       ],
-      "bytes": 9133,
-      "sha256": "f19c1300f460545dce878bc0ca780a48457a52fe5f552f75e1f55027f0b163b4"
+      "bytes": 9528,
+      "sha256": "5ad2ee04a1f4b64704d9ae2bee8d7023dfeb71dd5d0413e900c27b3922b44725"
     },
     {
       "order": 54,
@@ -2133,8 +2133,8 @@
         "diagnosis-order",
         "related"
       ],
-      "bytes": 6535,
-      "sha256": "887d6fc116052482348180a479c82e1ec3fd98730b4fe8d048dc32296c1aecf7"
+      "bytes": 6551,
+      "sha256": "461e7ed6495ec9b4825aa18eafdbe3d422b1f9989f391eadecb75ba52b801bb4"
     },
     {
       "order": 122,
@@ -3746,7 +3746,7 @@
         "store-fully-materialized-paths-in-columns"
       ],
       "bytes": 26367,
-      "sha256": "aca00288d3c42e012388b7a4271ba542f6fc0f8a3e77ee4266a53c2cfb9b9358"
+      "sha256": "0075ad445dd6ee53488d524de1bad50f05963d43dfe81312f2d28f4e13185bb2"
     },
     {
       "order": 139,
@@ -4090,7 +4090,7 @@
         "migration-from-v0013"
       ],
       "bytes": 5623,
-      "sha256": "0b83f65e80dffef250144927e630949005fb760be1c4b62a19a4ca48297c32e0"
+      "sha256": "d77e76dc6267153276d6d50bb99f133569095249f659983933524437004b11fa"
     },
     {
       "order": 160,

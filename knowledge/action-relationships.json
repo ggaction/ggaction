@@ -650,7 +650,6 @@
         "editSemantic",
         "createScale",
         "layoutSeries",
-        "createGuides",
         "removeEncoding",
         "editGeoPointMark"
       ]
