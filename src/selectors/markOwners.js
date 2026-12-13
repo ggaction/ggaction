@@ -69,7 +69,7 @@ export function markEditAction(program, id) {
   if (layer?.annotationAnchor !== undefined && has("editAnnotation")) return "editAnnotation";
   const root = plotOwner(program, id);
   const part = root !== id && layer?.source !== undefined;
-  if (!part && program.materializationConfigs.plots?.[root] !== undefined && has("editPlot")) return "editPlot";
+  if (!part && program.materializationConfigs?.plots?.[root] !== undefined && has("editPlot")) return "editPlot";
   const type = layer?.mark?.type;
   return typeof type === "string" ? has(`edit${type[0].toUpperCase()}${type.slice(1)}Mark`) : undefined;
 }

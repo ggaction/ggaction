@@ -72,7 +72,7 @@ function generatedIdTaken(source, args, error, operation) {
   const details = getErrorDetails(error);
   const id = details?.resourceId;
   if (details?.code !== "duplicate-id" || details.operation === undefined || details.operation === operation ||
-    typeof id !== "string" || args === null || typeof args !== "object" || Object.values(args).includes(id)) return undefined;
+    typeof id !== "string" || args === null || typeof args !== "object" || mentions(args, id)) return undefined;
   const authored = hasLayer(source, id) ? !ownership(source).has(id)
     : findDataset(source, id) !== undefined && !chartOwnedDatasets(source).has(id);
   if (!authored) return undefined;
@@ -86,6 +86,15 @@ function generatedIdTaken(source, args, error, operation) {
   ), { code: "duplicate-id", reason: "duplicate-id", resourceId: id, operation: details.operation, ...(creates ? { optionPath: "id" } : {}) });
 }
 registerRequestRefusal(generatedIdTaken);
+
+// A name written anywhere in the request is the author's, also inside an edit
+// the request carries (a prepared update).
+function mentions(value, id, seen = new Set()) {
+  if (value === id) return true;
+  if (value === null || typeof value !== "object" || seen.has(value)) return false;
+  seen.add(value);
+  return Object.values(value).some(entry => mentions(entry, id, seen));
+}
 
 // An untargeted request edits the mark made last. When that mark cannot take
 // it, the refusal names the marks that can, so the next call names one: the

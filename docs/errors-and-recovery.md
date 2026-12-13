@@ -53,7 +53,9 @@ Optional fields are `action`, `operation`, `reason`, `use`, `optionPath`, `resou
 [Layout details](#layout-details). `action` is the action you called and `operation` identifies the innermost wrapped action that
 observed the error (or an explicitly named renderer); they differ when a chart-level action fails inside one of its steps.
 `reason` narrows the code; every value is listed under [Reasons](#reasons). `use` names the action to call instead when the library knows it: a
-`createHorizontalGrid` that names another scale than the grid already follows reports `use: "editHorizontalGrid"`. `optionPath` identifies
+`createHorizontalGrid` that names another scale than the grid already follows reports `use: "editHorizontalGrid"`. `target` is the
+resource that call addresses; pass it as the call's `target` (`source` for `reviseData`, `id` for `removeData`). `use` only names an
+action the program has: on a `ggaction/basic` program a call only the full `ggaction` entry has is said in the message instead. `optionPath` identifies
 the supplied key or the validator's named quantity. `candidates` lists resource
 IDs. `ownerId` identifies a failed dependency owner; `dependencies` lists its
 blocking resources. `expected` is a string or number describing the required
@@ -77,10 +79,18 @@ Resources and data:
 | `reason` | The call was rejected because | Next call |
 | --- | --- | --- |
 | `duplicate-resource` | A `create*` action named another scale or mark than the guide that exists follows | The action in `use`, such as `editHorizontalGrid` |
-| `duplicate-id` | A `create*` action named the `id` of a mark or dataset the chart already has | The action in `use` (`editPlot` for a plot, `reviseData` for a dataset), or another `id` to add a second one |
-| `missing-resource` | There is nothing to edit and nothing to make it from: a legend for a mark with no field encoding, or `editTitle` without `text` on an untitled chart | Add what the message names, such as `encodeColor({ field })` or `text` |
+| `duplicate-id` | A `create*` action named the `id` of a mark or dataset the chart already has, or left out `id` while its default id is taken (`createData()` after a dataset, a second `createReferenceLine()`). Also when a plot names one of its parts after its `id` (`<id>Stem`, `<id>Bin2DData`) and the chart has a resource of that name it did not make that way | The action in `use` with `target` (`editPlot` for a plot, `editRuleMark` for a reference line, `reviseData` for a source dataset, `editDerivedData` for a derived one), or another `id` to add a second one. For a taken part name, another `id` for the plot |
+| `chart-owned` | A data action (`editSummaryData`, `editDerivedData`, `removeData`) named a dataset a plot made for its own marks, such as a dot plot's summary; `resourceId` is the dataset and `target` the plot | The plot's editor in `use` with the plot in `target` (`editPlot`, or `removeMark` to remove it with its data) |
+| `owned-mark` | `removeMark` named a part of a plot, such as a box plot's whisker or a lollipop's stem | `removeMark({ target })` (in `use`) with the plot in `target`; for labels, `removeMarkLabels` |
+| `stale-revision` | A data action named an earlier revision of a dataset; `target` is the current revision | The same call with the id in `target` |
+| `source-dataset` | A derived-data editor named a source dataset | `reviseData({ source })` (in `use`) |
+| `transform-type` | A focused data editor named a dataset of another kind; `expected` is the kind it edits | The editor for that kind |
+| `guide-conflict` | A complete-plot action would draw an axis or legend on another scale or coordinate than the guide the chart has follows | A plot whose positions the chart's axes can show, or a separate view (`createAdjacentPlot`) |
+| `legend-not-kept` | Re-encoding color with a field of another kind needs another kind of legend, and the legend has settings that kind cannot keep, such as a custom item gap or row padding | `removeLegend({ target })` (in `use`), then the call again |
+| `data-order` | `orderCategories` named a waterfall or OHLC plot, which draws its categories in the order of its rows | Order the rows, or set the positions with `editXScale({ target, domain })` (in `use`) |
+| `missing-resource` | There is nothing to edit and nothing to make it from: a legend for a mark with no field encoding, or `editTitle` without `text` on an untitled chart | Add what the message names, such as `encodeColor({ field })` (in `use`) or `text` |
 | `mark-type` | The named target is another type of mark than the action edits | The editor for that mark type, or `editPlot` |
-| `field-unavailable` | The field is not a column of the data the mark reads; `candidates` lists the columns | One of `candidates` |
+| `field-unavailable` | The field is not a column of the data the mark reads, or no row has a value for it; `candidates` lists the columns | One of `candidates` |
 | `domain-required` | A scale has no rows to infer its domain from | Rows, or an explicit scale `domain` |
 | `no-selection` | The action needs a selection and the chart has none, such as `highlightMarks` without `select` | `selectMarks` (in `use`), or pass `select` to the action |
 

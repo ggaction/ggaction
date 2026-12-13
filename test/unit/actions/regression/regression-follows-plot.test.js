@@ -77,7 +77,8 @@ test("the fitted line stays the current mark whichever way the regression is bou
   for (const options of [{}, { sourceBinding: "follow" }, { sourceBinding: "fixed" }, { x: "u", y: "v" }]) {
     const context = scatter().createRegression(options).context;
     assert.equal(context.currentMark, "ptsRegressionLines", JSON.stringify(options));
-    assert.equal(context.currentData, "ptsRegressionData", JSON.stringify(options));
+    // The fit is the regression's own table: a later plot without data reads the points' data.
+    assert.equal(context.currentData, "d", JSON.stringify(options));
   }
 });
 
@@ -518,8 +519,9 @@ test("removeRegression refuses a target that is no mark, and asks which when sev
   const two = base().createScatterPlot({ id: "a", x: "u", y: "v" }).createRegression()
     .createPointMark({ id: "b", data: "d" }).encodeX({ target: "b", field: "u" }).encodeY({ target: "b", field: "w" })
     .createRegression({ target: "b" });
-  // The regression of the mark being worked on is the one meant.
-  assert.deepEqual(layerIds(two.removeRegression()), ["a", "aRegressionBands", "aRegressionLines", "b"]);
+  // A removal is not decided by the regression made last.
+  assert.deepEqual(refusal(() => two.removeRegression()).candidates, ["a", "b"]);
+  assert.deepEqual(layerIds(two.removeRegression({ target: "b" })), ["a", "aRegressionBands", "aRegressionLines", "b"]);
   assert.deepEqual(layerIds(two.removeRegression({ target: "a" })), ["a", "b", "bRegressionBands", "bRegressionLines"]);
 
   const elsewhere = two.createPointMark({ id: "other", data: "d" })

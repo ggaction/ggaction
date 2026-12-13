@@ -26,7 +26,8 @@ export interface ErrorDetails {
    * editor in `use`.
    * A request the chart cannot take as it stands names what stands in the way:
    * "encoded-property" (a constant over a field encoding), "series-layout",
-   * "selection-reference", "shared-scale", each with the next call in `use`.
+   * "selection-reference", "shared-scale", "data-order" (category order on a
+   * plot that draws its rows in order), each with the next call in `use`.
    * "no-change" marks a request that restates the chart; like a removal with
    * nothing to remove ("missing-resource") or an edit that states nothing
    * ("invalid-option"), it is answered with the chart unchanged when it is the

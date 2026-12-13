@@ -120,8 +120,13 @@ const check = describeAction(program, {
 ```
 
 A passing run reports the `execution` check as `passed`; a failing one carries
-the error message, its `reason`, the failing `operation` and, when the library
-knows it, the action to `use` instead.
+the error message, its `code` and `reason`, the failing `operation` and, when
+the library knows it, the action to `use` instead and its `candidates`. A
+passing call that names no `target` adds a `target` check naming each mark it
+changed (`code: "resolved-target"`, the mark in `resource`): `reason:
+"current-mark"` when that is the mark made last, `"only-candidate"` when it is
+the one mark the action applies to. Without `execute: true` only the static
+checks run, so a call that would be rejected can still read `supported`.
 
 Literal comparison values in `filterMarks`, `selectMarks`, and `editMarkSelection`
 are not field references. Their `field` option selects the column; a string

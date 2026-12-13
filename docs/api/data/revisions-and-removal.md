@@ -117,8 +117,11 @@ edits the chart's one filtered dataset. With none, the call is rejected with
 code `missing-resource`; with several, it is rejected with code
 `ambiguous-resource` and lists them in `candidates`. `editDerivedData` always
 needs `target`. An older physical revision is stale
-and rejects. A dataset produced privately inside a chart facade is chart-owned
-and must be changed through that chart's editor. At creation time, `source` accepts either an
+and rejects with `reason: "stale-revision"` and the current revision in `target`. A dataset produced privately inside a chart facade, such as
+a dot plot's summary, is chart-owned and must be changed through that chart's
+editor: the rejection carries `reason: "chart-owned"`, the plot in `target`,
+and its editor in `use` (`editPlot`). A summary an extension action creates
+with `createSummaryData` belongs to its author and is edited directly. At creation time, `source` accepts either an
 ordinary physical dataset ID or a logical owner ID; a logical source always
 resolves to its current revision at call time. Focused editors do not accept a
 new `source` (except the separately documented `editBin2DData` compatibility API).
@@ -248,7 +251,9 @@ The ID is always explicit. `removeData` does not infer the current dataset and
 does not support batches, cascading deletion, or `force`. It rejects a dataset
 still used by a mark, another derived dataset, a retained facet recipe, or a
 chart-owned statistical resource. The error lists each owner and its exact
-reference path, so callers can remove or rebind those consumers first.
+reference path, so callers can remove or rebind those consumers first. A
+chart-owned dataset itself is removed with its plot: the rejection names
+`removeMark` in `use` and the plot in `target`.
 
 A current-data pointer alone does not keep a dataset alive. Successful removal
 clears that pointer without selecting a replacement. Historical action traces

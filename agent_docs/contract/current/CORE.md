@@ -525,9 +525,17 @@ viewport 준비와 실제 rematerialization은 이 후보와 기존 의존 계�
 - Signature: `createData({ id?, values, schema?, keyField?, keyFields?, keys? })`
 - `id`
   - Status: Implemented. Optional user-defined ID다. 첫 dataset에서 생략하면 deterministic role ID
-    `"data"`를 사용한다. Dataset이 이미 있으면 생략은 ambiguous하므로 explicit ID가 필요하다.
+    `"data"`를 사용한다. Dataset이 이미 있으면 생략은 ambiguous하므로 explicit ID가 필요하다. 이 거부는
+    `{ code: "duplicate-id", reason: "duplicate-id", optionPath: "id" }`이고, `"data"` 또는 유일한 source가 있으면
+    그 dataset을 `resourceId`·`target`으로, 바꾸는 call을 `use`로 낸다(`reviseData`, 그 action이 없는 Basic에서는
+    `use` 없음). 기본 ID를 쓰는 모든 create action이 같은 규칙을 따른다: 번호 ID를 만들지 않고 `duplicate-id`와
+    그 역할을 가진 resource의 editor를 낸다.
     명시한 ID는 지원 문자 규칙을 통과하고 기존 dataset과 중복되지 않아야 한다.
-  - Effect: `semanticSpec.datasets`의 key 역할을 하며 성공 후 current data가 된다.
+  - Effect: `semanticSpec.datasets`의 key 역할을 하며 성공 후 current data가 된다. 모든 top-level request 뒤
+    `context.currentData`는 author의 dataset을 가리킨다: chart action이 자기 mark를 위해 만든 dataset(dot plot의
+    summary, regression fit, plot의 filter view)은 current data가 되지 않고 그 dataset이 읽는 author dataset으로
+    돌아간다(`src/actions/data/currentData.js`, `authoredDataset`). 그래서 `data` 없이 덧붙인 plot은 author가 만든
+    data를 읽는다.
 - `values`
   - Status: Implemented. 필수 dense array이며 모든 index의 row는 plain object여야 한다.
     빈 배열과 nested array/plain-object cell은 허용한다. 함수, class instance, cycle은 저장하지 않는다.
@@ -662,7 +670,7 @@ See [Text annotation](MARKS.md#createannotation) and `test/unit/annotation-scree
   program은 참조가 아니다. `context.currentData`만 target을 가리키면 삭제할 수 있고 pointer를
   `undefined`로 만든다.
 - 소유권: mark·statistical facade가 만든 private dataset은 직접 제거하지 않고 owning mark/action을
-  요구한다. Top-level derived action이 만든 standalone logical owner는 logical ID로 제거한다. 이때
+  요구한다(`{ code: "incompatible-resource", reason: "chart-owned", resourceId, target: <plot>, use: "removeMark" }`). Top-level derived action이 만든 standalone logical owner는 logical ID로 제거한다. 이때
   `owner.current` 자기 edge만 제외하며, 외부 edge가 0이면 current snapshot과 owner registry를 함께
   지우고 upstream source는 보존한다.
 - 원자성과 결과: 모든 known-schema edge를 먼저 수집해 `ownerKind`, `ownerId`, canonical path 순으로
@@ -1521,7 +1529,12 @@ See [Text annotation](MARKS.md#createannotation) and `test/unit/annotation-scree
 
 - Signature: `editDerivedData({ target, definition, dependents? })`.
 - Target: 필수 stable logical standalone-derived owner ID 또는 그 owner의 current snapshot ID다. Source dataset,
-  stale revision ID와 chart-owned internal dataset은 오류다. 기존 owner registry가 없는 serialized program은 direct
+  stale revision ID와 chart-owned internal dataset은 오류다. Chart-owned 판정은 구조로 한다(`chartOwnedDatasets`,
+  `src/selectors/markOwners.js`: 어떤 plot의 mark가 만든 derived dataset). Extension action 안에서 author가 만든
+  summary는 chart-owned가 아니다. 거부 details: chart-owned는 `{ code: "incompatible-resource", reason: "chart-owned",
+  resourceId, target: <plot>, use: <plot editor> }`, source dataset은 `{ reason: "source-dataset", use: "reviseData" }`,
+  stale revision은 `{ code: "stale-result", reason: "stale-revision", target: <current revision> }`, 다른 종류의
+  transform은 `{ reason: "transform-type", expected }`. 기존 owner registry가 없는 serialized program은 direct
   top-level creator trace, single transform과 source를 모두 확인할 수 있을 때만 lazy owner로 migration한다.
 - `definition`: 현재 transform과 같은 type의 complete requested definition이다. Dataset envelope가 아니므로 `id`,
   `source`, `current`, materializer가 추가한 `resolved`를 받지 않는다. Complete transform의 domain option `values`는
@@ -1565,8 +1578,9 @@ See [Text annotation](MARKS.md#createannotation) and `test/unit/annotation-scree
 아래 focused actions는 모두 `target?`과 `dependents?`를 공유한다. `target`은 chart에 그 editor가 고치는 종류의
 standalone dataset이 하나뿐이면 생략할 수 있다(`soleDerivedOwner`, `src/actions/data/edit.js`). 하나도 없으면
 `<op> requires target. This chart has no standalone <type> dataset to edit.`(`code: "missing-resource"`), 둘 이상이면
-`<op> requires target. This chart has "a", "b": pass target.`(`code: "ambiguous-resource"`, `candidates`,
-`use: "<op>"`)로 거부한다. `dependents` 기본값은 `editDerivedData`와 같은 `"recompute"`다. 나머지 keys는 해당 create
+`<op> requires target. This chart has "a", "b": pass target.`(`code: "ambiguous-resource"`, `optionPath: "target"`,
+`candidates`)로 거부한다. 그 종류의 dataset이 plot 하나가 자기 mark를 위해 만든 것뿐이면 missing 거부가 그 plot의
+editor를 `use`와 `target`으로 낸다(`editPlot`). `dependents` 기본값은 `editDerivedData`와 같은 `"recompute"`다. 나머지 keys는 해당 create
 action에서 `id`와 `source`를 뺀 partial transform options다. 최소 한 transform option이 필요하며(대상만 말한 빈 요청은
 LIFECYCLE.md 규칙대로 chart를 그대로 반환한다) omission은 current requested definition을 보존한다.
 Evidence: `test/unit/actions/data/derived-edit-short-forms.test.js`. `undefined`와 `null`은 삭제 기호가 아니다. Arrays/objects/AST는 전체 교체다. `weight:false`는

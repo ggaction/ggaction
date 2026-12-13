@@ -424,7 +424,7 @@ Evidence: `test/unit/grammar/stroke-style.test.js`, `test/unit/grammar/rounded-r
 ## `removeJitter`
 
 - Signature: `removeJitter({ target? } = {})`.
-- Lifecycle: Assignment removal. Stored jitter가 있는 current/unique point target을 infer한다.
+- Lifecycle: Assignment removal. Stored jitter가 있는 unique point target을 infer한다. Recency(current mark)로 고르지 않으며 여럿이면 `code: "ambiguous-resource"`와 `candidates`로 거절한다.
 - Effect: `materializationConfigs.jitters[target]`을 structural remove하고 wrapped point rematerialization으로
   semantic scale position을 복구한다. Semantic encoding, data, scale, mark와 unrelated configs는 보존한다.
 
@@ -481,7 +481,7 @@ Evidence: `test/unit/grammar/stroke-style.test.js`, `test/unit/grammar/rounded-r
 ## `removePointPacking`
 
 - Signature: `removePointPacking({ target? } = {})`.
-- Stored packing이 있는 current/unique point target을 찾아 assignment를 제거하고 wrapped point
+- Stored packing이 있는 unique point target(recency로 고르지 않으며 여럿이면 `ambiguous-resource`)을 찾아 assignment를 제거하고 wrapped point
   rematerialization으로 현재 semantic scale position을 복구한다. 다른 semantic/config state는 보존한다.
 - Evidence: `test/unit/actions/marks/point-packing.test.js`.
 
@@ -506,6 +506,12 @@ mark/guide를 다시 계산한다. Explicit domain과 consumer가 없는 named s
   selection/highlight ownership, legends owned by the removed marks and unreferenced generated datasets.
 - User source datasets, coordinates and scales are preserved. Axes and grids are removed only when the removed
   mark was their last position-scale consumer; shared guides remain.
+- Without `target` the owner is the one stable mark (chart notes — labels, reference lines, annotations — and owned
+  parts are not candidates). Removal is never decided by recency: with several stable marks the call refuses with
+  `{ code: "ambiguous-resource", optionPath: "target", candidates }`. An unknown target refuses with
+  `{ code: "missing-resource", optionPath: "target", resourceId, candidates }`; a generated part refuses with
+  `{ code: "incompatible-resource", reason: "owned-mark", resourceId, use: "removeMark", target: <plot owner> }`
+  (labels: `use: "removeMarkLabels"`).
 
 ### Formal values — `removeMark`
 
@@ -1293,7 +1299,7 @@ Horizontal Cartesian lines transpose the same series derivation when X is quanti
 ## `removeMarkLabels`
 
 - Signature: `removeMarkLabels({ target } | { source } | {})`. At most one selector is given. With neither, the source is the
-  current labelled mark, otherwise the one mark that has labels; several labelled marks refuse with
+  one mark that has labels, never the labels made last; several labelled marks refuse with
   `removeMarkLabels source is ambiguous; provide source ("a" or "b")` (`code: "ambiguous-resource"`, `candidates`), and a
   chart with no labels is returned unchanged (LIFECYCLE.md). Evidence: `test/unit/actions/charts/unchanged-requests.test.js`.
 - Full-only mutable-resource action. `target` accepts one source-owned Text label layer. Independent Text and annotations use
