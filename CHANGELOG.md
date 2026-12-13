@@ -8,6 +8,9 @@ This release makes a chart editable by appending one call: the call does not dep
 
 ### New actions
 
+- **Horizontal histograms.** `createHistogram({ field, orientation: "horizontal" })` and `encodeHistogram({ orientation })` bin along y and count along x; `xScale` and `yScale` keep their channels. `editPlot({ orientation })` turns a histogram, or a bar plot with a binned position, either way and keeps its series, filters, styles, titles and count-axis settings, and `switchMark` from a horizontal plot to a histogram gives a horizontal histogram.
+- **A bar can be binned on y.** `encodeY({ field, bin })` with a count or aggregate on x (or `createBarPlot({ y: { field, bin }, x: { aggregate } })`) gives the same bins, counts, stacks, weights, filters, facets, tick values, labels, selections and animations as the x-binned bar, transposed. Binned-bar errors name the channel involved.
+
 - **`editPlot`.** Revises any plot by restating an option of the action that created it: `editPlot({ y: { aggregate: "mean" } })`, `editPlot({ color: "segment" })`, `editPlot({ orientation: "horizontal" })`. It works on every complete-plot action, including the ones that had no editor (bar, line, area, scatter, histogram, heatmap, pie, rose, radial bar, density, strip, beeswarm, regression and others), and on a mark assembled from encoders.
 - **`switchMark`.** Redraws a plot as another kind and keeps its fields, statistic and series: `switchMark({ to: "line" })`. It switches among bar, line, area, point, dot, lollipop, pie, rose, radial bar, histogram, density, ECDF, box, violin, gradient, strip, beeswarm, raincloud, regression and heatmap. When the new kind needs a variable the plot lacks, the error names the option and the fields that fit.
 - **What the chart showed is what the redrawn plot shows.** `switchMark` and every plot revision keep the axes, grid lines and legend the chart had wherever the new plot still has what they read: a bar chart redrawn as a box plot keeps its axes and grid, a legend moved to the bottom and retitled follows its marks to a line chart's series legend, grid lines given a colour keep it on a histogram, and a guide the author removed is not drawn again under another name.
@@ -28,6 +31,8 @@ This release makes a chart editable by appending one call: the call does not dep
 - Both keep what was authored on the plot after it was created: mark paint, field and conditional encodings, labels, filters, selections, category order, axis, grid and legend edits, scale settings, statistics revised on the plot's own data, reference lines, overlays, and the plot's place among the marks drawn with it. A guide the author removed stays removed.
 
 ### Changed behavior
+
+- `reason: "single-orientation"` no longer applies to histograms; density, ECDF, polar kinds and heatmaps still have one orientation. A `role-missing` hint from `switchMark` names the option on the axis the plot currently uses, such as `y` for a horizontal histogram.
 
 - A fixed regression of a plot made by `createRegressionPlot` keeps the fields it was fitted to through `editPlot`; it used to refit to a restated `y`. A regression plot switched to another kind loses its regression whatever its binding.
 

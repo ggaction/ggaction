@@ -89,7 +89,7 @@ Revising or redrawing a plot with `editPlot` and `switchMark`:
 | `reason` | The call was rejected because | Next call |
 | --- | --- | --- |
 | `no-such-role` | The plot kind has no such role, such as `aggregate` on a scatter plot, which draws one mark per row | Leave the role out |
-| `single-orientation` | `orientation` was given to a kind that has one orientation, such as a histogram or a pie | Leave `orientation` out |
+| `single-orientation` | `orientation` was given to a kind that has one orientation, such as a density plot or a pie | Leave `orientation` out |
 | `role-missing` | The new kind needs a position the current plot cannot supply, such as a category for a histogram redrawn as bars; `optionPath` names the option and `candidates` lists the fields | The same call with both positions named, such as `switchMark({ to: "bar", x: "country", y: "revenue" })` |
 | `not-a-total` | A part-of-whole kind was requested for a summary that does not add up, such as a mean; `candidates` lists the totals | The same call with a total, such as `switchMark({ to: "pie", aggregate: "sum" })` |
 | `not-a-part-of-whole` | A pie, rose, or radial bar plot was asked for a summary that is not a count or a sum; `candidates` lists both | `aggregate: "sum"` or `"count"`. For a mean, append `switchMark({ to: "bar" })` and then `editPlot({ aggregate: "mean" })` |

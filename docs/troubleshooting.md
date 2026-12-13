@@ -121,7 +121,8 @@ is complete:
 
 - A direct Cartesian line needs quantitative or temporal x and quantitative y;
   aggregation is optional and belongs to the chosen line recipe.
-- A histogram needs binned x and count/zero-stack y; prefer `encodeHistogram`.
+- A histogram needs one binned position (x, or y when horizontal) and a
+  count/zero-stack measure on the other; prefer `encodeHistogram`.
 - A grouped bar needs a discrete category, a quantitative measure, grouping,
   and a matching directional offset. The default band width is available without a
   separate `encodeBarWidth`; call that action to choose another width.

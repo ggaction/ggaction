@@ -228,7 +228,9 @@ program.switchMark({ to: "bar", x: "country" });
 
 A kind whose parts add up to a whole (`pie`, `rose`, `radialBar`) draws sums
 and counts only; switching from a mean asks for `aggregate: "sum"` in the same
-call. A histogram, density plot, ECDF, pie, and heatmap have one orientation.
+call. A histogram turns like a bar plot: `editPlot({ orientation: "horizontal" })`
+bins along y and counts along x. A density plot, ECDF, pie, and heatmap have one
+orientation.
 
 ## A session of appended requests
 

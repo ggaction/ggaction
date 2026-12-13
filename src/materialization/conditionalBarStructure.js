@@ -1,4 +1,4 @@
-import { deriveHistogramCells } from "./bars/histogram.js";
+import { deriveHistogramCells, histogramChannels } from "./bars/histogram.js";
 import { readNominalField, resolveOrdinalDomain } from "../grammar/scales/index.js";
 import { requireSemanticScale } from "../selectors/scales.js";
 import { canonicalJSON } from "../core/contentDigest.js";
@@ -15,7 +15,7 @@ export function hasConditionalBarPosition(layer) {
 export function deriveConditionalHistogramCells(program, layer, dataset) {
   const color = layer.encoding.color;
   const colorDomain = color === undefined ? undefined : resolveOrdinalDomain(requireSemanticScale(program, color.scale).domain, readNominalField(dataset.values, color.field));
-  return deriveHistogramCells({ dataset, layer, xEncoding: layer.encoding.x, xScale: requireSemanticScale(program, layer.encoding.x.scale),
+  return deriveHistogramCells({ dataset, layer, binScale: requireSemanticScale(program, histogramChannels(layer).binEncoding.scale),
     resolvedScales: program.resolvedScales, colorDomain });
 }
 

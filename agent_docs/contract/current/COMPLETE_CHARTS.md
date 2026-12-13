@@ -136,8 +136,10 @@ Owner를 지우고 수정된 옵션으로 다시 만드는 편집기(`editPlot`,
 - `target` 생략 시 chart의 유일한 plot, 여럿이면 current mark가 속한 plot. plot에 붙은 것(overlay, reference line,
   label)은 후보가 아니다. 모호하면 `ambiguous-resource`와 후보를 낸다.
 - `orientation: "vertical" | "horizontal"`은 방향이 둘인 모든 종류에서 같은 뜻이다(값이 뻗는 축). 생성 action이 이
-  단어를 받는 종류에는 그대로 전달하고, position을 `x`/`y`로 받는 종류는 두 option을 맞바꾼다. 한 축만 쓰는 종류
-  (histogram, density, ECDF), 극좌표 종류, heatmap은 `reason: "single-orientation"`으로 거부한다.
+  단어를 받는 종류에는 그대로 전달하고, position을 `x`/`y`로 받는 종류는 두 option을 맞바꾼다. Histogram은
+  `orientation`을 받는다: horizontal은 y를 bin하고 x로 count하며(binned position), 측정값 축의 결정(제목, domain)은
+  count를 따라 반대 축으로 간다. Bin한 bar plot(`x:{field,bin}`)은 category 막대처럼 두 option을 맞바꾼다.
+  한 축만 쓰는 종류(density, ECDF), 극좌표 종류, heatmap은 `reason: "single-orientation"`으로 거부한다.
 - Role 단어는 종류와 무관하게 같다: `category`, `value`(field 또는 `{ field, aggregate }`), `aggregate`/`summary`. plot의
   생성 action이 받지 않는 단어는 role로 읽고, 그 role이 바꾼 것만 그 action의 철자로 쓴다(`kinds` 표의 `read`/`write`).
   bar의 `value`는 값 축(`y`, 가로면 `x`)이 되고 dot의 `aggregate`는 `summary`가 된다. field만 다시 말한 `value`는 그리던
@@ -163,7 +165,10 @@ Owner를 지우고 수정된 옵션으로 다시 만드는 편집기(`editPlot`,
 - ✅ Covered: 15개 종류에서 자기 요청 재진술이 항등, action corpus 전체의 recorded plot 항등, option 수정(field,
   statistic, series, style, guide), 방향 전환과 복귀, 저자 상태(fill, 축 제목, scale domain, 범주 순서, 지운 격자,
   더한 축) 유지, 다른 편집기·encoder를 거친 뒤의 수정, 그림 순서, overlay 동행, 영속화 왕복, atomic rejection.
-- Evidence: `test/unit/actions/charts/plot-revision.test.js`.
+- ✅ Covered: histogram과 bin한 bar plot의 vertical→horizontal→vertical 왕복(원래 차트와 같음), 돌린 결과가 처음부터
+  horizontal로 만든 차트와 같음, series·filter·style·제목·count 축 결정 유지, density/ECDF의 `single-orientation`.
+- Evidence: `test/unit/actions/charts/plot-revision.test.js`, `test/unit/actions/charts/horizontal-histogram.test.js`,
+  `test/unit/actions/charts/binned-bar-aggregate.test.js`.
 
 ## `switchMark`
 
@@ -202,7 +207,8 @@ Owner를 지우고 수정된 옵션으로 다시 만드는 편집기(`editPlot`,
   읽고 turn이 그 role을 반대 축으로 옮긴다. 같은 call의 literal `x`/`y`는 돌고 난 plot의 position이다.
 - Along이 continuous인 종류(regression)는 두 position을 type으로 구분할 수 없으므로 lone `x`/`y`를 현재 방향의
   축으로 읽는다(vertical: `x` → along, `y` → value). `role-missing` 거부가 알려 주는 call
-  (`optionPath` + `candidates[0]`)은 그대로 성공한다. Candidates는 measure가 필요하면 number field, category가
+  (`optionPath` + `candidates[0]`)은 그대로 성공한다. Position을 `x`/`y`로 받는 종류의 `optionPath`는 plot의 현재
+  방향에서 그 role이 놓이는 축이다(horizontal histogram → bar: `y`). 따라서 안내대로 부르면 방향이 유지된다. Candidates는 measure가 필요하면 number field, category가
   필요하면 그 밖의 field(날짜 포함)다.
 - Category 위에 서는 종류(bar, dot, box, strip 등)로 넘어가는 temporal along은 그 날짜들을 category로 읽는다
   (`fieldType: "nominal"`, 새로 만들 때와 같음). Time axis를 그리는 종류(line, area, point)는 temporal을 유지하고,

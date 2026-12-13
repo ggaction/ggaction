@@ -11,10 +11,8 @@ import {
   resolveBarColorLayout,
   resolveBarGrain
 } from "../../../grammar/bars/policy.js";
-import {
-  findHistogramBinIndex,
-  resolveHistogramBins
-} from "../../../grammar/histogram.js";
+import { findHistogramBinIndex } from "../../../grammar/histogram.js";
+import { binnedPositionChannel, crossPositionChannel } from "../../../grammar/binnedPosition.js";
 import {
   deriveCenteredAreaSeries,
   deriveDensityAreaSeries
@@ -28,18 +26,19 @@ import {
 } from "../../../grammar/scales/index.js";
 import { findDataset } from "../../../selectors/datasets.js";
 import { findScale } from "./common.js";
-import { resolveHistogramInput } from
+import { histogramChannels, resolveHistogramInput, resolveLayerHistogramBins } from
   "../../bars/histogram.js";
 
 export function resolveHistogramCountValues(program, consumer) {
-  const xEncoding = consumer.layer.encoding?.x;
-  const xScale = xEncoding?.scale === undefined
+  const channel = binnedPositionChannel(consumer.layer);
+  const binEncoding = consumer.layer.encoding?.[channel];
+  const binScale = binEncoding?.scale === undefined
     ? undefined
-    : findScale(program, xEncoding.scale);
+    : findScale(program, binEncoding.scale);
   const dataset = findDataset(program, consumer.layer.data);
-  if (xEncoding?.bin === undefined || xScale === undefined) {
+  if (binEncoding === undefined || binScale === undefined) {
     throw new Error(
-      `Histogram mark "${consumer.layer.id}" requires a binned x scale.`
+      `Histogram mark "${consumer.layer.id}" requires a binned position scale.`
     );
   }
   if (dataset === undefined) {
@@ -47,17 +46,11 @@ export function resolveHistogramCountValues(program, consumer) {
       `Histogram mark "${consumer.layer.id}" requires an existing dataset.`
     );
   }
-  const input = resolveHistogramInput(dataset, xEncoding, consumer.layer.encoding.y);
-  const xValues = input.values;
-  const bins = resolveHistogramBins({
-    values: xValues,
-    bin: xEncoding.bin,
-    domain: xScale.domain,
-    nice: xScale.nice ?? true,
-    zero: xScale.zero ?? false
-  });
+  const input = resolveHistogramInput(dataset, binEncoding, consumer.layer.encoding[crossPositionChannel(channel)]);
+  const binValues = input.values;
+  const bins = resolveLayerHistogramBins(binValues, binEncoding, binScale);
   const cells = bins.boundaries.slice(0, -1).map(() => []);
-  xValues.forEach((value, index) => {
+  binValues.forEach((value, index) => {
     const bin = findHistogramBinIndex(value, bins.boundaries);
     if (bin !== -1) cells[bin].push(input.entries[index]);
   });
@@ -67,30 +60,24 @@ export function resolveHistogramCountValues(program, consumer) {
 function resolveHistogramPartitions(program, consumer) {
   const layer = consumer.layer;
   const dataset = applyItemMissingPolicy(layer, findDataset(program, layer.data));
-  const xEncoding = layer.encoding.x;
-  const xScale = findScale(program, xEncoding.scale);
-  const input = resolveHistogramInput(dataset, xEncoding, consumer.layer.encoding.y);
-  const xValues = input.values;
-  const bins = resolveHistogramBins({
-    values: xValues,
-    bin: xEncoding.bin,
-    domain: xScale.domain,
-    nice: xScale.nice ?? true,
-    zero: xScale.zero ?? false
-  });
+  const { binEncoding, measureEncoding } = histogramChannels(layer);
+  const binScale = findScale(program, binEncoding.scale);
+  const input = resolveHistogramInput(dataset, binEncoding, measureEncoding);
+  const binValues = input.values;
+  const bins = resolveLayerHistogramBins(binValues, binEncoding, binScale);
   const colorEncoding = layer.encoding?.color;
   if (layer.encoding?.group !== undefined) {
     const identity = readSeriesIdentity(input.rows, layer);
     validateGeneratedItemLimit((bins.boundaries.length - 1) * identity.domain.length, "Histogram layout cell count");
     const cells = bins.boundaries.slice(0, -1).map(() => identity.domain.map(() => []));
     const groups = new Map(identity.domain.map((value, index) => [value, index]));
-    xValues.forEach((value, index) => { const bin = findHistogramBinIndex(value, bins.boundaries);
+    binValues.forEach((value, index) => { const bin = findHistogramBinIndex(value, bins.boundaries);
       if (bin !== -1) cells[bin][groups.get(identity.values[index])].push(input.entries[index]); });
     return cells.map(partition => partition.map(input.mass));
   }
   if (colorEncoding?.scale === undefined) {
     const cells = bins.boundaries.slice(0, -1).map(() => []);
-    xValues.forEach((value, index) => {
+    binValues.forEach((value, index) => {
       const bin = findHistogramBinIndex(value, bins.boundaries);
       if (bin !== -1) cells[bin].push(input.entries[index]);
     });
@@ -107,8 +94,8 @@ function resolveHistogramPartitions(program, consumer) {
   const partitions = bins.boundaries.slice(0, -1).map(() =>
     colorDomain.map(() => [])
   );
-  for (let index = 0; index < xValues.length; index += 1) {
-    const bin = findHistogramBinIndex(xValues[index], bins.boundaries);
+  for (let index = 0; index < binValues.length; index += 1) {
+    const bin = findHistogramBinIndex(binValues[index], bins.boundaries);
     const color = colorIndex.get(colorValues[index]);
     if (bin !== -1 && color !== undefined) {
       partitions[bin][color].push(input.entries[index]);

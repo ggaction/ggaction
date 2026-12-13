@@ -9,6 +9,7 @@ import { POSITION_ENCODING_CHANNELS } from "../../core/vocabulary.js";
 import { collectResourceReferences } from "../../core/resourceReferences.js";
 import { findDataset } from "../../selectors/datasets.js";
 import { inferFieldTypeOfValues } from "../../grammar/scales/fields.js";
+import { binnedPositionChannel } from "../../grammar/binnedPosition.js";
 import { findLayer, selectImplicitLayer } from "../../selectors/layers.js";
 import { ownedClosure, ownership } from "../../selectors/markOwners.js";
 import { findSemanticScale } from "../../selectors/scales.js";
@@ -193,7 +194,10 @@ function assertRoles(kind, roles, owner, operation, to, program, source, context
     }
     return;
   }
-  const option = roleOption(kind, missing);
+  // The option is named on the axis the role takes in the plot's orientation,
+  // so that following the advice keeps the plot lying as it lies.
+  const option = PLOT_KINDS[kind].spelling === "positions" && roles.orientation !== undefined
+    ? roleChannels(kind, roles)[missing] ?? roleOption(kind, missing) : roleOption(kind, missing);
   // A measure is a number; a category is anything else, a date included.
   const wanted = field => (missing === "value" || needs.along === "continuous" && missing === "along") ===
     (context.fieldType(field) === "quantitative");
@@ -288,15 +292,17 @@ const ORIENTATIONS = Object.freeze(["vertical", "horizontal"]);
 
 // "horizontal" and "vertical" mean the same for every kind that lays a value
 // against another variable: which axis the value runs along. Kinds whose
-// action takes the word itself receive it; for the others the two position
-// options trade places. A kind measured along x alone has one orientation.
+// action takes the word itself receive it (a histogram among them: its bars
+// lie along y when horizontal); for the others the two position options trade
+// places. A kind measured along x alone has one orientation.
 function orientedOptions(kind, roles, options, orientation, owner, operation) {
   if (!ORIENTATIONS.includes(orientation)) {
     throw annotateError(new Error(`${operation} orientation must be "vertical" or "horizontal".`),
       { code: "invalid-option", optionPath: "orientation", candidates: [...ORIENTATIONS] });
   }
   const definition = PLOT_KINDS[kind];
-  if (definition.spelling === "field" || definition.spelling === "grid" || definition.polar === true) {
+  if (definition.spelling === "field" && definition.oriented !== true || definition.spelling === "grid" ||
+    definition.polar === true) {
     throw annotateError(new Error(
       `${operation} cannot turn "${owner.id}": ${/^[aeiou]/.test(kind) ? "an" : "a"} ${kind} has one orientation.`
     ), { code: "incompatible-resource", reason: "single-orientation", optionPath: "orientation", target: owner.id });
@@ -545,12 +551,16 @@ function rebuildPlot(program, owner, current, operation, { action: method, optio
       : before.encoding[fromChannel]?.field === after.encoding[toChannel]?.field });
   }
   // A position scale no role speaks for (the count or probability axis of a
-  // plot measured along one field) is succeeded by the scale in its place.
+  // plot measured along one field) is succeeded by the scale in its place: the
+  // axis no role takes in the new plot, the other one when the plot turned.
+  const free = channels => ["x", "y"].filter(channel => !Object.values(channels).includes(channel));
+  const [fromFree, toFree] = [free(fromChannels), free(toChannels)];
   for (const channel of byRole ? POSITION_ENCODING_CHANNELS : []) {
     const from = scales.find(scale => scale.id === scaleOf(before, channel));
-    const to = scaleOf(after, channel);
+    const place = fromFree.length === 1 && toFree.length === 1 && channel === fromFree[0] ? toFree[0] : channel;
+    const to = scaleOf(after, place);
     if (from === undefined || to === undefined || pairs.some(pair => pair.from.id === from.id || pair.to === to)) continue;
-    pairs.push({ from, to, sameField: before.encoding[channel]?.field === after.encoding[channel]?.field });
+    pairs.push({ from, to, sameField: before.encoding[channel]?.field === after.encoding[place]?.field });
   }
   // A palette or legend scale answers to its id, whatever the kind.
   const positioned = new Set(POSITION_ENCODING_CHANNELS.map(channel => scaleOf(before, channel)).filter(Boolean));
@@ -636,9 +646,10 @@ export function revisePlot(program, owner, changes, operation, { whole = false }
   const kind = current.kind;
   const { literal: { orientation, ...literal }, worded } = kind === undefined
     ? { literal: changes, worded: {} } : inOwnWords(kind, current, changes, owner, operation);
-  // A bar of two numeric positions takes the word in its own sense.
+  // A bar of two numeric positions takes the word in its own sense. A bar
+  // binned along one position stands on its bins as on categories, and turns.
   const turns = orientation !== undefined && kind !== undefined &&
-    !(kind === "bar" && !isDiscrete(current.roles.along));
+    !(kind === "bar" && !isDiscrete(current.roles.along) && binnedPositionChannel(owner) === undefined);
   // An editor that settled each option's whole new value states it as such;
   // otherwise a stated object is merged into the option it revises.
   const merge = whole ? replaceOptions : mergeOptions;

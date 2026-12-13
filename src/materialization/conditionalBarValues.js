@@ -57,9 +57,11 @@ export function conditionalHistogramBarValues(program, layer, dataset, resolvers
       rows: memberRowReferences(program, cell.members, layer.data, memberKeys) };
   }));
   const selected = {};
-  for (const channel of ["x", "y"]) {
+  // The binned position selects each cell's bin start, the other its mass.
+  const { category: binned, measure } = structure.channels;
+  for (const channel of [binned, measure]) {
     const bindings = positionBindings(layer, channel), definition = layer.conditionals?.[channel];
-    const raw = cell => channel === "x" ? cell.start : cell.mass;
+    const raw = cell => channel === binned ? cell.start : cell.mass;
     if (definition === undefined) selected[channel] = occupied.map(({ cell }) => ({ value: raw(cell), binding: bindings[0] }));
     else {
       const membership = conditionalSelectionMembership(program, layer, definition, items, resolvers, { rowMembership: true });
@@ -71,11 +73,12 @@ export function conditionalHistogramBarValues(program, layer, dataset, resolvers
   const cells = structure.derived.values.map((cell, index) => {
     const selectedIndex = byIndex.get(index);
     if (selectedIndex === undefined) return cell;
-    const x = selected.x[selectedIndex], y = selected.y[selectedIndex];
-    const branchIndex = positionBindings(layer, "x").indexOf(x.binding);
-    return { ...cell, start: x.value, end: structure.branches.x?.[branchIndex]?.values[index].end ?? cell.end, mass: y.value };
+    const bin = selected[binned][selectedIndex], mass = selected[measure][selectedIndex];
+    const branchIndex = positionBindings(layer, binned).indexOf(bin.binding);
+    return { ...cell, start: bin.value, end: structure.branches[binned]?.[branchIndex]?.values[index].end ?? cell.end, mass: mass.value };
   });
-  const bindings = new Map(occupied.map(({ cell }, index) => [canonicalJSON([cell.bin, cell.category]), { x: selected.x[index], y: selected.y[index] }]));
+  const bindings = new Map(occupied.map(({ cell }, index) => [canonicalJSON([cell.bin, cell.category]),
+    { [binned]: selected[binned][index], [measure]: selected[measure][index] }]));
   const segments = deriveHistogramSegmentsFromCells(cells, structure.template, program.resolvedScales, { mapColor });
   return { ...structure, cells, bindings, segments };
 }

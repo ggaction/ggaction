@@ -98,6 +98,6 @@ test("rejects incomplete histogram count consumers", () => {
 
   assert.throws(
     () => resolveHistogramCountValues(program(layer), consumer),
-    /requires a binned x scale/
+    /requires a binned position scale/
   );
 });
