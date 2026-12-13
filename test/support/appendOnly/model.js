@@ -14,13 +14,21 @@ export const REMOVED = "<removed>";
 
 // What each kind draws. `split`: a series field splits the marks; `color`: a
 // field only colours them; `none`: the kind has no series.
+// A plot carries a series when it splits by a field, or when a kind that
+// colours its rows by a field (strip, scatter) colours them by one other than
+// its category: a kind with no series cannot keep it (series-not-kept).
+function carriesSeries(model) {
+  return model.series !== undefined || (KINDS[model.kind]?.series === "color" &&
+    model.color?.field !== undefined && model.color.field !== model.category && !model.color.implicit);
+}
+
 export const KINDS = Object.freeze({
   bar: { family: "summary", oriented: true, series: "split", axes: true },
   dot: { family: "summary", oriented: true, series: "split", axes: true },
   lollipop: { family: "summary", oriented: true, series: "split", axes: true },
   line: { family: "summary", oriented: true, series: "split", axes: true },
   pie: { family: "summary", oriented: false, series: "none", axes: false },
-  box: { family: "distribution", oriented: true, series: "none", axes: true },
+  box: { family: "distribution", oriented: true, series: "split", axes: true },
   violin: { family: "distribution", oriented: true, series: "split", axes: true },
   strip: { family: "distribution", oriented: true, series: "color", axes: true, points: true },
   scatter: { family: "rows", oriented: false, series: "color", axes: true, points: true },
@@ -299,8 +307,7 @@ export const REQUESTS = Object.freeze([
       const to = pick(rng, others(CATEGORY_KINDS, model.kind));
       const args = { to };
       const target = KINDS[to];
-      if (model.series !== undefined && target.series === "none" && rng() < 0.85) args.color = false;
-      if (model.series !== undefined && to === "violin" && valuesOf(model, model.series).length !== 2) args.color = false;
+      if (carriesSeries(model) && target.series === "none" && rng() < 0.85) args.color = false;
       if (to === "pie" && !["sum", "count"].includes(model.aggregate) && rng() < 0.85) args.aggregate = "sum";
       if (SUMMARY_TARGETS.includes(to) && !isSummary(model)) args.aggregate = pick(rng, AGGREGATES);
       if (target.oriented && !KINDS[model.kind].oriented) args.orientation = pick(rng, ["vertical", "horizontal"]);
@@ -310,7 +317,7 @@ export const REQUESTS = Object.freeze([
       if (!CATEGORY_KINDS.includes(model.kind) || !CATEGORY_KINDS.includes(args.to) || args.to === model.kind) return undefined;
       const target = KINDS[args.to];
       const dropsColor = args.color === false;
-      if (model.series !== undefined && target.series === "none" && !dropsColor) return refuse(model);
+      if (carriesSeries(model) && target.series === "none" && !dropsColor) return refuse(model);
       let statistic = args.aggregate ?? (isSummary(model) ? model.aggregate : undefined);
       if (args.to === "pie" && !["sum", "count"].includes(statistic)) return refuse(model);
       if (SUMMARY_TARGETS.includes(args.to) && statistic === undefined) return undefined;

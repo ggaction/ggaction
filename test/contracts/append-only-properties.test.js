@@ -111,8 +111,8 @@ const KNOWN_FAILURES = Object.freeze([
     }
   },
   {
-    finding: "API-32", description: "a series hidden by editPlot({ color: false }) still blocks switchMark to a box (series-not-kept)",
-    match: { invariant: "refused", property: "series-not-kept", key: "switchMark" },
+    finding: "API-32", description: "a series hidden by editPlot({ color: false }) comes back when switchMark redraws the plot as a box or violin",
+    match: { property: "mark-count", key: "switchMark", after: "editPlot.colorOff" },
     repro: { base: "sales-grouped-bar", steps: [["editPlot.colorOff", { color: false }], ["switchMark", { to: "box" }]] }
   },
   {
@@ -142,11 +142,6 @@ const KNOWN_FAILURES = Object.freeze([
     finding: "FAIL-17", description: "a line coloured by a field throws untyped when a series has one point",
     match: { invariant: "untyped-error", key: ["encodeColor.field", "editPlot.color"], kind: "line" },
     repro: { base: "cars-dot", steps: [["switchMark", { to: "line" }], ["encodeColor.field", { field: "origin" }]] }
-  },
-  {
-    finding: "FAIL-17", description: "a violin coloured by a field other than its category throws untyped",
-    match: { invariant: "untyped-error", kind: "violin" },
-    repro: { base: "gapminder-violin", steps: [["editPlot.color", { color: "year" }]] }
   },
   {
     finding: "FAIL-17", description: "editing the title or labels of a removed axis throws untyped",

@@ -132,8 +132,10 @@ export function expectedMarkCount(model) {
   switch (model.kind) {
     case "bar": case "dot": case "lollipop":
       return model.series === undefined ? categories : pairs(model.series);
-    case "pie": case "box":
+    case "pie":
       return categories;
+    case "box":
+      return model.series === undefined ? categories : pairs(model.series);
     case "line": {
       if (model.series === undefined) return categories >= 2 ? 1 : 0;
       return distinct(rows.map(row => row[model.series])).filter(series =>
