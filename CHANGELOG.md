@@ -21,6 +21,7 @@ This release makes a chart editable by appending one call: the call does not dep
 - A stored tick sample, category order, mark filter or reference line no longer makes an unrelated later edit fail. Listed tick, label and grid values and listed category orders are checked when authored; afterwards values the data no longer covers are skipped and return when the data brings them back.
 - `orderCategories` infers its channel when the mark has one categorical position, summarizes the rows behind dot, lollipop, box, violin and ECDF plots, and accepts `aggregate: "median"`.
 - A font-size edit scales a stored line height it would outgrow instead of failing.
+- `editBoxPlot` keeps an earlier category order and paint given through `encodeColor` or `encodeOpacity` when it changes the measure, and no longer fails on an axis that shows labels without ticks.
 
 ### Errors and inspection
 

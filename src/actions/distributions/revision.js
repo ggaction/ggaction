@@ -368,7 +368,11 @@ function rebindAxisOwner(program, channel, axisId, {
   }
   const labels = next.guideConfigs.axis?.[axisId]?.labels;
   if (labels !== undefined) {
-    const tickConfig = next.guideConfigs.axis[axisId].ticks;
+    // An axis may show labels without ticks: the labels then keep their own sample.
+    const tickConfig = next.guideConfigs.axis[axisId].ticks ?? normalizeTickConfig(
+      previousTitle !== nextTitle && labels.mode === "values" ? { ...labels, inferredValues: true } : labels,
+      scale
+    );
     next = next._withGuideConfig(axisId, "labels", {
       ...labels,
       scale: nextScale,

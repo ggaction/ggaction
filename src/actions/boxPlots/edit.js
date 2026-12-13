@@ -243,8 +243,13 @@ export const editBoxPlot = /* @__PURE__ */ closedAction(
     const outlierPatch = Object.hasOwn(args, "outlier")
       ? requirePatch(args.outlier, "outlier")
       : {};
+    // The box is an ordinary mark between plot edits: paint given to it
+    // through a mark or encoding action is the current paint.
+    const painted = Object.fromEntries(["fill", "opacity", "stroke", "strokeWidth"]
+      .filter(key => this.markConfigs[owner.id][key] !== undefined)
+      .map(key => [key, this.markConfigs[owner.id][key]]));
     const box = resolveBoxAppearance(
-      { ...current.box, ...boxPatch },
+      { ...current.box, ...painted, ...boxPatch },
       "editBoxPlot"
     );
     const median = resolveBoxMedianAppearance(
@@ -435,6 +440,17 @@ export const editBoxPlot = /* @__PURE__ */ closedAction(
         next = next.releaseDerivedData(summaryRevision.release);
         if (current.outlierDataId !== undefined) {
           next = next.releaseDerivedData({ id: current.outlierDataId });
+        }
+        // The roles were encoded again. An order given to the category axis
+        // earlier is the author's and still applies: a computed order always,
+        // a listed one while the categories are the same field.
+        const categoryChannel = candidate.orientation === "vertical" ? "x" : "y";
+        const earlierOrder = ["x", "y"].map(channel => owner.encoding?.[channel]?.categoryOrder)
+          .find(order => order !== undefined);
+        if (earlierOrder !== undefined &&
+            findLayer(next, owner.id).encoding?.[categoryChannel]?.categoryOrder === undefined &&
+            (earlierOrder.by !== undefined || candidate.category === current.category)) {
+          next = next.orderCategories({ target: owner.id, channel: categoryChannel, ...earlierOrder });
         }
         return next._withContext({
           currentMark: owner.id,

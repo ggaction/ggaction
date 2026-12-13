@@ -56,7 +56,25 @@ const graphic = (program, id) => program.graphicSpec.objects[id];
 const items = (program, id) => graphic(program, id)?.items ?? [];
 const paints = program => items(program, MARK).flatMap(item => [item.properties.fill, item.properties.stroke]);
 
+// Changing what a plot measures is the one request that names its plot: these
+// editors rebuild marks, which is where an earlier decision is easiest to lose.
+const REMEASURE = Object.freeze({
+  bar: program => program.encodeY({ target: MARK, field: "price", aggregate: "sum" }),
+  line: program => program.encodeY({ target: MARK, field: "price", aggregate: "mean" }),
+  histogram: program => program.encodeHistogram({ target: MARK, field: "sales" }),
+  dot: program => program.editEndpointPlot({ target: MARK, summary: "mean" }),
+  lollipop: program => program.editEndpointPlot({ target: MARK, summary: "mean" }),
+  box: program => program.editBoxPlot({ target: MARK, y: { field: "price" } }),
+  violin: program => program.editViolinPlot({ target: MARK, y: { field: "price", fieldType: "quantitative" } }),
+  ecdf: program => program.editECDFPlot({ target: MARK, field: "price" })
+});
+
 export const REQUESTS = Object.freeze([
+  {
+    name: "remeasure", kinds: Object.keys(REMEASURE),
+    run: (program, kind) => REMEASURE[kind](program),
+    holds: () => true
+  },
   {
     name: "title",
     run: program => program.editTitle({ text: "Regional sales, 2021 to 2025" }),
@@ -181,7 +199,7 @@ export function runSession(kind, requests, render) {
     const before = program;
     const snapshot = JSON.stringify(before.graphicSpec);
     try {
-      program = request.run(before);
+      program = request.run(before, kind);
       render(program);
     } catch (error) {
       return { ok: false, step: request.name, after: applied.map(done => done.name), reason: `failed: ${error.message}` };
