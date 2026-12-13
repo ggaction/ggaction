@@ -415,7 +415,7 @@ test("editPlot and switchMark cards state their options and the recovery the lib
   const role = details(() => scatter.editPlot({ aggregate: "mean" }));
   assert.match(noRole.error, new RegExp(`"${role.code}".*"${role.reason}"`));
   assert.equal(role.optionPath, "aggregate");
-  assert.equal(details(() => base().createHistogram({ field: "value" }).editPlot({ orientation: "horizontal" })).reason, "single-orientation");
+  assert.equal(details(() => base().createDensityPlot({ field: "value" }).editPlot({ orientation: "horizontal" })).reason, "single-orientation");
   const missing = details(() => chart().editPlot({ orientation: "horizontal" }));
   assert.match(noPlot.error, new RegExp(`"${missing.code}"`));
   assert.equal(typeof missing.use, "string");

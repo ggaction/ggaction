@@ -5,6 +5,7 @@ import { assertProgramSingleY } from "../../../materialization/frameState.js";
 import { positionBindings } from "../../../core/encodingBindings.js";
 import { conditionalPositionTemplate } from "../../../core/encodingBindings.js";
 import { isSourceOwnedText } from "../../../grammar/text.js";
+import { binnedPositionChannel, crossPositionChannel } from "../../../grammar/binnedPosition.js";
 import { findSemanticScale } from "../../../selectors/scales.js";
 import { findDataset } from "../../../selectors/datasets.js";
 import { readAreaEndpoint, normalizeAreaBound } from "../../../grammar/areaEndpoints.js";
@@ -251,13 +252,19 @@ export function resolvePositionCoordinate(program, channel, layer, requestedId) 
 // its data, never against how the chart happened to be built. Options said
 // alone keep the encoded field or datum with its type, and an unstated type
 // that would read numbers is the type of a field that holds none.
+// The binned encoding a bar position measures, when `channel` is the cross
+// position of a bar binned along the other one.
+function binnedBarMeasure(layer, channel) {
+  const binned = layer.mark.type === "bar" ? binnedPositionChannel(layer) : undefined;
+  return binned !== undefined && channel === crossPositionChannel(binned) ? layer.encoding[binned] : undefined;
+}
+
 export function statePositionRequest(layer, channel, args, dataset) {
   const previous = layer.encoding?.[channel];
   let stated = args;
   // A count measures rows, not a field: it keeps none, and a histogram's
-  // count follows its binned x.
-  const counts = args.aggregate === "count" ||
-    (layer.mark.type === "bar" && channel === "y" && layer.encoding?.x?.bin !== undefined);
+  // count follows its binned position.
+  const counts = args.aggregate === "count" || binnedBarMeasure(layer, channel) !== undefined;
   if (!Object.hasOwn(args, "field") && !Object.hasOwn(args, "datum") && previous !== undefined && !counts) {
     if (previous.field !== undefined) stated = { ...args, field: previous.field };
     else if (Object.hasOwn(previous, "datum")) stated = { ...args, datum: previous.datum };
@@ -307,11 +314,11 @@ export function resolveLayerPositionEncoding(program, channel, args, operation, 
   if (
     Object.hasOwn(args, "weight") &&
     !(layer.mark.type === "arc" && channel === "theta") &&
-    !(layer.mark.type === "bar" && channel === "x" &&
+    !(layer.mark.type === "bar" && crossPositionChannel(channel) !== undefined &&
       (args.bin !== undefined || previous?.bin !== undefined))
   ) {
       throw new Error(
-        `${operation} weight is supported only for arc theta encoding or histogram x encoding.`
+        `${operation} weight is supported only for arc theta encoding or a binned histogram position.`
       );
   }
   if (Object.hasOwn(args, "mapping") && (layer.mark.type !== "arc" || channel !== "radius")) {
@@ -348,10 +355,9 @@ export function resolveLayerPositionEncoding(program, channel, args, operation, 
   const fieldType = requestedFieldType === "nominal"
     ? "nominal"
     : validateFieldType(requestedFieldType);
-  const xEncoding = layer.encoding?.x;
-  const field = layer.mark.type === "bar" && channel === "y" &&
-    xEncoding?.bin !== undefined && args.field === undefined
-    ? xEncoding.field
+  const binnedMeasure = binnedBarMeasure(layer, channel);
+  const field = binnedMeasure !== undefined && args.field === undefined
+    ? binnedMeasure.field
     : args.field;
   const dataset = hasField
     ? applyRequestedItemMissingPolicy(layer, sourceDataset, field)

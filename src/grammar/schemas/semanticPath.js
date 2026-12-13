@@ -17,10 +17,13 @@ const ENCODING_PATHS = Object.freeze([
   ...SCALED_ENCODING_CHANNELS.map(channel =>
     `encoding.${channel}.scale`
   ),
-  "encoding.x.bin.maxBins",
-  "encoding.x.bin.step",
-  "encoding.x.bin.boundaries",
-  "encoding.x.weight",
+  // Either Cartesian position can be the binned one.
+  ...CARTESIAN_POSITION_CHANNELS.flatMap(channel => [
+    `encoding.${channel}.bin.maxBins`,
+    `encoding.${channel}.bin.step`,
+    `encoding.${channel}.bin.boundaries`,
+    `encoding.${channel}.weight`
+  ]),
   "encoding.color.layout",
   "encoding.color.aggregate",
   "encoding.group.fields",

@@ -1,4 +1,4 @@
-import { retainedHistogramBoundaries, restoreHistogramBin, preserveHistogramBin } from "./filterGeometry.js";
+import { histogramBin, retainedHistogramBoundaries, restoreHistogramBin, preserveHistogramBin } from "./filterGeometry.js";
 import { resolveMarkVisibilitySelection } from "../../materialization/selection/filter.js";
 import { closedAction } from "../../core/action.js";
 import { normalizeMarkVisibility, updateVisibilityCategories } from "../../grammar/markVisibility.js";
@@ -24,7 +24,7 @@ function installMarkVisibility(program, target, visibility) {
   const id = nextGeneratedDatasetId(program, `${target}VisibleData`);
   const { items } = resolveMarkVisibilitySelection(program, target, visibility);
   const boundaries = retainedHistogramBoundaries(layer, items);
-  const originalBin = layer.mark?.type === "bar" ? layer.encoding?.x?.bin : undefined;
+  const originalBin = histogramBin(layer);
   const next = preserveHistogramBin(program.createDerivedData({ id, source: layer.data,
     transform: [{ type: "markFilter", target, visibility }] }), layer, boundaries);
   return next._withMarkConfig(target, { ...next.markConfigs[target], visibilityFilter: {

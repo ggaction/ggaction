@@ -2,6 +2,7 @@ import { conditionalPositionTemplate } from "../../core/encodingBindings.js";
 
 const POSITION_CHANNELS = ["x", "y", "x2", "y2", "xOffset", "yOffset"];
 import { isAggregate } from "../aggregate.js";
+import { binnedPositionChannel, crossPositionChannel } from "../binnedPosition.js";
 
 export const BAR_GRAINS = Object.freeze({
   histogram: "histogram",
@@ -24,6 +25,14 @@ function isMeasure(encoding) {
     isAggregate(encoding.aggregate);
 }
 
+// A bar binned along one position whose other position aggregates each bin:
+// the binned channel lays the bars along, the other measures them.
+function binnedChannel(layer) {
+  const channel = binnedPositionChannel(layer);
+  return channel !== undefined && isAggregate(layer.encoding?.[crossPositionChannel(channel)]?.aggregate)
+    ? channel : undefined;
+}
+
 function hasNumericCenters(layer) {
   return layer.mark.orientation !== undefined && [layer.encoding?.x, layer.encoding?.y].every(
     encoding => encoding?.fieldType === "quantitative" && encoding.bin === undefined && encoding.aggregate === undefined
@@ -36,9 +45,8 @@ export function resolveBarOrientation(layer) {
   const x = layer.encoding?.x;
   const y = layer.encoding?.y;
   if (hasNumericCenters(layer)) return layer.mark.orientation;
-  if (x?.bin !== undefined && isAggregate(y?.aggregate)) {
-    return BAR_ORIENTATIONS.vertical;
-  }
+  const binned = binnedChannel(layer);
+  if (binned !== undefined) return binned === "x" ? BAR_ORIENTATIONS.vertical : BAR_ORIENTATIONS.horizontal;
   if (isBarCategoryEncoding(x) && y?.fieldType === "quantitative" && layer.encoding?.y2?.fieldType === "quantitative") {
     return BAR_ORIENTATIONS.vertical;
   }
@@ -71,12 +79,7 @@ export function resolveBarGrain(layer) {
 
   if (hasNumericCenters(layer)) return BAR_GRAINS.centered;
 
-  if (
-    x?.bin !== undefined &&
-    isAggregate(y?.aggregate)
-  ) {
-    return BAR_GRAINS.histogram;
-  }
+  if (binnedChannel(layer) !== undefined) return BAR_GRAINS.histogram;
   if (
     (isBarCategoryEncoding(x) && y?.fieldType === "quantitative" && layer.encoding?.y2?.fieldType === "quantitative") ||
     (isBarCategoryEncoding(y) && x?.fieldType === "quantitative" && layer.encoding?.x2?.fieldType === "quantitative")

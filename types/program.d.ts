@@ -3944,10 +3944,22 @@ export type HistogramEncodingOptions = {
   target?: string;
   coordinate?: string;
   stack?: StackMode;
-  xScale?: NonPointQuantitativePositionScaleOptions;
-  yScale?: NonPointZeroSupportingPositionScaleOptions;
   weight?: StatisticalWeight;
 } & (
+  /** Vertical bars bin `field` along x and count on y; horizontal bars bin along y and count on x.
+   * `xScale` and `yScale` keep their channels: the binned position's scale may be logarithmic,
+   * the count's starts at zero. */
+  | {
+      orientation?: "vertical";
+      xScale?: NonPointQuantitativePositionScaleOptions;
+      yScale?: NonPointZeroSupportingPositionScaleOptions;
+    }
+  | {
+      orientation: "horizontal";
+      xScale?: NonPointZeroSupportingPositionScaleOptions;
+      yScale?: NonPointQuantitativePositionScaleOptions;
+    }
+) & (
   | { maxBins?: number; binStep?: never; binBoundaries?: never }
   | { maxBins?: never; binStep: number; binBoundaries?: never }
   | {

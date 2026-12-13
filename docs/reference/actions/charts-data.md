@@ -4101,9 +4101,10 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `xScale` | Optional / branch-dependent | `NonPointQuantitativePositionScaleOptions \| undefined` |
-| `yScale` | Optional / branch-dependent | `NonPointZeroSupportingPositionScaleOptions \| undefined` |
 | `weight` | Optional / branch-dependent | `StatisticalWeight \| undefined` |
+| `orientation` | Optional / branch-dependent | `"horizontal" \| "vertical" \| undefined` |
+| `xScale` | Optional / branch-dependent | `NonPointQuantitativePositionScaleOptions \| NonPointZeroSupportingPositionScaleOptions \| undefined` |
+| `yScale` | Optional / branch-dependent | `NonPointQuantitativePositionScaleOptions \| NonPointZeroSupportingPositionScaleOptions \| undefined` |
 | `maxBins` | Optional / branch-dependent | `number \| undefined` |
 | `binStep` | Optional / branch-dependent | `number \| undefined` |
 | `binBoundaries` | Optional / branch-dependent | `readonly [number, number, ...number[]] \| undefined` |
@@ -4122,11 +4123,11 @@ Generated from the current TypeScript declaration. Union branches can require di
 The following call patterns are abbreviated examples; the declaration above owns the complete option set.
 
 ```javascript
-createHistogram({ id?, data?, coordinate?, field, maxBins?, binStep?, binBoundaries?, stack?, xScale?, yScale?, color?, bar?, guides? })
+createHistogram({ id?, data?, coordinate?, field, orientation?, maxBins?, binStep?, binBoundaries?, stack?, xScale?, yScale?, color?, bar?, guides? })
 ```
 
 Create a bar layer with atomic bin and count encodings. Exactly one bin mode may
-be specified. [Basic Charts](../../api/basic-charts.md#createhistogram)
+be specified. `orientation: "horizontal"` bins along y and counts along x. [Basic Charts](../../api/basic-charts.md#createhistogram)
 
 
 ## `createHeatmap`

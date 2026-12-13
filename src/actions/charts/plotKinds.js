@@ -1,4 +1,5 @@
 import { isPlainObject } from "../../core/immutable.js";
+import { binnedPositionChannel } from "../../grammar/binnedPosition.js";
 
 // What every plot kind has in common, so one kind can be rebuilt as another.
 //
@@ -108,9 +109,12 @@ function readCategoryValue(aggregateKey) {
   };
 }
 
+// A kind measured along one field may lay it along either axis: "horizontal"
+// lays the field along y, the way a horizontal bar lays its category there.
 function readField(options, context) {
   const field = typeof options.field === "string" ? options.field : undefined;
-  return { ...(field === undefined ? {} : { value: { field } }), series: seriesOf(options, context, [field]) };
+  return { ...(field === undefined ? {} : { value: { field } }), series: seriesOf(options, context, [field]),
+    ...(options.orientation === undefined ? {} : { orientation: options.orientation }) };
 }
 
 function position(role) {
@@ -170,7 +174,8 @@ const BY_GROUP_AND_COLOR = field => ({ groupBy: field, color: field });
 // `needs.along`: "category" a discrete variable, "any" a variable of any type.
 // `aggregates: false`: the action draws one mark per row, so an aggregated
 // value is summarized into its own dataset first.
-// `axes`: where the roles sit; "field" kinds measure along x and count on y.
+// `axes`: where the roles sit; "field" kinds measure along x and count on y,
+// or, `oriented` ones turned horizontal, measure along y and count on x.
 export const PLOT_KINDS = Object.freeze({
   bar: { action: "createBarPlot", spelling: "positions", mark: "bar", needs: CATEGORY, read: readPositions, write: writePositions(),
     split: BY_COLOR },
@@ -193,8 +198,9 @@ export const PLOT_KINDS = Object.freeze({
     read: readCategoryValue("aggregate"), write: writeCategoryValue("aggregate") },
   radialBar: { action: "createRadialBarPlot", spelling: "category", summarized: "aggregate", needs: { along: "category" }, polar: true, totals: true,
     read: readCategoryValue("aggregate"), write: writeCategoryValue("aggregate") },
-  histogram: { action: "createHistogram", spelling: "field", needs: FIELD, axes: "field", read: readField,
-    write: roles => ({ field: roles.value.field }), split: BY_COLOR },
+  histogram: { action: "createHistogram", spelling: "field", needs: FIELD, axes: "field", read: readField, oriented: true,
+    write: roles => ({ field: roles.value.field,
+      ...(roles.orientation === "horizontal" ? { orientation: "horizontal" } : {}) }), split: BY_COLOR },
   density: { action: "createDensityPlot", spelling: "field", needs: FIELD, axes: "field", read: readField,
     write: roles => ({ field: roles.value.field, ...grouped(roles) }), split: BY_GROUP_AND_COLOR },
   ecdf: { action: "createECDFPlot", spelling: "field", needs: FIELD, axes: "field", read: readField,
@@ -326,7 +332,7 @@ export function plotKindOfMark(type) {
 export function roleChannels(kind, roles) {
   const definition = PLOT_KINDS[kind];
   if (definition === undefined || definition.polar === true) return {};
-  if (definition.axes === "field") return { value: "x" };
+  if (definition.axes === "field") return { value: definition.oriented === true && roles.orientation === "horizontal" ? "y" : "x" };
   if (kind === "heatmap") return { along: "x" };
   return roles.orientation === "horizontal" ? { along: "y", value: "x" } : { along: "x", value: "y" };
 }
@@ -345,7 +351,11 @@ export function readLayerRoles(layer, context) {
     return { along: { field: category, fieldType: "nominal" }, value: { aggregate: "count" } };
   }
   const options = { ...(entry("x") === undefined ? {} : { x: entry("x") }), ...(entry("y") === undefined ? {} : { y: entry("y") }) };
-  if (encoding.x?.bin !== undefined && encoding.x?.bin !== false) return { value: { field: encoding.x.field } };
+  // A mark binned along a position measures the field it bins.
+  const binned = binnedPositionChannel(layer);
+  if (binned !== undefined) {
+    return { value: { field: encoding[binned].field }, orientation: binned === "y" ? "horizontal" : "vertical" };
+  }
   const roles = readPositions(options, context);
   if (roles === undefined) return undefined;
   const series = [encoding.color?.field, encoding.group?.field]
