@@ -1,10 +1,21 @@
 import { measureTextWidth, resolveTextLines } from "../../core/textMetrics.js";
 import { wrapText } from "../../layout/text.js";
+import { layoutSpaceError } from "../../layout/canvas.js";
 
 const segmenter = new Intl.Segmenter("en", { granularity: "grapheme" });
-function shorten(text, width, style, profile) {
-  const ellipsis = "…";
-  if (measureTextWidth(ellipsis, style, profile) > width) throw new RangeError("Table cell cannot fit its truncation indicator; increase column width or reduce padding/fontSize.");
+
+// A column that takes the width the others leave is cured by a wider table; a
+// column whose width was written keeps it, so its refusal stands as it is.
+function tooNarrow(message, column, shortfall) {
+  const error = new RangeError(message);
+  return typeof column.width === "number" ? error : layoutSpaceError(error, { width: shortfall });
+}
+
+function shorten(text, width, column, style, profile) {
+  const ellipsis = "…", needed = measureTextWidth(ellipsis, style, profile);
+  if (needed > width) {
+    throw tooNarrow("Table cell cannot fit its truncation indicator; increase column width or reduce padding/fontSize.", column, needed - width);
+  }
   const segments = Array.from(segmenter.segment(text), item => item.segment);
   let low = 0, high = segments.length;
   while (low < high) {
@@ -21,7 +32,10 @@ export function tableTextProperties(text, bounds, column, style, padding, profil
   if (text === "") return { truncated: false };
   const width = bounds.right - bounds.left - 2 * padding;
   const height = bounds.bottom - bounds.top - 2 * padding;
-  if (width <= 0 || height < style.fontSize) throw new RangeError("Table text requires positive content width and a rowHeight that fits its fontSize.");
+  if (height < style.fontSize) throw new RangeError("Table text requires positive content width and a rowHeight that fits its fontSize.");
+  if (width <= 0) {
+    throw tooNarrow("Table text requires positive content width and a rowHeight that fits its fontSize.", column, style.fontSize - width);
+  }
   const lines = column.wrap === false ? text.split(/\r\n|\r|\n/u) : wrapText(text, { maxWidth: width, mode: column.wrap, style, profile });
   const maxLines = 1 + Math.floor((height - style.fontSize) / (style.fontSize * 1.2));
   const visible = lines.slice(0, maxLines);
@@ -29,7 +43,7 @@ export function tableTextProperties(text, bounds, column, style, padding, profil
   for (let index = 0; index < visible.length; index++) {
     const overflow = measureTextWidth(visible[index], style, profile) > width;
     if (overflow || truncated && index === visible.length - 1) {
-      visible[index] = shorten(visible[index], width, style, profile);
+      visible[index] = shorten(visible[index], width, column, style, profile);
       truncated = true;
     }
   }

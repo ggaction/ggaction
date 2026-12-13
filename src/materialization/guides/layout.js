@@ -8,10 +8,12 @@ import { getErrorDetails } from "../../core/diagnostics.js";
 import { planCanvasRematerialization } from "../layout.js";
 import { applyMaterializationPlan } from "../planner.js";
 import { assertGuideCollisionBlocks } from "../../layout/guideCollisions.js";
+import { exactPlotCanvas } from "../../layout/canvas.js";
 import { resolveGuideCollisionBlocks } from "./resources.js";
 import { hasPlotUnderlays } from "../plotDrawOrder.js";
-import { canAdoptMeasuredLayout, adoptMeasuredLayout, hasAdoptedLayout, isGuideSpaceError, explainGuideSpace,
-  atRequestedSize, growCanvasStages } from "./adoptedLayout.js";
+import { canAdoptMeasuredLayout, adoptMeasuredLayout, hasAdoptedLayout, isGuideSpaceError, isUnsettledGuideSpaceError,
+  settleLayoutRefusal, explainGuideSpace, atRequestedSize, growCanvasStages } from "./adoptedLayout.js";
+import { registerRequestRecovery } from "../../core/action.js";
 import { prepareCanvasResourceRevisionStages, applyCanvasResourceRevision, finishCanvasStages } from "../canvasResourceRevision.js";
 export { resolveGuideCollisionBlocks } from "./resources.js";
 
@@ -125,6 +127,14 @@ function* fittedTransactionStages(program, apply, validateCandidate, scope, shor
 // `layout: "strict"` keeps the margins and the size exact.
 export function* withGuideLayoutTransactionStages(program, apply, options = {}, scope) {
   if (program.context.deferGuideLayoutValidation === true) return yield* apply(program);
+  try {
+    return yield* layoutTransactionStages(program, apply, options, scope);
+  } catch (error) {
+    throw settleLayoutRefusal(error);
+  }
+}
+
+function* layoutTransactionStages(program, apply, options, scope) {
   if (program.materializationConfigs.canvas?.responsive !== undefined) {
     return hasAdoptedLayout(program)
       ? yield* fittedTransactionStages(program, apply, options.validateCandidate, scope)
@@ -151,9 +161,11 @@ function* authoredMarginTransactionStages(program, apply, { validateCandidate } 
     try {
       let candidate = resetLegendClipGraphics(restoreLegendItemsOffset(restoreGuideVisibilityPaint(program)))._withContext({ deferGuideLayoutValidation: true });
       if (attempt > 0) {
+        const outer = exactPlotCanvas(plot, margin);
+        margin = outer.margin;
         candidate = candidate
-          .editGraphics({ target: "canvas", property: "width", value: plot.width + margin.left + margin.right })
-          .editGraphics({ target: "canvas", property: "height", value: plot.height + margin.top + margin.bottom })
+          .editGraphics({ target: "canvas", property: "width", value: outer.width })
+          .editGraphics({ target: "canvas", property: "height", value: outer.height })
           ._withCanvasConfig({ ...candidate.materializationConfigs.canvas, margin });
         candidate = applyMaterializationPlan(candidate, planCanvasRematerialization(candidate));
       }
@@ -177,6 +189,15 @@ function* authoredMarginTransactionStages(program, apply, { validateCandidate } 
   const next = result._clone({ context });
   return validateFinalGuideLayout(next);
 }
+
+// A request refused for space outside any layout transaction (a mark that
+// needs a larger plot than the Canvas leaves it) is run again inside one, so
+// the Canvas makes the room the same way it does for a guide.
+function replayInLayoutTransaction(program, error, replay) {
+  if (!isUnsettledGuideSpaceError(error) || !(canAdoptMeasuredLayout(program) || hasAdoptedLayout(program))) return undefined;
+  return withGuideLayoutTransaction(program, replay);
+}
+registerRequestRecovery(replayInLayoutTransaction);
 
 export function withGuideLayoutValidation(implementation) {
   return function (args) {

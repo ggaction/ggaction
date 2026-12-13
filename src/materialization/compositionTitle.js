@@ -4,13 +4,16 @@ import { alignedTextAnchor, alignedTitleAnchor, buildTitleReadingBlock, paintedT
 const TITLE_IDS = ["chartTitle", "chartSubtitle"];
 const TITLE_INSET = 8;
 
-// The width a top or bottom title has along the composition, from the edge or
-// centre of the plot region it is aligned to. Unknown for a side title.
+// The length a title has along the composition, from the edge or centre of the
+// plot region it is aligned to: across for a top or bottom title, down for a
+// left or right one.
 export function compositionTitleRoom(layout, plot, config) {
-  if (config === undefined || !["top", "bottom"].includes(config.position) || plot === undefined) return undefined;
-  const along = config.alongOffset ?? 0, left = plot.x + along, right = plot.x + plot.width + along;
-  const room = config.align === "center" ? Math.min(left + right, 2 * layout.width - left - right)
-    : config.align === "right" ? right : layout.width - left;
+  if (config === undefined || plot === undefined) return undefined;
+  const [start, length, extent] = ["top", "bottom"].includes(config.position)
+    ? [plot.x, plot.width, layout.width] : [plot.y, plot.height, layout.height];
+  const along = config.alongOffset ?? 0, near = start + along, far = start + length + along;
+  const room = config.align === "center" ? Math.min(near + far, 2 * extent - near - far)
+    : config.align === "right" ? far : extent - near;
   return Math.max(1, room - (config.align === "center" ? 2 : 1) * TITLE_INSET);
 }
 

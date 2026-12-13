@@ -6,7 +6,7 @@ import { validateTrailBinding } from "../grammar/trailPlot.js";
 import { deriveTrailSeries } from "../grammar/trailSeries.js";
 import { validateScreenAnnotationLayer } from "../grammar/screenAnnotation.js";
 import { validateResponsiveCanvasState } from "../grammar/responsiveCanvas.js";
-import { validateResponsiveLabelState } from "../grammar/responsiveLabels.js";
+import { canvasAdoptsLabelFallback, validateResponsiveLabelState } from "../grammar/responsiveLabels.js";
 import { normalizeMarkShadow, MARK_SHADOW_TYPES } from "../grammar/markShadow.js";
 import { normalizeMarkOutline, MARK_OUTLINE_TYPES } from "../grammar/markOutline.js";
 import { validateFillPaint } from "../grammar/paint.js";
@@ -371,7 +371,7 @@ export function* validateProgramStateStages(program, path, { allowMissingLookupS
   validateResponsiveCanvasState(program.materializationConfigs.canvas, program.graphicSpec.objects.canvas?.properties);
   const cartesianOwners = cartesianAxisOwners(program);
   for (const [id, axis] of Object.entries(program.guideConfigs.axis ?? {})) {
-    validateResponsiveLabelState(axis?.labels, { adopted: program.materializationConfigs.canvas?.adoptedLayout === true });
+    validateResponsiveLabelState(axis?.labels, { adopted: canvasAdoptsLabelFallback(program.materializationConfigs.canvas) });
     if (axis?.labels?.responsive !== undefined && !cartesianOwners.some(owner => owner.id === id)) {
       throw invalidSnapshot("Responsive labels require a Cartesian axis owner.", path);
     }

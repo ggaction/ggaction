@@ -23,19 +23,26 @@ function layoutInk(bounds, canvas) {
   return clamped.right >= clamped.left && clamped.bottom >= clamped.top ? clamped : undefined;
 }
 
+const union = (inks, fallback) => inks.length === 0 ? fallback : {
+  left: Math.min(...inks.map(ink => ink.left)), right: Math.max(...inks.map(ink => ink.right)),
+  top: Math.min(...inks.map(ink => ink.top)), bottom: Math.max(...inks.map(ink => ink.bottom)) };
+
+// `following` is the ink that moves with the plot and `pinnedBottom` the lane
+// a guide pinned to the bottom of the Canvas holds below it: the plot gives
+// room to both, one under the other.
 function measuredPass(program, plot) {
   const graphic = program.graphicSpec, canvas = graphic.objects.canvas;
   const ids = graphic.order.flatMap(id => id === "canvas" ? canvas.children ?? [] : [id]);
-  const inks = ids.map(id => layoutInk(resolveConcreteGraphicBounds(graphic, id, program.materializationConfigs.textMetrics), canvas))
-    .filter(bounds => bounds !== undefined);
-  const occupied = inks.length === 0 ? plot : {
-    left: Math.min(...inks.map(ink => ink.left)), right: Math.max(...inks.map(ink => ink.right)),
-    top: Math.min(...inks.map(ink => ink.top)), bottom: Math.max(...inks.map(ink => ink.bottom)) };
+  const ink = id => layoutInk(resolveConcreteGraphicBounds(graphic, id, program.materializationConfigs.textMetrics), canvas);
+  const present = list => list.map(ink).filter(bounds => bounds !== undefined);
   const blocks = resolveGuideCollisionBlocks(graphic, program.guideConfigs,
     program.titleConfig, program.materializationConfigs.textMetrics);
-  return { plot, occupied, lanes: blocks.map(block => ({
-    id: JSON.stringify([block.id, block.position]), bounds: block.bounds
-  })) };
+  const pinned = blocks.flatMap(block => block.pinned ?? []);
+  return { following: union(present(ids.filter(id => !pinned.includes(id))), plot),
+    pinnedBottom: Math.max(0, ...present(pinned).map(bounds => canvas.properties.height - bounds.top)),
+    snapshot: { plot, occupied: union(present(ids), plot), lanes: blocks.map(block => ({
+      id: JSON.stringify([block.id, block.position]), bounds: block.bounds
+    })) } };
 }
 
 const SIDES = Object.freeze(["left", "right", "top", "bottom"]);
@@ -53,11 +60,11 @@ function accelerated(side, proposed, passes, canvas) {
   return Math.ceil((current + step * previousStep / (previousStep - step)) * 4) / 4;
 }
 
-function nextPlot(passes, canvas, minimum, padding) {
-  const { plot, occupied } = passes.at(-1);
+function nextPlot(passes, { following: occupied, pinnedBottom }, canvas, minimum, padding) {
+  const { plot } = passes.at(-1);
   const beyond = value => value > 0 ? value + padding : value;
   const required = { left: beyond(plot.left - occupied.left), right: beyond(occupied.right - plot.right),
-    top: beyond(plot.top - occupied.top), bottom: beyond(occupied.bottom - plot.bottom) };
+    top: beyond(plot.top - occupied.top), bottom: beyond(occupied.bottom - plot.bottom) + pinnedBottom };
   const reservation = Object.fromEntries(SIDES.map(side => [side, Math.max(minimum[side],
     accelerated(side, Math.ceil(required[side] * 4) / 4, passes, canvas))]));
   return { left: reservation.left, right: canvas.width - reservation.right,
@@ -102,7 +109,8 @@ export function* withResponsiveLayoutStages(program, apply, validateCandidate, {
     candidate = applyMaterializationPlan(candidate, planCanvasRematerialization(candidate)
       .filter(step => step.op === "rematerializeScale"));
     candidate = yield* apply(candidate);
-    passes.push(measuredPass(candidate, plot));
+    const measured = measuredPass(candidate, plot);
+    passes.push(measured.snapshot);
     const result = evaluateResponsiveLayout(passes, options);
     if (result.status === "satisfied") {
       const context = { ...candidate.context };
@@ -114,11 +122,16 @@ export function* withResponsiveLayoutStages(program, apply, validateCandidate, {
         responsiveResult: result })._clone({ context });
     }
     if (result.status === "unsatisfied") throw failure(result);
-    const proposed = nextPlot(passes, canvas, minimum, padding);
+    const proposed = nextPlot(passes, measured, canvas, minimum, padding);
     if (![proposed.left, proposed.right, proposed.top, proposed.bottom].every(Number.isFinite) ||
         proposed.right <= proposed.left || proposed.bottom <= proposed.top) {
       throw failure(result, "insufficient-space");
     }
+    // Reservations only make the plot smaller. A plot the guides already
+    // squeezed under its minimum, and squeeze again, has no room on this Canvas.
+    const short = bounds => bounds.right - bounds.left < options.minPlotSize.width ||
+      bounds.bottom - bounds.top < options.minPlotSize.height;
+    if (short(plot) && short(proposed)) throw failure(result, "insufficient-space");
     plot = proposed;
   }
 }

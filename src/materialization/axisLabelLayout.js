@@ -60,6 +60,7 @@ function expandPreparedLabels(resolved, prepared, config, channel) {
     };
   }
   const lineHeight = config.lineHeight ?? config.fontSize * 1.2;
+  const turned = Math.abs(Math.sin(config.rotation)) > 1e-9;
   const expanded = { text: [], x: [], y: [], groups: [] };
   for (let index = 0; index < text.length; index += 1) {
     const lines = prepared.lines[index];
@@ -71,8 +72,16 @@ function expandPreparedLabels(resolved, prepared, config, channel) {
     const baseY = Array.isArray(resolved.y) ? resolved.y[index] : resolved.y;
     for (let line = 0; line < lines.length; line += 1) {
       expanded.text.push(lines[line]);
-      expanded.x.push(baseX);
-      expanded.y.push(baseY + axisLabelLineOffset(channel, resolved.textBaseline, line, lines.length, lineHeight));
+      if (turned) {
+        // Every line turns about its own anchor, so the lines of a turned
+        // label stack across the reading direction, centred on the tick.
+        const across = (line - (lines.length - 1) / 2) * lineHeight;
+        expanded.x.push(baseX - Math.sin(config.rotation) * across);
+        expanded.y.push(baseY + Math.cos(config.rotation) * across);
+      } else {
+        expanded.x.push(baseX);
+        expanded.y.push(baseY + axisLabelLineOffset(channel, resolved.textBaseline, line, lines.length, lineHeight));
+      }
       expanded.groups.push(index);
     }
   }

@@ -1,3 +1,4 @@
+import { annotateError } from "../core/diagnostics.js";
 import { cloneAndFreeze } from "../core/immutable.js";
 import { encodeRowKey } from "../core/itemIdentity.js";
 import { ownArray, ownRecord } from "../core/ownData.js";
@@ -45,22 +46,28 @@ function keyed(input, fields, label, state) {
 // Intrinsic widths are already measured by the caller's exact text owner.
 // This numeric kernel never estimates text metrics or chooses a data field.
 function columnWidths(columns, available) {
-  let remainder = available, maximum = 0;
+  let fixed = 0, intrinsic = 0, maximum = 0;
   const auto = [], widths = columns.map((column, index) => {
     if (column.width === "auto") {
       if (!Number.isFinite(column.intrinsicWidth) || column.intrinsicWidth < 0) {
         throw new RangeError("Table auto columns require a nonnegative finite intrinsicWidth.");
       }
       maximum = Math.max(maximum, column.intrinsicWidth);
+      intrinsic += column.intrinsicWidth;
       auto.push(index);
       return 0;
     }
     if (Object.hasOwn(column, "intrinsicWidth")) throw new TypeError("Table fixed columns cannot specify intrinsicWidth.");
     const width = positive(column.width, "column width");
-    remainder -= width;
-    if (remainder < 0) throw new RangeError("Table fixed column widths exceed the available width.");
+    fixed += width;
     return width;
   });
+  const remainder = available - fixed;
+  if (remainder < 0) {
+    // The width that holds every fixed column and the measured text of the others.
+    throw annotateError(new RangeError("Table fixed column widths exceed the available width."),
+      { reason: "guide-space", plotShortfall: { width: fixed + intrinsic - available, height: 0 } });
+  }
   const weight = index => maximum === 0 ? 1 : columns[index].intrinsicWidth / maximum;
   const totalWeight = auto.reduce((sum, index) => sum + weight(index), 0);
   let used = 0;

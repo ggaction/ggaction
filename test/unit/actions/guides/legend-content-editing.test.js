@@ -58,11 +58,24 @@ test("validates the final content and style before removing existing resources",
   const original = points().createLegend({ channels: ["color"], position: "top" });
   const before = JSON.stringify(original);
   for (const args of [{ channels: [] }, { channels: ["color", "color"] }, { channels: ["missing"] },
-    { channels: ["opacity"] }, { channels: ["color", "size"] }, { channels: ["color"], count: 3 },
+    { channels: ["opacity"] }, { channels: ["color"], count: 3 },
     { channels: ["color", "size"], position: "left", count: 1 }, { channels: ["shape"], labels: { fontSize: -1 } }]) {
     assert.throws(() => original.editLegend(args));
     assert.equal(JSON.stringify(original), before);
   }
+  // A size block wider than the plot is a refusal only on a strict Canvas;
+  // any other lets the block reach into the margins.
+  const strict = chart().createCanvas({ width: 1000, height: 900, margin: { right: 350, left: 300, top: 150, bottom: 150 }, layout: "strict" })
+    .createData({ values: [{ x: 1, y: 2, g: "A", m: 4 }, { x: 2, y: 3, g: "B", m: 16 }] })
+    .createPointMark({ id: "points" }).encodeX({ field: "x" }).encodeY({ field: "y" })
+    .encodeColor({ field: "g" }).encodeShape({ field: "g" }).encodeSize({ field: "m" })
+    .createLegend({ channels: ["color"], position: "top" });
+  const strictBefore = JSON.stringify(strict);
+  assert.throws(() => strict.editLegend({ channels: ["color", "size"] }), /Horizontal legend block requires more plot width/);
+  assert.equal(JSON.stringify(strict), strictBefore);
+  const wide = original.editLegend({ channels: ["color", "size"] });
+  assert.deepEqual(represented(wide), ["color", "size"]);
+  assert.deepEqual([wide.graphicSpec.objects.canvas.properties.width, wide.graphicSpec.objects.canvas.properties.height], [1000, 900]);
   const valid = original.editLegend({ channels: ["color", "size"], position: "left", count: 3 });
   assert.deepEqual(represented(valid), ["color", "size"]);
 });

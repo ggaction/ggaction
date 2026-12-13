@@ -50,7 +50,9 @@ export function layoutCompositionLegend(base, plot, legend, title = {}, retained
 
 // Every displayed block uses the same parent frame. Compatible shared color
 // explanations are deduplicated upstream; independent blocks remain distinct.
-// Pack overlapping outside blocks along their edge, preserving authored gaps.
+// Blocks that would land on each other are packed: outside blocks along their
+// edge, preserving authored gaps, and blocks in one corner of the plot along
+// the composition, away from that corner. An exact `at` is kept as written.
 export function layoutCompositionLegends(base, plot, legends, title = {}, retained = []) {
   let layout = base, currentPlot = plot, occupiedContent = retained;
   const frames = new Map(), placed = [];
@@ -58,23 +60,32 @@ export function layoutCompositionLegends(base, plot, legends, title = {}, retain
     let candidate = legend;
     let result = layoutCompositionLegend(layout, currentPlot, candidate, title, occupiedContent);
     const position = legend.placement.position ?? 'right';
-    const outside = !legend.placement.at && ['left', 'right', 'top', 'bottom'].includes(position);
-    if (outside) {
-      const side = ['left', 'right'].includes(position);
-      for (let attempt = 0; attempt < placed.length; attempt++) {
-        const dx = result.layout.children[0].x - layout.children[0].x;
-        const dy = result.layout.children[0].y - layout.children[0].y;
-        const f = result.frame;
-        const overlaps = placed.filter(previous => previous.position === position).map(previous => frames.get(previous.id))
-          .filter(other => textBoundsIntersect({ left: f.x, right: f.x + f.width, top: f.y, bottom: f.y + f.height },
-            { left: other.x + dx, right: other.x + dx + other.width, top: other.y + dy, bottom: other.y + dy + other.height }));
-        if (!overlaps.length) break;
-        const shift = side ? Math.max(...overlaps.map(other => other.y + dy + other.height)) + SIDE_LEGEND_BLOCK_GAP - f.y
-          : Math.max(...overlaps.map(other => other.x + dx + other.width)) + HORIZONTAL_LEGEND_BLOCK_GAP - f.x;
+    const side = ['left', 'right'].includes(position), outside = side || ['top', 'bottom'].includes(position);
+    for (let attempt = 0; attempt < placed.length && !legend.placement.at; attempt++) {
+      const dx = result.layout.children[0].x - layout.children[0].x;
+      const dy = result.layout.children[0].y - layout.children[0].y;
+      const f = result.frame;
+      const overlaps = placed.filter(previous => previous.position === position).map(previous => frames.get(previous.id))
+        .map(other => ({ left: other.x + dx, right: other.x + dx + other.width, top: other.y + dy, bottom: other.y + dy + other.height }))
+        .filter(other => textBoundsIntersect({ left: f.x, right: f.x + f.width, top: f.y, bottom: f.y + f.height }, other));
+      if (!overlaps.length) break;
+      if (outside) {
+        const shift = side ? Math.max(...overlaps.map(other => other.bottom)) + SIDE_LEGEND_BLOCK_GAP - f.y
+          : Math.max(...overlaps.map(other => other.right)) + HORIZONTAL_LEGEND_BLOCK_GAP - f.x;
         candidate = { ...candidate, placement: { ...candidate.placement,
           alongOffset: (candidate.placement.alongOffset ?? 0) + shift } };
-        result = layoutCompositionLegend(layout, currentPlot, candidate, title, occupiedContent);
+      } else {
+        const across = layout.direction === 'horizontal';
+        const forward = across ? position.endsWith('left') : position.startsWith('top');
+        const [start, end, from, extent] = across ? ['left', 'right', f.x, f.width] : ['top', 'bottom', f.y, f.height];
+        const shift = forward ? Math.max(...overlaps.map(other => other[end])) + SIDE_LEGEND_BLOCK_GAP - from
+          : Math.min(...overlaps.map(other => other[start])) - SIDE_LEGEND_BLOCK_GAP - from - extent;
+        const anchor = legend.anchorBounds ?? legend.bounds;
+        candidate = { ...candidate, placement: { at: {
+          x: f.x - dx - (legend.bounds.left - anchor.left) - currentPlot.x + (across ? shift : 0),
+          y: f.y - dy - (legend.bounds.top - anchor.top) - currentPlot.y + (across ? 0 : shift) } } };
       }
+      result = layoutCompositionLegend(layout, currentPlot, candidate, title, occupiedContent);
     }
     const dx = result.layout.children[0].x - layout.children[0].x;
     const dy = result.layout.children[0].y - layout.children[0].y;

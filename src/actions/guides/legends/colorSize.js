@@ -1,4 +1,5 @@
 
+import { carriedLegendSettings } from "./carriedSettings.js";
 import { resolveColorSizeLayout } from "../../../materialization/guides/legendSamples.js";
 import { conditionalLegendLayer } from "../../../materialization/legendEncodings.js";
 import {findLayer} from '../../../selectors/layers.js';
@@ -95,8 +96,7 @@ export function resolveColorSizeEdit(program,previous,args) {
  const title=args.title==='auto'?previous.field:typeof args.title==='string'?args.title:previous.title;
  const border=args.border===undefined?previous.border:args.border===false||args.border===true?args.border:
   {...(previous.border===false?{}:previous.border),...args.border};
- const normalized=normalizeItemLegendConfig({...previous,...layoutArgs,title,
-  ...(args.position!==undefined&&args.position!==previous.position&&args.direction===undefined?{direction:undefined}:{}),
+ const normalized=normalizeItemLegendConfig({...carriedLegendSettings(previous,args),...layoutArgs,title,
   labels:{...previous.labels,...args.labels},titleStyle:mergeLegendTitleStyle(previous.titleStyle,args.titleStyle,{edit:true}),border},
   {field:previous.field},"colorSize");
  const config={...previous,...normalized,title,

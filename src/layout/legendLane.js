@@ -1,4 +1,4 @@
-import { canvasOverflowError } from "./canvas.js";
+import { canvasOverflowError, layoutSpaceError } from "./canvas.js";
 import { unionBounds } from "../core/textMetrics.js";
 export const SIDE_LEGEND_BLOCK_GAP = 24;
 export const HORIZONTAL_LEGEND_BLOCK_GAP = 40;
@@ -177,7 +177,7 @@ export function resolveSideLegendLane({
     throw canvasOverflowError(`Legend lane requires more ${side}-margin or vertical Canvas space.`, [occupied], canvas);
   }
   if (axisBounds !== undefined && overlap(occupied, axisBounds)) {
-    throw new Error(`${side[0].toUpperCase()}${side.slice(1)} legend lane and y-axis guides require more margin space.`);
+    throw layoutSpaceError(new Error(`${side[0].toUpperCase()}${side.slice(1)} legend lane and y-axis guides require more margin space.`));
   }
   return {
     side,
@@ -230,7 +230,7 @@ function packHorizontalRows(groups, plot, allowOverflow = false) {
     const interval = expandBounds(group.horizontal, group.inset);
     const width = interval.right - interval.left;
     if (width > plot.width && !allowOverflow) {
-      throw new Error("Horizontal legend block requires more plot width.");
+      throw layoutSpaceError(new Error("Horizontal legend block requires more plot width."), { width: width - plot.width });
     }
     let dx = cursor - interval.left;
     let placed = translateBounds(interval, dx, 0);
@@ -366,9 +366,9 @@ export function resolveHorizontalLegendLane({
     collisionBounds.some(bounds => overlap(placement.occupied, bounds))
   )) {
     const owner = edge === "top" ? "chart titles" : "x-axis guides";
-    throw new Error(
+    throw layoutSpaceError(new Error(
       `${edge[0].toUpperCase()}${edge.slice(1)} legend lane and ${owner} require more margin space.`
-    );
+    ));
   }
   return {
     edge,
@@ -426,7 +426,7 @@ export function resolveHorizontalLegendGroup({ edge, plot, canvas, groups,
     throw canvasOverflowError(`Combined legend requires more ${edge}-margin or Canvas space.`, [finalBounds], canvas);
   }
   if (collisionBounds.some(bounds => overlap(finalBounds, bounds))) {
-    throw new Error(`Combined ${edge} legend and ${edge === "top" ? "chart titles" : "x-axis guides"} require more margin space.`);
+    throw layoutSpaceError(new Error(`Combined ${edge} legend and ${edge === "top" ? "chart titles" : "x-axis guides"} require more margin space.`));
   }
   return {
     placements: placements.map(item => ({ ...item, dx: item.dx + dx,

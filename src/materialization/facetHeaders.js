@@ -272,7 +272,8 @@ export function retainedFacetGuideIds(program, childId) {
   return ids.filter(id => child.graphicSpec.objects[id] !== undefined);
 }
 
-function guideClearance(program, id) {
+// How far the guides a facet unit keeps reach beyond each side of its plot.
+export function guideClearance(program, id) {
   const child = program.children[id], plot = resolveGraphicBounds(child);
   const bounds = retainedFacetGuideIds(program, id).map(target => resolveConcreteGraphicBounds(
     child.graphicSpec, target, child.materializationConfigs.textMetrics
@@ -285,7 +286,23 @@ function guideClearance(program, id) {
   };
 }
 
-export function prepareFacetHeaders(program, headersConfig) {
+// On Canvas spacing a header stands in its unit's top margin, `offset` below
+// the unit's top edge. When that margin cannot hold it the unit moves down
+// instead, until its plot stands one line of the header's type below the
+// header, and the rows part by as much.
+function marginHeaderLift(descriptor, unit, profile) {
+  const config = descriptor.config;
+  const ink = resolveTextBounds(styledItem({ descriptor, properties: {
+    ...horizontalAnchor({ left: 0, right: 0 }, config.align), y: 0, textBaseline: "middle",
+    ...(hasRotation(config) ? { rotation: config.rotation } : {}) } }).properties, profile);
+  const below = config.offset + ink.bottom - resolveGraphicBounds(unit).y;
+  const up = below > 0 ? below + config.fontSize : 0;
+  return { up, lane: Math.max(up, up - config.offset - ink.top) };
+}
+
+// `room` asks for the placement that parts the rows for a header its unit's
+// top margin cannot hold; without it every header stands where it was written.
+export function prepareFacetHeaders(program, headersConfig, room = false) {
   const headers = normalizeFacetHeadersConfig(headersConfig);
   const descriptors = headers.mode === "legacy"
     ? legacyDescriptors(program, headers)
@@ -316,13 +333,15 @@ export function prepareFacetHeaders(program, headersConfig) {
     outer: { ...ZERO_SIDES },
     cellRows: { top: Array(rows).fill(0), bottom: Array(rows).fill(0) }
   };
-  if (headers.mode === "legacy" && ["plot", "content"].includes(program.compositionSpec.spacing)) {
+  const spaced = ["plot", "content"].includes(program.compositionSpec.spacing);
+  if (headers.mode === "legacy" && (spaced || room)) {
     for (const descriptor of descriptors) {
       if (descriptor.text === "") continue;
       const index = program.compositionSpec.children.indexOf(descriptor.id);
       const row = program.compositionSpec.facet.grid?.cells[index]?.row ?? Math.floor(index / program.compositionSpec.columns);
+      if (!spaced) descriptor.lift = marginHeaderLift(descriptor, program.children[descriptor.id], profile);
       headerLayout.cellRows.top[row] = Math.max(headerLayout.cellRows.top[row],
-        headerReservation(descriptor, "top", profile, space, row === 0));
+        spaced ? headerReservation(descriptor, "top", profile, space, row === 0) : descriptor.lift.lane);
     }
   }
   if (headers.mode === "roles") {
@@ -495,7 +514,7 @@ function legacyItem(descriptor, cell, plot, spacing, profile, contentById) {
     snapshots: placedCell(cell),
     properties: {
       ...horizontalAnchor(placedPlot(cell, plot), descriptor.config.align),
-      y: ["plot", "content"].includes(spacing) ? cell.y + plot.y - (descriptor.clearance?.top ?? 0) - descriptor.config.offset - (descriptor.text.includes("\n") ? resolveLegendTitleText(descriptor.text, descriptor.config, profile).height : descriptor.config.fontSize) / 2 : cell.y + descriptor.config.offset,
+      y: ["plot", "content"].includes(spacing) ? cell.y + plot.y - (descriptor.clearance?.top ?? 0) - descriptor.config.offset - (descriptor.text.includes("\n") ? resolveLegendTitleText(descriptor.text, descriptor.config, profile).height : descriptor.config.fontSize) / 2 : cell.y + descriptor.config.offset - (descriptor.lift?.up ?? 0),
       textBaseline: "middle",
       ...(hasRotation(descriptor.config) ? { rotation: descriptor.config.rotation } : {})
     }
@@ -518,7 +537,7 @@ function styledItem(item) {
   };
 }
 
-function assertRoleHeadersFit(records, items, layout, profile, plots, contentById) {
+function roleHeadersFit(records, items, layout, profile, plots, contentById) {
   const bounds = items.map((item, index) => records[index].descriptor.text === ""
     ? undefined
     : resolveTextBounds(item.properties, profile));
@@ -531,14 +550,13 @@ function assertRoleHeadersFit(records, items, layout, profile, plots, contentByI
         layout.children.some(cell => textBoundsIntersect(current, contentById === undefined
           ? ["plot", "content"].includes(layout.spacing) ? placedPlot(cell, plots.get(cell.id)) : placedCell(cell)
           : placedContent(cell, contentById.get(cell.id))))) {
-      throw annotateError(new Error(
-        "Facet role headers require sufficient non-overlapping reserved space."
-      ), { reason: "facet-header-space" });
+      return false;
     }
   }
+  return true;
 }
 
-function assertLegacyHeadersFit(items, layout, plotById, profile, contentById) {
+function legacyHeadersFit(items, layout, plotById, profile, contentById) {
   const previous = [];
   for (let index = 0; index < items.length; index += 1) {
     if (items[index].properties.text === "") continue;
@@ -553,12 +571,20 @@ function assertLegacyHeadersFit(items, layout, plotById, profile, contentById) {
       (["plot", "content"].includes(layout.spacing) ? layout.children.some(other => textBoundsIntersect(bounds,
         contentById === undefined ? placedPlot(other, plotById.get(other.id))
           : placedContent(other, contentById.get(other.id)))) : textBoundsIntersect(bounds, placedPlot(cell, plot)))) {
-      throw annotateError(new Error(
-        "Facet headers require sufficient non-overlapping space above every child plot."
-      ), { reason: "facet-header-space" });
+      return false;
     }
     previous.push(bounds);
   }
+  return true;
+}
+
+// Whether every header stands inside the facet, clear of the other headers and
+// of the plots, in this layout.
+export function facetHeadersFit(layout, plots, prepared, profile) {
+  const { records, items, plotById } = resolveFacetHeaderItems(layout, plots, prepared);
+  return prepared.headers.mode === "legacy"
+    ? legacyHeadersFit(items, layout, plotById, profile, prepared.contentById)
+    : roleHeadersFit(records, items, layout, profile, plotById, prepared.contentById);
 }
 
 export function resolveFacetHeaderItems(layout, plots, prepared) {
@@ -574,13 +600,13 @@ export function resolveFacetHeaderItems(layout, plots, prepared) {
 }
 
 export function materializeFacetHeaders(program, layout, plots, prepared) {
-  const profile = program.materializationConfigs.textMetrics;
-  const { records, items, plotById } = resolveFacetHeaderItems(layout, plots, prepared);
-  if (prepared.headers.mode === "legacy") {
-    assertLegacyHeadersFit(items, layout, plotById, profile, prepared.contentById);
-  } else {
-    assertRoleHeadersFit(records, items, layout, profile, plotById, prepared.contentById);
+  if (!facetHeadersFit(layout, plots, prepared, program.materializationConfigs.textMetrics)) {
+    throw annotateError(new Error(prepared.headers.mode === "legacy"
+      ? "Facet headers require sufficient non-overlapping space above every child plot."
+      : "Facet role headers require sufficient non-overlapping reserved space."
+    ), { reason: "facet-header-space" });
   }
+  const { items } = resolveFacetHeaderItems(layout, plots, prepared);
   const id = facetHeaderGraphicId(program.compositionSpec.id);
   return program
     .createGraphics({ id, type: "collection", parent: "canvas" })

@@ -49,6 +49,13 @@ export function normalizeResponsiveLabels(value) {
 // measured layout; `overlap: "allow"` and an authored policy are kept as written.
 export const ADOPTED_LABEL_POLICY = /* @__PURE__ */ normalizeResponsiveLabels({});
 
+// A Canvas that lays out its own guides gives its labels that fallback: one
+// that adopted measured layout, and one that grows around an exact plot. A
+// strict Canvas keeps every label as written.
+export function canvasAdoptsLabelFallback(canvas) {
+  return canvas?.adoptedLayout === true || canvas?.plot !== undefined && canvas.layout !== "strict";
+}
+
 export function labelFallbackPolicy(config, adopted) {
   return config?.responsive ?? (adopted === true && config?.overlap === "error" ? ADOPTED_LABEL_POLICY : undefined);
 }

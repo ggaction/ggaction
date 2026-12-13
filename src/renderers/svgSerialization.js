@@ -73,19 +73,14 @@ function resourceNamespace(graphicSpec) {
   return namespace;
 }
 
+// XML 1.0 cannot carry these characters, escaped or not. Each is written as
+// U+FFFD, the replacement character, so text that data holds never stops the
+// drawing.
+const UNWRITABLE = /[^\u0009\u000A\u000D\u0020-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/gu;
+
 function escapeText(value) {
-  for (const character of value) {
-    const point = character.codePointAt(0);
-    if (!(
-      point === 9 || point === 10 || point === 13 ||
-      (point >= 0x20 && point <= 0xd7ff) ||
-      (point >= 0xe000 && point <= 0xfffd) ||
-      (point >= 0x10000 && point <= 0x10ffff)
-    )) {
-      throw new TypeError("SVG output requires XML 1.0-compatible strings.");
-    }
-  }
   return value
+    .replace(UNWRITABLE, "\uFFFD")
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;");

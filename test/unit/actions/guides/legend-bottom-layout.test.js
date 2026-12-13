@@ -61,9 +61,14 @@ test("legend recreation after encoding removal preserves the explicit mode", () 
 test("invalid and incompatible layout requests fail atomically", () => {
   const original = base().createLegend({ channels: ["color"], position: "bottom", layout: "legacy-bottom" });
   const snapshot = JSON.stringify(original);
-  for (const patch of [{ layout: "unknown" }, { layout: null }, { position: "right" },
+  for (const patch of [{ layout: "unknown" }, { layout: null },
     { columns: 2 }, { direction: "vertical" }, { titlePosition: "left" }, { offset: 12 }]) {
     assert.throws(() => original.editLegend(patch), /layout|requires/);
+  }
+  // A legend that leaves the bottom leaves the layout that exists only there.
+  for (const position of ["right", "top", "top-left"]) {
+    const moved = original.editLegend({ position }).guideConfigs.legend.color;
+    assert.deepEqual([moved.position, moved.layout], [position, "edge"]);
   }
   assert.throws(() => base().createLegend({ layout: "legacy-bottom" }), /requires position/);
   assert.equal(JSON.stringify(original), snapshot);

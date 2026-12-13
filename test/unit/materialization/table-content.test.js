@@ -4,6 +4,7 @@ import { normalizeTablePlot } from "../../../src/grammar/tablePlot.js";
 import { deriveTableData } from "../../../src/grammar/tableData.js";
 import { layoutTableContent } from "../../../src/materialization/table/layout.js";
 import { tableTextProperties } from "../../../src/materialization/table/text.js";
+import { getErrorDetails } from "../../../src/diagnostics.js";
 const frame = { x: 20, y: 20, width: 320, height: 180 };
 const rows = [{ name: "Alpha", amount: 4, trend: [{ x: 0, y: 1 }, { x: 1, y: 3 }, { x: 2, y: 2 }] },
   { name: "Beta", amount: 8, trend: [{ x: 0, y: 3 }, { x: 1, y: 1 }, { x: 2, y: 2 }] }];
@@ -46,6 +47,23 @@ test("Table text wraps and displays grapheme-safe ellipsis without leaking the f
 test("Table text rejects insufficient indicator, font or width capacity before returning output", () => {
   assert.throws(() => resolve({ columns: [{ field: "name", width: 10 }] }), /indicator|width/);
   assert.throws(() => resolve({ columns: [{ field: "name", width: 90 }], labels: { fontSize: 30 } }), /fontSize/);
+});
+test("Table columns that take the remaining width report the room they lack, and a written width refuses as it is", () => {
+  const details = options => { try { resolve(options); } catch (error) { return { message: error.message, ...getErrorDetails(error) }; } };
+  // A width its author wrote is not cured by a wider table.
+  const written = details({ columns: ["name", { field: "amount", width: 10 }] });
+  assert.match(written.message, /truncation indicator/); assert.equal(written.reason, undefined);
+  // A column squeezed by its neighbour is: first to hold the indicator, then any text at all.
+  const indicator = details({ columns: ["name", { field: "amount", width: 304 }] });
+  assert.match(indicator.message, /truncation indicator/); assert.equal(indicator.reason, "guide-space");
+  assert.ok(indicator.plotShortfall.width > 0 && indicator.plotShortfall.height === 0);
+  const empty = details({ columns: ["name", { field: "amount", width: 320 }] });
+  assert.match(empty.message, /positive content width/);
+  assert.deepEqual([empty.reason, empty.plotShortfall], ["guide-space", { width: 20, height: 0 }]);
+  // Written widths wider than the table ask for themselves and for the text of the other columns.
+  const fixed = details({ columns: [{ field: "name", width: 400 }] });
+  assert.deepEqual([fixed.reason, fixed.plotShortfall], ["guide-space", { width: 80, height: 0 }]);
+  assert.ok(details({ columns: ["name", { field: "amount", width: 400 }] }).plotShortfall.width > 80);
 });
 test("Table independent y domains and singleton marks preserve the shared x frame", () => {
   const single = [{ trend: [{ x: 0, y: 2 }] }, { trend: [{ x: 0, y: 100 }, { x: 2, y: 200 }] }];

@@ -113,7 +113,9 @@ test("fixed legacy rows reject overlap and overflow while hidden titles release 
       assert.throws(()=>p.editLegend(patch),/space|margin/);
       assert.equal(JSON.stringify(p),before);
     }
-    assert.throws(()=>p.editCanvas({margin:{bottom:20}}),/margin/);
+    // A bottom margin too small for the fixed rows is refused on a strict Canvas only: otherwise the plot gives the rows their lane.
+    assert.throws(()=>p.editCanvas({layout:"strict",margin:{bottom:20}}),/margin/);
+    assertSpacing(p.editCanvas({margin:{bottom:20}}),kind);
     const hidden=p.editLegendTitle({title:false}).editLegendTitle({fontSize:1000});assertSpacing(hidden,kind);
     assert.throws(()=>hidden.editLegendTitle({title:"auto"}),/space|margin/);
     assert.deepEqual(hidden.removeLegend().createLegend(options).graphicSpec,p.graphicSpec);

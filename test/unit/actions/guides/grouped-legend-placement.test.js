@@ -230,8 +230,18 @@ test('free coordinates use one occupied anchor for every legend family in Full a
 test('corner rows never fall back outside the plot, while explicit wrap and offsets remain deliberate', () => {
   const narrow = { ...CANVAS, width: 900 };
   const p = multi(narrow, 'Wide legend title'), before = JSON.stringify(p);
-  assert.throws(() => p.editLegendLayout({ position: 'top-left', blockLayout: 'row' }), /plot|fit|space|width/);
+  // A strict Canvas refuses the row; any other gives the plot its margins until the row is inside it.
+  const strict = multi({ ...narrow, layout: 'strict' }, 'Wide legend title'), strictBefore = JSON.stringify(strict);
+  assert.throws(() => strict.editLegendLayout({ position: 'top-left', blockLayout: 'row' }), /plot|fit|space|width/);
+  assert.equal(JSON.stringify(strict), strictBefore);
+  const row = p.editLegendLayout({ position: 'top-left', blockLayout: 'row' });
   assert.equal(JSON.stringify(p), before);
+  assert.deepEqual([row.graphicSpec.objects.canvas.properties.width, row.graphicSpec.objects.canvas.properties.height], [900, 1000]);
+  assert.equal(new Set(blockBounds(row).map(b => b.top)).size, 1, 'the blocks stay in one row');
+  const plot = row.materializationConfigs.canvas.responsiveResult.snapshot.plot, occupied = legendFixtureBounds(row);
+  assert.ok(plot.right - plot.left > 300, 'the plot took the margins it was missing');
+  assert.ok(occupied.left >= plot.left && occupied.right <= plot.right && occupied.top >= plot.top && occupied.bottom <= plot.bottom,
+    'the row is inside the plot');
   const wrapped = p.editLegendLayout({ position: 'top-left', blockLayout: 'wrap' });
   corner(wrapped, 'top-left', narrow);
   assert.ok(new Set(blockBounds(wrapped).map(b => b.top)).size > 1);

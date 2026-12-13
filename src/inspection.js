@@ -705,7 +705,7 @@ function inspectGuide(program, id, childPath, appearance) {
 export function inspectProgram(program, { target } = {}) {
   requireProgram(program);
   if (target !== undefined) validateTarget(target);
-  const views = [], layouts = [];
+  const views = [], layouts = [], grown = [];
   function visit(current, path = [], namespaces = []) {
     const visited = new Set();
     const active = new Set();
@@ -725,6 +725,15 @@ export function inspectProgram(program, { target } = {}) {
         result: current.materializationConfigs.canvas.responsiveResult,
         labels: Object.entries(current.guideConfigs.axis ?? {}).flatMap(([id, axis]) =>
           axis.labels?.responsiveResult === undefined ? [] : [{ id, policy: axis.labels.responsive ?? ADOPTED_LABEL_POLICY, result: axis.labels.responsiveResult }]) });
+    }
+    const requested = current.materializationConfigs.canvas?.requestedSize;
+    if (requested !== undefined && (target === undefined || canonical(path) === canonical(target.childPath ?? []))) {
+      const { width, height } = current.graphicSpec.objects.canvas.properties;
+      // The author asked for one size and the chart is drawn at another: say so.
+      grown.push({ severity: "info", code: "canvas-grown", reason: "guide-space",
+        message: `The Canvas${path.length === 0 ? "" : ` of child "${path.join("/")}"`} grew from the requested ` +
+          `${requested.width}×${requested.height} to ${width}×${height} to hold its guides and marks. ` +
+          "Use editCanvas({ layout: \"strict\" }) to keep the requested size and refuse instead." });
     }
     const appearance = appearanceContext(current, ACTION_DESCRIPTORS);
     const scopedKey = key => namespaces.reduceRight((result, namespace) => namespaceItemKey(result, namespace), key);
@@ -777,7 +786,7 @@ export function inspectProgram(program, { target } = {}) {
     ...(layouts.length === 0 ? {} : { layouts }),
     calculations,
     checks: [{ name: "pixel-visibility", status: "not_run", evidencePaths: [], findings: [] }],
-    findings: filtered.flatMap(view => view.flags.filter(flag => flag.reason === "orphan-style" && flag.count > 0).map(flag => ({ severity: "info", code: "orphan-style", reason: "missing-node", message: `${flag.count} resource-backed style targets are dormant until their exact items return.`, resource: view.owner }))), coverage: { partial: filtered.some(view => view.checks.some(check => check.status !== "passed")), unsupported }
+    findings: [...grown, ...filtered.flatMap(view => view.flags.filter(flag => flag.reason === "orphan-style" && flag.count > 0).map(flag => ({ severity: "info", code: "orphan-style", reason: "missing-node", message: `${flag.count} resource-backed style targets are dormant until their exact items return.`, resource: view.owner })))], coverage: { partial: filtered.some(view => view.checks.some(check => check.status !== "passed")), unsupported }
   });
 }
 

@@ -86,6 +86,35 @@ test("labels that no longer fit turn before any is dropped and never break insid
   assert.equal(small.guideConfigs.axis.x.labels.responsiveResult, undefined);
 });
 
+test("the lines of a wrapped label that turns stand side by side, never in the same strip", () => {
+  const values = Array.from({ length: 20 }, (_, index) => ({ category: `Category number ${index} with a long name`, value: index % 7 + 1 }));
+  const program = chart().createCanvas({ width: 640, height: 400 }).createData({ values })
+    .createBarPlot({ x: "category", y: "value" });
+  const result = program.guideConfigs.axis.x.labels.responsiveResult;
+  assert.equal(result.stage, "rotate");
+  assert.equal(result.rotation, -Math.PI / 2);
+  const drawn = itemsOf(program, "xAxisLabels");
+  assert.ok(drawn.length > values.length, "the labels wrapped into lines");
+  const lineHeight = drawn[0].fontSize * 1.2;
+  const ticks = program.graphicSpec.objects.xAxisTicks.items.map(item => item.properties.x1);
+  // Lines turned a quarter read upward: the lines of one label differ in x by
+  // one line height each, and the block is centred on its tick.
+  const nearest = x => ticks.reduce((best, tick) => Math.abs(tick - x) < Math.abs(best - x) ? tick : best);
+  const byTick = new Map(ticks.map(tick => [tick, drawn.filter(label => nearest(label.x) === tick)]));
+  assert.ok([...byTick.values()].every(lines => lines.length >= 1), "every tick keeps its label");
+  for (const [tick, lines] of byTick) {
+    const xs = lines.map(line => line.x).sort((a, b) => a - b);
+    for (let index = 1; index < xs.length; index += 1) assert.ok(Math.abs(xs[index] - xs[index - 1] - lineHeight) < 1e-6);
+    assert.ok(Math.abs((xs[0] + xs.at(-1)) / 2 - tick) < 1e-6, "the lines are centred on the tick");
+    assert.equal(new Set(lines.map(line => line.y)).size, 1, "the lines of one label start at the same height");
+  }
+  const columns = [...byTick.values()].flat().map(line => line.x).sort((a, b) => a - b);
+  for (let index = 1; index < columns.length; index += 1) {
+    assert.ok(columns[index] - columns[index - 1] >= drawn[0].fontSize - 1e-6, "no two lines share a strip");
+  }
+  assertRestores(program);
+});
+
 test("labels of several words wrap between words", () => {
   const places = ["Northern Territory", "South Australia", "Western Australia", "New South Wales", "Queensland",
     "Tasmania", "Victoria"].map((region, index) => ({ region, sales: 10 + index }));

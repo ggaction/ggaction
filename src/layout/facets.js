@@ -151,7 +151,7 @@ export function resolveFacetLayout({
   const resolvedColumns = coordinates?.columns ??
     resolveColumns(columns, resolvedChildren.length);
   const resolvedGap = normalizeFacetGap(gap, "Facet gap");
-  const gapX = facetGapAxis(resolvedGap, "x"), gapY = facetGapAxis(resolvedGap, "y");
+  let gapX = facetGapAxis(resolvedGap, "x"), gapY = facetGapAxis(resolvedGap, "y");
   const resolvedAlign = normalizeCompositionAlign(align);
   const requestedPadding = normalizeCompositionPadding(padding);
   const resolvedPadding = Object.fromEntries(Object.keys(requestedPadding).map(side =>
@@ -190,16 +190,31 @@ export function resolveFacetLayout({
     Math.ceil(resolvedChildren.length / resolvedColumns);
   let headers = normalizeHeaderLayout(headerLayout, rowCount, resolvedColumns);
   if (spacing === "plot") {
+    // What stands between two plots: the headers of both and, when the plot
+    // records carry them, the guides each unit keeps beyond that side.
+    const lanes = { top: [...headers.cellRows.top], bottom: [...headers.cellRows.bottom],
+      left: headers.cellColumns?.left.slice() ?? Array(resolvedColumns).fill(0),
+      right: headers.cellColumns?.right.slice() ?? Array(resolvedColumns).fill(0) };
+    const makesRoom = plots.every(plot => plot.guides !== undefined);
+    if (makesRoom) children.forEach((child, index) => {
+      const guides = byId.get(child.id).guides;
+      const row = coordinates === undefined ? Math.floor(index / resolvedColumns) : child.row;
+      const column = coordinates === undefined ? index % resolvedColumns : child.column;
+      for (const [side, lane] of [["top", row], ["bottom", row], ["left", column], ["right", column]]) {
+        lanes[side][lane] = Math.max(lanes[side][lane], guides[side]);
+      }
+    });
     const minimum = { x: 0, y: 0 };
-    for (const [axis, before, after] of [
-      ["y", headers.cellRows.bottom, headers.cellRows.top],
-      ["x", headers.cellColumns?.right ?? [], headers.cellColumns?.left ?? []]
-    ]) {
+    for (const [axis, before, after] of [["y", lanes.bottom, lanes.top], ["x", lanes.right, lanes.left]]) {
       for (let index = 1; index < before.length; index += 1) {
         minimum[axis] = Math.max(minimum[axis], before[index - 1] + after[index]);
       }
     }
-    if (typeof resolvedGap === "number") {
+    if (makesRoom) {
+      // Such a unit may make room: its gap is the least the plots stand apart.
+      gapX = Math.max(gapX, minimum.x);
+      gapY = Math.max(gapY, minimum.y);
+    } else if (typeof resolvedGap === "number") {
       const minimumGap = Math.max(minimum.y, minimum.x);
       if (minimumGap > resolvedGap) {
         throw annotateError(new Error("Plot spacing gap is too small for the facet headers."), {

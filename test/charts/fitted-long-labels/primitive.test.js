@@ -10,7 +10,7 @@ test("keeps the explicit fitted-margin primitive baseline", () => {
   assert.deepEqual(program.materializationConfigs.canvas.margin, {
     top: 60,
     right: 4,
-    bottom: 79.75,
+    bottom: 77.25,
     left: 43
   });
   assert.equal(program.graphicSpec.objects.xAxisLabels.items.length, 10);

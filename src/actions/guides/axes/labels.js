@@ -1,7 +1,7 @@
 import { valuesFromTickConfig, assertGuideValuesInDomain } from "../../../materialization/guides/tickValues.js";
 import { withDeferredAxisLabelSync } from "../../../materialization/guides/axisLabelSync.js";
 import { assertAxisFrame, previewAxisFrame } from "./frame.js";
-import { normalizeResponsiveLabels } from "../../../grammar/responsiveLabels.js";
+import { canvasAdoptsLabelFallback, normalizeResponsiveLabels } from "../../../grammar/responsiveLabels.js";
 import { resolveAxisLabelCandidates } from "../../../materialization/axisLabelCandidates.js";
 import { materializeTextFont } from "../../../materialization/textFont.js";
 import { axisTitleAllowsLabelOverlap, axisTitleFollowsLabels } from "../../../grammar/axisTextPlacement.js";
@@ -233,9 +233,11 @@ export function resolveAxisLabels(program, channel, config, axisId = channel) {
     profile: program.materializationConfigs.textMetrics,
     canvas: findCanvasGraphic(program)?.properties,
     edgeAligned: canvasConfig?.plot !== undefined || canvasConfig?.responsive !== undefined,
-    responsive: canvasConfig?.responsive, margin: canvasConfig?.margin,
+    // Around an exact plot the Canvas grows instead: the plot is its own minimum.
+    responsive: canvasConfig?.responsive ?? (canvasConfig?.plot === undefined ? undefined : { minPlotSize: canvasConfig.plot }),
+    margin: canvasConfig?.margin,
     measuring: program.context.responsiveMeasuring === true,
-    adopted: hasAdoptedLayout(program),
+    adopted: canvasAdoptsLabelFallback(canvasConfig),
     titleBounds: title && !axisTitleAllowsLabelOverlap(titleConfig) && !axisTitleYieldsToLabels(program, titleConfig) &&
       !hasPendingAxisTitleRematerialization(program, channel, axisId) ? title : undefined
   });
