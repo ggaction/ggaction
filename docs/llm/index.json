@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "packageVersion": "0.0.29",
-  "contractId": "sha256:835de843872594a61beb37faaf1de8ab677f3134a6292b76c5b4484ead59e299",
+  "contractId": "sha256:63ef9dded7299abe8461538c62e50cb291fdce81474f372bad5499daa45c7a7e",
   "identityPolicy": "Match contractId and artifact hashes before mixing page, card, type, or MCP resource data. Task packets must come from the same installed card/resource set; packageVersion alone is insufficient.",
   "artifacts": [
     {
@@ -40,7 +40,7 @@
       "count": 190,
       "path": "llm/pages.json",
       "bytes": 46994,
-      "sha256": "b42f8e7cde71ebd021bea849bff2e7bd88026cb19b6d47aac4bbacd272319135"
+      "sha256": "14d90199086f9921b4a85f85f6f099d51e1d9cab2b741781b68a80093724902a"
     },
     "actions": {
       "count": 383,

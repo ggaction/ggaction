@@ -4,7 +4,7 @@
 
 Package metadata version: 0.0.29.
 
-Contract: sha256:835de843872594a61beb37faaf1de8ab677f3134a6292b76c5b4484ead59e299. Status: development. Runtime source: d2c2fd8f734a9d2677d6e89c5810a7bc14ec778c. Release baseline: v0.0.13.
+Contract: sha256:63ef9dded7299abe8461538c62e50cb291fdce81474f372bad5499daa45c7a7e. Status: development. Runtime source: 7edbe8bac23b6a8f4cc6e194ae97b0effaae1592. Release baseline: v0.0.13.
 
 Source status: generated from the checked-out repository documentation. A branch may contain unreleased changes; verify the installed package version and types before generating code.
 
@@ -622,9 +622,9 @@ these totals rather than being removed after the run.
 These results describe one fixed task set and its model and provider conditions;
 they are evidence for the authoring route, not a performance guarantee for every
 request. See the
-[compact benchmark record](https://github.com/ggaction/ggaction/tree/d2c2fd8f734a9d2677d6e89c5810a7bc14ec778c/benchmarks/llm-authoring-v1)
+[compact benchmark record](https://github.com/ggaction/ggaction/tree/7edbe8bac23b6a8f4cc6e194ae97b0effaae1592/benchmarks/llm-authoring-v1)
 for the reviewable aggregate data and the
-[complete evaluation record](https://github.com/ggaction/ggaction/blob/d2c2fd8f734a9d2677d6e89c5810a7bc14ec778c/agent_docs/impl/roadmap5.4/phase6/ATTEMPT11.md)
+[complete evaluation record](https://github.com/ggaction/ggaction/blob/7edbe8bac23b6a8f4cc6e194ae97b0effaae1592/agent_docs/impl/roadmap5.4/phase6/ATTEMPT11.md)
 for the condition definitions, paired comparisons, cost boundaries, provider
 failure analysis, and limitations.
 
@@ -5166,6 +5166,13 @@ A legend along an edge wraps before anything else gives way: a top or bottom
 legend becomes several rows, and a long side legend several columns. Pass
 `columns` to choose the grid yourself.
 
+An axis with more labels than it has room for keeps the Canvas too. Category
+names are turned first; if they still collide, labels are left out evenly
+(every 2nd, 4th, 6th, ...) until the rest fit. Every bar or point is still
+drawn. To show every name, give the chart the room with
+`editCanvas({ width })`, or write your own policy with the `responsive` label
+option.
+
 When the Canvas still cannot hold its guides and a readable plot, it grows by
 what is missing, so the chart is always drawn whole. The size you gave stays the
 intent: the Canvas returns to it as soon as the guides fit again, and
@@ -6396,11 +6403,15 @@ Canvas width, and Canvas height. Automatic ranges follow the fitted plot bounds.
 | Option | Type | Default |
 | --- | --- | --- |
 | `padding` | non-negative finite number | `0` |
-| `minPlotWidth` | positive finite number | `160` |
-| `minPlotHeight` | positive finite number | `120` |
+| `minPlotWidth` | positive finite number | `160`, or half the Canvas width when that is smaller |
+| `minPlotHeight` | positive finite number | `120`, or half the Canvas height when that is smaller |
 | `iterationLimit` | integer from 1 through 64 | `32` |
 | `overflow` | `"error"` or `"report"` | `"error"` |
 | `align` | `"preserve"` or `"center"` (exact-inner only) | `"preserve"` |
+
+The default minimum is the one the rest of the layout holds the Canvas to, so
+`fitCanvas()` works on a small Canvas too; with an exact inner plot the default
+never exceeds the plot you gave. A minimum you pass is kept exactly.
 
 The default policy rejects an unsatisfied fit without changing the source
 program. `overflow: "report"` applies the last valid margins and stores the
@@ -15634,7 +15645,7 @@ in composition order supplies its presentation; all use the shared scale domain.
 Child guide definitions remain intact, so disabling color sharing restores their
 local legends. Combined legends that also explain unshared channels (such as
 shape or size) remain local. Nested shared color guides are collected once.
-Legend reservation and parent titles are included in the final Canvas bounds.
+Legend reservation and parent titles are included in the final Canvas bounds. A top or bottom parent title wider than the composition wraps to it and the composition grows taller; pass `maxWidth` to choose the width yourself.
 
 ## Nested responsive panels
 
@@ -19674,7 +19685,7 @@ gradient, and order are unsupported; edit quantitative mapping through `editScal
 Continuous size, opacity, stroke-width, color-symbol and color/stroke-gradient legends accept `values` for exact
 ascending samples. Exact values must fit the effective domain and cannot be
 combined with `count`; use `editLegend({ values: "auto" })` to return to the
-remembered automatic sample count. Automatic samples retain exact domain endpoints, so rounding cannot extrapolate opacity beyond its range. For a gradient tick selection, use
+remembered automatic sample count. Automatic samples retain exact domain endpoints, so rounding cannot extrapolate opacity beyond its range. The tick labels a gradient picks for itself never run together: on a short or crowded gradient the ones that would collide are left out with their ticks, the two ends first to stay, and evenly on a linear scale. Labels you list with `values` are always drawn. For a gradient tick selection, use
 `editLegend({ channel: "color", values: [40, 60, 80] })` on an existing matching
 scale. Use `editLegendBlock()` for sampled blocks, order, title, labels, spacing,
 and supported symbol appearance when a target has multiple blocks.
@@ -56171,12 +56182,12 @@ the complete render before native output changes. SVG preserves all finite
 JavaScript coordinates.
 
 The complete low-level line-chart example is available in
-[`primitive.program.js`](https://github.com/ggaction/ggaction/blob/d2c2fd8f734a9d2677d6e89c5810a7bc14ec778c/test/charts/cars-line-chart/primitive.program.js).
+[`primitive.program.js`](https://github.com/ggaction/ggaction/blob/7edbe8bac23b6a8f4cc6e194ae97b0effaae1592/test/charts/cars-line-chart/primitive.program.js).
 It explicitly authors semantic line state, paths, axes, a combined legend, and
 title graphics without chart-level convenience actions.
 
 The regression scatterplot baseline in
-[`primitive.program.js`](https://github.com/ggaction/ggaction/blob/d2c2fd8f734a9d2677d6e89c5810a7bc14ec778c/test/charts/cars-regression-scatterplot/primitive.program.js)
+[`primitive.program.js`](https://github.com/ggaction/ggaction/blob/7edbe8bac23b6a8f4cc6e194ae97b0effaae1592/test/charts/cars-regression-scatterplot/primitive.program.js)
 uses a heterogeneous point collection, grouped filled confidence-band paths,
 grouped line paths, and two concrete legends.
 
@@ -59450,9 +59461,9 @@ The comparison baseline below is the older release used by the migration notes.
 
 | Identity | Value |
 | --- | --- |
-| Contract fingerprint | `sha256:835de843872594a61beb37faaf1de8ab677f3134a6292b76c5b4484ead59e299` |
+| Contract fingerprint | `sha256:63ef9dded7299abe8461538c62e50cb291fdce81474f372bad5499daa45c7a7e` |
 | Example and dataset source | `f2cb783be3032051cb2d259862fdc3870525b6ca` |
-| Runtime source commit | `d2c2fd8f734a9d2677d6e89c5810a7bc14ec778c` |
+| Runtime source commit | `7edbe8bac23b6a8f4cc6e194ae97b0effaae1592` |
 | Published comparison baseline | `v0.0.13` |
 | Declared actions here | 383 |
 | Declared actions in that release | 234 |
