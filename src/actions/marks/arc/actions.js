@@ -1,4 +1,5 @@
-import { annotateError, nothingStated } from "../../../core/diagnostics.js";
+import { assertConstantsUnencoded } from "../../encodings/encodedProperty.js";
+import { nothingStated } from "../../../core/diagnostics.js";
 import { applyMarkBlend } from "../blend.js";
 import { validateRequestedMarkBlend } from "../../../grammar/markBlend.js";
 import { requestedMarkOutline } from "../../../grammar/markOutline.js";
@@ -276,14 +277,7 @@ const editArcMark = /* @__PURE__ */ action(
       predicate: candidate => candidate.mark?.type === "arc",
       label: "arc mark"
     });
-    if (Object.hasOwn(args, "fill") && layer.encoding?.color !== undefined) {
-      throw annotateError(new Error("editArcMark fill cannot be combined with a color encoding; use encodeColor with value to replace it."), { reason: "encoded-property", use: "encodeColor" });
-    }
-    if (Object.hasOwn(args, "stroke") && layer.encoding?.stroke !== undefined) {
-      throw new Error(
-        "editArcMark stroke conflicts with a field encoding; use encodeStroke with value to replace it."
-      );
-    }
+    assertConstantsUnencoded("editArcMark", layer, args, { fill: ["color"], stroke: ["stroke"] });
     if (args.stroke === false && Object.hasOwn(args, "strokeWidth")) {
       throw new Error(
         "editArcMark cannot set strokeWidth while removing stroke."

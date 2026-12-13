@@ -1,3 +1,4 @@
+import { assertConstantsUnencoded } from "../../encodings/encodedProperty.js";
 import { nothingStated } from "../../../core/diagnostics.js";
 import { defaultMarkLabelContent, defaultMarkLabelOffset } from "../../../grammar/markLabels.js";
 import { normalizeScreenAnnotationAnchor } from "../../../grammar/screenAnnotation.js";
@@ -540,9 +541,7 @@ const editTextMark = /* @__PURE__ */ action(
     if (args.inheritColor && layer.source === undefined) {
       throw new Error("Text inheritColor requires a source-owned label.");
     }
-    if (Object.hasOwn(args, "fill") && layer.encoding?.color !== undefined) {
-      throw new Error("Text fill conflicts with its color encoding.");
-    }
+    assertConstantsUnencoded("editTextMark", layer, args, { fill: ["color"] });
     validateMarkClipCoordinate(this, layer, args.clip ?? this.markConfigs[layer.id]?.clip);
     let semantic = Object.hasOwn(args, "missing")
       ? this.editSemantic({

@@ -55,8 +55,8 @@ test("Rule style preflights every field and value before any encoding child", ()
     ["opacity", "encodeOpacity", "weight", .5]
   ]) {
     const encoded = program[method]({ field });
-    assert.throws(() => encoded.editRuleMark({ stroke: "red", [channel]: value }), /conflicts with a field/);
-    assert.deepEqual(calls, []);
+    // A constant said after the field replaces it.
+    assert.equal(encoded.editRuleMark({ stroke: "red", [channel]: value }).semanticSpec.layers.at(-1).encoding?.[channel]?.field, undefined);
     const constant = encoded[method]({ value });
     assert.doesNotThrow(() => constant.editRuleMark({ [channel]: value }));
   }

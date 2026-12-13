@@ -1,3 +1,4 @@
+import { encodedProperty } from "./encodedProperty.js";
 import { APPEARANCE_MARK_TYPES } from "../../core/vocabulary.js";
 import { action } from "../../core/action.js";
 import {
@@ -130,6 +131,15 @@ export const encodeStroke = /* @__PURE__ */ action(
       MARK_TYPES,
       "stroke-capable mark"
     );
+    // The stroke of a line or tick is its colour: a constant stroke is the
+    // later statement and replaces a color encoding.
+    if (hasValue && ["line", "tick"].includes(layer.mark.type) &&
+        (layer.encoding?.color !== undefined || layer.conditionals?.color !== undefined)) {
+      throw encodedProperty(
+        "encodeStroke value cannot be combined with a color encoding; use encodeColor with value to replace it.",
+        layer, ["color"]
+      );
+    }
     validateTickColorChannels(layer, "stroke");
 
     if (hasValue) {

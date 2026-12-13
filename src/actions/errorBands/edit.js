@@ -1,3 +1,4 @@
+import { assertConstantsUnencoded } from "../encodings/encodedProperty.js";
 import { nothingStated } from "../../core/diagnostics.js";
 import { storedSelectionSelector } from "../../selectors/selectionResources.js";
 import { validateFillPaint } from "../../grammar/paint.js";
@@ -333,9 +334,7 @@ export const editErrorBand = /* @__PURE__ */ closedAction(
         delete errorBand.fill;
         config.fill = DEFAULT_COLORS.mark;
       } else {
-        if (owner.encoding?.color !== undefined) {
-          throw new Error("editErrorBand fill conflicts with a color encoding; remove the color encoding first.");
-        }
+        assertConstantsUnencoded("editErrorBand", owner, args, { fill: ["color"] });
         errorBand.fill = validateFillPaint(args.fill, "Error-band fill");
         config.fill = errorBand.fill;
       }

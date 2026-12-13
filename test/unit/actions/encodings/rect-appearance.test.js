@@ -20,7 +20,9 @@ for (const [method, channel, range, fixed] of [['encodeOpacity', 'opacity', [.2,
     assert.deepEqual(values(again, channel), range);
     assert.deepEqual(values(q, channel), range);
     assert.equal(JSON.stringify(p), before);
-    assert.throws(() => q.editRectMark({ [channel]: fixed }), /conflicts/);
+    const edited = q.editRectMark({ [channel]: fixed });
+    assert.equal(edited.semanticSpec.layers[0].encoding[channel], undefined);
+    assert.deepEqual(values(edited, channel), [fixed, fixed]);
     assert.equal(q.trace.children.length, p.trace.children.length + 1);
     assert.equal(describeAction(p, { action: method, target: { kind: 'mark', id: 'cells' } }).applicability, 'supported');
     assert.ok(!inspectProgram(q).findings.some(f => f.severity === 'error'));

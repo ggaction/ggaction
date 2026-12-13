@@ -78,12 +78,12 @@ test("removes a visible outline and can later restore it", () => {
   ), true);
 });
 
-test("edits encoded-color bars except for their field-driven fill", () => {
+test("edits encoded-color bars, and a constant fill replaces their color encoding", () => {
   const histogram = createCarsHistogram(loadCars());
-  assert.throws(
-    () => histogram.editBarMark({ fill: "red" }),
-    /cannot be combined with a color encoding/
-  );
+  const constant = histogram.editBarMark({ fill: "red" });
+  assert.equal(constant.semanticSpec.layers[0].encoding.color, undefined);
+  assert.equal(constant.guideConfigs.legend?.color, undefined);
+  assert.deepEqual([...new Set(constant.graphicSpec.objects[constant.semanticSpec.layers[0].id].items.map(item => item.properties.fill))], ["red"]);
   const outlined = histogram.editBarMark({
     stroke: "#111827",
     strokeWidth: 1.5,

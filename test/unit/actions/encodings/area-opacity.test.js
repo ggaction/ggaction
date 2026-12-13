@@ -34,7 +34,10 @@ test("Area field opacity uses one value per existing series and supports replace
   assert.deepEqual(alphas(next), [.3, .8]);
   assert.equal(next.markConfigs.area.opacity, undefined);
   assert.deepEqual(next.semanticSpec.layers[0].encoding.group, p.semanticSpec.layers[0].encoding.group);
-  assert.throws(() => next.editAreaMark({ opacity: .5 }), /conflicts with a field encoding/);
+  // A constant said after the field replaces it, whichever action says it.
+  const edited = next.editAreaMark({ opacity: .5 });
+  assert.equal(edited.semanticSpec.layers[0].encoding.opacity, undefined);
+  assert.deepEqual(alphas(edited), [.5, .5]);
   const constant = next.encodeOpacity({ value: .5 });
   assert.equal(constant.semanticSpec.layers[0].encoding.opacity, undefined);
   assert.deepEqual(alphas(constant), [.5, .5]);

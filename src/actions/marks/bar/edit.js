@@ -1,4 +1,5 @@
-import { annotateError, nothingStated } from "../../../core/diagnostics.js";
+import { assertConstantsUnencoded } from "../../encodings/encodedProperty.js";
+import { nothingStated } from "../../../core/diagnostics.js";
 import { applyMarkBlend } from "../blend.js";
 import { validateRequestedMarkBlend } from "../../../grammar/markBlend.js";
 import { requestedMarkOutline } from "../../../grammar/markOutline.js";
@@ -54,17 +55,8 @@ export const editBarMark = /* @__PURE__ */ action(
       predicate: candidate => candidate.mark?.type === "bar",
       label: "bar mark"
     });
-    if (Object.hasOwn(args, "fill") && layer.encoding?.color !== undefined) {
-      throw annotateError(new Error("editBarMark fill cannot be combined with a color encoding; use encodeColor with value to replace it."), { reason: "encoded-property", use: "encodeColor" });
-    }
-    if (Object.hasOwn(args, "stroke") && layer.encoding?.stroke !== undefined) {
-      throw new Error(
-        "editBarMark stroke conflicts with a field encoding; use encodeStroke with value to replace it."
-      );
-    }
-    if (Object.hasOwn(args, "opacity") && layer.encoding?.opacity !== undefined) {
-      throw new Error("editBarMark opacity conflicts with a field encoding; use encodeOpacity with value to replace it.");
-    }
+    assertConstantsUnencoded("editBarMark", layer, args,
+      { fill: ["color"], stroke: ["stroke"], opacity: ["opacity"] });
     if (args.stroke === false && Object.hasOwn(args, "strokeWidth")) {
       throw new Error(
         "editBarMark cannot set strokeWidth while removing stroke."

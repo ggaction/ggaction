@@ -195,14 +195,11 @@ test("filters observed rect cells without synthesizing missing combinations", ()
 
 test("validates rect topology and style conflicts without mutating earlier programs", () => {
   const before = discreteRect();
-  assert.throws(
-    () => before.encodeColor({
-      field: "value",
-      fieldType: "quantitative",
-      scale: { type: "sequential", palette: "viridis" }
-    }).editRectMark({ fill: "red" }),
-    /cannot be combined/
-  );
+  assert.equal(before.encodeColor({
+    field: "value",
+    fieldType: "quantitative",
+    scale: { type: "sequential", palette: "viridis" }
+  }).editRectMark({ fill: "red" }).semanticSpec.layers[0].encoding.color, undefined);
   assert.throws(
     () => before.editRectMark({ stroke: false, strokeWidth: 2 }),
     /requires an active stroke/

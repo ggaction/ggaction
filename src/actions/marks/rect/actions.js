@@ -1,4 +1,5 @@
-import { annotateError, nothingStated } from "../../../core/diagnostics.js";
+import { assertConstantsUnencoded } from "../../encodings/encodedProperty.js";
+import { nothingStated } from "../../../core/diagnostics.js";
 import { applyMarkBlend } from "../blend.js";
 import { validateRequestedMarkBlend } from "../../../grammar/markBlend.js";
 import { requestedMarkOutline } from "../../../grammar/markOutline.js";
@@ -179,20 +180,9 @@ const editRectMark = /* @__PURE__ */ action(
       throw nothingStated(new Error("editRectMark requires at least one editable property."));
     }
     const layer = requireRectLayer(this, args.target, "editRectMark");
-    if (Object.hasOwn(args, "fill") && layer.encoding?.color !== undefined) {
-      throw annotateError(new Error("editRectMark fill cannot be combined with a color encoding; use encodeColor with value to replace it."), { reason: "encoded-property", use: "encodeColor" });
-    }
-    if (Object.hasOwn(args, "stroke") && layer.encoding?.stroke !== undefined) {
-      throw new Error(
-        "editRectMark stroke conflicts with a field encoding; use encodeStroke with value to replace it."
-      );
-    }
+    assertConstantsUnencoded("editRectMark", layer, args,
+      { fill: ["color"], stroke: ["stroke"], opacity: ["opacity"], strokeWidth: ["strokeWidth"] });
     validateMarkClipCoordinate(this, layer, args.clip ?? this.markConfigs[layer.id]?.clip);
-    for (const channel of ["opacity", "strokeWidth"]) {
-      if (Object.hasOwn(args, channel) && layer.encoding?.[channel] !== undefined) {
-        throw new Error(`editRectMark ${channel} conflicts with a field encoding; use ${channel === "opacity" ? "encodeOpacity" : "encodeStrokeWidth"} with value to replace it.`);
-      }
-    }
     let semantic = Object.hasOwn(args, "missing")
       ? this.editSemantic({
           property: `layer[${layer.id}].mark.missing`,

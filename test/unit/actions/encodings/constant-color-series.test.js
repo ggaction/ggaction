@@ -36,8 +36,9 @@ test("the same call recolours bars, points and sectors", () => {
   }
 });
 
-test("a typed editor names the call that replaces a color encoding", () => {
+test("a constant fill said through the typed editor replaces a color encoding", () => {
   const scatter = base().createScatterPlot({ id: "main", x: "price", y: "sales", color: "region" });
-  assert.throws(() => scatter.editPointMark({ target: "main", fill: "#c2410c" }),
-    /cannot be combined with a color encoding; use encodeColor with value to replace it\./);
+  const constant = scatter.editPointMark({ target: "main", fill: "#c2410c" });
+  assert.equal(constant.semanticSpec.layers[0].encoding.color, undefined);
+  assert.deepEqual([...new Set(constant.graphicSpec.objects.main.items.map(item => item.properties.fill))], ["#c2410c"]);
 });

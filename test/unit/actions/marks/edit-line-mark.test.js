@@ -161,10 +161,7 @@ test("rejects invalid and ambiguous edits without changing prior programs", () =
     () => base.editLineMark({ opacity: 2 }),
     /from 0 to 1/
   );
-  assert.throws(
-    () => base.encodeColor({ field: "group" }).editLineMark({ stroke: "red" }),
-    /cannot be combined with a color encoding/
-  );
+  assert.equal(base.encodeColor({ field: "group" }).editLineMark({ stroke: "red" }).semanticSpec.layers[0].encoding.color, undefined);
   assert.throws(
     () => base.editLineMark({ target: "missing", curve: "linear" }),
     /Unknown line mark target/

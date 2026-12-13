@@ -53,7 +53,7 @@ test("color encodings retain precedence and removal restores the stored gradient
   const gradient = area({ groupBy: "g", area: { fill: paint() } }), colored = gradient.encodeColor({ field: "g", fieldType: "nominal" });
   assert.ok(fills(colored).every((fill) => typeof fill === "string"));
   assert.equal(colored.markConfigs.areaPlot.fill.type, "linear-gradient");
-  assert.throws(() => colored.editAreaMark({ fill: paint() }), /cannot be combined with a color encoding/);
+  assert.equal(colored.editAreaMark({ fill: paint() }).semanticSpec.layers[0].encoding.color, undefined);
   const restored = colored.removeEncoding({ target: "areaPlot", channel: "color" });
   assert.deepEqual(fills(restored), fills(gradient));
 });

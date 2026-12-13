@@ -1,3 +1,4 @@
+import { encodedProperty, releaseEncoding } from "./encodedProperty.js";
 import { conditionalBranchRequest } from "./conditionalRequest.js";
 import { clearPlotPositionChannel } from "./position/apply.js";
 import { assertPositionEncodingFrame, isPositionEncodingEntry, resolvePositionEncoding } from "./position/resolve.js";
@@ -62,6 +63,10 @@ function encodeConditional(program, original, channel, args) {
   if (!Object.hasOwn(args, "otherwise") || args.otherwise === undefined) throw new TypeError("Conditional encoding requires otherwise.");
   const types = markTypes(channel);
   const { id: target, layer, dataset } = resolveTarget(program, args.target, types, "conditional mark");
+  // A conditional radius is the later statement about point size: it replaces a size encoding.
+  if (channel === "pointRadius" && (layer.encoding?.size !== undefined || layer.conditionals?.size !== undefined)) {
+    return encodeConditional(releaseEncoding(program, target, "size"), original, channel, { ...args, target });
+  }
   const inspected = normalizeConditionalEncoding({ conditions: args.conditions, otherwise: args.otherwise });
   limit(dataset.values.length * (inspected.nodes + inspected.definition.conditions.length + 1), EXPRESSION_LIMITS.rowWork, "conditionalWork");
   const parameterInputs = inspected.parameters.map(id => {
@@ -179,7 +184,10 @@ export function registerConditionalEncodingActions(ProgramClass) {
         for (const channel of Object.keys(layer.conditionals ?? {})) {
           if (["text", "dx", "dy"].includes(channel)) continue;
           const property = channel === "color" ? (kind === "Line" || kind === "Tick" ? "stroke" : "fill") : channel === "pointRadius" ? "radius" : channel;
-          if (Object.hasOwn(args, property)) throw new Error(`Mark ${property} conflicts with conditional ${channel}; replace or remove that encoding first.`);
+          if (Object.hasOwn(args, property)) {
+            const message = `Mark ${property} conflicts with conditional ${channel}; replace or remove that encoding first.`;
+            throw channel === "pointRadius" ? new Error(message) : encodedProperty(message, layer, [channel]);
+          }
         }
       }
       return invokeWrappedActionImplementation(original, this, args);

@@ -1,4 +1,5 @@
-import { annotateError, nothingStated } from "../../../core/diagnostics.js";
+import { assertConstantsUnencoded } from "../../encodings/encodedProperty.js";
+import { nothingStated } from "../../../core/diagnostics.js";
 import { applyMarkBlend } from "../blend.js";
 import { validateRequestedMarkBlend } from "../../../grammar/markBlend.js";
 import { requestedMarkOutline } from "../../../grammar/markOutline.js";
@@ -64,22 +65,8 @@ export const editPointMark = /* @__PURE__ */ action(
         maxItems: args.maxItems
       });
     }
-    if (Object.hasOwn(args, "shape") && layer.encoding?.shape !== undefined) {
-      throw new Error(
-        "editPointMark shape cannot be combined with a shape encoding."
-      );
-    }
-    if (Object.hasOwn(args, "fill") && layer.encoding?.color !== undefined) {
-      throw annotateError(new Error("editPointMark fill cannot be combined with a color encoding; use encodeColor with value to replace it."), { reason: "encoded-property", use: "encodeColor" });
-    }
-    if (Object.hasOwn(args, "stroke") && layer.encoding?.stroke !== undefined) {
-      throw new Error(
-        "editPointMark stroke conflicts with a field encoding; use encodeStroke with value to replace it."
-      );
-    }
-    if (Object.hasOwn(args, "opacity") && layer.encoding?.opacity?.field !== undefined) {
-      throw new Error("editPointMark opacity conflicts with a field encoding; use encodeOpacity with value to replace it.");
-    }
+    assertConstantsUnencoded("editPointMark", layer, args,
+      { shape: ["shape"], fill: ["color"], stroke: ["stroke"], opacity: ["opacity"] });
     validateMarkClipCoordinate(this, layer, args.clip ?? this.markConfigs[id]?.clip);
     let semantic = Object.hasOwn(args, "missing")
       ? this.editSemantic({

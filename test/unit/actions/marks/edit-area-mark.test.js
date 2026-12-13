@@ -69,10 +69,7 @@ test("stores an outline on an incomplete area and materializes it later", () => 
 test("validates area appearance, targeting, and encoded fill conflicts", () => {
   const baseline = createCarsDensityArea(cars);
   assertLeavesChartUnchanged(baseline, () => baseline.editAreaMark({}), "an edit that states nothing changes nothing");
-  assert.throws(
-    () => baseline.editAreaMark({ fill: "red" }),
-    /cannot be combined with a color encoding/
-  );
+  assert.equal(baseline.editAreaMark({ fill: "red" }).semanticSpec.layers[0].encoding.color, undefined);
   assert.throws(
     () => baseline.editAreaMark({ strokeWidth: 2 }),
     /requires an active stroke/

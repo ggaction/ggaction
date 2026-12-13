@@ -191,16 +191,10 @@ test("rejects missing, invalid, ambiguous, and field-driven shape edits", () => 
     () => base.editPointMark({ target: "missing", shape: "circle" }),
     /Unknown point mark/
   );
-  assert.throws(
-    () => base.encodeShape({ field: "group" }).editPointMark({ shape: "circle" }),
-    /cannot be combined/
-  );
+  assert.equal(base.encodeShape({ field: "group" }).editPointMark({ shape: "circle" }).semanticSpec.layers[0].encoding.shape, undefined);
   assert.throws(() => base.editPointMark({ opacity: 2 }), /from 0 to 1/);
   assert.throws(() => base.editPointMark({ fill: "" }), /non-empty string/);
-  assert.throws(
-    () => base.encodeColor({ field: "group" }).editPointMark({ fill: "red" }),
-    /cannot be combined/
-  );
+  assert.equal(base.encodeColor({ field: "group" }).editPointMark({ fill: "red" }).semanticSpec.layers[0].encoding.color, undefined);
   assert.throws(() => base.editPointMark({ strokeWidth: 1 }), /active stroke/);
 
   const ambiguous = base
