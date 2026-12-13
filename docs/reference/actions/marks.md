@@ -2817,13 +2817,13 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `id` | Optional / branch-dependent | `string \| undefined` |
 | `data` | Optional / branch-dependent | `string \| undefined` |
 | `coordinate` | Optional / branch-dependent | `string \| undefined` |
+| `stage` | Required | `string` |
 | `value` | Required | `string` |
 | `stages` | Optional / branch-dependent | `PyramidStagePaint \| undefined` |
 | `labels` | Optional / branch-dependent | `false \| PyramidLabelPaint \| undefined` |
 | `color` | Optional / branch-dependent | `false \| PyramidColor \| undefined` |
 | `clip` | Optional / branch-dependent | `boolean \| undefined` |
 | `category` | Optional / branch-dependent | `PlotCategoryRole` |
-| `stage` | Optional / branch-dependent | `string` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
@@ -2905,6 +2905,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `id` | Optional / branch-dependent | `string \| undefined` |
 | `data` | Optional / branch-dependent | `string \| undefined` |
 | `coordinate` | Optional / branch-dependent | `string \| undefined` |
+| `x` | Required | `OHLCX` |
 | `low` | Required | `string` |
 | `high` | Required | `string` |
 | `open` | Required | `string` |
@@ -2919,9 +2920,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `color` | Optional / branch-dependent | `false \| OHLCColor \| undefined` |
 | `clip` | Optional / branch-dependent | `boolean \| undefined` |
 | `guides` | Optional / branch-dependent | `false \| ColorGuides \| undefined` |
-| `x` | Optional / branch-dependent | `OHLCX` |
-| `category` | Optional / branch-dependent | `PlotCategoryRole` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `category` | Optional / branch-dependent | `PlotCategoryRole` |
 
 </details>
 
@@ -3005,7 +3005,9 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `id` | Optional / branch-dependent | `string \| undefined` |
 | `data` | Optional / branch-dependent | `string \| undefined` |
 | `coordinate` | Optional / branch-dependent | `string \| undefined` |
+| `x` | Required | `WaterfallX` |
 | `role` | Required | `string` |
+| `value` | Required | `string` |
 | `reset` | Optional / branch-dependent | `string \| false \| undefined` |
 | `yScale` | Optional / branch-dependent | `NonPointZeroSupportingPositionScaleOptions \| undefined` |
 | `width` | Optional / branch-dependent | `WaterfallWidth \| undefined` |
@@ -3015,11 +3017,9 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `color` | Optional / branch-dependent | `false \| OHLCColor \| undefined` |
 | `clip` | Optional / branch-dependent | `boolean \| undefined` |
 | `guides` | Optional / branch-dependent | `false \| ColorGuides \| undefined` |
-| `x` | Optional / branch-dependent | `WaterfallX` |
-| `value` | Optional / branch-dependent | `string` |
+| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
 | `category` | Optional / branch-dependent | `(PlotCategoryRole \| undefined) & PlotCategoryRole` |
 | `y` | Optional / branch-dependent | `(PlotMeasureRole \| undefined) & PlotMeasureRole` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -3113,15 +3113,15 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `clip` | Optional / branch-dependent | `boolean \| undefined` |
 | `blend` | Optional / branch-dependent | `BlendMode \| undefined` |
 | `x` | Optional / branch-dependent | `TrailPosition \| undefined` |
+| `y` | Optional / branch-dependent | `TrailPosition \| undefined` |
+| `theta` | Optional / branch-dependent | `PolarThetaChannel \| undefined` |
+| `radius` | Optional / branch-dependent | `PolarRadiusChannel \| undefined` |
 | `order` | Optional / branch-dependent | `string \| false \| { readonly field: string; readonly order?: "ascending" \| "descending" \| undefined; } \| undefined` |
 | `curve` | Optional / branch-dependent | `CurveInterpolation \| undefined` |
 | `tension` | Optional / branch-dependent | `number \| undefined` |
 | `guides` | Optional / branch-dependent | `false \| ColorGuides \| PolarPathGuideOptions \| undefined` |
 | `split` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
 | `value` | Optional / branch-dependent | `PlotMeasureRole` |
-| `y` | Optional / branch-dependent | `TrailPosition` |
-| `theta` | Optional / branch-dependent | `PolarThetaChannel` |
-| `radius` | Optional / branch-dependent | `PolarRadiusChannel` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
