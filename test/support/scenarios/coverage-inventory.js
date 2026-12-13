@@ -85,6 +85,24 @@ function declarationPosition(source, name) {
   return classStart + match.index + 2;
 }
 
+// Every checker call crosses a process boundary, and the same nested option
+// types (guides, scales, text styles) hang under most complete-plot actions.
+// Each of these readers is a pure function of one type, so its answer is kept
+// per checker and per type id.
+const typeMemos = new WeakMap();
+function memoByType(checker, name, type, compute) {
+  let byName = typeMemos.get(checker);
+  if (byName === undefined) typeMemos.set(checker, byName = new Map());
+  let byType = byName.get(name);
+  if (byType === undefined) byName.set(name, byType = new Map());
+  if (!byType.has(type.id)) byType.set(type.id, compute());
+  return byType.get(type.id);
+}
+
+function printedType(checker, type) {
+  return memoByType(checker, "printed", type, () => checker.typeToString(type));
+}
+
 function flattenedTypes(type) {
   const values = [];
   const visited = new Set();
@@ -103,6 +121,10 @@ function flattenedTypes(type) {
 }
 
 function categoricalLiterals(checker, type) {
+  return memoByType(checker, "literals", type, () => readCategoricalLiterals(checker, type));
+}
+
+function readCategoricalLiterals(checker, type) {
   const values = new Map();
   const aliases = new Set();
   const visited = new Set();
@@ -120,7 +142,7 @@ function categoricalLiterals(checker, type) {
         key: `string:${encodeURIComponent(current.value)}`
       }));
     } else if (current.isBooleanLiteralType?.()) {
-      const printed = checker.typeToString(current);
+      const printed = printedType(checker, current);
       if (printed === "true" || printed === "false") {
         values.set(`boolean:${printed}`, Object.freeze({
           type: "boolean",
@@ -142,6 +164,10 @@ function categoricalLiterals(checker, type) {
 }
 
 function isPrimitiveType(checker, type) {
+  return memoByType(checker, "primitive", type, () => readIsPrimitiveType(checker, type));
+}
+
+function readIsPrimitiveType(checker, type) {
   if (
     type.isIntrinsicType?.() ||
     type.isLiteralType?.() ||
@@ -151,15 +177,15 @@ function isPrimitiveType(checker, type) {
     return true;
   }
   return /^(?:any|bigint|boolean|never|null|number|string|symbol|undefined|unknown|void)$/u
-    .test(checker.typeToString(type));
+    .test(printedType(checker, type));
 }
 
 function arrayElementTypes(checker, type) {
-  return flattenedTypes(type).flatMap(current =>
+  return memoByType(checker, "elements", type, () => flattenedTypes(type).flatMap(current =>
     checker.isArrayType(current) || checker.isTupleType(current)
       ? checker.getTypeArguments(current)
       : []
-  );
+  ));
 }
 
 function propertyDeclaration(property, project) {
@@ -176,6 +202,11 @@ function declaredInFile(property, project, declarationFile) {
 }
 
 function structuredProperties(checker, project, declarationFile, type) {
+  return memoByType(checker, "properties", type, () =>
+    readStructuredProperties(checker, project, declarationFile, type));
+}
+
+function readStructuredProperties(checker, project, declarationFile, type) {
   const properties = [];
   const seen = new Set();
   const add = property => {
@@ -187,7 +218,7 @@ function structuredProperties(checker, project, declarationFile, type) {
     }
   };
   const candidates = flattenedTypes(type).filter(current => {
-    const printed = checker.typeToString(current);
+    const printed = printedType(checker, current);
     // A prepared handle is supplied intact. Its readonly inspection descriptor
     // and private brand are output evidence, not caller-authored nested options.
     const opaqueHandle = ["PreparedDataUpdate", "PreparedImageResource", "PreparedImageRendering", "PreparedFontResource", "PreparedTextMetrics", "PreparedFontRendering"].includes(current.getSymbol?.()?.name);
@@ -249,12 +280,26 @@ function familyId(valueKey, aliases) {
   return `${label}-${digest}`;
 }
 
+const propertyTypes = new WeakMap();
 function readPropertyType(checker, project, property, fallbackDeclaration) {
-  const declaration = propertyDeclaration(property, project) ?? fallbackDeclaration;
-  return Object.freeze({
-    declaration,
-    type: checker.getTypeOfSymbolAtLocation(property, declaration)
-  });
+  // A property with its own declaration has one type wherever it is reached;
+  // only one read at the action's parameter depends on the action.
+  const own = propertyDeclaration(property, project);
+  if (own === undefined) {
+    return Object.freeze({
+      declaration: fallbackDeclaration,
+      type: checker.getTypeOfSymbolAtLocation(property, fallbackDeclaration)
+    });
+  }
+  let byProperty = propertyTypes.get(checker);
+  if (byProperty === undefined) propertyTypes.set(checker, byProperty = new Map());
+  if (!byProperty.has(property)) {
+    byProperty.set(property, Object.freeze({
+      declaration: own,
+      type: checker.getTypeOfSymbolAtLocation(property, own)
+    }));
+  }
+  return byProperty.get(property);
 }
 
 function collectActionPaths({
@@ -310,7 +355,7 @@ function collectActionPaths({
       // Exclusive unions can forbid a property with `?: never`; omission is
       // not an executable option witness. Other union branches are visited too.
       if (flattenedTypes(propertyValue.type).every(value =>
-        /^(?:never|undefined)$/u.test(checker.typeToString(value)))) continue;
+        /^(?:never|undefined)$/u.test(printedType(checker, value)))) continue;
       const propertyPath = parentPath.length === 0
         ? property.name
         : `${parentPath}.${property.name}`;
