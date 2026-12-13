@@ -187,6 +187,8 @@ Intent와 derived result는 guide config의 responsive와 responsiveResult에 �
 
 ## Shared axis-title contract
 
+- 추론 제목을 가진 축에 field를 가진 consumer가 하나도 남지 않으면(예: literal reference line만 남은 순간)
+  오류 대신 현재 표시 중인 제목을 유지한다. Field를 가진 consumer가 돌아오면 다시 추론한다.
 - 같은 원본 측정값의 통계 레이어들은 provenance로 내부 생성 열을 해석한다. 명시적으로 서로 다른 측정값을 같은 value 축에 겹치면, 하나의 point title로 추론되지 않는 경우 원본 이름을 consumer 순서로 ` / `로 연결한다. 원본 field와 동일한 compound의 기본 title은 이 추론에 참여하며, 별도로 지정한 title과 충돌하면 기존 명시적 제목 규칙을 유지한다. Evidence: `test/unit/actions/composition/layer-plot.test.js`.
 
 - Create: `text?`, `scale?`, `position?`, `at?`, `offset?`, `rotation?`, `color?`, `fontSize?`,

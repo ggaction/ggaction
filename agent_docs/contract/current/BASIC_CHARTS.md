@@ -231,17 +231,23 @@ createBarPlot({
 switchCategoryMark({ target?: UserId; to: "bar" | "point"; fill?: FillPaint; radius?: PositiveFinite }): ChartProgram;
 ```
 
-- Full program 전용. Guide가 없는 한 layer에서 nominal x와 linear quantitative y만 받는다.
-  target을 생략하면 유일한 layer를 사용한다. 추가 채널, stack, mark filter는 지원하지 않는다.
+- Full program 전용. Nominal x와 linear quantitative y를 가진 bar 또는 point layer 하나를 바꾼다.
+  target을 생략하면 current/unique eligible layer를 사용한다. 추가 채널과 stack은 지원하지 않는다.
+  다른 layer, 축·격자, 붙어 있는 라벨, 선택·강조, final-item filter가 있어도 된다(아래 "Authored state").
 - 원본 막대의 sum/mean/median/min/max는 vertical `createDotPlot`으로 같은 통계를 계산한다.
   해당 owner가 생성한 집계표만 복귀 시 제거하고 현재 transform의 source, field와 op로 막대를 복원한다.
   원본 열과 count 기준 정렬은 원본 관측치를 따른다. 점 전용 출력 열 기준 정렬은 복귀 전에 바꿔야 한다.
   생성할 집계표 이름 충돌은 입력을 그대로 두고 거부한다. 직접 만든 `createSummaryData` 입력은 두 뷰가 공유한다.
-- 현재와 다른 to를 지정한다. fill은 새 mark의 기본값을 재정의한다. 점은 opacity 1, radius 기본 4 logical px이며
-  양의 유한한 값만 허용한다. 막대는 stroke가 없으며 radius를 거부한다. 기존 mark 스타일은 이월하지 않는다.
+- 현재와 다른 to를 지정한다. fill과 radius는 이 요청이 직접 정하는 모양이므로 이월된 값보다 우선한다. 점은
+  radius 기본 4 logical px이며 양의 유한한 값만 허용한다. 막대는 radius를 거부한다.
+- Authored state: 전환 전에 선언한 범주 순서, 두 mark 유형이 공유하는 칠(fill, opacity, stroke, strokeWidth),
+  표시 중이던 축·격자와 그 모양·직접 쓴 제목, mark에 붙은 라벨, 선택·강조, final-item filter를 새 mark가
+  이어받는다. 값 라벨은 새 mark의 값 열(막대는 `content: "value"`)을 다시 가리킨다. 규칙은
+  `COMPLETE_CHARTS.md`의 "Authored state through owner rebuilds"가 소유한다.
 - `removeMark` → `editScale` (x band/point, y nice true/false) → `createBarPlot`, `createDotPlot` 또는 `createScatterPlot`
-  → 기존 순서가 있으면 `orderCategories`를 호출한다. Layer ID, scale ID, 좌표계와 정렬 기준을 그대로 사용하고
-  새 mark의 도형을 구체화한다. 잘못된 대상, 입력, 채널, 가이드와 다층 차트를 거부하며 실패 시 입력은 불변이다.
+  → 이월 상태 복원(`editXAxis`/`editYAxis`/`editGrid`, `orderCategories`, `createMarkLabels`, `filterMarks` 등).
+  Layer ID, scale ID, 좌표계를 그대로 사용하고 새 mark의 도형을 구체화한다. 잘못된 대상, 입력, 채널을 거부하며
+  실패 시 입력은 불변이다.
 
 ### Formal values — `switchCategoryMark`
 
@@ -253,7 +259,9 @@ switchCategoryMark({ target?: UserId; to: "bar" | "point"; fill?: FillPaint; rad
 ### Value coverage — `switchCategoryMark`
 
 - ✅ Covered: both directions, repeated edits, ordering after summary and filter revisions, graphics and trace, atomic rejection.
-- Evidence: `test/unit/actions/charts/switch-category-mark.test.js`.
+- ✅ Covered: guided and multi-layer charts, carried paint, guides, labels, filter, and order in both directions.
+- Evidence: `test/unit/actions/charts/switch-category-mark.test.js`,
+  `test/unit/actions/charts/authored-state-through-rebuilds.test.js`.
 
 ## `createHistogram`
 

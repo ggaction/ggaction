@@ -1,4 +1,5 @@
 import { findLayer } from "../../selectors/layers.js";
+import { findDataset } from "../../selectors/datasets.js";
 import { ownedChildren } from "../../selectors/markOwners.js";
 import { findGraphicParent } from "../../grammar/schemas/graphicTree.js";
 import { applyLayerDataRematerialization } from "../../materialization/dependencies.js";
@@ -85,3 +86,74 @@ export function restoreStatisticalDependents(program, references, { fallbackSour
   return next._withContext(program.context);
 }
 
+
+const BORROWED_CHANNELS = Object.freeze(["x", "y", "x2", "y2"]);
+const TRANSPOSED = Object.freeze({ x: "y", y: "x", x2: "y2", y2: "x2" });
+
+function rootSource(program, id) {
+  let dataset = findDataset(program, id);
+  while (dataset?.source !== undefined) dataset = findDataset(program, dataset.source);
+  return dataset?.id;
+}
+
+// An independent layer may borrow an owner's position scales with constants
+// only (a literal reference line), or read the owner's derived table. It is not
+// replaced with the owner, so it steps aside while the owner is rebuilt: its
+// borrowed channels must not hold the old guides in place, and the table it
+// reads must be free to be recreated.
+export function retainBorrowingDependents(program, ownerIds, scales, ownedData) {
+  const closure = new Set(ownerIds);
+  const dependents = [];
+  let next = program;
+  for (const layer of program.semanticSpec.layers) {
+    if (closure.has(layer.id) || program.markConfigs[layer.id]?.statisticalReference !== undefined) continue;
+    const used = BORROWED_CHANNELS.filter(channel => scales.has(layer.encoding?.[channel]?.scale));
+    const constants = used.length > 0 && used.every(channel => layer.encoding[channel].field === undefined);
+    const borrowsData = ownedData.has(layer.data);
+    if (!constants && !borrowsData) continue;
+    const channels = constants || borrowsData ? used : [];
+    dependents.push({
+      id: layer.id,
+      data: layer.data,
+      encoding: Object.fromEntries(channels.map(channel => [channel, layer.encoding[channel]]))
+    });
+    for (const channel of channels) {
+      next = next.editSemantic({ property: `layer[${layer.id}].encoding.${channel}`, remove: true });
+    }
+    if (borrowsData) {
+      next = next.editSemantic({ property: `layer[${layer.id}].data`, value: rootSource(program, layer.data) });
+    }
+  }
+  return { program: next, dependents };
+}
+
+export function restoreBorrowingDependents(program, dependents, ownerId) {
+  if (dependents.length === 0) return program;
+  const owner = findLayer(program, ownerId);
+  const displayedOn = scale => ["x", "y"].find(channel => owner?.encoding?.[channel]?.scale === scale);
+  let next = program;
+  for (const dependent of dependents) {
+    // A scale the rebuilt owner displays on the other axis takes its borrowers along.
+    const transposed = Object.entries(dependent.encoding).some(([channel, encoding]) => {
+      const now = displayedOn(encoding.scale);
+      return now !== undefined && now !== channel[0];
+    });
+    for (const [channel, encoding] of Object.entries(dependent.encoding)) {
+      const to = transposed ? TRANSPOSED[channel] : channel;
+      for (const [key, value] of Object.entries(encoding)) {
+        next = next.editSemantic({ property: `layer[${dependent.id}].encoding.${to}.${key}`, value });
+      }
+    }
+    if (findLayer(next, dependent.id).data !== dependent.data) {
+      next = next.editSemantic({
+        property: `layer[${dependent.id}].data`,
+        value: findDataset(next, dependent.data) === undefined ? owner.data : dependent.data
+      });
+    }
+  }
+  for (const dependent of dependents) {
+    next = applyLayerDataRematerialization(next, dependent.id);
+    for (const child of ownedChildren(next, dependent.id)) next = applyLayerDataRematerialization(next, child);
+  }
+  return next;
+}

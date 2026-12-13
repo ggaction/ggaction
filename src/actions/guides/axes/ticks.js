@@ -193,10 +193,9 @@ function makeEdit(channel) {
     }
     // Structural dependency plans own grids during a scale/role handoff.
     const explicitSelection = explicitMode || Object.hasOwn(args, "rounding");
+    // Ticks and labels share one sample decision; the sibling labels follow it.
     return explicitSelection ? applyMaterializationPlan(next,
-      planAxisTickGridRematerialization(next, channel, axisId, {
-        syncLabels: Object.hasOwn(config, "rounding") || Object.hasOwn(previous, "rounding")
-      })) : next;
+      planAxisTickGridRematerialization(next, channel, axisId, { syncLabels: true })) : next;
   }));
 }
 

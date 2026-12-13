@@ -148,6 +148,78 @@ function rebuildTargetHighlights(program, target, { labels = [] } = {}) {
     : baseline.rematerializeMarkHighlights({ target, highlights });
 }
 
+// Selections and highlights belong to their target mark. An owner editor that
+// replaces the target carries them across the replacement with this pair.
+export function captureTargetSelections(program, targets) {
+  const selections = Object.entries(program.materializationConfigs.selections ?? {})
+    .filter(([, definition]) => targets.includes(definition.target))
+    .map(([id, definition]) => ({
+      id,
+      target: definition.target,
+      sourceSelection: definition.sourceSelection,
+      selector: storedSelectionSelector(program, definition)
+    }));
+  const ids = new Set(selections.map(selection => selection.id));
+  const highlights = Object.entries(program.materializationConfigs.highlights ?? {})
+    .filter(([, config]) => targets.includes(config.target) && ids.has(config.selection));
+  return { selections, highlights };
+}
+
+function carriedHighlightStyle(config, markType) {
+  if (config.markType === markType) return { style: config.style, paintSource: config.paintSource };
+  const property = highlightPaintProperty(config.markType);
+  const args = {
+    ...(config.paintSource === "explicit" && config.style[property] !== undefined
+      ? { color: config.style[property] } : {}),
+    ...(config.style.opacity === undefined ? {} : { opacity: config.style.opacity })
+  };
+  const style = requireSelectionPolicy(markType).normalizeHighlightStyle(args);
+  return { style, paintSource: requestedPaintSource(args, markType, style) };
+}
+
+export function restoreTargetSelections(program, { selections, highlights }, operation) {
+  let next = program;
+  const restored = new Set();
+  // Owners first so a component selection can link to its restored owner.
+  const ordered = [...selections].sort((left, right) =>
+    Number(left.sourceSelection !== undefined) - Number(right.sourceSelection !== undefined));
+  for (const { id, target, selector, sourceSelection } of ordered) {
+    const layer = findLayer(next, target);
+    if (layer === undefined || findSelectionPolicy(layer.mark?.type) === undefined) continue;
+    let resolved;
+    try {
+      resolved = resolveMarkSelection(next, target, selector);
+    } catch (error) {
+      throw new Error(
+        `${operation} cannot keep selection "${id}" on "${target}": ${error.message} ` +
+        `Revise it with editMarkSelection or release it with removeMarkSelection({ selection: "${id}" }) before this edit.`,
+        { cause: error }
+      );
+    }
+    next = writeSelectionState(next, id, target, resolved.selector);
+    if (sourceSelection !== undefined && restored.has(sourceSelection)) {
+      next = linkSelectionOwner(next, id, sourceSelection);
+    }
+    restored.add(id);
+  }
+  const targets = new Set();
+  for (const [id, config] of highlights) {
+    if (!restored.has(config.selection)) continue;
+    const layer = findLayer(next, config.target);
+    next = next._withHighlightConfig(id, {
+      ...config,
+      markType: layer.mark.type,
+      ...carriedHighlightStyle(config, layer.mark.type)
+    });
+    targets.add(config.target);
+  }
+  for (const target of targets) {
+    next = rebuildTargetHighlights(next, target);
+    if (categoricalLegendKinds(next, target).length > 0) next = next.rematerializeLegendHighlights();
+  }
+  return next;
+}
+
 export function rematerializeLabelsBeforeHighlights(
   program,
   target,

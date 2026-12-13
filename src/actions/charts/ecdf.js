@@ -1,6 +1,8 @@
 import { positionScaleBindings, withPositionScaleBindings } from "../encodings/position/scope.js";
 import { assertFacadeBindingFrame } from "./frame.js";
 import { previewMarkRemovalFrame } from "../marks/remove.js";
+import { detachOwnerIntent, reattachOwnerIntent } from "../marks/ownerIntent.js";
+import { findSemanticScale } from "../../selectors/scales.js";
 import { validateUserId } from "../../core/identifiers.js";
 import { action } from "../../core/action.js";
 import { resolveConfiguredOwner } from "../../selectors/layers.js";
@@ -63,10 +65,15 @@ function normalizeOutputs(value, id, operation) {
 
 
 
+// A rebuild binds the scales it already owns by id: their definition, including
+// a domain the author revised, is not a decision of the replacement.
 function ecdfPositions(id, as, scales = {}) {
+  const definition = (channel, fallback, defaults) =>
+    scales.retained?.includes(channel) ? { id: scales[channel] } : { id: scales[channel] ?? fallback, ...defaults };
   return {
-    x: { field: as.value, fieldType: "quantitative", scale: { id: scales.x ?? `${id}Value`, zero: false, nice: false } },
-    y: { field: as.probability, fieldType: "quantitative", scale: { id: scales.y ?? `${id}Probability`, domain: [0, 1], zero: true, nice: false } }
+    x: { field: as.value, fieldType: "quantitative", scale: definition("x", `${id}Value`, { zero: false, nice: false }) },
+    y: { field: as.probability, fieldType: "quantitative",
+      scale: definition("y", `${id}Probability`, { domain: [0, 1], zero: true, nice: false }) }
   };
 }
 
@@ -170,8 +177,15 @@ export const editECDFPlot = /* @__PURE__ */ action(
       else revised[key] = args[key];
     }
     const scales = Object.fromEntries(["x", "y"].map(channel => [channel, owner.encoding[channel].scale]));
-    assertFacadeBindingFrame(previewMarkRemovalFrame(this, owner.id), { id: owner.id, data: current.data,
+    const detached = detachOwnerIntent(this, owner.id);
+    assertFacadeBindingFrame(previewMarkRemovalFrame(detached.program, owner.id), { id: owner.id, data: current.data,
       mark: { type: "line" }, coordinate: revised.coordinate, bindings: ecdfPositions(owner.id, revised.as, scales), guides: revised.guides });
-    return withPositionScaleBindings(revised, scales, options => this.removeMark({ target: owner.id }).createECDFPlot(options));
+    const removed = detached.program.removeMark({ target: owner.id });
+    const retained = ["x", "y"].filter(channel => findSemanticScale(removed, scales[channel]) !== undefined);
+    return reattachOwnerIntent(
+      withPositionScaleBindings(revised, { ...scales, retained }, options => removed.createECDFPlot(options)),
+      detached.intent,
+      "editECDFPlot"
+    );
   }
 );

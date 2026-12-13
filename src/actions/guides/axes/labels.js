@@ -173,6 +173,16 @@ function validateAxisLabelMapScale(config, scale, operation = "Axis") {
   }
 }
 
+const SAMPLE_OPTIONS = Object.freeze(["count", "values", "rounding"]);
+
+function sharesTickSample(ticks, config) {
+  if (ticks.scale !== config.scale || ticks.mode !== config.mode) return false;
+  if (config.mode === "count") {
+    return ticks.count === config.count && (ticks.rounding ?? "ceiling") === (config.rounding ?? "ceiling");
+  }
+  return sameOrderedValues(ticks.values, config.values);
+}
+
 function assertTickCompatibility(ticks, config, operation) {
   if (!ticks) return;
   if (ticks.scale !== config.scale || ticks.mode !== config.mode) throw new Error(`${operation} conflicts with axis ticks.`);
@@ -259,7 +269,17 @@ function makeEdit(channel) {
     const id = axisGraphicIds(channel, axisId)[2];
     if (this.graphicSpec.objects[id]?.type !== "text") throw new Error(`${op} requires existing axis labels.`);
     const config = resolveAxisLabelEditConfig(this, channel, args, axisId);
-    assertTickCompatibility(this.guideConfigs.axis?.[axisId]?.ticks, config, op);
+    const ticks = this.guideConfigs.axis?.[axisId]?.ticks;
+    const sample = Object.fromEntries(SAMPLE_OPTIONS.filter(key => Object.hasOwn(args, key)).map(key => [key, args[key]]));
+    if (ticks !== undefined && Object.keys(sample).length > 0 && !sharesTickSample(ticks, config)) {
+      // Ticks and labels share one sample decision: the ticks take the request
+      // first and pass it back, then the remaining label options apply.
+      const target = axisTargetArgs(axisId, channel);
+      const sampled = this[channel === "x" ? "editXAxisTicks" : "editYAxisTicks"]({ ...target, ...sample });
+      const rest = Object.fromEntries(Object.entries(args).filter(([key]) => !SAMPLE_OPTIONS.includes(key)));
+      return Object.keys(rest).some(key => key !== "target") ? sampled[op]({ ...target, ...rest }) : sampled;
+    }
+    assertTickCompatibility(ticks, config, op);
     const resolved = resolveAxisLabels(this, channel, config, axisId);
     let next = this._withGuideConfig(axisId, "labels", { ...config,
       ...(resolved.responsiveResult === undefined ? {} : { responsiveResult: resolved.responsiveResult }) });

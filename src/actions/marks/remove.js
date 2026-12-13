@@ -1,6 +1,6 @@
 import { markGraphicOwner } from "../../materialization/marks/policies.js";
 import { cartesianAxisOwners, axisTargetArgs } from "../../selectors/axes.js";
-import { ownedChildren, ownership } from "../../selectors/markOwners.js";
+import { ownedClosure, ownership } from "../../selectors/markOwners.js";
 import { isSourceOwnedText } from "../../grammar/text.js";
 import { closedAction } from "../../core/action.js";
 import { validateUserId } from "../../core/identifiers.js";
@@ -50,16 +50,6 @@ function resolveOwner(program, requested) {
   throw new Error("removeMark target is ambiguous; provide target.");
 }
 
-function collectClosure(program, root) {
-  const result = [];
-  const visit = id => {
-    for (const child of ownedChildren(program, id)) visit(child);
-    if (!result.includes(id)) result.push(id);
-  };
-  visit(root);
-  return result;
-}
-
 function externalMarkReferences(program, ids) {
   const closure = new Set(ids);
   const references = ids.flatMap(id => collectResourceReferences(program, {
@@ -91,7 +81,7 @@ function externalMarkReferences(program, ids) {
     .map(([, reference]) => reference);
 }
 
-function ownedDerivedData(program, ids) {
+export function ownedDerivedData(program, ids) {
   const candidates = new Set();
   for (const id of ids) {
     const layer = findLayer(program, id);
@@ -220,7 +210,7 @@ function cleanupPositionGuides(program, scales) {
 // Frame-only proposal for native facade replacement. Share ownership and
 // orphan-axis rules with removeMark; no state, graphics, or children are made.
 export function previewMarkRemovalFrame(program, root) {
-  const ids = collectClosure(program, root);
+  const ids = ownedClosure(program, root);
   const scales = usedPositionScales(program, ids);
   const axis = { ...program.semanticSpec.guides.axis };
   const configs = { ...program.guideConfigs.axis };
@@ -241,7 +231,7 @@ export const removeMark = /* @__PURE__ */ closedAction(
   { op: "removeMark", description: "Remove one stable mark owner and owned state." }, OPTIONS,
   function (args = {}) {
     const owner = resolveOwner(this, args.target);
-    const ids = collectClosure(this, owner.id);
+    const ids = ownedClosure(this, owner.id);
     const external = externalMarkReferences(this, ids);
     if (external.length > 0) {
       throw new Error(

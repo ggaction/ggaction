@@ -23,17 +23,17 @@ import {
 const OPTIONS = Object.freeze([
   "target", "position", "line", "ticks", "labels", "ticksAndLabels", "title", "offset", "underlay"
 ]);
-const LINE_OPTIONS = Object.freeze(["color", "lineWidth"]);
-const TICK_OPTIONS = Object.freeze([
+export const LINE_OPTIONS = Object.freeze(["color", "lineWidth"]);
+export const TICK_OPTIONS = Object.freeze([
   "count", "values", "rounding", "length", "color", "lineWidth", "alongOffset", "strokeDash", "strokeDashMap"
 ]);
-const LABEL_OPTIONS = Object.freeze([
+export const LABEL_OPTIONS = Object.freeze([
   "count", "values", "rounding", "offset", "format", "color", "fontSize",
   "fontFamily", "fontWeight", "rotation", "maxWidth", "wrap",
   "lineHeight", "overlap", "alongOffset", "labelMap", "flush", "flushThreshold", "colorMap", "align", "responsive"
 ]);
 const GROUP_OPTIONS = Object.freeze(["count", "values", "rounding", "ticks", "labels"]);
-const TITLE_OPTIONS = Object.freeze([
+export const TITLE_OPTIONS = Object.freeze([
   "text", "at", "offset", "rotation", "color", "fontSize",
   "fontFamily", "fontWeight", "alongOffset", "align", "baseline", "overlap"
 ]);

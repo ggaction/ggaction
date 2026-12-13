@@ -13,6 +13,7 @@ import {
   validateOptionObject
 } from "../../core/validation.js";
 import { retainStatisticalDependents, restoreStatisticalDependents } from "../marks/dependentReferences.js";
+import { detachOwnerIntent, reattachOwnerIntent } from "../marks/ownerIntent.js";
 import { findDataset } from "../../selectors/datasets.js";
 import { findSemanticScale } from "../../selectors/scales.js";
 import {
@@ -531,14 +532,17 @@ export const editEndpointPlot = /* @__PURE__ */ action(
     const category = normalizeCategory(revised.category, operation);
     const value = current.kind === "dumbbell" ? normalizeValue(revised.end, operation, "end") : normalizeValue(revised.value, operation, "value");
     if (current.kind === "dumbbell") value.scale = normalizeValue(revised.start, operation, "start").scale ?? value.scale;
-    assertEndpointFrame(previewMarkRemovalFrame(this, owner.id), { id: owner.id, source: revised.data,
+    const retained = retainStatisticalDependents(this, owner.id);
+    const detached = detachOwnerIntent(
+      reviseRoleGuideSamples(retained.program, owner, current, revised, changes), owner.id);
+    // The frame is checked as the replacement will meet it: without the state
+    // that steps aside for the rebuild.
+    assertEndpointFrame(previewMarkRemovalFrame(detached.program, owner.id), { id: owner.id, source: revised.data,
       category, value, summary: normalizeSummary(revised.summary, operation), orientation: normalizeOrientation(revised.orientation, operation),
       coordinate: revised.coordinate, guides: revised.guides, role: current.kind === "dumbbell" ? "end" : "value" });
-    const retained = retainStatisticalDependents(this, owner.id);
-    let next = reviseRoleGuideSamples(retained.program, owner, current, revised, changes);
-    next = next.removeMark({ target: owner.id });
+    let next = detached.program.removeMark({ target: owner.id });
     next = reviseRequestedScales(next, owner.id, revised, changes);
-    const rebuilt = next[KIND_METHOD[current.kind]](revised);
+    const rebuilt = reattachOwnerIntent(next[KIND_METHOD[current.kind]](revised), detached.intent, operation);
     return restoreStatisticalDependents(rebuilt, retained.references, { ...axes, fallbackSource: owner.id });
   }
 );

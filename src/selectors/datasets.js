@@ -5,16 +5,35 @@ export function findDataset(program, id) {
 }
 
 
-// A summarized dot displays one row per category. Source fields and row
-// counts still describe observations, while its output field describes dots.
+function hasColumn(dataset, field) {
+  const schema = dataset.schema;
+  if (schema?.completeness === "known" && Array.isArray(schema.fields)) {
+    return schema.fields.some(candidate => candidate.name === field);
+  }
+  return dataset.values?.some(row => row !== null && typeof row === "object" && Object.hasOwn(row, field)) ?? false;
+}
+
+// A mark may display a derived view of its observations: a final-item filter,
+// or the one-row-per-category summary a chart facade owns. A rule that ranks
+// by an observation field, or counts observations, keeps reading the nearest
+// input that still carries them; a rule that names a displayed field ranks the
+// displayed rows. Callers limit the result to the categories the mark shows.
 export function categoryOrderDataset(program, layer, dataset, order) {
-  const owner = program.markConfigs[layer.id]?.endpointPlot;
-  if (owner?.kind !== "dot" || !owner.summary || owner.data !== dataset.id) return dataset;
-  const summary = dataset.transform?.[0];
-  if (summary?.type !== "summary") return dataset;
-  const field = order.by?.field;
-  if (order.by !== "count" && (!field || summary.aggregates.some(a => a.as === field))) return dataset;
-  return resolveDatasetReference(program, dataset.source);
+  if (order.by === undefined || order.by === "category") return dataset;
+  const field = order.by === "count" ? undefined : order.by.field;
+  const ownedSummary = program.markConfigs[layer.id]?.endpointPlot?.summary
+    ? program.markConfigs[layer.id].endpointPlot.data : undefined;
+  let current = dataset;
+  while (current.source !== undefined) {
+    const type = current.transform?.[0]?.type;
+    const observations = field === undefined
+      ? type !== "markFilter" && current.id !== ownedSummary
+      : hasColumn(current, field);
+    if (observations) break;
+    if (type !== "markFilter" && type !== "summary") break;
+    current = resolveDatasetReference(program, current.source);
+  }
+  return current;
 }
 
 function currentOwnerMatches(program, id) {

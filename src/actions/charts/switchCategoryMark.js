@@ -4,14 +4,12 @@ import { supportsEndpointSummary } from "./endpoints.js";
 import { findDataset } from "../../selectors/datasets.js";
 import { resolveEligibleLayer } from "../../selectors/layers.js";
 import { findSemanticScale } from "../../selectors/scales.js";
+import { cartesianAxisOwners } from "../../selectors/axes.js";
+import { detachOwnerIntent, reattachOwnerIntent } from "../marks/ownerIntent.js";
 
 const OPTIONS = Object.freeze(["target", "to", "fill", "radius"]);
 
 function switchPlan(program, target, to) {
-  const { layers, guides } = program.semanticSpec;
-  if (layers.length !== 1 || Object.keys(guides).length) {
-    throw new Error("switchCategoryMark requires one guide-free layer.");
-  }
   const layer = resolveEligibleLayer(program, {
     target, label: "switchCategoryMark",
     predicate: candidate => candidate.mark.type === (to === "point" ? "bar" : "point")
@@ -47,6 +45,17 @@ function switchPlan(program, target, to) {
   throw new Error("switchCategoryMark requires aggregate bars or one row per group from createSummaryData.");
 }
 
+// The replacement recreates exactly the guides the mark displays now; their
+// appearance returns with the rest of the authored state.
+function displayedGuides(program, layer) {
+  const axes = Object.fromEntries(["x", "y"].map(channel => [channel,
+    cartesianAxisOwners(program).some(owner => owner.channel === channel && owner.config !== undefined &&
+      owner.scale === layer.encoding[channel].scale) ? {} : false]));
+  const grid = Object.fromEntries([["horizontal", "y"], ["vertical", "x"]].map(([direction, channel]) => [direction,
+    program.guideConfigs.grid?.[direction]?.scale === layer.encoding[channel].scale ? {} : false]));
+  return [...Object.values(axes), ...Object.values(grid)].every(value => value === false) ? false : { axes, grid };
+}
+
 export const switchCategoryMark = /* @__PURE__ */ closedAction(
   { op: "switchCategoryMark", description: "Switch a grouped summary between bars and points." }, OPTIONS,
   function ({ target, to, fill, radius } = {}) {
@@ -55,12 +64,18 @@ export const switchCategoryMark = /* @__PURE__ */ closedAction(
       if (to !== "point") throw new Error("switchCategoryMark radius applies only to points.");
       validatePositiveFinite(radius, "switchCategoryMark radius");
     }
-    const { layer, data, field, aggregate } = switchPlan(this, target, to);
+    const current = resolveEligibleLayer(this, {
+      target, label: "switchCategoryMark",
+      predicate: candidate => candidate.mark.type === (to === "point" ? "bar" : "point")
+    });
+    // The plan reads the mark without its final-item filter and borrowers.
+    const detached = detachOwnerIntent(this, current.id);
+    const { layer, data, field, aggregate } = switchPlan(detached.program, current.id, to);
     const { x, y } = layer.encoding;
-    const base = { id: layer.id, data, coordinate: layer.coordinate, guides: false };
+    const base = { id: layer.id, data, coordinate: layer.coordinate, guides: displayedGuides(this, current) };
     const category = { field: x.field, fieldType: "nominal", scale: { id: x.scale } };
     const value = { field, scale: { id: y.scale } };
-    const next = this.removeMark({ target: layer.id })
+    const next = detached.program.removeMark({ target: layer.id })
       .editScale({ id: x.scale, type: to === "bar" ? "band" : "point" })
       .editScale({ id: y.scale, nice: to === "bar" });
     const style = fill === undefined ? {} : { fill };
@@ -74,7 +89,8 @@ export const switchCategoryMark = /* @__PURE__ */ closedAction(
         ? next.createScatterPlot({ ...base, x: category, y: value, point })
         : next.createDotPlot({ ...base, category, value, orientation: "vertical", summary: aggregate, point });
     }
-    return x.categoryOrder === undefined ? changed
-      : changed.orderCategories({ target: layer.id, channel: "x", ...x.categoryOrder });
+    return reattachOwnerIntent(changed, detached.intent, "switchCategoryMark", {
+      revised: [...(fill === undefined ? [] : ["fill"]), ...(radius === undefined ? [] : ["radius"])]
+    });
   }
 );

@@ -115,5 +115,8 @@ export function resolveConsumerCategoryOrder(program, consumer) {
     return Object.freeze(authored.filter(value => visible.has(value)));
   }
   const source = categoryOrderDataset(program, consumer.layer, dataset, order);
-  return resolveCategoryOrder(source.values, consumer.encoding.field, order);
+  const authored = resolveCategoryOrder(source.values, consumer.encoding.field, order);
+  if (source === dataset) return authored;
+  const visible = new Set(readNominalField(dataset.values, consumer.encoding.field));
+  return Object.freeze(authored.filter(value => visible.has(value)));
 }

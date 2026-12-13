@@ -31,6 +31,17 @@ export function ownedChildren(program, id) {
   ).filter(child => child !== undefined && child !== id && findLayer(program, child) !== undefined);
 }
 
+// Children first, then the owner: the order removal and replacement both need.
+export function ownedClosure(program, root) {
+  const result = [];
+  const visit = id => {
+    for (const child of ownedChildren(program, id)) visit(child);
+    if (!result.includes(id)) result.push(id);
+  };
+  visit(root);
+  return result;
+}
+
 export function ownership(program) {
   const ownerByChild = new Map();
   for (const layer of program.semanticSpec.layers) {

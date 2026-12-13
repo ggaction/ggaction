@@ -10,6 +10,7 @@ import { findLayer } from "../../selectors/layers.js";
 import { findSemanticScale } from "../../selectors/scales.js";
 import { resolveColorScaleDefinition } from "../scales/definitions.js";
 import { retainStatisticalDependents, restoreStatisticalDependents } from "../marks/dependentReferences.js";
+import { detachOwnerIntent, reattachOwnerIntent } from "../marks/ownerIntent.js";
 import { resolveViolinRoles } from "../violinPlots/create.js";
 import {
   applyFacadeGuides,
@@ -463,15 +464,19 @@ export const editRaincloudPlot = /* @__PURE__ */ action(
     };
     const axes = { fromAxis: current.orientation === "vertical" ? "y" : "x",
       toAxis: candidateArgs.orientation === "vertical" ? "y" : "x" };
-    const frameView = previewMarkRemovalFrame(this, ownerId);
-    assertRaincloudFrame(frameView, normalizeCreate(frameView, candidateArgs, operation));
     const retained = retainStatisticalDependents(this, ownerId);
-    const withoutCurrent = retained.program.removeMark({ target: ownerId });
+    const detached = detachOwnerIntent(retained.program, ownerId);
+    const frameView = previewMarkRemovalFrame(detached.program, ownerId);
+    assertRaincloudFrame(frameView, normalizeCreate(frameView, candidateArgs, operation));
+    const withoutCurrent = detached.program.removeMark({ target: ownerId });
     const revised = normalizeCreate(withoutCurrent, candidateArgs, operation);
-    const rebuilt = buildRaincloud(alignExistingRoleScales(withoutCurrent, revised), {
+    const rebuilt = reattachOwnerIntent(buildRaincloud(alignExistingRoleScales(withoutCurrent, revised), {
       ...revised,
       ...(!Object.hasOwn(args, "data") && current.sourceFilter !== undefined
         ? { sourceFilter: current.sourceFilter } : {})
+    }), detached.intent, operation, {
+      // Component and color patches carry appearance of their own.
+      revised: ["color", "density", "summary", "points"].some(key => Object.hasOwn(args, key)) ? "appearance" : []
     });
     return restoreStatisticalDependents(rebuilt, retained.references, {
       ...axes, fallbackSource: raincloudOwner(rebuilt, current.id)

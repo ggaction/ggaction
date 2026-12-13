@@ -52,6 +52,26 @@ Cartesian point/line/area/tick/Rule style objects that forward ordinary mark app
   ordinary-resource hierarchy, remove lifecycle, Canvas/scale replay and immutable failure.
 - Evidence: `test/unit/actions/charts/ecdf-facade.test.js`, `test/contracts/ecdf-types.test.js`.
 
+## Authored state through owner rebuilds
+
+Owner를 지우고 수정된 옵션으로 다시 만드는 편집기(`editEndpointPlot`, `editECDFPlot`, `editRaincloudPlot`,
+`switchCategoryMark`)는 생성 이후에 선언된 결정을 새 owner에게 그대로 넘긴다. 앞선 호출을 다시 쓰지 않고 뒤에
+붙이는 편집만으로 차트를 고칠 수 있게 하는 규칙이며, `src/actions/marks/ownerIntent.js`가 한 곳에서 소유한다.
+
+- 이월 대상: 범주 순서(`orderCategories`), mark의 상수 모양, 축·격자·범례의 모양과 직접 쓴 제목, 삭제해 둔 축
+  구성요소, mark에 붙은 라벨(내용·선택·배치·모양), 선택과 강조, final-item filter(`filterMarks`).
+- Scale 기준: 축·격자 결정은 표시하는 scale을 따라간다. 방향을 바꿔 scale이 다른 축으로 가면 색·선 굵기·제목 같은
+  결정은 함께 가고, 한쪽 변에만 뜻이 있는 배치(offset, rotation, 정렬)는 새 변의 기본값을 쓴다.
+- Scale 정의: 재구성 뒤에도 남는 position scale은 id로만 다시 묶는다. 작성자가 고친 domain 등은 유지된다.
+- 빌려 쓰는 layer: owner의 position scale을 상수로만 쓰거나(literal reference line) owner의 파생 표를 읽는 독립
+  layer는 재구성 동안 물러났다가 같은 scale에 다시 묶인다. 방향이 바뀌면 그 scale을 따라 축을 옮긴다.
+- 요청 우선: 편집이 직접 정하는 모양(`switchCategoryMark`의 fill·radius, Raincloud의 color·component patch)은
+  이월된 값보다 우선한다.
+- 지킬 수 없는 결정: 수정된 plot이 더는 표현할 수 없는 결정(예: 사라진 field를 고르는 강조)은 조용히 버리지 않는다.
+  편집 전체를 거부하고, 그 결정을 고치거나 해제하는 action 이름을 오류에 싣는다. 입력 program은 불변이다.
+- 해제한 결정(`removeCategoryOrder`, `removeMarkFilter` 등)은 이후 편집에서 되살아나지 않는다.
+- Evidence: `test/unit/actions/charts/authored-state-through-rebuilds.test.js`.
+
 ## `editECDFPlot`
 
 Field preflight for plot editors uses the owning source dataset (or explicit replacement `data`), including composed children. Ordinary encoding field checks continue to use the mark-bound dataset.
@@ -64,6 +84,7 @@ owned ID, reuses stored appearance/color/labels/guides, and rejects the entire e
 state when the revised source or statistical roles are invalid.
 An axis removed after construction remains absent through a role edit; rebuilding
 the facade does not restore that axis from its original constructor options.
+Decisions authored after construction follow "Authored state through owner rebuilds".
 
 ### Formal values — `editECDFPlot`
 
@@ -156,6 +177,7 @@ connector?, labels?, guides? })`는 start/end Point와 connector를 하나의 qu
 새 domain에서 다시 추론한다. 글꼴, 회전, tick/line 스타일은 그대로 유지한다.
 별도로 추가한 statistical reference는 source endpoint 역할, 스타일, label을 보존하며 원자료에서 다시 계산한다.
 방향을 바꾸면 측정 축을 따라가고 새 구성요소보다 위에 다시 그려진다.
+생성 이후 선언한 순서·모양·가이드·라벨·선택·filter는 "Authored state through owner rebuilds"를 따른다.
 
 ### Formal values — `editEndpointPlot`
 

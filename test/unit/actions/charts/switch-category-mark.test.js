@@ -117,14 +117,19 @@ test("rejects unsupported layers and invalid styles atomically", () => {
     [b, { to: "point", radius: Number.POSITIVE_INFINITY }],
     [b, { to: "point", radius: -1 }],
     [b, { to: "point", fill: 12 }],
-    [b, { to: "line" }],
-    [multi, { to: "point", target: "teams" }],
-    [guided, { to: "point" }]
+    [b, { to: "line" }]
   ]) {
     const before = JSON.stringify([source.semanticSpec, source.graphicSpec, source.resolvedScales, source.trace]);
     assert.throws(() => source.switchCategoryMark(options));
     assert.equal(JSON.stringify([source.semanticSpec, source.graphicSpec, source.resolvedScales, source.trace]), before);
   }
+  // Other layers and existing guides stay in place around the switched mark.
+  const beside = multi.switchCategoryMark({ to: "point", target: "teams" });
+  assert.deepEqual(beside.semanticSpec.layers.map(layer => [layer.id, layer.mark.type]).sort(),
+    [["other", "point"], ["teams", "point"]]);
+  const withAxes = guided.switchCategoryMark({ to: "point" });
+  assert.deepEqual(Object.keys(withAxes.semanticSpec.guides.axis).sort(), ["x", "y"]);
+  assert.equal(withAxes.graphicSpec.objects.teams.type, "circle");
 });
 
 test("aggregate bars keep observation-based order across a filter edit and release only the owned summary", () => {

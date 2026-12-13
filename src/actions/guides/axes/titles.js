@@ -98,7 +98,7 @@ function validateConfig(channel, config) {
   validateAxisTextStyle(config, "Axis title");
 }
 
-export function inferAxisTitleText(program, channel, scaleId) {
+export function inferAxisTitleText(program, channel, scaleId, displayed) {
   const titles = new Set();
   const primaryTitles = new Set();
   for (const layer of positionGuideLayers(program, [channel])) {
@@ -171,6 +171,9 @@ export function inferAxisTitleText(program, channel, scaleId) {
           layer.encoding[channel].title!==compositionChannel(program,layer.encoding[channel],layer.data)?.field))
       return [...new Set(meanings.map(meaning=>meaning.field))].join(' / ');
   }
+  // Constant-only consumers (a literal reference line) name no field. The axis
+  // keeps the title it already displays until a field-bearing consumer returns.
+  if (titles.size === 0 && displayed !== undefined) return displayed;
   if (titles.size !== 1) throw new Error(`Axis title text cannot be inferred for scale "${scaleId}".`);
   return [...titles][0];
 }
@@ -254,7 +257,7 @@ function makeEdit(channel) {
     const resolvedTitle = explicitText
       ? validateText(text)
       : config.inferredText === true
-        ? inferAxisTitleText(this, channel, config.scale)
+        ? inferAxisTitleText(this, channel, config.scale, this.semanticSpec.guides.axis?.[axisId]?.title)
         : this.semanticSpec.guides.axis?.[axisId]?.title;
     if (resolvedTitle !== this.semanticSpec.guides.axis?.[axisId]?.title) {
       next = next.editSemantic({
