@@ -2452,6 +2452,24 @@
       }
     },
     {
+      "name": "removeRegression",
+      "layer": "user-facing",
+      "domain": "statistics",
+      "status": "implemented",
+      "lifecycle": "Mutable resource",
+      "update": "Removes a regression's line, band, fitted data, own color scale, recipe and source binding while its points and their guides stay",
+      "audit": "Complete",
+      "coverage": {
+        "contract": "complete",
+        "effects": "complete",
+        "tests": "complete"
+      },
+      "contract": {
+        "file": "agent_docs/contract/current/STATISTICS.md",
+        "anchor": "removeregression"
+      }
+    },
+    {
       "name": "createErrorBar",
       "layer": "user-facing",
       "domain": "statistics",

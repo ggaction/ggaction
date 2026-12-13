@@ -217,6 +217,16 @@
     "rendering": "authoring-only"
   },
   {
+    "id": "regression-follows-points",
+    "file": "api/regression.md",
+    "contains": "const visits = Array.from",
+    "mode": "complete",
+    "environment": "node-esm",
+    "result": "withoutTrend",
+    "prerequisites": "Standalone ES module with ggaction installed; all observations are declared in the sample.",
+    "rendering": "authoring-only"
+  },
+  {
     "id": "calendar-day-completion",
     "file": "api/data/missing-data.md",
     "contains": "const dayRange = {",

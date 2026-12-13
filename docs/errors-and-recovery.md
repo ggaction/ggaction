@@ -96,6 +96,8 @@ Revising or redrawing a plot with `editPlot` and `switchMark`:
 | `mark-filter-not-kept` | A filter set with `filterMarks` cannot be applied to the revised plot, for example because it tests a field the new marks do not keep | `removeMarkFilter({ target })` (in `use`), then the call again |
 | `selection-not-kept` | A selection made with `selectMarks` no longer matches marks of the revised plot | `removeMarkSelection({ selection })` (in `use`) or `editMarkSelection`, then the call again |
 | `statistic-not-kept` | Settings stated on the plot's statistic, such as a bandwidth, do not fit the revised plot | The call without them, then `editPlot` (in `use`) to state them again |
+| `regression-not-kept` | A regression was fitted to the plot's points, and the revised plot is not a point mark with two quantitative positions, such as a line or bar plot or a scatter with a category on x. Also raised by `encodeX`, `encodeY`, and `removeEncoding` on such points | `removeRegression({ target })` (in `use`) with the id of the points in `target`, then the call again |
+| `regression-group-not-kept` | A regression that takes its grouping from its points cannot be fitted to their new series: a group has too few rows, or color and shape name different fields (`candidates` lists them) | `editRegression({ target, groupBy: false })` (in `use`) or a `groupBy` field, then the call again |
 
 Encodings, selections, and axes:
 

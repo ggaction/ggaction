@@ -525,6 +525,11 @@ export function buildActionRelationshipPrograms() {
       .createBarPlot({ id: "bars", x: "x", y: "y", guides: false })
       .createOverlay({ id: "trend", source: "bars" })
       .editOverlay({ target: "trend", missing: "connect" }),
+    chart().createCanvas({ width: 400, height: 300, margin: 40 })
+      .createData({ values: [{ x: 1, y: 2 }, { x: 2, y: 4 }, { x: 3, y: 5 }, { x: 4, y: 9 }] })
+      .createScatterPlot({ id: "points", x: "x", y: "y", guides: false })
+      .createRegression()
+      .removeRegression({ target: "points" }),
     ...[false, true].map(band => chart()
       .createCanvas({ width: 400, height: 300, margin: 40 })
       .createData({ values: [{ x: 1, y: 2 }, { x: 2, y: 4 }] })
