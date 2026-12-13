@@ -24,7 +24,7 @@ import { liftMeasure, retainFacadeAxisPresence } from "./shared.js";
 import { mergeOptions, plotRecord, plotSource, withPlotRecord } from "./plotRecord.js";
 import {
   PLOT_KINDS, isDiscrete, plotKindNames, plotKindOfAction, plotKindOfMark, readLayerRoles, resolvePlotKind,
-  roleChannels, roleOption, splitOptions, SERIES_OPTIONS, drawsSeries, seriesField, spellRoles,
+  roleChannels, roleOption, splitOptions, SERIES_OPTIONS, drawsSeries, seriesField, shownGuides, spellRoles,
   sharedRoles,
   SHARED_WORDS
 } from "./plotKinds.js";
@@ -94,8 +94,6 @@ function fieldContext(program, layer, source) {
   const sample = field => rows.find(row => row !== null && typeof row === "object" && row[field] != null)?.[field];
   return {
     hasField: field => rows.length === 0 || rows.some(row => row !== null && typeof row === "object" && Object.hasOwn(row, field)),
-    levels: field => new Set(rows.filter(row => row !== null && typeof row === "object" && row[field] != null)
-      .map(row => row[field])).size,
     fieldType(field) {
       for (const encoding of Object.values(layer?.encoding ?? {})) {
         if (encoding?.field === field && typeof encoding.fieldType === "string") return encoding.fieldType;
@@ -280,7 +278,9 @@ function carriedGuides(program, owner, guides, from, to) {
   const present = retainFacadeAxisPresence(program, owner, guides).axes;
   const axes = { ...guides?.axes };
   for (const channel of ["x", "y"]) if (present[channel] === false) axes[channel] = false;
-  if (Object.keys(axes).length === 0) return guides === undefined ? {} : { guides };
+  // A kind that draws guides only when asked draws none unasked: stating
+  // the absent axes would ask it for the others.
+  if (Object.keys(axes).length === 0 || shownGuides(to, guides) === false) return guides === undefined ? {} : { guides };
   return { guides: { ...guides, axes } };
 }
 
@@ -737,18 +737,15 @@ export const switchMark = /* @__PURE__ */ action(
     }
     assertRoles(kind, roles, owner, operation, kind, this, current.source, current.context);
     const apart = plain ? undefined : seriesField(kind, roles);
-    if (roles.series !== undefined && !drawsSeries(kind, current.context.levels(roles.series.field))) {
-      const limit = definition.seriesLevels;
+    if (roles.series !== undefined && !drawsSeries(kind)) {
       throw annotateError(new Error(
         `switchMark cannot keep the series "${roles.series.field}" of "${owner.id}": ` +
-        (definition.split === undefined ? `a ${kind} plot draws one mark per category and has no series.`
-          : `a ${kind} plot separates its marks by a field of exactly ${limit} values and "${roles.series.field}" has ` +
-            `${current.context.levels(roles.series.field)}.`) +
+        `a ${kind} plot draws one mark per category and has no series.` +
         ` Hand the plot over without it: switchMark({ to: "${kind}", color: false }).`
       ), { code: "incompatible-resource", reason: "series-not-kept", use: "switchMark", target: owner.id,
         field: roles.series.field });
     }
-    const options = { ...spellRoles(kind, roles, { series: apart !== undefined && drawsSeries(kind, current.context.levels(apart)) }), ...given,
+    const options = { ...spellRoles(kind, roles, { series: apart !== undefined && drawsSeries(kind) }), ...given,
       ...(current.options.coordinate === undefined || definition.polar === true || PLOT_KINDS[current.kind].polar === true
         ? {} : { coordinate: current.options.coordinate }),
       ...(current.options.guides === undefined ? {} : { guides: current.options.guides }) };
@@ -768,7 +765,7 @@ export const switchMark = /* @__PURE__ */ action(
       roles: { ...mergeRoles(roles, { ...definition.read(options, current.context), series: undefined }),
         ...(orientation === undefined ? {} : { orientation }) },
       made: { ...spellRoles(current.kind, current.roles, { series: seriesField(current.kind, current.roles) !== undefined &&
-          drawsSeries(current.kind, current.context.levels(seriesField(current.kind, current.roles))) }),
+          drawsSeries(current.kind) }),
         ...(current.options.coordinate === undefined ? {} : { coordinate: current.options.coordinate }),
         ...(current.options.guides === undefined ? {} : { guides: current.options.guides }) } });
   })
@@ -828,6 +825,42 @@ function splitRoute(channel) {
   };
 }
 
+// Removing the encoding that names the series of such a plot is the inverse
+// request: the plot is drawn again without its series, as
+// `editPlot({ color: undefined })` draws it, and so returns to one mark per
+// category rather than keeping marks that nothing tells apart any more. It
+// holds for every kind whose series is spelled by that channel alone and
+// whose marks summarize the rows: the series was a split when the plot drawn
+// without it has marks that do not carry the field, the exact inverse of the
+// split above. Marks that read the rows themselves (a filtered or partly
+// hidden scatter) keep the field without the series, and their encoding is
+// removed as any other. A kind that also groups by the field (density, ECDF)
+// keeps its groups, as it keeps them on any other removal.
+function unsplitRoute(program, args, operation) {
+  if (typeof args.channel !== "string" || typeof program.editPlot !== "function") return undefined;
+  if (args.target !== undefined && typeof args.target !== "string") return undefined;
+  const owners = ownership(program);
+  const layer = args.target !== undefined ? findLayer(program, args.target)
+    : selectImplicitLayer(program, program.semanticSpec.layers.filter(candidate => isPlot(program, candidate, owners)),
+      rootOf(owners, program.context.currentMark));
+  const record = layer === undefined ? undefined : plotRecord(program, layer.id);
+  const kind = record === undefined ? undefined : plotKindOfAction(record.action);
+  const field = layer?.encoding?.[args.channel]?.field;
+  if (kind === undefined || typeof field !== "string") return undefined;
+  const split = splitOptions(kind, field);
+  if (split === undefined || Object.keys(split).length !== 1 || !Object.hasOwn(split, args.channel)) return undefined;
+  const source = plotSource(program, layer.id, record);
+  if (source === undefined || source === layer.data) return undefined;
+  if (record.reencoded === true || seriesField(kind, currentPlot(program, layer, operation).roles) !== field) return undefined;
+  let unsplit;
+  try {
+    unsplit = program.editPlot({ target: layer.id, [args.channel]: undefined });
+  } catch {
+    return undefined;
+  }
+  return columnOf(unsplit, findLayer(unsplit, layer.id)?.data, field) === false ? unsplit : undefined;
+}
+
 // A plot created with a series has the legend that explains it, and so does a
 // plot the series is appended to: the legend of a field encoding follows it,
 // by the plot's own guide options, when the plot shows legends. That is, when
@@ -841,13 +874,13 @@ function legendFollows(channel) {
     if (source.actionStack.length !== 0 || typeof args.field !== "string") return result;
     const id = typeof args.target === "string" ? args.target : result.context.currentMark;
     const record = typeof id === "string" ? plotRecord(result, id) : undefined;
-    const guides = record?.options.guides;
+    const kind = record === undefined ? undefined : plotKindOfAction(record.action);
+    const guides = record === undefined ? undefined : shownGuides(kind, record.options.guides);
     if (record === undefined || guides === false || guides?.legend === false) return result;
     const asked = guides?.legend?.channels;
     if (Array.isArray(asked) && !asked.includes(channel)) return result;
-    // A kind without a series (a box, a gradient) is created without a legend
+    // A kind without a series (a gradient) is created without a legend
     // whatever colours it: its marks are named by the axis they stand on.
-    const kind = plotKindOfAction(record.action);
     if (kind !== undefined && splitOptions(kind, args.field) === undefined) return result;
     const before = findLayer(source, id);
     const after = findLayer(result, id);
@@ -867,5 +900,6 @@ function legendFollows(channel) {
 
 export function registerPlotEncodingRules() {
   for (const channel of SPLITTING_CHANNELS) registerActionRoute(CHANNEL_METHODS[channel], splitRoute(channel));
+  registerActionRoute("removeEncoding", unsplitRoute);
   for (const channel of LEGEND_ENCODINGS) registerActionResultPolicy(CHANNEL_METHODS[channel], legendFollows(channel));
 }

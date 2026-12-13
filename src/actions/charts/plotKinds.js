@@ -199,9 +199,13 @@ export const PLOT_KINDS = Object.freeze({
     write: roles => ({ field: roles.value.field, ...grouped(roles) }), split: BY_GROUP_AND_COLOR },
   ecdf: { action: "createECDFPlot", spelling: "field", needs: FIELD, axes: "field", read: readField,
     write: roles => ({ field: roles.value.field, ...grouped(roles) }), split: BY_GROUP_AND_COLOR },
-  box: { action: "createBoxPlot", spelling: "positions", needs: CATEGORY, aggregates: "ignored", read: readPositions, write: writeTypedPositions },
+  // A box or violin plot coloured by a second field stands one distribution
+  // per category and series side by side in the band (grouped boxes); its
+  // create action draws guides only when asked for them (box).
+  box: { action: "createBoxPlot", spelling: "positions", needs: CATEGORY, aggregates: "ignored", read: readPositions,
+    write: writeTypedPositions, split: BY_COLOR, guidesWhenAsked: true },
   violin: { action: "createViolinPlot", spelling: "positions", needs: CATEGORY, aggregates: "ignored", read: readPositions,
-    write: writeTypedPositions, split: field => ({ split: { field }, color: field }), seriesLevels: 2 },
+    write: writeTypedPositions, split: BY_COLOR },
   gradient: { action: "createGradientPlot", spelling: "positions", needs: CATEGORY, aggregates: "ignored", read: readPositions,
     write: writeTypedPositions },
   strip: { action: "createStripPlot", spelling: "positions", needs: CATEGORY, aggregates: "ignored", read: readPositions,
@@ -283,12 +287,20 @@ export function seriesField(kind, roles) {
     (PLOT_KINDS[kind].spelling === "field" && isDiscrete(roles.along) ? roles.along.field : undefined);
 }
 
-/** Whether `kind` can draw one mark per value of `field` (`levels` distinct values). */
-export function drawsSeries(kind, levels) {
+/** Whether `kind` can draw one mark per value of a series field. */
+export function drawsSeries(kind) {
   const definition = PLOT_KINDS[kind];
   // A kind that needs a second category places the series itself.
   if (definition.needs.series === true) return true;
-  return definition.split !== undefined && (definition.seriesLevels === undefined || levels === definition.seriesLevels);
+  return definition.split !== undefined;
+}
+
+/**
+ * The guide options a plot shows: those it was created with, and for a kind
+ * whose create action draws guides only when asked, none when it was not asked.
+ */
+export function shownGuides(kind, guides) {
+  return guides === undefined && PLOT_KINDS[kind]?.guidesWhenAsked === true ? false : guides;
 }
 
 /** The request that makes `kind` draw these roles, its series included. */

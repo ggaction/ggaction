@@ -294,6 +294,7 @@ export type {
   BaselineDensityPlacement,
   CategoryDensityPlacement,
   DensityPlacementSide,
+  DensityPlacementSeries,
   DensityPlacementSplit,
   DensityPlacementWidth,
   DensityWidthResolution,

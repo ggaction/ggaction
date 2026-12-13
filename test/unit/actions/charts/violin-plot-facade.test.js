@@ -163,9 +163,9 @@ test("preflights invalid positional, split, color, and appearance contracts atom
     () => before.createViolinPlot({
       x: "category",
       y: "value",
-      color: { field: "split" }
+      color: { field: "missing" }
     }),
-    /color must encode its category or split field/
+    /does not contain field "missing"/
   );
   assert.throws(
     () => before.createViolinPlot({

@@ -72,7 +72,7 @@ test("the look of the chart's grid lines stays with the lines the new plot draws
 
 test("a series is handed to every kind that can draw one, by that kind's own options", () => {
   const plot = bars({ color: "segment" });
-  for (const to of ["line", "area", "point", "dot", "lollipop", "strip", "beeswarm", "violin", "histogram", "density", "ecdf"]) {
+  for (const to of ["line", "area", "point", "dot", "lollipop", "strip", "beeswarm", "box", "violin", "histogram", "density", "ecdf"]) {
     const switched = plot.switchMark({ to });
     assert.equal(layer(switched).encoding.color?.field, "segment", to);
     assert.equal(legends(switched)[0]?.field, "segment", to);
@@ -83,7 +83,7 @@ test("a series is handed to every kind that can draw one, by that kind's own opt
 
 test("a kind that cannot draw the series refuses by name and takes the plot without it when told to", () => {
   const plot = bars({ color: "segment" });
-  for (const to of ["box", "gradient", "raincloud", "pie", "rose", "radialBar"]) {
+  for (const to of ["gradient", "raincloud", "pie", "rose", "radialBar"]) {
     const refused = details(() => plot.switchMark({ to }));
     assert.equal(refused.reason, "series-not-kept", to);
     assert.equal(refused.use, "switchMark", to);
@@ -92,14 +92,16 @@ test("a kind that cannot draw the series refuses by name and takes the plot with
     const plain = plot.switchMark({ to, color: false });
     assert.deepEqual(legends(plain).filter(legend => legend.field === "segment"), [], to);
   }
-  // A violin separates by a field of exactly two values.
-  const three = details(() => bars({ color: "tier" }).switchMark({ to: "violin" }));
-  assert.equal(three.reason, "series-not-kept");
-  assert.match(three.message, /exactly 2 values and "tier" has 3/);
+  // A box or violin plot stands its series side by side, however many values it has.
+  for (const to of ["box", "violin"]) {
+    const three = bars({ color: "tier" }).switchMark({ to });
+    assert.equal(layer(three).encoding.xOffset?.field, "tier", to);
+  }
   // A series bound after the plot was made is a series all the same.
   const bound = bars().encodeColor({ target: "main", field: "segment" });
-  assert.equal(details(() => bound.switchMark({ to: "box" })).reason, "series-not-kept");
-  assert.equal(layer(bound.switchMark({ to: "box", color: false })).encoding.color, undefined);
+  assert.equal(details(() => bound.switchMark({ to: "gradient" })).reason, "series-not-kept");
+  assert.equal(layer(bound.switchMark({ to: "gradient", color: false })).encoding.color, undefined);
+  assert.equal(layer(bound.switchMark({ to: "box" })).encoding.xOffset?.field, "segment");
 });
 
 test("a plot without a category axis separates its marks by the category and gives it back", () => {

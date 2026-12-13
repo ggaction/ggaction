@@ -63,7 +63,7 @@ createBoxPlot({
 | `data` | source dataset | explicit value, source layer, current dataset, then unique dataset |
 | `x` | categorical or quantitative field and optional scale | inferred from `target` when omitted |
 | `y` | categorical or quantitative field and optional scale | inferred from `target` when omitted |
-| `color` | categorical field name/scale encoding, or `{ value }` body fill | omitted: existing body style |
+| `color` | categorical field name/scale encoding, or `{ value }` body fill; a field other than the category splits each category by it | omitted: existing body style |
 | `coordinate` | Cartesian coordinate ID | source coordinate, then `"main"` |
 | `summary` | `{ min, q1, median, q3, max }` source field names | omitted: compute from raw observations |
 | `whisker` | statistical policy plus `caps`, `capSize`, stroke, opacity and stroke details | Tukey with factor `1.5`; precomputed summaries use minmax |
@@ -83,13 +83,42 @@ Completion reuses compatible guides, preserves their titles and styles, and
 creates only missing components. Creating the deferred owner alone does not
 produce a finished chart.
 
-`color` is the same encoding as a later `encodeColor` call on the box body,
+`color` is the same request as a later `encodeColor` call on the box owner,
 including explicit color scales. It runs after position completion and before
-guides, and supports deferred positions. It does not split a category into
-additional summary groups. Choose either `color` or an explicit `box.fill` when
-creating the plot. On an existing plot the later statement decides:
-`editBoxPlot({ box: { fill } })` after a color encoding gives every box that
-fill and removes the encoding and its legend.
+guides, and supports deferred positions. Choose either `color` or an explicit
+`box.fill` when creating the plot. On an existing plot the later statement
+decides: `editBoxPlot({ box: { fill } })` after a color encoding gives every box
+that fill and removes the encoding and its legend.
+
+A `color` field that is the category, or a constant `{ value }`, only paints the
+boxes. Any other field is the plot's series, as `fill` is in a grammar of
+graphics: each category gets one box per series value, standing side by side
+in the category band, and the series gets its legend when the plot shows
+guides. Quartiles, whiskers and outliers are computed per category and series.
+The body, whisker, caps and outliers of a box share one slot of the band, so a
+box takes its `width` fraction of that slot rather than of the whole band.
+
+<!-- snippet-context:start -->
+
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
+
+<!-- snippet-context:end -->
+
+```javascript
+program.createBoxPlot({
+  x: { field: "Origin", fieldType: "nominal" },
+  y: { field: "Miles_per_Gallon" },
+  color: { field: "Cylinders", fieldType: "ordinal" },
+  guides: {}
+});
+```
+
+The same split is made later by `encodeColor({ target, field })` on the box
+owner or by `editPlot({ target, color })`. `removeEncoding({ target, channel:
+"color" })` returns to one box per category. Category order, part styles such
+as `outlier.fill`, filters and statistic edits are kept, and
+`editPlot({ orientation: "horizontal" })` moves the series offsets to the
+vertical category axis.
 
 The category/measure pairing determines orientation. This horizontal min–max
 example creates no outlier resources:
@@ -206,8 +235,9 @@ explicitly rematerialize boxes, medians, whiskers, caps, and outliers.
 
 ## Current limitations
 
-Subgroup offsets, notches, variable-width boxes, and custom whisker appearance
-are not implemented.
+Notches and variable-width boxes are not implemented. Swapping `x` and `y`
+through `editBoxPlot` currently fails while the plot shows a color legend; turn
+such a plot with `editPlot({ orientation })` instead.
 
 ## Precomputed summaries
 

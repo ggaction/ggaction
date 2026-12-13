@@ -27,6 +27,7 @@ import {
   resolveBoxWidth
 } from "./options.js";
 import { resolveBoxOrientation } from "./resolve.js";
+import { boxSeriesField, boxSummaryGrouping, placeBoxSeries, placeBoxSeriesPart, releaseBoxSeries } from "./series.js";
 import { requestedRectStyleDetails } from "../../grammar/roundedRect.js";
 import { requestedStrokeDetails } from "../../grammar/strokeStyle.js";
 import { getSourceDependentMarkSteps } from "../../materialization/marks/index.js";
@@ -284,6 +285,14 @@ export const editBoxPlot = /* @__PURE__ */ closedAction(
       key => Object.hasOwn(args, key)
     );
     const changesRoles = !sameRoleCandidate(current, candidate);
+    // The colour of the body names the series unless it names the category:
+    // a revised category can make a series of the colour or take it away.
+    const series = boxSeriesField(owner.encoding?.color, candidate.category);
+    const seriesLayout = { ownerId: owner.id, series, color: owner.encoding?.color, orientation: candidate.orientation };
+    const seriesIds = { ownerId: owner.id, whiskerId: current.whiskerId, medianId: current.medianId,
+      outlierId: current.outlierId };
+    const movesSeries = current.series !== series ||
+      (series !== undefined && candidate.orientation !== current.orientation);
     const revisesData = whisker.type !== current.whisker.type || whisker.factor !== current.whisker.factor ||
       JSON.stringify(summary) !== JSON.stringify(current.summary) || outliers !== current.outliers;
     if (changesRoles || revisesData) {
@@ -292,6 +301,7 @@ export const editBoxPlot = /* @__PURE__ */ closedAction(
         normalizeBoxTransform({
           type: "boxSummary",
           category: candidate.category,
+          ...boxSummaryGrouping(series),
           field: candidate.measure,
           ...(summary === undefined ? {} : { summary }),
           whisker: whisker.type,
@@ -323,10 +333,13 @@ export const editBoxPlot = /* @__PURE__ */ closedAction(
           })
         : undefined;
       const applyEdit = program => {
-        let next = program.createBoxSummaryData({
+        // Parts leave their slots before the summary they read changes.
+        let next = movesSeries && current.series !== undefined ? releaseBoxSeries(program, seriesIds) : program;
+        next = next.createBoxSummaryData({
           id: summaryRevision.id,
           source: candidate.source,
           category: candidate.category,
+          ...boxSummaryGrouping(series),
           field: candidate.measure,
           ...(summary === undefined ? {} : { summary }),
           whisker: whisker.type,
@@ -337,6 +350,7 @@ export const editBoxPlot = /* @__PURE__ */ closedAction(
             id: outlierRevision.id,
             source: candidate.source,
             category: candidate.category,
+            ...boxSummaryGrouping(series),
             field: candidate.measure,
             whisker: whisker.type,
             factor: whisker.factor
@@ -359,10 +373,12 @@ export const editBoxPlot = /* @__PURE__ */ closedAction(
         if (hadOutlierLayer && !hasOutliers) {
           next = removeOwnedMark(next, current.outlierId);
         }
+        const { series: _series, ...unsplit } = current;
+        void _series;
         next = next._withMarkConfig(owner.id, {
           ...next.markConfigs[owner.id],
           boxPlot: {
-            ...current,
+            ...unsplit,
             whisker,
             summary,
             width,
@@ -374,6 +390,7 @@ export const editBoxPlot = /* @__PURE__ */ closedAction(
             orientation: candidate.orientation,
             category: candidate.category,
             measure: candidate.measure,
+            ...(series === undefined ? {} : { series }),
             summaryId: summaryRevision.id,
             outlierDataId: outlierRevision?.id
           },
@@ -416,7 +433,9 @@ export const editBoxPlot = /* @__PURE__ */ closedAction(
             opacity: outlier.opacity,
             ...requestedStrokeDetails(outlier, "Box outlier")
           });
+          if (!movesSeries) next = placeBoxSeriesPart(next, current.outlierId, seriesLayout);
         }
+        if (movesSeries) next = placeBoxSeries(next, seriesIds, seriesLayout);
         next = next
           .encodeStroke({ target: current.medianId, value: median.stroke })
           .encodeStrokeWidth({

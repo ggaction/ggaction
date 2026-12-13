@@ -5,6 +5,7 @@ import { findRaincloudParent } from "../../../selectors/raincloud.js";
 import { APPEARANCE_MARK_TYPES } from "../../../core/vocabulary.js";
 import { validateNonEmptyString } from "../../../core/validation.js";
 import { inferSeriesGroup } from "../shared.js";
+import { transformGroupFields } from "../../../grammar/transformGroups.js";
 import { action, invokeWrappedActionImplementation } from "../../../core/action.js";
 import {
   readNominalField,
@@ -119,8 +120,7 @@ const encodeColor = /* @__PURE__ */ action(
       ? dataset.transform[0]
       : undefined;
     const densitySeriesFields = densityTransform?.placement?.type === "category"
-      ? [densityTransform.groupBy, densityTransform.placement.split?.field]
-          .filter(Boolean)
+      ? transformGroupFields(densityTransform)
       : [];
     const horizonTransform = findUpstreamTransform(this, dataset, "horizon");
     const horizonColor = horizonTransform !== undefined &&
