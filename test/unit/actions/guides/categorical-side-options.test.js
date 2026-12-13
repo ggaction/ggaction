@@ -4,7 +4,7 @@ import { chart } from "../../../../src/index.js";
 import { chart as basicChart } from "../../../../src/basic.js";
 
 function source(factory, kind) {
-  let p = factory().createCanvas({ width: 1800, height: 1400, margin: 450 })
+  let p = factory().createCanvas({ layout: "strict", width: 1800, height: 1400, margin: 450 })
     .createData({ values: [{ x: 0, y: 0, g: "A" }, { x: 1, y: 1, g: "A" },
       { x: 2, y: 2, g: "B" }, { x: 3, y: 3, g: "B" }] });
   p = kind === "line" ? p.createLineMark().encodeGroup({ field: "g" }) : p.createPointMark();
@@ -54,7 +54,7 @@ test("categorical grids move to either side with explicit compatible options", (
 });
 
 function manyCategories(factory = chart) {
-  return factory().createCanvas({ width: 1000, height: 900, margin: { top: 60, bottom: 60, left: 350, right: 350 } })
+  return factory().createCanvas({ layout: "strict", width: 1000, height: 900, margin: { top: 60, bottom: 60, left: 350, right: 350 } })
     .createData({ values: Array.from({ length: 21 }, (_, i) => ({
       x: i, y: i % 5, year: String(1980 + i), amount: i + 1
     })) }).createPointMark({ id: "points" })

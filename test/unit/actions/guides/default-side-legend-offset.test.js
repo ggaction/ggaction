@@ -8,7 +8,7 @@ import { resolveGuideCollisionBlocks } from "../../../../src/materialization/gui
 
 const data = [{x:0,y:0,g:"A",v:0},{x:1,y:2,g:"B",v:25},{x:2,y:1,g:"C",v:100}];
 function source(factory=chart) {
-  return factory().createCanvas({width:1000,height:800,margin:{left:250,right:250,top:200,bottom:200}})
+  return factory().createCanvas({ layout: "strict",width:1000,height:800,margin:{left:250,right:250,top:200,bottom:200}})
     .createData({values:data}).createScatterPlot({id:"points",x:"x",y:"y",color:"g",guides:false});
 }
 const legend = position => ({position,labels:{fontSize:10},titleStyle:{fontSize:11}});

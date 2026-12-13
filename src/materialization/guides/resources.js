@@ -1,5 +1,7 @@
 import { axisGraphicIds, selectCartesianAxis } from "../../selectors/axes.js";
 import { resolveAxisLaneClearance } from "./axisClearance.js";
+import { hasAdoptedLayout } from "./adoptedLayout.js";
+import { resolveGraphicBounds } from "../../layout/canvas.js";
 export { axisGraphicIds };
 import { localLegendPosition, localLegendPlacement } from "../legendGroups.js";
 import { resolveConcreteGraphicBounds, unionConcreteGraphicBounds } from "../../grammar/schemas/graphicBounds.js";
@@ -214,10 +216,28 @@ export function resolveLegendAxisOffset(program, config, plot) {
 }
 
 export function effectiveLegendOffsetConfig(program, kind, config) {
+  return adoptedLegendOffsetConfig(program, inheritedLegendOffsetConfig(program, kind, config));
+}
+
+function inheritedLegendOffsetConfig(program, kind, config) {
   if (kind !== "size" || config.inheritPosition === false) return config;
   const categorical = ["series", "color", "stroke"].map(k=>program.guideConfigs.legend?.[k]).find(c=>c?.target === config.target);
   return categorical === undefined ? config : { ...config, position: categorical.position,
     offset: categorical.offset, inferredOffset: categorical.inferredOffset };
+}
+
+// In adopted layout an authored outside offset is a minimum. One that would
+// put the legend into the same-edge axis lane is placed past that lane, the
+// way an inferred offset is.
+const ADOPTED_LEGEND_GAP = 8;
+function adoptedLegendOffsetConfig(program, config) {
+  if (!hasAdoptedLayout(program) || config.inferredOffset !== false || typeof config.offset !== "number" ||
+      !["top", "bottom", "left", "right"].includes(config.position) || config.layout === "legacy-bottom") return config;
+  const plot = resolveGraphicBounds(program);
+  if (plot === undefined) return config;
+  const clearance = resolveAxisLaneClearance(config.position, plot, axisLaneBlocks(program));
+  return config.offset >= clearance + ADOPTED_LEGEND_GAP ? config
+    : { ...config, inferredOffset: true, offset: ADOPTED_LEGEND_GAP };
 }
 
 export function needsLegendAxisReflow(before, after) {

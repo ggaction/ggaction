@@ -1,3 +1,4 @@
+import { annotateError } from "../../../core/diagnostics.js";
 import { resolveAxisTitleAlong, resolveAxisTitleGeometry } from "../../../grammar/axisGeometry.js";
 import { assertAxisFrame, previewAxisFrame } from "./frame.js";
 import { positionGuideLayers } from "../../../materialization/positionGuides.js";
@@ -11,6 +12,8 @@ import { axisThemeTypography, axisThemeOffset } from "../../theme/state.js";
 import { canvasOverflowError } from "../../../layout/canvas.js";
 import { isSourceOwnedText } from "../../../grammar/text.js";
 import { withGuideLayoutValidation } from "../../../materialization/guides/layout.js";
+import { hasAdoptedLayout } from "../../../materialization/guides/adoptedLayout.js";
+import { wrapText } from "../../../layout/text.js";
 import { action } from "../../../core/action.js";
 import { validateUserId } from "../../../core/identifiers.js";
 import {
@@ -48,15 +51,40 @@ function axisLabelBounds(program, channel, axisId = channel) {
   return labels?.items?.map(item => bounds(item.id)) ?? (labels ? [bounds(id)] : []);
 }
 
-function inferredTitleOffset(program, channel, config, axisId = channel) {
+// In adopted layout a title longer than the Canvas side it runs along wraps to
+// that side. The semantic title keeps its single line, so a larger Canvas
+// shows it whole again.
+const TITLE_EDGE_CLEARANCE = 16;
+function displayedTitle(program, config, text) {
+  if (!hasAdoptedLayout(program) || text === "" || /[\r\n]/u.test(text)) return text;
+  const canvas = findCanvasGraphic(program)?.properties;
+  if (canvas === undefined) return text;
+  const along = Math.abs(Math.cos(config.rotation)) * canvas.width + Math.abs(Math.sin(config.rotation)) * canvas.height;
+  // Measured text widths are estimates; a wrapped line keeps a small reserve.
+  const room = (along - TITLE_EDGE_CLEARANCE) * 0.88;
+  if (!(room > config.fontSize * 4)) return text;
+  return wrapText(text, { maxWidth: room, mode: "word",
+    style: { fontSize: config.fontSize, fontFamily: config.fontFamily, fontWeight: config.fontWeight },
+    profile: program.materializationConfigs.textMetrics }).join("\n");
+}
+const semanticTitle = (program, axisId) => program.semanticSpec.guides.axis?.[axisId]?.title ?? "";
+
+// In adopted layout an authored offset is a minimum: labels that grew past it
+// move the title outward, as they move an inferred one.
+function placedTitleOffset(program, channel, config, axisId) {
+  if (!hasAdoptedLayout(program) || config.inferredOffset === true || axisTitleAllowsLabelOverlap(config)) return config.offset;
+  return inferredTitleOffset(program, channel, config, axisId, config.offset);
+}
+
+function inferredTitleOffset(program, channel, config, axisId = channel, authored) {
   const frame = resolveCartesianAxisFrameBounds(program, channel, config.position, config.scale, axisId);
   const canvas = findCanvasGraphic(program)?.properties;
   const labels = program.graphicSpec.objects[axisGraphicIds(channel, axisId)[2]]
     ? resolveConcreteGraphicBounds(program.graphicSpec, axisGraphicIds(channel, axisId)[2], program.materializationConfigs.textMetrics)
     : undefined;
-  const preferred = axisThemeOffset(program.materializationConfigs.theme, "title") ?? (channel === "x" ? 42 : 52);
+  const preferred = authored ?? axisThemeOffset(program.materializationConfigs.theme, "title") ?? (channel === "x" ? 42 : 52);
   return resolveInferredAxisTitleOffset({ channel, config, frame, canvas, labels, preferred,
-    text: program.semanticSpec.guides.axis?.[axisId]?.title ?? "", profile: program.materializationConfigs.textMetrics,
+    text: displayedTitle(program, config, semanticTitle(program, axisId)), profile: program.materializationConfigs.textMetrics,
     scale: program.resolvedScales[config.scale], labelBounds: axisLabelBounds(program, channel, axisId),
     unclamped: program.materializationConfigs.canvas?.plot !== undefined || program.materializationConfigs.canvas?.responsive !== undefined });
 }
@@ -70,7 +98,7 @@ function labelRelativeTitleOffset(program, channel, config, axisId, frame, along
   const labelBounds = items.filter(item => axisLabelHasText(item.properties)).map(item =>
     resolveConcreteGraphicBounds(program.graphicSpec, item.id, program.materializationConfigs.textMetrics));
   return resolveLabelRelativeAxisTitleOffset({ channel, config, frame, along, labelPosition, labelBounds,
-    text: program.semanticSpec.guides.axis?.[axisId]?.title ?? "", profile: program.materializationConfigs.textMetrics });
+    text: displayedTitle(program, config, semanticTitle(program, axisId)), profile: program.materializationConfigs.textMetrics });
 }
 
 const CREATE_OPTIONS = ["target",
@@ -193,12 +221,12 @@ function resolveGeometry(program, channel, config, axisId = channel) {
     along,
     offset: isLabelRelativeTitleOffset(config.offset)
       ? labelRelativeTitleOffset(program, channel, config, axisId, bounds, along)
-      : config.offset
+      : placedTitleOffset(program, channel, config, axisId)
   });
   const resolvedBounds = titleBounds(
     geometry,
     config,
-    program.semanticSpec.guides.axis?.[axisId]?.title ?? ""
+    displayedTitle(program, config, semanticTitle(program, axisId))
   , program.materializationConfigs.textMetrics);
   const canvas = findCanvasGraphic(program)?.properties;
   if (!canvas || program.context.responsiveMeasuring !== true && !textBoundsFitCanvas(resolvedBounds, canvas)) {
@@ -209,7 +237,7 @@ function resolveGeometry(program, channel, config, axisId = channel) {
   }
   const labelBounds = axisLabelBounds(program, channel, axisId);
   if (!axisTitleAllowsLabelOverlap(config) && labelBounds.some(bounds => bounds && textBoundsIntersect(resolvedBounds, bounds))) {
-    throw new Error(`The ${channel}-axis title overlaps the axis labels.`);
+    throw annotateError(new Error(`The ${channel}-axis title overlaps the axis labels.`), { reason: "guide-collision" });
   }
   return geometry;
 }
@@ -265,7 +293,7 @@ function makeEdit(channel) {
         value: validateText(resolvedTitle)
       });
     }
-    const resolvedText = validateText(next.semanticSpec.guides.axis?.[axisId]?.title);
+    const resolvedText = displayedTitle(next, config, validateText(next.semanticSpec.guides.axis?.[axisId]?.title));
     if (config.inferredOffset) {
       config.offset = inferredTitleOffset(next, channel, config, axisId);
     }

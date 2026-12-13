@@ -178,7 +178,7 @@ test("validates selectors, edits, kind options, and left margin atomically", () 
     /vertical direction/);
   assert.throws(() => gradient.editLegend({ columns: 2 }),
     /does not accept columns/);
-  assert.throws(() => right.editLegend({ position: "left" }),
+  assert.throws(() => right.editCanvas({ layout: "strict" }).editLegend({ position: "left" }),
     /Legend lane requires more left-margin or vertical Canvas space/);
   assert.ok(right.graphicSpec.objects.seriesLegendTitle);
 });

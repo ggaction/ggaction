@@ -7,7 +7,7 @@ const styles = [{}, { symbol: { radius: 40 } }, { symbol: { stroke: "black", str
   { labels: { fontSize: 80 } }, { titleStyle: { fontSize: 80 } },
   { symbol: { radius: 30, stroke: "black", strokeWidth: 20 }, labels: { fontSize: 50 }, titleStyle: { fontSize: 60 } }];
 function base() {
-  return chart().createCanvas({ width: 2400, height: 2000, margin: 500 })
+  return chart().createCanvas({ layout: "strict", width: 2400, height: 2000, margin: 500 })
     .createData({ values: [{ x: 0, y: 0, m: 0, g: "A" }, { x: 10, y: 10, m: 10, g: "B" }] })
     .createPointMark({ id: "points" }).encodeX({ field: "x" }).encodeY({ field: "y" })
     .encodeOpacity({ field: "m" });

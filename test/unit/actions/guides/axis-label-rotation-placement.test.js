@@ -9,7 +9,7 @@ const rows = ["Alpha category", "Beta category", "Gamma category"].map((category
 function source(automatic = false) {
   return chart().createCanvas(automatic
     ? { plot: { width: 300, height: 300 } }
-    : { width: 800, height: 800, margin: 250 })
+    : { width: 800, height: 800, margin: 250, layout: "strict" })
     .createData({ values: rows })
     .createScatterPlot({ x: { field: "category", fieldType: "nominal" }, y: "value", guides: false });
 }

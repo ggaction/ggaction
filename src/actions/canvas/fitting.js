@@ -13,6 +13,7 @@ import { resolveConcreteGraphicBounds } from "../../grammar/schemas/graphicBound
 import { textBoundsFitCanvas } from "../../core/textMetrics.js";
 import { isOwned } from "../../core/immutable.js";
 import { MINIMUM_PLOT_SIZE } from "../../grammar/responsiveCanvas.js";
+import { hasAdoptedLayout } from "../../materialization/guides/adoptedLayout.js";
 
 const OPTIONS = Object.freeze([
   "padding",
@@ -97,9 +98,12 @@ export function registerFitContinuationCheck(ProgramClass, check) {
   continuationChecks.set(ProgramClass, check);
 }
 
+// A fitting probe asks whether these exact margins hold every guide, so it
+// never lets the Canvas adopt measured layout to make them hold.
 function probe(program, margin) {
   try {
-    const next = program.editCanvas({ margin });
+    const next = (program.context.strictGuideLayout === true ? program
+      : program._withContext({ strictGuideLayout: true })).editCanvas({ margin });
     for (const owner of cartesianAxisOwners(next).filter(owner => owner.channel === "y")) {
     const title = owner.config?.title;
     if (title?.inferredOffset && Math.abs(Math.cos(title.rotation)) < 1e-10) {
@@ -163,6 +167,12 @@ function minimizeSide(program, margin, side, policy) {
   iterations += 1;
   if (!upper.ok) {
     return { program, margin, iterations, issues: [] };
+  }
+  // Measured layout takes guide room from the plot, so a side usually fits at
+  // its floor: ask that once before searching.
+  if (hasAdoptedLayout(program) && low < high) {
+    iterations += 1;
+    if (test(low).ok) high = low;
   }
 
   while (low < high && iterations < policy.iterationLimit) {

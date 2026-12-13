@@ -1,3 +1,4 @@
+import { withGuideLayoutValidation } from "../../materialization/guides/layout.js";
 import { assertFacadeBindingFrame } from "./frame.js";
 import { previewMarkRemovalFrame } from "../marks/remove.js";
 import { prepareFacadeMissingData } from './missing.js';
@@ -428,7 +429,7 @@ export const createRaincloudPlot = /* @__PURE__ */ action(
 
 export const editRaincloudPlot = /* @__PURE__ */ action(
   { op: "editRaincloudPlot", description: "Revise one Raincloud plot's shared source and statistical roles." },
-  function (args = {}) {
+  withGuideLayoutValidation(function (args = {}) {
     const operation = "editRaincloudPlot";
     validateFacadeOptions(args, EDIT_OPTIONS, operation);
     if (!EDIT_OPTIONS.slice(1).some(key => Object.hasOwn(args, key))) {
@@ -481,5 +482,5 @@ export const editRaincloudPlot = /* @__PURE__ */ action(
     return restoreStatisticalDependents(rebuilt, retained.references, {
       ...axes, fallbackSource: raincloudOwner(rebuilt, current.id)
     });
-  }
+  })
 );

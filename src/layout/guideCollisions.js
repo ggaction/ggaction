@@ -1,3 +1,5 @@
+import { annotateError } from "../core/diagnostics.js";
+
 function intersects(a, b) {
   const tolerance = Number.EPSILON * 16 * Math.max(1,
     ...Object.values(a).map(Math.abs), ...Object.values(b).map(Math.abs));
@@ -13,13 +15,15 @@ export function assertGuideCollisionBlocks(blocks) {
         if (!(a.namedAxis || b.namedAxis) || a.axisId === b.axisId || !a.textBounds || !b.textBounds) continue;
         if (a.textBounds.some(left => left && b.textBounds.some(right => right &&
             intersects(left, right)))) {
-          throw new Error(`The ${a.id} and ${b.id} text overlap; independent axes require separate text bounds.`);
+          throw annotateError(new Error(`The ${a.id} and ${b.id} text overlap; independent axes require separate text bounds.`),
+            { reason: "guide-collision" });
         }
         continue;
       }
       if (a.position !== b.position) continue;
       if (intersects(a.bounds, b.bounds)) {
-        throw new Error(`The ${a.position} ${a.id} and ${b.id} overlap; guides require more margin space or different offsets.`);
+        throw annotateError(new Error(`The ${a.position} ${a.id} and ${b.id} overlap; guides require more margin space or different offsets.`),
+          { reason: "guide-collision" });
       }
     }
   }

@@ -5,7 +5,7 @@ import { chart } from "../../../../src/index.js";
 
 const edges = ["right", "left", "top", "bottom"];
 function base(create = chart, type = "linear") {
-  return create().createCanvas({ width: 1000, height: 800, margin: { left: 250, right: 250, top: 250, bottom: 250 } })
+  return create().createCanvas({ layout: "strict", width: 1000, height: 800, margin: { left: 250, right: 250, top: 250, bottom: 250 } })
     .createData({ values: [{ x: 1, y: 1, g: "A", m: 1 }, { x: 2, y: 2, g: "A", m: 1 },
       { x: 1, y: 2, g: "B", m: 10 }, { x: 2, y: 1, g: "B", m: 10 }] })
     .createLineMark().encodeX({ field: "x" }).encodeY({ field: "y" }).encodeGroup({ field: "g" })

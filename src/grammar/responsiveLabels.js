@@ -45,8 +45,17 @@ export function normalizeResponsiveLabels(value) {
   return cloneAndFreeze({ sequence: [...SEQUENCE], maxLines, skipStride, rotationCandidates });
 }
 
-export function validateResponsiveLabelState(config) {
-  const policy = config?.responsive, result = config?.responsiveResult;
+// Labels whose author chose no fallback get this one when the Canvas adopted
+// measured layout; `overlap: "allow"` and an authored policy are kept as written.
+export const ADOPTED_LABEL_POLICY = /* @__PURE__ */ normalizeResponsiveLabels({});
+
+export function labelFallbackPolicy(config, adopted) {
+  return config?.responsive ?? (adopted === true && config?.overlap === "error" ? ADOPTED_LABEL_POLICY : undefined);
+}
+
+export function validateResponsiveLabelState(config, { adopted = false } = {}) {
+  const result = config?.responsiveResult;
+  const policy = result === undefined ? config?.responsive : labelFallbackPolicy(config, adopted);
   if (policy === undefined) {
     if (result !== undefined) throw new Error("Responsive label result requires a policy.");
     return;
@@ -67,7 +76,7 @@ export function validateResponsiveLabelState(config) {
   validateGeneratedItemLimit(result.indices.length, "Responsive label indices");
   for (const [index, value] of result.indices.entries()) {
     if (!Number.isSafeInteger(value) || value < 0 || value >= 10000 || index > 0 && value <= result.indices[index - 1] ||
-        ["skip", "rotate"].includes(result.stage) && value % policy.skipStride !== 0) {
+        result.stage === "skip" && value % policy.skipStride !== 0) {
       throw new Error("Responsive label indices must retain ordered source positions.");
     }
   }

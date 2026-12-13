@@ -86,7 +86,7 @@ test("scoped typography validates font tokens atomically", () => {
 
 test("initial scoped fonts participate in fixed-margin layout validation", () => {
   for (const factory of [chart, basicChart]) {
-    const source = factory().createCanvas({ width: 300, height: 200, margin: 24 })
+    const source = factory().createCanvas({ layout: "strict", width: 300, height: 200, margin: 24 })
       .createData({ values: rows });
     const plot = (p, labels) => p.createScatterPlot({ x: "x", y: "y", guides: {
       axes: { x: { title: false, ticksAndLabels: { labels } }, y: false },

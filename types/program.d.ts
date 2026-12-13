@@ -2920,6 +2920,11 @@ export interface CanvasOptions {
   responsive?: false | ResponsiveCanvasOptions;
   /** Exact inner dimensions with automatic outer guide margins; false disables this mode. */
   plot?: { width: number; height: number } | false;
+  /**
+   * What a fixed-size Canvas does when guides do not fit its margins. "auto" (default) keeps the
+   * outer size and takes the space from the plot; "strict" keeps the margins exact and rejects the edit.
+   */
+  layout?: "auto" | "strict";
   /** Optional inner plot outline. Defaults off; an object replaces the complete style on edit. */
   plotBorder?: false | {
     /** Non-empty color string. Defaults to #ddd. */

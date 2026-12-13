@@ -5,6 +5,14 @@ import { normalizeResponsiveLabels } from "../../../grammar/responsiveLabels.js"
 import { resolveAxisLabelCandidates } from "../../../materialization/axisLabelCandidates.js";
 import { materializeTextFont } from "../../../materialization/textFont.js";
 import { axisTitleAllowsLabelOverlap, axisTitleFollowsLabels } from "../../../grammar/axisTextPlacement.js";
+import { hasAdoptedLayout } from "../../../materialization/guides/adoptedLayout.js";
+
+// In adopted layout an authored title offset is a minimum, so that title moves
+// with its labels exactly as an inferred or label-relative one does.
+function axisTitleYieldsToLabels(program, titleConfig) {
+  return axisTitleFollowsLabels(titleConfig) ||
+    titleConfig !== undefined && hasAdoptedLayout(program) && !axisTitleAllowsLabelOverlap(titleConfig);
+}
 import { selectCartesianAxis, axisTargetArgs } from "../../../selectors/axes.js";
 import { axisGraphicIds, hasPendingAxisTitleRematerialization } from "../../../materialization/guides/resources.js";
 import { axisThemeTypography, axisThemeOffset } from "../../theme/state.js";
@@ -225,7 +233,8 @@ export function resolveAxisLabels(program, channel, config, axisId = channel) {
     edgeAligned: canvasConfig?.plot !== undefined || canvasConfig?.responsive !== undefined,
     responsive: canvasConfig?.responsive, margin: canvasConfig?.margin,
     measuring: program.context.responsiveMeasuring === true,
-    titleBounds: title && !axisTitleAllowsLabelOverlap(titleConfig) && !axisTitleFollowsLabels(titleConfig) &&
+    adopted: hasAdoptedLayout(program),
+    titleBounds: title && !axisTitleAllowsLabelOverlap(titleConfig) && !axisTitleYieldsToLabels(program, titleConfig) &&
       !hasPendingAxisTitleRematerialization(program, channel, axisId) ? title : undefined
   });
   return resolved;
@@ -310,7 +319,7 @@ function makeEdit(channel) {
     }
     next = materializeTextFont(next, id);
     const titleConfig = next.guideConfigs.axis?.[axisId]?.title;
-    if (axisTitleFollowsLabels(titleConfig) && next.context.pendingRelativeTitleAxis !== axisId) {
+    if (axisTitleYieldsToLabels(next, titleConfig) && next.context.pendingRelativeTitleAxis !== axisId) {
       const editTitle = channel === "x" ? "editXAxisTitle" : "editYAxisTitle";
       next = next[editTitle](axisId === channel ? undefined : axisTargetArgs(axisId, channel));
     }

@@ -371,7 +371,7 @@ export function* validateProgramStateStages(program, path, { allowMissingLookupS
   validateResponsiveCanvasState(program.materializationConfigs.canvas, program.graphicSpec.objects.canvas?.properties);
   const cartesianOwners = cartesianAxisOwners(program);
   for (const [id, axis] of Object.entries(program.guideConfigs.axis ?? {})) {
-    validateResponsiveLabelState(axis?.labels);
+    validateResponsiveLabelState(axis?.labels, { adopted: program.materializationConfigs.canvas?.adoptedLayout === true });
     if (axis?.labels?.responsive !== undefined && !cartesianOwners.some(owner => owner.id === id)) {
       throw invalidSnapshot("Responsive labels require a Cartesian axis owner.", path);
     }

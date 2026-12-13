@@ -7,7 +7,7 @@ import { resolveConcreteGraphicBounds } from "../../../../src/grammar/schemas/gr
 
 const edges = ["right", "left", "top", "bottom"];
 function base(create = chart) {
-  return create().createCanvas({ width: 1000, height: 800, margin: 250 })
+  return create().createCanvas({ layout: "strict", width: 1000, height: 800, margin: 250 })
     .createData({ values: [{ x: 1, y: 1, m: 0, g: "A" }, { x: 2, y: 2, m: 5, g: "B" }, { x: 3, y: 1, m: 10, g: "B" }] })
     .createPointMark().encodeX({ field: "x" }).encodeY({ field: "y" })
     .encodeSize({ field: "m", scale: { range: [4 * Math.PI, 36 * Math.PI] } });

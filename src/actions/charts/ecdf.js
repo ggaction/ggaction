@@ -1,3 +1,4 @@
+import { withGuideLayoutValidation } from "../../materialization/guides/layout.js";
 import { positionScaleBindings, withPositionScaleBindings } from "../encodings/position/scope.js";
 import { assertFacadeBindingFrame } from "./frame.js";
 import { previewMarkRemovalFrame } from "../marks/remove.js";
@@ -158,7 +159,7 @@ export const editECDFPlot = /* @__PURE__ */ action(
     op: "editECDFPlot",
     description: "Atomically revise an ECDF plot's source or statistical roles."
   },
-  function (args = {}) {
+  withGuideLayoutValidation(function (args = {}) {
     validateFacadeOptions(args, EDIT_OPTIONS, "editECDFPlot");
     const changes = Object.keys(args).filter(key => key !== "target");
     if (changes.length === 0) {
@@ -187,5 +188,5 @@ export const editECDFPlot = /* @__PURE__ */ action(
       detached.intent,
       "editECDFPlot"
     );
-  }
+  })
 );

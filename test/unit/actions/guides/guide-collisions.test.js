@@ -8,7 +8,7 @@ import { assertGuideCollisionBlocks } from "../../../../src/layout/guideCollisio
 const kinds = ["color", "series", "gradient", "interval", "size", "opacity", "strokeWidth"];
 const edges = ["left", "right", "top", "bottom"];
 function base(kind, create = chart) {
-  let p = create().createCanvas({ width: 1200, height: 1000, margin: 300 })
+  let p = create().createCanvas({ layout: "strict", width: 1200, height: 1000, margin: 300 })
     .createData({ values: [{ x: 0, y: 0, m: 0, g: "A" }, { x: 10, y: 10, m: 10, g: "B" },
       { x: 5, y: 4, m: 0, g: "A" }, { x: 6, y: 3, m: 10, g: "B" }] });
   p = kind === "strokeWidth" ? p.createLineMark() : p.createPointMark();

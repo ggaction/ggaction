@@ -34,7 +34,7 @@ test("label intent owns the fixed sequence and explicit normalized candidates", 
 });
 
 test("the numeric limits have exact closed boundaries", () => {
-  assert.equal(RESPONSIVE_ITERATIONS, 4);
+  assert.equal(RESPONSIVE_ITERATIONS, 8);
   assert.equal(RESPONSIVE_TOLERANCE, 0.1);
   assert.equal(normalizeResponsiveLabels({ maxLines: 10000, skipStride: 10000 }).maxLines, 10000);
   for (const key of ["maxLines", "skipStride"]) for (const value of [null, undefined, 0, -1, 1.5, NaN, Infinity, "2", 10001]) {
@@ -114,13 +114,15 @@ test("an A-B-A layout oscillation fails with its current required bounds", () =>
   assert.equal(evaluate([frame(0), frame(2), frame(4), frame(2)]).reason, "oscillation");
 });
 
-test("four distinct unresolved passes fail rather than silently accepting a fifth", () => {
-  const result = evaluate([frame(0), frame(1), frame(2), frame(3)]);
+test("the last allowed unresolved pass fails rather than silently accepting another", () => {
+  const distinct = Array.from({ length: RESPONSIVE_ITERATIONS }, (_, index) => frame(index));
+  assert.equal(evaluate(distinct.slice(0, -1)).status, "continue");
+  const result = evaluate(distinct);
   assert.equal(result.status, "unsatisfied");
   assert.equal(result.reason, "iteration-limit");
-  assert.equal(result.iterations, 4);
+  assert.equal(result.iterations, RESPONSIVE_ITERATIONS);
   assert.equal(result.change, 1);
-  assert.throws(() => evaluate(Array(5).fill(frame())), /one through 4/);
+  assert.throws(() => evaluate(Array(RESPONSIVE_ITERATIONS + 1).fill(frame())), /one through 8/);
 });
 
 test("stable topology compares ids rather than input enumeration order", () => {

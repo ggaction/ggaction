@@ -13,8 +13,12 @@ assignment는 concrete mark가 생기기 전까지 coordinate reference를 지�
 
 ## `createCanvas`
 
-- Signature: `createCanvas({ width?, height?, background?, margin?, plot?, plotBorder?, responsive? })`
+- Signature: `createCanvas({ width?, height?, background?, margin?, plot?, plotBorder?, responsive?, layout? })`
 - 목적과 필수 state: Canvas가 없는 program에 logical Canvas와 plot bounds를 만든다.
+- `layout`
+  - Status: Implemented. `"auto" | "strict"`, 기본값 `"auto"`. 고정 외부 크기 Canvas에서 guide가 authored
+    margin에 들어가지 않을 때의 정책이다. 아래 "Guide space on a fixed Canvas"가 전체 계약이다.
+  - Effect: `"strict"`만 `materializationConfigs.canvas.layout`에 저장한다. 생략/`"auto"`는 저장하지 않는다.
 - `width`
   - Status: Implemented. 양의 finite number이며 기본값은 `640`이다.
   - Effect: `canvas.properties.width`와 plot width를 결정한다. 이후 auto-range scale,
@@ -83,11 +87,61 @@ assignment는 concrete mark가 생기기 전까지 coordinate reference를 지�
 
 `createCanvas`(Full/Basic)와 `editCanvas`(Full)는 `responsive: false | { minPlotSize?: { width: PositiveFinite, height: PositiveFinite } }`를 지원한다. 기본 minimum은 기존 fitCanvas와 같은160×120이다. Omission은 intent 보존, false는 policy/result 제거다. Exact-inner `plot`과 함께 쓰지 않는다. Outer width/height와 authored margin은 고정이며 `materializationConfigs.canvas.responsiveResult.snapshot.plot`에 derived reservation을 저장한다. 최종 bounds는 공통 `resolveGraphicBounds`만 읽는다.
 
-기존 guide transaction과 scale/source/font dependency plan이 명시적으로 최대4회 측정한다. 최초 후보는 authored margin에서 시작하고 필요한 reservation은 기존0.25px 격자로 위쪽 반올림한다. 인접 plot·occupied·guide 경계의 최대 차이가0.1px 이내이고 minimum 및 containment를 만족해야 성공한다. Containment에는 계산 roundoff용16ULP만 허용하며 crop tolerance는 없다. A-B-A 반복,4회 미수렴, 공간 부족은 `layout-unsatisfied`와 reason/required bounds를 반환하고 이전 program/trace를 보존한다. 중간 측정 context는 반환·저장되지 않는다. Background-only edit는 결과를 보존한다.
+기존 guide transaction과 scale/source/font dependency plan이 명시적으로 최대8회 측정한다. 최초 후보는 authored margin에서 시작하고 필요한 reservation은 기존0.25px 격자로 위쪽 반올림한다. 인접 plot·occupied·guide 경계의 최대 차이가0.1px 이내이고 minimum 및 containment를 만족해야 성공한다. Containment에는 계산 roundoff용16ULP만 허용하며 crop tolerance는 없다. A-B-A 반복,4회 미수렴, 공간 부족은 `layout-unsatisfied`와 reason/required bounds를 반환하고 이전 program/trace를 보존한다. 중간 측정 context는 반환·저장되지 않는다. Background-only edit는 결과를 보존한다.
 
 `inspectProgram().layouts`는 childPath별 policy/result와 Cartesian label 선택을 read-only로 반환하며 layout을 실행하지 않는다. Editable restore는 closed shape·finite geometry·minimum·bounds를 검사하고 renderer는 저장된 concrete output만 읽는다. 정확 font profile의 누락 query는 기존 `metrics-required`이며 준비 closure가 bounded replay로 수집한다. Polar/Parallel은 기존 label 의미를 유지하고 Canvas의 예약 공간 계산에 참여한다. Concat child는 명시적으로 편집한 child를 `replaceCompositionChild`로 교체한다.
 
 Evidence: `test/unit/actions/canvas/responsive-layout.test.js`, `responsive-lifecycle.test.js`, `test/unit/grammar/responsive-state.test.js`, `test/unit/layout/responsive-policy.test.js`, `test/contracts/responsive-layout-types.test.js`, `test/charts/responsive-guides/`, `test/browser/responsive-guides.browser.js`.
+
+### Guide space on a fixed Canvas
+
+고정 외부 크기 Canvas(`plot`도 `responsive`도 없는 기본 모드)는 guide를 authored margin 안에 배치한다.
+들어가면 기존과 완전히 같은 geometry다. 들어가지 않을 때의 동작이 `layout` 정책이다.
+
+- `layout: "auto"`(기본): 편집을 실패시키지 않는다. Guide transaction은 아래 순서로 시도하고 처음 성공한 결과를 쓴다.
+  1. Authored margin 그대로 배치한다.
+  2. 실패 원인이 guide 공간일 때(`reason`이 `canvas-overflow`, `guide-space`, `guide-collision`, `label-overlap`,
+     `layout-unsatisfied` 중 하나) 같은 action을 measured layout으로 다시 실행한다. 외부 `width`/`height`는
+     유지하고, authored margin은 최소 reservation이 되며, 측정된 guide 크기만큼 plot이 공간을 내준다.
+     Guide ink와 Canvas 가장자리 사이에는 4px을 둔다.
+  3. 그래도 실패하면 authored margin을 최소값에서 풀고(각 변 `min(authored, 8)`) 다시 측정한다. Legend를 다른
+     변으로 옮겨 비게 된 margin이 plot을 막지 않게 한다.
+  4. 모두 실패하면 거부한다(아래 "담을 수 없을 때").
+- 채택 상태: `materializationConfigs.canvas`에 `responsive: { minPlotSize }`와 `adoptedLayout: true`로 남고 이후
+  편집은 2–4단계를 쓴다. 최소 plot은 `min(160, width / 2) × min(120, height / 2)`이며 Canvas 크기를 바꾸면 다시
+  계산한다. Action trace에는 저자의 action만 남는다(채택은 layout 결정이지 authoring action이 아니다).
+- 채택은 저자의 결정이 아니다: `editCanvas({ plot })`, `editCanvas({ layout: "strict" })`, 명시적 `responsive`
+  옵션은 별도 해제 없이 채택 상태를 교체한다. `responsive: false`는 authored margin 배치로 돌아가며, 그 상태에서
+  다시 안 들어가면 다시 채택한다. 같은 이유로 `plot`과 `responsive`는 서로 다른 호출에서는 상대를 교체하고,
+  한 호출에 둘을 함께 주는 것만 거부한다.
+- 채택된 layout에서 저자가 준 거리는 최소값이다. 숫자로 준 legend `offset`과 axis title `offset`은 같은 변의 axis
+  lane(선·눈금·라벨·제목)을 지나지 못하면 그 lane 바깥 8px로 밀린다. Config에 저장된 값은 바뀌지 않으므로 공간이
+  생기면 저자가 준 위치로 돌아온다.
+- 채택된 layout의 text 폴백(저장되는 것은 결과뿐이고 저자의 config는 그대로다):
+  - Top/bottom chart title은 Canvas 폭보다 넓은 줄을 Canvas 폭에 맞춰 단어 단위로 줄바꿈한다(`maxWidth`가
+    authored된 경우 제외).
+  - Axis title은 축 방향 Canvas 길이보다 길면 그 길이에 맞춰 줄바꿈한다.
+  - Axis label은 `responsive` 정책을 주지 않아도 기본 정책(wrap → skip → rotate)을 쓴다. 단, 단어 중간에서는
+    끊지 않으며("1850"을 "185"/"0"으로 나누지 않는다), discrete x축은 일부 라벨을 건너뛰기 전에 전체 라벨 회전을
+    먼저 시도한다. 선택된 단계는 label config의 `responsiveResult`에 남는다.
+  - 폭 추정은 실제 글꼴보다 좁을 수 있어 줄바꿈 폭에 12% 여유를 둔다.
+- Measured layout 해석기는 최대 8회 측정한다. Reservation이 기하급수적으로 수렴하는 경우(plot보다 넓은 bottom
+  legend 등) 수렴 한계를 외삽해 다음 후보로 쓴다. Canvas에서 Canvas 크기 이상 떨어진 ink(domain 밖 reference
+  line 등)는 reservation 계산에서 Canvas 경계로 자른다.
+- `layout: "strict"`: margin이 정확한 계약이다. 들어가지 않는 guide는 기존 메시지 그대로 거부한다.
+  채택된 Canvas에 `"strict"`를 주면 authored margin 배치로 돌아가고, 그 margin이 모든 guide를 담지 못하면
+  그 편집이 거부된다.
+- 담을 수 없을 때(margin을 풀어도 최소 plot을 지키지 못함): 첫 실패 메시지 뒤에
+  `The <W>×<H> Canvas cannot hold its guides and a plot of at least <w>×<h>. Enlarge it with editCanvas({ width, height }), shorten or shrink the text, or use editCanvas({ plot: { width, height } }) so the Canvas grows around a fixed plot.`
+  를 붙여 거부하고, error details에 `reason: "guide-space"`, `canvas`, `minPlotSize`, `measuredLayout`을 싣는다.
+  State는 바뀌지 않는다.
+- 범위: 단일 unit chart만 채택한다. Exact-inner `plot`은 기존처럼 Canvas를 키우고, facet cell과 composition
+  child는 owner의 layout을 따른다.
+- Owner를 지우고 다시 만드는 편집기(`editEndpointPlot`, `editECDFPlot`, `editRaincloudPlot`,
+  `switchCategoryMark`)는 하나의 guide layout transaction이다. 제거와 재생성 사이의 중간 상태는 layout
+  되지 않으므로 measured layout에서도 동작한다.
+- Evidence: `test/unit/actions/canvas/guide-space-adoption.test.js`,
+  `test/unit/actions/canvas/adopted-layout-fallbacks.test.js`.
 
 ## `editCanvas`
 
@@ -98,7 +152,9 @@ viewport 준비와 실제 rematerialization은 이 후보와 기존 의존 계�
 정규화 anchor/snapshot 임시 assignment는 outer owner가 완성한 뒤 검사한다.
 증거: `test/unit/actions/canvas/frame-admission.test.js`와 기존 responsive/route lifecycle tests.
 
-- Signature: `editCanvas({ width?, height?, background?, margin?, plot?, plotBorder?, responsive? })`
+- Signature: `editCanvas({ width?, height?, background?, margin?, plot?, plotBorder?, responsive?, layout? })`
+- `layout`: `"auto" | "strict"`. 생략하면 현재 정책을 유지한다. 값 계약은 `createCanvas`의
+  "Guide space on a fixed Canvas"와 같다.
 - 목적과 필수 state: 기존 Canvas의 한 개 이상 property를 immutable하게 편집한다.
 - `width`, `height`, `background`, `margin`
   - Status: Implemented. 값 계약은 `createCanvas`와 같다. 생략한 property는 기존 값을 유지한다.

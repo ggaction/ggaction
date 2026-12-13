@@ -9,7 +9,7 @@ const values = [0, 29];
 const labelMap = [{ value: 0, label: "Start" }, { value: 29, label: "Last" }];
 const profile = {schemaVersion:1,id:"edge-label-widths",measurements:["Start","Last"].map(text=>({text,fontFamily:"sans-serif",fontSize:10,fontWeight:400,fontStyle:"normal",width:22.25}))};
 function base() {
-  return chart().createCanvas({width:420,height:300,margin:60})
+  return chart().createCanvas({ layout: "strict",width:420,height:300,margin:60})
     .applyTextMetrics({profile}).createData({values:[{x:0,y:0},{x:30,y:30}]})
     .createLinePlot({x:{field:"x",scale:{domain:[0,30]}},y:{field:"y",scale:{domain:[0,30]}},guides:false});
 }
@@ -32,7 +32,7 @@ test("threshold selects mapped ticks rather than overflowing text bounds and kee
 test("complete, focused, grouped, whole-axis and plot-facade edits converge immutably",()=>{
   const p=base().createXAxis(axis()), snapshot=serializeProgram(p), direct=base().createXAxis(axis(1));
   for(const edited of [p.editXAxisLabels({flushThreshold:1}),p.editXAxisTicksAndLabels({labels:{flushThreshold:1}}),p.editXAxis({labels:{flushThreshold:1}}),p.editXAxis({ticksAndLabels:{labels:{flushThreshold:1}}})]) assertEquivalentMeaning(edited.graphicSpec,direct.graphicSpec);
-  const facade=chart().createCanvas({width:420,height:300,margin:60}).applyTextMetrics({profile}).createData({values:[{x:0,y:0},{x:30,y:30}]}).createLinePlot({x:{field:"x",scale:{domain:[0,30]}},y:{field:"y",scale:{domain:[0,30]}},guides:{axes:{x:axis(1),y:false},grid:false,legend:false}});
+  const facade=chart().createCanvas({ layout: "strict",width:420,height:300,margin:60}).applyTextMetrics({profile}).createData({values:[{x:0,y:0},{x:30,y:30}]}).createLinePlot({x:{field:"x",scale:{domain:[0,30]}},y:{field:"y",scale:{domain:[0,30]}},guides:{axes:{x:axis(1),y:false},grid:false,legend:false}});
   assertEquivalentMeaning(facade.graphicSpec,direct.graphicSpec);
   assert.equal(serializeProgram(p),snapshot);
 });

@@ -157,7 +157,8 @@ export function resolveCanvasOverflow(bounds, canvas) {
 export function canvasOverflowError(message, bounds, canvas) {
   const error = new Error(message);
   const overflow = resolveCanvasOverflow(bounds, canvas);
-  return overflow === undefined ? error : annotateError(error, {
+  // Inside the Canvas but short of margin: still a guide-space failure.
+  return overflow === undefined ? annotateError(error, { reason: "guide-space" }) : annotateError(error, {
     reason: "canvas-overflow", canvasOverflow: overflow
   });
 }

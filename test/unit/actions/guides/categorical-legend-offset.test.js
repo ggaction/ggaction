@@ -12,7 +12,7 @@ const VALUES = Object.freeze([
 
 function categoricalBase() {
   return chart()
-    .createCanvas({
+    .createCanvas({ layout: "strict",
       width: 720,
       height: 620,
       margin: { top: 180, right: 220, bottom: 180, left: 220 }
@@ -109,7 +109,7 @@ test("applies right offset without a categorical border", () => {
 
 test("keeps the right continuous-gradient offset control unchanged", () => {
   const base = chart()
-    .createCanvas({
+    .createCanvas({ layout: "strict",
       width: 720,
       height: 620,
       margin: { top: 180, right: 220, bottom: 180, left: 220 }

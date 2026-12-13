@@ -10,7 +10,7 @@ import { cartesianTitleAnchor } from "../../../oracles/cartesian-axis-geometry.j
 
 const plot = { left: 200, top: 200, width: 500, height: 400 };
 function base(factory = chart) {
-  return factory().createCanvas({ width: 900, height: 800, margin: 200 })
+  return factory().createCanvas({ layout: "strict", width: 900, height: 800, margin: 200 })
     .createData({ values: [{ x: 0, y: 0, panel: "A" }, { x: 10, y: 10, panel: "B" }] })
     .createScatterPlot({ x: "x", y: "y", guides: false });
 }
@@ -70,7 +70,7 @@ test("axis title local align/baseline and multiline anchors export exactly like 
         assert.equal(properties.textAlign, align);
         assert.equal(properties.textBaseline, baseline);
         assert.equal(properties.rotation, rotation);
-        const primitive = chart().createCanvas({ width: 900, height: 800, margin: 200 })
+        const primitive = chart().createCanvas({ layout: "strict", width: 900, height: 800, margin: 200 })
           .createGraphics({ id: "ownedTitle", type: "text" });
         let drawn = primitive;
         for (const [property, value] of Object.entries(properties)) {
@@ -101,7 +101,7 @@ test("explicit Cartesian label alignment preserves existing anchors before rotat
 });
 
 test("variable-width category labels share an explicit left edge without changing tick positions", () => {
-  const p = chart().createCanvas({ width: 900, height: 800, margin: 200 })
+  const p = chart().createCanvas({ layout: "strict", width: 900, height: 800, margin: 200 })
     .createData({ values: [{ c: "A", n: 1 }, { c: "Longer category", n: 2 }] })
     .createBarPlot({ x: "n", y: { field: "c", fieldType: "nominal" }, guides: false })
     .createYAxis({ title: false, ticksAndLabels: { labels: { align: "left", offset: 75 } } });

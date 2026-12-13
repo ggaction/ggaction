@@ -3,7 +3,7 @@ import test from "node:test";
 import { chart } from "../../../../src/ChartProgram.js";
 
 function program() {
-  return chart().createCanvas({ width: 200, height: 120, margin: 10 })
+  return chart().createCanvas({ layout: "strict", width: 200, height: 120, margin: 10 })
     .createData({ id: "data", values: [{ x: 0, y: 5 }, { x: 10, y: 15 }] })
     .createPointMark({ id: "points" }).encodeX({ field: "x" }).encodeY({ field: "y" });
 }
@@ -31,7 +31,7 @@ test("validates mutually exclusive options and rematerializes after Canvas edits
 
 test("creates and edits outward top and right ticks", () => {
   const created = chart()
-    .createCanvas({
+    .createCanvas({ layout: "strict",
       width: 240,
       height: 180,
       margin: { top: 30, right: 30, bottom: 20, left: 20 }

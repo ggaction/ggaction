@@ -2,7 +2,8 @@ import { finishCanvasStages } from "./canvasResourceRevision.js";
 import { annotateError } from "../core/diagnostics.js";
 import { createGraphicBounds } from "../layout/canvas.js";
 import { evaluateResponsiveLayout, RESPONSIVE_ITERATIONS } from "../layout/responsivePolicy.js";
-import { unionConcreteGraphicBounds } from "../grammar/schemas/graphicBounds.js";
+import { resolveConcreteGraphicBounds } from "../grammar/schemas/graphicBounds.js";
+import { releasedMargin } from "../grammar/responsiveCanvas.js";
 import { resolveGuideCollisionBlocks } from "./guides/resources.js";
 import { planCanvasRematerialization } from "./layout.js";
 import { applyMaterializationPlan } from "./planner.js";
@@ -10,10 +11,26 @@ import { applyMaterializationPlan } from "./planner.js";
 const toBounds = plot => ({ left: plot.x, right: plot.x + plot.width,
   top: plot.y, bottom: plot.y + plot.height });
 
+// Ink more than one Canvas away from the Canvas is not guide space: a mark
+// drawn through a scale whose explicit domain excludes its value lands there.
+// No reservation can bring it in, so only its part inside the Canvas counts.
+function layoutInk(bounds, canvas) {
+  if (bounds === undefined) return undefined;
+  const { width, height } = canvas.properties;
+  if (bounds.left >= -width && bounds.right <= 2 * width && bounds.top >= -height && bounds.bottom <= 2 * height) return bounds;
+  const clamped = { left: Math.max(bounds.left, 0), right: Math.min(bounds.right, width),
+    top: Math.max(bounds.top, 0), bottom: Math.min(bounds.bottom, height) };
+  return clamped.right >= clamped.left && clamped.bottom >= clamped.top ? clamped : undefined;
+}
+
 function measuredPass(program, plot) {
   const graphic = program.graphicSpec, canvas = graphic.objects.canvas;
   const ids = graphic.order.flatMap(id => id === "canvas" ? canvas.children ?? [] : [id]);
-  const occupied = unionConcreteGraphicBounds(graphic, ids, program.materializationConfigs.textMetrics) ?? plot;
+  const inks = ids.map(id => layoutInk(resolveConcreteGraphicBounds(graphic, id, program.materializationConfigs.textMetrics), canvas))
+    .filter(bounds => bounds !== undefined);
+  const occupied = inks.length === 0 ? plot : {
+    left: Math.min(...inks.map(ink => ink.left)), right: Math.max(...inks.map(ink => ink.right)),
+    top: Math.min(...inks.map(ink => ink.top)), bottom: Math.max(...inks.map(ink => ink.bottom)) };
   const blocks = resolveGuideCollisionBlocks(graphic, program.guideConfigs,
     program.titleConfig, program.materializationConfigs.textMetrics);
   return { plot, occupied, lanes: blocks.map(block => ({
@@ -21,18 +38,34 @@ function measuredPass(program, plot) {
   })) };
 }
 
-function nextPlot(pass, canvas, margin) {
-  const plot = pass.plot, occupied = pass.occupied;
-  const reserve = (side, required) => Math.max(margin[side], Math.ceil(required * 4) / 4);
-  const reservation = {
-    left: reserve("left", plot.left - occupied.left),
-    right: reserve("right", occupied.right - plot.right),
-    top: reserve("top", plot.top - occupied.top),
-    bottom: reserve("bottom", occupied.bottom - plot.bottom)
-  };
+const SIDES = Object.freeze(["left", "right", "top", "bottom"]);
+const reserved = (plot, canvas) => ({ left: plot.left, right: canvas.width - plot.right,
+  top: plot.top, bottom: canvas.height - plot.bottom });
+
+// A guide centered on the plot follows the plot by half of every reservation,
+// so its overflow shrinks geometrically. Two shrinking steps on one side name
+// the limit; jump there instead of spending a pass per halving.
+function accelerated(side, proposed, passes, canvas) {
+  if (passes.length < 2) return proposed;
+  const before = reserved(passes.at(-2).plot, canvas)[side], current = reserved(passes.at(-1).plot, canvas)[side];
+  const previousStep = current - before, step = proposed - current;
+  if (!(step > 0.25 && previousStep > step)) return proposed;
+  return Math.ceil((current + step * previousStep / (previousStep - step)) * 4) / 4;
+}
+
+function nextPlot(passes, canvas, minimum, padding) {
+  const { plot, occupied } = passes.at(-1);
+  const beyond = value => value > 0 ? value + padding : value;
+  const required = { left: beyond(plot.left - occupied.left), right: beyond(occupied.right - plot.right),
+    top: beyond(plot.top - occupied.top), bottom: beyond(occupied.bottom - plot.bottom) };
+  const reservation = Object.fromEntries(SIDES.map(side => [side, Math.max(minimum[side],
+    accelerated(side, Math.ceil(required[side] * 4) / 4, passes, canvas))]));
   return { left: reservation.left, right: canvas.width - reservation.right,
     top: reservation.top, bottom: canvas.height - reservation.bottom };
 }
+
+// Authored margins are the minimum reservation. Releasing them keeps a small
+// edge padding and gives the rest back to the plot and its guides.
 
 function failure(result, reason = result.reason) {
   return annotateError(new Error(`Responsive layout is unsatisfied (${reason}).`), {
@@ -46,11 +79,12 @@ export function withResponsiveLayout(program, apply, validateCandidate) {
   return finishCanvasStages(withResponsiveLayoutStages(program, function* (candidate) { return apply(candidate); }, validateCandidate));
 }
 
-export function* withResponsiveLayoutStages(program, apply, validateCandidate) {
+export function* withResponsiveLayoutStages(program, apply, validateCandidate, { releaseMargins = false, padding = 0 } = {}) {
   const config = program.materializationConfigs.canvas;
   const canvas = program.graphicSpec.objects.canvas.properties;
   const options = { canvas: { width: canvas.width, height: canvas.height }, minPlotSize: config.responsive.minPlotSize };
-  let plot = toBounds(createGraphicBounds({ ...canvas, margin: config.margin }));
+  const minimum = releaseMargins ? releasedMargin(config.margin) : config.margin;
+  let plot = toBounds(createGraphicBounds({ ...canvas, margin: minimum }));
   if (plot.right - plot.left < options.minPlotSize.width || plot.bottom - plot.top < options.minPlotSize.height) {
     throw failure(evaluateResponsiveLayout([{ plot, occupied: plot, lanes: [] }], options), "insufficient-space");
   }
@@ -74,7 +108,7 @@ export function* withResponsiveLayoutStages(program, apply, validateCandidate) {
         responsiveResult: result })._clone({ context });
     }
     if (result.status === "unsatisfied") throw failure(result);
-    const proposed = nextPlot(passes.at(-1), canvas, config.margin);
+    const proposed = nextPlot(passes, canvas, minimum, padding);
     if (![proposed.left, proposed.right, proposed.top, proposed.bottom].every(Number.isFinite) ||
         proposed.right <= proposed.left || proposed.bottom <= proposed.top) {
       throw failure(result, "insufficient-space");

@@ -13,7 +13,7 @@ import { axisThemeOffset } from "../../../src/actions/theme/state.js";
 import { ANIMATION_GUIDE_VERSION } from "../../../src/grammar/animation/guideState.js";
 
 const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} != ${b}`);
-const base = () => chart().createCanvas({ width: 700, height: 600, margin: 150 })
+const base = () => chart().createCanvas({ layout: "strict", width: 700, height: 600, margin: 150 })
   .createData({ values: [{ x: 0, y: 0 }, { x: 10, y: 10 }] }).createPointMark().encodeX({ field: "x" }).encodeY({ field: "y" });
 function state(program, channel = "x") {
   const config = program.guideConfigs.axis[channel].title, labelConfig = program.guideConfigs.axis[channel].labels;

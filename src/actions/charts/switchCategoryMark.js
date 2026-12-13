@@ -1,3 +1,4 @@
+import { withGuideLayoutValidation } from "../../materialization/guides/layout.js";
 import { closedAction } from "../../core/action.js";
 import { validatePositiveFinite } from "../../core/validation.js";
 import { supportsEndpointSummary } from "./endpoints.js";
@@ -58,7 +59,7 @@ function displayedGuides(program, layer) {
 
 export const switchCategoryMark = /* @__PURE__ */ closedAction(
   { op: "switchCategoryMark", description: "Switch a grouped summary between bars and points." }, OPTIONS,
-  function ({ target, to, fill, radius } = {}) {
+  withGuideLayoutValidation(function ({ target, to, fill, radius } = {}) {
     if (to !== "bar" && to !== "point") throw new Error('switchCategoryMark to must be "bar" or "point".');
     if (radius !== undefined) {
       if (to !== "point") throw new Error("switchCategoryMark radius applies only to points.");
@@ -92,5 +93,5 @@ export const switchCategoryMark = /* @__PURE__ */ closedAction(
     return reattachOwnerIntent(changed, detached.intent, "switchCategoryMark", {
       revised: [...(fill === undefined ? [] : ["fill"]), ...(radius === undefined ? [] : ["radius"])]
     });
-  }
+  })
 );

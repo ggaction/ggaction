@@ -8,7 +8,7 @@ const values = [0, 25, 50, 75, 100];
 const text = ["Long zero", "Long quarter", "Long middle", "Long three quarters", "Long hundred"];
 const labelMap = values.map((value, index) => ({ value, label: text[index] }));
 function base() {
-  return chart().createCanvas({ width: 250, height: 250, margin: { left: 40, right: 10, top: 10, bottom: 40 } })
+  return chart().createCanvas({ layout: "strict", width: 250, height: 250, margin: { left: 40, right: 10, top: 10, bottom: 40 } })
     .createData({ values: [{ x: 0, y: 0 }, { x: 100, y: 100 }] })
     .createLinePlot({ x: { field: "x", scale: { domain: [0, 100] } }, y: { field: "y", scale: { domain: [0, 100] } }, guides: false });
 }
@@ -73,7 +73,7 @@ test("flush validates boolean/rotation and cannot hide a label wider than the sc
 test("five full UTC timestamps fit a fixed 200-pixel span using explicit overlap allowance", () => {
   const start = Date.UTC(2012, 0, 1, 23), end = Date.UTC(2012, 0, 2, 3);
   const ticks = Array.from({ length: 5 }, (_, i) => start + i * 3600000);
-  const p = chart().createCanvas({ width: 251, height: 247, margin: { left: 44, top: 10, right: 7, bottom: 37 } })
+  const p = chart().createCanvas({ layout: "strict", width: 251, height: 247, margin: { left: 44, top: 10, right: 7, bottom: 37 } })
     .createData({ values: [{ t: start, v: 1 }, { t: end, v: 2 }] })
     .createLinePlot({ x: { field: "t", fieldType: "temporal", temporalUnit: "timestamp", scale: { domain: [start, end] } }, y: "v", guides: false })
     .createXAxis({ title: false, ticksAndLabels: { values: ticks, labels: { format: "%b %d, %Y %H:%M", fontSize: 10, offset: 7, flush: true, overlap: "allow" } } });

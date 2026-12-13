@@ -16,7 +16,7 @@ const rows = Object.freeze([
 
 function pointProgram({ position = "right", top = 100, right = 150, bottom = 100, left = 150 } = {}) {
   return chart()
-    .createCanvas({
+    .createCanvas({ layout: "strict",
       width: 760,
       height: 460,
       margin: { top, right, bottom, left }
@@ -104,7 +104,7 @@ test("samples and labels full and close numeric legend domains without collapse"
       value
     }));
     const program = chart()
-      .createCanvas({
+      .createCanvas({ layout: "strict",
         width: 760,
         height: 460,
         margin: { top: 30, right: 200, bottom: 60, left: 70 }
@@ -126,7 +126,7 @@ test("samples and labels full and close numeric legend domains without collapse"
   }
 
   const tiny = chart()
-    .createCanvas({ width: 760, height: 460, margin: { right: 200 } })
+    .createCanvas({ layout: "strict", width: 760, height: 460, margin: { right: 200 } })
     .createData({
       values: [
         { x: 0, y: 0, value: Number.MIN_VALUE },
@@ -173,7 +173,7 @@ test("formats temporal gradient labels from normalized time domains", () => {
     date: `${2020 + index}-01-01T00:00:00.000Z`
   }));
   const program = chart()
-    .createCanvas({
+    .createCanvas({ layout: "strict",
       width: 760,
       height: 460,
       margin: { top: 90, right: 150, bottom: 90, left: 150 }
@@ -211,7 +211,7 @@ test("uses the shared explicit formatter for quantitative and UTC legend labels"
     date: `${2020 + index}-01-01T00:00:00.000Z`
   }));
   const temporal = chart()
-    .createCanvas({ width: 760, height: 460, margin: { top: 90, right: 150, bottom: 90, left: 150 } })
+    .createCanvas({ layout: "strict", width: 760, height: 460, margin: { top: 90, right: 150, bottom: 90, left: 150 } })
     .createData({ values: temporalRows })
     .createPointMark()
     .encodeX({ field: "x" })

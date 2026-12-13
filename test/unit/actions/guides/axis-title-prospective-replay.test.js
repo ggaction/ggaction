@@ -103,7 +103,7 @@ test("named owners are resolved with the existing explicit target selector", () 
 
 test("X and Y numeric and omitted offsets converge through Canvas shrink and expansion", () => {
   for (const channel of ["X", "Y"]) for (const explicit of [false, true]) {
-    const p = chart().createCanvas({ width: 600, height: 500, margin: 130 })
+    const p = chart().createCanvas({ layout: "strict", width: 600, height: 500, margin: 130 })
       .createData({ values: [{ x: 0, y: 0 }, { x: 1, y: 100 }] })
       .createScatterPlot({ x: "x", y: "y", guides: false })
       [`create${channel}Axis`]({ title: { text: "Measure", ...(explicit ? { offset: 60 } : {}) } });
@@ -116,7 +116,7 @@ test("X and Y numeric and omitted offsets converge through Canvas shrink and exp
 });
 
 function compactAxis(axisId = "y", position = "left") {
-  return chart().createCanvas({ width: 340, height: 295,
+  return chart().createCanvas({ layout: "strict", width: 340, height: 295,
     margin: { left: 57, right: 83, top: 57, bottom: 38 } })
     .createData({ values: [{ x: 0, y: 6 }, { x: 1, y: 10 }, { x: 2, y: 16 }] })
     .createLinePlot({ x: { field: "x", scale: { domain: [0, 2] } },

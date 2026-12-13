@@ -13,7 +13,7 @@ const rows = [
 
 function createSeriesLine({ color = true, dash = true } = {}) {
   let program = chart()
-    .createCanvas({
+    .createCanvas({ layout: "strict",
       width: 400,
       height: 200,
       margin: { top: 20, right: 120, bottom: 20, left: 20 }
@@ -30,7 +30,7 @@ function createSeriesLine({ color = true, dash = true } = {}) {
 
 function createBottomSeriesLine() {
   return chart()
-    .createCanvas({
+    .createCanvas({ layout: "strict",
       width: 500,
       height: 340,
       margin: { top: 30, right: 30, bottom: 140, left: 40 }
@@ -45,7 +45,7 @@ function createBottomSeriesLine() {
 
 function createTopPointSeries() {
   return chart()
-    .createCanvas({
+    .createCanvas({ layout: "strict",
       width: 500,
       height: 300,
       margin: { top: 130, right: 30, bottom: 40, left: 40 }
@@ -170,7 +170,7 @@ test("preflights categorical legend cardinality and symbol recipes", () => {
   );
   const domain = Array.from({ length: 10_001 }, (_, index) => `group-${index}`);
   const large = chart()
-    .createCanvas({ width: 400, height: 200, margin: 20 })
+    .createCanvas({ layout: "strict", width: 400, height: 200, margin: 20 })
     .createData({ values: [{ x: 0, y: 0, group: domain[0] }] })
     .createPointMark()
     .encodeX({ field: "x" })

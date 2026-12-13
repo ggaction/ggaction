@@ -5,7 +5,7 @@ import { chart as basicChart } from "../../../../src/basic.js";
 import { assertAtomicFailures } from "../../../support/program-state.js";
 
 function base() {
-  return chart().createCanvas({ width: 640, height: 420,
+  return chart().createCanvas({ layout: "strict", width: 640, height: 420,
     margin: { left: 60, right: 180, top: 40, bottom: 60 } })
     .createData({ values: [{ x: 1, y: 2, m: 10, group: "A" },
       { x: 2, y: 3, m: 20, group: "B" }, { x: 3, y: 5, m: 30, group: "B" }] })
@@ -88,7 +88,7 @@ test("rejects unsupported standalone size options and invalid proposals atomical
   }
   assertAtomicFailures(p, failures.map(args => ({ operation: () => p.editLegend(args), inputs: [args] })));
   assert.throws(() => p.editLegendLayout({ position: "left" }), /more left-margin or Canvas space/);
-  const basic = basicChart().createCanvas({ margin: { right: 180 } }).createData({ values: [{ x: 1, y: 2, m: 3 }] })
+  const basic = basicChart().createCanvas({ layout: "strict", margin: { right: 180 } }).createData({ values: [{ x: 1, y: 2, m: 3 }] })
     .createPointMark().encodeX({ field: "x" }).encodeY({ field: "y" }).encodeSize({ field: "m" });
   const basicLegend = basic.createLegend({ channels: ["size"] });
   assert.equal(basicLegend.graphicSpec.objects.sizeLegendSymbols.items.length, 5);

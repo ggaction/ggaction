@@ -1,3 +1,4 @@
+import { withGuideLayoutValidation } from "../../materialization/guides/layout.js";
 import { assertFacadeBindingFrame } from "./frame.js";
 import { previewMarkRemovalFrame } from "../marks/remove.js";
 import { prepareFacadeMissingData } from './missing.js';
@@ -511,7 +512,7 @@ function reviseRoleGuideSamples(program, owner, current, revised, changes) {
 
 export const editEndpointPlot = /* @__PURE__ */ action(
   { op: "editEndpointPlot", description: "Atomically revise an endpoint plot's semantic roles." },
-  function (args = {}) {
+  withGuideLayoutValidation(function (args = {}) {
     validateFacadeOptions(args, EDIT_OPTIONS, "editEndpointPlot");
     const changes = Object.keys(args).filter(key => key !== "target");
     if (changes.length === 0) {
@@ -544,5 +545,5 @@ export const editEndpointPlot = /* @__PURE__ */ action(
     next = reviseRequestedScales(next, owner.id, revised, changes);
     const rebuilt = reattachOwnerIntent(next[KIND_METHOD[current.kind]](revised), detached.intent, operation);
     return restoreStatisticalDependents(rebuilt, retained.references, { ...axes, fallbackSource: owner.id });
-  }
+  })
 );

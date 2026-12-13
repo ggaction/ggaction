@@ -6,7 +6,7 @@ import { chart } from "../../../../src/ChartProgram.js";
 import { renderToSVG } from "../../../../src/renderers/svg.js";
 
 function createCanvas() {
-  return chart().createCanvas({
+  return chart().createCanvas({ layout: "strict",
     width: 400,
     height: 200,
     margin: { top: 80, right: 20, bottom: 20, left: 20 }
@@ -14,7 +14,7 @@ function createCanvas() {
 }
 
 test("wrapped titles and subtitles remain editable beside a top categorical legend", () => {
-  const base = chart().createCanvas({
+  const base = chart().createCanvas({ layout: "strict",
     width: 600, height: 900,
     margin: { top: 320, right: 40, bottom: 300, left: 50 }
   }).createData({ values: [{ x: 1, y: 2, g: "A" }, { x: 2, y: 3, g: "B" }] })
@@ -234,7 +234,7 @@ test("validates title options, layout, duplicates, and component state", () => {
     /fontSize must be a positive/
   );
   assert.throws(
-    () => chart().createCanvas().createTitle({ text: "Title" }),
+    () => chart().createCanvas({ layout: "strict" }).createTitle({ text: "Title" }),
     /more top-margin space/
   );
   assert.throws(
@@ -246,7 +246,7 @@ test("validates title options, layout, duplicates, and component state", () => {
 });
 
 function createFourEdgeCanvas() {
-  return chart().createCanvas({
+  return chart().createCanvas({ layout: "strict",
     width: 520,
     height: 420,
     margin: { top: 100, right: 120, bottom: 120, left: 120 }
@@ -408,7 +408,7 @@ test("validates wrapping, editing, and edge layout atomically", () => {
 
 test("rejects same-edge axis collisions and accepts reserved spacing", () => {
   const chartWithAxes = chart()
-    .createCanvas({
+    .createCanvas({ layout: "strict",
       width: 520,
       height: 420,
       margin: { top: 80, right: 60, bottom: 120, left: 80 }

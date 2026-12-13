@@ -11,7 +11,7 @@ const relative = gap => ({ from: "labels", gap });
 const rows = [{ x: 0, y: 0, panel: "A" }, { x: 1, y: 4.3, panel: "A" },
   { x: 0, y: 0, panel: "B" }, { x: 1, y: 26.75, panel: "B" }];
 function base(factory = chart) {
-  return factory().createCanvas({ width: 1000, height: 900, margin: 200 })
+  return factory().createCanvas({ layout: "strict", width: 1000, height: 900, margin: 200 })
     .createData({ id: "rows", values: rows })
     .createScatterPlot({ x: "x", y: "y", guides: false });
 }
@@ -181,7 +181,7 @@ test("independent facet children recompute label widths and retain one stored ga
 });
 
 test("relative offset remains Cartesian-only in runtime and editable persisted state", () => {
-  const p = chart().createCanvas({ width: 800, height: 700, margin: 180 })
+  const p = chart().createCanvas({ layout: "strict", width: 800, height: 700, margin: 180 })
     .createData({ values: [{ x: 0, y: 1 }, { x: 1, y: 2 }] })
     .createPolarScatterPlot({ theta: "x", radius: "y", guides: false });
   assert.throws(() => p.createThetaAxisTitle({ offset: relative(4) }), /offset/);
@@ -189,7 +189,7 @@ test("relative offset remains Cartesian-only in runtime and editable persisted s
   const snapshot = JSON.parse(serializeProgram(titled)), state = decodeValue(snapshot.payload);
   state.materializationConfigs.guides.axis.theta.title.offset = relative(4);
   assert.throws(() => deserializeProgram(JSON.stringify({ ...snapshot, payload: encodeValue(state) })), /Cartesian/);
-  const parallel = chart().createCanvas({ width: 800, height: 700, margin: 180 })
+  const parallel = chart().createCanvas({ layout: "strict", width: 800, height: 700, margin: 180 })
     .createData({ values: [{ x: 0, y: 1 }, { x: 1, y: 2 }] })
     .createParallelCoordinates({ dimensions: ["x", "y"], guides: false });
   assert.throws(() => parallel.createParallelAxis({ field: "x", title: { offset: relative(4) } }), /offset/);

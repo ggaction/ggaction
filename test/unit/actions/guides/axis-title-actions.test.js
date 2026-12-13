@@ -190,7 +190,8 @@ test("rejects mirrored titles when the requested margin is too small", () => {
   const cramped = program().editCanvas({
     width: 200,
     height: 120,
-    margin: 10
+    margin: 10,
+    layout: "strict"
   });
   assert.throws(
     () => cramped.createXAxisTitle({ position: "top" }),
@@ -213,7 +214,7 @@ test("rejects mirrored titles when the requested margin is too small", () => {
 for (const channel of ["X", "Y"]) {
   test(`accepts a ${channel.toLowerCase()}-axis title in the actual gap between sparse labels`, () => {
     const base = chart()
-      .createCanvas({ width: 400, height: 300, margin: { left: 200, right: 40, top: 40, bottom: 40 } })
+      .createCanvas({ layout: "strict", width: 400, height: 300, margin: { left: 200, right: 40, top: 40, bottom: 40 } })
       .createData({ values: [{ x: 0, y: 0 }, { x: 10, y: 10 }] })
       .createPointMark()
       .encodeX({ field: "x", scale: { domain: [0, 10] } })

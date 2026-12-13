@@ -11,7 +11,7 @@ function definition(type, midpoint = false) {
     ...(midpoint ? { midpoint: 0 } : {}) };
 }
 function make(kind, { type = "sequential", legend = true } = {}) {
-  let p = chart().createCanvas({ width: 1000, height: 700, margin: 150 }).createData({ id: "data", values: rows });
+  let p = chart().createCanvas({ layout: "strict", width: 1000, height: 700, margin: 150 }).createData({ id: "data", values: rows });
   if (kind === "point") p = p.createPointMark({ id: "m" }).encodeX({ field: "x" }).encodeY({ field: "value" });
   if (kind === "bar") p = p.createBarMark({ id: "m" }).encodeX({ field: "category", fieldType: "nominal" }).encodeY({ field: "value", aggregate: "sum" });
   if (kind === "rect") p = p.createRectMark({ id: "m" }).encodeX({ field: "category", fieldType: "nominal" }).encodeY({ field: "row", fieldType: "nominal" });
@@ -126,14 +126,14 @@ test("a transition that cannot fit the new legend rolls back completely", () => 
 
 test("Basic creates typed interval legends and reports unsupported structural transitions clearly", async () => {
   const { chart: basicChart } = await import("../../../../src/basic.js");
-  const p = basicChart().createCanvas({ width: 1000, height: 700, margin: 150 }).createData({ values: rows })
+  const p = basicChart().createCanvas({ layout: "strict", width: 1000, height: 700, margin: 150 }).createData({ values: rows })
     .createBarPlot({ id: "m", x: "category", y: { field: "value", aggregate: "sum" }, color: { field: "value", fieldType: "quantitative", scale: definition("quantize") } });
   assert.equal(p.guideConfigs.legend.interval.target, "m");
   assert.throws(() => p.encodeColor({ target: "m", field: "value", fieldType: "quantitative", scale: definition("sequential") }), /Full ChartProgram/);
   assert.equal(p.editScale, undefined);
 });
 test("quantile transitions use final Bar aggregates rather than the source sample", () => {
-  const p = chart().createCanvas({ width: 1000, height: 700, margin: 150 })
+  const p = chart().createCanvas({ layout: "strict", width: 1000, height: 700, margin: 150 })
     .createData({ values: [{ category: "A", value: 1 }, { category: "A", value: 1 }, { category: "B", value: 4 }, { category: "B", value: 4 }] })
     .createBarPlot({ id: "m", x: "category", y: { field: "value", aggregate: "sum" }, color: { field: "value", fieldType: "quantitative", scale: { id: "colors" } } });
   const q = p.editScale({ id: "colors", type: "quantile", domain: "auto", range: colors });
@@ -142,7 +142,7 @@ test("quantile transitions use final Bar aggregates rather than the source sampl
   assert.deepEqual(fills(q), ["blue", "red"]);
 });
 test("point unknown fallback is explicit across type changes and remains excluded from domains", () => {
-  const p = chart().createCanvas({ width: 1000, height: 700, margin: 150 })
+  const p = chart().createCanvas({ layout: "strict", width: 1000, height: 700, margin: 150 })
     .createData({ values: [{ x: 0, value: 1 }, { x: 1, value: null }, { x: 2, value: 9 }] })
     .createScatterPlot({ id: "m", x: "x", y: "x", color: { field: "value", fieldType: "quantitative", scale: { id: "colors", unknown: "gray" } }, guides: false });
   const before = snapshot(p);

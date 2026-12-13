@@ -1,9 +1,11 @@
 import { annotateError, getErrorDetails } from "../core/diagnostics.js";
 import { validateWorkLimit } from "../core/validation.js";
-import { resolveTextBounds, textBoundsFitCanvas, textBoundsIntersect } from "../core/textMetrics.js";
+import { measureTextWidth, resolveTextBounds, textBoundsFitCanvas, textBoundsIntersect } from "../core/textMetrics.js";
+import { axisLabelTexts } from "./axisLabelText.js";
 import { mapContinuousScaleValues, mapOrdinalPositionValues } from "../grammar/scales/index.js";
 import { canvasOverflowError } from "../layout/canvas.js";
 import { prepareAxisLabelLayout, resolvePreparedAxisLabelLayout } from "./axisLabelLayout.js";
+import { labelFallbackPolicy } from "../grammar/responsiveLabels.js";
 
 const RESPONSIVE_FAILURES = new Set(["label-overlap", "label-lines", "label-size"]);
 
@@ -26,7 +28,7 @@ function candidate(input, config, indices) {
     throw annotateError(new Error(`The ${channel}-axis labels overlap each other.`), { reason: "label-overlap", requiredBounds });
   }
   if (titleBounds && labelBounds.some(item => textBoundsIntersect(item, titleBounds))) {
-    throw new Error(`The ${channel}-axis labels overlap the axis title.`);
+    throw annotateError(new Error(`The ${channel}-axis labels overlap the axis title.`), { reason: "guide-collision" });
   }
   return { ...resolved, labelBounds, requiredBounds };
 }
@@ -46,9 +48,10 @@ function responsiveLabelWidth({ scale, bounds, canvas, responsive, margin, value
 }
 
 export function resolveAxisLabelCandidates(input) {
-  const { config, responsive, values, channel, axisId = channel, canvas, profile } = input;
-  const policy = config.responsive;
+  const { config, responsive, values, channel, axisId = channel, canvas, profile, scale } = input;
+  const policy = labelFallbackPolicy(config, input.adopted);
   if (policy === undefined || responsive === undefined) return candidate(input, config);
+  const adoptedDefault = config.responsive === undefined;
   validateWorkLimit(values.length * (3 + policy.rotationCandidates.length), "Responsive label candidate work");
   const all = values.map((_, index) => index);
   const skipped = all.filter(index => index % policy.skipStride === 0);
@@ -60,12 +63,29 @@ export function resolveAxisLabelCandidates(input) {
     { stage: "skip", indices: skipped, options: { ...config, maxWidth: responsiveLabelWidth(input, config, skipped), wrap: config.wrap ?? "word" } }
   ];
   const rotated = candidates.at(-1);
-  for (const rotation of policy.rotationCandidates) {
-    if (config.flush === true && rotation !== 0) continue;
+  const rotations = policy.rotationCandidates.filter(rotation => config.flush !== true || rotation === 0);
+  if (adoptedDefault && channel === "x" && ["ordinal", "band", "point"].includes(scale?.type)) {
+    // Category names are the data: turn all of them before dropping any.
+    const length = Math.max(1, Math.min(canvas.width, canvas.height) / 3);
+    const skip = candidates.pop();
+    for (const rotation of rotations) {
+      candidates.push({ stage: "rotate", indices: all, options: { ...config, maxWidth: config.maxWidth ?? length, wrap: config.wrap ?? "word", rotation } });
+    }
+    candidates.push(skip);
+  }
+  for (const rotation of rotations) {
     candidates.push({ ...rotated, stage: "rotate", options: { ...rotated.options, rotation } });
   }
+  // The adopted default never breaks inside a word ("185" / "0"): a label that
+  // would need it turns or thins instead.
+  const widestWord = !adoptedDefault ? 0 : Math.max(0, ...axisLabelTexts(values, scale, config)
+    .flatMap(text => text.split(/\s+/u)).map(word => measureTextWidth(word,
+      { fontSize: config.fontSize, fontFamily: config.fontFamily, fontWeight: config.fontWeight }, profile)));
   for (const current of candidates) {
     try {
+      if (current.options.maxWidth !== undefined && current.options.maxWidth < widestWord && config.maxWidth === undefined) {
+        throw annotateError(new Error("Adopted label fallback would break a word."), { reason: "label-lines" });
+      }
       const resolved = candidate(input, current.options, current.indices);
       requiredBounds = resolved.requiredBounds;
       const counts = new Map();
@@ -78,6 +98,8 @@ export function resolveAxisLabelCandidates(input) {
           fontFamily: config.fontFamily, fontWeight: config.fontWeight, rotation: current.options.rotation }, profile);
         return measured.right - measured.left > canvas.width || measured.bottom - measured.top > canvas.height;
       })) throw annotateError(new Error("Responsive label exceeds Canvas dimensions."), { reason: "label-size" });
+      // The adopted default leaves no record on labels that fit as authored.
+      if (adoptedDefault && current.stage === "native") return resolved;
       return { ...resolved, responsiveResult: { stage: current.stage, reason: lastReason,
         indices: resolved.indices, rotation: current.options.rotation,
         ...(current.options.maxWidth === undefined ? {} : { maxWidth: current.options.maxWidth, wrap: current.options.wrap }) } };

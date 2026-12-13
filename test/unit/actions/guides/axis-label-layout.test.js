@@ -12,7 +12,7 @@ const categories = Object.freeze([
 
 function source() {
   return chart()
-    .createCanvas({
+    .createCanvas({ layout: "strict",
       width: 520,
       height: 420,
       margin: { top: 40, right: 40, bottom: 170, left: 60 }

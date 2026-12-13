@@ -1,3 +1,4 @@
+import { ADOPTED_LABEL_POLICY } from "./grammar/responsiveLabels.js";
 import { resolveTablePlot } from "./materialization/table/plot.js";
 import { resolveWaterfallPlot } from "./materialization/waterfall/plot.js";
 import { resolveOHLCPlot } from "./materialization/ohlc/plot.js";
@@ -671,7 +672,7 @@ export function inspectProgram(program, { target } = {}) {
       layouts.push({ childPath: path, policy: current.materializationConfigs.canvas.responsive,
         result: current.materializationConfigs.canvas.responsiveResult,
         labels: Object.entries(current.guideConfigs.axis ?? {}).flatMap(([id, axis]) =>
-          axis.labels?.responsiveResult === undefined ? [] : [{ id, policy: axis.labels.responsive, result: axis.labels.responsiveResult }]) });
+          axis.labels?.responsiveResult === undefined ? [] : [{ id, policy: axis.labels.responsive ?? ADOPTED_LABEL_POLICY, result: axis.labels.responsiveResult }]) });
     }
     const appearance = appearanceContext(current, ACTION_DESCRIPTORS);
     const scopedKey = key => namespaces.reduceRight((result, namespace) => namespaceItemKey(result, namespace), key);

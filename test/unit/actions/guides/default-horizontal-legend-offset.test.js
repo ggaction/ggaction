@@ -8,7 +8,7 @@ import { resolveGuideCollisionBlocks } from "../../../../src/materialization/gui
 
 const data = [{x:0,y:1,g:"A",v:0},{x:1,y:2,g:"B",v:25},{x:2,y:1,g:"C",v:100}];
 function source(factory=chart) {
-  return factory().createCanvas({width:900,height:700,margin:200}).createData({values:data})
+  return factory().createCanvas({ layout: "strict",width:900,height:700,margin:200}).createData({values:data})
     .createScatterPlot({id:"points",x:"x",y:"y",color:"g",guides:false});
 }
 const legend = position => ({position,labels:{fontSize:10},titleStyle:{fontSize:11}});
@@ -104,7 +104,7 @@ test("old snapshots remain fixed and malformed private offset intent is rejected
 });
 
 test("compact bottom margins fit a native gap after ten-pixel labels without an axis title",()=>{
-  const p=chart().createCanvas({width:520,height:443,margin:{left:26,top:76,right:94,bottom:67}})
+  const p=chart().createCanvas({ layout: "strict",width:520,height:443,margin:{left:26,top:76,right:94,bottom:67}})
     .createData({values:data}).createScatterPlot({x:"x",y:"y",color:"g",guides:false})
     .createGuides({axes:{x:{ticksAndLabels:{labels:{fontSize:10,offset:7}},title:false},y:false},grid:false,
       legend:{position:"bottom",direction:"horizontal",labels:{fontSize:10},titleStyle:{fontSize:11,fontWeight:700}}});

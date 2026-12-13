@@ -8,7 +8,7 @@ import { resolveConcreteGraphicBounds } from "../../../../src/grammar/schemas/gr
 import { createMockCanvasContext, findCanvasCalls } from "../../../support/canvas.js";
 
 function base() {
-  return chart().createCanvas({ width: 600, height: 500, margin: 110 })
+  return chart().createCanvas({ layout: "strict", width: 600, height: 500, margin: 110 })
     .createData({ values: [{ x: 0, y: 0, panel: "A" }, { x: 10, y: 10, panel: "B" }] })
     .createScatterPlot({ x: "x", y: "y", guides: false });
 }
@@ -85,7 +85,7 @@ test("facet snapshots retain translated axis-title lines through persistence and
 
 test("a short multiline block fits where a falsely concatenated estimate would overflow", () => {
   const words = "A moderately long description";
-  const p = chart().createCanvas({ width: 320, height: 300, margin: 45 })
+  const p = chart().createCanvas({ layout: "strict", width: 320, height: 300, margin: 45 })
     .createData({ values: [{ x: 0, y: 0 }, { x: 10, y: 10 }] })
     .createScatterPlot({ x: "x", y: "y", guides: false });
   assert.doesNotThrow(() => p.createYAxisTitle({ text: `${words}\n${words}`, fontSize: 11, offset: 30 }));

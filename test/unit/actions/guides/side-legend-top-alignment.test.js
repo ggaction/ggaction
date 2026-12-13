@@ -7,7 +7,7 @@ import { resolveSingleSideLegendPlacement } from "../../../../src/layout/legendL
 
 const families = ["color", "series", "gradient", "interval", "size", "opacity", "strokeWidth"];
 function base(kind, factory = chart, top = 200) {
-  let p = factory().createCanvas({ width: 1200, height: 1100,
+  let p = factory().createCanvas({ layout: "strict", width: 1200, height: 1100,
     margin: { left: 400, right: 400, top, bottom: 200 } })
     .createData({ values: [{ x: 0, y: 0, m: 1, g: "A" }, { x: 10, y: 10, m: 10, g: "B" }] });
   p = kind === "strokeWidth" ? p.createLineMark() : p.createPointMark();

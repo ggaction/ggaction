@@ -50,12 +50,13 @@ test("Canvas errors retain their message and expose only recoverable overflow", 
     reason: "canvas-overflow",
     canvasOverflow: { top: 0, right: 0, bottom: 0, left: 4 }
   });
-  assert.equal(getErrorDetails(canvasOverflowError("Invalid geometry.", [], canvas)), undefined);
+  // Without a measurable overflow it is still a guide-space failure.
+  assert.deepEqual(getErrorDetails(canvasOverflowError("Invalid geometry.", [], canvas)), { reason: "guide-space" });
 });
 
 test("Measured guide failures permit immutable retries preserving a small inner plot", () => {
   const labels = ["Long category label alpha", "Long category label beta"];
-  const source = chart().createCanvas({ width: 130, height: 130, margin: 50 })
+  const source = chart().createCanvas({ layout: "strict", width: 130, height: 130, margin: 50 })
     .createData({ values: labels.flatMap((x, i) => labels.map((y, j) => ({ x, y, z: i + j }))) });
   const before = JSON.stringify(source);
   const create = program => program.createHeatmap({

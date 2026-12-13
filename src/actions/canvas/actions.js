@@ -15,6 +15,7 @@ import {
 import { cloneAndFreeze } from "../../core/immutable.js";
 import { validateOptionObject } from "../../core/validation.js";
 import { normalizeResponsiveCanvas } from "../../grammar/responsiveCanvas.js";
+import { adoptedResponsivePolicy } from "../../materialization/guides/adoptedLayout.js";
 import { withGuideLayoutTransaction, withGuideLayoutTransactionStages } from "../../materialization/guides/layout.js";
 import {
   applyMaterializationPlan,
@@ -34,8 +35,10 @@ const CANVAS_OPTIONS = Object.freeze([
   "margin",
   "plot",
   "plotBorder",
-  "responsive"
+  "responsive",
+  "layout"
 ]);
+const LAYOUTS = Object.freeze(["auto", "strict"]);
 
 function validateOptions(args, operation, { allowEmpty = false } = {}) {
   validateOptionObject(args, CANVAS_OPTIONS, operation, { allowEmpty });
@@ -67,12 +70,29 @@ function resolveCanvasState(properties, args, config = {}) {
   };
   delete state.plot;
   delete state.responsive;
-  const responsive = Object.hasOwn(args, "responsive")
-    ? normalizeResponsiveCanvas(args.responsive) : config.responsive;
-  const plot = resolveCanvasPlot(args, config.plot);
-  if (responsive !== undefined && plot !== undefined) {
+  delete state.layout;
+  if (Object.hasOwn(args, "layout") && !LAYOUTS.includes(args.layout)) {
+    throw new Error('Canvas layout must be "auto" or "strict".');
+  }
+  const layout = Object.hasOwn(args, "layout") ? args.layout : config.layout ?? "auto";
+  if (layout === "strict") state.layout = "strict";
+  // The two sizing modes exclude each other. Naming both in one call is a
+  // conflict; naming one replaces the other the Canvas had before.
+  const asksPlot = Object.hasOwn(args, "plot") && args.plot !== false;
+  const asksResponsive = Object.hasOwn(args, "responsive") && args.responsive !== false;
+  if (asksPlot && asksResponsive) {
     throw new Error("Canvas responsive cannot be combined with exact inner plot dimensions.");
   }
+  const plot = asksResponsive ? undefined : resolveCanvasPlot(args, config.plot);
+  // Measured layout the engine adopted is not an authored decision: an exact
+  // plot, strict margins or an explicit responsive option replaces it.
+  const keepsAdopted = config.adoptedLayout === true && !Object.hasOwn(args, "responsive") &&
+    plot === undefined && layout !== "strict";
+  if (keepsAdopted) state.adoptedLayout = true;
+  // The adopted minimum plot follows the Canvas size it was derived from.
+  const responsive = Object.hasOwn(args, "responsive") ? normalizeResponsiveCanvas(args.responsive)
+    : keepsAdopted ? adoptedResponsivePolicy(state)
+    : config.adoptedLayout === true || asksPlot ? undefined : config.responsive;
   if (responsive !== undefined) {
     state.responsive = responsive;
     if (config.responsiveResult !== undefined) state.responsiveResult = config.responsiveResult;
@@ -102,6 +122,8 @@ function canvasConfig(state) {
     ...(state.responsive === undefined ? {} : { responsive: state.responsive,
       ...(state.responsiveResult === undefined ? {} : { responsiveResult: state.responsiveResult }) }),
     ...(state.plot === undefined ? {} : { plot: state.plot, requestedMargin: state.requestedMargin }),
+    ...(state.layout === undefined ? {} : { layout: state.layout }),
+    ...(state.adoptedLayout === true && state.responsive !== undefined ? { adoptedLayout: true } : {}),
     ...(state.plotBorder === false ? {} : { plotBorder: state.plotBorder }) };
 }
 
@@ -143,7 +165,7 @@ export function* editCanvasStages(program, args = {}, scope) {
   validateOptions(args, "editCanvas");
   const state = resolveCanvasState(requireCanvas(program).properties, args, program.materializationConfigs.canvas);
   assertBorderAvailable(program, state);
-  const changesLayout = ["width", "height", "margin", "plot", "responsive"].some(key => Object.hasOwn(args, key));
+  const changesLayout = ["width", "height", "margin", "plot", "responsive", "layout"].some(key => Object.hasOwn(args, key));
   const preview = previewCanvasState(program, state);
   if (changesLayout) {
     const plot = state.responsive === undefined ? undefined : createGraphicBounds(state);

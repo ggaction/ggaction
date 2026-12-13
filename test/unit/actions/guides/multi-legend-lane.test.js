@@ -20,7 +20,7 @@ const rows = Object.freeze([
 
 function base({ height = 520, left = 70, right = 230 } = {}) {
   return chart()
-    .createCanvas({
+    .createCanvas({ layout: "strict",
       width: 760,
       height,
       margin: { top: 40, right, bottom: 60, left }
@@ -79,7 +79,7 @@ function laneCoordinates(program) {
 
 function horizontalBase(position, options = {}) {
   return chart()
-    .createCanvas({
+    .createCanvas({ layout: "strict",
       width: 760,
       height: 620,
       margin: {
@@ -217,7 +217,7 @@ test("fails atomically when a second block cannot fit", () => {
 
 test("aligns gradient and opacity recipes in the same side lane", () => {
   const program = chart()
-    .createCanvas({
+    .createCanvas({ layout: "strict",
       width: 760,
       height: 600,
       margin: { top: 40, right: 230, bottom: 60, left: 70 }
@@ -247,7 +247,7 @@ test("orders independent interval and stroke-width recipes by layer", () => {
     { x: 2, y: 6, group: "B", amount: 16, weight: 10 }
   ];
   const program = chart()
-    .createCanvas({
+    .createCanvas({ layout: "strict",
       width: 760,
       height: 600,
       margin: { top: 40, right: 230, bottom: 60, left: 70 }
@@ -360,7 +360,7 @@ test("replays top lanes after Canvas edits", () => {
   });
   const direct = createHorizontal(
     chart()
-      .createCanvas({
+      .createCanvas({ layout: "strict",
         width: 820,
         height: 660,
         margin: { top: 270, right: 80, bottom: 60, left: 80 }
@@ -403,7 +403,7 @@ test("converges horizontal lanes across legend, scale, and Canvas edits", () => 
 
 test("aligns top gradient and opacity recipes in one row", () => {
   const program = chart()
-    .createCanvas({
+    .createCanvas({ layout: "strict",
       width: 760,
       height: 620,
       margin: { top: 280, right: 70, bottom: 60, left: 70 }
@@ -438,7 +438,7 @@ test("aligns top gradient and opacity recipes in one row", () => {
 
 function createThreeFamilyHorizontal(position) {
   return chart()
-    .createCanvas({
+    .createCanvas({ layout: "strict",
       width: 760,
       height: 620,
       margin: {
@@ -517,7 +517,7 @@ for (const position of ["top", "bottom"]) {
 
 test("restores a retained horizontal block after removing its sibling target", () => {
   const encoded = chart()
-    .createCanvas({
+    .createCanvas({ layout: "strict",
       width: 760,
       height: 620,
       margin: { top: 250, right: 70, bottom: 60, left: 70 }

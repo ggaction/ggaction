@@ -7,7 +7,7 @@ import { resolveConcreteGraphicBounds, unionConcreteGraphicBounds } from "../../
 
 const edges = ["right", "left", "top", "bottom"];
 function base(create = chart) {
-  return create().createCanvas({ width: 1200, height: 1000, margin: 300 })
+  return create().createCanvas({ layout: "strict", width: 1200, height: 1000, margin: 300 })
     .createData({ values: [{ x: 1, y: 1, m: 0, g: "A" }, { x: 2, y: 2, m: 5, g: "B" }, { x: 3, y: 1, m: 10, g: "C" }] })
     .createPointMark().encodeX({ field: "x" }).encodeY({ field: "y" })
     .encodeColor({ field: "g" }).encodeShape({ field: "g" })

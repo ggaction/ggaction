@@ -10,6 +10,7 @@ import { applyMaterializationPlan } from "../planner.js";
 import { assertGuideCollisionBlocks } from "../../layout/guideCollisions.js";
 import { resolveGuideCollisionBlocks } from "./resources.js";
 import { hasPlotUnderlays } from "../plotDrawOrder.js";
+import { canAdoptMeasuredLayout, adoptMeasuredLayout, hasAdoptedLayout, isGuideSpaceError, explainGuideSpace } from "./adoptedLayout.js";
 import { prepareCanvasResourceRevisionStages, applyCanvasResourceRevision, finishCanvasStages } from "../canvasResourceRevision.js";
 export { resolveGuideCollisionBlocks } from "./resources.js";
 
@@ -65,21 +66,68 @@ export function withGuideLayoutTransaction(program, apply, options = {}) {
   return finishCanvasStages(withGuideLayoutTransactionStages(program, function* (candidate) { return apply(candidate); }, options));
 }
 
-export function* withGuideLayoutTransactionStages(program, apply, { validateCandidate } = {}, scope) {
+function* measuredTransactionStages(program, apply, validateCandidate, scope, solve) {
+  const result = yield* withResponsiveLayoutStages(program, function* (candidate) {
+    return yield* applyGuidePassStages(candidate, function* (current) {
+      const applied = yield* apply(resetLegendClipGraphics(restoreLegendItemsOffset(restoreGuideVisibilityPaint(current))));
+      // A source action already computes its route closure against this pass's
+      // bounds. Guide-only edits still need their viewport-dependent results.
+      const resources = yield* prepareCanvasResourceRevisionStages(applied, scope);
+      const settled = applyCanvasResourceRevision(applied, resources);
+      return applyMaterializationPlan(settled, planCanvasRematerialization(settled));
+    });
+  }, validateCandidate, solve);
+  return validateFinalGuideLayout(result);
+}
+
+// Guides that reach past the authored margin keep this distance from the
+// Canvas edge: measured text widths are estimates.
+const ADOPTED_EDGE_PADDING = 4;
+
+// Adopted layout first keeps the authored margins as minimums. When the guides
+// still do not fit, the margins are released to the plot and its guides.
+function* adoptedTransactionStages(program, apply, validateCandidate, scope, shortfall) {
+  let first = shortfall;
+  try {
+    return yield* measuredTransactionStages(program, apply, validateCandidate, scope, { padding: ADOPTED_EDGE_PADDING });
+  } catch (error) {
+    if (!isGuideSpaceError(error)) throw error;
+    first ??= error;
+  }
+  try {
+    return yield* measuredTransactionStages(program, apply, validateCandidate, scope,
+      { releaseMargins: true, padding: ADOPTED_EDGE_PADDING });
+  } catch (error) {
+    if (!isGuideSpaceError(error)) throw error;
+    throw explainGuideSpace(first, error, program);
+  }
+}
+
+// A fixed-size Canvas places guides in its authored margins. When they do not
+// fit, it keeps its outer size and adopts measured layout (authored margins
+// become minimums, the plot yields the space) instead of failing the edit.
+// `layout: "strict"` keeps the margins exact.
+export function* withGuideLayoutTransactionStages(program, apply, options = {}, scope) {
   if (program.context.deferGuideLayoutValidation === true) return yield* apply(program);
   if (program.materializationConfigs.canvas?.responsive !== undefined) {
-    const result = yield* withResponsiveLayoutStages(program, function* (candidate) {
-      return yield* applyGuidePassStages(candidate, function* (current) {
-        const applied = yield* apply(resetLegendClipGraphics(restoreLegendItemsOffset(restoreGuideVisibilityPaint(current))));
-        // A source action already computes its route closure against this pass's
-        // bounds. Guide-only edits still need their viewport-dependent results.
-        const resources = yield* prepareCanvasResourceRevisionStages(applied, scope);
-        const settled = applyCanvasResourceRevision(applied, resources);
-        return applyMaterializationPlan(settled, planCanvasRematerialization(settled));
-      });
-    }, validateCandidate);
-    return validateFinalGuideLayout(result);
+    return hasAdoptedLayout(program)
+      ? yield* adoptedTransactionStages(program, apply, options.validateCandidate, scope)
+      : yield* measuredTransactionStages(program, apply, options.validateCandidate, scope);
   }
+  if (!canAdoptMeasuredLayout(program)) {
+    return yield* authoredMarginTransactionStages(program, apply, options, scope);
+  }
+  let shortfall;
+  try {
+    return yield* authoredMarginTransactionStages(program, apply, options, scope);
+  } catch (error) {
+    if (!isGuideSpaceError(error)) throw error;
+    shortfall = error;
+  }
+  return yield* adoptedTransactionStages(adoptMeasuredLayout(program), apply, options.validateCandidate, scope, shortfall);
+}
+
+function* authoredMarginTransactionStages(program, apply, { validateCandidate } = {}, scope) {
   const plot = program.materializationConfigs.canvas?.plot;
   let margin = program.materializationConfigs.canvas?.margin;
   let result;

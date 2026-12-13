@@ -2,6 +2,7 @@ import { validateTextAlignment } from "../../core/validation.js";
 import { textBoundsFitCanvas } from "../../core/textMetrics.js";
 import { resolveGuideCollisionBlocks } from "../../materialization/guides/resources.js";
 import { canvasOverflowError } from "../../layout/canvas.js";
+import { annotateError } from "../../core/diagnostics.js";
 import { validateFontStyle } from "../../core/font.js";
 import { isPlainObject } from "../../core/immutable.js";
 import {
@@ -53,6 +54,10 @@ export const TITLE_DEFAULTS = Object.freeze({
   })
 });
 const DEFAULTS = TITLE_DEFAULTS;
+const TITLE_EDGE_CLEARANCE = 8;
+// Measured text widths are estimates; a wrapped line keeps a small reserve.
+const WRAP_RESERVE = 0.88;
+const MINIMUM_WRAPPED_TITLE_WIDTH = 96;
 
 export function validateTitleString(value, label, multiline = false) {
   validateNonEmptyString(value, label);
@@ -210,7 +215,7 @@ function validateLayout(position, titleBounds, plot, canvas, deferCanvasFit) {
     right: titleBounds.left >= plot.x + plot.width
   }[position];
   if (!outsidePlot) {
-    throw new Error(`Chart title requires more ${position}-margin space.`);
+    throw annotateError(new Error(`Chart title requires more ${position}-margin space.`), { reason: "guide-space" });
   }
 }
 
@@ -226,7 +231,7 @@ export function resolveTitleLayout(program, config) {
   ) {
     throw new Error("Chart title layout requires Canvas bounds and dimensions.");
   }
-  const block = buildTitleReadingBlock({
+  const texts = {
     text: validateTitleString(program.semanticSpec.title.text, "Chart title text", true),
     subtitle: program.semanticSpec.title.subtitle === undefined
       ? undefined
@@ -234,10 +239,24 @@ export function resolveTitleLayout(program, config) {
           program.semanticSpec.title.subtitle,
           "Chart subtitle", true
         )
-  }, config, program.materializationConfigs.textMetrics);
+  };
   const automatic = program.materializationConfigs.canvas?.plot !== undefined || program.materializationConfigs.canvas?.responsive !== undefined;
   const near = ["top", "left"].includes(config.position);
   const horizontal = ["top", "bottom"].includes(config.position);
+  let block = buildTitleReadingBlock(texts, config, program.materializationConfigs.textMetrics);
+  if (horizontal && config.maxWidth === undefined && program.materializationConfigs.canvas?.responsive !== undefined) {
+    // Measured layout keeps the Canvas width: a line wider than the Canvas
+    // wraps to it. The authored config keeps no maxWidth, so a wider Canvas
+    // shows the line whole again.
+    const anchor = alignedTextAnchor(plot.x, plot.width, config.align) + (config.alongOffset ?? 0);
+    const room = (config.align === "right" ? anchor
+      : config.align === "center" ? 2 * Math.min(anchor, canvas.properties.width - anchor)
+      : canvas.properties.width - anchor) - TITLE_EDGE_CLEARANCE;
+    if (block.width > room * WRAP_RESERVE && room >= MINIMUM_WRAPPED_TITLE_WIDTH) {
+      block = buildTitleReadingBlock(texts, { ...config, maxWidth: room * WRAP_RESERVE, wrap: config.wrap ?? "word" },
+        program.materializationConfigs.textMetrics);
+    }
+  }
   let titleEdge = horizontal ? plot.y + (near ? 0 : plot.height)
     : plot.x + (near ? 0 : plot.width);
   if (automatic) {

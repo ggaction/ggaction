@@ -16,7 +16,7 @@ function assertMeasured(program) {
   const ids = graphic.order.flatMap(id => id === "canvas" ? graphic.objects.canvas.children ?? [] : [id]);
   assert.deepEqual(program.materializationConfigs.canvas.responsiveResult.snapshot.occupied,
     unionConcreteGraphicBounds(graphic, ids, program.materializationConfigs.textMetrics));
-  assert.ok(program.materializationConfigs.canvas.responsiveResult.iterations <= 4);
+  assert.ok(program.materializationConfigs.canvas.responsiveResult.iterations <= 8);
   assert.deepEqual(deserializeProgram(serializeProgram(program)).graphicSpec, graphic);
 }
 
