@@ -26,6 +26,12 @@ function fieldOf(value) {
   return spec(value)?.field;
 }
 
+// A statistic as a request states it: an operation, a parameter object
+// (`{ op: "quantile", probability }`), or `false` for none.
+export function isStatistic(value) {
+  return typeof value === "string" || value === false || isPlainObject(value) && typeof value.op === "string";
+}
+
 export function isDiscrete(role) {
   return DISCRETE.has(role?.fieldType);
 }
@@ -91,16 +97,17 @@ function readCategoryValue(aggregateKey) {
   return (options, context, { partial = false } = {}) => {
     const category = typed(options.category, context);
     // `value: { field, aggregate }` states the summary the way a position channel does.
-    const aggregate = options[aggregateKey] ?? (typeof options.value?.aggregate === "string" ? options.value.aggregate : undefined);
+    const aggregate = isStatistic(options[aggregateKey]) ? options[aggregateKey]
+      : isStatistic(options.value?.aggregate) ? options.value.aggregate : undefined;
     const field = fieldOf(options.value);
     // An aggregate named alone beside a request revises the value it has.
-    if (partial && field === undefined && category === undefined && typeof aggregate === "string") return { aggregate };
+    if (partial && field === undefined && category === undefined && aggregate !== undefined) return { aggregate };
     return {
       ...(category === undefined ? {} : { along: { field: category.field,
         fieldType: isDiscrete(category) ? category.fieldType : "nominal" } }),
       ...(field === undefined
         ? (aggregate === "count" || aggregateKey === "aggregate" && !partial ? { value: { aggregate: "count" } } : {})
-        : { value: { field, ...(typeof aggregate === "string" ? { aggregate }
+        : { value: { field, ...(aggregate !== undefined ? { aggregate }
           : aggregateKey === "aggregate" ? { aggregate: "sum" } : {}) } }),
       orientation: options.orientation ?? context.orientationOf(category?.field),
       series: seriesOf(options, context, [category?.field])
@@ -117,8 +124,10 @@ function position(role) {
   return role.fieldType === undefined ? role.field : { field: role.field, fieldType: role.fieldType };
 }
 
+// `false`: the value is drawn as it is, without a summary.
 function measured(role, aggregates = true) {
-  return aggregates && role.aggregate !== undefined ? { field: role.field, aggregate: role.aggregate } : role.field;
+  return aggregates && role.aggregate !== undefined && role.aggregate !== false
+    ? { field: role.field, aggregate: role.aggregate } : role.field;
 }
 
 function placed(roles, along, value) {
@@ -167,15 +176,24 @@ const BY_COLOR = field => ({ color: field });
 const BY_GROUP = field => ({ groupBy: field });
 const BY_GROUP_AND_COLOR = field => ({ groupBy: field, color: field });
 
+// `statistics`: what a kind draws as the value's statistic. `none` whether it
+// draws the value unsummarized (`aggregate: false`); `operations` the ones it
+// takes (else any aggregate operation or parameter object). A kind without it
+// takes no statistic (one carried by `aggregates: false` excepted).
+const ANY_STATISTIC = Object.freeze({ none: true });
+const SUMMARIZED = Object.freeze({ none: false });
+const ENDPOINT_STATISTICS = Object.freeze({ none: true, operations: Object.freeze(["mean", "median", "sum", "min", "max"]) });
+const TOTALS = Object.freeze({ none: false, operations: Object.freeze(["count", "sum"]) });
+
 // `needs.along`: "category" a discrete variable, "any" a variable of any type.
 // `aggregates: false`: the action draws one mark per row, so an aggregated
 // value is summarized into its own dataset first.
 // `axes`: where the roles sit; "field" kinds measure along x and count on y.
 export const PLOT_KINDS = Object.freeze({
   bar: { action: "createBarPlot", spelling: "positions", mark: "bar", needs: CATEGORY, read: readPositions, write: writePositions(),
-    split: BY_COLOR },
+    split: BY_COLOR, statistics: SUMMARIZED },
   line: { action: "createLinePlot", spelling: "positions", mark: "line", needs: POSITIONS, read: readPositions, write: writePositions(),
-    split: BY_COLOR },
+    split: BY_COLOR, statistics: ANY_STATISTIC },
   area: { action: "createAreaPlot", spelling: "positions", mark: "area", needs: POSITIONS, aggregates: false, read: readPositions,
     write: roles => ({ ...placed(roles, position(roles.along), roles.value.field),
       ...(roles.orientation === "horizontal" ? { valueChannel: "x" } : {}),
@@ -184,15 +202,15 @@ export const PLOT_KINDS = Object.freeze({
   point: { action: "createScatterPlot", spelling: "positions", mark: "point", needs: POSITIONS, aggregates: false, read: readPositions,
     write: writePositions({ aggregates: false }), split: BY_COLOR },
   dot: { action: "createDotPlot", spelling: "category", summarized: "summary", needs: CATEGORY, read: readCategoryValue("summary"),
-    write: writeCategoryValue("summary", colored), split: BY_COLOR },
+    write: writeCategoryValue("summary", colored), split: BY_COLOR, statistics: ENDPOINT_STATISTICS },
   lollipop: { action: "createLollipopPlot", spelling: "category", summarized: "summary", needs: CATEGORY, read: readCategoryValue("summary"),
-    write: writeCategoryValue("summary", colored), split: BY_COLOR },
+    write: writeCategoryValue("summary", colored), split: BY_COLOR, statistics: ENDPOINT_STATISTICS },
   pie: { action: "createPiePlot", spelling: "category", summarized: "aggregate", mark: "arc", needs: { along: "category" }, polar: true, totals: true,
-    read: readCategoryValue("aggregate"), write: writeCategoryValue("aggregate") },
+    read: readCategoryValue("aggregate"), write: writeCategoryValue("aggregate"), statistics: TOTALS },
   rose: { action: "createRosePlot", spelling: "category", summarized: "aggregate", needs: { along: "category" }, polar: true, totals: true,
-    read: readCategoryValue("aggregate"), write: writeCategoryValue("aggregate") },
+    read: readCategoryValue("aggregate"), write: writeCategoryValue("aggregate"), statistics: TOTALS },
   radialBar: { action: "createRadialBarPlot", spelling: "category", summarized: "aggregate", needs: { along: "category" }, polar: true, totals: true,
-    read: readCategoryValue("aggregate"), write: writeCategoryValue("aggregate") },
+    read: readCategoryValue("aggregate"), write: writeCategoryValue("aggregate"), statistics: TOTALS },
   histogram: { action: "createHistogram", spelling: "field", needs: FIELD, axes: "field", read: readField,
     write: roles => ({ field: roles.value.field }), split: BY_COLOR },
   density: { action: "createDensityPlot", spelling: "field", needs: FIELD, axes: "field", read: readField,

@@ -47,8 +47,8 @@ function captureLayer(program, id) {
   const config = program.markConfigs[id] ?? {};
   const categoryOrders = POSITION_CHANNELS.flatMap(channel => {
     const encoding = layer.encoding?.[channel];
-    return encoding?.categoryOrder === undefined
-      ? [] : [{ channel, scale: encoding.scale, field: encoding.field, order: encoding.categoryOrder }];
+    return encoding?.categoryOrder === undefined ? [] : [{ channel, scale: encoding.scale, field: encoding.field,
+      order: encoding.categoryOrder, follows: program.materializationConfigs.measureOrders?.[id]?.[channel]?.measure === true }];
   });
   return {
     id,
@@ -152,17 +152,23 @@ function without(source, keys) {
 // What the author set, as opposed to what the owner's own request produced:
 // with `made` (the same mark of an unrevised rebuild) only a value that
 // differs from it is the author's. Without it every captured value counts.
-function authoredEntries(captured, made) {
+// Where the rebuilt mark differs from `made` too, the request being applied
+// changed what the owner's own options produce there, and it decides.
+function authoredEntries(captured, made, rebuilt) {
   if (made === undefined) return captured;
   return Object.fromEntries(Object.entries(captured)
-    .filter(([key, value]) => JSON.stringify(value) !== JSON.stringify(made[key])));
+    .filter(([key, value]) => JSON.stringify(value) !== JSON.stringify(made[key]) &&
+      (rebuilt === undefined || JSON.stringify(rebuilt[key]) === JSON.stringify(made[key]))));
 }
 
 // `revised` names the appearance the edit itself decides; the edit wins there.
-function restoredStyle(captured, rebuilt, layer, revised, made) {
-  const style = authoredEntries(captured.style, made === undefined ? undefined : pick(made, MARK_STYLE_KEYS));
+// `decided` compares the rebuilt mark with `made` when both are the same mark.
+function restoredStyle(captured, rebuilt, layer, revised, made, decided = false) {
+  const style = authoredEntries(captured.style, made === undefined ? undefined : pick(made, MARK_STYLE_KEYS),
+    decided ? pick(rebuilt, MARK_STYLE_KEYS) : undefined);
   const barAppearance = captured.barAppearance === undefined ? undefined
-    : authoredEntries(captured.barAppearance, made === undefined ? undefined : made.barAppearance ?? {});
+    : authoredEntries(captured.barAppearance, made === undefined ? undefined : made.barAppearance ?? {},
+      decided ? rebuilt.barAppearance ?? {} : undefined);
   if (captured.markType === layer.mark?.type) {
     return {
       ...rebuilt,
@@ -193,7 +199,7 @@ function withBandFill(restored, rebuilt, layer) {
   return { ...restored, errorBand: { ...restored.errorBand, fill: restored.fill } };
 }
 
-function restoreMarkStyles(program, intent, revised, unrevised) {
+function restoreMarkStyles(program, intent, revised, unrevised, decides) {
   if (revised === "appearance") return program;
   let next = program;
   for (const captured of intent.layers) {
@@ -204,7 +210,9 @@ function restoreMarkStyles(program, intent, revised, unrevised) {
     if (JSON.stringify(restored) === JSON.stringify(rebuilt)) continue;
     const reference = unrevised?.();
     if (reference !== undefined) {
-      restored = restoredStyle(captured, rebuilt, layer, revised, reference.markConfigs[captured.madeId ?? captured.id] ?? {});
+      const madeId = captured.madeId ?? captured.id;
+      const decided = decides && findLayer(reference, madeId)?.mark?.type === layer.mark?.type;
+      restored = restoredStyle(captured, rebuilt, layer, revised, reference.markConfigs[madeId] ?? {}, decided);
       if (JSON.stringify(restored) === JSON.stringify(rebuilt)) continue;
     }
     restored = withBandFill(restored, rebuilt, layer);
@@ -307,6 +315,16 @@ function restoreCategoryOrders(program, intent, operation, scales) {
           target: captured.id, candidates
         });
       }
+      // An order by what the plot draws is asked for again: by the plot's
+      // statistic now. Where the revised plot draws no single summary per
+      // category, the categories keep the order they had.
+      if (entry.follows) {
+        try {
+          next = next.orderCategories({ target: captured.id, channel,
+            ...(entry.order.direction === undefined ? {} : { direction: entry.order.direction }) });
+          continue;
+        } catch { /* ordered as stored below */ }
+      }
       try {
         next = next.orderCategories({ target: captured.id, channel, ...entry.order });
       } catch (error) {
@@ -373,10 +391,12 @@ function renamedIntent(intent, to) {
  * properties): the request being applied always wins over the state it
  * replaces. `baseline` rebuilds the owner from its unrevised options; it tells
  * what the author appended from what the owner's own request produces, for
- * encodings, mark appearance and guides alike.
+ * encodings, mark appearance and guides alike. With `decides`, the baseline is
+ * the same kind of owner as the rebuilt one, and where the two differ the
+ * request being applied changed what its own options produce: it decides there.
  */
 export function reattachOwnerIntent(program, recorded, operation, {
-  revised = [], baseline, owner, scales, sourceReplaced = false
+  revised = [], baseline, owner, scales, sourceReplaced = false, decides = false
 } = {}) {
   const intent = renamedIntent(recorded, owner);
   if (findLayer(program, intent.owner) === undefined) return program;
@@ -392,10 +412,10 @@ export function reattachOwnerIntent(program, recorded, operation, {
     return reference.program;
   };
   let next = restoreBorrowingDependents(program, intent.dependents, intent.owner, { scales, operation });
-  next = restoreMarkStyles(next, intent, revised, unrevised);
+  next = restoreMarkStyles(next, intent, revised, unrevised, decides);
   next = restoreLayerEncodings(next, intent.layers, operation, { part: "encoding", revised: channels, baseline: unrevised });
   next = restorePointPlacement(next, intent, operation, unrevised, scales);
-  next = restoreGuideAppearance(next, intent.guides, { baseline: unrevised, scales });
+  next = restoreGuideAppearance(next, intent.guides, { baseline: unrevised, scales, decides });
   next = restoreCategoryOrders(next, intent, operation, scales);
   next = restoreTargetSelections(next, intent.selections, operation);
   next = restoreLayerEncodings(next, intent.layers, operation, { part: "conditionals", revised: channels, baseline: unrevised });

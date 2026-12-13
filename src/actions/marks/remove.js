@@ -315,6 +315,7 @@ export const removeMark = /* @__PURE__ */ closedAction(
       next = next._withoutMaterializationConfig(["marks", id]);
       next = next._withoutMaterializationConfig(["jitters", id]);
       next = next._withoutMaterializationConfig(["pointPacking", id]);
+      next = next._withoutMaterializationConfig(["measureOrders", id]);
       next = next._withoutMaterializationConfig(["labelLayouts", id]);
       next = next._withoutMaterializationConfig(["plots", id]);
     }

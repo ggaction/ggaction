@@ -31,6 +31,7 @@ import { overlaySourceReason } from "./grammar/overlay.js";
 import { findUpstreamTransform } from "./materialization/dataProvenance.js";
 import { planLayerPlot } from "./actions/composition/layerPlan.js";
 import { restatedPlotOptions } from "./actions/charts/plots.js";
+import { inferAxisTitleText } from "./actions/guides/axes/titles.js";
 import { resolveAdjacentSource } from "./materialization/adjacentSource.js";
 import { normalizeActionTargets } from "./grammar/actionTargets.js";
 import { resolveGraphicClipBounds, resolveGraphicParentOffset } from "./grammar/schemas/graphicBounds.js";
@@ -702,6 +703,25 @@ function inspectGuide(program, id, childPath, appearance) {
   };
 }
 
+// A title the author wrote stayed through a plot edit that changed the variable
+// its axis shows. While it still stands over that other variable, say so.
+function keptAxisTitleFindings(program, path) {
+  return Object.entries(program.materializationConfigs.keptAxisTitles ?? {}).flatMap(([axisId, kept]) => {
+    const config = program.guideConfigs.axis?.[axisId]?.title;
+    const shown = program.semanticSpec.guides.axis?.[axisId];
+    if (config?.inferredText !== false || shown?.title !== kept.text) return [];
+    let now;
+    try { now = inferAxisTitleText(program, kept.channel, config.scale); } catch { return []; }
+    if (now === kept.writtenFor) return [];
+    const editor = kept.channel === "x" ? "editXAxisTitle" : "editYAxisTitle";
+    return [{ severity: "info", code: "authored-state-kept", reason: "axis-title-kept",
+      resource: { kind: "guide", id: axisId, ...(path.length === 0 ? {} : { childPath: path }) },
+      use: editor,
+      message: `The ${kept.channel}-axis title "${kept.text}" was written for "${kept.writtenFor}" and stays now that ` +
+        `the axis shows "${now}". Use ${editor}({ text }) to write a title for it.` }];
+  });
+}
+
 export function inspectProgram(program, { target } = {}) {
   requireProgram(program);
   if (target !== undefined) validateTarget(target);
@@ -734,6 +754,9 @@ export function inspectProgram(program, { target } = {}) {
         message: `The Canvas${path.length === 0 ? "" : ` of child "${path.join("/")}"`} grew from the requested ` +
           `${requested.width}×${requested.height} to ${width}×${height} to hold its guides and marks. ` +
           "Use editCanvas({ layout: \"strict\" }) to keep the requested size and refuse instead." });
+    }
+    if (target === undefined || canonical(path) === canonical(target.childPath ?? [])) {
+      grown.push(...keptAxisTitleFindings(current, path));
     }
     const appearance = appearanceContext(current, ACTION_DESCRIPTORS);
     const scopedKey = key => namespaces.reduceRight((result, namespace) => namespaceItemKey(result, namespace), key);

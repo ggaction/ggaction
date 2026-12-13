@@ -163,3 +163,149 @@ test("listed ticks return when the axis shows their variable again after editPlo
   const scatter = base(cells).createScatterPlot({ id: "pts", x: "v", y: "w" }).editXAxisTicksAndLabels({ values: [2, 4] });
   assert.deepEqual(drawn(scatter.editPlot({ x: "w" }).editPlot({ x: "v" })), drawn(scatter));
 });
+
+test("what the plot edit states wins over the appearance it replaces", () => {
+  const bars = (options = {}) => base(cells).createBarPlot({ id: "m", x: "cat", y: { field: "v", aggregate: "sum" },
+    color: "series", ...options });
+  const cases = [
+    [program => program.editBarMark({ fill: "#0000ff" }), { bar: { fill: "#00aa00" } }, "fill"],
+    [program => program.editLegend({ position: "top" }), { guides: { legend: { position: "bottom" } } }, "legend"],
+    [program => program.editHorizontalGrid({ color: "#ff0000" }), { guides: { grid: { horizontal: { color: "#0000ff" } } } }, "grid"],
+    [program => program.editYAxisTitle({ text: "Written" }), { guides: { axes: { y: { title: "Stated" } } } }, "title"],
+    [program => program.editScale({ id: "y", domain: [0, 50] }), { y: { field: "v", aggregate: "sum", scale: { domain: [0, 30] } } }, "domain"]
+  ];
+  for (const [author, request, label] of cases) {
+    if (label === "fill") {
+      const plain = (options = {}) => base(cells).createBarPlot({ id: "m", x: "cat", y: { field: "v", aggregate: "sum" }, ...options });
+      assert.deepEqual(drawn(author(plain()).editPlot(request)), drawn(plain(request)), label);
+      continue;
+    }
+    assert.deepEqual(drawn(author(bars()).editPlot(request)), drawn(bars(request)), label);
+  }
+  // An edit that states nothing about the appearance keeps what the author set.
+  assert.deepEqual(drawn(bars().editLegend({ position: "top" }).editPlot({ aggregate: "mean" })),
+    drawn(bars({ y: { field: "v", aggregate: "mean" } }).editLegend({ position: "top" })));
+});
+
+test("an inferred axis title follows the field and an authored one stays with an inspection finding", async () => {
+  const { inspectProgram } = await import("ggaction/inspection");
+  const violin = (options = {}) => base(observations).createViolinPlot({ id: "vi", x: "group", y: "value", ...options });
+  const title = (program, axis) => program.semanticSpec.guides.axis[axis].title;
+  assert.equal(title(violin().editPlot({ y: "weight" }), "y"), "weight");
+  assert.equal(title(violin().editPlot({ x: "kind" }), "x"), "kind");
+  assert.deepEqual(drawn(violin().editPlot({ y: "weight" })), drawn(violin({ y: "weight" })));
+
+  const bars = base(cells).createBarPlot({ id: "m", x: "cat", y: { field: "v", aggregate: "sum" } })
+    .editYAxisTitle({ text: "Sales" });
+  const moved = bars.editPlot({ value: "w" });
+  assert.equal(title(moved, "y"), "Sales");
+  const [finding] = inspectProgram(moved).findings.filter(item => item.reason === "axis-title-kept");
+  assert.equal(finding.code, "authored-state-kept");
+  assert.equal(finding.use, "editYAxisTitle");
+  assert.deepEqual(finding.resource, { kind: "guide", id: "y" });
+  assert.match(finding.message, /"Sales" was written for "sum\(v\)".*"sum\(w\)"/);
+  // The named call answers the finding; so does showing the variable again.
+  const rewritten = moved.editYAxisTitle({ text: "Weight" });
+  assert.equal(inspectProgram(rewritten).findings.some(item => item.reason === "axis-title-kept"), false);
+  assert.equal(inspectProgram(moved.editPlot({ value: "v" })).findings.some(item => item.reason === "axis-title-kept"), false);
+  assert.equal(inspectProgram(bars).findings.some(item => item.reason === "axis-title-kept"), false);
+});
+
+test("a category order by the plot's own measure follows a changed statistic; a named order stays", () => {
+  const rows = [
+    { cat: "A", v: 10, w: 1 }, { cat: "A", v: 0, w: 1 },
+    { cat: "B", v: 4, w: 9 }, { cat: "B", v: 4, w: 9 }, { cat: "B", v: 4, w: 9 },
+    { cat: "C", v: 6, w: 5 }
+  ];
+  const bars = aggregate => base(rows).createBarPlot({ id: "m", x: "cat", y: { field: "v", aggregate } });
+  const labels = program => program.graphicSpec.objects.xAxisLabels.items.map(item => item.properties.text);
+  const sorted = bars("sum").orderCategories({ direction: "descending" });
+  assert.deepEqual(labels(sorted), ["B", "A", "C"]);
+  for (const aggregate of ["mean", "max"]) {
+    const appended = sorted.editPlot({ aggregate });
+    const independent = bars(aggregate).orderCategories({ direction: "descending" });
+    assert.deepEqual(drawn(appended), drawn(independent), aggregate);
+    assert.deepEqual(drawn(bars("sum").editPlot({ aggregate }).orderCategories({ direction: "descending" })), drawn(independent));
+  }
+  assert.deepEqual(labels(sorted.editPlot({ aggregate: "mean" })), ["C", "A", "B"]);
+  // An order that names its statistic keeps it.
+  const named = bars("sum").orderCategories({ by: { field: "v", aggregate: "sum" }, direction: "descending" });
+  assert.deepEqual(labels(named.editPlot({ aggregate: "mean" })), ["B", "A", "C"]);
+  const dots = base(rows).createDotPlot({ id: "d", category: "cat", value: "v", summary: "sum" }).orderCategories({ direction: "descending" });
+  const order = program => program.semanticSpec.layers.find(layer => layer.encoding?.y?.categoryOrder)?.encoding.y.categoryOrder;
+  assert.deepEqual(order(dots.editEndpointPlot({ summary: "mean" })).by, { field: "v", aggregate: "mean" });
+});
+
+test("a dot, lollipop or pie made with value: { field, aggregate } takes a new statistic", () => {
+  for (const [make, summary, expected] of [
+    [options => base(cells).createDotPlot({ id: "m", category: "cat", ...options }), "sum", { summary: "sum" }],
+    [options => base(cells).createLollipopPlot({ id: "m", category: "cat", ...options }), "max", { summary: "max" }],
+    [options => base(cells).createPiePlot({ id: "m", category: "cat", ...options }), "count", { aggregate: "count" }]
+  ]) {
+    const made = make({ value: { field: "v", aggregate: summary === "count" ? "sum" : "mean" } });
+    const independent = make(summary === "count" ? expected : { value: "v", ...expected });
+    assert.deepEqual(drawn(made.editPlot({ aggregate: summary })), drawn(independent));
+    if (summary !== "count") {
+      assert.deepEqual(drawn(made.editPlot({ value: { aggregate: summary } })), drawn(independent));
+      assert.deepEqual(drawn(made.editEndpointPlot({ summary })), drawn(independent));
+    }
+  }
+});
+
+test("a statistic editPlot is given takes effect or is refused with what the plot draws", () => {
+  const bars = () => base(cells).createBarPlot({ id: "m", x: "cat", y: { field: "v", aggregate: "sum" } });
+  const quantile = { op: "quantile", probability: 0.9 };
+  assert.deepEqual(drawn(bars().editPlot({ aggregate: quantile })),
+    drawn(base(cells).createBarPlot({ id: "m", x: "cat", y: { field: "v", aggregate: quantile } })));
+  const line = () => base(cells).createLinePlot({ id: "m", x: "cat", y: { field: "v", aggregate: "sum" } });
+  assert.deepEqual(drawn(line().editPlot({ aggregate: false })), drawn(base(cells).createLinePlot({ id: "m", x: "cat", y: "v" })));
+  const dots = () => base(cells).createDotPlot({ id: "m", category: "cat", value: "v", summary: "sum" });
+  assert.deepEqual(drawn(dots().editPlot({ aggregate: false })),
+    drawn(base(cells).createDotPlot({ id: "m", category: "cat", value: "v", summary: false })));
+
+  for (const [run, optionPath, value] of [
+    [() => bars().editPlot({ aggregate: false }), "aggregate"],
+    [() => bars().editPlot({ aggregate: null }), "aggregate"],
+    [() => bars().editPlot({ summary: "auto" }), "summary"],
+    [() => bars().editPlot({ y: { field: "v", aggregate: false } }), "y.aggregate"],
+    [() => dots().editPlot({ aggregate: quantile }), "aggregate"],
+    [() => base(cells).createPiePlot({ id: "m", category: "cat", value: "v" }).editPlot({ aggregate: false }), "aggregate"]
+  ]) {
+    void value;
+    const refused = refusal(run);
+    assert.equal(refused.reason, "statistic-unsupported", refused.message);
+    assert.equal(refused.optionPath, optionPath);
+    assert.equal(refused.use, "editPlot");
+    assert.ok(refused.candidates.length > 0);
+  }
+  // The call the refusal names works.
+  const named = refusal(() => dots().editPlot({ aggregate: quantile }));
+  assert.match(named.message, /editPlot\(\{ aggregate: "mean" \}\)/);
+  dots().editPlot({ aggregate: named.candidates[0] });
+
+  // A kind that takes no statistic says so, whatever else the call changes.
+  for (const run of [
+    () => base(cells).createScatterPlot({ id: "m", x: "v", y: "w" }).editPlot({ value: { field: "v", aggregate: "mean" } }),
+    () => base(cells).createScatterPlot({ id: "m", x: "v", y: "w" }).editPlot({ y: { field: "w", aggregate: "mean" } }),
+    () => base(cells).createHistogram({ id: "m", field: "v" }).editPlot({ value: { field: "w", aggregate: "mean" } }),
+    () => base(cells).createHeatmap({ id: "m", x: "cat", y: "series", color: "v" }).editPlot({ value: { field: "w", aggregate: "mean" } }),
+    () => base(observations).createBoxPlot({ id: "m", x: "group", y: "value" }).editPlot({ aggregate: "mean" })
+  ]) {
+    assert.equal(refusal(run).reason, "no-such-role");
+  }
+  // Two statistics in one call leave nothing to draw.
+  const twice = refusal(() => bars().editPlot({ value: { field: "v", aggregate: "max" }, summary: "sum" }));
+  assert.equal(twice.reason, "statistic-stated-twice");
+  assert.equal(twice.use, "editPlot");
+});
+
+test("editRaincloudPlot and editECDFPlot take every option their create actions take", () => {
+  const ecdf = (options = {}) => base(observations).createECDFPlot({ id: "e", field: "value", ...options });
+  const stated = { line: { strokeWidth: 4 }, guides: { axes: { x: {}, y: false } } };
+  assert.deepEqual(drawn(ecdf().editECDFPlot(stated)), drawn(ecdf(stated)));
+  assert.deepEqual(drawn(ecdf().editECDFPlot(stated)), drawn(ecdf().editPlot(stated)));
+  const rain = (options = {}) => base(observations).createRaincloudPlot({ id: "rc", category: "group", value: "value", ...options });
+  const turned = { guides: { axes: { x: false, y: {} } }, side: "after" };
+  assert.deepEqual(drawn(rain().editRaincloudPlot(turned)), drawn(rain(turned)));
+  assert.deepEqual(drawn(rain().editRaincloudPlot(turned)), drawn(rain().editPlot(turned)));
+});

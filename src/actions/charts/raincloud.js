@@ -24,9 +24,11 @@ const CREATE_OPTIONS = Object.freeze([
   "id", "data", "coordinate", "category", "value", "orientation", "side",
   "density", "summary", "points", "color", "guides", "missing"
 ]);
+// The editor takes every option its create action takes but the id: editPlot
+// under the plot's own name.
 const EDIT_OPTIONS = Object.freeze([
-  "target", "data", "category", "value", "orientation", "side", "density",
-  "summary", "points", "color", "missing"
+  "target", "data", "coordinate", "category", "value", "orientation", "side", "density",
+  "summary", "points", "color", "guides", "missing"
 ]);
 const DENSITY_OPTIONS = Object.freeze([
   "bandwidth", "extent", "steps", "kernel", "normalization", "width", "area"
@@ -428,7 +430,8 @@ export const editRaincloudPlot = /* @__PURE__ */ action(
         id: current.id,
         data: Object.hasOwn(args, "data") ? args.data : current.source,
         missing: args.missing ?? current.missing,
-        ...(current.coordinate === undefined ? {} : { coordinate: current.coordinate }),
+        ...(Object.hasOwn(args, "coordinate") ? { coordinate: args.coordinate }
+          : current.coordinate === undefined ? {} : { coordinate: current.coordinate }),
         category,
         value: Object.hasOwn(args, "value") ? args.value : current.value,
         orientation: args.orientation ?? current.orientation,
@@ -443,7 +446,7 @@ export const editRaincloudPlot = /* @__PURE__ */ action(
           ? normalizePoints(args.points, current.points)
           : current.points,
         color,
-        guides: current.guides
+        guides: Object.hasOwn(args, "guides") ? args.guides : current.guides
       };
     };
     const candidateArgs = candidate(args);

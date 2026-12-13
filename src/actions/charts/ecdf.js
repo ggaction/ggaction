@@ -16,8 +16,9 @@ const OPTIONS = Object.freeze([
   "id", "data", "coordinate", "field", "groupBy", "weight", "missing",
   "as", "color", "line", "labels", "guides"
 ]);
+// The editor takes every option its create action takes: editPlot under the plot's own name.
 const EDIT_OPTIONS = Object.freeze([
-  "target", "data", "coordinate", "field", "groupBy", "weight", "missing", "as", "color"
+  "target", "data", "coordinate", "field", "groupBy", "weight", "missing", "as", "color", "line", "labels", "guides"
 ]);
 const LINE_OPTIONS = Object.freeze([
   "clip",   "strokeWidth", "stroke", "opacity", ...STROKE_STYLE_PROPERTIES
@@ -178,7 +179,7 @@ export const editECDFPlot = /* @__PURE__ */ action(
     // options, with an option taken away stated as absent.
     const stated = {};
     for (const key of new Set([...Object.keys(current.options), ...Object.keys(revised)])) {
-      if (key !== "guides" && (changes.includes(key) || revised[key] !== current.options[key])) stated[key] = revised[key];
+      if (changes.includes(key) || key !== "guides" && revised[key] !== current.options[key]) stated[key] = revised[key];
     }
     return revisePlot(this, owner, stated, "editECDFPlot");
   })
