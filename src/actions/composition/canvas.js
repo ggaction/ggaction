@@ -277,6 +277,11 @@ export function editComposedCanvas(program, args, editCanvas) {
   // A size said to the composition is the whole figure from now on; a side it
   // does not name keeps what was asked of it before.
   const request = { ...(composedSizeRequest(next) ?? {}), ...asked };
+  // A view that is itself a composition, asked for its share by the
+  // composition around it, shares that share out among its own views.
+  if (share !== undefined) {
+    return markSettled(settle(withComposedSizeRequest(next, request), request, editCanvas, share.keepModes), request);
+  }
   return settleComposedSize(next, request, editCanvas, { keepModes: false, settled: settledComposedSize(next, request) });
 }
 

@@ -25,7 +25,7 @@ Canvas의 `width`·`height`는 하나의 뜻만 가진다: 그림 전체의 크�
 - Cell이 몫(share)으로 그려질 수 없으면(최소 plot, header·legend가 몫보다 큼) 그림은 그릴 수 있는 가장 가까운 크기가
   된다. 몫 나누기는 그림을 요청 크기에 더 가깝게(두 변의 차이 합이 0.5px 이상 줄고, 나눈 변마다 0.25px보다 더 가까워질 때) 만들 때만 받아들이고, 모든
   변을 함께 나눠도 가까워지지 않으면 각 변을 따로 시도한다: cell을 줄여도 가까워지지 않는 변(예: grid보다 긴 shared
-  legend)은 cell 크기를 그대로 두고 다른 변만 맞춘다. 한 번 맞추기는 view를 최대 4번 다시 그린다. Track 크기는 가장 큰
+  legend)은 cell 크기를 그대로 두고 다른 변만 맞춘다. 한 번 맞추기는 view를 최대 4번 다시 그린다. View 자신이 composition이면 바깥 composition이 나눠 준 몫을 다시 자기 view들에게 나눈다. Track 크기는 가장 큰
   cell로 잰다. 닿지 못한 그림은 찾은 가장 가까운 크기를 parent의 `materializationConfigs.canvas.settledSize`에 기록하고,
   그 뒤의 요청이 그림을 그 크기에 그대로 두면(같은 요청 크기의 source replay, 같은 크기의 재요청 포함) 다시 맞추지 않는다;
   그래서 같은 행의 data revision은 같은 그림을 낸다. 이때 inspection은 `canvas-grown` finding("The composed Canvas grew from the requested W×H …")을
