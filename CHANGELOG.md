@@ -29,6 +29,8 @@ This release makes a chart editable by appending one call: the call does not dep
 
 ### Changed behavior
 
+- A turned fallback axis label keeps its lines as long as the room away from the axis allows (at least a third of the Canvas's shorter side) instead of wrapping to the along-axis `maxWidth`: the lines of a turned label stack across the axis, so narrow wrapping made it wider than the gap it was turned to fit. The lines of a turned label used to be drawn over one another.
+
 - `editBoxPlot`, `editEndpointPlot`, `editECDFPlot` and `editRaincloudPlot` with only a target return the chart unchanged, like every other editor; an unknown target is still refused, now before the empty request is judged.
 
 - `editOverlay` takes `type` (with the matching `line` or `point` appearance) to turn a line overlay into points and back. What was authored on the overlay is carried through the common rebuild path; its own color moves between a line's `stroke` and the points' `fill`. An `editOverlay` with only a target returns the chart unchanged.

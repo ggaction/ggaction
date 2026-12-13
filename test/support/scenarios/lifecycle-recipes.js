@@ -2275,7 +2275,7 @@ function realisticLifecycleMetadata(base, factors) {
     "action-parallel-facade": ["create"],
     "action-mark-lifecycle": ["create", "edit", "remove"],
     "action-horizon-lifecycle": ["create", "edit"],
-    "action-regression-lifecycle": ["create", "edit"],
+    "action-regression-lifecycle": ["create", "edit", "remove"],
     "action-interval-lifecycle": ["create", "edit"],
     "action-box-lifecycle": ["create", "edit"],
     "action-gradient-lifecycle": ["create", "edit"],

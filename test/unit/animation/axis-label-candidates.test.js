@@ -137,3 +137,17 @@ test("public responsive axes use the same current candidate without changing sou
     assert.equal(serializeProgram(p), before);
   }
 });
+
+test("a turned fallback label runs as one line when the along-axis width would stack its lines across the gap", () => {
+  const volumes = [493729600, 601904800, 552160000, 477131200, 447610800, 462229600, 594459600, 605892000, 432894000, 594067600, 730007600, 612152800];
+  const rows = volumes.map((volume, index) => ({ volume, index }));
+  const max = Math.max(...volumes), values = volumes.slice(0, 3);
+  const p = chart().createCanvas({ width: 400, height: 400, margin: 80, responsive: { minPlotSize: { width: 40, height: 40 } } })
+    .createData({ values: rows }).createPointMark({ id: "points" })
+    .encodeX({ field: "volume", scale: { domain: [0, max], nice: false } }).encodeY({ field: "index" })
+    .createXAxis({ ticksAndLabels: { values, labels: { fontSize: 10, maxWidth: 30, wrap: "character", responsive: { maxLines: 6 },
+      labelMap: values.map(value => ({ value, label: String(value) })) } } });
+  const labels = p.graphicSpec.objects.xAxisLabels.items.map(item => item.properties);
+  assert.ok(labels.every(label => Math.abs(Math.sin(label.rotation ?? 0)) > 0.5), "the labels turn");
+  assert.deepEqual(labels.map(label => label.text), labels.map(label => String(label.text)).filter(text => values.map(String).includes(text)));
+});

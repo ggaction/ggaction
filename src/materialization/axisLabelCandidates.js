@@ -82,8 +82,12 @@ export function resolveAxisLabelCandidates(input) {
   const categories = channel === "x" && ["ordinal", "band", "point"].includes(scale?.type);
   // A turned label runs away from the axis: its length is bounded by the
   // Canvas, not by the gap to the next label.
-  const turned = !(adoptedDefault && categories) ? undefined
-    : { ...config, maxWidth: config.maxWidth ?? Math.max(1, Math.min(canvas.width, canvas.height) / 3), wrap: config.wrap ?? "word" };
+  // `maxWidth` limits a label laid along the axis, where its neighbours
+  // compete for the room; a turned label's lines stack across the axis, so
+  // its lines may run as long as the room away from the axis allows.
+  const turnedOptions = { ...config, maxWidth: Math.max(1, config.maxWidth ?? 0,
+    canvas === undefined ? 0 : Math.min(canvas.width, canvas.height) / 3), wrap: config.wrap ?? "word" };
+  const turned = !(adoptedDefault && categories) ? undefined : turnedOptions;
   if (turned !== undefined) {
     // Category names are the data: turn all of them before dropping any.
     for (const rotation of rotations) candidates.push({ stage: "rotate", indices: all, options: { ...turned, rotation } });
@@ -93,7 +97,8 @@ export function resolveAxisLabelCandidates(input) {
     const skip = { stage: "skip", indices: skipped, options: { ...config, maxWidth: responsiveLabelWidth(input, config, skipped), wrap: config.wrap ?? "word" } };
     candidates.push(skip);
     for (const rotation of rotations) {
-      candidates.push({ ...skip, stage: "rotate", options: { ...(turned ?? skip.options), rotation } });
+      candidates.push({ ...skip, stage: "rotate", options: { ...turnedOptions,
+        maxWidth: Math.max(turnedOptions.maxWidth, skip.options.maxWidth), rotation } });
     }
   }
   // The adopted default never breaks inside a word ("185" / "0"): a label that
