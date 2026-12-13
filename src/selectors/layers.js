@@ -31,7 +31,7 @@ export function resolveEligibleLayer(program, {
     if (selected === undefined) {
       const existing = findLayer(program, target);
       // A target that exists but is another kind of mark says what it is.
-      const actual = existing?.mark?.type === undefined ? "" : ` "${target}" is a ${existing.mark.type} mark.`;
+      const actual = existing?.mark?.type === undefined ? "" : ` "${target}" is ${/^[aeiou]/.test(existing.mark.type) ? "an" : "a"} ${existing.mark.type} mark.`;
       throw annotateError(new Error(`Unknown ${label} ${targetOption} "${target}".${actual}`), {
         code: existing ? "incompatible-resource" : "missing-resource", resourceId: target, optionPath: targetOption,
         ...(existing?.mark?.type === undefined ? {} : { reason: "mark-type", markType: existing.mark.type }),

@@ -1316,6 +1316,12 @@ encodeX2(options: RulePositionAssignment | AreaSecondaryXAssignment): ChartProgr
 
 - User authorization: the requested Fixed/Variable appearance modes approve constant `value` branches
   on the existing encodeColor/encodeSize APIs, following encodeOpacity/encodeStroke vocabulary.
+- Constant color는 mark type과 무관한 한 호출이다: `encodeColor({ value })`는 Bar/Point/Area/Arc/Rect/Text의 fill,
+  Line의 stroke를 바꾸고 기존 color field encoding과 그 legend를 대체한다. Line·Area가 categorical color field로만
+  series를 나누고 있었으면(`group` encoding 없음) 그 field를 `group`으로 옮긴 뒤 color를 제거한다. 따라서 series
+  수와 path는 그대로이고 색만 하나가 된다. Typed editor(`editPointMark({ fill })` 등)는 color encoding과 충돌하면
+  `{ reason: "encoded-property", use: "encodeColor" }`(Line은 `encodeStroke`)로 이 호출을 안내한다.
+  Evidence: `test/unit/actions/encodings/constant-color-series.test.js`.
 - `encodeColor({ value, target? })` assigns one non-empty graphical color string. Exactly one of value/field
   is required; constants reject fieldType, scale, palette, layout, aggregate and temporalUnit. It composes the
   existing wrapped removeEncoding and mark editor, removes only the replaced channel's legend participation,

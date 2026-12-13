@@ -80,8 +80,15 @@ const encodeColor = /* @__PURE__ */ action(
       const value = validateNonEmptyString(args.value, "Color value");
       const { id: target, layer } = resolveTarget(this, args.target,
         APPEARANCE_MARK_TYPES.encodeColor, "color mark");
-      const next = layer.encoding?.color === undefined ? this
-        : removeEncoding.call(this, { target, channel: "color" });
+      // One colour for every series is not one series: a line or area that
+      // was split only by its color field keeps that split as a group.
+      const series = layer.encoding?.color;
+      const grouped = ["line", "area"].includes(layer.mark.type) && layer.encoding?.group === undefined &&
+        typeof series?.field === "string" && ["nominal", "ordinal"].includes(series.fieldType)
+        ? this.encodeGroup({ target, field: series.field })
+        : this;
+      const next = layer.encoding?.color === undefined ? grouped
+        : removeEncoding.call(grouped, { target, channel: "color" });
       if (layer.mark.type === "geo") {
         const method = { shape: "editGeoShapeMark", point: "editGeoPointMark", line: "editGeoLineMark" }[layer.geoBinding.mode];
         return next[method]({ target, [layer.geoBinding.mode === "line" ? "stroke" : "fill"]: value });

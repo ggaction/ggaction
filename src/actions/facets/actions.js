@@ -15,6 +15,8 @@ import { applyMaterializationPlan } from "../../materialization/dependencies.js"
 import { getMarkMaterializationStep } from "../../materialization/marks/index.js";
 import { buildMaterializationPlan } from "../../materialization/planner.js";
 import { freezeOwned, isPlainObject } from "../../core/immutable.js";
+import { getErrorDetails } from "../../core/diagnostics.js";
+import { findCanvasGraphic } from "../../materialization/graphicHierarchy.js";
 import { validateUserId } from "../../core/identifiers.js";
 import {
   validateNonEmptyString,
@@ -343,9 +345,43 @@ function composeDerivedFacet(program, args, { definition, derived, guides, scale
   );
 }
 
+// Headers sit above each child plot, in the top margin of the unit. A unit
+// whose margin was fitted to its own guides has no room left there: on the
+// default layout the unit gains that room instead of rejecting the facet.
+function withHeaderRoom(unit, headers, compose) {
+  try {
+    return compose(unit);
+  } catch (error) {
+    const canvas = unit.materializationConfigs.canvas;
+    const margin = canvas?.margin;
+    const size = findCanvasGraphic(unit)?.properties;
+    if (getErrorDetails(error)?.reason !== "facet-header-space" || canvas?.layout === "strict" ||
+        !isPlainObject(margin) || !Number.isFinite(size?.height)) throw error;
+    const common = isPlainObject(headers) ? headers : {};
+    const room = Math.ceil((Number.isFinite(common.offset) ? common.offset : 10) +
+      1.5 * (Number.isFinite(common.fontSize) ? common.fontSize : 12));
+    for (const top of [room, 2 * room, 4 * room].filter(candidate => candidate > margin.top)) {
+      try {
+        return compose(unit.editCanvas({
+          margin: { ...margin, top },
+          ...(canvas.size?.height === "explicit" ? { height: size.height + top - margin.top } : {})
+        }));
+      } catch (retried) {
+        if (getErrorDetails(retried)?.reason !== "facet-header-space") throw error;
+      }
+    }
+    throw error;
+  }
+}
+
 function partitionFacetAction(op, description, definitionResolver) {
   return closedAction({ op, description }, op === "facet" ? FACET_OPTIONS : FACET_GRID_OPTIONS,
     function (args = {}) {
+      return withHeaderRoom(this, args.headers, unit => partitionFacet.call(unit, args, definitionResolver));
+    });
+}
+
+function partitionFacet(args, definitionResolver) {
       const guides = normalizeGuides(args.guides);
       const definition = definitionResolver(hierarchyFacetSource(this), args);
       validateFacetAxisPolicy(guides.axes, definition.family);
@@ -362,7 +398,6 @@ function partitionFacetAction(op, description, definitionResolver) {
             }))
           } };
       return composeDerivedFacet(this, args, { definition, derived, guides, scalePolicies, facet });
-    });
 }
 
 export const facet = /* @__PURE__ */ partitionFacetAction("facet",

@@ -1,5 +1,6 @@
 import { validateKeys } from "./validation.js";
 import { annotateError } from "./diagnostics.js";
+import { DEFAULT_ACTION_METHODS } from "./vocabulary.js";
 import { freezeOwned, isOwned, isPlainObject } from "./immutable.js";
 
 import { ownDataProperties } from "./ownData.js";
@@ -51,6 +52,14 @@ export function withActionArgumentSummary(args, summary, operation) {
 export function registerActionTargetDispatcher(ProgramClass, dispatcher) {
   targetDispatchers.set(ProgramClass, dispatcher);
 }
+const FACET_SOURCE_EXCLUDED = /^(?:_|materialize|rematerialize|replay|editSemantic$|editGraphics$|createGraphics$)/;
+
+function replaysOnFacetSource(program, operation) {
+  return program.compositionSpec?.type === "facet" && program.actionStack.length === 0 &&
+    typeof program.editFacetSource === "function" && typeof program[operation] === "function" &&
+    DEFAULT_ACTION_METHODS.includes(operation) && !FACET_SOURCE_EXCLUDED.test(operation);
+}
+
 function targetDispatcher(ProgramClass) {
   for (let owner = ProgramClass; owner; owner = Object.getPrototypeOf(owner)) {
     if (targetDispatchers.has(owner)) return targetDispatchers.get(owner);
@@ -307,7 +316,20 @@ function defineAction(metadata, implementation, stages) {
       ownDataProperties(args, "Action arguments");
       const scoped = isPlainObject(args.target) || Array.isArray(args.target);
       const dispatch = scoped && !UNSCOPED_PRIMITIVES.has(ownedMetadata.op) ? targetDispatcher(self.constructor) : undefined;
-      if (!dispatch && scope === "unit") self._assertUnitProgram(ownedMetadata.op);
+      if (!dispatch && scope === "unit") {
+        // A facet, grid or repeat is one unit drawn several times: an edit
+        // appended to it edits that unit and the composition replays it.
+        if (replaysOnFacetSource(self, ownedMetadata.op)) {
+          return self.editFacetSource({ action: { method: ownedMetadata.op, options: args } });
+        }
+        if (self.compositionSpec !== undefined) {
+          const children = self.compositionSpec.children ?? [];
+          throw annotateError(new Error(
+            `${ownedMetadata.op} is not available on a composition ChartProgram.` +
+            (children.length === 0 ? "" : ` Name the view it edits: target: { childPath: ["${children[0]}"] }.`)
+          ), { code: "incompatible-resource", reason: "composition", candidates: [...children] });
+        }
+      }
       if (!dispatch && scope === "composition") self._assertCompositionProgram(ownedMetadata.op);
   
       const summarizedArgs = summariesByArguments.get(args) ?? summarizeArgs(args);

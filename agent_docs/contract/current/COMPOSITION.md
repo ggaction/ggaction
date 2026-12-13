@@ -89,6 +89,22 @@ header, theme, text-metric and editable-persistence replay.
 Evidence: `test/unit/layout/facet-top-lane.test.js`, `test/unit/actions/composition/facet-top-lane.test.js`,
 `test/contracts/facet-top-lane-types.test.js`, and `test/charts/facet-shared-top-lane/`.
 
+## Unit actions appended to a composition
+
+- Facet, facetGrid, repeatCharts의 결과는 하나의 source unit을 여러 번 그린 것이다. 그 composition에 scope가 `unit`인
+  public authoring action을 직접 호출하면 `editFacetSource({ action: { method, options } })`와 같다. 즉 action은
+  retained source unit에 실행되고 recipe가 다시 적용된다. Trace에는 `editFacetSource` 아래에 원래 action이 남는다.
+  `unit.edit(...).facet(...)`과 `unit.facet(...).edit(...)`은 같은 cell을 만든다.
+- 위임은 top-level 호출에만 적용되고 `editFacetSource`가 받지 않는 primitive/materialization 함수는 기존처럼 거부한다.
+  Scoped target(`target: { childPath }`)과 composition-scope action의 동작은 바뀌지 않는다.
+- Concat·layer처럼 서로 다른 child를 가진 composition은 어느 view를 고칠지 정할 수 없으므로 거부한다. Message는
+  `target: { childPath: ["<first child>"] }`를 안내하고 details는
+  `{ code: "incompatible-resource", reason: "composition", candidates: [child ids] }`이다.
+- Facet header는 각 child plot 위, source unit의 top margin에 놓인다. Unit의 top margin이 그만큼 없으면(예: `fitCanvas()`로
+  guide에 맞춘 unit) 기본 layout에서는 unit의 top margin을 header가 들어갈 만큼 늘리고(explicit height면 Canvas height도
+  같은 양만큼) 다시 구성한다. 늘려도 안 되거나 `layout: "strict"`이면 기존 오류를 `{ reason: "facet-header-space" }`와 함께 던진다.
+- Evidence: `test/unit/actions/composition/facet-appended-edits.test.js`.
+
 ## `facet`
 
 - Signature: `facet({ id?, field, data?, values?, columns?, gap?, spacing?, topLane?, align?, padding?, scales?, guides?, headers? })`.

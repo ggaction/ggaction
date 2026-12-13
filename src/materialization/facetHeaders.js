@@ -3,6 +3,7 @@ import { resolveLegendTitleText } from "../layout/legendText.js";
 import { measureFacetContentChildren } from "./facetContentBounds.js";
 import { facetAxisMode, hasOuterFacetAxes } from "../core/facetAxisPolicy.js";
 import { isPlainObject } from "../core/immutable.js";
+import { annotateError } from "../core/diagnostics.js";
 import {
   formatVisibleText,
   measureTextWidth,
@@ -530,9 +531,9 @@ function assertRoleHeadersFit(records, items, layout, profile, plots, contentByI
         layout.children.some(cell => textBoundsIntersect(current, contentById === undefined
           ? ["plot", "content"].includes(layout.spacing) ? placedPlot(cell, plots.get(cell.id)) : placedCell(cell)
           : placedContent(cell, contentById.get(cell.id))))) {
-      throw new Error(
+      throw annotateError(new Error(
         "Facet role headers require sufficient non-overlapping reserved space."
-      );
+      ), { reason: "facet-header-space" });
     }
   }
 }
@@ -552,9 +553,9 @@ function assertLegacyHeadersFit(items, layout, plotById, profile, contentById) {
       (["plot", "content"].includes(layout.spacing) ? layout.children.some(other => textBoundsIntersect(bounds,
         contentById === undefined ? placedPlot(other, plotById.get(other.id))
           : placedContent(other, contentById.get(other.id)))) : textBoundsIntersect(bounds, placedPlot(cell, plot)))) {
-      throw new Error(
+      throw annotateError(new Error(
         "Facet headers require sufficient non-overlapping space above every child plot."
-      );
+      ), { reason: "facet-header-space" });
     }
     previous.push(bounds);
   }
