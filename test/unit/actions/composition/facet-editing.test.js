@@ -25,7 +25,9 @@ function pointBase(values = rows) {
     .encodeX({ field: "x", scale: { nice: false, zero: false } })
     .encodeY({ field: "y", scale: { nice: false, zero: false } })
     .encodeColor({ field: "category" })
-    .createGuides();
+    // The facet infers the legend these tests share or refuse; the unit's own
+    // colour legend (which a point colour field brings) is left out.
+    .createGuides({ legend: false });
 }
 
 test("parent-inferred facet legends stay outside child rederivation", () => {

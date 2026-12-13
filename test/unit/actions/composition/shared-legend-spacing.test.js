@@ -89,8 +89,11 @@ test('nested shared guide collection does not accumulate empty legend lanes', ()
 });
 
 test('explicit in-plot legend coordinates remain relative to the shared plot origin', () => {
+  // The neighbour leaves out its own colour legend: p's placed legend is the
+  // one the composition shares.
   const p = unit(240).editLegend({ at: { x: 20, y: 25 } })
-    .createAdjacentPlot({ id: 'q', source: 'p', position: 'bottom', share: { color: true }, plot: { action: 'createScatterPlot' } });
+    .createAdjacentPlot({ id: 'q', source: 'p', position: 'bottom', share: { color: true },
+      plot: { action: 'createScatterPlot', options: { guides: { legend: false } } } });
   const { legendFrames } = prepareCompositionSnapshots(p), legendFrame = legendFrames.get('composition-shared-color-legend'), plot = compositionPlotBounds(p);
   close(legendFrame.x - plot.x, 20);
   close(legendFrame.y - plot.y, 25);

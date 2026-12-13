@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { chart } from "../../src/index.js";
 import { renderToSVG } from "../../src/renderers/svg.js";
+import { getErrorDetails } from "../../src/core/diagnostics.js";
 
 function base(labels = false) {
   let program = chart()
@@ -77,6 +78,14 @@ for (const channel of ["x", "y", "color", "size", "opacity"]) {
       const snapshot = JSON.stringify(before);
       if (channel === "y" && operation === "reassign") {
         assert.throws(() => before[method]({ target: "highPoints", ...options, scale: { id: "separate" } }), /requires one Y scale/);
+        assert.equal(JSON.stringify(before), snapshot);
+        return;
+      }
+      if (["x", "y"].includes(channel) && operation === "removeEncoding") {
+        // A drawn point needs both positions: removing one is refused, and
+        // removeMark or a reassignment takes the contribution away instead.
+        assert.throws(() => before.removeEncoding({ target: "highPoints", channel }), error =>
+          getErrorDetails(error)?.reason === "position-required");
         assert.equal(JSON.stringify(before), snapshot);
         return;
       }
