@@ -6,8 +6,10 @@ import { resolveGraphicBounds } from "../../../../src/layout/canvas.js";
 import { serializeProgram, deserializeProgram } from "../../../../src/persistence.js";
 import { renderToSVG } from "../../../../src/renderers/svg.js";
 
+// The Canvas is the whole figure: two 200 by 140 cells whose plots stand 5
+// apart, under a lane for their headers.
 function source(layout) {
-  return chart().createCanvas({ width: 200, height: 140,
+  return chart().createCanvas({ width: 305, height: 162,
     margin: { left: 80, right: 20, top: 20, bottom: 20 }, ...(layout === undefined ? {} : { layout })
   }).createData({ values: [{ group: "A", x: 1, y: 1 }, { group: "B", x: 2, y: 2 }] })
     .createScatterPlot({ x: "x", y: "y", guides: false });

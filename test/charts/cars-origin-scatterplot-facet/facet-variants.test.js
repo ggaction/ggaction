@@ -69,8 +69,8 @@ test("matches the approved scatterplot facet primitive exactly", () => {
   assert.deepEqual(program.compositionSpec.facet.values, [
     "USA", "Europe", "Japan"
   ]);
-  assert.deepEqual(program.trace.children.slice(-3).map(node => node.op), [
-    "facet", "createTitle", "editFacetHeaders"
+  assert.deepEqual(program.trace.children.slice(-4).map(node => node.op), [
+    "facet", "editCanvas", "createTitle", "editFacetHeaders"
   ]);
 });
 
@@ -86,8 +86,8 @@ test("matches the approved wrapped histogram facet primitive exactly", () => {
   assert.deepEqual(program.children["facet-cell-1"].resolvedScales.y.domain, [
     0, 60
   ]);
-  assert.deepEqual(program.trace.children.slice(-2).map(node => node.op), [
-    "facet", "createTitle"
+  assert.deepEqual(program.trace.children.slice(-3).map(node => node.op), [
+    "facet", "editCanvas", "createTitle"
   ]);
   assertHistogramGuidesFit(program);
 });

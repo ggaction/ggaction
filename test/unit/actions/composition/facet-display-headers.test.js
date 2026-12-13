@@ -92,10 +92,12 @@ test("separates row and column role maps with deterministic strip placement", ()
     ["center", "middle"], ["center", "middle"],
     ["right", "middle"], ["right", "middle"]
   ]);
-  assert.ok(role.graphicSpec.objects.canvas.properties.width >
-    common.graphicSpec.objects.canvas.properties.width);
-  assert.ok(role.graphicSpec.objects.canvas.properties.height >
-    common.graphicSpec.objects.canvas.properties.height);
+  // Role strips take their room from the cells: the figure keeps its size.
+  assert.deepEqual(role.graphicSpec.objects.canvas.properties,
+    common.graphicSpec.objects.canvas.properties);
+  const cell = program => program.children["matrix-row-1-column-1"].graphicSpec.objects.canvas.properties;
+  assert.ok(cell(role).width < cell(common).width);
+  assert.ok(cell(role).height < cell(common).height);
 
   const commonFallback = role.editFacetHeaders({ role: "row", labelMap: "auto" });
   assert.deepEqual(text(commonFallback), ["열 X", "Y", "공통 A", "B"]);
@@ -114,7 +116,9 @@ test("moves role strips to right and bottom without changing facet identity", ()
     item => item.properties
   );
 
-  assert.equal(moved.children, children);
+  // The strips' new room is shared out again, so the cells are redrawn; the
+  // cells themselves stay the same.
+  assert.deepEqual(Object.keys(moved.children), Object.keys(children));
   assert.deepEqual(text(moved), ["X", "Y", "A", "B"]);
   assert.ok(items[0].y > moved.children["matrix-row-2-column-1"]
     .graphicSpec.objects.canvas.properties.height);
@@ -234,8 +238,10 @@ test("promotes categorical legend display maps without changing facet partitions
     .editFacetHeaders({ role: "column", side: "bottom" });
   assert.ok(matrix.graphicSpec.objects.colorLegendLabels);
   assert.deepEqual(text(matrix), ["X", "Y", "A", "B"]);
-  assert.equal(matrix.graphicSpec.objects.canvas.properties.width >
-    faceted.graphicSpec.objects.canvas.properties.width, true);
+  // Both keep the figure the source Canvas gives; the grid's strips and rows
+  // take their room from its cells.
+  assert.deepEqual(matrix.graphicSpec.objects.canvas.properties,
+    faceted.graphicSpec.objects.canvas.properties);
 });
 
 test("rejects ambiguous, incompatible, and duplicate header requests atomically", () => {

@@ -149,8 +149,10 @@ test("a facet header its unit's top margin cannot hold gets a lane above the uni
       const { x, y, width, height } = cell.properties;
       return { left: x + margin.left, right: x + width - margin.right, top: y + margin.top, bottom: y + height - margin.bottom };
     });
-  const large = scatter().facet({ field: "panel", columns: 2, headers: { fontSize: 30 } });
-  const edited = scatter().facet({ field: "panel", columns: 2 }).editFacetHeaders({ fontSize: 30 });
+  // The Canvas is the whole figure: two 640 by 400 cells and one gap each way.
+  const figure = { width: 2 * 640 + 16, height: 2 * 400 + 16 };
+  const large = scatter(figure).facet({ field: "panel", columns: 2, headers: { fontSize: 30 } });
+  const edited = scatter(figure).facet({ field: "panel", columns: 2 }).editFacetHeaders({ fontSize: 30 });
   assert.deepEqual(size(edited), size(large));
   for (const program of [large, edited]) {
     const { width, height } = size(program);
@@ -158,15 +160,18 @@ test("a facet header its unit's top margin cannot hold gets a lane above the uni
       assert.ok(header.top >= 0 && header.left >= 0 && header.right <= width && header.bottom <= height);
       assert.ok(plots(program).every(plot => !overlap(header, plot)), "a header covers a plot");
     }
-    // The unit keeps the size and the margins its author gave.
+    // The cells keep their width and the margins their author gave; the lane
+    // is taken from their height, so the figure keeps its size.
     const unit = Object.values(program.children)[0];
     assert.deepEqual(size(unit).width, 640);
+    assert.ok(size(unit).height < 400);
     assert.deepEqual(unit.materializationConfigs.canvas.margin.top, 30);
+    assert.deepEqual([width, height], [figure.width, figure.height]);
   }
   // A header the margin holds stands where it always did, with no lane.
-  const plain = scatter().facet({ field: "panel", columns: 2 });
+  const plain = scatter(figure).facet({ field: "panel", columns: 2 });
   assert.equal(size(plain).height, 2 * 400 + 16);
-  assert.ok(size(large).height > size(plain).height);
+  assert.equal(size(Object.values(plain.children)[0]).height, 400);
   // A strict unit keeps its header where it was written and refuses.
   assert.throws(() => scatter({ layout: "strict" }).facet({ field: "panel", columns: 2, headers: { fontSize: 30 } }),
     /Facet headers require sufficient non-overlapping space above every child plot/);
@@ -189,7 +194,8 @@ const named = Array.from({ length: 40 }, (_, index) => ({
 const turned = { role: "column", side: "left", rotation: { value: -90, unit: "degrees" } };
 
 test("a turned header beside its panel wraps to the panel before the facet is refused", () => {
-  const unit = (canvas, values = named) => chart().createCanvas({ width: 240, height: 180, ...canvas })
+  // The Canvas is the whole figure: two 240 by 180 panels side by side.
+  const unit = (canvas, values = named) => chart().createCanvas({ width: 496, height: 180, ...canvas })
     .createData({ values }).createScatterPlot({ x: "x", y: "y" });
   const plotHeight = 180 - 30 - 60;
   for (const program of [
@@ -218,7 +224,8 @@ test("a turned header beside its panel wraps to the panel before the facet is re
 
 test("a facet header offset is the least the header stands off: an axis title in its lane sends it out", () => {
   const regions = Array.from({ length: 24 }, (_, index) => ({ x: index, y: (index * 5) % 9, region: index % 2 === 0 ? "North" : "South" }));
-  const facet = (canvas, gap = 25) => chart().createCanvas({ width: 215, height: 110, margin: { left: 80, top: 20, right: 15, bottom: 30 }, ...canvas })
+  // The Canvas is the whole figure: two 215 by 110 panels in one column.
+  const facet = (canvas, gap = 25) => chart().createCanvas({ width: 262, height: 260, margin: { left: 80, top: 20, right: 15, bottom: 30 }, ...canvas })
     .createData({ values: regions }).createScatterPlot({ x: "x", y: "y", guides: { axes: { y: { title: false } } } })
     .facet({ field: "region", columns: 1, headers: { fontSize: 12, column: { side: "left", offset: 35, rotation: -Math.PI / 2 } } })
     .editCompositionLayout({ spacing: "plot", gap })

@@ -71,7 +71,9 @@ test("component recreation, scale/Canvas refresh, persistence and facets retain 
   assert.deepEqual(restored.graphicSpec, p.graphicSpec);
   assert.equal(restored.editCanvas({ height: 900 }).graphicSpec.objects.xAxisLine.properties.y1, 720);
   assert.equal(restored.editScale({ id: "x", domain: [0, 20] }).graphicSpec.objects.xAxisLine.properties.y1, 620);
-  const facet = restored.facet({ field: "panel", guides: { axes: "each", legend: false } });
+  // Each cell is stated to be the unit's 900 by 800 Canvas.
+  const facet = restored.facet({ field: "panel", guides: { axes: "each", legend: false } })
+    .editCanvas({ width: 900, height: 800, target: { childPath: [], facetSource: true } });
   for (const child of Object.values(facet.children)) {
     assert.equal(child.guideConfigs.axis.x.frame.offset, 20);
     assert.equal(child.graphicSpec.objects.xAxisLine.properties.y1, 620);
