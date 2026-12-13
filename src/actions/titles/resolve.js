@@ -288,7 +288,8 @@ export function resolveTitleLayout(program, config) {
     const room = (config.align === "right" ? anchor
       : config.align === "center" ? 2 * Math.min(anchor, extent - anchor)
       : extent - anchor) - TITLE_EDGE_CLEARANCE;
-    if (block.width > room * WRAP_RESERVE && room >= MINIMUM_WRAPPED_TITLE_WIDTH) {
+    // A line that fits stays whole; a wrapped one keeps the reserve.
+    if (block.width > room && room >= MINIMUM_WRAPPED_TITLE_WIDTH) {
       block = buildTitleReadingBlock(texts, { ...config, maxWidth: room * WRAP_RESERVE, wrap: config.wrap ?? "word" },
         program.materializationConfigs.textMetrics);
     }

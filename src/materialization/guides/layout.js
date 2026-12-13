@@ -220,11 +220,14 @@ function* layoutTransactionStages(program, apply, options, scope) {
 // gave. What needs a larger plot (an in-plot legend, table rows, packed points,
 // labels around a circle) is refused with what the plot lacks and two calls
 // that cure it: a plot that size, or no exact plot, so the Canvas keeps its
-// outer size and grows to hold it.
+// outer size and grows to hold it. Two guides placed onto each other at the
+// offsets their author wrote (\`guide-collision\`) are not cured by a larger
+// plot, so that refusal keeps its own guidance.
 function exactPlotRefusal(program, error) {
   const plot = program.materializationConfigs.canvas?.plot;
   const details = getErrorDetails(error);
-  if (plot === undefined || !isGuideSpaceError(error) || details.canvasOverflow !== undefined || details.use !== undefined) return error;
+  if (plot === undefined || !isGuideSpaceError(error) || details.reason === "guide-collision" ||
+      details.canvasOverflow !== undefined || details.use !== undefined) return error;
   const shortfall = details.plotShortfall;
   const needed = shortfall === undefined || !(shortfall.width > 0 || shortfall.height > 0) ? undefined : {
     width: Math.ceil(plot.width + Math.max(0, shortfall.width)), height: Math.ceil(plot.height + Math.max(0, shortfall.height))

@@ -2681,6 +2681,13 @@
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"The chart is larger than the size I asked for\" on docs/troubleshooting.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
+    "id": "docs/troubleshooting.md#labels-are-missing-or-a-title-has-more-lines-than-i-wrote:1",
+    "sha256": "154e72507398c37340dc4c6cb0ab844798812a56eee6715784a900b9f2ba83de",
+    "mode": "contextual-fragment",
+    "owner": "docs/troubleshooting.md",
+    "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Labels are missing or a title has more lines than I wrote\" on docs/troubleshooting.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
+  },
+  {
     "id": "docs/tutorials/area-layout.md#choose-bounds-and-orientation:1",
     "sha256": "01822313970f189c19b1096e5dfca81c3394b03c66d0f3a99e5cfd8845c7c101",
     "mode": "contextual-fragment",

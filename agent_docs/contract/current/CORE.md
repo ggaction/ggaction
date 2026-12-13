@@ -169,6 +169,9 @@ Evidence: `test/unit/actions/canvas/responsive-layout.test.js`, `responsive-life
     경우 제외).
   - Axis title은 축 방향 frame 길이보다 길면 그 길이에 맞춰 줄바꿈한다. Facet cell의 axis title도 cell frame에 맞춰
     줄바꿈한다.
+  - 줄바꿈 여부는 측정한 한 줄이 남은 공간(frame 가장자리 clearance 제외)을 넘는지로만 정한다. 들어가는 줄은 그대로
+    두고, 줄바꿈할 때만 측정 오차용 여유(0.88)를 둔 폭으로 감는다(예: exact plot 320×240, left margin 65의 22px
+    title 298px은 남은 337px에 들어가 한 줄로 남는다; `test/charts/linked-composition/primitive.test.js`).
   - Legend: side legend는 Canvas 높이, plot 모서리(in-plot) legend는 plot 높이에 맞춰 가장 적은 열로 감긴다.
     Top/bottom legend는 행으로 감긴다. 저자가 쓴 `columns`는 그대로다. 이 규칙은 strict Canvas에도 같다.
   - Axis label은 `responsive` 정책을 주지 않아도 기본 정책(wrap → skip → rotate)을 쓴다. 단, 단어 중간에서는
@@ -235,7 +238,9 @@ Evidence: `test/unit/actions/canvas/responsive-layout.test.js`, `responsive-life
   - Exact-inner `plot` Canvas에서 `at`/명시적 `offset`으로 둔 legend group이 Canvas를 벗어나는 경우
     (`reason: "canvas-overflow"`, `requiresExplicitCanvas: true`; fixed outer Canvas에서는 같은 자리를 위해 Canvas가
     커진다), 열로 감아도 exact-inner `plot`에 들어가지 않는 in-plot legend와 table(위 `use: "editCanvas"` 안내), 같은
-    편집에서 side legend에 직접 쓴 `align`/`titlePosition`.
+    편집에서 side legend에 직접 쓴 `align`/`titlePosition`(`reason: "fixed-placement"`, `use: "editLegend"`).
+    Exact plot에서 저자가 쓴 offset 때문에 두 guide가 겹치는 `guide-collision`(예: 숫자 axis title offset 위로 커진
+    label)은 더 큰 plot으로 풀리지 않으므로 `editCanvas` 안내를 붙이지 않고 원래 메시지를 유지한다.
   - 음수 chart title `offset`이 title을 plot 위로 옮기거나(plot에서 잰 배치: 채택·responsive·exact plot Canvas의 모든
     변, strict의 bottom) Canvas 가장자리 밖으로 옮기는(strict의 top/left) 경우. Margin이나 Canvas 성장으로 해결되지
     않으므로 성장을 시도하지 않는다. 메시지는 `Chart title requires more <side>-margin space. Its offset <o> moves it <d> px over the plot`

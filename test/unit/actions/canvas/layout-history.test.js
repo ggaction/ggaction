@@ -241,3 +241,38 @@ test("a long axis title in an exact-plot facet cell wraps to the cell instead of
   assert.equal(wrapped.length, facet.compositionSpec.children.length, "each cell reports its wrapped title");
   for (const finding of wrapped) assert.equal(finding.resource.childPath.length, 1);
 });
+
+test("sixty legend entries on a 160 by 120 Canvas grow it at the requested shape beside, above and inside the plot", () => {
+  // These labels once grew a top legend's Canvas to 178 by 2519: the equal-area
+  // 4:3 Canvas was a little too small, and nothing larger of that shape was tried.
+  const groups = Array.from({ length: 120 }, (_, index) => ({ x: index, y: index % 5, g: `Group name G ${index % 60}` }));
+  for (const position of ["right", "top", "top-left"]) {
+    const program = chart().createCanvas({ width: 160, height: 120 }).createData({ values: groups })
+      .createLinePlot({ x: "x", y: "y", color: "g" }).editLegend({ position });
+    const grown = size(program);
+    assert.deepEqual(program.materializationConfigs.canvas.requestedSize, { width: 160, height: 120 });
+    assert.ok(Math.abs(grown.width / grown.height - 4 / 3) < 0.02, `${position}: ${grown.width}x${grown.height} keeps 4:3`);
+    assert.ok(grown.width < 820, `${position}: ${grown.width}x${grown.height}`);
+    const profile = program.materializationConfigs.textMetrics;
+    for (const id of ["seriesLegendSymbols", "seriesLegendLabels"]) {
+      const bounds = resolveConcreteGraphicBounds(program.graphicSpec, id, profile);
+      assert.ok(bounds.left >= 0 && bounds.top >= 0 && bounds.right <= grown.width && bounds.bottom <= grown.height, `${position}: ${id}`);
+    }
+  }
+});
+
+test("an exact plot does not offer a larger plot for two guides placed onto each other", () => {
+  // The title's authored offset puts it on the larger labels; no plot size moves it.
+  const letters = ["a", "b", "c", "d", "e"].map((c, index) => ({ c, v: index + 1 }));
+  const program = chart().createCanvas({ plot: { width: 400, height: 300 } }).createData({ values: letters })
+    .createBarPlot({ x: "c", y: { field: "v", aggregate: "sum" } }).editXAxisTitle({ offset: 40 });
+  for (const width of [400, 1600]) {
+    assert.throws(() => program.editCanvas({ plot: { width, height: 300 } }).editXAxisLabels({ fontSize: 40 }), error => {
+      const details = getErrorDetails(error);
+      assert.equal(details.reason, "guide-collision");
+      assert.equal(details.use, undefined);
+      assert.doesNotMatch(error.message, /plot you gave/);
+      return true;
+    });
+  }
+});

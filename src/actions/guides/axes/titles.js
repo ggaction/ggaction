@@ -35,6 +35,7 @@ import { defaultAxisPosition, defaultAxisTitleRotation, validateAxisPosition } f
 import { findCanvasGraphic, resolvePlotGraphicPlacement } from
   "../../../materialization/graphicHierarchy.js";
 import {
+  measureTextWidth,
   textBoundsFitCanvas,
   textBoundsIntersect
 } from "../../../core/textMetrics.js";
@@ -62,12 +63,14 @@ function displayedTitle(program, config, text) {
   const frame = guideTextFrame(program);
   if (frame === undefined || text === "" || /[\r\n]/u.test(text)) return text;
   const along = Math.abs(Math.cos(config.rotation)) * frame.width + Math.abs(Math.sin(config.rotation)) * frame.height;
-  // Measured text widths are estimates; a wrapped line keeps a small reserve.
+  const style = { fontSize: config.fontSize, fontFamily: config.fontFamily, fontWeight: config.fontWeight };
+  const profile = program.materializationConfigs.textMetrics;
+  // A title that fits stays one line. Measured text widths are estimates, so a
+  // wrapped line keeps a small reserve.
+  if (measureTextWidth(text, style, profile) <= along - TITLE_EDGE_CLEARANCE) return text;
   const room = (along - TITLE_EDGE_CLEARANCE) * 0.88;
   if (!(room > config.fontSize * 4)) return text;
-  return wrapText(text, { maxWidth: room, mode: "word",
-    style: { fontSize: config.fontSize, fontFamily: config.fontFamily, fontWeight: config.fontWeight },
-    profile: program.materializationConfigs.textMetrics }).join("\n");
+  return wrapText(text, { maxWidth: room, mode: "word", style, profile }).join("\n");
 }
 const semanticTitle = (program, axisId) => program.semanticSpec.guides.axis?.[axisId]?.title ?? "";
 

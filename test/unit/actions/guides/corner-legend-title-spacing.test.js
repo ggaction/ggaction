@@ -58,7 +58,11 @@ test("native corner pitch and inset remain unchanged; overflow grows the Canvas,
     const grown=p.editCanvas({width:200,height:200,margin:50});
     assert.deepEqual(grown.materializationConfigs.canvas.requestedSize,{width:200,height:200});
     assert.equal(grown.guideConfigs.legend.series.position,position);
-    assert.ok(grown.graphicSpec.objects.canvas.properties.height>200);
+    // The ten entries wrap into columns down the plot, so the Canvas grows
+    // near its stated square shape instead of into one tall column.
+    const canvas=grown.graphicSpec.objects.canvas.properties;
+    assert.ok(canvas.width>=200&&canvas.height>=200&&canvas.width*canvas.height>200*200,`${canvas.width}x${canvas.height}`);
+    assert.ok(canvas.width/canvas.height<1.25&&canvas.height/canvas.width<1.25,`${canvas.width}x${canvas.height}`);
     assert.deepEqual(p.editLegend({titleStyle:{fontSize:18}}).graphicSpec,
       base.createLegend({position,title:"Energy",titleStyle:{fontSize:18}}).graphicSpec);
   }
