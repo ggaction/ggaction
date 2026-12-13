@@ -601,7 +601,7 @@
       ],
       "fieldTypes": "quantitative, nominal, ordinal",
       "scales": "linear, log, sqrt, pow, quantize, quantile, threshold; ordinal for categories",
-      "grain": "row-owned point; range values are areas; remove explicit radius first"
+      "grain": "row-owned point; range values are areas; replaces a constant radius"
     },
     {
       "action": "encodeShape",
@@ -610,7 +610,7 @@
       ],
       "fieldTypes": "nominal",
       "scales": "ordinal",
-      "grain": "row-owned point; conflicts with explicit constant shape"
+      "grain": "row-owned point; replaces a constant shape"
     },
     {
       "action": "encodeOpacity",

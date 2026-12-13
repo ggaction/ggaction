@@ -13,6 +13,12 @@ return rejected promises for validation or filesystem failures.
 To choose the next call after a rejection, see the recovery table in
 [Editing a Chart](./editing-charts.md#when-a-call-is-rejected).
 
+Not every call that finds nothing to do is an error. A `remove*` call that
+finds nothing to remove, and an `edit*` call that states no change, return the
+chart unchanged (the call is still recorded). A call that names an id the chart
+does not have is rejected with code `missing-resource` and that id in
+`resourceId`.
+
 ## Error categories
 
 | Category | Typical meaning | Response |
@@ -104,7 +110,11 @@ Encodings, selections, and axes:
 
 | `reason` | The call was rejected because | Next call |
 | --- | --- | --- |
-| `encoded-property` | A constant was set on a property that a field encoding drives | The action in `use` |
+| `encoded-property` | A wrapped call set a constant on a property that a field encoding holds. A call you append is not rejected for this: the constant replaces the encoding | The encoder in `use` with `value`, such as `encodeColor({ value })` |
+| `series-layout` | `removeEncoding({ channel: "group" })` named a group that an active series layout reads; `resourceId` is the mark | `layoutSeries({ target, mode: "overlay" })` (in `use`), then the call again |
+| `selection-reference` | The call would remove or replace an encoding that a stored selection reads; `resourceId` is the selection | `removeMarkSelection({ selection })` (in `use`), then the call again |
+| `shared-scale` | Re-encoding a position with a field of another kind would change the type of a scale that other marks read; `resourceId` is the scale | The same call with `scale: { id: "<new id>" }` |
+| `no-change` | Not seen by an appended call: a request that restates the chart returns it unchanged. A wrapped call receives the refusal | Nothing to do |
 | `no-series` | A plot kind without a series, such as a gradient plot, was asked to split its marks by another field | A kind that has a series, or the plot's own category |
 | `split-unavailable` | A summarized plot cannot be split by that field; the message says why | A field the kind can split by, or another kind |
 | `selection-grain` | A selection names a field the drawn marks do not keep, because each mark stands for several rows; `candidates` lists the fields they do keep | Select by one of `candidates`, or filter the data instead of the marks |
