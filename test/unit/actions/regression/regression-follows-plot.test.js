@@ -441,15 +441,17 @@ test("re-encoding that leaves the points without two quantitative positions is r
     ["encodeX", program => program.encodeX({ target: "pts", field: "c", fieldType: "nominal" }),
       /the x position of "pts" would read "c" as nominal/],
     ["encodeY", program => program.encodeY({ target: "pts", field: "g", fieldType: "nominal" }),
-      /the y position of "pts" would read "g" as nominal/],
-    ["removeEncoding", program => program.removeEncoding({ target: "pts", channel: "y" }), /"pts" has no field on y/]
+      /the y position of "pts" would read "g" as nominal/]
   ];
   for (const options of [{}, { x: "u", y: "v" }]) {
     const fitted = scatter().createRegression(options);
     const before = snapshot(fitted);
+    // The drawn points need their y whatever the regression reads: removing
+    // it is refused as a position the mark needs, before the regression.
+    const removal = refusal(() => fitted.removeEncoding({ target: "pts", channel: "y" }));
+    assert.equal(removal.reason, "position-required");
+    assert.equal(snapshot(fitted), before);
     for (const [name, edit, cause] of cases) {
-      // A regression that was given its fields does not read the points' y again, and lets it go.
-      if (name === "removeEncoding" && options.x !== undefined) continue;
       const refused = refusal(() => edit(fitted));
       assert.equal(refused.code, "incompatible-resource", name);
       assert.equal(refused.reason, "regression-not-kept", name);
