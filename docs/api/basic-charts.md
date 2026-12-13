@@ -157,22 +157,64 @@ the axes, and the legend are kept. To change a statistic as well as the kind,
 append `editPlot` after `switchMark`.
 
 Role words name what an option does rather than where it is drawn, so the same
-word works whether the plot is vertical or horizontal and whatever kind it is:
+word works whether the plot is vertical or horizontal and whatever kind it is.
+Every complete-plot action reads them when it creates a plot, and `editPlot`
+reads them when it restates one:
 
-| Role word | Restates | Example |
-| --- | --- | --- |
-| `category` | The field whose values lay out the marks | `editPlot({ category: "channel" })` |
-| `value` | The measured field | `editPlot({ value: "profit" })` |
-| `aggregate` or `summary` | How rows are summarized into one mark | `editPlot({ aggregate: "mean" })` |
-| `orientation` | `"vertical"` or `"horizontal"` | `editPlot({ orientation: "horizontal" })` |
+| Role word | Means | Shapes | Example |
+| --- | --- | --- | --- |
+| `category` | The discrete field whose values lay out the marks; a field of another type is read as its values | `"field"`, `{ field }` | `createBarPlot({ category: "region", value: "sales" })` |
+| `value` | The measured field | `"field"`, `{ field }`, and `{ field, aggregate }` on a kind that summarizes | `createDotPlot({ category: "region", value: { field: "sales", aggregate: "mean" } })` |
+| `aggregate` or `summary` | How rows are summarized into one mark, beside the value | an aggregate operation | `editPlot({ aggregate: "mean" })` |
+| `color`, `groupBy` or `split` | The field that separates the marks into series | `"field"`, `{ field }`; `false` in a word the kind does not have means no series, and in its own word keeps the kind's meaning | `createHistogram({ value: "sales", groupBy: "region" })` |
+| `x`, `y` | A position on a Cartesian kind; on a kind named by category and value, the position each stands on | as the kind's position | `createDotPlot({ x: "region", y: "sales" })` |
+| `theta`, `radius` | A position on a polar kind | as the kind's position | `createPiePlot({ category: "region", theta: "sales" })` |
+| `orientation` | `"vertical"` (the category runs along x, the value up y) or `"horizontal"`; a one-field kind is vertical when its field runs along x | `"vertical"`, `"horizontal"` | `createBoxPlot({ category: "region", value: "sales", orientation: "horizontal" })` |
+| `data` | The dataset the plot reads | a dataset id | `createAreaPlot({ data: "monthly", x: "month", y: "sales" })` |
 
-A role word the plot's kind does not have is rejected, not ignored. A scatter
-plot draws one mark per row, so `aggregate` is rejected with
-`reason: "no-such-role"`; a histogram or a pie has one orientation, so
-`orientation` is rejected with `reason: "single-orientation"`. A new kind that
-needs a position the plot does not have, such as a category for a histogram
-redrawn as bars, is rejected with `reason: "role-missing"`, and the fields to
-choose from are in `candidates`. See [Errors and Recovery](../errors-and-recovery.md#reasons).
+A kind's own words stay its words and mean the same request: a histogram's
+`field`, a pyramid's `stage`, an area's `valueChannel`, a density plot's
+`densityChannel`, a dumbbell's `start` and `end`, a rug's `edge`. The plot
+records the request in its own words, so `editPlot` and `switchMark` read it the
+same whichever words made it. A summarized value on a kind whose marks each draw
+one row (an area, a heatmap, a radar) is drawn from the rows summarized first,
+into the plot's own `<id>SummaryData` dataset.
+
+A role word the plot's kind does not have is rejected, not ignored, when the
+plot is created as when it is edited. A scatter plot draws one mark per row, so
+`aggregate` (or a position stated with `aggregate`) is rejected with
+`reason: "no-such-role"`, `candidates` lists the roles the kind has, and `use`
+names a sibling action that has the role (`createDotPlot` here). A histogram or
+a pie has one orientation, so `orientation` is rejected with
+`reason: "single-orientation"`. A role stated twice with two different values,
+such as `value: { field, aggregate: "mean" }` beside `aggregate: "sum"`, is
+rejected with `reason: "role-conflict"`. A new kind that needs a position the
+plot does not have, such as a category for a histogram redrawn as bars, is
+rejected with `reason: "role-missing"`, and the fields to choose from are in
+`candidates`. See [Errors and Recovery](../errors-and-recovery.md#reasons).
+
+| Kind | Category | Value | Summary | Series | Turns with `orientation` |
+| --- | --- | --- | --- | --- | --- |
+| bar, line | `category` or the position it stands on | `value`, `{ field, aggregate }` | `aggregate`, `summary` | `color` (`groupBy`, `split`; a line also takes `groupBy` itself) | yes |
+| area | as bar | as bar; summarized first | as bar | `color`, `groupBy` (`split`) | yes (`valueChannel`) |
+| scatter, text, strip, beeswarm, box, violin, gradient | `category` (not on a scatter's two measures) | `value` | no | `color` (`groupBy`, `split`; a violin also takes `split` itself) | yes |
+| interval | `category` | `value`; `{ field, aggregate: "mean" \| "median" }` is its center | `aggregate`, `summary` | `color`, `groupBy` | yes |
+| regression | no (`x` is continuous) | `value` | no | `color`, `groupBy` | yes |
+| horizon, trail | no for horizon | `value` | no | horizon: `groupBy` (`split`); trail: `color`, `groupBy` | no |
+| dot, lollipop | `category`, or `x`/`y` | `value`, or `x`/`y` | `summary`, `aggregate` | `color` | yes |
+| dumbbell | `category`, or `x`/`y` | `start`, `end` (no single `value`; `createDotPlot` has one) | `summary`, `aggregate` | no | yes |
+| raincloud | `category`, or `x`/`y` | `value`, or `x`/`y` | no | `color` | yes |
+| pie | `category` | `value` or `theta` | `aggregate`, `summary` | `color` | no |
+| rose, radial bar | `category` or `theta` | `value` or `radius` | `aggregate`, `summary` | `color` | no |
+| radar | `category` or `theta` | `value` or `radius`; summarized first | `aggregate`, `summary` | `color`, `groupBy` | no |
+| polar scatter, polar line | `category` or `theta` | `value` or `radius` | no | `color` (polar line also `groupBy`) | no |
+| histogram | (`category` names the series) | `value` or `x` (`field`) | no | `color` (`groupBy`, `split`, `category`) | its own `orientation` |
+| density, ECDF | (`category` names the series) | `value` or `x`; a density also `y` (`field`) | no | `color`, `groupBy` (`split`, `category`) | density: yes (`densityChannel`) |
+| rug | no | `value` (`x` or `y`) | no | no | yes (`edge` follows) |
+| heatmap | `category` (`x`) beside `y` | `value` (`color`); summarized first | `aggregate`, `summary` | no | no |
+| pyramid | `category` (`stage`) | `value` | no | `color` | its own `orientation` |
+| waterfall, OHLC | `category` (`x`) | waterfall: `value` or `y`; OHLC: `low`, `high`, `open`, `close` | no | no | no |
+| parallel coordinates, table, tree, treemap, partition, graph, calendar | no | no | no | parallel coordinates and table: `color` | no |
 
 The two examples continue from `program`, a bar plot of total sales per region
 made with `createBarPlot({ x: "region", y: { field: "sales", aggregate: "sum" } })`

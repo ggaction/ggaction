@@ -45,12 +45,14 @@ createViolinPlot({
 
 ### Formal values — `createViolinPlot`
 
+- Role words: [Role words](COMPLETE_CHARTS.md#role-words)의 `category`, `value`, `color`, `x`, `y`, `orientation`, `data`, `groupBy`, `split`를 자기 option으로 읽는다. 없는 role은 `reason: "no-such-role"`로 거부한다.
 - Implemented: `createViolinPlot({ id?: UserId; data?: UserId; coordinate?: UserId; x: FieldName | ViolinPlotPositionChannel; y: FieldName | ViolinPlotPositionChannel; split?: ViolinPlotSplitOptions; color?: ViolinPlotColorOptions; density?: ViolinPlotDensityOptions; area?: ViolinPlotAreaOptions; guides?: false | CartesianCategoricalGuideOptions })`.
 - Planned (NOT IMPLEMENTED): —
 - Proposed (NOT IMPLEMENTED): —
 
 ### Value coverage — `createViolinPlot`
 
+- ✅ Covered: role words의 모든 모양(string, `{ field }`, `{ field, aggregate }`)과 없는 role의 typed 거부 (`test/unit/actions/charts/role-vocabulary.test.js`).
 - Position/inference: ✅ Covered — shortest string call, explicit types/scales, vertical/horizontal, invalid same-role pair,
   unknown/ambiguous data와 atomic failure.
 - Density/width: ✅ Covered — defaults, explicit bandwidth/extent/steps, shared/independent, full/half/split, unit/count,

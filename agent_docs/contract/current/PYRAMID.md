@@ -39,12 +39,14 @@
 
 ### Formal values — `createPyramidPlot`
 
+- Role words: [Role words](COMPLETE_CHARTS.md#role-words)의 `category`, `value`, `color`, `orientation`, `data`, `groupBy`, `split`를 자기 option으로 읽는다. 없는 role은 `reason: "no-such-role"`로 거부한다.
 - Implemented: `createPyramidPlot(options: TargetedOptions<CreatePyramidPlotOptions>): ChartProgram`.
 - Planned: 추가 값 없음.
 - Proposed (NOT IMPLEMENTED): 자동 단계 정렬 또는 implicit percent denominator.
 
 ### Value coverage — `createPyramidPlot`
 
+- ✅ Covered: role words의 모든 모양(string, `{ field }`, `{ field, aggregate }`)과 없는 role의 typed 거부 (`test/unit/actions/charts/role-vocabulary.test.js`).
 - ✅ Covered: 수치·경계·immutable lifecycle, 독립 primitive, Canvas/SVG/PNG/PDF 및 browser 1×/2×, source-free package 소비자를 같은 공개 호출로 검증한다.
 - Evidence: `test/unit/pyramid-plot.test.js`, `test/unit/grammar/pyramid-layout.test.js`, `test/charts/pyramid/public.test.js`, `test/charts/pyramid/renderer.render.js`, `test/browser/pyramid.browser.js`, `test/charts/mark-shadows/resource-consumers.render.js`, `scripts/consumers/fixtures/node/pyramid-plots.mjs`.
 

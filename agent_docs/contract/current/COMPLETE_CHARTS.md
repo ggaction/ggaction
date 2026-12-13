@@ -43,12 +43,14 @@ Cartesian point/line/area/tick/Rule style objects that forward ordinary mark app
 
 ### Formal values — `createECDFPlot`
 
+- Role words: [Role words](#role-words)의 `category`, `value`, `color`, `x`, `data`, `groupBy`, `split`를 자기 option으로 읽는다. 없는 role은 `reason: "no-such-role"`로 거부한다.
 - Implemented: `createECDFPlot(options: CreateECDFPlotOptions): ChartProgram` (Full only).
 - Required: finite quantitative observations in `field`, and a positive denominator per emitted group.
 - Proposed (NOT IMPLEMENTED): survival/censoring, uncertainty bands and inferred appearance grouping.
 
 ### Value coverage — `createECDFPlot`
 
+- ✅ Covered: role words의 모든 모양(string, `{ field }`, `{ field, aggregate }`)과 없는 role의 typed 거부 (`test/unit/actions/charts/role-vocabulary.test.js`).
 - ✅ Covered: shortest ungrouped call, right-continuous commands, grouped color, final labels, weights, guides,
   ordinary-resource hierarchy, remove lifecycle, Canvas/scale replay and immutable failure.
 - Evidence: `test/unit/actions/charts/ecdf-facade.test.js`, `test/contracts/ecdf-types.test.js`.
@@ -136,12 +138,15 @@ Owner를 지우고 수정된 옵션으로 다시 만드는 편집기(`editPlot`,
 - `target` 생략 시 chart의 유일한 plot, 여럿이면 current mark가 속한 plot. plot에 붙은 것(overlay, reference line,
   label)은 후보가 아니다. 모호하면 `ambiguous-resource`와 후보를 낸다.
 - `orientation: "vertical" | "horizontal"`은 방향이 둘인 모든 종류에서 같은 뜻이다(값이 뻗는 축). 생성 action이 이
-  단어를 받는 종류에는 그대로 전달하고, position을 `x`/`y`로 받는 종류는 두 option을 맞바꾼다. 한 축만 쓰는 종류
-  (histogram, density, ECDF), 극좌표 종류, heatmap은 `reason: "single-orientation"`으로 거부한다.
-- Role 단어는 종류와 무관하게 같다: `category`, `value`(field 또는 `{ field, aggregate }`), `aggregate`/`summary`. plot의
-  생성 action이 받지 않는 단어는 role로 읽고, 그 role이 바꾼 것만 그 action의 철자로 쓴다(`kinds` 표의 `read`/`write`).
+  단어를 받는 종류에는 그대로 전달하고, 자기 단어가 있는 종류는 그 단어로(area `valueChannel`, density
+  `densityChannel`, rug는 position과 `edge`), position을 `x`/`y`로 받는 종류(interval 포함)는 두 option을 맞바꾼다.
+  ECDF, 극좌표 종류, heatmap, horizon, trail 등 방향이 하나인 종류는 `reason: "single-orientation"`으로 거부한다.
+- Role 단어는 종류와 무관하게 같다([Role words](#role-words)): `category`, `value`(field 또는 `{ field, aggregate }`),
+  `aggregate`/`summary`, `color`/`groupBy`/`split`, `x`/`y`, `theta`/`radius`, `data`. plot의 생성 action이 받지 않는
+  단어는 role로 읽고, 그 role이 바꾼 것만 그 action의 철자로 쓴다(`kinds` 표의 `read`/`write`, 그 밖의 종류는 role 표).
   bar의 `value`는 값 축(`y`, 가로면 `x`)이 되고 dot의 `aggregate`는 `summary`가 된다. field만 다시 말한 `value`는 그리던
-  summary를 유지한다. 생성 action에 그 role이 없으면 `reason: "no-such-role"`로 거부한다(scatter·histogram의 summary).
+  summary를 유지한다. 생성 action에 그 role이 없으면 `reason: "no-such-role"`로 거부한다(scatter·histogram의 summary,
+  dumbbell의 `value`, horizon의 `color`).
 - 저자의 것과 요청이 만든 것의 구분은 baseline(수정 전 요청으로 다시 만든 결과) 비교다. mark 상수 모양, encoding,
   scale 설정(domain은 같은 field일 때만), 축·격자·범례, 자기 파생 dataset의 통계 설정, 그림 순서(형제 사이 위치와
   Canvas 위 자기 graphic의 위치) 모두 같은 기준을 쓴다. 저자가 지운 격자·범례·축은 다시 생기지 않고, guides 없이
@@ -275,15 +280,54 @@ color field가 grain에 없으면 각 action의 기존 오류가 난다. `groupB
 
 ## Measure vocabulary
 
-- 측정값은 모든 chart action에서 `{ field, aggregate }`로 읽힌다(position channel의 철자). summary를 value 옆에 따로
-  받는 action은 같은 요청을 자기 option으로 옮긴다: `createDotPlot`·`createLollipopPlot`·`createDumbbellPlot`(`start`/`end`)·
-  `editEndpointPlot`은 `summary`, `createPiePlot`·`createRosePlot`·`createRadialBarPlot`은 `aggregate`. 한 곳
-  (`charts/shared.js`의 `liftMeasure`)이 옮긴다.
-- 같은 요청에서 두 철자가 다른 값을 말하면 `code: "invalid-value"`, `optionPath: "<role>.aggregate"`로 거부한다.
+- 측정값은 summary를 받는 모든 chart action에서 `{ field, aggregate }`로 읽힌다(position channel의 철자). summary를
+  value 옆에 따로 받는 action은 같은 요청을 자기 option으로 옮긴다: `createDotPlot`·`createLollipopPlot`·
+  `createDumbbellPlot`(`start`/`end`)·`editEndpointPlot`은 `summary`, `createPiePlot`·`createRosePlot`·
+  `createRadialBarPlot`은 `aggregate`. 한 곳(`charts/shared.js`의 `liftMeasure`)이 옮기고, 생성 action에서는
+  [Role words](#role-words)의 reader가 부른다. mark가 row마다 하나인 `createAreaPlot`·`createHeatmap`·`createRadarPlot`은
+  summary가 붙은 value를 받으면 먼저 `<id>SummaryData`(`createSummaryData`, 위치·series field로 묶음, 측정 field 이름 유지)를
+  만들고 그 위에 그린다. Basic program은 summary dataset이 없어 `no-such-role`로 거부한다. summary가 없는 종류
+  (scatter, strip, box 등)는 position의 `aggregate`를 `reason: "no-such-role"`, `optionPath: "<channel>.aggregate"`로 거부한다.
+- 같은 요청에서 두 철자가 다른 값을 말하면 `code: "invalid-value"`, `reason: "role-conflict"`,
+  `optionPath: "<role>.aggregate"`로 거부한다.
 - Part-of-whole 종류(pie, rose, radialBar)의 sector는 전체의 부분이다. `count`(value 없이)와 `sum`(value와)만 받고
   그 밖의 aggregate는 `reason: "not-a-part-of-whole"`, `candidates: ["count", "sum"]`로 거부한다. `value: { aggregate:
   "count" }`는 field 없는 count다.
 - Evidence: `test/unit/actions/charts/measure-vocabulary.test.js`.
+
+## Role words
+
+모든 complete-plot 생성 action(`create…Plot`, `createHistogram`, `createHeatmap`, `createParallelCoordinates`)은 자기
+option 옆에 같은 role 단어를 같은 모양으로 읽는다. 표 하나(`src/actions/charts/roleWords.js`의 `TABLE`)가 종류마다
+role이 어느 option인지 말하고, `action()`의 argument reader(`registerActionArgumentReader`)가 구현보다 먼저 인자를
+자기 철자로 옮긴다. 구현, plot record, `editPlot`·`switchMark`는 자기 철자만 본다. trace에는 호출한 단어가 남는다.
+Full과 Basic program이 같은 reader를 쓴다.
+
+- 단어: `category`(mark가 서는 이산 field. 다른 type의 field는 값으로 읽어 `fieldType: "nominal"`, 순서형이면
+  `"ordinal"`을 붙인다), `value`(측정 field: `"field"`, `{ field }`, summary를 받는 종류에서 `{ field, aggregate }`),
+  `aggregate`/`summary`(value 옆의 category별 summary, 같은 단어), `color`/`groupBy`/`split`(series, 종류의 자기 단어가
+  우선), `x`/`y`, `theta`/`radius`, `orientation`(`"vertical"`: category가 x를 따라, value가 y로. 한 field 종류는 field가
+  x를 따를 때 vertical), `data`.
+- 종류의 자기 단어는 그대로 같은 요청이다: histogram·density·ECDF의 `field`(`value`, `x`; density는 `y`가 가로),
+  pyramid의 `stage`, area의 `valueChannel`, density의 `densityChannel`, dumbbell의 `start`·`end`, rug의 `edge`
+  (방향에서 정해진다: x면 `bottom`, y면 `left`), heatmap의 `x`(`category`)·`color`(`value`), 극좌표 종류의
+  `theta`·`radius`, waterfall의 `x`(`category`)·`value`(`y`), OHLC의 `x`(`category`).
+- 배치: position 종류는 orientation(없으면 자기 단어, 한 position만 직접 준 경우 그 반대 축, 둘 다 준 경우 field
+  type에서 읽은 방향, 그 밖에는 vertical)에 따라 category와 value를 x/y에 놓는다. category·value 종류(dot, lollipop,
+  dumbbell, raincloud)는 `x`/`y`를 field type과 `aggregate`로 category와 value로 읽고 방향을 정한다. 둘 다 측정이거나
+  둘 다 category면 `reason: "role-missing"`. 극좌표 종류는 `theta`·`radius`를 같은 방식으로 읽는다.
+- 거부: 종류에 없는 role은 `code: "invalid-option"`, `reason: "no-such-role"`, `optionPath`, `candidates`(종류가 가진
+  role 단어와 자기 고유 단어), 형제 action이 그 role을 가지면 `use`(scatter의 summary → `createDotPlot`, dumbbell의
+  `value` → `createDotPlot`, pie의 `x` → `createBarPlot`, histogram의 summary → `createBarPlot`). 방향이 하나인 종류의
+  `orientation`은 `reason: "single-orientation"`. 한 role을 두 번 다른 값으로 말하면(`category`와 그것이 놓일
+  position, `orientation`과 반대로 선 position, `value.aggregate`와 `aggregate`) `reason: "role-conflict"`.
+- 생성 시 종류에 없는 series 단어의 `false`(예: line의 `split: false`)는 series 없음(생략과 같다). 종류 자신의
+  series 단어의 `false`(pie·calendar의 `color: false`, regression의 `groupBy: false`)는 그 종류의 뜻 그대로 전달한다.
+- `editPlot`은 같은 표로 변경을 plot의 생성 action 철자로 옮긴다. 이미 있는 role은 지금 놓인 곳에서 바뀐다(가로
+  plot의 `value`는 x). `orientation`은 position 종류에서 두 position을 바꾸며 각 position에 자기 field type을
+  붙인다(interval처럼 type으로 축을 고르는 종류). 전환 가능한 20종의 `category`·`value`·`summary`·`aggregate`와
+  position 종류의 방향은 plot kind 표(`plotKinds.js`)가 계속 읽는다.
+- Evidence: `test/unit/actions/charts/role-vocabulary.test.js`, `test/unit/actions/charts/measure-vocabulary.test.js`.
 
 ## Complete-case policy for statistical facades
 
@@ -309,12 +353,14 @@ raw categorical row를 기본으로 ordinary Point를 만든다. Horizontal이 �
 
 ### Formal values — `createDotPlot`
 
+- Role words: [Role words](#role-words)의 `category`, `value`, `aggregate`, `summary`, `color`, `x`, `y`, `orientation`, `data`, `groupBy`, `split`를 자기 option으로 읽는다. 없는 role은 `reason: "no-such-role"`로 거부한다.
 - Implemented: `createDotPlot(options: CreateDotPlotOptions): ChartProgram` (Full only).
 - Required: nominal/ordinal category와 finite quantitative value를 가진 하나 이상의 row.
 - Proposed (NOT IMPLEMENTED): implicit aggregation과 value 기반 category 정렬.
 
 ### Value coverage — `createDotPlot`
 
+- ✅ Covered: role words의 모든 모양(string, `{ field }`, `{ field, aggregate }`)과 없는 role의 typed 거부 (`test/unit/actions/charts/role-vocabulary.test.js`).
 - ✅ Covered: raw/explicit summary, series color, orientation, point/label, guides, Canvas/scale rematerialization과 invalid failure.
 - Evidence: `test/unit/actions/charts/endpoint-facades.test.js`, `test/contracts/endpoint-facade-types.test.js`,
   `test/unit/actions/charts/appended-encodings.test.js`.
@@ -327,12 +373,14 @@ finite nonzero와 signed value를 지원한다. Stable owner는 Point, stem id�
 
 ### Formal values — `createLollipopPlot`
 
+- Role words: [Role words](#role-words)의 `category`, `value`, `aggregate`, `summary`, `color`, `x`, `y`, `orientation`, `data`, `groupBy`, `split`를 자기 option으로 읽는다. 없는 role은 `reason: "no-such-role"`로 거부한다.
 - Implemented: `createLollipopPlot(options: CreateLollipopPlotOptions): ChartProgram` (Full only).
 - Required: nominal/ordinal category와 finite quantitative value; baseline은 finite number다.
 - Proposed (NOT IMPLEMENTED): waterfall 누적 baseline 의미와 implicit aggregation.
 
 ### Value coverage — `createLollipopPlot`
 
+- ✅ Covered: role words의 모든 모양(string, `{ field }`, `{ field, aggregate }`)과 없는 role의 typed 거부 (`test/unit/actions/charts/role-vocabulary.test.js`).
 - ✅ Covered: zero/nonzero baseline, signed values, horizontal/vertical, shared scale, style/label, remove/edit lifecycle.
 - Evidence: `test/unit/actions/charts/endpoint-facades.test.js`, `test/contracts/endpoint-facade-types.test.js`.
 
@@ -347,12 +395,14 @@ connector?, labels?, guides? })`는 start/end Point와 connector를 하나의 qu
 
 ### Formal values — `createDumbbellPlot`
 
+- Role words: [Role words](#role-words)의 `category`, `aggregate`, `summary`, `x`, `y`, `orientation`, `data`를 자기 option으로 읽는다. 없는 role은 `reason: "no-such-role"`로 거부한다.
 - Implemented: `createDumbbellPlot(options: CreateDumbbellPlotOptions): ChartProgram` (Full only).
 - Required: nominal/ordinal category와 서로 다른 두 finite quantitative field; endpoint scale definition은 같아야 한다.
 - Proposed (NOT IMPLEMENTED): 값 정렬에 따른 role 교환과 missing endpoint 보간.
 
 ### Value coverage — `createDumbbellPlot`
 
+- ✅ Covered: role words의 모든 모양(string, `{ field }`, `{ field, aggregate }`)과 없는 role의 typed 거부 (`test/unit/actions/charts/role-vocabulary.test.js`).
 - ✅ Covered: start>end/start=end, shared scale/grain, endpoint style/label, summary, ambiguous default value-axis
   title 생략과 explicit title, remove/edit와 immutable failure.
 - Evidence: `test/unit/actions/charts/endpoint-facades.test.js`, `test/contracts/endpoint-facade-types.test.js`.
@@ -433,6 +483,7 @@ errorBar?, guides? })`. Default id는 `intervalPlot`, lifecycle은 Aggregate cre
 
 ### Formal values — `createIntervalPlot`
 
+- Role words: [Role words](#role-words)의 `category`, `value`, `aggregate`, `summary`, `color`, `x`, `y`, `orientation`, `data`, `groupBy`, `split`를 자기 option으로 읽는다. 없는 role은 `reason: "no-such-role"`로 거부한다.
 - Implemented: `createIntervalPlot(options: CreateIntervalPlotOptions): ChartProgram`.
 - Required: x와 y. 정확히 한 channel은 statistical 또는 explicit quantitative interval이고 다른 channel은
   compatible position이다.
@@ -440,6 +491,7 @@ errorBar?, guides? })`. Default id는 `intervalPlot`, lifecycle은 Aggregate cre
 
 ### Value coverage — `createIntervalPlot`
 
+- ✅ Covered: role words의 모든 모양(string, `{ field }`, `{ field, aggregate }`)과 없는 role의 typed 거부 (`test/unit/actions/charts/role-vocabulary.test.js`).
 - ✅ Covered: statistical/explicit center, vertical/horizontal direction, categorical offset, same data/scale grain,
   owner-scoped default scale isolation, point/error appearance, group false, guides, invalid option과 immutable failure.
 - Evidence: `test/unit/actions/charts/interval-regression-facades.test.js`,
@@ -462,12 +514,14 @@ span?, confidenceMethod?, level?, confidence?, interval?, band?, line?, guides? 
 
 ### Formal values — `createRegressionPlot`
 
+- Role words: [Role words](#role-words)의 `value`, `color`, `x`, `y`, `orientation`, `data`, `groupBy`, `split`를 자기 option으로 읽는다. 없는 role은 `reason: "no-such-role"`로 거부한다.
 - Implemented: `createRegressionPlot(options: CreateRegressionPlotOptions): ChartProgram`.
 - Required: quantitative x와 y.
 - Proposed (NOT IMPLEMENTED): 새 model family와 automatic model selection.
 
 ### Value coverage — `createRegressionPlot`
 
+- ✅ Covered: role words의 모든 모양(string, `{ field }`, `{ field, aggregate }`)과 없는 role의 typed 거부 (`test/unit/actions/charts/role-vocabulary.test.js`).
 - ✅ Covered: shortest linear fit, explicit ungrouped serialization, confidence provenance, method-specific strict
   types, point/model hierarchy, default/disabled guides와 immutable failure.
 - Evidence: `test/unit/actions/charts/interval-regression-facades.test.js`,
@@ -489,12 +543,14 @@ Default id는 `polarScatterPlot`, lifecycle은 Aggregate create-only다.
 
 ### Formal values — `createPolarScatterPlot`
 
+- Role words: [Role words](#role-words)의 `category`, `value`, `color`, `theta`, `radius`, `data`, `groupBy`, `split`를 자기 option으로 읽는다. 없는 role은 `reason: "no-such-role"`로 거부한다.
 - Implemented: `createPolarScatterPlot(options: CreatePolarScatterPlotOptions): ChartProgram`.
 - Required: theta, radius.
 - Proposed (NOT IMPLEMENTED): radian inference와 geographic projection.
 
 ### Value coverage — `createPolarScatterPlot`
 
+- ✅ Covered: role words의 모든 모양(string, `{ field }`, `{ field, aggregate }`)과 없는 role의 typed 거부 (`test/unit/actions/charts/role-vocabulary.test.js`).
 - ✅ Covered: lower semantic/graphic parity, position/glyph-size separation, coordinate/guide rejection,
   scale edit convergence, previous-program immutability와 strict declarations.
 - Evidence: `test/unit/actions/charts/polar-facades.test.js`, `test/contracts/polar-facade-types.test.js`,
@@ -514,12 +570,14 @@ Default id는 `polarLinePlot`, lifecycle은 Aggregate create-only다.
 
 ### Formal values — `createPolarLinePlot`
 
+- Role words: [Role words](#role-words)의 `category`, `value`, `color`, `theta`, `radius`, `data`, `groupBy`, `split`를 자기 option으로 읽는다. 없는 role은 `reason: "no-such-role"`로 거부한다.
 - Implemented: `createPolarLinePlot(options: CreatePolarLinePlotOptions): ChartProgram`.
 - Required: theta, radius.
 - Proposed (NOT IMPLEMENTED): automatic closure와 direction inference.
 
 ### Value coverage — `createPolarLinePlot`
 
+- ✅ Covered: role words의 모든 모양(string, `{ field }`, `{ field, aggregate }`)과 없는 role의 typed 거부 (`test/unit/actions/charts/role-vocabulary.test.js`).
 - ✅ Covered: grouped open/closed commands, semantic roles, Polar guides, invalid mixed family와 immutable failure,
   strict positive/negative declarations.
 - Evidence: `test/unit/actions/charts/polar-facades.test.js`, `test/contracts/polar-facade-types.test.js`,
@@ -552,12 +610,14 @@ line?, guides? })`. Default id는 `radarPlot`, lifecycle은 Aggregate create-onl
 
 ### Formal values — `createRadarPlot`
 
+- Role words: [Role words](#role-words)의 `category`, `value`, `aggregate`, `summary`, `color`, `theta`, `radius`, `data`, `groupBy`, `split`를 자기 option으로 읽는다. 없는 role은 `reason: "no-such-role"`로 거부한다.
 - Implemented: `createRadarPlot(options: CreateRadarPlotOptions): ChartProgram`.
 - Required: long form의 category/value 또는 wide form의 `wide.fields` 중 정확히 하나.
 - Proposed (NOT IMPLEMENTED): automatic per-dimension normalization과 inferred wide identifier.
 
 ### Value coverage — `createRadarPlot`
 
+- ✅ Covered: role words의 모든 모양(string, `{ field }`, `{ field, aggregate }`)과 없는 role의 typed 거부 (`test/unit/actions/charts/role-vocabulary.test.js`).
 - ✅ Covered: long/lower parity, explicit wide Fold parity와 provenance, stable order, closed paths, incomplete,
   duplicate/nonfinite/ambiguous input의 immutable failure와 strict declarations.
 - ✅ Covered: Jobs primitive/public semantic·graphic·Canvas와 decoded PNG pixel parity.
@@ -618,12 +678,14 @@ lifecycle은 Aggregate create-only다.
 
 ### Formal values — `createRugPlot`
 
+- Role words: [Role words](#role-words)의 `value`, `x`, `y`, `orientation`, `data`를 자기 option으로 읽는다. 없는 role은 `reason: "no-such-role"`로 거부한다.
 - Implemented: `createRugPlot(options: CreateRugPlotOptions): ChartProgram`.
 - Required: x/edge 또는 y/edge의 방향 호환 조합 하나.
 - Proposed (NOT IMPLEMENTED): inferred edge와 stacked/mirrored rugs.
 
 ### Value coverage — `createRugPlot`
 
+- ✅ Covered: role words의 모든 모양(string, `{ field }`, `{ field, aggregate }`)과 없는 role의 typed 거부 (`test/unit/actions/charts/role-vocabulary.test.js`).
 - ✅ Covered: 양방향 edge와 Tick 방향, constant datum materialization, measure-only guide, invalid ambiguity와
   immutable failure, strict declarations.
 - ✅ Covered: Cars Horsepower primitive/public graphic·Canvas parity와 dummy-field 부재.
@@ -649,12 +711,14 @@ lifecycle은 Aggregate create-only다.
 
 ### Formal values — `createStripPlot`
 
+- Role words: [Role words](#role-words)의 `category`, `value`, `color`, `x`, `y`, `orientation`, `data`, `groupBy`, `split`를 자기 option으로 읽는다. 없는 role은 `reason: "no-such-role"`로 거부한다.
 - Implemented: `createStripPlot(options: CreateStripPlotOptions): ChartProgram`.
 - Required: x measure 또는 category/measure x/y 조합.
 - Proposed (NOT IMPLEMENTED): inferred category field와 automatic jitter magnitude.
 
 ### Value coverage — `createStripPlot`
 
+- ✅ Covered: role words의 모든 모양(string, `{ field }`, `{ field, aggregate }`)과 없는 role의 typed 거부 (`test/unit/actions/charts/role-vocabulary.test.js`).
 - ✅ Covered: 단일 measure, 양방향 category/measure, band/pixel jitter, appearance, 실제-axis-only guide,
   ambiguous role/unit/radius conflict의 immutable failure와 strict declarations.
 - ✅ Covered: Cars/Gapminder keyed jitter primitive/public semantic·graphic·Canvas parity.
@@ -676,12 +740,14 @@ Default id는 `beeswarmPlot`, lifecycle은 Aggregate create-only다.
 
 ### Formal values — `createBeeswarmPlot`
 
+- Role words: [Role words](#role-words)의 `category`, `value`, `color`, `x`, `y`, `orientation`, `data`, `groupBy`, `split`를 자기 option으로 읽는다. 없는 role은 `reason: "no-such-role"`로 거부한다.
 - Implemented: `createBeeswarmPlot(options: CreateBeeswarmPlotOptions): ChartProgram`.
 - Required: role-safe x/y pair. Full entry 전용이다.
 - Proposed (NOT IMPLEMENTED): implicit domain expansion, outlier removal과 arbitrary 2D graph layout.
 
 ### Value coverage — `createBeeswarmPlot`
 
+- ✅ Covered: role words의 모든 모양(string, `{ field }`, `{ field, aggregate }`)과 없는 role의 typed 거부 (`test/unit/actions/charts/role-vocabulary.test.js`).
 - ✅ Covered: vertical/horizontal, multiple categories, default/explicit scale IDs, packing opt-out, appearance와 guides.
 - ✅ Covered: lower-chain semantic/graphic equivalence, trace hierarchy, independent overlap/measure oracle와 PNG parity.
 - ✅ Covered: runtime/type errors, Full-only surface와 immutable failure.
@@ -711,12 +777,14 @@ Default id는 `raincloudPlot`; lifecycle은 stable mutable composite다.
 
 ### Formal values — `createRaincloudPlot`
 
+- Role words: [Role words](#role-words)의 `category`, `value`, `summary`, `color`, `x`, `y`, `orientation`, `data`, `groupBy`, `split`를 자기 option으로 읽는다. 없는 role은 `reason: "no-such-role"`로 거부한다.
 - Implemented: `createRaincloudPlot(options: CreateRaincloudPlotOptions): ChartProgram`.
 - Required: category, value와 한 개 이상의 enabled component. Full entry 전용이다.
 - Proposed (NOT IMPLEMENTED): arbitrary child graph, automatic outlier removal와 implicit population normalization.
 
 ### Value coverage — `createRaincloudPlot`
 
+- ✅ Covered: role words의 모든 모양(string, `{ field }`, `{ field, aggregate }`)과 없는 role의 typed 거부 (`test/unit/actions/charts/role-vocabulary.test.js`).
 - ✅ Covered: vertical/horizontal, before/after, Box/Interval, Strip/Beeswarm, every nonempty component subset,
   color/guide owner, shared source/scales와 stable child IDs.
 - ✅ Covered: band-relative geometry, Canvas/style replay, lower hierarchy, parent closure removal와 atomic errors.
@@ -777,12 +845,14 @@ Default id는 `rosePlot`. Full 전용 Aggregate create-only이며 구멍을 제�
 
 ### Formal values — `createRosePlot`
 
+- Role words: [Role words](#role-words)의 `category`, `value`, `aggregate`, `summary`, `color`, `theta`, `radius`, `data`를 자기 option으로 읽는다. 없는 role은 `reason: "no-such-role"`로 거부한다.
 - Implemented: `createRosePlot(options: CreateRosePlotOptions): ChartProgram`.
 - Required: category. Value/aggregate는 count-without-value 또는 sum-with-value의 배타 union이다.
 - Proposed (NOT IMPLEMENTED): —
 
 ### Value coverage — `createRosePlot`
 
+- ✅ Covered: role words의 모든 모양(string, `{ field }`, `{ field, aggregate }`)과 없는 role의 typed 거부 (`test/unit/actions/charts/role-vocabulary.test.js`).
 - ✅ Covered: shortest count, sum/zero/source membership, defaults, invalid options/data/geometry, scalar color, no guides, reuse/foreign guides, lower edits/resize and immutable failures.
 - ✅ Covered: disk/hole 및 linked theta-legend order의 primitive/public semantic·graphic·Canvas parity와 independent literal geometry.
 - Evidence: `test/unit/actions/charts/radial-plots.test.js`, `test/charts/radial-sectors/`, `test/contracts/radial-chart-types.test.js`, `examples/radial-sectors/program.js`.
@@ -804,12 +874,14 @@ Default id는 `radialBarPlot`. Full 전용 Aggregate create-only이며 구멍부
 
 ### Formal values — `createRadialBarPlot`
 
+- Role words: [Role words](#role-words)의 `category`, `value`, `aggregate`, `summary`, `color`, `theta`, `radius`, `data`를 자기 option으로 읽는다. 없는 role은 `reason: "no-such-role"`로 거부한다.
 - Implemented: `createRadialBarPlot(options: CreateRadialBarPlotOptions): ChartProgram`.
 - Required: category. Value/aggregate는 count-without-value 또는 sum-with-value의 배타 union이다.
 - Proposed (NOT IMPLEMENTED): —
 
 ### Value coverage — `createRadialBarPlot`
 
+- ✅ Covered: role words의 모든 모양(string, `{ field }`, `{ field, aggregate }`)과 없는 role의 typed 거부 (`test/unit/actions/charts/role-vocabulary.test.js`).
 - ✅ Covered: shortest count, sum/zero/source membership, defaults, invalid options/data/geometry, scalar color, no guides, reuse/foreign guides, lower edits/resize and immutable failures.
 - ✅ Covered: disk/hole 및 linked theta-legend order의 primitive/public semantic·graphic·Canvas parity와 independent literal geometry.
 - Evidence: `test/unit/actions/charts/radial-plots.test.js`, `test/charts/radial-sectors/`, `test/contracts/radial-chart-types.test.js`, `examples/radial-sectors/program.js`.
@@ -844,6 +916,7 @@ Default id는 `piePlot`, lifecycle은 Aggregate create-only다.
 
 ### Formal values — `createPiePlot`
 
+- Role words: [Role words](#role-words)의 `category`, `value`, `aggregate`, `summary`, `color`, `theta`, `radius`, `data`를 자기 option으로 읽는다. 없는 role은 `reason: "no-such-role"`로 거부한다.
 - Implemented: `createPiePlot(options: CreatePiePlotOptions): ChartProgram`.
 - Required: category. Value를 지정하면 aggregate sum이 필수다. 알려지지 않은 key, 잘못된 역할/weight/style,
   이미 존재하는 mark id와 foreign guide/coordinate/scale 충돌은 오류다.
@@ -851,6 +924,7 @@ Default id는 `piePlot`, lifecycle은 Aggregate create-only다.
 
 ### Value coverage — `createPiePlot`
 
+- ✅ Covered: role words의 모든 모양(string, `{ field }`, `{ field, aggregate }`)과 없는 role의 typed 거부 (`test/unit/actions/charts/role-vocabulary.test.js`).
 - ✅ Covered: shortest count, explicit sum, numeric categories, 0/invalid weights, donut geometry, scalar color opt-out,
   wrong roles/options/styles/guides, guide reuse/conflicts, prior program/caller immutability, lower edits/resize.
 - ✅ Covered: 세 canonical public/primitive의 semanticSpec·graphicSpec·draw order·Canvas calls·decoded PNG pixels.
@@ -888,12 +962,14 @@ Default id는 `densityPlot`, lifecycle은 Aggregate create-only다.
 
 ### Formal values — `createDensityPlot`
 
+- Role words: [Role words](#role-words)의 `category`, `value`, `color`, `x`, `y`, `orientation`, `data`, `groupBy`, `split`를 자기 option으로 읽는다. 없는 role은 `reason: "no-such-role"`로 거부한다.
 - Implemented: `createDensityPlot(options: CreateDensityPlotOptions): ChartProgram`.
 - Required: field. Unknown key, invalid statistical/scale/appearance option, conflicting source/group/color/guide는 오류다.
 - Proposed (NOT IMPLEMENTED): No proposal in this action contract. Metadata joins and new orientation editing are separate capabilities.
 
 ### Value coverage — `createDensityPlot`
 
+- ✅ Covered: role words의 모든 모양(string, `{ field }`, `{ field, aggregate }`)과 없는 role의 typed 거부 (`test/unit/actions/charts/role-vocabulary.test.js`).
 - ✅ Covered: shortest defaults, explicit group/no-color/opt-out, invalid/missing rows, singleton, custom output names,
   role/option/style/guide errors, shared guides, optional undefined, selected profile membership, immutable failures.
 - ✅ Covered: weighted density facade forwarding and provenance.
@@ -932,12 +1008,14 @@ Default id는 `horizonPlot`, lifecycle은 Aggregate create-only다.
 
 ### Formal values — `createHorizonPlot`
 
+- Role words: [Role words](#role-words)의 `value`, `x`, `y`, `data`, `groupBy`, `split`를 자기 option으로 읽는다. 없는 role은 `reason: "no-such-role"`로 거부한다.
 - Implemented: `createHorizonPlot(options: CreateHorizonPlotOptions): ChartProgram`.
 - Required: x, y. Unknown keys, unsupported roles/styles/guides, missing fields and conflicting resources fail immutably.
 - Proposed (NOT IMPLEMENTED): No proposal in this action contract. Original-amplitude guides and small multiples are separate capabilities.
 
 ### Value coverage — `createHorizonPlot`
 
+- ✅ Covered: role words의 모든 모양(string, `{ field }`, `{ field, aggregate }`)과 없는 role의 typed 거부 (`test/unit/actions/charts/role-vocabulary.test.js`).
 - ✅ Covered: shortest signed defaults, temporal input units, nonzero baseline, zero extent, explicit coordinate/opacity,
   missing/overflow policy, guide reuse/conflict, role/option errors, derived selection, source/caller immutability.
 - ✅ Covered: three public/primitive semantic/graphic/order/Canvas pairs and lower band/style/scale/resize revisions.
@@ -974,11 +1052,13 @@ Default id는 `horizonPlot`, lifecycle은 Aggregate create-only다.
 
 ### Formal values — `createAreaPlot`
 
+- Role words: [Role words](#role-words)의 `category`, `value`, `aggregate`, `summary`, `color`, `x`, `y`, `orientation`, `data`, `groupBy`, `split`를 자기 option으로 읽는다. 없는 role은 `reason: "no-such-role"`로 거부한다.
 - Implemented: required x/y; valueChannel x|y; layout overlay|stack|fill|diverging|center|wiggle; missing error|break.
 - Proposed (NOT IMPLEMENTED): —
 
 ### Value coverage — `createAreaPlot`
 
+- ✅ Covered: role words의 모든 모양(string, `{ field }`, `{ field, aggregate }`)과 없는 role의 typed 거부 (`test/unit/actions/charts/role-vocabulary.test.js`).
 - ✅ Covered: shortest/lower equivalence, signed/log/ribbon/stack/fill/diverging/center/wiggle/break, invalid roles/options,
   immutable edits, exact semantic/graphic/order/Canvas and decoded PNG pairs.
 - Evidence: `test/unit/actions/charts/area-facade.test.js`, `test/unit/actions/charts/area-facade-policy.test.js`, `test/unit/actions/encodings/series-layout.test.js`,

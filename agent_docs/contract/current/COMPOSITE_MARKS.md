@@ -104,12 +104,14 @@ createBoxPlot({
 
 ### Formal values — `createBoxPlot`
 
+- Role words: [Role words](COMPLETE_CHARTS.md#role-words)의 `category`, `value`, `summary`, `color`, `x`, `y`, `orientation`, `data`, `groupBy`, `split`를 자기 option으로 읽는다. 없는 role은 `reason: "no-such-role"`로 거부한다.
 - Implemented: vertical/horizontal orientation, configurable Tukey/minmax whiskers, width/component styles,
   outlier opt-out and documented inference.
 - Proposed (NOT IMPLEMENTED): subgroup partition/offset and notched or variable-width boxes.
 
 ### Value coverage — `createBoxPlot`
 
+- ✅ Covered: role words의 모든 모양(string, `{ field }`, `{ field, aggregate }`)과 없는 role의 typed 거부 (`test/unit/actions/charts/role-vocabulary.test.js`).
 - ✅ Covered: precomputed field summaries, fixed pixel spans, cap/style edits, role/source replay, serialization and facets.
 - ✅ Covered: `x`/`y`는 field 문자열도 받고, `fieldType`을 생략하면 값에서 추론한다(전부 유한수 → quantitative, 그 외
   nominal). Violin·Gradient와 같은 함수(`src/actions/distributions/fieldTypes.js`)이며 `editBoxPlot`의 다시 쓴

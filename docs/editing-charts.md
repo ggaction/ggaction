@@ -155,7 +155,12 @@ of plot, so these lines do not depend on how the plot was created: on a bar
 plot `value` is its `y` (or its `x` when the bars are horizontal), and on a dot
 plot `aggregate` is its `summary`. A `value` given as a field alone keeps the
 statistic the plot already shows. A plot that draws one mark per row, such as
-a scatter plot or a histogram, has no statistic to change and says so.
+a scatter plot or a histogram, has no statistic to change and says so; a role
+a kind does not have at all, such as `value` on a dumbbell plot (which measures
+`start` and `end`), is refused the same way and names the kind that has it.
+Every `create*Plot` action reads the same words, so a plot can be made in them
+too: `createBarPlot({ category: "region", value: { field: "sales", aggregate: "sum" } })`.
+The [role-word table](api/basic-charts.md) lists them for each kind.
 
 `editPlot` also takes any option of the action that created the plot, under
 the same name: `y` for a bar plot, `summary` for a dot or lollipop plot, `field`

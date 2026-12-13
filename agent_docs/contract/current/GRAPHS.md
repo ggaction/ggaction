@@ -90,12 +90,14 @@
 
 ### Formal values — `createGraphPlot`
 
+- Role words: [Role words](COMPLETE_CHARTS.md#role-words)의 role이 없다. `category`·`value` 등은 `reason: "no-such-role"`로 거부한다.
 - Implemented: `createGraphPlot(options?: TargetedOptions<GraphPlotOptions>): ChartProgram`.
 - Planned: graph facet/filter 및 후행 paint/controller 통합은 별도 소비자 범위다.
 - Proposed (NOT IMPLEMENTED): implicit coordinate-to-edge inference.
 
 ### Value coverage — `createGraphPlot`
 
+- ✅ Covered: role words의 모든 모양(string, `{ field }`, `{ field, aggregate }`)과 없는 role의 typed 거부 (`test/unit/actions/charts/role-vocabulary.test.js`).
 - ✅ Covered: directed/parallel/self-loop primitive pairs, immutable typed membership, labels, source revisions, codec, scene, accessibility, scoped composition and explicit `maxItems` capacity.
 - Evidence: `test/charts/graph-plots/`, `test/unit/resources/graph-plots.test.js`, `test/unit/grammar/graph/plot-capacity.test.js`.
 

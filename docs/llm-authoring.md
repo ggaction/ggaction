@@ -71,7 +71,7 @@ Choose the call by what the request changes:
 
 | Request changes | Appended call |
 | --- | --- |
-| A field, statistic, or orientation of the plot | `editPlot({ ... })` with an option of the action that created the plot, or a role word: `orientation`, `category`, `value`, `aggregate`, `summary` |
+| A field, statistic, or orientation of the plot | `editPlot({ ... })` with an option of the action that created the plot, or a role word: `orientation`, `category`, `value`, `aggregate`, `summary`, `color`, `groupBy`, `x`, `y`, `theta`, `radius`, `data`. Every `create*Plot` action reads the same words, so a plot can be created in them too |
 | The chart kind | `switchMark({ to: "line" })` |
 | The order of categories | `orderCategories({ by: { field, aggregate }, direction })`, `orderCategories({ by: "category" })`, or `orderCategories({ values: [...] })` |
 | Color, size, or shape by a field | `encodeColor({ field })`; on a scatter plot also `encodeSize({ field })` and `encodeShape({ field })` |

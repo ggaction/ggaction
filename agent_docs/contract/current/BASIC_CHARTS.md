@@ -91,6 +91,7 @@ createScatterPlot({
 
 ### Formal values — `createScatterPlot`
 
+- Role words: [Role words](COMPLETE_CHARTS.md#role-words)의 `category`, `value`, `color`, `x`, `y`, `orientation`, `data`, `groupBy`, `split`를 자기 option으로 읽는다. 없는 role은 `reason: "no-such-role"`로 거부한다.
 - Implemented: `createScatterPlot(options: CreateScatterPlotOptions): ChartProgram`.
 - Required: `x`, `y`; optional: `id`, `data`, `coordinate`, `color`, `stroke`, `size`, `shape`, `point`, `guides`.
 - Planned (NOT IMPLEMENTED): —
@@ -98,6 +99,7 @@ createScatterPlot({
 
 ### Value coverage — `createScatterPlot`
 
+- ✅ Covered: role words의 모든 모양(string, `{ field }`, `{ field, aggregate }`)과 없는 role의 typed 거부 (`test/unit/actions/charts/role-vocabulary.test.js`).
 - ✅ Covered: shortest call, stable/explicit ID, explicit/current/unique/ambiguous data.
 - ✅ Covered: string/object channels, point appearance, guide default/disable and option ownership.
 - ✅ Covered: default radius, scale reversal, Canvas rendering, Node PNG and primitive equality.
@@ -144,6 +146,7 @@ createLinePlot({
 
 ### Formal values — `createLinePlot`
 
+- Role words: [Role words](COMPLETE_CHARTS.md#role-words)의 `category`, `value`, `aggregate`, `summary`, `color`, `x`, `y`, `orientation`, `data`, `groupBy`, `split`를 자기 option으로 읽는다. 없는 role은 `reason: "no-such-role"`로 거부한다.
 - Implemented: `createLinePlot(options: CreateLinePlotOptions): ChartProgram`.
 - Required: `x`, `y`; optional: `id`, `data`, `coordinate`, `color`, `groupBy`, `strokeDash`, `line`, `guides`.
 - Planned (NOT IMPLEMENTED): —
@@ -151,6 +154,7 @@ createLinePlot({
 
 ### Value coverage — `createLinePlot`
 
+- ✅ Covered: role words의 모든 모양(string, `{ field }`, `{ field, aggregate }`)과 없는 role의 typed 거부 (`test/unit/actions/charts/role-vocabulary.test.js`).
 - ✅ Covered: shortest direct line, grouped/color/dash series, temporal aggregate line, and materialized window output.
 - ✅ Covered: curve/width appearance, guide default/disable, invalid aggregate and closed/dash errors.
 - ✅ Covered: x/y order policy, Canvas rendering, Node PNG and primitive equality.
@@ -205,6 +209,7 @@ createBarPlot({
 
 ### Formal values — `createBarPlot`
 
+- Role words: [Role words](COMPLETE_CHARTS.md#role-words)의 `category`, `value`, `aggregate`, `summary`, `color`, `x`, `y`, `orientation`, `data`, `groupBy`, `split`를 자기 option으로 읽는다. 없는 role은 `reason: "no-such-role"`로 거부한다.
 - Implemented: `createBarPlot(options: CreateBarPlotOptions): ChartProgram`.
 - Required: `x`, `y`; optional: `id`, `data`, `coordinate`, `orientation`, `color`, `width`, `bar`, `guides`.
 - Planned (NOT IMPLEMENTED): —
@@ -212,6 +217,7 @@ createBarPlot({
 
 ### Value coverage — `createBarPlot`
 
+- ✅ Covered: role words의 모든 모양(string, `{ field }`, `{ field, aggregate }`)과 없는 role의 typed 거부 (`test/unit/actions/charts/role-vocabulary.test.js`).
 - ✅ Covered: shortest vertical/horizontal shorthand, ordinal/temporal horizontal category, preserved mean inference,
   category-first child equivalence after Canvas/style edits, stable/explicit ID and explicit/current data.
 - ✅ Covered: vertical grouped, horizontal stacked, color layout, band width and constant appearance.
@@ -298,6 +304,7 @@ createHistogram({
 
 ### Formal values — `createHistogram`
 
+- Role words: [Role words](COMPLETE_CHARTS.md#role-words)의 `category`, `value`, `color`, `x`, `y`, `orientation`, `data`, `groupBy`, `split`를 자기 option으로 읽는다. 없는 role은 `reason: "no-such-role"`로 거부한다.
 - Implemented: `createHistogram(options: CreateHistogramOptions): ChartProgram`.
 - Required: `field`; optional: `id`, `data`, `coordinate`, `maxBins`, `binStep`, `binBoundaries`, `stack`,
   `xScale`, `yScale`, `weight`, `color`, `bar`, `guides`.
@@ -306,6 +313,7 @@ createHistogram({
 
 ### Value coverage — `createHistogram`
 
+- ✅ Covered: role words의 모든 모양(string, `{ field }`, `{ field, aggregate }`)과 없는 role의 typed 거부 (`test/unit/actions/charts/role-vocabulary.test.js`).
 - ✅ Covered: shortest default bins, stable/explicit ID and explicit/current data.
 - ✅ Covered: max bins, step, boundaries, zero/normalize stack, color fill and appearance.
 - ✅ Covered: mutually exclusive bin validation, empty field, guide default/disable and immutable failure.
@@ -363,6 +371,7 @@ createHeatmap({
 
 ### Formal values — `createHeatmap`
 
+- Role words: [Role words](COMPLETE_CHARTS.md#role-words)의 `category`, `value`, `aggregate`, `summary`, `color`, `x`, `y`, `data`를 자기 option으로 읽는다. 없는 role은 `reason: "no-such-role"`로 거부한다.
 - Implemented: `createHeatmap(options: CreateHeatmapOptions): ChartProgram`.
 - Required in every mode: `x`, `y`.
 - Pre-gridded optional: `color`, `id`, `data`, `coordinate`, `rect`, `guides`.
@@ -372,6 +381,7 @@ createHeatmap({
 
 ### Value coverage — `createHeatmap`
 
+- ✅ Covered: role words의 모든 모양(string, `{ field }`, `{ field, aggregate }`)과 없는 role의 typed 거부 (`test/unit/actions/charts/role-vocabulary.test.js`).
 - ✅ Covered: shortest pre-gridded call, stable/explicit ID and explicit/current data.
 - ✅ Covered: quantitative continuous color, nominal shorthand, opacity/outline appearance and guide disable.
 - ✅ Covered: observed-cell cardinality, missing-combination omission, Canvas/scale rematerialization and caller ownership.
@@ -418,6 +428,7 @@ createParallelCoordinates({
 
 ### Formal values — `createParallelCoordinates`
 
+- Role words: [Role words](COMPLETE_CHARTS.md#role-words)의 `color`, `data`, `groupBy`, `split`를 자기 option으로 읽는다. 없는 role은 `reason: "no-such-role"`로 거부한다.
 - Implemented: `createParallelCoordinates(options: CreateParallelCoordinatesOptions): ChartProgram`.
 - Required: `dimensions`; optional: `id`, `data`, `coordinate`, `key`, `missing`, `color`, `strokeDash`, `line`, `guides`.
 - Planned (NOT IMPLEMENTED): —.
@@ -425,6 +436,7 @@ createParallelCoordinates({
 
 ### Value coverage — `createParallelCoordinates`
 
+- ✅ Covered: role words의 모든 모양(string, `{ field }`, `{ field, aggregate }`)과 없는 role의 typed 거부 (`test/unit/actions/charts/role-vocabulary.test.js`).
 - ✅ Covered: shortest call, stable/explicit ID, explicit/current/unique/ambiguous data and coordinate.
 - ✅ Covered: mixed dimensions, key/missing, line/color/strokeDash appearance and guide default/disable.
 - ✅ Covered: Canvas/data/filter/scale rematerialization, selection/highlight/filter and immutable errors.
@@ -454,12 +466,14 @@ createParallelCoordinates({
   actions. Facets, persistence and resize use the same registered independent Text owners.
 ### Formal values — `createTextPlot`
 
+- Role words: [Role words](COMPLETE_CHARTS.md#role-words)의 `category`, `value`, `color`, `x`, `y`, `orientation`, `data`, `groupBy`, `split`를 자기 option으로 읽는다. 없는 role은 `reason: "no-such-role"`로 거부한다.
 - Implemented: `createTextPlot(options: CreateTextPlotOptions): ChartProgram`.
 - Proposed (NOT IMPLEMENTED): —
 - Required x/y/text; style and color omitted; guides infer applicability;
   string channels mean fields; text constants require value; default font and alignment belong to Text.
 ### Value coverage — `createTextPlot`
 
+- ✅ Covered: role words의 모든 모양(string, `{ field }`, `{ field, aggregate }`)과 없는 role의 typed 거부 (`test/unit/actions/charts/role-vocabulary.test.js`).
 - ✅ Covered: explicit-chain equivalence,
   multiline/formatted/constant content, color, positions, lifecycle, immutable errors, reuse, facet,
   resize, persistence and Full-only exposure.

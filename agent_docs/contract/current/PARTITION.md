@@ -24,12 +24,14 @@ Partition-owned field encodings, scale bindings and axis/legend bindings are not
 
 ### Formal values — `createPartitionPlot`
 
+- Role words: [Role words](COMPLETE_CHARTS.md#role-words)의 `orientation`를 자기 option으로 읽는다. 없는 role은 `reason: "no-such-role"`로 거부한다.
 - Implemented: `createPartitionPlot(options?: TargetedOptions<PartitionPlotOptions>): ChartProgram` (Full only).
 - Planned: 없음.
 - Proposed (NOT IMPLEMENTED): No additional options.
 
 ### Value coverage — `createPartitionPlot`
 
+- ✅ Covered: role words의 모든 모양(string, `{ field }`, `{ field, aggregate }`)과 없는 role의 typed 거부 (`test/unit/actions/charts/role-vocabulary.test.js`).
 - ✅ Covered: rectangular/polar intervals, orientation, focus, residual/forest/zero, labels and gaps, exact lineage, codec and primitive equivalence.
 - Evidence: `test/unit/resources/partition-plots.test.js`, `test/charts/partition-layouts/public.test.js`, `test/charts/partition-layouts/png.render.js`, `test/contracts/hierarchy-types.test.js`.
 
