@@ -178,6 +178,24 @@ Owner를 지우고 수정된 옵션으로 다시 만드는 편집기(`editPlot`,
   받는다(`reason: "not-a-total"`).
 - 생성 이후의 결정은 `editPlot`과 같은 규칙으로 넘어간다. 축·격자·scale 설정은 role을 따라가므로 방향이 다른 종류로
   가도 같은 변수에 남는다. 새 종류가 표현할 수 없는 encoding은 해제된다.
+- 차트가 보여주던 guide는 새 plot에도 보인다: 새 plot이 그 guide가 읽던 scale을 x/y에서 여전히 읽으면 축을 다시 만들고,
+  새 plot이 격자를 하나도 그리지 않았으면 격자도 다시 만든다(종류의 기본값이 `guides: false`인 box 포함). 범례는 종류
+  이름이 아니라 "같은 mark의 같은 field"로 이어진다(bar의 color 범례 = line의 series 범례): 설정·제목이 따라가고, 저자가
+  지운 범례는 다른 이름으로도 되살아나지 않는다. 격자가 읽던 scale에 새 plot의 격자가 없으면(측정값이 반대 축으로 간
+  histogram) 저자가 준 선 모양(색·굵기·dash)은 같은 방향의 격자에 남는다. 요청의 `guides`가 마지막 결정이다.
+- series는 그릴 수 있는 모든 종류로 그 종류의 option으로 넘어간다(`plotKinds.js`의 `split`; histogram `color`,
+  density/ECDF `groupBy`+`color`, violin `split`+`color`). category 축이 없는 종류(histogram, density, ECDF)는 series가
+  없으면 plot의 category로 mark를 나누며, 그 category는 series가 아니라 `along` role로 남아 bar로 돌아가면 x가 된다.
+  series를 그릴 수 없는 종류(box, gradient, raincloud, pie, rose, radialBar; 값이 2개가 아닌 field의 violin)는
+  `reason: "series-not-kept"`, `use: "switchMark"`, `field`로 거부하고 `switchMark({ to, color: false })`를 안내한다.
+  `color: false`(`groupBy: false`, `split: false` 동일)는 series 없이 넘기며 생성 뒤에 묶은 color/group field도 내려놓는다.
+  `editPlot({ color: false })`는 그 종류의 series option을 모두 지운다.
+- Plot의 scale에 상수로 그린 독립 layer(literal reference line/band)와 통계 reference는 그 scale의 후속 scale을
+  따라간다: 방향이 바뀌면 channel이 바뀌고(`y: 100` → `x: 100`), 종류가 scale id를 다르게 붙이면 같은 role의 새
+  scale로 묶인다. 그 값을 놓을 x/y 축이 없는 종류(pie 등)로는 `reason: "reference-not-kept"`, `use: "removeMark"`,
+  `target`으로 거부한다(`src/actions/marks/dependentReferences.js`).
+- `to` 옆의 `aggregate`, `value`, `category`는 `editPlot`과 같은 공용 단어이며 새 종류의 option으로 읽는다. 위치 하나만
+  주면 이산 field는 `along`, 연속·집계 field는 `value`다(`switchMark({ to: "bar", x: "country" })`).
 - `switchCategoryMark`는 summary를 유지하는 bar↔point 전환으로 남는다.
 
 ### Formal values — `switchMark`
@@ -194,7 +212,10 @@ Owner를 지우고 수정된 옵션으로 다시 만드는 편집기(`editPlot`,
   유지, 두 plot이 축을 공유할 때의 targeted/untargeted 전환, 제거 뒤 잔여물 없음.
 - ✅ Covered: item 단위 mark filter가 걸린 plot을 item이 series인 종류(line, area)로 바꾸는 요청은 item에 그 field가
   하나로 정해지지 않으므로 `mark-filter-not-kept`와 `use: "removeMarkFilter"`로 거부한다.
-- Evidence: `test/unit/actions/charts/plot-revision.test.js`.
+- ✅ Covered: 전환 뒤 축·격자·범례 유지와 제거 유지, 범례 설정의 종류 간 이월, 격자 모양의 방향 이월, series를 그리는
+  11개 종류와 heatmap, `series-not-kept` 거부와 `color: false`, category 축이 없는 종류와의 왕복, 공용 role 단어와
+  단독 위치 option (`test/unit/actions/charts/plot-handover.test.js`).
+- Evidence: `test/unit/actions/charts/plot-revision.test.js`, `test/unit/actions/charts/plot-handover.test.js`.
 
 ## `editECDFPlot`
 
@@ -354,8 +375,8 @@ option을 준 것과 같은 요청이다. 규칙은 채널과 종류에 공통�
 생성 이후 삭제한 축은 role edit에서도 삭제 상태를 유지한다. 원래 constructor 옵션으로 되살리지 않는다.
 명시적 tick sample 목록은 AXES의 "Stored values" 규칙을 따른다: 목록은 저장된 채 남고, 축이 다른 변수를 보이는
 동안에는 축이 자기 표본을 보여 주며, 그 변수로 돌아오면 목록도 돌아온다. 글꼴, 회전, tick/line 스타일은 그대로 유지한다.
-이 action은 요청을 검증하고 교체될 frame에 대해 admit한 뒤 `editPlot` 한 번에 위임한다(trace:
-`editEndpointPlot > editPlot > removeMark … create*Plot`). 따라서 생성 이후의 결정(가이드 추가·삭제, 주석,
+이 action은 요청을 검증하고 교체될 frame에 대해 admit한 뒤 `editPlot`과 같은 plot revision(`revisePlot`)을
+자기 이름으로 수행한다(trace: `editEndpointPlot > removeMark … create*Plot`, 오류 메시지도 이 action 이름). 따라서 생성 이후의 결정(가이드 추가·삭제, 주석,
 overlay, 강조, scale 설정)은 `editPlot`과 똑같이 넘어간다.
 별도로 추가한 statistical reference는 source endpoint 역할, 스타일, label을 보존하며 원자료에서 다시 계산한다.
 방향을 바꾸면 측정 축을 따라가고 새 구성요소보다 위에 다시 그려진다.
@@ -693,6 +714,9 @@ Default id는 `raincloudPlot`; lifecycle은 stable mutable composite다.
 - Source/category/value/orientation/side 변경은 existing parent closure를 immutable candidate에서 제거한 뒤 같은
   parent와 child IDs로 전체 recipe를 다시 만든다. 어떤 child validation이라도 실패하면 caller, 이전 program,
   trace와 derived data는 바뀌지 않는다.
+- 요청 전체를 교체 후 frame에 대해 먼저 검증한 다음, `editPlot`과 같은 plot revision(`revisePlot`)을 자기 이름으로
+  수행한다. 따라서 생성 뒤의 결정(지운 격자·범례, 고친 scale domain, 직접 쓴 축 제목, 통계 reference, 범주 순서,
+  mark 모양)은 `editPlot`과 같은 규칙으로 넘어간다. Trace는 `editRaincloudPlot > removeMark … createRaincloudPlot`이다.
 - 기존 component에 연결된 statistical reference와 label은 ID, 통계 정의, 외형을 보존하고 revised source에서
   재계산한다. Orientation 변경 시 measure axis를 따라가고 원래 component를 끄면 남은 parent owner를 source로
   사용한다. Reference와 label은 재생성된 component 위에 그린다.
@@ -715,6 +739,7 @@ Default id는 `raincloudPlot`; lifecycle은 stable mutable composite다.
 - ✅ Covered: source/role/orientation/side와 component type/enablement atomic revision, stable IDs, stale derived-data
   release, lower style retention boundary와 invalid target/options rollback.
 - ✅ Covered: categorical palette replacement reuses the owner scale across enabled component variants, preserves explicit shared legends, supports fixed-to-field restoration, and rejects invalid palettes atomically.
+- ✅ Covered: 공용 revision 경유 — 지운 격자와 고친 scale domain의 유지 (`test/unit/actions/charts/plot-handover.test.js`).
 - Evidence: `test/unit/actions/charts/raincloud-facade.test.js`, `test/unit/actions/charts/raincloud-owner-operations.test.js`, `test/contracts/raincloud-types.test.js`.
 
 ## `createRosePlot`

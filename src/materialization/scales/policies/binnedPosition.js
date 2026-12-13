@@ -16,8 +16,12 @@ export function resolveBinnedPositionDomain({
       consumer.encoding.bin !== undefined
   );
   if (binnedPositions.length === 0) return undefined;
+  // A constant drawn against the scale (a reference line at a value) borrows
+  // it: it brings no observations to bin and none in another unit.
+  const constant = consumer => consumer.encoding.field === undefined && consumer.encoding.datum !== undefined;
   const independentConsumers = valuesByConsumer.filter(({ consumer, scalePolicy }) =>
-    scalePolicy !== false && !isSourceOwnedText(consumer.layer) && consumer.layer.mark?.type !== "tick"
+    scalePolicy !== false && !isSourceOwnedText(consumer.layer) && consumer.layer.mark?.type !== "tick" &&
+    !constant(consumer)
   );
   const signature = consumer => {
     const role = program && compositionChannel(program, consumer.encoding, consumer.layer.data);
@@ -68,7 +72,9 @@ export function resolveBinnedPositionDomain({
       if (scale.zero) { minimum = Math.min(0, minimum); maximum = Math.max(0, maximum); }
     }
   }
-  for (const { values } of independentConsumers) for (const value of values) {
+  // The axis reaches every value drawn against it, a borrowed constant included.
+  const drawn = valuesByConsumer.filter(({ consumer, scalePolicy }) => scalePolicy !== false && constant(consumer));
+  for (const { values } of [...independentConsumers, ...drawn]) for (const value of values) {
     if (!Number.isFinite(value)) continue;
     minimum = Math.min(minimum, value); maximum = Math.max(maximum, value);
   }

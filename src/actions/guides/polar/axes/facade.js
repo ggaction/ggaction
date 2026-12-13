@@ -1,4 +1,5 @@
 import { splitGuideVisibility, patchGuideVisibility } from "../../../../materialization/guides/visibility.js";
+import { axisWords } from "../../axes/words.js";
 import { withGuideLayoutValidation } from "../../../../materialization/guides/layout.js";
 import { action } from "../../../../core/action.js";
 import { resolvePolarGuideResources } from "../resolve.js";
@@ -79,6 +80,7 @@ function makeCreateAxis(kind) {
     op: operation,
     description: `Create the complete Polar ${kind} axis.`
   }, withGuideLayoutValidation(function (args = {}) {
+    args = axisWords(args);
     validatePolarAxisArgs(kind, args, operation);
     const resources = resolvePolarGuideResources(this, kind, args, operation);
     const angle = resolveAngle(this, kind, args);
@@ -213,7 +215,7 @@ function makeEditAxis(kind) {
     op: operation,
     description: `Edit selected Polar ${kind}-axis components.`
   }, withGuideLayoutValidation(function (args = {}) {
-    const split = splitGuideVisibility(args); args = split.args;
+    const split = splitGuideVisibility(axisWords(args)); args = split.args;
     if (Object.keys(args).length || !Object.keys(split.visibility).length) validateAxisEditArgs(kind, args, operation);
     // A named component that is missing is created by its leaf edit, and
     // removing one that is missing changes nothing; only an edit that names

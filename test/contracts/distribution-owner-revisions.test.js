@@ -28,11 +28,11 @@ test("publishes distribution owner role revisions as current behavior", () => {
   );
   assert.match(
     declarations,
-    /interface EditBoxPlotOptions \{[\s\S]*data\?: string;[\s\S]*x\?: BoxPlotPositionChannel;[\s\S]*y\?: BoxPlotPositionChannel;/
+    /interface EditBoxPlotOptions \{[\s\S]*data\?: string;[\s\S]*x\?: string \| BoxPlotPositionChannel;[\s\S]*y\?: string \| BoxPlotPositionChannel;/
   );
   assert.match(
     declarations,
-    /interface EditGradientPlotOptions \{[\s\S]*data\?: string;[\s\S]*x\?: GradientPlotPositionChannel;[\s\S]*y\?: GradientPlotPositionChannel;/
+    /interface EditGradientPlotOptions \{[\s\S]*data\?: string;[\s\S]*x\?: string \| GradientPlotPositionChannel;[\s\S]*y\?: string \| GradientPlotPositionChannel;/
   );
 });
 

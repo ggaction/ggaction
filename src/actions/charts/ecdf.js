@@ -1,16 +1,15 @@
 import { withGuideLayoutValidation } from "../../materialization/guides/layout.js";
-import { positionScaleBindings, withPositionScaleBindings } from "../encodings/position/scope.js";
+import { positionScaleBindings } from "../encodings/position/scope.js";
 import { assertFacadeBindingFrame } from "./frame.js";
 import { previewMarkRemovalFrame } from "../marks/remove.js";
-import { detachOwnerIntent, reattachOwnerIntent } from "../marks/ownerIntent.js";
-import { findSemanticScale } from "../../selectors/scales.js";
+import { revisePlot, withoutCarriedState } from "./plots.js";
 import { validateUserId } from "../../core/identifiers.js";
 import { action } from "../../core/action.js";
 import { resolveConfiguredOwner } from "../../selectors/layers.js";
 import { validateNonEmptyString, validateOptionObject } from "../../core/validation.js";
 import { normalizeGroupFields } from "../../grammar/pathSeries.js";
 import { STROKE_STYLE_PROPERTIES } from "../../grammar/strokeStyle.js";
-import { applyFacadeGuides, retainFacadeAxisPresence, normalizeAppearance, normalizeCategoricalColor, normalizeGuides, resolveFacadeData, resolveFacadeId, targetArgs, validateFacadeOptions, seriesFromColor } from "./shared.js";
+import { applyFacadeGuides, normalizeAppearance, normalizeCategoricalColor, normalizeGuides, resolveFacadeData, resolveFacadeId, targetArgs, validateFacadeOptions, seriesFromColor } from "./shared.js";
 
 const OPTIONS = Object.freeze([
   "id", "data", "coordinate", "field", "groupBy", "weight", "missing",
@@ -158,8 +157,7 @@ export const editECDFPlot = /* @__PURE__ */ action(
     }
     const owner = resolveConfiguredOwner(this, args.target, { config: "ecdfPlot", operation: "editECDFPlot", kind: "ECDF", article: "an" }, validateUserId);
     const current = this.markConfigs[owner.id].ecdfPlot;
-    const unrevised = { ...current.options, guides: retainFacadeAxisPresence(this, owner, current.options.guides) };
-    const revised = { ...unrevised };
+    const revised = { ...current.options };
     for (const key of changes) {
       if (key === "groupBy" && args[key] === false) {
         delete revised.groupBy;
@@ -171,15 +169,16 @@ export const editECDFPlot = /* @__PURE__ */ action(
     }
     Object.assign(revised, seriesFromColor(revised));
     const scales = Object.fromEntries(["x", "y"].map(channel => [channel, owner.encoding[channel].scale]));
-    const detached = detachOwnerIntent(this, owner.id);
-    assertFacadeBindingFrame(previewMarkRemovalFrame(detached.program, owner.id), { id: owner.id, data: current.data,
+    // The whole request is admitted against the frame the replacement will
+    // meet before anything is taken apart.
+    assertFacadeBindingFrame(previewMarkRemovalFrame(withoutCarriedState(this, owner.id), owner.id), { id: owner.id, data: current.data,
       mark: { type: "line" }, coordinate: revised.coordinate, bindings: ecdfPositions(owner.id, revised.as, scales), guides: revised.guides });
-    const removed = detached.program.removeMark({ target: owner.id });
-    const retained = ["x", "y"].filter(channel => findSemanticScale(removed, scales[channel]) !== undefined);
-    const rebuild = options =>
-      withPositionScaleBindings(options, { ...scales, retained }, bound => removed.createECDFPlot(bound));
-    return reattachOwnerIntent(rebuild(revised), detached.intent, "editECDFPlot", {
-      baseline: () => rebuild(unrevised)
-    });
+    // One rebuild serves every plot. The request is restated in the plot's own
+    // options, with an option taken away stated as absent.
+    const stated = {};
+    for (const key of new Set([...Object.keys(current.options), ...Object.keys(revised)])) {
+      if (key !== "guides" && (changes.includes(key) || revised[key] !== current.options[key])) stated[key] = revised[key];
+    }
+    return revisePlot(this, owner, stated, "editECDFPlot");
   })
 );

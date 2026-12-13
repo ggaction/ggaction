@@ -52,10 +52,21 @@ function seriesOf(options, context, taken = []) {
 
 // Two position options: the measured one is the aggregated one, else the
 // continuous one that faces a category, else y.
-function readPositions(options, context) {
+function readPositions(options, context, { partial = false } = {}) {
   const x = typed(options.x, context);
   const y = typed(options.y, context);
   if (x === undefined && y === undefined) return undefined;
+  // One position named beside a request says which role it is by what it is:
+  // a category lays the marks along its axis, a measure is what they show.
+  const lone = partial && options.valueChannel === undefined && (x === undefined) !== (y === undefined) ? x ?? y : undefined;
+  if (lone !== undefined) {
+    const measured = lone.aggregate !== undefined || !isDiscrete(lone);
+    return {
+      ...(measured ? { value: measure(lone) } : { along: { field: lone.field, fieldType: lone.fieldType } }),
+      orientation: (x !== undefined) === measured ? "horizontal" : "vertical",
+      series: seriesOf(options, context, [measured ? undefined : lone.field])
+    };
+  }
   const valueOnX = options.valueChannel === "x" || options.valueChannel === undefined && (
     y === undefined || x?.aggregate !== undefined ||
     x !== undefined && y.aggregate === undefined && isDiscrete(y) && !isDiscrete(x));
@@ -181,10 +192,10 @@ export const PLOT_KINDS = Object.freeze({
   density: { action: "createDensityPlot", spelling: "field", needs: FIELD, axes: "field", read: readField,
     write: roles => ({ field: roles.value.field, ...grouped(roles) }), split: BY_GROUP_AND_COLOR },
   ecdf: { action: "createECDFPlot", spelling: "field", needs: FIELD, axes: "field", read: readField,
-    write: roles => ({ field: roles.value.field, ...grouped(roles) }), split: BY_GROUP },
+    write: roles => ({ field: roles.value.field, ...grouped(roles) }), split: BY_GROUP_AND_COLOR },
   box: { action: "createBoxPlot", spelling: "positions", needs: CATEGORY, aggregates: "ignored", read: readPositions, write: writeTypedPositions },
   violin: { action: "createViolinPlot", spelling: "positions", needs: CATEGORY, aggregates: "ignored", read: readPositions,
-    write: writeTypedPositions, split: field => ({ split: { field }, color: field }) },
+    write: writeTypedPositions, split: field => ({ split: { field }, color: field }), seriesLevels: 2 },
   gradient: { action: "createGradientPlot", spelling: "positions", needs: CATEGORY, aggregates: "ignored", read: readPositions,
     write: writeTypedPositions },
   strip: { action: "createStripPlot", spelling: "positions", needs: CATEGORY, aggregates: "ignored", read: readPositions,
@@ -252,6 +263,32 @@ export function roleOption(kind, role) {
 /** The options that make a kind's create action separate its marks by `field`, or undefined when it has no series. */
 export function splitOptions(kind, field) {
   return PLOT_KINDS[kind]?.split?.(field);
+}
+
+/** The option names by which any kind is told its series. */
+export const SERIES_OPTIONS = Object.freeze(["color", "groupBy", "split"]);
+
+/**
+ * The field that tells a kind's marks apart. A plot measured along one field
+ * has no category axis: the category that named its marks separates them.
+ */
+export function seriesField(kind, roles) {
+  return roles.series?.field ??
+    (PLOT_KINDS[kind].spelling === "field" && isDiscrete(roles.along) ? roles.along.field : undefined);
+}
+
+/** Whether `kind` can draw one mark per value of `field` (`levels` distinct values). */
+export function drawsSeries(kind, levels) {
+  const definition = PLOT_KINDS[kind];
+  // A kind that needs a second category places the series itself.
+  if (definition.needs.series === true) return true;
+  return definition.split !== undefined && (definition.seriesLevels === undefined || levels === definition.seriesLevels);
+}
+
+/** The request that makes `kind` draw these roles, its series included. */
+export function spellRoles(kind, roles, { series = true } = {}) {
+  const apart = series ? seriesField(kind, roles) : undefined;
+  return { ...PLOT_KINDS[kind].write(roles), ...(apart === undefined ? {} : splitOptions(kind, apart)) };
 }
 
 /** Whether an action takes its positions as `x` and `y` options. */

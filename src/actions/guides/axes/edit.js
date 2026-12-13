@@ -1,4 +1,5 @@
 import { assertAxisFrame, previewEditAxisFrame } from "./frame.js";
+import { axisWords } from "./words.js";
 import { splitGuideVisibility, patchGuideVisibility } from "../../../materialization/guides/visibility.js";
 import { resolveAxisTickEditConfig } from "./ticks.js";
 import { resolveAxisLabelEditConfig } from "./labels.js";
@@ -83,6 +84,7 @@ function names(channel) {
   const prefix = channel === "x" ? "X" : "Y";
   return {
     operation: `edit${prefix}Axis`,
+    create: `create${prefix}Axis`,
     line: `edit${prefix}AxisLine`,
     ticks: `edit${prefix}AxisTicks`,
     labels: `edit${prefix}AxisLabels`,
@@ -139,6 +141,12 @@ function buildPlan(program, channel, args, operation, axisId = channel) {
   const removesOnly = ["line", "ticks", "labels", "ticksAndLabels", "title"].some(key => args[key] === false) &&
     !["position", "offset", "underlay"].some(key => Object.hasOwn(args, key));
   if (plan.length === 0 && !removesOnly) {
+    // An axis that is not there and is told where to stand is made there.
+    if (!AXIS_COMPONENTS.some(component => hasComponent(program, channel, component, axisId)) && axisId === channel) {
+      const frame = Object.fromEntries(["position", "offset", "underlay"].filter(key => Object.hasOwn(args, key))
+        .map(key => [key, args[key]]));
+      return [{ kind: "create", args: frame }];
+    }
     throw new Error(`${operation.operation} requires an existing ${channel}-axis component.`);
   }
   return plan;
@@ -163,6 +171,11 @@ function applyPlan(program, channel, plan, operation, axisId = channel) {
   // Keep removals in their established order and retain wrapped leaf actions.
   for (let index = 0; index < ordered.length;) {
     const step = ordered[index];
+    if (step.kind === "create") {
+      next = next[operation.create](step.args);
+      index += 1;
+      continue;
+    }
     if (step.kind === "remove") {
       next = removeComponent(next, channel, step.component, axisId);
       index += 1;
@@ -196,6 +209,7 @@ function makeEditAxis(channel) {
       description: `Edit selected existing ${channel}-axis components.`
     },
     withGuideLayoutValidation(function (args = {}) {
+      args = axisWords(args);
       if (this.actionStack.length === 1) assertAxisFrame(previewEditAxisFrame(this, channel, args));
       const split = splitGuideVisibility(args);
       args = split.args;

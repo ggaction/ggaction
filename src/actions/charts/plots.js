@@ -1,10 +1,12 @@
 import { action, getWrappedActionMetadata, registerActionResultPolicy, registerActionRoute } from "../../core/action.js";
+import { withPositionScaleBindings } from "../encodings/position/scope.js";
 import { annotateError } from "../../core/diagnostics.js";
 import { authoredStateNotKept } from "../../core/authoredState.js";
 import { canonicalJSON } from "../../core/contentDigest.js";
 import { validateUserId } from "../../core/identifiers.js";
 import { isPlainObject } from "../../core/immutable.js";
 import { POSITION_ENCODING_CHANNELS } from "../../core/vocabulary.js";
+import { collectResourceReferences } from "../../core/resourceReferences.js";
 import { findDataset } from "../../selectors/datasets.js";
 import { findLayer, selectImplicitLayer } from "../../selectors/layers.js";
 import { ownedClosure, ownership } from "../../selectors/markOwners.js";
@@ -20,7 +22,7 @@ import { liftMeasure, retainFacadeAxisPresence } from "./shared.js";
 import { mergeOptions, plotRecord, plotSource, withPlotRecord } from "./plotRecord.js";
 import {
   PLOT_KINDS, isDiscrete, plotKindNames, plotKindOfAction, plotKindOfMark, readLayerRoles, resolvePlotKind,
-  roleChannels, roleOption, splitOptions,
+  roleChannels, roleOption, splitOptions, SERIES_OPTIONS, drawsSeries, seriesField, spellRoles,
   sharedRoles
 } from "./plotKinds.js";
 import { CHANNEL_METHODS } from "../encodings/channels.js";
@@ -89,6 +91,8 @@ function fieldContext(program, layer, source) {
   const sample = field => rows.find(row => row !== null && typeof row === "object" && row[field] != null)?.[field];
   return {
     hasField: field => rows.length === 0 || rows.some(row => row !== null && typeof row === "object" && Object.hasOwn(row, field)),
+    levels: field => new Set(rows.filter(row => row !== null && typeof row === "object" && row[field] != null)
+      .map(row => row[field])).size,
     fieldType(field) {
       for (const encoding of Object.values(layer?.encoding ?? {})) {
         if (encoding?.field === field && typeof encoding.fieldType === "string") return encoding.fieldType;
@@ -114,6 +118,8 @@ function mergeRoles(remembered = {}, read = {}) {
     roles.value = remembered.value?.field === read.value.field && read.value.aggregate === undefined &&
       remembered.value.aggregate !== undefined ? { ...read.value, aggregate: remembered.value.aggregate } : read.value;
   }
+  // The field that is the plot's category is not also its series.
+  if (roles.series !== undefined && roles.series.field === roles.along?.field) delete roles.series;
   return roles;
 }
 
@@ -298,6 +304,49 @@ function orientedOptions(kind, roles, options, orientation, owner, operation) {
 // A grid or legend the author removed stays removed too. It is one the plot
 // did not have before the rebuild although its own request draws it (the
 // unrevised rebuild has it): the rebuild brought it back, so it goes again.
+// A guide the chart showed for the plot is shown for the plot that replaces
+// it, wherever that plot still has what the guide read. A kind's own default
+// speaks for a plot made afresh; here the chart already said what it shows,
+// and the request keeps the last word.
+function showCarriedGuides(program, before, { layer, ownerId, scales, stated }) {
+  if (stated === false) return program;
+  const attempt = (from, apply) => { try { return apply(from); } catch { return from; } };
+  const direction = channel => channel === "y" ? "horizontal" : "vertical";
+  const other = channel => channel === "x" ? "y" : "x";
+  const after = findLayer(program, ownerId);
+  // A plot that drew a grid of its own already said where its lines go.
+  const gridded = Object.values(program.semanticSpec.guides.grid ?? {}).some(grid => grid !== undefined);
+  let next = program;
+  for (const channel of ["x", "y"]) {
+    const from = scaleOf(layer, channel);
+    const to = from === undefined ? undefined : scales.get(from)?.id;
+    const now = to === undefined ? undefined : ["x", "y"].find(candidate => scaleOf(after, candidate) === to);
+    if (now === undefined) continue;
+    const reads = (guides, key, name) => Object.entries(guides ?? {}).some(([id, guide]) =>
+      (guide?.[key] ?? id) === name && guide?.scale === from);
+    const shows = (guides, key, name) => Object.entries(guides ?? {}).some(([id, guide]) =>
+      guide !== undefined && (guide[key] ?? id) === name);
+    if (reads(before.semanticSpec.guides.axis, "channel", channel) &&
+      !shows(next.semanticSpec.guides.axis, "channel", now) && stated?.axes !== false && stated?.axes?.[now] !== false) {
+      next = attempt(next, shown => shown.createAxes({ [now]: {}, [other(now)]: false }));
+    }
+    if (!gridded && reads(before.semanticSpec.guides.grid, "direction", direction(channel)) &&
+      !shows(next.semanticSpec.guides.grid, "direction", direction(now)) &&
+      stated?.grid !== false && stated?.grid?.[direction(now)] !== false) {
+      next = attempt(next, shown => shown.createGrid({ [direction(now)]: true, [direction(other(now))]: false }));
+    }
+  }
+  if (stated?.legend === false) return next;
+  for (const config of Object.values(before.guideConfigs.legend ?? {})) {
+    if (config?.target !== layer.id) continue;
+    const channels = (config.channels ?? []).filter(channel => after.encoding?.[channel]?.scale !== undefined);
+    const shown = Object.values(next.guideConfigs.legend ?? {}).some(legend =>
+      legend?.target === ownerId && (legend.channels ?? []).some(channel => channels.includes(channel)));
+    if (channels.length > 0 && !shown) next = attempt(next, drawn => drawn.createLegend({ target: ownerId, channels }));
+  }
+  return next;
+}
+
 function removeRevivedGuides(program, before, baseline, targets) {
   let next = program;
   const made = once(() => { try { return baseline(); } catch { return undefined; } });
@@ -305,10 +354,15 @@ function removeRevivedGuides(program, before, baseline, targets) {
     if (config === undefined || before.guideConfigs.grid?.[direction] !== undefined) continue;
     if (made()?.guideConfigs.grid?.[direction] !== undefined) next = next.removeGrid({ [direction]: true });
   }
-  for (const [kind, config] of Object.entries(next.guideConfigs.legend ?? {})) {
-    if (config === undefined || before.guideConfigs.legend?.[kind] !== undefined) continue;
-    const drawn = made()?.guideConfigs.legend?.[kind];
-    if (drawn === undefined || !targets.includes(drawn.target)) continue;
+  // A legend the author took away stays away under whatever name the new plot
+  // would draw it (a bar's colour legend is a line's series legend): it is
+  // the legend of the same marks for the same field.
+  const explained = (program, config) => Object.values(program?.guideConfigs.legend ?? {}).some(legend =>
+    legend !== undefined && targets.includes(legend.target) &&
+    (legend.kind === config.kind || legend.field !== undefined && legend.field === config.field));
+  for (const config of Object.values(next.guideConfigs.legend ?? {})) {
+    if (config === undefined || !targets.includes(config.target)) continue;
+    if (explained(before, config) || !explained(made(), config)) continue;
     try { next = next.removeLegend({ target: config.target }); } catch { /* another kind of legend shares the block */ }
   }
   return next;
@@ -422,7 +476,10 @@ function rebuildPlot(program, owner, current, operation, { action: method, optio
   let removed = detached.program.removeMark({ target: owner.id });
   const dropped = new Set();
   for (const scale of scales) {
-    if (findSemanticScale(removed, scale.id) !== undefined && findScaleConsumers(removed, scale.id).length === 0) {
+    // A scale something still reads (a label that follows a retained
+    // reference) stays; the rebuilt plot meets it again.
+    if (findSemanticScale(removed, scale.id) !== undefined && findScaleConsumers(removed, scale.id).length === 0 &&
+      !collectResourceReferences(removed, { kind: "scale", id: scale.id }).some(reference => reference.strength === "live")) {
       removed = removed.removeScale({ id: scale.id });
       dropped.add(scale.id);
     }
@@ -436,8 +493,16 @@ function rebuildPlot(program, owner, current, operation, { action: method, optio
     const prepared = plotRoles === undefined ? { program: from, data }
       : summarySource(from, owner, plotKind, plotRoles, data);
     const declared = getWrappedActionMetadata(prepared.program[name])?.options;
-    const built = prepared.program[name]({ ...spelled, id: current.requestId,
-      ...(declared !== undefined && !declared.includes("data") ? {} : { data: prepared.data }) });
+    const asked = { ...spelled, id: current.requestId,
+      ...(declared !== undefined && !declared.includes("data") ? {} : { data: prepared.data }) };
+    // A position scale the plot shares with other marks (a layered plot reads
+    // its source's) is still there once the plot is gone: the same kind of
+    // plot made again reads it again.
+    const shared = name !== current.action ? [] : ["x", "y"].filter(channel =>
+      scaleOf(before, channel) !== undefined && findSemanticScale(prepared.program, scaleOf(before, channel)) !== undefined);
+    const built = shared.length === 0 ? prepared.program[name](asked)
+      : withPositionScaleBindings(asked, { ...Object.fromEntries(shared.map(channel => [channel, scaleOf(before, channel)])),
+        retained: shared }, bound => prepared.program[name](bound));
     if (prepared.summaryId === undefined) return built;
     const id = createdOwner(built, current.requestId, name);
     return withPlotRecord(built, id, { ...plotRecord(built, id), summaryId: prepared.summaryId, depth: 1 });
@@ -465,6 +530,14 @@ function rebuildPlot(program, owner, current, operation, { action: method, optio
     pairs.push({ from, to, sameField: byRole ? current.roles[key]?.field === roles[key]?.field
       : before.encoding[fromChannel]?.field === after.encoding[toChannel]?.field });
   }
+  // A position scale no role speaks for (the count or probability axis of a
+  // plot measured along one field) is succeeded by the scale in its place.
+  for (const channel of byRole ? POSITION_ENCODING_CHANNELS : []) {
+    const from = scales.find(scale => scale.id === scaleOf(before, channel));
+    const to = scaleOf(after, channel);
+    if (from === undefined || to === undefined || pairs.some(pair => pair.from.id === from.id || pair.to === to)) continue;
+    pairs.push({ from, to, sameField: before.encoding[channel]?.field === after.encoding[channel]?.field });
+  }
   // A palette or legend scale answers to its id, whatever the kind.
   const positioned = new Set(POSITION_ENCODING_CHANNELS.map(channel => scaleOf(before, channel)).filter(Boolean));
   for (const from of scales) {
@@ -479,10 +552,11 @@ function rebuildPlot(program, owner, current, operation, { action: method, optio
   for (const pair of pairs) if (pair.position !== false) shown.set(pair.from.id, { id: pair.to, sameField: pair.sameField });
   const replaced = new Set(scales.filter(scale => positioned.has(scale.id)).map(scale => scale.id));
   const scaleMap = { get: id => replaced.has(id) ? shown.get(id) : { id, sameField: true } };
+  next = showCarriedGuides(next, program, { layer: owner, ownerId, scales: scaleMap, stated: options.guides });
   next = reattachOwnerIntent(next, detached.intent, operation, { baseline, owner: ownerId, scales: scaleMap });
   next = restoreStatisticalDependents(next, retained.references, {
     fromAxis: fromChannels.value ?? "y", toAxis: toChannels.value ?? fromChannels.value ?? "y", fallbackSource: ownerId,
-    scales: scaleMap
+    scales: scaleMap, operation
   });
   next = removeRevivedGuides(next, program, baseline, ownedClosure(program, owner.id));
   next = carryOwnTransforms(next, transforms, ownerId, baseline, operation);
@@ -526,6 +600,45 @@ function inOwnWords(kind, current, changes, owner, operation) {
   return { ...shared.rest, ...own };
 }
 
+function replaceOptions(options, changes) {
+  const next = { ...options };
+  for (const [key, value] of Object.entries(changes)) {
+    if (value === undefined) delete next[key]; else next[key] = value;
+  }
+  return next;
+}
+
+/**
+ * The one plot revision: the plot is made again with the stated options merged
+ * into the ones it was made with, and everything authored on it since comes
+ * through. `editPlot` is this revision; a kind's own editor validates its
+ * request in its own words and then makes the same revision under its name.
+ */
+export function revisePlot(program, owner, changes, operation, { whole = false } = {}) {
+  const current = currentPlot(program, owner, operation);
+  const kind = current.kind;
+  const { orientation, ...stated } = kind === undefined ? changes : inOwnWords(kind, current, changes, owner, operation);
+  // A bar of two numeric positions takes the word in its own sense.
+  const turns = orientation !== undefined && kind !== undefined &&
+    !(kind === "bar" && !isDiscrete(current.roles.along));
+  // An editor that settled each option's whole new value states it as such;
+  // otherwise a stated object is merged into the option it revises.
+  const merge = whole ? replaceOptions : mergeOptions;
+  // `color: false` puts the series down, by whichever options the kind spells it.
+  if (!whole && kind !== undefined && SERIES_OPTIONS.some(key => stated[key] === false)) {
+    for (const key of new Set([...SERIES_OPTIONS.filter(option => stated[option] === false),
+      ...Object.keys(splitOptions(kind, "") ?? {})])) stated[key] = undefined;
+  }
+  const options = turns
+    ? merge(orientedOptions(kind, current.roles, current.options, orientation, owner, operation), stated)
+    : merge(current.options, orientation === undefined ? stated : { ...stated, orientation });
+  const roles = kind === undefined ? undefined
+    : { ...mergeRoles(current.roles, PLOT_KINDS[kind].read(options, current.context)),
+      ...(turns ? { orientation } : {}) };
+  // The create action the plot is rebuilt through validates its own request.
+  return rebuild(program, owner, current, operation, { action: current.action, options, kind, roles });
+}
+
 export const editPlot = /* @__PURE__ */ action(
   { op: "editPlot", description: "Revise a plot by restating any option it can be created with." },
   withGuideLayoutValidation(function (args = {}) {
@@ -540,20 +653,7 @@ export const editPlot = /* @__PURE__ */ action(
       throw annotateError(new Error("editPlot keeps the plot's id; a plot is renamed by creating it under the new id."),
         { code: "invalid-option", optionPath: "id", target: owner.id });
     }
-    const current = currentPlot(this, owner, operation);
-    const kind = current.kind;
-    const { orientation, ...stated } = kind === undefined ? changes : inOwnWords(kind, current, changes, owner, operation);
-    // A bar of two numeric positions takes the word in its own sense.
-    const turns = orientation !== undefined && kind !== undefined &&
-      !(kind === "bar" && !isDiscrete(current.roles.along));
-    const options = turns
-      ? mergeOptions(orientedOptions(kind, current.roles, current.options, orientation, owner, operation), stated)
-      : mergeOptions(current.options, orientation === undefined ? stated : { ...stated, orientation });
-    const roles = kind === undefined ? undefined
-      : { ...mergeRoles(current.roles, PLOT_KINDS[kind].read(options, current.context)),
-        ...(turns ? { orientation } : {}) };
-    // The create action the plot is rebuilt through validates its own request.
-    return rebuild(this, owner, current, operation, { action: current.action, options, kind, roles });
+    return revisePlot(this, owner, changes, operation);
   })
 );
 
@@ -561,7 +661,7 @@ export const switchMark = /* @__PURE__ */ action(
   { op: "switchMark", description: "Redraw a plot as another kind of plot, keeping its fields and what was authored on it." },
   withGuideLayoutValidation(function (args = {}) {
     const operation = "switchMark";
-    const { target, to, orientation, ...given } = args;
+    const { target, to, orientation, ...stated } = args;
     const kind = typeof to === "string" ? resolvePlotKind(to) : undefined;
     if (kind === undefined) {
       throw annotateError(new Error(`switchMark to must be one of ${plotKindNames().join(", ")}.`),
@@ -576,21 +676,56 @@ export const switchMark = /* @__PURE__ */ action(
       ), { code: "incompatible-resource", reason: "no-shared-roles", target: owner.id, candidates: plotKindNames() });
     }
     const definition = PLOT_KINDS[kind];
-    // Options of the new kind given with the switch name roles before the rest is written.
-    const roles = mergeRoles(current.roles, definition.read(given, current.context, { partial: true }));
+    // The series is a role like the others: `color: false` hands the plot over
+    // without it, whichever option the new kind would have spelled it with.
+    const plain = SERIES_OPTIONS.some(key => stated[key] === false);
+    const said = Object.fromEntries(Object.entries(stated).filter(([key, value]) =>
+      !(SERIES_OPTIONS.includes(key) && value === false)));
+    // The words every kind understands (category, value, aggregate) are read
+    // before the new kind's own options, which name roles before the rest is written.
+    const lifted = definition.summarized === undefined ? said : liftMeasure(said, operation, definition.summarized);
+    const shared = sharedRoles(kind, lifted, current.context);
+    const given = shared === undefined ? lifted : shared.rest;
+    const roles = mergeRoles(mergeRoles(current.roles, shared?.roles), definition.read(given, current.context, { partial: true }));
+    if (plain) delete roles.series;
     if (orientation !== undefined) {
       orientedOptions(kind, roles, {}, orientation, owner, operation);
       roles.orientation = orientation;
     }
     assertRoles(kind, roles, owner, operation, kind, this, current.source, current.context);
-    const options = { ...definition.write(roles), ...given,
+    const apart = plain ? undefined : seriesField(kind, roles);
+    if (roles.series !== undefined && !drawsSeries(kind, current.context.levels(roles.series.field))) {
+      const limit = definition.seriesLevels;
+      throw annotateError(new Error(
+        `switchMark cannot keep the series "${roles.series.field}" of "${owner.id}": ` +
+        (definition.split === undefined ? `a ${kind} plot draws one mark per category and has no series.`
+          : `a ${kind} plot separates its marks by a field of exactly ${limit} values and "${roles.series.field}" has ` +
+            `${current.context.levels(roles.series.field)}.`) +
+        ` Hand the plot over without it: switchMark({ to: "${kind}", color: false }).`
+      ), { code: "incompatible-resource", reason: "series-not-kept", use: "switchMark", target: owner.id,
+        field: roles.series.field });
+    }
+    const options = { ...spellRoles(kind, roles, { series: apart !== undefined && drawsSeries(kind, current.context.levels(apart)) }), ...given,
       ...(current.options.coordinate === undefined || definition.polar === true || PLOT_KINDS[current.kind].polar === true
         ? {} : { coordinate: current.options.coordinate }),
       ...(current.options.guides === undefined ? {} : { guides: current.options.guides }) };
-    return rebuild(this, owner, current, operation, { action: definition.action, options, kind,
-      roles: { ...mergeRoles(roles, definition.read(options, current.context)),
+    // A series bound after the plot was made is put down with the request.
+    let from = this;
+    if (plain) {
+      for (const channel of ["color", "group"]) {
+        if (typeof findLayer(from, owner.id)?.encoding?.[channel]?.field === "string" &&
+          findLayer(from, owner.id).encoding[channel].field !== roles.along?.field) {
+          try { from = from.removeEncoding({ target: owner.id, channel }); } catch { /* the plot's own request holds it */ }
+        }
+      }
+    }
+    return rebuild(from, findLayer(from, owner.id), current, operation, { action: definition.action, options, kind,
+      // The series is the one the plot was handed over with: a category that
+      // separates the marks of a plot without a category axis is still its category.
+      roles: { ...mergeRoles(roles, { ...definition.read(options, current.context), series: undefined }),
         ...(orientation === undefined ? {} : { orientation }) },
-      made: { ...PLOT_KINDS[current.kind].write(current.roles),
+      made: { ...spellRoles(current.kind, current.roles, { series: seriesField(current.kind, current.roles) !== undefined &&
+          drawsSeries(current.kind, current.context.levels(seriesField(current.kind, current.roles))) }),
         ...(current.options.coordinate === undefined ? {} : { coordinate: current.options.coordinate }),
         ...(current.options.guides === undefined ? {} : { guides: current.options.guides }) } });
   })

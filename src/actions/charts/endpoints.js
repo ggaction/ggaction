@@ -1,7 +1,7 @@
 import { withGuideLayoutValidation } from "../../materialization/guides/layout.js";
 import { assertFacadeBindingFrame } from "./frame.js";
 import { previewMarkRemovalFrame } from "../marks/remove.js";
-import { withoutCarriedState } from "./plots.js";
+import { revisePlot, withoutCarriedState } from "./plots.js";
 import { prepareFacadeMissingData } from './missing.js';
 import { validateUserId } from "../../core/identifiers.js";
 import { action } from "../../core/action.js";
@@ -490,6 +490,8 @@ export const editEndpointPlot = /* @__PURE__ */ action(
     // One rebuild serves every plot: what the author decided after creating
     // this one (guides added or removed, notes, highlights, overlays, scale
     // settings) is carried the same way whichever editor names the change.
-    return this.editPlot({ ...args, target: owner.id });
+    const { target: _target, ...stated } = args;
+    void _target;
+    return revisePlot(this, owner, stated, operation);
   })
 );

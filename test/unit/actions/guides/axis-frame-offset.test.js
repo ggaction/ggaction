@@ -90,7 +90,8 @@ test("invalid frame edits and malformed persisted frames reject atomically", () 
   assert.throws(() => strict.createXAxis().editXAxis({ offset: 10000 }));
   assert.throws(() => strict.createXAxis({ offset: 10000 }));
   assert.deepEqual(p.editXAxis({ offset: 10000 }).materializationConfigs.canvas.requestedSize, { width: 900, height: 800 });
-  assert.throws(() => base().editXAxis({ offset: 20 }), /existing/);
+  // An axis that is not there and is told where to stand is made there.
+  assert.deepEqual(base().editXAxis({ offset: 20 }).guideConfigs.axis.x.frame, { offset: 20 });
   const envelope = JSON.parse(before), state = decodeValue(envelope.payload);
   state.materializationConfigs.guides.axis.x.frame = { offset: -1 };
   envelope.payload = encodeValue(state);

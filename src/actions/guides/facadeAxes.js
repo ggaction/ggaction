@@ -1,4 +1,5 @@
 import { axisTargetArgs } from "../../selectors/axes.js";
+import { axisWords } from "./axes/words.js";
 import { validatePolarAxisArgs } from "./polar/axes/facade.js";
 import { prefix as polarPrefix, resolveAngle } from "./polar/axes/shared.js";
 import { validateAxesArgs } from "./axes/axes.js";
@@ -31,7 +32,7 @@ export function scopeFacadeAxes(program, layer, args) {
         option?.coordinate !== undefined && option.coordinate !== coordinate.id) {
         guideConflict(`axes.${channel} does not belong to this facade`);
       }
-      scoped[channel] = { ...option, scale, coordinate: coordinate.id };
+      scoped[channel] = { ...axisWords(option), scale, coordinate: coordinate.id };
       validatePolarAxisArgs(channel, scoped[channel], `create${polarPrefix(channel)}Axis`);
       resolveAngle(program, channel, scoped[channel]);
     }
@@ -60,7 +61,7 @@ export function scopeFacadeAxes(program, layer, args) {
       if (option?.coordinate !== undefined && option.coordinate !== coordinate.id) {
         guideConflict(`axes.${channel}.coordinate does not belong to this facade`);
       }
-      const scopedOption = { ...option, scale, coordinate: coordinate.id };
+      const scopedOption = { ...axisWords(option), scale, coordinate: coordinate.id };
       validateAxisArgs(scopedOption, `create${channel.toUpperCase()}Axis`);
       if (scopedOption.ticksAndLabels !== false) {
         validateAxisTickGroupArgs(scopedOption.ticksAndLabels ?? {}, "createAxisTicksAndLabels", true);

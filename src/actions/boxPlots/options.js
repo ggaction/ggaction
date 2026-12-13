@@ -82,7 +82,8 @@ function resolveAppearance(value, defaults, label, operation, details) {
 
 export function resolveBoxPosition(value, label, operation = "createBoxPlot") {
   if (value === undefined) return undefined;
-  return plainOptions(value, ["field", "fieldType", "scale"], label, operation);
+  // A bare field name is the field, as on every other plot.
+  return plainOptions(typeof value === "string" ? { field: value } : value, ["field", "fieldType", "scale"], label, operation);
 }
 
 export function boxEncodingArgs(value) {

@@ -3074,7 +3074,8 @@ export interface CompleteAxisOptions<P extends string> {
   position?: P;
   line?: false | AxisLineStyleOptions;
   ticksAndLabels?: false | Omit<AxisTicksAndLabelsOptions<P>, "scale" | "position" | "target">;
-  title?: false | Omit<AxisTitleOptions<P>, "scale" | "position" | "target">;
+  /** A string is the title's words, as `{ text }`. */
+  title?: false | string | Omit<AxisTitleOptions<P>, "scale" | "position" | "target">;
 }
 export type NamedCompleteAxis<P extends string> = CompleteAxisOptions<P> & { id: string };
 export interface CreateAxesOptions {
@@ -3207,7 +3208,7 @@ export type CreateRadialAxisTitleOptions = RadialTitleOptions & PolarGuideResour
 export interface CompletePolarAxisOptions extends Omit<PolarGuideResourceOptions, "angle"> {
   line?: false | AxisLineStyleOptions;
   ticksAndLabels?: false | PolarTicksAndLabelsOptions;
-  title?: false | PolarTitleOptions;
+  title?: false | string | PolarTitleOptions;
 }
 export interface CompleteThetaAxisOptions
   extends Omit<CompletePolarAxisOptions, "ticksAndLabels"> {
@@ -3216,7 +3217,7 @@ export interface CompleteThetaAxisOptions
 export interface CompleteRadialAxisOptions
   extends Omit<CompletePolarAxisOptions, "title"> {
   angle?: number;
-  title?: false | RadialTitleOptions;
+  title?: false | string | RadialTitleOptions;
 }
 export interface EditPolarAxisOptions {
   visible?: boolean;
@@ -3225,7 +3226,7 @@ export interface EditPolarAxisOptions {
   ticks?: false | VisibleGuide<PolarTickOptions>;
   labels?: false | VisibleGuide<PolarLabelOptions>;
   ticksAndLabels?: false | VisibleTickGroup<PolarTicksAndLabelsOptions>;
-  title?: false | VisibleGuide<PolarTitleOptions>;
+  title?: false | string | VisibleGuide<PolarTitleOptions>;
 }
 export interface EditThetaAxisOptions
   extends Omit<EditPolarAxisOptions, "angle" | "labels" | "ticksAndLabels"> {
@@ -3234,7 +3235,7 @@ export interface EditThetaAxisOptions
 }
 export interface EditRadialAxisOptions
   extends Omit<EditPolarAxisOptions, "title"> {
-  title?: false | VisibleGuide<RadialTitleOptions>;
+  title?: false | string | VisibleGuide<RadialTitleOptions>;
 }
 
 export interface GridDirectionOptions {
@@ -4454,8 +4455,8 @@ export interface BoxPlotOptions {
   id?: string;
   target?: string;
   data?: string;
-  x?: BoxPlotPositionChannel;
-  y?: BoxPlotPositionChannel;
+  x?: string | BoxPlotPositionChannel;
+  y?: string | BoxPlotPositionChannel;
   coordinate?: string;
   color?: string | {
     field: string;
@@ -4489,8 +4490,8 @@ export interface EditBoxPlotOptions {
   summary?: BoxPlotSummaryFields | false;
   target?: string;
   data?: string;
-  x?: BoxPlotPositionChannel;
-  y?: BoxPlotPositionChannel;
+  x?: string | BoxPlotPositionChannel;
+  y?: string | BoxPlotPositionChannel;
   whisker?: BoxPlotWhisker;
   width?: BoxPlotWidth;
   outliers?: boolean;
@@ -4537,8 +4538,8 @@ export interface GradientPlotOptions {
   id?: string;
   target?: string;
   data?: string;
-  x?: GradientPlotPositionChannel;
-  y?: GradientPlotPositionChannel;
+  x?: string | GradientPlotPositionChannel;
+  y?: string | GradientPlotPositionChannel;
   coordinate?: string;
   color?: BasicColorChannel | { value: string };
   density?: GradientPlotDensityOptions;
@@ -4625,8 +4626,8 @@ export interface EditViolinPlotOptions {
 export interface EditGradientPlotOptions {
   target?: string;
   data?: string;
-  x?: GradientPlotPositionChannel;
-  y?: GradientPlotPositionChannel;
+  x?: string | GradientPlotPositionChannel;
+  y?: string | GradientPlotPositionChannel;
   density?: GradientPlotDensityOptions;
   width?: { band?: number };
   gradient?: GradientPlotAppearanceOptions;
@@ -5504,6 +5505,11 @@ export type SwitchMarkOptions = {
   target?: string;
   to: PlotKind;
   orientation?: "vertical" | "horizontal";
+  /**
+   * Options of the new kind's create action, and the role words every kind
+   * understands (`category`, `value`, `aggregate`) read in the new kind's
+   * terms. `color: false` hands the plot over without its series.
+   */
   [option: string]: unknown;
 };
 export type CreateBarPlotOptions = {
@@ -6868,7 +6874,8 @@ export interface EditAxisOptions<P extends string> {
   ticks?: false | VisibleGuide<Omit<AxisTickOptions<P>, "scale" | "position" | "target">>;
   labels?: false | VisibleGuide<Omit<AxisLabelOptions<P>, "scale" | "position" | "target">>;
   ticksAndLabels?: false | VisibleTickGroup<Omit<AxisTicksAndLabelsOptions<P>, "scale" | "position" | "target">>;
-  title?: false | VisibleGuide<Omit<AxisTitleOptions<P>, "scale" | "position" | "target">>;
+  /** A string is the title's words, as `{ text }`. */
+  title?: false | string | VisibleGuide<Omit<AxisTitleOptions<P>, "scale" | "position" | "target">>;
 }
 
 export interface TitleTextStyleOptions {

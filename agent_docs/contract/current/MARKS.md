@@ -1065,6 +1065,9 @@ Horizontal Cartesian lines transpose the same series derivation when X is quanti
 
 ### Value coverage — `createReferenceLine`
 
+- ✅ Covered: bin된 position scale(histogram의 측정 축)도 literal 상수를 받는다. 상수는 scale을 빌릴 뿐 관측값을 내지
+  않으므로 bin 정의에 참여하지 않고, 자동 domain은 그 값까지 넓어진다. `createReferenceBand`도 같다
+  (`src/materialization/scales/policies/binnedPosition.js`, `test/unit/actions/charts/plot-handover.test.js`).
 - ✅ Covered: literal source inference/ambiguity, empty data, scalar/category/year/timestamp, domain contribution, log/reverse,
   dynamic mean/quantile, bound/visible filter semantics, selection invariance, axis/field replay, domain exclusion, derived edits,
   facet-local values, owned deletion, strict/atomic errors, lower-chain trace, resize, labels, styles, types, Full/Basic boundaries and PNG parity.

@@ -2,7 +2,9 @@ import { assertFacadeBindingFrame } from "../charts/frame.js";
 import { closedAction } from "../../core/action.js";
 
 import { normalizeBoxSummary } from "../../grammar/boxPlot.js";
+import { findDataset } from "../../selectors/datasets.js";
 import { findSemanticScale } from "../../selectors/scales.js";
+import { typedPosition } from "../distributions/fieldTypes.js";
 import { normalizeEncoding, resolveFacadeData } from "../charts/shared.js";
 import {
   BOX_PLOT_OPTIONS,
@@ -37,8 +39,9 @@ export const createBoxPlot = /* @__PURE__ */ closedAction(
       "createBoxPlot"
     );
     const summary = normalizeBoxSummary(args.summary);
-    let x = resolveBoxPosition(args.x, "x") ?? source?.encoding?.x;
-    let y = resolveBoxPosition(args.y, "y") ?? source?.encoding?.y;
+    const rows = findDataset(this, data);
+    let x = typedPosition(rows, resolveBoxPosition(args.x, "x") ?? source?.encoding?.x, "createBoxPlot x");
+    let y = typedPosition(rows, resolveBoxPosition(args.y, "y") ?? source?.encoding?.y, "createBoxPlot y");
     if (summary !== undefined) {
       if (x !== undefined && y === undefined) y = { field: summary.median, fieldType: "quantitative" };
       if (y !== undefined && x === undefined) x = { field: summary.median, fieldType: "quantitative" };

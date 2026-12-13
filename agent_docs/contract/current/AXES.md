@@ -1289,6 +1289,11 @@ Ticks/labels의 count와 values는 배타적이고 같은 existing mode/default 
   scale rematerialization plan에 다시 들어가지 않으며 ordinary component/complete-axis create action으로 복원한다.
 - Errors: empty/unknown/nested-invalid options, group/leaf combination, requested missing edit/removal leaf,
   leaf value/layout validation failure. 실패는 returned partial state나 trace를 만들지 않는다.
+- `title`은 문자열로도 받는다: `title: "Country"`는 `title: { text: "Country" }`다. Cartesian `create*Axis`/`edit*Axis`,
+  `createAxes`/`createGuides`의 축 option, plot facade의 `guides.axes`, Polar 축 action이 같은 규칙을 쓴다
+  (`src/actions/guides/axes/words.js`). Parallel 축은 object만 받는다.
+- 축이 하나도 없는 상태에서 frame option(`position`, `offset`, `underlay`)만 주면 그 값으로 complete axis를 만든다
+  (`editYAxis({ position: "right" })`). Component를 지정한 요청은 기존대로 그 leaf가 없으면 만든다.
 
 ### Formal values — `editXAxis`
 
@@ -1300,6 +1305,8 @@ Ticks/labels의 count와 values는 배타적이고 같은 existing mode/default 
 - ✅ Covered: shared top position, grouped label formatting, title offset, leaf trace and earlier-program immutability.
 - ✅ Covered: every x leaf/group removal, retained state, last-component cleanup, recreate and Canvas/scale replay.
 - ✅ Covered: empty, unknown nested, missing removal, mutually ambiguous tick options and aggregate failure atomicity.
+- ✅ Covered: string title on Cartesian, facade and Polar axis actions; frame-only edit of a missing axis creates it
+  (`test/unit/actions/charts/plot-handover.test.js`, `test/unit/actions/guides/axis-frame-offset.test.js`).
 - No proposal; Evidence: `test/unit/actions/guides/axis-actions.test.js`,
   `test/unit/actions/guides/axis-component-lifecycle.test.js` and axis lifecycle render/browser contracts.
 

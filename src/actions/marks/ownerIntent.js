@@ -264,7 +264,7 @@ export function reattachOwnerIntent(program, recorded, operation, { revised = []
     }
     return reference.program;
   };
-  let next = restoreBorrowingDependents(program, intent.dependents, intent.owner);
+  let next = restoreBorrowingDependents(program, intent.dependents, intent.owner, { scales, operation });
   next = restoreMarkStyles(next, intent, revised, unrevised);
   next = restoreLayerEncodings(next, intent.layers, operation, { part: "encoding", revised: channels, baseline: unrevised });
   next = restoreGuideAppearance(next, intent.guides, { baseline: unrevised, scales });

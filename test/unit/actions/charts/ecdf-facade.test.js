@@ -70,9 +70,10 @@ test("atomically revises source, field, grouping, weight, and output names", () 
   assert.equal(dataset.source, "replacement");
   assert.deepEqual(dataset.values.at(-1), { group: "A", x: 6, total: 3, p: 1 });
   assert.equal(findLayer(edited, "dist").encoding.x.field, "x");
-  assert.deepEqual(edited.trace.children.at(-1).children.map(node => node.op), [
-    "removeMark", "createECDFPlot"
-  ]);
+  // The one shared plot revision takes the plot apart and makes it again.
+  const steps = edited.trace.children.at(-1).children.map(node => node.op);
+  assert.equal(steps[0], "removeMark");
+  assert.equal(steps.filter(step => /^create.*Plot$/.test(step)).join(), "createECDFPlot");
   assert.equal(findDataset(edited, "source").values.length, 4);
 });
 

@@ -115,8 +115,10 @@ function axisEdit(captured, axis, made, sameField) {
     ];
     const title = authoredDelta(before.title, rebuilt.title,
       keep(TITLE_OPTIONS.filter(key => !inferred.includes(key))), made?.title);
-    // Words the author wrote describe one variable; they stay with it.
-    if (captured.title !== undefined && sameField) title.text = captured.title;
+    // Words the author wrote are the axis's title until they write others,
+    // whichever editor changes what the axis shows; only a title the library
+    // inferred follows the variable.
+    if (captured.title !== undefined) title.text = captured.title;
     if (Object.keys(title).length > 0) args.title = title;
   }
   return args;
@@ -185,17 +187,26 @@ function restoreGrid(program, captured, { baseline, scales } = {}) {
       : Object.values(reference.guideConfigs.grid ?? {}).find(config => config?.scale === captured.scale);
   };
   if (displaying.length === 0) {
-    // A grid the author added on a scale the rebuilt marks draw no grid for
-    // (the category axis of a lollipop) is drawn again where that scale now is.
-    const axis = cartesianAxisOwners(program).find(owner => owner.scale === shown.id);
-    const direction = axis === undefined ? undefined : axis.channel === "x" ? "vertical" : "horizontal";
-    if (direction === undefined || program.guideConfigs.grid?.[direction] !== undefined) return program;
-    // The replaced plot's own grid is not the author's: the rebuilt plot decides.
-    if (made() !== undefined) return program;
-    const authored = Object.fromEntries(keys
-      .filter(key => Object.hasOwn(captured.config, key))
-      .map(key => [key, captured.config[key]]));
-    return Object.keys(authored).length === 0 ? program : program.editGrid({ [direction]: authored });
+    if (made() === undefined) {
+      // A grid the author added on a scale the rebuilt marks draw no grid for
+      // (the category axis of a lollipop) is drawn again where that scale now is.
+      const axis = cartesianAxisOwners(program).find(owner => owner.scale === shown.id);
+      const direction = axis === undefined ? undefined : axis.channel === "x" ? "vertical" : "horizontal";
+      if (direction === undefined || program.guideConfigs.grid?.[direction] !== undefined) return program;
+      const authored = Object.fromEntries(keys
+        .filter(key => Object.hasOwn(captured.config, key))
+        .map(key => [key, captured.config[key]]));
+      return Object.keys(authored).length === 0 ? program : program.editGrid({ [direction]: authored });
+    }
+    // The replaced plot's own grid, on a scale that has no lines now (a
+    // measure that lies along the other axis): where the lines fall is the
+    // rebuilt plot's to decide, and the look the author gave the chart's
+    // lines stays with the lines drawn in their direction.
+    const along = program.guideConfigs.grid?.[captured.direction];
+    if (along === undefined) return program;
+    const look = authoredDelta(captured.config, along,
+      GRID_EDIT_OPTIONS.filter(key => !["visible", "bandPosition", ...SAMPLE_KEYS].includes(key)), made());
+    return Object.keys(look).length === 0 ? program : program.editGrid({ [captured.direction]: look });
   }
   if (displaying.length !== 1) return program;
   const [direction, rebuilt] = displaying[0];
@@ -205,8 +216,19 @@ function restoreGrid(program, captured, { baseline, scales } = {}) {
   return Object.keys(edit).length === 0 ? program : program.editGrid({ [direction]: edit });
 }
 
+// The legend that explains now what the captured one explained: the same kind
+// of legend, or the one legend of the same marks that reads the same field
+// (a bar's colour legend is a line's series legend).
+function legendNow(program, captured) {
+  const same = program.guideConfigs.legend?.[captured.kind];
+  if (same !== undefined) return [captured.kind, same];
+  const reading = Object.entries(program.guideConfigs.legend ?? {}).filter(([, config]) =>
+    config?.target === captured.config.target && config.field !== undefined && config.field === captured.config.field);
+  return reading.length === 1 ? reading[0] : [captured.kind, undefined];
+}
+
 function restoreLegend(program, captured, baseline) {
-  const rebuilt = program.guideConfigs.legend?.[captured.kind];
+  const [kind, rebuilt] = legendNow(program, captured);
   if (rebuilt === undefined || rebuilt.target !== captured.config.target) return program;
   // With the unrevised rebuild at hand, only what differs from its legend was
   // the author's; the rest is how the replaced plot drew its own legend.
@@ -223,9 +245,9 @@ function restoreLegend(program, captured, baseline) {
   const restored = { ...rebuilt, ...(made === undefined ? kept
     : Object.fromEntries(Object.entries(kept).filter(([key, value]) => !same(value, made[key])))) };
   if (same(restored, rebuilt)) return program;
-  let next = program._withLegendConfig(captured.kind, restored);
+  let next = program._withLegendConfig(kind, restored);
   if (captured.title !== undefined) {
-    next = next.editSemantic({ property: `guide.legend.${captured.kind}.title`, value: captured.title });
+    next = next.editSemantic({ property: `guide.legend.${kind}.title`, value: captured.title });
   }
   return next.rematerializeLegend();
 }
@@ -234,7 +256,7 @@ function restoreLegend(program, captured, baseline) {
 // is not part of the rebuild. It returns once its encoding does, unless the
 // unrevised owner (`baseline`) had it and the edit is what removed it.
 function recreateLegend(program, captured, baseline) {
-  if (program.guideConfigs.legend?.[captured.kind] !== undefined) return program;
+  if (legendNow(program, captured)[1] !== undefined) return program;
   if (baseline?.()?.guideConfigs.legend?.[captured.kind] !== undefined) return program;
   try {
     return program.createLegend({ target: captured.config.target });

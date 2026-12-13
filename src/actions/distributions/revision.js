@@ -2,7 +2,9 @@ import { assertProgramSingleY } from "../../materialization/frameState.js";
 import { ownedChildren } from "../../selectors/markOwners.js";
 import { cartesianAxisOwners, axisTargetArgs } from "../../selectors/axes.js";
 import { DEFAULT_TICK_COUNT } from "../guides/tickValues.js";
+import { findDataset } from "../../selectors/datasets.js";
 import { findLayer } from "../../selectors/layers.js";
+import { typedPosition } from "./fieldTypes.js";
 import { findSemanticScale } from "../../selectors/scales.js";
 import { resolvePositionScaleDefinition } from "../scales/definitions.js";
 
@@ -97,6 +99,7 @@ export function resolveDistributionRoles(program, owner, current, args, {
   defaultFieldType = false
 }) {
   const previous = currentDistributionPositions(owner, current);
+  const rows = findDataset(program, args.data ?? owner.data);
   const position = channel => {
     let value = Object.hasOwn(args, channel)
       ? resolvePosition(args[channel], channel, operation)
@@ -104,6 +107,9 @@ export function resolveDistributionRoles(program, owner, current, args, {
     if (typeof value?.field !== "string" || value.field.length === 0) {
       throw new TypeError(`${operation} ${channel} field must be a non-empty string.`);
     }
+    // A restated field takes the type its values have in the data the plot
+    // will read; a type is assumed only where no value can be read.
+    if (Object.hasOwn(args, channel)) value = typedPosition(rows, value, `${operation} ${channel}`);
     if (defaultFieldType) {
       value = { fieldType: value.fieldType ?? "quantitative", ...value };
     }

@@ -1,6 +1,7 @@
 import { withGuideLayoutValidation } from "../../materialization/guides/layout.js";
 import { assertFacadeBindingFrame } from "./frame.js";
 import { previewMarkRemovalFrame } from "../marks/remove.js";
+import { revisePlot, withoutCarriedState } from "./plots.js";
 import { prepareFacadeMissingData } from './missing.js';
 import { action } from "../../core/action.js";
 import { isPlainObject } from "../../core/immutable.js";
@@ -8,10 +9,6 @@ import { validateUserId } from "../../core/identifiers.js";
 import { validateOptionObject } from "../../core/validation.js";
 import { findDataset } from "../../selectors/datasets.js";
 import { findLayer } from "../../selectors/layers.js";
-import { findSemanticScale } from "../../selectors/scales.js";
-import { resolveColorScaleDefinition } from "../scales/definitions.js";
-import { retainStatisticalDependents, restoreStatisticalDependents } from "../marks/dependentReferences.js";
-import { detachOwnerIntent, reattachOwnerIntent } from "../marks/ownerIntent.js";
 import { resolveViolinRoles } from "../violinPlots/create.js";
 import {
   applyFacadeGuides,
@@ -333,23 +330,6 @@ function buildRaincloud(program, config) {
   })._withContext({ currentMark: ownerId, currentData: config.source });
 }
 
-function alignExistingRoleScales(program, config) {
-  let next = program;
-  for (const encoding of [config.category, config.value, config.color]) {
-    const scale = encoding?.scale;
-    if (!isPlainObject(scale) || findSemanticScale(next, scale.id) === undefined) continue;
-    // Rebuilding removes the owned consumers first. Normalize the known color
-    // role before editing its retained resource, so palette does not depend on
-    // a temporarily absent consumer to infer that role.
-    const definition = encoding === config.color ? resolveColorScaleDefinition(next, scale) : scale;
-    const patch = Object.fromEntries(Object.entries(definition).filter(
-      ([property, value]) => property !== "id" && value !== undefined
-    ));
-    if (Object.keys(patch).length > 0) next = next.editScale({ id: scale.id, ...patch });
-  }
-  return next;
-}
-
 function normalizeCreate(program, args, operation) {
   const id = resolveFacadeId(program, args.id, { defaultId: "raincloudPlot", operation });
   if (Object.values(program.markConfigs).some(value => value.raincloudPlot?.id === id)) {
@@ -466,28 +446,20 @@ export const editRaincloudPlot = /* @__PURE__ */ action(
       };
     };
     const candidateArgs = candidate(args);
-    const axes = { fromAxis: current.orientation === "vertical" ? "y" : "x",
-      toAxis: candidateArgs.orientation === "vertical" ? "y" : "x" };
-    const retained = retainStatisticalDependents(this, ownerId);
-    const detached = detachOwnerIntent(retained.program, ownerId);
-    const frameView = previewMarkRemovalFrame(detached.program, ownerId);
+    // The whole request is admitted against the frame the replacement will
+    // meet before anything is taken apart.
+    const frameView = previewMarkRemovalFrame(withoutCarriedState(this, ownerId), ownerId);
     assertRaincloudFrame(frameView, normalizeCreate(frameView, candidateArgs, operation));
-    const withoutCurrent = detached.program.removeMark({ target: ownerId });
-    const revised = normalizeCreate(withoutCurrent, candidateArgs, operation);
-    const rebuild = (request, sourceFilter) => {
-      const normalized = request === candidateArgs ? revised : normalizeCreate(withoutCurrent, request, operation);
-      return buildRaincloud(alignExistingRoleScales(withoutCurrent, normalized), {
-        ...normalized,
-        ...(sourceFilter && current.sourceFilter !== undefined ? { sourceFilter: current.sourceFilter } : {})
-      });
-    };
-    const rebuilt = reattachOwnerIntent(rebuild(candidateArgs, !Object.hasOwn(args, "data")), detached.intent, operation, {
-      // Component and color patches carry appearance of their own.
-      revised: ["color", "density", "summary", "points"].some(key => Object.hasOwn(args, key)) ? "appearance" : [],
-      baseline: () => rebuild(candidate({}), true)
-    });
-    return restoreStatisticalDependents(rebuilt, retained.references, {
-      ...axes, fallbackSource: raincloudOwner(rebuilt, current.id)
-    });
+    // One rebuild serves every plot. The request is restated in the plot's own
+    // options; a colour that followed the category follows the new one.
+    const stated = {};
+    for (const key of Object.keys(args)) if (key !== "target") stated[key] = candidateArgs[key];
+    if (!Object.hasOwn(args, "color") && candidateArgs.color !== current.color) stated.color = candidateArgs.color;
+    const revised = revisePlot(this, findLayer(this, ownerId), stated, operation, { whole: true });
+    // The plot keeps reading its filtered observations unless other data is named.
+    if (Object.hasOwn(args, "data") || current.sourceFilter === undefined) return revised;
+    const id = raincloudOwner(revised, current.id);
+    return revised._withMarkConfig(id, { ...revised.markConfigs[id],
+      raincloudPlot: { ...revised.markConfigs[id].raincloudPlot, sourceFilter: current.sourceFilter } });
   })
 );

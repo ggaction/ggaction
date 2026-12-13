@@ -10,6 +10,15 @@ This release makes a chart editable by appending one call: the call does not dep
 
 - **`editPlot`.** Revises any plot by restating an option of the action that created it: `editPlot({ y: { aggregate: "mean" } })`, `editPlot({ color: "segment" })`, `editPlot({ orientation: "horizontal" })`. It works on every complete-plot action, including the ones that had no editor (bar, line, area, scatter, histogram, heatmap, pie, rose, radial bar, density, strip, beeswarm, regression and others), and on a mark assembled from encoders.
 - **`switchMark`.** Redraws a plot as another kind and keeps its fields, statistic and series: `switchMark({ to: "line" })`. It switches among bar, line, area, point, dot, lollipop, pie, rose, radial bar, histogram, density, ECDF, box, violin, gradient, strip, beeswarm, raincloud, regression and heatmap. When the new kind needs a variable the plot lacks, the error names the option and the fields that fit.
+- **What the chart showed is what the redrawn plot shows.** `switchMark` and every plot revision keep the axes, grid lines and legend the chart had wherever the new plot still has what they read: a bar chart redrawn as a box plot keeps its axes and grid, a legend moved to the bottom and retitled follows its marks to a line chart's series legend, grid lines given a colour keep it on a histogram, and a guide the author removed is not drawn again under another name.
+- **A series goes to every kind that can draw one.** A plot coloured by a second field keeps that separation as a histogram, density, ECDF or two-sided violin plot, with its legend. A plot without a category axis separates its marks by the category it had, and gives the category back when it is redrawn as a bar. A kind that draws one mark per category (box, gradient, raincloud, pie, rose, radial bar), or a violin plot facing a field of more than two values, refuses with reason `series-not-kept`; `switchMark({ to, color: false })` hands the plot over without the series, and `editPlot({ color: false })` puts a series down.
+- **`switchMark` reads the same words as `editPlot`.** `aggregate`, `value` and `category` are understood beside `to` whatever the new kind calls them, and one position named alone is a category when it is discrete and the measure otherwise: `switchMark({ to: "bar", x: "country" })` on a histogram.
+- **`editRaincloudPlot` and `editECDFPlot` are `editPlot` under their own names**, as `editEndpointPlot` is: an edited scale domain, a removed grid, authored axis titles and statistical references come through. Words an author wrote for an axis title stay through every revision, a field change included; only an inferred title follows the variable.
+- **An axis title can be given as its words.** `editXAxis({ title: "Country" })`, `createAxes({ x: { title: "Country" } })`, a plot's `guides.axes` and the polar axis actions read a string as `{ text }`.
+- **An axis edit that says where the axis stands creates the axis.** `editYAxis({ position: "right" })` on a chart without a y-axis draws one on the right.
+- **Box and gradient plots read a bare field name** and infer each position's type from its values, as violin plots do: `createBoxPlot({ x: "country", y: "sales" })`, `editBoxPlot({ y: "units" })`.
+- **A reference line, band or statistic follows the scale it was drawn against.** Turning the plot turns it (`y: 100` becomes `x: 100` and back), and a kind that names its scales differently is followed by the scale that shows the same measure. A plot with no axis for that measure (a pie) refuses with reason `reference-not-kept` and names the mark to remove.
+- **Reference lines and bands on a histogram.** `createReferenceLine({ x })` and `createReferenceBand({ x })` are drawn against the measured axis of a histogram; the axis reaches a value drawn past the bins and the bins stay as they were.
 - Both keep what was authored on the plot after it was created: mark paint, field and conditional encodings, labels, filters, selections, category order, axis, grid and legend edits, scale settings, statistics revised on the plot's own data, reference lines, overlays, and the plot's place among the marks drawn with it. A guide the author removed stays removed.
 
 ### Changed behavior
@@ -37,8 +46,7 @@ This release makes a chart editable by appending one call: the call does not dep
 - **`editEndpointPlot` is `editPlot` for dot, lollipop and dumbbell plots.** It
   validates its own options and then makes the one shared plot revision, so a
   removed grid or axis stays removed, and annotations, overlays, highlights and
-  statistical references come through exactly as they do for `editPlot`. Its
-  trace is now `editEndpointPlot > editPlot > …`.
+  statistical references come through exactly as they do for `editPlot`.
 - **Edits appended to a composition find their views.** A unit action called on an `hconcat` or `vconcat` with no view
   named is said to each view and lands on every view that accepts it: `encodeColor({ target: "bars", field })` edits the
   view that holds `bars`, `editBarMark({ fill })` every view that draws bars, `removeGrid()`, `fitCanvas()`,

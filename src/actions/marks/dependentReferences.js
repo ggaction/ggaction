@@ -1,5 +1,7 @@
 import { findLayer } from "../../selectors/layers.js";
 import { findDataset } from "../../selectors/datasets.js";
+import { findSemanticScale } from "../../selectors/scales.js";
+import { authoredStateNotKept } from "../../core/authoredState.js";
 import { ownedChildren } from "../../selectors/markOwners.js";
 import { findGraphicParent } from "../../grammar/schemas/graphicTree.js";
 import { applyLayerDataRematerialization } from "../../materialization/dependencies.js";
@@ -49,19 +51,30 @@ function turnedWithSource(program, source, config, encoding, scales) {
   return layer.encoding[config.axis === "x" ? "y" : "x"]?.scale === scale ? true : undefined;
 }
 
-export function restoreStatisticalDependents(program, references, { fallbackSource, fromAxis, toAxis, scales }) {
+export function restoreStatisticalDependents(program, references, { fallbackSource, fromAxis, toAxis, scales, operation }) {
   if (references.size === 0) return program;
   let next = program;
   const sources = new Set();
   for (const [id, { config, encoding }] of references) {
     const source = findLayer(next, config.source) === undefined ? fallbackSource : config.source;
+    // A statistic of the plot is drawn along one of its two axes.
+    const drawn = findLayer(next, source)?.encoding;
+    if (operation !== undefined && drawn?.x?.scale === undefined && drawn?.y?.scale === undefined) {
+      throw authoredStateNotKept(operation, {
+        what: `"${id}", a statistic of "${source}"`,
+        cause: "the plot it summarizes no longer has an x or y axis to draw it along.",
+        guidance: `Remove it first: removeMark({ target: "${id}" }).`,
+        reason: "reference-not-kept", use: "removeMark", target: id
+      });
+    }
     const turned = turnedWithSource(next, source, config, encoding, scales) ?? (fromAxis !== toAxis);
     const axis = !turned ? config.axis : config.axis === "x" ? "y" : "x";
     const channels = !turned ? [["x", "x"], ["y", "y"], ["x2", "x2"], ["y2", "y2"]]
       : [["x", "y"], ["y", "x"], ["x2", "y2"], ["y2", "x2"]];
     for (const [from, to] of channels) {
       for (const [key, value] of Object.entries(encoding[from] ?? {})) {
-        next = next.editSemantic({ property: `layer[${id}].encoding.${to}.${key}`, value });
+        next = next.editSemantic({ property: `layer[${id}].encoding.${to}.${key}`,
+          value: key === "scale" ? scales?.get(value)?.id ?? value : value });
       }
     }
     next = next._withMarkConfig(id, {
@@ -141,21 +154,37 @@ export function retainBorrowingDependents(program, ownerIds, scales, ownedData) 
   return { program: next, dependents };
 }
 
-export function restoreBorrowingDependents(program, dependents, ownerId) {
+export function restoreBorrowingDependents(program, dependents, ownerId, { scales, operation } = {}) {
   if (dependents.length === 0) return program;
   const owner = findLayer(program, ownerId);
   const displayedOn = scale => ["x", "y"].find(channel => owner?.encoding?.[channel]?.scale === scale);
+  // A borrower was drawn against a scale: it follows the scale that shows the
+  // same role now, under whatever id and along whichever axis.
+  const succeeded = scale => scales === undefined ? scale : scales.get(scale)?.id;
   let next = program;
   for (const dependent of dependents) {
+    const lost = Object.values(dependent.encoding).map(encoding => encoding.scale)
+      .find(scale => scale !== undefined && (succeeded(scale) === undefined ||
+        findSemanticScale(next, succeeded(scale)) === undefined ||
+        owner !== undefined && scales !== undefined && scales.get(scale)?.id !== scale && displayedOn(succeeded(scale)) === undefined));
+    if (lost !== undefined && operation !== undefined) {
+      throw authoredStateNotKept(operation, {
+        what: `"${dependent.id}", drawn against scale "${lost}"`,
+        cause: "the plot it marks no longer has an axis for what that scale measured.",
+        guidance: `Remove it first: removeMark({ target: "${dependent.id}" }).`,
+        reason: "reference-not-kept", use: "removeMark", target: dependent.id
+      });
+    }
     // A scale the rebuilt owner displays on the other axis takes its borrowers along.
     const transposed = Object.entries(dependent.encoding).some(([channel, encoding]) => {
-      const now = displayedOn(encoding.scale);
+      const now = displayedOn(succeeded(encoding.scale) ?? encoding.scale);
       return now !== undefined && now !== channel[0];
     });
     for (const [channel, encoding] of Object.entries(dependent.encoding)) {
       const to = transposed ? TRANSPOSED[channel] : channel;
       for (const [key, value] of Object.entries(encoding)) {
-        next = next.editSemantic({ property: `layer[${dependent.id}].encoding.${to}.${key}`, value });
+        next = next.editSemantic({ property: `layer[${dependent.id}].encoding.${to}.${key}`,
+          value: key === "scale" ? succeeded(value) ?? value : value });
       }
     }
     if (findLayer(next, dependent.id).data !== dependent.data) {

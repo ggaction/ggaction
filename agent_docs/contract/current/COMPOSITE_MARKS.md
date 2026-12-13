@@ -110,6 +110,9 @@ createBoxPlot({
 ### Value coverage — `createBoxPlot`
 
 - ✅ Covered: precomputed field summaries, fixed pixel spans, cap/style edits, role/source replay, serialization and facets.
+- ✅ Covered: `x`/`y`는 field 문자열도 받고, `fieldType`을 생략하면 값에서 추론한다(전부 유한수 → quantitative, 그 외
+  nominal). Violin·Gradient와 같은 함수(`src/actions/distributions/fieldTypes.js`)이며 `editBoxPlot`의 다시 쓴
+  position에도 적용된다 (`test/unit/actions/charts/plot-handover.test.js`).
 - Evidence: `test/unit/actions/statistics/precomputed-box-plot.test.js`.
 - ✅ Covered: initial field/fixed color, deferred completion, direct-followup equality, guide ordering,
   serialization and conflicting fill rejection.

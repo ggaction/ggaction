@@ -1,4 +1,5 @@
 import { assertFacadeBindingFrame } from "../charts/frame.js";
+import { inferPositionFieldType } from "../distributions/fieldTypes.js";
 import { resolveDensityCreation } from "../encodings/density.js";
 import { action } from "../../core/action.js";
 import { validateOptionObject } from "../../core/validation.js";
@@ -34,26 +35,12 @@ const AREA_OPTIONS = Object.freeze([
 const CATEGORICAL_TYPES = Object.freeze(["nominal", "ordinal"]);
 const OPERATION = "createViolinPlot";
 
-function inferFieldType(dataset, encoding, label) {
-  if (encoding.fieldType !== undefined) return encoding.fieldType;
-  if (typeof encoding.field !== "string" || encoding.field.length === 0) {
-    throw new TypeError(`${label} field must be a non-empty string.`);
-  }
-  const values = dataset.values
-    .map(row => row?.[encoding.field])
-    .filter(value => value !== undefined && value !== null && value !== "");
-  if (values.length === 0) {
-    throw new Error(`${label} field "${encoding.field}" has no values.`);
-  }
-  return values.every(Number.isFinite) ? "quantitative" : "nominal";
-}
-
 export function normalizeViolinPosition(dataset, value, label) {
   const encoding = normalizeFieldEncoding(value, label);
   validateOptionObject(encoding, POSITION_OPTIONS, label);
   return {
     ...encoding,
-    fieldType: inferFieldType(dataset, encoding, label)
+    fieldType: inferPositionFieldType(dataset, encoding, label)
   };
 }
 
