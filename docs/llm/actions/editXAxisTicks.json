@@ -29,7 +29,8 @@
     "H3"
   ],
   "wraps": [
-    "editGraphics"
+    "editGraphics",
+    "editXAxisLabels"
   ],
   "editableVia": [
     "editXAxisTicks"

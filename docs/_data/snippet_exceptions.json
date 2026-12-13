@@ -2226,6 +2226,55 @@
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Save and restore snapshots\" on docs/data-updates.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
+    "id": "docs/editing-charts.md#editing-a-chart:1",
+    "sha256": "ca9a94e9d4b92aa0a033477a71724d7c1d629e89f169eab4469e997191f25f4e",
+    "mode": "contextual-fragment",
+    "owner": "docs/editing-charts.md",
+    "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Editing a Chart\" on docs/editing-charts.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
+  },
+  {
+    "id": "docs/editing-charts.md#name-a-target-when-the-chart-has-several-marks:1",
+    "sha256": "02e69e98a1fd3d9bef0a4a93d7cfc275ab8c9fd401aa46ba2e7a320096fa4c4a",
+    "mode": "contextual-fragment",
+    "owner": "docs/editing-charts.md",
+    "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Name a target when the chart has several marks\" on docs/editing-charts.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
+  },
+  {
+    "id": "docs/editing-charts.md#name-a-target-when-the-chart-has-several-marks:2",
+    "sha256": "c9c9a5c59c0b20addd74af3df1cc1e41ab606f1328acec93bb3f7625a7f8f8d5",
+    "mode": "contextual-fragment",
+    "owner": "docs/editing-charts.md",
+    "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Name a target when the chart has several marks\" on docs/editing-charts.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
+  },
+  {
+    "id": "docs/editing-charts.md#faceted-charts:1",
+    "sha256": "cb437393efd4464bee47558e39cf7ae5cd00e50b16c84a1b8e1bcbcfe51d171a",
+    "mode": "contextual-fragment",
+    "owner": "docs/editing-charts.md",
+    "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Faceted charts\" on docs/editing-charts.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
+  },
+  {
+    "id": "docs/editing-charts.md#faceted-charts:2",
+    "sha256": "a03dcdd4035460be2036d5fee9dd8e46b619e67cf6e215c84d983a0b3e61ac6f",
+    "mode": "contextual-fragment",
+    "owner": "docs/editing-charts.md",
+    "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Faceted charts\" on docs/editing-charts.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
+  },
+  {
+    "id": "docs/editing-charts.md#layout-on-a-fixed-canvas:1",
+    "sha256": "67b249e6686d82ed0da479d975de99940db5cc2801d5c4a12caeab99043f489f",
+    "mode": "contextual-fragment",
+    "owner": "docs/editing-charts.md",
+    "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Layout on a fixed Canvas\" on docs/editing-charts.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
+  },
+  {
+    "id": "docs/editing-charts.md#when-a-call-is-rejected:1",
+    "sha256": "252a3aeb18c2016dca0a5a6fb52663b2d394b87a1e37736fa0e62040674dde2a",
+    "mode": "contextual-fragment",
+    "owner": "docs/editing-charts.md",
+    "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"When a call is rejected\" on docs/editing-charts.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
+  },
+  {
     "id": "docs/errors-and-recovery.md#recover-without-losing-the-previous-chart:1",
     "sha256": "d2d1d3d7a80ca7b3cf83d8d8c9ead0dfd56d2e88450955745f5ed59679e3a067",
     "mode": "contextual-fragment",
@@ -2387,6 +2436,13 @@
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Inspect concrete results\" on docs/inspection.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
+    "id": "docs/inspection.md#preflight-an-action:2",
+    "sha256": "8fe36d1237d69410fc1f0d756ff4bae4b8df76f9333eb80bde8a9ce1ce222035",
+    "mode": "contextual-fragment",
+    "owner": "docs/inspection.md",
+    "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Preflight an action\" on docs/inspection.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
+  },
+  {
     "id": "docs/llm-authoring.md#complete-program-bootstrap:1",
     "sha256": "12bfc0108a7e58210c7379bc1ddda5835feeb9be0a6084d533732258fcd8bfad",
     "mode": "contextual-fragment",
@@ -2455,20 +2511,6 @@
     "mode": "contextual-fragment",
     "owner": "docs/responsive-charts.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Complete browser pattern\" on docs/responsive-charts.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
-  },
-  {
-    "id": "docs/troubleshooting.md#a-legend-needs-more-margin:1",
-    "sha256": "2bcbde6bdd391fc873087ece16b9b8bba6d8631caac8d8230ef1cfe08be130b2",
-    "mode": "contextual-fragment",
-    "owner": "docs/troubleshooting.md",
-    "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"A legend needs more margin\" on docs/troubleshooting.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
-  },
-  {
-    "id": "docs/troubleshooting.md#a-legend-needs-more-margin:2",
-    "sha256": "ef863f8ac95a8d538c3691d3bceb6fa4cf92f7e9f2b69a8d1df3b5d251a3a993",
-    "mode": "contextual-fragment",
-    "owner": "docs/troubleshooting.md",
-    "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"A legend needs more margin\" on docs/troubleshooting.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/troubleshooting.md#a-target-cannot-be-inferred:1",
@@ -2546,6 +2588,20 @@
     "mode": "contextual-fragment",
     "owner": "docs/troubleshooting.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Inspect the program\" on docs/troubleshooting.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
+  },
+  {
+    "id": "docs/troubleshooting.md#a-guide-does-not-fit-the-margins:1",
+    "sha256": "ad7a7cbc73ec08a0052287919e50db404378280daf7708ad74ad272d5ac9c920",
+    "mode": "contextual-fragment",
+    "owner": "docs/troubleshooting.md",
+    "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"A guide does not fit the margins\" on docs/troubleshooting.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
+  },
+  {
+    "id": "docs/troubleshooting.md#a-guide-does-not-fit-the-margins:2",
+    "sha256": "17a36804bd68a794a3ef2cb480e431e2a64a1b0738023632e08c940ca0d143b3",
+    "mode": "contextual-fragment",
+    "owner": "docs/troubleshooting.md",
+    "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"A guide does not fit the margins\" on docs/troubleshooting.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/tutorials/area-layout.md#choose-bounds-and-orientation:1",

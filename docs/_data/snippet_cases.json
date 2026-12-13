@@ -997,5 +997,19 @@
     "supportFiles": {
       "inference-worker.js": "examples/graph-inference/browser-worker.js"
     }
+  },
+  {
+    "id": "editing-appended-requests",
+    "file": "editing-charts.md",
+    "contains": "let program = chart()",
+    "mode": "complete",
+    "environment": "node-esm",
+    "result": "program",
+    "prerequisites": "Run this standalone ES module; all data and imports are included. Each request is one appended call.",
+    "rendering": "authoring-only",
+    "expect": {
+      "mark": "dotPlot",
+      "items": 4
+    }
   }
 ]

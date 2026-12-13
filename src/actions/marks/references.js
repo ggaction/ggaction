@@ -5,6 +5,7 @@ import { annotateError } from "../../core/diagnostics.js";
 import { validateUserId } from "../../core/identifiers.js";
 
 import { findCoordinate } from "../../selectors/coordinates.js";
+import { findSemanticScale } from "../../selectors/scales.js";
 import {
   findDataset,
   hasDataset,
@@ -139,7 +140,7 @@ function createLiteralReference(program, args, band) {
   // A domain fixed by the author or by the statistic (a cumulative probability)
   // is not widened by a reference; a value beyond it would be drawn off the plot.
   const fixed = binding.plot || categories !== undefined ? undefined
-    : program.semanticSpec.scales.find(candidate => candidate.id === scale)?.domain;
+    : findSemanticScale(program, scale)?.domain;
   if (Array.isArray(fixed) && fixed.length === 2 && fixed.every(Number.isFinite)) {
     const outside = values.find(value =>
       typeof value === "number" && (value < Math.min(...fixed) || value > Math.max(...fixed)));

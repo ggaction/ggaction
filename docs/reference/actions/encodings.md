@@ -1213,7 +1213,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `channel` | Required | `"theta" \| "x" \| "y"` |
+| `channel` | Optional / branch-dependent | `"theta" \| "x" \| "y" \| undefined` |
 | `values` | Optional / branch-dependent | `readonly CategoryValue[] \| undefined` |
 | `by` | Optional / branch-dependent | `"category" \| "count" \| CategoryOrderSummary \| undefined` |
 | `direction` | Optional / branch-dependent | `"ascending" \| "descending" \| undefined` |
@@ -1242,7 +1242,7 @@ uses the summary. [Category ordering](../../api/position/category-ordering.md)
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
 ```typescript
-removeCategoryOrder(options: TargetedOptions<RemoveCategoryOrderOptions>): ChartProgram;
+removeCategoryOrder(options?: TargetedOptions<RemoveCategoryOrderOptions>): ChartProgram;
 ```
 
 Named option contracts: [`TargetedOptions`](./../types.md#type-targetedoptions) · [`RemoveCategoryOrderOptions`](./../types.md#type-removecategoryorderoptions).
@@ -1255,7 +1255,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `channel` | Required | `"theta" \| "x" \| "y"` |
+| `channel` | Optional / branch-dependent | `"theta" \| "x" \| "y" \| undefined` |
 
 </details>
 

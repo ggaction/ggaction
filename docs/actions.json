@@ -63,6 +63,10 @@
       ],
       "inference": [
         {
+          "input": "layout",
+          "strategy": "documented-auto"
+        },
+        {
           "input": "target",
           "strategy": "explicit-current-unique-or-error"
         },
@@ -108,6 +112,11 @@
           "type": "false | { width: number; height: number; } | undefined"
         },
         {
+          "name": "layout",
+          "required": false,
+          "type": "\"auto\" | \"strict\" | undefined"
+        },
+        {
           "name": "plotBorder",
           "required": false,
           "type": "false | { color?: string | undefined; lineWidth?: number | undefined; underlay?: boolean | undefined; } | undefined"
@@ -119,7 +128,7 @@
         }
       ],
       "callPatterns": [
-        "createCanvas({ target?, width?, height?, background?, margin?, responsive?, plot?, plotBorder? })"
+        "createCanvas({ target?, width?, height?, background?, margin?, responsive?, plot?, layout? })"
       ],
       "snippet": "program.createCanvas({})",
       "errors": [],
@@ -189,6 +198,10 @@
       ],
       "inference": [
         {
+          "input": "layout",
+          "strategy": "documented-auto"
+        },
+        {
           "input": "target",
           "strategy": "explicit-current-unique-or-error"
         }
@@ -232,6 +245,11 @@
           "type": "false | { width: number; height: number; } | undefined"
         },
         {
+          "name": "layout",
+          "required": false,
+          "type": "\"auto\" | \"strict\" | undefined"
+        },
+        {
           "name": "plotBorder",
           "required": false,
           "type": "false | { color?: string | undefined; lineWidth?: number | undefined; underlay?: boolean | undefined; } | undefined"
@@ -243,7 +261,7 @@
         }
       ],
       "callPatterns": [
-        "editCanvas({ target?, width?, height?, background?, margin?, responsive?, plot?, plotBorder? })"
+        "editCanvas({ target?, width?, height?, background?, margin?, responsive?, plot?, layout? })"
       ],
       "snippet": "program.editCanvas({ width: 640 })",
       "errors": [],
@@ -14330,8 +14348,8 @@
         },
         {
           "name": "channel",
-          "required": true,
-          "type": "\"theta\" | \"x\" | \"y\""
+          "required": false,
+          "type": "\"theta\" | \"x\" | \"y\" | undefined"
         },
         {
           "name": "values",
@@ -14350,7 +14368,7 @@
         }
       ],
       "callPatterns": [
-        "orderCategories({ channel, target?, values?, by?, direction? })"
+        "orderCategories({ target?, channel?, values?, by?, direction? })"
       ],
       "snippet": "program.orderCategories({ channel: \"x\", by: \"category\" })",
       "errors": [],
@@ -14362,7 +14380,7 @@
       "layer": "user-facing",
       "domain": "encodings",
       "summary": "Remove one active category-order assignment and restore automatic first-appearance order.",
-      "signature": "removeCategoryOrder(options: TargetedOptions<RemoveCategoryOrderOptions>): ChartProgram;",
+      "signature": "removeCategoryOrder(options?: TargetedOptions<RemoveCategoryOrderOptions>): ChartProgram;",
       "intents": [
         "remove category order",
         "remove",
@@ -14417,14 +14435,14 @@
         },
         {
           "name": "channel",
-          "required": true,
-          "type": "\"theta\" | \"x\" | \"y\""
+          "required": false,
+          "type": "\"theta\" | \"x\" | \"y\" | undefined"
         }
       ],
       "callPatterns": [
-        "removeCategoryOrder({ channel, target? })"
+        "removeCategoryOrder({ target?, channel? })"
       ],
-      "snippet": "program.removeCategoryOrder({ channel: \"x\" })",
+      "snippet": "program.removeCategoryOrder({})",
       "errors": [],
       "route": "/reference/actions/encodings/#removecategoryorder"
     },
@@ -19170,7 +19188,8 @@
         "H3"
       ],
       "wraps": [
-        "editGraphics"
+        "editGraphics",
+        "editXAxisLabels"
       ],
       "editableVia": [
         "editXAxisTicks"
@@ -19311,7 +19330,8 @@
         "H3"
       ],
       "wraps": [
-        "editGraphics"
+        "editGraphics",
+        "editYAxisLabels"
       ],
       "editableVia": [
         "editYAxisTicks"

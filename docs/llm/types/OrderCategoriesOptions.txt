@@ -1,4 +1,5 @@
 export type OrderCategoriesOptions = {
   target?: string;
-  channel: "x" | "y" | "theta";
+  /** Optional when the target mark has one categorical position. */
+  channel?: "x" | "y" | "theta";
 } & CategoryOrder;

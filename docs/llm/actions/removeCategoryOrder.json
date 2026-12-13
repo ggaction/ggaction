@@ -4,7 +4,7 @@
   "layer": "user-facing",
   "domain": "encodings",
   "summary": "Remove one active category-order assignment and restore automatic first-appearance order.",
-  "signature": "removeCategoryOrder(options: TargetedOptions<RemoveCategoryOrderOptions>): ChartProgram;",
+  "signature": "removeCategoryOrder(options?: TargetedOptions<RemoveCategoryOrderOptions>): ChartProgram;",
   "intents": [
     "remove category order",
     "remove",
@@ -59,14 +59,14 @@
     },
     {
       "name": "channel",
-      "required": true,
-      "type": "\"theta\" | \"x\" | \"y\""
+      "required": false,
+      "type": "\"theta\" | \"x\" | \"y\" | undefined"
     }
   ],
   "callPatterns": [
-    "removeCategoryOrder({ channel, target? })"
+    "removeCategoryOrder({ target?, channel? })"
   ],
-  "snippet": "program.removeCategoryOrder({ channel: \"x\" })",
+  "snippet": "program.removeCategoryOrder({})",
   "errors": [],
   "route": "/reference/actions/encodings/#removecategoryorder"
 }

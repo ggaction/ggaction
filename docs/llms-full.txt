@@ -4,7 +4,7 @@
 
 Package metadata version: 0.0.29.
 
-Contract: sha256:966a40a9357bb43f758ece69cc944b0f6803de5ae63913119531aa7084ea216a. Status: development. Runtime source: 18dfd84b75c82ffa9d3291a5d749aacb010000e4. Release baseline: v0.0.13.
+Contract: sha256:b90947192e57de6d79021f34f168cbb8adabdbc05cdf711aeca9c7268bb46f98. Status: development. Runtime source: uncommitted. Release baseline: v0.0.13.
 
 Source status: generated from the checked-out repository documentation. A branch may contain unreleased changes; verify the installed package version and types before generating code.
 
@@ -279,6 +279,193 @@ or use
 the [Quarto and Observable JS example](https://github.com/ggaction/ggaction/tree/f2cb783be3032051cb2d259862fdc3870525b6ca/examples/quarto-ojs/)
 when authoring an `.qmd` document.
 
+<!-- Source: /editing-charts/ -->
+
+# Editing a Chart
+
+A chart is a `ChartProgram` value and every action returns a new one. To change
+a chart, append one call to the program you already have. You do not need to
+read, repeat, or rewrite the calls that built it.
+
+```javascript
+const next = program.editTitle({ text: "Sales by country" });
+```
+
+This page lists what an appended call can rely on, the call for each common
+request, and what to do when a call is rejected.
+
+## What an appended call can rely on
+
+1. **Earlier decisions stay.** A category order, a color, labels, highlights,
+ and filters set by earlier calls survive later edits, including edits that
+ rebuild the plot such as changing its statistic or its measure.
+2. **A call without `target` edits the chart's mark.** Labels, annotations,
+ and reference lines added earlier do not change what the call means.
+3. **Editing something that is not there creates it.** `editTitle`,
+ `editLegend`, the axis editors, and the grid editors create the title,
+ legend, axis part, or grid from the same options when the chart has none.
+ Removing something that is not there returns the program unchanged.
+4. **Guides get the room they need.** A longer title, larger labels, or a
+ legend on another side fits inside the same Canvas size; the plot gives up
+ the space.
+5. **A faceted chart is edited like its unit.** A call appended to a facet,
+ facet grid, or repeat edits the unit chart and every cell follows.
+6. **A rejected call changes nothing and names the next call.** The program you
+ called it on stays valid.
+
+## One request, one line
+
+Each line works on a bar, line, scatter, histogram, dot, lollipop, box,
+violin, ECDF, or pie chart unless the note says otherwise.
+
+| Request | Call |
+| --- | --- |
+| Set or change the title | `editTitle({ text })` |
+| Set or change an axis title | `editXAxisTitle({ text })`, `editYAxisTitle({ text })` |
+| Give every mark one color | `encodeColor({ value })` |
+| Color by a field | `encodeColor({ field })` |
+| Change opacity | `encodeOpacity({ value })` |
+| Order categories | `orderCategories({ by: { field, aggregate }, direction })` |
+| Add data labels | `createMarkLabels()` (a box plot labels its medians; not violin) |
+| Add a reference line | `createReferenceLine({ y })` or `({ x })` |
+| Add a note | `createAnnotation({ text, space: "screen", x, y })` |
+| Move or create the legend | `editLegend({ position })` |
+| Style axis labels | `editXAxisLabels({ fontSize, color })`, `editYAxisLabels(...)` |
+| Style the grid | `editHorizontalGrid({ color })`, `editVerticalGrid({ color })` |
+| Resize | `editCanvas({ width, height })` |
+| Tighten margins to the content | `fitCanvas()` |
+| Change the theme | `applyTheme({ theme: "dark" })` |
+| Remove a guide | `removeTitle()`, `removeLegend()`, `removeGrid()`, `removeXAxis()` |
+
+Axis and grid calls apply to charts with x and y axes. `orderCategories`
+applies to charts with a category axis or sectors; `aggregate` is one of
+`sum`, `mean`, `median`, `min`, or `max` and is computed from the rows behind
+the mark, so the same call orders a box plot and a bar chart.
+
+## A session of appended requests
+
+The program below builds a dot plot and then applies six requests in the order
+they might arrive. No request reads the code above it.
+
+```javascript
+import { chart } from "ggaction";
+import { renderToSVG } from "ggaction/svg";
+
+const rows = [
+  { country: "JP", year: 2023, sales: 120 }, { country: "JP", year: 2024, sales: 180 },
+  { country: "KR", year: 2023, sales: 90 },  { country: "KR", year: 2024, sales: 60 },
+  { country: "US", year: 2023, sales: 210 }, { country: "US", year: 2024, sales: 150 },
+  { country: "DE", year: 2023, sales: 40 },  { country: "DE", year: 2024, sales: 260 }
+];
+
+let program = chart()
+  .createCanvas()
+  .createData({ values: rows })
+  .createDotPlot({ category: "country", value: "sales", summary: "sum", orientation: "vertical" });
+
+// "Sort the countries by total sales."
+program = program.orderCategories({ by: { field: "sales", aggregate: "sum" }, direction: "descending" });
+// "Show the mean instead of the sum." The order above is kept.
+program = program.editEndpointPlot({ summary: "mean" });
+// "Add a title."
+program = program.editTitle({ text: "Average sales by country, 2023 to 2024" });
+// "Label the dots."
+program = program.createMarkLabels();
+// "Make the dots orange." Edits the dots, not the labels added just before.
+program = program.encodeColor({ value: "#c2410c" });
+// "Mark the target."
+program = program.createReferenceLine({ y: 150 });
+
+const svg = renderToSVG(program);
+```
+
+## Name a target when the chart has several marks
+
+A chart that layers different marks, such as bars with a line on top, has more
+than one mark a call could mean. The call then uses the mark made last, or asks
+for a target when that does not decide it:
+
+```javascript
+program.encodeColor({ target: "revenue", value: "#0f766e" });
+```
+
+The parts attached to a mark are styled through their own editor or by name:
+
+```javascript
+program.editTextMark({ fill: "#111827", fontSize: 13 });   // data labels
+program.editRuleMark({ strokeDash: "dashed" });            // reference line
+```
+
+Read mark IDs from the program with
+[`describeProgram`](./inspection/) when you did not write the earlier calls.
+
+## Faceted charts
+
+A unit call appended to a facet edits the unit and replays the facet. These two
+programs draw the same cells:
+
+```javascript
+unit.editXAxisTitle({ text: "Product" }).facet({ field: "region" });
+unit.facet({ field: "region" }).editXAxisTitle({ text: "Product" });
+```
+
+A composition of different charts (`hconcat`, `vconcat`) has no single unit.
+Name the view the call edits:
+
+```javascript
+dashboard.editTitle({ target: { childPath: ["left"] }, text: "Revenue" });
+```
+
+## Layout on a fixed Canvas
+
+`createCanvas({ width, height })` keeps the outer size you give. When a guide
+does not fit the margins, the plot gives up space and the guide is placed with
+a small gap to the Canvas edge; long titles wrap and crowded axis labels wrap,
+rotate, or thin out. The margins you set act as minimums.
+
+Pass `layout: "strict"` to keep exact margins and receive an error instead:
+
+```javascript
+chart().createCanvas({ width: 640, height: 400, layout: "strict" });
+```
+
+A Canvas that cannot hold its guides and a readable plot at all is still
+rejected, with the size that would fit in the error details.
+
+## When a call is rejected
+
+A rejected call leaves the program unchanged. Read the structured details to
+choose the next call without reading earlier code:
+
+```javascript
+import { getErrorDetails } from "ggaction/diagnostics";
+
+try {
+  program.createTitle({ text: "Sales" });
+} catch (error) {
+  const details = getErrorDetails(error);
+  // On a chart that already has a title:
+  // { code: "action-failed", reason: "duplicate-resource", use: "editTitle", action: "createTitle", ... }
+  if (details?.use === "editTitle") program = program.editTitle({ text: "Sales" });
+}
+```
+
+| `reason` | Meaning | Next call |
+| --- | --- | --- |
+| `duplicate-resource` | A strict `create*` found the guide already there | The action in `use`, usually the matching `edit*` |
+| `missing-resource` | Nothing to edit and nothing it could be made from | Add what the message names, such as a color field for a legend |
+| `mark-type` | The named target is another kind of mark | A call for that mark type, or `encodeColor({ value })` |
+| `encoded-property` | A constant conflicts with a field encoding | The action in `use` (`encodeColor` or `encodeStroke` with `value`) |
+| `discrete-axis` | A tick count was requested on a category axis | `values` on that axis, or the count on the other axis |
+| `selection-grain` | A selection names a field the drawn marks do not keep | Filter the data instead of the marks |
+| `composition` | A unit call on a composition of different charts | The same call with `target: { childPath: [...] }` |
+| `guide-space` | Strict layout, or a Canvas too small for its guides | A larger Canvas, or the default layout |
+| `outside-domain` | A reference value beyond a fixed scale domain | A value inside the domain, or `editScale({ id, domain })` first |
+| `channel` | `orderCategories` named a channel without categories | Omit `channel`, or use one from `candidates` |
+
+To check a call before appending it, use
+[`describeAction`](./inspection/#preflight-an-action) with `execute: true`.
+
 <!-- Source: /mcp/ -->
 
 # Local MCP for LLM Chart Authoring
@@ -311,9 +498,9 @@ these totals rather than being removed after the run.
 These results describe one fixed task set and its model and provider conditions;
 they are evidence for the authoring route, not a performance guarantee for every
 request. See the
-[compact benchmark record](https://github.com/ggaction/ggaction/tree/18dfd84b75c82ffa9d3291a5d749aacb010000e4/benchmarks/llm-authoring-v1)
+[compact benchmark record](https://github.com/ggaction/ggaction/tree/main/benchmarks/llm-authoring-v1)
 for the reviewable aggregate data and the
-[complete evaluation record](https://github.com/ggaction/ggaction/blob/18dfd84b75c82ffa9d3291a5d749aacb010000e4/agent_docs/impl/roadmap5.4/phase6/ATTEMPT11.md)
+[complete evaluation record](https://github.com/ggaction/ggaction/blob/main/agent_docs/impl/roadmap5.4/phase6/ATTEMPT11.md)
 for the condition definitions, paired comparisons, cost boundaries, provider
 failure analysis, and limitations.
 
@@ -587,6 +774,28 @@ source has unknown field completeness and field-driven actions cannot infer thos
 Every action returns a new `ChartProgram`, so retain each reassignment or use a
 fluent chain. See [Canvas](./api/canvas/), [Data](./api/data/), and the
 [ChartProgram type](./reference/types/) for their normative contracts.
+
+## Editing an existing program
+
+To change a chart, append one call to the program you were given. Do not
+rewrite or reorder its earlier calls:
+
+- Earlier decisions survive later edits, including a category order across a
+ change of statistic or measure.
+- Omit `target` for the chart's own mark. `encodeColor({ value })`,
+ `encodeOpacity({ value })`, `orderCategories(...)`, `createMarkLabels()`, and
+ `createReferenceLine(...)` mean the same on every chart kind and after any
+ earlier labels, annotations, or reference lines.
+- Use the `edit*` form for titles, legends, axis parts, and grids. It creates
+ the guide when the chart has none. `remove*` of a missing guide is a no-op.
+- Do not reserve margins for a later guide. On a fixed Canvas the plot gives
+ up the room; pass `layout: "strict"` only when exact margins are required.
+- A unit call appended to a facet, facet grid, or repeat edits every cell.
+- When a call throws, read `getErrorDetails(error)`: `use` names the action to
+ call instead and `candidates` lists the IDs to choose from.
+
+[Editing a Chart](./editing-charts/) has the request-to-call table and the
+recovery table.
 
 ## Common task families
 
@@ -4800,36 +5009,43 @@ Use `removePathOrder()` to return to the line's automatic topology.
 
 ggaction reports an error when stored state does not determine one safe action.
 It does not silently select the first mark, scale, dataset, or coordinate. Use
-the cases below to make the missing decision explicit.
+the cases below to make the missing decision explicit. To change a chart you
+already have, start with [Editing a Chart](./editing-charts/).
 
-## A legend needs more margin
+## A guide does not fit the margins
 
-Right-side legends use the default position and require available right margin:
+On a Canvas with a fixed `width` and `height`, a guide that does not fit the
+margins takes the room it needs from the plot: a legend moved to another side,
+a longer title, or larger axis labels keep the outer size and stay inside it.
+Nothing needs to be reserved first:
 
 ```javascript
-const resized = program.editCanvas({
+program.editLegend({ position: "bottom" });
+```
+
+To give the plot a fixed size instead and let the Canvas grow around it, use
+`createCanvas({ plot: { width, height } })`. To keep exact margins and receive
+an error when a guide does not fit them, use `layout: "strict"`:
+
+```javascript
+const exact = chart().createCanvas({
   width: 720,
   height: 460,
+  layout: "strict",
   margin: { top: 40, right: 140, bottom: 70, left: 80 }
 });
 ```
 
-Use the returned `resized` program for subsequent calls. If guide creation failed, retry it on this branch. For initial construction, set the same margin in `createCanvas`.
-
-For a horizontal legend, request bottom placement and reserve bottom margin:
-
-```javascript
-program.createGuides({
-  legend: { position: "bottom" }
-});
-```
-
-The library fails instead of overlapping the plot or clipping labels.
+A Canvas too small for its guides and a readable plot is rejected in every
+mode. The error details name the size that would fit; see
+[Errors and Recovery](./errors-and-recovery/).
 
 ## A target cannot be inferred
 
-If the action cannot resolve a compatible current mark or one unique eligible
-mark, pass the intended mark's ID:
+A call without `target` edits the chart's mark. Labels, annotations, and
+reference lines added to that mark do not change this. When a chart layers
+several different marks, the call uses the mark made last, and asks for a
+target when that does not decide it:
 
 ```javascript
 program.encodeColor({
@@ -4838,10 +5054,10 @@ program.encodeColor({
 });
 ```
 
-Several marks may coexist while the current mark still makes an omitted target
-unambiguous. Explicit IDs are useful when you intend to address another owner.
-Check the corresponding `data`, `scale.id`, or `coordinate` selector contract:
+The error lists the eligible mark IDs in its `candidates` detail. Check the
+corresponding `data`, `scale.id`, or `coordinate` selector contract as well:
 inference is action-specific, and some actions always require an explicit ID.
+See [Editing a Chart](./editing-charts/) for the calls that need no target.
 
 ## A mark is not ready to materialize
 
@@ -22021,6 +22237,26 @@ constraints use the same appearance-channel policy as the actual encoding action
 allocation, and rendering remain `not_run`. Registered extension actions with
 no built-in descriptor return `unverified`.
 
+Static checks cannot see what layout, data and earlier steps decide. Add
+`execute: true` to run the call as well. A program is immutable, so the run
+changes nothing either way:
+
+```javascript
+const check = describeAction(program, {
+  action: "createTitle",
+  options: { text: "Sales" },
+  execute: true
+});
+// On a chart that already has a title:
+// check.applicability === "incompatible"
+// check.checks.find(item => item.name === "execution").findings[0]
+//   -> { reason: "duplicate-resource", use: "editTitle", message: "... Use editTitle to change it." }
+```
+
+A passing run reports the `execution` check as `passed`; a failing one carries
+the error message, its `reason`, the failing `operation` and, when the library
+knows it, the action to `use` instead.
+
 Literal comparison values in `filterMarks`, `selectMarks`, and `editMarkSelection`
 are not field references. Their `field` option selects the column; a string
 `value` such as a category name is checked as a literal.
@@ -22112,6 +22348,9 @@ renderer allocation failures instead of guessing. Actions are immutable: when
 an action throws, the input program remains usable. Async file renderers also
 return rejected promises for validation or filesystem failures.
 
+To choose the next call after a rejection, see the recovery table in
+[Editing a Chart](./editing-charts/#when-a-call-is-rejected).
+
 ## Error categories
 
 | Category | Typical meaning | Response |
@@ -22141,9 +22380,12 @@ more specific code yet. Standalone renderer errors carry details where their
 option or resource-limit validator supplies them; native/filesystem failures
 can return `undefined`.
 
-Optional fields are `operation`, `optionPath`, `resourceId`, `candidates`,
-`limit`, `actual`, `ownerId`, `expected`, and `dependencies`. `operation` identifies the innermost wrapped action that
-observed the error (or an explicitly named renderer). `optionPath` identifies
+Optional fields are `action`, `operation`, `reason`, `use`, `optionPath`, `resourceId`, `candidates`,
+`limit`, `actual`, `ownerId`, `expected`, and `dependencies`. `action` is the action you called and `operation` identifies the innermost wrapped action that
+observed the error (or an explicitly named renderer); they differ when a chart-level action fails inside one of its steps.
+`reason` narrows the code (`duplicate-resource`, `missing-resource`, `mark-type`, `encoded-property`, `discrete-axis`,
+`selection-grain`, `composition`, `facet-header-space`, `guide-space`, `outside-domain`, `channel`), and `use` names the action to call instead when the library knows it: a strict
+`createTitle` on a chart that already has a title reports `use: "editTitle"`. `optionPath` identifies
 the supplied key or the validator's named quantity. `candidates` lists resource
 IDs. `ownerId` identifies a failed dependency owner; `dependencies` lists its
 blocking resources. `expected` is a string or number describing the required
@@ -23338,6 +23580,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `margin` | Optional / branch-dependent | `number \| Partial<Record<"bottom" \| "left" \| "right" \| "top", number>> \| undefined` |
 | `responsive` | Optional / branch-dependent | `false \| ResponsiveCanvasOptions \| undefined` |
 | `plot` | Optional / branch-dependent | `false \| { width: number; height: number; } \| undefined` |
+| `layout` | Optional / branch-dependent | `"auto" \| "strict" \| undefined` |
 | `plotBorder` | Optional / branch-dependent | `false \| { color?: string \| undefined; lineWidth?: number \| undefined; underlay?: boolean \| undefined; } \| undefined` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
 
@@ -23373,6 +23616,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `margin` | Optional / branch-dependent | `number \| Partial<Record<"bottom" \| "left" \| "right" \| "top", number>> \| undefined` |
 | `responsive` | Optional / branch-dependent | `false \| ResponsiveCanvasOptions \| undefined` |
 | `plot` | Optional / branch-dependent | `false \| { width: number; height: number; } \| undefined` |
+| `layout` | Optional / branch-dependent | `"auto" \| "strict" \| undefined` |
 | `plotBorder` | Optional / branch-dependent | `false \| { color?: string \| undefined; lineWidth?: number \| undefined; underlay?: boolean \| undefined; } \| undefined` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
 
@@ -32884,7 +33128,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `channel` | Required | `"theta" \| "x" \| "y"` |
+| `channel` | Optional / branch-dependent | `"theta" \| "x" \| "y" \| undefined` |
 | `values` | Optional / branch-dependent | `readonly CategoryValue[] \| undefined` |
 | `by` | Optional / branch-dependent | `"category" \| "count" \| CategoryOrderSummary \| undefined` |
 | `direction` | Optional / branch-dependent | `"ascending" \| "descending" \| undefined` |
@@ -32910,7 +33154,7 @@ uses the summary. [Category ordering](./api/position/category-ordering/)
 **Availability:** Available by v0.0.13. See [release compatibility](./version/).
 
 ```typescript
-removeCategoryOrder(options: TargetedOptions<RemoveCategoryOrderOptions>): ChartProgram;
+removeCategoryOrder(options?: TargetedOptions<RemoveCategoryOrderOptions>): ChartProgram;
 ```
 
 Named option contracts: [`TargetedOptions`](./reference/types/#type-targetedoptions) · [`RemoveCategoryOrderOptions`](./reference/types/#type-removecategoryorderoptions).
@@ -32922,7 +33166,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `channel` | Required | `"theta" \| "x" \| "y"` |
+| `channel` | Optional / branch-dependent | `"theta" \| "x" \| "y" \| undefined` |
 
 The following call patterns are abbreviated examples; the declaration above owns the complete option set.
 
@@ -39741,7 +39985,7 @@ import type { ChartProgram, DatasetSchema, InputRowRef, StoredResourceKind, Part
 export type ProgramInput = ChartProgram | BasicChartProgram;
 export interface ResourceRef { readonly kind: "data" | "mark" | "scale" | "coordinate" | "guide" | "canvas" | "composition" | StoredResourceKind; readonly id: string; readonly childPath?: readonly string[]; }
 export interface InspectionTarget { readonly kind: "data" | "mark" | "scale" | "coordinate" | "guide" | StoredResourceKind; readonly id: string; readonly childPath?: readonly string[]; }
-export interface Finding { readonly severity: "error" | "warning" | "info"; readonly code: string; readonly reason: string; readonly message: string; readonly resource?: ResourceRef; readonly optionPath?: string; }
+export interface Finding { readonly severity: "error" | "warning" | "info"; readonly code: string; readonly reason: string; readonly message: string; readonly resource?: ResourceRef; readonly optionPath?: string; /** Set on a failed execution: the innermost action that failed. */ readonly operation?: string; /** Set when the failure names the action or call to use instead. */ readonly use?: string; readonly candidates?: readonly string[]; }
 export interface CheckResult { readonly name: string; readonly status: "not_run" | "passed" | "failed" | "not_applicable"; readonly evidencePaths: readonly string[]; readonly findings: readonly Finding[]; }
 export interface ParameterDefinition { readonly path: string; readonly kind: "field" | "enum" | "number" | "string" | "boolean" | "range" | "array" | "object" | "resource"; readonly required: boolean; readonly active: boolean; readonly choices?: readonly (string | number | boolean | null)[]; readonly minimum?: number; readonly maximum?: number; readonly unit?: string; readonly fieldRole?: string; }
 export interface ActionDescription { readonly version: 1; readonly action: string; readonly applicability: "supported" | "needs-input" | "incompatible" | "unsupported" | "unverified"; readonly parameterDefinitions: readonly ParameterDefinition[]; readonly requirements: readonly { readonly reason: string; readonly optionPath?: string }[]; readonly checks: readonly CheckResult[]; readonly findings: readonly Finding[]; }
@@ -39788,7 +40032,12 @@ export interface ResponsiveLayoutInspection {
 export interface ResponsiveBounds { readonly left: number; readonly right: number; readonly top: number; readonly bottom: number; }
 export interface ProgramInspection { readonly version: 1; readonly layouts?: readonly ResponsiveLayoutInspection[]; readonly views: readonly OwnerInspection[]; readonly calculations: readonly unknown[]; readonly checks: readonly CheckResult[]; readonly findings: readonly Finding[]; readonly coverage: Readonly<{partial:boolean;unsupported:readonly ResourceRef[]}>; }
 export function getDatasetSchema(program: ProgramInput, options: {readonly data:string;readonly childPath?:readonly string[]}): Readonly<{data:string;schema:DatasetSchema}>;
-export function describeAction(program: ProgramInput, options: {readonly action:string;readonly target?:InspectionTarget;readonly options?:Readonly<Record<string,unknown>>}): ActionDescription;
+/**
+ * Describe whether an action applies. Static checks only by default; with `execute: true` the
+ * call is also run on the immutable program, so `applicability` reports what the call would do
+ * and a failure carries the error message, its reason and, when known, the action to `use`.
+ */
+export function describeAction(program: ProgramInput, options: {readonly action:string;readonly target?:InspectionTarget;readonly options?:Readonly<Record<string,unknown>>;readonly execute?:boolean}): ActionDescription;
 export function comparePrograms(before: ProgramInput, after: ProgramInput, options?: {readonly target?:InspectionTarget}): ProgramComparison;
 export function inspectProgram(program: ProgramInput, options?: {readonly target?:InspectionTarget}): ProgramInspection;
 
@@ -41033,7 +41282,7 @@ interface ChartProgramActions {
   orderCategories(options: TargetedOptions<OrderCategoriesOptions>): ChartProgram;
   encodeParallelCoordinates(options: TargetedOptions<ParallelCoordinatesEncodingOptions>): ChartProgram;
   removePathOrder(options?: TargetedOptions<RemovePathOrderOptions>): ChartProgram;
-  removeCategoryOrder(options: TargetedOptions<RemoveCategoryOrderOptions>): ChartProgram;
+  removeCategoryOrder(options?: TargetedOptions<RemoveCategoryOrderOptions>): ChartProgram;
   removeEncoding(options: TargetedOptions<{ target?: string; channel: | "x" | "y" | "x2" | "y2" | "xOffset" | "yOffset" | "theta" | "radius" | "color" | "stroke" | "strokeDash" | "strokeWidth" | "size" | "shape" | "angle" | "group" | "opacity" | "text" | "dx" | "dy"; }>): ChartProgram;
   encodeText(options: TargetedOptions<TextEncodingOptions | ConditionalEncodingOptions<TextEncodingOptions>>): ChartProgram;
   encodeDx(options: TargetedOptions<TextOffsetEncodingOptions | ConditionalEncodingOptions<TextOffsetEncodingOptions>>): ChartProgram;
@@ -42473,6 +42722,11 @@ export interface CanvasOptions {
   responsive?: false | ResponsiveCanvasOptions;
   /** Exact inner dimensions with automatic outer guide margins; false disables this mode. */
   plot?: { width: number; height: number } | false;
+  /**
+   * What a fixed-size Canvas does when guides do not fit its margins. "auto" (default) keeps the
+   * outer size and takes the space from the plot; "strict" keeps the margins exact and rejects the edit.
+   */
+  layout?: "auto" | "strict";
   /** Optional inner plot outline. Defaults off; an object replaces the complete style on edit. */
   plotBorder?: false | {
     /** Non-empty color string. Defaults to #ddd. */
@@ -42861,7 +43115,7 @@ Related types: [`CategoryValue`](./reference/types/#type-categoryvalue) · [`Cat
 ```typescript
 export type CategoryOrderSummary = {
   field: string;
-  aggregate: "sum" | "mean" | "min" | "max";
+  aggregate: "sum" | "mean" | "median" | "min" | "max";
 };
 ```
 
@@ -51054,7 +51308,8 @@ Related types: [`ScaleFields`](./reference/types/#type-scalefields).
 ```typescript
 export type OrderCategoriesOptions = {
   target?: string;
-  channel: "x" | "y" | "theta";
+  /** Optional when the target mark has one categorical position. */
+  channel?: "x" | "y" | "theta";
 } & CategoryOrder;
 ```
 
@@ -52858,7 +53113,8 @@ export interface RemoveAxisOptions {
 ```typescript
 export interface RemoveCategoryOrderOptions {
   target?: string;
-  channel: "x" | "y" | "theta";
+  /** Optional when the target mark has one category order assignment. */
+  channel?: "x" | "y" | "theta";
 }
 ```
 
@@ -55552,12 +55808,12 @@ the complete render before native output changes. SVG preserves all finite
 JavaScript coordinates.
 
 The complete low-level line-chart example is available in
-[`primitive.program.js`](https://github.com/ggaction/ggaction/blob/18dfd84b75c82ffa9d3291a5d749aacb010000e4/test/charts/cars-line-chart/primitive.program.js).
+[`primitive.program.js`](https://github.com/ggaction/ggaction/blob/main/test/charts/cars-line-chart/primitive.program.js).
 It explicitly authors semantic line state, paths, axes, a combined legend, and
 title graphics without chart-level convenience actions.
 
 The regression scatterplot baseline in
-[`primitive.program.js`](https://github.com/ggaction/ggaction/blob/18dfd84b75c82ffa9d3291a5d749aacb010000e4/test/charts/cars-regression-scatterplot/primitive.program.js)
+[`primitive.program.js`](https://github.com/ggaction/ggaction/blob/main/test/charts/cars-regression-scatterplot/primitive.program.js)
 uses a heterogeneous point collection, grouped filled confidence-band paths,
 grouped line paths, and two concrete legends.
 
@@ -58812,9 +59068,9 @@ The comparison baseline below is the older release used by the migration notes.
 
 | Identity | Value |
 | --- | --- |
-| Contract fingerprint | `sha256:966a40a9357bb43f758ece69cc944b0f6803de5ae63913119531aa7084ea216a` |
+| Contract fingerprint | `sha256:b90947192e57de6d79021f34f168cbb8adabdbc05cdf711aeca9c7268bb46f98` |
 | Example and dataset source | `f2cb783be3032051cb2d259862fdc3870525b6ca` |
-| Runtime source commit | `18dfd84b75c82ffa9d3291a5d749aacb010000e4` |
+| Runtime source commit | `current` |
 | Published comparison baseline | `v0.0.13` |
 | Declared actions here | 381 |
 | Declared actions in that release | 234 |

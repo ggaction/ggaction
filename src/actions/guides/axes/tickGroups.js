@@ -1,6 +1,7 @@
 import { assertAxisFrame, previewAxisFrame } from "./frame.js";
 import { selectCartesianAxis } from "../../../selectors/axes.js";
-import { resolveAxisTickEditConfig, withDeferredAxisLabelSync } from "./ticks.js";
+import { resolveAxisTickEditConfig } from "./ticks.js";
+import { withDeferredAxisLabelSync } from "../../../materialization/guides/axisLabelSync.js";
 import { resolveAxisLabelEditConfig } from "./labels.js";
 import { withGuideLayoutValidation } from "../../../materialization/guides/layout.js";
 import { action } from "../../../core/action.js";

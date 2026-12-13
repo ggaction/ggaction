@@ -56,6 +56,10 @@
   ],
   "inference": [
     {
+      "input": "layout",
+      "strategy": "documented-auto"
+    },
+    {
       "input": "target",
       "strategy": "explicit-current-unique-or-error"
     },
@@ -101,6 +105,11 @@
       "type": "false | { width: number; height: number; } | undefined"
     },
     {
+      "name": "layout",
+      "required": false,
+      "type": "\"auto\" | \"strict\" | undefined"
+    },
+    {
       "name": "plotBorder",
       "required": false,
       "type": "false | { color?: string | undefined; lineWidth?: number | undefined; underlay?: boolean | undefined; } | undefined"
@@ -112,7 +121,7 @@
     }
   ],
   "callPatterns": [
-    "createCanvas({ target?, width?, height?, background?, margin?, responsive?, plot?, plotBorder? })"
+    "createCanvas({ target?, width?, height?, background?, margin?, responsive?, plot?, layout? })"
   ],
   "snippet": "program.createCanvas({})",
   "errors": [],

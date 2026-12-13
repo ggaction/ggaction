@@ -4,8 +4,8 @@
   "sourceStatus": "checked-out-repository-documentation",
   "provenance": {
     "status": "development",
-    "contractId": "sha256:966a40a9357bb43f758ece69cc944b0f6803de5ae63913119531aa7084ea216a",
-    "sourceCommit": "18dfd84b75c82ffa9d3291a5d749aacb010000e4",
+    "contractId": "sha256:b90947192e57de6d79021f34f168cbb8adabdbc05cdf711aeca9c7268bb46f98",
+    "sourceCommit": null,
     "baseline": {
       "tag": "v0.0.13",
       "commit": "6115fdd286303fc77e60a92fa3baf634cb282b8c",
@@ -14,7 +14,7 @@
     "manifest": "doc-provenance.json"
   },
   "bundle": "llms-full.txt",
-  "sectionCount": 189,
+  "sectionCount": 190,
   "sections": [
     {
       "order": 1,
@@ -54,6 +54,24 @@
     },
     {
       "order": 3,
+      "title": "Editing a Chart",
+      "route": "/editing-charts/",
+      "source": "editing-charts.md",
+      "headings": [
+        "editing-a-chart",
+        "what-an-appended-call-can-rely-on",
+        "one-request-one-line",
+        "a-session-of-appended-requests",
+        "name-a-target-when-the-chart-has-several-marks",
+        "faceted-charts",
+        "layout-on-a-fixed-canvas",
+        "when-a-call-is-rejected"
+      ],
+      "bytes": 8362,
+      "sha256": "e5624358cb98241446d142a5cc7a0291cce2787b610a9792123c101c12809a98"
+    },
+    {
+      "order": 4,
       "title": "Local MCP for LLM Chart Authoring",
       "route": "/mcp/",
       "source": "mcp.md",
@@ -68,27 +86,28 @@
         "long-requests-and-execution-recovery",
         "related"
       ],
-      "bytes": 12058,
-      "sha256": "0b04a30b4ca309bae6cb34303b883d00dc98fae327d4ddcbb1f507f3636b7d61"
+      "bytes": 11986,
+      "sha256": "c14c078d0d79db1cb04ee38a587d53a79e71b64caa952352b8ea4e083bc94523"
     },
     {
-      "order": 4,
+      "order": 5,
       "title": "LLM Chart Authoring Contract",
       "route": "/llm-authoring/",
       "source": "llm-authoring.md",
       "headings": [
         "llm-chart-authoring-contract",
         "complete-program-bootstrap",
+        "editing-an-existing-program",
         "common-task-families",
         "renderer-selection",
         "terminal-limitations-and-open-decisions",
         "compact-knowledge-route"
       ],
-      "bytes": 5490,
-      "sha256": "9b8b24397a6542350852e0f8d3460bc94b5c2c235ec58ed75c86d6c64d50f5b7"
+      "bytes": 6633,
+      "sha256": "f543cf4515ea8aac99f9ceeddc80e1a2d60e9bfb9caaade43c5c33dc5544e9da"
     },
     {
-      "order": 5,
+      "order": 6,
       "title": "Tutorials",
       "route": "/tutorials/",
       "source": "tutorials/index.md",
@@ -99,7 +118,7 @@
       "sha256": "c0bd98c482fe777f0597c7ccd2a0b11fd905e5fd34a1ab813b3e7b8344c495a1"
     },
     {
-      "order": 6,
+      "order": 7,
       "title": "Scatterplot Tutorial",
       "route": "/tutorials/scatterplot/",
       "source": "tutorials/scatterplot.md",
@@ -116,7 +135,7 @@
       "sha256": "9e7d6614e35c6a88ca7dce79e83368915704dc1467daaa9fac8c81a816b3240e"
     },
     {
-      "order": 7,
+      "order": 8,
       "title": "Make a Chart Interactive",
       "route": "/tutorials/interactive-chart/",
       "source": "tutorials/interactive-chart.md",
@@ -135,7 +154,7 @@
       "sha256": "888d8a842ecc394da3aa441784183e8173a4096ddf0af6b12b7ce239be8f9996"
     },
     {
-      "order": 8,
+      "order": 9,
       "title": "Polar Point Tutorial",
       "route": "/tutorials/polar-points/",
       "source": "tutorials/polar-points.md",
@@ -151,7 +170,7 @@
       "sha256": "9d1184ad0ce47cbad4d128b05a2a5dbbda1a5c642132540e071fb7e1f0f4d0a5"
     },
     {
-      "order": 9,
+      "order": 10,
       "title": "Polar Line and Radar Tutorial",
       "route": "/tutorials/polar-lines/",
       "source": "tutorials/polar-lines.md",
@@ -166,7 +185,7 @@
       "sha256": "ec28eff4408b277ae642445fbd26ea3c42575352afb8bda649cee5e885dd3a06"
     },
     {
-      "order": 10,
+      "order": 11,
       "title": "Polar Arc Tutorial",
       "route": "/tutorials/polar-arcs/",
       "source": "tutorials/polar-arcs.md",
@@ -187,7 +206,7 @@
       "sha256": "b29585c13643caed33aa1118f992388ca383415d9c2d02cbd1c94e407084a312"
     },
     {
-      "order": 11,
+      "order": 12,
       "title": "Line Chart Tutorial",
       "route": "/tutorials/line-chart/",
       "source": "tutorials/line-chart.md",
@@ -204,7 +223,7 @@
       "sha256": "b9b1da9cc7ab2cec0704a426b1252c883b05e14242993fd14b0835a800d6a107"
     },
     {
-      "order": 12,
+      "order": 13,
       "title": "Histogram Tutorial",
       "route": "/tutorials/histogram/",
       "source": "tutorials/histogram.md",
@@ -219,7 +238,7 @@
       "sha256": "8aefee42605d49dba971d020b2f9496443a407e11b3c4c3e92a433d790ff223b"
     },
     {
-      "order": 13,
+      "order": 14,
       "title": "Bar Chart Tutorial",
       "route": "/tutorials/grouped-bar/",
       "source": "tutorials/grouped-bar.md",
@@ -236,7 +255,7 @@
       "sha256": "a7e763e70c4582f2dcafa6141a34f16478af56bf31b8636e8511386c43120a69"
     },
     {
-      "order": 14,
+      "order": 15,
       "title": "Regression Scatterplot Tutorial",
       "route": "/tutorials/regression-scatterplot/",
       "source": "tutorials/regression-scatterplot.md",
@@ -251,7 +270,7 @@
       "sha256": "e2cb22b416b2a7bd8b63a148ec8f682c5f19b2f330a2b2f797dedeeaaa1a4917"
     },
     {
-      "order": 15,
+      "order": 16,
       "title": "Area and Series Layout",
       "route": "/tutorials/area-layout/",
       "source": "tutorials/area-layout.md",
@@ -268,7 +287,7 @@
       "sha256": "22655b71226802e8be67fd58744c3ffbb647564b1333b937bf42e347b629c38d"
     },
     {
-      "order": 16,
+      "order": 17,
       "title": "Density Area Tutorial",
       "route": "/tutorials/density-area/",
       "source": "tutorials/density-area.md",
@@ -285,7 +304,7 @@
       "sha256": "78893749d3c16581f5e712493f8f489aa901d7d22c877726c094fc9a3455a27e"
     },
     {
-      "order": 17,
+      "order": 18,
       "title": "Horizon Chart Tutorial",
       "route": "/tutorials/horizon/",
       "source": "tutorials/horizon.md",
@@ -301,7 +320,7 @@
       "sha256": "67ac6f0d86530be3eb1720ebcd0cfc4c71b25496da06f5a47d5544965bbd56ff"
     },
     {
-      "order": 18,
+      "order": 19,
       "title": "Error Bar Tutorial",
       "route": "/tutorials/error-bar/",
       "source": "tutorials/error-bar.md",
@@ -317,7 +336,7 @@
       "sha256": "7906250484f936b206887bd573d8cb98ae19edc2fab27968a4299eb1c09c2624"
     },
     {
-      "order": 19,
+      "order": 20,
       "title": "Error Band Tutorial",
       "route": "/tutorials/error-band/",
       "source": "tutorials/error-band.md",
@@ -333,7 +352,7 @@
       "sha256": "e765c2ca7273514f38d9a4606904182efdaa9194c286bc97142c42aa660185af"
     },
     {
-      "order": 20,
+      "order": 21,
       "title": "Mark Selection Tutorial",
       "route": "/tutorials/mark-selection/",
       "source": "tutorials/mark-selection.md",
@@ -350,7 +369,7 @@
       "sha256": "e7de88f8a7feda5ea27410a74fdd4c8cf818f4a907006c3446257a628e2f81de"
     },
     {
-      "order": 21,
+      "order": 22,
       "title": "Dot, Lollipop, and Dumbbell Plots",
       "route": "/tutorials/endpoint-plots/",
       "source": "tutorials/endpoint-plots.md",
@@ -363,7 +382,7 @@
       "sha256": "b518f92ac14799c96f1d2242ec5d6ca01ca328c0048048932921d93c5f42b020"
     },
     {
-      "order": 22,
+      "order": 23,
       "title": "Empirical Cumulative Distribution Plots",
       "route": "/tutorials/ecdf/",
       "source": "tutorials/ecdf.md",
@@ -380,7 +399,7 @@
       "sha256": "d4310bc0888081b6beea0d3d3820bba8f97a44d410716562fc3ad77a1999438b"
     },
     {
-      "order": 23,
+      "order": 24,
       "title": "Chart Recipes",
       "route": "/recipes/",
       "source": "recipes/index.md",
@@ -391,7 +410,7 @@
       "sha256": "9fd5fcbfb12d8ae272126c5abb4521948b384aa5f3de42654e5b660655ea7552"
     },
     {
-      "order": 24,
+      "order": 25,
       "title": "Marginal Distribution Recipe",
       "route": "/recipes/marginal/",
       "source": "recipes/marginal.md",
@@ -406,7 +425,7 @@
       "sha256": "9a525c5eb2f686ce33fee610a8688312471209ef7ee8c1ea71488809bfb5cf6b"
     },
     {
-      "order": 25,
+      "order": 26,
       "title": "Bullet Comparison Recipe",
       "route": "/recipes/bullet/",
       "source": "recipes/bullet.md",
@@ -421,7 +440,7 @@
       "sha256": "a8d78331ebfcbf552e23f7250f330a0f52e6264c833b7d85cff329b1590252e5"
     },
     {
-      "order": 26,
+      "order": 27,
       "title": "Combo Chart Recipe",
       "route": "/recipes/combo/",
       "source": "recipes/combo.md",
@@ -436,7 +455,7 @@
       "sha256": "a2644a3eb8049c411614eb8aa886663eea5a8e6a9131a70723906799092e1e5e"
     },
     {
-      "order": 27,
+      "order": 28,
       "title": "Scatterplot Recipe",
       "route": "/recipes/scatterplot/",
       "source": "recipes/scatterplot.md",
@@ -451,7 +470,7 @@
       "sha256": "cdb0d0f94474a79a88cc709ffffbd6e549d5223e202ba8f73394fb6b1478a258"
     },
     {
-      "order": 28,
+      "order": 29,
       "title": "Line Chart Recipe",
       "route": "/recipes/line-chart/",
       "source": "recipes/line-chart.md",
@@ -466,7 +485,7 @@
       "sha256": "df00362abc576f88dd255dba8d9b071de12751e1a7101be42d94908015d1dc95"
     },
     {
-      "order": 29,
+      "order": 30,
       "title": "Histogram Recipe",
       "route": "/recipes/histogram/",
       "source": "recipes/histogram.md",
@@ -481,7 +500,7 @@
       "sha256": "d305075d2485cc42af747d3543f86a98101eeaa120f4337069f3db23fcd200b9"
     },
     {
-      "order": 30,
+      "order": 31,
       "title": "Bar Chart Recipe",
       "route": "/recipes/bar-chart/",
       "source": "recipes/bar-chart.md",
@@ -496,7 +515,7 @@
       "sha256": "058914f35859da4610875fe62d10f1d002bd9cfe8f437c0e20ed652e45a6ae42"
     },
     {
-      "order": 31,
+      "order": 32,
       "title": "Heatmap Recipe",
       "route": "/recipes/heatmap/",
       "source": "recipes/heatmap.md",
@@ -512,7 +531,7 @@
       "sha256": "c8662210612d886f84766cfb63173cca9a88bfd4868fcfc2e022a94b3a805ccb"
     },
     {
-      "order": 32,
+      "order": 33,
       "title": "Regression Scatterplot Recipe",
       "route": "/recipes/regression-scatterplot/",
       "source": "recipes/regression-scatterplot.md",
@@ -527,7 +546,7 @@
       "sha256": "e8a8cb60612aaca6b70fa5451387401db6b7e4e484ad8ea9fdc5650720022efe"
     },
     {
-      "order": 33,
+      "order": 34,
       "title": "Density Area Recipe",
       "route": "/recipes/density-area/",
       "source": "recipes/density-area.md",
@@ -542,7 +561,7 @@
       "sha256": "72e1092c7b18927d250297638da3dada3ad96ec421d5908def537586e7dae786"
     },
     {
-      "order": 34,
+      "order": 35,
       "title": "Horizon Chart Recipe",
       "route": "/recipes/horizon/",
       "source": "recipes/horizon.md",
@@ -557,7 +576,7 @@
       "sha256": "f837ab7c500fa1c2029edc53d71a8f7156b648593f66fc3b1898658ffd3956af"
     },
     {
-      "order": 35,
+      "order": 36,
       "title": "Error Bar Recipe",
       "route": "/recipes/error-bar/",
       "source": "recipes/error-bar.md",
@@ -572,7 +591,7 @@
       "sha256": "2a8c0890534fa78087c368c6435d4c92e932da2f1c37ad2a1e274d286cbdee51"
     },
     {
-      "order": 36,
+      "order": 37,
       "title": "Error Band Recipe",
       "route": "/recipes/error-band/",
       "source": "recipes/error-band.md",
@@ -587,7 +606,7 @@
       "sha256": "cecd86e884e33240cbd631e55cc58c1ecf3154e5136313821a87cd528191af54"
     },
     {
-      "order": 37,
+      "order": 38,
       "title": "Box Plot Recipe",
       "route": "/recipes/box-plot/",
       "source": "recipes/box-plot.md",
@@ -602,7 +621,7 @@
       "sha256": "5ac4596ed9c42efda5b6bfa6c4806433bfcbfb21bb49ac77dd5d4bd20dbe23c5"
     },
     {
-      "order": 38,
+      "order": 39,
       "title": "Violin Plot Recipe",
       "route": "/recipes/violin-plot/",
       "source": "recipes/violin-plot.md",
@@ -617,7 +636,7 @@
       "sha256": "2e6ecc58e9257f17260c57db1af22f0e8060b1d4a7df9e7227e4c999413a0d1a"
     },
     {
-      "order": 39,
+      "order": 40,
       "title": "Composition Recipe",
       "route": "/recipes/composition/",
       "source": "recipes/composition.md",
@@ -634,7 +653,7 @@
       "sha256": "95c6f182034488bde9b0cf8c55da853dddd244170ee52bfbb1d1b71b26199711"
     },
     {
-      "order": 40,
+      "order": 41,
       "title": "Facet Recipe",
       "route": "/recipes/facet/",
       "source": "recipes/facet.md",
@@ -649,7 +668,7 @@
       "sha256": "c0c598829cf2d9b9b9e3240b498237ad1297c0e55f2d53481736363f15774d33"
     },
     {
-      "order": 41,
+      "order": 42,
       "title": "Parallel Coordinates Recipe",
       "route": "/recipes/parallel-coordinates/",
       "source": "recipes/parallel-coordinates.md",
@@ -664,7 +683,7 @@
       "sha256": "89dc7ae226a580cd7ec8e2aa71331377e7949a82662d26b127f90a9d3ab38f87"
     },
     {
-      "order": 42,
+      "order": 43,
       "title": "Rose Chart Recipe",
       "route": "/recipes/rose-chart/",
       "source": "recipes/rose-chart.md",
@@ -679,7 +698,7 @@
       "sha256": "f4e8d9ee43401dfd25ee26da03b735a238982fcec84313c9b178406342aaf981"
     },
     {
-      "order": 43,
+      "order": 44,
       "title": "Gradient Plot Recipe",
       "route": "/recipes/gradient-plot/",
       "source": "recipes/gradient-plot.md",
@@ -694,7 +713,7 @@
       "sha256": "3796da12ecdf4b87301e9154ffd341ba9197f73bc824f1ed469ec28f43c28e8c"
     },
     {
-      "order": 44,
+      "order": 45,
       "title": "Annotation Recipe",
       "route": "/recipes/annotations/",
       "source": "recipes/annotations.md",
@@ -709,7 +728,7 @@
       "sha256": "76b2403c2f8009febb19dec45e0c99d5fb6adba3f4cbe1d956d5a112fc55d6ce"
     },
     {
-      "order": 45,
+      "order": 46,
       "title": "Path Ordering Recipe",
       "route": "/recipes/path-ordering/",
       "source": "recipes/path-ordering.md",
@@ -724,13 +743,13 @@
       "sha256": "ed5e07a01c629666651f24ede2f6d89ad159032347a62117f6bde981d0d0bf2f"
     },
     {
-      "order": 46,
+      "order": 47,
       "title": "Troubleshooting",
       "route": "/troubleshooting/",
       "source": "troubleshooting.md",
       "headings": [
         "troubleshooting",
-        "a-legend-needs-more-margin",
+        "a-guide-does-not-fit-the-margins",
         "a-target-cannot-be-inferred",
         "a-mark-is-not-ready-to-materialize",
         "a-scale-cannot-be-shared",
@@ -749,11 +768,11 @@
         "data-changes-do-not-move-the-marks",
         "inspect-the-program"
       ],
-      "bytes": 11126,
-      "sha256": "7166b670d43b360afaa4dbcd98cfee854832a6e6d09b5f90546b1c5ad31599f6"
+      "bytes": 11629,
+      "sha256": "52b434010f76a00e77d68d5d3a00e5cf32c277d1bfaa680685c6305c24d28a89"
     },
     {
-      "order": 47,
+      "order": 48,
       "title": "Chart Gallery",
       "route": "/gallery/",
       "source": "gallery.md",
@@ -765,7 +784,7 @@
       "sha256": "f75186a0f3682464a40fde7335bebdd048c38249d849de1331d84e1252d03974"
     },
     {
-      "order": 48,
+      "order": 49,
       "title": "All Chart Examples",
       "route": "/gallery/all/",
       "source": "gallery/all.md",
@@ -776,7 +795,7 @@
       "sha256": "000c1b536d3c3ad729623d6c61a4629b640342bcfdff288bf55d70e2dc956d6c"
     },
     {
-      "order": 49,
+      "order": 50,
       "title": "Chart API",
       "route": "/api/",
       "source": "api/index.md",
@@ -793,7 +812,7 @@
       "sha256": "269fe3eef6187e1104c8270ca8e648d33c8a525a5f68612cbd629b625c3611bd"
     },
     {
-      "order": 50,
+      "order": 51,
       "title": "Basic Charts",
       "route": "/api/basic-charts/",
       "source": "api/basic-charts.md",
@@ -817,7 +836,7 @@
       "sha256": "52c41e4ab697cbb4d9adf2da182751d8e84a43d2072666009997ed08298afd46"
     },
     {
-      "order": 51,
+      "order": 52,
       "title": "Parallel Coordinates",
       "route": "/api/parallel-coordinates/",
       "source": "api/parallel-coordinates.md",
@@ -837,7 +856,7 @@
       "sha256": "2ff3f7a7543c985646aa74da5ebed843f6c98f04009392ed1cb47070f80be068"
     },
     {
-      "order": 52,
+      "order": 53,
       "title": "Canvas",
       "route": "/api/canvas/",
       "source": "api/canvas.md",
@@ -856,7 +875,7 @@
       "sha256": "cea3f6df9db65193b4756dede0a1314a9470704ae365f0edaa3ed0c28566a158"
     },
     {
-      "order": 53,
+      "order": 54,
       "title": "Data",
       "route": "/api/data/",
       "source": "api/data.md",
@@ -871,7 +890,7 @@
       "sha256": "8d8f1984bae1a5615ff26ee3b72b0d3aad9c309c7e9c775dc19aece2f0f8a2d0"
     },
     {
-      "order": 54,
+      "order": 55,
       "title": "Source and Derived Data",
       "route": "/api/data/source-and-derived/",
       "source": "api/data/source-and-derived.md",
@@ -901,7 +920,7 @@
       "sha256": "334c0a395f63687692e14411974a35761c3f2ad02f138aed2632822120364490"
     },
     {
-      "order": 55,
+      "order": 56,
       "title": "Data Filtering",
       "route": "/api/data/filtering/",
       "source": "api/data/filtering.md",
@@ -918,7 +937,7 @@
       "sha256": "217d99a6af943c9919aed5d59ca014ced0849a60c8dbabb50c65d01f82a0ca69"
     },
     {
-      "order": 56,
+      "order": 57,
       "title": "Statistical Data Transforms",
       "route": "/api/data/statistical-transforms/",
       "source": "api/data/statistical-transforms.md",
@@ -934,7 +953,7 @@
       "sha256": "23e6757b64d7b24167e454c0bcaaed28649b6dd7cc947486f096679e609d0e40"
     },
     {
-      "order": 57,
+      "order": 58,
       "title": "Time-Unit Data Transforms",
       "route": "/api/data/time-units/",
       "source": "api/data/time-units.md",
@@ -949,7 +968,7 @@
       "sha256": "2e2b171dc46f25027c8b447d3c8fd873ff16bbeed0e6893eadbd4e2af9c1bee0"
     },
     {
-      "order": 58,
+      "order": 59,
       "title": "Window Data Transforms",
       "route": "/api/data/window/",
       "source": "api/data/window.md",
@@ -962,7 +981,7 @@
       "sha256": "5865330856d5c5e4976696b77d71dea8950b35e4d929a7392abbac563c0a0b50"
     },
     {
-      "order": 59,
+      "order": 60,
       "title": "Rectangular 2D Bins",
       "route": "/api/data/bin2d/",
       "source": "api/data/bin2d.md",
@@ -977,7 +996,7 @@
       "sha256": "f62031bf71a28caf24fbd92a10ac858c8cf2bb73eec62e05dbdaa86eb1c98369"
     },
     {
-      "order": 60,
+      "order": 61,
       "title": "Marks",
       "route": "/api/marks/",
       "source": "api/marks.md",
@@ -995,7 +1014,7 @@
       "sha256": "45ce8215a881d2132cc02ec145f183ec50b2a452268be31aa07ff835b42ac31d"
     },
     {
-      "order": 61,
+      "order": 62,
       "title": "Point Marks",
       "route": "/api/marks/point/",
       "source": "api/marks/point.md",
@@ -1014,7 +1033,7 @@
       "sha256": "3d216fc9bfaa00531e86ea12c4eeb655bc767629b5fb029d1dd11971aa7603ce"
     },
     {
-      "order": 62,
+      "order": 63,
       "title": "Line and Area Marks",
       "route": "/api/marks/line-area/",
       "source": "api/marks/line-area.md",
@@ -1038,7 +1057,7 @@
       "sha256": "80c9f43c6569c11214cdad06199be66aa60564168b515f3f32c43e8be0484e90"
     },
     {
-      "order": 63,
+      "order": 64,
       "title": "Bar Marks",
       "route": "/api/marks/bar/",
       "source": "api/marks/bar.md",
@@ -1054,7 +1073,7 @@
       "sha256": "02728921015c2890fc88fe50b8e9b74f32b835831f32c70b2c8af4cdedfb2c60"
     },
     {
-      "order": 64,
+      "order": 65,
       "title": "Rule Marks",
       "route": "/api/marks/rule/",
       "source": "api/marks/rule.md",
@@ -1069,7 +1088,7 @@
       "sha256": "c4792ae8d67561f0ead7586f044a07b129e7af252aea15f30ba45df9db21d21a"
     },
     {
-      "order": 65,
+      "order": 66,
       "title": "Text Marks",
       "route": "/api/marks/text/",
       "source": "api/marks/text.md",
@@ -1094,7 +1113,7 @@
       "sha256": "5063d1e95fb43e77291bcc04f332066802b33a63caf9e18049fe25642ef83209"
     },
     {
-      "order": 66,
+      "order": 67,
       "title": "Rect Marks",
       "route": "/api/marks/rect/",
       "source": "api/marks/rect.md",
@@ -1110,7 +1129,7 @@
       "sha256": "1e0da6a649136d513e40db0eb7e29602f51bda8cfea11a436fece9dc5b8a5718"
     },
     {
-      "order": 67,
+      "order": 68,
       "title": "Encodings",
       "route": "/api/encodings/",
       "source": "api/encodings.md",
@@ -1141,7 +1160,7 @@
       "sha256": "a653944b12f5681aada3832fe55e59fa719a7687f0e93d7cb13e3d6fa27d4678"
     },
     {
-      "order": 68,
+      "order": 69,
       "title": "Regression",
       "route": "/api/regression/",
       "source": "api/regression.md",
@@ -1158,7 +1177,7 @@
       "sha256": "ceb202b6b33dd4568bc278e9e260bb1dec2a59ba892716cf95e342018c2781d6"
     },
     {
-      "order": 69,
+      "order": 70,
       "title": "Error Bars",
       "route": "/api/error-bars/",
       "source": "api/error-bars.md",
@@ -1180,7 +1199,7 @@
       "sha256": "65894271949bfe96c6b7233c563439baf144d97ff5c8bdcb7cb1b108982712dc"
     },
     {
-      "order": 70,
+      "order": 71,
       "title": "Error Bands",
       "route": "/api/error-bands/",
       "source": "api/error-bands.md",
@@ -1195,7 +1214,7 @@
       "sha256": "f7457efb9b0cc6ae5d304a62880197c459b3a1c3de9820049252dc4d4e6fd812"
     },
     {
-      "order": 71,
+      "order": 72,
       "title": "Box Plots",
       "route": "/api/box-plots/",
       "source": "api/box-plots.md",
@@ -1213,7 +1232,7 @@
       "sha256": "458f8b6633539c47f1dc1b061c44cc980fb87a58012be3f0cbf22b610e0e0198"
     },
     {
-      "order": 72,
+      "order": 73,
       "title": "Gradient Plots",
       "route": "/api/gradient-plots/",
       "source": "api/gradient-plots.md",
@@ -1229,7 +1248,7 @@
       "sha256": "3e9031297cec86830a77b30b71417c2cec049660b0cde5511b36201bd678774f"
     },
     {
-      "order": 73,
+      "order": 74,
       "title": "Violin Plots",
       "route": "/api/violin-plots/",
       "source": "api/violin-plots.md",
@@ -1247,7 +1266,7 @@
       "sha256": "7d3bf82fbdd24f7bd9252853091211f84a8fa309571cf8aa46b0f84a6e33618a"
     },
     {
-      "order": 74,
+      "order": 75,
       "title": "Distribution Plots",
       "route": "/api/distribution-plots/",
       "source": "api/distribution-plots.md",
@@ -1262,7 +1281,7 @@
       "sha256": "54a9e578802d90018dbbfaa7db70a08f109ecfc0c9eecf731d62316343e4b724"
     },
     {
-      "order": 75,
+      "order": 76,
       "title": "Guides",
       "route": "/api/guides/",
       "source": "api/guides.md",
@@ -1279,7 +1298,7 @@
       "sha256": "abb1acf64a7df4384d677093e22941fb380c18ea2b9416879f0da8f8614d9f61"
     },
     {
-      "order": 76,
+      "order": 77,
       "title": "Titles",
       "route": "/api/titles/",
       "source": "api/titles.md",
@@ -1299,7 +1318,7 @@
       "sha256": "855f03a36ec1f429476827967f3ffc47d599962ec6d35c30134a97fccddec405"
     },
     {
-      "order": 77,
+      "order": 78,
       "title": "Rendering",
       "route": "/api/rendering/",
       "source": "api/rendering.md",
@@ -1333,7 +1352,7 @@
       "sha256": "7a14c9d1ebe8314e4fde4cfe252a95ec115f431d78d64925eeb39d5a4bc6df4a"
     },
     {
-      "order": 78,
+      "order": 79,
       "title": "Animate and Export Chart Frames",
       "route": "/api/animation/",
       "source": "api/animation.md",
@@ -1361,7 +1380,7 @@
       "sha256": "0c3de3eb5042e2af40a6e0b89101bdc293f379cd4feead6abf4d9cc740e95858"
     },
     {
-      "order": 79,
+      "order": 80,
       "title": "Live Charts",
       "route": "/api/live/",
       "source": "api/live.md",
@@ -1377,7 +1396,7 @@
       "sha256": "a8a821ab8200cb10bb85e36a6fed74e6a130ec98b9c99b8d3bc817cc88360f48"
     },
     {
-      "order": 80,
+      "order": 81,
       "title": "Interaction Sessions",
       "route": "/api/interaction/",
       "source": "api/interaction.md",
@@ -1421,7 +1440,7 @@
       "sha256": "b607e963a7fa9b9020809d827805eff6698c3b996fb650560f7a394b91f632c3"
     },
     {
-      "order": 81,
+      "order": 82,
       "title": "Inspect Overlapping Chart Items",
       "route": "/recipes/inspect-chart/",
       "source": "recipes/inspect-chart.md",
@@ -1435,7 +1454,7 @@
       "sha256": "339116da666b135e24513a6eaf49ccd1d7527b2266d3b4be90238d6767c72bb5"
     },
     {
-      "order": 82,
+      "order": 83,
       "title": "Program Composition",
       "route": "/api/composition/",
       "source": "api/composition.md",
@@ -1461,7 +1480,7 @@
       "sha256": "6e825e386550f0d02e7e533ad9d9be9ef2a2d209c32892eefc3b8d6b9967497d"
     },
     {
-      "order": 83,
+      "order": 84,
       "title": "Position Encodings",
       "route": "/api/position-encodings/",
       "source": "api/position-encodings.md",
@@ -1481,7 +1500,7 @@
       "sha256": "e98ef418038d6e32ecbf69a136ba99ae32b9b192d5a1667ec5dbc8c0dd545218"
     },
     {
-      "order": 84,
+      "order": 85,
       "title": "Quantitative Positions",
       "route": "/api/position/quantitative/",
       "source": "api/position/quantitative.md",
@@ -1496,7 +1515,7 @@
       "sha256": "26238a3e8b1dd996f95a5488c1f9bef2d467852cf4eafc5f19e4a6fa94d1b33e"
     },
     {
-      "order": 85,
+      "order": 86,
       "title": "Temporal Line Positions",
       "route": "/api/position/temporal/",
       "source": "api/position/temporal.md",
@@ -1513,7 +1532,7 @@
       "sha256": "a09cf25a501f867905de056a2dc02e0680d5dd32c968dbfa79def26cfc6686af"
     },
     {
-      "order": 86,
+      "order": 87,
       "title": "Ordinal Bar Positions",
       "route": "/api/position/ordinal-bars/",
       "source": "api/position/ordinal-bars.md",
@@ -1530,7 +1549,7 @@
       "sha256": "494c4c87e60b5956880d77452c7272908ea55731e0e7eb134e977e51e00be5fc"
     },
     {
-      "order": 87,
+      "order": 88,
       "title": "Category Ordering",
       "route": "/api/position/category-ordering/",
       "source": "api/position/category-ordering.md",
@@ -1545,7 +1564,7 @@
       "sha256": "39f351ea0718c7842fc7202b90f7bfb640461eaea27394405392b642bcbfa48c"
     },
     {
-      "order": 88,
+      "order": 89,
       "title": "Histogram Positions",
       "route": "/api/position/histogram/",
       "source": "api/position/histogram.md",
@@ -1562,7 +1581,7 @@
       "sha256": "3e5de96a00004ba34ca61838cc71b0447d341bda585627cf836bda974cf714c4"
     },
     {
-      "order": 89,
+      "order": 90,
       "title": "Ordinal Offsets",
       "route": "/api/position/offsets/",
       "source": "api/position/offsets.md",
@@ -1578,7 +1597,7 @@
       "sha256": "27209815977ef913beaf25a3686e3af4c8dbaa68e0de3261aa6c0c93cd9a8dfc"
     },
     {
-      "order": 90,
+      "order": 91,
       "title": "Series Encodings",
       "route": "/api/series-encodings/",
       "source": "api/series-encodings.md",
@@ -1595,7 +1614,7 @@
       "sha256": "a488a42a2140a06019cdc96a215835b28caeabb5e5390936b7155c355a4c70d7"
     },
     {
-      "order": 91,
+      "order": 92,
       "title": "Color Encoding",
       "route": "/api/series/color/",
       "source": "api/series/color.md",
@@ -1613,7 +1632,7 @@
       "sha256": "11e3745d57b83afc1294a4ac8fcba807623f9b24b8eeb3bc9f0b7c63a19d6e37"
     },
     {
-      "order": 92,
+      "order": 93,
       "title": "Stroke Dash Encoding",
       "route": "/api/series/stroke-dash/",
       "source": "api/series/stroke-dash.md",
@@ -1626,7 +1645,7 @@
       "sha256": "9a4f33874621c9438488570e81a20e1ff13ea3cdd65e907368e7a512e9db554a"
     },
     {
-      "order": 93,
+      "order": 94,
       "title": "Appearance Encodings",
       "route": "/api/appearance/",
       "source": "api/appearance.md",
@@ -1643,7 +1662,7 @@
       "sha256": "3ef7d54f79d3b4e16f53cc24068a42f287e2c79d54d95f07cb5703ac716e1d75"
     },
     {
-      "order": 94,
+      "order": 95,
       "title": "Selection and Highlighting",
       "route": "/api/appearance/selection-and-highlighting/",
       "source": "api/appearance/selection-and-highlighting.md",
@@ -1660,7 +1679,7 @@
       "sha256": "0688db47182ac9a3f968b508fea36f312c4c8f72f3b229416d7284ce7994ab78"
     },
     {
-      "order": 95,
+      "order": 96,
       "title": "Point Appearance",
       "route": "/api/appearance/point/",
       "source": "api/appearance/point.md",
@@ -1675,7 +1694,7 @@
       "sha256": "51fdf8924911931e956409959d933970b8957081a4cc98bd18f9b58bd74ac216"
     },
     {
-      "order": 96,
+      "order": 97,
       "title": "Mark Style",
       "route": "/api/appearance/mark-style/",
       "source": "api/appearance/mark-style.md",
@@ -1695,7 +1714,7 @@
       "sha256": "56c5899b29a47a0bf28698f63990ff1f1d1ecd50227962d0ddfc81bc46579fef"
     },
     {
-      "order": 97,
+      "order": 98,
       "title": "Scale Options",
       "route": "/api/scales/",
       "source": "api/scales.md",
@@ -1712,7 +1731,7 @@
       "sha256": "0fc9d9d6a3a430c78aa091739179a3cca382cf011916c466ee6d0ae0d883a965"
     },
     {
-      "order": 98,
+      "order": 99,
       "title": "Position Scales",
       "route": "/api/scales/position/",
       "source": "api/scales/position.md",
@@ -1729,7 +1748,7 @@
       "sha256": "bff833f3241d2c11c7d699bace1034b0b223ea89619551583b19ab389c102e3b"
     },
     {
-      "order": 99,
+      "order": 100,
       "title": "Ordinal and Dash Scales",
       "route": "/api/scales/ordinal-and-dash/",
       "source": "api/scales/ordinal-and-dash.md",
@@ -1744,7 +1763,7 @@
       "sha256": "6f49142872125d9f9527df2bff235e9f5608e0c3fcb04255e95d329352a32330"
     },
     {
-      "order": 100,
+      "order": 101,
       "title": "Continuous Color Scales",
       "route": "/api/scales/continuous-color/",
       "source": "api/scales/continuous-color.md",
@@ -1761,7 +1780,7 @@
       "sha256": "3248600c7f8f24ef5b33f699dbbbba7a42162fb85055f35b765bf03ff3733f46"
     },
     {
-      "order": 101,
+      "order": 102,
       "title": "Discretized Color Scales",
       "route": "/api/scales/discretized-color/",
       "source": "api/scales/discretized-color.md",
@@ -1775,7 +1794,7 @@
       "sha256": "f30395daece10f23d6d5ab656ecc18e43d080655c4e25b39f77576ab6c833378"
     },
     {
-      "order": 102,
+      "order": 103,
       "title": "Missing Scale Values",
       "route": "/api/scales/missing-values/",
       "source": "api/scales/missing-values.md",
@@ -1788,7 +1807,7 @@
       "sha256": "838487cfe1f3b7f17e76dc8f693fe2edefa541d4967851c574c91d00a0c75388"
     },
     {
-      "order": 103,
+      "order": 104,
       "title": "Coordinates",
       "route": "/api/coordinates/",
       "source": "api/coordinates.md",
@@ -1805,7 +1824,7 @@
       "sha256": "28141418367322d06cada0eaa06784bffee628028b034c84f10681471583b335"
     },
     {
-      "order": 104,
+      "order": 105,
       "title": "Axes",
       "route": "/api/axes/",
       "source": "api/axes.md",
@@ -1834,7 +1853,7 @@
       "sha256": "986e8555d285a629c6504db6e4d408672d6f02de0d07845c04bf61571a1648b3"
     },
     {
-      "order": 105,
+      "order": 106,
       "title": "Grids",
       "route": "/api/grids/",
       "source": "api/grids.md",
@@ -1851,7 +1870,7 @@
       "sha256": "cc5ddf48eea8c5692fb2d3e134ff5d0920f11b151a23ed553be8c9b09b3d788c"
     },
     {
-      "order": 106,
+      "order": 107,
       "title": "Legends",
       "route": "/api/legends/",
       "source": "api/legends.md",
@@ -1872,7 +1891,7 @@
       "sha256": "7ea144de1809f08297fe26b5d3c2fce76cbe7e0049302217c2d83e2b16dc2366"
     },
     {
-      "order": 107,
+      "order": 108,
       "title": "Categorical and Size Legends",
       "route": "/api/legends/categorical/",
       "source": "api/legends/categorical.md",
@@ -1893,7 +1912,7 @@
       "sha256": "f36d3f81abbe723b31131011e09b275f5d2f21fe33b1fb35496956898b4547e3"
     },
     {
-      "order": 108,
+      "order": 109,
       "title": "Continuous Legends",
       "route": "/api/legends/continuous/",
       "source": "api/legends/continuous.md",
@@ -1909,7 +1928,7 @@
       "sha256": "f51c56c481c5eb643a708b4ffa7548b221a24def471c46ce00e2f8654a6e4f64"
     },
     {
-      "order": 109,
+      "order": 110,
       "title": "Composite Legend Symbols",
       "route": "/api/legends/composite/",
       "source": "api/legends/composite.md",
@@ -1925,7 +1944,7 @@
       "sha256": "a89b214766974b9397a128a44fa0304745901726934fc8e9639cfd9327127bb5"
     },
     {
-      "order": 110,
+      "order": 111,
       "title": "Editing Legends",
       "route": "/api/legends/editing/",
       "source": "api/legends/editing.md",
@@ -1948,7 +1967,7 @@
       "sha256": "16154664ebbb99e7102347030d2de188465aafb85454d640bc9830df05515fce"
     },
     {
-      "order": 111,
+      "order": 112,
       "title": "ChartProgram and Immutability",
       "route": "/concepts/chart-program/",
       "source": "concepts/chart-program.md",
@@ -1961,7 +1980,7 @@
       "sha256": "baa7c2312d3332339f3316eea738979666096bd69891f4a8d246cb49195f20f7"
     },
     {
-      "order": 112,
+      "order": 113,
       "title": "Semantic and Graphical State",
       "route": "/concepts/semantic-and-graphics/",
       "source": "concepts/semantic-and-graphics.md",
@@ -1975,7 +1994,7 @@
       "sha256": "5407656af98f02d6628199d84cbf1dbf7fa3ba7fb92855f257646d66270b312c"
     },
     {
-      "order": 113,
+      "order": 114,
       "title": "Actions and Trace Trees",
       "route": "/concepts/actions-and-trace/",
       "source": "concepts/actions-and-trace.md",
@@ -1987,7 +2006,7 @@
       "sha256": "f14cc0727c543ad48bf093bf4207eebd79738e253ed67d4c62bc422560240ec4"
     },
     {
-      "order": 114,
+      "order": 115,
       "title": "Accessibility",
       "route": "/accessibility/",
       "source": "accessibility.md",
@@ -2004,7 +2023,7 @@
       "sha256": "8134e05573a629ef643445651a675a4d23aee51397ffe7f1936ee239f7cd8503"
     },
     {
-      "order": 115,
+      "order": 116,
       "title": "Runtime and Browser Compatibility",
       "route": "/compatibility/",
       "source": "compatibility.md",
@@ -2020,7 +2039,7 @@
       "sha256": "713e86e50077e08e6a2a4ceb297bd0bf2f28f10b85da5e5ea18316879fae6c4a"
     },
     {
-      "order": 116,
+      "order": 117,
       "title": "Responsive Charts",
       "route": "/responsive-charts/",
       "source": "responsive-charts.md",
@@ -2035,7 +2054,7 @@
       "sha256": "68663ac221f6fdab7ec0b1517c559ed9da947df2c0a15f997e858531b4730f75"
     },
     {
-      "order": 117,
+      "order": 118,
       "title": "Performance and Large Charts",
       "route": "/performance/",
       "source": "performance.md",
@@ -2056,7 +2075,7 @@
       "sha256": "082775a129791963032e883d1791c95583297316a673e791a48e486a91357d53"
     },
     {
-      "order": 118,
+      "order": 119,
       "title": "Data Updates and Live Refresh",
       "route": "/data-updates/",
       "source": "data-updates.md",
@@ -2078,7 +2097,7 @@
       "sha256": "14ca47f6fcc7baa658790988167142a7545dd24f617f70dd82b6f1781f6a7260"
     },
     {
-      "order": 119,
+      "order": 120,
       "title": "Program Inspection",
       "route": "/inspection/",
       "source": "inspection.md",
@@ -2095,11 +2114,11 @@
         "responsive-layout-decisions",
         "related"
       ],
-      "bytes": 9115,
-      "sha256": "284c92b715a8caa2472edce8ee50f32f0a1a38c4aa2f070308a736e4fe99a626"
+      "bytes": 9878,
+      "sha256": "42d75f3b39d5523bfb0d7c5a82e290d744fddd3445585063b5df276ad8165558"
     },
     {
-      "order": 120,
+      "order": 121,
       "title": "Errors and Recovery",
       "route": "/errors-and-recovery/",
       "source": "errors-and-recovery.md",
@@ -2112,11 +2131,11 @@
         "diagnosis-order",
         "related"
       ],
-      "bytes": 5807,
-      "sha256": "8cc3254e03c06e91544edc2a7f22fc256f711ce2002508a5eb17cdfa87fd82f5"
+      "bytes": 6450,
+      "sha256": "2f0c3baf2a53f21c39916c0b4b41e5d527bab862a7fd291c55113fac5f23d1e7"
     },
     {
-      "order": 121,
+      "order": 122,
       "title": "Versioning and Documentation Provenance",
       "route": "/versioning/",
       "source": "versioning.md",
@@ -2131,7 +2150,7 @@
       "sha256": "ad0559a7eea17134ca9d2651c1ff776c32cffe75824f2dc7a434db4d59a213c4"
     },
     {
-      "order": 122,
+      "order": 123,
       "title": "Fonts and Text Rendering",
       "route": "/fonts/",
       "source": "fonts.md",
@@ -2147,7 +2166,7 @@
       "sha256": "00fed241fd0b53ca865cf47de8d4bed3b01f194f7a4270c2d1bf164fdad41f73"
     },
     {
-      "order": 123,
+      "order": 124,
       "title": "TypeScript",
       "route": "/typescript/",
       "source": "typescript.md",
@@ -2164,7 +2183,7 @@
       "sha256": "eed74899ec08c0a9a051ed27b66015627bb798c3cbee0c1b123511c36905d7ef"
     },
     {
-      "order": 124,
+      "order": 125,
       "title": "Advanced Axis Components",
       "route": "/advanced/axis-components/",
       "source": "advanced/axis-components.md",
@@ -2181,7 +2200,7 @@
       "sha256": "0e3f9bde9519cf574d28088f4bf08e14fd6f46e4579f8a6f219cbb978cc1d495"
     },
     {
-      "order": 125,
+      "order": 126,
       "title": "Supported Features",
       "route": "/supported-features/",
       "source": "supported-features.md",
@@ -2203,7 +2222,7 @@
       "sha256": "0da4c59904447293114d93283970db6a62121d28beb3f01c1bf8d885f1fe48de"
     },
     {
-      "order": 126,
+      "order": 127,
       "title": "Complete Action Reference",
       "route": "/reference/actions/",
       "source": "reference/actions.md",
@@ -2215,7 +2234,7 @@
       "sha256": "1c13477b7456220887ac1483533a3c576629af21f02fd254ac0dbc420df358a3"
     },
     {
-      "order": 127,
+      "order": 128,
       "title": "Charts, Data, and Composition Actions",
       "route": "/reference/actions/charts-data/",
       "source": "reference/actions/charts-data.md",
@@ -2369,11 +2388,11 @@
         "removemarkvisibility",
         "related"
       ],
-      "bytes": 277038,
-      "sha256": "e40ba99450de66e7ea78eee886d10f374761c5ffecd2eb79f06bfb09e7f046ce"
+      "bytes": 277196,
+      "sha256": "1c6033a96165ff02cceb228a159d4e902f06b3d374d41b327d92f4a64ab0a27c"
     },
     {
-      "order": 128,
+      "order": 129,
       "title": "Mark Actions",
       "route": "/reference/actions/marks/",
       "source": "reference/actions/marks.md",
@@ -2452,7 +2471,7 @@
       "sha256": "b9be4ec58d597e54605d2cdd29d84bce7c12758f3cae4f7d86b0a4fdb41c8aa3"
     },
     {
-      "order": 129,
+      "order": 130,
       "title": "Encoding Actions",
       "route": "/reference/actions/encodings/",
       "source": "reference/actions/encodings.md",
@@ -2500,11 +2519,11 @@
         "encodechannels",
         "related"
       ],
-      "bytes": 84563,
-      "sha256": "1cf424a5ea9e7bf5c6f86c38f6de8d75c4e1a28a7d9aa88f0e8125b92a625ca4"
+      "bytes": 84628,
+      "sha256": "8058486689a4e0f03912d7a3ae9d0ad7d16f733ca04caf68e6478d675e365742"
     },
     {
-      "order": 130,
+      "order": 131,
       "title": "Statistical Layer Actions",
       "route": "/reference/actions/statistics/",
       "source": "reference/actions/statistics.md",
@@ -2566,7 +2585,7 @@
       "sha256": "4b6368c3ef0384a9c0ab74790e6d6ce9b91ac4a861d3cfbf3ceaa5216b19fd0b"
     },
     {
-      "order": 131,
+      "order": 132,
       "title": "Guide, Axis, Grid, and Title Actions",
       "route": "/reference/actions/guides/",
       "source": "reference/actions/guides.md",
@@ -2664,7 +2683,7 @@
       "sha256": "8f1abe9793aed6f4e043ae6b1a0f00d8bdcccccae200a4b827aa971cb8bc24dd"
     },
     {
-      "order": 132,
+      "order": 133,
       "title": "Advanced Chart Actions",
       "route": "/reference/actions/advanced/",
       "source": "reference/actions/advanced.md",
@@ -2691,7 +2710,7 @@
       "sha256": "2309cdaf3e7680b72a99f5b103e84d6478fe1e22a176456f88847c073035eafe"
     },
     {
-      "order": 133,
+      "order": 134,
       "title": "Extension Actions",
       "route": "/reference/actions/extension/",
       "source": "reference/actions/extension.md",
@@ -2707,7 +2726,7 @@
       "sha256": "2a8e066d78d49b2726f4f0fa5c753fe87e3ded3fb1046dc88cd50deda172aa0b"
     },
     {
-      "order": 134,
+      "order": 135,
       "title": "Program and Rendering Functions",
       "route": "/reference/runtime/",
       "source": "reference/runtime.md",
@@ -2733,11 +2752,11 @@
         "rendering-functions",
         "internal-trace-operations"
       ],
-      "bytes": 106296,
-      "sha256": "d8b330765faf6d2b3c6ae7efb54c6e512fc066c3098df84921534768d0c835ef"
+      "bytes": 106844,
+      "sha256": "1f721f07103cb20517ea8ab11a5a7203789623a2bbedea1c1fdb31a3f08b1a99"
     },
     {
-      "order": 135,
+      "order": 136,
       "title": "Exact TypeScript Contract",
       "route": "/reference/types/",
       "source": "reference/types.md",
@@ -3678,11 +3697,11 @@
         "type-zerosupportingpositionscaletype",
         "related"
       ],
-      "bytes": 520224,
-      "sha256": "4480102d38bc72a209e197f2cd7d3e672c9a14d6bff413817f38e2a421e94b99"
+      "bytes": 520627,
+      "sha256": "a1c8cabf6c4e9fca7f3b7d16698fc22ff904664c3254f0eb2c61d7c39f3e24b4"
     },
     {
-      "order": 136,
+      "order": 137,
       "title": "Action Authoring",
       "route": "/extension/action-authoring/",
       "source": "extension/action-authoring.md",
@@ -3699,7 +3718,7 @@
       "sha256": "16bb172cdc1f8b7cda2a9cfd6e2d178bb5fa1e042f1ceb1c4e2f43f74bd8974e"
     },
     {
-      "order": 137,
+      "order": 138,
       "title": "Primitive API",
       "route": "/extension/primitives/",
       "source": "extension/primitives.md",
@@ -3717,11 +3736,11 @@
         "store-fully-materialized-circles-in-columns",
         "store-fully-materialized-paths-in-columns"
       ],
-      "bytes": 26367,
-      "sha256": "fb2ba5621ca93d48e10793edbae3c944d3e11b568df495debec0788ecd535c19"
+      "bytes": 26295,
+      "sha256": "a7d3808413adff1353facf1a5cb1f44cea92e95e45c6044f6ff254932e4a28e0"
     },
     {
-      "order": 138,
+      "order": 139,
       "title": "Summaries, Bins, and Data Shaping",
       "route": "/api/data/summaries-and-shaping/",
       "source": "api/data/summaries-and-shaping.md",
@@ -3740,7 +3759,7 @@
       "sha256": "7cdaf610811168dc80273de6295dc07587b6a9bed190c553f8c44af0023e8ce0"
     },
     {
-      "order": 139,
+      "order": 140,
       "title": "Expressions and Normalization",
       "route": "/api/data/expressions-and-normalization/",
       "source": "api/data/expressions-and-normalization.md",
@@ -3755,7 +3774,7 @@
       "sha256": "7530948c860d6268f5294d88e4fe494137ed2b2d07b62385625a62ec008f30db"
     },
     {
-      "order": 140,
+      "order": 141,
       "title": "Missing Keys and Values",
       "route": "/api/data/missing-data/",
       "source": "api/data/missing-data.md",
@@ -3769,7 +3788,7 @@
       "sha256": "8ba308ec208e32f43c19fc28a4743483b24c08a1992a301be7d27462f430a221"
     },
     {
-      "order": 141,
+      "order": 142,
       "title": "Data Revisions and Removal",
       "route": "/api/data/revisions-and-removal/",
       "source": "api/data/revisions-and-removal.md",
@@ -3784,7 +3803,7 @@
       "sha256": "fbe765095559c7ec4aaa2ae9d46a5fa34c013412044747e921ef599aabd18f01"
     },
     {
-      "order": 142,
+      "order": 143,
       "title": "Facets and Field Repetition",
       "route": "/api/composition/facets/",
       "source": "api/composition/facets.md",
@@ -3805,7 +3824,7 @@
       "sha256": "efc1598e3fc0210c6fb4a9cb52d4431ca10b0b9285a9898621520fac07c38add"
     },
     {
-      "order": 143,
+      "order": 144,
       "title": "Editing Compositions",
       "route": "/api/composition/editing/",
       "source": "api/composition/editing.md",
@@ -3824,7 +3843,7 @@
       "sha256": "00727a8a747a790ddd48a953c4792f7e075361c353f3742e618d0c50b4c3943f"
     },
     {
-      "order": 144,
+      "order": 145,
       "title": "Attached Mark Labels",
       "route": "/api/marks/labels/",
       "source": "api/marks/labels.md",
@@ -3840,7 +3859,7 @@
       "sha256": "96a7b201be0bd480ee1f8dabe8ed64a8b63299cc8e2b510885ff32242d5ed697"
     },
     {
-      "order": 145,
+      "order": 146,
       "title": "Label Collision Layout",
       "route": "/api/marks/label-layout/",
       "source": "api/marks/label-layout.md",
@@ -3853,7 +3872,7 @@
       "sha256": "5b9ef2b67dde2823e8e31827910a51deece833fbb78f60e4697ca859c1ff8321"
     },
     {
-      "order": 146,
+      "order": 147,
       "title": "Repair missing observations",
       "route": "/recipes/repair-missing-observations/",
       "source": "recipes/repair-missing-observations.md",
@@ -3869,7 +3888,7 @@
       "sha256": "9d9ca710eb7a74eb041df979746bc1b3c63e3877c9ff45d8e693b603a5cdd179"
     },
     {
-      "order": 147,
+      "order": 148,
       "title": "Compare weighted distributions",
       "route": "/recipes/compare-weighted-distributions/",
       "source": "recipes/compare-weighted-distributions.md",
@@ -3885,7 +3904,7 @@
       "sha256": "8b003f7b6ac4ce40698a50ae40a0a2a3666c3ec6b285273052752ec2b2156a4c"
     },
     {
-      "order": 148,
+      "order": 149,
       "title": "Switch encoding modes atomically",
       "route": "/recipes/switch-encoding-modes/",
       "source": "recipes/switch-encoding-modes.md",
@@ -3901,7 +3920,7 @@
       "sha256": "9909b5fe4b65db3d6747cc5ebef812d545b01201e7a71c15f1a17bf264617a07"
     },
     {
-      "order": 149,
+      "order": 150,
       "title": "Edit scales and refresh guides",
       "route": "/recipes/edit-scales-and-guides/",
       "source": "recipes/edit-scales-and-guides.md",
@@ -3917,7 +3936,7 @@
       "sha256": "719e85d738b859ac5ef9dc35c9e6ef60394e314f011a3e9596a797773a379692"
     },
     {
-      "order": 150,
+      "order": 151,
       "title": "Select and place final-item labels",
       "route": "/recipes/edit-selected-labels/",
       "source": "recipes/edit-selected-labels.md",
@@ -3933,7 +3952,7 @@
       "sha256": "c3e51858d14911a7ac9dff3579e87effb99a557974f4d45d8beb63918b852a12"
     },
     {
-      "order": 151,
+      "order": 152,
       "title": "Apply, override, and remove a theme",
       "route": "/recipes/apply-custom-theme/",
       "source": "recipes/apply-custom-theme.md",
@@ -3949,7 +3968,7 @@
       "sha256": "7751b0e263ee42ea1be6ce2254de39c296ab906b74f898186ac13aad241efe91"
     },
     {
-      "order": 152,
+      "order": 153,
       "title": "Revise facet source and shared guides",
       "route": "/recipes/edit-facet-source/",
       "source": "recipes/edit-facet-source.md",
@@ -3965,7 +3984,7 @@
       "sha256": "87808d865fc89857733e821e75ee03cd2a866b9f845a896f30b85a7cbf5cd053"
     },
     {
-      "order": 153,
+      "order": 154,
       "title": "Remove resources in dependency order",
       "route": "/recipes/remove-dependent-resources/",
       "source": "recipes/remove-dependent-resources.md",
@@ -3981,7 +4000,7 @@
       "sha256": "2bb5773926dd1fc43661b1111f1082f580478acbc5bdfb886428e996dc5282f8"
     },
     {
-      "order": 154,
+      "order": 155,
       "title": "Choose the Right Authoring Level",
       "route": "/tutorials/hierarchical-authoring/",
       "source": "tutorials/hierarchical-authoring.md",
@@ -3999,7 +4018,7 @@
       "sha256": "6051064606ddaf184073d026fc633e8d401a584ed28390bd82838b0cd6f50136"
     },
     {
-      "order": 155,
+      "order": 156,
       "title": "Authoring Conventions",
       "route": "/concepts/authoring-conventions/",
       "source": "concepts/authoring-conventions.md",
@@ -4014,7 +4033,7 @@
       "sha256": "ebbadf100f44602ab0e02594e1e5861df5e9af6d6ce7893d0dfd508ff9a6a998"
     },
     {
-      "order": 156,
+      "order": 157,
       "title": "Data Grain and Statistical Policies",
       "route": "/api/data/policies/",
       "source": "api/data/policies.md",
@@ -4029,7 +4048,7 @@
       "sha256": "3094e94a970a4245f1de6102aea49e28c4f1e89214d3ddad38bdc79b0305eb73"
     },
     {
-      "order": 157,
+      "order": 158,
       "title": "Choose a Chart",
       "route": "/api/chart-picker/",
       "source": "api/chart-picker.md",
@@ -4050,7 +4069,7 @@
       "sha256": "9042701c664d7d8bfe5fb8cb76c51bb4be26cceb3308961fdf5274035687eb57"
     },
     {
-      "order": 158,
+      "order": 159,
       "title": "Documentation Version",
       "route": "/version/",
       "source": "version.md",
@@ -4061,11 +4080,11 @@
         "migration-from-v0026",
         "migration-from-v0013"
       ],
-      "bytes": 5623,
-      "sha256": "08fb55097327db2645998e262e276e9b0470b55ddccafbb0cf4b5c27e946864a"
+      "bytes": 5590,
+      "sha256": "d644ef0b094ac99d36cad553208b01faf1eb228c91d5189941c0b3993b608688"
     },
     {
-      "order": 159,
+      "order": 160,
       "title": "Complete Axes and Labels",
       "route": "/api/axes/complete/",
       "source": "api/axes/complete.md",
@@ -4083,7 +4102,7 @@
       "sha256": "6df55ae9372231178efe4444d61bd9ff8bba9963919cdcf61927228deca44568"
     },
     {
-      "order": 160,
+      "order": 161,
       "title": "Image Assets Tutorial",
       "route": "/tutorials/image-assets/",
       "source": "tutorials/image-assets.md",
@@ -4098,7 +4117,7 @@
       "sha256": "b44bc809f45265e568e7d1cb04e4fa9c0f2d628c3c47d0f1cb9196daee78b56d"
     },
     {
-      "order": 161,
+      "order": 162,
       "title": "Prepared Fonts Tutorial",
       "route": "/tutorials/font-assets/",
       "source": "tutorials/font-assets.md",
@@ -4112,7 +4131,7 @@
       "sha256": "8e796dce9a05e7eb17929b03473698a2ea4dd888942828dd4ea5d212343ea982"
     },
     {
-      "order": 162,
+      "order": 163,
       "title": "Hierarchy Resources and Plots",
       "route": "/api/hierarchy/",
       "source": "api/hierarchy.md",
@@ -4138,7 +4157,7 @@
       "sha256": "4ceee464bece0eaabf10fae2207de77ad27cc5d7bbb1570e4d6cb09dde9ccc5d"
     },
     {
-      "order": 163,
+      "order": 164,
       "title": "Hierarchy Tutorial",
       "route": "/tutorials/hierarchy/",
       "source": "tutorials/hierarchy.md",
@@ -4154,7 +4173,7 @@
       "sha256": "09ca9b4c78dacfd0428cd83c467057e0c40f51cff6f756a8f08a39b2b2112368"
     },
     {
-      "order": 164,
+      "order": 165,
       "title": "Graph Plots",
       "route": "/api/graphs/",
       "source": "api/graphs.md",
@@ -4176,7 +4195,7 @@
       "sha256": "d2ccc66b6c701522e531cc36e39ce382a233dbc6ab72e1117d5c9c951f884c6f"
     },
     {
-      "order": 165,
+      "order": 166,
       "title": "Graph Tutorial",
       "route": "/tutorials/graphs/",
       "source": "tutorials/graphs.md",
@@ -4190,7 +4209,7 @@
       "sha256": "ff1108c0d5d17078b21ae319ce27c98f5cc35935a9510f4c3ad93b2414f8eb96"
     },
     {
-      "order": 166,
+      "order": 167,
       "title": "Edge Routes",
       "route": "/api/edge-routes/",
       "source": "api/edge-routes.md",
@@ -4208,7 +4227,7 @@
       "sha256": "6c4685374eb85476cf916e4d105c93e4e0bc4905bce119387f725fab40981c71"
     },
     {
-      "order": 167,
+      "order": 168,
       "title": "Edge Route Tutorial",
       "route": "/tutorials/edge-routes/",
       "source": "tutorials/edge-routes.md",
@@ -4220,7 +4239,7 @@
       "sha256": "3d6db7872f440c7784836db095dfcfa3b1308a552fd9ee7131f5bcbe2e274139"
     },
     {
-      "order": 168,
+      "order": 169,
       "title": "Partition Plots",
       "route": "/api/partition/",
       "source": "api/partition.md",
@@ -4236,7 +4255,7 @@
       "sha256": "a3e739926d886cf75325d30a54bd5bf2fe4fee7a126e0a1ed9df5cea90b6d3e1"
     },
     {
-      "order": 169,
+      "order": 170,
       "title": "Partition Tutorial",
       "route": "/tutorials/partition/",
       "source": "tutorials/partition.md",
@@ -4251,7 +4270,7 @@
       "sha256": "5e19dce3b72ff1b26740005b408d1cd9ce31899ac6bbf17f5c449cb2501620ee"
     },
     {
-      "order": 170,
+      "order": 171,
       "title": "Flow Data and Sankey Layouts",
       "route": "/api/flows/",
       "source": "api/flows.md",
@@ -4272,7 +4291,7 @@
       "sha256": "3ad94849a9ca1b47d0bf069dd30d45d9d5c159cfb7626ff1b67d3c234cfb33fd"
     },
     {
-      "order": 171,
+      "order": 172,
       "title": "Draw Conserved Flows",
       "route": "/tutorials/flows/",
       "source": "tutorials/flows.md",
@@ -4285,7 +4304,7 @@
       "sha256": "929c398e0b7ad1bcaddebd3ea0a118815776bcb7c8ab1a30902d303d53a0ce27"
     },
     {
-      "order": 172,
+      "order": 173,
       "title": "Geometry and Projections",
       "route": "/api/geometry/",
       "source": "api/geometry.md",
@@ -4327,7 +4346,7 @@
       "sha256": "cafe70165229c9e0a87edec6c059f9435fae88a4830d799dc8894848a475cfae"
     },
     {
-      "order": 173,
+      "order": 174,
       "title": "Contours and Two-Dimensional Density",
       "route": "/api/contours/",
       "source": "api/contours.md",
@@ -4344,7 +4363,7 @@
       "sha256": "8c6ab93846e24196c27bf3bc9b9234092953a1ac15253b54b86e68344a92ab1e"
     },
     {
-      "order": 174,
+      "order": 175,
       "title": "Draw Levels, Bands and Density",
       "route": "/tutorials/contours/",
       "source": "tutorials/contours.md",
@@ -4357,7 +4376,7 @@
       "sha256": "4a73917e4830f0772f642e8e305801e1294b4b02f80d8be6cb281d309ea49fd9"
     },
     {
-      "order": 175,
+      "order": 176,
       "title": "Fit Labels Inside a Fixed Canvas",
       "route": "/tutorials/responsive-guides/",
       "source": "tutorials/responsive-guides.md",
@@ -4368,7 +4387,7 @@
       "sha256": "76c233951ea51ed88f84ceee25a367b3aac67b3c5d365b39382a4a042c313e30"
     },
     {
-      "order": 176,
+      "order": 177,
       "title": "Calendar Plots",
       "route": "/api/calendar/",
       "source": "api/calendar.md",
@@ -4384,7 +4403,7 @@
       "sha256": "6281b277d63418e729ad922c2d1abd39f8ba1f76f57cb8250467a39e6251562c"
     },
     {
-      "order": 177,
+      "order": 178,
       "title": "Place Observations on a Calendar",
       "route": "/tutorials/calendar/",
       "source": "tutorials/calendar.md",
@@ -4397,7 +4416,7 @@
       "sha256": "66791356db4c956066a94598386259034e4e0d388ab6636729e5866daaeb89fb"
     },
     {
-      "order": 178,
+      "order": 179,
       "title": "Arrange Nested Panels with Shared Guides",
       "route": "/tutorials/nested-responsive/",
       "source": "tutorials/nested-responsive.md",
@@ -4408,7 +4427,7 @@
       "sha256": "53cf3406a5604c7756f555dfd04b8af33812f97bd017b3b69b66588dd6889981"
     },
     {
-      "order": 179,
+      "order": 180,
       "title": "Draw Geometry on a Map",
       "route": "/tutorials/geographic-marks/",
       "source": "tutorials/geographic-marks.md",
@@ -4427,7 +4446,7 @@
       "sha256": "2e002dd2c89b937a6ff1693f68834bc6f0f3350d0367302fc278e0c309495540"
     },
     {
-      "order": 180,
+      "order": 181,
       "title": "Pyramid Plots",
       "route": "/api/pyramid/",
       "source": "api/pyramid.md",
@@ -4440,7 +4459,7 @@
       "sha256": "cd3f252c0d1d0a21c920096353bb8816bd6e60159013ab05a9a1ee875f25a740"
     },
     {
-      "order": 181,
+      "order": 182,
       "title": "Compare Ordered Stages",
       "route": "/tutorials/pyramid/",
       "source": "tutorials/pyramid.md",
@@ -4452,7 +4471,7 @@
       "sha256": "390f67fe98af119df38192700e46032fe552e82c762a8a23f82270534941baae"
     },
     {
-      "order": 182,
+      "order": 183,
       "title": "OHLC Plots",
       "route": "/api/ohlc/",
       "source": "api/ohlc.md",
@@ -4466,7 +4485,7 @@
       "sha256": "131858fedd9f1e4c929ebd8f48d2d12a1b1b1eff161911ac8b4fb03bd1b5498d"
     },
     {
-      "order": 183,
+      "order": 184,
       "title": "Show open, high, low and close",
       "route": "/tutorials/ohlc/",
       "source": "tutorials/ohlc.md",
@@ -4479,7 +4498,7 @@
       "sha256": "c274fe0e91ee07c2551ce93017e50c014242dd5bacc8c929f86e28d06e839e58"
     },
     {
-      "order": 184,
+      "order": 185,
       "title": "Waterfall Plots",
       "route": "/api/waterfall/",
       "source": "api/waterfall.md",
@@ -4493,7 +4512,7 @@
       "sha256": "5b3860476d0ec4d2361cb1cdcfa5e68fdb9c0d639164656740205a67acc46ec0"
     },
     {
-      "order": 185,
+      "order": 186,
       "title": "Show Contributions and Totals",
       "route": "/tutorials/waterfall/",
       "source": "tutorials/waterfall.md",
@@ -4506,7 +4525,7 @@
       "sha256": "06b60a21a12145b0fa262476f51eadba2b8b254775edd8290fcccd1ce89e049c"
     },
     {
-      "order": 186,
+      "order": 187,
       "title": "Trail Plots",
       "route": "/api/trail/",
       "source": "api/trail.md",
@@ -4520,7 +4539,7 @@
       "sha256": "1bd05fd84b41b8815e0ae78cc5384cb0d4ff96979abbaf8b04cfa37ac048d340"
     },
     {
-      "order": 187,
+      "order": 188,
       "title": "Show Width Along a Series",
       "route": "/tutorials/trail/",
       "source": "tutorials/trail.md",
@@ -4533,7 +4552,7 @@
       "sha256": "6eadf8ec0510005f2585e46f58233975cbdbcb040e581ecdfe7f2bc51e46945d"
     },
     {
-      "order": 188,
+      "order": 189,
       "title": "Table Plots",
       "route": "/api/table/",
       "source": "api/table.md",
@@ -4547,7 +4566,7 @@
       "sha256": "4b7ad2967986bc4163022d4ee5dbe97ac5b9f8b65fbae3aeebb3f1c214c327bc"
     },
     {
-      "order": 189,
+      "order": 190,
       "title": "Combine Values and Small Charts in a Table",
       "route": "/tutorials/table/",
       "source": "tutorials/table.md",

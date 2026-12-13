@@ -2,10 +2,10 @@ import { cloneAndFreeze } from "../core/immutable.js";
 import { canonicalJSON } from "../core/contentDigest.js";
 import { ownArray, ownRecord } from "../core/ownData.js";
 import { validateGeneratedItemLimit, validateKeys, validatePositiveFinite, validateNonEmptyString } from "../core/validation.js";
+import { RESPONSIVE_ITERATIONS } from "../core/vocabulary.js";
 
 export const MINIMUM_PLOT_SIZE = Object.freeze({ width: 160, height: 120 });
-// The measured solve is bounded; a stored result must come from within it.
-export const RESPONSIVE_ITERATIONS = 8;
+export { RESPONSIVE_ITERATIONS };
 // An adopted layout may release each authored margin down to this much when
 // the guides and the minimum plot cannot share the Canvas otherwise.
 export const RELEASED_MARGIN = 8;

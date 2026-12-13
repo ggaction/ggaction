@@ -1,5 +1,5 @@
 import { valuesFromTickConfig, assertGuideValuesInDomain } from "../../../materialization/guides/tickValues.js";
-import { withDeferredAxisLabelSync } from "./ticks.js";
+import { withDeferredAxisLabelSync } from "../../../materialization/guides/axisLabelSync.js";
 import { assertAxisFrame, previewAxisFrame } from "./frame.js";
 import { normalizeResponsiveLabels } from "../../../grammar/responsiveLabels.js";
 import { resolveAxisLabelCandidates } from "../../../materialization/axisLabelCandidates.js";

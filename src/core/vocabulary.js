@@ -213,6 +213,9 @@ export const FACET_SCALE_RESOLUTIONS = Object.freeze([
   "independent"
 ]);
 
+// The measured layout solve is bounded; a stored result must come from within it.
+export const RESPONSIVE_ITERATIONS = 8;
+
 export const FACET_TOP_LANE_MODES = Object.freeze(["stacked", "shared"]);
 export const DEFAULT_FACET_TOP_LANE = "stacked";
 

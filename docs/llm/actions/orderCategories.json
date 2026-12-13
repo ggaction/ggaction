@@ -62,8 +62,8 @@
     },
     {
       "name": "channel",
-      "required": true,
-      "type": "\"theta\" | \"x\" | \"y\""
+      "required": false,
+      "type": "\"theta\" | \"x\" | \"y\" | undefined"
     },
     {
       "name": "values",
@@ -82,7 +82,7 @@
     }
   ],
   "callPatterns": [
-    "orderCategories({ channel, target?, values?, by?, direction? })"
+    "orderCategories({ target?, channel?, values?, by?, direction? })"
   ],
   "snippet": "program.orderCategories({ channel: \"x\", by: \"category\" })",
   "errors": [],

@@ -2,7 +2,7 @@ import { cloneAndFreeze } from "../core/immutable.js";
 import { ownArray, ownRecord } from "../core/ownData.js";
 import { validateGeneratedItemLimit, validateNonEmptyString, validatePositiveFinite,
   validateKeys } from "../core/validation.js";
-import { RESPONSIVE_ITERATIONS } from "../grammar/responsiveCanvas.js";
+import { RESPONSIVE_ITERATIONS } from "../core/vocabulary.js";
 
 export { RESPONSIVE_ITERATIONS };
 export const RESPONSIVE_TOLERANCE = 0.1;

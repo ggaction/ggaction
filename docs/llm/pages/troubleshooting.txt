@@ -2,36 +2,43 @@
 
 ggaction reports an error when stored state does not determine one safe action.
 It does not silently select the first mark, scale, dataset, or coordinate. Use
-the cases below to make the missing decision explicit.
+the cases below to make the missing decision explicit. To change a chart you
+already have, start with [Editing a Chart](../../editing-charts/).
 
-## A legend needs more margin
+## A guide does not fit the margins
 
-Right-side legends use the default position and require available right margin:
+On a Canvas with a fixed `width` and `height`, a guide that does not fit the
+margins takes the room it needs from the plot: a legend moved to another side,
+a longer title, or larger axis labels keep the outer size and stay inside it.
+Nothing needs to be reserved first:
 
 ```javascript
-const resized = program.editCanvas({
+program.editLegend({ position: "bottom" });
+```
+
+To give the plot a fixed size instead and let the Canvas grow around it, use
+`createCanvas({ plot: { width, height } })`. To keep exact margins and receive
+an error when a guide does not fit them, use `layout: "strict"`:
+
+```javascript
+const exact = chart().createCanvas({
   width: 720,
   height: 460,
+  layout: "strict",
   margin: { top: 40, right: 140, bottom: 70, left: 80 }
 });
 ```
 
-Use the returned `resized` program for subsequent calls. If guide creation failed, retry it on this branch. For initial construction, set the same margin in `createCanvas`.
-
-For a horizontal legend, request bottom placement and reserve bottom margin:
-
-```javascript
-program.createGuides({
-  legend: { position: "bottom" }
-});
-```
-
-The library fails instead of overlapping the plot or clipping labels.
+A Canvas too small for its guides and a readable plot is rejected in every
+mode. The error details name the size that would fit; see
+[Errors and Recovery](../../errors-and-recovery/).
 
 ## A target cannot be inferred
 
-If the action cannot resolve a compatible current mark or one unique eligible
-mark, pass the intended mark's ID:
+A call without `target` edits the chart's mark. Labels, annotations, and
+reference lines added to that mark do not change this. When a chart layers
+several different marks, the call uses the mark made last, and asks for a
+target when that does not decide it:
 
 ```javascript
 program.encodeColor({
@@ -40,10 +47,10 @@ program.encodeColor({
 });
 ```
 
-Several marks may coexist while the current mark still makes an omitted target
-unambiguous. Explicit IDs are useful when you intend to address another owner.
-Check the corresponding `data`, `scale.id`, or `coordinate` selector contract:
+The error lists the eligible mark IDs in its `candidates` detail. Check the
+corresponding `data`, `scale.id`, or `coordinate` selector contract as well:
 inference is action-specific, and some actions always require an explicit ID.
+See [Editing a Chart](../../editing-charts/) for the calls that need no target.
 
 ## A mark is not ready to materialize
 

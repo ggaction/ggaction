@@ -1,4 +1,4 @@
 export type CategoryOrderSummary = {
   field: string;
-  aggregate: "sum" | "mean" | "min" | "max";
+  aggregate: "sum" | "mean" | "median" | "min" | "max";
 };

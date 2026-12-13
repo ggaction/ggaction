@@ -1099,13 +1099,15 @@
     {
       "name": "editXAxisTicks",
       "wraps": [
-        "editGraphics"
+        "editGraphics",
+        "editXAxisLabels"
       ]
     },
     {
       "name": "editYAxisTicks",
       "wraps": [
-        "editGraphics"
+        "editGraphics",
+        "editYAxisLabels"
       ]
     },
     {
