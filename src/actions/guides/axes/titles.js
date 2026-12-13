@@ -15,7 +15,7 @@ import { withGuideLayoutValidation } from "../../../materialization/guides/layou
 import { hasAdoptedLayout } from "../../../materialization/guides/adoptedLayout.js";
 import { wrapText } from "../../../layout/text.js";
 import { action } from "../../../core/action.js";
-import { duplicateGuide } from "../singular.js";
+import { duplicateGuide, guideBinding } from "../singular.js";
 import { validateUserId } from "../../../core/identifiers.js";
 import {
   validateKeys,
@@ -333,7 +333,7 @@ function makeCreate(channel) {
     const scale = validateUserId(requestedScale ?? channel, "Scale id");
     const guideScale = this.semanticSpec.guides.axis?.[axisId]?.scale;
     if (guideScale && guideScale !== scale) throw new Error(`${operation.create} conflicts with the existing axis scale.`);
-    if (this.graphicSpec.objects[graphic]) throw duplicateGuide(`${operation.create} requires a missing axis title.`, operation.edit);
+    if (this.graphicSpec.objects[graphic]) throw duplicateGuide(`${operation.create} requires a missing axis title.`, operation.edit, guideBinding(this, "axis", axisId, "title"));
     const inferredText = !Object.hasOwn(args, "text");
     const text = validateText(
       requestedText ?? inferAxisTitleText(this, channel, scale)

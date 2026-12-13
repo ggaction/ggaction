@@ -1,4 +1,5 @@
 import { assertLegendBoundsInsideCanvas, resolveContinuousBounds, resolveLegendBackgroundFromBounds, formatContinuousValues } from "../../../materialization/guides/legendLayout.js";
+import { duplicateGuide, guideBinding } from "../singular.js";
 import {validateLegendClip} from "../../../grammar/legendClip.js";
 import { APPEARANCE_MARK_TYPES } from "../../../core/vocabulary.js";
 import { intrinsicLegendConfig } from "../../../materialization/legendGroups.js";
@@ -140,6 +141,10 @@ export const createStrokeWidthLegend = /* @__PURE__ */ action(
   },
   function (args = {}) {
     const config = resolveStrokeWidthLegendConfig(this, args);
+    if (this.guideConfigs.legend?.strokeWidth?.target === config.target) {
+      throw duplicateGuide("createStrokeWidthLegend requires a missing stroke-width legend.", "editLegend",
+        guideBinding(this, "legend", "strokeWidth"));
+    }
     return createStrokeWidthLegendFromConfig(this, config);
   }
 );

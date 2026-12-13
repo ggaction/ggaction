@@ -11951,6 +11951,7 @@
         "editSemantic",
         "createScale",
         "layoutSeries",
+        "createGuides",
         "removeEncoding",
         "editGeoPointMark"
       ],
@@ -34431,6 +34432,11 @@
           "type": "EndpointValueChannel"
         },
         {
+          "name": "color",
+          "required": false,
+          "type": "EndpointSeriesChannel | undefined"
+        },
+        {
           "name": "point",
           "required": false,
           "type": "(StrokeStyleDetails & { maxItems?: number | undefined; clip?: boolean | undefined; radius?: number | undefined; shape?: PointShape | undefined; fill?: string | undefined; opacity?: number | undefined; stroke?: FilledMarkStroke | undefined; strokeWidth?: number | undefined; }) | undefined"
@@ -34578,6 +34584,11 @@
           "name": "value",
           "required": true,
           "type": "EndpointValueChannel"
+        },
+        {
+          "name": "color",
+          "required": false,
+          "type": "EndpointSeriesChannel | undefined"
         },
         {
           "name": "baseline",
@@ -34933,6 +34944,11 @@
           "name": "value",
           "required": false,
           "type": "EndpointValueChannel | undefined"
+        },
+        {
+          "name": "color",
+          "required": false,
+          "type": "false | EndpointSeriesChannel | undefined"
         },
         {
           "name": "baseline",

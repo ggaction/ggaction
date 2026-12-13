@@ -2849,12 +2849,13 @@ Related types: [`DatasetTransform`](../../../reference/types/#type-datasettransf
 ```typescript
 export interface CreateDotPlotOptions extends EndpointPlotBaseOptions {
   value: EndpointValueChannel;
+  color?: EndpointSeriesChannel;
   point?: CreateScatterPlotOptions["point"];
   labels?: false | EndpointLabelOptions;
 }
 ```
 
-Related types: [`EndpointPlotBaseOptions`](../../../reference/types/#type-endpointplotbaseoptions) · [`EndpointValueChannel`](../../../reference/types/#type-endpointvaluechannel) · [`CreateScatterPlotOptions`](../../../reference/types/#type-createscatterplotoptions) · [`EndpointLabelOptions`](../../../reference/types/#type-endpointlabeloptions).
+Related types: [`EndpointPlotBaseOptions`](../../../reference/types/#type-endpointplotbaseoptions) · [`EndpointValueChannel`](../../../reference/types/#type-endpointvaluechannel) · [`EndpointSeriesChannel`](../../../reference/types/#type-endpointserieschannel) · [`CreateScatterPlotOptions`](../../../reference/types/#type-createscatterplotoptions) · [`EndpointLabelOptions`](../../../reference/types/#type-endpointlabeloptions).
 
 ### `CreateDumbbellPlotOptions` {#type-createdumbbellplotoptions}
 
@@ -3159,6 +3160,7 @@ Related types: [`LinePlotCommonOptions`](../../../reference/types/#type-lineplot
 ```typescript
 export interface CreateLollipopPlotOptions extends EndpointPlotBaseOptions {
   value: EndpointValueChannel;
+  color?: EndpointSeriesChannel;
   baseline?: number;
   point?: CreateScatterPlotOptions["point"];
   stem?: RuleStyleOptions & { clip?: boolean };
@@ -3166,7 +3168,7 @@ export interface CreateLollipopPlotOptions extends EndpointPlotBaseOptions {
 }
 ```
 
-Related types: [`EndpointPlotBaseOptions`](../../../reference/types/#type-endpointplotbaseoptions) · [`EndpointValueChannel`](../../../reference/types/#type-endpointvaluechannel) · [`CreateScatterPlotOptions`](../../../reference/types/#type-createscatterplotoptions) · [`RuleStyleOptions`](../../../reference/types/#type-rulestyleoptions) · [`EndpointLabelOptions`](../../../reference/types/#type-endpointlabeloptions).
+Related types: [`EndpointPlotBaseOptions`](../../../reference/types/#type-endpointplotbaseoptions) · [`EndpointValueChannel`](../../../reference/types/#type-endpointvaluechannel) · [`EndpointSeriesChannel`](../../../reference/types/#type-endpointserieschannel) · [`CreateScatterPlotOptions`](../../../reference/types/#type-createscatterplotoptions) · [`RuleStyleOptions`](../../../reference/types/#type-rulestyleoptions) · [`EndpointLabelOptions`](../../../reference/types/#type-endpointlabeloptions).
 
 ### `CreateMarkLabelsOptions` {#type-createmarklabelsoptions}
 
@@ -5495,11 +5497,12 @@ export type EditEndpointPlotOptions = { target?: string } & Partial<Pick<
   "data" | "coordinate" | "category" | "start" | "end" | "orientation" | "summary" | "missing"
 >> & {
   value?: EndpointValueChannel;
+  color?: EndpointSeriesChannel | false;
   baseline?: number;
 };
 ```
 
-Related types: [`CreateDumbbellPlotOptions`](../../../reference/types/#type-createdumbbellplotoptions) · [`EndpointValueChannel`](../../../reference/types/#type-endpointvaluechannel).
+Related types: [`CreateDumbbellPlotOptions`](../../../reference/types/#type-createdumbbellplotoptions) · [`EndpointValueChannel`](../../../reference/types/#type-endpointvaluechannel) · [`EndpointSeriesChannel`](../../../reference/types/#type-endpointserieschannel).
 
 ### `EditErrorBandBoundaryOptions` {#type-editerrorbandboundaryoptions}
 
@@ -6858,6 +6861,7 @@ export type EndpointLabelOptions = Omit<
   | { field?: string; value?: never }
   | { field?: never; value: unknown }
 );
+/** A field that separates each category's summary into one mark per value, coloured by it. */
 ```
 
 Related types: [`TextMarkOptions`](../../../reference/types/#type-textmarkoptions) · [`TextFormat`](../../../reference/types/#type-textformat) · [`LabelLayoutOptions`](../../../reference/types/#type-labellayoutoptions).
@@ -6888,6 +6892,20 @@ Related types: [`EndpointCategoryChannel`](../../../reference/types/#type-endpoi
 ```typescript
 export type EndpointPlotSummary = false | "mean" | "median" | "sum" | "min" | "max";
 ```
+
+### `EndpointSeriesChannel` {#type-endpointserieschannel}
+
+ Expand EndpointSeriesChannel
+
+```typescript
+export type EndpointSeriesChannel = string | {
+  field: string;
+  fieldType?: "nominal" | "ordinal";
+  scale?: CategoricalColorScaleOptions;
+};
+```
+
+Related types: [`CategoricalColorScaleOptions`](../../../reference/types/#type-categoricalcolorscaleoptions).
 
 ### `EndpointValueChannel` {#type-endpointvaluechannel}
 

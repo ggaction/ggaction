@@ -4,7 +4,7 @@
 
 Package metadata version: 0.0.29.
 
-Contract: sha256:ddcef321bfbd0a11f0e7ebe7ba01a2ac5a4e2a9643c3b438073f94841b17f189. Status: development. Runtime source: uncommitted. Release baseline: v0.0.13.
+Contract: sha256:dab8ee8d4f8cf99aff2c78c1bd0123fd20f0a258f4aac6ca1321ec8d5ab3c7b8. Status: development. Runtime source: uncommitted. Release baseline: v0.0.13.
 
 Source status: generated from the checked-out repository documentation. A branch may contain unreleased changes; verify the installed package version and types before generating code.
 
@@ -477,6 +477,32 @@ Name the view the call edits:
 dashboard.editTitle({ target: { childPath: ["left"] }, text: "Revenue" });
 ```
 
+## Field encodings on a finished plot
+
+`encodeColor({ field })`, `encodeShape`, `encodeSize`, `encodeOpacity`,
+`encodeStroke` and `encodeStrokeDash` appended to a plot draw what the plot's
+create action draws when it is given that option:
+
+```javascript
+// The same chart, built two ways.
+program.createBarPlot({ x: "region", y: { field: "sales", aggregate: "sum" }, color: "channel" });
+program.createBarPlot({ x: "region", y: { field: "sales", aggregate: "sum" } })
+  .encodeColor({ field: "channel" });
+```
+
+- **The legend follows.** The first field encoding a legend can explain brings
+ that legend, and so does a later one while the plot's legends are shown. A
+ plot created with `guides: false` or `legend: false` keeps none, and a legend
+ you removed is not made again.
+- **Summarized plots are split.** A dot, lollipop, density, ECDF or violin plot
+ draws one mark for many rows, so its marks do not carry the other columns.
+ Coloring one by another column of its data redraws the plot with that column
+ as its series: one point per region becomes one point per region and channel.
+ `createDotPlot` and `createLollipopPlot` take the same request as `color`.
+- **A kind without a series says so.** A box or gradient plot is refused with
+ `reason: "no-series"`; a column that exists nowhere is refused with
+ `reason: "field-unavailable"` and the columns there are.
+
 ## Layout on a fixed Canvas
 
 `createCanvas({ width, height })` keeps the outer size you give. When a guide
@@ -502,18 +528,26 @@ choose the next call without reading earlier code:
 import { getErrorDetails } from "ggaction/diagnostics";
 
 try {
-  program.createTitle({ text: "Sales" });
+  program.createLegend();
 } catch (error) {
   const details = getErrorDetails(error);
-  // On a chart that already has a title:
-  // { code: "action-failed", reason: "duplicate-resource", use: "editTitle", action: "createTitle", ... }
-  if (details?.use === "editTitle") program = program.editTitle({ text: "Sales" });
+  // On a chart whose marks have no color field:
+  // { code: "action-failed", reason: "missing-resource", resource: "legend", action: "createLegend", ... }
+  if (details?.reason === "missing-resource") program = program.encodeColor({ field: "segment" });
 }
 ```
 
+A `create*` call for a guide the chart already has is not rejected: it revises
+that guide with what the call says, and changes nothing when it says nothing
+new. `createTitle({ text })` on a titled chart is `editTitle({ text })`, and
+`createAxes()` or `createLegend()` on a complete chart return it unchanged.
+
 | `reason` | Meaning | Next call |
 | --- | --- | --- |
-| `duplicate-resource` | A strict `create*` found the guide already there | The action in `use`, usually the matching `edit*` |
+| `duplicate-resource` | A `create*` named another scale or mark than the guide that is there follows | The action in `use`, usually the matching `edit*` |
+| `field-unavailable` | The field is a column of no data the mark can read | One of the columns in `candidates` |
+| `no-series` | A box or gradient plot was asked to split its marks by another field | A kind that has a series: `switchMark({ to: "violin" })`, or color by the plot's own category |
+| `split-unavailable` | The plot cannot be split by that field; the message carries why | A field the kind can split by, or another kind |
 | `missing-resource` | Nothing to edit and nothing it could be made from | Add what the message names, such as a color field for a legend |
 | `mark-type` | The named target is another kind of mark | A call for that mark type, or `encodeColor({ value })` |
 | `encoded-property` | A constant conflicts with a field encoding | The action in `use` (`encodeColor` or `encodeStroke` with `value`) |
@@ -22315,14 +22349,14 @@ changes nothing either way:
 
 ```javascript
 const check = describeAction(program, {
-  action: "createTitle",
-  options: { text: "Sales" },
+  action: "editXAxisTicks",
+  options: { count: 3 },
   execute: true
 });
-// On a chart that already has a title:
+// On a chart whose x axis shows categories:
 // check.applicability === "incompatible"
 // check.checks.find(item => item.name === "execution").findings[0]
-//   -> { reason: "duplicate-resource", use: "editTitle", message: "... Use editTitle to change it." }
+//   -> { reason: "discrete-axis", message: "... pass values to choose which, or set count on the y axis." }
 ```
 
 A passing run reports the `execution` check as `passed`; a failing one carries
@@ -22456,8 +22490,8 @@ Optional fields are `action`, `operation`, `reason`, `use`, `optionPath`, `resou
 `limit`, `actual`, `ownerId`, `expected`, and `dependencies`. `action` is the action you called and `operation` identifies the innermost wrapped action that
 observed the error (or an explicitly named renderer); they differ when a chart-level action fails inside one of its steps.
 `reason` narrows the code (`duplicate-resource`, `missing-resource`, `mark-type`, `encoded-property`, `discrete-axis`,
-`selection-grain`, `composition`, `facet-header-space`, `guide-space`, `outside-domain`, `channel`), and `use` names the action to call instead when the library knows it: a strict
-`createTitle` on a chart that already has a title reports `use: "editTitle"`. `optionPath` identifies
+`selection-grain`, `composition`, `facet-header-space`, `guide-space`, `outside-domain`, `channel`, `field-unavailable`, `no-series`, `split-unavailable`), and `use` names the action to call instead when the library knows it: a
+`createHorizontalGrid` that names another scale than the grid already follows reports `use: "editHorizontalGrid"`. `optionPath` identifies
 the supplied key or the validator's named quantity. `candidates` lists resource
 IDs. `ownerId` identifies a failed dependency owner; `dependencies` lists its
 blocking resources. `expected` is a string or number describing the required
@@ -26332,6 +26366,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `value` | Required | `EndpointValueChannel` |
+| `color` | Optional / branch-dependent | `EndpointSeriesChannel \| undefined` |
 | `point` | Optional / branch-dependent | `(StrokeStyleDetails & { maxItems?: number \| undefined; clip?: boolean \| undefined; radius?: number \| undefined; shape?: PointShape \| undefined; fill?: string \| undefined; opacity?: number \| undefined; stroke?: FilledMarkStroke \| undefined; strokeWidth?: number \| undefined; }) \| undefined` |
 | `labels` | Optional / branch-dependent | `false \| EndpointLabelOptions \| undefined` |
 | `missing` | Optional / branch-dependent | `"error" \| "skip" \| undefined` |
@@ -26372,6 +26407,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `value` | Required | `EndpointValueChannel` |
+| `color` | Optional / branch-dependent | `EndpointSeriesChannel \| undefined` |
 | `baseline` | Optional / branch-dependent | `number \| undefined` |
 | `point` | Optional / branch-dependent | `(StrokeStyleDetails & { maxItems?: number \| undefined; clip?: boolean \| undefined; radius?: number \| undefined; shape?: PointShape \| undefined; fill?: string \| undefined; opacity?: number \| undefined; stroke?: FilledMarkStroke \| undefined; strokeWidth?: number \| undefined; }) \| undefined` |
 | `stem` | Optional / branch-dependent | `(RuleStyleOptions & { clip?: boolean \| undefined; }) \| undefined` |
@@ -26469,6 +26505,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `start` | Optional / branch-dependent | `EndpointValueChannel \| undefined` |
 | `end` | Optional / branch-dependent | `EndpointValueChannel \| undefined` |
 | `value` | Optional / branch-dependent | `EndpointValueChannel \| undefined` |
+| `color` | Optional / branch-dependent | `false \| EndpointSeriesChannel \| undefined` |
 | `baseline` | Optional / branch-dependent | `number \| undefined` |
 
 The following call patterns are abbreviated examples; the declaration above owns the complete option set.
@@ -39359,6 +39396,7 @@ export type {
   CreateECDFPlotOptions,
   EditECDFPlotOptions,
   EndpointCategoryChannel,
+  EndpointSeriesChannel,
   EndpointValueChannel,
   EndpointPlotSummary,
   EndpointLabelOptions,
@@ -44085,12 +44123,13 @@ Related types: [`DatasetTransform`](./reference/types/#type-datasettransform).
 ```typescript
 export interface CreateDotPlotOptions extends EndpointPlotBaseOptions {
   value: EndpointValueChannel;
+  color?: EndpointSeriesChannel;
   point?: CreateScatterPlotOptions["point"];
   labels?: false | EndpointLabelOptions;
 }
 ```
 
-Related types: [`EndpointPlotBaseOptions`](./reference/types/#type-endpointplotbaseoptions) · [`EndpointValueChannel`](./reference/types/#type-endpointvaluechannel) · [`CreateScatterPlotOptions`](./reference/types/#type-createscatterplotoptions) · [`EndpointLabelOptions`](./reference/types/#type-endpointlabeloptions).
+Related types: [`EndpointPlotBaseOptions`](./reference/types/#type-endpointplotbaseoptions) · [`EndpointValueChannel`](./reference/types/#type-endpointvaluechannel) · [`EndpointSeriesChannel`](./reference/types/#type-endpointserieschannel) · [`CreateScatterPlotOptions`](./reference/types/#type-createscatterplotoptions) · [`EndpointLabelOptions`](./reference/types/#type-endpointlabeloptions).
 
 ### `CreateDumbbellPlotOptions` {#type-createdumbbellplotoptions}
 
@@ -44395,6 +44434,7 @@ Related types: [`LinePlotCommonOptions`](./reference/types/#type-lineplotcommono
 ```typescript
 export interface CreateLollipopPlotOptions extends EndpointPlotBaseOptions {
   value: EndpointValueChannel;
+  color?: EndpointSeriesChannel;
   baseline?: number;
   point?: CreateScatterPlotOptions["point"];
   stem?: RuleStyleOptions & { clip?: boolean };
@@ -44402,7 +44442,7 @@ export interface CreateLollipopPlotOptions extends EndpointPlotBaseOptions {
 }
 ```
 
-Related types: [`EndpointPlotBaseOptions`](./reference/types/#type-endpointplotbaseoptions) · [`EndpointValueChannel`](./reference/types/#type-endpointvaluechannel) · [`CreateScatterPlotOptions`](./reference/types/#type-createscatterplotoptions) · [`RuleStyleOptions`](./reference/types/#type-rulestyleoptions) · [`EndpointLabelOptions`](./reference/types/#type-endpointlabeloptions).
+Related types: [`EndpointPlotBaseOptions`](./reference/types/#type-endpointplotbaseoptions) · [`EndpointValueChannel`](./reference/types/#type-endpointvaluechannel) · [`EndpointSeriesChannel`](./reference/types/#type-endpointserieschannel) · [`CreateScatterPlotOptions`](./reference/types/#type-createscatterplotoptions) · [`RuleStyleOptions`](./reference/types/#type-rulestyleoptions) · [`EndpointLabelOptions`](./reference/types/#type-endpointlabeloptions).
 
 ### `CreateMarkLabelsOptions` {#type-createmarklabelsoptions}
 
@@ -46731,11 +46771,12 @@ export type EditEndpointPlotOptions = { target?: string } & Partial<Pick<
   "data" | "coordinate" | "category" | "start" | "end" | "orientation" | "summary" | "missing"
 >> & {
   value?: EndpointValueChannel;
+  color?: EndpointSeriesChannel | false;
   baseline?: number;
 };
 ```
 
-Related types: [`CreateDumbbellPlotOptions`](./reference/types/#type-createdumbbellplotoptions) · [`EndpointValueChannel`](./reference/types/#type-endpointvaluechannel).
+Related types: [`CreateDumbbellPlotOptions`](./reference/types/#type-createdumbbellplotoptions) · [`EndpointValueChannel`](./reference/types/#type-endpointvaluechannel) · [`EndpointSeriesChannel`](./reference/types/#type-endpointserieschannel).
 
 ### `EditErrorBandBoundaryOptions` {#type-editerrorbandboundaryoptions}
 
@@ -48094,6 +48135,7 @@ export type EndpointLabelOptions = Omit<
   | { field?: string; value?: never }
   | { field?: never; value: unknown }
 );
+/** A field that separates each category's summary into one mark per value, coloured by it. */
 ```
 
 Related types: [`TextMarkOptions`](./reference/types/#type-textmarkoptions) · [`TextFormat`](./reference/types/#type-textformat) · [`LabelLayoutOptions`](./reference/types/#type-labellayoutoptions).
@@ -48124,6 +48166,20 @@ Related types: [`EndpointCategoryChannel`](./reference/types/#type-endpointcateg
 ```typescript
 export type EndpointPlotSummary = false | "mean" | "median" | "sum" | "min" | "max";
 ```
+
+### `EndpointSeriesChannel` {#type-endpointserieschannel}
+
+ Expand EndpointSeriesChannel
+
+```typescript
+export type EndpointSeriesChannel = string | {
+  field: string;
+  fieldType?: "nominal" | "ordinal";
+  scale?: CategoricalColorScaleOptions;
+};
+```
+
+Related types: [`CategoricalColorScaleOptions`](./reference/types/#type-categoricalcolorscaleoptions).
 
 ### `EndpointValueChannel` {#type-endpointvaluechannel}
 
@@ -59286,7 +59342,7 @@ The comparison baseline below is the older release used by the migration notes.
 
 | Identity | Value |
 | --- | --- |
-| Contract fingerprint | `sha256:ddcef321bfbd0a11f0e7ebe7ba01a2ac5a4e2a9643c3b438073f94841b17f189` |
+| Contract fingerprint | `sha256:dab8ee8d4f8cf99aff2c78c1bd0123fd20f0a258f4aac6ca1321ec8d5ab3c7b8` |
 | Example and dataset source | `f2cb783be3032051cb2d259862fdc3870525b6ca` |
 | Runtime source commit | `current` |
 | Published comparison baseline | `v0.0.13` |

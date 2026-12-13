@@ -1,4 +1,4 @@
-import { duplicateGuide } from "../../singular.js";
+import { duplicateGuide, guideBinding } from "../../singular.js";
 import { withGuideLayoutValidation } from "../../../../materialization/guides/layout.js";
 import { axisThemeTypography, axisThemeOffset } from "../../../theme/state.js";
 import { action } from "../../../../core/action.js";
@@ -162,7 +162,7 @@ function makeCreateTitle(kind) {
     validateComponentCreateArgs(kind, args, TITLE_CREATE_OPTIONS, operation.create);
     const names = polarGuideNames(kind);
     if (this.graphicSpec.objects[names.title] !== undefined) {
-      throw duplicateGuide(`${operation.create} requires a missing axis title.`, operation.edit);
+      throw duplicateGuide(`${operation.create} requires a missing axis title.`, operation.edit, guideBinding(this, "axis", kind, "title"));
     }
     const resources = componentResources(this, kind, args, operation.create);
     const angle = resolveAngle(this, kind, args);

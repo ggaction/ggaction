@@ -1,5 +1,5 @@
 import { validateKeys } from "./validation.js";
-import { annotateError } from "./diagnostics.js";
+import { annotateError, getErrorDetails } from "./diagnostics.js";
 import { DEFAULT_ACTION_METHODS } from "./vocabulary.js";
 import { freezeOwned, isOwned, isPlainObject } from "./immutable.js";
 
@@ -97,6 +97,31 @@ export function registerActionResultPolicy(operation, policy) {
     throw new Error(`Action "${operation}" already has a result policy.`);
   }
   resultPolicies.set(operation, policy);
+}
+
+// A rule a domain applies to a top-level request of one named action before
+// its implementation runs: it may answer the request by other actions, which
+// then run as this action's children, or return undefined to let it proceed.
+const requestRoutes = new Map();
+export function registerActionRoute(operation, route) {
+  if (typeof operation !== "string" || typeof route !== "function") {
+    throw new TypeError("An action route requires an operation name and a function.");
+  }
+  const existing = requestRoutes.get(operation);
+  if (existing !== undefined && existing !== route) {
+    throw new Error(`Action "${operation}" already has a route.`);
+  }
+  requestRoutes.set(operation, route);
+}
+
+// A rule a domain applies when an action's own implementation rejects a
+// request: it may answer the request another way (its result is then this
+// action's result, made by child actions) or return undefined to let the
+// error stand. An error raised by a child action is never offered here.
+const recoveries = [];
+export function registerActionRecovery(recover) {
+  if (typeof recover !== "function") throw new TypeError("An action recovery must be a function.");
+  if (!recoveries.includes(recover)) recoveries.push(recover);
 }
 
 export function setActionCompletionHook(hook) {
@@ -356,8 +381,23 @@ function defineAction(metadata, implementation, stages) {
         });
         sourceByEnteredAction.set(entered, self);
         try {
-          let result = dispatch ? dispatch(entered, wrappedAction, args)
-            : staged ? yield* staged.call(entered, args) : implementation.call(entered, args);
+          // Only the request the author wrote is routed; calls an action makes are its own.
+          const route = dispatch || self.actionStack.length !== 0 ? undefined : requestRoutes.get(ownedMetadata.op);
+          let result = route?.(entered, args, ownedMetadata.op);
+          if (result === undefined) {
+            try {
+              result = dispatch ? dispatch(entered, wrappedAction, args)
+                : staged ? yield* staged.call(entered, args) : implementation.call(entered, args);
+            } catch (error) {
+              // `operation` is written when an action fails, so an error without one is this action's own.
+              if (dispatch || recoveries.length === 0 || getErrorDetails(error)?.operation !== undefined) throw error;
+              for (const recover of recoveries) {
+                result = recover(entered, args, error, ownedMetadata.op);
+                if (result !== undefined) break;
+              }
+              if (result === undefined) throw error;
+            }
+          }
   
           if (!(result instanceof self.constructor)) {
             throw new TypeError(`${ownedMetadata.op} must return a ChartProgram.`);

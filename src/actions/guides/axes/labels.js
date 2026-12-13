@@ -19,7 +19,7 @@ import { axisThemeTypography, axisThemeOffset } from "../../theme/state.js";
 import { validateAxisLabelFlushThreshold, validateAxisTextPlacement } from "../../../grammar/axisTextPlacement.js";
 import { withGuideLayoutValidation } from "../../../materialization/guides/layout.js";
 import { action } from "../../../core/action.js";
-import { duplicateGuide } from "../singular.js";
+import { duplicateGuide, guideBinding } from "../singular.js";
 import { carryLineHeight } from "../../../core/font.js";
 import { validateUserId } from "../../../core/identifiers.js";
 import {
@@ -349,7 +349,7 @@ function makeCreate(channel) {
     const guideScale = this.semanticSpec.guides.axis?.[axisId]?.scale;
     if (guideScale && guideScale !== scale) throw new Error(`${op} conflicts with the existing axis scale.`);
     const id = axisGraphicIds(channel, axisId)[2];
-    if (this.graphicSpec.objects[id]) throw duplicateGuide(`${op} requires missing axis labels.`, edit);
+    if (this.graphicSpec.objects[id]) throw duplicateGuide(`${op} requires missing axis labels.`, edit, guideBinding(this, "axis", axisId, "labels"));
     const ticks = this.guideConfigs.axis?.[axisId]?.ticks;
     const hasValues = Object.hasOwn(args, "values");
     const hasCount = Object.hasOwn(args, "count");

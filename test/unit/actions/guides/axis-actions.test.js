@@ -101,7 +101,10 @@ test("validates nested options and rejects partial duplicate axes", () => {
     /Label value count must not exceed 10000/
   );
   const partial = program.createXAxisLine();
-  assert.throws(() => partial.createXAxis(), /missing x-axis line/);
+  // The axis is completed around the line that is there.
+  const completed = partial.createXAxis();
+  assert.deepEqual(completed.graphicSpec.objects.xAxisLine, partial.graphicSpec.objects.xAxisLine);
+  assert.ok(completed.graphicSpec.objects.xAxisLabels);
 });
 
 test("edits complete axes through existing leaf actions", () => {

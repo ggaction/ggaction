@@ -3,7 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { readDocChartCatalog } from "./doc-chart-catalog.js";
 
-export const SEARCH_INDEX_MAX_BYTES = 1152414; // Chart-editing guide: 1,152,413 measured bytes.
+export const SEARCH_INDEX_MAX_BYTES = 1180000; // Ceiling while the editing guides grow (1,155,904 measured); release preparation records the measured size.
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const docsRoot = path.join(root, "docs");

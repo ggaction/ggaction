@@ -118,6 +118,11 @@
       "type": "EndpointValueChannel | undefined"
     },
     {
+      "name": "color",
+      "required": false,
+      "type": "false | EndpointSeriesChannel | undefined"
+    },
+    {
       "name": "baseline",
       "required": false,
       "type": "number | undefined"

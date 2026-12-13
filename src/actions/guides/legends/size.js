@@ -1,5 +1,6 @@
 
 import { resolveSizeLegendLayout, requireSizeLegendScale } from "../../../materialization/guides/legendSamples.js";
+import { duplicateGuide, guideBinding } from "../singular.js";
 
 import{hasLegendClipGraphics}from"../../../materialization/legendClip.js";
 
@@ -135,6 +136,9 @@ export const createSizeLegend = /* @__PURE__ */ action(
   },
   function (args = {}) {
     const config = resolveSizeLegendConfig(this, args);
+    if (this.guideConfigs.legend?.size?.target === config.target) {
+      throw duplicateGuide("createSizeLegend requires a missing size legend.", "editLegend", guideBinding(this, "legend", "size"));
+    }
     return createSizeLegendFromConfig(this, config);
   }
 );

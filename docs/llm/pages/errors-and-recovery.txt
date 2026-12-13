@@ -41,8 +41,8 @@ Optional fields are `action`, `operation`, `reason`, `use`, `optionPath`, `resou
 `limit`, `actual`, `ownerId`, `expected`, and `dependencies`. `action` is the action you called and `operation` identifies the innermost wrapped action that
 observed the error (or an explicitly named renderer); they differ when a chart-level action fails inside one of its steps.
 `reason` narrows the code (`duplicate-resource`, `missing-resource`, `mark-type`, `encoded-property`, `discrete-axis`,
-`selection-grain`, `composition`, `facet-header-space`, `guide-space`, `outside-domain`, `channel`), and `use` names the action to call instead when the library knows it: a strict
-`createTitle` on a chart that already has a title reports `use: "editTitle"`. `optionPath` identifies
+`selection-grain`, `composition`, `facet-header-space`, `guide-space`, `outside-domain`, `channel`, `field-unavailable`, `no-series`, `split-unavailable`), and `use` names the action to call instead when the library knows it: a
+`createHorizontalGrid` that names another scale than the grid already follows reports `use: "editHorizontalGrid"`. `optionPath` identifies
 the supplied key or the validator's named quantity. `candidates` lists resource
 IDs. `ownerId` identifies a failed dependency owner; `dependencies` lists its
 blocking resources. `expected` is a string or number describing the required

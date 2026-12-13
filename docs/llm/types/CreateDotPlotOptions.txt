@@ -1,5 +1,6 @@
 export interface CreateDotPlotOptions extends EndpointPlotBaseOptions {
   value: EndpointValueChannel;
+  color?: EndpointSeriesChannel;
   point?: CreateScatterPlotOptions["point"];
   labels?: false | EndpointLabelOptions;
 }

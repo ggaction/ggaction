@@ -131,7 +131,7 @@ test("validates values, options, target inference, and compatibility atomically"
   const base = lineBase();
   assert.throws(
     () => base.encodePathOrder({ field: "missing" }),
-    /finite number at row 0/
+    /is not a column of the data/
   );
   assert.throws(
     () => base.encodePathOrder({ field: "year", fieldType: "temporal" }),

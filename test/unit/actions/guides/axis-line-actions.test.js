@@ -70,7 +70,7 @@ test("validates positions, style, scale state, duplicates, and missing edits", (
   // An edit of a missing line makes it, as its create would.
   assert.deepEqual(program.editXAxisLine().graphicSpec, program.createXAxisLine().graphicSpec);
   const created = program.createXAxisLine();
-  assert.throws(() => created.createXAxisLine(), /missing x-axis line\. Use editXAxisLine to change it\./);
+  assert.deepEqual(created.createXAxisLine().graphicSpec, created.graphicSpec);
 });
 
 test("creates and rematerializes top and right axis lines", () => {

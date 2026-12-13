@@ -138,8 +138,9 @@ test("false disables this facade's requests without deleting shared guides", () 
   const ensured = before.createGuides();
   assert.deepEqual(state(ensured), state(before));
   assert.deepEqual(ensured.trace.children.at(-1).children, []);
+  // Asking again for guides that are there leaves them as they are.
   for (const create of [p => p.createAxes(), p => p.createXAxisLine()]) {
-    expectAtomic(before, create, /already|missing/);
+    assert.deepEqual(state(create(before)), state(before));
   }
 });
 

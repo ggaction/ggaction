@@ -119,7 +119,7 @@ test('final default guides preserve fully guided facet snapshots without rederiv
  assert.equal(next.trace.children.at(-1).op,'createGuides');
  assert.equal(next.trace.children.at(-1).children.length,0);
  assert.deepEqual(serializeProgram(faceted),before);
- assert.throws(()=>next.createGuides({axes:{x:{ticksAndLabels:{labels:{fontSize:9}}}}}), /requires a missing/);
+ assert.doesNotThrow(()=>next.createGuides({axes:{x:{ticksAndLabels:{labels:{fontSize:9}}}}}));
  const unguided = source().facet({field:'G'});
  const guided = unguided.createGuides();
  assert.notEqual(guided.children,unguided.children);

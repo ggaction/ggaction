@@ -233,9 +233,11 @@ Evidence: `test/unit/actions/charts/missing-facades.test.js`.
 
 ## `createDotPlot`
 
-`createDotPlot({ id?, data?, coordinate?, category, value, orientation?, summary?, point?, labels?, guides? })`는
+`createDotPlot({ id?, data?, coordinate?, category, value, color?, orientation?, summary?, point?, labels?, guides? })`는
 raw categorical row를 기본으로 ordinary Point를 만든다. Horizontal이 기본이고 vertical을 명시할 수 있다.
 `summary:"mean"|"median"|"sum"|"min"|"max"`만 category별 집계를 만든다. Label content 생략은 value field다.
+`color: field | { field, fieldType?, scale? }`는 series다: summary를 category와 그 field로 묶어 category마다 값별 Point를
+만들고 그 field로 색을 입힌다. `createLollipopPlot`도 같다. Category와 같은 field면 묶음은 그대로다.
 
 ### Formal values — `createDotPlot`
 
@@ -245,12 +247,13 @@ raw categorical row를 기본으로 ordinary Point를 만든다. Horizontal이 �
 
 ### Value coverage — `createDotPlot`
 
-- ✅ Covered: raw/explicit summary, orientation, point/label, guides, Canvas/scale rematerialization과 invalid failure.
-- Evidence: `test/unit/actions/charts/endpoint-facades.test.js`, `test/contracts/endpoint-facade-types.test.js`.
+- ✅ Covered: raw/explicit summary, series color, orientation, point/label, guides, Canvas/scale rematerialization과 invalid failure.
+- Evidence: `test/unit/actions/charts/endpoint-facades.test.js`, `test/contracts/endpoint-facade-types.test.js`,
+  `test/unit/actions/charts/appended-encodings.test.js`.
 
 ## `createLollipopPlot`
 
-`createLollipopPlot({ id?, data?, coordinate?, category, value, orientation?, summary?, baseline?, point?, stem?,
+`createLollipopPlot({ id?, data?, coordinate?, category, value, color?, orientation?, summary?, baseline?, point?, stem?,
 labels?, guides? })`는 같은 source grain과 quantitative scale에 Point와 Rule을 만든다. Baseline 기본은 0이고
 finite nonzero와 signed value를 지원한다. Stable owner는 Point, stem id는 `${id}Stem`이다.
 
@@ -286,10 +289,37 @@ connector?, labels?, guides? })`는 start/end Point와 connector를 하나의 qu
   title 생략과 explicit title, remove/edit와 immutable failure.
 - Evidence: `test/unit/actions/charts/endpoint-facades.test.js`, `test/contracts/endpoint-facade-types.test.js`.
 
+## Appended field encodings
+
+Recorded plot에 덧붙인 appearance field encoding(`encodeColor`, `encodeStroke`, `encodeSize`, `encodeShape`,
+`encodeOpacity`, `encodeStrokeWidth`, `encodeStrokeDash`, `encodeGroup`의 `{ field }`)은 그 plot의 생성 action에 같은
+option을 준 것과 같은 요청이다. 규칙은 채널과 종류에 공통이고 `src/actions/charts/plots.js` 한 곳에 있다. top-level
+요청에만 적용하며 action이 내부에서 부르는 encoder에는 적용하지 않는다.
+
+- **Split.** Mark가 읽는 dataset에는 그 field가 없고 plot의 source에는 있을 때(dot·lollipop·density·ECDF·violin처럼
+  mark 하나가 여러 row를 요약하는 plot) plot을 그 field를 series로 해서 다시 그린다: 종류표(`PLOT_KINDS[kind].split`)가
+  주는 option으로 `editPlot`을 wrapped child로 호출하고, 그 option이 요청한 채널을 이미 묶지 않았으면 같은 encoder를
+  이어서 호출한다. 표기: bar·line·point·dot·lollipop·histogram·strip·beeswarm·regression `{ color }`, area·density
+  `{ groupBy, color }`, ECDF `{ groupBy }`, violin `{ split: { field }, color }`.
+- **Series가 없는 종류**(box, gradient, raincloud, pie, rose, radial bar, heatmap)는 `reason: "no-series"`로 거부한다.
+  다시 그리기가 실패하면(violin split은 값이 정확히 둘이어야 한다) 그 이유를 실은 `reason: "split-unavailable"`로 거부한다.
+- **어느 data에도 없는 field**는 `reason: "field-unavailable"`와 `candidates`(mark가 읽는 data의 열)로 거부한다. 이 오류는
+  field reader(`src/grammar/scales/fields.js`)가 내며 encoder 종류와 무관하다.
+- **Legend가 따라온다.** Field encoding 뒤에 그 layer의 legend가 추론 가능해졌고, (a) 이전에 legend로 설명할 appearance
+  encoding이 하나도 없었거나 (b) 그 mark의 legend가 지금 화면에 있으면, plot record의 guide option으로 그 채널의 legend를
+  만든다(`fulfillFacadeGuides`). `guides: false`나 `legend: false`로 만든 plot, `legend.channels`가 그 채널을 빼는 plot,
+  author가 legend를 지운 plot에는 만들지 않는다. Suppressed channel은 기존 자동 추론 규칙대로 제외된다. 다른 plot의
+  legend가 자리를 차지해 만들 수 없으면 encoding만 남긴다.
+- 결과: `createBarPlot(...).encodeColor({ field })`는 `createBarPlot({ ..., color })`와 같은 그림이다(bar, line,
+  histogram, dot, lollipop에서 SVG 동일성 검증).
+- 범위 밖: point mark의 nominal color는 legend를 자동 추론하지 않는 기존 규칙(`hasInferableLegend`)을 그대로 따른다.
+  그래서 scatter·dot·strip에 nominal color를 덧붙이면 legend는 생기지 않는다(`createScatterPlot({ color })`와 같다).
+- Evidence: `test/unit/actions/charts/appended-encodings.test.js`.
+
 ## `editEndpointPlot`
 
-`editEndpointPlot({ target?, data?, coordinate?, category?, value?, start?, end?, orientation?, summary?, baseline? })`
-은 target 종류에 맞는 semantic role만 받아 owned Point·Rule·label·summary data를 한 immutable action에서 교체한다.
+`editEndpointPlot({ target?, data?, coordinate?, category?, value?, color?, start?, end?, orientation?, summary?, baseline? })`
+은 target 종류에 맞는 semantic role만 받아(dot·lollipop의 `color`는 series이며 `false`로 없앤다) owned Point·Rule·label·summary data를 한 immutable action에서 교체한다.
 생성 때 저장한 appearance와 guide 정책은 유지한다.
 생성 이후 삭제한 축은 role edit에서도 삭제 상태를 유지한다. 원래 constructor 옵션으로 되살리지 않는다.
 역할 또는 원자료 변경으로 축 domain이 달라질 때 이전 domain의 명시적 tick sample은
@@ -306,7 +336,7 @@ connector?, labels?, guides? })`는 start/end Point와 connector를 하나의 qu
 
 ### Value coverage — `editEndpointPlot`
 
-- ✅ Covered: source/category/value/start/end/orientation/summary/baseline, owned cleanup, trace nesting과 atomic failure.
+- ✅ Covered: source/category/value/color/start/end/orientation/summary/baseline, owned cleanup, trace nesting과 atomic failure.
 - Evidence: `test/unit/actions/charts/endpoint-facades.test.js`, `test/unit/actions/charts/endpoint-guide-edit.test.js`,
   `test/contracts/endpoint-facade-types.test.js`, `test/unit/actions/marks/statistical-source-owners.test.js`.
 

@@ -81,6 +81,11 @@
       "type": "EndpointValueChannel"
     },
     {
+      "name": "color",
+      "required": false,
+      "type": "EndpointSeriesChannel | undefined"
+    },
+    {
       "name": "point",
       "required": false,
       "type": "(StrokeStyleDetails & { maxItems?: number | undefined; clip?: boolean | undefined; radius?: number | undefined; shape?: PointShape | undefined; fill?: string | undefined; opacity?: number | undefined; stroke?: FilledMarkStroke | undefined; strokeWidth?: number | undefined; }) | undefined"

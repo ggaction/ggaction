@@ -43,7 +43,7 @@ function measure(role) {
 }
 
 function seriesOf(options, context, taken = []) {
-  for (const key of ["groupBy", "color"]) {
+  for (const key of ["groupBy", "color", "split"]) {
     const field = fieldOf(options[key]);
     if (typeof field === "string" && !taken.includes(field) && context.hasField(field)) return { field };
   }
@@ -125,8 +125,9 @@ function writeTypedPositions(roles) {
     { field: roles.value.field, fieldType: "quantitative" });
 }
 
-function writeCategoryValue(aggregateKey) {
+function writeCategoryValue(aggregateKey, series = () => ({})) {
   return roles => ({
+    ...series(roles),
     category: roles.along.field,
     ...(roles.value?.field === undefined ? {} : { value: roles.value.field }),
     ...(roles.value?.aggregate === undefined || aggregateKey === "aggregate" && roles.value.aggregate === "sum" &&
@@ -140,22 +141,32 @@ const POSITIONS = Object.freeze({ along: "any", value: true });
 const CONTINUOUS = Object.freeze({ along: "continuous", value: true });
 const FIELD = Object.freeze({ value: true });
 
+// How a kind's create action is told to separate its marks by one more field.
+// A kind without `split` draws one mark per category and has no series.
+const BY_COLOR = field => ({ color: field });
+const BY_GROUP = field => ({ groupBy: field });
+const BY_GROUP_AND_COLOR = field => ({ groupBy: field, color: field });
+
 // `needs.along`: "category" a discrete variable, "any" a variable of any type.
 // `aggregates: false`: the action draws one mark per row, so an aggregated
 // value is summarized into its own dataset first.
 // `axes`: where the roles sit; "field" kinds measure along x and count on y.
 export const PLOT_KINDS = Object.freeze({
-  bar: { action: "createBarPlot", spelling: "positions", mark: "bar", needs: CATEGORY, read: readPositions, write: writePositions() },
-  line: { action: "createLinePlot", spelling: "positions", mark: "line", needs: POSITIONS, read: readPositions, write: writePositions() },
+  bar: { action: "createBarPlot", spelling: "positions", mark: "bar", needs: CATEGORY, read: readPositions, write: writePositions(),
+    split: BY_COLOR },
+  line: { action: "createLinePlot", spelling: "positions", mark: "line", needs: POSITIONS, read: readPositions, write: writePositions(),
+    split: BY_COLOR },
   area: { action: "createAreaPlot", spelling: "positions", mark: "area", needs: POSITIONS, aggregates: false, read: readPositions,
     write: roles => ({ ...placed(roles, position(roles.along), roles.value.field),
       ...(roles.orientation === "horizontal" ? { valueChannel: "x" } : {}),
-      ...(roles.series === undefined ? {} : { groupBy: roles.series.field, color: roles.series.field }) }) },
+      ...(roles.series === undefined ? {} : { groupBy: roles.series.field, color: roles.series.field }) }),
+    split: BY_GROUP_AND_COLOR },
   point: { action: "createScatterPlot", spelling: "positions", mark: "point", needs: POSITIONS, aggregates: false, read: readPositions,
-    write: writePositions({ aggregates: false }) },
-  dot: { action: "createDotPlot", spelling: "category", needs: CATEGORY, read: readCategoryValue("summary"), write: writeCategoryValue("summary") },
+    write: writePositions({ aggregates: false }), split: BY_COLOR },
+  dot: { action: "createDotPlot", spelling: "category", needs: CATEGORY, read: readCategoryValue("summary"),
+    write: writeCategoryValue("summary", colored), split: BY_COLOR },
   lollipop: { action: "createLollipopPlot", spelling: "category", needs: CATEGORY, read: readCategoryValue("summary"),
-    write: writeCategoryValue("summary") },
+    write: writeCategoryValue("summary", colored), split: BY_COLOR },
   pie: { action: "createPiePlot", spelling: "category", mark: "arc", needs: { along: "category" }, polar: true, totals: true,
     read: readCategoryValue("aggregate"), write: writeCategoryValue("aggregate") },
   rose: { action: "createRosePlot", spelling: "category", needs: { along: "category" }, polar: true, totals: true,
@@ -163,26 +174,26 @@ export const PLOT_KINDS = Object.freeze({
   radialBar: { action: "createRadialBarPlot", spelling: "category", needs: { along: "category" }, polar: true, totals: true,
     read: readCategoryValue("aggregate"), write: writeCategoryValue("aggregate") },
   histogram: { action: "createHistogram", spelling: "field", needs: FIELD, axes: "field", read: readField,
-    write: roles => ({ field: roles.value.field }) },
+    write: roles => ({ field: roles.value.field }), split: BY_COLOR },
   density: { action: "createDensityPlot", spelling: "field", needs: FIELD, axes: "field", read: readField,
-    write: roles => ({ field: roles.value.field, ...grouped(roles) }) },
+    write: roles => ({ field: roles.value.field, ...grouped(roles) }), split: BY_GROUP_AND_COLOR },
   ecdf: { action: "createECDFPlot", spelling: "field", needs: FIELD, axes: "field", read: readField,
-    write: roles => ({ field: roles.value.field, ...grouped(roles) }) },
+    write: roles => ({ field: roles.value.field, ...grouped(roles) }), split: BY_GROUP },
   box: { action: "createBoxPlot", spelling: "positions", needs: CATEGORY, aggregates: "ignored", read: readPositions, write: writeTypedPositions },
   violin: { action: "createViolinPlot", spelling: "positions", needs: CATEGORY, aggregates: "ignored", read: readPositions,
-    write: writeTypedPositions },
+    write: writeTypedPositions, split: field => ({ split: { field }, color: field }) },
   gradient: { action: "createGradientPlot", spelling: "positions", needs: CATEGORY, aggregates: "ignored", read: readPositions,
     write: writeTypedPositions },
   strip: { action: "createStripPlot", spelling: "positions", needs: CATEGORY, aggregates: "ignored", read: readPositions,
-    write: writePositions({ aggregates: false }) },
+    write: writePositions({ aggregates: false }), split: BY_COLOR },
   beeswarm: { action: "createBeeswarmPlot", spelling: "positions", needs: CATEGORY, aggregates: "ignored", read: readPositions,
-    write: writePositions({ aggregates: false }) },
+    write: writePositions({ aggregates: false }), split: BY_COLOR },
   raincloud: { action: "createRaincloudPlot", spelling: "category", needs: CATEGORY, aggregates: "ignored",
     read: readCategoryValue("summary"),
     write: roles => ({ category: roles.along.field, value: roles.value.field,
       orientation: roles.orientation ?? "vertical" }) },
   regression: { action: "createRegressionPlot", spelling: "positions", needs: CONTINUOUS, aggregates: "ignored", read: readPositions,
-    write: writePositions({ aggregates: false }) },
+    write: writePositions({ aggregates: false }), split: BY_COLOR },
   heatmap: { action: "createHeatmap", spelling: "grid", mark: "rect", needs: { along: "category", value: true, series: true },
     aggregates: false,
     read: (options, context) => {
@@ -210,6 +221,11 @@ const ROLE_OPTIONS = Object.freeze({
 /** The option of a kind's create action that names one role. */
 export function roleOption(kind, role) {
   return ROLE_OPTIONS[PLOT_KINDS[kind].spelling][role];
+}
+
+/** The options that make a kind's create action separate its marks by `field`, or undefined when it has no series. */
+export function splitOptions(kind, field) {
+  return PLOT_KINDS[kind]?.split?.(field);
 }
 
 /** Whether an action takes its positions as `x` and `y` options. */

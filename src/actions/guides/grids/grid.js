@@ -2,7 +2,7 @@ import { withGuideVisibilityPaint } from "../../../materialization/guides/visibi
 import { assertGuideValuesInDomain } from "../../../materialization/guides/tickValues.js";
 import { editGraphicProperties } from "../../primitives/graphicProperties.js";
 import { action, closedAction } from "../../../core/action.js";
-import { duplicateGuide } from "../singular.js";
+import { duplicateGuide, guideBinding } from "../singular.js";
 import { isPlainObject } from "../../../core/immutable.js";
 import { noOptions, validateOptionObject } from "../../../core/validation.js";
 import {
@@ -110,7 +110,7 @@ function makeCreate(direction) {
         this.graphicSpec.objects[operation.graphic] !== undefined
       ) {
         throw duplicateGuide(`${operation.create} requires a missing grid.`,
-          `edit${direction === "horizontal" ? "Horizontal" : "Vertical"}Grid`);
+          `edit${direction === "horizontal" ? "Horizontal" : "Vertical"}Grid`, guideBinding(this, "grid", direction));
       }
       const resources = resolveGridResources(this, direction, args);
       const config = resolveGridConfig(this, direction, args, resources);

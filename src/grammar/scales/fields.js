@@ -1,3 +1,4 @@
+import { annotateError } from "../../core/diagnostics.js";
 import { cloneAndFreeze, isOwned } from "../../core/immutable.js";
 
 export function isNominalValue(value) {
@@ -55,13 +56,28 @@ class QuantitativeColumns extends ColumnTarget {
   }
 }
 
+// A field no row carries is a column the data does not have, which is a
+// different mistake from a malformed value and is reported as one: the caller
+// learns which columns there are instead of a complaint about row 0.
+function absentColumn(rows, field) {
+  if (rows.length === 0 || rows.some(row => row !== null && typeof row === "object" && Object.hasOwn(row, field))) {
+    return undefined;
+  }
+  const columns = [...new Set(rows.slice(0, 64).flatMap(row => row !== null && typeof row === "object" ? Object.keys(row) : []))]
+    .filter(name => !name.startsWith("__"));
+  return annotateError(new TypeError(
+    `Field "${field}" is not a column of the data this mark reads.` +
+    (columns.length === 0 ? "" : ` Its columns are ${columns.map(name => `"${name}"`).join(", ")}.`)
+  ), { code: "invalid-value", reason: "field-unavailable", field, candidates: columns });
+}
+
 export function readQuantitativeField(rows, field) {
   validateField(field);
   const known = isOwned(rows) ? QuantitativeColumns.get(rows, field) : undefined;
   if (known !== undefined) return known;
   const column = cloneAndFreeze(rows.map((row, index) => {
     if (!Object.hasOwn(row, field) || !Number.isFinite(row[field])) {
-      throw new TypeError(
+      throw absentColumn(rows, field) ?? new TypeError(
         `Field "${field}" must contain a finite number at row ${index}.`
       );
     }
@@ -155,7 +171,7 @@ export function readTemporalField(rows, field, temporalUnit) {
   validateTemporalUnit(temporalUnit);
   return cloneAndFreeze(rows.map((row, index) => {
     if (!Object.hasOwn(row, field)) {
-      throw new TypeError(
+      throw absentColumn(rows, field) ?? new TypeError(
         `Field "${field}" must contain a temporal string or finite timestamp at row ${index}.`
       );
     }
@@ -167,7 +183,7 @@ export function readNominalField(rows, field) {
   validateField(field);
   return cloneAndFreeze(rows.map((row, index) => {
     if (!Object.hasOwn(row, field) || !isNominalValue(row[field])) {
-      throw new TypeError(
+      throw absentColumn(rows, field) ?? new TypeError(
         `Field "${field}" must contain a nominal value at row ${index}.`
       );
     }

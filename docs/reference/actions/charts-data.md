@@ -3028,6 +3028,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `value` | Required | `EndpointValueChannel` |
+| `color` | Optional / branch-dependent | `EndpointSeriesChannel \| undefined` |
 | `point` | Optional / branch-dependent | `(StrokeStyleDetails & { maxItems?: number \| undefined; clip?: boolean \| undefined; radius?: number \| undefined; shape?: PointShape \| undefined; fill?: string \| undefined; opacity?: number \| undefined; stroke?: FilledMarkStroke \| undefined; strokeWidth?: number \| undefined; }) \| undefined` |
 | `labels` | Optional / branch-dependent | `false \| EndpointLabelOptions \| undefined` |
 | `missing` | Optional / branch-dependent | `"error" \| "skip" \| undefined` |
@@ -3072,6 +3073,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `value` | Required | `EndpointValueChannel` |
+| `color` | Optional / branch-dependent | `EndpointSeriesChannel \| undefined` |
 | `baseline` | Optional / branch-dependent | `number \| undefined` |
 | `point` | Optional / branch-dependent | `(StrokeStyleDetails & { maxItems?: number \| undefined; clip?: boolean \| undefined; radius?: number \| undefined; shape?: PointShape \| undefined; fill?: string \| undefined; opacity?: number \| undefined; stroke?: FilledMarkStroke \| undefined; strokeWidth?: number \| undefined; }) \| undefined` |
 | `stem` | Optional / branch-dependent | `(RuleStyleOptions & { clip?: boolean \| undefined; }) \| undefined` |
@@ -3177,6 +3179,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `start` | Optional / branch-dependent | `EndpointValueChannel \| undefined` |
 | `end` | Optional / branch-dependent | `EndpointValueChannel \| undefined` |
 | `value` | Optional / branch-dependent | `EndpointValueChannel \| undefined` |
+| `color` | Optional / branch-dependent | `false \| EndpointSeriesChannel \| undefined` |
 | `baseline` | Optional / branch-dependent | `number \| undefined` |
 
 </details>

@@ -208,7 +208,7 @@ test("validates position encoding inputs before changing the program", () => {
   const program = createPointProgram();
 
   assert.throws(() => program.encodeX(), /exactly one of field or datum/i);
-  assert.throws(() => program.encodeX({ field: "missing" }), /finite number/);
+  assert.throws(() => program.encodeX({ field: "missing" }), /is not a column of the data/);
   assert.equal(
     program.encodeX({ field: "horsepower", fieldType: "nominal" })
       .semanticSpec.layers[0].encoding.x.fieldType,

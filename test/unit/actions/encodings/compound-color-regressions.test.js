@@ -61,7 +61,7 @@ test("split violin outlines use category and split grain", () => {
   assert.deepEqual(p.graphicSpec.objects.plot.items.map(item => item.properties.commands),
     before.graphicSpec.objects.plot.items.map(item => item.properties.commands));
   assert.ok(p.createGuides({ legend: { target: "plot", channels: ["stroke"] } }).guideConfigs.legend.stroke);
-  assert.throws(() => before.encodeStroke({ target: "plot", field: "x", fieldType: "quantitative" }), /one value within each series|must contain a finite number/);
+  assert.throws(() => before.encodeStroke({ target: "plot", field: "x", fieldType: "quantitative" }), /one value within each series|must contain a finite number|each of which stands for several rows/);
 });
 
 test("area color and stroke are independent legend blocks, including stroke-only selection", () => {

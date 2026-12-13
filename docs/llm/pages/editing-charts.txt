@@ -194,6 +194,32 @@ Name the view the call edits:
 dashboard.editTitle({ target: { childPath: ["left"] }, text: "Revenue" });
 ```
 
+## Field encodings on a finished plot
+
+`encodeColor({ field })`, `encodeShape`, `encodeSize`, `encodeOpacity`,
+`encodeStroke` and `encodeStrokeDash` appended to a plot draw what the plot's
+create action draws when it is given that option:
+
+```javascript
+// The same chart, built two ways.
+program.createBarPlot({ x: "region", y: { field: "sales", aggregate: "sum" }, color: "channel" });
+program.createBarPlot({ x: "region", y: { field: "sales", aggregate: "sum" } })
+  .encodeColor({ field: "channel" });
+```
+
+- **The legend follows.** The first field encoding a legend can explain brings
+ that legend, and so does a later one while the plot's legends are shown. A
+ plot created with `guides: false` or `legend: false` keeps none, and a legend
+ you removed is not made again.
+- **Summarized plots are split.** A dot, lollipop, density, ECDF or violin plot
+ draws one mark for many rows, so its marks do not carry the other columns.
+ Coloring one by another column of its data redraws the plot with that column
+ as its series: one point per region becomes one point per region and channel.
+ `createDotPlot` and `createLollipopPlot` take the same request as `color`.
+- **A kind without a series says so.** A box or gradient plot is refused with
+ `reason: "no-series"`; a column that exists nowhere is refused with
+ `reason: "field-unavailable"` and the columns there are.
+
 ## Layout on a fixed Canvas
 
 `createCanvas({ width, height })` keeps the outer size you give. When a guide
@@ -219,18 +245,26 @@ choose the next call without reading earlier code:
 import { getErrorDetails } from "ggaction/diagnostics";
 
 try {
-  program.createTitle({ text: "Sales" });
+  program.createLegend();
 } catch (error) {
   const details = getErrorDetails(error);
-  // On a chart that already has a title:
-  // { code: "action-failed", reason: "duplicate-resource", use: "editTitle", action: "createTitle", ... }
-  if (details?.use === "editTitle") program = program.editTitle({ text: "Sales" });
+  // On a chart whose marks have no color field:
+  // { code: "action-failed", reason: "missing-resource", resource: "legend", action: "createLegend", ... }
+  if (details?.reason === "missing-resource") program = program.encodeColor({ field: "segment" });
 }
 ```
 
+A `create*` call for a guide the chart already has is not rejected: it revises
+that guide with what the call says, and changes nothing when it says nothing
+new. `createTitle({ text })` on a titled chart is `editTitle({ text })`, and
+`createAxes()` or `createLegend()` on a complete chart return it unchanged.
+
 | `reason` | Meaning | Next call |
 | --- | --- | --- |
-| `duplicate-resource` | A strict `create*` found the guide already there | The action in `use`, usually the matching `edit*` |
+| `duplicate-resource` | A `create*` named another scale or mark than the guide that is there follows | The action in `use`, usually the matching `edit*` |
+| `field-unavailable` | The field is a column of no data the mark can read | One of the columns in `candidates` |
+| `no-series` | A box or gradient plot was asked to split its marks by another field | A kind that has a series: `switchMark({ to: "violin" })`, or color by the plot's own category |
+| `split-unavailable` | The plot cannot be split by that field; the message carries why | A field the kind can split by, or another kind |
 | `missing-resource` | Nothing to edit and nothing it could be made from | Add what the message names, such as a color field for a legend |
 | `mark-type` | The named target is another kind of mark | A call for that mark type, or `encodeColor({ value })` |
 | `encoded-property` | A constant conflicts with a field encoding | The action in `use` (`encodeColor` or `encodeStroke` with `value`) |

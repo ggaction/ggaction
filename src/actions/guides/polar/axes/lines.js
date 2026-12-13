@@ -1,4 +1,4 @@
-import { duplicateGuide } from "../../singular.js";
+import { duplicateGuide, guideBinding } from "../../singular.js";
 import { editGraphicProperties } from "../../../primitives/graphicProperties.js";
 import { action } from "../../../../core/action.js";
 import {
@@ -81,7 +81,7 @@ function makeCreateLine(kind) {
     validateComponentCreateArgs(kind, args, LINE_CREATE_OPTIONS, operation.create);
     const names = polarGuideNames(kind);
     if (this.graphicSpec.objects[names.line] !== undefined) {
-      throw duplicateGuide(`${operation.create} requires a missing axis line.`, operation.edit);
+      throw duplicateGuide(`${operation.create} requires a missing axis line.`, operation.edit, guideBinding(this, "axis", kind, "line"));
     }
     const resources = componentResources(this, kind, args, operation.create);
     const angle = resolveAngle(this, kind, args);

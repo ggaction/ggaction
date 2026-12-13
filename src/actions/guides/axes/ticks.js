@@ -11,7 +11,7 @@ import { withGuideLayoutValidation } from "../../../materialization/guides/layou
 import { applyMaterializationPlan } from "../../../materialization/planner.js";
 import { planAxisTickGridRematerialization } from "../../../materialization/scaleGuideDependencies.js";
 import { action } from "../../../core/action.js";
-import { duplicateGuide } from "../singular.js";
+import { duplicateGuide, guideBinding } from "../singular.js";
 import { validateUserId } from "../../../core/identifiers.js";
 import {
   validateGeneratedItemLimit,
@@ -225,7 +225,8 @@ function makeCreate(channel) {
     if (existingGuide && existingGuide !== scale) throw new Error(`${op} conflicts with the existing axis scale.`);
     const id = axisGraphicIds(channel, axisId)[1];
     if (this.graphicSpec.objects[id]) {
-      throw duplicateGuide(`${op} requires missing axis ticks.`, channel === "x" ? "editXAxisTicks" : "editYAxisTicks");
+      throw duplicateGuide(`${op} requires missing axis ticks.`, channel === "x" ? "editXAxisTicks" : "editYAxisTicks",
+        guideBinding(this, "axis", axisId, "ticks"));
     }
     const resolvedScale = this.resolvedScales[scale];
     const labels = this.guideConfigs.axis?.[axisId]?.labels;

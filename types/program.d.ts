@@ -4968,6 +4968,12 @@ export type EndpointLabelOptions = Omit<
   | { field?: string; value?: never }
   | { field?: never; value: unknown }
 );
+/** A field that separates each category's summary into one mark per value, coloured by it. */
+export type EndpointSeriesChannel = string | {
+  field: string;
+  fieldType?: "nominal" | "ordinal";
+  scale?: CategoricalColorScaleOptions;
+};
 type EndpointPlotBaseOptions = {
   missing?: "error" | "skip";
   id?: string;
@@ -4980,11 +4986,13 @@ type EndpointPlotBaseOptions = {
 };
 export interface CreateDotPlotOptions extends EndpointPlotBaseOptions {
   value: EndpointValueChannel;
+  color?: EndpointSeriesChannel;
   point?: CreateScatterPlotOptions["point"];
   labels?: false | EndpointLabelOptions;
 }
 export interface CreateLollipopPlotOptions extends EndpointPlotBaseOptions {
   value: EndpointValueChannel;
+  color?: EndpointSeriesChannel;
   baseline?: number;
   point?: CreateScatterPlotOptions["point"];
   stem?: RuleStyleOptions & { clip?: boolean };
@@ -5003,6 +5011,7 @@ export type EditEndpointPlotOptions = { target?: string } & Partial<Pick<
   "data" | "coordinate" | "category" | "start" | "end" | "orientation" | "summary" | "missing"
 >> & {
   value?: EndpointValueChannel;
+  color?: EndpointSeriesChannel | false;
   baseline?: number;
 };
 

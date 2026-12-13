@@ -301,7 +301,7 @@ test("validates xOffset prerequisites, fields, and scale options", () => {
   assert.throws(() => program.encodeXOffset(), /non-empty string/i);
   assert.throws(
     () => program.encodeXOffset({ field: "missing" }),
-    /nominal value/
+    /is not a column of the data/
   );
   for (const paddingInner of [-1, 1, Infinity, NaN]) {
     assert.throws(
@@ -324,7 +324,7 @@ test("validates xOffset prerequisites, fields, and scale options", () => {
   );
   assert.throws(
     () => groupedBarProgram().encodeXOffset({ field: "other" }),
-    /nominal value/
+    /is not a column of the data/
   );
   assert.throws(
     () => program.encodeXOffset({ field: "sex", fieldType: "quantitative" }),

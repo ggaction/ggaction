@@ -85,7 +85,7 @@ for (const [axis, channel, prefix] of [["Theta", "theta", "theta"], ["Radial", "
         failures.push({ operation: () => p[op](args), inputs: [args] });
       }
       const made = p[op]();
-      assertAtomicFailures(made, [{ operation: () => made[op]() }]);
+      assert.deepEqual(made[op]().graphicSpec, made.graphicSpec);
     }
     for (const part of ["Ticks", "Labels"]) failures.push({ operation: () => p[`create${axis}Axis${part}`]({ count: 3, values: [0, 10] }) });
     if (axis === "Theta") failures.push({ operation: () => p.createThetaAxisTitle({ position: "outside" }) });

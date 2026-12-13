@@ -243,6 +243,7 @@ export type {
   CreateECDFPlotOptions,
   EditECDFPlotOptions,
   EndpointCategoryChannel,
+  EndpointSeriesChannel,
   EndpointValueChannel,
   EndpointPlotSummary,
   EndpointLabelOptions,

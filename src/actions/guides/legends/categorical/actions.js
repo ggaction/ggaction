@@ -1,4 +1,4 @@
-import { duplicateGuide } from "../../singular.js";
+import { duplicateGuide, guideBinding } from "../../singular.js";
 import { resolveColorSizeLayout } from "../../../../materialization/guides/legendSamples.js";
 import { conditionalLegendLayer } from "../../../../materialization/legendEncodings.js";
 import { resolveColorSizeConfig, createColorSizeLegendFromConfig, materializeColorSizeLegend } from "../colorSize.js";
@@ -270,7 +270,7 @@ export const createCategoricalLegend = /* @__PURE__ */ action(
           }
         }
       }
-      throw duplicateGuide(`createCategoricalLegend requires a missing legend for ${config.kind}.`, "editLegend");
+      throw duplicateGuide(`createCategoricalLegend requires a missing legend for ${config.kind}.`, "editLegend", guideBinding(this, "legend", config.kind));
     }
     resolveLayout(this, config);
     return createCategoricalLegendFromConfig(this, config,
@@ -578,10 +578,19 @@ export function applyLegendCreationPlan(program, plan) {
     : plan.finish === "auto" ? finishLegend(next) : next;
 }
 
+/**
+ * Creates the legends a plan describes, complete. Every path that makes a
+ * legend — createLegend, a create action's guides, a legend that follows an
+ * appended encoding — ends here, so they all make the same legend.
+ */
+export function createLegendFromPlan(program, plan, args = {}) {
+  return restoreCreatedLegendChannels(recordLegendOffsetIntent(program, applyLegendCreationPlan(program, plan), args, { creation: true }));
+}
+
 export const createLegend = /* @__PURE__ */ action(
   { op: "createLegend", description: "Create an inferred legend for selected channels." },
   withGuideLayoutValidation(function (args = {}) {
-    return restoreCreatedLegendChannels(recordLegendOffsetIntent(this, applyLegendCreationPlan(this, resolveLegendCreationPlan(this, args)), args, { creation: true }));
+    return createLegendFromPlan(this, resolveLegendCreationPlan(this, args), args);
   })
 );
 

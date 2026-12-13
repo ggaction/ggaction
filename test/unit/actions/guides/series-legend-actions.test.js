@@ -429,9 +429,12 @@ test("validates combined fields, domains, targets, and appearance options", () =
     () => createSeriesLine().createLegend({ target: "missing" }),
     /Unknown categorical legend target/
   );
+  // Asking again for the legend that is there leaves it as it is.
+  const withLegend = createSeriesLine().createLegend();
+  assert.deepEqual(withLegend.createLegend().graphicSpec, withLegend.graphicSpec);
   assert.throws(
-    () => createSeriesLine().createLegend().createLegend(),
-    /missing legend/
+    () => createSeriesLine().createLegend({ target: "nowhere" }),
+    /Unknown categorical legend target/
   );
   assert.throws(
     () => createSeriesLine().createLegend().encodeColor({ field: "category" }),

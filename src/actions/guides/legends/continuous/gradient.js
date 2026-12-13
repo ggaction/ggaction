@@ -1,6 +1,6 @@
 
 
-import { duplicateGuide } from "../../singular.js";
+import { duplicateGuide, guideBinding } from "../../singular.js";
 import { resolveGradientLayout, GRADIENT_STRIP_COUNT, gradientStripGeometry } from "../../../../materialization/guides/legendGradient.js";
 
 import { inferBin2DFieldTitle } from '../../../../grammar/bin2d.js';
@@ -212,7 +212,7 @@ export const createGradientLegend = /* @__PURE__ */ action(
     const resolved = resolveGradientLegendCreation(this, args);
     resolveGradientLayout(this, resolved.config, resolved.scale);
     if (this.guideConfigs.legend?.gradient !== undefined) {
-      throw duplicateGuide("createGradientLegend requires a missing gradient legend.", "editLegend");
+      throw duplicateGuide("createGradientLegend requires a missing gradient legend.", "editLegend", guideBinding(this, "legend", "gradient"));
     }
     return createGradientLegendFromConfig(this, resolved.config);
   }

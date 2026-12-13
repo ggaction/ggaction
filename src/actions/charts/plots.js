@@ -1,4 +1,4 @@
-import { action, getWrappedActionMetadata } from "../../core/action.js";
+import { action, getWrappedActionMetadata, registerActionResultPolicy, registerActionRoute } from "../../core/action.js";
 import { annotateError } from "../../core/diagnostics.js";
 import { authoredStateNotKept } from "../../core/authoredState.js";
 import { canonicalJSON } from "../../core/contentDigest.js";
@@ -19,8 +19,11 @@ import { retainFacadeAxisPresence } from "./shared.js";
 import { mergeOptions, plotRecord, plotSource, withPlotRecord } from "./plotRecord.js";
 import {
   PLOT_KINDS, isDiscrete, plotKindNames, plotKindOfAction, plotKindOfMark, readLayerRoles, resolvePlotKind,
-  roleChannels, roleOption
+  roleChannels, roleOption, splitOptions
 } from "./plotKinds.js";
+import { CHANNEL_METHODS } from "../encodings/channels.js";
+import { hasInferableLegend } from "../guides/applicability.js";
+import { fulfillFacadeGuides } from "../guides/facade.js";
 
 // editPlot and switchMark are one mechanism: a plot is the request that made
 // it. Revising the plot changes that request; switching its kind writes the
@@ -529,3 +532,95 @@ export const switchMark = /* @__PURE__ */ action(
         ...(current.options.guides === undefined ? {} : { guides: current.options.guides }) } });
   })
 );
+
+// A field encoding appended to a plot whose marks summarize the rows.
+//
+// A dot, box, density or ECDF plot draws one mark per group of rows, so its
+// marks carry the group's columns and not the rest of the source's. Colouring
+// such a plot by another source field is a request to draw one mark per value
+// of that field too: the plot is rebuilt with the field as its series, by the
+// option its create action has for that, and the encoding is then bound on
+// marks that can read it. One rule for every channel and every kind; a kind
+// that has no series says so.
+const SPLITTING_CHANNELS = Object.freeze(["color", "stroke", "size", "shape", "opacity", "strokeWidth", "strokeDash", "group"]);
+
+function columnOf(program, data, field) {
+  const rows = findDataset(program, data)?.values;
+  if (!Array.isArray(rows) || rows.length === 0) return undefined;
+  return rows.some(row => row !== null && typeof row === "object" && Object.hasOwn(row, field));
+}
+
+function splitRoute(channel) {
+  return (program, args, operation) => {
+    if (typeof args.field !== "string" || typeof program.editPlot !== "function") return undefined;
+    if (args.target !== undefined && typeof args.target !== "string") return undefined;
+    const owners = ownership(program);
+    const layer = args.target !== undefined ? findLayer(program, args.target)
+      : selectImplicitLayer(program, program.semanticSpec.layers.filter(candidate => isPlot(program, candidate, owners)),
+        rootOf(owners, program.context.currentMark));
+    const record = layer === undefined ? undefined : plotRecord(program, layer.id);
+    const kind = record === undefined ? undefined : plotKindOfAction(record.action);
+    if (kind === undefined || columnOf(program, layer.data, args.field) !== false) return undefined;
+    const source = plotSource(program, layer.id, record);
+    if (source === undefined || source === layer.data || columnOf(program, source, args.field) !== true) return undefined;
+    const split = splitOptions(kind, args.field);
+    if (split === undefined) {
+      throw annotateError(new Error(
+        `${operation} cannot read "${args.field}" on "${layer.id}": each mark of this ${kind} plot stands for several rows of ` +
+        `"${source}", and a ${kind} plot has no series to separate them by.`
+      ), { code: "incompatible-resource", reason: "no-series", target: layer.id, field: args.field });
+    }
+    let next;
+    try {
+      next = program.editPlot({ target: layer.id, ...split });
+    } catch (error) {
+      throw annotateError(new Error(
+        `${operation} needs "${args.field}" on the marks of "${layer.id}", each of which stands for several rows of ` +
+        `"${source}": ${error.message}`, { cause: error }
+      ), { code: "incompatible-resource", reason: "split-unavailable", target: layer.id, field: args.field });
+    }
+    const { target: _target, ...request } = args;
+    void _target;
+    // The series option may have bound this channel already; anything else the request says is applied to it.
+    if (findLayer(next, layer.id)?.encoding?.[channel]?.field === args.field && Object.keys(request).length === 1) return next;
+    return next[operation]({ ...request, target: layer.id });
+  };
+}
+
+// A plot created with a series has the legend that explains it, and so does a
+// plot the series is appended to: the legend of a field encoding follows it,
+// by the plot's own guide options, when the plot shows legends. That is, when
+// this is the first encoding a legend could explain, or the plot's legends are
+// on screen. A plot created with `guides: false` or `legend: false` keeps none,
+// and a plot whose legends the author removed stays without them.
+const LEGEND_ENCODINGS = Object.freeze(["color", "stroke", "size", "shape", "opacity", "strokeDash"]);
+
+function legendFollows(channel) {
+  return (result, { source, args }) => {
+    if (source.actionStack.length !== 0 || typeof args.field !== "string") return result;
+    const id = typeof args.target === "string" ? args.target : result.context.currentMark;
+    const record = typeof id === "string" ? plotRecord(result, id) : undefined;
+    const guides = record?.options.guides;
+    if (record === undefined || guides === false || guides?.legend === false) return result;
+    const asked = guides?.legend?.channels;
+    if (Array.isArray(asked) && !asked.includes(channel)) return result;
+    const before = findLayer(source, id);
+    const after = findLayer(result, id);
+    if (after === undefined || !hasInferableLegend(result, [after])) return result;
+    const shown = Object.values(source.guideConfigs.legend ?? {}).some(config => config.target === id);
+    const first = before === undefined || LEGEND_ENCODINGS.every(name => before.encoding?.[name]?.scale === undefined);
+    if (!first && !shown) return result;
+    try {
+      return fulfillFacadeGuides(result, { axes: false, grid: false, legend: { ...guides?.legend, channels: [channel] } }, id);
+    } catch {
+      // No legend of its own fits here (another plot's holds the slot, or this
+      // channel is explained by a legend already shown): the encoding stands.
+      return result;
+    }
+  };
+}
+
+export function registerPlotEncodingRules() {
+  for (const channel of SPLITTING_CHANNELS) registerActionRoute(CHANNEL_METHODS[channel], splitRoute(channel));
+  for (const channel of LEGEND_ENCODINGS) registerActionResultPolicy(CHANNEL_METHODS[channel], legendFollows(channel));
+}

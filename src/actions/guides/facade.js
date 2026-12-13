@@ -8,7 +8,7 @@ import { gridNames, validateGridCreateArgs } from "./grids/resolve.js";
 import { scopeFacadeAxes, planFacadeAxes } from "./facadeAxes.js";
 import { assertGuideOptions, guideConflict, resolveStoredGuideCoordinate } from "./reuse.js";
 import { planFacadeLegend } from "./facadeLegend.js";
-import { applyLegendCreationPlan } from "./legends/categorical/actions.js";
+import { createLegendFromPlan } from "./legends/categorical/actions.js";
 
 function facadeGridNames(direction) {
   return ["theta", "radial"].includes(direction)
@@ -108,6 +108,6 @@ export function fulfillFacadeGuides(program, guides, target, explicitGuides = gu
   }
   let next = program;
   for (const step of steps) next = next[step.op](step.args);
-  if (legendPlan !== undefined) next = applyLegendCreationPlan(next, legendPlan);
+  if (legendPlan !== undefined) next = createLegendFromPlan(next, legendPlan, legendPlan.args ?? {});
   return next;
 }

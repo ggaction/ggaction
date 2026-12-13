@@ -237,10 +237,8 @@ test("validates title options, layout, duplicates, and component state", () => {
     () => chart().createCanvas({ layout: "strict" }).createTitle({ text: "Title" }),
     /more top-margin space/
   );
-  assert.throws(
-    () => createCanvas().createTitle({ text: "Title" }).createTitle({ text: "Again" }),
-    /missing semantic title state/
-  );
+  const titled = createCanvas().createTitle({ text: "Title" });
+  assert.deepEqual(titled.createTitle({ text: "Again" }).graphicSpec, titled.editTitle({ text: "Again" }).graphicSpec);
   assert.throws(() => createCanvas().createTitleText(), /configuration/);
   assert.throws(() => createCanvas().rematerializeTitle(), /configuration/);
 });

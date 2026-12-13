@@ -32,7 +32,7 @@ import {
 const COMMON_OPTIONS = Object.freeze([
   "id", "data", "coordinate", "category", "orientation", "summary", "guides", "labels", "missing"
 ]);
-const DOT_OPTIONS = Object.freeze([...COMMON_OPTIONS, "value", "point"]);
+const DOT_OPTIONS = Object.freeze([...COMMON_OPTIONS, "value", "color", "point"]);
 const LOLLIPOP_OPTIONS = Object.freeze([...DOT_OPTIONS, "baseline", "stem"]);
 const DUMBBELL_OPTIONS = Object.freeze([
   ...COMMON_OPTIONS, "start", "end", "startPoint", "endPoint", "connector"
@@ -56,7 +56,7 @@ const LABEL_OPTIONS = Object.freeze([
 ]);
 const SUMMARY_OPERATIONS = Object.freeze(["mean", "median", "sum", "min", "max"]);
 const EDIT_OPTIONS = Object.freeze([
-  "target", "data", "coordinate", "category", "value", "start", "end",
+  "target", "data", "coordinate", "category", "value", "color", "start", "end",
   "orientation", "summary", "baseline", "missing"
 ]);
 
@@ -79,6 +79,17 @@ function normalizeValue(value, operation, role) {
     throw new TypeError(`${operation} ${role} must be quantitative.`);
   }
   return { ...omitUndefinedOptions(result), fieldType: "quantitative" };
+}
+
+// The series: a second category that splits each category's point into one
+// point per value, told apart by colour. A summary is then taken per series.
+function normalizeColor(value, operation) {
+  if (value === undefined || value === false) return undefined;
+  const color = typeof value === "string" ? { field: value } : value;
+  if (!isPlainObject(color) || typeof color.field !== "string" || color.field.length === 0) {
+    throw new TypeError(`${operation} color must be a field name or an object with a field.`);
+  }
+  return { ...color };
 }
 
 function normalizeOrientation(value, operation) {
@@ -137,9 +148,10 @@ function outputField(id, role) {
   return `__${id}_${role}`;
 }
 
-function prepareData(program, { id, data, category, measures, summary, operation, missing }) {
+function prepareData(program, { id, data, category, measures, summary, operation, missing, color }) {
+  const series = color === undefined || color.field === category.field ? [] : [color.field];
   const prepared = prepareFacadeMissingData(program, { id, source: data,
-    fields: [category.field, ...measures.map(item => item.field)], missing });
+    fields: [category.field, ...series, ...measures.map(item => item.field)], missing });
   program = prepared.program; data = prepared.data;
   validateRows(program, data, category.field, measures.map(item => item.field), operation);
   if (summary === false) return { program, data, measures, ownedData: prepared.ownedData };
@@ -152,7 +164,7 @@ function prepareData(program, { id, data, category, measures, summary, operation
     program: program.createSummaryData({
       id: derived,
       source: data,
-      groupBy: category.field,
+      groupBy: series.length === 0 ? category.field : [category.field, ...series],
       aggregates: measures.map((item, index) => ({
         op: summary,
         field: item.field,
@@ -291,23 +303,25 @@ export const createDotPlot = /* @__PURE__ */ action(
     const value = normalizeValue(args.value, operation, "value");
     const orientation = normalizeOrientation(args.orientation, operation);
     const summary = normalizeSummary(args.summary, operation);
+    const color = normalizeColor(args.color, operation);
     const point = normalizePoint(args.point, operation);
     const guides = normalizeGuides(args.guides, operation);
     const labels = normalizeLabels(args.labels, operation, false);
     assertEndpointFrame(this, { id, source, category, value, summary, orientation, coordinate: args.coordinate, guides });
     const prepared = prepareData(this, {
-      id, data: source, category, measures: [{ ...value, role: "value" }], summary, operation, missing: args.missing
+      id, data: source, category, measures: [{ ...value, role: "value" }], summary, operation, missing: args.missing, color
     });
     const finalValue = prepared.measures[0];
     const bindings = positionBindings(id, category, finalValue, orientation, args.coordinate);
     let next = createPoint(prepared.program, { id, data: prepared.data, bindings, appearance: point });
+    if (color !== undefined) next = next.encodeColor({ target: id, ...color });
     next = attachLabels(next, id, labels, finalValue.field);
     next = applyFacadeGuides(next, guides, id, guides);
     return finish(next, {
       id, source, data: prepared.data, kind: "dot", roles: { category, value }, summary, orientation,
       ownedData: prepared.ownedData,
       options: { id, data: source, missing: args.missing, coordinate: args.coordinate, category, value, orientation,
-        summary, point, guides, labels }
+        summary, ...(color === undefined ? {} : { color }), point, guides, labels }
     });
   }
 );
@@ -323,6 +337,7 @@ export const createLollipopPlot = /* @__PURE__ */ action(
     const value = normalizeValue(args.value, operation, "value");
     const orientation = normalizeOrientation(args.orientation, operation);
     const summary = normalizeSummary(args.summary, operation);
+    const color = normalizeColor(args.color, operation);
     const baseline = args.baseline ?? 0;
     if (!Number.isFinite(baseline)) throw new TypeError(`${operation} baseline must be finite.`);
     const point = normalizePoint(args.point, operation);
@@ -331,7 +346,7 @@ export const createLollipopPlot = /* @__PURE__ */ action(
     const labels = normalizeLabels(args.labels, operation, false);
     assertEndpointFrame(this, { id, source, category, value, summary, orientation, coordinate: args.coordinate, guides });
     const prepared = prepareData(this, {
-      id, data: source, category, measures: [{ ...value, role: "value" }], summary, operation, missing: args.missing
+      id, data: source, category, measures: [{ ...value, role: "value" }], summary, operation, missing: args.missing, color
     });
     const finalValue = prepared.measures[0];
     const bindings = positionBindings(id, category, finalValue, orientation, args.coordinate);
@@ -345,6 +360,7 @@ export const createLollipopPlot = /* @__PURE__ */ action(
       appearance: stem
     });
     next = createPoint(next, { id, data: prepared.data, bindings, appearance: point });
+    if (color !== undefined) next = next.encodeColor({ target: id, ...color });
     next = attachLabels(next, id, labels, finalValue.field);
     next = applyFacadeGuides(next, guides, id, guides);
     return finish(next, {
@@ -352,7 +368,7 @@ export const createLollipopPlot = /* @__PURE__ */ action(
       roles: { category, value, baseline, stemId }, summary, orientation,
       ownedData: prepared.ownedData,
       options: { id, data: source, missing: args.missing, coordinate: args.coordinate, category, value, orientation,
-        summary, baseline, point, stem, guides, labels }
+        summary, baseline, ...(color === undefined ? {} : { color }), point, stem, guides, labels }
     });
   }
 );
@@ -441,9 +457,9 @@ const KIND_METHOD = Object.freeze({
   dumbbell: "createDumbbellPlot"
 });
 const KIND_ROLES = Object.freeze({
-  dot: new Set(["data", "coordinate", "category", "value", "orientation", "summary", "missing"]),
+  dot: new Set(["data", "coordinate", "category", "value", "color", "orientation", "summary", "missing"]),
   lollipop: new Set([
-    "data", "coordinate", "category", "value", "orientation", "summary", "baseline", "missing"
+    "data", "coordinate", "category", "value", "color", "orientation", "summary", "baseline", "missing"
   ]),
   dumbbell: new Set([
     "data", "coordinate", "category", "start", "end", "orientation", "summary", "missing"

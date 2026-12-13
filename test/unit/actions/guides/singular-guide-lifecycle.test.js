@@ -103,20 +103,32 @@ test("removing a guide that is not there changes nothing", () => {
   }
 });
 
-test("strict creation still rejects a duplicate and names the edit", () => {
+test("creating a guide that is there revises it, and only a different binding is rejected", () => {
   const CREATES = [
-    ["createTitle", { text: "Sales" }, "editTitle"],
-    ["createXAxisTitle", { text: "Region" }, "editXAxisTitle"],
-    ["createHorizontalGrid", {}, "editHorizontalGrid"]
+    ["createTitle", { text: "Sales" }, { text: "Profit" }, "editTitle"],
+    ["createXAxisTitle", { text: "Region" }, { text: "Area" }, "editXAxisTitle"],
+    ["createHorizontalGrid", {}, { color: "#d1d5db" }, "editHorizontalGrid"]
   ];
-  for (const [create, options, edit] of CREATES) {
+  for (const [create, options, revision, edit] of CREATES) {
     const source = bare[create](options);
-    assert.throws(() => source[create](options), error => {
-      assert.equal(getErrorDetails(error).reason, "duplicate-resource");
-      assert.equal(getErrorDetails(error).use, edit);
-      return true;
-    }, create);
+    // The same request again says nothing new.
+    assert.deepEqual(state(source[create](options)), state(source), `${create} twice`);
+    // A request that says something new is that edit.
+    assert.deepEqual(state(source[create](revision)), state(source[edit](revision)), `${create} revises`);
   }
+  // Aggregates complete what is missing and keep what is there.
+  for (const create of ["createAxes", "createGrid", "createLegend", "createGuides"]) {
+    assert.deepEqual(state(complete[create]()), state(complete), `${create} on a complete chart`);
+  }
+  const lined = bare.createXAxisLine();
+  assert.deepEqual(lined.createAxes().graphicSpec.objects.xAxisLine, lined.graphicSpec.objects.xAxisLine);
+  // A guide cannot be made a second time for another scale: that is not the guide that is there.
+  const grid = bare.createHorizontalGrid();
+  assert.throws(() => grid.createHorizontalGrid({ scale: "x" }), error => {
+    assert.equal(getErrorDetails(error).reason, "duplicate-resource");
+    assert.equal(getErrorDetails(error).use, "editHorizontalGrid");
+    return true;
+  });
 });
 
 test("the order of guide requests does not decide whether they succeed", () => {
@@ -150,8 +162,7 @@ test("polar axes and grids follow the same lifecycle", () => {
     const made = pie[edit](options);
     assert.deepEqual(state(made), state(pie[create](options)), edit);
     assert.deepEqual(state(made[edit](options)), state(made), `${edit} twice`);
-    assert.throws(() => made[create](options), error =>
-      getErrorDetails(error).reason === "duplicate-resource" && getErrorDetails(error).use === edit, create);
+    assert.deepEqual(state(made[create](options)), state(made), `${create} on an existing guide`);
   }
 
   // The aggregate editor makes the components it names and skips removals of

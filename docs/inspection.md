@@ -109,14 +109,14 @@ changes nothing either way:
 
 ```javascript
 const check = describeAction(program, {
-  action: "createTitle",
-  options: { text: "Sales" },
+  action: "editXAxisTicks",
+  options: { count: 3 },
   execute: true
 });
-// On a chart that already has a title:
+// On a chart whose x axis shows categories:
 // check.applicability === "incompatible"
 // check.checks.find(item => item.name === "execution").findings[0]
-//   -> { reason: "duplicate-resource", use: "editTitle", message: "... Use editTitle to change it." }
+//   -> { reason: "discrete-axis", message: "... pass values to choose which, or set count on the y axis." }
 ```
 
 A passing run reports the `execution` check as `passed`; a failing one carries

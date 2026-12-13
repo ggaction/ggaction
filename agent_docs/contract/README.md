@@ -57,10 +57,20 @@ Regenerate the compact index with `npm run contracts:catalog`. Contract tests ve
 
 - `edit*`: resource가 없으면 같은 option으로 대응 `create*`를 wrapped child로 호출한다. 있으면 기존 patch 의미 그대로다.
 - `remove*`: resource가 없으면 program을 그대로 반환한다.
-- `create*`: 엄격하다. 이미 있으면 거부하고 error details에 `reason: "duplicate-resource"`와 `use: "<edit action>"`를 싣는다.
+- `create*`: resource가 이미 있으면 그 guide를 고친다. 요청이 이름 붙인 binding(`scale`·`coordinate`·`target`)이 기존
+  guide의 binding과 같을 때 같은 guide로 보며, 요청 가운데 기존 config가 이미 말하고 있지 않은 option만 대응 `edit*`에
+  wrapped child로 넘긴다. 새로 말하는 것이 없으면 program을 그대로 반환한다. `channels`는 어떤 legend를 만들지 고르는
+  선택자라 edit로 넘기지 않는다(edit에서는 legend가 보여 줄 전체 목록이다). 다른 binding을 이름 붙였거나 edit가 그
+  option을 받지 않으면 거부하고 error details에 `reason: "duplicate-resource"`와 `use: "<edit action>"`를 싣는다.
+  aggregate(`createAxes`, `createGrid`, `createLegend`, `createGuides`)는 child마다 이 규칙이 적용되어 없는 것은 만들고
+  있는 것은 그대로 둔다. 구현은 한 곳이다: `duplicateGuide`가 기존 guide를 기록하고 action 실행부의 recovery
+  (`registerActionRecovery`, `src/actions/guides/singular.js`)가 처리한다. `createSizeLegend`·`createStrokeWidthLegend`도
+  같은 guard를 갖는다(이전에는 기존 legend를 말없이 덮어써 authored offset 의도를 잃었다).
 - 만들 수 없는 경우(title text 없음, legend로 설명할 encoding 없음)는 `reason: "missing-resource"`로 거부하고 필요한 것을 message에 적는다.
 - 여러 개 존재할 수 있는 resource(mark, dataset, scale, named axis target)는 이 예외에 속하지 않는다.
-- 적용 action: `editTitle`/`removeTitle`, `edit{X,Y}Axis{Line,Ticks,Labels,Title}`, `edit{X,Y}Axis`의 nested component,
+- Legend 생성은 한 함수로 끝난다. `createLegend`, facade의 guide 생성, encoding을 따라 생기는 legend 모두
+  `createLegendFromPlan`을 거쳐 같은 offset 의도와 suppression 복원을 갖는다.
+- 적용 action: 모든 singular guide의 `create*`와 `editTitle`/`removeTitle`, `edit{X,Y}Axis{Line,Ticks,Labels,Title}`, `edit{X,Y}Axis`의 nested component,
   `remove{X,Y}Axis`, `edit{Horizontal,Vertical}Grid`, `removeGrid`, `editLegend`/`removeLegend`,
   `edit{Theta,Radial}Axis{Line,Ticks,Labels,Title}`, `edit{Theta,Radial}Axis`의 nested component,
   `remove{Theta,Radial}Axis`, `edit{Theta,Radial}Grid`.

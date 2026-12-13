@@ -3331,6 +3331,7 @@ Related types: [`DatasetTransform`](#type-datasettransform).
 ```typescript
 export interface CreateDotPlotOptions extends EndpointPlotBaseOptions {
   value: EndpointValueChannel;
+  color?: EndpointSeriesChannel;
   point?: CreateScatterPlotOptions["point"];
   labels?: false | EndpointLabelOptions;
 }
@@ -3338,7 +3339,7 @@ export interface CreateDotPlotOptions extends EndpointPlotBaseOptions {
 
 </details>
 
-Related types: [`EndpointPlotBaseOptions`](#type-endpointplotbaseoptions) · [`EndpointValueChannel`](#type-endpointvaluechannel) · [`CreateScatterPlotOptions`](#type-createscatterplotoptions) · [`EndpointLabelOptions`](#type-endpointlabeloptions).
+Related types: [`EndpointPlotBaseOptions`](#type-endpointplotbaseoptions) · [`EndpointValueChannel`](#type-endpointvaluechannel) · [`EndpointSeriesChannel`](#type-endpointserieschannel) · [`CreateScatterPlotOptions`](#type-createscatterplotoptions) · [`EndpointLabelOptions`](#type-endpointlabeloptions).
 
 ### `CreateDumbbellPlotOptions` {#type-createdumbbellplotoptions}
 
@@ -3701,6 +3702,7 @@ Related types: [`LinePlotCommonOptions`](#type-lineplotcommonoptions) · [`LineX
 ```typescript
 export interface CreateLollipopPlotOptions extends EndpointPlotBaseOptions {
   value: EndpointValueChannel;
+  color?: EndpointSeriesChannel;
   baseline?: number;
   point?: CreateScatterPlotOptions["point"];
   stem?: RuleStyleOptions & { clip?: boolean };
@@ -3710,7 +3712,7 @@ export interface CreateLollipopPlotOptions extends EndpointPlotBaseOptions {
 
 </details>
 
-Related types: [`EndpointPlotBaseOptions`](#type-endpointplotbaseoptions) · [`EndpointValueChannel`](#type-endpointvaluechannel) · [`CreateScatterPlotOptions`](#type-createscatterplotoptions) · [`RuleStyleOptions`](#type-rulestyleoptions) · [`EndpointLabelOptions`](#type-endpointlabeloptions).
+Related types: [`EndpointPlotBaseOptions`](#type-endpointplotbaseoptions) · [`EndpointValueChannel`](#type-endpointvaluechannel) · [`EndpointSeriesChannel`](#type-endpointserieschannel) · [`CreateScatterPlotOptions`](#type-createscatterplotoptions) · [`RuleStyleOptions`](#type-rulestyleoptions) · [`EndpointLabelOptions`](#type-endpointlabeloptions).
 
 ### `CreateMarkLabelsOptions` {#type-createmarklabelsoptions}
 
@@ -6457,13 +6459,14 @@ export type EditEndpointPlotOptions = { target?: string } & Partial<Pick<
   "data" | "coordinate" | "category" | "start" | "end" | "orientation" | "summary" | "missing"
 >> & {
   value?: EndpointValueChannel;
+  color?: EndpointSeriesChannel | false;
   baseline?: number;
 };
 ```
 
 </details>
 
-Related types: [`CreateDumbbellPlotOptions`](#type-createdumbbellplotoptions) · [`EndpointValueChannel`](#type-endpointvaluechannel).
+Related types: [`CreateDumbbellPlotOptions`](#type-createdumbbellplotoptions) · [`EndpointValueChannel`](#type-endpointvaluechannel) · [`EndpointSeriesChannel`](#type-endpointserieschannel).
 
 ### `EditErrorBandBoundaryOptions` {#type-editerrorbandboundaryoptions}
 
@@ -8108,6 +8111,7 @@ export type EndpointLabelOptions = Omit<
   | { field?: string; value?: never }
   | { field?: never; value: unknown }
 );
+/** A field that separates each category's summary into one mark per value, coloured by it. */
 ```
 
 </details>
@@ -8146,6 +8150,23 @@ export type EndpointPlotSummary = false | "mean" | "median" | "sum" | "min" | "m
 ```
 
 </details>
+
+### `EndpointSeriesChannel` {#type-endpointserieschannel}
+
+<details markdown="1">
+<summary>Expand EndpointSeriesChannel</summary>
+
+```typescript
+export type EndpointSeriesChannel = string | {
+  field: string;
+  fieldType?: "nominal" | "ordinal";
+  scale?: CategoricalColorScaleOptions;
+};
+```
+
+</details>
+
+Related types: [`CategoricalColorScaleOptions`](#type-categoricalcolorscaleoptions).
 
 ### `EndpointValueChannel` {#type-endpointvaluechannel}
 

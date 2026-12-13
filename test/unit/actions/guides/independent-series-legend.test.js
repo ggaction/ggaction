@@ -23,8 +23,8 @@ test('independent dash migrates a color-only line legend without losing appearan
  assert.deepEqual(deserializeProgram(serializeProgram(next)).graphicSpec,next.graphicSpec);
  assert.match(renderToSVG(next),/Observation/);
  assert.doesNotThrow(()=>render(next,createMockCanvasContext()));
- assert.throws(()=>next.createLegend({target:'radar',channels:['strokeDash']}),/missing legend/);
- assert.throws(()=>next.createLegend({target:'radar',channels:['color']}),/missing legend/);
+ assert.deepEqual(next.createLegend({target:'radar',channels:['strokeDash']}).graphicSpec,next.graphicSpec);
+ assert.deepEqual(next.createLegend({target:'radar',channels:['color']}).graphicSpec,next.graphicSpec);
  assert.deepEqual(p.guideConfigs.legend.series.channels,['color']);
  const recolored=next.editColorScale({target:'radar',palette:'set1'}).editCanvas({plot:{width:320,height:300}});
  assert.deepEqual(recolored.guideConfigs.legend.color.domain,['a','b','c','d']);
@@ -36,7 +36,7 @@ test('same-field dash extends series legend while repeated creation still reject
  assert.deepEqual(next.guideConfigs.legend.series.channels,['color','strokeDash']);
  assert.equal(next.guideConfigs.legend.series.labels.fontSize,15);
  assert.equal(next.guideConfigs.legend.color,undefined);
- assert.throws(()=>next.createLegend({channels:['strokeDash']}),/missing legend/);
+ assert.deepEqual(next.createLegend({channels:['strokeDash']}).graphicSpec,next.graphicSpec);
  assert.match(renderToSVG(next),/<svg/);
 });
 test('simultaneous independent line legends infer separate field owners in either order',()=>{

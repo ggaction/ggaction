@@ -2269,7 +2269,7 @@
   },
   {
     "id": "docs/editing-charts.md#when-a-call-is-rejected:1",
-    "sha256": "252a3aeb18c2016dca0a5a6fb52663b2d394b87a1e37736fa0e62040674dde2a",
+    "sha256": "b314c5d90a7e8469cbe5c43ce249ee2d1319c656212c6bf722d5ffb18f6e765a",
     "mode": "contextual-fragment",
     "owner": "docs/editing-charts.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"When a call is rejected\" on docs/editing-charts.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
@@ -2437,7 +2437,7 @@
   },
   {
     "id": "docs/inspection.md#preflight-an-action:2",
-    "sha256": "8fe36d1237d69410fc1f0d756ff4bae4b8df76f9333eb80bde8a9ce1ce222035",
+    "sha256": "db7b025127e1823ba5b467d5a9086912c2cf7e8ce5bd308c186f5fa9d46da0b7",
     "mode": "contextual-fragment",
     "owner": "docs/inspection.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Preflight an action\" on docs/inspection.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
@@ -3036,5 +3036,12 @@
     "mode": "contextual-fragment",
     "owner": "docs/editing-charts.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Revise or redraw any plot\" on docs/editing-charts.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
+  },
+  {
+    "id": "docs/editing-charts.md#field-encodings-on-a-finished-plot:1",
+    "sha256": "9348de0e31099d6db661f4f06834d16e7528ea05699c3e5f60522f50821c681b",
+    "mode": "contextual-fragment",
+    "owner": "docs/editing-charts.md",
+    "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Field encodings on a finished plot\" on docs/editing-charts.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   }
 ]

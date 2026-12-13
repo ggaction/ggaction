@@ -8,7 +8,7 @@ import { editGraphicProperties } from "../../primitives/graphicProperties.js";
 import { isSourceOwnedText } from "../../../grammar/text.js";
 import { withGuideLayoutValidation } from "../../../materialization/guides/layout.js";
 import { action } from "../../../core/action.js";
-import { duplicateGuide } from "../singular.js";
+import { duplicateGuide, guideBinding } from "../singular.js";
 import { validateUserId } from "../../../core/identifiers.js";
 import {
   validateKeys,
@@ -143,7 +143,7 @@ function createAxisLine(channel) {
 
       if (this.graphicSpec.objects[graphic] !== undefined) {
         throw duplicateGuide(`${operation} requires a missing ${channel}-axis line.`,
-          channel === "x" ? "editXAxisLine" : "editYAxisLine");
+          channel === "x" ? "editXAxisLine" : "editYAxisLine", guideBinding(this, "axis", axisId, "line"));
       }
 
     assertAxisFrame(previewAxisFrame(this, channel, axisId, { scale }, { line: true }));
