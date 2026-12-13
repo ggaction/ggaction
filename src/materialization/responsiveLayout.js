@@ -60,15 +60,22 @@ function accelerated(side, proposed, passes, canvas) {
   return Math.ceil((current + step * previousStep / (previousStep - step)) * 4) / 4;
 }
 
-function nextPlot(passes, { following: occupied, pinnedBottom }, canvas, minimum, padding) {
+// The jump is an extrapolation. A guide that re-wraps as the plot narrows does
+// not shrink geometrically, and its jump can land past the Canvas: then the
+// measured step stands, so the jump is never what leaves no room.
+function nextPlot(passes, { following: occupied, pinnedBottom }, canvas, minimum, padding, short) {
   const { plot } = passes.at(-1);
   const beyond = value => value > 0 ? value + padding : value;
   const required = { left: beyond(plot.left - occupied.left), right: beyond(occupied.right - plot.right),
     top: beyond(plot.top - occupied.top), bottom: beyond(occupied.bottom - plot.bottom) + pinnedBottom };
-  const reservation = Object.fromEntries(SIDES.map(side => [side, Math.max(minimum[side],
-    accelerated(side, Math.ceil(required[side] * 4) / 4, passes, canvas))]));
-  return { left: reservation.left, right: canvas.width - reservation.right,
-    top: reservation.top, bottom: canvas.height - reservation.bottom };
+  const reserving = step => {
+    const reservation = Object.fromEntries(SIDES.map(side => [side,
+      Math.max(minimum[side], step(side, Math.ceil(required[side] * 4) / 4))]));
+    return { left: reservation.left, right: canvas.width - reservation.right,
+      top: reservation.top, bottom: canvas.height - reservation.bottom };
+  };
+  const jumped = reserving((side, measured) => accelerated(side, measured, passes, canvas));
+  return short(jumped) ? reserving((side, measured) => measured) : jumped;
 }
 
 // Authored margins are the minimum reservation. Releasing them keeps a small
@@ -122,15 +129,15 @@ export function* withResponsiveLayoutStages(program, apply, validateCandidate, {
         responsiveResult: result })._clone({ context });
     }
     if (result.status === "unsatisfied") throw failure(result);
-    const proposed = nextPlot(passes, measured, canvas, minimum, padding);
+    // Reservations only make the plot smaller. A plot the guides already
+    // squeezed under its minimum, and squeeze again, has no room on this Canvas.
+    const short = bounds => !(bounds.right - bounds.left >= options.minPlotSize.width &&
+      bounds.bottom - bounds.top >= options.minPlotSize.height);
+    const proposed = nextPlot(passes, measured, canvas, minimum, padding, short);
     if (![proposed.left, proposed.right, proposed.top, proposed.bottom].every(Number.isFinite) ||
         proposed.right <= proposed.left || proposed.bottom <= proposed.top) {
       throw failure(result, "insufficient-space");
     }
-    // Reservations only make the plot smaller. A plot the guides already
-    // squeezed under its minimum, and squeeze again, has no room on this Canvas.
-    const short = bounds => bounds.right - bounds.left < options.minPlotSize.width ||
-      bounds.bottom - bounds.top < options.minPlotSize.height;
     if (short(plot) && short(proposed)) throw failure(result, "insufficient-space");
     plot = proposed;
   }

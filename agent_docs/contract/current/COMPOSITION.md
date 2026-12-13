@@ -6,11 +6,47 @@ Nested snapshots preserve complete child ancestry with collision-free graphic ID
 own namespace prefix; existing identifiers are not encoded again. Identifier length grows linearly with ancestry.
 Exact internal graphic ID spelling is not a public authoring option.
 
+## Room inside facets and compositions
+
+Facet cell과 composition child는 스스로 Canvas를 키우지 않는다. Owner가 방을 낸다. 규칙은 CORE.md의
+"Space refusals on a default Canvas"와 같고, unit의 Canvas가 `layout: "strict"`이면 아래의 어느 것도 하지 않고
+기존 메시지로 거부한다.
+
+- 쓰인 대로 먼저: facet은 header와 guide를 쓰인 자리에 먼저 놓는다. 그 자리에 들어가면 geometry는 이전과
+  완전히 같다. 들어가지 않을 때만 아래처럼 방을 낸다.
+- Plot spacing의 `gap`은 최소 간격이다. 두 plot 사이에 서는 header와 각 unit이 남기는 guide(축·local legend)의
+  실제 ink가 `gap`보다 크면 그만큼 벌린다. 저장된 `compositionSpec.gap`은 저자가 준 값 그대로다.
+- Canvas spacing의 legacy header가 unit의 top margin에 들어가지 않으면(큰 `fontSize`, 회전, 여러 줄) unit이
+  아래로 내려간다. Header는 row 위쪽의 쓰인 자리(`offset`)에 그대로 있고, plot은 header 아래로 header 글자 크기
+  한 줄만큼 떨어진다. 같은 row의 cell은 같은 만큼 내려간다. Unit의 size와 margin은 바뀌지 않는다. 빈 문자열로
+  가린 header는 lane을 요구하지 않는다.
+- `guides: { legend: "shared" }`의 legacy categorical shared legend(unit에 legend guide가 없어 facet이 color
+  domain에서 직접 만드는 legend)가 grid 옆 lane보다 넓거나 grid보다 길면 합성 Canvas가 그만큼 넓어지고 길어진다.
+  Unit Canvas의 크기는 그대로다.
+- 합성 Canvas(concat, facet, repeat)의 width/height는 정수 pixel이다. 내용이 정수가 아닌 크기를 요구하면 올림한다.
+- Composition child는 기본 Canvas의 axis label 폴백(wrap → rotate/skip)을 그대로 쓴다. `align: "plot"`으로
+  exact plot이 된 child도 strict가 아니면 같다.
+- `legends: "collect"`로 모은 legend 중 같은 plot corner에 놓이는 것은 composition 방향으로 24px 간격을 두고
+  나란히 놓는다. 같은 좌표에 겹쳐 그리지 않는다. `at`을 준 legend는 쓰인 자리 그대로다.
+- Composition과 facet의 left/right title은 Canvas의 그 변 길이에 맞춰 줄바꿈한다(`maxWidth`가 authored된 경우 제외).
+- 유지하는 거부: `topLane: "shared"`의 title/header/plot 충돌, side role header의 공간 부족
+  (`Facet role headers require sufficient non-overlapping reserved space.`), 방을 낸 뒤에도 남는 plot-spacing
+  guide 충돌(`Plot spacing gap is too small for the retained facet guides or headers.`), header가 합성 Canvas의
+  좌우로 나가는 경우(이때 `facet`/`facetGrid` 생성은 기존처럼 unit 폭을 넓혀 다시 시도한다), layout이 lane을 예약하지
+  않는 자리(`at` 등)에 둔 shared legend가 합성 Canvas를 벗어나는 경우. Shared legend 거부는 `reason: "canvas-overflow"`와
+  `canvasOverflow`(벗어난 변과 길이) 또는 `reason: "guide-collision"`을 싣는다.
+- Evidence: `test/unit/actions/composition/composed-space-fallbacks.test.js`,
+  `test/unit/actions/composition/facet-plot-spacing.test.js`,
+  `test/unit/actions/composition/facet-header-rotation.test.js`,
+  `test/unit/actions/composition/facet-appended-edits.test.js`, `test/unit/actions/composition/facet.test.js`,
+  `test/unit/actions/composition/facet-parent-legend.test.js`, `test/unit/layout/canvas-space.test.js`.
+
 ## Facet spacing policy
 
-헤더 lane으로 plot gap이 부족하면 기존 오류 메시지를 유지하며 `getErrorDetails`에
+Unit이 `layout: "strict"`일 때 헤더 lane으로 plot gap이 부족하면 기존 오류 메시지를 유지하며 `getErrorDetails`에
 `code: "invalid-value"`, `optionPath: "gap"`, 요청값 `actual`, 헤더의 최소 간격 `limit`을 제공한다.
-이 하한은 guide 충돌까지 허용한다는 보장이 아니며 수정된 요청은 다시 검증한다.
+이 하한은 guide 충돌까지 허용한다는 보장이 아니며 수정된 요청은 다시 검증한다. Strict가 아니면 `gap`은
+최소 간격이다(위 "Room inside facets and compositions").
 
 Facet, grid, repeat 및 facet의 `editCompositionLayout`은 `spacing: "canvas" | "plot"`을 받는다.
 기본 canvas는 기존 cell Canvas 사이 gap이다. plot은 내부 data region의 grid track 사이 gap이며
@@ -18,7 +54,8 @@ child plot 크기는 유지한다. 바깥 여백은 각 방향 child margin의 �
 Role/legacy header의 긴 축은 plot에 맞추고, 수직 방향은 retained Cartesian/Polar/Parallel guide text와
 local legend의 concrete ink 바깥에 offset만큼 배치한다. 내부 guide/header 예약은 gap 안에 들어가야 한다.
 바깥 header lane은 inferred parent Canvas에 예약하며 child Canvas와 명시적 plot gap은 바꾸지 않는다.
-남겨둔 축/범례/헤더가 다른 panel plot 또는 다른 panel guide와 겹치면 원자적으로 거부한다.
+남겨둔 축/범례/헤더가 다른 panel plot 또는 다른 panel guide와 겹치면 strict unit은 원자적으로 거부하고,
+그렇지 않은 unit은 gap을 넓힌다.
 Panel background는 plot 안에만 그려 인접 panel을 덮지 않으며 parent background가 외곽을 채운다.
 Shared legend와 title의 parent 예약은 기존 규칙을 유지한다. Concat에는 spacing 옵션을 거부한다.
 Evidence: `test/unit/actions/composition/facet-plot-spacing.test.js`, `test/unit/grammar/layout/facets.test.js`.
@@ -180,8 +217,9 @@ Evidence: `test/unit/layout/facet-top-lane.test.js`, `test/unit/actions/composit
 - Empty-string facet values remain semantic values and render with the deterministic visible header `(empty)`.
 - Facet child cardinality는 공통 generated-item 한도 `10,000`을 적용하며 child derivation 전 `partitionRows * childCount <= 10,000,000`
   work budget을 검증한다.
-- Facet materialization fails atomically when a header leaves the composed Canvas, intersects another header or its
-  child plot, or when a shared legend leaves the composed Canvas. Legacy outside promotion cannot intersect the child-plot union; authored corners/free placement may overlap marks while retaining axis/header clearance.
+- Facet materialization fails atomically when a header leaves the composed Canvas sideways or intersects another
+  header, when a strict unit's header intersects its child plot, or when a shared legend that the layout cannot
+  hold leaves the composed Canvas (see "Room inside facets and compositions"). Legacy outside promotion cannot intersect the child-plot union; authored corners/free placement may overlap marks while retaining axis/header clearance.
 
 ### Formal values — `facet`
 

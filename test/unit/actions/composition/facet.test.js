@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { chart, hconcat, render } from "../../../../src/index.js";
+import { getErrorDetails } from "../../../../src/diagnostics.js";
+import { resolveConcreteGraphicBounds } from "../../../../src/grammar/schemas/graphicBounds.js";
 import { createMockCanvasContext, findCanvasCalls } from
   "../../../support/canvas.js";
 
@@ -293,11 +295,12 @@ test("rejects clipped facet headers and shared legends atomically", () => {
       kind: `Very long category ${index}`
     })
   ));
-  const legendBase = chart()
+  const legendUnit = layout => chart()
     .createCanvas({
       width: 160,
       height: 120,
-      margin: { top: 30, right: 15, bottom: 15, left: 15 }
+      margin: { top: 30, right: 15, bottom: 15, left: 15 },
+      ...(layout === undefined ? {} : { layout })
     })
     .createData({ values: legendRows })
     .createPointMark()
@@ -305,14 +308,27 @@ test("rejects clipped facet headers and shared legends atomically", () => {
     .encodeY({ field: "y", scale: { nice: false, zero: false } })
     .encodeRadius({ value: 2 })
     .encodeColor({ field: "kind", fieldType: "nominal" });
+  const legendBase = legendUnit("strict");
   assert.throws(
     () => legendBase.facet({
       field: "facet",
       guides: { legend: "shared" }
     }),
-    /Facet shared legend requires more space/
+    error => {
+      assert.match(error.message, /Facet shared legend requires more space/);
+      const details = getErrorDetails(error);
+      assert.equal(details.reason, "canvas-overflow");
+      assert.ok(details.canvasOverflow.bottom > 0);
+      return true;
+    }
   );
   assert.equal(legendBase.compositionSpec, undefined);
+  // Unless the layout is exact, the composed Canvas is as wide and as tall as the shared legend.
+  const held = legendUnit().facet({ field: "facet", guides: { legend: "shared" } });
+  const composed = held.graphicSpec.objects.canvas.properties;
+  const legend = resolveConcreteGraphicBounds(held.graphicSpec, `${held.compositionSpec.id}-legend`);
+  assert.ok(legend.bottom > 120 && legend.bottom <= composed.height && legend.right <= composed.width);
+  assert.equal(Object.values(held.children)[0].graphicSpec.objects.canvas.properties.height, 120);
 });
 
 test("renders an empty-string facet value with a stable visible header", () => {

@@ -434,6 +434,13 @@
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"`fitCanvas(options?)`\" on docs/api/canvas.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
+    "id": "docs/api/canvas.md#when-the-canvas-grows:1",
+    "sha256": "e79d52b69a08a1673effbc04a529e0ffa652586557430903f8e1bbacdcdc2fd2",
+    "mode": "contextual-fragment",
+    "owner": "docs/api/canvas.md",
+    "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"When the Canvas grows\" on docs/api/canvas.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
+  },
+  {
     "id": "docs/api/composition/editing.md#edit-the-layout:1",
     "sha256": "a3eac96bd8fc188df26249d3b3fef8e7d11b4bfa3a47ea853e316fd248717d90",
     "mode": "contextual-fragment",
@@ -2296,6 +2303,13 @@
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Recover without losing the previous chart\" on docs/errors-and-recovery.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
+    "id": "docs/errors-and-recovery.md#layout-details:1",
+    "sha256": "0a6b370d1cdec8d5a5956ac5a3f01b7861d9e41b249b5b9c77f7a6e5bf4a7f76",
+    "mode": "contextual-fragment",
+    "owner": "docs/errors-and-recovery.md",
+    "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Layout details\" on docs/errors-and-recovery.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
+  },
+  {
     "id": "docs/extension/action-authoring.md#register-the-implementation:1",
     "sha256": "8e908d08e2c824437ed07c1c7607993ed32d2b7d906a3c32d4fcbb645b5d08aa",
     "mode": "contextual-fragment",
@@ -2644,6 +2658,13 @@
     "mode": "contextual-fragment",
     "owner": "docs/troubleshooting.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"A guide does not fit the margins\" on docs/troubleshooting.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
+  },
+  {
+    "id": "docs/troubleshooting.md#the-chart-is-larger-than-the-size-i-asked-for:1",
+    "sha256": "04ab13180eb90f009aae8989abdd84c0740995f862753ef776476f62e6cb3a0e",
+    "mode": "contextual-fragment",
+    "owner": "docs/troubleshooting.md",
+    "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"The chart is larger than the size I asked for\" on docs/troubleshooting.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/tutorials/area-layout.md#choose-bounds-and-orientation:1",

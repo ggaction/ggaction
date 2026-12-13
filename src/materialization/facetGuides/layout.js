@@ -4,6 +4,7 @@ import { PLOT_LEGEND_POSITIONS } from "../../layout/legend.js";
 import { resolveConcreteGraphicBounds } from "../../grammar/schemas/graphicBounds.js";
 import { resolveTextBounds, textBoundsIntersect } from "../../core/textMetrics.js";
 import { resolveFacetHeaderItems, retainedFacetGuideIds } from "../facetHeaders.js";
+import { legacyCategoricalLegendExtent } from "./legacyCategorical.js";
 
 function translated(bounds, x, y) {
   return { left: bounds.left + x, right: bounds.right + x,
@@ -46,6 +47,18 @@ function placedBounds(bounds, plot, position, align, offset, alongOffset = 0) {
   return { left, right: left + width, top, bottom: top + height };
 }
 
+// The lane beside the grid has a fixed width and the height of the grid. A
+// legend with longer labels or more rows than that makes the inferred Canvas
+// wider and taller, unless the unit asked for exact layout.
+function holdingLegacyLegend(program, layout, prepared) {
+  if (program.compositionSpec.children.some(id =>
+    program.children[id].materializationConfigs.canvas?.layout === "strict")) return layout;
+  const extent = legacyCategoricalLegendExtent(prepared, program.materializationConfigs.textMetrics);
+  return { ...layout,
+    width: Math.max(layout.width, Math.ceil(layout.legend.x + extent.right + layout.padding.right)),
+    height: Math.max(layout.height, Math.ceil(layout.legend.y + extent.bottom + layout.padding.bottom)) };
+}
+
 // The parent Canvas is inferred. Retain the explicit child snapshots, then fit
 // the concrete promoted guide instead of adding a second child-margin lane.
 export function resolvePromotedFacetLegendLayout(program, {
@@ -53,6 +66,7 @@ export function resolvePromotedFacetLegendLayout(program, {
 }) {
   if (prepared?.mode === "authored") return resolveAuthoredFacetLegendLayout(program, { layout, plot, title, prepared,
     guides: retainedGuideBounds(program, layout, plots, preparedHeaders) });
+  if (prepared?.mode === "legacyCategorical") return { plot, layout: holdingLegacyLegend(program, layout, prepared) };
   if (prepared?.mode !== "promoted") return { layout, plot };
   const group = prepared.occupiedGroup;
   if (group?.placement.at !== undefined ||

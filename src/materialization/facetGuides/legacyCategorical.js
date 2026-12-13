@@ -1,7 +1,7 @@
 import {
   resolveSharedFacetLegends
 } from "../../grammar/facets/guides.js";
-import { formatVisibleText } from "../../core/textMetrics.js";
+import { formatVisibleText, resolveTextBounds } from "../../core/textMetrics.js";
 import { mapOrdinalValues } from "../../grammar/scales/index.js";
 import { DEFAULT_COLORS, DEFAULT_FONT_FAMILY } from "../../theme/defaults.js";
 
@@ -88,8 +88,25 @@ export function resolveLegacyCategoricalLegend(program) {
   };
 }
 
+// Where the legend ends when its title starts at the origin: the right edge of
+// its widest text and the lower edge of its last row.
+export function legacyCategoricalLegendExtent(prepared, profile) {
+  const items = legendItems(prepared.legend, 0, 0);
+  const texts = items.filter(item => item.type === "text").map(item => resolveTextBounds(item.properties, profile));
+  return { right: Math.max(...texts.map(bounds => bounds.right)),
+    bottom: Math.max(...texts.map(bounds => bounds.bottom), 29 + (prepared.legend.domain.length - 1) * 26 + 6) };
+}
+
 export function materializeLegacyCategoricalLegend(program, prepared, layout) {
-  const legend = prepared.legend;
+  return collection(
+    program,
+    `${program.compositionSpec.id}-legend`,
+    legendItems(prepared.legend, layout.legend.x, layout.legend.y)
+  );
+}
+
+function legendItems(legend, left, top) {
+  const layout = { legend: { x: left, y: top } };
   const items = [textItem(legend.field, layout.legend.x, layout.legend.y, {
     fontSize: 12,
     fontWeight: 700,
@@ -127,9 +144,5 @@ export function materializeLegacyCategoricalLegend(program, prepared, layout) {
       fontSize: 10.5
     }));
   });
-  return collection(
-    program,
-    `${program.compositionSpec.id}-legend`,
-    items
-  );
+  return items;
 }

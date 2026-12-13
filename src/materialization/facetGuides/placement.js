@@ -2,6 +2,8 @@ import { translateGraphic } from "../graphicTranslation.js";
 import { cartesianAxisOwners } from "../../selectors/axes.js";
 import { resolveLegendGroupPlacement } from "../../layout/legendGroup.js";
 import { isPlainObject } from "../../core/immutable.js";
+import { annotateError } from "../../core/diagnostics.js";
+import { canvasOverflowError } from "../../layout/canvas.js";
 import { resolveConcreteGraphicBounds } from
   "../../grammar/schemas/graphicBounds.js";
 import { planFacetGuideOwnership } from "../../grammar/facets/guides.js";
@@ -102,11 +104,9 @@ function assertSharedLegendFits(program, id, layout, plot, occupiedGroup) {
       Math.max(bounds.left, plot.x) &&
     Math.min(bounds.bottom, plot.y + plot.height) >
       Math.max(bounds.top, plot.y);
-  if (outside || overlapsPlot && occupiedGroup === undefined) {
-    throw new Error(
-      "Facet shared legend requires more space than the composed Canvas provides."
-    );
-  }
+  const message = "Facet shared legend requires more space than the composed Canvas provides.";
+  if (outside) throw canvasOverflowError(message, [bounds], layout);
+  if (overlapsPlot && occupiedGroup === undefined) throw annotateError(new Error(message), { reason: "guide-collision" });
   return program;
 }
 

@@ -128,7 +128,7 @@ distance while active; resetting them restores that retained fallback.
 For a combined categorical-and-size legend, `title: false` hides the categorical
 title; the size block retains its independent title, matching `editLegend`.
 Bottom legends use the same item grid as top legends and can use left, center,
-or right alignment; side legends require center alignment. Left categorical,
+or right alignment; side legends use center alignment, and moving a legend to a side resets a stored alignment. Left categorical,
 composite point, and size blocks use vertical flow and preserve symbol-to-label
 and resolved-domain order. Both sides use vertical direction and a top title. `columns` is a positive
 integer and defaults to one on the sides. Items fill each column from top to

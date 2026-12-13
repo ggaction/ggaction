@@ -43,7 +43,8 @@ option or resource-limit validator supplies them; native/filesystem failures
 can return `undefined`.
 
 Optional fields are `action`, `operation`, `reason`, `use`, `optionPath`, `resourceId`, `candidates`,
-`limit`, `actual`, `ownerId`, `expected`, and `dependencies`. `action` is the action you called and `operation` identifies the innermost wrapped action that
+`limit`, `actual`, `ownerId`, `expected`, and `dependencies`; layout failures add the fields under
+[Layout details](#layout-details). `action` is the action you called and `operation` identifies the innermost wrapped action that
 observed the error (or an explicitly named renderer); they differ when a chart-level action fails inside one of its steps.
 `reason` narrows the code; every value is listed under [Reasons](#reasons). `use` names the action to call instead when the library knows it: a
 `createHorizontalGrid` that names another scale than the grid already follows reports `use: "editHorizontalGrid"`. `optionPath` identifies
@@ -51,9 +52,9 @@ the supplied key or the validator's named quantity. `candidates` lists resource
 IDs. `ownerId` identifies a failed dependency owner; `dependencies` lists its
 blocking resources. `expected` is a string or number describing the required
 identity or revision. `actual` and `limit` are numeric measurements or bounds. For a
-`spacing: "plot"` facet whose `gap` is smaller than its headers, `optionPath: "gap"` reports the requested gap in `actual`
+`spacing: "plot"` facet of `layout: "strict"` panels whose `gap` is smaller than its headers, `optionPath: "gap"` reports the requested gap in `actual`
 and the minimum header clearance in `limit`. Retry with that clearance and
-validate again: other retained guides can require additional space. No row values or complete program
+validate again: other retained guides can require additional space. On the default layout the gap is a minimum and widens by itself. No row values or complete program
 state are included. Use codes and available fields for recovery, and retain
 the message for human diagnosis. Do not parse complete message text.
 
@@ -114,22 +115,59 @@ Compositions and facets:
 | `reason` | The call was rejected because | Next call |
 | --- | --- | --- |
 | `composition` | No view of a composition accepts the call; the message carries each view's own reason and `candidates` lists the view ids. When every view refuses for the same reason, that reason is reported instead | A call one view accepts, or `target: { childPath: [...] }` to name the view |
-| `facet-header-space` | Facet header text is larger than the space above each panel holds, such as `headers: { fontSize: 24 }` over 240 by 200 panels | Smaller header text |
+| `facet-header-space` | Facet headers do not fit where they were placed: headers on a side that are longer than the panel, headers that cross each other or leave the facet sideways, or any header that does not fit `layout: "strict"` panels. On the default layout a header above a panel that is too large for the panel margin is not an error: the panel moves down | Shorter or smaller header text, a larger panel, or headers above the panels |
 
 Layout. On a Canvas made with `createCanvas()` or `createCanvas({ width,
 height })`, a title, legend, axis label, or tick that needs more room is not an
 error: the plot gives up space and the Canvas grows when that is not enough
 (see [Layout on a fixed Canvas](./editing-charts.md#layout-on-a-fixed-canvas)).
-The first four reasons below are raised when the author asked for an exact
-layout:
+The same holds for marks that need a larger plot: a table, packed points, a
+pyramid label, a legend in a plot corner. The first four reasons below are
+raised when the author asked for an exact layout, or when the Canvas would have
+to grow past 16384 pixels a side:
 
 | `reason` | The call was rejected because | Next call |
 | --- | --- | --- |
-| `guide-space` | `layout: "strict"`: the chart title needs more margin on its edge than the Canvas has | A larger `margin`, or `editCanvas({ layout: "auto" })` |
-| `canvas-overflow` | `layout: "strict"`: an axis or legend extends past the authored margin. Any layout: `editLegendLayout({ at })` places the legend group outside the Canvas | A larger `margin` or Canvas, the default layout, or an anchor inside the Canvas |
+| `guide-space` | `layout: "strict"`: the chart title needs more margin on its edge than the Canvas has, or a mark or in-plot legend needs a larger plot (`plotShortfall` says by how much). Exact `plot: { width, height }`: an in-plot legend or table does not fit the plot you gave. Default layout: the content needs a Canvas larger than 16384 pixels a side; the message ends with `Growing the Canvas to <width>×<height> (at most 16384 pixels a side) did not make the room.` | `editCanvas({ width, height })` with `canvas` enlarged by `plotShortfall`, less content (`rowLimit`, legend `columns`, shorter text), or `editCanvas({ layout: "auto" })` |
+| `canvas-overflow` | `layout: "strict"`: an axis, legend, or polar label extends past the Canvas; `canvasOverflow` gives the distance on each side. Exact `plot: { width, height }`: a legend group placed with `at` or an explicit `offset` extends past the Canvas (`requiresExplicitCanvas: true`) | A `margin` or Canvas larger by `canvasOverflow`, the default layout, or an anchor inside the Canvas |
 | `guide-collision` | `layout: "strict"`: two guides overlap on one edge, such as an axis title on its own labels or a legend on an axis | A larger `margin`, another `offset`, or the default layout |
-| `label-overlap` | `layout: "strict"` or an exact `plot: { width, height }`: axis labels overlap each other | Fewer or shorter labels, `labels: { overlap: "allow" }` at creation, or the default layout |
+| `label-overlap` | `layout: "strict"`: axis labels overlap each other. Default layout: they still overlap after wrapping, turning, and thinning, which a `responsive` label policy you wrote can cause | Fewer or shorter labels, `labels: { overlap: "allow" }` at creation, or the default layout without a label policy |
 | `layout-unsatisfied` | `responsive.minPlotSize` asks for a larger plot than the Canvas can give | A smaller `minPlotSize`, or a larger Canvas |
+
+### Layout details
+
+A layout failure can carry these fields in addition to the ones above. All
+lengths are logical pixels.
+
+| Field | Value | Use it to |
+| --- | --- | --- |
+| `plotShortfall` | `{ width, height }`: how much wider and taller the plot must be | Enlarge the Canvas by that much |
+| `requiredCanvas` | `{ left, right, top, bottom }`: the bounds the measured layout needed | Set the Canvas to at least `right - left` by `bottom - top` |
+| `canvasOverflow` | `{ top, right, bottom, left }`: how far content extends past each Canvas edge, `0` on a side that fits | Add that much margin or Canvas on each side |
+| `requiresExplicitCanvas` | `true` when a legend group you placed with `at` or `offset` leaves a Canvas with exact `plot` dimensions: the library does not move it or grow the margins for it | Change the placement, or set the margin yourself |
+| `canvas` | `{ width, height }`: the size you asked for | Compare with what is needed |
+| `minPlotSize` | `{ width, height }`: the smallest plot the layout keeps | See why the guides did not fit beside it |
+| `measuredLayout` | `{ status, reason }` of the measured layout, or its message | Tell a layout that ran out of space (`insufficient-space`) from one that did not settle |
+| `layout` | The complete result of a `responsive` Canvas solve, with `reason: "layout-unsatisfied"` | Read `requiredBounds` and `requiredPlotSize` |
+
+```javascript
+import { getErrorDetails } from "ggaction/diagnostics";
+
+try {
+  strictChart.createTablePlot({ columns: ["name", "value"] });
+} catch (error) {
+  const details = getErrorDetails(error);
+  if (details?.reason === "guide-space" && details.plotShortfall) {
+    const { width, height } = strictChart.graphicSpec.objects.canvas.properties;
+    strictChart
+      .editCanvas({
+        width: width + details.plotShortfall.width,
+        height: height + details.plotShortfall.height
+      })
+      .createTablePlot({ columns: ["name", "value"] });
+  }
+}
+```
 
 ## Recover without losing the previous chart
 
@@ -166,13 +204,16 @@ logs; do not log sensitive row contents by default.
   `scale`, or coordinate ID. The library does not invent numeric suffixes.
 - **Missing field or incompatible field type:** inspect the input schema and
   choose the intended field; do not substitute the first numeric column.
-- **A guide needs more room:** on the default layout this is not a failure.
+- **A guide or mark needs more room:** on the default layout this is not a failure.
   The plot gives up space, long titles and legends wrap, crowded axis labels
   turn and thin, and the Canvas grows when needed; the size you asked for stays
-  in `program.materializationConfigs.canvas.requestedSize`. Only
+  in `program.materializationConfigs.canvas.requestedSize` and
+  `inspectProgram(program).findings` reports `canvas-grown`.
   `createCanvas({ layout: "strict" })` rejects the call (`guide-space`,
   `canvas-overflow`, `guide-collision`, `label-overlap`); there, increase the
-  margin or return to the default layout. CSS overflow does not fix graphic
+  margin or the Canvas by the reported `plotShortfall` or `canvasOverflow`, or
+  return to the default layout. An exact placement you wrote (a legend `at`,
+  an exact `plot`) is rejected on either layout. CSS overflow does not fix graphic
   bounds.
 - **A guide is missing or already there:** `edit*` actions for the title, a
   mark's legend, an axis part, or a grid create it when it is missing,

@@ -143,8 +143,12 @@ For role headers, `offset` measures the outward gap to the rotated text block;
 width or height. With plot spacing, an outer rotated header uses existing child
 margin space before reserving more. Child plots keep their sizes. Text that
 crosses the Canvas, another header or a retained guide still fails clearly.
-Legacy headers inside child canvases retain their existing anchor when rotated;
-increase their margin or offset when the rotated text needs more room.
+Legacy headers inside child canvases retain their existing anchor when rotated.
+A header too large for the panel's top margin (large type, rotation, several
+lines) moves the panel down by what is missing plus one line of header type;
+the panel keeps its size and margins. Panels made on a `layout: "strict"`
+Canvas reject such a header instead. A composed facet, like every composition,
+has a whole-pixel width and height.
 
 For an existing facet with plot spacing, the fragment
 `program.editFacetHeaders({ anchor: "content" })` moves each header outward when its
@@ -528,7 +532,10 @@ See the [runnable repeat example](https://github.com/ggaction/ggaction/tree/{{ s
 ## Space between plots
 
 Use `facet({ field: "group", spacing: "plot", gap: 5 })` when the five-pixel gap
-should separate the data regions. The default `"canvas"` mode includes both
+should separate the data regions. The gap is a minimum: headers and axes that
+stand between two plots widen it by what they need, and the stored `gap` stays
+the value you wrote. Panels made on a `layout: "strict"` Canvas keep the exact
+gap and reject a facet whose headers or axes do not fit it. The default `"canvas"` mode includes both
 children's margins between those regions. Plot mode retains each data region's
 size and reserves child margins once around the outer grid. Panel backgrounds
 cover their plots; the parent background covers the surrounding area.
