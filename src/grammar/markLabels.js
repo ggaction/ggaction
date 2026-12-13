@@ -20,10 +20,41 @@ export function validateMarkLabelNormalization(normalizeBy) {
   return normalizeBy;
 }
 
+// What a label shows when its author names no content: a bar or sector its
+// value, a line the series it draws, any other mark the quantity it is placed
+// by (y when both positions are quantities). A summarized position has no
+// single row to read, so it keeps the explicit-field requirement.
+export function defaultMarkLabelContent(source) {
+  const type = source?.mark?.type;
+  if (type === "bar" || type === "arc") return { content: "value" };
+  const fieldOf = channel => {
+    const encoding = source?.encoding?.[channel];
+    return typeof encoding?.field === "string" ? encoding : undefined;
+  };
+  if (type === "line" || type === "trail") {
+    // One label per series: a position along the line is not what it stands for.
+    const series = ["color", "stroke", "group"].map(fieldOf).find(encoding => encoding !== undefined);
+    return series === undefined ? { content: "value" } : { field: series.field };
+  }
+  const measures = ["y", "x"].map(fieldOf)
+    .filter(encoding => encoding?.fieldType === "quantitative" && encoding.aggregate === undefined);
+  return measures.length === 0 ? { content: "value" } : { field: measures[0].field };
+}
+
+// Where an inferred label sits so that it does not cover its mark: above a
+// point, after the end of a line. Bars and sectors keep the centered default.
+export function defaultMarkLabelOffset(source) {
+  const type = source?.mark?.type;
+  if (type === "line" || type === "trail") return { align: "left", dx: 6 };
+  if (type === "point") return { baseline: "bottom", dy: -6 };
+  return {};
+}
+
 export function normalizeMarkLabelContent(source, { content, normalizeBy }) {
   validateMarkLabelContent(content);
   if (!["bar", "arc"].includes(source?.mark?.type)) {
-    throw new Error("Semantic text content requires a Bar or Arc source; use field or value for other marks.");
+    throw new Error("Semantic text content requires a Bar or Arc source; use field or value for other marks." +
+      (source?.mark?.type === undefined ? "" : ` This ${source.mark.type} mark has no single quantity to show.`));
   }
   if (content !== "share" && normalizeBy !== undefined) {
     throw new Error("Text normalizeBy is only supported with share content.");

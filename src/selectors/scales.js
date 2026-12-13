@@ -6,7 +6,12 @@ export function findSemanticScale(program, id) {
 
 export function requireSemanticScale(program, id) {
   const scale = findSemanticScale(program, id);
-  if (scale === undefined) throw annotateError(new Error(`Unknown scale "${id}".`), { code: "missing-resource", resourceId: id });
+  if (scale === undefined) {
+    const ids = program.semanticSpec.scales.map(candidate => candidate.id);
+    throw annotateError(new Error(`Unknown scale "${id}".${ids.length === 0 ? " This chart has no scales yet."
+      : ` This chart has ${ids.map(value => `"${value}"`).join(", ")}.`}`),
+    { code: "missing-resource", resourceId: id, candidates: ids });
+  }
   return scale;
 }
 

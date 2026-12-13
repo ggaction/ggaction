@@ -356,7 +356,9 @@ function defineAction(metadata, implementation, stages) {
         else { try { closeScope(); } catch { /* The invocation error wins. */ } }
       }
     } catch (error) {
-      throw annotateError(error, { code: "action-failed", operation: ownedMetadata.op });
+      // `operation` is the innermost action that failed; `action` is the one the caller invoked.
+      throw annotateError(error, { code: "action-failed", operation: ownedMetadata.op,
+        ...(self.actionStack.length === 0 ? { action: ownedMetadata.op } : {}) });
     }
   }
   const wrappedAction = function wrappedAction(args) { return drainStages(run(this, args)); };

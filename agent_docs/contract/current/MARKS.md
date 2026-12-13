@@ -1105,10 +1105,16 @@ Horizontal Cartesian lines transpose the same series derivation when X is quanti
 - The omitted ID is `<source>-labels`; an existing semantic or graphical resource at that ID is an error. Use an explicit
   ID for an additional label layer on the same source. Different sources have independent default label IDs.
 - `field`, `value`, and `content` are mutually exclusive with the same semantics, supported marks, formatting and validation
-  as `encodeText`. Omitting all three means `content: "value"`; this requires a Bar or Arc with a supported semantic measure.
-  Point/Line/Rule/Rect/Geo require an explicit field or constant rather than guessing one position channel as the value.
+  as `encodeText`. Omitting all three infers what the source stands for, so the same call works whatever mark an earlier
+  step made (shared `defaultMarkLabelContent`): a Bar or Arc shows `content: "value"`; a Line or Trail shows its series
+  field (`color`, then `stroke`, then `group`); any other source shows its unaggregated quantitative position field (`y`
+  when both positions are quantitative). A source with none of these — a summarized position, a ranged Bar, a Line
+  without a series field — still requires an explicit field or constant, and the error says so.
   `format` defaults to `"auto"`, including fractional shares; specify `".0%"` or another percent token for percentages.
-- Appearance defaults to centered/middle text at the source's existing final-item anchor. Other appearance defaults and
+- Appearance defaults to centered/middle text at the source's existing final-item anchor. When the content was inferred
+  for a Point, Line or Trail and the author gave none of `align`, `baseline`, `dx`, `dy` or `placement`, the label is placed
+  clear of its mark instead (shared `defaultMarkLabelOffset`): above a Point (`baseline: "bottom"`, `dy: -6`), after the
+  end of a Line or Trail (`align: "left"`, `dx: 6`). An explicit `field` keeps the centered default. Other appearance defaults and
   source-fill contrast use `createTextMark`. Semantic placement is opt-in; when omitted, no sign-dependent offset is inferred.
   An outside semantic placement uses the ordinary text fill unless the author supplied an explicit fill, while inside and
   center Arc/Rect labels retain source-fill contrast. Explicit appearance overrides the facade defaults.

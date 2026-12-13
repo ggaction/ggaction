@@ -1,3 +1,4 @@
+import { annotateError } from "../../../core/diagnostics.js";
 import { applyMarkBlend } from "../blend.js";
 import { validateRequestedMarkBlend } from "../../../grammar/markBlend.js";
 import { requestedMarkOutline } from "../../../grammar/markOutline.js";
@@ -278,7 +279,7 @@ const editArcMark = /* @__PURE__ */ action(
       label: "arc mark"
     });
     if (Object.hasOwn(args, "fill") && layer.encoding?.color !== undefined) {
-      throw new Error("editArcMark fill cannot be combined with a color encoding.");
+      throw annotateError(new Error("editArcMark fill cannot be combined with a color encoding; use encodeColor with value to replace it."), { reason: "encoded-property", use: "encodeColor" });
     }
     if (Object.hasOwn(args, "stroke") && layer.encoding?.stroke !== undefined) {
       throw new Error(

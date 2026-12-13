@@ -1,3 +1,4 @@
+import { defaultMarkLabelContent, defaultMarkLabelOffset } from "../../../grammar/markLabels.js";
 import { normalizeScreenAnnotationAnchor } from "../../../grammar/screenAnnotation.js";
 import { isGeoLabelSource } from "../../../grammar/geo/mark.js";
 import { applyMarkBlend } from "../blend.js";
@@ -414,16 +415,21 @@ const createMarkLabels = /* @__PURE__ */ action(
         .filter(option => Object.hasOwn(args, option))
         .map(option => [option, args[option]])
     );
-    if (!["field", "value", "content"].some(option => Object.hasOwn(args, option))) {
-      encoding.content = "value";
-    }
+    // With no content named, the label shows what its mark stands for and is
+    // placed clear of it; any placement the author gives replaces that.
+    const inferred = !["field", "value", "content"].some(option => Object.hasOwn(args, option));
+    const sourceLayer = findLayer(this, inherited.source);
+    if (inferred) Object.assign(encoding, defaultMarkLabelContent(sourceLayer));
+    const clear = inferred && encoding.content === undefined && placement === undefined &&
+      !["align", "baseline", "dx", "dy"].some(option => Object.hasOwn(args, option))
+      ? defaultMarkLabelOffset(sourceLayer) : {};
     const layout = args.layout === undefined || args.layout === false ? undefined : args.layout;
     if (layout !== undefined && Object.hasOwn(layout ?? {}, "target")) {
       throw new Error("createMarkLabels layout target is owned by the created label layer.");
     }
     const apply = program => {
       let next = program.createTextMark({
-        id, source: inherited.source, align: "center", baseline: "middle", ...style
+        id, source: inherited.source, align: "center", baseline: "middle", ...clear, ...style
       });
       next = next._withMarkConfig(id, {
         ...next.markConfigs[id],

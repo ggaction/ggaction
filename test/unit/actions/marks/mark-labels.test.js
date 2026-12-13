@@ -39,7 +39,9 @@ test("semantic, raw and constant content use the existing text encoding owner", 
     [{ value: "label" }, ["label", "label"]]
   ]) assert.deepEqual(texts(bars().createMarkLabels(options)), expected);
   const point = base().createPointMark().encodeX({ field: "value" }).encodeY({ field: "value" });
-  assert.throws(() => point.createMarkLabels(), /Bar or Arc/);
+  // With no content named, a point shows the quantity it is placed by.
+  assert.deepEqual(texts(point.createMarkLabels(), "point-labels"), ["2", "6"]);
+  assert.throws(() => point.createMarkLabels({ content: "value" }), /Bar or Arc/);
   assert.deepEqual(texts(point.createMarkLabels({ field: "category" }), "point-labels"), ["A", "B"]);
 });
 

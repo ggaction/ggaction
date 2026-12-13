@@ -38,6 +38,7 @@ import { APPEARANCE_MARK_TYPES, FIXED_APPEARANCE_MARK_TYPES } from "./core/vocab
 import { ChartProgram } from "./ChartProgram.js";
 import { BasicChartProgram } from "./BasicChartProgram.js";
 import { getWrappedActionMetadata, supportsScopedActionTargets } from "./core/action.js";
+import { getErrorDetails } from "./core/diagnostics.js";
 import { cloneAndFreeze, isOwned, isPlainObject } from "./core/immutable.js";
 import { encodeValue } from "./persistence/codec.js";
 import {
@@ -152,7 +153,9 @@ export function getDatasetSchema(program, { data, childPath } = {}) {
   return cloneAndFreeze({ data: dataset.id, schema });
 }
 
-export function describeAction(program, { action, target, options = {} } = {}) {
+export function describeAction(program, { action, target, options = {}, execute = false } = {}) {
+  if (typeof execute !== "boolean") throw new TypeError("describeAction execute must be a boolean.");
+  if (execute) return describeExecutedAction(program, { action, target, options });
   requireProgram(program);
   if (!isPlainObject(options)) throw new TypeError("describeAction options must be a plain object.");
   if (isPlainObject(options.target) || Array.isArray(options.target)) {
@@ -335,6 +338,37 @@ export function describeAction(program, { action, target, options = {} } = {}) {
       { name: "execution", status: "not_run", evidencePaths: [], findings: [] }
     ],
     findings: finding
+  });
+}
+
+// Static checks cannot see what fitting, layout and data decide. A program is
+// immutable, so the call itself is the dry run: it changes nothing either way.
+function describeExecutedAction(program, { action, target, options }) {
+  const description = describeAction(program, { action, target, options });
+  if (description.applicability !== "supported") return description;
+  const scoped = target?.childPath === undefined || target.childPath.length === 0;
+  const takesTarget = description.parameterDefinitions.some(definition => definition.path === "target");
+  const call = target?.kind === "mark" && options.target === undefined && takesTarget
+    ? { ...options, target: target.id } : options;
+  let finding;
+  if (scoped && !isPlainObject(options.target) && !Array.isArray(options.target)) {
+    try { program[action](call); }
+    catch (error) {
+      const details = getErrorDetails(error) ?? {};
+      finding = { severity: "error", code: details.code === undefined || details.code === "action-failed" ? "execution-failed" : details.code,
+        reason: details.reason ?? "execution", message: error instanceof Error ? error.message : String(error),
+        ...(details.operation === undefined ? {} : { operation: details.operation }),
+        ...(details.use === undefined ? {} : { use: details.use }),
+        ...(details.candidates === undefined ? {} : { candidates: [...details.candidates] }) };
+    }
+  } else return description;
+  return cloneAndFreeze({
+    ...description,
+    applicability: finding === undefined ? "supported" : "incompatible",
+    checks: description.checks.map(check => check.name !== "execution" ? check
+      : { ...check, status: finding === undefined ? "passed" : "failed", evidencePaths: Object.keys(options),
+        findings: finding === undefined ? [] : [finding] }),
+    findings: finding === undefined ? description.findings : [...description.findings, finding]
   });
 }
 

@@ -6847,7 +6847,7 @@ export interface RemovePathOrderOptions {
 export type CategoryValue = string | number | boolean;
 export type CategoryOrderSummary = {
   field: string;
-  aggregate: "sum" | "mean" | "min" | "max";
+  aggregate: "sum" | "mean" | "median" | "min" | "max";
 };
 export type CategoryOrder =
   | {

@@ -72,10 +72,11 @@ test("orders categories and counts with stable first-appearance ties", () => {
   );
 });
 
-test("supports sum, mean, min, and max summary ordering", () => {
+test("supports sum, mean, median, min, and max summary ordering", () => {
   const expected = {
     sum: ["Beta", "Alpha", "Gamma"],
     mean: ["Alpha", "Beta", "Gamma"],
+    median: ["Alpha", "Beta", "Gamma"],
     min: ["Alpha", "Gamma", "Beta"],
     max: ["Alpha", "Beta", "Gamma"]
   };
@@ -101,8 +102,8 @@ test("rejects invalid union shapes, mixed category primitives, and summary value
     /does not support direction/
   );
   assert.throws(
-    () => normalizeCategoryOrder({ by: { field: "value", aggregate: "median" } }),
-    /Unsupported category summary aggregate/
+    () => normalizeCategoryOrder({ by: { field: "value", aggregate: "variance" } }),
+    /Unsupported category summary aggregate "variance"\. Use one of sum, mean, median, min, max\./
   );
   assert.throws(
     () => resolveCategoryOrder(

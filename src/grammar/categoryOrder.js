@@ -6,7 +6,7 @@ import { aggregateScalarValues } from "./aggregate.js";
 export const CATEGORY_ORDER_CHANNELS = Object.freeze(["x", "y", "theta"]);
 
 const DIRECTIONS = ["ascending", "descending"];
-const AGGREGATES = ["sum", "mean", "min", "max"];
+const AGGREGATES = ["sum", "mean", "median", "min", "max"];
 
 
 const sameValue = Object.is;
@@ -49,7 +49,7 @@ export function normalizeCategoryOrder({ values, by, direction } = {}) {
     }
     const field = nonEmptyField(by.field, "Category summary field");
     if (!AGGREGATES.includes(by.aggregate)) {
-      throw new Error(`Unsupported category summary aggregate "${by.aggregate}".`);
+      throw new Error(`Unsupported category summary aggregate "${by.aggregate}". Use one of ${AGGREGATES.join(", ")}.`);
     }
     normalizedBy = { field, aggregate: by.aggregate };
   }

@@ -18,6 +18,17 @@ function hasColumn(dataset, field) {
 // by an observation field, or counts observations, keeps reading the nearest
 // input that still carries them; a rule that names a displayed field ranks the
 // displayed rows. Callers limit the result to the categories the mark shows.
+const SUMMARIZED_ROWS = new Set(["markFilter", "summary", "boxSummary", "boxOutlier", "density", "ecdf"]);
+
+// The dataset whose rows a statistical summary, or a chain of them, was computed from.
+export function observationDataset(program, dataset) {
+  let current = dataset;
+  while (current?.source !== undefined && SUMMARIZED_ROWS.has(current.transform?.[0]?.type)) {
+    current = resolveDatasetReference(program, current.source);
+  }
+  return current;
+}
+
 export function categoryOrderDataset(program, layer, dataset, order) {
   if (order.by === undefined || order.by === "category") return dataset;
   const field = order.by === "count" ? undefined : order.by.field;
@@ -26,11 +37,13 @@ export function categoryOrderDataset(program, layer, dataset, order) {
   let current = dataset;
   while (current.source !== undefined) {
     const type = current.transform?.[0]?.type;
+    // A statistical summary (dot, box, violin, ECDF) stands for the rows it
+    // was computed from: the order is summarized from those observations.
     const observations = field === undefined
-      ? type !== "markFilter" && current.id !== ownedSummary
+      ? !SUMMARIZED_ROWS.has(type) && current.id !== ownedSummary
       : hasColumn(current, field);
     if (observations) break;
-    if (type !== "markFilter" && type !== "summary") break;
+    if (!SUMMARIZED_ROWS.has(type)) break;
     current = resolveDatasetReference(program, current.source);
   }
   return current;

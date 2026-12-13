@@ -66,6 +66,22 @@ Regenerate the compact index with `npm run contracts:catalog`. Contract tests ve
   `remove{Theta,Radial}Axis`, `edit{Theta,Radial}Grid`.
 - Evidence: `test/unit/actions/guides/singular-guide-lifecycle.test.js`.
 
+### Failure details
+
+실패한 호출은 앞의 code를 읽지 않고도 다음 호출을 쓸 수 있을 만큼 말해야 한다. `getErrorDetails(error)`의 공통 field:
+
+- `action`: 호출자가 부른 outermost action. `operation`: 실패를 관측한 innermost wrapped action. Action wrapper가 붙인다.
+- `reason`: code를 좁히는 분류. 현재 `duplicate-resource`, `missing-resource`, `mark-type`(target이 다른 mark type이며
+  `markType`을 함께 싣는다), `encoded-property`(constant가 field encoding과 충돌), `discrete-axis`, `selection-grain`,
+  `guide-space`.
+- `use`: library가 대신 부를 action을 알 때 그 이름(`editTitle`, `encodeColor`, `encodeStroke`, …).
+- `candidates`: 선택 가능한 resource id(unknown scale의 scale 목록, unknown mark target의 후보 등).
+- Message는 같은 내용을 문장으로 싣는다. 기존 message의 앞부분은 유지하고 안내는 뒤에 덧붙인다.
+- `describeAction(program, { action, options, execute: true })`는 static check를 통과한 호출을 immutable program에서
+  실제로 실행해 `execution` check를 `passed`/`failed`로 채운다. 실패하면 `applicability`는 `incompatible`이고 finding에
+  message·`reason`·`operation`·`use`·`candidates`를 싣는다. `execute`를 생략하면 기존처럼 `not_run`이다.
+- Evidence: `test/contracts/error-guidance.test.js`, `test/contracts/diagnostics.test.js`.
+
 ## Authoring rules
 
 Each implemented action appears exactly once under `current/` and keeps its purpose, signature, defaults and inference, interactions, state effects, rematerialization effects, errors, formal values, value coverage, future state, and executable evidence together. Shared family behavior may be stated once in the same domain file. Planned values must stay out of current signatures and public docs.

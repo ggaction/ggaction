@@ -1,3 +1,4 @@
+import { annotateError } from "../../../core/diagnostics.js";
 import { resolveAxisTickGeometry } from "../../../grammar/axisGeometry.js";
 import { valuesFromTickConfig, assertGuideValuesInDomain } from "../../../materialization/guides/tickValues.js";
 import { assertAxisFrame, previewAxisFrame } from "./frame.js";
@@ -88,7 +89,11 @@ function geometry(program, channel, config, axisId = channel) {
     !["linear", "time", "ordinal", "band", "point"].includes(scale?.type) &&
     !isTransformedScaleType(scale?.type)
   ) || !bounds) throw new Error("Axis ticks require a supported resolved scale and Canvas bounds.");
-  if (discrete && config.mode !== "values") throw new Error("Discrete axis ticks require explicit or inferred values, not count.");
+  if (discrete && config.mode !== "values") {
+    throw annotateError(new Error(`Discrete axis ticks require explicit or inferred values, not count. The ${channel} axis ` +
+      `shows categories, one tick each: pass values to choose which, or set count on the ${channel === "x" ? "y" : "x"} axis.`),
+    { reason: "discrete-axis", channel });
+  }
   const domain = scale.domain;
   const values = valuesFromTickConfig(program, config);
   validateGeneratedItemLimit(values.length, "Tick value count");

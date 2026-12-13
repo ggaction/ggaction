@@ -989,7 +989,9 @@ encodeX2(options: RulePositionAssignment | AreaSecondaryXAssignment): ChartProgr
   이 검사는 저자가 목록을 줄 때만 한다. 저장된 목록은 이후 field 재지정이나 data 축소로 일부 값이
   사라져도 무효가 되지 않는다: 지금 없는 값은 건너뛰고, 다시 나타나면 제자리로 돌아온다.
 - `by`: `"category" | "count" | { field, aggregate }`. Summary `aggregate`는
-  `"sum" | "mean" | "min" | "max"`이며 모든 source row의 summary field가 finite number여야 한다.
+  `"sum" | "mean" | "median" | "min" | "max"`이며 모든 source row의 summary field가 finite number여야 한다.
+  Target의 data가 statistical summary(`summary`, `boxSummary`, `density`, `ecdf`)나 mark filter이면 그 upstream의
+  observation rows에서 요약한다. 따라서 dot·lollipop·box·violin에도 같은 호출이 통한다.
   Category mode는 하나의 primitive type만 비교하고 number는 numeric, boolean은 `false < true`, string은
   code-point lexical order를 사용한다.
 - `direction`: computed mode의 `"ascending" | "descending"`, 기본값은 ascending이다. Count/summary/category

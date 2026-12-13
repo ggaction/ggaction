@@ -1,5 +1,5 @@
 import { validateUserId } from "../core/identifiers.js";
-import { findDataset } from "../selectors/datasets.js";
+import { findDataset, observationDataset } from "../selectors/datasets.js";
 import { resolveEligibleLayer } from "../selectors/layers.js";
 import { findScaleConsumers } from "./scales/consumers/index.js";
 import { CATEGORY_ORDER_CHANNELS } from "../grammar/categoryOrder.js";
@@ -40,9 +40,13 @@ export function resolveCategoryOrderAssignment(program, args, operation, { activ
     throw new Error(`Mark "${layer.id}" requires an existing dataset.`);
   }
   const consumers = findScaleConsumers(program, encoding.scale);
+  // Layers of one statistical plot read different summaries of the same rows
+  // (a box and its outliers): they share one category order.
+  const observed = value => observationDataset(program, value)?.id;
   const incompatible = consumers.find(consumer =>
     consumer.layer.id !== layer.id &&
-    (consumer.layer.data !== layer.data || consumer.encoding.field !== encoding.field)
+    (consumer.encoding.field !== encoding.field || (consumer.layer.data !== layer.data &&
+      observed(findDataset(program, consumer.layer.data)) !== observed(dataset)))
   );
   if (incompatible !== undefined) {
     throw new Error(

@@ -28,7 +28,16 @@ export function resolveEligibleLayer(program, {
   const candidates = program.semanticSpec.layers.filter(predicate);
   if (target !== undefined) {
     const selected = candidates.find(layer => layer.id === target);
-    if (selected === undefined) throw annotateError(new Error(`Unknown ${label} ${targetOption} "${target}".`), { code: findLayer(program, target) ? "incompatible-resource" : "missing-resource", resourceId: target, optionPath: targetOption });
+    if (selected === undefined) {
+      const existing = findLayer(program, target);
+      // A target that exists but is another kind of mark says what it is.
+      const actual = existing?.mark?.type === undefined ? "" : ` "${target}" is a ${existing.mark.type} mark.`;
+      throw annotateError(new Error(`Unknown ${label} ${targetOption} "${target}".${actual}`), {
+        code: existing ? "incompatible-resource" : "missing-resource", resourceId: target, optionPath: targetOption,
+        ...(existing?.mark?.type === undefined ? {} : { reason: "mark-type", markType: existing.mark.type }),
+        ...(existing ? {} : { candidates: candidates.map(layer => layer.id) })
+      });
+    }
     return selected;
   }
   const selected = candidates.find(layer => layer.id === current);

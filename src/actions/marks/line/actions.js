@@ -1,3 +1,4 @@
+import { annotateError } from "../../../core/diagnostics.js";
 import { requestedMarkShadow } from "../../../grammar/markShadow.js";
 import { applyMarkBlend } from "../blend.js";
 import { validateRequestedMarkBlend } from "../../../grammar/markBlend.js";
@@ -327,9 +328,9 @@ const editLineMark = /* @__PURE__ */ action(
       layer.encoding?.color !== undefined ||
       layer.encoding?.stroke !== undefined
     )) {
-      throw new Error(
+      throw annotateError(new Error(
         "editLineMark stroke cannot be combined with a color encoding or a stroke encoding; use encodeStroke with value to replace it."
-      );
+      ), { reason: "encoded-property", use: "encodeStroke" });
     }
     for (const channel of ["strokeWidth", "opacity"]) {
       if (Object.hasOwn(args, channel) && layer.encoding?.[channel]?.field !== undefined) {

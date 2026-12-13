@@ -103,6 +103,26 @@ constraints use the same appearance-channel policy as the actual encoding action
 allocation, and rendering remain `not_run`. Registered extension actions with
 no built-in descriptor return `unverified`.
 
+Static checks cannot see what layout, data and earlier steps decide. Add
+`execute: true` to run the call as well. A program is immutable, so the run
+changes nothing either way:
+
+```javascript
+const check = describeAction(program, {
+  action: "createTitle",
+  options: { text: "Sales" },
+  execute: true
+});
+// On a chart that already has a title:
+// check.applicability === "incompatible"
+// check.checks.find(item => item.name === "execution").findings[0]
+//   -> { reason: "duplicate-resource", use: "editTitle", message: "... Use editTitle to change it." }
+```
+
+A passing run reports the `execution` check as `passed`; a failing one carries
+the error message, its `reason`, the failing `operation` and, when the library
+knows it, the action to `use` instead.
+
 Literal comparison values in `filterMarks`, `selectMarks`, and `editMarkSelection`
 are not field references. Their `field` option selects the column; a string
 `value` such as a category name is checked as a literal.
