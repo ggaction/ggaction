@@ -1,3 +1,4 @@
+import { nothingStated } from "../../../../core/diagnostics.js";
 import { splitGuideVisibility, patchGuideVisibility } from "../../../../materialization/guides/visibility.js";
 import { withGuideLayoutValidation } from "../../../../materialization/guides/layout.js";
 import { action } from "../../../../core/action.js";
@@ -121,7 +122,7 @@ function validateAxisEditArgs(kind, args, operation) {
     operation
   );
   if (Object.keys(args).length === 0) {
-    throw new Error(`${operation} requires at least one axis change.`);
+    throw nothingStated(new Error(`${operation} requires at least one axis change.`));
   }
   if (Object.hasOwn(args, "angle")) validateAngle(args.angle);
   if (Object.hasOwn(args, "line") && args.line !== false) {

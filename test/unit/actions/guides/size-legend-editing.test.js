@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { chart } from "../../../../src/index.js";
 import { chart as basicChart } from "../../../../src/basic.js";
-import { assertAtomicFailures } from "../../../support/program-state.js";
+import { assertAtomicFailures, assertLeavesChartUnchanged } from "../../../support/program-state.js";
 
 function base() {
   return chart().createCanvas({ layout: "strict", width: 640, height: 420,
@@ -79,7 +79,8 @@ test("keeps content edits through filtered data and independent categorical owne
 
 test("rejects unsupported standalone size options and invalid proposals atomically", () => {
   const p = base();
-  const failures = [{}, { count: 1 }, { count: 3.5 }, { count: 10001 }, { title: "" },
+  assertLeavesChartUnchanged(p, () => p.editLegend({}), "an edit that states nothing changes nothing");
+  const failures = [{ count: 1 }, { count: 3.5 }, { count: 10001 }, { title: "" },
     { count: 3, labels: { fontSize: 0 } }, { labels: { offset: -1 } },
     { titleStyle: { offset: 10 } }, { labels: { format: { decimals: 1 } } },
     { target: "other", count: 3 }, { target: null, count: 3 }];

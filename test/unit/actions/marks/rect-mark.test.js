@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { chart } from "../../../../src/index.js";
+import { assertLeavesChartUnchanged } from "../../../support/program-state.js";
 
 const cells = Object.freeze([
   { column: "A", row: "north", value: 10, label: "10" },
@@ -206,6 +207,6 @@ test("validates rect topology and style conflicts without mutating earlier progr
     () => before.editRectMark({ stroke: false, strokeWidth: 2 }),
     /requires an active stroke/
   );
-  assert.throws(() => before.editRectMark({}), /at least one/);
+  assertLeavesChartUnchanged(before, () => before.editRectMark({}), "an edit that states nothing changes nothing");
   assert.equal(before.graphicSpec.objects.rect.items[0].properties.fill, "#4c78a8");
 });

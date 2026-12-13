@@ -59,6 +59,16 @@ function assertProgramSnapshot(program, snapshot) {
   }
 }
 
+/** A request that asks for nothing is answered with the chart as it is. */
+export function assertLeavesChartUnchanged(program, operation, message) {
+  const result = operation();
+  assert.notEqual(result, undefined, message);
+  for (const property of ["semanticSpec", "graphicSpec", "materializationConfigs"]) {
+    assert.deepEqual(result[property], program[property], message ?? `${property} changed`);
+  }
+  return result;
+}
+
 export function assertAtomicFailures(program, cases) {
   const snapshot = snapshotProgram(program);
   for (const { operation, error, inputs = [] } of cases) {

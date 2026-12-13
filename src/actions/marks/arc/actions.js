@@ -1,4 +1,4 @@
-import { annotateError } from "../../../core/diagnostics.js";
+import { annotateError, nothingStated } from "../../../core/diagnostics.js";
 import { applyMarkBlend } from "../blend.js";
 import { validateRequestedMarkBlend } from "../../../grammar/markBlend.js";
 import { requestedMarkOutline } from "../../../grammar/markOutline.js";
@@ -266,9 +266,7 @@ const editArcMark = /* @__PURE__ */ action(
     validateRequestedMarkBlend(args, "arc");
     const strokeDetails = requestedStrokeDetails(args, "editArcMark");
     if (Object.keys(args).every(key => key === "target")) {
-      throw new Error(
-        "editArcMark requires innerRadius, padAngle, fill, opacity, stroke, or strokeWidth."
-      );
+      throw nothingStated(new Error("editArcMark requires innerRadius, padAngle, fill, opacity, stroke, or strokeWidth."));
     }
     const target = Object.hasOwn(args, "target")
       ? validateUserId(args.target, "Arc mark id")

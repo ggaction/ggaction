@@ -95,10 +95,11 @@ test("line color and dash can be removed independently without changing encoded 
   }
 });
 
-test("missing mixed requests fail without removing matching content or changing its trace", () => {
+test("a removal takes the legend content that is there and ignores what is not", () => {
   const source = points().createLegend();
   const before = JSON.stringify(source);
-  assert.throws(() => source.removeLegend({ channels: ["shape", "opacity"] }), /no .*block/);
+  assert.deepEqual(represented(source.removeLegend({ channels: ["shape", "opacity"] })), ["color", "size"]);
+  assert.deepEqual(source.removeLegend({ channels: ["opacity"] }).guideConfigs.legend, source.guideConfigs.legend);
   assert.equal(JSON.stringify(source), before);
   const removed = source.removeLegend({ channels: ["color"] }).removeLegend({ channels: ["shape"] });
   assert.deepEqual(represented(removed), ["size"]);

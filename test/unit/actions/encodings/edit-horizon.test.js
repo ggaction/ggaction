@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { chart } from "../../../../src/ChartProgram.js";
+import { assertLeavesChartUnchanged } from "../../../support/program-state.js";
 
 const rows = Object.freeze([
   Object.freeze({ time: 0, value: -2, category: "A" }),
@@ -130,7 +131,7 @@ test("replays shared and independent Horizon extents in facet cells", () => {
 
 test("rejects invalid Horizon edits before changing prior state", () => {
   const before = horizon();
-  assert.throws(() => before.editHorizon(), /requires at least one/);
+  assertLeavesChartUnchanged(before, () => before.editHorizon(), "an edit that states nothing changes nothing");
   assert.throws(() => before.editHorizon({ bands: 0 }), /positive integer/);
   assert.throws(
     () => before.editHorizon({ x: { field: "time", scale: { id: "other" } } }),

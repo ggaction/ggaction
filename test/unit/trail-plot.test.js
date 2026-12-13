@@ -124,7 +124,7 @@ test("Trail validates the complete candidate before state-changing children", ()
   let access = false;
   assert.throws(() => new Capturing({ ...p }).createTrailPlot({ ...options, x: { get field() { access = true; return "x"; } } }));
   assert.equal(access, false); assert.deepEqual(calls, []); assert.equal(serializeProgram(p), old);
-  assert.throws(() => build().editTrailPlot({}), /nonempty/);
+  { const built = build(); assert.deepEqual(built.editTrailPlot({}).graphicSpec, built.graphicSpec, "an edit that states nothing changes nothing"); }
 });
 
 

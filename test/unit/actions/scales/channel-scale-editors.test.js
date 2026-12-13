@@ -132,12 +132,13 @@ test("rejects ambiguity, selector conflicts, wrong channels, orphan scales, and 
     [wrongName, value => value.editColorScale({ id: "color", reverse: true }), /color channel/],
     [orphan, value => value.editColorScale({ id: "orphan", reverse: true }), /bound to the color/],
     [two, value => value.editColorScale({ target: "missing", reverse: true }), /Unknown mark/],
-    [two, value => value.editColorScale({ target: "first" }), /at least one/],
     [two, value => value.editColorScale({ target: "first", nice: true }), /Unknown.*nice/]
   ]) {
     const before = JSON.stringify(program);
     assert.throws(() => call(program), pattern);
     assert.equal(JSON.stringify(program), before);
   }
+  assert.deepEqual(two.editColorScale({ target: "first" }).semanticSpec.scales, two.semanticSpec.scales,
+    "an edit that states nothing changes nothing");
   assert.equal(typeof basicChart().editColorScale, "undefined");
 });

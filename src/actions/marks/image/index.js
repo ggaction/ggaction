@@ -1,3 +1,4 @@
+import { nothingStated } from "../../../core/diagnostics.js";
 import { closedAction } from "../../../core/action.js";
 import { validateUserId } from "../../../core/identifiers.js";
 import { requireStoredResource } from "../../../selectors/resources.js";
@@ -55,7 +56,7 @@ const createImageMark = /* @__PURE__ */ closedAction(
 const editImageMark = /* @__PURE__ */ closedAction(
   { op: "editImageMark", description: "Edit image placement, resource binding and alternative text." },
   ["target", "image", "alt", ...IMAGE_MARK_CONFIG_KEYS], function (args = {}) {
-    if (Object.keys(args).every(key => key === "target")) throw new Error("editImageMark requires an image edit.");
+    if (Object.keys(args).every(key => key === "target")) throw nothingStated(new Error("editImageMark requires an image edit."));
     const layer = resolveLayer(this, args.target), config = normalizeImageMarkConfig(args, this.markConfigs[layer.id]);
     const image = Object.hasOwn(args, "image") ? resource(this, args.image) : requireStoredResource(this, layer.image);
     const text = Object.hasOwn(args, "alt") ? alt(args.alt) : layer.alt;

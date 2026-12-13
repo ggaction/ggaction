@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { chart } from "../../../../src/index.js";
+import { assertLeavesChartUnchanged } from "../../../support/program-state.js";
 
 const rows = Object.freeze([
   Object.freeze({ facet: "A", x: 0, y: 0 }),
@@ -633,14 +634,9 @@ test("rejects empty, no-op, incomplete-output and invalid edits atomically", () 
   const graphics = before.graphicSpec;
   const config = before.materializationConfigs.data.bin2d;
 
-  assert.throws(
-    () => before.editBin2DData({ target: "cells" }),
-    /requires at least one transform or source option/
-  );
-  assert.throws(
-    () => before.editBin2DData({ target: "cells", bins: { x: 2, y: 2 } }),
-    /requires an actual transform or source change/
-  );
+  // An edit that states nothing, or restates the current bins, changes nothing.
+  assertLeavesChartUnchanged(before, () => before.editBin2DData({ target: "cells" }));
+  assertLeavesChartUnchanged(before, () => before.editBin2DData({ target: "cells", bins: { x: 2, y: 2 } }));
   assert.throws(
     () => before.editBin2DData({ target: "cells", as: { count: "n" } }),
     /requires the complete "x0" output field/

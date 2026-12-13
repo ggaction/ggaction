@@ -3,6 +3,7 @@ import test from "node:test";
 
 import { chart } from "../../../../src/ChartProgram.js";
 import { resolveGraphicBounds } from "../../../../src/layout/canvas.js";
+import { assertLeavesChartUnchanged } from "../../../support/program-state.js";
 
 function createConcreteCanvas() {
   return chart()
@@ -108,7 +109,8 @@ test("preserves automatic size intent until a dimension is explicitly edited", (
 
 test("rejects invalid editCanvas calls", () => {
   assert.throws(() => chart().editCanvas({ width: 640 }), /existing canvas/);
-  assert.throws(() => createConcreteCanvas().editCanvas({}), /at least one option/);
+  const concrete = createConcreteCanvas();
+  assertLeavesChartUnchanged(concrete, () => concrete.editCanvas({}), "an edit that states nothing changes nothing");
   assert.throws(
     () => createConcreteCanvas().editCanvas({ color: "red" }),
     /Unknown editCanvas option/

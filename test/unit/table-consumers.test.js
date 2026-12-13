@@ -60,7 +60,7 @@ test("Table edits preserve omitted columns and reconcile removal of the last cel
   assert.equal(q.graphicSpec.objects.table.children.length,0);
   assert.equal(getMarkItems(q,{target:"table"}).length,0);
   assert.equal(q.graphicSpec.objects.table.items[0].properties.text,"0 of 2 rows shown");
-  assert.throws(()=>q.editTablePlot({}),/nonempty/);
+  assert.deepEqual(q.editTablePlot({}).graphicSpec, q.graphicSpec, "an edit that states nothing changes nothing");
   assert.throws(()=>q.editTablePlot({rowLimit:undefined}),/undefined/);
   assert.throws(()=>q.createTablePlot({columns:["v"]}),/already|exists|unique|id/);
 });

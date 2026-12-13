@@ -99,7 +99,7 @@ test("rejects empty edits and preserves caller-owned options", () => {
 
   options.density.steps = 20;
   assert.equal(edited.markConfigs.gradientPlot.gradientPlot.density.steps, 9);
-  assert.throws(() => program.editGradientPlot({}), /requires at least one/);
+  assert.deepEqual(program.editGradientPlot({}).graphicSpec, program.graphicSpec, "an edit that states nothing changes nothing");
   assert.throws(
     () => program.editGradientPlot({ center: { type: "mode" } }),
     /mean or median/

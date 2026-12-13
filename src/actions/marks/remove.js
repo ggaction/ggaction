@@ -3,6 +3,7 @@ import { cartesianAxisOwners, axisTargetArgs } from "../../selectors/axes.js";
 import { ownedClosure, ownership } from "../../selectors/markOwners.js";
 import { isSourceOwnedText } from "../../grammar/text.js";
 import { closedAction } from "../../core/action.js";
+import { nothingThere } from "../../core/diagnostics.js";
 import { validateUserId } from "../../core/identifiers.js";
 
 import { findSemanticScale } from "../../selectors/scales.js";
@@ -46,7 +47,7 @@ function resolveOwner(program, requested) {
   const current = findLayer(program, program.context.currentMark);
   if (current !== undefined && stable.includes(current)) return current;
   if (stable.length === 1) return stable[0];
-  if (stable.length === 0) throw new Error("removeMark requires an existing mark.");
+  if (stable.length === 0) throw nothingThere("removeMark requires an existing mark.");
   throw new Error("removeMark target is ambiguous; provide target.");
 }
 

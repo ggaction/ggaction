@@ -31,7 +31,8 @@ test('editAxes preserves omitted axes and supports existing component removal', 
 
 test('editAxes rejects missing, malformed, empty, duplicate and late failing edits atomically', () => {
   const p = base(), snapshot = JSON.stringify(p);
-  for (const args of [{}, { x: false }, { x: {} }, { x: [] }, { x: 1 }, { z: {} },
+  assert.equal(JSON.stringify(p.editAxes({}).guideConfigs), JSON.stringify(p.guideConfigs), 'an edit that states nothing changes nothing');
+  for (const args of [{ x: false }, { x: {} }, { x: [] }, { x: 1 }, { z: {} },
     { x: [{ labels: { fontSize: 11 } }] },
     { x: [{ target: 'x', labels: { fontSize: 11 } }, { target: 'x', title: false }] },
     { theta: [{}] }, { x: { labels: { fontSize: 11 } }, y: { labels: { fontSize: -1 } } },

@@ -149,7 +149,7 @@ test("calendar failures preserve the entire old program and trace before structu
   for (const run of [
     () => p.createCalendarLayout(intent), () => p.createCalendarPlot(), () => p.editLayout({ order: "input" }),
     () => p.editLayout({ options: {} }), () => p.editLayout({ options: { end: "2024-02-28" } }),
-    () => p.editCalendarPlot({}), () => p.editCalendarPlot({ cells: { gap: 1 } }), () => p.editCalendarPlot({ labels: { month: null } }),
+    () => p.editCalendarPlot({ cells: { gap: 1 } }), () => p.editCalendarPlot({ labels: { month: null } }),
     () => p.reviseData({ source: "days", id: "bad", values: [{ id: "a", day: "2024-03-01", amount: 7 }] }),
     () => p.removeResource({ kind: "layout", id: "calendarLayout" }), () => p.removeData({ id: "days" })
   ]) { assert.throws(run); assert.equal(serializeProgram(p), snapshot); assert.equal(p.trace, trace); }

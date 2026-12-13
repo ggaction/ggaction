@@ -44,7 +44,7 @@ test("graph filter replace, compose, idempotence and removal use the existing li
   assert.deepEqual(q.removeMarkFilter().graphicSpec, p.graphicSpec);
   assert.deepEqual(composed.removeMarkFilter().graphicSpec, p.graphicSpec);
   assert.equal(Object.hasOwn(q.removeMarkFilter().markConfigs.graphPlot.graphPlot, "view"), false);
-  assert.throws(() => p.removeMarkFilter(), /filter/);
+  assert.deepEqual(p.removeMarkFilter().graphicSpec, p.graphicSpec, "removing a filter that is not there changes nothing");
 });
 
 test("node row, grouped rank and body property selectors exclude edges before evaluation", () => {

@@ -245,18 +245,14 @@ test("rejects invalid or incompatible facet policy edits atomically", () => {
     () => faceted.editFacetGuides({ legend: "shared" }),
     /incompatible resolved legend scale/
   );
-  assert.throws(
-    () => faceted.editFacetScales({ color: "independent" }),
-    /requires at least one channel policy change/
-  );
+  // Restating the policy the facet already has changes nothing.
+  assert.deepEqual(faceted.editFacetScales({ color: "independent" }).compositionSpec, faceted.compositionSpec);
   assert.throws(
     () => faceted.editFacetScales({ shape: "independent" }),
     /not used by an affected layer/
   );
-  assert.throws(
-    () => faceted.editFacetGuides({}),
-    /requires at least one guide policy/
-  );
+  assert.deepEqual(faceted.editFacetGuides({}).compositionSpec, faceted.compositionSpec,
+    "an edit that states nothing changes nothing");
   assert.throws(
     () => pointBase().editFacetScales({ x: "independent" }),
     /requires a composition ChartProgram/

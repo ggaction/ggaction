@@ -191,7 +191,8 @@ test("editPlot revises one option and keeps the rest of the request", () => {
   assert.equal(record(pie.editPlot({ category: "seg" })).options.category, "seg");
   const histogram = KINDS.histogram(base()).editPlot({ field: "price", maxBins: 5 });
   assert.equal(layer(histogram).encoding.x.field, "price");
-  for (const refused of [{}, { id: "other" }]) assert.throws(() => bars.editPlot(refused));
+  assert.throws(() => bars.editPlot({ id: "other" }));
+  assert.deepEqual(bars.editPlot({}).graphicSpec, bars.graphicSpec, "an edit that states nothing changes nothing");
   assert.equal(details(() => bars.editPlot({ target: "missing", x: "seg" })).code, "missing-resource");
 });
 

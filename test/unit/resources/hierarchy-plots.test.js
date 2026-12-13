@@ -33,7 +33,7 @@ test("tree appearance edits preserve layout and remove optional graphics explici
   assert.ok(bodies(q).every(item => item.properties.radius === 9 && item.properties.opacity === 0));
   assert.equal(q.editTreePlot({ labels: {}, links: {} }).graphicSpec.objects.treePlot.items.length, 8);
   assert.equal(serializeProgram(p), old);
-  assert.throws(() => p.editTreePlot({}), /nonempty/);
+  assert.deepEqual(p.editTreePlot({}).graphicSpec, p.graphicSpec, "an edit that states nothing changes nothing");
   assert.throws(() => p.editTreePlot({ nodes: { overrides: [{ key: "missing", fill: "red" }] } }), /exist/);
   assert.throws(() => p.editTreePlot({ nodes: { overrides: [{ key: "a", fill: "red" }, { key: "a", fill: "blue" }] } }), /unique/);
 });

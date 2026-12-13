@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { chart } from "../../../../src/index.js";
-import { assertAtomicFailures } from "../../../support/program-state.js";
+import { assertAtomicFailures, assertLeavesChartUnchanged } from "../../../support/program-state.js";
 
 function overlappingLabels() {
   return chart()
@@ -252,12 +252,10 @@ test("validates the complete policy atomically and cleans up with its mark", () 
         leader: { width: 2 }
       }),
       error: /Unknown label leader option/
-    },
-    {
-      operation: () => base.removeLabelLayout({ target: "labels" }),
-      error: /Unknown removeLabelLayout/
     }
   ]);
+  assertLeavesChartUnchanged(base, () => base.removeLabelLayout({ target: "labels" }),
+    "removing a label layout that is not there changes nothing");
 
   const laidOut = base.layoutLabels({ target: "labels", leader: {} });
   const removed = laidOut.removeMark({ target: "points" });

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { chart } from "../../../../src/index.js";
+import { assertLeavesChartUnchanged } from "../../../support/program-state.js";
 
 function scatterProgram() {
   return chart()
@@ -66,11 +67,9 @@ test("bindMarkData rejects incompatible and incomplete data without changing its
 
 test("bindMarkData enforces lifecycle and option boundaries", () => {
   const before = scatterProgram();
-  assert.throws(
-    () => before.bindMarkData({ target: "points", data: "second" })
-      .bindMarkData({ target: "points", data: "second" }),
-    /already uses dataset/
-  );
+  // Binding a mark to the dataset it already uses changes nothing.
+  const bound = before.bindMarkData({ target: "points", data: "second" });
+  assertLeavesChartUnchanged(bound, () => bound.bindMarkData({ target: "points", data: "second" }));
   assert.throws(
     () => before.bindMarkData({ target: "missing", data: "second" }),
     /Layer "missing" does not exist/

@@ -1,3 +1,4 @@
+import { nothingStated } from "../../../core/diagnostics.js";
 import { isScreenAnnotation, normalizeScreenAnnotationAnchor } from "../../../grammar/screenAnnotation.js";
 import { closedAction } from "../../../core/action.js";
 import { validateUserId } from "../../../core/identifiers.js";
@@ -15,7 +16,7 @@ const editAnnotation = /* @__PURE__ */ closedAction({
   description: "Edit existing text content, datum anchors, offsets and label placement atomically."
 }, OPTIONS, function (args = {}) {
   if (!OPTIONS.some(key => key !== "target" && Object.hasOwn(args, key))) {
-    throw new Error("editAnnotation requires at least one editable property.");
+    throw nothingStated(new Error("editAnnotation requires at least one editable property."));
   }
   const layer = resolveEligibleLayer(this, {
     target: args.target === undefined ? undefined : validateUserId(args.target, "Annotation target"),

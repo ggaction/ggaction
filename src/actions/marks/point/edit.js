@@ -1,4 +1,4 @@
-import { annotateError } from "../../../core/diagnostics.js";
+import { annotateError, nothingStated } from "../../../core/diagnostics.js";
 import { applyMarkBlend } from "../blend.js";
 import { validateRequestedMarkBlend } from "../../../grammar/markBlend.js";
 import { requestedMarkOutline } from "../../../grammar/markOutline.js";
@@ -48,9 +48,7 @@ export const editPointMark = /* @__PURE__ */ action(
       ...STROKE_STYLE_PROPERTIES
     ];
     if (!editable.some(property => Object.hasOwn(args, property))) {
-      throw new Error(
-        "editPointMark requires shape, fill, opacity, stroke, strokeWidth, missing, or maxItems."
-      );
+      throw nothingStated(new Error("editPointMark requires shape, fill, opacity, stroke, strokeWidth, missing, or maxItems."));
     }
     if (args.target !== undefined) validateUserId(args.target, "Point mark id");
     const layer = resolveEligibleLayer(this, {

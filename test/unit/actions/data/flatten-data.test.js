@@ -6,6 +6,7 @@ import { chart as basicChart } from "../../../../src/basic.js";
 import { serializeProgram, deserializeProgram } from "../../../../src/persistence.js";
 import { deriveFlattenRows, normalizeFlattenTransform } from "../../../../src/grammar/flatten.js";
 import { renderToSVG } from "../../../../src/renderers/svg.js";
+import { assertLeavesChartUnchanged } from "../../../support/program-state.js";
 
 const rows = [
   { amounts: [1, 2], labels: ["A", "B"], group: "alpha" },
@@ -108,7 +109,7 @@ test("Full flattened edits create immutable revisions and rebind renamed scalar 
   assert.equal(next.graphicSpec.objects.scatterPlot.items.length,5);
   assertEquivalentMeaning(next.graphicSpec,p.graphicSpec);
   assert.deepEqual(next.semanticSpec.datasets[0].values,rows);
-  assert.throws(()=>p.editFlattenData({target:"expanded"}),/empty|requires|at least/i);
+  assertLeavesChartUnchanged(p,()=>p.editFlattenData({target:"expanded"}),"an edit that states nothing changes nothing");
 });
 
 test("Full dependent replay rejects by default and recomputes an expansion chain atomically", () => {

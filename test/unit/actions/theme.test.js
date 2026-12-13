@@ -371,9 +371,9 @@ test("validates theme lifecycle and keeps failures atomic", () => {
   for (const operation of [
     () => empty.applyTheme(),
     () => empty.applyTheme({ theme: "unknown" }),
-    () => empty.applyTheme({ theme: "dark", extra: true }),
-    () => empty.removeTheme()
+    () => empty.applyTheme({ theme: "dark", extra: true })
   ]) assert.throws(operation);
+  assert.deepEqual(empty.removeTheme().graphicSpec, empty.graphicSpec, "removing a theme that is not there changes nothing");
   assert.equal(JSON.stringify(empty), snapshot);
   assert.throws(() => empty.applyTheme({ theme: "dark" }).removeTheme({ extra: true }));
 });

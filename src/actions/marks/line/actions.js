@@ -1,4 +1,4 @@
-import { annotateError } from "../../../core/diagnostics.js";
+import { annotateError, nothingStated } from "../../../core/diagnostics.js";
 import { requestedMarkShadow } from "../../../grammar/markShadow.js";
 import { applyMarkBlend } from "../blend.js";
 import { validateRequestedMarkBlend } from "../../../grammar/markBlend.js";
@@ -313,7 +313,7 @@ const editLineMark = /* @__PURE__ */ action(
     requestedMarkShadow(args);
     const strokeDetails = requestedStrokeDetails(args, "editLineMark");
     if (!EDIT_OPTIONS.filter(key => key !== "target").some(key => Object.hasOwn(args, key))) {
-      throw new Error("editLineMark requires stroke, strokeWidth, opacity, curve, tension, closed, or missing.");
+      throw nothingStated(new Error("editLineMark requires stroke, strokeWidth, opacity, curve, tension, closed, or missing."));
     }
     const target = Object.hasOwn(args, "target")
       ? validateUserId(args.target, "Line mark id")

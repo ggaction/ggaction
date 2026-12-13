@@ -80,9 +80,10 @@ test("keeps explicit viewport size on resize, moves with plot margins, and reset
   assert.deepEqual([properties(resized).x, properties(resized).y, properties(resized).width, properties(resized).height], [35, 47, 80, 40]);
   assert.deepEqual(resized.graphicSpec.objects.image.clip, { x: 35, y: 27, width: 80, height: 80 });
   assert.equal(p.editImageMark({ viewport: "auto" }).markConfigs.image.viewport, "auto");
-  for (const options of [{ viewport: null }, { viewport: { x: 0, y: 0, width: 0, height: 1 } }, { fit: "crop" }, { align: [2, 0] }, { opacity: -1 }, { alt: null }, {}]) {
+  for (const options of [{ viewport: null }, { viewport: { x: 0, y: 0, width: 0, height: 1 } }, { fit: "crop" }, { align: [2, 0] }, { opacity: -1 }, { alt: null }]) {
     assert.throws(() => p.editImageMark(options));
   }
+  assert.deepEqual(p.editImageMark({}).graphicSpec, p.graphicSpec, "an edit that states nothing changes nothing");
 });
 
 test("retains both viewport and explicit clip, reports clipped bounds and removes the owned wrapper", async () => {

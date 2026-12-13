@@ -1,6 +1,7 @@
 import { categoryOrderDataset } from "../../selectors/datasets.js";
 import { resolveCategoryOrderAssignment } from "../../materialization/categoryOrder.js";
 import { closedAction } from "../../core/action.js";
+import { nothingThere } from "../../core/diagnostics.js";
 
 import { findScaleConsumers } from "../../materialization/scales/consumers/index.js";
 import {
@@ -67,7 +68,7 @@ export const removeCategoryOrder = /* @__PURE__ */ closedAction(
       { activeOnly: args.target === undefined }
     );
     if (encoding.categoryOrder === undefined) {
-      throw new Error(
+      throw nothingThere(
         `Mark "${layer.id}" ${channel} encoding has no category order assignment.`
       );
     }

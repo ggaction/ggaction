@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { chart } from "../../../../src/ChartProgram.js";
+import { assertLeavesChartUnchanged } from "../../../support/program-state.js";
 
 function encodedProgram() {
   return chart()
@@ -139,7 +140,7 @@ test("edits complete axes through existing leaf actions", () => {
 
 test("validates complete-axis facade options before leaf edits", () => {
   const program = encodedProgram().createAxes();
-  assert.throws(() => program.editXAxis(), /at least one axis change/);
+  assertLeavesChartUnchanged(program, () => program.editXAxis(), "an edit that states nothing changes nothing");
   assert.throws(
     () => program.editXAxis({ ticksAndLabels: {}, labels: {} }),
     /cannot combine/

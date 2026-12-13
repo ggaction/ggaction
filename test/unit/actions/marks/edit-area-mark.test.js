@@ -7,6 +7,7 @@ import { createCarsDensityArea } from
 import { loadCars } from "../../../support/data.js";
 import { CURVE_INTERPOLATIONS } from
   "../../../../src/grammar/curveCommands.js";
+import { assertLeavesChartUnchanged } from "../../../support/program-state.js";
 
 const cars = loadCars();
 
@@ -67,7 +68,7 @@ test("stores an outline on an incomplete area and materializes it later", () => 
 
 test("validates area appearance, targeting, and encoded fill conflicts", () => {
   const baseline = createCarsDensityArea(cars);
-  assert.throws(() => baseline.editAreaMark({}), /requires fill, opacity, stroke/);
+  assertLeavesChartUnchanged(baseline, () => baseline.editAreaMark({}), "an edit that states nothing changes nothing");
   assert.throws(
     () => baseline.editAreaMark({ fill: "red" }),
     /cannot be combined with a color encoding/

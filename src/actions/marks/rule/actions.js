@@ -1,3 +1,4 @@
+import { nothingStated } from "../../../core/diagnostics.js";
 import { requestedMarkShadow } from "../../../grammar/markShadow.js";
 import { applyMarkBlend } from "../blend.js";
 import { validateRequestedMarkBlend } from "../../../grammar/markBlend.js";
@@ -179,7 +180,7 @@ const editRuleMark = /* @__PURE__ */ action(
     const appearance = planRuleAppearance(args, layer);
     if (appearance.length === 0 && Object.keys(strokeDetails).length === 0 &&
         !Object.hasOwn(args, "missing") && !Object.hasOwn(args, "clip") && !Object.hasOwn(args, "blend") && !Object.hasOwn(args, "shadow")) {
-      throw new Error("editRuleMark requires missing or an appearance change.");
+      throw nothingStated(new Error("editRuleMark requires missing or an appearance change."));
     }
     let semantic = Object.hasOwn(args, "missing")
       ? this.editSemantic({

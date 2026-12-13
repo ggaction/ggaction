@@ -1,4 +1,4 @@
-import { annotateError } from "../../../core/diagnostics.js";
+import { annotateError, nothingStated } from "../../../core/diagnostics.js";
 import { applyMarkBlend } from "../blend.js";
 import { validateRequestedMarkBlend } from "../../../grammar/markBlend.js";
 import { requestedMarkOutline } from "../../../grammar/markOutline.js";
@@ -44,9 +44,7 @@ export const editBarMark = /* @__PURE__ */ action(
       ...STROKE_STYLE_PROPERTIES
     ];
     if (!changes.some(key => Object.hasOwn(args, key))) {
-      throw new Error(
-        "editBarMark requires fill, opacity, stroke, or strokeWidth; missing is also editable."
-      );
+      throw nothingStated(new Error("editBarMark requires fill, opacity, stroke, or strokeWidth; missing is also editable."));
     }
     const requested = Object.hasOwn(args, "target")
       ? validateUserId(args.target, "Bar mark id")

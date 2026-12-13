@@ -1,3 +1,4 @@
+import { nothingStated } from "../../core/diagnostics.js";
 import { closedAction } from "../../core/action.js";
 import { isPlainObject } from "../../core/immutable.js";
 import { validateUserId } from "../../core/identifiers.js";
@@ -118,7 +119,7 @@ export const editGradientPlot = /* @__PURE__ */ closedAction(
   }, OPTIONS,
   function (args = {}) {
     if (!OPTIONS.slice(1).some(key => Object.hasOwn(args, key))) {
-      throw new Error("editGradientPlot requires at least one gradient-plot option.");
+      throw nothingStated(new Error("editGradientPlot requires at least one gradient-plot option."));
     }
     const owner = resolveGradientOwner(this, args.target, "editGradientPlot");
     const current = this.markConfigs[owner.id].gradientPlot;

@@ -1,3 +1,4 @@
+import { nothingStated } from "../../core/diagnostics.js";
 import { closedAction } from "../../core/action.js";
 import { ownRecord } from "../../core/ownData.js";
 import { normalizeCalendarPlot, CALENDAR_PLOT_FIELDS } from "../../grammar/calendar/plot.js";
@@ -37,7 +38,7 @@ function facade(editing) {
   return closedAction({ op, description: `${editing ? "Edit" : "Create"} a calendar plot from a stored civil-day layout.` },
     [editing ? "target" : "id", "layout", "coordinate", "color", ...CALENDAR_PLOT_FIELDS], function (args = {}) {
       if (Object.values(args).some(value => value === undefined)) throw new TypeError("Calendar plot options cannot be undefined.");
-      if (editing && !Object.keys(args).some(key => key !== "target")) throw new TypeError("Calendar plot edit requires a nonempty patch.");
+      if (editing && !Object.keys(args).some(key => key !== "target")) throw nothingStated(new TypeError("Calendar plot edit requires a nonempty patch."));
       const previous = editing ? resolveEligibleLayer(this, { target: args.target, predicate: layer => layer.mark.type === "calendar", label: op }) : undefined;
       const id = previous?.id ?? resolveMarkId(this, args.id, { defaultId: "calendar", label: "Calendar plot id", markType: "calendar", operation: op });
       if (!editing) assertMarkAvailable(this, id);

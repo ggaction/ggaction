@@ -36,6 +36,7 @@ import {
   normalizeMarkFilterTransform,
   validateMarkFilterTransform
 } from "../../../../src/grammar/markFilter.js";
+import { assertLeavesChartUnchanged } from "../../../support/program-state.js";
 
 const rows = [
   { id: "a1", category: "A", x: 1, y: 10 },
@@ -417,7 +418,7 @@ test("removes an active filter and restores source, domains, and histogram bins"
   assert.deepEqual(restored.graphicSpec, base.graphicSpec);
   assert.equal(restored.context.currentData, "rows");
   assert.equal(restored.markConfigs.points.markFilter, undefined);
-  assert.throws(() => base.removeMarkFilter(), /mark filter requires an eligible layer/);
+  assertLeavesChartUnchanged(base, () => base.removeMarkFilter(), "removing a filter that is not there changes nothing");
 
   const histogram = createCarsHistogram(loadCars());
   const originalBin = histogram.semanticSpec.layers

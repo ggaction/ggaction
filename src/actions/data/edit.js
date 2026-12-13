@@ -1,3 +1,4 @@
+import { nothingStated } from "../../core/diagnostics.js";
 import { reviseSourceDataResourcesStages } from "./resourceRevision.js";
 import { findLayer } from "../../selectors/layers.js";
 import { findRaincloudParent } from "../../selectors/raincloud.js";
@@ -539,7 +540,7 @@ function focusedEditor(op, type, properties) {
         ([key]) => key !== "target" && key !== "dependents"
       ));
       if (Object.keys(patch).length === 0) {
-        throw new Error(`${op} requires at least one transform option.`);
+        throw nothingStated(new Error(`${op} requires at least one transform option.`));
       }
       const undefinedKey = Object.keys(patch).find(
         key => patch[key] === undefined

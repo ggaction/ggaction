@@ -1,5 +1,5 @@
 import { closedAction } from "../../core/action.js";
-import { annotateError } from "../../core/diagnostics.js";
+import { annotateError, nothingStated } from "../../core/diagnostics.js";
 import { validateUserId } from "../../core/identifiers.js";
 import { createGeoRouteResource } from "../../materialization/geo/routeResource.js";
 import { resolveGeometryResource } from "../../selectors/geometry.js";
@@ -26,7 +26,7 @@ export const editGeoRouteData = /* @__PURE__ */ closedAction(
   { op: "editGeoRouteData", description: "Revise retained route geometry and its geographic consumers." },
   ["target", "routes", "coordinateKind"], function (args = {}) {
     const previous = resolveGeometryResource(this, args.target, { method: "geo-routes" });
-    if (Object.keys(args).every(key => key === "target") || Object.values(args).some(value => value === undefined)) throw new TypeError("Geographic route edits require a nonempty patch without undefined values.");
+    if (Object.keys(args).every(key => key === "target") || Object.values(args).some(value => value === undefined)) throw nothingStated(new TypeError("Geographic route edits require a nonempty patch without undefined values."));
     const { target, routes, ...patch } = args, { method, ...definition } = previous.options;
     const resource = createGeoRouteResource({ id: previous.id, revision: previous.revision + 1, definition: { ...definition, ...patch },
       routes: routes === undefined ? resolveInputReference(this, previous.inputs[0]) : routeSource(this, routes),

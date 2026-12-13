@@ -1,3 +1,4 @@
+import { nothingStated } from "../../core/diagnostics.js";
 import { validateMarkBlend } from "../../grammar/markBlend.js";
 import { closedAction } from "../../core/action.js";
 import { ownArray, ownRecord } from "../../core/ownData.js";
@@ -34,7 +35,7 @@ function facade(editing) {
   return closedAction({ op, description: `${editing ? "Edit" : "Create"} sample-width ribbons over ordered native series.` },
     [editing ? "target" : "id", "data", "coordinate", "x", "y", "theta", "radius", "groupBy", "order", "color", "guides", "blend", ...TRAIL_PLOT_FIELDS], function (args = {}) {
       if (Object.values(args).some(value => value == null)) throw new TypeError("Trail options require defined values.");
-      if (editing && !Object.keys(args).some(key => key !== "target")) throw new TypeError("Trail edit requires a nonempty patch.");
+      if (editing && !Object.keys(args).some(key => key !== "target")) throw nothingStated(new TypeError("Trail edit requires a nonempty patch."));
       const previous = editing ? resolveEligibleLayer(this, { target: args.target, predicate: layer => layer.mark.type === "trail", label: op }) : undefined;
       const id = previous?.id ?? resolveMarkId(this, args.id, { defaultId: "trail", label: "Trail plot id", markType: "trail", operation: op });
       if (!editing) assertMarkAvailable(this, id);

@@ -147,6 +147,35 @@ export function registerActionRecovery(recover) {
   if (!recoveries.includes(recover)) recoveries.push(recover);
 }
 
+// A request that asks for nothing is answered with the chart as it is, so an
+// appended call reads the same whatever an earlier step did. An action's own
+// refusal says so in one of three ways: it would only restate what already
+// holds (`reason: "no-change"`); a `remove*` action found nothing to remove
+// (nothing of the kind is there, or the mark it names has none); or an `edit*`
+// request an author wrote names what to edit and states no change, which its
+// action refuses as `invalid-option` about no option in particular. A removal
+// that had already called another action was removing something, and its
+// failure stands. Any other refusal stands too: one about a name
+// (`resourceId`), an option (`optionPath`) or a narrower `reason`, and an
+// untyped one, which may be a real failure of an edit that accepts an empty
+// request. An empty edit one action makes of another keeps its refusal: the
+// caller may be validating with it.
+const ADDRESS_OPTIONS = new Set(["target", "id"]);
+function asksForNothing(operation, args, details, { outright, authored }) {
+  if (details?.reason === "no-change") return true;
+  if (/^remove[A-Z]/.test(operation)) {
+    return outright && (details?.resourceId === undefined
+      ? details?.code === "missing-resource" || details?.reason === "missing-resource"
+      : details.reason === "mark-type");
+  }
+  return authored && /^edit[A-Z]/.test(operation) && !UNSCOPED_PRIMITIVES.has(operation) &&
+    details?.code === "invalid-option" && details.optionPath === undefined &&
+    details.resourceId === undefined && details.reason === undefined &&
+    Object.keys(args).every(key => ADDRESS_OPTIONS.has(key));
+}
+// Counts wrapped calls, so a call can tell whether it made another.
+let invocations = 0;
+
 export function setActionCompletionHook(hook) {
   if (hook !== undefined && typeof hook !== "function") {
     throw new TypeError("Action completion hook must be a function.");
@@ -408,6 +437,7 @@ function defineAction(metadata, implementation, stages) {
           args: summarizedArgs
         });
         sourceByEnteredAction.set(entered, self);
+        const invocation = ++invocations;
         try {
           // Only the request the author wrote is routed; calls an action makes are its own.
           const route = dispatch || self.actionStack.length !== 0 ? undefined : requestRoutes.get(ownedMetadata.op);
@@ -418,8 +448,11 @@ function defineAction(metadata, implementation, stages) {
                 : staged ? yield* staged.call(entered, args) : implementation.call(entered, args);
             } catch (error) {
               // `operation` is written when an action fails, so an error without one is this action's own.
-              if (dispatch || recoveries.length === 0 || getErrorDetails(error)?.operation !== undefined) throw error;
-              for (const recover of recoveries) {
+              const details = getErrorDetails(error);
+              if (dispatch || details?.operation !== undefined) throw error;
+              if (asksForNothing(ownedMetadata.op, args, details,
+                { outright: invocations === invocation, authored: self.actionStack.length === 0 })) result = entered;
+              else for (const recover of recoveries) {
                 result = recover(entered, args, error, ownedMetadata.op);
                 if (result !== undefined) break;
               }

@@ -77,7 +77,7 @@ test("creates and edits selected optional boundary components", () => {
 
 test("validates boundary selection and appearance atomically", () => {
   const before = errorBand();
-  assert.throws(() => before.editErrorBand({}), /requires at least one/);
+  assert.deepEqual(before.editErrorBand({}).graphicSpec, before.graphicSpec, "an edit that states nothing changes nothing");
   assert.throws(() => before.editErrorBandBoundary({ stroke: "red", boundary: "middle" }), /Unsupported/);
   assert.throws(() => before.editErrorBandBoundary({ strokeWidth: -1 }), /strokeWidth/);
   assert.throws(() => before.editErrorBandBoundary({ target: "missing", stroke: "red" }), /Unknown/);

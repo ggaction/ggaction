@@ -123,7 +123,7 @@ test("Pyramid rejects invalid final candidates before any state-changing child",
     assert.deepEqual(calls, []);
   }
   assert.throws(() => build().createPyramidPlot({ stage: "stage", value: "value" }), /explicit|exists|id/);
-  assert.throws(() => build().editPyramidPlot({}), /nonempty/);
+  { const built = build(); assert.deepEqual(built.editPyramidPlot({}).graphicSpec, built.graphicSpec, "an edit that states nothing changes nothing"); }
   for(const patch of [{stage:null},{value:null},{data:null},{coordinate:null}]) {
     calls.length=0;assert.throws(()=>new Capturing({...build()}).editPyramidPlot(patch),/null/);assert.deepEqual(calls,[]);
   }

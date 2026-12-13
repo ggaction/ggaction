@@ -1,6 +1,8 @@
 import {colorSizeChannels} from "../../../grammar/colorSizeLegend.js";
 import { editFacetParentLegend } from "../../../materialization/facetGuides/edit.js";
 import { closedAction } from "../../../core/action.js";
+import { nothingThere } from "../../../core/diagnostics.js";
+import { hasLayer } from "../../../selectors/layers.js";
 
 import {
   removeLegendKinds,
@@ -48,9 +50,10 @@ function resolveRequestedRemoval(program, target, channels) {
       partial = { kind, config, channels: owned.filter(channel => !requested.has(channel)) };
     }
   }
-  const missing = channels.filter(channel => !matched.has(channel));
-  if (missing.length > 0) {
-    throw new Error(`Legend target "${target}" has no complete block for channel "${missing[0]}".`);
+  // What is there is removed; only a request none of whose channels has a
+  // block finds nothing.
+  if (matched.size === 0) {
+    throw nothingThere(`Legend target "${target}" has no complete block for channel "${channels[0]}".`);
   }
   // Remove departing sibling configs from the immutable layout preflight view.
   const view = kinds.reduce((next, kind) =>
@@ -82,6 +85,9 @@ export const removeLegend = /* @__PURE__ */ closedAction(
     if (this.compositionSpec !== undefined) return editFacetParentLegend(this, "removeLegend", args);
     // Removing a legend that is not there changes nothing.
     if (args.target === undefined && args.channels === undefined && legendTargets(this).length === 0) return this;
+    if (typeof args.target === "string" && !legendTargets(this).includes(args.target) && hasLayer(this, args.target)) {
+      throw nothingThere(`Mark "${args.target}" has no legend.`);
+    }
     const target = resolveLegendTarget(this, args.target, "removeLegend");
     const targetKinds = Object.entries(this.guideConfigs.legend ?? {})
       .filter(([, config]) => config?.target === target)

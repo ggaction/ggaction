@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { chart } from "../../../../src/index.js";
 import { linearCommandPoints } from "../../../support/path.js";
+import { assertLeavesChartUnchanged } from "../../../support/program-state.js";
 
 function completePointProgram() {
   return chart()
@@ -141,7 +142,7 @@ test("removes explicit point radius and restores the theme radius only", () => {
     explicit.graphicSpec.objects.points.items.map(child => child.properties.radius),
     [6, 6]
   );
-  assert.throws(() => removed.removePointRadius(), /requires an eligible|explicit radius/);
+  assertLeavesChartUnchanged(removed, () => removed.removePointRadius(), "removing a radius that is not there changes nothing");
 
   const polar = chart()
     .createCanvas({ width: 220, height: 220, margin: 20 })
@@ -184,7 +185,7 @@ test("keeps path shapes incomplete until position and size are all available", (
 
 test("rejects missing, invalid, ambiguous, and field-driven shape edits", () => {
   const base = completePointProgram();
-  assert.throws(() => base.editPointMark({}), /requires shape, fill, opacity, stroke/);
+  assertLeavesChartUnchanged(base, () => base.editPointMark({}), "an edit that states nothing changes nothing");
   assert.throws(() => base.editPointMark({ shape: "triangle" }), /Unsupported/);
   assert.throws(
     () => base.editPointMark({ target: "missing", shape: "circle" }),

@@ -1,4 +1,4 @@
-import { annotateError } from "../../../core/diagnostics.js";
+import { annotateError, nothingStated } from "../../../core/diagnostics.js";
 import { applyMarkBlend } from "../blend.js";
 import { validateRequestedMarkBlend } from "../../../grammar/markBlend.js";
 import { requestedMarkOutline } from "../../../grammar/markOutline.js";
@@ -263,9 +263,7 @@ const editAreaMark = /* @__PURE__ */ action(
       ...STROKE_STYLE_PROPERTIES
     ];
     if (!changes.some(key => Object.hasOwn(args, key))) {
-      throw new Error(
-        "editAreaMark requires fill, opacity, stroke, strokeWidth, or curve."
-      );
+      throw nothingStated(new Error("editAreaMark requires fill, opacity, stroke, strokeWidth, or curve."));
     }
     const target = Object.hasOwn(args, "target")
       ? validateUserId(args.target, "Area mark id")

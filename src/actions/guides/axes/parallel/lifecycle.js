@@ -1,5 +1,6 @@
 import { splitGuideVisibility } from "../../../../materialization/guides/visibility.js";
 import { action, closedAction } from "../../../../core/action.js";
+import { nothingThere } from "../../../../core/diagnostics.js";
 import { validateNonEmptyString } from "../../../../core/validation.js";
 import { requireParallelAxisLayer, resolveParallelAxisTarget } from "./resolve.js";
 import { withGuideLayoutValidation } from "../../../../materialization/guides/layout.js";
@@ -10,7 +11,7 @@ import {
 
 function owner(program, args, operation, existing = false) {
   const stored = program.semanticSpec.guides.axis?.parallel;
-  if (existing && stored === undefined) throw new Error(`${operation} requires existing Parallel axes.`);
+  if (existing && stored === undefined) throw nothingThere(`${operation} requires existing Parallel axes.`);
   const target = resolveParallelAxisTarget(program, args.target === undefined ? stored?.target : args.target);
   if (stored !== undefined && stored.target !== target) throw new Error("Parallel axes belong to another target.");
   const resolved = requireParallelAxisLayer(program, target);
@@ -93,7 +94,8 @@ const removeParallelAxis = /* @__PURE__ */ closedAction({
   validateNonEmptyString(args.field, "Parallel axis field");
   const resolved = owner(this, args, "removeParallelAxis", true);
   const config = resolveParallelAxisConfigs(this, resolved.dimensions).dimensions.find(dimension => dimension.field === args.field);
-  if (!hasParallelAxisParts(config)) throw new Error("removeParallelAxis requires an existing field axis.");
+  if (config === undefined) throw new Error("removeParallelAxis requires an existing field axis.");
+  if (!hasParallelAxisParts(config)) throw nothingThere("removeParallelAxis requires an existing field axis.");
   return this.editParallelAxis({ field: args.field, target: resolved.target,
     ...Object.fromEntries(PARALLEL_AXIS_PARTS.filter(part => config[part] !== undefined).map(part => [part, false])) });
 });
@@ -103,7 +105,7 @@ const removeParallelAxes = /* @__PURE__ */ closedAction({
 }, ["target", "coordinate"], withGuideLayoutValidation(function (args = {}) {
 
   const stored = this.semanticSpec.guides.axis?.parallel;
-  if (stored === undefined) throw new Error("removeParallelAxes requires existing Parallel axes.");
+  if (stored === undefined) throw nothingThere("removeParallelAxes requires existing Parallel axes.");
   if (args.target !== undefined && args.target !== stored.target ||
       args.coordinate !== undefined && args.coordinate !== stored.coordinate) {
     throw new Error("removeParallelAxes selectors must match the stored owner.");

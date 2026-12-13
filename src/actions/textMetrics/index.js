@@ -1,5 +1,6 @@
 import { withRetainedFacetDomains } from "../../materialization/facetScaleContext.js";
 import { action, closedAction } from "../../core/action.js";
+import { nothingThere } from "../../core/diagnostics.js";
 import { noOptions } from "../../core/validation.js";
 import { normalizeTextMetricProfile } from "../../core/textMetricProfile.js";
 import { rematerializeTypography } from "../../materialization/typography.js";
@@ -54,7 +55,7 @@ export const removeTextMetrics = /* @__PURE__ */ action(
   { op: "removeTextMetrics", description: "Restore estimated text layout.", scope: "any" },
   function (args = {}) {
     noOptions(args, "removeTextMetrics");
-    if (this.materializationConfigs.textMetrics === undefined) throw new Error("removeTextMetrics requires an active profile.");
+    if (this.materializationConfigs.textMetrics === undefined) throw nothingThere("removeTextMetrics requires an active profile.");
     applyTextMetricProfile(this, undefined);
     return applyTextMetricProfile(this, undefined);
   }

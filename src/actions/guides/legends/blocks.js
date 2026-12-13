@@ -1,3 +1,4 @@
+import { nothingStated } from "../../../core/diagnostics.js";
 import { resolveEffectiveLegendBlockConfig } from "../../../materialization/guides/legendConfig.js";
 import {validateColorSizeShapeSamples} from "../../../grammar/colorSizeLegend.js";
 import { editFacetParentLegend } from "../../../materialization/facetGuides/edit.js";
@@ -300,7 +301,7 @@ export const editLegendBlock = /* @__PURE__ */ action(
       throw new TypeError("editLegendBlock channel must be explicit.");
     }
     if (!Object.keys(args).some(key => !["target", "channel"].includes(key))) {
-      throw new Error("editLegendBlock requires at least one change.");
+      throw nothingStated(new Error("editLegendBlock requires at least one change."));
     }
     const descriptor = resolveLegendBlock(this, args, "editLegendBlock");
     if ((Object.hasOwn(args, "values") || Object.hasOwn(args, "count")) &&

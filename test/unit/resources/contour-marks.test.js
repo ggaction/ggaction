@@ -163,7 +163,8 @@ test("contour mark edits support fixed paints and scoped composition while rejec
   const p = base().createContourMark({ color: false, fill: { type: "pattern", style: "cross", pitch: 8, foreground: "#900", background: "#fff" } });
   assert.match(renderToSVG(p), /pattern/);
   const before = serializeProgram(p), trace = p.trace;
-  for (const run of [() => p.editContourMark({}), () => p.editContourMark({ opacity: 2 }),
+  assert.deepEqual(p.editContourMark({}).graphicSpec, p.graphicSpec, "an edit that states nothing changes nothing");
+  for (const run of [() => p.editContourMark({ opacity: 2 }),
     () => p.editContourMark({ mode: "line", fill: "red" }), () => p.editContourMark({ x: { type: "ordinal" } }),
     () => p.editContourData({ grid: { ...grid, dx: -1 } }), () => p.removeResource({ kind: "geometry", id: "geometry" }),
     () => p.encodeX({ target: "contour", field: "arbitrary", fieldType: "quantitative" })]) {

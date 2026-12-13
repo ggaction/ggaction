@@ -84,7 +84,9 @@ test('explicit child targets isolate deletion and survive composition rematerial
 
 test('invalid requests reject atomically and mark removal clears suppression',()=>{
   const p=auto(base()), snapshot=serializeProgram(p);
-  for(const args of [{suppress:'yes'},{suppress:true,channels:[]},{suppress:true,channels:['size']},{suppress:true,target:'missing'}]) assert.throws(()=>p.removeLegend(args));
+  for(const args of [{suppress:'yes'},{suppress:true,channels:[]},{suppress:true,target:'missing'}]) assert.throws(()=>p.removeLegend(args));
+  // A channel that has no legend has nothing to remove.
+  assert.deepEqual(p.removeLegend({suppress:true,channels:['size']}).guideConfigs,p.guideConfigs);
   assert.deepEqual(serializeProgram(p),snapshot);
   const q=p.removeLegend({suppress:true});
   assert.equal(q.removeMark({target:'plot'}).guideConfigs.suppressedLegends?.plot,undefined);

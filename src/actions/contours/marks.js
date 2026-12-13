@@ -1,3 +1,4 @@
+import { nothingStated } from "../../core/diagnostics.js";
 import { closedAction } from "../../core/action.js";
 import { ownRecord } from "../../core/ownData.js";
 import { normalizeContourStyle, CONTOUR_STYLE_FIELDS } from "../../grammar/contour/plot.js";
@@ -38,7 +39,7 @@ function facade(editing) {
   return closedAction({ op, description: `${editing ? "Edit" : "Create"} line or filled contours from stored geometry.` },
     [editing ? "target" : "id", "geometry", "coordinate", "mode", "x", "y", "color", ...CONTOUR_STYLE_FIELDS], function (args = {}) {
       if (Object.values(args).some(value => value === undefined)) throw new TypeError("Contour options cannot be undefined.");
-      if (editing && !Object.keys(args).some(key => key !== "target")) throw new TypeError("Contour mark edit requires a nonempty patch.");
+      if (editing && !Object.keys(args).some(key => key !== "target")) throw nothingStated(new TypeError("Contour mark edit requires a nonempty patch."));
       const previous = editing ? resolveEligibleLayer(this, { target: args.target, predicate: layer => layer.mark.type === "contour", label: op }) : undefined;
       const id = previous?.id ?? resolveMarkId(this, args.id, { defaultId: "contour", label: "Contour mark id", markType: "contour", operation: op });
       if (!editing) assertMarkAvailable(this, id);

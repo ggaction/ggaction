@@ -4,6 +4,7 @@ import test from "node:test";
 
 import { chart } from "../../../../src/ChartProgram.js";
 import { renderToSVG } from "../../../../src/renderers/svg.js";
+import { assertLeavesChartUnchanged } from "../../../support/program-state.js";
 
 function createCanvas() {
   return chart().createCanvas({ layout: "strict",
@@ -395,7 +396,7 @@ test("validates wrapping, editing, and edge layout atomically", () => {
 
   const title = base.createTitle({ text: "Stable" });
   const before = title.graphicSpec;
-  assert.throws(() => title.editTitle(), /at least one change/);
+  assertLeavesChartUnchanged(title, () => title.editTitle(), "an edit that states nothing changes nothing");
   assert.throws(() => title.editTitle({ unknown: true }), /Unknown editTitle option/);
   assert.throws(() => title.editTitle({ subtitle: 3 }), /subtitle/);
   assert.equal(title.graphicSpec, before);

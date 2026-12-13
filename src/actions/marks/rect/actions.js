@@ -1,4 +1,4 @@
-import { annotateError } from "../../../core/diagnostics.js";
+import { annotateError, nothingStated } from "../../../core/diagnostics.js";
 import { applyMarkBlend } from "../blend.js";
 import { validateRequestedMarkBlend } from "../../../grammar/markBlend.js";
 import { requestedMarkOutline } from "../../../grammar/markOutline.js";
@@ -176,7 +176,7 @@ const editRectMark = /* @__PURE__ */ action(
     requestedMarkClip(args);
     requestedRectStyleDetails(args, "editRectMark");
     if (!["missing", ...STYLE_OPTIONS].some(option => Object.hasOwn(args, option))) {
-      throw new Error("editRectMark requires at least one editable property.");
+      throw nothingStated(new Error("editRectMark requires at least one editable property."));
     }
     const layer = requireRectLayer(this, args.target, "editRectMark");
     if (Object.hasOwn(args, "fill") && layer.encoding?.color !== undefined) {

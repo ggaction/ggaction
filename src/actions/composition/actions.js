@@ -1,3 +1,4 @@
+import { nothingStated } from "../../core/diagnostics.js";
 import { assertProgramSingleY } from "../../materialization/frameState.js";
 import { normalizeCompositionLegends } from "../../core/compositionState.js";
 import { normalizeCompositionShares } from "../../core/compositionScales.js";
@@ -178,7 +179,7 @@ const editCompositionLayout = /* @__PURE__ */ closedAction(
   }, LAYOUT_EDIT_OPTIONS,
   function (args = {}) {
     if (!LAYOUT_EDIT_OPTIONS.some(option => Object.hasOwn(args, option))) {
-      throw new TypeError("editCompositionLayout requires at least one layout option.");
+      throw nothingStated(new TypeError("editCompositionLayout requires at least one layout option."));
     }
     const current = this.compositionSpec;
     if (Object.hasOwn(args, "legends") && current.type === "facet") throw new Error("Facet uses editFacetGuides for legend placement.");
@@ -388,7 +389,7 @@ const editCompositionScales = /* @__PURE__ */ closedAction({
   op: "editCompositionScales", description: "Edit shared scale policies across adjacent chart views.", scope: "composition"
 }, ["share"], function ({ share } = {}) {
   requireConcat(this, "editCompositionScales");
-  if (share === undefined || !Object.keys(share).length) throw new Error("editCompositionScales requires a nonempty share edit.");
+  if (share === undefined || !Object.keys(share).length) throw nothingStated(new Error("editCompositionScales requires a nonempty share edit."));
   const patch = normalizeCompositionShares(share);
   return applyCompositionState(this, { children: this.children,
     compositionSpec: { ...this.compositionSpec, share: { ...this.compositionSpec.share, ...patch } } });

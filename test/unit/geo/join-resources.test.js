@@ -87,7 +87,8 @@ test("join edits preserve omitted inputs and fail atomically for duplicate or cy
   const q = p.editGeoJoinData({ geometryKey: "id" });
   assert.equal(resource(q).revision, 1); assert.equal(resource(q, "map").revision, 1);
   assert.deepEqual(resource(q).result.rowMap, [1, 0, null]);
-  for (const action of [() => p.editGeoJoinData({}), () => p.editGeoJoinData({ dataKey: undefined }),
+  assert.deepEqual(p.editGeoJoinData({}).graphicSpec, p.graphicSpec, "an edit that states nothing changes nothing");
+  for (const action of [() => p.editGeoJoinData({ dataKey: undefined }),
     () => p.editGeoJoinData({ geometry: "joined" }), () => p.editGeometryData({ target: "joined", values: source() }),
     () => p.createGeoJoinData({ id: "joined", ...options }),
     () => p.reviseData({ source: "table", id: "bad", values: [{ code: "A" }, { code: "A" }] })]) {

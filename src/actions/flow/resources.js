@@ -1,6 +1,6 @@
 import { readNativeGraphRouteUpdatePlan } from "../../resources/graphRoutes.js";
 import { closedAction } from "../../core/action.js";
-import { annotateError } from "../../core/diagnostics.js";
+import { annotateError, nothingStated } from "../../core/diagnostics.js";
 import { validateUserId } from "../../core/identifiers.js";
 import { ownRecord } from "../../core/ownData.js";
 import { requireMaterializedDataset } from "../../selectors/datasets.js";
@@ -25,7 +25,7 @@ export function editedFlowResource(program, args, previous) {
   const { nodes, edges, definition = {} } = args;
   ownRecord(definition, "Flow definition patch");
   if (Object.values(args).some(value => value === undefined)) throw new TypeError("Flow edits cannot contain undefined.");
-  if (nodes === undefined && edges === undefined && !Object.keys(definition).length) throw new TypeError("Flow edits require a nonempty patch.");
+  if (nodes === undefined && edges === undefined && !Object.keys(definition).length) throw nothingStated(new TypeError("Flow edits require a nonempty patch."));
   const source = (requested, role) => requested === undefined ? resolveInputReference(program, previous.inputs[previous.options.roles[role]]) : requireMaterializedDataset(program, requested);
   return createFlowResource({ id: previous.id, revision: previous.revision + 1, nodes: source(nodes, "nodes"), edges: source(edges, "edges"),
     definition: { ...flowSourceDefinition(previous), ...definition } });

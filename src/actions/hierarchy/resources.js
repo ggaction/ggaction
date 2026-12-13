@@ -5,7 +5,7 @@ import { hierarchyLayoutModel } from "../../grammar/hierarchy/model.js";
 import { prunePartitionSelections } from "./partition.js";
 import { ownRecord } from "../../core/ownData.js";
 import { closedAction } from "../../core/action.js";
-import { annotateError } from "../../core/diagnostics.js";
+import { annotateError, nothingStated } from "../../core/diagnostics.js";
 import { validateUserId } from "../../core/identifiers.js";
 import { HIERARCHY_SOURCE_FIELDS, normalizeHierarchySource } from "../../grammar/hierarchy/options.js";
 import { findStoredResource, resolveInputReference } from "../../selectors/resources.js";
@@ -54,7 +54,7 @@ function requireMissing(program, kind, id) {
 }
 function patchOptions(args, omitted) {
   const patch = Object.fromEntries(Object.entries(args).filter(([key]) => !omitted.includes(key)));
-  if (!Object.keys(patch).length) throw new TypeError("Hierarchy edit requires a nonempty patch.");
+  if (!Object.keys(patch).length) throw nothingStated(new TypeError("Hierarchy edit requires a nonempty patch."));
   if (Object.values(patch).some(value => value === undefined)) throw new TypeError("Hierarchy edits cannot contain undefined; omission preserves intent.");
   return patch;
 }

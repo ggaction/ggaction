@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { chart } from "../../../../src/index.js";
+import { assertLeavesChartUnchanged } from "../../../support/program-state.js";
 
 const rows = Object.freeze([
   Object.freeze({ x: 0, y: 2, low: 1, high: 3, group: "A", amount: 4 }),
@@ -166,10 +167,9 @@ test("validates target, channel, missing state, ambiguity, and selection depende
     () => base.removeEncoding({ target: "missing", channel: "color" }),
     /Unknown encoding target/
   );
-  assert.throws(
-    () => base.removeEncoding({ target: "points", channel: "size" }),
-    /has no size encoding/
-  );
+  // Removing an encoding the mark does not have changes nothing.
+  assertLeavesChartUnchanged(base, () => base.removeEncoding({ target: "points", channel: "size" }));
+  assertLeavesChartUnchanged(base, () => base.removeEncoding({ channel: "size" }));
   assert.throws(
     () => base.removeEncoding({ channel: "color", extra: true }),
     /Unknown removeEncoding option/

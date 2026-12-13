@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { chart } from "../../../../src/index.js";
 import { chart as basicChart } from "../../../../src/basic.js";
-import { assertAtomicFailures } from "../../../support/program-state.js";
+import { assertAtomicFailures, assertLeavesChartUnchanged } from "../../../support/program-state.js";
 
 const parts = ["line", "ticks", "labels", "title"];
 const rows = [
@@ -109,7 +109,7 @@ test("supports exact ordinal values and quantitative formatting with meaningful 
 
 test("validates selectors, whole proposals, missing components, and Basic boundaries atomically", () => {
   const p = base();
-  for (const args of [{}, { field: "missing" }, { field: "a", target: "missing", line: {} },
+  for (const args of [{ field: "missing" }, { field: "a", target: "missing", line: {} },
     { field: "a", line: { lineWidth: -1 } }, { field: "a", labels: { fontSize: 0 } },
     { field: "a", ticksAndLabels: false, ticks: {} }, { field: "a", ticksAndLabels: { ticks: false } },
     { field: "a", ticks: { count: 10001 } }, { field: "a", ticks: { count: 2, values: [0, 10] } },
@@ -124,9 +124,11 @@ test("validates selectors, whole proposals, missing components, and Basic bounda
   const empty = base(["a", "b"], false);
   assertAtomicFailures(empty, [
     { operation: () => empty.createParallelAxis({ field: "a", line: false, ticksAndLabels: false, title: false }) },
-    { operation: () => empty.editParallelAxis({ field: "a", line: {} }) },
-    { operation: () => empty.removeParallelAxes() }
+    { operation: () => empty.editParallelAxis({ field: "a", line: {} }) }
   ]);
+  // Removing Parallel axes that are not there changes nothing; nor does an edit that states nothing.
+  assertLeavesChartUnchanged(empty, () => empty.removeParallelAxes());
+  assert.throws(() => p.editParallelAxis({}), /field must be a non-empty string/);
   for (const operation of ["createParallelAxes", "createParallelAxis", "editParallelAxis", "removeParallelAxis", "removeParallelAxes"]) {
     assert.equal(basicChart()[operation], undefined);
   }

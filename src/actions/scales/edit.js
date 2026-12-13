@@ -1,3 +1,4 @@
+import { nothingStated } from "../../core/diagnostics.js";
 import { withGuideLayoutValidation } from "../../materialization/guides/layout.js";
 import {
   applyColorLegendTransition,
@@ -164,7 +165,7 @@ export const editScale = /* @__PURE__ */ action(
   withGuideLayoutValidation(function (args = {}) {
     validateOptionObject(args, OPTIONS, "editScale");
     if (!REQUESTED_CHANGES.some(property => Object.hasOwn(args, property))) {
-      throw new Error("editScale requires at least one editable property.");
+      throw nothingStated(new Error("editScale requires at least one editable property."));
     }
     const id = resolveScaleId(this, args.id);
     const scale = requireSemanticScale(this, id);

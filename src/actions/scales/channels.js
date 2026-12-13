@@ -1,3 +1,4 @@
+import { nothingStated } from "../../core/diagnostics.js";
 import { action } from "../../core/action.js";
 import { validateUserId } from "../../core/identifiers.js";
 import { validateOptionObject } from "../../core/validation.js";
@@ -192,7 +193,7 @@ function createChannelScaleEditor(operation, definition) {
         throw new Error(`${operation} requires target.`);
       }
       if (!definition.options.some(property => Object.hasOwn(args, property))) {
-        throw new Error(`${operation} requires at least one editable property.`);
+        throw nothingStated(new Error(`${operation} requires at least one editable property.`));
       }
       const id = resolveScaleId(this, args, definition.channel, operation);
       const patch = Object.fromEntries(

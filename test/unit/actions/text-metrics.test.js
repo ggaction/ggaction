@@ -83,7 +83,7 @@ test("invalid profiles and incompatible measured layout fail atomically", () => 
     {...empty,measurements:[measurement("x",1,{fontSize:0})]},
     {...empty,measurements:[measurement("x",1,{unknown:2})]}];
   for(const profile of invalid) assert.throws(()=>p.applyTextMetrics({profile}));
-  assert.throws(()=>p.removeTextMetrics(),/active profile/);
+  assert.deepEqual(p.removeTextMetrics().graphicSpec,p.graphicSpec,"removing a profile that is not there changes nothing");
   const unwrapped=chart().createCanvas({ layout: "strict",width:500,height:350,margin:80}).createTitle({text:"Alpha Beta",titleStyle:{fontSize:20,fontWeight:400}});
   assert.throws(()=>unwrapped.applyTextMetrics({profile:{...empty,measurements:[measurement("Alpha Beta",10000)]}}));
   assert.equal(serializeProgram(p),before);

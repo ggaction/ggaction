@@ -2,6 +2,7 @@ import { validateLayerVisibility } from "../../materialization/markVisibility.js
 import {legendBlockChannels} from "../../grammar/legendBlocks.js";
 import { cartesianAxisOwners, axisTargetArgs } from "../../selectors/axes.js";
 import { closedAction } from "../../core/action.js";
+import { annotateError, nothingThere } from "../../core/diagnostics.js";
 import { validateUserId } from "../../core/identifiers.js";
 
 import {
@@ -53,10 +54,11 @@ function resolveTarget(program, requested, channel) {
     const id = validateUserId(requested, "Encoding target id");
     const layer = findLayer(program, id);
     if (layer === undefined) {
-      throw new Error(`Unknown encoding target "${id}".`);
+      throw annotateError(new Error(`Unknown encoding target "${id}".`),
+        { code: "missing-resource", resourceId: id, optionPath: "target", candidates: program.semanticSpec.layers.map(mark => mark.id) });
     }
     if (layer.encoding?.[channel] === undefined && layer.conditionals?.[channel] === undefined) {
-      throw new Error(`Mark "${id}" has no ${channel} encoding.`);
+      throw nothingThere(`Mark "${id}" has no ${channel} encoding.`);
     }
     return layer;
   }
@@ -66,9 +68,10 @@ function resolveTarget(program, requested, channel) {
   if (current !== undefined) return current;
   if (candidates.length === 1) return candidates[0];
   if (candidates.length === 0) {
-    throw new Error(`removeEncoding requires an active ${channel} encoding.`);
+    throw nothingThere(`removeEncoding requires an active ${channel} encoding.`);
   }
-  throw new Error(`removeEncoding ${channel} target is ambiguous; provide target.`);
+  throw annotateError(new Error(`removeEncoding ${channel} target is ambiguous; provide target.`),
+    { code: "ambiguous-resource", optionPath: "target", candidates: candidates.map(layer => layer.id) });
 }
 
 function activeCascade(layer, channel) {

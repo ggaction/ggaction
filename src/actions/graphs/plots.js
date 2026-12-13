@@ -1,3 +1,4 @@
+import { nothingStated } from "../../core/diagnostics.js";
 import { filterGraphPlotView, restoreGraphPlotView } from "../data/graphFilter.js";
 import { closedAction } from "../../core/action.js";
 import { normalizeGraphPlot, validateGraphPlotDefinition } from "../../grammar/graph/plot.js";
@@ -30,7 +31,7 @@ function facade(editing) {
   return closedAction({ op, description: `${editing ? "Edit" : "Create"} a resource-backed graph plot.` },
     [editing ? "target" : "id", "layout", "routes", ...styleOptions], function (args = {}) {
       if (Object.values(args).some(value => value === null || value === undefined)) throw new TypeError("Graph plot arguments cannot contain null or undefined.");
-      if (editing && !Object.keys(args).some(key => key !== "target")) throw new TypeError("Graph plot edits require a nonempty patch.");
+      if (editing && !Object.keys(args).some(key => key !== "target")) throw nothingStated(new TypeError("Graph plot edits require a nonempty patch."));
       const previous = editing ? resolveEligibleLayer(this, { target: args.target, predicate: layer => layer.mark.type === "graph", label: op }) : undefined;
       const id = previous?.id ?? resolveMarkId(this, args.id, { defaultId: "graphPlot", label: "Graph plot id", markType: "graph", operation: op });
       if (!editing) assertMarkAvailable(this, id);

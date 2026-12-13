@@ -1,3 +1,4 @@
+import { nothingStated } from "../../core/diagnostics.js";
 import { closedAction } from "../../core/action.js";
 import { ownRecord } from "../../core/ownData.js";
 import { rejectUnknownProperties, validateNonEmptyString } from "../../core/validation.js";
@@ -20,7 +21,7 @@ function facade(editing) {
   return closedAction({ op, description: `${editing ? "Edit" : "Create"} a keyed Table with formatted, bar and sparkline cells.` },
     [editing ? "target" : "id", "data", "coordinate", "color", ...TABLE_PLOT_FIELDS], function (args = {}) {
       if (Object.values(args).some(value => value === undefined || value === null)) throw new TypeError("Table options cannot contain null or undefined.");
-      if (editing && !Object.keys(args).some(key => key !== "target")) throw new TypeError("Table edit requires a nonempty patch.");
+      if (editing && !Object.keys(args).some(key => key !== "target")) throw nothingStated(new TypeError("Table edit requires a nonempty patch."));
       const previous = editing ? resolveEligibleLayer(this, { target: args.target, predicate: layer => layer.mark.type === "table", label: op }) : undefined;
       const id = previous?.id ?? resolveMarkId(this, args.id, { defaultId: "table", label: "Table plot id", markType: "table", operation: op });
       if (!editing) assertMarkAvailable(this, id);

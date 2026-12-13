@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { chart } from "../../../../src/index.js";
+import { assertLeavesChartUnchanged } from "../../../support/program-state.js";
 
 function completeLineProgram(mark = { id: "trends" }) {
   return chart()
@@ -147,10 +148,7 @@ test("keeps monotone curves valid across reversed x-scale authoring order", () =
 
 test("rejects invalid and ambiguous edits without changing prior programs", () => {
   const base = completeLineProgram();
-  assert.throws(
-    () => base.editLineMark({}),
-    /requires stroke, strokeWidth, opacity, curve, tension, closed, or missing/
-  );
+  assertLeavesChartUnchanged(base, () => base.editLineMark({}), "an edit that states nothing changes nothing");
   assert.throws(
     () => base.editLineMark({ curve: "smooth" }),
     /Unsupported curve interpolation/

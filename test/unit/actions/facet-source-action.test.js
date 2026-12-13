@@ -64,7 +64,8 @@ test('final guide setup follows source encodings and retains a parent title thro
 
 test('source descriptors reject ambiguous options, extension primitives and composition actions atomically',()=>{
  const p=facet(), before=serializeProgram(p);
- for(const args of [{},{program:source(),action:{method:'encodeSize'}},{action:{method:'editSemantic'}},{action:{method:'facet'}},{action:{method:'unknown'}}]) assert.throws(()=>p.editFacetSource(args));
+ assert.deepEqual(p.editFacetSource({}).graphicSpec,p.graphicSpec,"an edit that states nothing changes nothing");
+ for(const args of [{program:source(),action:{method:'encodeSize'}},{action:{method:'editSemantic'}},{action:{method:'facet'}},{action:{method:'unknown'}}]) assert.throws(()=>p.editFacetSource(args));
  assert.deepEqual(serializeProgram(p),before);
  assert.ok(p.editFacetSource({program:source().createGuides().encodeOpacity({target:'plot',value:.5})}).children);
 });

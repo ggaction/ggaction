@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { chart } from "../../../../src/index.js";
+import { assertLeavesChartUnchanged } from "../../../support/program-state.js";
 
 function pointGrid() {
   return chart()
@@ -124,7 +125,7 @@ test("validates existing resources, edit options, and values atomically", () => 
     withoutGrid.createHorizontalGrid({ count: 2 }).graphicSpec);
   const hidden = withoutGrid.editHorizontalGrid({ count: 2, visible: false });
   assert.equal(hidden.guideConfigs.grid.horizontal.count, 2);
-  assert.throws(() => program.editHorizontalGrid(), /at least one option/);
+  assertLeavesChartUnchanged(program, () => program.editHorizontalGrid(), "an edit that states nothing changes nothing");
   assert.throws(() => program.editVerticalGrid({ scale: "x" }), /Unknown editVerticalGrid option/);
   assert.throws(
     () => program.editHorizontalGrid({ count: 2, values: [0, 10] }),
@@ -167,7 +168,7 @@ test("edits selected grid directions through one aggregate facade", () => {
 test("validates aggregate grid patches before editing either direction", () => {
   const program = pointGrid();
   const initialColor = program.guideConfigs.grid.horizontal.color;
-  assert.throws(() => program.editGrid(), /requires horizontal or vertical/);
+  assertLeavesChartUnchanged(program, () => program.editGrid(), "an edit that states nothing changes nothing");
   assert.throws(() => program.editGrid({ horizontal: false }), /plain object/);
   assert.throws(
     () => program.editGrid({ horizontal: { color: "red" }, vertical: { count: 0 } }),

@@ -1,3 +1,4 @@
+import { nothingStated } from "../../core/diagnostics.js";
 import { assertProgramSingleY } from "../../materialization/frameState.js";
 import { previewNativePositionFrame } from "./position/resolve.js";
 import { closedAction } from "../../core/action.js";
@@ -121,7 +122,7 @@ const editHorizon = /* @__PURE__ */ closedAction(
       throw new Error("editHorizon groupBy requires a field string or false.");
     }
     if (!EDITABLE.some(option => Object.hasOwn(args, option))) {
-      throw new Error("editHorizon requires at least one Horizon option.");
+      throw nothingStated(new Error("editHorizon requires at least one Horizon option."));
     }
     const layer = resolveEligibleLayer(this, {
       target: args.target,
