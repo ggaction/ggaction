@@ -561,10 +561,24 @@
   },
   {
     "id": "docs/api/composition/facets.md#share-the-existing-top-margin:1",
-    "sha256": "09bd667565ddb9aeeeb9a92127aa58be5670d5b328ed805b8a3c65d00914a9d2",
+    "sha256": "3890f846a8c7619a0470737020b9f985b445240f037da155ee2a328354692d19",
     "mode": "contextual-fragment",
     "owner": "docs/api/composition/facets.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Share the existing top margin\" on docs/api/composition/facets.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
+  },
+  {
+    "id": "docs/api/composition/facets.md#the-canvas-size-is-the-whole-figure:1",
+    "sha256": "42c957a6c62b67b7b68501ee636c6e7763d4b91adb5da006cde5f4562191ce66",
+    "mode": "contextual-fragment",
+    "owner": "docs/api/composition/facets.md",
+    "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"The Canvas size is the whole figure\" on docs/api/composition/facets.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
+  },
+  {
+    "id": "docs/api/composition/facets.md#change-the-partition-or-return-to-one-chart:1",
+    "sha256": "e6ad412ed39f7194f5b36ed44936d437d8427038a6985341979ed640845c15e3",
+    "mode": "contextual-fragment",
+    "owner": "docs/api/composition/facets.md",
+    "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Change the partition or return to one chart\" on docs/api/composition/facets.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/api/composition.md#arrange-complete-programs:1",
@@ -3155,5 +3169,12 @@
     "mode": "contextual-fragment",
     "owner": "docs/editing-charts.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Saying something again\" on docs/editing-charts.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
+  },
+  {
+    "id": "docs/editing-charts.md#faceted-charts:2",
+    "sha256": "ab667fd94ad299642aaa4e1b5f85f23bba3eedbe94e2ff95d5c4a70469efa96f",
+    "mode": "contextual-fragment",
+    "owner": "docs/editing-charts.md",
+    "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Faceted charts\" on docs/editing-charts.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   }
 ]
