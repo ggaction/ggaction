@@ -2944,13 +2944,16 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `data` | Optional / branch-dependent | `string \| undefined` |
 | `coordinate` | Optional / branch-dependent | `string \| undefined` |
 | `x` | Required | `PointFacadePositionChannel` |
-| `y` | Required | `PointFacadePositionChannel` |
 | `color` | Optional / branch-dependent | `BasicColorChannel \| undefined` |
 | `stroke` | Optional / branch-dependent | `string \| Omit<{ target?: string \| undefined; field: string; value?: undefined; fieldType?: "nominal" \| "ordinal" \| undefined; temporalUnit?: undefined; scale?: CategoricalColorScaleOptions \| undefined; }, "coordinate" \| "target"> \| Omit<...> \| Omit<...> \| undefined` |
 | `size` | Optional / branch-dependent | `BasicSizeChannel \| undefined` |
 | `shape` | Optional / branch-dependent | `BasicShapeChannel \| undefined` |
 | `point` | Optional / branch-dependent | `(StrokeStyleDetails & { maxItems?: number \| undefined; clip?: boolean \| undefined; radius?: number \| undefined; shape?: PointShape \| undefined; fill?: string \| undefined; opacity?: number \| undefined; stroke?: FilledMarkStroke \| undefined; strokeWidth?: number \| undefined; }) \| undefined` |
 | `guides` | Optional / branch-dependent | `false \| CartesianGuideOptions \| undefined` |
+| `groupBy` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
+| `split` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
+| `y` | Optional / branch-dependent | `PointFacadePositionChannel` |
+| `value` | Optional / branch-dependent | `PlotMeasureRole` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
@@ -2987,12 +2990,17 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `id` | Optional / branch-dependent | `string \| undefined` |
 | `data` | Optional / branch-dependent | `string \| undefined` |
 | `coordinate` | Optional / branch-dependent | `string \| undefined` |
-| `x` | Required | `TextPlotPositionChannel` |
-| `y` | Required | `TextPlotPositionChannel` |
 | `text` | Required | `string \| Omit<{ target?: string \| undefined; format?: ValueFormat \| undefined; } & { field: string; value?: undefined; content?: undefined; normalizeBy?: undefined; }, "coordinate" \| "target"> \| Omit<...>` |
 | `color` | Optional / branch-dependent | `RectColorChannel \| undefined` |
 | `style` | Optional / branch-dependent | `Omit<TextMarkOptions, "data" \| "id" \| "inheritColor" \| "source" \| "text"> \| undefined` |
 | `guides` | Optional / branch-dependent | `false \| ColorGuides \| undefined` |
+| `groupBy` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
+| `split` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
+| `x` | Optional / branch-dependent | `TextPlotPositionChannel` |
+| `y` | Optional / branch-dependent | `TextPlotPositionChannel` |
+| `category` | Optional / branch-dependent | `PlotCategoryRole` |
+| `value` | Optional / branch-dependent | `PlotMeasureRole` |
+| `orientation` | Optional / branch-dependent | `PlotOrientationRole \| undefined` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
@@ -3027,18 +3035,23 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `value` | Required | `EndpointValueChannel` |
-| `color` | Optional / branch-dependent | `EndpointSeriesChannel \| undefined` |
-| `point` | Optional / branch-dependent | `(StrokeStyleDetails & { maxItems?: number \| undefined; clip?: boolean \| undefined; radius?: number \| undefined; shape?: PointShape \| undefined; fill?: string \| undefined; opacity?: number \| undefined; stroke?: FilledMarkStroke \| undefined; strokeWidth?: number \| undefined; }) \| undefined` |
-| `labels` | Optional / branch-dependent | `false \| EndpointLabelOptions \| undefined` |
 | `missing` | Optional / branch-dependent | `"error" \| "skip" \| undefined` |
 | `id` | Optional / branch-dependent | `string \| undefined` |
 | `data` | Optional / branch-dependent | `string \| undefined` |
 | `coordinate` | Optional / branch-dependent | `string \| undefined` |
-| `category` | Required | `EndpointCategoryChannel` |
 | `orientation` | Optional / branch-dependent | `"horizontal" \| "vertical" \| undefined` |
 | `summary` | Optional / branch-dependent | `EndpointPlotSummary \| undefined` |
 | `guides` | Optional / branch-dependent | `false \| CartesianSeparateGuideOptions \| undefined` |
+| `aggregate` | Optional / branch-dependent | `EndpointPlotSummary \| undefined` |
+| `color` | Optional / branch-dependent | `EndpointSeriesChannel \| undefined` |
+| `point` | Optional / branch-dependent | `(StrokeStyleDetails & { maxItems?: number \| undefined; clip?: boolean \| undefined; radius?: number \| undefined; shape?: PointShape \| undefined; fill?: string \| undefined; opacity?: number \| undefined; stroke?: FilledMarkStroke \| undefined; strokeWidth?: number \| undefined; }) \| undefined` |
+| `labels` | Optional / branch-dependent | `false \| EndpointLabelOptions \| undefined` |
+| `groupBy` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
+| `split` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
+| `x` | Optional / branch-dependent | `EndpointPositionRole` |
+| `y` | Optional / branch-dependent | `EndpointPositionRole` |
+| `value` | Optional / branch-dependent | `EndpointValueChannel` |
+| `category` | Optional / branch-dependent | `EndpointCategoryChannel` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
@@ -3072,20 +3085,25 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `value` | Required | `EndpointValueChannel` |
+| `missing` | Optional / branch-dependent | `"error" \| "skip" \| undefined` |
+| `id` | Optional / branch-dependent | `string \| undefined` |
+| `data` | Optional / branch-dependent | `string \| undefined` |
+| `coordinate` | Optional / branch-dependent | `string \| undefined` |
+| `orientation` | Optional / branch-dependent | `"horizontal" \| "vertical" \| undefined` |
+| `summary` | Optional / branch-dependent | `EndpointPlotSummary \| undefined` |
+| `guides` | Optional / branch-dependent | `false \| CartesianSeparateGuideOptions \| undefined` |
+| `aggregate` | Optional / branch-dependent | `EndpointPlotSummary \| undefined` |
 | `color` | Optional / branch-dependent | `EndpointSeriesChannel \| undefined` |
 | `baseline` | Optional / branch-dependent | `number \| undefined` |
 | `point` | Optional / branch-dependent | `(StrokeStyleDetails & { maxItems?: number \| undefined; clip?: boolean \| undefined; radius?: number \| undefined; shape?: PointShape \| undefined; fill?: string \| undefined; opacity?: number \| undefined; stroke?: FilledMarkStroke \| undefined; strokeWidth?: number \| undefined; }) \| undefined` |
 | `stem` | Optional / branch-dependent | `(RuleStyleOptions & { clip?: boolean \| undefined; }) \| undefined` |
 | `labels` | Optional / branch-dependent | `false \| EndpointLabelOptions \| undefined` |
-| `missing` | Optional / branch-dependent | `"error" \| "skip" \| undefined` |
-| `id` | Optional / branch-dependent | `string \| undefined` |
-| `data` | Optional / branch-dependent | `string \| undefined` |
-| `coordinate` | Optional / branch-dependent | `string \| undefined` |
-| `category` | Required | `EndpointCategoryChannel` |
-| `orientation` | Optional / branch-dependent | `"horizontal" \| "vertical" \| undefined` |
-| `summary` | Optional / branch-dependent | `EndpointPlotSummary \| undefined` |
-| `guides` | Optional / branch-dependent | `false \| CartesianSeparateGuideOptions \| undefined` |
+| `groupBy` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
+| `split` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
+| `x` | Optional / branch-dependent | `EndpointPositionRole` |
+| `y` | Optional / branch-dependent | `EndpointPositionRole` |
+| `value` | Optional / branch-dependent | `EndpointValueChannel` |
+| `category` | Optional / branch-dependent | `EndpointCategoryChannel` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
@@ -3129,10 +3147,13 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `id` | Optional / branch-dependent | `string \| undefined` |
 | `data` | Optional / branch-dependent | `string \| undefined` |
 | `coordinate` | Optional / branch-dependent | `string \| undefined` |
-| `category` | Required | `EndpointCategoryChannel` |
 | `orientation` | Optional / branch-dependent | `"horizontal" \| "vertical" \| undefined` |
 | `summary` | Optional / branch-dependent | `EndpointPlotSummary \| undefined` |
 | `guides` | Optional / branch-dependent | `false \| CartesianSeparateGuideOptions \| undefined` |
+| `aggregate` | Optional / branch-dependent | `EndpointPlotSummary \| undefined` |
+| `category` | Optional / branch-dependent | `EndpointCategoryChannel` |
+| `x` | Optional / branch-dependent | `EndpointCategoryChannel` |
+| `y` | Optional / branch-dependent | `EndpointCategoryChannel` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
@@ -3219,10 +3240,10 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
+| `category` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
 | `id` | Optional / branch-dependent | `string \| undefined` |
 | `data` | Optional / branch-dependent | `string \| undefined` |
 | `coordinate` | Optional / branch-dependent | `string \| undefined` |
-| `field` | Required | `string` |
 | `groupBy` | Optional / branch-dependent | `string \| readonly [string, ...string[]] \| undefined` |
 | `weight` | Optional / branch-dependent | `string \| undefined` |
 | `missing` | Optional / branch-dependent | `"drop" \| "error" \| undefined` |
@@ -3231,6 +3252,10 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `line` | Optional / branch-dependent | `(StrokeStyleDetails & { clip?: boolean \| undefined; strokeWidth?: number \| undefined; stroke?: string \| undefined; opacity?: number \| undefined; }) \| undefined` |
 | `labels` | Optional / branch-dependent | `false \| EndpointLabelOptions \| undefined` |
 | `guides` | Optional / branch-dependent | `false \| CartesianPathGuideOptions \| undefined` |
+| `split` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
+| `value` | Optional / branch-dependent | `PlotMeasureRole` |
+| `x` | Optional / branch-dependent | `PlotMeasureRole` |
+| `field` | Optional / branch-dependent | `string` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
@@ -3268,9 +3293,9 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 | `data` | Optional / branch-dependent | `string \| undefined` |
 | `coordinate` | Optional / branch-dependent | `string \| undefined` |
-| `field` | Optional / branch-dependent | `string \| undefined` |
 | `missing` | Optional / branch-dependent | `"drop" \| "error" \| undefined` |
 | `as` | Optional / branch-dependent | `ECDFOutputFields \| undefined` |
+| `field` | Optional / branch-dependent | `unknown` |
 | `groupBy` | Optional / branch-dependent | `string \| false \| readonly [string, ...string[]] \| undefined` |
 | `weight` | Optional / branch-dependent | `string \| false \| undefined` |
 | `color` | Optional / branch-dependent | `false \| LineCategoricalColorChannel<NonPointCategoricalColorScaleOptions> \| undefined` |
@@ -3317,8 +3342,14 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `point` | Optional / branch-dependent | `(StrokeStyleDetails & { maxItems?: number \| undefined; clip?: boolean \| undefined; radius?: number \| undefined; shape?: PointShape \| undefined; fill?: string \| undefined; opacity?: number \| undefined; stroke?: FilledMarkStroke \| undefined; strokeWidth?: number \| undefined; }) \| undefined` |
 | `errorBar` | Optional / branch-dependent | `IntervalPlotErrorBarOptions \| undefined` |
 | `guides` | Optional / branch-dependent | `false \| CartesianSeparateGuideOptions \| undefined` |
-| `x` | Required | `string \| ErrorBarIntervalChannel \| ErrorBarPositionChannel` |
-| `y` | Required | `string \| ErrorBarIntervalChannel \| ErrorBarPositionChannel` |
+| `split` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
+| `x` | Optional / branch-dependent | `string \| ErrorBarPositionChannel` |
+| `y` | Optional / branch-dependent | `string \| ErrorBarIntervalChannel` |
+| `category` | Optional / branch-dependent | `PlotCategoryRole` |
+| `value` | Optional / branch-dependent | `PlotSummarizedMeasureRole<"mean" \| "median">` |
+| `orientation` | Optional / branch-dependent | `PlotOrientationRole \| undefined` |
+| `aggregate` | Optional / branch-dependent | `"mean" \| "median" \| undefined` |
+| `summary` | Optional / branch-dependent | `"mean" \| "median" \| undefined` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
@@ -3360,7 +3391,6 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `data` | Optional / branch-dependent | `string \| undefined` |
 | `coordinate` | Optional / branch-dependent | `string \| undefined` |
 | `x` | Required | `RegressionPlotPositionChannel` |
-| `y` | Required | `RegressionPlotPositionChannel` |
 | `color` | Optional / branch-dependent | `BasicColorChannel \| undefined` |
 | `size` | Optional / branch-dependent | `BasicSizeChannel \| undefined` |
 | `shape` | Optional / branch-dependent | `BasicShapeChannel \| undefined` |
@@ -3381,6 +3411,9 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `sourceBinding` | Optional / branch-dependent | `"fixed" \| "follow" \| undefined` |
 | `missing` | Optional / branch-dependent | `"drop" \| "error" \| undefined` |
 | `band` | Optional / branch-dependent | `false \| RegressionBandOptions \| undefined` |
+| `split` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
+| `value` | Optional / branch-dependent | `PlotMeasureRole` |
+| `y` | Optional / branch-dependent | `RegressionPlotPositionChannel` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
@@ -3422,9 +3455,15 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `groupBy` | Optional / branch-dependent | `string \| readonly [string, ...string[]] \| undefined` |
 | `strokeDash` | Optional / branch-dependent | `Omit<{ field: string; value?: undefined; target?: string \| undefined; fieldType?: "nominal" \| "ordinal" \| undefined; scale?: DashScaleOptions \| undefined; }, "target"> \| Omit<...> \| undefined` |
 | `line` | Optional / branch-dependent | `(StrokeStyleDetails & { clip?: boolean \| undefined; missing?: "break" \| "error" \| undefined; strokeWidth?: number \| undefined; curve?: CurveInterpolation \| undefined; tension?: number \| undefined; stroke?: string \| undefined; opacity?: number \| undefined; closed?: false \| undefined; }) \| undefined` |
-| `x` | Required | `{ field: string; fieldType?: "quantitative" \| undefined; aggregate?: AggregateOperation \| undefined; scale?: NonPointQuantitativePositionScaleOptions \| undefined; } \| { ...; } \| LineXPositionChannel` |
-| `y` | Required | `string \| (({ field: string; } & ({ fieldType: "nominal" \| "ordinal"; scale?: NonPointCategoricalPositionScaleOptions \| undefined; } \| { ...; } \| { ...; })) & { ...; }) \| ({ ...; } & { ...; }) \| ({ ...; } & { ...; }) \| ({ ...; } & { ...; })` |
 | `guides` | Optional / branch-dependent | `false \| LinePlotGuides<"horizontal"> \| LinePlotGuides<"vertical"> \| undefined` |
+| `split` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
+| `x` | Optional / branch-dependent | `LineXPositionChannel` |
+| `y` | Optional / branch-dependent | `string \| ({ field: string; } & { fieldType?: "quantitative" \| undefined; aggregate?: AggregateOperation \| undefined; scale?: NonPointQuantitativePositionScaleOptions \| undefined; }) \| ({ ...; } & { ...; })` |
+| `category` | Optional / branch-dependent | `PlotCategoryRole` |
+| `value` | Optional / branch-dependent | `PlotSummarizedMeasureRole<AggregateOperation>` |
+| `orientation` | Optional / branch-dependent | `PlotOrientationRole \| undefined` |
+| `aggregate` | Optional / branch-dependent | `AggregateOperation \| undefined` |
+| `summary` | Optional / branch-dependent | `AggregateOperation \| undefined` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
@@ -3466,13 +3505,17 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `id` | Optional / branch-dependent | `string \| undefined` |
 | `data` | Optional / branch-dependent | `string \| undefined` |
 | `coordinate` | Optional / branch-dependent | `string \| undefined` |
-| `theta` | Required | `PolarThetaChannel` |
-| `radius` | Required | `PolarRadiusChannel` |
 | `color` | Optional / branch-dependent | `BasicColorChannel \| undefined` |
 | `size` | Optional / branch-dependent | `BasicSizeChannel \| undefined` |
 | `shape` | Optional / branch-dependent | `BasicShapeChannel \| undefined` |
 | `point` | Optional / branch-dependent | `Omit<StrokeStyleDetails & { maxItems?: number \| undefined; clip?: boolean \| undefined; radius?: number \| undefined; shape?: PointShape \| undefined; fill?: string \| undefined; opacity?: number \| undefined; stroke?: FilledMarkStroke \| undefined; strokeWidth?: number \| undefined; }, "clip"> \| undefined` |
 | `guides` | Optional / branch-dependent | `false \| PolarPointGuideOptions \| undefined` |
+| `groupBy` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
+| `split` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
+| `theta` | Optional / branch-dependent | `PolarThetaChannel` |
+| `radius` | Optional / branch-dependent | `PolarRadiusChannel` |
+| `category` | Optional / branch-dependent | `PlotCategoryRole` |
+| `value` | Optional / branch-dependent | `PlotMeasureRole` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
@@ -3510,13 +3553,16 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `id` | Optional / branch-dependent | `string \| undefined` |
 | `data` | Optional / branch-dependent | `string \| undefined` |
 | `coordinate` | Optional / branch-dependent | `string \| undefined` |
-| `theta` | Required | `PolarThetaChannel` |
-| `radius` | Required | `PolarRadiusChannel` |
 | `color` | Optional / branch-dependent | `LineCategoricalColorChannel<NonPointCategoricalColorScaleOptions> \| undefined` |
 | `groupBy` | Optional / branch-dependent | `string \| readonly [string, ...string[]] \| undefined` |
 | `strokeDash` | Optional / branch-dependent | `Omit<{ value: DashPattern \| DashStyle; field?: undefined; target?: string \| undefined; fieldType?: undefined; scale?: undefined; }, "target"> \| (Omit<Omit<...>, "scale"> & { ...; }) \| undefined` |
 | `line` | Optional / branch-dependent | `(Omit<StrokeStyleDetails & { clip?: boolean \| undefined; missing?: "break" \| "error" \| undefined; strokeWidth?: number \| undefined; curve?: CurveInterpolation \| undefined; tension?: number \| undefined; stroke?: string \| undefined; opacity?: number \| undefined; closed?: false \| undefined; }, "clip" \| ... 3 more ... \|...` |
 | `guides` | Optional / branch-dependent | `false \| PolarPathGuideOptions \| undefined` |
+| `split` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
+| `theta` | Optional / branch-dependent | `PolarThetaChannel` |
+| `radius` | Optional / branch-dependent | `PolarRadiusChannel` |
+| `category` | Optional / branch-dependent | `PlotCategoryRole` |
+| `value` | Optional / branch-dependent | `PlotMeasureRole` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
@@ -3550,6 +3596,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
+| `aggregate` | Optional / branch-dependent | `AggregateOperation \| undefined` |
+| `summary` | Optional / branch-dependent | `AggregateOperation \| undefined` |
 | `id` | Optional / branch-dependent | `string \| undefined` |
 | `data` | Optional / branch-dependent | `string \| undefined` |
 | `coordinate` | Optional / branch-dependent | `string \| undefined` |
@@ -3559,10 +3607,13 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `strokeDash` | Optional / branch-dependent | `Omit<{ value: DashPattern \| DashStyle; field?: undefined; target?: string \| undefined; fieldType?: undefined; scale?: undefined; }, "target"> \| (Omit<Omit<...>, "scale"> & { ...; }) \| undefined` |
 | `line` | Optional / branch-dependent | `(Omit<StrokeStyleDetails & { clip?: boolean \| undefined; missing?: "break" \| "error" \| undefined; strokeWidth?: number \| undefined; curve?: CurveInterpolation \| undefined; tension?: number \| undefined; stroke?: string \| undefined; opacity?: number \| undefined; closed?: false \| undefined; }, "clip" \| ... 3 more ... \|...` |
 | `guides` | Optional / branch-dependent | `false \| RadarGuideOptions \| undefined` |
-| `category` | Optional / branch-dependent | `RadarCategoryChannel \| undefined` |
-| `value` | Optional / branch-dependent | `PolarRadiusChannel \| undefined` |
 | `wide` | Optional / branch-dependent | `RadarWideOptions \| undefined` |
+| `split` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
+| `theta` | Optional / branch-dependent | `RadarCategoryChannel` |
+| `radius` | Optional / branch-dependent | `{ field: string; aggregate: AggregateOperation; } \| PolarRadiusChannel` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `category` | Optional / branch-dependent | `RadarCategoryChannel` |
+| `value` | Optional / branch-dependent | `{ field: string; aggregate: AggregateOperation; } \| PolarRadiusChannel` |
 
 </details>
 
@@ -3670,9 +3721,11 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `coordinate` | Optional / branch-dependent | `string \| undefined` |
 | `tick` | Optional / branch-dependent | `RugTickOptions \| undefined` |
 | `guides` | Optional / branch-dependent | `false \| RugGuideOptions \| undefined` |
-| `x` | Optional / branch-dependent | `RugMeasureChannel \| undefined` |
-| `y` | Optional / branch-dependent | `RugMeasureChannel \| undefined` |
-| `edge` | Required | `"bottom" \| "left" \| "right" \| "top"` |
+| `edge` | Optional / branch-dependent | `"bottom" \| "left" \| "right" \| "top" \| undefined` |
+| `value` | Optional / branch-dependent | `RugMeasureChannel` |
+| `orientation` | Optional / branch-dependent | `PlotOrientationRole \| undefined` |
+| `x` | Optional / branch-dependent | `RugMeasureChannel` |
+| `y` | Optional / branch-dependent | `RugMeasureChannel` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
@@ -3719,9 +3772,14 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `shape` | Optional / branch-dependent | `BasicShapeChannel \| undefined` |
 | `point` | Optional / branch-dependent | `(StrokeStyleDetails & { maxItems?: number \| undefined; clip?: boolean \| undefined; radius?: number \| undefined; shape?: PointShape \| undefined; fill?: string \| undefined; opacity?: number \| undefined; stroke?: FilledMarkStroke \| undefined; strokeWidth?: number \| undefined; }) \| undefined` |
 | `guides` | Optional / branch-dependent | `false \| ColorMappedPointGuideOptions \| undefined` |
-| `x` | Required | `string \| { field: string; fieldType?: "quantitative" \| undefined; temporalUnit?: undefined; scale?: NonPointQuantitativePositionScaleOptions \| undefined; } \| { ...; } \| { ...; }` |
-| `y` | Optional / branch-dependent | `string \| { field: string; fieldType?: "quantitative" \| undefined; temporalUnit?: undefined; scale?: NonPointQuantitativePositionScaleOptions \| undefined; } \| { ...; } \| { ...; } \| undefined` |
 | `jitter` | Optional / branch-dependent | `false \| StripBandJitterOptions \| StripPixelJitterOptions \| undefined` |
+| `groupBy` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
+| `split` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
+| `category` | Optional / branch-dependent | `PlotCategoryRole` |
+| `value` | Optional / branch-dependent | `PlotMeasureRole` |
+| `orientation` | Optional / branch-dependent | `PlotOrientationRole \| undefined` |
+| `x` | Optional / branch-dependent | `RugMeasureChannel` |
+| `y` | Optional / branch-dependent | `StripCategoryChannel` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
@@ -3767,8 +3825,13 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `point` | Optional / branch-dependent | `(StrokeStyleDetails & { maxItems?: number \| undefined; clip?: boolean \| undefined; radius?: number \| undefined; shape?: PointShape \| undefined; fill?: string \| undefined; opacity?: number \| undefined; stroke?: FilledMarkStroke \| undefined; strokeWidth?: number \| undefined; }) \| undefined` |
 | `packing` | Optional / branch-dependent | `false \| BeeswarmPackingOptions \| undefined` |
 | `guides` | Optional / branch-dependent | `false \| ColorMappedPointGuideOptions \| undefined` |
-| `x` | Required | `string \| { field: string; fieldType?: "quantitative" \| undefined; temporalUnit?: undefined; scale?: NonPointQuantitativePositionScaleOptions \| undefined; } \| { ...; } \| { ...; }` |
-| `y` | Required | `string \| { field: string; fieldType?: "quantitative" \| undefined; temporalUnit?: undefined; scale?: NonPointQuantitativePositionScaleOptions \| undefined; } \| { ...; } \| { ...; }` |
+| `groupBy` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
+| `split` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
+| `category` | Optional / branch-dependent | `PlotCategoryRole` |
+| `value` | Optional / branch-dependent | `PlotMeasureRole` |
+| `orientation` | Optional / branch-dependent | `PlotOrientationRole \| undefined` |
+| `x` | Optional / branch-dependent | `RugMeasureChannel` |
+| `y` | Optional / branch-dependent | `StripCategoryChannel` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
@@ -3807,8 +3870,6 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `id` | Optional / branch-dependent | `string \| undefined` |
 | `data` | Optional / branch-dependent | `string \| undefined` |
 | `coordinate` | Optional / branch-dependent | `string \| undefined` |
-| `category` | Required | `RaincloudCategoryChannel` |
-| `value` | Required | `RaincloudValueChannel` |
 | `orientation` | Optional / branch-dependent | `"horizontal" \| "vertical" \| undefined` |
 | `side` | Optional / branch-dependent | `"after" \| "before" \| undefined` |
 | `density` | Optional / branch-dependent | `false \| RaincloudDensityOptions \| undefined` |
@@ -3816,6 +3877,12 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `points` | Optional / branch-dependent | `false \| RaincloudPointsOptions \| undefined` |
 | `color` | Optional / branch-dependent | `false \| RaincloudColorChannel \| undefined` |
 | `guides` | Optional / branch-dependent | `false \| CartesianCategoricalPointGuideOptions \| undefined` |
+| `groupBy` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
+| `split` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
+| `category` | Optional / branch-dependent | `RaincloudCategoryChannel` |
+| `value` | Optional / branch-dependent | `RaincloudValueChannel` |
+| `x` | Optional / branch-dependent | `RaincloudPositionRole` |
+| `y` | Optional / branch-dependent | `RaincloudPositionRole` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
@@ -4058,8 +4125,14 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `width` | Optional / branch-dependent | `Omit<BarWidthOptions, "interval" \| "target"> \| undefined` |
 | `bar` | Optional / branch-dependent | `(StrokeStyleDetails & { cornerRadius?: number \| undefined; cornerRadiusTopLeft?: number \| undefined; cornerRadiusTopRight?: number \| undefined; cornerRadiusBottomRight?: number \| undefined; cornerRadiusBottomLeft?: number \| undefined; } & { ...; }) \| undefined` |
 | `guides` | Optional / branch-dependent | `false \| ColorGuides \| undefined` |
-| `x` | Required | `BarRangePositionChannel \| BarRangeOppositePositionChannel \| (Omit<PositionEncodingBase, "coordinate" \| "target"> & { ...; } & { ...; }) \| (Omit<...> & ... 1 more ... & { ...; }) \| (Omit<...> & ... 1 more ... & { ...; }) \| (Omit<...> & ... 1 more ... & { ...; })` |
-| `y` | Required | `BarRangePositionChannel \| BarRangeOppositePositionChannel \| ({ field: string; bin?: undefined; fieldType: "temporal"; temporalUnit?: TemporalInputUnit \| undefined; aggregate?: undefined; stack?: undefined; scale?: NonPointTemporalPositionScaleOptions \| undefined; } & { ...; }) \| ({ ...; } & ... 1 more ... & { ...; }...` |
+| `groupBy` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
+| `split` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
+| `category` | Optional / branch-dependent | `PlotCategoryRole` |
+| `value` | Optional / branch-dependent | `PlotSummarizedMeasureRole<AggregateOperation>` |
+| `aggregate` | Optional / branch-dependent | `AggregateOperation \| undefined` |
+| `summary` | Optional / branch-dependent | `AggregateOperation \| undefined` |
+| `x` | Optional / branch-dependent | `string \| (Omit<PositionEncodingBase, "coordinate" \| "target"> & { fieldType?: "quantitative" \| undefined; aggregate?: undefined; scale?: NonPointZeroSupportingPositionScaleOptions \| undefined; } & { ...; }) \| (Omit<...> & ... 1 more ... & { ...; }) \| (Omit<...> & ... 1 more ... & { ...; }) \| (Omit<...> & ... 1 more ...` |
+| `y` | Optional / branch-dependent | `string \| ({ field: string; bin?: undefined; fieldType: "temporal"; temporalUnit?: TemporalInputUnit \| undefined; aggregate?: undefined; stack?: undefined; scale?: NonPointTemporalPositionScaleOptions \| undefined; } & { ...; }) \| ({ ...; } & ... 1 more ... & { ...; }) \| ({ ...; } & ... 1 more ... & { ...; }) \| ({ ......` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
@@ -4108,13 +4181,18 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `binStep` | Optional / branch-dependent | `number \| undefined` |
 | `binBoundaries` | Optional / branch-dependent | `readonly [number, number, ...number[]] \| undefined` |
 | `stack` | Optional / branch-dependent | `StackMode \| undefined` |
+| `category` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
 | `id` | Optional / branch-dependent | `string \| undefined` |
 | `data` | Optional / branch-dependent | `string \| undefined` |
 | `coordinate` | Optional / branch-dependent | `string \| undefined` |
-| `field` | Required | `string` |
 | `color` | Optional / branch-dependent | `HistogramCategoricalColorChannel \| undefined` |
 | `bar` | Optional / branch-dependent | `(StrokeStyleDetails & { cornerRadius?: number \| undefined; cornerRadiusTopLeft?: number \| undefined; cornerRadiusTopRight?: number \| undefined; cornerRadiusBottomRight?: number \| undefined; cornerRadiusBottomLeft?: number \| undefined; } & { ...; }) \| undefined` |
 | `guides` | Optional / branch-dependent | `false \| (Omit<CartesianCategoricalGuideOptions, "grid"> & { grid?: false \| ContinuousCartesianGridOptions \| undefined; }) \| undefined` |
+| `groupBy` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
+| `split` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
+| `value` | Optional / branch-dependent | `PlotMeasureRole` |
+| `x` | Optional / branch-dependent | `PlotMeasureRole` |
+| `field` | Optional / branch-dependent | `string` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
@@ -4148,15 +4226,19 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `x` | Required | `BinnedHeatmapPositionChannel \| HeatmapCategoryPositionChannel` |
+| `x` | Optional / branch-dependent | `BinnedHeatmapPositionChannel \| HeatmapCategoryPositionChannel \| undefined` |
 | `y` | Required | `BinnedHeatmapPositionChannel \| HeatmapCategoryPositionChannel` |
 | `bin` | Optional / branch-dependent | `HeatmapBinOptions \| undefined` |
-| `color` | Optional / branch-dependent | `BinnedHeatmapColorOptions \| RectColorChannel \| undefined` |
+| `color` | Optional / branch-dependent | `BinnedHeatmapColorOptions \| { field: string; fieldType?: "quantitative" \| undefined; aggregate: AggregateOperation; } \| RectColorChannel \| undefined` |
 | `id` | Optional / branch-dependent | `string \| undefined` |
 | `data` | Optional / branch-dependent | `string \| undefined` |
 | `coordinate` | Optional / branch-dependent | `string \| undefined` |
 | `rect` | Optional / branch-dependent | `(StrokeStyleDetails & { cornerRadius?: number \| undefined; cornerRadiusTopLeft?: number \| undefined; cornerRadiusTopRight?: number \| undefined; cornerRadiusBottomRight?: number \| undefined; cornerRadiusBottomLeft?: number \| undefined; } & { ...; }) \| undefined` |
 | `guides` | Optional / branch-dependent | `false \| CartesianSeparateGuideOptions \| undefined` |
+| `aggregate` | Optional / branch-dependent | `AggregateOperation \| undefined` |
+| `summary` | Optional / branch-dependent | `AggregateOperation \| undefined` |
+| `category` | Optional / branch-dependent | `PlotCategoryRole` |
+| `value` | Optional / branch-dependent | `PlotSummarizedMeasureRole<AggregateOperation>` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
@@ -4234,6 +4316,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
+| `aggregate` | Optional / branch-dependent | `"count" \| "sum" \| undefined` |
+| `summary` | Optional / branch-dependent | `"count" \| "sum" \| undefined` |
 | `id` | Optional / branch-dependent | `string \| undefined` |
 | `data` | Optional / branch-dependent | `string \| undefined` |
 | `coordinate` | Optional / branch-dependent | `string \| undefined` |
@@ -4242,8 +4326,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `radius` | Optional / branch-dependent | `PieRadiusChannel \| undefined` |
 | `arc` | Optional / branch-dependent | `(StrokeStyleDetails & { innerRadius?: ArcInnerRadius \| undefined; padAngle?: number \| undefined; fill?: FillPaint \| undefined; opacity?: number \| undefined; stroke?: string \| undefined; strokeWidth?: number \| undefined; }) \| undefined` |
 | `guides` | Optional / branch-dependent | `false \| { axes?: false \| undefined; grid?: false \| undefined; legend?: false \| PieLegendOptions \| undefined; } \| undefined` |
-| `value` | Optional / branch-dependent | `string \| { aggregate: "count"; } \| { field: string; aggregate?: "sum" \| undefined; } \| undefined` |
-| `aggregate` | Optional / branch-dependent | `"count" \| "sum" \| undefined` |
+| `theta` | Optional / branch-dependent | `PlotSummarizedMeasureRole<"sum">` |
+| `value` | Optional / branch-dependent | `{ aggregate: "count"; } \| undefined` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
@@ -4297,16 +4381,19 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
+| `aggregate` | Optional / branch-dependent | `"count" \| "sum" \| undefined` |
 | `id` | Optional / branch-dependent | `string \| undefined` |
 | `data` | Optional / branch-dependent | `string \| undefined` |
 | `coordinate` | Optional / branch-dependent | `string \| undefined` |
-| `category` | Required | `PieCategory` |
 | `color` | Optional / branch-dependent | `false \| PieColor \| undefined` |
+| `summary` | Optional / branch-dependent | `"count" \| "sum" \| undefined` |
 | `radiusScale` | Optional / branch-dependent | `MeasuredRadiusScaleOptions \| undefined` |
 | `arc` | Optional / branch-dependent | `(StrokeStyleDetails & { innerRadius?: ArcInnerRadius \| undefined; padAngle?: 0 \| undefined; fill?: FillPaint \| undefined; opacity?: number \| undefined; stroke?: string \| undefined; strokeWidth?: number \| undefined; }) \| undefined` |
 | `guides` | Optional / branch-dependent | `false \| MeasuredRadialGuideOptions \| undefined` |
-| `value` | Optional / branch-dependent | `string \| { aggregate: "count"; } \| { field: string; aggregate?: "sum" \| undefined; } \| undefined` |
-| `aggregate` | Optional / branch-dependent | `"count" \| "sum" \| undefined` |
+| `theta` | Optional / branch-dependent | `PieCategory` |
+| `radius` | Optional / branch-dependent | `PlotSummarizedMeasureRole<"sum"> \| undefined` |
+| `category` | Optional / branch-dependent | `PieCategory` |
+| `value` | Optional / branch-dependent | `{ aggregate: "count"; } \| undefined` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
@@ -4343,16 +4430,19 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
+| `aggregate` | Optional / branch-dependent | `"count" \| "sum" \| undefined` |
 | `id` | Optional / branch-dependent | `string \| undefined` |
 | `data` | Optional / branch-dependent | `string \| undefined` |
 | `coordinate` | Optional / branch-dependent | `string \| undefined` |
-| `category` | Required | `PieCategory` |
 | `color` | Optional / branch-dependent | `false \| PieColor \| undefined` |
+| `summary` | Optional / branch-dependent | `"count" \| "sum" \| undefined` |
 | `radiusScale` | Optional / branch-dependent | `MeasuredRadiusScaleOptions \| undefined` |
 | `arc` | Optional / branch-dependent | `(StrokeStyleDetails & { innerRadius?: ArcInnerRadius \| undefined; padAngle?: 0 \| undefined; fill?: FillPaint \| undefined; opacity?: number \| undefined; stroke?: string \| undefined; strokeWidth?: number \| undefined; }) \| undefined` |
 | `guides` | Optional / branch-dependent | `false \| MeasuredRadialGuideOptions \| undefined` |
-| `value` | Optional / branch-dependent | `string \| { aggregate: "count"; } \| { field: string; aggregate?: "sum" \| undefined; } \| undefined` |
-| `aggregate` | Optional / branch-dependent | `"count" \| "sum" \| undefined` |
+| `theta` | Optional / branch-dependent | `PieCategory` |
+| `radius` | Optional / branch-dependent | `PlotSummarizedMeasureRole<"sum"> \| undefined` |
+| `category` | Optional / branch-dependent | `PieCategory` |
+| `value` | Optional / branch-dependent | `{ aggregate: "count"; } \| undefined` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
@@ -4398,10 +4488,16 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `area` | Optional / branch-dependent | `(StrokeStyleDetails & { clip?: boolean \| undefined; fill?: FillPaint \| undefined; opacity?: number \| undefined; stroke?: string \| undefined; strokeWidth?: number \| undefined; curve?: CurveInterpolation \| undefined; }) \| undefined` |
 | `guides` | Optional / branch-dependent | `false \| (Omit<DensityPlotGuideOptions, "grid"> & { grid?: false \| CartesianGridOptions \| undefined; }) \| undefined` |
 | `layout` | Optional / branch-dependent | `"center" \| "diverging" \| "fill" \| "overlay" \| "stack" \| "wiggle" \| undefined` |
-| `valueChannel` | Optional / branch-dependent | `"x" \| "y" \| undefined` |
-| `x` | Required | `{ field: string; scale?: NonPointQuantitativePositionScaleOptions \| undefined; } \| AreaPlotIndependentChannel \| ({ ...; } & ({ ...; } \| { ...; }))` |
-| `y` | Required | `{ field: string; scale?: NonPointQuantitativePositionScaleOptions \| undefined; } \| { field: string; scale?: NonPointZeroSupportingPositionScaleOptions \| undefined; } \| AreaPlotIndependentChannel \| ({ ...; } & ({ ...; } \| { ...; })) \| ({ ...; } & ({ ...; } \| { ...; }))` |
 | `baseline` | Optional / branch-dependent | `number \| undefined` |
+| `split` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
+| `category` | Optional / branch-dependent | `PlotCategoryRole` |
+| `value` | Optional / branch-dependent | `PlotSummarizedMeasureRole<AggregateOperation>` |
+| `orientation` | Optional / branch-dependent | `PlotOrientationRole \| undefined` |
+| `aggregate` | Optional / branch-dependent | `AggregateOperation \| undefined` |
+| `summary` | Optional / branch-dependent | `AggregateOperation \| undefined` |
+| `valueChannel` | Optional / branch-dependent | `"y" \| undefined` |
+| `x` | Optional / branch-dependent | `string \| ({ field: string; } & { fieldType?: "quantitative" \| undefined; scale?: NonPointQuantitativePositionScaleOptions \| undefined; }) \| ({ ...; } & { ...; })` |
+| `y` | Optional / branch-dependent | `string \| { field: string; scale?: NonPointZeroSupportingPositionScaleOptions \| undefined; } \| ({ scale?: NonPointZeroSupportingPositionScaleOptions \| undefined; } & ({ ...; } \| { ...; }))` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
