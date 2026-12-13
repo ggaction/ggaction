@@ -103,7 +103,9 @@ function axisGuideOptions(value, field) {
   };
 }
 
-function guideOptions(guides, x, y, category, color) {
+// A colour field has its legend here as on every other mark, even one that
+// repeats the category axis.
+function guideOptions(guides, x, y) {
   if (guides === false) return false;
   const axes = guides.axes === false
     ? false
@@ -112,13 +114,7 @@ function guideOptions(guides, x, y, category, color) {
         x: axisGuideOptions(guides.axes?.x, x.field),
         y: axisGuideOptions(guides.axes?.y, y.field)
       };
-  const redundantLegend = color?.field === category.field &&
-    !Object.hasOwn(guides, "legend");
-  return {
-    ...guides,
-    axes,
-    ...(redundantLegend ? { legend: false } : {})
-  };
+  return { ...guides, axes };
 }
 
 export const createViolinPlot = /* @__PURE__ */ action(
@@ -156,13 +152,7 @@ export const createViolinPlot = /* @__PURE__ */ action(
     if (color !== undefined && Object.hasOwn(area, "fill")) {
       throw new Error(`${OPERATION} area.fill cannot be combined with color.`);
     }
-    const guides = guideOptions(
-      normalizeGuides(args.guides, OPERATION),
-      x,
-      y,
-      category,
-      color
-    );
+    const guides = guideOptions(normalizeGuides(args.guides, OPERATION), x, y);
     const { strokeWidth, ...areaCreate } = area;
     const hasFillStroke = strokeWidth !== undefined && area.stroke === undefined;
     const densityArgs = {

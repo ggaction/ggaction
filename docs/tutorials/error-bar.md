@@ -52,7 +52,7 @@ const program = chart()
   .encodeRadius({ value: 3 })
   .encodeOpacity({ value: 0.18 })
   .createErrorBar()
-  .createGuides()
+  .createGuides({ legend: false })
   .createTitle({
     text: "Acceleration by Origin",
     subtitle: "Observations and 95% mean confidence intervals"
@@ -74,6 +74,8 @@ The `margin` passed to `createCanvas` is optional: without it, the default layou
 
 The first dataset ID, error-bar ID, source, coordinate, grouping, statistic,
 and interval appearance are inferred from the encoded point layer.
+`createGuides({ legend: false })` leaves out the colour legend the Origin
+colour would bring, because the x axis already names each Origin.
 
 ## Add intervals to an existing layer
 

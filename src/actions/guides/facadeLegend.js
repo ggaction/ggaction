@@ -3,6 +3,7 @@ import { resolveLegendCreationPlan } from "./legends/categorical/actions.js";
 import { resolveLegendStepConfig } from "./legends/creation.js";
 import { legendResourcePolicy } from "../../materialization/guides/resources.js";
 import { assertGuideOptions, guideConflict, sameGuideValue } from "./reuse.js";
+import { CATEGORICAL_LEGEND_KINDS } from "../../grammar/legendBlocks.js";
 
 function compatibleLegend(program, kind, requested, existing, explicit) {
   const expectedScales = kind === "colorSize" ? colorSizeScaleIds(requested) : requested.scales ?? [requested.scale];
@@ -50,6 +51,14 @@ export function planFacadeLegend(program, layer, args, explicit = args) {
     const policy = legendResourcePolicy(kind);
     const occupied = program.semanticSpec.guides.legend?.[policy.semanticKind];
     if (stored === undefined) {
+      // A categorical legend of another family that shows the same scale
+      // already explains these marks: points and lines coloured by one field
+      // share the legend the first of them drew.
+      if (policy.family === "categorical" && occupied === undefined &&
+        CATEGORICAL_LEGEND_KINDS.some(other => other !== kind &&
+          program.guideConfigs.legend?.[other] !== undefined &&
+          sameGuideValue(program.guideConfigs.legend[other].scales ?? [program.guideConfigs.legend[other].scale],
+            config.scales ?? [config.scale]))) continue;
       if (occupied !== undefined ||
         policy.family === "categorical" && (
           program.semanticSpec.guides.legend?.series !== undefined ||

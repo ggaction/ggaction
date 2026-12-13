@@ -2913,14 +2913,14 @@
   },
   {
     "id": "docs/tutorials/polar-points.md#add-polar-guides:1",
-    "sha256": "8e3847da674503fe0966963782489a3dae11a6c14feba4ca8da83232ddcd0f95",
+    "sha256": "124254f4ec74f74c9fea7791048b150c971f9c29ef2a84fc2a0997298a9f215b",
     "mode": "contextual-fragment",
     "owner": "docs/tutorials/polar-points.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Add Polar guides\" on docs/tutorials/polar-points.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/tutorials/scatterplot.md#reassign-encodings:1",
-    "sha256": "865fdee26d226056d44bdc63e3f8099f194a07e6d5d8aaf5af0fc118580e1a3f",
+    "sha256": "4abaab713284edde264b289c9b842fa8a8793946342ede90b2df17d1045d3f7e",
     "mode": "contextual-fragment",
     "owner": "docs/tutorials/scatterplot.md",
     "reason": "Alternative program over the tutorial's loaded cars rows. Run during review with the repository cars rows that have every reassigned field; the explicit margins leave room for both axis titles, which the former 30-pixel margin did not."

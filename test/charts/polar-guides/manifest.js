@@ -15,7 +15,7 @@ export const targetCallChain = `chart()
   .encodeR({ field: "Horsepower", scale: { zero: true } })
   .encodeColor({ field: "Origin" })
   .encodePointRadius({ value: 3 })
-  .createGuides();`;
+  .createGuides({ legend: false });`;
 
 export const visualVariants = Object.freeze([
   defineVisualVariant({

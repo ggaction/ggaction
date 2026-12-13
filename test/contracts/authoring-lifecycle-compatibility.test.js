@@ -272,7 +272,9 @@ test("facet rederivation preserves teardown and replays retained highlights", ()
       true
     );
   }
-  assert.ok(edited.graphicSpec.objects["facet-legend"]);
+  // The unit's colour legend (a point colour field brings one) is shared once
+  // above the panels.
+  assert.ok(edited.graphicSpec.objects["facet-shared-legend"]);
   assert.equal(
     Object.keys(edited.graphicSpec.objects).some(id => id.includes("sizeLegend")),
     false

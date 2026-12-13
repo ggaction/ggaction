@@ -25,7 +25,8 @@ createViolinPlot({
 - `split`: `{ field, domain?: readonly [unknown, unknown] }`. Category field와 다른 field만 허용하고,
   domain 생략은 exactly two observed values에서 first-appearance order로 해결해 provenance에 저장한다.
 - `color`: category field 또는 split field의 nominal encoding. String shorthand와 ordinary categorical color
-  object를 받는다. Category=color이고 legend를 명시하지 않으면 중복 legend를 생성하지 않는다.
+  object를 받는다. 다른 mark와 같이 color field는 범례를 만들며 category와 같은 field여도 같다
+  (`guides: { legend: false }`만 막는다).
 - `density`: `{ bandwidth?, extent?, steps?, kernel?, normalization?, weight?, width?, side? }`.
   `weight`는 `StatisticalWeight`이며 category/split profile마다 같은 weight field를 적용하고 lower density
   transform에 보존한다.
@@ -55,8 +56,8 @@ createViolinPlot({
   unknown/ambiguous data와 atomic failure.
 - Density/width: ✅ Covered — defaults, explicit bandwidth/extent/steps, shared/independent, full/half/split, unit/count,
   statistical weight, invalid band/side/split domain.
-- Appearance/guides: ✅ Covered — color, fill-following outline, redundant legend suppression, explicit legend,
-  axis/grid opt-out.
+- Appearance/guides: ✅ Covered — color, fill-following outline, category-colour legend, explicit legend,
+  legend/axis/grid opt-out.
 - Lifecycle: ✅ Covered — Canvas/scale/data/filter/selection/highlight rematerialization, baseline↔category revision,
   facet replay,
   overlay scale sharing, caller/earlier-program immutability.

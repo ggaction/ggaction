@@ -75,8 +75,9 @@ createBoxPlot({
 - `width.band`, box fill/opacity/stroke/strokeWidth, median stroke/strokeWidth와 outlier fill/shape/radius/opacity를
   override할 수 있다. Outlier fill 기본값은 `#111111`이며, outlier layer에 color field encoding이 있으면
   fill을 명시하지 않은 `editBoxPlot` outlier 편집은 그 encoding을 유지한다. `outliers: false`는 Tukey summary를 유지하면서 outlier dataset/layer/graphic을 만들지 않는다.
-- Guide lifecycle은 기존 opt-in behavior를 보존한다. `guides` omission과 `false`는 guide를 만들지 않고,
-  explicit `{}` 또는 `CreateGuidesOptions`만 complete materialization 뒤 applicable guide를 wrapped child로 만든다.
+- Guide lifecycle은 모든 create facade와 같다([공통 facade guide 계약](BASIC_CHARTS.md#facade-guide-reuse)):
+  `guides` omission과 `{}`는 같은 뜻으로 complete materialization 뒤 applicable guide(axes와 value 방향 grid)를
+  wrapped child로 만들고, `false`만 만들지 않는다. x와 y가 모두 있어야 guide를 만든다.
   Deferred x/y authoring도 stored guide intent를 completion 시 replay한다. 호환 guide는 재사용하고 missing
   component만 생성하며 [공통 확보 계약](BASIC_CHARTS.md#facade-guide-reuse)을 따른다.
 - `color` accepts the existing categorical string field, categorical field/scale, or constant value encoding vocabulary. It calls

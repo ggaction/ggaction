@@ -21,7 +21,9 @@ stroke values and defaults are owned by
 
 The body fill is a backend-neutral `LinearGradientPaint`. With no color encoding, `gradient.palette` supplies the density
 palette. A later categorical `encodeColor` owns category hue and density modulates that hue's lightness and opacity. The
-neutral density legend remains independent from the categorical hue scale.
+neutral density legend remains independent from the categorical hue scale. A categorical hue field, given at
+creation or appended with `encodeColor`, also brings its own categorical color legend whenever guides are on, as on
+every other mark; `guides: { legend: false }` omits both legends.
 
 고정 `encodeColor.value`와 `editRectMark.fill`도 strip의 기준 hue를 바꾸고 밀도에 따른
 lightness/opacity를 유지한다. Field color는 실제 profile row의 해당 값을 소비하며 category만

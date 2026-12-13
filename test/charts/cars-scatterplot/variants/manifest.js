@@ -89,7 +89,8 @@ const scatterArtifacts = Object.freeze([
         },
         title: { text: "Miles per Gallon", offset: 70 }
       }
-    }
+    },
+    legend: false
   });`
     }),
     primitive: () => createMirroredAxesPrimitives(cars),
@@ -262,7 +263,7 @@ const scatterArtifacts = Object.freeze([
   .encodeX({ field: "Horsepower" })
   .encodeY({ field: "Miles_per_Gallon" })
   .encodeColor({ field: "Origin" })
-  .createGuides({ axes: { x: {}, y: {} } })
+  .createGuides({ axes: { x: {}, y: {} }, legend: false })
   .encodeX({ field: "Displacement" })
   .encodeY({ field: "Acceleration" })
   .encodeColor({ field: "Cylinders", fieldType: "nominal" })

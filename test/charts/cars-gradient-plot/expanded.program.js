@@ -60,6 +60,7 @@ export function createCarsGradientPlotExpanded(cars) {
       fieldType: "nominal",
       scale: { palette: "tableau10" }
     })
+    .createLegend({ target: "gradientPlot", channels: ["color"] })
     .createTitle({
       text: "Acceleration Distribution by Origin",
       subtitle: "Gradient intensity shows the within-origin density",

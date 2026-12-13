@@ -37,7 +37,8 @@ export function createCarsHorizontalMinmaxBoxPlot(cars) {
     .createBoxPlot({
       x: { field: "Horsepower" },
       y: { field: "Origin", fieldType: "nominal" },
-      whisker: { type: "minmax" }
+      whisker: { type: "minmax" },
+      guides: false
     })
     .encodeColor({
       target: "boxPlot",
@@ -96,7 +97,8 @@ export function createCarsBoxPlotWithoutOutliers(cars) {
     .createBoxPlot({
       x: { field: "Origin", fieldType: "nominal" },
       y: { field: "Miles_per_Gallon" },
-      outliers: false
+      outliers: false,
+      guides: false
     })
     .encodeColor({
       target: "boxPlot",

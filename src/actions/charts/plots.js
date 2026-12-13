@@ -30,7 +30,7 @@ import {
 } from "./plotKinds.js";
 import { CHANNEL_METHODS } from "../encodings/channels.js";
 import { hasInferableLegend } from "../guides/applicability.js";
-import { fulfillFacadeGuides } from "../guides/facade.js";
+import { followEncodingLegend } from "../guides/facade.js";
 
 // editPlot and switchMark are one mechanism: a plot is the request that made
 // it. Revising the plot changes that request; switching its kind writes the
@@ -845,23 +845,13 @@ function legendFollows(channel) {
     if (record === undefined || guides === false || guides?.legend === false) return result;
     const asked = guides?.legend?.channels;
     if (Array.isArray(asked) && !asked.includes(channel)) return result;
-    // A kind without a series (a box, a gradient) is created without a legend
-    // whatever colours it: its marks are named by the axis they stand on.
-    const kind = plotKindOfAction(record.action);
-    if (kind !== undefined && splitOptions(kind, args.field) === undefined) return result;
     const before = findLayer(source, id);
     const after = findLayer(result, id);
     if (after === undefined || !hasInferableLegend(result, [after])) return result;
     const shown = Object.values(source.guideConfigs.legend ?? {}).some(config => config.target === id);
     const first = before === undefined || LEGEND_ENCODINGS.every(name => before.encoding?.[name]?.scale === undefined);
     if (!first && !shown) return result;
-    try {
-      return fulfillFacadeGuides(result, { axes: false, grid: false, legend: { ...guides?.legend, channels: [channel] } }, id);
-    } catch {
-      // No legend of its own fits here (another plot's holds the slot, or this
-      // channel is explained by a legend already shown): the encoding stands.
-      return result;
-    }
+    return followEncodingLegend(result, id, channel, guides?.legend, record.action);
   };
 }
 
