@@ -52,6 +52,7 @@ violin, ECDF, or pie chart unless the note says otherwise.
 | Order categories | `orderCategories({ by: { field, aggregate }, direction })` |
 | Add data labels | `createMarkLabels()` (any plot; a box, gradient or raincloud plot labels its centre line) |
 | Add a reference line | `createReferenceLine({ y })` or `({ x })` |
+| Add or take off a trend line (scatter plot) | `createRegression()`, `removeRegression()` |
 | Add a note | `createAnnotation({ text, space: "screen", x, y })` |
 | Move or create the legend | `editLegend({ position })` |
 | Style axis labels | `editXAxisLabels({ fontSize, color })`, `editYAxisLabels(...)` |
@@ -99,7 +100,10 @@ name, so `{ y: { aggregate: "mean" } }` keeps the field.
 `gradient`, `strip`, `beeswarm`, `raincloud`, `regression`, and `heatmap`. The
 category, the measured field, its statistic, and the series carry over. Colors,
 labels, filters, category order, axis titles, scale settings, reference lines,
-and overlays stay with the plot through both calls.
+overlays, and a regression added with `createRegression` stay with the plot
+through both calls. A regression is fitted again to the fields the plot shows;
+a plot that is no longer a scatter of two quantities cannot hold one, and the
+call says to append `removeRegression()` first.
 
 What the chart showed, it keeps showing. Axes and grid lines stay for the plot
 that replaces the old one, a legend follows the field it explained with its

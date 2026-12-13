@@ -175,6 +175,8 @@ const explicitLifecycleEditors = Object.freeze({
   editPlot: ["editPlot", "switchMark", "removeMark"],
   switchMark: ["switchMark", "editPlot", "removeMark"],
   orderCategories: ["removeCategoryOrder"],
+  createRegression: ["editRegression", "removeRegression"],
+  editRegression: ["editRegression", "removeRegression"],
   editEndpointPlot: ["editEndpointPlot"],
   editECDFPlot: ["editECDFPlot"],
   editRadarPlot: ["editRadarPlot"],

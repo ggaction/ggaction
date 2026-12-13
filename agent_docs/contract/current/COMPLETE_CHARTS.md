@@ -94,7 +94,11 @@ Owner를 지우고 수정된 옵션으로 다시 만드는 편집기(`editPlot`,
   거부는 결정의 종류와 무관하게 한 함수(`src/core/authoredState.js`)가 만든다. 메시지는
   `<operation> cannot keep <what>: <why> <guidance>`, details는 `{ code, reason, use, target }`이고 `reason`은
   `encoding-not-kept`, `mark-filter-not-kept`, `category-order-not-kept`, `labels-not-kept`, `selection-not-kept`,
-  `overlay-not-kept`, `statistic-not-kept` 중 하나, `use`는 그 결정을 해제하거나 다시 말하는 action이다.
+  `overlay-not-kept`, `statistic-not-kept`, `regression-not-kept`, `regression-group-not-kept` 중 하나, `use`는 그
+  결정을 해제하거나 다시 말하는 action이다.
+- Point에 `createRegression`으로 붙인 회귀는 재구성된 point에 다시 맞춰진다. 교체된 mark가 두 quantitative
+  position의 point mark가 아니면 `regression-not-kept`/`use: "removeRegression"`으로 거부한다
+  ([`createRegression`](STATISTICS.md#createregression), `src/actions/regression/carry.js`).
 - 해제한 결정(`removeCategoryOrder`, `removeMarkFilter` 등)은 이후 편집에서 되살아나지 않는다.
 - Field가 사라진 encoding: 재구성된 data에 그 field가 없으면 편집을 거부한다. 오류 details는
   `{ reason: "encoding-not-kept", use: "removeEncoding", target, channel }`이고 메시지는 다시 묶는 `encode*`

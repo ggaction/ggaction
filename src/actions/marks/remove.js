@@ -3,7 +3,7 @@ import { cartesianAxisOwners, axisTargetArgs } from "../../selectors/axes.js";
 import { ownedClosure, ownership } from "../../selectors/markOwners.js";
 import { isSourceOwnedText } from "../../grammar/text.js";
 import { closedAction } from "../../core/action.js";
-import { nothingThere } from "../../core/diagnostics.js";
+import { annotateError, nothingThere } from "../../core/diagnostics.js";
 import { validateUserId } from "../../core/identifiers.js";
 
 import { findSemanticScale } from "../../selectors/scales.js";
@@ -38,8 +38,17 @@ function resolveOwner(program, requested) {
     const layer = findLayer(program, id);
     if (layer === undefined) throw new Error(`Unknown mark target "${id}".`);
     if (ownerByChild.has(id)) {
+      const owner = ownerByChild.get(id);
+      const regression = program.markConfigs[owner]?.regression;
+      // A regression is taken off its points by its own removal; the points stay.
+      if (regression !== undefined && [regression.bandId, regression.lineId].includes(id)) {
+        throw annotateError(new Error(
+          `Mark "${id}" is owned by "${owner}" as part of its regression. Remove the regression and keep ` +
+          `"${owner}" with removeRegression({ target: "${owner}" }).`
+        ), { code: "incompatible-resource", reason: "owned-mark", use: "removeRegression", target: owner, resourceId: id });
+      }
       throw new Error(
-        `Mark "${id}" is owned by "${ownerByChild.get(id)}"; remove its stable owner.`
+        `Mark "${id}" is owned by "${owner}"; remove its stable owner.`
       );
     }
     return layer;

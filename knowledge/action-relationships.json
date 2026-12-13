@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "source": "generated lifecycle smoke corpus plus selection lifecycle",
-  "actionCount": 383,
+  "actionCount": 384,
   "relationships": [
     {
       "name": "createCanvas",
@@ -888,7 +888,8 @@
       "wraps": [
         "createRegressionData",
         "createRegressionBand",
-        "createRegressionLine"
+        "createRegressionLine",
+        "editSemantic"
       ]
     },
     {
@@ -897,6 +898,13 @@
         "createRegressionData",
         "editRegressionBand",
         "editRegressionLine"
+      ]
+    },
+    {
+      "name": "removeRegression",
+      "wraps": [
+        "editSemantic",
+        "removeMark"
       ]
     },
     {

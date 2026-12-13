@@ -77,7 +77,9 @@ test("authors and renders the complete primitive regression scatterplot", () => 
         color: { field: "Origin", fieldType: "nominal", scale: "color" },
         size: { field: "Acceleration", fieldType: "quantitative", scale: "size" },
         shape: { field: "Origin", fieldType: "nominal", scale: "shape" }
-      }
+      },
+      // The regression reads its fields from these points and follows them.
+      derivedBindings: { regression: { mode: "follow", roles: ["data", "x", "y"] } }
     },
     {
       id: "pointsRegressionBands",
