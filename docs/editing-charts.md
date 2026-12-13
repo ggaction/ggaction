@@ -377,9 +377,22 @@ chart().createCanvas({ width: 640, height: 400, layout: "strict" });
 ```
 
 When the Canvas cannot hold its guides and a readable plot at the size you
-gave, an edge legend wraps first and then the Canvas grows by what is missing.
-It returns to your size when the guides fit again. No edit is refused for space
-unless you asked for `layout: "strict"`.
+gave, a legend wraps first and then the Canvas grows by what is missing.
+It returns to your size when the guides fit again: the size is worked out from
+what the chart holds now and the size you gave, so removing a legend or a title
+gives its room back. No edit is refused for space unless you asked for
+`layout: "strict"`.
+
+With exact `plot: { width, height }` the plot keeps its size and the margins
+grow around it, and shrink again when a guide is removed. Labels and titles
+adapt as on the default layout. Only what must fit inside the plot, such as an
+in-plot legend or a table, is refused; the message names a plot that holds it,
+or `editCanvas({ plot: false })`.
+
+Every decision the layout makes for you is listed by
+`inspectProgram(program).findings`: `canvas-grown`, `labels-adapted` (labels
+wrapped, turned, or thinned), `title-wrapped`, and `legend-wrapped`. Read them
+after an edit to see what changed beyond what you wrote.
 
 ## When a call is rejected
 
@@ -427,7 +440,7 @@ change it, or give the new one another id.`
 | `discrete-axis` | A tick count was requested on a category axis | `values` on that axis, or the count on the other axis |
 | `selection-grain` | A selection names a field the drawn marks do not keep | Filter the data instead of the marks |
 | `composition` | No view of a composition accepts the call; the message carries each view's reason | A call one of the views accepts, or `target: { childPath: [...] }` to name the view |
-| `guide-space` | Strict layout, an exact plot, or a facet or composition child whose guides do not fit | A larger Canvas, or the default layout |
+| `guide-space` | Strict layout, an exact plot that cannot hold an in-plot guide or table, or a facet or composition child whose guides do not fit | A larger Canvas; for an exact plot the call in `use` (`editCanvas` with `requiredPlot`, or `plot: false`); or the default layout |
 | `outside-domain` | A reference value beyond a fixed scale domain | A value inside the domain, or `editScale({ id, domain })` first |
 | `channel` | `orderCategories` named a channel without categories | Omit `channel`, or use one from `candidates` |
 

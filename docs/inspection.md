@@ -198,6 +198,19 @@ its stage (`native`, `wrap`, `skip`, or `rotate`), reason, raw retained indices,
 angle, and optional wrap width. Programs without an active responsive Canvas
 omit this field. Inspection does not run another layout pass.
 
+Every decision the layout made that you did not write is also an `info`
+finding, with the guide or Canvas in `resource` and `childPath` for a facet
+cell or composition view:
+
+| `code` | `reason` | Reported when |
+| --- | --- | --- |
+| `canvas-grown` | `guide-space` | The Canvas is larger than the size you gave; the message names both sizes |
+| `labels-adapted` | `label-overlap` | Axis labels are wrapped, turned, or thinned; the message says how many are drawn and the angle |
+| `title-wrapped` | `guide-space` | A chart title, subtitle, or axis title without a written `maxWidth` takes more lines than written |
+| `legend-wrapped` | `guide-space` | A legend without written `columns` is wrapped into several columns or rows |
+
+A chart that needed none of these reports no finding.
+
 ## Related
 
 [Data updates and snapshots](./data-updates.md) ·

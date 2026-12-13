@@ -104,23 +104,30 @@ test("points that cannot be packed without overlap grow the Canvas instead of re
   });
 });
 
-test("an in-plot legend larger than the plot grows the Canvas by what the plot lacks", () => {
+test("an in-plot legend wraps into columns down the plot, and grows the Canvas by what the plot lacks", () => {
   const fits = lines({ width: 480, height: 320 }, 12, { position: "top-right" });
   assert.deepEqual(size(fits), { width: 480, height: 320 }, "the released margins are enough here");
 
-  const grown = lines({ width: 640, height: 400 }, 20, { position: "top-right" });
+  // Twenty entries are taller than the plot: they wrap into columns inside it.
+  const wrapped = lines({ width: 640, height: 400 }, 20, { position: "top-right" });
+  assert.deepEqual(size(wrapped), { width: 640, height: 400 });
+  inkInsideCanvas(wrapped);
+  assert.deepEqual(inspectProgram(wrapped).findings.map(finding => finding.code), ["legend-wrapped"]);
+
+  // A hundred and twenty do not fit the plot even in columns: the Canvas grows.
+  const grown = lines({ width: 640, height: 400 }, 120, { position: "top-right" });
   assert.deepEqual(requested(grown), { width: 640, height: 400 });
-  assert.equal(size(grown).width, 640);
-  assert.ok(size(grown).height > 400 && size(grown).height < 600, `grown by the measured shortfall: ${size(grown).height}`);
+  assert.ok(size(grown).width > 640 && size(grown).width < 1280, `grown by the measured shortfall: ${size(grown).width}`);
+  assert.ok(size(grown).height < 2 * 400, `wrapped into columns, not one tall column: ${size(grown).height}`);
   inkInsideCanvas(grown);
   assert.deepEqual(Object.values(grown.guideConfigs.legend).map(config => config.position), ["top-right"],
     "the legend stays where its author put it");
 
-  assert.throws(() => lines({ width: 640, height: 400, layout: "strict" }, 20, { position: "top-right" }), error => {
+  assert.throws(() => lines({ width: 640, height: 400, layout: "strict" }, 120, { position: "top-right" }), error => {
     assert.match(error.message, /^In-plot legend does not fit the plot/);
     const { reason, plotShortfall } = getErrorDetails(error);
     assert.equal(reason, "guide-space");
-    assert.ok(plotShortfall.height > 0);
+    assert.ok(plotShortfall.width > 0);
     return true;
   });
 });
@@ -207,7 +214,7 @@ test("a title beside the plot wraps down the Canvas before the Canvas grows", ()
   }
 });
 
-test("a legend that re-wraps as the plot narrows grows the Canvas by what was measured, not past it", () => {
+test("a legend that re-wraps as the plot narrows grows the Canvas toward the requested shape", () => {
   // Releasing the margins widens the plot, so the legend below it first wraps
   // into two columns and then, once the axis takes its lane, back into one.
   const program = chart().createCanvas({ width: 160, height: 120 })
@@ -218,11 +225,14 @@ test("a legend that re-wraps as the plot narrows grows the Canvas by what was me
     .map(id => resolveConcreteGraphicBounds(program.graphicSpec, id, profile));
   const extent = Math.max(...legend.map(bounds => bounds.bottom)) - Math.min(...legend.map(bounds => bounds.top));
   assert.deepEqual(requested(program), { width: 160, height: 120 });
-  assert.equal(grown.width, 160, "the width held the legend: only the height grows");
+  // One column on the width as given makes a Canvas far taller than wide; the
+  // requested 4:3 shape holds the legend in rows across a wider plot instead.
+  assert.ok(Math.abs(grown.width / grown.height - 160 / 120) < 0.02, `${grown.width}x${grown.height} keeps 4:3`);
   for (const bounds of legend) assert.ok(bounds.left >= 0 && bounds.right <= grown.width && bounds.bottom <= grown.height);
-  // The measured need is the legend and the plot that was above it; a step
-  // past that measurement made the Canvas more than twice the legend.
-  assert.ok(grown.height < 2 * extent, `${grown.height} for a legend of ${extent}`);
+  // One column on the width as given needs a 160 by 524 Canvas; the requested
+  // shape is smaller on its longer side and holds the legend in a few rows.
+  assert.ok(Math.max(grown.width, grown.height) < 400, `${grown.width}x${grown.height} for a legend of ${extent}`);
+  assert.ok(extent < grown.height / 2, `the legend wraps into rows: ${extent} of ${grown.height}`);
 });
 
 const grouped = (canvas, groups, position) => chart().createCanvas(canvas)

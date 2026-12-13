@@ -452,7 +452,9 @@ Evidence: `test/unit/grammar/stroke-style.test.js`, `test/unit/grammar/rounded-r
   포함하며 `padding`의 기본은 1 logical pixel이다.
 - Placement는 measure coordinate와 stable source index 또는 unique `key` identity 순서의
   `point-pack-greedy-v1` 문법이다. 같은 input/state는 환경과 호출 순서에 관계없이 같은 concrete position을 낸다.
-- `overflow` 기본 `"error"`는 충돌 없는 위치가 없으면 program 전체를 보존하고 실패한다.
+- `overflow` 기본 `"error"`는 충돌 없는 위치가 없으면 program 전체를 보존하고 실패한다. 이 실패는 layout reason을
+  실어 기본 Canvas에서는 plot이 커지도록 Canvas가 커지고(CORE.md "Space refusals on a default Canvas"),
+  `layout: "strict"`와 exact-inner `plot`에서만 그대로 거부된다.
   `"overlap"`은 충돌 수, displacement 순으로 best-effort 위치를 선택하고 `resolved.unresolvedItemCount`와
   item별 `collisionCount`를 기록한다.
 - State는 `materializationConfigs.pointPacking[target]`이 policy와 resolution을 소유한다. Canvas, scale,

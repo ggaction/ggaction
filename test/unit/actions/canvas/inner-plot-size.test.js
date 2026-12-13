@@ -56,7 +56,13 @@ test("Inner dimensions remain editable and survive persistence and margin edits"
   const outer = resized.graphicSpec.objects.canvas.properties;
   const fixed = resized.editCanvas({ plot: false, width: outer.width + 30 });
   assert.equal(fixed.materializationConfigs.canvas.plot, undefined);
-  assertSize(fixed, 90, 45);
+  // Margins grown around the plot were the layout's, not the author's: the
+  // fixed Canvas is laid out from the authored margins, as a new chart is.
+  const fresh = chart().createCanvas({ width: outer.width + 30, height: outer.height })
+    .createData({ values }).createHeatmap(heatmap);
+  assert.deepEqual(fixed.materializationConfigs.canvas.margin, fresh.materializationConfigs.canvas.margin);
+  assert.deepEqual(fixed.graphicSpec.objects.canvas.properties, fresh.graphicSpec.objects.canvas.properties);
+  assert.deepEqual(resolveGraphicBounds(fixed), resolveGraphicBounds(fresh));
 });
 
 test("Explicit inner constraints reject conflicting outer sizes and invalid policies atomically", () => {
@@ -129,7 +135,16 @@ test("Diagonal label rectangles use their shared rotated frame for overlap check
   const result = build(30);
   assertSize(result);
   assert.deepEqual(result.editCanvas({ plot: { width: 30, height: 30 } }).graphicSpec, result.graphicSpec);
-  assert.throws(() => build(10), /labels overlap each other/);
+  // Too narrow for the written turn: the labels take the fallback the default
+  // layout uses (turn further or thin) and the margins grow; the plot stays.
+  const narrow = build(10);
+  assertSize(narrow, 10, 30);
+  const boxes = narrow.graphicSpec.objects.xAxisLabels.items.filter(item => item.properties.text !== "")
+    .map(item => resolveConcreteGraphicBounds(narrow.graphicSpec, item.id));
+  for (let index = 1; index < boxes.length; index += 1) {
+    assert.ok(boxes[index].left >= boxes[index - 1].right - 1e-9 || boxes[index].top >= boxes[index - 1].bottom - 1e-9,
+      "the drawn labels do not overlap");
+  }
 });
 
 test("Combined horizontal legends can exceed a small plot without changing its dimensions", () => {

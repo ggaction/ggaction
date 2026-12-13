@@ -203,8 +203,11 @@ Intent와 derived result는 guide config의 responsive와 responsiveResult에 �
 - 기본 Canvas(`layout: "strict"`가 아님)에서 겹치거나 Canvas를 벗어나는 축 label은 거부하지 않는다. Author가
   policy를 쓰지 않은 축은 위 adopted 기본 사다리(wrap → rotate → skip)를 쓰고, 그것으로도 안 되면 Canvas가 커진다.
 - 이 기본 폴백은 fixed outer Canvas뿐 아니라 strict가 아닌 exact-inner `plot` Canvas와 composition child
-  (`align: "plot"`으로 exact plot이 된 child 포함)에도 적용한다. 폴백이 모두 실패하면 작성된 label 그대로의 충돌
-  메시지(`The x-axis labels overlap each other.` 등, `reason: "label-overlap"`)로 거부한다.
+  (`align: "plot"`으로 exact plot이 된 child 포함)에도 적용한다. Exact plot에서는 plot 크기를 지키고 margin이 커진다.
+  회전 단계마다 줄바꿈해 회전한 후보 다음에 한 줄 그대로 회전한 후보를 본다. 폴백이 모두 실패하면 작성된 label
+  그대로의 충돌 메시지(`The x-axis labels overlap each other.` 등, `reason: "label-overlap"`)로 거부한다.
+- 기본 폴백이 고른 결과(`responsiveResult.stage`가 `native`가 아님)는 `inspectProgram().findings`의
+  `labels-adapted` finding으로 보고한다(CORE.md "Space refusals on a default Canvas").
 - 회전한 여러 줄 label은 줄을 읽는 방향의 수직으로 `lineHeight`만큼 떨어뜨려 나란히 놓는다. −90°로 돌린 두 줄
   label은 한 tick 아래 두 개의 세로 띠가 되며 같은 띠에 겹쳐 그리지 않는다. Collision 검사와 margin 예약은 그
   전체 폭을 쓴다.
