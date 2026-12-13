@@ -1,3 +1,4 @@
+import { isGuideSpaceError } from "../../../materialization/guides/adoptedLayout.js";
 import { resolveSizeLegendLayout } from "../../../materialization/guides/legendSamples.js";
 import { conditionalLegendLayer } from "../../../materialization/legendEncodings.js";
 import {colorSizeChannels} from "../../../grammar/colorSizeLegend.js";
@@ -967,6 +968,8 @@ function createMissingLegend(program, args) {
   try {
     created = program.createLegend({ ...(args.target === undefined ? {} : { target: args.target }), ...placement });
   } catch (error) {
+    // The legend can be made but needs room: that is the layout's to settle.
+    if (isGuideSpaceError(error)) throw error;
     throw missingGuide(`editLegend found no legend to edit and could not make one. ${error.message}`,
       { resource: "legend", use: "createLegend" });
   }

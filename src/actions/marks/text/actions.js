@@ -35,7 +35,7 @@ import { rematerializeLabelsBeforeHighlights } from
   "../../selection/actions.js";
 import { normalizeLabelSelectionCreate } from
   "../../../grammar/markLabelSelection.js";
-import { findLayer, resolveEligibleLayer } from "../../../selectors/layers.js";
+import { findLayer, resolveEligibleLayer, selectImplicitLayer } from "../../../selectors/layers.js";
 import {
   applyLayeredMarkInheritance,
   assertMarkAvailable,
@@ -100,12 +100,7 @@ function resolveTextInheritance(program, args) {
   const candidates = program.semanticSpec.layers.filter(layer =>
     eligibleSource(program, layer, requestedData)
   );
-  const current = findLayer(program, program.context.currentMark);
-  const source = eligibleSource(program, current, requestedData)
-    ? current
-    : candidates.length === 1
-      ? candidates[0]
-      : undefined;
+  const source = selectImplicitLayer(program, candidates);
   if (source === undefined && candidates.length > 1) {
     throw new Error(
       "Text source inference is ambiguous; provide source, or data and encode its position explicitly."

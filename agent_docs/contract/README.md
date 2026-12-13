@@ -66,6 +66,21 @@ Regenerate the compact index with `npm run contracts:catalog`. Contract tests ve
   `remove{Theta,Radial}Axis`, `edit{Theta,Radial}Grid`.
 - Evidence: `test/unit/actions/guides/singular-guide-lifecycle.test.js`.
 
+### Untargeted calls
+
+- Target을 주지 않은 호출의 대상은 explicit → (아래 규칙) → current mark → unique eligible → ambiguity error 순서로 정한다.
+- Mark와 그것을 설명하려고 덧붙인 것(source-owned label, plot이 소유한 stem·whisker·median·outlier, annotation, reference
+  line, statistical reference)은 하나로 본다. Eligible layer가 모두 한 mark이거나 그 mark에 속하면 그 mark가 대상이다.
+  방금 만든 부속물이 current mark여도 같다. 따라서 `encodeColor({ value })`, `encodeOpacity({ value })`,
+  `orderCategories(...)`, `createMarkLabels()`, `createReferenceLine(...)`은 앞에서 label·annotation·reference line을
+  추가했는지와 무관하게 같은 mark를 고친다.
+- 부속물만 eligible한 호출(`editTextMark`, `layoutLabels` 등)은 기존대로 current → unique 순서다. 부속물의 색은 typed
+  editor(`editTextMark({ fill })`)나 explicit target으로 바꾼다. 이전에는 `createMarkLabels().encodeColor(...)`가 label을
+  칠했다. 이제는 source mark를 칠한다.
+- 서로 다른 mark가 둘 이상 eligible하면 규칙은 적용되지 않는다(current mark, 없으면 ambiguity error).
+- Shared owner: `selectImplicitLayer` (`src/selectors/layers.js`).
+- Evidence: `test/contracts/append-only-editing.test.js`, `test/contracts/selectors.test.js`.
+
 ### Failure details
 
 실패한 호출은 앞의 code를 읽지 않고도 다음 호출을 쓸 수 있을 만큼 말해야 한다. `getErrorDetails(error)`의 공통 field:

@@ -1,4 +1,4 @@
-import { findLayer } from "./layers.js";
+const hasLayerId = (program, id) => program.semanticSpec.layers.some(layer => layer.id === id);
 
 export function ownedChildren(program, id) {
   const config = program.markConfigs[id] ?? {};
@@ -28,7 +28,7 @@ export function ownedChildren(program, id) {
         program.markConfigs[layer.id]?.statisticalReference?.source === id
       )
       .map(layer => layer.id)
-  ).filter(child => child !== undefined && child !== id && findLayer(program, child) !== undefined);
+  ).filter(child => child !== undefined && child !== id && hasLayerId(program, child));
 }
 
 // Children first, then the owner: the order removal and replacement both need.

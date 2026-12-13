@@ -7,7 +7,7 @@ import {
   validateUserId
 } from "../../core/identifiers.js";
 import { findDataset, requireMaterializedDataset } from "../../selectors/datasets.js";
-import { findLayer, hasLayer } from "../../selectors/layers.js";
+import { findLayer, hasLayer, selectImplicitLayer } from "../../selectors/layers.js";
 import { findSemanticScale } from "../../selectors/scales.js";
 import { resolveMarkPositionPolicy } from "../../materialization/positionPolicy.js";
 import { getMarkMaterializationStep } from "../../materialization/marks/index.js";
@@ -176,12 +176,7 @@ export function resolveLayeredMarkInheritance(program, requested = {}, markType)
   const eligible = program.semanticSpec.layers.filter(layer =>
     eligibleLayeredSource(program, layer, requestedData, markType)
   );
-  const current = findLayer(program, program.context.currentMark);
-  const source = eligibleLayeredSource(program, current, requestedData, markType)
-    ? current
-    : eligible.length === 1
-      ? eligible[0]
-      : undefined;
+  const source = selectImplicitLayer(program, eligible);
 
   if (source === undefined && eligible.length > 1) {
     throw new Error(
