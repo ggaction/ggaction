@@ -149,8 +149,11 @@ test("rejects invalid or externally referenced targets before changing any state
   });
   const both = Object.freeze({ target: "L1", source: "B" });
 
+  // Said without a target, the request is about the one mark that has labels.
+  const cleared = independent.removeMarkLabels();
+  assert.deepEqual(attachedLabelIds(cleared), []);
+  assert.ok(cleared.semanticSpec.layers.some(layer => layer.id === "note"));
   assertAtomicFailures(independent, [
-    { operation: () => independent.removeMarkLabels(), error: /exactly one/ },
     { operation: () => independent.removeMarkLabels(both), error: /exactly one/, inputs: [both] },
     { operation: () => independent.removeMarkLabels({ target: "missing" }), error: /Unknown attached label/ },
     { operation: () => independent.removeMarkLabels({ source: "missing" }), error: /Unknown label source/ },

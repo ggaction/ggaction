@@ -71,9 +71,9 @@ export function assertLeavesChartUnchanged(program, operation, message) {
 
 export function assertAtomicFailures(program, cases) {
   const snapshot = snapshotProgram(program);
-  for (const { operation, error, inputs = [] } of cases) {
+  for (const [position, { operation, error, inputs = [] }] of cases.entries()) {
     const inputSnapshots = inputs.map(input => structuredClone(input));
-    assert.throws(operation, error);
+    assert.throws(operation, error, `case ${position}`);
     assertProgramSnapshot(program, snapshot);
     for (const [index, input] of inputs.entries()) {
       assert.deepEqual(

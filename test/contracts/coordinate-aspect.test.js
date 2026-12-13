@@ -188,8 +188,11 @@ test("recomputes coupled ranges after domain and Canvas edits and auto restores 
 
 test("rejects invalid or ambiguous data aspects atomically", () => {
   const base = pointProgram();
-  for (const operation of [
-    program => program.editCoordinate({ target: "main" }),
+  // An edit that states no change is answered with the chart as it is.
+  const restated = base.editCoordinate({ target: "main" });
+  assert.deepEqual(restated.semanticSpec, base.semanticSpec);
+  assert.deepEqual(restated.graphicSpec, base.graphicSpec);
+  for (const [index, operation] of [
     program => program.editCoordinate({ aspect: { mode: "frame", ratio: 1 } }),
     program => program.editCoordinate({ target: "main", aspect: false }),
     program => program.editCoordinate({ target: "main", aspect: {} }),
@@ -203,8 +206,8 @@ test("rejects invalid or ambiguous data aspects atomically", () => {
     program => program.editCoordinate({ target: "main", aspect: { mode: "unknown", ratio: 1 } }),
     program => program.editCoordinate({ target: "main", aspect: { mode: "frame", ratio: 1, alignX: "middle" } }),
     program => program.editCoordinate({ target: "missing", aspect: { mode: "frame", ratio: 1 } })
-  ]) {
-    assert.throws(() => operation(base));
+  ].entries()) {
+    assert.throws(() => operation(base), undefined, `attempt ${index}`);
     assertEquivalentMeaning(state(base), state(pointProgram()));
   }
 

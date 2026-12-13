@@ -144,7 +144,7 @@ for (const factory of [chart,basicChart]) for(const channel of ["color","stroke"
       assert.deepEqual(numeric.graphicSpec.objects.rugPlot.items.map(i=>i.properties.stroke),["#0000ff","#800080","#ff0000"]);
       assert.ok(numeric.graphicSpec.objects.colorGradientStrips.items.every(i=>i.properties.fill===i.properties.stroke&&i.properties.strokeWidth===0));
       assert.deepEqual(numeric.semanticSpec.datasets[0].values,tickRows);
-      assert.throws(()=>numeric.encodeStroke({value:"green"}),/Tick color and stroke cannot coexist/);
+      assert.equal(numeric.encodeStroke({value:"green"}).semanticSpec.layers[0].encoding.color,undefined);
       assert.deepEqual(deserializeProgram(serializeProgram(numeric)).graphicSpec,numeric.graphicSpec);
       assert.ok((await renderToPNGBuffer(numeric)).buffer.length>100);assert.ok((await renderToPDFBuffer(numeric)).buffer.length>100);
       assert.equal(basicChart().createTickMark,undefined);
