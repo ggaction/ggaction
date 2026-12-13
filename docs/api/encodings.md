@@ -158,8 +158,8 @@ The tables below are generated from the same reviewed capability registry used b
 
 | Action | Marks | Field types | Scale family | Item grain and units |
 | --- | --- | --- | --- | --- |
-| `encodeSize` | point | quantitative, nominal, ordinal | linear, log, sqrt, pow, quantize, quantile, threshold; ordinal for categories | row-owned point; range values are areas; remove explicit radius first |
-| `encodeShape` | point | nominal | ordinal | row-owned point; conflicts with explicit constant shape |
+| `encodeSize` | point | quantitative, nominal, ordinal | linear, log, sqrt, pow, quantize, quantile, threshold; ordinal for categories | row-owned point; range values are areas; replaces a constant radius |
+| `encodeShape` | point | nominal | ordinal | row-owned point; replaces a constant shape |
 | `encodeOpacity` | point, line, area, rule, bar, rect | quantitative or constant | linear for field; none for constant | point/rule/rect item, complete Line/Area series, or final bar cell; values within one series/cell must agree |
 | `encodeStrokeWidth` | line, rule | quantitative or constant | linear, log, sqrt, pow, symlog for field; none for constant | complete line series or rule item; width in logical pixels |
 | `encodeStrokeDash` | line, rule | nominal or constant | ordinal for field; none for constant | complete line series or rule item; series values must agree |

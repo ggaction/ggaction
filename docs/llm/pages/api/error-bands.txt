@@ -192,8 +192,9 @@ program.removeEncoding({ target: "errorBand", channel: "color" }).editErrorBand(
 });
 ```
 
-A constant fill conflicts with active color. Remove the color encoding first,
-as above, to clear its legend consistently. Conversely, a band created or edited
+A constant fill said while a color encoding is active replaces it: the band
+takes the fill and the color encoding and its legend are removed, so the
+`removeEncoding` call above is optional. Conversely, a band created or edited
 with explicit fill rejects `encodeColor` until `editErrorBand({ fill: false })`
 clears that override. This edit-only reset restores encoded color or the theme
 default; it does not make the band transparent. Creation still requires a string

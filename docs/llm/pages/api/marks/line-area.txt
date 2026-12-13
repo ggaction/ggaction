@@ -169,7 +169,8 @@ A temporal x field with a quantitative y field can also retain raw observations:
 omit `aggregate` to draw each row, or specify an aggregate such as `mean` to
 combine observations at each time. Both encoding orders have the same result.
 
-A constant `stroke` conflicts with field-driven `encodeColor`. Appearance is
+A constant `stroke` said after a field-driven `encodeColor` replaces it; lines
+that were split into series only by that color field stay split. Appearance is
 stored and reapplied whenever scale, Canvas, or grouping changes rebuild paths.
 `lineCap`, `lineJoin`, and `miterLimit` use the closed values and defaults in
 [Mark Style](../../../../api/appearance/mark-style/#stroke-caps-joins-and-rounded-rectangles).
@@ -264,8 +265,8 @@ program.editAreaMark({
 ```
 
 `stroke: false` removes both outline and stored width. A width-only edit
-requires an active outline. Constant fill cannot replace a field-driven color
-encoding. Complete paths rematerialize immediately; incomplete paths retain the
+requires an active outline. A constant fill said after a field-driven color
+encoding replaces it; areas split into series only by that field stay split. Complete paths rematerialize immediately; incomplete paths retain the
 configuration until their encodings become renderable. A later field color encoding
 uses its scale while retaining the fallback paint; removing that encoding reveals
 the stored fill. Without a field color, stroke-legend swatches preserve a gradient

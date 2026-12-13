@@ -221,8 +221,9 @@ Lines also support `encodeOpacity({ field: "quality" })` with one value per seri
 a default linear range of `[0.2, 1]`, and `createLegend({ channels: ["opacity"] })`.
 Use `{ value: 0.5 }` to return to constant opacity. Constant mode rejects
 `fieldType` and `scale`. Line field opacity has no missing-value fallback.
-`editLineMark` rejects scalar width/opacity while the same field encoding is
-active; use the corresponding encoder's explicit value assignment to replace it.
+A scalar width or opacity given to `editLineMark` while the same field encoding
+is active replaces that encoding, as the corresponding encoder's explicit value
+assignment does.
 
 Rules also reuse `encodeStrokeDash` in constant or nominal/ordinal-field mode and
 `encodeOpacity` in constant or quantitative-field mode. Field modes produce
@@ -231,8 +232,8 @@ an owning action replaces that appearance assignment immutably.
 
 `createRuleMark` and `editRuleMark` accept scalar stroke, strokeWidth, strokeDash
 and opacity. Both delegate requested styles to these four encoding owners after
-full validation. Editing requires at least one style and rejects active field
-appearance. Endpoints and statistical component ownership remain separate.
+full validation. A scalar style said after an active field appearance replaces
+it; an edit that states no style returns the program unchanged. Endpoints and statistical component ownership remain separate.
 
 ## `encodeBarWidth({ band?, pixels?, target? })`
 

@@ -1,4 +1,5 @@
 type FocusedDerivedDataEdit<T> = {
-  target: string;
+  /** Optional when the chart has one standalone dataset of this editor's kind. */
+  target?: string;
   dependents?: DerivedDataDependents;
 } & FocusedDerivedDataPatch<T>;

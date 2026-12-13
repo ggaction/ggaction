@@ -1,7 +1,8 @@
 export type EditFilteredDataOptions = (FilterModePatch & {
   where?: never;
-  target: string;
+  /** Optional when the chart has one standalone filtered dataset. */
+  target?: string;
   field?: string;
   nulls?: "include" | "exclude" | false;
   dependents?: DerivedDataDependents;
-}) | (ExpressionFilterOptions & { target: string; dependents?: DerivedDataDependents });
+}) | (ExpressionFilterOptions & { target?: string; dependents?: DerivedDataDependents });

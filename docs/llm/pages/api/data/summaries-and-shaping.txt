@@ -165,8 +165,8 @@ declared output columns. At most 64 columns and 10,000 output groups are allowed
 Source revisions preserve the stored columns and reject new categories until
 you explicitly edit the columns. Edits retain omitted options and replace a
 provided columns array. Renaming an alias for the same typed category updates
-direct visual consumers. Use `dependents: "recompute"` to update downstream
-datasets. Facets recompute their partition; repeat does not accept pivot data.
+direct visual consumers. Downstream datasets are recomputed unless you pass
+`dependents: "reject"`. Facets recompute their partition; repeat does not accept pivot data.
 Basic does not expose pivot creation or editing.
 
 ## `createFoldData({ id, source?, fields, as? })` {#createfolddata-id-source-fields-as}
@@ -262,7 +262,7 @@ Default aliases replace the selected arrays only in derived records, preserving 
 ancestor. Aliases cannot overwrite an unrelated source column. Output is limited to 10,000
 rows; invalid input and overflow leave the earlier program unchanged.
 
-The Full entry point supports `editFlattenData({target, fields?, as?, dependents?})` and the
+The Full entry point supports `editFlattenData({target?, fields?, as?, dependents?})` and the
 same normalized `flatten` definition through `editDerivedData`. See
 [data revisions](../../../../api/data/revisions-and-removal/#editing-derived-data) for atomic dependent replay.
 
@@ -307,7 +307,7 @@ Lookup work is bounded by `reference rows + primary rows × (selected fields + 1
 10,000,000 operations, with the existing input-data limits. Invalid options, fields, keys,
 aliases or excessive work leave the earlier program unchanged.
 
-In Full, use `editLookupData({ target, field?, lookup?, dependents? })`. A supplied `lookup`
-replaces the whole object. Revisions of either table update dependent charts; use
-`dependents: "recompute"` for downstream derived data. Generic `editDerivedData` accepts
+In Full, use `editLookupData({ target?, field?, lookup?, dependents? })`. A supplied `lookup`
+replaces the whole object. Revisions of either table update dependent charts, and
+downstream derived data is recomputed unless you pass `dependents: "reject"`. Generic `editDerivedData` accepts
 the same complete normalized lookup definition. See [data revisions](../../../../api/data/revisions-and-removal/#editing-derived-data).

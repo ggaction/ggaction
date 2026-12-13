@@ -48,7 +48,7 @@
   "inference": [
     {
       "input": "target",
-      "strategy": "explicit"
+      "strategy": "explicit-current-unique-or-error"
     }
   ],
   "completionRequirements": {
@@ -62,8 +62,8 @@
   "options": [
     {
       "name": "target",
-      "required": true,
-      "type": "string | ActionTargetList | ScopedActionTarget"
+      "required": false,
+      "type": "string | ActionTargetList | ScopedActionTarget | undefined"
     },
     {
       "name": "dependents",
@@ -112,7 +112,7 @@
     }
   ],
   "callPatterns": [
-    "editTimeUnitData({ target, dependents?, missing?, field?, temporalUnit?, as?, timeZone?, unit? })"
+    "editTimeUnitData({ target?, dependents?, missing?, field?, temporalUnit?, as?, timeZone?, unit? })"
   ],
   "snippet": "program.editTimeUnitData({ target: \"buckets\", unit: \"month\" })",
   "errors": [],

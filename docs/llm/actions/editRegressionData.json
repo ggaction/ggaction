@@ -43,7 +43,7 @@
   "inference": [
     {
       "input": "target",
-      "strategy": "explicit"
+      "strategy": "explicit-current-unique-or-error"
     }
   ],
   "completionRequirements": {
@@ -57,8 +57,8 @@
   "options": [
     {
       "name": "target",
-      "required": true,
-      "type": "string | ActionTargetList | ScopedActionTarget"
+      "required": false,
+      "type": "string | ActionTargetList | ScopedActionTarget | undefined"
     },
     {
       "name": "dependents",
@@ -132,7 +132,7 @@
     }
   ],
   "callPatterns": [
-    "editRegressionData({ target, dependents?, method?, interval?, degree?, span?, robustIterations?, confidenceMethod? })"
+    "editRegressionData({ target?, dependents?, method?, interval?, degree?, span?, robustIterations?, confidenceMethod? })"
   ],
   "snippet": "program.editRegressionData({ target: \"regression\", method: \"loess\" })",
   "errors": [],

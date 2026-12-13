@@ -34,8 +34,10 @@ const defaultSized = program.removePointRadius();
 
 The point must have an explicit constant radius. The action removes that
 graphical config and rematerializes every glyph at the theme radius `3`; it
-does not remove or edit semantic Polar `radius`. An ambiguous target or a point
-without an explicit radius is an error.
+does not remove or edit semantic Polar `radius`. An ambiguous target is an
+error; when no point has an explicit radius the program is returned unchanged.
+`removeEncoding({ channel: "radius" })` does the same when no mark encodes a
+Polar radius.
 
 ## Point field encodings
 

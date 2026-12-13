@@ -1,5 +1,10 @@
 interface PositionEncodingBase {
-  field: string;
+  /**
+   * Optional once the channel is encoded: options said alone keep the encoded
+   * field. An unstated `fieldType` is read from the field's values (numbers
+   * measure, date text is temporal off a band, other text names categories).
+   */
+  field?: string;
   target?: string;
   coordinate?: string;
   bin?:

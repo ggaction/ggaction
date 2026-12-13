@@ -3,8 +3,11 @@ export type ThetaEncodingOptions = {
   scale?: ThetaScaleOptions;
   coordinate?: string;
 } & (
-  /** Arc quantitative fields are sector weights; categorical fields support count or sum. */
-  | { field: string; datum?: never; aggregate?: "count" | "sum"; weight?: string }
+  /**
+   * Arc quantitative fields are sector weights; categorical fields support count or sum.
+   * `field` is optional once theta is encoded: the encoded field is kept.
+   */
+  | { field?: string; datum?: never; aggregate?: "count" | "sum"; weight?: string }
   /** Constant polar angles are supported by Point marks. */
   | { field?: never; datum: unknown; aggregate?: never; weight?: never }
 ) & (

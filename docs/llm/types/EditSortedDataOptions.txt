@@ -1,5 +1,6 @@
 export interface EditSortedDataOptions {
-  target: string;
+  /** Optional when the chart has one standalone sorted dataset. */
+  target?: string;
   sortBy: readonly [SortKey, ...SortKey[]];
   dependents?: DerivedDataDependents;
 }

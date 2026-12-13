@@ -52,7 +52,7 @@
   "inference": [
     {
       "input": "target",
-      "strategy": "explicit"
+      "strategy": "explicit-current-unique-or-error"
     },
     {
       "input": "bandwidth",
@@ -74,8 +74,8 @@
   "options": [
     {
       "name": "target",
-      "required": true,
-      "type": "string | ActionTargetList | ScopedActionTarget"
+      "required": false,
+      "type": "string | ActionTargetList | ScopedActionTarget | undefined"
     },
     {
       "name": "dependents",
@@ -134,7 +134,7 @@
     }
   ],
   "callPatterns": [
-    "editDensityData({ target, dependents?, field?, groupBy?, bandwidth?, extent?, steps?, kernel? })"
+    "editDensityData({ target?, dependents?, field?, groupBy?, bandwidth?, extent?, steps?, kernel? })"
   ],
   "snippet": "program.editDensityData({ target: \"density\", steps: 64 })",
   "errors": [],

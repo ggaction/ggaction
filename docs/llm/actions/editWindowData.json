@@ -48,7 +48,7 @@
   "inference": [
     {
       "input": "target",
-      "strategy": "explicit"
+      "strategy": "explicit-current-unique-or-error"
     }
   ],
   "completionRequirements": {
@@ -62,8 +62,8 @@
   "options": [
     {
       "name": "target",
-      "required": true,
-      "type": "string | ActionTargetList | ScopedActionTarget"
+      "required": false,
+      "type": "string | ActionTargetList | ScopedActionTarget | undefined"
     },
     {
       "name": "dependents",
@@ -92,7 +92,7 @@
     }
   ],
   "callPatterns": [
-    "editWindowData({ target, dependents?, partitionBy?, sortBy?, operations?, temporalUnit? })"
+    "editWindowData({ target?, dependents?, partitionBy?, sortBy?, operations?, temporalUnit? })"
   ],
   "snippet": "program.editWindowData({ target: \"windowed\", operations: [{ op: \"rowNumber\", as: \"rowNumber\" }] })",
   "errors": [],

@@ -19,9 +19,9 @@ program
 
 | Option | Type | Default |
 | --- | --- | --- |
-| `field` | non-empty string | required |
+| `field` | non-empty string | required until the channel is encoded; then the encoded field |
 | `target` | point mark ID | current mark |
-| `fieldType` | `"quantitative"` | `"quantitative"` |
+| `fieldType` | `"quantitative"`, `"temporal"`, `"ordinal"`, `"nominal"` | the channel's current type, then the type of the field's values |
 | `coordinate` | coordinate ID | layer coordinate, then `"main"` |
 | `scale.id` | scale ID | channel name |
 | `scale.type` | `"linear"` | `"linear"` |

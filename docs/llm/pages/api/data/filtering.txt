@@ -71,7 +71,11 @@ program.filterData({
 });
 ```
 
-`editFilteredData` accepts the same modes. Supplying a new mode replaces the
+`editFilteredData` accepts the same modes. `target` may be omitted when the
+chart has one standalone filtered dataset; with several, the error lists them
+in `candidates`. Datasets derived from the edited one are recomputed; pass
+`dependents: "reject"` to refuse the edit while any dataset depends on it.
+Supplying a new mode replaces the
 old one atomically. A partial range edit preserves an omitted endpoint and its
 existing inclusivity; `min: false` or `max: false` removes that endpoint.
 
@@ -190,7 +194,20 @@ program.filterMarks({
 
 The first filter records the mark's canonical source and a normalized selector
 recipe. Repeating the same selector is idempotent. A different repeated filter
-must state whether it replaces the recipe or composes with its current result.
+needs no `mode`: a filter on a field, channel, or property that the recipe
+already filters replaces that condition in place, and a filter on another one
+is added to the recipe, so both apply.
+
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `filtered` from that setup. It refers to `target: "points"`.
+
+```javascript
+// Another field: both conditions apply.
+const strong = filtered.filterMarks({ target: "points", field: "Horsepower", op: "gte", value: 100 });
+// The same field again: the new condition replaces the earlier Horsepower one.
+const stronger = strong.filterMarks({ target: "points", field: "Horsepower", op: "gte", value: 150 });
+```
+
+`mode` states either reading outright, whatever the recipe holds:
 
 > **Fragment.** Not a complete program: it continues the setup described in this section. It uses `filtered` from that setup. It refers to `target: "points"`.
 
@@ -239,7 +256,8 @@ Remove the active final-item filter and rebind the mark to its canonical source.
 The action restores the prior Histogram bin policy, rematerializes the mark,
 scales, and guides, and releases the filtered dataset when no downstream dataset
 still references that snapshot. Omit `target` for the current or unique active
-filter.
+filter. When no mark is filtered, or the named mark has no filter, the program
+is returned unchanged.
 
 > **Fragment.** Not a complete program: it continues the setup described in this section. It uses `japanOnly` from that setup. It refers to `target: "points"`.
 

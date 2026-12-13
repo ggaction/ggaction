@@ -49,7 +49,7 @@
   "inference": [
     {
       "input": "target",
-      "strategy": "explicit"
+      "strategy": "explicit-current-unique-or-error"
     },
     {
       "input": "extent",
@@ -67,8 +67,8 @@
   "options": [
     {
       "name": "target",
-      "required": true,
-      "type": "string | ActionTargetList | ScopedActionTarget"
+      "required": false,
+      "type": "string | ActionTargetList | ScopedActionTarget | undefined"
     },
     {
       "name": "dependents",
@@ -137,7 +137,7 @@
     }
   ],
   "callPatterns": [
-    "editBinData({ target, dependents?, maxBins?, step?, boundaries?, field?, extent?, nice? })"
+    "editBinData({ target?, dependents?, maxBins?, step?, boundaries?, field?, extent?, nice? })"
   ],
   "snippet": "program.editBinData({ target: \"bins\", maxBins: 12 })",
   "errors": [],

@@ -2,12 +2,12 @@
 
 [Family overview](../../../../api/data/source-and-derived/) · [Exact action lookup](../../../../reference/actions/)
 
-Aligned-array datasets use `editFlattenData({target, fields?, as?, dependents?})` in the Full entry point.
+Aligned-array datasets use `editFlattenData({target?, fields?, as?, dependents?})` in the Full entry point.
 Basic supports creation without expanding its public editing surface. Alias roles follow the original
 input field, so alias changes rebind compatible direct consumers. When changing the number of selected
 fields, provide a matching alias array. Generic `editDerivedData` accepts the same `flatten` definition.
 
-Named lookups use `editLookupData({target, field?, lookup?, dependents?})` in Full.
+Named lookups use `editLookupData({target?, field?, lookup?, dependents?})` in Full.
 A supplied `lookup` replaces its whole reference definition. Revisions of either input
 update the joined records and their consumers in dependency order. Change the primary
 source through `reviseData`; generic transform definitions cannot replace `source`.
@@ -99,8 +99,13 @@ top-level decision:
 | two-dimensional bin | `editBin2DData` |
 | regression statistics | `editRegressionStatisticsData` |
 
-Each focused action requires `target`. It accepts the stable logical owner ID or
-the owner's current physical revision ID. An older physical revision is stale
+`target` accepts the stable logical owner ID or the owner's current physical
+revision ID. A focused action may omit it when the chart has one standalone
+dataset of the kind it edits, so `editFilteredData({ oneOf: ["Japan"] })`
+edits the chart's one filtered dataset. With none, the call is rejected with
+code `missing-resource`; with several, it is rejected with code
+`ambiguous-resource` and lists them in `candidates`. `editDerivedData` always
+needs `target`. An older physical revision is stale
 and rejects. A dataset produced privately inside a chart facade is chart-owned
 and must be changed through that chart's editor. At creation time, `source` accepts either an
 ordinary physical dataset ID or a logical owner ID; a logical source always
@@ -112,9 +117,10 @@ by hand. Create a new source and a new derivation, then `bindMarkData` for
 eligible independent marks, only when the marks should read a differently
 structured pipeline.
 
-`dependents` defaults to `"reject"`. An edit therefore fails atomically when a
-derived dataset reads the target. Pass `dependents: "recompute"` to revise the
-entire downstream closure in deterministic topological order. The editor first
+`dependents` defaults to `"recompute"`: datasets derived from the edited one
+follow the edit, and the entire downstream closure is revised in deterministic
+topological order. Pass `dependents: "reject"` to make the edit fail atomically
+when a derived dataset reads the target. The editor first
 builds and validates a speculative program. Only then does it record the same
 revisions in the returned program, rebind all direct marks and known stored data
 references, and release obsolete physical revisions in reverse topological
@@ -129,14 +135,14 @@ safely. Mode changes clear fields owned by the previous mode before the new
 definition is normalized. In focused weighted editors, `weight: false` removes
 an existing weight; omission preserves it.
 
-## `editSortedData({ target, sortBy, dependents? })` {#edit-sorted-data}
+## `editSortedData({ target?, sortBy, dependents? })` {#edit-sorted-data}
 
 Replace the complete sort-key list for an existing sorted-data owner. Omitted
 keys are not merged because their precedence is part of the ordering meaning.
 The edit creates a new immutable physical revision, preserves the logical owner,
 and follows the same stable comparison and null-placement rules as
-`createSortedData`. Use `dependents: "recompute"` when downstream derived data
-must advance with the new row order.
+`createSortedData`. Downstream derived data advances with the new row order
+unless you pass `dependents: "reject"`.
 
 > **Fragment.** Not a complete program: it continues the setup described in this section. It uses `ordered` from that setup. It refers to `target: "orderedSales"`.
 

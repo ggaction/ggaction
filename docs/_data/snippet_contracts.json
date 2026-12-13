@@ -1540,12 +1540,28 @@
       "target: \"points\""
     ],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `filtered` from that setup. It refers to `target: \"points\"`.",
-    "sha256": "b96ff556f3e855b7e130ddb501ebf6bb40ab04fd64604ba2d0efb542044405ba",
+    "sha256": "eb347996df8556c539bb1fa926708906aee1addc3c1e201ea24c38bfac743cbc",
     "executable": false
   },
   {
     "file": "api/data/filtering.md",
     "block": 8,
+    "heading": "`filterMarks({ target?, mode?, recompute?, ...selector })` {#filter-marks}",
+    "mode": "fragment",
+    "environment": "esm-context",
+    "receivers": [
+      "filtered"
+    ],
+    "resources": [
+      "target: \"points\""
+    ],
+    "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `filtered` from that setup. It refers to `target: \"points\"`.",
+    "sha256": "b96ff556f3e855b7e130ddb501ebf6bb40ab04fd64604ba2d0efb542044405ba",
+    "executable": false
+  },
+  {
+    "file": "api/data/filtering.md",
+    "block": 9,
     "heading": "`removeMarkFilter({ target? } = {})`",
     "mode": "fragment",
     "environment": "esm-context",
@@ -1622,7 +1638,7 @@
   {
     "file": "api/data/revisions-and-removal.md",
     "block": 2,
-    "heading": "`editSortedData({ target, sortBy, dependents? })` {#edit-sorted-data}",
+    "heading": "`editSortedData({ target?, sortBy, dependents? })` {#edit-sorted-data}",
     "mode": "fragment",
     "environment": "esm-context",
     "receivers": [
@@ -1638,7 +1654,7 @@
   {
     "file": "api/data/revisions-and-removal.md",
     "block": 3,
-    "heading": "`editSortedData({ target, sortBy, dependents? })` {#edit-sorted-data}",
+    "heading": "`editSortedData({ target?, sortBy, dependents? })` {#edit-sorted-data}",
     "mode": "expected-error",
     "environment": "esm-context",
     "receivers": [],
@@ -4418,6 +4434,20 @@
   {
     "file": "api/position/category-ordering.md",
     "block": 2,
+    "heading": "`orderCategories(options)`",
+    "mode": "fragment",
+    "environment": "esm-context",
+    "receivers": [
+      "program"
+    ],
+    "resources": [],
+    "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
+    "sha256": "6d4b56988404b61dbc4415afe62a424b88d46a71099327d9802367d7868e1d75",
+    "executable": false
+  },
+  {
+    "file": "api/position/category-ordering.md",
+    "block": 3,
     "heading": "`removeCategoryOrder({ target?, channel })`",
     "mode": "fragment",
     "environment": "esm-context",
@@ -4433,7 +4463,7 @@
   },
   {
     "file": "api/position/category-ordering.md",
-    "block": 3,
+    "block": 4,
     "heading": "Polar categories and legend order",
     "mode": "fragment",
     "environment": "esm-context",

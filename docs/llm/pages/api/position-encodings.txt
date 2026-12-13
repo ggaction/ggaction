@@ -64,6 +64,18 @@ areas, signed values, duplicate group/x rows, or missing positions.
 ## Shared inference
 
 - `target` defaults to the current compatible mark.
+- `field` is needed the first time a channel is encoded. After that, a call
+ that names neither `field` nor `datum` keeps the encoded one and changes only
+ what it states: `encodeY({ aggregate: "mean" })`, `encodeX({ fieldType:
+ "ordinal" })`, or `encodeY({ scale: { domain: [0, 100] } })`. `aggregate:
+ "count"` has no field and does not inherit one.
+- Encoding a channel again with a field of another kind changes the mark's own
+ scale to match, as if the chart had been built with that field: a text field
+ on a scatter plot's x gives a category axis. A scale that other marks also
+ read keeps its type; the call is rejected with reason `shared-scale` and the
+ message says to pass `scale: { id: "<new id>" }`. When marks sharing an axis
+ measure different things, the inferred axis title names each, joined by
+ ` / `.
 - `coordinate` uses the layer coordinate, then the documented `main`
  Cartesian or `polar` Polar default for the requested channel family.
 - `fieldType` defaults to the type the channel already has, then to the type of the field's values:
@@ -155,8 +167,10 @@ another aggregate Arc must be separated before this transition.
 
 Rule positions use the same `encodeX` and `encodeY` actions and accept exactly
 one of `field` or `datum`. Datum-only rules infer finite numbers as quantitative
-and other supported scalar values as nominal. Field rules, temporal data, and
-ambiguous values require an explicit `fieldType`:
+and other supported scalar values as nominal. A field rule reads its type from
+the field's values like any other mark. Temporal datum values, ambiguous
+values, a field whose values state no single type, and field `encodeX2`/`encodeY2`
+endpoints require an explicit `fieldType`:
 
 > **Fragment.** Not a complete program: it continues the setup described in this section.
 

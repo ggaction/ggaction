@@ -162,6 +162,11 @@ Updates one or more existing canvas options. Omitted values are preserved. A
 numeric margin applies to every side; a partial object updates only named sides.
 The `plotBorder` object replaces its complete style as described above.
 
+On a chart without a Canvas, `editCanvas` creates one with the options given,
+as `createCanvas` revises an existing one. On a Canvas made with
+`plot: { width, height }`, an outer `width` and `height` replace the stored plot
+size; stating `plot` and an outer size in one call is rejected.
+
 > **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 ```javascript

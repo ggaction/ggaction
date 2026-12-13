@@ -97,7 +97,7 @@
     {
       "name": "field",
       "required": false,
-      "type": "string"
+      "type": "string | undefined"
     },
     {
       "name": "datum",

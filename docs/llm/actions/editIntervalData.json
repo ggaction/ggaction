@@ -44,7 +44,7 @@
   "inference": [
     {
       "input": "target",
-      "strategy": "explicit"
+      "strategy": "explicit-current-unique-or-error"
     }
   ],
   "completionRequirements": {
@@ -58,8 +58,8 @@
   "options": [
     {
       "name": "target",
-      "required": true,
-      "type": "string | ActionTargetList | ScopedActionTarget"
+      "required": false,
+      "type": "string | ActionTargetList | ScopedActionTarget | undefined"
     },
     {
       "name": "dependents",
@@ -108,7 +108,7 @@
     }
   ],
   "callPatterns": [
-    "editIntervalData({ target, dependents?, field?, groupBy?, center?, extent?, method?, level? })"
+    "editIntervalData({ target?, dependents?, field?, groupBy?, center?, extent?, method?, level? })"
   ],
   "snippet": "program.editIntervalData({ target: \"interval\", center: \"median\", extent: \"iqr\" })",
   "errors": [],

@@ -44,7 +44,7 @@
   "inference": [
     {
       "input": "target",
-      "strategy": "explicit"
+      "strategy": "explicit-current-unique-or-error"
     }
   ],
   "completionRequirements": {
@@ -58,8 +58,8 @@
   "options": [
     {
       "name": "target",
-      "required": true,
-      "type": "string | ActionTargetList | ScopedActionTarget"
+      "required": false,
+      "type": "string | ActionTargetList | ScopedActionTarget | undefined"
     },
     {
       "name": "sortBy",
@@ -73,7 +73,7 @@
     }
   ],
   "callPatterns": [
-    "editSortedData({ target, sortBy, dependents? })"
+    "editSortedData({ sortBy, target?, dependents? })"
   ],
   "snippet": "program.editSortedData({ target: \"sorted\", sortBy: [{ field: \"value\" }] })",
   "errors": [],

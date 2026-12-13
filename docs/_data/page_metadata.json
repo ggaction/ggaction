@@ -945,7 +945,7 @@
     "title": "Data Revisions and Removal",
     "source": "docs/api/data/revisions-and-removal.md",
     "editSource": "docs/api/data/revisions-and-removal.md",
-    "description": "Aligned array datasets use editFlattenData({target, fields?, as?, dependents?}) in the Full entry point. Basic supports creation without expanding its public editing surface.",
+    "description": "Aligned array datasets use editFlattenData({target?, fields?, as?, dependents?}) in the Full entry point. Basic supports creation without expanding its public editing surface.",
     "image": "/assets/images/cars-scatterplot.png"
   },
   "/api/composition/facets/": {

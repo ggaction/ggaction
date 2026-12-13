@@ -9,9 +9,9 @@ The comparison baseline below is the older release used by the migration notes.
 
 | Identity | Value |
 | --- | --- |
-| Contract fingerprint | `sha256:72ebab568689928ced34cfa156fe9907ffe90fd3796b27780e01695a51fa239b` |
+| Contract fingerprint | `sha256:58ecf3ff950eccb4e50a04626ba93ccaa61c6cce2a657309e593f488ae5405e0` |
 | Example and dataset source | `f2cb783be3032051cb2d259862fdc3870525b6ca` |
-| Runtime source commit | `4047cb718a2dd405d9065f3ca4958c8f2a6095ac` |
+| Runtime source commit | `559985e4e39f96cd929db4b729036365e67a1bf7` |
 | Published comparison baseline | `v0.0.13` |
 | Declared actions here | 384 |
 | Declared actions in that release | 234 |
@@ -73,9 +73,10 @@ editors, normalization/completion/imputation, selected-label editors, or the new
 component editors. A method absent from your installed release will not become
 available by copying a newer example.
 
-Source datasets remain immutable. Transform edits require a stable owner target and
-reject unchanged requests. Downstream transforms reject edits by default; explicitly
-request `dependents:"recompute"` to rebuild them. Creating replacement source rows
+Source datasets remain immutable. Transform edits name a stable owner target, or
+omit it when the chart has one dataset of that kind, and return the chart unchanged
+for a request that changes nothing. Downstream transforms are rebuilt by default;
+pass `dependents:"reject"` to refuse an edit while a transform depends on it. Creating replacement source rows
 uses a new dataset, followed by a supported owner edit or independent mark rebind.
 
 Display label maps retain raw category identity. Numeric or temporal formatter tokens

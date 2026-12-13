@@ -2,4 +2,8 @@ export type OrderCategoriesOptions = {
   target?: string;
   /** Optional when the target mark has one categorical position. */
   channel?: "x" | "y" | "theta";
-} & CategoryOrder;
+} & (
+  | CategoryOrder
+  /** Neither `values` nor `by`: order by the summary the plot draws for each category. */
+  | { values?: never; by?: never; direction?: "ascending" | "descending" }
+);

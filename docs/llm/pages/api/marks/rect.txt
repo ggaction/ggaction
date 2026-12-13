@@ -97,8 +97,8 @@ const outlined = program.editRectMark({
 });
 ```
 
-The target is inferred when exactly one rect is eligible. Constant `fill`
-cannot be combined with a field-driven color encoding. Use `stroke: false` to
+The target is inferred when exactly one rect is eligible. A constant `fill`
+said after a field-driven color encoding replaces that encoding and its legend. Use `stroke: false` to
 remove the outline; a simultaneous `strokeWidth` is invalid.
 
 `cornerRadius` is a non-negative logical-pixel value. Each completed cell or

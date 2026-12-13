@@ -4,7 +4,7 @@
 
 Package metadata version: 0.0.29.
 
-Contract: sha256:72ebab568689928ced34cfa156fe9907ffe90fd3796b27780e01695a51fa239b. Status: development. Runtime source: 4047cb718a2dd405d9065f3ca4958c8f2a6095ac. Release baseline: v0.0.13.
+Contract: sha256:58ecf3ff950eccb4e50a04626ba93ccaa61c6cce2a657309e593f488ae5405e0. Status: development. Runtime source: 559985e4e39f96cd929db4b729036365e67a1bf7. Release baseline: v0.0.13.
 
 Source status: generated from the checked-out repository documentation. A branch may contain unreleased changes; verify the installed package version and types before generating code.
 
@@ -326,15 +326,23 @@ request, and what to do when a call is rejected.
 2. **A call without `target` edits the chart's mark.** Labels, annotations,
  and reference lines added earlier do not change what the call means.
 3. **Editing something that is not there creates it.** `editTitle`,
- `editLegend`, the axis editors, and the grid editors create the title,
- legend, axis part, or grid from the same options when the chart has none.
- Removing something that is not there returns the program unchanged.
-4. **Guides get the room they need.** A longer title, larger labels, or a
+ `editLegend`, `editCanvas`, the axis editors, and the grid editors create
+ the title, legend, Canvas, axis part, or grid from the same options when
+ the chart has none.
+4. **A call that asks for nothing returns the program unchanged.** Removing
+ something that is not there, restating what the chart already says, and an
+ `edit*` call that names a target and states no change are not errors.
+5. **The later statement decides.** Saying something again replaces what was
+ said before for that one thing: a constant after a field encoding, a field
+ after a constant, a filter on a field that is already filtered, a legend
+ for channels that already have one. See
+ [Saying something again](./editing-charts/#saying-something-again).
+6. **Guides get the room they need.** A longer title, larger labels, or a
  legend on another side fits inside the same Canvas size; the plot gives up
  the space.
-5. **A faceted chart is edited like its unit.** A call appended to a facet,
+7. **A faceted chart is edited like its unit.** A call appended to a facet,
  facet grid, or repeat edits the unit chart and every cell follows.
-6. **A rejected call changes nothing and names the next call.** The program you
+8. **A rejected call changes nothing and names the next call.** The program you
  called it on stays valid.
 
 ## One request, one line
@@ -349,7 +357,10 @@ violin, ECDF, or pie chart unless the note says otherwise.
 | Give every mark one color | `encodeColor({ value })` |
 | Color by a field | `encodeColor({ field })` |
 | Change opacity | `encodeOpacity({ value })` |
-| Order categories | `orderCategories({ by: { field, aggregate }, direction })` |
+| Order categories by what the plot shows | `orderCategories({ direction: "descending" })` |
+| Order categories by another measure | `orderCategories({ by: { field, aggregate }, direction })` |
+| Show another statistic of the same field | `encodeY({ aggregate: "mean" })` (or `editPlot`, below) |
+| Show only some marks | `filterMarks({ field, op, value })`; undo with `removeMarkFilter()` |
 | Add data labels | `createMarkLabels()` (any plot; a box, gradient or raincloud plot labels its centre line) |
 | Add a reference line | `createReferenceLine({ y })` or `({ x })` |
 | Add or take off a trend line (scatter plot) | `createRegression()`, `removeRegression()` |
@@ -364,9 +375,61 @@ violin, ECDF, or pie chart unless the note says otherwise.
 | Remove a guide | `removeTitle()`, `removeLegend()`, `removeGrid()`, `removeXAxis()` |
 
 Axis and grid calls apply to charts with x and y axes. `orderCategories`
-applies to charts with a category axis or sectors; `aggregate` is one of
-`sum`, `mean`, `median`, `min`, or `max` and is computed from the rows behind
-the mark, so the same call orders a box plot and a bar chart.
+applies to charts with a category axis or sectors. Without `by` it orders by
+the plot's own measure, such as the height of each bar or the size of each
+sector; a plot that draws every row, such as a scatter plot, has no single
+value for a category and the call says which `by` to pass. With `by`,
+`aggregate` is one of `sum`, `mean`, `median`, `min`, or `max` and is computed
+from the rows behind the mark, so the same call orders a box plot and a bar
+chart. `channel` is needed only when both axes hold categories.
+
+## Saying something again
+
+A request that repeats an earlier one is a correction, not a conflict. You do
+not remove the earlier decision first.
+
+| Earlier | Appended call | Result |
+| --- | --- | --- |
+| `encodeColor({ field })` | `editBarMark({ fill })`, or any mark editor with a constant `fill`, `stroke`, `opacity`, or `shape` | Every mark takes the constant; the field encoding and its legend go away |
+| `encodeSize({ field })` | `encodeRadius({ value })` | One radius; the size encoding and its legend go away |
+| A constant color | `encodeColor({ field })` | The field colors the marks and brings its legend |
+| `encodeX({ field: "price" })` | `encodeX({ field: "region" })` | The axis follows the new field; a text field gets a category axis |
+| `encodeY({ field, aggregate: "sum" })` | `encodeY({ aggregate: "mean" })` | Same field, new statistic |
+| `filterMarks` on a field | `filterMarks` on the same field | The new condition replaces the old one |
+| `filterMarks` on a field | `filterMarks` on another field | Both conditions apply |
+| `createLegend()` for color | `createLegend({ channels: ["color", "shape"] })` | One legend for both; it keeps the position and title you gave the earlier one |
+| A Canvas created with `plot: { width, height }` | `editCanvas({ width, height })` | The Canvas has that outer size; the plot size is derived |
+
+One color for a line or area chart that was split into series by its color
+field keeps the series: the field moves to `group` and every series takes the
+same color.
+
+Three things are not replaced silently, because something else still depends
+on them. Each refusal names the call to make first:
+
+> **Fragment.** Not a complete program: it continues a `program` whose mark `"bars"` is colored by a field and laid out with `layoutSeries({ mode: "group" })`.
+
+```javascript
+import { getErrorDetails } from "ggaction/diagnostics";
+
+try {
+  program = program.removeEncoding({ target: "bars", channel: "group" });
+} catch (error) {
+  const details = getErrorDetails(error);
+  // { code: "incompatible-resource", reason: "series-layout", use: "layoutSeries", resourceId: "bars", ... }
+  if (details?.reason === "series-layout") {
+    program = program
+      .layoutSeries({ target: "bars", mode: "overlay" })
+      .removeEncoding({ target: "bars", channel: "group" });
+  }
+}
+```
+
+The other two are `selection-reference`, when a stored selection reads the
+encoding being removed or replaced (call `removeMarkSelection` with the id in
+`resourceId` first), and `shared-scale`, when a re-encoding would change the
+type of a scale that other marks read (repeat the call with
+`scale: { id: "<new id>" }`).
 
 ## Revise or redraw any plot
 
@@ -653,7 +716,10 @@ change it, or give the new one another id.`
 | `split-unavailable` | The plot cannot be split by that field; the message carries why | A field the kind can split by, or another kind |
 | `missing-resource` | Nothing to edit and nothing it could be made from | Add what the message names, such as a color field for a legend |
 | `mark-type` | The named target is another kind of mark | A call for that mark type, or `encodeColor({ value })` |
-| `encoded-property` | A constant conflicts with a field encoding | The action in `use` (`encodeColor` or `encodeStroke` with `value`) |
+| `encoded-property` | A wrapped call set a constant where a field encoding holds the property; a call you append replaces the encoding instead | The action in `use` (`encodeColor` or `encodeStroke` with `value`) |
+| `series-layout` | `removeEncoding({ channel: "group" })` while a series layout reads the group | `layoutSeries({ target, mode: "overlay" })`, then repeat the call |
+| `selection-reference` | A removal or replacement of an encoding a stored selection reads | `removeMarkSelection({ selection })` with the id in `resourceId`, then repeat the call |
+| `shared-scale` | A re-encoding would change the type of a scale other marks read | The same call with `scale: { id: "<new id>" }` |
 | `discrete-axis` | A tick count was requested on a category axis | `values` on that axis, or the count on the other axis |
 | `selection-grain` | A selection names a field the drawn marks do not keep | Filter the data instead of the marks |
 | `composition` | No view of a composition accepts the call; the message carries each view's reason | A call one of the views accepts, or `target: { childPath: [...] }` to name the view |
@@ -699,9 +765,9 @@ these totals rather than being removed after the run.
 These results describe one fixed task set and its model and provider conditions;
 they are evidence for the authoring route, not a performance guarantee for every
 request. See the
-[compact benchmark record](https://github.com/ggaction/ggaction/tree/4047cb718a2dd405d9065f3ca4958c8f2a6095ac/benchmarks/llm-authoring-v1)
+[compact benchmark record](https://github.com/ggaction/ggaction/tree/559985e4e39f96cd929db4b729036365e67a1bf7/benchmarks/llm-authoring-v1)
 for the reviewable aggregate data and the
-[complete evaluation record](https://github.com/ggaction/ggaction/blob/4047cb718a2dd405d9065f3ca4958c8f2a6095ac/agent_docs/impl/roadmap5.4/phase6/ATTEMPT11.md)
+[complete evaluation record](https://github.com/ggaction/ggaction/blob/559985e4e39f96cd929db4b729036365e67a1bf7/agent_docs/impl/roadmap5.4/phase6/ATTEMPT11.md)
 for the condition definitions, paired comparisons, cost boundaries, provider
 failure analysis, and limitations.
 
@@ -6813,6 +6879,11 @@ Updates one or more existing canvas options. Omitted values are preserved. A
 numeric margin applies to every side; a partial object updates only named sides.
 The `plotBorder` object replaces its complete style as described above.
 
+On a chart without a Canvas, `editCanvas` creates one with the options given,
+as `createCanvas` revises an existing one. On a Canvas made with
+`plot: { width, height }`, an outer `width` and `height` replace the stored plot
+size; stating `plot` and an outer size in one call is rejected.
+
 > **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 ```javascript
@@ -7471,7 +7542,11 @@ program.filterData({
 });
 ```
 
-`editFilteredData` accepts the same modes. Supplying a new mode replaces the
+`editFilteredData` accepts the same modes. `target` may be omitted when the
+chart has one standalone filtered dataset; with several, the error lists them
+in `candidates`. Datasets derived from the edited one are recomputed; pass
+`dependents: "reject"` to refuse the edit while any dataset depends on it.
+Supplying a new mode replaces the
 old one atomically. A partial range edit preserves an omitted endpoint and its
 existing inclusivity; `min: false` or `max: false` removes that endpoint.
 
@@ -7590,7 +7665,20 @@ program.filterMarks({
 
 The first filter records the mark's canonical source and a normalized selector
 recipe. Repeating the same selector is idempotent. A different repeated filter
-must state whether it replaces the recipe or composes with its current result.
+needs no `mode`: a filter on a field, channel, or property that the recipe
+already filters replaces that condition in place, and a filter on another one
+is added to the recipe, so both apply.
+
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `filtered` from that setup. It refers to `target: "points"`.
+
+```javascript
+// Another field: both conditions apply.
+const strong = filtered.filterMarks({ target: "points", field: "Horsepower", op: "gte", value: 100 });
+// The same field again: the new condition replaces the earlier Horsepower one.
+const stronger = strong.filterMarks({ target: "points", field: "Horsepower", op: "gte", value: 150 });
+```
+
+`mode` states either reading outright, whatever the recipe holds:
 
 > **Fragment.** Not a complete program: it continues the setup described in this section. It uses `filtered` from that setup. It refers to `target: "points"`.
 
@@ -7639,7 +7727,8 @@ Remove the active final-item filter and rebind the mark to its canonical source.
 The action restores the prior Histogram bin policy, rematerializes the mark,
 scales, and guides, and releases the filtered dataset when no downstream dataset
 still references that snapshot. Omit `target` for the current or unique active
-filter.
+filter. When no mark is filtered, or the named mark has no filter, the program
+is returned unchanged.
 
 > **Fragment.** Not a complete program: it continues the setup described in this section. It uses `japanOnly` from that setup. It refers to `target: "points"`.
 
@@ -8238,18 +8327,17 @@ requires the complete `x0`, `x1`, `y0`, `y1`, and `count` output map, plus
 members adds `__<logical-owner>_members`; disabling members removes only that
 output.
 
-An edit must contain at least one transform or source option and must produce an
-actual change. The complete source, transform, and every direct visual consumer
+An edit states at least one transform or source option. An edit that states
+none, or that produces no actual change, returns the program unchanged. The complete source, transform, and every direct visual consumer
 are validated before the returned action records its first child transition.
 Successful calls create a deterministic immutable revision, explicitly rebind
 each direct layer, rematerialize affected scales, marks, and guides, then release
 the unreferenced prior revision. Earlier programs and caller-owned options remain
 unchanged.
 
-`dependents` defaults to `"reject"`. With that default, an edit stops before
-changing the program when another derived dataset reads the current grid.
-Pass `dependents: "recompute"` to revise the complete downstream dependency
-closure in topological order. Every affected logical owner receives one new
+`dependents` defaults to `"recompute"`: the edit revises the complete downstream
+dependency closure in topological order. Pass `dependents: "reject"` to stop
+before changing the program when another derived dataset reads the current grid. Every affected logical owner receives one new
 deterministic revision, direct visual consumers move to those revisions, and
 obsolete revisions are released only after the whole speculative result passes
 validation. Cycles, unsupported internal transforms, and unsafe output-field
@@ -8452,7 +8540,7 @@ This heading shows common options. For the full callable contract and all branch
 | `data` | existing dataset ID | current dataset |
 | `maxItems` | integer from `1` to `100000` | `50000` |
 | `shape` | supported constant shape | `"circle"` |
-| `fill` | non-empty color string | theme color; conflicts with `encodeColor` |
+| `fill` | non-empty color string | theme color; replaced by a later `encodeColor({ field })` |
 | `opacity` | number from `0` to `1` | `1` |
 | `stroke` | non-empty color string | no outline |
 | `strokeWidth` | non-negative number | `1` when `stroke` is supplied; otherwise `0` |
@@ -8521,8 +8609,9 @@ are `circle`, `square`, `diamond`, four directional triangles, `plus`, `cross`,
 `star`, `hexagon`, `wye`, `wedge`, and `arrow`, or an explicit simple polygon
 described below. Named recipes preserve the same logical target area. `wedge` is a narrow upward triangle centered at its centroid; `arrow` is an upward
 seven-vertex arrow anchored at its bounding-box center. Angle encodings rotate either clockwise around
-that anchor. A constant shape conflicts with field-driven `encodeShape`, and constant
-fill conflicts with a semantic color encoding.
+that anchor. A constant shape and a field-driven `encodeShape` replace each other, as do a
+constant fill and a color encoding: the one said later decides, and a legend
+that no longer explains anything is removed.
 
 Pass `stroke: false` to disable an existing outline. This removes its stored
 width, rejects a simultaneous `strokeWidth`, and a later string stroke restores
@@ -8642,8 +8731,8 @@ is not currently supported.
 ## Errors and limitations
 
 Point IDs must be unique, the dataset must exist, opacity must be between `0`
-and `1`, and stroke width must be non-negative. At least one property is
-required by `editPointMark`; `strokeWidth` requires an active constant or field-driven stroke.
+and `1`, and stroke width must be non-negative. `editPointMark` with no
+property returns the program unchanged; `strokeWidth` requires an active constant or field-driven stroke.
 Jitter requires a complete Cartesian x/y point
 mark, a unique target, a valid offset form, and unique values for an explicit
 identity key.
@@ -8823,7 +8912,8 @@ A temporal x field with a quantitative y field can also retain raw observations:
 omit `aggregate` to draw each row, or specify an aggregate such as `mean` to
 combine observations at each time. Both encoding orders have the same result.
 
-A constant `stroke` conflicts with field-driven `encodeColor`. Appearance is
+A constant `stroke` said after a field-driven `encodeColor` replaces it; lines
+that were split into series only by that color field stay split. Appearance is
 stored and reapplied whenever scale, Canvas, or grouping changes rebuild paths.
 `lineCap`, `lineJoin`, and `miterLimit` use the closed values and defaults in
 [Mark Style](./api/appearance/mark-style/#stroke-caps-joins-and-rounded-rectangles).
@@ -8918,8 +9008,8 @@ program.editAreaMark({
 ```
 
 `stroke: false` removes both outline and stored width. A width-only edit
-requires an active outline. Constant fill cannot replace a field-driven color
-encoding. Complete paths rematerialize immediately; incomplete paths retain the
+requires an active outline. A constant fill said after a field-driven color
+encoding replaces it; areas split into series only by that field stay split. Complete paths rematerialize immediately; incomplete paths retain the
 configuration until their encodings become renderable. A later field color encoding
 uses its scale while retaining the fallback paint; removing that encoding reveals
 the stored fill. Without a field color, stroke-legend swatches preserve a gradient
@@ -9041,8 +9131,8 @@ width determine the final rectangle count and geometry.
 
 Creation-time `fill`, `opacity`, `stroke`, `strokeWidth`, `cornerRadius`, `lineCap`,
 `lineJoin`, and `miterLimit` use the same
-validation and persistent materialization config as `editBarMark`. Constant
-fill conflicts with a later field-driven color encoding.
+validation and persistent materialization config as `editBarMark`. A later
+field-driven color encoding replaces the constant fill.
 
 A positive `cornerRadius` rounds all four corners of every final bar and is
 clamped independently to half that bar's smaller side. Stacked and grouped
@@ -9094,8 +9184,10 @@ Endpoints use normalized item-local coordinates; ordered stops must have offsets
 from zero to one. This works in creation, `bar.fill` facade options, and edits,
 including rounded bars and later resizing.
 
-The current or only bar is inferred when `target` is omitted. Constant fill
-conflicts with field-driven color, while opacity and outline remain editable.
+The current or only bar is inferred when `target` is omitted. A constant fill
+said after a field-driven color replaces it: every bar takes the fill and the
+color encoding and its legend are removed. Opacity and outline are edited
+independently of color.
 Geometry and semantic aggregation are unchanged and appearance is reapplied
 after Canvas or scale rematerialization.
 
@@ -9781,8 +9873,8 @@ const outlined = program.editRectMark({
 });
 ```
 
-The target is inferred when exactly one rect is eligible. Constant `fill`
-cannot be combined with a field-driven color encoding. Use `stroke: false` to
+The target is inferred when exactly one rect is eligible. A constant `fill`
+said after a field-driven color encoding replaces that encoding and its legend. Use `stroke: false` to
 remove the outline; a simultaneous `strokeWidth` is invalid.
 
 `cornerRadius` is a non-negative logical-pixel value. Each completed cell or
@@ -9974,8 +10066,8 @@ The tables below are generated from the same reviewed capability registry used b
 
 | Action | Marks | Field types | Scale family | Item grain and units |
 | --- | --- | --- | --- | --- |
-| `encodeSize` | point | quantitative, nominal, ordinal | linear, log, sqrt, pow, quantize, quantile, threshold; ordinal for categories | row-owned point; range values are areas; remove explicit radius first |
-| `encodeShape` | point | nominal | ordinal | row-owned point; conflicts with explicit constant shape |
+| `encodeSize` | point | quantitative, nominal, ordinal | linear, log, sqrt, pow, quantize, quantile, threshold; ordinal for categories | row-owned point; range values are areas; replaces a constant radius |
+| `encodeShape` | point | nominal | ordinal | row-owned point; replaces a constant shape |
 | `encodeOpacity` | point, line, area, rule, bar, rect | quantitative or constant | linear for field; none for constant | point/rule/rect item, complete Line/Area series, or final bar cell; values within one series/cell must agree |
 | `encodeStrokeWidth` | line, rule | quantitative or constant | linear, log, sqrt, pow, symlog for field; none for constant | complete line series or rule item; width in logical pixels |
 | `encodeStrokeDash` | line, rule | nominal or constant | ordinal for field; none for constant | complete line series or rule item; series values must agree |
@@ -10034,8 +10126,8 @@ const variable = fixed.encodeColor({ field: "group" })
 `encodeStroke` likewise accepts constant colors or field mappings. Field-driven
 Line/Area appearance must still be unambiguous within each series; fixed values
 work without requiring a suitable field. `encodeRadius` remains a direct radius
-assignment and rejects an active size mapping; use `encodeSize({ value })` for
-an atomic switch to constant area.
+assignment; said after an active size mapping it replaces that mapping and its
+legend. Use `encodeSize({ value })` to state a constant area instead.
 
 For an aggregate bar with no existing group or layout, coloring the same
 nominal/ordinal field used on the category axis preserves bar positions, widths,
@@ -10144,8 +10236,16 @@ The action rebuilds complete marks from an empty concrete baseline. An
 incomplete mark remains empty and can be completed later by the ordinary
 encoding action using the retained scale. If a stored selection directly reads
 the removed semantic channel, removal fails before changing state; compatible
-highlights are replayed on the rebuilt items. Use `removePathOrder()` for path
+highlights are replayed on the rebuilt items. The error has reason
+`selection-reference` and names `removeMarkSelection` in `use`. Use `removePathOrder()` for path
 topology and the Parallel aggregate action for ordered dimensions.
+
+Removing a channel the mark does not encode returns the program unchanged, so
+the call is safe to append without checking first; an unknown `target` is
+still an error. `channel: "radius"` also removes a point's constant radius
+when no mark encodes a Polar radius. A `group` that an active series layout
+reads is not removed: the error has reason `series-layout` and tells you to
+call `layoutSeries({ target, mode: "overlay" })` first.
 
 ## Shared inference and ordering
 
@@ -11097,8 +11197,9 @@ program.removeEncoding({ target: "errorBand", channel: "color" }).editErrorBand(
 });
 ```
 
-A constant fill conflicts with active color. Remove the color encoding first,
-as above, to clear its legend consistently. Conversely, a band created or edited
+A constant fill said while a color encoding is active replaces it: the band
+takes the fill and the color encoding and its legend are removed, so the
+`removeEncoding` call above is optional. Conversely, a band created or edited
 with explicit fill rejects `encodeColor` until `editErrorBand({ fill: false })`
 clears that override. This edit-only reset restores encoded color or the theme
 default; it does not make the band transparent. Creation still requires a string
@@ -11224,7 +11325,10 @@ produce a finished chart.
 `color` is the same encoding as a later `encodeColor` call on the box body,
 including explicit color scales. It runs after position completion and before
 guides, and supports deferred positions. It does not split a category into
-additional summary groups. Choose either `color` or an explicit `box.fill`.
+additional summary groups. Choose either `color` or an explicit `box.fill` when
+creating the plot. On an existing plot the later statement decides:
+`editBoxPlot({ box: { fill } })` after a color encoding gives every box that
+fill and removes the encoding and its legend.
 
 The category/measure pairing determines orientation. This horizontal min–max
 example creates no outlier resources:
@@ -12216,8 +12320,8 @@ the cause from `getErrorDetails(error).reason`:
 Edits the chart title. On a chart with no title, `editTitle({ text })` creates
 it with the other options you pass, exactly as `createTitle` does. Without
 `text` there is nothing to create, and the call is rejected with
-`reason: "missing-resource"`. On a titled chart at least one option is
-required.
+`reason: "missing-resource"`. On a titled chart a call with no option returns
+the program unchanged.
 
 > **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
@@ -16349,6 +16453,18 @@ areas, signed values, duplicate group/x rows, or missing positions.
 ## Shared inference
 
 - `target` defaults to the current compatible mark.
+- `field` is needed the first time a channel is encoded. After that, a call
+ that names neither `field` nor `datum` keeps the encoded one and changes only
+ what it states: `encodeY({ aggregate: "mean" })`, `encodeX({ fieldType:
+ "ordinal" })`, or `encodeY({ scale: { domain: [0, 100] } })`. `aggregate:
+ "count"` has no field and does not inherit one.
+- Encoding a channel again with a field of another kind changes the mark's own
+ scale to match, as if the chart had been built with that field: a text field
+ on a scatter plot's x gives a category axis. A scale that other marks also
+ read keeps its type; the call is rejected with reason `shared-scale` and the
+ message says to pass `scale: { id: "<new id>" }`. When marks sharing an axis
+ measure different things, the inferred axis title names each, joined by
+ ` / `.
 - `coordinate` uses the layer coordinate, then the documented `main`
  Cartesian or `polar` Polar default for the requested channel family.
 - `fieldType` defaults to the type the channel already has, then to the type of the field's values:
@@ -16440,8 +16556,10 @@ another aggregate Arc must be separated before this transition.
 
 Rule positions use the same `encodeX` and `encodeY` actions and accept exactly
 one of `field` or `datum`. Datum-only rules infer finite numbers as quantitative
-and other supported scalar values as nominal. Field rules, temporal data, and
-ambiguous values require an explicit `fieldType`:
+and other supported scalar values as nominal. A field rule reads its type from
+the field's values like any other mark. Temporal datum values, ambiguous
+values, a field whose values state no single type, and field `encodeX2`/`encodeY2`
+endpoints require an explicit `fieldType`:
 
 > **Fragment.** Not a complete program: it continues the setup described in this section.
 
@@ -16507,9 +16625,9 @@ program
 
 | Option | Type | Default |
 | --- | --- | --- |
-| `field` | non-empty string | required |
+| `field` | non-empty string | required until the channel is encoded; then the encoded field |
 | `target` | point mark ID | current mark |
-| `fieldType` | `"quantitative"` | `"quantitative"` |
+| `fieldType` | `"quantitative"`, `"temporal"`, `"ordinal"`, `"nominal"` | the channel's current type, then the type of the field's values |
 | `coordinate` | coordinate ID | layer coordinate, then `"main"` |
 | `scale.id` | scale ID | channel name |
 | `scale.type` | `"linear"` | `"linear"` |
@@ -16849,7 +16967,8 @@ fill, and diverging layouts use the quantitative x measure.
 # Category Ordering
 
 Use `orderCategories` when a nominal or ordinal x/y/theta position should follow an
-explicit list or a data-derived order. The assignment changes the resolved
+explicit list or a data-derived order. With no `values` and no `by` it orders
+by the measure the plot already draws. The assignment changes the resolved
 position domain, mark geometry, axis labels, and final selection-item order
 together. It never reorders source rows.
 
@@ -16867,33 +16986,50 @@ const ordered = program.orderCategories({
 ```
 
 `target` defaults to the current compatible mark, then the unique compatible
-mark. `channel` is required and accepts categorical Cartesian `"x"`/`"y"` and Polar `"theta"` on Arc, Point, or Line marks.
+mark. `channel` accepts categorical Cartesian `"x"`/`"y"` and Polar `"theta"` on Arc, Point, or Line marks.
+It may be omitted when the mark has one categorical position; a mark with two,
+such as a heatmap, lists them and asks for one.
+
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
+
+```javascript
+// The same order as the call above: tallest bar first.
+const tallestFirst = program.orderCategories({ direction: "descending" });
+```
 
 On a summarized dot plot, `by: "count"` counts the input observations in each
 category. A field in the generated summary orders the displayed values.
 For other fields, the ordering uses the source rows. This lets a chart
 show means and remain sorted by totals when switching between bars and points.
 
-Choose exactly one ordering mode:
+Choose at most one ordering mode:
 
 | Mode | Value | Result |
 | --- | --- | --- |
+| Own measure | neither `values` nor `by` | The summary the plot draws for each category: the aggregate on the opposite position (`sum`, `mean`, `median`, `min`, `max`, or `count`), or the sector weight of a pie |
 | Explicit | `values: readonly (string | number | boolean)[]` | Listed categories first; omitted observed categories appended in first-appearance order |
 | Category | `by: "category"` | Numeric, boolean, or code-point lexical category order |
 | Frequency | `by: "count"` | Row count per category |
-| Summary | `by: { field, aggregate }` | `sum`, `mean`, `min`, or `max` of a finite quantitative field per category |
+| Summary | `by: { field, aggregate }` | `sum`, `mean`, `median`, `min`, or `max` of a finite quantitative field per category |
 
 Computed modes accept `direction: "ascending" | "descending"`; the default is
 `"ascending"`. Ties preserve the categories' source first-appearance order.
 Category sorting requires one consistent primitive type. An explicit list must
 be non-empty and unique, and every listed value must occur in the target data.
 
+The own-measure mode needs a plot that draws one summary for each category. A
+mark that draws every row, such as a scatter plot over categories, is rejected
+with `optionPath: "by"`; the message names the field to summarize and
+`candidates` lists the aggregates. `values` and `by` together are rejected.
+
 The normalized ordering intent is stored on the target encoding. This means a
 later facet replay can apply one shared order or recompute an independent order
 from each cell's data. Marks that share the ordered scale must read the same
-field from the same dataset. The semantic scale domain must remain `"auto"`;
-an explicit scale domain and a category-order assignment are two competing
-authorities and cannot be combined.
+field from the same dataset. An explicit scale domain says which categories
+the scale holds and the order assignment says their order: ordering a scale
+with an explicit domain sorts that domain's categories, and a list given
+later through `editScale({ domain })` states its own order and replaces the
+assignment.
 
 ## `removeCategoryOrder({ target?, channel })`
 
@@ -16909,7 +17045,8 @@ const automatic = ordered.removeCategoryOrder({
 Removal deletes the stored order assignment and restores the automatic
 first-appearance domain. The mark and existing connected axis are updated in
 place; the dataset, semantic scale definition, mark ID, and guide identity are
-preserved. Removing a missing assignment is an error.
+preserved. When the mark has no order assignment the program is returned
+unchanged.
 
 ## Polar categories and legend order
 
@@ -17698,8 +17835,8 @@ See [Scale options](./api/scales/) and [Legends](./api/legends/).
 
 | Action | Marks | Field types | Scale family | Item grain and units |
 | --- | --- | --- | --- | --- |
-| `encodeSize` | point | quantitative, nominal, ordinal | linear, log, sqrt, pow, quantize, quantile, threshold; ordinal for categories | row-owned point; range values are areas; remove explicit radius first |
-| `encodeShape` | point | nominal | ordinal | row-owned point; conflicts with explicit constant shape |
+| `encodeSize` | point | quantitative, nominal, ordinal | linear, log, sqrt, pow, quantize, quantile, threshold; ordinal for categories | row-owned point; range values are areas; replaces a constant radius |
+| `encodeShape` | point | nominal | ordinal | row-owned point; replaces a constant shape |
 | `encodeOpacity` | point, line, area, rule, bar, rect | quantitative or constant | linear for field; none for constant | point/rule/rect item, complete Line/Area series, or final bar cell; values within one series/cell must agree |
 | `encodeStrokeWidth` | line, rule | quantitative or constant | linear, log, sqrt, pow, symlog for field; none for constant | complete line series or rule item; width in logical pixels |
 | `encodeStrokeDash` | line, rule | nominal or constant | ordinal for field; none for constant | complete line series or rule item; series values must agree |
@@ -17756,9 +17893,9 @@ replaces a field encoding. Area opacity supports scale edits, sampled legends,
 facets and composition target lists, including a shared edit with Line layers.
 Angle is a scale-free semantic encoding for point and Tick glyphs; circles
 accept it as a visual no-op.
-Size cannot be combined with a constant radius. Remove that assignment with
-`removePointRadius()` before encoding size. A constant `editPointMark`
-shape cannot be combined with field-driven `encodeShape`. Bar width can be
+Size and a constant radius replace each other, and so do a constant
+`editPointMark` shape and field-driven `encodeShape`: the one said later
+decides. Bar width can be
 assigned before positions. Completed aggregate or ranged bars use that width;
 group layout requires matching color and directional offset semantics.
 Histogram bins reject a saved category-slot width.
@@ -17949,7 +18086,7 @@ fully readable. Partial or unrelated selections do not alter the legend.
 Selection and highlight intent is immutable and is reapplied after owning mark
 rematerialization, including Canvas changes and filtered data cardinality.
 Reapplying `highlightMarks` for the same selection replaces that appearance
-assignment.
+assignment; repeating the identical call returns the program unchanged.
 
 ## Selecting stable item keys
 
@@ -18026,8 +18163,10 @@ const released = revised.removeMarkSelection({
 });
 ```
 
-`removeMarkSelection` removes a dependent highlight first. Direct removal of a
-missing highlight or selection is an error. Omitted `selection` uses the current
+`removeMarkSelection` removes a dependent highlight first. When the chart has
+no highlight or no selection to remove, `removeMarkHighlight()` and
+`removeMarkSelection()` return the program unchanged; a `selection` id the
+chart does not have is an error. Omitted `selection` uses the current
 selection, then one unique stored selection; ambiguity requires an explicit ID.
 Changing the target or ID is a remove-then-`selectMarks` operation.
 
@@ -18184,8 +18323,10 @@ const defaultSized = program.removePointRadius();
 
 The point must have an explicit constant radius. The action removes that
 graphical config and rematerializes every glyph at the theme radius `3`; it
-does not remove or edit semantic Polar `radius`. An ambiguous target or a point
-without an explicit radius is an error.
+does not remove or edit semantic Polar `radius`. An ambiguous target is an
+error; when no point has an explicit radius the program is returned unchanged.
+`removeEncoding({ channel: "radius" })` does the same when no mark encodes a
+Polar radius.
 
 ## Point field encodings
 
@@ -18475,8 +18616,9 @@ Lines also support `encodeOpacity({ field: "quality" })` with one value per seri
 a default linear range of `[0.2, 1]`, and `createLegend({ channels: ["opacity"] })`.
 Use `{ value: 0.5 }` to return to constant opacity. Constant mode rejects
 `fieldType` and `scale`. Line field opacity has no missing-value fallback.
-`editLineMark` rejects scalar width/opacity while the same field encoding is
-active; use the corresponding encoder's explicit value assignment to replace it.
+A scalar width or opacity given to `editLineMark` while the same field encoding
+is active replaces that encoding, as the corresponding encoder's explicit value
+assignment does.
 
 Rules also reuse `encodeStrokeDash` in constant or nominal/ordinal-field mode and
 `encodeOpacity` in constant or quantitative-field mode. Field modes produce
@@ -18485,8 +18627,8 @@ an owning action replaces that appearance assignment immutably.
 
 `createRuleMark` and `editRuleMark` accept scalar stroke, strokeWidth, strokeDash
 and opacity. Both delegate requested styles to these four encoding owners after
-full validation. Editing requires at least one style and rejects active field
-appearance. Endpoints and statistical component ownership remain separate.
+full validation. A scalar style said after an active field appearance replaces
+it; an edit that states no style returns the program unchanged. Endpoints and statistical component ownership remain separate.
 
 ## `encodeBarWidth({ band?, pixels?, target? })`
 
@@ -21474,7 +21616,15 @@ made with `guides: { legend: false }`. A mark with no field encoding that a
 legend could explain is rejected with `reason: "missing-resource"`; add the
 encoding first, for example `encodeColor({ field })`. `createLegend()` on a mark
 that already has its legend returns the chart unchanged, and
-`createLegend({ position })` revises that legend.
+`createLegend({ position })` revises that legend. A `createLegend` whose
+channels cover a block the mark already has, such as
+`createLegend({ channels: ["color", "shape"] })` after a color legend or
+`createLegend({ combine: "size-shape" })` after a size legend, replaces that
+block: the new block keeps the position, title, and styles you gave the old
+one and the request does not state. Blocks placed on one edge are grouped
+there. When the mark's blocks sit on different edges and must be grouped, the
+call is rejected with `optionPath: "position"` and names the edges; pass
+`position` to say where the group goes.
 
 > **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup. It refers to `target: "points"`.
 
@@ -21824,7 +21974,8 @@ uses the same revision rules and also preserves a hidden legend title.
 
 Retained blocks are rematerialized when their layout depended on the removed
 content. `removeLegend` preserves mark encodings, scales, and unrelated blocks.
-A missing channel or an empty, duplicate, or unknown channel list is an error.
+An empty, duplicate, or unknown channel list is an error. Removing a channel
+that has no legend block returns the program unchanged.
 
 Use `removeLegend({ target: "points", channels: ["color"], suppress: true })`
 to keep deleted channels out of subsequent `createGuides()` calls, including
@@ -23266,6 +23417,12 @@ return rejected promises for validation or filesystem failures.
 To choose the next call after a rejection, see the recovery table in
 [Editing a Chart](./editing-charts/#when-a-call-is-rejected).
 
+Not every call that finds nothing to do is an error. A `remove*` call that
+finds nothing to remove, and an `edit*` call that states no change, return the
+chart unchanged (the call is still recorded). A call that names an id the chart
+does not have is rejected with code `missing-resource` and that id in
+`resourceId`.
+
 ## Error categories
 
 | Category | Typical meaning | Response |
@@ -23357,7 +23514,11 @@ Encodings, selections, and axes:
 
 | `reason` | The call was rejected because | Next call |
 | --- | --- | --- |
-| `encoded-property` | A constant was set on a property that a field encoding drives | The action in `use` |
+| `encoded-property` | A wrapped call set a constant on a property that a field encoding holds. A call you append is not rejected for this: the constant replaces the encoding | The encoder in `use` with `value`, such as `encodeColor({ value })` |
+| `series-layout` | `removeEncoding({ channel: "group" })` named a group that an active series layout reads; `resourceId` is the mark | `layoutSeries({ target, mode: "overlay" })` (in `use`), then the call again |
+| `selection-reference` | The call would remove or replace an encoding that a stored selection reads; `resourceId` is the selection | `removeMarkSelection({ selection })` (in `use`), then the call again |
+| `shared-scale` | Re-encoding a position with a field of another kind would change the type of a scale that other marks read; `resourceId` is the scale | The same call with `scale: { id: "<new id>" }` |
+| `no-change` | Not seen by an appended call: a request that restates the chart returns it unchanged. A wrapped call receives the refusal | Nothing to do |
 | `no-series` | A plot kind without a series, such as a gradient plot, was asked to split its marks by another field | A kind that has a series, or the plot's own category |
 | `split-unavailable` | A summarized plot cannot be split by that field; the message says why | A field the kind can split by, or another kind |
 | `selection-grain` | A selection names a field the drawn marks do not keep, because each mark stands for several rows; `candidates` lists the fields they do keep | Select by one of `candidates`, or filter the data instead of the marks |
@@ -25737,7 +25898,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `noneOf` | Optional / branch-dependent | `readonly [DatasetScalar, ...DatasetScalar[]] \| undefined` |
 | `predicate` | Optional / branch-dependent | `FilterComparison \| undefined` |
 | `range` | Optional / branch-dependent | `FilterRangePatch \| undefined` |
-| `target` | Required | `string \| ActionTargetList \| ScopedActionTarget` |
+| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 | `dependents` | Optional / branch-dependent | `DerivedDataDependents \| undefined` |
 
 Behavior, inference, resets, and errors: [Focused core data editing](./reference/actions/charts-data/#focused-core-data-editing).
@@ -25760,7 +25921,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Required | `string \| ActionTargetList \| ScopedActionTarget` |
+| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 | `dependents` | Optional / branch-dependent | `DerivedDataDependents \| undefined` |
 | `missing` | Optional / branch-dependent | `"error" \| "null" \| undefined` |
 | `field` | Optional / branch-dependent | `string \| undefined` |
@@ -25791,7 +25952,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Required | `string \| ActionTargetList \| ScopedActionTarget` |
+| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 | `dependents` | Optional / branch-dependent | `DerivedDataDependents \| undefined` |
 | `partitionBy` | Optional / branch-dependent | `string \| readonly string[] \| undefined` |
 | `sortBy` | Optional / branch-dependent | `readonly WindowSort[] \| undefined` |
@@ -25818,7 +25979,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Required | `string \| ActionTargetList \| ScopedActionTarget` |
+| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 | `dependents` | Optional / branch-dependent | `DerivedDataDependents \| undefined` |
 | `field` | Optional / branch-dependent | `string \| undefined` |
 | `groupBy` | Optional / branch-dependent | `string \| undefined` |
@@ -25851,7 +26012,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Required | `string \| ActionTargetList \| ScopedActionTarget` |
+| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 | `dependents` | Optional / branch-dependent | `DerivedDataDependents \| undefined` |
 | `method` | Optional / branch-dependent | `"exp" \| "linear" \| "loess" \| "polynomial" \| undefined` |
 | `interval` | Optional / branch-dependent | `false \| RegressionInterval \| undefined` |
@@ -33176,7 +33337,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 | `conditions` | Optional / branch-dependent | `ConditionalEncodingOptions<PositionEncodingOptions \| DatumPositionEncodingOptions>["conditions"]` |
 | `otherwise` | Optional / branch-dependent | `ConditionalEncodingOptions<PositionEncodingOptions \| DatumPositionEncodingOptions>["otherwise"]` |
-| `field` | Optional / branch-dependent | `string` |
+| `field` | Optional / branch-dependent | `string \| undefined` |
 | `datum` | Optional / branch-dependent | `unknown` |
 | `coordinate` | Optional / branch-dependent | `string \| undefined` |
 | `fieldType` | Optional / branch-dependent | `"quantitative" \| undefined` |
@@ -33227,7 +33388,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 | `conditions` | Optional / branch-dependent | `ConditionalEncodingOptions<YPositionEncodingOptions \| DatumPositionEncodingOptions>["conditions"]` |
 | `otherwise` | Optional / branch-dependent | `ConditionalEncodingOptions<YPositionEncodingOptions \| DatumPositionEncodingOptions>["otherwise"]` |
-| `field` | Optional / branch-dependent | `string` |
+| `field` | Optional / branch-dependent | `string \| undefined` |
 | `datum` | Optional / branch-dependent | `unknown` |
 | `coordinate` | Optional / branch-dependent | `string \| undefined` |
 | `fieldType` | Optional / branch-dependent | `"quantitative" \| undefined` |
@@ -33750,7 +33911,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `otherwise` | Optional / branch-dependent | `ConditionalEncodingOptions<ThetaEncodingOptions>["otherwise"]` |
 | `scale` | Optional / branch-dependent | `ThetaScaleOptions \| undefined` |
 | `coordinate` | Optional / branch-dependent | `string \| undefined` |
-| `field` | Optional / branch-dependent | `string` |
+| `field` | Optional / branch-dependent | `string \| undefined` |
 | `datum` | Optional / branch-dependent | `unknown` |
 | `aggregate` | Optional / branch-dependent | `"count" \| "sum" \| undefined` |
 | `weight` | Optional / branch-dependent | `string \| undefined` |
@@ -33800,7 +33961,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `otherwise` | Optional / branch-dependent | `ConditionalEncodingOptions<RadialEncodingOptions>["otherwise"]` |
 | `fieldType` | Optional / branch-dependent | `"quantitative" \| undefined` |
 | `coordinate` | Optional / branch-dependent | `string \| undefined` |
-| `field` | Optional / branch-dependent | `string` |
+| `field` | Optional / branch-dependent | `string \| undefined` |
 | `datum` | Optional / branch-dependent | `number` |
 | `mapping` | Optional / branch-dependent | `false \| undefined` |
 | `aggregate` | Optional / branch-dependent | `"sum"` |
@@ -34243,7 +34404,7 @@ position ordering. [Series encodings](./api/series-encodings/)
 **Availability:** Available by v0.0.13. See [release compatibility](./version/).
 
 ```typescript
-orderCategories(options: TargetedOptions<OrderCategoriesOptions>): ChartProgram;
+orderCategories(options?: TargetedOptions<OrderCategoriesOptions>): ChartProgram;
 ```
 
 Named option contracts: [`TargetedOptions`](./reference/types/#type-targetedoptions) · [`OrderCategoriesOptions`](./reference/types/#type-ordercategoriesoptions).
@@ -35253,7 +35414,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Required | `string \| ActionTargetList \| ScopedActionTarget` |
+| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 | `dependents` | Optional / branch-dependent | `DerivedDataDependents \| undefined` |
 | `as` | Optional / branch-dependent | `string \| undefined` |
 | `expression` | Optional / branch-dependent | `ComputedExpression \| undefined` |
@@ -35278,7 +35439,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Required | `string \| ActionTargetList \| ScopedActionTarget` |
+| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 | `dependents` | Optional / branch-dependent | `DerivedDataDependents \| undefined` |
 | `field` | Optional / branch-dependent | `string \| undefined` |
 | `lookup` | Optional / branch-dependent | `{ data: string; key: string; fields: readonly string[]; as?: readonly string[] \| undefined; } \| undefined` |
@@ -35303,7 +35464,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Required | `string \| ActionTargetList \| ScopedActionTarget` |
+| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 | `dependents` | Optional / branch-dependent | `DerivedDataDependents \| undefined` |
 | `fields` | Optional / branch-dependent | `readonly string[] \| undefined` |
 | `as` | Optional / branch-dependent | `readonly string[] \| undefined` |
@@ -35328,7 +35489,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Required | `string \| ActionTargetList \| ScopedActionTarget` |
+| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 | `dependents` | Optional / branch-dependent | `DerivedDataDependents \| undefined` |
 | `fields` | Optional / branch-dependent | `readonly string[] \| undefined` |
 | `as` | Optional / branch-dependent | `FoldDataOutputFields \| undefined` |
@@ -35353,7 +35514,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Required | `string \| ActionTargetList \| ScopedActionTarget` |
+| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 | `dependents` | Optional / branch-dependent | `DerivedDataDependents \| undefined` |
 | `field` | Optional / branch-dependent | `string \| undefined` |
 | `groupBy` | Optional / branch-dependent | `string \| readonly string[] \| undefined` |
@@ -35382,7 +35543,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Required | `string \| ActionTargetList \| ScopedActionTarget` |
+| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 | `dependents` | Optional / branch-dependent | `DerivedDataDependents \| undefined` |
 | `groupBy` | Optional / branch-dependent | `string \| readonly string[] \| undefined` |
 | `aggregates` | Optional / branch-dependent | `readonly SummaryAggregateOptions[] \| undefined` |
@@ -35411,7 +35572,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Required | `string \| ActionTargetList \| ScopedActionTarget` |
+| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 | `dependents` | Optional / branch-dependent | `DerivedDataDependents \| undefined` |
 | `maxBins` | Optional / branch-dependent | `number \| undefined` |
 | `step` | Optional / branch-dependent | `number \| undefined` |
@@ -35446,7 +35607,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Required | `string \| ActionTargetList \| ScopedActionTarget` |
+| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 | `dependents` | Optional / branch-dependent | `DerivedDataDependents \| undefined` |
 | `category` | Optional / branch-dependent | `string \| undefined` |
 | `group` | Optional / branch-dependent | `string \| undefined` |
@@ -35474,7 +35635,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Required | `string \| ActionTargetList \| ScopedActionTarget` |
+| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 | `dependents` | Optional / branch-dependent | `DerivedDataDependents \| undefined` |
 | `field` | Optional / branch-dependent | `string \| undefined` |
 | `groupBy` | Optional / branch-dependent | `string \| readonly string[] \| undefined` |
@@ -35505,7 +35666,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Required | `string \| ActionTargetList \| ScopedActionTarget` |
+| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 | `dependents` | Optional / branch-dependent | `DerivedDataDependents \| undefined` |
 | `field` | Optional / branch-dependent | `string \| undefined` |
 | `groupBy` | Optional / branch-dependent | `string \| readonly [string, ...string[]] \| undefined` |
@@ -35533,7 +35694,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Required | `string \| ActionTargetList \| ScopedActionTarget` |
+| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 | `dependents` | Optional / branch-dependent | `DerivedDataDependents \| undefined` |
 | `field` | Optional / branch-dependent | `string \| undefined` |
 | `as` | Optional / branch-dependent | `string \| undefined` |
@@ -35564,7 +35725,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Required | `string \| ActionTargetList \| ScopedActionTarget` |
+| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 | `sortBy` | Required | `readonly [SortKey, ...SortKey[]]` |
 | `dependents` | Optional / branch-dependent | `DerivedDataDependents \| undefined` |
 
@@ -35588,7 +35749,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Required | `string \| ActionTargetList \| ScopedActionTarget` |
+| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 | `dependents` | Optional / branch-dependent | `DerivedDataDependents \| undefined` |
 | `key` | Optional / branch-dependent | `string \| undefined` |
 | `groupBy` | Optional / branch-dependent | `string \| readonly string[] \| undefined` |
@@ -35618,7 +35779,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Required | `string \| ActionTargetList \| ScopedActionTarget` |
+| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 | `dependents` | Optional / branch-dependent | `DerivedDataDependents \| undefined` |
 | `fields` | Optional / branch-dependent | `string \| readonly [string, ...string[]] \| undefined` |
 | `groupBy` | Optional / branch-dependent | `string \| readonly string[] \| undefined` |
@@ -41053,6 +41214,13 @@ export interface ErrorDetails {
    * "<decision>-not-kept" ("encoding-not-kept", "mark-filter-not-kept",
    * "category-order-not-kept", "labels-not-kept", "selection-not-kept",
    * "overlay-not-kept", "statistic-not-kept") and names the releasing action in `use`.
+   * A request the chart cannot take as it stands names what stands in the way:
+   * "encoded-property" (a constant over a field encoding), "series-layout",
+   * "selection-reference", "shared-scale", each with the next call in `use`.
+   * "no-change" marks a request that restates the chart; like a removal with
+   * nothing to remove ("missing-resource") or an edit that states nothing
+   * ("invalid-option"), it is answered with the chart unchanged when it is the
+   * called action's own refusal.
    */
   readonly reason?: string;
   /** The action to call instead of, or before, the rejected one. */
@@ -42484,7 +42652,7 @@ interface ChartProgramActions {
   encodeGroup(options: TargetedOptions<GroupEncodingOptions>): ChartProgram;
   layoutSeries(options: TargetedOptions<SeriesLayoutOptions>): ChartProgram;
   encodePathOrder(options: TargetedOptions<PathOrderEncodingOptions>): ChartProgram;
-  orderCategories(options: TargetedOptions<OrderCategoriesOptions>): ChartProgram;
+  orderCategories(options?: TargetedOptions<OrderCategoriesOptions>): ChartProgram;
   encodeParallelCoordinates(options: TargetedOptions<ParallelCoordinatesEncodingOptions>): ChartProgram;
   removePathOrder(options?: TargetedOptions<RemovePathOrderOptions>): ChartProgram;
   removeCategoryOrder(options?: TargetedOptions<RemoveCategoryOrderOptions>): ChartProgram;
@@ -47030,7 +47198,10 @@ export type DatumPositionEncodingOptions =
       }
     );
 
-/** Constant primary position accepted by Rule, Rect, Area, Point, Tick, and independent Text policies. */
+/**
+ * Constant primary position accepted by Rule, Rect, Area, Point, Tick, and independent Text policies.
+ * A Rule field may omit `fieldType` when its values agree on one type.
+ */
 ```
 
 Related types: [`InferredRuleDatumPositionEncodingOptions`](./reference/types/#type-inferredruledatumpositionencodingoptions) · [`RulePositionEncodingBase`](./reference/types/#type-rulepositionencodingbase) · [`NonPointQuantitativePositionScaleOptions`](./reference/types/#type-nonpointquantitativepositionscaleoptions) · [`TemporalInputUnit`](./reference/types/#type-temporalinputunit) · [`NonPointTemporalPositionScaleOptions`](./reference/types/#type-nonpointtemporalpositionscaleoptions) · [`NonPointCategoricalPositionScaleOptions`](./reference/types/#type-nonpointcategoricalpositionscaleoptions).
@@ -47900,11 +48071,12 @@ export type EditFacetSourceOptions =
 ```typescript
 export type EditFilteredDataOptions = (FilterModePatch & {
   where?: never;
-  target: string;
+  /** Optional when the chart has one standalone filtered dataset. */
+  target?: string;
   field?: string;
   nulls?: "include" | "exclude" | false;
   dependents?: DerivedDataDependents;
-}) | (ExpressionFilterOptions & { target: string; dependents?: DerivedDataDependents });
+}) | (ExpressionFilterOptions & { target?: string; dependents?: DerivedDataDependents });
 ```
 
 Related types: [`FilterModePatch`](./reference/types/#type-filtermodepatch) · [`DerivedDataDependents`](./reference/types/#type-deriveddatadependents) · [`ExpressionFilterOptions`](./reference/types/#type-expressionfilteroptions).
@@ -48820,7 +48992,8 @@ Related types: [`FocusedScaleSelection`](./reference/types/#type-focusedscalesel
 
 ```typescript
 export interface EditSortedDataOptions {
-  target: string;
+  /** Optional when the chart has one standalone sorted dataset. */
+  target?: string;
   sortBy: readonly [SortKey, ...SortKey[]];
   dependents?: DerivedDataDependents;
 }
@@ -49763,6 +49936,12 @@ export type FilterMarksOptions = {
   recompute?: boolean;
   /** Graph plots select node items; the default induced view preserves topology and layout. */
   target?: string;
+  /**
+   * How a filter joins the mark's earlier filters. Omitted: it replaces the
+   * earlier filter on the same field, channel or property and composes (AND)
+   * with filters on the others. "replace" drops every earlier filter;
+   * "compose" keeps them all.
+   */
   mode?: "replace" | "compose";
 } & MarkSelector;
 /** Hide categorical final items independently of an existing user filter. */
@@ -49972,7 +50151,8 @@ Related types: [`FlowBodyPaint`](./reference/types/#type-flowbodypaint) · [`Row
 
 ```typescript
 type FocusedDerivedDataEdit<T> = {
-  target: string;
+  /** Optional when the chart has one standalone dataset of this editor's kind. */
+  target?: string;
   dependents?: DerivedDataDependents;
 } & FocusedDerivedDataPatch<T>;
 ```
@@ -50003,7 +50183,8 @@ type FocusedScaleSelection = { id?: string; target?: string };
 
 ```typescript
 type FocusedWeightedDerivedDataEdit<T, Weight> = {
-  target: string;
+  /** Optional when the chart has one standalone dataset of this editor's kind. */
+  target?: string;
   dependents?: DerivedDataDependents;
 } & (T extends unknown
   ? Omit<FocusedDerivedDataPatch<T>, "weight"> & { weight?: Weight | false }
@@ -52557,7 +52738,11 @@ export type OrderCategoriesOptions = {
   target?: string;
   /** Optional when the target mark has one categorical position. */
   channel?: "x" | "y" | "theta";
-} & CategoryOrder;
+} & (
+  | CategoryOrder
+  /** Neither `values` nor `by`: order by the summary the plot draws for each category. */
+  | { values?: never; by?: never; direction?: "ascending" | "descending" }
+);
 ```
 
 Related types: [`CategoryOrder`](./reference/types/#type-categoryorder).
@@ -53405,7 +53590,12 @@ export interface PolarTitleOptions {
 
 ```typescript
 interface PositionEncodingBase {
-  field: string;
+  /**
+   * Optional once the channel is encoded: options said alone keep the encoded
+   * field. An unstated `fieldType` is read from the field's values (numbers
+   * measure, date text is temporal off a band, other text names categories).
+   */
+  field?: string;
   target?: string;
   coordinate?: string;
   bin?:
@@ -53846,7 +54036,8 @@ export type RadialEncodingOptions = {
   fieldType?: "quantitative";
   coordinate?: string;
 } & (
-  | { field: string; datum?: never; mapping?: false; aggregate?: never; scale?: RadiusScaleOptions }
+  /** `field` is optional once the radius is encoded: the encoded field is kept. */
+  | { field?: string; datum?: never; mapping?: false; aggregate?: never; scale?: RadiusScaleOptions }
   /** Constant polar distances are supported by Point marks. */
   | { field?: never; datum: number; mapping?: never; aggregate?: never; scale?: RadiusScaleOptions }
   | { field: string; mapping?: never; aggregate: "sum"; scale?: RadiusScaleOptions }
@@ -54638,6 +54829,10 @@ export type RequestedDatasetTransform = RequestedTransform<Exclude<
   DatasetTransform,
   DatasetHorizonTransform | DatasetStatisticalReferenceTransform
 >>;
+/**
+ * What happens to datasets derived from the edited one. Default "recompute":
+ * they follow the edit. "reject" refuses the edit while any dataset depends on it.
+ */
 ```
 
 Related types: [`RequestedTransform`](./reference/types/#type-requestedtransform) · [`DatasetTransform`](./reference/types/#type-datasettransform) · [`DatasetHorizonTransform`](./reference/types/#type-datasethorizontransform) · [`DatasetStatisticalReferenceTransform`](./reference/types/#type-datasetstatisticalreferencetransform).
@@ -55916,8 +56111,11 @@ export type ThetaEncodingOptions = {
   scale?: ThetaScaleOptions;
   coordinate?: string;
 } & (
-  /** Arc quantitative fields are sector weights; categorical fields support count or sum. */
-  | { field: string; datum?: never; aggregate?: "count" | "sum"; weight?: string }
+  /**
+   * Arc quantitative fields are sector weights; categorical fields support count or sum.
+   * `field` is optional once theta is encoded: the encoded field is kept.
+   */
+  | { field?: string; datum?: never; aggregate?: "count" | "sum"; weight?: string }
   /** Constant polar angles are supported by Point marks. */
   | { field?: never; datum: unknown; aggregate?: never; weight?: never }
 ) & (
@@ -57136,12 +57334,12 @@ the complete render before native output changes. SVG preserves all finite
 JavaScript coordinates.
 
 The complete low-level line-chart example is available in
-[`primitive.program.js`](https://github.com/ggaction/ggaction/blob/4047cb718a2dd405d9065f3ca4958c8f2a6095ac/test/charts/cars-line-chart/primitive.program.js).
+[`primitive.program.js`](https://github.com/ggaction/ggaction/blob/559985e4e39f96cd929db4b729036365e67a1bf7/test/charts/cars-line-chart/primitive.program.js).
 It explicitly authors semantic line state, paths, axes, a combined legend, and
 title graphics without chart-level convenience actions.
 
 The regression scatterplot baseline in
-[`primitive.program.js`](https://github.com/ggaction/ggaction/blob/4047cb718a2dd405d9065f3ca4958c8f2a6095ac/test/charts/cars-regression-scatterplot/primitive.program.js)
+[`primitive.program.js`](https://github.com/ggaction/ggaction/blob/559985e4e39f96cd929db4b729036365e67a1bf7/test/charts/cars-regression-scatterplot/primitive.program.js)
 uses a heterogeneous point collection, grouped filled confidence-band paths,
 grouped line paths, and two concrete legends.
 
@@ -57539,8 +57737,8 @@ declared output columns. At most 64 columns and 10,000 output groups are allowed
 Source revisions preserve the stored columns and reject new categories until
 you explicitly edit the columns. Edits retain omitted options and replace a
 provided columns array. Renaming an alias for the same typed category updates
-direct visual consumers. Use `dependents: "recompute"` to update downstream
-datasets. Facets recompute their partition; repeat does not accept pivot data.
+direct visual consumers. Downstream datasets are recomputed unless you pass
+`dependents: "reject"`. Facets recompute their partition; repeat does not accept pivot data.
 Basic does not expose pivot creation or editing.
 
 ## `createFoldData({ id, source?, fields, as? })` {#createfolddata-id-source-fields-as}
@@ -57636,7 +57834,7 @@ Default aliases replace the selected arrays only in derived records, preserving 
 ancestor. Aliases cannot overwrite an unrelated source column. Output is limited to 10,000
 rows; invalid input and overflow leave the earlier program unchanged.
 
-The Full entry point supports `editFlattenData({target, fields?, as?, dependents?})` and the
+The Full entry point supports `editFlattenData({target?, fields?, as?, dependents?})` and the
 same normalized `flatten` definition through `editDerivedData`. See
 [data revisions](./api/data/revisions-and-removal/#editing-derived-data) for atomic dependent replay.
 
@@ -57681,9 +57879,9 @@ Lookup work is bounded by `reference rows + primary rows × (selected fields + 1
 10,000,000 operations, with the existing input-data limits. Invalid options, fields, keys,
 aliases or excessive work leave the earlier program unchanged.
 
-In Full, use `editLookupData({ target, field?, lookup?, dependents? })`. A supplied `lookup`
-replaces the whole object. Revisions of either table update dependent charts; use
-`dependents: "recompute"` for downstream derived data. Generic `editDerivedData` accepts
+In Full, use `editLookupData({ target?, field?, lookup?, dependents? })`. A supplied `lookup`
+replaces the whole object. Revisions of either table update dependent charts, and
+downstream derived data is recomputed unless you pass `dependents: "reject"`. Generic `editDerivedData` accepts
 the same complete normalized lookup definition. See [data revisions](./api/data/revisions-and-removal/#editing-derived-data).
 
 <!-- Source: /api/data/expressions-and-normalization/ -->
@@ -58080,12 +58278,12 @@ than missing cells.
 
 [Family overview](./api/data/source-and-derived/) · [Exact action lookup](./reference/actions/)
 
-Aligned-array datasets use `editFlattenData({target, fields?, as?, dependents?})` in the Full entry point.
+Aligned-array datasets use `editFlattenData({target?, fields?, as?, dependents?})` in the Full entry point.
 Basic supports creation without expanding its public editing surface. Alias roles follow the original
 input field, so alias changes rebind compatible direct consumers. When changing the number of selected
 fields, provide a matching alias array. Generic `editDerivedData` accepts the same `flatten` definition.
 
-Named lookups use `editLookupData({target, field?, lookup?, dependents?})` in Full.
+Named lookups use `editLookupData({target?, field?, lookup?, dependents?})` in Full.
 A supplied `lookup` replaces its whole reference definition. Revisions of either input
 update the joined records and their consumers in dependency order. Change the primary
 source through `reviseData`; generic transform definitions cannot replace `source`.
@@ -58177,8 +58375,13 @@ top-level decision:
 | two-dimensional bin | `editBin2DData` |
 | regression statistics | `editRegressionStatisticsData` |
 
-Each focused action requires `target`. It accepts the stable logical owner ID or
-the owner's current physical revision ID. An older physical revision is stale
+`target` accepts the stable logical owner ID or the owner's current physical
+revision ID. A focused action may omit it when the chart has one standalone
+dataset of the kind it edits, so `editFilteredData({ oneOf: ["Japan"] })`
+edits the chart's one filtered dataset. With none, the call is rejected with
+code `missing-resource`; with several, it is rejected with code
+`ambiguous-resource` and lists them in `candidates`. `editDerivedData` always
+needs `target`. An older physical revision is stale
 and rejects. A dataset produced privately inside a chart facade is chart-owned
 and must be changed through that chart's editor. At creation time, `source` accepts either an
 ordinary physical dataset ID or a logical owner ID; a logical source always
@@ -58190,9 +58393,10 @@ by hand. Create a new source and a new derivation, then `bindMarkData` for
 eligible independent marks, only when the marks should read a differently
 structured pipeline.
 
-`dependents` defaults to `"reject"`. An edit therefore fails atomically when a
-derived dataset reads the target. Pass `dependents: "recompute"` to revise the
-entire downstream closure in deterministic topological order. The editor first
+`dependents` defaults to `"recompute"`: datasets derived from the edited one
+follow the edit, and the entire downstream closure is revised in deterministic
+topological order. Pass `dependents: "reject"` to make the edit fail atomically
+when a derived dataset reads the target. The editor first
 builds and validates a speculative program. Only then does it record the same
 revisions in the returned program, rebind all direct marks and known stored data
 references, and release obsolete physical revisions in reverse topological
@@ -58207,14 +58411,14 @@ safely. Mode changes clear fields owned by the previous mode before the new
 definition is normalized. In focused weighted editors, `weight: false` removes
 an existing weight; omission preserves it.
 
-## `editSortedData({ target, sortBy, dependents? })` {#edit-sorted-data}
+## `editSortedData({ target?, sortBy, dependents? })` {#edit-sorted-data}
 
 Replace the complete sort-key list for an existing sorted-data owner. Omitted
 keys are not merged because their precedence is part of the ordering meaning.
 The edit creates a new immutable physical revision, preserves the logical owner,
 and follows the same stable comparison and null-placement rules as
-`createSortedData`. Use `dependents: "recompute"` when downstream derived data
-must advance with the new row order.
+`createSortedData`. Downstream derived data advances with the new row order
+unless you pass `dependents: "reject"`.
 
 > **Fragment.** Not a complete program: it continues the setup described in this section. It uses `ordered` from that setup. It refers to `target: "orderedSales"`.
 
@@ -60443,9 +60647,9 @@ The comparison baseline below is the older release used by the migration notes.
 
 | Identity | Value |
 | --- | --- |
-| Contract fingerprint | `sha256:72ebab568689928ced34cfa156fe9907ffe90fd3796b27780e01695a51fa239b` |
+| Contract fingerprint | `sha256:58ecf3ff950eccb4e50a04626ba93ccaa61c6cce2a657309e593f488ae5405e0` |
 | Example and dataset source | `f2cb783be3032051cb2d259862fdc3870525b6ca` |
-| Runtime source commit | `4047cb718a2dd405d9065f3ca4958c8f2a6095ac` |
+| Runtime source commit | `559985e4e39f96cd929db4b729036365e67a1bf7` |
 | Published comparison baseline | `v0.0.13` |
 | Declared actions here | 384 |
 | Declared actions in that release | 234 |
@@ -60507,9 +60711,10 @@ editors, normalization/completion/imputation, selected-label editors, or the new
 component editors. A method absent from your installed release will not become
 available by copying a newer example.
 
-Source datasets remain immutable. Transform edits require a stable owner target and
-reject unchanged requests. Downstream transforms reject edits by default; explicitly
-request `dependents:"recompute"` to rebuild them. Creating replacement source rows
+Source datasets remain immutable. Transform edits name a stable owner target, or
+omit it when the chart has one dataset of that kind, and return the chart unchanged
+for a request that changes nothing. Downstream transforms are rebuilt by default;
+pass `dependents:"reject"` to refuse an edit while a transform depends on it. Creating replacement source rows
 uses a new dataset, followed by a supported owner edit or independent mark rebind.
 
 Display label maps retain raw category identity. Numeric or temporal formatter tokens

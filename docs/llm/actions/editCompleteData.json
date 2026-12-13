@@ -44,7 +44,7 @@
   "inference": [
     {
       "input": "target",
-      "strategy": "explicit"
+      "strategy": "explicit-current-unique-or-error"
     }
   ],
   "completionRequirements": {
@@ -58,8 +58,8 @@
   "options": [
     {
       "name": "target",
-      "required": true,
-      "type": "string | ActionTargetList | ScopedActionTarget"
+      "required": false,
+      "type": "string | ActionTargetList | ScopedActionTarget | undefined"
     },
     {
       "name": "dependents",
@@ -103,7 +103,7 @@
     }
   ],
   "callPatterns": [
-    "editCompleteData({ target, dependents?, key?, groupBy?, fill?, members?, values?, sequence? })"
+    "editCompleteData({ target?, dependents?, key?, groupBy?, fill?, members?, values?, sequence? })"
   ],
   "snippet": "program.editCompleteData({ target: \"complete\", values: [1, 2] })",
   "errors": [],

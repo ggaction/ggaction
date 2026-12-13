@@ -115,7 +115,15 @@ made with `guides: { legend: false }`. A mark with no field encoding that a
 legend could explain is rejected with `reason: "missing-resource"`; add the
 encoding first, for example `encodeColor({ field })`. `createLegend()` on a mark
 that already has its legend returns the chart unchanged, and
-`createLegend({ position })` revises that legend.
+`createLegend({ position })` revises that legend. A `createLegend` whose
+channels cover a block the mark already has, such as
+`createLegend({ channels: ["color", "shape"] })` after a color legend or
+`createLegend({ combine: "size-shape" })` after a size legend, replaces that
+block: the new block keeps the position, title, and styles you gave the old
+one and the request does not state. Blocks placed on one edge are grouped
+there. When the mark's blocks sit on different edges and must be grouped, the
+call is rejected with `optionPath: "position"` and names the edges; pass
+`position` to say where the group goes.
 
 > **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup. It refers to `target: "points"`.
 
@@ -465,7 +473,8 @@ uses the same revision rules and also preserves a hidden legend title.
 
 Retained blocks are rematerialized when their layout depended on the removed
 content. `removeLegend` preserves mark encodings, scales, and unrelated blocks.
-A missing channel or an empty, duplicate, or unknown channel list is an error.
+An empty, duplicate, or unknown channel list is an error. Removing a channel
+that has no legend block returns the program unchanged.
 
 Use `removeLegend({ target: "points", channels: ["color"], suppress: true })`
 to keep deleted channels out of subsequent `createGuides()` calls, including
