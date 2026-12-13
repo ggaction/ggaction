@@ -216,22 +216,36 @@ function capArgs(config, id, intervalField) {
   };
 }
 
+const RULE_PAINT = Object.freeze(["stroke", "strokeWidth", "strokeDash", "opacity"]);
+
+// The bar and its caps are ordinary marks between error-bar edits: paint one
+// of them was given by a mark action is its current paint, and redrawing the
+// error bar keeps it. An error-bar edit states the paint of all of them.
 function rematerializeRuleAppearance(program, id, config, fixedSpan) {
+  const mark = program.markConfigs[id] ?? {};
+  const paint = Object.fromEntries(RULE_PAINT.map(key => [key, mark[key] ?? config[key]]));
   return program
     .editSemantic({
       property: `layer[${id}].encoding.strokeDash.datum`,
-      value: config.strokeDash
+      value: paint.strokeDash
     })
     ._withMarkConfig(id, {
-      ...program.markConfigs[id],
-      stroke: config.stroke,
-      strokeWidth: config.strokeWidth,
-      strokeDash: config.strokeDash,
-      opacity: config.opacity,
+      ...mark,
+      ...paint,
       ...requestedStrokeDetails(config, "Error bar"),
       ...(fixedSpan === undefined ? {} : { fixedSpan })
     })
     .rematerializeRuleMark({ id });
+}
+
+function statePaint(program, ids, appearance, stated) {
+  let next = program;
+  for (const id of ids) {
+    if (next.markConfigs[id] === undefined || stated.length === 0) continue;
+    next = next._withMarkConfig(id, { ...next.markConfigs[id],
+      ...Object.fromEntries(stated.map(key => [key, appearance[key]])) });
+  }
+  return next;
 }
 
 function updateErrorBarOffsets(program, ids, current, candidate) {
@@ -457,6 +471,7 @@ export const editErrorBar = /* @__PURE__ */ closedAction(
           : {})
       }
     });
+    next = statePaint(next, [owner.id, ...capIds], appearance, RULE_PAINT.filter(key => Object.hasOwn(args, key)));
     next = roleRequested
       ? updateErrorBarRoles(
           next, owner, current, candidate, interval.dataId, capIds, centerIds

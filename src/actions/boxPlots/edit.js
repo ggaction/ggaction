@@ -243,21 +243,21 @@ export const editBoxPlot = /* @__PURE__ */ closedAction(
     const outlierPatch = Object.hasOwn(args, "outlier")
       ? requirePatch(args.outlier, "outlier")
       : {};
-    // The box is an ordinary mark between plot edits: paint given to it
-    // through a mark or encoding action is the current paint.
-    const painted = Object.fromEntries(["fill", "opacity", "stroke", "strokeWidth"]
-      .filter(key => this.markConfigs[owner.id][key] !== undefined)
-      .map(key => [key, this.markConfigs[owner.id][key]]));
+    // Every part of a box is an ordinary mark between plot edits: paint given
+    // to it through a mark or encoding action is its current paint.
+    const paintedOn = (id, keys) => Object.fromEntries(keys
+      .filter(key => id !== undefined && this.markConfigs[id]?.[key] !== undefined)
+      .map(key => [key, this.markConfigs[id][key]]));
     const box = resolveBoxAppearance(
-      { ...current.box, ...painted, ...boxPatch },
+      { ...current.box, ...paintedOn(owner.id, Object.keys(current.box)), ...boxPatch },
       "editBoxPlot"
     );
     const median = resolveBoxMedianAppearance(
-      { ...current.median, ...medianPatch },
+      { ...current.median, ...paintedOn(current.medianId, ["stroke", "strokeWidth"]), ...medianPatch },
       "editBoxPlot"
     );
     const outlier = resolveBoxOutlierAppearance(
-      { ...current.outlier, ...outlierPatch },
+      { ...current.outlier, ...paintedOn(current.outlierId, ["shape", "radius", "opacity"]), ...outlierPatch },
       "editBoxPlot"
     );
     const boxStyleDetails = requestedRectStyleDetails(box, "Box body");

@@ -203,6 +203,9 @@ export function inferAxisTitleText(program, channel, scaleId, displayed) {
   // Constant-only consumers (a literal reference line) name no field. The axis
   // keeps the title it already displays until a field-bearing consumer returns.
   if (titles.size === 0 && displayed !== undefined) return displayed;
+  // Marks that read different measures against one axis are all named: the
+  // axis shows each of them, and an author's own title replaces the list.
+  if (titles.size > 1) return [...titles].join(" / ");
   if (titles.size !== 1) throw new Error(`Axis title text cannot be inferred for scale "${scaleId}".`);
   return [...titles][0];
 }

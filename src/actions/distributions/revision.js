@@ -99,7 +99,9 @@ export function resolveDistributionRoles(program, owner, current, args, {
   defaultFieldType = false
 }) {
   const previous = currentDistributionPositions(owner, current);
-  const rows = findDataset(program, args.data ?? owner.data);
+  // The rows a role is read from are the plot's source, not the summary its
+  // marks draw: a field named for a role lives where the plot was made from.
+  const rows = findDataset(program, args.data ?? current.source ?? owner.data);
   const position = channel => {
     let value = Object.hasOwn(args, channel)
       ? resolvePosition(args[channel], channel, operation)

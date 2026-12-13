@@ -354,12 +354,17 @@ function showCarriedGuides(program, before, { layer, ownerId, scales, stated }) 
   return next;
 }
 
-function removeRevivedGuides(program, before, baseline, targets) {
+function removeRevivedGuides(program, before, baseline, targets, scales) {
   let next = program;
   const made = once(() => { try { return baseline(); } catch { return undefined; } });
+  // A grid belongs to the scale whose ticks it extends: turned, the same grid
+  // runs the other way, and it is still the one the author took away.
+  const gridded = (from, direction, scale) => from?.guideConfigs.grid?.[direction] !== undefined ||
+    Object.values(from?.guideConfigs.grid ?? {}).some(grid => grid !== undefined &&
+      (scales?.get(grid.scale)?.id ?? grid.scale) === scale);
   for (const [direction, config] of Object.entries(next.guideConfigs.grid ?? {})) {
-    if (config === undefined || before.guideConfigs.grid?.[direction] !== undefined) continue;
-    if (made()?.guideConfigs.grid?.[direction] !== undefined) next = next.removeGrid({ [direction]: true });
+    if (config === undefined || gridded(before, direction, config.scale)) continue;
+    if (gridded(made(), direction, config.scale)) next = next.removeGrid({ [direction]: true });
   }
   // A legend the author took away stays away under whatever name the new plot
   // would draw it (a bar's colour legend is a line's series legend): it is
@@ -565,7 +570,7 @@ function rebuildPlot(program, owner, current, operation, { action: method, optio
     fromAxis: fromChannels.value ?? "y", toAxis: toChannels.value ?? fromChannels.value ?? "y", fallbackSource: ownerId,
     scales: scaleMap, operation
   });
-  next = removeRevivedGuides(next, program, baseline, ownedClosure(program, owner.id));
+  next = removeRevivedGuides(next, program, baseline, ownedClosure(program, owner.id), scaleMap);
   next = carryOwnTransforms(next, transforms, ownerId, baseline, operation);
   next = restoreOverlays(next, followed.overlays, { owner: ownerId, operation });
   const record = plotRecord(next, ownerId);
