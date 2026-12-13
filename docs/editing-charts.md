@@ -26,15 +26,23 @@ request, and what to do when a call is rejected.
 2. **A call without `target` edits the chart's mark.** Labels, annotations,
    and reference lines added earlier do not change what the call means.
 3. **Editing something that is not there creates it.** `editTitle`,
-   `editLegend`, the axis editors, and the grid editors create the title,
-   legend, axis part, or grid from the same options when the chart has none.
-   Removing something that is not there returns the program unchanged.
-4. **Guides get the room they need.** A longer title, larger labels, or a
+   `editLegend`, `editCanvas`, the axis editors, and the grid editors create
+   the title, legend, Canvas, axis part, or grid from the same options when
+   the chart has none.
+4. **A call that asks for nothing returns the program unchanged.** Removing
+   something that is not there, restating what the chart already says, and an
+   `edit*` call that names a target and states no change are not errors.
+5. **The later statement decides.** Saying something again replaces what was
+   said before for that one thing: a constant after a field encoding, a field
+   after a constant, a filter on a field that is already filtered, a legend
+   for channels that already have one. See
+   [Saying something again](#saying-something-again).
+6. **Guides get the room they need.** A longer title, larger labels, or a
    legend on another side fits inside the same Canvas size; the plot gives up
    the space.
-5. **A faceted chart is edited like its unit.** A call appended to a facet,
+7. **A faceted chart is edited like its unit.** A call appended to a facet,
    facet grid, or repeat edits the unit chart and every cell follows.
-6. **A rejected call changes nothing and names the next call.** The program you
+8. **A rejected call changes nothing and names the next call.** The program you
    called it on stays valid.
 
 ## One request, one line
@@ -49,7 +57,10 @@ violin, ECDF, or pie chart unless the note says otherwise.
 | Give every mark one color | `encodeColor({ value })` |
 | Color by a field | `encodeColor({ field })` |
 | Change opacity | `encodeOpacity({ value })` |
-| Order categories | `orderCategories({ by: { field, aggregate }, direction })` |
+| Order categories by what the plot shows | `orderCategories({ direction: "descending" })` |
+| Order categories by another measure | `orderCategories({ by: { field, aggregate }, direction })` |
+| Show another statistic of the same field | `encodeY({ aggregate: "mean" })` (or `editPlot`, below) |
+| Show only some marks | `filterMarks({ field, op, value })`; undo with `removeMarkFilter()` |
 | Add data labels | `createMarkLabels()` (any plot; a box, gradient or raincloud plot labels its centre line) |
 | Add a reference line | `createReferenceLine({ y })` or `({ x })` |
 | Add or take off a trend line (scatter plot) | `createRegression()`, `removeRegression()` |
@@ -64,9 +75,65 @@ violin, ECDF, or pie chart unless the note says otherwise.
 | Remove a guide | `removeTitle()`, `removeLegend()`, `removeGrid()`, `removeXAxis()` |
 
 Axis and grid calls apply to charts with x and y axes. `orderCategories`
-applies to charts with a category axis or sectors; `aggregate` is one of
-`sum`, `mean`, `median`, `min`, or `max` and is computed from the rows behind
-the mark, so the same call orders a box plot and a bar chart.
+applies to charts with a category axis or sectors. Without `by` it orders by
+the plot's own measure, such as the height of each bar or the size of each
+sector; a plot that draws every row, such as a scatter plot, has no single
+value for a category and the call says which `by` to pass. With `by`,
+`aggregate` is one of `sum`, `mean`, `median`, `min`, or `max` and is computed
+from the rows behind the mark, so the same call orders a box plot and a bar
+chart. `channel` is needed only when both axes hold categories.
+
+## Saying something again
+
+A request that repeats an earlier one is a correction, not a conflict. You do
+not remove the earlier decision first.
+
+| Earlier | Appended call | Result |
+| --- | --- | --- |
+| `encodeColor({ field })` | `editBarMark({ fill })`, or any mark editor with a constant `fill`, `stroke`, `opacity`, or `shape` | Every mark takes the constant; the field encoding and its legend go away |
+| `encodeSize({ field })` | `encodeRadius({ value })` | One radius; the size encoding and its legend go away |
+| A constant color | `encodeColor({ field })` | The field colors the marks and brings its legend |
+| `encodeX({ field: "price" })` | `encodeX({ field: "region" })` | The axis follows the new field; a text field gets a category axis |
+| `encodeY({ field, aggregate: "sum" })` | `encodeY({ aggregate: "mean" })` | Same field, new statistic |
+| `filterMarks` on a field | `filterMarks` on the same field | The new condition replaces the old one |
+| `filterMarks` on a field | `filterMarks` on another field | Both conditions apply |
+| `createLegend()` for color | `createLegend({ channels: ["color", "shape"] })` | One legend for both; it keeps the position and title you gave the earlier one |
+| A Canvas created with `plot: { width, height }` | `editCanvas({ width, height })` | The Canvas has that outer size; the plot size is derived |
+
+One color for a line or area chart that was split into series by its color
+field keeps the series: the field moves to `group` and every series takes the
+same color.
+
+Three things are not replaced silently, because something else still depends
+on them. Each refusal names the call to make first:
+
+<!-- snippet-context:start -->
+
+> **Fragment.** Not a complete program: it continues a `program` whose mark `"bars"` is colored by a field and laid out with `layoutSeries({ mode: "group" })`.
+
+<!-- snippet-context:end -->
+
+```javascript
+import { getErrorDetails } from "ggaction/diagnostics";
+
+try {
+  program = program.removeEncoding({ target: "bars", channel: "group" });
+} catch (error) {
+  const details = getErrorDetails(error);
+  // { code: "incompatible-resource", reason: "series-layout", use: "layoutSeries", resourceId: "bars", ... }
+  if (details?.reason === "series-layout") {
+    program = program
+      .layoutSeries({ target: "bars", mode: "overlay" })
+      .removeEncoding({ target: "bars", channel: "group" });
+  }
+}
+```
+
+The other two are `selection-reference`, when a stored selection reads the
+encoding being removed or replaced (call `removeMarkSelection` with the id in
+`resourceId` first), and `shared-scale`, when a re-encoding would change the
+type of a scale that other marks read (repeat the call with
+`scale: { id: "<new id>" }`).
 
 ## Revise or redraw any plot
 
@@ -353,7 +420,10 @@ change it, or give the new one another id.`
 | `split-unavailable` | The plot cannot be split by that field; the message carries why | A field the kind can split by, or another kind |
 | `missing-resource` | Nothing to edit and nothing it could be made from | Add what the message names, such as a color field for a legend |
 | `mark-type` | The named target is another kind of mark | A call for that mark type, or `encodeColor({ value })` |
-| `encoded-property` | A constant conflicts with a field encoding | The action in `use` (`encodeColor` or `encodeStroke` with `value`) |
+| `encoded-property` | A wrapped call set a constant where a field encoding holds the property; a call you append replaces the encoding instead | The action in `use` (`encodeColor` or `encodeStroke` with `value`) |
+| `series-layout` | `removeEncoding({ channel: "group" })` while a series layout reads the group | `layoutSeries({ target, mode: "overlay" })`, then repeat the call |
+| `selection-reference` | A removal or replacement of an encoding a stored selection reads | `removeMarkSelection({ selection })` with the id in `resourceId`, then repeat the call |
+| `shared-scale` | A re-encoding would change the type of a scale other marks read | The same call with `scale: { id: "<new id>" }` |
 | `discrete-axis` | A tick count was requested on a category axis | `values` on that axis, or the count on the other axis |
 | `selection-grain` | A selection names a field the drawn marks do not keep | Filter the data instead of the marks |
 | `composition` | No view of a composition accepts the call; the message carries each view's reason | A call one of the views accepts, or `target: { childPath: [...] }` to name the view |

@@ -30,7 +30,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 | `conditions` | Optional / branch-dependent | `ConditionalEncodingOptions<PositionEncodingOptions \| DatumPositionEncodingOptions>["conditions"]` |
 | `otherwise` | Optional / branch-dependent | `ConditionalEncodingOptions<PositionEncodingOptions \| DatumPositionEncodingOptions>["otherwise"]` |
-| `field` | Optional / branch-dependent | `string` |
+| `field` | Optional / branch-dependent | `string \| undefined` |
 | `datum` | Optional / branch-dependent | `unknown` |
 | `coordinate` | Optional / branch-dependent | `string \| undefined` |
 | `fieldType` | Optional / branch-dependent | `"quantitative" \| undefined` |
@@ -85,7 +85,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 | `conditions` | Optional / branch-dependent | `ConditionalEncodingOptions<YPositionEncodingOptions \| DatumPositionEncodingOptions>["conditions"]` |
 | `otherwise` | Optional / branch-dependent | `ConditionalEncodingOptions<YPositionEncodingOptions \| DatumPositionEncodingOptions>["otherwise"]` |
-| `field` | Optional / branch-dependent | `string` |
+| `field` | Optional / branch-dependent | `string \| undefined` |
 | `datum` | Optional / branch-dependent | `unknown` |
 | `coordinate` | Optional / branch-dependent | `string \| undefined` |
 | `fieldType` | Optional / branch-dependent | `"quantitative" \| undefined` |
@@ -656,7 +656,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `otherwise` | Optional / branch-dependent | `ConditionalEncodingOptions<ThetaEncodingOptions>["otherwise"]` |
 | `scale` | Optional / branch-dependent | `ThetaScaleOptions \| undefined` |
 | `coordinate` | Optional / branch-dependent | `string \| undefined` |
-| `field` | Optional / branch-dependent | `string` |
+| `field` | Optional / branch-dependent | `string \| undefined` |
 | `datum` | Optional / branch-dependent | `unknown` |
 | `aggregate` | Optional / branch-dependent | `"count" \| "sum" \| undefined` |
 | `weight` | Optional / branch-dependent | `string \| undefined` |
@@ -710,7 +710,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `otherwise` | Optional / branch-dependent | `ConditionalEncodingOptions<RadialEncodingOptions>["otherwise"]` |
 | `fieldType` | Optional / branch-dependent | `"quantitative" \| undefined` |
 | `coordinate` | Optional / branch-dependent | `string \| undefined` |
-| `field` | Optional / branch-dependent | `string` |
+| `field` | Optional / branch-dependent | `string \| undefined` |
 | `datum` | Optional / branch-dependent | `number` |
 | `mapping` | Optional / branch-dependent | `false \| undefined` |
 | `aggregate` | Optional / branch-dependent | `"sum"` |
@@ -1200,7 +1200,7 @@ position ordering. [Series encodings](../../api/series-encodings.md)
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
 ```typescript
-orderCategories(options: TargetedOptions<OrderCategoriesOptions>): ChartProgram;
+orderCategories(options?: TargetedOptions<OrderCategoriesOptions>): ChartProgram;
 ```
 
 Named option contracts: [`TargetedOptions`](./../types.md#type-targetedoptions) · [`OrderCategoriesOptions`](./../types.md#type-ordercategoriesoptions).

@@ -101,15 +101,20 @@ type MarkSelector =
 ## `filterMarks`
 
 - Signature: `filterMarks({ target?, mode?: "replace" | "compose", recompute?: boolean, ...selector })`
+- `mode`: 생략할 수 있다. 생략한 반복 호출은 selector의 subject(grain과 `field`/`channel`/`property` 이름)로 읽는다:
+  같은 subject의 앞선 selector는 그 자리에서 새 selector로 교체하고, 다른 subject의 selector와는 compose(AND)한다
+  (`restateMarkFilter`, `src/grammar/markFilter.js`). 즉 같은 field를 다시 말하면 그 field의 조건을 고치고, 다른
+  field를 말하면 조건을 더한다. `"replace"`는 앞선 selector를 모두 버리고 `"compose"`는 모두 유지한 채 덧붙이는
+  명시적 override다. Evidence: `test/unit/actions/data/filter-marks-restated.test.js`.
 - Target and selection: `selectMarks`와 같은 target inference, selector normalization, native item/stack grain을
   사용한다. Point field selection은 position/size가 아직 없어도 row grain에서 동작하며 channel/property와
   non-point mark는 materialized final items를 요구한다.
 - Effect: selected final items의 source member rows를 원래 source order로 보존하는 immutable
   `${target}FilteredData`를 만들고 `layer[target].data`를 explicit `editSemantic` child로 rebind한다. Stored
   owner와 `markFilter` transform은 canonical source와 ordered normalized selector recipe를 기록한다.
-- Repeated lifecycle: 같은 마지막 selector의 반복은 semantic/graphic idempotent다. 다른 selector를 반복하면
-  `mode`가 필요하다. `replace`는 canonical source에서 새 recipe를 시작하고 `compose`는 기존 recipe 결과에
-  다음 selector를 순서대로 적용한다. 이전 filtered dataset을 downstream dataset이 참조하면 그 snapshot은
+- Repeated lifecycle: 같은 마지막 selector의 반복은 semantic/graphic idempotent다. 다른 selector의 반복은 `mode`를
+  요구하지 않고 위 `mode` 규칙으로 recipe를 다시 쓴다. `replace`는 canonical source에서 새 recipe를 시작하고
+  `compose`는 기존 recipe 결과에 다음 selector를 순서대로 적용한다. 이전 filtered dataset을 downstream dataset이 참조하면 그 snapshot은
   보존하고 `${target}FilteredData2`, `3`, …의 첫 빈 revision ID를 사용한다. Snapshot이 바뀌어도 logical owner가
   사용하는 이름은 빈 ID가 아니다. 가시성 필터에도 같은 규칙이 적용된다.
   근거는 `test/unit/actions/data/generated-dataset-ids.test.js`에 있다.
@@ -200,6 +205,9 @@ type MarkSelector =
   shared consumers, fixed positions, retained snapshots, codec, hit items and atomic errors are covered by
   `test/unit/resources/graph-recompute.test.js` and the installed inferred-graph consumer.
 
+- ✅ Covered: omitted `mode` on a repeated filter (a same-field filter replaces the earlier one in place, another field
+  composes), explicit `replace`/`compose` and removal restoring every mark
+  (`test/unit/actions/data/filter-marks-restated.test.js`).
 - ✅ Covered: omitted/explicit/invalid target, incomplete point field fallback, all shared selector families and value
   sources, deterministic revision IDs, repeated idempotence, replace/compose distinction, immutable source/earlier
   program and explicit layer rebind.
@@ -238,7 +246,7 @@ type MarkSelector =
 ## `removeMarkVisibility`
 
 - Signature: `removeMarkVisibility({target?} = {})`, Full advanced authoring.
-- Resolve an active visibility owner explicitly, from the current eligible mark, or uniquely. Restore only its source and original histogram policy, release an unreferenced visibility dataset, and explicitly rematerialize dependent marks/scales/guides. Preserve the user filter, selection intent and retained downstream snapshots. Missing/ambiguous owner rejects.
+- Resolve an active visibility owner explicitly, from the current eligible mark, or uniquely. Restore only its source and original histogram policy, release an unreferenced visibility dataset, and explicitly rematerialize dependent marks/scales/guides. Preserve the user filter, selection intent and retained downstream snapshots. Ambiguous owner rejects; with no active visibility owner the chart is returned unchanged (LIFECYCLE.md).
 
 ### Formal values — `removeMarkVisibility`
 
@@ -255,7 +263,8 @@ type MarkSelector =
 - Resolves an active filter by explicit target, current eligible mark, or unique eligible mark. It restores the canonical
   source and any captured Histogram bin policy, clears the active owner, rematerializes scales/marks/guides, and releases
   the filtered dataset only when no downstream dataset still references that snapshot.
-- Missing/ambiguous owner and unknown options fail without changing the earlier program. Stored selections and highlights
+- Ambiguous owner, an unknown `target` and unknown options fail without changing the earlier program. A chart or a named
+  mark with no filter is returned unchanged (LIFECYCLE.md). Stored selections and highlights
   remain as intent and are reevaluated against the restored source.
 - A graph plot clears its node-view recipe and restores all nodes/edges from the unchanged graph/layout resources.
 
@@ -355,8 +364,8 @@ type MarkSelector =
 ## `removeMarkHighlight`
 
 - Signature: `removeMarkHighlight({ selection? } = {})`.
-- Resolves the selection by explicit/current/unique rules and requires its active highlight assignment. Missing direct
-  removal is an error; selection intent and current-selection context are preserved.
+- Resolves the selection by explicit/current/unique rules. With no active highlight assignment the chart is returned
+  unchanged (LIFECYCLE.md); selection intent and current-selection context are preserved.
 - Removes only dependent highlight config, clears the target concrete mark and categorical legend symbol baseline, then
   rematerializes the ordinary mark and every remaining same-target highlight in stored order. Stale size, opacity, offset,
   item order or legend-symbol appearance cannot survive the removal.
@@ -380,8 +389,8 @@ type MarkSelector =
   `removeMarkHighlight({ selection })` child first, then removes the selection config and clears matching
   `currentSelection`. Other selection/highlight assignments are preserved.
 - Removes the persistent-selection resource when its last selection consumer is removed. A selection has no independent
-  graphic resource, so selection-only removal does not rematerialize graphics. Missing/ambiguous direct removal fails
-  before state changes.
+  graphic resource, so selection-only removal does not rematerialize graphics. Ambiguous removal and an unknown
+  `selection` id fail before state changes; a chart with no selection is returned unchanged (LIFECYCLE.md).
 
 ### Formal values — `removeMarkSelection`
 

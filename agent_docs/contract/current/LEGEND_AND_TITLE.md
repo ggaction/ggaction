@@ -66,6 +66,16 @@ type TitleWrap = "word" | "character";
   The first selected channel owns legend order; each channel maps category values through its
   own scale. Different sets still reject. The specialized size-shape recipe retains its own
   stricter alignment contract. Area fill/stroke are separate selectable legend blocks.
+- Restated blocks: 새 block의 channels가 같은 target의 기존 block의 channels를 모두 덮으면(color legend 뒤의
+  `channels: ["color", "shape"]`, size legend 뒤의 `combine: "size-shape"` 등) 기존 block을 지우고 새 block으로
+  교체한다. 기존 block이 받은 설정 가운데 그 block 종류의 기본값과 다르고 이번 요청이 말하지 않은 것(position, title,
+  labels, layout 등)만 새 block이 이어받는다. Block identity(`target`, `kind`, `channels`, `scales`, `field`)는 새
+  요청이 정한다(`restateCategoricalLegend`, `src/actions/guides/legends/categorical/actions.js`).
+- Group anchor: 같은 edge·align에 놓인 block들은 default offset이 달라도 categorical block의 offset에서 한 group을
+  이룬다. 서로 다른 edge의 block을 묶어야 하면 기존 문장에 안내를 덧붙여 거부한다: `Legend blockLayout requires an
+  explicit anchor when existing blocks disagree. The legend blocks of "<target>" sit at bottom and right: pass position to
+  say where the group goes.` Details는 `code: "invalid-option"`, `optionPath: "position"`, `candidates`다.
+  Evidence: `test/unit/actions/guides/legend-restated-blocks.test.js`.
 - Continuous and discretized Arc fill participates in gradient/interval legend inference.
 - Evidence: `test/unit/actions/encodings/compound-color-regressions.test.js`.
 
@@ -251,6 +261,9 @@ Canonical automatically named two-dimensional count fields infer the legend titl
 
 ### Value coverage — `createLegend`
 
+- ✅ Covered: a block that covers an existing block's channels replaces it and keeps its told settings, a fused size-shape
+  block joins the blocks on its edge, and blocks on different edges refuse with `optionPath: "position"`
+  (`test/unit/actions/guides/legend-restated-blocks.test.js`).
 - ✅ Covered: 모든 Full/Basic 지원 family의 네 corner와 free occupied anchor, 3-block row, plot보다 넓은 external row의 Canvas fit, invalid/conflicting anchor 및 불변성 (`test/unit/actions/guides/grouped-legend-placement.test.js`, 독립 `test/oracles/legend-occupied.js`).
 - ✅ Covered: group 단일 owner, member inheritance, atomic anchor 전환, persisted state validation와 removal (`test/unit/actions/guides/legend-group-state.test.js`).
 
@@ -554,7 +567,7 @@ and absent shared owners reject. Selected member removal follows native fused-bl
 ## `editLegendLayout`
 
 - Signature: `editLegendLayout({ target?, channel?, position?, blockLayout?, at?, layout?, align?, direction?, columns?, offset?, titlePosition?, itemGap?, rowPadding?, titlePadding? })`.
-- Layout-only facade이며 최소 한 layout change를 요구하고 wrapped `editLegend`를 호출한다.
+- Layout-only facade이며 최소 한 layout change를 요구하고 wrapped `editLegend`를 호출한다. 저자가 쓴 빈 요청은 chart를 그대로 반환한다(LIFECYCLE.md).
 
 ### Formal values — `editLegendLayout`
 
@@ -570,7 +583,7 @@ and absent shared owners reject. Selected member removal follows native fused-bl
 ## `editLegendLabels`
 
 - Signature: `editLegendLabels({ target?, channel?, offset?, color?, fontSize?, fontFamily?, fontWeight?, format? })`.
-- Label style/format만 `editLegend({ labels })`로 전달한다. 최소 한 change가 필요하다. `format`은 continuous
+- Label style/format만 `editLegend({ labels })`로 전달한다. 최소 한 change가 필요하다. 저자가 쓴 빈 요청은 chart를 그대로 반환한다(LIFECYCLE.md). `format`은 continuous
   family에서만 지원하고 explicit token의 결과가 겹치더라도 그대로 유지한다.
 
 ### Formal values — `editLegendLabels`
@@ -652,7 +665,8 @@ config normalization과 rematerialization을 공유한다. Evidence:
 - Explicit `channels`는 unique non-empty subset of
   `"color" | "stroke" | "strokeDash" | "strokeWidth" | "shape" | "size" | "opacity"`이며 matching content만
   제거한다. Combined categorical block의 일부 color/shape/strokeDash만 요청하면 남은 채널로 같은 범례를 재작성한다. 독립 stroke block은 stroke 요청으로만 제거한다.
-  마지막 채널을 제거하면 block을 삭제한다. Missing block, duplicate/unknown channel과 empty selection도 오류다.
+  마지막 채널을 제거하면 block을 삭제한다. Duplicate/unknown channel과 empty selection은 오류다. 요청한 channel의
+  block이 없으면 chart를 그대로 반환한다(LIFECYCLE.md).
 - Partial categorical 재작성은 title visibility/custom 또는 inferred title, labels/titleStyle, layout/border/order와 explicit recipe를 보존한다.
   Auto recipe는 남은 채널로 재추론한다. Category-to-color/shape/dash scale 배정은 변경하지 않는다.
   Categorical content는 retained sampled companions 앞에 생성하여 direct creation과 같은 drawing order를 유지한다.
@@ -814,7 +828,7 @@ config normalization과 rematerialization을 공유한다. Evidence:
 - `titleStyle.fontSize`/`subtitleStyle.fontSize`만 바꾸는 edit는 저장된 `lineHeight`·`subtitleLineHeight`가 새 크기를
   덮지 못할 때 저장된 leading 비율을 유지하도록 같은 비율로 키운다(shared `carryLineHeight`). 여전히 덮는 값은 유지하고,
   같은 호출에서 덮지 못하는 줄 간격을 직접 지정하면 오류다.
-- 기존 chart title이 필수이며 최소 한 option을 요구한다. Omitted property는 기존 값을 유지한다.
+- 기존 chart title이 필수이며 최소 한 option을 요구한다. 저자가 쓴 빈 요청은 chart를 그대로 반환한다(LIFECYCLE.md). Omitted property는 기존 값을 유지한다.
 - `text`와 string `subtitle`은 semantic text를 교체하고 `subtitle: false`는 semantic subtitle과 concrete
   subtitle graphics를 제거한다. 이후 string subtitle로 다시 만들 수 있다.
 - `titleStyle`과 `subtitleStyle`은 제공된 leaf만 기존 graphical config에 merge한다.
@@ -833,7 +847,7 @@ config normalization과 rematerialization을 공유한다. Evidence:
 
 ### Value coverage — `editTitle`
 
-- ✅ Covered: text/subtitle replacement, subtitle removal/restoration and empty edit rejection.
+- ✅ Covered: text/subtitle replacement, subtitle removal/restoration and empty edit unchanged.
 - ✅ Covered: four-edge transition, partial nested style merge and existing wrapping-config merge.
 - ✅ Covered: single/collection reconciliation, rotation-property reconciliation, trace and immutability.
 - ✅ Covered: Canvas/edit action-order convergence, insufficient margin, guide collision and exact variant equivalence.

@@ -143,18 +143,17 @@ requires the complete `x0`, `x1`, `y0`, `y1`, and `count` output map, plus
 members adds `__<logical-owner>_members`; disabling members removes only that
 output.
 
-An edit must contain at least one transform or source option and must produce an
-actual change. The complete source, transform, and every direct visual consumer
+An edit states at least one transform or source option. An edit that states
+none, or that produces no actual change, returns the program unchanged. The complete source, transform, and every direct visual consumer
 are validated before the returned action records its first child transition.
 Successful calls create a deterministic immutable revision, explicitly rebind
 each direct layer, rematerialize affected scales, marks, and guides, then release
 the unreferenced prior revision. Earlier programs and caller-owned options remain
 unchanged.
 
-`dependents` defaults to `"reject"`. With that default, an edit stops before
-changing the program when another derived dataset reads the current grid.
-Pass `dependents: "recompute"` to revise the complete downstream dependency
-closure in topological order. Every affected logical owner receives one new
+`dependents` defaults to `"recompute"`: the edit revises the complete downstream
+dependency closure in topological order. Pass `dependents: "reject"` to stop
+before changing the program when another derived dataset reads the current grid. Every affected logical owner receives one new
 deterministic revision, direct visual consumers move to those revisions, and
 obsolete revisions are released only after the whole speculative result passes
 validation. Cycles, unsupported internal transforms, and unsafe output-field

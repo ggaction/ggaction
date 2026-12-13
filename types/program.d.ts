@@ -1369,6 +1369,10 @@ export type RequestedDatasetTransform = RequestedTransform<Exclude<
   DatasetTransform,
   DatasetHorizonTransform | DatasetStatisticalReferenceTransform
 >>;
+/**
+ * What happens to datasets derived from the edited one. Default "recompute":
+ * they follow the edit. "reject" refuses the edit while any dataset depends on it.
+ */
 export type DerivedDataDependents = "reject" | "recompute";
 export interface EditDerivedDataOptions {
   target: string;
@@ -1410,7 +1414,8 @@ export interface SortedDataOptions {
   sortBy: readonly [SortKey, ...SortKey[]];
 }
 export interface EditSortedDataOptions {
-  target: string;
+  /** Optional when the chart has one standalone sorted dataset. */
+  target?: string;
   sortBy: readonly [SortKey, ...SortKey[]];
   dependents?: DerivedDataDependents;
 }
@@ -1493,6 +1498,12 @@ export type FilterMarksOptions = {
   recompute?: boolean;
   /** Graph plots select node items; the default induced view preserves topology and layout. */
   target?: string;
+  /**
+   * How a filter joins the mark's earlier filters. Omitted: it replaces the
+   * earlier filter on the same field, channel or property and composes (AND)
+   * with filters on the others. "replace" drops every earlier filter;
+   * "compose" keeps them all.
+   */
   mode?: "replace" | "compose";
 } & MarkSelector;
 /** Hide categorical final items independently of an existing user filter. */
@@ -3727,7 +3738,12 @@ export type EditStrokeDashScaleOptions = FocusedScaleSelection &
   Omit<WithoutScaleId<DashScaleOptions>, "unknown"> & { unknown?: DashStyle | DashPattern | undefined };
 
 interface PositionEncodingBase {
-  field: string;
+  /**
+   * Optional once the channel is encoded: options said alone keep the encoded
+   * field. An unstated `fieldType` is read from the field's values (numbers
+   * measure, date text is temporal off a band, other text names categories).
+   */
+  field?: string;
   target?: string;
   coordinate?: string;
   bin?:
@@ -3809,8 +3825,11 @@ export type ThetaEncodingOptions = {
   scale?: ThetaScaleOptions;
   coordinate?: string;
 } & (
-  /** Arc quantitative fields are sector weights; categorical fields support count or sum. */
-  | { field: string; datum?: never; aggregate?: "count" | "sum"; weight?: string }
+  /**
+   * Arc quantitative fields are sector weights; categorical fields support count or sum.
+   * `field` is optional once theta is encoded: the encoded field is kept.
+   */
+  | { field?: string; datum?: never; aggregate?: "count" | "sum"; weight?: string }
   /** Constant polar angles are supported by Point marks. */
   | { field?: never; datum: unknown; aggregate?: never; weight?: never }
 ) & (
@@ -3830,7 +3849,8 @@ export type RadialEncodingOptions = {
   fieldType?: "quantitative";
   coordinate?: string;
 } & (
-  | { field: string; datum?: never; mapping?: false; aggregate?: never; scale?: RadiusScaleOptions }
+  /** `field` is optional once the radius is encoded: the encoded field is kept. */
+  | { field?: string; datum?: never; mapping?: false; aggregate?: never; scale?: RadiusScaleOptions }
   /** Constant polar distances are supported by Point marks. */
   | { field?: never; datum: number; mapping?: never; aggregate?: never; scale?: RadiusScaleOptions }
   | { field: string; mapping?: never; aggregate: "sum"; scale?: RadiusScaleOptions }
@@ -3877,7 +3897,10 @@ export type DatumPositionEncodingOptions =
       }
     );
 
-/** Constant primary position accepted by Rule, Rect, Area, Point, Tick, and independent Text policies. */
+/**
+ * Constant primary position accepted by Rule, Rect, Area, Point, Tick, and independent Text policies.
+ * A Rule field may omit `fieldType` when its values agree on one type.
+ */
 export type RulePositionEncodingOptions = DatumPositionEncodingOptions;
 
 type TemporalBindingBranch =
@@ -4277,11 +4300,13 @@ type FocusedDerivedDataPatch<T> = T extends unknown
   ? Partial<Omit<T, "id" | "source">>
   : never;
 type FocusedDerivedDataEdit<T> = {
-  target: string;
+  /** Optional when the chart has one standalone dataset of this editor's kind. */
+  target?: string;
   dependents?: DerivedDataDependents;
 } & FocusedDerivedDataPatch<T>;
 type FocusedWeightedDerivedDataEdit<T, Weight> = {
-  target: string;
+  /** Optional when the chart has one standalone dataset of this editor's kind. */
+  target?: string;
   dependents?: DerivedDataDependents;
 } & (T extends unknown
   ? Omit<FocusedDerivedDataPatch<T>, "weight"> & { weight?: Weight | false }
@@ -4300,11 +4325,12 @@ type FilterModePatch =
   | { oneOf?: never; noneOf?: never; predicate?: never; range?: never };
 export type EditFilteredDataOptions = (FilterModePatch & {
   where?: never;
-  target: string;
+  /** Optional when the chart has one standalone filtered dataset. */
+  target?: string;
   field?: string;
   nulls?: "include" | "exclude" | false;
   dependents?: DerivedDataDependents;
-}) | (ExpressionFilterOptions & { target: string; dependents?: DerivedDataDependents });
+}) | (ExpressionFilterOptions & { target?: string; dependents?: DerivedDataDependents });
 export type EditFlattenDataOptions = FocusedDerivedDataEdit<FlattenDataOptions>;
 export type EditLookupDataOptions = FocusedDerivedDataEdit<LookupDataOptions>;
 export type EditPivotDataOptions = FocusedDerivedDataEdit<PivotDataOptions>;
@@ -6936,7 +6962,11 @@ export type OrderCategoriesOptions = {
   target?: string;
   /** Optional when the target mark has one categorical position. */
   channel?: "x" | "y" | "theta";
-} & CategoryOrder;
+} & (
+  | CategoryOrder
+  /** Neither `values` nor `by`: order by the summary the plot draws for each category. */
+  | { values?: never; by?: never; direction?: "ascending" | "descending" }
+);
 export interface RemoveCategoryOrderOptions {
   target?: string;
   /** Optional when the target mark has one category order assignment. */
@@ -7011,6 +7041,10 @@ export class ChartProgram {
   readonly actionStack: readonly unknown[];
 
   createCanvas(options?: TargetedOptions<CanvasOptions>): ChartProgram;
+  /**
+   * Revises the Canvas, or creates it when the chart has none. An outer
+   * `width`/`height` replaces a stored exact `plot` size.
+   */
   editCanvas(options: TargetedOptions<CanvasOptions>): ChartProgram;
   fitCanvas(options?: TargetedOptions<FitCanvasOptions>): ChartProgram;
   applyTextMetrics(options: ApplyTextMetricsOptions): ChartProgram;
@@ -7366,10 +7400,15 @@ export class ChartProgram {
   encodeGroup(options: TargetedOptions<GroupEncodingOptions>): ChartProgram;
   layoutSeries(options: TargetedOptions<SeriesLayoutOptions>): ChartProgram;
   encodePathOrder(options: TargetedOptions<PathOrderEncodingOptions>): ChartProgram;
-  orderCategories(options: TargetedOptions<OrderCategoriesOptions>): ChartProgram;
+  orderCategories(options?: TargetedOptions<OrderCategoriesOptions>): ChartProgram;
   encodeParallelCoordinates(options: TargetedOptions<ParallelCoordinatesEncodingOptions>): ChartProgram;
   removePathOrder(options?: TargetedOptions<RemovePathOrderOptions>): ChartProgram;
   removeCategoryOrder(options?: TargetedOptions<RemoveCategoryOrderOptions>): ChartProgram;
+  /**
+   * Removes one encoding. A channel the mark does not encode leaves the chart
+   * unchanged. "radius" also removes a Point's constant radius when no mark
+   * encodes a polar radius.
+   */
   removeEncoding(options: TargetedOptions<{
     target?: string;
     channel:
@@ -7515,6 +7554,10 @@ export class ChartProgram {
   /** Remove the selected grid directions that exist; a direction without a grid is skipped. */
   removeGrid(options?: TargetedOptions<RemoveGridOptions>): ChartProgram;
   /** Combined categorical and size legends support all four edges and plot corners with layout "edge". */
+  /**
+   * Creates legend blocks. A block whose channels cover an existing block of
+   * the same mark replaces that block and keeps the settings it was given.
+   */
   createLegend(options?: TargetedOptions<LegendOptions>): ChartProgram;
   /**
    * Edit a legend. A mark without one gets it first, placed by the placement options given here,

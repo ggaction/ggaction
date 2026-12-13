@@ -224,8 +224,8 @@ const variable = fixed.encodeColor({ field: "group" })
 `encodeStroke` likewise accepts constant colors or field mappings. Field-driven
 Line/Area appearance must still be unambiguous within each series; fixed values
 work without requiring a suitable field. `encodeRadius` remains a direct radius
-assignment and rejects an active size mapping; use `encodeSize({ value })` for
-an atomic switch to constant area.
+assignment; said after an active size mapping it replaces that mapping and its
+legend. Use `encodeSize({ value })` to state a constant area instead.
 
 
 For an aggregate bar with no existing group or layout, coloring the same
@@ -343,8 +343,16 @@ The action rebuilds complete marks from an empty concrete baseline. An
 incomplete mark remains empty and can be completed later by the ordinary
 encoding action using the retained scale. If a stored selection directly reads
 the removed semantic channel, removal fails before changing state; compatible
-highlights are replayed on the rebuilt items. Use `removePathOrder()` for path
+highlights are replayed on the rebuilt items. The error has reason
+`selection-reference` and names `removeMarkSelection` in `use`. Use `removePathOrder()` for path
 topology and the Parallel aggregate action for ordered dimensions.
+
+Removing a channel the mark does not encode returns the program unchanged, so
+the call is safe to append without checking first; an unknown `target` is
+still an error. `channel: "radius"` also removes a point's constant radius
+when no mark encodes a Polar radius. A `group` that an active series layout
+reads is not removed: the error has reason `series-layout` and tells you to
+call `layoutSeries({ target, mode: "overlay" })` first.
 
 ## Shared inference and ordering
 

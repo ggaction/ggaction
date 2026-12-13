@@ -1149,7 +1149,8 @@ test("required options reflect the contract and selected imputation method rathe
   const impute = searchGgaction("createImputedData").actionPlan[0].requiredOptions;
   assert.deepEqual(impute, ["id", "fields", "method", "sortBy"]);
   assert.equal(impute.includes("groupBy"), false);
-  assert.deepEqual(searchGgaction("editImputedData").actionPlan[0].requiredOptions, ["target"]);
+  // A focused editor finds the chart's one dataset of its kind, so target is not required.
+  assert.deepEqual(searchGgaction("editImputedData").actionPlan[0].requiredOptions, []);
 });
 
 test("retains unparsed, conflicting, and non-English requirements instead of claiming completion", () => {

@@ -948,6 +948,13 @@ export interface ErrorDetails {
    * "<decision>-not-kept" ("encoding-not-kept", "mark-filter-not-kept",
    * "category-order-not-kept", "labels-not-kept", "selection-not-kept",
    * "overlay-not-kept", "statistic-not-kept") and names the releasing action in `use`.
+   * A request the chart cannot take as it stands names what stands in the way:
+   * "encoded-property" (a constant over a field encoding), "series-layout",
+   * "selection-reference", "shared-scale", each with the next call in `use`.
+   * "no-change" marks a request that restates the chart; like a removal with
+   * nothing to remove ("missing-resource") or an edit that states nothing
+   * ("invalid-option"), it is answered with the chart unchanged when it is the
+   * called action's own refusal.
    */
   readonly reason?: string;
   /** The action to call instead of, or before, the rejected one. */

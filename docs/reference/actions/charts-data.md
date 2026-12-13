@@ -1267,7 +1267,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `noneOf` | Optional / branch-dependent | `readonly [DatasetScalar, ...DatasetScalar[]] \| undefined` |
 | `predicate` | Optional / branch-dependent | `FilterComparison \| undefined` |
 | `range` | Optional / branch-dependent | `FilterRangePatch \| undefined` |
-| `target` | Required | `string \| ActionTargetList \| ScopedActionTarget` |
+| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 | `dependents` | Optional / branch-dependent | `DerivedDataDependents \| undefined` |
 
 </details>
@@ -1295,7 +1295,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Required | `string \| ActionTargetList \| ScopedActionTarget` |
+| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 | `dependents` | Optional / branch-dependent | `DerivedDataDependents \| undefined` |
 | `missing` | Optional / branch-dependent | `"error" \| "null" \| undefined` |
 | `field` | Optional / branch-dependent | `string \| undefined` |
@@ -1331,7 +1331,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Required | `string \| ActionTargetList \| ScopedActionTarget` |
+| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 | `dependents` | Optional / branch-dependent | `DerivedDataDependents \| undefined` |
 | `partitionBy` | Optional / branch-dependent | `string \| readonly string[] \| undefined` |
 | `sortBy` | Optional / branch-dependent | `readonly WindowSort[] \| undefined` |
@@ -1363,7 +1363,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Required | `string \| ActionTargetList \| ScopedActionTarget` |
+| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 | `dependents` | Optional / branch-dependent | `DerivedDataDependents \| undefined` |
 | `field` | Optional / branch-dependent | `string \| undefined` |
 | `groupBy` | Optional / branch-dependent | `string \| undefined` |
@@ -1401,7 +1401,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Required | `string \| ActionTargetList \| ScopedActionTarget` |
+| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 | `dependents` | Optional / branch-dependent | `DerivedDataDependents \| undefined` |
 | `method` | Optional / branch-dependent | `"exp" \| "linear" \| "loess" \| "polynomial" \| undefined` |
 | `interval` | Optional / branch-dependent | `false \| RegressionInterval \| undefined` |

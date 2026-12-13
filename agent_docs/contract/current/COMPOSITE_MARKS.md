@@ -158,8 +158,10 @@ editBoxPlot({
   downstream materialization failure는 speculative branch 전체를 버린다.
 - Width and appearance-only patches retain current derived datasets. Missing selected outlier resources are created
   only when the revised Tukey result contains outliers; disabled or empty outliers leave no dataset/layer/graphic shell.
-- Nested options use the same formal values as `createBoxPlot`. A constant `box.fill` is rejected when the body owns a
-  field-driven color encoding because the request would not have a concrete effect.
+- Nested options use the same formal values as `createBoxPlot`. A constant `box.fill` said after the body received a
+  field-driven color encoding replaces that encoding: every box takes the constant and the color encoding and its
+  legend are released, as the constant alone would draw (LIFECYCLE.md, Later statements decide). The other options
+  of the same request are applied too.
 
 - Summary mapping 편집은 create-time 검증을 재사용한다. `summary:false`는 raw measure 계산으로 돌아가며
   기존 source/measure는 명시적으로 바꾸기 전까지 보존한다. Summary/statistical 정책 변경만 derived data를
@@ -175,6 +177,8 @@ editBoxPlot({
 - ✅ Covered: factor revision, all owned data rebindings, old revision release, exact body/whisker/median/outlier
   graphics, width and appearance-only retention, outlier disable/restore, owner and nested validation.
 - ✅ Covered: approved box owner-edit primitive/public and PNG parity.
+- ✅ Covered: `box.fill` replacing a color field encoding. Evidence:
+  `test/unit/actions/encodings/constant-replaces-encoding.test.js`.
 - ✅ Covered: source-only, field-role and vertical↔horizontal revisions, stable components, scale/axis/grid handoff,
   highlight replay, equivalent calls, invalid candidate and immutable failure.
 - Evidence: `test/unit/actions/statistics/edit-box-plot.test.js` and Roadmap 3 focused-editing Gate.

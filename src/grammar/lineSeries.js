@@ -405,9 +405,12 @@ export function derivePolarLineSeries(rows, layer, { thetaDomain, lineage = fals
   });
 }
 
+// A line runs along its categories. Categories on y make it horizontal,
+// whether its measure on x is already said or still to come.
 export function isHorizontalLine(layer) {
-  return layer?.encoding?.x?.aggregate !== undefined ||
-    layer?.encoding?.x?.fieldType === 'quantitative' &&
+  const x = layer?.encoding?.x;
+  return x?.aggregate !== undefined ||
+    (x === undefined || x.fieldType === 'quantitative') &&
       ['nominal', 'ordinal'].includes(layer?.encoding?.y?.fieldType);
 }
 

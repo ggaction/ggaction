@@ -78,9 +78,10 @@ editors, normalization/completion/imputation, selected-label editors, or the new
 component editors. A method absent from your installed release will not become
 available by copying a newer example.
 
-Source datasets remain immutable. Transform edits require a stable owner target and
-reject unchanged requests. Downstream transforms reject edits by default; explicitly
-request `dependents:"recompute"` to rebuild them. Creating replacement source rows
+Source datasets remain immutable. Transform edits name a stable owner target, or
+omit it when the chart has one dataset of that kind, and return the chart unchanged
+for a request that changes nothing. Downstream transforms are rebuilt by default;
+pass `dependents:"reject"` to refuse an edit while a transform depends on it. Creating replacement source rows
 uses a new dataset, followed by a supported owner edit or independent mark rebind.
 
 Display label maps retain raw category identity. Numeric or temporal formatter tokens

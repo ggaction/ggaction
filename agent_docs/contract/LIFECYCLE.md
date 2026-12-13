@@ -39,6 +39,45 @@ Action 계약 전체에 걸친 규칙이다. 개별 action의 값 계약은 `cur
   `remove{Theta,Radial}Axis`, `edit{Theta,Radial}Grid`.
 - Evidence: `test/unit/actions/guides/singular-guide-lifecycle.test.js`.
 
+## Requests that ask for nothing
+
+아무것도 요구하지 않는 요청에는 chart를 그대로 돌려준다. 덧붙인 한 줄이 앞선 step이 무엇을 했는지에 따라 실패하지 않게
+하는 규칙이며, singular guide에 한정되지 않고 모든 action에 한 곳에서 적용된다(`asksForNothing`, `src/core/action.js`).
+돌려준 program은 semantic/graphic state가 같고 그 호출의 trace entry만 더한다.
+
+- `remove*`: 지울 것이 없으면(그 종류의 resource가 chart에 없거나 이름 붙인 mark에 그것이 없으면) 그대로 반환한다.
+  Action은 이 경우를 `nothingThere(...)`(`code: "missing-resource"`, `resourceId` 없음)로 거부하고 wrapper가 답한다.
+  요청이 이름 붙인 id 자체가 chart에 없으면(`Unknown … "<id>"`) 계속 거부한다. 이미 다른 action을 호출한 뒤의
+  실패는 실제 실패이므로 그대로 남는다.
+- 현재 상태를 다시 말하는 요청(같은 dataset의 `bindMarkData`, 같은 selector의 `highlightMarks`, 같은 mode의
+  `layoutSeries` 등)은 `noChange(...)`(`reason: "no-change"`)로 거부하고 wrapper가 그대로 반환한다.
+- 저자가 쓴 `edit*` 요청이 대상(`target`/`id`)만 말하고 변경을 하나도 말하지 않으면 그대로 반환한다. Action은
+  `nothingStated(...)`(`code: "invalid-option"`, `optionPath`·`resourceId`·`reason` 없음)로 거부한다. Unknown option,
+  invalid value, 특정 option에 대한 거부는 그대로 남는다. 한 action이 다른 action에 보낸 빈 edit와 primitive
+  (`editSemantic` 등)는 거부를 유지한다(호출자가 검증에 쓸 수 있다).
+- 개별 계약의 "최소 한 option이 필요하다"는 문장은 action 자신의 거부를 말한다. 저자가 직접 쓴 빈 호출은 위 규칙대로
+  그대로 반환한다. 예외는 자신의 빈 거부를 아직 이렇게 표시하지 않는 plot editor(`editBoxPlot`, `editEndpointPlot`,
+  `editECDFPlot`, `editRaincloudPlot`)와 regression editor다.
+- Evidence: `test/unit/core/action-unchanged-requests.test.js`, `test/unit/actions/charts/unchanged-requests.test.js`.
+
+## Later statements decide
+
+같은 것을 두 번 말하면 나중 말이 정한다. 앞선 step을 지우는 호출을 먼저 요구하지 않는다.
+
+- Constant와 encoding: mark property는 field encoding이나 constant 가운데 하나로 말한다. Encoding이 있는 property에
+  constant를 말하면(`edit<Type>Mark({ fill | stroke | opacity | shape | strokeWidth | strokeDash })`,
+  `editErrorBand({ fill })`, `editBoxPlot({ box: { fill } })`, size 뒤의 `encodeRadius({ value })`, Line·Tick color 뒤의
+  `encodeStroke({ value })`) encoding과 conditional encoding, 더는 필요 없는 scale·legend를 놓아 주고 같은 요청을 다시
+  말한다. 결과는 그 encoding 없이 constant만 말한 chart와 같다. Line·Area가 color field로만 series를 나누고 있었으면 그
+  field를 `group`으로 옮겨 series 수를 유지한다. 구현은 한 곳이다: editor는 `encodedProperty(...)`
+  (`reason: "encoded-property"`, `use: "<encoder>"`)로 거부하고 recovery(`constantReplacesEncoding`,
+  `src/actions/encodings/encodedProperty.js`)가 답한다. Invalid constant는 계속 거부하고 encoding은 남는다.
+  Evidence: `test/unit/actions/encodings/constant-replaces-encoding.test.js`.
+- 반대 방향(constant 뒤의 field encoding)과 같은 channel의 재-encoding, 같은 field의 `filterMarks`, 같은 channel을
+  덮는 `createLegend` block도 같은 뜻이다(ENCODINGS.md, MARK_SELECTION.md, LEGEND_AND_TITLE.md).
+- 놓아 줄 수 없는 것은 다음 호출을 이름 붙여 거부한다(아래 Failure details의 `series-layout`,
+  `selection-reference`, `shared-scale`). Evidence: `test/unit/actions/encodings/refusals-name-the-next-call.test.js`.
+
 ## Untargeted calls
 
 - Target을 주지 않은 호출의 대상은 explicit → (아래 규칙) → current mark → unique eligible → ambiguity error 순서로 정한다.
@@ -95,7 +134,11 @@ unit action은 view마다 말한 것으로 읽는다.
 - `action`: 호출자가 부른 outermost action. `operation`: 실패를 관측한 innermost wrapped action. Action wrapper가 붙인다.
 - `reason`: code를 좁히는 분류. 현재 `duplicate-resource`, `duplicate-id`(같은 id의 mark·dataset이 이미 있음),
   `missing-resource`, `mark-type`(target이 다른 mark type이며
-  `markType`을 함께 싣는다), `encoded-property`(constant가 field encoding과 충돌), `discrete-axis`, `selection-grain`,
+  `markType`을 함께 싣는다), `encoded-property`(constant가 field encoding과 충돌; 호출된 action 자신의 거부면
+  recovery가 encoding을 놓아 주므로 저자에게는 보이지 않는다), `series-layout`(active series layout의 group 제거,
+  `use: "layoutSeries"`), `selection-reference`(stored selection이 읽는 encoding의 제거·교체,
+  `use: "removeMarkSelection"`, `resourceId`는 selection id), `shared-scale`(다른 encoding이 읽는 scale의 type 변경,
+  `resourceId`는 scale id), `no-change`(현재 상태의 재진술; 위 Requests that ask for nothing), `discrete-axis`, `selection-grain`,
   `composition`(composition의 어느 view도 요청을 받아들이지 않음), `facet-header-space`, `guide-space`, `outside-domain`(reference 값이 고정 domain 밖),
   `channel`(category order의 channel에 범주가 없음).
 - `use`: library가 대신 부를 action을 알 때 그 이름(`editTitle`, `encodeColor`, `encodeStroke`, …).
