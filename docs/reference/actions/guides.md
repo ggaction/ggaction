@@ -224,7 +224,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `position` | Optional / branch-dependent | `XAxisPosition \| undefined` |
 | `line` | Optional / branch-dependent | `false \| AxisLineStyleOptions \| undefined` |
 | `ticksAndLabels` | Optional / branch-dependent | `false \| Omit<AxisTicksAndLabelsOptions<XAxisPosition>, "position" \| "scale" \| "target"> \| undefined` |
-| `title` | Optional / branch-dependent | `false \| Omit<AxisTitleOptions<XAxisPosition>, "position" \| "scale" \| "target"> \| undefined` |
+| `title` | Optional / branch-dependent | `string \| false \| Omit<AxisTitleOptions<XAxisPosition>, "position" \| "scale" \| "target"> \| undefined` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
@@ -260,7 +260,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `position` | Optional / branch-dependent | `YAxisPosition \| undefined` |
 | `line` | Optional / branch-dependent | `false \| AxisLineStyleOptions \| undefined` |
 | `ticksAndLabels` | Optional / branch-dependent | `false \| Omit<AxisTicksAndLabelsOptions<YAxisPosition>, "position" \| "scale" \| "target"> \| undefined` |
-| `title` | Optional / branch-dependent | `false \| Omit<AxisTitleOptions<YAxisPosition>, "position" \| "scale" \| "target"> \| undefined` |
+| `title` | Optional / branch-dependent | `string \| false \| Omit<AxisTitleOptions<YAxisPosition>, "position" \| "scale" \| "target"> \| undefined` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
@@ -1110,7 +1110,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `ticks` | Optional / branch-dependent | `false \| VisibleGuide<Omit<AxisTickOptions<XAxisPosition>, "position" \| "scale" \| "target">> \| undefined` |
 | `labels` | Optional / branch-dependent | `false \| VisibleGuide<Omit<AxisLabelOptions<XAxisPosition>, "position" \| "scale" \| "target">> \| undefined` |
 | `ticksAndLabels` | Optional / branch-dependent | `false \| VisibleTickGroup<Omit<AxisTicksAndLabelsOptions<XAxisPosition>, "position" \| "scale" \| "target">> \| undefined` |
-| `title` | Optional / branch-dependent | `false \| VisibleGuide<Omit<AxisTitleOptions<XAxisPosition>, "position" \| "scale" \| "target">> \| undefined` |
+| `title` | Optional / branch-dependent | `string \| false \| VisibleGuide<Omit<AxisTitleOptions<XAxisPosition>, "position" \| "scale" \| "target">> \| undefined` |
 
 </details>
 
@@ -1146,7 +1146,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `ticks` | Optional / branch-dependent | `false \| VisibleGuide<Omit<AxisTickOptions<YAxisPosition>, "position" \| "scale" \| "target">> \| undefined` |
 | `labels` | Optional / branch-dependent | `false \| VisibleGuide<Omit<AxisLabelOptions<YAxisPosition>, "position" \| "scale" \| "target">> \| undefined` |
 | `ticksAndLabels` | Optional / branch-dependent | `false \| VisibleTickGroup<Omit<AxisTicksAndLabelsOptions<YAxisPosition>, "position" \| "scale" \| "target">> \| undefined` |
-| `title` | Optional / branch-dependent | `false \| VisibleGuide<Omit<AxisTitleOptions<YAxisPosition>, "position" \| "scale" \| "target">> \| undefined` |
+| `title` | Optional / branch-dependent | `string \| false \| VisibleGuide<Omit<AxisTitleOptions<YAxisPosition>, "position" \| "scale" \| "target">> \| undefined` |
 
 </details>
 
@@ -2185,7 +2185,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `scale` | Optional / branch-dependent | `string \| undefined` |
 | `coordinate` | Optional / branch-dependent | `string \| undefined` |
 | `line` | Optional / branch-dependent | `false \| AxisLineStyleOptions \| undefined` |
-| `title` | Optional / branch-dependent | `false \| PolarTitleOptions \| undefined` |
+| `title` | Optional / branch-dependent | `string \| false \| PolarTitleOptions \| undefined` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
@@ -2219,7 +2219,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `angle` | Optional / branch-dependent | `number \| undefined` |
-| `title` | Optional / branch-dependent | `false \| RadialTitleOptions \| undefined` |
+| `title` | Optional / branch-dependent | `string \| false \| RadialTitleOptions \| undefined` |
 | `scale` | Optional / branch-dependent | `string \| undefined` |
 | `coordinate` | Optional / branch-dependent | `string \| undefined` |
 | `line` | Optional / branch-dependent | `false \| AxisLineStyleOptions \| undefined` |
@@ -2262,7 +2262,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `visible` | Optional / branch-dependent | `boolean \| undefined` |
 | `line` | Optional / branch-dependent | `false \| VisibleGuide<AxisLineStyleOptions> \| undefined` |
 | `ticks` | Optional / branch-dependent | `false \| VisibleGuide<PolarTickOptions> \| undefined` |
-| `title` | Optional / branch-dependent | `false \| VisibleGuide<PolarTitleOptions> \| undefined` |
+| `title` | Optional / branch-dependent | `string \| false \| VisibleGuide<PolarTitleOptions> \| undefined` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
@@ -2295,7 +2295,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `title` | Optional / branch-dependent | `false \| VisibleGuide<RadialTitleOptions> \| undefined` |
+| `title` | Optional / branch-dependent | `string \| false \| VisibleGuide<RadialTitleOptions> \| undefined` |
 | `visible` | Optional / branch-dependent | `boolean \| undefined` |
 | `angle` | Optional / branch-dependent | `number \| undefined` |
 | `line` | Optional / branch-dependent | `false \| VisibleGuide<AxisLineStyleOptions> \| undefined` |

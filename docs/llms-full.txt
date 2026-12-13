@@ -4,7 +4,7 @@
 
 Package metadata version: 0.0.29.
 
-Contract: sha256:63ef9dded7299abe8461538c62e50cb291fdce81474f372bad5499daa45c7a7e. Status: development. Runtime source: 7edbe8bac23b6a8f4cc6e194ae97b0effaae1592. Release baseline: v0.0.13.
+Contract: sha256:c687589b76dcabce434974adea206048554c12977e39f3d48c77d40c46ead445. Status: development. Runtime source: uncommitted. Release baseline: v0.0.13.
 
 Source status: generated from the checked-out repository documentation. A branch may contain unreleased changes; verify the installed package version and types before generating code.
 
@@ -35,6 +35,11 @@ one part. Every package entry includes TypeScript declarations.
 New here? [Build your first chart](./getting-started/), then
 [make it interactive](./tutorials/interactive-chart/) or
 [choose from every chart family](./api/chart-picker/).
+
+To change a chart, append one call to it, such as
+`program.editTitle({ text: "Sales by region" })` or
+`program.editPlot({ aggregate: "mean" })`. You do not go back to earlier code.
+[Editing a Chart](./editing-charts/) lists the call for each kind of change.
 
  [Build your first chart Install the package, render a complete chart, and understand the action chain.](./getting-started/)
  [Start from a chart type Copy the shortest supported scatterplot, line, bar, or area flow.](./recipes/)
@@ -167,8 +172,9 @@ render(program, canvas.getContext("2d"));
 `createScatterPlot` uses the current dataset to create the point mark, x and y
 positions, scales, axes, and grid lines. Matching nominal color and shape
 encodings also create a composite legend and a redundant visual cue, so origin
-is recognizable without color alone. The right margin reserves room for that
-legend. The filter drops the few cars without a horsepower or mileage value.
+is recognizable without color alone. The `margin` is optional: without it, the
+layout still makes room for that legend. The filter drops the few cars without
+a horsepower or mileage value.
 
 ## 3. Run it
 
@@ -193,6 +199,21 @@ console.log(faded.trace.children.map(step => step.op));
 either one or keep both. The console lists the actions that built `faded`,
 ending with `editPointMark`. Every chart keeps this trace, which is how
 [inspection](./inspection/), undo, and saved charts work.
+
+A change is always one more call at the end. You do not go back to the
+`createCanvas` or `createScatterPlot` lines:
+
+```javascript
+const titled = faded
+  .editTitle({ text: "Horsepower and mileage of 392 cars" })
+  .editLegend({ position: "bottom" });
+render(titled, canvas.getContext("2d"));
+```
+
+`editTitle` creates the title this chart did not have, and `editLegend` moves
+the legend below the plot. The layout makes room for both inside the same 640
+by 400 Canvas. [Editing a Chart](./editing-charts/) lists the call for each
+kind of change.
 
 ## 5. Save it as an image
 
@@ -231,6 +252,7 @@ await renderToPNG(program, { output: "cars.png", pixelRatio: 2 });
 
 ## Next
 
+- [Edit the chart](./editing-charts/) by appending one call for each change.
 - [Make the chart interactive](./tutorials/interactive-chart/) with tooltips,
  brushing, and animated updates.
 - [Browse the gallery](./gallery/) and start from a chart that looks like the
@@ -489,11 +511,35 @@ A unit of any size can be faceted. When the unit has no room for the panel
 headers, it gains the height they need, and the width when a header is wider
 than its panel. A facet title wider than the facet wraps to it.
 
-A composition of different charts (`hconcat`, `vconcat`) has no single unit.
-Name the view the call edits:
+## Compositions of charts
+
+A composition of different charts (`hconcat`, `vconcat`) is several views drawn
+together. A call appended to it, with no view named, is said to each view and
+lands on every view that accepts it:
 
 ```javascript
-dashboard.editTitle({ target: { childPath: ["left"] }, text: "Revenue" });
+dashboard.encodeColor({ target: "bars", field: "country" }); // the view that holds "bars"
+dashboard.editBarMark({ fill: "crimson" });                   // every view that draws bars
+dashboard.removeGrid();                                       // every view
+dashboard.reviseData({ values: rows });                       // every view that reads that data
+```
+
+So a call that names a mark, a field or a dataset finds the views that hold
+it. A facet inside the composition is one view and replays the call on its
+unit. When no view accepts the call it is rejected: with the one reason when
+the views agree, otherwise with each view's reason after its name.
+
+The Canvas of a composition is the composed one. `editCanvas({ width, height })`
+gives the whole composition that size: the room the composition adds around
+its views stays, and the views share the rest in the proportions they have. A
+facet shares it among its columns and rows. Everything else asked of the
+Canvas (`background`, `margin`, `layout`) and `fitCanvas()` are asked of each
+view. `createTitle` and `editTitle` title the composition itself.
+
+To edit one view only, name it:
+
+```javascript
+dashboard.editXAxisTitle({ target: { childPath: ["left"] }, text: "Revenue" });
 ```
 
 ## Field encodings on a finished plot
@@ -582,7 +628,7 @@ change it, or give the new one another id.`
 | `encoded-property` | A constant conflicts with a field encoding | The action in `use` (`encodeColor` or `encodeStroke` with `value`) |
 | `discrete-axis` | A tick count was requested on a category axis | `values` on that axis, or the count on the other axis |
 | `selection-grain` | A selection names a field the drawn marks do not keep | Filter the data instead of the marks |
-| `composition` | A unit call on a composition of different charts | The same call with `target: { childPath: [...] }` |
+| `composition` | No view of a composition accepts the call; the message carries each view's reason | A call one of the views accepts, or `target: { childPath: [...] }` to name the view |
 | `guide-space` | Strict layout, an exact plot, or a facet or composition child whose guides do not fit | A larger Canvas, or the default layout |
 | `outside-domain` | A reference value beyond a fixed scale domain | A value inside the domain, or `editScale({ id, domain })` first |
 | `channel` | `orderCategories` named a channel without categories | Omit `channel`, or use one from `candidates` |
@@ -596,7 +642,10 @@ To check a call before appending it, use
 
 The `ggaction` package includes a local, read-only MCP server that helps a
 language model choose current actions and syntax-valid call templates without
-preloading the complete documentation. It runs over standard input/output on the user's
+preloading the complete documentation. It answers both jobs a model has: a
+request for a new chart returns the calls that create it, and a request to
+change the chart the caller already has returns the calls to append to that
+program. It runs over standard input/output on the user's
 machine. It does not require a hosted server, account, or authentication.
 
 The server does not execute chart code, render output, read request-selected
@@ -622,9 +671,9 @@ these totals rather than being removed after the run.
 These results describe one fixed task set and its model and provider conditions;
 they are evidence for the authoring route, not a performance guarantee for every
 request. See the
-[compact benchmark record](https://github.com/ggaction/ggaction/tree/7edbe8bac23b6a8f4cc6e194ae97b0effaae1592/benchmarks/llm-authoring-v1)
+[compact benchmark record](https://github.com/ggaction/ggaction/tree/main/benchmarks/llm-authoring-v1)
 for the reviewable aggregate data and the
-[complete evaluation record](https://github.com/ggaction/ggaction/blob/7edbe8bac23b6a8f4cc6e194ae97b0effaae1592/agent_docs/impl/roadmap5.4/phase6/ATTEMPT11.md)
+[complete evaluation record](https://github.com/ggaction/ggaction/blob/main/agent_docs/impl/roadmap5.4/phase6/ATTEMPT11.md)
 for the condition definitions, paired comparisons, cost boundaries, provider
 failure analysis, and limitations.
 
@@ -691,6 +740,13 @@ not append dataset contents, code scaffolding, or evaluator instructions:
 scatter plot with a color legend at bottom as svg
 ```
 
+A request to change an existing chart is sent the same way, in the user's
+words and without the program:
+
+```text
+make it horizontal and sort the bars by revenue descending
+```
+
 The versioned result is a bounded JSON task packet with:
 
 - `schemaVersion` and `packageVersion` — the packet shape and installed
@@ -702,7 +758,8 @@ The versioned result is a bounded JSON task packet with:
 - `appliedOptions` — query text that was parsed into a concrete action or
  renderer option
 - `placeholderBindings` — required rows, fields, host objects, child programs,
- text, or existing resources that the caller must supply or confirm
+ text, existing resources, or the program being revised, which the caller
+ must supply or confirm
 - `unmatchedRequirements` — request details retained because they could not be
  applied safely
 - `authoring` — exact package imports, `chart()` initialization, reusable
@@ -731,24 +788,80 @@ import { chart } from "ggaction";
 import { renderToSVG } from "ggaction/svg";
 
 let program = chart()
-program = program.createCanvas({
-  width: 800,
-  height: 600,
-  margin: { top: 140, right: 220, bottom: 120, left: 260 }
-})
+program = program.createCanvas({ width: 800, height: 600 })
 program = program.createData({ values })
 program = program.createScatterPlot({
   x: { field: "x", fieldType: "quantitative" },
-  y: { field: "y", fieldType: "quantitative" }
+  y: { field: "y", fieldType: "quantitative" },
+  color: "category",
+  guides: { legend: { position: "bottom" } }
 })
 const output = renderToSVG(program)
 ```
 
-In this example, `values` is a required caller binding and `x` and `y` are
-reported field placeholders. Replace or confirm every
+This is the packet for the scatter request above. `values` is a required
+caller binding and `x`, `y`, and `category` are reported field placeholders.
+Replace or confirm every
 `placeholderBindings` entry before treating the template as a completed user
 program. If `unmatchedRequirements` or `unresolved` is non-empty, do not claim
 that the request is fully implemented.
+
+A plan states the Canvas size only. It carries no margins and no guide
+offsets: the Canvas makes room for the axes, title, and legend a plan adds, so
+do not add margins to a returned call.
+
+## Revision requests
+
+A request that changes a chart instead of naming a new one returns a revision
+packet. Its steps are appended to the program the caller already has:
+
+- `authoring.prerequisites` is empty. The Canvas and data are already in the
+ program.
+- `placeholderBindings` has a `program` entry of kind `program`. Bind it to the
+ current `ChartProgram` and do not run `authoring.initialize`.
+- `authoring.steps` has one appended call for each change the request states,
+ in an order that runs: a change of chart kind first, then orientation,
+ statistic, category order, encodings, filters and highlights, labels and
+ reference lines, guides, Canvas, and data.
+- A field the request names is used as written. A field it only implies, as in
+ `sort by value`, is a reported field placeholder.
+
+For the revision request above, the steps are this fragment. It needs the
+caller's `program`; here that is a bar chart of `revenue` by category:
+
+```javascript
+program = program.editPlot({ orientation: "horizontal" })
+program = program.orderCategories({
+  by: { field: "revenue", aggregate: "sum" },
+  direction: "descending"
+})
+```
+
+| Request | Appended call |
+| --- | --- |
+| `make it horizontal` | `editPlot({ orientation: "horizontal" })` |
+| `show the average instead` | `editPlot({ aggregate: "mean" })` |
+| `set the value to cost` | `editPlot({ value: "cost" })` |
+| `switch to a line chart` | `switchMark({ to: "line" })` |
+| `sort by revenue descending` | `orderCategories({ by: { field: "revenue", aggregate: "sum" }, direction: "descending" })` |
+| `colour by region` | `encodeColor({ field: "region" })` |
+| `only show rows where revenue > 20` | `filterMarks({ field: "revenue", op: "gt", value: 20 })` |
+| `highlight the bars where revenue is above 20` | `highlightMarks({ select: { field: "revenue", op: "gt", value: 20 } })` |
+| `add data labels` | `createMarkLabels({})` |
+| `add a horizontal reference line at 50` | `createReferenceLine({ y: 50 })` |
+| `change the title to Sales by country` | `editTitle({ text: "Sales by country" })` |
+| `rename the x axis to Country` | `editXAxisTitle({ text: "Country" })` |
+| `move the legend to the bottom` | `editLegend({ position: "bottom" })` |
+| `remove the grid` | `removeGrid({})` |
+| `make it 900 wide` | `editCanvas({ width: 900 })` |
+| `update the data` | `reviseData({ values })` with `values` as a caller binding |
+
+The resolver sees the request, not the chart. A sort that names no statistic
+is planned with `sum`; set it to the statistic the chart shows. A change the
+request does not determine stays open instead of being guessed: `flip the axes`
+reports `request.orientation`, and a reference line with no axis reports
+`request.referenceLine.axis`. A request that names a chart to build, such as
+`bar chart sorted by value`, is planned as a new chart.
 
 The bounded parser does not interpret negation or exclusion clauses such as
 `no legend`, `without axes`, or `do not add regression`. These requests return
@@ -765,10 +878,8 @@ stable mark target. It does not invent a missing chart, label positions,
 legend channel, or composition children; those
 remain explicit `unresolved` decisions.
 
-Generic `area chart` requests leave `chart.area.baseline` unresolved because
-the x/y scaffold does not choose a baseline. Generic `strip plot` requests use
-a point-mark scaffold and leave `chart.strip.placement` unresolved until the
-measure and category or constant placement are specified. Raw `area mark` and
+Generic `area chart` and `strip plot` requests resolve to `createAreaPlot` and
+`createStripPlot`. Raw `area mark` and
 `tick mark` requests remain lower-level mark operations.
 
 Specific phrases such as `radial bar chart` and `polar area chart` take
@@ -837,7 +948,27 @@ the one search call and add documentation only for explicit gaps.
 
 ## Long requests and execution recovery
 
-Each query is limited to 500 characters. Preserve the full user request in the host, split longer requests into bounded tasks, and track every requirement across packets. A resolved packet is not an execution guarantee. If execution fails, inspect `ggaction/diagnostics`, retain the prior program, and consult the exact action/type and public recovery guide. The MCP fallback URI allowlist still applies; external public-documentation access is a separate host capability. Never drop requirements to fit the query limit.
+Each query is limited to 500 characters. Preserve the full user request in the host, split longer requests into bounded tasks, and track every requirement across packets. Never drop requirements to fit the query limit.
+
+A resolved packet is not an execution guarantee: the resolver sees neither the
+caller's data nor, for a revision, the chart. Run each step and keep the
+program you had; a refused call leaves it unchanged. When a step throws, read
+`getErrorDetails(error)` from `ggaction/diagnostics`:
+
+- `code` and `reason` say what was refused.
+- `use` names the action to call instead.
+- `optionPath` names the option to add or correct.
+- `candidates` lists the IDs, fields, or values to choose from.
+
+To check a step before running it, call
+`describeAction(program, { action, options, execute: true })` from
+`ggaction/inspection`. It runs the same call and keeps nothing:
+`applicability: "supported"` means the call is accepted, and a refusal puts
+its `reason`, `use`, and `candidates` in `findings`.
+[LLM Chart Authoring Contract](./llm-authoring/#recovering-from-a-refused-call)
+has the loop as code and [Errors and Recovery](./errors-and-recovery/) has
+the full table. The MCP fallback URI allowlist still applies; external
+public-documentation access is a separate host capability.
 
 ## Related
 
@@ -850,8 +981,9 @@ Each query is limited to 500 characters. Preserve the full user request in the h
 
 # LLM Chart Authoring Contract
 
-Use this bounded page when a language model needs enough public information to
-write one complete ggaction program. For narrower option details, continue to
+Use this bounded page when a language model needs enough public information
+for its two jobs: write one complete ggaction program, and revise the program
+it is given by appending one call. For narrower option details, continue to
 the linked API family or the [complete action reference](./reference/actions/).
 
 ## Complete program bootstrap
@@ -898,30 +1030,105 @@ fluent chain. See [Canvas](./api/canvas/), [Data](./api/data/), and the
 ## Editing an existing program
 
 To change a chart, append one call to the program you were given. Do not
-rewrite or reorder its earlier calls:
+rewrite or reorder its earlier calls, and do not remove and recreate a plot.
+This fragment needs the caller's `program`; here that is a bar chart of
+`revenue` by `country` whose rows also have `region`. Each line is one request:
 
-- Earlier decisions survive later edits, including a category order across a
+```javascript
+program = program.editPlot({ orientation: "horizontal" })
+program = program.editPlot({ aggregate: "mean" })
+program = program.orderCategories({ by: { field: "revenue", aggregate: "mean" }, direction: "descending" })
+program = program.encodeColor({ field: "region" })
+program = program.editTitle({ text: "Mean revenue by country" })
+```
+
+Choose the call by what the request changes:
+
+| Request changes | Appended call |
+| --- | --- |
+| A field, statistic, or orientation of the plot | `editPlot({ ... })` with an option of the action that created the plot, or a role word: `orientation`, `category`, `value`, `aggregate`, `summary` |
+| The chart kind | `switchMark({ to: "line" })` |
+| The order of categories | `orderCategories({ by: { field, aggregate }, direction })`, `orderCategories({ by: "category" })`, or `orderCategories({ values: [...] })` |
+| Color, size, or shape by a field | `encodeColor({ field })`; on a scatter plot also `encodeSize({ field })` and `encodeShape({ field })` |
+| Which marks show or stand out | `filterMarks({ field, op, value })`, `highlightMarks({ select: { field, op, value } })` |
+| Labels and reference lines | `createMarkLabels()`, `createReferenceLine({ y: 50 })` |
+| Title, legend, axes, grid | `editTitle`, `editLegend`, `editXAxisTitle`, `editYAxisLabels`, `removeGrid`, and the other `edit*` and `remove*` guide actions |
+| Canvas size | `editCanvas({ width, height })`, `fitCanvas()` |
+| The rows | `reviseData({ values })` |
+
+An appended call can rely on these rules:
+
+- Earlier decisions survive later edits. A category order stays across a
  change of statistic or measure.
-- Omit `target` for the chart's own mark. `encodeColor({ value })`,
- `encodeOpacity({ value })`, `orderCategories(...)`, `createMarkLabels()`, and
- `createReferenceLine(...)` mean the same on every chart kind and after any
- earlier labels, annotations, or reference lines.
-- To change the plot itself, restate an option of the action that created it:
- `editPlot({ y: { aggregate: "mean" } })`, `editPlot({ color: "segment" })`,
- `editPlot({ orientation: "horizontal" })`. To draw it as another kind, call
- `switchMark({ to: "line" })`. Both work on every plot kind and keep what was
- added to the plot since it was created. Do not remove and recreate a plot.
-- Use the `edit*` form for titles, legends, axis parts, and grids. It creates
- the guide when the chart has none. `remove*` of a missing guide is a no-op.
-- Do not reserve margins for a later guide. On a fixed Canvas the plot gives
- up the room; pass `layout: "strict"` only when exact margins are required.
-- A unit call appended to a facet, facet grid, or repeat edits every cell.
-- When a call throws, read `getErrorDetails(error)`: `use` names the action to
- call instead, `optionPath` names the option to add or correct, and
- `candidates` lists the IDs or fields to choose from.
+- Make one change per call: one `editPlot` for the orientation, another for
+ the statistic.
+- `target` is optional while one mark can be meant. On a chart with several
+ marks the call uses the mark made last or asks for a target, and an unknown
+ target is refused with the valid IDs in `candidates`.
+- A title, an axis, and a grid are singular: `edit*` creates the guide when
+ the chart has none, `create*` revises the one that exists, and `remove*` of
+ a missing one is a no-op. A legend can be made once a field is encoded on
+ the mark. The Canvas must exist before `editCanvas`.
+- A second `create*` with the ID of an existing mark or dataset is refused.
+ When the details carry `code: "duplicate-id"`, `use` names the action that
+ revises the resource, such as `editPlot` or `reviseData`.
+- Do not set margins to make room for a guide. The Canvas keeps the size you
+ gave while its guides fit, with the plot giving up the room, grows by what is
+ missing when they do not, and returns to your size when they fit again. Pass
+ `layout: "strict"` to `createCanvas` only when exact margins are required; a
+ guide that does not fit is then refused with `reason: "canvas-overflow"`.
+- A unit call appended to a facet edits every cell. A call appended to a
+ composition made with `hconcat` or `vconcat` lands on every view that
+ accepts it; `target: { childPath: ["<view id>"] }` names one view.
 
-[Editing a Chart](./editing-charts/) has the request-to-call table and the
-recovery table.
+[Editing a Chart](./editing-charts/) has the request-to-call table for
+people and the recovery table.
+
+## Recovering from a refused call
+
+A refused call throws and leaves the program you had unchanged. Read the
+structured details instead of parsing the message: `code` and `reason` say
+what was refused, `use` names the action to call instead, `optionPath` names
+the option to add or correct, and `candidates` lists the IDs, fields, or
+values to choose from. `describeAction` with `execute: true` runs the same
+call without keeping its result: `applicability: "supported"` means the call
+is accepted, and a refusal puts its `reason`, `use`, and `candidates` in
+`findings`.
+
+```javascript
+import { getErrorDetails } from "ggaction/diagnostics";
+import { describeAction } from "ggaction/inspection";
+
+// Append one call. Returns the revised program, or the program unchanged with
+// the structured reason the call was refused.
+export function appendCall(program, action, options) {
+  try {
+    const call = program[action]
+    return { program: call.call(program, options) }
+  } catch (error) {
+    const { code, reason, use, optionPath, candidates } = getErrorDetails(error) ?? {}
+    return { program, refused: { code, reason, use, optionPath, candidates } }
+  }
+}
+
+// Preflight: run the same call and keep nothing.
+export function preflight(program, action, options) {
+  const { applicability, checks, findings } = describeAction(program, { action, options, execute: true })
+  const ran = checks.find(check => check.name === "execution")?.status !== "not_run"
+  return { accepted: applicability === "supported", ran, findings }
+}
+```
+
+Only `"supported"` says the call is accepted. When `ran` is `false`, preflight
+stopped at a static check before running the call; append the call with
+`appendCall` for the answer.
+
+For example, a bar chart of mean revenue refuses `switchMark({ to: "pie" })`
+with `reason: "not-a-total"`, `optionPath: "aggregate"`, and
+`candidates: ["sum", "count"]`; `switchMark({ to: "pie", aggregate: "sum" })`
+is accepted. See [Errors and Recovery](./errors-and-recovery/) for every
+code and reason and [Inspection](./inspection/#preflight-an-action) for the
+preflight result.
 
 ## Common task families
 
@@ -1006,7 +1213,10 @@ those decisions under `unresolved` and attaches the exact
 When the local MCP server is available, call `search_ggaction` once with only
 the complete user request. Follow `authoring.prerequisites` and
 `authoring.steps` in order. Explicit Canvas or data actions occur in the steps
-and are omitted from prerequisites so they execute only once. The packet closes
+and are omitted from prerequisites so they execute only once. A request to
+change an existing chart returns no prerequisites and a `program` placeholder:
+append its steps to the program you were given instead of starting from
+`chart()`. The packet closes
 deterministic target, field-type, scale, and derived-data dependencies; missing
 semantic choices remain unresolved. Confirm every `placeholderBindings` entry,
 apply or clarify every `unmatchedRequirements` entry, and never treat template
@@ -2019,6 +2229,8 @@ const program = chart()
 render(program, document.querySelector("#chart").getContext("2d"));
 ```
 
+The `margin` passed to `createCanvas` is optional: without it, the default layout makes room for the guides this chart draws.
+
 ## What the actions establish
 
 | Stage | Semantic result | Graphical result |
@@ -2207,8 +2419,10 @@ program.encodeColor({ field: "Origin", layout: "fill" });
 
 Legends default to the right for every supported chart. This example passes
 `position: "bottom", layout: "legacy-bottom"` to retain its compact row near
-the Canvas bottom. The default `layout: "edge"` uses the plot margin instead;
-reserve enough space and set an offset below any x-axis title.
+the Canvas bottom. The legacy row has fixed Canvas anchors, so it needs the
+130-pixel bottom margin of this example. The default `layout: "edge"` needs no
+reserved space: the legend is placed below the x-axis title and the plot gives
+up the room.
 
 ## Key action trace
 
@@ -2337,6 +2551,8 @@ const program = chart()
 
 render(program, document.querySelector("#chart").getContext("2d"));
 ```
+
+The `margin` passed to `createCanvas` is optional: without it, the default layout makes room for the guides this chart draws.
 
 ## What the actions establish
 
@@ -2483,6 +2699,8 @@ const program = chart()
 
 render(program, document.querySelector("#chart").getContext("2d"));
 ```
+
+The `margin` passed to `createCanvas` is optional: without it, the default layout makes room for the guides this chart draws.
 
 ## What the actions establish
 
@@ -2743,6 +2961,8 @@ const program = chart()
 render(program, document.querySelector("#chart").getContext("2d"));
 ```
 
+The `margin` passed to `createCanvas` is optional: without it, the default layout makes room for the guides this chart draws.
+
 ## What the actions establish
 
 | Stage | Semantic result | Graphical result |
@@ -2908,6 +3128,8 @@ const program = chart()
 render(program, document.querySelector("#chart").getContext("2d"));
 ```
 
+The `margin` passed to `createCanvas` is optional: without it, the default layout makes room for the guides this chart draws.
+
 ## What the atomic encoding owns
 
 | Decision | Result |
@@ -3014,6 +3236,8 @@ const program = chart()
 
 render(program, document.querySelector("#chart").getContext("2d"));
 ```
+
+The `margin` passed to `createCanvas` is optional: without it, the default layout makes room for the guides this chart draws.
 
 ## What the actions establish
 
@@ -3134,6 +3358,8 @@ const program = chart()
 
 render(program, document.querySelector("#chart").getContext("2d"));
 ```
+
+The `margin` passed to `createCanvas` is optional: without it, the default layout makes room for the guides this chart draws.
 
 ## What the actions establish
 
@@ -3283,6 +3509,8 @@ function createGroupedMaximumPointHighlight(cars) {
 const program = createGroupedMaximumPointHighlight(cars);
 render(program, document.querySelector("#chart").getContext("2d"));
 ```
+
+The `margin` passed to `createCanvas` is optional: without it, the default layout makes room for the guides this chart draws.
 
 ## Highlight grouped maximum points
 
@@ -3526,8 +3754,9 @@ render(changes, document.querySelector("#chart").getContext("2d"));
 ```
 
 The rendered panel is the canonical guide-free dumbbell example. Use the browser
-module setup with `<canvas id="chart"></canvas>`. Add `labels: { endpoint: "both" }`
-and reserve guide space when those components are desired.
+module setup with `<canvas id="chart"></canvas>`. When those components are
+desired, append `editPlot({ labels: { endpoint: "both" } })` and
+`createGuides()`; the layout makes room for the guides.
 
 Raw rows remain raw. When categories repeat, set `summary` to `mean`, `median`,
 `sum`, `min`, or `max` to request one derived row per category. Ggaction never
@@ -3642,9 +3871,10 @@ The runnable repository version is in
 [`examples/ecdf-plot`](https://github.com/ggaction/ggaction/tree/f2cb783be3032051cb2d259862fdc3870525b6ca/examples/ecdf-plot).
 
 This example uses colored paths and endpoint labels without axes or a legend,
-matching the repository program and image. To add a legend, reserve space on
-its chosen edge before creating guides; the 55-pixel margin is for this
-guide-free example. Use a browser module with a `<canvas id="chart"></canvas>`.
+matching the repository program and image. To add axes and a legend, append
+`createGuides()`; the layout makes room for them inside the same Canvas, so the
+55-pixel margin of this guide-free example does not have to change. Use a
+browser module with a `<canvas id="chart"></canvas>`.
 
 ## How the step data is defined
 
@@ -3961,6 +4191,8 @@ const program = chart()
 render(program, document.querySelector("#chart").getContext("2d"));
 ```
 
+The `margin` passed to `createCanvas` is optional: without it, the default layout makes room for the guides this chart draws.
+
 ## You must decide
 
 - Dataset values
@@ -4033,10 +4265,10 @@ For multiple series, add `color: "group"`, `groupBy: "group"`, or
 - Linear interpolation unless `line: { curve }` selects another curve
 - Axes, horizontal grid, and a right-side categorical legend when applicable
 
-Every materialized series needs at least two points. Reserve right margin for a
-legend or pass `createLegend({ position: "bottom", offset: 70 })` with enough
-bottom margin for the x-axis title and legend. Adjust that explicit offset to
-the authored axis labels and title.
+Every materialized series needs at least two points. The `margin` is optional:
+the default layout makes room for the right-side legend without it. To move the
+legend below the plot, append `editLegend({ position: "bottom" })`; it is
+placed under the x-axis title without an offset or a larger bottom margin.
 
 Use `line: { curve: "step" }` during creation for midpoint steps, or edit an existing
 line without changing its encodings:
@@ -4098,6 +4330,8 @@ const program = chart()
 
 render(program, document.querySelector("#chart").getContext("2d"));
 ```
+
+The `margin` passed to `createCanvas` is optional: without it, the default layout makes room for the guides this chart draws.
 
 ## You must decide
 
@@ -4162,6 +4396,8 @@ const program = chart()
 render(program, document.querySelector("#chart").getContext("2d"));
 ```
 
+The `margin` passed to `createCanvas` is optional: without it, the default layout makes room for the guides this chart draws.
+
 ## You must decide
 
 - Ordinal x field
@@ -4225,6 +4461,8 @@ const program = chart()
 render(program, document.querySelector("#chart").getContext("2d"));
 ```
 
+The `margin` passed to `createCanvas` is optional: without it, the default layout makes room for the guides this chart draws.
+
 ## Raw-row binned flow
 
 > **Fragment.** Not a complete program: it continues the setup described in this section.
@@ -4265,14 +4503,14 @@ the resolved bin extents, a continuous count scale, source-facing axis titles,
 and a `Count` legend. It disables separate chart grid lines unless requested.
 
 Use `rect: { opacity, stroke, strokeWidth }` for cell appearance. Cell fill is
-owned by the required color encoding. The following continuation applies only to the **pre-gridded flow** above, whose source rows contain `value`. Set `program` to that branch; the raw-row binned branch owns generated count data and cannot use this source-field label:
+owned by the required color encoding. The following continuation applies only to the **pre-gridded flow** above, whose source rows contain `life_expect`. Set `program` to that branch; the raw-row binned branch owns generated count data and cannot use this source-field label:
 
 > **Fragment.** Not a complete program: it continues the setup described in this section.
 
 ```javascript
 const labeled = program
   .createTextMark({ align: "center", baseline: "middle" })
-  .encodeText({ field: "value", format: ".0f" });
+  .encodeText({ field: "life_expect", format: ".0f" });
 ```
 
 ## Continue
@@ -4325,6 +4563,8 @@ const program = chart()
 render(program, document.querySelector("#chart").getContext("2d"));
 ```
 
+The `margin` passed to `createCanvas` is optional: without it, the default layout makes room for the guides this chart draws.
+
 ## You must decide
 
 - Point x and y fields
@@ -4372,6 +4612,8 @@ const program = chart()
 
 render(program, document.querySelector("#chart").getContext("2d"));
 ```
+
+The `margin` passed to `createCanvas` is optional: without it, the default layout makes room for the guides this chart draws.
 
 ## You must decide
 
@@ -4427,7 +4669,8 @@ render(program, document.querySelector("#chart").getContext("2d"));
 
 `values` contains finite numeric `value` and ordered numeric or ISO-date
 `time` values, with one observation per time. For example, use monthly dates
-such as `"2024-01-01"`. The bottom margin accommodates their automatic labels.
+such as `"2024-01-01"`. The `margin` is optional: without it, the default
+layout makes room for the automatic labels.
 
 - The ordered quantitative or temporal x field
 - The quantitative y field
@@ -4531,8 +4774,8 @@ render(program, document.querySelector("#chart").getContext("2d"));
 `values` contains ISO date strings in `time`, finite numbers in `value`, and
 non-empty `series` names. Supply at least two observations per time/series
 cell for the default sample confidence interval, and several times per series
-for a path. The right margin reserves space for short series names; larger
-legend text needs more room.
+for a path. The `margin` is optional: without it, the default layout makes
+room for the series legend and the axis titles.
 
 - Quantitative or temporal independent-position field
 - Quantitative interval field
@@ -4994,6 +5237,8 @@ const program = chart()
 render(program, document.querySelector("#chart").getContext("2d"));
 ```
 
+The `margin` passed to `createCanvas` is optional: without it, the default layout makes room for the guides this chart draws.
+
 `cars` contains plain rows with non-empty categorical `Origin` and finite
 numeric `Acceleration`. Use axis option objects for this facade; the nominal
 and quantitative roles determine the orientation. Provide several observations
@@ -5107,8 +5352,8 @@ render(program, document.querySelector("#chart").getContext("2d"));
 `observations` is an array of plain row objects. Source rows may be shuffled;
 the order field controls vertices independently inside each color/group series.
 Each row has finite `fertility`, `life_expect`, and `year`, plus a non-empty
-`country`. Provide several years per country. The explicit right margin is
-for the country legend; longer names may require a wider margin.
+`country`. Provide several years per country. The explicit `margin` is
+optional: without it, the default layout makes room for the country legend.
 
 ## You must decide
 
@@ -5651,9 +5896,11 @@ export function createGlobalTemperatureHeatmap(temperatures) {
 | `createHeatmap` | `{ x, y }`, or `{ x, y, bin: {} }` | applicable guides |
 
 These facades create a complete common Cartesian chart from fields. After
-creation, editing returns to the action that owns the decision; for example,
-use `encodeY`, `editScale`, `editBarMark`, or `editLegend` rather than a generic
-facade editor.
+creation, revise the plot by appending a call: `editPlot` restates any option
+of the facade, and `switchMark` redraws the plot as another kind (see
+[Revise or redraw a plot](./api/basic-charts/#revise-or-redraw-a-plot)). The actions that own one
+decision, such as `encodeY`, `editScale`, `editBarMark`, or `editLegend`, remain
+available for that decision.
 
 ### The Basic package entry
 
@@ -5666,6 +5913,72 @@ for scale-type transitions, or create a new scale ID in Basic. See
 Basic also supports `createParameter` and `createComputedData`, including explicit
 version 2 expressions. Parameter editing/removal and derived-data editing remain
 Full actions. [Expressions and parameters](./api/data/expressions-and-normalization/)
+
+## Revise or redraw a plot
+
+A plot made by one of these facades, or by any other `create*Plot` action, is
+revised by appending a call to the program. You do not go back to the `create`
+call or rebuild the chart. Both actions are part of the Full `ggaction` entry;
+`ggaction/basic` does not include them.
+
+```text
+editPlot(options: EditPlotOptions): ChartProgram
+switchMark(options: SwitchMarkOptions): ChartProgram
+```
+
+| Action | Options | Result |
+| --- | --- | --- |
+| `editPlot` | `{ target?, ...options }`: any option of the plot's create action, or a role word | The same kind of plot with those options restated; every option the call does not name stays |
+| `switchMark` | `{ target?, to, ...options }`: `to` names the new kind; other options are passed to that kind | The same data, roles, and guides drawn as another kind |
+
+`target` is the plot's `id`. Omit it when the chart has one plot. `to` is one
+of `bar`, `line`, `area`, `point`, `dot`, `lollipop`, `pie`, `rose`,
+`radialBar`, `histogram`, `density`, `ecdf`, `box`, `violin`, `gradient`,
+`strip`, `beeswarm`, `raincloud`, `regression`, or `heatmap`. The chart title,
+the axes, and the legend are kept. To change a statistic as well as the kind,
+append `editPlot` after `switchMark`.
+
+Role words name what an option does rather than where it is drawn, so the same
+word works whether the plot is vertical or horizontal and whatever kind it is:
+
+| Role word | Restates | Example |
+| --- | --- | --- |
+| `category` | The field whose values lay out the marks | `editPlot({ category: "channel" })` |
+| `value` | The measured field | `editPlot({ value: "profit" })` |
+| `aggregate` or `summary` | How rows are summarized into one mark | `editPlot({ aggregate: "mean" })` |
+| `orientation` | `"vertical"` or `"horizontal"` | `editPlot({ orientation: "horizontal" })` |
+
+A role word the plot's kind does not have is rejected, not ignored. A scatter
+plot draws one mark per row, so `aggregate` is rejected with
+`reason: "no-such-role"`; a histogram or a pie has one orientation, so
+`orientation` is rejected with `reason: "single-orientation"`. A new kind that
+needs a position the plot does not have, such as a category for a histogram
+redrawn as bars, is rejected with `reason: "role-missing"`, and the fields to
+choose from are in `candidates`. See [Errors and Recovery](./errors-and-recovery/#reasons).
+
+The two examples continue from `program`, a bar plot of total sales per region
+made with `createBarPlot({ x: "region", y: { field: "sales", aggregate: "sum" } })`
+over rows that have `region`, `sales`, and `profit`.
+
+Show mean profit instead of total sales:
+
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
+
+```javascript
+const byProfit = program.editPlot({ value: "profit", aggregate: "mean" });
+```
+
+Draw the same totals as a line:
+
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
+
+```javascript
+const asLine = program.switchMark({ to: "line" });
+```
+
+[Editing a Chart](./editing-charts/#revise-or-redraw-any-plot) is the guide
+to these two actions: what each kind keeps, how a session of appended requests
+reads, and how compositions and facets take the same calls.
 
 ## Shared behavior
 
@@ -5691,9 +6004,12 @@ Full actions. [Expressions and parameters](./api/data/expressions-and-normalizat
  plots have no owned appearance legend. Use the lower guide actions to describe
  another layer. Heatmap interval-color legends are currently unsupported.
 - A facade validates its complete option object before changing the program.
-- To revise the result, use the resource action that owns the decision, such as
- `encodeX`, `editScale`, `editPointMark`, or `editLegend`. Aggregate
- `editScatterPlot`-style actions are intentionally not provided.
+- To revise the result, append `editPlot` with the facade options to change, or
+ `switchMark` to redraw the plot as another kind; see
+ [Revise or redraw a plot](./api/basic-charts/#revise-or-redraw-a-plot). A resource action that
+ owns one decision, such as `encodeX`, `editScale`, `editPointMark`, or
+ `editLegend`, changes that decision alone. There is no separate
+ `editScatterPlot`-style action per facade: `editPlot` serves every plot.
 
 Canvas and source data remain separate authoring decisions. Basic chart
 actions never create either one or silently choose among ambiguous resources.
@@ -5815,7 +6131,9 @@ The action carries over the bar's aggregate or reuses a supplied summary.
 Call `switchCategoryMark({ to: "bar" })` on the result to switch back.
 The [working example](https://github.com/ggaction/ggaction/tree/f2cb783be3032051cb2d259862fdc3870525b6ca/examples/switch-category-mark)
 shows how the category order follows a later change of measure.
-This action requires the full program.
+This action requires the full program. For a plot that has guides, or to
+reach any other kind, append `switchMark({ to: "dot" })` instead: it draws one
+point per category from the same aggregate and keeps the axes and title.
 
 Use `{ lower, upper }` on one axis for raw interval bars. The opposite axis
 may be categorical, temporal, or numeric. Bounds remain per-row values: no mean, sum,
@@ -9389,8 +9707,12 @@ valid; failure preserves the earlier program and caller data.
 
 In Full, changing color between categorical and continuous fields updates the
 matching legend family together with the mark, including when a new scale ID is
-provided. Compatible label/title styles and placement are retained. Incompatible
-family-specific legend settings still require removing and recreating that legend.
+provided. Compatible label/title styles and placement are retained. A legend
+that carries settings only its own family has, such as `columns` or `itemGap`
+on a categorical legend or `count` on a gradient, cannot follow the change: the
+encoding call is rejected (`color legend transition cannot discard custom
+family settings`) and the earlier program stays valid. Append `removeLegend()`,
+then the encoding, then `createLegend()` with the settings for the new family.
 
 Basic still has no public `editScale`, focused scale editors, or legend editors.
 Scale-type transitions require Full, or a new scale ID in Basic. Saving a Basic
@@ -11500,13 +11822,20 @@ opacity and stroke-width legends become separate blocks alongside color.
 
 | Action | Shortest call | Inference/defaults | Result |
 | --- | --- | --- | --- |
-| `createTitle` | `createTitle({ text: "Title" })` | Top, plot-left alignment, default styles | Semantic text and concrete title graphics |
-| `editTitle` | `editTitle({ position: "bottom" })` | Preserves omitted text, layout, wrapping, and style | Rematerialized title graphics |
-| `removeTitle` | `removeTitle()` | Existing chart title | Title and subtitle resource removed |
+| `createTitle` | `createTitle({ text: "Title" })` | Top, plot-left alignment, default styles | Semantic text and concrete title graphics; revises the title when the chart has one |
+| `editTitle` | `editTitle({ text: "Title" })` | Preserves omitted text, layout, wrapping, and style; creates the title from `text` when the chart has none | Rematerialized title graphics |
+| `removeTitle` | `removeTitle()` | The chart title, if any | Title and subtitle resource removed; no change when there is none |
+
+A chart has one title with an optional subtitle, on any Canvas edge. The three
+actions can be appended in any order without checking what is there. See
+[Editing a Chart](./editing-charts/) for the same rule on legends, axes,
+and grids.
 
 ## `createTitle(options)`
 
-Creates one chart title and an optional subtitle on any Canvas edge.
+Creates one chart title and an optional subtitle on any Canvas edge. On a chart
+that already has a title, the call revises it: the options you pass replace the
+stored ones, and the subtitle, position, and styles you do not pass stay.
 
 Facet and concat parents support the same four edges. Their inferred Canvas reserves an outer
 lane for the title and subtitle, outside retained axes, headers and shared legends.
@@ -11616,13 +11945,32 @@ guides or resizing the Canvas recalculates the clearance; it does not accumulate
 extra spacing. The plot dimensions stay fixed while insufficient outer margins
 grow to contain the title.
 
-With a fixed outer `width` and `height`, the requested margins must contain the
-title and avoid same-edge guide collisions. Insufficient space is an error;
-increase the margins or change the placement explicitly.
+With a fixed outer `width` and `height`, or with `createCanvas()`, the margins
+are minimums and a title is not refused for space. The plot gives up the room
+the title needs, and the title is placed clear of an axis or legend on the same
+edge. A top or bottom title wider than the plot wraps to the plot width when
+`maxWidth` is not set. When the Canvas still cannot hold the title and a
+readable plot, the Canvas grows by what is missing and returns to the size you
+gave once the title fits again, for example after `removeTitle()` or a shorter
+`editTitle({ text })`. See [Canvas](./api/canvas/#createcanvasoptions).
+
+Only `createCanvas({ layout: "strict" })` keeps the margins exact. There a
+title that does not fit is rejected and the earlier program stays valid. Read
+the cause from `getErrorDetails(error).reason`:
+
+| `reason` | The title |
+| --- | --- |
+| `guide-space` | needs more margin on its edge than the Canvas has |
+| `canvas-overflow` | extends past the Canvas, for example a long line without `maxWidth` |
+| `guide-collision` | overlaps an axis part or a legend on the same edge |
 
 ## `editTitle(options)`
 
-Partially edits the existing title. At least one option is required.
+Edits the chart title. On a chart with no title, `editTitle({ text })` creates
+it with the other options you pass, exactly as `createTitle` does. Without
+`text` there is nothing to create, and the call is rejected with
+`reason: "missing-resource"`. On a titled chart at least one option is
+required.
 
 > **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
@@ -11652,7 +12000,8 @@ graphics, and stored layout settings:
 const untitled = program.removeTitle();
 ```
 
-The action accepts no options and requires an existing title.
+The action accepts no options. On a chart with no title it returns the program
+unchanged, so it can be appended without checking first.
 
 ## Stored result
 
@@ -11665,15 +12014,20 @@ Canvas size and margin changes explicitly rematerialize their positions.
 
 The library supports one title and one optional subtitle. `wrap` and
 `lineHeight` require `maxWidth`; explicit `lineHeight` must cover every visible
-font size. Missing margin space and same-edge guide collisions are errors.
-The collision check includes Cartesian axis components and every legend family,
-including borders and combined categorical/size groups. Creating the title first
-or last follows the same rule. Canvas and scale updates check the final positions
-of dependent guides; rejected changes leave the earlier program unchanged.
+font size.
+
+Missing margin space and same-edge guide collisions are errors only with
+`createCanvas({ layout: "strict" })`; the default layout makes room instead
+(see [Position, alignment, and wrapping](./api/titles/#position-alignment-and-wrapping)).
+The strict collision check includes Cartesian axis components and every legend
+family, including borders and combined categorical/size groups. Creating the
+title first or last follows the same rule. Canvas and scale updates check the
+final positions of dependent guides; rejected changes leave the earlier program
+unchanged.
 
 ## Shift a title along its edge
 
-Use `alongOffset` in `createTitle` or `editTitle` to move the complete title/subtitle block along its selected edge. The signed finite logical-pixel value defaults to zero: positive moves top/bottom titles right and left/right titles down. It is independent of the existing outward `offset`. On facet parents, the horizontal shift uses the translated child-plot union and remains through facet layout, guide, and scale edits. Facet title and subtitle text must fit the composed Canvas. The shift remains through Canvas edits, and all occupied-bounds and guide-collision checks still apply. Set it to zero to restore the normal alignment anchor.
+Use `alongOffset` in `createTitle` or `editTitle` to move the complete title/subtitle block along its selected edge. The signed finite logical-pixel value defaults to zero: positive moves top/bottom titles right and left/right titles down. It is independent of the existing outward `offset`. On facet parents, the horizontal shift uses the translated child-plot union and remains through facet layout, guide, and scale edits. On a unit chart with the default layout, a shift that moves the title past the Canvas edge grows the Canvas. On a facet or concat parent, a title wider than the composition wraps to it, but a shift that places text outside the composed Canvas is rejected. The shift remains through Canvas edits. With `layout: "strict"`, all occupied-bounds and guide-collision checks still apply. Set it to zero to restore the normal alignment anchor.
 
 ## Related
 
@@ -15524,6 +15878,11 @@ the deterministic slot name `view-1`, `view-2`, and so on. Use
 ## Automatic and explicit child sizes
 
 The parent Canvas size is inferred from child dimensions, gap, and padding.
+`editCanvas({ width, height })` on the composition asks for the composed size
+instead: the room the composition adds stays and the views share the rest in
+the proportions they have (a facet shares it among its columns and rows). When
+the views cannot be drawn in that size the composition is the nearest size
+that draws them.
 For `hconcat`, children whose height was omitted in `createCanvas` expand to the
 largest child height. For `vconcat`, children whose width was omitted expand to
 the largest child width. A unit child rematerializes against that resolved size.
@@ -15616,13 +15975,19 @@ from retained concat children. Layout edits and replacement rematerialize from
 the retained child programs. Facet source, scale, and guide edits rederive stable-ID children
 from the parent-retained unit state before replacing the parent snapshot.
 Ordinary data, mark, encoding, scale, and guide
-actions apply only to unit programs and reject a composition parent. Facet
-titles, facet-header edits and existing shared-legend editors/removal are explicit parent-owned exceptions. Edit a
-child first, then replace its slot when a concat dashboard needs a changed
-chart.
+actions edit unit programs. Called on a facet they edit its unit; called on an
+`hconcat` or `vconcat` with no view named they are said to each view and land
+on every view that accepts them, so `dashboard.encodeColor({ target: "bars",
+field: "country" })` edits the view that holds `bars` and
+`dashboard.removeGrid()` edits every view. When no view accepts the call it is
+rejected with the views' reasons. Facet
+titles, facet-header edits and existing shared-legend editors/removal are explicit parent-owned exceptions.
+The trace records the call with the views it landed on, so a replay does not
+infer them again. See
+[Compositions of charts](./editing-charts/#compositions-of-charts).
 
 Full programs also accept [explicit child targets](./api/composition/editing/#target-one-view-one-mark-or-several-marks)
-for ordinary actions. The [resource comparison recipe](./recipes/composition/#pair-a-resource-view-with-an-analytical-chart)
+for ordinary actions, to edit one view only. The [resource comparison recipe](./recipes/composition/#pair-a-resource-view-with-an-analytical-chart)
 uses them to edit an analytical sibling's fields, scales and guides, then revise
 both child sources in one atomic action while retaining their separate identities.
 
@@ -15657,7 +16022,8 @@ strokes, shared legends and a common trailing footer across ragged rows.
 
 Resize the retained unit with `editCanvas({ target: { childPath: ["panels"],
 facetSource: true }, width: 420 })`; the complete child and every ancestor
-snapshot refreshes. A composition root is not a unit Canvas resize target.
+snapshot refreshes. `editCanvas({ width, height })` on the composition itself
+sizes the whole composition and shares that size among its views.
 Unknown measurements and unsatisfied layout fail atomically. See the
 [nested panel tutorial](./tutorials/nested-responsive/) for the complete flow.
 
@@ -18770,8 +19136,11 @@ Explicit extents, quantile samples, and threshold boundaries have different
 meanings. Supply a new `domain` when changing between those meanings; `"auto"`
 can explicitly request inference where that type supports it. Sequential and
 quantize share an extent, so a valid existing extent can be retained. Invalid
-shared consumers or a legend that cannot fit reject the complete edit without
-changing the earlier program. Aggregate bars keep their final aggregate grain;
+shared consumers reject the complete edit without changing the earlier program.
+The interval legend that replaces a gradient takes the room it needs: the plot
+gives up space and the Canvas grows when that is not enough. Only with
+`createCanvas({ layout: "strict" })` does a legend that cannot fit reject the
+edit. Aggregate bars keep their final aggregate grain;
 Rect keeps observed cells; temporal color cannot become discretized color
 without an explicit quantitative encoding. No nominal-to-numeric coercion occurs.
 
@@ -19033,15 +19402,29 @@ Parallel encodings and guides cannot attach to a Geo coordinate.
 | Action | Shortest call | Inference/defaults | Result |
 | --- | --- | --- | --- |
 | `createAxes` | `createAxes()` | Stored coordinate family, position scales, titles | Complete x/y, theta/radius, or Parallel dimension axes |
-| `editXAxis` | `editXAxis({ ticks: false })` | Existing x-axis components | Selected components edited or removed |
+| `editXAxis` | `editXAxis({ ticks: false })` | X-axis components; a component given as an object is created when it is missing | Selected components edited, created, or removed |
 | `editYAxis` | `editYAxis({ position: "right" })` | Existing y-axis components | Retained components moved together |
-| `removeXAxis` / `removeYAxis` | `removeXAxis()` | Existing complete axis | Semantic, graphic, and stored axis state removed |
+| `removeXAxis` / `removeYAxis` | `removeXAxis()` | The complete axis, if any | Semantic, graphic, and stored axis state removed; no change when there is none |
 
-Cartesian axis lines, ticks, labels and titles must not overlap a chart title or
-legend on the same edge. This applies to creation, focused and whole-axis edits,
-and Canvas or scale updates, regardless of authoring order. Increase the margin
-or change offsets when space is insufficient; a failed action preserves the
-earlier program.
+An axis is made of a line, ticks, labels, and a title, and each part exists at
+most once per axis. Its actions can therefore be appended without checking what
+is there: an `edit*` action creates a missing part from the options it is
+given, a `create*` action revises a part that exists, and a `remove*` action
+changes nothing when the part is missing. See
+[Editing a Chart](./editing-charts/).
+
+Axis lines, ticks, labels, and titles do not need margin prepared for them. On
+a Canvas made with `createCanvas()` or `createCanvas({ width, height })`, the
+margins are minimums: the plot gives up the room an axis needs, an axis is
+placed clear of a chart title or legend on the same edge, crowded labels wrap,
+turn, and then thin, and the Canvas grows when that is still not enough. This
+holds for creation, focused and whole-axis edits, and Canvas or scale updates,
+in any authoring order. Only `createCanvas({ layout: "strict" })` keeps exact
+margins and rejects the action instead, with `reason: "canvas-overflow"` when
+axis text does not fit the margin, `"guide-collision"` when two guides overlap
+on one edge, and `"label-overlap"` when labels overlap each other. A rejected
+action preserves the earlier program. Polar axes are the exception: see
+[Polar component creation](./api/axes/#polar-component-creation).
 
 Automatic axis titles use the source field or aggregate. Statistical reference
 lines and bands reuse that title; their internal output columns do not introduce
@@ -19079,11 +19462,14 @@ The stored offset retains this intent. Label text, fonts, scales, data, Canvas,
 theme and text metrics can change the resulting distance without replacing it
 with a fixed number. Empty display labels do not contribute; at least one
 nonempty label on the same side is required. Remove the title together with its
-last labels, or switch its offset to a number. The existing collision and Canvas
-checks still apply, including when `overlap: "allow"` is set.
+last labels, or switch its offset to a number.
 With `createCanvas({ plot: { width, height } })`, automatic guide margins also
 fit relative titles: the requested font, gap, and plot dimensions stay exact.
-A fixed outer Canvas still rejects a title that exceeds its authored margins.
+On a fixed outer Canvas the `margin: 90` above is optional. The plot gives up
+the room the title needs, and a gap too large for the Canvas grows the Canvas.
+With `layout: "strict"`, a relative title that exceeds the authored margin is
+rejected with `reason: "canvas-overflow"`, including when `overlap: "allow"`
+is set.
 
 Numeric offsets keep their signed distance from the axis frame; omitted offsets
 keep their existing automatic defaults. An omitted edit preserves either mode.
@@ -19095,9 +19481,11 @@ title option, an axis frame offset, or a label offset.
 Rotated Cartesian labels stay outside their selected plot edge in both fixed-size
 and automatic-plot Canvases. `offset` measures the gap to the complete rotated
 text bounds. Vertical X-axis labels are centered over their ticks; slanted labels
-use an end anchor inferred from their rotation and axis side. Reserve enough
-margin for the full label length and the axis title. Rotation does not enlarge a
-fixed Canvas or change its margins.
+use an end anchor inferred from their rotation and axis side. You do not need
+to reserve margin for the label length: the plot gives up the room, and when the
+labels and the axis title still do not fit, the Canvas grows. With
+`layout: "strict"` the margins stay exact and labels that exceed them are
+rejected with `reason: "canvas-overflow"`.
 
 ## Choose nearest-step linear ticks
 
@@ -19195,12 +19583,21 @@ const ruler = chart().createCanvas({ margin: 80 })
 The title defaults to the scale ID. Set `title: false` to omit it or use
 `title: { text: "Amount" }`. Both resource IDs are required for standalone
 creation; an automatic domain needs data consumers. Scale edits, Canvas resize,
-coordinate frame aspect changes, and serialization preserve the binding.
+coordinate frame aspect changes, and serialization preserve the binding. The
+`margin: 80` is a choice of whitespace: the same axis is created on
+`createCanvas()`.
 
 ## Polar component creation
 
 Create a missing Polar axis component without rebuilding the other components.
 These actions are available from `ggaction`.
+
+Polar axis text is drawn around the plot circle and is not fitted by the
+default Cartesian layout. A theta axis whose labels do not fit between the
+circle and the Canvas edge is rejected (`Theta axis labels require sufficient
+non-overlapping Canvas space.`), so the example below keeps `margin: 80` on its
+480 by 480 Canvas. Enlarge the Canvas or the margin with
+`editCanvas({ width, height, margin })` and append the axis call again.
 
 | Component | Theta action | Radial action |
 | --- | --- | --- |
@@ -19235,9 +19632,11 @@ const program = chart()
 
 All eight actions accept optional `scale` and `coordinate` IDs. Existing axis
 bindings take precedence over inference; otherwise exactly one compatible Polar
-encoding must identify the resources. Use the matching focused editor to change
-an existing component. Duplicate creation fails. After `removeThetaAxis()` or
-`removeRadialAxis()`, the same create actions can rebuild selected components.
+encoding must identify the resources. A create action on a component that
+exists revises it with the options given and changes nothing when they say
+nothing new; the matching focused editor creates a component that is missing.
+After `removeThetaAxis()` or `removeRadialAxis()`, either action rebuilds
+selected components.
 
 Tick and label creation accepts either `count` or exact data-space `values`.
 Other style options match the corresponding focused editor below. Radial
@@ -19258,9 +19657,11 @@ At least one component must remain enabled. To disable an entire axis, use
 the outer `createAxes({ x: false, ... })` selection.
 
 The corresponding complete editors accept `false` for `line`, `ticks`,
-`labels`, `ticksAndLabels`, and `title` to remove existing components.
-An object edits an existing component; an omitted option preserves it.
-Restore a missing component with its focused create action.
+`labels`, `ticksAndLabels`, and `title` to remove existing components; `false`
+for a component that is already absent changes nothing. An object edits an
+existing component and creates a missing one from the same options; an omitted
+option preserves it. A focused editor such as `editXAxisTitle({ text })` or a
+focused create action restores a missing component the same way.
 
 `ticksAndLabels: false` removes both existing components. If only one remains,
 remove it with `ticks: false` or `labels: false`. Do not combine the group with
@@ -19283,8 +19684,8 @@ display mapping, formatting, wrapping, Polar/Parallel decisions, and examples.
 
 ## Editing a complete axis
 
-Use `editXAxis()` or `editYAxis()` when several components of one existing
-axis should change together:
+Use `editXAxis()` or `editYAxis()` when several components of one axis should
+change together:
 
 > **Fragment.** Not a complete program: it continues the setup described in this section.
 
@@ -19302,19 +19703,22 @@ program
   .editYAxis({ position: "right" });
 ```
 
-The complete edit facade does not create an axis or change its scale and
-coordinate binding. Each component accepts its existing edit object or `false`;
+The complete edit facade does not change the axis's scale and coordinate
+binding. Each component accepts its edit object or `false`. An object edits the
+component, or creates it when the axis does not have it: on a chart made with
+`guides: false`, `editXAxis({ title: { text: "Year" } })` adds the x-axis title.
 `false` removes that component's stored materialization config and concrete
 graphic together; title removal also clears its semantic text. `ticksAndLabels:
 false` removes both components and cannot be combined with standalone `ticks`
 or `labels`. Omitted components remain unchanged unless `position` is present,
-which moves every retained component on that axis.
+which moves every retained component on that axis. `position` alone needs at
+least one component to move and is rejected on an axis that has none.
 
 Removing the last component also clears the empty complete-axis semantic and
-stored config. Recreate one component with its ordinary `create*AxisLine`,
-`create*AxisTicksAndLabels`, or `create*AxisTitle` action, or recreate the full
-axis with `createXAxis()`/`createYAxis()`. Later Canvas and scale edits do not
-restore removed components.
+stored config. Bring one component back with its editor or its
+`create*AxisLine`, `create*AxisTicksAndLabels`, or `create*AxisTitle` action,
+or the full axis with `createXAxis()`/`createYAxis()`. Later Canvas and scale
+edits do not restore removed components.
 
 Use `editThetaAxis()` for grouped theta component edits. Use
 `editRadialAxis({ angle: 180 })` to move the radial line, ticks, labels, and
@@ -19337,8 +19741,9 @@ const withoutXAxis = program.removeXAxis();
 const selected = program.removeYAxis({ scale: "y", coordinate: "main" });
 ```
 
-Optional selectors must match the existing resource. A missing or mismatched
-axis throws before anything changes.
+Without selectors, removing an axis the chart does not have returns the program
+unchanged. Optional selectors must match an existing resource: a `scale` or
+`coordinate` that no axis uses throws before anything changes.
 
 | Option | Meaning |
 | --- | --- |
@@ -19368,7 +19773,7 @@ program.editAxes({
 });
 ```
 
-`editAxes` groups existing channel editors in one atomic call. Omitted axes are preserved; it never creates an absent axis. See the [action reference](./reference/actions/guides/#editaxes) for the complete signature.
+`editAxes` groups the channel editors in one atomic call. Omitted axes are preserved. Like those editors, a component given as an object is created when its axis does not have it. See the [action reference](./reference/actions/guides/#editaxes) for the complete signature.
 
 ## Errors and limitations
 
@@ -19935,8 +20340,9 @@ composite point, and size blocks use vertical flow and preserve symbol-to-label
 and resolved-domain order. Both sides use vertical direction and a top title. `columns` is a positive
 integer and defaults to one on the sides. Items fill each column from top to
 bottom in domain order before starting the next column. Each column reserves
-its measured symbol and label width; `itemGap` separates columns. Provide
-enough side margin for the complete grid. Moving a horizontal grid to either
+its measured symbol and label width; `itemGap` separates columns. The plot
+gives up the side room the complete grid needs, so the `right: 300` margin in
+the example below is optional. Moving a horizontal grid to either
 side preserves its column count; use `titlePosition: "top"` when needed.
 Incompatible direction or title options produce an error.
 
@@ -19969,15 +20375,20 @@ the title at height minus 52. It supports alignment, item gap, symbols, styles,
 and borders; columns, vertical direction, a left title, or a custom plot offset
 require `layout: "edge"`. Layout mode is preserved by edits and replay.
 Large text or symbols that overlap the fixed title row, cross the plot, or
-exceed the Canvas produce an error; the fixed anchors do not move.
+exceed the Canvas produce an error; the fixed anchors do not move. This mode is
+the one legend layout that still needs its room prepared: on a Canvas with the
+default 60-pixel bottom margin it is rejected (`Legacy bottom legend requires
+more bottom-margin space.`), so give the Canvas a larger bottom margin first or
+use the default `layout: "edge"`.
 
 Top and bottom legends use a general item grid. `columns` caps the column count;
 `direction: "horizontal"` fills rows first and `"vertical"` fills columns
 first. For a single edge legend, `align` positions the actual outer bounds of
 the complete title, items and border against the plot left edge, center or right
 edge. Strokes and label extents count toward these bounds. `offset` measures
-the gap from the plot to the nearest outer legend edge. The final block must
-fit the requested Canvas. The title appears above the grid by default, or beside it with
+the gap from the plot to the nearest outer legend edge. A block wider than the
+plot wraps into more rows, and the Canvas grows when it still needs more room;
+with `layout: "strict"` the final block must fit the requested Canvas. The title appears above the grid by default, or beside it with
 `titlePosition: "left"`.
 
 Each item reserves the actual extent of every symbol layer, including strokes
@@ -20228,8 +20639,14 @@ type as the plotted consumer: an opacity legend uses point samples even for a Li
 
 The [canonical compatibility tables](./api/legends/) list exact consumers; the
 [legend editor](./api/legends/editing/) owns combining and selecting blocks. Equal visible
-labels do not make independent channels a valid categorical composite. For all
-families, requested margins must contain labels, symbols, titles, and borders.
+labels do not make independent channels a valid categorical composite.
+
+No family needs margin prepared for it. On the default layout the margins are
+minimums: the plot gives up the room that labels, symbols, titles, and borders
+need, and the Canvas grows when the plot cannot give enough. Only
+`createCanvas({ layout: "strict" })` requires the authored margins to contain
+the legend and rejects it otherwise with `reason: "canvas-overflow"`, or
+`"guide-collision"` when it overlaps another guide on the same edge.
 
 Corner gradients and sampled-opacity blocks use vertical content. A corner
 anchors the complete occupied group inside the plot, including borders and
@@ -20311,8 +20728,9 @@ least 12 pixels before the first item.
 Top/bottom legends with a top title use equal center spacing of at least 56
 pixels and twice `itemGap`, enlarged when needed to keep `itemGap` between
 neighbouring sample or label bounds. Inline legends keep `itemGap` between
-complete sample-label pairs. Large fonts and strokes require sufficient Canvas
-space; overflow is an error.
+complete sample-label pairs. Large fonts and strokes take the room they need:
+the plot shrinks first and the Canvas grows after that. Overflow is an error
+only with `layout: "strict"`.
 
 Sampled and interval families also accept opt-in `rowPadding` for per-row
 occupied edge gaps, independently of `titlePadding` for the title-to-body gap.
@@ -20337,8 +20755,10 @@ Side-positioned opacity legends require `titlePosition: "top"`.
 For a single top or bottom legend, `align` uses the complete visible outer
 bounds, including endpoint labels, symbol strokes and any border. `offset` is
 the gap between the plot and the nearest outer legend edge. This rule also
-applies to interval, size and stroke-width legends. Both forms require enough
-requested Canvas margin and never resize the Canvas.
+applies to interval, size and stroke-width legends. Neither form needs margin
+reserved for it: a large `offset` or a long ramp takes room from the plot and
+then grows the Canvas, except with `layout: "strict"`, where both must fit the
+authored margin.
 Side gradient and opacity legends accept only `align: "center"`. When moving
 a non-centered horizontal legend to a side, set `align: "center"` in the same
 edit. Title styles accept color and typography; `offset` belongs to `labels`.
@@ -20355,7 +20775,8 @@ including `editLegendLayout`; `"left"` is unsupported. A bottom title clears the
 complete strip, tick and label bounds by 12 pixels. Its default anchor is the
 strip center for a horizontal ramp and the strip left for a vertical ramp;
 `titleStyle.align` still applies. Explicit line breaks and blank lines are retained.
-Hidden titles occupy no space. All visible content must fit the requested Canvas.
+Hidden titles occupy no space. Visible content that needs more room than the
+requested Canvas has grows the Canvas; with `layout: "strict"` it must fit.
 
 Gradient orientation intent remains inactive while color uses `representation:
 "symbols"`; symbol direction is separate. Returning to a gradient restores its
@@ -20511,7 +20932,8 @@ are editable through `editLegend` and `editLegendLayout`. Symbol size, label
 style, spacing and borders remain editable. Swatch layout includes its full
 stroke width in both dimensions. The default `labels.offset: 8` is the gap
 after the painted swatch edge. Large samples and text expand rows and keep
-12 pixels below a visible top title; insufficient Canvas space is an error.
+12 pixels below a visible top title; the Canvas grows when the rows need more
+room, and insufficient space is an error only with `layout: "strict"`.
 
 > **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
@@ -20525,13 +20947,15 @@ program.createLegend({
 ~~~
 
 Use `createLegend({ title: false })` to hide an inferred title from creation,
-including in nested `guides.legend` options. The title is excluded before layout
-validation, so a long unused field name does not require extra margin.
+including in nested `guides.legend` options. The title is excluded before
+layout, so a long unused field name takes no room.
 
 Hidden titles do not contribute to occupied bounds or borders. For horizontal
 inline opacity legends, hiding the title also removes its width and gap.
-The stored title remains available for later restoration; restoring a title
-that does not fit the Canvas fails without changing the earlier program.
+The stored title remains available for later restoration with
+`editLegend({ title: "auto" })`. A restored title that needs more room than the
+Canvas has grows the Canvas; with `layout: "strict"` the restoration is
+rejected without changing the earlier program.
 
 ## Related
 
@@ -20688,7 +21112,11 @@ legend on a facet, row-column facet grid or field-repeat parent. Targets name so
 marks, and channel selectors keep their normal meaning. Declare a missing parent with
 `editFacetGuides({ legend: { position: "top-left" } })`; the complete placement and
 lifecycle contract is in [Facets and Field Repetition](./api/composition/facets/#declare-a-legend-for-the-complete-facet).
-Concat parents do not support these operations.
+A concat parent has no legend of its own. A legend call appended to `hconcat` or
+`vconcat` with no view named is applied to every child view that accepts it:
+`editLegend({ position: "bottom" })` moves the legend in each child and
+`removeLegend()` removes it from each. See
+[Compositions of charts](./editing-charts/#compositions-of-charts).
 
 ## Keep explicit title lines
 
@@ -20716,13 +21144,17 @@ all legend blocks owned by one target, such as color, size, and opacity:
 For example, after a target's legends exist, call
 `program.editLegendLayout({ position: "bottom-right", blockLayout: "row" })`
 to move the complete group inside that plot corner. A top or bottom row may be
-wider than the plot if it fits the declared Canvas. It retains every sample,
-font, symbol and block's own item direction. An in-plot group must fit entirely
-inside its plot inset. Insufficient space produces an error; no content is
-hidden, shrunk, wrapped into an unrequested row or moved to another edge.
+wider than the plot; on the default layout the Canvas grows to hold a
+`blockLayout: "row"` group that is wider than the Canvas. It retains every
+sample, font, symbol and block's own item direction. An in-plot group is an
+explicit placement, so it must fit entirely inside its plot inset. That is
+still an error on the default layout (`In-plot legend group does not fit the
+plot inset.`): no content is hidden, shrunk, wrapped into an unrequested row or
+moved to another edge, and the Canvas is not grown for it.
 An explicitly positioned group also keeps this rule when the Canvas uses inner
-plot sizing. Allocate more space with a separate `editCanvas` call before
-retrying; a failed group edit leaves both the placement and Canvas unchanged.
+plot sizing. Append `editCanvas({ width, height })` and then the group edit
+again, or choose an edge position; a failed group edit leaves both the
+placement and Canvas unchanged.
 
 The new fields opt into whole-target grouping. Omit `target` only when one
 eligible target is inferable. An established group supplies placement to later
@@ -20738,7 +21170,9 @@ and external row gap is 40.
 For a free anchor, use `program.editLegendLayout({ at: { x: 120, y: 40 } })`.
 The anchor measures the complete visible group, including borders and strokes,
 from the plot rectangle's origin. Negative finite coordinates are allowed when
-the group still fits the Canvas. Do not combine `at` with `position`, `align`,
+the group still fits the Canvas. An anchor that puts the group outside the
+Canvas is rejected with `reason: "canvas-overflow"` on every layout, because
+the position is yours. Do not combine `at` with `position`, `align`,
 or `offset` in the same call. A later explicit `position` clears the free
 anchor; an `at` edit replaces the edge anchor. Previously stored default
 alignment and offset do not conflict with a new free anchor. New free groups
@@ -20747,13 +21181,17 @@ Canvas, styles and content changes recompute the same requested placement.
 
 ## Updates and trace
 
-Legend creation and editing check the final occupied bounds against chart titles,
-Cartesian axis components and independent legend groups on the same edge.
-The check includes borders, strokes and rotated text. A categorical legend with
-its size companion counts as one group. Overlap is an error in either authoring
-order; provide more margin space or different offsets. Canvas and scale updates
-apply the same check after dependent guides have moved. A failed action leaves
-the earlier program unchanged.
+Legend creation and editing measure the final occupied bounds against chart
+titles, Cartesian axis components and independent legend groups on the same
+edge. The measurement includes borders, strokes and rotated text. A categorical
+legend with its size companion counts as one group. On the default layout an
+edge legend that would overlap another guide is placed clear of it, in either
+authoring order, and the plot gives up the room; you do not provide margin for
+it. With `createCanvas({ layout: "strict" })` the overlap is an error with
+`reason: "guide-collision"`, and a legend beyond the authored margin is an
+error with `reason: "canvas-overflow"`. Canvas and scale updates apply the same
+rule after dependent guides have moved. A failed action leaves the earlier
+program unchanged.
 
 When you omit an external legend's `offset`, its existing family gap follows
 any axis on the same edge. This applies to all four edges, including named
@@ -20770,9 +21208,17 @@ plot after content, border, style or Canvas changes. Its `offset` includes the
 border stroke, so adding a border preserves the requested plot-to-legend gap.
 Explicit `legacy-bottom` retains its fixed Canvas anchors.
 
-`editLegend()` updates one existing stable legend. Omit `target` when exactly
+`editLegend()` updates one stable legend. Omit `target` when exactly
 one legend target exists; otherwise pass its mark ID. It accepts content, layout and appearance changes supported by the resulting
 legend kind. Mark encodings and scales stay unchanged.
+
+When the mark has no legend, `editLegend` creates it from the same options, so
+`editLegend({ position: "bottom" })` works after `removeLegend()` and on a plot
+made with `guides: { legend: false }`. A mark with no field encoding that a
+legend could explain is rejected with `reason: "missing-resource"`; add the
+encoding first, for example `encodeColor({ field })`. `createLegend()` on a mark
+that already has its legend returns the chart unchanged, and
+`createLegend({ position })` revises that legend.
 
 > **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup. It refers to `target: "points"`.
 
@@ -20795,7 +21241,7 @@ position also requires `layout: "edge"` in that edit. A string title becomes exp
 inference, and `title: false` hides the concrete title without discarding the
 stored semantic title. A hidden categorical title contributes no height or inline
 gap to the grid or border. Changing its stored text style leaves the visible
-legend unchanged; restoration checks that the visible title fits. Legacy-bottom
+legend unchanged; a restored title takes the room it needs. Legacy-bottom
 sample positions stay fixed, with a border around the visible items. Gradient and opacity legends accept only their
 kind-compatible options. Both require center alignment at the left or right
 side. Gradient title placement accepts `titlePosition: "top" | "bottom"` through
@@ -20812,8 +21258,8 @@ must be made compatible in the same edit. A horizontal opacity legend can switch
 inline mode selects its 8-pixel symbol-label and 20-pixel sample defaults.
 Editing an opacity sample radius, stroke width or text size recomputes item
 spacing from its visible bounds. `labels.offset` remains the gap outside the
-circle stroke. Hidden titles use no space; restoring a title checks the newly
-occupied bounds before returning a program.
+circle stroke. Hidden titles use no space; restoring a title lays out the newly
+occupied bounds again and grows the Canvas when they need more room.
 
 Standalone size legends support `title`, `count`, `labels`, `titleStyle`, border,
 and edge/corner layout through the same editing actions. On a Full program
@@ -20879,7 +21325,7 @@ The default offset is 30 and vertical item gap is 18. Side title and
 first sample centers are 20 and 52 pixels below the plot top. Thick side samples and large labels
 move down as needed to keep a 12-pixel gap below the title. Horizontal grids
 measure the thickest sample when allocating rows. Hidden titles do not occupy
-space; visible content and borders must fit the Canvas.
+space; with `layout: "strict"`, visible content and borders must fit the Canvas.
 
 For a line or rule with an existing stroke-width legend (fragment):
 
@@ -21073,7 +21519,9 @@ content spacing takes precedence over the corresponding old gap while active.
 When combining blocks with conflicting spacing policies, choose the resulting
 policy explicitly in the same whole edit. A split that would leave row padding
 on a gradient requires an explicit `rowPadding: "auto"` reset. No layout edit
-enlarges the Canvas or drops items to make content fit.
+drops items to make content fit. On the default layout an edit that needs more
+room than the Canvas has grows the Canvas; with `layout: "strict"` it is
+rejected.
 
 Legend label and title weights follow the shared
 [Canvas font-weight policy](./api/marks/text/#font-weights).
@@ -21090,7 +21538,10 @@ const withoutLegend = program.removeLegend({ target: "points" });
 ```
 
 `target` may be omitted when exactly one legend owner exists. Independent
-legend owners require an explicit target.
+legend owners require an explicit target. When the mark has no legend,
+`removeLegend()` returns the chart unchanged. A removed legend is not made
+again by a later field encoding; bring it back with `createLegend()` or
+`editLegend(...)`.
 
 Pass `channels` to remove only the selected content:
 
@@ -21676,8 +22127,9 @@ represents all targets.
 # Responsive Charts
 
 A ggaction `ChartProgram` has concrete logical Canvas dimensions. Responsive
-behavior belongs to the host: measure a container, rebuild the immutable
-program with the new width and height, then render again. CSS-only stretching
+behavior belongs to the host: measure a container, append
+`editCanvas({ width, height })` to the program, then render the program it
+returns. The chart is not rebuilt from its rows. CSS-only stretching
 changes displayed pixels without recomputing scales, marks, guides, wrapping,
 or collision layout and is therefore not chart layout.
 
@@ -21727,7 +22179,17 @@ draw();
 
 `editCanvas` returns a new program and rematerializes connected chart
 resources. The unchanged `base` remains available, so repeated resize events
-do not accumulate revisions or mutate caller-owned rows.
+do not accumulate revisions or mutate caller-owned rows. The explicit `margin`
+is a minimum, not a requirement: the layout gives guides the room they need at
+every size.
+
+When the measured size is too small for the guides and a readable plot, the
+call is not rejected. Crowded axis labels wrap, turn, and thin, and after that
+the Canvas grows past the size you asked for. The size you asked for is then
+kept in `program.materializationConfigs.canvas.requestedSize`, and the drawn
+size is `program.graphicSpec.objects.canvas.properties`. A later
+`editCanvas` with a size that fits returns to exactly that size. To receive an
+error instead of a larger Canvas, create it with `layout: "strict"`.
 
 ## Size and density are separate
 
@@ -21743,8 +22205,8 @@ the CSS box looks reasonable.
 
 SVG retains logical dimensions and a matching `viewBox`. Make the embedded SVG
 responsive with host CSS only when preserving its aspect ratio is intended;
-rebuild the program when labels, margins, or mark layout must adapt to a new
-logical width.
+append `editCanvas({ width, height })` when labels, margins, or mark layout must
+adapt to a new logical width.
 
 ## Resize policy
 
@@ -21753,8 +22215,10 @@ logical width.
  content. Do not leave it implicit.
 - Coalesce duplicate measurements. Add animation-frame throttling only if
  profiling shows resize bursts are expensive.
-- Rebuild from a stable base program or from source rows. Do not append edits
- indefinitely to model a live viewport.
+- Derive each size from a stable base program, as `base.editCanvas(...)` does
+ above. Appending every resize to the previous result draws the same chart,
+ but each append adds one action to the program's trace, so a live viewport
+ would lengthen it without limit.
 - Disconnect observers and discard stale async results when the host view is
  removed.
 
@@ -21914,8 +22378,9 @@ and retry from the unchanged program.
 # Data Updates and Live Refresh
 
 Source dataset values are immutable after creation. `createData` copies and freezes
-caller-owned rows. Use `reviseData` to add a fresh source snapshot and update its
-dependent chart, or rebuild a program from application-owned rows.
+caller-owned rows. To change what a chart shows, append
+`reviseData({ values })`: it adds a fresh source snapshot and updates the chart
+that reads it. The chart does not have to be rebuilt from its first call.
 
 ## Choose an update path
 
@@ -21926,7 +22391,9 @@ dependent chart, or rebuild a program from application-owned rows.
 | Large compatible row refresh | `reviseDataInSlices(program, options, { sliceMs?, signal? })` | Same as `reviseData`; await the promise |
 | Scalar input change | `editParameter({ target, value })`, or a prepared parameter request for URL sources | Existing parameter |
 | Attached live chart | `setData(rows)` from [`ggaction/live`](./api/live/) | Runs `reviseData` and animates the change |
-| Field names, types, or chart topology change | Rebuild from application-owned rows | Update affected encodings and transform definitions together |
+| New rows carry another field to show | `reviseData({ values })`, then `editPlot({ value: field })` or an `encode*` call | The rows still have every field the chart reads |
+| Field names change | `createData({ id, values })`, then `editPlot({ data: id, category, value })` naming the new fields | A new dataset `id`; `reviseData` rejects rows that lack a field the chart reads |
+| The chart should be another kind | `switchMark({ to })` | A plot made by a `create*Plot` action; see [Editing a Chart](./editing-charts/#revise-or-redraw-any-plot) |
 | Transform parameters change | The owning `edit*Data` action | Existing logical transform ID and valid options |
 | One mark should use independent data | `createData` then the mark's data editor | Explicit target and a compatible replacement schema |
 
@@ -22066,8 +22533,12 @@ const revised = await reviseDataInSlices(program, {
 
 Retained-source facets, facet grids, and repeats rederive their cells using the
 existing recipe, including its selected values and fields. They do not add new
-facet categories automatically. For concat, revise an explicit child and pass it
-to `replaceCompositionChild({ target, program })`.
+facet categories automatically. On a concat parent, `reviseData({ values })`
+with no view named revises every child view that accepts the rows, as other
+appended calls do (see
+[Compositions of charts](./editing-charts/#compositions-of-charts)). To put a
+separately built program in a child's place, pass it to
+`replaceCompositionChild({ target, program })`.
 
 An unused source dataset can be removed with
 [`removeData`](./api/data/revisions-and-removal/#removedata-id); removing the resource does
@@ -22075,9 +22546,16 @@ not mutate its values in an earlier snapshot.
 
 ## Rebuild from source rows
 
+No row update requires a rebuild: `reviseData({ values })` and the calls in the
+table above are appended to the program you have. Building the whole chart in
+one function is still a reasonable host pattern when that function is the only
+place the chart is defined, for example when every refresh also passes a new
+logical width.
+
 In this integration example, `loadSales()` and the 2D `context` are supplied
 by the host application; `chart`, `render`, and the immutable program are the
-ggaction boundary.
+ggaction boundary. The explicit `margin` is optional; the default layout makes
+room for the legend without it.
 
 ```javascript
 import { chart, render } from "ggaction";
@@ -22127,8 +22605,11 @@ labels, selections, and highlights before returning the revised program.
 Composite charts keep their source changes in the corresponding aggregate edit
 action so all owned layers change together.
 
-Use `reviseData` when new rows retain compatible field meanings. Rebuild when the
-new schema or intended chart structure requires a different authoring flow.
+Use `reviseData` when the new rows still have the fields the chart reads. When
+they do not, `reviseData` is rejected and the earlier program stays valid: add
+the rows with `createData({ id, values })` and append
+`editPlot({ data: id, ... })` with the new field names. When the chart itself
+should change, append `editPlot` or `switchMark`.
 
 ## Async update policy
 
@@ -22145,15 +22626,15 @@ new schema or intended chart structure requires a different authoring flow.
 - Only `reviseDataInSlices` and `loadProgramInSlices` yield during work.
  `applyDataUpdate`, parameter and derived-data edits, and `ggaction/live`
  `setData`/`load` run synchronously.
-- Rebuild once for a batch. Do not call `createData` once per row or grow a
- trace as an event log.
+- Revise once for a batch, with one `reviseData({ values })` that carries all
+ rows. Do not call `createData` once per row or grow a trace as an event log.
 - Keep the current logical size in host state so data refresh and responsive
  layout use the same build function.
 
 ## Derived data
 
 Derived datasets record one normalized transform and source provenance.
-Higher-level materializers create concrete derived values. For compatible source updates, `reviseData` replays dependent transforms and rematerializes consumers in a new snapshot. Rebuild explicitly when changing the schema or topology beyond its contract. Use a focused transform editor to change its configuration, or `bindMarkData` to attach an independent dataset. Earlier snapshots remain immutable.
+Higher-level materializers create concrete derived values. For compatible source updates, `reviseData` replays dependent transforms and rematerializes consumers in a new snapshot. Rows that lack a field a transform or encoding reads are rejected; add them as a new dataset and point the plot at it with `editPlot({ data, ... })`. Use a focused transform editor to change its configuration, or `bindMarkData` to attach an independent dataset. Earlier snapshots remain immutable.
 
 ## Save and restore snapshots
 
@@ -22557,18 +23038,85 @@ can return `undefined`.
 Optional fields are `action`, `operation`, `reason`, `use`, `optionPath`, `resourceId`, `candidates`,
 `limit`, `actual`, `ownerId`, `expected`, and `dependencies`. `action` is the action you called and `operation` identifies the innermost wrapped action that
 observed the error (or an explicitly named renderer); they differ when a chart-level action fails inside one of its steps.
-`reason` narrows the code (`duplicate-resource`, `duplicate-id`, `missing-resource`, `mark-type`, `encoded-property`, `discrete-axis`,
-`selection-grain`, `composition`, `facet-header-space`, `guide-space`, `outside-domain`, `channel`, `field-unavailable`, `no-series`, `split-unavailable`), and `use` names the action to call instead when the library knows it: a
+`reason` narrows the code; every value is listed under [Reasons](./errors-and-recovery/#reasons). `use` names the action to call instead when the library knows it: a
 `createHorizontalGrid` that names another scale than the grid already follows reports `use: "editHorizontalGrid"`. `optionPath` identifies
 the supplied key or the validator's named quantity. `candidates` lists resource
 IDs. `ownerId` identifies a failed dependency owner; `dependencies` lists its
 blocking resources. `expected` is a string or number describing the required
-identity or revision. `actual` and `limit` are numeric measurements or bounds. For insufficient
-facet header spacing, `optionPath: "gap"` reports the requested gap in `actual`
+identity or revision. `actual` and `limit` are numeric measurements or bounds. For a
+`spacing: "plot"` facet whose `gap` is smaller than its headers, `optionPath: "gap"` reports the requested gap in `actual`
 and the minimum header clearance in `limit`. Retry with that clearance and
 validate again: other retained guides can require additional space. No row values or complete program
 state are included. Use codes and available fields for recovery, and retain
 the message for human diagnosis. Do not parse complete message text.
+
+## Reasons
+
+`getErrorDetails(error).reason` says why the call was rejected, and the last
+column says what to append next. A rejected call leaves the program unchanged,
+so the next call is appended to the same program. To learn the answer without
+catching an error, run the call on a copy with
+[`describeAction(program, { action, options, execute: true })`](./inspection/#preflight-an-action).
+
+Resources and data:
+
+| `reason` | The call was rejected because | Next call |
+| --- | --- | --- |
+| `duplicate-resource` | A `create*` action named another scale or mark than the guide that exists follows | The action in `use`, such as `editHorizontalGrid` |
+| `duplicate-id` | A `create*` action named the `id` of a mark or dataset the chart already has | The action in `use` (`editPlot` for a plot, `reviseData` for a dataset), or another `id` to add a second one |
+| `missing-resource` | There is nothing to edit and nothing to make it from: a legend for a mark with no field encoding, or `editTitle` without `text` on an untitled chart | Add what the message names, such as `encodeColor({ field })` or `text` |
+| `mark-type` | The named target is another type of mark than the action edits | The editor for that mark type, or `editPlot` |
+| `field-unavailable` | The field is not a column of the data the mark reads; `candidates` lists the columns | One of `candidates` |
+| `domain-required` | A scale has no rows to infer its domain from | Rows, or an explicit scale `domain` |
+
+Revising or redrawing a plot with `editPlot` and `switchMark`:
+
+| `reason` | The call was rejected because | Next call |
+| --- | --- | --- |
+| `no-such-role` | The plot kind has no such role, such as `aggregate` on a scatter plot, which draws one mark per row | Leave the role out |
+| `single-orientation` | `orientation` was given to a kind that has one orientation, such as a histogram or a pie | Leave `orientation` out |
+| `role-missing` | The new kind needs a position the current plot cannot supply, such as a category for a histogram redrawn as bars; `optionPath` names the option and `candidates` lists the fields | The same call with both positions named, such as `switchMark({ to: "bar", x: "country", y: "revenue" })` |
+| `not-a-total` | A part-of-whole kind was requested for a summary that does not add up, such as a mean; `candidates` lists the totals | The same call with a total, such as `switchMark({ to: "pie", aggregate: "sum" })` |
+| `not-a-part-of-whole` | A pie, rose, or radial bar plot was asked for a summary that is not a count or a sum; `candidates` lists both | `aggregate: "sum"` or `"count"`. For a mean, append `switchMark({ to: "bar" })` and then `editPlot({ aggregate: "mean" })` |
+| `no-shared-roles` | The plot kind has no category, value, and series to hand to another kind (parallel coordinates, text, table); `candidates` lists the kinds that do switch | Create the other plot from the data |
+| `not-a-plot-request` | A role word was given for a mark built with `create*Mark` and encoders rather than a `create*Plot` action | The encoder in `use`, such as `encodeX` |
+| `category-order-not-kept` | The edit cannot keep the order set by `orderCategories` | `removeCategoryOrder` (in `use`) or a new `orderCategories`, then the edit again |
+| `labels-not-kept` | The new kind cannot draw the plot's mark labels | `removeMarkLabels({ target })` (in `use`) with the label id the message names, then the edit again |
+| `encoding-not-kept` | The new kind cannot draw one of the plot's field encodings | `removeEncoding` (in `use`), then the edit again |
+
+Encodings, selections, and axes:
+
+| `reason` | The call was rejected because | Next call |
+| --- | --- | --- |
+| `encoded-property` | A constant was set on a property that a field encoding drives | The action in `use` |
+| `no-series` | A plot kind without a series, such as a gradient plot, was asked to split its marks by another field | A kind that has a series, or the plot's own category |
+| `split-unavailable` | A summarized plot cannot be split by that field; the message says why | A field the kind can split by, or another kind |
+| `selection-grain` | A selection names a field the drawn marks do not keep, because each mark stands for several rows; `candidates` lists the fields they do keep | Select by one of `candidates`, or filter the data instead of the marks |
+| `channel` | `orderCategories` named a channel that has no categories; `candidates` lists the channel that does | Omit `channel`, or use one of `candidates` |
+| `discrete-axis` | A tick `count` was requested on a category axis | `values` on that axis, or `count` on the other axis |
+| `outside-domain` | A reference value lies beyond a fixed scale domain | A value inside the domain, or the action in `use` (`editScale({ id, domain })`) first |
+
+Compositions and facets:
+
+| `reason` | The call was rejected because | Next call |
+| --- | --- | --- |
+| `composition` | No view of a composition accepts the call; the message carries each view's own reason and `candidates` lists the view ids. When every view refuses for the same reason, that reason is reported instead | A call one view accepts, or `target: { childPath: [...] }` to name the view |
+| `facet-header-space` | Facet header text is larger than the space above each panel holds, such as `headers: { fontSize: 24 }` over 240 by 200 panels | Smaller header text |
+
+Layout. On a Canvas made with `createCanvas()` or `createCanvas({ width,
+height })`, a title, legend, axis label, or tick that needs more room is not an
+error: the plot gives up space and the Canvas grows when that is not enough
+(see [Layout on a fixed Canvas](./editing-charts/#layout-on-a-fixed-canvas)).
+The first four reasons below are raised when the author asked for an exact
+layout:
+
+| `reason` | The call was rejected because | Next call |
+| --- | --- | --- |
+| `guide-space` | `layout: "strict"`: the chart title needs more margin on its edge than the Canvas has | A larger `margin`, or `editCanvas({ layout: "auto" })` |
+| `canvas-overflow` | `layout: "strict"`: an axis or legend extends past the authored margin. Any layout: `editLegendLayout({ at })` places the legend group outside the Canvas | A larger `margin` or Canvas, the default layout, or an anchor inside the Canvas |
+| `guide-collision` | `layout: "strict"`: two guides overlap on one edge, such as an axis title on its own labels or a legend on an axis | A larger `margin`, another `offset`, or the default layout |
+| `label-overlap` | `layout: "strict"` or an exact `plot: { width, height }`: axis labels overlap each other | Fewer or shorter labels, `labels: { overlap: "allow" }` at creation, or the default layout |
+| `layout-unsatisfied` | `responsive.minPlotSize` asks for a larger plot than the Canvas can give | A smaller `minPlotSize`, or a larger Canvas |
 
 ## Recover without losing the previous chart
 
@@ -22605,8 +23153,18 @@ logs; do not log sensitive row contents by default.
  `scale`, or coordinate ID. The library does not invent numeric suffixes.
 - **Missing field or incompatible field type:** inspect the input schema and
  choose the intended field; do not substitute the first numeric column.
-- **Insufficient margin:** increase the appropriate Canvas margin or simplify
- the title/legend layout. CSS overflow does not fix graphic bounds.
+- **A guide needs more room:** on the default layout this is not a failure.
+ The plot gives up space, long titles and legends wrap, crowded axis labels
+ turn and thin, and the Canvas grows when needed; the size you asked for stays
+ in `program.materializationConfigs.canvas.requestedSize`. Only
+ `createCanvas({ layout: "strict" })` rejects the call (`guide-space`,
+ `canvas-overflow`, `guide-collision`, `label-overlap`); there, increase the
+ margin or return to the default layout. CSS overflow does not fix graphic
+ bounds.
+- **A guide is missing or already there:** `edit*` actions for the title, a
+ mark's legend, an axis part, or a grid create it when it is missing,
+ `remove*` actions change nothing when it is missing, and `create*` actions
+ revise it when it exists. See [Editing a Chart](./editing-charts/).
 - **Scale has no consumer:** attach the named scale to a compatible encoding.
 - **Raster allocation rejected:** reduce logical size or `pixelRatio` before
  retrying Canvas or PNG output.
@@ -27293,11 +27851,11 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `orientation` | Optional / branch-dependent | `unknown` |
-| `category` | Optional / branch-dependent | `unknown` |
-| `value` | Optional / branch-dependent | `unknown` |
-| `aggregate` | Optional / branch-dependent | `unknown` |
-| `summary` | Optional / branch-dependent | `unknown` |
+| `orientation` | Optional / branch-dependent | `"horizontal" \| "vertical" \| undefined` |
+| `category` | Optional / branch-dependent | `string \| { field: string } \| undefined` |
+| `value` | Optional / branch-dependent | `string \| { field: string; aggregate?: string } \| undefined` |
+| `aggregate` | Optional / branch-dependent | `string \| undefined` |
+| `summary` | Optional / branch-dependent | `string \| false \| undefined` |
 
 The following call patterns are abbreviated examples; the declaration above owns the complete option set.
 
@@ -27334,8 +27892,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `to` | Required | `unknown` |
-| `orientation` | Optional / branch-dependent | `unknown` |
+| `to` | Required | `PlotKind` |
+| `orientation` | Optional / branch-dependent | `"horizontal" \| "vertical" \| undefined` |
 
 The following call patterns are abbreviated examples; the declaration above owns the complete option set.
 
@@ -35188,8 +35746,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `id` | Optional / branch-dependent | `string \| undefined` |
 | `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 | `data` | Optional / branch-dependent | `string \| undefined` |
-| `x` | Optional / branch-dependent | `BoxPlotPositionChannel \| undefined` |
-| `y` | Optional / branch-dependent | `BoxPlotPositionChannel \| undefined` |
+| `x` | Optional / branch-dependent | `string \| BoxPlotPositionChannel \| undefined` |
+| `y` | Optional / branch-dependent | `string \| BoxPlotPositionChannel \| undefined` |
 | `coordinate` | Optional / branch-dependent | `string \| undefined` |
 | `color` | Optional / branch-dependent | `string \| { field: string; fieldType?: "nominal" \| "ordinal" \| undefined; scale?: NonPointCategoricalColorScaleOptions \| undefined; palette?: Palette \| undefined; } \| { ...; } \| undefined` |
 | `whisker` | Optional / branch-dependent | `BoxPlotWhisker \| undefined` |
@@ -35240,8 +35798,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `summary` | Optional / branch-dependent | `false \| BoxPlotSummaryFields \| undefined` |
 | `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 | `data` | Optional / branch-dependent | `string \| undefined` |
-| `x` | Optional / branch-dependent | `BoxPlotPositionChannel \| undefined` |
-| `y` | Optional / branch-dependent | `BoxPlotPositionChannel \| undefined` |
+| `x` | Optional / branch-dependent | `string \| BoxPlotPositionChannel \| undefined` |
+| `y` | Optional / branch-dependent | `string \| BoxPlotPositionChannel \| undefined` |
 | `whisker` | Optional / branch-dependent | `BoxPlotWhisker \| undefined` |
 | `width` | Optional / branch-dependent | `BoxPlotWidth \| undefined` |
 | `outliers` | Optional / branch-dependent | `boolean \| undefined` |
@@ -35280,8 +35838,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `id` | Optional / branch-dependent | `string \| undefined` |
 | `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 | `data` | Optional / branch-dependent | `string \| undefined` |
-| `x` | Optional / branch-dependent | `BoxPlotPositionChannel \| undefined` |
-| `y` | Optional / branch-dependent | `BoxPlotPositionChannel \| undefined` |
+| `x` | Optional / branch-dependent | `string \| BoxPlotPositionChannel \| undefined` |
+| `y` | Optional / branch-dependent | `string \| BoxPlotPositionChannel \| undefined` |
 | `coordinate` | Optional / branch-dependent | `string \| undefined` |
 | `color` | Optional / branch-dependent | `{ value: string; } \| BasicColorChannel \| undefined` |
 | `density` | Optional / branch-dependent | `GradientPlotDensityOptions \| undefined` |
@@ -35329,8 +35887,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 | --- | --- | --- |
 | `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 | `data` | Optional / branch-dependent | `string \| undefined` |
-| `x` | Optional / branch-dependent | `BoxPlotPositionChannel \| undefined` |
-| `y` | Optional / branch-dependent | `BoxPlotPositionChannel \| undefined` |
+| `x` | Optional / branch-dependent | `string \| BoxPlotPositionChannel \| undefined` |
+| `y` | Optional / branch-dependent | `string \| BoxPlotPositionChannel \| undefined` |
 | `density` | Optional / branch-dependent | `GradientPlotDensityOptions \| undefined` |
 | `width` | Optional / branch-dependent | `{ band?: number \| undefined; } \| undefined` |
 | `gradient` | Optional / branch-dependent | `GradientPlotAppearanceOptions \| undefined` |
@@ -35969,7 +36527,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `position` | Optional / branch-dependent | `XAxisPosition \| undefined` |
 | `line` | Optional / branch-dependent | `false \| AxisLineStyleOptions \| undefined` |
 | `ticksAndLabels` | Optional / branch-dependent | `false \| Omit<AxisTicksAndLabelsOptions<XAxisPosition>, "position" \| "scale" \| "target"> \| undefined` |
-| `title` | Optional / branch-dependent | `false \| Omit<AxisTitleOptions<XAxisPosition>, "position" \| "scale" \| "target"> \| undefined` |
+| `title` | Optional / branch-dependent | `string \| false \| Omit<AxisTitleOptions<XAxisPosition>, "position" \| "scale" \| "target"> \| undefined` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
 
 Behavior, inference, resets, and errors: [Complete single-channel axes](./reference/actions/guides/#complete-single-channel-axes).
@@ -36000,7 +36558,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `position` | Optional / branch-dependent | `YAxisPosition \| undefined` |
 | `line` | Optional / branch-dependent | `false \| AxisLineStyleOptions \| undefined` |
 | `ticksAndLabels` | Optional / branch-dependent | `false \| Omit<AxisTicksAndLabelsOptions<YAxisPosition>, "position" \| "scale" \| "target"> \| undefined` |
-| `title` | Optional / branch-dependent | `false \| Omit<AxisTitleOptions<YAxisPosition>, "position" \| "scale" \| "target"> \| undefined` |
+| `title` | Optional / branch-dependent | `string \| false \| Omit<AxisTitleOptions<YAxisPosition>, "position" \| "scale" \| "target"> \| undefined` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
 
 Behavior, inference, resets, and errors: [Complete single-channel axes](./reference/actions/guides/#complete-single-channel-axes).
@@ -36741,7 +37299,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `ticks` | Optional / branch-dependent | `false \| VisibleGuide<Omit<AxisTickOptions<XAxisPosition>, "position" \| "scale" \| "target">> \| undefined` |
 | `labels` | Optional / branch-dependent | `false \| VisibleGuide<Omit<AxisLabelOptions<XAxisPosition>, "position" \| "scale" \| "target">> \| undefined` |
 | `ticksAndLabels` | Optional / branch-dependent | `false \| VisibleTickGroup<Omit<AxisTicksAndLabelsOptions<XAxisPosition>, "position" \| "scale" \| "target">> \| undefined` |
-| `title` | Optional / branch-dependent | `false \| VisibleGuide<Omit<AxisTitleOptions<XAxisPosition>, "position" \| "scale" \| "target">> \| undefined` |
+| `title` | Optional / branch-dependent | `string \| false \| VisibleGuide<Omit<AxisTitleOptions<XAxisPosition>, "position" \| "scale" \| "target">> \| undefined` |
 
 Behavior, inference, resets, and errors: [Complete single-channel axes](./reference/actions/guides/#complete-single-channel-axes).
 
@@ -36772,7 +37330,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `ticks` | Optional / branch-dependent | `false \| VisibleGuide<Omit<AxisTickOptions<YAxisPosition>, "position" \| "scale" \| "target">> \| undefined` |
 | `labels` | Optional / branch-dependent | `false \| VisibleGuide<Omit<AxisLabelOptions<YAxisPosition>, "position" \| "scale" \| "target">> \| undefined` |
 | `ticksAndLabels` | Optional / branch-dependent | `false \| VisibleTickGroup<Omit<AxisTicksAndLabelsOptions<YAxisPosition>, "position" \| "scale" \| "target">> \| undefined` |
-| `title` | Optional / branch-dependent | `false \| VisibleGuide<Omit<AxisTitleOptions<YAxisPosition>, "position" \| "scale" \| "target">> \| undefined` |
+| `title` | Optional / branch-dependent | `string \| false \| VisibleGuide<Omit<AxisTitleOptions<YAxisPosition>, "position" \| "scale" \| "target">> \| undefined` |
 
 Behavior, inference, resets, and errors: [Complete single-channel axes](./reference/actions/guides/#complete-single-channel-axes).
 
@@ -37705,7 +38263,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `scale` | Optional / branch-dependent | `string \| undefined` |
 | `coordinate` | Optional / branch-dependent | `string \| undefined` |
 | `line` | Optional / branch-dependent | `false \| AxisLineStyleOptions \| undefined` |
-| `title` | Optional / branch-dependent | `false \| PolarTitleOptions \| undefined` |
+| `title` | Optional / branch-dependent | `string \| false \| PolarTitleOptions \| undefined` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
 
 The following call patterns are abbreviated examples; the declaration above owns the complete option set.
@@ -37735,7 +38293,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `angle` | Optional / branch-dependent | `number \| undefined` |
-| `title` | Optional / branch-dependent | `false \| RadialTitleOptions \| undefined` |
+| `title` | Optional / branch-dependent | `string \| false \| RadialTitleOptions \| undefined` |
 | `scale` | Optional / branch-dependent | `string \| undefined` |
 | `coordinate` | Optional / branch-dependent | `string \| undefined` |
 | `line` | Optional / branch-dependent | `false \| AxisLineStyleOptions \| undefined` |
@@ -37774,7 +38332,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `visible` | Optional / branch-dependent | `boolean \| undefined` |
 | `line` | Optional / branch-dependent | `false \| VisibleGuide<AxisLineStyleOptions> \| undefined` |
 | `ticks` | Optional / branch-dependent | `false \| VisibleGuide<PolarTickOptions> \| undefined` |
-| `title` | Optional / branch-dependent | `false \| VisibleGuide<PolarTitleOptions> \| undefined` |
+| `title` | Optional / branch-dependent | `string \| false \| VisibleGuide<PolarTitleOptions> \| undefined` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
 
 The following call patterns are abbreviated examples; the declaration above owns the complete option set.
@@ -37803,7 +38361,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `title` | Optional / branch-dependent | `false \| VisibleGuide<RadialTitleOptions> \| undefined` |
+| `title` | Optional / branch-dependent | `string \| false \| VisibleGuide<RadialTitleOptions> \| undefined` |
 | `visible` | Optional / branch-dependent | `boolean \| undefined` |
 | `angle` | Optional / branch-dependent | `number \| undefined` |
 | `line` | Optional / branch-dependent | `false \| VisibleGuide<AxisLineStyleOptions> \| undefined` |
@@ -42726,8 +43284,8 @@ export interface BoxPlotOptions {
   id?: string;
   target?: string;
   data?: string;
-  x?: BoxPlotPositionChannel;
-  y?: BoxPlotPositionChannel;
+  x?: string | BoxPlotPositionChannel;
+  y?: string | BoxPlotPositionChannel;
   coordinate?: string;
   color?: string | {
     field: string;
@@ -43517,7 +44075,8 @@ export interface CompleteAxisOptions<P extends string> {
   position?: P;
   line?: false | AxisLineStyleOptions;
   ticksAndLabels?: false | Omit<AxisTicksAndLabelsOptions<P>, "scale" | "position" | "target">;
-  title?: false | Omit<AxisTitleOptions<P>, "scale" | "position" | "target">;
+  /** A string is the title's words, as `{ text }`. */
+  title?: false | string | Omit<AxisTitleOptions<P>, "scale" | "position" | "target">;
 }
 ```
 
@@ -43567,7 +44126,7 @@ Related types: [`CompleteDataBaseOptions`](./reference/types/#type-completedatab
 export interface CompletePolarAxisOptions extends Omit<PolarGuideResourceOptions, "angle"> {
   line?: false | AxisLineStyleOptions;
   ticksAndLabels?: false | PolarTicksAndLabelsOptions;
-  title?: false | PolarTitleOptions;
+  title?: false | string | PolarTitleOptions;
 }
 ```
 
@@ -43581,7 +44140,7 @@ Related types: [`PolarGuideResourceOptions`](./reference/types/#type-polarguider
 export interface CompleteRadialAxisOptions
   extends Omit<CompletePolarAxisOptions, "title"> {
   angle?: number;
-  title?: false | RadialTitleOptions;
+  title?: false | string | RadialTitleOptions;
 }
 ```
 
@@ -46541,7 +47100,8 @@ export interface EditAxisOptions<P extends string> {
   ticks?: false | VisibleGuide<Omit<AxisTickOptions<P>, "scale" | "position" | "target">>;
   labels?: false | VisibleGuide<Omit<AxisLabelOptions<P>, "scale" | "position" | "target">>;
   ticksAndLabels?: false | VisibleTickGroup<Omit<AxisTicksAndLabelsOptions<P>, "scale" | "position" | "target">>;
-  title?: false | VisibleGuide<Omit<AxisTitleOptions<P>, "scale" | "position" | "target">>;
+  /** A string is the title's words, as `{ text }`. */
+  title?: false | string | VisibleGuide<Omit<AxisTitleOptions<P>, "scale" | "position" | "target">>;
 }
 ```
 
@@ -46591,8 +47151,8 @@ export interface EditBoxPlotOptions {
   summary?: BoxPlotSummaryFields | false;
   target?: string;
   data?: string;
-  x?: BoxPlotPositionChannel;
-  y?: BoxPlotPositionChannel;
+  x?: string | BoxPlotPositionChannel;
+  y?: string | BoxPlotPositionChannel;
   whisker?: BoxPlotWhisker;
   width?: BoxPlotWidth;
   outliers?: boolean;
@@ -47132,8 +47692,8 @@ Related types: [`GeoJSONInput`](./reference/types/#type-geojsoninput) · [`TopoJ
 export interface EditGradientPlotOptions {
   target?: string;
   data?: string;
-  x?: GradientPlotPositionChannel;
-  y?: GradientPlotPositionChannel;
+  x?: string | GradientPlotPositionChannel;
+  y?: string | GradientPlotPositionChannel;
   density?: GradientPlotDensityOptions;
   width?: { band?: number };
   gradient?: GradientPlotAppearanceOptions;
@@ -47655,7 +48215,7 @@ export interface EditPolarAxisOptions {
   ticks?: false | VisibleGuide<PolarTickOptions>;
   labels?: false | VisibleGuide<PolarLabelOptions>;
   ticksAndLabels?: false | VisibleTickGroup<PolarTicksAndLabelsOptions>;
-  title?: false | VisibleGuide<PolarTitleOptions>;
+  title?: false | string | VisibleGuide<PolarTitleOptions>;
 }
 ```
 
@@ -47730,7 +48290,7 @@ export interface EditRadarPlotOptions {
 ```typescript
 export interface EditRadialAxisOptions
   extends Omit<EditPolarAxisOptions, "title"> {
-  title?: false | VisibleGuide<RadialTitleOptions>;
+  title?: false | string | VisibleGuide<RadialTitleOptions>;
 }
 ```
 
@@ -49443,8 +50003,8 @@ export interface GradientPlotOptions {
   id?: string;
   target?: string;
   data?: string;
-  x?: GradientPlotPositionChannel;
-  y?: GradientPlotPositionChannel;
+  x?: string | GradientPlotPositionChannel;
+  y?: string | GradientPlotPositionChannel;
   coordinate?: string;
   color?: BasicColorChannel | { value: string };
   density?: GradientPlotDensityOptions;
@@ -54593,6 +55153,11 @@ export type SwitchMarkOptions = {
   target?: string;
   to: PlotKind;
   orientation?: "vertical" | "horizontal";
+  /**
+   * Options of the new kind's create action, and the role words every kind
+   * understands (`category`, `value`, `aggregate`) read in the new kind's
+   * terms. `color: false` hands the plot over without its series.
+   */
   [option: string]: unknown;
 };
 ```
@@ -56182,12 +56747,12 @@ the complete render before native output changes. SVG preserves all finite
 JavaScript coordinates.
 
 The complete low-level line-chart example is available in
-[`primitive.program.js`](https://github.com/ggaction/ggaction/blob/7edbe8bac23b6a8f4cc6e194ae97b0effaae1592/test/charts/cars-line-chart/primitive.program.js).
+[`primitive.program.js`](https://github.com/ggaction/ggaction/blob/main/test/charts/cars-line-chart/primitive.program.js).
 It explicitly authors semantic line state, paths, axes, a combined legend, and
 title graphics without chart-level convenience actions.
 
 The regression scatterplot baseline in
-[`primitive.program.js`](https://github.com/ggaction/ggaction/blob/7edbe8bac23b6a8f4cc6e194ae97b0effaae1592/test/charts/cars-regression-scatterplot/primitive.program.js)
+[`primitive.program.js`](https://github.com/ggaction/ggaction/blob/main/test/charts/cars-regression-scatterplot/primitive.program.js)
 uses a heterogeneous point collection, grouped filled confidence-band paths,
 grouped line paths, and two concrete legends.
 
@@ -57139,7 +57704,10 @@ source through `reviseData`; generic transform definitions cannot replace `sourc
 ## Keeping rows identified across source revisions
 
 `reviseData({source, id, values, schema?, keys?, rowMap?})` creates an immutable
-snapshot and refreshes its consumers. A source created with `keyField` or
+snapshot and refreshes its consumers. `source` and `id` may be omitted when the
+chart reads one source: `reviseData({ values })` revises that source and names
+the revision itself (`sales2`, then `sales3`, for a source named `sales`), so
+every later update is the same appended call. A source created with `keyField` or
 `keyFields` keeps that definition. A source created with separate `keys`
 requires a complete new `keys` array. Matching keys retain item identity even
 when row order or values change; a removed key can reappear later.
@@ -57227,8 +57795,11 @@ and must be changed through that chart's editor. At creation time, `source` acce
 ordinary physical dataset ID or a logical owner ID; a logical source always
 resolves to its current revision at call time. Focused editors do not accept a
 new `source` (except the separately documented `editBin2DData` compatibility API).
-To replace source rows, create a new source and rebuild its derivation, then
-use `bindMarkData` for eligible independent marks.
+To replace source rows, append `reviseData({ values })`: it revises the source
+and replays every transform derived from it, so the derivation is not rebuilt
+by hand. Create a new source and a new derivation, then `bindMarkData` for
+eligible independent marks, only when the marks should read a differently
+structured pipeline.
 
 `dependents` defaults to `"reject"`. An edit therefore fails atomically when a
 derived dataset reads the target. Pass `dependents: "recompute"` to revise the
@@ -58608,9 +59179,9 @@ The source has two rows: `(t=1,value=2)` and `(t=3,value=6)`. Complete produces 
 
 ## Boundaries and failure behavior
 
-Completion adds keys; imputation fills cells and does not add rows. Each observed group/key must be unique. Linear imputation uses position distance, not index distance. Source rows are immutable. Use `reviseData` for compatible new rows and automatic dependent recomputation. The explicit replacement, derivation, and mark binding shown here is useful when restructuring dependencies. To change a transform decision on the same source, use its focused editor with `dependents: "recompute"`.
+Completion adds keys; imputation fills cells and does not add rows. Each observed group/key must be unique. Linear imputation uses position distance, not index distance. Source rows are immutable. To replace them, one appended call is enough: `before.reviseData({ values: [{ t: 1, value: 4 }, { t: 3, value: 8 }] })` replays completion, imputation, and the window, and the line shows the moving means 4, 5, 7 without a second derivation or a mark rebind. The explicit replacement, derivation, and mark binding shown here is for restructuring dependencies, when the new rows should flow through a different pipeline. To change a transform decision on the same source, use its focused editor with `dependents: "recompute"`.
 
-For a compatible source refresh, use `reviseData` to replay this pipeline automatically. The manual replacement steps above are useful when explicitly restructuring dependencies. See [Data updates](./data-updates/).
+`reviseData` needs the new rows to keep the fields the pipeline reads (`t` and `value` here); rows without them are rejected and the earlier program stays valid. The `margin: 65` in the program is optional. See [Data updates](./data-updates/).
 
 ## Related
 
@@ -58780,7 +59351,7 @@ Linear x places 1, 10, and 100 at unequal gaps. Log x places them at equal gaps.
 
 ## Boundaries and failure behavior
 
-A log domain and every mapped value must be positive. `editXScale` refreshes existing consumers and guides; the following `editXAxis` chooses explicit ticks and formatting rather than creating a second axis. Supplying both count and values is invalid. Canvas margins must already hold the final guides.
+A log domain and every mapped value must be positive. `editXScale` refreshes existing consumers and guides; the following `editXAxis` chooses explicit ticks and formatting rather than creating a second axis. Supplying both count and values is invalid. The Canvas margins do not have to hold the final guides in advance: the default layout makes room for them, and only `createCanvas({ layout: "strict" })` rejects a guide that does not fit.
 
 ## Related
 
@@ -59337,50 +59908,50 @@ can defer roles, so merely calling them does not necessarily produce a complete 
 
 | Task / input | Chart action | Package entry | Direct editor |
 | --- | --- | --- | --- |
-| One row per observation; x and y fields | [`createScatterPlot`](./reference/actions/charts-data/#createscatterplot) | default, basic | Refine the owned marks, encodings, or guides |
-| Ordered positions and measures; explicit aggregation when needed | [`createLinePlot`](./reference/actions/charts-data/#createlineplot) | default, basic | Refine the owned marks, encodings, or guides |
-| Ordered values and a baseline, or paired interval bounds | [`createAreaPlot`](./reference/actions/charts-data/#createareaplot) | default | Refine the owned marks, encodings, or guides |
-| Finite quantitative observations for a fit and optional uncertainty | [`createRegressionPlot`](./reference/actions/charts-data/#createregressionplot) | default | Refine the owned marks, encodings, or guides |
-| Angular and radial fields per observation | [`createPolarScatterPlot`](./reference/actions/charts-data/#createpolarscatterplot) | default | Refine the owned marks, encodings, or guides |
-| Ordered angular/radial observations per path | [`createPolarLinePlot`](./reference/actions/charts-data/#createpolarlineplot) | default | Refine the owned marks, encodings, or guides |
-| Long category/value rows or explicitly selected wide fields | [`createRadarPlot`](./reference/actions/charts-data/#createradarplot) | default | [`editRadarPlot`](./reference/actions/charts-data/#editradarplot) |
-| Rows with two or more quantitative or ordinal dimensions | [`createParallelCoordinates`](./reference/actions/charts-data/#createparallelcoordinates) | default | Refine the owned marks, encodings, or guides |
-| Positioned text from x/y fields and row content | [`createTextPlot`](./reference/actions/charts-data/#createtextplot) | default | Refine the owned marks, encodings, or guides |
+| One row per observation; x and y fields | [`createScatterPlot`](./reference/actions/charts-data/#createscatterplot) | default, basic | [`editPlot`](./reference/actions/charts-data/#editplot) · [`switchMark`](./reference/actions/charts-data/#switchmark) |
+| Ordered positions and measures; explicit aggregation when needed | [`createLinePlot`](./reference/actions/charts-data/#createlineplot) | default, basic | [`editPlot`](./reference/actions/charts-data/#editplot) · [`switchMark`](./reference/actions/charts-data/#switchmark) |
+| Ordered values and a baseline, or paired interval bounds | [`createAreaPlot`](./reference/actions/charts-data/#createareaplot) | default | [`editPlot`](./reference/actions/charts-data/#editplot) · [`switchMark`](./reference/actions/charts-data/#switchmark) |
+| Finite quantitative observations for a fit and optional uncertainty | [`createRegressionPlot`](./reference/actions/charts-data/#createregressionplot) | default | [`editPlot`](./reference/actions/charts-data/#editplot) · [`switchMark`](./reference/actions/charts-data/#switchmark) |
+| Angular and radial fields per observation | [`createPolarScatterPlot`](./reference/actions/charts-data/#createpolarscatterplot) | default | [`editPlot`](./reference/actions/charts-data/#editplot) |
+| Ordered angular/radial observations per path | [`createPolarLinePlot`](./reference/actions/charts-data/#createpolarlineplot) | default | [`editPlot`](./reference/actions/charts-data/#editplot) |
+| Long category/value rows or explicitly selected wide fields | [`createRadarPlot`](./reference/actions/charts-data/#createradarplot) | default | [`editPlot`](./reference/actions/charts-data/#editplot) · [`editRadarPlot`](./reference/actions/charts-data/#editradarplot) |
+| Rows with two or more quantitative or ordinal dimensions | [`createParallelCoordinates`](./reference/actions/charts-data/#createparallelcoordinates) | default | [`editPlot`](./reference/actions/charts-data/#editplot) |
+| Positioned text from x/y fields and row content | [`createTextPlot`](./reference/actions/charts-data/#createtextplot) | default | [`editPlot`](./reference/actions/charts-data/#editplot) |
 
 ## Comparisons and intervals
 
 | Task / input | Chart action | Package entry | Direct editor |
 | --- | --- | --- | --- |
-| Categorical/measure roles, explicit summary, or ranged endpoints | [`createBarPlot`](./reference/actions/charts-data/#createbarplot) | default, basic | Refine the owned marks, encodings, or guides |
-| Category and measure per raw row, or an explicit summary | [`createDotPlot`](./reference/actions/charts-data/#createdotplot) | default | [`editEndpointPlot`](./reference/actions/charts-data/#editendpointplot) |
-| Category, measure, and a finite baseline | [`createLollipopPlot`](./reference/actions/charts-data/#createlollipopplot) | default | [`editEndpointPlot`](./reference/actions/charts-data/#editendpointplot) |
-| Category plus named start and end measurements | [`createDumbbellPlot`](./reference/actions/charts-data/#createdumbbellplot) | default | [`editEndpointPlot`](./reference/actions/charts-data/#editendpointplot) |
-| Center and interval measurements or a statistical interval definition | [`createIntervalPlot`](./reference/actions/charts-data/#createintervalplot) | default | Refine the owned marks, encodings, or guides |
+| Categorical/measure roles, explicit summary, or ranged endpoints | [`createBarPlot`](./reference/actions/charts-data/#createbarplot) | default, basic | [`editPlot`](./reference/actions/charts-data/#editplot) · [`switchMark`](./reference/actions/charts-data/#switchmark) |
+| Category and measure per raw row, or an explicit summary | [`createDotPlot`](./reference/actions/charts-data/#createdotplot) | default | [`editPlot`](./reference/actions/charts-data/#editplot) · [`switchMark`](./reference/actions/charts-data/#switchmark) · [`editEndpointPlot`](./reference/actions/charts-data/#editendpointplot) |
+| Category, measure, and a finite baseline | [`createLollipopPlot`](./reference/actions/charts-data/#createlollipopplot) | default | [`editPlot`](./reference/actions/charts-data/#editplot) · [`switchMark`](./reference/actions/charts-data/#switchmark) · [`editEndpointPlot`](./reference/actions/charts-data/#editendpointplot) |
+| Category plus named start and end measurements | [`createDumbbellPlot`](./reference/actions/charts-data/#createdumbbellplot) | default | [`editPlot`](./reference/actions/charts-data/#editplot) · [`editEndpointPlot`](./reference/actions/charts-data/#editendpointplot) |
+| Center and interval measurements or a statistical interval definition | [`createIntervalPlot`](./reference/actions/charts-data/#createintervalplot) | default | [`editPlot`](./reference/actions/charts-data/#editplot) |
 
 ## Distributions
 
 | Task / input | Chart action | Package entry | Direct editor |
 | --- | --- | --- | --- |
-| Quantitative observations; one bin policy; optional weights | [`createHistogram`](./reference/actions/charts-data/#createhistogram) | default, basic | Refine the owned marks, encodings, or guides |
-| Finite numeric observations and KDE decisions | [`createDensityPlot`](./reference/actions/statistics/#createdensityplot) | default | [`editDensity`](./reference/actions/encodings/#editdensity) · [`editAreaMark`](./reference/actions/marks/#editareamark) |
-| Numeric support observations; optional group and weight field | [`createECDFPlot`](./reference/actions/charts-data/#createecdfplot) | default | [`editECDFPlot`](./reference/actions/charts-data/#editecdfplot) |
-| One categorical and one quantitative role; constructor may defer roles | [`createBoxPlot`](./reference/actions/statistics/#createboxplot) | default | [`editBoxPlot`](./reference/actions/statistics/#editboxplot) |
-| Category and quantitative profile roles; constructor may defer roles | [`createGradientPlot`](./reference/actions/statistics/#creategradientplot) | default | [`editGradientPlot`](./reference/actions/statistics/#editgradientplot) |
-| Category and quantitative measure; optional two-value split | [`createViolinPlot`](./reference/actions/statistics/#createviolinplot) | default | [`editViolinPlot`](./reference/actions/statistics/#editviolinplot) |
-| One quantitative or temporal measure | [`createRugPlot`](./reference/actions/charts-data/#createrugplot) | default | Refine the owned marks, encodings, or guides |
-| One measure, optionally with a categorical slot | [`createStripPlot`](./reference/actions/charts-data/#createstripplot) | default | Refine the owned marks, encodings, or guides |
-| Category and measure for glyph-aware deterministic packing | [`createBeeswarmPlot`](./reference/actions/charts-data/#createbeeswarmplot) | default | Refine the owned marks, encodings, or guides |
-| Shared category/measure rows for density, summary, and observations | [`createRaincloudPlot`](./reference/actions/charts-data/#createraincloudplot) | default | [`editRaincloudPlot`](./reference/actions/charts-data/#editraincloudplot) |
+| Quantitative observations; one bin policy; optional weights | [`createHistogram`](./reference/actions/charts-data/#createhistogram) | default, basic | [`editPlot`](./reference/actions/charts-data/#editplot) · [`switchMark`](./reference/actions/charts-data/#switchmark) |
+| Finite numeric observations and KDE decisions | [`createDensityPlot`](./reference/actions/statistics/#createdensityplot) | default | [`editPlot`](./reference/actions/charts-data/#editplot) · [`switchMark`](./reference/actions/charts-data/#switchmark) · [`editDensity`](./reference/actions/encodings/#editdensity) · [`editAreaMark`](./reference/actions/marks/#editareamark) |
+| Numeric support observations; optional group and weight field | [`createECDFPlot`](./reference/actions/charts-data/#createecdfplot) | default | [`editPlot`](./reference/actions/charts-data/#editplot) · [`switchMark`](./reference/actions/charts-data/#switchmark) · [`editECDFPlot`](./reference/actions/charts-data/#editecdfplot) |
+| One categorical and one quantitative role; constructor may defer roles | [`createBoxPlot`](./reference/actions/statistics/#createboxplot) | default | [`editPlot`](./reference/actions/charts-data/#editplot) · [`switchMark`](./reference/actions/charts-data/#switchmark) · [`editBoxPlot`](./reference/actions/statistics/#editboxplot) |
+| Category and quantitative profile roles; constructor may defer roles | [`createGradientPlot`](./reference/actions/statistics/#creategradientplot) | default | [`editPlot`](./reference/actions/charts-data/#editplot) · [`switchMark`](./reference/actions/charts-data/#switchmark) · [`editGradientPlot`](./reference/actions/statistics/#editgradientplot) |
+| Category and quantitative measure; optional two-value split | [`createViolinPlot`](./reference/actions/statistics/#createviolinplot) | default | [`editPlot`](./reference/actions/charts-data/#editplot) · [`switchMark`](./reference/actions/charts-data/#switchmark) · [`editViolinPlot`](./reference/actions/statistics/#editviolinplot) |
+| One quantitative or temporal measure | [`createRugPlot`](./reference/actions/charts-data/#createrugplot) | default | [`editPlot`](./reference/actions/charts-data/#editplot) |
+| One measure, optionally with a categorical slot | [`createStripPlot`](./reference/actions/charts-data/#createstripplot) | default | [`editPlot`](./reference/actions/charts-data/#editplot) · [`switchMark`](./reference/actions/charts-data/#switchmark) |
+| Category and measure for glyph-aware deterministic packing | [`createBeeswarmPlot`](./reference/actions/charts-data/#createbeeswarmplot) | default | [`editPlot`](./reference/actions/charts-data/#editplot) · [`switchMark`](./reference/actions/charts-data/#switchmark) |
+| Shared category/measure rows for density, summary, and observations | [`createRaincloudPlot`](./reference/actions/charts-data/#createraincloudplot) | default | [`editPlot`](./reference/actions/charts-data/#editplot) · [`switchMark`](./reference/actions/charts-data/#switchmark) · [`editRaincloudPlot`](./reference/actions/charts-data/#editraincloudplot) |
 
 ## Parts, radial values, and dense samples
 
 | Task / input | Chart action | Package entry | Direct editor |
 | --- | --- | --- | --- |
-| Category counts or category sums for proportional sector angles | [`createPiePlot`](./reference/actions/charts-data/#createpieplot) | default | Refine the owned marks, encodings, or guides |
-| Category counts or sums represented by sector area | [`createRosePlot`](./reference/actions/charts-data/#createroseplot) | default | Refine the owned marks, encodings, or guides |
-| Category counts or sums represented by radial length | [`createRadialBarPlot`](./reference/actions/charts-data/#createradialbarplot) | default | Refine the owned marks, encodings, or guides |
-| Pre-gridded cells or two raw quantitative fields for rectangular bins | [`createHeatmap`](./reference/actions/charts-data/#createheatmap) | default, basic | Refine the owned marks, encodings, or guides |
-| Ordered quantitative/temporal x and foldable quantitative y | [`createHorizonPlot`](./reference/actions/statistics/#createhorizonplot) | default | [`editHorizon`](./reference/actions/encodings/#edithorizon) · [`editAreaMark`](./reference/actions/marks/#editareamark) |
+| Category counts or category sums for proportional sector angles | [`createPiePlot`](./reference/actions/charts-data/#createpieplot) | default | [`editPlot`](./reference/actions/charts-data/#editplot) · [`switchMark`](./reference/actions/charts-data/#switchmark) |
+| Category counts or sums represented by sector area | [`createRosePlot`](./reference/actions/charts-data/#createroseplot) | default | [`editPlot`](./reference/actions/charts-data/#editplot) · [`switchMark`](./reference/actions/charts-data/#switchmark) |
+| Category counts or sums represented by radial length | [`createRadialBarPlot`](./reference/actions/charts-data/#createradialbarplot) | default | [`editPlot`](./reference/actions/charts-data/#editplot) · [`switchMark`](./reference/actions/charts-data/#switchmark) |
+| Pre-gridded cells or two raw quantitative fields for rectangular bins | [`createHeatmap`](./reference/actions/charts-data/#createheatmap) | default, basic | [`editPlot`](./reference/actions/charts-data/#editplot) · [`switchMark`](./reference/actions/charts-data/#switchmark) |
+| Ordered quantitative/temporal x and foldable quantitative y | [`createHorizonPlot`](./reference/actions/statistics/#createhorizonplot) | default | [`editPlot`](./reference/actions/charts-data/#editplot) · [`editHorizon`](./reference/actions/encodings/#edithorizon) · [`editAreaMark`](./reference/actions/marks/#editareamark) |
 
 ## Multiple views
 
@@ -59461,9 +60032,9 @@ The comparison baseline below is the older release used by the migration notes.
 
 | Identity | Value |
 | --- | --- |
-| Contract fingerprint | `sha256:63ef9dded7299abe8461538c62e50cb291fdce81474f372bad5499daa45c7a7e` |
+| Contract fingerprint | `sha256:c687589b76dcabce434974adea206048554c12977e39f3d48c77d40c46ead445` |
 | Example and dataset source | `f2cb783be3032051cb2d259862fdc3870525b6ca` |
-| Runtime source commit | `7edbe8bac23b6a8f4cc6e194ae97b0effaae1592` |
+| Runtime source commit | `current` |
 | Published comparison baseline | `v0.0.13` |
 | Declared actions here | 383 |
 | Declared actions in that release | 234 |
@@ -59648,8 +60219,10 @@ program
 
 The complete-axis `offset` moves its line, ticks, labels and title outward together.
 It must be non-negative; zero restores the plot edge. Marks and grids stay fixed.
-Whole-axis edits validate labels against the final title position on the same axis,
-including numeric title offsets. A genuine final collision still rejects the edit.
+A title whose numeric offset would put it on its own labels is placed just clear of
+them instead, unless the title sets `overlap: "allow"`. With `createCanvas({ layout:
+"strict" })`, a final title and label collision rejects the edit with
+`reason: "guide-collision"`.
 The nested title `offset` is signed: positive outward, negative into the plot.
 `alongOffset` is a separate translation along the axis: positive right for X and
 down for Y, even with a reversed scale. Numeric `at` still means a scale-domain value.
@@ -59663,8 +60236,9 @@ remove and recreate a title without `offset` to restore automatic title clearanc
 
 Explicit label `align` changes text anchoring before rotation while keeping existing
 resolved label positions. It takes precedence over inferred side/flush anchoring.
-Remove and recreate labels without alignment to restore inference. All final rotated
-bounds must still fit, and axis-title/label collision checks remain active.
+Remove and recreate labels without alignment to restore inference. The default layout
+makes room for the final rotated bounds; with `layout: "strict"` they must fit the
+authored margins, and axis-title/label collision checks remain active.
 
 ## Styling native tick dashes
 
@@ -59803,9 +60377,12 @@ program.createAxes({
 ```
 
 Top ticks point upward and right ticks point right. Labels and titles are
-placed outward from the selected edge. The Canvas margin must already be large
-enough; guide creation does not resize it. A later explicit `fitCanvas()` call
-can shrink excess margin on a Full unit chart.
+placed outward from the selected edge. No margin has to be prepared for the new
+edge: on the default layout the plot gives up the room the axis needs, and the
+Canvas grows when the plot cannot. With `createCanvas({ layout: "strict" })`
+the margin must already be large enough, and the call is rejected otherwise
+(`reason: "canvas-overflow"` or `"guide-collision"`). A later explicit
+`fitCanvas()` call can shrink excess margin on a Full unit chart.
 
 Cartesian label styles accept `rotation`, `maxWidth`, `wrap`, `lineHeight`, and
 `overlap` in focused label actions, ticks-and-labels groups, and complete axis
@@ -59832,9 +60409,17 @@ program.createXAxis({
 });
 ```
 
-`overlap` defaults to `"error"`. Explicit `"allow"` permits label-to-label
-intersection. Canvas overflow still fails; title-label collisions are controlled
-separately by the title policy below.
+`overlap` defaults to `"error"`, which means the labels may not overlap each
+other. On the default layout that is not a failure: labels that would overlap
+are wrapped, turned to 45 and then 90 degrees, and then thinned to every kth
+label until they fit, and `inspectProgram().layouts[].labels` reports the stage
+and the labels that were kept. Explicit `"allow"` keeps every label as
+authored and permits label-to-label intersection; labels that then extend past
+the Canvas edge grow the Canvas. With `createCanvas({ layout: "strict" })`
+nothing is adjusted: overlapping labels are rejected with
+`reason: "label-overlap"` and labels beyond the margin with
+`reason: "canvas-overflow"`. Title-label collisions are controlled separately
+by the title policy below.
 `editXAxisLabels({ maxWidth: false })` or its y counterpart removes wrapping;
 that reset cannot include `wrap` or `lineHeight` in the same call. Canvas and
 scale replay rebuild the same lines from the stored policy. The 10,000-item
@@ -59861,7 +60446,8 @@ Fragment after a data-backed Cartesian chart has been created:
 ```
 
 Focused title editors and whole-axis edits accept the same policy. Omitted edits
-preserve it; an explicit `"error"` reset must fit without that collision. The
+preserve it; an explicit `"error"` reset moves the title clear of its labels on
+the default layout and must fit without that collision under `layout: "strict"`. The
 policy belongs to one axis title and remains valid when labels are created or
 edited later, including named axes, facets and saved programs.
 
@@ -64372,7 +64958,8 @@ width: 420 })`.
 The parent snapshots and placement update, and the overview is retained.
 Changing data, a descendant theme or prepared text metrics also refreshes the
 relevant ancestors. Shared scale domains remain shared during that layout work.
-An insufficient width fails without changing the original report or its trace.
+A width too small for the `minPlotSize` this source declares fails with
+`reason: "layout-unsatisfied"`, without changing the original report or its trace.
 Font-bound labels require exact prepared measurements; a new unmeasured label
 requires another preparation before it can be authored.
 

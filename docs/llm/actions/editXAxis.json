@@ -111,7 +111,7 @@
     {
       "name": "title",
       "required": false,
-      "type": "false | VisibleGuide<Omit<AxisTitleOptions<XAxisPosition>, \"position\" | \"scale\" | \"target\">> | undefined"
+      "type": "string | false | VisibleGuide<Omit<AxisTitleOptions<XAxisPosition>, \"position\" | \"scale\" | \"target\">> | undefined"
     }
   ],
   "callPatterns": [

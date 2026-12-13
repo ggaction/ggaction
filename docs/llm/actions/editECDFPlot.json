@@ -33,6 +33,7 @@
   ],
   "wraps": [
     "removeMark",
+    "removeScale",
     "createECDFPlot"
   ],
   "editableVia": [

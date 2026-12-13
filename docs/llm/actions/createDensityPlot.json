@@ -40,6 +40,8 @@
     "encodeColor"
   ],
   "editableVia": [
+    "editPlot",
+    "switchMark",
     "editDensity",
     "editAreaMark"
   ],

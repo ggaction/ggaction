@@ -662,6 +662,34 @@
   {
     "file": "api/basic-charts.md",
     "block": 2,
+    "heading": "Revise or redraw a plot",
+    "mode": "fragment",
+    "environment": "esm-context",
+    "receivers": [
+      "program"
+    ],
+    "resources": [],
+    "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
+    "sha256": "150b20feb556c213f7b540ffb8b6598de5bd345932ed75c85091984d85d77b6d",
+    "executable": false
+  },
+  {
+    "file": "api/basic-charts.md",
+    "block": 3,
+    "heading": "Revise or redraw a plot",
+    "mode": "fragment",
+    "environment": "esm-context",
+    "receivers": [
+      "program"
+    ],
+    "resources": [],
+    "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
+    "sha256": "83991ba0edae4fc1200f4414601e91d9b35f8de8d68c89724d7671d4b0dd9655",
+    "executable": false
+  },
+  {
+    "file": "api/basic-charts.md",
+    "block": 4,
     "heading": "`createScatterPlot`",
     "mode": "fragment",
     "environment": "esm-context",
@@ -673,7 +701,7 @@
   },
   {
     "file": "api/basic-charts.md",
-    "block": 3,
+    "block": 5,
     "heading": "`createLinePlot`",
     "mode": "fragment",
     "environment": "esm-context",
@@ -685,7 +713,7 @@
   },
   {
     "file": "api/basic-charts.md",
-    "block": 4,
+    "block": 6,
     "heading": "`createBarPlot`",
     "mode": "fragment",
     "environment": "esm-context",
@@ -697,7 +725,7 @@
   },
   {
     "file": "api/basic-charts.md",
-    "block": 5,
+    "block": 7,
     "heading": "`createBarPlot`",
     "mode": "fragment",
     "environment": "esm-context",
@@ -709,7 +737,7 @@
   },
   {
     "file": "api/basic-charts.md",
-    "block": 6,
+    "block": 8,
     "heading": "`createBarPlot`",
     "mode": "fragment",
     "environment": "esm-context",
@@ -721,7 +749,7 @@
   },
   {
     "file": "api/basic-charts.md",
-    "block": 7,
+    "block": 9,
     "heading": "`createHistogram`",
     "mode": "fragment",
     "environment": "esm-context",
@@ -733,7 +761,7 @@
   },
   {
     "file": "api/basic-charts.md",
-    "block": 8,
+    "block": 10,
     "heading": "`createHeatmap`",
     "mode": "fragment",
     "environment": "esm-context",
@@ -745,7 +773,7 @@
   },
   {
     "file": "api/basic-charts.md",
-    "block": 9,
+    "block": 11,
     "heading": "`createHeatmap`",
     "mode": "fragment",
     "environment": "esm-context",
@@ -757,7 +785,7 @@
   },
   {
     "file": "api/basic-charts.md",
-    "block": 10,
+    "block": 12,
     "heading": "`createTextPlot`",
     "mode": "fragment",
     "environment": "esm-context",
@@ -6981,7 +7009,7 @@
     "receivers": [],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section.",
-    "sha256": "603fdd14c286138eae03766e891c02a378ddbf0fbf9067c4808b9e3b51f14061",
+    "sha256": "c1f7fab3688ea2af575cf7b38e9dce09984001ce6889e83937360bc60b9d5e71",
     "executable": false
   },
   {

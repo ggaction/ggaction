@@ -10,5 +10,6 @@ export interface CompleteAxisOptions<P extends string> {
   position?: P;
   line?: false | AxisLineStyleOptions;
   ticksAndLabels?: false | Omit<AxisTicksAndLabelsOptions<P>, "scale" | "position" | "target">;
-  title?: false | Omit<AxisTitleOptions<P>, "scale" | "position" | "target">;
+  /** A string is the title's words, as `{ text }`. */
+  title?: false | string | Omit<AxisTitleOptions<P>, "scale" | "position" | "target">;
 }

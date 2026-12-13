@@ -42,6 +42,7 @@
     "createPointMark"
   ],
   "editableVia": [
+    "editPlot",
     "editEndpointPlot"
   ],
   "supports": {

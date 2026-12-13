@@ -39,6 +39,7 @@
     "createGuides"
   ],
   "editableVia": [
+    "editPlot",
     "editHorizon",
     "editAreaMark"
   ],

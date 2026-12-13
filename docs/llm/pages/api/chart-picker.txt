@@ -12,50 +12,50 @@ can defer roles, so merely calling them does not necessarily produce a complete 
 
 | Task / input | Chart action | Package entry | Direct editor |
 | --- | --- | --- | --- |
-| One row per observation; x and y fields | [`createScatterPlot`](../../../reference/actions/charts-data/#createscatterplot) | default, basic | Refine the owned marks, encodings, or guides |
-| Ordered positions and measures; explicit aggregation when needed | [`createLinePlot`](../../../reference/actions/charts-data/#createlineplot) | default, basic | Refine the owned marks, encodings, or guides |
-| Ordered values and a baseline, or paired interval bounds | [`createAreaPlot`](../../../reference/actions/charts-data/#createareaplot) | default | Refine the owned marks, encodings, or guides |
-| Finite quantitative observations for a fit and optional uncertainty | [`createRegressionPlot`](../../../reference/actions/charts-data/#createregressionplot) | default | Refine the owned marks, encodings, or guides |
-| Angular and radial fields per observation | [`createPolarScatterPlot`](../../../reference/actions/charts-data/#createpolarscatterplot) | default | Refine the owned marks, encodings, or guides |
-| Ordered angular/radial observations per path | [`createPolarLinePlot`](../../../reference/actions/charts-data/#createpolarlineplot) | default | Refine the owned marks, encodings, or guides |
-| Long category/value rows or explicitly selected wide fields | [`createRadarPlot`](../../../reference/actions/charts-data/#createradarplot) | default | [`editRadarPlot`](../../../reference/actions/charts-data/#editradarplot) |
-| Rows with two or more quantitative or ordinal dimensions | [`createParallelCoordinates`](../../../reference/actions/charts-data/#createparallelcoordinates) | default | Refine the owned marks, encodings, or guides |
-| Positioned text from x/y fields and row content | [`createTextPlot`](../../../reference/actions/charts-data/#createtextplot) | default | Refine the owned marks, encodings, or guides |
+| One row per observation; x and y fields | [`createScatterPlot`](../../../reference/actions/charts-data/#createscatterplot) | default, basic | [`editPlot`](../../../reference/actions/charts-data/#editplot) · [`switchMark`](../../../reference/actions/charts-data/#switchmark) |
+| Ordered positions and measures; explicit aggregation when needed | [`createLinePlot`](../../../reference/actions/charts-data/#createlineplot) | default, basic | [`editPlot`](../../../reference/actions/charts-data/#editplot) · [`switchMark`](../../../reference/actions/charts-data/#switchmark) |
+| Ordered values and a baseline, or paired interval bounds | [`createAreaPlot`](../../../reference/actions/charts-data/#createareaplot) | default | [`editPlot`](../../../reference/actions/charts-data/#editplot) · [`switchMark`](../../../reference/actions/charts-data/#switchmark) |
+| Finite quantitative observations for a fit and optional uncertainty | [`createRegressionPlot`](../../../reference/actions/charts-data/#createregressionplot) | default | [`editPlot`](../../../reference/actions/charts-data/#editplot) · [`switchMark`](../../../reference/actions/charts-data/#switchmark) |
+| Angular and radial fields per observation | [`createPolarScatterPlot`](../../../reference/actions/charts-data/#createpolarscatterplot) | default | [`editPlot`](../../../reference/actions/charts-data/#editplot) |
+| Ordered angular/radial observations per path | [`createPolarLinePlot`](../../../reference/actions/charts-data/#createpolarlineplot) | default | [`editPlot`](../../../reference/actions/charts-data/#editplot) |
+| Long category/value rows or explicitly selected wide fields | [`createRadarPlot`](../../../reference/actions/charts-data/#createradarplot) | default | [`editPlot`](../../../reference/actions/charts-data/#editplot) · [`editRadarPlot`](../../../reference/actions/charts-data/#editradarplot) |
+| Rows with two or more quantitative or ordinal dimensions | [`createParallelCoordinates`](../../../reference/actions/charts-data/#createparallelcoordinates) | default | [`editPlot`](../../../reference/actions/charts-data/#editplot) |
+| Positioned text from x/y fields and row content | [`createTextPlot`](../../../reference/actions/charts-data/#createtextplot) | default | [`editPlot`](../../../reference/actions/charts-data/#editplot) |
 
 ## Comparisons and intervals
 
 | Task / input | Chart action | Package entry | Direct editor |
 | --- | --- | --- | --- |
-| Categorical/measure roles, explicit summary, or ranged endpoints | [`createBarPlot`](../../../reference/actions/charts-data/#createbarplot) | default, basic | Refine the owned marks, encodings, or guides |
-| Category and measure per raw row, or an explicit summary | [`createDotPlot`](../../../reference/actions/charts-data/#createdotplot) | default | [`editEndpointPlot`](../../../reference/actions/charts-data/#editendpointplot) |
-| Category, measure, and a finite baseline | [`createLollipopPlot`](../../../reference/actions/charts-data/#createlollipopplot) | default | [`editEndpointPlot`](../../../reference/actions/charts-data/#editendpointplot) |
-| Category plus named start and end measurements | [`createDumbbellPlot`](../../../reference/actions/charts-data/#createdumbbellplot) | default | [`editEndpointPlot`](../../../reference/actions/charts-data/#editendpointplot) |
-| Center and interval measurements or a statistical interval definition | [`createIntervalPlot`](../../../reference/actions/charts-data/#createintervalplot) | default | Refine the owned marks, encodings, or guides |
+| Categorical/measure roles, explicit summary, or ranged endpoints | [`createBarPlot`](../../../reference/actions/charts-data/#createbarplot) | default, basic | [`editPlot`](../../../reference/actions/charts-data/#editplot) · [`switchMark`](../../../reference/actions/charts-data/#switchmark) |
+| Category and measure per raw row, or an explicit summary | [`createDotPlot`](../../../reference/actions/charts-data/#createdotplot) | default | [`editPlot`](../../../reference/actions/charts-data/#editplot) · [`switchMark`](../../../reference/actions/charts-data/#switchmark) · [`editEndpointPlot`](../../../reference/actions/charts-data/#editendpointplot) |
+| Category, measure, and a finite baseline | [`createLollipopPlot`](../../../reference/actions/charts-data/#createlollipopplot) | default | [`editPlot`](../../../reference/actions/charts-data/#editplot) · [`switchMark`](../../../reference/actions/charts-data/#switchmark) · [`editEndpointPlot`](../../../reference/actions/charts-data/#editendpointplot) |
+| Category plus named start and end measurements | [`createDumbbellPlot`](../../../reference/actions/charts-data/#createdumbbellplot) | default | [`editPlot`](../../../reference/actions/charts-data/#editplot) · [`editEndpointPlot`](../../../reference/actions/charts-data/#editendpointplot) |
+| Center and interval measurements or a statistical interval definition | [`createIntervalPlot`](../../../reference/actions/charts-data/#createintervalplot) | default | [`editPlot`](../../../reference/actions/charts-data/#editplot) |
 
 ## Distributions
 
 | Task / input | Chart action | Package entry | Direct editor |
 | --- | --- | --- | --- |
-| Quantitative observations; one bin policy; optional weights | [`createHistogram`](../../../reference/actions/charts-data/#createhistogram) | default, basic | Refine the owned marks, encodings, or guides |
-| Finite numeric observations and KDE decisions | [`createDensityPlot`](../../../reference/actions/statistics/#createdensityplot) | default | [`editDensity`](../../../reference/actions/encodings/#editdensity) · [`editAreaMark`](../../../reference/actions/marks/#editareamark) |
-| Numeric support observations; optional group and weight field | [`createECDFPlot`](../../../reference/actions/charts-data/#createecdfplot) | default | [`editECDFPlot`](../../../reference/actions/charts-data/#editecdfplot) |
-| One categorical and one quantitative role; constructor may defer roles | [`createBoxPlot`](../../../reference/actions/statistics/#createboxplot) | default | [`editBoxPlot`](../../../reference/actions/statistics/#editboxplot) |
-| Category and quantitative profile roles; constructor may defer roles | [`createGradientPlot`](../../../reference/actions/statistics/#creategradientplot) | default | [`editGradientPlot`](../../../reference/actions/statistics/#editgradientplot) |
-| Category and quantitative measure; optional two-value split | [`createViolinPlot`](../../../reference/actions/statistics/#createviolinplot) | default | [`editViolinPlot`](../../../reference/actions/statistics/#editviolinplot) |
-| One quantitative or temporal measure | [`createRugPlot`](../../../reference/actions/charts-data/#createrugplot) | default | Refine the owned marks, encodings, or guides |
-| One measure, optionally with a categorical slot | [`createStripPlot`](../../../reference/actions/charts-data/#createstripplot) | default | Refine the owned marks, encodings, or guides |
-| Category and measure for glyph-aware deterministic packing | [`createBeeswarmPlot`](../../../reference/actions/charts-data/#createbeeswarmplot) | default | Refine the owned marks, encodings, or guides |
-| Shared category/measure rows for density, summary, and observations | [`createRaincloudPlot`](../../../reference/actions/charts-data/#createraincloudplot) | default | [`editRaincloudPlot`](../../../reference/actions/charts-data/#editraincloudplot) |
+| Quantitative observations; one bin policy; optional weights | [`createHistogram`](../../../reference/actions/charts-data/#createhistogram) | default, basic | [`editPlot`](../../../reference/actions/charts-data/#editplot) · [`switchMark`](../../../reference/actions/charts-data/#switchmark) |
+| Finite numeric observations and KDE decisions | [`createDensityPlot`](../../../reference/actions/statistics/#createdensityplot) | default | [`editPlot`](../../../reference/actions/charts-data/#editplot) · [`switchMark`](../../../reference/actions/charts-data/#switchmark) · [`editDensity`](../../../reference/actions/encodings/#editdensity) · [`editAreaMark`](../../../reference/actions/marks/#editareamark) |
+| Numeric support observations; optional group and weight field | [`createECDFPlot`](../../../reference/actions/charts-data/#createecdfplot) | default | [`editPlot`](../../../reference/actions/charts-data/#editplot) · [`switchMark`](../../../reference/actions/charts-data/#switchmark) · [`editECDFPlot`](../../../reference/actions/charts-data/#editecdfplot) |
+| One categorical and one quantitative role; constructor may defer roles | [`createBoxPlot`](../../../reference/actions/statistics/#createboxplot) | default | [`editPlot`](../../../reference/actions/charts-data/#editplot) · [`switchMark`](../../../reference/actions/charts-data/#switchmark) · [`editBoxPlot`](../../../reference/actions/statistics/#editboxplot) |
+| Category and quantitative profile roles; constructor may defer roles | [`createGradientPlot`](../../../reference/actions/statistics/#creategradientplot) | default | [`editPlot`](../../../reference/actions/charts-data/#editplot) · [`switchMark`](../../../reference/actions/charts-data/#switchmark) · [`editGradientPlot`](../../../reference/actions/statistics/#editgradientplot) |
+| Category and quantitative measure; optional two-value split | [`createViolinPlot`](../../../reference/actions/statistics/#createviolinplot) | default | [`editPlot`](../../../reference/actions/charts-data/#editplot) · [`switchMark`](../../../reference/actions/charts-data/#switchmark) · [`editViolinPlot`](../../../reference/actions/statistics/#editviolinplot) |
+| One quantitative or temporal measure | [`createRugPlot`](../../../reference/actions/charts-data/#createrugplot) | default | [`editPlot`](../../../reference/actions/charts-data/#editplot) |
+| One measure, optionally with a categorical slot | [`createStripPlot`](../../../reference/actions/charts-data/#createstripplot) | default | [`editPlot`](../../../reference/actions/charts-data/#editplot) · [`switchMark`](../../../reference/actions/charts-data/#switchmark) |
+| Category and measure for glyph-aware deterministic packing | [`createBeeswarmPlot`](../../../reference/actions/charts-data/#createbeeswarmplot) | default | [`editPlot`](../../../reference/actions/charts-data/#editplot) · [`switchMark`](../../../reference/actions/charts-data/#switchmark) |
+| Shared category/measure rows for density, summary, and observations | [`createRaincloudPlot`](../../../reference/actions/charts-data/#createraincloudplot) | default | [`editPlot`](../../../reference/actions/charts-data/#editplot) · [`switchMark`](../../../reference/actions/charts-data/#switchmark) · [`editRaincloudPlot`](../../../reference/actions/charts-data/#editraincloudplot) |
 
 ## Parts, radial values, and dense samples
 
 | Task / input | Chart action | Package entry | Direct editor |
 | --- | --- | --- | --- |
-| Category counts or category sums for proportional sector angles | [`createPiePlot`](../../../reference/actions/charts-data/#createpieplot) | default | Refine the owned marks, encodings, or guides |
-| Category counts or sums represented by sector area | [`createRosePlot`](../../../reference/actions/charts-data/#createroseplot) | default | Refine the owned marks, encodings, or guides |
-| Category counts or sums represented by radial length | [`createRadialBarPlot`](../../../reference/actions/charts-data/#createradialbarplot) | default | Refine the owned marks, encodings, or guides |
-| Pre-gridded cells or two raw quantitative fields for rectangular bins | [`createHeatmap`](../../../reference/actions/charts-data/#createheatmap) | default, basic | Refine the owned marks, encodings, or guides |
-| Ordered quantitative/temporal x and foldable quantitative y | [`createHorizonPlot`](../../../reference/actions/statistics/#createhorizonplot) | default | [`editHorizon`](../../../reference/actions/encodings/#edithorizon) · [`editAreaMark`](../../../reference/actions/marks/#editareamark) |
+| Category counts or category sums for proportional sector angles | [`createPiePlot`](../../../reference/actions/charts-data/#createpieplot) | default | [`editPlot`](../../../reference/actions/charts-data/#editplot) · [`switchMark`](../../../reference/actions/charts-data/#switchmark) |
+| Category counts or sums represented by sector area | [`createRosePlot`](../../../reference/actions/charts-data/#createroseplot) | default | [`editPlot`](../../../reference/actions/charts-data/#editplot) · [`switchMark`](../../../reference/actions/charts-data/#switchmark) |
+| Category counts or sums represented by radial length | [`createRadialBarPlot`](../../../reference/actions/charts-data/#createradialbarplot) | default | [`editPlot`](../../../reference/actions/charts-data/#editplot) · [`switchMark`](../../../reference/actions/charts-data/#switchmark) |
+| Pre-gridded cells or two raw quantitative fields for rectangular bins | [`createHeatmap`](../../../reference/actions/charts-data/#createheatmap) | default, basic | [`editPlot`](../../../reference/actions/charts-data/#editplot) · [`switchMark`](../../../reference/actions/charts-data/#switchmark) |
+| Ordered quantitative/temporal x and foldable quantitative y | [`createHorizonPlot`](../../../reference/actions/statistics/#createhorizonplot) | default | [`editPlot`](../../../reference/actions/charts-data/#editplot) · [`editHorizon`](../../../reference/actions/encodings/#edithorizon) · [`editAreaMark`](../../../reference/actions/marks/#editareamark) |
 
 ## Multiple views
 

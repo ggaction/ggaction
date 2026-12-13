@@ -9,9 +9,9 @@ The comparison baseline below is the older release used by the migration notes.
 
 | Identity | Value |
 | --- | --- |
-| Contract fingerprint | `sha256:63ef9dded7299abe8461538c62e50cb291fdce81474f372bad5499daa45c7a7e` |
+| Contract fingerprint | `sha256:c687589b76dcabce434974adea206048554c12977e39f3d48c77d40c46ead445` |
 | Example and dataset source | `f2cb783be3032051cb2d259862fdc3870525b6ca` |
-| Runtime source commit | `7edbe8bac23b6a8f4cc6e194ae97b0effaae1592` |
+| Runtime source commit | `current` |
 | Published comparison baseline | `v0.0.13` |
 | Declared actions here | 383 |
 | Declared actions in that release | 234 |

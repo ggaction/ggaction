@@ -1,15 +1,78 @@
 # ggaction
 ggaction is a JavaScript chart-authoring library built around immutable,
-hierarchical actions. Use this file as a routing index. The linked selective
-HTML routes are canonical; the generated full-text bundle is available at
-./llms-full.txt
+hierarchical actions. A model using it has two jobs: create a chart, and revise
+the chart it is given by appending one call. Use this file as a routing index.
+The linked selective HTML routes are canonical; the generated full-text bundle
+is available at ./llms-full.txt
+
+## Two jobs
+
+- Create a chart: `chart().createCanvas({ width, height }).createData({ values })`,
+  then one plot action such as `createBarPlot({ x, y })`. The plot action adds
+  its scales, axes, and grid, and a legend when a field is encoded as color.
+  First runnable chart: ./getting-started/
+- Revise a chart: append one call to the program you were given, for example
+  `program.editPlot({ orientation: "horizontal" })`. Do not rebuild the chain,
+  do not read the earlier calls first, and do not hand-tune layout.
+  Request-to-call table: ./editing-charts/
+
+## Revising a chart by appending one call
+
+Every action returns a new ChartProgram and leaves the earlier one unchanged, so
+a refused call loses nothing. Choose the call by what the request changes:
+
+- The plot itself: `editPlot({ orientation })`, `editPlot({ category })`,
+  `editPlot({ value })`, and `editPlot({ aggregate })` revise a plot with role
+  words; `editPlot` also takes the options of the action that made the plot.
+  State one change per call: one `editPlot` for the orientation, another for
+  the statistic. `switchMark({ to: "line" })` redraws the plot as another kind
+  and keeps its mark id.
+- Category order: `orderCategories({ by: { field, aggregate }, direction })`,
+  `orderCategories({ by: "category" })`, `orderCategories({ by: "count" })`, or
+  `orderCategories({ values: [...] })`.
+- Field encodings: `encodeColor({ field })`; on a scatter plot also
+  `encodeSize({ field })` and `encodeShape({ field })`.
+- Marks: `filterMarks({ field, op, value })`,
+  `highlightMarks({ select: { field, op, value } })`, `createMarkLabels()`,
+  `createReferenceLine({ y })`.
+- Guides and Canvas: `editTitle({ text })`, `editLegend({ position })`,
+  `editXAxisTitle({ text })`, `editYAxisLabels({ fontSize })`, `removeGrid()`,
+  `editCanvas({ width, height })`, `fitCanvas()`.
+- Data: `reviseData({ values })` replaces the rows and redraws the chart.
+
+What an appended call can rely on:
+
+- A title, an axis, and the grid exist at most once: `edit*` creates the part
+  when it is missing, `create*` revises it when it is present, and `remove*`
+  changes nothing when it is already absent. A legend follows the same rule once
+  a field is encoded; the Canvas must already exist.
+- A second `create*` call with the id of an existing mark or dataset is
+  refused. When the error details carry `code: "duplicate-id"`, `use` names the
+  action that revises it, such as `editPlot` or `reviseData`.
+- `target` is optional while one mark is eligible. With several plots an
+  untargeted plot call acts on the one made last; `target: "<mark id>"` names
+  another.
+- Layout fits by default. Never pass margins to make room for a title, legend,
+  or labels: the Canvas makes room and grows when it must.
+  `createCanvas({ layout: "strict" })` opts in to a refusal instead.
+- On a composition from `hconcat` or `vconcat`, an appended chart call applies
+  to every view that accepts it; `target: { childPath: ["<view id>"] }` names
+  one view. On a faceted chart it applies to every cell.
+- When a call is refused, read `getErrorDetails(error)` from
+  `ggaction/diagnostics`: `code`, `reason`, `use`, and `candidates`. Call the
+  action named in `use`, or retry with a value from `candidates`.
+  Diagnostic fields and recovery order: ./errors-and-recovery/
+- Preflight a call without committing it:
+  `describeAction(program, { action, options, execute: true })` from
+  `ggaction/inspection`. `applicability: "supported"` means the call is
+  accepted; a refusal puts its `reason`, `use`, and `candidates` in `findings`.
+  Result fields: ./inspection/#preflight-an-action
 
 ## Start
 
 - Development/release status and exact source identity: ./version/
 
 - Documentation overview: ./
-- npm installation and first runnable chart: ./getting-started/
 - Local one-tool MCP for compact chart-authoring knowledge: ./mcp/
 - Bounded complete-program bootstrap and canonical capability IDs: ./llm-authoring/
 - Chart recipes: ./recipes/
@@ -122,7 +185,6 @@ requirements after resolving each part.
 - Bounded MCP resource catalog: ./mcp-resources.json
 - Bounded MCP resource-catalog schema: ./schemas/mcp-resources.schema.json
 - Exact public ChartProgram declaration: ./types/program.d.ts
-- Editing a Chart: ./editing-charts/
 - Tutorials: ./tutorials/
 - Polar Line and Radar Tutorial: ./tutorials/polar-lines/
 - Polar Arc Tutorial: ./tutorials/polar-arcs/
@@ -197,8 +259,6 @@ requirements after resolving each part.
 - Runtime and Browser Compatibility: ./compatibility/
 - Responsive Charts: ./responsive-charts/
 - Data Updates and Live Refresh: ./data-updates/
-- Program Inspection: ./inspection/
-- Errors and Recovery: ./errors-and-recovery/
 - Versioning and Documentation Provenance: ./versioning/
 - Fonts and Text Rendering: ./fonts/
 - TypeScript: ./typescript/

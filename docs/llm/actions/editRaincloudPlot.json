@@ -32,10 +32,8 @@
   ],
   "wraps": [
     "removeMark",
-    "editScale",
-    "createViolinPlot",
-    "createIntervalPlot",
-    "createStripPlot"
+    "removeScale",
+    "createRaincloudPlot"
   ],
   "editableVia": [
     "editRaincloudPlot"

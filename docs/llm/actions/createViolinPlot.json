@@ -40,6 +40,8 @@
     "createGuides"
   ],
   "editableVia": [
+    "editPlot",
+    "switchMark",
     "editViolinPlot"
   ],
   "supports": {

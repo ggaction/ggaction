@@ -42,7 +42,10 @@
     "encodeYRange",
     "encodeXRange"
   ],
-  "editableVia": [],
+  "editableVia": [
+    "editPlot",
+    "switchMark"
+  ],
   "supports": {
     "entryPoints": [
       "default",

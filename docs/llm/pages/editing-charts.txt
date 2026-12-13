@@ -206,11 +206,35 @@ A unit of any size can be faceted. When the unit has no room for the panel
 headers, it gains the height they need, and the width when a header is wider
 than its panel. A facet title wider than the facet wraps to it.
 
-A composition of different charts (`hconcat`, `vconcat`) has no single unit.
-Name the view the call edits:
+## Compositions of charts
+
+A composition of different charts (`hconcat`, `vconcat`) is several views drawn
+together. A call appended to it, with no view named, is said to each view and
+lands on every view that accepts it:
 
 ```javascript
-dashboard.editTitle({ target: { childPath: ["left"] }, text: "Revenue" });
+dashboard.encodeColor({ target: "bars", field: "country" }); // the view that holds "bars"
+dashboard.editBarMark({ fill: "crimson" });                   // every view that draws bars
+dashboard.removeGrid();                                       // every view
+dashboard.reviseData({ values: rows });                       // every view that reads that data
+```
+
+So a call that names a mark, a field or a dataset finds the views that hold
+it. A facet inside the composition is one view and replays the call on its
+unit. When no view accepts the call it is rejected: with the one reason when
+the views agree, otherwise with each view's reason after its name.
+
+The Canvas of a composition is the composed one. `editCanvas({ width, height })`
+gives the whole composition that size: the room the composition adds around
+its views stays, and the views share the rest in the proportions they have. A
+facet shares it among its columns and rows. Everything else asked of the
+Canvas (`background`, `margin`, `layout`) and `fitCanvas()` are asked of each
+view. `createTitle` and `editTitle` title the composition itself.
+
+To edit one view only, name it:
+
+```javascript
+dashboard.editXAxisTitle({ target: { childPath: ["left"] }, text: "Revenue" });
 ```
 
 ## Field encodings on a finished plot
@@ -299,7 +323,7 @@ change it, or give the new one another id.`
 | `encoded-property` | A constant conflicts with a field encoding | The action in `use` (`encodeColor` or `encodeStroke` with `value`) |
 | `discrete-axis` | A tick count was requested on a category axis | `values` on that axis, or the count on the other axis |
 | `selection-grain` | A selection names a field the drawn marks do not keep | Filter the data instead of the marks |
-| `composition` | A unit call on a composition of different charts | The same call with `target: { childPath: [...] }` |
+| `composition` | No view of a composition accepts the call; the message carries each view's reason | A call one of the views accepts, or `target: { childPath: [...] }` to name the view |
 | `guide-space` | Strict layout, an exact plot, or a facet or composition child whose guides do not fit | A larger Canvas, or the default layout |
 | `outside-domain` | A reference value beyond a fixed scale domain | A value inside the domain, or `editScale({ id, domain })` first |
 | `channel` | `orderCategories` named a channel without categories | Omit `channel`, or use one from `candidates` |

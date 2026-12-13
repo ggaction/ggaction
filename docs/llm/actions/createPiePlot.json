@@ -39,7 +39,10 @@
     "createGuides",
     "encodeR"
   ],
-  "editableVia": [],
+  "editableVia": [
+    "editPlot",
+    "switchMark"
+  ],
   "supports": {
     "entryPoints": [
       "default"

@@ -39,7 +39,9 @@
     "editSemantic",
     "encodeAngle"
   ],
-  "editableVia": [],
+  "editableVia": [
+    "editPlot"
+  ],
   "supports": {
     "entryPoints": [
       "default"

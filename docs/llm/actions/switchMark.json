@@ -68,18 +68,27 @@
     {
       "name": "to",
       "required": true,
-      "type": "unknown"
+      "type": "PlotKind"
     },
     {
       "name": "orientation",
       "required": false,
-      "type": "unknown"
+      "type": "\"horizontal\" | \"vertical\" | undefined"
     }
   ],
   "callPatterns": [
     "switchMark({ to, target?, orientation? })"
   ],
   "snippet": "program.switchMark({ to: \"line\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\" at details.optionPath \"to\": the kind is not one switchMark draws.",
+      "fix": "Use a kind from details.candidates."
+    },
+    {
+      "error": "reason \"not-a-total\": the new kind shows parts of a whole and the current statistic does not add up.",
+      "fix": "Repeat the call with aggregate from details.candidates, for example switchMark({ to: \"pie\", aggregate: \"sum\" })."
+    }
+  ],
   "route": "/reference/actions/charts-data/#switchmark"
 }

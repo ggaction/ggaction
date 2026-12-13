@@ -68,33 +68,42 @@
     {
       "name": "orientation",
       "required": false,
-      "type": "unknown"
+      "type": "\"horizontal\" | \"vertical\" | undefined"
     },
     {
       "name": "category",
       "required": false,
-      "type": "unknown"
+      "type": "string | { field: string } | undefined"
     },
     {
       "name": "value",
       "required": false,
-      "type": "unknown"
+      "type": "string | { field: string; aggregate?: string } | undefined"
     },
     {
       "name": "aggregate",
       "required": false,
-      "type": "unknown"
+      "type": "string | undefined"
     },
     {
       "name": "summary",
       "required": false,
-      "type": "unknown"
+      "type": "string | false | undefined"
     }
   ],
   "callPatterns": [
     "editPlot({ target?, orientation?, category?, value?, aggregate?, summary? })"
   ],
   "snippet": "program.editPlot({ orientation: \"horizontal\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"incompatible-resource\", reason \"no-such-role\" or \"single-orientation\": the plot kind does not take the option at details.optionPath.",
+      "fix": "Drop that option, or use an option of the action that created the plot."
+    },
+    {
+      "error": "code \"missing-resource\": the chart has no plot, or target names none.",
+      "fix": "Call the action in details.use to create a plot, or pass a target from details.candidates."
+    }
+  ],
   "route": "/reference/actions/charts-data/#editplot"
 }

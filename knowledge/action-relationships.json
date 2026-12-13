@@ -1914,6 +1914,7 @@
       "name": "editEndpointPlot",
       "wraps": [
         "removeMark",
+        "removeScale",
         "createDumbbellPlot"
       ]
     },
@@ -1931,6 +1932,7 @@
       "name": "editECDFPlot",
       "wraps": [
         "removeMark",
+        "removeScale",
         "createECDFPlot"
       ]
     },
@@ -2026,17 +2028,17 @@
       "wraps": [
         "createViolinPlot",
         "createBoxPlot",
-        "createBeeswarmPlot"
+        "createBeeswarmPlot",
+        "createIntervalPlot",
+        "createStripPlot"
       ]
     },
     {
       "name": "editRaincloudPlot",
       "wraps": [
         "removeMark",
-        "editScale",
-        "createViolinPlot",
-        "createIntervalPlot",
-        "createStripPlot"
+        "removeScale",
+        "createRaincloudPlot"
       ]
     },
     {

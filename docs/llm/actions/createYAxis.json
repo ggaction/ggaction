@@ -122,7 +122,7 @@
     {
       "name": "title",
       "required": false,
-      "type": "false | Omit<AxisTitleOptions<YAxisPosition>, \"position\" | \"scale\" | \"target\"> | undefined"
+      "type": "string | false | Omit<AxisTitleOptions<YAxisPosition>, \"position\" | \"scale\" | \"target\"> | undefined"
     },
     {
       "name": "target",

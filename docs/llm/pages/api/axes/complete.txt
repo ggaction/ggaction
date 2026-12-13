@@ -104,8 +104,10 @@ program
 
 The complete-axis `offset` moves its line, ticks, labels and title outward together.
 It must be non-negative; zero restores the plot edge. Marks and grids stay fixed.
-Whole-axis edits validate labels against the final title position on the same axis,
-including numeric title offsets. A genuine final collision still rejects the edit.
+A title whose numeric offset would put it on its own labels is placed just clear of
+them instead, unless the title sets `overlap: "allow"`. With `createCanvas({ layout:
+"strict" })`, a final title and label collision rejects the edit with
+`reason: "guide-collision"`.
 The nested title `offset` is signed: positive outward, negative into the plot.
 `alongOffset` is a separate translation along the axis: positive right for X and
 down for Y, even with a reversed scale. Numeric `at` still means a scale-domain value.
@@ -119,8 +121,9 @@ remove and recreate a title without `offset` to restore automatic title clearanc
 
 Explicit label `align` changes text anchoring before rotation while keeping existing
 resolved label positions. It takes precedence over inferred side/flush anchoring.
-Remove and recreate labels without alignment to restore inference. All final rotated
-bounds must still fit, and axis-title/label collision checks remain active.
+Remove and recreate labels without alignment to restore inference. The default layout
+makes room for the final rotated bounds; with `layout: "strict"` they must fit the
+authored margins, and axis-title/label collision checks remain active.
 
 ## Styling native tick dashes
 
@@ -259,9 +262,12 @@ program.createAxes({
 ```
 
 Top ticks point upward and right ticks point right. Labels and titles are
-placed outward from the selected edge. The Canvas margin must already be large
-enough; guide creation does not resize it. A later explicit `fitCanvas()` call
-can shrink excess margin on a Full unit chart.
+placed outward from the selected edge. No margin has to be prepared for the new
+edge: on the default layout the plot gives up the room the axis needs, and the
+Canvas grows when the plot cannot. With `createCanvas({ layout: "strict" })`
+the margin must already be large enough, and the call is rejected otherwise
+(`reason: "canvas-overflow"` or `"guide-collision"`). A later explicit
+`fitCanvas()` call can shrink excess margin on a Full unit chart.
 
 Cartesian label styles accept `rotation`, `maxWidth`, `wrap`, `lineHeight`, and
 `overlap` in focused label actions, ticks-and-labels groups, and complete axis
@@ -288,9 +294,17 @@ program.createXAxis({
 });
 ```
 
-`overlap` defaults to `"error"`. Explicit `"allow"` permits label-to-label
-intersection. Canvas overflow still fails; title-label collisions are controlled
-separately by the title policy below.
+`overlap` defaults to `"error"`, which means the labels may not overlap each
+other. On the default layout that is not a failure: labels that would overlap
+are wrapped, turned to 45 and then 90 degrees, and then thinned to every kth
+label until they fit, and `inspectProgram().layouts[].labels` reports the stage
+and the labels that were kept. Explicit `"allow"` keeps every label as
+authored and permits label-to-label intersection; labels that then extend past
+the Canvas edge grow the Canvas. With `createCanvas({ layout: "strict" })`
+nothing is adjusted: overlapping labels are rejected with
+`reason: "label-overlap"` and labels beyond the margin with
+`reason: "canvas-overflow"`. Title-label collisions are controlled separately
+by the title policy below.
 `editXAxisLabels({ maxWidth: false })` or its y counterpart removes wrapping;
 that reset cannot include `wrap` or `lineHeight` in the same call. Canvas and
 scale replay rebuild the same lines from the stored policy. The 10,000-item
@@ -317,7 +331,8 @@ Fragment after a data-backed Cartesian chart has been created:
 ```
 
 Focused title editors and whole-axis edits accept the same policy. Omitted edits
-preserve it; an explicit `"error"` reset must fit without that collision. The
+preserve it; an explicit `"error"` reset moves the title clear of its labels on
+the default layout and must fit without that collision under `layout: "strict"`. The
 policy belongs to one axis title and remains valid when labels are created or
 edited later, including named axes, facets and saved programs.
 

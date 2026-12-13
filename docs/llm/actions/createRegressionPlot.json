@@ -37,7 +37,10 @@
     "createScatterPlot",
     "createRegression"
   ],
-  "editableVia": [],
+  "editableVia": [
+    "editPlot",
+    "switchMark"
+  ],
   "supports": {
     "entryPoints": [
       "default"

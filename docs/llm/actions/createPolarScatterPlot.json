@@ -38,7 +38,9 @@
     "encodeR",
     "encodePointRadius"
   ],
-  "editableVia": [],
+  "editableVia": [
+    "editPlot"
+  ],
   "supports": {
     "entryPoints": [
       "default"

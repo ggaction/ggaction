@@ -33,6 +33,7 @@
   ],
   "wraps": [
     "removeMark",
+    "removeScale",
     "createDumbbellPlot"
   ],
   "editableVia": [

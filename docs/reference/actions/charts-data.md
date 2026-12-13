@@ -3963,11 +3963,11 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `orientation` | Optional / branch-dependent | `unknown` |
-| `category` | Optional / branch-dependent | `unknown` |
-| `value` | Optional / branch-dependent | `unknown` |
-| `aggregate` | Optional / branch-dependent | `unknown` |
-| `summary` | Optional / branch-dependent | `unknown` |
+| `orientation` | Optional / branch-dependent | `"horizontal" \| "vertical" \| undefined` |
+| `category` | Optional / branch-dependent | `string \| { field: string } \| undefined` |
+| `value` | Optional / branch-dependent | `string \| { field: string; aggregate?: string } \| undefined` |
+| `aggregate` | Optional / branch-dependent | `string \| undefined` |
+| `summary` | Optional / branch-dependent | `string \| false \| undefined` |
 
 </details>
 
@@ -4008,8 +4008,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `to` | Required | `unknown` |
-| `orientation` | Optional / branch-dependent | `unknown` |
+| `to` | Required | `PlotKind` |
+| `orientation` | Optional / branch-dependent | `"horizontal" \| "vertical" \| undefined` |
 
 </details>
 

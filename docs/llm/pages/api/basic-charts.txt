@@ -97,9 +97,11 @@ export function createGlobalTemperatureHeatmap(temperatures) {
 | `createHeatmap` | `{ x, y }`, or `{ x, y, bin: {} }` | applicable guides |
 
 These facades create a complete common Cartesian chart from fields. After
-creation, editing returns to the action that owns the decision; for example,
-use `encodeY`, `editScale`, `editBarMark`, or `editLegend` rather than a generic
-facade editor.
+creation, revise the plot by appending a call: `editPlot` restates any option
+of the facade, and `switchMark` redraws the plot as another kind (see
+[Revise or redraw a plot](../../../api/basic-charts/#revise-or-redraw-a-plot)). The actions that own one
+decision, such as `encodeY`, `editScale`, `editBarMark`, or `editLegend`, remain
+available for that decision.
 
 ### The Basic package entry
 
@@ -112,6 +114,72 @@ for scale-type transitions, or create a new scale ID in Basic. See
 Basic also supports `createParameter` and `createComputedData`, including explicit
 version 2 expressions. Parameter editing/removal and derived-data editing remain
 Full actions. [Expressions and parameters](../../../api/data/expressions-and-normalization/)
+
+## Revise or redraw a plot
+
+A plot made by one of these facades, or by any other `create*Plot` action, is
+revised by appending a call to the program. You do not go back to the `create`
+call or rebuild the chart. Both actions are part of the Full `ggaction` entry;
+`ggaction/basic` does not include them.
+
+```text
+editPlot(options: EditPlotOptions): ChartProgram
+switchMark(options: SwitchMarkOptions): ChartProgram
+```
+
+| Action | Options | Result |
+| --- | --- | --- |
+| `editPlot` | `{ target?, ...options }`: any option of the plot's create action, or a role word | The same kind of plot with those options restated; every option the call does not name stays |
+| `switchMark` | `{ target?, to, ...options }`: `to` names the new kind; other options are passed to that kind | The same data, roles, and guides drawn as another kind |
+
+`target` is the plot's `id`. Omit it when the chart has one plot. `to` is one
+of `bar`, `line`, `area`, `point`, `dot`, `lollipop`, `pie`, `rose`,
+`radialBar`, `histogram`, `density`, `ecdf`, `box`, `violin`, `gradient`,
+`strip`, `beeswarm`, `raincloud`, `regression`, or `heatmap`. The chart title,
+the axes, and the legend are kept. To change a statistic as well as the kind,
+append `editPlot` after `switchMark`.
+
+Role words name what an option does rather than where it is drawn, so the same
+word works whether the plot is vertical or horizontal and whatever kind it is:
+
+| Role word | Restates | Example |
+| --- | --- | --- |
+| `category` | The field whose values lay out the marks | `editPlot({ category: "channel" })` |
+| `value` | The measured field | `editPlot({ value: "profit" })` |
+| `aggregate` or `summary` | How rows are summarized into one mark | `editPlot({ aggregate: "mean" })` |
+| `orientation` | `"vertical"` or `"horizontal"` | `editPlot({ orientation: "horizontal" })` |
+
+A role word the plot's kind does not have is rejected, not ignored. A scatter
+plot draws one mark per row, so `aggregate` is rejected with
+`reason: "no-such-role"`; a histogram or a pie has one orientation, so
+`orientation` is rejected with `reason: "single-orientation"`. A new kind that
+needs a position the plot does not have, such as a category for a histogram
+redrawn as bars, is rejected with `reason: "role-missing"`, and the fields to
+choose from are in `candidates`. See [Errors and Recovery](../../../errors-and-recovery/#reasons).
+
+The two examples continue from `program`, a bar plot of total sales per region
+made with `createBarPlot({ x: "region", y: { field: "sales", aggregate: "sum" } })`
+over rows that have `region`, `sales`, and `profit`.
+
+Show mean profit instead of total sales:
+
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
+
+```javascript
+const byProfit = program.editPlot({ value: "profit", aggregate: "mean" });
+```
+
+Draw the same totals as a line:
+
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
+
+```javascript
+const asLine = program.switchMark({ to: "line" });
+```
+
+[Editing a Chart](../../../editing-charts/#revise-or-redraw-any-plot) is the guide
+to these two actions: what each kind keeps, how a session of appended requests
+reads, and how compositions and facets take the same calls.
 
 ## Shared behavior
 
@@ -137,9 +205,12 @@ Full actions. [Expressions and parameters](../../../api/data/expressions-and-nor
  plots have no owned appearance legend. Use the lower guide actions to describe
  another layer. Heatmap interval-color legends are currently unsupported.
 - A facade validates its complete option object before changing the program.
-- To revise the result, use the resource action that owns the decision, such as
- `encodeX`, `editScale`, `editPointMark`, or `editLegend`. Aggregate
- `editScatterPlot`-style actions are intentionally not provided.
+- To revise the result, append `editPlot` with the facade options to change, or
+ `switchMark` to redraw the plot as another kind; see
+ [Revise or redraw a plot](../../../api/basic-charts/#revise-or-redraw-a-plot). A resource action that
+ owns one decision, such as `encodeX`, `editScale`, `editPointMark`, or
+ `editLegend`, changes that decision alone. There is no separate
+ `editScatterPlot`-style action per facade: `editPlot` serves every plot.
 
 Canvas and source data remain separate authoring decisions. Basic chart
 actions never create either one or silently choose among ambiguous resources.
@@ -261,7 +332,9 @@ The action carries over the bar's aggregate or reuses a supplied summary.
 Call `switchCategoryMark({ to: "bar" })` on the result to switch back.
 The [working example](https://github.com/ggaction/ggaction/tree/f2cb783be3032051cb2d259862fdc3870525b6ca/examples/switch-category-mark)
 shows how the category order follows a later change of measure.
-This action requires the full program.
+This action requires the full program. For a plot that has guides, or to
+reach any other kind, append `switchMark({ to: "dot" })` instead: it draws one
+point per category from the same aggregate and keeps the axes and title.
 
 Use `{ lower, upper }` on one axis for raw interval bars. The opposite axis
 may be categorical, temporal, or numeric. Bounds remain per-row values: no mean, sum,

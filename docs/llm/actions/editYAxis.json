@@ -110,7 +110,7 @@
     {
       "name": "title",
       "required": false,
-      "type": "false | VisibleGuide<Omit<AxisTitleOptions<YAxisPosition>, \"position\" | \"scale\" | \"target\">> | undefined"
+      "type": "string | false | VisibleGuide<Omit<AxisTitleOptions<YAxisPosition>, \"position\" | \"scale\" | \"target\">> | undefined"
     }
   ],
   "callPatterns": [

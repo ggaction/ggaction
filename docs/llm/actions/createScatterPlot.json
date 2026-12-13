@@ -44,7 +44,10 @@
     "encodeSize",
     "encodePointRadius"
   ],
-  "editableVia": [],
+  "editableVia": [
+    "editPlot",
+    "switchMark"
+  ],
   "supports": {
     "entryPoints": [
       "default",

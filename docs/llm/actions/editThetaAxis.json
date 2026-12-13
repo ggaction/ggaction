@@ -86,7 +86,7 @@
     {
       "name": "title",
       "required": false,
-      "type": "false | VisibleGuide<PolarTitleOptions> | undefined"
+      "type": "string | false | VisibleGuide<PolarTitleOptions> | undefined"
     },
     {
       "name": "target",

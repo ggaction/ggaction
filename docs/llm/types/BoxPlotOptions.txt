@@ -3,8 +3,8 @@ export interface BoxPlotOptions {
   id?: string;
   target?: string;
   data?: string;
-  x?: BoxPlotPositionChannel;
-  y?: BoxPlotPositionChannel;
+  x?: string | BoxPlotPositionChannel;
+  y?: string | BoxPlotPositionChannel;
   coordinate?: string;
   color?: string | {
     field: string;

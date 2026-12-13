@@ -1268,8 +1268,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `id` | Optional / branch-dependent | `string \| undefined` |
 | `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 | `data` | Optional / branch-dependent | `string \| undefined` |
-| `x` | Optional / branch-dependent | `BoxPlotPositionChannel \| undefined` |
-| `y` | Optional / branch-dependent | `BoxPlotPositionChannel \| undefined` |
+| `x` | Optional / branch-dependent | `string \| BoxPlotPositionChannel \| undefined` |
+| `y` | Optional / branch-dependent | `string \| BoxPlotPositionChannel \| undefined` |
 | `coordinate` | Optional / branch-dependent | `string \| undefined` |
 | `color` | Optional / branch-dependent | `string \| { field: string; fieldType?: "nominal" \| "ordinal" \| undefined; scale?: NonPointCategoricalColorScaleOptions \| undefined; palette?: Palette \| undefined; } \| { ...; } \| undefined` |
 | `whisker` | Optional / branch-dependent | `BoxPlotWhisker \| undefined` |
@@ -1320,8 +1320,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `summary` | Optional / branch-dependent | `false \| BoxPlotSummaryFields \| undefined` |
 | `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 | `data` | Optional / branch-dependent | `string \| undefined` |
-| `x` | Optional / branch-dependent | `BoxPlotPositionChannel \| undefined` |
-| `y` | Optional / branch-dependent | `BoxPlotPositionChannel \| undefined` |
+| `x` | Optional / branch-dependent | `string \| BoxPlotPositionChannel \| undefined` |
+| `y` | Optional / branch-dependent | `string \| BoxPlotPositionChannel \| undefined` |
 | `whisker` | Optional / branch-dependent | `BoxPlotWhisker \| undefined` |
 | `width` | Optional / branch-dependent | `BoxPlotWidth \| undefined` |
 | `outliers` | Optional / branch-dependent | `boolean \| undefined` |
@@ -1360,8 +1360,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `id` | Optional / branch-dependent | `string \| undefined` |
 | `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 | `data` | Optional / branch-dependent | `string \| undefined` |
-| `x` | Optional / branch-dependent | `BoxPlotPositionChannel \| undefined` |
-| `y` | Optional / branch-dependent | `BoxPlotPositionChannel \| undefined` |
+| `x` | Optional / branch-dependent | `string \| BoxPlotPositionChannel \| undefined` |
+| `y` | Optional / branch-dependent | `string \| BoxPlotPositionChannel \| undefined` |
 | `coordinate` | Optional / branch-dependent | `string \| undefined` |
 | `color` | Optional / branch-dependent | `{ value: string; } \| BasicColorChannel \| undefined` |
 | `density` | Optional / branch-dependent | `GradientPlotDensityOptions \| undefined` |
@@ -1409,8 +1409,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 | --- | --- | --- |
 | `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 | `data` | Optional / branch-dependent | `string \| undefined` |
-| `x` | Optional / branch-dependent | `BoxPlotPositionChannel \| undefined` |
-| `y` | Optional / branch-dependent | `BoxPlotPositionChannel \| undefined` |
+| `x` | Optional / branch-dependent | `string \| BoxPlotPositionChannel \| undefined` |
+| `y` | Optional / branch-dependent | `string \| BoxPlotPositionChannel \| undefined` |
 | `density` | Optional / branch-dependent | `GradientPlotDensityOptions \| undefined` |
 | `width` | Optional / branch-dependent | `{ band?: number \| undefined; } \| undefined` |
 | `gradient` | Optional / branch-dependent | `GradientPlotAppearanceOptions \| undefined` |

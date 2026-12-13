@@ -2,7 +2,7 @@
   "schemaVersion": 3,
   "packageVersion": "0.0.29",
   "typeSource": "types/program.d.ts",
-  "errorPolicy": "An empty errors array means the compact card has no curated error override; consult the canonical route for validation, inference, and recovery behavior.",
+  "errorPolicy": "An empty errors array means the compact card has no curated error override. For any refused call read getErrorDetails(error): code, reason, use, candidates; call the action in use or retry with a candidate. Preflight with describeAction(program, { action, options, execute: true }).",
   "count": 383,
   "cards": [
     {
@@ -16827,6 +16827,8 @@
         "encodeY"
       ],
       "editableVia": [
+        "editPlot",
+        "switchMark",
         "editBoxPlot"
       ],
       "supports": {
@@ -16894,12 +16896,12 @@
         {
           "name": "x",
           "required": false,
-          "type": "BoxPlotPositionChannel | undefined"
+          "type": "string | BoxPlotPositionChannel | undefined"
         },
         {
           "name": "y",
           "required": false,
-          "type": "BoxPlotPositionChannel | undefined"
+          "type": "string | BoxPlotPositionChannel | undefined"
         },
         {
           "name": "coordinate",
@@ -17048,12 +17050,12 @@
         {
           "name": "x",
           "required": false,
-          "type": "BoxPlotPositionChannel | undefined"
+          "type": "string | BoxPlotPositionChannel | undefined"
         },
         {
           "name": "y",
           "required": false,
-          "type": "BoxPlotPositionChannel | undefined"
+          "type": "string | BoxPlotPositionChannel | undefined"
         },
         {
           "name": "whisker",
@@ -17135,6 +17137,8 @@
         "encodeY"
       ],
       "editableVia": [
+        "editPlot",
+        "switchMark",
         "editGradientPlot"
       ],
       "supports": {
@@ -17193,12 +17197,12 @@
         {
           "name": "x",
           "required": false,
-          "type": "BoxPlotPositionChannel | undefined"
+          "type": "string | BoxPlotPositionChannel | undefined"
         },
         {
           "name": "y",
           "required": false,
-          "type": "BoxPlotPositionChannel | undefined"
+          "type": "string | BoxPlotPositionChannel | undefined"
         },
         {
           "name": "coordinate",
@@ -17334,12 +17338,12 @@
         {
           "name": "x",
           "required": false,
-          "type": "BoxPlotPositionChannel | undefined"
+          "type": "string | BoxPlotPositionChannel | undefined"
         },
         {
           "name": "y",
           "required": false,
-          "type": "BoxPlotPositionChannel | undefined"
+          "type": "string | BoxPlotPositionChannel | undefined"
         },
         {
           "name": "density",
@@ -17411,6 +17415,8 @@
         "createGuides"
       ],
       "editableVia": [
+        "editPlot",
+        "switchMark",
         "editViolinPlot"
       ],
       "supports": {
@@ -18296,7 +18302,7 @@
         {
           "name": "title",
           "required": false,
-          "type": "false | Omit<AxisTitleOptions<XAxisPosition>, \"position\" | \"scale\" | \"target\"> | undefined"
+          "type": "string | false | Omit<AxisTitleOptions<XAxisPosition>, \"position\" | \"scale\" | \"target\"> | undefined"
         },
         {
           "name": "target",
@@ -18435,7 +18441,7 @@
         {
           "name": "title",
           "required": false,
-          "type": "false | Omit<AxisTitleOptions<YAxisPosition>, \"position\" | \"scale\" | \"target\"> | undefined"
+          "type": "string | false | Omit<AxisTitleOptions<YAxisPosition>, \"position\" | \"scale\" | \"target\"> | undefined"
         },
         {
           "name": "target",
@@ -21687,7 +21693,7 @@
         {
           "name": "title",
           "required": false,
-          "type": "false | VisibleGuide<Omit<AxisTitleOptions<XAxisPosition>, \"position\" | \"scale\" | \"target\">> | undefined"
+          "type": "string | false | VisibleGuide<Omit<AxisTitleOptions<XAxisPosition>, \"position\" | \"scale\" | \"target\">> | undefined"
         }
       ],
       "callPatterns": [
@@ -21809,7 +21815,7 @@
         {
           "name": "title",
           "required": false,
-          "type": "false | VisibleGuide<Omit<AxisTitleOptions<YAxisPosition>, \"position\" | \"scale\" | \"target\">> | undefined"
+          "type": "string | false | VisibleGuide<Omit<AxisTitleOptions<YAxisPosition>, \"position\" | \"scale\" | \"target\">> | undefined"
         }
       ],
       "callPatterns": [
@@ -29713,7 +29719,7 @@
         {
           "name": "title",
           "required": false,
-          "type": "false | PolarTitleOptions | undefined"
+          "type": "string | false | PolarTitleOptions | undefined"
         },
         {
           "name": "target",
@@ -29815,7 +29821,7 @@
         {
           "name": "title",
           "required": false,
-          "type": "false | RadialTitleOptions | undefined"
+          "type": "string | false | RadialTitleOptions | undefined"
         },
         {
           "name": "scale",
@@ -29938,7 +29944,7 @@
         {
           "name": "title",
           "required": false,
-          "type": "false | VisibleGuide<PolarTitleOptions> | undefined"
+          "type": "string | false | VisibleGuide<PolarTitleOptions> | undefined"
         },
         {
           "name": "target",
@@ -30021,7 +30027,7 @@
         {
           "name": "title",
           "required": false,
-          "type": "false | VisibleGuide<RadialTitleOptions> | undefined"
+          "type": "string | false | VisibleGuide<RadialTitleOptions> | undefined"
         },
         {
           "name": "visible",
@@ -34107,7 +34113,10 @@
         "encodeSize",
         "encodePointRadius"
       ],
-      "editableVia": [],
+      "editableVia": [
+        "editPlot",
+        "switchMark"
+      ],
       "supports": {
         "entryPoints": [
           "default",
@@ -34256,7 +34265,9 @@
         "encodeColor",
         "createGuides"
       ],
-      "editableVia": [],
+      "editableVia": [
+        "editPlot"
+      ],
       "supports": {
         "entryPoints": [
           "default"
@@ -34391,6 +34402,8 @@
         "encodePointRadius"
       ],
       "editableVia": [
+        "editPlot",
+        "switchMark",
         "editEndpointPlot"
       ],
       "supports": {
@@ -34545,6 +34558,8 @@
         "createGuides"
       ],
       "editableVia": [
+        "editPlot",
+        "switchMark",
         "editEndpointPlot"
       ],
       "supports": {
@@ -34707,6 +34722,7 @@
         "createPointMark"
       ],
       "editableVia": [
+        "editPlot",
         "editEndpointPlot"
       ],
       "supports": {
@@ -34860,6 +34876,7 @@
       ],
       "wraps": [
         "removeMark",
+        "removeScale",
         "createDumbbellPlot"
       ],
       "editableVia": [
@@ -35006,6 +35023,8 @@
         "encodeGroup"
       ],
       "editableVia": [
+        "editPlot",
+        "switchMark",
         "editECDFPlot"
       ],
       "supports": {
@@ -35148,6 +35167,7 @@
       ],
       "wraps": [
         "removeMark",
+        "removeScale",
         "createECDFPlot"
       ],
       "editableVia": [
@@ -35276,7 +35296,9 @@
         "encodeX",
         "encodeY"
       ],
-      "editableVia": [],
+      "editableVia": [
+        "editPlot"
+      ],
       "supports": {
         "entryPoints": [
           "default"
@@ -35422,7 +35444,10 @@
         "createScatterPlot",
         "createRegression"
       ],
-      "editableVia": [],
+      "editableVia": [
+        "editPlot",
+        "switchMark"
+      ],
       "supports": {
         "entryPoints": [
           "default"
@@ -35636,7 +35661,10 @@
         "encodeStrokeDash",
         "createGuides"
       ],
-      "editableVia": [],
+      "editableVia": [
+        "editPlot",
+        "switchMark"
+      ],
       "supports": {
         "entryPoints": [
           "default",
@@ -35773,7 +35801,9 @@
         "encodeR",
         "encodePointRadius"
       ],
-      "editableVia": [],
+      "editableVia": [
+        "editPlot"
+      ],
       "supports": {
         "entryPoints": [
           "default"
@@ -35911,7 +35941,9 @@
         "encodeGroup",
         "encodeColor"
       ],
-      "editableVia": [],
+      "editableVia": [
+        "editPlot"
+      ],
       "supports": {
         "entryPoints": [
           "default"
@@ -36047,6 +36079,7 @@
         "createPolarLinePlot"
       ],
       "editableVia": [
+        "editPlot",
         "editRadarPlot"
       ],
       "supports": {
@@ -36273,7 +36306,9 @@
         "editSemantic",
         "encodeAngle"
       ],
-      "editableVia": [],
+      "editableVia": [
+        "editPlot"
+      ],
       "supports": {
         "entryPoints": [
           "default"
@@ -36400,7 +36435,10 @@
         "encodeY",
         "encodePointRadius"
       ],
-      "editableVia": [],
+      "editableVia": [
+        "editPlot",
+        "switchMark"
+      ],
       "supports": {
         "entryPoints": [
           "default"
@@ -36545,7 +36583,10 @@
         "createStripPlot",
         "packPoints"
       ],
-      "editableVia": [],
+      "editableVia": [
+        "editPlot",
+        "switchMark"
+      ],
       "supports": {
         "entryPoints": [
           "default"
@@ -36690,9 +36731,13 @@
       "wraps": [
         "createViolinPlot",
         "createBoxPlot",
-        "createBeeswarmPlot"
+        "createBeeswarmPlot",
+        "createIntervalPlot",
+        "createStripPlot"
       ],
       "editableVia": [
+        "editPlot",
+        "switchMark",
         "editRaincloudPlot"
       ],
       "supports": {
@@ -36840,10 +36885,8 @@
       ],
       "wraps": [
         "removeMark",
-        "editScale",
-        "createViolinPlot",
-        "createIntervalPlot",
-        "createStripPlot"
+        "removeScale",
+        "createRaincloudPlot"
       ],
       "editableVia": [
         "editRaincloudPlot"
@@ -37103,34 +37146,43 @@
         {
           "name": "orientation",
           "required": false,
-          "type": "unknown"
+          "type": "\"horizontal\" | \"vertical\" | undefined"
         },
         {
           "name": "category",
           "required": false,
-          "type": "unknown"
+          "type": "string | { field: string } | undefined"
         },
         {
           "name": "value",
           "required": false,
-          "type": "unknown"
+          "type": "string | { field: string; aggregate?: string } | undefined"
         },
         {
           "name": "aggregate",
           "required": false,
-          "type": "unknown"
+          "type": "string | undefined"
         },
         {
           "name": "summary",
           "required": false,
-          "type": "unknown"
+          "type": "string | false | undefined"
         }
       ],
       "callPatterns": [
         "editPlot({ target?, orientation?, category?, value?, aggregate?, summary? })"
       ],
       "snippet": "program.editPlot({ orientation: \"horizontal\" })",
-      "errors": [],
+      "errors": [
+        {
+          "error": "code \"incompatible-resource\", reason \"no-such-role\" or \"single-orientation\": the plot kind does not take the option at details.optionPath.",
+          "fix": "Drop that option, or use an option of the action that created the plot."
+        },
+        {
+          "error": "code \"missing-resource\": the chart has no plot, or target names none.",
+          "fix": "Call the action in details.use to create a plot, or pass a target from details.candidates."
+        }
+      ],
       "route": "/reference/actions/charts-data/#editplot"
     },
     {
@@ -37203,19 +37255,28 @@
         {
           "name": "to",
           "required": true,
-          "type": "unknown"
+          "type": "PlotKind"
         },
         {
           "name": "orientation",
           "required": false,
-          "type": "unknown"
+          "type": "\"horizontal\" | \"vertical\" | undefined"
         }
       ],
       "callPatterns": [
         "switchMark({ to, target?, orientation? })"
       ],
       "snippet": "program.switchMark({ to: \"line\" })",
-      "errors": [],
+      "errors": [
+        {
+          "error": "code \"invalid-option\" at details.optionPath \"to\": the kind is not one switchMark draws.",
+          "fix": "Use a kind from details.candidates."
+        },
+        {
+          "error": "reason \"not-a-total\": the new kind shows parts of a whole and the current statistic does not add up.",
+          "fix": "Repeat the call with aggregate from details.candidates, for example switchMark({ to: \"pie\", aggregate: \"sum\" })."
+        }
+      ],
       "route": "/reference/actions/charts-data/#switchmark"
     },
     {
@@ -37262,7 +37323,10 @@
         "encodeYRange",
         "encodeXRange"
       ],
-      "editableVia": [],
+      "editableVia": [
+        "editPlot",
+        "switchMark"
+      ],
       "supports": {
         "entryPoints": [
           "default",
@@ -37417,7 +37481,10 @@
         "encodeColor",
         "createGuides"
       ],
-      "editableVia": [],
+      "editableVia": [
+        "editPlot",
+        "switchMark"
+      ],
       "supports": {
         "entryPoints": [
           "default",
@@ -37592,7 +37659,10 @@
         "encodeX2",
         "encodeY2"
       ],
-      "editableVia": [],
+      "editableVia": [
+        "editPlot",
+        "switchMark"
+      ],
       "supports": {
         "entryPoints": [
           "default",
@@ -37732,7 +37802,9 @@
         "encodeStrokeDash",
         "createGuides"
       ],
-      "editableVia": [],
+      "editableVia": [
+        "editPlot"
+      ],
       "supports": {
         "entryPoints": [
           "default"
@@ -38216,7 +38288,10 @@
         "createGuides",
         "encodeR"
       ],
-      "editableVia": [],
+      "editableVia": [
+        "editPlot",
+        "switchMark"
+      ],
       "supports": {
         "entryPoints": [
           "default"
@@ -38363,7 +38438,10 @@
         "encodeColor",
         "createGuides"
       ],
-      "editableVia": [],
+      "editableVia": [
+        "editPlot",
+        "switchMark"
+      ],
       "supports": {
         "entryPoints": [
           "default"
@@ -38509,7 +38587,10 @@
         "encodeColor",
         "createGuides"
       ],
-      "editableVia": [],
+      "editableVia": [
+        "editPlot",
+        "switchMark"
+      ],
       "supports": {
         "entryPoints": [
           "default"
@@ -38656,6 +38737,8 @@
         "encodeColor"
       ],
       "editableVia": [
+        "editPlot",
+        "switchMark",
         "editDensity",
         "editAreaMark"
       ],
@@ -38853,6 +38936,7 @@
         "createGuides"
       ],
       "editableVia": [
+        "editPlot",
         "editHorizon",
         "editAreaMark"
       ],
@@ -39030,7 +39114,10 @@
         "encodeColor",
         "createGuides"
       ],
-      "editableVia": [],
+      "editableVia": [
+        "editPlot",
+        "switchMark"
+      ],
       "supports": {
         "entryPoints": [
           "default"

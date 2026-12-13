@@ -87,8 +87,10 @@ program.encodeColor({ field: "Origin", layout: "fill" });
 
 Legends default to the right for every supported chart. This example passes
 `position: "bottom", layout: "legacy-bottom"` to retain its compact row near
-the Canvas bottom. The default `layout: "edge"` uses the plot margin instead;
-reserve enough space and set an offset below any x-axis title.
+the Canvas bottom. The legacy row has fixed Canvas anchors, so it needs the
+130-pixel bottom margin of this example. The default `layout: "edge"` needs no
+reserved space: the legend is placed below the x-axis title and the plot gives
+up the room.
 
 ## Key action trace
 

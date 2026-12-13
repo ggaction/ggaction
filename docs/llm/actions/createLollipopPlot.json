@@ -44,6 +44,8 @@
     "createGuides"
   ],
   "editableVia": [
+    "editPlot",
+    "switchMark",
     "editEndpointPlot"
   ],
   "supports": {

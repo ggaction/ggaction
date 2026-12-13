@@ -52,9 +52,9 @@ The source has two rows: `(t=1,value=2)` and `(t=3,value=6)`. Complete produces 
 
 ## Boundaries and failure behavior
 
-Completion adds keys; imputation fills cells and does not add rows. Each observed group/key must be unique. Linear imputation uses position distance, not index distance. Source rows are immutable. Use `reviseData` for compatible new rows and automatic dependent recomputation. The explicit replacement, derivation, and mark binding shown here is useful when restructuring dependencies. To change a transform decision on the same source, use its focused editor with `dependents: "recompute"`.
+Completion adds keys; imputation fills cells and does not add rows. Each observed group/key must be unique. Linear imputation uses position distance, not index distance. Source rows are immutable. To replace them, one appended call is enough: `before.reviseData({ values: [{ t: 1, value: 4 }, { t: 3, value: 8 }] })` replays completion, imputation, and the window, and the line shows the moving means 4, 5, 7 without a second derivation or a mark rebind. The explicit replacement, derivation, and mark binding shown here is for restructuring dependencies, when the new rows should flow through a different pipeline. To change a transform decision on the same source, use its focused editor with `dependents: "recompute"`.
 
-For a compatible source refresh, use `reviseData` to replay this pipeline automatically. The manual replacement steps above are useful when explicitly restructuring dependencies. See [Data updates](../../../data-updates/).
+`reviseData` needs the new rows to keep the fields the pipeline reads (`t` and `value` here); rows without them are rejected and the earlier program stays valid. The `margin: 65` in the program is optional. See [Data updates](../../../data-updates/).
 
 ## Related
 

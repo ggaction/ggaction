@@ -41,6 +41,8 @@
     "encodeGroup"
   ],
   "editableVia": [
+    "editPlot",
+    "switchMark",
     "editECDFPlot"
   ],
   "supports": {

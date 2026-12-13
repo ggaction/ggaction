@@ -36,7 +36,10 @@
     "createStripPlot",
     "packPoints"
   ],
-  "editableVia": [],
+  "editableVia": [
+    "editPlot",
+    "switchMark"
+  ],
   "supports": {
     "entryPoints": [
       "default"

@@ -18,6 +18,11 @@ New here? [Build your first chart](../../getting-started/), then
 [make it interactive](../../tutorials/interactive-chart/) or
 [choose from every chart family](../../api/chart-picker/).
 
+To change a chart, append one call to it, such as
+`program.editTitle({ text: "Sales by region" })` or
+`program.editPlot({ aggregate: "mean" })`. You do not go back to earlier code.
+[Editing a Chart](../../editing-charts/) lists the call for each kind of change.
+
  [Build your first chart Install the package, render a complete chart, and understand the action chain.](../../getting-started/)
  [Start from a chart type Copy the shortest supported scatterplot, line, bar, or area flow.](../../recipes/)
  [Find an action Look up exact signatures, defaults, inference, and related guides.](../../reference/actions/)

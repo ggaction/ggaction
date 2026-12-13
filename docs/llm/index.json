@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
   "packageVersion": "0.0.29",
-  "contractId": "sha256:63ef9dded7299abe8461538c62e50cb291fdce81474f372bad5499daa45c7a7e",
+  "contractId": "sha256:c687589b76dcabce434974adea206048554c12977e39f3d48c77d40c46ead445",
   "identityPolicy": "Match contractId and artifact hashes before mixing page, card, type, or MCP resource data. Task packets must come from the same installed card/resource set; packageVersion alone is insufficient.",
   "artifacts": [
     {
       "path": "actions.json",
-      "sha256": "30f6d84cf4299f3341a52e3c366a17404d679fd5a9f00d9f1c5cb286832b4fc8",
-      "bytes": 1276437
+      "sha256": "d506b6abed7f1fc638a15d3be206f38cc021a4ea63cd45f0aada0a7f0bac67f2",
+      "bytes": 1279058
     },
     {
       "path": "mcp-resources.json",
@@ -31,28 +31,28 @@
     },
     {
       "path": "types/program.d.ts",
-      "sha256": "b675b2675b9b11612ab0650342a182e392cee1706d39e2ada02ce2ead33e9c3a",
-      "bytes": 335606
+      "sha256": "9b902b07fa5291d8e8b5c16a62f32b792b3c4d7f0a76b11d11b55c451115b46f",
+      "bytes": 336072
     }
   ],
   "catalogs": {
     "pages": {
       "count": 190,
       "path": "llm/pages.json",
-      "bytes": 46994,
-      "sha256": "14d90199086f9921b4a85f85f6f099d51e1d9cab2b741781b68a80093724902a"
+      "bytes": 46998,
+      "sha256": "14fde05f31c9cb6bf2c7f354a0e67da3a2d9a550307ba3f4e3de0b0a2f94950b"
     },
     "actions": {
       "count": 383,
       "path": "llm/actions.json",
       "bytes": 109095,
-      "sha256": "f21e1a8c204fb7b0836f54183605970e00d586d09b8a51783689abf51f8d867b"
+      "sha256": "e3ae036483cc5bf3c786fb7d2c8827c514a8903f9a1ac53ac6255195d7d0af19"
     },
     "types": {
       "count": 1058,
       "path": "llm/types.json",
       "bytes": 236202,
-      "sha256": "299a6c91ca3a91b025ed9b84ea48e0918a315e780d2f6bf07c4938f875a7aea8"
+      "sha256": "18a9c936cfda74acb2c5225453a52e6e6fe2d1aac517e6d5160e671fe737bc98"
     }
   },
   "paths": {

@@ -28,7 +28,7 @@
     "title": "LLM Chart Authoring Contract",
     "source": "docs/llm-authoring.md",
     "editSource": "docs/llm-authoring.md",
-    "description": "\"A bounded public contract for complete ggaction programs: exact Canvas and data bootstrap, common histogram and regression tasks, renderers, canonical limitation IDs, and open decisions.\""
+    "description": "\"A bounded public contract for writing and revising ggaction programs: exact Canvas and data bootstrap, append-only editing and recovery, common histogram and regression tasks, renderers, canonical limitation IDs, and open decisions.\""
   },
   "/tutorials/": {
     "title": "Tutorials",
@@ -516,7 +516,7 @@
     "title": "Titles",
     "source": "docs/api/titles.md",
     "editSource": "docs/api/titles.md",
-    "description": "Creates one chart title and an optional subtitle on any Canvas edge.",
+    "description": "A chart has one title with an optional subtitle, on any Canvas edge. The three actions can be appended in any order without checking what is there.",
     "image": "/assets/images/cars-line-chart.png"
   },
   "/api/rendering/": {
@@ -711,7 +711,7 @@
     "title": "Axes",
     "source": "docs/api/axes.md",
     "editSource": "docs/api/axes.md",
-    "description": "Cartesian axis lines, ticks, labels and titles must not overlap a chart title or legend on the same edge.",
+    "description": "An axis is made of a line, ticks, labels, and a title, and each part exists at most once per axis.",
     "image": "/assets/images/cars-scatterplot.png"
   },
   "/api/grids/": {
@@ -790,7 +790,7 @@
     "title": "Responsive Charts",
     "source": "docs/responsive-charts.md",
     "editSource": "docs/responsive-charts.md",
-    "description": "A ggaction ChartProgram has concrete logical Canvas dimensions. Responsive behavior belongs to the host: measure a container, rebuild the immutable program with the new width and…"
+    "description": "A ggaction ChartProgram has concrete logical Canvas dimensions. Responsive behavior belongs to the host: measure a container, append editCanvas({ width, height }) to the program,…"
   },
   "/performance/": {
     "title": "Performance and Large Charts",

@@ -2,5 +2,10 @@ export type SwitchMarkOptions = {
   target?: string;
   to: PlotKind;
   orientation?: "vertical" | "horizontal";
+  /**
+   * Options of the new kind's create action, and the role words every kind
+   * understands (`category`, `value`, `aggregate`) read in the new kind's
+   * terms. `color: false` hands the plot over without its series.
+   */
   [option: string]: unknown;
 };

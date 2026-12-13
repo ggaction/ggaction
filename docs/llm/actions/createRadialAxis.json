@@ -85,7 +85,7 @@
     {
       "name": "title",
       "required": false,
-      "type": "false | RadialTitleOptions | undefined"
+      "type": "string | false | RadialTitleOptions | undefined"
     },
     {
       "name": "scale",

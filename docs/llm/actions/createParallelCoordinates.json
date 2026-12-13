@@ -40,7 +40,9 @@
     "encodeStrokeDash",
     "createGuides"
   ],
-  "editableVia": [],
+  "editableVia": [
+    "editPlot"
+  ],
   "supports": {
     "entryPoints": [
       "default"

@@ -37,6 +37,7 @@
     "createPolarLinePlot"
   ],
   "editableVia": [
+    "editPlot",
     "editRadarPlot"
   ],
   "supports": {

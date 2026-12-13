@@ -39,7 +39,9 @@
     "encodeGroup",
     "encodeColor"
   ],
-  "editableVia": [],
+  "editableVia": [
+    "editPlot"
+  ],
   "supports": {
     "entryPoints": [
       "default"

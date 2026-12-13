@@ -41,6 +41,8 @@
     "encodePointRadius"
   ],
   "editableVia": [
+    "editPlot",
+    "switchMark",
     "editEndpointPlot"
   ],
   "supports": {

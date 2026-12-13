@@ -10,5 +10,6 @@ export interface EditAxisOptions<P extends string> {
   ticks?: false | VisibleGuide<Omit<AxisTickOptions<P>, "scale" | "position" | "target">>;
   labels?: false | VisibleGuide<Omit<AxisLabelOptions<P>, "scale" | "position" | "target">>;
   ticksAndLabels?: false | VisibleTickGroup<Omit<AxisTicksAndLabelsOptions<P>, "scale" | "position" | "target">>;
-  title?: false | VisibleGuide<Omit<AxisTitleOptions<P>, "scale" | "position" | "target">>;
+  /** A string is the title's words, as `{ text }`. */
+  title?: false | string | VisibleGuide<Omit<AxisTitleOptions<P>, "scale" | "position" | "target">>;
 }

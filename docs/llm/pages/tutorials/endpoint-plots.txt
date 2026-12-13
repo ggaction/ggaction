@@ -117,8 +117,9 @@ render(changes, document.querySelector("#chart").getContext("2d"));
 ```
 
 The rendered panel is the canonical guide-free dumbbell example. Use the browser
-module setup with `<canvas id="chart"></canvas>`. Add `labels: { endpoint: "both" }`
-and reserve guide space when those components are desired.
+module setup with `<canvas id="chart"></canvas>`. When those components are
+desired, append `editPlot({ labels: { endpoint: "both" } })` and
+`createGuides()`; the layout makes room for the guides.
 
 Raw rows remain raw. When categories repeat, set `summary` to `mean`, `median`,
 `sum`, `min`, or `max` to request one derived row per category. Ggaction never

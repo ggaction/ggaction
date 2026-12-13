@@ -15,8 +15,12 @@ valid; failure preserves the earlier program and caller data.
 
 In Full, changing color between categorical and continuous fields updates the
 matching legend family together with the mark, including when a new scale ID is
-provided. Compatible label/title styles and placement are retained. Incompatible
-family-specific legend settings still require removing and recreating that legend.
+provided. Compatible label/title styles and placement are retained. A legend
+that carries settings only its own family has, such as `columns` or `itemGap`
+on a categorical legend or `count` on a gradient, cannot follow the change: the
+encoding call is rejected (`color legend transition cannot discard custom
+family settings`) and the earlier program stays valid. Append `removeLegend()`,
+then the encoding, then `createLegend()` with the settings for the new family.
 
 Basic still has no public `editScale`, focused scale editors, or legend editors.
 Scale-type transitions require Full, or a new scale ID in Basic. Saving a Basic

@@ -40,6 +40,8 @@
     "encodeY"
   ],
   "editableVia": [
+    "editPlot",
+    "switchMark",
     "editGradientPlot"
   ],
   "supports": {
@@ -98,12 +100,12 @@
     {
       "name": "x",
       "required": false,
-      "type": "BoxPlotPositionChannel | undefined"
+      "type": "string | BoxPlotPositionChannel | undefined"
     },
     {
       "name": "y",
       "required": false,
-      "type": "BoxPlotPositionChannel | undefined"
+      "type": "string | BoxPlotPositionChannel | undefined"
     },
     {
       "name": "coordinate",

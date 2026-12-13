@@ -84,8 +84,9 @@ render(program, canvas.getContext("2d"));
 `createScatterPlot` uses the current dataset to create the point mark, x and y
 positions, scales, axes, and grid lines. Matching nominal color and shape
 encodings also create a composite legend and a redundant visual cue, so origin
-is recognizable without color alone. The right margin reserves room for that
-legend. The filter drops the few cars without a horsepower or mileage value.
+is recognizable without color alone. The `margin` is optional: without it, the
+layout still makes room for that legend. The filter drops the few cars without
+a horsepower or mileage value.
 
 ## 3. Run it
 
@@ -110,6 +111,21 @@ console.log(faded.trace.children.map(step => step.op));
 either one or keep both. The console lists the actions that built `faded`,
 ending with `editPointMark`. Every chart keeps this trace, which is how
 [inspection](../../inspection/), undo, and saved charts work.
+
+A change is always one more call at the end. You do not go back to the
+`createCanvas` or `createScatterPlot` lines:
+
+```javascript
+const titled = faded
+  .editTitle({ text: "Horsepower and mileage of 392 cars" })
+  .editLegend({ position: "bottom" });
+render(titled, canvas.getContext("2d"));
+```
+
+`editTitle` creates the title this chart did not have, and `editLegend` moves
+the legend below the plot. The layout makes room for both inside the same 640
+by 400 Canvas. [Editing a Chart](../../editing-charts/) lists the call for each
+kind of change.
 
 ## 5. Save it as an image
 
@@ -148,6 +164,7 @@ await renderToPNG(program, { output: "cars.png", pixelRatio: 2 });
 
 ## Next
 
+- [Edit the chart](../../editing-charts/) by appending one call for each change.
 - [Make the chart interactive](../../tutorials/interactive-chart/) with tooltips,
  brushing, and animated updates.
 - [Browse the gallery](../../gallery/) and start from a chart that looks like the

@@ -91,12 +91,12 @@
     {
       "name": "x",
       "required": false,
-      "type": "BoxPlotPositionChannel | undefined"
+      "type": "string | BoxPlotPositionChannel | undefined"
     },
     {
       "name": "y",
       "required": false,
-      "type": "BoxPlotPositionChannel | undefined"
+      "type": "string | BoxPlotPositionChannel | undefined"
     },
     {
       "name": "whisker",

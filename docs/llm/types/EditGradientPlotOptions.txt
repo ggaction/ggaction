@@ -1,8 +1,8 @@
 export interface EditGradientPlotOptions {
   target?: string;
   data?: string;
-  x?: GradientPlotPositionChannel;
-  y?: GradientPlotPositionChannel;
+  x?: string | GradientPlotPositionChannel;
+  y?: string | GradientPlotPositionChannel;
   density?: GradientPlotDensityOptions;
   width?: { band?: number };
   gradient?: GradientPlotAppearanceOptions;

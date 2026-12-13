@@ -39,7 +39,9 @@
     "encodeX",
     "encodeY"
   ],
-  "editableVia": [],
+  "editableVia": [
+    "editPlot"
+  ],
   "supports": {
     "entryPoints": [
       "default"
