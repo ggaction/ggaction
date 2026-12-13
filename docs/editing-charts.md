@@ -20,9 +20,12 @@ request, and what to do when a call is rejected.
 
 1. **Earlier decisions stay.** A category order, a constant style, a field
    bound to color, size, shape or another appearance channel with its palette
-   and legend, labels, highlights, and filters set by earlier calls survive
-   later edits, including edits that rebuild the plot such as changing its
-   statistic or its measure.
+   and legend, labels, highlights, filters (a raincloud's filtered
+   observations included), point jitter and packing, listed axis ticks, and
+   guide styling set by earlier calls survive later edits, including edits
+   that rebuild the plot such as changing its statistic or its measure. What
+   the edit itself states wins: `editPlot({ bar: { fill } })` after
+   `editBarMark({ fill })` draws the new fill.
 2. **A call without `target` edits the chart's mark.** Labels, annotations,
    and reference lines added earlier do not change what the call means.
 3. **Editing something that is not there creates it.** `editTitle`,
@@ -154,13 +157,31 @@ added to it since.
 of plot, so these lines do not depend on how the plot was created: on a bar
 plot `value` is its `y` (or its `x` when the bars are horizontal), and on a dot
 plot `aggregate` is its `summary`. A `value` given as a field alone keeps the
-statistic the plot already shows. A plot that draws one mark per row, such as
-a scatter plot or a histogram, has no statistic to change and says so.
+statistic the plot already shows, and `value: { aggregate }` without a field
+changes only the statistic. A statistic is an operation such as `"mean"`, a
+parameter object such as `{ op: "quantile", probability: 0.9 }` on a bar or
+line plot, or `false` where the kind can draw its values unsummarized (a line
+or dot plot). A statistic the kind cannot draw is rejected with reason
+`statistic-unsupported` and the statistics it does draw in `candidates`; a
+plot that draws one mark per row, such as a scatter plot or a histogram, has
+no statistic to change and says so (`no-such-role`), whatever else the call
+changes.
+
+An order set with `orderCategories` without `by` follows what the plot draws:
+after `editPlot({ aggregate: "mean" })` the categories are ordered by their
+means. An order that names its statistic, as in the example below, keeps it.
+An axis title the library inferred follows the field the axis shows; a title
+you wrote stays when the field changes, and `inspectProgram(program).findings`
+reports it with `reason: "axis-title-kept"` until you write another with
+`editXAxisTitle` or `editYAxisTitle` (in `use`). `color: false` also puts down
+a series bound after the plot was made with `encodeColor({ field })`.
 
 `editPlot` also takes any option of the action that created the plot, under
 the same name: `y` for a bar plot, `summary` for a dot or lollipop plot, `field`
 and `maxBins` for a histogram. An object option keeps the keys you do not
-name, so `{ y: { aggregate: "mean" } }` keeps the field.
+name, so `{ y: { aggregate: "mean" } }` keeps the field. A kind's own editor,
+such as `editRaincloudPlot` or `editECDFPlot`, takes the same options and
+makes the same revision.
 
 `switchMark` accepts `bar`, `line`, `area`, `point`, `dot`, `lollipop`, `pie`,
 `rose`, `radialBar`, `histogram`, `density`, `ecdf`, `box`, `violin`,

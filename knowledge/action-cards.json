@@ -35239,6 +35239,7 @@
         "H3"
       ],
       "wraps": [
+        "removeEncoding",
         "removeMark",
         "removeScale",
         "createECDFPlot"
@@ -35306,6 +35307,21 @@
           "type": "ECDFOutputFields | undefined"
         },
         {
+          "name": "line",
+          "required": false,
+          "type": "(StrokeStyleDetails & { clip?: boolean | undefined; strokeWidth?: number | undefined; stroke?: string | undefined; opacity?: number | undefined; }) | undefined"
+        },
+        {
+          "name": "labels",
+          "required": false,
+          "type": "false | EndpointLabelOptions | undefined"
+        },
+        {
+          "name": "guides",
+          "required": false,
+          "type": "false | CartesianPathGuideOptions | undefined"
+        },
+        {
           "name": "groupBy",
           "required": false,
           "type": "string | false | readonly [string, ...string[]] | undefined"
@@ -35322,7 +35338,7 @@
         }
       ],
       "callPatterns": [
-        "editECDFPlot({ target?, data?, coordinate?, field?, missing?, as?, groupBy?, weight? })"
+        "editECDFPlot({ target?, data?, coordinate?, field?, missing?, as?, line?, labels? })"
       ],
       "snippet": "program.editECDFPlot({ field: \"value\" })",
       "errors": [],
@@ -36949,7 +36965,8 @@
         "owns": [],
         "idOptions": [
           "target",
-          "data"
+          "data",
+          "coordinate"
         ]
       },
       "authoringRoles": [
@@ -36978,6 +36995,10 @@
         {
           "input": "data",
           "strategy": "explicit-current-unique-or-error"
+        },
+        {
+          "input": "coordinate",
+          "strategy": "explicit-current-unique-or-error"
         }
       ],
       "completionRequirements": {
@@ -37001,6 +37022,11 @@
         },
         {
           "name": "data",
+          "required": false,
+          "type": "string | undefined"
+        },
+        {
+          "name": "coordinate",
           "required": false,
           "type": "string | undefined"
         },
@@ -37043,6 +37069,11 @@
           "name": "color",
           "required": false,
           "type": "false | RaincloudColorChannel | undefined"
+        },
+        {
+          "name": "guides",
+          "required": false,
+          "type": "false | CartesianCategoricalPointGuideOptions | undefined"
         }
       ],
       "callPatterns": [
@@ -37234,12 +37265,12 @@
         {
           "name": "aggregate",
           "required": false,
-          "type": "string | undefined"
+          "type": "false | AggregateOperation | undefined"
         },
         {
           "name": "summary",
           "required": false,
-          "type": "string | false | undefined"
+          "type": "false | AggregateOperation | undefined"
         }
       ],
       "callPatterns": [

@@ -607,7 +607,7 @@ function inOwnWords(kind, current, changes, owner, operation) {
     : liftMeasure(measureRevision(changes), operation, definition.summarized);
   // The kind's own summary option is a role word too: the request stays one
   // the kind can draw (counted rows read no measure).
-  const summary = definition.summarized === undefined ? undefined : lifted[definition.summarized];
+  const summary = definition.statistics === undefined ? undefined : lifted[definition.summarized];
   const shared = sharedRoles(kind, lifted, current.context) ?? (!isStatistic(summary) ? undefined : {
     words: [definition.summarized], roles: { aggregate: summary },
     rest: Object.fromEntries(Object.entries(lifted).filter(([word]) => word !== definition.summarized))
@@ -657,8 +657,11 @@ function measureRevision(changes) {
 // places that state different statistics leave nothing to draw: refused.
 function statisticPath(kind, changes, owner, operation) {
   const definition = PLOT_KINDS[kind];
+  // A kind's own option of that name that is no statistic (a raincloud's
+  // summary component) is not one.
+  const own = definition.statistics === undefined ? definition.summarized : undefined;
   const paths = [...new Set(["aggregate", "summary", definition.summarized])]
-    .filter(key => key !== undefined && Object.hasOwn(changes, key));
+    .filter(key => key !== undefined && key !== own && Object.hasOwn(changes, key));
   for (const key of new Set(["value", roleOption(kind, "value")])) {
     if (key !== undefined && isPlainObject(changes[key]) && Object.hasOwn(changes[key], "aggregate")) paths.push(`${key}.aggregate`);
   }
@@ -667,7 +670,7 @@ function statisticPath(kind, changes, owner, operation) {
   if (other !== -1) {
     throw annotateError(new Error(
       `${operation} states the statistic of "${owner.id}" twice: ${paths[0]} ${canonicalJSON(values[0])} and ` +
-      `${paths[other]} ${canonicalJSON(values[other])}. State it once: ${operation}({ aggregate: ${canonicalJSON(values[other])} }).`
+      `${paths[other]} ${canonicalJSON(values[other])}. State it once: ${operation}({ ${operation === "switchMark" ? `to: "${kind}", ` : ""}aggregate: ${canonicalJSON(values[other])} }).`
     ), { code: "invalid-option", reason: "statistic-stated-twice", target: owner.id, optionPath: paths[other], use: operation });
   }
   return paths[0];
@@ -690,12 +693,15 @@ function describeStatistic(value) {
  * A statistic a revision states takes effect or is refused: one the kind
  * cannot draw names what it draws. `previous` is the plot's statistic now.
  */
-function assertStatistic(kind, value, previous, owner, operation, optionPath) {
+function assertStatistic(kind, value, previous, owner, operation, optionPath, { to } = {}) {
   const definition = PLOT_KINDS[kind];
   const statistics = definition.statistics;
+  const call = `${operation}({ ${to === undefined ? "" : `to: "${to}", `}aggregate: `;
   if (statistics === undefined) {
-    // A kind that summarizes rows into its own dataset first keeps doing so.
-    if (definition.aggregates === false && previous !== undefined && isStatistic(value) && value !== false) return;
+    // A kind that summarizes rows into its own dataset first draws the
+    // statistic a plot is handed over with, and keeps drawing one it has.
+    if (definition.aggregates === false && (previous !== undefined || to !== undefined) &&
+      isStatistic(value) && value !== false) return;
     throw annotateError(new Error(
       `${operation} cannot state ${describeStatistic(value)} on "${owner.id}": ` +
       `${definition.action} draws one mark per row and takes no summary.`
@@ -713,7 +719,7 @@ function assertStatistic(kind, value, previous, owner, operation, optionPath) {
   throw annotateError(new Error(
     `${operation} cannot draw "${owner.id}" with ${describeStatistic(value)}: a ${kind} plot draws ` +
     `${statistics.operations === undefined ? "an aggregate operation or parameter object" : operations.map(name => `"${name}"`).join(", ")}` +
-    `${statistics.none ? ", or false for none" : ""}. Name one in the same call: ${operation}({ aggregate: "${operations[0]}" }).`
+    `${statistics.none ? ", or false for none" : ""}. Name one in the same call: ${call}"${operations[0]}" }).`
   ), { code: "invalid-value", reason: "statistic-unsupported", target: owner.id, optionPath, candidates, use: operation });
 }
 
@@ -852,6 +858,12 @@ export const switchMark = /* @__PURE__ */ action(
     const roles = mergeRoles(mergeRoles(current.roles, shared?.roles), definition.read(given, current.context,
         { partial: true, along: definition.needs.along, orientation: current.roles.orientation }));
     if (plain) delete roles.series;
+    // A statistic stated with the switch is drawn by the new kind or refused.
+    const statisticWord = statisticPath(kind, measureRevision(said), owner, operation);
+    const asked = statedStatistic(measureRevision(said), statisticWord);
+    if (asked.stated && (asked.value !== undefined || PLOT_KINDS[kind].statistics === undefined)) {
+      assertStatistic(kind, asked.value, current.roles.value?.aggregate, owner, operation, statisticWord, { to: kind });
+    }
     // A kind that stands its marks on categories reads a date axis as its
     // dates: each one is a category, as it is when the kind is made afresh.
     if (definition.needs.along === "category" && roles.along?.fieldType === "temporal") {

@@ -1260,6 +1260,9 @@ Ticks/labels의 count와 values는 배타적이고 같은 existing mode/default 
 ## `editXAxisTitle`
 
 - Shared title edit contract를 사용하며 text 또는 appearance를 immutable하게 편집한다.
+- plot을 다시 만드는 편집(COMPLETE_CHARTS `editPlot`)에서 추론 제목과 요청이 쓴 제목은 field를 따르고, 저자가 쓴 제목은
+  남는다. 남은 제목이 쓸 때와 다른 변수 위에 있는 동안 `inspectProgram().findings`가 `reason: "axis-title-kept"`,
+  `use: "editXAxisTitle" | "editYAxisTitle"`인 info finding을 낸다. 새 text를 쓰거나 변수가 돌아오면 사라진다.
 - Coverage: axis-title tests가 data-space `at`, rematerialization과 invalid values를 검증한다.
 
 ### Formal values — `editXAxisTitle`
