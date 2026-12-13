@@ -1,5 +1,6 @@
 import { bindFilterTransform } from "./filterBinding.js";
-import { duplicateIdError, noChange } from "../../core/diagnostics.js";
+import { noChange } from "../../core/diagnostics.js";
+import { datasetTaken } from "./taken.js";
 import { bindComputedTransform } from "./computedBinding.js";
 import { validateDatasetTransformInput } from "../../grammar/transformInput.js";
 import { assertIndependentOverlayGeometry } from "../../grammar/overlay.js";
@@ -51,7 +52,7 @@ export const createDerivedData = /* @__PURE__ */ closedAction(
       "Source dataset"
     ).id;
     if (hasDataset(this, id) || hasDatasetOwner(this, id)) {
-      throw duplicateIdError(`Dataset "${id}" already exists.`, id, "reviseData", `reviseData({ id: "${id}", ... })`);
+      throw datasetTaken(this, id);
     }
     if (!hasDataset(this, source)) {
       throw new Error(`Unknown source dataset "${source}".`);

@@ -259,7 +259,8 @@ export const removeMarkFilter = /* @__PURE__ */ closedAction(
     const layer = resolveEligibleLayer(this, {
       target,
       label: "mark filter",
-      predicate: candidate => activeMarkFilter(this, candidate) !== undefined || activeGraphFilter(this, candidate) !== undefined
+      predicate: candidate => activeMarkFilter(this, candidate) !== undefined || activeGraphFilter(this, candidate) !== undefined,
+      current: null
     });
     if (findMarkVisibilityDataset(this, layer)) {
       return preserveMarkVisibility(this, layer.id, next => next.removeMarkFilter({ target: layer.id }));

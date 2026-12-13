@@ -200,6 +200,22 @@ export const editCanvas = /* @__PURE__ */ action(
   }
 );
 
+// The Basic entry has no compositions: its editCanvas is the single-chart one.
+export const editBasicCanvas = /* @__PURE__ */ action(
+  {
+    op: "editCanvas",
+    description: "Edit canvas properties and authoring bounds.",
+    scope: "any"
+  },
+  function (args = {}) {
+    if (findCanvasGraphic(this)?.type !== "canvas") {
+      validateOptions(args, "editCanvas");
+      return this.createCanvas(args);
+    }
+    return finishCanvasStages(editCanvasStages(this, args));
+  }
+);
+
 export function* editCanvasStages(program, args = {}, scope) {
   validateOptions(args, "editCanvas");
   const state = resolveCanvasState(requireCanvas(program).properties, args, program.materializationConfigs.canvas);

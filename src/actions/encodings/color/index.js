@@ -1,4 +1,5 @@
 import { releaseEncoding } from "../encodedProperty.js";
+import { valueOrField } from "../../../core/diagnostics.js";
 import { withGuideLayoutValidation } from "../../../materialization/guides/layout.js";
 import { findLayer } from "../../../selectors/layers.js";
 import { findRaincloudParent } from "../../../selectors/raincloud.js";
@@ -60,7 +61,7 @@ const encodeColor = /* @__PURE__ */ action(
     validateOptions(args, COLOR_ENCODING_OPTIONS, "encodeColor");
     const hasValue = Object.hasOwn(args, "value");
     if (hasValue === Object.hasOwn(args, "field")) {
-      throw new Error("encodeColor requires exactly one of value or field.");
+      throw valueOrField("encodeColor");
     }
     const raincloud = findRaincloudParent(this, args.target);
     if (raincloud !== undefined) {

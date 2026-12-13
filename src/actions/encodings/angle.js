@@ -1,4 +1,5 @@
 import { APPEARANCE_MARK_TYPES } from "../../core/vocabulary.js";
+import { valueOrField } from "../../core/diagnostics.js";
 import { action } from "../../core/action.js";
 import { readQuantitativeField } from "../../grammar/scales/index.js";
 import {
@@ -27,7 +28,7 @@ export const encodeAngle = /* @__PURE__ */ action(
     const hasValue = Object.hasOwn(args, "value");
     const hasField = Object.hasOwn(args, "field");
     if (hasValue === hasField) {
-      throw new Error("encodeAngle requires exactly one of value or field.");
+      throw valueOrField("encodeAngle");
     }
     if (hasValue && args.fieldType !== undefined) {
       throw new Error("Constant angle does not accept fieldType.");

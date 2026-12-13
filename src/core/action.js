@@ -157,6 +157,26 @@ export function registerRequestRecovery(recover) {
   if (!requestRecoveries.includes(recover)) requestRecoveries.push(recover);
 }
 
+// A rule a domain applies to the refusal of a request an author wrote, once
+// no recovery answered it: it returns the refusal said for what the author
+// asked (a step the request took failed over a name the author never gave),
+// or undefined to let it stand. `source` is the program the request extends.
+const requestRefusals = [];
+export function registerRequestRefusal(refine) {
+  if (typeof refine !== "function") throw new TypeError("A request refusal must be a function.");
+  if (!requestRefusals.includes(refine)) requestRefusals.push(refine);
+}
+
+// A refusal offers as the next call only one the program has. A call another
+// entry has (the Basic entry has no editPlot) is said in the message instead.
+function callableUse(program, error) {
+  const details = getErrorDetails(error);
+  if (typeof details?.use !== "string" || typeof program[details.use] === "function") return error;
+  const { use, ...rest } = details;
+  return annotateError(new error.constructor(
+    `${error.message} This program has no ${use}: a chart from the full "ggaction" entry has it.`, { cause: error }), rest);
+}
+
 // A request that asks for nothing is answered with the chart as it is, so an
 // appended call reads the same whatever an earlier step did. An action's own
 // refusal says so in one of three ways: it would only restate what already
@@ -473,6 +493,10 @@ function defineAction(metadata, implementation, stages) {
                   result = recover(entered, error, replay);
                   if (result !== undefined) break;
                 }
+              }
+              if (result === undefined && self.actionStack.length === 0) {
+                for (const refine of requestRefusals) error = refine(self, args, error, ownedMetadata.op) ?? error;
+                error = callableUse(self, error);
               }
               if (result === undefined) throw error;
             }

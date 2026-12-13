@@ -41,7 +41,7 @@ test("an id that is taken names the action that changes what has it", () => {
   assert.equal(mark.details.use, "editBarMark");
 
   const data = failure(() => base().createData({ id: "raw", values: rows }).createData({ id: "raw", values: rows }));
-  assert.match(data.error.message, /Dataset "raw" already exists\. Use reviseData\(\{ id: "raw", \.\.\. \}\) to change it/);
+  assert.match(data.error.message, /Dataset "raw" already exists\. Use reviseData\(\{ source: "raw", \.\.\. \}\) to change it/);
   assert.equal(data.details.use, "reviseData");
 });
 

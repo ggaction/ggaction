@@ -743,7 +743,25 @@ type BasicMethodKey =
   | "createHorizontalGrid"
   | "createVerticalGrid"
   | "createLegend"
-  | "createGuides";
+  | "createGuides"
+  | "editCanvas"
+  | "editPointMark"
+  | "editLineMark"
+  | "editBarMark"
+  | "editRectMark"
+  | "editAxes"
+  | "editXAxisLine"
+  | "editYAxisLine"
+  | "editXAxisTicks"
+  | "editYAxisTicks"
+  | "editXAxisLabels"
+  | "editYAxisLabels"
+  | "editXAxisTicksAndLabels"
+  | "editYAxisTicksAndLabels"
+  | "editXAxisTitle"
+  | "editYAxisTitle"
+  | "editSemantic"
+  | "editGraphics";
 
 type RebindMethod<T> = T extends (...args: infer Args) => ChartProgram
   ? (...args: { [K in keyof Args]: Exclude<Args[K], { target: ScopedActionTarget | readonly unknown[] }> }) => BasicChartProgram

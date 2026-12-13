@@ -35,7 +35,7 @@ function installMarkVisibility(program, target, visibility) {
 export const removeMarkVisibility = /* @__PURE__ */ closedAction(
   { op: "removeMarkVisibility", description: "Remove category visibility while preserving the user's filter." }, ["target"],
   function (args = {}) {
-    const layer = resolveEligibleLayer(this, { target: args.target, label: "mark visibility",
+    const layer = resolveEligibleLayer(this, { target: args.target, label: "mark visibility", current: null,
       predicate: candidate => findMarkVisibilityDataset(this, candidate) !== undefined });
     const dataset = findMarkVisibilityDataset(this, layer);
     const { visibilityFilter: ignored, ...remaining } = this.markConfigs[layer.id] ?? {};

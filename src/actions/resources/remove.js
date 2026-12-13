@@ -1,4 +1,4 @@
-import { annotateError } from "../../core/diagnostics.js";
+import { annotateError, chartOwned } from "../../core/diagnostics.js";
 import { action } from "../../core/action.js";
 import { validateUserId } from "../../core/identifiers.js";
 import { validateOptionObject } from "../../core/validation.js";
@@ -10,6 +10,7 @@ import { releaseNamedResourceOwnership } from "../../core/programState.js";
 import { findCoordinate } from "../../selectors/coordinates.js";
 import { findDataset } from "../../selectors/datasets.js";
 import { findLayer } from "../../selectors/layers.js";
+import { chartOwnedDatasets } from "../../selectors/markOwners.js";
 import { findSemanticScale } from "../../selectors/scales.js";
 import { dataSourcesForDataset } from "../../materialization/dataSourceState.js";
 import { detachDataSourceBindings } from "../primitives/resourceState.js";
@@ -24,30 +25,6 @@ function dataOwners(program) {
         : []
     )
   );
-}
-
-function ownedGeneratedDatasetIds(program) {
-  const result = new Set();
-  for (const [id, config] of Object.entries(program.markConfigs)) {
-    const layer = findLayer(program, id);
-    for (const value of [
-      config.errorBar?.data,
-      config.errorBand?.data,
-      config.regression?.dataId,
-      config.boxPlot?.summaryId,
-      config.boxPlot?.outlierDataId,
-      config.gradientPlot?.profileId,
-      config.violinPlot?.materialized === true ? layer?.data : undefined,
-      config.ecdfPlot?.data,
-      config.endpointPlot?.data,
-      config.statisticalReference?.dataId
-    ]) {
-      if (typeof value === "string") result.add(value);
-    }
-    const dataset = findDataset(program, layer?.data);
-    if (dataset?.transform?.[0]?.type === "markFilter") result.add(dataset.id);
-  }
-  return Object.freeze([...result].sort());
 }
 
 function exactResource(program, kind, id) {
@@ -91,11 +68,13 @@ export function resolveResourceOwnership(program, { kind, id }) {
     return { ownership: "standalone", resource: current, dataOwner: owner };
   }
   if (resource !== undefined) {
-    if (ownedGeneratedDatasetIds(program).includes(id) ||
-        dataOwners(program).some(owner => owner.current === id)) {
-      throw new Error(
-        `Dataset "${id}" is chart-owned; use its owning resource action.`
-      );
+    const plot = chartOwnedDatasets(program).get(id);
+    if (plot !== undefined) throw chartOwned(`Dataset "${id}" is chart-owned; use its owning resource action.`, id, plot, "removeMark");
+    const owner = dataOwners(program).find(record => record.current === id);
+    if (owner !== undefined) {
+      throw annotateError(new Error(
+        `Dataset "${id}" is chart-owned; use its owning resource action. It is the current revision of "${owner.owner}": remove that with removeData({ id: "${owner.owner}" }).`
+      ), { code: "incompatible-resource", reason: "chart-owned", resourceId: id, target: owner.owner, use: "removeData" });
     }
     return { ownership: "named", resource };
   }

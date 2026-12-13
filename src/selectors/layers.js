@@ -1,5 +1,5 @@
 import { annotateError } from "../core/diagnostics.js";
-import { ownership } from "./markOwners.js";
+import { markEditAction, ownership, plotOwner } from "./markOwners.js";
 
 export function findLayer(program, id) {
   return program.semanticSpec.layers.find(layer => layer.id === id);
@@ -20,7 +20,7 @@ export function requireLayer(program, id, label = `Layer "${id}"`) {
 }
 
 // A note about the chart rather than one of its marks.
-function isChartNote(program, layer) {
+export function isChartNoteLayer(program, layer) {
   const config = program.markConfigs[layer.id];
   return layer.annotationAnchor !== undefined || config?.referenceAuthoring !== undefined ||
     config?.statisticalReference !== undefined;
@@ -42,7 +42,7 @@ export function selectImplicitLayer(program, candidates, current = program.conte
       while (owners.has(root) && !seen.has(root)) { seen.add(root); root = owners.get(root); }
       return root;
     };
-    const roots = new Set(candidates.filter(layer => !isChartNote(program, layer)).map(layer => rootOf(layer.id)));
+    const roots = new Set(candidates.filter(layer => !isChartNoteLayer(program, layer)).map(layer => rootOf(layer.id)));
     if (roots.size === 1) {
       const [root] = roots;
       const own = candidates.find(layer => layer.id === root);
@@ -93,8 +93,18 @@ export function resolveConfiguredOwner(program, requested, {
     : validateUserId(requested, `${kind[0].toUpperCase() + kind.slice(1)}-plot owner id`);
   const owner = eligible.find(layer => layer.id === id);
   if (owner !== undefined) return owner;
-  if (requested !== undefined) throw new Error(`Unknown ${kind}-plot owner "${id}".`);
+  const candidates = eligible.map(layer => layer.id);
+  if (requested !== undefined) {
+    // A mark of another kind is named with the call that edits it.
+    const other = findLayer(program, id) === undefined ? undefined : plotOwner(program, id);
+    const use = other === undefined ? undefined : markEditAction(program, other);
+    throw annotateError(new Error(`Unknown ${kind}-plot owner "${id}".` +
+      (use === undefined || use === operation ? "" : ` "${other}" is edited with ${use}({ target: "${other}", ... }).`)),
+    { code: other === undefined ? "missing-resource" : "incompatible-resource", optionPath: "target", resourceId: id, candidates,
+      ...(use === undefined || use === operation ? {} : { use, target: other }) });
+  }
   if (eligible.length === 1) return eligible[0];
-  if (eligible.length === 0) throw new Error(missing ?? `${operation} requires ${article} ${kind} plot.`);
-  throw new Error(ambiguous ?? `${operation} target is ambiguous; provide target.`);
+  if (eligible.length === 0) throw annotateError(new Error(missing ?? `${operation} requires ${article} ${kind} plot.`), { code: "missing-resource" });
+  throw annotateError(new Error(ambiguous ?? `${operation} target is ambiguous; provide target.`),
+    { code: "ambiguous-resource", optionPath: "target", candidates });
 }

@@ -1,4 +1,5 @@
 import { encodedProperty } from "./encodedProperty.js";
+import { valueOrField } from "../../core/diagnostics.js";
 import { validateGeoEncodingChannel } from "../../grammar/geo/encoding.js";
 import { validatePointShape } from "../../grammar/pointShapes.js";
 import { APPEARANCE_MARK_TYPES } from "../../core/vocabulary.js";
@@ -166,7 +167,7 @@ const encodeSize = /* @__PURE__ */ action(
     validateOptions(args, [...FIELD_OPTIONS, "value"], "encodeSize");
     const hasValue = Object.hasOwn(args, "value");
     if (hasValue === Object.hasOwn(args, "field")) {
-      throw new Error("encodeSize requires exactly one of value or field.");
+      throw valueOrField("encodeSize");
     }
     if (hasValue) {
       if (args.fieldType !== undefined || args.scale !== undefined) {
@@ -197,7 +198,7 @@ const encodeShape = /* @__PURE__ */ action(
     validateOptions(args, [...FIELD_OPTIONS, "value"], "encodeShape");
     const hasValue = Object.hasOwn(args, "value");
     if (hasValue === Object.hasOwn(args, "field")) {
-      throw new Error("encodeShape requires exactly one of value or field.");
+      throw valueOrField("encodeShape");
     }
     if (hasValue) {
       if (args.fieldType !== undefined || args.scale !== undefined) {
@@ -257,7 +258,7 @@ const encodeOpacity = /* @__PURE__ */ action(
     const hasValue = Object.hasOwn(args, "value");
     const hasField = Object.hasOwn(args, "field");
     if (hasValue === hasField) {
-      throw new Error("encodeOpacity requires exactly one of value or field.");
+      throw valueOrField("encodeOpacity");
     }
     if (hasValue && (args.fieldType !== undefined || args.scale !== undefined)) {
       throw new Error("Constant opacity does not accept fieldType or scale.");

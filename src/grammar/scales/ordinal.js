@@ -1,4 +1,5 @@
 import { cloneAndFreeze, isPlainObject } from "../../core/immutable.js";
+import { annotateError } from "../../core/diagnostics.js";
 import { isNominalValue } from "./fields.js";
 import { validateColorRange, validateShapeRange, validateStrokeDashRange } from "./appearance.js";
 import { validatePair, validateScaleRange } from "./validation.js";
@@ -47,7 +48,8 @@ function validateDomainValues(domain, values, unknown, label) {
   const domainValues = new Set(domain);
   for (const value of values) {
     if (!domainValues.has(value) && unknown === undefined) {
-      throw new Error(`Value "${value}" is outside the ${label} domain.`);
+      throw annotateError(new Error(`Value "${value}" is outside the ${label} domain.`),
+        { code: "invalid-value", optionPath: "domain", resourceId: String(value) });
     }
   }
 }

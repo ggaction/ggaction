@@ -49,15 +49,19 @@ function resolveRegressionOwner(program, requested) {
     const id = validateUserId(requested, "Regression owner id");
     const layer = findLayer(program, id);
     if (layer === undefined || !eligible.includes(layer)) {
-      throw new Error(`Unknown regression owner "${id}".`);
+      throw annotateError(new Error(`Unknown regression owner "${id}".`), {
+        code: layer === undefined ? "missing-resource" : "incompatible-resource", optionPath: "target", resourceId: id,
+        candidates: eligible.map(candidate => candidate.id)
+      });
     }
     return layer;
   }
   const current = findLayer(program, program.context.currentMark);
   if (current !== undefined && eligible.includes(current)) return current;
   if (eligible.length === 1) return eligible[0];
-  if (eligible.length === 0) throw new Error("No regression owner is available.");
-  throw new Error("Regression owner is ambiguous; provide target.");
+  if (eligible.length === 0) throw annotateError(new Error("No regression owner is available."), { code: "missing-resource" });
+  throw annotateError(new Error("Regression owner is ambiguous; provide target."),
+    { code: "ambiguous-resource", optionPath: "target", candidates: eligible.map(candidate => candidate.id) });
 }
 
 function requirePatch(value, keys, label) {

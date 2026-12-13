@@ -1,4 +1,5 @@
 import { cloneAndFreeze } from "../../core/immutable.js";
+import { annotateError } from "../../core/diagnostics.js";
 import { POSITION_CHANNELS } from "../../core/vocabulary.js";
 import { validateCompleteScaleType } from "./types.js";
 
@@ -27,7 +28,7 @@ function checkFinitePair(value, label) {
     value.length !== 2 ||
     !value.every(Number.isFinite)
   ) {
-    throw new TypeError(`${label} must be "auto" or two finite numbers.`);
+    throw annotateError(new TypeError(`${label} must be "auto" or two finite numbers.`), { code: "invalid-value" });
   }
 }
 

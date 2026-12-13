@@ -5,7 +5,7 @@ import { collectResourceReferences } from "../../core/resourceReferences.js";
 import { findScaleConsumers } from "../../materialization/scales/consumers/common.js";
 import { findDataset } from "../../selectors/datasets.js";
 import { findLayer, selectImplicitLayer } from "../../selectors/layers.js";
-import { ownedClosure, plotOwner } from "../../selectors/markOwners.js";
+import { ownedClosure } from "../../selectors/markOwners.js";
 import { findSemanticScale } from "../../selectors/scales.js";
 import { plotRecord, withPlotRecord } from "../charts/plotRecord.js";
 import { REGRESSION_FIT_OPTIONS, REGRESSION_PLOT_ACTION } from "./resolve.js";
@@ -18,7 +18,7 @@ function regressionOwners(program) {
 
 // The regression a removal is about: the one of the named points, or the one
 // the named mark belongs to (its band, its line, a label on either). Without a
-// name, the current or only one. `undefined`: there is none to remove.
+// name, the only one. `undefined`: there is none to remove.
 function resolveRegressionOwner(program, requested) {
   const owners = regressionOwners(program);
   if (requested !== undefined) {
@@ -30,7 +30,8 @@ function resolveRegressionOwner(program, requested) {
     return owners.find(owner => owner.id === id) ??
       owners.find(owner => ownedClosure(program, owner.id).includes(id));
   }
-  const selected = selectImplicitLayer(program, owners, plotOwner(program, program.context.currentMark));
+  // A removal is never decided by which mark was made last.
+  const selected = selectImplicitLayer(program, owners, null);
   if (selected !== undefined || owners.length === 0) return selected;
   throw annotateError(new Error("removeRegression target is ambiguous; provide target."),
     { code: "ambiguous-resource", optionPath: "target", candidates: owners.map(layer => layer.id) });

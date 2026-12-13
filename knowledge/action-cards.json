@@ -179,7 +179,8 @@
       ],
       "supports": {
         "entryPoints": [
-          "default"
+          "default",
+          "basic"
         ]
       },
       "units": [
@@ -9527,7 +9528,8 @@
       ],
       "supports": {
         "entryPoints": [
-          "default"
+          "default",
+          "basic"
         ]
       },
       "units": [
@@ -10367,7 +10369,8 @@
       ],
       "supports": {
         "entryPoints": [
-          "default"
+          "default",
+          "basic"
         ]
       },
       "units": [
@@ -10699,7 +10702,8 @@
       ],
       "supports": {
         "entryPoints": [
-          "default"
+          "default",
+          "basic"
         ]
       },
       "units": [
@@ -18781,7 +18785,8 @@
       ],
       "supports": {
         "entryPoints": [
-          "default"
+          "default",
+          "basic"
         ]
       },
       "units": [
@@ -18871,7 +18876,8 @@
       ],
       "supports": {
         "entryPoints": [
-          "default"
+          "default",
+          "basic"
         ]
       },
       "units": [
@@ -19278,7 +19284,8 @@
       ],
       "supports": {
         "entryPoints": [
-          "default"
+          "default",
+          "basic"
         ]
       },
       "units": [
@@ -19420,7 +19427,8 @@
       ],
       "supports": {
         "entryPoints": [
-          "default"
+          "default",
+          "basic"
         ]
       },
       "units": [
@@ -20038,7 +20046,8 @@
       ],
       "supports": {
         "entryPoints": [
-          "default"
+          "default",
+          "basic"
         ]
       },
       "units": [
@@ -20260,7 +20269,8 @@
       ],
       "supports": {
         "entryPoints": [
-          "default"
+          "default",
+          "basic"
         ]
       },
       "units": [
@@ -20724,7 +20734,8 @@
       ],
       "supports": {
         "entryPoints": [
-          "default"
+          "default",
+          "basic"
         ]
       },
       "units": [
@@ -20830,7 +20841,8 @@
       ],
       "supports": {
         "entryPoints": [
-          "default"
+          "default",
+          "basic"
         ]
       },
       "units": [
@@ -21282,7 +21294,8 @@
       ],
       "supports": {
         "entryPoints": [
-          "default"
+          "default",
+          "basic"
         ]
       },
       "units": [
@@ -21439,7 +21452,8 @@
       ],
       "supports": {
         "entryPoints": [
-          "default"
+          "default",
+          "basic"
         ]
       },
       "units": [
@@ -21596,7 +21610,8 @@
       ],
       "supports": {
         "entryPoints": [
-          "default"
+          "default",
+          "basic"
         ]
       },
       "units": [],
@@ -29139,7 +29154,8 @@
       ],
       "supports": {
         "entryPoints": [
-          "default"
+          "default",
+          "basic"
         ]
       },
       "units": [],
@@ -29326,7 +29342,8 @@
       ],
       "supports": {
         "entryPoints": [
-          "default"
+          "default",
+          "basic"
         ]
       },
       "units": [],
@@ -38195,7 +38212,8 @@
       ],
       "supports": {
         "entryPoints": [
-          "default"
+          "default",
+          "basic"
         ]
       },
       "units": [

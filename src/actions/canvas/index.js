@@ -1,4 +1,4 @@
-import { createBasicCanvas, createCanvas, editCanvas } from "./actions.js";
+import { createBasicCanvas, createCanvas, editBasicCanvas, editCanvas } from "./actions.js";
 import { fitCanvas } from "./fitting.js";
 import { rematerializePlotBorder } from "./plotBorder.js";
 import { rematerializePlotDrawOrder } from "./plotOrder.js";
@@ -13,6 +13,7 @@ export function registerCanvasActions(ProgramClass) {
 
 export function registerBasicCanvasActions(ProgramClass) {
   ProgramClass.prototype.createCanvas = createBasicCanvas;
+  ProgramClass.prototype.editCanvas = editBasicCanvas;
   ProgramClass.prototype.rematerializePlotBorder = rematerializePlotBorder;
   ProgramClass.prototype.rematerializePlotDrawOrder = rematerializePlotDrawOrder;
 }

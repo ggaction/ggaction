@@ -17,8 +17,9 @@ import {
   POSITION_CHANNELS
 } from "../../core/vocabulary.js";
 import { validateOptionObject } from "../../core/validation.js";
-import { duplicateIdError } from "../../core/diagnostics.js";
-import { markEditAction } from "../../selectors/markOwners.js";
+import { annotateError, duplicateIdError, duplicateIdSentence, getErrorDetails, withGuidance } from "../../core/diagnostics.js";
+import { registerRequestRefusal } from "../../core/action.js";
+import { chartOwnedDatasets, defaultIdHolder, markEditAction, ownership } from "../../selectors/markOwners.js";
 
 export function validateMarkOptions(args, supported, operation) {
   validateOptionObject(args, supported, operation);
@@ -44,14 +45,15 @@ export function resolveMarkId(program, requested, {
   operation,
   predicate = layer => layer.mark?.type === markType
 }) {
-  const sameRoleExists = program.semanticSpec.layers.some(predicate);
+  const sameRole = program.semanticSpec.layers.filter(predicate);
   const defaultUnavailable = hasLayer(program, defaultId) ||
     program.graphicSpec.objects[defaultId] !== undefined;
   return resolveOptionalUserId(requested, {
     defaultId,
     label,
     operation,
-    ambiguous: sameRoleExists || defaultUnavailable
+    ambiguous: sameRole.length > 0 || defaultUnavailable,
+    ...defaultIdHolder(program, defaultId, sameRole)
   });
 }
 
@@ -60,6 +62,51 @@ export function duplicateMark(program, id) {
   const use = markEditAction(program, id);
   return duplicateIdError(`Mark "${id}" already exists.`, id, use, use && `${use}({ target: "${id}", ... })`);
 }
+
+// A plot names the parts it makes after its own id ("<id>Stem", "<id>Bin2DData").
+// When one of those names is already the author's, the step that makes the
+// part fails over a name the author never gave: changing the author's resource
+// (the step's own advice) is not what was asked. The request is refused for
+// its own id instead. A name held by a part a plot made keeps its refusal.
+function generatedIdTaken(source, args, error, operation) {
+  const details = getErrorDetails(error);
+  const id = details?.resourceId;
+  if (details?.code !== "duplicate-id" || details.operation === undefined || details.operation === operation ||
+    typeof id !== "string" || args === null || typeof args !== "object" || Object.values(args).includes(id)) return undefined;
+  const authored = hasLayer(source, id) ? !ownership(source).has(id)
+    : findDataset(source, id) !== undefined && !chartOwnedDatasets(source).has(id);
+  if (!authored) return undefined;
+  // A create action names its parts after the id it is given; any other
+  // request after the plot it changes.
+  const creates = /^create[A-Z]/.test(operation);
+  const after = typeof args.id === "string" ? `its id "${args.id}"` : creates ? "its id" : "the plot";
+  return annotateError(new Error(
+    `${duplicateIdSentence(error) ?? `"${id}" already exists.`} ${operation} makes "${id}" for its own marks and names it after ${after}; ` +
+    `the "${id}" the chart has was not made that way, so it is left alone.${creates ? " Give the new plot another id." : ""}`
+  ), { code: "duplicate-id", reason: "duplicate-id", resourceId: id, operation: details.operation, ...(creates ? { optionPath: "id" } : {}) });
+}
+registerRequestRefusal(generatedIdTaken);
+
+// An untargeted request edits the mark made last. When that mark cannot take
+// it, the refusal names the marks that can, so the next call names one: the
+// request never moves to another mark by itself.
+function marksThatTakeIt(source, args, error, operation) {
+  const details = getErrorDetails(error);
+  const refused = details?.target ?? details?.resourceId;
+  if (details?.candidates !== undefined || details?.code === "duplicate-id" || typeof refused !== "string" ||
+    args === null || typeof args !== "object" || Object.hasOwn(args, "target") || typeof source[operation] !== "function") return undefined;
+  const owners = ownership(source);
+  const marks = source.semanticSpec.layers.filter(layer => !owners.has(layer.id));
+  if (!marks.some(layer => layer.id === refused) || marks.length < 2) return undefined;
+  const candidates = marks.filter(layer => layer.id !== refused).map(layer => layer.id).filter(id => {
+    try { source[operation]({ ...args, target: id }); return true; } catch { return false; }
+  });
+  if (candidates.length === 0) return undefined;
+  const named = candidates.map(id => `"${id}"`).join(" or ");
+  return withGuidance(error, `The request went to "${refused}", the mark made last; ` +
+    `${candidates.length === 1 ? `${named} takes it` : `${named} take it`}: name it with target.`, { candidates });
+}
+registerRequestRefusal(marksThatTakeIt);
 
 export function assertMarkAvailable(program, id) {
   if (hasLayer(program, id)) throw duplicateMark(program, id);

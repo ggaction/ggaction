@@ -3,6 +3,7 @@ export { requireStringValue as requireRegressionField } from "../../core/validat
 import { authoredStateNotKept } from "../../core/authoredState.js";
 import { isPlainObject } from "../../core/immutable.js";
 import { findLayer } from "../../selectors/layers.js";
+import { annotateError } from "../../core/diagnostics.js";
 
 // What a regression is asked for beside the points and the fields it is fitted to.
 export const REGRESSION_FIT_OPTIONS = Object.freeze([
@@ -80,7 +81,10 @@ export function findRegressionPoint(program, requested) {
   if (requested !== undefined) {
     const selected = findLayer(program, requested);
     if (selected === undefined || !eligible.includes(selected)) {
-      throw new Error(`Unknown regression point target "${requested}".`);
+      throw annotateError(new Error(`Unknown regression point target "${requested}".`), {
+        code: selected === undefined ? "missing-resource" : "incompatible-resource", optionPath: "target",
+        resourceId: requested, candidates: eligible.map(layer => layer.id)
+      });
     }
     return selected;
   }
@@ -88,11 +92,12 @@ export function findRegressionPoint(program, requested) {
   if (current !== undefined && eligible.includes(current)) return current;
   if (eligible.length === 1) return eligible[0];
   if (eligible.length === 0) {
-    throw new Error(
+    throw annotateError(new Error(
       "createRegression requires an eligible quantitative point mark."
-    );
+    ), { code: "missing-resource" });
   }
-  throw new Error("createRegression target is ambiguous; provide target.");
+  throw annotateError(new Error("createRegression target is ambiguous; provide target."),
+    { code: "ambiguous-resource", optionPath: "target", candidates: eligible.map(layer => layer.id) });
 }
 
 // The fields a regression may be grouped by when its author names none: the
