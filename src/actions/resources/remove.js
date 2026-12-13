@@ -52,7 +52,7 @@ export function resolveResourceOwnership(program, { kind, id }) {
     if (other !== undefined) {
       throw annotateError(new Error(`Resource "${id}" exists as ${other}, not ${kind}.`), { code: "incompatible-resource", resourceId: id });
     }
-    throw annotateError(new Error(`Unknown ${kind} "${id}".`), { code: "missing-resource", resourceId: id });
+    throw annotateError(new Error(`Unknown ${kind} "${id}".`), { code: "missing-resource", resourceId: id, candidates: removable(program, kind) });
   }
 
   const owners = dataOwners(program).filter(owner => owner.owner === id);
@@ -82,7 +82,17 @@ export function resolveResourceOwnership(program, { kind, id }) {
   if (other !== undefined) {
     throw annotateError(new Error(`Resource "${id}" exists as ${other}, not data.`), { code: "incompatible-resource", resourceId: id });
   }
-  throw annotateError(new Error(`Unknown data "${id}".`), { code: "missing-resource", resourceId: id });
+  throw annotateError(new Error(`Unknown data "${id}".`), { code: "missing-resource", resourceId: id, candidates: removable(program, "data") });
+}
+
+// The ids a removal of that kind takes: for data, the logical ids and the
+// author's datasets, not a table a plot made or a revision an id stands for.
+function removable(program, kind) {
+  if (kind !== "data") return (program.semanticSpec[`${kind}s`] ?? []).map(resource => resource.id);
+  const owners = dataOwners(program), owned = chartOwnedDatasets(program);
+  const revisions = new Set(owners.map(owner => owner.current));
+  return [...new Set([...owners.map(owner => owner.owner),
+    ...program.semanticSpec.datasets.map(dataset => dataset.id).filter(id => !owned.has(id) && !revisions.has(id))])];
 }
 
 function assertSupportedProgram(program, operation) {
