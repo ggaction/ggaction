@@ -102,12 +102,11 @@ test("validates legend ordering shape and known categories without changing earl
 
 test("rejects missing or mismatched linked fields, domains, and encoding removal until reset", () => {
   const p = pie().editLegend({ order: { channel: "theta" } });
-  rejectsUnchanged(p, q => q.removeEncoding({ channel: "theta" }), /Reset linked legend/);
+  rejectsUnchanged(p, q => q.removeEncoding({ channel: "theta" }), /cannot remove the theta position/);
   rejectsUnchanged(p, q => q.encodeTheta({ field: "other", fieldType: "nominal", aggregate: "count" }), /same categorical/);
   rejectsUnchanged(p, q => q.editScale({ id: "theta", domain: ["A", "B", "C", "D"] }), /same categorical domain/);
   rejectsUnchanged(p, q => q.editScale({ id: "color", domain: ["A", "B", "C", "D"] }), /same categorical domain/);
-  const incomplete = p.editLegend({ order: "scale" }).removeEncoding({ channel: "theta" });
-  assert.equal(incomplete.semanticSpec.layers[0].encoding.theta, undefined);
+  rejectsUnchanged(p.editLegend({ order: "scale" }), q => q.removeEncoding({ channel: "theta" }), /cannot remove the theta position/);
   const removed = p.removeEncoding({ channel: "color" });
   assert.equal(removed.semanticSpec.guides.legend?.color, undefined);
   const mismatch = base().createPointMark({ id: "p" })

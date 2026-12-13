@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { getErrorDetails } from "../../../../src/core/diagnostics.js";
 import { chart } from "../../../../src/index.js";
 import { chart as basic } from "../../../../src/basic.js";
 import { resolveAreaMaterialization } from "../../../../src/actions/marks/area/materialize.js";
@@ -177,10 +178,10 @@ test("Basic exposes Bar layout while keeping the Area facade outside its entry",
 
 test("stacked Area lifecycle replays bounds, guides and source-based highlighting", () => {
   const p = area(rows, { layout: "stack", guides: {} });
-  const incomplete = p.removeEncoding({ channel: "y2" });
-  assert.equal(items(incomplete).length, 0);
-  const restored = incomplete.encodeY2({ datum: 0 });
-  assert.deepEqual(restored.graphicSpec, p.graphicSpec);
+  assertAtomicFailures(p, [{ operation: () => p.removeEncoding({ channel: "y2" }),
+    error: error => getErrorDetails(error)?.reason === "position-required" && getErrorDetails(error)?.use === "encodeY2" }]);
+  const restated = p.encodeY2({ datum: 0 });
+  assert.deepEqual(restated.graphicSpec, p.graphicSpec);
   const resized = p.editCanvas({ width: 1200 });
   assert.notDeepEqual(items(resized)[0].properties.commands, items(p)[0].properties.commands);
   const recolored = p.highlightMarks({ select: { field: "series", op: "eq", value: "b" }, fill: "#123456" }).layoutSeries({ mode: "fill" });

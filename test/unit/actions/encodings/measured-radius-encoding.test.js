@@ -1,6 +1,7 @@
 import { assertEquivalentMeaning } from "../../../support/identity-equivalence.js";
 import assert from "node:assert/strict";
 import test from "node:test";
+import { getErrorDetails } from "../../../../src/core/diagnostics.js";
 import { chart } from "../../../../src/index.js";
 import { deriveArcSectors } from "../../../../src/grammar/arcs.js";
 
@@ -157,9 +158,13 @@ test("validates pending radius bounds and prevents orphaned category-dependent r
   assert.throws(() => pending.editCanvas({ height: 500 }), /range|radius|fit/);
   const p = pending.encodeTheta(theta).createRadialAxis().createRadialGrid();
   const before = JSON.stringify(p);
-  assert.throws(() => p.removeEncoding({ channel: "theta" }), /Remove measured radius/);
+  assert.throws(() => p.removeEncoding({ channel: "theta" }), error =>
+    getErrorDetails(error)?.reason === "position-required" && getErrorDetails(error)?.use === "encodeTheta");
   assert.equal(JSON.stringify(p), before);
-  const q = p.removeEncoding({ channel: "radius" }).removeEncoding({ channel: "theta" });
+  assert.throws(() => p.removeEncoding({ channel: "radius" }), error =>
+    getErrorDetails(error)?.reason === "position-required" && getErrorDetails(error)?.use === "encodeR");
+  assert.equal(JSON.stringify(p), before);
+  const q = p.removeMark({ target: "sectors" });
   assert.equal(q.guideConfigs.axis?.radius, undefined);
-  assert.equal(q.graphicSpec.objects.sectors.items.length, 0);
+  assert.equal(q.guideConfigs.grid?.radial, undefined);
 });

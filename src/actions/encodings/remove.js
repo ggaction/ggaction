@@ -18,13 +18,16 @@ import {
   getMarkMaterializationStep,
   getSourceDependentMarkSteps
 } from "../../materialization/marks/index.js";
+import { getMarkMaterializationPolicy } from "../../materialization/marks/policies.js";
 import { findLayer } from "../../selectors/layers.js";
+import { plotOwner } from "../../selectors/markOwners.js";
 import {
   removeLegendKinds,
   resolveCategoricalLegendRevision,
   createCategoricalLegendFromConfig
 } from "../guides/legends/lifecycle.js";
 import { clearMarkGraphic } from "./shared.js";
+import { CHANNEL_METHODS } from "./channels.js";
 import { applyDetachedScaleRematerialization } from "../../materialization/dependencies.js";
 import { findDataset } from "../../selectors/datasets.js";
 import { assertPathGroupCompatible, validatePathGroupAppearance } from "../../materialization/marks/grouping.js";
@@ -87,6 +90,76 @@ function statesPointRadius(program, target) {
     return layer !== undefined && states(layer);
   }
   return !program.semanticSpec.layers.some(encodes) && program.semanticSpec.layers.some(states);
+}
+
+function statesOwnPointRadius(program, layer) {
+  return layer.mark?.type === "point" && typeof program.removePointRadius === "function" &&
+    (program.markConfigs[layer.id]?.radius !== undefined || layer.conditionals?.pointRadius !== undefined);
+}
+
+// A mark drawn from its positions is never left without one it needs: without
+// it the mark would draw nothing, and nothing would say why. In any
+// coordinate system and for every mark, such a removal is refused before
+// anything changes, and the refusal names the encoder that replaces the
+// position. "radius" on a point that also states its own radius means that
+// radius, the one removal that leaves the point drawn.
+function assertPositionsKept(program, layer, candidate, channels, requested) {
+  if (!channels.some(channel => POSITION_ENCODING_CHANNELS.includes(channel))) return undefined;
+  const policy = getMarkMaterializationPolicy(layer);
+  if (policy?.canMaterialize === undefined || !policy.canMaterialize(program, layer) ||
+    policy.canMaterialize(program, candidate)) return undefined;
+  if (requested === "radius" && statesOwnPointRadius(program, layer)) return "pointRadius";
+  const channel = channels.includes(requested) ? requested : channels.find(name => POSITION_ENCODING_CHANNELS.includes(name));
+  const { use, call, owner, lead = "Replace it with" } = positionReplacement(program, layer, channel);
+  throw annotateError(new Error(
+    `removeEncoding cannot remove the ${requested} position of mark "${layer.id}": the mark needs it to be drawn. ` +
+    `${lead} ${call}, or remove the ${owner === layer.id ? "mark" : "plot"} with removeMark({ target: "${owner}" }).`
+  ), { code: "incompatible-resource", reason: "position-required", resourceId: layer.id, optionPath: "channel", use });
+}
+
+// A plot's primary positions are changed through its own request, by the word
+// its create action gave the position (x, y, theta, radius) or the role it
+// plays; an endpoint (x2, y2) through its encoder on the mark. An offset is
+// the place a series layout gives each series: a layout without offsets takes
+// it away.
+function positionReplacement(program, layer, channel) {
+  const owner = plotOwner(program, layer.id);
+  if (["xOffset", "yOffset"].includes(channel)) {
+    return { use: "layoutSeries", owner, lead: "Lay its series out without offsets with",
+      call: `layoutSeries({ target: "${layer.id}", mode: "stack" })` };
+  }
+  const record = program.materializationConfigs.plots?.[owner];
+  if (record === undefined || !["x", "y", "theta", "radius"].includes(channel)) {
+    const derived = derivedPositionReplacement(program, layer, channel);
+    if (derived !== undefined) return { ...derived, owner: layer.id };
+    const encoder = CHANNEL_METHODS[channel === "radius" ? "r" : channel];
+    return { use: encoder, owner: layer.id, call: `${encoder}({ target: "${layer.id}", field })` };
+  }
+  const encoding = layer.encoding?.[channel];
+  const option = Object.hasOwn(record.options, channel) ? channel
+    : encoding?.fieldType === "quantitative" || encoding?.aggregate !== undefined ? "value" : "category";
+  return { use: "editPlot", owner, call: `editPlot({ target: "${owner}", ${option}: field })` };
+}
+
+// A position a transform derives (a density, a Horizon band, a histogram
+// bin) is changed by the encoder of that transform, not by a plain position.
+function derivedPositionReplacement(program, layer, channel) {
+  const encoding = layer.encoding?.[channel];
+  if (layer.mark?.type === "bar" && ["x", "y"].some(name =>
+    layer.encoding?.[name]?.bin !== undefined && layer.encoding[name].bin !== false)) {
+    return { use: "encodeHistogram", call: `encodeHistogram({ target: "${layer.id}", field })` };
+  }
+  const transform = findDataset(program, layer.data)?.transform;
+  const type = transform?.length === 1 ? transform[0].type : undefined;
+  if (type === "density") {
+    const option = encoding?.field !== undefined &&
+      [transform[0].groupBy, transform[0].placement?.categoryField].includes(encoding.field) ? "groupBy" : "field";
+    return { use: "editDensity", call: `editDensity({ target: "${layer.id}", ${option}: field })` };
+  }
+  if (type === "horizon") {
+    return { use: "editHorizon", call: `editHorizon({ target: "${layer.id}", ${channel === "x" ? "x" : "y"}: field })` };
+  }
+  return undefined;
 }
 
 function activeCascade(layer, channel) {
@@ -231,9 +304,9 @@ export const removeEncoding = /* @__PURE__ */ closedAction(
   }, OPTIONS,
   withGuideLayoutValidation(function (args = {}) {
     if (!REMOVABLE_CHANNELS.includes(args.channel)) {
-      throw new Error(
+      throw annotateError(new Error(
         `Unsupported removable encoding channel "${args.channel}".`
-      );
+      ), { code: "invalid-option", optionPath: "channel", candidates: REMOVABLE_CHANNELS });
     }
     if (args.channel === "radius" && statesPointRadius(this, args.target)) {
       return this.removePointRadius(args.target === undefined ? {} : { target: args.target });
@@ -248,13 +321,16 @@ export const removeEncoding = /* @__PURE__ */ closedAction(
         `call layoutSeries({ target: "${layer.id}", mode: "overlay" }) first, then repeat this call.`
       ), { code: "incompatible-resource", reason: "series-layout", resourceId: layer.id, use: "layoutSeries" });
     }
+    const channels = activeCascade(layer, args.channel);
+    const candidate = { ...layer, encoding: { ...layer.encoding }, conditionals: { ...layer.conditionals } };
+    for (const channel of channels) { delete candidate.encoding[channel]; delete candidate.conditionals[channel]; }
+    if (assertPositionsKept(this, layer, candidate, channels, args.channel) === "pointRadius") {
+      return this.removePointRadius({ target: layer.id });
+    }
     if (args.channel === "theta" && layer.mark.type === "arc" &&
       ["count", "sum"].includes(layer.encoding?.radius?.aggregate)) {
       throw new Error("Remove measured radius before removing its category theta encoding.");
     }
-    const channels = activeCascade(layer, args.channel);
-    const candidate = { ...layer, encoding: { ...layer.encoding }, conditionals: { ...layer.conditionals } };
-    for (const channel of channels) { delete candidate.encoding[channel]; delete candidate.conditionals[channel]; }
     validateLayerVisibility(this, candidate);
     assertEncodingReleasable(this, layer.id, channels);
     for (const kind of ["series", "color", "stroke"]) {
