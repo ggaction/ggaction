@@ -192,6 +192,10 @@ viewport 준비와 실제 rematerialization은 이 후보와 기존 의존 계�
   테두리만 편집해도 mark/scales의 의미나 geometry는 바뀌지 않는다. 새 plot 크기에 폭이 맞지 않으면 immutable하게 거부한다.
   - Coverage: `test/unit/actions/canvas/plot-border.test.js`가 omission 보존, complete object reset,
     `false` 제거, bounds 변경과 source/facet replay 및 실패 시 이전 program 보존을 검증한다.
+- Composition: composition program의 Canvas는 합성된 Canvas다. `width`·`height`는 합성 크기를 요청하고 view가 그것을 나눠
+  갖는다(COMPOSITION.md). 그 밖의 option은 모든 view에 말한다(LIFECYCLE.md의 Composition views). `createCanvas`도 Canvas가
+  있는 program에서는 `editCanvas`이므로 composition에서 같은 뜻이다. Evidence:
+  `test/unit/actions/composition/composition-views.test.js`.
 - 오류: 빈 edit, Canvas 부재, unknown option과 invalid resolved bounds를 거부한다.
 - Coverage: `test/unit/actions/canvas/edit-canvas.test.js`가 partial edit, margin-only edit,
   auto/explicit range 차이와 rematerialization을 검증한다.
@@ -220,7 +224,8 @@ viewport 준비와 실제 rematerialization은 이 후보와 기존 의존 계�
 - Signature: `fitCanvas({ padding?, minPlotWidth?, minPlotHeight?, iterationLimit?, overflow?, align? } = {})`
 - 목적과 필수 state: Full unit program의 기존 Canvas와 현재 layout resource를 기준으로 네 margin을
   줄여 plot 영역을 확장한다. Canvas `width`/`height`, semantic state와 explicit resource option은
-  유지한다. Basic에는 노출하지 않으며 composition 호출은 명시적 scope 오류로 거부한다.
+  유지한다. Basic에는 노출하지 않는다. Composition에는 자기 margin이 없으므로 composition 호출은 view마다 말한다
+  (LIFECYCLE.md의 Composition views): 받아들이는 모든 view를 맞춘다.
 - `padding`: 각 edge가 가질 최소 margin인 non-negative finite number이며 기본값은 `0`이다.
 - `minPlotWidth`, `minPlotHeight`: 최종 plot의 양의 finite 최소 크기다. 생략하면 나머지 layout이 이 Canvas에 적용하는 최소 크기를 쓴다: 고정 outer size는 author가 준 Canvas 크기의 `min(160, width / 2)`, `min(120, height / 2)`(`adoptedResponsivePolicy`), exact plot mode는 `min(160, plot.width)`, `min(120, plot.height)`라서 author가 준 plot을 이름 붙이지 않은 최소값으로 거부하지 않는다. 명시한 값은 그대로 지킨다(`defaultMinimumPlot`, `src/actions/canvas/fitting.js`).
 - `iterationLimit`: edge별 probe 상한인 `1..64` 정수이며 기본값은 `32`다.
@@ -239,7 +244,7 @@ viewport 준비와 실제 rematerialization은 이 후보와 기존 의존 계�
 ### Formal values — `fitCanvas`
 
 - Implemented: `fitCanvas({ padding?: NonNegativeFinite; minPlotWidth?: PositiveFinite; minPlotHeight?: PositiveFinite; iterationLimit?: Integer<1,64>; overflow?: "error" | "report"; align?: "preserve" | "center" } = {}): ChartProgram`
-- Proposed (NOT IMPLEMENTED): composition-wide fitting.
+- Proposed (NOT IMPLEMENTED): composition 자신의 gap·padding·lane을 줄이는 fitting.
 
 ### Value coverage — `fitCanvas`
 

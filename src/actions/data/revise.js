@@ -111,7 +111,9 @@ export const reviseData = /* @__PURE__ */ stagedClosedAction(
   { op: "reviseData", description: "Revise source data and its dependent chart.", scope: "any" }, ["source", "id", "values", "schema", "keys", "rowMap"],
   function* (given = {}) {
     if (this.compositionSpec !== undefined && this.compositionSpec.type !== "facet") {
-      throw new Error("Revise an explicit child, then use replaceCompositionChild for concat.");
+      // A concatenation holds no data of its own: the request is about its views'.
+      throw annotateError(new Error("Revise an explicit child, then use replaceCompositionChild for concat."),
+        { code: "incompatible-resource", reason: "composition" });
     }
     const source = resolveRevisedSource(this, given.source);
     const id = given.id === undefined ? nextRevisionName(this, requireDataset(this, source))

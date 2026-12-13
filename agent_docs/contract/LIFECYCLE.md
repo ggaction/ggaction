@@ -54,6 +54,28 @@ Action 계약 전체에 걸친 규칙이다. 개별 action의 값 계약은 `cur
 - Shared owner: `selectImplicitLayer` (`src/selectors/layers.js`).
 - Evidence: `test/contracts/append-only-editing.test.js`, `test/contracts/selectors.test.js`.
 
+## Composition views
+
+Composition(`hconcat`, `vconcat`)은 함께 그린 여러 chart다. View 이름(`target: { childPath }`) 없이 composition에 부른
+unit action은 view마다 말한 것으로 읽는다.
+
+- View는 composition을 이루는 unit program과 facet이다. Nested concat은 그 안의 view로 풀고, facet·grid·repeat은 한
+  view다(요청을 자기 unit에 replay한다).
+- 요청은 그것을 받아들이는 모든 view에 적용된다. 각 view의 immutable candidate에서 먼저 실행해 보고, 받아들인 view를
+  explicit target list로 한 번에 dispatch한다(shared domain과 ancestor snapshot은 최종 상태에서 한 번 materialize).
+  그래서 mark id·field·dataset을 이름 붙인 요청은 그것을 가진 view를 찾아가고, `removeGrid()`처럼 이름이 없는 요청은
+  모든 view를 고친다. Trace에는 view가 적힌 explicit 형태가 남아 replay는 다시 추론하지 않는다.
+- 어느 view도 받아들이지 않으면 거부한다. 모든 view의 message가 같으면 그 message와 details를 그대로 쓰고 `candidates`는
+  view들이 내놓은 것을 합친다. 다르면 `<op> is not available on a composition ChartProgram: no view accepts it. <view>:
+  <message> ...`이고 details는 `code: "incompatible-resource"`, `reason: "composition"`, `candidates`(view path)다.
+- Composition을 스스로 읽는 `scope: "any"` action 가운데 concat에 대해 할 말이 없는 것(legend edit·removal, `reviseData`)은
+  `reason: "composition"`으로 거부하고, recovery가 같은 규칙으로 view에 말한다.
+- Composition 자신이 가진 것은 composition에 적용된다: title(`createTitle`·`editTitle`·`removeTitle`), layout
+  (`editCompositionLayout`), theme·text metrics(모든 descendant), Canvas size(COMPOSITION.md).
+- Shared owner: `dispatchToCompositionViews` (`src/actions/composition/views.js`), action 실행부의
+  `registerCompositionViewDispatcher` (`src/core/action.js`).
+- Evidence: `test/unit/actions/composition/composition-views.test.js`.
+
 ## Request invariants
 
 - 어떤 action이었는지와 무관하게, author가 쓴 최상위 요청이 끝날 때마다 성립해야 하는 규칙은 한 곳에 등록한다:
@@ -74,7 +96,7 @@ Action 계약 전체에 걸친 규칙이다. 개별 action의 값 계약은 `cur
 - `reason`: code를 좁히는 분류. 현재 `duplicate-resource`, `duplicate-id`(같은 id의 mark·dataset이 이미 있음),
   `missing-resource`, `mark-type`(target이 다른 mark type이며
   `markType`을 함께 싣는다), `encoded-property`(constant가 field encoding과 충돌), `discrete-axis`, `selection-grain`,
-  `composition`, `facet-header-space`, `guide-space`, `outside-domain`(reference 값이 고정 domain 밖),
+  `composition`(composition의 어느 view도 요청을 받아들이지 않음), `facet-header-space`, `guide-space`, `outside-domain`(reference 값이 고정 domain 밖),
   `channel`(category order의 channel에 범주가 없음).
 - `use`: library가 대신 부를 action을 알 때 그 이름(`editTitle`, `encodeColor`, `encodeStroke`, …).
 - `candidates`: 선택 가능한 resource id(unknown scale의 scale 목록, unknown mark target의 후보 등).

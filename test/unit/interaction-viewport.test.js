@@ -165,8 +165,12 @@ test("camera operation scope is explicit and mixed, unknown or unsafe inputs pre
     assert.equal(s.getState().program,before.program);assert.equal(s.getState().scene,before.scene);
     assert.equal(s.getState().revision,before.revision);assert.deepEqual(s.getState().history,before.history);
   }
-  for(const owner of ['map',{childPath:['missing'],id:'map'},{childPath:['left']},{childPath:['left'],id:'places'}])assert.throws(()=>s.dispatch(camera({type:'pan',deltaPx:[1,2]},owner)));
-  assert.equal(reads,0);assert.equal(serializeProgram(before.program),bytes);s.destroy();
+  for(const owner of ['places',{childPath:['missing'],id:'map'},{childPath:['left']},{childPath:['left'],id:'places'}])assert.throws(()=>s.dispatch(camera({type:'pan',deltaPx:[1,2]},owner)));
+  assert.equal(reads,0);assert.equal(serializeProgram(before.program),bytes);
+  // A projection named without a view moves in every view that holds it.
+  s.dispatch(camera({type:'pan',deltaPx:[1,2]},'map'));
+  assert.notEqual(s.getState().program.children.left,before.program.children.left);
+  assert.notEqual(s.getState().program.children.right,child);s.destroy();
   const b=createInteractionSession({program:basic().createCanvas(),bindings:[]});
   assert.throws(()=>b.dispatch(camera({type:'pan',deltaPx:[1,2]})),/navigateProjection/);b.destroy();
 });

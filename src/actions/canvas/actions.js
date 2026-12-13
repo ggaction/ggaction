@@ -1,3 +1,4 @@
+import { editComposedCanvas } from "../composition/canvas.js";
 import { assertProgramSingleY } from "../../materialization/frameState.js";
 import { action } from "../../core/action.js";
 import { hasPlotUnderlays } from "../../materialization/plotDrawOrder.js";
@@ -179,9 +180,14 @@ function initialSize(args) {
 export const editCanvas = /* @__PURE__ */ action(
   {
     op: "editCanvas",
-    description: "Edit canvas properties and authoring bounds."
+    description: "Edit canvas properties and authoring bounds.",
+    scope: "any"
   },
   function (args = {}) {
+    if (this.compositionSpec !== undefined) {
+      validateOptions(args, "editCanvas");
+      return editComposedCanvas(this, args, editCanvas);
+    }
     return finishCanvasStages(editCanvasStages(this, args));
   }
 );
@@ -225,7 +231,8 @@ export function* editCanvasStages(program, args = {}, scope) {
 export const createCanvas = /* @__PURE__ */ action(
   {
     op: "createCanvas",
-    description: "Create and configure the chart canvas."
+    description: "Create and configure the chart canvas.",
+    scope: "any"
   },
   function (args = {}) {
     validateOptions(args, "createCanvas", { allowEmpty: true });
@@ -246,7 +253,8 @@ export const createCanvas = /* @__PURE__ */ action(
 export const createBasicCanvas = /* @__PURE__ */ action(
   {
     op: "createCanvas",
-    description: "Create and configure the chart canvas."
+    description: "Create and configure the chart canvas.",
+    scope: "any"
   },
   function (args = {}) {
     validateOptions(args, "createCanvas", { allowEmpty: true });

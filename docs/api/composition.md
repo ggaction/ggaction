@@ -66,6 +66,11 @@ the deterministic slot name `view-1`, `view-2`, and so on. Use
 ## Automatic and explicit child sizes
 
 The parent Canvas size is inferred from child dimensions, gap, and padding.
+`editCanvas({ width, height })` on the composition asks for the composed size
+instead: the room the composition adds stays and the views share the rest in
+the proportions they have (a facet shares it among its columns and rows). When
+the views cannot be drawn in that size the composition is the nearest size
+that draws them.
 For `hconcat`, children whose height was omitted in `createCanvas` expand to the
 largest child height. For `vconcat`, children whose width was omitted expand to
 the largest child width. A unit child rematerializes against that resolved size.
@@ -162,13 +167,19 @@ from retained concat children. Layout edits and replacement rematerialize from
 the retained child programs. Facet source, scale, and guide edits rederive stable-ID children
 from the parent-retained unit state before replacing the parent snapshot.
 Ordinary data, mark, encoding, scale, and guide
-actions apply only to unit programs and reject a composition parent. Facet
-titles, facet-header edits and existing shared-legend editors/removal are explicit parent-owned exceptions. Edit a
-child first, then replace its slot when a concat dashboard needs a changed
-chart.
+actions edit unit programs. Called on a facet they edit its unit; called on an
+`hconcat` or `vconcat` with no view named they are said to each view and land
+on every view that accepts them, so `dashboard.encodeColor({ target: "bars",
+field: "country" })` edits the view that holds `bars` and
+`dashboard.removeGrid()` edits every view. When no view accepts the call it is
+rejected with the views' reasons. Facet
+titles, facet-header edits and existing shared-legend editors/removal are explicit parent-owned exceptions.
+The trace records the call with the views it landed on, so a replay does not
+infer them again. See
+[Compositions of charts](../editing-charts.md#compositions-of-charts).
 
 Full programs also accept [explicit child targets](./composition/editing.md#target-one-view-one-mark-or-several-marks)
-for ordinary actions. The [resource comparison recipe](../recipes/composition.md#pair-a-resource-view-with-an-analytical-chart)
+for ordinary actions, to edit one view only. The [resource comparison recipe](../recipes/composition.md#pair-a-resource-view-with-an-analytical-chart)
 uses them to edit an analytical sibling's fields, scales and guides, then revise
 both child sources in one atomic action while retaining their separate identities.
 
@@ -204,7 +215,8 @@ strokes, shared legends and a common trailing footer across ragged rows.
 
 Resize the retained unit with `editCanvas({ target: { childPath: ["panels"],
 facetSource: true }, width: 420 })`; the complete child and every ancestor
-snapshot refreshes. A composition root is not a unit Canvas resize target.
+snapshot refreshes. `editCanvas({ width, height })` on the composition itself
+sizes the whole composition and shares that size among its views.
 Unknown measurements and unsatisfied layout fail atomically. See the
 [nested panel tutorial](../tutorials/nested-responsive.md) for the complete flow.
 

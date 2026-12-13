@@ -131,9 +131,13 @@ test("atomically edits roles, source, orientation, summary, and lollipop baselin
   assert.equal(findLayer(edited, "changeStart").data, "replacement");
   assert.equal(findLayer(edited, "changeStart").encoding.y.field, "after");
   assert.equal(findLayer(edited, "change").encoding.y.field, "before");
-  assert.deepEqual(edited.trace.children.at(-1).children.map(node => node.op), [
-    "removeMark", "createDumbbellPlot"
-  ]);
+  // The kind's editor admits the request, then the one shared plot revision
+  // takes the plot apart and makes it again.
+  const revision = edited.trace.children.at(-1).children;
+  assert.deepEqual(revision.map(node => node.op), ["editPlot"]);
+  const steps = revision[0].children.map(node => node.op);
+  assert.equal(steps[0], "removeMark");
+  assert.equal(steps.at(-1), "createDumbbellPlot");
 
   const pop = base().createLollipopPlot({ category: "category", value: "value", guides: false })
     .editEndpointPlot({ baseline: 10 });

@@ -272,7 +272,7 @@ export function resolveAxisLabelEditConfig(program, channel, args, axisId = chan
     if (!Object.hasOwn(args, "rounding")) delete config.rounding;
   } else delete config.values;
   validateConfig(channel, config);
-  if (Object.hasOwn(args, "values")) assertGuideValuesInDomain(program.resolvedScales[config.scale], config.values, "Label");
+  if (Object.hasOwn(args, "values")) assertGuideValuesInDomain(program.resolvedScales[config.scale], config.values, "Label", program);
   return config;
 }
 
@@ -387,7 +387,7 @@ function makeCreate(channel) {
       config.count ??= ticks?.count ?? DEFAULTS.count;
     }
     validateConfig(channel, config);
-    if (hasValues) assertGuideValuesInDomain(resolvedScale, config.values, "Label");
+    if (hasValues) assertGuideValuesInDomain(resolvedScale, config.values, "Label", this);
     assertTickCompatibility(ticks, config, op);
     resolveAxisLabels(this, channel, config, axisId);
     assertAxisFrame(previewAxisFrame(this, channel, axisId, { scale }, { labels: true }));

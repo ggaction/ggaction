@@ -113,6 +113,10 @@ Cartesian line/ticks/labels/title의 실제 occupied bounds는 각 component pos
   않을 뿐이고(ticks, labels, grid 모두), domain이 다시 넓어지면 돌아온다. Config의 `values`는 저자가 준
   그대로 유지한다. Polar guide는 기존 엄격 규칙(항상 domain 내부)을 유지한다.
   Evidence: `test/unit/actions/charts/earlier-decisions-admit-later-edits.test.js`.
+  읽을 수 없는 축은 만들지 않는다: 덮는 값이 범주 축에서 0개, 연속 축에서 2개 미만(목록이 2개 이상일 때)이면
+  그 축은 자기 표본을 보여 준다(범주 축은 domain 전체, 연속 축은 목록과 같은 개수의 nice tick). 축이 다른 변수를
+  보이게 된 경우(field·집계·방향·data 교체)가 여기에 해당한다. 목록은 저장된 채 남고, 축이 그 변수를 다시 보이면
+  돌아온다. Plot rebuild(`editPlot`, `switchMark`, kind editor)가 저장된 목록을 다시 건넬 때는 재검사하지 않는다.
 - Shared histogram scale의 자동 boundaries는 모든 binned consumer가 같은 boundary array를 계산할 때만
   유일한 결과로 재사용한다. 서로 다른 boundaries면 explicit values 또는 독립 scale이 필요하다.
 - `alongOffset`: signed finite logical-pixel displacement, 기본 `0`. X는 오른쪽, Y는 아래쪽이 양수다. Scale domain/range, axis line, label/grid 위치를 바꾸지 않고 mapped tick 위치에 더한다.

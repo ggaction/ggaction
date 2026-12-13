@@ -163,7 +163,7 @@ function makeEdit(direction) {
         return visible === false ? created[editOperation]({ visible }) : created;
       }
       const config = editGridConfig(storedConfig, args);
-      if (Array.isArray(args.values)) assertGuideValuesInDomain(this.resolvedScales[config.scale], args.values, "Grid");
+      if (Array.isArray(args.values)) assertGuideValuesInDomain(this.resolvedScales[config.scale], args.values, "Grid", this);
       return this
         ._withGridConfig(direction, config)
         [operation.rematerialize]();

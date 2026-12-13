@@ -352,8 +352,11 @@ option을 준 것과 같은 요청이다. 규칙은 채널과 종류에 공통�
 은 target 종류에 맞는 semantic role만 받아(dot·lollipop의 `color`는 series이며 `false`로 없앤다) owned Point·Rule·label·summary data를 한 immutable action에서 교체한다.
 생성 때 저장한 appearance와 guide 정책은 유지한다.
 생성 이후 삭제한 축은 role edit에서도 삭제 상태를 유지한다. 원래 constructor 옵션으로 되살리지 않는다.
-역할 또는 원자료 변경으로 축 domain이 달라질 때 이전 domain의 명시적 tick sample은
-새 domain에서 다시 추론한다. 글꼴, 회전, tick/line 스타일은 그대로 유지한다.
+명시적 tick sample 목록은 AXES의 "Stored values" 규칙을 따른다: 목록은 저장된 채 남고, 축이 다른 변수를 보이는
+동안에는 축이 자기 표본을 보여 주며, 그 변수로 돌아오면 목록도 돌아온다. 글꼴, 회전, tick/line 스타일은 그대로 유지한다.
+이 action은 요청을 검증하고 교체될 frame에 대해 admit한 뒤 `editPlot` 한 번에 위임한다(trace:
+`editEndpointPlot > editPlot > removeMark … create*Plot`). 따라서 생성 이후의 결정(가이드 추가·삭제, 주석,
+overlay, 강조, scale 설정)은 `editPlot`과 똑같이 넘어간다.
 별도로 추가한 statistical reference는 source endpoint 역할, 스타일, label을 보존하며 원자료에서 다시 계산한다.
 방향을 바꾸면 측정 축을 따라가고 새 구성요소보다 위에 다시 그려진다.
 생성 이후 선언한 순서·모양·가이드·라벨·선택·filter는 "Authored state through owner rebuilds"를 따른다.

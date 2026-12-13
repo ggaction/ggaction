@@ -148,7 +148,11 @@ test("graph edits use explicit child scope and preserve same-named siblings", ()
   const left = base().createGraphData(create).createCanvas({ width: 120, height: 100 });
   const right = base().createGraphData(create).createCanvas({ width: 120, height: 100 });
   const original = hconcat({ programs: [{ id: "left", program: left }, { id: "right", program: right }] });
-  assert.throws(() => original.editGraphData({ target: "network", definition: { directed: true } }), /composition|scope/);
+  // Named without a view, the edit reaches every view that holds the graph.
+  const everywhere = original.editGraphData({ target: "network", definition: { directed: true } });
+  assert.equal(graph(everywhere.children.left).result.model.directed, true);
+  assert.equal(graph(everywhere.children.right).result.model.directed, true);
+  assert.throws(() => original.editGraphData({ target: "absent", definition: { directed: true } }));
   const revised = original.editGraphData({ target: { childPath: ["left"], id: "network" }, definition: { directed: true } });
   assert.equal(graph(revised.children.left).result.model.directed, true);
   assert.equal(graph(original.children.left).result.model.directed, false);

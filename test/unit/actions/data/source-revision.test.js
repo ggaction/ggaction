@@ -78,7 +78,10 @@ test("source revision validates complete inputs, original source identity, and e
   const derived=p.filterData({id:"filtered",source:"source",field:"x",range:{min:0,max:3}});
   assert.throws(()=>derived.reviseData({source:"filtered",id:"next",values:rows}),/original dataset/);
   const joined=hconcat({programs:[{id:"left",program:p},{id:"right",program:p}]});
-  assert.throws(()=>joined.reviseData({source:"source",id:"next",values:rows}),/explicit child/);
+  // Said to a composition, the revision reaches every view that reads the source.
+  const everywhere=joined.reviseData({source:"source",id:"next",values:rows});
+  for(const side of ["left","right"]) assert.ok(everywhere.children[side].semanticSpec.datasets.some(d=>d.id==="next"));
+  assert.throws(()=>joined.reviseData({source:"absent",id:"next",values:rows}));
   assert.equal(typeof basicChart().reviseData,"undefined");
 });
 

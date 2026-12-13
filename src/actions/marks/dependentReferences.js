@@ -36,14 +36,28 @@ export function retainStatisticalDependents(program, ownerId) {
   return { program: next, references };
 }
 
-export function restoreStatisticalDependents(program, references, { fallbackSource, fromAxis, toAxis }) {
+// A reference follows the scale it was drawn against: where the rebuilt source
+// reads that scale along the other axis, the reference turns with it. This
+// needs no knowledge of the plot's kind. `undefined`: the source no longer
+// reads the scale, and the caller's own account of the axes decides.
+function turnedWithSource(program, source, config, encoding, scales) {
+  const drawn = encoding[config.axis]?.scale;
+  const layer = findLayer(program, source);
+  if (drawn === undefined || layer === undefined) return undefined;
+  const scale = scales?.get(drawn)?.id ?? drawn;
+  if (layer.encoding[config.axis]?.scale === scale) return false;
+  return layer.encoding[config.axis === "x" ? "y" : "x"]?.scale === scale ? true : undefined;
+}
+
+export function restoreStatisticalDependents(program, references, { fallbackSource, fromAxis, toAxis, scales }) {
   if (references.size === 0) return program;
   let next = program;
   const sources = new Set();
   for (const [id, { config, encoding }] of references) {
     const source = findLayer(next, config.source) === undefined ? fallbackSource : config.source;
-    const axis = config.axis === fromAxis ? toAxis : config.axis;
-    const channels = fromAxis === toAxis ? [["x", "x"], ["y", "y"], ["x2", "x2"], ["y2", "y2"]]
+    const turned = turnedWithSource(next, source, config, encoding, scales) ?? (fromAxis !== toAxis);
+    const axis = !turned ? config.axis : config.axis === "x" ? "y" : "x";
+    const channels = !turned ? [["x", "x"], ["y", "y"], ["x2", "x2"], ["y2", "y2"]]
       : [["x", "y"], ["y", "x"], ["x2", "y2"], ["y2", "x2"]];
     for (const [from, to] of channels) {
       for (const [key, value] of Object.entries(encoding[from] ?? {})) {

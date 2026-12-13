@@ -1,6 +1,7 @@
 import { withGuideLayoutValidation } from "../../materialization/guides/layout.js";
 import { assertFacadeBindingFrame } from "./frame.js";
 import { previewMarkRemovalFrame } from "../marks/remove.js";
+import { withoutCarriedState } from "./plots.js";
 import { prepareFacadeMissingData } from './missing.js';
 import { validateUserId } from "../../core/identifiers.js";
 import { action } from "../../core/action.js";
@@ -13,14 +14,10 @@ import {
   validateNonNegativeFinite,
   validateOptionObject
 } from "../../core/validation.js";
-import { retainStatisticalDependents, restoreStatisticalDependents } from "../marks/dependentReferences.js";
-import { detachOwnerIntent, reattachOwnerIntent } from "../marks/ownerIntent.js";
 import { findDataset } from "../../selectors/datasets.js";
-import { findSemanticScale } from "../../selectors/scales.js";
 import {
   applyFacadeGuides,
   liftMeasure,
-  retainFacadeAxisPresence,
   normalizeAppearance,
   normalizeFieldEncoding,
   normalizeGuides,
@@ -453,13 +450,6 @@ export const createDumbbellPlot = /* @__PURE__ */ action(
   }
 );
 
-
-
-const KIND_METHOD = Object.freeze({
-  dot: "createDotPlot",
-  lollipop: "createLollipopPlot",
-  dumbbell: "createDumbbellPlot"
-});
 const KIND_ROLES = Object.freeze({
   dot: new Set(["data", "coordinate", "category", "value", "color", "orientation", "summary", "missing"]),
   lollipop: new Set([
@@ -469,66 +459,6 @@ const KIND_ROLES = Object.freeze({
     "data", "coordinate", "category", "start", "end", "orientation", "summary", "missing"
   ])
 });
-
-function reviseRequestedScales(program, ownerId, revised, changes) {
-  let next = program;
-  for (const role of ["category", "value", "start", "end"]) {
-    if (!changes.includes(role) || !isPlainObject(revised[role]?.scale)) continue;
-    const requested = revised[role].scale;
-    const fallback = role === "category" ? `${ownerId}Category` : `${ownerId}Value`;
-    const id = requested.id ?? fallback;
-    if (findSemanticScale(next, id) === undefined) continue;
-    const { id: _id, ...definition } = requested;
-    void _id;
-    if (Object.keys(definition).length > 0) {
-      next = next.editScale({ id, ...definition });
-    }
-  }
-  return next;
-}
-
-function reviseRoleGuideSamples(program, owner, current, revised, changes) {
-  const categoryAxis = current.orientation === "vertical" ? "x" : "y";
-  const valueAxis = categoryAxis === "x" ? "y" : "x";
-  const field = value => typeof value === "string" ? value : value?.field;
-  const axes = new Set();
-  for (const key of changes) {
-    if (["data", "orientation"].includes(key) && revised[key] !== current.options[key]) {
-      axes.add("x"); axes.add("y");
-    } else if (key === "category" &&
-      (field(revised.category) !== current.roles.category.field || revised.category?.scale)) {
-      axes.add(categoryAxis);
-    } else if (["value", "start", "end"].includes(key) &&
-      (field(revised[key]) !== current.roles[key]?.field || revised[key]?.scale) ||
-      ["summary", "baseline"].includes(key) && revised[key] !== current.options[key]) {
-      axes.add(valueAxis);
-    }
-  }
-  let next = program;
-  for (const axis of axes) {
-    const saved = revised.guides?.axes?.[axis]?.ticksAndLabels;
-    if (saved?.values) {
-      const { values, ...rest } = saved;
-      revised.guides = { ...revised.guides, axes: { ...revised.guides.axes,
-        [axis]: { ...revised.guides.axes[axis], ticksAndLabels: {
-          ...rest, ...(axis === categoryAxis ? {} : { count: Math.max(2, values.length) })
-        } }
-      } };
-    }
-    const scale = owner.encoding[axis]?.scale;
-    for (const [id, config] of Object.entries(next.guideConfigs.axis ?? {})) {
-      if (config.ticks?.scale !== scale || config.ticks.mode !== "values") continue;
-      const refresh = part => {
-        if (axis === categoryAxis) return { ...part, inferredValues: true };
-        const { values, ...rest } = part;
-        return { ...rest, mode: "count", count: Math.max(2, values?.length ?? 5), inferredValues: false };
-      };
-      next = next._withGuideConfig(id, "ticks", refresh(config.ticks));
-      if (config.labels) next = next._withGuideConfig(id, "labels", refresh(config.labels));
-    }
-  }
-  return next;
-}
 
 export const editEndpointPlot = /* @__PURE__ */ action(
   { op: "editEndpointPlot", description: "Atomically revise an endpoint plot's semantic roles." },
@@ -546,28 +476,20 @@ export const editEndpointPlot = /* @__PURE__ */ action(
     if (invalid !== undefined) {
       throw new Error(`editEndpointPlot ${invalid} is not available for ${current.kind} plots.`);
     }
-    const unrevised = { ...current.options, guides: retainFacadeAxisPresence(this, owner, current.options.guides) };
-    const revised = { ...unrevised };
+    const revised = { ...current.options };
     for (const key of changes) revised[key] = args[key];
-    const axes = { fromAxis: current.orientation === "vertical" ? "y" : "x",
-      toAxis: revised.orientation === "vertical" ? "y" : "x" };
     const operation = "editEndpointPlot";
     const category = normalizeCategory(revised.category, operation);
     const value = current.kind === "dumbbell" ? normalizeValue(revised.end, operation, "end") : normalizeValue(revised.value, operation, "value");
     if (current.kind === "dumbbell") value.scale = normalizeValue(revised.start, operation, "start").scale ?? value.scale;
-    const retained = retainStatisticalDependents(this, owner.id);
-    const detached = detachOwnerIntent(
-      reviseRoleGuideSamples(retained.program, owner, current, revised, changes), owner.id);
-    // The frame is checked as the replacement will meet it: without the state
-    // that steps aside for the rebuild.
-    assertEndpointFrame(previewMarkRemovalFrame(detached.program, owner.id), { id: owner.id, source: revised.data,
+    // The whole request is admitted against the frame the replacement will
+    // meet before anything is taken apart.
+    assertEndpointFrame(previewMarkRemovalFrame(withoutCarriedState(this, owner.id), owner.id), { id: owner.id, source: revised.data,
       category, value, summary: normalizeSummary(revised.summary, operation), orientation: normalizeOrientation(revised.orientation, operation),
       coordinate: revised.coordinate, guides: revised.guides, role: current.kind === "dumbbell" ? "end" : "value" });
-    const removed = detached.program.removeMark({ target: owner.id });
-    const next = reviseRequestedScales(removed, owner.id, revised, changes);
-    const rebuilt = reattachOwnerIntent(next[KIND_METHOD[current.kind]](revised), detached.intent, operation, {
-      baseline: () => removed[KIND_METHOD[current.kind]](unrevised)
-    });
-    return restoreStatisticalDependents(rebuilt, retained.references, { ...axes, fallbackSource: owner.id });
+    // One rebuild serves every plot: what the author decided after creating
+    // this one (guides added or removed, notes, highlights, overlays, scale
+    // settings) is carried the same way whichever editor names the change.
+    return this.editPlot({ ...args, target: owner.id });
   })
 );

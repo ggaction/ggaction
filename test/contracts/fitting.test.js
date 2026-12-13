@@ -23,11 +23,9 @@ test("publishes fitting only on Full unit programs", () => {
   const composition = hconcat({
     programs: [chart().createCanvas(), chart().createCanvas()]
   });
+  // A composition has no margins of its own: the request fits each view.
   assert.equal(typeof composition.fitCanvas, "function");
-  assert.throws(
-    () => composition.fitCanvas(),
-    /not available on a composition ChartProgram/u
-  );
+  assert.equal(composition.fitCanvas().compositionSpec.children.length, 2);
 
   const program = read("types/program.d.ts");
   const rootTypes = read("types/index.d.ts");

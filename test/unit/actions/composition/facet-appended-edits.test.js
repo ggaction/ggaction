@@ -77,15 +77,13 @@ test("a unit with no room above its plot gains room for the facet headers", () =
   });
 });
 
-test("a composition of different charts asks which child an edit is for", () => {
+test("an edit said to a composition of charts lands on every view, or on the one named", () => {
   const pair = hconcat({ programs: [unit(), unit()] });
-  assert.throws(() => pair.editXAxisTitle({ text: "Product" }), error => {
-    assert.match(error.message, /is not available on a composition ChartProgram\. Name the view it edits: target: \{ childPath: \["/);
-    assert.deepEqual(getErrorDetails(error).candidates, pair.compositionSpec.children);
-    assert.equal(getErrorDetails(error).reason, "composition");
-    return true;
-  });
-  const [first] = pair.compositionSpec.children;
-  const edited = pair.editXAxisTitle({ target: { childPath: [first] }, text: "Product" });
-  assert.equal(edited.compositionSpec.children.length, 2);
+  const [first, second] = pair.compositionSpec.children;
+  const title = (program, id) => program.children[id].semanticSpec.guides.axis.x.title;
+  const both = pair.editXAxisTitle({ text: "Product" });
+  assert.deepEqual([title(both, first), title(both, second)], ["Product", "Product"]);
+  const one = pair.editXAxisTitle({ target: { childPath: [first] }, text: "Product" });
+  assert.equal(title(one, first), "Product");
+  assert.equal(one.children[second], pair.children[second]);
 });

@@ -52,6 +52,19 @@ export function withActionArgumentSummary(args, summary, operation) {
 export function registerActionTargetDispatcher(ProgramClass, dispatcher) {
   targetDispatchers.set(ProgramClass, dispatcher);
 }
+
+// Private assembly hook: how a request said to a whole composition, with no
+// view named, finds the views it is about.
+const viewDispatchers = new WeakMap();
+export function registerCompositionViewDispatcher(ProgramClass, dispatcher) {
+  viewDispatchers.set(ProgramClass, dispatcher);
+}
+
+function viewDispatcher(ProgramClass) {
+  for (let owner = ProgramClass; owner; owner = Object.getPrototypeOf(owner)) {
+    if (viewDispatchers.has(owner)) return viewDispatchers.get(owner);
+  }
+}
 const FACET_SOURCE_EXCLUDED = /^(?:_|materialize|rematerialize|replay|editSemantic$|editGraphics$|createGraphics$)/;
 
 function replaysOnFacetSource(program, operation) {
@@ -373,6 +386,10 @@ function defineAction(metadata, implementation, stages) {
           return self.editFacetSource({ action: { method: ownedMetadata.op, options: args } });
         }
         if (self.compositionSpec !== undefined) {
+          // A composition is several charts drawn together: a request said to
+          // all of it is said to each of them.
+          const views = viewDispatcher(self.constructor);
+          if (views !== undefined) return views(self, wrappedAction, args);
           // A composition always names at least one child.
           const children = self.compositionSpec.children;
           throw annotateError(new Error(

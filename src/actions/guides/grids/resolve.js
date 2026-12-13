@@ -183,7 +183,7 @@ export function resolveGridResources(program, direction, args) {
 }
 
 export function resolveGridConfig(program, direction, args, resources) {
-  if (Array.isArray(args.values)) assertGuideValuesInDomain(program.resolvedScales[resources.scale], args.values, "Grid");
+  if (Array.isArray(args.values)) assertGuideValuesInDomain(program.resolvedScales[resources.scale], args.values, "Grid", program);
   const hasExplicitValues = Object.hasOwn(args, "values") ||
     Object.hasOwn(args, "count");
   const explicit = Object.hasOwn(args, "values")

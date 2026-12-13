@@ -61,10 +61,14 @@ test("a listed tick sample stays valid when the data narrows the domain", () => 
   const narrowed = narrowYears(sampled);
   const [, high] = narrowed.resolvedScales.y.domain;
   assert.ok(high < 2000);
-  // Only the values the domain still covers are drawn; the decision is kept.
+  // One listed value is all the domain still covers, which would leave the
+  // axis unreadable: it shows its own samples, as many as were listed, and the
+  // decision is kept.
   for (const id of ["yAxisTicks", "yAxisLabels", "horizontalGridLines"]) {
-    assert.equal(itemCount(narrowed, id), 1, id);
+    assert.ok(itemCount(narrowed, id) >= 2, id);
   }
+  assert.equal(itemCount(narrowed, "yAxisTicks"), itemCount(narrowed, "yAxisLabels"));
+  assert.equal(itemCount(narrowed, "yAxisTicks"), itemCount(narrowed, "horizontalGridLines"));
   assert.deepEqual(narrowed.guideConfigs.axis.y.ticks.values, [0, 2000, 4000]);
 
   // Widening the data again brings the full sample back.
@@ -77,8 +81,25 @@ test("a listed tick sample stays valid when the data narrows the domain", () => 
 test("a listed tick sample stays valid when the measure changes", () => {
   const sampled = bars().editYAxisTicksAndLabels({ values: [0, 2000, 4000] });
   const repriced = sampled.encodeY({ target: "main", field: "price", aggregate: "mean" });
-  assert.equal(itemCount(repriced, "yAxisTicks"), 1);
-  assert.equal(itemCount(repriced, "yAxisLabels"), 1);
+  assert.ok(itemCount(repriced, "yAxisTicks") >= 2);
+  assert.equal(itemCount(repriced, "yAxisLabels"), itemCount(repriced, "yAxisTicks"));
+  assert.deepEqual(repriced.guideConfigs.axis.y.ticks.values, [0, 2000, 4000]);
+});
+
+test("listed values the domain still covers are the ones drawn", () => {
+  const sampled = bars().editYAxisTicksAndLabels({ values: [0, 500, 1000, 4000] });
+  const narrowed = narrowYears(sampled);
+  const [, high] = narrowed.resolvedScales.y.domain;
+  const covered = [0, 500, 1000, 4000].filter(value => value <= high);
+  assert.ok(covered.length >= 2 && covered.length < 4);
+  assert.equal(itemCount(narrowed, "yAxisTicks"), covered.length);
+});
+
+test("a category list that names nothing the axis shows gives way to its categories", () => {
+  const listed = bars().editXAxisTicksAndLabels({ values: [bars().resolvedScales.x.domain[0]] });
+  assert.equal(itemCount(listed, "xAxisLabels"), 1);
+  const edited = listed.editPlot({ x: "segment" });
+  assert.equal(itemCount(edited, "xAxisLabels"), edited.resolvedScales[layer(edited).encoding.x.scale].domain.length);
 });
 
 test("a listed value outside the current domain is still rejected when it is authored", () => {

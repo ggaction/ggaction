@@ -172,7 +172,7 @@ export function resolveAxisTickEditConfig(program, channel, args, axisId = chann
     if (!Object.hasOwn(args, "rounding")) delete config.rounding;
   } else delete config.values;
   validateConfig(channel, config);
-  if (Object.hasOwn(args, "values")) assertGuideValuesInDomain(program.resolvedScales[config.scale], config.values, "Tick");
+  if (Object.hasOwn(args, "values")) assertGuideValuesInDomain(program.resolvedScales[config.scale], config.values, "Tick", program);
   return config;
 }
 
@@ -244,7 +244,7 @@ function makeCreate(channel) {
     const config = patchGuideDash({ scale, position: defaultAxisPosition(channel), length: DEFAULTS.length, color: DEFAULTS.color, lineWidth: DEFAULTS.lineWidth, ...options, inferredValues: inferredValues !== undefined, mode: Object.hasOwn(options, "values") ? "values" : "count" }, args);
     if (config.mode === "values") delete config.count; else config.count ??= DEFAULTS.count;
     validateConfig(channel, config);
-    if (Object.hasOwn(args, "values")) assertGuideValuesInDomain(resolvedScale, config.values, "Tick");
+    if (Object.hasOwn(args, "values")) assertGuideValuesInDomain(resolvedScale, config.values, "Tick", this);
     geometry(this, channel, config, axisId);
     assertAxisFrame(previewAxisFrame(this, channel, axisId, { scale }, { ticks: true }));
     const next = this.editSemantic({ property: `guide.axis.${axisId}.scale`, value: scale })

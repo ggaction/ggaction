@@ -603,8 +603,17 @@ Evidence: `test/unit/layout/facet-top-lane.test.js`, `test/unit/actions/composit
   and Parallel coordinates. Shared meaning domains are resolved across populated children while each child retains its
   own coordinate range/frame and local positional guides. `repeatCharts` additionally supports eligible Polar
   theta/r roles and one exact Parallel dimension; Pie/Radar and composite-role substitution remain explicit errors.
-- Composition Canvas size remains derived from retained child Canvases. Resize a revised unit and pass it through
-  `editFacetSource` to recompute every child range/frame; `editCanvas` itself remains a unit-program action.
+- Composition Canvas size는 retained child Canvas에서 나온다. Composition에 부른 `editCanvas({ width, height })`는 그
+  합성 크기를 요청한다: composition이 view 둘레와 사이에 더한 자리(gap, padding, title, legend lane)는 그대로 두고 나머지를
+  view가 나눠 갖는다. Concat은 direction 방향으로는 view가 지금의 비율을 유지하고 교차 방향으로는 가장 큰 view에 대한 비율을
+  유지한다. Facet은 unit을 column 수와 row 수로 나눈다(`editFacetSource`로 unit Canvas를 고친다). 더한 자리는 view 크기에
+  따라 달라질 수 있어(title 줄바꿈, legend 행 추가, view의 Canvas growth) 최대 4번 다시 나누고, 더 가까워지지 않으면
+  멈춘다. 따라서 view를 그릴 수 없는 크기를 요청하면 그릴 수 있는 가장 가까운 크기가 된다. `width`·`height` 밖의 option과
+  `fitCanvas()`는 모든 view에 말한다. Unit만 고치려면 `target: { childPath, facetSource: true }`를 쓴다. Owner:
+  `editComposedCanvas` (`src/actions/composition/canvas.js`). Evidence:
+  `test/unit/actions/composition/composition-views.test.js`.
+- Concat composition에 view 이름 없이 부른 unit action은 view마다 말한다([LIFECYCLE.md](../LIFECYCLE.md)의 Composition
+  views).
 
 ### Value coverage — cross-feature integration
 

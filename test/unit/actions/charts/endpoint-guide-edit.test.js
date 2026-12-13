@@ -26,7 +26,12 @@ test("endpoint role edits refresh old categorical guide samples and preserve the
     assert.match(renderToSVG(edited), /Second/);
     assert.equal(edited.guideConfigs.axis.x.labels.fontSize, 12);
     assert.equal(edited.guideConfigs.axis.x.labels.rotation, Math.PI / 4);
-    assert.equal(edited.markConfigs.plot.endpointPlot.options.guides.axes.x.ticksAndLabels.values, undefined);
+    // The listed samples stay the author's decision: the axis shows its own
+    // while it shows another variable, and the list returns with the variable.
+    assert.deepEqual(edited.markConfigs.plot.endpointPlot.options.guides.axes.x.ticksAndLabels.values, ["A", "B"]);
+    const returned = edited.editEndpointPlot({ target: "plot", category: "a" });
+    assert.match(renderToSVG(returned), />A</);
+    assert.doesNotMatch(renderToSVG(returned), /First/);
     assert.equal(edited.trace.children.at(-1).op, "editEndpointPlot");
     assert.equal(renderToSVG(deserializeProgram(serializeProgram(edited))), renderToSVG(edited));
     assert.equal(JSON.stringify(p), before);

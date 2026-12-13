@@ -27,6 +27,26 @@ This release makes a chart editable by appending one call: the call does not dep
   that is too small for its panel headers: the unit gains the height, and for a
   header wider than its panel the width, that they need. A facet title wider
   than the facet wraps to it. `layout: "strict"` on the unit keeps the refusal.
+- **Listed ticks never leave an axis unreadable.** A `values` list on axis
+  ticks, labels or grid lines stays the author's decision through later edits.
+  When the axis comes to show another variable and the list names nothing on it
+  (no category, or fewer than two measured positions), the axis shows its own
+  samples, as many as were listed, and the list returns when the axis shows that
+  variable again. Rebuilding a plot no longer fails with "Tick values must be
+  inside the scale domain".
+- **`editEndpointPlot` is `editPlot` for dot, lollipop and dumbbell plots.** It
+  validates its own options and then makes the one shared plot revision, so a
+  removed grid or axis stays removed, and annotations, overlays, highlights and
+  statistical references come through exactly as they do for `editPlot`. Its
+  trace is now `editEndpointPlot > editPlot > …`.
+- **Edits appended to a composition find their views.** A unit action called on an `hconcat` or `vconcat` with no view
+  named is said to each view and lands on every view that accepts it: `encodeColor({ target: "bars", field })` edits the
+  view that holds `bars`, `editBarMark({ fill })` every view that draws bars, `removeGrid()`, `fitCanvas()`,
+  `editLegend(...)` and `reviseData({ values })` every view they apply to. It used to be rejected with a request to name
+  the child. When no view accepts the call the rejection carries each view's reason.
+- **`editCanvas({ width, height })` sizes a whole composition.** The composed Canvas gets the size asked for and the
+  views share it: a concatenation keeps its views' proportions, a facet divides it among its columns and rows. On a
+  facet this used to size each panel. `target: { childPath, facetSource: true }` still sizes the unit.
 - **Titles wrap on every composition.** A top or bottom title wider than an
   `hconcat` or `vconcat` wraps to the row or column it heads, as it does on a
   facet, and the composition takes the height. A `maxWidth` the author gave is

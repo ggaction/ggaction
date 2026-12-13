@@ -12,6 +12,7 @@ import { findSemanticScale } from "../../selectors/scales.js";
 import { findScaleConsumers } from "../../materialization/scales/consumers/common.js";
 import { requestedDatasetTransform } from "../../grammar/transforms.js";
 import { withGuideLayoutValidation } from "../../materialization/guides/layout.js";
+import { withCarriedGuideSamples } from "../../materialization/guides/tickValues.js";
 import { detachOwnerIntent, reattachOwnerIntent } from "../marks/ownerIntent.js";
 import { retainStatisticalDependents, restoreStatisticalDependents } from "../marks/dependentReferences.js";
 import { retainOverlays, restoreOverlays } from "../overlays/carry.js";
@@ -390,7 +391,24 @@ function createdOwner(program, requestId, method) {
 // `made` is the request the current plot is compared against to tell what
 // its author added: its own options for a revision, its roles alone for a
 // switch (appearance it was created with then follows it to the new kind).
-function rebuild(program, owner, current, operation, { action: method, options, kind, roles, made = current.options }) {
+const sameWritten = (left, right) => canonicalJSON(left ?? null) === canonicalJSON(right ?? null);
+
+/**
+ * The chart as a plot's replacement will meet it: without what steps aside for
+ * the rebuild and returns after it. A kind's editor admits its request here.
+ */
+export function withoutCarriedState(program, ownerId) {
+  const followed = retainOverlays(program, ownedClosure(program, ownerId));
+  return detachOwnerIntent(retainStatisticalDependents(followed.program, ownerId).program, ownerId).program;
+}
+
+// Guide value lists the author gave earlier come through the rebuild as their
+// decision, not as a new request: what they show is settled by the axis.
+function rebuild(program, ...request) {
+  return withCarriedGuideSamples(program, carried => rebuildPlot(carried, ...request));
+}
+
+function rebuildPlot(program, owner, current, operation, { action: method, options, kind, roles, made = current.options }) {
   const fromChannels = current.kind === undefined ? {} : roleChannels(current.kind, current.roles);
   const toChannels = kind === undefined ? {} : roleChannels(kind, roles);
   const followed = retainOverlays(program, ownedClosure(program, owner.id));
@@ -411,9 +429,12 @@ function rebuild(program, owner, current, operation, { action: method, options, 
   }
   const { guides: _guides, ...request } = options;
   void _guides;
-  const build = (from, name, plotKind, plotRoles, spelled) => {
-    const prepared = plotRoles === undefined ? { program: from, data: source }
-      : summarySource(from, owner, plotKind, plotRoles, source);
+  // The data a plot reads is an option like any other: restated, it is what
+  // the new plot reads, and the plot it replaces keeps reading its own.
+  const restated = request.data !== undefined && request.data !== made.data ? request.data : source;
+  const build = (from, name, plotKind, plotRoles, spelled, data = source) => {
+    const prepared = plotRoles === undefined ? { program: from, data }
+      : summarySource(from, owner, plotKind, plotRoles, data);
     const declared = getWrappedActionMetadata(prepared.program[name])?.options;
     const built = prepared.program[name]({ ...spelled, id: current.requestId,
       ...(declared !== undefined && !declared.includes("data") ? {} : { data: prepared.data }) });
@@ -426,18 +447,23 @@ function rebuild(program, owner, current, operation, { action: method, options, 
     const kept = carriedGuides(program, owner, madeGuides, current.kind, current.kind);
     return build(removed, current.action, current.kind, current.roles, { ...spelled, ...kept });
   });
-  let next = build(removed, method, kind, roles, { ...request, ...guides });
+  let next = build(removed, method, kind, roles, { ...request, ...guides }, restated);
   const ownerId = createdOwner(next, current.requestId, method);
   const after = findLayer(next, ownerId);
   const pairs = [];
   const byRole = current.kind !== undefined && kind !== undefined;
   for (const key of byRole ? ["along", "value"] : POSITION_ENCODING_CHANNELS) {
-    const [fromChannel, toChannel] = byRole ? [fromChannels[key], toChannels[key]] : [key, key];
+    const fromChannel = byRole ? fromChannels[key] : key;
     const from = scales.find(scale => scale.id === scaleOf(before, fromChannel));
+    // Without roles to go by, a scale the new plot still reads answers for
+    // itself wherever it now sits (the plot may have been turned); only a
+    // scale that is gone is succeeded by the one in its place.
+    const toChannel = byRole ? toChannels[key]
+      : POSITION_ENCODING_CHANNELS.find(channel => from !== undefined && scaleOf(after, channel) === from.id) ?? key;
     const to = scaleOf(after, toChannel);
     if (from === undefined || to === undefined) continue;
     pairs.push({ from, to, sameField: byRole ? current.roles[key]?.field === roles[key]?.field
-      : before.encoding[key]?.field === after.encoding[key]?.field });
+      : before.encoding[fromChannel]?.field === after.encoding[toChannel]?.field });
   }
   // A palette or legend scale answers to its id, whatever the kind.
   const positioned = new Set(POSITION_ENCODING_CHANNELS.map(channel => scaleOf(before, channel)).filter(Boolean));
@@ -455,7 +481,8 @@ function rebuild(program, owner, current, operation, { action: method, options, 
   const scaleMap = { get: id => replaced.has(id) ? shown.get(id) : { id, sameField: true } };
   next = reattachOwnerIntent(next, detached.intent, operation, { baseline, owner: ownerId, scales: scaleMap });
   next = restoreStatisticalDependents(next, retained.references, {
-    fromAxis: fromChannels.value ?? "y", toAxis: toChannels.value ?? fromChannels.value ?? "y", fallbackSource: ownerId
+    fromAxis: fromChannels.value ?? "y", toAxis: toChannels.value ?? fromChannels.value ?? "y", fallbackSource: ownerId,
+    scales: scaleMap
   });
   next = removeRevivedGuides(next, program, baseline, ownedClosure(program, owner.id));
   next = carryOwnTransforms(next, transforms, ownerId, baseline, operation);
@@ -463,8 +490,6 @@ function rebuild(program, owner, current, operation, { action: method, options, 
   const record = plotRecord(next, ownerId);
   return record === undefined || roles === undefined ? next : withPlotRecord(next, ownerId, { ...record, roles });
 }
-
-const sameWritten = (left, right) => canonicalJSON(left ?? null) === canonicalJSON(right ?? null);
 
 // A revision names roles in the words the author has: a bar's `value`, a
 // dot's `aggregate`, a measure as `{ field, aggregate }`. Words the plot's

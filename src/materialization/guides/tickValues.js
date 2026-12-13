@@ -15,10 +15,21 @@ function inDomain(scale) {
   return value => value >= low && value <= high;
 }
 
-// An authored value list is checked once, when it is given.
-export function assertGuideValuesInDomain(scale, values, label) {
+// An authored value list is checked once, when it is given. A list the
+// library gives again while it rebuilds what the author made was checked then.
+export function assertGuideValuesInDomain(scale, values, label, program) {
+  if (program?.context.carriedGuideSamples === true) return;
   if (scale?.domain === undefined || !Array.isArray(values)) return;
   if (!values.every(inDomain(scale))) throw new RangeError(`${label} values must be inside the scale domain.`);
+}
+
+/** Runs a rebuild whose guide value lists are the author's earlier ones. */
+export function withCarriedGuideSamples(program, apply) {
+  if (program.context.carriedGuideSamples === true) return apply(program);
+  const result = apply(program._withContext({ carriedGuideSamples: true }));
+  const { carriedGuideSamples: _carried, ...context } = result.context;
+  void _carried;
+  return result._clone({ context });
 }
 
 // The stored list is the author's sample decision; a later domain change does
@@ -30,14 +41,29 @@ function displayedGuideValues(scale, values) {
   return shown.length === values.length ? values : shown;
 }
 
+// A list that names nothing the axis now shows (the axis shows another
+// variable) would leave it unreadable: no category, or fewer than two measured
+// positions. The axis then shows its own samples, as many as were listed, and
+// the list stays stored for when the axis shows that variable again.
+function leftUnread(scale, shown, listed) {
+  if (!Array.isArray(listed) || listed.length === 0 || shown === listed || scale?.domain === undefined) return false;
+  return DISCRETE_SCALES.includes(scale.type) ? shown.length === 0 : shown.length < Math.min(2, listed.length);
+}
+
 export function valuesFromTickConfig(program, config) {
   const scale = program.resolvedScales[config.scale];
   validateTickSelectionRounding(config, scale?.type);
-  if (config.mode === "values") return displayedGuideValues(scale, config.values);
-  if (scale?.type === "time") return timeTicks(scale.domain, config.count);
-  if (scale?.type === "linear") return niceTicks(scale.domain, config.count, config.rounding);
+  let count = config.count;
+  if (config.mode === "values") {
+    const shown = displayedGuideValues(scale, config.values);
+    if (!leftUnread(scale, shown, config.values)) return shown;
+    if (DISCRETE_SCALES.includes(scale.type)) return scale.domain;
+    count = Math.max(2, config.values.length);
+  }
+  if (scale?.type === "time") return timeTicks(scale.domain, count);
+  if (scale?.type === "linear") return niceTicks(scale.domain, count, config.rounding);
   if (isTransformedScaleType(scale?.type)) {
-    return transformedTicks(scale.type, scale.domain, config.count, {
+    return transformedTicks(scale.type, scale.domain, count, {
       ...(scale.base === undefined ? {} : { base: scale.base }),
       ...(scale.exponent === undefined ? {} : { exponent: scale.exponent }),
       ...(scale.constant === undefined ? {} : { constant: scale.constant })
