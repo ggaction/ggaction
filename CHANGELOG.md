@@ -152,6 +152,13 @@ This release makes a chart editable by appending one call: the call does not dep
 
 ### Earlier decisions survive later edits
 
+- Plot edits keep a filter on a raincloud's observations, point jitter and packing, a grid styled on a plot without axes, and listed axis ticks.
+- **What a plot edit states wins** over the appearance it replaces: fill, legend, grid, axis title, scale domain and palette given to `editPlot` used to be ignored when the plot already had one.
+- `editPlot({ color: false })` also puts down a series bound with `encodeColor({ field })`, and a later `switchMark` does not split by it.
+- An order set by `orderCategories` without `by` follows the plot's statistic after `editPlot({ aggregate })` or `editEndpointPlot({ summary })`.
+- Inferred axis titles follow the field after `editPlot` (violin included); an authored title that stays over another variable is reported by `inspectProgram` as `axis-title-kept`.
+- A dot, lollipop or pie created with `value: { field, aggregate }` takes a new statistic; `value: { aggregate }` changes only the statistic. `editRaincloudPlot` takes `guides` and `coordinate`; `editECDFPlot` takes `line`, `labels` and `guides`.
+
 - **A second `createRegression` revises the regression that is there.** Points carry one regression: on points that already have one, the call states its options to it as `editRegression` would, and returns the chart unchanged when it states nothing. It used to fail with `Dataset "…RegressionData" already exists`.
 - **A regression given its fields turns with its plot.** After `editPlot({ orientation: "horizontal" })`, a fixed regression explains what is now vertical by what is now horizontal, as a following one does.
 - **A regression plot's request and its regression agree.** `editRegression({ y })` no longer moves the plot's points: the field stays the regression's and the request records `sourceBinding: "fixed"`, in either order with `editPlot`. Fit options said to the regression are recorded so the plot rebuilds the regression as it is: `editPlot` no longer fails or brings back a removed band after a change of method, level, interval or prediction grid. `editPlot({ sourceBinding: "follow" })` hands the regression back to the points.
@@ -179,6 +186,8 @@ This release makes a chart editable by appending one call: the call does not dep
 - An overlay through points no longer needs `orderBy`: it runs along the axis that names the points (x through a scatter), and an order that was not stated follows the plot when it is turned.
 
 ### Errors and inspection
+
+- `editPlot` and `switchMark` read a statistic as an operation, a parameter object or `false`, and refuse one the kind cannot draw (`statistic-unsupported`, with candidates) or one stated twice (`statistic-stated-twice`) instead of ignoring it.
 
 - A plot made by `createRegressionPlot` revised onto a category (`editPlot({ x: "region" })`) is refused with `reason: "regression-not-kept"`, `target` and `use: "removeRegression"` instead of `Unknown regression point target`. A `createRegression` target that cannot hold a regression is refused with `reason: "regression-source"` and says why.
 

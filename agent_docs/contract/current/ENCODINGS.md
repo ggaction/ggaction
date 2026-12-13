@@ -1081,6 +1081,11 @@ encodeX2(options: RulePositionAssignment | AreaSecondaryXAssignment): ChartProgr
   median, min, max, or by: "category".` Details는 `code: "invalid-option"`, `optionPath: "by"`, `use: "orderCategories"`,
   `candidates`다. `values`와 `by`를 함께 말하면 계속 거부한다. Evidence:
   `test/unit/actions/encodings/category-order-own-measure.test.js`.
+- 생략한 `by`로 만든 순서는 plot이 그리는 것을 따른다. Layer와 channel마다 `materializationConfigs.measureOrders`에
+  `{ measure: true }`를 기록하고(명시 순서·`removeCategoryOrder`·`removeMark`가 지운다), plot을 다시 만드는 편집
+  (`editPlot({ aggregate })`, `editEndpointPlot({ summary })`, 값 field 변경)은 같은 `direction`으로 새 measure의 순서를 다시
+  요청한다. 새 plot이 범주마다 하나의 summary를 그리지 않으면 저장된 순서를 유지한다. `by`를 명시한 순서는 그 통계를
+  유지한다. Evidence: `test/unit/actions/charts/plot-edits-keep-decisions.test.js`.
 - `direction`: computed mode의 `"ascending" | "descending"`, 기본값은 ascending이다. Count/summary/category
   tie는 source first appearance 순서를 유지한다.
 - Effect: normalized intent를 `semanticSpec.layers[target].encoding[channel].categoryOrder`에 저장한다. Source

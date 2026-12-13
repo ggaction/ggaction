@@ -218,6 +218,9 @@ Evidence: `test/unit/actions/canvas/responsive-layout.test.js`, `responsive-life
 - `inspectProgram().findings`는 `requestedSize`가 있는 Canvas마다
   `{ severity: "info", code: "canvas-grown", reason: "guide-space", message }`를 낸다. Message는 요청한 크기와 커진
   크기, 그리고 `editCanvas({ layout: "strict" })`를 안내한다. Composition child는 child path를 함께 적는다.
+- `inspectProgram().findings`는 plot 편집을 거쳐 다른 변수 위에 남은 저자의 축 제목마다
+  `{ severity: "info", code: "authored-state-kept", reason: "axis-title-kept", resource: { kind: "guide", id }, use, message }`를
+  낸다(COMPLETE_CHARTS `editPlot`). `use`는 `editXAxisTitle` 또는 `editYAxisTitle`이다.
 - Evidence: `test/unit/actions/canvas/plot-space-growth.test.js`, `test/unit/core/action-registries.test.js`,
   `test/unit/inspection.test.js`, `test/unit/table-plot.test.js`, `test/unit/materialization/table-content.test.js`,
   `test/unit/pyramid-plot.test.js`, `test/unit/actions/marks/point-packing.test.js`,

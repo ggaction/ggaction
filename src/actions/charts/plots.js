@@ -26,9 +26,10 @@ import { mergeOptions, plotRecord, plotSource, withPlotRecord } from "./plotReco
 import {
   PLOT_KINDS, isDiscrete, plotKindNames, plotKindOfAction, plotKindOfMark, readLayerRoles, resolvePlotKind,
   roleChannels, roleOption, splitOptions, SERIES_OPTIONS, drawsSeries, seriesField, shownGuides, spellRoles,
-  sharedRoles,
+  sharedRoles, isStatistic,
   SHARED_WORDS
 } from "./plotKinds.js";
+import { SCALAR_AGGREGATE_OPERATIONS, validateAggregate } from "../../grammar/aggregate.js";
 import { CHANNEL_METHODS } from "../encodings/channels.js";
 import { hasInferableLegend } from "../guides/applicability.js";
 import { fulfillFacadeGuides } from "../guides/facade.js";
@@ -117,7 +118,7 @@ function fieldContext(program, layer, source) {
 
 function mergeRoles(remembered = {}, read = {}) {
   const roles = { ...remembered };
-  if (typeof read.aggregate === "string" && roles.value !== undefined) roles.value = { ...roles.value, aggregate: read.aggregate };
+  if (read.aggregate !== undefined && roles.value !== undefined) roles.value = { ...roles.value, aggregate: read.aggregate };
   for (const key of ["along", "series", "orientation"]) if (read[key] !== undefined) roles[key] = read[key];
   if (read.value !== undefined) {
     // The same field keeps the aggregate a kind without one could not spell.
@@ -137,9 +138,13 @@ function currentPlot(program, owner, operation) {
     const kind = plotKindOfAction(record.action);
     const source = plotSource(program, owner.id, record) ?? record.options.data ?? owner.data;
     const context = fieldContext(program, owner, source);
+    // A summary written inside the measure (`value: { field, aggregate }`) is
+    // the kind's own summary option: a revision states it there, once.
+    const options = kind === undefined || PLOT_KINDS[kind].summarized === undefined ? record.options
+      : withoutUndefined(liftMeasure(record.options, operation, PLOT_KINDS[kind].summarized));
     const roles = kind === undefined ? undefined
-      : withLiveSeries(mergeRoles(record.roles, PLOT_KINDS[kind].read(record.options, context)), owner);
-    return { record, kind, source, context, roles, action: record.action, options: record.options,
+      : withLiveSeries(mergeRoles(record.roles, PLOT_KINDS[kind].read(options, context)), owner);
+    return { record, kind, source, context, roles, action: record.action, options,
       requestId: record.options.id ?? owner.id };
   }
   const kind = plotKindOfMark(owner.mark?.type);
@@ -153,6 +158,10 @@ function currentPlot(program, owner, operation) {
   assertRoles(kind, roles, owner, operation, kind);
   return { record, kind, source: owner.data, context, roles, action: PLOT_KINDS[kind].action,
     options: { id: owner.id, data: owner.data, ...PLOT_KINDS[kind].write(roles) }, requestId: owner.id };
+}
+
+function withoutUndefined(options) {
+  return Object.fromEntries(Object.entries(options).filter(([, value]) => value !== undefined));
 }
 
 // A series bound after creation (encodeColor, encodeGroup with a field) is a
@@ -228,7 +237,7 @@ function withoutId({ id, ...definition }) {
 // A setting the author gave a position scale follows the role it was given
 // to. What the old plot's own request produced is not a setting: only a value
 // that differs from an unrevised rebuild is carried.
-function carryScaleSettings(program, pairs, baseline) {
+function carryScaleSettings(program, pairs, baseline, decides = false) {
   let next = program;
   for (const { from, to, sameField, position = true } of pairs) {
     const target = findSemanticScale(next, to);
@@ -241,6 +250,8 @@ function carryScaleSettings(program, pairs, baseline) {
       // A position range is laid out; a colour, size or shape range is a palette.
       if (key === "id" || key === "range" && position || canonicalJSON(value) === canonicalJSON(made[key])) continue;
       if (canonicalJSON(value) === canonicalJSON(findSemanticScale(next, to)?.[key])) continue;
+      // The request set this itself (a domain stated with the field): it decides.
+      if (decides && canonicalJSON(target[key]) !== canonicalJSON(made[key])) continue;
       if (key === "domain" && !sameField) continue;
       if (!sameClass && key !== "reverse") continue;
       if (key === "type" && !sameClass) continue;
@@ -569,7 +580,10 @@ function rebuildPlot(program, owner, current, operation, { action: method, optio
     pairs.push({ from, to: from.id, position: false,
       sameField: fieldReading(before, from.id) === fieldReading(after, from.id) });
   }
-  next = carryScaleSettings(next, pairs.filter(pair => dropped.has(pair.from.id)), baseline);
+  // A rebuild of the same kind compares like with like: where it differs from
+  // the unrevised rebuild, the request being applied decided.
+  const decides = method === current.action;
+  next = carryScaleSettings(next, pairs.filter(pair => dropped.has(pair.from.id)), baseline, decides);
   // Guides follow the role their scale showed. A replaced scale without a
   // counterpart showed a role the new plot has no place for.
   const shown = new Map(scales.filter(scale => !dropped.has(scale.id)).map(scale => [scale.id, { id: scale.id, sameField: true }]));
@@ -577,7 +591,8 @@ function rebuildPlot(program, owner, current, operation, { action: method, optio
   const replaced = new Set(scales.filter(scale => positioned.has(scale.id)).map(scale => scale.id));
   const scaleMap = { get: id => replaced.has(id) ? shown.get(id) : { id, sameField: true } };
   next = showCarriedGuides(next, program, { layer: owner, ownerId, scales: scaleMap, stated: options.guides });
-  next = reattachOwnerIntent(next, detached.intent, operation, { baseline, owner: ownerId, scales: scaleMap });
+  next = reattachOwnerIntent(next, detached.intent, operation, { baseline, owner: ownerId, scales: scaleMap,
+    sourceReplaced: request.data !== undefined && request.data !== made.data, decides });
   next = restoreRegression(next, fitted.regressions,
     { owner: ownerId, operation, fromAxis: fromChannels.value, toAxis: toChannels.value });
   next = restoreStatisticalDependents(next, retained.references, {
@@ -600,8 +615,14 @@ function rebuildPlot(program, owner, current, operation, { action: method, optio
 function inOwnWords(kind, current, changes, owner, operation) {
   const definition = PLOT_KINDS[kind];
   const lifted = definition.summarized === undefined ? changes
-    : liftMeasure(changes, operation, definition.summarized);
-  const shared = sharedRoles(kind, lifted, current.context);
+    : liftMeasure(measureRevision(changes), operation, definition.summarized);
+  // The kind's own summary option is a role word too: the request stays one
+  // the kind can draw (counted rows read no measure).
+  const summary = definition.statistics === undefined ? undefined : lifted[definition.summarized];
+  const shared = sharedRoles(kind, lifted, current.context) ?? (!isStatistic(summary) ? undefined : {
+    words: [definition.summarized], roles: { aggregate: summary },
+    rest: Object.fromEntries(Object.entries(lifted).filter(([word]) => word !== definition.summarized))
+  });
   if (shared === undefined) return { literal: lifted, worded: {} };
   const roles = mergeRoles(current.roles, shared.roles);
   // A value restated by field alone keeps the summary it is drawn with.
@@ -627,6 +648,115 @@ function inOwnWords(kind, current, changes, owner, operation) {
   return { literal: shared.rest, worded: own };
 }
 
+// `color: false` (or a series option withdrawn) puts the plot's series down,
+// whichever way it came: named in the request or bound after creation with
+// encodeColor or encodeGroup. A series bound after creation is not part of the
+// request a rebuild starts from, so it is taken off before the rebuild and is
+// not carried as an authored encoding.
+// A measure restated without its field (`value: { aggregate }`) revises the
+// statistic of the value the plot has; with "count" it counts rows instead.
+function measureRevision(changes) {
+  const value = changes.value;
+  if (!isPlainObject(value) || Object.hasOwn(value, "field") || Object.keys(value).length !== 1 ||
+    !Object.hasOwn(value, "aggregate") || value.aggregate === "count" || Object.hasOwn(changes, "aggregate")) return changes;
+  const { value: _value, ...rest } = changes;
+  void _value;
+  return { ...rest, aggregate: value.aggregate };
+}
+
+// Where a revision states the value's statistic, in the words it used. Two
+// places that state different statistics leave nothing to draw: refused.
+function statisticPath(kind, changes, owner, operation) {
+  const definition = PLOT_KINDS[kind];
+  // A kind's own option of that name that is no statistic (a raincloud's
+  // summary component) is not one.
+  const own = definition.statistics === undefined ? definition.summarized : undefined;
+  // `summary` is also the name of other options (a box plot's precomputed
+  // columns): there only a statistic is one. `aggregate` always is.
+  const paths = [...new Set(["aggregate", "summary", definition.summarized])]
+    .filter(key => key !== undefined && key !== own && Object.hasOwn(changes, key) &&
+      (key === "aggregate" || isStatistic(changes[key]) || changes[key] === null));
+  for (const key of new Set(["value", roleOption(kind, "value")])) {
+    // In a kind's own option, `aggregate` may name something else (a box
+    // plot's summary columns); there only a statistic is one.
+    const stated = isPlainObject(changes[key]) && Object.hasOwn(changes[key], "aggregate") ? changes[key].aggregate : undefined;
+    if (key !== undefined && stated !== undefined && (key === "value" || isStatistic(stated) || stated === null)) {
+      paths.push(`${key}.aggregate`);
+    }
+  }
+  const values = paths.map(path => statedStatistic(changes, path).value);
+  const other = values.findIndex(value => !sameWritten(value, values[0]));
+  if (other !== -1) {
+    throw annotateError(new Error(
+      `${operation} states the statistic of "${owner.id}" twice: ${paths[0]} ${canonicalJSON(values[0])} and ` +
+      `${paths[other]} ${canonicalJSON(values[other])}. State it once: ${operation}({ ${operation === "switchMark" ? `to: "${kind}", ` : ""}aggregate: ${canonicalJSON(values[other])} }).`
+    ), { code: "invalid-option", reason: "statistic-stated-twice", target: owner.id, optionPath: paths[other], use: operation });
+  }
+  return paths[0];
+}
+
+function statedStatistic(changes, path) {
+  if (path === undefined) return { stated: false };
+  const [key, inner] = path.split(".");
+  return { stated: true, value: inner === undefined ? changes[key] : changes[key][inner] };
+}
+
+function describeStatistic(value) {
+  if (value === false) return "no statistic (false)";
+  if (value === null) return "null";
+  if (isPlainObject(value)) return `the statistic ${canonicalJSON(value)}`;
+  return `the statistic "${value}"`;
+}
+
+/**
+ * A statistic a revision states takes effect or is refused: one the kind
+ * cannot draw names what it draws. `previous` is the plot's statistic now.
+ */
+function assertStatistic(kind, value, previous, owner, operation, optionPath, { to } = {}) {
+  const definition = PLOT_KINDS[kind];
+  const statistics = definition.statistics;
+  const call = `${operation}({ ${to === undefined ? "" : `to: "${to}", `}aggregate: `;
+  if (statistics === undefined) {
+    // A kind that summarizes rows into its own dataset first draws the
+    // statistic a plot is handed over with, and keeps drawing one it has.
+    if (definition.aggregates === false && (previous !== undefined || to !== undefined) &&
+      isStatistic(value) && value !== false) return;
+    throw annotateError(new Error(
+      `${operation} cannot state ${describeStatistic(value)} on "${owner.id}": ` +
+      `${definition.action} draws one mark per row and takes no summary.`
+    ), { code: "incompatible-resource", reason: "no-such-role", target: owner.id, optionPath });
+  }
+  const operations = statistics.operations ?? SCALAR_AGGREGATE_OPERATIONS;
+  const candidates = [...operations, ...(statistics.none ? [false] : [])];
+  let drawn = value === false ? statistics.none : typeof value === "string" ? operations.includes(value)
+    : isPlainObject(value) && statistics.operations === undefined;
+  if (drawn && isPlainObject(value)) {
+    try { validateAggregate(value); } catch { drawn = false; }
+  }
+  // A part-of-whole kind says why a mean is not a part of its whole.
+  if (drawn || definition.totals === true && typeof value === "string") return;
+  throw annotateError(new Error(
+    `${operation} cannot draw "${owner.id}" with ${describeStatistic(value)}: a ${kind} plot draws ` +
+    `${statistics.operations === undefined ? "an aggregate operation or parameter object" : operations.map(name => `"${name}"`).join(", ")}` +
+    `${statistics.none ? ", or false for none" : ""}. Name one in the same call: ${call}"${operations[0]}" }).`
+  ), { code: "invalid-value", reason: "statistic-unsupported", target: owner.id, optionPath, candidates, use: operation });
+}
+
+function putsSeriesDown(changes) {
+  return SERIES_OPTIONS.some(key => changes[key] === false || Object.hasOwn(changes, key) && changes[key] === undefined);
+}
+
+function withoutLiveSeries(program, ownerId, along) {
+  let next = program;
+  for (const channel of ["color", "group"]) {
+    const encoding = findLayer(next, ownerId)?.encoding?.[channel];
+    if (typeof encoding?.field === "string" && encoding.field !== along?.field) {
+      try { next = next.removeEncoding({ target: ownerId, channel }); } catch { /* the plot's own request holds it */ }
+    }
+  }
+  return next;
+}
+
 function replaceOptions(options, changes) {
   const next = { ...options };
   for (const [key, value] of Object.entries(changes)) {
@@ -644,6 +774,12 @@ function replaceOptions(options, changes) {
 export function revisePlot(program, owner, changes, operation, { whole = false } = {}) {
   const current = currentPlot(program, owner, operation);
   const kind = current.kind;
+  const statisticWord = kind === undefined ? undefined : statisticPath(kind, measureRevision(changes), owner, operation);
+  const asked = statedStatistic(measureRevision(changes), statisticWord);
+  if (asked.stated && !sameWritten(asked.value, current.roles.value?.aggregate) &&
+    (asked.value === null || PLOT_KINDS[kind].statistics === undefined)) {
+    assertStatistic(kind, asked.value, current.roles.value?.aggregate, owner, operation, statisticWord);
+  }
   const { literal: { orientation, ...literal }, worded } = kind === undefined
     ? { literal: changes, worded: {} } : inOwnWords(kind, current, changes, owner, operation);
   // A bar of two numeric positions takes the word in its own sense. A bar
@@ -667,8 +803,15 @@ export function revisePlot(program, owner, changes, operation, { whole = false }
   const roles = kind === undefined ? undefined
     : { ...mergeRoles(current.roles, PLOT_KINDS[kind].read(options, current.context)),
       ...(turns ? { orientation } : {}) };
+  if (asked.stated && asked.value !== undefined && !sameWritten(asked.value, current.roles.value?.aggregate)) {
+    assertStatistic(kind, asked.value, current.roles.value?.aggregate, owner, operation, statisticWord);
+  }
   // The create action the plot is rebuilt through validates its own request.
-  return rebuild(program, owner, current, operation, { action: current.action, options, kind, roles });
+  // A series put down is no role the record hands to a later switch.
+  const plain = putsSeriesDown(changes);
+  if (plain && roles !== undefined && PLOT_KINDS[kind].read(options, current.context)?.series === undefined) delete roles.series;
+  const from = plain ? withoutLiveSeries(program, owner.id, current.roles?.along) : program;
+  return rebuild(from, findLayer(from, owner.id), current, operation, { action: current.action, options, kind, roles });
 }
 
 /**
@@ -738,6 +881,12 @@ export const switchMark = /* @__PURE__ */ action(
     const roles = mergeRoles(mergeRoles(current.roles, shared?.roles), definition.read(given, current.context,
         { partial: true, along: definition.needs.along, orientation: current.roles.orientation }));
     if (plain) delete roles.series;
+    // A statistic stated with the switch is drawn by the new kind or refused.
+    const statisticWord = statisticPath(kind, measureRevision(said), owner, operation);
+    const asked = statedStatistic(measureRevision(said), statisticWord);
+    if (asked.stated && (asked.value !== undefined || PLOT_KINDS[kind].statistics === undefined)) {
+      assertStatistic(kind, asked.value, current.roles.value?.aggregate, owner, operation, statisticWord, { to: kind });
+    }
     // A kind that stands its marks on categories reads a date axis as its
     // dates: each one is a category, as it is when the kind is made afresh.
     if (definition.needs.along === "category" && roles.along?.fieldType === "temporal") {
@@ -762,15 +911,7 @@ export const switchMark = /* @__PURE__ */ action(
         ? {} : { coordinate: current.options.coordinate }),
       ...(current.options.guides === undefined ? {} : { guides: current.options.guides }) };
     // A series bound after the plot was made is put down with the request.
-    let from = this;
-    if (plain) {
-      for (const channel of ["color", "group"]) {
-        if (typeof findLayer(from, owner.id)?.encoding?.[channel]?.field === "string" &&
-          findLayer(from, owner.id).encoding[channel].field !== roles.along?.field) {
-          try { from = from.removeEncoding({ target: owner.id, channel }); } catch { /* the plot's own request holds it */ }
-        }
-      }
-    }
+    const from = plain ? withoutLiveSeries(this, owner.id, roles.along) : this;
     return rebuild(from, findLayer(from, owner.id), current, operation, { action: definition.action, options, kind,
       // The series is the one the plot was handed over with: a category that
       // separates the marks of a plot without a category axis is still its category.

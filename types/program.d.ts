@@ -5098,7 +5098,7 @@ export interface CreateECDFPlotOptions {
 }
 export type EditECDFPlotOptions = { target?: string } & Partial<Pick<
   CreateECDFPlotOptions,
-  "data" | "coordinate" | "field" | "missing" | "as"
+  "data" | "coordinate" | "field" | "missing" | "as" | "line" | "labels" | "guides"
 >> & {
   groupBy?: CreateECDFPlotOptions["groupBy"] | false;
   weight?: string | false;
@@ -5423,6 +5423,7 @@ export interface EditRaincloudPlotOptions {
   missing?: "error" | "skip";
   target?: string;
   data?: string;
+  coordinate?: string;
   category?: RaincloudCategoryChannel;
   value?: RaincloudValueChannel;
   orientation?: "vertical" | "horizontal";
@@ -5431,6 +5432,7 @@ export interface EditRaincloudPlotOptions {
   summary?: false | RaincloudSummaryOptions;
   points?: false | RaincloudPointsOptions;
   color?: false | RaincloudColorChannel;
+  guides?: false | CartesianCategoricalPointGuideOptions;
 }
 
 export type GroupEncodingOptions = { target?: string; fieldType?: "nominal" } & (
@@ -5553,15 +5555,18 @@ export type PlotKind =
  *
  * `category`, `value` and `aggregate` (or `summary`) name the plot's roles on
  * every kind, whatever its own create action calls them: on a bar plot they
- * are written as its `x` and `y`.
+ * are written as its `x` and `y`. A statistic is an operation, a parameter
+ * object such as `{ op: "quantile", probability: 0.9 }`, or `false` for none
+ * where the kind draws its values unsummarized; one the kind cannot draw is
+ * refused with `reason: "statistic-unsupported"`.
  */
 export type EditPlotOptions = {
   target?: string;
   orientation?: "vertical" | "horizontal";
   category?: unknown;
   value?: unknown;
-  aggregate?: string;
-  summary?: string | false;
+  aggregate?: AggregateOperation | false;
+  summary?: AggregateOperation | false;
   [option: string]: unknown;
 };
 /** `to` and any option of the new kind's create action, given in the same call. */

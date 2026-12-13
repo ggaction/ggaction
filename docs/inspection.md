@@ -165,6 +165,12 @@ exact font ink bounds; those checks remain `not_run` and make
 `coverage.partial` true. A malformed graphic hierarchy is rejected rather than
 reported as a valid partial result.
 
+`findings` also reports decisions the chart kept that you may want to revisit:
+`canvas-grown` when the Canvas grew past the size you asked for, and
+`axis-title-kept` (code `authored-state-kept`) when an axis title you wrote
+stayed through a plot edit that changed the variable the axis shows. Its `use`
+names `editXAxisTitle` or `editYAxisTitle`.
+
 Targets use `{ kind, id, childPath? }`, where `kind` is `data`, `mark`, `scale`,
 `coordinate`, `guide`, or a `StoredResourceKind` such as `image` or `parameter`.
 Stored resources participate in comparison even before a mark consumes them. Image

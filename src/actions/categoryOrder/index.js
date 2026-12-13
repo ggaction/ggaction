@@ -75,14 +75,18 @@ export const orderCategories = /* @__PURE__ */ closedAction(
   { op: "orderCategories", description: "Assign semantic order to a categorical position." }, ORDER_OPTIONS,
   function (args = {}) {
     const { layer, encoding, dataset, channel } = resolveCategoryOrderAssignment(this, args, "orderCategories");
-    const order = normalizeCategoryOrder(args.values === undefined && args.by === undefined
-      ? { ...args, by: ownMeasure(this, layer, channel) } : args);
+    const follows = args.values === undefined && args.by === undefined;
+    const order = normalizeCategoryOrder(follows ? { ...args, by: ownMeasure(this, layer, channel) } : args);
     resolveCategoryOrder(categoryOrderDataset(this, layer, dataset, order).values, encoding.field, order);
     const edited = this.editSemantic({
       property: `layer[${layer.id}].encoding.${channel}.categoryOrder`,
       value: order
     });
-    return rematerializeAssignment(edited, encoding.scale);
+    // An order that names nothing follows what the plot draws: a revision that
+    // changes the plot's statistic or measure orders the categories by the new one.
+    return rematerializeAssignment(follows
+      ? edited._withMaterializationConfig(["measureOrders", layer.id, channel], { measure: true })
+      : edited._withoutMaterializationConfig(["measureOrders", layer.id, channel]), encoding.scale);
   }
 );
 
@@ -103,7 +107,7 @@ export const removeCategoryOrder = /* @__PURE__ */ closedAction(
     const edited = this.editSemantic({
         property: `layer[${layer.id}].encoding.${channel}.categoryOrder`,
         remove: true
-      });
+      })._withoutMaterializationConfig(["measureOrders", layer.id, channel]);
     return rematerializeAssignment(edited, encoding.scale);
   }
 );
