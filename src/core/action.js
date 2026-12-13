@@ -373,10 +373,11 @@ function defineAction(metadata, implementation, stages) {
           return self.editFacetSource({ action: { method: ownedMetadata.op, options: args } });
         }
         if (self.compositionSpec !== undefined) {
-          const children = self.compositionSpec.children ?? [];
+          // A composition always names at least one child.
+          const children = self.compositionSpec.children;
           throw annotateError(new Error(
             `${ownedMetadata.op} is not available on a composition ChartProgram.` +
-            (children.length === 0 ? "" : ` Name the view it edits: target: { childPath: ["${children[0]}"] }.`)
+            ` Name the view it edits: target: { childPath: ["${children[0]}"] }.`
           ), { code: "incompatible-resource", reason: "composition", candidates: [...children] });
         }
       }

@@ -150,11 +150,29 @@ test("exact plot fitting reclaims automatic space after persistence without chan
 test("exact plot fitting reports unsatisfied dimensions and restricts centering to exact plot mode", () => {
   const source = chart().createCanvas({plot:{width:80,height:90},margin:20});
   const before = serializeProgram(source);
-  assert.throws(()=>source.fitCanvas({align:"center"}),/fitCanvas overflow/);
-  const reported = source.fitCanvas({align:"center",overflow:"report"});
+  // The plot the author gave is not held to a minimum they did not name.
+  assert.equal(source.fitCanvas({align:"center"}).materializationConfigs.fitting.result.status,"fit");
+  const minimum = {minPlotWidth:160,minPlotHeight:120};
+  assert.throws(()=>source.fitCanvas({align:"center",...minimum}),/fitCanvas overflow/);
+  const reported = source.fitCanvas({align:"center",overflow:"report",...minimum});
   assert.equal(reported.materializationConfigs.fitting.result.status,"overflow");
   assert.equal(reported.materializationConfigs.fitting.result.issues.length,2);
   assert.deepEqual(reported.materializationConfigs.canvas.plot,{width:80,height:90});
   assert.equal(serializeProgram(source),before);
   assert.throws(()=>authoredChart().fitCanvas({align:"center"}),/requires exact inner plot sizing/);
+});
+
+
+test("a fit with no minimum named holds the plot to what the rest of the layout holds this Canvas to", () => {
+  const rows = ["a", "b", "c", "d"].map((category, index) => ({ category, value: 3 + index }));
+  const small = chart().createCanvas({ width: 200, height: 150 }).createData({ values: rows })
+    .createBarPlot({ id: "bars", x: "category", y: { field: "value", aggregate: "sum" }, guides: false });
+  const fitted = small.fitCanvas();
+  assert.equal(fitted.materializationConfigs.fitting.result.status, "fit");
+  assert.deepEqual([fitted.materializationConfigs.fitting.policy.minPlotWidth, fitted.materializationConfigs.fitting.policy.minPlotHeight], [100, 75]);
+  // A minimum the author names is kept exactly, on any Canvas.
+  assert.throws(() => small.fitCanvas({ minPlotWidth: 250 }), /fitCanvas overflow: plot width .* is smaller than minPlotWidth 250/);
+  const usual = chart().createCanvas().createData({ values: rows })
+    .createBarPlot({ id: "bars", x: "category", y: { field: "value", aggregate: "sum" } }).fitCanvas();
+  assert.deepEqual([usual.materializationConfigs.fitting.policy.minPlotWidth, usual.materializationConfigs.fitting.policy.minPlotHeight], [160, 120]);
 });

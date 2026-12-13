@@ -47,34 +47,53 @@ function responsiveLabelWidth({ scale, bounds, canvas, responsive, margin, value
   return Math.max(1, width);
 }
 
+// The multiples of `stride` that still leave two labels, each step dropping at
+// most half of what the one before kept: 1, 2, 3, 4, 6, 8, 12, 16, 24, ...
+function thinningStrides(stride, count) {
+  const strides = [];
+  for (let power = 1; stride * power < count; power *= 2) {
+    strides.push(stride * power);
+    if (power >= 2 && stride * power * 1.5 < count) strides.push(stride * power * 1.5);
+  }
+  return strides.length === 0 ? [stride] : strides;
+}
+
 export function resolveAxisLabelCandidates(input) {
   const { config, responsive, values, channel, axisId = channel, canvas, profile, scale } = input;
   const policy = labelFallbackPolicy(config, input.adopted);
   if (policy === undefined || responsive === undefined) return candidate(input, config);
   const adoptedDefault = config.responsive === undefined;
-  validateWorkLimit(values.length * (3 + policy.rotationCandidates.length), "Responsive label candidate work");
   const all = values.map((_, index) => index);
-  const skipped = all.filter(index => index % policy.skipStride === 0);
+  // A policy the author wrote thins by the stride it names and no further.
+  // The adopted default keeps thinning (every 2nd, 4th, 6th, 8th, 12th, ...
+  // label) until the labels fit the Canvas the author gave: the marks stay,
+  // and the Canvas only grows for labels that do not fit even two at a time.
+  const strides = adoptedDefault ? thinningStrides(policy.skipStride, values.length) : [policy.skipStride];
+  const rotations = policy.rotationCandidates.filter(rotation => config.flush !== true || rotation === 0);
+  validateWorkLimit(values.length * (2 + rotations.length) + strides.reduce((sum, stride) =>
+    sum + Math.ceil(values.length / stride) * (1 + rotations.length), 0), "Responsive label candidate work");
   let lastReason = "native-fit";
   let requiredBounds;
   const candidates = [
     { stage: "native", indices: all, options: config },
-    { stage: "wrap", indices: all, options: { ...config, maxWidth: responsiveLabelWidth(input, config, all), wrap: config.wrap ?? "word" } },
-    { stage: "skip", indices: skipped, options: { ...config, maxWidth: responsiveLabelWidth(input, config, skipped), wrap: config.wrap ?? "word" } }
+    { stage: "wrap", indices: all, options: { ...config, maxWidth: responsiveLabelWidth(input, config, all), wrap: config.wrap ?? "word" } }
   ];
-  const rotated = candidates.at(-1);
-  const rotations = policy.rotationCandidates.filter(rotation => config.flush !== true || rotation === 0);
-  if (adoptedDefault && channel === "x" && ["ordinal", "band", "point"].includes(scale?.type)) {
+  const categories = channel === "x" && ["ordinal", "band", "point"].includes(scale?.type);
+  // A turned label runs away from the axis: its length is bounded by the
+  // Canvas, not by the gap to the next label.
+  const turned = !(adoptedDefault && categories) ? undefined
+    : { ...config, maxWidth: config.maxWidth ?? Math.max(1, Math.min(canvas.width, canvas.height) / 3), wrap: config.wrap ?? "word" };
+  if (turned !== undefined) {
     // Category names are the data: turn all of them before dropping any.
-    const length = Math.max(1, Math.min(canvas.width, canvas.height) / 3);
-    const skip = candidates.pop();
-    for (const rotation of rotations) {
-      candidates.push({ stage: "rotate", indices: all, options: { ...config, maxWidth: config.maxWidth ?? length, wrap: config.wrap ?? "word", rotation } });
-    }
-    candidates.push(skip);
+    for (const rotation of rotations) candidates.push({ stage: "rotate", indices: all, options: { ...turned, rotation } });
   }
-  for (const rotation of rotations) {
-    candidates.push({ ...rotated, stage: "rotate", options: { ...rotated.options, rotation } });
+  for (const stride of strides) {
+    const skipped = all.filter(index => index % stride === 0);
+    const skip = { stage: "skip", indices: skipped, options: { ...config, maxWidth: responsiveLabelWidth(input, config, skipped), wrap: config.wrap ?? "word" } };
+    candidates.push(skip);
+    for (const rotation of rotations) {
+      candidates.push({ ...skip, stage: "rotate", options: { ...(turned ?? skip.options), rotation } });
+    }
   }
   // The adopted default never breaks inside a word ("185" / "0"): a label that
   // would need it turns or thins instead.

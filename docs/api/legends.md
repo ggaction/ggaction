@@ -147,7 +147,7 @@ gradient, and order are unsupported; edit quantitative mapping through `editScal
 Continuous size, opacity, stroke-width, color-symbol and color/stroke-gradient legends accept `values` for exact
 ascending samples. Exact values must fit the effective domain and cannot be
 combined with `count`; use `editLegend({ values: "auto" })` to return to the
-remembered automatic sample count. Automatic samples retain exact domain endpoints, so rounding cannot extrapolate opacity beyond its range. For a gradient tick selection, use
+remembered automatic sample count. Automatic samples retain exact domain endpoints, so rounding cannot extrapolate opacity beyond its range. The tick labels a gradient picks for itself never run together: on a short or crowded gradient the ones that would collide are left out with their ticks, the two ends first to stay, and evenly on a linear scale. Labels you list with `values` are always drawn. For a gradient tick selection, use
 `editLegend({ channel: "color", values: [40, 60, 80] })` on an existing matching
 scale. Use `editLegendBlock()` for sampled blocks, order, title, labels, spacing,
 and supported symbol appearance when a target has multiple blocks.

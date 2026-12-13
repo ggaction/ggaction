@@ -222,7 +222,7 @@ viewport 준비와 실제 rematerialization은 이 후보와 기존 의존 계�
   줄여 plot 영역을 확장한다. Canvas `width`/`height`, semantic state와 explicit resource option은
   유지한다. Basic에는 노출하지 않으며 composition 호출은 명시적 scope 오류로 거부한다.
 - `padding`: 각 edge가 가질 최소 margin인 non-negative finite number이며 기본값은 `0`이다.
-- `minPlotWidth`, `minPlotHeight`: 최종 plot의 양의 finite 최소 크기이며 기본값은 각각 `160`, `120`이다.
+- `minPlotWidth`, `minPlotHeight`: 최종 plot의 양의 finite 최소 크기다. 생략하면 나머지 layout이 이 Canvas에 적용하는 최소 크기를 쓴다: 고정 outer size는 author가 준 Canvas 크기의 `min(160, width / 2)`, `min(120, height / 2)`(`adoptedResponsivePolicy`), exact plot mode는 `min(160, plot.width)`, `min(120, plot.height)`라서 author가 준 plot을 이름 붙이지 않은 최소값으로 거부하지 않는다. 명시한 값은 그대로 지킨다(`defaultMinimumPlot`, `src/actions/canvas/fitting.js`).
 - `iterationLimit`: edge별 probe 상한인 `1..64` 정수이며 기본값은 `32`다.
 - `overflow`: `"error" | "report"`, 기본값은 `"error"`다. Error는 원자적으로 거부한다. Report는
   마지막 유효 margin을 적용하고 `materializationConfigs.fitting.result`에 `"overflow"` 상태와 issue를 저장한다.

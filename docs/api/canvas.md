@@ -169,11 +169,15 @@ Canvas width, and Canvas height. Automatic ranges follow the fitted plot bounds.
 | Option | Type | Default |
 | --- | --- | --- |
 | `padding` | non-negative finite number | `0` |
-| `minPlotWidth` | positive finite number | `160` |
-| `minPlotHeight` | positive finite number | `120` |
+| `minPlotWidth` | positive finite number | `160`, or half the Canvas width when that is smaller |
+| `minPlotHeight` | positive finite number | `120`, or half the Canvas height when that is smaller |
 | `iterationLimit` | integer from 1 through 64 | `32` |
 | `overflow` | `"error"` or `"report"` | `"error"` |
 | `align` | `"preserve"` or `"center"` (exact-inner only) | `"preserve"` |
+
+The default minimum is the one the rest of the layout holds the Canvas to, so
+`fitCanvas()` works on a small Canvas too; with an exact inner plot the default
+never exceeds the plot you gave. A minimum you pass is kept exactly.
 
 The default policy rejects an unsatisfied fit without changing the source
 program. `overflow: "report"` applies the last valid margins and stores the

@@ -189,6 +189,8 @@ Continuous labelMap evidence: `test/unit/actions/guides/continuous-axis-display-
 
 Native→wrap→skip→declared rotations 순서로 선택하고 maxLines를 넘겨 잘라내지 않는다. Skip은 raw0,k,2k만 남기며 ticks/domain/rows는 그대로다. 명시 maxWidth 보존, 자동 X width는 선택 anchors 간 최소 거리, 자동 Y width는 minimum plot 및 반대쪽 margin과 offset을 제외한 available lane이다. Empty labelMap은 계속 숨겨진다. Flush true는 비영 회전 후보를 제외한다. Missing exact metric은 fallback 사유가 아니라 준비 오류다. Exhaustion은 layout-unsatisfied와 requiredBounds를 반환한다.
 
+Author가 policy를 쓰지 않은 adopted 기본(고정 outer Canvas의 measured layout)은 같은 후보를 쓰되 skip을 한 번으로 끝내지 않는다: `skipStride`의 배수 2·4·6·8·12·16·24·…(매 단계가 직전의 절반 이상을 남김, label 두 개가 남는 데까지)를 차례로 시도하고 각 stride마다 unrotated wrap 다음 declared rotations를 본다. X의 categorical(ordinal/band/point) 축은 skip 전에 전체 label을 회전해 보고, 회전한 label의 `maxWidth`는 anchors 간격이 아니라 `min(canvas.width, canvas.height) / 3`이다. 따라서 label이 많은 축은 author가 준 Canvas 크기를 지키고 label만 솎이며 mark·tick·domain은 그대로다. 이 사다리로도 두 label이 들어가지 않을 때만 `layout-unsatisfied`가 되어 Canvas growth로 넘어간다. Author가 쓴 `responsive` policy는 정확히 그 `skipStride` 하나만 쓴다(`thinningStrides`, `src/materialization/axisLabelCandidates.js`). Evidence: `test/unit/actions/canvas/canvas-growth.test.js`, `test/unit/animation/axis-label-candidates.test.js`.
+
 Intent와 derived result는 guide config의 responsive와 responsiveResult에 각각 저장한다. Result는 stage/reason/indices/rotation 및 optional maxWidth/wrap이며 실제 concrete text/hit metadata가 같은 선택을 사용한다. Omission 보존, false 제거다. Canvas mode를 끄면 label intent만 dormant로 보존하고 result를 제거한다. Polar/Parallel에는 label fallback 옵션이 없다. Evidence는 CORE의 responsive 단일 검증 묶음과 같다.
 
 ## Shared ticks-and-labels contract

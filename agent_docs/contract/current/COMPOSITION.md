@@ -110,7 +110,9 @@ Evidence: `test/unit/layout/facet-top-lane.test.js`, `test/unit/actions/composit
 - Composition title: author가 `maxWidth`를 주지 않은 top/bottom title은 child 배치가 정한 composition 폭 안에서
   (정렬 기준인 plot 영역의 변·중심에서 Canvas 끝까지, inset 8) 줄바꿈하고 layout을 그 높이로 다시 푼다. 폭에 들어가는
   title은 한 줄 그대로이며 `maxWidth`가 있으면 그 값을 따른다(`compositionTitleRoom`,
-  `src/materialization/compositionTitle.js`). 현재 facet·facetGrid·repeat에 적용된다.
+  `src/materialization/compositionTitle.js`). facet·facetGrid·repeat와 `hconcat`·`vconcat`에 같은 규칙이 적용된다
+  (`facetLayoutAround`, `prepareCompositionSnapshots`). 폭을 넘는 `maxWidth`를 준 title은 기존 오류로 거부한다.
+  Evidence: `test/unit/actions/composition/facet-space.test.js`, `test/unit/actions/composition/concat-title-wrap.test.js`.
 - Facet 위의 legend 요청: parent legend가 없는 facet(`guides.legend: false`)에서는 각 panel이 unit의 legend를 그린다.
   이때 `editLegend`·focused legend editor·`editLegendBlock`·`removeLegend`는 그 legend에 대한 요청이므로
   `editFacetSource({ action })`와 같이 unit을 고치고 facet을 다시 구성한다. Parent legend가 있으면(`"shared"` 또는

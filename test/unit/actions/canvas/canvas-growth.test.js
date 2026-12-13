@@ -47,8 +47,7 @@ test("a Canvas too small for its guides grows instead of refusing the edit", () 
       .createBarPlot({ id: "main", x: "category", y: { field: "value", aggregate: "sum" }, color: "series" })
       .editLegend({ position: "bottom" }),
     "a chart on 240×180": () => bars({ width: 240, height: 180 }),
-    "a chart on 160×120": () => bars({ width: 160, height: 120 }),
-    "eighty categories": () => bars(undefined, 80)
+    "a chart on 160×120": () => bars({ width: 160, height: 120 })
   };
   for (const [name, build] of Object.entries(cases)) {
     const program = build(), grown = size(program), authored = requested(program);
@@ -62,6 +61,29 @@ test("a Canvas too small for its guides grows instead of refusing the edit", () 
     assert.doesNotThrow(() => renderToSVG(program), name);
     assert.doesNotThrow(() => deserializeProgram(serializeProgram(program)), name);
   }
+});
+
+test("a crowded category axis thins its labels and keeps the Canvas the author gave", () => {
+  const drawn = (program, axis) => program.graphicSpec.objects[`${axis}AxisLabels`].items.map(item => item.properties.text);
+  const builds = {
+    x: count => bars(undefined, count),
+    y: count => base(undefined, count).createBarPlot({ id: "main", y: "category", x: { field: "value", aggregate: "sum" } })
+  };
+  for (const [axis, build] of Object.entries(builds)) {
+    for (const count of [80, 200, 600]) {
+      const program = build(count), name = `${count} categories on ${axis}`;
+      assert.deepEqual(size(program), { width: 640, height: 400 }, name);
+      assert.equal(requested(program), undefined, name);
+      const labels = drawn(program, axis);
+      assert.ok(labels.length >= 2 && labels.length < count, `${name}: ${labels.length} labels`);
+      // Every mark is still drawn; only labels are left out.
+      assert.equal(program.graphicSpec.objects.main.items.length, count, name);
+      assert.doesNotThrow(() => renderToSVG(program), name);
+      assert.doesNotThrow(() => deserializeProgram(serializeProgram(program)), name);
+    }
+  }
+  // Twenty names all fit once turned, so none is left out.
+  assert.equal(drawn(builds.x(20), "x").length, 20);
 });
 
 test("the minimum plot follows the size the author gave", () => {

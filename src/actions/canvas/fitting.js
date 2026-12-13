@@ -13,7 +13,7 @@ import { resolveConcreteGraphicBounds } from "../../grammar/schemas/graphicBound
 import { textBoundsFitCanvas } from "../../core/textMetrics.js";
 import { isOwned } from "../../core/immutable.js";
 import { MINIMUM_PLOT_SIZE } from "../../grammar/responsiveCanvas.js";
-import { hasAdoptedLayout } from "../../materialization/guides/adoptedLayout.js";
+import { adoptedResponsivePolicy, hasAdoptedLayout, requestedCanvasSize } from "../../materialization/guides/adoptedLayout.js";
 
 const OPTIONS = Object.freeze([
   "padding",
@@ -35,9 +35,21 @@ const DEFAULTS = Object.freeze({
 const UNITS_PER_PIXEL = 4;
 const signatures = new WeakMap();
 
-function normalizeOptions(args) {
+// The plot a fit accepts when the author names no minimum: the one the rest of
+// the layout holds this Canvas to (the usual minimum, or half of a Canvas too
+// small for it), and never more than an exact plot the author gave.
+function defaultMinimumPlot(program) {
+  const config = program.materializationConfigs.canvas, canvas = findCanvasGraphic(program);
+  if (canvas?.type !== "canvas" || config?.margin === undefined) return MINIMUM_PLOT_SIZE;
+  if (config.plot !== undefined) {
+    return { width: Math.min(MINIMUM_PLOT_SIZE.width, config.plot.width), height: Math.min(MINIMUM_PLOT_SIZE.height, config.plot.height) };
+  }
+  return adoptedResponsivePolicy(requestedCanvasSize(program) ?? canvas.properties).minPlotSize;
+}
+
+function normalizeOptions(args, minimum = MINIMUM_PLOT_SIZE) {
   validateOptionObject(args, OPTIONS, "fitCanvas", { allowEmpty: true });
-  const policy = { ...DEFAULTS, ...args };
+  const policy = { ...DEFAULTS, minPlotWidth: minimum.width, minPlotHeight: minimum.height, ...args };
   validateNonNegativeFinite(policy.padding, "fitCanvas padding");
   validatePositiveFinite(policy.minPlotWidth, "fitCanvas minPlotWidth");
   validatePositiveFinite(policy.minPlotHeight, "fitCanvas minPlotHeight");
@@ -257,7 +269,7 @@ export const fitCanvas = /* @__PURE__ */ action(
     description: "Fit Canvas margins around existing layout resources."
   },
   function (args = {}) {
-    const policy = normalizeOptions(args);
+    const policy = normalizeOptions(args, defaultMinimumPlot(this));
     const canvas = findCanvasGraphic(this);
     if (canvas?.type !== "canvas" ||
         this.materializationConfigs.canvas?.margin === undefined) {

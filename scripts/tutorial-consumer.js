@@ -153,9 +153,13 @@ export async function testTutorialConsumers(directory, { examples, evidenceFile 
     preview: { host: "127.0.0.1", port: 0 }
   }) : undefined;
   const baseUrl = server?.resolvedUrls.local[0];
-  const browser = hasBrowser ? await chromium.launch({ headless: true }) : undefined;
+  // The preview server is already listening: everything after it, the browser
+  // launch included, runs inside the block that closes it, so a failure here
+  // ends the process instead of leaving it waiting on an open socket.
+  let browser;
   const records = [];
   try {
+    browser = hasBrowser ? await chromium.launch({ headless: true }) : undefined;
     for (const consumer of consumers) {
       const { name, dataset } = consumer;
       const started = performance.now();
@@ -177,9 +181,13 @@ export async function testTutorialConsumers(directory, { examples, evidenceFile 
     await mkdir(path.dirname(evidenceFile), { recursive: true });
     await writeFile(evidenceFile, JSON.stringify(records, null, 2));
     await browser?.close();
-    if (server) await new Promise((resolve, reject) => server.httpServer.close(error => {
-      if (error) reject(error);
-      else resolve();
-    }));
+    if (server) {
+      // A page that failed mid-request may leave a kept-alive connection open.
+      server.httpServer.closeAllConnections?.();
+      await new Promise((resolve, reject) => server.httpServer.close(error => {
+        if (error) reject(error);
+        else resolve();
+      }));
+    }
   }
 }

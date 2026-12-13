@@ -27,6 +27,26 @@ This release makes a chart editable by appending one call: the call does not dep
   that is too small for its panel headers: the unit gains the height, and for a
   header wider than its panel the width, that they need. A facet title wider
   than the facet wraps to it. `layout: "strict"` on the unit keeps the refusal.
+- **Titles wrap on every composition.** A top or bottom title wider than an
+  `hconcat` or `vconcat` wraps to the row or column it heads, as it does on a
+  facet, and the composition takes the height. A `maxWidth` the author gave is
+  kept.
+- **Crowded axes thin their labels.** An axis with more labels than its Canvas
+  can show (80 categories on 640px) keeps the Canvas the author gave and leaves
+  labels out, every 2nd, 4th, 6th, 8th, 12th, ... until they fit, after first
+  trying to turn all of them. Every mark is still drawn. The Canvas grows only
+  for labels that do not fit even two at a time. A `responsive` label policy
+  the author wrote still thins by exactly its `skipStride`.
+- **`fitCanvas()` on a small Canvas.** With no minimum named, a fit holds the
+  plot to what the rest of the layout holds that Canvas to (160x120, or half of
+  a smaller Canvas; never more than an exact plot the author gave) instead of
+  refusing every Canvas under about 250px. `minPlotWidth` and `minPlotHeight`
+  are kept exactly when given.
+- **Gradient legend labels never run together.** The tick labels a colour or
+  stroke gradient picks for itself keep at least 4px between them on every
+  scale, position and Canvas size: labels that would collide are left out with
+  their ticks, evenly on a linear scale. Labels listed with `values` are drawn
+  as listed.
 - **Legend requests on a facet.** `editLegend`, the focused legend editors and
   `removeLegend` on a facet that has no parent legend now edit the legend each
   panel draws, instead of failing with "requires an existing facet parent

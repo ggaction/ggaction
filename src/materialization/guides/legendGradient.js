@@ -9,9 +9,20 @@ import { readLegendSampling, validateSamplingAgainstScale } from "../../grammar/
 import { resolveColorSymbolsLayout } from "./legendSamples.js";
 import { resolveContinuousBounds, formatContinuousValues, sampleContinuousValues, resolveLegendTextBounds, assertLegendBoundsInsideCanvas, resolveLegendBackgroundFromBounds } from "./legendLayout.js";
 
-function automaticTickIndices(bounds, values, vertical) {
+function automaticTickIndices(bounds, values, vertical, even = false) {
   const start = vertical ? "top" : "left";
   const end = vertical ? "bottom" : "right";
+  const apart = (a, b) => bounds[a][end] + 4 <= bounds[b][start] || bounds[b][end] + 4 <= bounds[a][start];
+  // Evenly placed samples stay evenly placed: every second, third, ... one,
+  // from the first to the last, before any uneven choice.
+  if (even) {
+    const last = values.length - 1;
+    for (let stride = 1; stride <= last; stride += 1) {
+      if (last % stride !== 0) continue;
+      const indices = Array.from({ length: last / stride + 1 }, (_, index) => index * stride);
+      if (indices.every((index, at) => at === 0 || apart(indices[at - 1], index))) return indices;
+    }
+  }
   const selected = [];
   // Keep the extent and zero before optional intermediate ticks. Authored
   // exact values bypass this selection, including intentional close labels.
@@ -19,8 +30,7 @@ function automaticTickIndices(bounds, values, vertical) {
     ...values.map((_, index) => index)]);
   for (const index of priority) {
     if (index < 0) continue;
-    if (selected.every(other => bounds[index][end] + 4 <= bounds[other][start] ||
-      bounds[other][end] + 4 <= bounds[index][start])) selected.push(index);
+    if (selected.every(other => apart(index, other))) selected.push(index);
   }
   return selected.sort((a, b) => a - b);
 }
@@ -109,10 +119,12 @@ export function resolveGradientLayoutValues({ plot, canvas, config, scale, profi
         y: y + thickness + labelOffset + config.labels.fontSize / 2,
         align: "center"
       }));
-  if (!exact && transformed) {
+  // Labels the legend chose itself never run into each other, on any scale:
+  // the ones that would are left out, extent and zero first.
+  if (!exact) {
     const bounds = labels.map((label, index) => resolveLegendTextBounds(
       label, texts[index], config.labels, profile));
-    const indices = automaticTickIndices(bounds, values, vertical);
+    const indices = automaticTickIndices(bounds, values, vertical, !transformed && scale.midpoint === undefined);
     values = indices.map(index => values[index]);
     texts = indices.map(index => texts[index]);
     labels = indices.map(index => labels[index]);

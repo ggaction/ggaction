@@ -38,6 +38,13 @@ A legend along an edge wraps before anything else gives way: a top or bottom
 legend becomes several rows, and a long side legend several columns. Pass
 `columns` to choose the grid yourself.
 
+An axis with more labels than it has room for keeps the Canvas too. Category
+names are turned first; if they still collide, labels are left out evenly
+(every 2nd, 4th, 6th, ...) until the rest fit. Every bar or point is still
+drawn. To show every name, give the chart the room with
+`editCanvas({ width })`, or write your own policy with the `responsive` label
+option.
+
 When the Canvas still cannot hold its guides and a readable plot, it grows by
 what is missing, so the chart is always drawn whole. The size you gave stays the
 intent: the Canvas returns to it as soon as the guides fit again, and

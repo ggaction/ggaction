@@ -266,3 +266,23 @@ test("native filtered category order retains typed authored intent and skips abs
   const stale = filtered.editSemantic({ property: "layer[bars].encoding.y.categoryOrder", value: { values: ["Missing", 1] } });
   assert.deepEqual(stale.rematerializeScale({ id: "y" }).resolvedScales.y.domain, [1, false]);
 });
+
+test("a mark with categories on two axes says which one, unless only one is ordered", () => {
+  const cells = chart().createCanvas().createData({ values: ["p", "q", "r"].flatMap(a => ["u", "v"].map(b => ({ a, b, n: a.charCodeAt(0) + b.charCodeAt(0) }))) })
+    .createHeatmap({ id: "cells", x: "a", y: "b", color: "n" });
+  const order = program => {
+    const { x, y } = program.semanticSpec.layers.find(layer => layer.id === "cells").encoding;
+    return { x: x.categoryOrder?.values, y: y.categoryOrder?.values };
+  };
+  assert.throws(() => cells.orderCategories({ values: ["r", "q", "p"] }),
+    /orderCategories channel is ambiguous for mark "cells"; provide channel \(x or y\)\./);
+  const columns = cells.orderCategories({ channel: "x", values: ["r", "q", "p"] });
+  assert.deepEqual(order(columns), { x: ["r", "q", "p"], y: undefined });
+  // One ordered axis is the one a removal means, named mark or not.
+  assert.deepEqual(order(columns.removeCategoryOrder()), { x: undefined, y: undefined });
+  assert.deepEqual(order(columns.removeCategoryOrder({ target: "cells" })), { x: undefined, y: undefined });
+  const both = columns.orderCategories({ channel: "y", values: ["v", "u"] });
+  assert.throws(() => both.removeCategoryOrder(), /removeCategoryOrder channel is ambiguous for mark "cells"/);
+  assert.throws(() => both.removeCategoryOrder({ target: "cells" }), /removeCategoryOrder channel is ambiguous for mark "cells"/);
+  assert.deepEqual(order(both.removeCategoryOrder({ channel: "y" })), { x: ["r", "q", "p"], y: undefined });
+});
