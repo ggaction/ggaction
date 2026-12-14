@@ -6,6 +6,7 @@ import {
 } from "./components.js";
 import { createRegression } from "./create.js";
 import { editRegression } from "./edit.js";
+import { registerRegressionPlotRevisions } from "./record.js";
 import { removeRegression } from "./remove.js";
 
 export {
@@ -26,4 +27,5 @@ export function registerRegressionActions(ProgramClass) {
   ProgramClass.prototype.createRegression = createRegression;
   ProgramClass.prototype.editRegression = editRegression;
   ProgramClass.prototype.removeRegression = removeRegression;
+  registerRegressionPlotRevisions();
 }

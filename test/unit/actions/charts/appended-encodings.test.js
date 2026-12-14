@@ -72,12 +72,36 @@ test("a plot whose marks summarize the rows is split by a field of its source", 
   assert.equal(marks(ecdf), 2);
   const violin = source.createViolinPlot({ id: "main", x: "country", y: "sales" }).encodeColor({ field: "segment" });
   assert.equal(marks(violin), 8);
+  // A box plot stands one box per category and series, as many as the field has.
+  const box = source.createBoxPlot({ id: "main", x: "country", y: "sales" });
+  assert.equal(marks(box.encodeColor({ field: "segment" })), 8);
+  assert.equal(marks(box.encodeColor({ field: "month" })), 12);
+  assert.equal(marks(source.createViolinPlot({ id: "main", x: "country", y: "sales" }).encodeColor({ field: "month" })), 12);
+});
+
+test("removing an appended series draws the summarizing plot without it", () => {
+  for (const [kind, make] of [
+    ["dot", options => source.createDotPlot({ id: "main", category: "country", value: "sales", summary: "mean", ...options })],
+    ["lollipop", options => source.createLollipopPlot({ id: "main", category: "country", value: "sales", summary: "mean", ...options })],
+    ["box", options => source.createBoxPlot({ id: "main", x: "country", y: "sales", ...options })],
+    ["violin", options => source.createViolinPlot({ id: "main", x: "country", y: "sales", ...options })]
+  ]) {
+    const released = make({}).encodeColor({ field: "segment" }).removeEncoding({ target: "main", channel: "color" });
+    assert.equal(picture(released), picture(make({})), kind);
+    assert.equal(picture(make({ color: "segment" }).removeEncoding({ target: "main", channel: "color" })), picture(make({})), kind);
+  }
+  // Marks that read the rows themselves keep them: a filtered scatter only loses its colour.
+  const scatter = source.createScatterPlot({ id: "main", x: "sales", y: "profit", color: "segment" })
+    .filterMarks({ target: "main", field: "sales", op: "lte", value: 30 });
+  const uncolored = scatter.removeEncoding({ target: "main", channel: "color" });
+  assert.equal(layer(uncolored).data, layer(scatter).data);
+  assert.equal(layer(uncolored).encoding.color, undefined);
+  assert.equal(marks(uncolored), marks(scatter));
 });
 
 test("a kind with no series, and a field in no data, say so", () => {
   const typed = { x: { field: "country", fieldType: "nominal" }, y: { field: "sales", fieldType: "quantitative" } };
   for (const [kind, plot] of [
-    ["box", source.createBoxPlot({ id: "main", ...typed })],
     ["gradient", source.createGradientPlot({ id: "main", ...typed })]
   ]) {
     const refused = rejection(() => plot.encodeColor({ field: "segment" }));
@@ -85,9 +109,11 @@ test("a kind with no series, and a field in no data, say so", () => {
     assert.equal(refused.target, "main", kind);
     assert.match(refused.message, /has no series/, kind);
   }
-  // Six values cannot split a violin in two: the reason of the redraw is carried.
-  const violin = source.createViolinPlot({ id: "main", x: "country", y: "sales" });
-  assert.equal(rejection(() => violin.encodeColor({ field: "month" })).reason, "split-unavailable");
+  // A split the redraw cannot make carries the reason: 68 profiles of 2000 steps exceed the density row limit.
+  const violin = source.createViolinPlot({ id: "main", x: "country", y: "sales", density: { steps: 2000 } });
+  const unavailable = rejection(() => violin.encodeColor({ field: "profit" }));
+  assert.equal(unavailable.reason, "split-unavailable");
+  assert.match(unavailable.message, /Density generated row count must not exceed 10000/);
   // A name that is a column nowhere is reported as that, with the columns there are.
   const unknown = rejection(() => KINDS.bar({}).encodeColor({ field: "nosuch" }));
   assert.equal(unknown.reason, "field-unavailable");

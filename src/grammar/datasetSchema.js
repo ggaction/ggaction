@@ -235,6 +235,7 @@ export function transformInputFields(transform) {
   else add(transform.keys);
   add(transform.weight?.field ?? transform.weight);
   add(transform.placement?.categoryField);
+  add(transform.placement?.series?.field);
   add(transform.placement?.split?.field);
   add(transform.sortBy?.map(item => item.field));
   if (transform.type === "window") {
@@ -361,6 +362,7 @@ export function deriveTransformSchema(inputSchema, transform, values, { sourceId
   } else if (transform.type === "density") {
     fields = [
       ...(transform.groupBy === undefined ? [] : [inheritedField(input, transform.groupBy)]),
+      ...(transform.placement?.series === undefined ? [] : [inheritedField(input, transform.placement.series.field)]),
       ...(transform.placement?.split === undefined ? [] : [inheritedField(input, transform.placement.split.field)]),
       generatedField(transform.as[0], "number", definition, "value", [transform.field]),
       generatedField(transform.as[1], "number", definition, "density", [transform.field])

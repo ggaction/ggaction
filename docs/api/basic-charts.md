@@ -132,6 +132,14 @@ Basic also supports `createParameter` and `createComputedData`, including explic
 version 2 expressions. Parameter editing/removal and derived-data editing remain
 Full actions. [Expressions and parameters](./data/expressions-and-normalization.md)
 
+What a Basic program can change after creation is its Canvas (`editCanvas`, and
+`createCanvas` again), its marks (`editPointMark`, `editLineMark`,
+`editBarMark`, `editRectMark`), and its axes (`editAxes` and the axis line,
+tick, label, and title editors). `editTitle`, `editPlot`, `switchMark`,
+`reviseData`, and the remove actions are Full actions: build the chart from
+`ggaction` to append them. A Basic refusal names in `use` only a call the Basic
+program has; when the next step is a Full action, the message says so.
+
 ## Revise or redraw a plot
 
 A plot made by one of these facades, or by any other `create*Plot` action, is
@@ -188,8 +196,10 @@ plot is created as when it is edited. A scatter plot draws one mark per row, so
 names a sibling action that has the role (`createDotPlot` here). A histogram or
 a pie has one orientation, so `orientation` is rejected with
 `reason: "single-orientation"`. A role stated twice with two different values,
-such as `value: { field, aggregate: "mean" }` beside `aggregate: "sum"`, is
-rejected with `reason: "role-conflict"`. A new kind that needs a position the
+such as `category` beside the position it names, is rejected with
+`reason: "role-conflict"`; two different statistics, such as
+`value: { field, aggregate: "mean" }` beside `aggregate: "sum"`, with
+`reason: "statistic-stated-twice"`. A new kind that needs a position the
 plot does not have, such as a category for a histogram redrawn as bars, is
 rejected with `reason: "role-missing"`, and the fields to choose from are in
 `candidates`. See [Errors and Recovery](../errors-and-recovery.md#reasons).
@@ -209,7 +219,7 @@ rejected with `reason: "role-missing"`, and the fields to choose from are in
 | rose, radial bar | `category` or `theta` | `value` or `radius` | `aggregate`, `summary` | `color` | no |
 | radar | `category` or `theta` | `value` or `radius`; summarized first | `aggregate`, `summary` | `color`, `groupBy` | no |
 | polar scatter, polar line | `category` or `theta` | `value` or `radius` | no | `color` (polar line also `groupBy`) | no |
-| histogram | (`category` names the series) | `value` or `x` (`field`) | no | `color` (`groupBy`, `split`, `category`) | its own `orientation` |
+| histogram | (`category` names the series) | `value` or `x` (`field`); `y` stands it horizontal | no | `color` (`groupBy`, `split`, `category`) | yes (its own `orientation`) |
 | density, ECDF | (`category` names the series) | `value` or `x`; a density also `y` (`field`) | no | `color`, `groupBy` (`split`, `category`) | density: yes (`densityChannel`) |
 | rug | no | `value` (`x` or `y`) | no | no | yes (`edge` follows) |
 | heatmap | `category` (`x`) beside `y` | `value` (`color`); summarized first | `aggregate`, `summary` | no | no |
@@ -487,7 +497,7 @@ The stable default mark ID is `barPlot`. `width` accepts the same band or
 logical-pixel options as `encodeBarWidth`; `bar` controls constant fill,
 opacity, stroke, and stroke width.
 
-For interval-width bars with a separate Y measure, use `createBarPlot` with `x.bin` and `y.aggregate`; see [bins with a separate measure](position/histogram.md#bins-with-a-separate-measure).
+For interval-width bars with a separate Y measure, use `createBarPlot` with `x.bin` and `y.aggregate` (or `y.bin` and `x.aggregate` for horizontal bars); see [bins with a separate measure](position/histogram.md#bins-with-a-separate-measure).
 
 ### Bar chart from real data
 
@@ -561,7 +571,10 @@ Choose exactly one of `maxBins`, `binStep`, or `binBoundaries`. Optional
 `xScale`, `yScale`, `stack`, `color`, and `bar` values use the corresponding
 histogram, color, and bar contracts.
 Both histogram position axes use continuous scales: x represents bin extents and
-y represents count or stacked mass. Grid `count` and explicit `values` remain
+y represents count or stacked mass. `orientation: "horizontal"` trades them: bins
+lie along y and counts along x, and the chart is the vertical one transposed.
+`xScale` and `yScale` still name their channels. `editPlot({ orientation })` turns
+a histogram either way and keeps its series, filters, styles, and titles. Grid `count` and explicit `values` remain
 available; categorical `bandPosition` is unavailable in both directions.
 
 ## `createHeatmap`

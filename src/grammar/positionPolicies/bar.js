@@ -12,6 +12,7 @@ import {
 import { resolveBin, validateStack } from "./common.js";
 import { normalizeStatisticalWeight } from
   "../weightedStatistics.js";
+import { crossPositionChannel } from "../binnedPosition.js";
 
 function resolveBarChannelPolicy({
   markConfig = {},
@@ -24,8 +25,10 @@ function resolveBarChannelPolicy({
   let bin;
   let aggregate;
   let stack;
-  const xEncoding = layer.encoding?.x;
-  const opposite = layer.encoding?.[channel === "x" ? "y" : "x"];
+  // A bar is binned along one position, x or y; the other position measures
+  // each bin. The same rules hold whichever of the two is binned.
+  const oppositeChannel = crossPositionChannel(channel);
+  const opposite = layer.encoding?.[oppositeChannel];
   const pendingRange = markConfig.boxPlot !== undefined ||
     layer.encoding?.[`${channel}2`] !== undefined;
 
@@ -42,9 +45,17 @@ function resolveBarChannelPolicy({
         "Categorical bar position does not support bin or aggregate; a binned bar requires a quantitative field."
       );
     }
-  } else if (fieldType === "quantitative" && channel === "x" && args.bin !== undefined) {
+  } else if (fieldType === "quantitative" && args.bin !== undefined) {
+    if (opposite?.bin !== undefined) {
+      throw new Error(`Bar ${channel} encoding does not support bin while its ${oppositeChannel} encoding is ` +
+        "binned; a bar is binned along one position.");
+    }
+    if (["nominal", "ordinal", "temporal"].includes(opposite?.fieldType)) {
+      throw new Error(`Bar ${channel} encoding does not support bin opposite a categorical ${oppositeChannel} ` +
+        "position; a binned bar is measured by a count or aggregate.");
+    }
     if (args.aggregate !== undefined || args.stack !== undefined) {
-      throw new Error("Binned bar x encoding does not support aggregate or stack.");
+      throw new Error(`Binned bar ${channel} encoding does not support aggregate or stack.`);
     }
     bin = resolveBin(args.bin);
     const weight = args.weight === undefined
@@ -54,35 +65,21 @@ function resolveBarChannelPolicy({
       throw new Error("Binned bar weights require count aggregation.");
     }
     return { bin, aggregate, stack, weight };
-  } else if (
-    fieldType === "quantitative" &&
-    channel === "y" &&
-    xEncoding?.bin !== undefined
-  ) {
-    if (args.bin !== undefined) {
-      throw new Error("Histogram bar y encoding does not support bin.");
-    }
+  } else if (fieldType === "quantitative" && opposite?.bin !== undefined) {
     aggregate = validateAggregate(args.aggregate ?? "count");
     validateAggregateFieldType(aggregate, fieldType);
-    if (aggregate === "count" && field !== xEncoding.field) {
-      throw new Error("Count bar y field must match the binned x field.");
+    if (aggregate === "count" && field !== opposite.field) {
+      throw new Error(`Count bar ${channel} field must match the binned ${oppositeChannel} field.`);
     }
-    if (aggregate !== "count" && xEncoding.weight !== undefined) {
+    if (aggregate !== "count" && opposite.weight !== undefined) {
       throw new Error("Binned bar weights require count aggregation.");
     }
     stack = Object.hasOwn(args, "stack") ? args.stack : aggregate === "count" ? "zero" : null;
-    stack = validateStack(stack, "Histogram bar y encoding");
+    stack = validateStack(stack, `Histogram bar ${channel} encoding`);
     if (stack === "center") {
       throw new Error("Centered bars are not supported.");
     }
   } else if (fieldType === "quantitative") {
-    if (args.bin !== undefined) {
-      throw new Error(
-        channel === "y"
-          ? "Bar y does not support bin; histogram y requires a binned x encoding."
-          : "Quantitative bar measure encoding does not support bin."
-      );
-    }
     aggregate = args.aggregate ?? (
       ["nominal", "ordinal", "temporal"].includes(opposite?.fieldType) &&
       !pendingRange
@@ -108,7 +105,7 @@ function resolveBarChannelPolicy({
   }
 
   if (args.weight !== undefined) {
-    throw new Error("Bar weight is supported only for a binned x encoding.");
+    throw new Error("Bar weight is supported only for a binned position.");
   }
   return { bin, aggregate, stack };
 }

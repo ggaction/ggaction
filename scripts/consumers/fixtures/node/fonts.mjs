@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { writeFile } from "node:fs/promises";
+import { mkdtemp, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { createCanvas, GlobalFonts } from "@napi-rs/canvas";
 import { chart, prepareFontResource, prepareTextMetrics, prepareFontRendering, render } from "ggaction";
@@ -10,6 +12,15 @@ import { renderToSVG } from "ggaction/svg";
 import { renderToPNGBuffer } from "ggaction/png";
 import { renderToPDFBuffer } from "ggaction/pdf";
 import { createTransitionScene, renderTransitionScene } from "ggaction/scene";
+
+// A case writes its files into a new folder under the system temp directory,
+// never into the working directory, so running it from a checkout leaves the
+// checkout clean.
+async function outputFile(name, contents) {
+  const file = path.join(await mkdtemp(path.join(tmpdir(), "ggaction-fonts-")), name);
+  await writeFile(file, contents);
+  return file;
+}
 
 // Original MIT geometric fixture, copied as source data. No checkout imports.
 const bytes = Buffer.from("AAEAAAAKAIAAAwAgT1MvMkVARxsAAAEoAAAAYGNtYXAAVwOLAAABnAAAAERnbHlmD/fnfQAAAewAAABmaGVhZFmHpRQAAACsAAAANmhoZWEFegLCAAAA5AAAACRobXR4CGb/zgAAAYgAAAAUbG9jYQA0AFoAAAHgAAAADG1heHAABwAGAAABCAAAACBuYW1lpua8ewAAAlQAAAIQcG9zdOtXyAoAAARkAAAANgABAAAAAQAABrXagV8PPPUAAwPoAAAAAHwlsIAAAAAAfCWwgP84AAAC7gM0AAAAAwACAAAAAAAAAAEAAANS/2oAAAMg/zgAMgLuAAEAAAAAAAAAAAAAAAAAAAAFAAEAAAAFAAQAAQAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAwIaAZAABQAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBAAAAAAAAAAAAAAAAPz8/PwAAACADAQNS/2oAAANSAJYAAAAAAAAAAAAAAAAAAAAgAAAB9AAyAPoAAAJYADIDIAAyAAD/OAAAAAIAAAADAAAAFAADAAEAAAAUAAQAMAAAAAgACAACAAAAIABCAwH//wAAACAAQQMB////4f/B/QMAAQAAAAAAAAAAAAAADQANABoAJwAzAAEAMgAAAcICvAADAAAzIREhMgGQ/nACvAAAAQAyAAACJgK8AAMAADMhESEyAfT+DAK8AAABADIAAALuArwAAwAAMyERITICvP1EArwAAAH/OALk/5wDNAADAAADMzUjyGRkAuRQAAAAAAAMAJYAAQAAAAAAAQAXAAAAAQAAAAAAAgAHABcAAQAAAAAAAwAZAB4AAQAAAAAABAAfADcAAQAAAAAABQALAFYAAQAAAAAABgAdAGEAAwABBAkAAQAuAH4AAwABBAkAAgAOAKwAAwABBAkAAwAyALoAAwABBAkABAA+AOwAAwABBAkABQAWASoAAwABBAkABgA6AUBnZ2FjdGlvbiBNZXRyaWMgRml4dHVyZVJlZ3VsYXJnZ2FjdGlvbi1tZXRyaWMtZml4dHVyZS0xZ2dhY3Rpb24gTWV0cmljIEZpeHR1cmUgUmVndWxhclZlcnNpb24gMS4wZ2dhY3Rpb25NZXRyaWNGaXh0dXJlLVJlZ3VsYXIAZwBnAGEAYwB0AGkAbwBuACAATQBlAHQAcgBpAGMAIABGAGkAeAB0AHUAcgBlAFIAZQBnAHUAbABhAHIAZwBnAGEAYwB0AGkAbwBuAC0AbQBlAHQAcgBpAGMALQBmAGkAeAB0AHUAcgBlAC0AMQBnAGcAYQBjAHQAaQBvAG4AIABNAGUAdAByAGkAYwAgAEYAaQB4AHQAdQByAGUAIABSAGUAZwB1AGwAYQByAFYAZQByAHMAaQBvAG4AIAAxAC4AMABnAGcAYQBjAHQAaQBvAG4ATQBlAHQAcgBpAGMARgBpAHgAdAB1AHIAZQAtAFIAZQBnAHUAbABhAHIAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFAAAAAwAkACUBAglhY3V0ZWNvbWIAAA==", "base64");
@@ -60,8 +71,8 @@ export const cases = [
       assert.match(renderToSVG(narrow), /@font-face/);
       assert.match((await renderToPDFBuffer(narrow)).buffer.toString("latin1"), /\/ToUnicode/);
     } finally { fonts.dispose(); }
-    await writeFile("font-axis-reflow.json", before);
-    const replay = execFileSync(process.execPath, ["--input-type=module", "-e", 'import{readFileSync}from"node:fs";import{deserializeProgram}from"ggaction/persistence";globalThis.fetch=()=>{throw Error("Unexpected network");};const p=deserializeProgram(readFileSync("font-axis-reflow.json","utf8")).editXAxisLabels({maxWidth:61});console.log(JSON.stringify(p.graphicSpec.objects.xAxisLabels.items.map(x=>x.properties.text)));'], { encoding: "utf8" });
+    const saved = await outputFile("font-axis-reflow.json", before);
+    const replay = execFileSync(process.execPath, ["--input-type=module", "-e", `import{readFileSync}from"node:fs";import{deserializeProgram}from"ggaction/persistence";globalThis.fetch=()=>{throw Error("Unexpected network");};const p=deserializeProgram(readFileSync(${JSON.stringify(saved)},"utf8")).editXAxisLabels({maxWidth:61});console.log(JSON.stringify(p.graphicSpec.objects.xAxisLabels.items.map(x=>x.properties.text)));`], { encoding: "utf8" });
     assert.deepEqual(JSON.parse(replay), ["AB AB", "AB"]);
     assert.equal(serializeProgram(program), before);
   } },
@@ -76,8 +87,8 @@ export const cases = [
     const replaced = program.replaceFontResource({ prepared, requestToken: "current" });
     assert.equal(replaced.materializationConfigs.textMetrics.fonts[0].resource.revision, 1);
     assert.equal(renderToSVG(deserializeProgram(serializeProgram(replaced))), renderToSVG(replaced));
-    await writeFile("font-snapshot.json", serializeProgram(replaced));
-    const result = execFileSync(process.execPath, ["--input-type=module", "-e", 'import{readFileSync}from"node:fs";import{deserializeProgram}from"ggaction/persistence";import{renderToSVG}from"ggaction/svg";const p=deserializeProgram(readFileSync("font-snapshot.json","utf8"));if(!renderToSVG(p).includes("@font-face"))throw new Error("Missing embedded font");console.log(p.materializationConfigs.textMetrics.fonts[0].resource.revision);'], { encoding: "utf8" });
+    const snapshot = await outputFile("font-snapshot.json", serializeProgram(replaced));
+    const result = execFileSync(process.execPath, ["--input-type=module", "-e", `import{readFileSync}from"node:fs";import{deserializeProgram}from"ggaction/persistence";import{renderToSVG}from"ggaction/svg";const p=deserializeProgram(readFileSync(${JSON.stringify(snapshot)},"utf8"));if(!renderToSVG(p).includes("@font-face"))throw new Error("Missing embedded font");console.log(p.materializationConfigs.textMetrics.fonts[0].resource.revision);`], { encoding: "utf8" });
     assert.equal(result.trim(), "1");
     assert.equal(replaced.removeResource({ kind: "font", id: "font", cascade: true }).materializationConfigs.textMetrics, undefined);
     assert.equal(basic().createFontResource, undefined);

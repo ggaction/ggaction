@@ -1,4 +1,5 @@
 import { APPEARANCE_MARK_TYPES, FIXED_APPEARANCE_MARK_TYPES } from "../../core/vocabulary.js";
+import { valueOrField } from "../../core/diagnostics.js";
 import { action } from "../../core/action.js";
 import { validateRuleStrokeWidth } from "../../grammar/ruleAppearance.js";
 import { readQuantitativeField } from "../../grammar/scales/index.js";
@@ -32,7 +33,7 @@ const encodeStrokeWidth = /* @__PURE__ */ action(
     const hasValue = Object.hasOwn(args, "value");
     const hasField = Object.hasOwn(args, "field");
     if (hasValue === hasField) {
-      throw new Error("encodeStrokeWidth requires exactly one of value or field.");
+      throw valueOrField("encodeStrokeWidth");
     }
     if (hasValue) {
       if (args.fieldType !== undefined || args.scale !== undefined) {

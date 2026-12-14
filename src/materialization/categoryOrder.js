@@ -4,7 +4,7 @@ import { findDataset, observationDataset } from "../selectors/datasets.js";
 import { findLayer, resolveEligibleLayer } from "../selectors/layers.js";
 import { ownership } from "../selectors/markOwners.js";
 import { findScaleConsumers } from "./scales/consumers/index.js";
-import { CATEGORY_ORDER_CHANNELS } from "../grammar/categoryOrder.js";
+import { CATEGORY_ORDER_CHANNELS, DATA_ORDERED_MARK_TYPES } from "../grammar/categoryOrder.js";
 
 export function resolveCategoryOrderAssignment(program, args, operation, { activeOnly = false } = {}) {
   if (args.channel !== undefined && !CATEGORY_ORDER_CHANNELS.includes(args.channel)) {
@@ -20,6 +20,18 @@ export function resolveCategoryOrderAssignment(program, args, operation, { activ
       typeof encoding.field === "string" && encoding.scale !== undefined &&
       (!activeOnly || encoding.categoryOrder !== undefined);
   };
+  // A kind drawn in row order is refused by name, not passed over.
+  const dataOrdered = candidate => DATA_ORDERED_MARK_TYPES.includes(candidate?.mark?.type);
+  const fixed = requested === undefined
+    ? program.semanticSpec.layers.filter(candidate => channels.some(channel => eligible(candidate, channel)))
+    : [findLayer(program, requested)].filter(candidate => candidate !== undefined);
+  if (!activeOnly && fixed.length > 0 && fixed.every(dataOrdered)) {
+    const layer = fixed[0];
+    throw annotateError(new Error(
+      `${operation} cannot order the categories of "${layer.id}": ${layer.mark.type === "ohlc" ? "an OHLC" : `a ${layer.mark.type}`} plot draws them in the order of its rows. ` +
+      `Order the rows, or set the positions with editXScale({ target: "${layer.id}", domain }).`
+    ), { code: "incompatible-resource", reason: "data-order", resourceId: layer.id, use: "editXScale", target: layer.id });
+  }
   const named = requested === undefined || args.channel === undefined ? undefined : findLayer(program, requested);
   if (named !== undefined && !activeOnly && !eligible(named, args.channel)) {
     const others = CATEGORY_ORDER_CHANNELS.filter(channel => eligible(named, channel));
@@ -33,7 +45,8 @@ export function resolveCategoryOrderAssignment(program, args, operation, { activ
   const layer = resolveEligibleLayer(program, {
     target: requested,
     label: "categorical position mark",
-    predicate: candidate => channels.some(channel => eligible(candidate, channel))
+    ...(operation === "removeCategoryOrder" ? { current: null } : {}),
+    predicate: candidate => !dataOrdered(candidate) && channels.some(channel => eligible(candidate, channel))
   });
   // The channel may be omitted when the mark has one categorical position.
   const matching = channels.filter(channel => eligible(layer, channel));

@@ -130,7 +130,7 @@ The tables below are generated from the same reviewed capability registry used b
 | Action | Supported marks | Field types | Important modes |
 | --- | --- | --- | --- |
 | `encodeX` | point, line, area, bar, rect, rule, tick, text | point/line/area/bar/rect/rule/tick/text: quantitative, temporal, ordinal, nominal | field; rule, area, rect, and independent text also accept datum; bar accepts aggregate or bin |
-| `encodeY` | point, line, area, bar, rect, rule, tick, text | point/line/area/bar/rect/rule/tick/text: quantitative, temporal, ordinal, nominal | field; rule, area, rect, and independent text also accept datum; bar accepts aggregate or count |
+| `encodeY` | point, line, area, bar, rect, rule, tick, text | point/line/area/bar/rect/rule/tick/text: quantitative, temporal, ordinal, nominal | field; rule, area, rect, and independent text also accept datum; bar accepts aggregate, count or bin |
 | `encodeX2` / `encodeY2` | area, ranged bar, rect, rule | area/ranged bar/rect/rule: matching primary | secondary field; rule, area, and rect also accept datum |
 | `encodeTheta` | point, line, arc | point/line: quantitative, temporal, ordinal, nominal; arc: quantitative, ordinal, nominal | arc maps direct quantitative values, category counts, or category-weighted sums to proportional sectors |
 | `encodeR` | point, line, arc | point/line/arc: quantitative | radial position; arc combines it with a categorical theta band |
@@ -290,8 +290,8 @@ grid rejects the whole request without changing the earlier program.
 `encodeDensity` derives immutable kernel-density rows and authors the value and
 density positions together. It infers a Gaussian kernel, automatic bandwidth
 and extent, 100 samples, and vertical density placement. `groupBy`, `kernel`,
-`normalization`, categorical placement, side, and two-value split remain
-available through its exact action contract.
+`normalization`, categorical placement, side, two-value split, and a per-series
+placement (`placement.series`) remain available through its exact action contract.
 `steps` is at most 10,000, the complete grouped output is at most 10,000 rows,
 and density work is limited to 10,000,000 source-row/sample units.
 

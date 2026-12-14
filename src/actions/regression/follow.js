@@ -1,8 +1,11 @@
-import { registerActionRecovery } from "../../core/action.js";
+import { registerActionRecovery, registerRequestRecovery } from "../../core/action.js";
+import { getErrorDetails } from "../../core/diagnostics.js";
 import { findDataset } from "../../selectors/datasets.js";
 import { findLayer } from "../../selectors/layers.js";
 import {
   followedRegressionGroup,
+  refusedRegressionSource,
+  regressionColorScale,
   regressionGroupNotKept,
   regressionNotKept,
   regressionSourceProblem
@@ -31,9 +34,17 @@ function fits(attempt) {
 export function reconcileFollowingRegressions(program, operation = "This edit") {
   let next = program;
   for (const layer of program.semanticSpec.layers) {
-    if (layer.derivedBindings?.regression?.mode !== "follow") continue;
     const config = next.markConfigs[layer.id]?.regression;
     if (config === undefined) continue;
+    if (layer.derivedBindings?.regression?.mode !== "follow") {
+      // A regression that stays where it was put keeps its grouping. Its lines
+      // share the points' palette only while the points are colored by that
+      // field: recolored, the points get their palette back.
+      if (config.groupBy !== undefined && config.colorScale !== regressionColorScale(layer, config.groupBy)) {
+        next = next.editRegression({ target: layer.id, sourceBinding: "fixed" });
+      }
+      continue;
+    }
     const problem = regressionSourceProblem(layer);
     if (problem !== undefined) throw regressionNotKept(operation, layer.id, problem);
     const source = {
@@ -42,7 +53,9 @@ export function reconcileFollowingRegressions(program, operation = "This edit") 
     const groupBy = followedGroup(layer, config, operation);
     const regrouped = config.groupBy !== groupBy;
     const moved = config.source !== source.data || config.x !== source.x || config.y !== source.y;
-    if (!moved && !regrouped) continue;
+    // Lines grouped by the field the points are colored by are drawn in the points' palette.
+    const recolored = groupBy !== undefined && config.colorScale !== regressionColorScale(layer, groupBy);
+    if (!moved && !regrouped && !recolored) continue;
     const fitted = next;
     try {
       next = fitted.editRegression({ ...source, ...(regrouped ? { groupBy: groupBy ?? false } : {}) });
@@ -94,3 +107,22 @@ function explainLostRegressionSource(program, args, error, operation) {
 }
 
 registerActionRecovery(explainLostRegressionSource);
+
+/**
+ * A request that makes a plot again makes the regression its own request fits
+ * again with it. When the points that come back cannot hold one, what the
+ * request fails on is the regression that was there: it is refused in the same
+ * words as any other edit that cannot keep a regression, with the call that
+ * takes it off. A regression asked for where there was none keeps its own
+ * refusal.
+ */
+function explainUnkeptRegression(program, error, replay, operation) {
+  void replay;
+  const details = getErrorDetails(error);
+  // `operation` is written when an action fails: without one the refusal is the request's own.
+  if (details?.reason !== "regression-source" || details.operation === undefined) return undefined;
+  if (program.markConfigs[details.target]?.regression === undefined) return undefined;
+  throw regressionNotKept(operation, details.target, refusedRegressionSource(error) ?? error);
+}
+
+registerRequestRecovery(explainUnkeptRegression);

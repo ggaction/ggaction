@@ -1,6 +1,8 @@
 import { authoredStateNotKept } from "../../core/authoredState.js";
+import { findDataset } from "../../selectors/datasets.js";
 import { findLayer } from "../../selectors/layers.js";
 import { ownedClosure } from "../../selectors/markOwners.js";
+import { findRaincloudParent } from "../../selectors/raincloud.js";
 
 // A final-item filter narrows what a mark shows; it is not part of what the
 // mark is. An editor that revises the mark's data or statistical roles works on
@@ -19,10 +21,38 @@ export function releaseMarkFilters(program, ownerId) {
   return { program: next, filters };
 }
 
-export function replayMarkFilters(program, filters, operation) {
+// A filter on the observations of a composite plot (a raincloud filtered by its
+// facade id) narrows the population every part is computed from. A rebuild
+// reads the plot's unfiltered source, so the filter is recorded with the
+// owner's other decisions and stated again on the rebuilt plot, by the facade
+// id it was given. `source: true` marks it: data named by the revision itself
+// replaces the filtered observations, and the filter goes with them.
+export function releaseSourceFilter(program, ownerId) {
+  const parent = program.markConfigs[ownerId]?.raincloudPlot;
+  if (parent?.sourceFilter === undefined) return { program, filters: [] };
+  const { sourceFilter, ...rest } = parent;
+  return {
+    program: program._withMarkConfig(ownerId, { ...program.markConfigs[ownerId], raincloudPlot: rest }),
+    filters: [{ target: parent.id, selectors: sourceFilter.selectors, source: true, dataset: sourceFilter.dataset }]
+  };
+}
+
+export function replayMarkFilters(program, filters, operation, { sourceReplaced = false } = {}) {
   let next = program;
-  for (const { target, selectors } of filters) {
-    if (findLayer(next, target) === undefined) continue;
+  for (const { target, selectors, source, dataset } of filters) {
+    if (source === true) {
+      if (sourceReplaced) continue;
+      if (findRaincloudParent(next, target) === undefined) {
+        throw authoredStateNotKept(operation, {
+          what: `the mark filter of "${target}"`, target,
+          cause: `the revised plot is no raincloud plot "${target}" whose observations it could narrow.`,
+          guidance: `Release it with removeMarkFilter({ target: "${target}" }) before this edit.`,
+          reason: "mark-filter-not-kept", use: "removeMarkFilter"
+        });
+      }
+      // The filtered observations the old plot read are nobody's now.
+      if (findDataset(next, dataset)?.source !== undefined) next = next.releaseDerivedData({ id: dataset });
+    } else if (findLayer(next, target) === undefined) continue;
     selectors.forEach((selector, index) => {
       try {
         next = next.filterMarks({ target, ...selector, ...(index === 0 ? {} : { mode: "compose" }) });

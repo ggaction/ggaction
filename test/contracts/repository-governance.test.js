@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
@@ -47,4 +48,33 @@ test("keeps automated dependency updates bounded to reviewable non-major changes
   assert.equal((dependabot.match(/version-update:semver-major/g) ?? []).length, 3);
   assert.match(dependabot, /npm-minor-and-patch/);
   assert.match(dependabot, /- minor[\s\S]*- patch/);
+});
+
+// Test and script output belongs in `.artifacts/` or the system temp
+// directory. A new top-level entry is a deliberate decision made here.
+const ROOT_ENTRIES = Object.freeze([
+  ".gitattributes", ".github", ".gitignore", ".ruby-version", "AGENTS.md", "CHANGELOG.md",
+  "CODE_OF_CONDUCT.md", "CONTRIBUTING.md", "Gemfile", "Gemfile.lock", "LICENSE", "README.md",
+  "SECURITY.md", "THIRD_PARTY_NOTICES", "agent_docs", "benchmarks", "context7.json", "data", "docs",
+  "examples", "knowledge", "licenses", "llms.txt", "package-lock.json", "package.json", "scripts",
+  "src", "study", "test", "types"
+]);
+
+test("keeps generated output out of the tracked repository root", t => {
+  const listed = spawnSync("git", ["ls-files", "-z"], { cwd: root, encoding: "utf8", maxBuffer: 256 * 1024 * 1024 });
+  if (listed.status !== 0) {
+    t.skip("not a git checkout");
+    return;
+  }
+  const entries = [...new Set(listed.stdout.split("\0").filter(Boolean).map(file => file.split("/")[0]))].sort();
+  assert.deepEqual(entries.filter(entry => !ROOT_ENTRIES.includes(entry)), []);
+});
+
+test("writes installed-consumer fixture output outside the working directory", () => {
+  const directory = path.join(root, "scripts/consumers/fixtures/node");
+  for (const file of readdirSync(directory).filter(name => name.endsWith(".mjs"))) {
+    const source = readFileSync(path.join(directory, file), "utf8");
+    assert.doesNotMatch(source, /\b(?:writeFile|writeFileSync|mkdir|mkdirSync|appendFile)\(\s*["'`][^"'`$]/,
+      `${file} writes a path relative to the working directory`);
+  }
 });

@@ -11,8 +11,8 @@ title: Ordinal Offsets
 
 | Action | Shortest call | Required state | Result |
 | --- | --- | --- | --- |
-| `encodeXOffset` | `encodeXOffset({ field: "group" })` | categorical x on bar, point, or rule | Nominal slots inside each x category |
-| `encodeYOffset` | `encodeYOffset({ field: "group" })` | categorical y on bar, point, or rule | Nominal slots inside each y category |
+| `encodeXOffset` | `encodeXOffset({ field: "group" })` | categorical x on bar, point, rule, or category-placed density area | Nominal slots inside each x category |
+| `encodeYOffset` | `encodeYOffset({ field: "group" })` | categorical y on bar, point, rule, or category-placed density area | Nominal slots inside each y category |
 | `editXOffsetScale` | `editXOffsetScale({ target: "bars", padding: 0.2 })` | existing xOffset encoding | Edit subgroup order and spacing |
 | `editYOffsetScale` | `editYOffsetScale({ target: "bars", reverse: true })` | existing yOffset encoding | Edit horizontal subgroup placement |
 
@@ -37,7 +37,7 @@ horizontal bar as a wrapped child with the same field.
 | --- | --- | --- |
 | `field` | non-empty string | required |
 | `fieldType` | `"nominal"` or `"ordinal"` | `"nominal"` |
-| `target` | bar, point, or rule mark ID | current eligible mark |
+| `target` | bar, point, rule, or category-placed density area mark ID | current eligible mark |
 | `scale.id` | scale ID | channel name: `"xOffset"` or `"yOffset"` |
 | `scale.type` | `"ordinal"` | `"ordinal"` |
 | `scale.domain` | `"auto"` or unique nominal values | `"auto"` |
@@ -56,7 +56,11 @@ semantic reverse are supported. Inner padding reduces each slot bandwidth;
 outer padding reserves step fractions before the first and after the last slot.
 Calling the action again for the same field preserves omitted padding values.
 Bars use the resolved sub-band width. Point and rule rows use each sub-slot center,
-which makes point-and-whisker layers share exact positions.
+which makes point-and-whisker layers share exact positions. A density area placed
+by category (a violin) takes the offset only for the field its placement takes
+densities per (`placement.series`), and draws each violin in its sub-slot. Box and
+violin plots colored by a series lay their parts out this way for you; see
+[Box Plots](../box-plots.md) and [Violin Plots](../violin-plots.md).
 
 Spacing and alignment are stored once on the semantic offset scale. Numeric
 offset entries in older mark materialization configs are migrated on the next

@@ -1,4 +1,4 @@
-import { nothingStated } from "../../../core/diagnostics.js";
+import { getErrorDetails, nothingStated } from "../../../core/diagnostics.js";
 import { isGuideSpaceError } from "../../../materialization/guides/adoptedLayout.js";
 import { resolveSizeLegendLayout } from "../../../materialization/guides/legendSamples.js";
 import { conditionalLegendLayer } from "../../../materialization/legendEncodings.js";
@@ -972,8 +972,10 @@ function createMissingLegend(program, args) {
   } catch (error) {
     // The legend can be made but needs room: that is the layout's to settle.
     if (isGuideSpaceError(error)) throw error;
+    // What stopped the legend names the call that comes first.
+    const first = getErrorDetails(error)?.use;
     throw missingGuide(`editLegend found no legend to edit and could not make one. ${error.message}`,
-      { resource: "legend", use: "createLegend" });
+      { resource: "legend", ...(first === undefined ? {} : { use: first }) });
   }
   const rest = Object.fromEntries(Object.entries(args).filter(([key]) => !Object.hasOwn(placement, key)));
   return Object.keys(rest).some(key => !["target", "channel"].includes(key)) ? created.editLegend(rest) : created;

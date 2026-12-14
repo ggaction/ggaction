@@ -1,4 +1,5 @@
 import { inferFieldTypeOfValues } from "../../grammar/scales/fields.js";
+import { unavailableField } from "../../core/diagnostics.js";
 
 // A position that names a field and no type takes the type its values have:
 // numbers measure, anything else names categories. Every distribution plot
@@ -11,7 +12,7 @@ export function inferPositionFieldType(dataset, encoding, label) {
   }
   if (!dataset.values.some(row => row?.[encoding.field] !== undefined && row[encoding.field] !== null &&
     row[encoding.field] !== "")) {
-    throw new Error(`${label} field "${encoding.field}" has no values.`);
+    throw unavailableField(`${label} field "${encoding.field}" has no values.`, dataset.values, encoding.field);
   }
   return inferFieldTypeOfValues(dataset.values, encoding.field) ?? "nominal";
 }

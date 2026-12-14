@@ -887,9 +887,9 @@
       "name": "createRegression",
       "wraps": [
         "createRegressionData",
-        "createRegressionBand",
         "createRegressionLine",
-        "editSemantic"
+        "editSemantic",
+        "createRegressionBand"
       ]
     },
     {
@@ -1939,6 +1939,7 @@
     {
       "name": "editECDFPlot",
       "wraps": [
+        "removeEncoding",
         "removeMark",
         "removeScale",
         "createECDFPlot"

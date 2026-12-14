@@ -106,7 +106,8 @@ test("a summary stated beside the value is the same request on every kind that t
     }
   }
   const { error, details } = refusal(p => p.createBarPlot({ id: "m", category: "c", value: { field: "v", aggregate: "sum" }, aggregate: "mean" }));
-  assert.equal(details.reason, "role-conflict");
+  assert.equal(details.reason, "statistic-stated-twice");
+  assert.equal(details.use, "createBarPlot");
   assert.match(error.message, /states the summary twice/);
 });
 

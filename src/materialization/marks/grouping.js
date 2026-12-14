@@ -1,13 +1,14 @@
 import { findUpstreamTransform } from "../dataProvenance.js";
 import { validatePathSeriesAppearance } from "../../grammar/pathSeries.js";
+import { transformGroupFields } from "../../grammar/transformGroups.js";
 
 export function validatePathGroupAppearance(program, layer, dataset) {
   const density = layer.mark.type === "area" &&
     findUpstreamTransform(program, dataset, "density");
   if (density) {
-    // Density placement owns a category/split grain beyond the visible group field.
+    // Density placement owns a category/series/split grain beyond the visible group field.
     return validatePathSeriesAppearance(dataset.values, layer, program.semanticSpec.scales,
-      [density.groupBy, density.placement?.split?.field].filter(Boolean));
+      transformGroupFields(density));
   }
   validatePathSeriesAppearance(dataset.values, layer, program.semanticSpec.scales);
 }

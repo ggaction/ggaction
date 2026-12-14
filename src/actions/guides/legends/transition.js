@@ -1,4 +1,5 @@
 import { legendResourcePolicy } from "../../../materialization/guides/resources.js";
+import { annotateError } from "../../../core/diagnostics.js";
 import { isContinuousColorScaleType } from "../../../grammar/scales/types.js";
 import { isDiscretizedColorScaleType } from "../../../grammar/scales/types.js";
 import { normalizeContinuousLegend } from "./continuous/common.js";
@@ -22,6 +23,14 @@ const family = (channel, type) => isContinuousColorScaleType(type)
     : undefined;
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
+// A legend set up for one kind of scale cannot carry its settings to the
+// legend another kind needs. The request stands once that legend is gone.
+function legendNotKept(message, channel, target) {
+  const call = target === undefined ? "removeLegend()" : `removeLegend({ target: "${target}" })`;
+  return annotateError(new Error(`${message} Use ${call} first, then the call again.`),
+    { code: "incompatible-resource", reason: "legend-not-kept", use: "removeLegend", ...(target === undefined ? {} : { target }) });
+}
+
 function categoricalFamilyCustom(program, kind, stored) {
   const side = ["left", "right"].includes(stored.position);
   const direction = side ? "vertical" : "horizontal";
@@ -40,12 +49,12 @@ function planChannelLegendTransition(program, scale, nextType, channel) {
   const stored = program.guideConfigs.legend?.[from];
   if ((stored?.scale ?? stored?.scales?.[0]) !== scale.id) return undefined;
   if (["gradient","strokeGradient"].includes(to) && stored.rowPadding !== undefined) {
-    throw new Error(`${channel} legend transition requires resetting rowPadding before creating a gradient block.`);
+    throw legendNotKept(`${channel} legend transition requires resetting rowPadding before creating a gradient block.`, channel, stored.target);
   }
   const oldDescriptor = describeLegendBlock(program, from, stored);
   const overrideKeys = Object.keys(stored.blockOverrides ?? {});
   if (overrideKeys.some(key => key !== oldDescriptor.key)) {
-    throw new Error(`${channel} legend transition found stale legend block overrides.`);
+    throw legendNotKept(`${channel} legend transition found stale legend block overrides.`, channel, stored.target);
   }
   const storedOverride = stored.blockOverrides?.[oldDescriptor.key];
   const { symbol: _sampleSymbol, labelMap: _sampleMap, gap: _sampleGap, ...commonOverride } = storedOverride ?? {};
@@ -66,16 +75,16 @@ function planChannelLegendTransition(program, scale, nextType, channel) {
     : !same(comparableSymbol, defaults.symbol) || stored.itemGap !== defaults.itemGap ||
       stored.direction !== defaults.direction || (stored.columns !== undefined && !(side && stored.columns === 1));
   if (custom) {
-    throw new Error(`${channel} legend transition cannot discard custom family settings; remove and recreate the legend explicitly.`);
+    throw legendNotKept(`${channel} legend transition cannot discard custom family settings; remove and recreate the legend explicitly.`, channel, stored.target);
   }
   if (blockOverride?.title !== undefined) {
-    throw new Error(`${channel} legend transition cannot distribute a legend block title; edit the destination block explicitly.`);
+    throw legendNotKept(`${channel} legend transition cannot distribute a legend block title; edit the destination block explicitly.`, channel, stored.target);
   }
   if (blockOverride?.labelMap !== undefined) {
-    throw new Error(`${channel} legend transition cannot distribute a legend block labelMap; edit the destination block explicitly.`);
+    throw legendNotKept(`${channel} legend transition cannot distribute a legend block labelMap; edit the destination block explicitly.`, channel, stored.target);
   }
   if (blockOverride?.symbol !== undefined && ["gradient", "strokeGradient"].includes(to)) {
-    throw new Error(`${channel} legend transition cannot apply symbol overrides to a gradient block.`);
+    throw legendNotKept(`${channel} legend transition cannot apply symbol overrides to a gradient block.`, channel, stored.target);
   }
   const args = {
     target: stored.target, channels: [channel], position: stored.position,
@@ -92,7 +101,7 @@ function planChannelLegendTransition(program, scale, nextType, channel) {
       normalizeContinuousLegend(args, "gradient");
     }
   } catch (error) {
-    throw new Error(`${channel} legend transition has incompatible layout or style: ${error.message}`);
+    throw legendNotKept(`${channel} legend transition has incompatible layout or style: ${error.message}`, channel, stored.target);
   }
   return { args, channel, visibility: stored.visibility, titleVisible: stored.titleVisible !== false, inferredOffset: stored.inferredOffset, blockOverride };
 }

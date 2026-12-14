@@ -1,6 +1,12 @@
 # Current Basic Chart facade contracts
 
 Basic Chart facade는 existing domain action을 wrapped child로 조합하는 user-facing aggregate create action이다.
+
+Basic entry의 생성 후 편집: `editCanvas`(`createCanvas` 재호출은 이것으로 revise), `editPointMark`, `editLineMark`,
+`editBarMark`, `editRectMark`, `editAxes`와 axis line·tick·label·title editors, `editSemantic`, `editGraphics`를
+runtime과 `types/basic.d.ts`가 함께 제공한다. `editTitle`, `editPlot`, `switchMark`, `reviseData`와 remove actions는 Full
+action이다(gzip 상한 455,000 bytes, `scripts/browser-bundle-size.js`). Basic 거부의 `use`는 Basic program에 있는
+action만 낸다: 없는 action이면 `use`를 빼고 message에 full `ggaction` entry를 말한다(`callableUse`, `src/core/action.js`).
 별도 semantic schema, compiler, materialization config와 renderer branch를 만들지 않는다. Canvas와 source dataset은
 선행 state에 있어야 하고 생성 후 편집은 resource-specific action을 사용한다.
 
@@ -45,7 +51,7 @@ Existing Cartesian Scatter/Line/Bar/Histogram/Heatmap/Text, Area/Density/ECDF/Ho
   해당 guide branch의 false opt-out을 안내하는 conflict다. Facade가 source field에서 보충한 title은 explicit style이 아니다.
 - 범례는 kind·channels·scale IDs·domain/order·symbol layer 구성이 호환돼야 한다. Point/Line의 다른 symbol
   recipe는 자동 병합하지 않는다. 재사용한 범례는 원래 target을 유지한다. 명시한 layout/style 차이는 conflict다.
-- Histogram의 shared x scale은 각 consumer가 계산한 bin boundaries가 모두 같을 때만 자동 ticks를 재사용한다.
+- Histogram의 shared binned position scale(x 또는 y)은 각 consumer가 계산한 bin boundaries가 모두 같을 때만 자동 ticks를 재사용한다.
   Parallel facades generate dimension scale IDs by default; explicit dimension scale.id or createLayerPlot can bind compatible shared scales.
   Gradient density legend도 owner별 density scale ID가 달라 다른 owner/family의 color legend를 덮어쓰지 않는다.
 - Explicit axes direction object에서 생략 방향은 요청하지 않는다. `axes:{x:false}`는 축을 만들지 않고 `axes:{x:false,y:{}}`는 y만 요청한다.
@@ -188,9 +194,9 @@ createBarPlot({
   horizontal 선택 가능; numeric range는 range channel로 방향을 추론한다. 방향은 mark.orientation에 저장한다.
   중복 center도 합치지 않는다. 일반 numeric measure는0까지, range는 입력한 양끝까지 그린다.
   자동 measure domain에는 baseline0이 참여한다. 폭은 기본5px 또는 width.pixels이며 band 폭과 stack/group은
-  거부한다. 기존 category/temporal/aggregate/histogram에는 orientation을 지정하지 않는다.
+  거부한다. 기존 category/temporal/aggregate/binned에는 orientation을 지정하지 않는다(어느 위치를 bin하는지가 방향이다).
   Evidence: `test/unit/actions/charts/numeric-bar-centers.test.js`.
-- `x:{field,bin}` + `y:{field,aggregate}`는 numeric-center가 아닌 bin/series 집계 막대다. 서로 다른 X/Y를 지원하고 각 rect는 bin lower/upper 전체 폭을 사용한다. Count는 기존 histogram 기본 stack, 다른 집계는 기본 overlay이며 Color layout 또는 layoutSeries로 stack/fill/group/overlay/diverging을 선택한다. 비어 있는 bin은 생략한다. Native source data와 경계를 보존하고 scale/Canvas/labels/persistence에서 같은 grain을 사용한다. Evidence: `test/unit/actions/charts/binned-bar-aggregate.test.js`.
+- `x:{field,bin}` + `y:{field,aggregate}`(또는 x↔y를 바꾼 horizontal `y:{field,bin}` + `x:{field,aggregate}`)는 numeric-center가 아닌 bin/series 집계 막대다. Horizontal은 vertical을 x↔y로 바꾼 것과 같은 rect를 만들고, `editPlot({ orientation })`은 category 막대처럼 x/y option을 바꿔 양방향으로 돌린다. 서로 다른 X/Y를 지원하고 각 rect는 bin lower/upper 전체 폭을 사용한다. Count는 기존 histogram 기본 stack, 다른 집계는 기본 overlay이며 Color layout 또는 layoutSeries로 stack/fill/group/overlay/diverging을 선택한다. 비어 있는 bin은 생략한다. Native source data와 경계를 보존하고 scale/Canvas/labels/persistence에서 같은 grain을 사용한다. Evidence: `test/unit/actions/charts/binned-bar-aggregate.test.js`.
 - 한 위치 channel은 `{ lower, upper, fieldType?: "quantitative", scale? }` raw interval을 받는다. 다른 channel은 categorical/temporal 또는 numeric field다. 양쪽 range, field/aggregate/stack과 range의 혼합은 거부한다.
 - Raw range는 category-first `encodeXRange`/`encodeYRange`를 호출하고 입력 행을 합치지 않는다. 여러 구간 layer와 raw line이 compatible value scale을 공유하고 resize/facet에도 경계·폭·그리기 순서를 유지한다.
 - Hierarchy: `createBarMark`, category-first position actions (`encodeX`→`encodeY` vertically,
@@ -277,6 +283,7 @@ createHistogram({
   data?: UserId;
   coordinate?: UserId;
   field: FieldName;
+  orientation?: "vertical" | "horizontal";
   maxBins?: PositiveInteger;
   binStep?: PositiveFinite;
   binBoundaries?: readonly [Finite, Finite, ...Finite[]];
@@ -291,7 +298,15 @@ createHistogram({
 ```
 
 - Stable default ID is `histogram`.
-- Both position axes are continuous: x owns bin extents and y owns count/stack mass.
+- Both position axes are continuous. `orientation` defaults to `"vertical"`: x owns bin extents and y owns
+  count/stack mass. `"horizontal"` bins along y and counts along x; every item, scale domain, axis (tick values on
+  the binned axis), grid, legend, label, filter, facet and selection is the vertical histogram's with x↔y and
+  width↔height traded. Grouped series share a bin in series order, top to bottom as grouped horizontal bars do.
+  `xScale`/`yScale` keep their channel: the binned position's scale may be logarithmic, the count's starts at zero.
+  An invalid orientation is refused as `invalid-option` with `optionPath: "orientation"` and its candidates.
+- `editPlot({ orientation })` turns a histogram both ways, keeping its series, filters, mark styles, titles and
+  count-axis decisions (they follow the count to its new axis); turning back restores the original chart.
+  A histogram made by `switchMark` from a horizontal plot lies horizontal.
   Grid `count`, explicit `values`, dash maps, offsets and z-order retain their existing contracts;
   categorical `bandPosition` is invalid on either direction, including normalized stacks and auxiliary band resources.
 - Hierarchy: `createBarMark`, one atomic `encodeHistogram`, optional `encodeColor`, optional `createGuides`.
@@ -306,8 +321,8 @@ createHistogram({
 
 - Role words: [Role words](COMPLETE_CHARTS.md#role-words)의 `category`, `value`, `color`, `x`, `y`, `orientation`, `data`, `groupBy`, `split`를 자기 option으로 읽는다. 없는 role은 `reason: "no-such-role"`로 거부한다.
 - Implemented: `createHistogram(options: CreateHistogramOptions): ChartProgram`.
-- Required: `field`; optional: `id`, `data`, `coordinate`, `maxBins`, `binStep`, `binBoundaries`, `stack`,
-  `xScale`, `yScale`, `weight`, `color`, `bar`, `guides`.
+- Required: `field`; optional: `id`, `data`, `coordinate`, `orientation`, `maxBins`, `binStep`, `binBoundaries`,
+  `stack`, `xScale`, `yScale`, `weight`, `color`, `bar`, `guides`.
 - Planned (NOT IMPLEMENTED): —
 - Proposed (NOT IMPLEMENTED): —
 
@@ -319,7 +334,11 @@ createHistogram({
 - ✅ Covered: mutually exclusive bin validation, empty field, guide default/disable and immutable failure.
 - ✅ Covered: frequency/reliability weight forwarding and weighted y-scale/geometry.
 - ✅ Covered: Browser Canvas, Node PNG and approved primitive equality.
+- ✅ Covered: `orientation` vertical/horizontal transposed equality for plain, explicit-boundary, stacked,
+  normalized, grouped, weighted, filtered, hidden-series, faceted, highlighted and labelled histograms; per-channel
+  scale options; `editPlot` round trip with carried decisions; `switchMark` from horizontal plots; invalid value.
 - Evidence: `test/unit/actions/charts/bar-histogram-facades.test.js`,
+  `test/unit/actions/charts/horizontal-histogram.test.js`,
   `test/charts/cars-histogram/public.test.js`, and
   `test/charts/cars-histogram/png.render.js`.
 

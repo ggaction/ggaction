@@ -50,7 +50,8 @@ export const removePointPacking = /* @__PURE__ */ closedAction(
       target: requested,
       predicate: candidate => candidate.mark?.type === "point" &&
         this.materializationConfigs.pointPacking?.[candidate.id] !== undefined,
-      label: "point packing"
+      label: "point packing",
+      current: null
     });
     return this
       ._withoutMaterializationConfig(["pointPacking", layer.id])

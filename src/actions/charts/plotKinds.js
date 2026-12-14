@@ -1,4 +1,5 @@
 import { isPlainObject } from "../../core/immutable.js";
+import { binnedPositionChannel } from "../../grammar/binnedPosition.js";
 
 // What every plot kind has in common, so one kind can be rebuilt as another.
 //
@@ -24,6 +25,12 @@ function spec(value) {
 function fieldOf(value) {
   if (Array.isArray(value)) return typeof value[0] === "string" ? value[0] : undefined;
   return spec(value)?.field;
+}
+
+// A statistic as a request states it: an operation, a parameter object
+// (`{ op: "quantile", probability }`), or `false` for none.
+export function isStatistic(value) {
+  return typeof value === "string" || value === false || isPlainObject(value) && typeof value.op === "string";
 }
 
 export function isDiscrete(role) {
@@ -91,16 +98,17 @@ function readCategoryValue(aggregateKey) {
   return (options, context, { partial = false } = {}) => {
     const category = typed(options.category, context);
     // `value: { field, aggregate }` states the summary the way a position channel does.
-    const aggregate = options[aggregateKey] ?? (typeof options.value?.aggregate === "string" ? options.value.aggregate : undefined);
+    const aggregate = isStatistic(options[aggregateKey]) ? options[aggregateKey]
+      : isStatistic(options.value?.aggregate) ? options.value.aggregate : undefined;
     const field = fieldOf(options.value);
     // An aggregate named alone beside a request revises the value it has.
-    if (partial && field === undefined && category === undefined && typeof aggregate === "string") return { aggregate };
+    if (partial && field === undefined && category === undefined && aggregate !== undefined) return { aggregate };
     return {
       ...(category === undefined ? {} : { along: { field: category.field,
         fieldType: isDiscrete(category) ? category.fieldType : "nominal" } }),
       ...(field === undefined
         ? (aggregate === "count" || aggregateKey === "aggregate" && !partial ? { value: { aggregate: "count" } } : {})
-        : { value: { field, ...(typeof aggregate === "string" ? { aggregate }
+        : { value: { field, ...(aggregate !== undefined ? { aggregate }
           : aggregateKey === "aggregate" ? { aggregate: "sum" } : {}) } }),
       orientation: options.orientation ?? context.orientationOf(category?.field),
       series: seriesOf(options, context, [category?.field])
@@ -108,17 +116,22 @@ function readCategoryValue(aggregateKey) {
   };
 }
 
+// A kind measured along one field may lay it along either axis: "horizontal"
+// lays the field along y, the way a horizontal bar lays its category there.
 function readField(options, context) {
   const field = typeof options.field === "string" ? options.field : undefined;
-  return { ...(field === undefined ? {} : { value: { field } }), series: seriesOf(options, context, [field]) };
+  return { ...(field === undefined ? {} : { value: { field } }), series: seriesOf(options, context, [field]),
+    ...(options.orientation === undefined ? {} : { orientation: options.orientation }) };
 }
 
 function position(role) {
   return role.fieldType === undefined ? role.field : { field: role.field, fieldType: role.fieldType };
 }
 
+// `false`: the value is drawn as it is, without a summary.
 function measured(role, aggregates = true) {
-  return aggregates && role.aggregate !== undefined ? { field: role.field, aggregate: role.aggregate } : role.field;
+  return aggregates && role.aggregate !== undefined && role.aggregate !== false
+    ? { field: role.field, aggregate: role.aggregate } : role.field;
 }
 
 function placed(roles, along, value) {
@@ -167,42 +180,57 @@ const BY_COLOR = field => ({ color: field });
 const BY_GROUP = field => ({ groupBy: field });
 const BY_GROUP_AND_COLOR = field => ({ groupBy: field, color: field });
 
+// `statistics`: what a kind draws as the value's statistic. `none` whether it
+// draws the value unsummarized (`aggregate: false`); `operations` the ones it
+// takes (else any aggregate operation or parameter object). A kind without it
+// takes no statistic (one carried by `aggregates: false` excepted).
+const ANY_STATISTIC = Object.freeze({ none: true });
+const SUMMARIZED = Object.freeze({ none: false });
+const ENDPOINT_STATISTICS = Object.freeze({ none: true, operations: Object.freeze(["mean", "median", "sum", "min", "max"]) });
+const TOTALS = Object.freeze({ none: false, operations: Object.freeze(["count", "sum"]) });
+
 // `needs.along`: "category" a discrete variable, "any" a variable of any type.
 // `aggregates: false`: the action draws one mark per row and takes no summary,
 // so an aggregated value is summarized into its own dataset first. An action
 // that takes `{ field, aggregate }` (an area, a heatmap) summarizes itself.
-// `axes`: where the roles sit; "field" kinds measure along x and count on y.
+// `axes`: where the roles sit; "field" kinds measure along x and count on y,
+// or, `oriented` ones turned horizontal, measure along y and count on x.
 export const PLOT_KINDS = Object.freeze({
   bar: { action: "createBarPlot", spelling: "positions", mark: "bar", needs: CATEGORY, read: readPositions, write: writePositions(),
-    split: BY_COLOR },
+    split: BY_COLOR, statistics: SUMMARIZED },
   line: { action: "createLinePlot", spelling: "positions", mark: "line", needs: POSITIONS, read: readPositions, write: writePositions(),
-    split: BY_COLOR },
+    split: BY_COLOR, statistics: ANY_STATISTIC },
   area: { action: "createAreaPlot", spelling: "positions", mark: "area", needs: POSITIONS, read: readPositions,
     write: roles => ({ ...placed(roles, position(roles.along), measured(roles.value)),
       ...(roles.orientation === "horizontal" ? { valueChannel: "x" } : {}),
       ...(roles.series === undefined ? {} : { groupBy: roles.series.field, color: roles.series.field }) }),
-    split: BY_GROUP_AND_COLOR },
+    split: BY_GROUP_AND_COLOR, statistics: ANY_STATISTIC },
   point: { action: "createScatterPlot", spelling: "positions", mark: "point", needs: POSITIONS, aggregates: false, read: readPositions,
     write: writePositions({ aggregates: false }), split: BY_COLOR },
   dot: { action: "createDotPlot", spelling: "category", summarized: "summary", needs: CATEGORY, read: readCategoryValue("summary"),
-    write: writeCategoryValue("summary", colored), split: BY_COLOR },
+    write: writeCategoryValue("summary", colored), split: BY_COLOR, statistics: ENDPOINT_STATISTICS },
   lollipop: { action: "createLollipopPlot", spelling: "category", summarized: "summary", needs: CATEGORY, read: readCategoryValue("summary"),
-    write: writeCategoryValue("summary", colored), split: BY_COLOR },
+    write: writeCategoryValue("summary", colored), split: BY_COLOR, statistics: ENDPOINT_STATISTICS },
   pie: { action: "createPiePlot", spelling: "category", summarized: "aggregate", mark: "arc", needs: { along: "category" }, polar: true, totals: true,
-    read: readCategoryValue("aggregate"), write: writeCategoryValue("aggregate") },
+    read: readCategoryValue("aggregate"), write: writeCategoryValue("aggregate"), statistics: TOTALS },
   rose: { action: "createRosePlot", spelling: "category", summarized: "aggregate", needs: { along: "category" }, polar: true, totals: true,
-    read: readCategoryValue("aggregate"), write: writeCategoryValue("aggregate") },
+    read: readCategoryValue("aggregate"), write: writeCategoryValue("aggregate"), statistics: TOTALS },
   radialBar: { action: "createRadialBarPlot", spelling: "category", summarized: "aggregate", needs: { along: "category" }, polar: true, totals: true,
-    read: readCategoryValue("aggregate"), write: writeCategoryValue("aggregate") },
-  histogram: { action: "createHistogram", spelling: "field", needs: FIELD, axes: "field", read: readField,
-    write: roles => ({ field: roles.value.field }), split: BY_COLOR },
+    read: readCategoryValue("aggregate"), write: writeCategoryValue("aggregate"), statistics: TOTALS },
+  histogram: { action: "createHistogram", spelling: "field", needs: FIELD, axes: "field", read: readField, oriented: true,
+    write: roles => ({ field: roles.value.field,
+      ...(roles.orientation === "horizontal" ? { orientation: "horizontal" } : {}) }), split: BY_COLOR },
   density: { action: "createDensityPlot", spelling: "field", needs: FIELD, axes: "field", read: readField,
     write: roles => ({ field: roles.value.field, ...grouped(roles) }), split: BY_GROUP_AND_COLOR },
   ecdf: { action: "createECDFPlot", spelling: "field", needs: FIELD, axes: "field", read: readField,
     write: roles => ({ field: roles.value.field, ...grouped(roles) }), split: BY_GROUP_AND_COLOR },
-  box: { action: "createBoxPlot", spelling: "positions", needs: CATEGORY, aggregates: "ignored", read: readPositions, write: writeTypedPositions },
+  // A box or violin plot coloured by a second field stands one distribution
+  // per category and series side by side in the band (grouped boxes); its
+  // create action draws guides only when asked for them (box).
+  box: { action: "createBoxPlot", spelling: "positions", needs: CATEGORY, aggregates: "ignored", read: readPositions,
+    write: writeTypedPositions, split: BY_COLOR, guidesWhenAsked: true },
   violin: { action: "createViolinPlot", spelling: "positions", needs: CATEGORY, aggregates: "ignored", read: readPositions,
-    write: writeTypedPositions, split: field => ({ split: { field }, color: field }), seriesLevels: 2 },
+    write: writeTypedPositions, split: BY_COLOR },
   gradient: { action: "createGradientPlot", spelling: "positions", needs: CATEGORY, aggregates: "ignored", read: readPositions,
     write: writeTypedPositions },
   strip: { action: "createStripPlot", spelling: "positions", needs: CATEGORY, aggregates: "ignored", read: readPositions,
@@ -226,7 +254,8 @@ export const PLOT_KINDS = Object.freeze({
     },
     write: roles => ({ x: roles.along.field, y: roles.series.field,
       color: { field: roles.value.field, fieldType: "quantitative",
-        ...(roles.value.aggregate === undefined ? {} : { aggregate: roles.value.aggregate }) } }) }
+        ...(roles.value.aggregate === undefined ? {} : { aggregate: roles.value.aggregate }) } }),
+    statistics: ANY_STATISTIC }
 });
 
 // `spelling` says how a kind's create action names its roles: "positions" by
@@ -284,12 +313,20 @@ export function seriesField(kind, roles) {
     (PLOT_KINDS[kind].spelling === "field" && isDiscrete(roles.along) ? roles.along.field : undefined);
 }
 
-/** Whether `kind` can draw one mark per value of `field` (`levels` distinct values). */
-export function drawsSeries(kind, levels) {
+/** Whether `kind` can draw one mark per value of a series field. */
+export function drawsSeries(kind) {
   const definition = PLOT_KINDS[kind];
   // A kind that needs a second category places the series itself.
   if (definition.needs.series === true) return true;
-  return definition.split !== undefined && (definition.seriesLevels === undefined || levels === definition.seriesLevels);
+  return definition.split !== undefined;
+}
+
+/**
+ * The guide options a plot shows: those it was created with, and for a kind
+ * whose create action draws guides only when asked, none when it was not asked.
+ */
+export function shownGuides(kind, guides) {
+  return guides === undefined && PLOT_KINDS[kind]?.guidesWhenAsked === true ? false : guides;
 }
 
 /** The request that makes `kind` draw these roles, its series included. */
@@ -327,7 +364,7 @@ export function plotKindOfMark(type) {
 export function roleChannels(kind, roles) {
   const definition = PLOT_KINDS[kind];
   if (definition === undefined || definition.polar === true) return {};
-  if (definition.axes === "field") return { value: "x" };
+  if (definition.axes === "field") return { value: definition.oriented === true && roles.orientation === "horizontal" ? "y" : "x" };
   if (kind === "heatmap") return { along: "x" };
   return roles.orientation === "horizontal" ? { along: "y", value: "x" } : { along: "x", value: "y" };
 }
@@ -346,7 +383,11 @@ export function readLayerRoles(layer, context) {
     return { along: { field: category, fieldType: "nominal" }, value: { aggregate: "count" } };
   }
   const options = { ...(entry("x") === undefined ? {} : { x: entry("x") }), ...(entry("y") === undefined ? {} : { y: entry("y") }) };
-  if (encoding.x?.bin !== undefined && encoding.x?.bin !== false) return { value: { field: encoding.x.field } };
+  // A mark binned along a position measures the field it bins.
+  const binned = binnedPositionChannel(layer);
+  if (binned !== undefined) {
+    return { value: { field: encoding[binned].field }, orientation: binned === "y" ? "horizontal" : "vertical" };
+  }
   const roles = readPositions(options, context);
   if (roles === undefined) return undefined;
   const series = [encoding.color?.field, encoding.group?.field]

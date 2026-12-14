@@ -89,7 +89,8 @@ type TitleWrap = "word" | "character";
 - Signature: `createLegend({ target?, channels?, representation?, position?, blockLayout?, at?, layout?, align?, direction?, columns?, offset?, titlePosition?, title?, symbol?, labels?, titleStyle?, itemGap?, rowPadding?, titlePadding?, border?, count?, values?, gradient?, order?, overflow? })`.
 - 모든 legend family의 `position`은 plot 내부 네 corner도 지원한다. Corner gradient는 vertical이며 sampled opacity는 vertical items를 사용한다. Offset은 painted border/content의
   plot 안쪽 간격이며 border padding을 추가 예약한다. 기본 vertical/1-column/top-title,
-  align center다. 전체 내용이 plot에 맞지 않으면 atomic 오류이며 outer lane은 예약하지 않는다.
+  align center다. 저자가 `columns`를 쓰지 않았으면 plot 높이에 맞춰 가장 적은 열로 감긴다. 열로 감아도 plot에 맞지
+  않으면 atomic 오류이며 outer lane은 예약하지 않는다(기본 Canvas에서는 Canvas가 커진다, 아래 순서).
 
 - `overflow.summarySymbol?: "first-hidden"`는 categorical line-only recipe에서만 허용한다.
   최종 정렬 domain의 첫 hidden value를 기존 symbol mapping으로 평가하여 summary row에
@@ -472,10 +473,20 @@ and absent shared owners reject. Selected member removal follows native fused-bl
   Canvas 성장. In-plot(corner) legend와 gradient group이 plot inset보다 크면 plot에 모자란 폭·높이
   (`plotShortfall`)만큼 Canvas가 커진다. 자리는 저자가 준 corner 그대로다.
 - Legend 때문에 Canvas가 한쪽으로만 크게 커지면(성장 배율의 차이가 2배 초과) CORE.md의 요청 종횡비 후보가 적용된다.
-  160×120 Canvas의 60개 항목 bottom legend는 한 열로 160×2648이 되는 대신 여러 열로 감겨 약 678×509가 된다.
-- 유지하는 거부: `layout: "strict"`, exact-inner `plot`보다 큰 in-plot legend
-  (`In-plot legend does not fit the plot; reduce its content or dimensions.`), exact-inner `plot` Canvas에서 `at`과
-  명시적 `offset`으로 준 legend group의 자리가 Canvas를 벗어나는 경우(`requiresExplicitCanvas: true`).
+  160×120 Canvas의 60개 항목 legend는 한 열로 160×2648이 되는 대신 4:3 Canvas에서 여러 열(side, corner) 또는 여러
+  행(top/bottom)으로 감긴다. Label이 `Group name G <n>`이면 right 659×495, left 664×498, top 790×592, bottom 784×588,
+  top-left 760×570이고, `Group name <n>`이면 right 574×431, top 733×550이다.
+- 저자가 `columns`를 쓰지 않은 legend가 여러 열 또는 행으로 감기면 `inspectProgram().findings`에 `legend-wrapped`
+  finding이 생긴다.
+- Side(left/right)와 corner legend에 받을 수 없는 `align`(center 외), `direction`(vertical 외), `titlePosition`(top 외),
+  item legend의 `columns`(1 외)를 쓰면 기존 메시지 뒤에 `Leave <option> out, or place the legend above or below the plot: editLegend({ position: "bottom", <option>: <value> }).`
+  를 붙여 거부한다. Details는 `code: "invalid-value"`, `reason: "fixed-placement"`, `optionPath`, `use: "editLegend"`이며
+  안내한 호출은 그대로 받아들여진다(`src/actions/guides/legends/placement.js`,
+  `test/unit/actions/guides/legend-move-settings.test.js`).
+- 유지하는 거부: `layout: "strict"`, 열로 감아도 exact-inner `plot`에 들어가지 않는 in-plot legend
+  (`In-plot legend does not fit the plot; reduce its content or dimensions.` 뒤에 CORE.md의 `editCanvas` 안내,
+  `use: "editCanvas"`, `requiredPlot`), exact-inner `plot` Canvas에서 `at`과 명시적 `offset`으로 준 legend group의
+  자리가 Canvas를 벗어나는 경우(`requiresExplicitCanvas: true`).
 - 이동 규칙: `editLegend`/`editLegendLayout`로 `position`만 바꾸면 새 자리에 적용되지 않는 저장된 설정은 그 자리의
   기본값으로 돌아간다. Side(left/right)와 corner로 가면 `align`은 center, `titlePosition`은 top, `direction`은
   vertical이 되고 categorical `layout: "legacy-bottom"`은 `edge`가 된다. `columns`, `itemGap`, `offset`, label/title
@@ -791,7 +802,10 @@ config normalization과 rematerialization을 공유한다. Evidence:
   제목과 부제에 독립 적용되고 text measurement key, wrapping, 편집, 저장/복원과 모든 renderer에 유지된다.
 - Effect: text만 semanticSpec에 저장하고 geometry/style은 concrete text graphics와 title config에 저장한다.
   wrapping은 shared deterministic text metric으로 materialization하고 renderer는 line break를 추론하지 않는다.
-  실제 rotated occupied bounds가 해당 margin에 맞지 않거나 same-edge guide와 겹치면 오류다.
+  실제 rotated occupied bounds가 해당 margin에 맞지 않거나 same-edge guide와 겹치면 오류다(strict). 기본 Canvas와
+  strict가 아닌 exact-inner `plot`에서는 authored `maxWidth`가 없는 긴 title이 CORE.md의 text frame에 맞춰
+  줄바꿈하고 margin이 커지며, 이 줄바꿈은 `title-wrapped` finding으로 보고한다. 음수 `offset`이 title을 plot 위나
+  Canvas 가장자리 밖으로 옮기면 성장 없이 `use: "editTitle"`과 맞는 offset을 안내해 거부한다(CORE.md).
 
 ### Formal values — `createTitle`
 

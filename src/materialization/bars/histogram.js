@@ -26,19 +26,31 @@ import {
   summarizeStatisticalWeights,
   validateWeightedNumericFields
 } from "../../grammar/weightedStatistics.js";
+import { binnedPositionChannel, crossPositionChannel } from "../../grammar/binnedPosition.js";
 
-export function resolveHistogramInput(dataset, xEncoding, yEncoding) {
-  const allValues = readQuantitativeField(dataset.values, xEncoding.field);
-  if (xEncoding.weight === undefined) {
+/**
+ * The two positions of a histogram bar: the channel it is binned along (x for
+ * vertical bars, y for horizontal ones) and the channel that measures each bin.
+ */
+export function histogramChannels(layer) {
+  const bin = binnedPositionChannel(layer);
+  if (bin === undefined) throw new Error(`Histogram mark "${layer.id}" requires a binned x or y position.`);
+  const measure = crossPositionChannel(bin);
+  return { bin, measure, binEncoding: layer.encoding[bin], measureEncoding: layer.encoding[measure] };
+}
+
+export function resolveHistogramInput(dataset, binEncoding, measureEncoding) {
+  const allValues = readQuantitativeField(dataset.values, binEncoding.field);
+  if (binEncoding.weight === undefined) {
     return {
       rows: dataset.values,
       values: allValues,
       entries: dataset.values.map((row, index) => ({ row, index })),
       mass(entries) {
-        if (yEncoding?.aggregate !== undefined && yEncoding.aggregate !== "count") {
+        if (measureEncoding?.aggregate !== undefined && measureEncoding.aggregate !== "count") {
           // Empty/insufficient samples have no visible segment, just like zero
           // count bins. Use the same native aggregate owner as category bars.
-          return aggregateRows(entries.map(entry => entry.row), yEncoding.field, yEncoding.aggregate) ?? 0;
+          return aggregateRows(entries.map(entry => entry.row), measureEncoding.field, measureEncoding.aggregate) ?? 0;
         }
         return entries.length;
       }
@@ -46,10 +58,10 @@ export function resolveHistogramInput(dataset, xEncoding, yEncoding) {
   }
   const weights = readStatisticalWeights(
     dataset.values,
-    xEncoding.weight,
+    binEncoding.weight,
     "Histogram"
   );
-  validateWeightedNumericFields(weights.entries, [xEncoding.field], "Histogram");
+  validateWeightedNumericFields(weights.entries, [binEncoding.field], "Histogram");
   const summary = summarizeStatisticalWeights(
     weights.entries,
     weights.definition.kind,
@@ -57,7 +69,7 @@ export function resolveHistogramInput(dataset, xEncoding, yEncoding) {
   );
   return {
     rows: summary.positive.map(entry => entry.row),
-    values: summary.positive.map(entry => entry.row[xEncoding.field]),
+    values: summary.positive.map(entry => entry.row[binEncoding.field]),
     entries: summary.positive,
     mass(entries) {
       return sumEntryWeights(entries, summary, "Histogram bin mass");
@@ -65,11 +77,18 @@ export function resolveHistogramInput(dataset, xEncoding, yEncoding) {
   };
 }
 
-export function deriveHistogramCells({ dataset, layer, xEncoding, xScale, resolvedScales = {}, colorDomain }) {
-  const input = resolveHistogramInput(dataset, xEncoding, layer.encoding.y);
-  const { rows, values: xValues, entries } = input;
-  const bins = resolveHistogramBins({ values: xValues, bin: xEncoding.bin, domain: xScale.domain,
-    nice: xScale.nice ?? true, zero: xScale.zero ?? false });
+/** The bins of a histogram layer's binned position, resolved against its semantic scale. */
+export function resolveLayerHistogramBins(values, binEncoding, binScale) {
+  return resolveHistogramBins({ values, bin: binEncoding.bin, domain: binScale.domain,
+    nice: binScale.nice ?? true, zero: binScale.zero ?? false });
+}
+
+// `binScale`: the semantic scale of the binned position.
+export function deriveHistogramCells({ dataset, layer, binScale, resolvedScales = {}, colorDomain }) {
+  const { binEncoding, measureEncoding } = histogramChannels(layer);
+  const input = resolveHistogramInput(dataset, binEncoding, measureEncoding);
+  const { rows, values: binValues, entries } = input;
+  const bins = resolveLayerHistogramBins(binValues, binEncoding, binScale);
   const colorEncoding = layer.encoding?.color;
   const identity = layer.encoding?.group === undefined ? undefined : readSeriesIdentity(rows, layer);
   const colors = colorEncoding === undefined ? undefined : readNominalField(rows, colorEncoding.field);
@@ -79,7 +98,7 @@ export function deriveHistogramCells({ dataset, layer, xEncoding, xScale, resolv
   const keys = identity?.values ?? colors ?? rows.map(() => undefined);
   const categoryIndices = new Map(domain.map((value, index) => [value, index]));
   const partitions = bins.boundaries.slice(0, -1).map(() => domain.map(() => []));
-  xValues.forEach((value, index) => {
+  binValues.forEach((value, index) => {
     const bin = findHistogramBinIndex(value, bins.boundaries), category = categoryIndices.get(keys[index]);
     if (bin !== -1 && category !== undefined) partitions[bin][category].push(entries[index]);
   });
@@ -118,10 +137,11 @@ export function deriveHistogramSegments(options) {
 }
 
 export function deriveHistogramRectangles(required, resolved) {
-  const xScale = resolved.resolvedScales[required.xEncoding.scale];
-  const yScale = resolved.resolvedScales[required.yEncoding.scale];
+  const channels = histogramChannels(required.layer);
   const segments = required.conditional?.segments ?? deriveHistogramSegments({
-    ...required,
+    dataset: required.dataset,
+    layer: required.layer,
+    binScale: required[`${channels.bin}Scale`],
     resolvedScales: resolved.resolvedScales
   });
   const opacities = resolveBarCellOpacities(resolved, required.layer, segments.map(segment => segment.members));
@@ -150,29 +170,35 @@ export function deriveHistogramRectangles(required, resolved) {
 
   return segments.map((segment, index) => {
     const selected = required.conditional?.bindings.get(canonicalJSON([segment.bin, segment.category]));
-    const xScale = resolved.resolvedScales[selected?.x.binding.scale ?? required.xEncoding.scale];
-    const yScale = resolved.resolvedScales[selected?.y.binding.scale ?? required.yEncoding.scale];
-    const [x1, x2] = mapContinuousScaleValues(
+    const binScale = resolved.resolvedScales[selected?.[channels.bin].binding.scale ?? channels.binEncoding.scale];
+    const measureScale = resolved.resolvedScales[selected?.[channels.measure].binding.scale ??
+      channels.measureEncoding.scale];
+    const [bin1, bin2] = mapContinuousScaleValues(
       [segment.start, segment.end],
-      xScale
+      binScale
     );
-    const [y1, y2] = mapContinuousScaleValues(
+    const [mass1, mass2] = mapContinuousScaleValues(
       [segment.stackStart, segment.stackEnd],
-      yScale
+      measureScale
     );
-    const binStart = Math.min(x1, x2);
-    const binWidth = Math.abs(x2 - x1);
-    const groupedWidth = layout === "group"
-      ? binWidth / segment.categoryCount
-      : binWidth;
-    const groupedX = layout === "group"
-      ? binStart + groupedWidth * segment.category
-      : binStart;
+    // A bin spans its extent along the binned position; a grouped series
+    // takes its share of that extent. The mass spans the other position.
+    const binStart = Math.min(bin1, bin2);
+    const binExtent = Math.abs(bin2 - bin1);
+    const groupedExtent = layout === "group"
+      ? binExtent / segment.categoryCount
+      : binExtent;
+    const along = {
+      start: layout === "group" ? binStart + groupedExtent * segment.category : binStart,
+      extent: groupedExtent
+    };
+    const across = { start: Math.min(mass1, mass2), extent: Math.abs(mass2 - mass1) };
+    const [horizontal, vertical] = channels.bin === "x" ? [along, across] : [across, along];
     return {
-      x: groupedX,
-      y: Math.min(y1, y2),
-      width: groupedWidth,
-      height: Math.abs(y2 - y1),
+      x: horizontal.start,
+      y: vertical.start,
+      width: horizontal.extent,
+      height: vertical.extent,
       fill:
         segment.color ??
         appearance.fill ??

@@ -2773,8 +2773,10 @@ export type CreateOverlayOptions = {
 } & ({ type?: "line"; line?: OverlayLineAppearance; point?: never } |
   { type: "point"; point?: OverlayPointAppearance; line?: never });
 export type EditOverlayOptions = { target?: string } & ({ follow: false; source?: never;
-  series?: never; missing?: never; orderBy?: never } | { follow?: true; source?: string;
-  series?: "source" | "total"; missing?: "break" | "connect"; orderBy?: "x" | "y" });
+  series?: never; missing?: never; orderBy?: never; type?: never; line?: never; point?: never } |
+  ({ follow?: true; source?: string; series?: "source" | "total"; missing?: "break" | "connect";
+    orderBy?: "x" | "y" } & ({ type?: "line"; line?: OverlayLineAppearance; point?: never } |
+    { type?: "point"; point?: OverlayPointAppearance; line?: never })));
 
 export interface SemanticScale {
   readonly id: string;
@@ -4505,6 +4507,7 @@ export interface BoxPlotOptions {
     strokeWidth?: number;
   };
   outlier?: StrokeStyleDetails & {
+    fill?: string;
     shape?: PointShape;
     radius?: number;
     opacity?: number;
@@ -4533,6 +4536,7 @@ export interface EditBoxPlotOptions {
     strokeWidth?: number;
   };
   outlier?: StrokeStyleDetails & {
+    fill?: string;
     shape?: PointShape;
     radius?: number;
     opacity?: number;
@@ -6559,10 +6563,12 @@ type RegressionCommonOptions = {
   x?: string;
   y?: string;
   /**
-   * One fit per value of this field, or `false` for one fit of all points. Omitted, the grouping is the
-   * series of the points, and a regression that follows its points regroups when their series changes.
+   * One fit per value of this field, or `false` for one fit of all points. Omitted or `true`, the
+   * grouping is the series of the points (the field they are colored or shaped by), and a regression
+   * that follows its points regroups when their series changes. Only `true` stands for the series:
+   * every string is a field name.
    */
-  groupBy?: string | false;
+  groupBy?: string | boolean;
   line?: StrokeStyleDetails & { strokeWidth?: number; curve?: CurveInterpolation };
   /**
    * `"follow"` refits when the points' data, x or y change; `"fixed"` keeps what it was fitted to.
@@ -6593,7 +6599,12 @@ export interface EditRegressionOptions {
   data?: string;
   x?: string;
   y?: string;
-  groupBy?: string | false;
+  /**
+   * A field or `false` names the grouping, and it then stays as named. `true` hands it back to the
+   * points: the regression is grouped by their series now and, while it follows them, whenever
+   * their series changes.
+   */
+  groupBy?: string | boolean;
   method?: RegressionMethod;
   degree?: number;
   span?: number;

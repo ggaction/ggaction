@@ -1,10 +1,11 @@
-import { annotateError } from "../../core/diagnostics.js";
+import { annotateError, unavailableField } from "../../core/diagnostics.js";
 import { resolveOptionalUserId, validateUserId } from "../../core/identifiers.js";
 import { isPlainObject } from "../../core/immutable.js";
 import { validateNonEmptyString, validateOptionObject } from "../../core/validation.js";
 import { findDataset, requireMaterializedDataset } from "../../selectors/datasets.js";
 import { isNominalValue } from "../../grammar/scales/fields.js";
 import { hasLayer } from "../../selectors/layers.js";
+import { defaultIdHolder } from "../../selectors/markOwners.js";
 import { fulfillFacadeGuides } from "../guides/facade.js";
 
 export function validateFacadeOptions(args, supported, operation) {
@@ -42,7 +43,8 @@ export function resolveFacadeId(program, requested, {
     label: `${operation} id`,
     operation,
     ambiguous: hasLayer(program, defaultId) ||
-      program.graphicSpec.objects[defaultId] !== undefined
+      program.graphicSpec.objects[defaultId] !== undefined,
+    ...defaultIdHolder(program, defaultId)
   });
 }
 
@@ -74,7 +76,7 @@ export function inferFacadeFieldType(program, data, encoding, label) {
     .map(row => row?.[encoding.field])
     .filter(value => value !== undefined && value !== null && value !== "");
   if (values.length === 0) {
-    throw new Error(`${label} field "${encoding.field}" has no values.`);
+    throw unavailableField(`${label} field "${encoding.field}" has no values.`, dataset.values, encoding.field);
   }
   if (values.every(Number.isFinite)) return "quantitative";
   if (values.every(isNominalValue)) return "nominal";
@@ -229,7 +231,7 @@ export function liftMeasure(args, operation, key, roles = ["value"]) {
     if (aggregate !== undefined && lifted[key] !== undefined && lifted[key] !== false && lifted[key] !== aggregate) {
       throw annotateError(new Error(
         `${operation} states the summary twice: ${role}.aggregate "${aggregate}" and ${key} "${lifted[key]}".`
-      ), { code: "invalid-value", reason: "role-conflict", optionPath: `${role}.aggregate` });
+      ), { code: "invalid-option", reason: "statistic-stated-twice", optionPath: `${role}.aggregate`, use: operation });
     }
     const keys = Object.keys(rest);
     // `{ aggregate: "count" }` names no field: the role is counted rows.
@@ -245,7 +247,7 @@ export function liftMeasure(args, operation, key, roles = ["value"]) {
 // summary is the plot's own dataset, `<id>SummaryData`, so removing the plot
 // removes it. Returns the program with that dataset and its id, or
 // `undefined` when the measure states no summary.
-export function summarizeMeasure(program, { id, data, measure, groupBy, operation }) {
+export function summarizeMeasure(program, { id, data, measure, groupBy, operation, typed = false }) {
   if (!isPlainObject(measure) || measure.aggregate === undefined) return undefined;
   const { aggregate, ...rest } = measure;
   if (typeof rest.field !== "string" || rest.field.length === 0) {
@@ -257,7 +259,7 @@ export function summarizeMeasure(program, { id, data, measure, groupBy, operatio
     throw annotateError(new Error(
       `Unknown ${operation} option "aggregate". ${operation} has no summary role in this program: it draws one mark per row. ` +
       "Summarize the rows before creating the plot, or use the Full program."
-    ), { code: "invalid-option", reason: "no-such-role", optionPath: "aggregate" });
+    ), { code: "incompatible-resource", reason: "no-such-role", optionPath: "aggregate" });
   }
   const summaryId = `${id}SummaryData`;
   const keys = [...new Set(groupBy.filter(field => typeof field === "string" && field.length > 0 && field !== rest.field))];
@@ -265,7 +267,9 @@ export function summarizeMeasure(program, { id, data, measure, groupBy, operatio
     program: program.createSummaryData({ id: summaryId, source: data, ...(keys.length === 0 ? {} : { groupBy: keys }),
       aggregates: [{ op: aggregate, field: rest.field, as: rest.field }] }),
     data: summaryId,
-    measure: Object.keys(rest).length === 1 ? rest.field : rest
+    // A summary of rows is a quantity; a channel that types its field says so.
+    measure: typed && rest.fieldType === undefined ? { ...rest, fieldType: "quantitative" }
+      : Object.keys(rest).length === 1 ? rest.field : rest
   };
 }
 

@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { execFileWithInput } from "./consumer-input.js";
-import { mkdir, writeFile, readFile } from "node:fs/promises";
+import { mkdtemp, writeFile, readFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
 import { inflateSync } from "node:zlib";
 import { createCanvas, loadImage } from "@napi-rs/canvas";
 import { chart, hconcat, prepareFontResource, prepareTextMetrics, prepareFontRendering,
@@ -16,6 +18,11 @@ import { renderToSVG } from "ggaction/svg";
 import { renderToPNGBuffer } from "ggaction/png";
 import { renderToPDFBuffer } from "ggaction/pdf";
 import { installedFontSource, installedFontHost, registerInstalledFont } from "./fonts.mjs";
+
+// A case writes its files into a new folder under the system temp directory,
+// never into the working directory, so running it from a checkout leaves the
+// checkout clean.
+const outputDirectory = name => mkdtemp(path.join(tmpdir(), `ggaction-${name}-`));
 
 const digest = value => createHash("sha256").update(value).digest("hex");
 const target = (child, id) => ({ childPath: ["native", child], id });
@@ -214,34 +221,34 @@ export const cases = [{ id: "static-delivery/interacted-native-offline-four-form
   assert.match(import.meta.resolve("ggaction"), /\/node_modules\/ggaction\//);
   const program = interact(await example()), saved = serializeProgram(program);
   nativeExpectations(program);
-  await mkdir("static-delivery", { recursive: true }); await writeFile("static-delivery/program.json", saved);
-  const before = describe(program), rendered = await outputs(program, "static-delivery/original");
-  const result = offlineRestore("restoreStaticDelivery", saved, "static-delivery");
+  const directory = await outputDirectory("static-delivery"); await writeFile(`${directory}/program.json`, saved);
+  const before = describe(program), rendered = await outputs(program, `${directory}/original`);
+  const result = offlineRestore("restoreStaticDelivery", saved, directory);
   assert.equal(result.networkCalls, 0); assert.deepEqual(result.restored, before); assert.deepEqual(result.rendered, rendered);
   assert.equal(serializeProgram(program), saved);
-  const edited = deserializeProgram(await readFile("static-delivery/edited.json", "utf8"));
-  assert.deepEqual(describe(edited), result.edited); assert.deepEqual(await outputs(edited, "static-delivery/edited-parent"), result.editedOutput);
-  await writeFile("static-delivery/receipt.json", JSON.stringify({ node: process.version, freshProcess: true, networkCalls: result.networkCalls,
+  const edited = deserializeProgram(await readFile(`${directory}/edited.json`, "utf8"));
+  assert.deepEqual(describe(edited), result.edited); assert.deepEqual(await outputs(edited, `${directory}/edited-parent`), result.editedOutput);
+  await writeFile(`${directory}/receipt.json`, JSON.stringify({ node: process.version, freshProcess: true, networkCalls: result.networkCalls,
     snapshotSha256: digest(saved), restoredDescriptionSha256: digest(JSON.stringify(before)), original: rendered, edited: result.editedOutput,
     commands: ["focusHierarchy", "moveNode", "setViewport", "select", "focus", "undo", "redo"], history: result.history }, null, 2));
 } }, { id: "static-delivery/native-endpoints-animation-replay", async run() {
   const from = await example(), to = interact(from), options = { durationMs: 100, easing: "linear" };
   const native = { from: serializeProgram(from), to: serializeProgram(to), options };
   const saved = JSON.stringify(native), plan = planTransition({ from, to, options }), animation = serializeAnimation(plan);
-  await mkdir("native-animation", { recursive: true });
-  await writeFile("native-animation/endpoints.json", saved);
+  const directory = await outputDirectory("native-animation");
+  await writeFile(`${directory}/endpoints.json`, saved);
   const assets = embeddedAssets(from.graphicSpec);
   assert.deepEqual(assets.map(asset => asset.mimeType).sort(), ["font/ttf", "image/png"]);
   assert.deepEqual(embeddedAssets(to.graphicSpec), assets);
-  const expected = await animationOutputs(plan, "native-animation/original", assets);
-  const result = offlineRestore("restoreNativeAnimation", saved, "native-animation");
+  const expected = await animationOutputs(plan, `${directory}/original`, assets);
+  const result = offlineRestore("restoreNativeAnimation", saved, directory);
   assert.equal(result.networkCalls, 0); assert.equal(result.plan, animation);
   assert.deepEqual(result.records, expected); assert.deepEqual(result.assets, assets);
   assert.deepEqual(result.authority, { nativeAccepted: true, envelopeRejected: true, history: 0 });
   assert.equal(serializeProgram(from), native.from); assert.equal(serializeProgram(to), native.to);
   assert.notEqual(expected[0].sceneHash, expected.at(-1).sceneHash);
   assert.notEqual(expected[0].rendered.rgba, expected.at(-1).rendered.rgba);
-  await writeFile("native-animation/receipt.json", JSON.stringify({ node: process.version, freshProcess: true,
+  await writeFile(`${directory}/receipt.json`, JSON.stringify({ node: process.version, freshProcess: true,
     networkCalls: result.networkCalls, fromSha256: digest(native.from), toSha256: digest(native.to),
     animationSha256: digest(animation), assets, records: result.records, authority: result.authority }, null, 2));
 } }];

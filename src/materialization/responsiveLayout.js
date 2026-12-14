@@ -7,6 +7,7 @@ import { releasedMargin } from "../grammar/responsiveCanvas.js";
 import { resolveGuideCollisionBlocks } from "./guides/resources.js";
 import { planCanvasRematerialization } from "./layout.js";
 import { applyMaterializationPlan } from "./planner.js";
+import { isCanvasPinnedInk } from "./pinnedInk.js";
 
 const toBounds = plot => ({ left: plot.x, right: plot.x + plot.width,
   top: plot.y, bottom: plot.y + plot.height });
@@ -27,7 +28,8 @@ const union = (inks, fallback) => inks.length === 0 ? fallback : {
   left: Math.min(...inks.map(ink => ink.left)), right: Math.max(...inks.map(ink => ink.right)),
   top: Math.min(...inks.map(ink => ink.top)), bottom: Math.max(...inks.map(ink => ink.bottom)) };
 
-// `following` is the ink that moves with the plot and `pinnedBottom` the lane
+// `following` is the ink that moves with the plot (ink pinned to Canvas pixels
+// does not) and `pinnedBottom` the lane
 // a guide pinned to the bottom of the Canvas holds below it: the plot gives
 // room to both, one under the other.
 function measuredPass(program, plot) {
@@ -38,7 +40,7 @@ function measuredPass(program, plot) {
   const blocks = resolveGuideCollisionBlocks(graphic, program.guideConfigs,
     program.titleConfig, program.materializationConfigs.textMetrics);
   const pinned = blocks.flatMap(block => block.pinned ?? []);
-  return { following: union(present(ids.filter(id => !pinned.includes(id))), plot),
+  return { following: union(present(ids.filter(id => !pinned.includes(id) && !isCanvasPinnedInk(graphic, id))), plot),
     pinnedBottom: Math.max(0, ...present(pinned).map(bounds => canvas.properties.height - bounds.top)),
     snapshot: { plot, occupied: union(present(ids), plot), lanes: blocks.map(block => ({
       id: JSON.stringify([block.id, block.position]), bounds: block.bounds

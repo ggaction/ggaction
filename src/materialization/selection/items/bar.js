@@ -16,7 +16,7 @@ import {
   readScaleField
 } from "../../../grammar/scales/index.js";
 import { findSemanticScale } from "../../../selectors/scales.js";
-import { deriveHistogramSegments } from "../../bars/histogram.js";
+import { deriveHistogramSegments, histogramChannels } from "../../bars/histogram.js";
 import {
   channelMapFromRow,
   finalizeItems,
@@ -74,14 +74,19 @@ function aggregateCellDefinitions(program, layer, dataset, suppliedSegments) {
     .map(({ cell, start, end }) => definition(cell, start, end));
 }
 
+// A bin spans its binned position; its stacked mass spans the other.
+function histogramItemChannels(bin, measure, segment) {
+  const ends = { [bin]: [segment.start, segment.end], [measure]: [segment.stackStart, segment.stackEnd] };
+  return { x: ends.x[0], x2: ends.x[1], y: ends.y[0], y2: ends.y[1] };
+}
+
 function histogramDefinitions(program, layer, dataset, suppliedSegments) {
-  const xEncoding = layer.encoding.x;
+  const { bin, measure, binEncoding } = histogramChannels(layer);
   const colorEncoding = layer.encoding?.color;
   const segments = suppliedSegments ?? deriveHistogramSegments({
     dataset,
     layer,
-    xEncoding,
-    xScale: findSemanticScale(program, xEncoding.scale),
+    binScale: findSemanticScale(program, binEncoding.scale),
     resolvedScales: program.resolvedScales
   });
   const colorScale = program.resolvedScales[colorEncoding?.scale];
@@ -101,10 +106,7 @@ function histogramDefinitions(program, layer, dataset, suppliedSegments) {
       semanticIdentity: ["bin", segment.start, segment.end, segment.series ?? colorValue],
       fields: uniqueFields(segment.members),
       channels: {
-        x: segment.start,
-        x2: segment.end,
-        y: segment.stackStart,
-        y2: segment.stackEnd,
+        ...histogramItemChannels(bin, measure, segment),
         ...(colorValue === undefined ? {} : { color: colorValue }),
         ...(strokeValues === undefined ? {} : { stroke: strokeValues[0] })
       },
@@ -156,8 +158,9 @@ export function validateBarStackGrain(layer) {
 function barStackDefinitions(layer, barGrain, definitions) {
   layer = validateBarStackGrain(layer);
   const channels = resolveBarChannels(layer);
+  // A histogram's category is its bin: both ends along the binned position.
   const categoryChannels = barGrain === BAR_GRAINS.histogram
-    ? ["x", "x2"]
+    ? [channels.category, `${channels.category}2`]
     : [channels.category];
   const measure = channels.measure;
   const secondary = `${measure}2`;

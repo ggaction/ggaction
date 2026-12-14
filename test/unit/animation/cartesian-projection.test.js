@@ -88,9 +88,9 @@ test("public Cartesian plans retain meaning through offline restore and interrup
 
 test("histogram native count/stack/group values retain exact bins and slot geometry",()=>{
   const values=[{id:"a",v:1,g:"u"},{id:"b",v:1.5,g:"v"},{id:"c",v:2.5,g:"u"},{id:"d",v:3,g:"v"}];
-  for(const layout of ["group","stack","fill","overlay"]) {
+  for(const orientation of ["vertical","horizontal"]) for(const layout of ["group","stack","fill","overlay"]) {
     const from=chart().createCanvas({width:300,height:200}).createData({id:"d",keyField:"id",values})
-      .createHistogram({id:"m",field:"v",binBoundaries:[0,2,4],color:{field:"g",layout},guides:false});
+      .createHistogram({id:"m",field:"v",binBoundaries:[0,2,4],color:{field:"g",layout},orientation,guides:false});
     const to=from.editCanvas({width:500,height:300}),a=projection(from),b=projection(to);
     a.states.forEach((state,i)=>{if(a.endpoint.identities[i]===undefined)return;assert.equal(state.kind,"histogram",layout);
       assert.equal(sampleCartesianInterpolation(prepareCartesianInterpolation(state,b.states[i]),.5).kind,"cartesian",layout);});

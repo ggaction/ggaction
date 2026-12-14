@@ -17,16 +17,18 @@ export function resolveLegendTarget(program, requested, operation) {
   if (requested !== undefined) {
     const target = validateUserId(requested, "Legend target id");
     if (!targets.includes(target)) {
-      throw new Error(`Unknown legend target "${target}".`);
+      throw annotateError(new Error(`Unknown legend target "${target}".`),
+        { code: "missing-resource", optionPath: "target", resourceId: target, candidates: targets });
     }
     return target;
   }
   if (targets.length === 0) {
     throw annotateError(new Error(`${operation} requires an existing legend: this chart has none.`),
-      { reason: "missing-resource", resource: "legend" });
+      { code: "missing-resource", reason: "missing-resource", resource: "legend" });
   }
   if (targets.length !== 1) {
-    throw new Error(`${operation} requires target when the legend is ambiguous.`);
+    throw annotateError(new Error(`${operation} requires target when the legend is ambiguous.`),
+      { code: "ambiguous-resource", optionPath: "target", candidates: targets });
   }
   return targets[0];
 }

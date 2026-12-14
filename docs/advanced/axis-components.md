@@ -95,7 +95,7 @@ program.editXAxisTicks({ length: 8, color: "black" });
 | --- | --- |
 | `scale` | Create-only scale ID; defaults to channel |
 | `position` | x: `bottom/top`; y: `left/right` |
-| `count` | Positive requested tick density; default `5` except inferred binned x boundaries |
+| `count` | Positive requested tick density; default `5` except inferred binned x or y boundaries |
 | `values` | Exact finite data-space values or timestamps; mutually exclusive with `count` |
 | `length` | Non-negative tick length; default `6` |
 | `color` | Stroke color; default `#64748b` |

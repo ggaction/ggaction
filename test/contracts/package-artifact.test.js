@@ -65,9 +65,12 @@ test("publishes only the bounded public package artifact", async () => {
 
   assert.equal(manifest.name, "ggaction");
   assert.equal(manifest.version, packageVersion);
-  assert.ok(manifest.entryCount <= PACKAGE_LIMITS.entries);
-  assert.ok(manifest.size <= PACKAGE_LIMITS.packedBytes);
-  assert.ok(manifest.unpackedSize <= PACKAGE_LIMITS.unpackedBytes);
+  assert.ok(manifest.entryCount <= PACKAGE_LIMITS.entries,
+    `package entry count ${manifest.entryCount} exceeds ${PACKAGE_LIMITS.entries} (scripts/size-ceilings.js)`);
+  assert.ok(manifest.size <= PACKAGE_LIMITS.packedBytes,
+    `packed size ${manifest.size} exceeds ${PACKAGE_LIMITS.packedBytes} bytes (scripts/size-ceilings.js)`);
+  assert.ok(manifest.unpackedSize <= PACKAGE_LIMITS.unpackedBytes,
+    `unpacked size ${manifest.unpackedSize} exceeds ${PACKAGE_LIMITS.unpackedBytes} bytes (scripts/size-ceilings.js)`);
   assert.ok(paths.every(path =>
     ["CHANGELOG.md", "LICENSE", "THIRD_PARTY_NOTICES", "licenses/geometry-math.json", "README.md", "package.json"].includes(path) ||
     path.startsWith("src/") || path.startsWith("types/") || [

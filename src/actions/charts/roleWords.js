@@ -1,5 +1,5 @@
 import { registerActionArgumentReader } from "../../core/action.js";
-import { annotateError } from "../../core/diagnostics.js";
+import { annotateError, getErrorDetails, unavailableField } from "../../core/diagnostics.js";
 import { isPlainObject } from "../../core/immutable.js";
 import { inferFieldTypeOfValues } from "../../grammar/scales/fields.js";
 import { findDataset } from "../../selectors/datasets.js";
@@ -247,7 +247,10 @@ function show(value) {
 function stated(operation, role, word, given, own, existing) {
   return annotateError(new Error(
     `${operation} states the ${role} twice: ${word} ${show(given)} and ${own} ${show(existing)}. State it once.`
-  ), { code: "invalid-option", reason: "role-conflict", optionPath: word });
+    // The statistic stated twice is the refusal editPlot gives it too.
+  ), role === "summary"
+    ? { code: "invalid-option", reason: "statistic-stated-twice", optionPath: word, use: operation }
+    : { code: "invalid-option", reason: "role-conflict", optionPath: word });
 }
 
 // Two statements of one role agree when every key both state is the same; a
@@ -268,6 +271,26 @@ function rowsOf(program, args, current) {
   const id = args.data ?? current?.data ?? program.context?.currentData ??
     (program.semanticSpec.datasets.length === 1 ? program.semanticSpec.datasets[0].id : undefined);
   return typeof id === "string" ? findDataset(program, id)?.values : undefined;
+}
+
+// A field named by a role word is a column of the data the plot reads; one
+// that is not is refused with the columns there are, whichever word named it.
+const FIELD_ROLE_WORDS = Object.freeze(["category", "value", "x", "y", "theta", "radius", "groupBy", "split"]);
+// A kind's own word keeps its own reading (a wide radar's `category` names the
+// column it makes), so only a word read for the kind is checked here.
+function assertRoleFields({ entry, operation, given, rows, foreign }) {
+  if (!Array.isArray(rows) || rows.length === 0) return;
+  const present = field => rows.some(row => row !== null && typeof row === "object" && Object.hasOwn(row, field));
+  // A word the kind has no role for is refused as such first.
+  for (const word of FIELD_ROLE_WORDS.filter(word => foreign(word) && hasRole(entry, word))) {
+    const value = given[word];
+    const fields = Array.isArray(value) ? value : [typeof value === "string" ? value : isPlainObject(value) ? value.field : undefined];
+    for (const field of fields) {
+      if (typeof field !== "string" || field.length === 0 || present(field)) continue;
+      throw annotateError(unavailableField(`${operation} ${word} field "${field}" is not a column of its data.`, rows, field),
+        { optionPath: word });
+    }
+  }
 }
 
 function spec(value) {
@@ -389,6 +412,7 @@ export function readRoleWords(program, operation, given, { current, skip = [] } 
   for (const word of Object.keys(entry.refuse)) {
     if (Object.hasOwn(given, word) && given[word] !== undefined) throw noSuchRole(operation, entry, word);
   }
+  assertRoleFields(context);
 
   readSeries(context);
   const beside = readSummary(context);
@@ -729,7 +753,17 @@ export function restateRoleWords(program, operation, changes, current = {}) {
   const skip = kind === undefined ? [] : [...SHARED_WORDS.filter(word => !entry.own.includes(word)),
     ...(["positions", "category"].includes(PLOT_KINDS[kind].spelling) ? ["orientation"] : [])]
     .filter(word => hasRole(entry, word));
-  return readRoleWords(program, operation, changes, { current, skip });
+  try {
+    return readRoleWords(program, operation, changes, { current, skip });
+  } catch (error) {
+    // On a plot that exists, the kind with the role is reached by redrawing
+    // the plot as that kind: the call to name is switchMark.
+    const details = getErrorDetails(error);
+    const to = details?.reason === "no-such-role" && details.use !== undefined ? plotKindOfAction(details.use) : undefined;
+    if (to === undefined) throw error;
+    throw annotateError(new Error(`${error.message} Redraw the plot as one: switchMark({ to: "${to}" }).`),
+      { ...details, use: "switchMark" });
+  }
 }
 
 const readCreateArguments = (program, args, operation) =>

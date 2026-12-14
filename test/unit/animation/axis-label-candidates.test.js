@@ -137,3 +137,21 @@ test("public responsive axes use the same current candidate without changing sou
     assert.equal(serializeProgram(p), before);
   }
 });
+
+test("an authored label fallback thins further instead of refusing, and keeps its authored width", () => {
+  const volumes = [493729600, 601904800, 552160000, 477131200, 447610800, 462229600, 594459600, 605892000, 432894000, 594067600, 730007600, 612152800];
+  const rows = volumes.map((volume, index) => ({ volume, index }));
+  const max = Math.max(...volumes), values = volumes.slice(0, 3);
+  const p = chart().createCanvas({ width: 400, height: 400, margin: 80, responsive: { minPlotSize: { width: 40, height: 40 } } })
+    .createData({ values: rows }).createPointMark({ id: "points" })
+    .encodeX({ field: "volume", scale: { domain: [0, max], nice: false } }).encodeY({ field: "index" })
+    .createXAxis({ ticksAndLabels: { values, labels: { fontSize: 10, maxWidth: 30, wrap: "character", responsive: { maxLines: 6 },
+      labelMap: values.map(value => ({ value, label: String(value) })) } } });
+  const find = value => value === null || typeof value !== "object" ? undefined
+    : value.responsiveResult?.indices ? value.responsiveResult : Object.values(value).map(find).find(Boolean);
+  const result = find(p.materializationConfigs);
+  assert.ok(result, "the fallback is recorded");
+  assert.equal(result.maxWidth, 30, "the authored width holds");
+  assert.ok(result.indices.length >= 1 && result.indices.every(index => index % 2 === 0), "every kept label is a multiple of the stride");
+  assert.doesNotThrow(() => serializeProgram(p));
+});

@@ -176,7 +176,7 @@
     {
       "name": "groupBy",
       "required": false,
-      "type": "string | false | undefined"
+      "type": "string | boolean | undefined"
     },
     {
       "name": "line",

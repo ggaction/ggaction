@@ -13,6 +13,7 @@ import { canvasOverflowError } from "../../../layout/canvas.js";
 import { isSourceOwnedText } from "../../../grammar/text.js";
 import { withGuideLayoutValidation } from "../../../materialization/guides/layout.js";
 import { hasAdoptedLayout } from "../../../materialization/guides/adoptedLayout.js";
+import { guideTextFrame } from "../../../materialization/guides/canvas.js";
 import { wrapText } from "../../../layout/text.js";
 import { action } from "../../../core/action.js";
 import { duplicateGuide, guideBinding } from "../singular.js";
@@ -34,6 +35,7 @@ import { defaultAxisPosition, defaultAxisTitleRotation, validateAxisPosition } f
 import { findCanvasGraphic, resolvePlotGraphicPlacement } from
   "../../../materialization/graphicHierarchy.js";
 import {
+  measureTextWidth,
   textBoundsFitCanvas,
   textBoundsIntersect
 } from "../../../core/textMetrics.js";
@@ -52,21 +54,23 @@ function axisLabelBounds(program, channel, axisId = channel) {
   return labels?.items?.map(item => bounds(item.id)) ?? (labels ? [bounds(id)] : []);
 }
 
-// In adopted layout a title longer than the Canvas side it runs along wraps to
-// that side. The semantic title keeps its single line, so a larger Canvas
-// shows it whole again.
+// A layout that sizes its own guides wraps a title longer than the Canvas side
+// it runs along to that side; around an exact plot that side is the plot and
+// the margins its author gave. The semantic title keeps its single line, so a
+// larger Canvas shows it whole again.
 const TITLE_EDGE_CLEARANCE = 16;
 function displayedTitle(program, config, text) {
-  if (!hasAdoptedLayout(program) || text === "" || /[\r\n]/u.test(text)) return text;
-  const canvas = findCanvasGraphic(program)?.properties;
-  if (canvas === undefined) return text;
-  const along = Math.abs(Math.cos(config.rotation)) * canvas.width + Math.abs(Math.sin(config.rotation)) * canvas.height;
-  // Measured text widths are estimates; a wrapped line keeps a small reserve.
+  const frame = guideTextFrame(program);
+  if (frame === undefined || text === "" || /[\r\n]/u.test(text)) return text;
+  const along = Math.abs(Math.cos(config.rotation)) * frame.width + Math.abs(Math.sin(config.rotation)) * frame.height;
+  const style = { fontSize: config.fontSize, fontFamily: config.fontFamily, fontWeight: config.fontWeight };
+  const profile = program.materializationConfigs.textMetrics;
+  // A title that fits stays one line. Measured text widths are estimates, so a
+  // wrapped line keeps a small reserve.
+  if (measureTextWidth(text, style, profile) <= along - TITLE_EDGE_CLEARANCE) return text;
   const room = (along - TITLE_EDGE_CLEARANCE) * 0.88;
   if (!(room > config.fontSize * 4)) return text;
-  return wrapText(text, { maxWidth: room, mode: "word",
-    style: { fontSize: config.fontSize, fontFamily: config.fontFamily, fontWeight: config.fontWeight },
-    profile: program.materializationConfigs.textMetrics }).join("\n");
+  return wrapText(text, { maxWidth: room, mode: "word", style, profile }).join("\n");
 }
 const semanticTitle = (program, axisId) => program.semanticSpec.guides.axis?.[axisId]?.title ?? "";
 
