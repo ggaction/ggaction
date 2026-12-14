@@ -70,6 +70,28 @@ Facet cell과 composition child는 스스로 Canvas를 키우지 않는다. Owne
   lane까지 나오면 회전한 header도 회전하지 않은 header처럼 그 guide 바깥으로 `offset`만큼 물러나고, 저자가 준
   `title.offset`은 물러난 header 바깥 8px보다 작을 때 그만큼 커진다. 저장된 offset은 저자가 준 값 그대로이며,
   guide가 lane에 닿지 않으면 쓰인 거리 그대로다.
+- Parent title은 들어가지 않는다는 이유로 거부하지 않는다(facet·facetGrid·repeat·`hconcat`·`vconcat`과 그 중첩에 같은
+  규칙). `maxWidth`가 없으면 composition이 주는 방에 맞춰 줄바꿈하되 단일 chart와 같은 하한(`MINIMUM_WRAPPED_TITLE_WIDTH`,
+  96px)보다 좁게는 줄바꿈하지 않는다. 저자가 준 `maxWidth`는 지킨다. 그렇게 놓은 title/subtitle ink가 Canvas를 넘으면
+  (figure보다 넓은 `maxWidth`, `alongOffset`, 96px 하한) 넘은 변의 padding을 넘은 만큼(올림)+inset 8만큼 늘려 layout을
+  다시 푼다(`holdCompositionTitle`, 최대 4회, 한 변 16384px까지). 늘어난 몫은 저장하지 않으므로 title이 다시 들어가면
+  (`removeTitle`, `editTitle({ alongOffset: 0 })`) 원래 크기로 돌아가고, 크기는 요청에만 달려 있다. 변 쪽으로 title을
+  Canvas 밖까지 미는 음수 `offset`은 title을 그 변에 둔다(저장 값은 그대로). `layout: "strict"`를 요청한 view가 하나라도
+  있으면(`asksStrictLayout`) 늘리지 않고 typed refusal을 던진다: Canvas 밖 ink는
+  `Composition title places text outside the Canvas.` + `{ reason: "canvas-overflow", canvasOverflow, use: "editCanvas" }`,
+  변을 넘는 음수 offset은 `Composition title offset places text outside the Canvas.` +
+  `{ code: "invalid-value", reason: "canvas-overflow", optionPath: "offset", use: "editTitle", requiresExplicitCanvas: true }`.
+  기본 layout에서 16384px로도 담지 못하면 앞의 message에 `{ use: "editTitle", requiresExplicitCanvas: true }`를 싣는다.
+- 한 번만 그리는 legend(facet의 promoted shared legend와 authored parent legend, concat의 shared color legend)에 저자가 준
+  바깥 `offset`은 최소 거리다. 그 거리에서 legend가 view가 남긴 축·label·header(자기 panel보다 넓어 plot 합집합 밖으로
+  나온 header 포함)에 닿으면 닿는 것의 바깥 끝에서 `offset`만큼 떨어진 자리로 물러난다(`clearLegendOffset`,
+  `src/layout/compositionLegend.js`; inferred offset과 같은 거리 규칙). 저장된 offset은 저자가 준 값 그대로다. Strict
+  view가 있으면 물러나지 않고 기존 message에 `{ code: "invalid-value", reason: "guide-collision", optionPath: "offset",
+  actual, limit, use: "editCanvas" }`를 실어 거부한다(`legendCollision`; `limit`은 닿지 않는 offset).
+- Plot 안(`"top-right"` 등 corner, block anchor)에 둔 facet parent legend가 cell plot에 들어가지 않으면
+  `facet`/`facetGrid`/`repeat` 생성은 unit을 거부가 말한 `plotShortfall`만큼 키워 다시 합성한다(`composeWithPlotRoom`,
+  최대 4회; strict unit은 제외). 생성 뒤의 편집에서는 아직 방을 내지 않고 typed refusal
+  (`reason: "guide-space"` 또는 `"guide-collision"`)로 남는다.
 - 유지하는 거부: `topLane: "shared"`의 title/header/plot 충돌, 줄바꿈하고 물러난 뒤에도 들어가지 않는 role header
   (`Facet role headers require sufficient non-overlapping reserved space.`), 방을 낸 뒤에도 남는 plot-spacing
   guide 충돌(`Plot spacing gap is too small for the retained facet guides or headers.`), header가 합성 Canvas의
@@ -213,8 +235,12 @@ Evidence: `test/unit/layout/facet-top-lane.test.js`, `test/unit/actions/composit
   (정렬 기준인 plot 영역의 변·중심에서 Canvas 끝까지, inset 8) 줄바꿈하고 layout을 그 높이로 다시 푼다. 폭에 들어가는
   title은 한 줄 그대로이며 `maxWidth`가 있으면 그 값을 따른다(`compositionTitleRoom`,
   `src/materialization/compositionTitle.js`). facet·facetGrid·repeat와 `hconcat`·`vconcat`에 같은 규칙이 적용된다
-  (`facetLayoutAround`, `prepareCompositionSnapshots`). 폭을 넘는 `maxWidth`를 준 title은 기존 오류로 거부한다.
-  Evidence: `test/unit/actions/composition/facet-space.test.js`, `test/unit/actions/composition/concat-title-wrap.test.js`.
+  (`facetLayoutAround`, `prepareCompositionSnapshots`). 폭을 넘는 `maxWidth`를 준 title은 거부하지 않고 Canvas가 그
+  변으로 자란다("Room inside facets and compositions"의 parent title 규칙, `holdCompositionTitle`).
+  Evidence: `test/unit/actions/composition/facet-space.test.js`, `test/unit/actions/composition/concat-title-wrap.test.js`,
+  `test/unit/actions/composition/composed-title-fit.test.js`,
+  `test/unit/actions/composition/facet-title-fit-few-columns.test.js`,
+  `test/unit/actions/composition/facet-title-fit-many-columns.test.js`.
 - Facet 위의 legend 요청: parent legend가 없는 facet(`guides.legend: false`)에서는 각 panel이 unit의 legend를 그린다.
   이때 `editLegend`·focused legend editor·`editLegendBlock`·`removeLegend`는 그 legend에 대한 요청이므로
   `editFacetSource({ action })`와 같이 unit을 고치고 facet을 다시 구성한다. Parent legend가 있으면(`"shared"` 또는
@@ -271,7 +297,10 @@ Evidence: `test/unit/layout/facet-top-lane.test.js`, `test/unit/actions/composit
   configured `"left" | "right" | "top" | "bottom"` edge and the horizontal alignment of top/bottom legends. The
   promoted outside legend uses its existing recipe offset from the translated child-plot union, rather than adding
   another lane beyond the explicit child Canvas margins. Omitted offsets clear the actual retained axis/header
-  lane; an explicit offset that collides with retained text rejects atomically. Explicit child Canvas dimensions
+  lane; an explicit offset is the least distance: where it would put the legend on retained text the legend is
+  placed that offset beyond the text, and only a strict unit rejects the collision atomically
+  (`reason: "guide-collision"`, `optionPath: "offset"`, `limit`, `use: "editCanvas"`; evidence:
+  `test/unit/actions/composition/parent-legend-clearance.test.js`). Explicit child Canvas dimensions
   and margins remain unchanged. The inferred parent Canvas contains both the child snapshots and the occupied
   legend bounds, translating the complete child layout when a left/top guide needs additional space. Shared side legends align their complete occupied top (including border strokes) to the translated child-plot union top; parent titles and headers do not set this anchor. This also applies to inferred categorical shared legends and layout/guide-policy replay. An inferred legacy
   categorical legend defaults to `"right"`; the legacy shared-string policy has no separate position input.
@@ -285,8 +314,10 @@ Evidence: `test/unit/layout/facet-top-lane.test.js`, `test/unit/actions/composit
 - Canonical title order is `.facet(...).createTitle(...)`. A valid title authored before `facet` is promoted once to the parent.
 - Parent title alignment uses the translated child-plot union. The existing signed `alongOffset` shifts every
   painted title/subtitle line horizontally from that anchor on creation, editing, title promotion, and layout/scale/guide replay.
-  Painted text outside the composed Canvas is rejected atomically; no title is clipped or hidden. Valid omitted-offset
-  output is unchanged. Evidence: `test/unit/actions/composition/facet-title-along-offset.test.js`.
+  Painted text that would leave the composed Canvas makes the Canvas grow on that side (strict units reject it
+  atomically with `reason: "canvas-overflow"`); no title is clipped or hidden. Valid omitted-offset
+  output is unchanged. Evidence: `test/unit/actions/composition/facet-title-along-offset.test.js`,
+  `test/unit/actions/composition/composed-title-fit.test.js`.
   Legacy facet headers remain one item per cell and
   align to each translated child plot. Explicit row/column role headers align to the occupied translated plot union
   for their row or column; neither long-axis anchor uses the child Canvas, axis-reserved margin, facet padding, or
@@ -315,8 +346,16 @@ Evidence: `test/unit/layout/facet-top-lane.test.js`, `test/unit/actions/composit
   base/children, four-edge shared-legend placement and layout-edit preservation, incompatible guide, invalid
   channel, dependency, and ambiguous-source rejection; Polar theta/radius and Parallel dimension domains, local Pie
   denominators, local frames/axes, attached-label replay, transform-produced empty cells, and non-Cartesian outer-axis
-  rejection; content-spaced view headers on the whole-pixel packed edge of every side.
-- Evidence: `test/unit/actions/composition/facet-view-header-edges.test.js`,
+  rejection; content-spaced view headers on the whole-pixel packed edge of every side; a parent title held inside
+  the Canvas at every position/alignment with `maxWidth`, `offset` and `alongOffset` (1/2/3/4 columns × shared/independent
+  scales × each/outer axes × legend on/off), edit-order independence of the settled size, explicit legend offsets as
+  least distances on all four edges, in-plot parent legend room at creation, and the strict typed refusals
+  (`canvas-overflow`, `guide-collision`) with their `use` calls.
+- Evidence: `test/unit/actions/composition/composed-title-fit.test.js`,
+  `test/unit/actions/composition/facet-title-fit-few-columns.test.js`,
+  `test/unit/actions/composition/facet-title-fit-many-columns.test.js`,
+  `test/unit/actions/composition/parent-legend-clearance.test.js`,
+  `test/unit/actions/composition/facet-view-header-edges.test.js`,
   `test/unit/grammar/facets.test.js`, `test/unit/grammar/facet-dependencies.test.js`,
   `test/unit/grammar/facet-scales.test.js`, `test/unit/actions/composition/facet-derivation.test.js`,
   `test/unit/actions/composition/facet.test.js`, `test/unit/actions/composition/facet-derived-families.test.js`,
@@ -922,7 +961,7 @@ two-source revision, atomic failure, Browser Canvas/SVG and codec replay.
   Explicit child paths retain per-view title behavior. Four-edge title/subtitle lanes
   align to the translated plot union and rematerialize after layout and child edits.
 - A shared color scale collects compatible guide snapshots into one shared legend at the representative block's authored position and alignment. The same resolved frame reserves the Canvas lane, shifts child placements for top/left anchors, and preserves in-plot anchors. Explicit legend presentation is retained when adding a same-color neighbour, including left/top insertion.
-  Outside offsets are measured from the translated plot union, not child Canvas edges or a removed legend's old lane. Inferred offsets clear retained concrete content on the same edge; explicit offsets remain exact and reject occupied-content collisions. Free `at` coordinates remain plot-relative. Existing child margins are reused, and the parent Canvas grows only when the resolved legend requires more room. Child Canvas dimensions and plot sizes are preserved. Evidence: `test/unit/actions/composition/shared-legend-spacing.test.js`.
+  Outside offsets are measured from the translated plot union, not child Canvas edges or a removed legend's old lane. Inferred offsets clear retained concrete content on the same edge; an explicit offset is the least distance and the legend is placed that offset beyond retained content it would occupy, while compositions of strict views reject the collision (`reason: "guide-collision"`, `optionPath: "offset"`, `limit`, `use: "editCanvas"`). Free `at` coordinates remain plot-relative. Existing child margins are reused, and the parent Canvas grows only when the resolved legend requires more room. Child Canvas dimensions and plot sizes are preserved. Evidence: `test/unit/actions/composition/shared-legend-spacing.test.js`.
   A same-field categorical block that explains color plus shape/stroke/etc. also covers
   color-only blocks when its category mappings agree. Prefer the most informative block,
   then the first visible child for equal coverage. Conflicting extra mappings remain separate;

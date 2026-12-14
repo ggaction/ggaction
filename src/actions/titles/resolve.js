@@ -16,6 +16,7 @@ import { resolveGraphicBounds } from "../../layout/canvas.js";
 import { guideTextFrame } from "../../materialization/guides/canvas.js";
 import { canAdoptMeasuredLayout } from "../../materialization/guides/adoptedLayout.js";
 import {
+  MINIMUM_WRAPPED_TITLE_WIDTH,
   alignedTextAnchor,
   alignedTitleAnchor,
   buildTitleReadingBlock,
@@ -59,7 +60,6 @@ const DEFAULTS = TITLE_DEFAULTS;
 const TITLE_EDGE_CLEARANCE = 8;
 // Measured text widths are estimates; a wrapped line keeps a small reserve.
 const WRAP_RESERVE = 0.88;
-const MINIMUM_WRAPPED_TITLE_WIDTH = 96;
 
 export function validateTitleString(value, label, multiline = false) {
   validateNonEmptyString(value, label);

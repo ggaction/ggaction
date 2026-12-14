@@ -2,8 +2,9 @@ import { resolveConcreteGraphicBounds, resolveGraphicParentOffset } from "../gra
 import { layoutCompositionLegends } from "../layout/compositionLegend.js";
 import { compositionLegends } from "./compositionLegends.js";
 import { translateGraphic } from "./graphicTranslation.js";
-import { compositionTitleLayout, compositionTitleRoom, materializeCompositionTitle, sameTitleLines } from "./compositionTitle.js";
+import { compositionTitleLayout, compositionTitleRoom, holdCompositionTitle, materializeCompositionTitle, sameTitleLines } from "./compositionTitle.js";
 import { resolveGraphicBounds, wholePixels } from "../layout/canvas.js";
+import { asksStrictLayout } from "./guides/adoptedLayout.js";
 import { resolveSharedCompositionChildren } from "./compositionScales.js";
 import { resolvePlacedPlotBounds } from "../layout/composition.js";
 import { cloneAndFreeze, freezeOwned } from "../core/immutable.js";
@@ -134,6 +135,7 @@ export function prepareCompositionSnapshots(program) {
   const around = title => {
     const padding = { top: 0, bottom: 0, left: 0, right: 0, ...spec.padding };
     if (title.config) padding[title.config.position] += title.reservation + 8;
+    for (const [side, extra] of Object.entries(title.room ?? {})) padding[side] += extra;
     const baseLayout = resolveCompositionLayout({ direction: spec.direction,
       children: spec.children.map(id => ({ ...compositionChildDescriptor(id, children[id]),
         ...(spec.align === "plot" ? { plot: compositionPlotBounds(children[id]) } : {}) })),
@@ -143,7 +145,8 @@ export function prepareCompositionSnapshots(program) {
     // this data-region measurement; start/center/end layout uses child Canvases.
     const plot = legends.length ? placedPlot(baseLayout) : undefined;
     const retained = legends.length ? retainedCompositionBounds(program, children, baseLayout, legends) : [];
-    const { layout: measured, frames: legendFrames } = layoutCompositionLegends(baseLayout, plot, legends, title, retained);
+    const { layout: measured, frames: legendFrames } = layoutCompositionLegends(baseLayout, plot, legends, title, retained,
+      { exact: asksStrictLayout(program) });
     const layout = { ...measured, width: wholePixels(measured.width), height: wholePixels(measured.height) };
     const dx = layout.children[0].x - baseLayout.children[0].x, dy = layout.children[0].y - baseLayout.children[0].y;
     const retainedBounds = retained.map(b => ({ left: b.left + dx, right: b.right + dx, top: b.top + dy, bottom: b.bottom + dy }));
@@ -155,9 +158,12 @@ export function prepareCompositionSnapshots(program) {
   let placed = around(compositionTitleLayout(program));
   if (placed.title.config !== undefined && program.titleConfig.maxWidth === undefined) {
     const wrapped = compositionTitleLayout(program,
-      compositionTitleRoom(placed.layout, placedPlot(placed.layout), placed.title.config));
+      compositionTitleRoom(program, placed.layout, placedPlot(placed.layout), placed.title.config));
     if (!sameTitleLines(placed.title, wrapped)) placed = around(wrapped);
   }
+  // A title that still reaches past the row or column (a width its author
+  // gave, an alongOffset) is held by the composed Canvas.
+  placed = holdCompositionTitle(program, placed, around, current => placedPlot(current.layout));
   const { title, layout, legendFrames, retainedBounds } = placed;
   const result = { children, layout, title, legends, legendFrames, retainedBounds, titleConfig: program.titleConfig, semanticTitle: program.semanticSpec.title };
   if (!bySpec) { bySpec = new WeakMap(); snapshotCache.set(program.children, bySpec); }

@@ -77,7 +77,7 @@ test("inferred offsets clear actual retained axes and headers and replay after l
   }
 });
 
-test("grouped shared blocks retain plot anchoring and explicit collisions reject atomically", () => {
+test("grouped shared blocks retain plot anchoring and an explicit offset is the least distance", () => {
   const unit = source().encodeSize({ field: "value" })
     .createLegend({ channels: ["color", "size"], position: "right", blockLayout: "column", offset: 17 });
   const p = unit.facet({ field: "panel", guides: { legend: "shared" } });
@@ -85,9 +85,14 @@ test("grouped shared blocks retain plot anchoring and explicit collisions reject
   assert.equal(legend.left - plot.x - plot.width, 17);
   assert.equal(legend.top, plot.y);
   assertContained(p);
+  // An offset that would put the legend on a header moves it out past the header instead.
   const colliding = source().createLegend({ position: "top", offset: 0 });
   const before = serializeProgram(colliding);
-  assert.throws(() => colliding.facet({ field: "panel", columns: 1, spacing: "plot", gap: 40, guides: { legend: "shared" } }), /overlaps retained/);
+  const cleared = colliding.facet({ field: "panel", columns: 1, spacing: "plot", gap: 40, guides: { legend: "shared" } });
+  assertContained(cleared);
+  const header = resolveConcreteGraphicBounds(cleared.graphicSpec, "facet-headers", cleared.materializationConfigs.textMetrics);
+  assert.ok(geometry(cleared).legend.bottom <= header.top + 1e-6, "the legend stands clear of the header");
+  assert.ok(geometry(cleared).plot.y - geometry(cleared).legend.bottom > 0, "and farther from the plots than the offset written");
   assert.equal(serializeProgram(colliding), before);
 });
 

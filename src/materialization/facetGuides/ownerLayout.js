@@ -2,6 +2,9 @@ import { localLegendPlacement, retainsLegendSlot } from "../../grammar/legendGro
 import { PLOT_LEGEND_POSITIONS } from "../../core/vocabulary.js";
 import { resolveLegendGroupPlacement } from "../../layout/legendGroup.js";
 import { textBoundsIntersect } from "../../core/textMetrics.js";
+import { clearLegendOffset, legendCollision } from "../../layout/compositionLegend.js";
+import { annotateError } from "../../core/diagnostics.js";
+import { asksStrictLayout } from "../guides/adoptedLayout.js";
 
 const shift = (bounds, x, y) => ({ left: bounds.left + x, right: bounds.right + x,
   top: bounds.top + y, bottom: bounds.bottom + y });
@@ -13,6 +16,16 @@ function nativeGroup(blocks) {
   const placement = { position: config.position ?? "right", align: config.align ?? "center",
     offset: Math.max(...blocks.map(block => block.config.offset ?? 0)) };
   return { placement, blockLayout: "wrap", inferredOffset: blocks.every(block => block.config.inferredOffset === true) };
+}
+
+// How far a legend drawn inside the plots reaches into the axes and headers
+// between them: plots larger by that much, along the direction in which it is
+// least, leave the legend short of them.
+function reachInto(bounds, guides) {
+  const met = guides.filter(bound => textBoundsIntersect(bounds, bound));
+  const width = Math.max(...met.map(bound => Math.min(bounds.right, bound.right) - Math.max(bounds.left, bound.left)));
+  const height = Math.max(...met.map(bound => Math.min(bounds.bottom, bound.bottom) - Math.max(bounds.top, bound.top)));
+  return height <= width ? { width: 0, height } : { width, height: 0 };
 }
 
 export function resolveAuthoredFacetLegendLayout(program, { layout, plot, title, prepared, guides }) {
@@ -32,35 +45,48 @@ export function resolveAuthoredFacetLegendLayout(program, { layout, plot, title,
     }
   }
   const placements = [];
+  const hidden = program.context.compositionCollectedLegends ?? [];
   for (const { blocks, group, inherited } of partitions) {
     const position = group.placement.position;
     const inside = group.placement.at !== undefined || PLOT_LEGEND_POSITIONS.includes(position);
-    let effective = group;
-    if (!inside && group.inferredOffset === true) {
-      const base = group.placement.offset;
-      const distances = guides.map(bound => position === "right" ? bound.right - plot.x - plot.width
-        : position === "left" ? plot.x - bound.left : position === "top" ? plot.y - bound.top
-        : bound.bottom - plot.y - plot.height);
-      effective = { ...group, placement: { ...group.placement, offset: Math.max(base, ...distances.map(value => value + base)) } };
-    }
-    const plans = resolveLegendGroupPlacement({ blocks: blocks.map(block => ({ id: block.kind, bounds: block.bounds })),
-      group: effective, plot, canvas: layout, deferCanvasFit: true });
-    for (const plan of plans) {
+    const planned = effective => resolveLegendGroupPlacement({ blocks: blocks.map(block => ({ id: block.kind, bounds: block.bounds })),
+      group: effective, plot, canvas: layout, deferCanvasFit: true }).flatMap(plan => {
       const block = blocks.find(block => block.kind === plan.id);
       // Keep a fine-positioned block in packing only; its local partition below
       // paints it once at its explicit anchor.
-      if (localLegendPlacement(block.config) !== undefined && inherited && retainsLegendSlot(block.config, group.placement.position)) continue;
-      const bounds = shift(block.bounds, plan.dx, plan.dy);
+      return localLegendPlacement(block.config) !== undefined && inherited && retainsLegendSlot(block.config, group.placement.position)
+        ? [] : [{ block, plan, bounds: shift(block.bounds, plan.dx, plan.dy) }];
+    });
+    const at = offset => ({ ...group, placement: { ...group.placement, offset } });
+    let effective = group;
+    if (!inside) {
+      const base = group.placement.offset ?? 0;
+      const distances = guides.map(bound => position === "right" ? bound.right - plot.x - plot.width
+        : position === "left" ? plot.x - bound.left : position === "top" ? plot.y - bound.top
+        : bound.bottom - plot.y - plot.height);
+      if (group.inferredOffset === true) {
+        effective = at(Math.max(base, ...distances.map(value => value + base)));
+      } else {
+        // An offset the author gave is the least distance (see `clearLegendOffset`).
+        const clear = clearLegendOffset(base, distances, guides, distance => planned(at(distance))
+          .filter(item => !hidden.includes(item.block.kind)).map(item => item.bounds));
+        if (clear > base) {
+          if (asksStrictLayout(program)) throw legendCollision("Facet parent legend overlaps retained axes or headers.", base, clear);
+          effective = at(clear);
+        }
+      }
+    }
+    for (const { block, plan, bounds } of planned(effective)) {
       if (inside && (bounds.left < plot.x || bounds.right > plot.x + plot.width ||
           bounds.top < plot.y || bounds.bottom > plot.y + plot.height)) {
-        throw new Error("Facet parent legend does not fit the final plot union.");
+        throw annotateError(new Error("Facet parent legend does not fit the final plot union."), { reason: "guide-space" });
       }
-      const hidden = program.context.compositionCollectedLegends ?? [];
       if (!hidden.includes(block.kind) && guides.some(bound => textBoundsIntersect(bounds, bound))) {
-        throw new Error("Facet parent legend overlaps retained axes or headers.");
+        throw annotateError(new Error("Facet parent legend overlaps retained axes or headers."),
+          { reason: "guide-collision", ...(inside ? { plotShortfall: reachInto(bounds, guides) } : {}) });
       }
       if (!hidden.includes(block.kind) && placements.some(other => !hidden.includes(other.kind) && textBoundsIntersect(bounds, other.bounds))) {
-        throw new Error("Facet parent legend blocks overlap.");
+        throw annotateError(new Error("Facet parent legend blocks overlap."), { reason: "guide-collision" });
       }
       placements.push({ kind: block.kind, dx: plan.dx, dy: plan.dy, bounds, inside });
     }

@@ -356,11 +356,19 @@ function* authoredMarginTransactionStages(program, apply, { validateCandidate } 
 
 // A request refused for space outside any layout transaction (a mark that
 // needs a larger plot than the Canvas leaves it) is run again inside one, so
-// the Canvas makes the room the same way it does for a guide.
+// the Canvas makes the room the same way it does for a guide. The transaction
+// measures one chart. A request it cannot measure (one that composes the chart
+// into views, whose plots are not the plot being measured) ends in something
+// that is not a refusal at all, and then the refusal the request gave stands.
 function replayInLayoutTransaction(program, error, replay) {
   const exactPlot = program.materializationConfigs.canvas?.plot !== undefined && ownsCanvasLayout(program) && !isNestedRequest();
   if (!isUnsettledGuideSpaceError(error) || !(canAdoptMeasuredLayout(program) || hasAdoptedLayout(program) || exactPlot)) return undefined;
-  return withGuideLayoutTransaction(program, replay);
+  try {
+    return withGuideLayoutTransaction(program, replay);
+  } catch (retried) {
+    if (getErrorDetails(retried)?.reason === undefined) return undefined;
+    throw retried;
+  }
 }
 registerRequestRecovery(replayInLayoutTransaction);
 

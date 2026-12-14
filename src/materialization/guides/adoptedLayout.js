@@ -23,6 +23,12 @@ export function canAdoptMeasuredLayout(program) {
     program.graphicSpec.objects.canvas?.type === "canvas";
 }
 
+/** Whether a chart, or any chart a composition is built from, asked for exact layout. */
+export function asksStrictLayout(program) {
+  return program.compositionSpec === undefined ? program.materializationConfigs.canvas?.layout === "strict"
+    : program.compositionSpec.children.some(id => asksStrictLayout(program.children[id]));
+}
+
 // The adopted plot keeps the usual minimum, or half of a Canvas too small for it.
 export function adoptedResponsivePolicy({ width, height }) {
   return normalizeResponsiveCanvas({ minPlotSize: {

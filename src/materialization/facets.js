@@ -1,5 +1,6 @@
 import { compositionTitleLayout as titleLayout, compositionTitleRoom as titleRoom, materializeCompositionTitle as materializeTitle,
-  sameTitleLines } from "./compositionTitle.js";
+  holdCompositionTitle as holdTitle, sameTitleLines } from "./compositionTitle.js";
+import { asksStrictLayout } from "./guides/adoptedLayout.js";
 import { restoreLegendItemsOffset, applyLegendItemsOffset } from "./legendItemsOffset.js";
 import { walkGraphicTreeEvents } from "../grammar/schemas/graphicTree.js";
 import { measureFacetContentChildren } from "./facetContentBounds.js";
@@ -97,10 +98,12 @@ export function resolveFacetProgramLayout(program, preparedLegend) {
   }
   preparedLegend ??= prepareSharedFacetLegend(program);
   // The children set the width; a title wider than that wraps to it and the
-  // layout is resolved again around the taller title.
-  const draft = facetLayoutAround(program, preparedLegend, titleLayout(program));
-  const fitted = titleLayout(program, titleRoom(draft.layout, draft.plot, draft.title.config));
-  return sameTitleLines(fitted, draft.title) ? draft : facetLayoutAround(program, preparedLegend, fitted);
+  // layout is resolved again around the taller title. One that still reaches
+  // past the facet (a width its author gave, an alongOffset) is held by it.
+  const around = title => facetLayoutAround(program, preparedLegend, title);
+  const draft = around(titleLayout(program));
+  const fitted = titleLayout(program, titleRoom(program, draft.layout, draft.plot, draft.title.config));
+  return holdTitle(program, sameTitleLines(fitted, draft.title) ? draft : around(fitted), around);
 }
 
 const NO_CLEARANCE = Object.freeze({ top: 0, right: 0, bottom: 0, left: 0 });
@@ -110,8 +113,7 @@ const NO_CLEARANCE = Object.freeze({ top: 0, right: 0, bottom: 0, left: 0 });
 // for them: the rows for a header a unit's margin cannot hold, and plot-spaced
 // plots for the guides they keep.
 function facetLayoutAround(program, preparedLegend, title) {
-  const exact = program.compositionSpec.children
-    .some(id => program.children[id].materializationConfigs.canvas?.layout === "strict");
+  const exact = asksStrictLayout(program);
   const written = facetLayoutWith(program, preparedLegend, title, exact ? undefined : false);
   return exact || facetGuidesFit(program, written) ? written
     : facetLayoutWith(program, preparedLegend, title, true);
@@ -154,6 +156,7 @@ function facetLayoutWith(program, preparedLegend, title, room) {
   if (title.config && title.config.position !== "top") {
     padding[title.config.position] += title.reservation;
   }
+  for (const [side, extra] of Object.entries(title.room ?? {})) padding[side] += extra;
   const layoutOptions = {
     children: spec.children.map((id, index) => ({
       ...compositionChildDescriptor(id, program.children[id]),

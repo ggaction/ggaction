@@ -53,9 +53,13 @@ for (const [name, concat] of [["hconcat", hconcat], ["vconcat", vconcat]]) {
     assert.deepEqual(lines(titled), ["Sales"]);
   });
 
-  test(`a width the author gave a ${name} title is kept, and refused when it cannot be drawn`, () => {
+  test(`a width the author gave a ${name} title is kept, and the Canvas grows to hold one wider than the charts`, () => {
     const narrow = pair(concat).createTitle({ text: LONG, maxWidth: 120 });
     assert.ok(lines(narrow).length > lines(pair(concat).createTitle({ text: LONG })).length);
-    assert.throws(() => pair(concat).createTitle({ text: LONG, maxWidth: 100000 }), /outside the Canvas/);
+    const base = pair(concat), wide = base.createTitle({ text: LONG, maxWidth: 100000 });
+    assert.deepEqual(lines(wide), [LONG], "the title keeps the one line its author asked for");
+    assert.ok(inside(wide, "chartTitle"));
+    assert.ok(canvas(wide).width > canvas(base).width, "the Canvas grows on the side the title passes");
+    assert.deepEqual(wide.removeTitle().graphicSpec, base.graphicSpec, "and returns when the title is gone");
   });
 }
