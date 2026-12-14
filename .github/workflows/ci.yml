@@ -77,6 +77,8 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Run unit, acceptance, and documentation tests
         run: node scripts/run-check.js test -- npm test
+      - name: Run the offline deep generated scenarios
+        run: node scripts/run-generated-scenarios.js --mode=deep --no-tidytuesday --concurrency=2
       - name: Test browser examples and the packed browser entry
         run: node scripts/run-check.js test-browser -- npm run test:browser
       - name: Install PDF pixel-test decoder
