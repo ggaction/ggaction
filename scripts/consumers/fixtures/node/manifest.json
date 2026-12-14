@@ -44,15 +44,15 @@
       },
       {
         "id": "composition/compact-facet",
-        "statements": 13
+        "statements": 15
       },
       {
         "id": "composition/plot-anchored-facet",
-        "statements": 8
+        "statements": 17
       },
       {
         "id": "composition/package-polar-rows",
-        "statements": 15
+        "statements": 23
       },
       {
         "id": "composition/package-parallel-unit",
