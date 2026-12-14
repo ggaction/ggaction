@@ -225,11 +225,11 @@ test("derives a bounded public option inventory without runtime prototype paths"
   const markSwitch = inventory.optionPaths.filter(option => option.action === "switchCategoryMark" && option.topLevel);
   assert.deepEqual(markSwitch.map(option => option.path).sort(), ["fill", "radius", "target", "to"]);
   assert.deepEqual(markSwitch.find(option => option.path === "to").values, ["string:bar", "string:point"]);
-  assert.equal(inventory.counts.topLevelOptionPaths, 3839);
-  assert.equal(inventory.counts.nestedOptionPaths, 34949);
-  assert.equal(inventory.counts.optionPaths, 38788);
-  assert.equal(inventory.counts.requiredOptionPaths, 25886);
-  assert.equal(inventory.counts.excludedOptionPaths, 12902);
+  assert.equal(inventory.counts.topLevelOptionPaths, 3860);
+  assert.equal(inventory.counts.nestedOptionPaths, 36547);
+  assert.equal(inventory.counts.optionPaths, 40407);
+  assert.equal(inventory.counts.requiredOptionPaths, 26898);
+  assert.equal(inventory.counts.excludedOptionPaths, 13509);
   for (const action of ["navigateProjection", "createGeoAnnotation", "editGeoAnnotation", "createTablePlot", "editTablePlot", "createTrailPlot", "editTrailPlot", "createWaterfallPlot", "editWaterfallPlot", "createGeoLODData", "editGeoLODData", "createOHLCPlot", "editOHLCPlot", "createPyramidPlot", "editPyramidPlot", "createGeoJoinData", "editGeoJoinData", "createGeoRouteData", "editGeoRouteData", "createGeometryData", "editGeometryData", "createProjection", "editProjection", "createGeoShapeMark", "editGeoShapeMark", "createGeoPointMark", "editGeoPointMark", "createGeoLineMark", "editGeoLineMark", "createGraticule", "editGraticule"]) {
     assert.ok(inventory.publicActions.some(value => value.name === action), action);
   }
@@ -266,12 +266,12 @@ test("derives a bounded public option inventory without runtime prototype paths"
       "option-path:createTitle.subtitleLineHeight",
       "option-path:editTitle.subtitleLineHeight"
     ]);
-  assert.equal(inventory.counts.topLevelCategoricalPaths, 1382);
+  assert.equal(inventory.counts.topLevelCategoricalPaths, 1390);
   // A regression grouping also takes `true` for the points' series (createRegression, editRegression,
   // createRegressionPlot): literal values 4677 -> 4680, path literal requirements 17894 -> 17899.
-  assert.equal(inventory.counts.topLevelLiteralValues, 4996);
+  assert.equal(inventory.counts.topLevelLiteralValues, 5004);
   assert.equal(inventory.counts.literalFamilies, 297);
-  assert.equal(inventory.counts.pathLiteralRequirements, 18390);
+  assert.equal(inventory.counts.pathLiteralRequirements, 19063);
   // The prepared route update handle names any public action since ccfac9c8f, so
   // its unassigned action family lists every discovered action (35 -> 378 values).
   assert.equal(inventory.counts.familyLiteralRequirements, 986);
