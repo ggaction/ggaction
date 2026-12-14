@@ -515,11 +515,14 @@ test("derives a bounded public option inventory without runtime prototype paths"
     "option-path:createBoxPlot.guides.axes.theta",
     "option-path:createBoxPlot.guides.grid.theta",
     "option-path:createGradientPlot.guides.legend.align",
-    "option-path:createHeatmap.color.aggregate",
     "option-path:createHeatmap.color.layout"
   ]) {
     assert.equal(optionById.has(id), false, id);
   }
+  // A heatmap's color is its summarized value role: { field, aggregate } is
+  // the one role word every summarizing create action reads.
+  assert.equal(optionById.has("option-path:createHeatmap.color.aggregate"), true,
+    "heatmap color summarizes its value role");
   assert.equal(optionById.has("option-path:createLinePlot.x.aggregate"), true,
     "numeric line positions preserve explicit aggregation");
   assert.equal(inventory.optionPaths.some(option =>
@@ -549,7 +552,7 @@ test("derives a bounded public option inventory without runtime prototype paths"
       ...counts,
       [value.reason]: (counts[value.reason] ?? 0) + 1
     }), {}),
-    { "redacted-array": 12298 }
+    { "redacted-array": 12333 }
   );
   for (const id of ["createCanvas.responsive.minPlotSize.width", "editCanvas.responsive.minPlotSize.height",
     "createXAxisLabels.responsive.maxLines", "editYAxisLabels.responsive.skipStride"]) {
@@ -583,8 +586,8 @@ test("derives a bounded public option inventory without runtime prototype paths"
     option.required &&
     /(?:^|\.)(?:xScale|yScale|valueScale|densityScale|scale)\.type$/u.test(option.path)
   );
-  assert.equal(scaleTypePaths.length, 234);
-  assert.equal(scaleTypePaths.reduce((sum, option) => sum + option.values.length, 0), 1143);
+  assert.equal(scaleTypePaths.length, 247);
+  assert.equal(scaleTypePaths.reduce((sum, option) => sum + option.values.length, 0), 1184);
   assert.equal(inventory.excludedOptionPaths.every(option =>
     optionById.get(option.replacement)?.required === true
   ), true);
@@ -678,7 +681,7 @@ test("derives a bounded public option inventory without runtime prototype paths"
     "option-path:createDerivedData.transform[].type"), false);
   // The category switch adds one action, 29 paths, 15 path literals and one family literal.
   // A regression grouping's `true` adds five path literals.
-  assert.equal(ledger.requirements.length, 45475);
+  assert.equal(ledger.requirements.length, 46651);
   assert.deepEqual(ledger.requirements.filter(requirement =>
     /^(?:option-path:)(?:createTitle|editTitle)\.subtitleLineHeight$/u.test(requirement.id)
   ).map(requirement => requirement.id).sort(), [
