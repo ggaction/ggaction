@@ -88,7 +88,7 @@
       "required": [
         "status",
         "contractId",
-        "sourceCommit",
+        "sourceRef",
         "baseline",
         "manifest"
       ],
@@ -103,11 +103,9 @@
           "type": "string",
           "pattern": "^sha256:[a-f0-9]{64}$"
         },
-        "sourceCommit": {
-          "type": [
-            "string",
-            "null"
-          ]
+        "sourceRef": {
+          "type": "string",
+          "minLength": 1
         },
         "baseline": {
           "type": "object",
