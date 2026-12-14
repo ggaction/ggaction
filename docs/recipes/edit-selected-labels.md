@@ -64,3 +64,5 @@ Selectors operate on final items after aggregation and filtering. Placement foll
 
 [Authoring conventions](../concepts/authoring-conventions.md) · [Data policies](../api/data/policies.md) ·
 [Complete action reference](../reference/actions.md)
+
+**Change this chart:** append one call per request. [Editing a Chart](../editing-charts.md) lists the call for each change.

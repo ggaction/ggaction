@@ -17,3 +17,15 @@ test("the append-only editing route has one wording on the hub and the LLM entry
     assert.ok(page.indexOf(route) < page.length / 4, `${file} states the route early`);
   }
 });
+
+test("every tutorial and recipe links the editing hub", async () => {
+  const { readdir } = await import("node:fs/promises");
+  const missing = [];
+  for (const folder of ["docs/tutorials", "docs/recipes"]) {
+    for (const name of await readdir(new URL(`../../${folder}`, import.meta.url))) {
+      if (!name.endsWith(".md") || name === "index.md") continue;
+      if (!(await read(`${folder}/${name}`)).includes("editing-charts.md")) missing.push(`${folder}/${name}`);
+    }
+  }
+  assert.deepEqual(missing, [], "pages that change a chart must point to docs/editing-charts.md");
+});

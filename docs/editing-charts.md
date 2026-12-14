@@ -67,7 +67,7 @@ violin, ECDF, or pie chart unless the note says otherwise.
 | Set or change the title | `editTitle({ text })` |
 | Set or change an axis title | `editXAxisTitle({ text })`, `editYAxisTitle({ text })` |
 | Give every mark one color | `encodeColor({ value })` |
-| Color by a field | `encodeColor({ field })` |
+| Color by a field | `encodeColor({ field })` (a pie colors by its category; another field is refused) |
 | Change opacity | `encodeOpacity({ value })` |
 | Order categories by what the plot shows | `orderCategories({ direction: "descending" })` |
 | Order categories by another measure | `orderCategories({ by: { field, aggregate }, direction })` |

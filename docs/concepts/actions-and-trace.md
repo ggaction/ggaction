@@ -59,10 +59,24 @@ a normal tree for inspection, explanation, provenance, or recommendation.
 ## Revisions preserve decisions
 
 Appending `editPointMark({ opacity: 0.35 })` and later
-`editPointMark({ opacity: 0.7 })` to the same point chart preserves both decisions;
-the later edit of that property supplies the final opacity. Earlier programs
-remain usable. Setting `0.7` in the original constructor can produce the same
-graphics, but it records an initial choice rather than a later revision.
+`editPointMark({ opacity: 0.7 })` to the same point chart keeps both calls in
+the trace; the later call supplies the final opacity. Earlier programs remain
+usable. Setting `0.7` when the chart is created draws the same graphics, but
+the trace records it as part of creation rather than as a later change:
+
+```javascript
+import { chart } from "ggaction";
+
+const rows = [{ x: 1, y: 2 }, { x: 2, y: 4 }, { x: 3, y: 3 }];
+const points = chart()
+  .createCanvas({ width: 320, height: 240 })
+  .createData({ values: rows })
+  .createScatterPlot({ id: "points", x: "x", y: "y" });
+
+const faint = points.editPointMark({ opacity: 0.35 });
+const revised = faint.editPointMark({ opacity: 0.7 });  // the later call wins
+const direct = points.editPointMark({ opacity: 0.7 });  // draws the same as revised
+```
 
 This ordered precedence applies to repeated edits of the same owned property.
 Distinct contracts such as theme defaults, field encodings, and local style

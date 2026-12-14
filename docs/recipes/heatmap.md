@@ -25,7 +25,7 @@ const countries = ["Afghanistan", "Brazil", "China", "India", "Japan", "United S
 const values = gapminder.filter(row => countries.includes(row.country));
 
 const program = chart()
-  .createCanvas({ margin: { right: 120, left: 110 } })
+  .createCanvas()
   .createData({ values })
   .createHeatmap({
     x: { field: "year", fieldType: "ordinal" },
@@ -40,7 +40,7 @@ const program = chart()
 render(program, document.querySelector("#chart").getContext("2d"));
 ```
 
-The `margin` passed to `createCanvas` is optional: without it, the default layout makes room for the guides this chart draws.
+The default layout makes room for the guides this chart draws.
 
 ## Raw-row binned flow
 
@@ -56,7 +56,7 @@ The `margin` passed to `createCanvas` is optional: without it, the default layou
 import { chart } from "ggaction";
 
 const program = chart()
-  .createCanvas({ margin: { right: 120 } })
+  .createCanvas()
   .createData({ values: observations })
   .createHeatmap({
     x: "weight",
@@ -108,3 +108,5 @@ const labeled = program
 [Rectangular 2D bins](../api/data/bin2d.md) ·
 [Rect marks](../api/marks/rect.md) ·
 [Continuous color scales](../api/scales/continuous-color.md)
+
+**Change this chart:** append one call per request. [Editing a Chart](../editing-charts.md) lists the call for each change.

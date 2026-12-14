@@ -5,12 +5,15 @@ title: Program Inspection
 
 # Program Inspection
 
-Repeated comparisons reuse unchanged immutable resources while preserving exact value comparisons and change reports.
+Inspection answers "what does this chart contain?" without changing it: which
+datasets, marks, scales, and guides it has, how many items each mark draws, and
+what a call would do before you append it. Import it from `ggaction/inspection`;
+it works in the browser and in Node.js.
 
-The browser-safe `ggaction/inspection` entry reads a closed Full or Basic
-program without executing an action or changing its trace, context, or cached
-materialization. Every returned object is immutable and carries `version: 1`
-where its contract may evolve.
+Inspection never runs an action and never changes the program, its trace, or
+its drawn graphics. Every returned object is immutable and carries `version: 1`
+where its shape may change. Comparing two programs reuses the parts they share,
+so repeated comparisons stay fast and exact.
 
 ```javascript
 import {

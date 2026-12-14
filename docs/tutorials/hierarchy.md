@@ -4,7 +4,7 @@ title: Hierarchy Tutorial
 description: Build one typed hierarchy and reuse it in tree and treemap layouts.
 ---
 
-# Hierarchy tutorial
+# Hierarchy Tutorial
 
 A hierarchy describes parent-child meaning. A layout computes positions, and a plot draws those positions. Keeping these steps separate lets two views share the same source while using different layouts.
 
@@ -289,3 +289,5 @@ Slice-dice alternates subdivision directions. Squarify chooses rows to reduce ex
 Use `reviseData` for source values or `editHierarchyData` for hierarchy input policy. Both update the full dependent layout and plot closure. Unknown parents or invalid values reject the revision, leaving the earlier program and trace intact.
 
 Removing a mark keeps its reusable layout. Remove the layout before its hierarchy, and remove the hierarchy before its source dataset. Shared or authored dependents are never silently discarded. See [Hierarchy resources and plots](../api/hierarchy.md) for complete signatures, defaults, grouped and nested source forms, labels, sorting and removal rules.
+
+**Change this chart:** append one call per request. [Editing a Chart](../editing-charts.md) lists the call for each change.

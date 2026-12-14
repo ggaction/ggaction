@@ -4,7 +4,7 @@ title: Bundle Existing Graph Edges
 description: Route A–C along existing A–B–C connections without adding a junction or changing graph identity.
 ---
 
-# Bundle existing graph edges
+# Bundle Existing Graph Edges
 
 The long A–C connection follows the existing A–B–C path, with two corner cuts.
 All three original edges remain independently selectable.
@@ -98,3 +98,5 @@ Fresh calculations in different engines can differ slightly. Saved routes retain
 their original coordinates and result hash on restore; restoring never reruns
 the solver. The density diagnostic check permits one adjacent binary64 value
 for the exponential bandwidth, while its initial value and clamped floor stay exact.
+
+**Change this chart:** append one call per request. [Editing a Chart](../editing-charts.md) lists the call for each change.

@@ -146,3 +146,5 @@ composition.
 [Action design principles](../extension/action-authoring.md#design-an-authoring-action) ·
 [Authoring conventions](../concepts/authoring-conventions.md) ·
 [Action traces](../concepts/actions-and-trace.md) · [Choose a chart](../api/chart-picker.md)
+
+**Change this chart:** append one call per request. [Editing a Chart](../editing-charts.md) lists the call for each change.

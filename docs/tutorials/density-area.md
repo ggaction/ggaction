@@ -21,7 +21,7 @@ Use `createDensityPlot` to complete a density chart in one action:
 import { chart } from "ggaction";
 
 const program = chart()
-  .createCanvas({ width: 1000, height: 700, margin: 150 })
+  .createCanvas({ width: 1000, height: 700 })
   .createData({ id: "source", values: [
     { value: 1, group: "A" }, { value: 2, group: "A" },
     { value: 3, group: "B" }, { value: 5, group: "B" }
@@ -73,11 +73,7 @@ if (!response.ok) throw new Error(`Failed to load cars: ${response.status}`);
 const cars = await response.json();
 
 const program = chart()
-  .createCanvas({
-    width: 720,
-    height: 500,
-    margin: { top: 130, right: 40, bottom: 70, left: 80 }
-  })
+  .createCanvas({ width: 720, height: 500 })
   .createData({ id: "cars", values: cars })
   .createAreaMark({ id: "densities", opacity: 0.5 })
   .encodeDensity({
@@ -107,7 +103,7 @@ const program = chart()
 render(program, document.querySelector("#chart").getContext("2d"));
 ```
 
-The `margin` passed to `createCanvas` is optional: without it, the default layout makes room for the guides this chart draws.
+The default layout makes room for the guides this chart draws.
 
 ## What the actions establish
 
@@ -192,7 +188,9 @@ program
 
 ## Run and continue
 
-- Serve the repository root and open `examples/cars-density-area/`.
+- Run the complete program in the [Getting Started](../getting-started.md) project, or clone the repository, serve its root, and open `examples/cars-density-area/`.
 - View the [complete chart program](https://github.com/ggaction/ggaction/blob/{{ site.data.provenance.exampleSourceRef }}/examples/cars-density-area/program.js).
 - Continue with [Encodings](../api/encodings.md),
   [Legends](../api/legends.md), and [Scale options](../api/scales.md).
+
+**Change this chart:** append one call per request. [Editing a Chart](../editing-charts.md) lists the call for each change.

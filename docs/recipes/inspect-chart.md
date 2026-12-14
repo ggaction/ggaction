@@ -80,3 +80,5 @@ For SVG, render the same program with `renderToSVG` from `ggaction/svg`, insert
 that markup, and mount a separate session on the SVG root. See the
 [interaction API](../api/interaction.md) for coordinate transforms, sampled
 frames, supported commands, and cleanup.
+
+**Change this chart:** append one call per request. [Editing a Chart](../editing-charts.md) lists the call for each change.

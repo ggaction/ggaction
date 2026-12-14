@@ -99,3 +99,5 @@ A source revision recalculates the full sequence while preserving keyed stage
 identity. Bar, connector and label stay together during selection and hit
 testing. See [Waterfall options](../api/waterfall.md) for reset fields, color
 scales, effects, clipping and scoped edits.
+
+**Change this chart:** append one call per request. [Editing a Chart](../editing-charts.md) lists the call for each change.

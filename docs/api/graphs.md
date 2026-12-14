@@ -4,7 +4,7 @@ title: Graph Plots
 description: Draw and revise nodes, directed edges, parallel edges and self-loops from an explicit graph layout.
 ---
 
-# Graph plots
+# Graph Plots
 
 Create [observed graph data and a layout](data/source-and-derived.md#observed-graph-data), then draw the stored node positions. Full supports fixed, circular and deterministic force layouts. The [graph tutorial](../tutorials/graphs.md) uses the same program as the browser and renderer examples.
 

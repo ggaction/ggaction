@@ -227,7 +227,9 @@ data-cardinality changes. It does not store stale item IDs.
 
 ## Run and continue
 
-- Serve the repository root and open `examples/mark-selection/`.
+- Run the complete program in the [Getting Started](../getting-started.md) project, or clone the repository, serve its root, and open `examples/mark-selection/`.
 - Read the complete [selector and appearance tables](../api/appearance/selection-and-highlighting.md#mark-selection-and-highlighting).
 - Use [`filterMarks`](../api/data/filtering.md#filter-marks) when matching items should replace the target mark's data.
 - Use [`editBarMark`](../api/marks/bar.md#edit-bar-mark) for whole-bar appearance rather than selected items.
+
+**Change this chart:** append one call per request. [Editing a Chart](../editing-charts.md) lists the call for each change.

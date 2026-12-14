@@ -124,9 +124,11 @@ test("anchors completion, imputation, and window prose to literal expected value
   assert.deepEqual(rows(before, "completeBefore").map(row => row.value), [2, null, 6]);
   assert.deepEqual(rows(before, "imputedBefore").map(row => row.value), [2, 4, 6]);
   assert.deepEqual(rows(before, "windowBefore").map(row => row.mean), [2, 3, 5]);
-  assert.deepEqual(rows(after, "windowAfter").map(row => row.mean), [4, 5, 7]);
   assert.equal(before.semanticSpec.layers.find(layer => layer.id === "trend").data, "windowBefore");
-  assert.equal(after.semanticSpec.layers.find(layer => layer.id === "trend").data, "windowAfter");
+  // The revision is one appended reviseData call; the line reads the recomputed window.
+  const revisedWindow = after.semanticSpec.layers.find(layer => layer.id === "trend").data;
+  assert.deepEqual(rows(after, revisedWindow).map(row => row.mean), [4, 5, 7]);
+  assert.deepEqual(after.trace.children.at(-2).op, "reviseData");
 });
 
 test("distinguishes required runtime failures from CI-version recommendations", async () => {

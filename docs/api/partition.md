@@ -4,7 +4,7 @@ title: Partition Plots
 description: Draw, focus and revise icicles and sunbursts from one typed hierarchy.
 ---
 
-# Partition plots
+# Partition Plots
 
 {% include chart-example.html id="partition-layouts" %}
 

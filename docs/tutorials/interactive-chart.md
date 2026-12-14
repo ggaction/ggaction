@@ -212,3 +212,5 @@ export function createGapminderBubbleYears(gapminder) {
   yourself.
 - [Animation](../api/animation.md) plans, samples and exports transitions
   between any two charts.
+
+**Change this chart:** append one call per request. [Editing a Chart](../editing-charts.md) lists the call for each change.

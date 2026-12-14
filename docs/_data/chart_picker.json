@@ -21,8 +21,8 @@
     "createHistogram": "Quantitative observations; one bin policy; optional weights",
     "createDensityPlot": "Finite numeric observations and KDE decisions",
     "createECDFPlot": "Numeric support observations; optional group and weight field",
-    "createBoxPlot": "One categorical and one quantitative role; constructor may defer roles",
-    "createGradientPlot": "Category and quantitative profile roles; constructor may defer roles",
+    "createBoxPlot": "One category field and one quantitative field; a later `editPlot` can supply them",
+    "createGradientPlot": "One category field and one quantitative field; a later `editPlot` can supply them",
     "createViolinPlot": "Category and quantitative measure; optional two-value split",
     "createRugPlot": "One quantitative or temporal measure",
     "createStripPlot": "One measure, optionally with a categorical slot",
@@ -39,7 +39,7 @@
   "Multiple views": {
     "facet": "One complete chart and an eligible shared ancestor field",
     "facetGrid": "One complete chart plus row and column fields",
-    "repeatCharts": "One eligible mark role and an ordered field list",
+    "repeatCharts": "One chart and a list of fields to repeat it over",
     "createAdjacentPlot": "One complete chart plus a new independent chart; explicit shared scales and aligned plot frames",
     "createLayerPlot": "Independent native plot on compatible existing coordinates and measurement units"
   },

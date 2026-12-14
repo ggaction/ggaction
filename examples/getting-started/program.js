@@ -6,11 +6,7 @@ export function createGettingStartedChart(cars) {
     Number.isFinite(car.Horsepower) && Number.isFinite(car.Miles_per_Gallon));
 
   return chart()
-    .createCanvas({
-      width: 640,
-      height: 400,
-      margin: { top: 30, right: 130, bottom: 60, left: 70 }
-    })
+    .createCanvas({ width: 640, height: 400 })
     .createData({ values: measured })
     .createScatterPlot({
       id: "cars",

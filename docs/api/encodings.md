@@ -7,9 +7,10 @@ title: Encodings
 
 {% include chart-example.html id="regression" lead=true %}
 
-Encoding actions connect data fields or constants to chart channels. Ordinary
-authors choose the relationship; ggaction infers a unique target, coordinate,
-scale ID, and field type when the stored program makes that choice safe.
+An encoding connects a data field, or a constant, to a visual channel such as
+x, y, color, or size. You name the field; ggaction picks the mark, the scale,
+and the field type when only one choice makes sense. To change an encoding
+later, call the same encoder again: the appended call replaces the earlier one.
 
 Full [geographic marks](geometry.md#map-feature-fields-to-color-and-size) share ordinary color and point-area encodings. Feature properties, joined table fields and active LOD levels use the same scales and legends.
 

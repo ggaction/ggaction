@@ -40,11 +40,7 @@ const rows = cars.filter(
 );
 
 const program = chart()
-  .createCanvas({
-    width: 640,
-    height: 400,
-    margin: { top: 30, right: 30, bottom: 60, left: 70 }
-  })
+  .createCanvas({ width: 640, height: 400 })
   .createData({ id: "cars", values: rows })
   .createScatterPlot({
     id: "points",
@@ -93,7 +89,7 @@ variant, use the following alternative. If your own variant explicitly sets a co
 
 ```javascript
 const reassigned = chart()
-  .createCanvas({ width: 640, height: 400, margin: { top: 30, right: 30, bottom: 60, left: 70 } })
+  .createCanvas({ width: 640, height: 400 })
   .createData({ id: "cars", values: rows })
   .createPointMark({ id: "points" })
   .encodeX({ field: "Horsepower" })
@@ -125,11 +121,7 @@ gradient legend:
 
 ```javascript
 const continuousColor = chart()
-  .createCanvas({
-    width: 760,
-    height: 400,
-    margin: { top: 30, right: 150, bottom: 60, left: 70 }
-  })
+  .createCanvas({ width: 760, height: 400 })
   .createData({ id: "cars", values: rows })
   .createPointMark({ id: "points" })
   .encodeX({ field: "Horsepower" })
@@ -150,11 +142,7 @@ to `[0.2, 1]`:
 
 ```javascript
 const fieldOpacity = chart()
-  .createCanvas({
-    width: 760,
-    height: 400,
-    margin: { top: 30, right: 150, bottom: 60, left: 70 }
-  })
+  .createCanvas({ width: 760, height: 400 })
   .createData({ id: "cars", values: rows })
   .createPointMark({ id: "points" })
   .encodeX({ field: "Horsepower" })
@@ -188,8 +176,10 @@ program
 
 ## Run and continue
 
-- Serve the repository root and open `examples/cars-scatterplot/`.
+- Run the complete program in the [Getting Started](../getting-started.md) project, or clone the repository, serve its root, and open `examples/cars-scatterplot/`.
 - View the [complete browser source](https://github.com/ggaction/ggaction/blob/{{ site.data.provenance.exampleSourceRef }}/examples/cars-scatterplot/main.js).
 - Continue with [Encodings](../api/encodings.md),
   [Guides](../api/guides.md), and the
   [Basic Chart contract](../api/basic-charts.md#createscatterplot).
+
+**Change this chart:** append one call per request. [Editing a Chart](../editing-charts.md) lists the call for each change.

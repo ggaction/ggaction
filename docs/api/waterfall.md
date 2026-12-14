@@ -3,7 +3,7 @@ layout: default
 title: Waterfall Plots
 ---
 
-# Waterfall plots
+# Waterfall Plots
 
 Show ordered contributions, subtotals and totals as one bar per source row.
 Connectors show the running balance between stages. These Full entry actions

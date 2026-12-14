@@ -177,3 +177,5 @@ counts. Ungrouping removes a coupled group color; `color: false` removes it
 explicitly during another role edit. Line appearance, labels, scales, and guides remain editable through
 their ordinary lower-level actions.
 Axes removed after construction stay removed when the statistical source changes.
+
+**Change this chart:** append one call per request. [Editing a Chart](../editing-charts.md) lists the call for each change.

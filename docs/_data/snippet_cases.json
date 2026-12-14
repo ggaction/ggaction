@@ -1243,5 +1243,114 @@
         }
       }
     ]
+  },
+  {
+    "id": "facet-recipe-remove",
+    "file": "recipes/facet.md",
+    "contains": "const onePanel = faceted.removeFacet()",
+    "mode": "complete",
+    "environment": "node-esm",
+    "prerequisites": "Run this standalone ES module; all data and imports are included.",
+    "rendering": "authoring-only",
+    "result": "lines, faceted, onePanel",
+    "checks": [
+      {
+        "drawsSame": [
+          "onePanel",
+          "lines"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "regression-recipe-revise",
+    "file": "recipes/regression-scatterplot.md",
+    "contains": "const pointsOnly = fitted.removeRegression()",
+    "mode": "complete",
+    "environment": "node-esm",
+    "prerequisites": "Run this standalone ES module; all data and imports are included.",
+    "rendering": "authoring-only",
+    "result": "fitted, smooth, byOrigin, pointsOnly",
+    "checks": [
+      {
+        "items": {
+          "result": "fitted",
+          "mark": "regressionPlotRegressionLines",
+          "count": 1
+        }
+      },
+      {
+        "items": {
+          "result": "byOrigin",
+          "mark": "regressionPlotRegressionLines",
+          "count": 3
+        }
+      },
+      {
+        "items": {
+          "result": "pointsOnly",
+          "mark": "regressionPlot",
+          "count": 9
+        }
+      }
+    ]
+  },
+  {
+    "id": "annotation-recipe-references",
+    "file": "recipes/annotations.md",
+    "contains": "const withNote = withMean.createAnnotation",
+    "mode": "complete",
+    "environment": "node-esm",
+    "prerequisites": "Run this standalone ES module; all data and imports are included.",
+    "rendering": "authoring-only",
+    "result": "points, withTarget, withWindow, withMean, withNote",
+    "checks": [
+      {
+        "items": {
+          "result": "withNote",
+          "mark": "referenceLine",
+          "count": 1
+        }
+      },
+      {
+        "items": {
+          "result": "withNote",
+          "mark": "referenceBand",
+          "count": 1
+        }
+      },
+      {
+        "items": {
+          "result": "withNote",
+          "mark": "statisticalReference",
+          "count": 1
+        }
+      },
+      {
+        "items": {
+          "result": "withNote",
+          "mark": "annotation",
+          "count": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "trace-later-call-wins",
+    "file": "concepts/actions-and-trace.md",
+    "contains": "const direct = points.editPointMark",
+    "mode": "complete",
+    "environment": "node-esm",
+    "result": "points, faint, revised, direct",
+    "prerequisites": "Run this standalone ES module; all data and imports are included.",
+    "rendering": "authoring-only",
+    "checks": [
+      {
+        "drawsSame": [
+          "revised",
+          "direct"
+        ]
+      }
+    ]
   }
 ]

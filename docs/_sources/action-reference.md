@@ -1158,7 +1158,8 @@ switchCategoryMark({ target?, to, fill?, radius? })
 ```
 
 Switch between bars and one point per category. Use the full program with
-one guide-free layer, nominal X, linear Y and no extra encoding channels.
+one layer, nominal X, linear Y and no extra encoding channels; the axes and
+grid stay.
 Omit `target` to infer the only layer. Choose the other type with
 `to: "bar"` or `to: "point"`.
 

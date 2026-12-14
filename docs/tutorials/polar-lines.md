@@ -50,11 +50,7 @@ const rows = gapminder.filter(row =>
 );
 
 const program = chart()
-  .createCanvas({
-    width: 760,
-    height: 620,
-    margin: { top: 70, right: 190, bottom: 70, left: 70 }
-  })
+  .createCanvas({ width: 760, height: 620 })
   .createData({ values: rows })
   .createLineMark({ strokeWidth: 2.5, opacity: 0.88 })
   .encodeTheta({
@@ -97,11 +93,7 @@ The radar chart uses nominal theta categories and normalized radial values:
 
 ```javascript
 const radar = chart()
-  .createCanvas({
-    width: 820,
-    height: 650,
-    margin: { top: 90, right: 190, bottom: 90, left: 90 }
-  })
+  .createCanvas({ width: 820, height: 650 })
   .createData({ values: radarRows })
   .createLineMark({ closed: true, strokeWidth: 2.5, opacity: 0.9 })
   .encodeTheta({
@@ -132,3 +124,5 @@ interpolation only; Cartesian lines retain the complete curve vocabulary.
 [Line and area marks](../api/marks/line-area.md) ·
 [Position encodings](../api/position-encodings.md) ·
 [Polar guides](./polar-points.md#add-polar-guides)
+
+**Change this chart:** append one call per request. [Editing a Chart](../editing-charts.md) lists the call for each change.

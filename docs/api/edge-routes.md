@@ -4,7 +4,7 @@ title: Edge Routes
 description: Bundle existing graph edges, retain their identities, and prepare bounded vector routes in a worker.
 ---
 
-# Edge routes
+# Edge Routes
 
 Bundle connections from an existing [graph layout](graphs.md). The graph keeps
 its original nodes and edges. Stored routes are sampled vectors used by the same

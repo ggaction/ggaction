@@ -44,11 +44,7 @@ const rows = cars.filter(
 );
 
 const program = chart()
-  .createCanvas({
-    width: 432,
-    height: 460,
-    margin: { top: 80, right: 60, bottom: 130, left: 80 }
-  })
+  .createCanvas({ width: 432, height: 460 })
   .createData({ id: "cars", values: rows })
   .createHistogram({
     id: "bars",
@@ -56,7 +52,7 @@ const program = chart()
     maxBins: 10,
     xScale: { nice: true, zero: false },
     color: { field: "Origin", scale: { palette: "tableau10" } },
-    guides: { legend: { position: "bottom", layout: "legacy-bottom" } }
+    guides: { legend: { position: "bottom" } }
   })
   .createTitle({
     text: "Displacement distribution",
@@ -99,11 +95,8 @@ const updated = program.encodeColor({ field: "Origin", layout: "fill" });
 ```
 
 Legends default to the right for every supported chart. This example passes
-`position: "bottom", layout: "legacy-bottom"` to retain its compact row near
-the Canvas bottom. The legacy row has fixed Canvas anchors, so it needs the
-130-pixel bottom margin of this example. The default `layout: "edge"` needs no
-reserved space: the legend is placed below the x-axis title and the plot gives
-up the room.
+`position: "bottom"`: the legend is placed below the x-axis title and the plot
+gives up the room, so no margin has to be reserved.
 
 ## Key action trace
 
@@ -129,8 +122,10 @@ program
 
 ## Run and continue
 
-- Serve the repository root and open `examples/cars-histogram/`.
+- Run the complete program in the [Getting Started](../getting-started.md) project, or clone the repository, serve its root, and open `examples/cars-histogram/`.
 - View the [complete chart program](https://github.com/ggaction/ggaction/blob/{{ site.data.provenance.exampleSourceRef }}/examples/cars-histogram/program.js).
 - Continue with [Encodings](../api/encodings.md),
   [Guides](../api/guides.md), [Titles](../api/titles.md), and the
   [Basic Chart contract](../api/basic-charts.md#createhistogram).
+
+**Change this chart:** append one call per request. [Editing a Chart](../editing-charts.md) lists the call for each change.

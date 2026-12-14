@@ -39,11 +39,7 @@ if (!response.ok) throw new Error(`Failed to load gapminder data: ${response.sta
 const gapminder = await response.json();
 
 const program = chart()
-  .createCanvas({
-    width: 760,
-    height: 480,
-    margin: { top: 90, right: 150, bottom: 70, left: 80 }
-  })
+  .createCanvas({ width: 760, height: 480 })
   .createData({ values: gapminder })
   .createErrorBand({
     x: { field: "year", fieldType: "temporal" },
@@ -72,7 +68,7 @@ const program = chart()
 render(program, document.querySelector("#chart").getContext("2d"));
 ```
 
-The `margin` passed to `createCanvas` is optional: without it, the default layout makes room for the guides this chart draws.
+The default layout makes room for the guides this chart draws.
 
 ## What the actions establish
 
@@ -103,7 +99,7 @@ This variant reuses the `gapminder` rows loaded above:
 
 ```javascript
 const horizontal = chart()
-  .createCanvas({ width: 640, height: 420, margin: { top: 30, right: 30, bottom: 60, left: 70 } })
+  .createCanvas({ width: 640, height: 420 })
   .createData({ values: gapminder })
   .createErrorBand({
     x: { field: "life_expect", extent: "ci" },
@@ -135,6 +131,8 @@ program
 
 ## Run and continue
 
-- Serve the repository root and open `examples/gapminder-error-band/`.
+- Run the complete program in the [Getting Started](../getting-started.md) project, or clone the repository, serve its root, and open `examples/gapminder-error-band/`.
 - Read the exact [error-band options](../api/error-bands.md).
 - Use [Data](../api/data.md) when interval rows are needed independently.
+
+**Change this chart:** append one call per request. [Editing a Chart](../editing-charts.md) lists the call for each change.

@@ -3,7 +3,7 @@ layout: default
 title: Text Marks
 ---
 
-# Text marks
+# Text Marks
 
 {% include chart-example.html id="annotation" lead=true %}
 

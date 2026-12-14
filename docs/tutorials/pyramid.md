@@ -3,7 +3,7 @@ layout: default
 title: Compare Ordered Stages
 ---
 
-# Compare ordered stages
+# Compare Ordered Stages
 
 These three observations count visits, trials and returns. The order expresses
 the process. Pyramid keeps it even if a later count exceeds an earlier one.
@@ -51,3 +51,5 @@ and editing options.
 
 `createPyramidPlot` records which fields are the stages and values, then draws
 the stages. `editPyramidPlot` checks the whole edited chart before redrawing it.
+
+**Change this chart:** append one call per request. [Editing a Chart](../editing-charts.md) lists the call for each change.

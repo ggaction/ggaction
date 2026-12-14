@@ -3,7 +3,7 @@ layout: default
 title: Calendar Plots
 ---
 
-# Calendar plots
+# Calendar Plots
 
 Aggregate observations by civil day and place each date in a week/weekday cell.
 These chart-authoring actions require the Full `ggaction` entry point. The same

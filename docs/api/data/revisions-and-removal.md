@@ -7,6 +7,12 @@ title: Data Revisions and Removal
 
 {% include chart-example.html id="scatterplot" lead=true %}
 
+To change the rows of a chart you already have, append `reviseData({ values })`:
+every mark, scale, and guide that reads the dataset follows the new rows, and
+the decisions you made after creating the data stay. This page covers that call,
+the calls that change a derived table (flatten, lookup, sort, and the others),
+and `removeData`.
+
 [Family overview](./source-and-derived.md) · [Exact action lookup](./../../reference/actions.md)
 
 Aligned-array datasets use `editFlattenData({target?, fields?, as?, dependents?})` in the Full entry point.

@@ -21,7 +21,7 @@ Use `createHorizonPlot` to author signed bands and the original x axis in one ac
 import { chart } from "ggaction";
 
 const program = chart()
-  .createCanvas({ width: 1000, height: 700, margin: 150 })
+  .createCanvas({ width: 1000, height: 700 })
   .createData({ id: "source", values: [
     { time: 0, value: -4 }, { time: 1, value: -3 }, { time: 2, value: -1 },
     { time: 3, value: 0 }, { time: 4, value: 1 }, { time: 5, value: 3 }, { time: 6, value: 4 }
@@ -68,11 +68,7 @@ if (!response.ok) throw new Error(`Failed to load data: ${response.status}`);
 const gapminder = await response.json();
 
 const program = chart()
-  .createCanvas({
-    width: 760,
-    height: 300,
-    margin: { top: 78, right: 30, bottom: 58, left: 50 }
-  })
+  .createCanvas({ width: 760, height: 300 })
   .createData({ values: gapminder })
   .filterData({ id: "kenya", field: "country", oneOf: ["Kenya"] })
   .createAreaMark({ curve: "monotone" })
@@ -92,7 +88,7 @@ const program = chart()
 render(program, document.querySelector("#chart").getContext("2d"));
 ```
 
-The `margin` passed to `createCanvas` is optional: without it, the default layout makes room for the guides this chart draws.
+The default layout makes room for the guides this chart draws.
 
 ## What the atomic encoding owns
 
@@ -148,3 +144,5 @@ program
 
 Continue with [Encodings](../api/encodings.md#atomic-horizon),
 [Area marks](../api/marks/line-area.md), and [Faceting](../api/composition.md).
+
+**Change this chart:** append one call per request. [Editing a Chart](../editing-charts.md) lists the call for each change.

@@ -4,7 +4,7 @@ title: Graph Tutorial
 description: Keep observed connections separate from the positions used to draw them.
 ---
 
-# Draw an observed network
+# Graph Tutorial
 
 Create two node rows and one observed directed edge. A fixed layout determines positions; the plot adds circles, an arrow and readable labels. This is the canonical graph example's action flow.
 
@@ -179,3 +179,5 @@ The parallel example contains two observed edges with the same endpoints. Both s
 Continue from `program` with `program.editGraphPlot({target:"networkPlot",nodes:{radius:14}})` to change node size. Use `editLayout` to change fixed positions, or create a separate circular/force layout and explicitly rebind the plot. Source revisions update dependent layouts and plots together. The original program remains available.
 
 See [Graph plots](../api/graphs.md) for full defaults, typed overrides, label attributes, selection and output behavior.
+
+**Change this chart:** append one call per request. [Editing a Chart](../editing-charts.md) lists the call for each change.

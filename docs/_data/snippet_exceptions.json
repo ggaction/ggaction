@@ -1,7 +1,7 @@
 [
   {
     "id": "README.md#a-grammar-of-graphical-action:1",
-    "sha256": "ee451748b0747b8928c1c09e4e91e9ca169bd00f868e92c49d180c3a6da17e74",
+    "sha256": "b8619d7a89a9cfbb2f6d6d5a08afbb6518f5110ef9c4944ec107aee894c03e0a",
     "mode": "contextual-fragment",
     "owner": "README.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"A grammar of graphical action\" on README.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
@@ -2570,7 +2570,7 @@
   },
   {
     "id": "docs/recipes/heatmap.md#raw-row-binned-flow:1",
-    "sha256": "1f748d28f89e6e0e9c8d3d4bbc23ea23a5cb163d2db93039b23ccb75ea1bb835",
+    "sha256": "fa6390a638a99428fca669c467348cd7cb015a689cd932a3fc968b3dce3da556",
     "mode": "contextual-fragment",
     "owner": "docs/recipes/heatmap.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Raw-row binned flow\" on docs/recipes/heatmap.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
@@ -2710,7 +2710,7 @@
   },
   {
     "id": "docs/tutorials/density-area.md#complete-density-facade:1",
-    "sha256": "d266b1a239cf6fd0e7b8e33db14c7c0570e7094d411900e32f83bf55a7dac421",
+    "sha256": "e27f52152fc349a9b943c28e3920b5043d76aa2068df91346d3238e2fb7479f8",
     "mode": "contextual-fragment",
     "owner": "docs/tutorials/density-area.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Complete density facade\" on docs/tutorials/density-area.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
@@ -2745,7 +2745,7 @@
   },
   {
     "id": "docs/tutorials/error-band.md#horizontal-bands-and-boundaries:1",
-    "sha256": "aad817234fd115eb56f9107aaa3916f716dc46b7f49b46030fad3be276a29e66",
+    "sha256": "6f36cb1f1dda576e5776521bbe7053af9058e0d989a577abe1a4df7b5c5a246e",
     "mode": "contextual-fragment",
     "owner": "docs/tutorials/error-band.md",
     "reason": "Continuation of the tutorial's complete program: it reuses the gapminder rows that program fetched. The same horizontal createErrorBand call over the repository Gapminder rows was run during review and completes."
@@ -2794,7 +2794,7 @@
   },
   {
     "id": "docs/tutorials/horizon.md#complete-horizon-facade:1",
-    "sha256": "b3c70cf461e5e41185acf7fc6f76036aabced14f1b694cfbef16ce457c13972d",
+    "sha256": "923fd10a366766a383af576aa139e1deacce0a46f2f9205104f4569f5f220d71",
     "mode": "contextual-fragment",
     "owner": "docs/tutorials/horizon.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Complete Horizon facade\" on docs/tutorials/horizon.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
@@ -2864,7 +2864,7 @@
   },
   {
     "id": "docs/tutorials/polar-arcs.md#complete-pie-and-donut-plots:1",
-    "sha256": "7e01fa809c4c633cdbe961c2fbafc324a47f3312b3c408e05c766063e30bd4ca",
+    "sha256": "3a313ceb0c66eaf07a854f14fa77dde338b259ea02f5af1f1b8b795ef6226312",
     "mode": "contextual-fragment",
     "owner": "docs/tutorials/polar-arcs.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Complete pie and donut plots\" on docs/tutorials/polar-arcs.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
@@ -2878,28 +2878,28 @@
   },
   {
     "id": "docs/tutorials/polar-arcs.md#sum-a-field-into-weighted-sectors:1",
-    "sha256": "74c92d34153d9bbb53f56bf04b1fdf98e03b9805a49840c14c1880c7c9c07d5d",
+    "sha256": "b8cfe8133e1f25f700397ea5ecd0017e061e1bc9a2cda982a33ed8dfe6075e40",
     "mode": "contextual-fragment",
     "owner": "docs/tutorials/polar-arcs.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Sum a field into weighted sectors\" on docs/tutorials/polar-arcs.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/tutorials/polar-arcs.md#measured-rose-and-radial-bar-plots:1",
-    "sha256": "6e3c851f312294b15e927377472de31ea6ef7ba5d74044b7ddeaf87325d83dcd",
+    "sha256": "c6d72b1a47e72767578f74bf4cc52f37a3ded0edf055390b61be820a6425d76e",
     "mode": "contextual-fragment",
     "owner": "docs/tutorials/polar-arcs.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Measured rose and radial bar plots\" on docs/tutorials/polar-arcs.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/tutorials/polar-arcs.md#rose-overlays:1",
-    "sha256": "c4bd611a253df759ea07f9688be8c5ce71d0f711ea4fbca07d363e2c5e5e6355",
+    "sha256": "6682965bf33a0f3af9261717c55d89348395eda46559289b99bdc7d622a17f61",
     "mode": "contextual-fragment",
     "owner": "docs/tutorials/polar-arcs.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Rose overlays\" on docs/tutorials/polar-arcs.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/tutorials/polar-arcs.md#radial-bars:1",
-    "sha256": "c91d3547d8f4d7d5c16bfe67915226d843289af2182980d55c76e11928c8514d",
+    "sha256": "8c11778192992afd0cf305907bd0255f76a51d8dfcb9125427bfe32a0a512afe",
     "mode": "contextual-fragment",
     "owner": "docs/tutorials/polar-arcs.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Radial bars\" on docs/tutorials/polar-arcs.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
@@ -2913,7 +2913,7 @@
   },
   {
     "id": "docs/tutorials/polar-lines.md#closed-radar-paths:1",
-    "sha256": "c1b197198be68eb63e4b199c406fcadb307ceac73017ab0d5a4080f526915da0",
+    "sha256": "0d770d5de5592711d436fe6c035e28fe9ea1e5f0ab5b05c26f5028febe892201",
     "mode": "contextual-fragment",
     "owner": "docs/tutorials/polar-lines.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Closed radar paths\" on docs/tutorials/polar-lines.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
@@ -2934,28 +2934,28 @@
   },
   {
     "id": "docs/tutorials/polar-points.md#add-polar-guides:1",
-    "sha256": "124254f4ec74f74c9fea7791048b150c971f9c29ef2a84fc2a0997298a9f215b",
+    "sha256": "c9391706bff3de95fbffa9477f1fd73c11e5eebc3dd24fc6a8ddb2aeb4de03ab",
     "mode": "contextual-fragment",
     "owner": "docs/tutorials/polar-points.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Add Polar guides\" on docs/tutorials/polar-points.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/tutorials/scatterplot.md#reassign-encodings:1",
-    "sha256": "4abaab713284edde264b289c9b842fa8a8793946342ede90b2df17d1045d3f7e",
+    "sha256": "5a8dd617b9cab2050152b4684a486643e10b4807125d38bada96df2c2247d963",
     "mode": "contextual-fragment",
     "owner": "docs/tutorials/scatterplot.md",
     "reason": "Alternative program over the tutorial's loaded cars rows. Run during review with the repository cars rows that have every reassigned field; the explicit margins leave room for both axis titles, which the former 30-pixel margin did not."
   },
   {
     "id": "docs/tutorials/scatterplot.md#continuous-appearance-variants:1",
-    "sha256": "845e195147b059ba48dd27f0b4a096cb7d95cfd92cc2e549e0117b830955b9e2",
+    "sha256": "530a0c5b981e36c0eefa223d9e4e3dd0e5e205acfe9472aafcd8da32b48418c9",
     "mode": "contextual-fragment",
     "owner": "docs/tutorials/scatterplot.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Continuous appearance variants\" on docs/tutorials/scatterplot.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/tutorials/scatterplot.md#continuous-appearance-variants:2",
-    "sha256": "47302f198db4f8be70915239dd9eb099931880783ea19473853b67fe139f3b76",
+    "sha256": "b8200028ec43a58d336cfc976bf173bd6ea423217f3dbff160a8beb3375c4593",
     "mode": "contextual-fragment",
     "owner": "docs/tutorials/scatterplot.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Continuous appearance variants\" on docs/tutorials/scatterplot.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
@@ -3116,7 +3116,7 @@
   },
   {
     "id": "docs/getting-started.md#5-save-it-as-an-image:2",
-    "sha256": "535a27db3af77b61b92db79bcd88f3ca4bf2552cc9fd97407f4234da26259bd5",
+    "sha256": "272e622e54f42acee847363da59a1f4d9cf85caf6041243a19d2a0d4860a345b",
     "mode": "contextual-fragment",
     "owner": "docs/getting-started.md",
     "reason": "Complete Node.js script that reads public/cars.json from the project created in step 1 and writes cars.png with the optional native Canvas peer; the same program renders to PNG in the documentation image generator."

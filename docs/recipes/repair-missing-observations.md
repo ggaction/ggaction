@@ -37,13 +37,12 @@ export function createMissingObservationsWorkflow() {
         ] });
   }
   const before = derive(chart()
-    .createCanvas({ width: 420, height: 300, margin: 65 })
+    .createCanvas({ width: 420, height: 300 })
     .createData({ id: "raw", values: rows }), "raw", "Before")
     .createLinePlot({ id: "trend", data: "windowBefore", x: "t", y: "mean" });
-  const after = derive(before.createData({ id: "replacement", values: [
-    { t: 1, value: 4 }, { t: 3, value: 8 }
-  ] }), "replacement", "After")
-    .bindMarkData({ target: "trend", data: "windowAfter" });
+  // New rows are one appended call: completion, imputation, and the window
+  // are computed again, and the line follows them.
+  const after = before.reviseData({ values: [{ t: 1, value: 4 }, { t: 3, value: 8 }] });
   return hconcat({ programs: [
     before.createTitle({ text: "Before: moving means 2, 3, 5" }),
     after.createTitle({ text: "After: moving means 4, 5, 7" })
@@ -62,11 +61,13 @@ The source has two rows: `(t=1,value=2)` and `(t=3,value=6)`. Complete produces 
 
 ## Boundaries and failure behavior
 
-Completion adds keys; imputation fills cells and does not add rows. Each observed group/key must be unique. Linear imputation uses position distance, not index distance. Source rows are immutable. To replace them, one appended call is enough: `before.reviseData({ values: [{ t: 1, value: 4 }, { t: 3, value: 8 }] })` replays completion, imputation, and the window, and the line shows the moving means 4, 5, 7 without a second derivation or a mark rebind. The explicit replacement, derivation, and mark binding shown here is for restructuring dependencies, when the new rows should flow through a different pipeline. To change a transform decision on the same source, use its focused editor with `dependents: "recompute"`.
+Completion adds keys; imputation fills cells and does not add rows. Each observed group/key must be unique. Linear imputation uses position distance, not index distance. Source rows are immutable. To replace them, append one call, as the program does: `before.reviseData({ values })` computes completion, imputation, and the window again, and the line shows the moving means 4, 5, 7 without a second derivation or a mark rebind. To change a transform decision on the same source, use its focused editor with `dependents: "recompute"`.
 
-`reviseData` needs the new rows to keep the fields the pipeline reads (`t` and `value` here); rows without them are rejected and the earlier program stays valid. The `margin: 65` in the program is optional. See [Data updates](../data-updates.md).
+`reviseData` needs the new rows to keep the fields the pipeline reads (`t` and `value` here); rows without them are rejected and the earlier program stays valid. See [Data updates](../data-updates.md).
 
 ## Related
 
 [Authoring conventions](../concepts/authoring-conventions.md) · [Data policies](../api/data/policies.md) ·
 [Complete action reference](../reference/actions.md)
+
+**Change this chart:** append one call per request. [Editing a Chart](../editing-charts.md) lists the call for each change.

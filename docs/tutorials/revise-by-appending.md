@@ -4,7 +4,7 @@ title: Revise a Chart by Appending Calls
 description: Start from a bar chart and sort, recolor, change the statistic, redraw, facet, and unfacet it, one appended call per request.
 ---
 
-# Revise a chart by appending calls
+# Revise a Chart by Appending Calls
 
 A chart changes the way it was built: one call appended at the end for each
 request. You never reopen the calls above it. This tutorial starts from a bar
