@@ -14,7 +14,7 @@ import { STROKE_STYLE_PROPERTIES } from "../../grammar/strokeStyle.js";
 import { POSITION_CHANNELS } from "../../core/vocabulary.js";
 import { authoredStateNotKept } from "../../core/authoredState.js";
 import { captureLayerEncodings, restoreLayerEncodings } from "../encodings/carry.js";
-import { colorProperty } from "../encodings/encodedProperty.js";
+import { colorProperty } from "../encodings/colorProperty.js";
 
 // An owner editor that replaces its marks (remove, then create with revised
 // options) must hand every later-authored decision back to the replacement.

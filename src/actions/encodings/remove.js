@@ -34,7 +34,7 @@ import { assertPathGroupCompatible, validatePathGroupAppearance } from "../../ma
 import { assertEncodingReleasable } from "./shared.js";
 import { planLegendBlockTransitions } from "../guides/legends/transition.js";
 import { withGuideLayoutValidation } from "../../materialization/guides/layout.js";
-import { colorProperty } from "./encodedProperty.js";
+import { colorProperty } from "./colorProperty.js";
 
 const OPTIONS = Object.freeze(["target", "channel"]);
 const REMOVABLE_CHANNELS = Object.freeze([

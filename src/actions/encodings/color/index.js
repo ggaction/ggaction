@@ -1,4 +1,5 @@
-import { colorProperty, releaseEncoding } from "../encodedProperty.js";
+import { releaseEncoding } from "../encodedProperty.js";
+import { colorProperty } from "../colorProperty.js";
 import { valueOrField } from "../../../core/diagnostics.js";
 import { withGuideLayoutValidation } from "../../../materialization/guides/layout.js";
 import { findLayer } from "../../../selectors/layers.js";
