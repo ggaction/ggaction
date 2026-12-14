@@ -220,7 +220,7 @@ const publicInventory = () => publicInventoryPromise ??= buildPublicOptionInvent
 test("derives a bounded public option inventory without runtime prototype paths", async () => {
   const inventory = await publicInventory();
 
-  assert.equal(inventory.counts.publicActions, 375);
+  assert.equal(inventory.counts.publicActions, 376);
   const markSwitch = inventory.optionPaths.filter(option => option.action === "switchCategoryMark" && option.topLevel);
   assert.deepEqual(markSwitch.map(option => option.path).sort(), ["fill", "radius", "target", "to"]);
   assert.deepEqual(markSwitch.find(option => option.path === "to").values, ["string:bar", "string:point"]);
@@ -273,7 +273,7 @@ test("derives a bounded public option inventory without runtime prototype paths"
   assert.equal(inventory.counts.pathLiteralRequirements, 18299);
   // The prepared route update handle names any public action since ccfac9c8f, so
   // its unassigned action family lists every discovered action (35 -> 378 values).
-  assert.equal(inventory.counts.familyLiteralRequirements, 985);
+  assert.equal(inventory.counts.familyLiteralRequirements, 986);
   assert.equal(inventory.counts.pathDiversityRequirements, 624);
   for (const action of ["createAreaPlot", "layoutSeries", "encodeColor"]) {
     const path = action === "layoutSeries" ? "mode" : "layout";
@@ -678,7 +678,7 @@ test("derives a bounded public option inventory without runtime prototype paths"
     "option-path:createDerivedData.transform[].type"), false);
   // The category switch adds one action, 29 paths, 15 path literals and one family literal.
   // A regression grouping's `true` adds five path literals.
-  assert.equal(ledger.requirements.length, 45473);
+  assert.equal(ledger.requirements.length, 45475);
   assert.deepEqual(ledger.requirements.filter(requirement =>
     /^(?:option-path:)(?:createTitle|editTitle)\.subtitleLineHeight$/u.test(requirement.id)
   ).map(requirement => requirement.id).sort(), [

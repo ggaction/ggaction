@@ -209,14 +209,18 @@ Primitive, materialization, and composition actions are rejected.
 
 It preserves layout, scale and guide policies, header
 style, parent title, and stable child IDs. The revised unit must still contain
-the stored partition dataset and fields or repeated target role, and every
-stored ordered value must remain observed. To change a partition dataset ID,
-facet domain, or repeat field list, create a new composition from the revised
-unit with the desired recipe.
+the stored partition dataset and fields or repeated target role. Values you
+chose must remain observed; values that followed the data follow the revised
+data. To change the partition field, dataset ID or repeat field list, call
+`facet`, `facetGrid` or `repeatCharts` on the facet: the new request revises
+the partition and keeps the other decisions. `removeFacet()` returns to the one
+chart the facet draws.
 
-Composition Canvas dimensions are inferred from the child Canvases. To resize
-every facet or repeat cell, call `editCanvas` on the revised complete unit and
-pass that unit to `editFacetSource`; `editCanvas` itself accepts unit programs.
+A facet's Canvas size is the whole figure. `editCanvas({ width, height })` on the
+facet asks for a new whole size; the revised unit passed to `editFacetSource`
+brings its own Canvas size as the whole figure. To state the size of every cell
+instead, say it to the facet source:
+`editCanvas({ width, height, target: { childPath: [], facetSource: true } })`.
 
 The call is atomic: an invalid new unit changes neither the existing parent nor
 the caller-owned program.

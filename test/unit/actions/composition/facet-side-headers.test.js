@@ -37,7 +37,8 @@ test("places one header beside each wrapped facet with zero gaps and padding", (
     const snapshot = serializeProgram(original);
     const p = original.editFacetHeaders({ role: "column", side, offset: 3 });
     assertSide(p, side);
-    assert.equal(p.children, original.children);
+    // The headers' lane is taken from the cells, which are drawn again.
+    assert.deepEqual(Object.keys(p.children), Object.keys(original.children));
     assert.deepEqual(p.compositionSpec.facet.values, original.compositionSpec.facet.values);
     assert.equal(serializeProgram(original), snapshot);
     assertSide(deserializeProgram(serializeProgram(p)), side);
@@ -69,8 +70,11 @@ test("repeated fields support side headers without altering their domains", () =
     const p = original.editFacetHeaders({ role: "column", side, offset: 0 });
     const headers = p.graphicSpec.objects[`${p.compositionSpec.id}-headers`].items;
     assert.deepEqual(headers.map(item => item.properties.text), ["a", "b"]);
-    assert.equal(p.children, original.children);
-    assert.ok(p.graphicSpec.objects.canvas.properties.width > original.graphicSpec.objects.canvas.properties.width);
+    // The headers' lane is taken from the cells: the figure keeps its width.
+    assert.deepEqual(Object.keys(p.children), Object.keys(original.children));
+    assert.equal(p.graphicSpec.objects.canvas.properties.width, original.graphicSpec.objects.canvas.properties.width);
+    assert.ok(Object.values(p.children)[0].graphicSpec.objects.canvas.properties.width <
+      Object.values(original.children)[0].graphicSpec.objects.canvas.properties.width);
     assert.match(renderToSVG(p), /<text/u);
   }
 });

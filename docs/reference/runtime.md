@@ -153,6 +153,7 @@ export type {
   CreateAdjacentPlotOptions,
   CompositionOptions,
   EditFacetSourceOptions,
+  RemoveFacetOptions,
   FacetHeaderRole,
   FacetHeaderSide,
   FacetHeaderAlign,

@@ -3,7 +3,7 @@
   "packageVersion": "0.0.29",
   "typeSource": "types/program.d.ts",
   "errorPolicy": "An empty errors array means the compact card has no curated error override. For any refused call read getErrorDetails(error): code, reason, use, candidates; call the action in use or retry with a candidate. Preflight with describeAction(program, { action, options, execute: true }).",
-  "count": 384,
+  "count": 385,
   "cards": [
     {
       "schemaVersion": 3,
@@ -24704,7 +24704,15 @@
       ],
       "wraps": [
         "editSemantic",
-        "editGraphics"
+        "editGraphics",
+        "editXAxisLine",
+        "editXAxisTicks",
+        "editXAxisLabels",
+        "editXAxisTitle",
+        "editYAxisLine",
+        "editYAxisTicks",
+        "editYAxisLabels",
+        "editYAxisTitle"
       ],
       "editableVia": [],
       "supports": {
@@ -33276,6 +33284,7 @@
         "H0"
       ],
       "wraps": [
+        "editCanvas",
         "filterData",
         "editXAxisLine",
         "editXAxisTicks",
@@ -33284,14 +33293,16 @@
         "editYAxisLine",
         "editYAxisTicks",
         "editYAxisLabels",
-        "editYAxisTitle"
+        "editYAxisTitle",
+        "editFacetSource"
       ],
       "editableVia": [
         "editFacetSource",
         "editFacetHeaders",
         "editFacetScales",
         "editFacetGuides",
-        "editCompositionLayout"
+        "editCompositionLayout",
+        "removeFacet"
       ],
       "supports": {
         "entryPoints": [
@@ -33442,7 +33453,8 @@
         "H0"
       ],
       "wraps": [
-        "removeTitle",
+        "editCanvas",
+        "editFacetSource",
         "filterData",
         "editGraphics"
       ],
@@ -33451,7 +33463,8 @@
         "editFacetHeaders",
         "editFacetScales",
         "editFacetGuides",
-        "editCompositionLayout"
+        "editCompositionLayout",
+        "removeFacet"
       ],
       "supports": {
         "entryPoints": [
@@ -33597,7 +33610,8 @@
         "H0"
       ],
       "wraps": [
-        "removeTitle",
+        "editCanvas",
+        "editFacetSource",
         "encodeX"
       ],
       "editableVia": [
@@ -33605,7 +33619,8 @@
         "editFacetHeaders",
         "editFacetScales",
         "editFacetGuides",
-        "editCompositionLayout"
+        "editCompositionLayout",
+        "removeFacet"
       ],
       "supports": {
         "entryPoints": [
@@ -33718,7 +33733,7 @@
       "name": "editFacetSource",
       "layer": "user-facing",
       "domain": "composition",
-      "summary": "Reapply the current facet, grid, or repeat recipe to a revised complete unit program while preserving the partition dataset ID, ordered domains, layout, scale/guide policy, headers, and parent title.",
+      "summary": "Reapply the current facet, grid, or repeat recipe to a revised complete unit program while preserving the partition dataset ID, layout, scale/guide policy, headers, and parent title.",
       "signature": "editFacetSource(options: TargetedOptions<EditFacetSourceOptions>): ChartProgram;",
       "intents": [
         "edit facet source",
@@ -33744,9 +33759,21 @@
         "H3"
       ],
       "wraps": [
+        "editGraphics",
+        "editXAxisLine",
+        "editXAxisTicks",
+        "editXAxisLabels",
+        "editXAxisTitle",
+        "editYAxisLine",
+        "editYAxisTicks",
+        "editYAxisLabels",
+        "editYAxisTitle",
+        "editCanvas",
+        "facet",
+        "createTitle",
         "facetGrid",
         "removeTitle",
-        "createTitle"
+        "repeatCharts"
       ],
       "editableVia": [
         "editFacetSource"
@@ -33797,6 +33824,69 @@
     },
     {
       "schemaVersion": 3,
+      "name": "removeFacet",
+      "layer": "user-facing",
+      "domain": "composition",
+      "summary": "Return a facet, grid or repeat to the one chart it draws.",
+      "signature": "removeFacet(options?: RemoveFacetOptions): ChartProgram;",
+      "intents": [
+        "remove facet",
+        "remove",
+        "delete",
+        "chart composition",
+        "small multiples",
+        "facet"
+      ],
+      "lifecycle": "Mutable resource",
+      "resources": {
+        "prerequisites": [
+          "existing facet",
+          "complete child chart program"
+        ],
+        "owns": [],
+        "idOptions": []
+      },
+      "authoringRoles": [
+        "H3"
+      ],
+      "wraps": [
+        "editXAxisLine",
+        "editXAxisTicks",
+        "editXAxisLabels",
+        "editXAxisTitle",
+        "editYAxisLine",
+        "editYAxisTicks",
+        "editYAxisLabels",
+        "editYAxisTitle",
+        "editCanvas",
+        "createTitle"
+      ],
+      "editableVia": [],
+      "supports": {
+        "entryPoints": [
+          "default"
+        ]
+      },
+      "units": [],
+      "inference": [],
+      "completionRequirements": {
+        "state": "contextual",
+        "requires": [
+          "existing facet",
+          "complete child chart program"
+        ],
+        "allowsEmpty": false
+      },
+      "options": [],
+      "callPatterns": [
+        "removeFacet()"
+      ],
+      "snippet": "program.removeFacet()",
+      "errors": [],
+      "route": "/reference/actions/charts-data/#removefacet"
+    },
+    {
+      "schemaVersion": 3,
       "name": "editFacetHeaders",
       "layer": "user-facing",
       "domain": "composition",
@@ -33825,7 +33915,9 @@
       "authoringRoles": [
         "H3"
       ],
-      "wraps": [],
+      "wraps": [
+        "editFacetSource"
+      ],
       "editableVia": [
         "editFacetHeaders"
       ],
@@ -34113,6 +34205,7 @@
         "editYAxisTicks",
         "editYAxisLabels",
         "editYAxisTitle",
+        "editGraphics",
         "removeTitle"
       ],
       "editableVia": [

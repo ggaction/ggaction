@@ -9,7 +9,8 @@ const rows = Object.freeze([
   Object.freeze({ country: "Canada", gold: 7, silver: 26 })
 ]);
 const options = { field: "k", data: "long", columns: 2 };
-const rawBase = () => chart().createCanvas({ width: 160, height: 320,
+// The Canvas is the whole figure: two 160 by 320 cells and their gap.
+const rawBase = () => chart().createCanvas({ width: 336, height: 320,
   margin: { left: 45, right: 10, top: 70, bottom: 50 } })
   .createData({ values: rows })
   .createFoldData({ id: "long", fields: ["gold", "silver"], as: { key: "k", value: "v" } });

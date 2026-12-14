@@ -41,7 +41,9 @@ test("promoted outside guides use plot-union offsets while retaining child Canva
     const unit = source(gradient).editCanvas({ width: 1400, height: 800, margin: { top: 300, bottom: 300 } })
       .createLegend({ position, offset: 30 });
     const saved = serializeProgram(unit);
-    const p = unit.facet({ field: "panel", spacing: "plot", gap: 40, guides: { legend: "shared" } });
+    // Each cell is stated to be the unit's 1400 by 800 Canvas.
+    const p = unit.facet({ field: "panel", spacing: "plot", gap: 40, guides: { legend: "shared" } })
+      .editCanvas({ width: 1400, height: 800, target: { childPath: [], facetSource: true } });
     const { plot, legend } = geometry(p);
     const distance = position === "left" ? plot.x - legend.right
       : position === "right" ? legend.left - plot.x - plot.width

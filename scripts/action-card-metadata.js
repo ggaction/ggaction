@@ -80,9 +80,9 @@ const explicitFacadeEditors = Object.freeze({
   createECDFPlot: ["editECDFPlot"],
   createRaincloudPlot: ["editRaincloudPlot"],
   createRadarPlot: ["editRadarPlot"],
-  facet: ["editFacetSource", "editFacetHeaders", "editFacetScales", "editFacetGuides", "editCompositionLayout"],
-  facetGrid: ["editFacetSource", "editFacetHeaders", "editFacetScales", "editFacetGuides", "editCompositionLayout"],
-  repeatCharts: ["editFacetSource", "editFacetHeaders", "editFacetScales", "editFacetGuides", "editCompositionLayout"]
+  facet: ["editFacetSource", "editFacetHeaders", "editFacetScales", "editFacetGuides", "editCompositionLayout", "removeFacet"],
+  facetGrid: ["editFacetSource", "editFacetHeaders", "editFacetScales", "editFacetGuides", "editCompositionLayout", "removeFacet"],
+  repeatCharts: ["editFacetSource", "editFacetHeaders", "editFacetScales", "editFacetGuides", "editCompositionLayout", "removeFacet"]
 });
 
 const explicitLifecycleEditors = Object.freeze({

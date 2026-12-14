@@ -29,6 +29,11 @@ function uniqueInOrder(values) {
   return [...new Set(values)];
 }
 
+/** The values a partition field has in a dataset, in the order they first appear. */
+export function observedPartitionValues(semanticSpec, data, field) {
+  return uniqueInOrder(readNominalField(requirePartitionDataset(semanticSpec, data).values, field));
+}
+
 function resolveValues(observed, requested, label = "facet values") {
   if (requested === undefined) return observed;
   if (!Array.isArray(requested) || requested.length === 0) {

@@ -542,6 +542,11 @@ export interface RepeatChartsOptions {
   /** Share the existing top margin rather than adding title/header reservations. Requires plot spacing. */
   topLane?: FacetTopLaneMode;
 }
+/**
+ * `removeFacet()` takes no options. On a facet, grid or repeat it returns the one chart the
+ * composition draws; on a concatenation, each facet view; on any other chart it changes nothing.
+ */
+export type RemoveFacetOptions = Record<string, never>;
 export type EditFacetSourceOptions =
   | { program: ChartProgram; action?: never }
   | { program?: never; action: { method: string; options?: Readonly<Record<string, unknown>> } };
@@ -2936,7 +2941,12 @@ export interface ResponsiveLabelOptions {
   rotationCandidates?: readonly RotationInput[];
 }
 export interface CanvasOptions {
+  /**
+   * Outer width of the whole figure. A facet, grid or repeat keeps its chart's width as the
+   * whole figure and shares it among the cells; a width asked of a composition is its whole figure.
+   */
   width?: number;
+  /** Outer height of the whole figure, with the same meaning as `width`. */
   height?: number;
   background?: string;
   margin?: number | Partial<Record<"top" | "right" | "bottom" | "left", number>>;
@@ -7677,6 +7687,7 @@ export class ChartProgram {
   facetGrid(options: TargetedOptions<FacetGridOptions>): ChartProgram;
   repeatCharts(options: TargetedOptions<RepeatChartsOptions>): ChartProgram;
   editFacetSource(options: TargetedOptions<EditFacetSourceOptions>): ChartProgram;
+  removeFacet(options?: RemoveFacetOptions): ChartProgram;
   editFacetScales(options: TargetedOptions<FacetScaleResolutions>): ChartProgram;
   editFacetGuides(options: TargetedOptions<FacetGuideOptions>): ChartProgram;
   editFacetHeaders(options: TargetedOptions<EditFacetHeadersOptions>): ChartProgram;

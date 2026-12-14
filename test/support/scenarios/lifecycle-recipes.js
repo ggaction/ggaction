@@ -1014,6 +1014,10 @@ function buildFacetScaleLifecycle(factors) {
     .encodeColor({ target: "facetPoints", field: "category" })
     .createGuides({ legend: false })
     .createTitle({ text: lifecycleTitle(factors, "Faceted comparison") })
+    // Faceting is an edit like any other: removing it returns to the chart,
+    // and faceting that chart again starts the lifecycle over.
+    .facet({ field: "facet", columns: factors.columns })
+    .removeFacet()
     .facet({
       field: "facet",
       columns: factors.columns,
@@ -2363,7 +2367,7 @@ function lifecycleSignature(base, factors) {
       "hconcat", "createOverlay", "editOverlay", "createLayerPlot", "createAdjacentPlot", "editCompositionScales", "editCompositionLayout", "insertCompositionChild",
       "reorderCompositionChildren", "removeCompositionChild", "replaceCompositionChild"
     ],
-    "action-facet-scale-lifecycle": ["facet", "editFacetScales", "editFacetGuides"],
+    "action-facet-scale-lifecycle": ["facet", "removeFacet", "editFacetScales", "editFacetGuides"],
     "action-facet-grid-lifecycle": ["facetGrid", "editFacetSource"],
     "action-repeat-charts-lifecycle": ["repeatCharts"],
     "action-direct-data-resources": [
@@ -2657,7 +2661,7 @@ export const LIFECYCLE_EXPECTED_ACTIONS = Object.freeze([
   "editParallelScale", "editStrokeScale",
   "removeMarkHighlight", "highlightMarks", "editThetaAxis", "editRadialAxis",
   "editThetaGrid", "editRadialGrid", "replaceCompositionChild", "editFacetScales",
-  "facetGrid", "repeatCharts", "editFacetSource", "insertCompositionChild",
+  "facetGrid", "repeatCharts", "editFacetSource", "removeFacet", "insertCompositionChild",
   "removeCompositionChild", "reorderCompositionChildren",
   "createScatterPlot", "createTextPlot", "createLinePlot", "createAreaPlot", "layoutSeries", "createBarPlot", "createParallelCoordinates",
   "createRugPlot", "createStripPlot", "packPoints", "removePointPacking",

@@ -31,7 +31,9 @@ const variants = [
 test("inferred facet legends retain independent numeric owners and existing ordinal combinations", () => {
   for (const [name, build, kinds] of variants) {
     const unit = build(base()), before = serializeProgram(unit);
-    const p = unit.facet({ field: "group", guides: { legend: "shared" } });
+    // Each cell is stated to be the unit's 800 by 800 Canvas.
+    const p = unit.facet({ field: "group", guides: { legend: "shared" } })
+      .editCanvas({ width: 800, height: 800, target: { childPath: [], facetSource: true } });
     assert.deepEqual(Object.keys(p.guideConfigs.legend), kinds, name);
     const prepared = prepareSharedFacetLegend(p);
     assert.equal(prepared.inferred, true, name);

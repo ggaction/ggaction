@@ -8,8 +8,8 @@ import { collectGuideConfigReferences } from "../../../../src/core/resourceRefer
 import { getErrorDetails } from "../../../../src/core/diagnostics.js";
 
 const values = [{ x: 1, y: 2, g: "A", n: 1 }, { x: 2, y: 3, g: "B", n: 2 }];
-function base() {
-  return chart().createCanvas({ width: 1000, height: 900, margin: { left: 200, right: 300, top: 200, bottom: 200 } })
+function base(width = 1000) {
+  return chart().createCanvas({ width, height: 900, margin: { left: 200, right: 300, top: 200, bottom: 200 } })
     .createData({ id: "data", values }).createPointMark({ id: "points" })
     .encodeX({ field: "x" }).encodeY({ field: "y" }).encodeColor({ field: "g" })
     .encodeSize({ field: "n" }).encodeOpacity({ field: "n" });
@@ -228,9 +228,12 @@ function assertSharedAnchor(program, placement) {
   }
 }
 
+// The Canvas is the whole figure: two 1000 wide cells and their gap.
+const PAIR = 2 * 1000 + 16;
+
 test("explicit shared facet and repeat promotion use every canonical group anchor and offset", () => {
   for (const position of ["left", "right", "top", "bottom"]) for (const offset of [10, 60]) {
-    const source = base().createLegend({ channels: ["color"], position, offset, blockLayout: "row" });
+    const source = base(PAIR).createLegend({ channels: ["color"], position, offset, blockLayout: "row" });
     for (const q of [source.facet({ field: "g", guides: { legend: "shared" } }),
       source.repeatCharts({ channel: "x", fields: ["x", "y"], guides: { legend: "shared" } })]) {
       assertSharedAnchor(q, { position, offset });
@@ -239,7 +242,7 @@ test("explicit shared facet and repeat promotion use every canonical group ancho
     }
   }
   for (const placement of [{ at: { x: 10, y: 20 } }, { position: "bottom-right" }, { position: "top-left" }]) {
-    const source = base().createLegend({ channels: ["color"], ...placement, blockLayout: "row" });
+    const source = base(PAIR).createLegend({ channels: ["color"], ...placement, blockLayout: "row" });
     const q = source.facet({ field: "g", guides: { legend: "shared" } });
     assertSharedAnchor(q, placement);
     assertSharedAnchor(q.editCompositionLayout({ gap: 20 }), placement);

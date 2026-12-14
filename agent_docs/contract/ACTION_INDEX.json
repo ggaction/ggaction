@@ -4918,6 +4918,24 @@
       }
     },
     {
+      "name": "removeFacet",
+      "layer": "user-facing",
+      "domain": "composition",
+      "status": "implemented",
+      "lifecycle": "Mutable resource",
+      "update": "Returns a facet, grid or repeat to the one chart it draws, keeping every edit appended after it.",
+      "audit": "Complete",
+      "coverage": {
+        "contract": "complete",
+        "effects": "complete",
+        "tests": "complete"
+      },
+      "contract": {
+        "file": "agent_docs/contract/current/COMPOSITION.md",
+        "anchor": "removefacet"
+      }
+    },
+    {
       "name": "editFacetHeaders",
       "layer": "user-facing",
       "domain": "composition",

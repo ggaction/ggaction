@@ -61,17 +61,20 @@ test("appended edits compose and leave the earlier facet unchanged", () => {
 });
 
 test("a unit with no room above its plot gains room for the facet headers", () => {
-  const fitted = unit().fitCanvas();
+  // The Canvas is the whole figure: three 300-wide cells and their gaps.
+  const fitted = unit().editCanvas({ width: 932, height: 262 }).fitCanvas();
   const top = fitted.materializationConfigs.canvas.margin.top;
   const parent = fitted.facet({ field: "region" });
   assert.equal(parent.compositionSpec.children.length, 3);
   // The unit keeps the margin it was fitted to and stands lower in the facet,
-  // so every header has a line of clear space between it and the plot.
+  // so every header has a line of clear space between it and the plot. The
+  // lane is taken from the cells: the figure keeps the unit's height.
   assert.equal(cells(parent)[0].materializationConfigs.canvas.margin.top, top);
   const height = program => program.graphicSpec.objects.canvas.properties.height;
-  assert.ok(height(parent) > height(fitted));
+  assert.equal(height(parent), height(fitted));
+  assert.ok(height(cells(parent)[0]) < height(fitted));
   const header = parent.graphicSpec.objects[`${parent.compositionSpec.id}-headers`].items[0].properties;
-  const plotTop = height(parent) - height(fitted) + top;
+  const plotTop = height(parent) - height(cells(parent)[0]) + top;
   assert.ok(header.y + header.fontSize / 2 + header.fontSize <= plotTop + 1e-9);
 
   // A strict layout keeps the margin its author gave and reports the conflict.

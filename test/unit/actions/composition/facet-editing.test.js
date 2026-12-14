@@ -32,8 +32,9 @@ function pointBase(values = rows) {
 
 test("parent-inferred facet legends stay outside child rederivation", () => {
   for (const fieldType of ["quantitative", "nominal"]) {
+    // The Canvas is the whole figure: two 280-wide cells and their gap.
     const base = chart().createCanvas({
-      width: 280, height: 320,
+      width: 580, height: 320,
       margin: { top: 36, right: 18, bottom: 50, left: 58 }
     }).createData({ values: [
       { g: "A", x: 1, y: 1, c: 10 }, { g: "A", x: 2, y: 2, c: 20 },
@@ -71,11 +72,15 @@ function snapshotId(child, graphic) {
 
 test("edits facet columns while retaining children and rejecting concat dispatch", () => {
   const base = pointBase();
-  const faceted = base.facet({ field: "group", columns: 1, gap: 8 });
+  // The Canvas is the whole figure: two 300 by 220 cells in one column.
+  const faceted = base.editCanvas({ width: 300, height: 448 }).facet({ field: "group", columns: 1, gap: 8 });
   const children = faceted.children;
   const edited = faceted.editCompositionLayout({ columns: 2 });
 
-  assert.equal(edited.children, children);
+  // The same cells, shared out again in two columns.
+  assert.deepEqual(Object.keys(edited.children), Object.keys(children));
+  assert.equal(children["facet-cell-1"].graphicSpec.objects.canvas.properties.width, 300);
+  assert.ok(edited.children["facet-cell-1"].graphicSpec.objects.canvas.properties.width < 300);
   assert.equal(edited.compositionSpec.columns, 2);
   assert.equal(edited.compositionSpec.gap, 8);
   assert.deepEqual(edited.compositionSpec.facet.values, ["A", "B"]);
@@ -85,10 +90,9 @@ test("edits facet columns while retaining children and rejecting concat dispatch
     ),
     [10, 10]
   );
-  assert.ok(
-    edited.graphicSpec.objects.canvas.properties.height <
-      faceted.graphicSpec.objects.canvas.properties.height
-  );
+  // The figure keeps its size.
+  assert.deepEqual(edited.graphicSpec.objects.canvas.properties,
+    faceted.graphicSpec.objects.canvas.properties);
   assert.equal(faceted.compositionSpec.columns, 1);
   assert.throws(
     () => hconcat({ programs: [base, base] })

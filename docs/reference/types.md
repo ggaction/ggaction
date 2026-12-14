@@ -396,6 +396,7 @@ interface ChartProgramActions {
   facetGrid(options: TargetedOptions<FacetGridOptions>): ChartProgram;
   repeatCharts(options: TargetedOptions<RepeatChartsOptions>): ChartProgram;
   editFacetSource(options: TargetedOptions<EditFacetSourceOptions>): ChartProgram;
+  removeFacet(options?: RemoveFacetOptions): ChartProgram;
   editFacetScales(options: TargetedOptions<FacetScaleResolutions>): ChartProgram;
   editFacetGuides(options: TargetedOptions<FacetGuideOptions>): ChartProgram;
   editFacetHeaders(options: TargetedOptions<EditFacetHeadersOptions>): ChartProgram;
@@ -1580,6 +1581,12 @@ export interface BoxPlotOptions {
   x?: string | BoxPlotPositionChannel;
   y?: string | BoxPlotPositionChannel;
   coordinate?: string;
+  /**
+   * A field other than the category is the plot's series: one box per
+   * category and series value, side by side in the category band, with its
+   * legend when the plot shows guides. The category itself, or a constant,
+   * only paints the boxes.
+   */
   color?: string | {
     field: string;
     fieldType?: "nominal" | "ordinal";
@@ -1910,7 +1917,12 @@ Related types: [`ContinuousColorScaleOptions`](#type-continuouscolorscaleoptions
 
 ```typescript
 export interface CanvasOptions {
+  /**
+   * Outer width of the whole figure. A facet, grid or repeat keeps its chart's width as the
+   * whole figure and shares it among the cells; a width asked of a composition is its whole figure.
+   */
   width?: number;
+  /** Outer height of the whole figure, with the same meaning as `width`. */
   height?: number;
   background?: string;
   margin?: number | Partial<Record<"top" | "right" | "bottom" | "left", number>>;
@@ -2349,6 +2361,7 @@ export interface CategoryDensityPlacement {
   type: "category";
   side?: DensityPlacementSide;
   width?: DensityPlacementWidth;
+  series?: DensityPlacementSeries;
   split?: DensityPlacementSplit;
   scale?: NonPointBandPositionScaleOptions;
 }
@@ -2356,7 +2369,7 @@ export interface CategoryDensityPlacement {
 
 </details>
 
-Related types: [`DensityPlacementSide`](#type-densityplacementside) · [`DensityPlacementWidth`](#type-densityplacementwidth) · [`DensityPlacementSplit`](#type-densityplacementsplit) · [`NonPointBandPositionScaleOptions`](#type-nonpointbandpositionscaleoptions).
+Related types: [`DensityPlacementSide`](#type-densityplacementside) · [`DensityPlacementWidth`](#type-densityplacementwidth) · [`DensityPlacementSeries`](#type-densityplacementseries) · [`DensityPlacementSplit`](#type-densityplacementsplit) · [`NonPointBandPositionScaleOptions`](#type-nonpointbandpositionscaleoptions).
 
 ### `CategoryOrder` {#type-categoryorder}
 
@@ -4844,6 +4857,7 @@ export interface DatasetDensityTransform {
       readonly band: number;
       readonly resolve: DensityWidthResolution;
     };
+    readonly series?: { readonly field: string };
     readonly split?: {
       readonly field: string;
       readonly domain?: readonly [unknown, unknown];
@@ -4861,6 +4875,7 @@ export interface DatasetDensityTransform {
         readonly bandwidth?: never;
         readonly bandwidths: readonly {
           readonly group?: unknown;
+          readonly series?: unknown;
           readonly split?: unknown;
           readonly bandwidth: number;
         }[];
@@ -5685,6 +5700,19 @@ export type DensityPlacement =
 
 Related types: [`BaselineDensityPlacement`](#type-baselinedensityplacement) · [`CategoryDensityPlacement`](#type-categorydensityplacement).
 
+### `DensityPlacementSeries` {#type-densityplacementseries}
+
+<details markdown="1">
+<summary>Expand DensityPlacementSeries</summary>
+
+```typescript
+export interface DensityPlacementSeries {
+  field: string;
+}
+```
+
+</details>
+
 ### `DensityPlacementSide` {#type-densityplacementside}
 
 <details markdown="1">
@@ -5711,6 +5739,11 @@ export interface DensityPlacementSplit {
   field: string;
   domain?: readonly [unknown, unknown];
 }
+/**
+ * One more field the densities of each category are taken by. Each value has
+ * its own density; an `encodeXOffset`/`encodeYOffset` of the same field on the
+ * category axis stands each in its slot of the band (a violin plot's series).
+ */
 ```
 
 </details>
@@ -6425,7 +6458,7 @@ Related types: [`FocusedWeightedDerivedDataEdit`](#type-focusedweightedderivedda
 ```typescript
 export type EditECDFPlotOptions = { target?: string } & Partial<Pick<
   CreateECDFPlotOptions,
-  "data" | "coordinate" | "field" | "missing" | "as"
+  "data" | "coordinate" | "field" | "missing" | "as" | "line" | "labels" | "guides"
 >> & {
   groupBy?: CreateECDFPlotOptions["groupBy"] | false;
   weight?: string | false;
@@ -7426,14 +7459,16 @@ export type EditPlotOptions = {
   orientation?: "vertical" | "horizontal";
   category?: unknown;
   value?: unknown;
-  aggregate?: string;
-  summary?: string | false;
+  aggregate?: AggregateOperation | false;
+  summary?: AggregateOperation | false;
   [option: string]: unknown;
 };
 /** `to` and any option of the new kind's create action, given in the same call. */
 ```
 
 </details>
+
+Related types: [`AggregateOperation`](#type-aggregateoperation).
 
 ### `EditPolarAxisOptions` {#type-editpolaraxisoptions}
 
@@ -7559,6 +7594,7 @@ export interface EditRaincloudPlotOptions {
   missing?: "error" | "skip";
   target?: string;
   data?: string;
+  coordinate?: string;
   category?: RaincloudCategoryChannel;
   value?: RaincloudValueChannel;
   orientation?: "vertical" | "horizontal";
@@ -7567,12 +7603,13 @@ export interface EditRaincloudPlotOptions {
   summary?: false | RaincloudSummaryOptions;
   points?: false | RaincloudPointsOptions;
   color?: false | RaincloudColorChannel;
+  guides?: false | CartesianCategoricalPointGuideOptions;
 }
 ```
 
 </details>
 
-Related types: [`RaincloudCategoryChannel`](#type-raincloudcategorychannel) · [`RaincloudValueChannel`](#type-raincloudvaluechannel) · [`RaincloudDensityOptions`](#type-rainclouddensityoptions) · [`RaincloudSummaryOptions`](#type-raincloudsummaryoptions) · [`RaincloudPointsOptions`](#type-raincloudpointsoptions) · [`RaincloudColorChannel`](#type-raincloudcolorchannel).
+Related types: [`RaincloudCategoryChannel`](#type-raincloudcategorychannel) · [`RaincloudValueChannel`](#type-raincloudvaluechannel) · [`RaincloudDensityOptions`](#type-rainclouddensityoptions) · [`RaincloudSummaryOptions`](#type-raincloudsummaryoptions) · [`RaincloudPointsOptions`](#type-raincloudpointsoptions) · [`RaincloudColorChannel`](#type-raincloudcolorchannel) · [`CartesianCategoricalPointGuideOptions`](#type-cartesiancategoricalpointguideoptions).
 
 ### `EditRectMarkOptions` {#type-editrectmarkoptions}
 
@@ -10360,14 +10397,26 @@ Related types: [`NonPointCategoricalColorScaleOptions`](#type-nonpointcategorica
 
 ```typescript
 export type HistogramEncodingOptions = {
-  field: string;
+  field?: string;
   target?: string;
   coordinate?: string;
   stack?: StackMode;
-  xScale?: NonPointQuantitativePositionScaleOptions;
-  yScale?: NonPointZeroSupportingPositionScaleOptions;
   weight?: StatisticalWeight;
 } & (
+  /** Vertical bars bin `field` along x and count on y; horizontal bars bin along y and count on x.
+   * `xScale` and `yScale` keep their channels: the binned position's scale may be logarithmic,
+   * the count's starts at zero. */
+  | {
+      orientation?: "vertical";
+      xScale?: NonPointQuantitativePositionScaleOptions;
+      yScale?: NonPointZeroSupportingPositionScaleOptions;
+    }
+  | {
+      orientation: "horizontal";
+      xScale?: NonPointZeroSupportingPositionScaleOptions;
+      yScale?: NonPointQuantitativePositionScaleOptions;
+    }
+) & (
   | { maxBins?: number; binStep?: never; binBoundaries?: never }
   | { maxBins?: never; binStep: number; binBoundaries?: never }
   | {
@@ -10380,7 +10429,7 @@ export type HistogramEncodingOptions = {
 
 </details>
 
-Related types: [`StackMode`](#type-stackmode) · [`NonPointQuantitativePositionScaleOptions`](#type-nonpointquantitativepositionscaleoptions) · [`NonPointZeroSupportingPositionScaleOptions`](#type-nonpointzerosupportingpositionscaleoptions) · [`StatisticalWeight`](#type-statisticalweight).
+Related types: [`StackMode`](#type-stackmode) · [`StatisticalWeight`](#type-statisticalweight) · [`NonPointQuantitativePositionScaleOptions`](#type-nonpointquantitativepositionscaleoptions) · [`NonPointZeroSupportingPositionScaleOptions`](#type-nonpointzerosupportingpositionscaleoptions).
 
 ### `HorizonEncodingOptions` {#type-horizonencodingoptions}
 
@@ -12912,7 +12961,10 @@ export type PlotKind =
  *
  * `category`, `value` and `aggregate` (or `summary`) name the plot's roles on
  * every kind, whatever its own create action calls them: on a bar plot they
- * are written as its `x` and `y`.
+ * are written as its `x` and `y`. A statistic is an operation, a parameter
+ * object such as `{ op: "quantile", probability: 0.9 }`, or `false` for none
+ * where the kind draws its values unsummarized; one the kind cannot draw is
+ * refused with `reason: "statistic-unsupported"`.
  */
 ```
 
@@ -14539,6 +14591,17 @@ export interface RemoveCompositionChildOptions { target: string; }
 
 </details>
 
+### `RemoveFacetOptions` {#type-removefacetoptions}
+
+<details markdown="1">
+<summary>Expand RemoveFacetOptions</summary>
+
+```typescript
+export type RemoveFacetOptions = Record<string, never>;
+```
+
+</details>
+
 ### `RemoveGridOptions` {#type-removegridoptions}
 
 <details markdown="1">
@@ -14788,6 +14851,10 @@ export interface RepeatChartsOptions {
   /** Share the existing top margin rather than adding title/header reservations. Requires plot spacing. */
   topLane?: FacetTopLaneMode;
 }
+/**
+ * `removeFacet()` takes no options. On a facet, grid or repeat it returns the one chart the
+ * composition draws; on a concatenation, each facet view; on any other chart it changes nothing.
+ */
 ```
 
 </details>
@@ -16815,6 +16882,11 @@ export interface ViolinPlotOptions {
   x: ViolinPlotPositionChannel;
   y: ViolinPlotPositionChannel;
   split?: ViolinPlotSplitOptions;
+  /**
+   * The category or the split field paints the violins; any other field is
+   * the plot's series: one violin per category and series value, side by
+   * side in the category band.
+   */
   color?: ViolinPlotColorOptions;
   density?: ViolinPlotDensityOptions;
   area?: ViolinPlotAreaOptions;

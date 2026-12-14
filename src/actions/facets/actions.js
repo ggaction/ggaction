@@ -1,21 +1,22 @@
 import { hasPositionBinding, commonPositionBinding, uniquePositionBinding } from "../../core/encodingBindings.js";
 import { hierarchyFacetSource } from "../../selectors/hierarchy.js";
 import { adoptSelectionResources } from "../primitives/resourceState.js";
-import { normalizeFacetAxes, validateFacetAxisPolicy } from "../../core/facetAxisPolicy.js";
+import { hasOuterFacetAxes, normalizeFacetAxes, validateFacetAxisPolicy } from "../../core/facetAxisPolicy.js";
 import { DEFAULT_ACTION_METHODS } from "../../core/vocabulary.js";
 import { axisGraphicIds } from "../../materialization/guides/resources.js";
+import { isGuideSpaceError } from "../../materialization/guides/adoptedLayout.js";
 import { facetLegendIntent } from "../../materialization/facetGuides/owner.js";
 import { legendBlockChannels } from "../../grammar/legendBlocks.js";
 import { cartesianAxisOwners, axisTargetArgs } from "../../selectors/axes.js";
 import { resolveGraphicBounds } from "../../layout/canvas.js";
-import { action, closedAction, getWrappedActionMetadata } from "../../core/action.js";
+import { action, appendActionNodeAtPath, closedAction, getWrappedActionMetadata, registerRequestRecovery } from "../../core/action.js";
 import { registerFacetDataRevision, reviseUnitData } from "../data/revise.js";
 import { registerFacetParameterRevision, reviseUnitParameter } from "../parameters/edit.js";
 import { applyMaterializationPlan } from "../../materialization/dependencies.js";
 import { getMarkMaterializationStep } from "../../materialization/marks/index.js";
 import { buildMaterializationPlan } from "../../materialization/planner.js";
 import { freezeOwned, isPlainObject } from "../../core/immutable.js";
-import { getErrorDetails, noChange, nothingStated } from "../../core/diagnostics.js";
+import { getErrorDetails, noChange, nothingStated, nothingThere } from "../../core/diagnostics.js";
 import { findCanvasGraphic } from "../../materialization/graphicHierarchy.js";
 import { validateUserId } from "../../core/identifiers.js";
 import {
@@ -25,6 +26,7 @@ import {
   validatePositiveFinite
 } from "../../core/validation.js";
 import {
+  observedPartitionValues,
   resolveFacetDefinition,
   resolveFacetGridDefinition
 } from "../../grammar/facets/index.js";
@@ -35,6 +37,8 @@ import {
   normalizeFacetScalePolicies
 } from "../../grammar/facets/scales.js";
 import { resolveFacetLayout } from "../../layout/facets.js";
+import { DEFAULT_COMPOSITION_LAYOUT, normalizeCompositionPadding } from "../../layout/composition.js";
+import { facetGapAxis, normalizeFacetGap } from "../../core/facetGap.js";
 import { compositionChildDescriptor } from
   "../../materialization/composition.js";
 import { deriveFacetChildren } from "./derive.js";
@@ -42,6 +46,8 @@ import { resolveFacetChildrenScales } from "./derive.js";
 import { replayDerivedData } from "./replay.js";
 import { composeFacetGuides } from "./guides.js";
 import { applyCompositionState } from "../composition/actions.js";
+import { asComposedShare, composedSizeRequest, composedSizeShare, settleComposedSize, settledComposedSize,
+  unitFigureSize, withComposedSizeRequest, withoutAdoptedLayout } from "../composition/canvas.js";
 import { replayCompositionThemeState } from "../theme/composition.js";
 import { findDataset, requireDataset } from "../../selectors/datasets.js";
 import { findLayer } from "../../selectors/layers.js";
@@ -153,8 +159,46 @@ function unitContext({ deferGuideLayoutValidation: _deferred, ...context }) {
   return context;
 }
 
-function rederiveFacet(program, { scales, guides }) {
+// A partition the author left to the data (every value the data had, in the
+// order it had them) follows a revision of that data: a new value adds a cell
+// and a value the data no longer has loses its own. Values the author chose
+// stay as chosen. A facet whose cells were all in one row keeps one row.
+function followsData(previous, values, field) {
+  if (previous === undefined || !Array.isArray(values)) return false;
+  const observed = observedPartitionValues(previous.semanticSpec, previous.compositionSpec.facet.data, field);
+  return observed.length === values.length && observed.every((value, index) => value === values[index]);
+}
+
+function followedPartition(previous) {
+  const current = previous.compositionSpec;
+  const grid = current.facet.grid;
+  const role = name => followsData(previous, grid[name].values, grid[name].field)
+    ? { field: grid[name].field } : { field: grid[name].field, values: grid[name].values };
+  return {
+    ...(grid === undefined
+      ? (followsData(previous, current.facet.values, current.facet.field) ? {} : { values: current.facet.values })
+      : { rows: role("rows"), columns: role("columns") }),
+    ...(grid === undefined && current.columns < current.children.length ? { columns: current.columns } : {})
+  };
+}
+
+function partitionState(current, definition, partition) {
+  const children = definition.cells.map(cell => cell.id);
+  const facet = definition.grid === undefined
+    ? { ...current.facet, values: definition.values }
+    : { ...current.facet, values: definition.cells.map(cell => cell.value), grid: {
+        ...definition.grid, cells: definition.cells.map(cell => ({
+          id: cell.id, row: cell.row, column: cell.column,
+          rowValue: cell.rowValue, columnValue: cell.columnValue, empty: cell.empty
+        }))
+      } };
+  const columns = definition.grid?.columns.values.length ?? Math.min(partition.columns ?? children.length, children.length);
+  return { ...current, children, columns, facet };
+}
+
+function rederiveFacet(program, { scales, guides }, previous) {
   const current = program.compositionSpec;
+  const partition = previous === undefined || current.facet.repeat !== undefined ? undefined : followedPartition(previous);
   if (current.facet.repeat !== undefined) {
     const template = facetUnitTemplate(program);
     const definition = resolveRepeatDefinition(template, {
@@ -180,13 +224,13 @@ function rederiveFacet(program, { scales, guides }) {
         id: current.id,
         data: current.facet.data,
         field: current.facet.field,
-        values: current.facet.values
+        ...(partition === undefined ? { values: current.facet.values } : partition.values === undefined ? {} : { values: partition.values })
       })
     : resolveFacetGridDefinition(hierarchyFacetSource(program), {
         id: current.id,
         data: current.facet.data,
-        rows: current.facet.grid.rows,
-        columns: current.facet.grid.columns,
+        rows: partition?.rows ?? current.facet.grid.rows,
+        columns: partition?.columns ?? current.facet.grid.columns,
         combinations: current.facet.grid.combinations
       });
   const request = usedFacetScalePolicies(program, scales);
@@ -197,10 +241,11 @@ function rederiveFacet(program, { scales, guides }) {
     stripTitle: true,
     scales: request
   });
+  const partitioned = partition === undefined ? current : partitionState(current, definition, partition);
   const compositionSpec = {
-    ...current,
+    ...partitioned,
     facet: {
-      ...current.facet,
+      ...partitioned.facet,
       scales: normalized.channels,
       guides
     }
@@ -321,7 +366,9 @@ function initialFacetHeaders(value, grid) {
   return headers;
 }
 
-function composeDerivedFacet(program, args, { definition, derived, guides, scalePolicies, facet }) {
+function composeDerivedFacet(unit, args, { definition, derived, guides, scalePolicies, facet }) {
+  // The unit's own grown size is not a size asked of the composition.
+  const program = withComposedSizeRequest(unit, undefined);
   const retainedHeaders = program.materializationConfigs.facets?.[definition.id]?.headers;
   const headers = args.headers === undefined && retainedHeaders !== undefined
     ? normalizeFacetHeadersConfig(retainedHeaders)
@@ -341,7 +388,10 @@ function composeDerivedFacet(program, args, { definition, derived, guides, scale
   const compositionSpec = {
     id: definition.id, type: "facet", children: definition.cells.map(cell => cell.id),
     columns: preflight.columns, gap: preflight.gap, align: preflight.align, padding: preflight.padding,
-    ...(preflight.spacing === undefined ? {} : { spacing: preflight.spacing }),
+    // A stated spacing is kept as stated, the default included, as
+    // editCompositionLayout keeps it, so a replay keeps what was said.
+    ...(preflight.spacing !== undefined ? { spacing: preflight.spacing }
+      : args.spacing === "canvas" ? { spacing: "canvas" } : {}),
     ...(preflight.topLane === undefined ? {} : { topLane: preflight.topLane }),
     facet: { data: definition.data, ...facet, scales: scalePolicies.channels, guides }
   };
@@ -358,32 +408,37 @@ const HEADER_HEIGHT_STEPS = Object.freeze([0, 48, 96, 192, 384]);
 // Headers sit above each child plot, in the top margin of the unit. A unit
 // whose margin was fitted to its own guides has no room left there: on the
 // default layout the unit gains that room instead of rejecting the facet.
+// The Canvas edits that give the unit more room, in the order they are tried;
+// none on an exact layout.
+function headerRoomAttempts(unit, headers) {
+  const canvas = unit.materializationConfigs.canvas;
+  const margin = canvas?.margin;
+  const size = findCanvasGraphic(unit)?.properties;
+  if (canvas?.layout === "strict" || !isPlainObject(margin) || !Number.isFinite(size?.height)) return [];
+  const common = isPlainObject(headers) ? headers : {};
+  const room = Math.ceil((Number.isFinite(common.offset) ? common.offset : 10) +
+    1.5 * (Number.isFinite(common.fontSize) ? common.fontSize : 12));
+  // The unit keeps a top margin only while its margins, its guides and a
+  // readable plot fit its height, so the header room is asked for with more
+  // height until they do.
+  const explicit = canvas.size?.height === "explicit";
+  const taller = (top, extra = 0) => ({ margin: { ...margin, top },
+    ...(explicit ? { height: Math.max(size.height + top - margin.top, top + margin.bottom + HEADER_PLOT_HEIGHT) + extra } : {}) });
+  const tops = [room, 2 * room, 4 * room].filter(candidate => candidate > margin.top);
+  const heights = explicit ? HEADER_HEIGHT_STEPS : [0];
+  // A header wider than its panel needs the panel wider, not taller.
+  const widths = canvas.size?.width === "explicit" && canvas.plot === undefined && Number.isFinite(size.width)
+    ? HEADER_WIDTH_STEPS.map(step => Math.ceil(size.width * step)) : [];
+  return [...tops.flatMap(top => heights.map(extra => taller(top, extra))),
+    ...widths.flatMap(width => [{ width }, ...tops.slice(0, 1).flatMap(top => heights.slice(0, 3).map(extra => ({ width, ...taller(top, extra) })))])];
+}
+
 function withHeaderRoom(unit, headers, compose) {
   try {
     return compose(unit);
   } catch (error) {
-    const canvas = unit.materializationConfigs.canvas;
-    const margin = canvas?.margin;
-    const size = findCanvasGraphic(unit)?.properties;
-    if (getErrorDetails(error)?.reason !== "facet-header-space" || canvas?.layout === "strict" ||
-        !isPlainObject(margin) || !Number.isFinite(size?.height)) throw error;
-    const common = isPlainObject(headers) ? headers : {};
-    const room = Math.ceil((Number.isFinite(common.offset) ? common.offset : 10) +
-      1.5 * (Number.isFinite(common.fontSize) ? common.fontSize : 12));
-    // The unit keeps a top margin only while its margins, its guides and a
-    // readable plot fit its height, so the header room is asked for with more
-    // height until they do.
-    const explicit = canvas.size?.height === "explicit";
-    const taller = (top, extra = 0) => ({ margin: { ...margin, top },
-      ...(explicit ? { height: Math.max(size.height + top - margin.top, top + margin.bottom + HEADER_PLOT_HEIGHT) + extra } : {}) });
-    const tops = [room, 2 * room, 4 * room].filter(candidate => candidate > margin.top);
-    const heights = explicit ? HEADER_HEIGHT_STEPS : [0];
-    // A header wider than its panel needs the panel wider, not taller.
-    const widths = canvas.size?.width === "explicit" && canvas.plot === undefined && Number.isFinite(size.width)
-      ? HEADER_WIDTH_STEPS.map(step => Math.ceil(size.width * step)) : [];
-    const attempts = [...tops.flatMap(top => heights.map(extra => taller(top, extra))),
-      ...widths.flatMap(width => [{ width }, ...tops.slice(0, 1).flatMap(top => heights.slice(0, 3).map(extra => ({ width, ...taller(top, extra) })))])];
-    for (const attempt of attempts) {
+    if (getErrorDetails(error)?.reason !== "facet-header-space") throw error;
+    for (const attempt of headerRoomAttempts(unit, headers)) {
       try {
         return compose(unit.editCanvas(attempt));
       } catch (retried) {
@@ -394,10 +449,116 @@ function withHeaderRoom(unit, headers, compose) {
   }
 }
 
+// A request appended to a facet (larger headers, a header lane, a title) that
+// the cells' share of the figure cannot hold is not refused for lack of room:
+// the cells gain the room, as a unit gains its header room when it is
+// faceted, and the figure takes the closest size it can be drawn at. An exact
+// layout keeps its refusal.
+function recoverFacetRoom(entered, error, replay) {
+  if (entered.compositionSpec?.type !== "facet" || getErrorDetails(error)?.reason !== "facet-header-space") return undefined;
+  const headers = entered.materializationConfigs.facets?.[entered.compositionSpec.id]?.headers;
+  for (const attempt of headerRoomAttempts(facetUnitTemplate(entered, true), headers?.common)) {
+    let roomier;
+    try {
+      roomier = asComposedShare(() => entered.editFacetSource({ action: { method: "editCanvas", options: attempt } }));
+    } catch {
+      continue;
+    }
+    try {
+      return replay(roomier);
+    } catch (retried) {
+      if (getErrorDetails(retried)?.reason !== "facet-header-space") return undefined;
+    }
+  }
+  return undefined;
+}
+registerRequestRecovery(recoverFacetRoom);
+
+// A source replay (`editFacetSource`) faceting its revised unit again. The
+// replay keeps the whole size the composition had; a new facet takes it from
+// the chart it draws.
+let replaying = 0;
+
+function replayFacet(run) {
+  replaying += 1;
+  try {
+    return run();
+  } finally {
+    replaying -= 1;
+  }
+}
+
+// The chart's Canvas is the whole figure: the cells share it. An exact plot
+// size states each cell instead, and the figure grows around the cells.
+function keepFigure(unit, composed) {
+  if (replaying > 0) return composed;
+  return settleComposedSize(composed, unitFigureSize(unit), composed.editCanvas);
+}
+
+function cellTracks(count, columns, grid) {
+  if (grid !== undefined) return { columns: grid.columns.values.length, rows: grid.rows.values.length };
+  const across = Number.isInteger(columns) && columns > 0 ? Math.min(columns, count) : count;
+  return { columns: across, rows: Math.ceil(count / across) };
+}
+
+// Before the cells are derived the unit takes its share of the whole figure,
+// the gaps and padding set aside, so a facet is derived once at the size it
+// is drawn. The room a facet adds beyond that (plot spacing, headers that
+// need a lane, shared legends, titles) is settled afterwards by sharing the
+// whole size again. A replay keeps the cells it has.
+function sizedForCells(unit, args, tracks) {
+  if (replaying > 0) return unit;
+  const whole = unitFigureSize(unit);
+  if (whole === undefined) return unit;
+  let gap, padding;
+  try {
+    gap = normalizeFacetGap(args.gap ?? DEFAULT_COMPOSITION_LAYOUT.gap);
+    padding = normalizeCompositionPadding(args.padding ?? DEFAULT_COMPOSITION_LAYOUT.padding);
+  } catch {
+    return unit;
+  }
+  const share = {
+    width: (whole.width - facetGapAxis(gap, "x") * (tracks.columns - 1) - padding.left - padding.right) / tracks.columns,
+    height: (whole.height - facetGapAxis(gap, "y") * (tracks.rows - 1) - padding.top - padding.bottom) / tracks.rows
+  };
+  const current = findCanvasGraphic(unit).properties;
+  if (!(share.width >= 1 && share.height >= 1) ||
+      (Math.abs(share.width - current.width) < 0.5 && Math.abs(share.height - current.height) < 0.5)) return unit;
+  const modes = unit.materializationConfigs.canvas?.size;
+  let sized;
+  try {
+    sized = unit.editCanvas(share);
+  } catch {
+    // A unit that cannot be drawn at its share is faceted at its own size;
+    // the share-out after it finds the closest figure.
+    return unit;
+  }
+  // The share is not a size the author gave the unit: it keeps how its own
+  // size was given.
+  return modes === undefined ? sized : sized._withCanvasConfig({ ...sized.materializationConfigs.canvas, size: modes });
+}
+
+// A facet is composed from the unit at its share of the figure, or, when the
+// share cannot hold what the facet adds (headers wider than a narrow cell, a
+// legend taller than a short one), from the unit at its own size: the
+// share-out that follows finds the closest figure the cells can be drawn at.
+function composeAtShare(unit, sized, compose) {
+  if (sized === unit) return compose(unit);
+  try {
+    return compose(sized);
+  } catch (error) {
+    if (getErrorDetails(error)?.reason !== "facet-header-space" && !isGuideSpaceError(error)) throw error;
+    return compose(unit);
+  }
+}
+
 function partitionFacetAction(op, description, definitionResolver) {
   return closedAction({ op, description }, op === "facet" ? FACET_OPTIONS : FACET_GRID_OPTIONS,
     function (args = {}) {
-      return withHeaderRoom(this, args.headers, unit => partitionFacet.call(unit, args, definitionResolver));
+      const definition = definitionResolver(hierarchyFacetSource(this), args);
+      const sized = sizedForCells(this, args, cellTracks(definition.cells.length, args.columns, definition.grid));
+      return keepFigure(this, composeAtShare(this, sized, unit =>
+        withHeaderRoom(unit, args.headers, room => partitionFacet.call(room, args, definitionResolver))));
     });
 }
 
@@ -622,6 +783,7 @@ export const repeatCharts = /* @__PURE__ */ closedAction(
     const guides = normalizeGuides(args.guides);
     const definition = resolveRepeatDefinition(this, args);
     validateFacetAxisPolicy(guides.axes, resolveFacetFamily(this.semanticSpec).family, true);
+    const sized = sizedForCells(this, args, cellTracks(definition.fields.length, args.columns));
     const requestedScales = {
       ...(args.scales ?? {}),
       [definition.policyKey]: args.scales?.[definition.policyKey] ?? "independent"
@@ -630,17 +792,11 @@ export const repeatCharts = /* @__PURE__ */ closedAction(
       this.semanticSpec,
       requestedScales
     );
-    const derived = deriveRepeatChildren(
-      this,
-      definition,
-      requestedScales,
-      true
-    );
-    return composeDerivedFacet(this, args, {
-      definition, derived, guides, scalePolicies,
+    return keepFigure(this, composeAtShare(this, sized, unit => composeDerivedFacet(unit, args, {
+      definition, derived: deriveRepeatChildren(unit, definition, requestedScales, true), guides, scalePolicies,
       facet: { values: definition.fields,
         repeat: { target: definition.target, channel: definition.channel, fields: definition.fields } }
-    });
+    })));
   }
 );
 
@@ -775,6 +931,178 @@ function adoptUnitState(program, actionOwner, preferSource = false) {
   });
 }
 
+const FACET_KINDS = new Set(["facet", "facetGrid", "repeatCharts"]);
+
+// A unit action said to a facet is the author's request about the chart the
+// facet draws, so it runs on that chart as a request of its own: the rules a
+// request gets (a legend that follows a new encoding, routes, retries that
+// make room, invariants) are the ones it would get without the facet. Its
+// trace stays under this editFacetSource.
+function authoredSourceRequest(owner, unit, method, options) {
+  const standalone = new unit.constructor({ ...unit, actionStack: [], actionSequence: unit._actionSequence });
+  const revised = standalone[method](options);
+  const parent = owner.actionStack.at(-1);
+  if (parent === undefined || revised.trace.children.length === standalone.trace.children.length) {
+    return new unit.constructor({ ...revised, actionStack: unit.actionStack, actionSequence: revised._actionSequence });
+  }
+  const node = revised.trace.children.at(-1);
+  return new unit.constructor({ ...revised, trace: appendActionNodeAtPath(unit.trace, parent.path, node).root,
+    actionStack: unit.actionStack, actionSequence: revised._actionSequence });
+}
+
+// A Canvas size said to the chart a facet draws (a `facetSource` target, or
+// `editFacetSource({ action })`), not to the facet: the author states the
+// size of each cell, and the figure is what the cells and its room make.
+function statesCellSize(method, options) {
+  return ["editCanvas", "createCanvas"].includes(method) && isPlainObject(options) &&
+    composedSizeShare() === undefined && ["width", "height", "plot"].some(key => Object.hasOwn(options, key));
+}
+
+// A retained child is partitioned and may hide outer guide parts. Restore
+// full-data mark items and the axis parts its configs describe, so the unit
+// is the complete chart the facet draws.
+function restoreFullSourceUnit(template) {
+  let unit = applyMaterializationPlan(template, buildMaterializationPlan({
+    marks: template.semanticSpec.layers.map(layer => getMarkMaterializationStep(template, layer))
+  }));
+  for (const axis of cartesianAxisOwners(unit)) {
+    const config = unit.guideConfigs.axis?.[axis.id] ?? {};
+    const ids = axisGraphicIds(axis.channel, axis.id);
+    for (const [index, component] of ["line", "ticks", "labels", "title"].entries()) {
+      if (!config[component] || unit.graphicSpec.objects[ids[index]]) continue;
+      const { mode, inferredValues, inferredText, inferredRotation, inferredOffset, ...options } = config[component];
+      if (mode === "values") delete options.count;
+      if (mode === "count") delete options.values;
+      const suffix = component[0].toUpperCase() + component.slice(1);
+      unit = unit[`create${axis.channel.toUpperCase()}Axis${suffix}`]({
+        ...options, ...axisTargetArgs(axis.id, axis.channel)
+      });
+    }
+  }
+  return unit;
+}
+
+// The one chart a facet, grid or repeat draws, as it would be without the
+// composition: the complete source unit at the whole figure's size, with the
+// title the composition owns.
+function facetSourceChart(program) {
+  let unit = restoreFullSourceUnit(facetUnitTemplate(program, true));
+  const request = composedSizeRequest(program);
+  if (request !== undefined) {
+    const modes = unit.materializationConfigs.canvas?.size;
+    unit = withoutAdoptedLayout(unit).editCanvas(request);
+    // The cells' share kept how the unit's size was given; so does the chart.
+    if (modes !== undefined) unit = unit._withCanvasConfig({ ...unit.materializationConfigs.canvas, size: modes });
+  }
+  if (program.semanticSpec.title.text !== undefined) {
+    unit = unit.createTitle({ ...program.titleConfig, ...program.semanticSpec.title });
+  }
+  return unit;
+}
+
+// What a facet keeps when it is faceted again: its layout, guide, scale and
+// header decisions, except what the new request states and what belongs to
+// the partition it replaces (field, values, rows, columns, data, repeated
+// fields). A carried decision the new partition cannot take is dropped, not
+// refused: it was not stated by this request.
+function carriedFacetOptions(program, unit, method, options) {
+  const current = program.compositionSpec;
+  const carried = { id: current.id, gap: current.gap, align: current.align, padding: current.padding };
+  const spacing = current.spacing;
+  if (spacing !== undefined && !(spacing === "content" && method === "facetGrid")) {
+    carried.spacing = spacing;
+    if (current.topLane !== undefined) carried.topLane = current.topLane;
+  }
+  // A one-field facet or repeat in one row was not asked to wrap; one that
+  // wraps keeps its column count where it fits.
+  if (method !== "facetGrid" && current.facet.grid === undefined && current.columns < current.children.length) {
+    carried.columns = current.columns;
+  }
+  const family = resolveFacetFamily(unit.semanticSpec).family;
+  const axes = current.facet.guides.axes;
+  const legend = current.facet.guides.legend;
+  let axesFit = true;
+  try {
+    validateFacetAxisPolicy(axes, family, method === "repeatCharts");
+  } catch {
+    axesFit = false;
+  }
+  const guides = { ...(axesFit && axes !== "each" ? { axes } : {}), ...(legend === false ? {} : { legend }) };
+  if (Object.keys(guides).length > 0) carried.guides = guides;
+  // The repeated channel's own policy belongs to the repeat recipe.
+  const repeatedKey = repeat => repeat === undefined ? undefined
+    : isPlainObject(repeat.channel) ? "parallelDimensions" : repeat.channel;
+  const dropped = new Set([repeatedKey(current.facet.repeat),
+    method === "repeatCharts" ? repeatedKey(options) : undefined]);
+  const scales = Object.fromEntries(Object.entries(usedFacetScalePolicies(unit, current.facet.scales))
+    .filter(([channel]) => !dropped.has(channel)));
+  if (Object.keys(scales).length > 0) carried.scales = scales;
+  const merged = { ...carried, ...options,
+    ...(options.guides === undefined || carried.guides === undefined ? {} : { guides: { ...carried.guides, ...options.guides } }),
+    ...(options.scales === undefined || carried.scales === undefined ? {} : { scales: { ...carried.scales, ...options.scales } }) };
+  return merged;
+}
+
+function carriedFacetHeaders(program, method) {
+  const headers = program.materializationConfigs.facets?.[program.compositionSpec.id]?.headers;
+  if (!isPlainObject(headers)) return undefined;
+  const normalized = normalizeFacetHeadersConfig(headers);
+  const defaults = createDefaultFacetHeaders();
+  if (method === "facetGrid") {
+    const column = normalized.column;
+    if (["top", "bottom"].includes(column.side)) return normalized;
+    return { ...normalized, column: { ...column, side: defaults.column.side } };
+  }
+  // Row headers belong to a row-column grid.
+  return { ...normalized, row: defaults.row };
+}
+
+function reviseFacet(program, method, options) {
+  if (!isPlainObject(options)) throw new TypeError(`${method} options must be a plain object.`);
+  let unit = facetSourceChart(program);
+  const merged = carriedFacetOptions(program, unit, method, options);
+  const id = merged.id;
+  const headers = options.headers === undefined ? carriedFacetHeaders(program, method) : undefined;
+  if (headers !== undefined) unit = unit._withMaterializationConfig(["facets", id], { headers });
+  // An authored parent legend is restored as it was, like a source replay does.
+  const authored = isPlainObject(merged.guides?.legend) && merged.guides.legend === program.compositionSpec.facet.guides.legend;
+  const request = authored ? { ...merged, guides: { ...merged.guides, legend: false } } : merged;
+  let revised = unit[method](request);
+  if (authored) {
+    const spec = revised.compositionSpec;
+    revised = revised._withCompositionState({ children: revised.children,
+      compositionSpec: { ...spec, facet: { ...spec.facet, guides: { ...spec.facet.guides, legend: merged.guides.legend } } } })
+      .materializeComposition();
+  }
+  return revised;
+}
+
+export const removeFacet = /* @__PURE__ */ action(
+  {
+    op: "removeFacet",
+    description: "Return a facet, grid or repeat to the one chart it draws.",
+    scope: "any"
+  },
+  function (args = {}) {
+    validateOptionObject(args, [], "removeFacet");
+    // A chart with no facet has nothing to remove: the request leaves it as it is.
+    const paths = facetViewPaths(this);
+    if (paths.length === 0) throw nothingThere("removeFacet found no facet, grid or repeat to remove.");
+    if (this.compositionSpec.type !== "facet") {
+      // A concatenation is several charts: each facet among its views returns
+      // to its chart, and the others stay as they are.
+      return removeFacet.call(this, { target: paths.map(childPath => ({ childPath })) });
+    }
+    return facetSourceChart(this);
+  }
+);
+
+function facetViewPaths(program, path = []) {
+  if (program.compositionSpec === undefined) return [];
+  if (program.compositionSpec.type === "facet") return [path];
+  return program.compositionSpec.children.flatMap(id => facetViewPaths(program.children[id], [...path, id]));
+}
+
 // Retained source revisions preserve the authored partition identity even when
 // its physical snapshot id changes. Only active common ancestors are eligible.
 function revisedPartitionAnchor(previous, source) {
@@ -806,7 +1134,7 @@ export const editFacetSource = /* @__PURE__ */ closedAction(
     if (Object.hasOwn(args, "program") === Object.hasOwn(args, "action")) {
       throw nothingStated(new Error("editFacetSource requires exactly one of program or action."));
     }
-    let source = args.program, owner = this, parentGuides = current.facet.guides;
+    let source = args.program, owner = this, parentGuides = current.facet.guides, cellSize = false;
     if (args.action !== undefined) {
       validateOptionObject(args.action, ["method", "options"], "editFacetSource action");
       const method = validateNonEmptyString(args.action.method, "editFacetSource action method");
@@ -816,26 +1144,22 @@ export const editFacetSource = /* @__PURE__ */ closedAction(
           /^(?:_|materialize|rematerialize|replay|editSemantic$|editGraphics$|createGraphics$)/.test(method)) {
         throw new Error("editFacetSource action requires a unit chart-authoring action.");
       }
-      // A retained child is partitioned and may hide outer guide parts. Restore
-      // full-data mark items before source actions inspect their item grain.
-      unit = applyMaterializationPlan(unit, buildMaterializationPlan({
-        marks: unit.semanticSpec.layers.map(layer => getMarkMaterializationStep(unit, layer))
-      }));
-      for (const axis of cartesianAxisOwners(unit)) {
-        const config = unit.guideConfigs.axis?.[axis.id] ?? {};
-        const ids = axisGraphicIds(axis.channel, axis.id);
-        for (const [index, component] of ["line", "ticks", "labels", "title"].entries()) {
-          if (!config[component] || unit.graphicSpec.objects[ids[index]]) continue;
-          const { mode, inferredValues, inferredText, inferredRotation, inferredOffset, ...options } = config[component];
-          if (mode === "values") delete options.count;
-          if (mode === "count") delete options.values;
-          const suffix = component[0].toUpperCase() + component.slice(1);
-          unit = unit[`create${axis.channel.toUpperCase()}Axis${suffix}`]({
-            ...options, ...axisTargetArgs(axis.id, axis.channel)
-          });
-        }
+      const options = args.action.options ?? {};
+      // Faceting the chart a facet draws is another facet of that chart: the
+      // later request decides the partition and the rest is kept.
+      if (FACET_KINDS.has(method)) return reviseFacet(this, method, options);
+      cellSize = statesCellSize(method, options);
+      unit = restoreFullSourceUnit(unit);
+      // A cell's size, shared out or stated, is drawn from the authored unit.
+      if (cellSize || method === "editCanvas" && composedSizeShare() !== undefined) unit = withoutAdoptedLayout(unit);
+      let revised = authoredSourceRequest(this, unit, method, options);
+      // The cells' share of a composed size is not a size the author gave the
+      // unit: it keeps how its own size was given.
+      if (method === "editCanvas" && composedSizeShare()?.keepModes &&
+          unit.materializationConfigs.canvas?.size !== undefined) {
+        revised = revised._withCanvasConfig({ ...revised.materializationConfigs.canvas,
+          size: unit.materializationConfigs.canvas.size });
       }
-      const revised = unit[method](args.action.options ?? {});
       if (method === "createLegend" && parentGuides.legend?.type === "authored-legend") {
         const restored = Object.entries(unit.guideConfigs.suppressedLegends ?? {}).flatMap(([target, { channels }]) =>
           channels.filter(channel => !revised.guideConfigs.suppressedLegends?.[target]?.channels.includes(channel))
@@ -853,6 +1177,12 @@ export const editFacetSource = /* @__PURE__ */ closedAction(
         actionSequence: revised._actionSequence });
       source = new this.constructor({ ...revised, actionStack: [], actionSequence: revised._actionSequence });
     }
+    // The whole size the figure keeps: a revised unit program is the chart
+    // faceted again, so its Canvas is the whole figure, as with facet(); a
+    // source action keeps what was asked, unless it states each cell's size.
+    const request = args.program !== undefined ? unitFigureSize(source)
+      : cellSize || source.materializationConfigs.canvas?.plot !== undefined ? undefined
+        : composedSizeRequest(this);
     let base = adoptUnitState(source, owner, args.action !== undefined);
     if (facetConfig !== undefined) {
       base = base._withMaterializationConfig(["facets", current.id], facetConfig);
@@ -866,12 +1196,14 @@ export const editFacetSource = /* @__PURE__ */ closedAction(
     const scales = usedFacetScalePolicies(base,
       usedFacetScalePolicies(this, current.facet.scales));
     const anchor = current.facet.repeat === undefined ? revisedPartitionAnchor(this, base) : current.facet.data;
+    const partition = current.facet.repeat === undefined ? followedPartition(this) : undefined;
+    revised = replayFacet(() => {
     if (current.facet.grid !== undefined) {
-      revised = base.facetGrid({
+      return base.facetGrid({
         id: current.id,
         data: anchor,
-        rows: current.facet.grid.rows,
-        columns: current.facet.grid.columns,
+        rows: partition.rows,
+        columns: partition.columns,
         combinations: current.facet.grid.combinations,
         gap: current.gap,
         ...(current.spacing === undefined ? {} : { spacing: current.spacing }),
@@ -882,7 +1214,7 @@ export const editFacetSource = /* @__PURE__ */ closedAction(
         guides
       });
     } else if (current.facet.repeat !== undefined) {
-      revised = base.repeatCharts({
+      return base.repeatCharts({
         id: current.id,
         ...current.facet.repeat,
         columns: current.columns,
@@ -894,13 +1226,13 @@ export const editFacetSource = /* @__PURE__ */ closedAction(
         scales,
         guides
       });
-    } else {
-      revised = base.facet({
+    }
+    return base.facet({
         id: current.id,
         data: anchor,
         field: current.facet.field,
-        values: current.facet.values,
-        columns: current.columns,
+        ...(partition.values === undefined ? {} : { values: partition.values }),
+        ...(partition.columns === undefined ? {} : { columns: partition.columns }),
         gap: current.gap,
         ...(current.spacing === undefined ? {} : { spacing: current.spacing }),
         ...(current.topLane === undefined ? {} : { topLane: current.topLane }),
@@ -909,7 +1241,7 @@ export const editFacetSource = /* @__PURE__ */ closedAction(
         scales,
         guides
       });
-    }
+    });
     if (authored) {
       const spec = revised.compositionSpec;
       revised = revised._withCompositionState({ children: revised.children,
@@ -929,10 +1261,11 @@ export const editFacetSource = /* @__PURE__ */ closedAction(
         ...this.semanticSpec.title
       });
     }
-    return replayCompositionThemeState(
+    revised = replayCompositionThemeState(
       revised,
       this.materializationConfigs.theme
     );
+    return settleComposedSize(revised, request, revised.editCanvas, { settled: settledComposedSize(this, request) });
   }
 );
 
@@ -948,8 +1281,10 @@ export function registerFacetActions(ProgramClass) {
       semanticSpec: { ...unit.semanticSpec, title: program.semanticSpec.title },
       graphicSpec: program.graphicSpec,
       children: program.children,
+      // The composed Canvas (and the whole size asked of it) stays the parent's.
       materializationConfigs: { ...unit.materializationConfigs,
         facets: program.materializationConfigs.facets,
+        ...(program.materializationConfigs.canvas === undefined ? {} : { canvas: program.materializationConfigs.canvas }),
         ...(program.titleConfig === undefined ? {} : { title: program.titleConfig }) },
       actionSequence: unit._actionSequence,
       compositionSpec: { ...current, facet: { ...current.facet,
@@ -970,14 +1305,16 @@ export function registerFacetActions(ProgramClass) {
       semanticSpec: { ...unit.semanticSpec, title: program.semanticSpec.title },
       graphicSpec: program.graphicSpec,
       children: program.children,
+      // The composed Canvas (and the whole size asked of it) stays the parent's.
       materializationConfigs: { ...unit.materializationConfigs,
         facets: program.materializationConfigs.facets,
+        ...(program.materializationConfigs.canvas === undefined ? {} : { canvas: program.materializationConfigs.canvas }),
         ...(program.titleConfig === undefined ? {} : { title: program.titleConfig }) },
       actionSequence: unit._actionSequence,
       compositionSpec: { ...current, facet: { ...current.facet,
         data: plan.replacements.get(current.facet.data) ?? current.facet.data } }
     });
-    return rederiveFacet(revised, current.facet);
+    return rederiveFacet(revised, current.facet, program);
   });
   ProgramClass.prototype.replayDerivedData = replayDerivedData;
   ProgramClass.prototype.composeFacetGuides = composeFacetGuides;
@@ -988,4 +1325,5 @@ export function registerFacetActions(ProgramClass) {
   ProgramClass.prototype.editFacetScales = editFacetScales;
   ProgramClass.prototype.editFacetGuides = editFacetGuides;
   ProgramClass.prototype.editFacetSource = editFacetSource;
+  ProgramClass.prototype.removeFacet = removeFacet;
 }

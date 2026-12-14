@@ -34,7 +34,8 @@ test("a unit of any size can be faceted", () => {
 });
 
 test("a unit that already has room for its headers is not resized", () => {
-  const facet = unit({ width: 320, height: 240 }).facet({ field: "panel" });
+  // The Canvas is the whole figure: three 320 by 240 cells and their gaps.
+  const facet = unit({ width: 3 * 320 + 2 * 16, height: 240 }).facet({ field: "panel" });
   assert.deepEqual(size(firstChild(facet)), { width: 320, height: 240 });
 });
 
@@ -55,15 +56,18 @@ test("exact layout still refuses a unit that cannot hold its guides", () => {
 });
 
 test("a title wider than the facet wraps to it", () => {
-  const facet = unit({ width: 200, height: 150 }).facet({ field: "panel" });
+  // The Canvas is the whole figure: three panels with room to spare in height.
+  const facet = unit({ width: 767, height: 300 }).facet({ field: "panel" });
   const titled = facet.createTitle({ text: LONG_TITLE });
   assert.ok(titled.graphicSpec.objects.chartTitle.items.length > 1);
-  assert.ok(size(titled).height > size(facet).height);
-  assert.equal(size(titled).width, size(facet).width);
+  // The title's lines take their room from the cells: the figure keeps its size.
+  assert.deepEqual(size(titled), size(facet));
+  assert.ok(size(firstChild(titled)).height < size(firstChild(facet)).height);
   // A title that fits stays on one line, and an authored width is kept.
-  const wide = unit({ width: 640, height: 400 }).facet({ field: "panel" }).createTitle({ text: LONG_TITLE });
+  const figure = { width: 3 * 640 + 2 * 16, height: 400 };
+  const wide = unit(figure).facet({ field: "panel" }).createTitle({ text: LONG_TITLE });
   assert.equal(wide.graphicSpec.objects.chartTitle.items, undefined);
-  const authored = unit({ width: 640, height: 400 }).facet({ field: "panel" }).createTitle({ text: LONG_TITLE, maxWidth: 300 });
+  const authored = unit(figure).facet({ field: "panel" }).createTitle({ text: LONG_TITLE, maxWidth: 300 });
   assert.ok(authored.graphicSpec.objects.chartTitle.items.length > 1);
 });
 
@@ -87,10 +91,13 @@ test("a legend request on a facet without a parent legend reaches the legend its
 });
 
 test("a parent legend is still the one a legend request edits", () => {
-  const shared = unit({ width: 320, height: 240 }).facet({ field: "panel", guides: { legend: "shared" } });
+  // The Canvas is the whole figure: three 320 by 240 panels and the legend beside them.
+  const shared = unit({ width: 992, height: 240 }).facet({ field: "panel", guides: { legend: "shared" } });
   const moved = shared.editLegend({ position: "bottom" });
   assert.notEqual(moved.compositionSpec.facet.guides.legend, false);
-  assert.ok(size(moved).height > size(shared).height);
+  // The legend below takes its room from the cells: the figure keeps its size.
+  assert.deepEqual(size(moved), size(shared));
+  assert.ok(size(firstChild(moved)).height < size(firstChild(shared)).height);
 });
 
 test("a refused facet says why", () => {

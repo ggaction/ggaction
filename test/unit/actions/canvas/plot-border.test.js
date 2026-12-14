@@ -163,7 +163,8 @@ test("scale edits, source revisions, and persistence retain the Canvas border", 
 });
 
 test("facet child replay preserves one correctly inset border per cell", () => {
-  const initial = scaffold(chart().createCanvas({ ...layout, plotBorder: {} }));
+  // The Canvas is the whole figure: two cells of the 420 by 320 layout and their gap.
+  const initial = scaffold(chart().createCanvas({ ...layout, width: 2 * layout.width + 16, plotBorder: {} }));
   const stored = serializeProgram(initial);
   const faceted = initial.facet({ field: "group", guides: { axes: "each", legend: false } });
   assert.equal(Object.keys(faceted.children).length, 2);

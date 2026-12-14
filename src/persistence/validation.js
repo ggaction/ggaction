@@ -370,8 +370,14 @@ export function* validateProgramStateStages(program, path, { allowMissingLookupS
   }
   validateResponsiveCanvasState(program.materializationConfigs.canvas, program.graphicSpec.objects.canvas?.properties);
   const cartesianOwners = cartesianAxisOwners(program);
+  // A facet keeps the axis configs of the chart it draws; their label layout
+  // was found on the cells' Canvas, which the facet's own composed Canvas is not.
+  const labelCanvases = program.compositionSpec?.type === "facet"
+    ? program.compositionSpec.children.map(id => program.children?.[id]?.materializationConfigs.canvas)
+    : [program.materializationConfigs.canvas];
+  const labelsAdopted = labelCanvases.some(canvasAdoptsLabelFallback);
   for (const [id, axis] of Object.entries(program.guideConfigs.axis ?? {})) {
-    validateResponsiveLabelState(axis?.labels, { adopted: canvasAdoptsLabelFallback(program.materializationConfigs.canvas) });
+    validateResponsiveLabelState(axis?.labels, { adopted: labelsAdopted });
     if (axis?.labels?.responsive !== undefined && !cartesianOwners.some(owner => owner.id === id)) {
       throw invalidSnapshot("Responsive labels require a Cartesian axis owner.", path);
     }

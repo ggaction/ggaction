@@ -380,6 +380,7 @@ Use document search with `Ctrl+K`, or filter the alphabetical list by action nam
 | [`removeCoordinate`](./actions/charts-data.md#removecoordinate) | H2 | user-facing | core |
 | [`removeData`](./actions/charts-data.md#removedata) | H2 | user-facing | core |
 | [`removeEncoding`](./actions/encodings.md#removeencoding) | H2, H3 | user-facing | encodings |
+| [`removeFacet`](./actions/charts-data.md#removefacet) | H3 | user-facing | composition |
 | [`removeGrid`](./actions/guides.md#removegrid) | H3 | user-facing | grid |
 | [`removeJitter`](./actions/marks.md#removejitter) | H3 | user-facing | marks |
 | [`removeLabelLayout`](./actions/marks.md#removelabellayout) | H3 | user-facing | marks |

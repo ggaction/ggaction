@@ -65,12 +65,19 @@ the deterministic slot name `view-1`, `view-2`, and so on. Use
 
 ## Automatic and explicit child sizes
 
-The parent Canvas size is inferred from child dimensions, gap, and padding.
-`editCanvas({ width, height })` on the composition asks for the composed size
-instead: the room the composition adds stays and the views share the rest in
-the proportions they have (a facet shares it among its columns and rows). When
+A Canvas size is the size of the whole figure. A concatenation draws several
+charts, so its parent Canvas size is inferred from child dimensions, gap, and
+padding. A facet, grid or repeat draws one chart several times, so that chart's
+Canvas size (stated or the default 640 × 400) is the whole figure and the cells
+share it; an exact `plot` size states each cell instead
+([Facets](./composition/facets.md#the-canvas-size-is-the-whole-figure)).
+`editCanvas({ width, height })` on any composition asks for the composed size:
+the room the composition adds stays and the views share the rest in
+the proportions they have (a facet shares it among its columns and rows). The
+asked size is kept, so a later title, legend, header or layout edit takes its
+room from the views instead of growing the figure. When
 the views cannot be drawn in that size the composition is the nearest size
-that draws them.
+that draws them, and `inspectProgram` reports a `canvas-grown` finding.
 For `hconcat`, children whose height was omitted in `createCanvas` expand to the
 largest child height. For `vconcat`, children whose width was omitted expand to
 the largest child width. A unit child rematerializes against that resolved size.
