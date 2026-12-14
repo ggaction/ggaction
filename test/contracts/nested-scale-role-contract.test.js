@@ -709,6 +709,21 @@ function buildScaleWitness(action, path, type) {
           : "value",
         guides: false
       });
+    case "editRadarPlot": {
+      // The radar editor takes createRadarPlot's options: each path is stated on a plain long radar.
+      const radar = radarSource().createRadarPlot({ category: "category", value: "value", guides: false });
+      if (path === "color.scale.type") {
+        return radar.editRadarPlot({ color: {
+          field: type === "ordinal" ? "series" : "colorValue",
+          fieldType: type === "ordinal" ? "nominal" : "quantitative",
+          scale: colorScale(type)
+        } });
+      }
+      if (path === "strokeDash.scale.type") return radar.editRadarPlot({ strokeDash: { field: "series", scale: { type } } });
+      return radar.editRadarPlot(path.startsWith("category.")
+        ? { category: { field: "category", fieldType: "nominal", scale: { type } } }
+        : { value: { field: "value", fieldType: "quantitative", scale: positionScale(type) } });
+    }
     case "createRugPlot":
       return path.startsWith("x.")
         ? source().createRugPlot({
@@ -911,7 +926,8 @@ function buildScaleWitness(action, path, type) {
       const box = source().createBoxPlot({
         x: positionChannel("band"), y: positionChannel("linear"), guides: false
       });
-      return box.editBoxPlot(distributionPositions(path, type));
+      // The per-kind editor takes its create action's options, colour included.
+      return box.editBoxPlot(path === "color.scale.type" ? distributionColorOptions(type) : distributionPositions(path, type));
     }
     case "createGradientPlot":
       return source().createGradientPlot({
@@ -923,7 +939,7 @@ function buildScaleWitness(action, path, type) {
       const gradient = source().createGradientPlot({
         x: positionChannel("band"), y: positionChannel("linear"), guides: false
       });
-      return gradient.editGradientPlot(distributionPositions(path, type));
+      return gradient.editGradientPlot(path === "color.scale.type" ? distributionColorOptions(type) : distributionPositions(path, type));
     }
     case "createViolinPlot":
       return source().createViolinPlot({
@@ -938,7 +954,9 @@ function buildScaleWitness(action, path, type) {
     case "editViolinPlot":
       return source()
         .createViolinPlot({ x: "category", y: "value", guides: false })
-        .editViolinPlot(distributionPositions(path, type));
+        .editViolinPlot(path === "color.scale.type"
+          ? { x: positionChannel("band"), y: positionChannel("linear"), color: colorChannel(type) }
+          : distributionPositions(path, type));
     case "createParallelCoordinates":
       return source().createParallelCoordinates({
         dimensions: [
