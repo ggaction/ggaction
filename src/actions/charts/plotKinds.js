@@ -245,7 +245,8 @@ export const PLOT_KINDS = Object.freeze({
   // A box or violin plot coloured by a second field stands one distribution
   // per category and series side by side in the band (grouped boxes). Like
   // every create facade, it draws the default guides unless told not to.
-  box: { action: "createBoxPlot", spelling: "positions", needs: CATEGORY, aggregates: "ignored", read: readPositions,
+  // A box's `summary` names its precomputed summary columns: its own word.
+  box: { action: "createBoxPlot", spelling: "positions", own: ["summary"], needs: CATEGORY, aggregates: "ignored", read: readPositions,
     write: writeTypedPositions, split: BY_COLOR },
   violin: { action: "createViolinPlot", spelling: "positions", needs: CATEGORY, aggregates: "ignored", read: readPositions,
     write: writeTypedPositions, split: BY_COLOR },
@@ -322,7 +323,7 @@ const readShared = readCategoryValue("summary");
  */
 export function sharedRoles(kind, changes, context) {
   const definition = PLOT_KINDS[kind];
-  const own = new Set([...Object.values(ROLE_OPTIONS[definition.spelling]), definition.summarized]);
+  const own = new Set([...Object.values(ROLE_OPTIONS[definition.spelling]), definition.summarized, ...(definition.own ?? [])]);
   const foreign = Object.keys(changes).filter(word => SHARED_WORDS.includes(word) && !own.has(word));
   if (foreign.length === 0) return undefined;
   const said = {};

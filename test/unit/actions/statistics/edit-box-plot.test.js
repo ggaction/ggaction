@@ -47,17 +47,12 @@ test("revises one box summary and rebinds every owned component", () => {
       y: { field: "Miles_per_Gallon" },
       ...editOptions
     });
-  const summaryId = "boxPlotSummaryDataRevision1";
-  const outlierId = "boxPlotOutlierDataRevision1";
-
-  assert.equal(
-    edited.semanticSpec.datasets.some(dataset => dataset.id === "boxPlotSummaryData"),
-    false
-  );
-  assert.equal(
-    edited.semanticSpec.datasets.some(dataset => dataset.id === "boxPlotOutlierData"),
-    false
-  );
+  // The plot is made again from its request: one summary table serves every
+  // summary component and the outliers read their own table, as on the plot
+  // the same request creates.
+  const summaryId = edited.markConfigs.boxPlot.boxPlot.summaryId;
+  const outlierId = edited.semanticSpec.layers.find(layer => layer.id === "boxPlotOutliers").data;
+  assert.notEqual(summaryId, outlierId);
   for (const id of [
     "boxPlot",
     "boxPlotWhisker",
@@ -70,10 +65,6 @@ test("revises one box summary and rebinds every owned component", () => {
       summaryId
     );
   }
-  assert.equal(
-    edited.semanticSpec.layers.find(layer => layer.id === "boxPlotOutliers").data,
-    outlierId
-  );
   for (const id of ["boxPlot", "boxPlotWhisker", "boxPlotMedian", "boxPlotOutliers"]) {
     assertEquivalentMeaning(edited.graphicSpec.objects[id], direct.graphicSpec.objects[id]);
   }
@@ -167,15 +158,8 @@ test("revises box source and position roles while retaining stable components", 
   });
 
   assert.equal(sourceEdited.markConfigs.distribution.boxPlot.source, "alternate");
-  assert.equal(
-    sourceEdited.markConfigs.distribution.boxPlot.summaryId,
-    "distributionSummaryDataRevision1"
-  );
   assert.equal(flipped.markConfigs.distribution.boxPlot.orientation, "horizontal");
-  assert.equal(
-    flipped.markConfigs.distribution.boxPlot.summaryId,
-    "distributionSummaryDataRevision2"
-  );
+  const flippedSummary = flipped.markConfigs.distribution.boxPlot.summaryId;
   assert.deepEqual(
     flipped.semanticSpec.layers.map(layer => layer.id),
     sourceEdited.semanticSpec.layers.map(layer => layer.id)
@@ -188,17 +172,17 @@ test("revises box source and position roles while retaining stable components", 
     "distributionMedian"
   ]) {
     const layer = flipped.semanticSpec.layers.find(item => item.id === id);
-    assert.equal(layer.data, "distributionSummaryDataRevision2");
-    assert.equal(layer.encoding.x.scale, "y");
-    assert.equal(layer.encoding.y.scale, "x");
+    assert.equal(layer.data, flippedSummary);
+    // Each channel reads the scale its axis draws (the measure now runs along x).
+    assert.equal(layer.encoding.x.scale, flipped.semanticSpec.guides.axis.x.scale);
+    assert.equal(layer.encoding.y.scale, flipped.semanticSpec.guides.axis.y.scale);
     assert.ok(flipped.graphicSpec.objects[id].items.length > 0);
   }
-  assert.equal(flipped.semanticSpec.guides.axis.x.scale, "y");
   assert.equal(flipped.semanticSpec.guides.axis.x.title, "Miles_per_Gallon");
-  assert.equal(flipped.semanticSpec.guides.axis.y.scale, "x");
   assert.equal(flipped.semanticSpec.guides.axis.y.title, "Origin");
+  assert.equal(flipped.resolvedScales[flipped.semanticSpec.guides.axis.x.scale].type, "linear");
   assert.equal(flipped.semanticSpec.guides.grid.horizontal, undefined);
-  assert.equal(flipped.semanticSpec.guides.grid.vertical.scale, "y");
+  assert.equal(flipped.semanticSpec.guides.grid.vertical.scale, flipped.semanticSpec.guides.axis.x.scale);
   assert.equal(
     flipped.graphicSpec.objects.distribution.items.find(
       item => item.properties.opacity === 0.4
@@ -233,7 +217,7 @@ test("preflights invalid box role revisions and accepts equivalent role calls", 
   );
   assert.throws(
     () => before.editBoxPlot({ data: "missing" }),
-    /Unknown box-plot data/
+    /data "missing" is not a dataset of this chart/
   );
   assert.equal(before.markConfigs.boxPlot.boxPlot.summaryId, "boxPlotSummaryData");
   assert.equal(

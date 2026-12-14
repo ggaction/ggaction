@@ -1,6 +1,6 @@
 import { action, getWrappedActionMetadata, registerActionResultPolicy, registerActionRoute } from "../../core/action.js";
 import { withPositionScaleBindings } from "../encodings/position/scope.js";
-import { annotateError } from "../../core/diagnostics.js";
+import { annotateError, getErrorDetails, nothingStated, unavailableField } from "../../core/diagnostics.js";
 import { authoredStateNotKept } from "../../core/authoredState.js";
 import { canonicalJSON } from "../../core/contentDigest.js";
 import { validateUserId } from "../../core/identifiers.js";
@@ -22,7 +22,9 @@ import { retainStatisticalDependents, restoreStatisticalDependents } from "../ma
 import { retainOverlays, restoreOverlays } from "../overlays/carry.js";
 import { retainRegression, restoreRegression } from "../regression/carry.js";
 import { liftMeasure, retainFacadeAxisPresence } from "./shared.js";
-import { mergeOptions, plotRecord, plotSource, withPlotRecord } from "./plotRecord.js";
+import { previewMarkRemovalFrame } from "../marks/remove.js";
+import { colorProperty } from "../encodings/colorProperty.js";
+import { mergeOptions, plotRecord, plotSource, registerRebuildingEditor, withPlotRecord } from "./plotRecord.js";
 import {
   PLOT_KINDS, isDiscrete, plotKindNames, plotKindOfAction, plotKindOfMark, readLayerRoles, resolvePlotKind,
   roleChannels, roleOption, splitOptions, SERIES_OPTIONS, drawsSeries, seriesField, shownGuides, spellRoles,
@@ -822,6 +824,33 @@ function replaceOptions(options, changes) {
   return next;
 }
 
+// Options that name a field of the plot's data. A field the data does not
+// have is refused before the plot is taken apart, in the words of the request
+// (the create action the plot is rebuilt through would name itself).
+const FIELD_OPTIONS = Object.freeze([
+  "category", "value", "x", "y", "theta", "radius", "groupBy", "split", "field", "start", "end", "weight"
+]);
+
+function assertStatedFields(program, changes, source, operation, fields) {
+  if (typeof changes.data === "string" && findDataset(program, changes.data) === undefined) {
+    throw annotateError(new Error(`${operation} data "${changes.data}" is not a dataset of this chart; create it with createData first.`),
+      { code: "missing-resource", resourceId: changes.data, optionPath: "data", use: "createData" });
+  }
+  const data = typeof changes.data === "string" ? changes.data : source;
+  const rows = findDataset(program, data)?.values;
+  if (!fields || !Array.isArray(rows) || rows.length === 0) return;
+  for (const key of FIELD_OPTIONS.filter(option => Object.hasOwn(changes, option))) {
+    const value = changes[key];
+    const fields = (Array.isArray(value) ? value : [value])
+      .map(entry => typeof entry === "string" ? entry : isPlainObject(entry) ? entry.field : undefined);
+    for (const field of fields) {
+      if (typeof field !== "string" || field.length === 0 || field.startsWith("__") || columnOf(program, data, field) !== false) continue;
+      throw annotateError(unavailableField(`${operation} ${key} field "${field}" is not a column of its data.`, rows, field),
+        { optionPath: key });
+    }
+  }
+}
+
 /**
  * The one plot revision: the plot is made again with the stated options merged
  * into the ones it was made with, and everything authored on it since comes
@@ -830,6 +859,9 @@ function replaceOptions(options, changes) {
  */
 export function revisePlot(program, owner, changes, operation, { whole = false } = {}) {
   const current = currentPlot(program, owner, operation);
+  // A kind with shared roles reads these options as fields of its rows (a
+  // wide radar's category names a column it makes, and is its own reading).
+  assertStatedFields(program, changes, current.source, operation, current.kind !== undefined);
   const kind = current.kind;
   const statisticWord = kind === undefined ? undefined : statisticPath(kind, measureRevision(changes), owner, operation);
   const asked = statedStatistic(measureRevision(changes), statisticWord);
@@ -876,14 +908,59 @@ export function revisePlot(program, owner, changes, operation, { whole = false }
   // The create action the plot is rebuilt through validates its own request.
   // A series put down is no role the record hands to a later switch.
   const plain = putsSeriesDown(changes, down);
-  if (plain && roles !== undefined && PLOT_KINDS[kind].read(options, current.context)?.series === undefined) delete roles.series;
+  // A series word the request states decides the series: one that names no
+  // series (put down, or the plot's own category) leaves none to remember.
+  const statesSeries = plain || SERIES_OPTIONS.some(key => Object.hasOwn(changes, key));
+  if (statesSeries && roles !== undefined && PLOT_KINDS[kind].read(options, current.context)?.series === undefined) delete roles.series;
   const from = plain ? withoutLiveSeries(program, owner.id, current.roles?.along, current.source) : program;
   // A colour or group the request names (or puts down) is the request's: it decides over one authored since,
   // a constant colour included.
-  const revised = plain ? ["color", "group"] : Object.entries({ color: "color", groupBy: "group" })
-    .filter(([word]) => Object.hasOwn(changes, word)).map(([, channel]) => channel);
-  return rebuild(from, findLayer(from, owner.id), current, operation,
-    { action: current.action, options, kind, roles, authored: program, revised });
+  // A constant the request paints with on the property the colour drives (a
+  // box's `box.fill`) is said after the colour, and replaces it as a constant
+  // said after an encoding does on any mark.
+  const repaints = !Object.hasOwn(changes, "color") && paintsColour(changes, colorProperty(undefined, owner).property);
+  if (repaints && options.color !== undefined) options.color = undefined;
+  // A group the plot kept from its own colour series (a line coloured by a
+  // constant keeps its separate paths) is the library's, not the author's: a
+  // colour the request names replaces it, as it replaces the series it kept.
+  const keptSeries = typeof current.record?.options?.color === "string" &&
+    owner.encoding?.group?.field === current.record.options.color && owner.encoding?.color?.field === undefined;
+  const revised = plain ? ["color", "group"] : [...Object.entries({ color: "color", groupBy: "group" })
+    .filter(([word]) => Object.hasOwn(changes, word)).map(([, channel]) => channel), ...(repaints ? ["color"] : []),
+  ...(keptSeries && Object.hasOwn(changes, "color") ? ["group"] : [])];
+  admitRevision(program, owner, current.action, { data: current.source, ...options }, operation);
+  try {
+    return rebuild(from, findLayer(from, owner.id), current, operation,
+      { action: current.action, options, kind, roles, authored: program, revised });
+  } catch (error) {
+    // An option the plot's create action does not take is refused in the
+    // words of the request that named it.
+    const details = getErrorDetails(error);
+    if (details?.code !== "invalid-option" || details.operation !== current.action || typeof details.optionPath !== "string" ||
+        details.optionPath.includes(".") || !Object.hasOwn(changes, details.optionPath)) throw error;
+    throw annotateError(new Error(`${operation} option "${details.optionPath}" is not available for ${kind ?? "this"} plots; ` +
+      `the options are those of ${current.action}.`, { cause: error }), { code: "invalid-option", optionPath: details.optionPath, target: owner.id });
+  }
+}
+
+function paintsColour(changes, property, depth = 0) {
+  return depth < 2 && Object.entries(changes).some(([key, value]) =>
+    isPlainObject(value) ? paintsColour(value, property, depth + 1) : depth > 0 && key === property && typeof value === "string");
+}
+
+// A create action admits its request against the chart's frame (one Y scale,
+// a coordinate) before it makes its first mark. A revision is admitted the
+// same way, against the frame the rebuilt plot will meet once the plot is
+// taken away, before anything is taken apart: whichever editor names it.
+const ADMISSIONS = new Map();
+export function registerPlotAdmission(createAction, admit) {
+  ADMISSIONS.set(createAction, admit);
+}
+
+function admitRevision(program, owner, createAction, options, operation) {
+  const admit = ADMISSIONS.get(createAction);
+  if (admit === undefined) return;
+  admit(previewMarkRemovalFrame(withoutCarriedState(program, owner.id), owner.id), { ...options, id: owner.id }, operation, owner);
 }
 
 /**
@@ -902,6 +979,43 @@ export function restatedPlotOptions(program, operation, { target, to } = {}) {
   } catch {
     return undefined;
   }
+}
+
+/**
+ * A kind's own plot editor (editBoxPlot, editViolinPlot, editGradientPlot,
+ * editRadarPlot, editEndpointPlot, editECDFPlot, editRaincloudPlot) is editPlot
+ * under the kind's name: it finds a plot of its kind (`owner`, which refuses
+ * a mark of another kind with the call that edits it) and makes the one plot
+ * revision. Its options are its create action's; `restate` reads a kind's own
+ * spelling of a change (`weight: false`) into them. Nothing else is the
+ * editor's own, so it draws what editPlot draws for the same request.
+ */
+export function plotKindEditor({ op, description, owner, restate, whole = false }) {
+  registerRebuildingEditor(op);
+  return action({ op, description }, withGuideLayoutValidation(function (args = {}) {
+    const { target, ...given } = args;
+    const layer = owner(this, target, op);
+    // A part of another plot made by the kind's create action (a raincloud's
+    // box) is that plot's to revise.
+    if (plotRecord(this, layer.id) === undefined) {
+      const root = rootOf(ownership(this), layer.id);
+      const record = plotRecord(this, root);
+      const use = record === undefined ? "editPlot" : `edit${record.action.replace(/^create/, "")}`;
+      throw annotateError(new Error(`${op} cannot revise "${layer.id}" on its own: it is a part of the plot "${root}". ` +
+        `Revise that plot: ${typeof this[use] === "function" ? use : "editPlot"}({ target: "${record?.options.id ?? root}", ... }).`),
+      { code: "incompatible-resource", reason: "chart-owned", target: root, resourceId: layer.id,
+        use: typeof this[use] === "function" ? use : "editPlot" });
+    }
+    if (Object.keys(given).length === 0) {
+      throw nothingStated(new Error(`${op} requires at least one option of the plot's create action.`));
+    }
+    if (Object.hasOwn(given, "id")) {
+      throw annotateError(new Error(`${op} keeps the plot's id; a plot is renamed by creating it under the new id.`),
+        { code: "invalid-option", optionPath: "id", target: layer.id });
+    }
+    const changes = restate === undefined ? given : restate(this, given, layer);
+    return revisePlot(this, layer, changes, op, { whole });
+  }));
 }
 
 export const editPlot = /* @__PURE__ */ action(
@@ -1026,10 +1140,22 @@ function splitRoute(channel) {
         rootOf(owners, program.context.currentMark));
     const record = layer === undefined ? undefined : plotRecord(program, layer.id);
     const kind = record === undefined ? undefined : plotKindOfAction(record.action);
-    if (kind === undefined || columnOf(program, layer.data, args.field) !== false) return undefined;
+    if (kind === undefined) return undefined;
     const source = plotSource(program, layer.id, record);
-    if (source === undefined || source === layer.data || columnOf(program, source, args.field) !== true) return undefined;
-    const split = splitOptions(kind, args.field);
+    // A field the plot's marks do not carry splits it into series. A field
+    // that takes the colour from another field (a series to the category, a
+    // category to a series, one series to another) changes what the colour
+    // means to the plot as well: the plot editor draws both, so both doors do.
+    // A group kept from the plot's own colour series stands for that colour.
+    const current = layer.encoding?.[channel]?.field ?? (channel === "color" &&
+      typeof record.options?.color === "string" && layer.encoding?.group?.field === record.options.color
+      ? record.options.color : undefined);
+    const discrete = args.fieldType === undefined || ["nominal", "ordinal"].includes(args.fieldType);
+    const rerole = channel === "color" && discrete && typeof current === "string" && current !== args.field &&
+      source !== undefined && columnOf(program, source, args.field) === true;
+    if (!rerole && columnOf(program, layer.data, args.field) !== false) return undefined;
+    if (!rerole && (source === undefined || source === layer.data || columnOf(program, source, args.field) !== true)) return undefined;
+    const split = args.field === record.roles?.along?.field ? { color: args.field } : splitOptions(kind, args.field);
     if (split === undefined) {
       throw annotateError(new Error(
         `${operation} cannot read "${args.field}" on "${layer.id}": each mark of this ${kind} plot stands for several rows of ` +
@@ -1053,17 +1179,15 @@ function splitRoute(channel) {
   };
 }
 
-// Removing the encoding that names the series of such a plot is the inverse
+// Removing the encoding that names the series of a plot is the inverse
 // request: the plot is drawn again without its series, as
 // `editPlot({ color: undefined })` draws it, and so returns to one mark per
-// category rather than keeping marks that nothing tells apart any more. It
-// holds for every kind whose series is spelled by that channel alone and
-// whose marks summarize the rows: the series was a split when the plot drawn
-// without it has marks that do not carry the field, the exact inverse of the
-// split above. Marks that read the rows themselves (a filtered or partly
-// hidden scatter) keep the field without the series, and their encoding is
-// removed as any other. A kind that also groups by the field (density, ECDF)
-// keeps its groups, as it keeps them on any other removal.
+// category rather than keeping marks that nothing tells apart any more (a
+// bar's stacked segments become one bar). It holds for every kind whose
+// series is spelled by that channel alone, whether its marks summarize the
+// rows or read them, so the two requests draw the same chart. A kind that
+// also groups by the field (density, ECDF) keeps its groups, as it keeps
+// them on any other removal.
 function unsplitRoute(program, args, operation) {
   if (typeof args.channel !== "string" || typeof program.editPlot !== "function") return undefined;
   if (args.target !== undefined && typeof args.target !== "string") return undefined;
@@ -1077,16 +1201,12 @@ function unsplitRoute(program, args, operation) {
   if (kind === undefined || typeof field !== "string") return undefined;
   const split = splitOptions(kind, field);
   if (split === undefined || Object.keys(split).length !== 1 || !Object.hasOwn(split, args.channel)) return undefined;
-  const source = plotSource(program, layer.id, record);
-  if (source === undefined || source === layer.data) return undefined;
   if (record.reencoded === true || seriesField(kind, currentPlot(program, layer, operation).roles) !== field) return undefined;
-  let unsplit;
   try {
-    unsplit = program.editPlot({ target: layer.id, [args.channel]: undefined });
+    return program.editPlot({ target: layer.id, [args.channel]: undefined });
   } catch {
     return undefined;
   }
-  return columnOf(unsplit, findLayer(unsplit, layer.id)?.data, field) === false ? unsplit : undefined;
 }
 
 // A plot created with a series has the legend that explains it, and so does a
@@ -1117,8 +1237,23 @@ function legendFollows(channel) {
   };
 }
 
+// The data a plot reads is an option of its request: binding data to the plot
+// is revising that option (editPlot({ data })), so every mark the plot drew
+// from its data reads the new data, its summaries recomputed, and a later
+// revision starts from it. A part the plot drew is bound on its own
+// (dormantDecisions keeps that binding through rebuilds).
+function plotDataRoute(program, args) {
+  if (typeof args.target !== "string" || typeof args.data !== "string" || typeof program.editPlot !== "function") return undefined;
+  const record = plotRecord(program, args.target);
+  if (record === undefined || record.reencoded === true) return undefined;
+  // Binding the data the plot already reads states nothing new.
+  if (args.data === plotSource(program, args.target)) return program;
+  return program.editPlot({ target: args.target, data: args.data });
+}
+
 export function registerPlotEncodingRules() {
   for (const channel of SPLITTING_CHANNELS) registerActionRoute(CHANNEL_METHODS[channel], splitRoute(channel));
   registerActionRoute("removeEncoding", unsplitRoute);
+  registerActionRoute("bindMarkData", plotDataRoute);
   for (const channel of LEGEND_ENCODINGS) registerActionResultPolicy(CHANNEL_METHODS[channel], legendFollows(channel));
 }

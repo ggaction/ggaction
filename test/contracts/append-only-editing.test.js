@@ -25,10 +25,6 @@ const REQUESTS_PER_SESSION = 9;
 // it. A session that fails this way is skipped; the last test fails once the
 // repro passes, so the entry is removed with the fix.
 const KNOWN_FAILURES = Object.freeze([
-  {
-    finding: "switchMark from a bar drops a constant opacity",
-    kind: "bar", lost: "opacity", repro: ["opacity", "redraw"]
-  }
 ]);
 
 const known = (kind, result) => KNOWN_FAILURES.find(entry => entry.kind === kind && entry.lost === result.lost);

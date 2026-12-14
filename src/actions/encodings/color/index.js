@@ -7,7 +7,7 @@ import { findLayer } from "../../../selectors/layers.js";
 import { findRaincloudParent } from "../../../selectors/raincloud.js";
 import { APPEARANCE_MARK_TYPES } from "../../../core/vocabulary.js";
 import { validateNonEmptyString } from "../../../core/validation.js";
-import { inferSeriesGroup } from "../shared.js";
+import { inferSeriesGroup, scaleRead } from "../shared.js";
 import { transformGroupFields } from "../../../grammar/transformGroups.js";
 import { action, invokeWrappedActionImplementation } from "../../../core/action.js";
 import {
@@ -208,7 +208,7 @@ const encodeColor = /* @__PURE__ */ action(
         next = next.editSemantic({ property: `layer[${target}].encoding.color.aggregate`, remove: true });
       }
       next = applyEncodingScale(next, scale, requestedScale, {
-        reassignment: layer.encoding?.color?.scale === scale.id,
+        reassignment: layer.encoding?.color?.scale === scale.id || !scaleRead(this, scale.id),
         allowTypeChange: true
       });
       next = applyColorLayoutCompanion(next, {

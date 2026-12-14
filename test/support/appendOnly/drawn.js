@@ -210,7 +210,7 @@ export function checkDrawn(program, model) {
         const mixed = [...groups].filter(([, set]) => set.size > 1).map(([value]) => value);
         if (mixed.length) fail("color-field", "color", `marks of ${field} = ${mixed.join(", ")} have several colours`);
         const firstPaints = [...groups.values()].map(set => [...set][0]);
-        if (groups.size <= 10 && distinct(firstPaints).length !== groups.size) {
+        if (groups.size <= 10 && !model.color.measure && distinct(firstPaints).length !== groups.size) {
           fail("color-field", "color", `${groups.size} values of ${field} share ${distinct(firstPaints).length} colours`);
         }
       } else if (field === model.category && !rowsOfItems.some(Boolean)) {
@@ -222,6 +222,13 @@ export function checkDrawn(program, model) {
     } else if (model.series === undefined && !isUncertain(model, "series") && distinct(paints).length > 1) {
       fail("color-default", "color", `marks without a colour field are drawn in ${distinct(paints).length} colours`);
     }
+  }
+
+  // A constant opacity on every mark.
+  if (model.opacity !== undefined && !isUncertain(model, "opacity") && items.length) {
+    const off = items.filter(item => ![item.properties.opacity, item.properties.fillOpacity, item.properties.strokeOpacity]
+      .some(value => Math.abs((value ?? 1) - model.opacity) <= TOLERANCE));
+    if (off.length) fail("opacity", "opacity", `${off.length} of ${items.length} marks are not at opacity ${model.opacity}`);
   }
 
   // Category order along the category axis.
@@ -252,7 +259,8 @@ export function checkDrawn(program, model) {
   }
 
   // Legend.
-  const legendIds = Object.keys(objects).filter(id => id.includes("Legend"));
+  // A gradient legend draws strips rather than a "Legend" group.
+  const legendIds = Object.keys(objects).filter(id => id.includes("Legend") || /GradientStrips$/.test(id));
   const legend = legendExpectation(model);
   if (legend === true && legendIds.length === 0) fail("legend-missing", "legend", "expected a legend, drew none");
   if (legend === false && legendIds.length > 0) fail("legend-unexpected", "legend", `expected no legend, drew ${legendIds.join(", ")}`);

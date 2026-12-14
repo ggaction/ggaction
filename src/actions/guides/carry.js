@@ -1,8 +1,11 @@
 import { cartesianAxisOwners, axisTargetArgs } from "../../selectors/axes.js";
+import { CATEGORICAL_LEGEND_KINDS, legendBlockChannels } from "../../grammar/legendBlocks.js";
 import { positionChannelReadingScale } from "../../selectors/scales.js";
 import { LABEL_OPTIONS, LINE_OPTIONS, TICK_OPTIONS, TITLE_OPTIONS } from "./axes/edit.js";
 import { inferAxisTitleText } from "./axes/titles.js";
 import { GRID_EDIT_OPTIONS } from "./grids/resolve.js";
+import { LINE_EDIT_OPTIONS as POLAR_LINE_OPTIONS, TICK_EDIT_OPTIONS as POLAR_TICK_OPTIONS,
+  TITLE_EDIT_OPTIONS as POLAR_TITLE_OPTIONS, labelEditOptions, prefix } from "./polar/axes/shared.js";
 
 // Guide appearance is authored against the scale a guide displays. When the
 // marks behind that scale are replaced, the replacement's guides take the
@@ -85,7 +88,37 @@ export function captureGuideAppearance(program, scales, targets) {
       config,
       title: config.inferredTitle === false ? program.semanticSpec.guides.legend?.[kind]?.title : undefined
     }));
-  return { axes, grids, legends };
+  // A polar axis (a radar's dimensions, its radial values) is one per kind.
+  const polar = ["theta", "radius"]
+    .filter(kind => scales.has(program.semanticSpec.guides.axis?.[kind]?.scale) && program.guideConfigs.axis?.[kind] !== undefined)
+    .map(kind => ({ kind, scale: program.semanticSpec.guides.axis[kind].scale, config: program.guideConfigs.axis[kind] }));
+  return { axes, grids, legends, polar };
+}
+
+// The look the author gave a polar axis's line, ticks, labels and title comes
+// back on the rebuilt plot's axis of the same kind; which values it lists
+// follows the rebuilt plot's dimensions.
+const POLAR_COMPONENTS = Object.freeze({
+  line: () => POLAR_LINE_OPTIONS,
+  ticks: () => POLAR_TICK_OPTIONS.filter(key => !SAMPLE_KEYS.includes(key)),
+  labels: kind => labelEditOptions(kind).filter(key => !SAMPLE_KEYS.includes(key)),
+  title: kind => POLAR_TITLE_OPTIONS.filter(key => key !== "text" && (kind !== "theta" || key !== "position"))
+});
+
+function restorePolarAxis(program, captured, { baseline, decides } = {}) {
+  const rebuilt = program.guideConfigs.axis?.[captured.kind];
+  if (rebuilt === undefined) return program;
+  const delta = made => Object.fromEntries(Object.entries(POLAR_COMPONENTS).flatMap(([component, keys]) => {
+    if (captured.config[component] === undefined || rebuilt[component] === undefined) return [];
+    const edit = authoredDelta(captured.config[component], rebuilt[component], keys(captured.kind), made?.[component], decides);
+    return Object.keys(edit).length === 0 ? [] : [[component, edit]];
+  }));
+  let args = delta(undefined);
+  if (Object.keys(args).length === 0) return program;
+  const reference = baseline?.();
+  if (reference !== undefined) args = delta(reference.guideConfigs.axis?.[captured.kind]);
+  if (Object.keys(args).length === 0) return program;
+  return program[`edit${prefix(captured.kind)}Axis`](args);
 }
 
 function inferredTitle(program, owner) {
@@ -317,20 +350,47 @@ function restoreLegend(program, captured, baseline, decides) {
 function recreateLegend(program, captured, baseline) {
   if (legendNow(program, captured)[1] !== undefined) return program;
   if (baseline?.()?.guideConfigs.legend?.[captured.kind] !== undefined) return program;
-  try {
-    return program.createLegend({ target: captured.config.target });
-  } catch {
-    // Nothing the legend described is encoded any more.
-    return program;
+  // The legend explains the channels it explained: another legend of the
+  // same marks (a gradient beside it) does not stand in for it.
+  let channels;
+  try { channels = legendBlockChannels(captured.kind, captured.config); } catch { channels = undefined; }
+  for (const request of [...(channels === undefined ? [] : [{ target: captured.config.target, channels: [...channels] }]),
+    { target: captured.config.target }]) {
+    try {
+      return program.createLegend(request);
+    } catch {
+      // Nothing the legend described is encoded any more.
+    }
   }
+  return program;
 }
 
 export function restoreGuideAppearance(program, captured, { baseline, scales, decides = false } = {}) {
   let next = program;
   for (const axis of captured.axes) next = restoreAxis(next, axis, { baseline, scales, decides });
+  for (const axis of captured.polar ?? []) next = restorePolarAxis(next, axis, { baseline, decides });
   for (const grid of captured.grids) next = restoreGrid(next, grid, { baseline, scales, decides });
   for (const legend of captured.legends) {
-    next = restoreLegend(recreateLegend(next, legend, baseline), legend, baseline, decides);
+    next = restoreLegend(joinLegendChannels(recreateLegend(next, legend, baseline), legend), legend, baseline, decides);
   }
   return next;
+}
+
+// A categorical legend that explained a channel (a shape) explains it still
+// when the rebuilt legend of the same field explains another (the colour the
+// request named): one legend says both, as encoding the colour after the
+// shape draws it.
+function joinLegendChannels(program, captured) {
+  const [kind, now] = legendNow(program, captured);
+  if (now === undefined || !CATEGORICAL_LEGEND_KINDS.includes(kind) || !CATEGORICAL_LEGEND_KINDS.includes(captured.kind)) return program;
+  let before, after;
+  try { before = legendBlockChannels(captured.kind, captured.config); after = legendBlockChannels(kind, now); } catch { return program; }
+  const missing = before.filter(channel => !after.includes(channel));
+  if (missing.length === 0) return program;
+  try {
+    // The channels it explained first, then the one the rebuild added.
+    return program.editLegend({ target: now.target, channels: [...before, ...after.filter(channel => !before.includes(channel))] });
+  } catch {
+    return program;
+  }
 }

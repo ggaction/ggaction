@@ -1,6 +1,7 @@
 import { storedSelectionSelector } from "../../../../src/selectors/selectionResources.js";
 import assert from "node:assert/strict";
 import test from "node:test";
+import { withoutAllocatedIdentity } from "../../../support/identity-equivalence.js";
 
 import { chart } from "../../../../src/index.js";
 
@@ -227,7 +228,8 @@ test("supports horizontal orientation and deterministic lifecycle ordering", () 
     .editGradientPlot({ density: { steps: 10 } })
     .editCanvas({ width: 500 });
   assert.deepEqual(canvasThenProfile.semanticSpec, profileThenCanvas.semanticSpec);
-  assert.deepEqual(canvasThenProfile.graphicSpec, profileThenCanvas.graphicSpec);
+  // The same drawing; item identities are allocated by whichever pass drew last.
+  assert.deepEqual(withoutAllocatedIdentity(canvasThenProfile.graphicSpec), withoutAllocatedIdentity(profileThenCanvas.graphicSpec));
 });
 
 test("builds profiles from an immutable filtered source", () => {

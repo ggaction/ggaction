@@ -23,7 +23,11 @@ export function captureMarkLabels(program, ids) {
   return ids.flatMap(id => {
     const layer = findLayer(program, id);
     const config = program.markConfigs[id];
-    if (layer?.mark?.type !== "text" || layer.source === undefined || config?.labelAuthoring === undefined) return [];
+    if (layer?.mark?.type !== "text" || layer.source === undefined || config === undefined) return [];
+    // A text mark made on the mark (createTextMark({ source })) is the author's like labels are.
+    if (config.labelAuthoring === undefined) {
+      return [{ id, source: layer.source, text: layer.encoding?.text ?? {}, config, annotation: true }];
+    }
     return [{
       id,
       source: layer.source,
@@ -72,7 +76,13 @@ export function restoreMarkLabels(program, labels, operation, owner) {
     const source = findLayer(next, label.source);
     if (source === undefined) continue;
     try {
-      if (findLayer(next, label.id) === undefined) {
+      if (label.annotation && findLayer(next, label.id) === undefined) {
+        const { datum, ...text } = label.text;
+        next = next.createTextMark({ id: label.id, source: label.source });
+        if (Object.keys(label.text).length > 0) {
+          next = next.encodeText({ target: label.id, ...text, ...(datum === undefined ? {} : { value: datum }) });
+        }
+      } else if (findLayer(next, label.id) === undefined) {
         const authoring = label.config.labelAuthoring;
         const layout = pick(label.layout, LAYOUT_KEYS);
         next = next.createMarkLabels({
@@ -85,7 +95,7 @@ export function restoreMarkLabels(program, labels, operation, owner) {
         });
       }
       const rebuilt = next.markConfigs[label.id];
-      const restored = { ...rebuilt, ...label.config, labelAuthoring: rebuilt.labelAuthoring };
+      const restored = { ...rebuilt, ...label.config, ...(label.annotation ? {} : { labelAuthoring: rebuilt.labelAuthoring }) };
       if (JSON.stringify(restored) !== JSON.stringify(rebuilt)) {
         next = next._withMarkConfig(label.id, restored).rematerializeTextMark({ id: label.id });
       }
@@ -97,6 +107,40 @@ export function restoreMarkLabels(program, labels, operation, owner) {
         reason: "labels-not-kept", use: "removeMarkLabels"
       });
     }
+  }
+  return next;
+}
+
+// Labels whose content the library inferred (createMarkLabels() naming no
+// field) show what their mark stands for now: an encoder that changes the mark
+// infers them again, as the plot editor's rebuild does. Content the author
+// stated stays. (A request invariant: whichever door changed the encoding.)
+export function reinferLabels(result, { source, operation }) {
+  if (!/^(encode|removeEncoding$)/.test(operation) || result === source) return result;
+  let next = result;
+  for (const layer of result.semanticSpec.layers) {
+    if (layer.mark?.type !== "text" || layer.source === undefined) continue;
+    if (result.markConfigs[layer.id]?.labelAuthoring?.inferred !== true || findLayer(source, layer.id) === undefined) continue;
+    const before = findLayer(source, layer.source), after = findLayer(next, layer.source);
+    if (before === undefined || after === undefined || JSON.stringify(before.encoding) === JSON.stringify(after.encoding)) continue;
+    let redrawn;
+    try {
+      const captured = captureMarkLabels(next, [layer.id]);
+      redrawn = restoreMarkLabels(next.removeMarkLabels({ target: layer.id }), captured, operation, layer.source);
+    } catch {
+      continue;
+    }
+    if (JSON.stringify(findLayer(redrawn, layer.id)?.encoding?.text) === JSON.stringify(findLayer(next, layer.id)?.encoding?.text)) continue;
+    // The labels keep their place in the drawing; only what they show is inferred again.
+    for (const [id, object] of Object.entries(next.graphicSpec.objects)) {
+      const children = object?.children;
+      const now = redrawn.graphicSpec.objects[id]?.children;
+      if (!Array.isArray(children) || !children.includes(layer.id) || !Array.isArray(now)) continue;
+      if (now.length === children.length && now.every(child => children.includes(child)) && now.join() !== children.join()) {
+        redrawn = redrawn.editGraphics({ target: id, property: "children", value: [...children] });
+      }
+    }
+    next = redrawn;
   }
   return next;
 }

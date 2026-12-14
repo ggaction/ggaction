@@ -10,6 +10,8 @@
 //    is not refused.
 // 5. The drawn output agrees with the model (mark count, colour per category,
 //    category order, title, legend, labels, axes).
+// 6. The same request through another door (an encoder and the plot editor)
+//    draws the same chart, or both refuse.
 //
 // A failure is shrunk to a minimal call sequence and printed as a runnable
 // program.
@@ -23,7 +25,7 @@ import { programStateDigest as stateDigest } from "../program-state.js";
 import { createSequence } from "./requests.js";
 import { BASES, MARK, buildBase, findBase } from "./corpus.js";
 import { checkDrawn } from "./drawn.js";
-import { generateStep, initialModel, interpretStep, viable } from "./model.js";
+import { generateStep, initialModel, interpretStep, twinOf, viable } from "./model.js";
 
 export { BASES };
 
@@ -132,6 +134,11 @@ export function runSequence(sequence, { tolerate = () => false, replay = true } 
     if (stateDigest(before) !== digest) {
       return { failure: failure(index, step, "parent-changed", "state", "the call changed the program it extended"), tolerated, notes };
     }
+    const twin = twinOf(model, step);
+    if (twin !== undefined) {
+      const found = settle(checkTwin(before, step, next, error, twin), index, step);
+      if (found) return { failure: found, tolerated, notes };
+    }
     if (error !== undefined) {
       const details = getErrorDetails(error);
       const summary = `${error.message}${details ? ` ${JSON.stringify(details)}` : ""}`;
@@ -176,6 +183,27 @@ export function runSequence(sequence, { tolerate = () => false, replay = true } 
     if (settled) return { failure: settled, tolerated, notes };
   }
   return { tolerated, notes };
+}
+
+const sorted = value => Array.isArray(value) ? value.map(sorted)
+  : value !== null && typeof value === "object"
+    ? Object.fromEntries(Object.keys(value).sort().map(key => [key, sorted(value[key])])) : value;
+const sameDrawing = program => JSON.stringify(sorted(withoutAllocatedIdentity(program.graphicSpec)));
+
+// Invariant 6: one request, two doors, one chart.
+function checkTwin(before, step, next, error, twin) {
+  let other, otherError;
+  try {
+    other = before[twin.op](structuredClone(twin.args));
+  } catch (thrown) {
+    otherError = thrown;
+  }
+  const said = (op, args, thrown) => `${op}(${JSON.stringify(args)})${thrown ? ` refused: ${thrown.message}` : ""}`;
+  // The same drawing: the doors may write an object's keys in another order.
+  const differs = (error === undefined) !== (otherError === undefined) ||
+    (error === undefined && sameDrawing(next) !== sameDrawing(other));
+  return differs ? [{ invariant: "door-differs", property: `${step.op}/${twin.op}`, decision: step.key,
+    message: `${said(step.op, step.args, error)} and ${said(twin.op, twin.args, otherError)} draw different charts` }] : [];
 }
 
 // A tolerated drawn failure stops checking what it is about.

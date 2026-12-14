@@ -91,6 +91,17 @@ export function assertEncodingReleasable(program, target, channels) {
   }
 }
 
+/**
+ * Whether an encoding reads the scale. A scale no encoding reads any more (its
+ * encoding was removed) is free to take the type a new field needs: the
+ * encoding comes back as it would on a chart that never had the old one.
+ */
+export function scaleRead(program, id) {
+  const reads = value => value !== null && typeof value === "object" &&
+    (value.scale === id || Object.values(value).some(reads));
+  return program.semanticSpec.layers.some(layer => reads(layer.encoding ?? {}) || reads(layer.conditionals ?? {}));
+}
+
 export function applyEncodingScale(
   program,
   definition,

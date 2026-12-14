@@ -1,6 +1,7 @@
 import { assertFacadeBindingFrame } from "../charts/frame.js";
 import { annotateError } from "../../core/diagnostics.js";
 import { closedAction } from "../../core/action.js";
+import { registerPlotAdmission } from "../charts/plots.js";
 
 import { normalizeBoxSummary } from "../../grammar/boxPlot.js";
 import { findDataset } from "../../selectors/datasets.js";
@@ -23,6 +24,28 @@ import {
   resolveBoxPlotId,
   resolveBoxSourceLayer
 } from "./resolve.js";
+
+// The box's bars bind its two positions in the chart's frame. A revision is
+// admitted the same way against the frame the rebuilt box will meet, before
+// the box is taken apart (registered with revisePlot).
+function admitBoxFrame(program, { id, data, x, y, coordinate, guides }) {
+  assertFacadeBindingFrame(program, { id, data, mark: { type: "bar" }, coordinate,
+    bindings: { ...(x === undefined ? {} : { x: boxEncodingArgs(x) }), ...(y === undefined ? {} : { y: boxEncodingArgs(y) }) },
+    guides: x !== undefined && y !== undefined ? guides : false });
+}
+
+registerPlotAdmission("createBoxPlot", (frame, options) => {
+  const rows = findDataset(frame, options.data);
+  if (rows === undefined) return;
+  const summary = normalizeBoxSummary(options.summary);
+  let x = typedPosition(rows, resolveBoxPosition(options.x, "x"), "createBoxPlot x");
+  let y = typedPosition(rows, resolveBoxPosition(options.y, "y"), "createBoxPlot y");
+  if (summary !== undefined) {
+    if (x !== undefined && y === undefined) y = { field: summary.median, fieldType: "quantitative" };
+    if (y !== undefined && x === undefined) x = { field: summary.median, fieldType: "quantitative" };
+  }
+  admitBoxFrame(frame, { id: options.id, data: options.data, x, y, coordinate: options.coordinate, guides: resolveBoxGuides(options.guides) });
+});
 
 export const createBoxPlot = /* @__PURE__ */ closedAction(
   {
@@ -74,9 +97,7 @@ export const createBoxPlot = /* @__PURE__ */ closedAction(
       ? category.scale
       : category?.scale?.id;
     const categoryScale = findSemanticScale(this, categoryScaleId);
-    assertFacadeBindingFrame(this, { id, data, mark: { type: "bar" }, coordinate: args.coordinate ?? source?.coordinate,
-      bindings: { ...(x === undefined ? {} : { x: boxEncodingArgs(x) }), ...(y === undefined ? {} : { y: boxEncodingArgs(y) }) },
-      guides: x !== undefined && y !== undefined ? guides : false });
+    admitBoxFrame(this, { id, data, x, y, coordinate: args.coordinate ?? source?.coordinate, guides });
     let next = categoryScale?.type === "point"
       ? this.editScale({ id: categoryScaleId, type: "band" })
       : this;

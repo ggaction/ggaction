@@ -11,7 +11,7 @@ import { activeGraphFilter } from "../../selectors/graphFilters.js";
 import { isSourceOwnedText } from "../../grammar/text.js";
 import { markFilterSourceIndices } from "../../materialization/selection/rows.js";
 import { assertIndependentOverlayGeometry } from "../../grammar/overlay.js";
-import { findRaincloudParent } from "../../selectors/raincloud.js";
+import { findRaincloudParent, raincloudOwnedBy } from "../../selectors/raincloud.js";
 import { filterRaincloud, materializeRaincloudFilter, removeRaincloudFilter } from "./raincloudFilter.js";
 import { closedAction } from "../../core/action.js";
 import { validateUserId } from "../../core/identifiers.js";
@@ -296,9 +296,13 @@ export const removeMarkFilter = /* @__PURE__ */ closedAction(
     const layer = resolveEligibleLayer(this, {
       target,
       label: "mark filter",
-      predicate: candidate => activeMarkFilter(this, candidate) !== undefined || activeGraphFilter(this, candidate) !== undefined,
+      predicate: candidate => activeMarkFilter(this, candidate) !== undefined || activeGraphFilter(this, candidate) !== undefined ||
+        (target === undefined && raincloudOwnedBy(this, candidate.id)?.sourceFilter !== undefined),
       current: null
     });
+    // Named by no target, the filter is the plot's own, as filterMarks set it.
+    const implicit = target === undefined ? raincloudOwnedBy(this, layer.id) : undefined;
+    if (implicit !== undefined) return removeRaincloudFilter(this, implicit);
     if (findMarkVisibilityDataset(this, layer)) {
       return preserveMarkVisibility(this, layer.id, next => next.removeMarkFilter({ target: layer.id }));
     }
@@ -320,19 +324,19 @@ export const filterMarks = /* @__PURE__ */ closedAction(
     const target = args.target === undefined
       ? undefined
       : validateUserId(args.target, "Filter mark target id");
-    const raincloud = findRaincloudParent(this, target);
+    const eligible = candidate =>
+      (candidate.data !== undefined || candidate.mark?.type === "graph") && (target !== undefined || !isSourceOwnedText(candidate)) &&
+      findSelectionPolicy(candidate.mark?.type) !== undefined;
+    // A request that names no mark filters the plot the implicit mark belongs
+    // to: the whole raincloud, as `target: <raincloud id>` does.
+    const raincloud = findRaincloudParent(this, target) ?? (target === undefined
+      ? raincloudOwnedBy(this, resolveEligibleLayer(this, { label: "filter mark", predicate: eligible }).id) : undefined);
     if (raincloud !== undefined) {
       if (args.recompute === true) throw new TypeError("filterMarks recompute requires an inferred graph.");
       const selector = Object.fromEntries(MARK_SELECTOR_KEYS.flatMap(key => Object.hasOwn(args, key) ? [[key, args[key]]] : []));
       return filterRaincloud(this, args, raincloud, selector);
     }
-    const layer = resolveEligibleLayer(this, {
-      target,
-      label: "filter mark",
-      predicate: candidate =>
-        (candidate.data !== undefined || candidate.mark?.type === "graph") && (target !== undefined || !isSourceOwnedText(candidate)) &&
-        findSelectionPolicy(candidate.mark?.type) !== undefined
-    });
+    const layer = resolveEligibleLayer(this, { target, label: "filter mark", predicate: eligible });
     if (findMarkVisibilityDataset(this, layer)) {
       return preserveMarkVisibility(this, layer.id, next => next.filterMarks({ ...args, target: layer.id }));
     }

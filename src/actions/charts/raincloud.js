@@ -1,8 +1,5 @@
-import { nothingStated } from "../../core/diagnostics.js";
-import { withGuideLayoutValidation } from "../../materialization/guides/layout.js";
 import { assertFacadeBindingFrame } from "./frame.js";
-import { previewMarkRemovalFrame } from "../marks/remove.js";
-import { revisePlot, withoutCarriedState } from "./plots.js";
+import { plotKindEditor, registerPlotAdmission } from "./plots.js";
 import { prepareFacadeMissingData } from './missing.js';
 import { action } from "../../core/action.js";
 import { isPlainObject } from "../../core/immutable.js";
@@ -410,57 +407,40 @@ export const createRaincloudPlot = /* @__PURE__ */ action(
   }
 );
 
-export const editRaincloudPlot = /* @__PURE__ */ action(
-  { op: "editRaincloudPlot", description: "Revise one Raincloud plot's shared source and statistical roles." },
-  withGuideLayoutValidation(function (args = {}) {
-    const operation = "editRaincloudPlot";
-    validateFacadeOptions(args, EDIT_OPTIONS, operation);
-    const ownerId = raincloudOwner(this, args.target);
-    if (!EDIT_OPTIONS.slice(1).some(key => Object.hasOwn(args, key))) {
-      throw nothingStated(new Error(`${operation} requires at least one Raincloud option.`));
-    }
-    const current = this.markConfigs[ownerId].raincloudPlot;
-    const candidate = args => {
-      const category = Object.hasOwn(args, "category") ? args.category : current.category;
-      const color = Object.hasOwn(args, "color") ? args.color
-        : Object.hasOwn(args, "category") && current.color?.field === current.category.field
-          ? { ...current.color, field: normalizeEncoding(category, "Raincloud category").field }
-          : current.color;
-      return {
-        id: current.id,
-        data: Object.hasOwn(args, "data") ? args.data : current.source,
-        missing: args.missing ?? current.missing,
-        ...(Object.hasOwn(args, "coordinate") ? { coordinate: args.coordinate }
-          : current.coordinate === undefined ? {} : { coordinate: current.coordinate }),
-        category,
-        value: Object.hasOwn(args, "value") ? args.value : current.value,
-        orientation: args.orientation ?? current.orientation,
-        side: args.side ?? current.side,
-        density: Object.hasOwn(args, "density")
-          ? normalizeDensity(args.density, current.density)
-          : current.density,
-        summary: Object.hasOwn(args, "summary")
-          ? normalizeSummary(args.summary, current.summary)
-          : current.summary,
-        points: Object.hasOwn(args, "points")
-          ? normalizePoints(args.points, current.points)
-          : current.points,
-        color,
-        guides: Object.hasOwn(args, "guides") ? args.guides : current.guides
-      };
+// A revision is admitted against the frame its rebuild will meet, as the
+// create action admits its request (registered with revisePlot).
+registerPlotAdmission("createRaincloudPlot", (frame, options, operation) => {
+  assertRaincloudFrame(frame, normalizeCreate(frame, options, operation));
+});
+
+// editRaincloudPlot is editPlot under the raincloud's name. Its own spellings
+// are read into the create action's options, each stated whole: a density,
+// summary or points change is merged into the part it revises, and a colour
+// that followed the category follows the new one.
+export const editRaincloudPlot = /* @__PURE__ */ plotKindEditor({
+  op: "editRaincloudPlot",
+  description: "Revise one Raincloud plot's shared source and statistical roles.",
+  owner: (program, target) => findLayer(program, raincloudOwner(program, target)),
+  whole: true,
+  restate: (program, args, layer) => {
+    validateFacadeOptions(args, EDIT_OPTIONS.filter(key => key !== "target"), "editRaincloudPlot");
+    const current = program.markConfigs[layer.id].raincloudPlot;
+    const category = Object.hasOwn(args, "category") ? args.category : current.category;
+    const color = Object.hasOwn(args, "color") ? args.color
+      : Object.hasOwn(args, "category") && current.color?.field === current.category.field
+        ? { ...current.color, field: normalizeEncoding(category, "Raincloud category").field }
+        : current.color;
+    const candidate = {
+      category,
+      value: Object.hasOwn(args, "value") ? args.value : current.value,
+      density: Object.hasOwn(args, "density") ? normalizeDensity(args.density, current.density) : current.density,
+      summary: Object.hasOwn(args, "summary") ? normalizeSummary(args.summary, current.summary) : current.summary,
+      points: Object.hasOwn(args, "points") ? normalizePoints(args.points, current.points) : current.points,
+      color
     };
-    const candidateArgs = candidate(args);
-    // The whole request is admitted against the frame the replacement will
-    // meet before anything is taken apart.
-    const frameView = previewMarkRemovalFrame(withoutCarriedState(this, ownerId), ownerId);
-    assertRaincloudFrame(frameView, normalizeCreate(frameView, candidateArgs, operation));
-    // One rebuild serves every plot. The request is restated in the plot's own
-    // options; a colour that followed the category follows the new one.
     const stated = {};
-    for (const key of Object.keys(args)) if (key !== "target") stated[key] = candidateArgs[key];
-    if (!Object.hasOwn(args, "color") && candidateArgs.color !== current.color) stated.color = candidateArgs.color;
-    // A filter on the plot's observations comes through the revision as every
-    // other decision does, unless the revision names other data.
-    return revisePlot(this, findLayer(this, ownerId), stated, operation, { whole: true });
-  })
-);
+    for (const key of Object.keys(args)) stated[key] = Object.hasOwn(candidate, key) ? candidate[key] : args[key];
+    if (!Object.hasOwn(args, "color") && candidate.color !== current.color) stated.color = candidate.color;
+    return stated;
+  }
+});
