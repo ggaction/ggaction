@@ -87,7 +87,11 @@ function roleWordsReadAsOwn({ source, checker, project, declarationFile, action 
   const signature = new RegExp(`^  ${action}(?:<[^\\n]+>)?\\(([^\\n]*)$`, "m")
     .exec(source.slice(classStart));
   if (signature === null) return undefined;
-  for (const name of signature[1].match(/[A-Z]\w+/gu) ?? []) {
+  for (let name of signature[1].match(/[A-Z]\w+/gu) ?? []) {
+    // An options type that only names another action's options is that type.
+    for (let renamed; (renamed = new RegExp(`^export type ${name} = (\\w+);`, "m").exec(source)) !== null;) {
+      name = renamed[1];
+    }
     const alias = new RegExp(`^export type ${name} = WithRoleWords<(\\w+)`, "m").exec(source);
     if (alias === null) continue;
     const own = new RegExp(`^export (?:type|interface) ${alias[1]}\\b`, "m").exec(source);

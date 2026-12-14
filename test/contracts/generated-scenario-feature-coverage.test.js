@@ -228,8 +228,8 @@ test("derives a bounded public option inventory without runtime prototype paths"
   assert.equal(inventory.counts.topLevelOptionPaths, 3839);
   assert.equal(inventory.counts.nestedOptionPaths, 34949);
   assert.equal(inventory.counts.optionPaths, 38788);
-  assert.equal(inventory.counts.requiredOptionPaths, 25899);
-  assert.equal(inventory.counts.excludedOptionPaths, 12889);
+  assert.equal(inventory.counts.requiredOptionPaths, 25886);
+  assert.equal(inventory.counts.excludedOptionPaths, 12902);
   for (const action of ["navigateProjection", "createGeoAnnotation", "editGeoAnnotation", "createTablePlot", "editTablePlot", "createTrailPlot", "editTrailPlot", "createWaterfallPlot", "editWaterfallPlot", "createGeoLODData", "editGeoLODData", "createOHLCPlot", "editOHLCPlot", "createPyramidPlot", "editPyramidPlot", "createGeoJoinData", "editGeoJoinData", "createGeoRouteData", "editGeoRouteData", "createGeometryData", "editGeometryData", "createProjection", "editProjection", "createGeoShapeMark", "editGeoShapeMark", "createGeoPointMark", "editGeoPointMark", "createGeoLineMark", "editGeoLineMark", "createGraticule", "editGraticule"]) {
     assert.ok(inventory.publicActions.some(value => value.name === action), action);
   }
@@ -271,7 +271,7 @@ test("derives a bounded public option inventory without runtime prototype paths"
   // createRegressionPlot): literal values 4677 -> 4680, path literal requirements 17894 -> 17899.
   assert.equal(inventory.counts.topLevelLiteralValues, 4994);
   assert.equal(inventory.counts.literalFamilies, 296);
-  assert.equal(inventory.counts.pathLiteralRequirements, 18397);
+  assert.equal(inventory.counts.pathLiteralRequirements, 18387);
   // The prepared route update handle names any public action since ccfac9c8f, so
   // its unassigned action family lists every discovered action (35 -> 378 values).
   assert.equal(inventory.counts.familyLiteralRequirements, 986);
@@ -553,7 +553,7 @@ test("derives a bounded public option inventory without runtime prototype paths"
       ...counts,
       [value.reason]: (counts[value.reason] ?? 0) + 1
     }), {}),
-    { "redacted-array": 12309, "restated-word": 35, "role-word": 545 }
+    { "redacted-array": 12307, "restated-word": 35, "role-word": 560 }
   );
   // A shared role word is read as the action's own option: the own option is
   // required, the role word is recorded with its reason.
@@ -609,8 +609,8 @@ test("derives a bounded public option inventory without runtime prototype paths"
     option.required &&
     /(?:^|\.)(?:xScale|yScale|valueScale|densityScale|scale)\.type$/u.test(option.path)
   );
-  assert.equal(scaleTypePaths.length, 235);
-  assert.equal(scaleTypePaths.reduce((sum, option) => sum + option.values.length, 0), 1146);
+  assert.equal(scaleTypePaths.length, 234);
+  assert.equal(scaleTypePaths.reduce((sum, option) => sum + option.values.length, 0), 1145);
   // A role word names no one replacement: the own option that reads it
   // depends on the request. Every other exclusion names a required option.
   assert.equal(inventory.excludedOptionPaths.every(option =>
@@ -706,7 +706,7 @@ test("derives a bounded public option inventory without runtime prototype paths"
     "option-path:createDerivedData.transform[].type"), false);
   // The category switch adds one action, 29 paths, 15 path literals and one family literal.
   // A regression grouping's `true` adds five path literals.
-  assert.equal(ledger.requirements.length, 45664);
+  assert.equal(ledger.requirements.length, 45641);
   assert.deepEqual(ledger.requirements.filter(requirement =>
     /^(?:option-path:)(?:createTitle|editTitle)\.subtitleLineHeight$/u.test(requirement.id)
   ).map(requirement => requirement.id).sort(), [
