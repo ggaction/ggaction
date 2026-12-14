@@ -58,14 +58,36 @@ program.editLegendLabels({ channel: "opacity", fontSize: 10 });
 
 This changes only the selected block. It preserves sibling typography and sample values. Specify `target`
 when more than one mark owns legends. Singular `channel` cannot accompany plural `channels`, which replaces
-whole-target content, or whole-group `blockLayout`/`at` controls.
+whole-target content, or whole-group `blockLayout`/`at` controls: these are refused with
+`code: "invalid-option"`, `reason: "group-placement"` and `use: "editLegend"`. Leave out `channel` to
+place the whole legend, or give the block an edge or corner of its own with `position`.
 
 A layout request without `channel` or `channels` (`position`, `layout`, `align`, `direction`, `columns`,
 `offset`, `titlePosition`, `itemGap`, `rowPadding`, `titlePadding`) lays out every block of the target, so
-`editLegend({ position: "top" })` moves a colour legend and a separate shape legend together. Any other
+`editLegend({ position: "top" })` moves a colour legend and a separate shape legend together. A size block
+that follows its categorical sibling records that placement too, so it stays there when the sibling is
+removed. Any other
 change on a target with several categorical blocks names its block: it is refused with
 `code: "invalid-option"`, `optionPath: "channels"`, the block channels as `candidates` and
 `use: "editLegendBlock"`.
+
+## Removing a block
+
+`removeLegend({ channels })`, `removeEncoding` and `editPlot({ color: false })` take a block away, and
+the blocks that remain are laid out as if it had never been there: a size block where it would stand
+alone, a gradient plot's density legend back beside the plot rather than beyond the removed hue legend.
+
+## Combining existing blocks
+
+`createLegend({ combine })` on a mark whose legend already explains some of the combined channels
+changes that legend the way `editLegend({ combine })` does: `"size-shape"` moves shape out of a
+color/shape block and size out of its own block into one fused block, `"color-size"` joins an existing
+color legend with size, and `"separate"` splits a combined block. A create never leaves an earlier block
+beside a new one that explains the same channel; a block a combined block already explains is revised,
+not drawn twice. With `"size-shape"`, `channels` must include `shape` and `size`; other listed channels
+keep blocks of their own. Options a block does not have (`gradient` or `count` on a categorical block,
+`representation` without continuous color, `values` on a target with several blocks) are refused with
+`code: "invalid-option"`, `reason: "block-option"` and the option in `optionPath`.
 
 ## Fine positioning
 

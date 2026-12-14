@@ -1,3 +1,4 @@
+import { annotateError } from "../../../../core/diagnostics.js";
 import { fixedPlacementError } from "../placement.js";
 import { legendThemeGap } from "../../../theme/state.js";
 import { normalizeLegendOverflow, validateLegendOverflow } from "../../../../grammar/legendOverflow.js";
@@ -155,10 +156,12 @@ export function normalizeOptions(args, kind, { internalSymbol = false, theme } =
   }
 
   if (!["right", "left", "bottom", "top", ...PLOT_LEGEND_POSITIONS].includes(position)) {
-    throw new Error(`Unsupported legend position "${position}".`);
+    throw annotateError(new Error(`Unsupported legend position "${position}".`),
+      { code: "invalid-value", optionPath: "position", candidates: ["right", "left", "bottom", "top", "top-left", "top-right", "bottom-left", "bottom-right"] });
   }
   if (!["left", "center", "right"].includes(align)) {
-    throw new Error(`Unsupported legend alignment "${align}".`);
+    throw annotateError(new Error(`Unsupported legend alignment "${align}".`),
+      { code: "invalid-value", optionPath: "align", candidates: ["left", "center", "right"] });
   }
   if ((side || inside) && align !== "center") {
     throw fixedPlacementError(inside ? "In-plot legends require center alignment." : "Side legends currently require center alignment.", "align", align);

@@ -1,3 +1,4 @@
+import { annotateError } from "../../../../core/diagnostics.js";
 
 
 import { duplicateGuide, guideBinding } from "../../singular.js";
@@ -131,7 +132,8 @@ export const rematerializeGradientLegend = /* @__PURE__ */ closedAction(
 export function resolveGradientLegendCreation(program, args = {}, channel = "color") {
   const { representation, ...options } = args;
   if (representation !== undefined && !["gradient", "symbols"].includes(representation)) throw new Error("Legend representation must be gradient or symbols.");
-  if (channel !== "color" && representation !== undefined) throw new Error("Legend representation requires continuous color.");
+  if (channel !== "color" && representation !== undefined) throw annotateError(new Error("Legend representation requires continuous color."),
+    { code: "invalid-option", reason: "block-option", optionPath: "representation" });
   const config = representation === "symbols" ? normalizeColorSymbols(options, undefined, "create", program.materializationConfigs.theme) : normalizeContinuousLegend(options, "gradient");
   if (args.channels !== undefined && (
     !Array.isArray(args.channels) ||

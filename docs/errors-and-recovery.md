@@ -138,6 +138,8 @@ Encodings, selections, and axes:
 | `channel` | `orderCategories` named a channel that has no categories; `candidates` lists the channel that does | Omit `channel`, or use one of `candidates` |
 | `discrete-axis` | A tick `count` was requested on a category axis | `values` on that axis, or `count` on the other axis |
 | `fixed-placement` | A legend beside the plot or in a plot corner was given an `align`, `direction`, `titlePosition`, or (item legends) `columns` it cannot take; `optionPath` names the option | The option left out, or the call in `use` with `position: "bottom"`, as the message shows: `editLegend({ position: "bottom", align: "left" })` |
+| `group-placement` | `editLegend` named one block with `channel` and gave it `at` or `blockLayout`, which place a target's whole legend group; `optionPath` names the option | The same call without `channel` (in `use`), which places the whole legend, or `position` with the block's own edge or corner: `editLegend({ target, channel, position: "top-left" })` |
+| `block-option` | A legend edit gave an option the block does not have, such as `gradient` or `count` on a categorical legend, `representation` without continuous color, or `values` on a target with several blocks; `optionPath` names the option | The option left out, or `editLegendBlock({ target, channel, values })` (in `use`) to name the sampled block |
 | `outside-domain` | A reference value lies beyond a fixed scale domain | A value inside the domain, or the action in `use` (`editScale({ id, domain })`) first |
 
 Compositions and facets:
