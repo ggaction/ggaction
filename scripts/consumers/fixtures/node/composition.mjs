@@ -421,10 +421,15 @@ assert.ok((await renderToPDFBuffer(sharedLane)).buffer.length>100);
       assert.ok(facetNumericPng.buffer.byteLength > 1000);
       assert.deepEqual(facetNumericPng.buffer,(await renderToPNGBuffer(facetNumericRestored)).buffer);
       assert.deepEqual(facetNumericUnit.semanticSpec.datasets[0].values,facetNumericRows);
-      for (const child of Object.values(facetNumeric.children)) {
-        assert.equal(child.graphicSpec.objects.canvas.properties.height,800);
-        assert.deepEqual(child.guideConfigs.legend ?? {},{});
+      // The unit's 800x800 Canvas is the whole figure; the two cells share it alike.
+      const facetNumericFigure = facetNumeric.graphicSpec.objects.canvas.properties;
+      assert.deepEqual([facetNumericFigure.width,facetNumericFigure.height],[800,800]);
+      const facetNumericCells = Object.values(facetNumeric.children).map(child => child.graphicSpec.objects.canvas.properties);
+      for (const cell of facetNumericCells) {
+        assert.deepEqual([cell.width,cell.height],[facetNumericCells[0].width,facetNumericCells[0].height]);
+        assert.ok(cell.width < 800 && cell.height <= 800);
       }
+      for (const child of Object.values(facetNumeric.children)) assert.deepEqual(child.guideConfigs.legend ?? {},{});
 
     }
   } },
@@ -557,16 +562,20 @@ const compactFacet = chart().createCanvas({ width: 200, height: 140,
     }).createData({ values: [{ group: "A", x: 1, y: 1 }, { group: "B", x: 2, y: 2 }] })
       .createScatterPlot({ x: "x", y: "y", guides: false })
       .facet({ field: "group", spacing: "plot", gap: 5 });
-assert.equal(compactFacet.graphicSpec.objects.canvas.properties.width, 305);
-assert.equal(compactFacet.editCompositionLayout({ gap: 11 }).graphicSpec.objects.canvas.properties.width, 311);
+// The unit's 200x140 Canvas is the whole figure: a wider gap comes out of the cells.
+assert.equal(compactFacet.graphicSpec.objects.canvas.properties.width, 200);
+assert.equal(compactFacet.editCompositionLayout({ gap: 11 }).graphicSpec.objects.canvas.properties.width, 200);
 assert.deepEqual(deserializeProgram(serializeProgram(compactFacet)).graphicSpec, compactFacet.graphicSpec);
 assert.match(renderToSVG(compactFacet), /<svg/);
+// A title wider than the figure wraps: each line is an item of chartTitle.
+const titleLines = program => program.graphicSpec.objects.chartTitle.items.map(item => item.properties);
 const facetTitle = compactFacet.createTitle({ text: "Panel groups", titleStyle: { fontStyle: "italic" } });
-assert.equal(facetTitle.graphicSpec.objects.chartTitle.properties.fontStyle, "italic");
-assert.equal(facetTitle.editCompositionLayout({ gap: 11 }).graphicSpec.objects.chartTitle.properties.fontStyle, "italic");
+assert.deepEqual(titleLines(facetTitle).map(line => line.text), ["Panel", "groups"]);
+assert(titleLines(facetTitle).every(line => line.fontStyle === "italic"));
+assert(titleLines(facetTitle.editCompositionLayout({ gap: 11 })).every(line => line.fontStyle === "italic"));
 const shiftedFacetTitle = facetTitle.editTitle({ alongOffset: -10, subtitle: "Notes" });
-assert.equal(shiftedFacetTitle.graphicSpec.objects.chartTitle.properties.x, facetTitle.graphicSpec.objects.chartTitle.properties.x - 10);
-assert.equal(shiftedFacetTitle.graphicSpec.objects.chartSubtitle.properties.x, shiftedFacetTitle.graphicSpec.objects.chartTitle.properties.x);
+assert.deepEqual(titleLines(shiftedFacetTitle).map(line => line.x), titleLines(facetTitle).map(line => line.x - 10));
+assert.equal(shiftedFacetTitle.graphicSpec.objects.chartSubtitle.properties.x, titleLines(shiftedFacetTitle)[0].x);
 assert.deepEqual(deserializeProgram(serializeProgram(shiftedFacetTitle)).graphicSpec, shiftedFacetTitle.graphicSpec);
 assert.throws(() => facetTitle.editTitle({ alongOffset: 10000 }), /outside the Canvas/);
   } },
@@ -576,12 +585,30 @@ const plotAnchoredFacet = chart().createCanvas({ width: 400, height: 280,
       .createData({ values: [{ panel: "A", category: "u", x: 1, y: 2 }, { panel: "B", category: "v", x: 2, y: 3 }] })
       .createScatterPlot({ x: "x", y: "y", guides: false }).encodeColor({ field: "category" })
       .createLegend().facet({ field: "panel", guides: { legend: "shared" } });
-assert.equal(plotAnchoredFacet.graphicSpec.objects.canvas.properties.width, 816);
+// The unit's 400x280 Canvas is the whole figure. Each cell is drawn at its
+// share in a layout that holds its guides, with a plot it can be drawn in.
+assert.equal(plotAnchoredFacet.graphicSpec.objects.canvas.properties.width, 400);
+// Each panel holds one point: A's at the plot's left edge, B's at its right,
+// so the two span the plot each cell draws, at least the cell's minimum.
+const plotAnchoredChildren = Object.values(plotAnchoredFacet.children);
+const plotAnchoredPoints = plotAnchoredChildren.map(child => child.graphicSpec.objects.scatterPlot.items[0].properties.x);
+for (const [index, child] of plotAnchoredChildren.entries()) {
+      assert(plotAnchoredPoints[index] >= 0 && plotAnchoredPoints[index] <= child.graphicSpec.objects.canvas.properties.width);
+    }
+assert(plotAnchoredPoints[1] - plotAnchoredPoints[0] >=
+      plotAnchoredChildren[0].materializationConfigs.canvas.responsive.minPlotSize.width);
 const promotedLegendCanvas = plotAnchoredFacet.graphicSpec.objects["facet-shared-legend"].properties;
 const promotedLegendTitle = plotAnchoredFacet.graphicSpec.objects.colorLegendTitle.properties;
-assert.equal(promotedLegendCanvas.x + promotedLegendTitle.x, 624);
-assert.equal(promotedLegendCanvas.y + promotedLegendTitle.y, 40);
-assert(Object.values(plotAnchoredFacet.children).every(child =>
+assert(promotedLegendCanvas.x + promotedLegendTitle.x < 400 && promotedLegendCanvas.y + promotedLegendTitle.y >= 0);
+// Stating the cell's own size draws each cell at 400x280 with the margins its
+// author gave, and the shared legend beside the last plot.
+const plotAnchoredCells = plotAnchoredFacet.editFacetSource({ action: { method: "editCanvas", options: { width: 400, height: 280 } } });
+assert.equal(plotAnchoredCells.graphicSpec.objects.canvas.properties.width, 816);
+const cellLegendCanvas = plotAnchoredCells.graphicSpec.objects["facet-shared-legend"].properties;
+const cellLegendTitle = plotAnchoredCells.graphicSpec.objects.colorLegendTitle.properties;
+assert.equal(cellLegendCanvas.x + cellLegendTitle.x, 624);
+assert.equal(cellLegendCanvas.y + cellLegendTitle.y, 40);
+assert(Object.values(plotAnchoredCells.children).every(child =>
       child.graphicSpec.objects.canvas.properties.width === 400 && child.materializationConfigs.canvas.margin.right === 200));
 assert.deepEqual(deserializeProgram(serializeProgram(plotAnchoredFacet)).graphicSpec, plotAnchoredFacet.graphicSpec);
   } },
@@ -625,8 +652,17 @@ const packagePolarFacet = packagePolarUnit.facet({
       });
 assert.deepEqual(Object.values(packagePolarFacet.children).map(child =>
       child.resolvedScales.radius.domain), [[1, 2], [10, 20]]);
-assert.deepEqual(Object.values(packagePolarFacet.children).map(child =>
-      child.resolvedScales.radius.range), [[0, 24], [0, 24]]);
+// The unit's 220x200 Canvas is the whole figure: two cells share its width
+// after the 16px gap, and each polar frame fits its cell.
+const packagePolarSize = program => {
+      const { width, height } = program.graphicSpec.objects.canvas.properties;
+      return [width, height];
+    };
+assert.deepEqual(packagePolarSize(packagePolarFacet), [220, 200]);
+assert.deepEqual(Object.values(packagePolarFacet.children).map(packagePolarSize), [[102, 200], [102, 200]]);
+const packagePolarRanges = Object.values(packagePolarFacet.children).map(child => child.resolvedScales.radius.range);
+assert.deepEqual(packagePolarRanges[1], packagePolarRanges[0]);
+assert(packagePolarRanges[0][0] === 0 && packagePolarRanges[0][1] > 0);
 assert.deepEqual(packagePolarFacet.graphicSpec.objects["packagePolarFacet-headers"]
       .items.map(item => item.properties.text), ["Alpha", "B"]);
 assert.equal(Object.values(packagePolarFacet.children).every(child =>
@@ -648,11 +684,12 @@ const resizedPackagePolarFacet = packagePolarFacet.editFacetSource({
       program: createPackagePolarUnit(packagePolarRows)
         .editCanvas({ width: 260, height: 240 })
     });
-assert.equal(Object.values(resizedPackagePolarFacet.children).every(child =>
-      child.graphicSpec.objects.canvas.properties.width === 260 &&
-      child.graphicSpec.objects.canvas.properties.height === 240), true);
-assert.deepEqual(Object.values(resizedPackagePolarFacet.children).map(child =>
-      child.resolvedScales.radius.range), [[0, 32], [0, 32]]);
+// A replacement source brings its own Canvas, which is the new whole figure.
+assert.deepEqual(packagePolarSize(resizedPackagePolarFacet), [260, 240]);
+assert.deepEqual(Object.values(resizedPackagePolarFacet.children).map(packagePolarSize), [[122, 240], [122, 240]]);
+const resizedPackagePolarRanges = Object.values(resizedPackagePolarFacet.children).map(child => child.resolvedScales.radius.range);
+assert.deepEqual(resizedPackagePolarRanges[1], resizedPackagePolarRanges[0]);
+assert(resizedPackagePolarRanges[0][1] > packagePolarRanges[0][1]);
 assert.match(renderToSVG(resizedPackagePolarFacet), /^<svg/);
   } },
   { id: "composition/package-parallel-unit", async run() {

@@ -1,4 +1,5 @@
 import { findCanvasGraphic } from "../../materialization/graphicHierarchy.js";
+import { resolveGraphicBounds } from "../../layout/canvas.js";
 import { cloneAndFreeze } from "../../core/immutable.js";
 import { dispatchToCompositionViews } from "./views.js";
 
@@ -102,6 +103,27 @@ function isSettled(program, asked, stamped = true) {
   if (!stamped) return false;
   const settled = program.materializationConfigs.canvas?.settledSize, size = sizeOf(program);
   return settled !== undefined && SIDES.every(side => settled[side] === size[side]);
+}
+
+/**
+ * Whether a chart drawn at a share keeps a plot it can be drawn in: never one
+ * of no width or height, and never one smaller than the chart's own minimum.
+ * A share that would leave one is refused, as a share the views reject is.
+ */
+export function keepsItsPlot(program) {
+  if (program.compositionSpec !== undefined) {
+    return program.compositionSpec.children.every(id => keepsItsPlot(program.children[id]));
+  }
+  if (findCanvasGraphic(program)?.type !== "canvas") return true;
+  let plot;
+  try {
+    plot = resolveGraphicBounds(program);
+  } catch {
+    return true;
+  }
+  if (!(plot.width > 0 && plot.height > 0)) return false;
+  const least = program.materializationConfigs.canvas?.responsive?.minPlotSize;
+  return least === undefined || plot.width >= least.width - 0.5 && plot.height >= least.height - 0.5;
 }
 
 /**
@@ -266,15 +288,22 @@ function settle(program, asked, editCanvas, keepModes) {
       let candidate;
       try {
         candidate = withComposedSizeRequest(shareOut(next, asked, editCanvas, planned, keepModes), asked);
+        if (!keepsItsPlot(candidate)) candidate = undefined;
       } catch (error) {
-        // A share the views refuse (a strict layout that cannot hold its
-        // guides) leaves the closest figure found so far; a size the author
-        // states is refused as the views refuse it.
+        // A size the author states is refused as the views refuse it.
         if (!keepModes && first) throw error;
+        candidate = undefined;
+      }
+      if (candidate === undefined) {
+        // A share the views refuse (a strict layout that cannot hold its
+        // guides, a plot below its minimum) or that leaves a view no plot to
+        // draw in is asked again at half its length: the figure grows only as
+        // much as its views need.
         first = false;
-        // A share asked at a learned pace that the views refuse is asked
-        // again at the plain one.
-        for (const side of sides) if (pace[side] !== 1) { pace[side] = 1; learned = true; }
+        for (const side of sides) {
+          const moved = planned.moves?.[side] ?? aim[side] - from[side];
+          if (Math.abs(moved) >= 2) { pace[side] = Math.max(pace[side], 1) * 2; learned = true; }
+        }
         continue;
       }
       first = false;

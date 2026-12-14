@@ -47,7 +47,7 @@ import { replayDerivedData } from "./replay.js";
 import { composeFacetGuides } from "./guides.js";
 import { applyCompositionState } from "../composition/actions.js";
 import { asComposedShare, composedSizeRequest, composedSizeShare, settleComposedSize, settledComposedSize,
-  unitFigureSize, withComposedSizeRequest, withoutAdoptedLayout } from "../composition/canvas.js";
+  keepsItsPlot, unitFigureSize, withComposedSizeRequest, withoutAdoptedLayout } from "../composition/canvas.js";
 import { replayCompositionThemeState } from "../theme/composition.js";
 import { findDataset, requireDataset } from "../../selectors/datasets.js";
 import { findLayer } from "../../selectors/layers.js";
@@ -533,6 +533,8 @@ function sizedForCells(unit, args, tracks) {
     // the share-out after it finds the closest figure.
     return unit;
   }
+  // So is one whose plot the share would leave smaller than it can be drawn in.
+  if (!keepsItsPlot(sized)) return unit;
   // The share is not a size the author gave the unit: it keeps how its own
   // size was given.
   return modes === undefined ? sized : sized._withCanvasConfig({ ...sized.materializationConfigs.canvas, size: modes });
