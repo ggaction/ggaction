@@ -3241,6 +3241,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `category` | Optional / branch-dependent | `EndpointCategoryChannel \| undefined` |
 | `orientation` | Optional / branch-dependent | `"horizontal" \| "vertical" \| undefined` |
 | `summary` | Optional / branch-dependent | `EndpointPlotSummary \| undefined` |
+| `guides` | Optional / branch-dependent | `false \| CartesianSeparateGuideOptions \| undefined` |
 | `start` | Optional / branch-dependent | `EndpointValueChannel \| undefined` |
 | `end` | Optional / branch-dependent | `EndpointValueChannel \| undefined` |
 | `value` | Optional / branch-dependent | `EndpointValueChannel \| undefined` |
@@ -3696,7 +3697,17 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `wide` | Required | `{ fields: readonly [string, string, ...string[]]; summary?: "mean" \| "median" \| false \| undefined; normalize?: "minmax" \| false \| undefined; }` |
+| `data` | Optional / branch-dependent | `string \| undefined` |
+| `coordinate` | Optional / branch-dependent | `string \| undefined` |
+| `groupBy` | Optional / branch-dependent | `string \| readonly [string, ...string[]] \| undefined` |
+| `order` | Optional / branch-dependent | `readonly [RadarCategoryValue, RadarCategoryValue, ...RadarCategoryValue[]] \| undefined` |
+| `color` | Optional / branch-dependent | `LineCategoricalColorChannel<NonPointCategoricalColorScaleOptions> \| undefined` |
+| `strokeDash` | Optional / branch-dependent | `Omit<{ value: DashPattern \| DashStyle; field?: undefined; target?: string \| undefined; fieldType?: undefined; scale?: undefined; }, "target"> \| (Omit<Omit<...>, "scale"> & { ...; }) \| undefined` |
+| `line` | Optional / branch-dependent | `(Omit<StrokeStyleDetails & { clip?: boolean \| undefined; missing?: "break" \| "error" \| undefined; strokeWidth?: number \| undefined; curve?: CurveInterpolation \| undefined; tension?: number \| undefined; stroke?: string \| undefined; opacity?: number \| undefined; closed?: false \| undefined; }, "clip" \| ... 3 more ... \|...` |
+| `guides` | Optional / branch-dependent | `false \| RadarGuideOptions \| undefined` |
+| `category` | Optional / branch-dependent | `RadarCategoryChannel \| undefined` |
+| `value` | Optional / branch-dependent | `{ field: string; aggregate: AggregateOperation; } \| PolarRadiusChannel \| undefined` |
+| `wide` | Optional / branch-dependent | `{ fields?: readonly [string, string, ...string[]] \| undefined; summary?: "mean" \| "median" \| false \| undefined; normalize?: "minmax" \| false \| undefined; } \| undefined` |
 
 </details>
 

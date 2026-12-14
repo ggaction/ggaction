@@ -546,17 +546,17 @@
       "wraps": [
         "editSemantic",
         "editGraphics",
-        "editXAxisLine",
-        "editXAxisTicks",
-        "editXAxisLabels",
-        "editXAxisTitle",
         "editYAxisLine",
         "editYAxisTicks",
         "editYAxisLabels",
         "editYAxisTitle",
         "removeXAxis",
         "removeYAxis",
-        "removeGrid"
+        "removeGrid",
+        "editXAxisLine",
+        "editXAxisTicks",
+        "editXAxisLabels",
+        "editXAxisTitle"
       ]
     },
     {
@@ -958,10 +958,9 @@
     {
       "name": "editBoxPlot",
       "wraps": [
-        "editSemantic",
-        "encodeStroke",
-        "encodeStrokeWidth",
-        "editErrorBar"
+        "removeMark",
+        "removeScale",
+        "createBoxPlot"
       ]
     },
     {
@@ -975,16 +974,9 @@
     {
       "name": "editGradientPlot",
       "wraps": [
-        "editSemantic",
-        "editXAxisTicks",
-        "editXAxisLabels",
-        "editXAxisTitle",
-        "editYAxisTicks",
-        "editYAxisLabels",
-        "editYAxisTitle",
-        "encodeStroke",
-        "encodeStrokeWidth",
-        "editGraphics"
+        "removeMark",
+        "removeScale",
+        "createGradientPlot"
       ]
     },
     {
@@ -999,8 +991,11 @@
     {
       "name": "editViolinPlot",
       "wraps": [
-        "editDensity",
         "editSemantic",
+        "removeMark",
+        "removeScale",
+        "createViolinPlot",
+        "editYAxisLine",
         "editYAxisTicks",
         "editYAxisLabels",
         "editYAxisTitle"
@@ -2029,8 +2024,9 @@
     {
       "name": "editRadarPlot",
       "wraps": [
-        "createFoldData",
-        "editThetaScale"
+        "removeMark",
+        "removeScale",
+        "createRadarPlot"
       ]
     },
     {

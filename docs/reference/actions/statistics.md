@@ -1534,6 +1534,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
+| `color` | Optional / branch-dependent | `string \| false \| { field: string; fieldType?: "nominal" \| "ordinal" \| undefined; scale?: NonPointCategoricalColorScaleOptions \| undefined; palette?: Palette \| undefined; } \| { ...; } \| undefined` |
 | `summary` | Optional / branch-dependent | `false \| BoxPlotSummaryFields \| undefined` |
 | `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 | `data` | Optional / branch-dependent | `string \| undefined` |
@@ -1545,6 +1546,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `box` | Optional / branch-dependent | `(StrokeStyleDetails & { cornerRadius?: number \| undefined; cornerRadiusTopLeft?: number \| undefined; cornerRadiusTopRight?: number \| undefined; cornerRadiusBottomRight?: number \| undefined; cornerRadiusBottomLeft?: number \| undefined; } & { ...; }) \| undefined` |
 | `median` | Optional / branch-dependent | `(StrokeStyleDetails & { width?: "auto" \| { pixels: number; } \| undefined; stroke?: string \| undefined; strokeWidth?: number \| undefined; }) \| undefined` |
 | `outlier` | Optional / branch-dependent | `(StrokeStyleDetails & { fill?: string \| undefined; shape?: PointShape \| undefined; radius?: number \| undefined; opacity?: number \| undefined; }) \| undefined` |
+| `coordinate` | Optional / branch-dependent | `string \| undefined` |
+| `guides` | Optional / branch-dependent | `false \| BoxPlotGuideOptions \| undefined` |
 
 </details>
 
@@ -1637,6 +1640,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
+| `color` | Optional / branch-dependent | `false \| { value: string; } \| BasicColorChannel \| undefined` |
 | `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 | `data` | Optional / branch-dependent | `string \| undefined` |
 | `x` | Optional / branch-dependent | `string \| BoxPlotPositionChannel \| undefined` |
@@ -1645,6 +1649,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `width` | Optional / branch-dependent | `{ band?: number \| undefined; } \| undefined` |
 | `gradient` | Optional / branch-dependent | `GradientPlotAppearanceOptions \| undefined` |
 | `center` | Optional / branch-dependent | `false \| GradientPlotCenterOptions \| undefined` |
+| `coordinate` | Optional / branch-dependent | `string \| undefined` |
+| `guides` | Optional / branch-dependent | `false \| GradientPlotGuideOptions \| undefined` |
 
 </details>
 
@@ -1734,12 +1740,16 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
+| `color` | Optional / branch-dependent | `false \| ViolinPlotColorOptions \| undefined` |
 | `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 | `data` | Optional / branch-dependent | `string \| undefined` |
 | `x` | Optional / branch-dependent | `ViolinPlotPositionChannel \| undefined` |
 | `y` | Optional / branch-dependent | `ViolinPlotPositionChannel \| undefined` |
 | `split` | Optional / branch-dependent | `false \| ViolinPlotSplitOptions \| undefined` |
 | `density` | Optional / branch-dependent | `(Omit<ViolinPlotDensityOptions, "weight"> & { weight?: false \| StatisticalWeight \| undefined; }) \| undefined` |
+| `coordinate` | Optional / branch-dependent | `string \| undefined` |
+| `area` | Optional / branch-dependent | `ViolinPlotAreaOptions \| undefined` |
+| `guides` | Optional / branch-dependent | `false \| CartesianCategoricalGuideOptions \| undefined` |
 
 </details>
 
