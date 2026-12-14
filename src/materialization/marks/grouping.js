@@ -1,3 +1,4 @@
+import { stepRequired } from "../../core/diagnostics.js";
 import { findUpstreamTransform } from "../dataProvenance.js";
 import { validatePathSeriesAppearance } from "../../grammar/pathSeries.js";
 import { transformGroupFields } from "../../grammar/transformGroups.js";
@@ -40,7 +41,7 @@ export function assertPathGroupCompatible(program, layer, dataset, group) {
     }
   }
   if (layer.layout?.mode !== undefined) {
-    if (group === undefined && !["overlay"].includes(layer.layout.mode)) throw new Error("Remove active series layout before removing its group.");
+    if (group === undefined && !["overlay"].includes(layer.layout.mode)) throw stepRequired("Remove active series layout before removing its group: layoutSeries({ mode: \"overlay\" }).", { reason: "series-layout", use: "layoutSeries" });
     return;
   }
   if (layer.mark?.type === "area" && (

@@ -1,5 +1,6 @@
 import { registerActionArgumentReader } from "../../core/action.js";
-import { annotateError, getErrorDetails, unavailableField } from "../../core/diagnostics.js";
+import { annotateError, getErrorDetails, restateErrorDetails, unavailableField } from "../../core/diagnostics.js";
+import { callText, useDetails, workingCall } from "../../core/suggestion.js";
 import { isPlainObject } from "../../core/immutable.js";
 import { validateAggregate } from "../../grammar/aggregate.js";
 import { inferFieldTypeOfValues } from "../../grammar/scales/fields.js";
@@ -130,7 +131,7 @@ const TABLE = Object.freeze({
     orient: "single", polar: { theta: "category", radius: "value" }, use: { x: "createBarPlot", y: "createBarPlot" } }),
   createRadialBarPlot: kind(CATEGORY, { own: ["category", "value", "aggregate", "color", "data"], summary: "aggregate",
     orient: "single", polar: { theta: "category", radius: "value" }, use: { x: "createBarPlot", y: "createBarPlot" } }),
-  createRadarPlot: kind(CATEGORY, { own: ["category", "value", "color", "data"], series: ["color", "groupBy"],
+  createRadarPlot: kind(CATEGORY, { own: ["category", "value", "color", "data"], series: ["color", "groupBy"], makesWith: "wide",
     summary: "data", orient: "single", polar: { theta: "category", radius: "value" },
     use: { x: "createLinePlot", y: "createLinePlot" } }),
   // A pyramid's own `orientation` says where its apex points.
@@ -288,13 +289,16 @@ function rowsOf(program, args, current) {
 // A field named by a role word is a column of the data the plot reads; one
 // that is not is refused with the columns there are, whichever word named it.
 const FIELD_ROLE_WORDS = Object.freeze(["category", "value", "x", "y", "theta", "radius", "groupBy", "split"]);
-// A kind's own word keeps its own reading (a wide radar's `category` names the
-// column it makes), so only a word read for the kind is checked here.
+// The kind's own words name columns too, and are checked the same way, except
+// where they name a column the kind makes itself (a wide radar's `category`
+// and `value` name the columns it folds its fields into).
 function assertRoleFields({ entry, operation, given, rows, foreign }) {
   if (!Array.isArray(rows) || rows.length === 0) return;
   const present = field => rows.some(row => row !== null && typeof row === "object" && Object.hasOwn(row, field));
+  const makes = entry.makesWith !== undefined && given[entry.makesWith] !== undefined;
   // A word the kind has no role for is refused as such first.
-  for (const word of FIELD_ROLE_WORDS.filter(word => foreign(word) && hasRole(entry, word))) {
+  for (const word of FIELD_ROLE_WORDS.filter(word => Object.hasOwn(given, word) && hasRole(entry, word) &&
+    (foreign(word) || !makes))) {
     const value = given[word];
     const fields = Array.isArray(value) ? value : [typeof value === "string" ? value : isPlainObject(value) ? value.field : undefined];
     for (const field of fields) {
@@ -413,6 +417,7 @@ function orientationConflict(operation, asked, said) {
 export function readRoleWords(program, operation, given, { current, skip = [] } = {}) {
   const entry = TABLE[operation];
   if (entry === undefined || !isPlainObject(given)) return given;
+  given = withoutNullSeries(given);
   const editing = current !== undefined;
   const base = current ?? {};
   const own = new Set([...entry.own, ...entry.series]);
@@ -443,6 +448,7 @@ export function readRoleWords(program, operation, given, { current, skip = [] } 
     if (!foreign(word) || placed.has(word)) continue;
     throw word === "orientation" ? oneOrientation(operation) : noSuchRole(operation, entry, word);
   }
+  if (!editing) readPartOfWholeColor(program, context);
   liftOwnMeasures(context);
   refuseUnsummarized(context);
   if (!editing) checkStatistic(context);
@@ -450,6 +456,16 @@ export function readRoleWords(program, operation, given, { current, skip = [] } 
     if (isPlainObject(out[option])) out[option] = fieldName(operation, entry, option, out[option]).field;
   }
   return out;
+}
+
+/**
+ * `null` in a series word says what `false` says: no series. One spelling is
+ * read, so every reader of the request sees `false`.
+ */
+export function withoutNullSeries(given) {
+  if (!SERIES_WORDS.some(word => given[word] === null)) return given;
+  return Object.fromEntries(Object.entries(given).map(([word, value]) =>
+    [word, value === null && SERIES_WORDS.includes(word) ? false : value]));
 }
 
 /**
@@ -734,8 +750,12 @@ function readPolarRoles({ entry, operation, given, out, foreign, rows }) {
 // One position at a plot edge: the value runs along x (an upright rug) or y.
 function readEdgeRoles({ operation, given, out, foreign, editing, base }) {
   const placed = new Set();
-  const asked = foreign("orientation") ? validOrientation(operation, given.orientation) : undefined;
   const now = base.y !== undefined && base.x === undefined ? "y" : "x";
+  // An edge of the other axis turns the rug there: its measure moves with it.
+  const edgeTurn = editing && !foreign("orientation") && given.x === undefined && given.y === undefined &&
+    ({ top: "x", bottom: "x", left: "y", right: "y" })[given.edge] === (now === "x" ? "y" : "x");
+  const asked = foreign("orientation") ? validOrientation(operation, given.orientation)
+    : edgeTurn ? (now === "x" ? "horizontal" : "vertical") : undefined;
   const channel = asked !== undefined ? (asked === "horizontal" ? "y" : "x")
     : out.x !== undefined ? "x" : out.y !== undefined ? "y" : editing ? now : "x";
   if (foreign("value")) {
@@ -750,7 +770,8 @@ function readEdgeRoles({ operation, given, out, foreign, editing, base }) {
       out[channel] ??= base[now];
       out[now] = undefined;
       const edge = out.edge ?? base.edge;
-      out.edge = { bottom: "left", top: "right", left: "bottom", right: "top" }[edge] ?? (channel === "x" ? "bottom" : "left");
+      out.edge = edgeTurn ? given.edge
+        : { bottom: "left", top: "right", left: "bottom", right: "top" }[edge] ?? (channel === "x" ? "bottom" : "left");
     } else if (!editing && out[other] !== undefined) {
       throw orientationConflict(operation, asked, other === "x" ? "vertical" : "horizontal");
     }
@@ -767,6 +788,52 @@ function readEdgeRoles({ operation, given, out, foreign, editing, base }) {
 // the value, is the same request as the two options apart.
 // A role it leaves without a field (`{ aggregate: "count" }`) is counted rows:
 // omitted on a new plot, withdrawn on an edit.
+// A part-of-whole kind colours its sectors by its category: a colour named
+// without a category names the category. A colour of another field asks for
+// a series, which its sectors cannot keep: the request is refused, naming
+// the bars that draw it.
+// A field splits the marks of a plot drawn one per category when some
+// category's rows carry two values of it; a field constant within each
+// category (a sector's own level) colours the marks without a series.
+export function splitsCategories(rows, category, field) {
+  if (!Array.isArray(rows) || typeof category !== "string") return true;
+  const seen = new Map();
+  for (const row of rows) {
+    if (row === null || typeof row !== "object") continue;
+    const key = JSON.stringify(row[category] ?? null), value = JSON.stringify(row[field] ?? null);
+    if (!seen.has(key)) seen.set(key, value);
+    else if (seen.get(key) !== value) return true;
+  }
+  return false;
+}
+
+function readPartOfWholeColor(program, { operation, out }) {
+  const kind = plotKindOfAction(operation);
+  if (kind === undefined || PLOT_KINDS[kind].totals !== true) return;
+  const color = spec(out.color)?.field;
+  if (typeof color !== "string") return;
+  if (out.category === undefined) {
+    out.category = out.color;
+    delete out.color;
+    return;
+  }
+  const category = spec(out.category)?.field;
+  if (category === undefined || category === color) return;
+  const data = typeof out.data === "string" ? out.data : program.context.currentData;
+  if (!splitsCategories(findDataset(program, data)?.values, category, color)) return;
+  const measure = spec(out.value);
+  const statistic = out.aggregate ?? measure?.aggregate ?? (measure?.field === undefined ? "count" : "sum");
+  const bars = { ...(out.id === undefined ? {} : { id: out.id }), ...(out.data === undefined ? {} : { data: out.data }),
+    x: category, y: measure?.field === undefined ? { field: category, aggregate: "count" } : { field: measure.field, aggregate: statistic },
+    color };
+  const call = workingCall(program, [{ action: "createBarPlot", options: bars }]);
+  throw annotateError(new Error(
+    `${operation} cannot separate its sectors by "${color}": a ${kind} plot draws one sector per category ` +
+    `("${category}") and has no series.${call === undefined ? "" : ` Use ${callText(call)}.`}`
+  ), { code: "incompatible-resource", reason: "series-not-kept", optionPath: "color", field: color, channel: "color",
+    ...useDetails(call) });
+}
+
 function liftOwnMeasures({ entry, operation, out, editing }) {
   if (entry.summary !== "summary" && entry.summary !== "aggregate") return;
   const lifted = liftMeasure(out, operation, entry.summary, entry.measures ?? ["value"]);
@@ -829,7 +896,7 @@ function refuseUnsummarized({ entry, operation, out }) {
  * category, a value, a summary, and a turn where the kind has one) are left
  * to it.
  */
-export function restateRoleWords(program, operation, changes, current = {}) {
+export function restateRoleWords(program, operation, changes, current = {}, target = undefined) {
   const entry = TABLE[operation];
   if (entry === undefined) return changes;
   const kind = plotKindOfAction(operation);
@@ -840,12 +907,22 @@ export function restateRoleWords(program, operation, changes, current = {}) {
     return readRoleWords(program, operation, changes, { current, skip });
   } catch (error) {
     // On a plot that exists, the kind with the role is reached by redrawing
-    // the plot as that kind: the call to name is switchMark.
+    // the plot as that kind, when the plot can be redrawn as it: the call to
+    // name is then that switchMark, with the role. A create action is no way
+    // to revise the plot there is, so without one the refusal names no call.
     const details = getErrorDetails(error);
     const to = details?.reason === "no-such-role" && details.use !== undefined ? plotKindOfAction(details.use) : undefined;
     if (to === undefined) throw error;
-    throw annotateError(new Error(`${error.message} Redraw the plot as one: switchMark({ to: "${to}" }).`),
-      { ...details, use: "switchMark" });
+    const word = details.optionPath?.split(".")[0];
+    const call = workingCall(program, [{ action: "switchMark", options: { ...(target === undefined ? {} : { target }), to,
+      ...(word !== undefined && changes[word] !== undefined ? { [word]: changes[word] } : {}) } }]);
+    const { use: _use, ...rest } = details;
+    void _use;
+    if (call === undefined) {
+      restateErrorDetails(error, rest);
+      throw error;
+    }
+    throw restateErrorDetails(new Error(`${error.message} Redraw the plot as one: ${callText(call)}.`), { ...rest, ...useDetails(call) });
   }
 }
 

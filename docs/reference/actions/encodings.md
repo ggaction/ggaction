@@ -1216,7 +1216,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 | `channel` | Optional | `"theta" \| "x" \| "y" \| undefined` |
 | `values` | Required in some forms | `readonly CategoryValue[] \| undefined` |
-| `by` | Required in some forms | `"category" \| "count" \| CategoryOrderSummary \| undefined` |
+| `by` | Required in some forms | `"category" \| "count" \| "value" \| CategoryOrderSummary \| undefined` |
 | `direction` | Optional | `"ascending" \| "descending" \| undefined` |
 
 </details>

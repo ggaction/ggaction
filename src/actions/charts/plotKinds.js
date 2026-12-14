@@ -207,6 +207,8 @@ const SUMMARIZED = Object.freeze({ none: false });
 export const ENDPOINT_STATISTICS = Object.freeze({ none: true, operations: Object.freeze(["mean", "median", "sum", "min", "max"]) });
 const TOTALS = Object.freeze({ none: false, operations: Object.freeze(["count", "sum"]) });
 
+// `seriesKind`: of a kind without a series, the kind that draws its roles
+// with one, which a request for a series is pointed to.
 // `needs.along`: "category" a discrete variable, "any" a variable of any type.
 // `aggregates: false`: the action draws one mark per row and takes no summary,
 // so an aggregated value is summarized into its own dataset first. An action
@@ -230,10 +232,13 @@ export const PLOT_KINDS = Object.freeze({
   lollipop: { action: "createLollipopPlot", spelling: "category", summarized: "summary", needs: CATEGORY, read: readCategoryValue("summary"),
     write: writeCategoryValue("summary", colored), split: BY_COLOR, statistics: ENDPOINT_STATISTICS },
   pie: { action: "createPiePlot", spelling: "category", summarized: "aggregate", mark: "arc", needs: { along: "category" }, polar: true, totals: true,
+    seriesKind: "bar",
     read: readCategoryValue("aggregate"), write: writeCategoryValue("aggregate"), statistics: TOTALS },
   rose: { action: "createRosePlot", spelling: "category", summarized: "aggregate", needs: { along: "category" }, polar: true, totals: true,
+    seriesKind: "bar",
     read: readCategoryValue("aggregate"), write: writeCategoryValue("aggregate"), statistics: TOTALS },
   radialBar: { action: "createRadialBarPlot", spelling: "category", summarized: "aggregate", needs: { along: "category" }, polar: true, totals: true,
+    seriesKind: "bar",
     read: readCategoryValue("aggregate"), write: writeCategoryValue("aggregate"), statistics: TOTALS },
   histogram: { action: "createHistogram", spelling: "field", needs: FIELD, axes: "field", read: readField(OWN_ORIENTATION),
     turn: OWN_ORIENTATION, write: roles => ({ field: roles.value.field, ...turned(OWN_ORIENTATION, roles) }), split: BY_COLOR },
@@ -251,12 +256,13 @@ export const PLOT_KINDS = Object.freeze({
   violin: { action: "createViolinPlot", spelling: "positions", needs: CATEGORY, aggregates: "ignored", read: readPositions,
     write: writeTypedPositions, split: BY_COLOR },
   gradient: { action: "createGradientPlot", spelling: "positions", needs: CATEGORY, aggregates: "ignored", read: readPositions,
-    write: writeTypedPositions },
+    write: writeTypedPositions, seriesKind: "box" },
   strip: { action: "createStripPlot", spelling: "positions", needs: CATEGORY, aggregates: "ignored", read: readPositions,
     write: writePositions({ aggregates: false }), split: BY_COLOR },
   beeswarm: { action: "createBeeswarmPlot", spelling: "positions", needs: CATEGORY, aggregates: "ignored", read: readPositions,
     write: writePositions({ aggregates: false }), split: BY_COLOR },
   raincloud: { action: "createRaincloudPlot", spelling: "category", summarized: "summary", needs: CATEGORY, aggregates: "ignored",
+    seriesKind: "box",
     read: readCategoryValue("summary"),
     write: roles => ({ category: roles.along.field, value: roles.value.field,
       orientation: roles.orientation ?? "vertical" }) },

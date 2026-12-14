@@ -1,3 +1,4 @@
+import { stepRequired } from "../../../core/diagnostics.js";
 import { rebindAlignedAreaPosition } from './areaAlignment.js';
 import { assertSharedPositionMeaning } from '../../../selectors/plotComposition.js';
 import { stackLayoutMode } from "../seriesLayout.js";
@@ -62,7 +63,7 @@ function encodePosition(program, channel, args, operation) {
     companion,
     clearRadialMapping
   } = resolved;
-  if (layer.derivedBindings?.overlay) throw new Error("Overlay position follows its source; edit the source or detach the overlay first.");
+  if (layer.derivedBindings?.overlay) throw stepRequired("Overlay position follows its source; edit the source or detach the overlay first.", { target: layer.id });
 
   // A scale this mark alone reads follows the mark to another kind of field.
   // The scale, the encoding and the axes then change as one assignment, so

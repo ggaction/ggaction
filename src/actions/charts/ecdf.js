@@ -1,3 +1,4 @@
+import { annotateError } from "../../core/diagnostics.js";
 import { positionScaleBindings } from "../encodings/position/scope.js";
 import { assertFacadeBindingFrame } from "./frame.js";
 import { plotKindEditor, registerPlotAdmission } from "./plots.js";
@@ -82,7 +83,9 @@ export const createECDFPlot = /* @__PURE__ */ action(
       ? undefined
       : normalizeCategoricalColor(args.color, `${operation} color`);
     if (color !== undefined && !groupBy.includes(color.field)) {
-      throw new Error(`${operation} color field must be included in groupBy.`);
+      throw annotateError(new Error(`${operation} color field must be included in groupBy: each curve is one group. ` +
+        `Name it there too, such as groupBy: "${color.field}".`),
+      { code: "invalid-option", reason: "role-missing", optionPath: "groupBy", field: color.field, candidates: [color.field] });
     }
     const line = normalizeAppearance(args.line, LINE_OPTIONS, `${operation} line`);
     const labels = normalizeLabels(args.labels, operation);

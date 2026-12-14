@@ -1,7 +1,7 @@
 import { cloneAndFreeze, isOwned } from "../../core/immutable.js";
 import { ownArray, ownRecord } from "../../core/ownData.js";
 import { rejectUnknownProperties, validateWorkLimit, validateUnitInterval } from "../../core/validation.js";
-import { getErrorDetails } from "../../core/diagnostics.js";
+import { getErrorDetails, annotateError } from "../../core/diagnostics.js";
 import { DEFAULT_FONT_FAMILY, textMetricFontWeight, textMetricKey } from "../../core/font.js";
 import { resolveTextBounds, unionBounds } from "../../core/textMetrics.js";
 import { prepareGuideMetrics, normalizeGuideMetrics } from "./guideMetrics.js";
@@ -97,7 +97,7 @@ function normalizeLayout(input, intrinsicMode = false) {
   const result = { ...input, config, mapping, metrics };
   const layout = intrinsic(result, intrinsicMode);
   const expected = legendTextQueries(config, layout.texts).map(textMetricKey).sort();
-  if (!same(expected, metrics.measurements.map(textMetricKey).sort())) throw new TypeError("Prepared legend metrics must contain the exact required query closure.");
+  if (!same(expected, metrics.measurements.map(textMetricKey).sort())) throw annotateError(new TypeError("Prepared legend metrics must contain the exact required query closure."), { code: "stale-result", reason: "metrics-unprepared" });
   const normalized = cloneAndFreeze(result);
   cache.set(normalized, normalized);
   if (isOwned(input)) cache.set(input, normalized);

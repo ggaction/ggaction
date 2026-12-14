@@ -5745,6 +5745,8 @@ export type SwitchCategoryMarkOptions = {
 } & (
   | { to: "point"; radius?: number }
   | { to: "bar"; radius?: never }
+  /** Any other kind is redrawn as `switchMark({ to })` redraws it. */
+  | { to: Exclude<PlotKind, "point" | "bar">; radius?: number }
 );
 /** The kinds a plot can be redrawn as. `scatter`, `points`, `bars` and `lines` are accepted spellings. */
 export type PlotKind =
@@ -6597,8 +6599,9 @@ export type ReferenceStatistic =
   | { readonly op: "quantile"; readonly probability: number; readonly p?: never };
 type DynamicReferenceBinding = {
   readonly id?: string;
-  readonly source: string;
-  readonly axis: "x" | "y";
+  /** Default: the current mark, and the one axis it measures along. */
+  readonly source?: string;
+  readonly axis?: "x" | "y";
   /** Distribution/endpoint measurement axes and quantitative Horizon X use original bound observations, retaining multiplicity. Horizon folded Y is unsupported. */
   readonly population?: "boundData" | "visibleItems";
   readonly field?: string;
@@ -7225,7 +7228,8 @@ export interface RemovePathOrderOptions {
 export type CategoryValue = string | number | boolean;
 export type CategoryOrderSummary = {
   field: string;
-  aggregate: "sum" | "mean" | "median" | "min" | "max";
+  /** `"count"` counts each category's rows, as `by: "count"` does. */
+  aggregate: "sum" | "mean" | "median" | "min" | "max" | "count";
 };
 export type CategoryOrder =
   | {
@@ -7244,8 +7248,8 @@ export type OrderCategoriesOptions = {
   channel?: "x" | "y" | "theta";
 } & (
   | CategoryOrder
-  /** Neither `values` nor `by`: order by the summary the plot draws for each category. */
-  | { values?: never; by?: never; direction?: "ascending" | "descending" }
+  /** Neither `values` nor `by`, or `by: "value"`: order by the summary the plot draws for each category. */
+  | { values?: never; by?: "value"; direction?: "ascending" | "descending" }
 );
 export interface RemoveCategoryOrderOptions {
   target?: string;

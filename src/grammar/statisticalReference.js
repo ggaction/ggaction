@@ -30,7 +30,9 @@ export function partitionReferenceRows(rows, groupBy) {
   return [...groups.values()];
 }
 
-export function normalizeReferenceStatistic(value, label = "Reference statistic") {
+export function normalizeReferenceStatistic(given, label = "Reference statistic") {
+  // An operation named alone is that statistic, as an aggregate is named.
+  const value = typeof given === "string" ? { op: given } : given;
   if (!isPlainObject(value)) {
     throw new TypeError(`${label} must be a plain object.`);
   }

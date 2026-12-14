@@ -1,3 +1,4 @@
+import { stepRequired } from "../../core/diagnostics.js";
 import { histogramBin, retainedHistogramBoundaries, restoreHistogramBin, preserveHistogramBin } from "./filterGeometry.js";
 import { resolveMarkVisibilitySelection } from "../../materialization/selection/filter.js";
 import { closedAction } from "../../core/action.js";
@@ -58,7 +59,7 @@ export const setMarkVisibility = /* @__PURE__ */ closedAction(
     if (layer.data === undefined || this.markConfigs[target]?.itemFilterable === false) throw new Error("Mark visibility requires an independent data-backed final-item filter owner.");
     const previous = findMarkVisibilityDataset(this, layer)?.transform[0].visibility;
     if (previous && (previous.field !== block.config.field || JSON.stringify(previous.channels) !== JSON.stringify(block.channels))) {
-      throw new Error("Remove mark visibility before changing its controlling legend block.");
+      throw stepRequired("Remove mark visibility before changing its controlling legend block: removeMarkVisibility.", { use: "removeMarkVisibility" });
     }
     const base = previous ? this.removeMarkVisibility({ target }) : this;
     const baseLayer = requireLayer(base, target), original = unfilteredMarkDataset(base, baseLayer);

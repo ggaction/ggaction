@@ -1,4 +1,4 @@
-import { annotateError } from "../../core/diagnostics.js";
+import { annotateError, duplicateIdError } from "../../core/diagnostics.js";
 import { resolveItemSelection } from "./itemSelection.js";
 import { validateUserId } from "../../core/identifiers.js";
 import { normalizeSelectionSelector } from "../../grammar/selectionExpression.js";
@@ -17,7 +17,8 @@ export function resolveSelectionCreationId(program, id, target) {
     "Selection id"
   );
   if (program.materializationConfigs.selections?.[resolved] !== undefined) {
-    throw new Error(`Selection "${resolved}" already exists.`);
+    throw duplicateIdError(`Selection "${resolved}" already exists.`, resolved, "editMarkSelection",
+      `editMarkSelection({ selection: "${resolved}", ... })`);
   }
   return resolved;
 }

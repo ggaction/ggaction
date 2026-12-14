@@ -123,8 +123,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `id` | Optional | `string \| undefined` |
-| `source` | Required | `string` |
-| `axis` | Required | `"x" \| "y"` |
+| `source` | Optional | `string \| undefined` |
+| `axis` | Optional | `"x" \| "y" \| undefined` |
 | `population` | Optional | `"boundData" \| "visibleItems" \| undefined` |
 | `field` | Optional | `string \| undefined` |
 | `groupBy` | Optional | `string \| undefined` |
@@ -201,7 +201,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `id` | Optional | `string \| undefined` |
-| `source` | Required in some forms | `string \| undefined` |
+| `source` | Optional | `string \| undefined` |
 | `x` | Required in some forms | `unknown` |
 | `y` | Required in some forms | `unknown` |
 | `space` | Required in some forms | `"data" \| "plot" \| undefined` |
@@ -217,7 +217,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `lineCap` | Optional | `"butt" \| "round" \| "square" \| undefined` |
 | `lineJoin` | Optional | `"bevel" \| "miter" \| "round" \| undefined` |
 | `miterLimit` | Optional | `number \| undefined` |
-| `axis` | Required in some forms | `"x" \| "y"` |
+| `axis` | Optional | `"x" \| "y" \| undefined` |
 | `population` | Optional | `"boundData" \| "visibleItems" \| undefined` |
 | `field` | Optional | `string \| undefined` |
 | `groupBy` | Optional | `string \| undefined` |
@@ -270,7 +270,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `id` | Optional | `string \| undefined` |
-| `source` | Required in some forms | `string \| undefined` |
+| `source` | Optional | `string \| undefined` |
 | `x` | Required in some forms | `readonly [unknown, unknown] \| readonly [number, number] \| undefined` |
 | `y` | Required in some forms | `readonly [unknown, unknown] \| readonly [number, number] \| undefined` |
 | `space` | Required in some forms | `"data" \| "plot" \| undefined` |
@@ -293,7 +293,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `opacity` | Optional | `number \| undefined` |
 | `stroke` | Optional | `string \| false \| undefined` |
 | `strokeWidth` | Optional | `number \| undefined` |
-| `axis` | Required in some forms | `"x" \| "y"` |
+| `axis` | Optional | `"x" \| "y" \| undefined` |
 | `population` | Optional | `"boundData" \| "visibleItems" \| undefined` |
 | `field` | Optional | `string \| undefined` |
 | `groupBy` | Optional | `string \| undefined` |

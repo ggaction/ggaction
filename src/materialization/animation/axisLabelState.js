@@ -1,3 +1,5 @@
+import { GUIDE_LAYOUT_FAILURES } from "./guideLayoutFailures.js";
+import { annotateError, getErrorDetails } from "../../core/diagnostics.js";
 import { cloneAndFreeze, isOwned } from "../../core/immutable.js";
 import { ownArray, ownRecord } from "../../core/ownData.js";
 import { rejectUnknownProperties, validateWorkLimit, validateGeneratedItemLimit, validateUnitInterval } from "../../core/validation.js";
@@ -79,7 +81,7 @@ function normalizeLayout(input) {
     throw new RangeError("Prepared label values must remain inside the native scale domain.");
   }
   const metrics = normalizeGuideMetrics(input.metrics), normalized = cloneAndFreeze({ ...input, mapping, config, metrics });
-  if (!same(queries(normalized).map(textMetricKey).sort(), metrics.measurements.map(textMetricKey).sort())) throw new TypeError("Prepared axis metrics require the exact query closure.");
+  if (!same(queries(normalized).map(textMetricKey).sort(), metrics.measurements.map(textMetricKey).sort())) throw annotateError(new TypeError("Prepared axis metrics require the exact query closure."), { code: "stale-result", reason: "metrics-unprepared" });
   geometryList(normalized);
   layouts.set(normalized, normalized); if (isOwned(input)) layouts.set(input, normalized);
   return normalized;
@@ -202,7 +204,7 @@ export function sampleAxisAnimationLayout(from, to, progress) {
     sampledLayouts.get(a).set(b, { progress, layout });
     return cloneAndFreeze({ kind: "label-layout", layout });
   } catch (error) {
-    if (!(error instanceof RangeError) && !/cannot flush inside the scale span|exact query closure/u.test(error.message)) throw error;
+    if (!(error instanceof RangeError) && !GUIDE_LAYOUT_FAILURES.includes(getErrorDetails(error)?.reason)) throw error;
     return fade("guide-layout");
   }
 }

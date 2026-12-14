@@ -1,6 +1,7 @@
 import { composedSizeShare, editComposedCanvas } from "../composition/canvas.js";
 import { assertProgramSingleY } from "../../materialization/frameState.js";
 import { action } from "../../core/action.js";
+import { annotateError } from "../../core/diagnostics.js";
 import { hasPlotUnderlays } from "../../materialization/plotDrawOrder.js";
 import { findLayer } from "../../selectors/layers.js";
 import { prepareCanvasResourceRevisionStages, applyCanvasResourceRevision, finishCanvasStages } from "../../materialization/canvasResourceRevision.js";
@@ -97,7 +98,9 @@ function resolveCanvasState(properties, args, config = {}) {
   const asksPlot = Object.hasOwn(args, "plot") && args.plot !== false;
   const asksResponsive = Object.hasOwn(args, "responsive") && args.responsive !== false;
   if (asksPlot && asksResponsive) {
-    throw new Error("Canvas responsive cannot be combined with exact inner plot dimensions.");
+    throw annotateError(new Error("Canvas responsive cannot be combined with exact inner plot dimensions: give the plot " +
+      "size (plot) or a responsive layout (responsive), not both."),
+    { code: "invalid-option", reason: "bad-option", optionPath: "responsive", candidates: ["plot", "responsive"] });
   }
   // So does an outer size: said in an edit, it replaces the exact plot the
   // Canvas had, and the plot becomes what the margins leave.

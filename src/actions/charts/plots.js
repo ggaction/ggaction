@@ -1,6 +1,7 @@
 import { action, getWrappedActionMetadata, registerActionResultPolicy, registerActionRoute, restatesRecordedRequest } from "../../core/action.js";
 import { withPositionScaleBindings } from "../encodings/position/scope.js";
 import { annotateError, getErrorDetails, nothingStated, unavailableField } from "../../core/diagnostics.js";
+import { callText, useDetails, workingCall } from "../../core/suggestion.js";
 import { authoredStateNotKept } from "../../core/authoredState.js";
 import { canonicalJSON } from "../../core/contentDigest.js";
 import { validateUserId } from "../../core/identifiers.js";
@@ -32,7 +33,7 @@ import {
   sharedRoles, isStatistic, kindStatistics, drawsStatistic,
   SHARED_WORDS
 } from "./plotKinds.js";
-import { WHOLE_OPTIONS, restateRoleWords, roleEntry, roleWordsOf, seriesFalseWords } from "./roleWords.js";
+import { WHOLE_OPTIONS, restateRoleWords, roleEntry, roleWordsOf, seriesFalseWords, splitsCategories, withoutNullSeries } from "./roleWords.js";
 import { CHANNEL_METHODS } from "../encodings/channels.js";
 import { hasInferableLegend } from "../guides/applicability.js";
 import { followEncodingLegend } from "../guides/facade.js";
@@ -822,6 +823,36 @@ function assertStatistic(kind, value, previous, owner, operation, optionPath, { 
   ), { code: "invalid-value", reason: "statistic-unsupported", target: owner.id, optionPath, candidates, use: operation });
 }
 
+// The field a request names as the series, under any series word.
+function statedSeries(changes) {
+  for (const key of SERIES_OPTIONS) {
+    const value = changes[key];
+    const field = typeof value === "string" ? value : isPlainObject(value) ? value.field : undefined;
+    if (typeof field === "string") return field;
+  }
+  return undefined;
+}
+
+// A kind that draws one mark per category has no series: a request to
+// separate its marks by another field is refused, the same whichever call
+// asked (editPlot, its own editor, an encoder). A part-of-whole kind says its
+// sectors cannot keep a series; the others that they have none. The refusal
+// names the call that draws the series: the plot as the kind that has one,
+// and for a kind that slices by its category, that category in its place.
+function seriesRefusal(program, owner, kind, field, operation) {
+  const definition = PLOT_KINDS[kind];
+  const to = definition.seriesKind;
+  const call = workingCall(program, [
+    to === undefined ? undefined : { action: "switchMark", options: { target: owner.id, to, color: field } },
+    definition.totals === true ? { action: "editPlot", options: { target: owner.id, category: field } } : undefined
+  ]);
+  return annotateError(new Error(
+    `${operation} cannot separate the marks of "${owner.id}" by "${field}": a ${kind} plot draws one mark per ` +
+    `category and has no series.${call === undefined ? "" : ` Use ${callText(call)}.`}`
+  ), { code: "incompatible-resource", reason: definition.totals === true ? "series-not-kept" : "no-series",
+    field, channel: "color", ...useDetails(call), target: owner.id });
+}
+
 // `false` in a series word, or a series option withdrawn, puts the series
 // down; `words` are the series words whose `false` says so for the kind.
 function putsSeriesDown(changes, words = SERIES_OPTIONS) {
@@ -885,7 +916,8 @@ function assertStatedFields(program, changes, source, operation, fields) {
  * through. `editPlot` is this revision; a kind's own editor validates its
  * request in its own words and then makes the same revision under its name.
  */
-export function revisePlot(program, owner, changes, operation, { whole = false } = {}) {
+export function revisePlot(program, owner, said, operation, { whole = false } = {}) {
+  const changes = withoutNullSeries(said);
   const current = currentPlot(program, owner, operation);
   // A kind with shared roles reads these options as fields of its rows (a
   // wide radar's category names a column it makes, and is its own reading).
@@ -899,7 +931,7 @@ export function revisePlot(program, owner, changes, operation, { whole = false }
   }
   // The shared role words, read the way the plot's create action reads them.
   const restated = restateRoleWords(program, current.action, measureRevision(changes),
-    { ...current.options, data: current.options.data ?? current.source });
+    { ...current.options, data: current.options.data ?? current.source }, owner.id);
   const { literal: { orientation, ...literal }, worded } = kind === undefined
     ? { literal: restated, worded: {} } : inOwnWords(kind, current, restated, owner, operation);
   // A bar of two numeric positions takes the word in its own sense. A bar
@@ -933,6 +965,12 @@ export function revisePlot(program, owner, changes, operation, { whole = false }
       ...(turns ? { orientation } : {}) };
   if (asked.stated && asked.value !== undefined && !sameWritten(asked.value, current.roles.value?.aggregate)) {
     assertStatistic(kind, asked.value, current.roles.value?.aggregate, owner, operation, statisticWord);
+  }
+  const series = statedSeries(changes);
+  if (kind !== undefined && series !== undefined && !drawsSeries(kind) && series !== roles.along?.field &&
+    splitsCategories(findDataset(program, options.data ?? plotSource(program, owner.id) ?? owner.data)?.values,
+      roles.along?.field, series)) {
+    throw seriesRefusal(program, owner, kind, series, operation);
   }
   // The create action the plot is rebuilt through validates its own request.
   // A series put down is no role the record hands to a later switch.
@@ -1067,7 +1105,8 @@ export const editPlot = /* @__PURE__ */ action(
   { op: "editPlot", description: "Revise a plot by restating any option it can be created with." },
   withGuideLayoutValidation(function (args = {}) {
     const operation = "editPlot";
-    const { target, ...changes } = args;
+    const { target, ...said } = args;
+    const changes = withoutNullSeries(said);
     const owner = resolvePlot(this, target, operation);
     if (Object.keys(changes).length === 0) {
       throw annotateError(new Error("editPlot requires at least one option of the plot's create action."),
@@ -1085,11 +1124,16 @@ export const switchMark = /* @__PURE__ */ action(
   { op: "switchMark", description: "Redraw a plot as another kind of plot, keeping its fields and what was authored on it." },
   withGuideLayoutValidation(function (args = {}) {
     const operation = "switchMark";
-    const { target, to, orientation, ...stated } = args;
+    const { target, to, orientation, ...written } = args;
+    const stated = withoutNullSeries(written);
     const kind = typeof to === "string" ? resolvePlotKind(to) : undefined;
     if (kind === undefined) {
-      throw annotateError(new Error(`switchMark to must be one of ${plotKindNames().join(", ")}.`),
-        { code: "invalid-option", optionPath: "to", candidates: plotKindNames() });
+      // A kind of plot switchMark does not redraw is made by its own action.
+      const create = typeof to === "string" && to.length > 0 ? `create${to[0].toUpperCase()}${to.slice(1)}Plot` : undefined;
+      const made = create !== undefined && typeof this[create] === "function";
+      throw annotateError(new Error(`switchMark to must be one of ${plotKindNames().join(", ")}.` +
+        (made ? ` A ${to} plot has roles no other kind hands over; make one with ${create}.` : "")),
+      { code: "invalid-option", reason: "bad-value", optionPath: "to", candidates: plotKindNames() });
     }
     const owner = resolvePlot(this, target, operation);
     const current = currentPlot(this, owner, operation);
@@ -1188,6 +1232,18 @@ function splitRoute(channel) {
     // A plot rebuild does not carry a mark visibility recipe: the encoder keeps
     // its own refusal for a mark whose visibility a colour controls.
     if (kind === undefined || findMarkVisibilityDataset(program, layer) !== undefined) return undefined;
+    // A kind without a series colours its marks by its category only.
+    // A quantitative colour is a sector's own value, not a series; a plot
+    // drawn at row level (several marks per category) separates its rows.
+    const along = currentPlot(program, layer, operation).roles?.along?.field;
+    const rows = findDataset(program, plotSource(program, layer.id, record) ?? layer.data)?.values;
+    if (["color", "group"].includes(channel) && !drawsSeries(kind) &&
+      !["quantitative", "temporal"].includes(args.fieldType) &&
+      columnOf(program, plotSource(program, layer.id, record) ?? layer.data, args.field) === true &&
+      args.field !== along && splitsCategories(rows, along, args.field) &&
+      (program.graphicSpec.objects[layer.id]?.items?.length ?? 0) <= new Set((rows ?? []).map(row => row?.[along])).size) {
+      throw seriesRefusal(program, layer, kind, args.field, operation);
+    }
     const source = plotSource(program, layer.id, record);
     // A field the plot's marks do not carry splits it into series. A field
     // that takes the colour from another field (a series to the category, a

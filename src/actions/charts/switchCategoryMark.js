@@ -1,5 +1,6 @@
 import { withGuideLayoutValidation } from "../../materialization/guides/layout.js";
 import { closedAction } from "../../core/action.js";
+import { annotateError } from "../../core/diagnostics.js";
 import { validatePositiveFinite } from "../../core/validation.js";
 import { supportsEndpointSummary } from "./endpoints.js";
 import { findDataset } from "../../selectors/datasets.js";
@@ -57,21 +58,47 @@ function displayedGuides(program, layer) {
   return [...Object.values(axes), ...Object.values(grid)].every(value => value === false) ? false : { axes, grid };
 }
 
+// Any other plot, and any other kind, is redrawn the way switchMark redraws
+// it: "point" is a dot plot, which draws the summary as points, and the fill
+// and radius are the new marks' own.
+function viaSwitchMark(program, { target, to, fill, radius }) {
+  const kind = to === "point" ? "dot" : to;
+  const style = { ...(fill === undefined ? {} : { fill }), ...(radius === undefined ? {} : { radius }) };
+  const mark = Object.keys(style).length === 0 ? {} : kind === "bar" ? { bar: style } : { point: style };
+  return program.switchMark({ ...(target === undefined ? {} : { target }), to: kind, ...mark });
+}
+
 export const switchCategoryMark = /* @__PURE__ */ closedAction(
   { op: "switchCategoryMark", description: "Switch a grouped summary between bars and points." }, OPTIONS,
   withGuideLayoutValidation(function ({ target, to, fill, radius } = {}) {
-    if (to !== "bar" && to !== "point") throw new Error('switchCategoryMark to must be "bar" or "point".');
+    if (typeof to !== "string") {
+      throw annotateError(new Error('switchCategoryMark to must be "bar", "point" or a kind switchMark draws.'),
+        { code: "invalid-option", reason: "bad-value", optionPath: "to", candidates: ["bar", "point"] });
+    }
     if (radius !== undefined) {
-      if (to !== "point") throw new Error("switchCategoryMark radius applies only to points.");
+      if (to === "bar") {
+        throw annotateError(new Error("switchCategoryMark radius applies only to points."),
+          { code: "invalid-option", reason: "bad-option", optionPath: "radius" });
+      }
       validatePositiveFinite(radius, "switchCategoryMark radius");
     }
-    const current = resolveEligibleLayer(this, {
-      target, label: "switchCategoryMark",
-      predicate: candidate => candidate.mark.type === (to === "point" ? "bar" : "point")
-    });
-    // The plan reads the mark without its final-item filter and borrowers.
-    const detached = detachOwnerIntent(this, current.id);
-    const { layer, data, field, aggregate } = switchPlan(detached.program, current.id, to);
+    if (to !== "bar" && to !== "point") return viaSwitchMark(this, { target, to, fill, radius });
+    let current, detached, plan;
+    try {
+      current = resolveEligibleLayer(this, {
+        target, label: "switchCategoryMark",
+        predicate: candidate => candidate.mark.type === (to === "point" ? "bar" : "point")
+      });
+      // The plan reads the mark without its final-item filter and borrowers.
+      detached = detachOwnerIntent(this, current.id);
+      plan = switchPlan(detached.program, current.id, to);
+    } catch (planned) {
+      // What the pair cannot switch, switchMark redraws; when it cannot
+      // either, the pair's own reason is the one that says why.
+      try { return viaSwitchMark(this, { target, to, fill, radius }); }
+      catch { throw planned; }
+    }
+    const { layer, data, field, aggregate } = plan;
     const { x, y } = layer.encoding;
     const base = { id: layer.id, data, coordinate: layer.coordinate, guides: displayedGuides(this, current) };
     const category = { field: x.field, fieldType: "nominal", scale: { id: x.scale } };

@@ -1,3 +1,4 @@
+import { annotateError } from "../../core/diagnostics.js";
 import { validateAnimationOwnerKey, guideAnimationOwnerKey } from "../../grammar/animation/ownerKey.js";
 import { cloneAndFreeze, isOwned } from "../../core/immutable.js";
 import { ownRecord } from "../../core/ownData.js";
@@ -82,7 +83,7 @@ function normalizeLayout(input) {
   const metrics = normalizeGuideMetrics(input.metrics), { frame, ...anchor } = fullAnchor;
   const normalized = cloneAndFreeze({ ...input, frame, anchor, metrics,
     labels: group !== undefined ? { group } : labels === null ? null : (({ frame: ignored, canvas: ignoredCanvas, ...value }) => value)(labels) });
-  if (!same(queries(normalized).map(textMetricKey).sort(), metrics.measurements.map(textMetricKey).sort())) throw new TypeError("Prepared title metrics require the exact query closure.");
+  if (!same(queries(normalized).map(textMetricKey).sort(), metrics.measurements.map(textMetricKey).sort())) throw annotateError(new TypeError("Prepared title metrics require the exact query closure."), { code: "stale-result", reason: "metrics-unprepared" });
   if (group === undefined) geometry(normalized);
   layouts.set(normalized, normalized); if (isOwned(input)) layouts.set(input, normalized);
   return normalized;

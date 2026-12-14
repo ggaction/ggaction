@@ -1,3 +1,4 @@
+import { stepRequired } from "../../../core/diagnostics.js";
 import { categoryOrderDataset, unfilteredMarkDataset } from "../../../selectors/datasets.js";
 import { trailScaleValues } from "../../trail/plot.js";
 import { waterfallScaleValues } from "../../waterfall/plot.js";
@@ -105,7 +106,7 @@ export function resolveConsumerCategoryOrder(program, consumer) {
   if (order === undefined) return undefined;
   if (!CATEGORY_ORDER_CHANNELS.includes(consumer.channel) ||
     !["nominal", "ordinal"].includes(consumer.encoding.fieldType)) {
-    throw new Error("Remove category order before assigning a non-categorical position.");
+    throw stepRequired("Remove category order before assigning a non-categorical position: removeCategoryOrder.", { reason: "category-order-not-kept", use: "removeCategoryOrder" });
   }
   const dataset = requireConsumerDataset(program, consumer);
   if (order.values !== undefined && findMarkFilterDataset(program, consumer.layer) !== undefined) {

@@ -353,7 +353,8 @@ export function deriveTransformSchema(inputSchema, transform, values, { sourceId
       ...REGRESSION_STATISTIC_FIELDS.map(name => generatedField(name, "number", definition, name))
     ].filter(Boolean);
   } else if (transform.type === "regression") {
-    fields = [inheritedField(input, transform.x), inheritedField(input, transform.y)].filter(Boolean);
+    // A field fitted against itself is one column: its fit is the field.
+    fields = [...new Set([transform.x, transform.y])].map(name => inheritedField(input, name)).filter(Boolean);
     if (transform.groupBy !== undefined) fields.unshift(inheritedField(input, transform.groupBy));
     if (transform.interval !== false && transform.method !== "loess") {
       push(generatedField("__regression_ci_lower", "number", definition, "lower", [transform.x, transform.y]));

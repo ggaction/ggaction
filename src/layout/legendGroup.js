@@ -67,7 +67,7 @@ export function resolveLegendGroupPlacement({ blocks, group, plot, canvas, allow
   const occupied = { left, top, right: left + width, bottom: top + height };
   if (corner && !deferPlotFit && (occupied.left < plot.x || occupied.top < plot.y || occupied.right > plot.x + plot.width || occupied.bottom > plot.y + plot.height)) {
     // Only an authored along-offset moves a fitting group past the plot edge.
-    throw new Error("In-plot legend group does not fit the plot inset.");
+    throw layoutSpaceError(new Error("In-plot legend group does not fit the plot inset."));
   }
   if (!deferCanvasFit && !canvas.deferCanvasFit && (occupied.left < 0 || occupied.top < 0 || occupied.right > canvas.width || occupied.bottom > canvas.height)) {
     const error = canvasOverflowError("Legend group requires more Canvas space.", [occupied], canvas);

@@ -33,7 +33,7 @@ test("literal filter and selection values are not interpreted as field names", (
   assert.equal(describeAction(program, { action: "createStackData" }).parameterDefinitions.find(p => p.path === "value").kind, "field");
 });
 
-test("describeAction reports supported and incompatible checks without execution", () => {
+test("describeAction reports supported and incompatible checks by running the call", () => {
   const program = pointProgram();
   const supported = describeAction(program, {
     action: "encodeShape",
@@ -48,7 +48,11 @@ test("describeAction reports supported and incompatible checks without execution
   const canvas = describeAction(program, { action: "createCanvas" });
 
   assert.equal(supported.applicability, "supported");
-  assert.equal(supported.checks.find(check => check.name === "execution").status, "not_run");
+  assert.equal(supported.checks.find(check => check.name === "execution").status, "passed");
+  const staticOnly = describeAction(program, { action: "encodeShape", target: { kind: "mark", id: "points" },
+    options: { field: "x" }, execute: false });
+  assert.equal(staticOnly.applicability, "unverified");
+  assert.equal(staticOnly.checks.find(check => check.name === "execution").status, "not_run");
   assert.equal(missing.applicability, "incompatible");
   assert.equal(missing.findings[0].reason, "field-unavailable");
   assert.equal(canvas.applicability, "supported");

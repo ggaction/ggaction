@@ -787,7 +787,7 @@ function editLegendImplementation(args = {}, skipGroup = false, positionIntent =
         if (!Number.isFinite(args.alongOffset)) throw new TypeError("Legend alongOffset must be finite.");
         const inherited = program.guideConfigs.legendGroups?.[target]?.placement;
         if (args.position === undefined && localLegendPlacement(descriptor.config) === undefined && inherited?.at) {
-          throw new Error("Free legend placement requires position before alongOffset.");
+          throw annotateError(new Error("Free legend placement requires position before alongOffset."), { code: "invalid-option", reason: "role-missing", optionPath: "position" });
         }
         program = program._withLegendConfig(descriptor.kind, { ...descriptor.config,
           blockOverrides: patchLegendBlockOverride(descriptor.config, descriptor.key, { alongOffset: args.alongOffset }) });

@@ -176,7 +176,9 @@ function validateRadarRows(rows, { category, value, groupBy, order }, operation)
       throw new Error(`${operation} found a category outside order.`);
     }
     if (categories.has(current)) {
-      throw new Error(`${operation} requires one row per series and category.`);
+      throw annotateError(new Error(`${operation} requires one row per series and category, and "${current}" has several. ` +
+        `Name a summary that makes them one (aggregate), or a series that tells them apart (groupBy).`),
+      { code: "invalid-value", reason: "summary-required", optionPath: "aggregate", candidates: ["mean", "median", "sum", "min", "max"] });
     }
     categories.add(current);
     series.set(key, categories);

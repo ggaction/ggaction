@@ -31,7 +31,8 @@ function validateMarginValue(value, key) {
 export function normalizeMargin(margin, base = DEFAULT_MARGIN) {
   if (Number.isFinite(margin)) {
     if (margin < 0) {
-      throw new RangeError("Canvas margin must not be negative.");
+      throw annotateError(new RangeError("Canvas margin must not be negative."),
+        { code: "invalid-value", reason: "bad-value", optionPath: "margin" });
     }
 
     return cloneAndFreeze({
@@ -43,18 +44,21 @@ export function normalizeMargin(margin, base = DEFAULT_MARGIN) {
   }
 
   if (!isPlainObject(margin)) {
-    throw new TypeError("Canvas margin must be a number or a plain object.");
+    throw annotateError(new TypeError("Canvas margin must be a number or a plain object."),
+      { code: "invalid-value", reason: "bad-value", optionPath: "margin" });
   }
 
   const keys = Object.keys(margin);
 
   if (keys.length === 0) {
-    throw new TypeError("Canvas margin object must contain at least one side.");
+    throw annotateError(new TypeError("Canvas margin object must contain at least one side."),
+      { code: "invalid-value", reason: "bad-value", optionPath: "margin", candidates: [...MARGIN_KEYS] });
   }
 
   for (const key of keys) {
     if (!MARGIN_KEYS.includes(key)) {
-      throw new Error(`Unknown canvas margin option "${key}".`);
+      throw annotateError(new Error(`Unknown canvas margin option "${key}". It takes ${MARGIN_KEYS.join(", ")}.`),
+        { code: "invalid-option", reason: "unknown-option", optionPath: `margin.${key}`, candidates: [...MARGIN_KEYS] });
     }
 
     validateMarginValue(margin[key], key);
@@ -89,11 +93,13 @@ export function validateCanvasState({ width, height, background, margin, plotBor
   }
 
   if (margin.left + margin.right >= width) {
-    throw new RangeError("Canvas horizontal margins must be smaller than width.");
+    throw annotateError(new RangeError(`Canvas horizontal margins must be smaller than width. ${margin.left} + ${margin.right} ` +
+      `leave no plot in ${width}.`), { code: "invalid-value", reason: "bad-value", optionPath: "margin" });
   }
 
   if (margin.top + margin.bottom >= height) {
-    throw new RangeError("Canvas vertical margins must be smaller than height.");
+    throw annotateError(new RangeError(`Canvas vertical margins must be smaller than height. ${margin.top} + ${margin.bottom} ` +
+      `leave no plot in ${height}.`), { code: "invalid-value", reason: "bad-value", optionPath: "margin" });
   }
   if (plotBorder !== false && plotBorder.lineWidth >= Math.min(
     width - margin.left - margin.right, height - margin.top - margin.bottom
@@ -180,7 +186,9 @@ export function resolveCanvasPlot(args, previous) {
   validatePositiveFinite(plot.width, "Canvas plot width");
   validatePositiveFinite(plot.height, "Canvas plot height");
   if (Object.hasOwn(args, "width") || Object.hasOwn(args, "height")) {
-    throw new Error("Canvas plot dimensions cannot be combined with fixed outer dimensions.");
+    throw annotateError(new Error("Canvas plot dimensions cannot be combined with fixed outer dimensions: give the plot " +
+      "size (plot: { width, height }) or the Canvas size (width, height), not both."),
+    { code: "invalid-option", reason: "bad-option", optionPath: "plot", candidates: ["plot", "width", "height"] });
   }
   return cloneAndFreeze(plot);
 }

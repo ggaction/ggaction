@@ -1,3 +1,4 @@
+import { stepRequired } from "../../core/diagnostics.js";
 import { validateCategoricalColorConsumer, validateContinuousColorConsumer } from "../../grammar/scales/colorConsumers.js";
 import {
   hasOrdinalDomain,
@@ -161,7 +162,7 @@ function validateTypeTransition(scale, nextType, channel, consumers) {
 function normalizeDefinition(program, scale, channel, consumers, patch) {
   if (scale.radialMapping !== undefined && Object.hasOwn(patch, "radialMapping") &&
     patch.radialMapping === undefined && consumers.some(consumer => consumer.encoding.aggregate !== undefined)) {
-    throw new Error("Remove measured radius encodings before clearing their scale mapping.");
+    throw stepRequired("Remove measured radius encodings before clearing their scale mapping: removeEncoding({ channel: \"radius\" }).", { use: "removeEncoding" });
   }
   if (channel === "size") {
     if (consumers.some(consumer =>

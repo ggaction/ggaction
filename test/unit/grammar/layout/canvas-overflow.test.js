@@ -76,7 +76,8 @@ test("Measured guide failures permit immutable retries preserving a small inner 
     catch (error) {
       const detail = getErrorDetails(error);
       assert.equal(detail?.reason, "canvas-overflow", error.message);
-      assert.equal(detail.code, "action-failed");
+      // A built-in refusal has a specific code: lack of room is incompatible-resource.
+      assert.equal(detail.code, "incompatible-resource");
       const overflow = detail.canvasOverflow;
       const margin = candidate.materializationConfigs.canvas.margin;
       const outer = candidate.graphicSpec.objects.canvas.properties;

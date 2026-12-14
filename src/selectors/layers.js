@@ -68,7 +68,7 @@ export function resolveEligibleLayer(program, {
       const actual = existing?.mark?.type === undefined ? "" : ` "${target}" is ${/^[aeiou]/.test(existing.mark.type) ? "an" : "a"} ${existing.mark.type} mark.`;
       throw annotateError(new Error(`Unknown ${label} ${targetOption} "${target}".${actual}`), {
         code: existing ? "incompatible-resource" : "missing-resource", resourceId: target, optionPath: targetOption,
-        ...(existing?.mark?.type === undefined ? {} : { reason: "mark-type", markType: existing.mark.type }),
+        ...(existing?.mark?.type === undefined ? {} : { reason: "mark-type" }),
         ...(existing ? {} : { candidates: candidates.map(layer => layer.id) })
       });
     }
@@ -76,7 +76,18 @@ export function resolveEligibleLayer(program, {
   }
   const selected = selectImplicitLayer(program, candidates, current);
   if (selected !== undefined) return selected;
-  if (candidates.length === 0) throw annotateError(new Error(`${label} requires an eligible layer.`), { code: "missing-resource", optionPath: targetOption });
+  if (candidates.length === 0) {
+    // The chart's own mark is named with the call that edits it.
+    // A style for the mark there is the editor of its own type of mark.
+    const mark = current === undefined ? undefined : findLayer(program, current);
+    const typed = mark?.mark?.type === undefined ? undefined : `edit${mark.mark.type[0].toUpperCase()}${mark.mark.type.slice(1)}Mark`;
+    const other = mark === undefined ? undefined : typeof program[typed] === "function" ? current : plotOwner(program, current) ?? current;
+    const use = other === undefined ? undefined : typeof program[typed] === "function" ? typed : markEditAction(program, other);
+    throw annotateError(new Error(`${label} requires an eligible layer, and this chart has none.` +
+      (use === undefined ? "" : ` Its mark "${other}" is edited with ${use}({ target: "${other}", ... }).`)),
+    { code: "missing-resource", reason: "missing-resource", optionPath: targetOption, candidates: [],
+      ...(use === undefined ? {} : { use, target: other }) });
+  }
   throw annotateError(new Error(`${label} ${targetOption} is ambiguous; provide ${targetOption}.`), { code: "ambiguous-resource", optionPath: targetOption, candidates: candidates.map(layer => layer.id) });
 }
 
@@ -104,7 +115,14 @@ export function resolveConfiguredOwner(program, requested, {
       ...(use === undefined || use === operation ? {} : { use, target: other }) });
   }
   if (eligible.length === 1) return eligible[0];
-  if (eligible.length === 0) throw annotateError(new Error(missing ?? `${operation} requires ${article} ${kind} plot.`), { code: "missing-resource" });
+  if (eligible.length === 0) {
+    // There is none to edit: the action that makes one is named.
+    const create = typeof operation === "string" && /^edit[A-Z]/.test(operation) ? `create${operation.slice(4)}` : undefined;
+    const use = create !== undefined && typeof program[create] === "function" ? create : undefined;
+    throw annotateError(new Error((missing ?? `${operation} requires ${article} ${kind} plot.`) +
+      (use === undefined ? "" : ` Make one with ${use}.`)),
+    { code: "missing-resource", reason: "missing-resource", candidates: [], ...(use === undefined ? {} : { use }) });
+  }
   throw annotateError(new Error(ambiguous ?? `${operation} target is ambiguous; provide target.`),
     { code: "ambiguous-resource", optionPath: "target", candidates });
 }

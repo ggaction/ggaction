@@ -1,3 +1,4 @@
+import { annotateError } from "../../core/diagnostics.js";
 import { cartesianAxisOwners } from "../../selectors/axes.js";
 import { axisGraphicIds } from "../../materialization/guides/resources.js";
 import { action } from "../../core/action.js";
@@ -283,7 +284,11 @@ export const fitCanvas = /* @__PURE__ */ action(
       return this;
     }
     if (this.materializationConfigs.canvas.plot !== undefined) return fitExactPlot(this, policy);
-    if (policy.align !== "preserve") throw new Error('fitCanvas align:center requires exact inner plot sizing.');
+    if (policy.align !== "preserve") {
+      throw annotateError(new Error("fitCanvas align:center requires exact inner plot sizing: a Canvas of fixed size keeps " +
+        "its plot where its margins put it. Leave align out, or size the plot first with editCanvas({ plot: { width, height } })."),
+      { code: "invalid-value", reason: "bad-value", optionPath: "align", candidates: ["preserve"] });
+    }
     const sourceMargin = this.materializationConfigs.canvas.margin;
     const fitted = fitMargins(this, policy);
     let next = sameMargin(sourceMargin, fitted.margin)

@@ -252,8 +252,12 @@ createBarPlot({
 ## `switchCategoryMark`
 
 ```typescript
-switchCategoryMark({ target?: UserId; to: "bar" | "point"; fill?: FillPaint; radius?: PositiveFinite }): ChartProgram;
+switchCategoryMark({ target?: UserId; to: "bar" | "point" | PlotKind; fill?: FillPaint; radius?: PositiveFinite }): ChartProgram;
 ```
+
+- 아래 bar↔point 전환 조건을 만족하지 않는 plot(색 series가 있는 막대, 가로 막대, dot plot 등)과 `"bar"`·`"point"` 밖의
+  `to`는 `switchMark`가 다시 그리는 대로 그린다: `"point"`는 `"dot"`, `fill`·`radius`는 새 mark의 `bar`/`point` 스타일이다.
+  따라서 `switchMark`가 받는 요청은 이 action도 받으며, 거부는 `switchMark`의 typed 거부와 같다.
 
 - Full program 전용. Nominal x와 linear quantitative y를 가진 bar 또는 point layer 하나를 바꾼다.
   target을 생략하면 current/unique eligible layer를 사용한다. 추가 채널과 stack은 지원하지 않는다.
@@ -276,7 +280,8 @@ switchCategoryMark({ target?: UserId; to: "bar" | "point"; fill?: FillPaint; rad
 ### Formal values — `switchCategoryMark`
 
 - Implemented: `switchCategoryMark(options: SwitchCategoryMarkOptions): ChartProgram`.
-- Required: `to`; optional: `target`, `fill`, `radius` (point only).
+- Required: `to`; optional: `target`, `fill`, `radius` (point only). `to`가 문자열이 아니면 `reason: "bad-value"`, bar에 `radius`는
+  `reason: "bad-option"`.
 - Planned (NOT IMPLEMENTED): —
 - Proposed (NOT IMPLEMENTED): —
 

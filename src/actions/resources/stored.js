@@ -1,4 +1,5 @@
 import { closedAction } from "../../core/action.js";
+import { annotateError } from "../../core/diagnostics.js";
 import { validateUserId } from "../../core/identifiers.js";
 import { STORED_RESOURCE_KINDS } from "../../core/resourceReference.js";
 import { requireStoredResource } from "../../selectors/resources.js";
@@ -6,7 +7,11 @@ import { orderResourceDependencies, planStoredResourceRemoval } from "../../mate
 
 export const removeResource = /* @__PURE__ */ closedAction(
   { op: "removeResource", description: "Remove an unreferenced stored resource.", scope: "any" }, ["kind", "id", "cascade"], function (args = {}) {
-    if (!STORED_RESOURCE_KINDS.includes(args.kind)) throw new TypeError("Unsupported stored resource kind.");
+    if (!STORED_RESOURCE_KINDS.includes(args.kind)) {
+      throw annotateError(new TypeError(`Unsupported stored resource kind${typeof args.kind === "string" ? ` "${args.kind}"` : ""}. ` +
+        `It removes ${STORED_RESOURCE_KINDS.join(", ")}.`),
+      { code: "invalid-value", reason: "bad-value", optionPath: "kind", candidates: [...STORED_RESOURCE_KINDS] });
+    }
     if (args.kind !== "font") this._assertUnitProgram("removeResource");
     validateUserId(args.id, "Resource id");
     if (Object.hasOwn(args, "cascade") && typeof args.cascade !== "boolean") throw new TypeError("Resource cascade must be boolean.");

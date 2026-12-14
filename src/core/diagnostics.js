@@ -16,6 +16,23 @@ export function annotateError(error, details) {
   return error;
 }
 
+// Replace what is known about an error with a complete statement of it. Only
+// the action boundary does this, once it has decided what the refusal is.
+export function restateErrorDetails(error, details) {
+  if (!(error instanceof Error)) return error;
+  const stated = { ...details };
+  if (stated.candidates !== undefined) stated.candidates = Object.freeze([...stated.candidates]);
+  if (stated.dependencies !== undefined) stated.dependencies = Object.freeze([...stated.dependencies]);
+  detailsByError.set(error, Object.freeze(stated));
+  return error;
+}
+
+// A request that needs another call made first: an earlier decision removed,
+// or a resource made. `use` names that call; the message says how to write it.
+export function stepRequired(message, details = {}) {
+  return annotateError(new Error(message), { code: "incompatible-resource", reason: "step-required", ...details });
+}
+
 // What an action says when a request would leave the chart as it is. The
 // action wrapper answers such a request with the program unchanged, so the
 // call reads the same whatever an earlier step did.

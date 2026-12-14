@@ -16,7 +16,8 @@ test("Full and Basic share structured option errors without retaining supplied d
   for (const factory of [chart, basicChart]) {
     const program = factory();
     const error = caught(() => program.createData({ values: [{ secret: "private" }], unknown: true }));
-    assert.deepEqual(getErrorDetails(error), { code: "invalid-option", operation: "createData", action: "createData", optionPath: "unknown" });
+    assert.deepEqual(getErrorDetails(error), { code: "invalid-option", reason: "unknown-option", operation: "createData",
+      action: "createData", optionPath: "unknown", candidates: ["id", "values", "schema", "keyField", "keyFields", "keys"] });
     assert.equal(JSON.stringify(getErrorDetails(error)).includes("private"), false);
     assert.equal(Object.isFrozen(getErrorDetails(error)), true);
     assert.equal(program.trace.children.length, 0);

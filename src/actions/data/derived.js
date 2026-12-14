@@ -1,6 +1,6 @@
 import { bindFilterTransform } from "./filterBinding.js";
 import { chartOwned, noChange } from "../../core/diagnostics.js";
-import { plotOwner } from "../../selectors/markOwners.js";
+import { chartOwnedDatasets, plotOwner } from "../../selectors/markOwners.js";
 import { datasetTaken } from "./taken.js";
 import { bindComputedTransform } from "./computedBinding.js";
 import { validateDatasetTransformInput } from "../../grammar/transformInput.js";
@@ -153,29 +153,29 @@ export const rebindLayerData = /* @__PURE__ */ closedAction(
 
 // A mark a plot draws from data it derived for itself reads what the plot
 // reads: the data is the plot's to change (editPlot({ data })).
-function ownedData(program, layer, message) {
-  const owner = plotOwner(program, layer.id);
-  if (program.materializationConfigs.plots?.[owner] === undefined) return new Error(message);
-  return chartOwned(message, layer.id, owner, "editPlot");
-}
-
 function assertIndependentMark(program, layer) {
   assertIndependentOverlayGeometry(layer, "bindMarkData");
   const config = program.markConfigs[layer.id] ?? {};
   const role = OWNED_MARK_ROLES.find(key => config[key] !== undefined);
   if (role !== undefined) {
-    throw ownedData(program, layer,
-      `Mark "${layer.id}" is owned by its ${role} lifecycle; use that ` +
-      "resource's edit action to change data roles."
-    );
+    // The plot that owns the mark reads its data: it is rebound through the plot.
+    const owner = plotOwner(program, layer.id) ?? layer.id;
+    throw chartOwned(`Mark "${layer.id}" is owned by its ${role} lifecycle, which reads its data.`, layer.id, owner,
+      typeof program.editPlot === "function" ? "editPlot" : undefined);
   }
   const source = findDataset(program, layer.data);
+  // A plot that derived the rows its mark reads (a dot plot's summary) reads
+  // its own data: the mark is rebound through the plot.
+  const owner = chartOwnedDatasets(program).get(layer.data);
+  if (owner !== undefined) {
+    throw chartOwned(`Mark "${layer.id}" draws rows its plot derived from its data; the plot reads the data.`, layer.id, owner,
+      typeof program.editPlot === "function" ? "editPlot" : undefined);
+  }
   const transform = source?.transform?.[0]?.type;
   if (["density", "ecdf", "horizon", "markFilter"].includes(transform)) {
-    throw ownedData(program, layer,
-      `Mark "${layer.id}" consumes owned ${transform} data; use its ` +
-      "data or filter lifecycle action to change the source."
-    );
+    const owner = plotOwner(program, layer.id) ?? layer.id;
+    throw chartOwned(`Mark "${layer.id}" consumes owned ${transform} data; its plot reads the source.`, layer.id, owner,
+      typeof program.editPlot === "function" ? "editPlot" : undefined);
   }
 }
 

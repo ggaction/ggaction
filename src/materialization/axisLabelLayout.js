@@ -1,3 +1,4 @@
+import { annotateError } from "../core/diagnostics.js";
 import { axisLabelLineOffset, resolveAxisLabelGeometry } from "../grammar/axisGeometry.js";
 import { mapOrdinalPositionValues, mapContinuousScaleValues } from "../grammar/scales/index.js";
 import { cloneAndFreeze } from "../core/immutable.js";
@@ -154,7 +155,7 @@ export function resolvePreparedAxisLabelLayout({ geometry, prepared, config, cha
       if (config.flushThreshold !== undefined &&
           Math.min(Math.abs(position - low), Math.abs(position - high)) > config.flushThreshold) return 0;
       if (item[highKey] - item[lowKey] > high - low + 1e-9) {
-        throw new Error(`The ${channel}-axis label cannot flush inside the scale span.`);
+        throw annotateError(new Error(`The ${channel}-axis label cannot flush inside the scale span.`), { reason: "guide-space" });
       }
       return item[lowKey] < low ? low - item[lowKey]
         : item[highKey] > high ? high - item[highKey] : 0;
