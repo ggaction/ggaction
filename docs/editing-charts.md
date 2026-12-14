@@ -199,6 +199,11 @@ constant colour. Whatever colours a plot, however it was said (`encodeColor`,
 `switchMark` starts from: a constant colour moves to the new mark's own colour
 (a line's stroke, a bar's fill) and stays over the colour a pie gives its
 sectors, and a legend you moved keeps its place when it is drawn again.
+`encodeColor({ value })` over a colour series is one colour for the plot: bars,
+dots, lollipops, boxes, violins and strips that the series split are one series
+again, as after `editPlot({ color: false })` (for these kinds `groupBy` and
+`split` name the same series as `color`), while the lines or areas of a line,
+area, density or ECDF plot stay separate paths in that colour.
 
 A role a kind does not have at all, such as `value` on a dumbbell plot (which
 measures `start` and `end`), is refused the same way and names the kind that

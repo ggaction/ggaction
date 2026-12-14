@@ -26,7 +26,8 @@ import { findLayer } from "../../selectors/layers.js";
 import { removeOwnedMark } from "../marks/remove.js";
 import { removeOwnedColorLegends } from "../guides/legends/remove.js";
 import {
-  followedRegressionGroup, impliedRegressionMark, regressionColorScale, regressionOwners, requireRegressionField,
+  fitBySeriesOrAll, followedRegressionGroup, impliedRegressionMark, regressionColorScale, regressionOwners,
+  requireRegressionField, withInferredGroup,
   SERIES_GROUP
 } from "./resolve.js";
 import { releaseRegressionColorScale } from "./remove.js";
@@ -458,6 +459,10 @@ export const editRegression = /* @__PURE__ */ closedAction(
       }
       return next;
     };
-    return applyEdit(this);
+    // Handed back to its points, the grouping is their series when each can be fitted.
+    return args.groupBy === SERIES_GROUP && groupBy !== undefined
+      ? fitBySeriesOrAll(() => applyEdit(this),
+        () => withInferredGroup(this.editRegression({ ...args, groupBy: false }), owner.id))
+      : applyEdit(this);
   }
 );

@@ -3,12 +3,14 @@ import { getErrorDetails } from "../../core/diagnostics.js";
 import { findDataset } from "../../selectors/datasets.js";
 import { findLayer } from "../../selectors/layers.js";
 import {
+  fitBySeriesOrAll,
   followedRegressionGroup,
   refusedRegressionSource,
   regressionColorScale,
   regressionGroupNotKept,
   regressionNotKept,
-  regressionSourceProblem
+  regressionSourceProblem,
+  withInferredGroup
 } from "./resolve.js";
 
 // A regression that follows its points reads their dataset and their x and y
@@ -16,8 +18,9 @@ import {
 // in. After every request it is fitted again to what the points show now. A
 // request that leaves the points without two quantitative positions cannot
 // keep it and is refused, with the call that takes the regression off; one
-// that leaves no single series to fit is refused with the call that names the
-// grouping.
+// that leaves no single series (colour and shape by different fields) is
+// refused with the call that names the grouping. Series it cannot fit each
+// give one fit for all points (fitBySeriesOrAll).
 
 function followedGroup(layer, config, operation) {
   if (config.groupByInferred !== true) return config.groupBy;
@@ -25,10 +28,6 @@ function followedGroup(layer, config, operation) {
   if (ambiguous === undefined) return groupBy;
   throw regressionGroupNotKept(operation, layer.id,
     `its points are drawn in more than one series (${ambiguous.map(field => `"${field}"`).join(", ")}).`, ambiguous);
-}
-
-function fits(attempt) {
-  try { attempt(); return true; } catch { return false; }
 }
 
 export function reconcileFollowingRegressions(program, operation = "This edit") {
@@ -57,25 +56,23 @@ export function reconcileFollowingRegressions(program, operation = "This edit") 
     const recolored = groupBy !== undefined && config.colorScale !== regressionColorScale(layer, groupBy);
     if (!moved && !regrouped && !recolored) continue;
     const fitted = next;
+    // By its series when each can be fitted, and otherwise one fit for all points.
+    const fit = by => by !== config.groupBy ? fitted.editRegression({ ...source, groupBy: by ?? false })
+      : moved || (by !== undefined && config.colorScale !== regressionColorScale(layer, by))
+        ? fitted.editRegression(source) : fitted;
     try {
-      next = fitted.editRegression({ ...source, ...(regrouped ? { groupBy: groupBy ?? false } : {}) });
+      next = groupBy === undefined ? fit(undefined) : fitBySeriesOrAll(() => fit(groupBy), () => fit(undefined));
     } catch (error) {
-      // Fitted without the new grouping, the regression would have stayed.
-      if (regrouped && (!moved || fits(() => fitted.editRegression(source)))) {
-        throw regressionGroupNotKept(operation, layer.id, error);
-      }
       throw regressionNotKept(operation, layer.id, error);
     }
+    if (next === fitted) continue;
     // The points' own filtered data, which their filter's removal left for the fit that read it.
     const read = findDataset(next, config.source)?.transform?.[0];
     if (config.source !== source.data && read?.type === "markFilter" && read.target === layer.id) {
       next = next.releaseDerivedData({ id: config.source });
     }
-    if (regrouped) {
-      // The grouping was read from the points again: it is still theirs to change.
-      const owner = next.markConfigs[layer.id];
-      next = next._withMarkConfig(layer.id, { ...owner, regression: { ...owner.regression, groupByInferred: true } });
-    }
+    // The grouping was read from the points again: it is still theirs to change.
+    if (regrouped) next = withInferredGroup(next, layer.id);
   }
   // Fitting again is not the author's request: the mark they work on stays current.
   return next === program ? program : next._withContext(program.context);

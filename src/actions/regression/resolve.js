@@ -44,6 +44,28 @@ export function readsSeriesGroup(args) {
   return !Object.hasOwn(args, "groupBy") || args.groupBy === SERIES_GROUP;
 }
 
+/**
+ * A regression that takes its grouping from its points draws one line per
+ * series when every series can be fitted, and one line for all points when
+ * one cannot (too few rows, no spread in x): what the points show decides,
+ * never the order of the calls. `grouped` fits by the series and `overall`
+ * without; when neither fits, the grouped fit's error is thrown.
+ */
+export function fitBySeriesOrAll(grouped, overall) {
+  try {
+    return grouped();
+  } catch (error) {
+    try { return overall(); } catch { throw error; }
+  }
+}
+
+/** The regression of `id` with its grouping marked as read from its points. */
+export function withInferredGroup(program, id) {
+  const config = program.markConfigs[id];
+  if (config.regression.groupByInferred === true) return program;
+  return program._withMarkConfig(id, { ...config, regression: { ...config.regression, groupByInferred: true } });
+}
+
 /** The marks that carry a regression, in layer order. */
 export function regressionOwners(program) {
   return program.semanticSpec.layers.filter(layer => program.markConfigs[layer.id]?.regression !== undefined);

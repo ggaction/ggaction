@@ -8,6 +8,7 @@ import { planDerivedDataRevision } from "../../materialization/dataProvenance.js
 import { isHeldRegressionFit, succeedRegressionFit } from "./succession.js";
 import {
   findRegressionPoint,
+  fitBySeriesOrAll,
   inferRegressionGroup,
   readsSeriesGroup,
   REGRESSION_FIT_OPTIONS,
@@ -48,7 +49,7 @@ export const createRegression = /* @__PURE__ */ closedAction(
     const y = args.y === undefined
       ? point.encoding.y.field
       : requireRegressionField(args.y, "Regression y");
-    const groupBy = inferRegressionGroup(point, args);
+    const grouping = inferRegressionGroup(point, args);
     const coordinate = point.coordinate;
     const xScale = point.encoding.x.scale;
     const yScale = point.encoding.y.scale;
@@ -102,42 +103,49 @@ export const createRegression = /* @__PURE__ */ closedAction(
       : fitId;
     const bandId = `${namespace}RegressionBands`;
     const lineId = `${namespace}RegressionLines`;
-    const colorScale = regressionColorScale(point, groupBy);
-
-    let next = this
-      .createRegressionData({
-        id: dataId,
-        source: point.data,
-        x,
-        y,
-        ...(groupBy === undefined ? {} : { groupBy }),
-        ...regressionDefinition
-      });
-    if (band !== false) {
-      next = next.createRegressionBand({
-        id: bandId,
+    const fitBy = groupBy => {
+      let next = this
+        .createRegressionData({
+          id: dataId,
+          source: point.data,
+          x,
+          y,
+          ...(groupBy === undefined ? {} : { groupBy }),
+          ...regressionDefinition
+        });
+      if (band !== false) {
+        next = next.createRegressionBand({
+          id: bandId,
+          data: dataId,
+          x,
+          lower: "__regression_ci_lower",
+          upper: "__regression_ci_upper",
+          ...(groupBy === undefined ? {} : { groupBy }),
+          coordinate,
+          xScale,
+          yScale,
+          ...band
+        });
+      }
+      next = next.createRegressionLine({
+        id: lineId,
         data: dataId,
         x,
-        lower: "__regression_ci_lower",
-        upper: "__regression_ci_upper",
-        ...(groupBy === undefined ? {} : { groupBy }),
+        y,
+        ...(groupBy === undefined ? {} : { groupBy, colorScale: regressionColorScale(point, groupBy) }),
         coordinate,
         xScale,
         yScale,
-        ...band
+        ...line
       });
-    }
-    next = next.createRegressionLine({
-      id: lineId,
-      data: dataId,
-      x,
-      y,
-      ...(groupBy === undefined ? {} : { groupBy, colorScale }),
-      coordinate,
-      xScale,
-      yScale,
-      ...line
-    });
+      return { next, groupBy };
+    };
+    // Read from the points, the grouping is their series when each can be fitted.
+    const fitted = readsSeriesGroup(args) && grouping !== undefined
+      ? fitBySeriesOrAll(() => fitBy(grouping), () => fitBy(undefined)) : fitBy(grouping);
+    const { groupBy } = fitted;
+    const colorScale = regressionColorScale(point, groupBy);
+    let { next } = fitted;
     next = next._withMarkConfig(point.id, {
       ...next.markConfigs[point.id],
       regression: {
