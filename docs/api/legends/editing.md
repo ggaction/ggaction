@@ -52,8 +52,8 @@ sample, font, symbol and block's own item direction. An in-plot group stays in
 the corner you chose and must fit entirely inside its plot inset: no content is
 hidden, shrunk, wrapped into an unrequested row or moved to another edge. On the
 default layout the Canvas grows by what the plot is missing; a facet whose
-shared legend is moved into its plots grows its cells the same way, whether
-the legend was placed before or after the chart was faceted. With
+shared legend is moved into its plots (`editLegend({ position: "top-left" })`
+on the facet) grows its cells the same way. With
 `layout: "strict"` or exact `plot: { width, height }` dimensions the call is
 rejected (`In-plot legend group does not fit the plot inset.`) and
 `getErrorDetails(error).plotShortfall` gives the missing width and height.
