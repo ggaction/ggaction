@@ -153,19 +153,19 @@
       "type": "false | ColorGuides | undefined"
     },
     {
-      "name": "target",
-      "required": false,
-      "type": "ActionTargetList | ScopedActionTarget"
-    },
-    {
       "name": "category",
       "required": false,
-      "type": "(PlotCategoryRole | undefined) & PlotCategoryRole"
+      "type": "((PlotCategoryRole | undefined) & PlotCategoryRole) | undefined"
     },
     {
       "name": "y",
       "required": false,
-      "type": "(PlotMeasureRole | undefined) & PlotMeasureRole"
+      "type": "((PlotMeasureRole | undefined) & PlotMeasureRole) | undefined"
+    },
+    {
+      "name": "target",
+      "required": false,
+      "type": "ActionTargetList | ScopedActionTarget"
     }
   ],
   "callPatterns": [

@@ -117,7 +117,7 @@
     {
       "name": "value",
       "required": false,
-      "type": "RugMeasureChannel"
+      "type": "RugMeasureChannel | undefined"
     },
     {
       "name": "orientation",

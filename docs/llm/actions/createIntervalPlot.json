@@ -135,24 +135,14 @@
       "type": "string | ErrorBarIntervalChannel | ErrorBarPositionChannel"
     },
     {
-      "name": "split",
+      "name": "aggregate",
       "required": false,
-      "type": "PlotSeriesRole | undefined"
-    },
-    {
-      "name": "target",
-      "required": false,
-      "type": "ActionTargetList | ScopedActionTarget"
+      "type": "\"mean\" | \"median\" | undefined"
     },
     {
       "name": "category",
       "required": false,
-      "type": "PlotCategoryRole"
-    },
-    {
-      "name": "value",
-      "required": false,
-      "type": "PlotSummarizedMeasureRole<\"mean\" | \"median\">"
+      "type": "PlotCategoryRole | undefined"
     },
     {
       "name": "orientation",
@@ -160,14 +150,24 @@
       "type": "PlotOrientationRole | undefined"
     },
     {
-      "name": "aggregate",
+      "name": "split",
       "required": false,
-      "type": "\"mean\" | \"median\" | undefined"
+      "type": "PlotSeriesRole | undefined"
     },
     {
       "name": "summary",
       "required": false,
       "type": "\"mean\" | \"median\" | undefined"
+    },
+    {
+      "name": "value",
+      "required": false,
+      "type": "PlotSummarizedMeasureRole<\"mean\" | \"median\"> | undefined"
+    },
+    {
+      "name": "target",
+      "required": false,
+      "type": "ActionTargetList | ScopedActionTarget"
     }
   ],
   "callPatterns": [

@@ -142,7 +142,7 @@
     {
       "name": "theta",
       "required": false,
-      "type": "PieCategory"
+      "type": "PieCategory | undefined"
     },
     {
       "name": "radius",

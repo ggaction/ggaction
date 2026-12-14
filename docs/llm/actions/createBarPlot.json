@@ -144,24 +144,14 @@
       "type": "BarRangePositionChannel | BarRangeOppositePositionChannel | ({ field: string; bin?: undefined; fieldType: \"temporal\"; temporalUnit?: TemporalInputUnit | undefined; aggregate?: undefined; stack?: undefined; scale?: NonPointTemporalPositionScaleOptions | undefined; } & { ...; }) | ({ ...; } & ... 1 more ... & { ...; }..."
     },
     {
-      "name": "groupBy",
-      "required": false,
-      "type": "PlotSeriesRole | undefined"
-    },
-    {
-      "name": "split",
-      "required": false,
-      "type": "PlotSeriesRole | undefined"
-    },
-    {
       "name": "category",
       "required": false,
-      "type": "PlotCategoryRole"
+      "type": "PlotCategoryRole | undefined"
     },
     {
       "name": "value",
       "required": false,
-      "type": "PlotSummarizedMeasureRole<AggregateOperation>"
+      "type": "PlotSummarizedMeasureRole<AggregateOperation> | undefined"
     },
     {
       "name": "aggregate",
@@ -172,6 +162,16 @@
       "name": "summary",
       "required": false,
       "type": "AggregateOperation | undefined"
+    },
+    {
+      "name": "groupBy",
+      "required": false,
+      "type": "PlotSeriesRole | undefined"
+    },
+    {
+      "name": "split",
+      "required": false,
+      "type": "PlotSeriesRole | undefined"
     },
     {
       "name": "target",

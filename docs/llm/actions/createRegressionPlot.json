@@ -199,14 +199,14 @@
       "type": "false | RegressionBandOptions | undefined"
     },
     {
+      "name": "value",
+      "required": false,
+      "type": "PlotMeasureRole | undefined"
+    },
+    {
       "name": "split",
       "required": false,
       "type": "PlotSeriesRole | undefined"
-    },
-    {
-      "name": "value",
-      "required": false,
-      "type": "PlotMeasureRole"
     },
     {
       "name": "target",

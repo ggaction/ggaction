@@ -1,2 +1,5 @@
-export type WithRoleWords<Own, Replaced extends PropertyKey, Words> = Own | (DistributiveOmit<Own, Replaced> & Words);
-/** A category and a value, standing vertical unless `orientation` turns them. */
+export type WithRoleWords<Own, Replaced extends PropertyKey, Words> =
+  // Each form refuses the other's words, so a mistake inside one form is
+  // reported where it is, not as a mismatch with the other form.
+  | (Own & { [Word in Exclude<keyof Words, KeysOfUnion<Own>>]?: never })
+  | (DistributiveOmit<Own, Replaced> & Words & { [Name in Exclude<Replaced, keyof Words>]?: never });

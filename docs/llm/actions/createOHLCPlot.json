@@ -173,14 +173,14 @@
       "type": "false | ColorGuides | undefined"
     },
     {
+      "name": "category",
+      "required": false,
+      "type": "PlotCategoryRole | undefined"
+    },
+    {
       "name": "target",
       "required": false,
       "type": "ActionTargetList | ScopedActionTarget"
-    },
-    {
-      "name": "category",
-      "required": false,
-      "type": "PlotCategoryRole"
     }
   ],
   "callPatterns": [

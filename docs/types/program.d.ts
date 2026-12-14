@@ -1620,7 +1620,12 @@ type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K>
  * A create action's options in its own words, or the same request with the
  * options named in `Replaced` stated in the shared role words `Words`.
  */
-export type WithRoleWords<Own, Replaced extends PropertyKey, Words> = Own | (DistributiveOmit<Own, Replaced> & Words);
+export type WithRoleWords<Own, Replaced extends PropertyKey, Words> =
+  // Each form refuses the other's words, so a mistake inside one form is
+  // reported where it is, not as a mismatch with the other form.
+  | (Own & { [Word in Exclude<keyof Words, KeysOfUnion<Own>>]?: never })
+  | (DistributiveOmit<Own, Replaced> & Words & { [Name in Exclude<Replaced, keyof Words>]?: never });
+type KeysOfUnion<T> = T extends unknown ? keyof T : never;
 /** A category and a value, standing vertical unless `orientation` turns them. */
 export type CategoryValueRoleWords<Value = PlotMeasureRole> = {
   category: PlotCategoryRole;

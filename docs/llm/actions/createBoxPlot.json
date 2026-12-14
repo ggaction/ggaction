@@ -162,9 +162,19 @@
       "type": "false | BoxPlotGuideOptions | undefined"
     },
     {
+      "name": "category",
+      "required": false,
+      "type": "PlotCategoryRole | undefined"
+    },
+    {
       "name": "groupBy",
       "required": false,
       "type": "PlotSeriesRole | undefined"
+    },
+    {
+      "name": "orientation",
+      "required": false,
+      "type": "PlotOrientationRole | undefined"
     },
     {
       "name": "split",
@@ -172,19 +182,9 @@
       "type": "PlotSeriesRole | undefined"
     },
     {
-      "name": "category",
-      "required": false,
-      "type": "PlotCategoryRole"
-    },
-    {
       "name": "value",
       "required": false,
-      "type": "PlotMeasureRole"
-    },
-    {
-      "name": "orientation",
-      "required": false,
-      "type": "PlotOrientationRole | undefined"
+      "type": "PlotMeasureRole | undefined"
     }
   ],
   "callPatterns": [

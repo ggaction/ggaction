@@ -153,19 +153,19 @@
       "type": "PlotSeriesRole | undefined"
     },
     {
-      "name": "target",
-      "required": false,
-      "type": "ActionTargetList | ScopedActionTarget"
-    },
-    {
       "name": "x",
       "required": false,
-      "type": "RaincloudPositionRole"
+      "type": "RaincloudPositionRole | undefined"
     },
     {
       "name": "y",
       "required": false,
-      "type": "RaincloudPositionRole"
+      "type": "RaincloudPositionRole | undefined"
+    },
+    {
+      "name": "target",
+      "required": false,
+      "type": "ActionTargetList | ScopedActionTarget"
     }
   ],
   "callPatterns": [

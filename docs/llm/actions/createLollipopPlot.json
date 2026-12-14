@@ -156,6 +156,16 @@
       "type": "EndpointPlotSummary | undefined"
     },
     {
+      "name": "x",
+      "required": false,
+      "type": "EndpointPositionRole | undefined"
+    },
+    {
+      "name": "y",
+      "required": false,
+      "type": "EndpointPositionRole | undefined"
+    },
+    {
       "name": "groupBy",
       "required": false,
       "type": "PlotSeriesRole | undefined"
@@ -164,16 +174,6 @@
       "name": "split",
       "required": false,
       "type": "PlotSeriesRole | undefined"
-    },
-    {
-      "name": "x",
-      "required": false,
-      "type": "EndpointPositionRole"
-    },
-    {
-      "name": "y",
-      "required": false,
-      "type": "EndpointPositionRole"
     },
     {
       "name": "target",

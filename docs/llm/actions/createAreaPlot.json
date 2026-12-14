@@ -144,19 +144,14 @@
       "type": "number | undefined"
     },
     {
-      "name": "split",
-      "required": false,
-      "type": "PlotSeriesRole | undefined"
-    },
-    {
       "name": "category",
       "required": false,
-      "type": "PlotCategoryRole"
+      "type": "PlotCategoryRole | undefined"
     },
     {
       "name": "value",
       "required": false,
-      "type": "PlotSummarizedMeasureRole<AggregateOperation>"
+      "type": "PlotSummarizedMeasureRole<AggregateOperation> | undefined"
     },
     {
       "name": "orientation",
@@ -172,6 +167,11 @@
       "name": "summary",
       "required": false,
       "type": "AggregateOperation | undefined"
+    },
+    {
+      "name": "split",
+      "required": false,
+      "type": "PlotSeriesRole | undefined"
     },
     {
       "name": "target",

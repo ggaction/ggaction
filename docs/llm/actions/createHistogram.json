@@ -172,6 +172,16 @@
       "type": "PlotSeriesRole | undefined"
     },
     {
+      "name": "value",
+      "required": false,
+      "type": "PlotMeasureRole | undefined"
+    },
+    {
+      "name": "x",
+      "required": false,
+      "type": "PlotMeasureRole | undefined"
+    },
+    {
       "name": "groupBy",
       "required": false,
       "type": "PlotSeriesRole | undefined"
@@ -180,16 +190,6 @@
       "name": "split",
       "required": false,
       "type": "PlotSeriesRole | undefined"
-    },
-    {
-      "name": "value",
-      "required": false,
-      "type": "PlotMeasureRole"
-    },
-    {
-      "name": "x",
-      "required": false,
-      "type": "PlotMeasureRole"
     },
     {
       "name": "target",

@@ -143,19 +143,19 @@
       "type": "PlotSeriesRole | undefined"
     },
     {
-      "name": "split",
-      "required": false,
-      "type": "PlotSeriesRole | undefined"
-    },
-    {
       "name": "value",
       "required": false,
-      "type": "PlotMeasureRole"
+      "type": "PlotMeasureRole | undefined"
     },
     {
       "name": "x",
       "required": false,
-      "type": "PlotMeasureRole"
+      "type": "PlotMeasureRole | undefined"
+    },
+    {
+      "name": "split",
+      "required": false,
+      "type": "PlotSeriesRole | undefined"
     },
     {
       "name": "target",

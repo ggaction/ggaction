@@ -11386,6 +11386,18 @@ export interface JitterPointsOptions {
 
 Related types: [`JitterMaxOffset`](#type-jittermaxoffset).
 
+### `KeysOfUnion` {#type-keysofunion}
+
+<details markdown="1">
+<summary>Expand KeysOfUnion</summary>
+
+```typescript
+type KeysOfUnion<T> = T extends unknown ? keyof T : never;
+/** A category and a value, standing vertical unless `orientation` turns them. */
+```
+
+</details>
+
 ### `LabelLayoutAxis` {#type-labellayoutaxis}
 
 <details markdown="1">
@@ -17780,13 +17792,16 @@ export type WindowSortOrder = "ascending" | "descending";
 <summary>Expand WithRoleWords</summary>
 
 ```typescript
-export type WithRoleWords<Own, Replaced extends PropertyKey, Words> = Own | (DistributiveOmit<Own, Replaced> & Words);
-/** A category and a value, standing vertical unless `orientation` turns them. */
+export type WithRoleWords<Own, Replaced extends PropertyKey, Words> =
+  // Each form refuses the other's words, so a mistake inside one form is
+  // reported where it is, not as a mismatch with the other form.
+  | (Own & { [Word in Exclude<keyof Words, KeysOfUnion<Own>>]?: never })
+  | (DistributiveOmit<Own, Replaced> & Words & { [Name in Exclude<Replaced, keyof Words>]?: never });
 ```
 
 </details>
 
-Related types: [`DistributiveOmit`](#type-distributiveomit).
+Related types: [`KeysOfUnion`](#type-keysofunion) · [`DistributiveOmit`](#type-distributiveomit).
 
 ### `WithoutEncodingTarget` {#type-withoutencodingtarget}
 

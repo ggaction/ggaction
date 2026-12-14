@@ -155,12 +155,12 @@
     {
       "name": "x",
       "required": false,
-      "type": "EndpointCategoryChannel"
+      "type": "EndpointCategoryChannel | undefined"
     },
     {
       "name": "y",
       "required": false,
-      "type": "EndpointCategoryChannel"
+      "type": "EndpointCategoryChannel | undefined"
     },
     {
       "name": "target",

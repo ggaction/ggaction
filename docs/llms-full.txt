@@ -4,7 +4,7 @@
 
 Package metadata version: 0.0.29.
 
-Contract: sha256:ec01c2ba6f32f3f599be1cbfd3f8270283406f869623eaa2af898ca9f9c9c063. Status: development. Runtime source: fecc215e4e08af68609cb6e24377217efbe3ad3d. Release baseline: v0.0.13.
+Contract: sha256:3caad344b83bb726535963c8943b3ddc9cca50fc88c9490d899e4f12f34a94e7. Status: development. Runtime source: 595cbab5d5ef475830a5b23d535579e07b4cabb5. Release baseline: v0.0.13.
 
 Source status: generated from the checked-out repository documentation. A branch may contain unreleased changes; verify the installed package version and types before generating code.
 
@@ -879,9 +879,9 @@ these totals rather than being removed after the run.
 These results describe one fixed task set and its model and provider conditions;
 they are evidence for the authoring route, not a performance guarantee for every
 request. See the
-[compact benchmark record](https://github.com/ggaction/ggaction/tree/fecc215e4e08af68609cb6e24377217efbe3ad3d/benchmarks/llm-authoring-v1)
+[compact benchmark record](https://github.com/ggaction/ggaction/tree/595cbab5d5ef475830a5b23d535579e07b4cabb5/benchmarks/llm-authoring-v1)
 for the reviewable aggregate data and the
-[complete evaluation record](https://github.com/ggaction/ggaction/blob/fecc215e4e08af68609cb6e24377217efbe3ad3d/agent_docs/impl/roadmap5.4/phase6/ATTEMPT11.md)
+[complete evaluation record](https://github.com/ggaction/ggaction/blob/595cbab5d5ef475830a5b23d535579e07b4cabb5/agent_docs/impl/roadmap5.4/phase6/ATTEMPT11.md)
 for the condition definitions, paired comparisons, cost boundaries, provider
 failure analysis, and limitations.
 
@@ -27932,8 +27932,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `guides` | Optional / branch-dependent | `false \| CartesianGuideOptions \| undefined` |
 | `groupBy` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
 | `split` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
+| `value` | Optional / branch-dependent | `PlotMeasureRole \| undefined` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
-| `value` | Optional / branch-dependent | `PlotMeasureRole` |
 
 The following call patterns are abbreviated examples; the declaration above owns the complete option set.
 
@@ -27971,12 +27971,12 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `color` | Optional / branch-dependent | `RectColorChannel \| undefined` |
 | `style` | Optional / branch-dependent | `Omit<TextMarkOptions, "data" \| "id" \| "inheritColor" \| "source" \| "text"> \| undefined` |
 | `guides` | Optional / branch-dependent | `false \| ColorGuides \| undefined` |
+| `category` | Optional / branch-dependent | `PlotCategoryRole \| undefined` |
 | `groupBy` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
-| `split` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
-| `category` | Optional / branch-dependent | `PlotCategoryRole` |
-| `value` | Optional / branch-dependent | `PlotMeasureRole` |
 | `orientation` | Optional / branch-dependent | `PlotOrientationRole \| undefined` |
+| `split` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
+| `value` | Optional / branch-dependent | `PlotMeasureRole \| undefined` |
+| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
 
 The following call patterns are abbreviated examples; the declaration above owns the complete option set.
 
@@ -28019,10 +28019,10 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `summary` | Optional / branch-dependent | `EndpointPlotSummary \| undefined` |
 | `guides` | Optional / branch-dependent | `false \| CartesianSeparateGuideOptions \| undefined` |
 | `aggregate` | Optional / branch-dependent | `EndpointPlotSummary \| undefined` |
+| `x` | Optional / branch-dependent | `EndpointPositionRole \| undefined` |
+| `y` | Optional / branch-dependent | `EndpointPositionRole \| undefined` |
 | `groupBy` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
 | `split` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
-| `x` | Optional / branch-dependent | `EndpointPositionRole` |
-| `y` | Optional / branch-dependent | `EndpointPositionRole` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
 
 The following call patterns are abbreviated examples; the declaration above owns the complete option set.
@@ -28067,10 +28067,10 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `summary` | Optional / branch-dependent | `EndpointPlotSummary \| undefined` |
 | `guides` | Optional / branch-dependent | `false \| CartesianSeparateGuideOptions \| undefined` |
 | `aggregate` | Optional / branch-dependent | `EndpointPlotSummary \| undefined` |
+| `x` | Optional / branch-dependent | `EndpointPositionRole \| undefined` |
+| `y` | Optional / branch-dependent | `EndpointPositionRole \| undefined` |
 | `groupBy` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
 | `split` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
-| `x` | Optional / branch-dependent | `EndpointPositionRole` |
-| `y` | Optional / branch-dependent | `EndpointPositionRole` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
 
 The following call patterns are abbreviated examples; the declaration above owns the complete option set.
@@ -28115,8 +28115,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `summary` | Optional / branch-dependent | `EndpointPlotSummary \| undefined` |
 | `guides` | Optional / branch-dependent | `false \| CartesianSeparateGuideOptions \| undefined` |
 | `aggregate` | Optional / branch-dependent | `EndpointPlotSummary \| undefined` |
-| `x` | Optional / branch-dependent | `EndpointCategoryChannel` |
-| `y` | Optional / branch-dependent | `EndpointCategoryChannel` |
+| `x` | Optional / branch-dependent | `EndpointCategoryChannel \| undefined` |
+| `y` | Optional / branch-dependent | `EndpointCategoryChannel \| undefined` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
 
 The following call patterns are abbreviated examples; the declaration above owns the complete option set.
@@ -28208,9 +28208,9 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `labels` | Optional / branch-dependent | `false \| EndpointLabelOptions \| undefined` |
 | `guides` | Optional / branch-dependent | `false \| CartesianPathGuideOptions \| undefined` |
 | `category` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
+| `value` | Optional / branch-dependent | `PlotMeasureRole \| undefined` |
+| `x` | Optional / branch-dependent | `PlotMeasureRole \| undefined` |
 | `split` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
-| `value` | Optional / branch-dependent | `PlotMeasureRole` |
-| `x` | Optional / branch-dependent | `PlotMeasureRole` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
 
 The following call patterns are abbreviated examples; the declaration above owns the complete option set.
@@ -28294,13 +28294,13 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `guides` | Optional / branch-dependent | `false \| CartesianSeparateGuideOptions \| undefined` |
 | `x` | Required | `string \| ErrorBarIntervalChannel \| ErrorBarPositionChannel` |
 | `y` | Required | `string \| ErrorBarIntervalChannel \| ErrorBarPositionChannel` |
-| `split` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
-| `category` | Optional / branch-dependent | `PlotCategoryRole` |
-| `value` | Optional / branch-dependent | `PlotSummarizedMeasureRole<"mean" \| "median">` |
-| `orientation` | Optional / branch-dependent | `PlotOrientationRole \| undefined` |
 | `aggregate` | Optional / branch-dependent | `"mean" \| "median" \| undefined` |
+| `category` | Optional / branch-dependent | `PlotCategoryRole \| undefined` |
+| `orientation` | Optional / branch-dependent | `PlotOrientationRole \| undefined` |
+| `split` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
 | `summary` | Optional / branch-dependent | `"mean" \| "median" \| undefined` |
+| `value` | Optional / branch-dependent | `PlotSummarizedMeasureRole<"mean" \| "median"> \| undefined` |
+| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
 
 The following call patterns are abbreviated examples; the declaration above owns the complete option set.
 
@@ -28358,8 +28358,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `sourceBinding` | Optional / branch-dependent | `"fixed" \| "follow" \| undefined` |
 | `missing` | Optional / branch-dependent | `"drop" \| "error" \| undefined` |
 | `band` | Optional / branch-dependent | `false \| RegressionBandOptions \| undefined` |
+| `value` | Optional / branch-dependent | `PlotMeasureRole \| undefined` |
 | `split` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
-| `value` | Optional / branch-dependent | `PlotMeasureRole` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
 
 The following call patterns are abbreviated examples; the declaration above owns the complete option set.
@@ -28400,13 +28400,13 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `x` | Required | `{ field: string; fieldType?: "quantitative" \| undefined; aggregate?: AggregateOperation \| undefined; scale?: NonPointQuantitativePositionScaleOptions \| undefined; } \| { ...; } \| LineXPositionChannel` |
 | `y` | Required | `string \| (({ field: string; } & ({ fieldType: "nominal" \| "ordinal"; scale?: NonPointCategoricalPositionScaleOptions \| undefined; } \| { ...; } \| { ...; })) & { ...; }) \| ({ ...; } & { ...; }) \| ({ ...; } & { ...; }) \| ({ ...; } & { ...; })` |
 | `guides` | Optional / branch-dependent | `false \| LinePlotGuides<"horizontal"> \| LinePlotGuides<"vertical"> \| undefined` |
-| `split` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
-| `category` | Optional / branch-dependent | `PlotCategoryRole` |
-| `value` | Optional / branch-dependent | `PlotSummarizedMeasureRole<AggregateOperation>` |
-| `orientation` | Optional / branch-dependent | `PlotOrientationRole \| undefined` |
 | `aggregate` | Optional / branch-dependent | `AggregateOperation \| undefined` |
+| `category` | Optional / branch-dependent | `PlotCategoryRole \| undefined` |
+| `orientation` | Optional / branch-dependent | `PlotOrientationRole \| undefined` |
+| `split` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
 | `summary` | Optional / branch-dependent | `AggregateOperation \| undefined` |
+| `value` | Optional / branch-dependent | `PlotSummarizedMeasureRole<AggregateOperation> \| undefined` |
+| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
 
 The following call patterns are abbreviated examples; the declaration above owns the complete option set.
 
@@ -28452,9 +28452,9 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `guides` | Optional / branch-dependent | `false \| PolarPointGuideOptions \| undefined` |
 | `groupBy` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
 | `split` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
+| `value` | Optional / branch-dependent | `PlotMeasureRole \| undefined` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
 | `category` | Optional / branch-dependent | `PlotCategoryRole` |
-| `value` | Optional / branch-dependent | `PlotMeasureRole` |
 
 The following call patterns are abbreviated examples; the declaration above owns the complete option set.
 
@@ -28495,9 +28495,9 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `line` | Optional / branch-dependent | `(Omit<StrokeStyleDetails & { clip?: boolean \| undefined; missing?: "break" \| "error" \| undefined; strokeWidth?: number \| undefined; curve?: CurveInterpolation \| undefined; tension?: number \| undefined; stroke?: string \| undefined; opacity?: number \| undefined; closed?: false \| undefined; }, "clip" \| ... 3 more ... \|...` |
 | `guides` | Optional / branch-dependent | `false \| PolarPathGuideOptions \| undefined` |
 | `split` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
+| `value` | Optional / branch-dependent | `PlotMeasureRole \| undefined` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
 | `category` | Optional / branch-dependent | `PlotCategoryRole` |
-| `value` | Optional / branch-dependent | `PlotMeasureRole` |
 
 The following call patterns are abbreviated examples; the declaration above owns the complete option set.
 
@@ -28540,9 +28540,9 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `wide` | Optional / branch-dependent | `RadarWideOptions \| undefined` |
 | `aggregate` | Optional / branch-dependent | `AggregateOperation \| undefined` |
 | `summary` | Optional / branch-dependent | `AggregateOperation \| undefined` |
+| `theta` | Optional / branch-dependent | `RadarCategoryChannel \| undefined` |
+| `radius` | Optional / branch-dependent | `{ field: string; aggregate: AggregateOperation; } \| PolarRadiusChannel \| undefined` |
 | `split` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
-| `theta` | Optional / branch-dependent | `RadarCategoryChannel` |
-| `radius` | Optional / branch-dependent | `{ field: string; aggregate: AggregateOperation; } \| PolarRadiusChannel` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
 
 The following call patterns are abbreviated examples; the declaration above owns the complete option set.
@@ -28646,7 +28646,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `x` | Optional / branch-dependent | `RugMeasureChannel \| undefined` |
 | `y` | Optional / branch-dependent | `RugMeasureChannel \| undefined` |
 | `edge` | Required | `"bottom" \| "left" \| "right" \| "top"` |
-| `value` | Optional / branch-dependent | `RugMeasureChannel` |
+| `value` | Optional / branch-dependent | `RugMeasureChannel \| undefined` |
 | `orientation` | Optional / branch-dependent | `PlotOrientationRole \| undefined` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
 
@@ -28693,11 +28693,11 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `x` | Required | `string \| { field: string; fieldType?: "quantitative" \| undefined; temporalUnit?: undefined; scale?: NonPointQuantitativePositionScaleOptions \| undefined; } \| { ...; } \| { ...; }` |
 | `y` | Optional / branch-dependent | `string \| { field: string; fieldType?: "quantitative" \| undefined; temporalUnit?: undefined; scale?: NonPointQuantitativePositionScaleOptions \| undefined; } \| { ...; } \| { ...; } \| undefined` |
 | `jitter` | Optional / branch-dependent | `false \| StripBandJitterOptions \| StripPixelJitterOptions \| undefined` |
+| `category` | Optional / branch-dependent | `PlotCategoryRole \| undefined` |
+| `value` | Optional / branch-dependent | `PlotMeasureRole \| undefined` |
+| `orientation` | Optional / branch-dependent | `PlotOrientationRole \| undefined` |
 | `groupBy` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
 | `split` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
-| `category` | Optional / branch-dependent | `PlotCategoryRole` |
-| `value` | Optional / branch-dependent | `PlotMeasureRole` |
-| `orientation` | Optional / branch-dependent | `PlotOrientationRole \| undefined` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
 
 The following call patterns are abbreviated examples; the declaration above owns the complete option set.
@@ -28741,11 +28741,11 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `guides` | Optional / branch-dependent | `false \| ColorMappedPointGuideOptions \| undefined` |
 | `x` | Required | `string \| { field: string; fieldType?: "quantitative" \| undefined; temporalUnit?: undefined; scale?: NonPointQuantitativePositionScaleOptions \| undefined; } \| { ...; } \| { ...; }` |
 | `y` | Required | `string \| { field: string; fieldType?: "quantitative" \| undefined; temporalUnit?: undefined; scale?: NonPointQuantitativePositionScaleOptions \| undefined; } \| { ...; } \| { ...; }` |
+| `category` | Optional / branch-dependent | `PlotCategoryRole \| undefined` |
+| `value` | Optional / branch-dependent | `PlotMeasureRole \| undefined` |
+| `orientation` | Optional / branch-dependent | `PlotOrientationRole \| undefined` |
 | `groupBy` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
 | `split` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
-| `category` | Optional / branch-dependent | `PlotCategoryRole` |
-| `value` | Optional / branch-dependent | `PlotMeasureRole` |
-| `orientation` | Optional / branch-dependent | `PlotOrientationRole \| undefined` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
 
 The following call patterns are abbreviated examples; the declaration above owns the complete option set.
@@ -28791,9 +28791,9 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `guides` | Optional / branch-dependent | `false \| CartesianCategoricalPointGuideOptions \| undefined` |
 | `groupBy` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
 | `split` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
+| `x` | Optional / branch-dependent | `RaincloudPositionRole \| undefined` |
+| `y` | Optional / branch-dependent | `RaincloudPositionRole \| undefined` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
-| `x` | Optional / branch-dependent | `RaincloudPositionRole` |
-| `y` | Optional / branch-dependent | `RaincloudPositionRole` |
 
 The following call patterns are abbreviated examples; the declaration above owns the complete option set.
 
@@ -29019,12 +29019,12 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `guides` | Optional / branch-dependent | `false \| ColorGuides \| undefined` |
 | `x` | Required | `BarRangePositionChannel \| BarRangeOppositePositionChannel \| (Omit<PositionEncodingBase, "coordinate" \| "target"> & { ...; } & { ...; }) \| (Omit<...> & ... 1 more ... & { ...; }) \| (Omit<...> & ... 1 more ... & { ...; }) \| (Omit<...> & ... 1 more ... & { ...; })` |
 | `y` | Required | `BarRangePositionChannel \| BarRangeOppositePositionChannel \| ({ field: string; bin?: undefined; fieldType: "temporal"; temporalUnit?: TemporalInputUnit \| undefined; aggregate?: undefined; stack?: undefined; scale?: NonPointTemporalPositionScaleOptions \| undefined; } & { ...; }) \| ({ ...; } & ... 1 more ... & { ...; }...` |
-| `groupBy` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
-| `split` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
-| `category` | Optional / branch-dependent | `PlotCategoryRole` |
-| `value` | Optional / branch-dependent | `PlotSummarizedMeasureRole<AggregateOperation>` |
+| `category` | Optional / branch-dependent | `PlotCategoryRole \| undefined` |
+| `value` | Optional / branch-dependent | `PlotSummarizedMeasureRole<AggregateOperation> \| undefined` |
 | `aggregate` | Optional / branch-dependent | `AggregateOperation \| undefined` |
 | `summary` | Optional / branch-dependent | `AggregateOperation \| undefined` |
+| `groupBy` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
+| `split` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
 
 The following call patterns are abbreviated examples; the declaration above owns the complete option set.
@@ -29078,10 +29078,10 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `bar` | Optional / branch-dependent | `(StrokeStyleDetails & { cornerRadius?: number \| undefined; cornerRadiusTopLeft?: number \| undefined; cornerRadiusTopRight?: number \| undefined; cornerRadiusBottomRight?: number \| undefined; cornerRadiusBottomLeft?: number \| undefined; } & { ...; }) \| undefined` |
 | `guides` | Optional / branch-dependent | `false \| (Omit<CartesianCategoricalGuideOptions, "grid"> & { grid?: false \| ContinuousCartesianGridOptions \| undefined; }) \| undefined` |
 | `category` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
+| `value` | Optional / branch-dependent | `PlotMeasureRole \| undefined` |
+| `x` | Optional / branch-dependent | `PlotMeasureRole \| undefined` |
 | `groupBy` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
 | `split` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
-| `value` | Optional / branch-dependent | `PlotMeasureRole` |
-| `x` | Optional / branch-dependent | `PlotMeasureRole` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
 
 The following call patterns are abbreviated examples; the declaration above owns the complete option set.
@@ -29122,9 +29122,9 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `guides` | Optional / branch-dependent | `false \| CartesianSeparateGuideOptions \| undefined` |
 | `aggregate` | Optional / branch-dependent | `AggregateOperation \| undefined` |
 | `summary` | Optional / branch-dependent | `AggregateOperation \| undefined` |
+| `value` | Optional / branch-dependent | `PlotSummarizedMeasureRole<AggregateOperation> \| undefined` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
 | `category` | Optional / branch-dependent | `PlotCategoryRole` |
-| `value` | Optional / branch-dependent | `PlotSummarizedMeasureRole<AggregateOperation>` |
 
 The following call patterns are abbreviated examples; the declaration above owns the complete option set.
 
@@ -29204,7 +29204,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `value` | Optional / branch-dependent | `string \| { aggregate: "count"; } \| { field: string; aggregate?: "sum" \| undefined; } \| undefined` |
 | `aggregate` | Optional / branch-dependent | `"count" \| "sum" \| undefined` |
 | `summary` | Optional / branch-dependent | `"count" \| "sum" \| undefined` |
-| `theta` | Optional / branch-dependent | `PlotSummarizedMeasureRole<"sum">` |
+| `theta` | Optional / branch-dependent | `PlotSummarizedMeasureRole<"sum"> \| undefined` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
 
 The following call patterns are abbreviated examples; the declaration above owns the complete option set.
@@ -29265,7 +29265,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `value` | Optional / branch-dependent | `string \| { aggregate: "count"; } \| { field: string; aggregate?: "sum" \| undefined; } \| undefined` |
 | `aggregate` | Optional / branch-dependent | `"count" \| "sum" \| undefined` |
 | `summary` | Optional / branch-dependent | `"count" \| "sum" \| undefined` |
-| `theta` | Optional / branch-dependent | `PieCategory` |
+| `theta` | Optional / branch-dependent | `PieCategory \| undefined` |
 | `radius` | Optional / branch-dependent | `PlotSummarizedMeasureRole<"sum"> \| undefined` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
 
@@ -29310,7 +29310,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `value` | Optional / branch-dependent | `string \| { aggregate: "count"; } \| { field: string; aggregate?: "sum" \| undefined; } \| undefined` |
 | `aggregate` | Optional / branch-dependent | `"count" \| "sum" \| undefined` |
 | `summary` | Optional / branch-dependent | `"count" \| "sum" \| undefined` |
-| `theta` | Optional / branch-dependent | `PieCategory` |
+| `theta` | Optional / branch-dependent | `PieCategory \| undefined` |
 | `radius` | Optional / branch-dependent | `PlotSummarizedMeasureRole<"sum"> \| undefined` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
 
@@ -29357,12 +29357,12 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `x` | Required | `{ field: string; aggregate?: AggregateOperation \| undefined; scale?: NonPointQuantitativePositionScaleOptions \| undefined; } \| AreaPlotIndependentChannel \| ({ ...; } & ({ ...; } \| { ...; }))` |
 | `y` | Required | `{ field: string; aggregate?: AggregateOperation \| undefined; scale?: NonPointQuantitativePositionScaleOptions \| undefined; } \| { ...; } \| AreaPlotIndependentChannel \| ({ ...; } & ({ ...; } \| { ...; })) \| ({ ...; } & ({ ...; } \| { ...; }))` |
 | `baseline` | Optional / branch-dependent | `number \| undefined` |
-| `split` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
-| `category` | Optional / branch-dependent | `PlotCategoryRole` |
-| `value` | Optional / branch-dependent | `PlotSummarizedMeasureRole<AggregateOperation>` |
+| `category` | Optional / branch-dependent | `PlotCategoryRole \| undefined` |
+| `value` | Optional / branch-dependent | `PlotSummarizedMeasureRole<AggregateOperation> \| undefined` |
 | `orientation` | Optional / branch-dependent | `PlotOrientationRole \| undefined` |
 | `aggregate` | Optional / branch-dependent | `AggregateOperation \| undefined` |
 | `summary` | Optional / branch-dependent | `AggregateOperation \| undefined` |
+| `split` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
 
 The following call patterns are abbreviated examples; the declaration above owns the complete option set.
@@ -33529,7 +33529,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `labels` | Optional / branch-dependent | `false \| PyramidLabelPaint \| undefined` |
 | `color` | Optional / branch-dependent | `false \| PyramidColor \| undefined` |
 | `clip` | Optional / branch-dependent | `boolean \| undefined` |
-| `category` | Optional / branch-dependent | `PlotCategoryRole` |
+| `category` | Optional / branch-dependent | `PlotCategoryRole \| undefined` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
 
 The following call patterns are abbreviated examples; the declaration above owns the complete option set.
@@ -33618,8 +33618,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `color` | Optional / branch-dependent | `false \| OHLCColor \| undefined` |
 | `clip` | Optional / branch-dependent | `boolean \| undefined` |
 | `guides` | Optional / branch-dependent | `false \| ColorGuides \| undefined` |
+| `category` | Optional / branch-dependent | `PlotCategoryRole \| undefined` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
-| `category` | Optional / branch-dependent | `PlotCategoryRole` |
 
 The following call patterns are abbreviated examples; the declaration above owns the complete option set.
 
@@ -33707,9 +33707,9 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `color` | Optional / branch-dependent | `false \| OHLCColor \| undefined` |
 | `clip` | Optional / branch-dependent | `boolean \| undefined` |
 | `guides` | Optional / branch-dependent | `false \| ColorGuides \| undefined` |
+| `category` | Optional / branch-dependent | `((PlotCategoryRole \| undefined) & PlotCategoryRole) \| undefined` |
+| `y` | Optional / branch-dependent | `((PlotMeasureRole \| undefined) & PlotMeasureRole) \| undefined` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
-| `category` | Optional / branch-dependent | `(PlotCategoryRole \| undefined) & PlotCategoryRole` |
-| `y` | Optional / branch-dependent | `(PlotMeasureRole \| undefined) & PlotMeasureRole` |
 
 The following call patterns are abbreviated examples; the declaration above owns the complete option set.
 
@@ -33802,8 +33802,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `curve` | Optional / branch-dependent | `CurveInterpolation \| undefined` |
 | `tension` | Optional / branch-dependent | `number \| undefined` |
 | `guides` | Optional / branch-dependent | `false \| ColorGuides \| PolarPathGuideOptions \| undefined` |
+| `value` | Optional / branch-dependent | `PlotMeasureRole \| undefined` |
 | `split` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
-| `value` | Optional / branch-dependent | `PlotMeasureRole` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
 
 The following call patterns are abbreviated examples; the declaration above owns the complete option set.
@@ -36919,11 +36919,11 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `median` | Optional / branch-dependent | `(StrokeStyleDetails & { width?: "auto" \| { pixels: number; } \| undefined; stroke?: string \| undefined; strokeWidth?: number \| undefined; }) \| undefined` |
 | `outlier` | Optional / branch-dependent | `(StrokeStyleDetails & { fill?: string \| undefined; shape?: PointShape \| undefined; radius?: number \| undefined; opacity?: number \| undefined; }) \| undefined` |
 | `guides` | Optional / branch-dependent | `false \| BoxPlotGuideOptions \| undefined` |
+| `category` | Optional / branch-dependent | `PlotCategoryRole \| undefined` |
 | `groupBy` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
-| `split` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
-| `category` | Optional / branch-dependent | `PlotCategoryRole` |
-| `value` | Optional / branch-dependent | `PlotMeasureRole` |
 | `orientation` | Optional / branch-dependent | `PlotOrientationRole \| undefined` |
+| `split` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
+| `value` | Optional / branch-dependent | `PlotMeasureRole \| undefined` |
 
 The following call patterns are abbreviated examples; the declaration above owns the complete option set.
 
@@ -37014,11 +37014,11 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `gradient` | Optional / branch-dependent | `GradientPlotAppearanceOptions \| undefined` |
 | `center` | Optional / branch-dependent | `false \| GradientPlotCenterOptions \| undefined` |
 | `guides` | Optional / branch-dependent | `false \| GradientPlotGuideOptions \| undefined` |
+| `category` | Optional / branch-dependent | `PlotCategoryRole \| undefined` |
 | `groupBy` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
-| `split` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
-| `category` | Optional / branch-dependent | `PlotCategoryRole` |
-| `value` | Optional / branch-dependent | `PlotMeasureRole` |
 | `orientation` | Optional / branch-dependent | `PlotOrientationRole \| undefined` |
+| `split` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
+| `value` | Optional / branch-dependent | `PlotMeasureRole \| undefined` |
 
 The following call patterns are abbreviated examples; the declaration above owns the complete option set.
 
@@ -37105,10 +37105,10 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `density` | Optional / branch-dependent | `ViolinPlotDensityOptions \| undefined` |
 | `area` | Optional / branch-dependent | `ViolinPlotAreaOptions \| undefined` |
 | `guides` | Optional / branch-dependent | `false \| CartesianCategoricalGuideOptions \| undefined` |
-| `groupBy` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
-| `category` | Optional / branch-dependent | `PlotCategoryRole` |
-| `value` | Optional / branch-dependent | `PlotMeasureRole` |
+| `category` | Optional / branch-dependent | `PlotCategoryRole \| undefined` |
+| `value` | Optional / branch-dependent | `PlotMeasureRole \| undefined` |
 | `orientation` | Optional / branch-dependent | `PlotOrientationRole \| undefined` |
+| `groupBy` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
 
 The following call patterns are abbreviated examples; the declaration above owns the complete option set.
@@ -37334,10 +37334,10 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `area` | Optional / branch-dependent | `(StrokeStyleDetails & { clip?: boolean \| undefined; fill?: FillPaint \| undefined; opacity?: number \| undefined; stroke?: string \| undefined; strokeWidth?: number \| undefined; curve?: CurveInterpolation \| undefined; }) \| undefined` |
 | `guides` | Optional / branch-dependent | `false \| DensityPlotGuideOptions \| undefined` |
 | `category` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
+| `orientation` | Optional / branch-dependent | `PlotOrientationRole \| undefined` |
 | `split` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
 | `value` | Optional / branch-dependent | `PlotMeasureRole` |
-| `orientation` | Optional / branch-dependent | `PlotOrientationRole \| undefined` |
 | `x` | Optional / branch-dependent | `PlotMeasureRole` |
 | `y` | Optional / branch-dependent | `PlotMeasureRole` |
 
@@ -37396,8 +37396,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `area` | Optional / branch-dependent | `(StrokeStyleDetails & { clip?: boolean \| undefined; opacity?: number \| undefined; stroke?: string \| undefined; strokeWidth?: number \| undefined; curve?: CurveInterpolation \| undefined; }) \| undefined` |
 | `guides` | Optional / branch-dependent | `false \| HorizonPlotGuideOptions \| undefined` |
 | `split` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
+| `value` | Optional / branch-dependent | `PlotMeasureRole \| undefined` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
-| `value` | Optional / branch-dependent | `PlotMeasureRole` |
 
 The following call patterns are abbreviated examples; the declaration above owns the complete option set.
 
@@ -52689,6 +52689,15 @@ export interface JitterPointsOptions {
 
 Related types: [`JitterMaxOffset`](./reference/types/#type-jittermaxoffset).
 
+### `KeysOfUnion` {#type-keysofunion}
+
+ Expand KeysOfUnion
+
+```typescript
+type KeysOfUnion<T> = T extends unknown ? keyof T : never;
+/** A category and a value, standing vertical unless `orientation` turns them. */
+```
+
 ### `LabelLayoutAxis` {#type-labellayoutaxis}
 
  Expand LabelLayoutAxis
@@ -58005,11 +58014,14 @@ export type WindowSortOrder = "ascending" | "descending";
  Expand WithRoleWords
 
 ```typescript
-export type WithRoleWords<Own, Replaced extends PropertyKey, Words> = Own | (DistributiveOmit<Own, Replaced> & Words);
-/** A category and a value, standing vertical unless `orientation` turns them. */
+export type WithRoleWords<Own, Replaced extends PropertyKey, Words> =
+  // Each form refuses the other's words, so a mistake inside one form is
+  // reported where it is, not as a mismatch with the other form.
+  | (Own & { [Word in Exclude<keyof Words, KeysOfUnion<Own>>]?: never })
+  | (DistributiveOmit<Own, Replaced> & Words & { [Name in Exclude<Replaced, keyof Words>]?: never });
 ```
 
-Related types: [`DistributiveOmit`](./reference/types/#type-distributiveomit).
+Related types: [`KeysOfUnion`](./reference/types/#type-keysofunion) · [`DistributiveOmit`](./reference/types/#type-distributiveomit).
 
 ### `WithoutEncodingTarget` {#type-withoutencodingtarget}
 
@@ -58641,12 +58653,12 @@ the complete render before native output changes. SVG preserves all finite
 JavaScript coordinates.
 
 The complete low-level line-chart example is available in
-[`primitive.program.js`](https://github.com/ggaction/ggaction/blob/fecc215e4e08af68609cb6e24377217efbe3ad3d/test/charts/cars-line-chart/primitive.program.js).
+[`primitive.program.js`](https://github.com/ggaction/ggaction/blob/595cbab5d5ef475830a5b23d535579e07b4cabb5/test/charts/cars-line-chart/primitive.program.js).
 It explicitly authors semantic line state, paths, axes, a combined legend, and
 title graphics without chart-level convenience actions.
 
 The regression scatterplot baseline in
-[`primitive.program.js`](https://github.com/ggaction/ggaction/blob/fecc215e4e08af68609cb6e24377217efbe3ad3d/test/charts/cars-regression-scatterplot/primitive.program.js)
+[`primitive.program.js`](https://github.com/ggaction/ggaction/blob/595cbab5d5ef475830a5b23d535579e07b4cabb5/test/charts/cars-regression-scatterplot/primitive.program.js)
 uses a heterogeneous point collection, grouped filled confidence-band paths,
 grouped line paths, and two concrete legends.
 
@@ -62036,9 +62048,9 @@ The comparison baseline below is the older release used by the migration notes.
 
 | Identity | Value |
 | --- | --- |
-| Contract fingerprint | `sha256:ec01c2ba6f32f3f599be1cbfd3f8270283406f869623eaa2af898ca9f9c9c063` |
+| Contract fingerprint | `sha256:3caad344b83bb726535963c8943b3ddc9cca50fc88c9490d899e4f12f34a94e7` |
 | Example and dataset source | `78e9861aa146498869af2b4aa8c13bba54d404a5` |
-| Runtime source commit | `fecc215e4e08af68609cb6e24377217efbe3ad3d` |
+| Runtime source commit | `595cbab5d5ef475830a5b23d535579e07b4cabb5` |
 | Published comparison baseline | `v0.0.13` |
 | Declared actions here | 385 |
 | Declared actions in that release | 234 |

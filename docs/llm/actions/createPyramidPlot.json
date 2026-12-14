@@ -150,7 +150,7 @@
     {
       "name": "category",
       "required": false,
-      "type": "PlotCategoryRole"
+      "type": "PlotCategoryRole | undefined"
     },
     {
       "name": "target",

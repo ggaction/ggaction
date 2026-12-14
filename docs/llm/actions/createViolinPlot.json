@@ -127,24 +127,24 @@
       "type": "false | CartesianCategoricalGuideOptions | undefined"
     },
     {
-      "name": "groupBy",
-      "required": false,
-      "type": "PlotSeriesRole | undefined"
-    },
-    {
       "name": "category",
       "required": false,
-      "type": "PlotCategoryRole"
+      "type": "PlotCategoryRole | undefined"
     },
     {
       "name": "value",
       "required": false,
-      "type": "PlotMeasureRole"
+      "type": "PlotMeasureRole | undefined"
     },
     {
       "name": "orientation",
       "required": false,
       "type": "PlotOrientationRole | undefined"
+    },
+    {
+      "name": "groupBy",
+      "required": false,
+      "type": "PlotSeriesRole | undefined"
     },
     {
       "name": "target",

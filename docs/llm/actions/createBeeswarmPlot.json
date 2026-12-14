@@ -133,6 +133,21 @@
       "type": "string | { field: string; fieldType?: \"quantitative\" | undefined; temporalUnit?: undefined; scale?: NonPointQuantitativePositionScaleOptions | undefined; } | { ...; } | { ...; }"
     },
     {
+      "name": "category",
+      "required": false,
+      "type": "PlotCategoryRole | undefined"
+    },
+    {
+      "name": "value",
+      "required": false,
+      "type": "PlotMeasureRole | undefined"
+    },
+    {
+      "name": "orientation",
+      "required": false,
+      "type": "PlotOrientationRole | undefined"
+    },
+    {
       "name": "groupBy",
       "required": false,
       "type": "PlotSeriesRole | undefined"
@@ -141,21 +156,6 @@
       "name": "split",
       "required": false,
       "type": "PlotSeriesRole | undefined"
-    },
-    {
-      "name": "category",
-      "required": false,
-      "type": "PlotCategoryRole"
-    },
-    {
-      "name": "value",
-      "required": false,
-      "type": "PlotMeasureRole"
-    },
-    {
-      "name": "orientation",
-      "required": false,
-      "type": "PlotOrientationRole | undefined"
     },
     {
       "name": "target",

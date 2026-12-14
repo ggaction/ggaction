@@ -165,14 +165,14 @@
       "type": "PlotSeriesRole | undefined"
     },
     {
+      "name": "value",
+      "required": false,
+      "type": "PlotMeasureRole | undefined"
+    },
+    {
       "name": "target",
       "required": false,
       "type": "ActionTargetList | ScopedActionTarget"
-    },
-    {
-      "name": "value",
-      "required": false,
-      "type": "PlotMeasureRole"
     }
   ],
   "callPatterns": [

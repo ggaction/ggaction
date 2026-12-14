@@ -143,19 +143,19 @@
       "type": "AggregateOperation | undefined"
     },
     {
-      "name": "split",
-      "required": false,
-      "type": "PlotSeriesRole | undefined"
-    },
-    {
       "name": "theta",
       "required": false,
-      "type": "RadarCategoryChannel"
+      "type": "RadarCategoryChannel | undefined"
     },
     {
       "name": "radius",
       "required": false,
-      "type": "{ field: string; aggregate: AggregateOperation; } | PolarRadiusChannel"
+      "type": "{ field: string; aggregate: AggregateOperation; } | PolarRadiusChannel | undefined"
+    },
+    {
+      "name": "split",
+      "required": false,
+      "type": "PlotSeriesRole | undefined"
     },
     {
       "name": "target",

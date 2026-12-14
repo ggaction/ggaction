@@ -4,8 +4,8 @@
   "sourceStatus": "checked-out-repository-documentation",
   "provenance": {
     "status": "development",
-    "contractId": "sha256:ec01c2ba6f32f3f599be1cbfd3f8270283406f869623eaa2af898ca9f9c9c063",
-    "sourceCommit": "fecc215e4e08af68609cb6e24377217efbe3ad3d",
+    "contractId": "sha256:3caad344b83bb726535963c8943b3ddc9cca50fc88c9490d899e4f12f34a94e7",
+    "sourceCommit": "595cbab5d5ef475830a5b23d535579e07b4cabb5",
     "baseline": {
       "tag": "v0.0.13",
       "commit": "6115fdd286303fc77e60a92fa3baf634cb282b8c",
@@ -92,7 +92,7 @@
         "related"
       ],
       "bytes": 16104,
-      "sha256": "50a2faef16c7090a90970539248415d6b232df22aa9fb8123e30c28efda3582f"
+      "sha256": "4fa8dfc5b21903f3db87b9b55275063e31201bfd9d4617ce952219decc3692e3"
     },
     {
       "order": 5,
@@ -2409,8 +2409,8 @@
         "removemarkvisibility",
         "related"
       ],
-      "bytes": 291724,
-      "sha256": "7af72cf881ab1726fd58a965615acc83c145303c9d5994e3b42ad1666c116766"
+      "bytes": 292205,
+      "sha256": "c11fc636626d43487915229cd752b60911044c40ec0594834038c43e95913816"
     },
     {
       "order": 129,
@@ -2488,8 +2488,8 @@
         "edittableplot",
         "related"
       ],
-      "bytes": 169681,
-      "sha256": "11ac07449843262e88c5d64d732f3df03e6f22f030c234c0fd60deb89af64ea8"
+      "bytes": 169750,
+      "sha256": "d4140e34475149bbc02ed77252bc47a83b1d0afc6922b0c4f6e0fec45fd85736"
     },
     {
       "order": 130,
@@ -2603,8 +2603,8 @@
         "semantic-resources-and-regression-layers",
         "related"
       ],
-      "bytes": 98788,
-      "sha256": "8da5dd96d05bcad5a378e0f70cd1c5a6f428c000f2fcfbd99b5353f8f05c2329"
+      "bytes": 98879,
+      "sha256": "d81eedc4a9e13ac0aae98275895a9a55c043374f6a559ffe01f65f93f61f51e7"
     },
     {
       "order": 132,
@@ -3398,6 +3398,7 @@
         "type-intervalploterrorbaroptions",
         "type-jittermaxoffset",
         "type-jitterpointsoptions",
+        "type-keysofunion",
         "type-labellayoutaxis",
         "type-labellayoutbounds",
         "type-labellayoutoptions",
@@ -3770,8 +3771,8 @@
         "type-zerosupportingpositionscaletype",
         "related"
       ],
-      "bytes": 560329,
-      "sha256": "da5d7d1c93acfea3199c91e226ce7b0ce2298a5d0fa1b984e8815a657de7aed2"
+      "bytes": 560789,
+      "sha256": "85cc3c3178e2f2079fac7d8793362aa1ff4fc6d0d5d57764f74b11cea3e9f26e"
     },
     {
       "order": 137,
@@ -3810,7 +3811,7 @@
         "store-fully-materialized-paths-in-columns"
       ],
       "bytes": 26367,
-      "sha256": "c8b6305ec60361d7857a2b2e21b8db73663b42b009b48415cbe0a023902a2315"
+      "sha256": "27afb92dadf7a56d83d5c3ce712a426860cd46d2157dfd80c3850eec4d238cc1"
     },
     {
       "order": 139,
@@ -4156,7 +4157,7 @@
         "migration-from-v0013"
       ],
       "bytes": 5729,
-      "sha256": "d06b03d2abd03b795a034cdd1c84fd6f5a24f5b806c4cce1a10cf8c575e2a78f"
+      "sha256": "fe4b06ed7ff8cb7be8ad11bfaf5248085e5889fb3c6b9bea20be95081e35c4ad"
     },
     {
       "order": 160,

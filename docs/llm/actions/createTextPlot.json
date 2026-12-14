@@ -121,9 +121,19 @@
       "type": "false | ColorGuides | undefined"
     },
     {
+      "name": "category",
+      "required": false,
+      "type": "PlotCategoryRole | undefined"
+    },
+    {
       "name": "groupBy",
       "required": false,
       "type": "PlotSeriesRole | undefined"
+    },
+    {
+      "name": "orientation",
+      "required": false,
+      "type": "PlotOrientationRole | undefined"
     },
     {
       "name": "split",
@@ -131,24 +141,14 @@
       "type": "PlotSeriesRole | undefined"
     },
     {
+      "name": "value",
+      "required": false,
+      "type": "PlotMeasureRole | undefined"
+    },
+    {
       "name": "target",
       "required": false,
       "type": "ActionTargetList | ScopedActionTarget"
-    },
-    {
-      "name": "category",
-      "required": false,
-      "type": "PlotCategoryRole"
-    },
-    {
-      "name": "value",
-      "required": false,
-      "type": "PlotMeasureRole"
-    },
-    {
-      "name": "orientation",
-      "required": false,
-      "type": "PlotOrientationRole | undefined"
     }
   ],
   "callPatterns": [

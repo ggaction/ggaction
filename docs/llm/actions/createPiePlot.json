@@ -142,7 +142,7 @@
     {
       "name": "theta",
       "required": false,
-      "type": "PlotSummarizedMeasureRole<\"sum\">"
+      "type": "PlotSummarizedMeasureRole<\"sum\"> | undefined"
     },
     {
       "name": "target",
