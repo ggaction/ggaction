@@ -57,10 +57,13 @@ apply to the strip itself and survive scale, Canvas, density, and facet
 replay. Enable an outline with `encodeStroke` before changing its width.
 Rounded corners use the same `editRectMark` options as other rect marks.
 
-The neutral density legend is independent of the color channel. A later
-`createGuides({ legend: { target: "gradientPlot", channels: ["color"] } })`
-can display a hue legend alongside it. The density legend moves beyond
-right-side channel legends to keep their labels separate.
+The neutral density legend is independent of the color channel. A categorical
+hue field, given at creation or appended with `encodeColor`, brings its own
+color legend alongside it whenever guides are on, as on every other mark; the
+plot's `guides.legend` options style the density legend, not the hue legend.
+`guides: { legend: false }` omits both, and `removeLegend` removes the hue
+legend alone. The density legend moves beyond right-side channel legends to
+keep their labels separate, and returns beside the plot when they are removed.
 
 ## Options and defaults
 

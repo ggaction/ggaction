@@ -6,6 +6,12 @@ export interface BoxPlotOptions {
   x?: string | BoxPlotPositionChannel;
   y?: string | BoxPlotPositionChannel;
   coordinate?: string;
+  /**
+   * A field other than the category is the plot's series: one box per
+   * category and series value, side by side in the category band, with its
+   * legend when the plot shows guides. The category itself, or a constant,
+   * only paints the boxes.
+   */
   color?: string | {
     field: string;
     fieldType?: "nominal" | "ordinal";

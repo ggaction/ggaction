@@ -125,12 +125,37 @@
     {
       "name": "value",
       "required": false,
-      "type": "PolarRadiusChannel | undefined"
+      "type": "{ field: string; aggregate: AggregateOperation; } | PolarRadiusChannel | undefined"
     },
     {
       "name": "wide",
       "required": false,
       "type": "RadarWideOptions | undefined"
+    },
+    {
+      "name": "aggregate",
+      "required": false,
+      "type": "AggregateOperation | undefined"
+    },
+    {
+      "name": "summary",
+      "required": false,
+      "type": "AggregateOperation | undefined"
+    },
+    {
+      "name": "split",
+      "required": false,
+      "type": "PlotSeriesRole | undefined"
+    },
+    {
+      "name": "theta",
+      "required": false,
+      "type": "RadarCategoryChannel"
+    },
+    {
+      "name": "radius",
+      "required": false,
+      "type": "{ field: string; aggregate: AggregateOperation; } | PolarRadiusChannel"
     },
     {
       "name": "target",

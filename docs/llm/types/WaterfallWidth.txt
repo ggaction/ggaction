@@ -1,1 +1,2 @@
 export type WaterfallWidth = { readonly band: number; readonly pixels?: never } | { readonly pixels: number; readonly band?: never };
+/** `createWaterfallPlot` options, in its own words or in the shared role words. */

@@ -1,3 +1,4 @@
 type RegressionPlotStatisticalOptions<T> = T extends unknown
   ? Omit<T, "target" | "x" | "y">
   : never;
+/** `createRegressionPlot` options, in its own words or in the shared role words. */

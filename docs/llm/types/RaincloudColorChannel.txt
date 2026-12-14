@@ -1,1 +1,2 @@
 export type RaincloudColorChannel = LineCategoricalColorChannel | { value: string };
+/** A raincloud position in role words: the category or the value. */

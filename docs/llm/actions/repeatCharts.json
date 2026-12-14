@@ -31,7 +31,8 @@
     "H0"
   ],
   "wraps": [
-    "removeTitle",
+    "editCanvas",
+    "editFacetSource",
     "encodeX"
   ],
   "editableVia": [
@@ -39,7 +40,8 @@
     "editFacetHeaders",
     "editFacetScales",
     "editFacetGuides",
-    "editCompositionLayout"
+    "editCompositionLayout",
+    "removeFacet"
   ],
   "supports": {
     "entryPoints": [

@@ -7633,9 +7633,9 @@ export interface EditLegendLayoutOptions {
   layout?: "edge" | "legacy-bottom";
   /** Outside right/left: complete legend stack top aligns with the plot top, including borders and excluding chart titles. */
   position?: "right" | "left" | "bottom" | "top" | "top-left" | "top-right" | "bottom-left" | "bottom-right" | "inherit";
-  /** Opt into whole-target legend group layout; a requested row never wraps. */
+  /** Opt into whole-target legend group layout; a requested row never wraps. Not with `channel`. */
   blockLayout?: "row" | "column" | "wrap";
-  /** Move the complete occupied group top-left to plot-relative logical pixels. A later position clears this anchor. */
+  /** Move the complete occupied group top-left to plot-relative logical pixels. A later position clears this anchor. Not with `channel`. */
   at?: { x: number; y: number };
   /** Single top/bottom edge: align complete occupied bounds, including border strokes, to the plot. Side positions require center. */
   align?: "left" | "center" | "right";
@@ -11598,7 +11598,7 @@ Related types: [`LegendTextOptions`](#type-legendtextoptions).
 export interface LegendOptions {
   /** Positive sample window height. Clips point-bearing glyphs without changing mapped area. */
   clipHeight?: number;
-  /** Combine size/shape, continuous color/size, or interval color/stroke + size + ordinal shape samples. Omission retains separate blocks. */
+  /** Combine size/shape, continuous color/size, or interval color/stroke + size + ordinal shape samples. Omission retains separate blocks. On createLegend, existing blocks of these channels are combined (or separated) as by editLegend. */
   combine?: "separate" | "size-shape" | "color-size" | "color-size-shape";
   /** Continuous color only. Omission creates the existing gradient; symbols samples the same scale without changing marks. */
   representation?: "gradient" | "symbols";
@@ -11615,7 +11615,7 @@ export interface LegendOptions {
   position?: "right" | "left" | "bottom" | "top" | "top-left" | "top-right" | "bottom-left" | "bottom-right";
   /** Arrange every legend block owned by the selected target. Item direction and columns remain independent. */
   blockLayout?: "row" | "column" | "wrap";
-  /** Occupied group top-left relative to the plot. Cannot be supplied with position, align, offset, or alongOffset in the same call. */
+  /** Occupied group top-left relative to the plot. Cannot be supplied with position, align, offset, or alongOffset in the same call. Not with `channel`. */
   at?: { x: number; y: number };
   /** Single top/bottom edge: align complete occupied bounds, including border strokes, to the plot. Side positions require center. */
   align?: "left" | "center" | "right";
@@ -13197,7 +13197,9 @@ export type ParameterValue = number | string | boolean | null;
 
 ```typescript
 export type ParameterizedAggregateOperation =
+  /** `probability` is the documented name; `p` is read as the same value. */
   | { op: "quantile"; probability: number }
+  | { op: "quantile"; p: number }
   | {
       op: "first" | "last";
       orderBy: string;
@@ -14907,8 +14909,10 @@ Related types: [`TemporalInputUnit`](#type-temporalinputunit) · [`ReferenceAxis
 
 ```typescript
 export type ReferenceStatistic =
-  | { readonly op: "mean" | "median" | "min" | "max"; readonly p?: never }
-  | { readonly op: "quantile"; readonly p: number };
+  | { readonly op: "mean" | "median" | "min" | "max"; readonly p?: never; readonly probability?: never }
+  /** `probability` is the documented name; `p` is read as the same value. */
+  | { readonly op: "quantile"; readonly p: number; readonly probability?: never }
+  | { readonly op: "quantile"; readonly probability: number; readonly p?: never };
 ```
 
 </details>

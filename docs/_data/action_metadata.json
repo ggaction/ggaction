@@ -2205,6 +2205,14 @@
     "layer": "user-facing",
     "domain": "composition"
   },
+  "removeFacet": {
+    "operation": "remove",
+    "authoringRoles": [
+      "H3"
+    ],
+    "layer": "user-facing",
+    "domain": "composition"
+  },
   "editFacetHeaders": {
     "operation": "edit",
     "authoringRoles": [

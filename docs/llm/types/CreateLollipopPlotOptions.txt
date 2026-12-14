@@ -1,8 +1,2 @@
-export interface CreateLollipopPlotOptions extends EndpointPlotBaseOptions {
-  value: EndpointValueChannel;
-  color?: EndpointSeriesChannel;
-  baseline?: number;
-  point?: CreateScatterPlotOptions["point"];
-  stem?: RuleStyleOptions & { clip?: boolean };
-  labels?: false | EndpointLabelOptions;
-}
+export type CreateLollipopPlotOptions = WithRoleWords<CreateLollipopPlotOwnOptions & PlotSeriesRoleWords<"groupBy" | "split"> & { aggregate?: EndpointPlotSummary }, "category" | "value",
+  { x: EndpointPositionRole; y: EndpointPositionRole }>;

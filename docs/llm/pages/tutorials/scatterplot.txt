@@ -3,15 +3,15 @@
 ![Horsepower versus miles per gallon](../../../assets/images/cars-scatterplot.png)
 
 This tutorial uses the public npm package. The repository also contains a
-[runnable browser example](https://github.com/ggaction/ggaction/tree/f2cb783be3032051cb2d259862fdc3870525b6ca/examples/cars-scatterplot)
-and its [canonical program](https://github.com/ggaction/ggaction/blob/f2cb783be3032051cb2d259862fdc3870525b6ca/examples/cars-scatterplot/program.js).
+[runnable browser example](https://github.com/ggaction/ggaction/tree/78e9861aa146498869af2b4aa8c13bba54d404a5/examples/cars-scatterplot)
+and its [canonical program](https://github.com/ggaction/ggaction/blob/78e9861aa146498869af2b4aa8c13bba54d404a5/examples/cars-scatterplot/program.js).
 
 Start with the Vite project from [Getting Started](../../../getting-started/), then
 place the tutorial dataset in Vite's public directory:
 
 ```bash
 mkdir -p public
-curl --fail --location https://raw.githubusercontent.com/ggaction/ggaction/f2cb783be3032051cb2d259862fdc3870525b6ca/data/cars.json --output public/cars.json
+curl --fail --location https://raw.githubusercontent.com/ggaction/ggaction/78e9861aa146498869af2b4aa8c13bba54d404a5/data/cars.json --output public/cars.json
 ```
 
 ## Complete program
@@ -46,7 +46,8 @@ const program = chart()
       axes: {
         x: { title: { text: "Horsepower" } },
         y: { title: { text: "Miles per Gallon" } }
-      }
+      },
+      legend: false
     }
   });
 
@@ -66,6 +67,9 @@ render(program, context);
 and `createGuides` as wrapped children. Position encodings create the default
 `main` Cartesian coordinate before guides are requested. The guide children
 read that stored relationship; they do not create or repair coordinates.
+A colour field brings a colour legend whenever guides are drawn; this chart
+passes `legend: false` to keep the plain point picture. Leave it out to show
+the Origin legend.
 
 ## Reassign encodings
 
@@ -82,7 +86,7 @@ const reassigned = chart()
   .encodeX({ field: "Horsepower" })
   .encodeY({ field: "Miles_per_Gallon" })
   .encodeColor({ field: "Origin" })
-  .createGuides({ axes: { x: {}, y: {} } })
+  .createGuides({ axes: { x: {}, y: {} }, legend: false })
   .encodeX({ field: "Displacement" })
   .encodeY({ field: "Acceleration" })
   .encodeColor({ field: "Cylinders" })
@@ -164,7 +168,7 @@ program
 ## Run and continue
 
 - Serve the repository root and open `examples/cars-scatterplot/`.
-- View the [complete browser source](https://github.com/ggaction/ggaction/blob/f2cb783be3032051cb2d259862fdc3870525b6ca/examples/cars-scatterplot/main.js).
+- View the [complete browser source](https://github.com/ggaction/ggaction/blob/78e9861aa146498869af2b4aa8c13bba54d404a5/examples/cars-scatterplot/main.js).
 - Continue with [Encodings](../../../api/encodings/),
  [Guides](../../../api/guides/), and the
  [Basic Chart contract](../../../api/basic-charts/#createscatterplot).

@@ -91,7 +91,7 @@ program
 Until the category is known, a measure without an explicit aggregate stores its
 field and scale without choosing an aggregate or creating rectangles. Completing
 the category applies the usual `mean` and `null` stack. Explicit aggregate, stack,
-and scale choices survive. Histogram y may also precede binned x; matching fields
+and scale choices survive. A histogram count may also precede its binned position; matching fields
 then resolve to `count` and `zero` stack. A saved bar width is incompatible with
 histogram bins. Invalid fields, values, and widths fail immediately.
 

@@ -1,0 +1,4 @@
+export type PlotSeriesRoleWords<Words extends "color" | "groupBy" | "split"> = {
+  [Word in Words]?: PlotSeriesRole;
+};
+/** HCL modes borrow a chromatic endpoint's hue across an exact RGB-neutral endpoint. */

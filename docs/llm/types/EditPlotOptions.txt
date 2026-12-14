@@ -3,8 +3,8 @@ export type EditPlotOptions = {
   orientation?: "vertical" | "horizontal";
   category?: unknown;
   value?: unknown;
-  aggregate?: string;
-  summary?: string | false;
+  aggregate?: AggregateOperation | false;
+  summary?: AggregateOperation | false;
   [option: string]: unknown;
 };
 /** `to` and any option of the new kind's create action, given in the same call. */

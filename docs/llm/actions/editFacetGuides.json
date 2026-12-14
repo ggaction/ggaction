@@ -29,16 +29,7 @@
     "H3"
   ],
   "wraps": [
-    "filterData",
-    "editXAxisLine",
-    "editXAxisTicks",
-    "editXAxisLabels",
-    "editXAxisTitle",
-    "editYAxisLine",
-    "editYAxisTicks",
-    "editYAxisLabels",
-    "editYAxisTitle",
-    "removeTitle"
+    "editFacetSource"
   ],
   "editableVia": [
     "editFacetGuides"

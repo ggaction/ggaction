@@ -1,1 +1,2 @@
 export type EndpointPlotSummary = false | "mean" | "median" | "sum" | "min" | "max";
+/** A dot or lollipop position in role words: the category, or the value (with its summary). */

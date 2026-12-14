@@ -1,2 +1,1 @@
-export type CreateRegressionPlotOptions = RegressionPlotBaseOptions &
-  RegressionPlotStatisticalOptions<RegressionOptions>;
+export type CreateRegressionPlotOptions = WithRoleWords<CreateRegressionPlotOwnOptions & PlotSeriesRoleWords<"split">, "y", { value: PlotMeasureRole }>;

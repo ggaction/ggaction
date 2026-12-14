@@ -1,8 +1,2 @@
-export interface CreateDumbbellPlotOptions extends EndpointPlotBaseOptions {
-  start: EndpointValueChannel;
-  end: EndpointValueChannel;
-  startPoint?: CreateScatterPlotOptions["point"];
-  endPoint?: CreateScatterPlotOptions["point"];
-  connector?: RuleStyleOptions & { clip?: boolean };
-  labels?: false | (EndpointLabelOptions & { endpoint?: "start" | "end" | "both" });
-}
+export type CreateDumbbellPlotOptions = WithRoleWords<CreateDumbbellPlotOwnOptions & { aggregate?: EndpointPlotSummary }, "category",
+  { x: EndpointCategoryChannel; y?: never } | { y: EndpointCategoryChannel; x?: never }>;

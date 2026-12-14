@@ -368,6 +368,7 @@ Use document search with `Ctrl+K`, or filter the alphabetical list by action nam
 | [`removeCoordinate`](../../../reference/actions/charts-data/#removecoordinate) | H2 | user-facing | core |
 | [`removeData`](../../../reference/actions/charts-data/#removedata) | H2 | user-facing | core |
 | [`removeEncoding`](../../../reference/actions/encodings/#removeencoding) | H2, H3 | user-facing | encodings |
+| [`removeFacet`](../../../reference/actions/charts-data/#removefacet) | H3 | user-facing | composition |
 | [`removeGrid`](../../../reference/actions/guides/#removegrid) | H3 | user-facing | grid |
 | [`removeJitter`](../../../reference/actions/marks/#removejitter) | H3 | user-facing | marks |
 | [`removeLabelLayout`](../../../reference/actions/marks/#removelabellayout) | H3 | user-facing | marks |

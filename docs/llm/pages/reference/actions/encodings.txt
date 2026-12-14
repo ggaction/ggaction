@@ -44,7 +44,7 @@ encodeX({ target?, conditions: [{ when, value }], otherwise })
 Create or compatibly replace an x encoding for the supported mark/type pairs in
 the matrix above. Rects accept a discrete x band or the primary x edge of a
 complete x/x2 range. Bars accept binned x, vertical categories, or a horizontal
-aggregate measure. Rules, Rects, and independent Text accept exactly one field or datum. Datum positions infer
+aggregate or count measure opposite a binned y. Rules, Rects, and independent Text accept exactly one field or datum. Datum positions infer
 finite numbers as quantitative and other supported scalars as nominal; field
 rules require an explicit field type. All-constant independent Text materializes
 once; any field-bound x, y, or text encoding selects row grain.
@@ -86,7 +86,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 The following call patterns are abbreviated examples; the declaration above owns the complete option set.
 
 ```javascript
-encodeY({ field?, target?, fieldType?, aggregate?, stack?, coordinate?, scale? })
+encodeY({ field?, target?, fieldType?, aggregate?, stack?, coordinate?, bin?, scale? })
 encodeY({ datum, target?, fieldType?, coordinate?, scale? }) // rule, rect, area, independent text
 encodeY({ target?, conditions: [{ when, value }], otherwise })
 ```
@@ -94,10 +94,11 @@ encodeY({ target?, conditions: [{ when, value }], otherwise })
 Create or compatibly replace a y encoding. With bar marks, a quantitative y
 measure plus ordinal/temporal x produces vertical bars; ordinal/temporal y plus
 a quantitative aggregate x produces horizontal bars. Orientation is inferred
-from the complete pair and is not stored separately. Bar stack accepts
+from the complete pair and is not stored separately. A binned quantitative y
+plus a count or aggregate x produces a horizontal histogram. Bar stack accepts
 `"zero"`, `"normalize"`, or `null`.
 Aggregate values may be scalar names or parameterized quantile
-and ordered first/last objects. A complete histogram x/y pair materializes concrete rects.
+and ordered first/last objects. A complete histogram pair, binned on either position, materializes concrete rects.
 Rects accept a discrete y band or the primary y edge of a complete y/y2 range.
 Rules, Rects, and independent Text use the same datum inference as x. Attached
 source-owned Text continues to reject direct position replacement.
@@ -1325,13 +1326,14 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `field` | Required | `string` |
+| `field` | Optional / branch-dependent | `string \| undefined` |
 | `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 | `coordinate` | Optional / branch-dependent | `string \| undefined` |
 | `stack` | Optional / branch-dependent | `StackMode \| undefined` |
-| `xScale` | Optional / branch-dependent | `NonPointQuantitativePositionScaleOptions \| undefined` |
-| `yScale` | Optional / branch-dependent | `NonPointZeroSupportingPositionScaleOptions \| undefined` |
 | `weight` | Optional / branch-dependent | `StatisticalWeight \| undefined` |
+| `orientation` | Optional / branch-dependent | `"horizontal" \| "vertical" \| undefined` |
+| `xScale` | Optional / branch-dependent | `NonPointQuantitativePositionScaleOptions \| NonPointZeroSupportingPositionScaleOptions \| undefined` |
+| `yScale` | Optional / branch-dependent | `NonPointQuantitativePositionScaleOptions \| NonPointZeroSupportingPositionScaleOptions \| undefined` |
 | `maxBins` | Optional / branch-dependent | `number \| undefined` |
 | `binStep` | Optional / branch-dependent | `number \| undefined` |
 | `binBoundaries` | Optional / branch-dependent | `readonly [number, number, ...number[]] \| undefined` |
@@ -1340,13 +1342,14 @@ The following call patterns are abbreviated examples; the declaration above owns
 
 ```javascript
 encodeHistogram({
-  field, target?, coordinate?, maxBins?, binStep?, binBoundaries?,
+  field, target?, coordinate?, orientation?, maxBins?, binStep?, binBoundaries?,
   stack?, xScale?, yScale?
 })
 ```
 
-Compose binned bar `encodeX` and count `encodeY` as one atomic
-histogram action. Choose at most one of `maxBins`, `binStep`, and
+Compose a binned bar position and its count as one atomic histogram action:
+`encodeX` then `encodeY` by default, `encodeY` then `encodeX` for
+`orientation: "horizontal"`. Choose at most one of `maxBins`, `binStep`, and
 `binBoundaries`. `maxBins` defaults to `10`; `stack` defaults to `"zero"`.
 Use `stack: "normalize"` for a unit-height partition.
 [Encodings](../../../../api/encodings/)

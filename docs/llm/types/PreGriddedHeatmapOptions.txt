@@ -2,5 +2,6 @@ export interface PreGriddedHeatmapOptions extends HeatmapBaseOptions {
   x: HeatmapCategoryPositionChannel;
   y: HeatmapCategoryPositionChannel;
   bin?: never;
-  color?: RectColorChannel;
+  /** A colour stated with `aggregate` is drawn from its rows summarized per cell first. */
+  color?: RectColorChannel | { field: string; fieldType?: "quantitative"; aggregate: AggregateOperation };
 }

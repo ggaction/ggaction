@@ -4,7 +4,7 @@
   "layer": "user-facing",
   "domain": "statistics",
   "summary": "Creates a Box plot owner that defers geometry and guides until compatible x/y roles are available.",
-  "signature": "createBoxPlot(options?: TargetedOptions<BoxPlotOptions>): ChartProgram;",
+  "signature": "createBoxPlot(options?: TargetedOptions<CreateBoxPlotOptions>): ChartProgram;",
   "intents": [
     "create box plot",
     "create",
@@ -99,7 +99,7 @@
     {
       "name": "target",
       "required": false,
-      "type": "string | ActionTargetList | ScopedActionTarget | undefined"
+      "type": "string | undefined"
     },
     {
       "name": "data",
@@ -160,6 +160,31 @@
       "name": "guides",
       "required": false,
       "type": "false | BoxPlotGuideOptions | undefined"
+    },
+    {
+      "name": "groupBy",
+      "required": false,
+      "type": "PlotSeriesRole | undefined"
+    },
+    {
+      "name": "split",
+      "required": false,
+      "type": "PlotSeriesRole | undefined"
+    },
+    {
+      "name": "category",
+      "required": false,
+      "type": "PlotCategoryRole"
+    },
+    {
+      "name": "value",
+      "required": false,
+      "type": "PlotMeasureRole"
+    },
+    {
+      "name": "orientation",
+      "required": false,
+      "type": "PlotOrientationRole | undefined"
     }
   ],
   "callPatterns": [

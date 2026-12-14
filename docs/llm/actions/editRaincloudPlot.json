@@ -23,7 +23,8 @@
     "owns": [],
     "idOptions": [
       "target",
-      "data"
+      "data",
+      "coordinate"
     ]
   },
   "authoringRoles": [
@@ -52,6 +53,10 @@
     {
       "input": "data",
       "strategy": "explicit-current-unique-or-error"
+    },
+    {
+      "input": "coordinate",
+      "strategy": "explicit-current-unique-or-error"
     }
   ],
   "completionRequirements": {
@@ -75,6 +80,11 @@
     },
     {
       "name": "data",
+      "required": false,
+      "type": "string | undefined"
+    },
+    {
+      "name": "coordinate",
       "required": false,
       "type": "string | undefined"
     },
@@ -117,6 +127,11 @@
       "name": "color",
       "required": false,
       "type": "false | RaincloudColorChannel | undefined"
+    },
+    {
+      "name": "guides",
+      "required": false,
+      "type": "false | CartesianCategoricalPointGuideOptions | undefined"
     }
   ],
   "callPatterns": [

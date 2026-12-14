@@ -1,1 +1,1 @@
-export type EditTrailPlotOptions = { readonly target?: string } & TrailPatch<CreateTrailPlotOptions>;
+export type EditTrailPlotOptions = { readonly target?: string } & TrailPatch<CreateTrailPlotOwnOptions>;

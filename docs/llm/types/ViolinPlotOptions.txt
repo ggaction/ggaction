@@ -5,6 +5,11 @@ export interface ViolinPlotOptions {
   x: ViolinPlotPositionChannel;
   y: ViolinPlotPositionChannel;
   split?: ViolinPlotSplitOptions;
+  /**
+   * The category or the split field paints the violins; any other field is
+   * the plot's series: one violin per category and series value, side by
+   * side in the category band.
+   */
   color?: ViolinPlotColorOptions;
   density?: ViolinPlotDensityOptions;
   area?: ViolinPlotAreaOptions;

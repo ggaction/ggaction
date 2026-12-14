@@ -71,7 +71,7 @@ Direction options are:
 | `strokeDash` | Even-length non-negative dash array; default `[]` |
 
 When values and count are omitted, a grid reuses compatible existing axis
-ticks. Without an axis it uses histogram bin boundaries for a binned x scale,
+ticks. Without an axis it uses histogram bin boundaries for a binned x or y scale,
 or five nice ticks for another continuous scale. Explicit values and count
 always take precedence.
 

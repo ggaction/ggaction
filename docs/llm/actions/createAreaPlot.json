@@ -131,17 +131,47 @@
     {
       "name": "x",
       "required": true,
-      "type": "{ field: string; scale?: NonPointQuantitativePositionScaleOptions | undefined; } | AreaPlotIndependentChannel | ({ ...; } & ({ ...; } | { ...; }))"
+      "type": "{ field: string; aggregate?: AggregateOperation | undefined; scale?: NonPointQuantitativePositionScaleOptions | undefined; } | AreaPlotIndependentChannel | ({ ...; } & ({ ...; } | { ...; }))"
     },
     {
       "name": "y",
       "required": true,
-      "type": "{ field: string; scale?: NonPointQuantitativePositionScaleOptions | undefined; } | { field: string; scale?: NonPointZeroSupportingPositionScaleOptions | undefined; } | AreaPlotIndependentChannel | ({ ...; } & ({ ...; } | { ...; })) | ({ ...; } & ({ ...; } | { ...; }))"
+      "type": "{ field: string; aggregate?: AggregateOperation | undefined; scale?: NonPointQuantitativePositionScaleOptions | undefined; } | { ...; } | AreaPlotIndependentChannel | ({ ...; } & ({ ...; } | { ...; })) | ({ ...; } & ({ ...; } | { ...; }))"
     },
     {
       "name": "baseline",
       "required": false,
       "type": "number | undefined"
+    },
+    {
+      "name": "split",
+      "required": false,
+      "type": "PlotSeriesRole | undefined"
+    },
+    {
+      "name": "category",
+      "required": false,
+      "type": "PlotCategoryRole"
+    },
+    {
+      "name": "value",
+      "required": false,
+      "type": "PlotSummarizedMeasureRole<AggregateOperation>"
+    },
+    {
+      "name": "orientation",
+      "required": false,
+      "type": "PlotOrientationRole | undefined"
+    },
+    {
+      "name": "aggregate",
+      "required": false,
+      "type": "AggregateOperation | undefined"
+    },
+    {
+      "name": "summary",
+      "required": false,
+      "type": "AggregateOperation | undefined"
     },
     {
       "name": "target",

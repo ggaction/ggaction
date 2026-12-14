@@ -135,9 +135,39 @@
       "type": "string | ErrorBarIntervalChannel | ErrorBarPositionChannel"
     },
     {
+      "name": "split",
+      "required": false,
+      "type": "PlotSeriesRole | undefined"
+    },
+    {
       "name": "target",
       "required": false,
       "type": "ActionTargetList | ScopedActionTarget"
+    },
+    {
+      "name": "category",
+      "required": false,
+      "type": "PlotCategoryRole"
+    },
+    {
+      "name": "value",
+      "required": false,
+      "type": "PlotSummarizedMeasureRole<\"mean\" | \"median\">"
+    },
+    {
+      "name": "orientation",
+      "required": false,
+      "type": "PlotOrientationRole | undefined"
+    },
+    {
+      "name": "aggregate",
+      "required": false,
+      "type": "\"mean\" | \"median\" | undefined"
+    },
+    {
+      "name": "summary",
+      "required": false,
+      "type": "\"mean\" | \"median\" | undefined"
     }
   ],
   "callPatterns": [

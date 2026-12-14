@@ -1,0 +1,2 @@
+export type PlotSeriesRole = string | { field: string } | false;
+/** The series under the words of other kinds. */

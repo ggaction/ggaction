@@ -3,7 +3,7 @@
   "name": "editFacetSource",
   "layer": "user-facing",
   "domain": "composition",
-  "summary": "Reapply the current facet, grid, or repeat recipe to a revised complete unit program while preserving the partition dataset ID, ordered domains, layout, scale/guide policy, headers, and parent title.",
+  "summary": "Reapply the current facet, grid, or repeat recipe to a revised complete unit program while preserving the partition dataset ID, layout, scale/guide policy, headers, and parent title.",
   "signature": "editFacetSource(options: TargetedOptions<EditFacetSourceOptions>): ChartProgram;",
   "intents": [
     "edit facet source",
@@ -29,9 +29,21 @@
     "H3"
   ],
   "wraps": [
+    "editXAxisLine",
+    "editXAxisTicks",
+    "editXAxisLabels",
+    "editXAxisTitle",
+    "editYAxisLine",
+    "editYAxisTicks",
+    "editYAxisLabels",
+    "editYAxisTitle",
+    "editCanvas",
+    "facet",
+    "createTitle",
+    "editGraphics",
     "facetGrid",
     "removeTitle",
-    "createTitle"
+    "repeatCharts"
   ],
   "editableVia": [
     "editFacetSource"

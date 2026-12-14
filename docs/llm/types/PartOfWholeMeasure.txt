@@ -1,3 +1,4 @@
 export type PartOfWholeMeasure =
   | { value?: never | { aggregate: "count" }; aggregate?: "count" }
   | { value: string | { field: string; aggregate?: "sum" }; aggregate?: "sum" };
+/** `createPiePlot` options, in its own words or in the shared role words. */

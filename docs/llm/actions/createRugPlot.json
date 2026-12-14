@@ -115,6 +115,16 @@
       "type": "\"bottom\" | \"left\" | \"right\" | \"top\""
     },
     {
+      "name": "value",
+      "required": false,
+      "type": "RugMeasureChannel"
+    },
+    {
+      "name": "orientation",
+      "required": false,
+      "type": "PlotOrientationRole | undefined"
+    },
+    {
       "name": "target",
       "required": false,
       "type": "ActionTargetList | ScopedActionTarget"

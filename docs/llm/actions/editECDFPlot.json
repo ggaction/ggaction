@@ -32,6 +32,7 @@
     "H3"
   ],
   "wraps": [
+    "removeEncoding",
     "removeMark",
     "removeScale",
     "createECDFPlot"
@@ -99,6 +100,21 @@
       "type": "ECDFOutputFields | undefined"
     },
     {
+      "name": "line",
+      "required": false,
+      "type": "(StrokeStyleDetails & { clip?: boolean | undefined; strokeWidth?: number | undefined; stroke?: string | undefined; opacity?: number | undefined; }) | undefined"
+    },
+    {
+      "name": "labels",
+      "required": false,
+      "type": "false | EndpointLabelOptions | undefined"
+    },
+    {
+      "name": "guides",
+      "required": false,
+      "type": "false | CartesianPathGuideOptions | undefined"
+    },
+    {
       "name": "groupBy",
       "required": false,
       "type": "string | false | readonly [string, ...string[]] | undefined"
@@ -115,7 +131,7 @@
     }
   ],
   "callPatterns": [
-    "editECDFPlot({ target?, data?, coordinate?, field?, missing?, as?, groupBy?, weight? })"
+    "editECDFPlot({ target?, data?, coordinate?, field?, missing?, as?, line?, labels? })"
   ],
   "snippet": "program.editECDFPlot({ field: \"value\" })",
   "errors": [],

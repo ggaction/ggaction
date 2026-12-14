@@ -825,7 +825,7 @@ semantic base positions. [Text marks](../../../../api/marks/text/)
 | Action | Supported marks | Field types | Important modes |
 | --- | --- | --- | --- |
 | `encodeX` | point, line, area, bar, rect, rule, tick, text | point/line/area/bar/rect/rule/tick/text: quantitative, temporal, ordinal, nominal | field; rule, area, rect, and independent text also accept datum; bar accepts aggregate or bin |
-| `encodeY` | point, line, area, bar, rect, rule, tick, text | point/line/area/bar/rect/rule/tick/text: quantitative, temporal, ordinal, nominal | field; rule, area, rect, and independent text also accept datum; bar accepts aggregate or count |
+| `encodeY` | point, line, area, bar, rect, rule, tick, text | point/line/area/bar/rect/rule/tick/text: quantitative, temporal, ordinal, nominal | field; rule, area, rect, and independent text also accept datum; bar accepts aggregate, count or bin |
 | `encodeX2` / `encodeY2` | area, ranged bar, rect, rule | area/ranged bar/rect/rule: matching primary | secondary field; rule, area, and rect also accept datum |
 | `encodeTheta` | point, line, arc | point/line: quantitative, temporal, ordinal, nominal; arc: quantitative, ordinal, nominal | arc maps direct quantitative values, category counts, or category-weighted sums to proportional sectors |
 | `encodeR` | point, line, arc | point/line/arc: quantitative | radial position; arc combines it with a categorical theta band |
@@ -2587,6 +2587,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `labels` | Optional / branch-dependent | `false \| PyramidLabelPaint \| undefined` |
 | `color` | Optional / branch-dependent | `false \| PyramidColor \| undefined` |
 | `clip` | Optional / branch-dependent | `boolean \| undefined` |
+| `category` | Optional / branch-dependent | `PlotCategoryRole` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
 
 The following call patterns are abbreviated examples; the declaration above owns the complete option set.
@@ -2676,6 +2677,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `clip` | Optional / branch-dependent | `boolean \| undefined` |
 | `guides` | Optional / branch-dependent | `false \| ColorGuides \| undefined` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `category` | Optional / branch-dependent | `PlotCategoryRole` |
 
 The following call patterns are abbreviated examples; the declaration above owns the complete option set.
 
@@ -2764,6 +2766,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `clip` | Optional / branch-dependent | `boolean \| undefined` |
 | `guides` | Optional / branch-dependent | `false \| ColorGuides \| undefined` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `category` | Optional / branch-dependent | `(PlotCategoryRole \| undefined) & PlotCategoryRole` |
+| `y` | Optional / branch-dependent | `(PlotMeasureRole \| undefined) & PlotMeasureRole` |
 
 The following call patterns are abbreviated examples; the declaration above owns the complete option set.
 
@@ -2856,6 +2860,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `curve` | Optional / branch-dependent | `CurveInterpolation \| undefined` |
 | `tension` | Optional / branch-dependent | `number \| undefined` |
 | `guides` | Optional / branch-dependent | `false \| ColorGuides \| PolarPathGuideOptions \| undefined` |
+| `split` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
+| `value` | Optional / branch-dependent | `PlotMeasureRole` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
 
 The following call patterns are abbreviated examples; the declaration above owns the complete option set.

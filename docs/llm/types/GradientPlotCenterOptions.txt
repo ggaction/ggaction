@@ -3,3 +3,5 @@ export interface GradientPlotCenterOptions extends StrokeStyleDetails {
   stroke?: string;
   strokeWidth?: number;
 }
+
+/** `createGradientPlot` options, in its own words or in the shared role words. */

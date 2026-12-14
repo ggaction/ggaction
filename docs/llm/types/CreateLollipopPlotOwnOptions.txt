@@ -1,0 +1,9 @@
+export interface CreateLollipopPlotOwnOptions extends EndpointPlotBaseOptions {
+  value: EndpointValueChannel;
+  color?: EndpointSeriesChannel;
+  baseline?: number;
+  point?: CreateScatterPlotOptions["point"];
+  stem?: RuleStyleOptions & { clip?: boolean };
+  labels?: false | EndpointLabelOptions;
+}
+/** `createDumbbellPlot` options, in its own words or in the shared role words. */

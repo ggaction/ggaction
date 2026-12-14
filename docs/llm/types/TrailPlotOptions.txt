@@ -9,3 +9,4 @@ export interface TrailPlotOptions {
   readonly fillRule?: "nonzero" | "evenodd"; readonly body?: TrailBodyPaint;
   readonly color?: false | OHLCColor; readonly clip?: boolean; readonly blend?: BlendMode;
 }
+/** `createTrailPlot` options, in its own words or in the shared role words. */

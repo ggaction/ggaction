@@ -3,3 +3,4 @@ export type RugGuideOptions = Omit<CartesianGuideOptions, "axes" | "legend" | "g
   grid?: false | ContinuousCartesianGridOptions;
   legend?: false;
 };
+/** `createRugPlot` options, in its own words or in the shared role words. */

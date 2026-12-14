@@ -5,3 +5,5 @@ export interface ViolinPlotAreaOptions extends StrokeStyleDetails {
   strokeWidth?: number;
   curve?: CurveInterpolation;
 }
+
+/** `createViolinPlot` options, in its own words or in the shared role words. */

@@ -4,3 +4,5 @@ export interface BinnedHeatmapOptions extends HeatmapBaseOptions {
   bin: HeatmapBinOptions;
   color?: BinnedHeatmapColorOptions;
 }
+
+/** `createHeatmap` options, in its own words or in the shared role words. */

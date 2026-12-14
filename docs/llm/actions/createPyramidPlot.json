@@ -148,6 +148,11 @@
       "type": "boolean | undefined"
     },
     {
+      "name": "category",
+      "required": false,
+      "type": "PlotCategoryRole"
+    },
+    {
       "name": "target",
       "required": false,
       "type": "ActionTargetList | ScopedActionTarget"

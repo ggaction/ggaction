@@ -3,3 +3,4 @@ export type HorizonPlotGuideOptions = {
   grid?: false | { vertical?: boolean | ContinuousGridDirectionOptions; horizontal?: false };
   legend?: false;
 };
+/** `createHorizonPlot` options, in its own words or in the shared role words. */

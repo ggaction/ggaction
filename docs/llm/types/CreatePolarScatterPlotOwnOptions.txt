@@ -1,0 +1,13 @@
+export interface CreatePolarScatterPlotOwnOptions {
+  id?: string;
+  data?: string;
+  coordinate?: string;
+  theta: PolarThetaChannel;
+  radius: PolarRadiusChannel;
+  color?: BasicColorChannel;
+  size?: BasicSizeChannel;
+  shape?: BasicShapeChannel;
+  point?: Omit<NonNullable<CreateScatterPlotOptions["point"]>, "clip">;
+  guides?: false | PolarPointGuideOptions;
+}
+/** `createPolarLinePlot` options, in its own words or in the shared role words. */

@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
   "packageVersion": "0.0.29",
-  "contractId": "sha256:7c9f6cf6c2e36fd9874ce3649ae7f389dfe498a59232b166cfd58d07c7116056",
+  "contractId": "sha256:ec01c2ba6f32f3f599be1cbfd3f8270283406f869623eaa2af898ca9f9c9c063",
   "identityPolicy": "Match contractId and artifact hashes before mixing page, card, type, or MCP resource data. Task packets must come from the same installed card/resource set; packageVersion alone is insufficient.",
   "artifacts": [
     {
       "path": "actions.json",
-      "sha256": "35392384b8ec147a2bca8fbe80cfe452b5901ffe5efbdaf71e92b90e3dff7300",
-      "bytes": 1282241
+      "sha256": "1e530e0932c0c0beb1ce3c1578dea00edfa73e0e016476ecc205888e6007aa3f",
+      "bytes": 1301604
     },
     {
       "path": "mcp-resources.json",
@@ -31,28 +31,28 @@
     },
     {
       "path": "types/program.d.ts",
-      "sha256": "b0708c0caf18fdc7dd800f8c0643231b8223179175b99f49a028840d5638e06f",
-      "bytes": 339443
+      "sha256": "be77ba7a5f8d9ab58e54a9776ba1f88e458a6963106c24ad52bc45b005c29f2e",
+      "bytes": 354662
     }
   ],
   "catalogs": {
     "pages": {
       "count": 190,
       "path": "llm/pages.json",
-      "bytes": 47000,
-      "sha256": "0d7936138bdfd41279993f93fbc482af6789d6e7714bd7b91c7af27beb041190"
+      "bytes": 47002,
+      "sha256": "6a40295b7e6bf842783559a9a68f5e409e264df9a15a2a8bd2de8e33975134a4"
     },
     "actions": {
-      "count": 384,
+      "count": 385,
       "path": "llm/actions.json",
-      "bytes": 109382,
-      "sha256": "5af1b4946e2247d56e5daf393f3f8d7c11106179dc70a452f878a3fdabdaee0a"
+      "bytes": 109650,
+      "sha256": "20fb94e233275a4d03b0f8300be1a123924bd85b0e370ea97f4806003ae0fb19"
     },
     "types": {
-      "count": 1059,
+      "count": 1104,
       "path": "llm/types.json",
-      "bytes": 236438,
-      "sha256": "1fcea96eb2b241b34a48e5a2936630be172f6d15aaa591df43e8bdf73f8c48c2"
+      "bytes": 248513,
+      "sha256": "d4e5d9c9ed5f86ea65037858b2469edc1e784e75f13c9c0004a433e6323859eb"
     }
   },
   "paths": {

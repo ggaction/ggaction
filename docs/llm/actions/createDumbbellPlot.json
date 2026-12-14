@@ -148,6 +148,21 @@
       "type": "false | CartesianSeparateGuideOptions | undefined"
     },
     {
+      "name": "aggregate",
+      "required": false,
+      "type": "EndpointPlotSummary | undefined"
+    },
+    {
+      "name": "x",
+      "required": false,
+      "type": "EndpointCategoryChannel"
+    },
+    {
+      "name": "y",
+      "required": false,
+      "type": "EndpointCategoryChannel"
+    },
+    {
       "name": "target",
       "required": false,
       "type": "ActionTargetList | ScopedActionTarget"

@@ -37,7 +37,8 @@
   ],
   "supports": {
     "entryPoints": [
-      "default"
+      "default",
+      "basic"
     ]
   },
   "units": [

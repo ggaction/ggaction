@@ -1,0 +1,2 @@
+export type PlotSummarizedMeasureRole<Operation = AggregateOperation> = string | { field: string; aggregate?: Operation };
+/** `"vertical"`: the category runs along x and the value up y; `"horizontal"` turns it. */

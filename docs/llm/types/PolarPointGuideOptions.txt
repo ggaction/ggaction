@@ -1,3 +1,4 @@
 export type PolarPointGuideOptions = Omit<PolarChartGuideOptions, "legend"> & {
   legend?: false | PolarPointLegendOptions;
 };
+/** `createPolarScatterPlot` options, in its own words or in the shared role words. */

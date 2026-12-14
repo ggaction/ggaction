@@ -1,5 +1,10 @@
 export interface CanvasOptions {
+  /**
+   * Outer width of the whole figure. A facet, grid or repeat keeps its chart's width as the
+   * whole figure and shares it among the cells; a width asked of a composition is its whole figure.
+   */
   width?: number;
+  /** Outer height of the whole figure, with the same meaning as `width`. */
   height?: number;
   background?: string;
   margin?: number | Partial<Record<"top" | "right" | "bottom" | "left", number>>;

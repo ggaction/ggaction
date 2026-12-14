@@ -1,0 +1,5 @@
+type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
+/**
+ * A create action's options in its own words, or the same request with the
+ * options named in `Replaced` stated in the shared role words `Words`.
+ */

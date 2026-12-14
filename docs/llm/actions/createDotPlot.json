@@ -138,6 +138,31 @@
       "type": "false | CartesianSeparateGuideOptions | undefined"
     },
     {
+      "name": "aggregate",
+      "required": false,
+      "type": "EndpointPlotSummary | undefined"
+    },
+    {
+      "name": "groupBy",
+      "required": false,
+      "type": "PlotSeriesRole | undefined"
+    },
+    {
+      "name": "split",
+      "required": false,
+      "type": "PlotSeriesRole | undefined"
+    },
+    {
+      "name": "x",
+      "required": false,
+      "type": "EndpointPositionRole"
+    },
+    {
+      "name": "y",
+      "required": false,
+      "type": "EndpointPositionRole"
+    },
+    {
       "name": "target",
       "required": false,
       "type": "ActionTargetList | ScopedActionTarget"

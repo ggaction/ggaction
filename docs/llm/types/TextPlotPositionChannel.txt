@@ -5,3 +5,5 @@ type TextPlotPositionChannel =
       NonPointTemporalPositionScaleOptions,
       NonPointCategoricalPositionScaleOptions>)
   | WithoutEncodingTarget<Extract<DatumPositionEncodingOptions, { datum: unknown }>> & { coordinate?: never };
+
+/** `createTextPlot` options, in its own words or in the shared role words. */

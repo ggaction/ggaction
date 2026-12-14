@@ -13,7 +13,7 @@ place the tutorial dataset in Vite's public directory:
 
 ```bash
 mkdir -p public
-curl --fail --location https://raw.githubusercontent.com/ggaction/ggaction/f2cb783be3032051cb2d259862fdc3870525b6ca/data/cars.json --output public/cars.json
+curl --fail --location https://raw.githubusercontent.com/ggaction/ggaction/78e9861aa146498869af2b4aa8c13bba54d404a5/data/cars.json --output public/cars.json
 ```
 
 ## Complete program
@@ -81,7 +81,8 @@ separate from semantic radial position in `encodeR`.
 ## Add Polar guides
 
 Call `createGuides()` after both position encodings to infer theta/radius axes
-and grids:
+and grids. The Origin colour would also bring a colour legend; this example
+passes `legend: false` to keep the plain polar picture:
 
 > **Fragment.** Not a complete program: it continues the setup described in this section.
 
@@ -94,7 +95,7 @@ const guided = chart()
   .encodeR({ field: "Horsepower", scale: { zero: true } })
   .encodeColor({ field: "Origin" })
   .encodePointRadius({ value: 3 })
-  .createGuides();
+  .createGuides({ legend: false });
 ```
 
 The default radial axis points right at `90` degrees. Theta spokes and radial

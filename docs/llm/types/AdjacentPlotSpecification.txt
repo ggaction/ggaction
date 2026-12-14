@@ -13,9 +13,9 @@ export type AdjacentPlotSpecification = (
   | { action: "createStripPlot"; options?: AdjacentConstructorOptions<CreateStripPlotOptions> }
   | { action: "createBeeswarmPlot"; options?: AdjacentConstructorOptions<CreateBeeswarmPlotOptions> }
   | { action: "createRaincloudPlot"; options?: AdjacentConstructorOptions<CreateRaincloudPlotOptions> }
-  | { action: "createBoxPlot"; options?: AdjacentConstructorOptions<BoxPlotOptions> }
-  | { action: "createGradientPlot"; options?: AdjacentConstructorOptions<GradientPlotOptions> }
-  | { action: "createViolinPlot"; options?: AdjacentConstructorOptions<ViolinPlotOptions> }
+  | { action: "createBoxPlot"; options?: AdjacentConstructorOptions<CreateBoxPlotOptions> }
+  | { action: "createGradientPlot"; options?: AdjacentConstructorOptions<CreateGradientPlotOptions> }
+  | { action: "createViolinPlot"; options?: AdjacentConstructorOptions<CreateViolinPlotOptions> }
   | { action: "createDensityPlot"; options?: AdjacentConstructorOptions<CreateDensityPlotOptions> }
   | { action: "createHorizonPlot"; options?: AdjacentConstructorOptions<CreateHorizonPlotOptions> }
   | { action: "createHistogram"; options?: AdjacentConstructorOptions<CreateHistogramOptions> }

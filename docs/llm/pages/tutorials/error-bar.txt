@@ -7,15 +7,15 @@ acceleration by Origin. `createErrorBar()` infers the encoded point layer,
 derives one mean and two-sided 95% Student-t confidence interval per group,
 then creates concrete vertical rules and fixed-width caps. The source rows remain immutable.
 The repository contains a
-[runnable browser example](https://github.com/ggaction/ggaction/tree/f2cb783be3032051cb2d259862fdc3870525b6ca/examples/cars-error-bar)
-and its [complete program](https://github.com/ggaction/ggaction/blob/f2cb783be3032051cb2d259862fdc3870525b6ca/examples/cars-error-bar/program.js).
+[runnable browser example](https://github.com/ggaction/ggaction/tree/78e9861aa146498869af2b4aa8c13bba54d404a5/examples/cars-error-bar)
+and its [complete program](https://github.com/ggaction/ggaction/blob/78e9861aa146498869af2b4aa8c13bba54d404a5/examples/cars-error-bar/program.js).
 
 Start with the Vite project from [Getting Started](../../../getting-started/), then
 place the tutorial dataset in Vite's public directory:
 
 ```bash
 mkdir -p public
-curl --fail --location https://raw.githubusercontent.com/ggaction/ggaction/f2cb783be3032051cb2d259862fdc3870525b6ca/data/cars.json --output public/cars.json
+curl --fail --location https://raw.githubusercontent.com/ggaction/ggaction/78e9861aa146498869af2b4aa8c13bba54d404a5/data/cars.json --output public/cars.json
 ```
 
 ## Complete program
@@ -43,7 +43,7 @@ const program = chart()
   .encodeRadius({ value: 3 })
   .encodeOpacity({ value: 0.18 })
   .createErrorBar()
-  .createGuides()
+  .createGuides({ legend: false })
   .createTitle({
     text: "Acceleration by Origin",
     subtitle: "Observations and 95% mean confidence intervals"
@@ -65,6 +65,8 @@ The `margin` passed to `createCanvas` is optional: without it, the default layou
 
 The first dataset ID, error-bar ID, source, coordinate, grouping, statistic,
 and interval appearance are inferred from the encoded point layer.
+`createGuides({ legend: false })` leaves out the colour legend the Origin
+colour would bring, because the x axis already names each Origin.
 
 ## Add intervals to an existing layer
 

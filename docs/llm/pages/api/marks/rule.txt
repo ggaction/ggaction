@@ -158,7 +158,7 @@ const middle95 = source.createStatisticalReference({
 ```
 
 The first branch creates a dark (`#222222`), 2.5-pixel solid mean line. Set `statistic` to mean, median, min, max,
-or a quantile using the existing `{ op, p? }` vocabulary. Supply an exact `statistics` pair instead for a gray
+or a quantile, `{ op: "quantile", probability }`; `p` is read as the same probability, as in the example above. Supply an exact `statistics` pair instead for a gray
 (`#6b7280`) band with opacity `0.18`. Central 50% uses quantiles 0.25 and 0.75; central 95% uses 0.025 and 0.975.
 These describe the data distribution, not a confidence interval. Never supply both statistic keys.
 

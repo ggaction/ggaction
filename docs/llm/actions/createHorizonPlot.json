@@ -160,9 +160,19 @@
       "type": "false | HorizonPlotGuideOptions | undefined"
     },
     {
+      "name": "split",
+      "required": false,
+      "type": "PlotSeriesRole | undefined"
+    },
+    {
       "name": "target",
       "required": false,
       "type": "ActionTargetList | ScopedActionTarget"
+    },
+    {
+      "name": "value",
+      "required": false,
+      "type": "PlotMeasureRole"
     }
   ],
   "callPatterns": [

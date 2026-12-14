@@ -1,0 +1,6 @@
+export type CreateRosePlotOwnOptions = Omit<CreatePiePlotOwnOptions, "guides" | "arc" | "aggregate" | "value" | "radius"> & {
+  radiusScale?: MeasuredRadiusScaleOptions;
+  arc?: StrokeStyleDetails & { innerRadius?: ArcInnerRadius; padAngle?: 0; fill?: FillPaint; opacity?: number; stroke?: string; strokeWidth?: number };
+  guides?: false | MeasuredRadialGuideOptions;
+} & PartOfWholeMeasure;
+/** `createRadialBarPlot` options: the rose plot's, in its own words or in the shared role words. */

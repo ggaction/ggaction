@@ -830,7 +830,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
-    "sha256": "50f30f95c76b123ace34cead31a3f5fca8dab987ad17b5160a46a8f1a88dc0c5",
+    "sha256": "2d52f0d0cf6c7daa1ab57ff8141bab88ac79bc6fb6d7df7d0a7d4e2a5727c46d",
     "executable": false
   },
   {
@@ -844,12 +844,26 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
-    "sha256": "ad102548ee35aa1b7279e6b10d2f9f4f9256b25580402a4355b0137f17d17e5b",
+    "sha256": "50f30f95c76b123ace34cead31a3f5fca8dab987ad17b5160a46a8f1a88dc0c5",
     "executable": false
   },
   {
     "file": "api/box-plots.md",
     "block": 5,
+    "heading": "`createBoxPlot`",
+    "mode": "fragment",
+    "environment": "esm-context",
+    "receivers": [
+      "program"
+    ],
+    "resources": [],
+    "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
+    "sha256": "ad102548ee35aa1b7279e6b10d2f9f4f9256b25580402a4355b0137f17d17e5b",
+    "executable": false
+  },
+  {
+    "file": "api/box-plots.md",
+    "block": 6,
     "heading": "Editing a box plot",
     "mode": "fragment",
     "environment": "esm-context",
@@ -865,7 +879,7 @@
   },
   {
     "file": "api/box-plots.md",
-    "block": 6,
+    "block": 7,
     "heading": "Editing a box plot",
     "mode": "fragment",
     "environment": "esm-context",
@@ -881,7 +895,7 @@
   },
   {
     "file": "api/box-plots.md",
-    "block": 7,
+    "block": 8,
     "heading": "Precomputed summaries",
     "mode": "fragment",
     "environment": "esm-context",
@@ -1108,18 +1122,45 @@
   {
     "file": "api/composition/facets.md",
     "block": 1,
+    "heading": "The Canvas size is the whole figure",
+    "mode": "fragment",
+    "environment": "esm-context",
+    "receivers": [],
+    "resources": [],
+    "prerequisites": "Not a complete program: it continues the setup described in this section.",
+    "sha256": "42c957a6c62b67b7b68501ee636c6e7763d4b91adb5da006cde5f4562191ce66",
+    "executable": false
+  },
+  {
+    "file": "api/composition/facets.md",
+    "block": 2,
+    "heading": "Change the partition or return to one chart",
+    "mode": "fragment",
+    "environment": "esm-context",
+    "receivers": [
+      "faceted",
+      "unit"
+    ],
+    "resources": [],
+    "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `faceted`, `unit` from that setup.",
+    "sha256": "e6ad412ed39f7194f5b36ed44936d437d8427038a6985341979ed640845c15e3",
+    "executable": false
+  },
+  {
+    "file": "api/composition/facets.md",
+    "block": 3,
     "heading": "Use different horizontal and vertical gaps",
     "mode": "complete",
     "environment": "node-esm",
     "receivers": [],
     "resources": [],
     "prerequisites": "Import chart from ggaction. This complete program includes all four panel rows and retains the original dataset while creating the facet.",
-    "sha256": "96821fbbe0adf6cd046c5b9e7ad18cddadf13d555cc9924fc6a23ba1fe04d064",
+    "sha256": "9d3494ed1c0f69273a55593d0eb05d43d392ffd8c08fede90e205eae8d131d50",
     "executable": true
   },
   {
     "file": "api/composition/facets.md",
-    "block": 2,
+    "block": 4,
     "heading": "Declare a legend for the complete facet",
     "mode": "fragment",
     "environment": "esm-context",
@@ -1131,7 +1172,7 @@
   },
   {
     "file": "api/composition/facets.md",
-    "block": 3,
+    "block": 5,
     "heading": "Rotate panel headers",
     "mode": "fragment",
     "environment": "esm-context",
@@ -1145,7 +1186,7 @@
   },
   {
     "file": "api/composition/facets.md",
-    "block": 4,
+    "block": 6,
     "heading": "Repeat the current chart by a field",
     "mode": "fragment",
     "environment": "esm-context",
@@ -1157,7 +1198,7 @@
   },
   {
     "file": "api/composition/facets.md",
-    "block": 5,
+    "block": 7,
     "heading": "Repeat the current chart by a field",
     "mode": "fragment",
     "environment": "esm-context",
@@ -1169,7 +1210,7 @@
   },
   {
     "file": "api/composition/facets.md",
-    "block": 6,
+    "block": 8,
     "heading": "Repeat the current chart by a field",
     "mode": "fragment",
     "environment": "esm-context",
@@ -1184,7 +1225,7 @@
   },
   {
     "file": "api/composition/facets.md",
-    "block": 7,
+    "block": 9,
     "heading": "Repeat the current chart by a field",
     "mode": "fragment",
     "environment": "esm-context",
@@ -1198,7 +1239,7 @@
   },
   {
     "file": "api/composition/facets.md",
-    "block": 8,
+    "block": 10,
     "heading": "Repeat the current chart by a field",
     "mode": "fragment",
     "environment": "esm-context",
@@ -1210,7 +1251,7 @@
   },
   {
     "file": "api/composition/facets.md",
-    "block": 9,
+    "block": 11,
     "heading": "Repeat the current chart by a field",
     "mode": "fragment",
     "environment": "esm-context",
@@ -1222,7 +1263,7 @@
   },
   {
     "file": "api/composition/facets.md",
-    "block": 10,
+    "block": 12,
     "heading": "Build a row and column facet grid",
     "mode": "fragment",
     "environment": "esm-context",
@@ -1236,7 +1277,7 @@
   },
   {
     "file": "api/composition/facets.md",
-    "block": 11,
+    "block": 13,
     "heading": "Repeat a positional encoding across fields",
     "mode": "fragment",
     "environment": "esm-context",
@@ -1252,7 +1293,7 @@
   },
   {
     "file": "api/composition/facets.md",
-    "block": 12,
+    "block": 14,
     "heading": "Repeat a positional encoding across fields",
     "mode": "fragment",
     "environment": "esm-context",
@@ -1266,14 +1307,14 @@
   },
   {
     "file": "api/composition/facets.md",
-    "block": 13,
+    "block": 15,
     "heading": "Share the existing top margin",
     "mode": "fragment",
     "environment": "esm-context",
     "receivers": [],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section.",
-    "sha256": "09bd667565ddb9aeeeb9a92127aa58be5670d5b328ed805b8a3c65d00914a9d2",
+    "sha256": "3890f846a8c7619a0470737020b9f985b445240f037da155ee2a328354692d19",
     "executable": false
   },
   {
@@ -5505,6 +5546,18 @@
   {
     "file": "api/violin-plots.md",
     "block": 5,
+    "heading": "Violins side by side by a series",
+    "mode": "fragment",
+    "environment": "esm-context",
+    "receivers": [],
+    "resources": [],
+    "prerequisites": "Not a complete program: it continues the setup described in this section.",
+    "sha256": "0e29f8c294b34261064591d753260bd55a57a6982943be4671c97c5e5d811348",
+    "executable": false
+  },
+  {
+    "file": "api/violin-plots.md",
+    "block": 6,
     "heading": "Appearance and guides",
     "mode": "fragment",
     "environment": "esm-context",
@@ -5516,7 +5569,7 @@
   },
   {
     "file": "api/violin-plots.md",
-    "block": 6,
+    "block": 7,
     "heading": "Editing",
     "mode": "fragment",
     "environment": "esm-context",
@@ -5533,7 +5586,7 @@
   },
   {
     "file": "api/violin-plots.md",
-    "block": 7,
+    "block": 8,
     "heading": "Editing",
     "mode": "fragment",
     "environment": "esm-context",
@@ -6131,7 +6184,7 @@
     "receivers": [],
     "resources": [],
     "prerequisites": "Use the Getting Started browser module setup with a canvas whose id is chart.",
-    "sha256": "6a4e58790128b04e9aa9afd9c869a208a230677d758f5d271a21d87a1ae49070",
+    "sha256": "60cfe3e4033d89c26536d5140b92f8775a9df4b8d2838eee8f0e0cb9ac22a147",
     "executable": true
   },
   {
@@ -6757,7 +6810,7 @@
     "receivers": [],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section.",
-    "sha256": "8e3847da674503fe0966963782489a3dae11a6c14feba4ca8da83232ddcd0f95",
+    "sha256": "124254f4ec74f74c9fea7791048b150c971f9c29ef2a84fc2a0997298a9f215b",
     "executable": false
   },
   {
@@ -6805,7 +6858,7 @@
     "receivers": [],
     "resources": [],
     "prerequisites": "Use the Getting Started browser module setup with a canvas whose id is chart.",
-    "sha256": "a4d7302488af7d62bed59cee9417db12b48240fd577c82c96ca83c9965ca75ba",
+    "sha256": "4278cf4922c8760781aea45bcc41558de46d4aae47241fdb743277c707f50114",
     "executable": true
   },
   {
@@ -6817,7 +6870,7 @@
     "receivers": [],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section.",
-    "sha256": "865fdee26d226056d44bdc63e3f8099f194a07e6d5d8aaf5af0fc118580e1a3f",
+    "sha256": "4abaab713284edde264b289c9b842fa8a8793946342ede90b2df17d1045d3f7e",
     "executable": false
   },
   {

@@ -135,6 +135,16 @@
       "type": "\"count\" | \"sum\" | undefined"
     },
     {
+      "name": "summary",
+      "required": false,
+      "type": "\"count\" | \"sum\" | undefined"
+    },
+    {
+      "name": "theta",
+      "required": false,
+      "type": "PlotSummarizedMeasureRole<\"sum\">"
+    },
+    {
       "name": "target",
       "required": false,
       "type": "ActionTargetList | ScopedActionTarget"

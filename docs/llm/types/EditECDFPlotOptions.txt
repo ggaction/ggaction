@@ -1,8 +1,8 @@
 export type EditECDFPlotOptions = { target?: string } & Partial<Pick<
-  CreateECDFPlotOptions,
-  "data" | "coordinate" | "field" | "missing" | "as"
+  CreateECDFPlotOwnOptions,
+  "data" | "coordinate" | "field" | "missing" | "as" | "line" | "labels" | "guides"
 >> & {
-  groupBy?: CreateECDFPlotOptions["groupBy"] | false;
+  groupBy?: CreateECDFPlotOwnOptions["groupBy"] | false;
   weight?: string | false;
-  color?: CreateECDFPlotOptions["color"] | false;
+  color?: CreateECDFPlotOwnOptions["color"] | false;
 };

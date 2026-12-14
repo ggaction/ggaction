@@ -1,0 +1,1 @@
+export type CreateBoxPlotOptions = WithRoleWords<BoxPlotOptions & PlotSeriesRoleWords<"groupBy" | "split">, "x" | "y", CategoryValueRoleWords>;

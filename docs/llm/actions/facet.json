@@ -30,6 +30,8 @@
     "H0"
   ],
   "wraps": [
+    "editCanvas",
+    "editFacetSource",
     "filterData",
     "editXAxisLine",
     "editXAxisTicks",
@@ -38,14 +40,16 @@
     "editYAxisLine",
     "editYAxisTicks",
     "editYAxisLabels",
-    "editYAxisTitle"
+    "editYAxisTitle",
+    "editGraphics"
   ],
   "editableVia": [
     "editFacetSource",
     "editFacetHeaders",
     "editFacetScales",
     "editFacetGuides",
-    "editCompositionLayout"
+    "editCompositionLayout",
+    "removeFacet"
   ],
   "supports": {
     "entryPoints": [

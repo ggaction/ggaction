@@ -3,3 +3,4 @@ export type AreaPlotIndependentChannel = string | ({ field: string } & (
   | { fieldType?: "quantitative"; scale?: NonPointQuantitativePositionScaleOptions }
   | { fieldType: "temporal"; temporalUnit?: TemporalInputUnit; scale?: NonPointTemporalPositionScaleOptions }
 ));
+/** A measure stated with `aggregate` is drawn from its rows summarized per position and series first. */

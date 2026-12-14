@@ -9,3 +9,4 @@ export type SwitchMarkOptions = {
    */
   [option: string]: unknown;
 };
+/** `createBarPlot` options, in its own words or in the shared role words. */

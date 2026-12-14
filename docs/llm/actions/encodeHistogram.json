@@ -3,7 +3,7 @@
   "name": "encodeHistogram",
   "layer": "user-facing",
   "domain": "encodings",
-  "summary": "Compose binned bar encodeX and count encodeY as one atomic histogram action.",
+  "summary": "Compose a binned bar position and its count as one atomic histogram action: encodeX then encodeY by default, encodeY then encodeX for orientation: \"horizontal\".",
   "signature": "encodeHistogram(options: TargetedOptions<HistogramEncodingOptions>): ChartProgram;",
   "intents": [
     "encode histogram",
@@ -81,8 +81,8 @@
   "options": [
     {
       "name": "field",
-      "required": true,
-      "type": "string"
+      "required": false,
+      "type": "string | undefined"
     },
     {
       "name": "target",
@@ -100,19 +100,24 @@
       "type": "StackMode | undefined"
     },
     {
+      "name": "weight",
+      "required": false,
+      "type": "StatisticalWeight | undefined"
+    },
+    {
+      "name": "orientation",
+      "required": false,
+      "type": "\"horizontal\" | \"vertical\" | undefined"
+    },
+    {
       "name": "xScale",
       "required": false,
-      "type": "NonPointQuantitativePositionScaleOptions | undefined"
+      "type": "NonPointQuantitativePositionScaleOptions | NonPointZeroSupportingPositionScaleOptions | undefined"
     },
     {
       "name": "yScale",
       "required": false,
-      "type": "NonPointZeroSupportingPositionScaleOptions | undefined"
-    },
-    {
-      "name": "weight",
-      "required": false,
-      "type": "StatisticalWeight | undefined"
+      "type": "NonPointQuantitativePositionScaleOptions | NonPointZeroSupportingPositionScaleOptions | undefined"
     },
     {
       "name": "maxBins",
@@ -131,7 +136,7 @@
     }
   ],
   "callPatterns": [
-    "encodeHistogram({ field, target?, coordinate?, xScale?, yScale?, stack?, weight?, maxBins? })"
+    "encodeHistogram({ target?, coordinate?, xScale?, yScale?, field?, stack?, weight?, orientation? })"
   ],
   "snippet": "program.encodeHistogram({ field: \"value\" })",
   "errors": [],

@@ -115,7 +115,7 @@ The tables below are generated from the same reviewed capability registry used b
 | Action | Supported marks | Field types | Important modes |
 | --- | --- | --- | --- |
 | `encodeX` | point, line, area, bar, rect, rule, tick, text | point/line/area/bar/rect/rule/tick/text: quantitative, temporal, ordinal, nominal | field; rule, area, rect, and independent text also accept datum; bar accepts aggregate or bin |
-| `encodeY` | point, line, area, bar, rect, rule, tick, text | point/line/area/bar/rect/rule/tick/text: quantitative, temporal, ordinal, nominal | field; rule, area, rect, and independent text also accept datum; bar accepts aggregate or count |
+| `encodeY` | point, line, area, bar, rect, rule, tick, text | point/line/area/bar/rect/rule/tick/text: quantitative, temporal, ordinal, nominal | field; rule, area, rect, and independent text also accept datum; bar accepts aggregate, count or bin |
 | `encodeX2` / `encodeY2` | area, ranged bar, rect, rule | area/ranged bar/rect/rule: matching primary | secondary field; rule, area, and rect also accept datum |
 | `encodeTheta` | point, line, arc | point/line: quantitative, temporal, ordinal, nominal; arc: quantitative, ordinal, nominal | arc maps direct quantitative values, category counts, or category-weighted sums to proportional sectors |
 | `encodeR` | point, line, arc | point/line/arc: quantitative | radial position; arc combines it with a categorical theta band |
@@ -264,8 +264,8 @@ grid rejects the whole request without changing the earlier program.
 `encodeDensity` derives immutable kernel-density rows and authors the value and
 density positions together. It infers a Gaussian kernel, automatic bandwidth
 and extent, 100 samples, and vertical density placement. `groupBy`, `kernel`,
-`normalization`, categorical placement, side, and two-value split remain
-available through its exact action contract.
+`normalization`, categorical placement, side, two-value split, and a per-series
+placement (`placement.series`) remain available through its exact action contract.
 `steps` is at most 10,000, the complete grouped output is at most 10,000 rows,
 and density work is limited to 10,000,000 source-row/sample units.
 
@@ -308,6 +308,8 @@ The closed channel list is `x`, `y`, `x2`, `y2`, `xOffset`, `yOffset`,
 secondary endpoint and offset. Grouped-bar color removal clears its generated
 offset, and matching legends, axes, or grids are removed only when they no
 longer have a valid consumer.
+Removing `color` from a mark coloured by a constant (`encodeColor({ value })`)
+draws it in its default colour again.
 
 The action rebuilds complete marks from an empty concrete baseline. An
 incomplete mark remains empty and can be completed later by the ordinary
@@ -323,6 +325,24 @@ still an error. `channel: "radius"` also removes a point's constant radius
 when no mark encodes a Polar radius. A `group` that an active series layout
 reads is not removed: the error has reason `series-layout` and tells you to
 call `layoutSeries({ target, mode: "overlay" })` first.
+
+A position that a drawn mark needs is never removed, in any coordinate system:
+without it the mark would draw nothing. Removing the y of a scatter plot, the
+theta of a pie, the radius of a polar scatter, the y2 of an area or the offset
+of grouped bars fails before changing state with reason `position-required`.
+The message and `use` name the call that replaces the position instead:
+`editPlot` for a plot, the channel's encoder for a mark built from encoders,
+`encodeHistogram`, `editDensity` or `editHorizon` for a derived position, and
+`layoutSeries({ target, mode: "stack" })` for an offset. To take the whole mark
+away, use `removeMark`. A mark that is not drawn yet, or one that still draws
+without the position (a rule keeps its x), loses it as before.
+
+Calling a field encoder again without `field` keeps the field it already
+encodes: `encodeColor({ palette: "set2" })` recolors the same field, and the
+same holds for `encodeStroke`, `encodeSize`, `encodeShape`, `encodeOpacity`,
+`encodeStrokeWidth`, `encodeStrokeDash`, `encodeAngle`, `encodeText` and
+`encodeGroup`. Calling `encodeDensity` or `encodeHorizon` again on a mark that
+already draws one revises it like `editDensity` or `editHorizon`.
 
 ## Shared inference and ordering
 

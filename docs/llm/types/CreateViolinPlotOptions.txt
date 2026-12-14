@@ -1,0 +1,1 @@
+export type CreateViolinPlotOptions = WithRoleWords<ViolinPlotOptions & PlotSeriesRoleWords<"groupBy">, "x" | "y", CategoryValueRoleWords>;

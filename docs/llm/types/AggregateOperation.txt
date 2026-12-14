@@ -1,4 +1,19 @@
 export type AggregateOperation =
   | ScalarAggregateOperation
   | ParameterizedAggregateOperation;
-/** HCL modes borrow a chromatic endpoint's hue across an exact RGB-neutral endpoint. */
+
+// ---------------------------------------------------------------------------
+// Role words: one vocabulary for the roles of every complete-plot action.
+//
+// Every `create*Plot` action (and `createHistogram`, `createHeatmap`) reads the
+// same words and shapes for the roles it has, beside the words of its own:
+// `category` (the discrete field the marks stand on), `value` (the measured
+// field: a name, `{ field }`, or `{ field, aggregate }` on a kind that takes a
+// summary), `aggregate` (also `summary`: the summary per category, beside the
+// value), `color` (also `groupBy`, `split`: the series), `x` and `y`, `theta`
+// and `radius`, `orientation` and `data`. A role a kind does not have is
+// refused with `reason: "no-such-role"`, its roles in `candidates` and, where
+// a sibling action has the role, that action in `use`. `editPlot` reads the
+// same words.
+
+/** The discrete field the marks stand on. A field of another type is read as its values. */

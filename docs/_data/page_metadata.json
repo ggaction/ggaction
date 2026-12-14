@@ -952,7 +952,7 @@
     "title": "Facets and Field Repetition",
     "source": "docs/api/composition/facets.md",
     "editSource": "docs/api/composition/facets.md",
-    "description": "A facet can set gap: { x: 32, y: 48 } to leave more space between rows than between columns. The existing number form applies the same gap in both directions.",
+    "description": "A facet, grid or field repetition draws one chart several times. The size of that chart's Canvas, stated or the default 640 × 400, is the size of the whole figure: the cells share…",
     "image": "/assets/images/facet-grid.png"
   },
   "/api/composition/editing/": {

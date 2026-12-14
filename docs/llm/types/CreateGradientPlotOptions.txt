@@ -1,0 +1,1 @@
+export type CreateGradientPlotOptions = WithRoleWords<GradientPlotOptions & PlotSeriesRoleWords<"groupBy" | "split">, "x" | "y", CategoryValueRoleWords>;

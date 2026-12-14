@@ -83,12 +83,12 @@
     {
       "name": "aggregate",
       "required": false,
-      "type": "string | undefined"
+      "type": "false | AggregateOperation | undefined"
     },
     {
       "name": "summary",
       "required": false,
-      "type": "string | false | undefined"
+      "type": "false | AggregateOperation | undefined"
     }
   ],
   "callPatterns": [

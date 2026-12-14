@@ -92,19 +92,24 @@
   },
   "options": [
     {
+      "name": "weight",
+      "required": false,
+      "type": "StatisticalWeight | undefined"
+    },
+    {
+      "name": "orientation",
+      "required": false,
+      "type": "\"horizontal\" | \"vertical\" | undefined"
+    },
+    {
       "name": "xScale",
       "required": false,
-      "type": "NonPointQuantitativePositionScaleOptions | undefined"
+      "type": "NonPointQuantitativePositionScaleOptions | NonPointZeroSupportingPositionScaleOptions | undefined"
     },
     {
       "name": "yScale",
       "required": false,
-      "type": "NonPointZeroSupportingPositionScaleOptions | undefined"
-    },
-    {
-      "name": "weight",
-      "required": false,
-      "type": "StatisticalWeight | undefined"
+      "type": "NonPointQuantitativePositionScaleOptions | NonPointZeroSupportingPositionScaleOptions | undefined"
     },
     {
       "name": "maxBins",
@@ -160,6 +165,31 @@
       "name": "guides",
       "required": false,
       "type": "false | (Omit<CartesianCategoricalGuideOptions, \"grid\"> & { grid?: false | ContinuousCartesianGridOptions | undefined; }) | undefined"
+    },
+    {
+      "name": "category",
+      "required": false,
+      "type": "PlotSeriesRole | undefined"
+    },
+    {
+      "name": "groupBy",
+      "required": false,
+      "type": "PlotSeriesRole | undefined"
+    },
+    {
+      "name": "split",
+      "required": false,
+      "type": "PlotSeriesRole | undefined"
+    },
+    {
+      "name": "value",
+      "required": false,
+      "type": "PlotMeasureRole"
+    },
+    {
+      "name": "x",
+      "required": false,
+      "type": "PlotMeasureRole"
     },
     {
       "name": "target",

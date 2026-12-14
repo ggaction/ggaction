@@ -1,0 +1,2 @@
+export type WithRoleWords<Own, Replaced extends PropertyKey, Words> = Own | (DistributiveOmit<Own, Replaced> & Words);
+/** A category and a value, standing vertical unless `orientation` turns them. */
