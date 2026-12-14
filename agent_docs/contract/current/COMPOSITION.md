@@ -928,6 +928,11 @@ two-source revision, atomic failure, Browser Canvas/SVG and codec replay.
   blocks, including already-promoted combined legends, without deleting incompatible explanations.
   The native shared scale supplies the color domain. Canonical child guides remain unchanged
   and reappear separately when sharing is disabled.
+- 공유 color 범례의 소유는 배치 순서가 아니라 scale 소유로 정한다. 공유 범례가 color block을 모으는 모든 view가 동등하게 소유하므로, 어느 view를 target으로 한 `editLegend`·`editLegendBlock`·`editLegendLayout`·`editLegendLabels`·`editLegendTitle`·`editLegendSymbols`·`editLegendBorder`·`removeLegend`도 같은 편집을 다른 구성원 view의 color block에 전파한다. 이웃이 먼저(left/top) 배치되어 대표 block이 바뀌어도 결과가 같다. 다른 family의 block(예: bar fill과 point series)이 그 편집을 받지 못하면 편집된 block의 presentation을 옮겨 받는다. color block과 무관한 편집은 전파하지 않는다.
+- 같은 color를 공유하는 새 이웃은 source의 whole-legend 배치(`position`·`align`·`offset`·`alongOffset`·`at`)를 whole-target 배치로, 나머지 presentation을 color block에 받는다. 따라서 `editLegend({at})` 다음의 `createAdjacentPlot({share:{color:true}})`가 통과하고 공유 범례는 plot union 기준 같은 `at`에 놓인다. block-local 배치가 있으면 그 block의 배치로 옮긴다.
+- `at`으로 놓은 legend group의 block들은 collect될 때 group 원점 대비 상대 위치를 유지해 겹치지 않는다. Collect된 block은 자기 view의 Canvas 여유를 요구하지 않으므로 어느 edge로도 옮길 수 있다.
+- Evidence: `test/unit/actions/composition/shared-legend-ownership.test.js`.
+- `share`에 view가 field로 encode하지 않은 channel을 주면 `invalid-option`, `optionPath: "share.<channel>"`로 거부한다. `plot.inherit`가 `{ color: boolean }`가 아니면 `invalid-option`, `optionPath: "plot.inherit"`로 거부한다.
 - Equal child Canvas backgrounds fill parent gaps/padding and title/legend lanes.
   Mixed backgrounds preserve the existing parent surface (initially white).
 - Serialization, nested child edits, and repeated guide creation preserve these rules.

@@ -1,3 +1,4 @@
+import { annotateError } from "../core/diagnostics.js";
 import { normalizeCompositionShares } from "../core/compositionScales.js";
 import { findSemanticScale } from "../selectors/scales.js";
 import { ownership } from "../selectors/markOwners.js";
@@ -50,7 +51,9 @@ function bindings(program, channel, path = []) {
     entries.set(scale.id, { path, program, scale, meaning,
       domain: mergeDomains(scale, displayedDomains(program, scale.id), channel) });
   }
-  if (!entries.size) throw new Error(`Shared ${channel} is not encoded in view "${path.join("/") || "root"}".`);
+  if (!entries.size) throw annotateError(new Error(`Shared ${channel} is not encoded in view "${path.join("/") || "root"}". ` +
+    `Share only channels every view encodes with a field, or encode ${channel} in that view first.`),
+  { code: "invalid-option", optionPath: `share.${channel}`, candidates: [channel] });
   return [...entries.values()];
 }
 

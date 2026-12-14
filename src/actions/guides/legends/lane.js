@@ -46,6 +46,13 @@ function alignLegendTextBoxes(program, ids) {
   return next;
 }
 
+// A block a composition collects is drawn by its parent, in the parent's
+// frame: the view's own Canvas does not have to hold it.
+function laneCanvas(program, canvas, kinds) {
+  const collected = program.context.compositionCollectedLegends;
+  return kinds.length > 0 && kinds.every(kind => collected?.includes(kind)) ? { ...canvas, deferCanvasFit: true } : canvas;
+}
+
 function applyHorizontalPlan(program, groups, plan) {
   let next = program;
   const byId = new Map(groups.map(group => [group.id, group]));
@@ -96,7 +103,7 @@ export const rematerializeSideLegendLane = /* @__PURE__ */ action(
       const plan = resolveSideLegendLane({
         side,
         plot,
-        canvas,
+        canvas: laneCanvas(this, canvas, entries.map(([kind]) => kind)),
         groups: groupBlocks(blocks, configs),
         allowOverflow: intrinsic
       });
@@ -183,7 +190,7 @@ export const rematerializeSideLegendLane = /* @__PURE__ */ action(
           bounds = unionLegendBounds(next, ids);
         }
       }
-      const { dy } = resolveSingleSideLegendPlacement({ side, plot, canvas, bounds });
+      const { dy } = resolveSingleSideLegendPlacement({ side, plot, canvas: laneCanvas(next, canvas, entries.map(([kind]) => kind)), bounds });
       for (const id of ids) next = translateGraphic(next, id, 0, dy);
     }
     for (const [owner, config] of Object.entries(next.markConfigs)) {
@@ -216,12 +223,13 @@ export const rematerializeHorizontalLegendLane = /* @__PURE__ */ action(
         ([, config]) => isHorizontalEdgeLegend({ ...config, position: edge })
       ).map(([kind, config]) => [kind, effectiveLegendOffsetConfig(next, kind, config)]);
       if (entries.length === 0) continue;
+      const edgeCanvas = laneCanvas(next, canvas, entries.map(([kind]) => kind));
       if (entries.length === 1) {
         const [kind, config] = entries[0];
         const ids = existingIds(next, kind);
         const bounds = unionConcreteGraphicBounds(next.graphicSpec, ids, next.materializationConfigs.textMetrics);
         const { dx, dy } = resolveSingleHorizontalLegendPlacement({
-          plot, canvas, config: { ...config, offset: resolveLegendAxisOffset(next, config, plot) }, bounds
+          plot, canvas: edgeCanvas, config: { ...config, offset: resolveLegendAxisOffset(next, config, plot) }, bounds
         });
         for (const id of ids) next = translateGraphic(next, id, dx, dy);
         continue;
@@ -230,7 +238,7 @@ export const rematerializeHorizontalLegendLane = /* @__PURE__ */ action(
         if (config.inferredOffset !== true || resolveLegendAxisOffset(next, config, plot) === config.offset) continue;
         const ids = existingIds(next, kind);
         const bounds = unionConcreteGraphicBounds(next.graphicSpec, ids, next.materializationConfigs.textMetrics);
-        const { dx, dy } = resolveSingleHorizontalLegendPlacement({ plot, canvas,
+        const { dx, dy } = resolveSingleHorizontalLegendPlacement({ plot, canvas: edgeCanvas,
           config: { ...config, offset: resolveLegendAxisOffset(next, config, plot) }, bounds });
         for (const id of ids) next = translateGraphic(next, id, dx, dy);
       }
@@ -242,7 +250,7 @@ export const rematerializeHorizontalLegendLane = /* @__PURE__ */ action(
           id: block.id, blocks: [block], border: index === 0 ? false : block.border,
           backgroundId: index === 0 ? undefined : block.backgroundId
         }))).map(child => ({ ...child, element: child.content }));
-        const plan = resolveHorizontalLegendGroup({ edge, plot, canvas, groups: children,
+        const plan = resolveHorizontalLegendGroup({ edge, plot, canvas: edgeCanvas, groups: children,
           allowOverflow: legendBlocksMayLeavePlot(next),
           align: config.align, offset: resolveLegendAxisOffset(next, config, plot), border: group.border,
           backgroundId: group.backgroundId });
@@ -255,7 +263,7 @@ export const rematerializeHorizontalLegendLane = /* @__PURE__ */ action(
       const plan = resolveHorizontalLegendLane({
         edge,
         plot,
-        canvas,
+        canvas: edgeCanvas,
         groups: horizontal,
         allowOverflow: legendBlocksMayLeavePlot(next)
       });
