@@ -251,6 +251,11 @@ This release makes a chart editable by appending one call: the call does not dep
 - **Mark labels on every point glyph.** `createMarkLabels()` anchors on a point drawn with a stated shape, size or stroke as on a default point; a plot whose points were restyled used to get no labels.
 - **Category order under a mark filter.** `orderCategories({ values })` and `orderCategories({ by })` on a plot filtered with `filterMarks` check and order against the rows the plot was made from, so an order that names a filtered-out category is accepted and comes back when the filter is removed.
 - **A removed grid stays removed.** `removeGrid()` holds through `switchMark`, `editPlot` and every other request that draws the plot again; `createGrid()` brings it back.
+- A decision whose field or part goes away is kept and comes back with it: a listed category order, a part's paint (error-bar caps, a gradient's centre, a regression band, a box plot's median through a round trip to a violin), an authored legend title and data bound to a part.
+- `editBoxPlot`, `editViolinPlot`, `editGradientPlot`, `editRadarPlot`, `editEndpointPlot`, `editECDFPlot` and `editRaincloudPlot` are `editPlot` under the kind's name: they accept their create action's options, keep what `editPlot` keeps, and refuse a missing field or an option the kind does not take with a typed error before any change. `editViolinPlot({ split: false })` draws the violin unsplit.
+- `removeEncoding({ channel: "color" })`, `encodeColor` on a summarizing plot and `bindMarkData` on a plot draw the same chart as the matching `editPlot` request. Binding data to a part whose data the plot makes is refused as `chart-owned` with `use: "editPlot"`.
+- Position encoders infer the type again for a new field and keep a type the author stated. `encodeColor` with a field of another kind no longer refuses the old legend kind's own settings (item gap, row padding, gradient length); block overrides still refuse as `legend-not-kept`.
+- A constant paint, a constant opacity and a stroke width survive `switchMark` round trips; a `filterMarks` on a raincloud without a target filters the same parts as one with a target.
 
 ### Errors and inspection
 
