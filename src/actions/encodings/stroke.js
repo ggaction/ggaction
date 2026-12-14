@@ -1,5 +1,6 @@
 import { encodedProperty } from "./encodedProperty.js";
-import { encoderSourceError, restateEncodedField } from "./shared.js";
+import { restateEncodedField } from "./shared.js";
+import { valueOrField } from "../../core/diagnostics.js";
 import { APPEARANCE_MARK_TYPES } from "../../core/vocabulary.js";
 import { action } from "../../core/action.js";
 import {
@@ -115,7 +116,7 @@ export const encodeStroke = /* @__PURE__ */ action(
     const hasValue = Object.hasOwn(args, "value");
     const hasField = Object.hasOwn(args, "field");
     if (hasValue === hasField) {
-      throw encoderSourceError("encodeStroke requires exactly one of value or field.");
+      throw valueOrField("encodeStroke");
     }
     if (hasValue && (
       args.fieldType !== undefined ||

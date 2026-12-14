@@ -89,3 +89,22 @@ test('binned aggregates preserve native missing, signed and parameterized statis
   assert.throws(() => signed.layoutSeries({ mode: 'fill' }), /non-negative/);
   assert.equal(signed.semanticSpec.layers[0].layout.mode, 'overlay');
 });
+
+test('binned aggregate bars bin y as they bin x, and editPlot turns them both ways', () => {
+  // Fractions of each position's range: the canvas spans x 100..500 and y 400..100.
+  const fraction = values => values.map(value => Number(value.toFixed(9)));
+  const along = { x: b => fraction([(b.x - 100) / 400, b.width / 400]),
+    y: b => fraction([(400 - b.y - b.height) / 300, b.height / 300]) };
+  const horizontalOptions = layout => { const { x, y, ...rest } = options('mean', layout); return { ...rest, x: y, y: x }; };
+  const data = base();
+  for (const layout of ['overlay', 'stack', 'fill']) {
+    const vertical = data.createBarPlot(options('mean', layout));
+    const horizontal = data.createBarPlot(horizontalOptions(layout));
+    assert.deepEqual(horizontal.semanticSpec.layers[0].encoding.y.bin, { boundaries: [0, 5, 10] });
+    assert.deepEqual(bars(horizontal).map(b => [along.y(b), along.x(b)]), bars(vertical).map(b => [along.x(b), along.y(b)]), layout);
+    const turned = vertical.editPlot({ orientation: 'horizontal' });
+    assert.deepEqual(turned.semanticSpec.layers, horizontal.semanticSpec.layers, layout);
+    assert.deepEqual(turned.graphicSpec, horizontal.graphicSpec, layout);
+    assert.deepEqual(turned.editPlot({ orientation: 'vertical' }).graphicSpec, vertical.graphicSpec, layout);
+  }
+});

@@ -41,3 +41,10 @@ export function hasSemanticScaleReferences(spec, id) {
     (key === "scale" && child === id) || (key === "scales" && Array.isArray(child) && child.includes(id)) || referenced(child));
   return referenced(spec.layers) || referenced(spec.guides);
 }
+
+// The position channel (x or y, or its second end) on which some mark reads a
+// scale; undefined when no mark places anything with it.
+export function positionChannelReadingScale(program, scaleId, channels = ["x", "y"]) {
+  return channels.find(channel => program.semanticSpec.layers.some(layer =>
+    [channel, `${channel}2`].some(name => layer.encoding?.[name]?.scale === scaleId)));
+}

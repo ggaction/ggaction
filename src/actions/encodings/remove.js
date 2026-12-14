@@ -19,7 +19,7 @@ import {
   getSourceDependentMarkSteps
 } from "../../materialization/marks/index.js";
 import { getMarkMaterializationPolicy } from "../../materialization/marks/policies.js";
-import { findLayer } from "../../selectors/layers.js";
+import { findLayer, selectImplicitLayer } from "../../selectors/layers.js";
 import { plotOwner } from "../../selectors/markOwners.js";
 import {
   removeLegendKinds,
@@ -65,11 +65,9 @@ function resolveTarget(program, requested, channel) {
     }
     return layer;
   }
-  const current = candidates.find(
-    layer => layer.id === program.context.currentMark
-  );
-  if (current !== undefined) return current;
-  if (candidates.length === 1) return candidates[0];
+  // Not the mark made last: the one mark that has it, with its own parts.
+  const only = selectImplicitLayer(program, candidates, null);
+  if (only !== undefined) return only;
   if (candidates.length === 0) {
     throw nothingThere(`removeEncoding requires an active ${channel} encoding.`);
   }

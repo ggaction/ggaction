@@ -1,5 +1,5 @@
 import { assertConstantsUnencoded } from "../../encodings/encodedProperty.js";
-import { nothingStated } from "../../../core/diagnostics.js";
+import { nothingStated, annotateError } from "../../../core/diagnostics.js";
 import { defaultMarkLabelContent, defaultMarkLabelOffset } from "../../../grammar/markLabels.js";
 import { normalizeScreenAnnotationAnchor } from "../../../grammar/screenAnnotation.js";
 import { isGeoLabelSource } from "../../../grammar/geo/mark.js";
@@ -377,7 +377,8 @@ const createMarkLabels = /* @__PURE__ */ action(
     const inherited = resolveTextInheritance(this, args) ??
       (Object.hasOwn(args, "data") ? undefined : resolveTextInheritance(this, args, { anyData: true }));
     if (inherited === undefined) {
-      throw new Error("createMarkLabels requires an eligible source mark; provide source explicitly.");
+      throw annotateError(new Error("createMarkLabels requires an eligible source mark; provide source explicitly."),
+        { code: "missing-resource", optionPath: "source" });
     }
     // With no content named, a plot's labels are read from the mark that
     // carries what the plot stands for: its owner, or the centre line of the

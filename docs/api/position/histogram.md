@@ -14,6 +14,8 @@ title: Histogram Positions
 | `encodeHistogram` | `encodeHistogram({ field: "value" })` | bar mark | Atomic binned x and count/stack y |
 | binned `encodeX` | `encodeX({ field: "value", bin: {} })` | bar mark | Bins and x scale |
 | count `encodeY` | `encodeY()` | binned bar x | Count y scale and concrete rects |
+| binned `encodeY` | `encodeY({ field: "value", bin: {} })` | bar mark | Bins and y scale (horizontal) |
+| count `encodeX` | `encodeX({ aggregate: "count" })` | binned bar y | Count x scale and concrete rects |
 
 Prefer the atomic action for ordinary chart authoring:
 
@@ -29,6 +31,14 @@ program.encodeHistogram({ field: "Displacement", maxBins: 10 });
 
 It calls the wrapped x and y actions below without duplicating their inference
 or validation.
+
+A bar is binned along one position. `encodeHistogram({ field, orientation: "horizontal" })`
+bins along y and counts along x; it calls `encodeY` before `encodeX`. Every option below
+applies to the binned position whichever channel it is, and the count position takes the
+other channel's options. The horizontal chart is the vertical one with x and y traded:
+the same bins, counts, stacks, weights, filters, facets, labels, and selections, with the
+bin boundaries on the y axis. `xScale` and `yScale` keep naming their channels. Grouped
+series share each bin in series order, from top to bottom as grouped horizontal bars do.
 
 Pass a statistical weight when rows represent repeated observations or have
 unequal reliability:
@@ -52,13 +62,13 @@ automatic x domain or become members. `kind: "reliability"` accepts any finite
 non-negative weight; `kind: "frequency"` requires safe integers.
 
 Calling `encodeHistogram` again on a mark that already draws a histogram changes
-only what the call states. The field may be left out, and the weight, the stack
-and the kind of bins stay as they were: `encodeHistogram({ maxBins: 6 })` rebins
+only what the call states. The field may be left out, and the orientation, the
+weight, the stack and the kind of bins stay as they were: `encodeHistogram({ maxBins: 6 })` rebins
 the same weighted field. Stating one of `maxBins`, `binStep` or `binBoundaries`
 replaces the other two, and `weight: undefined` removes the weight. A histogram
 plot records the same change, so a later `editPlot` draws the same bins.
 
-## Binned bar `encodeX(options)`
+## Binned bar `encodeX(options)` or `encodeY(options)`
 
 | Option | Type | Default |
 | --- | --- | --- |
@@ -69,7 +79,7 @@ plot records the same change, so a later `editPlot` draws the same bins.
 | `bin.maxBins` | positive integer | `10` |
 | `bin.step` | positive finite number | mutually exclusive |
 | `bin.boundaries` | 2–10,001 increasing finite numbers | mutually exclusive |
-| `scale.id` | scale ID | `"x"` |
+| `scale.id` | scale ID | the channel, `"x"` or `"y"` |
 | `scale.type` | `"linear"` | `"linear"` |
 | `scale.domain` | `"auto"` or two ascending finite numbers | `"auto"` |
 | `scale.range` | `"auto"` or two finite numbers | `"auto"` |
@@ -80,27 +90,27 @@ plot records the same change, so a later `editPlot` draws the same bins.
 Automatic nice bins use `1, 2, 3, 5 × 10ⁿ` steps and never exceed `maxBins`.
 Exact-step bins use zero as their grid anchor and expand an automatic domain
 to step multiples. Explicit boundaries support irregular interval widths and
-own the x-domain endpoints. All intervals are half-open except the final
+own the domain endpoints. All intervals are half-open except the final
 interval, which includes its upper endpoint.
 Every policy is limited to 10,000 generated bins.
-The rect collection remains empty until y is encoded.
+The rect collection remains empty until the other position is encoded.
 
-## Count/stack bar `encodeY(options?)`
+## Count/stack bar `encodeY(options?)` or `encodeX(options?)`
 
 | Option | Type | Default |
 | --- | --- | --- |
-| `field` | binned x field | inferred from x |
+| `field` | binned field | inferred from the binned position |
 | `target` | bar mark ID | current mark |
 | `aggregate` | `"count"` | `"count"` |
 | `stack` | `"zero"`, `"normalize"`, or `null` | `"zero"` |
-| `scale.id` | scale ID | `"y"` |
+| `scale.id` | scale ID | the channel, `"y"` or `"x"` |
 | `scale.type` | `"linear"` | `"linear"` |
 | `scale.domain` | `"auto"` or two finite numbers | `"auto"` |
 | `scale.range` | `"auto"` or two finite numbers | `"auto"` |
 | `scale.nice` | boolean | `true` |
 | `scale.zero` | boolean | `true` |
 
-The automatic y domain uses total bin counts for zero stack, individual series
+The automatic count domain uses total bin counts for zero stack, individual series
 counts for unstacked layouts, and `[0, 1]` for normalize. The action materializes
 one concrete rectangle per non-empty bin; a later color encoding can split each
 bin according to its layout.
@@ -108,7 +118,8 @@ bin according to its layout.
 ## Bins with a separate measure
 
 For a binned bar whose height is a measure rather than a count, supply a
-quantitative Y field and its aggregate. Each rectangle spans the complete bin
+quantitative Y field and its aggregate (or bin Y and aggregate X for horizontal bars,
+which `editPlot({ orientation })` turns either way). Each rectangle spans the complete bin
 interval; numeric bin centers do not become fixed-width bars. Empty bins leave
 empty intervals. Mean, median, sum, min, max and the other native aggregate
 operations use the same per-bin, per-series samples as the measure domain and
@@ -147,7 +158,9 @@ layouts retain its full width.
 
 ## Errors and limitations
 
-Count Y fields must match the binned x field; explicit non-count measures may differ. `maxBins`, `binStep`, and
+Count fields must match the binned field; explicit non-count measures may differ.
+A bar is binned along one position: binning both, or binning opposite a categorical
+position, is rejected. Lines are binned along x only. `maxBins`, `binStep`, and
 `binBoundaries` are mutually exclusive. Step-aligned explicit domains must
 contain the data and use zero-anchored step multiples. Explicit boundaries
 must contain the complete data extent; a separate domain must match their

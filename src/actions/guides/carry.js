@@ -1,5 +1,7 @@
 import { cartesianAxisOwners, axisTargetArgs } from "../../selectors/axes.js";
+import { positionChannelReadingScale } from "../../selectors/scales.js";
 import { LABEL_OPTIONS, LINE_OPTIONS, TICK_OPTIONS, TITLE_OPTIONS } from "./axes/edit.js";
+import { inferAxisTitleText } from "./axes/titles.js";
 import { GRID_EDIT_OPTIONS } from "./grids/resolve.js";
 
 // Guide appearance is authored against the scale a guide displays. When the
@@ -23,26 +25,39 @@ function same(left, right) {
 // A value is authored when the rebuilt guide lacks it and the owner's own
 // request did not produce it (`made`, the same guide of an unrevised rebuild).
 // Without `made` every difference from the rebuilt guide counts as authored.
-function authoredDelta(before, rebuilt, keys, made) {
+// With `decides`, `made` is the same kind of plot as the rebuilt one: where the
+// rebuilt guide differs from it, the request being applied set the value.
+function authoredDelta(before, rebuilt, keys, made, decides = false) {
   return Object.fromEntries(keys
     .filter(key => Object.hasOwn(before, key) && !same(before[key], rebuilt?.[key]) &&
-      (made === undefined || !same(before[key], made[key])))
+      (made === undefined || !same(before[key], made[key])) &&
+      (!decides || made === undefined || same(rebuilt?.[key], made[key])))
     .map(key => [key, before[key]]));
+}
+
+// Listed values follow the data unless stated: the request states its own when
+// the rebuilt guide lists values the unrevised one did not.
+function statesValues(rebuilt, made) {
+  const listed = config => config?.mode === "values" && config.inferredValues === false;
+  return listed(rebuilt) && !(listed(made) && same(rebuilt.values, made.values));
 }
 
 function withoutKeys(source, keys) {
   return Object.fromEntries(Object.entries(source).filter(([key]) => !keys.includes(key)));
 }
 
-// Which ticks to show is a decision about one variable: a count belongs to a
-// continuous axis, chosen values to the field they were chosen from.
-function sampleDelta(before, rebuilt, made, sameField = true) {
+// Which ticks to show is the author's decision until they make another: a
+// count belongs to a continuous axis, and chosen values stay stored when the
+// axis comes to show another variable. While they name nothing on it the axis
+// shows its own samples, and they return with the variable (AXES "Stored values").
+function sampleDelta(before, rebuilt, made, decides) {
+  if (decides && made !== undefined && statesValues(rebuilt, made)) return {};
   if (before.mode === "count") {
     if (rebuilt?.mode === "values" && rebuilt.inferredValues !== false) return {};
-    return authoredDelta(before, rebuilt, ["count", "rounding"], made);
+    return authoredDelta(before, rebuilt, ["count", "rounding"], made, decides);
   }
   if (before.mode === "values" && before.inferredValues === false) {
-    return sameField ? authoredDelta(before, rebuilt, ["values"], made) : {};
+    return authoredDelta(before, rebuilt, ["values"], made);
   }
   return {};
 }
@@ -55,7 +70,10 @@ export function captureGuideAppearance(program, scales, targets) {
       channel: owner.channel,
       scale: owner.scale,
       config: owner.config,
-      title: owner.config.title?.inferredText === false ? owner.semantic?.title : undefined
+      title: owner.config.title?.inferredText === false ? owner.semantic?.title : undefined,
+      // The words the axis would show for what it shows now: a title equal to
+      // them follows the variable like an inferred one.
+      inferred: owner.config.title === undefined ? undefined : inferredTitle(program, owner)
     }));
   const grids = Object.entries(program.guideConfigs.grid ?? {})
     .filter(([, config]) => scales.has(config?.scale))
@@ -70,7 +88,25 @@ export function captureGuideAppearance(program, scales, targets) {
   return { axes, grids, legends };
 }
 
-function axisEdit(captured, axis, made, sameField) {
+function inferredTitle(program, owner) {
+  try { return inferAxisTitleText(program, owner.channel, owner.scale); } catch { return undefined; }
+}
+
+// Whether the title words the author wrote stay: words equal to the inferred
+// ones (or to the ones the plot's own request writes) follow the variable; a
+// title the request being applied states is its own.
+function keptTitle(captured, axis, made, decides) {
+  if (captured.title === undefined || captured.title === captured.inferred) return undefined;
+  if (made !== undefined && captured.title === made.semantic?.title) return undefined;
+  if (decides && made !== undefined && axis.config.title?.inferredText === false &&
+    axis.semantic?.title !== made.semantic?.title &&
+    (made.config.title?.inferredText !== false || axis.semantic?.title !== axis.inferred)) return undefined;
+  return captured.title;
+}
+
+// `madeAxis` is the same axis of an unrevised rebuild (its config and words).
+function axisEdit(captured, axis, madeAxis, decides) {
+  const made = madeAxis?.config;
   const moved = axis.channel !== captured.channel;
   const keep = keys => moved ? keys.filter(key => !SIDE_KEYS.includes(key)) : keys;
   const before = captured.config;
@@ -82,20 +118,21 @@ function axisEdit(captured, axis, made, sameField) {
       (made === undefined || made[component] !== undefined)) args[component] = false;
   }
   if (before.line !== undefined && rebuilt.line !== undefined) {
-    const line = authoredDelta(before.line, rebuilt.line, LINE_OPTIONS, made?.line);
+    const line = authoredDelta(before.line, rebuilt.line, LINE_OPTIONS, made?.line, decides);
     if (Object.keys(line).length > 0) args.line = line;
     if (!moved && before.line.position !== rebuilt.line.position &&
-      (made?.line === undefined || before.line.position !== made.line.position)) args.position = before.line.position;
+      (made?.line === undefined || before.line.position !== made.line.position &&
+        (!decides || rebuilt.line.position === made.line.position))) args.position = before.line.position;
   }
   const styleKeys = options => keep(options.filter(key => !SAMPLE_KEYS.includes(key)));
   const ticks = before.ticks !== undefined && rebuilt.ticks !== undefined
-    ? authoredDelta(before.ticks, rebuilt.ticks, styleKeys(TICK_OPTIONS), made?.ticks) : undefined;
+    ? authoredDelta(before.ticks, rebuilt.ticks, styleKeys(TICK_OPTIONS), made?.ticks, decides) : undefined;
   const labels = before.labels !== undefined && rebuilt.labels !== undefined
-    ? authoredDelta(before.labels, rebuilt.labels, styleKeys(LABEL_OPTIONS), made?.labels) : undefined;
+    ? authoredDelta(before.labels, rebuilt.labels, styleKeys(LABEL_OPTIONS), made?.labels, decides) : undefined;
   if (ticks !== undefined && labels !== undefined) {
     // Ticks and labels share one sample decision.
     const group = {
-      ...sampleDelta(before.ticks, rebuilt.ticks, made?.ticks, sameField),
+      ...sampleDelta(before.ticks, rebuilt.ticks, made?.ticks, decides),
       ...(Object.keys(ticks).length > 0 ? { ticks } : {}),
       ...(Object.keys(labels).length > 0 ? { labels } : {})
     };
@@ -103,7 +140,7 @@ function axisEdit(captured, axis, made, sameField) {
   } else {
     for (const [component, style] of [["ticks", ticks], ["labels", labels]]) {
       if (style === undefined) continue;
-      const edit = { ...sampleDelta(before[component], rebuilt[component], made?.[component], sameField), ...style };
+      const edit = { ...sampleDelta(before[component], rebuilt[component], made?.[component], decides), ...style };
       if (Object.keys(edit).length > 0) args[component] = edit;
     }
   }
@@ -114,11 +151,12 @@ function axisEdit(captured, axis, made, sameField) {
       "text"
     ];
     const title = authoredDelta(before.title, rebuilt.title,
-      keep(TITLE_OPTIONS.filter(key => !inferred.includes(key))), made?.title);
+      keep(TITLE_OPTIONS.filter(key => !inferred.includes(key))), made?.title, decides);
     // Words the author wrote are the axis's title until they write others,
     // whichever editor changes what the axis shows; only a title the library
     // inferred follows the variable.
-    if (captured.title !== undefined) title.text = captured.title;
+    const text = keptTitle(captured, axis, madeAxis, decides);
+    if (text !== undefined && text !== axis.semantic?.title) title.text = text;
     if (Object.keys(title).length > 0) args.title = title;
   }
   return args;
@@ -131,7 +169,7 @@ function displayedScale(scales, id) {
   return scales === undefined ? { id, sameField: true } : scales.get(id);
 }
 
-function restoreAxis(program, captured, { baseline, scales } = {}) {
+function restoreAxis(program, captured, { baseline, scales, decides } = {}) {
   const shown = displayedScale(scales, captured.scale);
   if (shown === undefined) return program;
   const owners = cartesianAxisOwners(program).filter(owner => owner.config !== undefined);
@@ -146,40 +184,50 @@ function restoreAxis(program, captured, { baseline, scales } = {}) {
     const reference = baseline();
     if (reference === undefined || cartesianAxisOwners(reference)
       .some(owner => owner.config !== undefined && owner.scale === captured.scale)) return program;
-    const reads = candidate => program.semanticSpec.layers.filter(layer =>
-      [candidate, `${candidate}2`].some(name => layer.encoding?.[name]?.scale === shown.id)).length > 0;
-    const channel = ["x", "y"].find(reads);
+    const channel = positionChannelReadingScale(program, shown.id);
     if (channel === undefined || owners.some(owner => owner.id === channel)) return program;
     program = program[channel === "x" ? "createXAxis" : "createYAxis"]({ scale: shown.id });
     axis = cartesianAxisOwners(program).find(owner => owner.id === channel && owner.config !== undefined);
     if (axis === undefined) return program;
-    const args = axisEdit(captured, axis, undefined, shown.sameField);
+    const args = axisEdit(captured, { ...axis, inferred: inferredTitle(program, axis) }, undefined, false);
     return Object.keys(args).length === 0 ? program
       : program[channel === "x" ? "editXAxis" : "editYAxis"]({ ...args });
   }
-  let args = axisEdit(captured, axis, undefined, shown.sameField);
+  axis = { ...axis, inferred: inferredTitle(program, axis) };
+  let args = axisEdit(captured, axis, undefined, false);
   if (Object.keys(args).length === 0) return program;
   const reference = baseline?.();
   if (reference !== undefined) {
     const made = cartesianAxisOwners(reference).filter(owner => owner.config !== undefined && owner.scale === captured.scale);
     const same = made.find(owner => owner.id === captured.id && owner.channel === captured.channel) ??
       (made.length === 1 ? made[0] : undefined);
-    args = axisEdit(captured, axis, same?.config, shown.sameField);
+    args = axisEdit(captured, axis, same, decides);
     if (Object.keys(args).length === 0) return program;
   }
+  if (args.title?.text !== undefined) program = keepTitleNotice(program, axis, captured);
   return program[axis.channel === "x" ? "editXAxis" : "editYAxis"]({
     ...axisTargetArgs(axis.id, axis.channel),
     ...args
   });
 }
 
-function restoreGrid(program, captured, { baseline, scales } = {}) {
+// An authored title kept while the axis came to show another variable is a
+// decision the author may want to revisit: the inspection says so while the
+// title still stands over a variable it was not written for.
+function keepTitleNotice(program, axis, captured) {
+  if (captured.inferred === undefined || captured.inferred === axis.inferred) return program;
+  const earlier = program.materializationConfigs.keptAxisTitles?.[axis.id];
+  const writtenFor = earlier?.text === captured.title ? earlier.writtenFor : captured.inferred;
+  return program._withMaterializationConfig(["keptAxisTitles", axis.id],
+    { channel: axis.channel, text: captured.title, writtenFor });
+}
+
+function restoreGrid(program, captured, { baseline, scales, decides } = {}) {
   const shown = displayedScale(scales, captured.scale);
   if (shown === undefined) return program;
   const displaying = Object.entries(program.guideConfigs.grid ?? {})
     .filter(([, config]) => config?.scale === shown.id);
-  const inferred = captured.config.inferredValues === false && shown.sameField
-    ? ["visible"] : ["visible", "count", "values"];
+  const inferred = captured.config.inferredValues === false ? ["visible"] : ["visible", "count", "values"];
   const keys = GRID_EDIT_OPTIONS.filter(key => !inferred.includes(key));
   const made = () => {
     const reference = baseline?.();
@@ -189,9 +237,12 @@ function restoreGrid(program, captured, { baseline, scales } = {}) {
   if (displaying.length === 0) {
     if (made() === undefined) {
       // A grid the author added on a scale the rebuilt marks draw no grid for
-      // (the category axis of a lollipop) is drawn again where that scale now is.
+      // (the category axis of a lollipop) is drawn again where that scale now
+      // is: along the axis that shows it, or, on a plot drawn without axes,
+      // across the position its marks read it on.
       const axis = cartesianAxisOwners(program).find(owner => owner.scale === shown.id);
-      const direction = axis === undefined ? undefined : axis.channel === "x" ? "vertical" : "horizontal";
+      const channel = axis?.channel ?? positionChannelReadingScale(program, shown.id);
+      const direction = channel === undefined ? undefined : channel === "x" ? "vertical" : "horizontal";
       if (direction === undefined || program.guideConfigs.grid?.[direction] !== undefined) return program;
       const authored = Object.fromEntries(keys
         .filter(key => Object.hasOwn(captured.config, key))
@@ -212,7 +263,10 @@ function restoreGrid(program, captured, { baseline, scales } = {}) {
   const [direction, rebuilt] = displaying[0];
   let edit = authoredDelta(captured.config, rebuilt, keys);
   if (Object.keys(edit).length === 0) return program;
-  edit = authoredDelta(captured.config, rebuilt, keys, made());
+  const reference = made();
+  const listed = decides && reference !== undefined && statesValues(rebuilt, reference);
+  edit = authoredDelta(captured.config, rebuilt, keys.filter(key => key !== "values"), reference, decides);
+  if (!listed && keys.includes("values")) Object.assign(edit, authoredDelta(captured.config, rebuilt, ["values"], reference));
   return Object.keys(edit).length === 0 ? program : program.editGrid({ [direction]: edit });
 }
 
@@ -227,7 +281,7 @@ function legendNow(program, captured) {
   return reading.length === 1 ? reading[0] : [captured.kind, undefined];
 }
 
-function restoreLegend(program, captured, baseline) {
+function restoreLegend(program, captured, baseline, decides) {
   const [kind, rebuilt] = legendNow(program, captured);
   if (rebuilt === undefined || rebuilt.target !== captured.config.target) return program;
   // With the unrevised rebuild at hand, only what differs from its legend was
@@ -242,12 +296,17 @@ function restoreLegend(program, captured, baseline) {
     ...(captured.config.inferredOffset === false ? [] : ["offset", "inferredOffset"])
   ];
   const kept = withoutKeys(captured.config, inferred);
+  // Where the rebuilt legend differs from the unrevised one, the request set it.
+  const stated = key => decides && made !== undefined && !same(rebuilt[key], made[key]);
   const restored = { ...rebuilt, ...(made === undefined ? kept
-    : Object.fromEntries(Object.entries(kept).filter(([key, value]) => !same(value, made[key])))) };
+    : Object.fromEntries(Object.entries(kept).filter(([key, value]) => !same(value, made[key]) && !stated(key)))) };
+  const title = captured.title !== undefined && !(stated("title") && rebuilt.inferredTitle === false)
+    ? captured.title : undefined;
+  if (title === undefined) for (const key of ["title", "inferredTitle"]) restored[key] = rebuilt[key];
   if (same(restored, rebuilt)) return program;
   let next = program._withLegendConfig(kind, restored);
-  if (captured.title !== undefined) {
-    next = next.editSemantic({ property: `guide.legend.${kind}.title`, value: captured.title });
+  if (title !== undefined) {
+    next = next.editSemantic({ property: `guide.legend.${kind}.title`, value: title });
   }
   return next.rematerializeLegend();
 }
@@ -266,10 +325,12 @@ function recreateLegend(program, captured, baseline) {
   }
 }
 
-export function restoreGuideAppearance(program, captured, { baseline, scales } = {}) {
+export function restoreGuideAppearance(program, captured, { baseline, scales, decides = false } = {}) {
   let next = program;
-  for (const axis of captured.axes) next = restoreAxis(next, axis, { baseline, scales });
-  for (const grid of captured.grids) next = restoreGrid(next, grid, { baseline, scales });
-  for (const legend of captured.legends) next = restoreLegend(recreateLegend(next, legend, baseline), legend, baseline);
+  for (const axis of captured.axes) next = restoreAxis(next, axis, { baseline, scales, decides });
+  for (const grid of captured.grids) next = restoreGrid(next, grid, { baseline, scales, decides });
+  for (const legend of captured.legends) {
+    next = restoreLegend(recreateLegend(next, legend, baseline), legend, baseline, decides);
+  }
   return next;
 }

@@ -56,12 +56,22 @@ export function ownership(program) {
 }
 
 
-/** The action that changes mark `id`: its plot's editor when a plot action made it, else its mark type's. */
+/**
+ * The action that changes mark `id`, called with `target: id`: the plot's
+ * editor when a plot action made it, an annotation's editor, else its mark
+ * type's. A part a plot made for itself (its labels, a stem) is changed by
+ * its own mark editor: the plot's editor takes the plot's options. Only an
+ * action the program has is named.
+ */
 export function markEditAction(program, id) {
-  if (program.materializationConfigs.plots?.[plotOwner(program, id)] !== undefined) return "editPlot";
-  const type = program.semanticSpec.layers.find(layer => layer.id === id)?.mark?.type;
-  const name = typeof type === "string" ? `edit${type[0].toUpperCase()}${type.slice(1)}Mark` : undefined;
-  return typeof program[name] === "function" ? name : undefined;
+  const has = name => typeof program[name] === "function" ? name : undefined;
+  const layer = program.semanticSpec.layers.find(candidate => candidate.id === id);
+  if (layer?.annotationAnchor !== undefined && has("editAnnotation")) return "editAnnotation";
+  const root = plotOwner(program, id);
+  const part = root !== id && layer?.source !== undefined;
+  if (!part && program.materializationConfigs?.plots?.[root] !== undefined && has("editPlot")) return "editPlot";
+  const type = layer?.mark?.type;
+  return typeof type === "string" ? has(`edit${type[0].toUpperCase()}${type.slice(1)}Mark`) : undefined;
 }
 
 /** The mark that owns the plot `id` is part of: `id` itself when nothing owns it. */
@@ -103,3 +113,108 @@ export function plotLabelAnchor(program, id) {
     typeof layer.encoding?.[axis]?.field === "string" && !ends.has(layer.encoding[axis].field));
   return centres.length === 1 ? centres[0].id : root;
 }
+
+const datasetById = (program, id) => program.semanticSpec.datasets.find(dataset => dataset.id === id);
+
+/**
+ * The datasets a chart action derived for mark `id` alone: the ones its config
+ * names (a box summary, a regression fit, a statistical reference), its
+ * final-item filter and, for a recorded plot, every dataset its creator derived
+ * between its source and its marks (counted at creation, so a data revision
+ * cannot hide them). `leaves` are the complete-case chains and owned lists,
+ * released after the rest.
+ */
+export function markOwnedDatasets(program, id) {
+  const layer = program.semanticSpec.layers.find(candidate => candidate.id === id);
+  const config = program.markConfigs[id] ?? {};
+  const derived = [
+    config.errorBar?.data,
+    config.errorBand?.data,
+    config.regression?.dataId,
+    config.boxPlot?.summaryId,
+    config.boxPlot?.outlierDataId,
+    config.gradientPlot?.profileId,
+    config.violinPlot?.materialized === true ? layer?.data : undefined,
+    config.ecdfPlot?.data,
+    config.endpointPlot?.data,
+    program.materializationConfigs.plots?.[id]?.summaryId,
+    config.statisticalReference?.dataId
+  ].filter(candidate => candidate !== undefined);
+  const dataset = datasetById(program, layer?.data);
+  if (dataset?.transform?.[0]?.type === "markFilter") derived.push(dataset.id);
+  let remaining = program.materializationConfigs.plots?.[id]?.depth ?? 0;
+  const seen = new Set();
+  for (let current = dataset; current !== undefined && remaining > 0 && !seen.has(current.id);
+    current = datasetById(program, current.source)) {
+    seen.add(current.id);
+    if (current.transform?.[0]?.type === "markFilter") continue;
+    derived.push(current.id);
+    remaining -= 1;
+  }
+  const leaves = [
+    ...(config.alignedPositionData ?? []),
+    ...(config.raincloudPlot?.ownedData ?? config.endpointPlot?.ownedData ?? []),
+    ...[...(config.radarPlot?.ownedData ?? [])].reverse()
+  ];
+  return { derived, leaves };
+}
+
+/**
+ * Every dataset a chart action derived for its marks, with the plot that owns
+ * it. The author named none of them, so no data action edits or removes them
+ * and no later request reads one as "the current data": the owner's editor
+ * changes them.
+ */
+export function chartOwnedDatasets(program) {
+  const owners = new Map();
+  for (const layer of program.semanticSpec.layers) {
+    const { derived, leaves } = markOwnedDatasets(program, layer.id);
+    for (const id of [...derived, ...leaves]) if (!owners.has(id)) owners.set(id, plotOwner(program, layer.id));
+  }
+  return owners;
+}
+
+/** The dataset an author's data `id` stands for: itself, or the first one above it no chart action owns. */
+export function authoredDataset(program, id) {
+  const owned = chartOwnedDatasets(program);
+  const seen = new Set();
+  let current = id;
+  while (owned.has(current) && !seen.has(current)) {
+    seen.add(current);
+    current = datasetById(program, current)?.source;
+  }
+  return current;
+}
+
+/**
+ * What already holds the role a create action's default id names: the mark
+ * with that id, else the one mark of the same role (`sameRole`), with the
+ * action that changes it; `candidates` when several hold it.
+ */
+export function defaultIdHolder(program, defaultId, sameRole = []) {
+  const ids = sameRole.map(layer => layer.id);
+  const existing = program.semanticSpec.layers.some(layer => layer.id === defaultId) ? defaultId
+    : ids.length === 1 ? ids[0] : undefined;
+  return {
+    ...(existing === undefined ? {} : { existing, use: markEditAction(program, existing) }),
+    ...(existing === undefined && ids.length > 1 ? { candidates: ids } : {})
+  };
+}
+
+/**
+ * The call that changes the dataset `id` names: the editor of the plot that
+ * owns it, `editDerivedData` for a derived dataset, `reviseData` for a source
+ * (named by its first revision). Only an action the program has is named.
+ */
+export function datasetEditor(program, id) {
+  const owner = chartOwnedDatasets(program).get(id);
+  const dataset = datasetById(program, id);
+  const [use, call] = owner !== undefined
+    ? [markEditAction(program, owner), `({ target: "${owner}", ... })`]
+    : dataset === undefined ? []
+    : dataset.source !== undefined ? ["editDerivedData", `({ target: "${id}", definition })`]
+    : ["reviseData", `({ source: "${program.semanticSpec.datasets.find(candidate => dataset.logicalId !== undefined &&
+      candidate.source === undefined && candidate.logicalId === dataset.logicalId && candidate.revision === 0)?.id ?? id}", ... })`];
+  return use === undefined || typeof program[use] !== "function" ? {} : { use, call: `${use}${call}`, ...(owner === undefined ? {} : { target: owner }) };
+}
+

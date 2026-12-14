@@ -1,3 +1,4 @@
+import { fixedPlacementError } from "./placement.js";
 import { conditionalLegendLayer } from "../../../materialization/legendEncodings.js";
 import { legendResourcePolicy } from "../../../materialization/guides/resources.js";
 import { LEGEND_POSITIONS, LEGEND_BLOCK_LAYOUTS } from "../../../core/vocabulary.js";
@@ -84,7 +85,7 @@ export function prepareLegendGroup(program, args, target, { creation = false, co
     if (alongOffset !== undefined) placement = { ...placement, alongOffset };
     if (!["left", "center", "right"].includes(placement.align)) throw new Error("Unsupported legend group alignment.");
     if ((PLOT_LEGEND_POSITIONS.includes(placement.position) || ["left", "right"].includes(placement.position)) && placement.align !== "center") {
-      throw new Error("Side and in-plot legend groups require center alignment.");
+      throw fixedPlacementError("Side and in-plot legend groups require center alignment.", "align", placement.align);
     }
     validateNonNegativeFinite(placement.offset, "Legend group offset");
   }

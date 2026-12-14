@@ -46,7 +46,7 @@ export const encodeText = /* @__PURE__ */ action(
     const hasValue = Object.hasOwn(args, "value");
     const hasContent = Object.hasOwn(args, "content");
     if ([hasField, hasValue, hasContent].filter(Boolean).length !== 1) {
-      throw encoderSourceError("encodeText requires exactly one of field, value, or content.");
+      throw encoderSourceError("encodeText requires exactly one of field, value, or content.", ["field", "value", "content"]);
     }
     if (Object.hasOwn(args, "normalizeBy") && (!hasContent || args.content !== "share")) {
       throw new Error("Text normalizeBy is only supported with share content.");

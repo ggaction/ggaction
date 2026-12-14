@@ -1,4 +1,5 @@
 import { assertFacadeBindingFrame } from "../charts/frame.js";
+import { annotateError } from "../../core/diagnostics.js";
 import { closedAction } from "../../core/action.js";
 
 import { normalizeBoxSummary } from "../../grammar/boxPlot.js";
@@ -63,9 +64,9 @@ export const createBoxPlot = /* @__PURE__ */ closedAction(
     const outlier = resolveBoxOutlierAppearance(args.outlier);
     const guides = resolveBoxGuides(args.guides);
     if (x !== undefined && y !== undefined && resolveBoxOrientation(x, y) === undefined) {
-      throw new Error(
+      throw annotateError(new Error(
         "createBoxPlot requires one categorical axis and one quantitative axis."
-      );
+      ), { code: "invalid-value", candidates: ["x", "y"] });
     }
     const orientation = resolveBoxOrientation(x, y);
     const category = orientation === "vertical" ? x : y;

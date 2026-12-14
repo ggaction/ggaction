@@ -3024,7 +3024,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `confidence` | Optional / branch-dependent | `number \| undefined` |
 | `predict` | Optional / branch-dependent | `RegressionPredictOptions \| undefined` |
 | `placement` | Optional / branch-dependent | `"plot-last" \| "source" \| undefined` |
-| `groupBy` | Optional / branch-dependent | `string \| false \| undefined` |
+| `groupBy` | Optional / branch-dependent | `string \| boolean \| undefined` |
 | `line` | Optional / branch-dependent | `(StrokeStyleDetails & { strokeWidth?: number \| undefined; curve?: CurveInterpolation \| undefined; }) \| undefined` |
 | `sourceBinding` | Optional / branch-dependent | `"fixed" \| "follow" \| undefined` |
 | `missing` | Optional / branch-dependent | `"drop" \| "error" \| undefined` |
@@ -3039,7 +3039,7 @@ createRegressionPlot({ id?, data?, coordinate?, x, y, color?, size?, shape?, poi
 
 Create a scatter plot with fitted regression data, a line, and optional interval bands.
 `groupBy: false` is preserved as an explicit
-ungrouped model request.
+ungrouped model request, and `groupBy: true` reads the grouping from the points' series.
 
 ## `createLinePlot`
 

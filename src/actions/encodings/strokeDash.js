@@ -74,7 +74,7 @@ const encodeStrokeDash = /* @__PURE__ */ action(
     const hasField = Object.hasOwn(args, "field");
     const hasValue = Object.hasOwn(args, "value");
     if (hasField === hasValue) {
-      throw encoderSourceError("encodeStrokeDash requires exactly one of field or value.");
+      throw encoderSourceError("encodeStrokeDash requires exactly one of field or value.", ["field", "value"]);
     }
     if (hasValue && (args.fieldType !== undefined || args.scale !== undefined)) {
       throw new Error("Constant stroke dash does not accept fieldType or scale.");

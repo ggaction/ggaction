@@ -1,4 +1,5 @@
-import { annotateError, duplicateIdError } from "../../core/diagnostics.js";
+import { annotateError } from "../../core/diagnostics.js";
+import { datasetTaken } from "./taken.js";
 import { validateUserId } from "../../core/identifiers.js";
 import { allocateRowKeys, reviseSourceIdentity } from "../../core/itemIdentity.js";
 import { ownRecord, ownArray } from "../../core/ownData.js";
@@ -49,7 +50,7 @@ export function planDataUpdate(program, request) {
       candidate.inputs.some(ref => ref.kind === "parameter" && ref.id === target));
   } else {
     const id = validateUserId(request.id, "Data update dataset id");
-    if (findDataset(unit, id) !== undefined || hasDatasetOwner(unit, id)) throw duplicateIdError(`Dataset "${id}" already exists.`, id, "reviseData", `reviseData({ id: "${id}", ... })`);
+    if (findDataset(unit, id) !== undefined || hasDatasetOwner(unit, id)) throw datasetTaken(unit, id);
     resources = [requireStoredResource(unit, { kind: "data-source", id: target })];
   }
   const sources = resources.map(resource => {

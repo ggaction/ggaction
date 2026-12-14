@@ -5,6 +5,8 @@ import { freezeOwned } from "../../core/immutable.js";
 import { resolveHistogramBins } from "../../grammar/histogram.js";
 import { readQuantitativeField } from "../../grammar/scales/index.js";
 import { BAR_GRAINS, resolveBarGrain } from "../../grammar/bars/policy.js";
+import { binnedPositionChannel } from "../../grammar/binnedPosition.js";
+import { preserveHistogramBin } from "../data/filterGeometry.js";
 import { resolveFacetScaleDomains } from "../../grammar/facets/scales.js";
 import {
   applyLayerEmptyDataView,
@@ -22,7 +24,9 @@ import { requireLayer } from "../../selectors/layers.js";
 import { findSemanticScale } from "../../selectors/scales.js";
 import { findTransformPolicy } from "../../grammar/transforms.js";
 
-function sharedHistogramBoundaries(program) {
+// Facet cells share a histogram's bins when the facet shares the scale of the
+// position it is binned along, x or y.
+function sharedHistogramBoundaries(program, scales) {
   const boundaries = new Map();
   for (const layer of program.semanticSpec.layers) {
     if (
@@ -31,37 +35,21 @@ function sharedHistogramBoundaries(program) {
     ) {
       continue;
     }
-    const x = layer.encoding.x;
-    const scale = findSemanticScale(program, x.scale);
+    const channel = binnedPositionChannel(layer);
+    if ((scales[channel] ?? "shared") !== "shared") continue;
+    const binned = layer.encoding[channel];
+    const scale = findSemanticScale(program, binned.scale);
     const dataset = requireDataset(program, layer.data);
-    const values = readQuantitativeField(dataset.values, x.field);
+    const values = readQuantitativeField(dataset.values, binned.field);
     boundaries.set(layer.id, resolveHistogramBins({
       values,
-      bin: x.bin,
+      bin: binned.bin,
       domain: scale.domain,
       nice: scale.nice ?? true,
       zero: scale.zero ?? false
     }).boundaries);
   }
   return boundaries;
-}
-
-function applySharedHistogramBoundaries(program, layerId, boundaries) {
-  if (boundaries === undefined) return program;
-  const layer = requireLayer(program, layerId);
-  let next = program;
-  for (const property of ["maxBins", "step"]) {
-    if (Object.hasOwn(layer.encoding.x.bin, property)) {
-      next = next.editSemantic({
-        property: `layer[${layerId}].encoding.x.bin.${property}`,
-        remove: true
-      });
-    }
-  }
-  return next.editSemantic({
-    property: `layer[${layerId}].encoding.x.bin.boundaries`,
-    value: boundaries
-  });
 }
 
 function buildFacetCellCandidate(
@@ -127,11 +115,7 @@ function buildFacetCellCandidate(
       });
     }
     if (requireLayer(child, layer.id).hierarchyBinding === undefined) child = child.rebindLayerData({ id: layer.id, data });
-    child = applySharedHistogramBoundaries(
-      child,
-      layer.id,
-      histogramBoundaries.get(layer.id)
-    );
+    child = preserveHistogramBin(child, requireLayer(child, layer.id), histogramBoundaries.get(layer.id));
   }
   child = projectDataResources(child, datasets);
   for (const [id, markConfig] of Object.entries(base.markConfigs)) {
@@ -235,12 +219,14 @@ function applyResolvedDomains(
       marks: reusePlannedMarkScales(candidate, marks, Object.keys(resolution.scales)),
       guides
     }));
-  if (next.materializationConfigs.canvas?.responsive === undefined) return apply(next);
-  // Responsive passes must update ranges for the solved plot without replacing
+  const canvas = next.materializationConfigs.canvas;
+  if (canvas?.responsive === undefined && canvas?.plot === undefined) return apply(next);
+  // Responsive passes must update ranges for the solved plot, and exact-plot
+  // passes must move the plot as its margins grow or shrink, without replacing
   // the facet's already-resolved shared or independent domain with local data.
   const domains = Object.fromEntries(Object.keys(resolution.scales).map(id => [id, next.resolvedScales[id].domain]));
   return withFacetScaleDomains(next, domains, !materializeMarks,
-    scoped => withGuideLayoutTransaction(scoped, apply));
+    canvas.responsive === undefined ? apply : scoped => withGuideLayoutTransaction(scoped, apply));
 }
 
 function materializeFacetCell(
@@ -272,10 +258,7 @@ export function deriveFacetChildren(
     ? base.removeTitle()
     : base;
   scales ??= {};
-  const xPolicy = scales.x ?? "shared";
-  const bins = xPolicy === "shared"
-    ? sharedHistogramBoundaries(template)
-    : new Map();
+  const bins = sharedHistogramBoundaries(template, scales);
   const candidates = Object.fromEntries(definition.cells.map(cell => [
     cell.id,
     buildFacetCellCandidate(template, definition, cell, bins, scales)

@@ -110,9 +110,10 @@ export function normalizeMarkLabelContent(source, { content, normalizeBy }) {
 function itemValue(source, item) {
   if (source.mark.type === "bar") {
     if (resolveBarGrain(source) === BAR_GRAINS.histogram) {
-      const measure = source.encoding.y;
+      const { category: binned, measure: measured } = resolveBarChannels(source);
+      const measure = source.encoding[measured];
       if (measure.aggregate !== "count") return aggregateRows(item.members, measure.field, measure.aggregate);
-      const weight = source.encoding.x.weight;
+      const weight = source.encoding[binned].weight;
       if (weight === undefined || item.members.length === 0) return item.members.length;
       const weighted = readStatisticalWeights(item.members, weight, "Histogram label");
       return statisticalWeightTotal(
@@ -142,14 +143,16 @@ function categoryValue(source, item) {
     // Describe the semantic bin, independently of stacking/reversal and its
     // concrete pixel width. Suppress binary floating-point boundary artifacts.
     const boundary = value => String(Number(value.toPrecision(12)));
-    return `${boundary(item.channels.x)}–${boundary(item.channels.x2)}`;
+    const binned = resolveBarChannels(source).category;
+    return `${boundary(item.channels[binned])}–${boundary(item.channels[`${binned}2`])}`;
   }
   return item.channels[source.mark.type === "arc" ? "theta" : resolveBarChannels(source).category];
 }
 
 function categoryKey(source, item) {
+  const binned = resolveBarChannels(source)?.category;
   return JSON.stringify(resolveBarGrain(source) === BAR_GRAINS.histogram
-    ? [item.channels.x, item.channels.x2]
+    ? [item.channels[binned], item.channels[`${binned}2`]]
     : [categoryValue(source, item)]);
 }
 

@@ -1,4 +1,5 @@
 import { assertFacadeBindingFrame } from "../charts/frame.js";
+import { annotateError } from "../../core/diagnostics.js";
 import { inferPositionFieldType } from "../distributions/fieldTypes.js";
 import { resolveDensityCreation } from "../encodings/density.js";
 import { action } from "../../core/action.js";
@@ -6,6 +7,7 @@ import { validateOptionObject } from "../../core/validation.js";
 import { findDataset } from "../../selectors/datasets.js";
 import { findLayer } from "../../selectors/layers.js";
 import { STROKE_STYLE_PROPERTIES } from "../../grammar/strokeStyle.js";
+import { distributionSeriesField, placeSeriesPart } from "../distributions/series.js";
 import {
   applyFacadeGuides,
   normalizeAppearance,
@@ -53,11 +55,11 @@ export function resolveViolinRoles(dataset, xValue, yValue, operation) {
   if (xCategorical === yCategorical || (
     x.fieldType !== "quantitative" && y.fieldType !== "quantitative"
   )) {
-    throw new Error(roleError);
+    throw annotateError(new Error(roleError), { code: "invalid-value", candidates: ["x", "y"] });
   }
   const category = xCategorical ? x : y;
   const value = xCategorical ? y : x;
-  if (value.fieldType !== "quantitative") throw new Error(roleError);
+  if (value.fieldType !== "quantitative") throw annotateError(new Error(roleError), { code: "invalid-value", candidates: ["x", "y"] });
   return {
     x,
     y,
@@ -134,14 +136,9 @@ export const createViolinPlot = /* @__PURE__ */ action(
     const { x, y, category, value } = roles;
     const split = resolveViolinSplit(args.split, category, OPERATION);
     const color = normalizeEncoding(args.color, `${OPERATION} color`);
-    if (
-      color !== undefined &&
-      ![category.field, split?.field].includes(color.field)
-    ) {
-      throw new Error(
-        `${OPERATION} color must encode its category or split field.`
-      );
-    }
+    // A colour on any other field is the plot's series: one violin per
+    // category and series, side by side in the band.
+    const series = distributionSeriesField(color, [category.field, split?.field].filter(Boolean));
     const density = resolveViolinDensity(args.density);
     const { width: densityWidth, side: densitySide, ...densityOptions } = density;
     const area = normalizeAppearance(
@@ -168,6 +165,7 @@ export const createViolinPlot = /* @__PURE__ */ action(
         type: "category",
         ...(densitySide === undefined ? {} : { side: densitySide }),
         ...(densityWidth === undefined ? {} : { width: densityWidth }),
+        ...(series === undefined ? {} : { series: { field: series } }),
         ...(split === undefined ? {} : { split }),
         ...(category.scale === undefined ? {} : { scale: category.scale })
       }
@@ -186,7 +184,8 @@ export const createViolinPlot = /* @__PURE__ */ action(
     if (hasFillStroke) {
       next = next.configureAreaStrokeFromFill({ id, strokeWidth });
     }
-    next = next.encodeDensity(densityArgs);
+    next = placeSeriesPart(next.encodeDensity(densityArgs), id,
+      { ownerId: id, series, color, orientation: roles.orientation });
     if (color !== undefined) next = next.encodeColor(targetArgs(color, id));
     next = applyFacadeGuides(next, guides, id, args.guides ?? {});
     const transform = findDataset(next, findLayer(next, id).data).transform[0];
@@ -200,6 +199,7 @@ export const createViolinPlot = /* @__PURE__ */ action(
         categoryType: category.fieldType,
         value: value.field,
         split: transform.placement.split,
+        ...(series === undefined ? {} : { series }),
         density: {
           bandwidth: transform.bandwidth,
           extent: transform.extent,
@@ -210,11 +210,11 @@ export const createViolinPlot = /* @__PURE__ */ action(
           width: transform.placement.width,
           side: transform.placement.side
         },
-        colorRole: color === undefined
+        colorRole: color?.field === undefined
           ? undefined
           : color.field === category.field
             ? "category"
-            : color.field === split?.field ? "split" : undefined
+            : color.field === split?.field ? "split" : "series"
       }
     });
   }

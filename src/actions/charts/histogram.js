@@ -1,5 +1,5 @@
 import { assertFacadePositionFrame } from "./frame.js";
-import { histogramPositionOptions } from "../encodings/histogram.js";
+import { histogramBinChannel, histogramPositionOptions } from "../encodings/histogram.js";
 import { action } from "../../core/action.js";
 import { validateNonEmptyString } from "../../core/validation.js";
 import { RECT_STYLE_PROPERTIES } from "../../grammar/roundedRect.js";
@@ -15,14 +15,14 @@ import {
 } from "./shared.js";
 
 const OPTIONS = Object.freeze([
-  "id", "data", "coordinate", "field", "maxBins", "binStep",
+  "id", "data", "coordinate", "field", "orientation", "maxBins", "binStep",
   "binBoundaries", "stack", "xScale", "yScale", "weight", "color", "bar", "guides"
 ]);
 const BAR_OPTIONS = Object.freeze([
   "clip",   "fill", "opacity", "stroke", "strokeWidth", ...RECT_STYLE_PROPERTIES
 ]);
 const HISTOGRAM_OPTIONS = Object.freeze([
-  "maxBins", "binStep", "binBoundaries", "stack", "xScale", "yScale", "weight"
+  "orientation", "maxBins", "binStep", "binBoundaries", "stack", "xScale", "yScale", "weight"
 ]);
 
 export const createHistogram = /* @__PURE__ */ action(
@@ -47,9 +47,10 @@ export const createHistogram = /* @__PURE__ */ action(
         .map(key => [key, args[key]])
     );
 
+    histogramBinChannel(args.orientation, "createHistogram");
     const positions = histogramPositionOptions({ field, ...histogram });
     assertFacadePositionFrame(this, { id, data, mark: { type: "bar", ...bar }, coordinate: args.coordinate,
-      positions: [["x", positions.x], ["y", positions.y]], guides });
+      positions: positions.sequence, guides });
     let next = this
       .createBarMark({ id, data, ...bar })
       .encodeHistogram({

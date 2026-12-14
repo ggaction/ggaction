@@ -1,4 +1,5 @@
 import { registerActionResultPolicy } from "../../core/action.js";
+import { canonicalJSON } from "../../core/contentDigest.js";
 import { isPlainObject } from "../../core/immutable.js";
 import { POSITION_ENCODING_CHANNELS } from "../../core/vocabulary.js";
 import { findDataset } from "../../selectors/datasets.js";
@@ -208,6 +209,28 @@ function recordRevision(creators, { encoder = false } = {}) {
   };
 }
 
+// A plot's request can describe a part that has actions and a source of its
+// own: the regression of a regression plot is fitted to fields and data that
+// need not be the points'. A request to such an action is about the part, not
+// about the plot's positions. The part's domain reads it: `read(result,
+// { source, operation, args })` returns the plot it belongs to (`owner`) and
+// that plot's request as it now stands (`options`), or undefined. Whatever
+// else the part was told stays the part's own state.
+const partRevisions = new Map();
+export function registerPlotPartRevision(operation, read) {
+  if (typeof operation !== "string" || typeof read !== "function") {
+    throw new TypeError("A plot part revision requires an operation name and a function.");
+  }
+  if (partRevisions.has(operation)) return;
+  partRevisions.set(operation, (result, request) => {
+    if (request.source.actionStack.length !== 0) return result;
+    const revision = read(result, request);
+    const record = revision === undefined ? undefined : plotRecord(result, revision.owner);
+    if (record === undefined || canonicalJSON(record.options) === canonicalJSON(revision.options)) return result;
+    return withPlotRecord(result, revision.owner, { ...record, options: revision.options });
+  });
+}
+
 export function registerPlotRecords(ProgramClass) {
   const names = Object.getOwnPropertyNames(ProgramClass.prototype);
   for (const name of names) {
@@ -215,8 +238,11 @@ export function registerPlotRecords(ProgramClass) {
     registerActionResultPolicy(name, recordCreation);
     // editBoxPlot revises createBoxPlot; editDensity revises createDensityPlot.
     for (const editor of new Set([name.replace(/^create/, "edit"), name.replace(/^create/, "edit").replace(/Plot$/, "")])) {
-      if (names.includes(editor)) registerActionResultPolicy(editor, recordRevision([name]));
+      if (names.includes(editor) && !partRevisions.has(editor)) registerActionResultPolicy(editor, recordRevision([name]));
     }
+  }
+  for (const [operation, policy] of partRevisions) {
+    if (names.includes(operation)) registerActionResultPolicy(operation, policy);
   }
   for (const [editor, creators] of Object.entries(FAMILY_EDITORS)) {
     if (names.includes(editor)) {

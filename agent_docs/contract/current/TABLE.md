@@ -26,7 +26,9 @@
   indicator조차 안 들어가거나 rowHeight가 글꼴보다 작으면 첫 child 전에 오류다. full text는 accessible cell에 유지한다.
 - sortBy는 기존 SortKey 배열로 안정 정렬한다. rowLimit은 nonnegative safe integer이며 기본 전체 행이다.
   생략 행이 있으면 실제 `N of M rows shown` notice가 추가된다. rows/header/footer/notice 전체 높이가
-  viewport를 넘으면 명시 오류다. 원 source rows·순서는 바뀌지 않고 정렬/열 순서 변경에도 typed cell key를 유지한다.
+  viewport를 넘으면 `reason: "guide-space"`와 `plotShortfall`을 싣는 오류다. 기본 Canvas에서는 이 오류로 Canvas가 커지고
+  (CORE.md "Space refusals on a default Canvas"), `layout: "strict"`와 exact-inner `plot`에서만 거부한다. Exact plot의
+  거부는 `use: "editCanvas"`, `requiredPlot`과 `editCanvas({ plot: false })` 안내를 싣는다. 원 source rows·순서는 바뀌지 않고 정렬/열 순서 변경에도 typed cell key를 유지한다.
 - footer는 false 기본 또는 scalar aggregate명/`{op,missing?,empty?,format?}`다. missing 기본 drop, empty 기본 null.
   기존 summary owner가 rowLimit 이전 전체 source를 집계하며 input/used/excluded rows를 accessible channels로 공개한다.
   sparkline footer는 count만 허용한다. 한 열이라도 footer가 있으면 blank sibling을 포함한 footer row가 생긴다.

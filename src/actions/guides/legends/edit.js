@@ -1,4 +1,4 @@
-import { nothingStated } from "../../../core/diagnostics.js";
+import { annotateError, getErrorDetails, nothingStated } from "../../../core/diagnostics.js";
 import { isGuideSpaceError } from "../../../materialization/guides/adoptedLayout.js";
 import { resolveSizeLegendLayout } from "../../../materialization/guides/legendSamples.js";
 import { conditionalLegendLayer } from "../../../materialization/legendEncodings.js";
@@ -576,6 +576,40 @@ function editColorSize(program,previous,args) {
  return next.rematerializeLegend();
 }
 
+const LEGEND_LAYOUT_KEYS = Object.freeze(["position", "layout", "align", "direction", "columns", "offset",
+  "titlePosition", "itemGap", "rowPadding", "titlePadding"]);
+
+function isLayoutOnly(patch) {
+  const keys = Object.keys(patch).filter(key => key !== "target" && patch[key] !== undefined);
+  return keys.length > 0 && keys.every(key => LEGEND_LAYOUT_KEYS.includes(key));
+}
+
+// A layout request without channels lays out every legend block of the target.
+function editEveryBlockLayout(program, target, args, patch) {
+  let next = program;
+  const entries = Object.entries(next.guideConfigs.legend ?? {}).filter(([, config]) => config?.target === target);
+  for (const [kind] of entries) {
+    const previous = next.guideConfigs.legend[kind];
+    const { target: _target, ...familyPatch } = patch;
+    if (localLegendPosition(previous) !== undefined) {
+      for (const key of ["position", "align", "offset"]) delete familyPatch[key];
+    }
+    if (["gradient", "strokeGradient", "opacity"].includes(kind) && previous.representation !== "symbols") {
+      for (const key of kind === "opacity" ? ["layout", "columns", "direction"] : ["layout", "columns"]) {
+        if (Object.hasOwn(args, key)) throw new Error(`${kind} legend does not accept ${key}.`);
+        delete familyPatch[key];
+      }
+    }
+    if (["gradient", "strokeGradient"].includes(kind) && previous.representation !== "symbols") delete familyPatch.itemGap;
+    if (["series", "color", "stroke"].includes(kind)) next = editCategorical(next, kind, previous, undefined, familyPatch);
+    else if(kind==='colorSize')next=editColorSize(next,previous,familyPatch);
+    else if (["size", "strokeWidth"].includes(kind)) next = editSampledLegend(next, kind, previous, familyPatch, true);
+    else if (["interval", "strokeInterval"].includes(kind)) next = editInterval(next, previous, familyPatch, kind === "strokeInterval" ? "stroke" : "color");
+    else next = editContinuous(next, kind, previous, familyPatch);
+  }
+  return next.rematerializeLegend();
+}
+
 function editLegendContent(program, target, args, positionIntent = {position: args.position}) {
   validateLegendChannels(args.channels, "editLegend");
   const { channels, target: _target, combine: requestedCombine, ...patch } = args;
@@ -800,32 +834,8 @@ function editLegendImplementation(args = {}, skipGroup = false, positionIntent =
       const prepared = prepareLegendGroup(this, args, target, { corner: PLOT_LEGEND_POSITIONS.includes(args.position) });
       const { channels, ...patch } = prepared.options;
       if (channels !== undefined) return editLegendContent(prepared.program, target, prepared.options, positionIntent);
-      const layoutKeys = ["position", "layout", "align", "direction", "columns", "offset", "titlePosition", "itemGap", "rowPadding", "titlePadding"];
-      const layoutOnly = Object.keys(patch).every(key => key === "target" || layoutKeys.includes(key));
-      if (layoutOnly) {
-        let next = prepared.program;
-        const entries = Object.entries(next.guideConfigs.legend ?? {}).filter(([, config]) => config.target === target);
-        for (const [kind] of entries) {
-          const previous = next.guideConfigs.legend[kind];
-          const familyPatch = { ...patch };
-          if (localLegendPosition(previous) !== undefined) {
-            for (const key of ["position", "align", "offset"]) delete familyPatch[key];
-          }
-          if (["gradient", "strokeGradient", "opacity"].includes(kind) && previous.representation !== "symbols") {
-            for (const key of kind === "opacity" ? ["layout", "columns", "direction"] : ["layout", "columns"]) {
-              if (Object.hasOwn(args, key)) throw new Error(`${kind} legend does not accept ${key}.`);
-              delete familyPatch[key];
-            }
-          }
-          if (["gradient", "strokeGradient"].includes(kind) && previous.representation !== "symbols") delete familyPatch.itemGap;
-          if (["series", "color", "stroke"].includes(kind)) next = editCategorical(next, kind, previous, undefined, familyPatch);
-          else if(kind==='colorSize')next=editColorSize(next,previous,familyPatch);
-          else if (["size", "strokeWidth"].includes(kind)) next = editSampledLegend(next, kind, previous, familyPatch, true);
-          else if (["interval", "strokeInterval"].includes(kind)) next = editInterval(next, previous, familyPatch, kind === "strokeInterval" ? "stroke" : "color");
-          else next = editContinuous(next, kind, previous, familyPatch);
-        }
-        return next.rematerializeLegend();
-      }
+      const layoutOnly = Object.keys(patch).every(key => key === "target" || LEGEND_LAYOUT_KEYS.includes(key));
+      if (layoutOnly) return editEveryBlockLayout(prepared.program, target, args, patch);
       if (args.combine === undefined && Object.values(this.guideConfigs.legend ?? {}).some(config=>config.target===target&&["size-shape","color-size","color-size-shape"].includes(config.combine))) {
         if(args.values!==undefined&&legendBlockDescriptors(prepared.program,target).length>1)throw new Error('A target with multiple legend blocks requires a channel block selector for exact values.');
         let edited = prepared.program;
@@ -878,9 +888,13 @@ function editLegendImplementation(args = {}, skipGroup = false, positionIntent =
       kind => configs[kind]?.target === target
     );
     if (categoricalKinds.length > 1) {
-      throw new Error(
+      // Where the legend stands is one decision for all its blocks.
+      if (isLayoutOnly(args)) return editEveryBlockLayout(this, target, args, args);
+      const channels = [...new Set(legendBlockDescriptors(this, target).flatMap(block => block.channels))];
+      throw annotateError(new Error(
         "editLegend requires channels when a target owns multiple categorical legend blocks."
-      );
+      ), { code: "invalid-option", reason: "ambiguous-legend-block", optionPath: "channels", target,
+        candidates: channels, use: "editLegendBlock" });
     }
     const categoricalKind = categoricalKinds[0];
     if (categoricalKind !== undefined) {
@@ -972,8 +986,10 @@ function createMissingLegend(program, args) {
   } catch (error) {
     // The legend can be made but needs room: that is the layout's to settle.
     if (isGuideSpaceError(error)) throw error;
+    // What stopped the legend names the call that comes first.
+    const first = getErrorDetails(error)?.use;
     throw missingGuide(`editLegend found no legend to edit and could not make one. ${error.message}`,
-      { resource: "legend", use: "createLegend" });
+      { resource: "legend", ...(first === undefined ? {} : { use: first }) });
   }
   const rest = Object.fromEntries(Object.entries(args).filter(([key]) => !Object.hasOwn(placement, key)));
   return Object.keys(rest).some(key => !["target", "channel"].includes(key)) ? created.editLegend(rest) : created;

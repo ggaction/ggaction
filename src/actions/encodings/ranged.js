@@ -99,7 +99,7 @@ function encodeSecondaryPosition(program, channel, args, operation, types) {
     if (layer.mark.orientation !== undefined && primaryChannel !== (layer.mark.orientation === "vertical" ? "y" : "x")) {
       throw new Error("Numeric bar endpoints must use the measure channel.");
     }
-    if (layer.layout?.mode !== undefined && layer.layout.mode !== "overlay") throw new Error("Ranged bars support only overlay layout; clear series layout before assigning endpoints.");
+    if (layer.layout?.mode !== undefined && !["overlay", "group"].includes(layer.layout.mode)) throw new Error("Ranged bars support only overlay or group layout; clear series layout before assigning endpoints.");
     for (const property of ["aggregate", "stack", "bin"]) {
       if (layer.encoding?.[primaryChannel]?.[property] !== undefined) {
         next = next.editSemantic({
@@ -283,7 +283,7 @@ const encodeGroup = /* @__PURE__ */ action(
     }
     const hasFields = Object.hasOwn(args, "fields");
     if (hasFields === Object.hasOwn(args, "field")) {
-      throw encoderSourceError("encodeGroup requires exactly one of field or fields.");
+      throw encoderSourceError("encodeGroup requires exactly one of field or fields.", ["field", "fields"]);
     }
     if (hasFields ? !Array.isArray(args.fields) : typeof args.field !== "string") {
       throw new TypeError("encodeGroup field must be a string and fields must be an array.");

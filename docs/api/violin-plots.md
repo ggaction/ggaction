@@ -110,6 +110,33 @@ the left or top half and the second owns the right or bottom half. When the
 domain is omitted, ggaction uses first-appearance order only if exactly two
 values are observed.
 
+## Violins side by side by a series
+
+A `color` field that is neither the category nor the split field is the plot's
+series: each category gets one violin per series value, standing side by side
+in the category band, with any number of series values.
+
+<!-- snippet-context:start -->
+
+> **Fragment.** Not a complete program: it continues the setup described in this section.
+
+<!-- snippet-context:end -->
+
+```javascript
+.createViolinPlot({
+  x: "category",
+  y: "value",
+  color: "period"
+})
+```
+
+Each category and series value has its own density, and each violin takes its
+`density.width` fraction of its own slot of the band. The same split is made
+later by `encodeColor({ target, field })` on the violin owner or by
+`editPlot({ target, color })`; `removeEncoding({ target, channel: "color" })`
+returns to one violin per category, and `editPlot({ orientation })` moves the
+slots to the other axis. Use `split` for two halves of one violin instead.
+
 ## Appearance and guides
 
 <!-- snippet-context:start -->
@@ -190,7 +217,7 @@ complete density paths.
 ## Current boundary
 
 - Exactly one categorical and one quantitative position role
-- At most two split values
+- At most two split values (a series has no such limit)
 - Cartesian coordinates only
 - No raincloud raw-point/box components, adaptive bandwidth, or Polar violin
 

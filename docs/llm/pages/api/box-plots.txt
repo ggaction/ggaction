@@ -56,7 +56,7 @@ createBoxPlot({
 | `outliers` | create Tukey outlier resources | `true` for raw data; `false` for precomputed summaries |
 | `box` | `fill`, `opacity`, `stroke`, `strokeWidth`, `cornerRadius`, and stroke details | blue, opaque, `1.5` stroke, square corners |
 | `median` | `stroke`, `strokeWidth`, stroke details, and `width: { pixels }` | dark stroke with width `1.5`; span follows box body |
-| `outlier` | `shape`, `radius`, `opacity`, and stroke details | black diamond, radius `3`, opacity `0.75` |
+| `outlier` | `fill`, `shape`, `radius`, `opacity`, and stroke details | black (`#111111`) diamond, radius `3`, opacity `0.75` |
 | `guides` | `false` or applicable axis/grid/legend options | omitted: no guides; explicit `{}` creates applicable guides |
 
 `createBoxPlot()` may also establish an incomplete owner first. Compatible

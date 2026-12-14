@@ -1,0 +1,90 @@
+import { axisGraphicIds, cartesianAxisOwners } from "../../selectors/axes.js";
+import { legendGraphicIds } from "./resources.js";
+
+// What a layout that sizes its own guides drew differently from what was
+// written, read back from the finished chart: labels it thinned, turned or
+// wrapped, titles it wrapped and legends it wrapped into columns or rows. The
+// author's options are unchanged, so each adaptation goes away as soon as the
+// content fits as written. Read-only; nothing here runs layout.
+
+const DISCRETE_SCALES = Object.freeze(["band", "point", "ordinal"]);
+const lineCount = text => typeof text === "string" ? text.split(/\r\n|\r|\n/u).length : 0;
+const drawnLines = object => object === undefined ? 0
+  : object.items !== undefined ? object.items.reduce((sum, item) => sum + lineCount(item.properties?.text), 0)
+    : lineCount(object.properties?.text);
+const ordinal = count => count === 2 ? "2nd" : count === 3 ? "3rd" : `${count}th`;
+
+function axisLabelAdaptations(program) {
+  const adaptations = [];
+  for (const owner of cartesianAxisOwners(program)) {
+    const result = owner.config?.labels?.responsiveResult;
+    if (result === undefined || result.stage === "native") continue;
+    const changes = [];
+    const indices = result.indices ?? [];
+    const domain = program.resolvedScales?.[owner.scale]?.domain;
+    const total = DISCRETE_SCALES.includes(program.resolvedScales?.[owner.scale]?.type) && Array.isArray(domain) ? domain.length : undefined;
+    const stride = indices.length > 1 ? indices[1] - indices[0] : undefined;
+    if (stride !== undefined && stride > 1) {
+      changes.push(`every ${ordinal(stride)} label is drawn (${indices.length}${total === undefined ? "" : ` of ${total}`})`);
+    }
+    if (result.stage === "rotate") changes.push(`turned ${Math.round(result.rotation * 180 / Math.PI)}°`);
+    else if (result.maxWidth !== undefined && result.stage !== "skip") changes.push(`wrapped at ${Math.round(result.maxWidth)} px`);
+    adaptations.push({ code: "labels-adapted", reason: "label-overlap", guide: "axis", id: owner.id, stage: result.stage,
+      shown: indices.length, ...(total === undefined ? {} : { total }),
+      message: `The ${owner.id}-axis labels do not fit as written: ${changes.join(", ") || result.stage}.` });
+  }
+  return adaptations;
+}
+
+function titleAdaptations(program) {
+  const adaptations = [];
+  const { text, subtitle } = program.semanticSpec.title ?? {};
+  const objects = program.graphicSpec.objects;
+  if (program.titleConfig?.maxWidth === undefined) {
+    for (const [id, written] of [["chartTitle", text], ["chartSubtitle", subtitle]]) {
+      const lines = drawnLines(objects[id]);
+      if (written !== undefined && lines > lineCount(written)) {
+        adaptations.push({ code: "title-wrapped", reason: "guide-space", guide: "title", id,
+          message: `The chart ${id === "chartTitle" ? "title" : "subtitle"} is wider than the Canvas and is drawn on ${lines} lines.` });
+      }
+    }
+  }
+  for (const owner of cartesianAxisOwners(program)) {
+    const written = owner.semantic?.title;
+    const object = objects[axisGraphicIds(owner.channel, owner.id)[3]];
+    const lines = drawnLines(object);
+    if (typeof written === "string" && written !== "" && lines > lineCount(written)) {
+      adaptations.push({ code: "title-wrapped", reason: "guide-space", guide: "axis", id: owner.id,
+        message: `The ${owner.id}-axis title is longer than the Canvas side it runs along and is drawn on ${lines} lines.` });
+    }
+  }
+  return adaptations;
+}
+
+const distinct = values => new Set(values.filter(Number.isFinite).map(value => Math.round(value * 4) / 4)).size;
+
+function legendAdaptations(program) {
+  const adaptations = [];
+  for (const [kind, config] of Object.entries(program.guideConfigs?.legend ?? {})) {
+    if (config === undefined || config.columns !== undefined || config.layout === "legacy-bottom") continue;
+    let ids;
+    try { ids = legendGraphicIds(kind); } catch { continue; }
+    const symbols = program.graphicSpec.objects[ids.find(id => /Symbols$/u.test(id))];
+    const items = symbols?.items ?? [];
+    if (items.length < 2) continue;
+    const across = ["top", "bottom"].includes(config.position);
+    const xs = items.map(item => item.properties?.x ?? item.properties?.cx ?? item.properties?.x1);
+    const ys = items.map(item => item.properties?.y ?? item.properties?.cy ?? item.properties?.y1);
+    const count = across ? distinct(ys) : distinct(xs);
+    if (count < 2) continue;
+    adaptations.push({ code: "legend-wrapped", reason: "guide-space", guide: "legend", id: kind, [across ? "rows" : "columns"]: count,
+      message: `The ${kind} legend is longer than the ${across ? "Canvas width" : "room beside the plot"} and wraps into ${count} ${across ? "rows" : "columns"}. ` +
+        "Pass editLegend({ columns }) to choose the arrangement." });
+  }
+  return adaptations;
+}
+
+export function layoutAdaptations(program) {
+  if (program.compositionSpec !== undefined || program.graphicSpec?.objects?.canvas?.type !== "canvas") return [];
+  return [...axisLabelAdaptations(program), ...titleAdaptations(program), ...legendAdaptations(program)];
+}

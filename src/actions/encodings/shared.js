@@ -353,6 +353,6 @@ export function restateEncodedField(program, args, channel, { types, options, al
 }
 
 /** The refusal of an encoder told neither a field nor a constant, typed. */
-export function encoderSourceError(message) {
-  return annotateError(new Error(message), { code: "invalid-option", optionPath: "field" });
+export function encoderSourceError(message, candidates) {
+  return annotateError(new Error(message), { code: "invalid-option", optionPath: "field", ...(candidates ? { candidates } : {}) });
 }

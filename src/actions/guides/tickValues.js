@@ -5,21 +5,22 @@ import { axisTickSelection } from "../../grammar/ticks.js";
 import { findDataset } from "../../selectors/datasets.js";
 import { findSemanticScale } from "../../selectors/scales.js";
 import { applyItemMissingPolicy } from "../../grammar/itemMissing.js";
+import { binnedPositionChannel } from "../../grammar/binnedPosition.js";
 
 export const DEFAULT_TICK_COUNT = 5;
 
+// The ticks of a binned axis are its bin boundaries, on whichever position
+// the marks are binned along.
 export function inferHistogramBoundaries(program, channel, scaleId) {
-  if (channel !== "x") return undefined;
-
   const consumers = program.semanticSpec.layers.filter(
     layer =>
-      layer.encoding?.x?.scale === scaleId &&
-      layer.encoding.x.bin !== undefined
+      binnedPositionChannel(layer) === channel &&
+      layer.encoding[channel].scale === scaleId
   );
   if (consumers.length === 0) return undefined;
   const scale = findSemanticScale(program, scaleId);
   const boundaries = consumers.map(layer => {
-    const encoding = layer.encoding.x;
+    const encoding = layer.encoding[channel];
     const dataset = findDataset(program, layer.data);
     if (dataset === undefined || scale === undefined) {
       throw new Error(`Guide values require histogram data and scale "${scaleId}".`);

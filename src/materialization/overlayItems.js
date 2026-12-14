@@ -120,7 +120,7 @@ export function resolveOverlaySeries(program, binding, { geometry = true, pointA
           [itemSource.encoding[channels.category].field]: categoryValue } : {}) },
         channels: { ...item.channels, ...(bar ? { [channels.measure]: measure, [channels.category]: categoryValue } : {}) },
         ...(["point", "band", "ordinal"].includes(categoryScale.type) ? { categoryIndex: categoryScale.domain.indexOf(category) } : {}),
-        ...(bar && channels.category === "x" && itemSource.encoding.x.bin ? { bin: [category, categoryEnd] } : {}) };
+        ...(bar && itemSource.encoding[channels.category].bin ? { bin: [category, categoryEnd] } : {}) };
     }).filter(item => !geometry || Number.isFinite(item.x) && Number.isFinite(item.y));
     let groups = itemGroups(anchors, source, binding);
     if (bar && binding.series === "total") {

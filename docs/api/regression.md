@@ -68,6 +68,13 @@ field used by color and/or shape. Dataset, Cartesian coordinate, and x/y scales
 come from that point layer. Inference fails rather than choosing among multiple
 targets or group fields. Explicit `groupBy: false` requests one model and survives JSON serialization.
 Legacy explicit `groupBy: undefined` keeps the same JavaScript behavior.
+`groupBy: true` says what leaving it out means: grouped as the points are.
+
+Points carry one regression. `createRegression(options)` on points that
+already have one is not rejected and does not fit a second: it revises the
+regression that is there with what the call states, exactly as
+`editRegression` would, and returns the chart unchanged when it states
+nothing. The next example relies on that.
 
 <!-- snippet-context:start -->
 
@@ -94,7 +101,7 @@ program.createRegression({
 | `placement` | `"source"` or `"plot-last"` | `"source"` |
 | `target` | eligible point mark ID | inferred |
 | `x`, `y` | quantitative field names | target x/y fields |
-| `groupBy` | nominal field name or `false` (legacy explicit `undefined` also supported) | unique color/shape field of the points, read again when they change |
+| `groupBy` | nominal field name, `false`, or `true` (legacy explicit `undefined` also supported) | `true`: the unique color/shape field of the points, read again when they change |
 | `method` | `"linear"`, `"polynomial"`, `"loess"`, or `"exp"` | `"linear"` |
 | `degree` | polynomial: integer `1..32`; LOESS: `1` or `2` | polynomial: `2`; LOESS: `1` |
 | `span` | number greater than `0` and at most `1` for LOESS | `0.75` |
@@ -161,9 +168,17 @@ the points show now. `createRegressionPlot` follows its points.
 
 The grouping follows the same rule. With `groupBy` left out, the regression
 fits one line per series of its points and regroups when their color or shape
-field is added, changed, or removed. A stated `groupBy`, including `false`,
-stays as stated. See [Editing the chart after a
+field is added, changed, or removed. A stated `groupBy`, a field or `false`,
+stays as stated; `editRegression({ groupBy: true })` hands it back to the
+points. Only `true` stands for the points' series: every string, `"auto"`
+included, names a field. See [Editing the chart after a
 regression](#editing-the-chart-after-a-regression).
+
+Lines grouped by the field their points are colored by are drawn in the
+points' palette, whichever was set first. Grouped by any other field, the
+regression colors them on a scale of its own, which is removed again when
+nothing reads it: when the grouping is dropped or changed to the points'
+field, or the regression is removed.
 
 Appearance-only edits preserve fitted rows. Statistical, field, or
 prediction-grid edits create one new immutable fitted dataset.
@@ -251,7 +266,10 @@ const rebound = program.editRegression({
 method-specific rules as creation. Naming `data`, `x`, or `y` here states what
 the regression explains, so it becomes `"fixed"` to them and no longer follows
 its points; add `sourceBinding: "follow"` to the same call to keep following.
-Naming `groupBy` likewise stops the grouping from following the points' series.
+Naming `groupBy` likewise stops the grouping from following the points' series,
+and `groupBy: true` lets it follow them again; with color and shape on
+different fields it is rejected with `ambiguous-resource` and the fields in
+`candidates`.
 A data-role or statistical change creates
 one new immutable fitted-data revision, rebinds every owned regression
 component, and releases the old revision when nothing references it.
@@ -261,8 +279,25 @@ coordinate, and position scale IDs remain stable. A request containing only
 
 Set `band: false` or switch to LOESS or exponential regression to remove the owned band. Switching back
 to linear or polynomial regression recreates the band by default; a band
-object can also restore it explicitly. Target omission uses the current or
-only regression owner and fails on ambiguity.
+object can also restore it explicitly. Target omission uses the regression of
+the mark being worked on (its points, its band, or its line, so a call right
+after `createRegression` edits the regression just made), then the only
+regression in the chart, and fails on ambiguity.
+
+On a plot made by `createRegressionPlot`, how the regression is fitted is part
+of the plot's request: `method`, `level`, `groupBy`, `band`, `line`, and the
+other fit options said to `editRegression` (or to `createRegression` on those
+points) are what `editPlot` and `switchMark({ to: "regression" })` make the
+plot with afterwards. The request always makes the regression as it is now:
+after `editRegression({ method: "linear" })` on a LOESS fit, a later `editPlot`
+does not bring back the LOESS `span`, and a band that a change of interval left
+out stays out. The plot's `x` and `y` are where its points sit, and
+`editRegression({ x, y, data })` does not move them: the fields stay the
+regression's own, the plot's request records `sourceBinding: "fixed"`, and
+later revisions of the plot keep both. The two calls give the same chart in
+either order. `editPlot({ sourceBinding: "follow" })` hands the regression back
+to the points. Switched to another kind with `switchMark`, the plot is that
+kind alone, and its regression goes with its request.
 
 ## Editing generated components
 
@@ -320,6 +355,9 @@ const byPlan = trend
   .editPlot({ y: "churn" })
   .encodeColor({ target: "points", field: "plan" });
 
+// Asking again revises the regression that is there: still one per plan.
+const curved = byPlan.createRegression({ method: "polynomial", degree: 2 });
+
 // A line plot cannot hold a regression: remove it, then redraw.
 const withoutTrend = byPlan
   .removeRegression({ target: "points" })
@@ -331,7 +369,8 @@ const withoutTrend = byPlan
 | `encodeX`, `encodeY`, `reviseData`, `filterMarks` on the points | Fitted again to what the points show | Keeps its fields and data |
 | `encodeColor`, `encodeShape`, `removeEncoding` on the points | Regroups, unless `groupBy` was stated | Keeps its grouping |
 | `editPlot`, `switchMark({ to: "point" })` | Fitted again on the plot that replaces the points, to its fields and series | Fitted again to its own fields and grouping |
-| `switchMark({ to: "regression" })` | Becomes the regression of the regression plot | The same, when its fields are the plot's fields |
+| `editPlot({ orientation })` | Reads the turned points | The fields it was given trade places, as the points' do |
+| `switchMark({ to: "regression" })` | Becomes the regression of the regression plot | The same, and keeps the fields it was given |
 
 Through `editPlot` and `switchMark` the regression keeps its method and
 parameters, its placement, its binding, whether it has a band, and what was
@@ -346,7 +385,8 @@ and the program it was called on is unchanged:
   stop being a point mark with two quantitative positions, as after
   `switchMark({ to: "line" })`, `editPlot({ x: "plan" })`, or
   `encodeX({ target: "points", field: "plan", fieldType: "nominal" })`. Append
-  `removeRegression({ target })` first, then the call again.
+  `removeRegression({ target })` first, then the call again. A plot made by
+  `createRegressionPlot` answers `editPlot({ x: "plan" })` the same way.
 - `reason: "regression-group-not-kept"`, `use: "editRegression"`: the points'
   new series cannot each be fitted, for example because a group has fewer than
   three rows, or color and shape name different fields. State the grouping
@@ -383,10 +423,22 @@ invalid method-specific parameters, and groups that cannot support the chosen
 fit. LOESS confidence bands are not supported.
 Failed calls leave the earlier immutable program unchanged.
 
-A fixed regression whose fields were stated keeps those fields when the plot
-is turned with `editPlot({ orientation })`; state `x` and `y` again with
-`editRegression` after the turn. There is no option that returns a stated
-`groupBy` to following the points; create the regression again without it.
+A `target` that cannot hold a regression is rejected with
+`reason: "regression-source"` and the mark in `target`: the message says
+whether it is not a point mark or which position is not quantitative. A
+`target` that is no mark is `missing-resource` with the eligible marks in
+`candidates`.
+
+A regression explains the field on the vertical axis by the field on the
+horizontal axis. Turning the plot keeps that reading: after
+`editPlot({ orientation: "horizontal" })` the fit explains what is now
+vertical by what is now horizontal, for a regression that follows its points
+and for one that was given its fields. The earlier line is not redrawn
+sideways.
+
+`removeEncoding({ channel: "color" })` on the points regroups a following
+regression and removes nothing of the points' own: the color scale
+`encodeColor` made stays in the program, as it does for any mark.
 
 ## Related
 

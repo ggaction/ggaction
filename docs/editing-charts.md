@@ -20,11 +20,16 @@ request, and what to do when a call is rejected.
 
 1. **Earlier decisions stay.** A category order, a constant style, a field
    bound to color, size, shape or another appearance channel with its palette
-   and legend, labels, highlights, and filters set by earlier calls survive
-   later edits, including edits that rebuild the plot such as changing its
-   statistic or its measure.
+   and legend, labels, highlights, filters (a raincloud's filtered
+   observations included), point jitter and packing, listed axis ticks, and
+   guide styling set by earlier calls survive later edits, including edits
+   that rebuild the plot such as changing its statistic or its measure. What
+   the edit itself states wins: `editPlot({ bar: { fill } })` after
+   `editBarMark({ fill })` draws the new fill.
 2. **A call without `target` edits the chart's mark.** Labels, annotations,
-   and reference lines added earlier do not change what the call means.
+   and reference lines added earlier do not change what the call means. A
+   plot appended without `data` reads the data you created, not a table a
+   plot made for its own marks, such as a dot plot's summary.
 3. **Editing something that is not there creates it.** `editTitle`,
    `editLegend`, `editCanvas`, the axis editors, and the grid editors create
    the title, legend, Canvas, axis part, or grid from the same options when
@@ -154,13 +159,31 @@ added to it since.
 of plot, so these lines do not depend on how the plot was created: on a bar
 plot `value` is its `y` (or its `x` when the bars are horizontal), and on a dot
 plot `aggregate` is its `summary`. A `value` given as a field alone keeps the
-statistic the plot already shows. A plot that draws one mark per row, such as
-a scatter plot or a histogram, has no statistic to change and says so.
+statistic the plot already shows, and `value: { aggregate }` without a field
+changes only the statistic. A statistic is an operation such as `"mean"`, a
+parameter object such as `{ op: "quantile", probability: 0.9 }` on a bar or
+line plot, or `false` where the kind can draw its values unsummarized (a line
+or dot plot). A statistic the kind cannot draw is rejected with reason
+`statistic-unsupported` and the statistics it does draw in `candidates`; a
+plot that draws one mark per row, such as a scatter plot or a histogram, has
+no statistic to change and says so (`no-such-role`), whatever else the call
+changes.
+
+An order set with `orderCategories` without `by` follows what the plot draws:
+after `editPlot({ aggregate: "mean" })` the categories are ordered by their
+means. An order that names its statistic, as in the example below, keeps it.
+An axis title the library inferred follows the field the axis shows; a title
+you wrote stays when the field changes, and `inspectProgram(program).findings`
+reports it with `reason: "axis-title-kept"` until you write another with
+`editXAxisTitle` or `editYAxisTitle` (in `use`). `color: false` also puts down
+a series bound after the plot was made with `encodeColor({ field })`.
 
 `editPlot` also takes any option of the action that created the plot, under
 the same name: `y` for a bar plot, `summary` for a dot or lollipop plot, `field`
 and `maxBins` for a histogram. An object option keeps the keys you do not
-name, so `{ y: { aggregate: "mean" } }` keeps the field.
+name, so `{ y: { aggregate: "mean" } }` keeps the field. A kind's own editor,
+such as `editRaincloudPlot` or `editECDFPlot`, takes the same options and
+makes the same revision.
 
 `switchMark` accepts `bar`, `line`, `area`, `point`, `dot`, `lollipop`, `pie`,
 `rose`, `radialBar`, `histogram`, `density`, `ecdf`, `box`, `violin`,
@@ -168,7 +191,8 @@ name, so `{ y: { aggregate: "mean" } }` keeps the field.
 category, the measured field, its statistic, and the series carry over. Colors,
 labels, filters, category order, axis titles, scale settings, reference lines,
 overlays, and a regression added with `createRegression` stay with the plot
-through both calls. A regression is fitted again to the fields the plot shows;
+through both calls. A regression is fitted again to the fields the plot shows,
+and one that was given its own fields turns with the plot;
 a plot that is no longer a scatter of two quantities cannot hold one, and the
 call says to append `removeRegression()` first.
 
@@ -187,13 +211,14 @@ statistic. `switchMark` reads `category`, `value`, and `aggregate` the same way
 action, such as `maxBins` for a histogram.
 
 A series goes to every kind that can draw one, including a histogram, a density
-plot, and an ECDF, which draw one distribution per series. A kind that has no
-series, such as a box plot or a pie, does not drop it silently: the call is
-rejected with reason `series-not-kept`, and `color: false` in the same call
-hands the plot over without it.
+plot, and an ECDF, which draw one distribution per series, and a box or violin
+plot, which stands one box or violin per series value side by side in each
+category's band. A kind that has no series, such as a gradient plot or a pie,
+does not drop it silently: the call is rejected with reason `series-not-kept`,
+and `color: false` in the same call hands the plot over without it.
 
 ```javascript
-program.switchMark({ to: "box", color: false });
+program.switchMark({ to: "pie", color: false });
 ```
 
 ```javascript
@@ -227,7 +252,9 @@ program.switchMark({ to: "bar", x: "country" });
 
 A kind whose parts add up to a whole (`pie`, `rose`, `radialBar`) draws sums
 and counts only; switching from a mean asks for `aggregate: "sum"` in the same
-call. A histogram, density plot, ECDF, pie, and heatmap have one orientation.
+call. A histogram turns like a bar plot: `editPlot({ orientation: "horizontal" })`
+bins along y and counts along x. A density plot, ECDF, pie, and heatmap have one
+orientation.
 
 ## A session of appended requests
 
@@ -270,7 +297,23 @@ const svg = renderToSVG(program);
 
 A chart that layers different marks, such as bars with a line on top, has more
 than one mark a call could mean. The call then uses the mark made last, or asks
-for a target when that does not decide it:
+for a target when that does not decide it. Three rules keep the choice in view:
+
+- A removal is never decided by which mark was made last. `removeMark()`,
+  `removeMarkLabels()`, `removeRegression()`, `removeEncoding()`,
+  `removeMarkFilter()`, `removeMarkVisibility()`, `removeJitter()`,
+  `removePointPacking()`, and `removeCategoryOrder()` without `target` act on
+  the one mark that has what they remove; with several they are rejected with
+  `code: "ambiguous-resource"` and the ids in `candidates`.
+- A call the mark made last cannot take does not move to another mark.
+  `editPlot({ aggregate: "mean" })` after a scatter plot is rejected, and
+  `candidates` lists the marks that take it.
+- `describeAction(program, { action, options, execute: true })` names the mark
+  a call without `target` changes in its `target` check: `reason:
+  "current-mark"` for the mark made last, `"only-candidate"` for the one mark
+  the action applies to.
+
+Name the mark to decide it yourself:
 
 ```javascript
 program.encodeColor({ target: "revenue", value: "#0f766e" });
@@ -354,13 +397,17 @@ program.createBarPlot({ x: "region", y: { field: "sales", aggregate: "sum" } })
   that legend, and so does a later one while the plot's legends are shown. A
   plot created with `guides: false` or `legend: false` keeps none, and a legend
   you removed is not made again.
-- **Summarized plots are split.** A dot, lollipop, density, ECDF or violin plot
-  draws one mark for many rows, so its marks do not carry the other columns.
-  Coloring one by another column of its data redraws the plot with that column
-  as its series: one point per region becomes one point per region and channel.
-  `createDotPlot` and `createLollipopPlot` take the same request as `color`.
-- **A kind without a series says so.** A box or gradient plot is refused with
-  `reason: "no-series"`; a column that exists nowhere is refused with
+- **Summarized plots are split.** A dot, lollipop, box, density, ECDF or violin
+  plot draws one mark for many rows, so its marks do not carry the other
+  columns. Coloring one by another column of its data redraws the plot with
+  that column as its series: one point per region becomes one point per region
+  and channel, one box per region becomes one box per region and channel side
+  by side. `createDotPlot`, `createLollipopPlot`, `createBoxPlot` and
+  `createViolinPlot` take the same request as `color`. Removing that color with
+  `removeEncoding({ target, channel: "color" })` draws the plot without the
+  series again.
+- **A kind without a series says so.** A gradient or raincloud plot is refused
+  with `reason: "no-series"`; a column that exists nowhere is refused with
   `reason: "field-unavailable"` and the columns there are.
 
 ## Layout on a fixed Canvas
@@ -377,9 +424,22 @@ chart().createCanvas({ width: 640, height: 400, layout: "strict" });
 ```
 
 When the Canvas cannot hold its guides and a readable plot at the size you
-gave, an edge legend wraps first and then the Canvas grows by what is missing.
-It returns to your size when the guides fit again. No edit is refused for space
-unless you asked for `layout: "strict"`.
+gave, a legend wraps first and then the Canvas grows by what is missing.
+It returns to your size when the guides fit again: the size is worked out from
+what the chart holds now and the size you gave, so removing a legend or a title
+gives its room back. No edit is refused for space unless you asked for
+`layout: "strict"`.
+
+With exact `plot: { width, height }` the plot keeps its size and the margins
+grow around it, and shrink again when a guide is removed. Labels and titles
+adapt as on the default layout. Only what must fit inside the plot, such as an
+in-plot legend or a table, is refused; the message names a plot that holds it,
+or `editCanvas({ plot: false })`.
+
+Every decision the layout makes for you is listed by
+`inspectProgram(program).findings`: `canvas-grown`, `labels-adapted` (labels
+wrapped, turned, or thinned), `title-wrapped`, and `legend-wrapped`. Read them
+after an edit to see what changed beyond what you wrote.
 
 ## When a call is rejected
 
@@ -394,7 +454,7 @@ try {
 } catch (error) {
   const details = getErrorDetails(error);
   // On a chart whose marks have no color field:
-  // { code: "action-failed", reason: "missing-resource", resource: "legend", action: "createLegend", ... }
+  // { code: "missing-resource", reason: "missing-resource", use: "encodeColor", resource: "legend", action: "createLegend", ... }
   if (details?.reason === "missing-resource") program = program.encodeColor({ field: "segment" });
 }
 ```
@@ -404,7 +464,9 @@ that guide with what the call says, and changes nothing when it says nothing
 new. `createTitle({ text })` on a titled chart is `editTitle({ text })`, and
 `createAxes()` or `createLegend()` on a complete chart return it unchanged.
 The Canvas is the same: `createCanvas({ width: 800 })` on a chart that has one
-is `editCanvas({ width: 800 })`.
+is `editCanvas({ width: 800 })`. So is a regression, because points carry one:
+`createRegression({ method: "loess" })` on points that have a regression is
+`editRegression({ method: "loess" })`.
 
 A mark or a dataset has an id, so a second `create*` with that id could mean
 "change it" or "add another". It is rejected, and the message gives both ways
@@ -414,9 +476,13 @@ change it, or give the new one another id.`
 | `reason` | Meaning | Next call |
 | --- | --- | --- |
 | `duplicate-resource` | A `create*` named another scale or mark than the guide that is there follows | The action in `use`, usually the matching `edit*` |
-| `duplicate-id` | A `create*` named the id of a mark or dataset the chart already has | The action in `use` (`editPlot`, `edit<Type>Mark`, `reviseData`) to change it, or another id to add one |
+| `duplicate-id` | A `create*` named the id of a mark or dataset the chart already has, or left out `id` while its default id is taken | The action in `use` (`editPlot`, `edit<Type>Mark`, `reviseData`, `editDerivedData`) with the id in `target`, or another id to add one |
+| `chart-owned` | A data call named a table a plot made for its own marks; `target` is the plot | The plot's editor in `use`, such as `editPlot({ target })`, or `removeMark({ target })` |
+| `owned-mark` | `removeMark` named a part of a plot, such as a box plot's whisker | `removeMark({ target })` with the plot in `target` (in `use`) |
+| `legend-not-kept` | A color re-encoding needs another kind of legend, and the legend has settings that kind cannot keep | `removeLegend({ target })` (in `use`), then repeat the call |
+| `data-order` | `orderCategories` on a waterfall or OHLC plot, which draws its categories in row order | Order the rows, or `editXScale({ target, domain })` (in `use`) |
 | `field-unavailable` | The field is a column of no data the mark can read | One of the columns in `candidates` |
-| `no-series` | A box or gradient plot was asked to split its marks by another field | A kind that has a series: `switchMark({ to: "violin" })`, or color by the plot's own category |
+| `no-series` | A gradient or raincloud plot was asked to split its marks by another field | A kind that has a series: `switchMark({ to: "box" })` or `"violin"`, or color by the plot's own category |
 | `split-unavailable` | The plot cannot be split by that field; the message carries why | A field the kind can split by, or another kind |
 | `missing-resource` | Nothing to edit and nothing it could be made from | Add what the message names, such as a color field for a legend |
 | `mark-type` | The named target is another kind of mark | A call for that mark type, or `encodeColor({ value })` |
@@ -427,7 +493,7 @@ change it, or give the new one another id.`
 | `discrete-axis` | A tick count was requested on a category axis | `values` on that axis, or the count on the other axis |
 | `selection-grain` | A selection names a field the drawn marks do not keep | Filter the data instead of the marks |
 | `composition` | No view of a composition accepts the call; the message carries each view's reason | A call one of the views accepts, or `target: { childPath: [...] }` to name the view |
-| `guide-space` | Strict layout, an exact plot, or a facet or composition child whose guides do not fit | A larger Canvas, or the default layout |
+| `guide-space` | Strict layout, an exact plot that cannot hold an in-plot guide or table, or a facet or composition child whose guides do not fit | A larger Canvas; for an exact plot the call in `use` (`editCanvas` with `requiredPlot`, or `plot: false`); or the default layout |
 | `outside-domain` | A reference value beyond a fixed scale domain | A value inside the domain, or `editScale({ id, domain })` first |
 | `channel` | `orderCategories` named a channel without categories | Omit `channel`, or use one from `candidates` |
 

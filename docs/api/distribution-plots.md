@@ -76,8 +76,10 @@ narrow slot the Canvas grows until they fit; on a `layout: "strict"` Canvas
 packing fails with *Point packing … cannot avoid glyph overlap*. To keep the
 size, switch to a seeded strip, as the example does:
 `points: { type: "strip", jitter: { maxOffset: { band: 0.12 }, seed: 1 } }`.
-Change the plot later with `editRaincloudPlot`; omitted options keep their
-current values.
+Change the plot later with `editRaincloudPlot`, which takes every option of
+`createRaincloudPlot` but `id`; omitted options keep their current values. A
+filter set on the plot's observations with `filterMarks({ target })` stays
+through later edits until one names other `data`.
 
 ## Beeswarm plot
 

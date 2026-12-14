@@ -4,7 +4,7 @@ import { applyItemMissingPolicy } from "../grammar/itemMissing.js";
 import { deriveBarAggregates, deriveSeriesBarCells } from "../grammar/bars/aggregate.js";
 import { BAR_GRAINS, resolveBarGrain, resolveBarColorLayout } from "../grammar/bars/policy.js";
 import { hasConditionalBarPosition, deriveConditionalHistogramCells } from "./conditionalBarStructure.js";
-import { deriveHistogramSegmentsFromCells, resolveHistogramInput } from "./bars/histogram.js";
+import { deriveHistogramSegmentsFromCells, histogramChannels, resolveHistogramInput } from "./bars/histogram.js";
 import { conditionalAggregateBarValues, conditionalHistogramBarValues } from "./conditionalBarValues.js";
 import { canMaterializeArea } from "./marks/capabilities.js";
 import { AREA_POSITION_CHANNELS, hasConditionalAreaPosition, deriveConditionalAreaBranch, areaMeasureChannel } from "./conditionalAreaStructure.js";
@@ -95,7 +95,7 @@ export function resolveConditionalBarConsumer(program, layer, encoding, channel)
   const nativeSegments = histogram ? deriveHistogramSegmentsFromCells(nativeCells, candidate, program.resolvedScales, { mapColor: false }) : deriveSeriesBarCells(dataset.values, candidate);
   const endpoints = segment => histogram ? [segment.stackStart, segment.stackEnd] : [segment.start, segment.end];
   const values = channel === measure ? [...nativeSegments.flatMap(endpoints), ...result.segments.flatMap(endpoints)]
-    : histogram ? resolveHistogramInput(dataset, candidate.encoding.x, candidate.encoding.y).values : deriveBarAggregates(dataset.values, candidate).values.map(cell => cell[channel]);
+    : histogram ? resolveHistogramInput(dataset, histogramChannels(candidate).binEncoding, histogramChannels(candidate).measureEncoding).values : deriveBarAggregates(dataset.values, candidate).values.map(cell => cell[channel]);
   return { layout, measure, values: layout === "fill" && channel === measure ? [0, 1] : values };
 }
 

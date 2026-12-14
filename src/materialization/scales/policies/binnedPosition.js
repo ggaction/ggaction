@@ -2,6 +2,7 @@ import { findMarkFilterDataset } from "../../../selectors/datasets.js";
 import { isSourceOwnedText } from "../../../grammar/text.js";
 import { compositionChannel } from "../../../selectors/plotComposition.js";
 import { findHistogramBinIndex, resolveHistogramBins } from "../../../grammar/histogram.js";
+import { CARTESIAN_POSITION_CHANNELS } from "../../../core/vocabulary.js";
 
 export function resolveBinnedPositionDomain({
   valuesByConsumer,
@@ -35,7 +36,9 @@ export function resolveBinnedPositionDomain({
   // retaining their own observations and the binned mark's original bins.
   const compatibleUnbinned = expected !== undefined && independentConsumers.every(({ consumer }) =>
     signature(consumer) === expected);
-  if (channel !== "x" || (binnedPositions.length !== independentConsumers.length && !compatibleUnbinned)) {
+  // A binned position is x or y, whichever the marks are binned along.
+  if (!CARTESIAN_POSITION_CHANNELS.includes(channel) ||
+    (binnedPositions.length !== independentConsumers.length && !compatibleUnbinned)) {
     throw new Error(
       `Binned scale "${id}" cannot be shared with an unbinned consumer.`
     );

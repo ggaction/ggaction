@@ -2,7 +2,7 @@ import { BOX_FIELDS, deriveBoxData, normalizeBoxTransform } from "../../grammar/
 import { derivedCreator, derivedMaterializer } from "./shared.js";
 
 const OPTIONS = Object.freeze([
-  "id", "source", "category", "field", "whisker", "factor", "as", "summary"
+  "id", "source", "category", "groupBy", "field", "whisker", "factor", "as", "summary"
 ]);
 
 function materializer(type, op, select) {
@@ -27,6 +27,7 @@ function creator(type, op, materialize) {
     args => normalizeBoxTransform({
       type,
       category: args.category,
+      ...(args.groupBy === undefined ? {} : { groupBy: args.groupBy }),
       field: args.field,
       ...(args.summary === undefined ? {} : { summary: args.summary }),
       ...(args.whisker === undefined ? {} : { whisker: args.whisker }),

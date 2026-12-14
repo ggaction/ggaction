@@ -954,7 +954,7 @@ createRegressionPlot({ id?, data?, coordinate?, x, y, color?, size?, shape?, poi
 
 Create a scatter plot with fitted regression data, a line, and optional interval bands.
 `groupBy: false` is preserved as an explicit
-ungrouped model request.
+ungrouped model request, and `groupBy: true` reads the grouping from the points' series.
 
 ### `createLinePlot`
 
@@ -1190,11 +1190,11 @@ error names the option and the fields that fit; give it in the same call, as in
 ### `createHistogram`
 
 ```javascript
-createHistogram({ id?, data?, coordinate?, field, maxBins?, binStep?, binBoundaries?, stack?, xScale?, yScale?, color?, bar?, guides? })
+createHistogram({ id?, data?, coordinate?, field, orientation?, maxBins?, binStep?, binBoundaries?, stack?, xScale?, yScale?, color?, bar?, guides? })
 ```
 
 Create a bar layer with atomic bin and count encodings. Exactly one bin mode may
-be specified. [Basic Charts](../api/basic-charts.md#createhistogram)
+be specified. `orientation: "horizontal"` bins along y and counts along x. [Basic Charts](../api/basic-charts.md#createhistogram)
 
 ### `createHorizonPlot`
 
@@ -2126,7 +2126,7 @@ semantic base positions. [Text marks](../api/marks/text.md)
 | Action | Supported marks | Field types | Important modes |
 | --- | --- | --- | --- |
 | `encodeX` | point, line, area, bar, rect, rule, tick, text | point/line/area/bar/rect/rule/tick/text: quantitative, temporal, ordinal, nominal | field; rule, area, rect, and independent text also accept datum; bar accepts aggregate or bin |
-| `encodeY` | point, line, area, bar, rect, rule, tick, text | point/line/area/bar/rect/rule/tick/text: quantitative, temporal, ordinal, nominal | field; rule, area, rect, and independent text also accept datum; bar accepts aggregate or count |
+| `encodeY` | point, line, area, bar, rect, rule, tick, text | point/line/area/bar/rect/rule/tick/text: quantitative, temporal, ordinal, nominal | field; rule, area, rect, and independent text also accept datum; bar accepts aggregate, count or bin |
 | `encodeX2` / `encodeY2` | area, ranged bar, rect, rule | area/ranged bar/rect/rule: matching primary | secondary field; rule, area, and rect also accept datum |
 | `encodeTheta` | point, line, arc | point/line: quantitative, temporal, ordinal, nominal; arc: quantitative, ordinal, nominal | arc maps direct quantitative values, category counts, or category-weighted sums to proportional sectors |
 | `encodeR` | point, line, arc | point/line/arc: quantitative | radial position; arc combines it with a categorical theta band |
@@ -2182,7 +2182,7 @@ encodeX({ target?, conditions: [{ when, value }], otherwise })
 Create or compatibly replace an x encoding for the supported mark/type pairs in
 the matrix above. Rects accept a discrete x band or the primary x edge of a
 complete x/x2 range. Bars accept binned x, vertical categories, or a horizontal
-aggregate measure. Rules, Rects, and independent Text accept exactly one field or datum. Datum positions infer
+aggregate or count measure opposite a binned y. Rules, Rects, and independent Text accept exactly one field or datum. Datum positions infer
 finite numbers as quantitative and other supported scalars as nominal; field
 rules require an explicit field type. All-constant independent Text materializes
 once; any field-bound x, y, or text encoding selects row grain.
@@ -2194,7 +2194,7 @@ See [Conditional encodings](../api/encodings.md#choose-appearance-with-condition
 ### `encodeY`
 
 ```javascript
-encodeY({ field?, target?, fieldType?, aggregate?, stack?, coordinate?, scale? })
+encodeY({ field?, target?, fieldType?, aggregate?, stack?, coordinate?, bin?, scale? })
 encodeY({ datum, target?, fieldType?, coordinate?, scale? }) // rule, rect, area, independent text
 encodeY({ target?, conditions: [{ when, value }], otherwise })
 ```
@@ -2202,10 +2202,11 @@ encodeY({ target?, conditions: [{ when, value }], otherwise })
 Create or compatibly replace a y encoding. With bar marks, a quantitative y
 measure plus ordinal/temporal x produces vertical bars; ordinal/temporal y plus
 a quantitative aggregate x produces horizontal bars. Orientation is inferred
-from the complete pair and is not stored separately. Bar stack accepts
+from the complete pair and is not stored separately. A binned quantitative y
+plus a count or aggregate x produces a horizontal histogram. Bar stack accepts
 `"zero"`, `"normalize"`, or `null`.
 Aggregate values may be scalar names or parameterized quantile
-and ordered first/last objects. A complete histogram x/y pair materializes concrete rects.
+and ordered first/last objects. A complete histogram pair, binned on either position, materializes concrete rects.
 Rects accept a discrete y band or the primary y edge of a complete y/y2 range.
 Rules, Rects, and independent Text use the same datum inference as x. Attached
 source-owned Text continues to reject direct position replacement.
@@ -2448,13 +2449,14 @@ See [Conditional encodings](../api/encodings.md#choose-appearance-with-condition
 
 ```javascript
 encodeHistogram({
-  field, target?, coordinate?, maxBins?, binStep?, binBoundaries?,
+  field, target?, coordinate?, orientation?, maxBins?, binStep?, binBoundaries?,
   stack?, xScale?, yScale?
 })
 ```
 
-Compose binned bar `encodeX` and count `encodeY` as one atomic
-histogram action. Choose at most one of `maxBins`, `binStep`, and
+Compose a binned bar position and its count as one atomic histogram action:
+`encodeX` then `encodeY` by default, `encodeY` then `encodeX` for
+`orientation: "horizontal"`. Choose at most one of `maxBins`, `binStep`, and
 `binBoundaries`. `maxBins` defaults to `10`; `stack` defaults to `"zero"`.
 Use `stack: "normalize"` for a unit-height partition.
 [Encodings](../api/encodings.md)
@@ -2799,7 +2801,9 @@ Set LOESS `degree: 2` for local quadratic fits.
 Called without `x` and `y`, the regression follows its points
 (`sourceBinding: "follow"`): later edits to their data, fields, or series fit it
 again, and `editPlot` and `switchMark` keep it. Stating `x` or `y` makes it
-`"fixed"`.
+`"fixed"`. `groupBy` is a field, `false` for one fit, or `true` for the series
+of the points, which is also what omission means. On points that already have
+a regression the call revises that regression with what it states.
 [Regression](../api/regression.md)
 
 ### `editRegression`
@@ -2814,7 +2818,8 @@ editRegression({
 Revise the model through its stable point owner. Data-role or statistical
 changes create and rebind one immutable derived-data revision; `groupBy: false`
 removes grouping. Component-only changes retain the current fitted rows.
-Naming `data`, `x`, or `y` makes a following regression fixed to them.
+Naming `data`, `x`, or `y` makes a following regression fixed to them, and
+`groupBy: true` hands a named grouping back to the series of the points.
 [Regression](../api/regression.md#editing-a-regression)
 
 ### `removeRegression`

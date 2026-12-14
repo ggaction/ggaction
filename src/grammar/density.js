@@ -122,6 +122,7 @@ function validateOutputFields(value, field, groupBy, placement) {
     field,
     groupBy,
     placement?.categoryField,
+    placement?.series?.field,
     placement?.split?.field
   ].filter(Boolean));
   if (value.some(field => collisions.has(field))) {
@@ -158,7 +159,7 @@ export function normalizeDensityPlacement(value, {
     throw new TypeError("Density placement must be a plain object.");
   }
   const unknown = Object.keys(value).find(
-    key => !["type", "side", "width", "split", "scale"].includes(key)
+    key => !["type", "side", "width", "series", "split", "scale"].includes(key)
   );
   if (unknown !== undefined) {
     throw new Error(`Unknown density placement property "${unknown}".`);
@@ -200,6 +201,7 @@ export function normalizeDensityPlacement(value, {
   if (split !== undefined && Object.hasOwn(value, "side")) {
     throw new Error("Density split placement cannot also specify side.");
   }
+  const series = normalizePlacementSeries(value.series, groupBy ?? resolvedCategoryField, split);
   const side = split === undefined ? value.side ?? "both" : undefined;
   if (side !== undefined && !DENSITY_PLACEMENT_SIDES.includes(side)) {
     throw new Error(`Unsupported density placement side "${side}".`);
@@ -223,8 +225,32 @@ export function normalizeDensityPlacement(value, {
     categoryField: resolvedCategoryField,
     ...(side === undefined ? {} : { side }),
     width,
+    ...(series === undefined ? {} : { series }),
     ...(split === undefined ? {} : { split })
   });
+}
+
+// A series is one more field the densities of a category are taken by: each
+// value has its own density, and the category band is shared among them by an
+// offset encoding of that field (as grouped bars share it). A split, by
+// contrast, halves one shape between two values.
+function normalizePlacementSeries(value, categoryField, split) {
+  if (value === undefined) return undefined;
+  if (!isPlainObject(value)) {
+    throw new TypeError("Density placement series must be a plain object.");
+  }
+  const unknown = Object.keys(value).find(key => key !== "field");
+  if (unknown !== undefined) {
+    throw new Error(`Unknown density series property "${unknown}".`);
+  }
+  const field = requireField(value.field, "Density series field");
+  if (field === categoryField) {
+    throw new Error("Density series field must differ from its category field.");
+  }
+  if (field === split?.field) {
+    throw new Error("Density series field must differ from its split field.");
+  }
+  return { field };
 }
 
 function validateStoredDensityPlacement(value, groupBy) {
@@ -232,7 +258,7 @@ function validateStoredDensityPlacement(value, groupBy) {
     throw new TypeError("Density placement provenance must be a plain object.");
   }
   const unknown = Object.keys(value).find(
-    key => !["type", "channel", "categoryField", "side", "width", "split"].includes(key)
+    key => !["type", "channel", "categoryField", "side", "width", "series", "split"].includes(key)
   );
   if (unknown !== undefined) {
     throw new Error(`Unknown density placement provenance property "${unknown}".`);
@@ -241,6 +267,7 @@ function validateStoredDensityPlacement(value, groupBy) {
     type: value.type,
     ...(value.side === undefined ? {} : { side: value.side }),
     width: value.width,
+    ...(value.series === undefined ? {} : { series: value.series }),
     ...(value.split === undefined ? {} : { split: value.split })
   }, {
     densityChannel: value.channel,
@@ -267,6 +294,7 @@ function validateStoredDensityPlacement(value, groupBy) {
     value.width === undefined ||
     normalized.width.band !== value.width.band ||
     normalized.width.resolve !== value.width.resolve ||
+    normalized.series?.field !== value.series?.field ||
     !sameSplit
   ) {
     throw new Error("Density placement provenance must be fully normalized.");
@@ -287,7 +315,7 @@ function validateResolvedBandwidths(value, transform) {
       );
     }
     const unknown = Object.keys(item).find(
-      key => !["group", "split", "bandwidth"].includes(key)
+      key => !["group", "series", "split", "bandwidth"].includes(key)
     );
     if (unknown !== undefined) {
       throw new Error(
@@ -310,6 +338,17 @@ function validateResolvedBandwidths(value, transform) {
         `Density resolved bandwidth ${index} requires a nominal group.`
       );
     }
+    if (transform.placement?.series === undefined) {
+      if (Object.hasOwn(item, "series")) {
+        throw new Error(
+          "Density resolved bandwidth cannot store a series without series placement."
+        );
+      }
+    } else if (!Object.hasOwn(item, "series") || !isNominalValue(item.series)) {
+      throw new TypeError(
+        `Density resolved bandwidth ${index} requires a nominal series.`
+      );
+    }
     if (transform.placement?.split === undefined) {
       if (Object.hasOwn(item, "split")) {
         throw new Error(
@@ -326,6 +365,7 @@ function validateResolvedBandwidths(value, transform) {
   for (let index = 0; index < normalized.length; index += 1) {
     const duplicate = normalized.slice(0, index).some(item =>
       Object.is(item.group, normalized[index].group) &&
+      Object.is(item.series, normalized[index].series) &&
       Object.is(item.split, normalized[index].split)
     );
     if (duplicate) {
@@ -586,6 +626,8 @@ export function deriveKernelDensity(values, {
     ? undefined
     : statisticalWeights.entries.filter(entry =>
         (groupField === undefined || isNominalValue(entry.row[groupField])) &&
+        (placement?.series === undefined ||
+          isNominalValue(entry.row[placement.series.field])) &&
         (placement?.split === undefined ||
           isNominalValue(entry.row[placement.split.field]))
       );
@@ -595,6 +637,7 @@ export function deriveKernelDensity(values, {
         typeof row === "object" &&
         Number.isFinite(row[sourceField]) &&
         (groupField === undefined || isNominalValue(row[groupField])) &&
+        (placement?.series === undefined || isNominalValue(row[placement.series.field])) &&
         (placement?.split === undefined || isNominalValue(row[placement.split.field]))
       )
     : validEntries.map(entry => entry.row);
@@ -626,14 +669,19 @@ export function deriveKernelDensity(values, {
   for (const source of groupedSource) {
     const row = statisticalWeights === undefined ? source : source.row;
     const group = groupField === undefined ? undefined : row[groupField];
+    const series = placement?.series === undefined
+      ? undefined
+      : row[placement.series.field];
     const split = placement?.split === undefined
       ? undefined
       : row[placement.split.field];
-    const bySplit = groupedValues.get(group) ?? new Map();
+    const bySeries = groupedValues.get(group) ?? new Map();
+    const bySplit = bySeries.get(series) ?? new Map();
     const groupValues = bySplit.get(split) ?? [];
     groupValues.push(statisticalWeights === undefined ? row[sourceField] : source);
     bySplit.set(split, groupValues);
-    groupedValues.set(group, bySplit);
+    bySeries.set(series, bySplit);
+    groupedValues.set(group, bySeries);
   }
   const groups = [...groupedValues.keys()];
   const observedSplits = placement?.split === undefined
@@ -656,8 +704,10 @@ export function deriveKernelDensity(values, {
   const splits = splitDomain ?? [undefined];
   let outputGroups = 0;
   for (const group of groups) {
-    for (const split of splits) {
-      if (groupedValues.get(group).has(split)) outputGroups += 1;
+    for (const bySplit of groupedValues.get(group).values()) {
+      for (const split of splits) {
+        if (bySplit.has(split)) outputGroups += 1;
+      }
     }
   }
   validateGeneratedItemLimit(
@@ -700,8 +750,8 @@ export function deriveKernelDensity(values, {
   const rows = [];
   const resolvedBandwidths = [];
   for (const group of groups) {
-    for (const split of splits) {
-      const groupValues = groupedValues.get(group).get(split) ?? [];
+    for (const [series, bySplit] of groupedValues.get(group)) for (const split of splits) {
+      const groupValues = bySplit.get(split) ?? [];
       if (groupValues.length === 0) continue;
       const groupWeightSummary = statisticalWeights === undefined
         ? undefined
@@ -718,6 +768,7 @@ export function deriveKernelDensity(values, {
       if (profileBandwidths) {
         resolvedBandwidths.push({
           ...(groupField === undefined ? {} : { group }),
+          ...(placement?.series === undefined ? {} : { series }),
           ...(placement?.split === undefined ? {} : { split }),
           bandwidth: groupBandwidth
         });
@@ -729,6 +780,9 @@ export function deriveKernelDensity(values, {
               ? {}
               : { [placement.categoryField]: "density" }
             : { [groupField]: group }),
+          ...(placement?.series === undefined
+            ? {}
+            : { [placement.series.field]: series }),
           ...(placement?.split === undefined
             ? {}
             : { [placement.split.field]: split }),

@@ -58,7 +58,9 @@ function requireCanvas(program) {
 }
 
 function resolveCanvasState(properties, args, config = {}) {
-  const baseMargin = config.margin ?? DEFAULT_MARGIN;
+  // Margins grown around an exact plot are not the author's: the Canvas is laid
+  // out again from the margins its author gave.
+  const baseMargin = (config.plot === undefined ? undefined : config.requestedMargin) ?? config.margin ?? DEFAULT_MARGIN;
   const baseSize = config.size ?? { width: "explicit", height: "explicit" };
   // A Canvas that grew to hold its guides is laid out again from the size its
   // author gave; an edit that changes no layout leaves it as it stands.
@@ -192,6 +194,22 @@ export const editCanvas = /* @__PURE__ */ action(
       return editComposedCanvas(this, args, editCanvas);
     }
     // A chart with no Canvas yet gets the one the request describes.
+    if (findCanvasGraphic(this)?.type !== "canvas") {
+      validateOptions(args, "editCanvas");
+      return this.createCanvas(args);
+    }
+    return finishCanvasStages(editCanvasStages(this, args));
+  }
+);
+
+// The Basic entry has no compositions: its editCanvas is the single-chart one.
+export const editBasicCanvas = /* @__PURE__ */ action(
+  {
+    op: "editCanvas",
+    description: "Edit canvas properties and authoring bounds.",
+    scope: "any"
+  },
+  function (args = {}) {
     if (findCanvasGraphic(this)?.type !== "canvas") {
       validateOptions(args, "editCanvas");
       return this.createCanvas(args);

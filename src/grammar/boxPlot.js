@@ -9,7 +9,7 @@ export const BOX_FIELDS = Object.freeze({
 });
 
 const TRANSFORM_KEYS = [
-  "type", "category", "field", "method", "whisker", "factor", "as", "summary"
+  "type", "category", "groupBy", "field", "method", "whisker", "factor", "as", "summary"
 ];
 const OUTPUT_KEYS = Object.keys(BOX_FIELDS);
 
@@ -19,6 +19,27 @@ function field(value, label) {
 }
 
 const SUMMARY_KEYS = Object.freeze(["min", "q1", "median", "q3", "max"]);
+
+// A box stands for the rows of one category, or of one category and one value
+// of each `groupBy` field (a series drawn beside the others in the band).
+function groupFields(transform) {
+  return [transform.category, ...(transform.groupBy ?? [])];
+}
+
+function missingKey(value) {
+  return value === undefined || value === null || value === "";
+}
+
+function validateGroupBy(value, category) {
+  if (value === undefined) return;
+  if (!Array.isArray(value) || value.length === 0) {
+    throw new TypeError("Box groupBy must be a non-empty array of field names.");
+  }
+  value.forEach((name, index) => field(name, `Box groupBy[${index}]`));
+  if (new Set(value).size !== value.length || value.includes(category)) {
+    throw new Error("Box groupBy fields must be distinct and differ from the category.");
+  }
+}
 
 export function normalizeBoxSummary(value) {
   if (value === undefined) return undefined;
@@ -30,19 +51,19 @@ export function normalizeBoxSummary(value) {
 }
 
 function derivePrecomputedBoxData(rows, transform) {
-  const { category, summary, as } = transform;
+  const { summary, as } = transform;
+  const fields = groupFields(transform);
   const summaries = [];
   for (const row of rows) {
-    const key = row[category];
-    if (key === undefined || key === null || key === "") continue;
+    if (fields.some(name => missingKey(row[name]))) continue;
     const values = SUMMARY_KEYS.map(role => row[summary[role]]);
     if (!values.every(Number.isFinite)) throw new TypeError("Precomputed box summaries require finite values for all five fields.");
     if (values.some((value, index) => index > 0 && value < values[index - 1])) {
       throw new RangeError("Box summary must satisfy min <= q1 <= median <= q3 <= max.");
     }
     const [min, q1, median, q3, max] = values;
-    summaries.push({ [category]: key, [as.q1]: q1, [as.median]: median, [as.q3]: q3,
-      [as.lowerWhisker]: min, [as.upperWhisker]: max });
+    summaries.push({ ...Object.fromEntries(fields.map(name => [name, row[name]])), [as.q1]: q1, [as.median]: median,
+      [as.q3]: q3, [as.lowerWhisker]: min, [as.upperWhisker]: max });
   }
   if (summaries.length === 0) throw new Error("Box transform requires at least one valid row.");
   return cloneAndFreeze({ summaries, outliers: [] });
@@ -70,6 +91,7 @@ export function validateBoxTransform(value) {
   }
   field(value.category, "Box category field");
   field(value.field, "Box measure field");
+  validateGroupBy(value.groupBy, value.category);
   if (value.method === "precomputed") {
     const summary = normalizeBoxSummary(value.summary);
     if (summary === undefined || value.type !== "boxSummary" || value.field !== summary.median) {
@@ -78,7 +100,7 @@ export function validateBoxTransform(value) {
     if (value.whisker !== undefined || value.factor !== undefined) {
       throw new Error("Precomputed box summaries do not compute whiskers or factors.");
     }
-    validateOutputs(value.as, new Set([value.category, ...Object.values(summary)]));
+    validateOutputs(value.as, new Set([...groupFields(value), ...Object.values(summary)]));
     return value;
   }
   if (value.summary !== undefined) throw new Error("Box summary fields require the precomputed method.");
@@ -93,7 +115,7 @@ export function validateBoxTransform(value) {
   if (whisker === "minmax" && value.factor !== undefined) {
     throw new Error("Box minmax whiskers do not accept factor.");
   }
-  validateOutputs(value.as, new Set([value.category, value.field]));
+  validateOutputs(value.as, new Set([...groupFields(value), value.field]));
   return value;
 }
 
@@ -101,6 +123,7 @@ export function normalizeBoxTransform(options = {}) {
   if (options.summary !== undefined) {
     const summary = normalizeBoxSummary(options.summary);
     const normalized = { type: options.type ?? "boxSummary", category: options.category,
+      ...(options.groupBy === undefined ? {} : { groupBy: options.groupBy }),
       field: options.field ?? summary.median, method: "precomputed", summary, as: options.as ?? BOX_FIELDS };
     if (options.factor !== undefined || (options.whisker !== undefined && options.whisker !== "minmax")) {
       throw new Error("Precomputed box summaries require minmax whiskers without a factor.");
@@ -111,6 +134,7 @@ export function normalizeBoxTransform(options = {}) {
   const {
     type = "boxSummary",
     category,
+    groupBy,
     field: measure,
     whisker = "tukey",
     factor = 1.5,
@@ -122,6 +146,7 @@ export function normalizeBoxTransform(options = {}) {
   const normalized = {
     type,
     category,
+    ...(groupBy === undefined ? {} : { groupBy }),
     field: measure,
     method: "linear",
     ...(whisker === "tukey" ? { factor } : { whisker }),
@@ -136,21 +161,23 @@ export function deriveBoxData(rows, transform) {
   if (!Array.isArray(rows)) throw new TypeError("Box rows must be an array.");
   validateBoxTransform(transform);
   if (transform.method === "precomputed") return derivePrecomputedBoxData(rows, transform);
-  const { category, field: measure, factor, as } = transform;
+  const { field: measure, factor, as } = transform;
+  const fields = groupFields(transform);
   const whisker = transform.whisker ?? "tukey";
   const groups = [];
-  const byCategory = new Map();
+  const byKey = new Map();
   for (const row of rows) {
-    const key = row[category];
     const value = row[measure];
-    if (key === undefined || key === null || key === "" || value === undefined || value === null) continue;
+    if (fields.some(name => missingKey(row[name])) || value === undefined || value === null) continue;
     if (!Number.isFinite(value)) throw new TypeError(`Box field "${measure}" must contain finite numbers.`);
-    if (!byCategory.has(key)) {
-      const group = { key, rows: [] };
-      byCategory.set(key, group);
+    const values = fields.map(name => row[name]);
+    const key = JSON.stringify(values.map(item => [typeof item, item instanceof Date ? item.getTime() : item]));
+    if (!byKey.has(key)) {
+      const group = { values, rows: [] };
+      byKey.set(key, group);
       groups.push(group);
     }
-    byCategory.get(key).rows.push(row);
+    byKey.get(key).rows.push(row);
   }
   if (groups.length === 0) throw new Error("Box transform requires at least one valid row.");
   const summaries = [];
@@ -174,7 +201,8 @@ export function deriveBoxData(rows, transform) {
     const lowerWhisker = inliers[0];
     const upperWhisker = inliers.at(-1);
     summaries.push({
-      [category]: group.key, [as.q1]: q1, [as.median]: median, [as.q3]: q3,
+      ...Object.fromEntries(fields.map((name, index) => [name, group.values[index]])),
+      [as.q1]: q1, [as.median]: median, [as.q3]: q3,
       [as.lowerWhisker]: lowerWhisker, [as.upperWhisker]: upperWhisker,
       [as.lowerFence]: lowerFence, [as.upperFence]: upperFence, [as.count]: sorted.length
     });

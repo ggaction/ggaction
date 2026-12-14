@@ -52,23 +52,30 @@ test("legend edits, data revisions and resize recompute visible items without lo
   assert.equal(serializeProgram(p), stored);
 });
 
-test("invalid overflow fails atomically; a genuinely oversized plot legend fails on a strict Canvas and grows any other", () => {
+test("invalid overflow fails atomically; a plot legend wraps into columns, and one too large even so fails on a strict Canvas and grows any other", () => {
   const source = base();
   const stored = serializeProgram(source);
   for (const overflow of [null, {}, { maxItems: 0 }, { maxItems: 1.5 },
     { maxItems: 2, summary: "unknown" }, { maxItems: 2, extra: true }]) {
     assert.throws(() => source.createLegend({ ...options, overflow }));
   }
-  const strict = chart().createCanvas({ width: 600, height: 600, margin: 60, layout: "strict" })
-    .createData({ id: "rows", values: rows }).createScatterPlot({ x: "x", y: "y", color: "group", guides: false });
-  assert.throws(() => strict.createLegend({ ...options, overflow: false }), /does not fit/);
-  const grown = source.createLegend({ ...options, overflow: false });
+  // A hundred and seven entries wrap into columns down a 480-pixel plot.
+  const wrapped = source.createLegend({ ...options, overflow: false });
   assert.equal(serializeProgram(source), stored);
+  assert.equal(labels(wrapped).length, 107, "every entry is drawn");
+  assert.deepEqual(wrapped.graphicSpec.objects.canvas.properties, { ...source.graphicSpec.objects.canvas.properties });
+  const inside = resolveConcreteGraphicBounds(wrapped.graphicSpec, "colorLegendBackground");
+  assert.ok(inside.top >= 60 && inside.bottom <= 540 && inside.left >= 60 && inside.right <= 540, "the columns stay inside the plot");
+  // On a 180-pixel plot even the columns do not fit: strict refuses, any other Canvas grows.
+  const small = layout => chart().createCanvas({ width: 300, height: 300, margin: 60, ...layout })
+    .createData({ id: "rows", values: rows }).createScatterPlot({ x: "x", y: "y", color: "group", guides: false });
+  assert.throws(() => small({ layout: "strict" }).createLegend({ ...options, overflow: false }), /does not fit/);
+  const grown = small().createLegend({ ...options, overflow: false });
   assert.equal(labels(grown).length, 107, "every entry is drawn");
-  assert.deepEqual(grown.materializationConfigs.canvas.requestedSize, { width: 600, height: 600 });
+  assert.deepEqual(grown.materializationConfigs.canvas.requestedSize, { width: 300, height: 300 });
   const canvas = grown.graphicSpec.objects.canvas.properties, bounds = resolveConcreteGraphicBounds(grown.graphicSpec, "colorLegendBackground");
-  assert.equal(canvas.width, 600);
-  assert.ok(bounds.top >= 0 && bounds.bottom <= canvas.height && bounds.left >= 0 && bounds.right <= 600);
+  assert.ok(canvas.width >= 300 && canvas.height >= 300 && canvas.width * canvas.height > 300 * 300, `${canvas.width}x${canvas.height}`);
+  assert.ok(bounds.top >= 0 && bounds.bottom <= canvas.height && bounds.left >= 0 && bounds.right <= canvas.width);
 });
 
 test("single-point line groups retain nominal numeric labels and correct hidden counts", () => {

@@ -1,4 +1,5 @@
 import { validateStack, emptyPositionPolicy } from "./common.js";
+import { annotateError } from "../../core/diagnostics.js";
 
 export function isCategoricalDensityPosition({
   layer,
@@ -30,12 +31,13 @@ export function resolveAreaPositionPolicy({
       density.placement.channel !== channel ||
       density.placement.categoryField !== field)
     ) {
-      throw new Error(
+      throw annotateError(new Error(
         "Categorical area position requires a matching category density placement."
-      );
+      ), { code: "incompatible-resource", resourceId: layer.id });
     }
     if (args.aggregate !== undefined || args.bin !== undefined || args.stack !== undefined) {
-      throw new Error("Categorical area position does not support aggregate, bin, or stack.");
+      throw annotateError(new Error("Categorical area position does not support aggregate, bin, or stack."),
+        { code: "invalid-option", candidates: ["aggregate", "bin", "stack"] });
     }
     return emptyPositionPolicy();
   }

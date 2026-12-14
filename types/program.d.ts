@@ -657,6 +657,14 @@ export interface DensityPlacementSplit {
   field: string;
   domain?: readonly [unknown, unknown];
 }
+/**
+ * One more field the densities of each category are taken by. Each value has
+ * its own density; an `encodeXOffset`/`encodeYOffset` of the same field on the
+ * category axis stands each in its slot of the band (a violin plot's series).
+ */
+export interface DensityPlacementSeries {
+  field: string;
+}
 export interface BaselineDensityPlacement {
   type: "baseline";
 }
@@ -664,6 +672,7 @@ export interface CategoryDensityPlacement {
   type: "category";
   side?: DensityPlacementSide;
   width?: DensityPlacementWidth;
+  series?: DensityPlacementSeries;
   split?: DensityPlacementSplit;
   scale?: NonPointBandPositionScaleOptions;
 }
@@ -787,6 +796,7 @@ export interface DatasetDensityTransform {
       readonly band: number;
       readonly resolve: DensityWidthResolution;
     };
+    readonly series?: { readonly field: string };
     readonly split?: {
       readonly field: string;
       readonly domain?: readonly [unknown, unknown];
@@ -804,6 +814,7 @@ export interface DatasetDensityTransform {
         readonly bandwidth?: never;
         readonly bandwidths: readonly {
           readonly group?: unknown;
+          readonly series?: unknown;
           readonly split?: unknown;
           readonly bandwidth: number;
         }[];
@@ -3946,10 +3957,22 @@ export type HistogramEncodingOptions = {
   target?: string;
   coordinate?: string;
   stack?: StackMode;
-  xScale?: NonPointQuantitativePositionScaleOptions;
-  yScale?: NonPointZeroSupportingPositionScaleOptions;
   weight?: StatisticalWeight;
 } & (
+  /** Vertical bars bin `field` along x and count on y; horizontal bars bin along y and count on x.
+   * `xScale` and `yScale` keep their channels: the binned position's scale may be logarithmic,
+   * the count's starts at zero. */
+  | {
+      orientation?: "vertical";
+      xScale?: NonPointQuantitativePositionScaleOptions;
+      yScale?: NonPointZeroSupportingPositionScaleOptions;
+    }
+  | {
+      orientation: "horizontal";
+      xScale?: NonPointZeroSupportingPositionScaleOptions;
+      yScale?: NonPointQuantitativePositionScaleOptions;
+    }
+) & (
   | { maxBins?: number; binStep?: never; binBoundaries?: never }
   | { maxBins?: never; binStep: number; binBoundaries?: never }
   | {
@@ -4486,6 +4509,12 @@ export interface BoxPlotOptions {
   x?: string | BoxPlotPositionChannel;
   y?: string | BoxPlotPositionChannel;
   coordinate?: string;
+  /**
+   * A field other than the category is the plot's series: one box per
+   * category and series value, side by side in the category band, with its
+   * legend when the plot shows guides. The category itself, or a constant,
+   * only paints the boxes.
+   */
   color?: string | {
     field: string;
     fieldType?: "nominal" | "ordinal";
@@ -4636,6 +4665,11 @@ export interface ViolinPlotOptions {
   x: ViolinPlotPositionChannel;
   y: ViolinPlotPositionChannel;
   split?: ViolinPlotSplitOptions;
+  /**
+   * The category or the split field paints the violins; any other field is
+   * the plot's series: one violin per category and series value, side by
+   * side in the category band.
+   */
   color?: ViolinPlotColorOptions;
   density?: ViolinPlotDensityOptions;
   area?: ViolinPlotAreaOptions;
@@ -5064,7 +5098,7 @@ export interface CreateECDFPlotOptions {
 }
 export type EditECDFPlotOptions = { target?: string } & Partial<Pick<
   CreateECDFPlotOptions,
-  "data" | "coordinate" | "field" | "missing" | "as"
+  "data" | "coordinate" | "field" | "missing" | "as" | "line" | "labels" | "guides"
 >> & {
   groupBy?: CreateECDFPlotOptions["groupBy"] | false;
   weight?: string | false;
@@ -5389,6 +5423,7 @@ export interface EditRaincloudPlotOptions {
   missing?: "error" | "skip";
   target?: string;
   data?: string;
+  coordinate?: string;
   category?: RaincloudCategoryChannel;
   value?: RaincloudValueChannel;
   orientation?: "vertical" | "horizontal";
@@ -5397,6 +5432,7 @@ export interface EditRaincloudPlotOptions {
   summary?: false | RaincloudSummaryOptions;
   points?: false | RaincloudPointsOptions;
   color?: false | RaincloudColorChannel;
+  guides?: false | CartesianCategoricalPointGuideOptions;
 }
 
 export type GroupEncodingOptions = { target?: string; fieldType?: "nominal" } & (
@@ -5519,15 +5555,18 @@ export type PlotKind =
  *
  * `category`, `value` and `aggregate` (or `summary`) name the plot's roles on
  * every kind, whatever its own create action calls them: on a bar plot they
- * are written as its `x` and `y`.
+ * are written as its `x` and `y`. A statistic is an operation, a parameter
+ * object such as `{ op: "quantile", probability: 0.9 }`, or `false` for none
+ * where the kind draws its values unsummarized; one the kind cannot draw is
+ * refused with `reason: "statistic-unsupported"`.
  */
 export type EditPlotOptions = {
   target?: string;
   orientation?: "vertical" | "horizontal";
   category?: unknown;
   value?: unknown;
-  aggregate?: string;
-  summary?: string | false;
+  aggregate?: AggregateOperation | false;
+  summary?: AggregateOperation | false;
   [option: string]: unknown;
 };
 /** `to` and any option of the new kind's create action, given in the same call. */
@@ -6563,10 +6602,12 @@ type RegressionCommonOptions = {
   x?: string;
   y?: string;
   /**
-   * One fit per value of this field, or `false` for one fit of all points. Omitted, the grouping is the
-   * series of the points, and a regression that follows its points regroups when their series changes.
+   * One fit per value of this field, or `false` for one fit of all points. Omitted or `true`, the
+   * grouping is the series of the points (the field they are colored or shaped by), and a regression
+   * that follows its points regroups when their series changes. Only `true` stands for the series:
+   * every string is a field name.
    */
-  groupBy?: string | false;
+  groupBy?: string | boolean;
   line?: StrokeStyleDetails & { strokeWidth?: number; curve?: CurveInterpolation };
   /**
    * `"follow"` refits when the points' data, x or y change; `"fixed"` keeps what it was fitted to.
@@ -6597,7 +6638,12 @@ export interface EditRegressionOptions {
   data?: string;
   x?: string;
   y?: string;
-  groupBy?: string | false;
+  /**
+   * A field or `false` names the grouping, and it then stays as named. `true` hands it back to the
+   * points: the regression is grouped by their series now and, while it follows them, whenever
+   * their series changes.
+   */
+  groupBy?: string | boolean;
   method?: RegressionMethod;
   degree?: number;
   span?: number;

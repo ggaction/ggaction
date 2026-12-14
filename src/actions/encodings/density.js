@@ -346,6 +346,9 @@ const editDensity = /* @__PURE__ */ action(
               ? {}
               : { side: transform.placement.side }),
             width: transform.placement.width,
+            ...(transform.placement.series === undefined
+              ? {}
+              : { series: transform.placement.series }),
             ...(transform.placement.split === undefined
               ? {}
               : { split: transform.placement.split })
@@ -359,6 +362,7 @@ const editDensity = /* @__PURE__ */ action(
       colorField === transform.groupBy;
     const availableColorFields = [
       groupBy,
+      requestedPlacement?.series?.field,
       requestedPlacement?.split?.field
     ].filter(Boolean);
     if (

@@ -1,4 +1,5 @@
 
+import { fixedPlacementError } from "../placement.js";
 import { legendThemeGap } from "../../../theme/state.js";
 import { conditionalLegendLayer } from "../../../../materialization/legendEncodings.js";
 import { validateTextAlignment } from "../../../../core/validation.js";
@@ -168,7 +169,7 @@ export function normalizeContinuousLegend(args, kind, theme) {
     throw new Error(`Unsupported legend alignment "${align}".`);
   }
   if (["left", "right"].includes(position) && align !== "center") {
-    throw new Error("Side continuous legends require center alignment.");
+    throw fixedPlacementError("Side continuous legends require center alignment.", "align", align);
   }
   const sampling = kind === "opacity" || Object.hasOwn(args, "values")
     ? normalizeLegendSampling(args, {
@@ -342,7 +343,9 @@ export function normalizeItemLegendLayout(args, { multiColumnSide = false } = {}
   validateLegendTitleAlignment(args.titleStyle, titlePosition);
   if (!["top", "left"].includes(titlePosition)) throw new Error(`Unsupported legend titlePosition "${titlePosition}".`);
   if (side && (align !== "center" || titlePosition !== "top" || !multiColumnSide && (direction !== "vertical" || (columns !== undefined && columns !== 1)))) {
-    throw new Error("Side item legends require vertical direction, center alignment, top title and one column.");
+    const [optionPath, value] = align !== "center" ? ["align", align] : titlePosition !== "top" ? ["titlePosition", titlePosition]
+      : direction !== "vertical" ? ["direction", direction] : ["columns", columns];
+    throw fixedPlacementError("Side item legends require vertical direction, center alignment, top title and one column.", optionPath, value);
   }
   const offset = args.offset ?? (isPlotLegend({ position }) ? 8 : 30);
   const itemGap = args.itemGap ?? nativeLegendItemGap("item", { direction, position });

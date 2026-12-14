@@ -1,4 +1,4 @@
-import { deriveHistogramSegments } from "../bars/histogram.js";
+import { deriveHistogramSegments, histogramChannels } from "../bars/histogram.js";
 import { requireSemanticScale } from "../../selectors/scales.js";
 import { resolveRowEncodingValues } from "../rowEncoding.js";
 import { hasPositionBinding, conditionalPositionTemplate } from "../../core/encodingBindings.js";
@@ -25,8 +25,8 @@ export function projectCartesianRows(program,layer,dataset) {
   const rowIndex=new Map(dataset.values.map((row,i)=>[row,i]));
   const histogram=type==="bar"&&resolveBarGrain(layer)==="histogram"?(hasConditionalBarPosition(layer)
     ?conditionalHistogramBarValues(program,layer,dataset,resolvers,{mapColor:false}).segments
-    :deriveHistogramSegments({dataset,layer,xEncoding:template.encoding.x,
-      xScale:requireSemanticScale(program,template.encoding.x.scale),resolvedScales:program.resolvedScales})):undefined;
+    :deriveHistogramSegments({dataset,layer,
+      binScale:requireSemanticScale(program,histogramChannels(template).binEncoding.scale),resolvedScales:program.resolvedScales})):undefined;
   const membership=members=>JSON.stringify(members.map(row=>rowIndex.get(row)).sort((a,b)=>a-b));
   const histogramSlots=new Map();
   for(const segment of histogram??[]) {
@@ -84,7 +84,7 @@ export function projectCartesianRows(program,layer,dataset) {
       if(grain==="histogram") {
         const slot=histogramSlots.get(membership(item.members));
         if(slot===undefined)throw new TypeError("Histogram animation has no native cell slot.");
-        state={kind:"histogram",policy:{layout,...slot},grid:[],radius,points:[{x:position("x",item.channels.x),y:position("y",item.channels.y)},
+        state={kind:"histogram",policy:{orientation:channels.orientation,layout,...slot},grid:[],radius,points:[{x:position("x",item.channels.x),y:position("y",item.channels.y)},
           {x:position("x",item.channels.x2),y:position("y",item.channels.y2)}]};
       } else {
         const offsetChannel=resolveBarOffsetChannel(source),offsetScale=program.resolvedScales[source.encoding[offsetChannel]?.scale];

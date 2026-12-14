@@ -53,7 +53,9 @@ Optional fields are `action`, `operation`, `reason`, `use`, `optionPath`, `resou
 [Layout details](#layout-details). `action` is the action you called and `operation` identifies the innermost wrapped action that
 observed the error (or an explicitly named renderer); they differ when a chart-level action fails inside one of its steps.
 `reason` narrows the code; every value is listed under [Reasons](#reasons). `use` names the action to call instead when the library knows it: a
-`createHorizontalGrid` that names another scale than the grid already follows reports `use: "editHorizontalGrid"`. `optionPath` identifies
+`createHorizontalGrid` that names another scale than the grid already follows reports `use: "editHorizontalGrid"`. `target` is the
+resource that call addresses; pass it as the call's `target` (`source` for `reviseData`, `id` for `removeData`). `use` only names an
+action the program has: on a `ggaction/basic` program a call only the full `ggaction` entry has is said in the message instead. `optionPath` identifies
 the supplied key or the validator's named quantity. `candidates` lists resource
 IDs. `ownerId` identifies a failed dependency owner; `dependencies` lists its
 blocking resources. `expected` is a string or number describing the required
@@ -77,10 +79,18 @@ Resources and data:
 | `reason` | The call was rejected because | Next call |
 | --- | --- | --- |
 | `duplicate-resource` | A `create*` action named another scale or mark than the guide that exists follows | The action in `use`, such as `editHorizontalGrid` |
-| `duplicate-id` | A `create*` action named the `id` of a mark or dataset the chart already has | The action in `use` (`editPlot` for a plot, `reviseData` for a dataset), or another `id` to add a second one |
-| `missing-resource` | There is nothing to edit and nothing to make it from: a legend for a mark with no field encoding, or `editTitle` without `text` on an untitled chart | Add what the message names, such as `encodeColor({ field })` or `text` |
+| `duplicate-id` | A `create*` action named the `id` of a mark or dataset the chart already has, or left out `id` while its default id is taken (`createData()` after a dataset, a second `createReferenceLine()`). Also when a plot names one of its parts after its `id` (`<id>Stem`, `<id>Bin2DData`) and the chart has a resource of that name it did not make that way | The action in `use` with `target` (`editPlot` for a plot, `editRuleMark` for a reference line, `reviseData` for a source dataset, `editDerivedData` for a derived one), or another `id` to add a second one. For a taken part name, another `id` for the plot |
+| `chart-owned` | A data action (`editSummaryData`, `editDerivedData`, `removeData`) named a dataset a plot made for its own marks, such as a dot plot's summary; `resourceId` is the dataset and `target` the plot | The plot's editor in `use` with the plot in `target` (`editPlot`, or `removeMark` to remove it with its data) |
+| `owned-mark` | `removeMark` named a part of a plot, such as a box plot's whisker or a lollipop's stem | `removeMark({ target })` (in `use`) with the plot in `target`; for labels, `removeMarkLabels` |
+| `stale-revision` | A data action named an earlier revision of a dataset; `target` is the current revision | The same call with the id in `target` |
+| `source-dataset` | A derived-data editor named a source dataset | `reviseData({ source })` (in `use`) |
+| `transform-type` | A focused data editor named a dataset of another kind; `expected` is the kind it edits | The editor for that kind |
+| `guide-conflict` | A complete-plot action would draw an axis or legend on another scale or coordinate than the guide the chart has follows | A plot whose positions the chart's axes can show, or a separate view (`createAdjacentPlot`) |
+| `legend-not-kept` | Re-encoding color with a field of another kind needs another kind of legend, and the legend has settings that kind cannot keep, such as a custom item gap or row padding | `removeLegend({ target })` (in `use`), then the call again |
+| `data-order` | `orderCategories` named a waterfall or OHLC plot, which draws its categories in the order of its rows | Order the rows, or set the positions with `editXScale({ target, domain })` (in `use`) |
+| `missing-resource` | There is nothing to edit and nothing to make it from: a legend for a mark with no field encoding, or `editTitle` without `text` on an untitled chart | Add what the message names, such as `encodeColor({ field })` (in `use`) or `text` |
 | `mark-type` | The named target is another type of mark than the action edits | The editor for that mark type, or `editPlot` |
-| `field-unavailable` | The field is not a column of the data the mark reads; `candidates` lists the columns | One of `candidates` |
+| `field-unavailable` | The field is not a column of the data the mark reads, or no row has a value for it; `candidates` lists the columns | One of `candidates` |
 | `domain-required` | A scale has no rows to infer its domain from | Rows, or an explicit scale `domain` |
 | `no-selection` | The action needs a selection and the chart has none, such as `highlightMarks` without `select` | `selectMarks` (in `use`), or pass `select` to the action |
 
@@ -89,10 +99,12 @@ Revising or redrawing a plot with `editPlot` and `switchMark`:
 | `reason` | The call was rejected because | Next call |
 | --- | --- | --- |
 | `no-such-role` | The plot kind has no such role, such as `aggregate` on a scatter plot, which draws one mark per row | Leave the role out |
-| `single-orientation` | `orientation` was given to a kind that has one orientation, such as a histogram or a pie | Leave `orientation` out |
+| `single-orientation` | `orientation` was given to a kind that has one orientation, such as a density plot or a pie | Leave `orientation` out |
 | `role-missing` | The new kind needs a position the current plot cannot supply, such as a category for a histogram redrawn as bars; `optionPath` names the option and `candidates` lists the fields | The same call with both positions named, such as `switchMark({ to: "bar", x: "country", y: "revenue" })` |
 | `not-a-total` | A part-of-whole kind was requested for a summary that does not add up, such as a mean; `candidates` lists the totals | The same call with a total, such as `switchMark({ to: "pie", aggregate: "sum" })` |
 | `not-a-part-of-whole` | A pie, rose, or radial bar plot was asked for a summary that is not a count or a sum; `candidates` lists both | `aggregate: "sum"` or `"count"`. For a mean, append `switchMark({ to: "bar" })` and then `editPlot({ aggregate: "mean" })` |
+| `statistic-unsupported` | The statistic given to `editPlot` is one the plot kind cannot draw, such as `aggregate: false` on a bar plot, a quantile on a dot plot, or `null`; `candidates` lists what it draws (`false` among them where it draws values unsummarized) | `editPlot` (in `use`) with one of `candidates`, such as `editPlot({ aggregate: "mean" })` |
+| `statistic-stated-twice` | One call states two different statistics, such as `value: { field, aggregate: "max" }` beside `summary: "sum"`; `optionPath` names the second | The call with the statistic stated once, such as `editPlot({ aggregate: "max" })` |
 | `no-shared-roles` | The plot kind has no category, value, and series to hand to another kind (parallel coordinates, text, table); `candidates` lists the kinds that do switch | Create the other plot from the data |
 | `not-a-plot-request` | A role word was given for a mark built with `create*Mark` and encoders rather than a `create*Plot` action | The encoder in `use`, such as `encodeX` |
 | `category-order-not-kept` | The edit cannot keep the order set by `orderCategories` | `removeCategoryOrder` (in `use`) or a new `orderCategories`, then the edit again |
@@ -101,10 +113,12 @@ Revising or redrawing a plot with `editPlot` and `switchMark`:
 | `series-not-kept` | The new kind has no series, such as a box plot or a pie, or separates its marks by a field of exactly two values, such as a split violin; the plot is colored by another field | The same call with `color: false`, as the message shows: `switchMark({ to: "box", color: false })` |
 | `reference-not-kept` | A reference line, band, or statistic was drawn against an axis the new kind does not have, such as a value axis on a pie | `removeMark({ target })` (in `use`) with the mark the message names, then the call again |
 | `overlay-not-kept` | The new kind cannot carry an overlay drawn on the plot | `removeMark({ target })` (in `use`) with the overlay id the message names, then the call again |
-| `mark-filter-not-kept` | A filter set with `filterMarks` cannot be applied to the revised plot, for example because it tests a field the new marks do not keep | `removeMarkFilter({ target })` (in `use`), then the call again |
+| `mark-filter-not-kept` | A filter set with `filterMarks` cannot be applied to the revised plot, for example because it tests a field the new marks do not keep, or a raincloud's observations were filtered and the plot is redrawn as another kind | `removeMarkFilter({ target })` (in `use`), then the call again |
+| `point-placement-not-kept` | Jitter or packing set with `jitterPoints` or `packPoints` cannot be applied to the revised points | `removeJitter({ target })` or `removePointPacking({ target })` (in `use`), then the call again |
 | `selection-not-kept` | A selection made with `selectMarks` no longer matches marks of the revised plot | `removeMarkSelection({ selection })` (in `use`) or `editMarkSelection`, then the call again |
 | `statistic-not-kept` | Settings stated on the plot's statistic, such as a bandwidth, do not fit the revised plot | The call without them, then `editPlot` (in `use`) to state them again |
-| `regression-not-kept` | A regression was fitted to the plot's points, and the revised plot is not a point mark with two quantitative positions, such as a line or bar plot or a scatter with a category on x. Also raised by `encodeX`, `encodeY`, and `removeEncoding` on such points | `removeRegression({ target })` (in `use`) with the id of the points in `target`, then the call again |
+| `regression-not-kept` | A regression was fitted to the plot's points, and the revised plot is not a point mark with two quantitative positions, such as a line or bar plot or a scatter with a category on x. Also raised by `encodeX`, `encodeY`, and `removeEncoding` on such points, and by `editPlot` on a plot made by `createRegressionPlot` | `removeRegression({ target })` (in `use`) with the id of the points in `target`, then the call again |
+| `regression-source` | `createRegression({ target })` names a mark that cannot hold a regression: it is not a point mark, or one of its positions is not quantitative (also `editRegression({ sourceBinding: "follow" })` on such points) | A point mark with two quantitative positions in `target`, or a quantitative `encodeX`/`encodeY` first |
 | `regression-group-not-kept` | A regression that takes its grouping from its points cannot be fitted to their new series: a group has too few rows, or color and shape name different fields (`candidates` lists them) | `editRegression({ target, groupBy: false })` (in `use`) or a `groupBy` field, then the call again |
 
 Encodings, selections, and axes:
@@ -122,6 +136,7 @@ Encodings, selections, and axes:
 | `selection-grain` | A selection names a field the drawn marks do not keep, because each mark stands for several rows; `candidates` lists the fields they do keep | Select by one of `candidates`, or filter the data instead of the marks |
 | `channel` | `orderCategories` named a channel that has no categories; `candidates` lists the channel that does | Omit `channel`, or use one of `candidates` |
 | `discrete-axis` | A tick `count` was requested on a category axis | `values` on that axis, or `count` on the other axis |
+| `fixed-placement` | A legend beside the plot or in a plot corner was given an `align`, `direction`, `titlePosition`, or (item legends) `columns` it cannot take; `optionPath` names the option | The option left out, or the call in `use` with `position: "bottom"`, as the message shows: `editLegend({ position: "bottom", align: "left" })` |
 | `outside-domain` | A reference value lies beyond a fixed scale domain | A value inside the domain, or the action in `use` (`editScale({ id, domain })`) first |
 
 Compositions and facets:
@@ -142,10 +157,10 @@ to grow past 16384 pixels a side:
 
 | `reason` | The call was rejected because | Next call |
 | --- | --- | --- |
-| `guide-space` | `layout: "strict"`: the chart title needs more margin on its edge than the Canvas has, or a mark or in-plot legend needs a larger plot (`plotShortfall` says by how much). Exact `plot: { width, height }`: an in-plot legend or table does not fit the plot you gave. Default layout: the content needs a Canvas larger than 16384 pixels a side; the message ends with `Growing the Canvas to <width>×<height> (at most 16384 pixels a side) did not make the room.` | `editCanvas({ width, height })` with `canvas` enlarged by `plotShortfall`, less content (`rowLimit`, legend `columns`, shorter text), or `editCanvas({ layout: "auto" })` |
-| `canvas-overflow` | `layout: "strict"`: an axis, legend, or polar label extends past the Canvas; `canvasOverflow` gives the distance on each side. Exact `plot: { width, height }`: a legend group placed with `at` or an explicit `offset` extends past the Canvas (`requiresExplicitCanvas: true`) | A `margin` or Canvas larger by `canvasOverflow`, the default layout, or an anchor inside the Canvas |
-| `guide-collision` | `layout: "strict"`: two guides overlap on one edge, such as an axis title on its own labels or a legend on an axis | A larger `margin`, another `offset`, or the default layout |
-| `label-overlap` | `layout: "strict"`: axis labels overlap each other. Default layout: they still overlap after wrapping, turning, and thinning, which a `responsive` label policy you wrote can cause | Fewer or shorter labels, `labels: { overlap: "allow" }` at creation, or the default layout without a label policy |
+| `guide-space` | `layout: "strict"`: the chart title needs more margin on its edge than the Canvas has, or a mark or in-plot legend needs a larger plot (`plotShortfall` says by how much). Exact `plot: { width, height }`: an in-plot legend, table, or packed points do not fit the plot you gave; `use` is `"editCanvas"`, `requiredPlot` gives the plot that holds them when it was measured, and the message names `editCanvas({ plot: { width, height } })` and `editCanvas({ plot: false })`. Default layout: the content needs a Canvas larger than 16384 pixels a side; the message ends with `Growing the Canvas to <width>×<height> (at most 16384 pixels a side) did not make the room.` | `editCanvas({ width, height })` with `canvas` enlarged by `plotShortfall`, `editCanvas({ plot: requiredPlot })` or `editCanvas({ plot: false })` on an exact plot, less content (`rowLimit`, legend `columns`, shorter text), or `editCanvas({ layout: "auto" })` |
+| `canvas-overflow` | `layout: "strict"`: an axis, legend, or polar label extends past the Canvas; `canvasOverflow` gives the distance on each side. Exact `plot: { width, height }`: a legend group placed with `at` or an explicit `offset` extends past the Canvas (`requiresExplicitCanvas: true`). Any layout: a negative chart title `offset` moves a title placed from the Canvas edge (`layout: "strict"`, top or left) past that edge (`code: "invalid-value"`, `optionPath: "offset"`, `use: "editTitle"`) | A `margin` or Canvas larger by `canvasOverflow`, the default layout, or an anchor inside the Canvas; for a title, `editTitle({ offset })` with the offset the message names |
+| `guide-collision` | `layout: "strict"`: two guides overlap on one edge, such as an axis title on its own labels or a legend on an axis. Any layout: a negative chart title `offset` moves the title over the plot, which no margin cures (`code: "invalid-value"`, `optionPath: "offset"`, `use: "editTitle"`, `requiresExplicitCanvas: true`) | A larger `margin`, another `offset`, or the default layout; for a title, `editTitle({ offset })` with the offset the message names |
+| `label-overlap` | `layout: "strict"` (also with an exact `plot`): axis labels overlap each other. Default layout and exact `plot`: they still overlap after wrapping, turning, and thinning, which a `responsive` label policy you wrote can cause | Fewer or shorter labels, `labels: { overlap: "allow" }` at creation, or the default layout without a label policy |
 | `layout-unsatisfied` | `responsive.minPlotSize` asks for a larger plot than the Canvas can give | A smaller `minPlotSize`, or a larger Canvas |
 
 ### Layout details
@@ -158,7 +173,8 @@ lengths are logical pixels.
 | `plotShortfall` | `{ width, height }`: how much wider and taller the plot must be | Enlarge the Canvas by that much |
 | `requiredCanvas` | `{ left, right, top, bottom }`: the bounds the measured layout needed | Set the Canvas to at least `right - left` by `bottom - top` |
 | `canvasOverflow` | `{ top, right, bottom, left }`: how far content extends past each Canvas edge, `0` on a side that fits | Add that much margin or Canvas on each side |
-| `requiresExplicitCanvas` | `true` when a legend group you placed with `at` or `offset` leaves a Canvas with exact `plot` dimensions: the library does not move it or grow the margins for it | Change the placement, or set the margin yourself |
+| `requiresExplicitCanvas` | `true` when a placement you wrote is the cause, not the room: a legend group placed with `at` or `offset` that leaves a Canvas with exact `plot` dimensions, or a negative title `offset`. The library does not move it, grow the margins, or grow the Canvas for it | Change the placement, or set the margin yourself |
+| `requiredPlot` | `{ width, height }`: on a Canvas with exact `plot` dimensions, the whole-pixel plot that holds what did not fit | `editCanvas({ plot: requiredPlot })` |
 | `canvas` | `{ width, height }`: the size you asked for | Compare with what is needed |
 | `minPlotSize` | `{ width, height }`: the smallest plot the layout keeps | See why the guides did not fit beside it |
 | `measuredLayout` | `{ status, reason }` of the measured layout, or its message | Tell a layout that ran out of space (`insufficient-space`) from one that did not settle |
@@ -226,8 +242,10 @@ logs; do not log sensitive row contents by default.
   `createCanvas({ layout: "strict" })` rejects the call (`guide-space`,
   `canvas-overflow`, `guide-collision`, `label-overlap`); there, increase the
   margin or the Canvas by the reported `plotShortfall` or `canvasOverflow`, or
-  return to the default layout. An exact placement you wrote (a legend `at`,
-  an exact `plot`) is rejected on either layout. CSS overflow does not fix graphic
+  return to the default layout. An exact placement you wrote (a legend `at`, a
+  negative title `offset`) is rejected on either layout, and so is an in-plot
+  legend or table that does not fit an exact `plot`; that refusal names a plot
+  that holds it and `editCanvas({ plot: false })`. CSS overflow does not fix graphic
   bounds.
 - **A guide is missing or already there:** `edit*` actions for the title, a
   mark's legend, an axis part, or a grid create it when it is missing,

@@ -31,9 +31,9 @@
   ],
   "wraps": [
     "createRegressionData",
-    "createRegressionBand",
     "createRegressionLine",
-    "editSemantic"
+    "editSemantic",
+    "createRegressionBand"
   ],
   "editableVia": [
     "editRegression",
@@ -86,7 +86,7 @@
     {
       "name": "groupBy",
       "required": false,
-      "type": "string | false | undefined"
+      "type": "string | boolean | undefined"
     },
     {
       "name": "line",

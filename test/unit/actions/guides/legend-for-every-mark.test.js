@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { chart } from "ggaction";
+import { getErrorDetails } from "ggaction/diagnostics";
 
 // One rule for every mark: a field encoding on a channel that has a legend
 // recipe gets a legend whenever guides are on, whether the field was given at
@@ -124,4 +125,56 @@ for (const guides of [false, { legend: false }]) {
       assert.deepEqual(legendChannels(program.encodeColor({ target: "p", field: "c" })), []);
     });
   }
+}
+
+// A plot handed over without its series (`color: false`) keeps the legend the
+// new kind draws for its own roles: the author did not take that legend away.
+// A legend the author did remove stays removed.
+for (const [from, create] of Object.entries({
+  strip: b => b.createStripPlot({ id: "p", x: "c", y: "v" }),
+  scatter: b => b.createScatterPlot({ id: "p", x: "c", y: "v" }),
+  bar: b => b.createBarPlot({ id: "p", x: "c", y: { field: "v", aggregate: "sum" } })
+})) {
+  for (const [how, colored] of Object.entries({
+    editPlot: p => p.editPlot({ target: "p", color: "s" }),
+    encodeColor: p => p.encodeColor({ target: "p", field: "s" })
+  })) {
+    test(`${from} coloured by ${how} and switched to a pie without it keeps the pie's legend`, () => {
+      const series = colored(create(base()));
+      const pie = series.switchMark({ target: "p", to: "pie", color: false, aggregate: "sum" });
+      assert.deepEqual(legendChannels(pie), ["color"]);
+      const removed = series.removeLegend({ target: "p" }).switchMark({ target: "p", to: "pie", color: false, aggregate: "sum" });
+      assert.deepEqual(legendChannels(removed), []);
+    });
+  }
+}
+
+// Where the legend stands is one decision for all its blocks: a layout
+// request without channels moves every block of the target, for every pair
+// of separate legends; any other request still names its block.
+for (const [name, make] of Object.entries({
+  "point colour and shape": b => b.createScatterPlot({ id: "p", x: "u", y: "v", color: "s" })
+    .encodeColor({ target: "p", field: "c" }).encodeShape({ target: "p", field: "s" }),
+  "bar colour and stroke": b => b.createBarPlot({ id: "p", x: "c", y: { field: "v", aggregate: "sum" }, color: "s" })
+    .encodeStroke({ target: "p", field: "k" })
+})) {
+  test(`${name}: editLegend({ position }) moves every legend block`, () => {
+    const program = make(base());
+    const blocks = Object.values(program.guideConfigs.legend).filter(config => config?.target === "p");
+    assert.ok(blocks.length > 1);
+    for (const position of ["top", "bottom", "left"]) {
+      const moved = program.editLegend({ target: "p", position });
+      for (const config of Object.values(moved.guideConfigs.legend).filter(config => config?.target === "p")) {
+        assert.equal(config.position, position, `${config.kind} at ${position}`);
+      }
+    }
+    assert.throws(() => program.editLegend({ target: "p", title: "x" }), error => {
+      const details = getErrorDetails(error);
+      assert.equal(details.code, "invalid-option");
+      assert.equal(details.optionPath, "channels");
+      assert.equal(typeof program[details.use], "function");
+      assert.ok(details.candidates.length > 1);
+      return true;
+    });
+  });
 }

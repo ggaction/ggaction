@@ -54,10 +54,12 @@ export function resolveSeriesLayoutPlan(program, { id: target, layer, dataset },
     if (grain === undefined || encoding.x?.scale === undefined || encoding.y?.scale === undefined) throw new Error("Series layout requires a complete bar.");
     if (mode === "center") throw new Error("Centered bars are not supported.");
     if (mode === "wiggle") throw new Error("Wiggle is supported only for vertical area series.");
-    if (grain === BAR_GRAINS.ranged && mode !== "overlay") throw new Error("Ranged bars support only overlay layout.");
+    // A ranged bar spans its own interval: its series overlap or stand side
+    // by side in the category band, never on top of each other.
+    if (grain === BAR_GRAINS.ranged && !["overlay", "group"].includes(mode)) throw new Error("Ranged bars support only overlay or group layout.");
     if (grain === BAR_GRAINS.centered && mode !== "overlay") throw new Error("Numeric-center bars support only overlay layout.");
     if (grain === BAR_GRAINS.aggregate) deriveBarAggregates(dataset.values, updated);
-    if (mode === "group" && grain === BAR_GRAINS.aggregate) {
+    if (mode === "group" && [BAR_GRAINS.aggregate, BAR_GRAINS.ranged].includes(grain)) {
       if (encoding.group === undefined) throw new Error("Grouped bars require a group encoding.");
       readSeriesIdentity(dataset.values, updated);
       offsetChannel = `${channels.category}Offset`;

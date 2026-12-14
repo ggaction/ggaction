@@ -23,8 +23,9 @@
   body와 label은 같은 logical item key를 가지며 highlight 시 label stroke는 body stroke와 분리한다.
 - 라벨은 4px inset의 stage 내부 직사각형에 공통 word/grapheme wrapping으로 배치한다. 전체 줄 높이는
   fontSize+(줄 수−1)×1.2×fontSize다. 내부에 들어가지 않으면 down/up은 stage 오른쪽, left/right는
-  stage 아래의 같은 진행 구간 내 viewport 빈 lane을 사용한다. 양쪽 모두 부족하면 명시 오류다.
-  Canvas/값/geometry를 자동 확대·수정하지 않으며 label의 Text.lines와 anchor만 저장한다.
+  stage 아래의 같은 진행 구간 내 viewport 빈 lane을 사용한다. 양쪽 모두 부족하면 `reason: "guide-space"` 오류다.
+  기본 Canvas에서는 이 오류로 Canvas가 커지고(CORE.md "Space refusals on a default Canvas"), `layout: "strict"`와
+  exact-inner `plot`에서만 거부한다. 값/geometry는 수정하지 않으며 label의 Text.lines와 anchor만 저장한다.
   `labels:false`는 측정과 배치를 생략한다. 공통 formatter의 원문 text와 resolved lines는 구분한다.
   exact font profile은 wrapping 중 필요한 모든 query를 준비해야 하며 누락 측정·줄 높이 오류는
   create/edit의 첫 state-changing child 전에 거부한다. Canvas 크기·fontSize 또는 labels:false로 해결한다.

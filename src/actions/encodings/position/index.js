@@ -1,7 +1,7 @@
 import { rebindAlignedAreaPosition } from './areaAlignment.js';
 import { assertSharedPositionMeaning } from '../../../selectors/plotComposition.js';
 import { stackLayoutMode } from "../seriesLayout.js";
-import { resolveBarGrain } from "../../../grammar/bars/policy.js";
+import { resolveBarChannels, resolveBarGrain } from "../../../grammar/bars/policy.js";
 import { action } from "../../../core/action.js";
 import {
   getPositionEncodingMaterializationSteps
@@ -188,7 +188,8 @@ function encodePosition(program, channel, args, operation) {
       updated.encoding?.x?.scale !== undefined && updated.encoding?.y?.scale !== undefined) {
     const requested = Object.hasOwn(args, "stack") ? args.stack : undefined;
     const mode = requested !== undefined ? stackLayoutMode(requested) : updated.layout?.mode ??
-      (layer.mark.type === "bar" && resolveBarGrain(updated) === "histogram" ? stackLayoutMode(updated.encoding.y.stack) : undefined);
+      (layer.mark.type === "bar" && resolveBarGrain(updated) === "histogram"
+        ? stackLayoutMode(updated.encoding[resolveBarChannels(updated).measure].stack) : undefined);
     if (mode !== undefined && (layer.mark.type === "area" || resolveBarGrain(updated) !== undefined)) {
       return applyDetachedScaleRematerialization(next.layoutSeries({ target, mode }), [layer]);
     }

@@ -1,5 +1,6 @@
 import { resolveOptionalUserId, validateUserId } from "../../core/identifiers.js";
 import { findLayer, hasLayer, resolveConfiguredOwner } from "../../selectors/layers.js";
+import { defaultIdHolder } from "../../selectors/markOwners.js";
 
 const CATEGORICAL = Object.freeze(["nominal", "ordinal"]);
 
@@ -57,7 +58,8 @@ export function resolveGradientPlotId(program, requested) {
     label: "Gradient-plot id",
     operation: "createGradientPlot",
     ambiguous: hasLayer(program, "gradientPlot") ||
-      program.graphicSpec.objects.gradientPlot !== undefined
+      program.graphicSpec.objects.gradientPlot !== undefined,
+    ...defaultIdHolder(program, "gradientPlot")
   });
 }
 

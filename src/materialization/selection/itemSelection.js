@@ -26,7 +26,7 @@ export function resolveItemSelection(program, items, selector) {
           : ` These marks can be selected by ${known.map(value => `"${value}"`).join(", ")}.`} To keep only some rows before they are summarized, filter the data instead.`;
       throw annotateError(new Error(
         `Selection ${kind} "${key}" is not uniquely defined at the target ${normalized.grain} grain.${hint}`
-      ), { reason: "selection-grain", [kind === "field" ? "field" : "key"]: key, candidates: known });
+      ), { code: "invalid-value", reason: "selection-grain", optionPath: "select", [kind === "field" ? "field" : "key"]: key, candidates: known });
     }
   }
   return Object.freeze({

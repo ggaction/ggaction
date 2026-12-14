@@ -424,7 +424,7 @@ Evidence: `test/unit/grammar/stroke-style.test.js`, `test/unit/grammar/rounded-r
 ## `removeJitter`
 
 - Signature: `removeJitter({ target? } = {})`.
-- Lifecycle: Assignment removal. Stored jitter가 있는 current/unique point target을 infer한다.
+- Lifecycle: Assignment removal. Stored jitter가 있는 unique point target을 infer한다. Recency(current mark)로 고르지 않으며 여럿이면 `code: "ambiguous-resource"`와 `candidates`로 거절한다.
 - Effect: `materializationConfigs.jitters[target]`을 structural remove하고 wrapped point rematerialization으로
   semantic scale position을 복구한다. Semantic encoding, data, scale, mark와 unrelated configs는 보존한다.
 
@@ -452,7 +452,9 @@ Evidence: `test/unit/grammar/stroke-style.test.js`, `test/unit/grammar/rounded-r
   포함하며 `padding`의 기본은 1 logical pixel이다.
 - Placement는 measure coordinate와 stable source index 또는 unique `key` identity 순서의
   `point-pack-greedy-v1` 문법이다. 같은 input/state는 환경과 호출 순서에 관계없이 같은 concrete position을 낸다.
-- `overflow` 기본 `"error"`는 충돌 없는 위치가 없으면 program 전체를 보존하고 실패한다.
+- `overflow` 기본 `"error"`는 충돌 없는 위치가 없으면 program 전체를 보존하고 실패한다. 이 실패는 layout reason을
+  실어 기본 Canvas에서는 plot이 커지도록 Canvas가 커지고(CORE.md "Space refusals on a default Canvas"),
+  `layout: "strict"`와 exact-inner `plot`에서만 그대로 거부된다.
   `"overlap"`은 충돌 수, displacement 순으로 best-effort 위치를 선택하고 `resolved.unresolvedItemCount`와
   item별 `collisionCount`를 기록한다.
 - State는 `materializationConfigs.pointPacking[target]`이 policy와 resolution을 소유한다. Canvas, scale,
@@ -481,7 +483,7 @@ Evidence: `test/unit/grammar/stroke-style.test.js`, `test/unit/grammar/rounded-r
 ## `removePointPacking`
 
 - Signature: `removePointPacking({ target? } = {})`.
-- Stored packing이 있는 current/unique point target을 찾아 assignment를 제거하고 wrapped point
+- Stored packing이 있는 unique point target(recency로 고르지 않으며 여럿이면 `ambiguous-resource`)을 찾아 assignment를 제거하고 wrapped point
   rematerialization으로 현재 semantic scale position을 복구한다. 다른 semantic/config state는 보존한다.
 - Evidence: `test/unit/actions/marks/point-packing.test.js`.
 
@@ -506,6 +508,12 @@ mark/guide를 다시 계산한다. Explicit domain과 consumer가 없는 named s
   selection/highlight ownership, legends owned by the removed marks and unreferenced generated datasets.
 - User source datasets, coordinates and scales are preserved. Axes and grids are removed only when the removed
   mark was their last position-scale consumer; shared guides remain.
+- Without `target` the owner is the one stable mark (chart notes — labels, reference lines, annotations — and owned
+  parts are not candidates). Removal is never decided by recency: with several stable marks the call refuses with
+  `{ code: "ambiguous-resource", optionPath: "target", candidates }`. An unknown target refuses with
+  `{ code: "missing-resource", optionPath: "target", resourceId, candidates }`; a generated part refuses with
+  `{ code: "incompatible-resource", reason: "owned-mark", resourceId, use: "removeMark", target: <plot owner> }`
+  (labels: `use: "removeMarkLabels"`).
 
 ### Formal values — `removeMark`
 
@@ -1293,7 +1301,7 @@ Horizontal Cartesian lines transpose the same series derivation when X is quanti
 ## `removeMarkLabels`
 
 - Signature: `removeMarkLabels({ target } | { source } | {})`. At most one selector is given. With neither, the source is the
-  current labelled mark, otherwise the one mark that has labels; several labelled marks refuse with
+  one mark that has labels, never the labels made last; several labelled marks refuse with
   `removeMarkLabels source is ambiguous; provide source ("a" or "b")` (`code: "ambiguous-resource"`, `candidates`), and a
   chart with no labels is returned unchanged (LIFECYCLE.md). Evidence: `test/unit/actions/charts/unchanged-requests.test.js`.
 - Full-only mutable-resource action. `target` accepts one source-owned Text label layer. Independent Text and annotations use

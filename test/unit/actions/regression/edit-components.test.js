@@ -75,8 +75,12 @@ test("forwards create-time regression component appearance", () => {
 
 test("rejects non-regression targets and invalid component edits", () => {
   const program = createCarsRegressionScatterplot(cars);
-  assert.throws(() => program.editRegressionBand({}), /requires color, opacity/);
-  assert.throws(() => program.editRegressionLine({}), /requires strokeWidth or curve/);
+  // An edit that states nothing returns the chart as it is (LIFECYCLE.md).
+  for (const action of ["editRegressionBand", "editRegressionLine", "editRegression"]) {
+    const same = program[action]({});
+    assert.deepEqual(same.semanticSpec, program.semanticSpec, action);
+    assert.deepEqual(same.graphicSpec, program.graphicSpec, action);
+  }
   assert.throws(
     () => program.editRegressionBand({ target: "densities", opacity: 0.2 }),
     /Unknown regression band target/

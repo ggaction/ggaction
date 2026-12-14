@@ -46,7 +46,7 @@ export function resolveTarget(program, requested) {
   if (candidates.length === 0) {
     throw annotateError(new Error(
       "createLegend found no mark with a color or stroke encoding to describe. Add one first, for example encodeColor({ field })."
-    ), { reason: "missing-resource", resource: "legend" });
+    ), { code: "missing-resource", reason: "missing-resource", resource: "legend", use: "encodeColor" });
   }
   if (candidates.length !== 1) {
     throw new Error(

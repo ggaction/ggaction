@@ -1,4 +1,4 @@
-import { nothingStated } from "../../core/diagnostics.js";
+import { annotateError, nothingStated } from "../../core/diagnostics.js";
 import { action } from "../../core/action.js";
 import { validateUserId } from "../../core/identifiers.js";
 import { validateOptionObject } from "../../core/validation.js";
@@ -111,9 +111,10 @@ function channelScaleIds(program, channel) {
 function requireSingleScale(ids, operation, scope) {
   if (ids.length === 1) return ids[0];
   if (ids.length === 0) {
-    throw new Error(`${operation} could not find a ${scope} scale.`);
+    throw annotateError(new Error(`${operation} could not find a ${scope} scale.`), { code: "missing-resource" });
   }
-  throw new Error(`${operation} ${scope} scale is ambiguous; provide id or target.`);
+  throw annotateError(new Error(`${operation} ${scope} scale is ambiguous; provide id or target.`),
+    { code: "ambiguous-resource", optionPath: "id", candidates: ids });
 }
 
 function validateScaleChannel(program, id, channel, operation) {

@@ -80,5 +80,5 @@ function reviseExistingGuide(program, args, error) {
 registerActionRecovery(reviseExistingGuide);
 
 export function missingGuide(message, details = {}) {
-  return annotateError(new Error(message), { reason: "missing-resource", ...details });
+  return annotateError(new Error(message), { code: "missing-resource", reason: "missing-resource", ...details });
 }

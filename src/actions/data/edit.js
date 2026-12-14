@@ -1,6 +1,7 @@
-import { annotateError, nothingStated } from "../../core/diagnostics.js";
+import { annotateError, chartOwned, getErrorDetails, nothingStated } from "../../core/diagnostics.js";
 import { reviseSourceDataResourcesStages } from "./resourceRevision.js";
 import { findLayer } from "../../selectors/layers.js";
+import { chartOwnedDatasets, markEditAction } from "../../selectors/markOwners.js";
 import { findRaincloudParent } from "../../selectors/raincloud.js";
 import { synchronizeBoxFilter } from "../boxPlots/components.js";
 import { synchronizeEndpointFilter } from "./filterCompanions.js";
@@ -11,7 +12,7 @@ import { bindFilterTransform } from "./filterBinding.js";
 import { ownRecord } from "../../core/ownData.js";
 import {resolveDatasetTransformInputs} from "./shared.js";
 import { bindComputedTransform } from "./computedBinding.js";
-import { action, closedAction } from "../../core/action.js";
+import { action, closedAction, registerRequestRefusal } from "../../core/action.js";
 import { isPlainObject } from "../../core/immutable.js";
 import { validateUserId } from "../../core/identifiers.js";
 import { validateKeys, validateWorkLimit } from "../../core/validation.js";
@@ -40,29 +41,6 @@ const GENERIC_OPTIONS = Object.freeze([
   "target", "definition", "dependents"
 ]);
 const DEPENDENT_POLICIES = new Set(["reject", "recompute"]);
-const CREATOR_BY_TYPE = Object.freeze({
-  bin: "createBinData",
-  bin2d: "createBin2DData",
-  complete: "createCompleteData",
-  computed: "createComputedData",
-  density: "createDensityData",
-  ecdf: "createECDFData",
-  filter: "filterData",
-  flatten: "createFlattenData",
-  lookup:"createLookupData",
-  fold: "createFoldData",
-  pivot: "createPivotData",
-  impute: "createImputedData",
-  interval: "createIntervalData",
-  normalize: "createNormalizedData",
-  regression: "createRegressionData",
-  regressionStatistics: "createRegressionStatisticsData",
-  sort: "createSortedData",
-  stack: "createStackData",
-  summary: "createSummaryData",
-  timeUnit: "createTimeUnitData",
-  window: "createWindowData"
-});
 const REVISION_ROLE = Object.freeze({
   bin: "BinData",
   bin2d: "Bin2DData",
@@ -115,11 +93,10 @@ function staleOwnerRecord(program, requested, type) {
   });
 }
 
-function topLevelCreatorRecorded(program, dataset) {
-  const creator = CREATOR_BY_TYPE[dataset.transform?.[0]?.type];
-  return creator !== undefined && program.trace.children.some(node =>
-    node.op === creator && node.args?.id === dataset.id
-  );
+function staleRevision(requested, record) {
+  return annotateError(new Error(`Derived dataset revision "${requested}" is stale.` +
+    ` Name its owner "${record.owner}" instead: it stands for the current revision.`),
+  { code: "stale-result", reason: "stale-revision", resourceId: requested, target: record.owner, candidates: [record.owner] });
 }
 
 export function resolveDerivedDataOwner(program, target, type) {
@@ -128,46 +105,50 @@ export function resolveDerivedDataOwner(program, target, type) {
     record.owner === requested || record.current === requested
   );
   if (matching.length > 1) {
-    throw new Error(`Derived dataset target "${requested}" is ambiguous.`);
+    throw annotateError(new Error(`Derived dataset target "${requested}" is ambiguous.`),
+      { code: "ambiguous-resource", resourceId: requested, candidates: matching.map(record => record.owner) });
   }
   if (matching.length === 1) {
     const record = matching[0];
     if (record.dataset === undefined) {
-      throw new Error(
+      throw annotateError(new Error(
         `Derived dataset owner "${record.owner}" has no current dataset.`
-      );
+      ), { code: "missing-resource", resourceId: record.owner });
     }
     return { ...record, lazy: false };
   }
 
   const dataset = findDataset(program, requested);
+  const stale = staleOwnerRecord(program, requested, type);
+  if (stale !== undefined) throw staleRevision(requested, stale);
   if (dataset === undefined) {
-    throw new Error(staleOwnerRecord(program, requested, type) !== undefined
-      ? `Derived dataset revision "${requested}" is stale.`
-      : `Unknown derived dataset owner "${requested}".`
-    );
-  }
-  if (staleOwnerRecord(program, requested, type) !== undefined) {
-    throw new Error(`Derived dataset revision "${requested}" is stale.`);
+    throw annotateError(new Error(`Unknown derived dataset owner "${requested}".`), {
+      code: "missing-resource", resourceId: requested,
+      candidates: ownerRecords(program, type).map(record => record.owner)
+    });
   }
   if (dataset.source === undefined || dataset.transform?.length !== 1) {
-    throw new Error(
+    throw annotateError(new Error(
       `Dataset "${requested}" is a source dataset and cannot be edited.`
-    );
+    ), { code: "incompatible-resource", reason: "source-dataset", resourceId: requested, use: "reviseData" });
+  }
+  // What a chart action made for its marks is changed through its owner,
+  // whichever data editor names it.
+  const plot = chartOwnedDatasets(program).get(dataset.id);
+  if (plot !== undefined) {
+    throw chartOwned(`Derived dataset "${requested}" is chart-owned; use its owning chart editor.`,
+      requested, plot, markEditAction(program, plot));
   }
   const currentType = dataset.transform[0].type;
   if (type !== undefined && currentType !== type) {
-    throw new Error(
+    throw annotateError(new Error(
       `Derived dataset "${requested}" is ${currentType}, not ${type}.`
-    );
+    ), { code: "incompatible-resource", reason: "transform-type", resourceId: requested, expected: type });
   }
-  if (
-    findTransformPolicy(currentType)?.editable !== true ||
-    !topLevelCreatorRecorded(program, dataset)
-  ) {
-    throw new Error(
+  if (findTransformPolicy(currentType)?.editable !== true) {
+    throw annotateError(new Error(
       `Derived dataset "${requested}" is chart-owned; use its owning chart editor.`
-    );
+    ), { code: "incompatible-resource", reason: "chart-owned", resourceId: requested });
   }
   return {
     family: currentType,
@@ -534,10 +515,16 @@ export const editDerivedData = /* @__PURE__ */ closedAction(
 function soleDerivedOwner(program, type, op) {
   const owners = ownerRecords(program, type).filter(record => record.dataset !== undefined).map(record => record.owner);
   if (owners.length === 1) return owners[0];
+  // A dataset of that kind a plot made is changed through the plot.
+  const plots = owners.length !== 0 ? [] : [...new Set([...chartOwnedDatasets(program)]
+    .filter(([id]) => findDataset(program, id)?.transform?.[0]?.type === type).map(([, owner]) => owner))];
+  const use = plots.length === 1 ? markEditAction(program, plots[0]) : undefined;
   throw annotateError(new TypeError(owners.length === 0
-    ? `${op} requires target. This chart has no standalone ${type} dataset to edit.`
+    ? `${op} requires target. This chart has no standalone ${type} dataset to edit.` +
+      (use === undefined ? "" : ` The ${type} "${plots[0]}" draws is its own: use ${use}({ target: "${plots[0]}", ... }).`)
     : `${op} requires target. This chart has ${owners.map(id => `"${id}"`).join(", ")}: pass target.`),
-  { code: owners.length === 0 ? "missing-resource" : "ambiguous-resource", candidates: owners, use: op });
+  { code: owners.length === 0 ? "missing-resource" : "ambiguous-resource", candidates: owners,
+    ...(owners.length === 0 ? {} : { optionPath: "target" }), ...(use === undefined ? {} : { use, target: plots[0] }) });
 }
 
 function focusedEditor(op, type, properties) {
@@ -683,3 +670,18 @@ export const EDIT_DERIVED_DATA_ACTIONS = Object.freeze({
   editPivotData,
   editImputedData
 });
+
+// A plot drawn from a summary table its author made has no summary of its
+// own to change: a request for one names the table and its editor.
+function authoredSummary(source, args, error) {
+  const details = getErrorDetails(error);
+  if (details?.reason !== "no-such-role" || details.optionPath !== "aggregate" || typeof details.target !== "string" ||
+    typeof source.editSummaryData !== "function") return undefined;
+  const dataset = findDataset(source, findLayer(source, details.target)?.data);
+  if (dataset?.transform?.[0]?.type !== "summary" || chartOwnedDatasets(source).has(dataset.id)) return undefined;
+  return annotateError(new error.constructor(`${error.message} "${details.target}" draws the summary table "${dataset.id}": ` +
+    `change what it summarizes with editSummaryData({ target: "${dataset.id}", aggregates }).`, { cause: error }),
+  { ...details, use: "editSummaryData", target: dataset.id });
+}
+registerRequestRefusal(authoredSummary);
+
