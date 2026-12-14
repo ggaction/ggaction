@@ -48,6 +48,12 @@ Current direct-action contracts for this domain. Shared notation and lifecycle r
 - `field`: finite quantitative input field. Missing and non-finite rows are omitted.
 - `groupBy`: one field, a unique field array, or omission for one ungrouped summary. Group output follows
   source first appearance.
+- 구간이 정의되지 않은 group(평균 구간에서 finite 값이 둘 미만)은 row가 없고, 그 group은 구간·중심 mark와
+  automatic 축 domain에 없다. Group이 있는데 어느 group도 구간을 정의하지 않으면 `invalid-value`,
+  `reason: "statistic-undefined"`, `statistic`(extent), `field`, `candidates: ["iqr"]`로 거부한다.
+  `createIntervalPlot`/`createErrorBar` 요청에서는 `use`가 그 action이고 메시지가
+  `{ center: "median", extent: "iqr" }`를 말한 같은 호출을 가리킨다(값 하나인 group에도 정의된다).
+  Evidence: `test/unit/actions/charts/undefined-statistic.test.js`.
 - Defaults: `center: "mean"`, `extent: "ci"`, `method: "student-t"`, `level: 0.95`. Mean supports
   `stderr`, sample `stdev`, and two-sided `ci` with `"normal" | "student-t"`; median supports only `iqr`
   and does not accept `method` or `level`.

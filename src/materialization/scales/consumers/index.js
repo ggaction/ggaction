@@ -17,7 +17,7 @@ import {
   readConsumerFieldValues,
   requireConsumerDataset
 } from "./common.js";
-import { resolveMarkFamilyConsumerValues } from "./families.js";
+import { drawnGroupDataset, resolveMarkFamilyConsumerValues } from "./families.js";
 import { contourScaleValues } from "../../contour/scaleValues.js";
 import { CATEGORY_ORDER_CHANNELS, resolveCategoryOrder } from "../../../grammar/categoryOrder.js";
 import { resolveHistogramInput } from
@@ -81,7 +81,7 @@ export function resolveConsumerValuesForDataset(program, consumer, dataset) {
     return resolveHistogramInput(dataset, consumer.encoding).values;
   }
   if (isDirectCategoricalConsumer(consumer)) {
-    return readConsumerFieldValues(program, consumer, dataset, scale);
+    return readConsumerFieldValues(program, consumer, drawnGroupDataset(program, consumer, dataset), scale);
   }
   const family = resolveMarkFamilyConsumerValues(program, consumer, dataset);
   return family.matched

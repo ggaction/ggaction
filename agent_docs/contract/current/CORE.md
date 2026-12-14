@@ -898,7 +898,7 @@ See [Text annotation](MARKS.md#createannotation) and `test/unit/annotation-scree
   Evidence: `test/unit/actions/data/bootstrap-mean-ci.test.js`, `test/charts/bootstrap-mean-ci/`.
 
 
-- Signature: `createSummaryData({ id, source?, groupBy?, aggregates, members?, weight? })`
+- Signature: `createSummaryData({ id, source?, groupBy?, aggregates, members?, weight?, missing?, empty? })`
 - `id`, `source`: 새 immutable derived dataset ID와 existing materialized source다. `source` 생략 시
   current data를 사용한다.
 - `groupBy`: field name 또는 unique field-name array이며 기본은 `[]`다. Observed group을 source의 첫
@@ -917,6 +917,22 @@ See [Text annotation](MARKS.md#createannotation) and `test/unit/annotation-scree
   quantile을 적용하고 실제 row를 복제하지 않는다. Reliability quantile은 equal values의 weight를 합친
   inverse CDF다. Sample denominator는 frequency `W-1`, reliability `W-W2/W`; standard error의 effective
   size는 각각 `W`, `W²/W2`다. Weighted CI와 ordered/nominal aggregates는 명시적으로 거부한다.
+- `empty`: 통계가 정의되지 않은 group(표본 하나의 stdev/variance/stderr/CI, finite 값이 없는 수치 통계)이
+  무엇이 되는지 정한다. 생략하면 row를 유지하고 output field에 값을 쓰지 않는다. `"null"`은 명시적 `null`을,
+  `"identity"`는 sum에 `0`을 쓰고 둘 다 calculation report를 남긴다. `"omit"`은 요청한 aggregate 중 하나라도
+  정의되지 않은 group의 row를 결과에서 뺀다. 모든 row에 숫자가 필요한 mark(point/line/area)는 그러면 통계가
+  정의된 group만 그린다. `"omit"`에서 group이 있는데 어느 group도 통계를 정의하지 않으면
+  `invalid-value`, `reason: "statistic-undefined"`, `statistic`, `field`, `candidates`, `use`로 거부한다
+  (ENCODINGS.md의 단일 규칙). Plot이 스스로 만드는 summary(`createAreaPlot`/`createRadarPlot`/`createHeatmap`의
+  `{ field, aggregate }`, summary로 다시 그린 point, dot/lollipop/dumbbell의 summary)는 `"omit"`을 쓰고,
+  `missing: "break"` area만 row를 유지한다. 다른 값은 `Summary empty must be "null", "identity" or "omit".`로
+  거부한다. `editSummaryData({ target, empty })`가 같은 값을 받는다.
+- 값 없는 summary row를 읽지 못한 mark: 저자가 만든 summary(`empty` 생략)를 point/line/area가 읽다가
+  `Field "<as>" must contain a finite number at row <n>.`로 실패하면 같은 `statistic-undefined` 거부가 되고
+  (`resourceId`와 `target`은 summary, `statistic`/`field`는 그 aggregate), `use`는
+  `editSummaryData({ target, empty: "omit" })`다. Summary를 고치는 `editSummaryData` 요청 자체가 그 상태를 만들면
+  같은 호출에 `empty: "omit"`을 더하라고 말한다. 저자 원본 data의 값 없는 row는 이 규칙의 대상이 아니다.
+  Evidence: `test/unit/actions/data/calculation-policies.test.js`.
 - Effect: normalized `summary` provenance와 concrete values를 같은 호출에서 완성한다. Ungrouped empty
   source는 aggregate identity를 표현하는 한 row를 만들며 `count`는 0이다. Grouped empty source는
   observed group이 없으므로 `[]`다. Missing 수치 결과는 기존 aggregate owner와 동일하게 `undefined`다.
@@ -928,7 +944,7 @@ See [Text annotation](MARKS.md#createannotation) and `test/unit/annotation-scree
 
 ### Formal values — `createSummaryData`
 
-- Implemented: `createSummaryData({ id: UserId; source?: UserId; groupBy?: FieldName | readonly FieldName[]; aggregates: readonly SummaryAggregateOptions[]; members?: FieldName; weight?: StatisticalWeight }): ChartProgram`
+- Implemented: `createSummaryData({ id: UserId; source?: UserId; groupBy?: FieldName | readonly FieldName[]; aggregates: readonly SummaryAggregateOptions[]; members?: FieldName; weight?: StatisticalWeight; missing?: "error" | "drop"; empty?: "null" | "identity" | "omit" }): ChartProgram`
 - Proposed (NOT IMPLEMENTED): full categorical cube/empty-group synthesis, callback aggregate.
 
 ### Value coverage — `createSummaryData`
@@ -938,6 +954,10 @@ See [Text annotation](MARKS.md#createannotation) and `test/unit/annotation-scree
 - ✅ Covered: field/type/alias/shape/unknown option and immutable rejection.
 - ✅ Covered: frequency/reliability formulas, distinct quantiles, scale invariance, zero-weight membership,
   invalid/all-zero/overflow weights and weighted-operation whitelist.
+- `empty`
+  - ✅ Covered: 생략(row 유지), `"identity"`, `"omit"`(정의되지 않은 group 제외, 여러 aggregate, 전부 정의된 경우
+    변화 없음), 전부 정의되지 않은 경우의 `statistic-undefined`와 그 `use`, 잘못된 값, summary를 읽는 mark의 거부와
+    `editSummaryData({ empty: "omit" })` 복구. Evidence: `test/unit/actions/data/calculation-policies.test.js`.
 - Evidence: `test/unit/actions/data/summary-data.test.js`.
 
 ## `createBinData`
@@ -1744,7 +1764,9 @@ weight를 지원하는 focused editors에서만 stored weight를 제거한다. �
 
 ## `editSummaryData`
 
-- Signature: `editSummaryData({ target?, groupBy?, aggregates?, members?, weight?, dependents? })`.
+- Signature: `editSummaryData({ target?, groupBy?, aggregates?, members?, weight?, missing?, empty?, dependents? })`.
+- `empty`는 `createSummaryData`와 같은 `"null" | "identity" | "omit"`이며 `"omit"`은 통계가 정의되지 않은 group의
+  row를 빼고 dependent mark를 다시 그린다.
 - `aggregates`는 전체 교체하며 output role은 unique aggregate operation+source field identity로만 대응한다. 배열 index로
   rename을 추론하지 않는다. `weight:false`는 weight를 제거한다.
 
@@ -1756,6 +1778,9 @@ weight를 지원하는 focused editors에서만 stored weight를 제거한다. �
 ### Value coverage — `editSummaryData`
 
 - ✅ Covered: groupBy/aggregate/member replacement, semantic aggregate role, weighted→unweighted 제거, dependent recompute.
+- ✅ Covered: `empty: "omit"`으로 dependent point mark 복구, aggregate 교체가 값 없는 row를 만들 때의
+  `statistic-undefined` 거부와 같은 호출의 `empty: "omit"`. Evidence:
+  `test/unit/actions/data/calculation-policies.test.js`.
 - Evidence: `test/unit/actions/data/derived-editing.test.js`.
 
 ## `editBinData`

@@ -2,6 +2,7 @@ import { assertProgramSingleY } from "../../materialization/frameState.js";
 import { previewPositionSequence } from "./position/resolve.js";
 import { action } from "../../core/action.js";
 import { annotateError } from "../../core/diagnostics.js";
+import { binnedPositionChannel } from "../../grammar/binnedPosition.js";
 import { validateOptions, resolveTarget } from "./shared.js";
 
 const HISTOGRAM_OPTIONS = Object.freeze([
@@ -18,12 +19,37 @@ const encodeHistogram = /* @__PURE__ */ action(
   function (args = {}) {
     validateOptions(args, HISTOGRAM_OPTIONS, "encodeHistogram");
     const { layer, dataset } = resolveTarget(this, args.target, ["bar"]);
+    const drawn = binnedPositionChannel(layer);
+    if (drawn !== undefined && args.orientation !== undefined && histogramBinChannel(args.orientation) !== drawn) {
+      return turnHistogram(this, layer, drawn, args);
+    }
     const { sequence } = histogramPositionOptions(args, layer);
     if (this.actionStack.length === 1) assertProgramSingleY(previewPositionSequence(this, layer, dataset, sequence), { allowIncomplete: true });
     // The binned position first, then the count that measures its bins.
     return sequence.reduce((next, [channel, options]) => next[channel === "x" ? "encodeX" : "encodeY"](options), this);
   }
 );
+
+// A histogram already drawn and restated with the other orientation is the
+// same histogram turned, not a second one binned along the other position.
+// The plot revision that turns a created histogram turns it (`editPlot`
+// reads bars binned along a position as a histogram): same bins and counts,
+// scales and guides on the other axes, colour and stack kept. What else the
+// request states is then restated on the turned histogram, which keeps what
+// the request leaves out.
+function turnHistogram(program, layer, drawn, args) {
+  if (typeof program.editPlot !== "function") {
+    throw annotateError(new Error(
+      `encodeHistogram cannot turn the histogram "${layer.id}", which is binned along ${drawn}: a drawn plot is turned by editPlot({ target: "${layer.id}", orientation: "${args.orientation}" }).`
+    ), { code: "incompatible-resource", reason: "orientation-turn", optionPath: "orientation", target: layer.id, use: "editPlot" });
+  }
+  const { orientation, field, ...rest } = args;
+  const turned = program.editPlot({ target: layer.id, orientation });
+  const restated = { ...rest, ...(field === undefined || field === layer.encoding[drawn].field ? {} : { field }) };
+  return Object.keys(restated).some(key => key !== "target")
+    ? turned.encodeHistogram({ ...restated, target: layer.id })
+    : turned;
+}
 
 /** The position a histogram is binned along: x for vertical bars, y for horizontal ones. */
 export function histogramBinChannel(orientation, operation = "encodeHistogram") {
@@ -48,7 +74,7 @@ export function histogramPositionOptions(args, layer) {
         "encodeHistogram accepts only one of maxBins, binStep, or binBoundaries."
       ), { code: "invalid-option", optionPath: binOptions[1], candidates: binOptions });
     }
-    const drawnChannel = ["x", "y"].find(channel => layer?.encoding?.[channel]?.bin !== undefined);
+    const drawnChannel = binnedPositionChannel(layer);
     const binned = args.orientation === undefined && drawnChannel !== undefined
       ? drawnChannel
       : histogramBinChannel(args.orientation);

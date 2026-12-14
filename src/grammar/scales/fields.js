@@ -101,9 +101,11 @@ export function readQuantitativeField(rows, field) {
   if (known !== undefined) return known;
   const column = cloneAndFreeze(rows.map((row, index) => {
     if (!Object.hasOwn(row, field) || !Number.isFinite(row[field])) {
-      throw absentColumn(rows, field) ?? new TypeError(
+      // The field and the row are said as details too: a request that reads
+      // the summary of an author can then be told which statistic left it empty.
+      throw absentColumn(rows, field) ?? annotateError(new TypeError(
         `Field "${field}" must contain a finite number at row ${index}.`
-      );
+      ), { field, row: index });
     }
     return row[field];
   }));

@@ -6,6 +6,7 @@ import { cloneAndFreeze, isPlainObject } from "../core/immutable.js";
 import {
   aggregateRows,
   isScalarAggregate,
+  undefinedStatistic,
   validateAggregate,
   validateAggregateFieldValues
 } from "./aggregate.js";
@@ -115,8 +116,8 @@ export function validateSummaryTransform(transform) {
   if (transform.missing !== undefined && !["error", "drop"].includes(transform.missing)) {
     throw new Error('Summary missing must be "error" or "drop".');
   }
-  if (transform.empty !== undefined && !["null", "identity"].includes(transform.empty)) {
-    throw new Error('Summary empty must be "null" or "identity".');
+  if (transform.empty !== undefined && !["null", "identity", "omit"].includes(transform.empty)) {
+    throw new Error('Summary empty must be "null", "identity" or "omit".');
   }
   return transform;
 }
@@ -152,11 +153,26 @@ function validateAggregateValues(rows, aggregate) {
   validateAggregateFieldValues(rows, aggregate.field, "quantitative");
 }
 
+// The groups every requested statistic is defined for. A summary that has
+// groups and no defined one has nothing to hand on: it says which statistic.
+function definedGroups(values, aggregates) {
+  const defined = values.filter(row => aggregates.every(aggregate => row[aggregate.as] !== undefined && row[aggregate.as] !== null));
+  if (defined.length === 0 && values.length > 0) {
+    const empty = aggregates.find(aggregate => values.every(row => row[aggregate.as] === undefined || row[aggregate.as] === null)) ?? aggregates[0];
+    throw undefinedStatistic({ statistic: empty.op, field: empty.field, groups: values.length });
+  }
+  return defined;
+}
+
 export function deriveSummaryRows(rows, transform) {
   validateSummaryTransform(transform);
   requireSourceFields(rows, transform);
   const aggregates = transform.aggregates.map(aggregate => ({ ...aggregate, op: validateAggregate(aggregate.op, { allowBootstrap: true }) }));
   const explicitWeighted = transform.weight !== undefined && transform.missing !== undefined;
+  // `empty` says what a statistic its group does not define becomes: a stated
+  // value ("null", "identity"), or with "omit" no row at all, so the group is
+  // absent for every consumer of the summary alike.
+  const replacesEmpty = transform.empty === "null" || transform.empty === "identity";
   let weightEntries;
   if (transform.weight === undefined) {
     for (const aggregate of aggregates) {
@@ -298,11 +314,11 @@ export function deriveSummaryRows(rows, transform) {
             aggregate.op,
             `Summary aggregate "${aggregate.as}"`
           );
-      if (value === undefined && transform.empty !== undefined) {
+      if (value === undefined && replacesEmpty) {
         const op = typeof aggregate.op === "string" ? aggregate.op : aggregate.op.op;
         value = transform.empty === "identity" && op === "sum" ? 0 : null;
       }
-      if (transform.missing !== undefined || transform.empty !== undefined) {
+      if (transform.missing !== undefined || replacesEmpty) {
         const missing = explicitWeighted
           ? missingValue + missingWeight
           : aggregate.field === undefined ? 0 : group.rows.filter(row => row[aggregate.field] === null || row[aggregate.field] === undefined).length;
@@ -333,9 +349,10 @@ export function deriveSummaryRows(rows, transform) {
           })
     };
   });
-  if (transform.missing === undefined && transform.empty === undefined) return values;
+  const kept = transform.empty === "omit" ? definedGroups(values, aggregates) : values;
+  if (transform.missing === undefined && !replacesEmpty) return kept;
   return {
-    values,
+    values: kept,
     report: cloneAndFreeze({
       version: 1,
       owner: { kind: "data", id: "pending" },

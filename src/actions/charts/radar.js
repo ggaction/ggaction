@@ -21,6 +21,7 @@ import {
   resolveFacadeData,
   resolveFacadeId,
   summarizeMeasure,
+  undefinedGroupsOfSummary,
   validateFacadeOptions
 } from "./shared.js";
 
@@ -186,7 +187,8 @@ function validateRadarRows(rows, { category, value, groupBy, order }, operation)
       categories.size !== order.length ||
       order.some(value => !categories.has(value))
     ) {
-      throw new Error(`${operation} requires every category in every series.`);
+      throw annotateError(new Error(`${operation} requires every category in every series.`),
+        { code: "invalid-value", reason: "series-incomplete" });
     }
   }
 }
@@ -289,7 +291,12 @@ export const createRadarPlot = /* @__PURE__ */ action(
       const summarized = summarizeMeasure(this, { id, data: source, operation,
         measure: isPlainObject(args.value) ? args.value : undefined, groupBy: [category.field, ...seriesFields] });
       if (summarized !== undefined) {
-        return summarized.program.createRadarPlot({ ...args, id, data: summarized.data, value: summarized.measure });
+        try {
+          return summarized.program.createRadarPlot({ ...args, id, data: summarized.data, value: summarized.measure });
+        } catch (error) {
+          // A series is short of a category because its statistic is undefined there.
+          throw undefinedGroupsOfSummary(summarized.program, summarized.data, error) ?? error;
+        }
       }
       radarValue = normalizeValue(args.value, operation);
       order = orderedCategories(sourceRows, category.field, args.order, operation);

@@ -29,7 +29,7 @@ export const createAreaPlot = /* @__PURE__ */ action({ op: OPERATION, descriptio
   const measurement = omitUndefinedOptions(normalizeFieldEncoding(args[valueChannel], `${OPERATION} ${valueChannel}`));
   // A summarized value is drawn from its rows summarized per position and series.
   const groupBy = args.groupBy === undefined ? [] : normalizeGroupFields(args.groupBy);
-  const summarized = summarizeMeasure(this, { id, data, measure: measurement, operation: OPERATION,
+  const summarized = summarizeMeasure(this, { id, data, measure: measurement, operation: OPERATION, breaks: args.missing === "break",
     groupBy: [independent.field, ...groupBy, typeof args.color === "string" ? args.color : args.color?.field] });
   if (summarized !== undefined) {
     return summarized.program.createAreaPlot({ ...given, id, data: summarized.data, [valueChannel]: summarized.measure });

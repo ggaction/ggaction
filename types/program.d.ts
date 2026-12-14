@@ -1407,7 +1407,7 @@ export interface DatasetSummaryTransform {
   members?: string;
   weight?: StatisticalWeight;
   missing?: "error" | "drop";
-  empty?: "null" | "identity";
+  empty?: "null" | "identity" | "omit";
 }
 export interface SummaryAggregateOptions {
   op: AggregateOperation | { op: "ciLower" | "ciUpper"; method: BootstrapMeanIntervalMethod; level?: number };
@@ -1422,7 +1422,13 @@ export interface SummaryDataOptions {
   members?: string;
   weight?: StatisticalWeight;
   missing?: "error" | "drop";
-  empty?: "null" | "identity";
+  /**
+   * What a group whose statistic is undefined becomes: a row without that
+   * value (the default), a row with the statistic's identity ("identity",
+   * with "null" naming the default), or no row at all ("omit": a mark that
+   * reads the summary then draws only the groups the statistic defines).
+   */
+  empty?: "null" | "identity" | "omit";
 }
 export interface SortedDataOptions {
   id: string;

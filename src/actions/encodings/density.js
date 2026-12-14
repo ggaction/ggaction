@@ -463,7 +463,8 @@ const editDensity = /* @__PURE__ */ action(
           transform,
           requestedPlacement,
           args.placement,
-          args.valueScale
+          args.valueScale,
+          densityChannel
         );
         if (
           args.placement?.scale?.id !== undefined &&

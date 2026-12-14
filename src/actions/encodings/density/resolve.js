@@ -43,7 +43,8 @@ export function resolveDensityTransitionScaleDefinitions(
   transform,
   placement,
   rawPlacement,
-  rawValueScale
+  rawValueScale,
+  densityChannel
 ) {
   const valueScale = valueScaleForTransition(program, layer, transform);
   if (valueScale === undefined) {
@@ -62,7 +63,10 @@ export function resolveDensityTransitionScaleDefinitions(
   );
   delete valueDefinition.id;
   delete valueDefinition.range;
-  const valueChannel = placement?.channel === "x" ? "y" : "x";
+  // The density runs along the placement's channel, or for a baseline density
+  // along the channel the edit asks for: turned, the value scale's definition
+  // goes to the other axis with the value, and the density's takes its place.
+  const valueChannel = (placement?.channel ?? densityChannel) === "x" ? "y" : "x";
   const companionChannel = valueChannel === "x" ? "y" : "x";
   let companionDefinition;
   if (placement === undefined) {
