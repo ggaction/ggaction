@@ -38,6 +38,10 @@ function facade(method, editing) {
       const previous = editing ? resolveEligibleLayer(this, { target: args.target, predicate: layer => layer.mark.type === method, label: op }) : undefined;
       const id = previous?.id ?? resolveMarkId(this, args.id, { defaultId: method === "tree" ? "treePlot" : "treemapPlot", label: `${method} plot id`, markType: method, operation: op });
       if (!editing) assertMarkAvailable(this, id);
+      // With no layout yet, the plot lays out the chart's hierarchy itself, filling the Canvas plot area.
+      const laidOut = method !== "treemap" || editing || args.layout !== undefined || this.semanticSpec.resources.some(resource => resource.kind === "layout")
+        ? this : this.layoutHierarchy({ id: `${id}Layout`, method });
+      if (laidOut !== this) return laidOut[op]({ ...args, layout: `${id}Layout` });
       const layout = resolveHierarchyResource(this, "layout", args.layout ?? previous?.hierarchyBinding.layout.id, method);
       const hierarchy = resolveInputReference(this, layout.inputs[0]);
       const normalized = normalizeHierarchyPlot(method, Object.fromEntries(styleOptions.filter(key => Object.hasOwn(args, key)).map(key => [key, args[key]])), hierarchy,
