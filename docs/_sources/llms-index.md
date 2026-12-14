@@ -7,6 +7,11 @@ is available at ./llms-full.txt
 
 ## Two jobs
 
+**One request, one appended call.** Use `editPlot` to change the plot's roles,
+statistic, or series; `switchMark` to redraw it as another kind; a `remove*`
+action to take a part away; and an `edit*` or `create*` action for a guide or a
+style. Never rebuild the chart.
+
 - Create a chart: `chart().createCanvas({ width, height }).createData({ values })`,
   then one plot action such as `createBarPlot({ x, y })`. The plot action adds
   its scales, axes, and grid, and a legend when a field is encoded as color.

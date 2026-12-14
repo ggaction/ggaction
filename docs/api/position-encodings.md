@@ -110,7 +110,7 @@ areas, signed values, duplicate group/x rows, or missing positions.
 <!-- snippet-context:end -->
 
 ```javascript
-program
+const updated = program
   .encodeTheta({ field: "angle" })
   .encodeR({ field: "distance" })
   .encodePointRadius({ value: 3 });
@@ -150,7 +150,7 @@ category and encode either annular area or radial length. This fragment assumes
 <!-- snippet-context:end -->
 
 ```javascript
-program
+const updated = program
   .createArcMark({ innerRadius: 0.5 })
   .encodeTheta({ field: "category", fieldType: "nominal" })
   .encodeR({ field: "value", aggregate: "sum", mapping: "area" })
@@ -198,7 +198,7 @@ endpoints require an explicit `fieldType`:
 <!-- snippet-context:end -->
 
 ```javascript
-program
+const updated = program
   .createRuleMark()
   .encodeX({ datum: 15 })
   .encodeY({ datum: 20 })

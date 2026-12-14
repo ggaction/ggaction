@@ -202,7 +202,7 @@ Put a region name beside its panel with the existing header editor:
 <!-- snippet-context:end -->
 
 ```js
-program.editFacetHeaders({
+const updated = program.editFacetHeaders({
   role: "column",
   side: "left",
   rotation: { value: -90, unit: "degrees" }

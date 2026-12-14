@@ -77,7 +77,7 @@ histogram stack semantically with:
 <!-- snippet-context:end -->
 
 ```javascript
-program.selectMarks({
+const updated = program.selectMarks({
   target: "bars",
   grain: "stack",
   channel: "y2",
@@ -177,7 +177,7 @@ row-selection interfaces without adding hidden columns to the data.
 <!-- snippet-context:end -->
 
 ```javascript
-program.highlightMarks({
+const updated = program.highlightMarks({
   target: "trends",
   select: { field: "Origin", op: "eq", value: "Japan" },
   stroke: "#dc2626",

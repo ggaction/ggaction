@@ -50,7 +50,7 @@ per series. Raw Area supports an independent group field or tuple. Color must be
 <!-- snippet-context:end -->
 
 ```javascript
-program.encodeColor({
+const updated = program.encodeColor({
   field: "Origin",
   scale: { palette: "tableau10" }
 });
@@ -77,7 +77,7 @@ entries:
 <!-- snippet-context:end -->
 
 ```javascript
-program.encodeColor({
+const updated = program.encodeColor({
   field: "Cylinders",
   fieldType: "ordinal",
   scale: { palette: "reds" }
@@ -104,7 +104,7 @@ palettes also accept an optional two-value `extent` within `[0, 1]`.
 <!-- snippet-context:end -->
 
 ```javascript
-program.encodeColor({
+const updated = program.encodeColor({
   field: "Origin",
   scale: { palette: { name: "set2", count: 3 } }
 });
@@ -126,7 +126,7 @@ scales are fully resolved, and concrete rects use the implicit `0.72` band width
 <!-- snippet-context:end -->
 
 ```javascript
-groupedBars.encodeColor({
+const updated = groupedBars.encodeColor({
   field: "sex",
   layout: "group",
   scale: { palette: "tableau10" }
@@ -150,7 +150,7 @@ domain must contain every observed category.
 <!-- snippet-context:end -->
 
 ```javascript
-histogram.encodeColor({
+const updated = histogram.encodeColor({
   field: "Origin",
   layout: "stack",
   scale: {
@@ -176,7 +176,7 @@ endpoint and reject explicit measure domains that exclude zero. Call
 <!-- snippet-context:end -->
 
 ```javascript
-histogram.encodeColor({ field: "Origin", layout: "fill" });
+const updated = histogram.encodeColor({ field: "Origin", layout: "fill" });
 ```
 
 On an area mark, author grouping directly or through
@@ -189,7 +189,7 @@ On an area mark, author grouping directly or through
 <!-- snippet-context:end -->
 
 ```javascript
-densityArea.encodeColor({
+const updated = densityArea.encodeColor({
   field: "Origin",
   layout: "overlay",
   scale: { palette: "tableau10" }
@@ -254,7 +254,7 @@ omitting `aggregate` inherits that measure aggregate:
 <!-- snippet-context:end -->
 
 ```javascript
-bars
+const updated = bars
   .encodeY({ field: "population", aggregate: "sum", stack: null })
   .encodeColor({
     field: "population",
@@ -273,7 +273,7 @@ source rows cannot be chosen arbitrarily for one final rectangle:
 <!-- snippet-context:end -->
 
 ```javascript
-bars.encodeColor({
+const updated = bars.encodeColor({
   field: "lifeExpectancy",
   fieldType: "quantitative",
   aggregate: "mean",

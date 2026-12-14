@@ -26,7 +26,7 @@ Prefer the atomic action for ordinary chart authoring:
 <!-- snippet-context:end -->
 
 ```javascript
-program.encodeHistogram({ field: "Displacement", maxBins: 10 });
+const updated = program.encodeHistogram({ field: "Displacement", maxBins: 10 });
 ```
 
 It calls the wrapped x and y actions below without duplicating their inference
@@ -50,7 +50,7 @@ unequal reliability:
 <!-- snippet-context:end -->
 
 ```javascript
-program.encodeHistogram({
+const updated = program.encodeHistogram({
   field: "Displacement",
   weight: { field: "frequency", kind: "frequency" }
 });

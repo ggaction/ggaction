@@ -61,7 +61,7 @@ width; call `encodeBarWidth` only to override it:
 <!-- snippet-context:end -->
 
 ```javascript
-program
+const updated = program
   .encodeX({ field: "year", fieldType: "ordinal" })
   .encodeY({ field: "perc", aggregate: "mean" })
   .encodeBarWidth({ band: 0.72 });
@@ -88,7 +88,7 @@ This heading shows common options. For the full callable contract and all branch
 <!-- snippet-context:end -->
 
 ```javascript
-program.editBarMark({
+const updated = program.editBarMark({
   opacity: 0.8,
   stroke: "#111827",
   strokeWidth: 1.5

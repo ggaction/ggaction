@@ -21,7 +21,7 @@ an advanced data action used by higher-level regression chart actions.
 <!-- snippet-context:end -->
 
 ```javascript
-program.createRegressionData({
+const updated = program.createRegressionData({
   id: "regressionData",
   x: "Displacement",
   y: "Acceleration",
@@ -122,7 +122,7 @@ mark.
 <!-- snippet-context:end -->
 
 ```javascript
-program.createIntervalData({
+const updated = program.createIntervalData({
   id: "accelerationIntervals",
   field: "Acceleration",
   groupBy: "Origin"
@@ -166,7 +166,7 @@ action used by higher-level density-chart encodings.
 <!-- snippet-context:end -->
 
 ```javascript
-program.createDensityData({
+const updated = program.createDensityData({
   id: "accelerationDensity",
   field: "Acceleration",
   groupBy: "Origin",

@@ -27,7 +27,7 @@ existing samples; the sample recipe’s opacity remains independent of mark opac
 <!-- snippet-context:end -->
 
 ~~~javascript
-program.createLegend();
+const updated = program.createLegend();
 ~~~
 
 A size encoding is independently eligible; color and shape are not required:
@@ -39,7 +39,7 @@ A size encoding is independently eligible; color and shape are not required:
 <!-- snippet-context:end -->
 
 ~~~javascript
-program.createLegend({ channels: ["size"], position: "right", count: 4 });
+const updated = program.createLegend({ channels: ["size"], position: "right", count: 4 });
 ~~~
 
 With one size-encoded point mark, both `createLegend()` and `createGuides()`
@@ -216,7 +216,7 @@ center line as a left-positioned sampled-opacity title.
 <!-- snippet-context:end -->
 
 ~~~javascript
-densityArea.createLegend({
+const updated = densityArea.createLegend({
   position: "top",
   direction: "vertical",
   columns: 3,
@@ -266,7 +266,7 @@ legend above the plot:
 <!-- snippet-context:end -->
 
 ```js
-program.createLegend({
+const updated = program.createLegend({
   channels: ["color", "size"],
   position: "top",
   count: 3,
@@ -337,7 +337,7 @@ historical fallback appearance. Replacing a recipe without opacity, including
 <!-- snippet-context:end -->
 
 ```js
-program.createLegend({
+const updated = program.createLegend({
   channels: ['shape'],
   symbol: {layers: [
     {type: 'line', opacity: 0.3},
@@ -385,9 +385,10 @@ Keep an encoded size while showing only a vertical slice of its symbol:
 <!-- snippet-context:end -->
 
 ```js
-program.createLegend({ channels: ["size"], clipHeight: 30 });
-program.editLegendSymbols({ channel: "size", clipHeight: 24 });
-program.editLegendBlock({ target: "points", channel: "size", clipHeight: "auto" });
+const clipped = program
+  .createLegend({ channels: ["size"], clipHeight: 30 })
+  .editLegendSymbols({ channel: "size", clipHeight: 24 })
+  .editLegendBlock({ target: "points", channel: "size", clipHeight: "auto" });
 ```
 
 A positive finite `clipHeight` centers the window on each glyph anchor. The
@@ -418,10 +419,11 @@ not change. Omission keeps separate legends.
 <!-- snippet-context:end -->
 
 ```js
-program.createLegend({combine: "color-size", values: [0, 5, 10]});
-program.editLegendSymbols({channel: "color", symbol: {stroke: "black", strokeWidth: 1, opacity: 0.7}});
-program.editLegendBlock({target: "points", channel: "size", labelMap: [{value: 5, label: "middle"}]});
-program.editLegend({combine: "separate"});
+const combined = program
+  .createLegend({ combine: "color-size", values: [0, 5, 10] })
+  .editLegendSymbols({ channel: "color", symbol: { stroke: "black", strokeWidth: 1, opacity: 0.7 } })
+  .editLegendBlock({ target: "points", channel: "size", labelMap: [{ value: 5, label: "middle" }] });
+const separate = combined.editLegend({ combine: "separate" });
 ```
 
 Color and size select the same block. Exact values, automatic count, numeric

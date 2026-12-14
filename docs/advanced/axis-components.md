@@ -20,7 +20,7 @@ bounds. x supports `bottom` and `top`; y supports `left` and `right`.
 <!-- snippet-context:end -->
 
 ```javascript
-program.createXAxis({
+const updated = program.createXAxis({
   scale: "x",
   line: { lineWidth: 1 },
   ticksAndLabels: {
@@ -63,14 +63,14 @@ it on the semantic guide.
 <!-- snippet-context:end -->
 
 ```javascript
-program.createXAxisLine({
+const withLine = program.createXAxisLine({
   scale: "x",
   position: "bottom",
   color: "#334155",
   lineWidth: 1
 });
 
-program.editXAxisLine({ color: "black", lineWidth: 2 });
+const darker = withLine.editXAxisLine({ color: "black", lineWidth: 2 });
 ```
 
 Create options are `scale`, `position`, `color`, and `lineWidth`. Edit options
@@ -86,9 +86,10 @@ bounds; concrete endpoints are not accepted.
 <!-- snippet-context:end -->
 
 ```javascript
-program.createXAxisTicks({ count: 5, length: 6 });
-program.createYAxisTicks({ values: [10, 20, 30, 40] });
-program.editXAxisTicks({ length: 8, color: "black" });
+const withTicks = program
+  .createXAxisTicks({ count: 5, length: 6 })
+  .createYAxisTicks({ values: [10, 20, 30, 40] })
+  .editXAxisTicks({ length: 8, color: "black" });
 ```
 
 | Option | Meaning |
@@ -114,8 +115,9 @@ that inference.
 <!-- snippet-context:end -->
 
 ```javascript
-program.createXAxisLabels({ format: { decimals: 1 } });
-program.editYAxisLabels({ offset: 16, fontSize: 13 });
+const withLabels = program
+  .createXAxisLabels({ format: { decimals: 1 } })
+  .editYAxisLabels({ offset: 16, fontSize: 13 });
 ```
 
 Labels accept `scale` on creation plus `position`, `count`, `values`, `offset`,
@@ -151,16 +153,16 @@ tick and label configurations produce an error.
 <!-- snippet-context:end -->
 
 ```javascript
-program.createXAxisTicksAndLabels({
-  count: 5,
-  ticks: { length: 6 },
-  labels: { offset: 18, fontSize: 12 }
-});
-
-program.editYAxisTicksAndLabels({
-  values: [10, 20, 30, 40],
-  labels: { color: "black" }
-});
+const withTicksAndLabels = program
+  .createXAxisTicksAndLabels({
+    count: 5,
+    ticks: { length: 6 },
+    labels: { offset: 18, fontSize: 12 }
+  })
+  .editYAxisTicksAndLabels({
+    values: [10, 20, 30, 40],
+    labels: { color: "black" }
+  });
 ```
 
 Shared options are `scale` (create only), `position`, and either `count` or
@@ -185,8 +187,9 @@ of generated output field names; cumulative-count outputs use `Cumulative count`
 <!-- snippet-context:end -->
 
 ```javascript
-program.createXAxisTitle({ text: "Horsepower" });
-program.editXAxisTitle({ text: "Engine horsepower", at: "start" });
+const titled = program
+  .createXAxisTitle({ text: "Horsepower" })
+  .editXAxisTitle({ text: "Engine horsepower", at: "start" });
 ```
 
 | Option | Meaning |

@@ -18,7 +18,7 @@ Use a name directly or an object with optional sampling controls:
 <!-- snippet-context:end -->
 
 ```javascript
-program.encodeColor({
+const updated = program.encodeColor({
   field: "Origin",
   scale: { palette: { name: "set2", count: 3 } }
 });
@@ -119,7 +119,7 @@ extrapolates it toward the beginning of each segment. The
 <!-- snippet-context:end -->
 
 ```javascript
-program.encodeColor({
+const updated = program.encodeColor({
   field: "Acceleration",
   fieldType: "quantitative",
   scale: {

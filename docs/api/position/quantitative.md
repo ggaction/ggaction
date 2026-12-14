@@ -23,7 +23,7 @@ title: Quantitative Positions
 <!-- snippet-context:end -->
 
 ```javascript
-program
+const updated = program
   .encodeX({ field: "Horsepower" })
   .encodeY({ field: "Miles_per_Gallon" });
 ```

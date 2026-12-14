@@ -36,7 +36,7 @@ title: Bar Positions
 <!-- snippet-context:end -->
 
 ```javascript
-program.encodeX({ field: "year", fieldType: "ordinal" });
+const updated = program.encodeX({ field: "year", fieldType: "ordinal" });
 ```
 
 `fieldType: "ordinal"` describes ordered categories. Their positional scale is
@@ -75,7 +75,7 @@ changing source rows.
 <!-- snippet-context:end -->
 
 ```javascript
-program.encodeY({
+const updated = program.encodeY({
   field: "perc",
   aggregate: "mean",
   scale: { nice: true, zero: false }
@@ -101,7 +101,7 @@ Positions and width can be authored in either order:
 <!-- snippet-context:end -->
 
 ```javascript
-program
+const updated = program
   .encodeBarWidth({ band: 0.5 })
   .encodeY({ field: "perc" })
   .encodeX({ field: "year", fieldType: "ordinal" });
@@ -126,11 +126,11 @@ as a separate mark option.
 <!-- snippet-context:end -->
 
 ```javascript
-program
+const vertical = program
   .encodeX({ field: "year", fieldType: "temporal" })
   .encodeY({ field: "perc", aggregate: "mean" });
 
-program
+const horizontal = program
   .encodeX({ field: "perc", aggregate: "mean" })
   .encodeY({ field: "year", fieldType: "ordinal" });
 ```

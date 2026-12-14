@@ -195,7 +195,7 @@ categorical, quantitative, or temporal data through an independent stroke scale:
 <!-- snippet-context:end -->
 
 ```javascript
-program
+const updated = program
   .encodeColor({ field: "group" })
   .encodeStroke({ field: "status" })
   .createLegend({ channels: ["color"] })
@@ -234,7 +234,7 @@ representative row is selected. The default concrete width range is `[1, 8]`.
 <!-- snippet-context:end -->
 
 ```javascript
-program
+const updated = program
   .encodeStrokeWidth({
     field: "weight",
     scale: { domain: [0, 100], range: [1, 8] }
@@ -280,7 +280,7 @@ layout—used by an aggregate or ranged bar and rematerialize its rectangles.
 <!-- snippet-context:end -->
 
 ```javascript
-program.encodeBarWidth({ band: 0.72 });
+const updated = program.encodeBarWidth({ band: 0.72 });
 ```
 
 | Option | Type | Default |

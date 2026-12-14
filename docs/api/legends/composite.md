@@ -19,7 +19,7 @@ layers. The default line shorthand remains supported:
 <!-- snippet-context:end -->
 
 ~~~javascript
-lineProgram.createLegend({
+const updated = lineProgram.createLegend({
   symbol: { length: 32, lineWidth: 2 }
 });
 ~~~
@@ -40,7 +40,7 @@ Use layers for a composite symbol:
 <!-- snippet-context:end -->
 
 ~~~javascript
-lineProgram.createLegend({
+const updated = lineProgram.createLegend({
   symbol: {
     layers: [
       { type: "line", length: 32, lineWidth: 2 },
@@ -59,7 +59,7 @@ The same recipe works in top and bottom item grids:
 <!-- snippet-context:end -->
 
 ~~~javascript
-lineProgram.createLegend({
+const updated = lineProgram.createLegend({
   position: "bottom",
   align: "right",
   direction: "horizontal",
@@ -133,7 +133,7 @@ object with color, lineWidth, padding, and background.
 <!-- snippet-context:end -->
 
 ~~~javascript
-program.createLegend({
+const updated = program.createLegend({
   border: {
     color: "#cbd5e1",
     lineWidth: 1,

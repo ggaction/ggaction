@@ -84,7 +84,7 @@ either endpoint-specific property. An empty result is valid.
 <!-- snippet-context:end -->
 
 ```javascript
-program.filterData({
+const updated = program.filterData({
   id: "midDisplacementCars",
   source: "cars",
   field: "Displacement",
@@ -225,7 +225,7 @@ line/area series path, arc sector, or rule. Stacked bars additionally support
 <!-- snippet-context:end -->
 
 ```javascript
-program.filterMarks({
+const updated = program.filterMarks({
   target: "bars",
   grain: "stack",
   channel: "y2",

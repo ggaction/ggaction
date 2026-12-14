@@ -95,7 +95,7 @@ To compare proportions instead of absolute counts, set the color layout to
 <!-- snippet-context:end -->
 
 ```javascript
-program.encodeColor({ field: "Origin", layout: "fill" });
+const updated = program.encodeColor({ field: "Origin", layout: "fill" });
 ```
 
 Legends default to the right for every supported chart. This example passes

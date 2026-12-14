@@ -110,7 +110,7 @@ have been selected.
 <!-- snippet-context:end -->
 
 ```javascript
-program.highlightMarks({
+const updated = program.highlightMarks({
   target: "points",
   select: {
     field: "Horsepower",
@@ -145,7 +145,7 @@ selected item.
 <!-- snippet-context:end -->
 
 ```javascript
-program.highlightMarks({
+const updated = program.highlightMarks({
   target: "bars",
   select: {
     grain: "stack",
@@ -176,7 +176,7 @@ one unique value over the complete path.
 <!-- snippet-context:end -->
 
 ```javascript
-program.highlightMarks({
+const updated = program.highlightMarks({
   target: "trends",
   select: { field: "Origin", op: "eq", value: "Japan" },
   stroke: "#dc2626",

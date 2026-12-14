@@ -25,7 +25,7 @@ continuous gradient:
 <!-- snippet-context:end -->
 
 ```javascript
-program.encodeColor({
+const updated = program.encodeColor({
   field: "life_expect",
   fieldType: "quantitative",
   scale: {

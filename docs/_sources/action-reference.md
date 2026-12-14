@@ -293,7 +293,7 @@ applyTheme({ theme, scope? })
 Use `"light"`, `"dark"`, or a custom partial definition such as:
 
 ```javascript
-program.applyTheme({
+const themed = program.applyTheme({
   theme: {
     base: "light",
     tokens: {
@@ -3044,7 +3044,7 @@ Chart-authoring action. Edit existing axes in one atomic call. Each selected opt
 
 ```js
 // Fragment: program already contains x and y axes.
-program.editAxes({
+const restyled = program.editAxes({
   x: { labels: { fontSize: 11 } },
   y: { ticksAndLabels: { count: 4, labels: { fontSize: 11 } } }
 });

@@ -24,10 +24,30 @@ New here? [Build your first chart](./getting-started.md), then
 [make it interactive](./tutorials/interactive-chart.md) or
 [choose from every chart family](./api/chart-picker.md).
 
-To change a chart, append one call to it, such as
-`program.editTitle({ text: "Sales by region" })` or
-`program.editPlot({ aggregate: "mean" })`. You do not go back to earlier code.
-[Editing a Chart](./editing-charts.md) lists the call for each kind of change.
+To change a chart, append one call to it. You do not go back to earlier code:
+
+```javascript
+import { chart } from "ggaction";
+
+const sales = [
+  { region: "North", revenue: 120 }, { region: "South", revenue: 80 },
+  { region: "East", revenue: 95 }, { region: "West", revenue: 60 }
+];
+
+const program = chart()
+  .createCanvas()
+  .createData({ values: sales })
+  .createBarPlot({ x: "region", y: "revenue" });
+
+// Each request is one appended call on the program you have.
+const titled = program.editTitle({ text: "Revenue by region" });
+const sorted = titled.orderCategories({ by: { field: "revenue", aggregate: "sum" }, direction: "descending" });
+const asDots = sorted.switchMark({ to: "dot" });
+```
+
+[Editing a Chart](./editing-charts.md) lists the call for each kind of change,
+and [Revise a Chart by Appending Calls](./tutorials/revise-by-appending.md) walks
+through six of them.
 
 <div class="docs-entry-grid">
   <a href="./getting-started/">
@@ -50,9 +70,9 @@ To change a chart, append one call to it, such as
     <strong>Draw a map</strong>
     <span>Project GeoJSON countries, color them by a value, and place points by longitude and latitude.</span>
   </a>
-  <a href="./mcp/">
-    <strong>Connect an LLM locally</strong>
-    <span>Use one read-only MCP search tool without preloading the full documentation.</span>
+  <a href="./editing-charts/">
+    <strong>Change a chart you have</strong>
+    <span>Append one call per request: sort, recolor, change the statistic, redraw, facet.</span>
   </a>
 </div>
 

@@ -53,7 +53,7 @@ tick lines, and text to `graphicSpec`; renderers do not interpolate colors.
 <!-- snippet-context:end -->
 
 ~~~javascript
-program.createLegend({
+const updated = program.createLegend({
   channels: ["color"],
   count: 5,
   gradient: { length: 120, thickness: 12, opacity: 0.7 }
@@ -90,7 +90,7 @@ The same recipe works with `editLegend`, `editLegendSymbols`, and
 <!-- snippet-context:end -->
 
 ~~~javascript
-program.createLegend({ channels: ["opacity"], position: "left" });
+const updated = program.createLegend({ channels: ["opacity"], position: "left" });
 ~~~
 
 A quantitative or temporal `stroke` encoding creates a separate stroke gradient
@@ -106,7 +106,7 @@ explicit mark `strokeWidth: 0` remains zero.
 <!-- snippet-context:end -->
 
 ~~~javascript
-program
+const updated = program
   .encodeStroke({ field: "risk", fieldType: "quantitative" })
   .createLegend({ channels: ["stroke"] });
 ~~~
@@ -144,7 +144,7 @@ transition. See [content spacing](../legends.md#space-rows-by-content).
 <!-- snippet-context:end -->
 
 ~~~javascript
-program.createLegend({
+const updated = program.createLegend({
   channels: ["opacity"],
   position: "top",
   titlePosition: "left",
@@ -200,7 +200,7 @@ contextual fragment labels only 40, 60, and 80:
 <!-- snippet-context:end -->
 
 ~~~javascript
-program.createLegend({ values: [40, 60, 80], gradient: { length: 125 } });
+const updated = program.createLegend({ values: [40, 60, 80], gradient: { length: 125 } });
 ~~~
 
 The values occupy their numeric positions along the ramp, including for log,
@@ -313,7 +313,7 @@ positive values. `count` and `values` cannot appear in the same call.
 <!-- snippet-context:end -->
 
 ~~~javascript
-program.createLegend({
+const updated = program.createLegend({
   channels: ["opacity"],
   values: [0, 0.25, 0.5, 1]
 });
@@ -356,7 +356,7 @@ room, and insufficient space is an error only with `layout: "strict"`.
 <!-- snippet-context:end -->
 
 ~~~javascript
-program.createLegend({
+const updated = program.createLegend({
   channels: ["color"],
   position: "right",
   direction: "vertical",

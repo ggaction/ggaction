@@ -47,9 +47,9 @@ Given a prepared program with `low`, `high`, `time`, and `value` fields, these a
 
 ```javascript
 // Fragments: each starts from a prepared Canvas and dataset.
-base.createAreaPlot({ x: 'time', y: { lower: 'low', upper: 'high' } });
-base.createAreaPlot({ x: 'time', y: 'value', baseline: 1 });
-base.createAreaPlot({ x: { field: 'value', scale: { type: 'log' } },
+const band = base.createAreaPlot({ x: 'time', y: { lower: 'low', upper: 'high' } });
+const fromOne = base.createAreaPlot({ x: 'time', y: 'value', baseline: 1 });
+const horizontalLog = base.createAreaPlot({ x: { field: 'value', scale: { type: 'log' } },
   y: 'time', valueChannel: 'x', baseline: 1 });
 ```
 

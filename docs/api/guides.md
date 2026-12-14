@@ -33,7 +33,7 @@ by the current semantic encodings.
 <!-- snippet-context:end -->
 
 ```javascript
-program.createGuides();
+const updated = program.createGuides();
 ```
 
 Pass child options to customize each guide:
@@ -45,7 +45,7 @@ Pass child options to customize each guide:
 <!-- snippet-context:end -->
 
 ```javascript
-program.createGuides({
+const updated = program.createGuides({
   axes: {
     y: { ticksAndLabels: { count: 6 } }
   },
@@ -89,7 +89,7 @@ the field was given at creation or added later with an encoder.
 <!-- snippet-context:end -->
 
 ```javascript
-program.createGuides({ legend: false });
+const updated = program.createGuides({ legend: false });
 ```
 
 ## Explicit axis directions
@@ -144,7 +144,7 @@ axes and grid:
 <!-- snippet-context:end -->
 
 ```javascript
-program
+const updated = program
   .createScatterPlot({ x: "Displacement", y: "Acceleration" })
   .encodeColor({ field: "Origin" })
   .createRegression()
@@ -177,7 +177,7 @@ layout through the aggregate:
 <!-- snippet-context:end -->
 
 ```javascript
-densityArea.createGuides({
+const updated = densityArea.createGuides({
   grid: { horizontal: {}, vertical: {} },
   legend: {
     position: "top",
@@ -207,7 +207,7 @@ a quantitative y axis, a horizontal grid, and a right-side color legend:
 <!-- snippet-context:end -->
 
 ```javascript
-groupedBars.createGuides();
+const updated = groupedBars.createGuides();
 ```
 
 The same child options remain available. For example, this changes the ordinal
@@ -220,7 +220,7 @@ labels while retaining inference for every other guide:
 <!-- snippet-context:end -->
 
 ```javascript
-groupedBars.createGuides({
+const updated = groupedBars.createGuides({
   axes: {
     x: { ticksAndLabels: { labels: { fontSize: 11 } } }
   }

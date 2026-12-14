@@ -25,7 +25,26 @@ source through `reviseData`; generic transform definitions cannot replace `sourc
 snapshot and refreshes its consumers. `source` and `id` may be omitted when the
 chart reads one source: `reviseData({ values })` revises that source and names
 the revision itself (`sales2`, then `sales3`, for a source named `sales`), so
-every later update is the same appended call. A source created with `keyField` or
+every later update is the same appended call. The marks always read the newest
+revision, also when `source` names the original id:
+
+```javascript
+import { chart } from "ggaction";
+
+const program = chart()
+  .createCanvas({ width: 640, height: 400 })
+  .createData({ id: "sales", values: [{ month: "Jan", units: 4 }, { month: "Feb", units: 6 }] })
+  .createBarPlot({ id: "bars", x: "month", y: "units" });
+
+const march = program.reviseData({ values: [
+  { month: "Jan", units: 4 }, { month: "Feb", units: 6 }, { month: "Mar", units: 5 }
+] }); // revision "sales2"
+const april = march.reviseData({ source: "sales", values: [
+  { month: "Jan", units: 4 }, { month: "Feb", units: 6 }, { month: "Mar", units: 5 }, { month: "Apr", units: 8 }
+] }); // revision "sales3": the bars draw these four rows
+```
+
+A source created with `keyField` or
 `keyFields` keeps that definition. A source created with separate `keys`
 requires a complete new `keys` array. Matching keys retain item identity even
 when row order or values change; a removed key can reappear later.

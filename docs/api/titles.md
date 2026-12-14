@@ -49,7 +49,7 @@ child titles are independent; removing the parent title preserves child titles.
 <!-- snippet-context:end -->
 
 ```javascript
-program.createTitle({
+const updated = program.createTitle({
   text: "The trend of acceleration by year",
   subtitle: "from 1970 to 1982"
 });

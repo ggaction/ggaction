@@ -225,11 +225,11 @@ accepted and mean the same as `".1f"`.
 <!-- snippet-context:end -->
 
 ```javascript
-bars
+const labeledBars = bars
   .createTextMark({ dy: -4, align: "center" })
   .encodeText({ field: "value", format: ".1f" });
 
-events
+const labeledEvents = events
   .createTextMark()
   .encodeText({ field: "date", format: "%b %Y" });
 ```

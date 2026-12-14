@@ -36,7 +36,7 @@ paths even when the countries share just two continent colors:
 <!-- snippet-context:end -->
 
 ```javascript
-program
+const updated = program
   .encodeGroup({ field: "country" })
   .encodeColor({ field: "continent" });
 ```

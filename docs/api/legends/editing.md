@@ -139,7 +139,7 @@ call is rejected with `optionPath: "position"` and names the edges; pass
 <!-- snippet-context:end -->
 
 ~~~javascript
-program.editLegend({
+const updated = program.editLegend({
   target: "points",
   position: "left",
   offset: 80,
@@ -264,7 +264,7 @@ For a line or rule with an existing stroke-width legend (fragment):
 <!-- snippet-context:end -->
 
 ```javascript
-weightedLines.editLegend({
+const updated = weightedLines.editLegend({
   position: "top", layout: "edge", columns: 3,
   titlePosition: "left", count: 3, border: true
 });
@@ -435,7 +435,7 @@ legend component should change:
 <!-- snippet-context:end -->
 
 ```javascript
-program
+const updated = program
   .editLegendLayout({ position: "left", offset: 12 })
   .editLegendLabels({ color: "#475569", fontSize: 11, format: ".2e" })
   .editLegendTitle({ title: "Country", fontWeight: 700 })
@@ -581,7 +581,7 @@ Continuous size blocks accept exact numeric display maps, including keys not cur
 
 ```js
 // Fragment: program already owns a continuous size legend on points.
-program.editLegendBlock({
+const updated = program.editLegendBlock({
   target: "points", channel: "size",
   labelMap: [{ value: 3.14159, label: "0" }, { value: 10, label: "" }]
 });
@@ -604,7 +604,7 @@ Pass an even-length dash sequence on a legend border:
 
 ```js
 // Fragment: program already owns one legend.
-program.editLegendBorder({ border: { strokeDash: [4, 2, 6, 1] } });
+const updated = program.editLegendBorder({ border: { strokeDash: [4, 2, 6, 1] } });
 ```
 
 The pattern continues around all four sides. Use `strokeDash: []` for a solid frame or `border: false`

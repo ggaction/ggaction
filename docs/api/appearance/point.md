@@ -18,7 +18,7 @@ Broadcast a non-negative finite graphical radius to a point mark.
 <!-- snippet-context:end -->
 
 ```javascript
-program.encodeRadius({ value: 3 });
+const updated = program.encodeRadius({ value: 3 });
 ```
 
 `encodePointRadius({ value, target? })` is available in default and Basic entries.
@@ -63,7 +63,7 @@ Polar radius.
 <!-- snippet-context:end -->
 
 ```javascript
-program
+const updated = program
   .encodeSize({ field: "Acceleration" })
   .encodeShape({ field: "Origin" })
   .encodeOpacity({ value: 0.27 });
