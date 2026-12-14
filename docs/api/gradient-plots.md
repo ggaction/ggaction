@@ -78,7 +78,7 @@ color legend alongside it whenever guides are on, as on every other mark; the
 plot's `guides.legend` options style the density legend, not the hue legend.
 `guides: { legend: false }` omits both, and `removeLegend` removes the hue
 legend alone. The density legend moves beyond right-side channel legends to
-keep their labels separate.
+keep their labels separate, and returns beside the plot when they are removed.
 
 ## Options and defaults
 

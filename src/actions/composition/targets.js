@@ -4,7 +4,7 @@ import { normalizeSelectionKeys } from "../../grammar/selectionSet.js";
 import { getWrappedActionMetadata } from "../../core/action.js";
 import { restoreProgramContextKeys } from "../../core/programState.js";
 import { normalizeActionTargets } from "../../grammar/actionTargets.js";
-import { compositionLegends } from "../../materialization/compositionLegends.js";
+import { compositionLegends, adjacentLegendPresentation } from "../../materialization/compositionLegends.js";
 import { legendBlockChannels } from "../../grammar/legendBlocks.js";
 import { assertGuideCollisionBlocks } from "../../layout/guideCollisions.js";
 import { resolveGuideCollisionBlocks } from "../../materialization/guides/resources.js";
@@ -87,6 +87,46 @@ function scopedSelectionOptions(program, path, operation, options) {
   return options;
 }
 
+// Each view a shared color legend collects owns it: an edit to one goes to all.
+const SHARED_LEGEND_EDITS = new Set(["editLegend", "editLegendBlock", "editLegendLayout", "editLegendLabels",
+  "editLegendTitle", "editLegendSymbols", "editLegendBorder", "removeLegend"]);
+
+function sharedColorLegendMembers(program, path = [], result = []) {
+  if (!program.compositionSpec || program.compositionSpec.type === "facet") return result;
+  if (program.compositionSpec.share?.color) {
+    const id = `${program.compositionSpec.id}-shared-color-legend`;
+    const shared = compositionLegends(program, program.children).find(legend => legend.id === id);
+    if (shared && shared.targets.length > 1) {
+      result.push(shared.targets.map(target => ({ ...target, childPath: [...path, ...target.childPath] })));
+    }
+  }
+  for (const [id, child] of Object.entries(program.children)) sharedColorLegendMembers(child, [...path, id], result);
+  return result;
+}
+
+const covers = (target, member) => JSON.stringify(target.childPath) === JSON.stringify(member.childPath) &&
+  (target.id === undefined || member.id === undefined || target.id === member.id);
+
+function sharedLegendFanOut(program, operation, targets, options) {
+  const color = operation === "removeLegend" ? options.channels?.includes("color") ?? true
+    : [undefined, "all", "color"].includes(options.channel);
+  if (!SHARED_LEGEND_EDITS.has(operation) || !color) return [];
+  return sharedColorLegendMembers(program).flatMap(members => {
+    const edited = members.find(member => targets.some(target => !target.facetSource && covers(target, member)));
+    return edited === undefined ? [] : members.filter(member => !targets.some(target => covers(target, member)))
+      .map(member => ({ edited, member }));
+  });
+}
+
+function memberOptions(view, operation, options, member) {
+  const { target: _target, ...rest } = options;
+  const own = member.id === undefined ? rest : { ...rest, target: member.id };
+  if (operation !== "removeLegend") return own;
+  const entry = Object.entries(view.guideConfigs.legend ?? {}).find(([kind, config]) =>
+    (member.id === undefined || config.target === member.id) && legendBlockChannels(kind, config).includes("color"));
+  return entry === undefined ? own : { ...own, channels: [...legendBlockChannels(...entry)] };
+}
+
 // Explicit public dispatch only. Edits run on immutable candidates, then shared
 // domains and all changed ancestor snapshots are materialized once from the
 // complete final state. This avoids intermediate mixed-palette/domain failures.
@@ -103,19 +143,35 @@ export function dispatchActionTargets(program, wrappedAction, args) {
     }
   }
   const { target: _target, ...options } = args;
+  const operation = getWrappedActionMetadata(wrappedAction).op;
   const collected = collectedLegends(program);
-  let next = program;
-  for (const target of targets) next = changePath(next, target.childPath, selected => {
-    const hidden = collected.get(JSON.stringify(target.childPath));
+  const inView = (selected, path, apply) => {
+    const hidden = collected.get(JSON.stringify(path));
     const candidate = hidden ? selected._withContext({ compositionCollectedLegends: [...hidden] }) : selected;
-    const localOptions = scopedSelectionOptions(program, target.childPath, getWrappedActionMetadata(wrappedAction).op, options);
+    const result = apply(candidate);
+    return hidden ? restoreProgramContextKeys(result, selected, ["compositionCollectedLegends"]) : result;
+  };
+  let next = program;
+  for (const target of targets) next = changePath(next, target.childPath, selected => inView(selected, target.childPath, candidate => {
+    const localOptions = scopedSelectionOptions(program, target.childPath, operation, options);
     const nativeOptions = { ...localOptions, ...(target.id === undefined ? {} : { target: target.id }) };
-    const result = target.facetSource
-      ? candidate.editFacetSource({ action: { method: getWrappedActionMetadata(wrappedAction).op, options: nativeOptions } })
+    return target.facetSource
+      ? candidate.editFacetSource({ action: { method: operation, options: nativeOptions } })
       : wrappedAction.call(candidate, nativeOptions);
-    if (!hidden) return result;
-    return restoreProgramContextKeys(result, selected, ["compositionCollectedLegends"]);
-  });
+  }));
+  for (const { edited, member } of sharedLegendFanOut(program, operation, targets, options)) {
+    const source = atPath(next, edited.childPath);
+    next = changePath(next, member.childPath, selected => inView(selected, member.childPath, candidate => {
+      try {
+        return wrappedAction.call(candidate, memberOptions(candidate, operation, options, member));
+      } catch (error) {
+        const presentation = operation === "removeLegend" || edited.id === undefined ? []
+          : adjacentLegendPresentation(source, edited.id, candidate);
+        if (presentation.length === 0) throw error;
+        return presentation.reduce((view, call) => view.editLegend(call), candidate);
+      }
+    }));
+  }
   const revised = refreshAncestors(program, next);
   // The parent layout checks the collected graphic against retained content.
   // Releasing sharing must also validate the newly visible local guides.

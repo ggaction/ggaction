@@ -254,6 +254,10 @@ type TitleWrap = "word" | "character";
 
 Canonical automatically named two-dimensional count fields infer the legend title `Count` using the Bin2D owner and its output-field contract, including when guide creation is deferred until after layering. Authored output aliases and explicit titles remain unchanged.
 
+- `combine`을 준 `createLegend`는 mark의 기존 범례가 결합 channel 중 일부를 이미 설명하면 `editLegend({combine})`처럼 그 범례를 고친다. `"size-shape"`는 color/shape series block의 shape와 독립 size block의 size를 하나의 fused block으로 옮기고, `"color-size"`는 기존 color 범례를 size와 결합하며, `"separate"`는 결합 block을 나눈다. 결합 block이 이미 설명하는 범례를 다시 만들면 새 block을 더하지 않고 기존 block을 고친다(singular guide rule). 결합 block이 덮는 block만 있는 size-shape는 기존 생성 경로로 대체하며 다른 block의 순서를 유지한다. 서로 다른 edge의 block을 결합하면서 `position`이 없으면 기존 typed refusal(`invalid-option`, `optionPath: "position"`, candidates)을 유지한다. 모든 block이 같은 edge(및 alignment)에 있으면 `createLegend`·`editLegend`의 결합 block도 그 edge에 놓는다.
+- `"size-shape"`의 `channels`는 `shape`와 `size`를 포함해야 하며 그 밖의 channel은 각자 block을 유지한다. 둘 중 하나가 없으면 `invalid-option`, `optionPath: "channels"`, candidates `["shape","size"]`로 거부한다.
+- Evidence: `test/unit/actions/guides/legend-combine-creation.test.js`.
+
 ### Formal values — `createLegend`
 
 - Implemented: `createLegend({ target?: UserId; channels?: readonly LegendChannel[]; representation?: "gradient" | "symbols"; position?: LegendPosition; blockLayout?: "row" | "column" | "wrap"; at?: { x: Finite; y: Finite }; layout?: "edge" | "legacy-bottom"; align?: LegendAlign; direction?: LegendDirection; columns?: PositiveInteger; offset?: NonNegativeFinite; titlePosition?: "top" | "left" | "bottom"; title?: NonEmptyString; symbol?: "auto" | LegendSymbolLayer | { layers: readonly LegendSymbolLayer[] }; labels?: LegendTextOptions; titleStyle?: TextStyle; itemGap?: PositiveFinite; rowPadding?: NonNegativeFinite; titlePadding?: NonNegativeFinite; border?: LegendBorder; count?: IntegerAtLeast2; values?: readonly number[]; gradient?: { length?: PositiveFinite; thickness?: PositiveFinite; opacity?: UnitInterval }; order?: "scale" | { values: readonly CategoryValue[] } | { channel: "x"|"y"|"theta" } } = {})`
@@ -434,6 +438,10 @@ and absent shared owners reject. Selected member removal follows native fused-bl
   edited block participates in a side lane, all sibling blocks rematerialize before the lane is placed again.
 - Errors: missing/ambiguous target, empty/unknown edit, invalid title mode, incompatible options, invalid count/style,
   insufficient margin, and overlap with left y-axis guides.
+
+- `channel`과 whole-group `at`/`blockLayout`을 함께 주면 `invalid-option`, `reason: "group-placement"`, `optionPath`, `use: "editLegend"`로 거부한다. `channel`을 빼면 whole legend를 놓고, block 자체 anchor는 `position`으로 준다.
+- Block family에 없는 option(categorical의 `gradient`·`count`, continuous color가 없는 `representation`, point sample이 없는 `clipHeight`, 여러 block target의 `values`)은 `invalid-option`, `reason: "block-option"`, `optionPath`로 거부한다. `values`는 `use: "editLegendBlock"`을 준다.
+- Categorical block을 따르는(`inheritPosition`) size block은 whole-target 배치 편집(`position`·`layout`·`align`·`direction`·`columns`·`titlePosition`·`offset`)을 자기 config에도 기록한다. 따라서 categorical block을 제거해도 size block은 그 배치에 남는다. 자체 item 간격(`itemGap`)은 유지한다.
 
 ### Formal values — `editLegend`
 
@@ -706,6 +714,11 @@ config normalization과 rematerialization을 공유한다. Evidence:
   Concat은 기존 explicit child target dispatch를 사용하며 다른 child는 유지한다.
 - Evidence: `test/unit/actions/guides/legend-suppression.test.js` (불변성, 선택 채널, fused ownership,
   facet 전후 삭제, source/Canvas/encoding replay, concat, persistence, 명시적 복원).
+
+- 범례 block이 사라지면(`removeLegend`, `removeEncoding`, `editPlot({color:false})`) 남은 block은 그 block이 처음부터 없었던 것처럼 배치한다. Series+size, color+shape, gradient+size의 모든 edge에서 같고, gradient plot의 density legend도 hue 범례 제거 후 plot 옆(`right+50`)으로 돌아온다. Density legend가 있으면 side lane을 다시 계산한다. Evidence: `test/unit/actions/guides/legend-removal-relayout.test.js`.
+
+- Plot record가 있는 mark의 whole-target `removeLegend()`는 그 plot의 결정으로 `plots.<owner>.options.guides.legend = false`에 기록한다(request invariant `keepLegendDecision`). 이후 field encoding, `editPlot`, `switchMark`(polar↔Cartesian 포함)는 범례를 다시 만들지 않는다. 같은 mark의 범례가 다시 생기면(`createLegend`, `createGuides`) 기록을 거둔다. `channels` 일부 제거와 encoding과 함께 사라진 범례(`removeEncoding`)는 결정이 아니며, 다음 field가 범례를 가져온다. Rebuild는 plot이 여전히 encode하는 범례만 "작성자가 제거한 것"으로 본다.
+- Field encoding이 가져오는 새 block은 mark의 범례가 공유하는 edge(및 alignment)나 group `at`에 합류한다. 그 자리에 들어가지 않으면 기본 자리(right)에 놓는다. Evidence: `test/unit/actions/guides/legend-decision-lifecycle.test.js`.
 
 ### Formal values — `removeLegend`
 

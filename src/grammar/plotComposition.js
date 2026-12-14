@@ -1,3 +1,4 @@
+import { annotateError } from "../core/diagnostics.js";
 // One constructor capability registry for layering, adjacent inference and
 // inspection. Native constructors remain responsible for statistical work.
 const xy = ['createScatterPlot','createLinePlot','createBarPlot','createAreaPlot','createStripPlot','createBeeswarmPlot','createRegressionPlot','createTextPlot'];
@@ -35,7 +36,8 @@ export function inferCompositionOptions(source, action, supplied = {}, inherit =
   if (!inherit || typeof inherit !== 'object' || Array.isArray(inherit) ||
       Object.keys(inherit).some(key => key !== 'color') ||
       inherit.color !== undefined && typeof inherit.color !== 'boolean') {
-    throw new TypeError('Plot inheritance accepts color: true or false.');
+    throw annotateError(new TypeError('Plot inheritance accepts color: true or false: plot.inherit is { color: false } to leave out the source color.'),
+      { code: 'invalid-option', optionPath: 'plot.inherit', candidates: ['color'] });
   }
   const kind = PLOT_COMPOSITION_ROLES[action];
   if (!kind) throw new Error(`Unknown plot constructor "${action}".`);

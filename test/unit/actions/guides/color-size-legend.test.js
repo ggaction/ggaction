@@ -104,5 +104,7 @@ test('guide facade reuse is idempotent while direct duplicate creation rejects',
  const plan=planFacadeLegend(p,p.semanticSpec.layers[0],{target:'p',combine:'color-size',values:[0,5,10]});
  assert.deepEqual(plan.steps,[]);
  assert.throws(()=>planFacadeLegend(p,p.semanticSpec.layers[0],{target:'p',combine:'color-size',values:[0,10]}),/different exact samples/);
- assert.throws(()=>p.createLegend({combine:'color-size'}),/already has a legend/);
+ // A create of the legend the mark has revises it; saying nothing new leaves it as it is.
+ assert.deepEqual(p.createLegend({combine:'color-size'}).graphicSpec,p.graphicSpec);
+ assert.deepEqual(p.createLegend({combine:'color-size',title:'Both'}).graphicSpec,p.editLegend({title:'Both'}).graphicSpec);
 });

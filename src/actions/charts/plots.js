@@ -33,6 +33,7 @@ import { WHOLE_OPTIONS, restateRoleWords, roleEntry, roleWordsOf, seriesFalseWor
 import { CHANNEL_METHODS } from "../encodings/channels.js";
 import { hasInferableLegend } from "../guides/applicability.js";
 import { followEncodingLegend } from "../guides/facade.js";
+import { legendBlockChannels } from "../../grammar/legendBlocks.js";
 
 // editPlot and switchMark are one mechanism: a plot is the request that made
 // it. Revising the plot changes that request; switching its kind writes the
@@ -285,7 +286,8 @@ function scaleOf(layer, channel) {
 function carriedGuides(program, owner, guides, from, to) {
   if (guides === false) return { guides: false };
   const polar = PLOT_KINDS[from]?.polar === true || PLOT_KINDS[to]?.polar === true;
-  if (polar && from !== to) return {};
+  // Axes stay with polar or Cartesian kinds; the legend decision crosses.
+  if (polar && from !== to) return guides?.legend === undefined ? {} : { guides: { legend: guides.legend } };
   const cartesian = owner.encoding?.x?.scale !== undefined || owner.encoding?.y?.scale !== undefined;
   if (!cartesian || polar) return guides === undefined ? {} : { guides };
   // Only the absence is stated: an axis that is there may belong to another
@@ -399,9 +401,12 @@ function removeRevivedGuides(program, before, baseline, targets, scales) {
   const explained = (program, config) => Object.values(program?.guideConfigs.legend ?? {}).some(legend =>
     legend !== undefined && targets.includes(legend.target) &&
     (legend.kind === config.kind || legend.field !== undefined && legend.field === config.field));
-  for (const config of Object.values(next.guideConfigs.legend ?? {})) {
+  // Only a legend of what the plot still encodes was taken away.
+  const encodes = (kind, config) => legendBlockChannels(kind, config).some(channel =>
+    targets.some(target => findLayer(before, target)?.encoding?.[channel]?.scale !== undefined));
+  for (const [kind, config] of Object.entries(next.guideConfigs.legend ?? {})) {
     if (config === undefined || !targets.includes(config.target)) continue;
-    if (explained(before, config) || !explained(made(), config)) continue;
+    if (explained(before, config) || !encodes(kind, config) || !explained(made(), config)) continue;
     try { next = next.removeLegend({ target: config.target }); } catch { /* another kind of legend shares the block */ }
   }
   return next;

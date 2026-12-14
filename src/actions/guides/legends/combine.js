@@ -3,12 +3,19 @@ import {sameOrderedValues} from '../../../core/validation.js';
 
 export {validateLegendCombine} from "../../../grammar/legendCombinations.js";
 import {validateMappedSizeShapeSymbol} from "../../../grammar/legendCombinations.js";
+import {annotateError} from "../../../core/diagnostics.js";
+
+export function sizeShapeChannels(channels) {
+  return annotateError(new Error(`size-shape combine requires shape and size among its channels, got ${JSON.stringify(channels)}. ` +
+    'Add both, or leave out channels.'),
+  {code:'invalid-option',optionPath:'channels',candidates:['shape','size']});
+}
 
 export function resolveSizeShapeCreation(program,args,layers,standard,internalChannels) {
   const explicit=args.channels;
-  if (internalChannels===undefined && explicit!==undefined &&
-      !(explicit.length===2&&explicit.includes('shape')&&explicit.includes('size'))) {
-    throw new Error('size-shape combine requires exactly shape and size channels.');
+  // The named channels other than shape and size keep blocks of their own.
+  if (internalChannels===undefined && explicit!==undefined && !(explicit.includes('shape')&&explicit.includes('size'))) {
+    throw sizeShapeChannels(explicit);
   }
   const candidates=layers.filter(layer=>layer.mark?.type==='point'&&layer.encoding?.shape&&layer.encoding?.size&&
     (args.target===undefined||layer.id===args.target));

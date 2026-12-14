@@ -7,6 +7,13 @@ export function isSizeShapeChannels(channels) {
   return Array.isArray(channels) && channels.length === 2 &&
     channels.includes('shape') && channels.includes('size');
 }
+// The channels each combination explains (color or stroke, as encoded).
+export const LEGEND_COMBINATION_CHANNELS = Object.freeze({
+  "size-shape": Object.freeze(["shape", "size"]),
+  "color-size": Object.freeze(["color", "stroke", "size"]),
+  "color-size-shape": Object.freeze(["color", "stroke", "size", "shape"])
+});
+
 export function validateLegendCombine(value) {
   if(value===undefined)return;
   if (!['separate','size-shape','color-size','color-size-shape'].includes(value)) throw new Error('Legend combine must be separate, size-shape, color-size, or color-size-shape.');

@@ -306,8 +306,13 @@ placement, not scale sharing. Facets continue to use `editFacetGuides`.
 When color is shared, compatible same-field color/shape legends and color-only legends
 are collected into one legend, retaining its authored position, alignment and typography.
 A new adjacent chart with shared color retains the existing legend presentation rather than
-resetting it to the right. Edit the contributing child legends with explicit targets to change
-the collected block; its occupied bounds participate in the parent Canvas and plot layout.
+resetting it to the right, including a legend placed with `at`. Every view whose color block
+the shared legend collects owns it equally: a legend edit or removal said to any of them
+(`editLegend({ target: "plot", ... })` or the neighbour's id) reaches the shared legend, whichever
+view is placed first. A block of another family takes the edited block's presentation. The
+shared legend's occupied bounds participate in the parent Canvas and plot layout.
+A collected block does not need room in its own view: it can move to any edge.
+Blocks of a group placed with `at` keep their stack when collected.
 Its offset is measured from the combined plot bounds. Existing child margins are reused,
 so adding a neighbour does not insert a second empty legend lane. Automatic offsets clear
 retained chart content; an explicit offset is preserved and rejects a collision. Free `at`

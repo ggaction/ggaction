@@ -70,7 +70,7 @@ export function isPlotCreator(name) {
   return !COMPOSERS.includes(name) && (CREATOR.test(name) || NAMED_CREATORS.includes(name));
 }
 
-function rootOf(owners, id) {
+export function rootOf(owners, id) {
   const seen = new Set();
   let root = id;
   while (owners.has(root) && !seen.has(root)) { seen.add(root); root = owners.get(root); }

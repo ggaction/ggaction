@@ -14,6 +14,7 @@ import { legendTargets } from "../../../materialization/legendTargets.js";
 import { planLegendBlockTransitions } from "./transition.js";
 import { legendBlockChannels } from "./target.js";
 import { suppressLegendChannels } from "../../../materialization/legendSuppression.js";
+import { hasDensityLegend } from "../../../materialization/guides/legendLaneState.js";
 
 export { removeLegendKinds } from "./lifecycle.js";
 
@@ -110,11 +111,12 @@ export const removeLegend = /* @__PURE__ */ closedAction(
     if (!Object.values(next.guideConfigs.legend ?? {}).some(config => config.target === target)) {
       next = next._withoutMaterializationConfig(["guides", "legendGroups", target]);
     }
+    // The blocks that remain, a gradient plot's density legend included, are
+    // laid out again as if the removed ones had never been there.
     const retainedKinds = Object.keys(next.guideConfigs.legend ?? {});
+    const relayout = retainedKinds.length > 0 || hasDensityLegend(next);
     if (args.channels === undefined) {
-      return retainedKinds.length === 0
-        ? next
-        : next.rematerializeLegend();
+      return relayout ? next.rematerializeLegend() : next;
     }
     const remainingTargetKinds = targetKinds.filter(kind => !kinds.includes(kind));
     const removedCategorical = kinds.some(kind =>
@@ -130,8 +132,6 @@ export const removeLegend = /* @__PURE__ */ closedAction(
         inheritAppearance: false
       });
     }
-    return retainedKinds.length === 0
-      ? next
-      : next.rematerializeLegend();
+    return relayout ? next.rematerializeLegend() : next;
   }
 );

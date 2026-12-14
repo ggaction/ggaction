@@ -3,6 +3,7 @@ import { restoreGuideVisibilityPaint, applyGuideVisibilityPaint } from "./visibi
 import { restoreLegendItemsOffset, applyLegendItemsOffset } from "../legendItemsOffset.js";
 import {resetLegendClipGraphics, hasLegendClipGraphics}from"../legendClip.js";
 import { localLegendPosition } from "../legendGroups.js";
+import { hasDensityLegend } from "./legendLaneState.js";
 import { needsLegendAxisReflow, needsSideLegendAxisReflow } from "./resources.js";
 import { getErrorDetails, withGuidance } from "../../core/diagnostics.js";
 import { planCanvasRematerialization } from "../layout.js";
@@ -42,8 +43,8 @@ function* applyGuidePassStages(program, apply) {
     // Axis removal must also discard any previously inferred displacement.
     result = result.rematerializeLegend();
   }
-  if (result.compositionSpec === undefined && Object.values(result.guideConfigs.legend ?? {}).some(config =>
-    ["left", "right"].includes(config.position))) {
+  if (result.compositionSpec === undefined && (hasDensityLegend(result) || Object.values(result.guideConfigs.legend ?? {}).some(config =>
+    ["left", "right"].includes(config.position)))) {
     result = result.rematerializeSideLegendLane();
   }
   if (result.compositionSpec === undefined && needsLegendAxisReflow(program, result)) {

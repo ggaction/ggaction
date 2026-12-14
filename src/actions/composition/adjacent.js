@@ -75,8 +75,7 @@ const createAdjacentPlot = /* @__PURE__ */ closedAction({
   }
   child = child[action](options);
   if (share.color) {
-    const presentation = adjacentLegendPresentation(sourceView, source.id, child);
-    if (presentation) child = child.editLegend(presentation);
+    for (const presentation of adjacentLegendPresentation(sourceView, source.id, child)) child = child.editLegend(presentation);
   }
   const original = new this.constructor({ ...this, actionStack: [], actionSequence: this._actionSequence });
   const parent = new this.constructor({ trace: this.trace, actionStack: this.actionStack, actionSequence: this._actionSequence });

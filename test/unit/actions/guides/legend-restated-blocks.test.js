@@ -49,7 +49,9 @@ test("a fused size and shape legend replaces the size legend and joins blocks on
 test("blocks on different edges need a stated position, and the refusal lists the edges", () => {
   const apart = scatter().createLegend({ target: "plot", channels: ["color"], position: "bottom" })
     .encodeShape({ target: "plot", field: "g" })
-    .encodeSize({ target: "plot", field: "g", fieldType: "nominal" });
+    .encodeSize({ target: "plot", field: "g", fieldType: "nominal" })
+    .removeLegend({ target: "plot", channels: ["size"] })
+    .createLegend({ target: "plot", channels: ["size"], position: "right" });
   let caught;
   try { apart.createLegend({ channels: ["size", "shape"], combine: "size-shape" }); } catch (error) { caught = error; }
   assert.match(caught.message,

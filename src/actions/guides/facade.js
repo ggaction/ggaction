@@ -10,6 +10,7 @@ import { scopeFacadeAxes, planFacadeAxes } from "./facadeAxes.js";
 import { assertGuideOptions, guideConflict, resolveStoredGuideCoordinate } from "./reuse.js";
 import { planFacadeLegend } from "./facadeLegend.js";
 import { createLegendFromPlan } from "./legends/categorical/actions.js";
+import { sharedLegendPlacement } from "./legends/group.js";
 import { CATEGORICAL_LEGEND_KINDS, legendBlockChannels } from "../../grammar/legendBlocks.js";
 
 function facadeGridNames(direction) {
@@ -123,8 +124,23 @@ export function fulfillFacadeGuides(program, guides, target, explicitGuides = gu
 // the legend of a field: a hue appended to it takes the default legend.
 const OWN_LEGEND_ACTIONS = Object.freeze(new Set(["createGradientPlot"]));
 
+const placementOf = options => Object.fromEntries(["position", "at", "align", "offset", "alongOffset"]
+  .filter(key => options[key] !== undefined).map(key => [key, options[key]]));
+
 export function followEncodingLegend(program, target, channel, legend = {}, creator) {
-  const options = OWN_LEGEND_ACTIONS.has(creator) || !isPlainObject(legend) ? {} : legend;
+  const said = OWN_LEGEND_ACTIONS.has(creator) || !isPlainObject(legend) ? {} : legend;
+  const placed = Object.keys(placementOf(said)).length > 0;
+  const placement = placed ? {} : sharedLegendPlacement(program, target);
+  // There, else where a legend of its own would stand.
+  const attempts = Object.keys(placement).length === 0 ? [said] : [{ ...placement, ...said }, said];
+  for (const options of attempts) {
+    const followed = followWith(program, target, channel, options);
+    if (followed !== program) return followed;
+  }
+  return program;
+}
+
+function followWith(program, target, channel, options) {
   try {
     return fulfillFacadeGuides(program, { axes: false, grid: false, legend: { ...options, channels: [channel] } }, target);
   } catch {
@@ -132,10 +148,10 @@ export function followEncodingLegend(program, target, channel, legend = {}, crea
     const shown = Object.entries(program.guideConfigs.legend ?? {})
       .filter(([kind, config]) => CATEGORICAL_LEGEND_KINDS.includes(kind) && config?.target === target)
       .flatMap(([kind, config]) => legendBlockChannels(kind, config));
-    if (shown.length === 0 || shown.includes(channel)) return program;
+    if (shown.includes(channel) || shown.length === 0 && options.position === undefined && options.at === undefined) return program;
     const channels = [...new Set([...shown, channel])].filter(name => layer?.encoding?.[name]?.scale !== undefined);
     try {
-      return program.createLegend({ target, channels });
+      return program.createLegend({ ...placementOf(options), target, channels });
     } catch {
       // No legend of this mark fits here (another plot's holds the slot): the
       // encoding stands without one.
