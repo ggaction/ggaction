@@ -293,7 +293,7 @@ applyTheme({ theme, scope? })
 Use `"light"`, `"dark"`, or a custom partial definition such as:
 
 ```javascript
-program.applyTheme({
+const themed = program.applyTheme({
   theme: {
     base: "light",
     tokens: {
@@ -1158,7 +1158,8 @@ switchCategoryMark({ target?, to, fill?, radius? })
 ```
 
 Switch between bars and one point per category. Use the full program with
-one guide-free layer, nominal X, linear Y and no extra encoding channels.
+one layer, nominal X, linear Y and no extra encoding channels; the axes and
+grid stay.
 Omit `target` to infer the only layer. Choose the other type with
 `to: "bar"` or `to: "point"`.
 
@@ -3044,7 +3045,7 @@ Chart-authoring action. Edit existing axes in one atomic call. Each selected opt
 
 ```js
 // Fragment: program already contains x and y axes.
-program.editAxes({
+const restyled = program.editAxes({
   x: { labels: { fontSize: 11 } },
   y: { ticksAndLabels: { count: 4, labels: { fontSize: 11 } } }
 });

@@ -32,11 +32,7 @@ const monthOrder = [
 const causeOrder = ["Zymotic Diseases", "Other Causes", "Wounds & Injuries"];
 
 const program = chart()
-  .createCanvas({
-    width: 780,
-    height: 640,
-    margin: { top: 80, right: 210, bottom: 80, left: 80 }
-  })
+  .createCanvas({ width: 780, height: 640 })
   .createData({ values: nightingaleRows })
   .createArcMark({ padAngle: 1, opacity: 0.9, strokeWidth: 0.5 })
   .encodeTheta({
@@ -91,3 +87,5 @@ properties. Each month/cause pair should appear at most once.
 [Arc marks](../api/marks/line-area.md#arc-marks) ·
 [Polar positions](../api/position-encodings.md#polar-positions) ·
 [Guides](../api/guides.md)
+
+**Change this chart:** append one call per request. [Editing a Chart](../editing-charts.md) lists the call for each change.

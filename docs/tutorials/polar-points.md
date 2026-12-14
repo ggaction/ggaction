@@ -45,7 +45,7 @@ const rows = cars.filter(row =>
 );
 
 const program = chart()
-  .createCanvas({ width: 520, height: 520, margin: 48 })
+  .createCanvas({ width: 520, height: 520 })
   .createData({ values: rows })
   .createPointMark()
   .encodeTheta({ field: "Acceleration" })
@@ -113,7 +113,7 @@ passes `legend: false` to keep the plain polar picture:
 
 ```javascript
 const guided = chart()
-  .createCanvas({ width: 620, height: 620, margin: 78 })
+  .createCanvas({ width: 620, height: 620 })
   .createData({ values: rows })
   .createPointMark({ opacity: 0.78 })
   .encodeTheta({ field: "Acceleration" })
@@ -142,3 +142,5 @@ charts use arc marks; see the [polar arc tutorial](polar-arcs.md).
 [Position encodings](../api/position-encodings.md) ·
 [Polar lines](./polar-lines.md) · [Coordinates](../api/coordinates.md) ·
 [Scale options](../api/scales.md)
+
+**Change this chart:** append one call per request. [Editing a Chart](../editing-charts.md) lists the call for each change.

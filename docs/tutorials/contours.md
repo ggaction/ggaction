@@ -3,7 +3,7 @@ layout: default
 title: Draw Levels, Bands and Density
 ---
 
-# Draw levels, bands and density
+# Draw Levels, Bands and Density
 
 A scalar grid states where measurements were sampled. Contours interpolate the
 boundaries between those samples. This example has a center value of two and
@@ -198,3 +198,5 @@ values agree, while their estimation policies remain explicit.
 The [shared example source](https://github.com/ggaction/ggaction/blob/{{ site.data.provenance.exampleSourceRef }}/examples/contours/program.js)
 contains all five variants shown on this page. See [Contours and two-dimensional density](../api/contours.md)
 for exact options, limits, guide mappings, edits and source revision behavior.
+
+**Change this chart:** append one call per request. [Editing a Chart](../editing-charts.md) lists the call for each change.

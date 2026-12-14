@@ -350,6 +350,20 @@ function topLevelPropertySymbols(checker, type, project, declaration) {
   return [...properties.values()].filter(property => !prohibited(property));
 }
 
+// A key that is optional on the whole option type can still be required by one
+// of its union forms; documentation names that instead of "optional".
+function requiredInSomeForm(checker, type, name, project, declaration) {
+  const visit = current => {
+    const constituents = current.getTypes?.() ?? [];
+    if (constituents.length) return constituents.some(visit);
+    const property = checker.getPropertiesOfType(current).find(candidate => candidate.name === name);
+    return property !== undefined && (property.flags & SymbolFlags.Optional) === 0 &&
+      checker.typeToString(checker.getNonNullableType(checker.getTypeOfSymbolAtLocation(
+        property, property.valueDeclaration?.resolve(project) ?? declaration))) !== "never";
+  };
+  return visit(type);
+}
+
 // A role word is declared `unknown` because each plot kind reads it in its own
 // options; the card states the forms editPlot reads it from.
 const plotRoleOptionTypes = Object.freeze({
@@ -442,10 +456,12 @@ export async function declaredActionMetadata(actions) {
           const propertyDeclaration = property.valueDeclaration?.resolve(project) ?? declaration;
           const ownProperty = ownProperties.find(candidate => candidate.name === property.name);
           const commonProperty = ownProperty ?? commonProperties.get(property.name);
+          const required = own ? ownCommon.has(property.name) && (ownCommon.get(property.name).flags & SymbolFlags.Optional) === 0 :
+            commonProperty !== undefined && (commonProperty.flags & SymbolFlags.Optional) === 0;
           options.push({
             name: property.name,
-            required: own ? ownCommon.has(property.name) && (ownCommon.get(property.name).flags & SymbolFlags.Optional) === 0 :
-              commonProperty !== undefined && (commonProperty.flags & SymbolFlags.Optional) === 0,
+            required,
+            ...(required ? {} : { requiredInSomeForm: requiredInSomeForm(checker, own ?? parameterType, property.name, project, declaration) }),
             // Keep the exact named public payload instead of an expanded,
             // truncated Omit union for conditional branches.
             type: conditional && ["conditions", "otherwise"].includes(property.name)

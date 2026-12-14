@@ -3,7 +3,7 @@ layout: default
 title: Arrange Nested Panels with Shared Guides
 ---
 
-# Arrange nested panels with shared guides
+# Arrange Nested Panels with Shared Guides
 
 Compare five regional panels with an overview. Each child keeps a fixed Canvas;
 content spacing accounts for rotated headers, long labels, strokes and shared
@@ -78,3 +78,5 @@ requires another preparation before it can be authored.
 See [composition](../api/composition.md) for scoped editing and guide policies,
 and [font assets](font-assets.md) for explicit host preparation. Renderers consume
 the same resolved output; they do not measure or relayout the panels.
+
+**Change this chart:** append one call per request. [Editing a Chart](../editing-charts.md) lists the call for each change.

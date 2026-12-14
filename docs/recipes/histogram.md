@@ -25,14 +25,14 @@ const values = cars.filter(car =>
   Number.isFinite(car.Displacement));
 
 const program = chart()
-  .createCanvas({ margin: { right: 140 } })
+  .createCanvas()
   .createData({ values })
   .createHistogram({ field: "Displacement" });
 
 render(program, document.querySelector("#chart").getContext("2d"));
 ```
 
-The `margin` passed to `createCanvas` is optional: without it, the default layout makes room for the guides this chart draws.
+The default layout makes room for the guides this chart draws.
 
 ## You must decide
 
@@ -54,8 +54,8 @@ matches the chart.
 - Bin-aligned axes, horizontal grid, and categorical legend when applicable
 
 Legends default to the right. Pass
-`guides: { legend: { position: "bottom", layout: "legacy-bottom" } }` for the horizontal layout used by
-the public tutorial.
+`guides: { legend: { position: "bottom" } }` to place the legend below the
+x-axis title, as the tutorial does; the plot gives up the room.
 
 ## Continue
 
@@ -63,3 +63,5 @@ the public tutorial.
 [Basic Charts](../api/basic-charts.md#createhistogram) ·
 [Histogram positions](../api/position/histogram.md) ·
 [Scale options](../api/scales.md)
+
+**Change this chart:** append one call per request. [Editing a Chart](../editing-charts.md) lists the call for each change.

@@ -63,7 +63,23 @@ const program = chart().createCanvas({
 
 On the default layout no call is refused for space. The order is always the
 same: the margins you wrote, then a measured layout that releases them, then
-growth.
+growth. A long title on a small Canvas grows it, and removing the title gives the
+room back:
+
+```javascript
+import { chart } from "ggaction";
+
+const small = chart()
+  .createCanvas({ width: 320, height: 240 })
+  .createData({ values: [{ country: "JP", sales: 10 }, { country: "KR", sales: 20 }] })
+  .createBarPlot({ x: "country", y: "sales" });
+
+const titled = small.editTitle({
+  text: "A long title that needs more room than a small Canvas has to give, so it wraps over several lines",
+  subtitle: "and a subtitle"
+}); // taller than 320 × 240
+const untitled = titled.removeTitle(); // 320 × 240 again
+```
 
 - Marks ask for room the same way guides do. A table with more rows than its
   viewport holds, points that cannot be packed without overlapping, a pyramid

@@ -46,8 +46,8 @@ Only the original dataset remains after the switch back to bars.
 In the second chart, the ascending order changes from B, A to A, B because team A's total is
 10 and its mean is 5. Both charts use the same group key. The action
 rebuilds the mark with default styling, optionally applying a supplied
-fill or point radius. It expects one guide-free layer with a nominal x
-group and a linear y summary. Use this example on plots with default
+fill or point radius. It expects one layer with a nominal x
+group, a linear y summary, and no other encoded channel; axes and grid stay. Use this example on plots with default
 position settings. Custom styles, annotations and other plot options
 are outside its scope.
 

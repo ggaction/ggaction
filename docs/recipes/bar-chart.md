@@ -30,7 +30,7 @@ const values = cars.filter(car =>
   Number.isFinite(car.Miles_per_Gallon) && [4, 6, 8].includes(car.Cylinders));
 
 const program = chart()
-  .createCanvas({ margin: { right: 140 } })
+  .createCanvas()
   .createData({ values })
   .createBarPlot({
     x: { field: "Cylinders", fieldType: "ordinal", scale: { domain: [4, 6, 8] } },
@@ -42,7 +42,7 @@ const program = chart()
 render(program, document.querySelector("#chart").getContext("2d"));
 ```
 
-The `margin` passed to `createCanvas` is optional: without it, the default layout makes room for the guides this chart draws.
+The default layout makes room for the axes and the legend by itself.
 
 ## You must decide
 
@@ -69,8 +69,46 @@ with one `encodeColor({ field: "nextGroup", layout: "group" })` call.
 The current API does not synthesize zero bars. For horizontal bars, put the
 quantitative measure on x and the ordinal category on y.
 
+## Sort, change the statistic, and redraw
+
+Each change is one call appended to the chart you have; see
+[Editing a Chart](../editing-charts.md) for every other request. This module
+runs in Node.js or a browser and includes its rows:
+
+```javascript
+import { chart } from "ggaction";
+
+const rows = [
+  { Cylinders: 4, Origin: "Japan", mpg: 31 }, { Cylinders: 4, Origin: "USA", mpg: 27 },
+  { Cylinders: 4, Origin: "Europe", mpg: 28 }, { Cylinders: 6, Origin: "Japan", mpg: 23 },
+  { Cylinders: 6, Origin: "USA", mpg: 19 }, { Cylinders: 6, Origin: "Europe", mpg: 21 },
+  { Cylinders: 8, Origin: "USA", mpg: 15 }, { Cylinders: 8, Origin: "USA", mpg: 14 }
+];
+
+const bars = chart()
+  .createCanvas()
+  .createData({ values: rows })
+  .createBarPlot({
+    id: "bars",
+    x: { field: "Cylinders", fieldType: "ordinal" },
+    y: { field: "mpg", aggregate: "mean" },
+    color: { field: "Origin", layout: "group" }
+  });
+
+const sorted = bars.orderCategories({ by: { field: "mpg", aggregate: "mean" }, direction: "descending" });
+const medians = sorted.editPlot({ aggregate: "median" }); // the order stays
+const dots = medians.switchMark({ to: "dot" });            // same medians, drawn as dots
+const withoutLegend = dots.removeLegend();
+```
+
+Every program keeps its seven groups. `editPlot` changes the statistic without
+touching the order or the colors, `switchMark` redraws the same request as
+another kind, and `removeLegend` takes the legend away; a later color edit does
+not bring it back.
+
 ## Continue
 
+[Revise a Chart by Appending Calls](../revise-by-appending.md) ·
 [Bar chart tutorial](../tutorials/grouped-bar.md) ·
 [Basic Charts](../api/basic-charts.md#createbarplot) ·
 [Ordinal bar positions](../api/position/ordinal-bars.md) ·

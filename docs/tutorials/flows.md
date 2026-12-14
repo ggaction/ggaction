@@ -4,7 +4,7 @@ title: Draw Conserved Flows
 description: Build a Sankey diagram from explicit node and edge tables, including cyclic feedback.
 ---
 
-# Draw conserved flows
+# Draw Conserved Flows
 
 Start with a node table and an edge table whose values have one shared unit.
 A flow graph validates the endpoints and values, a layout stores their positions,
@@ -249,3 +249,5 @@ also demonstrates vertical flow and typed per-item colors, and draws the small
 figures on this page.
 See [Flow Data and Sankey Layouts](../api/flows.md) for exact options, selection
 fields, defaults and lifecycle behavior.
+
+**Change this chart:** append one call per request. [Editing a Chart](../editing-charts.md) lists the call for each change.

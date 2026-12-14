@@ -4,7 +4,7 @@ title: Hierarchy Resources and Plots
 description: Build, arrange, revise and inspect trees and treemaps from typed hierarchy data.
 ---
 
-# Hierarchy resources and plots
+# Hierarchy Resources and Plots
 
 Create hierarchy data, compute an explicit layout, then draw a tree or treemap. These actions require the Full entry point. The [hierarchy tutorial](../tutorials/hierarchy.md) uses the same public programs as the examples and renderer tests.
 

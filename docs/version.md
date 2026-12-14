@@ -16,7 +16,6 @@ The comparison baseline below is the older release used by the migration notes.
 | --- | --- |
 | Contract fingerprint | `{{ site.data.provenance.contractId }}` |
 | Example and dataset source | `{{ site.data.provenance.exampleSourceRef }}` |
-| Runtime source commit | `{{ site.data.provenance.sourceCommit }}` |
 | Published comparison baseline | `{{ site.data.provenance.baseline.tag }}` |
 | Declared actions here | {{ site.data.provenance.actionCount }} |
 | Declared actions in that release | {{ site.data.provenance.baseline.actionCount }} |
@@ -31,7 +30,7 @@ The comparison baseline below is the older release used by the migration notes.
   [v0.0.13](#migration-from-v0013) when upgrading.
 
 The machine-readable [provenance manifest](./doc-provenance.json) records the same
-contract fingerprint, runtime source revision, baseline, and action availability.
+contract fingerprint, source branch or release tag, baseline, and action availability.
 The full LLM bundle and its section manifest carry that identity too. The fingerprint
 covers runtime code, declarations, and public package configuration; documentation
 edits alone do not change the chart API fingerprint.

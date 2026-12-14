@@ -3,7 +3,7 @@ layout: default
 title: Pyramid Plots
 ---
 
-# Pyramid plots
+# Pyramid Plots
 
 Show ordered stages as adjacent trapezoids. Use width to compare their spans, or
 area to make each trapezoid's area proportional to its value. These actions use

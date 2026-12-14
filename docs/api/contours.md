@@ -3,7 +3,7 @@ layout: default
 title: Contours and Two-Dimensional Density
 ---
 
-# Contours and two-dimensional density
+# Contours and Two-Dimensional Density
 
 Create contour geometry from an explicit scalar grid or a point dataset, then draw
 level boundaries or filled bands. These chart-authoring actions require the Full

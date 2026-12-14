@@ -83,7 +83,7 @@ nothing. The next example relies on that.
 <!-- snippet-context:end -->
 
 ```javascript
-program.createRegression({
+const updated = program.createRegression({
   confidenceMethod: "student-t",
   level: 0.95,
   band: {
@@ -132,12 +132,13 @@ Choose another model or interval without coordinating its child layers:
 <!-- snippet-context:end -->
 
 ```javascript
-points.createRegression({ method: "polynomial", degree: 2 });
-points.createRegression({ method: "loess", span: 0.55 });
-points.createRegression({ method: "loess", span: 0.55, robustIterations: 2 });
-points.createRegression({ method: "exp" });
-points.createRegression({ interval: "prediction" });
-points.createRegression({ interval: false, band: false });
+// Alternatives: each starts from the same scatterplot.
+const quadratic = points.createRegression({ method: "polynomial", degree: 2 });
+const loess = points.createRegression({ method: "loess", span: 0.55 });
+const robustLoess = points.createRegression({ method: "loess", span: 0.55, robustIterations: 2 });
+const exponential = points.createRegression({ method: "exp" });
+const prediction = points.createRegression({ interval: "prediction" });
+const lineOnly = points.createRegression({ interval: false, band: false });
 ```
 
 Polynomial degree `1` retains polynomial provenance while producing the same

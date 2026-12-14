@@ -11,6 +11,12 @@ for its two jobs: write one complete ggaction program, and revise the program
 it is given by appending one call. For narrower option details, continue to
 the linked API family or the [complete action reference](./reference/actions.md).
 
+**One request, one appended call.** Use `editPlot` to change the plot's roles,
+statistic, or series; `switchMark` to redraw it as another kind; a `remove*`
+action to take a part away; and an `edit*` or `create*` action for a guide or a
+style. Never rebuild the chart. The request-to-call table is
+[Editing a Chart](./editing-charts.md).
+
 ## Complete program bootstrap
 
 Import the root factory, initialize one immutable program, create its Canvas,
@@ -93,7 +99,7 @@ An appended call can rely on these rules:
 - A title, an axis, and a grid are singular: `edit*` creates the guide when
   the chart has none, `create*` revises the one that exists, and `remove*` of
   a missing one is a no-op. A legend can be made once a field is encoded on
-  the mark. The Canvas must exist before `editCanvas`.
+  the mark. `editCanvas` creates the Canvas when the chart has none.
 - A second `create*` with the ID of an existing mark or dataset is refused.
   When the details carry `code: "duplicate-id"`, `use` names the action that
   revises the resource, such as `editPlot` or `reviseData`.

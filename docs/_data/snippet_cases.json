@@ -1035,5 +1035,361 @@
       "mark": "revenue",
       "items": 3
     }
+  },
+  {
+    "id": "editing-facet-order",
+    "file": "editing-charts.md",
+    "contains": "const titledThenFaceted",
+    "mode": "complete",
+    "environment": "node-esm",
+    "result": "titledThenFaceted, facetedThenTitled",
+    "prerequisites": "Run this standalone ES module; all data and imports are included.",
+    "rendering": "authoring-only",
+    "checks": [
+      {
+        "drawsSame": [
+          "titledThenFaceted",
+          "facetedThenTitled"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "editing-facet-is-an-edit",
+    "file": "editing-charts.md",
+    "contains": "const refaceted",
+    "mode": "complete",
+    "environment": "node-esm",
+    "result": "refaceted, bySegment, unfaceted, colored",
+    "prerequisites": "Run this standalone ES module; all data and imports are included.",
+    "rendering": "authoring-only",
+    "checks": [
+      {
+        "drawsSame": [
+          "refaceted",
+          "bySegment"
+        ]
+      },
+      {
+        "drawsSame": [
+          "unfaceted",
+          "colored"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "editing-field-encoding-appended",
+    "file": "editing-charts.md",
+    "contains": "const atCreation",
+    "mode": "complete",
+    "environment": "node-esm",
+    "result": "atCreation, appended",
+    "prerequisites": "Run this standalone ES module; all data and imports are included.",
+    "rendering": "authoring-only",
+    "checks": [
+      {
+        "drawsSame": [
+          "atCreation",
+          "appended"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "encodings-reassign",
+    "file": "api/encodings.md",
+    "contains": "const sumBars = meanBars",
+    "mode": "complete",
+    "environment": "node-esm",
+    "result": "sumBars, sumFromStart, recolored",
+    "prerequisites": "Run this standalone ES module; all data and imports are included.",
+    "rendering": "authoring-only",
+    "checks": [
+      {
+        "drawsSame": [
+          "sumBars",
+          "sumFromStart"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "revisions-follow-newest",
+    "file": "api/data/revisions-and-removal.md",
+    "contains": "const april = march.reviseData",
+    "mode": "complete",
+    "environment": "node-esm",
+    "result": "program, march, april",
+    "prerequisites": "Run this standalone ES module; all data and imports are included.",
+    "rendering": "authoring-only",
+    "checks": [
+      {
+        "items": {
+          "result": "program",
+          "mark": "bars",
+          "count": 2
+        }
+      },
+      {
+        "items": {
+          "result": "march",
+          "mark": "bars",
+          "count": 3
+        }
+      },
+      {
+        "items": {
+          "result": "april",
+          "mark": "bars",
+          "count": 4
+        }
+      }
+    ]
+  },
+  {
+    "id": "canvas-grows-and-returns",
+    "file": "api/canvas.md",
+    "contains": "const untitled = titled.removeTitle()",
+    "mode": "complete",
+    "environment": "node-esm",
+    "result": "small, titled, untitled",
+    "prerequisites": "Run this standalone ES module; all data and imports are included.",
+    "rendering": "authoring-only",
+    "checks": [
+      {
+        "canvas": {
+          "result": "small",
+          "width": 320,
+          "height": 240
+        }
+      },
+      {
+        "canvasLargerThan": [
+          "titled",
+          "small"
+        ]
+      },
+      {
+        "canvas": {
+          "result": "untitled",
+          "width": 320,
+          "height": 240
+        }
+      }
+    ]
+  },
+  {
+    "id": "troubleshooting-start-from-error",
+    "file": "troubleshooting.md",
+    "contains": "pie = program.switchMark({ to: \"pie\" });",
+    "mode": "complete",
+    "environment": "node-esm",
+    "result": "pie",
+    "prerequisites": "Run this standalone ES module; all data and imports are included.",
+    "rendering": "authoring-only"
+  },
+  {
+    "id": "troubleshooting-inspect",
+    "file": "troubleshooting.md",
+    "contains": "const report = inspectProgram(program",
+    "mode": "complete",
+    "environment": "node-esm",
+    "result": "program",
+    "prerequisites": "Run this standalone ES module; all data and imports are included.",
+    "rendering": "authoring-only",
+    "checks": [
+      {
+        "items": {
+          "result": "program",
+          "mark": "bars",
+          "count": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "landing-create-then-append",
+    "file": "index.md",
+    "contains": "const asDots = sorted.switchMark",
+    "mode": "complete",
+    "environment": "node-esm",
+    "result": "program, titled, sorted, asDots",
+    "prerequisites": "Run this standalone ES module; all data and imports are included.",
+    "rendering": "authoring-only"
+  },
+  {
+    "id": "bar-recipe-revise",
+    "file": "recipes/bar-chart.md",
+    "contains": "const withoutLegend = dots.removeLegend()",
+    "mode": "complete",
+    "environment": "node-esm",
+    "result": "bars, sorted, medians, dots, withoutLegend",
+    "prerequisites": "Run this standalone ES module; all data and imports are included.",
+    "rendering": "authoring-only",
+    "checks": [
+      {
+        "items": {
+          "result": "sorted",
+          "mark": "bars",
+          "count": 7
+        }
+      },
+      {
+        "items": {
+          "result": "dots",
+          "mark": "bars",
+          "count": 7
+        }
+      }
+    ]
+  },
+  {
+    "id": "facet-recipe-remove",
+    "file": "recipes/facet.md",
+    "contains": "const onePanel = faceted.removeFacet()",
+    "mode": "complete",
+    "environment": "node-esm",
+    "prerequisites": "Run this standalone ES module; all data and imports are included.",
+    "rendering": "authoring-only",
+    "result": "lines, faceted, onePanel",
+    "checks": [
+      {
+        "drawsSame": [
+          "onePanel",
+          "lines"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "regression-recipe-revise",
+    "file": "recipes/regression-scatterplot.md",
+    "contains": "const pointsOnly = fitted.removeRegression()",
+    "mode": "complete",
+    "environment": "node-esm",
+    "prerequisites": "Run this standalone ES module; all data and imports are included.",
+    "rendering": "authoring-only",
+    "result": "fitted, smooth, byOrigin, pointsOnly",
+    "checks": [
+      {
+        "items": {
+          "result": "fitted",
+          "mark": "regressionPlotRegressionLines",
+          "count": 1
+        }
+      },
+      {
+        "items": {
+          "result": "byOrigin",
+          "mark": "regressionPlotRegressionLines",
+          "count": 3
+        }
+      },
+      {
+        "items": {
+          "result": "pointsOnly",
+          "mark": "regressionPlot",
+          "count": 9
+        }
+      }
+    ]
+  },
+  {
+    "id": "annotation-recipe-references",
+    "file": "recipes/annotations.md",
+    "contains": "const withNote = withMean.createAnnotation",
+    "mode": "complete",
+    "environment": "node-esm",
+    "prerequisites": "Run this standalone ES module; all data and imports are included.",
+    "rendering": "authoring-only",
+    "result": "points, withTarget, withWindow, withMean, withNote",
+    "checks": [
+      {
+        "items": {
+          "result": "withNote",
+          "mark": "referenceLine",
+          "count": 1
+        }
+      },
+      {
+        "items": {
+          "result": "withNote",
+          "mark": "referenceBand",
+          "count": 1
+        }
+      },
+      {
+        "items": {
+          "result": "withNote",
+          "mark": "statisticalReference",
+          "count": 1
+        }
+      },
+      {
+        "items": {
+          "result": "withNote",
+          "mark": "annotation",
+          "count": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "trace-later-call-wins",
+    "file": "concepts/actions-and-trace.md",
+    "contains": "const direct = points.editPointMark",
+    "mode": "complete",
+    "environment": "node-esm",
+    "result": "points, faint, revised, direct",
+    "prerequisites": "Run this standalone ES module; all data and imports are included.",
+    "rendering": "authoring-only",
+    "checks": [
+      {
+        "drawsSame": [
+          "revised",
+          "direct"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "revise-by-appending-steps",
+    "file": "revise-by-appending.md",
+    "contains": "const unfaceted = faceted.removeFacet()",
+    "mode": "complete",
+    "environment": "node-esm",
+    "result": "bars, sorted, bySegment, means, lines, faceted, unfaceted",
+    "prerequisites": "Run this standalone ES module with ggaction installed; all rows are included and each request is one appended call.",
+    "rendering": "authoring-only",
+    "checks": [
+      {
+        "items": {
+          "result": "bars",
+          "mark": "revenue",
+          "count": 4
+        }
+      },
+      {
+        "items": {
+          "result": "bySegment",
+          "mark": "revenue",
+          "count": 8
+        }
+      },
+      {
+        "items": {
+          "result": "lines",
+          "mark": "revenue",
+          "count": 2
+        }
+      },
+      {
+        "drawsSame": [
+          "unfaceted",
+          "lines"
+        ]
+      }
+    ]
   }
 ]

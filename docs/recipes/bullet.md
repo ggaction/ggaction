@@ -3,7 +3,7 @@ layout: default
 title: Bullet Comparison Recipe
 ---
 
-# Compare an actual measure with a target
+# Bullet Comparison Recipe
 
 {% include chart-example.html id="bullet" lead=true %}
 
@@ -69,3 +69,5 @@ and highlighting can target `measure` without recoloring the reference ranges.
 The result supports Canvas, SVG, PNG and PDF, including graphic-only offline
 snapshots. [Linked overlays](combo.md) show a related composition using one
 shared quantitative Y scale.
+
+**Change this chart:** append one call per request. [Editing a Chart](../editing-charts.md) lists the call for each change.

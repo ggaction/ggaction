@@ -7,15 +7,18 @@ title: Encodings
 
 {% include chart-example.html id="regression" lead=true %}
 
-Encoding actions connect data fields or constants to chart channels. Ordinary
-authors choose the relationship; ggaction infers a unique target, coordinate,
-scale ID, and field type when the stored program makes that choice safe.
+An encoding connects a data field, or a constant, to a visual channel such as
+x, y, color, or size. You name the field; ggaction picks the mark, the scale,
+and the field type when only one choice makes sense. To change an encoding
+later, call the same encoder again: the appended call replaces the earlier one.
 
 Full [geographic marks](geometry.md#map-feature-fields-to-color-and-size) share ordinary color and point-area encodings. Feature properties, joined table fields and active LOD levels use the same scales and legends.
 
 ## Reassign an existing encoding
 
-Calling an available field encoding again can replace settings on its bound
+Calling an encoder again replaces what the earlier call said for that channel:
+append it, and the chart draws as if the new value had been there from the
+start. Calling an available field encoding again can also replace settings on its bound
 scale. In `ggaction/basic`, same-type reassignment uses the same validation and
 mark, axis, grid, and legend updates as Full. Every shared consumer must remain
 valid; failure preserves the earlier program and caller data.
@@ -25,9 +28,43 @@ matching legend family together with the mark, including when a new scale ID is
 provided. Compatible label/title styles and placement are retained. A legend
 that carries settings only its own family has, such as `columns` or `itemGap`
 on a categorical legend or `count` on a gradient, cannot follow the change: the
-encoding call is rejected (`color legend transition cannot discard custom
-family settings`) and the earlier program stays valid. Append `removeLegend()`,
-then the encoding, then `createLegend()` with the settings for the new family.
+encoding call is rejected with `reason: "legend-not-kept"` (`color legend
+transition cannot discard custom family settings`) and the earlier program stays
+valid. Append `removeLegend()`, then the encoding, then `createLegend()` with the
+settings for the new family:
+
+```javascript
+import { chart } from "ggaction";
+import { getErrorDetails } from "ggaction/diagnostics";
+
+const rows = [
+  { country: "JP", segment: "retail", sales: 10, growth: 0.1 },
+  { country: "JP", segment: "online", sales: 30, growth: 0.4 },
+  { country: "KR", segment: "retail", sales: 20, growth: 0.2 },
+  { country: "KR", segment: "online", sales: 25, growth: 0.3 }
+];
+const base = chart().createCanvas({ width: 640, height: 400 }).createData({ values: rows });
+
+// The appended call replaces the statistic: sumBars draws what sumFromStart draws.
+const meanBars = base.createBarPlot({ x: "country", y: { field: "sales", aggregate: "mean" } });
+const sumBars = meanBars.encodeY({ field: "sales", aggregate: "sum" });
+const sumFromStart = base.createBarPlot({ x: "country", y: { field: "sales", aggregate: "sum" } });
+
+// A two-column legend cannot become a gradient: remove it, encode, create the new one.
+const points = base
+  .createScatterPlot({ x: "sales", y: "growth", color: "segment" })
+  .editLegend({ columns: 2 });
+let recolored;
+try {
+  recolored = points.encodeColor({ field: "growth", fieldType: "quantitative" });
+} catch (error) {
+  if (getErrorDetails(error)?.reason !== "legend-not-kept") throw error;
+  recolored = points
+    .removeLegend()
+    .encodeColor({ field: "growth", fieldType: "quantitative" })
+    .createLegend({ channels: ["color"], count: 4 });
+}
+```
 
 Basic still has no public `editScale`, focused scale editors, or legend editors.
 Scale-type transitions require Full, or a new scale ID in Basic. Saving a Basic

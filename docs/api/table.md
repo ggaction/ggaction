@@ -3,7 +3,7 @@ layout: default
 title: Table Plots
 ---
 
-# Table plots
+# Table Plots
 
 Show keyed rows with formatted values, in-cell bars and sparklines. Table plots are
 available in the Full entry. Canvas, SVG, PNG and PDF share the same cell clipping

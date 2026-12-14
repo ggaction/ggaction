@@ -19,7 +19,8 @@ function receiverNames(code) {
     for (const part of match[1].split(",")) declared.add(part.trim().split(/\s+as\s+/).at(-1));
   }
   const builtins = new Set(["this", "Math", "JSON", "Object", "Array", "Number", "String", "console", "document", "window", "globalThis", "Promise"]);
-  return [...new Set([...code.matchAll(/(?<![.\w])([A-Za-z_$][\w$]*)\.[A-Za-z_$][\w$]*\s*\(/g)]
+  // A chain may start its first call on the next line: `program\n  .editTitle(...)`.
+  return [...new Set([...code.matchAll(/(?<![.\w$])([A-Za-z_$][\w$]*)\s*\.[A-Za-z_$][\w$]*\s*\(/g)]
     .map(match => match[1]))].filter(name => !declared.has(name) && !builtins.has(name));
 }
 export async function generateDocSnippetContracts({ check = false } = {}) {

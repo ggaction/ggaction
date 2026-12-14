@@ -3,7 +3,7 @@ layout: default
 title: Draw Geometry on a Map
 ---
 
-# Draw geometry on a map
+# Draw Geometry on a Map
 
 A geometry resource preserves source features. A projection maps their coordinates,
 and one Geo coordinate shares that projection among shapes, points and lines.
@@ -277,3 +277,5 @@ unchanged; grid edits leave the analytical snapshot unchanged until the explicit
 refresh. That refresh calls `getMarkItems` again and `reviseData` on the analytical
 child. Its new dataset rows are an explicit snapshot, not an invented geographic
 source-row reference or an automatic live link.
+
+**Change this chart:** append one call per request. [Editing a Chart](../editing-charts.md) lists the call for each change.

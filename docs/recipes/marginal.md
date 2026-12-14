@@ -3,7 +3,7 @@ layout: default
 title: Marginal Distribution Recipe
 ---
 
-# Marginal distributions beside a scatterplot
+# Marginal Distribution Recipe
 
 {% include chart-example.html id="marginal" lead=true %}
 
@@ -79,3 +79,5 @@ graphic-only snapshots retain the finished output without loading the source.
 
 [Composition](../api/composition.md) · [Inspect marks](inspect-chart.md) ·
 [Histogram](histogram.md)
+
+**Change this chart:** append one call per request. [Editing a Chart](../editing-charts.md) lists the call for each change.

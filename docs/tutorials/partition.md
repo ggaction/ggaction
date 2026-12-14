@@ -4,7 +4,7 @@ title: Partition Tutorial
 description: Reuse one partition layout as an icicle or sunburst and focus its subtrees.
 ---
 
-# Partition tutorial
+# Partition Tutorial
 
 A partition assigns each node one normalized interval. Rectangular and radial views share its values, order and typed identity. The maintained program is [examples/partition-layouts/program.js](https://github.com/ggaction/ggaction/tree/{{ site.data.provenance.exampleSourceRef }}/examples/partition-layouts/program.js); it draws the small figures on this page.
 
@@ -283,3 +283,5 @@ The sunburst variant in the same maintained program binds a polar coordinate and
 {% include chart-example.html id="partition-sunburst" %}
 
 Zero values retain metadata without artificial area. Inclusive parent residuals remain blank space. Tiny labels may be suppressed with `minWidth` or `minArcLength` while their names remain accessible. See [Partition plots](../api/partition.md) for all defaults, coordinate rules, selection semantics and atomic errors.
+
+**Change this chart:** append one call per request. [Editing a Chart](../editing-charts.md) lists the call for each change.

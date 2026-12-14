@@ -45,11 +45,7 @@ const rows = cars.filter(
 );
 
 const program = chart()
-  .createCanvas({
-    width: 720,
-    height: 460,
-    margin: { top: 80, right: 170, bottom: 60, left: 80 }
-  })
+  .createCanvas({ width: 720, height: 460 })
   .createData({ id: "cars", values: rows })
   .createLinePlot({
     id: "trends",
@@ -75,7 +71,7 @@ const program = chart()
 render(program, document.querySelector("#chart").getContext("2d"));
 ```
 
-The `margin` passed to `createCanvas` is optional: without it, the default layout makes room for the guides this chart draws.
+The default layout makes room for the guides this chart draws.
 
 ## What the actions establish
 
@@ -184,8 +180,10 @@ program
 
 ## Run and continue
 
-- Serve the repository root and open `examples/cars-line-chart/`.
+- Run the complete program in the [Getting Started](../getting-started.md) project, or clone the repository, serve its root, and open `examples/cars-line-chart/`.
 - View the [complete chart program](https://github.com/ggaction/ggaction/blob/{{ site.data.provenance.exampleSourceRef }}/examples/cars-line-chart/program.js).
 - Continue with [Encodings](../api/encodings.md),
   [Guides](../api/guides.md), [Titles](../api/titles.md), and the
   [Basic Chart contract](../api/basic-charts.md#createlineplot).
+
+**Change this chart:** append one call per request. [Editing a Chart](../editing-charts.md) lists the call for each change.

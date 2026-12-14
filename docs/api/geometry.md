@@ -3,7 +3,7 @@ layout: default
 title: Geometry and Projections
 ---
 
-# Geometry and projections
+# Geometry and Projections
 
 Draw maps from GeoJSON or TopoJSON: country shapes colored by a value, points
 placed by longitude and latitude, routes, graticules and annotations. Geometry

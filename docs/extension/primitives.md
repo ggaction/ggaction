@@ -61,7 +61,7 @@ copies the changed path.
 <!-- snippet-context:end -->
 
 ```javascript
-program.editSemantic({
+const updated = program.editSemantic({
   property: "layer[points].mark.type",
   value: "point"
 });
@@ -101,7 +101,7 @@ releases a standalone logical data owner's retained configuration.
 <!-- snippet-context:end -->
 
 ```javascript
-program.editSemantic({
+const updated = program.editSemantic({
   property: "layer[points].encoding.opacity",
   remove: true
 });
@@ -144,7 +144,7 @@ heterogeneous drawable `collection`.
 <!-- snippet-context:end -->
 
 ```javascript
-program.createGraphics({ id: "points", type: "circle", length: 2 });
+const updated = program.createGraphics({ id: "points", type: "circle", length: 2 });
 ```
 
 Supported types are `canvas`, `collection`, `circle`, `rect`, `line`, `text`,
@@ -161,7 +161,7 @@ creation is idempotent.
 <!-- snippet-context:end -->
 
 ```javascript
-program
+const updated = program
   .createGraphics({ id: "symbols", type: "collection" })
   .editGraphics({
     target: "symbols",
@@ -211,7 +211,7 @@ An extension that authors the same structure directly makes every owner explicit
 <!-- snippet-context:end -->
 
 ```javascript
-program
+const updated = program
   .createGraphics({ id: "canvas", type: "canvas" })
   .createGraphics({
     id: "plot",
@@ -237,7 +237,7 @@ parent, and no top-level graphic can be placed before the Canvas.
 <!-- snippet-context:end -->
 
 ```javascript
-program.createGraphics({
+const updated = program.createGraphics({
   id: "grid",
   type: "line",
   length: 5,
@@ -292,7 +292,7 @@ is shared by the browser example and renderer regressions.
 <!-- snippet-context:end -->
 
 ```javascript
-program
+const updated = program
   .createGraphics({ id: "band", type: "path" })
   .editGraphics({
     target: "band",
@@ -334,7 +334,7 @@ const verticalDensityPaint = {
   ]
 };
 
-program.editGraphics({
+const updated = program.editGraphics({
   target: "distributionStrips",
   property: "fill",
   value: verticalDensityPaint
@@ -376,7 +376,7 @@ Sets one validated concrete property or atomically removes named graphic subtree
 <!-- snippet-context:end -->
 
 ```javascript
-program.editGraphics({
+const updated = program.editGraphics({
   target: "points",
   property: "x",
   value: [32.5, 81.4]
@@ -400,7 +400,7 @@ resize or replace an item's owning collection instead.
 <!-- snippet-context:end -->
 
 ```javascript
-program.editGraphics({
+const updated = program.editGraphics({
   target: "opacityLegendSymbols",
   remove: true
 });
@@ -445,7 +445,7 @@ even-length stroke-dash patterns for the matching channel.
 <!-- snippet-context:end -->
 
 ```javascript
-program.createScale({ id: "x", type: "linear" });
+const updated = program.createScale({ id: "x", type: "linear" });
 ```
 
 Direct quantitative position scale types are `linear`, `log`, `pow`, `sqrt`,

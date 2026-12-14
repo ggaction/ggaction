@@ -187,7 +187,7 @@ and automatic cross-composition scale sharing are not implemented.
 Change category display names without replacing data values using `labelMap` on Cartesian and categorical theta axis labels, categorical parallel axis labels, or categorical legend blocks (including ordinal size). For example:
 
 ```js
-program.editParallelAxis({ target: "plot", field: "region",
+const updated = program.editParallelAxis({ target: "plot", field: "region",
   labels: { labelMap: [{ value: "North", label: "Northern\nregion" }] } });
 ```
 
@@ -198,7 +198,7 @@ Explicit line breaks also work in category labels, polar axis titles, and facet 
 `createMarkLabels({ layout: {} })` and `layoutLabels()` reduce label collisions without changing their values. Labels keep their stable order, and unresolved overlaps remain visible in layout diagnostics. The work limit applies to actual candidate and nearby-label checks, so a large set of already separated labels does not fail solely because of its size.
 
 ```js
-program.editTextMark({ target: "labels", textOverrides: [{
+const updated = program.editTextMark({ target: "labels", textOverrides: [{
   match: { fields: { region: "North", sales: 12 } }, occurrence: 0,
   text: "Northern region\n12 sales"
 }] });

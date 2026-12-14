@@ -47,7 +47,7 @@ Ranged rects use complete continuous endpoint pairs:
 <!-- snippet-context:end -->
 
 ```javascript
-program
+const updated = program
   .encodeX({ field: "xStart" })
   .encodeX2({ field: "xEnd", fieldType: "quantitative" })
   .encodeY({ field: "yStart" })

@@ -3,7 +3,7 @@ layout: default
 title: Place Observations on a Calendar
 ---
 
-# Place observations on a calendar
+# Place Observations on a Calendar
 
 A calendar makes each civil day a stable location. This example uses the 366 days
 of 2024, then leaves every fifth observation absent. Blue cells have observations;
@@ -166,3 +166,5 @@ The [shared example source](https://github.com/ggaction/ggaction/blob/{{ site.da
 contains all three variants. Its program is shared by browser examples, renderer
 pairs and generated images. See [Calendar plots](../api/calendar.md) for exact
 options, selection, aggregation, edits and source revision behavior.
+
+**Change this chart:** append one call per request. [Editing a Chart](../editing-charts.md) lists the call for each change.

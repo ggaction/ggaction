@@ -35,7 +35,7 @@ retain the fourteen named shapes; custom polygons require an explicit range.
 <!-- snippet-context:end -->
 
 ```javascript
-program.encodeColor({
+const updated = program.encodeColor({
   field: "Origin",
   scale: {
     domain: ["USA", "Europe", "Japan"],
@@ -60,7 +60,7 @@ even-length array of non-negative finite numbers that is not entirely zero.
 <!-- snippet-context:end -->
 
 ```javascript
-program.encodeStrokeDash({
+const updated = program.encodeStrokeDash({
   field: "Origin",
   scale: { range: ["solid", "dashed", [8, 3]] }
 });

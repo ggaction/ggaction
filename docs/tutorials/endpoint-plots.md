@@ -182,3 +182,5 @@ immutable action while retaining the original appearance and guide policy.
 Axes removed after construction stay removed when roles change.
 Individual point, rule, label, scale, and guide actions remain the lower-level
 style editing path.
+
+**Change this chart:** append one call per request. [Editing a Chart](../editing-charts.md) lists the call for each change.

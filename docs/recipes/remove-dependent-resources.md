@@ -22,8 +22,7 @@ Decision sequence: Complete chart → independent mark removal → explicit data
 <!-- workflow-program:start -->
 
 ```javascript
-import { chart, hconcat } from "ggaction";
-import { render } from "ggaction";
+import { chart, hconcat, render } from "ggaction";
 
 export function createResourceRemovalWorkflow() {
   const before = chart()
@@ -64,3 +63,5 @@ The first panel has a red preview point backed by `temporary`. Its attempted dat
 
 [Authoring conventions](../concepts/authoring-conventions.md) · [Data policies](../api/data/policies.md) ·
 [Complete action reference](../reference/actions.md)
+
+**Change this chart:** append one call per request. [Editing a Chart](../editing-charts.md) lists the call for each change.

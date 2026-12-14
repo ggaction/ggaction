@@ -1,6 +1,6 @@
 import { buildDocProvenance } from "./doc-provenance.js";
 import { declaredActionMetadata } from "./action-card-source.js";
-import { authoringRoles } from "./action-card-metadata.js";
+import { AUTHORING_ROLE_MEANINGS, authoringRoles } from "./action-card-metadata.js";
 import { publicOptionDeclarations } from "./generate-doc-signatures.js";
 
 function titleId(title) {
@@ -71,12 +71,12 @@ export async function explicitActionPages({ catalog, sections, legacyLocations, 
       const typeNames = [...new Set(declaration.signature.match(/\b[A-Z][A-Za-z0-9]+\b/g) ?? [])]
         .filter(name => name !== "ChartProgram" && namedDeclarations.has(name));
       const optionRows = declaration.options.map(option =>
-        `| \`${option.name}\` | ${option.required ? "Required" : "Optional / branch-dependent"} | ${typeCell(option.type)} |`
+        `| \`${option.name}\` | ${option.required ? "Required" : option.requiredInSomeForm ? "Required in some forms" : "Optional"} | ${typeCell(option.type)} |`
       );
       return [
         `### \`${action.name}\``, "",
-        `**API layer:** ${action.layer}. **Authoring roles:** ${authoringRoles(action).join(", ")}.`, "",
-        `**Availability:** ${provenance.actionAvailability[action.name]?.availableBy ? "Available by " + provenance.actionAvailability[action.name].availableBy : "Development; added after " + provenance.baseline.tag}. See [release compatibility](../version.md).`, "",
+        `**API layer:** ${action.layer}. **Authoring roles:** ${authoringRoles(action).map(role => `${role} (${AUTHORING_ROLE_MEANINGS[role]})`).join(", ")}.`, "",
+        `**Availability:** ${provenance.actionAvailability[action.name]?.availableBy ? "Available by " + provenance.actionAvailability[action.name].availableBy : "Not in a release yet (development)"}. See [release compatibility](../version.md).`, "",
         "```typescript", declaration.signature, "```", "",
         ...(typeNames.length ? ["Named option contracts: " + typeNames.map(name =>
           `[\`${name}\`](./../types.md#type-${name.toLowerCase()})`).join(" · ") + ".", ""] : []),

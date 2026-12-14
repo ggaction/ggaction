@@ -55,3 +55,5 @@ side assignment must be stable independently of source order.
 [Violin-plot API](../api/violin-plots.md) ·
 [Density encoding](../api/encodings.md#atomic-density) ·
 [Scale options](../api/scales.md)
+
+**Change this chart:** append one call per request. [Editing a Chart](../editing-charts.md) lists the call for each change.

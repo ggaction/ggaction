@@ -25,7 +25,7 @@ const values = cars.filter(car =>
   Number.isFinite(car.Acceleration));
 
 const program = chart()
-  .createCanvas({ margin: { top: 100, right: 140 } })
+  .createCanvas()
   .createData({ values })
   .createAreaMark({ opacity: 0.6 })
   .encodeDensity({ field: "Acceleration", groupBy: "Origin" })
@@ -35,7 +35,7 @@ const program = chart()
 render(program, document.querySelector("#chart").getContext("2d"));
 ```
 
-The `margin` passed to `createCanvas` is optional: without it, the default layout makes room for the guides this chart draws.
+The default layout makes room for the guides this chart draws.
 
 ## You must decide
 
@@ -62,3 +62,5 @@ options only when that composition is intentional.
 [Density area tutorial](../tutorials/density-area.md) ·
 [Encodings](../api/encodings.md#atomic-density) ·
 [Legends](../api/legends.md)
+
+**Change this chart:** append one call per request. [Editing a Chart](../editing-charts.md) lists the call for each change.

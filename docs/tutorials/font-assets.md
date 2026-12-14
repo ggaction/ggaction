@@ -3,7 +3,7 @@ layout: default
 title: Prepared Fonts Tutorial
 ---
 
-# Prepare fonts before text layout
+# Prepared Fonts Tutorial
 
 Keep font loading explicit, measure with the loaded bytes, and save the final
 text layout for offline output. The [runnable example](https://github.com/ggaction/ggaction/tree/{{ site.data.provenance.exampleSourceRef }}/examples/font-assets/)
@@ -73,3 +73,5 @@ contracts, budgets, error behavior and registration lifetime.
 
 The subsets only cover the example text. Choose fonts covering your own content;
 the library does not claim that one font covers every script or emoji sequence.
+
+**Change this chart:** append one call per request. [Editing a Chart](../editing-charts.md) lists the call for each change.

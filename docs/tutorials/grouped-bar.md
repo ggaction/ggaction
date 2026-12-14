@@ -84,11 +84,7 @@ const rows = jobs.filter(
 );
 
 const program = chart()
-  .createCanvas({
-    width: 720,
-    height: 460,
-    margin: { top: 40, right: 140, bottom: 70, left: 80 }
-  })
+  .createCanvas({ width: 720, height: 460 })
   .createData({ id: "jobs", values: rows })
   .createBarPlot({
     id: "bars",
@@ -109,7 +105,7 @@ const program = chart()
 render(program, document.querySelector("#chart").getContext("2d"));
 ```
 
-The `margin` passed to `createCanvas` is optional: without it, the default layout makes room for the guides this chart draws.
+The default layout makes room for the axes and the legend by itself.
 
 ## What the actions establish
 
@@ -134,7 +130,7 @@ stay fixed and are independent of PNG output density.
 <!-- snippet-context:end -->
 
 ```javascript
-program.encodeBarWidth({ pixels: 14 });
+const fixedWidth = program.encodeBarWidth({ pixels: 14 });
 ```
 
 Advanced offset padding changes slot bandwidth while retaining each year band:
@@ -146,7 +142,7 @@ Advanced offset padding changes slot bandwidth while retaining each year band:
 <!-- snippet-context:end -->
 
 ```javascript
-program.encodeXOffset({
+const spaced = program.encodeXOffset({
   field: "sex",
   paddingInner: 0.2,
   paddingOuter: 0.1
@@ -166,6 +162,23 @@ existing legend:
 ```javascript
 const stacked = program.encodeColor({ field: "sex", layout: "stack" });
 ```
+
+## Sort and redraw
+
+Later requests are calls appended to `program`. Sorting keeps the grouping and
+the legend; redrawing keeps the order, the mean, and the two series:
+
+```javascript
+const sorted = program.orderCategories({
+  by: { field: "perc", aggregate: "mean" },
+  direction: "descending"
+});
+const asDots = sorted.switchMark({ to: "dot" });
+```
+
+[Editing a Chart](../editing-charts.md) lists the call for every other change,
+and [Revise a Chart by Appending Calls](../revise-by-appending.md) walks through
+a sequence of them.
 
 ## Key action trace
 
@@ -192,7 +205,7 @@ program
 
 ## Run and continue
 
-- Serve the repository root and open `examples/jobs-grouped-bar/`.
+- Run the complete program in the [Getting Started](../getting-started.md) project, or clone the repository, serve its root, and open `examples/jobs-grouped-bar/`.
 - View the [complete chart program](https://github.com/ggaction/ggaction/blob/{{ site.data.provenance.exampleSourceRef }}/examples/jobs-grouped-bar/program.js).
 - Continue with [Position encodings](../api/position-encodings.md),
   [Series encodings](../api/series-encodings.md), and

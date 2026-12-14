@@ -9,6 +9,31 @@ import { documentationPrograms, copyDocumentationSupportFiles } from "../../scri
 import { assertDocumentationRendering, documentationEnvironment } from "../support/docs-runtime.js";
 import { testTutorialConsumers } from "../../scripts/tutorial-consumer.js";
 import { docInputs, datasetValues } from "../support/docs-inputs.js";
+import { renderToSVG } from "../../src/renderers/svg.js";
+
+// A behavioural sentence beside a snippet is checked here, from the snippet's own results.
+function assertDocumentedClaims(example, results) {
+  for (const check of example.checks ?? []) {
+    const named = name => {
+      assert.ok(results[name]?.graphicSpec, `${example.id}: claim names unknown result ${name}`);
+      return results[name];
+    };
+    if (check.drawsSame) {
+      const [left, right] = check.drawsSame;
+      assert.equal(renderToSVG(named(left)), renderToSVG(named(right)), `${example.id}: ${left} and ${right} must draw the same chart`);
+    } else if (check.items) {
+      const { result, mark, count } = check.items;
+      assert.equal(named(result).graphicSpec.objects[mark]?.items?.length, count, `${example.id}: ${result} draws ${count} ${mark} items`);
+    } else if (check.canvas) {
+      const { result, width, height } = check.canvas;
+      const { properties } = named(result).graphicSpec.objects.canvas;
+      assert.deepEqual({ width: properties.width, height: properties.height }, { width, height }, `${example.id}: ${result} Canvas size`);
+    } else if (check.canvasLargerThan) {
+      const [larger, smaller] = check.canvasLargerThan.map(name => named(name).graphicSpec.objects.canvas.properties);
+      assert.ok(larger.width * larger.height > smaller.width * smaller.height, `${example.id}: ${check.canvasLargerThan[0]} has the larger Canvas`);
+    } else assert.fail(`${example.id}: unknown documented claim ${JSON.stringify(check)}`);
+  }
+}
 
 const root = fileURLToPath(new URL("../..", import.meta.url));
 const directory = path.join(root, ".artifacts/test/docs/programs");
@@ -61,6 +86,7 @@ for (const example of await documentationPrograms()) {
     if (example.expect) {
       for (const name of resultNames) assert.equal(result[name].graphicSpec.objects[example.expect.mark]?.items?.length, example.expect.items, `${name} documented mark cardinality`);
     }
+    assertDocumentedClaims(example, result);
     if (example.canonical) {
       const { file, exported, input } = example.canonical;
       const canonical = await import(pathToFileURL(path.join(root, file)));

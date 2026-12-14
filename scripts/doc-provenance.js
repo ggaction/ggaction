@@ -1,5 +1,4 @@
 import { createHash } from "node:crypto";
-import { execFileSync } from "node:child_process";
 import { readFile, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -25,36 +24,47 @@ export async function buildDocProvenance({ releaseContract } = {}) {
   hash.update(JSON.stringify({ version: packageInfo.version, exports: packageInfo.exports,
     dependencies: packageInfo.dependencies, peerDependencies: packageInfo.peerDependencies,
     peerDependenciesMeta: packageInfo.peerDependenciesMeta, engines: packageInfo.engines }));
-  const sourceCommit = execFileSync("git", ["log", "-1", "--format=%H", "--", "src", "types"], { cwd: root, encoding: "utf8" }).trim();
-  const dirty = execFileSync("git", ["diff", "HEAD", "--", "src", "types"], { cwd: root, encoding: "utf8" }).length > 0;
-  const baselineDiff = execFileSync("git", ["diff", "--name-only", baseline.commit, "--", "src", "types"], { cwd: root, encoding: "utf8" });
-  // Examples can change without a runtime change. Never link them to an older
-  // runtime-only commit. Local edits use the active review branch until committed.
-  const exampleDirty = execFileSync("git", ["status", "--porcelain", "--", "examples", "data", ":(exclude)examples/README.md"], { cwd: root, encoding: "utf8" }).length > 0;
-  const exampleCommit = execFileSync("git", ["log", "-1", "--format=%H", "--", "examples", "data", ":(exclude)examples/README.md"], { cwd: root, encoding: "utf8" }).trim();
-  const exampleSourceRef = exampleDirty
-    ? execFileSync("git", ["rev-parse", "--abbrev-ref", "HEAD"], { cwd: root, encoding: "utf8" }).trim()
-    : exampleCommit;
   const contractId = `sha256:${hash.digest("hex")}`;
-  const released = !dirty && (
-    (releaseContract.tag === `v${packageInfo.version}` && releaseContract.contractId === contractId) ||
-    (!baselineDiff.split("\n").some(file => /\.(?:js|ts)$/.test(file)) && packageInfo.version === baseline.tag.slice(1))
-  );
+  // The fingerprint covers every runtime and declaration byte, so an edited
+  // checkout never matches the recorded release contract.
+  const released = releaseContract.tag === `v${packageInfo.version}` && releaseContract.contractId === contractId;
+  // Generated pages name a release tag or the main branch, never a commit:
+  // a commit identity would rewrite every page that links an example.
+  const ref = released ? `v${packageInfo.version}` : "main";
+  const firstRelease = await changelogReleases(baseline.tag.slice(1), packageInfo.version);
   return {
     schemaVersion: 1,
     status: released ? "published-release" : "development",
     packageVersion: packageInfo.version,
     contractId,
-    sourceCommit: dirty ? null : sourceCommit,
-    sourceRef: dirty ? "main" : sourceCommit,
-    exampleSourceRef,
+    sourceRef: ref,
+    exampleSourceRef: ref,
     baseline: { tag: baseline.tag, commit: baseline.commit, actionCount: baseline.actions.length },
     actionCount: names.length,
-    actionAvailability: Object.fromEntries(names.map(name => [name, baseline.actions.includes(name)
-      ? { availableBy: baseline.tag }
-      : { introducedAfter: baseline.tag, ...(released
-          ? { availableBy: `v${packageInfo.version}`, status: "published-release" }
-          : { status: "development" }) }]))
+    actionAvailability: Object.fromEntries(names.map(name => {
+      if (baseline.actions.includes(name)) return [name, { availableBy: baseline.tag }];
+      const since = firstRelease(name) ?? (released ? `v${packageInfo.version}` : undefined);
+      return [name, since
+        ? { introducedAfter: baseline.tag, availableBy: since, status: "published-release" }
+        : { introducedAfter: baseline.tag, status: "development" }];
+    }))
+  };
+}
+
+// The changelog is the repository's release record: the oldest released
+// section that names an action is the release that first shipped it.
+async function changelogReleases(baselineVersion, packageVersion) {
+  const changelog = await readFile(path.join(root, "CHANGELOG.md"), "utf8");
+  const order = version => version.split(".").map(Number);
+  const newer = (a, b) => { const [x, y] = [order(a), order(b)]; for (let i = 0; i < 3; i += 1) if (x[i] !== y[i]) return x[i] > y[i]; return false; };
+  const sections = changelog.split(/^## /m).slice(1).flatMap(section => {
+    const version = section.match(/^\[(\d+\.\d+\.\d+)\]/)?.[1];
+    return version && newer(version, baselineVersion) && !newer(version, packageVersion) ? [{ version, text: section }] : [];
+  }).sort((a, b) => newer(a.version, b.version) ? 1 : -1);
+  return name => {
+    const mention = new RegExp(`\`${name}\\b`);
+    const section = sections.find(item => mention.test(item.text));
+    return section ? `v${section.version}` : undefined;
   };
 }
 export async function generateDocProvenance({ check = false } = {}) {

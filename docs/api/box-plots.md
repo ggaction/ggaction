@@ -106,7 +106,7 @@ box takes its `width` fraction of that slot rather than of the whole band.
 <!-- snippet-context:end -->
 
 ```javascript
-program.createBoxPlot({
+const updated = program.createBoxPlot({
   x: { field: "Origin", fieldType: "nominal" },
   y: { field: "Miles_per_Gallon" },
   color: { field: "Cylinders", fieldType: "ordinal" },
@@ -131,7 +131,7 @@ example creates no outlier resources:
 <!-- snippet-context:end -->
 
 ```javascript
-program.createBoxPlot({
+const updated = program.createBoxPlot({
   x: { field: "Horsepower" },
   y: { field: "Origin", fieldType: "nominal" },
   whisker: { type: "minmax" }
@@ -148,7 +148,7 @@ the child marks:
 <!-- snippet-context:end -->
 
 ```javascript
-program.createBoxPlot({
+const updated = program.createBoxPlot({
   x: { field: "Origin", fieldType: "nominal" },
   y: { field: "Miles_per_Gallon" },
   whisker: { type: "tukey", factor: 1 },

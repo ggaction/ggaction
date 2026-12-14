@@ -413,12 +413,13 @@ horizontal, aggregate, or ranged geometry. `color.layout` owns grouped,
 stacked, normalized-fill, overlay, and diverging arrangements.
 
 To show one point per group, call `program.switchCategoryMark({ to: "point" })`
-on a single guide-free layer with a nominal X group and a linear Y measure.
+on a single layer with a nominal X group, a linear Y measure, and no other
+encoded channel; its axes and grid stay.
 The action carries over the bar's aggregate or reuses a supplied summary.
 Call `switchCategoryMark({ to: "bar" })` on the result to switch back.
 The [working example](https://github.com/ggaction/ggaction/tree/{{ site.data.provenance.exampleSourceRef }}/examples/switch-category-mark)
 shows how the category order follows a later change of measure.
-This action requires the full program. For a plot that has guides, or to
+This action requires the full program. For a plot with a color series, or to
 reach any other kind, append `switchMark({ to: "dot" })` instead: it draws one
 point per category from the same aggregate and keeps the axes and title.
 

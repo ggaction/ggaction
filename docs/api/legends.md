@@ -53,7 +53,7 @@ Use the optional singular `channel` on `editLegend` or a focused editor to selec
 
 ```js
 // Fragment: program already owns color and opacity legends for one point mark.
-program.editLegendLabels({ channel: "opacity", fontSize: 10 });
+const updated = program.editLegendLabels({ channel: "opacity", fontSize: 10 });
 ```
 
 This changes only the selected block. It preserves sibling typography and sample values. Specify `target`
@@ -211,7 +211,7 @@ an existing item-based legend:
 <!-- snippet-context:end -->
 
 ```javascript
-program.editLegendLayout({ rowPadding: 7, titlePadding: 20 });
+const updated = program.editLegendLayout({ rowPadding: 7, titlePadding: 20 });
 ```
 
 {% include chart-example.html id="legend-content-spacing" %}

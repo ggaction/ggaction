@@ -25,7 +25,7 @@ Most chart authors should use:
 <!-- snippet-context:end -->
 
 ```javascript
-program.encodeColor({ field: "sex", layout: "group" });
+const updated = program.encodeColor({ field: "sex", layout: "group" });
 ```
 
 That action calls `encodeXOffset` for a vertical bar or `encodeYOffset` for a

@@ -13,13 +13,12 @@ export function createMissingObservationsWorkflow() {
         ] });
   }
   const before = derive(chart()
-    .createCanvas({ width: 420, height: 300, margin: 65 })
+    .createCanvas({ width: 420, height: 300 })
     .createData({ id: "raw", values: rows }), "raw", "Before")
     .createLinePlot({ id: "trend", data: "windowBefore", x: "t", y: "mean" });
-  const after = derive(before.createData({ id: "replacement", values: [
-    { t: 1, value: 4 }, { t: 3, value: 8 }
-  ] }), "replacement", "After")
-    .bindMarkData({ target: "trend", data: "windowAfter" });
+  // New rows are one appended call: completion, imputation, and the window
+  // are computed again, and the line follows them.
+  const after = before.reviseData({ values: [{ t: 1, value: 4 }, { t: 3, value: 8 }] });
   return hconcat({ programs: [
     before.createTitle({ text: "Before: moving means 2, 3, 5" }),
     after.createTitle({ text: "After: moving means 4, 5, 7" })

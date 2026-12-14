@@ -77,7 +77,7 @@ not require knowing the generated scale ID:
 <!-- snippet-context:end -->
 
 ```javascript
-program
+const updated = program
   .editXScale({ domain: [0, 100], nice: true })
   .editYScale({ zero: false })
   .editColorScale({ palette: "set2" })
@@ -253,7 +253,7 @@ A point scale exposes zero bandwidth and accepts `padding` and `align`.
 <!-- snippet-context:end -->
 
 ```javascript
-program.encodeX({
+const updated = program.encodeX({
   field: "country",
   fieldType: "nominal",
   scale: { type: "band", paddingInner: 0.2, paddingOuter: 0.1 }

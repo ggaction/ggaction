@@ -47,9 +47,9 @@ Given a prepared program with `low`, `high`, `time`, and `value` fields, these a
 
 ```javascript
 // Fragments: each starts from a prepared Canvas and dataset.
-base.createAreaPlot({ x: 'time', y: { lower: 'low', upper: 'high' } });
-base.createAreaPlot({ x: 'time', y: 'value', baseline: 1 });
-base.createAreaPlot({ x: { field: 'value', scale: { type: 'log' } },
+const band = base.createAreaPlot({ x: 'time', y: { lower: 'low', upper: 'high' } });
+const fromOne = base.createAreaPlot({ x: 'time', y: 'value', baseline: 1 });
+const horizontalLog = base.createAreaPlot({ x: { field: 'value', scale: { type: 'log' } },
   y: 'time', valueChannel: 'x', baseline: 1 });
 ```
 
@@ -133,3 +133,5 @@ Two Area owners can share the same value scale when both use the same stack, fil
 The facade checks the complete group, layout and endpoint proposal before creating a mark. Incompatible
 policies, a misaligned group grid, or an explicit domain that excludes resolved bounds fail without creating
 child actions. Direct `layoutSeries` still requires complete positions.
+
+**Change this chart:** append one call per request. [Editing a Chart](../editing-charts.md) lists the call for each change.

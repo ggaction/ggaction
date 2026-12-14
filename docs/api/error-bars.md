@@ -144,7 +144,7 @@ For a direct facade without a source layer, pass the matching offset explicitly:
 <!-- snippet-context:end -->
 
 ```javascript
-program.createErrorBar({
+const updated = program.createErrorBar({
   x: { field: "metric", fieldType: "nominal" },
   y: { center: "estimate", lower: "lower", upper: "upper" },
   xOffset: { field: "model", paddingInner: 0.2 }

@@ -46,16 +46,22 @@ test("keeps the first chart identifiable without color alone", () => {
     shapeByOrigin.set(row.Origin, items[index].type ?? "circle");
   }
   assert.deepEqual([...shapeByOrigin], [["USA", "circle"], ["Japan", "rect"], ["Europe", "path"]]);
-  assert.equal(program.materializationConfigs.canvas.margin.right, 130);
+  // The layout makes room for the legend: the example and its copies set no margin.
+  const objects = program.graphicSpec.objects;
+  const legendLeft = Math.min(...objects.seriesLegendLabels.items.map(item => item.properties.x));
+  const legendRight = Math.max(...objects.seriesLegendLabels.items.map(item => item.properties.x));
+  const plotRight = objects.xAxisLine.properties.x2;
+  assert.ok(legendRight < objects.canvas.properties.width, "the legend stays on the Canvas");
+  assert.ok(plotRight < legendLeft, "the plot ends before the legend labels");
 
-  assert.match(read("README.md"), /right: 130/);
+  assert.match(read("README.md"), /createCanvas\(\{ width: 640, height: 400 \}\)/);
   assert.match(read("README.md"), /shape: "origin"/);
   const faded = program.editPointMark({ target: "cars", opacity: 0.5 });
   assert.deepEqual(faded.trace.children.map(step => step.op),
     ["createCanvas", "createData", "createScatterPlot", "editPointMark"]);
   assert.equal(program.trace.children.at(-1).op, "createScatterPlot");
   assert.match(renderToSVG(faded), /^<svg /);
-  assert.match(read("docs/getting-started.md"), /right: 130/);
+  assert.match(read("docs/getting-started.md"), /createCanvas\(\{ width: 640, height: 400 \}\)/);
   assert.match(read("docs/getting-started.md"), /shape: "Origin"/);
   assert.match(read("docs/getting-started.md"), /getting-started-chart\.html/);
   assert.match(

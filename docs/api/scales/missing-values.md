@@ -18,7 +18,7 @@ Point encodings can provide an `unknown` fallback inside their scale options:
 <!-- snippet-context:end -->
 
 ```javascript
-program.encodeX({
+const updated = program.encodeX({
   field: "value",
   scale: { domain: [0, 100], unknown: 20 }
 });

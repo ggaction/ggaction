@@ -19,9 +19,9 @@ to every series.
 <!-- snippet-context:end -->
 
 ```javascript
-program.encodeStrokeDash({ field: "Origin" });
+const dashedByOrigin = program.encodeStrokeDash({ field: "Origin" });
 
-program.encodeStrokeDash({ value: "dotted" });
+const dotted = program.encodeStrokeDash({ value: "dotted" });
 ```
 
 | Option | Type | Default |
@@ -67,7 +67,7 @@ only numeric patterns.
 <!-- snippet-context:end -->
 
 ```javascript
-program.encodeStrokeDash({
+const updated = program.encodeStrokeDash({
   field: "Origin",
   scale: { range: ["solid", "dashed", "dotted"] }
 });

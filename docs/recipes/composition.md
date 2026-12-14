@@ -142,3 +142,5 @@ earlier composition.
 
 [Composition API](../api/composition.md) ·
 [ChartProgram state](../concepts/chart-program.md)
+
+**Change this chart:** append one call per request. [Editing a Chart](../editing-charts.md) lists the call for each change.

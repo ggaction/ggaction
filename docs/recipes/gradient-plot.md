@@ -25,7 +25,7 @@ const values = cars.filter(car => ["Horsepower", "Miles_per_Gallon", "Weight_in_
   .every(field => Number.isFinite(car[field])));
 
 const program = chart()
-  .createCanvas({ margin: { top: 70, right: 150, bottom: 70, left: 70 } })
+  .createCanvas()
   .createData({ values })
   .createGradientPlot({
     x: { field: "Origin", fieldType: "nominal" },
@@ -36,7 +36,7 @@ const program = chart()
 render(program, document.querySelector("#chart").getContext("2d"));
 ```
 
-The `margin` passed to `createCanvas` is optional: without it, the default layout makes room for the guides this chart draws.
+The default layout makes room for the guides this chart draws.
 
 `cars` contains plain rows with non-empty categorical `Origin` and finite
 numeric `Acceleration`. Use axis option objects for this facade; the nominal
@@ -62,3 +62,5 @@ or center statistic without rebuilding the program manually.
 
 [Gradient Plots API](../api/gradient-plots.md) ·
 [Box-plot recipe](./box-plot.md) · [Violin-plot recipe](./violin-plot.md)
+
+**Change this chart:** append one call per request. [Editing a Chart](../editing-charts.md) lists the call for each change.

@@ -23,7 +23,7 @@ title: Temporal Line Positions
 <!-- snippet-context:end -->
 
 ```javascript
-program.encodeX({
+const updated = program.encodeX({
   field: "Year",
   fieldType: "temporal",
   scale: { nice: true }
@@ -70,7 +70,7 @@ seconds inference are excluded. Other unit names, null and false fail.
 <!-- snippet-context:end -->
 
 ```javascript
-program.encodeX({
+const updated = program.encodeX({
   field: "time", fieldType: "temporal", temporalUnit: "timestamp",
   scale: { nice: false }
 });
@@ -94,7 +94,7 @@ See the runnable [three-variant example](https://github.com/ggaction/ggaction/tr
 <!-- snippet-context:end -->
 
 ```javascript
-program.encodeY({
+const updated = program.encodeY({
   field: "Acceleration",
   aggregate: "mean",
   scale: { nice: true, zero: false }
@@ -151,12 +151,12 @@ row selection:
 <!-- snippet-context:end -->
 
 ```javascript
-program.encodeY({
+const upperQuartile = program.encodeY({
   field: "Acceleration",
   aggregate: { op: "quantile", probability: 0.75 }
 });
 
-program.encodeY({
+const firstByHorsepower = program.encodeY({
   field: "Acceleration",
   aggregate: { op: "first", orderBy: "Horsepower" }
 });

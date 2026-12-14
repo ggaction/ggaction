@@ -46,11 +46,7 @@ const observations = [
 ];
 
 const program = chart()
-  .createCanvas({
-    width: 640,
-    height: 400,
-    margin: { top: 30, right: 130, bottom: 60, left: 70 }
-  })
+  .createCanvas({ width: 640, height: 400 })
   .createData({ values: observations })
   .createScatterPlot({
     x: "displacement",
@@ -151,11 +147,7 @@ The following fragment assumes `cars` is an array of row objects:
 import { chart } from "ggaction";
 
 const program = chart()
-  .createCanvas({
-    width: 760,
-    height: 480,
-    margin: { top: 40, right: 190, bottom: 70, left: 80 }
-  })
+  .createCanvas({ width: 760, height: 480 })
   .createData({ values: cars })
   .createScatterPlot({
     id: "points",
@@ -169,8 +161,8 @@ const program = chart()
 ```
 
 Here `createRegression()` infers groups from the point layer, uses a linear
-model, and includes a 95% mean-response interval band. The explicit margin is
-optional: the layout makes room for the resulting legend without it. The [regression recipe](https://ggaction.github.io/ggaction/recipes/regression-scatterplot/)
+model, and includes a 95% mean-response interval band. The layout makes room
+for the resulting legend by itself. The [regression recipe](https://ggaction.github.io/ggaction/recipes/regression-scatterplot/)
 provides data and rendering setup ([source](./examples/cars-regression-scatterplot/)); [regression options](https://ggaction.github.io/ggaction/api/regression/)
 control grouping, model, interval, and whether a band is drawn.
 
@@ -178,7 +170,7 @@ control grouping, model, interval, and whether a band is drawn.
 
 - **Progressive** — build and revise a chart one meaningful operation at a time.
 - **Traceable** — retain high-level actions and the wrapped actions they invoke.
-- **Materialized** — actions create concrete backend-neutral graphics; rendering does not perform hidden semantic compilation.
+- **Drawn when you call it** — each action produces the finished graphics, so every renderer draws the same chart and nothing is computed at render time.
 
 ## MCP server for LLM
 
@@ -259,6 +251,7 @@ browser DOM to draw.
 - [Supported Features](https://ggaction.github.io/ggaction/supported-features/)
 - [Live Charts](https://ggaction.github.io/ggaction/api/live/), [Interaction Sessions](https://ggaction.github.io/ggaction/api/interaction/) and [Animation](https://ggaction.github.io/ggaction/api/animation/)
 - [Performance and Known Limits](https://ggaction.github.io/ggaction/performance/)
+- [Action-trace demo](https://ggactionbot.github.io/action-trace-demo/)
 
 ## Contributing
 
@@ -284,7 +277,3 @@ independent PDF pixel checks. The CI and protected release jobs install
 
 
 For extension authors, the installed package includes `node_modules/ggaction/knowledge/extension-authoring.md`. Read that file alongside the installed declarations; it is a guide file, not an importable package entry.
-
-## Related Links
-
-- Action-trace demo: [Link](https://ggactionbot.github.io/action-trace-demo/)

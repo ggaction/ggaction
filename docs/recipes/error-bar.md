@@ -56,3 +56,5 @@ options to reuse its fields, data, coordinate, and scales.
 
 [Error-bar tutorial](../tutorials/error-bar.md) ·
 [Error-bar API](../api/error-bars.md)
+
+**Change this chart:** append one call per request. [Editing a Chart](../editing-charts.md) lists the call for each change.

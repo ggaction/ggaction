@@ -14,7 +14,9 @@ export async function generateDocWorkflows({ check = false } = {}) {
     const source = await readFile(file, "utf8");
     const code = (await readFile(definition.programFile, "utf8")).replace('from "../../src/index.js"', 'from "ggaction"');
     const displayed = `${code.trim()}\n\nconst program = ${definition.createProgram.name}();\nrender(program, document.querySelector("#chart").getContext("2d"));`;
-    const body = displayed.replace('from "ggaction";', 'from "ggaction";\nimport { render } from "ggaction";');
+    // One import line names every binding the displayed program takes from ggaction.
+    const body = displayed.replace(/import \{([^}]*)\} from "ggaction";/, (_match, names) =>
+      `import { ${[...names.split(",").map(name => name.trim()).filter(Boolean), "render"].join(", ")} } from "ggaction";`);
     const expected = source.replace(/<!-- workflow-program:start -->[\s\S]*?<!-- workflow-program:end -->/,
       `<!-- workflow-program:start -->\n\n\`\`\`javascript\n${body}\n\`\`\`\n\n<!-- workflow-program:end -->`);
     if (!source.includes("<!-- workflow-program:start -->")) throw new Error(`${relative} needs its canonical program marker.`);

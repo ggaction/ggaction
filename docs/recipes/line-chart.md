@@ -25,7 +25,7 @@ const values = cars.filter(car =>
   Number.isFinite(car.Acceleration));
 
 const program = chart()
-  .createCanvas({ margin: { right: 140 } })
+  .createCanvas()
   .createData({ values })
   .createLinePlot({
     x: { field: "Year", fieldType: "temporal" },
@@ -53,8 +53,8 @@ For multiple series, add `color: "group"`, `groupBy: "group"`, or
 - Linear interpolation unless `line: { curve }` selects another curve
 - Axes, horizontal grid, and a right-side categorical legend when applicable
 
-A series with a single point keeps its place and draws no segment. The `margin` is optional:
-the default layout makes room for the right-side legend without it. To move the
+A series with a single point keeps its place and draws no segment. The default
+layout makes room for the right-side legend. To move the
 legend below the plot, append `editLegend({ position: "bottom" })`; it is
 placed under the x-axis title without an offset or a larger bottom margin.
 
@@ -103,3 +103,5 @@ The accepted curve vocabulary is `linear`, `step`, `step-before`, `step-after`,
 [Basic Charts](../api/basic-charts.md#createlineplot) ·
 [Temporal line positions](../api/position/temporal.md) ·
 [Series encodings](../api/series-encodings.md)
+
+**Change this chart:** append one call per request. [Editing a Chart](../editing-charts.md) lists the call for each change.

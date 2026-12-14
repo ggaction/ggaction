@@ -129,7 +129,7 @@ from an existing Cars scatterplot can be authored as:
 <!-- snippet-context:end -->
 
 ```javascript
-scatterplot.createErrorBand({
+const updated = scatterplot.createErrorBand({
   x: { field: "Displacement", center: "mean", extent: "ci" },
   y: { field: "Acceleration" },
   groupBy: "Origin",
@@ -174,7 +174,7 @@ the band curve unless `boundaries.curve` explicitly overrides it:
 <!-- snippet-context:end -->
 
 ```javascript
-program.createErrorBand({
+const updated = program.createErrorBand({
   x: { field: "year", fieldType: "temporal" },
   y: { field: "life_expect" },
   groupBy: "cluster",
@@ -204,7 +204,7 @@ layer IDs. The create action intentionally accepts one shared boundary recipe.
 <!-- snippet-context:end -->
 
 ```javascript
-program.removeEncoding({ target: "errorBand", channel: "color" }).editErrorBand({
+const updated = program.removeEncoding({ target: "errorBand", channel: "color" }).editErrorBand({
   x: { field: "year", fieldType: "temporal" },
   y: { field: "life_expect", center: "mean", extent: "ci" },
   groupBy: "cluster",
@@ -246,7 +246,7 @@ creates or edits both owned lines:
 <!-- snippet-context:end -->
 
 ```javascript
-program.editErrorBand({
+const updated = program.editErrorBand({
   boundaries: { stroke: "#334155", strokeWidth: 1.5 }
 });
 ```
@@ -260,7 +260,7 @@ program.editErrorBand({
 <!-- snippet-context:end -->
 
 ```javascript
-program.editErrorBandBoundary({
+const updated = program.editErrorBandBoundary({
   boundary: "both",
   stroke: "#0369a1",
   strokeWidth: 2,

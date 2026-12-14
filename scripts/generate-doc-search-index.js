@@ -143,6 +143,16 @@ function technicalKeywords(source) {
   ))].slice(0, 180);
 }
 
+// The quoted message prefixes of an error table (`| reason | message | ... |`)
+// let a pasted error message find the row that explains it.
+function errorMessages(source) {
+  return [...new Set(source.split("\n")
+    .filter(line => /^\| `[a-z][a-z0-9-]*` \|/.test(line))
+    .map(line => line.slice(1, -1).split(/(?<!\\)\|/).map(cell => cell.trim()))
+    .filter(cells => cells.length === 4)
+    .flatMap(cells => [...cells[1].matchAll(/`([^`]{12,})`/g)].map(match => match[1])))];
+}
+
 function heading(source) {
   const explicit = source.match(/\{#([A-Za-z][A-Za-z0-9_-]*)\}\s*$/)?.[1];
   const label = cleanText(source.replace(/\{#[A-Za-z][A-Za-z0-9_-]*\}\s*$/, ""));
@@ -237,10 +247,12 @@ export async function buildDocSearchIndex() {
       const sectionUrl = `${page.url}#${section.heading.id}`;
       const canonical = card?.route === sectionUrl;
       const namedType = page.url === "/reference/types/" && section.heading.id.startsWith("type-");
+      const messages = errorMessages(section.body.join("\n"));
       entries.push({
         pageTitle: page.title,
         sectionTitle: section.heading.label,
         url: sectionUrl,
+        ...(messages.length ? { messages } : {}),
         ...(canonical ? { actionName } : {}),
         kind: searchKind(page.url, section.heading.label),
         summary: namedType ? "Declared TypeScript shape."

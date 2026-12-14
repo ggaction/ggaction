@@ -118,7 +118,7 @@ On an existing Cartesian program, create the full axis before focused text edits
 <!-- snippet-context:end -->
 
 ```js
-program
+const updated = program
   .createXAxis({ offset: 20, title: { text: "Measurement" } })
   .editXAxisTitle({ offset: -40, alongOffset: 30, align: "right" })
   .editXAxisTitle({ baseline: "bottom" })
@@ -160,7 +160,7 @@ program with a quantitative y encoding, this fragment keeps the zero tick solid:
 <!-- snippet-context:end -->
 
 ```js
-program
+const updated = program
   .createYAxis({ ticksAndLabels: { values: [0, 1, 2] } })
   .editYAxisTicks({ strokeDash: [2, 2], strokeDashMap: [{ value: 0, strokeDash: [] }] });
 ```
@@ -184,7 +184,7 @@ action for ordinary chart authoring.
 <!-- snippet-context:end -->
 
 ```javascript
-program.createAxes({
+const updated = program.createAxes({
   y: { ticksAndLabels: { count: 6 } }
 });
 ```
@@ -291,7 +291,7 @@ an explicit edge to its line, ticks, labels, and title:
 <!-- snippet-context:end -->
 
 ```javascript
-program.createAxes({
+const updated = program.createAxes({
   x: {
     position: "top",
     ticksAndLabels: { labels: { format: ".1f" } }
@@ -326,7 +326,7 @@ and cannot be smaller than the font size.
 <!-- snippet-context:end -->
 
 ```javascript
-program.createXAxis({
+const updated = program.createXAxis({
   ticksAndLabels: {
     labels: {
       maxWidth: 72,
@@ -413,7 +413,7 @@ domains and tick positions are preserved. Edits and replay recompute the labels.
 
 ```js
 // Fragment: after creating a numeric y encoding.
-program.createYAxis({
+const updated = program.createYAxis({
   ticksAndLabels: { labels: { format: "ticks" } }
 });
 ```

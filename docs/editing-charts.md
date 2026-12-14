@@ -13,8 +13,14 @@ read, repeat, or rewrite the calls that built it.
 const next = program.editTitle({ text: "Sales by country" });
 ```
 
+**One request, one appended call.** Use `editPlot` to change the plot's roles,
+statistic, or series; `switchMark` to redraw it as another kind; a `remove*`
+action to take a part away; and an `edit*` or `create*` action for a guide or a
+style. Never rebuild the chart.
+
 This page lists what an appended call can rely on, the call for each common
-request, and what to do when a call is rejected.
+request, and what to do when a call is rejected. For a worked sequence of six requests on one
+bar chart, see [Revise a Chart by Appending Calls](./revise-by-appending.md).
 
 ## What an appended call can rely on
 
@@ -62,7 +68,7 @@ violin, ECDF, or pie chart unless the note says otherwise.
 | Set or change the title | `editTitle({ text })` |
 | Set or change an axis title | `editXAxisTitle({ text })`, `editYAxisTitle({ text })` |
 | Give every mark one color | `encodeColor({ value })` |
-| Color by a field | `encodeColor({ field })` |
+| Color by a field | `encodeColor({ field })` (a pie colors by its category; another field is refused) |
 | Change opacity | `encodeOpacity({ value })` |
 | Order categories by what the plot shows | `orderCategories({ direction: "descending" })` |
 | Order categories by another measure | `orderCategories({ by: { field, aggregate }, direction })` |
@@ -263,7 +269,7 @@ does not drop it silently: the call is rejected with reason `series-not-kept`,
 and `color: false` in the same call hands the plot over without it.
 
 ```javascript
-program.switchMark({ to: "pie", color: false });
+const pie = program.switchMark({ to: "pie", color: false });
 ```
 
 ```javascript
@@ -292,7 +298,7 @@ rejected with the option to add and the fields that fit. A histogram has one
 measured field, so drawing it as bars needs a category:
 
 ```javascript
-program.switchMark({ to: "bar", x: "country" });
+const bars = histogram.switchMark({ to: "bar", x: "country" });
 ```
 
 A kind whose parts add up to a whole (`pie`, `rose`, `radialBar`) draws sums
@@ -370,14 +376,15 @@ for a target when that does not decide it. Three rules keep the choice in view:
 Name the mark to decide it yourself:
 
 ```javascript
-program.encodeColor({ target: "revenue", value: "#0f766e" });
+const teal = program.encodeColor({ target: "revenue", value: "#0f766e" });
 ```
 
 The parts attached to a mark are styled through their own editor or by name:
 
 ```javascript
-program.editTextMark({ fill: "#111827", fontSize: 13 });   // data labels
-program.editRuleMark({ strokeDash: "dashed" });            // reference line
+const styled = program
+  .editTextMark({ fill: "#111827", fontSize: 13 }) // data labels
+  .editRuleMark({ strokeDash: "dashed" });          // reference line
 ```
 
 Read mark IDs from the program with
@@ -390,8 +397,21 @@ A unit call appended to a facet edits the unit and replays the facet. These two
 programs draw the same cells:
 
 ```javascript
-unit.editXAxisTitle({ text: "Product" }).facet({ field: "region" });
-unit.facet({ field: "region" }).editXAxisTitle({ text: "Product" });
+import { chart } from "ggaction";
+
+const rows = [
+  { product: "A", region: "North", segment: "retail", sales: 12 },
+  { product: "B", region: "North", segment: "online", sales: 18 },
+  { product: "A", region: "South", segment: "online", sales: 9 },
+  { product: "B", region: "South", segment: "retail", sales: 15 }
+];
+const unit = chart()
+  .createCanvas({ width: 640, height: 400 })
+  .createData({ values: rows })
+  .createBarPlot({ x: "product", y: { field: "sales", aggregate: "sum" } });
+
+const titledThenFaceted = unit.editXAxisTitle({ text: "Product" }).facet({ field: "region" });
+const facetedThenTitled = unit.facet({ field: "region" }).editXAxisTitle({ text: "Product" });
 ```
 
 A legend call is the same. On a facet whose panels each draw the unit's legend,
@@ -411,8 +431,24 @@ and keeps the other facet decisions; `removeFacet()` returns to the chart with
 everything appended after the facet:
 
 ```javascript
-unit.facet({ field: "region" }).facet({ field: "segment" }); // the same as unit.facet({ field: "segment" })
-unit.facet({ field: "region" }).encodeColor({ field: "segment" }).removeFacet(); // unit.encodeColor({ field: "segment" })
+import { chart } from "ggaction";
+
+const rows = [
+  { product: "A", region: "North", segment: "retail", sales: 12 },
+  { product: "B", region: "North", segment: "online", sales: 18 },
+  { product: "A", region: "South", segment: "online", sales: 9 },
+  { product: "B", region: "South", segment: "retail", sales: 15 }
+];
+const unit = chart()
+  .createCanvas({ width: 640, height: 400 })
+  .createData({ values: rows })
+  .createBarPlot({ x: "product", y: { field: "sales", aggregate: "sum" } });
+
+const refaceted = unit.facet({ field: "region" }).facet({ field: "segment" });
+const bySegment = unit.facet({ field: "segment" }); // draws the same as refaceted
+
+const unfaceted = unit.facet({ field: "region" }).encodeColor({ field: "segment" }).removeFacet();
+const colored = unit.encodeColor({ field: "segment" }); // draws the same as unfaceted
 ```
 
 ## Compositions of charts
@@ -422,10 +458,11 @@ together. A call appended to it, with no view named, is said to each view and
 lands on every view that accepts it:
 
 ```javascript
-dashboard.encodeColor({ target: "bars", field: "country" }); // the view that holds "bars"
-dashboard.editBarMark({ fill: "crimson" });                   // every view that draws bars
-dashboard.removeGrid();                                       // every view
-dashboard.reviseData({ values: rows });                       // every view that reads that data
+// Alternatives: each is appended to the same dashboard.
+const colored = dashboard.encodeColor({ target: "bars", field: "country" }); // the view that holds "bars"
+const crimson = dashboard.editBarMark({ fill: "crimson" });                   // every view that draws bars
+const gridless = dashboard.removeGrid();                                      // every view
+const revised = dashboard.reviseData({ values: rows });                       // every view that reads that data
 ```
 
 So a call that names a mark, a field or a dataset finds the views that hold
@@ -443,7 +480,7 @@ view. `createTitle` and `editTitle` title the composition itself.
 To edit one view only, name it:
 
 ```javascript
-dashboard.editXAxisTitle({ target: { childPath: ["left"] }, text: "Revenue" });
+const relabeled = dashboard.editXAxisTitle({ target: { childPath: ["left"] }, text: "Revenue" });
 ```
 
 ## Field encodings on a finished plot
@@ -453,9 +490,18 @@ dashboard.editXAxisTitle({ target: { childPath: ["left"] }, text: "Revenue" });
 create action draws when it is given that option:
 
 ```javascript
+import { chart } from "ggaction";
+
+const base = chart()
+  .createCanvas({ width: 640, height: 400 })
+  .createData({ values: [
+    { region: "North", channel: "retail", sales: 12 }, { region: "North", channel: "online", sales: 18 },
+    { region: "South", channel: "online", sales: 9 }, { region: "South", channel: "retail", sales: 15 }
+  ] });
+
 // The same chart, built two ways.
-program.createBarPlot({ x: "region", y: { field: "sales", aggregate: "sum" }, color: "channel" });
-program.createBarPlot({ x: "region", y: { field: "sales", aggregate: "sum" } })
+const atCreation = base.createBarPlot({ x: "region", y: { field: "sales", aggregate: "sum" }, color: "channel" });
+const appended = base.createBarPlot({ x: "region", y: { field: "sales", aggregate: "sum" } })
   .encodeColor({ field: "channel" });
 ```
 
@@ -490,7 +536,7 @@ rotate, or thin out. The margins you set act as minimums.
 Pass `layout: "strict"` to keep exact margins and receive an error instead:
 
 ```javascript
-chart().createCanvas({ width: 640, height: 400, layout: "strict" });
+const strict = chart().createCanvas({ width: 640, height: 400, layout: "strict" });
 ```
 
 When the Canvas cannot hold its guides and a readable plot at the size you

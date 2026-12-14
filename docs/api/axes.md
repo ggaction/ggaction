@@ -324,7 +324,7 @@ change together:
 <!-- snippet-context:end -->
 
 ```javascript
-program
+const updated = program
   .editXAxis({
     line: false,
     ticksAndLabels: {
@@ -409,7 +409,7 @@ an invalid later component cannot leave a partial result.
 
 ```js
 // Fragment: program already contains x and y axes.
-program.editAxes({
+const updated = program.editAxes({
   x: { labels: { fontSize: 11 } },
   y: { ticksAndLabels: { count: 4, labels: { fontSize: 11 } } }
 });

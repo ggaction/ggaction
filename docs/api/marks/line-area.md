@@ -153,7 +153,7 @@ This heading shows common options. For the full callable contract and all branch
 <!-- snippet-context:end -->
 
 ```javascript
-program.editLineMark({
+const updated = program.editLineMark({
   curve: "monotone",
   stroke: "#7c3aed",
   strokeWidth: 4,
@@ -303,7 +303,7 @@ This heading shows common options. For the full callable contract and all branch
 <!-- snippet-context:end -->
 
 ```javascript
-program.editAreaMark({
+const updated = program.editAreaMark({
   opacity: 0.35,
   stroke: "#334155",
   strokeWidth: 1.5,

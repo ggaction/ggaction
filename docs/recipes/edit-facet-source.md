@@ -22,8 +22,7 @@ Decision sequence: faceting → source replay → header and guide policies.
 <!-- workflow-program:start -->
 
 ```javascript
-import { chart } from "ggaction";
-import { render } from "ggaction";
+import { chart, render } from "ggaction";
 
 export function createFacetSourceWorkflow() {
   function source(values) {
@@ -67,3 +66,5 @@ Facet children derive from the source recipe and cannot be replaced with concat 
 
 [Authoring conventions](../concepts/authoring-conventions.md) · [Data policies](../api/data/policies.md) ·
 [Complete action reference](../reference/actions.md)
+
+**Change this chart:** append one call per request. [Editing a Chart](../editing-charts.md) lists the call for each change.

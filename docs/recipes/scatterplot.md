@@ -25,7 +25,7 @@ const values = cars.filter(car =>
   Number.isFinite(car.Horsepower) && Number.isFinite(car.Miles_per_Gallon));
 
 const program = chart()
-  .createCanvas({ margin: { right: 140 } })
+  .createCanvas()
   .createData({ values })
   .createScatterPlot({
     x: "Horsepower",
@@ -37,7 +37,7 @@ const program = chart()
 render(program, document.querySelector("#chart").getContext("2d"));
 ```
 
-The `margin` passed to `createCanvas` is optional: without it, the default layout makes room for the guides this chart draws.
+The default layout makes room for the guides this chart draws.
 
 ## You must decide
 
@@ -66,3 +66,5 @@ scale IDs.
 [Basic Charts](../api/basic-charts.md#createscatterplot) ·
 [Quantitative positions](../api/position/quantitative.md) ·
 [Constant appearance](../api/appearance.md)
+
+**Change this chart:** append one call per request. [Editing a Chart](../editing-charts.md) lists the call for each change.

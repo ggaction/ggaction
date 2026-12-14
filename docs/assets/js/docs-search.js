@@ -133,9 +133,15 @@
         const compact = combined.replaceAll(" ", "");
         const allTokens = queryTokens.every(token => combined.includes(token));
         const compactKeywordValues = keywordValues.map(value => value.replaceAll(" ", ""));
+        // A pasted error message: most of its words are in one documented message.
+        const messageMatch = queryTokens.length >= 3 && (section.messages ?? []).some(message => {
+          const words = new Set(searchable(message).split(" "));
+          return queryTokens.filter(token => words.has(token)).length >= queryTokens.length * 0.75;
+        });
         const score = section.actionName?.toLowerCase() === queryCompact
           ? 100
           : (section.taskAliases ?? []).map(searchable).includes(query) ? 20
+          : messageMatch ? 15
           : sectionTitle === query || sectionTitle.replaceAll(" ", "") === queryCompact
           ? 12
           : pageTitle === query || pageTitle.replaceAll(" ", "") === queryCompact

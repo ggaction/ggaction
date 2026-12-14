@@ -31,7 +31,7 @@ This is the count variant of the canonical `examples/pie-plot/program.js`:
 import { chart, render } from "ggaction";
 
 const program = chart()
-  .createCanvas({ width: 1000, height: 700, margin: 150 })
+  .createCanvas({ width: 1000, height: 700 })
   .createData({ id: "source", values: [
     { category: "A", value: 2 }, { category: "A", value: 3 },
     { category: "B", value: 5 }
@@ -116,11 +116,7 @@ if (!response.ok) throw new Error(`Failed to load cars: ${response.status}`);
 const cars = await response.json();
 
 const program = chart()
-  .createCanvas({
-    width: 640,
-    height: 500,
-    margin: { top: 55, right: 190, bottom: 55, left: 55 }
-  })
+  .createCanvas({ width: 640, height: 500 })
   .createData({ values: cars })
   .createArcMark({ innerRadius: 0.56, padAngle: 1.5 })
   .encodeTheta({ field: "Origin", aggregate: "count" })
@@ -155,11 +151,7 @@ donut by the total population in each cluster:
 ```javascript
 const clusterOrder = [0, 1, 2, 3, 4, 5];
 const populationByCluster = chart()
-  .createCanvas({
-    width: 680,
-    height: 520,
-    margin: { top: 65, right: 200, bottom: 55, left: 55 }
-  })
+  .createCanvas({ width: 680, height: 520 })
   .createData({ values: gapminder.filter(row => row.year === 2005) })
   .createArcMark({ innerRadius: 0.5, padAngle: 1.25 })
   .encodeTheta({
@@ -198,7 +190,7 @@ measure. This is the canonical `examples/radial-sectors/program.js` rose-hole va
 ```javascript
 import { chart, render } from "ggaction";
 const program = chart()
-  .createCanvas({ width: 1000, height: 700, margin: 150 })
+  .createCanvas({ width: 1000, height: 700 })
   .createData({ id: "source", values: [
     { category: "A", value: 2 }, { category: "B", value: 3 }, { category: "C", value: 4 }
   ] })
@@ -244,11 +236,7 @@ const causeOrder = [
 ];
 
 const rose = chart()
-  .createCanvas({
-    width: 780,
-    height: 640,
-    margin: { top: 80, right: 210, bottom: 80, left: 80 }
-  })
+  .createCanvas({ width: 780, height: 640 })
   .createData({ values: nightingaleRows })
   .createArcMark({ padAngle: 1, opacity: 0.9, strokeWidth: 0.5 })
   .encodeTheta({
@@ -298,11 +286,7 @@ are already available:
 
 ```javascript
 const radialBars = chart()
-  .createCanvas({
-    width: 780,
-    height: 640,
-    margin: { top: 75, right: 190, bottom: 75, left: 75 }
-  })
+  .createCanvas({ width: 780, height: 640 })
   .createData({ values: countryRows })
   .createArcMark({ innerRadius: 0.18, padAngle: 2, opacity: 0.94 })
   .encodeTheta({
@@ -354,3 +338,5 @@ const tighter = radialBars.editArcMark({
 [Arc mark reference](../api/marks/line-area.md#arc-marks) ·
 [Position encodings](../api/position-encodings.md) ·
 [Polar guides](./polar-points.md#add-polar-guides)
+
+**Change this chart:** append one call per request. [Editing a Chart](../editing-charts.md) lists the call for each change.

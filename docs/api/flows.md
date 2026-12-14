@@ -4,7 +4,7 @@ title: Flow Data and Sankey Layouts
 description: Store conserved node and edge flows, lay them out as DAG or cyclic Sankey diagrams, and draw nodes and links.
 ---
 
-# Flow data and Sankey layouts
+# Flow Data and Sankey Layouts
 
 Use explicit node and edge tables to show how quantities move between named
 entities. Build a flow graph, store a layout, then draw links and nodes as

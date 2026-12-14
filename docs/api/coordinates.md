@@ -56,7 +56,7 @@ or attached explicitly.
 <!-- snippet-context:end -->
 
 ```javascript
-program.createCoordinate({
+const updated = program.createCoordinate({
   id: "detail",
   type: "cartesian",
   layers: ["points"]

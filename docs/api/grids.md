@@ -45,7 +45,7 @@ create both families.
 <!-- snippet-context:end -->
 
 ```javascript
-program.createGrid();
+const updated = program.createGrid();
 ```
 
 <!-- snippet-context:start -->
@@ -55,7 +55,7 @@ program.createGrid();
 <!-- snippet-context:end -->
 
 ```javascript
-program.createGrid({
+const updated = program.createGrid({
   horizontal: {
     color: "#e2e8f0",
     lineWidth: 1,
@@ -129,7 +129,7 @@ Use the direction-specific edit actions after that grid exists:
 <!-- snippet-context:end -->
 
 ```javascript
-program
+const updated = program
   .editHorizontalGrid({ count: 6, color: "#cbd5e1" })
   .editVerticalGrid({ values: [50, 100, 150], strokeDash: [4, 2] });
 ```
@@ -147,7 +147,7 @@ Use `editGrid()` to update both directions through one aggregate action:
 <!-- snippet-context:end -->
 
 ```javascript
-program.editGrid({
+const updated = program.editGrid({
   horizontal: { count: 6, color: "#cbd5e1" },
   vertical: { values: [50, 100, 150], strokeDash: [4, 2] }
 });

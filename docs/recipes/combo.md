@@ -3,7 +3,7 @@ layout: default
 title: Combo Chart Recipe
 ---
 
-# Combine bars and a linked line
+# Combo Chart Recipe
 
 {% include chart-example.html id="linked-overlay" lead=true %}
 
@@ -61,3 +61,5 @@ offline output.
 
 [Composition operations](composition.md) · [Bar chart](bar-chart.md) ·
 [Marginal panels](marginal.md) · [Bullet comparison](bullet.md)
+
+**Change this chart:** append one call per request. [Editing a Chart](../editing-charts.md) lists the call for each change.

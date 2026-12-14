@@ -3,7 +3,7 @@ layout: default
 title: OHLC Plots
 ---
 
-# OHLC plots
+# OHLC Plots
 
 Show each observation's open, high, low and close as one selectable item. A thin
 line spans the low and high; a rectangle spans the open and close. These Full
