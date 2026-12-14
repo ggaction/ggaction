@@ -57,8 +57,9 @@ Cartesian point/line/area/tick/Rule style objects that forward ordinary mark app
 
 ## Authored state through owner rebuilds
 
-Owner를 지우고 수정된 옵션으로 다시 만드는 편집기(`editPlot`, `switchMark`, `editEndpointPlot`, `editECDFPlot`,
-`editRaincloudPlot`, `switchCategoryMark`)는 생성 이후에 선언된 결정을 새 owner에게 그대로 넘긴다. 앞선 호출을 다시 쓰지 않고 뒤에
+Owner를 지우고 수정된 옵션으로 다시 만드는 편집기(`editPlot`, `switchMark`, 종류별 편집기 `editBoxPlot`,
+`editViolinPlot`, `editGradientPlot`, `editRadarPlot`, `editEndpointPlot`, `editECDFPlot`, `editRaincloudPlot`, 그리고
+`switchCategoryMark`)는 생성 이후에 선언된 결정을 새 owner에게 그대로 넘긴다. 앞선 호출을 다시 쓰지 않고 뒤에
 붙이는 편집만으로 차트를 고칠 수 있게 하는 규칙이며, `src/actions/marks/ownerIntent.js`가 한 곳에서 소유한다.
 
 - 이월 대상: 범주 순서(`orderCategories`), mark의 상수 모양, position이 아닌 모든 channel의 field·조건부
@@ -128,6 +129,20 @@ Owner를 지우고 수정된 옵션으로 다시 만드는 편집기(`editPlot`,
   `id`는 요청 id(주어진 id, 없으면 생성된 layer id들의 공통 접두)다. `depth`는 생성 action이 source와 mark 사이에 만든
   파생 dataset 수, `scales`는 생성 action이 만든 scale, `graphics`는 Canvas에 직접 그린 자신의 graphic이다.
 - 등록은 이름 규칙으로 한다. action별 목록은 없다(`src/actions/charts/plotRecord.js`).
+- 종류별 편집기는 하나의 경로다: 각 편집기는 `plotKindEditor`(`src/actions/charts/plots.js`)로 만든 그 종류 이름의
+  `editPlot`이며, 자기 옵션 단어(`false` 등)를 create 옵션으로 옮긴(`restate`) 뒤 `revisePlot`을 부른다. 생성 action의
+  검증은 owner를 지우기 전에 `registerPlotAdmission`으로 미리 실행하고, 데이터에 없는 field·dataset은 상태 변경 전에
+  typed로 거부한다. 다른 plot의 부품을 target으로 주면 `chart-owned`(`use`: 그 종류 편집기 또는 `editPlot`)다.
+- Dormant decision: 지금 적용되지 않는 결정은 버리지 않고 그것이 속한 것(field, part)으로 키를 단 채 plot 루트의
+  `materializationConfigs.dormant[root]`에 남고(`src/actions/marks/dormantDecisions.js`), 다시 적용될 때 되살아난다:
+  field의 나열 순서(`orderCategories({ values })`)는 그 field가 category로 돌아오면, 꺼진 part의 paint(error bar cap,
+  gradient center, regression band)는 part가 다시 켜지면, 직접 쓴 legend 제목은 그 field의 colour가 돌아오면, plot
+  부품에 묶은 data(`bindMarkData`)는 재생성 뒤에 다시 적용된다. 같은 대상에 대한 뒤의 결정이 dormant 결정을 대체한다.
+- Inferred vs authored: record는 결정마다 누가 정했는지 가진다. 직접 쓴 `fieldType`은 같은 field 동안 유지되고 field가
+  바뀌면 그 field의 type은 다시 추론된다(record의 `fieldType`·`temporalUnit`은 field와 함께 바뀐다). Encoder(`encodeX`
+  등)도 같은 규칙이다(`src/actions/encodings/position/statedType.js`). 추론된 label 내용은 encoding을 따라간다.
+- 두 문의 같은 요청: `removeEncoding({ channel: "color" })`의 series 해제, 다른 field로 colour를 바꾸는 `encodeColor`,
+  plot 자체에 대한 `bindMarkData`는 `editPlot`(`color: false`, `color`, `data`)으로 가며 같은 차트를 그린다.
 - 부품: 다른 complete-plot action을 내부에서 부른 경우(Raincloud의 box summary) 부품의 record는 남기지 않는다.
 - 요청의 갱신: 같은 이름의 편집기(`editBoxPlot`↔`createBoxPlot`, `editDensity`↔`createDensityPlot`)와
   `editEndpointPlot`의 top-level 호출은 인자를 record의 options에 병합한다. top-level `encodeX`/`encodeY`는 생성
@@ -219,7 +234,8 @@ Owner를 지우고 수정된 옵션으로 다시 만드는 편집기(`editPlot`,
   요청 자신의 jitter·packing이 바뀐 경우에는 요청이 정한다. 적용할 수 없으면 `reason: "point-placement-not-kept"`,
   `use: "removeJitter" | "removePointPacking"`.
 - raincloud parent에 건 filter(`filterMarks({ target: facadeId })`)는 `editPlot`, `editRaincloudPlot`, `encodeColor`,
-  방향 전환을 거쳐 유지된다. 다른 `data`를 말한 수정은 filter를 놓는다. 다른 종류로 다시 그리면
+  방향 전환을 거쳐 유지된다. Target 없는 `filterMarks({ field, … })`가 raincloud을 고르면 parent에 건 것과 같은 owner
+  집합(cloud, box, points)을 거른다(`raincloudOwnedBy`, `src/selectors/raincloud.js`). 다른 `data`를 말한 수정은 filter를 놓는다. 다른 종류로 다시 그리면
   `reason: "mark-filter-not-kept"`, `use: "removeMarkFilter"`.
 - plot을 따라가는 overlay는 재구성 동안 내려졌다가 같은 binding과 모양으로 다시 올라간다.
 - 거부: 빈 편집, `id` 변경, 알 수 없는 target. 생성 action이 요청을 거부하면 그 오류가 그대로 나온다.
@@ -536,8 +552,9 @@ option을 준 것과 같은 요청이다. 규칙은 채널과 종류에 공통�
 
 ## `editEndpointPlot`
 
-`editEndpointPlot({ target?, data?, coordinate?, category?, value?, color?, start?, end?, orientation?, summary?, baseline? })`
-은 target 종류에 맞는 semantic role만 받아(dot·lollipop의 `color`는 series이며 `false`로 없앤다) owned Point·Rule·label·summary data를 한 immutable action에서 교체한다.
+`editEndpointPlot({ target?, data?, coordinate?, category?, value?, color?, start?, end?, orientation?, summary?, baseline?, … })`
+은 endpoint plot 이름의 `editPlot`(`plotKindEditor`)이며 target의 create action(`createDotPlot`·`createLollipopPlot`·
+`createDumbbellPlot`) 옵션(`id` 제외)을 받는다. 그 종류가 받지 않는 옵션은 `invalid-option`이다. target 종류에 맞는 semantic role만 받아(dot·lollipop의 `color`는 series이며 `false`로 없앤다) owned Point·Rule·label·summary data를 한 immutable action에서 교체한다.
 target만 준 요청은 target을 확인한 뒤 차트를 그대로 반환한다(LIFECYCLE.md); 알 수 없는 target은 여전히 거부한다.
 생성 때 저장한 appearance와 guide 정책은 유지한다.
 생성 이후 삭제한 축은 role edit에서도 삭제 상태를 유지한다. 원래 constructor 옵션으로 되살리지 않는다.
@@ -738,8 +755,10 @@ line?, guides? })`. Default id는 `radarPlot`, lifecycle은 Aggregate create-onl
 
 ## `editRadarPlot`
 
-`editRadarPlot({ target?, wide: { fields, summary?, normalize? } })`는 기존 wide Radar의 차원 목록과 순서를 원자적으로
-갱신한다. Target 생략은 current eligible mark, unique eligible mark 순서이며 ambiguity는 거부한다.
+`editRadarPlot({ target?, wide: { fields?, summary?, normalize? }, … })`는 radar 이름의 `editPlot`(`plotKindEditor`)이며
+`createRadarPlot` 옵션(`id` 제외)을 받는다. `wide`는 partial이다: 말하지 않은 fields·summary·normalize는 유지된다.
+기존 wide Radar의 차원 목록과 순서를 원자적으로 갱신한다. Polar 축(theta·radius)의 직접 쓴 모양은 재생성 뒤에도
+유지된다(`src/actions/guides/carry.js`). Target 생략은 current eligible mark, unique eligible mark 순서이며 ambiguity는 거부한다.
 `wide.fields`는 서로 다른 수치형 원자료 필드 2개 이상이다. Long-form Radar와 non-Radar 대상,
 누락/중복/비수치 필드, aliases 변경은 거부하며 이전 program/입력/trace는 변경되지 않는다.
 
@@ -749,14 +768,15 @@ line?, guides? })`. Default id는 `radarPlot`, lifecycle은 Aggregate create-onl
 - Group, color/stroke encodings, mark appearance, coordinate 및 guide 스타일을 보존한다.
   자동 theta ticks/labels/grid와 이전 전체 차원 목록은 새 차원으로 바뀐다. 명시적인 부분집합은
   남은 차원을 유지하고 모두 제거된 경우 새 차원 전체를 사용한다. Path는 closed로 유지한다.
-- Top-level trace는 하나의 `editRadarPlot`이며 fold revision, rebind, scale edit,
-  mark/guide rematerialization과 release는 기존 wrapped action을 재사용한다.
+- Top-level trace는 하나의 `editRadarPlot`이며 그 안에서 `editPlot`과 같은 revision(owner 제거 후 `createRadarPlot`)을
+  수행한다.
 
 ### Formal values — `editRadarPlot`
 
 - Implemented: `editRadarPlot(options: EditRadarPlotOptions): ChartProgram` (default entry point only).
-- Required: `wide.fields: readonly [string, string, ...string[]]`.
-- Optional: `target?: string`, `wide.summary:false|"mean"|"median"`, `wide.normalize:false|"minmax"`.
+- Required: 변경 하나 이상(빈 요청은 `nothing-stated`).
+- Optional: `target?: string`, `wide.fields?: readonly [string, string, ...string[]]`, `wide.summary:false|"mean"|"median"`,
+  `wide.normalize:false|"minmax"`, 그리고 `createRadarPlot`의 나머지 옵션.
   그 밖의 `wide.summary`는 `createRadarPlot`·`editRadarPlot`·`editPlot` 모두 `invalid-value`,
   `reason: "statistic-unsupported"`, `optionPath: "wide.summary"`, `candidates: [false, "mean", "median"]`, `use`(직접 부른
   action, `editPlot`을 거치면 `editPlot`)로 거부한다.

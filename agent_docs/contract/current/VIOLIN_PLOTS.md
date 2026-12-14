@@ -82,13 +82,17 @@ createViolinPlot({
 editViolinPlot({ target?, data?, x?, y?, split?, density? })
 ```
 
+- `editViolinPlot`은 violin plot 이름의 `editPlot`이다(`plotKindEditor`). `createViolinPlot`의 옵션(`id` 제외)을
+  받고 `editPlot`과 같은 plot record revision을 거쳐 같은 차트를 그린다. 없는 field·dataset은 상태 변경 전에
+  typed로 거부한다.
 - Stable violin owner를 current/unique/explicit target 순서로 찾는다. `data`, `x`, `y`는 create와 같은
   vocabulary를 사용하며 omitted role은 현재 owner에서 보존한다.
 - `x`/`y`는 항상 one categorical + one quantitative pair여야 한다. 두 role의 위치를 바꾸면 orientation,
-  category/value scale definition, axes와 measure grid를 같은 immutable result에서 교체한다. Scale ID는
-  channel identity로 보존한다.
-- `split` object는 replace, `false`는 remove다. Split을 color로 사용하는 동안 제거할 수 없으며 group/color
-  selector가 역할 변경의 의미를 잃는 경우 전체 호출을 거부한다. Color가 split을 따르는 동안 split field를
+  category/value scale definition, axes와 measure grid를 같은 immutable result에서 교체한다. Scale은 channel의
+  scale로 다시 만들어지며 그 ID는 할당된 identity다.
+- `split` object는 replace, `false`는 remove다. Split이 color로 쓰이는 동안의 `split:false`는 거부하지 않고 split
+  없이 그린다(`false`는 어느 series 단어에서나 series 없음). Group/color selector가 역할 변경의 의미를 잃는 경우
+  전체 호출을 거부한다. Color가 split을 따르는 동안 split field를
   바꾸면 color도 새 split field를 따른다.
 - Series: owner color field가 category/split이 아니면 그 field가 series로 유지된다. Category, split 또는
   orientation이 series 판정이나 offset channel을 바꾸면 이전 offset encoding을 먼저 해제한 뒤 새
@@ -101,7 +105,7 @@ editViolinPlot({ target?, data?, x?, y?, split?, density? })
 
 ### Formal values — `editViolinPlot`
 
-- Implemented: `editViolinPlot({ target?: UserId; data?: UserId; x?: ViolinPlotPositionChannel; y?: ViolinPlotPositionChannel; split?: false | ViolinPlotSplitOptions; density?: Omit<ViolinPlotDensityOptions, "weight"> & { weight?: StatisticalWeight | false } })`.
+- Implemented: `editViolinPlot({ target?: UserId; data?: UserId; x?: ViolinPlotPositionChannel; y?: ViolinPlotPositionChannel; split?: false | ViolinPlotSplitOptions; density?: Omit<ViolinPlotDensityOptions, "weight"> & { weight?: StatisticalWeight | false }; color?: ViolinPlotOptions["color"] | false })`와 `createViolinPlot`의 나머지 옵션(`id` 제외).
 - Planned (NOT IMPLEMENTED): —
 - Proposed (NOT IMPLEMENTED): —
 

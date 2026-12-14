@@ -127,7 +127,11 @@ editGradientPlot({
 })
 ```
 
-- Omission preserves current state. Empty edits are rejected.
+- `editGradientPlot`은 gradient plot 이름의 `editPlot`이다(`plotKindEditor`). `createGradientPlot`의 옵션(`id` 제외)을
+  받고 `editPlot`과 같은 plot record revision을 거쳐 같은 차트를 그린다. Profile revision ID는 할당된 identity다.
+- Omission preserves current state. Empty edits are rejected (`nothing-stated`).
+- 꺼진 part(`center: false`)의 paint는 plot의 dormant decision으로 남고, 다시 켜면(`center: {}`) 그 paint로
+  돌아온다(`src/actions/marks/dormantDecisions.js`). 상수 colour(`gradient.color`)는 재생성 후에도 유지된다.
 - `data`, `x`, `y`는 create-time position vocabulary의 partial edit다. Supplied channel은 complete replacement이고
   resulting pair는 exactly one categorical plus one quantitative role이어야 한다. Omitted source/role은 current owner
   provenance를 보존한다.
@@ -147,7 +151,7 @@ editGradientPlot({
 
 ### Formal values — `editGradientPlot`
 
-- Implemented: `editGradientPlot({ target?: UserId; data?: UserId; x?: GradientPlotPositionChannel; y?: GradientPlotPositionChannel; density?: GradientPlotDensityOptions; width?: { band?: UnitIntervalExclusive }; gradient?: GradientPlotAppearanceOptions; center?: false | GradientPlotCenterOptions })`.
+- Implemented: `editGradientPlot({ target?: UserId; data?: UserId; x?: GradientPlotPositionChannel; y?: GradientPlotPositionChannel; density?: GradientPlotDensityOptions; width?: { band?: UnitIntervalExclusive }; gradient?: GradientPlotAppearanceOptions; center?: false | GradientPlotCenterOptions })`와 `createGradientPlot`의 나머지 옵션(`id` 제외).
 - Proposed (NOT IMPLEMENTED): arbitrary guide replacement through this resource edit.
 
 ### Value coverage — `editGradientPlot`
