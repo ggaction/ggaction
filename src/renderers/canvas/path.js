@@ -1,7 +1,7 @@
 import { drawCanvasOutline } from "./outline.js";
 import { tracePath } from "./pathTrace.js";
 export { tracePath } from "./pathTrace.js";
-import { requireFiniteProperty } from "./validation.js";
+import { requireFiniteProperty, requirePathCommands } from "./validation.js";
 import { validateConcreteGraphicProperties } from
   "../../grammar/schemas/concreteGraphic.js";
 import { resolvePathCommandBounds } from "../../grammar/schemas/graphicBounds.js";
@@ -12,13 +12,7 @@ function drawPath(context, child, collectionId) {
   const properties = child.properties ?? {};
   const graphicId = child.id ?? collectionId;
   validateConcreteGraphicProperties("path", properties);
-  const commands = properties.commands;
-
-  if (!Array.isArray(commands)) {
-    throw new Error(
-      `Graphic "${graphicId}" requires concrete path commands.`
-    );
-  }
+  const commands = requirePathCommands(properties, graphicId);
 
   const hasFill = properties.fill !== undefined;
   const hasStroke = properties.stroke !== undefined;

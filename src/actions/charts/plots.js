@@ -26,11 +26,10 @@ import { mergeOptions, plotRecord, plotSource, withPlotRecord } from "./plotReco
 import {
   PLOT_KINDS, isDiscrete, plotKindNames, plotKindOfAction, plotKindOfMark, readLayerRoles, resolvePlotKind,
   roleChannels, roleOption, splitOptions, SERIES_OPTIONS, drawsSeries, seriesField, shownGuides, spellRoles,
-  sharedRoles, isStatistic,
+  sharedRoles, isStatistic, kindStatistics, drawsStatistic,
   SHARED_WORDS
 } from "./plotKinds.js";
-import { restateRoleWords, roleWordsOf } from "./roleWords.js";
-import { SCALAR_AGGREGATE_OPERATIONS, validateAggregate } from "../../grammar/aggregate.js";
+import { WHOLE_OPTIONS, restateRoleWords, roleEntry, roleWordsOf, seriesFalseWords } from "./roleWords.js";
 import { CHANNEL_METHODS } from "../encodings/channels.js";
 import { hasInferableLegend } from "../guides/applicability.js";
 import { followEncodingLegend } from "../guides/facade.js";
@@ -303,28 +302,37 @@ function carriedGuides(program, owner, guides, from, to) {
 const ORIENTATIONS = Object.freeze(["vertical", "horizontal"]);
 
 // "horizontal" and "vertical" mean the same for every kind that lays a value
-// against another variable: which axis the value runs along. Kinds whose
-// action takes the word itself receive it (a histogram among them: its bars
-// lie along y when horizontal); for the others the two position options trade
-// places. A kind measured along x alone has one orientation.
+// against another variable: which axis the value runs along. How a kind is
+// turned is the role table's (`orient`), the one create and editPlot read: a
+// kind whose action takes the word itself receives it (a histogram among
+// them: its bars lie along y when horizontal), one turned by an option of its
+// own receives that (a density's densityChannel), and for the rest the two
+// position options trade places. A kind the table gives one orientation has one.
 function orientedOptions(kind, roles, options, orientation, owner, operation) {
   if (!ORIENTATIONS.includes(orientation)) {
     throw annotateError(new Error(`${operation} orientation must be "vertical" or "horizontal".`),
       { code: "invalid-option", optionPath: "orientation", candidates: [...ORIENTATIONS] });
   }
   const definition = PLOT_KINDS[kind];
-  if (definition.spelling === "field" && definition.oriented !== true || definition.spelling === "grid" ||
-    definition.polar === true) {
+  const orient = roleEntry(definition.action)?.orient;
+  if (orient === undefined || orient === "single" || orient === "edge") {
     throw annotateError(new Error(
       `${operation} cannot turn "${owner.id}": ${/^[aeiou]/.test(kind) ? "an" : "a"} ${kind} has one orientation.`
     ), { code: "incompatible-resource", reason: "single-orientation", optionPath: "orientation", target: owner.id });
   }
-  if (definition.spelling !== "positions") return { ...options, orientation };
+  const word = isPlainObject(orient) ? orient : undefined;
+  const spelled = rest => word === undefined ? rest
+    : { ...rest, ...(orientation === "horizontal" ? { [word.word]: word.horizontal } : {}) };
+  if (definition.spelling !== "positions") {
+    if (word === undefined) return { ...options, orientation };
+    const { [word.word]: _turn, ...rest } = options;
+    void _turn;
+    return spelled(rest);
+  }
   if ((roles.orientation ?? "vertical") === orientation) return options;
-  const { x, y, valueChannel, ...rest } = options;
-  void valueChannel;
-  return { ...rest, ...(y === undefined ? {} : { x: y }), ...(x === undefined ? {} : { y: x }),
-    ...(kind === "area" && orientation === "horizontal" ? { valueChannel: "x" } : {}) };
+  const { x, y, ...rest } = options;
+  if (word !== undefined) delete rest[word.word];
+  return spelled({ ...rest, ...(y === undefined ? {} : { x: y }), ...(x === undefined ? {} : { y: x }) });
 }
 
 // A grid or legend the author removed stays removed too. It is one the plot
@@ -554,10 +562,15 @@ function rebuildPlot(program, owner, current, operation,
     const fromChannel = byRole ? fromChannels[key] : key;
     const from = scales.find(scale => scale.id === scaleOf(before, fromChannel));
     // Without roles to go by, a scale the new plot still reads answers for
-    // itself wherever it now sits (the plot may have been turned); only a
-    // scale that is gone is succeeded by the one in its place.
+    // itself wherever it now sits (the plot may have been turned), and so
+    // does the field it showed: turned, the field's new scale succeeds it on
+    // the other axis. Only a scale whose field is gone is succeeded by the
+    // one in its place.
+    const field = before.encoding?.[fromChannel]?.field;
     const toChannel = byRole ? toChannels[key]
-      : POSITION_ENCODING_CHANNELS.find(channel => from !== undefined && scaleOf(after, channel) === from.id) ?? key;
+      : POSITION_ENCODING_CHANNELS.find(channel => from !== undefined && scaleOf(after, channel) === from.id) ??
+        (field === undefined ? undefined : POSITION_ENCODING_CHANNELS.find(channel =>
+          after.encoding?.[channel]?.field === field && after.encoding[channel].scale !== undefined)) ?? key;
     const to = scaleOf(after, toChannel);
     if (from === undefined || to === undefined) continue;
     pairs.push({ from, to, sameField: byRole ? current.roles[key]?.field === roles[key]?.field
@@ -730,15 +743,9 @@ function assertStatistic(kind, value, previous, owner, operation, optionPath, { 
       `${definition.action} draws one mark per row and takes no summary.`
     ), { code: "incompatible-resource", reason: "no-such-role", target: owner.id, optionPath });
   }
-  const operations = statistics.operations ?? SCALAR_AGGREGATE_OPERATIONS;
-  const candidates = [...operations, ...(statistics.none ? [false] : [])];
-  let drawn = value === false ? statistics.none : typeof value === "string" ? operations.includes(value)
-    : isPlainObject(value) && statistics.operations === undefined;
-  if (drawn && isPlainObject(value)) {
-    try { validateAggregate(value); } catch { drawn = false; }
-  }
+  const { operations, candidates } = kindStatistics(kind);
   // A part-of-whole kind says why a mean is not a part of its whole.
-  if (drawn || definition.totals === true && typeof value === "string") return;
+  if (drawsStatistic(kind, value) || definition.totals === true && typeof value === "string") return;
   throw annotateError(new Error(
     `${operation} cannot draw "${owner.id}" with ${describeStatistic(value)}: a ${kind} plot draws ` +
     `${statistics.operations === undefined ? "an aggregate operation or parameter object" : operations.map(name => `"${name}"`).join(", ")}` +
@@ -746,15 +753,21 @@ function assertStatistic(kind, value, previous, owner, operation, optionPath, { 
   ), { code: "invalid-value", reason: "statistic-unsupported", target: owner.id, optionPath, candidates, use: operation });
 }
 
-function putsSeriesDown(changes) {
-  return SERIES_OPTIONS.some(key => changes[key] === false || Object.hasOwn(changes, key) && changes[key] === undefined);
+// `false` in a series word, or a series option withdrawn, puts the series
+// down; `words` are the series words whose `false` says so for the kind.
+function putsSeriesDown(changes, words = SERIES_OPTIONS) {
+  return SERIES_OPTIONS.some(key => words.includes(key) && changes[key] === false ||
+    Object.hasOwn(changes, key) && changes[key] === undefined);
 }
 
-function withoutLiveSeries(program, ownerId, along) {
+// Only a field of the data the plot reads is a series: a colour or group the
+// kind derives for itself (a horizon's bands) is its own drawing and stays.
+function withoutLiveSeries(program, ownerId, along, source) {
   let next = program;
   for (const channel of ["color", "group"]) {
     const encoding = findLayer(next, ownerId)?.encoding?.[channel];
-    if (typeof encoding?.field === "string" && encoding.field !== along?.field) {
+    if (typeof encoding?.field === "string" && encoding.field !== along?.field &&
+      columnOf(next, source, encoding.field) !== false) {
       try { next = next.removeEncoding({ target: ownerId, channel }); } catch { /* the plot's own request holds it */ }
     }
   }
@@ -796,17 +809,24 @@ export function revisePlot(program, owner, changes, operation, { whole = false }
   // An editor that settled each option's whole new value states it as such;
   // otherwise a stated object is merged into the option it revises.
   const merge = whole ? replaceOptions : mergeOptions;
-  // `color: false` puts the series down, by whichever options the kind spells it.
-  if (!whole && kind !== undefined && SERIES_OPTIONS.some(key => literal[key] === false)) {
-    for (const key of new Set([...SERIES_OPTIONS.filter(option => literal[option] === false),
-      ...Object.keys(splitOptions(kind, "") ?? {})])) literal[key] = undefined;
+  // `false` in a series word (`color: false`, `groupBy: false`) puts the
+  // series down, by whichever options the kind spells it, on every kind. A
+  // word whose `false` the kind reads itself (a regression's one fit) keeps it.
+  const down = seriesFalseWords(current.action);
+  if (!whole && down.some(key => literal[key] === false)) {
+    for (const key of new Set([...down.filter(option => literal[option] === false),
+      ...(kind === undefined ? roleEntry(current.action)?.series ?? [] : Object.keys(splitOptions(kind, "") ?? {}))])) {
+      literal[key] = undefined;
+    }
   }
   // Roles restated in shared words are the plot's roles before it turns: the
   // turn then carries them to the other axis. A position stated literally is
   // the position of the plot as it will be.
-  const options = turns
+  const merged = turns
     ? merge(orientedOptions(kind, current.roles, merge(current.options, worded), orientation, owner, operation), literal)
     : merge(current.options, { ...literal, ...worded, ...(orientation === undefined ? {} : { orientation }) });
+  // Positions a turn moved are stated whole: each replaces the option it lands on.
+  const options = (restated[WHOLE_OPTIONS] ?? []).reduce((next, key) => replaceOptions(next, { [key]: restated[key] }), merged);
   const roles = kind === undefined ? undefined
     : { ...mergeRoles(current.roles, PLOT_KINDS[kind].read(options, current.context)),
       ...(turns ? { orientation } : {}) };
@@ -815,9 +835,9 @@ export function revisePlot(program, owner, changes, operation, { whole = false }
   }
   // The create action the plot is rebuilt through validates its own request.
   // A series put down is no role the record hands to a later switch.
-  const plain = putsSeriesDown(changes);
+  const plain = putsSeriesDown(changes, down);
   if (plain && roles !== undefined && PLOT_KINDS[kind].read(options, current.context)?.series === undefined) delete roles.series;
-  const from = plain ? withoutLiveSeries(program, owner.id, current.roles?.along) : program;
+  const from = plain ? withoutLiveSeries(program, owner.id, current.roles?.along, current.source) : program;
   return rebuild(from, findLayer(from, owner.id), current, operation,
     { action: current.action, options, kind, roles, authored: program });
 }
@@ -879,9 +899,10 @@ export const switchMark = /* @__PURE__ */ action(
     const definition = PLOT_KINDS[kind];
     // The series is a role like the others: `color: false` hands the plot over
     // without it, whichever option the new kind would have spelled it with.
-    const plain = SERIES_OPTIONS.some(key => stated[key] === false);
+    const down = seriesFalseWords(definition.action, { handover: true });
+    const plain = down.some(key => stated[key] === false);
     const said = Object.fromEntries(Object.entries(stated).filter(([key, value]) =>
-      !(SERIES_OPTIONS.includes(key) && value === false)));
+      !(down.includes(key) && value === false)));
     // The words every kind understands (category, value, aggregate) are read
     // before the new kind's own options, which name roles before the rest is written.
     const lifted = definition.summarized === undefined ? said : liftMeasure(said, operation, definition.summarized);
@@ -920,7 +941,7 @@ export const switchMark = /* @__PURE__ */ action(
         ? {} : { coordinate: current.options.coordinate }),
       ...(current.options.guides === undefined ? {} : { guides: current.options.guides }) };
     // A series bound after the plot was made is put down with the request.
-    const from = plain ? withoutLiveSeries(this, owner.id, roles.along) : this;
+    const from = plain ? withoutLiveSeries(this, owner.id, roles.along, current.source) : this;
     return rebuild(from, findLayer(from, owner.id), current, operation, { action: definition.action, options, kind, authored: this,
       // The series is the one the plot was handed over with: a category that
       // separates the marks of a plot without a category axis is still its category.

@@ -246,7 +246,14 @@ Evidence: `test/unit/grammar/stroke-style.test.js`, `test/unit/grammar/rounded-r
   Evidence: `test/unit/actions/marks/point-capacity.test.js`,
   `test/unit/actions/marks/point-explicit-capacity.test.js`, `test/contracts/point-capacity-types.test.js`.
 - Effect: dataset cardinality와 같은 길이의 point graphic collection을 만들며 아직 위치 property가
-  없으므로 encoding 전에는 보이지 않을 수 있다.
+  없으므로 encoding 전에는 보이지 않을 수 있다. 위치가 하나라도 없는 point item을 renderer(SVG, Canvas, PNG)에
+  넘기면 bare graphic 오류 대신 `incompatible-resource`, `reason: "position-missing"`, `resourceId`(item),
+  `optionPath`(`"x"`/`"y"`), `use`(`"encodeX"`/`"encodeY"`)로 거부한다. 메시지 접두사(`Graphic "<id>" requires a
+  finite x property.`)는 유지한다. path glyph(diamond 등)는 자기 x/y가 없으므로 `optionPath`·`use` 없이 두 쌍을
+  메시지에 적는다. Polar point도 graphic에는 theta/radius가 없어 `use`는 Cartesian encoder를 가리킨다(메시지가
+  `encodeTheta`·`encodeRadius`를 함께 적는다). Line/bar/area/text/tick/rect는 위치가 없으면 item이 0개라 그리지 않는다.
+  불완전 point item과 그 appearance를 유지하는 계약은 바꾸지 않았다. Evidence:
+  `test/unit/actions/marks/incomplete-positions.test.js`.
 - Default glyph size: compatible Cartesian x/y 또는 Polar theta/r position이 완성되면 materializer가
   radius `3`을 concrete child에 적용한다. 이는 renderer fallback이나 semantic property가 아니다.
   Field-driven size, 명시적 `encodeRadius`, 보존 가능한 concrete size, default radius 순으로 결정한다.

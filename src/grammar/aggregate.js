@@ -1,3 +1,4 @@
+import { annotateError } from "../core/diagnostics.js";
 import { requireStringValue as nonEmptyString } from "../core/validation.js";
 import { isGroupValue as isNominal } from "./transformKeys.js";
 import { isPlainObject } from "../core/immutable.js";
@@ -40,31 +41,47 @@ export function isAggregate(value) {
   return isScalarAggregate(value) || isParameterizedAggregate(value);
 }
 
+// An aggregate outside the vocabulary names the operations there are.
+const unsupported = error => annotateError(error, { code: "invalid-value", candidates: [...SCALAR_AGGREGATE_OPERATIONS] });
+
+/**
+ * A quantile's probability under its documented name, `probability`; `p`
+ * (the name a statistical reference also takes) is read as the same option.
+ */
+export function quantileProbability(value, label = "Quantile") {
+  if (Object.hasOwn(value, "p") && Object.hasOwn(value, "probability") && value.p !== value.probability) {
+    throw annotateError(new Error(`${label} states its probability twice: probability ${value.probability} and p ${value.p}. State it once.`),
+      { code: "invalid-option", reason: "role-conflict", optionPath: "probability" });
+  }
+  return Object.hasOwn(value, "probability") ? value.probability : value.p;
+}
+
 export function validateAggregate(value, { allowBootstrap = false } = {}) {
   if (typeof value === "string") {
     if (!SCALAR_OPERATIONS.has(value)) {
-      throw new Error(`Unsupported aggregate "${value}".`);
+      throw unsupported(new Error(`Unsupported aggregate "${value}".`));
     }
     return value;
   }
   if (!isPlainObject(value)) {
-    throw new TypeError("Aggregate must be a supported operation or parameter object.");
+    throw unsupported(new TypeError("Aggregate must be a supported operation or parameter object."));
   }
   if (value.op === "quantile") {
     const unknown = Object.keys(value).find(
-      key => !["op", "probability"].includes(key)
+      key => !["op", "probability", "p"].includes(key)
     );
     if (unknown !== undefined) {
       throw new Error(`Unknown quantile aggregate property "${unknown}".`);
     }
+    const probability = quantileProbability(value);
     if (
-      !Number.isFinite(value.probability) ||
-      value.probability < 0 ||
-      value.probability > 1
+      !Number.isFinite(probability) ||
+      probability < 0 ||
+      probability > 1
     ) {
       throw new RangeError("Quantile probability must be between 0 and 1.");
     }
-    return { op: "quantile", probability: value.probability };
+    return { op: "quantile", probability };
   }
   if (value.op === "first" || value.op === "last") {
     const unknown = Object.keys(value).find(
@@ -102,7 +119,7 @@ export function validateAggregate(value, { allowBootstrap = false } = {}) {
       })
     };
   }
-  throw new Error(`Unsupported aggregate "${value.op}".`);
+  throw unsupported(new Error(`Unsupported aggregate "${value.op}".`));
 }
 
 export function validateAggregateFieldType(operation, fieldType) {

@@ -341,7 +341,10 @@ function restoreCategoryOrders(program, intent, operation, scales) {
 }
 
 // Every graphic returns to its place among its siblings; marks the rebuild
-// introduced take the place the owner had.
+// introduced take the place the owner had. A guide the rebuild drew afresh (a
+// grid turned with its plot, an axis the new kind shows) keeps the place the
+// rebuild gave it: just before the graphic it was drawn beneath, so a grid
+// stays beneath every mark it was placed under.
 function restoreDrawOrder(program, intent, owner) {
   let next = program;
   for (const recorded of intent.drawOrder ?? []) {
@@ -349,7 +352,13 @@ function restoreDrawOrder(program, intent, owner) {
     if (current === undefined) continue;
     const place = new Map(recorded.children.map((id, index) => [id, index]));
     const origin = place.get(owner) ?? recorded.children.length;
-    const rank = id => place.get(id) ?? origin;
+    const beneath = current.map((id, index) => {
+      if (place.has(id) || findLayer(next, id) !== undefined) return undefined;
+      const above = current.slice(index + 1).find(sibling => place.has(sibling));
+      return above === undefined ? undefined : place.get(above);
+    });
+    const ranks = new Map(current.map((id, index) => [id, place.get(id) ?? beneath[index] ?? origin]));
+    const rank = id => ranks.get(id);
     const ordered = current.map((id, index) => ({ id, index }))
       .sort((left, right) => rank(left.id) - rank(right.id) || left.index - right.index).map(entry => entry.id);
     if (ordered.every((id, index) => id === current[index])) continue;

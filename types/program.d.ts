@@ -1576,7 +1576,9 @@ export interface BootstrapMeanIntervalMethod {
 }
 export type MeanConfidenceIntervalMethod = ConfidenceIntervalMethod | BootstrapMeanIntervalMethod;
 export type ParameterizedAggregateOperation =
+  /** `probability` is the documented name; `p` is read as the same value. */
   | { op: "quantile"; probability: number }
+  | { op: "quantile"; p: number }
   | {
       op: "first" | "last";
       orderBy: string;
@@ -6505,8 +6507,10 @@ type ReferenceBinding<DataValue, PlotValue> =
        source?: never; temporalUnit?: never } & ReferenceAxis<PlotValue>);
 
 export type ReferenceStatistic =
-  | { readonly op: "mean" | "median" | "min" | "max"; readonly p?: never }
-  | { readonly op: "quantile"; readonly p: number };
+  | { readonly op: "mean" | "median" | "min" | "max"; readonly p?: never; readonly probability?: never }
+  /** `probability` is the documented name; `p` is read as the same value. */
+  | { readonly op: "quantile"; readonly p: number; readonly probability?: never }
+  | { readonly op: "quantile"; readonly probability: number; readonly p?: never };
 type DynamicReferenceBinding = {
   readonly id?: string;
   readonly source: string;

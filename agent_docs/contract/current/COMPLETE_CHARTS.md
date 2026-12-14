@@ -147,6 +147,12 @@ Owner를 지우고 수정된 옵션으로 다시 만드는 편집기(`editPlot`,
   `orientation`을 받는다: horizontal은 y를 bin하고 x로 count하며(binned position), 측정값 축의 결정(제목, domain)은
   count를 따라 반대 축으로 간다. Bin한 bar plot(`x:{field,bin}`)은 category 막대처럼 두 option을 맞바꾼다.
   ECDF, 극좌표 종류, heatmap, horizon, trail 등 방향이 하나인 종류는 `reason: "single-orientation"`으로 거부한다.
+  생성 action, `editPlot`, `switchMark`는 같은 role 표(`src/actions/charts/roleWords.js`의 `orient`)로 방향을 읽으므로
+  세 경로가 같은 결과를 낸다: `switchMark({ to: "density", orientation: "horizontal" })`는
+  `createDensityPlot({ field, densityChannel: "x" })`와 같은 plot이다. 돌릴 때 position 쌍(`x`/`y`, `xOffset`/`yOffset`)은
+  통째로 맞바뀐다: interval의 bound object(`{ field, lower, upper }`)와 offset이 함께 옮겨 가고, 앞 방향의 key가 새
+  축의 option에 섞이지 않는다. 종류가 scale id를 축 이름으로 붙이면(rug) 격자·축·제목은 같은 field를 보이는 새
+  channel로 옮겨 간다.
 - Role 단어는 종류와 무관하게 같다([Role words](#role-words)): `category`, `value`(field 또는 `{ field, aggregate }`),
   `aggregate`/`summary`, `color`/`groupBy`/`split`, `x`/`y`, `theta`/`radius`, `data`. plot의 생성 action이 받지 않는
   단어는 role로 읽고, 그 role이 바꾼 것만 그 action의 철자로 쓴다(`kinds` 표의 `read`/`write`, 그 밖의 종류는 role 표).
@@ -155,20 +161,31 @@ Owner를 지우고 수정된 옵션으로 다시 만드는 편집기(`editPlot`,
   dumbbell의 `value`, horizon의 `color`).
   다른 role을 함께 바꾸는 요청과 생성 action 자신의 option(`y: { field, aggregate }`, heatmap `color.aggregate`)으로 말한
   통계도 같다. field 없는 `value: { aggregate }`는 지금의 값에 통계만 바꾼다.
-- 통계 어휘: 연산 이름, 매개변수 object(`{ op: "quantile", probability }`), 요약 없음을 뜻하는 `false`. 종류마다 그리는
-  통계가 정해져 있다(`kinds` 표의 `statistics`): bar는 모든 aggregate 연산과 매개변수 object, line은 그것과 `false`,
-  dot·lollipop은 mean·median·sum·min·max와 `false`, pie·rose·radialBar는 count·sum. 그 밖의 값(`null`, 모르는 이름,
-  bar의 `false`, dot의 매개변수 object)은 `invalid-value`, `reason: "statistic-unsupported"`, `candidates`(그리는 통계),
-  `use: "editPlot"`으로 거부한다. part-of-whole 종류의 mean 같은 이름은 기존 `not-a-part-of-whole`이다. 한 요청이 서로
+- 통계 어휘: 연산 이름, 매개변수 object(`{ op: "quantile", probability }`), 요약 없음을 뜻하는 `false`. Quantile 확률의
+  문서화된 이름은 `probability`이고 `p`는 같은 뜻의 동의어다(aggregate와 statistical reference 모두). 둘을 다른 값으로
+  함께 주면 `invalid-option`, `reason: "role-conflict"`다. 종류마다 그리는 통계 목록은 하나다(`kinds` 표의
+  `statistics`, `kindStatistics`): bar는 모든 aggregate 연산과 매개변수 object, line·area는 그것과 `false`,
+  dot·lollipop·dumbbell은 mean·median·sum·min·max와 `false`, pie·rose·radialBar는 count·sum. 생성 action,
+  `editPlot`, `switchMark`가 같은 목록으로 검사하며, 그 밖의 값(`null`, 모르는 이름, bar의 `false`, dot의 `q1`이나
+  매개변수 object)은 `invalid-value`, `reason: "statistic-unsupported"`, `optionPath`, `candidates`(그 목록),
+  `use`(거부한 action)로 거부한다. part-of-whole 종류의 mean 같은 이름은 기존 `not-a-part-of-whole`이다. 한 요청이 서로
   다른 통계를 두 자리에 말하면(`value.aggregate`와 `summary`) `invalid-option`, `reason: "statistic-stated-twice"`다.
   `value: { field, aggregate }`로 만든 dot·lollipop·pie는 record의 통계를 종류의 summary option으로 읽으므로 같은 규칙으로
   고친다.
 - `color: false`(series option 철회)는 생성 뒤 `encodeColor`/`encodeGroup`으로 붙인 series field도 내린다.
+- Series 단어(`color`, `groupBy`, `split`)의 `false`는 모든 종류에서 "series 없음" 한 가지 뜻이다: 생성 action,
+  `editPlot`, `switchMark` 모두 받고, series가 없는 종류에서도 거부하지 않는다(`createLinePlot({ groupBy: false })`,
+  `createBarPlot({ color: false })`는 series 없는 plot). 그 단어를 series가 아닌 자기 뜻으로 받는 종류는 그 뜻을 유지한다:
+  regression의 `groupBy: false`는 series별 fit 대신 전체 fit 하나이고, pie·calendar의 `color`는 자기 role이다.
+  Series를 내릴 때 종류가 자기 계산으로 붙인 encoding(horizon의 band color)은 남는다.
 - 저자의 것과 요청이 만든 것의 구분은 baseline(수정 전 요청으로 다시 만든 결과) 비교다. mark 상수 모양, encoding,
   scale 설정(domain은 같은 field일 때만), 축·격자·범례, 자기 파생 dataset의 통계 설정, 그림 순서(형제 사이 위치와
   Canvas 위 자기 graphic의 위치) 모두 같은 기준을 쓴다. 저자가 지운 격자·범례·축은 다시 생기지 않고, guides 없이
   만든 plot에 저자가 더한 축은 다시 그린다. 축이 없는 plot(box)에 저자가 더한 격자는 그 scale을 읽는 position의
   방향으로 다시 그린다.
+- 재구성이 다시 그린 guide(격자, 축 없는 plot의 격자 포함)는 marks 아래의 제자리를 지킨다: 기록된 그림 순서에 없는
+  새 graphic은 현재 순서에서 바로 뒤의 기록된 형제 자리에 선다(`restoreDrawOrder`, `src/actions/marks/ownerIntent.js`).
+  방향 왕복, 같은 종류의 재구성, `switchMark` 모두 같다.
 - 같은 종류로 다시 만들 때 baseline과 재구성 결과가 다른 자리는 요청이 정한 것이다: 요청이 말한 mark 모양
   (`bar: { fill }`), guide 모양·제목(`guides`), scale 설정(`y: { scale: { domain } }`)은 저자가 앞서 고친 값보다 우선한다.
 - 축 제목: 추론한 제목과 요청이 쓴 제목은 field를 따른다(violin처럼 생성 action이 추론 text를 적어 둔 경우 포함). 저자가
@@ -202,6 +219,11 @@ Owner를 지우고 수정된 옵션으로 다시 만드는 편집기(`editPlot`,
   더한 축) 유지, 다른 편집기·encoder를 거친 뒤의 수정, 그림 순서, overlay 동행, 영속화 왕복, atomic rejection.
 - ✅ Covered: histogram과 bin한 bar plot의 vertical→horizontal→vertical 왕복(원래 차트와 같음), 돌린 결과가 처음부터
   horizontal로 만든 차트와 같음, series·filter·style·제목·count 축 결정 유지, ECDF의 `single-orientation`, density의 `densityChannel` 회전.
+- ✅ Covered: 생성·`editPlot`·`switchMark`의 density 방향 일치, rug 방향 왕복(축·제목·edge·지운 축), interval 방향
+  전환의 격자·bound·offset, 7개 종류 × guide 변형의 재구성 뒤 격자 순서, 모든 종류의 series `false`(생성·수정·전환)와
+  regression의 자기 `groupBy: false`, 종류별 통계 목록 거부와 `p`/`probability` 동의어.
+- Evidence: `test/unit/actions/charts/plot-turns.test.js`, `test/unit/actions/charts/rebuilt-guide-draw-order.test.js`,
+  `test/unit/actions/charts/series-false.test.js`, `test/unit/actions/charts/plot-statistics.test.js`.
 - ✅ Covered: raincloud parent filter, jitter·packing, 축 없는 plot의 격자, 나열한 tick의 왕복, 생성 뒤 붙인 series의
   `color: false`, 요청 우선(fill·범례·격자·제목·domain), 추론 제목 추종과 남은 저자 제목 finding, 측정 순서 추종,
   통계 어휘(매개변수 object, `false`, `null`, 두 번 말한 통계)와 그 거부의 `use` 실행 — 독립적으로 만든 기대값과
@@ -737,7 +759,8 @@ lifecycle은 Aggregate create-only다.
   정규화된 constant intent를 저장한다. 실제 datum과 fixed linear `[0,1]` scale을 검증하며,
   이 anchor는 독립 데이터 Y척도로 집계하지 않는다. 일반 position/conditional 재인코딩은 해당 축 intent를 제거한다.
 - x measure Tick은 0도 세로선, y measure Tick은 90도 가로선이다. Tick 모양은 기존 Tick owner가 맡는다.
-- 기본 guide는 measure axis 하나다. Constant anchor axis/grid와 legend는 허용하지 않는다.
+- 기본 guide는 measure axis 하나다. Constant anchor axis/grid와 legend는 허용하지 않는다. 격자는 요청할 때만
+  그리며(`guides: { grid: {...} }`), 인자 없는 `createGuides()`도 rug에 격자를 더하지 않는다(생성 기본값과 같음).
   Measure는 quantitative/temporal continuous scale이므로 해당 grid의 explicit `bandPosition`은 center/boundary 모두 오류다.
 - Effects: `createTickMark → measure position → constant position → anchor intent → encodeAngle → scoped guide fulfillment`.
   Scale, Canvas와 Tick appearance 편집은 기존 lower owner가 재물질화한다.
@@ -770,7 +793,8 @@ lifecycle은 Aggregate create-only다.
   기존 `jitterPoints`에 `seed`와 `key`를 그대로 전달한다. Measure 좌표는 바꾸지 않는다.
 - `point.radius`는 constant glyph radius이고 `size` encoding과 함께 쓸 수 없다. Color/size/shape는 기존
   appearance encoding owner를 쓴다.
-- 기본 guide는 실제 position axis만 만들고 grid는 만들지 않는다. Constant slot axis/grid를 거부하며
+- 기본 guide는 실제 position axis만 만들고 grid는 만들지 않는다(beeswarm도 같다). 인자 없는 `createGuides()`도
+  격자를 더하지 않으며, 생성 때 격자를 요청한 plot에는 지운 격자를 되돌린다. Constant slot axis/grid를 거부하며
   legend는 color/size/shape가 명시된 경우에만 가능하다.
 - Effects: `createPointMark → x position → y position|constant center with anchor intent → radius? → appearance? → jitter? →
   scoped guide fulfillment`. Scale, Canvas, filter, jitter 제거와 appearance 편집은 lower owner가 맡는다.

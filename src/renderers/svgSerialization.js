@@ -27,6 +27,7 @@ import {
 } from "../grammar/paint.js";
 import {
   requireFiniteProperty,
+  requirePathCommands,
   requireStringProperty
 } from "./canvas/validation.js";
 import { normalizeRendererFontWeight } from "./text.js";
@@ -387,12 +388,7 @@ function serializePathData(commands) {
 
 function serializePath(state, graphicId, properties) {
   validateConcreteGraphicProperties("path", properties);
-  const commands = properties.commands;
-  if (!Array.isArray(commands)) {
-    throw new Error(
-      `Graphic "${graphicId}" requires concrete path commands.`
-    );
-  }
+  const commands = requirePathCommands(properties, graphicId);
   const hasFill = properties.fill !== undefined;
   const hasStroke = properties.stroke !== undefined;
   if (!hasFill && !hasStroke) {

@@ -741,7 +741,10 @@ config normalization과 rematerialization을 공유한다. Evidence:
   돌아오고(예: `removeXAxis()` 뒤 x axis만 다시 생기고 y axis와 그 편집은 유지), facade가 만든 guide 뒤에 새
   appearance encoding을 추가하면 새 legend만 생긴다. `removeLegend({ suppress: true })`로 제거한 legend는
   suppression이 기억하므로 돌아오지 않는다. 다른 mark의 legend가 slot을 차지해 한 mark의 legend를 만들 수
-  없으면 그 mark는 건너뛰고 나머지를 만든다. 아무것도 없을 때 결과는 입력 program과 같다. 명시적으로 전달한
+  없으면 그 mark는 건너뛰고 나머지를 만든다. 아무것도 없을 때 결과는 입력 program과 같다.
+  추론한 grid는 plot 생성 action의 기본값을 따른다: 격자를 요청할 때만 그리는 종류(strip, beeswarm, rug)의 layer는
+  grid 추론에서 빠지고, 생성 때 `guides.grid`를 요청한 plot은 다시 포함된다. 그래서 facade가 기본으로 그리는 것과
+  인자 없는 `createGuides()`가 되돌리는 것이 같다(`test/unit/actions/guides/inferred-grid-follows-plot-defaults.test.js`). 명시적으로 전달한
   branch object는 direct child의 create 계약을 따른다.
 - 명시한 collection branch와 `createAxes`/leaf 같은 direct child 호출은 singular guide lifecycle([`../README.md`](../README.md))의
   create 규칙을 따른다: 이미 있는 guide는 같은 binding이면 요청이 새로 말하는 것만 고치고, 없는 것은 만든다. Chart facade의

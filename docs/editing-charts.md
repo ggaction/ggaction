@@ -165,8 +165,11 @@ plot `aggregate` is its `summary`. A `value` given as a field alone keeps the
 statistic the plot already shows, and `value: { aggregate }` without a field
 changes only the statistic. A statistic is an operation such as `"mean"`, a
 parameter object such as `{ op: "quantile", probability: 0.9 }` on a bar or
-line plot, or `false` where the kind can draw its values unsummarized (a line
-or dot plot). A statistic the kind cannot draw is rejected with reason
+line plot (`p` is read as the same `probability`), or `false` where the kind
+can draw its values unsummarized (a line or dot plot). Each kind draws one list
+of statistics, checked the same way when the plot is created, edited or
+switched to: a dot, lollipop or dumbbell plot draws mean, median, sum, min and
+max. A statistic the kind cannot draw is rejected with reason
 `statistic-unsupported` and the statistics it does draw in `candidates`; a
 plot that draws one mark per row, such as a scatter plot or a histogram, has
 no statistic to change and says so (`no-such-role`), whatever else the call
@@ -179,7 +182,10 @@ An axis title the library inferred follows the field the axis shows; a title
 you wrote stays when the field changes, and `inspectProgram(program).findings`
 reports it with `reason: "axis-title-kept"` until you write another with
 `editXAxisTitle` or `editYAxisTitle` (in `use`). `color: false` also puts down
-a series bound after the plot was made with `encodeColor({ field })`.
+a series bound after the plot was made with `encodeColor({ field })`. `false`
+in any series word (`color`, `groupBy`, `split`) means no series on every kind,
+when the plot is created as well as edited; a regression's own
+`groupBy: false` still draws one fit across its coloured points.
 
 A role a kind does not have at all, such as `value` on a dumbbell plot (which
 measures `start` and `end`), is refused the same way and names the kind that
@@ -262,8 +268,12 @@ program.switchMark({ to: "bar", x: "country" });
 A kind whose parts add up to a whole (`pie`, `rose`, `radialBar`) draws sums
 and counts only; switching from a mean asks for `aggregate: "sum"` in the same
 call. A histogram turns like a bar plot: `editPlot({ orientation: "horizontal" })`
-bins along y and counts along x. A density plot, ECDF, pie, and heatmap have one
-orientation.
+bins along y and counts along x, and a density plot turns its curve onto its
+side (`densityChannel: "x"`). `orientation` means the same when the plot is
+created, edited or switched to: `switchMark({ to: "density", orientation:
+"horizontal" })` draws what `createDensityPlot({ field, densityChannel: "x" })`
+draws. An ECDF, pie, and heatmap have one orientation. A grid redrawn by a turn
+or a switch stays beneath the marks.
 
 ## A session of appended requests
 

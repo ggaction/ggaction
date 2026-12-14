@@ -168,6 +168,12 @@ This release makes a chart editable by appending one call: the call does not dep
 - **Series from color.** `createAreaPlot`, `createDensityPlot`, `createECDFPlot` and `editECDFPlot` take a color field alone as the series, as `createLinePlot` does. They used to reject it unless `groupBy` repeated the field.
 - **Highlights on a plot.** A highlight on a box plot stays with the right boxes when the plot is revised (median lines used to follow the draw order), and outliers that are turned back on join it.
 
+- `switchMark` turns a plot with `orientation` the same way create and `editPlot` do; switching to density horizontally draws `densityChannel: "x"`.
+- A rug plot turned with `editPlot({ orientation })` keeps its axis, title and edge; an interval plot keeps its gridlines, bounds and offsets.
+- `false` in `color`, `groupBy` or `split` means no series on every plot kind, at create, edit and switch. Regression's own `groupBy: false` (one fit) is unchanged.
+- Each summarizing kind draws one list of statistics, checked the same way at create, edit and switch; others are refused as `invalid-value` / `statistic-unsupported` with the list in `candidates`. A quantile's probability is `probability`; `p` is read as the same value.
+- A bare `createGuides()` restores what each plot's create action draws by default: strip, beeswarm and rug plots get no inferred grid unless they asked for one.
+
 ### Earlier decisions survive later edits
 
 - Plot edits keep a filter on a raincloud's observations, point jitter and packing, a grid styled on a plot without axes, and listed axis ticks.
@@ -203,6 +209,8 @@ This release makes a chart editable by appending one call: the call does not dep
 - `encodeColor` with a measure (`{ field, aggregate }` or `fieldType: "quantitative"`) on stacked or grouped bars replaces the series color instead of failing: the series stay split and each part is painted by its measure. A color that states an `aggregate` is quantitative without a `fieldType`.
 - An overlay through points no longer needs `orderBy`: it runs along the axis that names the points (x through a scatter), and an order that was not stated follows the plot when it is turned.
 
+- A grid redrawn when a plot is rebuilt (turned, edited or switched) stays beneath the marks.
+
 ### Errors and inspection
 
 - A role word a kind lacks is refused with `reason: "no-such-role"`, `candidates` and `use` (`switchMark` on edit); a role stated twice with different values is refused with `role-conflict`, a statistic stated twice with `statistic-stated-twice`, and a role word naming a missing column with `field-unavailable` and the columns.
@@ -229,6 +237,8 @@ This release makes a chart editable by appending one call: the call does not dep
 - `orderCategories` with a `channel` that has no categories names the channel that has them.
 - A target of another mark type, an unknown scale, a tick count on a category axis and a selection on a field the marks do not keep each say what the chart has and what to call.
 - `describeAction(program, { action, options, execute: true })` runs the call on the immutable program and reports the failure a static check cannot see.
+
+- Rendering a point mark that is missing a position is refused as `incompatible-resource` / `position-missing`, with the encoder to call in `use`.
 
 ### Documentation and tests
 

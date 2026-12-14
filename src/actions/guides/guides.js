@@ -15,6 +15,8 @@ import { findUpstreamTransform } from
   "../../materialization/dataProvenance.js";
 import { sampleNumericRange } from "../../grammar/numeric.js";
 import { automaticLegendOptions } from "./legends/automatic.js";
+import { owningPlotRecord } from "../charts/plotRecord.js";
+import { drawsGridUnasked } from "../charts/gridDefaults.js";
 
 const OPTIONS = Object.freeze(["axes", "grid", "legend"]);
 
@@ -168,9 +170,22 @@ function missingLegendTargets(program, layers) {
       !scales.has(layer.encoding[channel].scale)));
 }
 
+// An inferred grid restores what each plot's own request draws: a plot whose
+// create action draws no grid unless asked (a strip, a rug) adds none, unless
+// its request asked for one.
+function griddedLayers(program, layers) {
+  return layers.filter(layer => {
+    const plot = owningPlotRecord(program, layer.id);
+    if (plot === undefined || drawsGridUnasked(plot.record.action)) return true;
+    const asked = plot.record.options?.guides;
+    return isPlainObject(asked) && asked.grid !== undefined && asked.grid !== false;
+  });
+}
+
 export function resolveGuideOptions(program, args = {}, layers = program.semanticSpec.layers) {
   validateOptions(args);
   const applicability = resolveGuideApplicability(program, layers);
+  const gridded = args.grid === undefined ? griddedLayers(program, layers) : layers;
   const hasAxes = applicability.axes.cartesian || applicability.axes.polar ||
     applicability.axes.parallel;
   const inferredAxes = applicability.axes.cartesian
@@ -183,7 +198,7 @@ export function resolveGuideOptions(program, args = {}, layers = program.semanti
       : selectOption(args.axes, hasAxes);
   const grid = args.grid === undefined &&
       (applicability.grid.cartesian || applicability.grid.polar)
-    ? resolveAutomaticGridOptions(program, layers)
+    ? gridded.length === 0 ? undefined : resolveAutomaticGridOptions(program, gridded)
     : selectOption(
         args.grid,
         applicability.grid.cartesian || applicability.grid.polar

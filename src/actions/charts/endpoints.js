@@ -1,4 +1,5 @@
-import { nothingStated } from "../../core/diagnostics.js";
+import { annotateError, nothingStated } from "../../core/diagnostics.js";
+import { ENDPOINT_STATISTICS } from "./plotKinds.js";
 import { withGuideLayoutValidation } from "../../materialization/guides/layout.js";
 import { assertFacadeBindingFrame } from "./frame.js";
 import { previewMarkRemovalFrame } from "../marks/remove.js";
@@ -53,7 +54,8 @@ const LABEL_OPTIONS = Object.freeze([
   "fill", "opacity", "fontSize", "fontFamily", "fontWeight", "align", "baseline",
   "rotation", "dx", "dy"
 ]);
-const SUMMARY_OPERATIONS = Object.freeze(["mean", "median", "sum", "min", "max"]);
+// One list with the dot and lollipop kinds: what a summary per category can be.
+const SUMMARY_OPERATIONS = ENDPOINT_STATISTICS.operations;
 const EDIT_OPTIONS = Object.freeze([
   "target", "data", "coordinate", "category", "value", "color", "start", "end",
   "orientation", "summary", "baseline", "missing"
@@ -106,7 +108,10 @@ export function supportsEndpointSummary(value) {
 function normalizeSummary(value, operation) {
   if (value === undefined || value === false) return false;
   if (!supportsEndpointSummary(value)) {
-    throw new Error(`${operation} summary must be false or ${SUMMARY_OPERATIONS.join(", ")}.`);
+    throw annotateError(new Error(
+      `${operation} summary must be false or ${SUMMARY_OPERATIONS.join(", ")}, not ${JSON.stringify(value)}.`
+    ), { code: "invalid-value", reason: "statistic-unsupported", optionPath: "summary",
+      candidates: [...SUMMARY_OPERATIONS, false], use: operation });
   }
   return value;
 }

@@ -1,4 +1,5 @@
 import { applyPlotAnchor } from "../encodings/position/apply.js";
+import { drawsGridUnasked } from "./gridDefaults.js";
 import { assertFacadePositionFrame } from "./frame.js";
 import { action } from "../../core/action.js";
 import { STROKE_STYLE_PROPERTIES } from "../../grammar/strokeStyle.js";
@@ -76,7 +77,7 @@ function normalizeRugGuides(value, measure, operation) {
       throw new Error(`${operation} cannot create a grid for its constant anchor.`);
     }
     grid = { ...grid, [anchorGrid]: false };
-  } else if (grid === undefined) {
+  } else if (grid === undefined && !drawsGridUnasked(operation)) {
     grid = false;
   }
   return { axes, grid, legend: false };
@@ -193,7 +194,7 @@ function normalizeStripGuides(value, actualChannels, hasLegend, operation) {
     };
   }
   let grid = guides.grid;
-  if (grid === undefined) grid = false;
+  if (grid === undefined) grid = drawsGridUnasked(operation) ? undefined : false;
   else if (grid !== false) {
     if (!isPlainObject(grid)) {
       throw new TypeError(`${operation} guides.grid must be false or a plain object.`);
