@@ -1,5 +1,5 @@
 import { canonicalJSON } from "../../core/contentDigest.js";
-import { aggregateRows } from "../../grammar/aggregate.js";
+import { aggregateRows, undefinedStatistic } from "../../grammar/aggregate.js";
 import { resolveBarCellOpacities } from "./resolve.js";
 import { readSeriesIdentity } from "../../grammar/pathSeries.js";
 import {
@@ -53,6 +53,11 @@ export function resolveHistogramInput(dataset, binEncoding, measureEncoding) {
           return aggregateRows(entries.map(entry => entry.row), measureEncoding.field, measureEncoding.aggregate) ?? 0;
         }
         return entries.length;
+      },
+      // Whether a cell that has rows has no statistic: it draws no segment.
+      undefinedFor(entries) {
+        return entries.length > 0 && measureEncoding?.aggregate !== undefined && measureEncoding.aggregate !== "count" &&
+          aggregateRows(entries.map(entry => entry.row), measureEncoding.field, measureEncoding.aggregate) === undefined;
       }
     };
   }
@@ -102,6 +107,13 @@ export function deriveHistogramCells({ dataset, layer, binScale, resolvedScales 
     const bin = findHistogramBinIndex(value, bins.boundaries), category = categoryIndices.get(keys[index]);
     if (bin !== -1 && category !== undefined) partitions[bin][category].push(entries[index]);
   });
+  // Bins whose statistic is undefined draw nothing; when that is every bin
+  // that has rows, the mark has nothing to draw and says which statistic.
+  const filled = partitions.flat().filter(cell => cell.length > 0);
+  if (input.undefinedFor !== undefined && filled.length > 0 && filled.every(cell => input.undefinedFor(cell))) {
+    throw undefinedStatistic({ subject: `Bar mark "${layer.id}" has no complete aggregate values.`,
+      statistic: measureEncoding.aggregate, field: measureEncoding.field, groups: filled.length });
+  }
   return partitions.flatMap((cells, bin) => cells.map((cell, category) => {
     const members = cell.map(entry => entry.row);
     let colorValue;

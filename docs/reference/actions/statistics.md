@@ -34,7 +34,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `members` | Optional / branch-dependent | `string \| undefined` |
 | `weight` | Optional / branch-dependent | `StatisticalWeight \| undefined` |
 | `missing` | Optional / branch-dependent | `"drop" \| "error" \| undefined` |
-| `empty` | Optional / branch-dependent | `"identity" \| "null" \| undefined` |
+| `empty` | Optional / branch-dependent | `"identity" \| "null" \| "omit" \| undefined` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
@@ -680,7 +680,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `aggregates` | Optional / branch-dependent | `readonly SummaryAggregateOptions[] \| undefined` |
 | `members` | Optional / branch-dependent | `string \| undefined` |
 | `missing` | Optional / branch-dependent | `"drop" \| "error" \| undefined` |
-| `empty` | Optional / branch-dependent | `"identity" \| "null" \| undefined` |
+| `empty` | Optional / branch-dependent | `"identity" \| "null" \| "omit" \| undefined` |
 | `weight` | Optional / branch-dependent | `false \| StatisticalWeight \| undefined` |
 
 </details>

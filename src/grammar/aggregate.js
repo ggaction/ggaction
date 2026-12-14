@@ -312,6 +312,29 @@ export function aggregateRows(rows, field, operation) {
   return aggregateOrderedRows(rows, field, aggregate);
 }
 
+// Statistics of the spread of a sample: one value does not define them.
+const SAMPLE_STATISTICS = Object.freeze(["variance", "stdev", "stderr", "ciLower", "ciUpper"]);
+/** Statistics one finite value defines, so every group that has a value has them. */
+export const SINGLE_VALUE_STATISTICS = Object.freeze(["mean", "median", "sum", "min", "max"]);
+
+/**
+ * The refusal of a statistic no group defines: a summary whose every group is
+ * undefined has nothing to draw. `subject` keeps the consumer's own sentence;
+ * the reason says what the statistic needs, in terms of the author's groups.
+ */
+export function undefinedStatistic({ statistic, field, groups, subject, sample, candidates = SINGLE_VALUE_STATISTICS }) {
+  const name = typeof statistic === "string" ? statistic : statistic?.op;
+  const title = field === undefined ? name : `${name}(${field})`;
+  const needs = (sample ?? SAMPLE_STATISTICS.includes(name))
+    ? `it needs at least two finite values${field === undefined ? "" : ` of "${field}"`} in a group, and no group has two`
+    : `no group has a ${name === "first" || name === "last" ? "finite value with an order key" : `finite value${field === undefined ? "" : ` of "${field}"`}`}`;
+  const count = Number.isInteger(groups) ? ` of the ${groups} group${groups === 1 ? "" : "s"}` : "";
+  return annotateError(new Error(
+    `${subject === undefined ? "" : `${subject} `}The statistic ${title} is undefined for every one${count}: ${needs}.`
+  ), { code: "invalid-value", reason: "statistic-undefined", statistic, ...(field === undefined ? {} : { field }),
+    candidates });
+}
+
 export function formatAggregateTitle(operation, field) {
   const aggregate = validateAggregate(operation);
   if (aggregate === "count" && field === undefined) return "count";

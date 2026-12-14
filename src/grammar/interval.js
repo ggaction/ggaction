@@ -1,7 +1,7 @@
 import { requireStringValue as nonEmptyString } from "../core/validation.js";
 import { isGroupValue } from "./transformKeys.js";
 import { cloneAndFreeze, isPlainObject } from "../core/immutable.js";
-import { aggregateScalarValues } from "./aggregate.js";
+import { aggregateScalarValues, undefinedStatistic } from "./aggregate.js";
 import { requireFiniteResult, stableDecimal } from "./numeric.js";
 import {
   createBootstrapMeanSampler,
@@ -262,6 +262,12 @@ export function deriveInterval(rows, transform) {
       [transform.as.lower]: outputValue(result.lower),
       [transform.as.upper]: outputValue(result.upper)
     });
+  }
+  // An interval about a mean needs two values: groups of one have none, and
+  // when that is every group there is no interval to hand on.
+  if (output.length === 0 && groups.size > 0) {
+    throw undefinedStatistic({ statistic: transform.extent, field: transform.field, groups: groups.size, sample: true,
+      candidates: ["iqr"] });
   }
   if (transform.missing === undefined) return cloneAndFreeze(output);
   return cloneAndFreeze({

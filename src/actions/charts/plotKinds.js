@@ -402,6 +402,55 @@ export function plotKindOfMark(type) {
   return Object.keys(PLOT_KINDS).find(kind => PLOT_KINDS[kind].mark === type);
 }
 
+// What an assembled histogram's encoder was told beside its field, in the
+// words of `createHistogram`: its bins, its weight and its stack. A revision
+// that does not restate them keeps them, as it keeps a created histogram's.
+function histogramStatement(layer) {
+  const binned = binnedPositionChannel(layer);
+  const along = layer.encoding[binned];
+  const measure = layer.encoding[binned === "x" ? "y" : "x"];
+  const bin = along.bin ?? {};
+  // The stack is drawn as the layer's layout: said back in the encoder's word.
+  const stack = { fill: "normalize", center: "center", overlay: null }[layer.layout?.mode];
+  return {
+    ...(bin.boundaries !== undefined ? { binBoundaries: bin.boundaries }
+      : bin.step !== undefined ? { binStep: bin.step }
+        : bin.maxBins !== undefined ? { maxBins: bin.maxBins } : {}),
+    ...(along.weight === undefined ? {} : { weight: along.weight }),
+    ...(stack !== undefined ? { stack }
+      : measure?.stack === undefined || measure.stack === "zero" ? {} : { stack: measure.stack })
+  };
+}
+
+/**
+ * The options a mark assembled from encoders would be created with as `kind`,
+ * beyond its roles: what its encoders were told that the roles do not carry.
+ */
+export function statedOptionsOfLayer(kind, layer, written = {}) {
+  if (kind === "histogram") return histogramStatement(layer);
+  // A bar binned along a position and measured by a statistic: the position
+  // keeps its bins, as the position of the create request states them.
+  const binned = binnedPositionChannel(layer);
+  if (kind !== "bar" || binned === undefined || spec(written[binned]) === undefined) return {};
+  return { [binned]: { ...spec(written[binned]), bin: layer.encoding[binned].bin } };
+}
+
+/**
+ * The kind a mark assembled from encoders is: its mark type's kind, read with
+ * its encodings. Bars binned along a position are a histogram (the plot
+ * `createHistogram` makes of the same mark and encoder), so they are revised
+ * and turned as one, not as bars that lack a category.
+ */
+export function plotKindOfLayer(layer) {
+  const kind = plotKindOfMark(layer?.mark?.type);
+  if (kind !== "bar") return kind;
+  const binned = binnedPositionChannel(layer);
+  if (binned === undefined) return kind;
+  // Bins that measure another field's statistic are binned bars, not counts.
+  const measure = layer.encoding[binned === "x" ? "y" : "x"];
+  return measure?.aggregate === undefined || measure.aggregate === "count" ? "histogram" : kind;
+}
+
 // The channels the two position roles sit on, for one kind and orientation.
 export function roleChannels(kind, roles) {
   const definition = PLOT_KINDS[kind];
@@ -413,7 +462,7 @@ export function roleChannels(kind, roles) {
 
 // Roles a layer assembled from encoders carries: the same reading, taken from
 // its position encodings instead of a creation request.
-export function readLayerRoles(layer, context) {
+export function readLayerRoles(layer, context, kind = plotKindOfLayer(layer)) {
   const encoding = layer.encoding ?? {};
   const entry = channel => encoding[channel]?.field === undefined ? undefined : {
     field: encoding[channel].field, fieldType: encoding[channel].fieldType,
@@ -425,12 +474,14 @@ export function readLayerRoles(layer, context) {
     return { along: { field: category, fieldType: "nominal" }, value: { aggregate: "count" } };
   }
   const options = { ...(entry("x") === undefined ? {} : { x: entry("x") }), ...(entry("y") === undefined ? {} : { y: entry("y") }) };
-  // A mark binned along a position measures the field it bins.
+  // A histogram measures the field it bins. Bars whose bins are measured by
+  // another field's statistic are laid along the binned position, as the bar
+  // plot made with `{ field, bin }` there is.
   const binned = binnedPositionChannel(layer);
-  if (binned !== undefined) {
+  if (binned !== undefined && (kind !== "bar" || encoding[binned === "x" ? "y" : "x"]?.field === undefined)) {
     return { value: { field: encoding[binned].field }, orientation: binned === "y" ? "horizontal" : "vertical" };
   }
-  const roles = readPositions(options, context);
+  const roles = readPositions(binned === undefined ? options : { ...options, valueChannel: binned === "x" ? "y" : "x" }, context);
   if (roles === undefined) return undefined;
   const series = [encoding.color?.field, encoding.group?.field]
     .find(field => typeof field === "string" && field !== roles.along?.field);

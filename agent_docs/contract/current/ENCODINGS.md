@@ -506,7 +506,7 @@ type AggregateOperation =
   "distinct" | "valid" | "missing" | "variance" | "varianceP" | "stdev" | "stdevP" | "stderr" |
   "q1" | "q3" | "ciLower" | "ciUpper"`를 지원한다. Count histogram은 count를 사용하고 raw quantitative
   point/area는 aggregate를 생략한다.
-- Binned X bar도 별도 quantitative Y의 모든 AggregateOperation을 bin/series별 계산한다. 빈 bin과 유효 통계가 없는 cell은 생략하고 실제 lower/upper 경계까지 폭을 채운다. Color는 overlay/stack/fill/group/diverging을 지원하며 기존 count histogram은 그대로 유지한다. Non-count bin은 통계 weight를 거부한다. Evidence: `test/unit/actions/charts/binned-bar-aggregate.test.js`.
+- Binned X bar도 별도 quantitative Y의 모든 AggregateOperation을 bin/series별 계산한다. 빈 bin과 유효 통계가 없는 cell은 생략하고 실제 lower/upper 경계까지 폭을 채운다. Row가 있는 모든 cell의 통계가 정의되지 않으면 아래 `statistic-undefined` 규칙으로 거부한다. Color는 overlay/stack/fill/group/diverging을 지원하며 기존 count histogram은 그대로 유지한다. Non-count bin은 통계 weight를 거부한다. Evidence: `test/unit/actions/charts/binned-bar-aggregate.test.js`.
 - `count`는 group row 수, `valid`/`missing`은 null·undefined·NaN 여부, `distinct`는 valid value의
   SameValueZero distinct count를 반환한다. 이 네 연산은 nominal input도 허용하되 output scale은 linear다.
 - 나머지 연산은 finite quantitative sample만 사용한다. Sample variance/stdev/stderr와 CI는 `n < 2`,
@@ -514,6 +514,29 @@ type AggregateOperation =
   interpolation이다. 문자열 CI endpoint는 호환 기본인 95% normal approximation
   `mean ± 1.96 * stderr`다. Sum, mean, quantile과 moments는 scaled finite
   arithmetic을 사용하며 최종 statistic 자체가 finite number로 표현될 수 없으면 action을 원자적으로 거부한다.
+- **정의되지 않은 통계의 단일 규칙**: 통계가 정의되지 않은 final group에는 item이 없다. 그 group은 mark를
+  그리지 않고 automatic position domain, axis, legend 어디에도 나타나지 않는다. 이 규칙은 plot 종류와 경로에
+  상관없이 같다(encoder aggregate를 쓰는 bar/line/rect/interval, plot이 소유한 summary를 읽는
+  area/radar/heatmap/summary로 그린 point, 그리고 `create*`, `editPlot`, `switchMark`, `filterMarks`). Aggregated
+  bar/line의 categorical channel(color, stroke, strokeDash, shape, xOffset/yOffset) domain도 그려지는 final
+  group의 row에서만 읽으므로, 모든 group의 통계가 정의되지 않은 series는 legend entry와 offset slot이 없다.
+  예외는 둘이다. `missing: "break"`를 말한 area는 그 group을 값 없는 표본으로 유지해 축에 남기고 거기서 끊는다.
+  명시 domain(저자가 준 scale domain, 생성 시 고정되는 radar의 spoke 순서)은 그대로 유지한다.
+  근거: 누락값은 final item grain에서 한 번 해소한다는 문법 규칙과, automatic domain은 그려지는 item에서
+  나온다는 기존 bar/line/rect 계약을 그대로 따른다. 빈 자리를 축에 남기는 대안은 한 점짜리 구간이 보이지 않는
+  line/area에서 아무것도 그리지 않는 차트를 만들 수 있어 택하지 않았다.
+- 모든 final group의 통계가 정의되지 않으면 그릴 것이 없으므로 요청을 원자적으로 거부한다:
+  `code: "invalid-value"`, `reason: "statistic-undefined"`, `statistic`(요청이 말한 통계), `field`,
+  `candidates`(값 하나로 정의되는 `"mean" | "median" | "sum" | "min" | "max"`; 평균 구간은 `["iqr"]`),
+  그리고 실제로 그려지는 다음 호출을 가리키는 `use`. 메시지는 `The statistic <op>(<field>) is undefined for every
+  one of the <n> groups: it needs at least two finite values of "<field>" in a group, and no group has two.`처럼
+  저자의 group으로 말하고 내부 summary의 row 번호를 말하지 않는다. `use`는 요청마다 실제로 시도해 정한다:
+  통계를 말한 요청은 같은 호출(`createBarPlot({ y: { aggregate: "mean" } })`, `editPlot({ aggregate: "mean" })`,
+  `encodeY({ aggregate: "mean" })`), 통계를 말하지 않은 요청(`filterMarks` 등)은 먼저 부를
+  `editPlot({ target, aggregate: "mean" })`(row마다 mark를 그리는 scatter는
+  `switchMark({ target, to: "point", aggregate: "mean" })`), 평균 구간은
+  `{ center: "median", extent: "iqr" }`를 말한 같은 호출이다. Evidence:
+  `test/unit/actions/charts/undefined-statistic.test.js`.
 - `{ op: "quantile", probability }`는 finite quantitative sample을 정렬해 linear interpolation한다.
   Probability는 필수 `[0, 1]` 값이며 `0`/`1`은 min/max다.
 - `{ op: "first" | "last", orderBy, order? }`는 valid comparable order key를 가진 row를 stable
@@ -1185,7 +1208,19 @@ encodeX2(options: RulePositionAssignment | AreaSecondaryXAssignment): ChartProgr
   `encodeHistogram requires field …` (`code: "invalid-option"`, `optionPath: "field"`)로 거부한다.
 - `orientation`: `"vertical" | "horizontal"`, 기본값 `"vertical"`. Vertical은 x를 bin하고 y로 count하며,
   horizontal은 y를 bin하고 x로 count한다. 다른 값은 `invalid-option`(`optionPath: "orientation"`,
-  `candidates`)으로 거부한다. 이미 histogram을 그리는 target에서 생략하면 그 방향을 유지한다.
+  `candidates`)으로 거부한다. 이미 histogram을 그리는 target에서 생략하면 그 방향을 유지한다. 이미 그려진
+  histogram에 다른 방향을 말하면 그 histogram을 전치한다: `createHistogram` plot의
+  `editPlot({ orientation })`과 같은 전치(같은 plot revision 경로)이며 bin과 count는 같고 scale과 guide는 반대
+  축으로 옮겨지며 field, bin mode, `weight`, `stack`, color와 그 scale은 유지된다. `field`를 함께 말해도 생략해도
+  같고, 같은 호출의 다른 option(bin mode, `stack`, `weight`, 다른 `field`)은 전치된 histogram에 이어서 적용된다.
+  Bar mark와 encoder로 조립한 histogram도 `editPlot({ target, orientation })`으로 같은 결과를 얻는다(조립한
+  binned count bar를 histogram plot으로 읽고 encoder가 받은 bin mode/weight/stack을 그대로 다시 말한다).
+  측정 field에 준 scale(`xScale`의 domain 등)은 field와 함께 반대 축으로 간다. Bin을 다른 field의 통계로 재는
+  조립 bar(`encodeX({ field, bin })` + `encodeY({ field, aggregate })`)도 `editPlot({ target, orientation })`으로
+  `createBarPlot({ x: { field, bin }, y })`의 전치와 같게 돌아간다(binned 위치를 category처럼 읽고 bin을 유지). `editPlot`이 없는 Basic
+  entry에서는 `incompatible-resource`, `reason: "orientation-turn"`, `optionPath: "orientation"`으로 거부하고
+  메시지가 full entry의 `editPlot({ target, orientation })`을 가리킨다. Evidence:
+  `test/unit/actions/encodings/histogram-turn.test.js`.
 - 다시 말한 histogram은 요청이 말한 것만 바꾼다: 생략한 방향, bin mode(`maxBins`/`binStep`/`binBoundaries`),
   `weight`, `stack`은 그대로 유지한다. 한 bin option을 말하면 다른 두 bin option은 사라진다. 두 개 이상을 함께
   말하면 `encodeHistogram accepts only one of maxBins, binStep, or binBoundaries.`
@@ -1242,6 +1277,11 @@ encodeX2(options: RulePositionAssignment | AreaSecondaryXAssignment): ChartProgr
 - Restatement
   - ✅ Covered: omitted field/bins/weight/stack kept, exclusive bin modes, plot record agreement through a later
     `editPlot`. Evidence: `test/unit/actions/encodings/restated-encoders.test.js`.
+  - ✅ Covered: 다른 `orientation`의 재진술(field 포함/생략)이 `createHistogram` + `editPlot({ orientation })`과
+    같은 bar, 같은 resolved scale을 만드는 것, 되돌리기의 동일성(`maxBins`/`binStep`/`binBoundaries`),
+    stack(`"zero"`/`"normalize"`/`null`)·color·weight·guide 유지, 측정 field scale의 축 이동, 전치와 다른
+    option의 동시 진술, 조립 histogram의 `editPlot({ target, orientation })`, Basic entry의 typed refusal.
+    Evidence: `test/unit/actions/encodings/histogram-turn.test.js`.
 - Evidence: `test/unit/actions/encodings/encode-histogram.test.js`와 histogram chart tests.
 
 ## `encodeDensity`
@@ -1323,7 +1363,11 @@ encodeX2(options: RulePositionAssignment | AreaSecondaryXAssignment): ChartProgr
 - 최소 한 density option이 필요하다. `source`와 `field`는 input provenance를 replace하고 `groupBy`는 field 또는
   grouping removal을 뜻하는 `false`를 받는다. 생략한 option과 output fields, densityChannel, coordinate,
   coordinate와 position scale IDs는 기존 provenance와 encoding에서 유지한다. `densityChannel`은 x/y role을
-  교체하고 `valueScale`은 현재 value-axis scale definition을 patch한다. `placement`는
+  교체하고 `valueScale`은 현재 value-axis scale definition을 patch한다. Baseline density에서
+  `densityChannel`을 바꾸면 곡선을 전치한다: value scale definition은 value와 함께 반대 축으로 가고 density
+  scale(zero를 포함하는 linear)이 그 자리에 온다. 결과는 처음부터 그 `densityChannel`로 만든 density와 같고
+  `createDensityPlot`의 `editPlot({ orientation })`과 같은 곡선·scale이다. `encodeDensity`를 다른
+  `densityChannel`로 다시 말해도 같다. `placement`는
   category width/split/scale를 revise하거나 `{ type: "baseline" }`으로 baseline mode를 복원한다.
 - `weight` object는 replace, `false`는 remove이며 omission은 현재 weighted/unweighted state를 보존한다.
 - `${target}DensityDataRevision${n}` ID로 wrapped `createDensityData`를 호출하고 layer data를 explicit
@@ -1353,6 +1397,9 @@ encodeX2(options: RulePositionAssignment | AreaSecondaryXAssignment): ChartProgr
 - `densityChannel`, `valueScale`
   - ✅ Covered: category orientation handoff, stable x/y scale IDs, quantitative definition patch, incompatible
     scale-ID rejection, axes/grid normalization.
+  - ✅ Covered: baseline density의 전치(`editDensity`, field를 말하거나 생략한 `encodeDensity`), 처음부터 그
+    방향으로 만든 density 및 `createDensityPlot` + `editPlot({ orientation })`과의 동일성, 되돌리기, 저자가 준
+    value scale의 축 이동. Evidence: `test/unit/actions/encodings/density-turn.test.js`.
 - `source`, `field`, `groupBy`
   - ✅ Covered: source/field replacement, output field and position identity retention, group add/change/removal,
     category-field reconciliation, grouping-color reassignment/removal, legend cleanup and invalid provenance.

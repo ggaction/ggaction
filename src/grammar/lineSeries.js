@@ -8,6 +8,7 @@ import {
 } from "./scales/index.js";
 import {
   aggregateRows,
+  undefinedStatistic,
   isAggregate,
   validateAggregateFieldType,
   validateAggregateFieldValues
@@ -297,7 +298,8 @@ function deriveCartesianLineSeries(rows, layer, options = {}) {
   const series = [...seriesGroups.values()].map(item =>
     seriesWithSources(item.key, item.values.sort(compareX), options.lineage, options.vertexLineage));
   if (series.length === 0) {
-    throw new Error(`Line series on mark "${layer.id}" requires at least two aggregate points.`);
+    throw undefinedStatistic({ subject: `Line series on mark "${layer.id}" requires at least two aggregate points.`,
+      statistic: y.aggregate, field: y.field, groups: aggregateGroups.size });
   }
   return freezeCartesianSeries(series, categoryOrder);
 }

@@ -9,6 +9,7 @@ import { POSITION_ENCODING_CHANNELS } from "../../core/vocabulary.js";
 import { collectResourceReferences } from "../../core/resourceReferences.js";
 import { findDataset } from "../../selectors/datasets.js";
 import { inferFieldTypeOfValues } from "../../grammar/scales/fields.js";
+import { formatAggregateTitle } from "../../grammar/aggregate.js";
 import { binnedPositionChannel } from "../../grammar/binnedPosition.js";
 import { findLayer, selectImplicitLayer } from "../../selectors/layers.js";
 import { ownedClosure, ownership } from "../../selectors/markOwners.js";
@@ -21,10 +22,10 @@ import { detachOwnerIntent, reattachOwnerIntent } from "../marks/ownerIntent.js"
 import { retainStatisticalDependents, restoreStatisticalDependents } from "../marks/dependentReferences.js";
 import { retainOverlays, restoreOverlays } from "../overlays/carry.js";
 import { retainRegression, restoreRegression } from "../regression/carry.js";
-import { liftMeasure, retainFacadeAxisPresence } from "./shared.js";
+import { OWN_SUMMARY, liftMeasure, retainFacadeAxisPresence } from "./shared.js";
 import { mergeOptions, plotRecord, plotSource, withPlotRecord } from "./plotRecord.js";
 import {
-  PLOT_KINDS, isDiscrete, plotKindNames, plotKindOfAction, plotKindOfMark, readLayerRoles, resolvePlotKind,
+  PLOT_KINDS, isDiscrete, plotKindNames, plotKindOfAction, plotKindOfLayer, plotKindOfMark, readLayerRoles, resolvePlotKind, statedOptionsOfLayer,
   roleChannels, roleOption, splitOptions, SERIES_OPTIONS, drawsSeries, seriesField, shownGuides, spellRoles,
   sharedRoles, isStatistic, kindStatistics, drawsStatistic,
   SHARED_WORDS
@@ -148,7 +149,7 @@ function currentPlot(program, owner, operation) {
     return { record, kind, source, context, roles, action: record.action, options,
       requestId: record.options.id ?? owner.id };
   }
-  const kind = plotKindOfMark(owner.mark?.type);
+  const kind = plotKindOfLayer(owner);
   const context = fieldContext(program, owner, owner.data);
   const roles = kind === undefined ? undefined : readLayerRoles(owner, context);
   if (roles === undefined) {
@@ -156,9 +157,13 @@ function currentPlot(program, owner, operation) {
       "directly. Revise them with the encoders that bound them (encodeX, encodeY)."),
     { code: "incompatible-resource", reason: "not-a-plot-request", use: "encodeX", target: owner.id });
   }
-  assertRoles(kind, roles, owner, operation, kind);
+  // A bar binned along one position stands on its bins as on categories.
+  assertRoles(kind, binnedPositionChannel(owner) === undefined || roles.along === undefined || isDiscrete(roles.along)
+    ? roles : { ...roles, along: { ...roles.along, fieldType: "ordinal" } }, owner, operation, kind);
   return { record, kind, source: owner.data, context, roles, action: PLOT_KINDS[kind].action,
-    options: { id: owner.id, data: owner.data, ...PLOT_KINDS[kind].write(roles) }, requestId: owner.id };
+    options: { id: owner.id, data: owner.data, ...PLOT_KINDS[kind].write(roles),
+      ...statedOptionsOfLayer(kind, owner, PLOT_KINDS[kind].write(roles)) },
+    requestId: owner.id };
 }
 
 function withoutUndefined(options) {
@@ -183,6 +188,11 @@ function dataFields(program, source) {
   return first === null || typeof first !== "object" ? [] : Object.keys(first);
 }
 
+// A statistic as a sentence names it, a parameter object by its operation.
+function statisticTitle(aggregate, field) {
+  try { return formatAggregateTitle(aggregate, field); } catch { return `${aggregate?.op ?? aggregate}(${field})`; }
+}
+
 function assertRoles(kind, roles, owner, operation, to, program, source, context) {
   const needs = PLOT_KINDS[kind].needs;
   const missing = needs.along !== undefined && (roles.along === undefined ||
@@ -196,7 +206,7 @@ function assertRoles(kind, roles, owner, operation, to, program, source, context
       !["sum", "count", undefined].includes(roles.value.aggregate)) {
       throw annotateError(new Error(
         `${operation} cannot draw "${owner.id}" as ${/^[aeiou]/.test(to) ? "an" : "a"} ${to}: its sectors add up to a ` +
-        `whole, and ${roles.value.aggregate}(${roles.value.field}) does not add up. Say which total to show in the ` +
+        `whole, and ${statisticTitle(roles.value.aggregate, roles.value.field)} does not add up. Say which total to show in the ` +
         `same call: ${operation}({ ${operation === "switchMark" ? `to: "${to}", ` : ""}aggregate: "sum" }).`
       ), { code: "invalid-option", reason: "not-a-total", optionPath: "aggregate", target: owner.id, candidates: ["sum", "count"] });
     }
@@ -332,6 +342,21 @@ function turnedChannel(from, to, made, asked) {
   return channel => x === undefined || y === undefined || x === y ? channel : channel === "x" ? x : y;
 }
 
+// A kind that measures one field names its scales by axis (`xScale`,
+// `yScale`). Turned, each scale stays with what it scaled: the one the plot
+// was made with for the measured field goes to the other axis with the field,
+// and the count's takes its place. A scale the request states is the scale of
+// the plot as it will be.
+function turnedAxisScales(kind, current, literal, options) {
+  if (PLOT_KINDS[kind]?.axes !== "field" || PLOT_KINDS[kind].turn === undefined) return options;
+  const orientationOf = stated => PLOT_KINDS[kind].read(stated, current.context)?.orientation ?? "vertical";
+  if (orientationOf(options) === (current.roles?.orientation ?? orientationOf(current.options))) return options;
+  const { xScale: _x, yScale: _y, ...rest } = options;
+  const moved = { xScale: Object.hasOwn(literal, "xScale") ? options.xScale : current.options.yScale,
+    yScale: Object.hasOwn(literal, "yScale") ? options.yScale : current.options.xScale };
+  return { ...rest, ...Object.fromEntries(Object.entries(moved).filter(([, scale]) => scale !== undefined)) };
+}
+
 const ORIENTATIONS = Object.freeze(["vertical", "horizontal"]);
 
 // "horizontal" and "vertical" mean the same for every kind that lays a value
@@ -452,7 +477,7 @@ function summarySource(program, owner, kind, roles, source) {
     typeof field === "string" && all.indexOf(field) === index);
   return {
     program: program.createSummaryData({ id, source, groupBy,
-      aggregates: [{ op: roles.value.aggregate, field: roles.value.field, as: roles.value.field }] }),
+      aggregates: [{ op: roles.value.aggregate, field: roles.value.field, as: roles.value.field }], ...OWN_SUMMARY }),
     data: id, summaryId: id
   };
 }
@@ -866,7 +891,8 @@ export function revisePlot(program, owner, changes, operation, { whole = false }
     ? merge(orientedOptions(kind, current.roles, merge(current.options, worded), orientation, owner, operation), literal)
     : merge(current.options, { ...literal, ...worded, ...(orientation === undefined ? {} : { orientation }) });
   // Positions a turn moved are stated whole: each replaces the option it lands on.
-  const options = (restated[WHOLE_OPTIONS] ?? []).reduce((next, key) => replaceOptions(next, { [key]: restated[key] }), merged);
+  const options = turnedAxisScales(kind, current, literal,
+    (restated[WHOLE_OPTIONS] ?? []).reduce((next, key) => replaceOptions(next, { [key]: restated[key] }), merged));
   const roles = kind === undefined ? undefined
     : { ...mergeRoles(current.roles, PLOT_KINDS[kind].read(options, current.context)),
       ...(turns ? { orientation } : {}) };

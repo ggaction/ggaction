@@ -18,6 +18,7 @@ import {
 } from "../../core/validation.js";
 import { findDataset } from "../../selectors/datasets.js";
 import {
+  OWN_SUMMARY,
   applyFacadeGuides,
   liftMeasure,
   normalizeAppearance,
@@ -173,7 +174,8 @@ function prepareData(program, { id, data, category, measures, summary, operation
         op: summary,
         field: item.field,
         as: outputs[index].field
-      }))
+      })),
+      ...OWN_SUMMARY
     }),
     data: derived,
     ownedData: prepared.ownedData,

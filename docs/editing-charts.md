@@ -175,6 +175,16 @@ plot that draws one mark per row, such as a scatter plot or a histogram, has
 no statistic to change and says so (`no-such-role`), whatever else the call
 changes.
 
+A statistic can be undefined for some groups: a standard deviation or a
+confidence bound needs two values, so `editPlot({ aggregate: "ciLower" })` on a
+chart where one category has a single row has nothing to draw for that
+category. Every kind answers the same way: the category is left out of the
+marks, the axis and the legend, and the rest of the chart is drawn. (An area
+created with `missing: "break"` keeps the category and breaks there.) If no
+category defines the statistic, the call is rejected with reason
+`statistic-undefined` and names a call that draws, such as
+`editPlot({ aggregate: "mean" })`.
+
 An order set with `orderCategories` without `by` follows what the plot draws:
 after `editPlot({ aggregate: "mean" })` the categories are ordered by their
 means. An order that names its statistic, as in the example below, keeps it.
@@ -289,7 +299,12 @@ A kind whose parts add up to a whole (`pie`, `rose`, `radialBar`) draws sums
 and counts only; switching from a mean asks for `aggregate: "sum"` in the same
 call. A histogram turns like a bar plot: `editPlot({ orientation: "horizontal" })`
 bins along y and counts along x, and a density plot turns its curve onto its
-side (`densityChannel: "x"`). `orientation` means the same when the plot is
+side (`densityChannel: "x"`). A histogram or density assembled from a mark and
+its encoder turns the same way, by `editPlot({ target, orientation })` or by
+saying the encoder again with the other side
+(`encodeHistogram({ orientation: "horizontal" })`,
+`editDensity({ densityChannel: "x" })`); the bins, the counts and the curve are
+the same, and the scales and guides move with their axes. `orientation` means the same when the plot is
 created, edited or switched to: `switchMark({ to: "density", orientation:
 "horizontal" })` draws what `createDensityPlot({ field, densityChannel: "x" })`
 draws. An ECDF, pie, and heatmap have one orientation. A grid redrawn by a turn

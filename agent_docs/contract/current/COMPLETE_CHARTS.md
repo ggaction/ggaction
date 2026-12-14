@@ -379,7 +379,15 @@ color field가 grain에 없으면 각 action의 기존 오류가 난다. `groupB
   `createRadialBarPlot`은 `aggregate`. 한 곳(`charts/shared.js`의 `liftMeasure`)이 옮기고, 생성 action에서는
   [Role words](#role-words)의 reader가 부른다. mark가 row마다 하나인 `createAreaPlot`·`createHeatmap`·`createRadarPlot`은
   summary가 붙은 value를 받으면 먼저 `<id>SummaryData`(`createSummaryData`, 위치·series field로 묶음, 측정 field 이름 유지)를
-  만들고 그 위에 그린다. Basic program은 summary dataset이 없어 `no-such-role`로 거부한다. summary가 없는 종류
+  만들고 그 위에 그린다. 이 summary는 통계가 정의되지 않은 group의 row를 만들지 않으므로(`empty: "omit"`) 그 group은
+  mark, automatic 축 domain, legend에 없다(ENCODINGS.md의 "정의되지 않은 통계의 단일 규칙"; bar/line의 encoder
+  aggregate와 같은 결과다). `createAreaPlot({ missing: "break" })`만 row를 유지해 축에 남기고 거기서 끊는다. 어느
+  group도 통계를 정의하지 않으면 생성·`editPlot`·`switchMark`·`filterMarks` 모두 `reason: "statistic-undefined"`와
+  실제로 그려지는 `use`로 거부하며 내부 summary의 row 번호를 말하지 않는다. 한 series만 어떤 category의 통계가 없어
+  radar가 spoke를 잃게 되면 같은 reason으로 그 group들(`g "b", s "p"`)을 말한다. Radar는 생성 때 정한 spoke
+  순서를 명시 domain으로 유지하므로 이후 `filterMarks`가 한 group의 통계를 없애도 spoke는 남는다(그 group의 row를
+  filter로 모두 없앤 때와 같다). Evidence: `test/unit/actions/charts/undefined-statistic.test.js`.
+  Basic program은 summary dataset이 없어 `no-such-role`로 거부한다. summary가 없는 종류
   (scatter, strip, box 등)는 position의 `aggregate`를 `reason: "no-such-role"`, `optionPath: "<channel>.aggregate"`로 거부한다.
 - 같은 요청에서 두 철자가 다른 값을 말하면 `code: "invalid-option"`, `reason: "statistic-stated-twice"`,
   `optionPath: "<role>.aggregate"`, `use`(그 action)로 거부한다(`editPlot`과 같은 reason).

@@ -1,7 +1,7 @@
 import { readSeriesIdentity } from "../pathSeries.js";
 import { cloneAndFreeze } from "../../core/immutable.js";
 import { readNominalField, readTemporalField } from "../scales/index.js";
-import { aggregateRows, validateAggregateFieldType, validateAggregateFieldValues } from "../aggregate.js";
+import { aggregateRows, undefinedStatistic, validateAggregateFieldType, validateAggregateFieldValues } from "../aggregate.js";
 import { BAR_GRAINS, resolveBarChannels, resolveBarGrain, resolveBarColorLayout } from "./policy.js";
 import { layoutSeriesPartition } from "../seriesLayout.js";
 
@@ -91,7 +91,10 @@ export function deriveBarAggregates(rows, layer) {
   });
 
   if (values.length === 0) {
-    throw new Error(`Bar mark "${layer.id}" has no complete aggregate values.`);
+    const colorOnly = colorAggregate !== undefined &&
+      [...groups.values()].some(group => aggregateRows(group.rows, measure.field, measure.aggregate) !== undefined);
+    throw undefinedStatistic({ subject: `Bar mark "${layer.id}" has no complete aggregate values.`, groups: groups.size,
+      ...(colorOnly ? { statistic: colorAggregate, field: color.field } : { statistic: measure.aggregate, field: measure.field }) });
   }
 
   return cloneAndFreeze({

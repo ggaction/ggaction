@@ -28,6 +28,29 @@ function lineDerivationOptions(program, consumer, dataset) {
   return { xBinBoundaries: bins.boundaries, scales: program.semanticSpec.scales };
 }
 
+// The rows a categorical channel of an aggregated bar or line reads: those of
+// the final groups the mark draws. A group whose statistic is undefined is
+// drawn nowhere, so a series that is undefined throughout has no legend entry
+// and no offset slot, exactly as its position has no place on the axis.
+// Returns the dataset itself when every group is drawn.
+export function drawnGroupDataset(program, consumer, dataset) {
+  const { layer } = consumer;
+  const encoding = layer.encoding ?? {};
+  let indices;
+  if (layer.mark?.type === "bar" && resolveBarGrain(layer) === BAR_GRAINS.aggregate) {
+    indices = deriveBarAggregates(dataset.values, layer).values.flatMap(value => value.sourceIndices);
+  } else if (layer.mark?.type === "line" && layer.conditionals === undefined && encoding.parallel === undefined &&
+    encoding.x !== undefined && encoding.y !== undefined &&
+    (isAggregate(encoding.y.aggregate) || isAggregate(encoding.x.aggregate))) {
+    indices = deriveLineSeries(dataset.values, layer, { ...lineDerivationOptions(program, consumer, dataset), lineage: true })
+      .series.flatMap(series => series.sourceIndices);
+  } else return dataset;
+  if (indices.length >= dataset.values.length) return dataset;
+  const drawn = [...new Set(indices)].sort((left, right) => left - right);
+  return { ...dataset, values: drawn.map(index => dataset.values[index]),
+    ...(dataset.rowKeys === undefined ? {} : { rowKeys: drawn.map(index => dataset.rowKeys[index]) }) };
+}
+
 export function resolveMarkFamilyConsumerValues(program, consumer, dataset) {
   if (consumer.layer.mark?.type === "arc" && consumer.channel === "radius") {
     let derive;

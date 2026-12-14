@@ -1,10 +1,11 @@
-import { annotateError, unavailableField } from "../../core/diagnostics.js";
+import { annotateError, getErrorDetails, unavailableField } from "../../core/diagnostics.js";
 import { resolveOptionalUserId, validateUserId } from "../../core/identifiers.js";
 import { isPlainObject } from "../../core/immutable.js";
 import { validateNonEmptyString, validateOptionObject } from "../../core/validation.js";
 import { findDataset, requireMaterializedDataset } from "../../selectors/datasets.js";
 import { isNominalValue } from "../../grammar/scales/fields.js";
-import { SCALAR_AGGREGATE_OPERATIONS } from "../../grammar/aggregate.js";
+import { SCALAR_AGGREGATE_OPERATIONS, SINGLE_VALUE_STATISTICS, undefinedStatistic } from "../../grammar/aggregate.js";
+import { deriveSummaryRows } from "../../grammar/summary.js";
 import { hasLayer } from "../../selectors/layers.js";
 import { defaultIdHolder } from "../../selectors/markOwners.js";
 import { fulfillFacadeGuides } from "../guides/facade.js";
@@ -232,8 +233,9 @@ export function liftMeasure(args, operation, key, roles = ["value"]) {
     if (value === null || typeof value !== "object" || Array.isArray(value)) continue;
     const { aggregate, ...rest } = value;
     if (aggregate !== undefined && lifted[key] !== undefined && lifted[key] !== false && lifted[key] !== aggregate) {
+      const said = value => typeof value === "string" ? `"${value}"` : JSON.stringify(value);
       throw annotateError(new Error(
-        `${operation} states the summary twice: ${role}.aggregate "${aggregate}" and ${key} "${lifted[key]}".`
+        `${operation} states the summary twice: ${role}.aggregate ${said(aggregate)} and ${key} ${said(lifted[key])}.`
       ), { code: "invalid-option", reason: "statistic-stated-twice", optionPath: `${role}.aggregate`, use: operation });
     }
     const keys = Object.keys(rest);
@@ -244,13 +246,24 @@ export function liftMeasure(args, operation, key, roles = ["value"]) {
   return lifted;
 }
 
+// What a plot's own summary does with a group its statistic is undefined for
+// (a deviation or a confidence bound of one value, any statistic of no finite
+// value): the group has no row, so no mark, scale or guide sees it. This is
+// the answer an aggregated bar or line gives for its final groups; a summary
+// with groups and none defined is refused as `statistic-undefined`.
+export const OWN_SUMMARY = Object.freeze({ empty: "omit" });
+
 // A measure stated with its summary, on a kind whose marks each draw one row,
 // is drawn from the rows summarized first: one row per group of the fields
 // that place and separate the marks, the measure under its own name. The
 // summary is the plot's own dataset, `<id>SummaryData`, so removing the plot
 // removes it. Returns the program with that dataset and its id, or
 // `undefined` when the measure states no summary.
-export function summarizeMeasure(program, { id, data, measure, groupBy, operation, typed = false }) {
+// `breaks`: the marks are one path that breaks at a missing value (an area
+// with `missing: "break"`), so a group the statistic is undefined for keeps
+// its row and the path breaks there. Otherwise that group has no row
+// (`OWN_SUMMARY`), like the final group of an aggregated bar or line.
+export function summarizeMeasure(program, { id, data, measure, groupBy, operation, typed = false, breaks = false }) {
   if (!isPlainObject(measure) || measure.aggregate === undefined) return undefined;
   const { aggregate, ...rest } = measure;
   if (typeof rest.field !== "string" || rest.field.length === 0) {
@@ -273,14 +286,43 @@ export function summarizeMeasure(program, { id, data, measure, groupBy, operatio
   }
   const summaryId = `${id}SummaryData`;
   const keys = [...new Set(groupBy.filter(field => typeof field === "string" && field.length > 0 && field !== rest.field))];
+  const summarized = program.createSummaryData({ id: summaryId, source: data, ...(keys.length === 0 ? {} : { groupBy: keys }),
+    aggregates: [{ op: aggregate, ...(aggregate === "count" ? {} : { field: rest.field }), as: rest.field }],
+    ...(breaks ? {} : OWN_SUMMARY) });
+  // A path that breaks at every group draws nothing either.
+  const groups = findDataset(summarized, summaryId).values;
+  if (breaks && groups.length > 0 && groups.every(row => row[rest.field] === undefined || row[rest.field] === null)) {
+    throw undefinedStatistic({ statistic: aggregate, field: rest.field, groups: groups.length });
+  }
   return {
-    program: program.createSummaryData({ id: summaryId, source: data, ...(keys.length === 0 ? {} : { groupBy: keys }),
-      aggregates: [{ op: aggregate, ...(aggregate === "count" ? {} : { field: rest.field }), as: rest.field }] }),
+    program: summarized,
     data: summaryId,
     // A summary of rows is a quantity; a channel that types its field says so.
     measure: typed && rest.fieldType === undefined ? { ...rest, fieldType: "quantitative" }
       : Object.keys(rest).length === 1 ? rest.field : rest
   };
+}
+
+// A plot whose marks need every group (a radar's series each have every
+// category) cannot draw around a group its own summary left out. Its refusal
+// then says so in terms of the statistic: which one, and for which groups.
+export function undefinedGroupsOfSummary(program, summaryId, error) {
+  if (getErrorDetails(error)?.reason !== "series-incomplete") return undefined;
+  const summary = findDataset(program, summaryId);
+  const transform = summary?.transform?.[0];
+  if (transform?.type !== "summary" || transform.empty !== "omit") return undefined;
+  const { empty: _empty, ...kept } = transform;
+  const all = deriveSummaryRows(findDataset(program, summary.source).values, kept);
+  const aggregate = transform.aggregates.find(item => all.some(row => row[item.as] === undefined || row[item.as] === null));
+  if (aggregate === undefined) return undefined;
+  const left = all.filter(row => row[aggregate.as] === undefined || row[aggregate.as] === null);
+  const named = left.slice(0, 3).map(row => transform.groupBy.map(field => `${field} "${row[field]}"`).join(", ")).join("; ");
+  const statistic = typeof aggregate.op === "string" ? aggregate.op : aggregate.op.op;
+  return annotateError(new error.constructor(
+    `${error.message} The statistic ${statistic}(${aggregate.field}) is undefined for ${left.length} of the ${all.length} groups ` +
+    `(${named}${left.length > 3 ? "; ..." : ""}), which leaves a series without that category.`, { cause: error }
+  ), { code: "invalid-value", reason: "statistic-undefined", statistic: aggregate.op, field: aggregate.field,
+    candidates: SINGLE_VALUE_STATISTICS });
 }
 
 export function normalizeCategoryAggregate(args, operation) {
