@@ -93,12 +93,12 @@ export function validateCanvasState({ width, height, background, margin, plotBor
   }
 
   if (margin.left + margin.right >= width) {
-    throw annotateError(new RangeError(`Canvas horizontal margins must be smaller than width: ${margin.left} + ${margin.right} ` +
+    throw annotateError(new RangeError(`Canvas horizontal margins must be smaller than width. ${margin.left} + ${margin.right} ` +
       `leave no plot in ${width}.`), { code: "invalid-value", reason: "bad-value", optionPath: "margin" });
   }
 
   if (margin.top + margin.bottom >= height) {
-    throw annotateError(new RangeError(`Canvas vertical margins must be smaller than height: ${margin.top} + ${margin.bottom} ` +
+    throw annotateError(new RangeError(`Canvas vertical margins must be smaller than height. ${margin.top} + ${margin.bottom} ` +
       `leave no plot in ${height}.`), { code: "invalid-value", reason: "bad-value", optionPath: "margin" });
   }
   if (plotBorder !== false && plotBorder.lineWidth >= Math.min(

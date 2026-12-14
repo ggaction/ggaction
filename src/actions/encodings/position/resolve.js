@@ -264,9 +264,9 @@ export function statePositionRequest(layer, channel, args, dataset) {
   const previous = layer.encoding?.[channel];
   let stated = args;
   // A count measures rows, not a field: it keeps none, and a histogram's
-  // count follows its binned position. An arc's angle counts the rows of the
+  // count follows its binned position. An arc's angle (theta) counts the rows of the
   // category its field names, so there the count keeps the field.
-  const counts = args.aggregate === "count" && layer.mark.type !== "arc" || binnedBarMeasure(layer, channel) !== undefined;
+  const counts = args.aggregate === "count" && !(layer.mark.type === "arc" && channel === "theta") || binnedBarMeasure(layer, channel) !== undefined;
   if (!Object.hasOwn(args, "field") && !Object.hasOwn(args, "datum") && previous !== undefined && !counts) {
     if (previous.field !== undefined) stated = { ...args, field: previous.field };
     else if (Object.hasOwn(previous, "datum")) stated = { ...args, datum: previous.datum };

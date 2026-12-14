@@ -37,8 +37,9 @@ p.createStatisticalReference({source:'points',axis:'y',statistic:{op:'mean'},fil
 p.createStatisticalReference({source:'points',axis:'y',statistics:[{op:'min'},{op:'max'}],strokeDash:'solid'});
 // @ts-expect-error reference populations own missing-value validation, not the Rect row policy
 p.createStatisticalReference({source:'points',axis:'y',statistics:[{op:'min'},{op:'max'}],missing:'skip'});
-// @ts-expect-error source is required
+// source and axis default to the current mark and the axis it measures along
 p.createStatisticalReference({axis:'y'});
+p.createStatisticalReference({});
 // @ts-expect-error full API only
 basicChart().createStatisticalReference({source:'points',axis:'y'});
 `);

@@ -24,7 +24,7 @@ export function resolveLegendTarget(program, requested, operation) {
   }
   if (targets.length === 0) {
     throw annotateError(new Error(`${operation} requires an existing legend: this chart has none.`),
-      { code: "missing-resource", reason: "missing-resource", resource: "legend" });
+      { code: "missing-resource", reason: "missing-resource" });
   }
   if (targets.length !== 1) {
     throw annotateError(new Error(`${operation} requires target when the legend is ambiguous.`),

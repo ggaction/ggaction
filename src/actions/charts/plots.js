@@ -30,7 +30,7 @@ import {
   sharedRoles, isStatistic, kindStatistics, drawsStatistic,
   SHARED_WORDS
 } from "./plotKinds.js";
-import { WHOLE_OPTIONS, restateRoleWords, roleEntry, roleWordsOf, seriesFalseWords, withoutNullSeries } from "./roleWords.js";
+import { WHOLE_OPTIONS, restateRoleWords, roleEntry, roleWordsOf, seriesFalseWords, splitsCategories, withoutNullSeries } from "./roleWords.js";
 import { CHANNEL_METHODS } from "../encodings/channels.js";
 import { hasInferableLegend } from "../guides/applicability.js";
 import { followEncodingLegend } from "../guides/facade.js";
@@ -906,7 +906,9 @@ export function revisePlot(program, owner, said, operation, { whole = false } = 
     assertStatistic(kind, asked.value, current.roles.value?.aggregate, owner, operation, statisticWord);
   }
   const series = statedSeries(changes);
-  if (kind !== undefined && series !== undefined && !drawsSeries(kind) && series !== roles.along?.field) {
+  if (kind !== undefined && series !== undefined && !drawsSeries(kind) && series !== roles.along?.field &&
+    splitsCategories(findDataset(program, options.data ?? plotSource(program, owner.id) ?? owner.data)?.values,
+      roles.along?.field, series)) {
     throw seriesRefusal(program, owner, kind, series, operation);
   }
   // The create action the plot is rebuilt through validates its own request.
@@ -1069,9 +1071,15 @@ function splitRoute(channel) {
     const record = layer === undefined ? undefined : plotRecord(program, layer.id);
     const kind = record === undefined ? undefined : plotKindOfAction(record.action);
     // A kind without a series colours its marks by its category only.
+    // A quantitative colour is a sector's own value, not a series; a plot
+    // drawn at row level (several marks per category) separates its rows.
+    const along = kind === undefined ? undefined : currentPlot(program, layer, operation).roles?.along?.field;
+    const rows = findDataset(program, plotSource(program, layer.id, record) ?? layer.data)?.values;
     if (kind !== undefined && ["color", "group"].includes(channel) && !drawsSeries(kind) &&
+      !["quantitative", "temporal"].includes(args.fieldType) &&
       columnOf(program, plotSource(program, layer.id, record) ?? layer.data, args.field) === true &&
-      args.field !== currentPlot(program, layer, operation).roles?.along?.field) {
+      args.field !== along && splitsCategories(rows, along, args.field) &&
+      (program.graphicSpec.objects[layer.id]?.items?.length ?? 0) <= new Set((rows ?? []).map(row => row?.[along])).size) {
       throw seriesRefusal(program, layer, kind, args.field, operation);
     }
     if (kind === undefined || columnOf(program, layer.data, args.field) !== false) return undefined;

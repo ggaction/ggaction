@@ -47,14 +47,17 @@ test("the full program switches geometry without rebuilding a summary or losing 
 test("reject unsupported changes without altering the input", () => {
   const p = bars();
   const original = JSON.stringify([p.semanticSpec, p.graphicSpec, p.trace]);
-  for (const options of [{}, { to: "bar" }, { to: "point", radius: 0 },
+  for (const options of [{}, { to: "point", radius: 0 },
     { to: "point", target: "other" }, { to: "point", typo: 1 }]) {
     assert.throws(() => p.switchCategoryMark(options));
   }
+  // Bars asked to be bars are the chart as it is.
+  assert.deepEqual(p.switchCategoryMark({ to: "bar" }).graphicSpec, p.graphicSpec);
   assert.equal(JSON.stringify([p.semanticSpec, p.graphicSpec, p.trace]), original);
+  // A plot the pair does not switch is redrawn as switchMark redraws it.
   const raw = chart().createCanvas().createData({ id: "raw", values: rows })
     .createScatterPlot({ id: "scores", x: { field: "team", fieldType: "nominal" }, y: "score", guides: false });
-  assert.throws(() => raw.switchCategoryMark({ to: "bar" }), /createSummaryData/);
+  assert.equal(raw.switchCategoryMark({ to: "bar" }).semanticSpec.layers[0].mark.type, "bar");
 });
 
 test("repeated switches retain the filtered summary through a source revision", () => {
@@ -116,13 +119,14 @@ test("rejects unsupported layers and invalid styles atomically", () => {
     [point, { to: "bar", radius: 2 }],
     [b, { to: "point", radius: Number.POSITIVE_INFINITY }],
     [b, { to: "point", radius: -1 }],
-    [b, { to: "point", fill: 12 }],
-    [b, { to: "line" }]
+    [b, { to: "point", fill: 12 }]
   ]) {
     const before = JSON.stringify([source.semanticSpec, source.graphicSpec, source.resolvedScales, source.trace]);
     assert.throws(() => source.switchCategoryMark(options));
     assert.equal(JSON.stringify([source.semanticSpec, source.graphicSpec, source.resolvedScales, source.trace]), before);
   }
+  // Any other kind is redrawn as switchMark redraws it.
+  assert.equal(b.switchCategoryMark({ to: "line" }).semanticSpec.layers[0].mark.type, "line");
   // Other layers and existing guides stay in place around the switched mark.
   const beside = multi.switchCategoryMark({ to: "point", target: "teams" });
   assert.deepEqual(beside.semanticSpec.layers.map(layer => [layer.id, layer.mark.type]).sort(),

@@ -49,5 +49,5 @@ for (const [name, build] of Object.entries(PLOTS)) {
 
 test("an unsupported summary names the supported ones", () => {
   assert.throws(() => PLOTS.box(base()).orderCategories({ by: { field: "sales", aggregate: "variance" } }),
-    /Use one of sum, mean, median, min, max\./);
+    /Use one of sum, mean, median, min, max, count\./);
 });

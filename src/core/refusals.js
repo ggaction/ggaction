@@ -55,7 +55,8 @@ const ROOM_REASONS = Object.freeze(["guide-space", "canvas-overflow", "guide-col
 export const DECLARED_DETAILS = Object.freeze([
   "code", "operation", "action", "reason", "use", "target", "optionPath", "resourceId", "ownerId", "expected",
   "dependencies", "candidates", "limit", "actual", "role", "channel", "field", "plotShortfall", "requiredCanvas",
-  "canvasOverflow", "requiresExplicitCanvas", "requiredPlot", "canvas", "minPlotSize", "measuredLayout", "layout"
+  "canvasOverflow", "requiresExplicitCanvas", "requiredPlot", "canvas", "minPlotSize", "measuredLayout", "layout",
+  "diagnostics"
 ]);
 
 const PATH = /^[A-Za-z_$][\w$]*(?:\.[\w$]+|\[\d+\])*$/;

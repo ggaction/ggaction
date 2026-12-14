@@ -792,6 +792,21 @@ function readEdgeRoles({ operation, given, out, foreign, editing, base }) {
 // without a category names the category. A colour of another field asks for
 // a series, which its sectors cannot keep: the request is refused, naming
 // the bars that draw it.
+// A field splits the marks of a plot drawn one per category when some
+// category's rows carry two values of it; a field constant within each
+// category (a sector's own level) colours the marks without a series.
+export function splitsCategories(rows, category, field) {
+  if (!Array.isArray(rows) || typeof category !== "string") return true;
+  const seen = new Map();
+  for (const row of rows) {
+    if (row === null || typeof row !== "object") continue;
+    const key = JSON.stringify(row[category] ?? null), value = JSON.stringify(row[field] ?? null);
+    if (!seen.has(key)) seen.set(key, value);
+    else if (seen.get(key) !== value) return true;
+  }
+  return false;
+}
+
 function readPartOfWholeColor(program, { operation, out }) {
   const kind = plotKindOfAction(operation);
   if (kind === undefined || PLOT_KINDS[kind].totals !== true) return;
@@ -804,6 +819,8 @@ function readPartOfWholeColor(program, { operation, out }) {
   }
   const category = spec(out.category)?.field;
   if (category === undefined || category === color) return;
+  const data = typeof out.data === "string" ? out.data : program.context.currentData;
+  if (!splitsCategories(findDataset(program, data)?.values, category, color)) return;
   const measure = spec(out.value);
   const statistic = out.aggregate ?? measure?.aggregate ?? (measure?.field === undefined ? "count" : "sum");
   const bars = { ...(out.id === undefined ? {} : { id: out.id }), ...(out.data === undefined ? {} : { data: out.data }),

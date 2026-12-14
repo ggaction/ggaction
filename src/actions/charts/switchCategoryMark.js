@@ -92,8 +92,11 @@ export const switchCategoryMark = /* @__PURE__ */ closedAction(
       // The plan reads the mark without its final-item filter and borrowers.
       detached = detachOwnerIntent(this, current.id);
       plan = switchPlan(detached.program, current.id, to);
-    } catch {
-      return viaSwitchMark(this, { target, to, fill, radius });
+    } catch (planned) {
+      // What the pair cannot switch, switchMark redraws; when it cannot
+      // either, the pair's own reason is the one that says why.
+      try { return viaSwitchMark(this, { target, to, fill, radius }); }
+      catch { throw planned; }
     }
     const { layer, data, field, aggregate } = plan;
     const { x, y } = layer.encoding;

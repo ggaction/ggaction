@@ -51,7 +51,7 @@ renderer errors carry details where their option or resource-limit validator
 supplies them; native/filesystem failures can return `undefined`.
 
 Optional fields are `action`, `operation`, `reason`, `use`, `target`, `optionPath`, `resourceId`, `candidates`,
-`limit`, `actual`, `ownerId`, `expected`, `dependencies`, `role`, `channel`, and `field` (the field a role or channel named); layout failures add the fields under
+`limit`, `actual`, `ownerId`, `expected`, `dependencies`, `role`, `channel`, `field` (the field a role or channel named), and `diagnostics` (the key counts of an ambiguous identity join); layout failures add the fields under
 [Layout details](#layout-details). `action` is the action you called and `operation` identifies the innermost wrapped action that
 observed the error (or an explicitly named renderer); they differ when a chart-level action fails inside one of its steps.
 `reason` narrows the code; every value is listed under [Reasons](#reasons). `use` names the action to call instead when the library knows it: a
