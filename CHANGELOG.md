@@ -219,6 +219,7 @@ This release makes a chart editable by appending one call: the call does not dep
 - An edit to either view's color legend reaches a shared color legend, whichever view is placed first. `createAdjacentPlot({ share: { color: true } })` keeps a legend placed with `editLegend({ at })`; a group placed with `at` keeps its stack when collected, and a collected legend can move to any edge.
 - A whole-plot `removeLegend()` stays in force through later encodings, `editPlot` and `switchMark` (polar included) until `createLegend`.
 - A legend that a new field encoding brings joins the plot's legends where the author placed them, and a legend that went away with its encoding comes back for the next field.
+- A facet, grid or repeat settles at the same size however it was reached: rebuilding the same chart, revising it with the same rows, removing and re-making the facet, an edit followed by its inverse, or a save/load before any of these no longer changes the figure's size. Every settle starts from the cells drawn at the plain share of the asked size, so the settled size depends only on what is asked and what is drawn.
 
 ### Errors and inspection
 

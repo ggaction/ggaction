@@ -1,6 +1,8 @@
 import { findCanvasGraphic } from "../../materialization/graphicHierarchy.js";
 import { resolveGraphicBounds } from "../../layout/canvas.js";
 import { cloneAndFreeze } from "../../core/immutable.js";
+import { facetGapAxis, normalizeFacetGap } from "../../core/facetGap.js";
+import { DEFAULT_COMPOSITION_LAYOUT, normalizeCompositionPadding } from "../../layout/composition.js";
 import { dispatchToCompositionViews } from "./views.js";
 
 // The Canvas of a composition is the one it composes. What is asked of it is
@@ -23,6 +25,9 @@ import { dispatchToCompositionViews } from "./views.js";
 // drawing as it was does not settle it again, but one that changes what the
 // cells hold (guides, axes, columns, gaps, headers, a legend, data) settles it
 // again toward the asked size, so room it frees returns the figure toward it.
+// The settled size is a function of what is asked (the whole size, the views'
+// own sizes and how they were given) and of what is drawn, never of the
+// requests that led there: every settling starts from the same figure.
 
 const SIDES = Object.freeze(["width", "height"]);
 
@@ -153,6 +158,22 @@ export function withoutAdoptedLayout(unit) {
   return unit._withCanvasConfig(authored);
 }
 
+/**
+ * The plain share of a whole figure: what each cell of a facet drawn on
+ * `tracks` (columns by rows) is asked for once the gaps and padding are set
+ * aside. It depends only on the asked size and the layout, so it is where
+ * every settling of a facet starts. `undefined` when a side leaves no cell.
+ */
+export function plainCellShare(whole, tracks, gap = DEFAULT_COMPOSITION_LAYOUT.gap,
+  padding = DEFAULT_COMPOSITION_LAYOUT.padding) {
+  const gaps = normalizeFacetGap(gap), edges = normalizeCompositionPadding(padding);
+  const share = {
+    width: (whole.width - facetGapAxis(gaps, "x") * (tracks.width - 1) - edges.left - edges.right) / tracks.width,
+    height: (whole.height - facetGapAxis(gaps, "y") * (tracks.height - 1) - edges.top - edges.bottom) / tracks.height
+  };
+  return share.width >= 1 && share.height >= 1 ? share : undefined;
+}
+
 function facetTracks(spec) {
   const ids = spec.children;
   const columns = Math.min(spec.columns ?? ids.length, ids.length);
@@ -264,13 +285,16 @@ const LEAST_PACE = 0.1;
 // and the other side still settles.
 //
 // What a settling finds depends only on what the figure holds and the size
-// asked of it, never on the sizes it had before: the first share-out is the
-// plain share (see `shares`) and the search goes on from what it draws, even
-// when the figure it started from was closer. Removing a legend and adding it
-// back draws the same figure.
+// asked of it, never on the sizes it had before or the requests that led
+// there: every settling starts from one starting figure (see `startFrom`),
+// its first share-out is the plain share (see `shares`) and the search goes
+// on from what it draws, even when the figure it started from was closer. A
+// first build, a rebuild of the same chart (a source replay, the same rows,
+// a facet removed and made again) and an edit followed by its inverse settle
+// at the same size.
 function settle(program, asked, editCanvas, keepModes) {
   if (program.compositionSpec.children.length === 0) return program;
-  let next = program, budget = SHARE_OUTS, first = true;
+  let next = startFrom(program, asked, keepModes), budget = SHARE_OUTS, first = true;
   const pace = { width: 1, height: 1 };
   while (budget > 0) {
     const missing = SIDES.filter(side => asked[side] !== undefined && missOn(next, asked, side) >= 0.5);
@@ -347,26 +371,53 @@ function settle(program, asked, editCanvas, keepModes) {
   return next;
 }
 
+// The figure every settling of a facet starts from: its cells drawn at the
+// plain share of the asked size (`plainCellShare`), the share a facet is
+// first derived at. Cells that cannot be drawn there, or would keep no plot
+// they can be drawn in, start from the whole asked size, as a unit that
+// cannot be faceted at its share is faceted at its own size. Cells already
+// asked for that start are not drawn again.
+function startFrom(program, asked, keepModes) {
+  const spec = program.compositionSpec;
+  if (spec.type !== "facet") return program;
+  const authored = authoredSizeOf(program.children[spec.children[0]]);
+  const whole = Object.fromEntries(SIDES.map(side => [side, asked[side] ?? sizeOf(program)[side]]));
+  let plain;
+  try {
+    plain = plainCellShare(whole, facetTracks(spec), spec.gap, spec.padding);
+  } catch {
+    plain = undefined;
+  }
+  for (const start of [plain, whole]) {
+    if (start === undefined) continue;
+    // A side the figure is not asked for keeps the cells' size on it.
+    const size = Object.fromEntries(SIDES.filter(side => asked[side] !== undefined).map(side => [side, start[side]]));
+    if (!changesAnyView([{ size, authored }])) return program;
+    try {
+      const started = withComposedSizeRequest(sharing({ keepModes }, () =>
+        program.editFacetSource({ action: { method: "editCanvas", options: size } })), asked);
+      if (keepsItsPlot(started)) return started;
+    } catch {
+      // A start the cells refuse is not a size the author asked for: the
+      // next start is tried, and the search reports what the author asked.
+    }
+  }
+  return program;
+}
+
 /**
  * A composition asked for a whole size: keep the request and share it out.
  * The views keep how their own sizes were given (`keepModes`) unless the
  * author is the one stating the size.
  */
-export function settleComposedSize(program, request, editCanvas, { keepModes = true, settled } = {}) {
-  let kept = withComposedSizeRequest(program, request);
+export function settleComposedSize(program, request, editCanvas, { keepModes = true } = {}) {
+  const kept = withComposedSizeRequest(program, request);
   if (request === undefined || share !== undefined) return kept;
-  // A figure rebuilt at the size it was settled at for the same request is
-  // settled already.
-  if (settled !== undefined) kept = kept._withCanvasConfig({ ...kept.materializationConfigs.canvas, settledSize: settled });
-  if (isSettled(kept, request)) return markSettled(kept, request);
+  // A figure built or rebuilt here may draw something other than the drawing
+  // a kept settled size stands for: only the very drawing settled for this
+  // size is settled already.
+  if (isSettled(kept, request, false)) return markSettled(kept, request);
   return markSettled(settle(kept, request, editCanvas, keepModes), request);
-}
-
-/** The size a composition was settled at, while it is still asked for the same whole size. */
-export function settledComposedSize(program, request) {
-  const asked = composedSizeRequest(program), settled = program.materializationConfigs.canvas?.settledSize;
-  if (asked === undefined || request === undefined || settled === undefined) return undefined;
-  return SIDES.every(side => asked[side] === request[side]) ? settled : undefined;
 }
 
 /** `editCanvas` said to a composition: its size is shared out, the rest is said to every view. */
@@ -388,7 +439,7 @@ export function editComposedCanvas(program, args, editCanvas) {
   if (share !== undefined) {
     return markSettled(settle(withComposedSizeRequest(next, request), request, editCanvas, share.keepModes), request);
   }
-  return settleComposedSize(next, request, editCanvas, { keepModes: false, settled: settledComposedSize(next, request) });
+  return settleComposedSize(next, request, editCanvas, { keepModes: false });
 }
 
 // `source` is the program the request started from: a composition whose

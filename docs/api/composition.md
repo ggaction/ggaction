@@ -77,7 +77,11 @@ the proportions they have (a facet shares it among its columns and rows). The
 asked size is kept, so a later title, legend, header or layout edit takes its
 room from the views instead of growing the figure. When
 the views cannot be drawn in that size the composition is the nearest size
-that draws them, and `inspectProgram` reports a `canvas-grown` finding.
+that draws them, and `inspectProgram` reports a `canvas-grown` finding. That
+size depends only on what is asked and what is drawn, never on how the figure
+was reached: rebuilding the same chart, revising it with the same rows,
+removing a facet and making it again, or an edit followed by its inverse draws
+the figure at the same size.
 For `hconcat`, children whose height was omitted in `createCanvas` expand to the
 largest child height. For `vconcat`, children whose width was omitted expand to
 the largest child width. A unit child rematerializes against that resolved size.
