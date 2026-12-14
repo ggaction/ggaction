@@ -28,11 +28,13 @@ import { highlightTargets } from "./selectors/selectionTargets.js";
 import { resolvePathCommandBounds, unionConcreteGraphicBounds } from "./grammar/schemas/graphicBounds.js";
 import { facetUnitTemplate } from "./actions/facets/actions.js";
 import { plotComposition } from "./selectors/plotComposition.js";
-import { plotOwner } from "./selectors/markOwners.js";
+import { chartOwnedDatasets, markEditAction, ownedParts, plotOwner, authoredDataset } from "./selectors/markOwners.js";
 import { overlaySourceReason } from "./grammar/overlay.js";
 import { findUpstreamTransform } from "./materialization/dataProvenance.js";
 import { planLayerPlot } from "./actions/composition/layerPlan.js";
-import { restatedPlotOptions } from "./actions/charts/plots.js";
+import { readPlot, restatedPlotOptions } from "./actions/charts/plots.js";
+import { plotRecord } from "./actions/charts/plotRecord.js";
+import { plotKindOfAction } from "./actions/charts/plotKinds.js";
 import { inferAxisTitleText } from "./actions/guides/axes/titles.js";
 import { resolveAdjacentSource } from "./materialization/adjacentSource.js";
 import { normalizeActionTargets } from "./grammar/actionTargets.js";
@@ -42,7 +44,7 @@ import { APPEARANCE_MARK_TYPES, FIXED_APPEARANCE_MARK_TYPES } from "./core/vocab
 import { ChartProgram } from "./ChartProgram.js";
 import { BasicChartProgram } from "./BasicChartProgram.js";
 import { getWrappedActionMetadata, supportsScopedActionTargets } from "./core/action.js";
-import { getErrorDetails } from "./core/diagnostics.js";
+import { annotateError, getErrorDetails } from "./core/diagnostics.js";
 import { cloneAndFreeze, isOwned, isPlainObject } from "./core/immutable.js";
 import { encodeValue } from "./persistence/codec.js";
 import {
@@ -50,7 +52,7 @@ import {
   hasDatasetOwner,
   resolveDatasetReference
 } from "./selectors/datasets.js";
-import { findLayer, resolveEligibleLayer } from "./selectors/layers.js";
+import { findLayer, isChartNoteLayer, resolveEligibleLayer } from "./selectors/layers.js";
 import { ownership } from "./selectors/markOwners.js";
 import { normalizeCompositionShares } from "./core/compositionScales.js";
 import { findSemanticScale } from "./selectors/scales.js";
@@ -132,7 +134,95 @@ function resourceRef(kind, id, childPath) {
 export function getPlotComposition(program, { target, childPath } = {}) {
   requireProgram(program);
   if (isPlainObject(target)) { childPath = target.childPath; target = target.id; }
-  return cloneAndFreeze(plotComposition(atChildPath(program, childPath), target));
+  const current = atChildPath(program, childPath);
+  const composition = plotComposition(current, target);
+  const plot = plotView(current, composition.owner);
+  return cloneAndFreeze({ ...composition, ...(plot === undefined ? {} : { plot }) });
+}
+
+// The role words every plot answers to, one map for every kind: the field it
+// stands on (`category` when discrete, else the position it runs along), the
+// measured `value` and its `aggregate`, the series `color`, and `orientation`.
+function roleFields(roles) {
+  if (roles === undefined) return {};
+  const along = roles.along === undefined ? {}
+    : { [["nominal", "ordinal"].includes(roles.along.fieldType) ? "category"
+      : roles.orientation === "horizontal" ? "y" : "x"]: roles.along.field };
+  return {
+    ...along,
+    ...(roles.value?.field === undefined ? {} : { value: roles.value.field }),
+    ...(roles.value?.aggregate === undefined ? {} : { aggregate: roles.value.aggregate }),
+    ...(roles.series?.field === undefined ? {} : { color: roles.series.field }),
+    ...(roles.orientation === undefined ? {} : { orientation: roles.orientation })
+  };
+}
+
+// Every mark the plot owns, under the role it plays, parts of parts included.
+function plotParts(program, owner) {
+  const parts = [], seen = new Set([owner]);
+  const visit = id => {
+    for (const part of ownedParts(program, id)) {
+      if (seen.has(part.id)) continue;
+      seen.add(part.id);
+      parts.push({ role: part.role, id: part.id, ...(id === owner ? {} : { of: id }) });
+      visit(part.id);
+    }
+  };
+  visit(owner);
+  return parts;
+}
+
+// One plot as the program records it: what it is, where each choice came
+// from, and the calls that revise it.
+function plotView(program, owner) {
+  const layer = findLayer(program, owner);
+  if (layer === undefined) return undefined;
+  const record = plotRecord(program, owner);
+  const read = readPlot(program, owner);
+  const kind = record === undefined ? read?.kind : plotKindOfAction(record.action) ?? read?.kind;
+  const owned = chartOwnedDatasets(program);
+  const parts = plotParts(program, owner);
+  const marks = [owner, ...parts.map(part => part.id)];
+  const legends = Object.entries(program.guideConfigs.legend ?? {})
+    .filter(([, config]) => marks.includes(config?.target)).map(([legend]) => legend);
+  const editor = markEditAction(program, owner);
+  return {
+    id: owner,
+    ...(kind === undefined ? {} : { kind }),
+    mark: layer.mark?.type,
+    recorded: record !== undefined,
+    ...(record === undefined ? {} : {
+      action: record.action, request: record.options,
+      ...(record.reencoded === true ? { reencoded: true } : {})
+    }),
+    roles: roleFields(read?.roles ?? record?.roles),
+    parts,
+    data: authoredDataset(program, layer.data) ?? layer.data,
+    ownedData: [...owned.entries()].filter(([, id]) => id === owner).map(([id]) => id),
+    scales: record?.scales ?? [...new Set(Object.values(layer.encoding ?? {}).map(encoding => encoding?.scale).filter(Boolean))],
+    ...(legends.length === 0 ? {} : { legends }),
+    ...(record?.graphics === undefined ? {} : { graphics: record.graphics }),
+    edit: {
+      ...(editor === undefined ? {} : { plot: editor }),
+      ...(kind === undefined || typeof program.switchMark !== "function" ? {} : { switch: "switchMark" }),
+      ...(typeof program.removeMark === "function" ? { remove: "removeMark" } : {})
+    }
+  };
+}
+
+/**
+ * The plots of a program, in layer order: every mark no other mark owns that
+ * is not a note about the chart, with its kind, roles, parts, datasets,
+ * scales and legends, and the request it was created with when one was
+ * recorded.
+ */
+export function listPlots(program, { childPath } = {}) {
+  requireProgram(program);
+  const current = atChildPath(program, childPath);
+  const owners = ownership(current);
+  return cloneAndFreeze(current.semanticSpec.layers
+    .filter(layer => !owners.has(layer.id) && !layer.derivedBindings?.overlay && !isChartNoteLayer(current, layer))
+    .map(layer => plotView(current, layer.id)));
 }
 
 /** Snapshot the native projection view without creating or retaining camera state. */
@@ -152,7 +242,10 @@ export function getProjectionView(program, options = {}) {
 export function getDatasetSchema(program, { data, childPath } = {}) {
   requireProgram(program);
   const current = atChildPath(program, childPath);
-  if (typeof data !== "string" || data.length === 0) throw new TypeError("getDatasetSchema requires data.");
+  if (typeof data !== "string" || data.length === 0) {
+    throw annotateError(new TypeError("getDatasetSchema requires data: the id of a dataset."), {
+      code: "invalid-option", optionPath: "data", candidates: current.semanticSpec.datasets.map(dataset => dataset.id) });
+  }
   const dataset = resolveDatasetReference(current, data, "Dataset schema data");
   const schema = dataset.schema ?? inferDatasetSchema(dataset.values ?? []);
   return cloneAndFreeze({ data: dataset.id, schema });

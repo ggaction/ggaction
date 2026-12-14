@@ -1,34 +1,43 @@
 const hasLayerId = (program, id) => program.semanticSpec.layers.some(layer => layer.id === id);
 
-export function ownedChildren(program, id) {
+// The parts a mark's config says it made for itself, each under the word its
+// config names it by (`stemId` is the stem). One table: ownership, removal and
+// inspection all read it.
+const CONFIG_PARTS = Object.freeze([
+  ["errorBar", "lowerCapId"], ["errorBar", "upperCapId"],
+  ["errorBand", "lowerBoundaryId"], ["errorBand", "upperBoundaryId"],
+  ["regression", "bandId", "regressionBand"], ["regression", "lineId", "regressionLine"],
+  ["boxPlot", "whiskerId"], ["boxPlot", "medianId"], ["boxPlot", "outlierId"],
+  ["gradientPlot", "centerId"], ["intervalPlot", "intervalId"],
+  ["endpointPlot", "roles.stemId"], ["endpointPlot", "roles.startId"], ["endpointPlot", "roles.connectorId"]
+]);
+
+/**
+ * The marks mark `id` owns, each with the role word it plays: the parts its
+ * config names, the marks drawn from it (`labels` for text, else the mark
+ * type) and the statistical references read from it (`reference`).
+ */
+export function ownedParts(program, id) {
   const config = program.markConfigs[id] ?? {};
-  return [
-    config.errorBar?.lowerCapId,
-    config.errorBar?.upperCapId,
-    config.errorBand?.lowerBoundaryId,
-    config.errorBand?.upperBoundaryId,
-    config.regression?.bandId,
-    config.regression?.lineId,
-    config.boxPlot?.whiskerId,
-    config.boxPlot?.medianId,
-    config.boxPlot?.outlierId,
-    config.gradientPlot?.centerId,
-    config.intervalPlot?.intervalId,
-    config.endpointPlot?.roles?.stemId,
-    config.endpointPlot?.roles?.startId,
-    config.endpointPlot?.roles?.connectorId,
-    ...(config.raincloudPlot?.ownedChildIds ?? [])
-  ].concat(
-    program.semanticSpec.layers
-      .filter(layer => layer.source === id)
-      .map(layer => layer.id)
-  ).concat(
-    program.semanticSpec.layers
-      .filter(layer =>
-        program.markConfigs[layer.id]?.statisticalReference?.source === id
-      )
-      .map(layer => layer.id)
-  ).filter(child => child !== undefined && child !== id && hasLayerId(program, child));
+  const parts = [];
+  for (const [kind, path, word] of CONFIG_PARTS) {
+    const child = path.split(".").reduce((value, key) => value?.[key], config[kind]);
+    if (child !== undefined) parts.push({ role: word ?? path.split(".").at(-1).replace(/Id$/, ""), id: child });
+  }
+  const typeOf = child => program.semanticSpec.layers.find(layer => layer.id === child)?.mark?.type;
+  for (const child of config.raincloudPlot?.ownedChildIds ?? []) parts.push({ role: typeOf(child) ?? "part", id: child });
+  for (const layer of program.semanticSpec.layers) {
+    if (layer.source === id) parts.push({ role: layer.mark?.type === "text" ? "labels" : layer.mark?.type ?? "part", id: layer.id });
+  }
+  for (const layer of program.semanticSpec.layers) {
+    if (program.markConfigs[layer.id]?.statisticalReference?.source === id) parts.push({ role: "reference", id: layer.id });
+  }
+  const seen = new Set();
+  return parts.filter(part => part.id !== id && !seen.has(part.id) && seen.add(part.id) && hasLayerId(program, part.id));
+}
+
+export function ownedChildren(program, id) {
+  return ownedParts(program, id).map(part => part.id);
 }
 
 // Children first, then the owner: the order removal and replacement both need.
@@ -136,7 +145,8 @@ export function markOwnedDatasets(program, id) {
     config.gradientPlot?.profileId,
     config.violinPlot?.materialized === true ? layer?.data : undefined,
     config.ecdfPlot?.data,
-    config.endpointPlot?.data,
+    // An unsummarized endpoint plot draws its source itself: that is the author's.
+    config.endpointPlot?.data === config.endpointPlot?.source ? undefined : config.endpointPlot?.data,
     program.materializationConfigs.plots?.[id]?.summaryId,
     config.statisticalReference?.dataId
   ].filter(candidate => candidate !== undefined);

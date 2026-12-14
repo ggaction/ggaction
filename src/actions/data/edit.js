@@ -25,7 +25,7 @@ import {
 } from "../../grammar/transforms.js";
 import {
   findDataset,
-  nextGeneratedDatasetId
+  nextRevisionDatasetId
 } from "../../selectors/datasets.js";
 import { withLogicalDataReplacements, withLogicalDataReplacementsStages } from
   "../../materialization/revisionIdentity.js";
@@ -203,9 +203,12 @@ function ownerForCurrent(program, dataset) {
   return matches[0];
 }
 
-function nextRevisionId(program, owner, role, reserved, occupied) {
-  const id = nextGeneratedDatasetId(program, `${owner}${role}Revision`, {
-    numbered: true, reserved, occupied
+// Every role a revision id can carry: an unowned revision is read back to the
+// name it revises with them.
+const REVISION_ROLES = Object.freeze([...Object.values(REVISION_ROLE), "DerivedData"]);
+function nextRevisionId(program, current, owner, role, reserved, occupied) {
+  const id = nextRevisionDatasetId(program, current, role, {
+    base: owner, roles: REVISION_ROLES, reserved, occupied
   });
   reserved.add(id);
   return id;
@@ -235,9 +238,8 @@ function buildRevisionPlan(
   const revisions = [];
   const replacements = new Map();
   const add = (dataset, ownerRecord, transform, requestedSource) => {
-    const owner = ownerRecord?.owner ?? dataset.id;
     const role = REVISION_ROLE[transform.type] ?? "DerivedData";
-    const id = nextRevisionId(program, owner, role, reserved);
+    const id = nextRevisionId(program, dataset.id, ownerRecord?.owner, role, reserved);
     const originalSource = requestedSource ?? dataset.source;
     const source = replacements.get(originalSource) ?? originalSource;
     const revision = {
@@ -418,7 +420,7 @@ export function buildParameterRevisionPlan(program, parameterId, { sourceRevisio
       throw new Error(`Source "${source.old}" must be a materialized original dataset.`);
     }
     const id = source.id === undefined
-      ? nextRevisionId(program, source.owner, "Data", reserved, occupied)
+      ? nextRevisionId(program, source.old, source.owner, "Data", reserved, occupied)
       : validateUserId(source.id, "Source revision dataset id");
     if (source.id !== undefined) {
       if (occupied.has(id) || reserved.has(id)) throw new Error(`Dataset "${id}" already exists.`);
@@ -438,7 +440,7 @@ export function buildParameterRevisionPlan(program, parameterId, { sourceRevisio
     const matches = owners.get(dataset.id) ?? [];
     if (matches.length > 1) throw new Error(`Derived dataset "${dataset.id}" has ambiguous logical ownership.`);
     const owner = matches[0];
-    const id = nextRevisionId(program, owner?.owner ?? dataset.id,
+    const id = nextRevisionId(program, dataset.id, owner?.owner,
       REVISION_ROLE[previous.type] ?? "DerivedData", reserved, occupied);
     const transform = policy.replayTransform?.(previous) ?? previous;
     revisions.push({ old: dataset.id, id,

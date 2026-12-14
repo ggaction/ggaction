@@ -1738,7 +1738,51 @@ export interface TraceNode {
   readonly op: string;
   readonly description: string;
   readonly args: Readonly<Record<string, unknown>>;
+  /** On a request written without `target`: the mark or plot the request acted on. */
+  readonly resolved?: Readonly<{ target: string }>;
+  /** The steps the action took. Empty on a request that restated a recorded one (a plot revised or switched): its steps are not history. */
   readonly children: readonly TraceNode[];
+}
+
+/** The roles a plot answers to, as its record keeps them between revisions. */
+export interface PlotRecordRoles {
+  readonly along?: Readonly<{ field: string; fieldType?: string }>;
+  readonly value?: Readonly<{ field: string; aggregate?: unknown }>;
+  readonly series?: Readonly<{ field: string }>;
+  readonly orientation?: "vertical" | "horizontal";
+}
+
+/**
+ * What a complete-plot action recorded on the plot it created
+ * (`materializationConfigs.plots[ownerId]`): the request it was created with,
+ * as later revisions left it. Read it through `listPlots` or
+ * `getPlotComposition(...).plot` from `ggaction/inspection`.
+ */
+export interface PlotRecord {
+  /** The create action the plot is built with now (switchMark changes it). */
+  readonly action: string;
+  /** The request: the options of `action`, every revision merged in. */
+  readonly options: Readonly<Record<string, unknown>>;
+  /** How many datasets the action derived between its source and the marks. */
+  readonly depth: number;
+  /** Scales the action created for the plot. */
+  readonly scales: readonly string[];
+  /** Graphics the action drew on the Canvas for the plot alone. */
+  readonly graphics?: readonly string[];
+  /** Roles carried between kinds that the current request cannot spell. */
+  readonly roles?: PlotRecordRoles;
+  /** Set once a position was bound directly with an encoder the request cannot state. */
+  readonly reencoded?: true;
+  /** The summary dataset the plot made for itself. */
+  readonly summaryId?: string;
+  /** Grid sides the author asked for that the plot's kind does not draw. */
+  readonly askedGrid?: Readonly<Record<string, unknown>>;
+}
+
+/** Stored materialization state. `plots` holds one record per created plot. */
+export interface MaterializationConfigs {
+  readonly plots?: Readonly<Record<string, PlotRecord>>;
+  readonly [key: string]: unknown;
 }
 
 /** Typed keys distinguish strings, numbers, bigint, boolean and Date epochs. */
@@ -7242,7 +7286,7 @@ export class ChartProgram {
   readonly semanticSpec: SemanticSpec;
   readonly graphicSpec: GraphicSpec;
   readonly resolvedScales: Readonly<Record<string, Readonly<Record<string, unknown>>>>;
-  readonly materializationConfigs: Readonly<Record<string, unknown>>;
+  readonly materializationConfigs: MaterializationConfigs;
   readonly children: Readonly<Record<string, ChartProgram>>;
   readonly compositionSpec?: CompositionSpec;
   readonly context: Readonly<Record<string, unknown>>;

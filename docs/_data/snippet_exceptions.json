@@ -2472,7 +2472,7 @@
   },
   {
     "id": "docs/inspection.md#program-inspection:1",
-    "sha256": "6d15d17be58f7519df13460ccab8f2b86b1ebf998cdd4540f0cb4088d45b22e8",
+    "sha256": "aa5dfbb4c10e7e12e9ee08e20f5e161c849586dc2cd448a4253d7552accd2e0d",
     "mode": "contextual-fragment",
     "owner": "docs/inspection.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Program Inspection\" on docs/inspection.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
@@ -2511,6 +2511,13 @@
     "mode": "contextual-fragment",
     "owner": "docs/inspection.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Preflight an action\" on docs/inspection.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
+  },
+  {
+    "id": "docs/inspection.md#list-the-plots-of-a-program:1",
+    "sha256": "268e056b12c37c146b2e9feb38b56cf92437ba695403afea403071a3f9dc6c60",
+    "mode": "contextual-fragment",
+    "owner": "docs/inspection.md",
+    "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"List the plots of a program\" on docs/inspection.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/llm-authoring.md#complete-program-bootstrap:1",

@@ -1,7 +1,7 @@
 import { cloneAndFreeze, isPlainObject } from "../core/immutable.js";
 import { validateUserId } from "../core/identifiers.js";
 import { findTransformTopology } from "../grammar/transformTopology.js";
-import { findDataset, hasDataset, nextGeneratedDatasetId } from "../selectors/datasets.js";
+import { findDataset, hasDataset, nextRevisionDatasetId } from "../selectors/datasets.js";
 import { requireLayer } from "../selectors/layers.js";
 
 function validateRevisionRole(value) {
@@ -36,7 +36,8 @@ export function planDerivedDataRevision(program, options = {}) {
   if (new Set(consumers).size !== consumers.length) {
     throw new Error("Derived dataset revision consumers must be unique.");
   }
-  const id = nextGeneratedDatasetId(program, `${owner}${role}Revision`, { numbered: true });
+  // Named after the owner and numbered after the revision it replaces.
+  const id = nextRevisionDatasetId(program, previous ?? owner, role, { base: owner });
   return cloneAndFreeze({
     id,
     ...(previous === undefined ? {} : { previous }),
