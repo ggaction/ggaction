@@ -10,9 +10,9 @@ Each declared action has an exact signature and its own stable link. Option tabl
 
 ## `encodeChannels`
 
-**API layer:** advanced. **Authoring roles:** H2.
+**API layer:** advanced. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.15. See [release compatibility](../../version.md).
 
 ```typescript
 encodeChannels(options: TargetedOptions<EncodeChannelsOptions>): ChartProgram;
@@ -65,9 +65,9 @@ from `ggaction`; use the focused encoding actions from `ggaction/basic`.
 
 ## `setMarkVisibility`
 
-**API layer:** advanced. **Authoring roles:** H3.
+**API layer:** advanced. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
 ```typescript
 setMarkVisibility(options: TargetedOptions<MarkVisibilityOptions>): ChartProgram;
@@ -82,7 +82,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 | `channel` | Required | `"color" \| "opacity" \| "shape" \| "size" \| "stroke" \| "strokeDash" \| "strokeWidth"` |
 | `values` | Required | `readonly (string \| number \| boolean)[]` |
 | `visible` | Required | `boolean` |
@@ -103,9 +103,9 @@ Visibility removes actual final items and preserves original row lineage. It com
 
 ## `removeMarkVisibility`
 
-**API layer:** advanced. **Authoring roles:** H3.
+**API layer:** advanced. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
 ```typescript
 removeMarkVisibility(options?: TargetedOptions<RemoveMarkVisibilityOptions>): ChartProgram;
@@ -120,7 +120,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 
 </details>
 
@@ -135,7 +135,7 @@ Advanced chart authoring. Remove only the category visibility view, restore its 
 
 ## `selectMarks`
 
-**API layer:** advanced. **Authoring roles:** H3.
+**API layer:** advanced. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -152,30 +152,30 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `id` | Optional / branch-dependent | `string \| undefined` |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `grain` | Optional / branch-dependent | `"item" \| "stack" \| undefined` |
-| `where` | Optional / branch-dependent | `ComputedExpressionV2 \| undefined` |
-| `items` | Optional / branch-dependent | `readonly string[] \| undefined` |
-| `empty` | Optional / branch-dependent | `"all" \| "none" \| undefined` |
-| `region` | Optional / branch-dependent | `SelectionRegion \| undefined` |
-| `screenPolygon` | Optional / branch-dependent | `readonly { readonly x: number; readonly y: number; }[] \| undefined` |
-| `screenAngles` | Optional / branch-dependent | `readonly [number, number] \| undefined` |
-| `rows` | Optional / branch-dependent | `{ data: string; indices: readonly number[]; }` |
-| `field` | Optional / branch-dependent | `string` |
-| `channel` | Optional / branch-dependent | `"color" \| "group" \| "opacity" \| "radius" \| "shape" \| "size" \| "stroke" \| "strokeDash" \| "strokeWidth" \| "theta" \| "x" \| "x2" \| "xOffset" \| "y" \| "y2" \| "yOffset"` |
-| `property` | Optional / branch-dependent | `MarkGraphicProperty` |
-| `op` | Optional / branch-dependent | `"eq" \| "gt" \| "gte" \| "lt" \| "lte" \| "neq"` |
-| `value` | Optional / branch-dependent | `unknown` |
-| `values` | Optional / branch-dependent | `readonly unknown[]` |
-| `count` | Optional / branch-dependent | `number \| undefined` |
-| `groupBy` | Optional / branch-dependent | `string \| readonly string[] \| undefined` |
-| `ties` | Optional / branch-dependent | `"all" \| "first" \| undefined` |
-| `min` | Optional / branch-dependent | `FilterBound` |
-| `max` | Optional / branch-dependent | `FilterBound \| undefined` |
-| `inclusive` | Optional / branch-dependent | `boolean \| undefined` |
-| `minInclusive` | Optional / branch-dependent | `boolean \| undefined` |
-| `maxInclusive` | Optional / branch-dependent | `boolean \| undefined` |
+| `id` | Optional | `string \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `grain` | Optional | `"item" \| "stack" \| undefined` |
+| `where` | Required in some forms | `ComputedExpressionV2 \| undefined` |
+| `items` | Required in some forms | `readonly string[] \| undefined` |
+| `empty` | Optional | `"all" \| "none" \| undefined` |
+| `region` | Required in some forms | `SelectionRegion \| undefined` |
+| `screenPolygon` | Required in some forms | `readonly { readonly x: number; readonly y: number; }[] \| undefined` |
+| `screenAngles` | Required in some forms | `readonly [number, number] \| undefined` |
+| `rows` | Required in some forms | `{ data: string; indices: readonly number[]; }` |
+| `field` | Required in some forms | `string` |
+| `channel` | Required in some forms | `"color" \| "group" \| "opacity" \| "radius" \| "shape" \| "size" \| "stroke" \| "strokeDash" \| "strokeWidth" \| "theta" \| "x" \| "x2" \| "xOffset" \| "y" \| "y2" \| "yOffset"` |
+| `property` | Required in some forms | `MarkGraphicProperty` |
+| `op` | Required in some forms | `"eq" \| "gt" \| "gte" \| "lt" \| "lte" \| "neq"` |
+| `value` | Required in some forms | `unknown` |
+| `values` | Required in some forms | `readonly unknown[]` |
+| `count` | Optional | `number \| undefined` |
+| `groupBy` | Optional | `string \| readonly string[] \| undefined` |
+| `ties` | Optional | `"all" \| "first" \| undefined` |
+| `min` | Required in some forms | `FilterBound` |
+| `max` | Required in some forms | `FilterBound \| undefined` |
+| `inclusive` | Optional | `boolean \| undefined` |
+| `minInclusive` | Optional | `boolean \| undefined` |
+| `maxInclusive` | Optional | `boolean \| undefined` |
 
 </details>
 
@@ -210,7 +210,7 @@ selectors and mark filters keep their existing comparison grammar.
 
 ## `editMarkSelection`
 
-**API layer:** advanced. **Authoring roles:** H3.
+**API layer:** advanced. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -227,31 +227,31 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `selection` | Optional / branch-dependent | `string \| undefined` |
-| `mode` | Optional / branch-dependent | `"add" \| "intersect" \| "replace" \| "subtract" \| "toggle" \| undefined` |
-| `grain` | Optional / branch-dependent | `"item" \| "stack" \| undefined` |
-| `where` | Optional / branch-dependent | `ComputedExpressionV2 \| undefined` |
-| `items` | Optional / branch-dependent | `readonly string[] \| undefined` |
-| `empty` | Optional / branch-dependent | `"all" \| "none" \| undefined` |
-| `region` | Optional / branch-dependent | `SelectionRegion \| undefined` |
-| `screenPolygon` | Optional / branch-dependent | `readonly { readonly x: number; readonly y: number; }[] \| undefined` |
-| `screenAngles` | Optional / branch-dependent | `readonly [number, number] \| undefined` |
-| `rows` | Optional / branch-dependent | `{ data: string; indices: readonly number[]; }` |
-| `field` | Optional / branch-dependent | `string` |
-| `channel` | Optional / branch-dependent | `"color" \| "group" \| "opacity" \| "radius" \| "shape" \| "size" \| "stroke" \| "strokeDash" \| "strokeWidth" \| "theta" \| "x" \| "x2" \| "xOffset" \| "y" \| "y2" \| "yOffset"` |
-| `property` | Optional / branch-dependent | `MarkGraphicProperty` |
-| `op` | Optional / branch-dependent | `"eq" \| "gt" \| "gte" \| "lt" \| "lte" \| "neq"` |
-| `value` | Optional / branch-dependent | `unknown` |
-| `values` | Optional / branch-dependent | `readonly unknown[]` |
-| `count` | Optional / branch-dependent | `number \| undefined` |
-| `groupBy` | Optional / branch-dependent | `string \| readonly string[] \| undefined` |
-| `ties` | Optional / branch-dependent | `"all" \| "first" \| undefined` |
-| `min` | Optional / branch-dependent | `FilterBound` |
-| `max` | Optional / branch-dependent | `FilterBound \| undefined` |
-| `inclusive` | Optional / branch-dependent | `boolean \| undefined` |
-| `minInclusive` | Optional / branch-dependent | `boolean \| undefined` |
-| `maxInclusive` | Optional / branch-dependent | `boolean \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `selection` | Optional | `string \| undefined` |
+| `mode` | Optional | `"add" \| "intersect" \| "replace" \| "subtract" \| "toggle" \| undefined` |
+| `grain` | Optional | `"item" \| "stack" \| undefined` |
+| `where` | Required in some forms | `ComputedExpressionV2 \| undefined` |
+| `items` | Required in some forms | `readonly string[] \| undefined` |
+| `empty` | Optional | `"all" \| "none" \| undefined` |
+| `region` | Required in some forms | `SelectionRegion \| undefined` |
+| `screenPolygon` | Required in some forms | `readonly { readonly x: number; readonly y: number; }[] \| undefined` |
+| `screenAngles` | Required in some forms | `readonly [number, number] \| undefined` |
+| `rows` | Required in some forms | `{ data: string; indices: readonly number[]; }` |
+| `field` | Required in some forms | `string` |
+| `channel` | Required in some forms | `"color" \| "group" \| "opacity" \| "radius" \| "shape" \| "size" \| "stroke" \| "strokeDash" \| "strokeWidth" \| "theta" \| "x" \| "x2" \| "xOffset" \| "y" \| "y2" \| "yOffset"` |
+| `property` | Required in some forms | `MarkGraphicProperty` |
+| `op` | Required in some forms | `"eq" \| "gt" \| "gte" \| "lt" \| "lte" \| "neq"` |
+| `value` | Required in some forms | `unknown` |
+| `values` | Required in some forms | `readonly unknown[]` |
+| `count` | Optional | `number \| undefined` |
+| `groupBy` | Optional | `string \| readonly string[] \| undefined` |
+| `ties` | Optional | `"all" \| "first" \| undefined` |
+| `min` | Required in some forms | `FilterBound` |
+| `max` | Required in some forms | `FilterBound \| undefined` |
+| `inclusive` | Optional | `boolean \| undefined` |
+| `minInclusive` | Optional | `boolean \| undefined` |
+| `maxInclusive` | Optional | `boolean \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -269,7 +269,7 @@ replayed from a clean baseline.
 
 ## `removeMarkSelection`
 
-**API layer:** advanced. **Authoring roles:** H3.
+**API layer:** advanced. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -286,8 +286,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `selection` | Optional / branch-dependent | `string \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `selection` | Optional | `string \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 

@@ -10,7 +10,7 @@ Each declared action has an exact signature and its own stable link. Option tabl
 
 ## `editSemantic`
 
-**API layer:** primitive. **Authoring roles:** H4.
+**API layer:** primitive. **Authoring roles:** H4 (extension primitive).
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -28,8 +28,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `property` | Required | `string` |
-| `value` | Optional / branch-dependent | `unknown` |
-| `remove` | Optional / branch-dependent | `boolean \| undefined` |
+| `value` | Required in some forms | `unknown` |
+| `remove` | Required in some forms | `boolean \| undefined` |
 
 </details>
 
@@ -39,7 +39,7 @@ Behavior, inference, resets, and errors: [Extension and scale contracts](./exten
 
 ## `createGraphics`
 
-**API layer:** primitive. **Authoring roles:** H4.
+**API layer:** primitive. **Authoring roles:** H4 (extension primitive).
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -58,10 +58,10 @@ Generated from the current TypeScript declaration. Union branches can require di
 | --- | --- | --- |
 | `id` | Required | `string` |
 | `type` | Required | `GraphicType` |
-| `length` | Optional / branch-dependent | `number \| undefined` |
-| `parent` | Optional / branch-dependent | `string \| undefined` |
-| `before` | Optional / branch-dependent | `string \| undefined` |
-| `after` | Optional / branch-dependent | `string \| undefined` |
+| `length` | Optional | `number \| undefined` |
+| `parent` | Optional | `string \| undefined` |
+| `before` | Optional | `string \| undefined` |
+| `after` | Optional | `string \| undefined` |
 
 </details>
 
@@ -71,7 +71,7 @@ Behavior, inference, resets, and errors: [Extension and scale contracts](./exten
 
 ## `editGraphics`
 
-**API layer:** primitive. **Authoring roles:** H4.
+**API layer:** primitive. **Authoring roles:** H4 (extension primitive).
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -89,9 +89,9 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `target` | Required | `string \| readonly string[]` |
-| `property` | Optional / branch-dependent | `string \| undefined` |
-| `value` | Optional / branch-dependent | `unknown` |
-| `remove` | Optional / branch-dependent | `boolean \| undefined` |
+| `property` | Required in some forms | `string \| undefined` |
+| `value` | Required in some forms | `unknown` |
+| `remove` | Required in some forms | `boolean \| undefined` |
 
 </details>
 

@@ -301,6 +301,10 @@ This release makes a chart editable by appending one call: the call does not dep
 
 - Add `switchCategoryMark` to the full program for single-layer, guide-free grouped bars and points. It reuses explicit summaries and manages a temporary summary when switching aggregate bars to dots.
 - On summarized dot plots, `orderCategories` now counts source observations and can order by input fields. Ordering by an output field still uses the summarized values.
+- Every documentation snippet keeps the program an action returns, and a documentation test rejects a dropped result. The claims on the editing hub, encodings, data-revision, Canvas and troubleshooting pages are executed and checked.
+- `docs/errors-and-recovery.md` lists every `reason` with the message it starts with, and a test reads the reasons from the source; search finds the page from a pasted error message; troubleshooting starts from `getErrorDetails`.
+- New walkthrough "Revise a Chart by Appending Calls" and recipe sections for `editPlot`, `switchMark`, `removeLegend`, `removeFacet`, `createRegressionPlot`, `removeRegression` and the reference and annotation actions; every tutorial and recipe links the editing hub.
+- Examples on the documentation pages no longer pass margins that only made room for guides. Generated pages no longer embed commit SHAs; availability names the release that introduced each action; option presence reads Required, Required in some forms, or Optional.
 
 ## [0.0.29] - 2026-11-08
 

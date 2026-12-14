@@ -10,7 +10,7 @@ Each declared action has an exact signature and its own stable link. Option tabl
 
 ## `createCanvas`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -27,15 +27,15 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `width` | Optional / branch-dependent | `number \| undefined` |
-| `height` | Optional / branch-dependent | `number \| undefined` |
-| `background` | Optional / branch-dependent | `string \| undefined` |
-| `margin` | Optional / branch-dependent | `number \| Partial<Record<"bottom" \| "left" \| "right" \| "top", number>> \| undefined` |
-| `responsive` | Optional / branch-dependent | `false \| ResponsiveCanvasOptions \| undefined` |
-| `plot` | Optional / branch-dependent | `false \| { width: number; height: number; } \| undefined` |
-| `layout` | Optional / branch-dependent | `"auto" \| "strict" \| undefined` |
-| `plotBorder` | Optional / branch-dependent | `false \| { color?: string \| undefined; lineWidth?: number \| undefined; underlay?: boolean \| undefined; } \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `width` | Optional | `number \| undefined` |
+| `height` | Optional | `number \| undefined` |
+| `background` | Optional | `string \| undefined` |
+| `margin` | Optional | `number \| Partial<Record<"bottom" \| "left" \| "right" \| "top", number>> \| undefined` |
+| `responsive` | Optional | `false \| ResponsiveCanvasOptions \| undefined` |
+| `plot` | Optional | `false \| { width: number; height: number; } \| undefined` |
+| `layout` | Optional | `"auto" \| "strict" \| undefined` |
+| `plotBorder` | Optional | `false \| { color?: string \| undefined; lineWidth?: number \| undefined; underlay?: boolean \| undefined; } \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -50,7 +50,7 @@ Create the program's Canvas and plot bounds. [Canvas options](../../api/canvas.m
 
 ## `editCanvas`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -67,15 +67,15 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `width` | Optional / branch-dependent | `number \| undefined` |
-| `height` | Optional / branch-dependent | `number \| undefined` |
-| `background` | Optional / branch-dependent | `string \| undefined` |
-| `margin` | Optional / branch-dependent | `number \| Partial<Record<"bottom" \| "left" \| "right" \| "top", number>> \| undefined` |
-| `responsive` | Optional / branch-dependent | `false \| ResponsiveCanvasOptions \| undefined` |
-| `plot` | Optional / branch-dependent | `false \| { width: number; height: number; } \| undefined` |
-| `layout` | Optional / branch-dependent | `"auto" \| "strict" \| undefined` |
-| `plotBorder` | Optional / branch-dependent | `false \| { color?: string \| undefined; lineWidth?: number \| undefined; underlay?: boolean \| undefined; } \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `width` | Optional | `number \| undefined` |
+| `height` | Optional | `number \| undefined` |
+| `background` | Optional | `string \| undefined` |
+| `margin` | Optional | `number \| Partial<Record<"bottom" \| "left" \| "right" \| "top", number>> \| undefined` |
+| `responsive` | Optional | `false \| ResponsiveCanvasOptions \| undefined` |
+| `plot` | Optional | `false \| { width: number; height: number; } \| undefined` |
+| `layout` | Optional | `"auto" \| "strict" \| undefined` |
+| `plotBorder` | Optional | `false \| { color?: string \| undefined; lineWidth?: number \| undefined; underlay?: boolean \| undefined; } \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -91,7 +91,7 @@ Edit Canvas properties and rematerialize connected consumers.
 
 ## `fitCanvas`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -108,13 +108,13 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `align` | Optional / branch-dependent | `"center" \| "preserve" \| undefined` |
-| `padding` | Optional / branch-dependent | `number \| undefined` |
-| `minPlotWidth` | Optional / branch-dependent | `number \| undefined` |
-| `minPlotHeight` | Optional / branch-dependent | `number \| undefined` |
-| `iterationLimit` | Optional / branch-dependent | `number \| undefined` |
-| `overflow` | Optional / branch-dependent | `"error" \| "report" \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `align` | Optional | `"center" \| "preserve" \| undefined` |
+| `padding` | Optional | `number \| undefined` |
+| `minPlotWidth` | Optional | `number \| undefined` |
+| `minPlotHeight` | Optional | `number \| undefined` |
+| `iterationLimit` | Optional | `number \| undefined` |
+| `overflow` | Optional | `"error" \| "report" \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -134,9 +134,9 @@ default overflow policy rejects an unsatisfied minimum plot atomically;
 
 ## `applyTextMetrics`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.16. See [release compatibility](../../version.md).
 
 ```typescript
 applyTextMetrics(options: ApplyTextMetricsOptions): ChartProgram;
@@ -151,10 +151,10 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `profile` | Optional / branch-dependent | `TextMetricsProfile \| undefined` |
-| `prepared` | Optional / branch-dependent | `PreparedTextMetrics \| undefined` |
-| `requestToken` | Optional / branch-dependent | `string \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `profile` | Required in some forms | `TextMetricsProfile \| undefined` |
+| `prepared` | Required in some forms | `PreparedTextMetrics \| undefined` |
+| `requestToken` | Required in some forms | `string \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -175,9 +175,9 @@ receiver; missing font queries fail instead of using an estimate. See
 
 ## `removeTextMetrics`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.16. See [release compatibility](../../version.md).
 
 ```typescript
 removeTextMetrics(): ChartProgram;
@@ -205,7 +205,7 @@ and composition behavior.
 
 ## `applyTheme`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -223,8 +223,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `theme` | Required | `ThemeDefinition` |
-| `scope` | Optional / branch-dependent | `"descendants" \| "self" \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `scope` | Optional | `"descendants" \| "self" \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -237,7 +237,7 @@ applyTheme({ theme, scope? })
 Use `"light"`, `"dark"`, or a custom partial definition such as:
 
 ```javascript
-program.applyTheme({
+const themed = program.applyTheme({
   theme: {
     base: "light",
     tokens: {
@@ -278,7 +278,7 @@ bounds and composition layout.
 
 ## `removeTheme`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -308,7 +308,7 @@ ancestor theme becomes active again. Explicit local styles remain unchanged.
 
 ## `createData`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -325,12 +325,12 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `keyField` | Optional / branch-dependent | `string \| undefined` |
-| `keyFields` | Optional / branch-dependent | `readonly string[] \| undefined` |
-| `keys` | Optional / branch-dependent | `readonly RowKey[] \| undefined` |
-| `id` | Optional / branch-dependent | `string \| undefined` |
+| `keyField` | Required in some forms | `string \| undefined` |
+| `keyFields` | Required in some forms | `readonly string[] \| undefined` |
+| `keys` | Required in some forms | `readonly RowKey[] \| undefined` |
+| `id` | Optional | `string \| undefined` |
 | `values` | Required | `readonly (Row extends readonly unknown[] ? never : Row & StoredCell<Row>)[]` |
-| `schema` | Optional / branch-dependent | `SourceSchemaInput \| undefined` |
+| `schema` | Optional | `SourceSchemaInput \| undefined` |
 
 </details>
 
@@ -345,9 +345,9 @@ Create one immutable named dataset. [Data](../../api/data.md)
 
 ## `applyDataUpdate`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
 ```typescript
 applyDataUpdate(options: ApplyDataUpdateOptions): ChartProgram;
@@ -384,9 +384,9 @@ and [refresh workflow](../../data-updates.md#prepare-and-apply-source-data).
 
 ## `reviseData`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.16. See [release compatibility](../../version.md).
 
 ```typescript
 reviseData<Row extends object>(options: TargetedOptions<ReviseDataOptions<Row>>): ChartProgram;
@@ -401,13 +401,13 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `keys` | Optional / branch-dependent | `readonly RowKey[] \| undefined` |
-| `rowMap` | Optional / branch-dependent | `readonly (number \| null)[] \| undefined` |
+| `keys` | Required in some forms | `readonly RowKey[] \| undefined` |
+| `rowMap` | Optional | `readonly (number \| null)[] \| undefined` |
 | `values` | Required | `readonly (Row extends readonly unknown[] ? never : Row & StoredCell<Row>)[]` |
-| `schema` | Optional / branch-dependent | `SourceSchemaInput \| undefined` |
-| `source` | Optional / branch-dependent | `string \| undefined` |
-| `id` | Optional / branch-dependent | `string \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `schema` | Optional | `SourceSchemaInput \| undefined` |
+| `source` | Optional | `string \| undefined` |
+| `id` | Optional | `string \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -424,9 +424,9 @@ See [Data updates](../../data-updates.md#revise-a-source-and-its-dependent-chart
 
 ## `removeData`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.15. See [release compatibility](../../version.md).
 
 ```typescript
 removeData(options: TargetedOptions<RemoveResourceOptions>): ChartProgram;
@@ -442,7 +442,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `id` | Required | `string` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -462,9 +462,9 @@ does not infer, cascade, or change graphics.
 
 ## `removeScale`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.15. See [release compatibility](../../version.md).
 
 ```typescript
 removeScale(options: TargetedOptions<RemoveResourceOptions>): ChartProgram;
@@ -480,7 +480,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `id` | Required | `string` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -498,9 +498,9 @@ graphics. [Scale Options](../../api/scales.md#removescale-id)
 
 ## `removeCoordinate`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.15. See [release compatibility](../../version.md).
 
 ```typescript
 removeCoordinate(options: TargetedOptions<RemoveResourceOptions>): ChartProgram;
@@ -516,7 +516,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `id` | Required | `string` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -534,7 +534,7 @@ no replacement coordinate is inferred. This action is Full-only.
 
 ## `bindMarkData`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -570,7 +570,7 @@ highlights before it rematerializes every registered consumer.
 
 ## `filterData`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -588,15 +588,15 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `id` | Required | `string` |
-| `source` | Optional / branch-dependent | `string \| undefined` |
-| `where` | Optional / branch-dependent | `ComputedExpressionV2 \| undefined` |
-| `field` | Optional / branch-dependent | `string \| undefined` |
-| `nulls` | Optional / branch-dependent | `"exclude" \| "include" \| undefined` |
-| `oneOf` | Optional / branch-dependent | `readonly [DatasetScalar, ...DatasetScalar[]] \| undefined` |
-| `noneOf` | Optional / branch-dependent | `readonly [DatasetScalar, ...DatasetScalar[]] \| undefined` |
-| `predicate` | Optional / branch-dependent | `FilterComparison \| undefined` |
-| `range` | Optional / branch-dependent | `FilterRange \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `source` | Optional | `string \| undefined` |
+| `where` | Required in some forms | `ComputedExpressionV2 \| undefined` |
+| `field` | Required in some forms | `string \| undefined` |
+| `nulls` | Optional | `"exclude" \| "include" \| undefined` |
+| `oneOf` | Required in some forms | `readonly [DatasetScalar, ...DatasetScalar[]] \| undefined` |
+| `noneOf` | Required in some forms | `readonly [DatasetScalar, ...DatasetScalar[]] \| undefined` |
+| `predicate` | Required in some forms | `FilterComparison \| undefined` |
+| `range` | Required in some forms | `FilterRange \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -615,9 +615,9 @@ filter options. Parameter edits revise dependent filters and their chart resourc
 
 ## `createGraphData`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
 ```typescript
 createGraphData(options: CreateGraphDataOptions): ChartProgram;
@@ -638,13 +638,13 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `nodeKey` | Required | `GraphKeyField` |
 | `source` | Required | `GraphKeyField` |
 | `target` | Required | `GraphKeyField` |
-| `edgeKey` | Optional / branch-dependent | `GraphKeyField \| undefined` |
-| `weight` | Optional / branch-dependent | `string \| undefined` |
-| `attributes` | Optional / branch-dependent | `readonly string[] \| undefined` |
-| `directed` | Optional / branch-dependent | `boolean \| undefined` |
-| `selfLoops` | Optional / branch-dependent | `boolean \| undefined` |
-| `maxNodes` | Optional / branch-dependent | `number \| undefined` |
-| `maxEdges` | Optional / branch-dependent | `number \| undefined` |
+| `edgeKey` | Optional | `GraphKeyField \| undefined` |
+| `weight` | Optional | `string \| undefined` |
+| `attributes` | Optional | `readonly string[] \| undefined` |
+| `directed` | Optional | `boolean \| undefined` |
+| `selfLoops` | Optional | `boolean \| undefined` |
+| `maxNodes` | Optional | `number \| undefined` |
+| `maxEdges` | Optional | `number \| undefined` |
 
 </details>
 
@@ -660,9 +660,9 @@ and parallel-edge identity. See [observed graph data](../../api/data/source-and-
 
 ## `editGraphData`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
 ```typescript
 editGraphData(options: TargetedOptions<EditGraphDataOptions>): ChartProgram;
@@ -677,10 +677,10 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `nodes` | Optional / branch-dependent | `string \| undefined` |
-| `edges` | Optional / branch-dependent | `string \| undefined` |
-| `definition` | Optional / branch-dependent | `Partial<ObservedGraphDefinition> \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `nodes` | Optional | `string \| undefined` |
+| `edges` | Optional | `string \| undefined` |
+| `definition` | Optional | `Partial<ObservedGraphDefinition> \| undefined` |
 
 </details>
 
@@ -696,9 +696,9 @@ column belongs in `definition.target`. See [observed graph data](../../api/data/
 
 ## `editInferredGraphData`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
 ```typescript
 editInferredGraphData(options: TargetedOptions<EditInferredGraphDataOptions> | ApplyInferredGraphOptions): ChartProgram;
@@ -713,12 +713,12 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `prepared` | Optional / branch-dependent | `PreparedInferredGraphData \| undefined` |
-| `requestToken` | Optional / branch-dependent | `string \| undefined` |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `data` | Optional / branch-dependent | `string \| undefined` |
-| `candidateGraph` | Optional / branch-dependent | `string \| null \| undefined` |
-| `definition` | Optional / branch-dependent | `Partial<GraphCandidateMstDefinition \| (InferredGraphSource & { readonly metric: "cosine" \| "euclidean" \| "manhattan"; readonly features: readonly string[]; readonly preprocess?: "minmax" \| ... 2 more ... \| undefined; } & { ...; }) \| ... 11 more ... \| (InferredGraphSource & ... 1 more ... & { ...; })> \| undefined` |
+| `prepared` | Required in some forms | `PreparedInferredGraphData \| undefined` |
+| `requestToken` | Required in some forms | `string \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `data` | Optional | `string \| undefined` |
+| `candidateGraph` | Optional | `string \| null \| undefined` |
+| `definition` | Optional | `Partial<GraphCandidateMstDefinition \| (InferredGraphSource & { readonly metric: "cosine" \| "euclidean" \| "manhattan"; readonly features: readonly string[]; readonly preprocess?: "minmax" \| ... 2 more ... \| undefined; } & { ...; }) \| ... 11 more ... \| (InferredGraphSource & ... 1 more ... & { ...; })> \| undefined` |
 
 </details>
 
@@ -735,9 +735,9 @@ See [graph inference](../../api/graphs.md#graph-inference).
 
 ## `createInferredGraphData`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
 ```typescript
 createInferredGraphData(options: CreateInferredGraphDataOptions | ApplyInferredGraphOptions): ChartProgram;
@@ -752,22 +752,22 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `prepared` | Optional / branch-dependent | `PreparedInferredGraphData \| undefined` |
-| `requestToken` | Optional / branch-dependent | `string \| undefined` |
-| `attributes` | Optional / branch-dependent | `readonly string[] \| undefined` |
-| `candidateGraph` | Optional / branch-dependent | `string \| undefined` |
-| `data` | Optional / branch-dependent | `string \| undefined` |
-| `execution` | Optional / branch-dependent | `GraphInferenceExecution \| undefined` |
-| `features` | Optional / branch-dependent | `readonly string[] \| { readonly set: string; } \| { readonly longitude: string; readonly latitude: string; } \| undefined` |
-| `id` | Optional / branch-dependent | `string \| undefined` |
-| `maxEdges` | Optional / branch-dependent | `number \| undefined` |
-| `maxNodes` | Optional / branch-dependent | `number \| undefined` |
-| `metric` | Optional / branch-dependent | `"cosine" \| "euclidean" \| "great-circle" \| "jaccard" \| "manhattan" \| undefined` |
-| `nodeKey` | Optional / branch-dependent | `GraphKeyField \| undefined` |
-| `options` | Optional / branch-dependent | `{ readonly forest?: boolean \| undefined; } \| { readonly fields: readonly string[]; readonly missing?: "error" \| "include" \| "omit-node" \| undefined; readonly mode?: "clique" \| "star" \| undefined; readonly hubKey?: RowKey \| undefined; readonly hubs?: readonly { ...; }[] \| undefined; } \| ... 5 more ... \| undefined` |
-| `preprocess` | Optional / branch-dependent | `"minmax" \| "none" \| "standardize" \| undefined` |
-| `rule` | Optional / branch-dependent | `"group" \| "knn" \| "mst" \| "radius" \| "sequence" \| "similarity" \| undefined` |
-| `ruleId` | Optional / branch-dependent | `string \| undefined` |
+| `prepared` | Required in some forms | `PreparedInferredGraphData \| undefined` |
+| `requestToken` | Required in some forms | `string \| undefined` |
+| `attributes` | Optional | `readonly string[] \| undefined` |
+| `candidateGraph` | Required in some forms | `string \| undefined` |
+| `data` | Optional | `string \| undefined` |
+| `execution` | Optional | `GraphInferenceExecution \| undefined` |
+| `features` | Required in some forms | `readonly string[] \| { readonly set: string; } \| { readonly longitude: string; readonly latitude: string; } \| undefined` |
+| `id` | Required in some forms | `string \| undefined` |
+| `maxEdges` | Optional | `number \| undefined` |
+| `maxNodes` | Optional | `number \| undefined` |
+| `metric` | Required in some forms | `"cosine" \| "euclidean" \| "great-circle" \| "jaccard" \| "manhattan" \| undefined` |
+| `nodeKey` | Required in some forms | `GraphKeyField \| undefined` |
+| `options` | Required in some forms | `{ readonly forest?: boolean \| undefined; } \| { readonly fields: readonly string[]; readonly missing?: "error" \| "include" \| "omit-node" \| undefined; readonly mode?: "clique" \| "star" \| undefined; readonly hubKey?: RowKey \| undefined; readonly hubs?: readonly { ...; }[] \| undefined; } \| ... 5 more ... \| undefined` |
+| `preprocess` | Optional | `"minmax" \| "none" \| "standardize" \| undefined` |
+| `rule` | Required in some forms | `"group" \| "knn" \| "mst" \| "radius" \| "sequence" \| "similarity" \| undefined` |
+| `ruleId` | Required in some forms | `string \| undefined` |
 
 </details>
 
@@ -784,9 +784,9 @@ See [graph inference](../../api/graphs.md#graph-inference).
 
 ## `createParameter`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
 ```typescript
 createParameter(options: TargetedOptions<CreateParameterOptions>): ChartProgram;
@@ -802,10 +802,10 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `id` | Required | `string` |
-| `type` | Optional / branch-dependent | `"boolean" \| "number" \| "string" \| undefined` |
+| `type` | Required in some forms | `"boolean" \| "number" \| "string" \| undefined` |
 | `value` | Required | `string \| number \| boolean \| null` |
-| `nullable` | Optional / branch-dependent | `boolean \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `nullable` | Required in some forms | `boolean \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -822,9 +822,9 @@ Available in Full and Basic. [Parameters](../../api/data/expressions-and-normali
 
 ## `editParameter`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
 ```typescript
 editParameter(options: TargetedOptions<EditParameterOptions>): ChartProgram;
@@ -857,9 +857,9 @@ Type and nullability remain fixed. Available in Full.
 
 ## `removeParameter`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
 ```typescript
 removeParameter(options: TargetedOptions<RemoveParameterOptions>): ChartProgram;
@@ -875,7 +875,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `id` | Required | `string` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -891,7 +891,7 @@ Available in Full. [Parameters](../../api/data/expressions-and-normalization.md#
 
 ## `createDensityData`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -909,18 +909,18 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `id` | Required | `string` |
-| `source` | Optional / branch-dependent | `string \| undefined` |
+| `source` | Optional | `string \| undefined` |
 | `field` | Required | `string` |
-| `groupBy` | Optional / branch-dependent | `string \| undefined` |
-| `bandwidth` | Optional / branch-dependent | `number \| "auto" \| undefined` |
-| `extent` | Optional / branch-dependent | `"auto" \| readonly [number, number] \| undefined` |
-| `steps` | Optional / branch-dependent | `number \| undefined` |
-| `kernel` | Optional / branch-dependent | `DensityKernel \| undefined` |
-| `normalization` | Optional / branch-dependent | `DensityNormalization \| undefined` |
-| `weight` | Optional / branch-dependent | `StatisticalWeight \| undefined` |
-| `missing` | Optional / branch-dependent | `"drop" \| "error" \| undefined` |
-| `as` | Optional / branch-dependent | `readonly [string, string] \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `groupBy` | Optional | `string \| undefined` |
+| `bandwidth` | Optional | `number \| "auto" \| undefined` |
+| `extent` | Optional | `"auto" \| readonly [number, number] \| undefined` |
+| `steps` | Optional | `number \| undefined` |
+| `kernel` | Optional | `DensityKernel \| undefined` |
+| `normalization` | Optional | `DensityNormalization \| undefined` |
+| `weight` | Optional | `StatisticalWeight \| undefined` |
+| `missing` | Optional | `"drop" \| "error" \| undefined` |
+| `as` | Optional | `readonly [string, string] \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -941,7 +941,7 @@ kernel to `"gaussian"`, and normalization to `"unit"`.
 
 ## `createRegressionData`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -959,21 +959,21 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `id` | Required | `string` |
-| `source` | Optional / branch-dependent | `string \| undefined` |
+| `source` | Optional | `string \| undefined` |
 | `x` | Required | `string` |
 | `y` | Required | `string` |
-| `groupBy` | Optional / branch-dependent | `string \| undefined` |
-| `missing` | Optional / branch-dependent | `"drop" \| "error" \| undefined` |
-| `method` | Optional / branch-dependent | `"exp" \| "linear" \| "loess" \| "polynomial" \| undefined` |
-| `interval` | Optional / branch-dependent | `false \| RegressionInterval \| undefined` |
-| `degree` | Optional / branch-dependent | `number \| undefined` |
-| `span` | Optional / branch-dependent | `number \| undefined` |
-| `robustIterations` | Optional / branch-dependent | `number \| undefined` |
-| `confidenceMethod` | Optional / branch-dependent | `ConfidenceIntervalMethod \| undefined` |
-| `level` | Optional / branch-dependent | `number \| undefined` |
-| `confidence` | Optional / branch-dependent | `number \| undefined` |
-| `predict` | Optional / branch-dependent | `RegressionPredictOptions \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `groupBy` | Optional | `string \| undefined` |
+| `missing` | Optional | `"drop" \| "error" \| undefined` |
+| `method` | Required in some forms | `"exp" \| "linear" \| "loess" \| "polynomial" \| undefined` |
+| `interval` | Optional | `false \| RegressionInterval \| undefined` |
+| `degree` | Optional | `number \| undefined` |
+| `span` | Optional | `number \| undefined` |
+| `robustIterations` | Optional | `number \| undefined` |
+| `confidenceMethod` | Optional | `ConfidenceIntervalMethod \| undefined` |
+| `level` | Optional | `number \| undefined` |
+| `confidence` | Optional | `number \| undefined` |
+| `predict` | Optional | `RegressionPredictOptions \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -995,9 +995,9 @@ adds residual reweighting; see [regression](../../api/regression.md) for the est
 
 ## `createRegressionStatisticsData`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.19. See [release compatibility](../../version.md).
 
 ```typescript
 createRegressionStatisticsData(options: TargetedOptions<RegressionStatisticsDataOptions>): ChartProgram;
@@ -1014,7 +1014,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | --- | --- | --- |
 | `id` | Required | `string` |
 | `source` | Required | `string` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -1032,7 +1032,7 @@ Constant responses produce `rSquared: null`.
 
 ## `createWindowData`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1050,12 +1050,12 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `id` | Required | `string` |
-| `source` | Optional / branch-dependent | `string \| undefined` |
-| `partitionBy` | Optional / branch-dependent | `string \| readonly string[] \| undefined` |
-| `sortBy` | Optional / branch-dependent | `readonly WindowSort[] \| undefined` |
+| `source` | Optional | `string \| undefined` |
+| `partitionBy` | Optional | `string \| readonly string[] \| undefined` |
+| `sortBy` | Optional | `readonly WindowSort[] \| undefined` |
 | `operations` | Required | `readonly WindowOperation[]` |
-| `temporalUnit` | Optional / branch-dependent | `TemporalInputUnit \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `temporalUnit` | Optional | `TemporalInputUnit \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -1075,7 +1075,7 @@ a stable sort while the output preserves source row order.
 
 ## `createTimeUnitData`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1092,17 +1092,17 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `missing` | Optional / branch-dependent | `"error" \| "null" \| undefined` |
+| `missing` | Optional | `"error" \| "null" \| undefined` |
 | `id` | Required | `string` |
-| `source` | Optional / branch-dependent | `string \| undefined` |
+| `source` | Optional | `string \| undefined` |
 | `field` | Required | `string` |
-| `temporalUnit` | Optional / branch-dependent | `TemporalInputUnit \| undefined` |
-| `as` | Optional / branch-dependent | `string \| undefined` |
-| `timeZone` | Optional / branch-dependent | `string \| undefined` |
+| `temporalUnit` | Optional | `TemporalInputUnit \| undefined` |
+| `as` | Optional | `string \| undefined` |
+| `timeZone` | Optional | `string \| undefined` |
 | `unit` | Required | `"day" \| "hour" \| "minute" \| "month" \| "quarter" \| "second" \| "week" \| "weekday" \| "year"` |
-| `weekStartsOn` | Optional / branch-dependent | `0 \| 1 \| 2 \| 3 \| 4 \| 5 \| 6 \| undefined` |
-| `weekRule` | Optional / branch-dependent | `"calendar" \| "iso" \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `weekStartsOn` | Optional | `0 \| 1 \| 2 \| 3 \| 4 \| 5 \| 6 \| undefined` |
+| `weekRule` | Required in some forms | `"calendar" \| "iso" \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -1120,7 +1120,7 @@ Omit `as` to use `${field}_${unit}`; output-name collisions are rejected.
 
 ## `createBin2DData`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1138,16 +1138,16 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `id` | Required | `string` |
-| `source` | Optional / branch-dependent | `string \| undefined` |
+| `source` | Optional | `string \| undefined` |
 | `x` | Required | `string` |
 | `y` | Required | `string` |
-| `bins` | Optional / branch-dependent | `number \| Bin2DCounts \| undefined` |
-| `extent` | Optional / branch-dependent | `Bin2DExtent \| undefined` |
-| `assignment` | Optional / branch-dependent | `"edges" \| "step" \| undefined` |
-| `includeEmpty` | Optional / branch-dependent | `boolean \| undefined` |
-| `members` | Optional / branch-dependent | `boolean \| undefined` |
-| `as` | Optional / branch-dependent | `Bin2DOutputFields \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `bins` | Optional | `number \| Bin2DCounts \| undefined` |
+| `extent` | Optional | `Bin2DExtent \| undefined` |
+| `assignment` | Optional | `"edges" \| "step" \| undefined` |
+| `includeEmpty` | Optional | `boolean \| undefined` |
+| `members` | Optional | `boolean \| undefined` |
+| `as` | Optional | `Bin2DOutputFields \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -1166,7 +1166,7 @@ direct visual consumers. [Rectangular 2D bins](../../api/data/bin2d.md)
 
 ## `editBin2DData`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1183,17 +1183,17 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `source` | Optional / branch-dependent | `string \| undefined` |
-| `x` | Optional / branch-dependent | `string \| undefined` |
-| `y` | Optional / branch-dependent | `string \| undefined` |
-| `bins` | Optional / branch-dependent | `number \| Bin2DCounts \| undefined` |
-| `extent` | Optional / branch-dependent | `Bin2DExtent \| undefined` |
-| `assignment` | Optional / branch-dependent | `"edges" \| "step" \| undefined` |
-| `includeEmpty` | Optional / branch-dependent | `boolean \| undefined` |
-| `members` | Optional / branch-dependent | `boolean \| undefined` |
-| `as` | Optional / branch-dependent | `DatasetBin2DOutputFields \| undefined` |
-| `dependents` | Optional / branch-dependent | `DerivedDataDependents \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `source` | Optional | `string \| undefined` |
+| `x` | Optional | `string \| undefined` |
+| `y` | Optional | `string \| undefined` |
+| `bins` | Optional | `number \| Bin2DCounts \| undefined` |
+| `extent` | Optional | `Bin2DExtent \| undefined` |
+| `assignment` | Optional | `"edges" \| "step" \| undefined` |
+| `includeEmpty` | Optional | `boolean \| undefined` |
+| `members` | Optional | `boolean \| undefined` |
+| `as` | Optional | `DatasetBin2DOutputFields \| undefined` |
+| `dependents` | Optional | `DerivedDataDependents \| undefined` |
 
 </details>
 
@@ -1214,9 +1214,9 @@ rebind direct visual consumers, and safely release the prior revision.
 
 ## `editDerivedData`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.15. See [release compatibility](../../version.md).
 
 ```typescript
 editDerivedData(options: TargetedOptions<EditDerivedDataOptions>): ChartProgram;
@@ -1233,7 +1233,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | --- | --- | --- |
 | `target` | Required | `string \| ActionTargetList \| ScopedActionTarget` |
 | `definition` | Required | `RequestedDatasetTransform` |
-| `dependents` | Optional / branch-dependent | `DerivedDataDependents \| undefined` |
+| `dependents` | Optional | `DerivedDataDependents \| undefined` |
 
 </details>
 
@@ -1243,9 +1243,9 @@ Behavior, inference, resets, and errors: [Focused core data editing](./charts-da
 
 ## `editFilteredData`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.15. See [release compatibility](../../version.md).
 
 ```typescript
 editFilteredData(options: TargetedOptions<EditFilteredDataOptions>): ChartProgram;
@@ -1260,15 +1260,15 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `where` | Optional / branch-dependent | `ComputedExpressionV2 \| undefined` |
-| `field` | Optional / branch-dependent | `string \| undefined` |
-| `nulls` | Optional / branch-dependent | `"exclude" \| "include" \| false \| undefined` |
-| `oneOf` | Optional / branch-dependent | `readonly [DatasetScalar, ...DatasetScalar[]] \| undefined` |
-| `noneOf` | Optional / branch-dependent | `readonly [DatasetScalar, ...DatasetScalar[]] \| undefined` |
-| `predicate` | Optional / branch-dependent | `FilterComparison \| undefined` |
-| `range` | Optional / branch-dependent | `FilterRangePatch \| undefined` |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `dependents` | Optional / branch-dependent | `DerivedDataDependents \| undefined` |
+| `where` | Required in some forms | `ComputedExpressionV2 \| undefined` |
+| `field` | Optional | `string \| undefined` |
+| `nulls` | Optional | `"exclude" \| "include" \| false \| undefined` |
+| `oneOf` | Required in some forms | `readonly [DatasetScalar, ...DatasetScalar[]] \| undefined` |
+| `noneOf` | Required in some forms | `readonly [DatasetScalar, ...DatasetScalar[]] \| undefined` |
+| `predicate` | Required in some forms | `FilterComparison \| undefined` |
+| `range` | Required in some forms | `FilterRangePatch \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `dependents` | Optional | `DerivedDataDependents \| undefined` |
 
 </details>
 
@@ -1278,9 +1278,9 @@ Behavior, inference, resets, and errors: [Focused core data editing](./charts-da
 
 ## `editTimeUnitData`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.15. See [release compatibility](../../version.md).
 
 ```typescript
 editTimeUnitData(options: TargetedOptions<EditTimeUnitDataOptions>): ChartProgram;
@@ -1295,16 +1295,16 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `dependents` | Optional / branch-dependent | `DerivedDataDependents \| undefined` |
-| `missing` | Optional / branch-dependent | `"error" \| "null" \| undefined` |
-| `field` | Optional / branch-dependent | `string \| undefined` |
-| `temporalUnit` | Optional / branch-dependent | `TemporalInputUnit \| undefined` |
-| `as` | Optional / branch-dependent | `string \| undefined` |
-| `timeZone` | Optional / branch-dependent | `string \| undefined` |
-| `unit` | Optional / branch-dependent | `"day" \| "hour" \| "minute" \| "month" \| "quarter" \| "second" \| "week" \| "weekday" \| "year" \| undefined` |
-| `weekStartsOn` | Optional / branch-dependent | `0 \| 1 \| 2 \| 3 \| 4 \| 5 \| 6 \| undefined` |
-| `weekRule` | Optional / branch-dependent | `"calendar" \| "iso" \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `dependents` | Optional | `DerivedDataDependents \| undefined` |
+| `missing` | Optional | `"error" \| "null" \| undefined` |
+| `field` | Optional | `string \| undefined` |
+| `temporalUnit` | Optional | `TemporalInputUnit \| undefined` |
+| `as` | Optional | `string \| undefined` |
+| `timeZone` | Optional | `string \| undefined` |
+| `unit` | Optional | `"day" \| "hour" \| "minute" \| "month" \| "quarter" \| "second" \| "week" \| "weekday" \| "year" \| undefined` |
+| `weekStartsOn` | Optional | `0 \| 1 \| 2 \| 3 \| 4 \| 5 \| 6 \| undefined` |
+| `weekRule` | Optional | `"calendar" \| "iso" \| undefined` |
 
 </details>
 
@@ -1314,9 +1314,9 @@ Behavior, inference, resets, and errors: [Focused core data editing](./charts-da
 
 ## `editWindowData`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.15. See [release compatibility](../../version.md).
 
 ```typescript
 editWindowData(options: TargetedOptions<EditWindowDataOptions>): ChartProgram;
@@ -1331,12 +1331,12 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `dependents` | Optional / branch-dependent | `DerivedDataDependents \| undefined` |
-| `partitionBy` | Optional / branch-dependent | `string \| readonly string[] \| undefined` |
-| `sortBy` | Optional / branch-dependent | `readonly WindowSort[] \| undefined` |
-| `operations` | Optional / branch-dependent | `readonly WindowOperation[] \| undefined` |
-| `temporalUnit` | Optional / branch-dependent | `TemporalInputUnit \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `dependents` | Optional | `DerivedDataDependents \| undefined` |
+| `partitionBy` | Optional | `string \| readonly string[] \| undefined` |
+| `sortBy` | Optional | `readonly WindowSort[] \| undefined` |
+| `operations` | Optional | `readonly WindowOperation[] \| undefined` |
+| `temporalUnit` | Optional | `TemporalInputUnit \| undefined` |
 
 </details>
 
@@ -1346,9 +1346,9 @@ Behavior, inference, resets, and errors: [Focused core data editing](./charts-da
 
 ## `editDensityData`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.15. See [release compatibility](../../version.md).
 
 ```typescript
 editDensityData(options: TargetedOptions<EditDensityDataOptions>): ChartProgram;
@@ -1363,18 +1363,18 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `dependents` | Optional / branch-dependent | `DerivedDataDependents \| undefined` |
-| `field` | Optional / branch-dependent | `string \| undefined` |
-| `groupBy` | Optional / branch-dependent | `string \| undefined` |
-| `bandwidth` | Optional / branch-dependent | `number \| "auto" \| undefined` |
-| `extent` | Optional / branch-dependent | `"auto" \| readonly [number, number] \| undefined` |
-| `steps` | Optional / branch-dependent | `number \| undefined` |
-| `kernel` | Optional / branch-dependent | `DensityKernel \| undefined` |
-| `normalization` | Optional / branch-dependent | `DensityNormalization \| undefined` |
-| `missing` | Optional / branch-dependent | `"drop" \| "error" \| undefined` |
-| `as` | Optional / branch-dependent | `readonly [string, string] \| undefined` |
-| `weight` | Optional / branch-dependent | `false \| StatisticalWeight \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `dependents` | Optional | `DerivedDataDependents \| undefined` |
+| `field` | Optional | `string \| undefined` |
+| `groupBy` | Optional | `string \| undefined` |
+| `bandwidth` | Optional | `number \| "auto" \| undefined` |
+| `extent` | Optional | `"auto" \| readonly [number, number] \| undefined` |
+| `steps` | Optional | `number \| undefined` |
+| `kernel` | Optional | `DensityKernel \| undefined` |
+| `normalization` | Optional | `DensityNormalization \| undefined` |
+| `missing` | Optional | `"drop" \| "error" \| undefined` |
+| `as` | Optional | `readonly [string, string] \| undefined` |
+| `weight` | Optional | `false \| StatisticalWeight \| undefined` |
 
 </details>
 
@@ -1384,9 +1384,9 @@ Behavior, inference, resets, and errors: [Focused core data editing](./charts-da
 
 ## `editRegressionData`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.15. See [release compatibility](../../version.md).
 
 ```typescript
 editRegressionData(options: TargetedOptions<EditRegressionDataOptions>): ChartProgram;
@@ -1401,21 +1401,21 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `dependents` | Optional / branch-dependent | `DerivedDataDependents \| undefined` |
-| `method` | Optional / branch-dependent | `"exp" \| "linear" \| "loess" \| "polynomial" \| undefined` |
-| `interval` | Optional / branch-dependent | `false \| RegressionInterval \| undefined` |
-| `degree` | Optional / branch-dependent | `number \| undefined` |
-| `span` | Optional / branch-dependent | `number \| undefined` |
-| `robustIterations` | Optional / branch-dependent | `number \| undefined` |
-| `confidenceMethod` | Optional / branch-dependent | `ConfidenceIntervalMethod \| undefined` |
-| `level` | Optional / branch-dependent | `number \| undefined` |
-| `confidence` | Optional / branch-dependent | `number \| undefined` |
-| `predict` | Optional / branch-dependent | `RegressionPredictOptions \| undefined` |
-| `x` | Optional / branch-dependent | `string \| undefined` |
-| `y` | Optional / branch-dependent | `string \| undefined` |
-| `groupBy` | Optional / branch-dependent | `string \| undefined` |
-| `missing` | Optional / branch-dependent | `"drop" \| "error" \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `dependents` | Optional | `DerivedDataDependents \| undefined` |
+| `method` | Optional | `"exp" \| "linear" \| "loess" \| "polynomial" \| undefined` |
+| `interval` | Optional | `false \| RegressionInterval \| undefined` |
+| `degree` | Optional | `number \| undefined` |
+| `span` | Optional | `number \| undefined` |
+| `robustIterations` | Optional | `number \| undefined` |
+| `confidenceMethod` | Optional | `ConfidenceIntervalMethod \| undefined` |
+| `level` | Optional | `number \| undefined` |
+| `confidence` | Optional | `number \| undefined` |
+| `predict` | Optional | `RegressionPredictOptions \| undefined` |
+| `x` | Optional | `string \| undefined` |
+| `y` | Optional | `string \| undefined` |
+| `groupBy` | Optional | `string \| undefined` |
+| `missing` | Optional | `"drop" \| "error" \| undefined` |
 
 </details>
 
@@ -1425,9 +1425,9 @@ Behavior, inference, resets, and errors: [Focused core data editing](./charts-da
 
 ## `editRegressionStatisticsData`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.19. See [release compatibility](../../version.md).
 
 ```typescript
 editRegressionStatisticsData(options?: TargetedOptions<EditRegressionStatisticsDataOptions>): ChartProgram;
@@ -1442,8 +1442,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `source` | Optional / branch-dependent | `string \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `source` | Optional | `string \| undefined` |
 
 </details>
 
@@ -1460,7 +1460,7 @@ Omitted source preserves the current fit. Target omission requires a current or 
 
 ## `createCoordinate`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1477,11 +1477,11 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `id` | Optional / branch-dependent | `string \| undefined` |
-| `type` | Optional / branch-dependent | `"cartesian" \| "geo" \| "parallel" \| "polar" \| undefined` |
-| `layers` | Optional / branch-dependent | `readonly string[] \| undefined` |
-| `projection` | Optional / branch-dependent | `string \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `id` | Optional | `string \| undefined` |
+| `type` | Required in some forms | `"cartesian" \| "geo" \| "parallel" \| "polar" \| undefined` |
+| `layers` | Optional | `readonly string[] \| undefined` |
+| `projection` | Optional | `string \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -1491,9 +1491,9 @@ Behavior, inference, resets, and errors: [Semantic resources and regression laye
 
 ## `editCoordinate`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.15. See [release compatibility](../../version.md).
 
 ```typescript
 editCoordinate(options: TargetedOptions<EditCoordinateOptions>): ChartProgram;
@@ -1509,9 +1509,9 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `target` | Required | `string \| ActionTargetList \| ScopedActionTarget` |
-| `aspect` | Optional / branch-dependent | `CoordinateAspect \| undefined` |
-| `polarFrame` | Optional / branch-dependent | `PolarFrameOptions \| undefined` |
-| `projection` | Optional / branch-dependent | `string \| undefined` |
+| `aspect` | Required in some forms | `CoordinateAspect \| undefined` |
+| `polarFrame` | Required in some forms | `PolarFrameOptions \| undefined` |
+| `projection` | Required in some forms | `string \| undefined` |
 
 </details>
 
@@ -1521,7 +1521,7 @@ Behavior, inference, resets, and errors: [Semantic resources and regression laye
 
 ## `createScale`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1538,30 +1538,30 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `radialMapping` | Optional / branch-dependent | `RadialMapping \| undefined` |
+| `radialMapping` | Optional | `RadialMapping \| undefined` |
 | `id` | Required | `string` |
-| `type` | Optional / branch-dependent | `ScaleType \| undefined` |
-| `domain` | Optional / branch-dependent | `"auto" \| readonly unknown[] \| undefined` |
-| `emptyDomain` | Optional / branch-dependent | `"preserve" \| "require-explicit" \| undefined` |
-| `range` | Optional / branch-dependent | `ScaleRange \| undefined` |
-| `nice` | Optional / branch-dependent | `boolean \| LinearNiceCountOptions \| undefined` |
-| `zero` | Optional / branch-dependent | `boolean \| undefined` |
-| `clamp` | Optional / branch-dependent | `boolean \| undefined` |
-| `reverse` | Optional / branch-dependent | `boolean \| undefined` |
-| `base` | Optional / branch-dependent | `number \| undefined` |
-| `exponent` | Optional / branch-dependent | `number \| undefined` |
-| `constant` | Optional / branch-dependent | `number \| undefined` |
-| `paddingInner` | Optional / branch-dependent | `number \| undefined` |
-| `paddingOuter` | Optional / branch-dependent | `number \| undefined` |
-| `padding` | Optional / branch-dependent | `number \| undefined` |
-| `align` | Optional / branch-dependent | `number \| undefined` |
-| `palette` | Optional / branch-dependent | `Palette \| undefined` |
-| `interpolate` | Optional / branch-dependent | `ContinuousColorInterpolation \| undefined` |
-| `whitePoint` | Optional / branch-dependent | `"d50" \| "d65" \| undefined` |
-| `gamma` | Optional / branch-dependent | `number \| undefined` |
-| `midpoint` | Optional / branch-dependent | `number \| "auto" \| undefined` |
-| `unknown` | Optional / branch-dependent | `unknown` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `type` | Optional | `ScaleType \| undefined` |
+| `domain` | Optional | `"auto" \| readonly unknown[] \| undefined` |
+| `emptyDomain` | Optional | `"preserve" \| "require-explicit" \| undefined` |
+| `range` | Optional | `ScaleRange \| undefined` |
+| `nice` | Optional | `boolean \| LinearNiceCountOptions \| undefined` |
+| `zero` | Optional | `boolean \| undefined` |
+| `clamp` | Optional | `boolean \| undefined` |
+| `reverse` | Optional | `boolean \| undefined` |
+| `base` | Optional | `number \| undefined` |
+| `exponent` | Optional | `number \| undefined` |
+| `constant` | Optional | `number \| undefined` |
+| `paddingInner` | Optional | `number \| undefined` |
+| `paddingOuter` | Optional | `number \| undefined` |
+| `padding` | Optional | `number \| undefined` |
+| `align` | Optional | `number \| undefined` |
+| `palette` | Optional | `Palette \| undefined` |
+| `interpolate` | Optional | `ContinuousColorInterpolation \| undefined` |
+| `whitePoint` | Optional | `"d50" \| "d65" \| undefined` |
+| `gamma` | Optional | `number \| undefined` |
+| `midpoint` | Optional | `number \| "auto" \| undefined` |
+| `unknown` | Optional | `unknown` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -1571,7 +1571,7 @@ Behavior, inference, resets, and errors: [Extension and scale contracts](./exten
 
 ## `editScale`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1588,30 +1588,30 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `radialMapping` | Optional / branch-dependent | `RadialMapping \| undefined` |
-| `id` | Optional / branch-dependent | `string \| undefined` |
-| `type` | Optional / branch-dependent | `ScaleType \| undefined` |
-| `domain` | Optional / branch-dependent | `"auto" \| readonly unknown[] \| undefined` |
-| `emptyDomain` | Optional / branch-dependent | `"preserve" \| "require-explicit" \| undefined` |
-| `range` | Optional / branch-dependent | `ScaleRange \| undefined` |
-| `nice` | Optional / branch-dependent | `boolean \| LinearNiceCountOptions \| undefined` |
-| `zero` | Optional / branch-dependent | `boolean \| undefined` |
-| `clamp` | Optional / branch-dependent | `boolean \| undefined` |
-| `reverse` | Optional / branch-dependent | `boolean \| undefined` |
-| `base` | Optional / branch-dependent | `number \| undefined` |
-| `exponent` | Optional / branch-dependent | `number \| undefined` |
-| `constant` | Optional / branch-dependent | `number \| undefined` |
-| `paddingInner` | Optional / branch-dependent | `number \| undefined` |
-| `paddingOuter` | Optional / branch-dependent | `number \| undefined` |
-| `padding` | Optional / branch-dependent | `number \| undefined` |
-| `align` | Optional / branch-dependent | `number \| undefined` |
-| `palette` | Optional / branch-dependent | `Palette \| undefined` |
-| `interpolate` | Optional / branch-dependent | `ContinuousColorInterpolation \| undefined` |
-| `whitePoint` | Optional / branch-dependent | `"auto" \| "d50" \| "d65" \| undefined` |
-| `gamma` | Optional / branch-dependent | `number \| "auto" \| undefined` |
-| `midpoint` | Optional / branch-dependent | `number \| "auto" \| undefined` |
-| `unknown` | Optional / branch-dependent | `unknown` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `radialMapping` | Optional | `RadialMapping \| undefined` |
+| `id` | Optional | `string \| undefined` |
+| `type` | Optional | `ScaleType \| undefined` |
+| `domain` | Optional | `"auto" \| readonly unknown[] \| undefined` |
+| `emptyDomain` | Optional | `"preserve" \| "require-explicit" \| undefined` |
+| `range` | Optional | `ScaleRange \| undefined` |
+| `nice` | Optional | `boolean \| LinearNiceCountOptions \| undefined` |
+| `zero` | Optional | `boolean \| undefined` |
+| `clamp` | Optional | `boolean \| undefined` |
+| `reverse` | Optional | `boolean \| undefined` |
+| `base` | Optional | `number \| undefined` |
+| `exponent` | Optional | `number \| undefined` |
+| `constant` | Optional | `number \| undefined` |
+| `paddingInner` | Optional | `number \| undefined` |
+| `paddingOuter` | Optional | `number \| undefined` |
+| `padding` | Optional | `number \| undefined` |
+| `align` | Optional | `number \| undefined` |
+| `palette` | Optional | `Palette \| undefined` |
+| `interpolate` | Optional | `ContinuousColorInterpolation \| undefined` |
+| `whitePoint` | Optional | `"auto" \| "d50" \| "d65" \| undefined` |
+| `gamma` | Optional | `number \| "auto" \| undefined` |
+| `midpoint` | Optional | `number \| "auto" \| undefined` |
+| `unknown` | Optional | `unknown` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -1621,9 +1621,9 @@ Behavior, inference, resets, and errors: [Extension and scale contracts](./exten
 
 ## `editXScale`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.15. See [release compatibility](../../version.md).
 
 ```typescript
 editXScale(options: TargetedOptions<EditXScaleOptions>): ChartProgram;
@@ -1638,23 +1638,23 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `id` | Optional / branch-dependent | `string \| undefined` |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `reverse` | Optional / branch-dependent | `boolean \| undefined` |
-| `type` | Optional / branch-dependent | `"band" \| "linear" \| "log" \| "point" \| "pow" \| "sqrt" \| "symlog" \| "time" \| undefined` |
-| `domain` | Optional / branch-dependent | `"auto" \| readonly unknown[] \| readonly [number, number] \| undefined` |
-| `range` | Optional / branch-dependent | `"auto" \| readonly [number, number] \| undefined` |
-| `unknown` | Optional / branch-dependent | `number \| undefined` |
-| `paddingInner` | Optional / branch-dependent | `number \| undefined` |
-| `paddingOuter` | Optional / branch-dependent | `number \| undefined` |
-| `align` | Optional / branch-dependent | `number \| undefined` |
-| `padding` | Optional / branch-dependent | `number \| undefined` |
-| `clamp` | Optional / branch-dependent | `boolean \| undefined` |
-| `nice` | Optional / branch-dependent | `boolean \| undefined` |
-| `zero` | Optional / branch-dependent | `boolean \| undefined` |
-| `base` | Optional / branch-dependent | `number \| undefined` |
-| `exponent` | Optional / branch-dependent | `number \| undefined` |
-| `constant` | Optional / branch-dependent | `number \| undefined` |
+| `id` | Optional | `string \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `reverse` | Optional | `boolean \| undefined` |
+| `type` | Required in some forms | `"band" \| "linear" \| "log" \| "point" \| "pow" \| "sqrt" \| "symlog" \| "time" \| undefined` |
+| `domain` | Optional | `"auto" \| readonly unknown[] \| readonly [number, number] \| undefined` |
+| `range` | Optional | `"auto" \| readonly [number, number] \| undefined` |
+| `unknown` | Optional | `number \| undefined` |
+| `paddingInner` | Optional | `number \| undefined` |
+| `paddingOuter` | Optional | `number \| undefined` |
+| `align` | Optional | `number \| undefined` |
+| `padding` | Optional | `number \| undefined` |
+| `clamp` | Optional | `boolean \| undefined` |
+| `nice` | Optional | `boolean \| undefined` |
+| `zero` | Optional | `boolean \| undefined` |
+| `base` | Optional | `number \| undefined` |
+| `exponent` | Optional | `number \| undefined` |
+| `constant` | Optional | `number \| undefined` |
 
 </details>
 
@@ -1664,9 +1664,9 @@ Behavior, inference, resets, and errors: [Focused channel scale editors](./chart
 
 ## `editYScale`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.15. See [release compatibility](../../version.md).
 
 ```typescript
 editYScale(options: TargetedOptions<EditYScaleOptions>): ChartProgram;
@@ -1681,23 +1681,23 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `id` | Optional / branch-dependent | `string \| undefined` |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `reverse` | Optional / branch-dependent | `boolean \| undefined` |
-| `type` | Optional / branch-dependent | `"band" \| "linear" \| "log" \| "point" \| "pow" \| "sqrt" \| "symlog" \| "time" \| undefined` |
-| `domain` | Optional / branch-dependent | `"auto" \| readonly unknown[] \| readonly [number, number] \| undefined` |
-| `range` | Optional / branch-dependent | `"auto" \| readonly [number, number] \| undefined` |
-| `unknown` | Optional / branch-dependent | `number \| undefined` |
-| `paddingInner` | Optional / branch-dependent | `number \| undefined` |
-| `paddingOuter` | Optional / branch-dependent | `number \| undefined` |
-| `align` | Optional / branch-dependent | `number \| undefined` |
-| `padding` | Optional / branch-dependent | `number \| undefined` |
-| `clamp` | Optional / branch-dependent | `boolean \| undefined` |
-| `nice` | Optional / branch-dependent | `boolean \| undefined` |
-| `zero` | Optional / branch-dependent | `boolean \| undefined` |
-| `base` | Optional / branch-dependent | `number \| undefined` |
-| `exponent` | Optional / branch-dependent | `number \| undefined` |
-| `constant` | Optional / branch-dependent | `number \| undefined` |
+| `id` | Optional | `string \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `reverse` | Optional | `boolean \| undefined` |
+| `type` | Required in some forms | `"band" \| "linear" \| "log" \| "point" \| "pow" \| "sqrt" \| "symlog" \| "time" \| undefined` |
+| `domain` | Optional | `"auto" \| readonly unknown[] \| readonly [number, number] \| undefined` |
+| `range` | Optional | `"auto" \| readonly [number, number] \| undefined` |
+| `unknown` | Optional | `number \| undefined` |
+| `paddingInner` | Optional | `number \| undefined` |
+| `paddingOuter` | Optional | `number \| undefined` |
+| `align` | Optional | `number \| undefined` |
+| `padding` | Optional | `number \| undefined` |
+| `clamp` | Optional | `boolean \| undefined` |
+| `nice` | Optional | `boolean \| undefined` |
+| `zero` | Optional | `boolean \| undefined` |
+| `base` | Optional | `number \| undefined` |
+| `exponent` | Optional | `number \| undefined` |
+| `constant` | Optional | `number \| undefined` |
 
 </details>
 
@@ -1707,9 +1707,9 @@ Behavior, inference, resets, and errors: [Focused channel scale editors](./chart
 
 ## `editXOffsetScale`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.15. See [release compatibility](../../version.md).
 
 ```typescript
 editXOffsetScale(options: TargetedOptions<EditXOffsetScaleOptions>): ChartProgram;
@@ -1725,12 +1725,12 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `target` | Required | `string \| ActionTargetList \| ScopedActionTarget` |
-| `domain` | Optional / branch-dependent | `"auto" \| readonly unknown[] \| undefined` |
-| `reverse` | Optional / branch-dependent | `boolean \| undefined` |
-| `paddingInner` | Optional / branch-dependent | `number \| undefined` |
-| `paddingOuter` | Optional / branch-dependent | `number \| undefined` |
-| `padding` | Optional / branch-dependent | `number \| undefined` |
-| `align` | Optional / branch-dependent | `number \| undefined` |
+| `domain` | Optional | `"auto" \| readonly unknown[] \| undefined` |
+| `reverse` | Optional | `boolean \| undefined` |
+| `paddingInner` | Optional | `number \| undefined` |
+| `paddingOuter` | Optional | `number \| undefined` |
+| `padding` | Optional | `number \| undefined` |
+| `align` | Optional | `number \| undefined` |
 
 </details>
 
@@ -1740,9 +1740,9 @@ Behavior, inference, resets, and errors: [Focused channel scale editors](./chart
 
 ## `editYOffsetScale`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.15. See [release compatibility](../../version.md).
 
 ```typescript
 editYOffsetScale(options: TargetedOptions<EditYOffsetScaleOptions>): ChartProgram;
@@ -1758,12 +1758,12 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `target` | Required | `string \| ActionTargetList \| ScopedActionTarget` |
-| `domain` | Optional / branch-dependent | `"auto" \| readonly unknown[] \| undefined` |
-| `reverse` | Optional / branch-dependent | `boolean \| undefined` |
-| `paddingInner` | Optional / branch-dependent | `number \| undefined` |
-| `paddingOuter` | Optional / branch-dependent | `number \| undefined` |
-| `padding` | Optional / branch-dependent | `number \| undefined` |
-| `align` | Optional / branch-dependent | `number \| undefined` |
+| `domain` | Optional | `"auto" \| readonly unknown[] \| undefined` |
+| `reverse` | Optional | `boolean \| undefined` |
+| `paddingInner` | Optional | `number \| undefined` |
+| `paddingOuter` | Optional | `number \| undefined` |
+| `padding` | Optional | `number \| undefined` |
+| `align` | Optional | `number \| undefined` |
 
 </details>
 
@@ -1773,9 +1773,9 @@ Behavior, inference, resets, and errors: [Focused channel scale editors](./chart
 
 ## `editParallelScale`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.15. See [release compatibility](../../version.md).
 
 ```typescript
 editParallelScale(options: TargetedOptions<EditParallelScaleOptions>): ChartProgram;
@@ -1792,21 +1792,21 @@ Generated from the current TypeScript declaration. Union branches can require di
 | --- | --- | --- |
 | `target` | Required | `string \| ActionTargetList \| ScopedActionTarget` |
 | `dimension` | Required | `string` |
-| `reverse` | Optional / branch-dependent | `boolean \| undefined` |
-| `type` | Optional / branch-dependent | `"band" \| "linear" \| "log" \| "point" \| "pow" \| "sqrt" \| "symlog" \| undefined` |
-| `domain` | Optional / branch-dependent | `"auto" \| readonly unknown[] \| readonly [number, number] \| undefined` |
-| `range` | Optional / branch-dependent | `"auto" \| readonly [number, number] \| undefined` |
-| `unknown` | Optional / branch-dependent | `number \| undefined` |
-| `paddingInner` | Optional / branch-dependent | `number \| undefined` |
-| `paddingOuter` | Optional / branch-dependent | `number \| undefined` |
-| `align` | Optional / branch-dependent | `number \| undefined` |
-| `padding` | Optional / branch-dependent | `number \| undefined` |
-| `zero` | Optional / branch-dependent | `boolean \| undefined` |
-| `clamp` | Optional / branch-dependent | `boolean \| undefined` |
-| `base` | Optional / branch-dependent | `number \| undefined` |
-| `exponent` | Optional / branch-dependent | `number \| undefined` |
-| `constant` | Optional / branch-dependent | `number \| undefined` |
-| `nice` | Optional / branch-dependent | `boolean \| LinearNiceCountOptions \| undefined` |
+| `reverse` | Optional | `boolean \| undefined` |
+| `type` | Required in some forms | `"band" \| "linear" \| "log" \| "point" \| "pow" \| "sqrt" \| "symlog" \| undefined` |
+| `domain` | Optional | `"auto" \| readonly unknown[] \| readonly [number, number] \| undefined` |
+| `range` | Optional | `"auto" \| readonly [number, number] \| undefined` |
+| `unknown` | Optional | `number \| undefined` |
+| `paddingInner` | Optional | `number \| undefined` |
+| `paddingOuter` | Optional | `number \| undefined` |
+| `align` | Optional | `number \| undefined` |
+| `padding` | Optional | `number \| undefined` |
+| `zero` | Optional | `boolean \| undefined` |
+| `clamp` | Optional | `boolean \| undefined` |
+| `base` | Optional | `number \| undefined` |
+| `exponent` | Optional | `number \| undefined` |
+| `constant` | Optional | `number \| undefined` |
+| `nice` | Optional | `boolean \| LinearNiceCountOptions \| undefined` |
 
 </details>
 
@@ -1816,9 +1816,9 @@ Behavior, inference, resets, and errors: [Focused channel scale editors](./chart
 
 ## `editThetaScale`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.15. See [release compatibility](../../version.md).
 
 ```typescript
 editThetaScale(options: TargetedOptions<EditThetaScaleOptions>): ChartProgram;
@@ -1833,19 +1833,19 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `id` | Optional / branch-dependent | `string \| undefined` |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `type` | Optional / branch-dependent | `"band" \| "linear" \| "point" \| "time" \| undefined` |
-| `domain` | Optional / branch-dependent | `"auto" \| readonly unknown[] \| undefined` |
-| `range` | Optional / branch-dependent | `"auto" \| readonly [number, number] \| undefined` |
-| `nice` | Optional / branch-dependent | `boolean \| undefined` |
-| `zero` | Optional / branch-dependent | `boolean \| undefined` |
-| `clamp` | Optional / branch-dependent | `boolean \| undefined` |
-| `reverse` | Optional / branch-dependent | `boolean \| undefined` |
-| `paddingInner` | Optional / branch-dependent | `number \| undefined` |
-| `paddingOuter` | Optional / branch-dependent | `number \| undefined` |
-| `padding` | Optional / branch-dependent | `number \| undefined` |
-| `align` | Optional / branch-dependent | `number \| undefined` |
+| `id` | Optional | `string \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `type` | Optional | `"band" \| "linear" \| "point" \| "time" \| undefined` |
+| `domain` | Optional | `"auto" \| readonly unknown[] \| undefined` |
+| `range` | Optional | `"auto" \| readonly [number, number] \| undefined` |
+| `nice` | Optional | `boolean \| undefined` |
+| `zero` | Optional | `boolean \| undefined` |
+| `clamp` | Optional | `boolean \| undefined` |
+| `reverse` | Optional | `boolean \| undefined` |
+| `paddingInner` | Optional | `number \| undefined` |
+| `paddingOuter` | Optional | `number \| undefined` |
+| `padding` | Optional | `number \| undefined` |
+| `align` | Optional | `number \| undefined` |
 
 </details>
 
@@ -1855,9 +1855,9 @@ Behavior, inference, resets, and errors: [Focused channel scale editors](./chart
 
 ## `editRScale`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.15. See [release compatibility](../../version.md).
 
 ```typescript
 editRScale(options: TargetedOptions<EditRScaleOptions>): ChartProgram;
@@ -1872,19 +1872,19 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `id` | Optional / branch-dependent | `string \| undefined` |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `type` | Optional / branch-dependent | `"linear" \| "log" \| "pow" \| "sqrt" \| "symlog" \| undefined` |
-| `domain` | Optional / branch-dependent | `"auto" \| readonly [number, number] \| undefined` |
-| `range` | Optional / branch-dependent | `"auto" \| readonly [number, number] \| undefined` |
-| `nice` | Optional / branch-dependent | `boolean \| undefined` |
-| `zero` | Optional / branch-dependent | `boolean \| undefined` |
-| `clamp` | Optional / branch-dependent | `boolean \| undefined` |
-| `reverse` | Optional / branch-dependent | `boolean \| undefined` |
-| `base` | Optional / branch-dependent | `number \| undefined` |
-| `exponent` | Optional / branch-dependent | `number \| undefined` |
-| `constant` | Optional / branch-dependent | `number \| undefined` |
-| `radialMapping` | Optional / branch-dependent | `RadialMapping \| undefined` |
+| `id` | Optional | `string \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `type` | Optional | `"linear" \| "log" \| "pow" \| "sqrt" \| "symlog" \| undefined` |
+| `domain` | Optional | `"auto" \| readonly [number, number] \| undefined` |
+| `range` | Optional | `"auto" \| readonly [number, number] \| undefined` |
+| `nice` | Optional | `boolean \| undefined` |
+| `zero` | Optional | `boolean \| undefined` |
+| `clamp` | Optional | `boolean \| undefined` |
+| `reverse` | Optional | `boolean \| undefined` |
+| `base` | Optional | `number \| undefined` |
+| `exponent` | Optional | `number \| undefined` |
+| `constant` | Optional | `number \| undefined` |
+| `radialMapping` | Optional | `RadialMapping \| undefined` |
 
 </details>
 
@@ -1894,9 +1894,9 @@ Behavior, inference, resets, and errors: [Focused channel scale editors](./chart
 
 ## `editColorScale`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.15. See [release compatibility](../../version.md).
 
 ```typescript
 editColorScale(options: TargetedOptions<EditColorScaleOptions>): ChartProgram;
@@ -1911,22 +1911,22 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `id` | Optional / branch-dependent | `string \| undefined` |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `domain` | Optional / branch-dependent | `"auto" \| readonly unknown[] \| readonly number[] \| readonly [unknown, unknown] \| readonly [number, number] \| undefined` |
-| `range` | Optional / branch-dependent | `"auto" \| readonly string[] \| { readonly palette: Palette; } \| { readonly palette: Palette; } \| readonly [string, string, ...string[]] \| undefined` |
-| `palette` | Optional / branch-dependent | `"accent" \| "bluegreen" \| "blueorange" \| "bluepurple" \| "blues" \| "brownbluegreen" \| "browns" \| "category10" \| "category20" \| "category20b" \| "category20c" \| "cividis" \| "dark2" \| ... 59 more ... \| undefined` |
-| `type` | Optional / branch-dependent | `"log" \| "ordinal" \| "pow" \| "quantile" \| "quantize" \| "sequential" \| "sqrt" \| "symlog" \| "threshold" \| undefined` |
-| `unknown` | Optional / branch-dependent | `string \| undefined` |
-| `whitePoint` | Optional / branch-dependent | `"auto" \| "d50" \| "d65" \| undefined` |
-| `gamma` | Optional / branch-dependent | `number \| "auto" \| undefined` |
-| `clamp` | Optional / branch-dependent | `boolean \| undefined` |
-| `reverse` | Optional / branch-dependent | `boolean \| undefined` |
-| `interpolate` | Optional / branch-dependent | `ContinuousColorInterpolation \| undefined` |
-| `midpoint` | Optional / branch-dependent | `number \| "auto" \| undefined` |
-| `base` | Optional / branch-dependent | `number \| undefined` |
-| `constant` | Optional / branch-dependent | `number \| undefined` |
-| `exponent` | Optional / branch-dependent | `number \| undefined` |
+| `id` | Optional | `string \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `domain` | Required in some forms | `"auto" \| readonly unknown[] \| readonly number[] \| readonly [unknown, unknown] \| readonly [number, number] \| undefined` |
+| `range` | Optional | `"auto" \| readonly string[] \| { readonly palette: Palette; } \| { readonly palette: Palette; } \| readonly [string, string, ...string[]] \| undefined` |
+| `palette` | Optional | `"accent" \| "bluegreen" \| "blueorange" \| "bluepurple" \| "blues" \| "brownbluegreen" \| "browns" \| "category10" \| "category20" \| "category20b" \| "category20c" \| "cividis" \| "dark2" \| ... 59 more ... \| undefined` |
+| `type` | Required in some forms | `"log" \| "ordinal" \| "pow" \| "quantile" \| "quantize" \| "sequential" \| "sqrt" \| "symlog" \| "threshold" \| undefined` |
+| `unknown` | Optional | `string \| undefined` |
+| `whitePoint` | Optional | `"auto" \| "d50" \| "d65" \| undefined` |
+| `gamma` | Optional | `number \| "auto" \| undefined` |
+| `clamp` | Optional | `boolean \| undefined` |
+| `reverse` | Optional | `boolean \| undefined` |
+| `interpolate` | Optional | `ContinuousColorInterpolation \| undefined` |
+| `midpoint` | Optional | `number \| "auto" \| undefined` |
+| `base` | Optional | `number \| undefined` |
+| `constant` | Optional | `number \| undefined` |
+| `exponent` | Optional | `number \| undefined` |
 
 </details>
 
@@ -1936,9 +1936,9 @@ Behavior, inference, resets, and errors: [Focused channel scale editors](./chart
 
 ## `editStrokeScale`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.15. See [release compatibility](../../version.md).
 
 ```typescript
 editStrokeScale(options: TargetedOptions<EditStrokeScaleOptions>): ChartProgram;
@@ -1954,20 +1954,20 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `target` | Required | `string \| ActionTargetList \| ScopedActionTarget` |
-| `whitePoint` | Optional / branch-dependent | `"auto" \| "d50" \| "d65" \| undefined` |
-| `gamma` | Optional / branch-dependent | `number \| "auto" \| undefined` |
-| `domain` | Optional / branch-dependent | `"auto" \| readonly unknown[] \| readonly number[] \| readonly [unknown, unknown] \| readonly [number, number] \| undefined` |
-| `range` | Optional / branch-dependent | `"auto" \| readonly string[] \| { readonly palette: Palette; } \| { readonly palette: Palette; } \| readonly [string, string, ...string[]] \| undefined` |
-| `palette` | Optional / branch-dependent | `"accent" \| "bluegreen" \| "blueorange" \| "bluepurple" \| "blues" \| "brownbluegreen" \| "browns" \| "category10" \| "category20" \| "category20b" \| "category20c" \| "cividis" \| "dark2" \| ... 59 more ... \| undefined` |
-| `type` | Optional / branch-dependent | `"log" \| "ordinal" \| "pow" \| "quantile" \| "quantize" \| "sequential" \| "sqrt" \| "symlog" \| "threshold" \| undefined` |
-| `unknown` | Optional / branch-dependent | `string \| undefined` |
-| `clamp` | Optional / branch-dependent | `boolean \| undefined` |
-| `reverse` | Optional / branch-dependent | `boolean \| undefined` |
-| `interpolate` | Optional / branch-dependent | `ContinuousColorInterpolation \| undefined` |
-| `midpoint` | Optional / branch-dependent | `number \| "auto" \| undefined` |
-| `base` | Optional / branch-dependent | `number \| undefined` |
-| `constant` | Optional / branch-dependent | `number \| undefined` |
-| `exponent` | Optional / branch-dependent | `number \| undefined` |
+| `whitePoint` | Optional | `"auto" \| "d50" \| "d65" \| undefined` |
+| `gamma` | Optional | `number \| "auto" \| undefined` |
+| `domain` | Required in some forms | `"auto" \| readonly unknown[] \| readonly number[] \| readonly [unknown, unknown] \| readonly [number, number] \| undefined` |
+| `range` | Optional | `"auto" \| readonly string[] \| { readonly palette: Palette; } \| { readonly palette: Palette; } \| readonly [string, string, ...string[]] \| undefined` |
+| `palette` | Optional | `"accent" \| "bluegreen" \| "blueorange" \| "bluepurple" \| "blues" \| "brownbluegreen" \| "browns" \| "category10" \| "category20" \| "category20b" \| "category20c" \| "cividis" \| "dark2" \| ... 59 more ... \| undefined` |
+| `type` | Required in some forms | `"log" \| "ordinal" \| "pow" \| "quantile" \| "quantize" \| "sequential" \| "sqrt" \| "symlog" \| "threshold" \| undefined` |
+| `unknown` | Optional | `string \| undefined` |
+| `clamp` | Optional | `boolean \| undefined` |
+| `reverse` | Optional | `boolean \| undefined` |
+| `interpolate` | Optional | `ContinuousColorInterpolation \| undefined` |
+| `midpoint` | Optional | `number \| "auto" \| undefined` |
+| `base` | Optional | `number \| undefined` |
+| `constant` | Optional | `number \| undefined` |
+| `exponent` | Optional | `number \| undefined` |
 
 </details>
 
@@ -1977,9 +1977,9 @@ Behavior, inference, resets, and errors: [Focused channel scale editors](./chart
 
 ## `editSizeScale`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.15. See [release compatibility](../../version.md).
 
 ```typescript
 editSizeScale(options: TargetedOptions<EditSizeScaleOptions>): ChartProgram;
@@ -1994,16 +1994,16 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `id` | Optional / branch-dependent | `string \| undefined` |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `type` | Optional / branch-dependent | `"linear" \| "log" \| "ordinal" \| "pow" \| "quantile" \| "quantize" \| "sqrt" \| "threshold" \| undefined` |
-| `domain` | Optional / branch-dependent | `"auto" \| readonly (string \| number \| boolean)[] \| readonly [number, number] \| readonly [number, ...number[]] \| readonly [string \| number \| boolean, ...(string \| number \| boolean)[]] \| undefined` |
-| `range` | Optional / branch-dependent | `"auto" \| readonly [number, number] \| readonly [number, ...number[]] \| readonly [number, number, ...number[]] \| undefined` |
-| `unknown` | Optional / branch-dependent | `number \| undefined` |
-| `clamp` | Optional / branch-dependent | `boolean \| undefined` |
-| `reverse` | Optional / branch-dependent | `boolean \| undefined` |
-| `base` | Optional / branch-dependent | `number \| undefined` |
-| `exponent` | Optional / branch-dependent | `number \| undefined` |
+| `id` | Optional | `string \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `type` | Required in some forms | `"linear" \| "log" \| "ordinal" \| "pow" \| "quantile" \| "quantize" \| "sqrt" \| "threshold" \| undefined` |
+| `domain` | Optional | `"auto" \| readonly (string \| number \| boolean)[] \| readonly [number, number] \| readonly [number, ...number[]] \| readonly [string \| number \| boolean, ...(string \| number \| boolean)[]] \| undefined` |
+| `range` | Optional | `"auto" \| readonly [number, number] \| readonly [number, ...number[]] \| readonly [number, number, ...number[]] \| undefined` |
+| `unknown` | Optional | `number \| undefined` |
+| `clamp` | Optional | `boolean \| undefined` |
+| `reverse` | Optional | `boolean \| undefined` |
+| `base` | Optional | `number \| undefined` |
+| `exponent` | Optional | `number \| undefined` |
 
 </details>
 
@@ -2013,9 +2013,9 @@ Behavior, inference, resets, and errors: [Focused channel scale editors](./chart
 
 ## `editOpacityScale`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.15. See [release compatibility](../../version.md).
 
 ```typescript
 editOpacityScale(options: TargetedOptions<EditOpacityScaleOptions>): ChartProgram;
@@ -2030,16 +2030,16 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `id` | Optional / branch-dependent | `string \| undefined` |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `zero` | Optional / branch-dependent | `boolean \| undefined` |
-| `clamp` | Optional / branch-dependent | `boolean \| undefined` |
-| `reverse` | Optional / branch-dependent | `boolean \| undefined` |
-| `nice` | Optional / branch-dependent | `boolean \| undefined` |
-| `type` | Optional / branch-dependent | `"linear" \| undefined` |
-| `domain` | Optional / branch-dependent | `"auto" \| readonly [number, number] \| undefined` |
-| `range` | Optional / branch-dependent | `"auto" \| readonly [number, number] \| undefined` |
-| `unknown` | Optional / branch-dependent | `number \| undefined` |
+| `id` | Optional | `string \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `zero` | Optional | `boolean \| undefined` |
+| `clamp` | Optional | `boolean \| undefined` |
+| `reverse` | Optional | `boolean \| undefined` |
+| `nice` | Optional | `boolean \| undefined` |
+| `type` | Optional | `"linear" \| undefined` |
+| `domain` | Optional | `"auto" \| readonly [number, number] \| undefined` |
+| `range` | Optional | `"auto" \| readonly [number, number] \| undefined` |
+| `unknown` | Optional | `number \| undefined` |
 
 </details>
 
@@ -2049,9 +2049,9 @@ Behavior, inference, resets, and errors: [Focused channel scale editors](./chart
 
 ## `editShapeScale`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.15. See [release compatibility](../../version.md).
 
 ```typescript
 editShapeScale(options: TargetedOptions<EditShapeScaleOptions>): ChartProgram;
@@ -2066,12 +2066,12 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `id` | Optional / branch-dependent | `string \| undefined` |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `type` | Optional / branch-dependent | `"ordinal" \| undefined` |
-| `domain` | Optional / branch-dependent | `"auto" \| readonly unknown[] \| undefined` |
-| `range` | Optional / branch-dependent | `"auto" \| readonly PointShape[] \| undefined` |
-| `unknown` | Optional / branch-dependent | `PointShape \| undefined` |
+| `id` | Optional | `string \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `type` | Optional | `"ordinal" \| undefined` |
+| `domain` | Optional | `"auto" \| readonly unknown[] \| undefined` |
+| `range` | Optional | `"auto" \| readonly PointShape[] \| undefined` |
+| `unknown` | Optional | `PointShape \| undefined` |
 
 </details>
 
@@ -2081,9 +2081,9 @@ Behavior, inference, resets, and errors: [Focused channel scale editors](./chart
 
 ## `editStrokeWidthScale`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.15. See [release compatibility](../../version.md).
 
 ```typescript
 editStrokeWidthScale(options: TargetedOptions<EditStrokeWidthScaleOptions>): ChartProgram;
@@ -2098,18 +2098,18 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `id` | Optional / branch-dependent | `string \| undefined` |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `zero` | Optional / branch-dependent | `boolean \| undefined` |
-| `clamp` | Optional / branch-dependent | `boolean \| undefined` |
-| `reverse` | Optional / branch-dependent | `boolean \| undefined` |
-| `base` | Optional / branch-dependent | `number \| undefined` |
-| `exponent` | Optional / branch-dependent | `number \| undefined` |
-| `constant` | Optional / branch-dependent | `number \| undefined` |
-| `domain` | Optional / branch-dependent | `"auto" \| readonly [number, number] \| undefined` |
-| `range` | Optional / branch-dependent | `"auto" \| readonly [number, number] \| undefined` |
-| `type` | Optional / branch-dependent | `"linear" \| "log" \| "pow" \| "sqrt" \| "symlog" \| undefined` |
-| `nice` | Optional / branch-dependent | `boolean \| undefined` |
+| `id` | Optional | `string \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `zero` | Optional | `boolean \| undefined` |
+| `clamp` | Optional | `boolean \| undefined` |
+| `reverse` | Optional | `boolean \| undefined` |
+| `base` | Optional | `number \| undefined` |
+| `exponent` | Optional | `number \| undefined` |
+| `constant` | Optional | `number \| undefined` |
+| `domain` | Optional | `"auto" \| readonly [number, number] \| undefined` |
+| `range` | Optional | `"auto" \| readonly [number, number] \| undefined` |
+| `type` | Required in some forms | `"linear" \| "log" \| "pow" \| "sqrt" \| "symlog" \| undefined` |
+| `nice` | Optional | `boolean \| undefined` |
 
 </details>
 
@@ -2119,9 +2119,9 @@ Behavior, inference, resets, and errors: [Focused channel scale editors](./chart
 
 ## `editStrokeDashScale`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.15. See [release compatibility](../../version.md).
 
 ```typescript
 editStrokeDashScale(options: TargetedOptions<EditStrokeDashScaleOptions>): ChartProgram;
@@ -2136,12 +2136,12 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `id` | Optional / branch-dependent | `string \| undefined` |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `type` | Optional / branch-dependent | `"ordinal" \| undefined` |
-| `domain` | Optional / branch-dependent | `"auto" \| readonly unknown[] \| undefined` |
-| `range` | Optional / branch-dependent | `"auto" \| readonly (DashPattern \| DashStyle)[] \| undefined` |
-| `unknown` | Optional / branch-dependent | `DashPattern \| DashStyle \| undefined` |
+| `id` | Optional | `string \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `type` | Optional | `"ordinal" \| undefined` |
+| `domain` | Optional | `"auto" \| readonly unknown[] \| undefined` |
+| `range` | Optional | `"auto" \| readonly (DashPattern \| DashStyle)[] \| undefined` |
+| `unknown` | Optional | `DashPattern \| DashStyle \| undefined` |
 
 </details>
 
@@ -2151,7 +2151,7 @@ Behavior, inference, resets, and errors: [Focused channel scale editors](./chart
 
 ## `createDerivedData`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -2171,7 +2171,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `id` | Required | `string` |
 | `source` | Required | `string` |
 | `transform` | Required | `readonly [DatasetTransform]` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -2181,7 +2181,7 @@ Behavior, inference, resets, and errors: [Semantic resources and regression laye
 
 ## `filterMarks`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -2198,27 +2198,27 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `recompute` | Optional / branch-dependent | `boolean \| undefined` |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `mode` | Optional / branch-dependent | `"compose" \| "replace" \| undefined` |
-| `grain` | Optional / branch-dependent | `"item" \| "stack" \| undefined` |
-| `items` | Optional / branch-dependent | `readonly string[] \| undefined` |
-| `empty` | Optional / branch-dependent | `"all" \| "none" \| undefined` |
-| `rows` | Optional / branch-dependent | `{ data: string; indices: readonly number[]; }` |
-| `field` | Optional / branch-dependent | `string` |
-| `channel` | Optional / branch-dependent | `"color" \| "group" \| "opacity" \| "radius" \| "shape" \| "size" \| "stroke" \| "strokeDash" \| "strokeWidth" \| "theta" \| "x" \| "x2" \| "xOffset" \| "y" \| "y2" \| "yOffset"` |
-| `property` | Optional / branch-dependent | `MarkGraphicProperty` |
-| `op` | Optional / branch-dependent | `"eq" \| "gt" \| "gte" \| "lt" \| "lte" \| "neq"` |
-| `value` | Optional / branch-dependent | `unknown` |
-| `values` | Optional / branch-dependent | `readonly unknown[]` |
-| `count` | Optional / branch-dependent | `number \| undefined` |
-| `groupBy` | Optional / branch-dependent | `string \| readonly string[] \| undefined` |
-| `ties` | Optional / branch-dependent | `"all" \| "first" \| undefined` |
-| `min` | Optional / branch-dependent | `FilterBound` |
-| `max` | Optional / branch-dependent | `FilterBound \| undefined` |
-| `inclusive` | Optional / branch-dependent | `boolean \| undefined` |
-| `minInclusive` | Optional / branch-dependent | `boolean \| undefined` |
-| `maxInclusive` | Optional / branch-dependent | `boolean \| undefined` |
+| `recompute` | Optional | `boolean \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `mode` | Optional | `"compose" \| "replace" \| undefined` |
+| `grain` | Optional | `"item" \| "stack" \| undefined` |
+| `items` | Required in some forms | `readonly string[] \| undefined` |
+| `empty` | Optional | `"all" \| "none" \| undefined` |
+| `rows` | Required in some forms | `{ data: string; indices: readonly number[]; }` |
+| `field` | Required in some forms | `string` |
+| `channel` | Required in some forms | `"color" \| "group" \| "opacity" \| "radius" \| "shape" \| "size" \| "stroke" \| "strokeDash" \| "strokeWidth" \| "theta" \| "x" \| "x2" \| "xOffset" \| "y" \| "y2" \| "yOffset"` |
+| `property` | Required in some forms | `MarkGraphicProperty` |
+| `op` | Required in some forms | `"eq" \| "gt" \| "gte" \| "lt" \| "lte" \| "neq"` |
+| `value` | Required in some forms | `unknown` |
+| `values` | Required in some forms | `readonly unknown[]` |
+| `count` | Optional | `number \| undefined` |
+| `groupBy` | Optional | `string \| readonly string[] \| undefined` |
+| `ties` | Optional | `"all" \| "first" \| undefined` |
+| `min` | Required in some forms | `FilterBound` |
+| `max` | Required in some forms | `FilterBound \| undefined` |
+| `inclusive` | Optional | `boolean \| undefined` |
+| `minInclusive` | Optional | `boolean \| undefined` |
+| `maxInclusive` | Optional | `boolean \| undefined` |
 
 </details>
 
@@ -2247,7 +2247,7 @@ or pre-highlight body properties; the recipe follows source and appearance edits
 
 ## `removeMarkFilter`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -2264,7 +2264,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 
 </details>
 
@@ -2282,7 +2282,7 @@ For a graph plot, clear the view recipe and restore its full stored graph.
 
 ## `removeMarkHighlight`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -2299,8 +2299,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `selection` | Optional / branch-dependent | `string \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `selection` | Optional | `string \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -2317,7 +2317,7 @@ legend baseline, and retain the reusable selection.
 
 ## `highlightMarks`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -2334,22 +2334,22 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `fontSize` | Optional / branch-dependent | `number \| undefined` |
-| `id` | Optional / branch-dependent | `string \| undefined` |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `select` | Optional / branch-dependent | `MarkSelectionSelector \| undefined` |
-| `selection` | Optional / branch-dependent | `string \| undefined` |
-| `color` | Optional / branch-dependent | `string \| undefined` |
-| `opacity` | Optional / branch-dependent | `number \| undefined` |
-| `fill` | Optional / branch-dependent | `string \| undefined` |
-| `stroke` | Optional / branch-dependent | `string \| undefined` |
-| `strokeWidth` | Optional / branch-dependent | `number \| undefined` |
-| `strokeDash` | Optional / branch-dependent | `DashPattern \| DashStyle \| undefined` |
-| `shape` | Optional / branch-dependent | `PointShape \| undefined` |
-| `size` | Optional / branch-dependent | `number \| undefined` |
-| `offset` | Optional / branch-dependent | `{ x?: number \| undefined; y?: number \| undefined; } \| undefined` |
-| `dimOthers` | Optional / branch-dependent | `boolean \| { opacity?: number \| undefined; } \| undefined` |
-| `bringToFront` | Optional / branch-dependent | `boolean \| undefined` |
+| `fontSize` | Optional | `number \| undefined` |
+| `id` | Optional | `string \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `select` | Optional | `MarkSelectionSelector \| undefined` |
+| `selection` | Optional | `string \| undefined` |
+| `color` | Optional | `string \| undefined` |
+| `opacity` | Optional | `number \| undefined` |
+| `fill` | Optional | `string \| undefined` |
+| `stroke` | Optional | `string \| undefined` |
+| `strokeWidth` | Optional | `number \| undefined` |
+| `strokeDash` | Optional | `DashPattern \| DashStyle \| undefined` |
+| `shape` | Optional | `PointShape \| undefined` |
+| `size` | Optional | `number \| undefined` |
+| `offset` | Optional | `{ x?: number \| undefined; y?: number \| undefined; } \| undefined` |
+| `dimOthers` | Optional | `boolean \| { opacity?: number \| undefined; } \| undefined` |
+| `bringToFront` | Optional | `boolean \| undefined` |
 
 </details>
 
@@ -2370,7 +2370,7 @@ selected-last order.
 
 ## `editCompositionLayout`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -2387,14 +2387,14 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `legends` | Optional / branch-dependent | `"collect" \| "local" \| undefined` |
-| `columns` | Optional / branch-dependent | `number \| undefined` |
-| `gap` | Optional / branch-dependent | `FacetGap \| undefined` |
-| `align` | Optional / branch-dependent | `"plot" \| CompositionAlign \| undefined` |
-| `padding` | Optional / branch-dependent | `number \| CompositionPadding \| undefined` |
-| `spacing` | Optional / branch-dependent | `"canvas" \| "content" \| "plot" \| undefined` |
-| `topLane` | Optional / branch-dependent | `FacetTopLaneMode \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `legends` | Optional | `"collect" \| "local" \| undefined` |
+| `columns` | Optional | `number \| undefined` |
+| `gap` | Optional | `FacetGap \| undefined` |
+| `align` | Optional | `"plot" \| CompositionAlign \| undefined` |
+| `padding` | Optional | `number \| CompositionPadding \| undefined` |
+| `spacing` | Optional | `"canvas" \| "content" \| "plot" \| undefined` |
+| `topLane` | Optional | `FacetTopLaneMode \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -2415,7 +2415,7 @@ gap preserves its current form. Concat continues to require a numeric gap.
 
 ## `replaceCompositionChild`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -2449,7 +2449,7 @@ must already be a complete chart or composition program.
 
 ## `insertCompositionChild`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -2468,9 +2468,9 @@ Generated from the current TypeScript declaration. Union branches can require di
 | --- | --- | --- |
 | `id` | Required | `string` |
 | `program` | Required | `ChartProgram` |
-| `before` | Optional / branch-dependent | `string \| undefined` |
-| `after` | Optional / branch-dependent | `string \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `before` | Optional | `string \| undefined` |
+| `after` | Optional | `string \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -2486,7 +2486,7 @@ Use either `before` or `after`; omitting both appends the child.
 
 ## `removeCompositionChild`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -2519,7 +2519,7 @@ but its final child cannot be removed.
 
 ## `reorderCompositionChildren`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -2537,7 +2537,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `order` | Required | `readonly [string, ...string[]]` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -2553,7 +2553,7 @@ program references stay unchanged while placements and snapshots are rebuilt.
 
 ## `facet`
 
-**API layer:** user-facing. **Authoring roles:** H0.
+**API layer:** user-facing. **Authoring roles:** H0 (complete chart or composed structure).
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -2570,20 +2570,20 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `id` | Optional / branch-dependent | `string \| undefined` |
+| `id` | Optional | `string \| undefined` |
 | `field` | Required | `string` |
-| `data` | Optional / branch-dependent | `string \| undefined` |
-| `values` | Optional / branch-dependent | `readonly DatasetScalar[] \| undefined` |
-| `columns` | Optional / branch-dependent | `number \| undefined` |
-| `gap` | Optional / branch-dependent | `FacetGap \| undefined` |
-| `align` | Optional / branch-dependent | `CompositionAlign \| undefined` |
-| `padding` | Optional / branch-dependent | `number \| CompositionPadding \| undefined` |
-| `scales` | Optional / branch-dependent | `FacetScaleResolutions \| undefined` |
-| `guides` | Optional / branch-dependent | `FacetGuideOptions \| undefined` |
-| `headers` | Optional / branch-dependent | `FacetHeadersOptions \| undefined` |
-| `spacing` | Optional / branch-dependent | `"canvas" \| "content" \| "plot" \| undefined` |
-| `topLane` | Optional / branch-dependent | `FacetTopLaneMode \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `data` | Optional | `string \| undefined` |
+| `values` | Optional | `readonly DatasetScalar[] \| undefined` |
+| `columns` | Optional | `number \| undefined` |
+| `gap` | Optional | `FacetGap \| undefined` |
+| `align` | Optional | `CompositionAlign \| undefined` |
+| `padding` | Optional | `number \| CompositionPadding \| undefined` |
+| `scales` | Optional | `FacetScaleResolutions \| undefined` |
+| `guides` | Optional | `FacetGuideOptions \| undefined` |
+| `headers` | Optional | `FacetHeadersOptions \| undefined` |
+| `spacing` | Optional | `"canvas" \| "content" \| "plot" \| undefined` |
+| `topLane` | Optional | `FacetTopLaneMode \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -2649,7 +2649,7 @@ take their room from the cells; insufficient interior guide/header space rejects
 
 ## `facetGrid`
 
-**API layer:** user-facing. **Authoring roles:** H0.
+**API layer:** user-facing. **Authoring roles:** H0 (complete chart or composed structure).
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -2666,20 +2666,20 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `id` | Optional / branch-dependent | `string \| undefined` |
-| `data` | Optional / branch-dependent | `string \| undefined` |
+| `id` | Optional | `string \| undefined` |
+| `data` | Optional | `string \| undefined` |
 | `rows` | Required | `FacetGridRole` |
 | `columns` | Required | `FacetGridRole` |
-| `combinations` | Optional / branch-dependent | `"full" \| "observed" \| undefined` |
-| `gap` | Optional / branch-dependent | `FacetGap \| undefined` |
-| `align` | Optional / branch-dependent | `CompositionAlign \| undefined` |
-| `padding` | Optional / branch-dependent | `number \| CompositionPadding \| undefined` |
-| `scales` | Optional / branch-dependent | `FacetScaleResolutions \| undefined` |
-| `guides` | Optional / branch-dependent | `FacetGuideOptions \| undefined` |
-| `headers` | Optional / branch-dependent | `FacetHeadersOptions \| undefined` |
-| `spacing` | Optional / branch-dependent | `"canvas" \| "plot" \| undefined` |
-| `topLane` | Optional / branch-dependent | `FacetTopLaneMode \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `combinations` | Optional | `"full" \| "observed" \| undefined` |
+| `gap` | Optional | `FacetGap \| undefined` |
+| `align` | Optional | `CompositionAlign \| undefined` |
+| `padding` | Optional | `number \| CompositionPadding \| undefined` |
+| `scales` | Optional | `FacetScaleResolutions \| undefined` |
+| `guides` | Optional | `FacetGuideOptions \| undefined` |
+| `headers` | Optional | `FacetHeadersOptions \| undefined` |
+| `spacing` | Optional | `"canvas" \| "plot" \| undefined` |
+| `topLane` | Optional | `FacetTopLaneMode \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -2698,7 +2698,7 @@ coordinate, header, and shared or explicit-domain local guides.
 
 ## `repeatCharts`
 
-**API layer:** user-facing. **Authoring roles:** H0.
+**API layer:** user-facing. **Authoring roles:** H0 (complete chart or composed structure).
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -2715,19 +2715,19 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `id` | Optional / branch-dependent | `string \| undefined` |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `id` | Optional | `string \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 | `channel` | Required | `"r" \| "theta" \| "x" \| "y" \| { parallelDimension: string; }` |
 | `fields` | Required | `readonly [string, ...string[]]` |
-| `columns` | Optional / branch-dependent | `number \| undefined` |
-| `gap` | Optional / branch-dependent | `FacetGap \| undefined` |
-| `align` | Optional / branch-dependent | `CompositionAlign \| undefined` |
-| `padding` | Optional / branch-dependent | `number \| CompositionPadding \| undefined` |
-| `scales` | Optional / branch-dependent | `FacetScaleResolutions \| undefined` |
-| `guides` | Optional / branch-dependent | `FacetGuideOptions \| undefined` |
-| `headers` | Optional / branch-dependent | `FacetHeadersOptions \| undefined` |
-| `spacing` | Optional / branch-dependent | `"canvas" \| "content" \| "plot" \| undefined` |
-| `topLane` | Optional / branch-dependent | `FacetTopLaneMode \| undefined` |
+| `columns` | Optional | `number \| undefined` |
+| `gap` | Optional | `FacetGap \| undefined` |
+| `align` | Optional | `CompositionAlign \| undefined` |
+| `padding` | Optional | `number \| CompositionPadding \| undefined` |
+| `scales` | Optional | `FacetScaleResolutions \| undefined` |
+| `guides` | Optional | `FacetGuideOptions \| undefined` |
+| `headers` | Optional | `FacetHeadersOptions \| undefined` |
+| `spacing` | Optional | `"canvas" \| "content" \| "plot" \| undefined` |
+| `topLane` | Optional | `FacetTopLaneMode \| undefined` |
 
 </details>
 
@@ -2747,7 +2747,7 @@ layers, and composite roles are rejected with explicit errors.
 
 ## `editFacetSource`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -2764,9 +2764,9 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `program` | Optional / branch-dependent | `ChartProgram \| undefined` |
-| `action` | Optional / branch-dependent | `{ method: string; options?: Readonly<Record<string, unknown>> \| undefined; } \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `program` | Required in some forms | `ChartProgram \| undefined` |
+| `action` | Required in some forms | `{ method: string; options?: Readonly<Record<string, unknown>> \| undefined; } \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -2792,9 +2792,9 @@ and composition actions cannot be source edits.
 
 ## `removeFacet`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Not in a release yet (development). See [release compatibility](../../version.md).
 
 ```typescript
 removeFacet(options?: RemoveFacetOptions): ChartProgram;
@@ -2826,7 +2826,7 @@ With no facet in the chart the call changes nothing.
 
 ## `editFacetHeaders`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -2843,19 +2843,19 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `fontSize` | Optional / branch-dependent | `number \| undefined` |
-| `fontFamily` | Optional / branch-dependent | `string \| undefined` |
-| `fontWeight` | Optional / branch-dependent | `string \| number \| undefined` |
-| `color` | Optional / branch-dependent | `string \| undefined` |
-| `offset` | Optional / branch-dependent | `number \| undefined` |
-| `anchor` | Optional / branch-dependent | `"content" \| "plot" \| "view" \| undefined` |
-| `role` | Optional / branch-dependent | `FacetHeaderRole \| undefined` |
-| `labelMap` | Optional / branch-dependent | `"auto" \| DisplayLabelMap \| undefined` |
-| `side` | Optional / branch-dependent | `FacetHeaderSide \| undefined` |
-| `align` | Optional / branch-dependent | `FacetHeaderAlign \| undefined` |
-| `rotation` | Optional / branch-dependent | `RotationInput \| undefined` |
-| `title` | Optional / branch-dependent | `false \| FacetHeaderTitleOptions \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `fontSize` | Optional | `number \| undefined` |
+| `fontFamily` | Optional | `string \| undefined` |
+| `fontWeight` | Optional | `string \| number \| undefined` |
+| `color` | Optional | `string \| undefined` |
+| `offset` | Optional | `number \| undefined` |
+| `anchor` | Optional | `"content" \| "plot" \| "view" \| undefined` |
+| `role` | Optional | `FacetHeaderRole \| undefined` |
+| `labelMap` | Optional | `"auto" \| DisplayLabelMap \| undefined` |
+| `side` | Optional | `FacetHeaderSide \| undefined` |
+| `align` | Optional | `FacetHeaderAlign \| undefined` |
+| `rotation` | Optional | `RotationInput \| undefined` |
+| `title` | Optional | `false \| FacetHeaderTitleOptions \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -2880,7 +2880,7 @@ rotation, offset and alongOffset overrides. Common/all titles are rejected.
 
 ## `editFacetScales`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -2897,20 +2897,20 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `x` | Optional / branch-dependent | `FacetScaleResolution \| undefined` |
-| `y` | Optional / branch-dependent | `FacetScaleResolution \| undefined` |
-| `xOffset` | Optional / branch-dependent | `FacetScaleResolution \| undefined` |
-| `yOffset` | Optional / branch-dependent | `FacetScaleResolution \| undefined` |
-| `theta` | Optional / branch-dependent | `FacetScaleResolution \| undefined` |
-| `r` | Optional / branch-dependent | `FacetScaleResolution \| undefined` |
-| `color` | Optional / branch-dependent | `FacetScaleResolution \| undefined` |
-| `stroke` | Optional / branch-dependent | `FacetScaleResolution \| undefined` |
-| `size` | Optional / branch-dependent | `FacetScaleResolution \| undefined` |
-| `shape` | Optional / branch-dependent | `FacetScaleResolution \| undefined` |
-| `opacity` | Optional / branch-dependent | `FacetScaleResolution \| undefined` |
-| `strokeDash` | Optional / branch-dependent | `FacetScaleResolution \| undefined` |
-| `parallelDimensions` | Optional / branch-dependent | `FacetScaleResolution \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `x` | Optional | `FacetScaleResolution \| undefined` |
+| `y` | Optional | `FacetScaleResolution \| undefined` |
+| `xOffset` | Optional | `FacetScaleResolution \| undefined` |
+| `yOffset` | Optional | `FacetScaleResolution \| undefined` |
+| `theta` | Optional | `FacetScaleResolution \| undefined` |
+| `r` | Optional | `FacetScaleResolution \| undefined` |
+| `color` | Optional | `FacetScaleResolution \| undefined` |
+| `stroke` | Optional | `FacetScaleResolution \| undefined` |
+| `size` | Optional | `FacetScaleResolution \| undefined` |
+| `shape` | Optional | `FacetScaleResolution \| undefined` |
+| `opacity` | Optional | `FacetScaleResolution \| undefined` |
+| `strokeDash` | Optional | `FacetScaleResolution \| undefined` |
+| `parallelDimensions` | Optional | `FacetScaleResolution \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -2929,7 +2929,7 @@ to every Parallel dimension.
 
 ## `editFacetGuides`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -2946,9 +2946,9 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `axes` | Optional / branch-dependent | `"each" \| "outer" \| { x?: "each" \| "outer" \| undefined; y?: "each" \| "outer" \| undefined; } \| undefined` |
-| `legend` | Optional / branch-dependent | `"shared" \| false \| LegendOptions \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `axes` | Optional | `"each" \| "outer" \| { x?: "each" \| "outer" \| undefined; y?: "each" \| "outer" \| undefined; } \| undefined` |
+| `legend` | Optional | `"shared" \| false \| LegendOptions \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -2966,7 +2966,7 @@ child-local and reject `"outer"`.
 
 ## `createScatterPlot`
 
-**API layer:** user-facing. **Authoring roles:** H0.
+**API layer:** user-facing. **Authoring roles:** H0 (complete chart or composed structure).
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -2983,22 +2983,22 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `missing` | Optional / branch-dependent | `"error" \| "skip" \| undefined` |
-| `id` | Optional / branch-dependent | `string \| undefined` |
-| `data` | Optional / branch-dependent | `string \| undefined` |
-| `coordinate` | Optional / branch-dependent | `string \| undefined` |
+| `missing` | Optional | `"error" \| "skip" \| undefined` |
+| `id` | Optional | `string \| undefined` |
+| `data` | Optional | `string \| undefined` |
+| `coordinate` | Optional | `string \| undefined` |
 | `x` | Required | `PointFacadePositionChannel` |
 | `y` | Required | `PointFacadePositionChannel` |
-| `color` | Optional / branch-dependent | `BasicColorChannel \| undefined` |
-| `stroke` | Optional / branch-dependent | `string \| Omit<{ target?: string \| undefined; field: string; value?: undefined; fieldType?: "nominal" \| "ordinal" \| undefined; temporalUnit?: undefined; scale?: CategoricalColorScaleOptions \| undefined; }, "coordinate" \| "target"> \| Omit<...> \| Omit<...> \| undefined` |
-| `size` | Optional / branch-dependent | `BasicSizeChannel \| undefined` |
-| `shape` | Optional / branch-dependent | `BasicShapeChannel \| undefined` |
-| `point` | Optional / branch-dependent | `(StrokeStyleDetails & { maxItems?: number \| undefined; clip?: boolean \| undefined; radius?: number \| undefined; shape?: PointShape \| undefined; fill?: string \| undefined; opacity?: number \| undefined; stroke?: FilledMarkStroke \| undefined; strokeWidth?: number \| undefined; }) \| undefined` |
-| `guides` | Optional / branch-dependent | `false \| CartesianGuideOptions \| undefined` |
-| `value` | Optional / branch-dependent | `PlotMeasureRole \| undefined` |
-| `groupBy` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
-| `split` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `color` | Optional | `BasicColorChannel \| undefined` |
+| `stroke` | Optional | `string \| Omit<{ target?: string \| undefined; field: string; value?: undefined; fieldType?: "nominal" \| "ordinal" \| undefined; temporalUnit?: undefined; scale?: CategoricalColorScaleOptions \| undefined; }, "coordinate" \| "target"> \| Omit<...> \| Omit<...> \| undefined` |
+| `size` | Optional | `BasicSizeChannel \| undefined` |
+| `shape` | Optional | `BasicShapeChannel \| undefined` |
+| `point` | Optional | `(StrokeStyleDetails & { maxItems?: number \| undefined; clip?: boolean \| undefined; radius?: number \| undefined; shape?: PointShape \| undefined; fill?: string \| undefined; opacity?: number \| undefined; stroke?: FilledMarkStroke \| undefined; strokeWidth?: number \| undefined; }) \| undefined` |
+| `guides` | Optional | `false \| CartesianGuideOptions \| undefined` |
+| `value` | Optional | `PlotMeasureRole \| undefined` |
+| `groupBy` | Optional | `PlotSeriesRole \| undefined` |
+| `split` | Optional | `PlotSeriesRole \| undefined` |
+| `target` | Optional | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -3014,9 +3014,9 @@ appearance encodings. [Basic Charts](../../api/basic-charts.md#createscatterplot
 
 ## `createTextPlot`
 
-**API layer:** user-facing. **Authoring roles:** H0.
+**API layer:** user-facing. **Authoring roles:** H0 (complete chart or composed structure).
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.18. See [release compatibility](../../version.md).
 
 ```typescript
 createTextPlot(options: TargetedOptions<CreateTextPlotOptions>): ChartProgram;
@@ -3031,21 +3031,21 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `id` | Optional / branch-dependent | `string \| undefined` |
-| `data` | Optional / branch-dependent | `string \| undefined` |
-| `coordinate` | Optional / branch-dependent | `string \| undefined` |
+| `id` | Optional | `string \| undefined` |
+| `data` | Optional | `string \| undefined` |
+| `coordinate` | Optional | `string \| undefined` |
 | `x` | Required | `TextPlotPositionChannel` |
 | `y` | Required | `TextPlotPositionChannel` |
 | `text` | Required | `string \| Omit<{ target?: string \| undefined; format?: ValueFormat \| undefined; } & { field: string; value?: undefined; content?: undefined; normalizeBy?: undefined; }, "coordinate" \| "target"> \| Omit<...>` |
-| `color` | Optional / branch-dependent | `RectColorChannel \| undefined` |
-| `style` | Optional / branch-dependent | `Omit<TextMarkOptions, "data" \| "id" \| "inheritColor" \| "source" \| "text"> \| undefined` |
-| `guides` | Optional / branch-dependent | `false \| ColorGuides \| undefined` |
-| `category` | Optional / branch-dependent | `PlotCategoryRole \| undefined` |
-| `value` | Optional / branch-dependent | `PlotMeasureRole \| undefined` |
-| `orientation` | Optional / branch-dependent | `PlotOrientationRole \| undefined` |
-| `groupBy` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
-| `split` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `color` | Optional | `RectColorChannel \| undefined` |
+| `style` | Optional | `Omit<TextMarkOptions, "data" \| "id" \| "inheritColor" \| "source" \| "text"> \| undefined` |
+| `guides` | Optional | `false \| ColorGuides \| undefined` |
+| `category` | Optional | `PlotCategoryRole \| undefined` |
+| `value` | Optional | `PlotMeasureRole \| undefined` |
+| `orientation` | Optional | `PlotOrientationRole \| undefined` |
+| `groupBy` | Optional | `PlotSeriesRole \| undefined` |
+| `split` | Optional | `PlotSeriesRole \| undefined` |
+| `target` | Optional | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -3062,7 +3062,7 @@ in the full entry only. Strings name fields; constant text uses `{ value }`.
 
 ## `createDotPlot`
 
-**API layer:** user-facing. **Authoring roles:** H0, H1.
+**API layer:** user-facing. **Authoring roles:** H0 (complete chart or composed structure), H1 (statistical or composite task).
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -3080,23 +3080,23 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `value` | Required | `EndpointValueChannel` |
-| `color` | Optional / branch-dependent | `EndpointSeriesChannel \| undefined` |
-| `point` | Optional / branch-dependent | `(StrokeStyleDetails & { maxItems?: number \| undefined; clip?: boolean \| undefined; radius?: number \| undefined; shape?: PointShape \| undefined; fill?: string \| undefined; opacity?: number \| undefined; stroke?: FilledMarkStroke \| undefined; strokeWidth?: number \| undefined; }) \| undefined` |
-| `labels` | Optional / branch-dependent | `false \| EndpointLabelOptions \| undefined` |
-| `missing` | Optional / branch-dependent | `"error" \| "skip" \| undefined` |
-| `id` | Optional / branch-dependent | `string \| undefined` |
-| `data` | Optional / branch-dependent | `string \| undefined` |
-| `coordinate` | Optional / branch-dependent | `string \| undefined` |
+| `color` | Optional | `EndpointSeriesChannel \| undefined` |
+| `point` | Optional | `(StrokeStyleDetails & { maxItems?: number \| undefined; clip?: boolean \| undefined; radius?: number \| undefined; shape?: PointShape \| undefined; fill?: string \| undefined; opacity?: number \| undefined; stroke?: FilledMarkStroke \| undefined; strokeWidth?: number \| undefined; }) \| undefined` |
+| `labels` | Optional | `false \| EndpointLabelOptions \| undefined` |
+| `missing` | Optional | `"error" \| "skip" \| undefined` |
+| `id` | Optional | `string \| undefined` |
+| `data` | Optional | `string \| undefined` |
+| `coordinate` | Optional | `string \| undefined` |
 | `category` | Required | `EndpointCategoryChannel` |
-| `orientation` | Optional / branch-dependent | `"horizontal" \| "vertical" \| undefined` |
-| `summary` | Optional / branch-dependent | `EndpointPlotSummary \| undefined` |
-| `guides` | Optional / branch-dependent | `false \| CartesianSeparateGuideOptions \| undefined` |
-| `aggregate` | Optional / branch-dependent | `EndpointPlotSummary \| undefined` |
-| `x` | Optional / branch-dependent | `EndpointPositionRole \| undefined` |
-| `y` | Optional / branch-dependent | `EndpointPositionRole \| undefined` |
-| `groupBy` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
-| `split` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `orientation` | Optional | `"horizontal" \| "vertical" \| undefined` |
+| `summary` | Optional | `EndpointPlotSummary \| undefined` |
+| `guides` | Optional | `false \| CartesianSeparateGuideOptions \| undefined` |
+| `aggregate` | Optional | `EndpointPlotSummary \| undefined` |
+| `x` | Optional | `EndpointPositionRole \| undefined` |
+| `y` | Optional | `EndpointPositionRole \| undefined` |
+| `groupBy` | Optional | `PlotSeriesRole \| undefined` |
+| `split` | Optional | `PlotSeriesRole \| undefined` |
+| `target` | Optional | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -3112,7 +3112,7 @@ Create categorical dots from raw rows by default. Set `summary` explicitly to
 
 ## `createLollipopPlot`
 
-**API layer:** user-facing. **Authoring roles:** H0, H1.
+**API layer:** user-facing. **Authoring roles:** H0 (complete chart or composed structure), H1 (statistical or composite task).
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -3130,25 +3130,25 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `value` | Required | `EndpointValueChannel` |
-| `color` | Optional / branch-dependent | `EndpointSeriesChannel \| undefined` |
-| `baseline` | Optional / branch-dependent | `number \| undefined` |
-| `point` | Optional / branch-dependent | `(StrokeStyleDetails & { maxItems?: number \| undefined; clip?: boolean \| undefined; radius?: number \| undefined; shape?: PointShape \| undefined; fill?: string \| undefined; opacity?: number \| undefined; stroke?: FilledMarkStroke \| undefined; strokeWidth?: number \| undefined; }) \| undefined` |
-| `stem` | Optional / branch-dependent | `(RuleStyleOptions & { clip?: boolean \| undefined; }) \| undefined` |
-| `labels` | Optional / branch-dependent | `false \| EndpointLabelOptions \| undefined` |
-| `missing` | Optional / branch-dependent | `"error" \| "skip" \| undefined` |
-| `id` | Optional / branch-dependent | `string \| undefined` |
-| `data` | Optional / branch-dependent | `string \| undefined` |
-| `coordinate` | Optional / branch-dependent | `string \| undefined` |
+| `color` | Optional | `EndpointSeriesChannel \| undefined` |
+| `baseline` | Optional | `number \| undefined` |
+| `point` | Optional | `(StrokeStyleDetails & { maxItems?: number \| undefined; clip?: boolean \| undefined; radius?: number \| undefined; shape?: PointShape \| undefined; fill?: string \| undefined; opacity?: number \| undefined; stroke?: FilledMarkStroke \| undefined; strokeWidth?: number \| undefined; }) \| undefined` |
+| `stem` | Optional | `(RuleStyleOptions & { clip?: boolean \| undefined; }) \| undefined` |
+| `labels` | Optional | `false \| EndpointLabelOptions \| undefined` |
+| `missing` | Optional | `"error" \| "skip" \| undefined` |
+| `id` | Optional | `string \| undefined` |
+| `data` | Optional | `string \| undefined` |
+| `coordinate` | Optional | `string \| undefined` |
 | `category` | Required | `EndpointCategoryChannel` |
-| `orientation` | Optional / branch-dependent | `"horizontal" \| "vertical" \| undefined` |
-| `summary` | Optional / branch-dependent | `EndpointPlotSummary \| undefined` |
-| `guides` | Optional / branch-dependent | `false \| CartesianSeparateGuideOptions \| undefined` |
-| `aggregate` | Optional / branch-dependent | `EndpointPlotSummary \| undefined` |
-| `x` | Optional / branch-dependent | `EndpointPositionRole \| undefined` |
-| `y` | Optional / branch-dependent | `EndpointPositionRole \| undefined` |
-| `groupBy` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
-| `split` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `orientation` | Optional | `"horizontal" \| "vertical" \| undefined` |
+| `summary` | Optional | `EndpointPlotSummary \| undefined` |
+| `guides` | Optional | `false \| CartesianSeparateGuideOptions \| undefined` |
+| `aggregate` | Optional | `EndpointPlotSummary \| undefined` |
+| `x` | Optional | `EndpointPositionRole \| undefined` |
+| `y` | Optional | `EndpointPositionRole \| undefined` |
+| `groupBy` | Optional | `PlotSeriesRole \| undefined` |
+| `split` | Optional | `PlotSeriesRole \| undefined` |
+| `target` | Optional | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -3164,7 +3164,7 @@ The point and stem use the same source grain and quantitative scale.
 
 ## `createDumbbellPlot`
 
-**API layer:** user-facing. **Authoring roles:** H0, H1.
+**API layer:** user-facing. **Authoring roles:** H0 (complete chart or composed structure), H1 (statistical or composite task).
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -3183,22 +3183,22 @@ Generated from the current TypeScript declaration. Union branches can require di
 | --- | --- | --- |
 | `start` | Required | `EndpointValueChannel` |
 | `end` | Required | `EndpointValueChannel` |
-| `startPoint` | Optional / branch-dependent | `(StrokeStyleDetails & { maxItems?: number \| undefined; clip?: boolean \| undefined; radius?: number \| undefined; shape?: PointShape \| undefined; fill?: string \| undefined; opacity?: number \| undefined; stroke?: FilledMarkStroke \| undefined; strokeWidth?: number \| undefined; }) \| undefined` |
-| `endPoint` | Optional / branch-dependent | `(StrokeStyleDetails & { maxItems?: number \| undefined; clip?: boolean \| undefined; radius?: number \| undefined; shape?: PointShape \| undefined; fill?: string \| undefined; opacity?: number \| undefined; stroke?: FilledMarkStroke \| undefined; strokeWidth?: number \| undefined; }) \| undefined` |
-| `connector` | Optional / branch-dependent | `(RuleStyleOptions & { clip?: boolean \| undefined; }) \| undefined` |
-| `labels` | Optional / branch-dependent | `false \| (EndpointLabelOptions & { endpoint?: "both" \| "end" \| "start" \| undefined; }) \| undefined` |
-| `missing` | Optional / branch-dependent | `"error" \| "skip" \| undefined` |
-| `id` | Optional / branch-dependent | `string \| undefined` |
-| `data` | Optional / branch-dependent | `string \| undefined` |
-| `coordinate` | Optional / branch-dependent | `string \| undefined` |
+| `startPoint` | Optional | `(StrokeStyleDetails & { maxItems?: number \| undefined; clip?: boolean \| undefined; radius?: number \| undefined; shape?: PointShape \| undefined; fill?: string \| undefined; opacity?: number \| undefined; stroke?: FilledMarkStroke \| undefined; strokeWidth?: number \| undefined; }) \| undefined` |
+| `endPoint` | Optional | `(StrokeStyleDetails & { maxItems?: number \| undefined; clip?: boolean \| undefined; radius?: number \| undefined; shape?: PointShape \| undefined; fill?: string \| undefined; opacity?: number \| undefined; stroke?: FilledMarkStroke \| undefined; strokeWidth?: number \| undefined; }) \| undefined` |
+| `connector` | Optional | `(RuleStyleOptions & { clip?: boolean \| undefined; }) \| undefined` |
+| `labels` | Optional | `false \| (EndpointLabelOptions & { endpoint?: "both" \| "end" \| "start" \| undefined; }) \| undefined` |
+| `missing` | Optional | `"error" \| "skip" \| undefined` |
+| `id` | Optional | `string \| undefined` |
+| `data` | Optional | `string \| undefined` |
+| `coordinate` | Optional | `string \| undefined` |
 | `category` | Required | `EndpointCategoryChannel` |
-| `orientation` | Optional / branch-dependent | `"horizontal" \| "vertical" \| undefined` |
-| `summary` | Optional / branch-dependent | `EndpointPlotSummary \| undefined` |
-| `guides` | Optional / branch-dependent | `false \| CartesianSeparateGuideOptions \| undefined` |
-| `aggregate` | Optional / branch-dependent | `EndpointPlotSummary \| undefined` |
-| `x` | Optional / branch-dependent | `EndpointCategoryChannel \| undefined` |
-| `y` | Optional / branch-dependent | `EndpointCategoryChannel \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `orientation` | Optional | `"horizontal" \| "vertical" \| undefined` |
+| `summary` | Optional | `EndpointPlotSummary \| undefined` |
+| `guides` | Optional | `false \| CartesianSeparateGuideOptions \| undefined` |
+| `aggregate` | Optional | `EndpointPlotSummary \| undefined` |
+| `x` | Optional | `EndpointCategoryChannel \| undefined` |
+| `y` | Optional | `EndpointCategoryChannel \| undefined` |
+| `target` | Optional | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -3217,7 +3217,7 @@ default. Set `guides.axes.x.title` for a horizontal plot or
 
 ## `editEndpointPlot`
 
-**API layer:** user-facing. **Authoring roles:** H1, H3.
+**API layer:** user-facing. **Authoring roles:** H1 (statistical or composite task), H3 (Canvas, presentation, guide, or change to an existing part).
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -3234,18 +3234,18 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `missing` | Optional / branch-dependent | `"error" \| "skip" \| undefined` |
-| `data` | Optional / branch-dependent | `string \| undefined` |
-| `coordinate` | Optional / branch-dependent | `string \| undefined` |
-| `category` | Optional / branch-dependent | `EndpointCategoryChannel \| undefined` |
-| `orientation` | Optional / branch-dependent | `"horizontal" \| "vertical" \| undefined` |
-| `summary` | Optional / branch-dependent | `EndpointPlotSummary \| undefined` |
-| `start` | Optional / branch-dependent | `EndpointValueChannel \| undefined` |
-| `end` | Optional / branch-dependent | `EndpointValueChannel \| undefined` |
-| `value` | Optional / branch-dependent | `EndpointValueChannel \| undefined` |
-| `color` | Optional / branch-dependent | `false \| EndpointSeriesChannel \| undefined` |
-| `baseline` | Optional / branch-dependent | `number \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `missing` | Optional | `"error" \| "skip" \| undefined` |
+| `data` | Optional | `string \| undefined` |
+| `coordinate` | Optional | `string \| undefined` |
+| `category` | Optional | `EndpointCategoryChannel \| undefined` |
+| `orientation` | Optional | `"horizontal" \| "vertical" \| undefined` |
+| `summary` | Optional | `EndpointPlotSummary \| undefined` |
+| `start` | Optional | `EndpointValueChannel \| undefined` |
+| `end` | Optional | `EndpointValueChannel \| undefined` |
+| `value` | Optional | `EndpointValueChannel \| undefined` |
+| `color` | Optional | `false \| EndpointSeriesChannel \| undefined` |
+| `baseline` | Optional | `number \| undefined` |
 
 </details>
 
@@ -3267,7 +3267,7 @@ when orientation changes.
 
 ## `createECDFPlot`
 
-**API layer:** user-facing. **Authoring roles:** H0, H1.
+**API layer:** user-facing. **Authoring roles:** H0 (complete chart or composed structure), H1 (statistical or composite task).
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -3284,23 +3284,23 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `id` | Optional / branch-dependent | `string \| undefined` |
-| `data` | Optional / branch-dependent | `string \| undefined` |
-| `coordinate` | Optional / branch-dependent | `string \| undefined` |
+| `id` | Optional | `string \| undefined` |
+| `data` | Optional | `string \| undefined` |
+| `coordinate` | Optional | `string \| undefined` |
 | `field` | Required | `string` |
-| `groupBy` | Optional / branch-dependent | `string \| readonly [string, ...string[]] \| undefined` |
-| `weight` | Optional / branch-dependent | `string \| undefined` |
-| `missing` | Optional / branch-dependent | `"drop" \| "error" \| undefined` |
-| `as` | Optional / branch-dependent | `ECDFOutputFields \| undefined` |
-| `color` | Optional / branch-dependent | `LineCategoricalColorChannel<NonPointCategoricalColorScaleOptions> \| undefined` |
-| `line` | Optional / branch-dependent | `(StrokeStyleDetails & { clip?: boolean \| undefined; strokeWidth?: number \| undefined; stroke?: string \| undefined; opacity?: number \| undefined; }) \| undefined` |
-| `labels` | Optional / branch-dependent | `false \| EndpointLabelOptions \| undefined` |
-| `guides` | Optional / branch-dependent | `false \| CartesianPathGuideOptions \| undefined` |
-| `category` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
-| `value` | Optional / branch-dependent | `PlotMeasureRole \| undefined` |
-| `x` | Optional / branch-dependent | `PlotMeasureRole \| undefined` |
-| `split` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `groupBy` | Optional | `string \| readonly [string, ...string[]] \| undefined` |
+| `weight` | Optional | `string \| undefined` |
+| `missing` | Optional | `"drop" \| "error" \| undefined` |
+| `as` | Optional | `ECDFOutputFields \| undefined` |
+| `color` | Optional | `LineCategoricalColorChannel<NonPointCategoricalColorScaleOptions> \| undefined` |
+| `line` | Optional | `(StrokeStyleDetails & { clip?: boolean \| undefined; strokeWidth?: number \| undefined; stroke?: string \| undefined; opacity?: number \| undefined; }) \| undefined` |
+| `labels` | Optional | `false \| EndpointLabelOptions \| undefined` |
+| `guides` | Optional | `false \| CartesianPathGuideOptions \| undefined` |
+| `category` | Optional | `PlotSeriesRole \| undefined` |
+| `value` | Optional | `PlotMeasureRole \| undefined` |
+| `x` | Optional | `PlotMeasureRole \| undefined` |
+| `split` | Optional | `PlotSeriesRole \| undefined` |
+| `target` | Optional | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -3317,7 +3317,7 @@ optional grouping controls both statistical denominators and path identity.
 
 ## `editECDFPlot`
 
-**API layer:** user-facing. **Authoring roles:** H1, H3.
+**API layer:** user-facing. **Authoring roles:** H1 (statistical or composite task), H3 (Canvas, presentation, guide, or change to an existing part).
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -3334,18 +3334,18 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `data` | Optional / branch-dependent | `string \| undefined` |
-| `coordinate` | Optional / branch-dependent | `string \| undefined` |
-| `field` | Optional / branch-dependent | `string \| undefined` |
-| `missing` | Optional / branch-dependent | `"drop" \| "error" \| undefined` |
-| `as` | Optional / branch-dependent | `ECDFOutputFields \| undefined` |
-| `line` | Optional / branch-dependent | `(StrokeStyleDetails & { clip?: boolean \| undefined; strokeWidth?: number \| undefined; stroke?: string \| undefined; opacity?: number \| undefined; }) \| undefined` |
-| `labels` | Optional / branch-dependent | `false \| EndpointLabelOptions \| undefined` |
-| `guides` | Optional / branch-dependent | `false \| CartesianPathGuideOptions \| undefined` |
-| `groupBy` | Optional / branch-dependent | `string \| false \| readonly [string, ...string[]] \| undefined` |
-| `weight` | Optional / branch-dependent | `string \| false \| undefined` |
-| `color` | Optional / branch-dependent | `false \| LineCategoricalColorChannel<NonPointCategoricalColorScaleOptions> \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `data` | Optional | `string \| undefined` |
+| `coordinate` | Optional | `string \| undefined` |
+| `field` | Optional | `string \| undefined` |
+| `missing` | Optional | `"drop" \| "error" \| undefined` |
+| `as` | Optional | `ECDFOutputFields \| undefined` |
+| `line` | Optional | `(StrokeStyleDetails & { clip?: boolean \| undefined; strokeWidth?: number \| undefined; stroke?: string \| undefined; opacity?: number \| undefined; }) \| undefined` |
+| `labels` | Optional | `false \| EndpointLabelOptions \| undefined` |
+| `guides` | Optional | `false \| CartesianPathGuideOptions \| undefined` |
+| `groupBy` | Optional | `string \| false \| readonly [string, ...string[]] \| undefined` |
+| `weight` | Optional | `string \| false \| undefined` |
+| `color` | Optional | `false \| LineCategoricalColorChannel<NonPointCategoricalColorScaleOptions> \| undefined` |
 
 </details>
 
@@ -3362,7 +3362,7 @@ Ungrouping also removes a coupled group color unless a replacement is supplied.
 
 ## `createIntervalPlot`
 
-**API layer:** user-facing. **Authoring roles:** H0, H1.
+**API layer:** user-facing. **Authoring roles:** H0 (complete chart or composed structure), H1 (statistical or composite task).
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -3379,25 +3379,25 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `id` | Optional / branch-dependent | `string \| undefined` |
-| `data` | Optional / branch-dependent | `string \| undefined` |
-| `coordinate` | Optional / branch-dependent | `string \| undefined` |
-| `xOffset` | Optional / branch-dependent | `ErrorBarOffsetChannel \| undefined` |
-| `yOffset` | Optional / branch-dependent | `ErrorBarOffsetChannel \| undefined` |
-| `groupBy` | Optional / branch-dependent | `string \| false \| undefined` |
-| `color` | Optional / branch-dependent | `BasicColorChannel \| undefined` |
-| `point` | Optional / branch-dependent | `(StrokeStyleDetails & { maxItems?: number \| undefined; clip?: boolean \| undefined; radius?: number \| undefined; shape?: PointShape \| undefined; fill?: string \| undefined; opacity?: number \| undefined; stroke?: FilledMarkStroke \| undefined; strokeWidth?: number \| undefined; }) \| undefined` |
-| `errorBar` | Optional / branch-dependent | `IntervalPlotErrorBarOptions \| undefined` |
-| `guides` | Optional / branch-dependent | `false \| CartesianSeparateGuideOptions \| undefined` |
+| `id` | Optional | `string \| undefined` |
+| `data` | Optional | `string \| undefined` |
+| `coordinate` | Optional | `string \| undefined` |
+| `xOffset` | Optional | `ErrorBarOffsetChannel \| undefined` |
+| `yOffset` | Optional | `ErrorBarOffsetChannel \| undefined` |
+| `groupBy` | Optional | `string \| false \| undefined` |
+| `color` | Optional | `BasicColorChannel \| undefined` |
+| `point` | Optional | `(StrokeStyleDetails & { maxItems?: number \| undefined; clip?: boolean \| undefined; radius?: number \| undefined; shape?: PointShape \| undefined; fill?: string \| undefined; opacity?: number \| undefined; stroke?: FilledMarkStroke \| undefined; strokeWidth?: number \| undefined; }) \| undefined` |
+| `errorBar` | Optional | `IntervalPlotErrorBarOptions \| undefined` |
+| `guides` | Optional | `false \| CartesianSeparateGuideOptions \| undefined` |
 | `x` | Required | `string \| ErrorBarIntervalChannel \| ErrorBarPositionChannel` |
 | `y` | Required | `string \| ErrorBarIntervalChannel \| ErrorBarPositionChannel` |
-| `category` | Optional / branch-dependent | `PlotCategoryRole \| undefined` |
-| `value` | Optional / branch-dependent | `PlotSummarizedMeasureRole<"mean" \| "median"> \| undefined` |
-| `orientation` | Optional / branch-dependent | `PlotOrientationRole \| undefined` |
-| `aggregate` | Optional / branch-dependent | `"mean" \| "median" \| undefined` |
-| `summary` | Optional / branch-dependent | `"mean" \| "median" \| undefined` |
-| `split` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `category` | Optional | `PlotCategoryRole \| undefined` |
+| `value` | Optional | `PlotSummarizedMeasureRole<"mean" \| "median"> \| undefined` |
+| `orientation` | Optional | `PlotOrientationRole \| undefined` |
+| `aggregate` | Optional | `"mean" \| "median" \| undefined` |
+| `summary` | Optional | `"mean" \| "median" \| undefined` |
+| `split` | Optional | `PlotSeriesRole \| undefined` |
+| `target` | Optional | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -3417,7 +3417,7 @@ the call order dependent.
 
 ## `createRegressionPlot`
 
-**API layer:** user-facing. **Authoring roles:** H0, H1.
+**API layer:** user-facing. **Authoring roles:** H0 (complete chart or composed structure), H1 (statistical or composite task).
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -3434,34 +3434,34 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `id` | Optional / branch-dependent | `string \| undefined` |
-| `data` | Optional / branch-dependent | `string \| undefined` |
-| `coordinate` | Optional / branch-dependent | `string \| undefined` |
+| `id` | Optional | `string \| undefined` |
+| `data` | Optional | `string \| undefined` |
+| `coordinate` | Optional | `string \| undefined` |
 | `x` | Required | `RegressionPlotPositionChannel` |
 | `y` | Required | `RegressionPlotPositionChannel` |
-| `color` | Optional / branch-dependent | `BasicColorChannel \| undefined` |
-| `size` | Optional / branch-dependent | `BasicSizeChannel \| undefined` |
-| `shape` | Optional / branch-dependent | `BasicShapeChannel \| undefined` |
-| `point` | Optional / branch-dependent | `(StrokeStyleDetails & { maxItems?: number \| undefined; clip?: boolean \| undefined; radius?: number \| undefined; shape?: PointShape \| undefined; fill?: string \| undefined; opacity?: number \| undefined; stroke?: FilledMarkStroke \| undefined; strokeWidth?: number \| undefined; }) \| undefined` |
-| `guides` | Optional / branch-dependent | `false \| ColorMappedPointGuideOptions \| undefined` |
-| `method` | Optional / branch-dependent | `"exp" \| "linear" \| "loess" \| "polynomial" \| undefined` |
-| `interval` | Optional / branch-dependent | `false \| RegressionInterval \| undefined` |
-| `degree` | Optional / branch-dependent | `number \| undefined` |
-| `span` | Optional / branch-dependent | `number \| undefined` |
-| `robustIterations` | Optional / branch-dependent | `number \| undefined` |
-| `confidenceMethod` | Optional / branch-dependent | `ConfidenceIntervalMethod \| undefined` |
-| `level` | Optional / branch-dependent | `number \| undefined` |
-| `confidence` | Optional / branch-dependent | `number \| undefined` |
-| `predict` | Optional / branch-dependent | `RegressionPredictOptions \| undefined` |
-| `placement` | Optional / branch-dependent | `"plot-last" \| "source" \| undefined` |
-| `groupBy` | Optional / branch-dependent | `string \| boolean \| undefined` |
-| `line` | Optional / branch-dependent | `(StrokeStyleDetails & { strokeWidth?: number \| undefined; curve?: CurveInterpolation \| undefined; }) \| undefined` |
-| `sourceBinding` | Optional / branch-dependent | `"fixed" \| "follow" \| undefined` |
-| `missing` | Optional / branch-dependent | `"drop" \| "error" \| undefined` |
-| `band` | Optional / branch-dependent | `false \| RegressionBandOptions \| undefined` |
-| `value` | Optional / branch-dependent | `PlotMeasureRole \| undefined` |
-| `split` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `color` | Optional | `BasicColorChannel \| undefined` |
+| `size` | Optional | `BasicSizeChannel \| undefined` |
+| `shape` | Optional | `BasicShapeChannel \| undefined` |
+| `point` | Optional | `(StrokeStyleDetails & { maxItems?: number \| undefined; clip?: boolean \| undefined; radius?: number \| undefined; shape?: PointShape \| undefined; fill?: string \| undefined; opacity?: number \| undefined; stroke?: FilledMarkStroke \| undefined; strokeWidth?: number \| undefined; }) \| undefined` |
+| `guides` | Optional | `false \| ColorMappedPointGuideOptions \| undefined` |
+| `method` | Required in some forms | `"exp" \| "linear" \| "loess" \| "polynomial" \| undefined` |
+| `interval` | Optional | `false \| RegressionInterval \| undefined` |
+| `degree` | Optional | `number \| undefined` |
+| `span` | Optional | `number \| undefined` |
+| `robustIterations` | Optional | `number \| undefined` |
+| `confidenceMethod` | Optional | `ConfidenceIntervalMethod \| undefined` |
+| `level` | Optional | `number \| undefined` |
+| `confidence` | Optional | `number \| undefined` |
+| `predict` | Optional | `RegressionPredictOptions \| undefined` |
+| `placement` | Optional | `"plot-last" \| "source" \| undefined` |
+| `groupBy` | Optional | `string \| boolean \| undefined` |
+| `line` | Optional | `(StrokeStyleDetails & { strokeWidth?: number \| undefined; curve?: CurveInterpolation \| undefined; }) \| undefined` |
+| `sourceBinding` | Optional | `"fixed" \| "follow" \| undefined` |
+| `missing` | Optional | `"drop" \| "error" \| undefined` |
+| `band` | Optional | `false \| RegressionBandOptions \| undefined` |
+| `value` | Optional | `PlotMeasureRole \| undefined` |
+| `split` | Optional | `PlotSeriesRole \| undefined` |
+| `target` | Optional | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -3478,7 +3478,7 @@ ungrouped model request, and `groupBy: true` reads the grouping from the points'
 
 ## `createLinePlot`
 
-**API layer:** user-facing. **Authoring roles:** H0.
+**API layer:** user-facing. **Authoring roles:** H0 (complete chart or composed structure).
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -3495,23 +3495,23 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `id` | Optional / branch-dependent | `string \| undefined` |
-| `data` | Optional / branch-dependent | `string \| undefined` |
-| `coordinate` | Optional / branch-dependent | `string \| undefined` |
-| `color` | Optional / branch-dependent | `LineCategoricalColorChannel<CategoricalColorScaleOptions> \| undefined` |
-| `groupBy` | Optional / branch-dependent | `string \| readonly [string, ...string[]] \| undefined` |
-| `strokeDash` | Optional / branch-dependent | `Omit<{ field: string; value?: undefined; target?: string \| undefined; fieldType?: "nominal" \| "ordinal" \| undefined; scale?: DashScaleOptions \| undefined; }, "target"> \| Omit<...> \| undefined` |
-| `line` | Optional / branch-dependent | `(StrokeStyleDetails & { clip?: boolean \| undefined; missing?: "break" \| "error" \| undefined; strokeWidth?: number \| undefined; curve?: CurveInterpolation \| undefined; tension?: number \| undefined; stroke?: string \| undefined; opacity?: number \| undefined; closed?: false \| undefined; }) \| undefined` |
+| `id` | Optional | `string \| undefined` |
+| `data` | Optional | `string \| undefined` |
+| `coordinate` | Optional | `string \| undefined` |
+| `color` | Optional | `LineCategoricalColorChannel<CategoricalColorScaleOptions> \| undefined` |
+| `groupBy` | Optional | `string \| readonly [string, ...string[]] \| undefined` |
+| `strokeDash` | Optional | `Omit<{ field: string; value?: undefined; target?: string \| undefined; fieldType?: "nominal" \| "ordinal" \| undefined; scale?: DashScaleOptions \| undefined; }, "target"> \| Omit<...> \| undefined` |
+| `line` | Optional | `(StrokeStyleDetails & { clip?: boolean \| undefined; missing?: "break" \| "error" \| undefined; strokeWidth?: number \| undefined; curve?: CurveInterpolation \| undefined; tension?: number \| undefined; stroke?: string \| undefined; opacity?: number \| undefined; closed?: false \| undefined; }) \| undefined` |
 | `x` | Required | `{ field: string; fieldType?: "quantitative" \| undefined; aggregate?: AggregateOperation \| undefined; scale?: NonPointQuantitativePositionScaleOptions \| undefined; } \| { ...; } \| LineXPositionChannel` |
 | `y` | Required | `string \| (({ field: string; } & ({ fieldType: "nominal" \| "ordinal"; scale?: NonPointCategoricalPositionScaleOptions \| undefined; } \| { ...; } \| { ...; })) & { ...; }) \| ({ ...; } & { ...; }) \| ({ ...; } & { ...; }) \| ({ ...; } & { ...; })` |
-| `guides` | Optional / branch-dependent | `false \| LinePlotGuides<"horizontal"> \| LinePlotGuides<"vertical"> \| undefined` |
-| `category` | Optional / branch-dependent | `PlotCategoryRole \| undefined` |
-| `value` | Optional / branch-dependent | `PlotSummarizedMeasureRole<AggregateOperation> \| undefined` |
-| `orientation` | Optional / branch-dependent | `PlotOrientationRole \| undefined` |
-| `aggregate` | Optional / branch-dependent | `AggregateOperation \| undefined` |
-| `summary` | Optional / branch-dependent | `AggregateOperation \| undefined` |
-| `split` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `guides` | Optional | `false \| LinePlotGuides<"horizontal"> \| LinePlotGuides<"vertical"> \| undefined` |
+| `category` | Optional | `PlotCategoryRole \| undefined` |
+| `value` | Optional | `PlotSummarizedMeasureRole<AggregateOperation> \| undefined` |
+| `orientation` | Optional | `PlotOrientationRole \| undefined` |
+| `aggregate` | Optional | `AggregateOperation \| undefined` |
+| `summary` | Optional | `AggregateOperation \| undefined` |
+| `split` | Optional | `PlotSeriesRole \| undefined` |
+| `target` | Optional | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -3532,7 +3532,7 @@ are not synthesized, and remaining observations connect across their category sp
 
 ## `createPolarScatterPlot`
 
-**API layer:** user-facing. **Authoring roles:** H0.
+**API layer:** user-facing. **Authoring roles:** H0 (complete chart or composed structure).
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -3549,21 +3549,21 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `id` | Optional / branch-dependent | `string \| undefined` |
-| `data` | Optional / branch-dependent | `string \| undefined` |
-| `coordinate` | Optional / branch-dependent | `string \| undefined` |
+| `id` | Optional | `string \| undefined` |
+| `data` | Optional | `string \| undefined` |
+| `coordinate` | Optional | `string \| undefined` |
 | `theta` | Required | `PolarThetaChannel` |
 | `radius` | Required | `PolarRadiusChannel` |
-| `color` | Optional / branch-dependent | `BasicColorChannel \| undefined` |
-| `size` | Optional / branch-dependent | `BasicSizeChannel \| undefined` |
-| `shape` | Optional / branch-dependent | `BasicShapeChannel \| undefined` |
-| `point` | Optional / branch-dependent | `Omit<StrokeStyleDetails & { maxItems?: number \| undefined; clip?: boolean \| undefined; radius?: number \| undefined; shape?: PointShape \| undefined; fill?: string \| undefined; opacity?: number \| undefined; stroke?: FilledMarkStroke \| undefined; strokeWidth?: number \| undefined; }, "clip"> \| undefined` |
-| `guides` | Optional / branch-dependent | `false \| PolarPointGuideOptions \| undefined` |
-| `value` | Optional / branch-dependent | `PlotMeasureRole \| undefined` |
-| `groupBy` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
-| `split` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
-| `category` | Optional / branch-dependent | `PlotCategoryRole \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `color` | Optional | `BasicColorChannel \| undefined` |
+| `size` | Optional | `BasicSizeChannel \| undefined` |
+| `shape` | Optional | `BasicShapeChannel \| undefined` |
+| `point` | Optional | `Omit<StrokeStyleDetails & { maxItems?: number \| undefined; clip?: boolean \| undefined; radius?: number \| undefined; shape?: PointShape \| undefined; fill?: string \| undefined; opacity?: number \| undefined; stroke?: FilledMarkStroke \| undefined; strokeWidth?: number \| undefined; }, "clip"> \| undefined` |
+| `guides` | Optional | `false \| PolarPointGuideOptions \| undefined` |
+| `value` | Optional | `PlotMeasureRole \| undefined` |
+| `groupBy` | Optional | `PlotSeriesRole \| undefined` |
+| `split` | Optional | `PlotSeriesRole \| undefined` |
+| `category` | Optional | `PlotCategoryRole \| undefined` |
+| `target` | Optional | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -3580,7 +3580,7 @@ Radial position remains independent from `size` and constant `point.radius`.
 
 ## `createPolarLinePlot`
 
-**API layer:** user-facing. **Authoring roles:** H0.
+**API layer:** user-facing. **Authoring roles:** H0 (complete chart or composed structure).
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -3597,20 +3597,20 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `id` | Optional / branch-dependent | `string \| undefined` |
-| `data` | Optional / branch-dependent | `string \| undefined` |
-| `coordinate` | Optional / branch-dependent | `string \| undefined` |
+| `id` | Optional | `string \| undefined` |
+| `data` | Optional | `string \| undefined` |
+| `coordinate` | Optional | `string \| undefined` |
 | `theta` | Required | `PolarThetaChannel` |
 | `radius` | Required | `PolarRadiusChannel` |
-| `color` | Optional / branch-dependent | `LineCategoricalColorChannel<NonPointCategoricalColorScaleOptions> \| undefined` |
-| `groupBy` | Optional / branch-dependent | `string \| readonly [string, ...string[]] \| undefined` |
-| `strokeDash` | Optional / branch-dependent | `Omit<{ value: DashPattern \| DashStyle; field?: undefined; target?: string \| undefined; fieldType?: undefined; scale?: undefined; }, "target"> \| (Omit<Omit<...>, "scale"> & { ...; }) \| undefined` |
-| `line` | Optional / branch-dependent | `(Omit<StrokeStyleDetails & { clip?: boolean \| undefined; missing?: "break" \| "error" \| undefined; strokeWidth?: number \| undefined; curve?: CurveInterpolation \| undefined; tension?: number \| undefined; stroke?: string \| undefined; opacity?: number \| undefined; closed?: false \| undefined; }, "clip" \| ... 3 more ... \|...` |
-| `guides` | Optional / branch-dependent | `false \| PolarPathGuideOptions \| undefined` |
-| `value` | Optional / branch-dependent | `PlotMeasureRole \| undefined` |
-| `split` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
-| `category` | Optional / branch-dependent | `PlotCategoryRole \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `color` | Optional | `LineCategoricalColorChannel<NonPointCategoricalColorScaleOptions> \| undefined` |
+| `groupBy` | Optional | `string \| readonly [string, ...string[]] \| undefined` |
+| `strokeDash` | Optional | `Omit<{ value: DashPattern \| DashStyle; field?: undefined; target?: string \| undefined; fieldType?: undefined; scale?: undefined; }, "target"> \| (Omit<Omit<...>, "scale"> & { ...; }) \| undefined` |
+| `line` | Optional | `(Omit<StrokeStyleDetails & { clip?: boolean \| undefined; missing?: "break" \| "error" \| undefined; strokeWidth?: number \| undefined; curve?: CurveInterpolation \| undefined; tension?: number \| undefined; stroke?: string \| undefined; opacity?: number \| undefined; closed?: false \| undefined; }, "clip" \| ... 3 more ... \|...` |
+| `guides` | Optional | `false \| PolarPathGuideOptions \| undefined` |
+| `value` | Optional | `PlotMeasureRole \| undefined` |
+| `split` | Optional | `PlotSeriesRole \| undefined` |
+| `category` | Optional | `PlotCategoryRole \| undefined` |
+| `target` | Optional | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -3626,7 +3626,7 @@ open unless `line.closed: true` is explicit. [Polar positions](../../api/positio
 
 ## `createRadarPlot`
 
-**API layer:** user-facing. **Authoring roles:** H0.
+**API layer:** user-facing. **Authoring roles:** H0 (complete chart or composed structure).
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -3643,24 +3643,24 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `id` | Optional / branch-dependent | `string \| undefined` |
-| `data` | Optional / branch-dependent | `string \| undefined` |
-| `coordinate` | Optional / branch-dependent | `string \| undefined` |
-| `groupBy` | Optional / branch-dependent | `string \| readonly [string, ...string[]] \| undefined` |
-| `order` | Optional / branch-dependent | `readonly [RadarCategoryValue, RadarCategoryValue, ...RadarCategoryValue[]] \| undefined` |
-| `color` | Optional / branch-dependent | `LineCategoricalColorChannel<NonPointCategoricalColorScaleOptions> \| undefined` |
-| `strokeDash` | Optional / branch-dependent | `Omit<{ value: DashPattern \| DashStyle; field?: undefined; target?: string \| undefined; fieldType?: undefined; scale?: undefined; }, "target"> \| (Omit<Omit<...>, "scale"> & { ...; }) \| undefined` |
-| `line` | Optional / branch-dependent | `(Omit<StrokeStyleDetails & { clip?: boolean \| undefined; missing?: "break" \| "error" \| undefined; strokeWidth?: number \| undefined; curve?: CurveInterpolation \| undefined; tension?: number \| undefined; stroke?: string \| undefined; opacity?: number \| undefined; closed?: false \| undefined; }, "clip" \| ... 3 more ... \|...` |
-| `guides` | Optional / branch-dependent | `false \| RadarGuideOptions \| undefined` |
-| `category` | Optional / branch-dependent | `RadarCategoryChannel \| undefined` |
-| `value` | Optional / branch-dependent | `{ field: string; aggregate: AggregateOperation; } \| PolarRadiusChannel \| undefined` |
-| `wide` | Optional / branch-dependent | `RadarWideOptions \| undefined` |
-| `aggregate` | Optional / branch-dependent | `AggregateOperation \| undefined` |
-| `summary` | Optional / branch-dependent | `AggregateOperation \| undefined` |
-| `theta` | Optional / branch-dependent | `RadarCategoryChannel \| undefined` |
-| `radius` | Optional / branch-dependent | `{ field: string; aggregate: AggregateOperation; } \| PolarRadiusChannel \| undefined` |
-| `split` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `id` | Optional | `string \| undefined` |
+| `data` | Optional | `string \| undefined` |
+| `coordinate` | Optional | `string \| undefined` |
+| `groupBy` | Optional | `string \| readonly [string, ...string[]] \| undefined` |
+| `order` | Optional | `readonly [RadarCategoryValue, RadarCategoryValue, ...RadarCategoryValue[]] \| undefined` |
+| `color` | Optional | `LineCategoricalColorChannel<NonPointCategoricalColorScaleOptions> \| undefined` |
+| `strokeDash` | Optional | `Omit<{ value: DashPattern \| DashStyle; field?: undefined; target?: string \| undefined; fieldType?: undefined; scale?: undefined; }, "target"> \| (Omit<Omit<...>, "scale"> & { ...; }) \| undefined` |
+| `line` | Optional | `(Omit<StrokeStyleDetails & { clip?: boolean \| undefined; missing?: "break" \| "error" \| undefined; strokeWidth?: number \| undefined; curve?: CurveInterpolation \| undefined; tension?: number \| undefined; stroke?: string \| undefined; opacity?: number \| undefined; closed?: false \| undefined; }, "clip" \| ... 3 more ... \|...` |
+| `guides` | Optional | `false \| RadarGuideOptions \| undefined` |
+| `category` | Required in some forms | `RadarCategoryChannel \| undefined` |
+| `value` | Required in some forms | `{ field: string; aggregate: AggregateOperation; } \| PolarRadiusChannel \| undefined` |
+| `wide` | Required in some forms | `RadarWideOptions \| undefined` |
+| `aggregate` | Optional | `AggregateOperation \| undefined` |
+| `summary` | Optional | `AggregateOperation \| undefined` |
+| `theta` | Optional | `RadarCategoryChannel \| undefined` |
+| `radius` | Optional | `{ field: string; aggregate: AggregateOperation; } \| PolarRadiusChannel \| undefined` |
+| `split` | Optional | `PlotSeriesRole \| undefined` |
+| `target` | Optional | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -3678,9 +3678,9 @@ are used as supplied; the facade does not infer normalization. [Polar positions]
 
 ## `editRadarPlot`
 
-**API layer:** user-facing. **Authoring roles:** H1, H3.
+**API layer:** user-facing. **Authoring roles:** H1 (statistical or composite task), H3 (Canvas, presentation, guide, or change to an existing part).
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.22. See [release compatibility](../../version.md).
 
 ```typescript
 editRadarPlot(options: TargetedOptions<EditRadarPlotOptions>): ChartProgram;
@@ -3695,7 +3695,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 | `wide` | Required | `{ fields: readonly [string, string, ...string[]]; summary?: "mean" \| "median" \| false \| undefined; normalize?: "minmax" \| false \| undefined; }` |
 
 </details>
@@ -3746,7 +3746,7 @@ const profiles = chart().createCanvas().createData({ values: [
 
 ## `createRugPlot`
 
-**API layer:** user-facing. **Authoring roles:** H0.
+**API layer:** user-facing. **Authoring roles:** H0 (complete chart or composed structure).
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -3763,17 +3763,17 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `id` | Optional / branch-dependent | `string \| undefined` |
-| `data` | Optional / branch-dependent | `string \| undefined` |
-| `coordinate` | Optional / branch-dependent | `string \| undefined` |
-| `tick` | Optional / branch-dependent | `RugTickOptions \| undefined` |
-| `guides` | Optional / branch-dependent | `false \| RugGuideOptions \| undefined` |
-| `x` | Optional / branch-dependent | `RugMeasureChannel \| undefined` |
-| `y` | Optional / branch-dependent | `RugMeasureChannel \| undefined` |
+| `id` | Optional | `string \| undefined` |
+| `data` | Optional | `string \| undefined` |
+| `coordinate` | Optional | `string \| undefined` |
+| `tick` | Optional | `RugTickOptions \| undefined` |
+| `guides` | Optional | `false \| RugGuideOptions \| undefined` |
+| `x` | Required in some forms | `RugMeasureChannel \| undefined` |
+| `y` | Required in some forms | `RugMeasureChannel \| undefined` |
 | `edge` | Required | `"bottom" \| "left" \| "right" \| "top"` |
-| `value` | Optional / branch-dependent | `RugMeasureChannel \| undefined` |
-| `orientation` | Optional / branch-dependent | `PlotOrientationRole \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `value` | Optional | `RugMeasureChannel \| undefined` |
+| `orientation` | Optional | `PlotOrientationRole \| undefined` |
+| `target` | Optional | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -3793,7 +3793,7 @@ Its measure grid follows a continuous quantitative or temporal scale and rejects
 
 ## `createStripPlot`
 
-**API layer:** user-facing. **Authoring roles:** H0.
+**API layer:** user-facing. **Authoring roles:** H0 (complete chart or composed structure).
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -3810,24 +3810,24 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `missing` | Optional / branch-dependent | `"error" \| "skip" \| undefined` |
-| `id` | Optional / branch-dependent | `string \| undefined` |
-| `data` | Optional / branch-dependent | `string \| undefined` |
-| `coordinate` | Optional / branch-dependent | `string \| undefined` |
-| `color` | Optional / branch-dependent | `BasicColorChannel \| undefined` |
-| `size` | Optional / branch-dependent | `BasicSizeChannel \| undefined` |
-| `shape` | Optional / branch-dependent | `BasicShapeChannel \| undefined` |
-| `point` | Optional / branch-dependent | `(StrokeStyleDetails & { maxItems?: number \| undefined; clip?: boolean \| undefined; radius?: number \| undefined; shape?: PointShape \| undefined; fill?: string \| undefined; opacity?: number \| undefined; stroke?: FilledMarkStroke \| undefined; strokeWidth?: number \| undefined; }) \| undefined` |
-| `guides` | Optional / branch-dependent | `false \| ColorMappedPointGuideOptions \| undefined` |
+| `missing` | Optional | `"error" \| "skip" \| undefined` |
+| `id` | Optional | `string \| undefined` |
+| `data` | Optional | `string \| undefined` |
+| `coordinate` | Optional | `string \| undefined` |
+| `color` | Optional | `BasicColorChannel \| undefined` |
+| `size` | Optional | `BasicSizeChannel \| undefined` |
+| `shape` | Optional | `BasicShapeChannel \| undefined` |
+| `point` | Optional | `(StrokeStyleDetails & { maxItems?: number \| undefined; clip?: boolean \| undefined; radius?: number \| undefined; shape?: PointShape \| undefined; fill?: string \| undefined; opacity?: number \| undefined; stroke?: FilledMarkStroke \| undefined; strokeWidth?: number \| undefined; }) \| undefined` |
+| `guides` | Optional | `false \| ColorMappedPointGuideOptions \| undefined` |
 | `x` | Required | `string \| { field: string; fieldType?: "quantitative" \| undefined; temporalUnit?: undefined; scale?: NonPointQuantitativePositionScaleOptions \| undefined; } \| { ...; } \| { ...; }` |
-| `y` | Optional / branch-dependent | `string \| { field: string; fieldType?: "quantitative" \| undefined; temporalUnit?: undefined; scale?: NonPointQuantitativePositionScaleOptions \| undefined; } \| { ...; } \| { ...; } \| undefined` |
-| `jitter` | Optional / branch-dependent | `false \| StripBandJitterOptions \| StripPixelJitterOptions \| undefined` |
-| `category` | Optional / branch-dependent | `PlotCategoryRole \| undefined` |
-| `value` | Optional / branch-dependent | `PlotMeasureRole \| undefined` |
-| `orientation` | Optional / branch-dependent | `PlotOrientationRole \| undefined` |
-| `groupBy` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
-| `split` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `y` | Required in some forms | `string \| { field: string; fieldType?: "quantitative" \| undefined; temporalUnit?: undefined; scale?: NonPointQuantitativePositionScaleOptions \| undefined; } \| { ...; } \| { ...; } \| undefined` |
+| `jitter` | Optional | `false \| StripBandJitterOptions \| StripPixelJitterOptions \| undefined` |
+| `category` | Optional | `PlotCategoryRole \| undefined` |
+| `value` | Optional | `PlotMeasureRole \| undefined` |
+| `orientation` | Optional | `PlotOrientationRole \| undefined` |
+| `groupBy` | Optional | `PlotSeriesRole \| undefined` |
+| `split` | Optional | `PlotSeriesRole \| undefined` |
+| `target` | Optional | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -3845,7 +3845,7 @@ one-measure strip uses pixel units.
 
 ## `createBeeswarmPlot`
 
-**API layer:** user-facing. **Authoring roles:** H0.
+**API layer:** user-facing. **Authoring roles:** H0 (complete chart or composed structure).
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -3862,24 +3862,24 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `missing` | Optional / branch-dependent | `"error" \| "skip" \| undefined` |
-| `id` | Optional / branch-dependent | `string \| undefined` |
-| `data` | Optional / branch-dependent | `string \| undefined` |
-| `coordinate` | Optional / branch-dependent | `string \| undefined` |
-| `color` | Optional / branch-dependent | `BasicColorChannel \| undefined` |
-| `size` | Optional / branch-dependent | `BasicSizeChannel \| undefined` |
-| `shape` | Optional / branch-dependent | `BasicShapeChannel \| undefined` |
-| `point` | Optional / branch-dependent | `(StrokeStyleDetails & { maxItems?: number \| undefined; clip?: boolean \| undefined; radius?: number \| undefined; shape?: PointShape \| undefined; fill?: string \| undefined; opacity?: number \| undefined; stroke?: FilledMarkStroke \| undefined; strokeWidth?: number \| undefined; }) \| undefined` |
-| `packing` | Optional / branch-dependent | `false \| BeeswarmPackingOptions \| undefined` |
-| `guides` | Optional / branch-dependent | `false \| ColorMappedPointGuideOptions \| undefined` |
+| `missing` | Optional | `"error" \| "skip" \| undefined` |
+| `id` | Optional | `string \| undefined` |
+| `data` | Optional | `string \| undefined` |
+| `coordinate` | Optional | `string \| undefined` |
+| `color` | Optional | `BasicColorChannel \| undefined` |
+| `size` | Optional | `BasicSizeChannel \| undefined` |
+| `shape` | Optional | `BasicShapeChannel \| undefined` |
+| `point` | Optional | `(StrokeStyleDetails & { maxItems?: number \| undefined; clip?: boolean \| undefined; radius?: number \| undefined; shape?: PointShape \| undefined; fill?: string \| undefined; opacity?: number \| undefined; stroke?: FilledMarkStroke \| undefined; strokeWidth?: number \| undefined; }) \| undefined` |
+| `packing` | Optional | `false \| BeeswarmPackingOptions \| undefined` |
+| `guides` | Optional | `false \| ColorMappedPointGuideOptions \| undefined` |
 | `x` | Required | `string \| { field: string; fieldType?: "quantitative" \| undefined; temporalUnit?: undefined; scale?: NonPointQuantitativePositionScaleOptions \| undefined; } \| { ...; } \| { ...; }` |
 | `y` | Required | `string \| { field: string; fieldType?: "quantitative" \| undefined; temporalUnit?: undefined; scale?: NonPointQuantitativePositionScaleOptions \| undefined; } \| { ...; } \| { ...; }` |
-| `category` | Optional / branch-dependent | `PlotCategoryRole \| undefined` |
-| `value` | Optional / branch-dependent | `PlotMeasureRole \| undefined` |
-| `orientation` | Optional / branch-dependent | `PlotOrientationRole \| undefined` |
-| `groupBy` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
-| `split` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `category` | Optional | `PlotCategoryRole \| undefined` |
+| `value` | Optional | `PlotMeasureRole \| undefined` |
+| `orientation` | Optional | `PlotOrientationRole \| undefined` |
+| `groupBy` | Optional | `PlotSeriesRole \| undefined` |
+| `split` | Optional | `PlotSeriesRole \| undefined` |
+| `target` | Optional | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -3896,7 +3896,7 @@ glyph extents within each category slot. The facade reuses `createStripPlot` and
 
 ## `createRaincloudPlot`
 
-**API layer:** user-facing. **Authoring roles:** H0, H1.
+**API layer:** user-facing. **Authoring roles:** H0 (complete chart or composed structure), H1 (statistical or composite task).
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -3913,24 +3913,24 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `missing` | Optional / branch-dependent | `"error" \| "skip" \| undefined` |
-| `id` | Optional / branch-dependent | `string \| undefined` |
-| `data` | Optional / branch-dependent | `string \| undefined` |
-| `coordinate` | Optional / branch-dependent | `string \| undefined` |
+| `missing` | Optional | `"error" \| "skip" \| undefined` |
+| `id` | Optional | `string \| undefined` |
+| `data` | Optional | `string \| undefined` |
+| `coordinate` | Optional | `string \| undefined` |
 | `category` | Required | `RaincloudCategoryChannel` |
 | `value` | Required | `RaincloudValueChannel` |
-| `orientation` | Optional / branch-dependent | `"horizontal" \| "vertical" \| undefined` |
-| `side` | Optional / branch-dependent | `"after" \| "before" \| undefined` |
-| `density` | Optional / branch-dependent | `false \| RaincloudDensityOptions \| undefined` |
-| `summary` | Optional / branch-dependent | `false \| RaincloudSummaryOptions \| undefined` |
-| `points` | Optional / branch-dependent | `false \| RaincloudPointsOptions \| undefined` |
-| `color` | Optional / branch-dependent | `false \| RaincloudColorChannel \| undefined` |
-| `guides` | Optional / branch-dependent | `false \| CartesianCategoricalPointGuideOptions \| undefined` |
-| `x` | Optional / branch-dependent | `RaincloudPositionRole \| undefined` |
-| `y` | Optional / branch-dependent | `RaincloudPositionRole \| undefined` |
-| `groupBy` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
-| `split` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `orientation` | Optional | `"horizontal" \| "vertical" \| undefined` |
+| `side` | Optional | `"after" \| "before" \| undefined` |
+| `density` | Optional | `false \| RaincloudDensityOptions \| undefined` |
+| `summary` | Optional | `false \| RaincloudSummaryOptions \| undefined` |
+| `points` | Optional | `false \| RaincloudPointsOptions \| undefined` |
+| `color` | Optional | `false \| RaincloudColorChannel \| undefined` |
+| `guides` | Optional | `false \| CartesianCategoricalPointGuideOptions \| undefined` |
+| `x` | Optional | `RaincloudPositionRole \| undefined` |
+| `y` | Optional | `RaincloudPositionRole \| undefined` |
+| `groupBy` | Optional | `PlotSeriesRole \| undefined` |
+| `split` | Optional | `PlotSeriesRole \| undefined` |
+| `target` | Optional | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -3950,7 +3950,7 @@ a fixed `{ value: "#345678" }`; every enabled component receives that color.
 
 ## `editRaincloudPlot`
 
-**API layer:** user-facing. **Authoring roles:** H1, H3.
+**API layer:** user-facing. **Authoring roles:** H1 (statistical or composite task), H3 (Canvas, presentation, guide, or change to an existing part).
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -3967,19 +3967,19 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `missing` | Optional / branch-dependent | `"error" \| "skip" \| undefined` |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `data` | Optional / branch-dependent | `string \| undefined` |
-| `coordinate` | Optional / branch-dependent | `string \| undefined` |
-| `category` | Optional / branch-dependent | `RaincloudCategoryChannel \| undefined` |
-| `value` | Optional / branch-dependent | `RaincloudValueChannel \| undefined` |
-| `orientation` | Optional / branch-dependent | `"horizontal" \| "vertical" \| undefined` |
-| `side` | Optional / branch-dependent | `"after" \| "before" \| undefined` |
-| `density` | Optional / branch-dependent | `false \| RaincloudDensityOptions \| undefined` |
-| `summary` | Optional / branch-dependent | `false \| RaincloudSummaryOptions \| undefined` |
-| `points` | Optional / branch-dependent | `false \| RaincloudPointsOptions \| undefined` |
-| `color` | Optional / branch-dependent | `false \| RaincloudColorChannel \| undefined` |
-| `guides` | Optional / branch-dependent | `false \| CartesianCategoricalPointGuideOptions \| undefined` |
+| `missing` | Optional | `"error" \| "skip" \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `data` | Optional | `string \| undefined` |
+| `coordinate` | Optional | `string \| undefined` |
+| `category` | Optional | `RaincloudCategoryChannel \| undefined` |
+| `value` | Optional | `RaincloudValueChannel \| undefined` |
+| `orientation` | Optional | `"horizontal" \| "vertical" \| undefined` |
+| `side` | Optional | `"after" \| "before" \| undefined` |
+| `density` | Optional | `false \| RaincloudDensityOptions \| undefined` |
+| `summary` | Optional | `false \| RaincloudSummaryOptions \| undefined` |
+| `points` | Optional | `false \| RaincloudPointsOptions \| undefined` |
+| `color` | Optional | `false \| RaincloudColorChannel \| undefined` |
+| `guides` | Optional | `false \| CartesianCategoricalPointGuideOptions \| undefined` |
 
 </details>
 
@@ -4007,9 +4007,9 @@ and removal, and require observations suitable for the enabled statistics.
 
 ## `switchCategoryMark`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Not in a release yet (development). See [release compatibility](../../version.md).
 
 ```typescript
 switchCategoryMark(options: TargetedOptions<SwitchCategoryMarkOptions>): ChartProgram;
@@ -4024,10 +4024,10 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `fill` | Optional / branch-dependent | `FillPaint \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `fill` | Optional | `FillPaint \| undefined` |
 | `to` | Required | `"bar" \| "point"` |
-| `radius` | Optional / branch-dependent | `number \| undefined` |
+| `radius` | Optional | `number \| undefined` |
 
 </details>
 
@@ -4038,7 +4038,8 @@ switchCategoryMark({ target?, to, fill?, radius? })
 ```
 
 Switch between bars and one point per category. Use the full program with
-one guide-free layer, nominal X, linear Y and no extra encoding channels.
+one layer, nominal X, linear Y and no extra encoding channels; the axes and
+grid stay.
 Omit `target` to infer the only layer. Choose the other type with
 `to: "bar"` or `to: "point"`.
 
@@ -4061,9 +4062,9 @@ For any other pair of kinds, orientation, series or layout, use `switchMark`.
 
 ## `editPlot`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Not in a release yet (development). See [release compatibility](../../version.md).
 
 ```typescript
 editPlot(options: TargetedOptions<EditPlotOptions>): ChartProgram;
@@ -4078,12 +4079,12 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `orientation` | Optional / branch-dependent | `"horizontal" \| "vertical" \| undefined` |
-| `category` | Optional / branch-dependent | `string \| { field: string } \| undefined` |
-| `value` | Optional / branch-dependent | `string \| { field: string; aggregate?: string } \| undefined` |
-| `aggregate` | Optional / branch-dependent | `false \| AggregateOperation \| undefined` |
-| `summary` | Optional / branch-dependent | `false \| AggregateOperation \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `orientation` | Optional | `"horizontal" \| "vertical" \| undefined` |
+| `category` | Optional | `string \| { field: string } \| undefined` |
+| `value` | Optional | `string \| { field: string; aggregate?: string } \| undefined` |
+| `aggregate` | Optional | `false \| AggregateOperation \| undefined` |
+| `summary` | Optional | `false \| AggregateOperation \| undefined` |
 
 </details>
 
@@ -4106,9 +4107,9 @@ two orientations. Omit `target` when the chart has one plot.
 
 ## `switchMark`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Not in a release yet (development). See [release compatibility](../../version.md).
 
 ```typescript
 switchMark(options: TargetedOptions<SwitchMarkOptions>): ChartProgram;
@@ -4123,9 +4124,9 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 | `to` | Required | `PlotKind` |
-| `orientation` | Optional / branch-dependent | `"horizontal" \| "vertical" \| undefined` |
+| `orientation` | Optional | `"horizontal" \| "vertical" \| undefined` |
 
 </details>
 
@@ -4148,7 +4149,7 @@ error names the option and the fields that fit; give it in the same call, as in
 
 ## `createBarPlot`
 
-**API layer:** user-facing. **Authoring roles:** H0.
+**API layer:** user-facing. **Authoring roles:** H0 (complete chart or composed structure).
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -4165,24 +4166,24 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `missing` | Optional / branch-dependent | `"error" \| "skip" \| undefined` |
-| `id` | Optional / branch-dependent | `string \| undefined` |
-| `data` | Optional / branch-dependent | `string \| undefined` |
-| `coordinate` | Optional / branch-dependent | `string \| undefined` |
-| `orientation` | Optional / branch-dependent | `"horizontal" \| "vertical" \| undefined` |
-| `color` | Optional / branch-dependent | `BarColorChannel \| undefined` |
-| `width` | Optional / branch-dependent | `Omit<BarWidthOptions, "interval" \| "target"> \| undefined` |
-| `bar` | Optional / branch-dependent | `(StrokeStyleDetails & { cornerRadius?: number \| undefined; cornerRadiusTopLeft?: number \| undefined; cornerRadiusTopRight?: number \| undefined; cornerRadiusBottomRight?: number \| undefined; cornerRadiusBottomLeft?: number \| undefined; } & { ...; }) \| undefined` |
-| `guides` | Optional / branch-dependent | `false \| ColorGuides \| undefined` |
+| `missing` | Optional | `"error" \| "skip" \| undefined` |
+| `id` | Optional | `string \| undefined` |
+| `data` | Optional | `string \| undefined` |
+| `coordinate` | Optional | `string \| undefined` |
+| `orientation` | Optional | `"horizontal" \| "vertical" \| undefined` |
+| `color` | Optional | `BarColorChannel \| undefined` |
+| `width` | Optional | `Omit<BarWidthOptions, "interval" \| "target"> \| undefined` |
+| `bar` | Optional | `(StrokeStyleDetails & { cornerRadius?: number \| undefined; cornerRadiusTopLeft?: number \| undefined; cornerRadiusTopRight?: number \| undefined; cornerRadiusBottomRight?: number \| undefined; cornerRadiusBottomLeft?: number \| undefined; } & { ...; }) \| undefined` |
+| `guides` | Optional | `false \| ColorGuides \| undefined` |
 | `x` | Required | `BarRangePositionChannel \| BarRangeOppositePositionChannel \| (Omit<PositionEncodingBase, "coordinate" \| "target"> & { ...; } & { ...; }) \| (Omit<...> & ... 1 more ... & { ...; }) \| (Omit<...> & ... 1 more ... & { ...; }) \| (Omit<...> & ... 1 more ... & { ...; })` |
 | `y` | Required | `BarRangePositionChannel \| BarRangeOppositePositionChannel \| ({ field: string; bin?: undefined; fieldType: "temporal"; temporalUnit?: TemporalInputUnit \| undefined; aggregate?: undefined; stack?: undefined; scale?: NonPointTemporalPositionScaleOptions \| undefined; } & { ...; }) \| ({ ...; } & ... 1 more ... & { ...; }...` |
-| `category` | Optional / branch-dependent | `PlotCategoryRole \| undefined` |
-| `value` | Optional / branch-dependent | `PlotSummarizedMeasureRole<AggregateOperation> \| undefined` |
-| `aggregate` | Optional / branch-dependent | `AggregateOperation \| undefined` |
-| `summary` | Optional / branch-dependent | `AggregateOperation \| undefined` |
-| `groupBy` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
-| `split` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `category` | Optional | `PlotCategoryRole \| undefined` |
+| `value` | Optional | `PlotSummarizedMeasureRole<AggregateOperation> \| undefined` |
+| `aggregate` | Optional | `AggregateOperation \| undefined` |
+| `summary` | Optional | `AggregateOperation \| undefined` |
+| `groupBy` | Optional | `PlotSeriesRole \| undefined` |
+| `split` | Optional | `PlotSeriesRole \| undefined` |
+| `target` | Optional | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -4206,7 +4207,7 @@ Category-first child calls infer the ordinary single-field measure's mean in eit
 
 ## `createHistogram`
 
-**API layer:** user-facing. **Authoring roles:** H0, H1.
+**API layer:** user-facing. **Authoring roles:** H0 (complete chart or composed structure), H1 (statistical or composite task).
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -4223,27 +4224,27 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `weight` | Optional / branch-dependent | `StatisticalWeight \| undefined` |
-| `orientation` | Optional / branch-dependent | `"horizontal" \| "vertical" \| undefined` |
-| `xScale` | Optional / branch-dependent | `NonPointQuantitativePositionScaleOptions \| NonPointZeroSupportingPositionScaleOptions \| undefined` |
-| `yScale` | Optional / branch-dependent | `NonPointQuantitativePositionScaleOptions \| NonPointZeroSupportingPositionScaleOptions \| undefined` |
-| `maxBins` | Optional / branch-dependent | `number \| undefined` |
-| `binStep` | Optional / branch-dependent | `number \| undefined` |
-| `binBoundaries` | Optional / branch-dependent | `readonly [number, number, ...number[]] \| undefined` |
-| `stack` | Optional / branch-dependent | `StackMode \| undefined` |
-| `id` | Optional / branch-dependent | `string \| undefined` |
-| `data` | Optional / branch-dependent | `string \| undefined` |
-| `coordinate` | Optional / branch-dependent | `string \| undefined` |
+| `weight` | Optional | `StatisticalWeight \| undefined` |
+| `orientation` | Required in some forms | `"horizontal" \| "vertical" \| undefined` |
+| `xScale` | Optional | `NonPointQuantitativePositionScaleOptions \| NonPointZeroSupportingPositionScaleOptions \| undefined` |
+| `yScale` | Optional | `NonPointQuantitativePositionScaleOptions \| NonPointZeroSupportingPositionScaleOptions \| undefined` |
+| `maxBins` | Optional | `number \| undefined` |
+| `binStep` | Required in some forms | `number \| undefined` |
+| `binBoundaries` | Required in some forms | `readonly [number, number, ...number[]] \| undefined` |
+| `stack` | Optional | `StackMode \| undefined` |
+| `id` | Optional | `string \| undefined` |
+| `data` | Optional | `string \| undefined` |
+| `coordinate` | Optional | `string \| undefined` |
 | `field` | Required | `string` |
-| `color` | Optional / branch-dependent | `HistogramCategoricalColorChannel \| undefined` |
-| `bar` | Optional / branch-dependent | `(StrokeStyleDetails & { cornerRadius?: number \| undefined; cornerRadiusTopLeft?: number \| undefined; cornerRadiusTopRight?: number \| undefined; cornerRadiusBottomRight?: number \| undefined; cornerRadiusBottomLeft?: number \| undefined; } & { ...; }) \| undefined` |
-| `guides` | Optional / branch-dependent | `false \| (Omit<CartesianCategoricalGuideOptions, "grid"> & { grid?: false \| ContinuousCartesianGridOptions \| undefined; }) \| undefined` |
-| `category` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
-| `value` | Optional / branch-dependent | `PlotMeasureRole \| undefined` |
-| `x` | Optional / branch-dependent | `PlotMeasureRole \| undefined` |
-| `groupBy` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
-| `split` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `color` | Optional | `HistogramCategoricalColorChannel \| undefined` |
+| `bar` | Optional | `(StrokeStyleDetails & { cornerRadius?: number \| undefined; cornerRadiusTopLeft?: number \| undefined; cornerRadiusTopRight?: number \| undefined; cornerRadiusBottomRight?: number \| undefined; cornerRadiusBottomLeft?: number \| undefined; } & { ...; }) \| undefined` |
+| `guides` | Optional | `false \| (Omit<CartesianCategoricalGuideOptions, "grid"> & { grid?: false \| ContinuousCartesianGridOptions \| undefined; }) \| undefined` |
+| `category` | Optional | `PlotSeriesRole \| undefined` |
+| `value` | Optional | `PlotMeasureRole \| undefined` |
+| `x` | Optional | `PlotMeasureRole \| undefined` |
+| `groupBy` | Optional | `PlotSeriesRole \| undefined` |
+| `split` | Optional | `PlotSeriesRole \| undefined` |
+| `target` | Optional | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -4259,7 +4260,7 @@ be specified. `orientation: "horizontal"` bins along y and counts along x. [Basi
 
 ## `createHeatmap`
 
-**API layer:** user-facing. **Authoring roles:** H0.
+**API layer:** user-facing. **Authoring roles:** H0 (complete chart or composed structure).
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -4278,18 +4279,18 @@ Generated from the current TypeScript declaration. Union branches can require di
 | --- | --- | --- |
 | `x` | Required | `BinnedHeatmapPositionChannel \| HeatmapCategoryPositionChannel` |
 | `y` | Required | `BinnedHeatmapPositionChannel \| HeatmapCategoryPositionChannel` |
-| `bin` | Optional / branch-dependent | `HeatmapBinOptions \| undefined` |
-| `color` | Optional / branch-dependent | `BinnedHeatmapColorOptions \| { field: string; fieldType?: "quantitative" \| undefined; aggregate: AggregateOperation; } \| RectColorChannel \| undefined` |
-| `id` | Optional / branch-dependent | `string \| undefined` |
-| `data` | Optional / branch-dependent | `string \| undefined` |
-| `coordinate` | Optional / branch-dependent | `string \| undefined` |
-| `rect` | Optional / branch-dependent | `(StrokeStyleDetails & { cornerRadius?: number \| undefined; cornerRadiusTopLeft?: number \| undefined; cornerRadiusTopRight?: number \| undefined; cornerRadiusBottomRight?: number \| undefined; cornerRadiusBottomLeft?: number \| undefined; } & { ...; }) \| undefined` |
-| `guides` | Optional / branch-dependent | `false \| CartesianSeparateGuideOptions \| undefined` |
-| `aggregate` | Optional / branch-dependent | `AggregateOperation \| undefined` |
-| `summary` | Optional / branch-dependent | `AggregateOperation \| undefined` |
-| `value` | Optional / branch-dependent | `PlotSummarizedMeasureRole<AggregateOperation> \| undefined` |
-| `category` | Optional / branch-dependent | `PlotCategoryRole \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `bin` | Required in some forms | `HeatmapBinOptions \| undefined` |
+| `color` | Optional | `BinnedHeatmapColorOptions \| { field: string; fieldType?: "quantitative" \| undefined; aggregate: AggregateOperation; } \| RectColorChannel \| undefined` |
+| `id` | Optional | `string \| undefined` |
+| `data` | Optional | `string \| undefined` |
+| `coordinate` | Optional | `string \| undefined` |
+| `rect` | Optional | `(StrokeStyleDetails & { cornerRadius?: number \| undefined; cornerRadiusTopLeft?: number \| undefined; cornerRadiusTopRight?: number \| undefined; cornerRadiusBottomRight?: number \| undefined; cornerRadiusBottomLeft?: number \| undefined; } & { ...; }) \| undefined` |
+| `guides` | Optional | `false \| CartesianSeparateGuideOptions \| undefined` |
+| `aggregate` | Optional | `AggregateOperation \| undefined` |
+| `summary` | Optional | `AggregateOperation \| undefined` |
+| `value` | Optional | `PlotSummarizedMeasureRole<AggregateOperation> \| undefined` |
+| `category` | Optional | `PlotCategoryRole \| undefined` |
+| `target` | Optional | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -4305,7 +4306,7 @@ into ranged cells colored by count. [Basic Charts](../../api/basic-charts.md#cre
 
 ## `createParallelCoordinates`
 
-**API layer:** user-facing. **Authoring roles:** H0.
+**API layer:** user-facing. **Authoring roles:** H0 (complete chart or composed structure).
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -4322,17 +4323,17 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `id` | Optional / branch-dependent | `string \| undefined` |
-| `data` | Optional / branch-dependent | `string \| undefined` |
-| `coordinate` | Optional / branch-dependent | `string \| undefined` |
+| `id` | Optional | `string \| undefined` |
+| `data` | Optional | `string \| undefined` |
+| `coordinate` | Optional | `string \| undefined` |
 | `dimensions` | Required | `readonly [ParallelDimension, ParallelDimension, ...ParallelDimension[]]` |
-| `key` | Optional / branch-dependent | `string \| undefined` |
-| `missing` | Optional / branch-dependent | `ParallelMissingPolicy \| undefined` |
-| `color` | Optional / branch-dependent | `LineCategoricalColorChannel<NonPointCategoricalColorScaleOptions> \| undefined` |
-| `strokeDash` | Optional / branch-dependent | `Omit<{ value: DashPattern \| DashStyle; field?: undefined; target?: string \| undefined; fieldType?: undefined; scale?: undefined; }, "target"> \| (Omit<Omit<...>, "scale"> & { ...; }) \| undefined` |
-| `line` | Optional / branch-dependent | `(StrokeStyleDetails & { strokeWidth?: number \| undefined; stroke?: string \| undefined; opacity?: number \| undefined; curve?: "linear" \| undefined; closed?: false \| undefined; }) \| undefined` |
-| `guides` | Optional / branch-dependent | `false \| ParallelGuideOptions \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `key` | Optional | `string \| undefined` |
+| `missing` | Optional | `ParallelMissingPolicy \| undefined` |
+| `color` | Optional | `LineCategoricalColorChannel<NonPointCategoricalColorScaleOptions> \| undefined` |
+| `strokeDash` | Optional | `Omit<{ value: DashPattern \| DashStyle; field?: undefined; target?: string \| undefined; fieldType?: undefined; scale?: undefined; }, "target"> \| (Omit<Omit<...>, "scale"> & { ...; }) \| undefined` |
+| `line` | Optional | `(StrokeStyleDetails & { strokeWidth?: number \| undefined; stroke?: string \| undefined; opacity?: number \| undefined; curve?: "linear" \| undefined; closed?: false \| undefined; }) \| undefined` |
+| `guides` | Optional | `false \| ParallelGuideOptions \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -4349,7 +4350,7 @@ local scales and axes. Only `dimensions` is required.
 
 ## `createPiePlot`
 
-**API layer:** user-facing. **Authoring roles:** H0.
+**API layer:** user-facing. **Authoring roles:** H0 (complete chart or composed structure).
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -4366,19 +4367,19 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `id` | Optional / branch-dependent | `string \| undefined` |
-| `data` | Optional / branch-dependent | `string \| undefined` |
-| `coordinate` | Optional / branch-dependent | `string \| undefined` |
+| `id` | Optional | `string \| undefined` |
+| `data` | Optional | `string \| undefined` |
+| `coordinate` | Optional | `string \| undefined` |
 | `category` | Required | `PieCategory` |
-| `color` | Optional / branch-dependent | `false \| PieColor \| undefined` |
-| `radius` | Optional / branch-dependent | `PieRadiusChannel \| undefined` |
-| `arc` | Optional / branch-dependent | `(StrokeStyleDetails & { innerRadius?: ArcInnerRadius \| undefined; padAngle?: number \| undefined; fill?: FillPaint \| undefined; opacity?: number \| undefined; stroke?: string \| undefined; strokeWidth?: number \| undefined; }) \| undefined` |
-| `guides` | Optional / branch-dependent | `false \| { axes?: false \| undefined; grid?: false \| undefined; legend?: false \| PieLegendOptions \| undefined; } \| undefined` |
-| `value` | Optional / branch-dependent | `string \| { aggregate: "count"; } \| { field: string; aggregate?: "sum" \| undefined; } \| undefined` |
-| `aggregate` | Optional / branch-dependent | `"count" \| "sum" \| undefined` |
-| `summary` | Optional / branch-dependent | `"count" \| "sum" \| undefined` |
-| `theta` | Optional / branch-dependent | `PlotSummarizedMeasureRole<"sum"> \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `color` | Optional | `false \| PieColor \| undefined` |
+| `radius` | Optional | `PieRadiusChannel \| undefined` |
+| `arc` | Optional | `(StrokeStyleDetails & { innerRadius?: ArcInnerRadius \| undefined; padAngle?: number \| undefined; fill?: FillPaint \| undefined; opacity?: number \| undefined; stroke?: string \| undefined; strokeWidth?: number \| undefined; }) \| undefined` |
+| `guides` | Optional | `false \| { axes?: false \| undefined; grid?: false \| undefined; legend?: false \| PieLegendOptions \| undefined; } \| undefined` |
+| `value` | Required in some forms | `string \| { aggregate: "count"; } \| { field: string; aggregate?: "sum" \| undefined; } \| undefined` |
+| `aggregate` | Optional | `"count" \| "sum" \| undefined` |
+| `summary` | Optional | `"count" \| "sum" \| undefined` |
+| `theta` | Optional | `PlotSummarizedMeasureRole<"sum"> \| undefined` |
+| `target` | Optional | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -4414,7 +4415,7 @@ scales and legend actions. [Pie and donut tutorial](../../tutorials/polar-arcs.m
 
 ## `createRosePlot`
 
-**API layer:** user-facing. **Authoring roles:** H0.
+**API layer:** user-facing. **Authoring roles:** H0 (complete chart or composed structure).
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -4431,20 +4432,20 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `id` | Optional / branch-dependent | `string \| undefined` |
-| `data` | Optional / branch-dependent | `string \| undefined` |
-| `coordinate` | Optional / branch-dependent | `string \| undefined` |
+| `id` | Optional | `string \| undefined` |
+| `data` | Optional | `string \| undefined` |
+| `coordinate` | Optional | `string \| undefined` |
 | `category` | Required | `PieCategory` |
-| `color` | Optional / branch-dependent | `false \| PieColor \| undefined` |
-| `radiusScale` | Optional / branch-dependent | `MeasuredRadiusScaleOptions \| undefined` |
-| `arc` | Optional / branch-dependent | `(StrokeStyleDetails & { innerRadius?: ArcInnerRadius \| undefined; padAngle?: 0 \| undefined; fill?: FillPaint \| undefined; opacity?: number \| undefined; stroke?: string \| undefined; strokeWidth?: number \| undefined; }) \| undefined` |
-| `guides` | Optional / branch-dependent | `false \| MeasuredRadialGuideOptions \| undefined` |
-| `value` | Optional / branch-dependent | `string \| { aggregate: "count"; } \| { field: string; aggregate?: "sum" \| undefined; } \| undefined` |
-| `aggregate` | Optional / branch-dependent | `"count" \| "sum" \| undefined` |
-| `summary` | Optional / branch-dependent | `"count" \| "sum" \| undefined` |
-| `theta` | Optional / branch-dependent | `PieCategory \| undefined` |
-| `radius` | Optional / branch-dependent | `PlotSummarizedMeasureRole<"sum"> \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `color` | Optional | `false \| PieColor \| undefined` |
+| `radiusScale` | Optional | `MeasuredRadiusScaleOptions \| undefined` |
+| `arc` | Optional | `(StrokeStyleDetails & { innerRadius?: ArcInnerRadius \| undefined; padAngle?: 0 \| undefined; fill?: FillPaint \| undefined; opacity?: number \| undefined; stroke?: string \| undefined; strokeWidth?: number \| undefined; }) \| undefined` |
+| `guides` | Optional | `false \| MeasuredRadialGuideOptions \| undefined` |
+| `value` | Required in some forms | `string \| { aggregate: "count"; } \| { field: string; aggregate?: "sum" \| undefined; } \| undefined` |
+| `aggregate` | Optional | `"count" \| "sum" \| undefined` |
+| `summary` | Optional | `"count" \| "sum" \| undefined` |
+| `theta` | Optional | `PieCategory \| undefined` |
+| `radius` | Optional | `PlotSummarizedMeasureRole<"sum"> \| undefined` |
+| `target` | Optional | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -4463,7 +4464,7 @@ The default id is `rosePlot`. Radius scales are linear and zero-based; explicit 
 
 ## `createRadialBarPlot`
 
-**API layer:** user-facing. **Authoring roles:** H0.
+**API layer:** user-facing. **Authoring roles:** H0 (complete chart or composed structure).
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -4480,20 +4481,20 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `id` | Optional / branch-dependent | `string \| undefined` |
-| `data` | Optional / branch-dependent | `string \| undefined` |
-| `coordinate` | Optional / branch-dependent | `string \| undefined` |
+| `id` | Optional | `string \| undefined` |
+| `data` | Optional | `string \| undefined` |
+| `coordinate` | Optional | `string \| undefined` |
 | `category` | Required | `PieCategory` |
-| `color` | Optional / branch-dependent | `false \| PieColor \| undefined` |
-| `radiusScale` | Optional / branch-dependent | `MeasuredRadiusScaleOptions \| undefined` |
-| `arc` | Optional / branch-dependent | `(StrokeStyleDetails & { innerRadius?: ArcInnerRadius \| undefined; padAngle?: 0 \| undefined; fill?: FillPaint \| undefined; opacity?: number \| undefined; stroke?: string \| undefined; strokeWidth?: number \| undefined; }) \| undefined` |
-| `guides` | Optional / branch-dependent | `false \| MeasuredRadialGuideOptions \| undefined` |
-| `value` | Optional / branch-dependent | `string \| { aggregate: "count"; } \| { field: string; aggregate?: "sum" \| undefined; } \| undefined` |
-| `aggregate` | Optional / branch-dependent | `"count" \| "sum" \| undefined` |
-| `summary` | Optional / branch-dependent | `"count" \| "sum" \| undefined` |
-| `theta` | Optional / branch-dependent | `PieCategory \| undefined` |
-| `radius` | Optional / branch-dependent | `PlotSummarizedMeasureRole<"sum"> \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `color` | Optional | `false \| PieColor \| undefined` |
+| `radiusScale` | Optional | `MeasuredRadiusScaleOptions \| undefined` |
+| `arc` | Optional | `(StrokeStyleDetails & { innerRadius?: ArcInnerRadius \| undefined; padAngle?: 0 \| undefined; fill?: FillPaint \| undefined; opacity?: number \| undefined; stroke?: string \| undefined; strokeWidth?: number \| undefined; }) \| undefined` |
+| `guides` | Optional | `false \| MeasuredRadialGuideOptions \| undefined` |
+| `value` | Required in some forms | `string \| { aggregate: "count"; } \| { field: string; aggregate?: "sum" \| undefined; } \| undefined` |
+| `aggregate` | Optional | `"count" \| "sum" \| undefined` |
+| `summary` | Optional | `"count" \| "sum" \| undefined` |
+| `theta` | Optional | `PieCategory \| undefined` |
+| `radius` | Optional | `PlotSummarizedMeasureRole<"sum"> \| undefined` |
+| `target` | Optional | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -4512,7 +4513,7 @@ The default id is `radialBarPlot`. Radius scales are linear and zero-based; expl
 
 ## `createAreaPlot`
 
-**API layer:** user-facing. **Authoring roles:** H0.
+**API layer:** user-facing. **Authoring roles:** H0 (complete chart or composed structure).
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -4529,26 +4530,26 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `id` | Optional / branch-dependent | `string \| undefined` |
-| `data` | Optional / branch-dependent | `string \| undefined` |
-| `coordinate` | Optional / branch-dependent | `string \| undefined` |
-| `groupBy` | Optional / branch-dependent | `string \| readonly [string, ...string[]] \| undefined` |
-| `missing` | Optional / branch-dependent | `"break" \| "error" \| undefined` |
-| `color` | Optional / branch-dependent | `string \| { field: string; fieldType?: "nominal" \| "ordinal" \| undefined; scale?: NonPointCategoricalColorScaleOptions \| undefined; palette?: Palette \| undefined; } \| undefined` |
-| `area` | Optional / branch-dependent | `(StrokeStyleDetails & { clip?: boolean \| undefined; fill?: FillPaint \| undefined; opacity?: number \| undefined; stroke?: string \| undefined; strokeWidth?: number \| undefined; curve?: CurveInterpolation \| undefined; }) \| undefined` |
-| `guides` | Optional / branch-dependent | `false \| (Omit<DensityPlotGuideOptions, "grid"> & { grid?: false \| CartesianGridOptions \| undefined; }) \| undefined` |
-| `layout` | Optional / branch-dependent | `"center" \| "diverging" \| "fill" \| "overlay" \| "stack" \| "wiggle" \| undefined` |
-| `valueChannel` | Optional / branch-dependent | `"x" \| "y" \| undefined` |
+| `id` | Optional | `string \| undefined` |
+| `data` | Optional | `string \| undefined` |
+| `coordinate` | Optional | `string \| undefined` |
+| `groupBy` | Optional | `string \| readonly [string, ...string[]] \| undefined` |
+| `missing` | Optional | `"break" \| "error" \| undefined` |
+| `color` | Optional | `string \| { field: string; fieldType?: "nominal" \| "ordinal" \| undefined; scale?: NonPointCategoricalColorScaleOptions \| undefined; palette?: Palette \| undefined; } \| undefined` |
+| `area` | Optional | `(StrokeStyleDetails & { clip?: boolean \| undefined; fill?: FillPaint \| undefined; opacity?: number \| undefined; stroke?: string \| undefined; strokeWidth?: number \| undefined; curve?: CurveInterpolation \| undefined; }) \| undefined` |
+| `guides` | Optional | `false \| (Omit<DensityPlotGuideOptions, "grid"> & { grid?: false \| CartesianGridOptions \| undefined; }) \| undefined` |
+| `layout` | Required in some forms | `"center" \| "diverging" \| "fill" \| "overlay" \| "stack" \| "wiggle" \| undefined` |
+| `valueChannel` | Required in some forms | `"x" \| "y" \| undefined` |
 | `x` | Required | `{ field: string; aggregate?: AggregateOperation \| undefined; scale?: NonPointQuantitativePositionScaleOptions \| undefined; } \| AreaPlotIndependentChannel \| ({ ...; } & ({ ...; } \| { ...; }))` |
 | `y` | Required | `{ field: string; aggregate?: AggregateOperation \| undefined; scale?: NonPointQuantitativePositionScaleOptions \| undefined; } \| { ...; } \| AreaPlotIndependentChannel \| ({ ...; } & ({ ...; } \| { ...; })) \| ({ ...; } & ({ ...; } \| { ...; }))` |
-| `baseline` | Optional / branch-dependent | `number \| undefined` |
-| `category` | Optional / branch-dependent | `PlotCategoryRole \| undefined` |
-| `value` | Optional / branch-dependent | `PlotSummarizedMeasureRole<AggregateOperation> \| undefined` |
-| `orientation` | Optional / branch-dependent | `PlotOrientationRole \| undefined` |
-| `aggregate` | Optional / branch-dependent | `AggregateOperation \| undefined` |
-| `summary` | Optional / branch-dependent | `AggregateOperation \| undefined` |
-| `split` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `baseline` | Optional | `number \| undefined` |
+| `category` | Optional | `PlotCategoryRole \| undefined` |
+| `value` | Optional | `PlotSummarizedMeasureRole<AggregateOperation> \| undefined` |
+| `orientation` | Optional | `PlotOrientationRole \| undefined` |
+| `aggregate` | Optional | `AggregateOperation \| undefined` |
+| `summary` | Optional | `AggregateOperation \| undefined` |
+| `split` | Optional | `PlotSeriesRole \| undefined` |
+| `target` | Optional | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -4579,9 +4580,9 @@ See the [Area and series layout tutorial](../../tutorials/area-layout.md).
 
 ## `createLayerPlot`
 
-**API layer:** user-facing. **Authoring roles:** H0.
+**API layer:** user-facing. **Authoring roles:** H0 (complete chart or composed structure).
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.25. See [release compatibility](../../version.md).
 
 ```typescript
 createLayerPlot(options: TargetedOptions<CreateLayerPlotOptions>): ChartProgram;
@@ -4596,11 +4597,11 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `id` | Optional / branch-dependent | `string \| undefined` |
-| `source` | Optional / branch-dependent | `string \| undefined` |
+| `id` | Optional | `string \| undefined` |
+| `source` | Optional | `string \| undefined` |
 | `plot` | Required | `LayerPlotSpecification` |
-| `placement` | Optional / branch-dependent | `"back" \| "front" \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `placement` | Optional | `"back" \| "front" \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -4621,9 +4622,9 @@ roles. Use `createOverlay` to follow already computed visible results instead.
 
 ## `createAdjacentPlot`
 
-**API layer:** user-facing. **Authoring roles:** H0.
+**API layer:** user-facing. **Authoring roles:** H0 (complete chart or composed structure).
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.25. See [release compatibility](../../version.md).
 
 ```typescript
 createAdjacentPlot(options?: TargetedOptions<CreateAdjacentPlotOptions>): ChartProgram;
@@ -4638,15 +4639,15 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `legends` | Optional / branch-dependent | `"collect" \| "local" \| undefined` |
-| `id` | Optional / branch-dependent | `string \| undefined` |
-| `source` | Optional / branch-dependent | `string \| { childPath: readonly string[]; id: string; } \| undefined` |
-| `position` | Optional / branch-dependent | `"bottom" \| "left" \| "right" \| "top" \| undefined` |
-| `plot` | Optional / branch-dependent | `AdjacentPlotSpecification \| undefined` |
-| `share` | Optional / branch-dependent | `CompositionShares \| undefined` |
-| `gap` | Optional / branch-dependent | `number \| undefined` |
-| `align` | Optional / branch-dependent | `"plot" \| CompositionAlign \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `legends` | Optional | `"collect" \| "local" \| undefined` |
+| `id` | Optional | `string \| undefined` |
+| `source` | Optional | `string \| { childPath: readonly string[]; id: string; } \| undefined` |
+| `position` | Optional | `"bottom" \| "left" \| "right" \| "top" \| undefined` |
+| `plot` | Optional | `AdjacentPlotSpecification \| undefined` |
+| `share` | Optional | `CompositionShares \| undefined` |
+| `gap` | Optional | `number \| undefined` |
+| `align` | Optional | `"plot" \| CompositionAlign \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -4674,9 +4675,9 @@ retained content; explicit offsets remain exact and reject collisions.
 
 ## `editCompositionScales`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.25. See [release compatibility](../../version.md).
 
 ```typescript
 editCompositionScales(options: TargetedOptions<EditCompositionScalesOptions>): ChartProgram;
@@ -4692,7 +4693,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `share` | Required | `CompositionShares` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -4710,9 +4711,9 @@ channel false restores independent domain inference. This edit is atomic.
 
 ## `createImageResource`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
 ```typescript
 createImageResource(options: ApplyImageResourceOptions<"create">): ChartProgram;
@@ -4745,9 +4746,9 @@ before synchronous authoring. [Preparation and rendering](../../api/rendering.md
 
 ## `replaceImageResource`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
 ```typescript
 replaceImageResource(options: ApplyImageResourceOptions<"replace">): ChartProgram;
@@ -4779,9 +4780,9 @@ referencing image marks while preserving item identity and highlight intent.
 
 ## `removeResource`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
 ```typescript
 removeResource(options: RemoveStoredResourceOptions): ChartProgram;
@@ -4798,7 +4799,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | --- | --- | --- |
 | `kind` | Required | `StoredResourceKind` |
 | `id` | Required | `string` |
-| `cascade` | Optional / branch-dependent | `boolean \| undefined` |
+| `cascade` | Optional | `boolean \| undefined` |
 
 </details>
 
@@ -4814,9 +4815,9 @@ Explicit image cascade removes its image marks before removing the source.
 
 ## `createHierarchyData`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
 ```typescript
 createHierarchyData(options: TargetedOptions<CreateHierarchyDataOptions>): ChartProgram;
@@ -4831,18 +4832,18 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `key` | Optional / branch-dependent | `string \| undefined` |
-| `parent` | Optional / branch-dependent | `string \| undefined` |
+| `key` | Required in some forms | `string \| undefined` |
+| `parent` | Required in some forms | `string \| undefined` |
 | `value` | Required | `string` |
-| `children` | Optional / branch-dependent | `string \| undefined` |
-| `groupFields` | Optional / branch-dependent | `readonly string[] \| undefined` |
-| `valueMode` | Optional / branch-dependent | `HierarchyValueMode \| undefined` |
-| `forest` | Optional / branch-dependent | `boolean \| undefined` |
-| `missingCategory` | Optional / branch-dependent | `"error" \| "include" \| undefined` |
+| `children` | Required in some forms | `string \| undefined` |
+| `groupFields` | Required in some forms | `readonly string[] \| undefined` |
+| `valueMode` | Optional | `HierarchyValueMode \| undefined` |
+| `forest` | Optional | `boolean \| undefined` |
+| `missingCategory` | Optional | `"error" \| "include" \| undefined` |
 | `id` | Required | `string` |
-| `data` | Optional / branch-dependent | `string \| undefined` |
-| `maxNodes` | Optional / branch-dependent | `number \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `data` | Optional | `string \| undefined` |
+| `maxNodes` | Optional | `number \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -4858,9 +4859,9 @@ Create a typed hierarchy from flat parent rows, nested children, or grouped path
 
 ## `editHierarchyData`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
 ```typescript
 editHierarchyData(options: TargetedOptions<EditHierarchyDataOptions>): ChartProgram;
@@ -4875,17 +4876,17 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `key` | Optional / branch-dependent | `string \| undefined` |
-| `parent` | Optional / branch-dependent | `string \| undefined` |
-| `value` | Optional / branch-dependent | `string \| undefined` |
-| `children` | Optional / branch-dependent | `string \| undefined` |
-| `groupFields` | Optional / branch-dependent | `readonly string[] \| undefined` |
-| `valueMode` | Optional / branch-dependent | `HierarchyValueMode \| undefined` |
-| `forest` | Optional / branch-dependent | `boolean \| undefined` |
-| `missingCategory` | Optional / branch-dependent | `"error" \| "include" \| undefined` |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `data` | Optional / branch-dependent | `string \| undefined` |
-| `maxNodes` | Optional / branch-dependent | `number \| undefined` |
+| `key` | Optional | `string \| undefined` |
+| `parent` | Optional | `string \| undefined` |
+| `value` | Optional | `string \| undefined` |
+| `children` | Optional | `string \| undefined` |
+| `groupFields` | Optional | `readonly string[] \| undefined` |
+| `valueMode` | Optional | `HierarchyValueMode \| undefined` |
+| `forest` | Optional | `boolean \| undefined` |
+| `missingCategory` | Optional | `"error" \| "include" \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `data` | Optional | `string \| undefined` |
+| `maxNodes` | Optional | `number \| undefined` |
 
 </details>
 
@@ -4901,9 +4902,9 @@ Revise hierarchy input options and refresh every dependent layout and plot atomi
 
 ## `layoutHierarchy`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
 ```typescript
 layoutHierarchy(options: TargetedOptions<LayoutHierarchyOptions>): ChartProgram;
@@ -4919,11 +4920,11 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `id` | Required | `string` |
-| `hierarchy` | Optional / branch-dependent | `string \| undefined` |
-| `order` | Optional / branch-dependent | `HierarchyOrder \| undefined` |
+| `hierarchy` | Optional | `string \| undefined` |
+| `order` | Optional | `HierarchyOrder \| undefined` |
 | `method` | Required | `"partition" \| "tree" \| "treemap"` |
-| `options` | Optional / branch-dependent | `HierarchyTreemapOptions \| { maxNodes?: number \| undefined; } \| HierarchyTreeOptions \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `options` | Required in some forms | `HierarchyTreemapOptions \| { maxNodes?: number \| undefined; } \| HierarchyTreeOptions \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -4939,9 +4940,9 @@ Compute an explicit tree, treemap, or normalized partition layout from a named h
 
 ## `editLayout`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
 ```typescript
 editLayout(options: TargetedOptions<EditLayoutOptions>): ChartProgram;
@@ -4956,10 +4957,10 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `node` | Optional / branch-dependent | `GraphPosition \| undefined` |
-| `order` | Optional / branch-dependent | `HierarchyOrder \| undefined` |
-| `options` | Optional / branch-dependent | `FlowLayoutOptions \| GraphCircularOptions \| GraphForceOptions \| Partial<GraphFixedOptions> \| ... 4 more ... \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `node` | Required in some forms | `GraphPosition \| undefined` |
+| `order` | Optional | `HierarchyOrder \| undefined` |
+| `options` | Required in some forms | `FlowLayoutOptions \| GraphCircularOptions \| GraphForceOptions \| Partial<GraphFixedOptions> \| ... 4 more ... \| undefined` |
 
 </details>
 
@@ -4975,9 +4976,9 @@ Patch a stored layout and refresh its existing consumers. A fixed/force graph la
 
 ## `createTreePlot`
 
-**API layer:** user-facing. **Authoring roles:** H0, H1.
+**API layer:** user-facing. **Authoring roles:** H0 (complete chart or composed structure), H1 (statistical or composite task).
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
 ```typescript
 createTreePlot(options?: TargetedOptions<TreePlotOptions>): ChartProgram;
@@ -4992,14 +4993,14 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `id` | Optional / branch-dependent | `string \| undefined` |
-| `layout` | Optional / branch-dependent | `string \| undefined` |
-| `origin` | Optional / branch-dependent | `"auto" \| readonly [number, number] \| undefined` |
-| `clip` | Optional / branch-dependent | `boolean \| undefined` |
-| `nodes` | Optional / branch-dependent | `(HierarchyNodePaint & { overrides?: readonly (HierarchyNodeTarget & HierarchyNodePaint)[] \| undefined; }) \| undefined` |
-| `links` | Optional / branch-dependent | `false \| { stroke?: string \| undefined; strokeWidth?: number \| undefined; opacity?: number \| undefined; shadow?: false \| MarkShadow \| undefined; } \| undefined` |
-| `labels` | Optional / branch-dependent | `false \| HierarchyLabelsOptions \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `id` | Optional | `string \| undefined` |
+| `layout` | Optional | `string \| undefined` |
+| `origin` | Optional | `"auto" \| readonly [number, number] \| undefined` |
+| `clip` | Optional | `boolean \| undefined` |
+| `nodes` | Optional | `(HierarchyNodePaint & { overrides?: readonly (HierarchyNodeTarget & HierarchyNodePaint)[] \| undefined; }) \| undefined` |
+| `links` | Optional | `false \| { stroke?: string \| undefined; strokeWidth?: number \| undefined; opacity?: number \| undefined; shadow?: false \| MarkShadow \| undefined; } \| undefined` |
+| `labels` | Optional | `false \| HierarchyLabelsOptions \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -5015,9 +5016,9 @@ Draw hierarchy nodes and parent links from a stored tree layout. Full only.
 
 ## `editTreePlot`
 
-**API layer:** user-facing. **Authoring roles:** H1, H3.
+**API layer:** user-facing. **Authoring roles:** H1 (statistical or composite task), H3 (Canvas, presentation, guide, or change to an existing part).
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
 ```typescript
 editTreePlot(options: TargetedOptions<EditTreePlotOptions>): ChartProgram;
@@ -5032,13 +5033,13 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `layout` | Optional / branch-dependent | `string \| undefined` |
-| `origin` | Optional / branch-dependent | `"auto" \| readonly [number, number] \| undefined` |
-| `clip` | Optional / branch-dependent | `boolean \| undefined` |
-| `nodes` | Optional / branch-dependent | `(HierarchyNodePaint & { overrides?: readonly (HierarchyNodeTarget & HierarchyNodePaint)[] \| undefined; }) \| undefined` |
-| `links` | Optional / branch-dependent | `false \| { stroke?: string \| undefined; strokeWidth?: number \| undefined; opacity?: number \| undefined; shadow?: false \| MarkShadow \| undefined; } \| undefined` |
-| `labels` | Optional / branch-dependent | `false \| HierarchyLabelsOptions \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `layout` | Optional | `string \| undefined` |
+| `origin` | Optional | `"auto" \| readonly [number, number] \| undefined` |
+| `clip` | Optional | `boolean \| undefined` |
+| `nodes` | Optional | `(HierarchyNodePaint & { overrides?: readonly (HierarchyNodeTarget & HierarchyNodePaint)[] \| undefined; }) \| undefined` |
+| `links` | Optional | `false \| { stroke?: string \| undefined; strokeWidth?: number \| undefined; opacity?: number \| undefined; shadow?: false \| MarkShadow \| undefined; } \| undefined` |
+| `labels` | Optional | `false \| HierarchyLabelsOptions \| undefined` |
 
 </details>
 
@@ -5054,9 +5055,9 @@ Edit tree nodes, links, labels, placement, or the bound tree layout. Full only.
 
 ## `createTreemapPlot`
 
-**API layer:** user-facing. **Authoring roles:** H0, H1.
+**API layer:** user-facing. **Authoring roles:** H0 (complete chart or composed structure), H1 (statistical or composite task).
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
 ```typescript
 createTreemapPlot(options?: TargetedOptions<TreemapPlotOptions>): ChartProgram;
@@ -5071,13 +5072,13 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `id` | Optional / branch-dependent | `string \| undefined` |
-| `layout` | Optional / branch-dependent | `string \| undefined` |
-| `origin` | Optional / branch-dependent | `"auto" \| readonly [number, number] \| undefined` |
-| `clip` | Optional / branch-dependent | `boolean \| undefined` |
-| `cells` | Optional / branch-dependent | `(HierarchyBodyPaint & { overrides?: readonly (HierarchyNodeTarget & HierarchyBodyPaint)[] \| undefined; }) \| undefined` |
-| `labels` | Optional / branch-dependent | `false \| HierarchyLabelsOptions \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `id` | Optional | `string \| undefined` |
+| `layout` | Optional | `string \| undefined` |
+| `origin` | Optional | `"auto" \| readonly [number, number] \| undefined` |
+| `clip` | Optional | `boolean \| undefined` |
+| `cells` | Optional | `(HierarchyBodyPaint & { overrides?: readonly (HierarchyNodeTarget & HierarchyBodyPaint)[] \| undefined; }) \| undefined` |
+| `labels` | Optional | `false \| HierarchyLabelsOptions \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -5093,9 +5094,9 @@ Draw nested rectangles from a stored treemap layout. Full only.
 
 ## `editTreemapPlot`
 
-**API layer:** user-facing. **Authoring roles:** H1, H3.
+**API layer:** user-facing. **Authoring roles:** H1 (statistical or composite task), H3 (Canvas, presentation, guide, or change to an existing part).
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
 ```typescript
 editTreemapPlot(options: TargetedOptions<EditTreemapPlotOptions>): ChartProgram;
@@ -5110,12 +5111,12 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `layout` | Optional / branch-dependent | `string \| undefined` |
-| `origin` | Optional / branch-dependent | `"auto" \| readonly [number, number] \| undefined` |
-| `clip` | Optional / branch-dependent | `boolean \| undefined` |
-| `cells` | Optional / branch-dependent | `(HierarchyBodyPaint & { overrides?: readonly (HierarchyNodeTarget & HierarchyBodyPaint)[] \| undefined; }) \| undefined` |
-| `labels` | Optional / branch-dependent | `false \| HierarchyLabelsOptions \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `layout` | Optional | `string \| undefined` |
+| `origin` | Optional | `"auto" \| readonly [number, number] \| undefined` |
+| `clip` | Optional | `boolean \| undefined` |
+| `cells` | Optional | `(HierarchyBodyPaint & { overrides?: readonly (HierarchyNodeTarget & HierarchyBodyPaint)[] \| undefined; }) \| undefined` |
+| `labels` | Optional | `false \| HierarchyLabelsOptions \| undefined` |
 
 </details>
 
@@ -5131,9 +5132,9 @@ Edit treemap cells, labels, placement, or the bound treemap layout. Full only.
 
 ## `layoutGraph`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
 ```typescript
 layoutGraph(options: TargetedOptions<LayoutGraphOptions>): ChartProgram;
@@ -5149,10 +5150,10 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `id` | Required | `string` |
-| `graph` | Optional / branch-dependent | `string \| undefined` |
+| `graph` | Optional | `string \| undefined` |
 | `method` | Required | `"circular" \| "fixed" \| "force"` |
-| `options` | Optional / branch-dependent | `GraphCircularOptions \| GraphFixedOptions \| GraphForceOptions \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `options` | Required in some forms | `GraphCircularOptions \| GraphFixedOptions \| GraphForceOptions \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -5168,9 +5169,9 @@ Store a fixed, circular, or deterministic force layout of an existing graph. Ful
 
 ## `createGraphPlot`
 
-**API layer:** user-facing. **Authoring roles:** H0, H1.
+**API layer:** user-facing. **Authoring roles:** H0 (complete chart or composed structure), H1 (statistical or composite task).
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
 ```typescript
 createGraphPlot(options?: TargetedOptions<GraphPlotOptions>): ChartProgram;
@@ -5185,16 +5186,16 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `id` | Optional / branch-dependent | `string \| undefined` |
-| `layout` | Optional / branch-dependent | `string \| undefined` |
-| `routes` | Optional / branch-dependent | `string \| false \| undefined` |
-| `origin` | Optional / branch-dependent | `"auto" \| readonly [number, number] \| undefined` |
-| `clip` | Optional / branch-dependent | `boolean \| undefined` |
-| `nodes` | Optional / branch-dependent | `(GraphNodePaint & { overrides?: readonly (GraphNodePaint & { key: RowKey; })[] \| undefined; }) \| undefined` |
-| `edges` | Optional / branch-dependent | `GraphEdgePaint \| undefined` |
-| `labels` | Optional / branch-dependent | `false \| GraphLabelsOptions \| undefined` |
-| `maxItems` | Optional / branch-dependent | `number \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `id` | Optional | `string \| undefined` |
+| `layout` | Optional | `string \| undefined` |
+| `routes` | Optional | `string \| false \| undefined` |
+| `origin` | Optional | `"auto" \| readonly [number, number] \| undefined` |
+| `clip` | Optional | `boolean \| undefined` |
+| `nodes` | Optional | `(GraphNodePaint & { overrides?: readonly (GraphNodePaint & { key: RowKey; })[] \| undefined; }) \| undefined` |
+| `edges` | Optional | `GraphEdgePaint \| undefined` |
+| `labels` | Optional | `false \| GraphLabelsOptions \| undefined` |
+| `maxItems` | Optional | `number \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -5205,9 +5206,9 @@ Draw stored graph nodes, edge routes and optional labels. See [Graph plots](../.
 
 ## `editGraphPlot`
 
-**API layer:** user-facing. **Authoring roles:** H1, H3.
+**API layer:** user-facing. **Authoring roles:** H1 (statistical or composite task), H3 (Canvas, presentation, guide, or change to an existing part).
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
 ```typescript
 editGraphPlot(options: TargetedOptions<EditGraphPlotOptions>): ChartProgram;
@@ -5222,15 +5223,15 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `layout` | Optional / branch-dependent | `string \| undefined` |
-| `routes` | Optional / branch-dependent | `string \| false \| undefined` |
-| `origin` | Optional / branch-dependent | `"auto" \| readonly [number, number] \| undefined` |
-| `clip` | Optional / branch-dependent | `boolean \| undefined` |
-| `nodes` | Optional / branch-dependent | `(GraphNodePaint & { overrides?: readonly (GraphNodePaint & { key: RowKey; })[] \| undefined; }) \| undefined` |
-| `edges` | Optional / branch-dependent | `GraphEdgePaint \| undefined` |
-| `labels` | Optional / branch-dependent | `false \| GraphLabelsOptions \| undefined` |
-| `maxItems` | Optional / branch-dependent | `number \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `layout` | Optional | `string \| undefined` |
+| `routes` | Optional | `string \| false \| undefined` |
+| `origin` | Optional | `"auto" \| readonly [number, number] \| undefined` |
+| `clip` | Optional | `boolean \| undefined` |
+| `nodes` | Optional | `(GraphNodePaint & { overrides?: readonly (GraphNodePaint & { key: RowKey; })[] \| undefined; }) \| undefined` |
+| `edges` | Optional | `GraphEdgePaint \| undefined` |
+| `labels` | Optional | `false \| GraphLabelsOptions \| undefined` |
+| `maxItems` | Optional | `number \| undefined` |
 
 </details>
 
@@ -5241,9 +5242,9 @@ Apply a nonempty graph appearance or layout-binding patch and rebuild its logica
 
 ## `createFontResource`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
 ```typescript
 createFontResource(options: ApplyFontResourceOptions<"create">): ChartProgram;
@@ -5277,9 +5278,9 @@ layout changes until prepared metrics are applied. See
 
 ## `replaceFontResource`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
 ```typescript
 replaceFontResource(options: ApplyFontResourceOptions<"replace">): ChartProgram;
@@ -5312,9 +5313,9 @@ host must measure the new font before this action can replace a bound resource.
 
 ## `createPartitionPlot`
 
-**API layer:** user-facing. **Authoring roles:** H0, H1.
+**API layer:** user-facing. **Authoring roles:** H0 (complete chart or composed structure), H1 (statistical or composite task).
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
 ```typescript
 createPartitionPlot(options?: TargetedOptions<PartitionPlotOptions>): ChartProgram;
@@ -5329,26 +5330,26 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `id` | Optional / branch-dependent | `string \| undefined` |
-| `layout` | Optional / branch-dependent | `string \| undefined` |
-| `coordinate` | Optional / branch-dependent | `string \| undefined` |
-| `focus` | Optional / branch-dependent | `HierarchyNodeTarget \| null \| undefined` |
-| `rootVisible` | Optional / branch-dependent | `boolean \| undefined` |
-| `prunedSelection` | Optional / branch-dependent | `"drop" \| "keep-hidden" \| undefined` |
-| `orientation` | Optional / branch-dependent | `"horizontal" \| "vertical" \| undefined` |
-| `reverseU` | Optional / branch-dependent | `boolean \| undefined` |
-| `reverseV` | Optional / branch-dependent | `boolean \| undefined` |
-| `padding` | Optional / branch-dependent | `number \| readonly [number, number] \| undefined` |
-| `innerRadius` | Optional / branch-dependent | `number \| undefined` |
-| `outerRadius` | Optional / branch-dependent | `number \| "auto" \| undefined` |
-| `startAngle` | Optional / branch-dependent | `number \| undefined` |
-| `sweep` | Optional / branch-dependent | `number \| undefined` |
-| `direction` | Optional / branch-dependent | `"clockwise" \| "counterclockwise" \| undefined` |
-| `radiusPolicy` | Optional / branch-dependent | `"equal-depth" \| "equal-depth-area" \| undefined` |
-| `clip` | Optional / branch-dependent | `boolean \| undefined` |
-| `cells` | Optional / branch-dependent | `(HierarchyBodyPaint & { overrides?: readonly (HierarchyNodeTarget & HierarchyBodyPaint)[] \| undefined; }) \| undefined` |
-| `labels` | Optional / branch-dependent | `false \| (HierarchyLabelsOptions & { minWidth?: number \| undefined; minArcLength?: number \| undefined; }) \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `id` | Optional | `string \| undefined` |
+| `layout` | Optional | `string \| undefined` |
+| `coordinate` | Optional | `string \| undefined` |
+| `focus` | Optional | `HierarchyNodeTarget \| null \| undefined` |
+| `rootVisible` | Optional | `boolean \| undefined` |
+| `prunedSelection` | Optional | `"drop" \| "keep-hidden" \| undefined` |
+| `orientation` | Optional | `"horizontal" \| "vertical" \| undefined` |
+| `reverseU` | Optional | `boolean \| undefined` |
+| `reverseV` | Optional | `boolean \| undefined` |
+| `padding` | Optional | `number \| readonly [number, number] \| undefined` |
+| `innerRadius` | Optional | `number \| undefined` |
+| `outerRadius` | Optional | `number \| "auto" \| undefined` |
+| `startAngle` | Optional | `number \| undefined` |
+| `sweep` | Optional | `number \| undefined` |
+| `direction` | Optional | `"clockwise" \| "counterclockwise" \| undefined` |
+| `radiusPolicy` | Optional | `"equal-depth" \| "equal-depth-area" \| undefined` |
+| `clip` | Optional | `boolean \| undefined` |
+| `cells` | Optional | `(HierarchyBodyPaint & { overrides?: readonly (HierarchyNodeTarget & HierarchyBodyPaint)[] \| undefined; }) \| undefined` |
+| `labels` | Optional | `false \| (HierarchyLabelsOptions & { minWidth?: number \| undefined; minArcLength?: number \| undefined; }) \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -5364,9 +5365,9 @@ Draw an icicle or sunburst from stored partition intervals, with explicit focus 
 
 ## `editPartitionPlot`
 
-**API layer:** user-facing. **Authoring roles:** H1, H3.
+**API layer:** user-facing. **Authoring roles:** H1 (statistical or composite task), H3 (Canvas, presentation, guide, or change to an existing part).
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
 ```typescript
 editPartitionPlot(options: TargetedOptions<EditPartitionPlotOptions>): ChartProgram;
@@ -5381,25 +5382,25 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `layout` | Optional / branch-dependent | `string \| undefined` |
-| `coordinate` | Optional / branch-dependent | `string \| undefined` |
-| `focus` | Optional / branch-dependent | `HierarchyNodeTarget \| null \| undefined` |
-| `rootVisible` | Optional / branch-dependent | `boolean \| undefined` |
-| `prunedSelection` | Optional / branch-dependent | `"drop" \| "keep-hidden" \| undefined` |
-| `orientation` | Optional / branch-dependent | `"horizontal" \| "vertical" \| undefined` |
-| `reverseU` | Optional / branch-dependent | `boolean \| undefined` |
-| `reverseV` | Optional / branch-dependent | `boolean \| undefined` |
-| `padding` | Optional / branch-dependent | `number \| readonly [number, number] \| undefined` |
-| `innerRadius` | Optional / branch-dependent | `number \| undefined` |
-| `outerRadius` | Optional / branch-dependent | `number \| "auto" \| undefined` |
-| `startAngle` | Optional / branch-dependent | `number \| undefined` |
-| `sweep` | Optional / branch-dependent | `number \| undefined` |
-| `direction` | Optional / branch-dependent | `"clockwise" \| "counterclockwise" \| undefined` |
-| `radiusPolicy` | Optional / branch-dependent | `"equal-depth" \| "equal-depth-area" \| undefined` |
-| `clip` | Optional / branch-dependent | `boolean \| undefined` |
-| `cells` | Optional / branch-dependent | `(HierarchyBodyPaint & { overrides?: readonly (HierarchyNodeTarget & HierarchyBodyPaint)[] \| undefined; }) \| undefined` |
-| `labels` | Optional / branch-dependent | `false \| (HierarchyLabelsOptions & { minWidth?: number \| undefined; minArcLength?: number \| undefined; }) \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `layout` | Optional | `string \| undefined` |
+| `coordinate` | Optional | `string \| undefined` |
+| `focus` | Optional | `HierarchyNodeTarget \| null \| undefined` |
+| `rootVisible` | Optional | `boolean \| undefined` |
+| `prunedSelection` | Optional | `"drop" \| "keep-hidden" \| undefined` |
+| `orientation` | Optional | `"horizontal" \| "vertical" \| undefined` |
+| `reverseU` | Optional | `boolean \| undefined` |
+| `reverseV` | Optional | `boolean \| undefined` |
+| `padding` | Optional | `number \| readonly [number, number] \| undefined` |
+| `innerRadius` | Optional | `number \| undefined` |
+| `outerRadius` | Optional | `number \| "auto" \| undefined` |
+| `startAngle` | Optional | `number \| undefined` |
+| `sweep` | Optional | `number \| undefined` |
+| `direction` | Optional | `"clockwise" \| "counterclockwise" \| undefined` |
+| `radiusPolicy` | Optional | `"equal-depth" \| "equal-depth-area" \| undefined` |
+| `clip` | Optional | `boolean \| undefined` |
+| `cells` | Optional | `(HierarchyBodyPaint & { overrides?: readonly (HierarchyNodeTarget & HierarchyBodyPaint)[] \| undefined; }) \| undefined` |
+| `labels` | Optional | `false \| (HierarchyLabelsOptions & { minWidth?: number \| undefined; minArcLength?: number \| undefined; }) \| undefined` |
 
 </details>
 
@@ -5415,9 +5416,9 @@ Edit an icicle or sunburst from stored partition intervals, with explicit focus 
 
 ## `createFlowData`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
 ```typescript
 createFlowData(options: CreateFlowDataOptions): ChartProgram;
@@ -5438,13 +5439,13 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `nodeKey` | Required | `GraphKeyField` |
 | `source` | Required | `GraphKeyField` |
 | `target` | Required | `GraphKeyField` |
-| `edgeKey` | Optional / branch-dependent | `GraphKeyField \| undefined` |
-| `attributes` | Optional / branch-dependent | `readonly string[] \| undefined` |
-| `selfLoops` | Optional / branch-dependent | `boolean \| undefined` |
-| `maxNodes` | Optional / branch-dependent | `number \| undefined` |
-| `maxEdges` | Optional / branch-dependent | `number \| undefined` |
+| `edgeKey` | Optional | `GraphKeyField \| undefined` |
+| `attributes` | Optional | `readonly string[] \| undefined` |
+| `selfLoops` | Optional | `boolean \| undefined` |
+| `maxNodes` | Optional | `number \| undefined` |
+| `maxEdges` | Optional | `number \| undefined` |
 | `value` | Required | `string` |
-| `balance` | Optional / branch-dependent | `"allow" \| "strict" \| undefined` |
+| `balance` | Optional | `"allow" \| "strict" \| undefined` |
 
 </details>
 
@@ -5460,9 +5461,9 @@ Store directed flow values and an explicit balance policy. Full only.
 
 ## `editFlowData`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
 ```typescript
 editFlowData(options: TargetedOptions<EditFlowDataOptions>): ChartProgram;
@@ -5477,10 +5478,10 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `nodes` | Optional / branch-dependent | `string \| undefined` |
-| `edges` | Optional / branch-dependent | `string \| undefined` |
-| `definition` | Optional / branch-dependent | `Partial<FlowDefinition> \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `nodes` | Optional | `string \| undefined` |
+| `edges` | Optional | `string \| undefined` |
+| `definition` | Optional | `Partial<FlowDefinition> \| undefined` |
 
 </details>
 
@@ -5496,9 +5497,9 @@ Revise flow data and refresh dependent layouts, nodes, links, labels and selecti
 
 ## `layoutFlow`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
 ```typescript
 layoutFlow(options: TargetedOptions<LayoutFlowOptions>): ChartProgram;
@@ -5514,10 +5515,10 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `id` | Required | `string` |
-| `graph` | Optional / branch-dependent | `string \| undefined` |
+| `graph` | Optional | `string \| undefined` |
 | `method` | Required | `"cyclic" \| "dag"` |
-| `options` | Optional / branch-dependent | `FlowLayoutOptions \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `options` | Optional | `FlowLayoutOptions \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -5533,9 +5534,9 @@ Store a DAG or cyclic Sankey layout while preserving every edge. Full only.
 
 ## `createContourData`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
 ```typescript
 createContourData(options: TargetedOptions<CreateContourDataOptions>): ChartProgram;
@@ -5553,7 +5554,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `id` | Required | `string` |
 | `grid` | Required | `ContourGrid` |
 | `thresholds` | Required | `readonly number[]` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -5568,9 +5569,9 @@ Create bounded contour geometry from an explicit scalar grid and thresholds. See
 
 ## `createDensityContourData`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
 ```typescript
 createDensityContourData(options: TargetedOptions<CreateDensityContourDataOptions>): ChartProgram;
@@ -5587,16 +5588,16 @@ Generated from the current TypeScript declaration. Union branches can require di
 | --- | --- | --- |
 | `x` | Required | `string` |
 | `y` | Required | `string` |
-| `weight` | Optional / branch-dependent | `string \| undefined` |
+| `weight` | Optional | `string \| undefined` |
 | `grid` | Required | `ContourGridFrame` |
 | `normalization` | Required | `"count" \| "unit"` |
 | `estimator` | Required | `"histogram" \| "kde"` |
-| `bandwidth` | Optional / branch-dependent | `readonly [number, number] \| undefined` |
-| `kernel` | Optional / branch-dependent | `DensityKernel \| undefined` |
+| `bandwidth` | Required in some forms | `readonly [number, number] \| undefined` |
+| `kernel` | Required in some forms | `DensityKernel \| undefined` |
 | `id` | Required | `string` |
-| `data` | Optional / branch-dependent | `string \| undefined` |
+| `data` | Optional | `string \| undefined` |
 | `thresholds` | Required | `readonly number[]` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -5611,9 +5612,9 @@ Create weighted two-dimensional histogram or kernel density contours with explic
 
 ## `editContourData`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
 ```typescript
 editContourData(options: TargetedOptions<EditContourDataOptions>): ChartProgram;
@@ -5628,11 +5629,11 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `grid` | Optional / branch-dependent | `ContourGrid \| undefined` |
-| `thresholds` | Optional / branch-dependent | `readonly number[] \| undefined` |
-| `data` | Optional / branch-dependent | `string \| undefined` |
-| `definition` | Optional / branch-dependent | `Partial<ContourDensityDefinition> \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `grid` | Optional | `ContourGrid \| undefined` |
+| `thresholds` | Optional | `readonly number[] \| undefined` |
+| `data` | Optional | `string \| undefined` |
+| `definition` | Optional | `Partial<ContourDensityDefinition> \| undefined` |
 
 </details>
 
@@ -5647,9 +5648,9 @@ Revise contour geometry and update its shared scales, marks and guides atomicall
 
 ## `createCalendarLayout`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
 ```typescript
 createCalendarLayout(options: TargetedOptions<CreateCalendarLayoutOptions>): ChartProgram;
@@ -5671,10 +5672,10 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `missing` | Required | `"empty" \| "omit"` |
 | `date` | Required | `string` |
 | `aggregate` | Required | `"count" \| "max" \| "mean" \| "median" \| "min" \| "sum"` |
-| `value` | Optional / branch-dependent | `string \| undefined` |
-| `id` | Optional / branch-dependent | `string \| undefined` |
-| `data` | Optional / branch-dependent | `string \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `value` | Required in some forms | `string \| undefined` |
+| `id` | Optional | `string \| undefined` |
+| `data` | Optional | `string \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -5689,9 +5690,9 @@ Store civil-day aggregates, week/weekday cells and month boundaries. See [Calend
 
 ## `bundleGraphEdges`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
 ```typescript
 bundleGraphEdges(options: TargetedOptions<BundleGraphEdgesOptions> | ApplyGraphEdgeRoutesOptions): ChartProgram;
@@ -5706,15 +5707,15 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `prepared` | Optional / branch-dependent | `PreparedGraphEdgeRoutes` |
-| `requestToken` | Optional / branch-dependent | `string` |
-| `method` | Optional / branch-dependent | `"hierarchical"` |
-| `options` | Optional / branch-dependent | `HierarchicalEdgeRouteOptions` |
-| `id` | Optional / branch-dependent | `string` |
-| `graph` | Optional / branch-dependent | `string \| undefined` |
-| `layout` | Optional / branch-dependent | `string \| undefined` |
-| `coordinateSpace` | Optional / branch-dependent | `"screen" \| "world" \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `prepared` | Required in some forms | `PreparedGraphEdgeRoutes` |
+| `requestToken` | Required in some forms | `string` |
+| `method` | Required in some forms | `"hierarchical"` |
+| `options` | Required in some forms | `HierarchicalEdgeRouteOptions` |
+| `id` | Required in some forms | `string` |
+| `graph` | Optional | `string \| undefined` |
+| `layout` | Optional | `string \| undefined` |
+| `coordinateSpace` | Optional | `"screen" \| "world" \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -5729,9 +5730,9 @@ Create a Full-only stored edge route using hierarchical, force-directed, density
 
 ## `editEdgeRoute`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
 ```typescript
 editEdgeRoute(options: TargetedOptions<EditEdgeRouteOptions> | ApplyGraphEdgeRoutesOptions): ChartProgram;
@@ -5746,14 +5747,14 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `prepared` | Optional / branch-dependent | `PreparedGraphEdgeRoutes` |
-| `requestToken` | Optional / branch-dependent | `string` |
-| `target` | Optional / branch-dependent | `string \| undefined` |
-| `graph` | Optional / branch-dependent | `string \| undefined` |
-| `layout` | Optional / branch-dependent | `string \| undefined` |
-| `method` | Optional / branch-dependent | `EdgeRouteMethod \| undefined` |
-| `coordinateSpace` | Optional / branch-dependent | `"screen" \| "world" \| undefined` |
-| `options` | Optional / branch-dependent | `EdgePathRouteOptions \| EdgeRouteCommonOptions \| ForceDirectedEdgeRouteOptions \| Partial<HierarchicalEdgeRouteOptions> \| undefined` |
+| `prepared` | Required in some forms | `PreparedGraphEdgeRoutes` |
+| `requestToken` | Required in some forms | `string` |
+| `target` | Required in some forms | `string \| undefined` |
+| `graph` | Optional | `string \| undefined` |
+| `layout` | Optional | `string \| undefined` |
+| `method` | Optional | `EdgeRouteMethod \| undefined` |
+| `coordinateSpace` | Optional | `"screen" \| "world" \| undefined` |
+| `options` | Optional | `EdgePathRouteOptions \| EdgeRouteCommonOptions \| ForceDirectedEdgeRouteOptions \| Partial<HierarchicalEdgeRouteOptions> \| undefined` |
 
 </details>
 
@@ -5768,9 +5769,9 @@ Apply a nonempty patch to a stored route and refresh each consuming GraphPlot on
 
 ## `applyGraphEdgeRoutesUpdate`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
 ```typescript
 applyGraphEdgeRoutesUpdate(options: ApplyGraphEdgeRoutesUpdateOptions): ChartProgram;
@@ -5801,9 +5802,9 @@ Apply an authentic prepared native update on its exact original Full receiver. P
 
 ## `createGeometryData`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
 ```typescript
 createGeometryData(options: TargetedOptions<CreateGeometryDataOptions>): ChartProgram;
@@ -5819,14 +5820,14 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `id` | Required | `string` |
-| `featureKey` | Optional / branch-dependent | `GeometryFeatureKey \| undefined` |
-| `limits` | Optional / branch-dependent | `GeometryLimits \| undefined` |
+| `featureKey` | Optional | `GeometryFeatureKey \| undefined` |
+| `limits` | Optional | `GeometryLimits \| undefined` |
 | `coordinateKind` | Required | `"geographic" \| "planar"` |
-| `polygonWinding` | Optional / branch-dependent | `"left-hand" \| "right-hand" \| undefined` |
+| `polygonWinding` | Optional | `"left-hand" \| "right-hand" \| undefined` |
 | `format` | Required | `"geojson" \| "topojson"` |
 | `values` | Required | `TopoJSONInput \| GeoJSONInput` |
-| `topoObject` | Optional / branch-dependent | `string \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `topoObject` | Optional | `string \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -5841,9 +5842,9 @@ Normalize a geographic or planar GeoJSON/TopoJSON source with immutable feature 
 
 ## `editGeometryData`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
 ```typescript
 editGeometryData(options: TargetedOptions<EditGeometryDataOptions>): ChartProgram;
@@ -5858,12 +5859,12 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `values` | Optional / branch-dependent | `TopoJSONInput \| GeoJSONInput \| undefined` |
-| `coordinateKind` | Optional / branch-dependent | `"geographic" \| "planar" \| undefined` |
-| `topoObject` | Optional / branch-dependent | `string \| undefined` |
-| `limits` | Optional / branch-dependent | `GeometryLimits \| undefined` |
-| `polygonWinding` | Optional / branch-dependent | `"left-hand" \| "right-hand" \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `values` | Optional | `TopoJSONInput \| GeoJSONInput \| undefined` |
+| `coordinateKind` | Optional | `"geographic" \| "planar" \| undefined` |
+| `topoObject` | Optional | `string \| undefined` |
+| `limits` | Optional | `GeometryLimits \| undefined` |
+| `polygonWinding` | Optional | `"left-hand" \| "right-hand" \| undefined` |
 
 </details>
 
@@ -5878,9 +5879,9 @@ Revise a geometry source atomically while preserving its format and feature-key 
 
 ## `createGeoJoinData`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
 ```typescript
 createGeoJoinData(options: TargetedOptions<CreateGeoJoinDataOptions>): ChartProgram;
@@ -5896,11 +5897,11 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `id` | Required | `string` |
-| `geometry` | Optional / branch-dependent | `string \| undefined` |
-| `data` | Optional / branch-dependent | `string \| undefined` |
+| `geometry` | Optional | `string \| undefined` |
+| `data` | Optional | `string \| undefined` |
 | `geometryKey` | Required | `GeometryFeatureKey` |
 | `dataKey` | Required | `GeometryFeatureKey` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -5916,9 +5917,9 @@ See [Geometry and projections](../../api/geometry.md#creategeojoindata) for exac
 
 ## `editGeoJoinData`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
 ```typescript
 editGeoJoinData(options: TargetedOptions<EditGeoJoinDataOptions>): ChartProgram;
@@ -5933,11 +5934,11 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `geometry` | Optional / branch-dependent | `string \| undefined` |
-| `data` | Optional / branch-dependent | `string \| undefined` |
-| `geometryKey` | Optional / branch-dependent | `GeometryFeatureKey \| undefined` |
-| `dataKey` | Optional / branch-dependent | `GeometryFeatureKey \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `geometry` | Optional | `string \| undefined` |
+| `data` | Optional | `string \| undefined` |
+| `geometryKey` | Optional | `GeometryFeatureKey \| undefined` |
+| `dataKey` | Optional | `GeometryFeatureKey \| undefined` |
 
 </details>
 
@@ -5953,9 +5954,9 @@ See [Geometry and projections](../../api/geometry.md#editgeojoindata).
 
 ## `createGeoRouteData`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
 ```typescript
 createGeoRouteData(options: TargetedOptions<CreateGeoRouteDataOptions>): ChartProgram;
@@ -5973,7 +5974,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `id` | Required | `string` |
 | `routes` | Required | `string` |
 | `coordinateKind` | Required | `"geographic" \| "planar"` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -5989,9 +5990,9 @@ See [Geometry and projections](../../api/geometry.md#creategeoroutedata).
 
 ## `editGeoRouteData`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
 ```typescript
 editGeoRouteData(options: TargetedOptions<EditGeoRouteDataOptions>): ChartProgram;
@@ -6006,9 +6007,9 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `routes` | Optional / branch-dependent | `string \| undefined` |
-| `coordinateKind` | Optional / branch-dependent | `"geographic" \| "planar" \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `routes` | Optional | `string \| undefined` |
+| `coordinateKind` | Optional | `"geographic" \| "planar" \| undefined` |
 
 </details>
 
@@ -6024,9 +6025,9 @@ See [Geometry and projections](../../api/geometry.md#editgeoroutedata).
 
 ## `createGeoLODData`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
 ```typescript
 createGeoLODData(options: TargetedOptions<CreateGeoLODDataOptions>): ChartProgram;
@@ -6043,8 +6044,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 | --- | --- | --- |
 | `id` | Required | `string` |
 | `levels` | Required | `GeoLODLevels` |
-| `zoom` | Optional / branch-dependent | `number \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `zoom` | Optional | `number \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -6060,9 +6061,9 @@ See [Geometry and projections](../../api/geometry.md#creategeoloddata).
 
 ## `editGeoLODData`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
 ```typescript
 editGeoLODData(options: TargetedOptions<EditGeoLODDataOptions>): ChartProgram;
@@ -6077,9 +6078,9 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `levels` | Optional / branch-dependent | `GeoLODLevels \| undefined` |
-| `zoom` | Optional / branch-dependent | `number \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `levels` | Optional | `GeoLODLevels \| undefined` |
+| `zoom` | Optional | `number \| undefined` |
 
 </details>
 
@@ -6095,9 +6096,9 @@ See [Geometry and projections](../../api/geometry.md#editgeoloddata).
 
 ## `createProjection`
 
-**API layer:** user-facing. **Authoring roles:** H2.
+**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
 ```typescript
 createProjection(options: TargetedOptions<CreateProjectionOptions>): ChartProgram;
@@ -6114,18 +6115,18 @@ Generated from the current TypeScript declaration. Union branches can require di
 | --- | --- | --- |
 | `id` | Required | `string` |
 | `type` | Required | `ProjectionType` |
-| `fit` | Optional / branch-dependent | `ProjectionFitOptions \| undefined` |
-| `scalePx` | Optional / branch-dependent | `number \| undefined` |
-| `translatePx` | Optional / branch-dependent | `readonly [number, number] \| undefined` |
-| `precisionPx` | Optional / branch-dependent | `number \| undefined` |
-| `reflectX` | Optional / branch-dependent | `boolean \| undefined` |
-| `reflectY` | Optional / branch-dependent | `boolean \| undefined` |
-| `clipExtentPx` | Optional / branch-dependent | `readonly [readonly [number, number], readonly [number, number]] \| null \| undefined` |
-| `centerDeg` | Optional / branch-dependent | `readonly [number, number] \| undefined` |
-| `rotateDeg` | Optional / branch-dependent | `readonly [number, number] \| readonly [number, number, number] \| undefined` |
-| `clipAngleDeg` | Optional / branch-dependent | `number \| null \| undefined` |
-| `parallelsDeg` | Optional / branch-dependent | `readonly [number, number] \| undefined` |
-| `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `fit` | Required in some forms | `ProjectionFitOptions \| undefined` |
+| `scalePx` | Optional | `number \| undefined` |
+| `translatePx` | Optional | `readonly [number, number] \| undefined` |
+| `precisionPx` | Optional | `number \| undefined` |
+| `reflectX` | Optional | `boolean \| undefined` |
+| `reflectY` | Optional | `boolean \| undefined` |
+| `clipExtentPx` | Optional | `readonly [readonly [number, number], readonly [number, number]] \| null \| undefined` |
+| `centerDeg` | Optional | `readonly [number, number] \| undefined` |
+| `rotateDeg` | Optional | `readonly [number, number] \| readonly [number, number, number] \| undefined` |
+| `clipAngleDeg` | Optional | `number \| null \| undefined` |
+| `parallelsDeg` | Optional | `readonly [number, number] \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -6140,9 +6141,9 @@ Create a named projection, optionally fitted to one exact geometry source and ex
 
 ## `editProjection`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
 ```typescript
 editProjection(options: TargetedOptions<EditProjectionOptions>): ChartProgram;
@@ -6157,19 +6158,19 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `type` | Optional / branch-dependent | `ProjectionType` |
-| `fit` | Optional / branch-dependent | `ProjectionFitOptions \| undefined` |
-| `scalePx` | Optional / branch-dependent | `number \| undefined` |
-| `translatePx` | Optional / branch-dependent | `readonly [number, number] \| undefined` |
-| `precisionPx` | Optional / branch-dependent | `number \| undefined` |
-| `reflectX` | Optional / branch-dependent | `boolean \| undefined` |
-| `reflectY` | Optional / branch-dependent | `boolean \| undefined` |
-| `clipExtentPx` | Optional / branch-dependent | `readonly [readonly [number, number], readonly [number, number]] \| null \| undefined` |
-| `centerDeg` | Optional / branch-dependent | `readonly [number, number] \| undefined` |
-| `rotateDeg` | Optional / branch-dependent | `readonly [number, number] \| readonly [number, number, number] \| undefined` |
-| `clipAngleDeg` | Optional / branch-dependent | `number \| null \| undefined` |
-| `parallelsDeg` | Optional / branch-dependent | `readonly [number, number] \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `type` | Optional | `ProjectionType` |
+| `fit` | Required in some forms | `ProjectionFitOptions \| undefined` |
+| `scalePx` | Optional | `number \| undefined` |
+| `translatePx` | Optional | `readonly [number, number] \| undefined` |
+| `precisionPx` | Optional | `number \| undefined` |
+| `reflectX` | Optional | `boolean \| undefined` |
+| `reflectY` | Optional | `boolean \| undefined` |
+| `clipExtentPx` | Optional | `readonly [readonly [number, number], readonly [number, number]] \| null \| undefined` |
+| `centerDeg` | Optional | `readonly [number, number] \| undefined` |
+| `rotateDeg` | Optional | `readonly [number, number] \| readonly [number, number, number] \| undefined` |
+| `clipAngleDeg` | Optional | `number \| null \| undefined` |
+| `parallelsDeg` | Optional | `readonly [number, number] \| undefined` |
 
 </details>
 
@@ -6184,9 +6185,9 @@ Edit a projection atomically. Explicit scale or translation detaches an existing
 
 ## `navigateProjection`
 
-**API layer:** user-facing. **Authoring roles:** H3.
+**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
 
-**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+**Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
 ```typescript
 navigateProjection(options: TargetedOptions<NavigateProjectionOptions>): ChartProgram;
@@ -6201,7 +6202,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 | `operation` | Required | `GeoCameraOperation` |
 
 </details>
