@@ -435,6 +435,15 @@ on that side to hold it, as a single chart's Canvas does, and returns to its
 size when the title fits again. Only a unit that asks for `layout: "strict"`
 rejects such a title (`reason: "canvas-overflow"`, `use: "editCanvas"`).
 
+The title is part of the whole figure. Adding it or moving it never takes the
+figure under the size asked of it, and never changes the side the title does
+not reach past: the cells give up the room the title takes while that keeps
+the figure at the asked size, and otherwise keep their share of it while the
+figure grows only by what the title passes them by. A 200 × 140 figure of two
+columns stays 200 × 140 with a title, and with the title moved 10 pixels
+either way; moved 100 pixels past the last column it is wider by what the
+title needs and still 140 tall.
+
 The parent title aligns to the union of the child plot bounds, excluding cell
 margins and the shared legend. Each repeated header is likewise centered on
 its own child plot—not on the complete child Canvas—so asymmetric axis space

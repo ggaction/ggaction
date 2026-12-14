@@ -52,6 +52,22 @@ Canvas의 `width`·`height`는 하나의 뜻만 가진다: 그림 전체의 크�
   맞춰진 것이다: 더 작은 몫을 요청해도 같은 크기이므로 다시 나누지 않고, 다른 변은 요청대로 둔다. Concat의 direction
   방향에서 일부 view만 가장 작은 크기에 있으면 그 view는 크기를 유지하고 나머지 view가 남은 자리를 비율대로 나눈다.
   `facetGrid`의 track 수는 cell이 있는 조합의 수가 아니라 row·column 값의 수다.
+- 그림은 요청보다 작게 맞춰지지 않는다(변마다). 몫 나누기가 그림을 요청 크기 이상(±0.5px)으로 그리는 한, 한 변을 요청
+  아래로 내리는 몫 나누기는 받아들이지 않고, 요청 아래에 있던 변을 요청 이상으로 올리는 몫 나누기는 받아들인다(그 변은
+  그때부터 pace 1로 다시 줄인다). 요청 아래인 변에 더 큰 몫을 주었는데 그림이 움직이지 않으면 view가 아닌 것(title,
+  legend)이 그 변을 붙들고 있는 것이므로 두 배를 요청한다. 닿을 수 있는 크기에 틈이 있으면(layout이 바뀌는 경계) 그림은
+  요청보다 작은 쪽이 아니라 요청 이상에서 찾은 가장 작은 크기가 된다.
+- Title이 view를 지나가서 그림이 더한 자리(`holdCompositionTitle`의 `title.room`)는 view가 내줄 자리로 세지 않는다
+  (`compositionTitleHold`, `src/materialization/compositionTitleHold.js`; 그 자리를 뺀 크기가 view가 만드는 크기
+  `viewsSizeOf`다). 맞추기는 두 번 찾는다(`settle` → `search`): (1) view가 만드는 크기를 요청 크기에 맞춘다. Title은 plot
+  영역에 붙어 있어 view를 줄여도 제자리에 남는 경우가 많으므로(그림이 title만큼 넓으면 view를 줄여도 좁아지지 않는다),
+  그림 크기로 재면 view가 이유 없이 줄어든다. (2) 그러고도 title이 view를 지나가 그림이 요청보다 크면 그림 크기로 다시
+  찾는다: view를 줄여 그림이 요청 쪽으로 오면(첫 view 쪽으로 지나간 title은 view가 들어온 만큼 따라 들어온다) 받아들이고,
+  오지 않으면(마지막 view 쪽으로 지나간 title) view는 요청 크기를 나눈 그대로 남고 그림은 title이 지나간 만큼만 크다.
+  그래서 title을 붙이거나 `alongOffset`·`maxWidth`·`align`으로 옮겨도 그림은 요청보다 작아지지 않고, title이 닿지 않는
+  변은 요청 크기 그대로다. 예(200×140, margin left 80·right 20, 2 column, `spacing: "plot"`, gap 5): title을 붙이면
+  200×140(title은 두 줄, cell은 147.5×61), `alongOffset` −10·10·−100은 200×140, 100은 253×140(cell 147.5×61 그대로),
+  10000은 10153×140. Title이 없으면 두 크기가 같아 한 번만 찾는다.
 - 위 규칙 밖에서 cell이 몫(share)으로 그려질 수 없으면(header·legend가 몫보다 큼 등) 그림은 그릴 수 있는 가장 가까운 크기가
   된다. 몫 나누기는 그림을 요청 크기에 더 가깝게(두 변의 차이 합이 0.5px 이상 줄고, 나눈 변마다 0.25px보다 더 가까워질 때) 만들 때만 받아들이고, 모든
   변을 함께 나눠도 가까워지지 않으면 각 변을 따로 시도한다: cell을 줄여도 가까워지지 않는 변(예: grid보다 긴 shared
@@ -91,16 +107,27 @@ Canvas의 `width`·`height`는 하나의 뜻만 가진다: 그림 전체의 크�
   가장 작은 높이가 맞춰진 높이와 같다; grid의 track 수; concat에서 더 줄일 수 없는 view가 크기를 유지하고 나머지가 나눠
   갖는 것; strict unit의 facet은 크기와 거부(`Canvas vertical margins must be smaller than height.`, `label-overlap`)가
   그대로인 것.
+- ✅ Covered (title): plot-spaced facet 200×140에 title을 붙이면 200×140이고 `alongOffset` −10·10·20·−100도 200×140;
+  100은 높이 140·cell 그대로·폭만 title이 지나간 만큼; 150·400·10000도 폭 200 이상·높이 140; 옮겼다 되돌리면 같은
+  graphic, 옮긴 채로 만든 title과 같은 크기; strict는 `Composition title places text outside the Canvas.`; facet·plot-spaced
+  facet·facetGrid·repeatCharts·hconcat·vconcat 520×300 × (title, 긴 subtitle, ±60, +500, 가운데 정렬 `maxWidth` 700,
+  나갔다 돌아오기, 붙였다 떼기)에서 어느 변도 요청보다 작지 않고 title이 닿지 않는 변은 요청 크기(±0.5px); left title을
+  400 옮기면 폭은 그대로이고 높이만 자란다(facetGrid 제외: header 자리 경로).
 - ⚠️ Not exact: margin을 내준 layout은 cell이 커질수록 top 자리를 plot에 내준다. Canvas spacing header가 그 top 자리에
   들어가는 cell 높이와 header lane이 필요한 cell 높이의 경계에서 그림 높이가 lane 높이만큼 한 번에 달라지므로, 그 사이의
-  전체 크기는 어떤 몫으로도 닿을 수 없고 그림이 요청보다 작게 맞춰질 수 있다(예: margin이 큰 unit의 2 column facet에
-  두 줄 title, 요청 높이 420 → 404; cell 140이면 411, 141이면 439이고 그 사이의 높이는 없다). Header가 cell 옆자리에
+  전체 크기는 어떤 몫으로도 닿을 수 없다. 그림은 요청보다 작지 않은 쪽에서 맞춰지지만 share-out 횟수 안에서 찾은 크기라
+  가장 작은 크기가 아닐 수 있다(예: margin이 큰 unit의 2 column facet에 두 줄 title, 요청 높이 420 → 452; cell 140이면
+  411, 141이면 439이고 그 사이의 높이는 없다). 같은 이유로 title을 더 멀리 옮겼을 때 그림이 더 좁아질 수 있다(위 예에서
+  `alongOffset` 100은 253, 150은 231: 150에서는 margin을 내준 cell로 그린 그림이 요청 200 이상이라 그쪽이 가장 작다).
+  Shared legend가 있는 `facetGrid`에 title을 붙이면 header 자리 경로의 단계 때문에 폭이 자란다(552×300 → 739×301,
+  이번 변경 전과 같다). Header가 cell 옆자리에
   들어가지 않아 unit이 header 자리를 얻는 경로(`headerRoomAttempts`, `facet-header-space`)는 정해진 단계(폭 ×1.25·×1.5·…,
   높이 +48·+96·…)로 자리를 찾으므로, 그 경로를 탄 그림(예: legend 없는 좁은 column의 `facetGrid`)은 지킬 수 있는 변은
   지키지만 자란 변이 가장 작은 크기는 아니다. Label 맞춤이 크기에 대해
   단조롭지 않은 unit(어떤 폭에서는 그려지고 조금 더 넓은 폭에서는 그려지지 않는 경우)은 이분이 찾은 크기가 가장 작은
   크기가 아닐 수 있다.
-- Evidence: `test/unit/actions/composition/whole-size-held-sides.test.js`.
+- Evidence: `test/unit/actions/composition/whole-size-held-sides.test.js`,
+  `test/unit/actions/composition/title-holds-whole-size.test.js`.
 
 ## Room inside facets and compositions
 
@@ -137,7 +164,9 @@ Facet cell과 composition child는 스스로 Canvas를 키우지 않는다. Owne
   96px)보다 좁게는 줄바꿈하지 않는다. 저자가 준 `maxWidth`는 지킨다. 그렇게 놓은 title/subtitle ink가 Canvas를 넘으면
   (figure보다 넓은 `maxWidth`, `alongOffset`, 96px 하한) 넘은 변의 padding을 넘은 만큼(올림)+inset 8만큼 늘려 layout을
   다시 푼다(`holdCompositionTitle`, 최대 4회, 한 변 16384px까지). 늘어난 몫은 저장하지 않으므로 title이 다시 들어가면
-  (`removeTitle`, `editTitle({ alongOffset: 0 })`) 원래 크기로 돌아가고, 크기는 요청에만 달려 있다. 변 쪽으로 title을
+  (`removeTitle`, `editTitle({ alongOffset: 0 })`) 원래 크기로 돌아가고, 크기는 요청에만 달려 있다. 전체 크기를 요청받은
+  그림에서는 이 자리를 view가 내줄 자리로 세지 않는다: view는 요청 크기를 나누고 title은 지나간 만큼만 더한다
+  ("Canvas size of a composition"). 변 쪽으로 title을
   Canvas 밖까지 미는 음수 `offset`은 title을 그 변에 둔다(저장 값은 그대로). `layout: "strict"`를 요청한 view가 하나라도
   있으면(`asksStrictLayout`) 늘리지 않고 typed refusal을 던진다: Canvas 밖 ink는
   `Composition title places text outside the Canvas.` + `{ reason: "canvas-overflow", canvasOverflow, use: "editCanvas" }`,

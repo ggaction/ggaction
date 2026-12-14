@@ -193,6 +193,8 @@ This release makes a chart editable by appending one call: the call does not dep
 - `encodeHistogram` restated with the other `orientation` (with or without `field`) turns the histogram, as `editPlot({ orientation })` does; `editPlot({ target, orientation })` turns histograms and binned statistic bars built from marks and encoders.
 - `editDensity` and `encodeDensity` with another `densityChannel` turn a baseline density instead of throwing.
 - `editPlot({ orientation })` on a histogram created with `xScale` or `yScale` moves those scales with their axes.
+- Adding a title to a faceted, repeated or concatenated chart, or moving it with `alongOffset`, `maxWidth` or `align`, no longer leaves the figure narrower or shorter than the size asked of it, and no longer changes the side the title does not reach past. A title that reaches past the views adds only what it passes them by, and a composed figure that cannot be drawn at the asked size settles at or above it rather than at the closest size.
+- A chart that stands alone no longer grows to many times its area to keep its aspect ratio when a title is moved far along its side; only the side the title needs grows.
 
 ### Earlier decisions survive later edits
 
