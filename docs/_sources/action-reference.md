@@ -2107,7 +2107,10 @@ Attached labels accept `inheritColor: "fill" | "stroke" | false` to follow sourc
 Explicit fill overrides inheritance. Inheritance adds no color scale or duplicate legend.
 `rotation` accepts a finite legacy number in radians or an explicit
 `{ value, unit: "degrees" | "radians" }` object; both normalize to concrete
-radians. `createMarkLabels`, `createAnnotation`, and `editTextMark` share this
+radians. A bare number is radians in every rotation
+option and may not exceed one full turn: a larger one is rejected
+(`reason: "rotation-unit"`) with the degrees form to write. `"deg"` and `"rad"`
+are short spellings of the units. `createMarkLabels`, `createAnnotation`, and `editTextMark` share this
 input contract. Newlines split text into resolved lines; `lineHeight` sets pixel spacing
 (default `1.2 * fontSize`). `blockAlign: "first"` anchors the first line; `"middle"`
 centers the entire block vertically. Empty internal lines are retained.
@@ -4360,7 +4363,10 @@ checks use their full bounds. Returning to single-line text removes the old line
 
 Cartesian title `rotation` accepts a finite legacy number in radians or
 `{ value, unit: "degrees" | "radians" }`. Both forms normalize to concrete
-radians. Polar component `angle` remains degree-valued placement.
+radians. A bare number is radians in every rotation
+option and may not exceed one full turn: a larger one is rejected
+(`reason: "rotation-unit"`) with the degrees form to write. `"deg"` and `"rad"`
+are short spellings of the units. Polar component `angle` remains degree-valued placement.
 
 Cartesian title `overlap` is `"error"` by default. Explicit `"allow"` permits only
 that title to intersect labels of its own axis. Label-label overlap and Canvas

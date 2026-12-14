@@ -365,12 +365,14 @@ test("rejects invalid options and metadata before writing output", async t => {
   );
   assert.equal(await readFile(output, "utf8"), "existing");
 
-  for (const width of [12.5, Number.MAX_VALUE]) {
+  // A fractional Canvas is drawn on the next whole page (see
+  // pdf-fractional-canvas.test.js); only a size no page can hold is refused.
+  for (const width of [16777216.5, Number.MAX_VALUE]) {
     const unrepresentable = completeGraphicSpec();
     unrepresentable.objects.canvas.properties.width = width;
     await assert.rejects(
       renderToPDF({ graphicSpec: unrepresentable }, { output }),
-      /page dimensions must be positive integers no larger than 16777216/
+      /page dimensions must be positive and no larger than 16777216/
     );
     assert.equal(await readFile(output, "utf8"), "existing");
   }
@@ -406,6 +408,6 @@ test("PDF memory output preserves vector content, metadata, and preflight errors
   assert.match(Buffer.from(result.buffer).toString("latin1"), /^%PDF-/);
   await assert.rejects(renderToPDFBuffer({ graphicSpec }, { output: "unused" }), /does not support option/);
   await assert.rejects(renderToPDFBuffer({ graphicSpec }, { metadata: { title: 1 } }), /non-empty string/);
-  const invalid = chart().createCanvas({ width: 10.5, height: 10, margin: 0 });
-  await assert.rejects(renderToPDFBuffer(invalid), /positive integers/);
+  const fractional = await renderToPDFBuffer(chart().createCanvas({ width: 10.5, height: 10, margin: 0 }));
+  assert.deepEqual([fractional.width, fractional.height], [11, 10]);
 });

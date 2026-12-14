@@ -1121,9 +1121,25 @@ Ticks/labels의 count와 values는 배타적이고 같은 existing mode/default 
 - Shared label edit contract를 사용한다. Labels가 없으면 같은 option으로 `create{X,Y}AxisLabels`에 위임한다(singular guide lifecycle).
 - Coverage: `test/unit/actions/guides/axis-label-actions.test.js`.
 
+- Guide offset reset: 모든 guide offset 편집은 한 단어 `"auto"`로 되돌린다(`src/actions/guides/offsetReset.js`의
+  argument reader). 대상은 axis labels `offset`/`alongOffset`, ticks `alongOffset`, complete axis `offset`
+  (`edit{X,Y}Axis`와 그 nested `labels`/`ticks`/`ticksAndLabels`), chart title `offset`/`alongOffset`, legend `offset`
+  (`editLegend`), facet header `offset`(`editFacetHeaders`), axis title `offset`/`alongOffset`이다. `"auto"`는 저자가
+  offset을 말하지 않았을 때의 값으로 읽히므로, offset을 준 뒤 `"auto"`를 말하면 두 편집 이전과 같은 chart가 그려진다.
+  Trace는 저자가 쓴 `"auto"`를 그대로 보존한다. `alongOffset`으로 group이 된 legend는 group으로 남고 offset만 0이 된다.
+- `wrap`은 `maxWidth` 없이도 받는다. 이때 각 label은 축 방향으로 자기가 가진 자리(band, 또는 이웃 tick까지의 간격,
+  `responsiveLabelWidth`)에서 줄바꿈하고 width는 저장하지 않는다(Canvas를 따라 다시 계산). `lineHeight`만 주는 것은
+  여전히 거부한다(`Axis label lineHeight requires wrap or maxWidth.`).
+- Rotation 단위 규칙은 모든 rotation option에 하나다(`src/grammar/rotation.js`): bare number는 radians,
+  `{ value, unit }`는 `"degrees" | "radians"`(짧은 철자 `"deg" | "rad"`)를 명시한다. 한 바퀴(2π)를 넘는 bare number는
+  `invalid-value` / `reason: "rotation-unit"`으로 거부하고 details의 `expected`가 `{ value, unit: "degrees" }` 형태를
+  낸다. 한 바퀴를 넘게 돌리려면 `{ value, unit: "radians" }`를 쓴다.
+
 ### Formal values — `editXAxisLabels`
 
 - Implemented: create x label schema에서 `scale`을 제외한다. `labelMap:"auto"`는 기존 map을 제거한다.
+  `offset?: NonNegativeFinite | "auto"`, `alongOffset?: Finite | "auto"`, `wrap?: "word" | "character"`(`maxWidth` 없이 가능),
+  `rotation?: Finite(|v| ≤ 2π) | { value: Finite; unit: "radians" | "degrees" | "rad" | "deg" }`.
 - Proposed (NOT IMPLEMENTED): —
 
 ### Value coverage — `editXAxisLabels`
@@ -1131,7 +1147,10 @@ Ticks/labels의 count와 values는 배타적이고 같은 existing mode/default 
 - `position`, `count`, `values`, `offset`, `format`, color/font parameters
   - ✅ Covered: partial style edit, position transition, decimal/token format, tick conflict and Canvas
     rematerialization.
-- Evidence: `test/unit/actions/guides/axis-label-actions.test.js`.
+- ✅ Covered: `offset`/`alongOffset` `"auto"` reset(직접, `editXAxis` nested), `wrap` without `maxWidth`(word/character,
+  넓은 Canvas에서는 줄바꿈 없음, `maxWidth:false`로 제거), 한 바퀴를 넘는 bare rotation 거부와 degrees 형태.
+- Evidence: `test/unit/actions/guides/axis-label-actions.test.js`, `test/unit/actions/guides/guide-offset-reset.test.js`,
+  `test/unit/grammar/rotation.test.js`.
 
 ## `editYAxisLabels`
 
@@ -1272,9 +1291,20 @@ Ticks/labels의 count와 values는 배타적이고 같은 existing mode/default 
   `use: "editXAxisTitle" | "editYAxisTitle"`인 info finding을 낸다. 새 text를 쓰거나 변수가 돌아오면 사라진다.
 - Coverage: axis-title tests가 data-space `at`, rematerialization과 invalid values를 검증한다.
 
+- `offset: "auto"`는 offset을 layout에 돌려준다: `inferredOffset:true`로 돌아가 labels에서 다시 측정한다.
+  `alongOffset: "auto"`는 저장된 along offset을 지운다. 저자가 준 숫자 offset은 최소값이다: labels가 커지면 title은
+  inferred title과 같이 바깥으로 밀리고 저장된 숫자는 유지된다(`placedTitleOffset`).
+- Labels에서 측정하는 title(`offset: { from: "labels", gap }`)은 자기 쪽 axis side의 label ink에서 측정한다. 그 side에
+  label ink가 없으면(labels 제거, 모든 label이 빈 문자열, labels가 반대편) title은 남아서 그 side의 ticks 끝, ticks도
+  없으면 axis line에서 `gap`만큼 떨어져 측정한다(`axisRelativeTitleOffset`). 요청은 그대로 저장되어 labels가 돌아오면
+  다시 labels에서 측정한다. (이전에는 `Remove the label-relative axis title together with its labels.`,
+  `Label-relative title offset requires labels on the same axis side.`, `... requires nonempty axis labels.`로 거부했다.)
+  Animation은 이런 title을 label dependency 없이 layout 변화로 처리한다(`reason: "guide-layout"`).
+
 ### Formal values — `editXAxisTitle`
 
-- Implemented: create x title schema에서 `scale`을 제외한다.
+- Implemented: create x title schema에서 `scale`을 제외한다. `offset?: Finite | { from: "labels"; gap: NonNegativeFinite } | "auto"`,
+  `alongOffset?: Finite | "auto"`.
 - Proposed (NOT IMPLEMENTED): —
 
 ### Value coverage — `editXAxisTitle`
@@ -1282,7 +1312,9 @@ Ticks/labels의 count와 values는 배타적이고 같은 existing mode/default 
 - `text`, `position`, `at`, `offset`, `rotation`, style
   - ✅ Covered: semantic text edit, graphical-only appearance edit, data-space relocation, invalid values.
 - ✅ Covered: bottom/top position transitions follow `createXAxisTitle`.
-- Evidence: axis-title tests.
+- ✅ Covered: `"auto"` reset(숫자, label-relative, `alongOffset`, `editXAxis` nested, 손대지 않은 title에서는 no-op),
+  authored offset이 최소값(x/y, 편집 순서 무관), label-relative title의 labels 제거·복원·ticks 제거.
+- Evidence: axis-title tests, `test/unit/actions/guides/guide-offset-reset.test.js`.
 
 ## `editYAxisTitle`
 

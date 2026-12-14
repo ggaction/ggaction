@@ -449,8 +449,20 @@ and absent shared owners reject. Selected member removal follows native fused-bl
 - Planned (NOT IMPLEMENTED): —
 - Proposed (NOT IMPLEMENTED): —
 
+- 기본(adopted) layout에서 저자가 준 edge legend `offset`은 최소값이다: 같은 edge의 axis lane 안에 legend를 두게 되는 값은
+  inferred offset이 서는 자리(lane 끝 + 8)에 그린다. 이 규칙은 한 block과 여러 block의 group(color + size) 모두에 같다
+  (`resolveLegendAxisOffset`; 이전에는 group만 `guide-space`로 거부했다). Strict layout은 겹침 거부를 유지한다.
+- `offset: "auto"`는 legend offset을 layout에 돌려준다: 편집 대상 block마다 kind의 기본 offset(categorical 8, 그 밖 30,
+  in-plot 8)과 `inferredOffset:true`로 돌아가 axis lane에서 다시 측정한다. `alongOffset: "auto"`는 group의 along offset을
+  0으로 한다(group은 남는다). Facet parent legend(`editFacetParentLegend`)는 `"auto"`를 받지 않는다(미구현).
+- Facet의 shared legend를 plot 안(`top-left` 등)으로 옮기는 편집이 plot inset에 맞지 않으면 기본 layout에서 cell이
+  부족분(`plotShortfall`)을 column/row 수로 나눈 만큼 자란다(`recoverFacetPlotRoom`, 최대 4회). Strict layout과
+  exact plot은 거부를 유지한다.
+
 ### Value coverage — `editLegend`
 
+- ✅ Covered: `offset: "auto"`(전체/한 channel block), shared in-plot legend가 작은 facet을 키우는 경우와 strict 거부.
+  Evidence: `test/unit/actions/guides/guide-offset-reset.test.js`, `test/unit/actions/canvas/layout-status.test.js`.
 - ✅ Covered: point 7×7 content replacement, continuous/interval/size/opacity replacement, independent width owner, hidden titles, styles/order/recipe preservation, invalid/occupied content atomicity and Canvas replay.
 - Evidence: `test/unit/actions/guides/legend-content-editing.test.js` and content-editing pairs in `test/contracts/legend-content-render.test.js`.
 
@@ -889,8 +901,11 @@ config normalization과 rematerialization을 공유한다. Evidence:
 - Planned (NOT IMPLEMENTED): —
 - Proposed (NOT IMPLEMENTED): —
 
+- `offset`과 `alongOffset`은 `"auto"`를 받는다: 기본값(0)으로 돌아간다(AXES.md의 guide offset reset).
+
 ### Value coverage — `editTitle`
 
+- ✅ Covered: `offset`/`alongOffset` `"auto"` reset. Evidence: `test/unit/actions/guides/guide-offset-reset.test.js`.
 - ✅ Covered: text/subtitle replacement, subtitle removal/restoration and empty edit unchanged.
 - ✅ Covered: four-edge transition, partial nested style merge and existing wrapping-config merge.
 - ✅ Covered: single/collection reconciliation, rotation-property reconciliation, trace and immutability.

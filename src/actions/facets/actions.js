@@ -492,12 +492,13 @@ function recoverFacetPlotRoom(entered, error, replay) {
     const shortfall = isGuideSpaceError(refusal) ? getErrorDetails(refusal).plotShortfall : undefined;
     const unit = facetUnitTemplate(current, true);
     const size = findCanvasGraphic(unit)?.properties, canvas = unit.materializationConfigs.canvas;
-    if (!(shortfall?.width > 0 || shortfall?.height > 0) || canvas?.layout === "strict" || !Number.isFinite(size?.width)) return undefined;
+    // A strict layout and a plot of a stated size are exact: both keep the refusal.
+    if (!(shortfall?.width > 0 || shortfall?.height > 0) || canvas?.layout === "strict" || canvas?.plot !== undefined ||
+        !Number.isFinite(size?.width)) return undefined;
     const wider = Math.ceil(shortfall.width / columns), taller = Math.ceil(shortfall.height / rows);
     try {
-      current = asComposedShare(() => current.editFacetSource({ action: { method: "editCanvas", options: canvas.plot === undefined
-        ? { width: size.width + wider, height: size.height + taller }
-        : { plot: { width: canvas.plot.width + wider, height: canvas.plot.height + taller } } } }));
+      current = asComposedShare(() => current.editFacetSource({ action: { method: "editCanvas",
+        options: { width: size.width + wider, height: size.height + taller } } }));
     } catch {
       return undefined;
     }

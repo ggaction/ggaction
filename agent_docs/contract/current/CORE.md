@@ -360,9 +360,17 @@ viewport 준비와 실제 rematerialization은 이 후보와 기존 의존 계�
 - `iterationLimit`: edge별 probe 상한인 `1..64` 정수이며 기본값은 `32`다.
 - `overflow`: `"error" | "report"`, 기본값은 `"error"`다. Error는 원자적으로 거부한다. Report는
   마지막 유효 margin을 적용하고 `materializationConfigs.fitting.result`에 `"overflow"` 상태와 issue를 저장한다.
-- Effect: top→right→bottom→left 순서로 0.25px 격자의 bounded binary search를 수행한다. 각 probe는
-  `editCanvas({ margin })`의 기존 consumer rematerialization과 guide collision 검증을 사용한다.
+- Effect: 먼저 네 edge를 모두 floor(`padding`)에 둔 probe 하나를 묻는다. Floor는 fit이 줄 수 있는 최소이므로 guide가
+  거기서 유지되면(measured layout의 보통 경우) 그 하나로 끝난다. 아니면 top→right→bottom→left 순서로 0.25px 격자의
+  bounded search를 수행한다: 각 edge는 floor부터 묻고, 거부된 probe가 알려 준 Canvas overflow만큼 건너뛴 뒤 한 칸 아래를
+  확인하고, 남은 구간을 binary search한다. 각 probe는 `editCanvas({ margin })`의 기존 consumer rematerialization과
+  guide collision 검증을 사용한다. Probe는 "이 margin이 guide를 담는가" 하나만 답한다: layout이 낸 거부가 그 답이고
+  (`reason`, `canvasOverflow`를 읽는다), 그 밖의 오류(TypeError 등)는 삼키지 않고 던진다.
   성공 결과는 normalized policy, final margin/plot, probe 수, status, issue, layout signature를 저장한다.
+  `status`는 `"fit" | "overflow" | "unfitted"`다. 현재 margin이 guide를 정확히 담지 못하는 edge는 그대로 두고
+  `result.unfitted: [{ side, message, reason? }]`에 기록하며 `"fit"`으로 보고하지 않는다.
+- Fixed-outer Canvas에서 `align: "center"`는 plot을 가운데 둔다: 마주 보는 margin을 guide가 요구하는 두 값 중 큰 쪽으로
+  같게 한다(이전에는 `fitCanvas align:center requires exact inner plot sizing.`으로 거부했다).
 - 결정성과 lifecycle: 같은 layout과 policy의 반복 호출은 graphic/config가 정확히 같은 상태로 수렴한다.
   이후 resource가 바뀌면 다음 명시적 `fitCanvas` 호출이 새 signature로 다시 계산한다. 저장된 결과는
   마지막 호출의 기록이며 자동 resize observer나 지속 compiler가 아니다.
@@ -380,6 +388,9 @@ viewport 준비와 실제 rematerialization은 이 후보와 기존 의존 계�
 - ✅ Covered: fixed Canvas, margin-only child edit, 0.25px output, bounded probes, exact repeated convergence.
 - ✅ Covered: exact-plot automatic reservation reclamation, preserved authored margins, centered outer clearance, persistence and repeat fitting.
 - ✅ Covered: invalid policy, Canvas absence, Full/Basic boundary, minimum plot error/report와 input immutability.
+- ✅ Covered: 모든 floor를 한 번에 묻는 probe(1회로 수렴), strict에서 최소 margin(0.25px 덜 주면 거부), fixed-outer
+  `align: "center"`와 반복 수렴, layout 답이 아닌 probe 오류의 전파, `"unfitted"` status와 `unfitted` 기록.
+  Evidence: `test/unit/actions/canvas/layout-status.test.js`.
 - ✅ Covered: semantic/scale-domain/order invariance, explicit-range preservation, Current catalog,
   package와 browser consumer. Auto range는 fitted plot bounds로 재계산한다.
 - Visual boundary는 `fitted-long-labels`에서 explicit final margin primitive와 public fitting 결과의

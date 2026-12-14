@@ -26,6 +26,11 @@ function gap(p, channel, side, axisId = channel) {
         : Math.min(...lb.map(b => b.left)) - tb.right;
 }
 function close(a, b) { assert.ok(Math.abs(a - b) < 1e-10, `${a} != ${b}`); }
+// Where its side of the axis shows no label ink, a title measured from its
+// labels is measured from what the axis still draws there: the end of its
+// ticks (6 long), or the axis line at the plot edge (200 and 800 here).
+const axisGap = (p, side, ticks) => side === "left" ? 200 - ticks - bounds(p, "yAxisTitle").right
+  : bounds(p, "yAxisTitle").left - 800 - ticks;
 
 for (const [channel, side] of [["x", "bottom"], ["x", "top"], ["y", "left"], ["y", "right"]]) {
   for (const reverse of [false, true]) {
@@ -74,7 +79,12 @@ test("canonical whole-axis side and numeric-mode transitions validate the final 
   const numeric = p.editYAxis({ labels: false, title: { offset: 60 } });
   assert.equal(numeric.guideConfigs.axis.y.title.offset, 60);
   assert.equal(numeric.graphicSpec.objects.yAxisLabels, undefined);
-  assert.throws(() => p.editYAxis({ labels: false, title: { color: "red" } }), /nonempty|same axis side/);
+  // The title stays when its labels go, with the request it was given.
+  const bare = p.editYAxis({ labels: false, title: { color: "red" } });
+  assert.equal(bare.graphicSpec.objects.yAxisLabels, undefined);
+  assert.deepEqual(bare.guideConfigs.axis.y.title.offset, relative(4));
+  close(axisGap(bare, "left", 6), 4);
+  close(gap(bare.editYAxis({ labels: {} }), "y", "left"), 4);
 });
 
 test("offset modes preserve omitted edits, defaults and earlier caller/program objects", () => {
@@ -124,13 +134,14 @@ test("arbitrary rotations, alignment and hard breaks use the same occupied block
   }
 });
 
-test("empty display labels are excluded, and removing the last label rejects atomically", () => {
+test("empty display labels are excluded, and a title whose labels are all empty or removed is measured from its ticks", () => {
   const p = base().createYAxis({ ticksAndLabels: { values: [0, 10], labels: {
     labelMap: [{ value: 10, label: "" }] } }, title: { offset: relative(5) } });
   close(gap(p, "y", "left"), 5);
   const before = serializeProgram(p);
-  assert.throws(() => p.editYAxisLabels({ labelMap: [{ value: 0, label: "" }, { value: 10, label: "" }] }), /nonempty/);
-  assert.throws(() => p.editYAxis({ labels: false }), /together/);
+  close(axisGap(p.editYAxisLabels({ labelMap: [{ value: 0, label: "" }, { value: 10, label: "" }] }), "left", 6), 5);
+  close(axisGap(p.editYAxis({ labels: false }), "left", 6), 5);
+  close(axisGap(p.editYAxis({ ticksAndLabels: false }), "left", 0), 5);
   assert.equal(serializeProgram(p), before);
   const removed = p.editYAxis({ labels: false, title: false });
   assert.equal(removed.graphicSpec.objects.yAxisTitle, undefined);
@@ -139,20 +150,22 @@ test("empty display labels are excluded, and removing the last label rejects ato
   assert.equal(p.removeYAxis().guideConfigs.axis?.y, undefined);
 });
 
-test("missing, other-side or other-owner labels never substitute for the owner", () => {
-  assert.throws(() => base().createYAxisTitle({ offset: relative(2) }), /same axis side/);
-  assert.throws(() => base().createYAxis({ ticksAndLabels: false, title: { offset: relative(2) } }), /same axis side/);
+test("missing, other-side or other-owner labels never substitute for the owner: the title is measured from its own side of the axis", () => {
+  close(axisGap(base().createYAxisTitle({ offset: relative(2) }), "left", 0), 2);
+  close(axisGap(base().createYAxis({ ticksAndLabels: false, title: { offset: relative(2) } }), "left", 0), 2);
   const p = base().createYAxisLabels({ position: "left" });
-  assert.throws(() => p.createYAxisTitle({ position: "right", offset: relative(2), overlap: "allow" }), /same axis side/);
+  close(axisGap(p.createYAxisTitle({ position: "right", offset: relative(2), overlap: "allow" }), "right", 0), 2);
 });
 
 test("closed relative shape, finite bounds and persistence reject malformed input without mutations", () => {
   const p = base().createYAxis(), before = serializeProgram(p);
   for (const offset of [{}, { from: "labels" }, { gap: 1 }, { from: "plot", gap: 1 },
     { from: "labels", gap: -1 }, { from: "labels", gap: NaN }, { from: "labels", gap: Infinity },
-    { from: "labels", gap: "1" }, { from: "labels", gap: 1, extra: 1 }, [], null, "auto"]) {
+    { from: "labels", gap: "1" }, { from: "labels", gap: 1, extra: 1 }, [], null, "labels"]) {
     assert.throws(() => p.editYAxisTitle({ offset }));
   }
+  // "auto" is the reset word: on a title no offset was stated for it changes nothing.
+  assert.deepEqual(p.editYAxisTitle({ offset: "auto" }).graphicSpec, p.graphicSpec);
   assert.throws(() => p.editYAxisTitle({ offset: relative(Number.MAX_VALUE), overlap: "allow" }), /Canvas|finite/);
   assert.equal(serializeProgram(p), before);
   const saved = JSON.parse(serializeProgram(p.editYAxisTitle({ offset: relative(4) })));

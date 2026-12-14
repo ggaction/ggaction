@@ -43,8 +43,8 @@ import { resolveConcreteGraphicBounds } from
   "../../../grammar/schemas/graphicBounds.js";
 import { validateAxisTextStyle } from "./labels.js";
 import { resolveRotation } from "../../../grammar/rotation.js";
-import { axisTitleBounds as titleBounds, resolveInferredAxisTitleOffset, resolveLabelRelativeAxisTitleOffset,
-  assertLabelRelativeTitleSide } from "../../../materialization/guides/axisTitleLayout.js";
+import { axisTitleBounds as titleBounds, resolveInferredAxisTitleOffset,
+  resolveLabelRelativeAxisTitleOffset } from "../../../materialization/guides/axisTitleLayout.js";
 
 function axisLabelBounds(program, channel, axisId = channel) {
   const id = axisGraphicIds(channel, axisId)[2], labels = program.graphicSpec.objects[id];
@@ -94,12 +94,15 @@ function inferredTitleOffset(program, channel, config, axisId = channel, authore
     unclamped: program.materializationConfigs.canvas?.plot !== undefined || program.materializationConfigs.canvas?.responsive !== undefined });
 }
 
-// A title measured from its labels is measured from what the axis still
-// draws when the labels are not drawn: the end of its ticks, or its line. The
-// request is kept, so labels that return are measured from again.
+// A title measured from its labels is measured from the label ink on its own
+// side of the axis. Where that side shows none (the labels are removed, all
+// empty, or drawn on the other side) it is measured from what the axis still
+// draws there: the end of its ticks, or its line. The request is kept, so
+// labels that return are measured from again.
 function axisRelativeTitleOffset(program, channel, config, axisId, frame, along) {
-  const ticks = program.graphicSpec.objects[axisGraphicIds(channel, axisId)[1]] === undefined ? 0
-    : program.guideConfigs.axis?.[axisId]?.ticks?.length ?? 0;
+  const tickConfig = program.guideConfigs.axis?.[axisId]?.ticks;
+  const ticks = program.graphicSpec.objects[axisGraphicIds(channel, axisId)[1]] === undefined ||
+    tickConfig?.position !== config.position ? 0 : tickConfig.length ?? 0;
   const { x, y } = resolveAxisTitleGeometry({ bounds: frame, channel, position: config.position, along, offset: 0 });
   const outward = ["bottom", "right"].includes(config.position) ? ticks : -ticks;
   const edge = channel === "x"
@@ -111,13 +114,11 @@ function axisRelativeTitleOffset(program, channel, config, axisId, frame, along)
 
 function labelRelativeTitleOffset(program, channel, config, axisId, frame, along) {
   const labels = program.graphicSpec.objects[axisGraphicIds(channel, axisId)[2]];
-  if (labels === undefined) return axisRelativeTitleOffset(program, channel, config, axisId, frame, along);
   const labelPosition = program.guideConfigs.axis?.[axisId]?.labels?.position;
-  // Keep the original side error before querying any label bounds.
-  assertLabelRelativeTitleSide(config.position, labelPosition);
-  const items = labels?.items ?? (labels ? [labels] : []);
+  const items = labels === undefined || labelPosition !== config.position ? [] : labels.items ?? [labels];
   const labelBounds = items.filter(item => axisLabelHasText(item.properties)).map(item =>
     resolveConcreteGraphicBounds(program.graphicSpec, item.id, program.materializationConfigs.textMetrics));
+  if (labelBounds.length === 0) return axisRelativeTitleOffset(program, channel, config, axisId, frame, along);
   return resolveLabelRelativeAxisTitleOffset({ channel, config, frame, along, labelPosition, labelBounds,
     text: displayedTitle(program, config, semanticTitle(program, axisId)), profile: program.materializationConfigs.textMetrics });
 }

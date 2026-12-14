@@ -51,7 +51,9 @@ wider than the plot; on the default layout the Canvas grows to hold a
 sample, font, symbol and block's own item direction. An in-plot group stays in
 the corner you chose and must fit entirely inside its plot inset: no content is
 hidden, shrunk, wrapped into an unrequested row or moved to another edge. On the
-default layout the Canvas grows by what the plot is missing. With
+default layout the Canvas grows by what the plot is missing; a facet whose
+shared legend is moved into its plots grows its cells the same way, whether
+the legend was placed before or after the chart was faceted. With
 `layout: "strict"` or exact `plot: { width, height }` dimensions the call is
 rejected (`In-plot legend group does not fit the plot inset.`) and
 `getErrorDetails(error).plotShortfall` gives the missing width and height.
@@ -105,7 +107,13 @@ The categorical default gap remains 8 pixels; standalone continuous and size
 families retain 30 pixels. Borders participate in the occupied gap. Axis
 edits, removal and Canvas/data/scale replay recalculate the same placement.
 An explicit `offset`, including `0` or `8`, remains measured from the plot;
-free anchors, plot corners and `legacy-bottom` keep their own rules.
+free anchors, plot corners and `legacy-bottom` keep their own rules. On the
+default layout an explicit offset is a minimum: one that would put the legend
+on the axis of its edge draws the legend just past that axis, where it stands
+with no offset stated. This holds for one block and for a group of blocks
+(color with size) alike; with `layout: "strict"` the overlap is rejected.
+`offset: "auto"` gives the offset back, so the legend is drawn as it was before
+any offset was stated.
 
 A single top/bottom edge legend keeps its actual outer bounds aligned to the
 plot after content, border, style or Canvas changes. Its `offset` includes the

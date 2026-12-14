@@ -764,8 +764,12 @@ export function compactActionCardByteLimit(name) {
     !["createLayerPlot", "createAdjacentPlot"].includes(name) ? 340 : 0;
   // A card also names the remove action that takes away what it makes
   // (`editableVia`: removeLegend, removeMark, …): at most 24 bytes more.
+  // Guide offsets take the reset word "auto": on axis labels that is two more
+  // literals and two inference rows (offset, alongOffset). createXAxisLabels
+  // measures 3624 bytes and createYAxisLabels 3620.
   return 180 + 24 + roleWords + ({editMarkSelection: 3430, editLegend: 4505, createLegend: 3873, createMarkLabels: 3890,
-    createAnnotation: 4090, editAnnotation: 3600, createRegressionPlot: 3515, createReferenceBand: 3630}[name] ?? 3360);
+    createAnnotation: 4090, editAnnotation: 3600, createRegressionPlot: 3515, createReferenceBand: 3630,
+    createXAxisLabels: 3425, createYAxisLabels: 3425}[name] ?? 3360);
 }
 
 export async function buildActionCards() {

@@ -262,16 +262,39 @@ reads, and how compositions and facets take the same calls.
 ## Shared behavior
 
 - `data` is optional when there is a current dataset or exactly one dataset.
-  Pass it explicitly when more than one dataset could apply.
+  With several datasets, a facade that names none reads the data stated last
+  when it has the fields the request names; when it does not and exactly one
+  dataset does, that one is read. When several others have them the call is
+  rejected (`code: "ambiguous-resource"`, the datasets in `candidates`): name
+  one with `data`. `inspectProgram` reports each call that read data without
+  naming it while the chart had more than one dataset
+  (`code: "resolved-target"`).
 - `id` is optional for the first chart of each family. A stable default role is
   used; a conflicting role requires an explicit ID.
 - A field may be a string or an encoding option object. Use the object form for
   field types, scales, aggregates, and other channel-specific options.
-- `guides` is optional. Omission or `{}` reuses compatible guides and creates
-  missing components for this facade's layer. Axes and grids must use the same
-  coordinate and scale IDs; legends must also match channels, domain order, and
-  symbol recipe. Existing titles and styles are retained. Conflicting explicit
-  guide styles require the owning editor or a disabled guide branch.
+- A second plot on the same frame shares it. A position that names no scale
+  reads the scale the frame already uses for that channel when that scale can
+  read the field (a category on a band or point scale, a measure on a
+  continuous one), whichever facade is called and in whichever order; a mark
+  that stands on bands turns a point scale into its bands. The guides that
+  agree are shared: the same scale keeps its axis and grid, and a channel on
+  the same field and scale keeps its legend. The guides that differ are added:
+  an x scale of its own gets its own axis on the opposite side, and a legend of
+  a kind the chart does not have yet gets its own block. When the block a
+  legend would take already shows something else, the plot is drawn without a
+  legend of its own. Existing titles and styles are retained.
+- `guides` is optional. Omission or `{}` asks for those defaults. A request
+  that states something an existing guide shows differently (another title, a
+  removed line, another symbol) is rejected with `reason: "guide-conflict"`
+  and the guide's editor in `use` (`editXAxis`, `editYAxis`, `editLegend`,
+  `editGrid`); `guides: false` adds the plot without stating it.
+- A plot whose positions the frame's axes cannot read (a category where the
+  frame measures, a second y scale) is rejected with
+  `reason: "incompatible-frame"` and `use: "createAdjacentPlot"`; the message
+  writes the `createAdjacentPlot({ plot: { action, options } })` call that draws
+  it in a frame of its own beside the chart. Guides never decide this: the
+  same pair is drawn or rejected with and without `guides: false`.
 - `guides: false` and nested `false` skip this call's requests; they do not delete
   existing guides. Automatic `createGuides()` also keeps existing collections and
   creates missing applicable collections. An explicit collection object retains

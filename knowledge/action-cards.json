@@ -18393,6 +18393,10 @@
       ],
       "inference": [
         {
+          "input": "offset",
+          "strategy": "documented-auto"
+        },
+        {
           "input": "scale",
           "strategy": "explicit-current-unique-or-error"
         },
@@ -18430,7 +18434,7 @@
         {
           "name": "offset",
           "required": false,
-          "type": "number | undefined"
+          "type": "number | \"auto\" | undefined"
         },
         {
           "name": "scale",
@@ -18533,6 +18537,10 @@
       ],
       "inference": [
         {
+          "input": "offset",
+          "strategy": "documented-auto"
+        },
+        {
           "input": "scale",
           "strategy": "explicit-current-unique-or-error"
         },
@@ -18570,7 +18578,7 @@
         {
           "name": "offset",
           "required": false,
-          "type": "number | undefined"
+          "type": "number | \"auto\" | undefined"
         },
         {
           "name": "scale",
@@ -19089,6 +19097,10 @@
           "strategy": "documented-auto"
         },
         {
+          "input": "alongOffset",
+          "strategy": "documented-auto"
+        },
+        {
           "input": "omitted optional options",
           "strategy": "documented-default"
         }
@@ -19159,7 +19171,7 @@
         {
           "name": "alongOffset",
           "required": false,
-          "type": "number | undefined"
+          "type": "number | \"auto\" | undefined"
         }
       ],
       "callPatterns": [
@@ -19247,6 +19259,10 @@
           "strategy": "documented-auto"
         },
         {
+          "input": "alongOffset",
+          "strategy": "documented-auto"
+        },
+        {
           "input": "omitted optional options",
           "strategy": "documented-default"
         }
@@ -19317,7 +19333,7 @@
         {
           "name": "alongOffset",
           "required": false,
-          "type": "number | undefined"
+          "type": "number | \"auto\" | undefined"
         }
       ],
       "callPatterns": [
@@ -19394,6 +19410,10 @@
           "strategy": "documented-auto"
         },
         {
+          "input": "alongOffset",
+          "strategy": "documented-auto"
+        },
+        {
           "input": "target",
           "strategy": "explicit-current-unique-or-error"
         }
@@ -19435,7 +19455,7 @@
         {
           "name": "alongOffset",
           "required": false,
-          "type": "number | undefined"
+          "type": "number | \"auto\" | undefined"
         },
         {
           "name": "target",
@@ -19537,6 +19557,10 @@
           "strategy": "documented-auto"
         },
         {
+          "input": "alongOffset",
+          "strategy": "documented-auto"
+        },
+        {
           "input": "target",
           "strategy": "explicit-current-unique-or-error"
         }
@@ -19578,7 +19602,7 @@
         {
           "name": "alongOffset",
           "required": false,
-          "type": "number | undefined"
+          "type": "number | \"auto\" | undefined"
         },
         {
           "name": "target",
@@ -19703,11 +19727,19 @@
           "strategy": "documented-auto"
         },
         {
+          "input": "offset",
+          "strategy": "documented-auto"
+        },
+        {
           "input": "colorMap",
           "strategy": "documented-auto"
         },
         {
           "input": "flushThreshold",
+          "strategy": "documented-auto"
+        },
+        {
+          "input": "alongOffset",
           "strategy": "documented-auto"
         },
         {
@@ -19761,7 +19793,7 @@
         {
           "name": "offset",
           "required": false,
-          "type": "number | undefined"
+          "type": "number | \"auto\" | undefined"
         },
         {
           "name": "format",
@@ -19816,7 +19848,7 @@
         {
           "name": "alongOffset",
           "required": false,
-          "type": "number | undefined"
+          "type": "number | \"auto\" | undefined"
         },
         {
           "name": "rotation",
@@ -19941,11 +19973,19 @@
           "strategy": "documented-auto"
         },
         {
+          "input": "offset",
+          "strategy": "documented-auto"
+        },
+        {
           "input": "colorMap",
           "strategy": "documented-auto"
         },
         {
           "input": "flushThreshold",
+          "strategy": "documented-auto"
+        },
+        {
+          "input": "alongOffset",
           "strategy": "documented-auto"
         },
         {
@@ -19999,7 +20039,7 @@
         {
           "name": "offset",
           "required": false,
-          "type": "number | undefined"
+          "type": "number | \"auto\" | undefined"
         },
         {
           "name": "format",
@@ -20054,7 +20094,7 @@
         {
           "name": "alongOffset",
           "required": false,
-          "type": "number | undefined"
+          "type": "number | \"auto\" | undefined"
         },
         {
           "name": "rotation",
@@ -20168,11 +20208,19 @@
           "strategy": "documented-auto"
         },
         {
+          "input": "offset",
+          "strategy": "documented-auto"
+        },
+        {
           "input": "colorMap",
           "strategy": "documented-auto"
         },
         {
           "input": "flushThreshold",
+          "strategy": "documented-auto"
+        },
+        {
+          "input": "alongOffset",
           "strategy": "documented-auto"
         },
         {
@@ -20197,7 +20245,7 @@
         {
           "name": "offset",
           "required": false,
-          "type": "number | undefined"
+          "type": "number | \"auto\" | undefined"
         },
         {
           "name": "format",
@@ -20252,7 +20300,7 @@
         {
           "name": "alongOffset",
           "required": false,
-          "type": "number | undefined"
+          "type": "number | \"auto\" | undefined"
         },
         {
           "name": "rotation",
@@ -20391,11 +20439,19 @@
           "strategy": "documented-auto"
         },
         {
+          "input": "offset",
+          "strategy": "documented-auto"
+        },
+        {
           "input": "colorMap",
           "strategy": "documented-auto"
         },
         {
           "input": "flushThreshold",
+          "strategy": "documented-auto"
+        },
+        {
+          "input": "alongOffset",
           "strategy": "documented-auto"
         },
         {
@@ -20420,7 +20476,7 @@
         {
           "name": "offset",
           "required": false,
-          "type": "number | undefined"
+          "type": "number | \"auto\" | undefined"
         },
         {
           "name": "format",
@@ -20475,7 +20531,7 @@
         {
           "name": "alongOffset",
           "required": false,
-          "type": "number | undefined"
+          "type": "number | \"auto\" | undefined"
         },
         {
           "name": "rotation",
@@ -21065,6 +21121,10 @@
           "strategy": "explicit-current-unique-or-error"
         },
         {
+          "input": "alongOffset",
+          "strategy": "documented-auto"
+        },
+        {
           "input": "scale",
           "strategy": "explicit-current-unique-or-error"
         },
@@ -21089,7 +21149,7 @@
         {
           "name": "alongOffset",
           "required": false,
-          "type": "number | undefined"
+          "type": "number | \"auto\" | undefined"
         },
         {
           "name": "align",
@@ -21238,6 +21298,10 @@
           "strategy": "explicit-current-unique-or-error"
         },
         {
+          "input": "alongOffset",
+          "strategy": "documented-auto"
+        },
+        {
           "input": "scale",
           "strategy": "explicit-current-unique-or-error"
         },
@@ -21262,7 +21326,7 @@
         {
           "name": "alongOffset",
           "required": false,
-          "type": "number | undefined"
+          "type": "number | \"auto\" | undefined"
         },
         {
           "name": "align",
@@ -21406,6 +21470,10 @@
         {
           "input": "target",
           "strategy": "explicit-current-unique-or-error"
+        },
+        {
+          "input": "alongOffset",
+          "strategy": "documented-auto"
         }
       ],
       "completionRequirements": {
@@ -21425,7 +21493,7 @@
         {
           "name": "alongOffset",
           "required": false,
-          "type": "number | undefined"
+          "type": "number | \"auto\" | undefined"
         },
         {
           "name": "align",
@@ -21491,7 +21559,7 @@
       "callPatterns": [
         "editXAxisTitle({ target?, alongOffset?, align?, overlap?, baseline?, text?, position?, at? })"
       ],
-      "snippet": "program.editXAxisTitle({ alongOffset: 1 })",
+      "snippet": "program.editXAxisTitle({ alongOffset: \"auto\" })",
       "errors": [],
       "route": "/reference/actions/guides/#editxaxistitle"
     },
@@ -21564,6 +21632,10 @@
         {
           "input": "target",
           "strategy": "explicit-current-unique-or-error"
+        },
+        {
+          "input": "alongOffset",
+          "strategy": "documented-auto"
         }
       ],
       "completionRequirements": {
@@ -21583,7 +21655,7 @@
         {
           "name": "alongOffset",
           "required": false,
-          "type": "number | undefined"
+          "type": "number | \"auto\" | undefined"
         },
         {
           "name": "align",
@@ -21649,7 +21721,7 @@
       "callPatterns": [
         "editYAxisTitle({ target?, alongOffset?, align?, overlap?, baseline?, text?, position?, at? })"
       ],
-      "snippet": "program.editYAxisTitle({ alongOffset: 1 })",
+      "snippet": "program.editYAxisTitle({ alongOffset: \"auto\" })",
       "errors": [],
       "route": "/reference/actions/guides/#edityaxistitle"
     },
@@ -21805,6 +21877,10 @@
         {
           "input": "target",
           "strategy": "explicit-current-unique-or-error"
+        },
+        {
+          "input": "offset",
+          "strategy": "documented-auto"
         }
       ],
       "completionRequirements": {
@@ -21834,7 +21910,7 @@
         {
           "name": "offset",
           "required": false,
-          "type": "number | undefined"
+          "type": "number | \"auto\" | undefined"
         },
         {
           "name": "position",
@@ -21928,6 +22004,10 @@
         {
           "input": "target",
           "strategy": "explicit-current-unique-or-error"
+        },
+        {
+          "input": "offset",
+          "strategy": "documented-auto"
         }
       ],
       "completionRequirements": {
@@ -21957,7 +22037,7 @@
         {
           "name": "offset",
           "required": false,
-          "type": "number | undefined"
+          "type": "number | \"auto\" | undefined"
         },
         {
           "name": "position",
@@ -23770,6 +23850,14 @@
           "strategy": "documented-auto"
         },
         {
+          "input": "alongOffset",
+          "strategy": "documented-auto"
+        },
+        {
+          "input": "offset",
+          "strategy": "documented-auto"
+        },
+        {
           "input": "rowPadding",
           "strategy": "documented-auto"
         },
@@ -23835,12 +23923,12 @@
         {
           "name": "alongOffset",
           "required": false,
-          "type": "number | undefined"
+          "type": "number | \"auto\" | undefined"
         },
         {
           "name": "offset",
           "required": false,
-          "type": "number | undefined"
+          "type": "number | \"auto\" | undefined"
         },
         {
           "name": "titlePosition",
@@ -24518,6 +24606,14 @@
       ],
       "inference": [
         {
+          "input": "offset",
+          "strategy": "documented-auto"
+        },
+        {
+          "input": "alongOffset",
+          "strategy": "documented-auto"
+        },
+        {
           "input": "target",
           "strategy": "explicit-current-unique-or-error"
         },
@@ -24555,12 +24651,12 @@
         {
           "name": "offset",
           "required": false,
-          "type": "number | undefined"
+          "type": "number | \"auto\" | undefined"
         },
         {
           "name": "alongOffset",
           "required": false,
-          "type": "number | undefined"
+          "type": "number | \"auto\" | undefined"
         },
         {
           "name": "gap",
@@ -24671,6 +24767,14 @@
       ],
       "inference": [
         {
+          "input": "offset",
+          "strategy": "documented-auto"
+        },
+        {
+          "input": "alongOffset",
+          "strategy": "documented-auto"
+        },
+        {
           "input": "target",
           "strategy": "explicit-current-unique-or-error"
         }
@@ -24706,12 +24810,12 @@
         {
           "name": "offset",
           "required": false,
-          "type": "number | undefined"
+          "type": "number | \"auto\" | undefined"
         },
         {
           "name": "alongOffset",
           "required": false,
-          "type": "number | undefined"
+          "type": "number | \"auto\" | undefined"
         },
         {
           "name": "gap",
@@ -31390,6 +31494,10 @@
       ],
       "inference": [
         {
+          "input": "offset",
+          "strategy": "documented-auto"
+        },
+        {
           "input": "scale",
           "strategy": "explicit-current-unique-or-error"
         },
@@ -31426,7 +31534,7 @@
         {
           "name": "offset",
           "required": false,
-          "type": "number | undefined"
+          "type": "number | \"auto\" | undefined"
         },
         {
           "name": "format",
@@ -31548,6 +31656,10 @@
       ],
       "inference": [
         {
+          "input": "offset",
+          "strategy": "documented-auto"
+        },
+        {
           "input": "labelMap",
           "strategy": "documented-auto"
         },
@@ -31583,7 +31695,7 @@
         {
           "name": "offset",
           "required": false,
-          "type": "number | undefined"
+          "type": "number | \"auto\" | undefined"
         },
         {
           "name": "format",
@@ -31693,6 +31805,10 @@
       ],
       "inference": [
         {
+          "input": "offset",
+          "strategy": "documented-auto"
+        },
+        {
           "input": "scale",
           "strategy": "explicit-current-unique-or-error"
         },
@@ -31725,7 +31841,7 @@
         {
           "name": "offset",
           "required": false,
-          "type": "number | undefined"
+          "type": "number | \"auto\" | undefined"
         },
         {
           "name": "format",
@@ -31847,6 +31963,10 @@
       ],
       "inference": [
         {
+          "input": "offset",
+          "strategy": "documented-auto"
+        },
+        {
           "input": "target",
           "strategy": "explicit-current-unique-or-error"
         }
@@ -31878,7 +31998,7 @@
         {
           "name": "offset",
           "required": false,
-          "type": "number | undefined"
+          "type": "number | \"auto\" | undefined"
         },
         {
           "name": "format",
@@ -34018,6 +34138,10 @@
       ],
       "inference": [
         {
+          "input": "offset",
+          "strategy": "documented-auto"
+        },
+        {
           "input": "labelMap",
           "strategy": "documented-auto"
         },
@@ -34058,7 +34182,7 @@
         {
           "name": "offset",
           "required": false,
-          "type": "number | undefined"
+          "type": "number | \"auto\" | undefined"
         },
         {
           "name": "anchor",

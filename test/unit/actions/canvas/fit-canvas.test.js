@@ -147,7 +147,7 @@ test("exact plot fitting reclaims automatic space after persistence without chan
   assert.ok(authored.materializationConfigs.canvas.margin.bottom >= 200);
 });
 
-test("exact plot fitting reports unsatisfied dimensions and restricts centering to exact plot mode", () => {
+test("exact plot fitting reports unsatisfied dimensions, and a fixed Canvas centres by equal opposite margins", () => {
   const source = chart().createCanvas({plot:{width:80,height:90},margin:20});
   const before = serializeProgram(source);
   // The plot the author gave is not held to a minimum they did not name.
@@ -159,7 +159,13 @@ test("exact plot fitting reports unsatisfied dimensions and restricts centering 
   assert.equal(reported.materializationConfigs.fitting.result.issues.length,2);
   assert.deepEqual(reported.materializationConfigs.canvas.plot,{width:80,height:90});
   assert.equal(serializeProgram(source),before);
-  assert.throws(()=>authoredChart().fitCanvas({align:"center"}),/requires exact inner plot sizing/);
+  // A Canvas of a fixed size centres its plot too: opposite margins are equal.
+  const centredChart = authoredChart().fitCanvas({align:"center"}), centred = centredChart.materializationConfigs;
+  assert.equal(centred.fitting.result.status,"fit");
+  assert.equal(centred.canvas.margin.left,centred.canvas.margin.right);
+  assert.equal(centred.canvas.margin.top,centred.canvas.margin.bottom);
+  const sheet = Object.values(centredChart.graphicSpec.objects).find(object=>object.type==="canvas"&&object.properties?.width===800);
+  assert.equal(sheet.properties.height,600);
 });
 
 

@@ -327,9 +327,20 @@ export const fitCanvas = /* @__PURE__ */ action(
       return this;
     }
     if (this.materializationConfigs.canvas.plot !== undefined) return fitExactPlot(this, policy);
-    if (policy.align !== "preserve") throw new Error('fitCanvas align:center requires exact inner plot sizing.');
     const sourceMargin = this.materializationConfigs.canvas.margin;
     const fitted = fitMargins(this, policy);
+    // Centred, the plot stands in the middle of the Canvas: opposite margins
+    // are equal, each the larger of the two the guides need.
+    if (policy.align === "center") {
+      const across = Math.max(fitted.margin.left, fitted.margin.right), down = Math.max(fitted.margin.top, fitted.margin.bottom);
+      const centred = { top: down, right: across, bottom: down, left: across };
+      if (!sameMargin(centred, fitted.margin)) {
+        const held = probe(this, centred);
+        fitted.iterations += 1;
+        if (held.ok) fitted.margin = centred;
+        else fitted.unfitted.push({ side: "center", message: held.message, ...(held.reason === undefined ? {} : { reason: held.reason }) });
+      }
+    }
     let next = sameMargin(sourceMargin, fitted.margin)
       ? this
       : this.editCanvas({ margin: fitted.margin });

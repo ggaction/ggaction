@@ -170,7 +170,8 @@ the library knows it, the action to `use` instead and its `candidates`. A
 passing call that names no `target` adds a `target` check naming each mark it
 changed (`code: "resolved-target"`, the mark in `resource`): `reason:
 "current-mark"` when that is the mark made last, `"only-candidate"` when it is
-the one mark the action applies to. Without `execute: true` only the static
+the one mark the action applies to; on a chart with several plots
+`candidates` lists them. Without `execute: true` only the static
 checks run, so a call that would be rejected can still read `supported`.
 
 Literal comparison values in `filterMarks`, `selectMarks`, and `editMarkSelection`
@@ -220,6 +221,15 @@ reported as a valid partial result.
 `axis-title-kept` (code `authored-state-kept`) when an axis title you wrote
 stayed through a plot edit that changed the variable the axis shows. Its `use`
 names `editXAxisTitle` or `editYAxisTitle`.
+
+It also reports each choice a call made for you (`code: "resolved-target"`,
+severity `info`). A call that named no `target` while the chart had more than
+one plot reports the mark it changed (`reason: "current-mark"` or
+`"only-candidate"`, the mark in `resource`, the plots in `candidates`). A plot
+made without `data` while the chart had more than one dataset reports the
+dataset it read (`reason: "current-data"` or `"only-candidate"`, the dataset
+in `resource`, the datasets in `candidates`). A chart with one plot and one
+dataset reports none.
 
 Targets use `{ kind, id, childPath? }`, where `kind` is `data`, `mark`, `scale`,
 `coordinate`, `guide`, or a `StoredResourceKind` such as `image` or `parameter`.

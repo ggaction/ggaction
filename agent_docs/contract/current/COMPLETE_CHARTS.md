@@ -150,7 +150,16 @@ Owner를 지우고 수정된 옵션으로 다시 만드는 편집기(`editPlot`,
   (scatter에 `aggregate`) 다른 plot으로 옮기지 않고 거부하며, 거부 details의 `candidates`가 그 요청을 받는 mark를
   낸다(`registerRequestRefusal`, `src/actions/marks/shared.js`). `describeAction(..., { execute: true })`는 target 없이
   성공한 call이 바꾼 plot을 `target` check(`code: "resolved-target"`, `reason: "current-mark" | "only-candidate"`)로
-  낸다.
+  낸다. Chart에 plot이 둘 이상이면 finding의 `candidates`가 그 plot들을 낸다.
+- `inspectProgram().findings`는 이미 한 call도 보고한다(`untargetedFindings`): target 없이 한 편집이 그때 plot이 둘
+  이상인 chart에서 무엇을 골랐는지(`reason: "current-mark" | "only-candidate"`, `resource: mark`, `candidates`), `data`를
+  말하지 않은 plot 생성이 그때 dataset이 둘 이상인 chart에서 무엇을 읽었는지(`reason: "current-data" | "only-candidate"`,
+  `resource: data`, `candidates`)를 info finding(`code: "resolved-target"`)으로 낸다. Plot과 dataset이 하나뿐이면 내지 않는다.
+- Untargeted data(`chooseUntargetedData`, `src/actions/charts/dataChoice.js`): dataset role이 있는 생성 action이 `data`를
+  말하지 않고 저자 dataset이 둘 이상이면, 마지막에 말한 data가 요청의 field를 가지면 그것을 읽는다(기존 규칙). 가지지
+  않고 정확히 하나의 다른 dataset만 가지면 그 dataset을 읽는다. 여럿이 가지면 `ambiguous-resource`
+  (`optionPath: "data"`, `candidates`, `use`)로 거부한다. 마지막에 말한 data가 definition-only면(행을 모름) 그대로 읽어
+  기존 materialization 거부를 낸다. Plot이 자기 mark를 위해 만든 dataset은 후보가 아니다.
 - `orientation: "vertical" | "horizontal"`은 방향이 둘인 모든 종류에서 같은 뜻이다(값이 뻗는 축). 생성 action이 이
   단어를 받는 종류에는 그대로 전달하고, 자기 단어가 있는 종류는 그 단어로(area `valueChannel`, density
   `densityChannel`, rug는 position과 `edge`), position을 `x`/`y`로 받는 종류(interval 포함)는 두 option을 맞바꾼다. Histogram은
@@ -440,6 +449,45 @@ Full과 Basic program이 같은 reader를 쓴다. `createLayerPlot`·`createAdja
   붙인다(interval처럼 type으로 축을 고르는 종류). 전환 가능한 20종의 `category`·`value`·`summary`·`aggregate`와
   position 종류의 방향은 plot kind 표(`plotKinds.js`)가 계속 읽는다.
 - Evidence: `test/unit/actions/charts/role-vocabulary.test.js`, `test/unit/actions/charts/measure-vocabulary.test.js`.
+
+## Sharing a frame
+
+- 같은 frame에 두 번째 plot을 더하면 frame을 공유한다. Scale을 말하지 않은 position은 그 frame이 그 channel에 이미 쓰는
+  scale을 읽는다(`framePositionScaleId`, `src/actions/encodings/position/frameScale.js`). 조건은 그 scale이 field를 읽을 수
+  있는 것이다: discrete ↔ band/point, temporal ↔ time/utc/band/point, quantitative ↔ continuous. 읽을 수 없으면 이전과
+  같이 자기 id를 쓴다. 이 규칙은 facade가 무엇이든(자기 scale id를 만들던 dot/lollipop/dumbbell/beeswarm/raincloud/
+  interval/ECDF/density 계열 포함), 호출 순서가 무엇이든 같다. Band 위에 서는 mark는 point scale을 band로 바꾼다.
+- Guide는 맞는 것을 공유하고 다른 것을 더한다(`planAxis`, `planFacadeLegend`, `planGrid`). 같은 scale은 axis와 grid를
+  공유한다. 같은 frame의 다른 x scale은 반대편에 자기 axis를 얻는다(자리가 title을 담지 못하면 title 없이). 같은 field와
+  scale의 channel은 legend를 공유하고, chart에 아직 없는 kind의 legend는 자기 block을 얻는다. 그 block이 이미 다른 것을
+  보이면 plot은 자기 legend 없이 그려진다(같은 mark의 채널은 그 mark의 legend에 합쳐진다: `followEncodingLegend`).
+- 요청이 기존 guide와 다르게 **말한** 것(다른 title, 지운 line, 다른 symbol)은 `incompatible-resource` /
+  `reason: "guide-conflict"`로 거부하며 `use`가 그 guide의 editor다(`editXAxis`, `editYAxis`, `editLegend`, `editGrid`).
+- Frame의 axis가 읽을 수 없는 position(frame이 measure인 곳의 category, 두 번째 y scale)은 `incompatible-resource` /
+  `reason: "incompatible-frame"`, `use: "createAdjacentPlot"`으로 거부한다(`src/actions/charts/frameRefusal.js`). 메시지가
+  그 plot을 옆의 자기 frame에 그리는 `createAdjacentPlot({ plot: { action, options } })` 호출을 쓴다. 이 거부는 그 호출이
+  실제로 그려질 때만 말한다(position right/bottom × share 기본/`{ x: false, y: false }`, 읽은 data 포함 시도). Guide는
+  이 판단에 관여하지 않는다: 같은 쌍은 `guides: false`가 있든 없든 같이 그려지거나 같이 거부된다.
+- 남은 한계: `series` block은 하나뿐이라 두 번째 mark의 shape/strokeDash legend는 생기지 않는다(cross-mark combined legend
+  미구현). Histogram 뒤의 horizontal bar는 `createAdjacentPlot`이 source의 bin을 상속해 그려지지 않으므로 기존
+  `shared-scale` 거부가 남는다. x가 맞지 않는 쌍은 호출 순서에 따라 한쪽만 그려질 수 있다(자기 x scale을 만드는 facade).
+
+### Formal values — Sharing a frame
+
+- Implemented: scale을 말하지 않은 position의 scale id = `said ?? frame scale(읽을 수 있을 때) ?? own`.
+  Refusal details: `{ code: "incompatible-resource", reason: "guide-conflict", use: "editXAxis" | "editYAxis" | "editLegend" | "editGrid" }`,
+  `{ code: "incompatible-resource", reason: "incompatible-frame", use: "createAdjacentPlot" }`,
+  `{ code: "ambiguous-resource", optionPath: "data", candidates: DatasetId[], use: <action> }`.
+- Proposed (NOT IMPLEMENTED): cross-mark combined legend; 생략된 legend에 대한 info finding.
+
+### Value coverage — Sharing a frame
+
+- ✅ Covered: 11 plot kind의 순서 있는 쌍 전부(121쌍) × guides 유무: 그려지면 한 y scale, 첫 plot의 guide 유지, 모든 x
+  scale에 axis; 거부되면 typed `incompatible-frame`과 실제로 그려지는 `createAdjacentPlot`. 생성-with-guides /
+  생성 후 encode / encode 후 생성의 같은 legend, point → band 승격의 순서 무관, 명시적 guide 차이의 editor `use`,
+  untargeted data 선택과 거부.
+- Evidence: `test/unit/actions/charts/layered-plot-pairs.test.js`, `test/unit/actions/charts/facade-guide-reuse.test.js`,
+  `test/unit/actions/canvas/layout-status.test.js`.
 
 ## Complete-case policy for statistical facades
 

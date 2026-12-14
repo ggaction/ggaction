@@ -261,7 +261,9 @@ keeps the plot dimensions unchanged and reclaims unused automatic guide margins.
 With the default `align: "preserve"`, authored margins remain per-edge minimums.
 Use `align: "center"` in this mode to redistribute that outer-space budget around
 the visible chart and guides. Required ink clearance is preserved, while the
-spare space is divided equally between opposite edges:
+spare space is divided equally between opposite edges. On a Canvas of a fixed
+size `align: "center"` centres the plot: opposite margins are made equal, each
+the larger of the two its guides need:
 
 <!-- snippet-context:start -->
 
@@ -277,9 +279,14 @@ const fitted = program.fitCanvas({
 });
 ```
 
-The action searches top, right, bottom, then left on a deterministic 0.25-pixel
-grid. Every probe uses the same rematerialization and collision checks as
-`editCanvas`. It preserves semantic state, scale domains, explicit scale ranges,
+The action first asks every edge at its floor (`padding`), which is the least a
+fit can give; measured layout usually holds its guides there and the fit is
+settled in one probe. Otherwise it searches top, right, bottom, then left on a
+deterministic 0.25-pixel grid, starting each edge at its floor and jumping by
+the overflow a refused probe reports. Every probe uses the same
+rematerialization and collision checks as `editCanvas`. A probe answers only
+whether those margins hold the guides: an error of another kind is thrown, not
+read as a margin that does not fit. It preserves semantic state, scale domains, explicit scale ranges,
 Canvas width, and Canvas height. Automatic ranges follow the fitted plot bounds.
 
 | Option | Type | Default |
@@ -289,7 +296,7 @@ Canvas width, and Canvas height. Automatic ranges follow the fitted plot bounds.
 | `minPlotHeight` | positive finite number | `120`, or half the Canvas height when that is smaller |
 | `iterationLimit` | integer from 1 through 64 | `32` |
 | `overflow` | `"error"` or `"report"` | `"error"` |
-| `align` | `"preserve"` or `"center"` (exact-inner only) | `"preserve"` |
+| `align` | `"preserve"` or `"center"` | `"preserve"` |
 
 The default minimum is the one the rest of the layout holds the Canvas to, so
 `fitCanvas()` works on a small Canvas too; with an exact inner plot the default
@@ -298,7 +305,10 @@ never exceeds the plot you gave. A minimum you pass is kept exactly.
 The default policy rejects an unsatisfied fit without changing the source
 program. `overflow: "report"` applies the last valid margins and stores the
 normalized policy, status, issues, fitted plot size, probe count, and layout
-signature under `materializationConfigs.fitting`. Calling `fitCanvas` again with
+signature under `materializationConfigs.fitting`. The status is `"fit"`,
+`"overflow"`, or `"unfitted"`: an edge whose present margin does not hold the
+guides exactly is left as it is and listed in `result.unfitted` with the
+layout's message and `reason`, instead of being reported as fitted. Calling `fitCanvas` again with
 the same layout and policy converges exactly. It runs only when explicitly
 called; later edits are fitted by another explicit call.
 

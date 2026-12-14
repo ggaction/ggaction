@@ -218,7 +218,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | --- | --- | --- |
 | `underlay` | Optional | `boolean \| undefined` |
 | `id` | Optional | `string \| undefined` |
-| `offset` | Optional | `number \| undefined` |
+| `offset` | Optional | `number \| "auto" \| undefined` |
 | `scale` | Optional | `string \| undefined` |
 | `coordinate` | Optional | `string \| undefined` |
 | `position` | Optional | `XAxisPosition \| undefined` |
@@ -254,7 +254,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | --- | --- | --- |
 | `underlay` | Optional | `boolean \| undefined` |
 | `id` | Optional | `string \| undefined` |
-| `offset` | Optional | `number \| undefined` |
+| `offset` | Optional | `number \| "auto" \| undefined` |
 | `scale` | Optional | `string \| undefined` |
 | `coordinate` | Optional | `string \| undefined` |
 | `position` | Optional | `YAxisPosition \| undefined` |
@@ -421,7 +421,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `length` | Optional | `number \| undefined` |
 | `strokeDash` | Optional | `readonly number[] \| undefined` |
 | `strokeDashMap` | Optional | `"auto" \| CartesianGuideDashMap \| undefined` |
-| `alongOffset` | Optional | `number \| undefined` |
+| `alongOffset` | Optional | `number \| "auto" \| undefined` |
 
 </details>
 
@@ -459,7 +459,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `length` | Optional | `number \| undefined` |
 | `strokeDash` | Optional | `readonly number[] \| undefined` |
 | `strokeDashMap` | Optional | `"auto" \| CartesianGuideDashMap \| undefined` |
-| `alongOffset` | Optional | `number \| undefined` |
+| `alongOffset` | Optional | `number \| "auto" \| undefined` |
 
 </details>
 
@@ -491,7 +491,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `length` | Optional | `number \| undefined` |
 | `strokeDash` | Optional | `readonly number[] \| undefined` |
 | `strokeDashMap` | Optional | `"auto" \| CartesianGuideDashMap \| undefined` |
-| `alongOffset` | Optional | `number \| undefined` |
+| `alongOffset` | Optional | `number \| "auto" \| undefined` |
 | `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 | `position` | Optional | `XAxisPosition \| undefined` |
 | `count` | Optional | `number \| undefined` |
@@ -528,7 +528,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `length` | Optional | `number \| undefined` |
 | `strokeDash` | Optional | `readonly number[] \| undefined` |
 | `strokeDashMap` | Optional | `"auto" \| CartesianGuideDashMap \| undefined` |
-| `alongOffset` | Optional | `number \| undefined` |
+| `alongOffset` | Optional | `number \| "auto" \| undefined` |
 | `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 | `position` | Optional | `YAxisPosition \| undefined` |
 | `count` | Optional | `number \| undefined` |
@@ -567,7 +567,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `rounding` | Optional | `AxisTickRounding \| undefined` |
 | `values` | Optional | `readonly AxisValue[] \| undefined` |
 | `labelMap` | Optional | `"auto" \| DisplayLabelMap \| undefined` |
-| `offset` | Optional | `number \| undefined` |
+| `offset` | Optional | `number \| "auto" \| undefined` |
 | `format` | Optional | `AxisFormat \| undefined` |
 | `color` | Optional | `string \| undefined` |
 | `fontSize` | Optional | `number \| undefined` |
@@ -578,7 +578,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `colorMap` | Optional | `"auto" \| CartesianAxisLabelColorMap \| undefined` |
 | `flush` | Optional | `boolean \| undefined` |
 | `flushThreshold` | Optional | `number \| "auto" \| undefined` |
-| `alongOffset` | Optional | `number \| undefined` |
+| `alongOffset` | Optional | `number \| "auto" \| undefined` |
 | `rotation` | Optional | `RotationInput \| undefined` |
 | `maxWidth` | Optional | `number \| false \| undefined` |
 | `wrap` | Optional | `"character" \| "word" \| undefined` |
@@ -617,7 +617,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `rounding` | Optional | `AxisTickRounding \| undefined` |
 | `values` | Optional | `readonly AxisValue[] \| undefined` |
 | `labelMap` | Optional | `"auto" \| DisplayLabelMap \| undefined` |
-| `offset` | Optional | `number \| undefined` |
+| `offset` | Optional | `number \| "auto" \| undefined` |
 | `format` | Optional | `AxisFormat \| undefined` |
 | `color` | Optional | `string \| undefined` |
 | `fontSize` | Optional | `number \| undefined` |
@@ -628,7 +628,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `colorMap` | Optional | `"auto" \| CartesianAxisLabelColorMap \| undefined` |
 | `flush` | Optional | `boolean \| undefined` |
 | `flushThreshold` | Optional | `number \| "auto" \| undefined` |
-| `alongOffset` | Optional | `number \| undefined` |
+| `alongOffset` | Optional | `number \| "auto" \| undefined` |
 | `rotation` | Optional | `RotationInput \| undefined` |
 | `maxWidth` | Optional | `number \| false \| undefined` |
 | `wrap` | Optional | `"character" \| "word" \| undefined` |
@@ -661,7 +661,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `labelMap` | Optional | `"auto" \| DisplayLabelMap \| undefined` |
-| `offset` | Optional | `number \| undefined` |
+| `offset` | Optional | `number \| "auto" \| undefined` |
 | `format` | Optional | `AxisFormat \| undefined` |
 | `color` | Optional | `string \| undefined` |
 | `fontSize` | Optional | `number \| undefined` |
@@ -672,7 +672,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `colorMap` | Optional | `"auto" \| CartesianAxisLabelColorMap \| undefined` |
 | `flush` | Optional | `boolean \| undefined` |
 | `flushThreshold` | Optional | `number \| "auto" \| undefined` |
-| `alongOffset` | Optional | `number \| undefined` |
+| `alongOffset` | Optional | `number \| "auto" \| undefined` |
 | `rotation` | Optional | `RotationInput \| undefined` |
 | `maxWidth` | Optional | `number \| false \| undefined` |
 | `wrap` | Optional | `"character" \| "word" \| undefined` |
@@ -710,7 +710,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `labelMap` | Optional | `"auto" \| DisplayLabelMap \| undefined` |
-| `offset` | Optional | `number \| undefined` |
+| `offset` | Optional | `number \| "auto" \| undefined` |
 | `format` | Optional | `AxisFormat \| undefined` |
 | `color` | Optional | `string \| undefined` |
 | `fontSize` | Optional | `number \| undefined` |
@@ -721,7 +721,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `colorMap` | Optional | `"auto" \| CartesianAxisLabelColorMap \| undefined` |
 | `flush` | Optional | `boolean \| undefined` |
 | `flushThreshold` | Optional | `number \| "auto" \| undefined` |
-| `alongOffset` | Optional | `number \| undefined` |
+| `alongOffset` | Optional | `number \| "auto" \| undefined` |
 | `rotation` | Optional | `RotationInput \| undefined` |
 | `maxWidth` | Optional | `number \| false \| undefined` |
 | `wrap` | Optional | `"character" \| "word" \| undefined` |
@@ -893,7 +893,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `alongOffset` | Optional | `number \| undefined` |
+| `alongOffset` | Optional | `number \| "auto" \| undefined` |
 | `align` | Optional | `"center" \| "left" \| "right" \| undefined` |
 | `overlap` | Optional | `"allow" \| "error" \| undefined` |
 | `baseline` | Optional | `"alphabetic" \| "bottom" \| "hanging" \| "ideographic" \| "middle" \| "top" \| undefined` |
@@ -934,7 +934,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `alongOffset` | Optional | `number \| undefined` |
+| `alongOffset` | Optional | `number \| "auto" \| undefined` |
 | `align` | Optional | `"center" \| "left" \| "right" \| undefined` |
 | `overlap` | Optional | `"allow" \| "error" \| undefined` |
 | `baseline` | Optional | `"alphabetic" \| "bottom" \| "hanging" \| "ideographic" \| "middle" \| "top" \| undefined` |
@@ -975,7 +975,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `alongOffset` | Optional | `number \| undefined` |
+| `alongOffset` | Optional | `number \| "auto" \| undefined` |
 | `align` | Optional | `"center" \| "left" \| "right" \| undefined` |
 | `overlap` | Optional | `"allow" \| "error" \| undefined` |
 | `baseline` | Optional | `"alphabetic" \| "bottom" \| "hanging" \| "ideographic" \| "middle" \| "top" \| undefined` |
@@ -1015,7 +1015,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `alongOffset` | Optional | `number \| undefined` |
+| `alongOffset` | Optional | `number \| "auto" \| undefined` |
 | `align` | Optional | `"center" \| "left" \| "right" \| undefined` |
 | `overlap` | Optional | `"allow" \| "error" \| undefined` |
 | `baseline` | Optional | `"alphabetic" \| "bottom" \| "hanging" \| "ideographic" \| "middle" \| "top" \| undefined` |
@@ -1104,7 +1104,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `visible` | Optional | `boolean \| undefined` |
 | `underlay` | Optional | `boolean \| undefined` |
 | `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `offset` | Optional | `number \| undefined` |
+| `offset` | Optional | `number \| "auto" \| undefined` |
 | `position` | Optional | `XAxisPosition \| undefined` |
 | `line` | Optional | `false \| VisibleGuide<AxisLineStyleOptions> \| undefined` |
 | `ticks` | Optional | `false \| VisibleGuide<Omit<AxisTickOptions<XAxisPosition>, "position" \| "scale" \| "target">> \| undefined` |
@@ -1140,7 +1140,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `visible` | Optional | `boolean \| undefined` |
 | `underlay` | Optional | `boolean \| undefined` |
 | `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `offset` | Optional | `number \| undefined` |
+| `offset` | Optional | `number \| "auto" \| undefined` |
 | `position` | Optional | `YAxisPosition \| undefined` |
 | `line` | Optional | `false \| VisibleGuide<AxisLineStyleOptions> \| undefined` |
 | `ticks` | Optional | `false \| VisibleGuide<Omit<AxisTickOptions<YAxisPosition>, "position" \| "scale" \| "target">> \| undefined` |
@@ -1804,8 +1804,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `align` | Optional | `"center" \| "left" \| "right" \| undefined` |
 | `direction` | Optional | `"auto" \| "horizontal" \| "vertical" \| undefined` |
 | `columns` | Optional | `number \| undefined` |
-| `alongOffset` | Optional | `number \| undefined` |
-| `offset` | Optional | `number \| undefined` |
+| `alongOffset` | Optional | `number \| "auto" \| undefined` |
+| `offset` | Optional | `number \| "auto" \| undefined` |
 | `titlePosition` | Optional | `"bottom" \| "left" \| "top" \| undefined` |
 | `itemGap` | Optional | `number \| undefined` |
 | `rowPadding` | Optional | `number \| "auto" \| undefined` |
@@ -2049,8 +2049,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `subtitle` | Optional | `string \| undefined` |
 | `position` | Optional | `"bottom" \| "left" \| "right" \| "top" \| undefined` |
 | `align` | Optional | `"center" \| "left" \| "right" \| undefined` |
-| `offset` | Optional | `number \| undefined` |
-| `alongOffset` | Optional | `number \| undefined` |
+| `offset` | Optional | `number \| "auto" \| undefined` |
+| `alongOffset` | Optional | `number \| "auto" \| undefined` |
 | `gap` | Optional | `number \| undefined` |
 | `maxWidth` | Optional | `number \| undefined` |
 | `wrap` | Optional | `"character" \| "word" \| undefined` |
@@ -2107,8 +2107,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `subtitle` | Optional | `string \| false \| undefined` |
 | `position` | Optional | `"bottom" \| "left" \| "right" \| "top" \| undefined` |
 | `align` | Optional | `"center" \| "left" \| "right" \| undefined` |
-| `offset` | Optional | `number \| undefined` |
-| `alongOffset` | Optional | `number \| undefined` |
+| `offset` | Optional | `number \| "auto" \| undefined` |
+| `alongOffset` | Optional | `number \| "auto" \| undefined` |
 | `gap` | Optional | `number \| undefined` |
 | `maxWidth` | Optional | `number \| undefined` |
 | `wrap` | Optional | `"character" \| "word" \| undefined` |
@@ -2698,7 +2698,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `align` | Optional | `"center" \| "left" \| "right" \| undefined` |
-| `offset` | Optional | `number \| undefined` |
+| `offset` | Optional | `number \| "auto" \| undefined` |
 | `format` | Optional | `AxisFormat \| undefined` |
 | `color` | Optional | `string \| undefined` |
 | `fontSize` | Optional | `number \| undefined` |
@@ -2744,7 +2744,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `count` | Optional | `number \| undefined` |
 | `values` | Optional | `readonly AxisValue[] \| undefined` |
 | `align` | Optional | `"center" \| "left" \| "right" \| undefined` |
-| `offset` | Optional | `number \| undefined` |
+| `offset` | Optional | `number \| "auto" \| undefined` |
 | `format` | Optional | `AxisFormat \| undefined` |
 | `color` | Optional | `string \| undefined` |
 | `fontSize` | Optional | `number \| undefined` |
@@ -2784,7 +2784,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `align` | Optional | `"center" \| "left" \| "right" \| undefined` |
-| `offset` | Optional | `number \| undefined` |
+| `offset` | Optional | `number \| "auto" \| undefined` |
 | `format` | Optional | `AxisFormat \| undefined` |
 | `color` | Optional | `string \| undefined` |
 | `fontSize` | Optional | `number \| undefined` |
@@ -2830,7 +2830,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `count` | Optional | `number \| undefined` |
 | `values` | Optional | `readonly AxisValue[] \| undefined` |
 | `align` | Optional | `"center" \| "left" \| "right" \| undefined` |
-| `offset` | Optional | `number \| undefined` |
+| `offset` | Optional | `number \| "auto" \| undefined` |
 | `format` | Optional | `AxisFormat \| undefined` |
 | `color` | Optional | `string \| undefined` |
 | `fontSize` | Optional | `number \| undefined` |
@@ -3286,7 +3286,10 @@ checks use their full bounds. Returning to single-line text removes the old line
 
 Cartesian title `rotation` accepts a finite legacy number in radians or
 `{ value, unit: "degrees" | "radians" }`. Both forms normalize to concrete
-radians. Polar component `angle` remains degree-valued placement.
+radians. A bare number is radians in every rotation
+option and may not exceed one full turn: a larger one is rejected
+(`reason: "rotation-unit"`) with the degrees form to write. `"deg"` and `"rad"`
+are short spellings of the units. Polar component `angle` remains degree-valued placement.
 
 Cartesian title `overlap` is `"error"` by default. Explicit `"allow"` permits only
 that title to intersect labels of its own axis. Label-label overlap and Canvas
