@@ -717,6 +717,9 @@ config normalization과 rematerialization을 공유한다. Evidence:
 
 - 범례 block이 사라지면(`removeLegend`, `removeEncoding`, `editPlot({color:false})`) 남은 block은 그 block이 처음부터 없었던 것처럼 배치한다. Series+size, color+shape, gradient+size의 모든 edge에서 같고, gradient plot의 density legend도 hue 범례 제거 후 plot 옆(`right+50`)으로 돌아온다. Density legend가 있으면 side lane을 다시 계산한다. Evidence: `test/unit/actions/guides/legend-removal-relayout.test.js`.
 
+- Plot record가 있는 mark의 whole-target `removeLegend()`는 그 plot의 결정으로 `plots.<owner>.options.guides.legend = false`에 기록한다(request invariant `keepLegendDecision`). 이후 field encoding, `editPlot`, `switchMark`(polar↔Cartesian 포함)는 범례를 다시 만들지 않는다. 같은 mark의 범례가 다시 생기면(`createLegend`, `createGuides`) 기록을 거둔다. `channels` 일부 제거와 encoding과 함께 사라진 범례(`removeEncoding`)는 결정이 아니며, 다음 field가 범례를 가져온다. Rebuild는 plot이 여전히 encode하는 범례만 "작성자가 제거한 것"으로 본다.
+- Field encoding이 가져오는 새 block은 mark의 범례가 공유하는 edge(및 alignment)나 group `at`에 합류한다. 그 자리에 들어가지 않으면 기본 자리(right)에 놓는다. Evidence: `test/unit/actions/guides/legend-decision-lifecycle.test.js`.
+
 ### Formal values — `removeLegend`
 
 - Implemented: `removeLegend(options?: { target?: UserId; channels?: readonly LegendChannel[]; suppress?: boolean })`.

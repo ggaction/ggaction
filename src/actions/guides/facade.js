@@ -123,8 +123,33 @@ export function fulfillFacadeGuides(program, guides, target, explicitGuides = gu
 // the legend of a field: a hue appended to it takes the default legend.
 const OWN_LEGEND_ACTIONS = Object.freeze(new Set(["createGradientPlot"]));
 
+// The new block joins the mark's legends where the author placed them: at a
+// group's `at`, or on the edge (and alignment) every block of the mark shares.
+function sharedLegendPlacement(program, target) {
+  const at = program.guideConfigs.legendGroups?.[target]?.placement?.at;
+  if (at !== undefined) return { at };
+  const blocks = Object.values(program.guideConfigs.legend ?? {}).filter(config => config?.target === target);
+  const position = [...new Set(blocks.map(config => config.position ?? "right"))];
+  if (position.length !== 1 || position[0] === "right") return {};
+  const align = [...new Set(blocks.map(config => config.align ?? "center"))];
+  return { position: position[0], ...(align.length === 1 && align[0] !== "center" ? { align: align[0] } : {}) };
+}
+
 export function followEncodingLegend(program, target, channel, legend = {}, creator) {
-  const options = OWN_LEGEND_ACTIONS.has(creator) || !isPlainObject(legend) ? {} : legend;
+  const said = OWN_LEGEND_ACTIONS.has(creator) || !isPlainObject(legend) ? {} : legend;
+  const placed = ["position", "at", "align", "offset", "alongOffset"].some(key => said[key] !== undefined);
+  const placement = placed ? {} : sharedLegendPlacement(program, target);
+  // Where the mark's legends stand, and where a legend of its own would
+  // stand when that place cannot hold the new block.
+  const attempts = Object.keys(placement).length === 0 ? [said] : [{ ...placement, ...said }, said];
+  for (const options of attempts) {
+    const followed = followWith(program, target, channel, options);
+    if (followed !== program) return followed;
+  }
+  return program;
+}
+
+function followWith(program, target, channel, options) {
   try {
     return fulfillFacadeGuides(program, { axes: false, grid: false, legend: { ...options, channels: [channel] } }, target);
   } catch {
@@ -132,10 +157,14 @@ export function followEncodingLegend(program, target, channel, legend = {}, crea
     const shown = Object.entries(program.guideConfigs.legend ?? {})
       .filter(([kind, config]) => CATEGORICAL_LEGEND_KINDS.includes(kind) && config?.target === target)
       .flatMap(([kind, config]) => legendBlockChannels(kind, config));
-    if (shown.length === 0 || shown.includes(channel)) return program;
+    const { position, at, align } = options;
+    // Said again where the author placed the mark's legends, the new block
+    // may stand on its own there.
+    if (shown.includes(channel) || shown.length === 0 && position === undefined && at === undefined) return program;
     const channels = [...new Set([...shown, channel])].filter(name => layer?.encoding?.[name]?.scale !== undefined);
     try {
-      return program.createLegend({ target, channels });
+      return program.createLegend({ ...(at === undefined ? {} : { at }), ...(position === undefined ? {} : { position }),
+        ...(align === undefined ? {} : { align }), target, channels });
     } catch {
       // No legend of this mark fits here (another plot's holds the slot): the
       // encoding stands without one.

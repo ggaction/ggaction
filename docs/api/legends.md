@@ -77,6 +77,14 @@ change on a target with several categorical blocks names its block: it is refuse
 the blocks that remain are laid out as if it had never been there: a size block where it would stand
 alone, a gradient plot's density legend back beside the plot rather than beyond the removed hue legend.
 
+A whole-plot `removeLegend()` is remembered as the plot's decision: a later
+field encoding, `editPlot` or `switchMark` (between polar and Cartesian kinds
+too) draws no legend until `createLegend` makes one again. Removing some
+blocks with `channels`, or a block that goes with its encoding, decides
+nothing about the plot's other legends. A legend that a new field encoding
+brings joins the mark's legends on the edge they share, or in a group placed
+with `at`, and stands beside the plot as usual when that place cannot hold it.
+
 ## Combining existing blocks
 
 `createLegend({ combine })` on a mark whose legend already explains some of the combined channels

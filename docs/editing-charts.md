@@ -417,7 +417,11 @@ program.createBarPlot({ x: "region", y: { field: "sales", aggregate: "sum" } })
 - **The legend follows.** The first field encoding a legend can explain brings
   that legend, and so does a later one while the plot's legends are shown. A
   plot created with `guides: false` or `legend: false` keeps none, and a legend
-  you removed is not made again.
+  you removed is not made again: not by a later encoding, nor by `editPlot` or
+  `switchMark`, until you create one with `createLegend`. A legend that went
+  with its encoding (`removeEncoding`) was not removed by you, so the next field
+  brings one. The legend a new encoding brings joins the plot's legends where
+  you placed them (an edge, or a group's `at`) when it fits there.
 - **Summarized plots are split.** A dot, lollipop, box, density, ECDF or violin
   plot draws one mark for many rows, so its marks do not carry the other
   columns. Coloring one by another column of its data redraws the plot with
