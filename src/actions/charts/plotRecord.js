@@ -1,4 +1,4 @@
-import { registerActionResultPolicy } from "../../core/action.js";
+import { registerActionResultPolicy, registerRequestInvariant } from "../../core/action.js";
 import { canonicalJSON } from "../../core/contentDigest.js";
 import { isPlainObject } from "../../core/immutable.js";
 import { POSITION_ENCODING_CHANNELS } from "../../core/vocabulary.js";
@@ -6,7 +6,7 @@ import { findDataset } from "../../selectors/datasets.js";
 import { findLayer } from "../../selectors/layers.js";
 import { findGraphicParent } from "../../grammar/schemas/graphicTree.js";
 import { ownership } from "../../selectors/markOwners.js";
-import { takesPositionOptions } from "./plotKinds.js";
+import { PLOT_KINDS, isDiscrete, plotKindOfAction, splitOptions, takesPositionOptions } from "./plotKinds.js";
 
 // Every complete-plot action leaves the request it was created with on the
 // owner it created. That one record is what lets any plot be revised or
@@ -231,7 +231,45 @@ export function registerPlotPartRevision(operation, read) {
   });
 }
 
+// What colours a plot is one answer, the mark's: whichever request changed it
+// (encodeColor, removeEncoding, a rebuild), the record states the same series,
+// so a later revision or switch starts from the colour the chart shows. A
+// colour that is no series (a constant, the category) is authored on the mark.
+// Marks of the plot's own summary are split by the fields they carry.
+const fieldOf = value => typeof value === "string" ? value : value?.field;
+export function keepColorDecision(result) {
+  let next = result;
+  for (const [owner, record] of Object.entries(result.materializationConfigs.plots ?? {})) {
+    const kind = plotKindOfAction(record.action);
+    const layer = findLayer(result, owner);
+    const split = kind === undefined ? undefined : splitOptions(kind, "");
+    if (split === undefined || record.reencoded === true || layer === undefined) continue;
+    const live = fieldOf(layer.encoding?.color);
+    const stated = fieldOf(record.options.color);
+    // Marks drawn from the plot's own summary still split by its series whatever else colours them.
+    const source = plotSource(result, owner, record);
+    let carried = false;
+    for (let id = layer.data; id !== source && typeof id === "string" && !carried; id = findDataset(result, id)?.source) {
+      carried = findDataset(result, id)?.values?.some(row => Object.hasOwn(row ?? {}, stated)) === true;
+    }
+    if (live === stated || live !== undefined && stated !== undefined && carried) continue;
+    const along = record.roles?.along?.field ?? PLOT_KINDS[kind].read(record.options,
+      { hasField: () => true, fieldType: () => "nominal", orientationOf: () => undefined })?.along?.field;
+    // A series is a field that tells the marks apart, by colour or else by group.
+    const series = ["color", "group"].map(channel => layer.encoding?.[channel])
+      .find(encoding => typeof encoding?.field === "string" && encoding.field !== along && isDiscrete(encoding))?.field;
+    if (series === stated) continue;
+    const options = mergeOptions(record.options, Object.fromEntries(Object.keys(split).map(key => [key, undefined])));
+    const roles = record.roles === undefined ? undefined : { ...record.roles, series: series && { field: series } };
+    if (series === undefined) delete roles?.series;
+    next = withPlotRecord(next, owner, { ...record, options: series === undefined ? options : { ...options, ...splitOptions(kind, series) },
+      ...(roles === undefined ? {} : { roles }) });
+  }
+  return next;
+}
+
 export function registerPlotRecords(ProgramClass) {
+  registerRequestInvariant(keepColorDecision);
   const names = Object.getOwnPropertyNames(ProgramClass.prototype);
   for (const name of names) {
     if (!isPlotCreator(name)) continue;

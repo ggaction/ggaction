@@ -183,7 +183,17 @@ Owner를 지우고 수정된 옵션으로 다시 만드는 편집기(`editPlot`,
   다른 통계를 두 자리에 말하면(`value.aggregate`와 `summary`) `invalid-option`, `reason: "statistic-stated-twice"`다.
   `value: { field, aggregate }`로 만든 dot·lollipop·pie는 record의 통계를 종류의 summary option으로 읽으므로 같은 규칙으로
   고친다.
-- `color: false`(series option 철회)는 생성 뒤 `encodeColor`/`encodeGroup`으로 붙인 series field도 내린다.
+- `color: false`(series option 철회)는 생성 뒤 `encodeColor`/`encodeGroup`으로 붙인 series field도 내린다. plot의 category field로
+  칠한 colour도 field colour이므로 함께 내린다.
+- Plot을 무엇이 칠하는지(field, 상수, 없음)는 하나의 답이다: 어떤 요청이 colour를 바꾸든(`encodeColor`,
+  `removeEncoding`, rebuild) 요청 뒤 record의 series option과 `roles.series`가 mark의 series(color field, 없으면
+  group field; category가 아닌 discrete field)를 따른다(request invariant `keepColorDecision`,
+  `src/actions/charts/plotRecord.js`). Plot 자신의 summary로 그린 mark는 그 data가 가진 series field로 여전히 나뉘므로,
+  다른 field로 칠해도 record의 series는 남는다. Category field나 상수 colour는 series가 아니라 mark에 저자가 말한
+  것으로 남는다. 그래서 `editPlot({ color })`, `switchMark`는 차트가 보이는 colour에서 시작한다.
+- `editPlot`이 이름 붙인 `color`/`groupBy`(그리고 `false`로 내린 series)는 그 요청의 결정이다: rebuild 뒤 그
+  channel(`color`, `group`)과 상수 colour 속성은 그 뒤에 저자가 붙인 것보다 요청을 따른다. `switchMark({ color: false })`도
+  상수 colour까지 내려놓는다.
 - Series 단어(`color`, `groupBy`, `split`)의 `false`는 모든 종류에서 "series 없음" 한 가지 뜻이다: 생성 action,
   `editPlot`, `switchMark` 모두 받고, series가 없는 종류에서도 거부하지 않는다(`createLinePlot({ groupBy: false })`,
   `createBarPlot({ color: false })`는 series 없는 plot). 그 단어를 series가 아닌 자기 뜻으로 받는 종류는 그 뜻을 유지한다:
@@ -276,6 +286,9 @@ Owner를 지우고 수정된 옵션으로 다시 만드는 편집기(`editPlot`,
   category legend 등)는 남는다. Author가 지운 legend는 계속 지워진 채다
   (`test/unit/actions/guides/legend-for-every-mark.test.js`).
   `editPlot({ color: false })`는 그 종류의 series option을 모두 지운다.
+  저자가 말한 상수 colour는 mark type이 바뀌어도 그 type의 colour 속성으로 넘어가고(line의 `stroke` ↔ 다른 mark의
+  `fill`), 새 종류가 스스로 만드는 colour encoding(pie의 category colour)보다 앞서 `encodeColor({ value })`로 다시 말해진다.
+  Rebuild가 되살린 legend를 지울 때는 같은 field의 legend만 같은 legend로 보고 그 block의 channel만 지운다.
 - Plot의 scale에 상수로 그린 독립 layer(literal reference line/band)와 통계 reference는 그 scale의 후속 scale을
   따라간다: 방향이 바뀌면 channel이 바뀌고(`y: 100` → `x: 100`), 종류가 scale id를 다르게 붙이면 같은 role의 새
   scale로 묶인다. 그 값을 놓을 x/y 축이 없는 종류(pie 등)로는 `reason: "reference-not-kept"`, `use: "removeMark"`,

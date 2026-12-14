@@ -47,52 +47,6 @@ const REPLAY_EVERY = 3;
 // of that sequence; everything else is still checked. The last test fails
 // when a repro passes, so an entry is removed together with its fix.
 const KNOWN_FAILURES = Object.freeze([
-  {
-    finding: "FLOW-14", description: "a legend is not drawn for editPlot({ color }) after the colour was removed",
-    match: { property: "legend-missing", key: "editPlot.color" },
-    repro: { base: "sales-grouped-bar", steps: [["removeEncoding.color", { channel: "color" }], ["editPlot.color", { color: "year" }]] }
-  },
-  {
-    finding: "EDIT-07", description: "switchMark to a line drops a constant colour",
-    match: { property: "color-value", key: "switchMark", kind: "line" },
-    repro: { base: "sales-bar", steps: [["encodeColor.value", { value: "#be123c" }], ["switchMark", { to: "line" }]] }
-  },
-  {
-    finding: "API-23", description: "removeEncoding({ channel: \"color\" }) after a constant colour is refused (missing-resource)",
-    match: { invariant: "refused", property: "missing-resource", key: "removeEncoding.color" },
-    repro: { base: "sales-line", steps: [["encodeColor.value", { value: "#be123c" }], ["removeEncoding.color", { channel: "color" }]] }
-  },
-  {
-    finding: "API-02", description: "editPlot({ color }) naming the create-time field after encodeColor changed it does nothing",
-    match: { property: "mark-count", key: "editPlot.color" },
-    repro: {
-      base: "sales-grouped-bar",
-      steps: [["encodeColor.field", { field: "year" }], ["editPlot.color", { color: "segment" }]]
-    }
-  },
-  {
-    finding: "API-02", description: "editPlot({ color }) after the colour was removed and the mark switched twice gives one colour",
-    match: { property: "color-field", key: "editPlot.color" },
-    repro: {
-      base: "sales-grouped-bar",
-      steps: [["removeEncoding.color", { channel: "color" }], ["switchMark", { to: "violin" }],
-        ["switchMark", { to: "bar", aggregate: "sum" }], ["editPlot.color", { color: "segment" }]]
-    }
-  },
-  {
-    finding: "EDIT-14", description: "editPlot({ color: false }) on a box plot coloured by its category keeps the colours",
-    match: { property: "color-default", key: "editPlot.colorOff" },
-    repro: {
-      base: "cars-box",
-      steps: [["editPlot.category", { category: "cylinders" }], ["encodeColor.field", { field: "cylinders" }],
-        ["editPlot.colorOff", { color: false }]]
-    }
-  },
-  {
-    finding: "FLOW-09", description: "switchMark to a summary plot is refused for a colour field it could keep (encoding-not-kept)",
-    match: { invariant: "refused", property: "encoding-not-kept", key: "switchMark" },
-    repro: { base: "sales-grouped-bar", steps: [["encodeColor.field", { field: "year" }], ["switchMark", { to: "dot" }]] }
-  }
 ]);
 
 const sequenceOf = ({ base, steps }) => ({

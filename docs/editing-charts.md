@@ -193,6 +193,12 @@ a series bound after the plot was made with `encodeColor({ field })`. `false`
 in any series word (`color`, `groupBy`, `split`) means no series on every kind,
 when the plot is created as well as edited; a regression's own
 `groupBy: false` still draws one fit across its coloured points.
+`color: false` also puts down a colour by the plot's own category or a
+constant colour. Whatever colours a plot, however it was said (`encodeColor`,
+`removeEncoding`, an earlier `editPlot`), is what the next `editPlot` or
+`switchMark` starts from: a constant colour moves to the new mark's own colour
+(a line's stroke, a bar's fill) and stays over the colour a pie gives its
+sectors, and a legend you moved keeps its place when it is drawn again.
 
 A role a kind does not have at all, such as `value` on a dumbbell plot (which
 measures `start` and `end`), is refused the same way and names the kind that

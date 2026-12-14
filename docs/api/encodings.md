@@ -338,6 +338,8 @@ The closed channel list is `x`, `y`, `x2`, `y2`, `xOffset`, `yOffset`,
 secondary endpoint and offset. Grouped-bar color removal clears its generated
 offset, and matching legends, axes, or grids are removed only when they no
 longer have a valid consumer.
+Removing `color` from a mark coloured by a constant (`encodeColor({ value })`)
+draws it in its default colour again.
 
 The action rebuilds complete marks from an empty concrete baseline. An
 incomplete mark remains empty and can be completed later by the ordinary

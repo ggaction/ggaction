@@ -1,5 +1,6 @@
 import { applyPlotAnchor } from "../encodings/position/apply.js";
 import { drawsGridUnasked } from "./gridDefaults.js";
+import { placesOnly } from "../guides/facade.js";
 import { assertFacadePositionFrame } from "./frame.js";
 import { action } from "../../core/action.js";
 import { STROKE_STYLE_PROPERTIES } from "../../grammar/strokeStyle.js";
@@ -208,6 +209,8 @@ function normalizeStripGuides(value, actualChannels, hasLegend, operation) {
     }
     grid = anchorGrid === undefined ? { ...grid } : { ...grid, [anchorGrid]: false };
   }
+  // Where a legend stands asks for none when nothing is there to explain.
+  if (!hasLegend && placesOnly(guides.legend)) return { axes, grid, legend: false };
   if (!hasLegend && guides.legend !== undefined && guides.legend !== false) {
     throw new Error(`${operation} legend requires color, size, or shape.`);
   }
