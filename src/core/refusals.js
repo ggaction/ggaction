@@ -56,7 +56,7 @@ export const DECLARED_DETAILS = Object.freeze([
   "code", "operation", "action", "reason", "use", "target", "optionPath", "resourceId", "ownerId", "expected",
   "dependencies", "candidates", "limit", "actual", "role", "channel", "field", "plotShortfall", "requiredCanvas",
   "canvasOverflow", "requiresExplicitCanvas", "requiredPlot", "canvas", "minPlotSize", "measuredLayout", "layout",
-  "diagnostics"
+  "diagnostics", "statistic"
 ]);
 
 const PATH = /^[A-Za-z_$][\w$]*(?:\.[\w$]+|\[\d+\])*$/;

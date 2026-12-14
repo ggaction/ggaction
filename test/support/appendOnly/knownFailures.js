@@ -29,34 +29,9 @@ export const KNOWN_FAILURES = Object.freeze([
     repro: { base: "gapminder-treemap", steps: [["editCanvas.size", { width: 360, height: 260 }]] }
   },
   {
-    finding: "facet-refusal-untyped",
-    description: "facet refuses a graph or calendar plot with an untyped action-failed error",
-    match: { invariant: "untyped-error", key: "facet", kind: ["graph", "calendar"] },
-    repro: { base: "cars-graph", steps: [["facet", { field: "cylinders" }]] }
-  },
-  {
-    finding: "layer-refusal-untyped",
-    description: "createLayerPlot refuses a layer it cannot draw with the plot (polar under Cartesian, another measured field, no category axis) with an untyped action-failed error",
-    match: { invariant: "untyped-error", key: "createLayerPlot" },
-    repro: { base: "gapminder-pie", steps: [["createLayerPlot", { id: "second", source: "main", plot: { action: "createLinePlot" } }]] }
-  },
-  {
-    finding: "adjacent-plot-crash",
-    description: "createAdjacentPlot beside a pyramid or table plot throws a TypeError (reading 'group') as action-failed",
-    match: { invariant: "untyped-error", key: "createAdjacentPlot", kind: ["pyramid", "table"] },
-    repro: { base: "funnel-pyramid", steps: [["createAdjacentPlot", { id: "side", source: "main", position: "right",
-      plot: { action: "createBarPlot", options: { x: "channel", y: { field: "value", aggregate: "mean" } } } }]] }
-  },
-  {
-    finding: "composite-filter-refusal-untyped",
-    description: "filterMarks on a gradient plot refuses with an untyped action-failed error (its message names filterData, but no `use`)",
-    match: { invariant: "untyped-error", key: "family.filterMarks", kind: "gradient" },
-    repro: { base: "cars-gradient", steps: [["family.filterMarks", { field: "cylinders", op: "oneOf", values: ["8 cyl", "6 cyl"] }]] }
-  },
-  {
     finding: "strict-composition-margins-untyped",
-    description: "editCanvas({ layout: \"strict\" }) on a small composed Canvas fails with the untyped \"Canvas horizontal margins must be smaller than width\"",
-    match: { invariant: "untyped-error", key: "editCanvas.layout" },
+    description: "editCanvas({ layout: \"strict\" }) on a small composed Canvas is refused (\"Canvas horizontal margins must be smaller than width\") where the figure could be drawn",
+    match: { invariant: "refused", property: "bad-value", key: "editCanvas.layout" },
     repro: { base: "gapminder-pie", canvas: "tall", steps: [
       ["createAdjacentPlot", { id: "side", source: "main", position: "right", plot: { action: "createBarPlot", options: { x: "year", y: { field: "fertility", aggregate: "mean" } } } }],
       ["editCanvas.size", { width: 360, height: 260 }],
@@ -67,8 +42,8 @@ export const KNOWN_FAILURES = Object.freeze([
   },
   {
     finding: "layered-switch-scale-untyped",
-    description: "switchMark of a plot drawn with a second mark fails with the untyped \"Scale \\\"y\\\" already exists with a different definition\"",
-    match: { invariant: "untyped-error", key: "switchMark", after: "createLayerPlot" },
+    description: "switchMark of a plot drawn with a second mark is refused (\"Scale \\\"y\\\" already exists with a different definition\") where the plot could be redrawn",
+    match: { invariant: "refused", property: "unsupported-request", key: "switchMark", after: "createLayerPlot" },
     repro: { base: "sales-bar", canvas: "wide", steps: [
       ["createLayerPlot", { id: "second", source: "main", plot: { action: "createDotPlot" } }],
       ["switchMark", { target: "main", to: "violin", orientation: "vertical" }]
@@ -77,7 +52,7 @@ export const KNOWN_FAILURES = Object.freeze([
   {
     finding: "layered-filter-domain",
     description: "filterMarks on an ordered plot drawn with a second mark is refused: a category the filter removes is \"outside the discrete domain\"",
-    match: { invariant: "refused", property: "invalid-value", key: "filterMarks", after: "createLayerPlot" },
+    match: { invariant: "refused", property: "bad-value", key: "filterMarks", after: "createLayerPlot" },
     repro: { base: "unicode-bar", canvas: "tall", steps: [
       ["orderCategories", { direction: "descending" }],
       ["createLayerPlot", { id: "second", source: "main", plot: { action: "createDotPlot" } }],
@@ -86,8 +61,8 @@ export const KNOWN_FAILURES = Object.freeze([
   },
   {
     finding: "composed-resize-alignment-untyped",
-    description: "resizing a faceted plot with an adjacent plot fails with the untyped \"Plot alignment requires equal cross-axis plot sizes after normalization\"",
-    match: { invariant: "untyped-error", key: "editCanvas.size", after: "createAdjacentPlot" },
+    description: "resizing a faceted plot with an adjacent plot is refused (\"Plot alignment requires equal cross-axis plot sizes after normalization\") where the figure could be resized",
+    match: { invariant: "refused", property: "unsupported-request", key: "editCanvas.size", after: "createAdjacentPlot" },
     repro: { base: "cars-gradient", canvas: "small", steps: [
       ["facet", { field: "cylinders" }],
       ["editCanvas.size", { width: 900, height: 360 }],
@@ -118,8 +93,8 @@ export const KNOWN_FAILURES = Object.freeze([
   },
   {
     finding: "mark-labels-no-target",
-    description: "createMarkLabels has no `target`: on a chart with a second mark it cannot name the plot (typed invalid-option)",
-    match: { invariant: "refused", property: "invalid-option", key: ["createMarkLabels", "removeMarkLabels"] },
+    description: "createMarkLabels has no `target`: on a chart with a second mark it cannot name the plot (unknown-option)",
+    match: { invariant: "refused", property: "unknown-option", key: ["createMarkLabels", "removeMarkLabels"] },
     repro: { base: "cars-scatter", steps: [
       ["createLayerPlot", { id: "second", source: "main", plot: { action: "createLinePlot" } }],
       ["createMarkLabels", { target: "main" }]

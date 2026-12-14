@@ -150,14 +150,13 @@ test("loading refuses a trace action this version does not have", () => {
   });
 });
 
-test("a Basic program restores as a Basic program", () => {
+test("a Basic program's snapshot loads as a full program with the same state", () => {
   const basic = basicChart().createCanvas().createData({ id: "d", values: rows }).createScatterPlot({ id: "s", x: "u", y: "v" });
   const text = serializeProgram(basic);
-  assert.equal(JSON.parse(text).entry, "basic");
+  assert.equal(JSON.parse(text).entry, undefined);
   const restored = deserializeProgram(text);
-  assert.ok(restored instanceof BasicChartProgram);
+  assert.equal(typeof restored.editYScale, "function");
   assert.equal(serializeProgram(restored), text);
-  assert.equal(JSON.parse(serializeProgram(base())).entry, undefined);
 });
 
 test("getDatasetSchema without a dataset id is a typed refusal", () => {

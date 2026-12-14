@@ -192,6 +192,7 @@ test("a mark that needs a number in every row names the summary statistic that l
   const raw = refusalOf(() => chart().createCanvas({ width: 320, height: 240 })
     .createData({ id: "source", values: [{ group: "A", value: 1 }, { group: "B", value: null }] })
     .createScatterPlot({ data: "source", x: { field: "group", fieldType: "nominal" }, y: "value" }));
-  assert.equal(raw.reason, undefined);
+  assert.equal(raw.reason, "bad-value");
+  assert.equal(raw.statistic, undefined);
   assert.equal(raw.message, 'Field "value" must contain a finite number at row 1.');
 });
