@@ -34,6 +34,7 @@ import { resolveCartesianAxisFrameBounds } from "../../../materialization/coordi
 import { isTransformedScaleType } from "../../../grammar/scales/index.js";
 import { validateTickRounding } from "../../../grammar/ticks.js";
 import { resolveRotation } from "../../../grammar/rotation.js";
+import { replaceGraphicItems } from "../../primitives/editGraphics.js";
 
 import { AXIS_LABEL_FONT_WEIGHT, AXIS_LABEL_FONT_SIZES, DEFAULT_COLORS, DEFAULT_FONT_FAMILY } from
   "../../../theme/defaults.js";
@@ -321,11 +322,17 @@ function makeEdit(channel) {
       textBaseline: resolved.textBaseline
     };
     const rotation = resolved.responsiveResult?.rotation ?? config.rotation;
-    if (rotation !== 0 || program.graphicSpec.objects[id].items.some(
-      item => Object.hasOwn(item.properties, "rotation")
-    )) properties.rotation = rotation;
+    if (rotation !== 0) properties.rotation = rotation;
     for (const [property, value] of Object.entries(properties)) {
       next = next.editGraphics({ target: id, property, value });
+    }
+    // Labels that turned and are upright again carry no rotation, as labels
+    // that never turned do: a Canvas narrowed and widened back draws them as
+    // they were.
+    const labels = next.graphicSpec.objects[id];
+    if (rotation === 0 && labels.items.some(item => Object.hasOwn(item.properties, "rotation"))) {
+      next = replaceGraphicItems(next, id, labels.type, labels.items.map(({ identity, properties: { rotation: _turned, ...upright } }) =>
+        ({ type: labels.type, properties: upright, ...(identity === undefined ? {} : { identity }) })));
     }
     next = materializeTextFont(next, id);
     const titleConfig = next.guideConfigs.axis?.[axisId]?.title;

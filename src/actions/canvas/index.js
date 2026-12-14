@@ -11,7 +11,7 @@ import { holdComposedSizes } from "../composition/canvas.js";
 // same program; this one is registered when the runtime installs its actions,
 // after that module has loaded, so it runs last and a composition's whole size
 // stands over anything a child settled.
-const holdSizes = result => holdComposedSizes(result, editCanvas);
+const holdSizes = (result, { source }) => holdComposedSizes(result, editCanvas, source);
 
 export function registerCanvasActions(ProgramClass) {
   registerRequestInvariant(holdSizes);

@@ -22,7 +22,8 @@ function assertSide(program, side) {
     const b = resolveTextBounds(p);
     assert.equal(p.text, rows[i].group);
     assert.equal(p.textAlign, side === "right" ? "left" : "right");
-    assert.equal(p.y, cell.y + plot.y + plot.height / 2);
+    // The header centres on the plot; positions are sums of fractional sizes.
+    assert.ok(Math.abs(p.y - (cell.y + plot.y + plot.height / 2)) < 1e-9, `${p.y}`);
     assert.ok(side === "right" ? b.left >= boxes[i].right : b.right <= boxes[i].left);
     assert.ok(b.left >= 0 && b.right <= layout.width);
     assert.ok(!boxes.some(box => textBoundsIntersect(b, box)));
