@@ -292,22 +292,13 @@ function deriveCartesianLineSeries(rows, layer, options = {}) {
     });
   }
 
-  const series = [...seriesGroups.values()].flatMap(item => {
-    const values = item.values.sort(compareX);
-
-    if (values.length < (options.allowSingleton === true ? 1 : 2)) {
-      return [];
-    }
-
-    return [seriesWithSources(item.key, values, options.lineage, options.vertexLineage)];
-  });
-
+  // A series of one point keeps its identity and draws no segment, however
+  // the series were split (the line materializes it as a single M).
+  const series = [...seriesGroups.values()].map(item =>
+    seriesWithSources(item.key, item.values.sort(compareX), options.lineage, options.vertexLineage));
   if (series.length === 0) {
-    throw new Error(
-      `Line series on mark "${layer.id}" requires at least two aggregate points.`
-    );
+    throw new Error(`Line series on mark "${layer.id}" requires at least two aggregate points.`);
   }
-
   return freezeCartesianSeries(series, categoryOrder);
 }
 
@@ -389,14 +380,10 @@ export function derivePolarLineSeries(rows, layer, { thetaDomain, lineage = fals
       (left, right) => left.order - right.order ||
         left.sourceIndex - right.sourceIndex
     );
-    return values.length < 2 ? [] : [{ key: item.key, values, ...(lineage ? { sourceIndices: values.map(value => value.sourceIndex) } : {}),
+    return [{ key: item.key, values, ...(lineage ? { sourceIndices: values.map(value => value.sourceIndex) } : {}),
       ...(vertexLineage ? { vertexSourceIndices: values.map(value => [value.sourceIndex]) } : {}) }];
   });
-  if (series.length === 0) {
-    throw new Error(
-      `Polar line series on mark "${layer.id}" requires at least two points.`
-    );
-  }
+  if (series.length === 0) throw new Error(`Polar line series on mark "${layer.id}" requires points.`);
   return cloneAndFreeze({
     thetaFieldType: theta.fieldType,
     thetaValues: series.flatMap(item => item.values.map(value => value.theta)),

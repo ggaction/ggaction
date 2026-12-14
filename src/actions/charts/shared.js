@@ -4,6 +4,7 @@ import { isPlainObject } from "../../core/immutable.js";
 import { validateNonEmptyString, validateOptionObject } from "../../core/validation.js";
 import { findDataset, requireMaterializedDataset } from "../../selectors/datasets.js";
 import { isNominalValue } from "../../grammar/scales/fields.js";
+import { SCALAR_AGGREGATE_OPERATIONS } from "../../grammar/aggregate.js";
 import { hasLayer } from "../../selectors/layers.js";
 import { defaultIdHolder } from "../../selectors/markOwners.js";
 import { fulfillFacadeGuides } from "../guides/facade.js";
@@ -263,11 +264,18 @@ export function summarizeMeasure(program, { id, data, measure, groupBy, operatio
       "Summarize the rows before creating the plot, or use the Full program."
     ), { code: "incompatible-resource", reason: "no-such-role", optionPath: "aggregate" });
   }
+  // The statistics every summary draws; `count` counts the rows of a value.
+  // A plot revised through editPlot names the statistic again there.
+  if (typeof aggregate === "string" && !SCALAR_AGGREGATE_OPERATIONS.includes(aggregate)) {
+    throw annotateError(new Error(`${operation} cannot draw "${aggregate}" as its statistic: name one of candidates.`),
+      { code: "invalid-value", reason: "statistic-unsupported", optionPath: "value.aggregate",
+        candidates: SCALAR_AGGREGATE_OPERATIONS, use: program.actionStack.length > 1 ? "editPlot" : operation });
+  }
   const summaryId = `${id}SummaryData`;
   const keys = [...new Set(groupBy.filter(field => typeof field === "string" && field.length > 0 && field !== rest.field))];
   return {
     program: program.createSummaryData({ id: summaryId, source: data, ...(keys.length === 0 ? {} : { groupBy: keys }),
-      aggregates: [{ op: aggregate, field: rest.field, as: rest.field }] }),
+      aggregates: [{ op: aggregate, ...(aggregate === "count" ? {} : { field: rest.field }), as: rest.field }] }),
     data: summaryId,
     // A summary of rows is a quantity; a channel that types its field says so.
     measure: typed && rest.fieldType === undefined ? { ...rest, fieldType: "quantitative" }

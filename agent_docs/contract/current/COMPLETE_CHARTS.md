@@ -64,6 +64,14 @@ Owner를 지우고 수정된 옵션으로 다시 만드는 편집기(`editPlot`,
 - 이월 대상: 범주 순서(`orderCategories`), mark의 상수 모양, position이 아닌 모든 channel의 field·조건부
   encoding과 그 scale·범례, 축·격자·범례의 모양과 직접 쓴 제목, 삭제해 둔 축 구성요소, mark에 붙은
   라벨(내용·선택·배치·모양), 선택과 강조, final-item filter(`filterMarks`).
+- 라벨의 소속: 재구성된 plot에 없는 부분(box의 median rule)에 붙은 라벨은 plot의 라벨이다. 새 owner mark에
+  다시 붙고 그 mark의 값을 보여 준다(box → bar의 라벨은 `content: "value"`). 새 mark가 라벨을 보여 줄 수 없으면
+  `labels-not-kept`와 `use: "removeMarkLabels"`로 거부한다. 내용을 지정하지 않고 만든 라벨
+  (`labelAuthoring.inferred`)은 새 mark가 나타내는 기본 내용을 따른다(series별 line 라벨 → bar의 값,
+  bar 값 라벨 → box의 median).
+- 지운 축의 소속: 생성 뒤 지운 축은 그 축이 보여 주던 role(범주 축, 값 축, count 축)을 따라간다. 방향을 바꾸거나
+  kind를 바꾼 재구성에서도 같은 role의 축이 계속 빠진다. Role 표가 없는 plot(interval, rug)은 요청의 field가
+  다른 축으로 옮겨 갔는지로 방향 전환을 읽는다. Evidence: `test/unit/actions/charts/plot-rebuild-keeps-removals.test.js`.
 - Encoding 이월: owner가 자기 role에서 만드는 것은 position channel뿐이다. 그 밖의 channel(color, stroke, size,
   shape, opacity, strokeWidth, strokeDash, angle, group, pathOrder, text 계열)에 묶인 field와 조건부 encoding은
   저자의 결정으로 보고 재구성된 layer에 public `encode*` action으로 다시 묶는다. channel별·facade별 목록은 없다
@@ -79,7 +87,9 @@ Owner를 지우고 수정된 옵션으로 다시 만드는 편집기(`editPlot`,
 - 범주 순서의 소속: 순서는 scale id가 아니라 mark가 보여 주는 범주에 속한다. 재구성된 layer에서 같은 scale을
   읽는 position channel(방향 전환 포함)에, 없으면 같은 field를 보여 주는 하나뿐인 discrete position channel에,
   그것도 없으면 하나뿐인 discrete position channel에 다시 건다. 따라서 `category`의 scale id만 바꾸거나 다른
-  범주 field로 바꿔도 순서 규칙은 유지된다. 구분할 근거가 없는 후보가 둘 이상이면 임의로 연결하지 않고
+  범주 field로 바꿔도 순서 규칙(`by`, 생략한 `by`)은 유지된다. 명시한 `values` 목록은 그것을 말한 field에 속한다:
+  범주 field가 바뀌면 목록의 값이 없으므로 해제되고 새 field는 기본 순서로 그려진다(편집은 거부되지 않는다).
+  이전 field로 돌아가도 목록은 되살아나지 않는다. 구분할 근거가 없는 후보가 둘 이상이면 임의로 연결하지 않고
   `orderCategories({ channel })`/`removeCategoryOrder`를 안내하며 거부한다. discrete position이 없으면 순서는
   적용할 대상이 없어 해제된다.
 - Scale 기준: 축·격자 결정은 표시하는 scale을 따라간다. 방향을 바꿔 scale이 다른 축으로 가면 색·선 굵기·제목 같은
@@ -168,7 +178,8 @@ Owner를 지우고 수정된 옵션으로 다시 만드는 편집기(`editPlot`,
   dot·lollipop·dumbbell은 mean·median·sum·min·max와 `false`, pie·rose·radialBar는 count·sum. 생성 action,
   `editPlot`, `switchMark`가 같은 목록으로 검사하며, 그 밖의 값(`null`, 모르는 이름, bar의 `false`, dot의 `q1`이나
   매개변수 object)은 `invalid-value`, `reason: "statistic-unsupported"`, `optionPath`, `candidates`(그 목록),
-  `use`(거부한 action)로 거부한다. part-of-whole 종류의 mean 같은 이름은 기존 `not-a-part-of-whole`이다. 한 요청이 서로
+  `use`(거부한 action)로 거부한다. 자기 요약 dataset을 만드는 종류(area, heatmap, long radar)의 `value: { field, aggregate }`도
+  같은 reason으로 모든 scalar aggregate 연산을 받으며 `count`는 그 field 대신 행을 센다. part-of-whole 종류의 mean 같은 이름은 기존 `not-a-part-of-whole`이다. 한 요청이 서로
   다른 통계를 두 자리에 말하면(`value.aggregate`와 `summary`) `invalid-option`, `reason: "statistic-stated-twice"`다.
   `value: { field, aggregate }`로 만든 dot·lollipop·pie는 record의 통계를 종류의 summary option으로 읽으므로 같은 규칙으로
   고친다.
@@ -733,6 +744,9 @@ line?, guides? })`. Default id는 `radarPlot`, lifecycle은 Aggregate create-onl
 - Implemented: `editRadarPlot(options: EditRadarPlotOptions): ChartProgram` (default entry point only).
 - Required: `wide.fields: readonly [string, string, ...string[]]`.
 - Optional: `target?: string`, `wide.summary:false|"mean"|"median"`, `wide.normalize:false|"minmax"`.
+  그 밖의 `wide.summary`는 `createRadarPlot`·`editRadarPlot`·`editPlot` 모두 `invalid-value`,
+  `reason: "statistic-unsupported"`, `optionPath: "wide.summary"`, `candidates: [false, "mean", "median"]`, `use`(직접 부른
+  action, `editPlot`을 거치면 `editPlot`)로 거부한다.
   Omitted summary/normalization preserve existing intent. Explicit normalization toggles reset the radius
   domain to [0,1] or automatic raw values; ordinary dimension edits preserve explicit domains.
 - Owned source, aliases, summaries, fold and normalization revisions remain traceable. Obsolete unreferenced
@@ -1089,7 +1103,7 @@ Default id는 `horizonPlot`, lifecycle은 Aggregate create-only다.
   Lower createYAxis/createLegend를 명시적으로 호출하는 경로는 유지하지만 folded amplitude와 internal band key를
   원본 측정값의 y축·legend라고 추론하지 않는다.
 - All-baseline data는 original x domain과 resolved extent 0을 가진 정당한 empty path collection이다.
-  Nonempty area series는 기존 최소 두 점 계약을 따르며 singleton group을 자동 삭제하지 않는다.
+  한 점뿐인 area series는 Area의 고립 표본 규칙을 따라 그리지 않는다(domain에는 남는다).
   Missing/duplicate x·invalid palette/statistical/scale options는 lower owner의 검증을 따른다.
 - Effects: `createAreaMark → createCoordinate? → encodeHorizon → editAreaMark? → x guide fulfillment`.
   Source fields/units와 signed-fold provenance는 dataset, final x/y/y2/group/color는 ordinary layer encoding,

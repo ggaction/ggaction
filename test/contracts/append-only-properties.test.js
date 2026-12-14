@@ -58,30 +58,9 @@ const KNOWN_FAILURES = Object.freeze([
     repro: { base: "sales-bar", steps: [["encodeColor.value", { value: "#be123c" }], ["switchMark", { to: "line" }]] }
   },
   {
-    finding: "EDIT-14", description: "editPlot({ category }) is refused after orderCategories({ values }) (category-order-not-kept)",
-    match: { invariant: "refused", property: "category-order-not-kept", key: "editPlot.category" },
-    repro: {
-      base: "sales-bar",
-      steps: [["orderCategories", { values: ["US", "DE", "JP", "KR", "FR"] }], ["editPlot.category", { category: "segment" }]]
-    }
-  },
-  {
     finding: "API-23", description: "removeEncoding({ channel: \"color\" }) after a constant colour is refused (missing-resource)",
     match: { invariant: "refused", property: "missing-resource", key: "removeEncoding.color" },
     repro: { base: "sales-line", steps: [["encodeColor.value", { value: "#be123c" }], ["removeEncoding.color", { channel: "color" }]] }
-  },
-  {
-    finding: "FAIL-17", description: "a line coloured by a field throws untyped when a series has one point",
-    match: { invariant: "untyped-error", key: ["encodeColor.field", "editPlot.color"], kind: "line" },
-    repro: { base: "cars-dot", steps: [["switchMark", { to: "line" }], ["encodeColor.field", { field: "origin" }]] }
-  },
-  {
-    finding: "FAIL-17", description: "editing the title or labels of a removed axis throws untyped",
-    match: {
-      invariant: "untyped-error", key: ["editXAxisTitle", "editYAxisTitle", "editXAxisLabels", "editYAxisLabels"],
-      after: ["removeXAxis", "removeYAxis"]
-    },
-    repro: { base: "gapminder-lollipop", steps: [["removeXAxis", {}], ["editXAxisTitle", { text: "Group" }]] }
   },
   {
     finding: "API-02", description: "editPlot({ color }) naming the create-time field after encodeColor changed it does nothing",
@@ -101,15 +80,6 @@ const KNOWN_FAILURES = Object.freeze([
     }
   },
   {
-    finding: "API-25", description: "a removed category axis comes back when a violin plot turns",
-    match: { property: "axis-removed", kind: "violin" },
-    repro: {
-      base: "cars-hbar",
-      steps: [["editPlot.orientation", { orientation: "vertical" }], ["switchMark", { to: "violin" }],
-        ["removeXAxis", {}], ["editPlot.orientation", { orientation: "horizontal" }]]
-    }
-  },
-  {
     finding: "EDIT-14", description: "editPlot({ color: false }) on a box plot coloured by its category keeps the colours",
     match: { property: "color-default", key: "editPlot.colorOff" },
     repro: {
@@ -122,11 +92,6 @@ const KNOWN_FAILURES = Object.freeze([
     finding: "FLOW-09", description: "switchMark to a summary plot is refused for a colour field it could keep (encoding-not-kept)",
     match: { invariant: "refused", property: "encoding-not-kept", key: "switchMark" },
     repro: { base: "sales-grouped-bar", steps: [["encodeColor.field", { field: "year" }], ["switchMark", { to: "dot" }]] }
-  },
-  {
-    finding: "FLOW-09", description: "switchMark from a box plot drops its mark labels",
-    match: { property: "labels", key: "switchMark" },
-    repro: { base: "cars-box", steps: [["createMarkLabels", {}], ["switchMark", { to: "bar", aggregate: "max" }]] }
   }
 ]);
 

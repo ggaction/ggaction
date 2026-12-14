@@ -257,7 +257,6 @@ function resolvePopulationValues(
       );
       const derived = deriveLineSeries(dataset.values, source, {
         ...(bins === undefined ? {} : { xBinBoundaries: bins.boundaries }),
-        allowSingleton: true,
         xDomain: program.resolvedScales[source.encoding.x.scale]?.domain,
         yDomain: program.resolvedScales[source.encoding.y.scale]?.domain
       });

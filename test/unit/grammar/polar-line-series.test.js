@@ -86,13 +86,9 @@ test("builds exact open, closed, reversed, and full-circle seam commands", () =>
   assert.deepEqual(closed, [...open, { op: "Z" }]);
 });
 
-test("rejects incomplete, invalid-domain, and one-point Polar series", () => {
-  assert.throws(
-    () => derivePolarLineSeries([
-      { group: "a", angle: 0, value: 1 }
-    ], layer()),
-    /at least two points/
-  );
+test("keeps one-point Polar series and rejects incomplete or invalid-domain ones", () => {
+  const single = derivePolarLineSeries([{ group: "a", angle: 0, value: 1 }], layer());
+  assert.equal(single.series.length, 1);
   assert.throws(
     () => derivePolarLineSeries([
       { group: "a", role: "missing", value: 1 },
@@ -102,14 +98,10 @@ test("rejects incomplete, invalid-domain, and one-point Polar series", () => {
     }),
     /does not contain/
   );
-  assert.throws(
-    () => buildPolarLinePathCommands({
-      series: [{ theta: 0, radius: 1 }],
-      thetaFieldType: "quantitative",
-      thetaScale: { type: "linear", domain: [0, 1], range: [0, 360] },
-      radiusScale,
-      frame
-    }),
-    /at least two/
-  );
+  const polar = series => buildPolarLinePathCommands({
+    series, thetaFieldType: "quantitative",
+    thetaScale: { type: "linear", domain: [0, 1], range: [0, 360] }, radiusScale, frame
+  });
+  assert.deepEqual(polar([{ theta: 0, radius: 1 }]).map(command => command.op), ["M"]);
+  assert.throws(() => polar([]), /require series values/);
 });

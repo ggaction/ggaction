@@ -30,6 +30,13 @@ export function cartesianAxisOwners(program) {
   });
 }
 
+// The scale a missing unnamed axis is drawn for: the one its channel's
+// marks are positioned by, when they agree; else the channel's own name.
+export function defaultAxisScale(program, channel) {
+  const scales = new Set((program.semanticSpec.layers ?? []).flatMap(layer => layerScaleIds(layer, channel)).filter(Boolean));
+  return scales.size === 1 ? [...scales][0] : channel;
+}
+
 export function axisTargetArgs(id, channel) {
   return id === channel ? {} : { target: id };
 }
@@ -70,7 +77,7 @@ export function selectCartesianAxis(program, channel, args = {}, { create = fals
     }
     if (create) options.scale ??= owner.scale;
     if (!whole) options.position ??= owner.semantic.position;
-  }
+  } else if (create) options.scale ??= owner?.scale ?? defaultAxisScale(program, channel);
   return { id, owner, options };
 }
 

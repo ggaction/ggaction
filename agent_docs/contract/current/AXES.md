@@ -45,7 +45,11 @@ Cartesian line/ticks/labels/title의 실제 occupied bounds는 각 component pos
 
 `createXAxis`와 `createYAxis`는 같은 option shape를 사용한다.
 
-- `scale`: optional scale ID. 생략하면 channel ID를 사용하거나 parent `createAxes`가 유일한 scale을 전달한다.
+- `scale`: optional scale ID. 생략하면 그 축의 기존 semantic binding을, 없으면 그 channel의 mark들이 함께 쓰는 유일한
+  position scale을(plot facade의 `mainCategory`처럼 channel 이름이 아닌 scale 포함), 그것도 없으면 channel ID를 쓴다.
+  각 component create(`create*AxisLine/Ticks/Labels/Title`)도 같은 규칙을 쓰므로 `removeXAxis` 뒤의
+  `editXAxisTitle`·`editXAxisLabels` 등은 그 component만 다시 만든다(제목·범례와 같은 "edit은 없는 것을 만든다").
+  Evidence: `test/unit/actions/guides/axis-edit-after-removal.test.js`.
 - `coordinate`: optional existing coordinate ID. 일반 축은 선택 channel/scale을 소비하는 layer가 연결된다.
   `coordinate`와 `scale`을 모두 명시하면 mark/data 없는 standalone 축도 생성할 수 있다.
   Standalone은 Cartesian coordinate와 nonempty explicit scale.domain을 요구한다. 자동 domain은 거부한다.
@@ -68,7 +72,7 @@ Cartesian line/ticks/labels/title의 실제 occupied bounds는 각 component pos
 
 - Create parameters: `scale?`, `position?`, `color?`, `lineWidth?`.
 - Edit parameters: `position?`, `color?`, `lineWidth?`; scale은 semantic guide에서 읽는다.
-- `scale`: create-only ID, 기본 channel ID.
+- `scale`: create-only ID, 기본은 `createXAxis`의 `scale` 추론과 같다.
 - `position`: x=`"bottom" | "top"`, y=`"left" | "right"`; defaults는 bottom/left다.
 - `color`: non-empty string, 기본 theme text color.
 - `lineWidth`: non-negative finite number, 기본값 `1`; 0은 보이지 않는 line을 허용한다.

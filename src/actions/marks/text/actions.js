@@ -453,7 +453,8 @@ const createMarkLabels = /* @__PURE__ */ action(
         ...next.markConfigs[id],
         labelAuthoring: {
           selection,
-          ...(placement === undefined ? {} : { placement })
+          ...(placement === undefined ? {} : { placement }),
+          ...(inferred ? { inferred } : {})
         }
       });
       next = next.encodeText({ target: id, ...encoding });

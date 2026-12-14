@@ -19,8 +19,8 @@ export function buildPolarLinePathCommands({
   frame,
   closed = false
 }) {
-  if (!Array.isArray(series) || series.length < 2) {
-    throw new TypeError("Polar line commands require at least two series values.");
+  if (!Array.isArray(series) || series.length === 0) {
+    throw new TypeError("Polar line commands require series values.");
   }
   if (typeof closed !== "boolean") {
     throw new TypeError("Polar line closed must be a boolean.");
@@ -39,5 +39,6 @@ export function buildPolarLinePathCommands({
 
 export function buildMappedPolarLinePathCommands({ theta, radius, frame, closed = false }) {
   const points = theta.map((_, index) => polarToCartesian({ theta: theta[index], radius: radius[index], frame }));
-  return buildLinearPathCommands(points, { close: closed });
+  // One point keeps its place and draws no segment, as a Cartesian line's.
+  return points.length === 1 ? [{ op: "M", ...points[0] }] : buildLinearPathCommands(points, { close: closed });
 }

@@ -222,6 +222,11 @@ This release makes a chart editable by appending one call: the call does not dep
 - A facet, grid or repeat settles at the same size however it was reached: rebuilding the same chart, revising it with the same rows, removing and re-making the facet, an edit followed by its inverse, or a save/load before any of these no longer changes the figure's size. Every settle starts from the cells drawn at the plain share of the asked size, so the settled size depends only on what is asked and what is drawn.
 - `filterMarks` on a field the drawn marks do not each carry keeps the matching rows before they are summarized, for dot, lollipop, area, aggregate bar, pie, histogram, box, violin and ECDF plots, instead of drawing nothing or refusing with `selection-grain`.
 - A rows filter survives `editPlot`, `switchMark` (including to a pie) and `reviseData`; `removeMarkFilter` summarizes every row again, and removing the plot releases the filtered rows. A filtered histogram no longer throws when its data grows.
+- `editPlot({ category })` after `orderCategories({ values })` draws the new field in its default order; an order `by` a rule keeps applying. A stored values list skips values the revised data no longer has.
+- A removed axis stays removed for the role it showed when the plot turns or changes kind.
+- `switchMark` and `editPlot` keep mark labels: labels on a part that no longer exists (a box's median) move to the new mark, and labels created without content show what the new mark stands for. Labels with explicit content the new mark cannot show are refused with `reason: "labels-not-kept"` and `use: "removeMarkLabels"`.
+- `editXAxisTitle`, `editXAxisLabels`, `editXAxisTicks`, `editXAxisLine` (and the Y editors) and `createXAxis`/`createYAxis` after a removal draw that part on the scale the plot uses.
+- Line and area series with a single point no longer throw: lines draw a single-point path (aggregate and polar too), areas skip the isolated sample.
 
 ### Errors and inspection
 
@@ -253,6 +258,7 @@ This release makes a chart editable by appending one call: the call does not dep
 - Rendering a point mark that is missing a position is refused as `incompatible-resource` / `position-missing`, with the encoder to call in `use`.
 - `editLegend({ channel, at | blockLayout })` is refused with `reason: "group-placement"` and `use: "editLegend"`: placement belongs to the whole legend group.
 - Legend options a block does not have (`values`, `gradient`, `count`, `representation`, `clipHeight`) are refused with `reason: "block-option"`. `share` naming an unencoded channel, and a malformed `plot.inherit`, are refused with `invalid-option`.
+- Radar `wide.summary` and unknown aggregates on self-summarizing kinds are refused with `statistic-unsupported`, `candidates` and a working `use`.
 
 ### Documentation and tests
 

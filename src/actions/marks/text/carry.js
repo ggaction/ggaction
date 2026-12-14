@@ -37,10 +37,12 @@ export function captureMarkLabels(program, ids) {
 
 // A label that showed its mark's value keeps showing it when the replacement
 // names that value differently (a summary field, or a bar's own measure).
+// Labels whose content was inferred show what the new mark stands for.
 function labelContent(label, source) {
   const semantic = ["bar", "arc"].includes(source.mark?.type);
   const measure = measureField(source);
   const { content, normalizeBy, field, ...rest } = label.text;
+  if (label.config.labelAuthoring.inferred) return rest;
   if (content !== undefined) {
     if (semantic) return label.text;
     if (content !== "value" || measure === undefined) {
@@ -61,9 +63,12 @@ function selectionArgs(selection) {
   return {};
 }
 
-export function restoreMarkLabels(program, labels, operation) {
+// Labels on a part the rebuilt plot no longer has (a box's median) are the
+// plot's labels: they go to its `owner` mark and show that mark's value.
+export function restoreMarkLabels(program, labels, operation, owner) {
   let next = program;
-  for (const label of labels) {
+  for (const captured of labels) {
+    const label = findLayer(next, captured.source) === undefined ? { ...captured, source: owner } : captured;
     const source = findLayer(next, label.source);
     if (source === undefined) continue;
     try {

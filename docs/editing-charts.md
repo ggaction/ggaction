@@ -178,6 +178,13 @@ changes.
 An order set with `orderCategories` without `by` follows what the plot draws:
 after `editPlot({ aggregate: "mean" })` the categories are ordered by their
 means. An order that names its statistic, as in the example below, keeps it.
+An order given as a list of `values` belongs to the category field it lists:
+`editPlot({ category })` to another field draws the new categories in their
+default order. Labels on a part the new kind does not have (a box plot's
+median) move to the new mark and show its value; labels you created without
+naming content show what the new mark stands for. An axis you removed stays
+removed for the role it showed, also after the plot turns. Editing one part of
+a removed axis, such as `editXAxisTitle`, draws that part only.
 An axis title the library inferred follows the field the axis shows; a title
 you wrote stays when the field changes, and `inspectProgram(program).findings`
 reports it with `reason: "axis-title-kept"` until you write another with

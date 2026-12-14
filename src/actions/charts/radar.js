@@ -1,4 +1,5 @@
 import { action } from "../../core/action.js";
+import { annotateError } from "../../core/diagnostics.js";
 import { STROKE_STYLE_PROPERTIES } from "../../grammar/strokeStyle.js";
 import { isPlainObject } from "../../core/immutable.js";
 import { validateNonEmptyString, validateOptionObject } from
@@ -83,8 +84,9 @@ function normalizeValue(value, operation) {
 // A radar profile needs two dimensions to have a shape. Creation and revision
 // accept the same set, so a plot one of them produced can be made by the other.
 const MINIMUM_DIMENSIONS = 2;
+const RADAR_SUMMARIES = Object.freeze([false, "mean", "median"]);
 
-function normalizeWide(value, id, operation) {
+function normalizeWide(value, id, operation, use = operation) {
   if (!isPlainObject(value)) {
     throw new TypeError(`${operation} wide must be a plain object.`);
   }
@@ -111,8 +113,9 @@ function normalizeWide(value, id, operation) {
   }
   const summary = value.summary ?? false;
   const normalize = value.normalize ?? false;
-  if (![false, "mean", "median"].includes(summary)) {
-    throw new TypeError(`${operation} wide.summary must be false, mean, or median.`);
+  if (!RADAR_SUMMARIES.includes(summary)) {
+    throw annotateError(new TypeError(`${operation} wide.summary must be false, mean, or median. Name one in ${use}.`),
+      { code: "invalid-value", reason: "statistic-unsupported", optionPath: "wide.summary", candidates: RADAR_SUMMARIES, use });
   }
   if (![false, "minmax"].includes(normalize)) {
     throw new TypeError(`${operation} wide.normalize must be false or minmax.`);
@@ -297,7 +300,7 @@ export const createRadarPlot = /* @__PURE__ */ action(
         order
       }, operation);
     } else {
-      const wide = normalizeWide(args.wide, id, operation);
+      const wide = normalizeWide(args.wide, id, operation, this.actionStack.length > 1 ? "editPlot" : operation);
       if (sourceRows.length > 1 && groupBy.length === 0 && !wide.summary) {
         throw new Error(`${operation} wide rows require groupBy as series identity.`);
       }

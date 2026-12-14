@@ -204,7 +204,9 @@ const isSummary = model => KINDS[model.kind].family === "summary";
 function colorField(model, field, step) {
   const kind = KINDS[model.kind];
   const sets = ["color"];
-  if (field === model.category || kind.series === "color") {
+  // A line connects its categories: a colour field splits it into one series
+  // per value, the category included (each then one point, with no segment).
+  if ((field === model.category && model.kind !== "line") || kind.series === "color") {
     // A new colour field replaces the series the old one split.
     const uncertain = model.series !== undefined ? ["count"] : [];
     return ok(model, { color: { field }, series: undefined }, { step, sets, uncertain, certain: ["color", "legend"] });
