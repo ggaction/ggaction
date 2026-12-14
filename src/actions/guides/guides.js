@@ -1,6 +1,7 @@
 import { assertAxisFrame } from "./axes/frame.js";
 import { previewAxesFrame } from "./axes/axes.js";
-import { action } from "../../core/action.js";
+import { action, closedAction } from "../../core/action.js";
+import { annotateError, getErrorDetails } from "../../core/diagnostics.js";
 import { isPlainObject } from "../../core/immutable.js";
 import { validateOptionObject } from "../../core/validation.js";
 import {
@@ -15,6 +16,8 @@ import { findUpstreamTransform } from
   "../../materialization/dataProvenance.js";
 import { sampleNumericRange } from "../../grammar/numeric.js";
 import { automaticLegendOptions } from "./legends/automatic.js";
+import { guideKindsRemovedBy } from "./removedKinds.js";
+import { legendTargets } from "../../materialization/legendTargets.js";
 import { owningPlotRecord } from "../charts/plotRecord.js";
 import { drawsGridUnasked } from "../charts/gridDefaults.js";
 
@@ -267,4 +270,57 @@ const createGuides = /* @__PURE__ */ action(
 
 export function registerGuideCollectionActions(ProgramClass) {
   ProgramClass.prototype.createGuides = createGuides;
+}
+
+// The removal each guide kind already has, run for every kind the chart
+// shows: what is not there is passed over, so the call reads the same
+// whatever guides an earlier step made or took away. Each kind's own removal
+// records its decision, so a guide taken away this way stays away through
+// later rebuilds exactly as one taken away by its own removal does.
+const AXIS_REMOVALS = Object.freeze(["removeXAxis", "removeYAxis", "removeThetaAxis", "removeRadialAxis", "removeParallelAxes"]);
+const GUIDE_REMOVALS = Object.freeze({ axes: AXIS_REMOVALS, grid: Object.freeze(["removeGrid"]), legend: Object.freeze(["removeLegend"]) });
+
+function isAbsence(error) {
+  const details = getErrorDetails(error);
+  return details?.code === "missing-resource" && details.resourceId === undefined ||
+    details?.reason === "missing-resource";
+}
+
+function removeEach(program, operations) {
+  let next = program;
+  for (const operation of operations) {
+    if (typeof next[operation] !== "function") continue;
+    // Each mark's legend is its own: every one of them goes.
+    const calls = operation === "removeLegend" ? legendTargets(next).map(target => ({ target })) : [{}];
+    for (const args of calls) {
+      try { next = next[operation](args); } catch (error) { if (!isAbsence(error)) throw error; }
+    }
+  }
+  return next;
+}
+
+const removeAxes = /* @__PURE__ */ closedAction(
+  { op: "removeAxes", description: "Remove every axis the chart shows; returns the program unchanged when it shows none." },
+  [],
+  function () {
+    return removeEach(this, AXIS_REMOVALS);
+  }
+);
+
+const removeGuides = /* @__PURE__ */ closedAction(
+  { op: "removeGuides", description: "Remove the chart's axes, grid and legends; returns the program unchanged when none is there." },
+  Object.keys(GUIDE_REMOVALS),
+  function (args = {}) {
+    for (const key of Object.keys(args)) {
+      if (typeof args[key] !== "boolean") {
+        throw annotateError(new TypeError(`removeGuides ${key} must be true or false.`), { code: "invalid-value", optionPath: key });
+      }
+    }
+    return removeEach(this, [...guideKindsRemovedBy("removeGuides", args)].flatMap(key => GUIDE_REMOVALS[key]));
+  }
+);
+
+export function registerGuideRemovalActions(ProgramClass) {
+  ProgramClass.prototype.removeAxes = removeAxes;
+  ProgramClass.prototype.removeGuides = removeGuides;
 }

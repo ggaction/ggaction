@@ -809,7 +809,8 @@ encodeX2(options: RulePositionAssignment | AreaSecondaryXAssignment): ChartProgr
   ambiguity requires an explicit ID. Text is rejected before any write.
 - Constant mode accepts exactly one non-empty graphical color string, creates no scale, removes an
   active stroke field binding and its own legend, and rematerializes the target without changing fill.
-- Field mode defaults `fieldType` to `"nominal"`. Nominal/ordinal values use an independent ordinal
+- Field mode without `fieldType` takes the type its values have, as `encodeColor` does (numeric on a per-row mark is
+  quantitative; a series mark or non-numeric values give `"nominal"`). Nominal/ordinal values use an independent ordinal
   `stroke` scale by default. Quantitative and temporal values use the same sequential color mapping as
   `encodeColor`; quantitative values also support quantize, quantile, and threshold scales. Temporal
   units follow the color temporal contract and are invalid on categorical fields.
@@ -1525,7 +1526,11 @@ Evidence: `test/unit/actions/encodings/restated-encoders.test.js`, `test/unit/ac
   기존 series마다 값 하나를 요구한다. Continuous color 자체는 grouping을 만들지 않는다. Gradient 및
   discretized legend를 지원하며 temporal은 sequential만 허용한다. Unknown fallback은 Point 전용이다.
 - `target`: point, line, bar, rect, text, arc 또는 area ID; current/unique inference를 지원한다.
-- `fieldType`: `"nominal" | "ordinal" | "quantitative" | "temporal"`; 기본값은 nominal이다.
+- `fieldType`: `"nominal" | "ordinal" | "quantitative" | "temporal"`. 생략하면 aggregate가 있을 때 quantitative,
+  없으면 field 값이 정한다(`inferAppearanceFieldType`, `src/actions/encodings/shared.js`): 행마다 item 하나를 그리는
+  mark(point, rect, text, tick, geo)에서 모든 값이 수인 field는 quantitative, 그 밖은 nominal이다. Row를 series로 묶는
+  mark(bar, line, area, arc, trail)의 color는 그 series를 이름 짓으므로 값과 관계없이 nominal이다. `encodeStroke`와
+  size/opacity(문자 field는 받는 곳에서 nominal)도 같은 helper를 쓴다.
   Ordinal은 숫자를 포함한 ordered category를 categorical palette와 first-appearance domain으로 매핑한다.
 - `layout`: bar는 `"stack" | "fill" | "group" | "overlay" | "diverging"`, area는 group을 제외하고
   `"center"`를 포함한 다섯 layout을 지원한다. Count histogram default는 stack, non-count binned bar default는 overlay, ordinal aggregate bar default는

@@ -1,6 +1,7 @@
 import { registerRequestInvariant } from "../../../core/action.js";
 import { ownership } from "../../../selectors/markOwners.js";
 import { plotRecord, rootOf, withPlotRecord } from "../../charts/plotRecord.js";
+import { guideKindsRemovedBy } from "../removedKinds.js";
 import { plotKindOfAction, shownGuides } from "../../charts/plotKinds.js";
 
 // A plot's legends taken away stay away (`guides.legend: false`) until one is created.
@@ -15,7 +16,7 @@ function positionOf(program, owners, owner) {
   return Object.values(program.guideConfigs.legend ?? {}).find(config => rootOf(owners, config?.target) === owner)?.position;
 }
 
-export function keepLegendDecision(result, { source, operation }) {
+export function keepLegendDecision(result, { source, operation, args }) {
   const records = Object.entries(result.materializationConfigs.plots ?? {});
   if (records.length === 0 || source.guideConfigs.legend === result.guideConfigs.legend) return result;
   const before = shownOwners(source), after = shownOwners(result);
@@ -33,7 +34,7 @@ export function keepLegendDecision(result, { source, operation }) {
     if (before.has(owner) === after.has(owner) || !plotRecord(source, owner)) continue;
     const { guides: old, ...options } = record.options;
     let guides = shownGuides(plotKindOfAction(record.action), old);
-    if (before.has(owner) && operation === "removeLegend" && guides !== false && guides?.legend !== false) {
+    if (before.has(owner) && guideKindsRemovedBy(operation, args).has("legend") && guides !== false && guides?.legend !== false) {
       guides = { ...guides, legend: false };
     } else if (after.has(owner) && old?.legend === false) {
       const { legend: _legend, ...rest } = old;

@@ -55,7 +55,7 @@ observed the error (or an explicitly named renderer); they differ when a chart-l
 `reason` narrows the code; every value is listed under [Reasons](#reasons). `use` names the action to call instead when the library knows it: a
 `createHorizontalGrid` that names another scale than the grid already follows reports `use: "editHorizontalGrid"`. `target` is the
 resource that call addresses; pass it as the call's `target` (`source` for `reviseData`, `id` for `removeData`). `use` only names an
-action the program has: on a `ggaction/basic` program a call only the full `ggaction` entry has is said in the message instead. `optionPath` identifies
+action the program has: on a `ggaction/basic` program a call only the full `ggaction` entry has is said in the message instead, with `chart(program)` from `ggaction` to continue the same program there. `optionPath` identifies
 the supplied key or the validator's named quantity. `candidates` lists resource
 IDs. `ownerId` identifies a failed dependency owner; `dependencies` lists its
 blocking resources. `expected` is a string or number describing the required
@@ -88,6 +88,7 @@ Resources and data:
 | `guide-conflict` | A complete-plot action would draw an axis or legend on another scale or coordinate than the guide the chart has follows | A plot whose positions the chart's axes can show, or a separate view (`createAdjacentPlot`) |
 | `legend-not-kept` | Re-encoding color with a field of another kind needs another kind of legend, and the legend has settings that kind cannot keep, such as a custom item gap or row padding | `removeLegend({ target })` (in `use`), then the call again |
 | `data-order` | `orderCategories` named a waterfall or OHLC plot, which draws its categories in the order of its rows | Order the rows, or set the positions with `editXScale({ target, domain })` (in `use`) |
+| `option-renamed` | A call wrote both an option's neighbouring word and the word the action takes, such as `removeMark({ id, target })`. A neighbouring word alone is read as the action's own (`id` as an edit's `target`, `source` as a plot's `data`, `bars` as `bar`, `layout`/`stack` as `layoutSeries`); `optionPath` is the neighbouring word and `candidates` the action's word | The action in `use` with the word in `candidates` only |
 | `missing-resource` | There is nothing to edit and nothing to make it from: a legend for a mark with no field encoding, or `editTitle` without `text` on an untitled chart | Add what the message names, such as `encodeColor({ field })` (in `use`) or `text` |
 | `mark-type` | The named target is another type of mark than the action edits | The editor for that mark type, or `editPlot` |
 | `field-unavailable` | The field is not a column of the data the mark reads, or no row has a value for it; `candidates` lists the columns | One of `candidates` |

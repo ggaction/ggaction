@@ -1,3 +1,4 @@
+import { NAMED_DASH_PATTERNS } from "../../grammar/scales/appearance.js";
 import { annotateError, unavailableField } from "../../core/diagnostics.js";
 import { resolveOptionalUserId, validateUserId } from "../../core/identifiers.js";
 import { isPlainObject } from "../../core/immutable.js";
@@ -91,9 +92,14 @@ export function normalizeStrokeDashEncoding(
   label = "createLinePlot strokeDash"
 ) {
   if (value === undefined) return undefined;
+  // A string is a dash style when it names one, and a field otherwise, as a
+  // facade's colour string is a field.
+  if (typeof value === "string" && value.length > 0) {
+    return Object.hasOwn(NAMED_DASH_PATTERNS, value) ? { value } : { field: value };
+  }
   if (!isPlainObject(value)) {
     throw new TypeError(
-      `${label} must be an encodeStrokeDash option object.`
+      `${label} must be a field string, a dash style or an encodeStrokeDash option object.`
     );
   }
   if (Object.hasOwn(value, "target")) {

@@ -133,6 +133,10 @@ interface ChartProgramActions {
   createHistogram(options: CreateHistogramOptions): ChartProgram;
   createHeatmap(options: CreateHeatmapOptions): ChartProgram;
   removeMark(options?: RemoveMarkOptions): ChartProgram;
+  removeReferenceLine(options?: RemoveChartNoteOptions): ChartProgram;
+  removeReferenceBand(options?: RemoveChartNoteOptions): ChartProgram;
+  removeStatisticalReference(options?: RemoveChartNoteOptions): ChartProgram;
+  removeAnnotation(options?: RemoveChartNoteOptions): ChartProgram;
   createAxes(options?: CreateAxesOptions): ChartProgram;
   createXAxis(options?: CompleteAxisOptions<XAxisPosition>): ChartProgram;
   createYAxis(options?: CompleteAxisOptions<YAxisPosition>): ChartProgram;
@@ -202,6 +206,8 @@ interface ChartProgramActions {
   editLegendBorder(options: EditLegendBorderOptions): ChartProgram;
   removeLegend(options?: RemoveLegendOptions): ChartProgram;
   createGuides(options?: CreateGuidesOptions): ChartProgram;
+  removeAxes(): ChartProgram;
+  removeGuides(options?: RemoveGuidesOptions): ChartProgram;
   createTitle(options: TitleOptions): ChartProgram;
   editTitle(options: EditTitleOptions): ChartProgram;
   removeTitle(): ChartProgram;
@@ -1730,6 +1736,20 @@ removeMark({ target? })
 Remove one stable mark owner and its owned state while preserving source data
 and independently shared resources. [Marks](../api/marks.md)
 
+### `removeReferenceLine`, `removeReferenceBand`, `removeStatisticalReference`, `removeAnnotation`
+
+```javascript
+removeReferenceLine({ target? })
+removeReferenceBand({ target? })
+removeStatisticalReference({ target? })
+removeAnnotation({ target? })
+```
+
+Remove one note of the kind the matching create action made, through
+`removeMark`. Without `target` the note made last, or the only one, is removed;
+a chart that has none, or a `target` of another kind, is returned unchanged.
+[Marks](../api/marks.md)
+
 ### `createLineMark`
 
 ```javascript
@@ -3032,6 +3052,20 @@ or a chart without marks still fails. On facet parents this action updates the r
 and rederives its panels while preserving the parent title and guide policy.
 [Guides](../api/guides.md)
 
+
+### `removeAxes`, `removeGuides`
+
+```javascript
+removeAxes()
+removeGuides({ axes?, grid?, legend? })
+```
+
+The symmetric removals of `createAxes` and `createGuides`. `removeAxes` removes
+every axis the chart shows; `removeGuides` removes axes, grid and every legend,
+or only the kinds named `true` (a kind named `false` is kept). Each kind's own
+removal runs, so removed guides stay removed through `editPlot` and
+`switchMark` until `createGuides()` brings them back. A chart without them is
+returned unchanged. [Guides](../api/guides.md)
 ### `editAxes`
 
 Complete axis editors accept `visible: false` to hide an axis without removing its style. Use `labels: { visible: false }`, `line: { visible: false }`, `ticks: { visible: false }` or `title: { visible: false }` for individual components. `ticksAndLabels` also accepts visibility on its `ticks` and `labels` children. Set the same flag to `true` to restore it. Flags are independent and retained through automatic guides and resizing; relative-anchor geometry stays stable.

@@ -15,10 +15,10 @@ Each declared action has an exact signature and its own stable link. Option tabl
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
 ```typescript
-createPointMark(options?: TargetedOptions<StrokeStyleDetails & { maxItems?: number | undefined; blend?: BlendMode; shadow?: MarkShadow | false; clip?: boolean; id?: string; data?: string; missing?: "error" | "skip"; shape?: PointShape; fill?: FillPaint; outline?: MarkOutline | false; opacity?: number; stroke?: FilledMarkStroke; strokeWidth?: number; }>): ChartProgram;
+createPointMark(options?: TargetedOptions<StrokeStyleDetails & { maxItems?: number | undefined; blend?: BlendMode; shadow?: MarkShadow | false; clip?: boolean; id?: string; data?: string; missing?: MissingPolicy; shape?: PointShape; fill?: FillPaint; outline?: MarkOutline | false; opacity?: number; stroke?: FilledMarkStroke; strokeWidth?: number; }>): ChartProgram;
 ```
 
-Named option contracts: [`TargetedOptions`](./../types.md#type-targetedoptions) · [`StrokeStyleDetails`](./../types.md#type-strokestyledetails) · [`BlendMode`](./../types.md#type-blendmode) · [`MarkShadow`](./../types.md#type-markshadow) · [`PointShape`](./../types.md#type-pointshape) · [`FillPaint`](./../types.md#type-fillpaint) · [`MarkOutline`](./../types.md#type-markoutline) · [`FilledMarkStroke`](./../types.md#type-filledmarkstroke).
+Named option contracts: [`TargetedOptions`](./../types.md#type-targetedoptions) · [`StrokeStyleDetails`](./../types.md#type-strokestyledetails) · [`BlendMode`](./../types.md#type-blendmode) · [`MarkShadow`](./../types.md#type-markshadow) · [`MissingPolicy`](./../types.md#type-missingpolicy) · [`PointShape`](./../types.md#type-pointshape) · [`FillPaint`](./../types.md#type-fillpaint) · [`MarkOutline`](./../types.md#type-markoutline) · [`FilledMarkStroke`](./../types.md#type-filledmarkstroke).
 
 <details markdown="1">
 <summary>Declared options</summary>
@@ -36,7 +36,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `clip` | Optional / branch-dependent | `boolean \| undefined` |
 | `id` | Optional / branch-dependent | `string \| undefined` |
 | `data` | Optional / branch-dependent | `string \| undefined` |
-| `missing` | Optional / branch-dependent | `"error" \| "skip" \| undefined` |
+| `missing` | Optional / branch-dependent | `MissingPolicy \| undefined` |
 | `shape` | Optional / branch-dependent | `PointShape \| undefined` |
 | `fill` | Optional / branch-dependent | `FillPaint \| undefined` |
 | `outline` | Optional / branch-dependent | `false \| MarkOutline \| undefined` |
@@ -64,10 +64,10 @@ Create a point mark using fourteen named shapes or polygons with area/radius nor
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
 ```typescript
-createTickMark(options?: TargetedOptions<StrokeStyleDetails & { blend?: BlendMode; shadow?: MarkShadow | false; clip?: boolean; id?: string; data?: string; missing?: "error" | "skip"; length?: number; stroke?: string; strokeWidth?: number; opacity?: number; }>): ChartProgram;
+createTickMark(options?: TargetedOptions<StrokeStyleDetails & { blend?: BlendMode; shadow?: MarkShadow | false; clip?: boolean; id?: string; data?: string; missing?: MissingPolicy; length?: number; stroke?: string; strokeWidth?: number; opacity?: number; }>): ChartProgram;
 ```
 
-Named option contracts: [`TargetedOptions`](./../types.md#type-targetedoptions) · [`StrokeStyleDetails`](./../types.md#type-strokestyledetails) · [`BlendMode`](./../types.md#type-blendmode) · [`MarkShadow`](./../types.md#type-markshadow).
+Named option contracts: [`TargetedOptions`](./../types.md#type-targetedoptions) · [`StrokeStyleDetails`](./../types.md#type-strokestyledetails) · [`BlendMode`](./../types.md#type-blendmode) · [`MarkShadow`](./../types.md#type-markshadow) · [`MissingPolicy`](./../types.md#type-missingpolicy).
 
 <details markdown="1">
 <summary>Declared options</summary>
@@ -84,7 +84,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `clip` | Optional / branch-dependent | `boolean \| undefined` |
 | `id` | Optional / branch-dependent | `string \| undefined` |
 | `data` | Optional / branch-dependent | `string \| undefined` |
-| `missing` | Optional / branch-dependent | `"error" \| "skip" \| undefined` |
+| `missing` | Optional / branch-dependent | `MissingPolicy \| undefined` |
 | `length` | Optional / branch-dependent | `number \| undefined` |
 | `stroke` | Optional / branch-dependent | `string \| undefined` |
 | `strokeWidth` | Optional / branch-dependent | `number \| undefined` |
@@ -287,7 +287,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `cornerRadiusBottomLeft` | Optional / branch-dependent | `number \| undefined` |
 | `blend` | Optional / branch-dependent | `BlendMode \| undefined` |
 | `shadow` | Optional / branch-dependent | `false \| MarkShadow \| undefined` |
-| `missing` | Optional / branch-dependent | `"error" \| "skip" \| undefined` |
+| `missing` | Optional / branch-dependent | `MissingPolicy \| undefined` |
 | `fill` | Optional / branch-dependent | `FillPaint \| undefined` |
 | `outline` | Optional / branch-dependent | `false \| MarkOutline \| undefined` |
 | `opacity` | Optional / branch-dependent | `number \| undefined` |
@@ -349,7 +349,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `inheritColor` | Optional / branch-dependent | `"fill" \| "stroke" \| false \| undefined` |
 | `id` | Optional / branch-dependent | `string \| undefined` |
 | `source` | Optional / branch-dependent | `string \| undefined` |
-| `missing` | Optional / branch-dependent | `"error" \| "skip" \| undefined` |
+| `missing` | Optional / branch-dependent | `MissingPolicy \| undefined` |
 | `fill` | Optional / branch-dependent | `FillPaint \| undefined` |
 | `outline` | Optional / branch-dependent | `false \| MarkOutline \| undefined` |
 | `opacity` | Optional / branch-dependent | `number \| undefined` |
@@ -546,7 +546,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `lineHeight` | Optional / branch-dependent | `number \| undefined` |
 | `blockAlign` | Optional / branch-dependent | `"first" \| "middle" \| undefined` |
 | `inheritColor` | Optional / branch-dependent | `"fill" \| "stroke" \| false \| undefined` |
-| `missing` | Optional / branch-dependent | `"error" \| "skip" \| undefined` |
+| `missing` | Optional / branch-dependent | `MissingPolicy \| undefined` |
 | `fill` | Optional / branch-dependent | `FillPaint \| undefined` |
 | `outline` | Optional / branch-dependent | `false \| MarkOutline \| undefined` |
 | `opacity` | Optional / branch-dependent | `number \| undefined` |
@@ -712,7 +712,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `data` | Optional / branch-dependent | `string \| undefined` |
 | `source` | Optional / branch-dependent | `string \| undefined` |
 | `text` | Optional / branch-dependent | `unknown` |
-| `missing` | Optional / branch-dependent | `"error" \| "skip" \| undefined` |
+| `missing` | Optional / branch-dependent | `MissingPolicy \| undefined` |
 | `fill` | Optional / branch-dependent | `FillPaint \| undefined` |
 | `outline` | Optional / branch-dependent | `false \| MarkOutline \| undefined` |
 | `opacity` | Optional / branch-dependent | `number \| undefined` |
@@ -787,7 +787,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `lineHeight` | Optional / branch-dependent | `number \| undefined` |
 | `blockAlign` | Optional / branch-dependent | `"first" \| "middle" \| undefined` |
 | `inheritColor` | Optional / branch-dependent | `"fill" \| "stroke" \| false \| undefined` |
-| `missing` | Optional / branch-dependent | `"error" \| "skip" \| undefined` |
+| `missing` | Optional / branch-dependent | `MissingPolicy \| undefined` |
 | `fill` | Optional / branch-dependent | `FillPaint \| undefined` |
 | `outline` | Optional / branch-dependent | `false \| MarkOutline \| undefined` |
 | `opacity` | Optional / branch-dependent | `number \| undefined` |
@@ -915,10 +915,10 @@ binding clears it. Domains and tick values are already normalized timestamps.
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
 ```typescript
-editPointMark(options: TargetedOptions<StrokeStyleDetails & { maxItems?: number | undefined; blend?: BlendMode; shadow?: MarkShadow | false; clip?: boolean; target?: string; missing?: "error" | "skip"; shape?: PointShape; fill?: FillPaint; outline?: MarkOutline | false; opacity?: number; stroke?: FilledMarkStroke; strokeWidth?: number; }>): ChartProgram;
+editPointMark(options: TargetedOptions<StrokeStyleDetails & { maxItems?: number | undefined; blend?: BlendMode; shadow?: MarkShadow | false; clip?: boolean; target?: string; missing?: MissingPolicy; shape?: PointShape; fill?: FillPaint; outline?: MarkOutline | false; opacity?: number; stroke?: FilledMarkStroke; strokeWidth?: number; }>): ChartProgram;
 ```
 
-Named option contracts: [`TargetedOptions`](./../types.md#type-targetedoptions) · [`StrokeStyleDetails`](./../types.md#type-strokestyledetails) · [`BlendMode`](./../types.md#type-blendmode) · [`MarkShadow`](./../types.md#type-markshadow) · [`PointShape`](./../types.md#type-pointshape) · [`FillPaint`](./../types.md#type-fillpaint) · [`MarkOutline`](./../types.md#type-markoutline) · [`FilledMarkStroke`](./../types.md#type-filledmarkstroke).
+Named option contracts: [`TargetedOptions`](./../types.md#type-targetedoptions) · [`StrokeStyleDetails`](./../types.md#type-strokestyledetails) · [`BlendMode`](./../types.md#type-blendmode) · [`MarkShadow`](./../types.md#type-markshadow) · [`MissingPolicy`](./../types.md#type-missingpolicy) · [`PointShape`](./../types.md#type-pointshape) · [`FillPaint`](./../types.md#type-fillpaint) · [`MarkOutline`](./../types.md#type-markoutline) · [`FilledMarkStroke`](./../types.md#type-filledmarkstroke).
 
 <details markdown="1">
 <summary>Declared options</summary>
@@ -935,7 +935,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `shadow` | Optional / branch-dependent | `false \| MarkShadow \| undefined` |
 | `clip` | Optional / branch-dependent | `boolean \| undefined` |
 | `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `missing` | Optional / branch-dependent | `"error" \| "skip" \| undefined` |
+| `missing` | Optional / branch-dependent | `MissingPolicy \| undefined` |
 | `shape` | Optional / branch-dependent | `PointShape \| undefined` |
 | `fill` | Optional / branch-dependent | `FillPaint \| undefined` |
 | `outline` | Optional / branch-dependent | `false \| MarkOutline \| undefined` |
@@ -963,10 +963,10 @@ Explicit `maxItems: undefined` restores the 50,000 default after raw/item prefli
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
 ```typescript
-editTickMark(options: TargetedOptions<StrokeStyleDetails & { blend?: BlendMode; shadow?: MarkShadow | false; clip?: boolean; target?: string; missing?: "error" | "skip"; length?: number; stroke?: string; strokeWidth?: number; opacity?: number; }>): ChartProgram;
+editTickMark(options: TargetedOptions<StrokeStyleDetails & { blend?: BlendMode; shadow?: MarkShadow | false; clip?: boolean; target?: string; missing?: MissingPolicy; length?: number; stroke?: string; strokeWidth?: number; opacity?: number; }>): ChartProgram;
 ```
 
-Named option contracts: [`TargetedOptions`](./../types.md#type-targetedoptions) · [`StrokeStyleDetails`](./../types.md#type-strokestyledetails) · [`BlendMode`](./../types.md#type-blendmode) · [`MarkShadow`](./../types.md#type-markshadow).
+Named option contracts: [`TargetedOptions`](./../types.md#type-targetedoptions) · [`StrokeStyleDetails`](./../types.md#type-strokestyledetails) · [`BlendMode`](./../types.md#type-blendmode) · [`MarkShadow`](./../types.md#type-markshadow) · [`MissingPolicy`](./../types.md#type-missingpolicy).
 
 <details markdown="1">
 <summary>Declared options</summary>
@@ -982,7 +982,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `shadow` | Optional / branch-dependent | `false \| MarkShadow \| undefined` |
 | `clip` | Optional / branch-dependent | `boolean \| undefined` |
 | `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `missing` | Optional / branch-dependent | `"error" \| "skip" \| undefined` |
+| `missing` | Optional / branch-dependent | `MissingPolicy \| undefined` |
 | `length` | Optional / branch-dependent | `number \| undefined` |
 | `stroke` | Optional / branch-dependent | `string \| undefined` |
 | `strokeWidth` | Optional / branch-dependent | `number \| undefined` |
@@ -1178,6 +1178,114 @@ Remove one stable mark owner and its owned state while preserving source data
 and independently shared resources. [Marks](../../api/marks.md)
 
 
+## `removeReferenceLine`
+
+**API layer:** user-facing. **Authoring roles:** H3.
+
+**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+
+```typescript
+removeReferenceLine(options?: TargetedOptions<RemoveChartNoteOptions>): ChartProgram;
+```
+
+Named option contracts: [`TargetedOptions`](./../types.md#type-targetedoptions) · [`RemoveChartNoteOptions`](./../types.md#type-removechartnoteoptions).
+
+<details markdown="1">
+<summary>Declared options</summary>
+
+Generated from the current TypeScript declaration. Union branches can require different combinations; optional does not mean every combination is valid.
+
+| Option | Presence | Type |
+| --- | --- | --- |
+| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+
+</details>
+
+Behavior, inference, resets, and errors: [removeReferenceLine, removeReferenceBand, removeStatisticalReference, removeAnnotation](./marks.md#removereferenceline-removereferenceband-removestatisticalreference-removeannotation).
+
+
+
+## `removeReferenceBand`
+
+**API layer:** user-facing. **Authoring roles:** H3.
+
+**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+
+```typescript
+removeReferenceBand(options?: TargetedOptions<RemoveChartNoteOptions>): ChartProgram;
+```
+
+Named option contracts: [`TargetedOptions`](./../types.md#type-targetedoptions) · [`RemoveChartNoteOptions`](./../types.md#type-removechartnoteoptions).
+
+<details markdown="1">
+<summary>Declared options</summary>
+
+Generated from the current TypeScript declaration. Union branches can require different combinations; optional does not mean every combination is valid.
+
+| Option | Presence | Type |
+| --- | --- | --- |
+| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+
+</details>
+
+Behavior, inference, resets, and errors: [removeReferenceLine, removeReferenceBand, removeStatisticalReference, removeAnnotation](./marks.md#removereferenceline-removereferenceband-removestatisticalreference-removeannotation).
+
+
+
+## `removeStatisticalReference`
+
+**API layer:** user-facing. **Authoring roles:** H3.
+
+**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+
+```typescript
+removeStatisticalReference(options?: TargetedOptions<RemoveChartNoteOptions>): ChartProgram;
+```
+
+Named option contracts: [`TargetedOptions`](./../types.md#type-targetedoptions) · [`RemoveChartNoteOptions`](./../types.md#type-removechartnoteoptions).
+
+<details markdown="1">
+<summary>Declared options</summary>
+
+Generated from the current TypeScript declaration. Union branches can require different combinations; optional does not mean every combination is valid.
+
+| Option | Presence | Type |
+| --- | --- | --- |
+| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+
+</details>
+
+Behavior, inference, resets, and errors: [removeReferenceLine, removeReferenceBand, removeStatisticalReference, removeAnnotation](./marks.md#removereferenceline-removereferenceband-removestatisticalreference-removeannotation).
+
+
+
+## `removeAnnotation`
+
+**API layer:** user-facing. **Authoring roles:** H3.
+
+**Availability:** Development; added after v0.0.13. See [release compatibility](../../version.md).
+
+```typescript
+removeAnnotation(options?: TargetedOptions<RemoveChartNoteOptions>): ChartProgram;
+```
+
+Named option contracts: [`TargetedOptions`](./../types.md#type-targetedoptions) · [`RemoveChartNoteOptions`](./../types.md#type-removechartnoteoptions).
+
+<details markdown="1">
+<summary>Declared options</summary>
+
+Generated from the current TypeScript declaration. Union branches can require different combinations; optional does not mean every combination is valid.
+
+| Option | Presence | Type |
+| --- | --- | --- |
+| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+
+</details>
+
+Behavior, inference, resets, and errors: [removeReferenceLine, removeReferenceBand, removeStatisticalReference, removeAnnotation](./marks.md#removereferenceline-removereferenceband-removestatisticalreference-removeannotation).
+
+
+
 ## `createLineMark`
 
 **API layer:** user-facing. **Authoring roles:** H2.
@@ -1185,10 +1293,10 @@ and independently shared resources. [Marks](../../api/marks.md)
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
 ```typescript
-createLineMark(options?: TargetedOptions<StrokeStyleDetails & { blend?: BlendMode; shadow?: MarkShadow | false; clip?: boolean; missing?: "error" | "break"; id?: string; data?: string; strokeWidth?: number; curve?: CurveInterpolation; tension?: number; stroke?: string; opacity?: number; closed?: boolean; }>): ChartProgram;
+createLineMark(options?: TargetedOptions<StrokeStyleDetails & { blend?: BlendMode; shadow?: MarkShadow | false; clip?: boolean; missing?: PathMissingPolicy; id?: string; data?: string; strokeWidth?: number; curve?: CurveInterpolation; tension?: number; stroke?: string; opacity?: number; closed?: boolean; }>): ChartProgram;
 ```
 
-Named option contracts: [`TargetedOptions`](./../types.md#type-targetedoptions) · [`StrokeStyleDetails`](./../types.md#type-strokestyledetails) · [`BlendMode`](./../types.md#type-blendmode) · [`MarkShadow`](./../types.md#type-markshadow) · [`CurveInterpolation`](./../types.md#type-curveinterpolation).
+Named option contracts: [`TargetedOptions`](./../types.md#type-targetedoptions) · [`StrokeStyleDetails`](./../types.md#type-strokestyledetails) · [`BlendMode`](./../types.md#type-blendmode) · [`MarkShadow`](./../types.md#type-markshadow) · [`PathMissingPolicy`](./../types.md#type-pathmissingpolicy) · [`CurveInterpolation`](./../types.md#type-curveinterpolation).
 
 <details markdown="1">
 <summary>Declared options</summary>
@@ -1203,7 +1311,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `blend` | Optional / branch-dependent | `BlendMode \| undefined` |
 | `shadow` | Optional / branch-dependent | `false \| MarkShadow \| undefined` |
 | `clip` | Optional / branch-dependent | `boolean \| undefined` |
-| `missing` | Optional / branch-dependent | `"break" \| "error" \| undefined` |
+| `missing` | Optional / branch-dependent | `PathMissingPolicy \| undefined` |
 | `id` | Optional / branch-dependent | `string \| undefined` |
 | `data` | Optional / branch-dependent | `string \| undefined` |
 | `strokeWidth` | Optional / branch-dependent | `number \| undefined` |
@@ -1241,10 +1349,10 @@ strict. Each run is a path and selection item; curves restart at each gap.
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
 ```typescript
-editLineMark(options: TargetedOptions<StrokeStyleDetails & { blend?: BlendMode; shadow?: MarkShadow | false; clip?: boolean; missing?: "error" | "break"; target?: string; strokeWidth?: number; curve?: CurveInterpolation; tension?: number; stroke?: string; opacity?: number; closed?: boolean; }>): ChartProgram;
+editLineMark(options: TargetedOptions<StrokeStyleDetails & { blend?: BlendMode; shadow?: MarkShadow | false; clip?: boolean; missing?: PathMissingPolicy; target?: string; strokeWidth?: number; curve?: CurveInterpolation; tension?: number; stroke?: string; opacity?: number; closed?: boolean; }>): ChartProgram;
 ```
 
-Named option contracts: [`TargetedOptions`](./../types.md#type-targetedoptions) · [`StrokeStyleDetails`](./../types.md#type-strokestyledetails) · [`BlendMode`](./../types.md#type-blendmode) · [`MarkShadow`](./../types.md#type-markshadow) · [`CurveInterpolation`](./../types.md#type-curveinterpolation).
+Named option contracts: [`TargetedOptions`](./../types.md#type-targetedoptions) · [`StrokeStyleDetails`](./../types.md#type-strokestyledetails) · [`BlendMode`](./../types.md#type-blendmode) · [`MarkShadow`](./../types.md#type-markshadow) · [`PathMissingPolicy`](./../types.md#type-pathmissingpolicy) · [`CurveInterpolation`](./../types.md#type-curveinterpolation).
 
 <details markdown="1">
 <summary>Declared options</summary>
@@ -1259,7 +1367,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `blend` | Optional / branch-dependent | `BlendMode \| undefined` |
 | `shadow` | Optional / branch-dependent | `false \| MarkShadow \| undefined` |
 | `clip` | Optional / branch-dependent | `boolean \| undefined` |
-| `missing` | Optional / branch-dependent | `"break" \| "error" \| undefined` |
+| `missing` | Optional / branch-dependent | `PathMissingPolicy \| undefined` |
 | `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 | `strokeWidth` | Optional / branch-dependent | `number \| undefined` |
 | `curve` | Optional / branch-dependent | `CurveInterpolation \| undefined` |
@@ -1287,10 +1395,10 @@ concrete path commands without changing field encodings. [Marks](../../api/marks
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
 ```typescript
-createBarMark(options?: TargetedOptions<RectStyleDetails & { blend?: BlendMode; shadow?: MarkShadow | false; clip?: boolean; id?: string; data?: string; orientation?: "vertical" | "horizontal"; missing?: "error" | "skip"; fill?: FillPaint; outline?: MarkOutline | false; opacity?: number; stroke?: FilledMarkStroke; strokeWidth?: number; }>): ChartProgram;
+createBarMark(options?: TargetedOptions<RectStyleDetails & { blend?: BlendMode; shadow?: MarkShadow | false; clip?: boolean; id?: string; data?: string; orientation?: "vertical" | "horizontal"; missing?: MissingPolicy; fill?: FillPaint; outline?: MarkOutline | false; opacity?: number; stroke?: FilledMarkStroke; strokeWidth?: number; }>): ChartProgram;
 ```
 
-Named option contracts: [`TargetedOptions`](./../types.md#type-targetedoptions) · [`RectStyleDetails`](./../types.md#type-rectstyledetails) · [`BlendMode`](./../types.md#type-blendmode) · [`MarkShadow`](./../types.md#type-markshadow) · [`FillPaint`](./../types.md#type-fillpaint) · [`MarkOutline`](./../types.md#type-markoutline) · [`FilledMarkStroke`](./../types.md#type-filledmarkstroke).
+Named option contracts: [`TargetedOptions`](./../types.md#type-targetedoptions) · [`RectStyleDetails`](./../types.md#type-rectstyledetails) · [`BlendMode`](./../types.md#type-blendmode) · [`MarkShadow`](./../types.md#type-markshadow) · [`MissingPolicy`](./../types.md#type-missingpolicy) · [`FillPaint`](./../types.md#type-fillpaint) · [`MarkOutline`](./../types.md#type-markoutline) · [`FilledMarkStroke`](./../types.md#type-filledmarkstroke).
 
 <details markdown="1">
 <summary>Declared options</summary>
@@ -1313,7 +1421,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `id` | Optional / branch-dependent | `string \| undefined` |
 | `data` | Optional / branch-dependent | `string \| undefined` |
 | `orientation` | Optional / branch-dependent | `"horizontal" \| "vertical" \| undefined` |
-| `missing` | Optional / branch-dependent | `"error" \| "skip" \| undefined` |
+| `missing` | Optional / branch-dependent | `MissingPolicy \| undefined` |
 | `fill` | Optional / branch-dependent | `FillPaint \| undefined` |
 | `outline` | Optional / branch-dependent | `false \| MarkOutline \| undefined` |
 | `opacity` | Optional / branch-dependent | `number \| undefined` |
@@ -1345,10 +1453,10 @@ Omitted corners fall back to the global radius or zero; edits retain unspecified
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
 ```typescript
-editBarMark(options: TargetedOptions<RectStyleDetails & { blend?: BlendMode; shadow?: MarkShadow | false; clip?: boolean; target?: string; missing?: "error" | "skip"; fill?: FillPaint; outline?: MarkOutline | false; opacity?: number; stroke?: FilledMarkStroke; strokeWidth?: number; }>): ChartProgram;
+editBarMark(options: TargetedOptions<RectStyleDetails & { blend?: BlendMode; shadow?: MarkShadow | false; clip?: boolean; target?: string; missing?: MissingPolicy; fill?: FillPaint; outline?: MarkOutline | false; opacity?: number; stroke?: FilledMarkStroke; strokeWidth?: number; }>): ChartProgram;
 ```
 
-Named option contracts: [`TargetedOptions`](./../types.md#type-targetedoptions) · [`RectStyleDetails`](./../types.md#type-rectstyledetails) · [`BlendMode`](./../types.md#type-blendmode) · [`MarkShadow`](./../types.md#type-markshadow) · [`FillPaint`](./../types.md#type-fillpaint) · [`MarkOutline`](./../types.md#type-markoutline) · [`FilledMarkStroke`](./../types.md#type-filledmarkstroke).
+Named option contracts: [`TargetedOptions`](./../types.md#type-targetedoptions) · [`RectStyleDetails`](./../types.md#type-rectstyledetails) · [`BlendMode`](./../types.md#type-blendmode) · [`MarkShadow`](./../types.md#type-markshadow) · [`MissingPolicy`](./../types.md#type-missingpolicy) · [`FillPaint`](./../types.md#type-fillpaint) · [`MarkOutline`](./../types.md#type-markoutline) · [`FilledMarkStroke`](./../types.md#type-filledmarkstroke).
 
 <details markdown="1">
 <summary>Declared options</summary>
@@ -1369,7 +1477,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `shadow` | Optional / branch-dependent | `false \| MarkShadow \| undefined` |
 | `clip` | Optional / branch-dependent | `boolean \| undefined` |
 | `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `missing` | Optional / branch-dependent | `"error" \| "skip" \| undefined` |
+| `missing` | Optional / branch-dependent | `MissingPolicy \| undefined` |
 | `fill` | Optional / branch-dependent | `FillPaint \| undefined` |
 | `outline` | Optional / branch-dependent | `false \| MarkOutline \| undefined` |
 | `opacity` | Optional / branch-dependent | `number \| undefined` |
@@ -1406,10 +1514,10 @@ Omitted corners fall back to the global radius or zero; edits retain unspecified
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
 ```typescript
-createAreaMark(options?: TargetedOptions<StrokeStyleDetails & { blend?: BlendMode; shadow?: MarkShadow | false; clip?: boolean; id?: string; data?: string; fill?: FillPaint; outline?: MarkOutline | false; opacity?: number; stroke?: string; strokeWidth?: number; curve?: CurveInterpolation; missing?: "error" | "break"; }>): ChartProgram;
+createAreaMark(options?: TargetedOptions<StrokeStyleDetails & { blend?: BlendMode; shadow?: MarkShadow | false; clip?: boolean; id?: string; data?: string; fill?: FillPaint; outline?: MarkOutline | false; opacity?: number; stroke?: string; strokeWidth?: number; curve?: CurveInterpolation; missing?: PathMissingPolicy; }>): ChartProgram;
 ```
 
-Named option contracts: [`TargetedOptions`](./../types.md#type-targetedoptions) · [`StrokeStyleDetails`](./../types.md#type-strokestyledetails) · [`BlendMode`](./../types.md#type-blendmode) · [`MarkShadow`](./../types.md#type-markshadow) · [`FillPaint`](./../types.md#type-fillpaint) · [`MarkOutline`](./../types.md#type-markoutline) · [`CurveInterpolation`](./../types.md#type-curveinterpolation).
+Named option contracts: [`TargetedOptions`](./../types.md#type-targetedoptions) · [`StrokeStyleDetails`](./../types.md#type-strokestyledetails) · [`BlendMode`](./../types.md#type-blendmode) · [`MarkShadow`](./../types.md#type-markshadow) · [`FillPaint`](./../types.md#type-fillpaint) · [`MarkOutline`](./../types.md#type-markoutline) · [`CurveInterpolation`](./../types.md#type-curveinterpolation) · [`PathMissingPolicy`](./../types.md#type-pathmissingpolicy).
 
 <details markdown="1">
 <summary>Declared options</summary>
@@ -1432,7 +1540,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `stroke` | Optional / branch-dependent | `string \| undefined` |
 | `strokeWidth` | Optional / branch-dependent | `number \| undefined` |
 | `curve` | Optional / branch-dependent | `CurveInterpolation \| undefined` |
-| `missing` | Optional / branch-dependent | `"break" \| "error" \| undefined` |
+| `missing` | Optional / branch-dependent | `PathMissingPolicy \| undefined` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
@@ -1549,10 +1657,10 @@ accepts the same styles. [Rule marks](../../api/marks/rule.md)
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
 ```typescript
-editAreaMark(options: TargetedOptions<StrokeStyleDetails & { blend?: BlendMode; shadow?: MarkShadow | false; clip?: boolean; target?: string; fill?: FillPaint; outline?: MarkOutline | false; opacity?: number; stroke?: string | false; strokeWidth?: number; curve?: CurveInterpolation; missing?: "error" | "break"; }>): ChartProgram;
+editAreaMark(options: TargetedOptions<StrokeStyleDetails & { blend?: BlendMode; shadow?: MarkShadow | false; clip?: boolean; target?: string; fill?: FillPaint; outline?: MarkOutline | false; opacity?: number; stroke?: string | false; strokeWidth?: number; curve?: CurveInterpolation; missing?: PathMissingPolicy; }>): ChartProgram;
 ```
 
-Named option contracts: [`TargetedOptions`](./../types.md#type-targetedoptions) · [`StrokeStyleDetails`](./../types.md#type-strokestyledetails) · [`BlendMode`](./../types.md#type-blendmode) · [`MarkShadow`](./../types.md#type-markshadow) · [`FillPaint`](./../types.md#type-fillpaint) · [`MarkOutline`](./../types.md#type-markoutline) · [`CurveInterpolation`](./../types.md#type-curveinterpolation).
+Named option contracts: [`TargetedOptions`](./../types.md#type-targetedoptions) · [`StrokeStyleDetails`](./../types.md#type-strokestyledetails) · [`BlendMode`](./../types.md#type-blendmode) · [`MarkShadow`](./../types.md#type-markshadow) · [`FillPaint`](./../types.md#type-fillpaint) · [`MarkOutline`](./../types.md#type-markoutline) · [`CurveInterpolation`](./../types.md#type-curveinterpolation) · [`PathMissingPolicy`](./../types.md#type-pathmissingpolicy).
 
 <details markdown="1">
 <summary>Declared options</summary>
@@ -1574,7 +1682,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `stroke` | Optional / branch-dependent | `string \| false \| undefined` |
 | `strokeWidth` | Optional / branch-dependent | `number \| undefined` |
 | `curve` | Optional / branch-dependent | `CurveInterpolation \| undefined` |
-| `missing` | Optional / branch-dependent | `"break" \| "error" \| undefined` |
+| `missing` | Optional / branch-dependent | `PathMissingPolicy \| undefined` |
 
 </details>
 
@@ -1707,7 +1815,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `clip` | Optional / branch-dependent | `boolean \| undefined` |
 | `id` | Optional / branch-dependent | `string \| undefined` |
 | `data` | Optional / branch-dependent | `string \| undefined` |
-| `missing` | Optional / branch-dependent | `"error" \| "skip" \| undefined` |
+| `missing` | Optional / branch-dependent | `MissingPolicy \| undefined` |
 | `fill` | Optional / branch-dependent | `FillPaint \| undefined` |
 | `outline` | Optional / branch-dependent | `false \| MarkOutline \| undefined` |
 | `opacity` | Optional / branch-dependent | `number \| undefined` |
@@ -1773,7 +1881,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `blend` | Optional / branch-dependent | `BlendMode \| undefined` |
 | `shadow` | Optional / branch-dependent | `false \| MarkShadow \| undefined` |
 | `clip` | Optional / branch-dependent | `boolean \| undefined` |
-| `missing` | Optional / branch-dependent | `"error" \| "skip" \| undefined` |
+| `missing` | Optional / branch-dependent | `MissingPolicy \| undefined` |
 | `fill` | Optional / branch-dependent | `FillPaint \| undefined` |
 | `outline` | Optional / branch-dependent | `false \| MarkOutline \| undefined` |
 | `opacity` | Optional / branch-dependent | `number \| undefined` |
@@ -3285,6 +3393,20 @@ editTablePlot({ target?, data?, coordinate?, columns?, sortBy?, rowLimit?, rowHe
 
 Patch table meaning and appearance while preserving typed row and column identities. See [Table plots](../../api/table.md).
 
+
+## `removeReferenceLine`, `removeReferenceBand`, `removeStatisticalReference`, `removeAnnotation`
+
+```javascript
+removeReferenceLine({ target? })
+removeReferenceBand({ target? })
+removeStatisticalReference({ target? })
+removeAnnotation({ target? })
+```
+
+Remove one note of the kind the matching create action made, through
+`removeMark`. Without `target` the note made last, or the only one, is removed;
+a chart that has none, or a `target` of another kind, is returned unchanged.
+[Marks](../../api/marks.md)
 
 ## Related
 

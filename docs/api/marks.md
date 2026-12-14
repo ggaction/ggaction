@@ -96,13 +96,22 @@ See the [mark action reference](../reference/actions/marks.md) for exact signatu
 | Image | `createImageMark` | `editImageMark` | One image item |
 
 Point, Bar, Rect, Tick, Rule, and row-backed Text marks accept
-`missing: "error" | "skip"` in their create and edit actions. The explicit
-`"error"` policy rejects the first `null`, absent, or `undefined` value in any
-field-backed active encoding. `"skip"` removes that row from every scale domain
-and concrete item calculation for the mark, so its selections, labels, and
-inspection counts use the same eligible set. Omission preserves the earlier
-per-mark behavior. Area keeps its separate `"error" | "break"` series policy;
-Arc missing values must be handled by the data or aggregate policy.
+`missing: "skip" | "error"` in their create and edit actions (`"drop"` is the
+same word as `"skip"`). `"skip"` removes a row with a `null` or absent value in
+a field-backed active encoding from every scale domain and concrete item
+calculation for the mark, so its selections, labels, and inspection counts use
+the same eligible set; `inspectProgram` reports a `missing-skipped` finding
+naming the mark, the count and the fields. `"error"` rejects the first such
+row, and a mark action that states no policy keeps that strict default. A plot
+action (`createScatterPlot`, `createBarPlot`, `createHeatmap`, `createLinePlot`
+and the statistical plots) that states no policy states `"skip"` for its mark
+when its rows miss a value of a field it maps, so a plot draws what it can;
+over complete rows it stores no policy, as before. A field read through a scale
+with `unknown` keeps its rows: the fallback draws them. Line and Area take
+`"skip" | "break" | "error"`; a path leaves the row out and breaks there, so
+`"skip"` is stored as `"break"`, and `createLinePlot({ missing })` says the
+same as `line.missing`. Arc missing values must be handled by the data or
+aggregate policy.
 
 Use `removeMark({ target? })` to remove one complete stable mark owner. It also
 removes generated composite children, unreferenced generated datasets, owned
@@ -121,6 +130,13 @@ const barsOnly = layeredProgram.removeMark({ target: "points" });
 
 Generated children such as regression lines cannot be removed directly;
 select their stable owner instead.
+
+Each chart note has the remover named after its create action:
+`removeReferenceLine`, `removeReferenceBand`, `removeStatisticalReference`
+and `removeAnnotation`, each `({ target? })`. Each removes one note of its kind
+through `removeMark`; without `target` it removes the note made last, or the
+only one. A chart without such a note, or a `target` of another kind, is
+returned unchanged.
 
 Creation establishes semantic ownership but may leave an empty collection.
 Concrete graphics appear when the required encodings make the mark renderable.

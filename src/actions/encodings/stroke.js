@@ -16,7 +16,7 @@ import { validateContinuousColorConsumer, validateTickColorChannels } from
 import { validatePathGroupAppearance } from "../../materialization/marks/grouping.js";
 import { resolveColorReassignmentScaleOptions } from "./color/policy.js";
 import { validateRuleStroke } from "../../grammar/ruleAppearance.js";
-import { assertEncodingReleasable } from "./shared.js";
+import { assertEncodingReleasable, inferAppearanceFieldType } from "./shared.js";
 import {
   resolveColorScaleDefinition,
   resolveQuantitativeColorScaleDefinition
@@ -169,7 +169,8 @@ export const encodeStroke = /* @__PURE__ */ action(
       return rematerializeEncoding(next, target, "stroke", undefined, layer);
     }
 
-    const fieldType = args.fieldType ?? "nominal";
+    const fieldType = args.fieldType ??
+      inferAppearanceFieldType(layer, sourceDataset?.values, args.field, "stroke", ["nominal", "quantitative"], args.scale);
     const dataset = applyRequestedItemMissingPolicy(layer, sourceDataset, args.field);
     const previous = layer.encoding?.stroke;
     const temporalUnit = resolveTemporalUnit(args, fieldType, previous);

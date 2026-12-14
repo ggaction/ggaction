@@ -26,6 +26,21 @@ export function isChartNoteLayer(program, layer) {
     config?.statisticalReference !== undefined;
 }
 
+// The kinds of chart note a layer is, by the create action that made it: a
+// statistical reference is drawn as a reference line or band, so it is both.
+// An annotation is a text mark with constant text, or one anchored to the screen.
+export function chartNoteKinds(program, layer) {
+  const config = program.markConfigs?.[layer.id];
+  const kinds = [];
+  const reference = config?.referenceAuthoring !== undefined || config?.statisticalReference !== undefined;
+  if (reference && layer.mark?.type === "rule") kinds.push("referenceLine");
+  if (reference && layer.mark?.type === "rect") kinds.push("referenceBand");
+  if (config?.statisticalReference !== undefined) kinds.push("statisticalReference");
+  if (layer.mark?.type === "text" && (layer.annotationAnchor !== undefined ||
+      Object.hasOwn(layer.encoding?.text ?? {}, "datum"))) kinds.push("annotation");
+  return kinds;
+}
+
 // The layer an untargeted call edits. The mark made last is the default, so a
 // mark can be styled right after it is created. A mark and what was added to
 // explain it (its labels, stems and whiskers, annotations, reference lines)

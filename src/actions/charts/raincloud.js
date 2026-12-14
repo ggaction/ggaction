@@ -366,7 +366,7 @@ function normalizeCreate(program, args, operation) {
   return {
     id,
     source,
-    missing: args.missing ?? "error",
+    ...(args.missing === undefined ? {} : { missing: args.missing }),
     ...(args.coordinate === undefined ? {} : { coordinate: args.coordinate }),
     category,
     value,
@@ -429,7 +429,7 @@ export const editRaincloudPlot = /* @__PURE__ */ action(
       return {
         id: current.id,
         data: Object.hasOwn(args, "data") ? args.data : current.source,
-        missing: args.missing ?? current.missing,
+        ...((args.missing ?? current.missing) === undefined ? {} : { missing: args.missing ?? current.missing }),
         ...(Object.hasOwn(args, "coordinate") ? { coordinate: args.coordinate }
           : current.coordinate === undefined ? {} : { coordinate: current.coordinate }),
         category,

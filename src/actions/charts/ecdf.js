@@ -1,4 +1,5 @@
 import { nothingStated } from "../../core/diagnostics.js";
+import { isPlainObject } from "../../core/immutable.js";
 import { withGuideLayoutValidation } from "../../materialization/guides/layout.js";
 import { positionScaleBindings } from "../encodings/position/scope.js";
 import { assertFacadeBindingFrame } from "./frame.js";
@@ -77,7 +78,9 @@ export const createECDFPlot = /* @__PURE__ */ action(
   function (given = {}) {
     const operation = "createECDFPlot";
     validateFacadeOptions(given, OPTIONS, operation);
-    const args = seriesFromColor(given);
+    // A weight is named as every weight option names it: a field string or `{ field }`.
+    const args = seriesFromColor(isPlainObject(given.weight) && Object.keys(given.weight).every(key => ["field", "kind"].includes(key))
+      ? { ...given, weight: given.weight.field } : given);
     const id = resolveFacadeId(this, args.id, { defaultId: "ecdfPlot", operation });
     const source = resolveFacadeData(this, args.data, operation);
     validateNonEmptyString(args.field, `${operation} field`);

@@ -744,10 +744,11 @@ export function compactActionCardByteLimit(name) {
   // (category, value, aggregate and summary, series synonyms, orientation):
   // every word is listed, also beside the options it can be mixed with.
   // createDensityPlot measures 3876 bytes, so their ceilings rise by 340.
+  // Naming its own remover (removeReferenceBand) measures createReferenceBand at 3828 bytes.
   const roleWords = /^create(?:[A-Z]\w*Plot|Histogram|Heatmap)$/.test(name) &&
     !["createLayerPlot", "createAdjacentPlot"].includes(name) ? 340 : 0;
   return 180 + roleWords + ({editMarkSelection: 3430, editLegend: 4505, createLegend: 3873, createMarkLabels: 3890,
-    createAnnotation: 4090, editAnnotation: 3600, createRegressionPlot: 3515, createReferenceBand: 3630}[name] ?? 3360);
+    createAnnotation: 4090, editAnnotation: 3600, createRegressionPlot: 3515, createReferenceBand: 3650}[name] ?? 3360);
 }
 
 export async function buildActionCards() {

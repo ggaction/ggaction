@@ -37,14 +37,18 @@ test("explicit break preserves raw rows and draws two paths without a bridge", (
   assert.equal(exportAccessibleData(p).views[0].rows.length, 4);
 });
 
-test("strict default and explicit error reject nulls; no-gap output is unchanged", () => {
-  assert.throws(() => build(rows, {}), /finite number at row 2/);
+test("a plot that states no policy breaks at nulls; explicit error rejects them; no-gap output is unchanged", () => {
+  // createLinePlot states "break" for its line when its rows miss a position (FLOW-24).
+  assert.equal(renderToSVG(build(rows, {})), renderToSVG(build(rows)));
+  assert.equal(build(rows, {}).semanticSpec.layers[0].mark.missing, "break");
+  assert.throws(() => base(rows).createLineMark({ id: "bare" }).encodeX(x).encodeY(y), /finite number at row 2/);
   assert.throws(() => build(rows, { missing: "error" }), /finite number at row 2/);
   const complete = rows.filter(row => row.y !== null);
   assertEquivalentMeaning(build(complete).graphicSpec, build(complete, {}).graphicSpec);
   assert.equal(renderToSVG(build(complete)), renderToSVG(build(complete, {})));
   assert.deepEqual(build(complete, {}).semanticSpec.layers[0].mark, { type: "line" });
-  assert.throws(() => base().createLineMark({ missing: "drop" }), /Line missing/);
+  assert.equal(base().createLineMark({ missing: "drop" }).semanticSpec.layers[0].mark.missing, "break");
+  assert.throws(() => base().createLineMark({ missing: "zero" }), /Line missing/);
 });
 
 test("null and absent positions are boundaries; invalid nonmissing inputs remain errors", () => {

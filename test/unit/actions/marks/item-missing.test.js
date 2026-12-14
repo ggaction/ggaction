@@ -63,9 +63,11 @@ test("independent item missing:error rejects the first missing encoded field ato
 });
 
 test("series and aggregate mark families keep their distinct missing contracts", () => {
+  // A path leaves the row out and breaks there: "skip" is the same request as "break".
+  assert.equal(source().createAreaMark({ missing: "skip" }).semanticSpec.layers[0].mark.missing, "break");
   assert.throws(
-    () => source().createAreaMark({ missing: "skip" }),
-    /Area missing must be "error" or "break"/
+    () => source().createAreaMark({ missing: "zero" }),
+    /Area missing must be "skip", "break" or "error"/
   );
   assert.throws(
     () => source().createArcMark({ missing: "skip" }),

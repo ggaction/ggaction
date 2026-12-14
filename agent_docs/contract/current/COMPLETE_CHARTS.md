@@ -427,8 +427,9 @@ Full과 Basic program이 같은 reader를 쓴다. `createLayerPlot`·`createAdja
 ## Complete-case policy for statistical facades
 
 `createStripPlot`, `createBeeswarmPlot`, `createRaincloudPlot`, `createDotPlot`,
-`createLollipopPlot`, and `createDumbbellPlot` accept `missing: "error" | "skip"`.
-The default remains `"error"`. Strip/Beeswarm use the point owner's row policy,
+`createLollipopPlot`, and `createDumbbellPlot` accept `missing: "skip" | "error"` (`"drop"` reads `"skip"`).
+Omission skips: when a source row misses a role field the facade owns the same complete-case filters as
+`"skip"`; with complete rows it owns none (`prepareFacadeMissingData`). `"error"` refuses the row. Strip/Beeswarm use the point owner's row policy,
 including later appearance encodings. Raincloud and endpoint facades materialize
 one complete-case source using their category, measure, and mapped appearance
 roles; their statistical children share that population. The facade retains its

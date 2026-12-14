@@ -2,6 +2,7 @@ import { registerTableMarkActions } from "./table/index.js";
 import { registerTrailMarkActions } from "./trail/index.js";
 import { registerImageMarkActions } from "./image/index.js";
 import { removeMark } from "./remove.js";
+import { registerNoteRemovalActions } from "./noteRemovers.js";
 import {
   createStatisticalReference,
   createReferenceLine,
@@ -39,6 +40,7 @@ export function registerMarkActions(ProgramClass) {
   registerTextMarkActions(ProgramClass);
   registerTickMarkActions(ProgramClass);
   ProgramClass.prototype.removeMark = removeMark;
+  registerNoteRemovalActions(ProgramClass);
   ProgramClass.prototype.createStatisticalReference = createStatisticalReference;
   ProgramClass.prototype.createReferenceLine = createReferenceLine;
   ProgramClass.prototype.createReferenceBand = createReferenceBand;

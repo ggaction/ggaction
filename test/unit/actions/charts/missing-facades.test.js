@@ -15,8 +15,10 @@ const endpointCases = [
 ];
 for (const [method, options] of endpointCases) test(`${method} complete cases retain original-source role editing and removal`, () => {
   const input = base();
-  assert.throws(() => input[method]({ id: 'plot', ...options, guides: false }), /null|nominal|category|missing/i);
+  // Stating no policy skips the incomplete rows, as missing: 'skip' does; 'error' refuses them.
+  assert.throws(() => input[method]({ id: 'plot', ...options, missing: 'error', guides: false }), /null|nominal|category|missing/i);
   const p = input[method]({ id: 'plot', ...options, missing: 'skip', guides: false });
+  assert.deepEqual(input[method]({ id: 'plot', ...options, guides: false }).semanticSpec, p.semanticSpec);
   const config = p.markConfigs.plot.endpointPlot;
   assert.equal(config.source, 'source');
   assert.equal(getPlotComposition(p, { target: 'plot' }).data, 'source');

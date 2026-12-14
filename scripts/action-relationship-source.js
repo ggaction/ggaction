@@ -535,6 +535,15 @@ export function buildActionRelationshipPrograms() {
       .createScatterPlot({ id: "points", x: "x", y: "y", guides: false })
       .facet({ field: "g" })
       .removeFacet(),
+    chart().createCanvas({ width: 400, height: 300, margin: 40 })
+      .createData({ values: [{ x: "A", y: 2, g: "p" }, { x: "B", y: 4, g: "q" }] })
+      .createBarPlot({ id: "bars", x: "x", y: "y", color: "g" })
+      .createReferenceLine({ id: "line", y: 3 }).removeReferenceLine({ target: "line" })
+      .createReferenceBand({ id: "band", y: [2, 3] }).removeReferenceBand({ target: "band" })
+      .createStatisticalReference({ id: "mean", source: "bars", axis: "y" }).removeStatisticalReference({ target: "mean" })
+      .createAnnotation({ id: "note", text: "note", x: "A", y: 3 }).removeAnnotation({ target: "note" })
+      .removeAxes()
+      .removeGuides(),
     ...[false, true].map(band => chart()
       .createCanvas({ width: 400, height: 300, margin: 40 })
       .createData({ values: [{ x: 1, y: 2 }, { x: 2, y: 4 }] })

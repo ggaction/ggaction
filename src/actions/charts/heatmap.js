@@ -1,3 +1,4 @@
+import { plotMissing } from './missing.js';
 import { normalizeBin2DTransform } from "../../grammar/bin2d.js";
 import { assertFacadePositionFrame, assertFacadeBindingFrame } from "./frame.js";
 import { findSemanticScale } from "../../selectors/scales.js";
@@ -24,7 +25,7 @@ import {
 
 const OPERATION = "createHeatmap";
 const OPTIONS = [
-  "id", "data", "coordinate", "x", "y", "bin", "color", "rect", "guides"
+  "id", "data", "coordinate", "x", "y", "bin", "color", "rect", "guides", "missing"
 ];
 const RECT_OPTIONS = [
   "clip",   "opacity", "stroke", "strokeWidth", ...RECT_STYLE_PROPERTIES
@@ -165,10 +166,12 @@ export const createHeatmap = /* @__PURE__ */ action(
       if (summarized !== undefined) {
         return summarized.program.createHeatmap({ ...args, id, data: summarized.data, color: summarized.measure });
       }
-      assertFacadePositionFrame(this, { id, data, mark: { type: "rect", ...rect }, coordinate: args.coordinate,
+      const missing = plotMissing(this, data, args, ["x", "y", "color"]);
+      const stated = missing === undefined ? {} : { missing };
+      assertFacadePositionFrame(this, { id, data, mark: { type: "rect", ...rect, ...stated }, coordinate: args.coordinate,
         positions: [["x", x], ["y", y]], guides });
       let next = this
-        .createRectMark({ id, data, ...rect })
+        .createRectMark({ id, data, ...rect, ...stated })
         .encodeX(positionArgs(x, { target: id, coordinate: args.coordinate }))
         .encodeY(positionArgs(y, { target: id, coordinate: args.coordinate }));
       if (color !== undefined) next = next.encodeColor(targetArgs(color, id));

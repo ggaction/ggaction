@@ -1,3 +1,5 @@
+import { countItemMissingRows, ITEM_MISSING_MARK_TYPES, resolveItemMissing } from "./grammar/itemMissing.js";
+import { neighbouringOptionNames, optionRoute } from "./core/optionAliases.js";
 import { ADOPTED_LABEL_POLICY } from "./grammar/responsiveLabels.js";
 import { layoutAdaptations } from "./materialization/guides/layoutAdaptations.js";
 import { resolveTablePlot } from "./materialization/table/plot.js";
@@ -263,7 +265,11 @@ export function describeAction(program, { action, target, options = {}, execute 
       findings: [{ severity: "info", code: "unsupported-format", reason: "descriptor-unavailable", message: `Action "${action}" is registered but its static option descriptor is unavailable.` }]
     });
   }
-  const unknown = Object.keys(options).find(key => !optionNames.includes(key));
+  // A neighbouring word the action reads as its own (optionAliases.js) is not unknown.
+  const saidInNeighbouringWords = key => !Object.hasOwn(options, key) ? false
+    : optionRoute(key) !== undefined ? typeof program[optionRoute(key).action] === "function"
+    : neighbouringOptionNames(key).some(name => optionNames.includes(name) && !Object.hasOwn(options, name));
+  const unknown = Object.keys(options).find(key => !optionNames.includes(key) && !saidInNeighbouringWords(key));
   const required = descriptor?.options.filter(option => option.required).map(option => option.path) ?? [];
   // An inspection target on a mark or dataset is the action's own target.
   const inspected = ["mark", "data"].includes(target?.kind) ? target.id : undefined;
@@ -661,8 +667,8 @@ function inspectMark(program, layer, childPath, appearance, scopedKey) {
       { reason: "opacity-zero", count: opacityZero },
       { reason: "zero-size", count: zeroSize },
       { reason: "outside-clip", count: outside },
-      { reason: "missing-skipped", count: layer.mark?.missing === "skip" && dataset?.values
-        ? Math.max(0, dataset.values.length - items.length) : null }
+      { reason: "missing-skipped", count: ITEM_MISSING_MARK_TYPES.includes(layer.mark?.type) &&
+        resolveItemMissing(layer) === "skip" && dataset?.values ? countItemMissingRows(layer, dataset).count : null }
     ],
     ...(hierarchy?.view === undefined ? {} : { partition: { focusKey: hierarchy.view.focusKey, breadcrumbKeys: hierarchy.view.breadcrumbKeys, levels: hierarchy.view.levels, diagnostics: hierarchy.view.diagnostics, ...(hierarchy.view.recovery ? { recovery: hierarchy.view.recovery } : {}) } }),
     bounds: union,
@@ -751,6 +757,39 @@ function keptAxisTitleFindings(program, path) {
   });
 }
 
+// A dataset derived from another (filterData, summaries, …) that nothing
+// reads changes no picture: say so, with the two calls that settle it.
+function unreadDataFindings(program, path) {
+  const { datasets, layers, resources } = program.semanticSpec;
+  // The data configs record each derived dataset's own lineage, not a reader of it.
+  const { data: _lineage, ...configs } = program.materializationConfigs;
+  const elsewhere = JSON.stringify([layers, resources, configs]);
+  return datasets.flatMap(dataset => {
+    if (dataset.source === undefined) return [];
+    const quoted = JSON.stringify(dataset.id);
+    if (datasets.some(other => other.source === dataset.id) || elsewhere.includes(quoted)) return [];
+    return [{ severity: "info", code: "unused-resource", reason: "unread-data", resource: resourceRef("dataset", dataset.id, path),
+      message: `Dataset ${quoted} is derived from ${JSON.stringify(dataset.source)} but no mark reads it, so it changes nothing drawn. ` +
+        `Draw it with a mark's data: ${quoted}, or remove it with removeData({ id: ${quoted} }).` }];
+  });
+}
+
+// A mark that skips rows with a missing field draws the rest: say how many
+// it left out, and the call that refuses them instead.
+function missingRowFindings(program, path) {
+  return program.semanticSpec.layers.flatMap(layer => {
+    if (!ITEM_MISSING_MARK_TYPES.includes(layer.mark?.type) || resolveItemMissing(layer) !== "skip") return [];
+    let dataset;
+    try { dataset = findDataset(program, layer.data); } catch { return []; }
+    const { count, fields } = countItemMissingRows(layer, dataset);
+    if (count === 0) return [];
+    return [{ severity: "info", code: "missing-input", reason: "missing-skipped",
+      resource: { kind: "mark", id: layer.id, ...(path.length === 0 ? {} : { childPath: path }) },
+      message: `Mark "${layer.id}" leaves out ${count} row${count === 1 ? "" : "s"} with a missing ` +
+        `${fields.map(field => `"${field}"`).join(", ")}. Fill or filter those rows, or say missing: "error" to refuse them.` }];
+  });
+}
+
 export function inspectProgram(program, { target } = {}) {
   requireProgram(program);
   if (target !== undefined) validateTarget(target);
@@ -796,6 +835,8 @@ export function inspectProgram(program, { target } = {}) {
     }
     if (target === undefined || canonical(path) === canonical(target.childPath ?? [])) {
       grown.push(...keptAxisTitleFindings(current, path));
+      grown.push(...missingRowFindings(current, path));
+      grown.push(...unreadDataFindings(current, path));
       // Text the layout drew differently from what was written: say so, so an
       // editor reading the chart back sees what changed and why.
       for (const { code, reason, guide, message } of layoutAdaptations(current)) {

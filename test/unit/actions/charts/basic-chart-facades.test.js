@@ -220,11 +220,14 @@ test("draws a materialized window output directly on a temporal line", () => {
   assert.notDeepEqual(raw.graphicSpec.objects.linePlot.items, program.graphicSpec.objects.linePlot.items);
 });
 
-test("rejects ambiguous dash shorthand and Polar-only closure before authoring", () => {
+test("reads a dash string as a named style or a field, and rejects Polar-only closure before authoring", () => {
   const source = base();
+  // A string names a dash style when it is one, and a field otherwise, as a colour string names a field.
+  assert.deepEqual(source.createLinePlot({ x: "x", y: "y", strokeDash: "dashed" })
+    .semanticSpec.layers[0].encoding.strokeDash, { datum: "dashed" });
   assert.throws(
-    () => source.createLinePlot({ x: "x", y: "y", strokeDash: "dashed" }),
-    /must be an encodeStrokeDash option object/
+    () => source.createLinePlot({ x: "x", y: "y", strokeDash: 4 }),
+    /must be a field string, a dash style or an encodeStrokeDash option object/
   );
   assert.throws(
     () => source.createLinePlot({ x: "x", y: "y", line: { closed: true } }),

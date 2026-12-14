@@ -36,7 +36,8 @@ test("a gradient plot's density legend returns to its place when the hue legend 
 const cases = {
   "series and size": { color: "c", size: "w" },
   "color and shape": { color: "c", shape: "k" },
-  "gradient and size": { color: "v", size: "w" }
+  // A numeric colour field now reads quantitative; this case pins the categorical block it was written against.
+  "gradient and size": { color: { field: "v", fieldType: "nominal" }, size: "w" }
 };
 
 for (const position of ["right", "bottom", "left", "top"]) {

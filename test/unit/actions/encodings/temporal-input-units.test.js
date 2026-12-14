@@ -144,7 +144,8 @@ test("Line and Bar temporal grouping uses normalized values while analytical def
   assert.deepEqual(source(duplicateRows).createBarPlot({ x: temporal(), y: { field: "y", aggregate: "sum" }, guides: false })
     .semanticSpec.layers[0].encoding.y.aggregate, "sum");
   const colored = source().createScatterPlot({ x: "time", y: "y", color: "other", guides: false });
-  assert.equal(colored.semanticSpec.layers[0].encoding.color.fieldType, "nominal");
+  // A numeric colour field on points reads quantitative from its values (API-18).
+  assert.equal(colored.semanticSpec.layers[0].encoding.color.fieldType, "quantitative");
 });
 
 test("temporal Theta uses the same parser for Point and Line", () => {

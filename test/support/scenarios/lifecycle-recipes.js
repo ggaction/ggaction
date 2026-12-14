@@ -1458,7 +1458,13 @@ function buildDirectDataResources(factors) {
     .encodeY({ target: "resourcePoints", field: "positive", scale: { id: "directContours-y" } })
     .createAnnotation({ id: "resourceNote", space: "screen", x: 20, y: 20, text: rows[0].category })
     .editAnnotation({ target: "resourceNote", dx: 4 })
-    .createStatisticalReference({id:"resourceMean",source:"resourcePoints",axis:"y"});
+    .createStatisticalReference({id:"resourceMean",source:"resourcePoints",axis:"y"})
+    // Each chart note and guide collection has its symmetric remover; the panel ends as it was.
+    .createReferenceLine({ id: "resourceRule", y: rows[0].positive }).removeReferenceLine({ target: "resourceRule" })
+    .createReferenceBand({ id: "resourceBand", y: [rows[0].positive, rows[0].positive + 1] }).removeReferenceBand({ target: "resourceBand" })
+    .createStatisticalReference({ id: "resourceMedian", source: "resourcePoints", axis: "x" })
+    .removeStatisticalReference({ target: "resourceMedian" })
+    .createAnnotation({ id: "resourceGone", space: "screen", x: 30, y: 30, text: "gone" }).removeAnnotation({ target: "resourceGone" });
   const panel = () => chart().createCanvas(cartesianCanvas(factors))
     .createData({ id: "directSource", values: rows });
   const resourcePanels = vconcat({ id: "directAnalysis", programs: [
@@ -1490,7 +1496,7 @@ function buildDirectDataResources(factors) {
       value: "positive",
       summary: "mean",
       guides: false
-    }) },
+    }).createGuides().removeGuides({ grid: true, legend: true }).removeAxes() },
     { id: "dumbbell", program: panel().createDumbbellPlot({
       id: "directDumbbell",
       data: "directSource",
@@ -2372,7 +2378,8 @@ function lifecycleSignature(base, factors) {
     "action-facet-grid-lifecycle": ["facetGrid", "editFacetSource"],
     "action-repeat-charts-lifecycle": ["repeatCharts"],
     "action-direct-data-resources": [
-      "createAnnotation", "editAnnotation", "applyDataUpdate", "createImageResource", "replaceImageResource", "createImageMark", "editImageMark", "createFontResource", "replaceFontResource", "removeResource",
+      "createAnnotation", "editAnnotation", "removeReferenceLine", "removeReferenceBand", "removeStatisticalReference",
+      "removeAnnotation", "removeGuides", "removeAxes", "applyDataUpdate", "createImageResource", "replaceImageResource", "createImageMark", "editImageMark", "createFontResource", "replaceFontResource", "removeResource",
       "editCanvas", "createDensityData", "createBin2DData", "createDerivedData", "createScale",
       "removeData", "removeScale", "removeCoordinate",
       "createParameter", "editParameter", "removeParameter",

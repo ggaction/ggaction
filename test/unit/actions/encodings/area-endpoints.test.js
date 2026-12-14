@@ -82,7 +82,7 @@ test("invalid endpoints and missing policies reject without changing any program
   assertAtomicFailures(before, [
     { operation: () => before.encodeY({ datum: 0, field: "value" }) },
     { operation: () => before.encodeY({ datum: 0, aggregate: "sum" }) },
-    { operation: () => before.editAreaMark({ missing: "skip" }) }
+    { operation: () => before.editAreaMark({ missing: "zero" }) }
   ]);
   for (const value of [NaN, Infinity, "3"]) {
     assert.throws(() => base([{ x: 0, value }, { x: 1, value: 1 }], "break").encodeX({ field: "x" }).encodeYRange({ lower: "value", upper: { datum: 0 } }));

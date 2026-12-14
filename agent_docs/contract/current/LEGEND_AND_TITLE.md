@@ -745,7 +745,8 @@ config normalization과 rematerialization을 공유한다. Evidence:
   inference, `{}`는 명시적 선택+inference, false는 opt-out이다.
 - Effect: applicable axes → grid → legend wrapped actions을 deterministic order로 호출한다. title은 guide가
   아니므로 포함하지 않는다.
-- Lifecycle: aggregate create-only다. 생성 뒤 변경과 제거는 axis, grid와 legend child action이 소유한다.
+- Lifecycle: aggregate create-only다. 생성 뒤 변경과 제거는 axis, grid와 legend child action이 소유하며, 한 번에 지우는
+  대칭 action은 `removeGuides`/`removeAxes`다.
   Generic `editGuides`는 의도적으로 없으며 aggregate에 별도 edit gap은 없다.
 - 생략한 branch의 자동 추론은 guide 종류와 관계없이 한 규칙을 따른다: chart가 보이지 않는 applicable guide를
   하나씩 만든다(axis는 channel별 x/y/theta/radius, grid는 방향별, legend는 mark별이며 다른 legend가 이미
@@ -791,6 +792,43 @@ config normalization과 rematerialization을 공유한다. Evidence:
   - ✅ Covered: nested top/right axes and categorical left legend forwarding.
 - No proposal: title remains intentionally separate. New guide types should be added only with a concrete domain action.
 - Evidence: `test/unit/actions/guides/guide-collection-actions.test.js` and density/regression guide tests.
+
+## `removeAxes`
+
+- Signature: `removeAxes()`.
+- Chart가 보이는 모든 axis를 각 axis remover(`removeXAxis`, `removeYAxis`, `removeThetaAxis`, `removeRadialAxis`,
+  `removeParallelAxes`)로 지운다. 없는 axis는 건너뛰며 아무 axis도 없으면 program을 그대로 돌려준다.
+  각 remover가 자기 제거 결정을 기록하므로 지운 axis는 `editPlot`·`switchMark` rebuild를 건너 유지되고
+  `createGuides()`/`createAxes()`가 다시 만든다. Composition과 facet은 action wrapper의 unit dispatch를 따른다.
+
+### Formal values — `removeAxes`
+
+- Implemented: `removeAxes(): ChartProgram`.
+- Proposed (NOT IMPLEMENTED): —
+
+### Value coverage — `removeAxes`
+
+- ✅ Covered: Cartesian/polar removal, absent no-op, persistence through editPlot/switchMark, createGuides restore.
+- Evidence: `test/unit/actions/guides/remove-guides-collection.test.js`.
+
+## `removeGuides`
+
+- Signature: `removeGuides({ axes?, grid?, legend? } = {})`.
+- `createGuides`의 대칭 제거다. 옵션 없음은 axis·grid·legend 모두, `true`로 지정한 kind가 있으면 그 kind만,
+  `false`는 그 kind를 남긴다. Axis는 `removeAxes`와 같은 remover, grid는 `removeGrid()`, legend는 legend target마다
+  `removeLegend({ target })`이다. 없는 guide는 건너뛰고 아무것도 없으면 program을 그대로 돌려준다. 지운 guide는 각
+  remover의 결정 기록으로 `editPlot`·`switchMark`를 건너 유지되며 `createGuides()`가 되돌린다. Boolean이 아닌 값은
+  `invalid-value`.
+
+### Formal values — `removeGuides`
+
+- Implemented: `removeGuides(options?: { axes?: boolean; grid?: boolean; legend?: boolean })`.
+- Proposed (NOT IMPLEMENTED): —
+
+### Value coverage — `removeGuides`
+
+- ✅ Covered: all kinds, selected kinds, kept kind, absent no-op, several legends, persistence and restore.
+- Evidence: `test/unit/actions/guides/remove-guides-collection.test.js`.
 
 ## `createTitle`
 
