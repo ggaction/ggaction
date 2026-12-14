@@ -7,7 +7,7 @@ import { validateUserId } from "../../core/identifiers.js";
 import { isPlainObject } from "../../core/immutable.js";
 import { POSITION_ENCODING_CHANNELS } from "../../core/vocabulary.js";
 import { collectResourceReferences } from "../../core/resourceReferences.js";
-import { findDataset } from "../../selectors/datasets.js";
+import { findDataset, findMarkVisibilityDataset } from "../../selectors/datasets.js";
 import { inferFieldTypeOfValues } from "../../grammar/scales/fields.js";
 import { binnedPositionChannel } from "../../grammar/binnedPosition.js";
 import { findLayer, selectImplicitLayer } from "../../selectors/layers.js";
@@ -1140,7 +1140,9 @@ function splitRoute(channel) {
         rootOf(owners, program.context.currentMark));
     const record = layer === undefined ? undefined : plotRecord(program, layer.id);
     const kind = record === undefined ? undefined : plotKindOfAction(record.action);
-    if (kind === undefined) return undefined;
+    // A plot rebuild does not carry a mark visibility recipe: the encoder keeps
+    // its own refusal for a mark whose visibility a colour controls.
+    if (kind === undefined || findMarkVisibilityDataset(program, layer) !== undefined) return undefined;
     const source = plotSource(program, layer.id, record);
     // A field the plot's marks do not carry splits it into series. A field
     // that takes the colour from another field (a series to the category, a
@@ -1150,12 +1152,30 @@ function splitRoute(channel) {
     const current = layer.encoding?.[channel]?.field ?? (channel === "color" &&
       typeof record.options?.color === "string" && layer.encoding?.group?.field === record.options.color
       ? record.options.color : undefined);
-    const discrete = args.fieldType === undefined || ["nominal", "ordinal"].includes(args.fieldType);
-    const rerole = channel === "color" && discrete && typeof current === "string" && current !== args.field &&
-      source !== undefined && columnOf(program, source, args.field) === true;
+    // The colour asked for names a series only when it is discrete: stated so,
+    // or a field whose values read as categories, never a summarized measure.
+    const discrete = args.aggregate === undefined && (args.fieldType === undefined
+      ? source !== undefined && ["nominal", "ordinal"].includes(
+        inferFieldTypeOfValues(findDataset(program, source)?.values ?? [], args.field) ?? "nominal")
+      : ["nominal", "ordinal"].includes(args.fieldType));
+    // Only a colour that names a series or the category re-roles: a measure
+    // colour, or a group the author bound beside the colour, stays the
+    // encoder's to replace.
+    const group = layer.encoding?.group;
+    const explicitGroup = typeof group?.field === "string" && group.inferredFrom !== "color" && group.field !== current &&
+      group.field !== record.roles?.along?.field;
+    const currentDiscrete = layer.encoding?.color === undefined || isDiscrete(layer.encoding.color);
+    // Marks that each draw one row take any colour field through the encoder.
+    const summarizes = source !== layer.data || Object.values(layer.encoding ?? {}).some(encoding => encoding?.aggregate !== undefined);
+    const keptGroup = layer.encoding?.color?.field === undefined && current !== undefined;
+    const rerole = channel === "color" && (summarizes || keptGroup) && discrete && currentDiscrete && !explicitGroup && typeof current === "string" &&
+      current !== args.field && source !== undefined && columnOf(program, source, args.field) === true;
     if (!rerole && columnOf(program, layer.data, args.field) !== false) return undefined;
     if (!rerole && (source === undefined || source === layer.data || columnOf(program, source, args.field) !== true)) return undefined;
     const split = args.field === record.roles?.along?.field ? { color: args.field } : splitOptions(kind, args.field);
+    // A kind without a series (a heatmap's colour, a rose's sectors) takes
+    // the new colour through the encoder as it takes any other.
+    if (rerole && split === undefined) return undefined;
     if (split === undefined) {
       throw annotateError(new Error(
         `${operation} cannot read "${args.field}" on "${layer.id}": each mark of this ${kind} plot stands for several rows of ` +
@@ -1198,7 +1218,7 @@ function unsplitRoute(program, args, operation) {
   const record = layer === undefined ? undefined : plotRecord(program, layer.id);
   const kind = record === undefined ? undefined : plotKindOfAction(record.action);
   const field = layer?.encoding?.[args.channel]?.field;
-  if (kind === undefined || typeof field !== "string") return undefined;
+  if (kind === undefined || typeof field !== "string" || findMarkVisibilityDataset(program, layer) !== undefined) return undefined;
   const split = splitOptions(kind, field);
   if (split === undefined || Object.keys(split).length !== 1 || !Object.hasOwn(split, args.channel)) return undefined;
   if (record.reencoded === true || seriesField(kind, currentPlot(program, layer, operation).roles) !== field) return undefined;

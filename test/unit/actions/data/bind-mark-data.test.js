@@ -102,8 +102,8 @@ test("bindMarkData enforces lifecycle and option boundaries", () => {
       id: "replacement",
       values: [{ category: "A", value: 4 }]
     });
-  assert.throws(
-    () => composite.bindMarkData({ target: "boxes", data: "replacement" }),
-    /owned by its boxPlot lifecycle/
-  );
+  // Binding a plot to other data revises the plot, as editPlot({ data }) does.
+  const rebound = composite.bindMarkData({ target: "boxes", data: "replacement" });
+  assert.equal(rebound.materializationConfigs.plots.boxes.options.data, "replacement");
+  assert.equal(JSON.stringify(rebound.graphicSpec), JSON.stringify(composite.editPlot({ target: "boxes", data: "replacement" }).graphicSpec));
 });

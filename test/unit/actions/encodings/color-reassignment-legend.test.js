@@ -59,9 +59,13 @@ test("new scale IDs retain compatible legend styles and reject incompatible fami
   assert.equal(p.guideConfigs.legend.color.title, "My legend");
   assert.equal(p.guideConfigs.legend.color.labels.color, "navy");
   assert.equal(p.guideConfigs.legend.color.labels.fontSize, 11);
+  // A gradient's own settings have no place in a categorical legend: a new
+  // field releases them, as editPlot does, and keeps the words and style.
   const custom = before.editLegend({ target: "plot", gradient: { length: 130 } });
   const saved = serializeProgram(custom);
-  assert.throws(() => custom.encodeColor({ target: "plot", field: "category", scale: { id: "new-color" } }), /custom family settings/);
+  const recolored = custom.encodeColor({ target: "plot", field: "category", scale: { id: "new-color" } });
+  assert.equal(recolored.guideConfigs.legend.color.title, "My legend");
+  assert.equal(recolored.guideConfigs.legend.gradient, undefined);
   assert.equal(serializeProgram(custom), saved);
 });
 

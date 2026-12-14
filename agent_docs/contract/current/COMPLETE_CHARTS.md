@@ -141,8 +141,11 @@ Owner를 지우고 수정된 옵션으로 다시 만드는 편집기(`editPlot`,
 - Inferred vs authored: record는 결정마다 누가 정했는지 가진다. 직접 쓴 `fieldType`은 같은 field 동안 유지되고 field가
   바뀌면 그 field의 type은 다시 추론된다(record의 `fieldType`·`temporalUnit`은 field와 함께 바뀐다). Encoder(`encodeX`
   등)도 같은 규칙이다(`src/actions/encodings/position/statedType.js`). 추론된 label 내용은 encoding을 따라간다.
-- 두 문의 같은 요청: `removeEncoding({ channel: "color" })`의 series 해제, 다른 field로 colour를 바꾸는 `encodeColor`,
-  plot 자체에 대한 `bindMarkData`는 `editPlot`(`color: false`, `color`, `data`)으로 가며 같은 차트를 그린다.
+- 두 문의 같은 요청: `removeEncoding({ channel: "color" })`의 series 해제, 요약하는 plot(bar, dot, box, violin 등)에서
+  series·category colour를 다른 이산 field로 바꾸는 `encodeColor`, plot 자체에 대한 `bindMarkData`는 `editPlot`(`color: false`,
+  `color`, `data`)으로 가며 같은 차트를 그린다. 행마다 mark 하나인 plot, 측정값 colour, 작성자가 colour와 따로 묶은 group,
+  mark visibility가 있는 mark는 encoder가 그대로 처리한다. 새 field로 colour를 바꿀 때 이전 legend 종류만의 설정(item gap,
+  row padding, gradient length)은 거부 없이 놓는다(`editPlot`과 같음); 같은 field의 scale type 변경은 계속 거부한다.
 - 부품: 다른 complete-plot action을 내부에서 부른 경우(Raincloud의 box summary) 부품의 record는 남기지 않는다.
 - 요청의 갱신: 같은 이름의 편집기(`editBoxPlot`↔`createBoxPlot`, `editDensity`↔`createDensityPlot`)와
   `editEndpointPlot`의 top-level 호출은 인자를 record의 options에 병합한다. top-level `encodeX`/`encodeY`는 생성

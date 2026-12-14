@@ -155,7 +155,7 @@ export function resolveColorLayout(layer, requested, barGrain, field) {
 export function withColorLegendReassignment(program, layer, scale, apply) {
   const previous = findSemanticScale(program, layer.encoding?.color?.scale);
   if (previous === undefined || previous.id === scale.id) return apply(program);
-  const plans = planColorLegendTransitions(program, previous, scale.type, { channel: "color", target: layer.id });
+  const plans = planColorLegendTransitions(program, previous, scale.type, { channel: "color", target: layer.id, release: true });
   let next = program;
   for (const plan of plans) next = next.removeLegend({ target: layer.id, channels: ["color"] });
   next = apply(next);
