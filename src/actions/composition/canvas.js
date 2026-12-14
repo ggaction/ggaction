@@ -35,7 +35,10 @@ const SIDES = Object.freeze(["width", "height"]);
 // size kept on the composition is settled once, by the share-out itself.
 let share;
 
-/** Whether a composed size is being shared out, and how (`keepModes`). */
+/**
+ * Whether a composed size is being shared out, and how: `keepModes`, and
+ * `step`, the part of each pixel of the figure the view asked gets a side.
+ */
 export function composedSizeShare() {
   return share;
 }
@@ -51,8 +54,13 @@ function sharing(options, run) {
 }
 
 /** Run Canvas edits that make room for a composition: they are its share, not sizes the author gave. */
-export function asComposedShare(run) {
-  return sharing({ keepModes: true }, run);
+export function asComposedShare(run, step) {
+  return sharing({ keepModes: true, step }, run);
+}
+
+/** The part of each pixel of a figure one of its `tracks` columns and rows gets. */
+export function trackSteps(tracks) {
+  return { width: 1 / tracks.width, height: 1 / tracks.height };
 }
 
 function sizeOf(program) {
@@ -148,13 +156,14 @@ export function unitFigureSize(unit) {
 /**
  * A unit as its author gave it, before the layout adopted for a share: the
  * measured layout the engine adopts at one size is not an authored decision,
- * so a cell drawn at another size starts again from the authored margins.
+ * so a cell drawn at another size starts again from the authored margins. The
+ * size it was asked for stays (`requestedSize`): a side the next request does
+ * not name is laid out from what was asked on it, not from what it grew to.
  */
 export function withoutAdoptedLayout(unit) {
   const config = unit.materializationConfigs.canvas;
   if (config?.adoptedLayout !== true) return unit;
-  const { adoptedLayout: _adopted, responsive: _responsive, responsiveResult: _result,
-    requestedSize: _requested, ...authored } = config;
+  const { adoptedLayout: _adopted, responsive: _responsive, responsiveResult: _result, ...authored } = config;
   return unit._withCanvasConfig(authored);
 }
 
@@ -174,7 +183,31 @@ export function plainCellShare(whole, tracks, gap = DEFAULT_COMPOSITION_LAYOUT.g
   return share.width >= 1 && share.height >= 1 ? share : undefined;
 }
 
+// A view that grew past the share it was asked for is at the least size it is
+// drawn at (see `growShareStages`): asking it for less changes nothing.
+function grewOn(view, side) {
+  const asked = view.materializationConfigs.canvas?.requestedSize?.[side];
+  if (asked === undefined || !isShare(view)) return false;
+  // A chart grows by steps of its share, which can be a part of a pixel; a
+  // composition has whole pixels and is at its least when its own views are.
+  return view.compositionSpec === undefined ? sizeOf(view)[side] > asked + 1e-6
+    : sizeOf(view)[side] > asked + 0.5 && heldByViews(view, side);
+}
+
+// Whether a view's size is its share of a figure: a composition asked for a
+// whole size shares it out in turn, and a chart is marked when it is asked
+// (`shared`, see `editCanvas`). A chart that cannot be marked (an exact plot
+// keeps the size its author gave) counts as one.
+function isShare(view) {
+  const config = view.materializationConfigs.canvas;
+  return view.compositionSpec !== undefined || config === undefined || config.shared !== undefined || config.plot !== undefined;
+}
+
+// The columns and rows a facet is drawn on. A row-column grid keeps a track
+// for every row and column value, whether or not each combination has a cell.
 function facetTracks(spec) {
+  const grid = spec.facet?.grid;
+  if (grid !== undefined) return { width: grid.columns.values.length, height: grid.rows.values.length };
   const ids = spec.children;
   const columns = Math.min(spec.columns ?? ids.length, ids.length);
   return { width: columns, height: Math.ceil(ids.length / columns) };
@@ -210,7 +243,7 @@ function shares(program, asked, fromAsked = false) {
       size[side] = share;
       moves[side] = (size[side] - authored[side]) * drawn[side];
     }
-    return Object.assign([{ id: ids[0], size, authored }], { moves });
+    return Object.assign([{ id: ids[0], size, authored, step: trackSteps(drawn) }], { moves });
   }
   const along = spec.direction === "horizontal" ? "width" : "height";
   const sizes = ids.map(id => sizeOf(program.children[id]));
@@ -219,14 +252,26 @@ function shares(program, asked, fromAsked = false) {
     held[side] = side === along ? sizes.reduce((sum, size) => sum + size[side], 0)
       : Math.max(...sizes.map(size => size[side]));
   }
+  // Along a concatenation that is to get smaller, a view already at the least
+  // size it is drawn at keeps what it was asked and stands with the room the
+  // composition adds: the other views share what is left.
+  const least = asked[along] !== undefined && asked[along] < total[along]
+    ? ids.map(id => grewOn(program.children[id], along)) : [];
+  const kept = least.some(Boolean) && !least.every(Boolean)
+    ? sizes.reduce((sum, size, index) => least[index] ? sum + size[along] : sum, 0) : 0;
   return ids.map((id, index) => {
-    const size = {}, child = program.children[id];
+    const size = {}, step = {}, child = program.children[id];
     for (const side of SIDES) {
-      if (asked[side] !== undefined) {
-        size[side] = Math.max(1, sizes[index][side] * (asked[side] - (total[side] - held[side])) / held[side]);
-      }
+      if (asked[side] === undefined) continue;
+      const fixed = side === along ? kept : 0;
+      if (fixed > 0 && least[index]) continue;
+      // A view grows by an even part of each pixel of the figure along the
+      // concatenation, whatever its proportion: the least size it is drawn
+      // at is then the same for every share it is asked.
+      step[side] = side === along ? 1 / ids.length : 1;
+      size[side] = Math.max(1, sizes[index][side] * (asked[side] - (total[side] - held[side]) - fixed) / (held[side] - fixed));
     }
-    return { id, size, authored: composedSizeRequest(child) ?? authoredSizeOf(child) };
+    return { id, size, step, authored: composedSizeRequest(child) ?? authoredSizeOf(child) };
   });
 }
 
@@ -239,13 +284,12 @@ function changesAnyView(planned) {
 
 function shareOut(program, asked, editCanvas, planned, keepModes) {
   const spec = program.compositionSpec;
-  return sharing({ keepModes }, () => {
-    if (spec.type === "facet") {
-      return program.editFacetSource({ action: { method: "editCanvas", options: planned[0].size } });
-    }
-    return planned.reduce((next, { id, size }) =>
-      editCanvas.call(next, { ...size, target: { childPath: [id] } }), program);
-  });
+  if (spec.type === "facet") {
+    return sharing({ keepModes, step: planned[0].step }, () =>
+      program.editFacetSource({ action: { method: "editCanvas", options: planned[0].size } }));
+  }
+  return planned.reduce((next, { id, size, step }) => Object.keys(size).length === 0 ? next
+    : sharing({ keepModes, step }, () => editCanvas.call(next, { ...size, target: { childPath: [id] } })), program);
 }
 
 // How far the Canvas is from the asked size on one side.
@@ -259,6 +303,18 @@ function onSides(asked, sides) {
 
 function missBy(program, asked) {
   return SIDES.reduce((sum, side) => asked[side] === undefined ? sum : sum + missOn(program, asked, side), 0);
+}
+
+// Whether the views hold the figure on a side: along a concatenation every
+// view is at its least; across it, and on the tracks of a facet, the largest
+// view is.
+function heldByViews(program, side) {
+  const spec = program.compositionSpec, views = spec.children.map(id => program.children[id]);
+  if (spec.type !== "facet" && side === (spec.direction === "horizontal" ? "width" : "height")) {
+    return views.every(view => grewOn(view, side));
+  }
+  const largest = Math.max(...views.map(view => sizeOf(view)[side]));
+  return views.some(view => sizeOf(view)[side] >= largest - 0.5 && grewOn(view, side));
 }
 
 // How many times one settling shares a size out after its plain share. Each
@@ -297,7 +353,10 @@ function settle(program, asked, editCanvas, keepModes) {
   let next = startFrom(program, asked, keepModes), budget = SHARE_OUTS, first = true;
   const pace = { width: 1, height: 1 };
   while (budget > 0) {
-    const missing = SIDES.filter(side => asked[side] !== undefined && missOn(next, asked, side) >= 0.5);
+    // A side the figure exceeds because its views are at their least is
+    // settled: the figure grew there only as much as they need.
+    const missing = SIDES.filter(side => asked[side] !== undefined && missOn(next, asked, side) >= 0.5 &&
+      !(sizeOf(next)[side] > asked[side] && heldByViews(next, side)));
     if (missing.length === 0) break;
     let closer, learned = false;
     for (const sides of missing.length > 1 ? [missing, ...missing.map(side => [side])] : [missing]) {
@@ -392,9 +451,11 @@ function startFrom(program, asked, keepModes) {
     if (start === undefined) continue;
     // A side the figure is not asked for keeps the cells' size on it.
     const size = Object.fromEntries(SIDES.filter(side => asked[side] !== undefined).map(side => [side, start[side]]));
-    if (!changesAnyView([{ size, authored }])) return program;
+    // Cells that were asked for this size as a size of their own (a unit
+    // faceted at its own size) are asked for it again as their share.
+    if (!changesAnyView([{ size, authored }]) && isShare(program.children[spec.children[0]])) return program;
     try {
-      const started = withComposedSizeRequest(sharing({ keepModes }, () =>
+      const started = withComposedSizeRequest(sharing({ keepModes, step: trackSteps(facetTracks(spec)) }, () =>
         program.editFacetSource({ action: { method: "editCanvas", options: size } })), asked);
       if (keepsItsPlot(started)) return started;
     } catch {

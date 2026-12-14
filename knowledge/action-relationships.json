@@ -1803,7 +1803,6 @@
       "name": "facet",
       "wraps": [
         "editCanvas",
-        "editFacetSource",
         "filterData",
         "editXAxisLine",
         "editXAxisTicks",
@@ -1813,6 +1812,7 @@
         "editYAxisTicks",
         "editYAxisLabels",
         "editYAxisTitle",
+        "editFacetSource",
         "editGraphics"
       ]
     },
@@ -1836,6 +1836,7 @@
     {
       "name": "editFacetSource",
       "wraps": [
+        "editGraphics",
         "editXAxisLine",
         "editXAxisTicks",
         "editXAxisLabels",
@@ -1847,7 +1848,6 @@
         "editCanvas",
         "facet",
         "createTitle",
-        "editGraphics",
         "facetGrid",
         "removeTitle",
         "repeatCharts"

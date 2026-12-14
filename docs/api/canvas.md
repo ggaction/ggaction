@@ -81,6 +81,12 @@ growth.
   600, depending on its labels and position, instead of running down one 160 by
   2650 column; a long table still grows only taller, because its rows do not
   re-wrap.
+- A chart drawn as a view of a figure (a facet cell, or a view of a composition
+  asked for a whole size) follows the figure instead: it keeps its share while
+  its guides and a plot of at least 16 × 12 pixels fit, and otherwise grows
+  only on the side its share is short on. The shape rule above is for a chart
+  that stands alone
+  ([Facets](./composition/facets.md#the-canvas-size-is-the-whole-figure)).
 - Legends wrap before the Canvas grows: a legend beside the plot wraps into
   columns down the Canvas, a legend in a plot corner into columns down the
   plot, and a legend above or below the plot into rows. A `columns` you write is

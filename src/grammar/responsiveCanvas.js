@@ -5,6 +5,9 @@ import { validateGeneratedItemLimit, validateKeys, validatePositiveFinite, valid
 import { RESPONSIVE_ITERATIONS } from "../core/vocabulary.js";
 
 export const MINIMUM_PLOT_SIZE = Object.freeze({ width: 160, height: 120 });
+// A view that shares a figure gives its plot up to the guides down to this
+// much before the figure grows for it: a tenth of a chart's own minimum.
+export const LEAST_SHARED_PLOT = Object.freeze({ width: MINIMUM_PLOT_SIZE.width / 10, height: MINIMUM_PLOT_SIZE.height / 10 });
 export { RESPONSIVE_ITERATIONS };
 // An adopted layout may release each authored margin down to this much when
 // the guides and the minimum plot cannot share the Canvas otherwise.
