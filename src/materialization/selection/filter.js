@@ -9,13 +9,14 @@ import { resolveMarkSelection } from "./state.js";
 import { validateWorkLimit } from "../../core/validation.js";
 import { validateVisibilityBinding } from "../markVisibility.js";
 
-function resolvePointRows(program, layer, selector) {
+// One item per row of the mark's data.
+function resolveRows(program, layer, selector) {
   const dataset = findDataset(program, layer.data);
   if (dataset === undefined) {
-    throw new Error(`Point mark "${layer.id}" requires an existing dataset.`);
+    throw new Error(`Mark "${layer.id}" requires an existing dataset.`);
   }
   const items = dataset.values.map((row, index) => ({
-    key: `${layer.id}/point/${index}`,
+    key: `${layer.id}/row/${index}`,
     fields: isPlainObject(row) ? { ...row } : {},
     channels: {},
     properties: {},
@@ -28,15 +29,21 @@ function resolvePointRows(program, layer, selector) {
   };
 }
 
+/** Whether every final item of a mark has one value of `field`. */
+export function itemsCarry(program, target, field) {
+  return resolveMarkSelection(program, target, { items: [], empty: "all" }).items
+    .every(item => Object.hasOwn(item.fields, field));
+}
+
+// A filter on a field states which rows to show. Marks that each carry one
+// value of it are selected by that value; marks that stand for rows with
+// several values of it keep the rows that match, before they are summarized.
 export function resolveMarkFilterSelection(program, target, selector) {
   const normalized = normalizeMarkSelector(selector);
   const layer = findLayer(program, target);
-  if (
-    layer?.mark?.type === "point" &&
-    normalized.grain === "item" &&
-    normalized.field !== undefined
-  ) {
-    return resolvePointRows(program, layer, normalized);
+  if (normalized.grain === "item" && normalized.field !== undefined &&
+      (layer?.mark?.type === "point" || !itemsCarry(program, target, normalized.field))) {
+    return resolveRows(program, layer, normalized);
   }
   return resolveMarkSelection(program, target, normalized);
 }

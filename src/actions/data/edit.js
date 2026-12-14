@@ -331,7 +331,8 @@ function* applyRevisionPlanWithIdentityStages(program, resolved, plan, { retain,
       source: revision.source,
       transform: [revision.transform]
     }, identity, args => next.createDerivedData(args));
-    if (revision.transform.type === "markFilter") {
+    // A filter beneath a mark's own summary is read by the summary, not the mark.
+    if (revision.transform.type === "markFilter" && [undefined, revision.old].includes(findLayer(next, revision.transform.target)?.data)) {
       next = next.rebindLayerData({
         id: revision.transform.target,
         data: revision.source

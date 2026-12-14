@@ -66,44 +66,9 @@ const KNOWN_FAILURES = Object.freeze([
     }
   },
   {
-    finding: "EDIT-03", description: "a mark filter on a field the summary marks do not carry draws no marks",
-    match: { property: "mark-count", key: "filterMarks" },
-    repro: {
-      base: "cars-dot",
-      steps: [["editPlot.category", { category: "cylinders" }],
-        ["filterMarks", { field: "origin", op: "oneOf", values: ["Japan", "Europe"] }]]
-    }
-  },
-  {
-    finding: "EDIT-03", description: "switchMark from a filtered strip plot to a summary plot draws no marks",
-    match: { property: "mark-count", key: "switchMark", after: "filterMarks" },
-    repro: {
-      base: "cars-strip",
-      steps: [["filterMarks", { field: "cylinders", op: "oneOf", values: ["8 cyl", "4 cyl"] }],
-        ["switchMark", { to: "lollipop", aggregate: "sum" }]]
-    }
-  },
-  {
-    finding: "EDIT-03", description: "switchMark to a pie is refused after a mark filter (mark-filter-not-kept)",
-    match: { invariant: "refused", property: "mark-filter-not-kept" },
-    repro: {
-      base: "cars-strip",
-      steps: [["filterMarks", { field: "cylinders", op: "oneOf", values: ["8 cyl", "4 cyl"] }],
-        ["switchMark", { to: "pie", aggregate: "sum" }]]
-    }
-  },
-  {
     finding: "API-23", description: "removeEncoding({ channel: \"color\" }) after a constant colour is refused (missing-resource)",
     match: { invariant: "refused", property: "missing-resource", key: "removeEncoding.color" },
     repro: { base: "sales-line", steps: [["encodeColor.value", { value: "#be123c" }], ["removeEncoding.color", { channel: "color" }]] }
-  },
-  {
-    finding: "FAIL-17", description: "a filtered histogram throws untyped when its data grows",
-    match: { invariant: "untyped-error", key: "reviseData", kind: "histogram" },
-    repro: {
-      base: "cars-histogram",
-      steps: [["filterMarks", { field: "cylinders", op: "oneOf", values: ["8 cyl", "4 cyl"] }], ["reviseData", "scale:1.5"]]
-    }
   },
   {
     finding: "FAIL-17", description: "a line coloured by a field throws untyped when a series has one point",

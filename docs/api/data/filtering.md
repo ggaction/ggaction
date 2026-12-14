@@ -202,8 +202,16 @@ const filtered = chart()
   });
 ```
 
-Choose exactly one selector value source: `field` for a data value unique at
-the item grain, `channel` for a pre-scale semantic value, or `property` for a
+A `field` filter states which rows to show. Where each mark summarizes several
+rows (a dot or lollipop statistic, an aggregate bar, a pie sector, a histogram
+bin, a box or a density) and the marks do not each carry one value of the field,
+the rows are filtered before they are summarized: a mean, a total or a box is
+computed from the kept rows only. The filter stays a statement about rows when
+the plot is rebuilt (`editPlot`, `switchMark`) or its data changes
+(`reviseData`), and `removeMarkFilter` summarizes every row again.
+
+Choose exactly one selector value source: `field` for a data value of the rows,
+`channel` for a pre-scale semantic value, or `property` for a
 concrete graphical value. Operators are `eq | neq | gt | gte | lt | lte`,
 `oneOf`, `range`, and ranked `min | max` with optional `count`, `groupBy`, and
 `ties`. The default `grain: "item"` means a point, final bar rectangle,

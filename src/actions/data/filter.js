@@ -1,5 +1,9 @@
 import { retainedHistogramBoundaries, restoreHistogramBin, preserveHistogramBin, histogramBin } from "./filterGeometry.js";
-import { findNativeMarkFilterDataset, findMarkVisibilityDataset, isEmptyMarkFilteredView } from "../../selectors/datasets.js";
+import { findNativeMarkFilterDataset, findMarkVisibilityDataset, isEmptyMarkFilteredView, observationDataset } from "../../selectors/datasets.js";
+import { findLayer } from "../../selectors/layers.js";
+import { ownedClosure } from "../../selectors/markOwners.js";
+import { findTransformPolicy } from "../../grammar/transforms.js";
+import { reviseDerivedData } from "./edit.js";
 import { preserveMarkVisibility } from "./visibility.js";
 import { MARK_SELECTOR_KEYS } from "../../grammar/markSelection.js";
 import { resolveFilterEnvironment } from "../../materialization/expressionInputs.js";
@@ -20,11 +24,12 @@ import {
 } from "../../grammar/filter.js";
 import {
   deriveMarkFilteredRows,
+  deriveObservationRows,
   markFilterSelectors,
   normalizeMarkFilterTransform,
   restateMarkFilter
 } from "../../grammar/markFilter.js";
-import { resolveMarkFilterSelection, resolveMarkVisibilitySelection } from "../../materialization/selection/filter.js";
+import { itemsCarry, resolveMarkFilterSelection, resolveMarkVisibilitySelection } from "../../materialization/selection/filter.js";
 import { synchronizeBoxFilter } from "../boxPlots/components.js";
 import { synchronizeEndpointFilter } from "./filterCompanions.js";
 import { findSelectionPolicy } from
@@ -120,10 +125,13 @@ export const materializeMarkFilteredData = /* @__PURE__ */ closedAction(
     const raincloud = findRaincloudParent(this, transform.target);
     if (raincloud !== undefined) return materializeRaincloudFilter(this, { id, source, transform }, raincloud);
     const layer = requireLayer(this, transform.target);
-    if (layer?.data !== dataset.source) {
-      throw new Error(
-        `Mark filter target "${transform.target}" must still use source dataset "${dataset.source}".`
-      );
+    if (layer.data !== dataset.source) {
+      // Beneath the mark's own summary: the summary reads these rows.
+      const values = deriveObservationRows(source.values, markFilterSelectors(transform), "removeMarkFilter");
+      return this.editSemantic({ property: `dataset[${id}].values`, value: values })
+        ._withMaterializationConfig(["rowProvenance", id], { indices: markFilterSourceIndices(source.values, values) })
+        ._withMarkConfig(layer.id, { ...this.markConfigs[layer.id], markFilter: { ...this.markConfigs[layer.id]?.markFilter,
+          dataset: id, source: dataset.source, empty: values.length === 0 } });
     }
     let preview = this;
     let currentRows = source.values;
@@ -206,12 +214,15 @@ export const materializeEmptyMark = /* @__PURE__ */ closedAction(
 
 function activeMarkFilter(program, layer) {
   const configured = program.markConfigs[layer.id]?.markFilter;
-  const dataset = findNativeMarkFilterDataset(program, layer);
+  const beneath = configured?.selectors === undefined ? undefined : findDataset(program, configured.dataset);
+  const dataset = findNativeMarkFilterDataset(program, layer) ??
+    (beneath?.transform?.[0]?.target === layer.id && beneath.transform[0].type === "markFilter" ? beneath : undefined);
   if (dataset === undefined) return undefined;
   const transform = dataset.transform[0];
   return {
     dataset: dataset.id,
     source: dataset.source,
+    beneath: dataset.id !== layer.data,
     selectors: markFilterSelectors(transform),
     ...(configured?.originalBin === undefined
       ? {}
@@ -227,7 +238,33 @@ function withoutMarkFilterConfig(program, id) {
 }
 
 
+// The datasets of a mark and the marks it owns that read `rows` directly: a
+// summary, a box plot's outliers, a density.
+function rowReaders(program, ownerId, rows) {
+  const readers = new Set();
+  for (const id of ownedClosure(program, ownerId)) {
+    for (let dataset = findDataset(program, findLayer(program, id)?.data); dataset?.source !== undefined;
+      dataset = findDataset(program, dataset.source)) if (dataset.source === rows) { readers.add(dataset.id); break; }
+  }
+  return [...readers];
+}
+
+// The mark's own summaries read `to` in place of `from`, recomputed.
+function readRows(program, ownerId, from, to) {
+  let next = program;
+  for (const id of rowReaders(program, ownerId, from)) {
+    const dataset = findDataset(next, id), transform = dataset.transform[0];
+    next = reviseDerivedData(next, { resolved: { current: id, dataset }, dependents: "recompute", source: to,
+      definition: findTransformPolicy(transform.type).replayTransform?.(transform) ?? transform });
+  }
+  return next;
+}
+
 function removeActiveMarkFilter(program, layer, owner) {
+  if (owner.beneath) {
+    return readRows(withoutMarkFilterConfig(program, layer.id), layer.id, owner.dataset, owner.source)
+      .releaseDerivedData({ id: owner.dataset });
+  }
   let next = synchronizeEndpointFilter(synchronizeBoxFilter(program, layer.id), layer.id).editSemantic({
     property: `layer[${layer.id}].data`,
     value: owner.source
@@ -329,6 +366,15 @@ export const filterMarks = /* @__PURE__ */ closedAction(
     const boundaries = retainedHistogramBoundaries(baseLayer, first.items);
     const originalBin = histogramBin(baseLayer);
     const derivedId = nextGeneratedDatasetId(next, `${layer.id}FilteredData`);
+    // Rows a summary of the mark is computed from are filtered before it, when
+    // a field the summarized marks do not each carry names them.
+    const rows = observationDataset(next, findDataset(next, baseLayer.data));
+    if (rows.id !== baseLayer.data && selectors.some(stated => stated.field !== undefined && !itemsCarry(next, layer.id, stated.field))) {
+      next = next.createDerivedData({ id: derivedId, source: rows.id, transform: [transform] });
+      next = next._withMarkConfig(layer.id, { ...next.markConfigs[layer.id],
+        markFilter: { dataset: derivedId, source: rows.id, selectors, empty: false } });
+      return readRows(next.materializeMarkFilteredData({ id: derivedId }), layer.id, rows.id, derivedId);
+    }
     next = next
       .createDerivedData({
         id: derivedId,

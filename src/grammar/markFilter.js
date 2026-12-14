@@ -1,5 +1,6 @@
 import { cloneAndFreeze, isPlainObject } from "../core/immutable.js";
-import { normalizeMarkSelector } from "./markSelection.js";
+import { normalizeMarkSelector, selectMarkItemKeys } from "./markSelection.js";
+import { annotateError } from "../core/diagnostics.js";
 import { retainLineGapBoundaries } from "./lineMissing.js";
 import { normalizeMarkVisibility } from "./markVisibility.js";
 
@@ -88,4 +89,20 @@ export function deriveMarkFilteredRows(sourceRows, items, selectedKeys, layer) {
   );
   const retained = retainLineGapBoundaries(sourceRows, members, layer);
   return cloneAndFreeze(sourceRows.filter(row => retained.has(row)));
+}
+
+// The rows a summary is computed from, kept by field selectors that each
+// state which rows to show.
+export function deriveObservationRows(values, selectors, use) {
+  let rows = values;
+  for (const selector of selectors) {
+    if (selector.field === undefined || selector.grain !== "item") {
+      throw annotateError(new Error("A filter on the rows a summary is computed from requires an item-grain observation field selector; " +
+        `filter a drawn channel or property ${use ? "once removeMarkFilter has released the rows filter" : "on a part of the plot"}.`),
+      { code: "invalid-value", reason: "selection-grain", ...(use && { use }) });
+    }
+    const items = rows.map((row, index) => ({ key: String(index), fields: row, channels: {}, properties: {}, members: [row] }));
+    rows = deriveMarkFilteredRows(rows, items, selectMarkItemKeys(items, selector));
+  }
+  return rows;
 }
