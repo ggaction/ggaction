@@ -224,6 +224,15 @@ Owner를 지우고 수정된 옵션으로 다시 만드는 편집기(`editPlot`,
 - plot을 따라가는 overlay는 재구성 동안 내려졌다가 같은 binding과 모양으로 다시 올라간다.
 - 거부: 빈 편집, `id` 변경, 알 수 없는 target. 생성 action이 요청을 거부하면 그 오류가 그대로 나온다.
 - encoder로 조립한 mark(record 없음)는 mark type의 생성 action 요청으로 읽어 같은 방식으로 다시 만든다.
+- Trace: 기록된 요청을 다시 말하는 call(`editPlot`, `switchMark`, record로 plot을 다시 만드는 종류별 편집기
+  `editEndpointPlot`·`editECDFPlot`·`editRaincloudPlot`)은 children 없는 node 하나로 남는다. 재구성은 누가 내린 결정이
+  아니고 그 결과는 state가 가진다. facet이 cell마다 되풀이하는 `editFacetSource`도 node 하나다. target 없이 한 plot에
+  작용한 call은 `resolved: { target }`을 남긴다(`closeRequestNode`, `src/core/action.js`). 한 번에 붙는 node 수는 종류와
+  관계없이 1이다. Evidence: `test/unit/inspection-plots.test.js`.
+- Plot 읽기: `listPlots(program, { childPath? })`(`ggaction/inspection`)는 plot마다 `kind`, `action`, `request`, 모든
+  종류에 같은 role 표(`category`|`x`/`y`, `value`, `aggregate`, `color`, `orientation`), `parts`(role→id), `data`,
+  `ownedData`, `scales`, `edit`(`editPlot`/`switchMark`/`removeMark` 또는 조립한 mark의 편집기)를 낸다.
+  `getPlotComposition`의 `plot`도 같은 값이다. 선언은 `types/program.d.ts`의 `PlotRecord`.
 
 ### Formal values — `editPlot`
 
@@ -552,7 +561,7 @@ target만 준 요청은 target을 확인한 뒤 차트를 그대로 반환한다
 명시적 tick sample 목록은 AXES의 "Stored values" 규칙을 따른다: 목록은 저장된 채 남고, 축이 다른 변수를 보이는
 동안에는 축이 자기 표본을 보여 주며, 그 변수로 돌아오면 목록도 돌아온다. 글꼴, 회전, tick/line 스타일은 그대로 유지한다.
 이 action은 요청을 검증하고 교체될 frame에 대해 admit한 뒤 `editPlot`과 같은 plot revision(`revisePlot`)을
-자기 이름으로 수행한다(trace: `editEndpointPlot > removeMark … create*Plot`, 오류 메시지도 이 action 이름). 따라서 생성 이후의 결정(가이드 추가·삭제, 주석,
+자기 이름으로 수행한다(trace: children 없는 `editEndpointPlot` node 하나, 오류 메시지도 이 action 이름). 따라서 생성 이후의 결정(가이드 추가·삭제, 주석,
 overlay, 강조, scale 설정)은 `editPlot`과 똑같이 넘어간다.
 별도로 추가한 statistical reference는 source endpoint 역할, 스타일, label을 보존하며 원자료에서 다시 계산한다.
 방향을 바꾸면 측정 축을 따라가고 새 구성요소보다 위에 다시 그려진다.
@@ -928,7 +937,7 @@ Default id는 `raincloudPlot`; lifecycle은 stable mutable composite다.
   trace와 derived data는 바뀌지 않는다.
 - 요청 전체를 교체 후 frame에 대해 먼저 검증한 다음, `editPlot`과 같은 plot revision(`revisePlot`)을 자기 이름으로
   수행한다. 따라서 생성 뒤의 결정(지운 격자·범례, 고친 scale domain, 직접 쓴 축 제목, 통계 reference, 범주 순서,
-  mark 모양)은 `editPlot`과 같은 규칙으로 넘어간다. Trace는 `editRaincloudPlot > removeMark … createRaincloudPlot`이다.
+  mark 모양)은 `editPlot`과 같은 규칙으로 넘어간다. Trace는 children 없는 `editRaincloudPlot` node 하나다(`editPlot`의 Trace 항목).
 - 기존 component에 연결된 statistical reference와 label은 ID, 통계 정의, 외형을 보존하고 revised source에서
   재계산한다. Orientation 변경 시 measure axis를 따라가고 원래 component를 끄면 남은 parent owner를 source로
   사용한다. Reference와 label은 재생성된 component 위에 그린다.

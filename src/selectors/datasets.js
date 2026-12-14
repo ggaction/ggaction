@@ -108,8 +108,8 @@ export function hasDatasetOwner(program, id) {
 
 // A logical owner keeps its name when its original snapshot is retired.
 // A batch planner may supply the same occupied namespace and pending IDs.
-export function nextGeneratedDatasetId(program, base, { numbered = false, occupied, reserved } = {}) {
-  let index = 1;
+export function nextGeneratedDatasetId(program, base, { numbered = false, occupied, reserved, start = 1 } = {}) {
+  let index = start;
   let id = numbered ? base + index : base;
   while (reserved?.has(id) ||
     (occupied ? occupied.has(id) : hasDataset(program, id) || hasDatasetOwner(program, id))) {
@@ -117,6 +117,28 @@ export function nextGeneratedDatasetId(program, base, { numbered = false, occupi
     id = base + index;
   }
   return id;
+}
+
+const escaped = value => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/**
+ * The id of the next revision of dataset `current`: `${base}${role}Revision${n}`.
+ * A revision of a revision is named after the same base with the next number,
+ * never after the revision's own name, so ids do not grow with each revision.
+ * `base` is the stable name when the caller knows one (a logical owner);
+ * otherwise it is read back from `current` as one of `roles` named it.
+ */
+export function nextRevisionDatasetId(program, current, role, { base, roles = [], reserved, occupied } = {}) {
+  let stem = base ?? current, number = 0;
+  for (const candidate of new Set([role, ...roles])) {
+    const match = new RegExp(`^(.+?)${escaped(candidate)}Revision(\\d+)$`).exec(current);
+    if (match !== null && (base === undefined || match[1] === base)) {
+      stem = base ?? match[1];
+      number = candidate === role ? Number(match[2]) : 0;
+      break;
+    }
+  }
+  return nextGeneratedDatasetId(program, `${stem}${role}Revision`, { numbered: true, reserved, occupied, start: number + 1 });
 }
 
 export function resolveDatasetReference(program, id, label = "Dataset") {

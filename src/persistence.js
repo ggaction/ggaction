@@ -1,3 +1,4 @@
+import { annotateError } from "./core/diagnostics.js";
 import { findDataset } from "./selectors/datasets.js";
 import { requireLayer } from "./selectors/layers.js";
 import { statisticalReferenceContributions, statisticalRows } from "./materialization/statisticalPopulation.js";
@@ -37,8 +38,12 @@ function canonicalState(program, extensions, path = "payload") {
   return state;
 }
 
-function envelope(kind, payload, extensions = []) {
-  return JSON.stringify({ schemaVersion: kind === "editable" ? 4 : 1, kind, packageVersion, extensions, payload: kind === "editable" ? encodeSharedValue(payload) : encodeValue(payload) });
+// An editable snapshot of a program from the `ggaction/basic` entry says so
+// (`entry: "basic"`), and loads as that entry's program again. A snapshot
+// without `entry` is a program of the full entry.
+function envelope(kind, payload, extensions = [], entry) {
+  return JSON.stringify({ schemaVersion: kind === "editable" ? 4 : 1, kind, packageVersion, extensions,
+    ...(entry === undefined ? {} : { entry }), payload: kind === "editable" ? encodeSharedValue(payload) : encodeValue(payload) });
 }
 
 function readEnvelope(text, kind) {
@@ -49,7 +54,11 @@ function* readEnvelopeStages(text, kind, parse) {
   if (typeof text !== "string") throw invalidSnapshot("Snapshot must be a JSON string.", "snapshot");
   let value;
   try { value = yield* parse(); } catch { throw invalidSnapshot("Snapshot must be valid JSON.", "snapshot"); }
-  exactKeys(value, ["schemaVersion", "kind", "packageVersion", "extensions", "payload"], "snapshot");
+  exactKeys(value, ["schemaVersion", "kind", "packageVersion", "extensions", "payload",
+    ...(kind === "editable" && Object.hasOwn(value ?? {}, "entry") ? ["entry"] : [])], "snapshot");
+  if (Object.hasOwn(value, "entry") && value.entry !== "basic") {
+    throw invalidSnapshot("Snapshot entry must be \"basic\" when present.", "snapshot.entry");
+  }
   const versions = kind === "editable" ? [1, 2, 3, 4] : [1];
   if (!versions.includes(value.schemaVersion) || value.kind !== kind) {
     throw invalidSnapshot(
@@ -136,7 +145,8 @@ function migrateStateSchemas(state) {
 
 export function serializeProgram(program) {
   const extensions = new Set();
-  return envelope("editable", canonicalState(program, extensions), [...extensions].sort());
+  return envelope("editable", canonicalState(program, extensions), [...extensions].sort(),
+    program instanceof BasicChartProgram ? "basic" : undefined);
 }
 
 function migrateStateIdentities(state, namespace, childPath = []) {
@@ -260,7 +270,14 @@ function* deserializeProgramStages(text, parse) {
   if (extensions.size !== stored.extensions.length || stored.extensions.some(name => !extensions.has(name))) {
     throw invalidSnapshot("Snapshot extensions must exactly match its action traces.", "snapshot.extensions");
   }
-  return program;
+  if (stored.entry !== "basic") return program;
+  for (const node of program.trace.children) {
+    if (typeof BasicChartProgram.prototype[node.op] !== "function") {
+      throw annotateError(invalidSnapshot(`A ggaction/basic snapshot names "${node.op}", which that entry does not have.`, "payload.trace"),
+        { reason: "unknown-action", resourceId: node.op });
+    }
+  }
+  return new BasicChartProgram({ ...program, actionSequence: program._actionSequence });
 }
 
 

@@ -1144,10 +1144,17 @@ function explicitOverrides(program, node) {
 
 // Inspection and reconciliation share the same reset/override policy. The map
 // is derived from immutable trace; it is not another persisted history.
+// A request written without a target is read as the one its node records it
+// resolved to, not as what an untargeted call would pick from the chart now.
+export function resolvedAuthoredNode(node) {
+  if (node.resolved === undefined || node.args.target !== undefined || node.args.id !== undefined) return node;
+  return { ...node, args: { ...node.args, target: node.resolved.target } };
+}
+
 export function collectThemeAuthoredSources(program) {
   const overrides = new Set(), sources = new Map();
   for (const recorded of program.trace.children) {
-    const node = nativeRouteAuthoredNode(recorded);
+    const node = resolvedAuthoredNode(nativeRouteAuthoredNode(recorded));
     if (["applyTheme", "removeTheme"].includes(node.op)) continue;
     clearRecreatedOverrides(overrides, node.op, node.args);
     clearRemovedResources(overrides, node);

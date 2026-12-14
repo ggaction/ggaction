@@ -309,7 +309,8 @@ const redrawablePlotCreators = new Set(Object.values(PLOT_KINDS).map(kind => kin
 // can be redrawn as another kind by switchMark.
 function plotEditors(name) {
   if (!isPlotCreator(name)) return [];
-  return redrawablePlotCreators.has(name) ? ["editPlot", "switchMark"] : ["editPlot"];
+  // removeMark({ target }) removes a plot with every part and dataset it made.
+  return redrawablePlotCreators.has(name) ? ["editPlot", "switchMark", "removeMark"] : ["editPlot", "removeMark"];
 }
 
 export function editableVia(action, actionNames) {
@@ -356,6 +357,10 @@ function kindEditors(action, actionNames) {
     const conventional = `edit${action.name.slice("create".length)}`;
     if (actionNames.has(conventional)) candidates.push(conventional);
   }
+  // What a create or edit action makes is taken away by the remove action of
+  // the same name (createLegend, editLegend, removeLegend).
+  const made = /^(?:create|edit)([A-Z][A-Za-z0-9]*)$/.exec(action.name)?.[1];
+  if (made !== undefined && actionNames.has(`remove${made}`)) candidates.push(`remove${made}`);
   candidates.push(...referencedUpdateActions(action, actionNames));
   if (action.domain === "encodings" && action.name.startsWith("encode") && actionNames.has("removeEncoding")) {
     candidates.push("removeEncoding");

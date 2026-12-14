@@ -75,3 +75,14 @@ test("visibility names cannot shadow a revised dataset", () => {
   assert.equal(after.graphicSpec.objects.points.items.length, 2);
   assert.equal(after.removeMarkVisibility().semanticSpec.layers[0].data, "rows");
 });
+
+test("a revised dataset is numbered from its owner, never nested in the name", () => {
+  let program = chart().createCanvas().createData({ id: "d", values: rows })
+    .filterData({ id: "f", source: "d", field: "x", range: { min: 0 } })
+    .createBoxPlot({ id: "m", data: "f", x: "group", y: "y" });
+  for (const min of [1, 2, 0]) program = program.editFilteredData({ target: "f", range: { min } });
+  const ids = program.semanticSpec.datasets.map(data => data.id);
+  assert.ok(ids.includes("fFilteredDataRevision3"), ids.join());
+  assert.ok(ids.some(id => /^mSummaryData\w*Revision3$/.test(id)), ids.join());
+  assert.equal(ids.some(id => /Revision\d+\w*Revision/.test(id)), false, ids.join());
+});

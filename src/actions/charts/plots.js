@@ -1,4 +1,4 @@
-import { action, getWrappedActionMetadata, registerActionResultPolicy, registerActionRoute } from "../../core/action.js";
+import { action, getWrappedActionMetadata, registerActionResultPolicy, registerActionRoute, restatesRecordedRequest } from "../../core/action.js";
 import { withPositionScaleBindings } from "../encodings/position/scope.js";
 import { annotateError } from "../../core/diagnostics.js";
 import { authoredStateNotKept } from "../../core/authoredState.js";
@@ -560,7 +560,10 @@ export function withoutCarriedState(program, ownerId) {
 
 // Guide value lists the author gave earlier come through the rebuild as their
 // decision, not as a new request: what they show is settled by the axis.
+// A rebuild restates the plot's recorded request: the request that asked for
+// it is history, the rebuild's own steps are not.
 function rebuild(program, ...request) {
+  restatesRecordedRequest();
   return withCarriedGuideSamples(program, carried => rebuildPlot(carried, ...request));
 }
 
@@ -925,6 +928,22 @@ export function restatedPlotOptions(program, operation, { target, to } = {}) {
       : currentPlot(program, resolvePlot(program, target, operation), operation).action;
     return create === undefined ? undefined
       : { create, words: [...new Set([...SHARED_WORDS, ...SERIES_OPTIONS, ...roleWordsOf(create)])] };
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * What plot `ownerId` is now, as editPlot and switchMark read it: its kind
+ * and its roles (`along`, `value`, `series`, `orientation`). `undefined` when
+ * the mark cannot be read as a plot.
+ */
+export function readPlot(program, ownerId) {
+  const owner = findLayer(program, ownerId);
+  if (owner === undefined) return undefined;
+  try {
+    const { kind, roles, action: create } = currentPlot(program, owner, "editPlot");
+    return { kind, roles, action: create };
   } catch {
     return undefined;
   }

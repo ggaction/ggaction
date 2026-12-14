@@ -112,6 +112,12 @@ words and without the program:
 make it horizontal and sort the bars by revenue descending
 ```
 
+A request to take something away ("remove the regression line", "do not show
+the legend") plans the remove action of the thing it names, read from each
+action card's `editableVia`. A change that acts on one plot binds the optional
+`target` placeholder: with more than one plot, pass the id of one from
+`listPlots(program)` in `ggaction/inspection`.
+
 The versioned result is a bounded JSON task packet with:
 
 - `schemaVersion` and `packageVersion` — the packet shape and installed

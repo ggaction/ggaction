@@ -1,3 +1,4 @@
+import { annotateError } from "../core/diagnostics.js";
 import { validateGeoGraphicCapacity } from "../grammar/geo/capacity.js";
 import { assertProgramSingleY } from "../materialization/frameState.js";
 import { validateTableBinding } from "../grammar/tablePlot.js";
@@ -117,6 +118,11 @@ export function requireObject(value, path) {
   if (!isPlainObject(value)) throw invalidSnapshot(`${path} must be a plain object.`, path);
 }
 
+function exactKeysOf(value, keys) {
+  return value !== null && typeof value === "object" && !Array.isArray(value) &&
+    Object.keys(value).length === keys.length && keys.every(key => Object.hasOwn(value, key));
+}
+
 export function exactKeys(value, keys, path) {
   requireObject(value, path);
   if (Object.keys(value).length !== keys.length || keys.some(key => !Object.hasOwn(value, key))) {
@@ -190,10 +196,17 @@ export function* validateGraphicStages(graphic, path = "payload.graphicSpec", { 
   walkGraphicTreeEvents(graphic, {});
 }
 
+const PERSISTED_CONTEXT_KEYS = new Set(["currentData", "currentMark", "currentCoordinate", "currentScale", "currentGuide",
+  "currentSelection", "currentResources", "compositionCollectedLegends"]);
+
 export function validateTrace(trace, ProgramClass, extensions, path = "payload.trace") {
   const seen = new Set();
   function visit(node, root) {
-    exactKeys(node, ["id", "op", "description", "args", "children"], path);
+    // `resolved` records the target an untargeted request acted on.
+    exactKeys(node, ["id", "op", "description", "args", "children", ...(root || !Object.hasOwn(node, "resolved") ? [] : ["resolved"])], path);
+    if (Object.hasOwn(node, "resolved") && (!exactKeysOf(node.resolved, ["target"]) || typeof node.resolved.target !== "string" || node.resolved.target.length === 0)) {
+      throw invalidSnapshot(`Invalid resolved target of trace node "${node.id}".`, path);
+    }
     if (typeof node.description !== "string" || typeof node.op !== "string" ||
         (root ? node.id !== "program" || node.op !== "program" : !/^a[1-9]\d*$/.test(node.id) || node.op === "program") || seen.has(node.id)) {
       throw invalidSnapshot(`Invalid or duplicate trace node "${node.id}".`, path);
@@ -201,7 +214,11 @@ export function validateTrace(trace, ProgramClass, extensions, path = "payload.t
     seen.add(node.id);
     requireObject(node.args, `${path}.args`);
     requireArray(node.children, `${path}.children`);
-    const extension = requiredTraceExtension(ProgramClass, node.op);
+    let extension;
+    try { extension = requiredTraceExtension(ProgramClass, node.op); } catch (error) {
+      throw annotateError(invalidSnapshot(`${error.message} The snapshot names an action this version does not have.`, path),
+        { reason: "unknown-action", resourceId: node.op });
+    }
     if (extension !== undefined) extensions.add(extension);
     node.children.forEach(child => visit(child, false));
   }
@@ -342,6 +359,15 @@ export function* validateProgramStateStages(program, path, { allowMissingLookupS
   for (const key of ["resolvedScales", "materializationConfigs", "context"]) requireObject(program[key], `${path}.${key}`);
   for (const key of ["responsivePlot", "responsiveMeasuring"]) {
     if (Object.hasOwn(program.context, key)) throw invalidSnapshot("Responsive calculation context cannot be persisted.", path);
+  }
+  // A program at rest keeps only what the next request reads by default: the
+  // current resources. Flags an action sets for its own steps never persist,
+  // and a key this version does not know is not restored into behaviour.
+  for (const key of Object.keys(program.context)) {
+    if (PERSISTED_CONTEXT_KEYS.has(key)) continue;
+    throw annotateError(invalidSnapshot(`Context key "${key}" cannot be persisted: a program keeps only ` +
+      `${[...PERSISTED_CONTEXT_KEYS].join(", ")} between requests.`, `${path}.context.${key}`),
+    { reason: "unknown-context", candidates: [...PERSISTED_CONTEXT_KEYS] });
   }
   for (const key of ["marks", "guides"]) requireObject(program.materializationConfigs[key], `${path}.materializationConfigs.${key}`);
   if (program.compositionSpec?.type === "facet" && isPlainObject(program.compositionSpec.facet.guides.legend)) {

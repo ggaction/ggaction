@@ -1,7 +1,7 @@
-import { registerActionResultPolicy, registerRequestInvariant } from "../../core/action.js";
+import { registerActionResultPolicy, registerRequestInvariant, registerRequestTargetReader } from "../../core/action.js";
 import { canonicalJSON } from "../../core/contentDigest.js";
 import { isPlainObject } from "../../core/immutable.js";
-import { POSITION_ENCODING_CHANNELS } from "../../core/vocabulary.js";
+import { ENCODING_CHANNELS, POSITION_ENCODING_CHANNELS } from "../../core/vocabulary.js";
 import { findDataset } from "../../selectors/datasets.js";
 import { findLayer } from "../../selectors/layers.js";
 import { findGraphicParent } from "../../grammar/schemas/graphicTree.js";
@@ -268,15 +268,42 @@ export function keepColorDecision(result) {
   return next;
 }
 
+// The mark an untargeted request acted on, for a request addressed to a mark:
+// a plot's revision (its editor, a switch, a position encoder), a channel's
+// encoder, or the edit action of the mark's own type. It is the one mark the
+// request changed, else the one plot whose marks it changed. Layers are
+// immutable, so a changed one is a different object.
+const plotRevisions = new Set(["editPlot", "switchMark"]);
+const channelEncoders = new Set(ENCODING_CHANNELS.map(channel => `encode${channel[0].toUpperCase()}${channel.slice(1)}`));
+export function requestTarget(source, result, operation) {
+  const after = new Map(result.semanticSpec.layers.map(layer => [layer.id, layer]));
+  const changed = source.semanticSpec.layers.filter(layer => after.get(layer.id) !== layer ||
+    source.markConfigs[layer.id] !== result.markConfigs[layer.id] ||
+    source.graphicSpec.objects[layer.id] !== result.graphicSpec.objects[layer.id]);
+  if (changed.length === 0) return undefined;
+  const owners = ownership(source);
+  const roots = new Set(changed.map(layer => rootOf(owners, layer.id)));
+  if (plotRevisions.has(operation) || channelEncoders.has(operation)) {
+    if (changed.length === 1 && channelEncoders.has(operation)) return changed[0].id;
+    return roots.size === 1 ? [...roots][0] : undefined;
+  }
+  const type = changed.length === 1 ? changed[0].mark?.type : undefined;
+  return typeof type === "string" && operation === `edit${type[0].toUpperCase()}${type.slice(1)}Mark` ? changed[0].id : undefined;
+}
+
 export function registerPlotRecords(ProgramClass) {
   registerRequestInvariant(keepColorDecision);
+  registerRequestTargetReader(requestTarget);
   const names = Object.getOwnPropertyNames(ProgramClass.prototype);
   for (const name of names) {
     if (!isPlotCreator(name)) continue;
     registerActionResultPolicy(name, recordCreation);
     // editBoxPlot revises createBoxPlot; editDensity revises createDensityPlot.
     for (const editor of new Set([name.replace(/^create/, "edit"), name.replace(/^create/, "edit").replace(/Plot$/, "")])) {
-      if (names.includes(editor) && !partRevisions.has(editor)) registerActionResultPolicy(editor, recordRevision([name]));
+      if (names.includes(editor) && !partRevisions.has(editor)) {
+        registerActionResultPolicy(editor, recordRevision([name]));
+        plotRevisions.add(editor);
+      }
     }
   }
   for (const [operation, policy] of partRevisions) {
@@ -285,6 +312,7 @@ export function registerPlotRecords(ProgramClass) {
   for (const [editor, creators] of Object.entries(FAMILY_EDITORS)) {
     if (names.includes(editor)) {
       registerActionResultPolicy(editor, recordRevision(creators, { encoder: editor.startsWith("encode") }));
+      plotRevisions.add(editor);
     }
   }
   for (const name of POSITION_ENCODERS) registerActionResultPolicy(name, recordReencoding);

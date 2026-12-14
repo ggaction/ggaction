@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { chart, hconcat } from "../../../src/index.js";
 import { chart as basicChart } from "../../../src/basic.js";
+import { BasicChartProgram } from "../../../src/BasicChartProgram.js";
 import { action, ChartProgram, registerExtension } from "../../../src/extension.js";
 import { serializeProgram, deserializeProgram, serializeGraphic, deserializeGraphic } from "../../../src/persistence.js";
 import { decodeValue, encodeValue } from "../../../src/persistence/codec.js";
@@ -57,10 +58,11 @@ test("all action corpus programs round trip without replay and preserve graphics
   }
 });
 
-test("empty, partial, Basic, and composed states restore as immutable editable Full programs", () => {
+test("empty, partial, Basic, and composed states restore as immutable editable programs of the entry that saved them", () => {
   for (const original of [chart(), chart().createData({ values: [{ x: 1 }] }).createPointMark(), example(), example(basicChart)]) {
     const restored = deserializeProgram(serializeProgram(original));
-    assert.ok(restored instanceof ChartProgram);
+    assert.ok(restored instanceof original.constructor);
+    assert.equal(restored.constructor, original instanceof BasicChartProgram ? BasicChartProgram : ChartProgram);
     assert.ok(Object.isFrozen(restored));
     const previous = serializeProgram(restored);
     const changed = restored.createData({ id: "extra", values: [{ missing: undefined, big: 9007199254740993n, special: NaN }] });

@@ -3,6 +3,7 @@ import { programTraceOwners } from "../test/support/program-traces.js";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { withRestatedSteps } from "../src/core/action.js";
 
 import { chart, prepareDataUpdate, prepareImageResource, prepareFontResource, prepareTextMetrics } from "../src/index.js";
 import {
@@ -467,7 +468,14 @@ async function fontResourcePrograms() {
     .removeResource({ kind: "font", id: "font", cascade: true })];
 }
 
-export async function buildActionRelationships() {
+// Which actions an action calls is read from the steps it records. A call that
+// restates a recorded request keeps one node in an ordinary program, so its
+// steps are recorded here.
+export function buildActionRelationships() {
+  return withRestatedSteps(collectActionRelationships);
+}
+
+async function collectActionRelationships() {
   const catalog = JSON.parse(await readFile(catalogFile, "utf8"));
   const actionNames = catalog.actions.map(action => action.name);
   const directNames = new Set(actionNames);

@@ -100,7 +100,8 @@ test("answers a request to change an existing chart with calls to append", async
       'program = program.editPlot({ orientation: "horizontal" })',
       'program = program.orderCategories({ by: { field: "revenue", aggregate: "sum" }, direction: "descending" })'
     ]);
-    assert.deepEqual(packet.placeholderBindings.map(entry => [entry.name, entry.kind]), [["program", "program"]]);
+    assert.deepEqual(packet.placeholderBindings.map(entry => [entry.name, entry.kind, entry.required]),
+      [["program", "program", true], ["target", "resource", false]]);
     assert.equal(packet.unresolved.length, 0);
     assert.deepEqual(packet.unmatchedRequirements, []);
   } finally {
