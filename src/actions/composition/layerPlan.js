@@ -8,6 +8,7 @@ import { deriveLineSeries, resolveLineBins } from '../../grammar/lineSeries.js';
 import { findSemanticScale } from '../../selectors/scales.js';
 import { plotComposition, measurementUnit } from '../../selectors/plotComposition.js';
 import { inferCompositionOptions, constructorChannels, PLOT_COMPOSITION_ROLES, fieldEncoding } from '../../grammar/plotComposition.js';
+import { readRoleWords } from '../charts/roleWords.js';
 
 const get=(object,path)=>path.split('.').reduce((o,k)=>o?.[k],object);
 function set(object,path,value) {
@@ -44,7 +45,8 @@ export function planLayerPlot(program,args={}) {
   const family=['polar','radial','radar'].includes(kind)?'polar':kind==='parallel'?'parallel':'cartesian';
   if(source.coordinate?.type!==family) throw new Error(`Cannot overlay ${family} and ${source.coordinate?.type} coordinates. Add an adjacent chart instead.`);
   if(supplied.coordinate!==undefined&&supplied.coordinate!==source.coordinate.id) throw new Error('Layer plots must reuse the source coordinate.');
-  const options=inferCompositionOptions(source,spec.action,supplied,spec.inherit);
+  // The plot's options in its own words, so what it inherits fills what it lacks.
+  const options=inferCompositionOptions(source,spec.action,readRoleWords(program,spec.action,supplied),spec.inherit);
   if (['createLinePlot','createPolarLinePlot','createAreaPlot'].includes(spec.action)) {
     // A point's per-row color does not necessarily describe one whole path.
     // Reuse the native series contract before deciding whether omitted color

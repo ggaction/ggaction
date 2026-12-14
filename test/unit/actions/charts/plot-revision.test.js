@@ -210,7 +210,10 @@ test("orientation means the same for every kind that has two", () => {
   assert.equal(layer(switched).encoding.y.field, "country");
   const bins = KINDS.histogram(base()).editPlot({ orientation: "horizontal" });
   assert.deepEqual([layer(bins).encoding.y.field, layer(bins).encoding.x.aggregate], ["sales", "count"]);
-  for (const kind of ["density", "ecdf", "pie"]) {
+  // A density plot turns with its own densityChannel.
+  assert.deepEqual(layer(KINDS.density(base()).editPlot({ orientation: "horizontal" })).encoding,
+    layer(base().createDensityPlot({ id: "main", field: "sales", densityChannel: "x" })).encoding);
+  for (const kind of ["ecdf", "pie"]) {
     assert.equal(details(() => KINDS[kind](base()).editPlot({ orientation: "horizontal" })).reason, "single-orientation", kind);
   }
   assert.equal(details(() => KINDS.bar(base()).editPlot({ orientation: "sideways" })).optionPath, "orientation");

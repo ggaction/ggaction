@@ -31,6 +31,7 @@ import { registerBoxPlotActions } from "./boxPlots/index.js";
 import { registerGradientPlotActions } from "./gradientPlots/index.js";
 import { registerViolinPlotActions } from "./violinPlots/index.js";
 import { registerPlotRecords } from "./charts/plotRecord.js";
+import { registerRoleWords } from "./charts/roleWords.js";
 import { registerChartActions } from "./charts/index.js";
 import { registerCategoryOrderActions } from "./categoryOrder/index.js";
 import { registerSelectionActions } from "./selection/index.js";
@@ -102,6 +103,7 @@ export function registerActions(ProgramClass) {
     project: (program, replacements) => reviseCalendarInputs(reviseContourInputs(projectGraphInputs(reviseHierarchyInputs(program, replacements), replacements), replacements), replacements),
     reviseSourceStages: reviseSourceResourceInputsStages });
   registerTextMetricActions(ProgramClass);
-  // Last: it reads the complete-plot actions every registrar above installed.
+  // Last: they read the complete-plot actions every registrar above installed.
   registerPlotRecords(ProgramClass);
+  registerRoleWords(ProgramClass);
 }

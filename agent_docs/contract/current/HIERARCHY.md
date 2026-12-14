@@ -84,12 +84,14 @@ Authored hierarchy/layout dependent와 live hierarchy plot은 먼저 명시적�
 
 ### Formal values — `createTreePlot`
 
+- Role words: [Role words](COMPLETE_CHARTS.md#role-words)의 role이 없다. `category`·`value` 등은 `reason: "no-such-role"`로 거부한다.
 - Implemented: `createTreePlot(options: TreePlotOptions): ChartProgram` (Full only).
 - Planned: 없음.
 - Proposed (NOT IMPLEMENTED): No additional options.
 
 ### Value coverage — `createTreePlot`
 
+- ✅ Covered: role words의 모든 모양(string, `{ field }`, `{ field, aggregate }`)과 없는 role의 typed 거부 (`test/unit/actions/charts/role-vocabulary.test.js`).
 - ✅ Covered: explicit and inferred identity, closed options, immutable lifecycle, exact references, stored validation and dependent concrete output.
 - Evidence: `test/unit/resources/hierarchy-resources.test.js`, `test/unit/resources/hierarchy-plots.test.js`, `test/unit/resources/hierarchy-consumers.test.js`, `test/unit/resources/hierarchy-validation.test.js`, `test/contracts/hierarchy-types.test.js`, `test/charts/tree-layouts/public.test.js`, `test/charts/treemap-layouts/public.test.js`.
 
@@ -118,12 +120,14 @@ Authored hierarchy/layout dependent와 live hierarchy plot은 먼저 명시적�
 
 ### Formal values — `createTreemapPlot`
 
+- Role words: [Role words](COMPLETE_CHARTS.md#role-words)의 role이 없다. `category`·`value` 등은 `reason: "no-such-role"`로 거부한다.
 - Implemented: `createTreemapPlot(options: TreemapPlotOptions): ChartProgram` (Full only).
 - Planned: 없음.
 - Proposed (NOT IMPLEMENTED): No additional options.
 
 ### Value coverage — `createTreemapPlot`
 
+- ✅ Covered: role words의 모든 모양(string, `{ field }`, `{ field, aggregate }`)과 없는 role의 typed 거부 (`test/unit/actions/charts/role-vocabulary.test.js`).
 - ✅ Covered: explicit and inferred identity, closed options, immutable lifecycle, exact references, stored validation and dependent concrete output.
 - Evidence: `test/unit/resources/hierarchy-resources.test.js`, `test/unit/resources/hierarchy-plots.test.js`, `test/unit/resources/hierarchy-consumers.test.js`, `test/unit/resources/hierarchy-validation.test.js`, `test/contracts/hierarchy-types.test.js`, `test/charts/tree-layouts/public.test.js`, `test/charts/treemap-layouts/public.test.js`.
 

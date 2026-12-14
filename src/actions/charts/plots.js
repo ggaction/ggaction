@@ -29,6 +29,7 @@ import {
   sharedRoles, isStatistic,
   SHARED_WORDS
 } from "./plotKinds.js";
+import { restateRoleWords, roleWordsOf } from "./roleWords.js";
 import { SCALAR_AGGREGATE_OPERATIONS, validateAggregate } from "../../grammar/aggregate.js";
 import { CHANNEL_METHODS } from "../encodings/channels.js";
 import { hasInferableLegend } from "../guides/applicability.js";
@@ -783,8 +784,11 @@ export function revisePlot(program, owner, changes, operation, { whole = false }
     (asked.value === null || PLOT_KINDS[kind].statistics === undefined)) {
     assertStatistic(kind, asked.value, current.roles.value?.aggregate, owner, operation, statisticWord);
   }
+  // The shared role words, read the way the plot's create action reads them.
+  const restated = restateRoleWords(program, current.action, measureRevision(changes),
+    { ...current.options, data: current.options.data ?? current.source });
   const { literal: { orientation, ...literal }, worded } = kind === undefined
-    ? { literal: changes, worded: {} } : inOwnWords(kind, current, changes, owner, operation);
+    ? { literal: restated, worded: {} } : inOwnWords(kind, current, restated, owner, operation);
   // A bar of two numeric positions takes the word in its own sense. A bar
   // binned along one position stands on its bins as on categories, and turns.
   const turns = orientation !== undefined && kind !== undefined &&
@@ -829,7 +833,8 @@ export function restatedPlotOptions(program, operation, { target, to } = {}) {
     const create = operation === "switchMark"
       ? PLOT_KINDS[resolvePlotKind(to)]?.action
       : currentPlot(program, resolvePlot(program, target, operation), operation).action;
-    return create === undefined ? undefined : { create, words: [...SHARED_WORDS, ...SERIES_OPTIONS] };
+    return create === undefined ? undefined
+      : { create, words: [...new Set([...SHARED_WORDS, ...SERIES_OPTIONS, ...roleWordsOf(create)])] };
   } catch {
     return undefined;
   }

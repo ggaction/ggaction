@@ -224,11 +224,11 @@ test("derives a bounded public option inventory without runtime prototype paths"
   const markSwitch = inventory.optionPaths.filter(option => option.action === "switchCategoryMark" && option.topLevel);
   assert.deepEqual(markSwitch.map(option => option.path).sort(), ["fill", "radius", "target", "to"]);
   assert.deepEqual(markSwitch.find(option => option.path === "to").values, ["string:bar", "string:point"]);
-  assert.equal(inventory.counts.topLevelOptionPaths, 3715);
-  assert.equal(inventory.counts.nestedOptionPaths, 34391);
-  assert.equal(inventory.counts.optionPaths, 38106);
-  assert.equal(inventory.counts.requiredOptionPaths, 25808);
-  assert.equal(inventory.counts.excludedOptionPaths, 12298);
+  assert.equal(inventory.counts.topLevelOptionPaths, 3839);
+  assert.equal(inventory.counts.nestedOptionPaths, 34886);
+  assert.equal(inventory.counts.optionPaths, 38725);
+  assert.equal(inventory.counts.requiredOptionPaths, 26401);
+  assert.equal(inventory.counts.excludedOptionPaths, 12324);
   for (const action of ["navigateProjection", "createGeoAnnotation", "editGeoAnnotation", "createTablePlot", "editTablePlot", "createTrailPlot", "editTrailPlot", "createWaterfallPlot", "editWaterfallPlot", "createGeoLODData", "editGeoLODData", "createOHLCPlot", "editOHLCPlot", "createPyramidPlot", "editPyramidPlot", "createGeoJoinData", "editGeoJoinData", "createGeoRouteData", "editGeoRouteData", "createGeometryData", "editGeometryData", "createProjection", "editProjection", "createGeoShapeMark", "editGeoShapeMark", "createGeoPointMark", "editGeoPointMark", "createGeoLineMark", "editGeoLineMark", "createGraticule", "editGraticule"]) {
     assert.ok(inventory.publicActions.some(value => value.name === action), action);
   }
@@ -265,16 +265,16 @@ test("derives a bounded public option inventory without runtime prototype paths"
       "option-path:createTitle.subtitleLineHeight",
       "option-path:editTitle.subtitleLineHeight"
     ]);
-  assert.equal(inventory.counts.topLevelCategoricalPaths, 1315);
+  assert.equal(inventory.counts.topLevelCategoricalPaths, 1382);
   // A regression grouping also takes `true` for the points' series (createRegression, editRegression,
   // createRegressionPlot): literal values 4677 -> 4680, path literal requirements 17894 -> 17899.
-  assert.equal(inventory.counts.topLevelLiteralValues, 4726);
-  assert.equal(inventory.counts.literalFamilies, 295);
-  assert.equal(inventory.counts.pathLiteralRequirements, 18299);
+  assert.equal(inventory.counts.topLevelLiteralValues, 4994);
+  assert.equal(inventory.counts.literalFamilies, 296);
+  assert.equal(inventory.counts.pathLiteralRequirements, 18828);
   // The prepared route update handle names any public action since ccfac9c8f, so
   // its unassigned action family lists every discovered action (35 -> 378 values).
   assert.equal(inventory.counts.familyLiteralRequirements, 986);
-  assert.equal(inventory.counts.pathDiversityRequirements, 624);
+  assert.equal(inventory.counts.pathDiversityRequirements, 655);
   for (const action of ["createAreaPlot", "layoutSeries", "encodeColor"]) {
     const path = action === "layoutSeries" ? "mode" : "layout";
     assert.ok(inventory.optionPaths.find(option => option.action === action && option.path === path).values.includes("string:wiggle"));

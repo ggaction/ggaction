@@ -40,6 +40,7 @@
 
 ### Formal values — `createTrailPlot`
 
+- Role words: [Role words](COMPLETE_CHARTS.md#role-words)의 `category`, `value`, `color`, `x`, `y`, `theta`, `radius`, `data`, `groupBy`, `split`를 자기 option으로 읽는다. 없는 role은 `reason: "no-such-role"`로 거부한다.
 - Implemented: `createTrailPlot(options: TargetedOptions<CreateTrailPlotOptions>): ChartProgram`.
 - Proposed (NOT IMPLEMENTED): No proposal.
 - Required: `width`, either `x` + `y` or `theta` + `radius`.
@@ -47,6 +48,7 @@
 
 ### Value coverage — `createTrailPlot`
 
+- ✅ Covered: role words의 모든 모양(string, `{ field }`, `{ field, aggregate }`)과 없는 role의 typed 거부 (`test/unit/actions/charts/role-vocabulary.test.js`).
 - ✅ Covered: numeric width/curve/bounds, public lifecycle, Canvas/SVG/PNG/PDF primitive pairs, browser DPR1/2, 5 authentic datasets and source-free package consumers.
 - Evidence: `test/unit/grammar/trail.test.js`, `test/unit/grammar/trail-curve.test.js`, `test/unit/grammar/trail-series.test.js`, `test/unit/trail-plot.test.js`, `test/charts/trail/public.test.js`, `test/charts/trail/renderer.render.js`, `test/browser/trail.browser.js`, `test/contracts/realistic-trail-plots.test.js`, `scripts/consumers/fixtures/node/trail-plots.mjs`.
 

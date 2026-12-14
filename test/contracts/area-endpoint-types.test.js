@@ -57,7 +57,7 @@ program.createAreaPlot({ x: { field: "time", fieldType: "nominal" }, y: "value" 
 program.createAreaPlot({ x: { field: "time", fieldType: "quantitative", scale: { type: "time" } }, y: "value" });
 // @ts-expect-error temporal units require a temporal field role
 program.createAreaPlot({ x: { field: "time", temporalUnit: "seconds" }, y: "value" });
-// @ts-expect-error measurement does not aggregate raw rows
+// A summarized value is drawn from its rows summarized first.
 program.createAreaPlot({ x: "time", y: { field: "value", aggregate: "sum" } });
 program.createAreaPlot({ x: "value", y: { field: "category", fieldType: "ordinal", scale: { type: "point" } }, valueChannel: "x" });
 // @ts-expect-error categorical positions cannot use quantitative scales

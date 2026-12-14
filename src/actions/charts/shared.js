@@ -233,7 +233,7 @@ export function liftMeasure(args, operation, key, roles = ["value"]) {
     if (aggregate !== undefined && lifted[key] !== undefined && lifted[key] !== false && lifted[key] !== aggregate) {
       throw annotateError(new Error(
         `${operation} states the summary twice: ${role}.aggregate "${aggregate}" and ${key} "${lifted[key]}".`
-      ), { code: "invalid-value", optionPath: `${role}.aggregate` });
+      ), { code: "invalid-option", reason: "statistic-stated-twice", optionPath: `${role}.aggregate`, use: operation });
     }
     const keys = Object.keys(rest);
     // `{ aggregate: "count" }` names no field: the role is counted rows.
@@ -241,6 +241,38 @@ export function liftMeasure(args, operation, key, roles = ["value"]) {
       ...(aggregate === undefined ? {} : { [key]: aggregate }) };
   }
   return lifted;
+}
+
+// A measure stated with its summary, on a kind whose marks each draw one row,
+// is drawn from the rows summarized first: one row per group of the fields
+// that place and separate the marks, the measure under its own name. The
+// summary is the plot's own dataset, `<id>SummaryData`, so removing the plot
+// removes it. Returns the program with that dataset and its id, or
+// `undefined` when the measure states no summary.
+export function summarizeMeasure(program, { id, data, measure, groupBy, operation, typed = false }) {
+  if (!isPlainObject(measure) || measure.aggregate === undefined) return undefined;
+  const { aggregate, ...rest } = measure;
+  if (typeof rest.field !== "string" || rest.field.length === 0) {
+    throw annotateError(new Error(`${operation} summarizes a named field: give the value a field beside aggregate "${aggregate}".`),
+      { code: "invalid-option", optionPath: "value.field" });
+  }
+  if (typeof program.createSummaryData !== "function") {
+    // The Basic program has no summary datasets: its marks draw the rows given.
+    throw annotateError(new Error(
+      `Unknown ${operation} option "aggregate". ${operation} has no summary role in this program: it draws one mark per row. ` +
+      "Summarize the rows before creating the plot, or use the Full program."
+    ), { code: "incompatible-resource", reason: "no-such-role", optionPath: "aggregate" });
+  }
+  const summaryId = `${id}SummaryData`;
+  const keys = [...new Set(groupBy.filter(field => typeof field === "string" && field.length > 0 && field !== rest.field))];
+  return {
+    program: program.createSummaryData({ id: summaryId, source: data, ...(keys.length === 0 ? {} : { groupBy: keys }),
+      aggregates: [{ op: aggregate, field: rest.field, as: rest.field }] }),
+    data: summaryId,
+    // A summary of rows is a quantity; a channel that types its field says so.
+    measure: typed && rest.fieldType === undefined ? { ...rest, fieldType: "quantitative" }
+      : Object.keys(rest).length === 1 ? rest.field : rest
+  };
 }
 
 export function normalizeCategoryAggregate(args, operation) {

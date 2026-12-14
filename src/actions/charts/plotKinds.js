@@ -190,8 +190,9 @@ const ENDPOINT_STATISTICS = Object.freeze({ none: true, operations: Object.freez
 const TOTALS = Object.freeze({ none: false, operations: Object.freeze(["count", "sum"]) });
 
 // `needs.along`: "category" a discrete variable, "any" a variable of any type.
-// `aggregates: false`: the action draws one mark per row, so an aggregated
-// value is summarized into its own dataset first.
+// `aggregates: false`: the action draws one mark per row and takes no summary,
+// so an aggregated value is summarized into its own dataset first. An action
+// that takes `{ field, aggregate }` (an area, a heatmap) summarizes itself.
 // `axes`: where the roles sit; "field" kinds measure along x and count on y,
 // or, `oriented` ones turned horizontal, measure along y and count on x.
 export const PLOT_KINDS = Object.freeze({
@@ -199,11 +200,11 @@ export const PLOT_KINDS = Object.freeze({
     split: BY_COLOR, statistics: SUMMARIZED },
   line: { action: "createLinePlot", spelling: "positions", mark: "line", needs: POSITIONS, read: readPositions, write: writePositions(),
     split: BY_COLOR, statistics: ANY_STATISTIC },
-  area: { action: "createAreaPlot", spelling: "positions", mark: "area", needs: POSITIONS, aggregates: false, read: readPositions,
-    write: roles => ({ ...placed(roles, position(roles.along), roles.value.field),
+  area: { action: "createAreaPlot", spelling: "positions", mark: "area", needs: POSITIONS, read: readPositions,
+    write: roles => ({ ...placed(roles, position(roles.along), measured(roles.value)),
       ...(roles.orientation === "horizontal" ? { valueChannel: "x" } : {}),
       ...(roles.series === undefined ? {} : { groupBy: roles.series.field, color: roles.series.field }) }),
-    split: BY_GROUP_AND_COLOR },
+    split: BY_GROUP_AND_COLOR, statistics: ANY_STATISTIC },
   point: { action: "createScatterPlot", spelling: "positions", mark: "point", needs: POSITIONS, aggregates: false, read: readPositions,
     write: writePositions({ aggregates: false }), split: BY_COLOR },
   dot: { action: "createDotPlot", spelling: "category", summarized: "summary", needs: CATEGORY, read: readCategoryValue("summary"),
@@ -243,7 +244,6 @@ export const PLOT_KINDS = Object.freeze({
   regression: { action: "createRegressionPlot", spelling: "positions", needs: CONTINUOUS, aggregates: "ignored", read: readPositions,
     write: writePositions({ aggregates: false }), split: BY_COLOR },
   heatmap: { action: "createHeatmap", spelling: "grid", mark: "rect", needs: { along: "category", value: true, series: true },
-    aggregates: false,
     read: (options, context) => {
       const x = typed(options.x, context);
       const y = typed(options.y, context);
@@ -253,7 +253,9 @@ export const PLOT_KINDS = Object.freeze({
         ...(color === undefined ? {} : { value: measure(color) }), orientation: "vertical" };
     },
     write: roles => ({ x: roles.along.field, y: roles.series.field,
-      color: { field: roles.value.field, fieldType: "quantitative" } }) }
+      color: { field: roles.value.field, fieldType: "quantitative",
+        ...(roles.value.aggregate === undefined ? {} : { aggregate: roles.value.aggregate }) } }),
+    statistics: ANY_STATISTIC }
 });
 
 // `spelling` says how a kind's create action names its roles: "positions" by

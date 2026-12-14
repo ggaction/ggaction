@@ -246,11 +246,11 @@ interface ChartProgramActions {
   createErrorBand(options?: TargetedOptions<ErrorBandOptions>): ChartProgram;
   editErrorBand(options: TargetedOptions<EditErrorBandOptions>): ChartProgram;
   editErrorBandBoundary(options: TargetedOptions<EditErrorBandBoundaryOptions>): ChartProgram;
-  createBoxPlot(options?: TargetedOptions<BoxPlotOptions>): ChartProgram;
+  createBoxPlot(options?: TargetedOptions<CreateBoxPlotOptions>): ChartProgram;
   editBoxPlot(options: TargetedOptions<EditBoxPlotOptions>): ChartProgram;
-  createGradientPlot(options?: TargetedOptions<GradientPlotOptions>): ChartProgram;
+  createGradientPlot(options?: TargetedOptions<CreateGradientPlotOptions>): ChartProgram;
   editGradientPlot(options: TargetedOptions<EditGradientPlotOptions>): ChartProgram;
-  createViolinPlot(options: TargetedOptions<ViolinPlotOptions>): ChartProgram;
+  createViolinPlot(options: TargetedOptions<CreateViolinPlotOptions>): ChartProgram;
   editViolinPlot(options: TargetedOptions<EditViolinPlotOptions>): ChartProgram;
   createScatterPlot(options: TargetedOptions<CreateScatterPlotOptions>): ChartProgram;
   createIntervalPlot(options: TargetedOptions<CreateIntervalPlotOptions>): ChartProgram;
@@ -456,9 +456,9 @@ export type AdjacentPlotSpecification = (
   | { action: "createStripPlot"; options?: AdjacentConstructorOptions<CreateStripPlotOptions> }
   | { action: "createBeeswarmPlot"; options?: AdjacentConstructorOptions<CreateBeeswarmPlotOptions> }
   | { action: "createRaincloudPlot"; options?: AdjacentConstructorOptions<CreateRaincloudPlotOptions> }
-  | { action: "createBoxPlot"; options?: AdjacentConstructorOptions<BoxPlotOptions> }
-  | { action: "createGradientPlot"; options?: AdjacentConstructorOptions<GradientPlotOptions> }
-  | { action: "createViolinPlot"; options?: AdjacentConstructorOptions<ViolinPlotOptions> }
+  | { action: "createBoxPlot"; options?: AdjacentConstructorOptions<CreateBoxPlotOptions> }
+  | { action: "createGradientPlot"; options?: AdjacentConstructorOptions<CreateGradientPlotOptions> }
+  | { action: "createViolinPlot"; options?: AdjacentConstructorOptions<CreateViolinPlotOptions> }
   | { action: "createDensityPlot"; options?: AdjacentConstructorOptions<CreateDensityPlotOptions> }
   | { action: "createHorizonPlot"; options?: AdjacentConstructorOptions<CreateHorizonPlotOptions> }
   | { action: "createHistogram"; options?: AdjacentConstructorOptions<CreateHistogramOptions> }
@@ -480,7 +480,7 @@ export type AdjacentPlotSpecification = (
 
 </details>
 
-Related types: [`AdjacentConstructorOptions`](#type-adjacentconstructoroptions) · [`CreateScatterPlotOptions`](#type-createscatterplotoptions) · [`CreateLinePlotOptions`](#type-createlineplotoptions) · [`CreateBarPlotOptions`](#type-createbarplotoptions) · [`CreateAreaPlotOptions`](#type-createareaplotoptions) · [`CreateDotPlotOptions`](#type-createdotplotoptions) · [`CreateLollipopPlotOptions`](#type-createlollipopplotoptions) · [`CreateDumbbellPlotOptions`](#type-createdumbbellplotoptions) · [`CreateECDFPlotOptions`](#type-createecdfplotoptions) · [`CreateIntervalPlotOptions`](#type-createintervalplotoptions) · [`CreateRegressionPlotOptions`](#type-createregressionplotoptions) · [`CreateRugPlotOptions`](#type-createrugplotoptions) · [`CreateStripPlotOptions`](#type-createstripplotoptions) · [`CreateBeeswarmPlotOptions`](#type-createbeeswarmplotoptions) · [`CreateRaincloudPlotOptions`](#type-createraincloudplotoptions) · [`BoxPlotOptions`](#type-boxplotoptions) · [`GradientPlotOptions`](#type-gradientplotoptions) · [`ViolinPlotOptions`](#type-violinplotoptions) · [`CreateDensityPlotOptions`](#type-createdensityplotoptions) · [`CreateHorizonPlotOptions`](#type-createhorizonplotoptions) · [`CreateHistogramOptions`](#type-createhistogramoptions) · [`CreateHeatmapOptions`](#type-createheatmapoptions) · [`CreatePiePlotOptions`](#type-createpieplotoptions) · [`CreateRosePlotOptions`](#type-createroseplotoptions) · [`CreateRadialBarPlotOptions`](#type-createradialbarplotoptions) · [`CreatePolarScatterPlotOptions`](#type-createpolarscatterplotoptions) · [`CreatePolarLinePlotOptions`](#type-createpolarlineplotoptions) · [`CreateRadarPlotOptions`](#type-createradarplotoptions) · [`CreateParallelCoordinatesOptions`](#type-createparallelcoordinatesoptions) · [`CreateTextPlotOptions`](#type-createtextplotoptions).
+Related types: [`AdjacentConstructorOptions`](#type-adjacentconstructoroptions) · [`CreateScatterPlotOptions`](#type-createscatterplotoptions) · [`CreateLinePlotOptions`](#type-createlineplotoptions) · [`CreateBarPlotOptions`](#type-createbarplotoptions) · [`CreateAreaPlotOptions`](#type-createareaplotoptions) · [`CreateDotPlotOptions`](#type-createdotplotoptions) · [`CreateLollipopPlotOptions`](#type-createlollipopplotoptions) · [`CreateDumbbellPlotOptions`](#type-createdumbbellplotoptions) · [`CreateECDFPlotOptions`](#type-createecdfplotoptions) · [`CreateIntervalPlotOptions`](#type-createintervalplotoptions) · [`CreateRegressionPlotOptions`](#type-createregressionplotoptions) · [`CreateRugPlotOptions`](#type-createrugplotoptions) · [`CreateStripPlotOptions`](#type-createstripplotoptions) · [`CreateBeeswarmPlotOptions`](#type-createbeeswarmplotoptions) · [`CreateRaincloudPlotOptions`](#type-createraincloudplotoptions) · [`CreateBoxPlotOptions`](#type-createboxplotoptions) · [`CreateGradientPlotOptions`](#type-creategradientplotoptions) · [`CreateViolinPlotOptions`](#type-createviolinplotoptions) · [`CreateDensityPlotOptions`](#type-createdensityplotoptions) · [`CreateHorizonPlotOptions`](#type-createhorizonplotoptions) · [`CreateHistogramOptions`](#type-createhistogramoptions) · [`CreateHeatmapOptions`](#type-createheatmapoptions) · [`CreatePiePlotOptions`](#type-createpieplotoptions) · [`CreateRosePlotOptions`](#type-createroseplotoptions) · [`CreateRadialBarPlotOptions`](#type-createradialbarplotoptions) · [`CreatePolarScatterPlotOptions`](#type-createpolarscatterplotoptions) · [`CreatePolarLinePlotOptions`](#type-createpolarlineplotoptions) · [`CreateRadarPlotOptions`](#type-createradarplotoptions) · [`CreateParallelCoordinatesOptions`](#type-createparallelcoordinatesoptions) · [`CreateTextPlotOptions`](#type-createtextplotoptions).
 
 ### `AggregateOperation` {#type-aggregateoperation}
 
@@ -491,7 +491,22 @@ Related types: [`AdjacentConstructorOptions`](#type-adjacentconstructoroptions) 
 export type AggregateOperation =
   | ScalarAggregateOperation
   | ParameterizedAggregateOperation;
-/** HCL modes borrow a chromatic endpoint's hue across an exact RGB-neutral endpoint. */
+
+// ---------------------------------------------------------------------------
+// Role words: one vocabulary for the roles of every complete-plot action.
+//
+// Every `create*Plot` action (and `createHistogram`, `createHeatmap`) reads the
+// same words and shapes for the roles it has, beside the words of its own:
+// `category` (the discrete field the marks stand on), `value` (the measured
+// field: a name, `{ field }`, or `{ field, aggregate }` on a kind that takes a
+// summary), `aggregate` (also `summary`: the summary per category, beside the
+// value), `color` (also `groupBy`, `split`: the series), `x` and `y`, `theta`
+// and `radius`, `orientation` and `data`. A role a kind does not have is
+// refused with `reason: "no-such-role"`, its roles in `candidates` and, where
+// a sibling action has the role, that action in `use`. `editPlot` reads the
+// same words.
+
+/** The discrete field the marks stand on. A field of another type is read as its values. */
 ```
 
 </details>
@@ -729,6 +744,7 @@ export type AreaPlotIndependentChannel = string | ({ field: string } & (
   | { fieldType?: "quantitative"; scale?: NonPointQuantitativePositionScaleOptions }
   | { fieldType: "temporal"; temporalUnit?: TemporalInputUnit; scale?: NonPointTemporalPositionScaleOptions }
 ));
+/** A measure stated with `aggregate` is drawn from its rows summarized per position and series first. */
 ```
 
 </details>
@@ -741,16 +757,17 @@ Related types: [`NonPointCategoricalPositionScaleOptions`](#type-nonpointcategor
 <summary>Expand AreaPlotMeasureChannel</summary>
 
 ```typescript
-export type AreaPlotMeasureChannel = string | { field: string; scale?: NonPointQuantitativePositionScaleOptions }
+export type AreaPlotMeasureChannel = string | { field: string; aggregate?: AggregateOperation; scale?: NonPointQuantitativePositionScaleOptions }
   | ({ scale?: NonPointQuantitativePositionScaleOptions } & (
     | { lower: string; upper: string | { datum: number } }
     | { lower: { datum: number }; upper: string }
   ));
+/** `createAreaPlot` options, in its own words or in the shared role words. */
 ```
 
 </details>
 
-Related types: [`NonPointQuantitativePositionScaleOptions`](#type-nonpointquantitativepositionscaleoptions).
+Related types: [`AggregateOperation`](#type-aggregateoperation) · [`NonPointQuantitativePositionScaleOptions`](#type-nonpointquantitativepositionscaleoptions).
 
 ### `AtLeastOne` {#type-atleastone}
 
@@ -1292,6 +1309,7 @@ export interface BeeswarmPackingOptions {
   key?: string;
   overflow?: "error" | "overlap";
 }
+/** `createBeeswarmPlot` options, in its own words or in the shared role words. */
 ```
 
 </details>
@@ -1471,6 +1489,8 @@ export interface BinnedHeatmapOptions extends HeatmapBaseOptions {
   bin: HeatmapBinOptions;
   color?: BinnedHeatmapColorOptions;
 }
+
+/** `createHeatmap` options, in its own words or in the shared role words. */
 ```
 
 </details>
@@ -1677,6 +1697,8 @@ Related types: [`ErrorBarOptions`](#type-errorbaroptions).
 
 ```typescript
 type BoxPlotWidth = { band?: number; pixels?: never } | { band?: never; pixels: number };
+
+/** `createBoxPlot` options, in its own words or in the shared role words. */
 ```
 
 </details>
@@ -2419,6 +2441,24 @@ export type CategoryValue = string | number | boolean;
 
 </details>
 
+### `CategoryValueRoleWords` {#type-categoryvaluerolewords}
+
+<details markdown="1">
+<summary>Expand CategoryValueRoleWords</summary>
+
+```typescript
+export type CategoryValueRoleWords<Value = PlotMeasureRole> = {
+  category: PlotCategoryRole;
+  value: Value;
+  orientation?: PlotOrientationRole;
+};
+/** The summary per category, beside the value; `aggregate` and `summary` are one word. */
+```
+
+</details>
+
+Related types: [`PlotMeasureRole`](#type-plotmeasurerole) · [`PlotCategoryRole`](#type-plotcategoryrole) · [`PlotOrientationRole`](#type-plotorientationrole).
+
 ### `ColorEncodingOptions` {#type-colorencodingoptions}
 
 <details markdown="1">
@@ -3078,7 +3118,21 @@ Related types: [`AnnotationBaseOptions`](#type-annotationbaseoptions) · [`Annot
 <summary>Expand CreateAreaPlotOptions</summary>
 
 ```typescript
-export type CreateAreaPlotOptions = {
+export type CreateAreaPlotOptions = WithRoleWords<CreateAreaPlotOwnOptions & PlotSeriesRoleWords<"split">, "x" | "y" | "valueChannel",
+  CategoryValueRoleWords<PlotSummarizedMeasureRole> & PlotSummaryRoleWords>;
+```
+
+</details>
+
+Related types: [`WithRoleWords`](#type-withrolewords) · [`CreateAreaPlotOwnOptions`](#type-createareaplotownoptions) · [`PlotSeriesRoleWords`](#type-plotseriesrolewords) · [`CategoryValueRoleWords`](#type-categoryvaluerolewords) · [`PlotSummarizedMeasureRole`](#type-plotsummarizedmeasurerole) · [`PlotSummaryRoleWords`](#type-plotsummaryrolewords).
+
+### `CreateAreaPlotOwnOptions` {#type-createareaplotownoptions}
+
+<details markdown="1">
+<summary>Expand CreateAreaPlotOwnOptions</summary>
+
+```typescript
+export type CreateAreaPlotOwnOptions = {
   id?: string; data?: string; coordinate?: string;
   groupBy?: string | readonly [string, ...string[]];
   missing?: "error" | "break";
@@ -3134,7 +3188,21 @@ Related types: [`CompleteAxisOptions`](#type-completeaxisoptions) · [`XAxisPosi
 <summary>Expand CreateBarPlotOptions</summary>
 
 ```typescript
-export type CreateBarPlotOptions = {
+export type CreateBarPlotOptions = WithRoleWords<CreateBarPlotOwnOptions & PlotSeriesRoleWords<"groupBy" | "split">, "x" | "y",
+  CategoryValueRoleWords<PlotSummarizedMeasureRole> & PlotSummaryRoleWords>;
+```
+
+</details>
+
+Related types: [`WithRoleWords`](#type-withrolewords) · [`CreateBarPlotOwnOptions`](#type-createbarplotownoptions) · [`PlotSeriesRoleWords`](#type-plotseriesrolewords) · [`CategoryValueRoleWords`](#type-categoryvaluerolewords) · [`PlotSummarizedMeasureRole`](#type-plotsummarizedmeasurerole) · [`PlotSummaryRoleWords`](#type-plotsummaryrolewords).
+
+### `CreateBarPlotOwnOptions` {#type-createbarplotownoptions}
+
+<details markdown="1">
+<summary>Expand CreateBarPlotOwnOptions</summary>
+
+```typescript
+export type CreateBarPlotOwnOptions = {
   /** Forward the native mark missing-value policy. */
   missing?: "error" | "skip";
   id?: string;
@@ -3156,6 +3224,8 @@ export type CreateBarPlotOptions = {
   | { x: BarRangePositionChannel; y: BarRangeOppositePositionChannel }
   | { x: BarRangeOppositePositionChannel; y: BarRangePositionChannel }
 );
+
+/** `createHistogram` options, in its own words or in the shared role words. */
 ```
 
 </details>
@@ -3168,7 +3238,20 @@ Related types: [`BarColorChannel`](#type-barcolorchannel) · [`BarWidthOptions`]
 <summary>Expand CreateBeeswarmPlotOptions</summary>
 
 ```typescript
-export type CreateBeeswarmPlotOptions = {
+export type CreateBeeswarmPlotOptions = WithRoleWords<CreateBeeswarmPlotOwnOptions & PlotSeriesRoleWords<"groupBy" | "split">, "x" | "y", CategoryValueRoleWords>;
+```
+
+</details>
+
+Related types: [`WithRoleWords`](#type-withrolewords) · [`CreateBeeswarmPlotOwnOptions`](#type-createbeeswarmplotownoptions) · [`PlotSeriesRoleWords`](#type-plotseriesrolewords) · [`CategoryValueRoleWords`](#type-categoryvaluerolewords).
+
+### `CreateBeeswarmPlotOwnOptions` {#type-createbeeswarmplotownoptions}
+
+<details markdown="1">
+<summary>Expand CreateBeeswarmPlotOwnOptions</summary>
+
+```typescript
+export type CreateBeeswarmPlotOwnOptions = {
   missing?: "error" | "skip";
   id?: string;
   data?: string;
@@ -3197,6 +3280,19 @@ export type CreateBeeswarmPlotOptions = {
 </details>
 
 Related types: [`BasicColorChannel`](#type-basiccolorchannel) · [`BasicSizeChannel`](#type-basicsizechannel) · [`BasicShapeChannel`](#type-basicshapechannel) · [`StrokeStyleDetails`](#type-strokestyledetails) · [`PointShape`](#type-pointshape) · [`FilledMarkStroke`](#type-filledmarkstroke) · [`BeeswarmPackingOptions`](#type-beeswarmpackingoptions) · [`ColorMappedPointGuideOptions`](#type-colormappedpointguideoptions) · [`RugMeasureChannel`](#type-rugmeasurechannel) · [`StripCategoryChannel`](#type-stripcategorychannel).
+
+### `CreateBoxPlotOptions` {#type-createboxplotoptions}
+
+<details markdown="1">
+<summary>Expand CreateBoxPlotOptions</summary>
+
+```typescript
+export type CreateBoxPlotOptions = WithRoleWords<BoxPlotOptions & PlotSeriesRoleWords<"groupBy" | "split">, "x" | "y", CategoryValueRoleWords>;
+```
+
+</details>
+
+Related types: [`WithRoleWords`](#type-withrolewords) · [`BoxPlotOptions`](#type-boxplotoptions) · [`PlotSeriesRoleWords`](#type-plotseriesrolewords) · [`CategoryValueRoleWords`](#type-categoryvaluerolewords).
 
 ### `CreateCalendarLayoutOptions` {#type-createcalendarlayoutoptions}
 
@@ -3290,7 +3386,21 @@ Related types: [`ContourDensityDefinition`](#type-contourdensitydefinition).
 <summary>Expand CreateDensityPlotOptions</summary>
 
 ```typescript
-export interface CreateDensityPlotOptions {
+export type CreateDensityPlotOptions = WithRoleWords<CreateDensityPlotOwnOptions & PlotSeriesRoleWords<"split"> & { category?: PlotSeriesRole }, "field",
+  ({ value: PlotMeasureRole } | { x: PlotMeasureRole } | { y: PlotMeasureRole }) & { orientation?: PlotOrientationRole }>;
+```
+
+</details>
+
+Related types: [`WithRoleWords`](#type-withrolewords) · [`CreateDensityPlotOwnOptions`](#type-createdensityplotownoptions) · [`PlotSeriesRoleWords`](#type-plotseriesrolewords) · [`PlotSeriesRole`](#type-plotseriesrole) · [`PlotMeasureRole`](#type-plotmeasurerole) · [`PlotOrientationRole`](#type-plotorientationrole).
+
+### `CreateDensityPlotOwnOptions` {#type-createdensityplotownoptions}
+
+<details markdown="1">
+<summary>Expand CreateDensityPlotOwnOptions</summary>
+
+```typescript
+export interface CreateDensityPlotOwnOptions {
   id?: string;
   data?: string;
   coordinate?: string;
@@ -3345,12 +3455,27 @@ Related types: [`DatasetTransform`](#type-datasettransform).
 <summary>Expand CreateDotPlotOptions</summary>
 
 ```typescript
-export interface CreateDotPlotOptions extends EndpointPlotBaseOptions {
+export type CreateDotPlotOptions = WithRoleWords<CreateDotPlotOwnOptions & PlotSeriesRoleWords<"groupBy" | "split"> & { aggregate?: EndpointPlotSummary }, "category" | "value",
+  { x: EndpointPositionRole; y: EndpointPositionRole }>;
+```
+
+</details>
+
+Related types: [`WithRoleWords`](#type-withrolewords) · [`CreateDotPlotOwnOptions`](#type-createdotplotownoptions) · [`PlotSeriesRoleWords`](#type-plotseriesrolewords) · [`EndpointPlotSummary`](#type-endpointplotsummary) · [`EndpointPositionRole`](#type-endpointpositionrole).
+
+### `CreateDotPlotOwnOptions` {#type-createdotplotownoptions}
+
+<details markdown="1">
+<summary>Expand CreateDotPlotOwnOptions</summary>
+
+```typescript
+export interface CreateDotPlotOwnOptions extends EndpointPlotBaseOptions {
   value: EndpointValueChannel;
   color?: EndpointSeriesChannel;
   point?: CreateScatterPlotOptions["point"];
   labels?: false | EndpointLabelOptions;
 }
+/** `createLollipopPlot` options, in its own words or in the shared role words. */
 ```
 
 </details>
@@ -3363,7 +3488,21 @@ Related types: [`EndpointPlotBaseOptions`](#type-endpointplotbaseoptions) · [`E
 <summary>Expand CreateDumbbellPlotOptions</summary>
 
 ```typescript
-export interface CreateDumbbellPlotOptions extends EndpointPlotBaseOptions {
+export type CreateDumbbellPlotOptions = WithRoleWords<CreateDumbbellPlotOwnOptions & { aggregate?: EndpointPlotSummary }, "category",
+  { x: EndpointCategoryChannel; y?: never } | { y: EndpointCategoryChannel; x?: never }>;
+```
+
+</details>
+
+Related types: [`WithRoleWords`](#type-withrolewords) · [`CreateDumbbellPlotOwnOptions`](#type-createdumbbellplotownoptions) · [`EndpointPlotSummary`](#type-endpointplotsummary) · [`EndpointCategoryChannel`](#type-endpointcategorychannel).
+
+### `CreateDumbbellPlotOwnOptions` {#type-createdumbbellplotownoptions}
+
+<details markdown="1">
+<summary>Expand CreateDumbbellPlotOwnOptions</summary>
+
+```typescript
+export interface CreateDumbbellPlotOwnOptions extends EndpointPlotBaseOptions {
   start: EndpointValueChannel;
   end: EndpointValueChannel;
   startPoint?: CreateScatterPlotOptions["point"];
@@ -3383,7 +3522,21 @@ Related types: [`EndpointPlotBaseOptions`](#type-endpointplotbaseoptions) · [`E
 <summary>Expand CreateECDFPlotOptions</summary>
 
 ```typescript
-export interface CreateECDFPlotOptions {
+export type CreateECDFPlotOptions = WithRoleWords<CreateECDFPlotOwnOptions & PlotSeriesRoleWords<"split"> & { category?: PlotSeriesRole }, "field",
+  { value: PlotMeasureRole; x?: never } | { x: PlotMeasureRole; value?: never }>;
+```
+
+</details>
+
+Related types: [`WithRoleWords`](#type-withrolewords) · [`CreateECDFPlotOwnOptions`](#type-createecdfplotownoptions) · [`PlotSeriesRoleWords`](#type-plotseriesrolewords) · [`PlotSeriesRole`](#type-plotseriesrole) · [`PlotMeasureRole`](#type-plotmeasurerole).
+
+### `CreateECDFPlotOwnOptions` {#type-createecdfplotownoptions}
+
+<details markdown="1">
+<summary>Expand CreateECDFPlotOwnOptions</summary>
+
+```typescript
+export interface CreateECDFPlotOwnOptions {
   id?: string;
   data?: string;
   coordinate?: string;
@@ -3485,6 +3638,19 @@ export type CreateGeometryDataOptions = {
 
 Related types: [`GeometryFeatureKey`](#type-geometryfeaturekey) · [`GeometryLimits`](#type-geometrylimits) · [`GeoJSONInput`](#type-geojsoninput) · [`TopoJSONInput`](#type-topojsoninput).
 
+### `CreateGradientPlotOptions` {#type-creategradientplotoptions}
+
+<details markdown="1">
+<summary>Expand CreateGradientPlotOptions</summary>
+
+```typescript
+export type CreateGradientPlotOptions = WithRoleWords<GradientPlotOptions & PlotSeriesRoleWords<"groupBy" | "split">, "x" | "y", CategoryValueRoleWords>;
+```
+
+</details>
+
+Related types: [`WithRoleWords`](#type-withrolewords) · [`GradientPlotOptions`](#type-gradientplotoptions) · [`PlotSeriesRoleWords`](#type-plotseriesrolewords) · [`CategoryValueRoleWords`](#type-categoryvaluerolewords).
+
 ### `CreateGraphDataOptions` {#type-creategraphdataoptions}
 
 <details markdown="1">
@@ -3541,7 +3707,21 @@ Related types: [`CreateAxesOptions`](#type-createaxesoptions) · [`CreateGridOpt
 <summary>Expand CreateHeatmapOptions</summary>
 
 ```typescript
-export type CreateHeatmapOptions =
+export type CreateHeatmapOptions = WithRoleWords<CreateHeatmapOwnOptions & PlotSummaryRoleWords, "x" | "color",
+  ({ category: PlotCategoryRole; x?: never } | { x: HeatmapCategoryPositionChannel }) & { value: PlotSummarizedMeasureRole; color?: never }>;
+```
+
+</details>
+
+Related types: [`WithRoleWords`](#type-withrolewords) · [`CreateHeatmapOwnOptions`](#type-createheatmapownoptions) · [`PlotSummaryRoleWords`](#type-plotsummaryrolewords) · [`PlotCategoryRole`](#type-plotcategoryrole) · [`HeatmapCategoryPositionChannel`](#type-heatmapcategorypositionchannel) · [`PlotSummarizedMeasureRole`](#type-plotsummarizedmeasurerole).
+
+### `CreateHeatmapOwnOptions` {#type-createheatmapownoptions}
+
+<details markdown="1">
+<summary>Expand CreateHeatmapOwnOptions</summary>
+
+```typescript
+export type CreateHeatmapOwnOptions =
   | PreGriddedHeatmapOptions
   | BinnedHeatmapOptions;
 ```
@@ -3570,7 +3750,21 @@ Related types: [`HierarchySource`](#type-hierarchysource).
 <summary>Expand CreateHistogramOptions</summary>
 
 ```typescript
-export type CreateHistogramOptions = BasicHistogramEncoding & {
+export type CreateHistogramOptions = WithRoleWords<CreateHistogramOwnOptions & PlotSeriesRoleWords<"groupBy" | "split"> & { category?: PlotSeriesRole }, "field",
+  { value: PlotMeasureRole; x?: never } | { x: PlotMeasureRole; value?: never }>;
+```
+
+</details>
+
+Related types: [`WithRoleWords`](#type-withrolewords) · [`CreateHistogramOwnOptions`](#type-createhistogramownoptions) · [`PlotSeriesRoleWords`](#type-plotseriesrolewords) · [`PlotSeriesRole`](#type-plotseriesrole) · [`PlotMeasureRole`](#type-plotmeasurerole).
+
+### `CreateHistogramOwnOptions` {#type-createhistogramownoptions}
+
+<details markdown="1">
+<summary>Expand CreateHistogramOwnOptions</summary>
+
+```typescript
+export type CreateHistogramOwnOptions = BasicHistogramEncoding & {
   id?: string;
   data?: string;
   coordinate?: string;
@@ -3600,7 +3794,20 @@ Related types: [`BasicHistogramEncoding`](#type-basichistogramencoding) · [`His
 <summary>Expand CreateHorizonPlotOptions</summary>
 
 ```typescript
-export interface CreateHorizonPlotOptions {
+export type CreateHorizonPlotOptions = WithRoleWords<CreateHorizonPlotOwnOptions & PlotSeriesRoleWords<"split">, "y", { value: PlotMeasureRole }>;
+```
+
+</details>
+
+Related types: [`WithRoleWords`](#type-withrolewords) · [`CreateHorizonPlotOwnOptions`](#type-createhorizonplotownoptions) · [`PlotSeriesRoleWords`](#type-plotseriesrolewords) · [`PlotMeasureRole`](#type-plotmeasurerole).
+
+### `CreateHorizonPlotOwnOptions` {#type-createhorizonplotownoptions}
+
+<details markdown="1">
+<summary>Expand CreateHorizonPlotOwnOptions</summary>
+
+```typescript
+export interface CreateHorizonPlotOwnOptions {
   id?: string;
   data?: string;
   coordinate?: string;
@@ -3657,7 +3864,21 @@ Related types: [`GraphNeighborDefinition`](#type-graphneighbordefinition) · [`G
 <summary>Expand CreateIntervalPlotOptions</summary>
 
 ```typescript
-export type CreateIntervalPlotOptions = IntervalPlotBaseOptions & (
+export type CreateIntervalPlotOptions = WithRoleWords<CreateIntervalPlotOwnOptions & PlotSeriesRoleWords<"split">, "x" | "y",
+  CategoryValueRoleWords<PlotSummarizedMeasureRole<"mean" | "median">> & PlotSummaryRoleWords<"mean" | "median">>;
+```
+
+</details>
+
+Related types: [`WithRoleWords`](#type-withrolewords) · [`CreateIntervalPlotOwnOptions`](#type-createintervalplotownoptions) · [`PlotSeriesRoleWords`](#type-plotseriesrolewords) · [`CategoryValueRoleWords`](#type-categoryvaluerolewords) · [`PlotSummarizedMeasureRole`](#type-plotsummarizedmeasurerole) · [`PlotSummaryRoleWords`](#type-plotsummaryrolewords).
+
+### `CreateIntervalPlotOwnOptions` {#type-createintervalplotownoptions}
+
+<details markdown="1">
+<summary>Expand CreateIntervalPlotOwnOptions</summary>
+
+```typescript
+export type CreateIntervalPlotOwnOptions = IntervalPlotBaseOptions & (
   | {
       x: string | ErrorBarPositionChannel;
       y: string | ErrorBarIntervalChannel;
@@ -3697,7 +3918,21 @@ Related types: [`LayerPlotSpecification`](#type-layerplotspecification).
 <summary>Expand CreateLinePlotOptions</summary>
 
 ```typescript
-export type CreateLinePlotOptions = LinePlotCommonOptions & (
+export type CreateLinePlotOptions = WithRoleWords<CreateLinePlotOwnOptions & PlotSeriesRoleWords<"split">, "x" | "y",
+  CategoryValueRoleWords<PlotSummarizedMeasureRole> & PlotSummaryRoleWords>;
+```
+
+</details>
+
+Related types: [`WithRoleWords`](#type-withrolewords) · [`CreateLinePlotOwnOptions`](#type-createlineplotownoptions) · [`PlotSeriesRoleWords`](#type-plotseriesrolewords) · [`CategoryValueRoleWords`](#type-categoryvaluerolewords) · [`PlotSummarizedMeasureRole`](#type-plotsummarizedmeasurerole) · [`PlotSummaryRoleWords`](#type-plotsummaryrolewords).
+
+### `CreateLinePlotOwnOptions` {#type-createlineplotownoptions}
+
+<details markdown="1">
+<summary>Expand CreateLinePlotOwnOptions</summary>
+
+```typescript
+export type CreateLinePlotOwnOptions = LinePlotCommonOptions & (
   | { x: LineXPositionChannel; y: Exclude<LineYPositionChannel, { fieldType: "nominal" | "ordinal" }>; guides?: false | LinePlotGuides<"horizontal"> }
   | { x: string | { field: string; fieldType?: "quantitative"; aggregate?: AggregateOperation; scale?: NonPointQuantitativePositionScaleOptions };
       y: Extract<LineYPositionChannel, { fieldType: "nominal" | "ordinal" }>; guides?: false | LinePlotGuides<"vertical"> }
@@ -3716,7 +3951,21 @@ Related types: [`LinePlotCommonOptions`](#type-lineplotcommonoptions) · [`LineX
 <summary>Expand CreateLollipopPlotOptions</summary>
 
 ```typescript
-export interface CreateLollipopPlotOptions extends EndpointPlotBaseOptions {
+export type CreateLollipopPlotOptions = WithRoleWords<CreateLollipopPlotOwnOptions & PlotSeriesRoleWords<"groupBy" | "split"> & { aggregate?: EndpointPlotSummary }, "category" | "value",
+  { x: EndpointPositionRole; y: EndpointPositionRole }>;
+```
+
+</details>
+
+Related types: [`WithRoleWords`](#type-withrolewords) · [`CreateLollipopPlotOwnOptions`](#type-createlollipopplotownoptions) · [`PlotSeriesRoleWords`](#type-plotseriesrolewords) · [`EndpointPlotSummary`](#type-endpointplotsummary) · [`EndpointPositionRole`](#type-endpointpositionrole).
+
+### `CreateLollipopPlotOwnOptions` {#type-createlollipopplotownoptions}
+
+<details markdown="1">
+<summary>Expand CreateLollipopPlotOwnOptions</summary>
+
+```typescript
+export interface CreateLollipopPlotOwnOptions extends EndpointPlotBaseOptions {
   value: EndpointValueChannel;
   color?: EndpointSeriesChannel;
   baseline?: number;
@@ -3724,6 +3973,7 @@ export interface CreateLollipopPlotOptions extends EndpointPlotBaseOptions {
   stem?: RuleStyleOptions & { clip?: boolean };
   labels?: false | EndpointLabelOptions;
 }
+/** `createDumbbellPlot` options, in its own words or in the shared role words. */
 ```
 
 </details>
@@ -3774,7 +4024,20 @@ export interface CreateNativeCoordinateOptions {
 <summary>Expand CreateOHLCPlotOptions</summary>
 
 ```typescript
-export interface CreateOHLCPlotOptions {
+export type CreateOHLCPlotOptions = WithRoleWords<CreateOHLCPlotOwnOptions, "x", { readonly category: PlotCategoryRole }>;
+```
+
+</details>
+
+Related types: [`WithRoleWords`](#type-withrolewords) · [`CreateOHLCPlotOwnOptions`](#type-createohlcplotownoptions) · [`PlotCategoryRole`](#type-plotcategoryrole).
+
+### `CreateOHLCPlotOwnOptions` {#type-createohlcplotownoptions}
+
+<details markdown="1">
+<summary>Expand CreateOHLCPlotOwnOptions</summary>
+
+```typescript
+export interface CreateOHLCPlotOwnOptions {
   readonly id?: string; readonly data?: string; readonly coordinate?: string; readonly x: OHLCX;
   readonly low: string; readonly high: string; readonly open: string; readonly close: string; readonly yScale?: NonPointQuantitativePositionScaleOptions;
   readonly invalid?: "error" | "omit-row"; readonly doji?: "line" | "none"; readonly width?: OHLCWidth;
@@ -3845,6 +4108,8 @@ export interface CreateParallelCoordinatesOptions {
   };
   guides?: false | ParallelGuideOptions;
 }
+
+/** `createScatterPlot` options, in its own words or in the shared role words. */
 ```
 
 </details>
@@ -3872,7 +4137,21 @@ Related types: [`ParameterDefinition`](#type-parameterdefinition).
 <summary>Expand CreatePiePlotOptions</summary>
 
 ```typescript
-export type CreatePiePlotOptions = {
+export type CreatePiePlotOptions = WithRoleWords<CreatePiePlotOwnOptions & { summary?: "count" | "sum" }, "value",
+  { theta: PlotSummarizedMeasureRole<"sum"> }>;
+```
+
+</details>
+
+Related types: [`WithRoleWords`](#type-withrolewords) · [`CreatePiePlotOwnOptions`](#type-createpieplotownoptions) · [`PlotSummarizedMeasureRole`](#type-plotsummarizedmeasurerole).
+
+### `CreatePiePlotOwnOptions` {#type-createpieplotownoptions}
+
+<details markdown="1">
+<summary>Expand CreatePiePlotOwnOptions</summary>
+
+```typescript
+export type CreatePiePlotOwnOptions = {
   id?: string;
   data?: string;
   coordinate?: string;
@@ -3894,7 +4173,21 @@ Related types: [`PieCategory`](#type-piecategory) · [`PieColor`](#type-piecolor
 <summary>Expand CreatePolarLinePlotOptions</summary>
 
 ```typescript
-export interface CreatePolarLinePlotOptions {
+export type CreatePolarLinePlotOptions = WithRoleWords<CreatePolarLinePlotOwnOptions & PlotSeriesRoleWords<"split">, "theta" | "radius",
+  { category: PlotCategoryRole; value: PlotMeasureRole } | { theta: PolarThetaChannel; value: PlotMeasureRole }>;
+```
+
+</details>
+
+Related types: [`WithRoleWords`](#type-withrolewords) · [`CreatePolarLinePlotOwnOptions`](#type-createpolarlineplotownoptions) · [`PlotSeriesRoleWords`](#type-plotseriesrolewords) · [`PlotCategoryRole`](#type-plotcategoryrole) · [`PlotMeasureRole`](#type-plotmeasurerole) · [`PolarThetaChannel`](#type-polarthetachannel).
+
+### `CreatePolarLinePlotOwnOptions` {#type-createpolarlineplotownoptions}
+
+<details markdown="1">
+<summary>Expand CreatePolarLinePlotOwnOptions</summary>
+
+```typescript
+export interface CreatePolarLinePlotOwnOptions {
   id?: string;
   data?: string;
   coordinate?: string;
@@ -3921,7 +4214,21 @@ Related types: [`PolarThetaChannel`](#type-polarthetachannel) · [`PolarRadiusCh
 <summary>Expand CreatePolarScatterPlotOptions</summary>
 
 ```typescript
-export interface CreatePolarScatterPlotOptions {
+export type CreatePolarScatterPlotOptions = WithRoleWords<CreatePolarScatterPlotOwnOptions & PlotSeriesRoleWords<"groupBy" | "split">, "theta" | "radius",
+  { category: PlotCategoryRole; value: PlotMeasureRole } | { theta: PolarThetaChannel; value: PlotMeasureRole }>;
+```
+
+</details>
+
+Related types: [`WithRoleWords`](#type-withrolewords) · [`CreatePolarScatterPlotOwnOptions`](#type-createpolarscatterplotownoptions) · [`PlotSeriesRoleWords`](#type-plotseriesrolewords) · [`PlotCategoryRole`](#type-plotcategoryrole) · [`PlotMeasureRole`](#type-plotmeasurerole) · [`PolarThetaChannel`](#type-polarthetachannel).
+
+### `CreatePolarScatterPlotOwnOptions` {#type-createpolarscatterplotownoptions}
+
+<details markdown="1">
+<summary>Expand CreatePolarScatterPlotOwnOptions</summary>
+
+```typescript
+export interface CreatePolarScatterPlotOwnOptions {
   id?: string;
   data?: string;
   coordinate?: string;
@@ -3933,6 +4240,7 @@ export interface CreatePolarScatterPlotOptions {
   point?: Omit<NonNullable<CreateScatterPlotOptions["point"]>, "clip">;
   guides?: false | PolarPointGuideOptions;
 }
+/** `createPolarLinePlot` options, in its own words or in the shared role words. */
 ```
 
 </details>
@@ -3958,7 +4266,20 @@ Related types: [`ProjectionParameters`](#type-projectionparameters) · [`Project
 <summary>Expand CreatePyramidPlotOptions</summary>
 
 ```typescript
-export type CreatePyramidPlotOptions = PyramidLayoutOptions & {
+export type CreatePyramidPlotOptions = WithRoleWords<CreatePyramidPlotOwnOptions, "stage", { readonly category: PlotCategoryRole }>;
+```
+
+</details>
+
+Related types: [`WithRoleWords`](#type-withrolewords) · [`CreatePyramidPlotOwnOptions`](#type-createpyramidplotownoptions) · [`PlotCategoryRole`](#type-plotcategoryrole).
+
+### `CreatePyramidPlotOwnOptions` {#type-createpyramidplotownoptions}
+
+<details markdown="1">
+<summary>Expand CreatePyramidPlotOwnOptions</summary>
+
+```typescript
+export type CreatePyramidPlotOwnOptions = PyramidLayoutOptions & {
   readonly id?: string; readonly data?: string; readonly coordinate?: string; readonly stage: string; readonly value: string;
   readonly stages?: PyramidStagePaint; readonly labels?: false | PyramidLabelPaint; readonly color?: false | PyramidColor; readonly clip?: boolean;
 };
@@ -3974,7 +4295,21 @@ Related types: [`PyramidLayoutOptions`](#type-pyramidlayoutoptions) · [`Pyramid
 <summary>Expand CreateRadarPlotOptions</summary>
 
 ```typescript
-export type CreateRadarPlotOptions = {
+export type CreateRadarPlotOptions = WithRoleWords<CreateRadarPlotOwnOptions & PlotSeriesRoleWords<"split"> & PlotSummaryRoleWords, "category" | "value",
+  { theta: RadarCategoryChannel; radius: PolarRadiusChannel | { field: string; aggregate: AggregateOperation }; wide?: never }>;
+```
+
+</details>
+
+Related types: [`WithRoleWords`](#type-withrolewords) · [`CreateRadarPlotOwnOptions`](#type-createradarplotownoptions) · [`PlotSeriesRoleWords`](#type-plotseriesrolewords) · [`PlotSummaryRoleWords`](#type-plotsummaryrolewords) · [`RadarCategoryChannel`](#type-radarcategorychannel) · [`PolarRadiusChannel`](#type-polarradiuschannel) · [`AggregateOperation`](#type-aggregateoperation).
+
+### `CreateRadarPlotOwnOptions` {#type-createradarplotownoptions}
+
+<details markdown="1">
+<summary>Expand CreateRadarPlotOwnOptions</summary>
+
+```typescript
+export type CreateRadarPlotOwnOptions = {
   id?: string;
   data?: string;
   coordinate?: string;
@@ -3992,14 +4327,14 @@ export type CreateRadarPlotOptions = {
   };
   guides?: false | RadarGuideOptions;
 } & (
-  | { category: RadarCategoryChannel; value: PolarRadiusChannel; wide?: never }
+  | { category: RadarCategoryChannel; value: PolarRadiusChannel | { field: string; aggregate: AggregateOperation }; wide?: never }
   | { wide: RadarWideOptions; category?: never; value?: never }
 );
 ```
 
 </details>
 
-Related types: [`RadarCategoryValue`](#type-radarcategoryvalue) · [`LineCategoricalColorChannel`](#type-linecategoricalcolorchannel) · [`NonCartesianStrokeDashChannel`](#type-noncartesianstrokedashchannel) · [`CreateLinePlotOptions`](#type-createlineplotoptions) · [`RadarGuideOptions`](#type-radarguideoptions) · [`RadarCategoryChannel`](#type-radarcategorychannel) · [`PolarRadiusChannel`](#type-polarradiuschannel) · [`RadarWideOptions`](#type-radarwideoptions).
+Related types: [`RadarCategoryValue`](#type-radarcategoryvalue) · [`LineCategoricalColorChannel`](#type-linecategoricalcolorchannel) · [`NonCartesianStrokeDashChannel`](#type-noncartesianstrokedashchannel) · [`CreateLinePlotOptions`](#type-createlineplotoptions) · [`RadarGuideOptions`](#type-radarguideoptions) · [`RadarCategoryChannel`](#type-radarcategorychannel) · [`PolarRadiusChannel`](#type-polarradiuschannel) · [`AggregateOperation`](#type-aggregateoperation) · [`RadarWideOptions`](#type-radarwideoptions).
 
 ### `CreateRadialAxisLabelsOptions` {#type-createradialaxislabelsoptions}
 
@@ -4074,7 +4409,21 @@ Related types: [`CreateRosePlotOptions`](#type-createroseplotoptions).
 <summary>Expand CreateRaincloudPlotOptions</summary>
 
 ```typescript
-export interface CreateRaincloudPlotOptions {
+export type CreateRaincloudPlotOptions = WithRoleWords<CreateRaincloudPlotOwnOptions & PlotSeriesRoleWords<"groupBy" | "split">, "category" | "value",
+  { x: RaincloudPositionRole; y: RaincloudPositionRole }>;
+```
+
+</details>
+
+Related types: [`WithRoleWords`](#type-withrolewords) · [`CreateRaincloudPlotOwnOptions`](#type-createraincloudplotownoptions) · [`PlotSeriesRoleWords`](#type-plotseriesrolewords) · [`RaincloudPositionRole`](#type-raincloudpositionrole).
+
+### `CreateRaincloudPlotOwnOptions` {#type-createraincloudplotownoptions}
+
+<details markdown="1">
+<summary>Expand CreateRaincloudPlotOwnOptions</summary>
+
+```typescript
+export interface CreateRaincloudPlotOwnOptions {
   missing?: "error" | "skip";
   id?: string;
   data?: string;
@@ -4191,7 +4540,20 @@ Related types: [`StrokeStyleDetails`](#type-strokestyledetails) · [`CurveInterp
 <summary>Expand CreateRegressionPlotOptions</summary>
 
 ```typescript
-export type CreateRegressionPlotOptions = RegressionPlotBaseOptions &
+export type CreateRegressionPlotOptions = WithRoleWords<CreateRegressionPlotOwnOptions & PlotSeriesRoleWords<"split">, "y", { value: PlotMeasureRole }>;
+```
+
+</details>
+
+Related types: [`WithRoleWords`](#type-withrolewords) · [`CreateRegressionPlotOwnOptions`](#type-createregressionplotownoptions) · [`PlotSeriesRoleWords`](#type-plotseriesrolewords) · [`PlotMeasureRole`](#type-plotmeasurerole).
+
+### `CreateRegressionPlotOwnOptions` {#type-createregressionplotownoptions}
+
+<details markdown="1">
+<summary>Expand CreateRegressionPlotOwnOptions</summary>
+
+```typescript
+export type CreateRegressionPlotOwnOptions = RegressionPlotBaseOptions &
   RegressionPlotStatisticalOptions<RegressionOptions>;
 ```
 
@@ -4205,16 +4567,31 @@ Related types: [`RegressionPlotBaseOptions`](#type-regressionplotbaseoptions) ·
 <summary>Expand CreateRosePlotOptions</summary>
 
 ```typescript
-export type CreateRosePlotOptions = Omit<CreatePiePlotOptions, "guides" | "arc" | "aggregate" | "value" | "radius"> & {
-  radiusScale?: MeasuredRadiusScaleOptions;
-  arc?: StrokeStyleDetails & { innerRadius?: ArcInnerRadius; padAngle?: 0; fill?: FillPaint; opacity?: number; stroke?: string; strokeWidth?: number };
-  guides?: false | MeasuredRadialGuideOptions;
-} & PartOfWholeMeasure;
+export type CreateRosePlotOptions = WithRoleWords<CreateRosePlotOwnOptions & { summary?: "count" | "sum" }, "category" | "value",
+  { theta: PieCategory; radius?: PlotSummarizedMeasureRole<"sum"> }>;
 ```
 
 </details>
 
-Related types: [`CreatePiePlotOptions`](#type-createpieplotoptions) · [`MeasuredRadiusScaleOptions`](#type-measuredradiusscaleoptions) · [`StrokeStyleDetails`](#type-strokestyledetails) · [`ArcInnerRadius`](#type-arcinnerradius) · [`FillPaint`](#type-fillpaint) · [`MeasuredRadialGuideOptions`](#type-measuredradialguideoptions) · [`PartOfWholeMeasure`](#type-partofwholemeasure).
+Related types: [`WithRoleWords`](#type-withrolewords) · [`CreateRosePlotOwnOptions`](#type-createroseplotownoptions) · [`PieCategory`](#type-piecategory) · [`PlotSummarizedMeasureRole`](#type-plotsummarizedmeasurerole).
+
+### `CreateRosePlotOwnOptions` {#type-createroseplotownoptions}
+
+<details markdown="1">
+<summary>Expand CreateRosePlotOwnOptions</summary>
+
+```typescript
+export type CreateRosePlotOwnOptions = Omit<CreatePiePlotOwnOptions, "guides" | "arc" | "aggregate" | "value" | "radius"> & {
+  radiusScale?: MeasuredRadiusScaleOptions;
+  arc?: StrokeStyleDetails & { innerRadius?: ArcInnerRadius; padAngle?: 0; fill?: FillPaint; opacity?: number; stroke?: string; strokeWidth?: number };
+  guides?: false | MeasuredRadialGuideOptions;
+} & PartOfWholeMeasure;
+/** `createRadialBarPlot` options: the rose plot's, in its own words or in the shared role words. */
+```
+
+</details>
+
+Related types: [`CreatePiePlotOwnOptions`](#type-createpieplotownoptions) · [`MeasuredRadiusScaleOptions`](#type-measuredradiusscaleoptions) · [`StrokeStyleDetails`](#type-strokestyledetails) · [`ArcInnerRadius`](#type-arcinnerradius) · [`FillPaint`](#type-fillpaint) · [`MeasuredRadialGuideOptions`](#type-measuredradialguideoptions) · [`PartOfWholeMeasure`](#type-partofwholemeasure).
 
 ### `CreateRugPlotOptions` {#type-createrugplotoptions}
 
@@ -4222,7 +4599,21 @@ Related types: [`CreatePiePlotOptions`](#type-createpieplotoptions) · [`Measure
 <summary>Expand CreateRugPlotOptions</summary>
 
 ```typescript
-export type CreateRugPlotOptions = {
+export type CreateRugPlotOptions = WithRoleWords<CreateRugPlotOwnOptions, "x" | "y" | "edge",
+  { value: RugMeasureChannel; orientation?: PlotOrientationRole; edge?: "top" | "bottom" | "left" | "right" }>;
+```
+
+</details>
+
+Related types: [`WithRoleWords`](#type-withrolewords) · [`CreateRugPlotOwnOptions`](#type-createrugplotownoptions) · [`RugMeasureChannel`](#type-rugmeasurechannel) · [`PlotOrientationRole`](#type-plotorientationrole).
+
+### `CreateRugPlotOwnOptions` {#type-createrugplotownoptions}
+
+<details markdown="1">
+<summary>Expand CreateRugPlotOwnOptions</summary>
+
+```typescript
+export type CreateRugPlotOwnOptions = {
   id?: string;
   data?: string;
   coordinate?: string;
@@ -4257,7 +4648,20 @@ Related types: [`ScaleOptions`](#type-scaleoptions).
 <summary>Expand CreateScatterPlotOptions</summary>
 
 ```typescript
-export interface CreateScatterPlotOptions {
+export type CreateScatterPlotOptions = WithRoleWords<CreateScatterPlotOwnOptions & PlotSeriesRoleWords<"groupBy" | "split">, "y", { value: PlotMeasureRole }>;
+```
+
+</details>
+
+Related types: [`WithRoleWords`](#type-withrolewords) · [`CreateScatterPlotOwnOptions`](#type-createscatterplotownoptions) · [`PlotSeriesRoleWords`](#type-plotseriesrolewords) · [`PlotMeasureRole`](#type-plotmeasurerole).
+
+### `CreateScatterPlotOwnOptions` {#type-createscatterplotownoptions}
+
+<details markdown="1">
+<summary>Expand CreateScatterPlotOwnOptions</summary>
+
+```typescript
+export interface CreateScatterPlotOwnOptions {
   /** Forward the native mark missing-value policy. */
   missing?: "error" | "skip";
   id?: string;
@@ -4312,7 +4716,20 @@ Related types: [`DynamicReferenceBinding`](#type-dynamicreferencebinding) · [`R
 <summary>Expand CreateStripPlotOptions</summary>
 
 ```typescript
-export type CreateStripPlotOptions = {
+export type CreateStripPlotOptions = WithRoleWords<CreateStripPlotOwnOptions & PlotSeriesRoleWords<"groupBy" | "split">, "x" | "y", CategoryValueRoleWords>;
+```
+
+</details>
+
+Related types: [`WithRoleWords`](#type-withrolewords) · [`CreateStripPlotOwnOptions`](#type-createstripplotownoptions) · [`PlotSeriesRoleWords`](#type-plotseriesrolewords) · [`CategoryValueRoleWords`](#type-categoryvaluerolewords).
+
+### `CreateStripPlotOwnOptions` {#type-createstripplotownoptions}
+
+<details markdown="1">
+<summary>Expand CreateStripPlotOwnOptions</summary>
+
+```typescript
+export type CreateStripPlotOwnOptions = {
   missing?: "error" | "skip";
   id?: string;
   data?: string;
@@ -4367,7 +4784,20 @@ Related types: [`TableColumn`](#type-tablecolumn) · [`SortKey`](#type-sortkey) 
 <summary>Expand CreateTextPlotOptions</summary>
 
 ```typescript
-export interface CreateTextPlotOptions {
+export type CreateTextPlotOptions = WithRoleWords<CreateTextPlotOwnOptions & PlotSeriesRoleWords<"groupBy" | "split">, "x" | "y", CategoryValueRoleWords>;
+```
+
+</details>
+
+Related types: [`WithRoleWords`](#type-withrolewords) · [`CreateTextPlotOwnOptions`](#type-createtextplotownoptions) · [`PlotSeriesRoleWords`](#type-plotseriesrolewords) · [`CategoryValueRoleWords`](#type-categoryvaluerolewords).
+
+### `CreateTextPlotOwnOptions` {#type-createtextplotownoptions}
+
+<details markdown="1">
+<summary>Expand CreateTextPlotOwnOptions</summary>
+
+```typescript
+export interface CreateTextPlotOwnOptions {
   id?: string;
   data?: string;
   coordinate?: string;
@@ -4447,7 +4877,20 @@ Related types: [`PolarTitleOptions`](#type-polartitleoptions) · [`PolarGuideRes
 <summary>Expand CreateTrailPlotOptions</summary>
 
 ```typescript
-export type CreateTrailPlotOptions = TrailPlotOptions & (
+export type CreateTrailPlotOptions = WithRoleWords<CreateTrailPlotOwnOptions & PlotSeriesRoleWords<"split">, "y" | "theta" | "radius", { readonly value: PlotMeasureRole }>;
+```
+
+</details>
+
+Related types: [`WithRoleWords`](#type-withrolewords) · [`CreateTrailPlotOwnOptions`](#type-createtrailplotownoptions) · [`PlotSeriesRoleWords`](#type-plotseriesrolewords) · [`PlotMeasureRole`](#type-plotmeasurerole).
+
+### `CreateTrailPlotOwnOptions` {#type-createtrailplotownoptions}
+
+<details markdown="1">
+<summary>Expand CreateTrailPlotOwnOptions</summary>
+
+```typescript
+export type CreateTrailPlotOwnOptions = TrailPlotOptions & (
   | { readonly x: TrailPosition; readonly y: TrailPosition; readonly theta?: never; readonly radius?: never;
       readonly order?: string | { readonly field: string; readonly order?: "ascending" | "descending" } | false;
       readonly curve?: CurveInterpolation; readonly tension?: number; readonly guides?: false | ColorGuides }
@@ -4460,13 +4903,41 @@ export type CreateTrailPlotOptions = TrailPlotOptions & (
 
 Related types: [`TrailPlotOptions`](#type-trailplotoptions) · [`TrailPosition`](#type-trailposition) · [`CurveInterpolation`](#type-curveinterpolation) · [`ColorGuides`](#type-colorguides) · [`PolarThetaChannel`](#type-polarthetachannel) · [`PolarRadiusChannel`](#type-polarradiuschannel) · [`PolarPathGuideOptions`](#type-polarpathguideoptions).
 
+### `CreateViolinPlotOptions` {#type-createviolinplotoptions}
+
+<details markdown="1">
+<summary>Expand CreateViolinPlotOptions</summary>
+
+```typescript
+export type CreateViolinPlotOptions = WithRoleWords<ViolinPlotOptions & PlotSeriesRoleWords<"groupBy">, "x" | "y", CategoryValueRoleWords>;
+```
+
+</details>
+
+Related types: [`WithRoleWords`](#type-withrolewords) · [`ViolinPlotOptions`](#type-violinplotoptions) · [`PlotSeriesRoleWords`](#type-plotseriesrolewords) · [`CategoryValueRoleWords`](#type-categoryvaluerolewords).
+
 ### `CreateWaterfallPlotOptions` {#type-createwaterfallplotoptions}
 
 <details markdown="1">
 <summary>Expand CreateWaterfallPlotOptions</summary>
 
 ```typescript
-export interface CreateWaterfallPlotOptions {
+export type CreateWaterfallPlotOptions = WithRoleWords<CreateWaterfallPlotOwnOptions, "x" | "value", { readonly category?: PlotCategoryRole; readonly y?: PlotMeasureRole }
+  & ({ readonly category: PlotCategoryRole } | { readonly x: CreateWaterfallPlotOwnOptions["x"] })
+  & ({ readonly y: PlotMeasureRole } | { readonly value: string })>;
+```
+
+</details>
+
+Related types: [`WithRoleWords`](#type-withrolewords) · [`CreateWaterfallPlotOwnOptions`](#type-createwaterfallplotownoptions) · [`PlotCategoryRole`](#type-plotcategoryrole) · [`PlotMeasureRole`](#type-plotmeasurerole).
+
+### `CreateWaterfallPlotOwnOptions` {#type-createwaterfallplotownoptions}
+
+<details markdown="1">
+<summary>Expand CreateWaterfallPlotOwnOptions</summary>
+
+```typescript
+export interface CreateWaterfallPlotOwnOptions {
   readonly id?: string; readonly data?: string; readonly coordinate?: string; readonly x: WaterfallX;
   readonly role: string; readonly value: string; readonly reset?: string | false; readonly yScale?: NonPointZeroSupportingPositionScaleOptions;
   readonly width?: WaterfallWidth; readonly bars?: WaterfallBarPaint; readonly connectors?: false | WaterfallConnectorPaint; readonly labels?: false | WaterfallLabelPaint;
@@ -5774,6 +6245,7 @@ export type DensityPlotGuideOptions = Omit<CCategoricalGuides, "legend" | "grid"
   grid?: false | ContinuousCartesianGridOptions;
   legend?: false | DensityPlotLegendOptions;
 };
+/** `createDensityPlot` options, in its own words or in the shared role words. */
 ```
 
 </details>
@@ -5891,6 +6363,21 @@ Related types: [`DisplayLabelMap`](#type-displaylabelmap).
 
 ```typescript
 type DistributiveLegendOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
+```
+
+</details>
+
+### `DistributiveOmit` {#type-distributiveomit}
+
+<details markdown="1">
+<summary>Expand DistributiveOmit</summary>
+
+```typescript
+type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
+/**
+ * A create action's options in its own words, or the same request with the
+ * options named in `Replaced` stated in the shared role words `Words`.
+ */
 ```
 
 </details>
@@ -6457,18 +6944,18 @@ Related types: [`FocusedWeightedDerivedDataEdit`](#type-focusedweightedderivedda
 
 ```typescript
 export type EditECDFPlotOptions = { target?: string } & Partial<Pick<
-  CreateECDFPlotOptions,
+  CreateECDFPlotOwnOptions,
   "data" | "coordinate" | "field" | "missing" | "as" | "line" | "labels" | "guides"
 >> & {
-  groupBy?: CreateECDFPlotOptions["groupBy"] | false;
+  groupBy?: CreateECDFPlotOwnOptions["groupBy"] | false;
   weight?: string | false;
-  color?: CreateECDFPlotOptions["color"] | false;
+  color?: CreateECDFPlotOwnOptions["color"] | false;
 };
 ```
 
 </details>
 
-Related types: [`CreateECDFPlotOptions`](#type-createecdfplotoptions).
+Related types: [`CreateECDFPlotOwnOptions`](#type-createecdfplotownoptions).
 
 ### `EditEdgeRouteOptions` {#type-editedgerouteoptions}
 
@@ -6496,18 +6983,20 @@ Related types: [`EdgeRouteMethod`](#type-edgeroutemethod) · [`HierarchicalEdgeR
 
 ```typescript
 export type EditEndpointPlotOptions = { target?: string } & Partial<Pick<
-  CreateDumbbellPlotOptions,
+  CreateDumbbellPlotOwnOptions,
   "data" | "coordinate" | "category" | "start" | "end" | "orientation" | "summary" | "missing"
 >> & {
   value?: EndpointValueChannel;
   color?: EndpointSeriesChannel | false;
   baseline?: number;
 };
+
+/** `createECDFPlot` options, in its own words or in the shared role words. */
 ```
 
 </details>
 
-Related types: [`CreateDumbbellPlotOptions`](#type-createdumbbellplotoptions) · [`EndpointValueChannel`](#type-endpointvaluechannel) · [`EndpointSeriesChannel`](#type-endpointserieschannel).
+Related types: [`CreateDumbbellPlotOwnOptions`](#type-createdumbbellplotownoptions) · [`EndpointValueChannel`](#type-endpointvaluechannel) · [`EndpointSeriesChannel`](#type-endpointserieschannel).
 
 ### `EditErrorBandBoundaryOptions` {#type-editerrorbandboundaryoptions}
 
@@ -7333,12 +7822,12 @@ Related types: [`FocusedDerivedDataEdit`](#type-focusedderiveddataedit) · [`Nor
 <summary>Expand EditOHLCPlotOptions</summary>
 
 ```typescript
-export type EditOHLCPlotOptions = { readonly target?: string } & Partial<Omit<CreateOHLCPlotOptions, "id">>;
+export type EditOHLCPlotOptions = { readonly target?: string } & Partial<Omit<CreateOHLCPlotOwnOptions, "id">>;
 ```
 
 </details>
 
-Related types: [`CreateOHLCPlotOptions`](#type-createohlcplotoptions).
+Related types: [`CreateOHLCPlotOwnOptions`](#type-createohlcplotownoptions).
 
 ### `EditOpacityScaleOptions` {#type-editopacityscaleoptions}
 
@@ -7531,13 +8020,13 @@ Related types: [`ProjectionParameters`](#type-projectionparameters) · [`Project
 <summary>Expand EditPyramidPlotOptions</summary>
 
 ```typescript
-export type EditPyramidPlotOptions = { readonly target?: string } & Partial<Omit<CreatePyramidPlotOptions, "id" | "encoding" | "lastStage" | "taperRatio">> &
+export type EditPyramidPlotOptions = { readonly target?: string } & Partial<Omit<CreatePyramidPlotOwnOptions, "id" | "encoding" | "lastStage" | "taperRatio">> &
   { readonly encoding?: "width" | "area"; readonly lastStage?: "flat" | "point"; readonly taperRatio?: number; };
 ```
 
 </details>
 
-Related types: [`CreatePyramidPlotOptions`](#type-createpyramidplotoptions).
+Related types: [`CreatePyramidPlotOwnOptions`](#type-createpyramidplotownoptions).
 
 ### `EditRScaleOptions` {#type-editrscaleoptions}
 
@@ -7953,12 +8442,12 @@ Related types: [`TitleOptions`](#type-titleoptions).
 <summary>Expand EditTrailPlotOptions</summary>
 
 ```typescript
-export type EditTrailPlotOptions = { readonly target?: string } & TrailPatch<CreateTrailPlotOptions>;
+export type EditTrailPlotOptions = { readonly target?: string } & TrailPatch<CreateTrailPlotOwnOptions>;
 ```
 
 </details>
 
-Related types: [`TrailPatch`](#type-trailpatch) · [`CreateTrailPlotOptions`](#type-createtrailplotoptions).
+Related types: [`TrailPatch`](#type-trailpatch) · [`CreateTrailPlotOwnOptions`](#type-createtrailplotownoptions).
 
 ### `EditTreePlotOptions` {#type-edittreeplotoptions}
 
@@ -8014,12 +8503,12 @@ Related types: [`ViolinPlotPositionChannel`](#type-violinplotpositionchannel) ·
 <summary>Expand EditWaterfallPlotOptions</summary>
 
 ```typescript
-export type EditWaterfallPlotOptions = { readonly target?: string } & Partial<Omit<CreateWaterfallPlotOptions, "id">>;
+export type EditWaterfallPlotOptions = { readonly target?: string } & Partial<Omit<CreateWaterfallPlotOwnOptions, "id">>;
 ```
 
 </details>
 
-Related types: [`CreateWaterfallPlotOptions`](#type-createwaterfallplotoptions).
+Related types: [`CreateWaterfallPlotOwnOptions`](#type-createwaterfallplotownoptions).
 
 ### `EditWindowDataOptions` {#type-editwindowdataoptions}
 
@@ -8195,6 +8684,7 @@ type EndpointPlotBaseOptions = {
   summary?: EndpointPlotSummary;
   guides?: false | CartesianSeparateGuideOptions;
 };
+/** `createDotPlot` options, in its own words or in the shared role words. */
 ```
 
 </details>
@@ -8208,9 +8698,23 @@ Related types: [`EndpointCategoryChannel`](#type-endpointcategorychannel) · [`E
 
 ```typescript
 export type EndpointPlotSummary = false | "mean" | "median" | "sum" | "min" | "max";
+/** A dot or lollipop position in role words: the category, or the value (with its summary). */
 ```
 
 </details>
+
+### `EndpointPositionRole` {#type-endpointpositionrole}
+
+<details markdown="1">
+<summary>Expand EndpointPositionRole</summary>
+
+```typescript
+export type EndpointPositionRole = EndpointCategoryChannel | PlotSummarizedMeasureRole;
+```
+
+</details>
+
+Related types: [`EndpointCategoryChannel`](#type-endpointcategorychannel) · [`PlotSummarizedMeasureRole`](#type-plotsummarizedmeasurerole).
 
 ### `EndpointSeriesChannel` {#type-endpointserieschannel}
 
@@ -9620,6 +10124,8 @@ export interface GradientPlotCenterOptions extends StrokeStyleDetails {
   stroke?: string;
   strokeWidth?: number;
 }
+
+/** `createGradientPlot` options, in its own words or in the shared role words. */
 ```
 
 </details>
@@ -10526,6 +11032,7 @@ export type HorizonPlotGuideOptions = {
   grid?: false | { vertical?: boolean | ContinuousGridDirectionOptions; horizontal?: false };
   legend?: false;
 };
+/** `createHorizonPlot` options, in its own words or in the shared role words. */
 ```
 
 </details>
@@ -10820,6 +11327,7 @@ type IntervalPlotBaseOptions = {
   errorBar?: IntervalPlotErrorBarOptions;
   guides?: false | CartesianSeparateGuideOptions;
 };
+/** `createIntervalPlot` options, in its own words or in the shared role words. */
 ```
 
 </details>
@@ -11357,6 +11865,7 @@ type LinePlotGuides<Continuous extends "horizontal" | "vertical"> = Omit<CPathGu
   });
   legend?: false | (Omit<PathLegendOptions, "order"> & { order?: LegendValueOrder | { channel: Continuous extends "horizontal" ? "x" : "y"; values?: never } });
 };
+/** `createLinePlot` options, in its own words or in the shared role words. */
 ```
 
 </details>
@@ -11714,6 +12223,7 @@ export type MeasuredRadialGuideOptions = {
   grid?: false | CategoricalPolarGridOptions;
   legend?: false | PieLegendOptions;
 };
+/** `createRosePlot` options, in its own words or in the shared role words. */
 ```
 
 </details>
@@ -12176,6 +12686,7 @@ Related types: [`OHLCBodyPaint`](#type-ohlcbodypaint).
 
 ```typescript
 export type OHLCWidth = BarWidthOptions extends infer T ? T extends unknown ? Omit<T, "target"> : never : never;
+/** `createOHLCPlot` options, in its own words or in the shared role words. */
 ```
 
 </details>
@@ -12723,6 +13234,7 @@ export type ParseTimeFormat = "auto" | "%Y-%m-%d" | "%d/%m/%Y" | "%m/%d/%Y";
 export type PartOfWholeMeasure =
   | { value?: never | { aggregate: "count" }; aggregate?: "count" }
   | { value: string | { field: string; aggregate?: "sum" }; aggregate?: "sum" };
+/** `createPiePlot` options, in its own words or in the shared role words. */
 ```
 
 </details>
@@ -12943,6 +13455,18 @@ export type PivotNumericOperation = "none" | "sum" | "mean" | "min" | "max";
 
 </details>
 
+### `PlotCategoryRole` {#type-plotcategoryrole}
+
+<details markdown="1">
+<summary>Expand PlotCategoryRole</summary>
+
+```typescript
+export type PlotCategoryRole = string | { field: string; fieldType?: "nominal" | "ordinal" };
+/** A measured field, named as a string or as `{ field }`. */
+```
+
+</details>
+
 ### `PlotKind` {#type-plotkind}
 
 <details markdown="1">
@@ -12969,6 +13493,85 @@ export type PlotKind =
 ```
 
 </details>
+
+### `PlotMeasureRole` {#type-plotmeasurerole}
+
+<details markdown="1">
+<summary>Expand PlotMeasureRole</summary>
+
+```typescript
+export type PlotMeasureRole = string | { field: string };
+/** A measured field, or `{ field, aggregate }`: the summary drawn per category. */
+```
+
+</details>
+
+### `PlotOrientationRole` {#type-plotorientationrole}
+
+<details markdown="1">
+<summary>Expand PlotOrientationRole</summary>
+
+```typescript
+export type PlotOrientationRole = "vertical" | "horizontal";
+```
+
+</details>
+
+### `PlotSeriesRole` {#type-plotseriesrole}
+
+<details markdown="1">
+<summary>Expand PlotSeriesRole</summary>
+
+```typescript
+export type PlotSeriesRole = string | { field: string } | false;
+/** The series under the words of other kinds. */
+```
+
+</details>
+
+### `PlotSeriesRoleWords` {#type-plotseriesrolewords}
+
+<details markdown="1">
+<summary>Expand PlotSeriesRoleWords</summary>
+
+```typescript
+export type PlotSeriesRoleWords<Words extends "color" | "groupBy" | "split"> = {
+  [Word in Words]?: PlotSeriesRole;
+};
+/** HCL modes borrow a chromatic endpoint's hue across an exact RGB-neutral endpoint. */
+```
+
+</details>
+
+Related types: [`PlotSeriesRole`](#type-plotseriesrole).
+
+### `PlotSummarizedMeasureRole` {#type-plotsummarizedmeasurerole}
+
+<details markdown="1">
+<summary>Expand PlotSummarizedMeasureRole</summary>
+
+```typescript
+export type PlotSummarizedMeasureRole<Operation = AggregateOperation> = string | { field: string; aggregate?: Operation };
+/** `"vertical"`: the category runs along x and the value up y; `"horizontal"` turns it. */
+```
+
+</details>
+
+Related types: [`AggregateOperation`](#type-aggregateoperation).
+
+### `PlotSummaryRoleWords` {#type-plotsummaryrolewords}
+
+<details markdown="1">
+<summary>Expand PlotSummaryRoleWords</summary>
+
+```typescript
+export type PlotSummaryRoleWords<Operation = AggregateOperation> = { aggregate?: Operation; summary?: Operation };
+/** A series field, named as a string or as `{ field }`; `false` asks for none. */
+```
+
+</details>
+
+Related types: [`AggregateOperation`](#type-aggregateoperation).
 
 ### `PointFacadePositionChannel` {#type-pointfacadepositionchannel}
 
@@ -13250,6 +13853,7 @@ Related types: [`PathLegendOptions`](#type-pathlegendoptions) · [`PolarLegendOr
 export type PolarPointGuideOptions = Omit<PolarChartGuideOptions, "legend"> & {
   legend?: false | PolarPointLegendOptions;
 };
+/** `createPolarScatterPlot` options, in its own words or in the shared role words. */
 ```
 
 </details>
@@ -13450,13 +14054,14 @@ export interface PreGriddedHeatmapOptions extends HeatmapBaseOptions {
   x: HeatmapCategoryPositionChannel;
   y: HeatmapCategoryPositionChannel;
   bin?: never;
-  color?: RectColorChannel;
+  /** A colour stated with `aggregate` is drawn from its rows summarized per cell first. */
+  color?: RectColorChannel | { field: string; fieldType?: "quantitative"; aggregate: AggregateOperation };
 }
 ```
 
 </details>
 
-Related types: [`HeatmapBaseOptions`](#type-heatmapbaseoptions) · [`HeatmapCategoryPositionChannel`](#type-heatmapcategorypositionchannel) · [`RectColorChannel`](#type-rectcolorchannel).
+Related types: [`HeatmapBaseOptions`](#type-heatmapbaseoptions) · [`HeatmapCategoryPositionChannel`](#type-heatmapcategorypositionchannel) · [`RectColorChannel`](#type-rectcolorchannel) · [`AggregateOperation`](#type-aggregateoperation).
 
 ### `PreparedDataUpdate` {#type-prepareddataupdate}
 
@@ -13702,6 +14307,7 @@ export type PyramidLayoutOptions = { readonly orientation?: "down" | "up" | "rig
   readonly percentBase?: "first" | "total" | "previous"; } &
   ({ readonly encoding?: "width"; readonly lastStage?: "flat" | "point"; readonly taperRatio?: never; }
   | { readonly encoding: "area"; readonly taperRatio?: number; readonly lastStage?: never; });
+/** `createPyramidPlot` options, in its own words or in the shared role words. */
 ```
 
 </details>
@@ -13895,6 +14501,7 @@ export interface RadarWideOptions {
   fields: readonly [string, string, ...string[]];
   as?: { key?: string; value?: string };
 }
+/** `createRadarPlot` options, in its own words or in the shared role words. */
 ```
 
 </details>
@@ -14041,6 +14648,7 @@ Related types: [`NonPointBandPositionScaleOptions`](#type-nonpointbandpositionsc
 
 ```typescript
 export type RaincloudColorChannel = LineCategoricalColorChannel | { value: string };
+/** A raincloud position in role words: the category or the value. */
 ```
 
 </details>
@@ -14123,6 +14731,20 @@ export type RaincloudPointsOptions =
 </details>
 
 Related types: [`RaincloudPointAppearanceOptions`](#type-raincloudpointappearanceoptions) · [`StripBandJitterOptions`](#type-stripbandjitteroptions) · [`BeeswarmPackingOptions`](#type-beeswarmpackingoptions).
+
+### `RaincloudPositionRole` {#type-raincloudpositionrole}
+
+<details markdown="1">
+<summary>Expand RaincloudPositionRole</summary>
+
+```typescript
+export type RaincloudPositionRole = RaincloudCategoryChannel | RaincloudValueChannel;
+/** `createRaincloudPlot` options, in its own words or in the shared role words. */
+```
+
+</details>
+
+Related types: [`RaincloudCategoryChannel`](#type-raincloudcategorychannel) · [`RaincloudValueChannel`](#type-raincloudvaluechannel).
 
 ### `RaincloudSummaryOptions` {#type-raincloudsummaryoptions}
 
@@ -14519,6 +15141,7 @@ Related types: [`NonPointQuantitativePositionScaleOptions`](#type-nonpointquanti
 type RegressionPlotStatisticalOptions<T> = T extends unknown
   ? Omit<T, "target" | "x" | "y">
   : never;
+/** `createRegressionPlot` options, in its own words or in the shared role words. */
 ```
 
 </details>
@@ -15063,6 +15686,7 @@ export type RugGuideOptions = Omit<CartesianGuideOptions, "axes" | "legend" | "g
   grid?: false | ContinuousCartesianGridOptions;
   legend?: false;
 };
+/** `createRugPlot` options, in its own words or in the shared role words. */
 ```
 
 </details>
@@ -15977,6 +16601,7 @@ export type SwitchMarkOptions = {
    */
   [option: string]: unknown;
 };
+/** `createBarPlot` options, in its own words or in the shared role words. */
 ```
 
 </details>
@@ -16315,6 +16940,8 @@ type TextPlotPositionChannel =
       NonPointTemporalPositionScaleOptions,
       NonPointCategoricalPositionScaleOptions>)
   | WithoutEncodingTarget<Extract<DatumPositionEncodingOptions, { datum: unknown }>> & { coordinate?: never };
+
+/** `createTextPlot` options, in its own words or in the shared role words. */
 ```
 
 </details>
@@ -16705,6 +17332,7 @@ export interface TrailPlotOptions {
   readonly fillRule?: "nonzero" | "evenodd"; readonly body?: TrailBodyPaint;
   readonly color?: false | OHLCColor; readonly clip?: boolean; readonly blend?: BlendMode;
 }
+/** `createTrailPlot` options, in its own words or in the shared role words. */
 ```
 
 </details>
@@ -16824,6 +17452,8 @@ export interface ViolinPlotAreaOptions extends StrokeStyleDetails {
   strokeWidth?: number;
   curve?: CurveInterpolation;
 }
+
+/** `createViolinPlot` options, in its own words or in the shared role words. */
 ```
 
 </details>
@@ -17032,6 +17662,7 @@ Related types: [`CalendarLabelPaint`](#type-calendarlabelpaint).
 
 ```typescript
 export type WaterfallWidth = { readonly band: number; readonly pixels?: never } | { readonly pixels: number; readonly band?: never };
+/** `createWaterfallPlot` options, in its own words or in the shared role words. */
 ```
 
 </details>
@@ -17138,6 +17769,20 @@ export type WindowSortOrder = "ascending" | "descending";
 ```
 
 </details>
+
+### `WithRoleWords` {#type-withrolewords}
+
+<details markdown="1">
+<summary>Expand WithRoleWords</summary>
+
+```typescript
+export type WithRoleWords<Own, Replaced extends PropertyKey, Words> = Own | (DistributiveOmit<Own, Replaced> & Words);
+/** A category and a value, standing vertical unless `orientation` turns them. */
+```
+
+</details>
+
+Related types: [`DistributiveOmit`](#type-distributiveomit).
 
 ### `WithoutEncodingTarget` {#type-withoutencodingtarget}
 

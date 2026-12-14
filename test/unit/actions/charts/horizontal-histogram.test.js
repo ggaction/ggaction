@@ -277,9 +277,13 @@ test("an unknown orientation is refused with the words that are understood", () 
   }
 });
 
-test("density and ECDF plots keep their single orientation", () => {
+test("an ECDF plot keeps its single orientation; a density plot turns with densityChannel", () => {
   const data = source();
-  for (const program of [data.createDensityPlot({ field: "value" }), data.createECDFPlot({ field: "value" })]) {
+  // orientation is the shared word for a density plot's own densityChannel.
+  const encodings = program => program.semanticSpec.layers.map(layer => layer.encoding);
+  assert.deepEqual(encodings(data.createDensityPlot({ field: "value" }).editPlot({ orientation: "horizontal" })),
+    encodings(data.createDensityPlot({ field: "value", densityChannel: "x" })));
+  for (const program of [data.createECDFPlot({ field: "value" })]) {
     const refused = details(() => program.editPlot({ orientation: "horizontal" }));
     assert.equal(refused.code, "incompatible-resource");
     assert.equal(refused.reason, "single-orientation");
