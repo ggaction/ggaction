@@ -85,8 +85,8 @@ test("selecting summarized marks by a row field explains the grain", () => {
   const histogram = chart().createCanvas({ width: 640, height: 420 }).createData({ values: mixed })
     .createHistogram({ id: "main", field: "price" });
   const { error, details } = failure(() =>
-    histogram.filterMarks({ target: "main", field: "region", op: "oneOf", values: ["North"] }));
-  assert.match(error.message, /stands for several rows.*filter the data instead/);
+    histogram.selectMarks({ target: "main", field: "region", op: "oneOf", values: ["North"] }));
+  assert.match(error.message, /stands for several rows.*filterMarks on that field/);
   assert.equal(details.reason, "selection-grain");
   assert.equal(details.field, "region");
 });
