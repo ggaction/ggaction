@@ -19,6 +19,7 @@ import {
   realisticSourceFields,
   realisticSummaryView
 } from "./realistic-data.js";
+import { cellCanvas } from "./facet-cell-canvas.js";
 
 const CANVAS = Object.freeze({
   width: 4_400,
@@ -2257,7 +2258,7 @@ function buildFacetGuides(factors) {
   const firstPolicy = factors.variant.first;
   const secondPolicy = firstPolicy === "independent" ? "shared" : "independent";
   const base = chart()
-    .createCanvas(facetCanvas(view, context))
+    .createCanvas(cellCanvas(facetCanvas(view, context)))
     .createData({ id: "analysisRows", values: view.rows });
   let program = base.createPointMark({
       id: "facetPoints",

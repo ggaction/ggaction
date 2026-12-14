@@ -18,6 +18,7 @@ import {
 } from "./realistic-guide-scale-recipes.js";
 import { appendHierarchicalFacadeCoverage, appendHierarchicalPaletteRangeCoverage } from
   "./realistic-hierarchical-facade-matrix.js";
+import { cellCanvas } from "./facet-cell-canvas.js";
 
 const PROFILES = Object.freeze([Object.freeze({ id: "maximal" })]);
 const REQUIRED_REPETITIONS = 5;
@@ -2391,7 +2392,7 @@ function facetCoverageLayout(rows) {
 function buildFacetCoverage(factors) {
   const { view, program: initial } = createBase(factors.dataset, "facet");
   const layout = facetCoverageLayout(view.rows);
-  const program = initial.editCanvas(layout.canvas).createPointMark({
+  const program = initial.editCanvas(cellCanvas(layout.canvas)).createPointMark({
     id: "facetPoints", data: "analysisRows", opacity: 0.7
   }).encodeX({
     target: "facetPoints", field: "positiveX", fieldType: "quantitative",

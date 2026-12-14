@@ -14,6 +14,7 @@ import {
   realisticSourceFields,
   realisticSummaryView
 } from "./realistic-data.js";
+import { cellCanvas } from "./facet-cell-canvas.js";
 
 const CANVAS = Object.freeze({
   width: 1800,
@@ -853,7 +854,7 @@ function buildFacet(spec, factors, resolution) {
     (occupiedColumns - 1) * factors.gap -
     childCanvas.margin.left - childCanvas.margin.right;
   return chart()
-    .createCanvas(childCanvas)
+    .createCanvas(cellCanvas(childCanvas))
     .createData({ id: "analysisRows", values: view.rows })
     .createPointMark({ id: "facetPoints", opacity: factors.opacity })
     .encodeX({ target: "facetPoints", field: "value", scale: { zero: false } })
@@ -1398,7 +1399,7 @@ function factorEvidence(spec, program, factors, resolution, name) {
     const children = name === "columns" ? Object.values(program.children ?? {}) : [];
     const finalFacet = program.compositionSpec?.facet;
     const observed = name === "columns"
-      ? args?.columns === value && node("createCanvas")?.width === canvas.width &&
+      ? args?.columns === value && node("createCanvas")?.plot?.width === cellCanvas(canvas).plot.width &&
         program.compositionSpec?.columns === Math.min(value, children.length) &&
         children.length > 0 && children.every(child =>
           child.resolvedScales.x?.range?.at(-1) === canvas.width - canvas.margin.right

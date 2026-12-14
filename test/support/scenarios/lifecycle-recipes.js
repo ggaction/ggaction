@@ -13,6 +13,7 @@ import {
   realisticLifecycleRows,
   realisticSourceFields
 } from "./realistic-data.js";
+import { cellCanvas } from "./facet-cell-canvas.js";
 
 // Prepare once, then keep every recipe build synchronous on the exact immutable
 // receiver. This unused source fixture is separate from the chart's source rows.
@@ -1006,7 +1007,7 @@ function facetLifecycleCanvas(factors) {
 function buildFacetScaleLifecycle(factors) {
   const rows = lifecycleSourceRows(factors.dataset, "facet", "zoo-facet-imbalance");
   return chart()
-    .createCanvas(facetLifecycleCanvas(factors))
+    .createCanvas(cellCanvas(facetLifecycleCanvas(factors)))
     .createData({ id: "facetRows", values: rows })
     .createPointMark({ id: "facetPoints" })
     .encodeX({ target: "facetPoints", field: "x", scale: { zero: false } })
@@ -1031,7 +1032,7 @@ function buildFacetScaleLifecycle(factors) {
 function facetGridUnit(factors) {
   const rows = lifecycleSourceRows(factors.dataset, "facet", "zoo-facet-imbalance");
   return chart()
-    .createCanvas(facetLifecycleCanvas({ ...factors, columns: 2 }))
+    .createCanvas(cellCanvas(facetLifecycleCanvas({ ...factors, columns: 2 })))
     .createData({ id: "gridRows", values: rows })
     .createPointMark({ id: "gridPoints" })
     .encodeX({ target: "gridPoints", field: "x", scale: { zero: false } })
@@ -2568,7 +2569,7 @@ function facetColumnEvidence(program, factors) {
     child.resolvedScales.x?.range?.at(-1) === finalX
   );
   return directTraceNode(program, "facet")?.columns === factors.columns &&
-    directTraceNode(program, "createCanvas")?.width === canvas.width &&
+    directTraceNode(program, "createCanvas")?.plot?.width === cellCanvas(canvas).plot.width &&
     program.compositionSpec?.columns === materializedColumns &&
     children.length > 0 && finalRangesMatch
     ? "final-semantic-or-graphic:facet.columns+canvas.width+composition+child-x-range"
