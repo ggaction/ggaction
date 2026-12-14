@@ -1,7 +1,7 @@
 import { assertProgramSingleY } from "../../../materialization/frameState.js";
 import { positionGuideLayers } from "../../../materialization/positionGuides.js";
 import { isSourceOwnedText } from "../../../grammar/text.js";
-import { selectCartesianAxis } from "../../../selectors/axes.js";
+import { defaultAxisScale, selectCartesianAxis } from "../../../selectors/axes.js";
 import { splitGuideVisibility } from "../../../materialization/guides/visibility.js";
 import { AXIS_COMPONENTS, axisComponentDisabled } from "./components.js";
 
@@ -40,7 +40,7 @@ export function resolveCreateAxisBinding(program, channel, args) {
     scale ??= scales[0];
     coordinate ??= coordinates[0];
   }
-  return { scale: scale ?? channel, ...(coordinate === undefined ? {} : { coordinate }) };
+  return { scale: scale ?? defaultAxisScale(program, channel), ...(coordinate === undefined ? {} : { coordinate }) };
 }
 
 export function previewCreateAxisFrame(program, channel, args) {

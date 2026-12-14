@@ -282,8 +282,10 @@ function scaleOf(layer, channel) {
 }
 
 // An axis the author removed after creation stays removed: the rebuild asks
-// only for the axes the plot has now (two Cartesian kinds share them).
-function carriedGuides(program, owner, guides, from, to) {
+// only for the axes the plot has now (two Cartesian kinds share them). The
+// removal follows the role the axis showed, so a turned plot misses the same
+// axis (`turn` maps an old channel to the one its role takes now).
+function carriedGuides(program, owner, guides, from, to, turn = channel => channel) {
   if (guides === false) return { guides: false };
   const polar = PLOT_KINDS[from]?.polar === true || PLOT_KINDS[to]?.polar === true;
   // Axes stay with polar or Cartesian kinds; the legend decision crosses.
@@ -294,11 +296,27 @@ function carriedGuides(program, owner, guides, from, to) {
   // plot of the chart, and asking for it by name would claim it.
   const present = retainFacadeAxisPresence(program, owner, guides).axes;
   const axes = { ...guides?.axes };
-  for (const channel of ["x", "y"]) if (present[channel] === false) axes[channel] = false;
+  for (const channel of ["x", "y"]) if (present[channel] === false) axes[turn(channel)] = false;
   // A kind that draws guides only when asked draws none unasked: stating
   // the absent axes would ask it for the others.
   if (Object.keys(axes).length === 0 || shownGuides(to, guides) === false) return guides === undefined ? {} : { guides };
   return { guides: { ...guides, axes } };
+}
+
+// Where each axis of the old plot stands in the new one: where its role (or
+// the one axis no role takes, a count) went. A plot without roles is turned
+// when a field it was asked for moves to the other axis.
+function turnedChannel(from, to, made, asked) {
+  const field = value => typeof value === "string" ? value : value?.field;
+  const free = roles => ["x", "y"].filter(channel => !Object.values(roles).includes(channel));
+  const [x, y] = Object.keys(from).length + Object.keys(to).length === 0
+    ? (["x", "y"].some(was => field(made[was]) !== undefined && field(made[was]) !== field(asked[was]) &&
+      field(made[was]) === field(asked[was === "x" ? "y" : "x"])) ? ["y", "x"] : ["x", "y"])
+    : ["x", "y"].map(channel => {
+      const role = Object.keys(from).find(key => from[key] === channel);
+      return role !== undefined ? to[role] : free(from).length === 1 && free(to).length === 1 ? free(to)[0] : undefined;
+    });
+  return channel => x === undefined || y === undefined || x === y ? channel : channel === "x" ? x : y;
 }
 
 const ORIENTATIONS = Object.freeze(["vertical", "horizontal"]);
@@ -518,7 +536,7 @@ function rebuildPlot(program, owner, current, operation,
   const source = plotSource(detached.program, owner.id, current.record) ?? current.source;
   const scales = ownScales(detached.program, before, current.record);
   const transforms = ownTransforms(detached.program, owner.id);
-  const guides = carriedGuides(program, owner, options.guides, current.kind, kind);
+  const guides = carriedGuides(program, owner, options.guides, current.kind, kind, turnedChannel(fromChannels, toChannels, made, options));
   let removed = detached.program.removeMark({ target: owner.id });
   const dropped = new Set();
   for (const scale of scales) {
@@ -566,16 +584,16 @@ function rebuildPlot(program, owner, current, operation,
   for (const key of byRole ? ["along", "value"] : POSITION_ENCODING_CHANNELS) {
     const fromChannel = byRole ? fromChannels[key] : key;
     const from = scales.find(scale => scale.id === scaleOf(before, fromChannel));
-    // Without roles to go by, a scale the new plot still reads answers for
-    // itself wherever it now sits (the plot may have been turned), and so
-    // does the field it showed: turned, the field's new scale succeeds it on
-    // the other axis. Only a scale whose field is gone is succeeded by the
-    // one in its place.
+    // Without roles to go by, the field a scale showed answers for it
+    // wherever it now sits (the plot may have been turned, and a scale named
+    // by its axis then shows the other field), else a scale the new plot
+    // still reads. Only a scale whose field is gone is succeeded by the one
+    // in its place.
     const field = before.encoding?.[fromChannel]?.field;
-    const toChannel = byRole ? toChannels[key]
-      : POSITION_ENCODING_CHANNELS.find(channel => from !== undefined && scaleOf(after, channel) === from.id) ??
-        (field === undefined ? undefined : POSITION_ENCODING_CHANNELS.find(channel =>
-          after.encoding?.[channel]?.field === field && after.encoding[channel].scale !== undefined)) ?? key;
+    const sameField = field === undefined ? [] : POSITION_ENCODING_CHANNELS.filter(channel =>
+      after.encoding?.[channel]?.field === field && after.encoding[channel].scale !== undefined);
+    const toChannel = byRole ? toChannels[key] : (sameField.length === 1 ? sameField[0] : undefined) ??
+      POSITION_ENCODING_CHANNELS.find(channel => from !== undefined && scaleOf(after, channel) === from.id) ?? key;
     const to = scaleOf(after, toChannel);
     if (from === undefined || to === undefined) continue;
     pairs.push({ from, to, sameField: byRole ? current.roles[key]?.field === roles[key]?.field
