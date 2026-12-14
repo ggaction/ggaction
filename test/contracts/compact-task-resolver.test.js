@@ -1219,6 +1219,37 @@ test("revision requests resolve to calls appended to the caller's program", asyn
   assert.equal(revised.get("update the data").graphicSpec.objects.barPlot.items.length, 2);
 });
 
+test("a request to take something away plans the remove action of the thing it names", () => {
+  const rows = [{ x: 1, y: 2, g: "a" }, { x: 2, y: 3, g: "b" }, { x: 3, y: 5, g: "a" }, { x: 4, y: 4, g: "b" }];
+  const existing = chart().createCanvas({ width: 640, height: 400 }).createData({ values: rows })
+    .createScatterPlot({ id: "points", x: "x", y: "y", color: "g" })
+    .createRegression({ target: "points" })
+    .createMarkLabels({ source: "points" })
+    .createTitle({ text: "Points" });
+  const cases = [
+    ["remove the regression line", "removeRegression"],
+    ["drop the trend line", "removeRegression"],
+    ["do not show the legend", "removeLegend"],
+    ["get rid of the mark labels", "removeMarkLabels"],
+    ["remove the title", "removeTitle"],
+    ["delete the facets", "removeFacet"]
+  ];
+  for (const [query, name] of cases) {
+    const packet = searchGgaction(query);
+    assert.deepEqual(packet.actionPlan.map(entry => entry.name), [name], query);
+    assert.deepEqual(packet.unresolved, [], query);
+    assert.ok(packet.placeholderBindings.some(binding => binding.kind === "program"), query);
+    if (name === "removeFacet") continue;
+    const program = appendAuthoringSteps(existing, packet, rows);
+    assert.notEqual(program, existing, query);
+  }
+  const removed = appendAuthoringSteps(existing, searchGgaction("remove the regression line"), rows);
+  assert.equal(removed.semanticSpec.layers.some(layer => /regression/i.test(layer.id)), false);
+  const plotTarget = searchGgaction("make it horizontal").placeholderBindings.find(binding => binding.name === "target");
+  assert.equal(plotTarget.required, false);
+  assert.match(plotTarget.reason, /listPlots/);
+});
+
 test("a revision the request does not determine stays open, and a named chart is still created", () => {
   const flip = searchGgaction("flip the axes");
   assert.deepEqual(flip.authoring.steps, []);

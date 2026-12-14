@@ -342,13 +342,13 @@ test("plot creator cards name the actions that revise them, as the library defin
   for (const name of redrawable) {
     assert.deepEqual(byName.get(name).editableVia.slice(0, 2), ["editPlot", "switchMark"], name);
   }
-  assert.deepEqual(byName.get("createBarPlot").editableVia, ["editPlot", "switchMark"]);
-  assert.deepEqual(byName.get("createDotPlot").editableVia, ["editPlot", "switchMark", "editEndpointPlot"]);
-  assert.deepEqual(byName.get("createBoxPlot").editableVia, ["editPlot", "switchMark", "editBoxPlot"]);
+  assert.deepEqual(byName.get("createBarPlot").editableVia, ["editPlot", "switchMark", "removeMark"]);
+  assert.deepEqual(byName.get("createDotPlot").editableVia, ["editPlot", "switchMark", "removeMark", "editEndpointPlot"]);
+  assert.deepEqual(byName.get("createBoxPlot").editableVia, ["editPlot", "switchMark", "removeMark", "editBoxPlot"]);
   // A plot outside the kind registry is revised but not redrawn as another kind.
   for (const name of ["createIntervalPlot", "createPolarScatterPlot", "createParallelCoordinates"]) {
     assert.equal(isPlotCreator(name), true, name);
-    assert.deepEqual(byName.get(name).editableVia, ["editPlot"], name);
+    assert.deepEqual(byName.get(name).editableVia, ["editPlot", "removeMark"], name);
   }
   assert.deepEqual(byName.get("createTreePlot").editableVia, ["editTreePlot", "removeMark"]);
   assert.deepEqual(byName.get("createLayerPlot").editableVia, ["encodeColor", "encodeOpacity", "removeMark"]);

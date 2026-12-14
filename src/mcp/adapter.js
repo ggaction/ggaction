@@ -206,6 +206,8 @@ export function readKnowledgeResource(uri, { allowedDocs = [] } = {}) {
 if (cardsArtifact.schemaVersion !== 3 || resourcesArtifact.schemaVersion !== 2) {
   throw new Error("MCP action cards must use schemaVersion 3 and resources must use schemaVersion 2.");
 }
+export const KNOWLEDGE_PACKAGE_VERSION = resourcesArtifact.packageVersion;
+
 if (resourcesArtifact.packageVersion !== cardsArtifact.packageVersion) {
   throw new Error("MCP action cards and resources must use one packageVersion.");
 }

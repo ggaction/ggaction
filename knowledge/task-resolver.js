@@ -1421,6 +1421,50 @@ function readRemoval(match) {
   return revisionCall(removalActions.find(([pattern]) => pattern.test(part))[1]);
 }
 
+// What a request asks to take away is named by a phrase of the taxonomy; the
+// card of the action that phrase is about says which remove action takes it
+// away (`editableVia`). One table for every removable thing, read from the
+// knowledge files, so a new remove action is reachable once its card names it.
+// A remove action's own name also names what it takes away (removeFacet:
+// "facet"), and so do the phrases of its own provider, less their verb.
+const removalVerbWords = /^(?:remove|delete|drop|hide|clear)\s+/;
+const removalByPhrase = (() => {
+  const byPhrase = new Map();
+  const name = (phrase, remover) => {
+    const key = normalize(phrase).replace(removalVerbWords, "");
+    if (key.length === 0) return;
+    const existing = byPhrase.get(key);
+    byPhrase.set(key, existing === undefined || existing === remover ? remover : null);
+  };
+  for (const card of cardsArtifact.cards) {
+    if (/^remove[A-Z]/.test(card.name)) name(card.name.slice("remove".length).replace(/(?<=[a-z])(?=[A-Z])/g, " "), card.name);
+  }
+  for (const provider of taxonomy.providers) {
+    if (provider.kind !== "action") continue;
+    const removers = /^remove[A-Z]/.test(provider.name) ? [provider.name]
+      : (cards.get(provider.name)?.editableVia ?? []).filter(candidate => /^remove[A-Z]/.test(candidate));
+    if (removers.length !== 1) continue;
+    for (const id of provider.anchors) {
+      for (const phrase of constraints.get(id)?.phrases ?? []) {
+        if (removers[0] === provider.name && !removalVerbWords.test(normalize(phrase))) continue;
+        name(phrase, removers[0]);
+      }
+    }
+  }
+  return new Map([...byPhrase].filter(([, remover]) => remover !== null));
+})();
+const removalPhrasePattern = [...removalByPhrase.keys()]
+  .sort((left, right) => right.length - left.length)
+  .map(phrase => phrase.split(" ").map(word => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("[\\s-]+") + "(?:e?s)?")
+  .join("|");
+const removalVerbs = String.raw`(?:remove|delete|drop|hide|clear|turn\s+off|get\s+rid\s+of|take\s+(?:out|away|off)|(?:do\s+not|don['’]t|dont|no\s+longer)\s+(?:show|draw|display|include|want)|without)`;
+
+function readNamedRemoval(match) {
+  const said = normalize(match.groups.named);
+  const name = removalByPhrase.get(said) ?? removalByPhrase.get(said.replace(/e?s$/, ""));
+  return name === undefined ? undefined : revisionCall(name);
+}
+
 // Frames are tried in this order, so a frame with a text operand consumes its
 // words before any other frame can read them. `rank` orders the appended calls.
 const revisionFrames = Object.freeze([
@@ -1527,6 +1571,11 @@ const revisionFrames = Object.freeze([
   },
   {
     rank: 74,
+    pattern: new RegExp(String.raw`\b${removalVerbs}\s+(?:the\s+|all\s+(?:the\s+)?|its\s+|any\s+)?(?<named>${removalPhrasePattern})\b`, "gi"),
+    read: readNamedRemoval
+  },
+  {
+    rank: 74,
     pattern: /\b(?:remove|delete|drop|hide|clear|turn\s+off|get\s+rid\s+of)\s+(?:the\s+|all\s+(?:the\s+)?)?(?<part>grid\s*lines?|gridlines?|grid|legend|(?:chart\s+)?title|[xy][ -]?axis|filters?|highlights?|highlighting|sorting|sort\s+order|category\s+order|ordering)\b/gi,
     read: readRemoval
   },
@@ -1584,7 +1633,7 @@ const revisionFrames = Object.freeze([
 const revisionActionNames = Object.freeze([
   "editPlot", "switchMark", "orderCategories", "encodeColor", "encodeSize", "encodeShape",
   "filterMarks", "highlightMarks", "createMarkLabels", "createReferenceLine",
-  "editTitle", "editXAxisTitle", "editYAxisTitle", ...removalActions.map(([, name]) => name),
+  "editTitle", "editXAxisTitle", "editYAxisTitle", ...removalActions.map(([, name]) => name), ...removalByPhrase.values(),
   "editLegend", "editXAxisLabels", "editYAxisLabels", "editXScale", "editYScale",
   "editCanvas", "fitCanvas", "reviseData"
 ]);
@@ -2161,12 +2210,12 @@ function applyRequestedOptions(entries, query, revising = false) {
 
 function placeholderBindings(entries, appliedOptions = [], revising = false) {
   const placeholders = new Map();
-  const add = (name, kind, usedBy, reason) => {
+  const add = (name, kind, usedBy, reason, required = true) => {
     const key = `${kind}:${name}`;
     const current = placeholders.get(key) ?? {
       name,
       kind,
-      required: true,
+      required,
       usedBy: [],
       reason
     };
@@ -2182,6 +2231,17 @@ function placeholderBindings(entries, appliedOptions = [], revising = false) {
         entry.plan.name,
         "Bind program to the ChartProgram being revised and append authoring.steps to it; do not run authoring.initialize."
       );
+      // A revision acts on the chart's only plot when no target is given;
+      // the program itself lists the plots a target can name.
+      if (cards.get(entry.plan.name)?.options.some(option => option.name === "target")) {
+        add(
+          "target",
+          "resource",
+          entry.plan.name,
+          "With more than one plot, pass target as the id of one from listPlots(program) (ggaction/inspection); its kind and roles say which plot the request means.",
+          false
+        );
+      }
       if (/\bvalues\s*:\s*values\b/.test(entry.call)) {
         add(
           "values",
@@ -2589,14 +2649,20 @@ export function searchGgaction(query) {
     throw new RangeError("searchGgaction query must be at most 500 characters.");
   }
   validateResolverKnowledge();
-  const negation = hasUnresolvedNegation(query);
-  if (!negation) {
-    const revisions = revisionRequests(query);
+  // A request to take something away is said with a negation ("do not show
+  // the legend"): the removal reads those words, and only a negation left
+  // over needs an interpretation of its own.
+  // A phrase of the taxonomy that a remove action owns ("remove labels from
+  // bar") is planned by that action with its own options.
+  const ownedRemoval = semanticMatchResult(normalize(query)).matched.some(constraint =>
+    taxonomy.providers.some(provider => /^remove[A-Z]/.test(provider.name) && provider.anchors.includes(constraint.id)));
+  const revisions = revisionRequests(query);
+  if (!ownedRemoval && !hasUnresolvedNegation(revisions.residual)) {
     // A request that also names a chart to create is planned as creation alone.
-    const packet = revisions.found.length > 0 ? taskPacket(query, negation, revisions) : undefined;
+    const packet = revisions.found.length > 0 ? taskPacket(query, false, revisions) : undefined;
     if (packet !== undefined) return packet;
   }
-  return taskPacket(query, negation);
+  return taskPacket(query, hasUnresolvedNegation(query));
 }
 
 function taskPacket(query, negation, revisions) {

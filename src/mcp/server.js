@@ -12,6 +12,7 @@ import {
 
 import {
   docsFallbackResources,
+  KNOWLEDGE_PACKAGE_VERSION,
   KnowledgeResourceError,
   listKnowledgeResources,
   listKnowledgeResourceTemplates,
@@ -21,7 +22,9 @@ import {
   searchGgactionText
 } from "./adapter.js";
 
-const SERVER_INFO = Object.freeze({ name: "ggaction", version: "1.0.0" });
+// The server is the package's: it answers from the knowledge files of this
+// version, so it reports this version.
+const SERVER_INFO = Object.freeze({ name: "ggaction", version: KNOWLEDGE_PACKAGE_VERSION });
 
 function toolError(error) {
   const message = error instanceof Error ? error.message : String(error);
