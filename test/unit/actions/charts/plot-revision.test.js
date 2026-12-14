@@ -145,8 +145,11 @@ test("restating the request of every recorded plot in the action corpus redraws 
 
 test("a decision the redrawn plot cannot express is refused the same way for every kind of decision", () => {
   const bars = KINDS.bar(base());
+  // A filter on a field states rows, so every kind keeps it. A filter on a
+  // channel of the drawn bars cannot be said of a line's one path.
+  assert.equal(layer(bars.filterMarks({ field: "country", op: "eq", value: "JP" }).switchMark({ to: "line" })).mark.type, "line");
   const cases = [
-    [bars.filterMarks({ field: "country", op: "eq", value: "JP" }), "mark-filter-not-kept", "removeMarkFilter"]
+    [bars.filterMarks({ channel: "y", op: "gte", value: 0 }), "mark-filter-not-kept", "removeMarkFilter"]
   ];
   for (const [program, reason, use] of cases) {
     assert.throws(() => program.switchMark({ to: "line" }), error => {
