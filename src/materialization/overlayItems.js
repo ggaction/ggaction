@@ -20,9 +20,7 @@ import { deriveAreaSeries, deriveCenteredAreaSeries, deriveDensityAreaSeries, la
 import { findUpstreamTransform } from "./dataProvenance.js";
 import { requireSemanticScale } from "../selectors/scales.js";
 import { uniqueFields, ownFields, channelMapFromRow } from "./selection/items/common.js";
-import { pointGraphicAnchor } from "../grammar/pointShapes.js";
-import { mapScaleConsumerValues } from "./scales/map.js";
-import { resolveDirectionValues } from "../grammar/direction.js";
+import { sourcePointAnchor } from "./pointAnchors.js";
 
 export function overlaySegments(group, binding) {
   const segments = [[]];
@@ -35,16 +33,6 @@ export function overlaySegments(group, binding) {
     segments.at(-1).push(point);
   }
   return segments.filter(points => points.length);
-}
-
-function sourcePointAnchor(program, source, item, graphics, appearance) {
-  const owner = program.graphicSpec.objects[source.id];
-  const graphic = graphics.get(item.graphicIds[0]);
-  const encoding = source.encoding.shape;
-  const shape = appearance?.shape ?? (encoding?.scale ? mapScaleConsumerValues([item.fields[encoding.field]], program.resolvedScales[encoding.scale], "shape")[0]
-    : program.markConfigs[source.id].shape ?? "circle");
-  const angle = appearance?.angle ?? resolveDirectionValues(item.members, source.encoding.angle)?.[0];
-  return pointGraphicAnchor({ ...graphic, type: graphic.type ?? owner.type }, shape, angle);
 }
 
 function mapPosition(program, source, channel, value) {

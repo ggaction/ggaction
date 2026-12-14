@@ -1,5 +1,6 @@
 import { isScreenAnnotation, validateScreenAnnotationLayer } from "../grammar/screenAnnotation.js";
 import { resolveSourceTextAnchors } from "./textSourceAnchors.js";
+import { pointItemAnchor } from "./pointAnchors.js";
 import { concreteTextItem } from "./textItem.js";
 import { hasPositionBinding } from "../core/encodingBindings.js";
 import { contentValue, resolveTextSourceBindings } from "./textContent.js";
@@ -107,6 +108,7 @@ function sourceAnchor(program, source, item) {
       : undefined;
     return { x: endpoint?.x, y: endpoint?.y };
   }
+  if (source.mark.type === "point") return pointItemAnchor(program, source, item);
   return { x: item.properties.x, y: item.properties.y };
 }
 
@@ -220,7 +222,7 @@ function intervalPlacementGeometry(program, source, item, axis) {
 }
 
 function pointPlacementGeometry(program, source, item) {
-  const center = { x: item.properties.x, y: item.properties.y };
+  const center = pointItemAnchor(program, source, item);
   const coordinateType = findCoordinate(program, source.coordinate)?.type;
   if (coordinateType !== "polar") return { kind: "point", center };
   const thetaScale = program.resolvedScales[source.encoding?.theta?.scale];
