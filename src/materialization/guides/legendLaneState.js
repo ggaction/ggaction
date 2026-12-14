@@ -221,6 +221,13 @@ export function edgeKinds(program, edge) {
     );
 }
 
+// A gradient plot's density legend is a right-side block outside the legend
+// configs; it is placed after every other right-side block.
+export function hasDensityLegend(program) {
+  return Object.entries(program.markConfigs ?? {}).some(([owner, config]) =>
+    config?.gradientPlot?.materialized === true && program.graphicSpec.objects[`${owner}DensityLegend`] !== undefined);
+}
+
 export function hasSideLegendLane(program) {
   return ["right", "left"].some(side => edgeKinds(program, side).length > 0);
 }
