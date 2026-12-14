@@ -220,6 +220,8 @@ This release makes a chart editable by appending one call: the call does not dep
 - A whole-plot `removeLegend()` stays in force through later encodings, `editPlot` and `switchMark` (polar included) until `createLegend`.
 - A legend that a new field encoding brings joins the plot's legends where the author placed them, and a legend that went away with its encoding comes back for the next field.
 - A facet, grid or repeat settles at the same size however it was reached: rebuilding the same chart, revising it with the same rows, removing and re-making the facet, an edit followed by its inverse, or a save/load before any of these no longer changes the figure's size. Every settle starts from the cells drawn at the plain share of the asked size, so the settled size depends only on what is asked and what is drawn.
+- `filterMarks` on a field the drawn marks do not each carry keeps the matching rows before they are summarized, for dot, lollipop, area, aggregate bar, pie, histogram, box, violin and ECDF plots, instead of drawing nothing or refusing with `selection-grain`.
+- A rows filter survives `editPlot`, `switchMark` (including to a pie) and `reviseData`; `removeMarkFilter` summarizes every row again, and removing the plot releases the filtered rows. A filtered histogram no longer throws when its data grows.
 
 ### Errors and inspection
 

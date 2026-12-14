@@ -109,6 +109,15 @@ type MarkSelector =
 - Target and selection: `selectMarks`와 같은 target inference, selector normalization, native item/stack grain을
   사용한다. Point field selection은 position/size가 아직 없어도 row grain에서 동작하며 channel/property와
   non-point mark는 materialized final items를 요구한다.
+- Field selector는 row에 대한 진술이다. 모든 final item이 그 field의 값 하나를 가지면 item을 그 값으로 고른다.
+  그렇지 않으면(여러 row를 요약하는 item: aggregate bar, arc sector, histogram bin) layer data의 row를 직접
+  고른다(`resolveMarkFilterSelection`, `src/materialization/selection/filter.js`). Mark가 자기 summary
+  dataset(dot/lollipop/area의 `summary`, box의 `boxSummary`/`boxOutlier`, violin의 `density`, `ecdf`)을 읽고
+  item이 그 field를 갖지 않으면 filter dataset은 summary가 읽는 observation row 위에 만들어지고, owner closure의
+  summary dataset들이 그 filtered row를 읽도록 revision된다(`markConfigs[target].markFilter.dataset`이 그
+  dataset이며 `layer.data`가 아니다). 이 recipe는 field selector만 받으며 그 밖은 `selection-grain`으로 거부한다.
+  `editPlot`/`switchMark` rebuild와 `reviseData`는 같은 recipe를 row에 다시 적용하고 `removeMarkFilter`는 summary를
+  원래 row로 되돌린다. Evidence: `test/unit/actions/data/filter-marks-rows.test.js`.
 - Effect: selected final items의 source member rows를 원래 source order로 보존하는 immutable
   `${target}FilteredData`를 만들고 `layer[target].data`를 explicit `editSemantic` child로 rebind한다. Stored
   owner와 `markFilter` transform은 canonical source와 ordered normalized selector recipe를 기록한다.
@@ -205,6 +214,9 @@ type MarkSelector =
   shared consumers, fixed positions, retained snapshots, codec, hit items and atomic errors are covered by
   `test/unit/resources/graph-recompute.test.js` and the installed inferred-graph consumer.
 
+- ✅ Covered: field filters on rows the marks summarize for dot, lollipop, aggregate bar, pie, box and histogram,
+  through `removeMarkFilter`, `reviseData`, `switchMark` and `editPlot`, against plots drawn from pre-filtered rows
+  (`test/unit/actions/data/filter-marks-rows.test.js`).
 - ✅ Covered: omitted `mode` on a repeated filter (a same-field filter replaces the earlier one in place, another field
   composes), explicit `replace`/`compose` and removal restoring every mark
   (`test/unit/actions/data/filter-marks-restated.test.js`).

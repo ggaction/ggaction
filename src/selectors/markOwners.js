@@ -151,6 +151,8 @@ export function markOwnedDatasets(program, id) {
     derived.push(current.id);
     remaining -= 1;
   }
+  // A filter beneath the mark's own summary, released after the summary.
+  if (config.markFilter?.selectors !== undefined) derived.push(config.markFilter.dataset);
   const leaves = [
     ...(config.alignedPositionData ?? []),
     ...(config.raincloudPlot?.ownedData ?? config.endpointPlot?.ownedData ?? []),
