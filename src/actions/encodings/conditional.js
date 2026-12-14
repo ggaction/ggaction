@@ -1,3 +1,4 @@
+import { stepRequired } from "../../core/diagnostics.js";
 import { encodedProperty, releaseEncoding } from "./encodedProperty.js";
 import { conditionalBranchRequest } from "./conditionalRequest.js";
 import { clearPlotPositionChannel } from "./position/apply.js";
@@ -167,7 +168,7 @@ function encodeConditional(program, original, channel, args) {
   const guides = Object.entries(program.guideConfigs.legend ?? {}).some(([kind, config]) =>
     config.target === target && legendBlockChannels(kind, config).includes(channel));
   if (guides && conditionalLegendLayer(requireLayer(next, target), [channel]).encoding?.[channel]?.scale === undefined) {
-    throw new Error("Remove the existing legend before replacing its encoding with constant conditional branches.");
+    throw stepRequired("Remove the existing legend before replacing its encoding with constant conditional branches: removeLegend.", { use: "removeLegend" });
   }
   next = applyLayerDataRematerialization(next, target);
   next = applyDetachedScaleRematerialization(next, [layer]);

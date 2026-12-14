@@ -61,7 +61,7 @@ export function prepareLegendGroup(program, args, target, { creation = false, co
           ...(args.offset === undefined ? {} : { offset: args.offset }) }
       : previous.placement;
     if (previous.placement.at !== undefined && (args.align !== undefined || args.offset !== undefined)) {
-      throw new Error("Free legend placement requires position before align or offset.");
+      throw annotateError(new Error("Free legend placement requires position before align or offset."), { code: "invalid-option", reason: "role-missing", optionPath: "position" });
     }
   } else {
     const anchors = configs.map(config => ({ position: config.position,
@@ -79,7 +79,7 @@ export function prepareLegendGroup(program, args, target, { creation = false, co
       : anchors.every(anchor => sameAnchor(anchor, anchors[0])) ? anchors[0]
         : { position: anchors[0].position, align: anchors[0].align, offset: nativeDefaultOffset };
   }
-  if (placement.at !== undefined && args.alongOffset !== undefined) throw new Error("Free legend placement requires position before alongOffset.");
+  if (placement.at !== undefined && args.alongOffset !== undefined) throw annotateError(new Error("Free legend placement requires position before alongOffset."), { code: "invalid-option", reason: "role-missing", optionPath: "position" });
   if (placement.position !== undefined) {
     const alongOffset = args.alongOffset ?? previous?.placement.alongOffset;
     if (alongOffset !== undefined) placement = { ...placement, alongOffset };

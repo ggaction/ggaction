@@ -1,3 +1,4 @@
+import { annotateError } from "../../core/diagnostics.js";
 import { retainedHistogramBoundaries, restoreHistogramBin, preserveHistogramBin, histogramBin } from "./filterGeometry.js";
 import { findNativeMarkFilterDataset, findMarkVisibilityDataset, isEmptyMarkFilteredView, observationDataset } from "../../selectors/datasets.js";
 import { findLayer } from "../../selectors/layers.js";
@@ -338,9 +339,9 @@ export const filterMarks = /* @__PURE__ */ closedAction(
     }
     assertIndependentOverlayGeometry(layer, "filterMarks");
     if (this.markConfigs[layer.id]?.itemFilterable === false) {
-      throw new Error(
-        `filterMarks does not support composite mark "${layer.id}"; filter its source dataset first.`
-      );
+      throw annotateError(new Error(
+        `filterMarks does not support composite mark "${layer.id}"; filter its source dataset first (filterData).`
+      ), { code: "incompatible-resource", reason: "step-required", target: layer.id });
     }
     const owner = activeMarkFilter(this, layer);
     const selector = Object.fromEntries(

@@ -1,3 +1,4 @@
+import { stepRequired } from "../../core/diagnostics.js";
 import { isNominalValue, readNominalField } from "./fields.js";
 import { CONTINUOUS_COLOR_MARK_TYPES } from "../../core/vocabulary.js";
 import { BAR_GRAINS, resolveBarChannels, resolveBarGrain } from "../bars/policy.js";
@@ -11,7 +12,7 @@ export function validateTickColorChannels(layer, requestedChannel) {
   if (color !== undefined && stroke !== undefined ||
       requestedChannel === "color" && stroke !== undefined ||
       requestedChannel === "stroke" && color !== undefined) {
-    throw new Error("Tick color and stroke cannot coexist; remove the existing encoding before switching channels.");
+    throw stepRequired("Tick color and stroke cannot coexist; remove the existing encoding before switching channels.", { use: "removeEncoding" });
   }
   if (layer.encoding?.color !== undefined && !["quantitative", "temporal"].includes(color.fieldType)) {
     throw new Error("Tick color requires a quantitative or temporal field.");

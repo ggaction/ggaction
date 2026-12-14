@@ -1,4 +1,4 @@
-import { annotateError } from "../../../../core/diagnostics.js";
+import { annotateError, stepRequired } from "../../../../core/diagnostics.js";
 import { duplicateGuide, guideBinding } from "../../singular.js";
 import { CATEGORICAL_LEGEND_KINDS, legendBlockChannels } from "../../../../grammar/legendBlocks.js";
 import { resolveColorSizeLayout } from "../../../../materialization/guides/legendSamples.js";
@@ -548,7 +548,7 @@ function resolveRawLegendCreationPlan(program, args = {}, layers = program.seman
       }
       if (existing !== undefined && count !== undefined &&
         readLegendSampling(existing).count !== count) {
-        throw new Error("Existing size legend count must be edited before recreating the categorical block.");
+        throw stepRequired("Existing size legend count must be edited before recreating the categorical block.");
       }
     }
     return { steps, combined, finish: combined ? "always" : "auto" };

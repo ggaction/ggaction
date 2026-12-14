@@ -1,3 +1,4 @@
+import { stepRequired } from "../../core/diagnostics.js";
 import { assertProgramSingleY } from "../../materialization/frameState.js";
 import { encoderSourceError, restateEncodedField } from "./shared.js";
 import { resolveSecondaryPositionPolicy } from "../../grammar/positionPolicies/secondary.js";
@@ -99,7 +100,7 @@ function encodeSecondaryPosition(program, channel, args, operation, types) {
     if (layer.mark.orientation !== undefined && primaryChannel !== (layer.mark.orientation === "vertical" ? "y" : "x")) {
       throw new Error("Numeric bar endpoints must use the measure channel.");
     }
-    if (layer.layout?.mode !== undefined && !["overlay", "group"].includes(layer.layout.mode)) throw new Error("Ranged bars support only overlay or group layout; clear series layout before assigning endpoints.");
+    if (layer.layout?.mode !== undefined && !["overlay", "group"].includes(layer.layout.mode)) throw stepRequired("Ranged bars support only overlay or group layout; clear series layout before assigning endpoints: layoutSeries({ mode: \"overlay\" }).", { reason: "series-layout", use: "layoutSeries" });
     for (const property of ["aggregate", "stack", "bin"]) {
       if (layer.encoding?.[primaryChannel]?.[property] !== undefined) {
         next = next.editSemantic({

@@ -1,6 +1,6 @@
 import { graphRecomputeOwners } from "../../selectors/graphFilters.js";
 import { canonicalJSON } from "../../core/contentDigest.js";
-import { annotateError } from "../../core/diagnostics.js";
+import { annotateError, stepRequired } from "../../core/diagnostics.js";
 import { validateUserId } from "../../core/identifiers.js";
 import { ownRecord } from "../../core/ownData.js";
 import { rejectUnknownProperties } from "../../core/validation.js";
@@ -29,7 +29,7 @@ export function normalizeInferenceRequest(program, input, editing) {
     const view = program.markConfigs[owner.id].graphPlot.view.recompute;
     if ((args.data !== undefined && args.data !== view.dataset) ||
         (Object.hasOwn(patch, "nodeKey") && canonicalJSON(patch.nodeKey) !== canonicalJSON(previous.options.definition.nodeKey))) {
-      throw new TypeError("Remove the graph recompute filter before changing its source or nodeKey.");
+      throw stepRequired("Remove the graph recompute filter before changing its source or nodeKey.");
     }
   }
   const data = args.data === undefined ? resolveInputReference(program, previous.inputs[0]) : resolveGraphSourceData(program, args.data);

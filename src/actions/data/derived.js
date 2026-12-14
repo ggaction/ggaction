@@ -1,5 +1,6 @@
 import { bindFilterTransform } from "./filterBinding.js";
-import { noChange } from "../../core/diagnostics.js";
+import { chartOwned, noChange } from "../../core/diagnostics.js";
+import { plotOwner } from "../../selectors/markOwners.js";
 import { datasetTaken } from "./taken.js";
 import { bindComputedTransform } from "./computedBinding.js";
 import { validateDatasetTransformInput } from "../../grammar/transformInput.js";
@@ -155,18 +156,17 @@ function assertIndependentMark(program, layer) {
   const config = program.markConfigs[layer.id] ?? {};
   const role = OWNED_MARK_ROLES.find(key => config[key] !== undefined);
   if (role !== undefined) {
-    throw new Error(
-      `Mark "${layer.id}" is owned by its ${role} lifecycle; use that ` +
-      "resource's edit action to change data roles."
-    );
+    // The plot that owns the mark reads its data: it is rebound through the plot.
+    const owner = plotOwner(program, layer.id) ?? layer.id;
+    throw chartOwned(`Mark "${layer.id}" is owned by its ${role} lifecycle, which reads its data.`, layer.id, owner,
+      typeof program.editPlot === "function" ? "editPlot" : undefined);
   }
   const source = findDataset(program, layer.data);
   const transform = source?.transform?.[0]?.type;
   if (["density", "ecdf", "horizon", "markFilter"].includes(transform)) {
-    throw new Error(
-      `Mark "${layer.id}" consumes owned ${transform} data; use its ` +
-      "data or filter lifecycle action to change the source."
-    );
+    const owner = plotOwner(program, layer.id) ?? layer.id;
+    throw chartOwned(`Mark "${layer.id}" consumes owned ${transform} data; its plot reads the source.`, layer.id, owner,
+      typeof program.editPlot === "function" ? "editPlot" : undefined);
   }
 }
 

@@ -1,3 +1,4 @@
+import { stepRequired } from "../../../core/diagnostics.js";
 import { axisGraphicIds } from "../../../materialization/guides/resources.js";
 import { isLabelRelativeTitleOffset } from "../../../grammar/axisTextPlacement.js";
 
@@ -34,7 +35,11 @@ export function assertRemovableAxisComponent(program, channel, component, operat
 export function removeAxisComponent(program, channel, component, axisId = channel) {
   if (component === "labels" && isLabelRelativeTitleOffset(program.guideConfigs.axis?.[axisId]?.title?.offset) &&
       program.context.pendingRelativeTitleAxis !== axisId) {
-    throw new Error("Remove the label-relative axis title together with its labels.");
+    // The title is placed from the labels: it is placed from the axis first.
+    const editor = ["x", "y"].includes(channel) ? `edit${channel.toUpperCase()}AxisTitle` : undefined;
+    throw stepRequired("Remove the label-relative axis title together with its labels, or place the title from the " +
+      `axis first${editor === undefined ? "" : `: ${editor}({ offset: 8 })`}.`,
+    { ...(editor === undefined || typeof program[editor] !== "function" ? {} : { use: editor }), optionPath: "labels" });
   }
   const id = axisComponentId(channel, component, axisId);
   let next = program;

@@ -1,3 +1,4 @@
+import { annotateError } from "../../../core/diagnostics.js";
 import { valuesFromTickConfig, assertGuideValuesInDomain } from "../../../materialization/guides/tickValues.js";
 import { withDeferredAxisLabelSync } from "../../../materialization/guides/axisLabelSync.js";
 import { assertAxisFrame, previewAxisFrame } from "./frame.js";
@@ -145,7 +146,9 @@ function validateConfig(channel, config) {
       throw new Error(`Unsupported axis label wrap "${config.wrap}".`);
     }
   } else if (config.wrap !== undefined || config.lineHeight !== undefined) {
-    throw new Error("Axis label wrap and lineHeight require maxWidth.");
+    throw annotateError(new Error("Axis label wrap and lineHeight require maxWidth: the width a label wraps to. " +
+      "Name it in the same call, such as maxWidth: 80."),
+    { code: "invalid-option", reason: "role-missing", optionPath: "maxWidth" });
   }
   if (config.lineHeight !== undefined && (
     !Number.isFinite(config.lineHeight) || config.lineHeight < config.fontSize

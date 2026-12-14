@@ -5,7 +5,7 @@ import {
 } from "../../materialization/dependencies.js";
 import { validateRegressionPlacement } from "../../grammar/regression/parameters.js";
 import { closedAction } from "../../core/action.js";
-import { annotateError, nothingStated } from "../../core/diagnostics.js";
+import { annotateError, nothingStated, stepRequired } from "../../core/diagnostics.js";
 import { isPlainObject } from "../../core/immutable.js";
 import { validateUserId } from "../../core/identifiers.js";
 import {
@@ -330,7 +330,7 @@ export const editRegression = /* @__PURE__ */ closedAction(
     const hasStatistics = this.semanticSpec.datasets.some(dataset =>
       dataset.source === current.dataId && dataset.transform?.[0]?.type === "regressionStatistics");
     if (hasStatistics && parameters.method !== "linear") {
-      throw new Error("Remove dependent regression statistics before changing the linear fit method.");
+      throw stepRequired("Remove dependent regression statistics before changing the linear fit method.");
     }
     const bandPatch = Object.hasOwn(args, "band")
       ? validateBandPatch(args.band)

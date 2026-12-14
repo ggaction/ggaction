@@ -2,7 +2,7 @@ import { validateLayerVisibility } from "../../materialization/markVisibility.js
 import {legendBlockChannels} from "../../grammar/legendBlocks.js";
 import { cartesianAxisOwners, axisTargetArgs } from "../../selectors/axes.js";
 import { closedAction } from "../../core/action.js";
-import { annotateError, nothingThere } from "../../core/diagnostics.js";
+import { annotateError, nothingThere, stepRequired } from "../../core/diagnostics.js";
 import { validateUserId } from "../../core/identifiers.js";
 
 import {
@@ -328,7 +328,7 @@ export const removeEncoding = /* @__PURE__ */ closedAction(
     if (constant !== undefined) return this[constant.method]({ target: constant.id, [constant.property]: "auto" });
     const layer = resolveTarget(this, args.target, args.channel);
     if (layer.derivedBindings?.overlay && ["x", "y", "x2", "y2", "xOffset", "yOffset", "group", "pathOrder"].includes(args.channel)) {
-      throw new Error("Overlay geometry follows its source; edit the source or detach the overlay first.");
+      throw stepRequired("Overlay geometry follows its source; edit the source or detach the overlay first.");
     }
     if (args.channel === "group" && layer.layout?.mode !== undefined && layer.layout.mode !== "overlay") {
       throw annotateError(new Error(
@@ -351,7 +351,7 @@ export const removeEncoding = /* @__PURE__ */ closedAction(
     }
     if (args.channel === "theta" && layer.mark.type === "arc" &&
       ["count", "sum"].includes(layer.encoding?.radius?.aggregate)) {
-      throw new Error("Remove measured radius before removing its category theta encoding.");
+      throw stepRequired("Remove measured radius before removing its category theta encoding: removeEncoding({ channel: \"radius\" }).", { use: "removeEncoding" });
     }
     validateLayerVisibility(this, candidate);
     assertEncodingReleasable(this, layer.id, channels);
@@ -360,7 +360,7 @@ export const removeEncoding = /* @__PURE__ */ closedAction(
       const order = this.semanticSpec.guides.legend?.[kind]?.order;
       if (config?.target === layer.id && channels.includes(order?.channel) &&
         config.channels.some(channel => !channels.includes(channel))) {
-        throw new Error('Reset linked legend order to "scale" before removing its position encoding.');
+        throw stepRequired('Reset linked legend order to "scale" before removing its position encoding.', { use: "editLegend" });
       }
     }
     if (["line", "area"].includes(layer.mark?.type)) {
