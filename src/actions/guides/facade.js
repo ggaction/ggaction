@@ -131,7 +131,8 @@ const PLACEMENT = Object.freeze(["position", "at", "align", "offset", "alongOffs
 const placementOf = options => Object.fromEntries(PLACEMENT
   .filter(key => options[key] !== undefined).map(key => [key, options[key]]));
 /** Legend options that say only where a legend stands. */
-export const placesOnly = legend => isPlainObject(legend) && Object.keys(legend).every(key => PLACEMENT.includes(key));
+export const placesOnly = legend => isPlainObject(legend) && Object.keys(legend).length > 0 &&
+  Object.keys(legend).every(key => PLACEMENT.includes(key));
 
 export function followEncodingLegend(program, target, channel, legend = {}, creator) {
   const said = OWN_LEGEND_ACTIONS.has(creator) || !isPlainObject(legend) ? {} : legend;

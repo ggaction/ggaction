@@ -383,7 +383,7 @@ function showCarriedGuides(program, before, { layer, ownerId, scales, stated }) 
   return next;
 }
 
-function removeRevivedGuides(program, before, baseline, targets, scales) {
+function removeRevivedGuides(program, before, baseline, targets, scales, revised = []) {
   let next = program;
   const made = once(() => { try { return baseline(); } catch { return undefined; } });
   // A grid belongs to the scale whose ticks it extends: turned, the same grid
@@ -405,7 +405,9 @@ function removeRevivedGuides(program, before, baseline, targets, scales) {
   const encodes = (kind, config) => legendBlockChannels(kind, config).some(channel =>
     targets.some(target => findLayer(before, target)?.encoding?.[channel]?.scale !== undefined));
   for (const [kind, config] of Object.entries(next.guideConfigs.legend ?? {})) {
-    if (config === undefined || !targets.includes(config.target)) continue;
+    // A legend of a channel the request names is the request's.
+    if (config === undefined || !targets.includes(config.target) ||
+      legendBlockChannels(kind, config).some(channel => revised.includes(channel))) continue;
     if (explained(before, config) || !encodes(kind, config) || !explained(made(), config)) continue;
     try { next = next.removeLegend({ target: config.target, channels: legendBlockChannels(kind, config) }); } catch { /* another kind of legend shares the block */ }
   }
@@ -622,7 +624,7 @@ function rebuildPlot(program, owner, current, operation,
   });
   // A legend whose series was put down with the request (`color: false`) was
   // not taken away by the author: the chart as shown says what was removed.
-  next = removeRevivedGuides(next, authored, baseline, ownedClosure(program, owner.id), scaleMap);
+  next = removeRevivedGuides(next, authored, baseline, ownedClosure(program, owner.id), scaleMap, revised);
   next = carryOwnTransforms(next, transforms, ownerId, baseline, operation);
   next = restoreOverlays(next, followed.overlays, { owner: ownerId, operation });
   const record = plotRecord(next, ownerId);
