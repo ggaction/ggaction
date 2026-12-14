@@ -244,9 +244,13 @@ const HISTOGRAM_NON_CARTESIAN_GUIDE_PROFILES = freeze([
     gridBoolean: "radial",
     legendProfile: 3
   },
+  // Drawn with horizontal bars: the values are binned along y, on a
+  // logarithmic scale, and counted along x.
   {
     id: "parallel-context-axes",
     guideMode: "parallel",
+    bars: "horizontal",
+    valueType: "log",
     legend: false,
     grid: false
   }
@@ -375,12 +379,32 @@ const HISTOGRAM_FEATURE_PROFILES = freeze([
   {
     id: "histogram-fixed-boundaries",
     featureIndex: 4,
+    bars: "vertical",
     guideMode: "none",
     orientation: "horizontal",
     tickMode: "count",
     format: ".1f"
   }
 ]);
+
+// A summarized heatmap draws one statistic of the measure per category and
+// subgroup cell, computed by the plot from the observed rows. Appended after
+// every established profile so earlier ordinals, and the choices derived from
+// them, stay as they were.
+const HEATMAP_SUMMARY_PROFILES = freeze([
+  { id: "heatmap-mean-cells", aggregate: "mean" },
+  { id: "heatmap-median-cells", aggregate: "median" }
+].map((profile, summaryIndex) => ({
+  ...profile,
+  pregridded: true,
+  guideMode: "cartesian",
+  axisType: "cartesian",
+  orientation: "vertical",
+  tickMode: summaryIndex % 2 === 0 ? "values" : "count",
+  format: summaryIndex % 2 === 0 ? ".1f" : ".2f",
+  legendKind: "continuous",
+  legendProfile: summaryIndex
+})));
 
 function profilesForAction(action) {
   const featureProfiles = {
@@ -396,7 +420,8 @@ function profilesForAction(action) {
       id: `${slug(action)}-range-palette-${name}`, guideMode: "none", orientation: "vertical",
       tickMode: "values", format: ".1f", rangePalette: { palette: name } }))) : [];
   return freeze([...GUIDE_PROFILES, ...featureProfiles.map((profile, index) => index < 4 || profile.pregridded || ["createViolinPlot", "createHeatmap"].includes(action)
-    ? { ...profile, guideMode: "cartesian", axisType: "cartesian", legend: false } : profile), ...rangeProfiles]);
+    ? { ...profile, guideMode: "cartesian", axisType: "cartesian", legend: false } : profile), ...rangeProfiles,
+    ...(action === "createHeatmap" ? HEATMAP_SUMMARY_PROFILES : [])]);
 }
 
 const viewCache = new Map();
@@ -1222,6 +1247,8 @@ function buildBox(factors) {
       strokeWidth: feature === 3 ? 2.4 : 1.8
     },
     outlier: {
+      // The soft outliers state their own fill instead of their box's colour.
+      ...(feature === 4 ? { fill: "#be123c" } : {}),
       shape: ordinal % 2 === 0 ? "star" : "triangle-left",
       radius: feature === 4 ? 5 : 3.2,
       opacity: feature === 4 ? 0.45 : 0.72
@@ -1231,6 +1258,7 @@ function buildBox(factors) {
   program = program.editBoxPlot({
     target: "facadeBoxes",
     outlier: {
+      ...(feature === 4 ? { fill: "#0f766e" } : {}),
       shape: ordinal % 2 === 0 ? "triangle-left" : "star",
       radius: feature === 4 ? 5 : 3.2,
       opacity: feature === 4 ? 0.45 : 0.72
@@ -1364,6 +1392,21 @@ function buildViolin(factors) {
 }
 
 function heatmapColor(profile, ordinal) {
+  if (profile.aggregate !== undefined) {
+    return {
+      field: "positiveValue",
+      fieldType: "quantitative",
+      aggregate: profile.aggregate,
+      palette: palette(ordinal),
+      scale: {
+        id: `createheatmap-color-${ordinal}`,
+        type: "sequential",
+        domain: "auto",
+        clamp: ordinal % 2 === 0,
+        reverse: ordinal % 3 === 0
+      }
+    };
+  }
   if (!profile.temporalColor) {
     return {
       ...categoricalColor("createHeatmap", "category", ordinal),
@@ -1608,25 +1651,36 @@ function buildHistogram(factors) {
   const profile = factors.variant;
   const feature = profile.featureIndex;
   const fillOnly = profile.fillOnly === true;
-  const xTypeIndex = ordinal % QUANTITATIVE_SCALE_TYPES.length;
-  const yTypeIndex = ordinal % HISTOGRAM_COUNT_SCALE_TYPES.length;
+  const valueTypeIndex = ordinal % QUANTITATIVE_SCALE_TYPES.length;
+  const countTypeIndex = ordinal % HISTOGRAM_COUNT_SCALE_TYPES.length;
+  const valueType = profile.valueType ?? QUANTITATIVE_SCALE_TYPES[valueTypeIndex];
+  // Horizontal bars put the binned values on y and their counts on x.
+  const horizontal = profile.bars === "horizontal";
   const values = endpointValues(view.rows.map(row => row.positiveValue));
+  const valueResource = {
+    scale: "mainValue",
+    values: [(values[0] + values.at(-1)) / 2],
+    numeric: true,
+    forceValues: valueType === "log",
+    title: context.measureText
+  };
+  const countResource = {
+    scale: "mainCount",
+    values: [0],
+    numeric: true,
+    title: "Observation count"
+  };
   const histogramResources = freeze({
     ...guideResources(view, context, "horizontal"),
-    x: {
-      scale: "mainValue",
-      values: [(values[0] + values.at(-1)) / 2],
-      numeric: true,
-      forceValues: QUANTITATIVE_SCALE_TYPES[xTypeIndex] === "log",
-      title: context.measureText
-    },
-    y: {
-      scale: "mainCount",
-      values: [0],
-      numeric: true,
-      title: "Observation count"
-    }
+    x: horizontal ? countResource : valueResource,
+    y: horizontal ? valueResource : countResource
   });
+  const valueScale = quantitativeScale("mainValue", valueType, valueTypeIndex);
+  const countScale = quantitativeScale(
+    "mainCount",
+    HISTOGRAM_COUNT_SCALE_TYPES[countTypeIndex],
+    countTypeIndex
+  );
   const span = values.at(-1) - values[0];
   const boundaries = Array.from(
     { length: 9 },
@@ -1646,18 +1700,11 @@ function buildHistogram(factors) {
     data: "analysisRows",
     coordinate: "main",
     field: "positiveValue",
+    ...(profile.bars === undefined ? {} : { orientation: profile.bars }),
     ...binning,
     stack: feature === 5 ? "normalize" : feature === 6 ? null : "zero",
-    xScale: quantitativeScale(
-      "mainValue",
-      QUANTITATIVE_SCALE_TYPES[xTypeIndex],
-      xTypeIndex
-    ),
-    yScale: quantitativeScale(
-      "mainCount",
-      HISTOGRAM_COUNT_SCALE_TYPES[yTypeIndex],
-      yTypeIndex
-    ),
+    xScale: horizontal ? countScale : valueScale,
+    yScale: horizontal ? valueScale : countScale,
     ...(fillOnly ? {} : {
       color: categoricalColor(
         "createHistogram",

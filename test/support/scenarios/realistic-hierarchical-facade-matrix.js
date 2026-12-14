@@ -1820,6 +1820,136 @@ function appendArea(program, index, paintIndex) {
   return next;
 }
 
+// One statistic of the authentic measure per bucket, summarized by the plot
+// itself. Two plain statistics, a quantile, both ordered picks and both
+// confidence bounds state every way a statistic is written.
+const SUMMARY_STATISTICS = Object.freeze([
+  "mean",
+  "median",
+  { op: "quantile", probability: 0.9 },
+  { op: "first", orderBy: "rowOrdinal", order: "ascending" },
+  { op: "last", orderBy: "timeTimestamp", order: "descending" },
+  { op: "ciLower", method: "normal", level: 0.9 },
+  { op: "ciUpper", method: "student-t", level: 0.95 }
+]);
+
+// Every bucket holds several observations, so each statistic is defined at
+// each position. The value runs along y for the first seven and along x after.
+function appendAreaSummary(program, ordinal) {
+  const suffix = `matrix-area-summary-${ordinal}`;
+  const index = ordinal + 2;
+  const valueChannel = ordinal < SUMMARY_STATISTICS.length ? "y" : "x";
+  const positionChannel = valueChannel === "y" ? "x" : "y";
+  const scales = { x: `${suffix}-x`, y: `${suffix}-y` };
+  const band = ordinal % 2 === 0;
+  const options = {
+    id: suffix,
+    data: "analysisRows",
+    coordinate: `${suffix}-coordinate`,
+    valueChannel,
+    [positionChannel]: {
+      field: "bucket", fieldType: band ? "nominal" : "ordinal",
+      scale: categoryScale(scales[positionChannel], ordinal, band ? "band" : "point")
+    },
+    [valueChannel]: {
+      field: "positiveY",
+      aggregate: SUMMARY_STATISTICS[ordinal % SUMMARY_STATISTICS.length],
+      scale: numericScale(scales[valueChannel], 15)
+    },
+    baseline: 0,
+    layout: "overlay",
+    missing: "error",
+    area: { fill: "#bfdbfe", opacity: 0.6, stroke: "#2563eb", strokeWidth: 1, curve: "linear" }
+  };
+  options.guides = cartesianGuides({
+    id: suffix, coordinate: `${suffix}-coordinate`, xScale: scales.x, yScale: scales.y, index,
+    hasColor: false,
+    xBand: positionChannel === "x" && band,
+    yBand: positionChannel === "y" && band,
+    xDiscrete: positionChannel === "x",
+    yDiscrete: positionChannel === "y"
+  });
+  return removeWitness(program.createAreaPlot(currentFacadeOptionWitnesses(options,{action:"createAreaPlot",index,program})), suffix);
+}
+
+function appendRadarSummary(program, ordinal) {
+  const suffix = `matrix-radar-summary-${ordinal}`;
+  const index = ordinal + 2;
+  const options = {
+    id: suffix,
+    data: "analysisRows",
+    coordinate: `${suffix}-coordinate`,
+    order: [1, 2, 3],
+    category: {
+      field: "bucket", fieldType: index % 2 === 0 ? "nominal" : "ordinal",
+      scale: categoryScale(`${suffix}-theta`, index)
+    },
+    value: {
+      field: "positiveY",
+      aggregate: SUMMARY_STATISTICS[ordinal],
+      scale: numericScale(`${suffix}-radius`, 15)
+    },
+    line: { strokeWidth: 1.5, curve: "linear", stroke: "#475569", opacity: 0.58, closed: true }
+  };
+  options.guides = polarGuides({
+    id: suffix, coordinate: `${suffix}-coordinate`,
+    thetaScale: `${suffix}-theta`, radiusScale: `${suffix}-radius`, index,
+    hasColor: false, discreteTheta: true, legendKind: "path",
+    // The radius starts at zero whatever the statistic.
+    radiusValues: [0]
+  });
+  return removeWitness(program.createRadarPlot(currentFacadeOptionWitnesses(options,{action:"createRadarPlot",index,program})), suffix);
+}
+
+// The same statistic per bucket and group cell, as a heatmap's colour. A cell
+// of one observation has no confidence bound and stays undrawn.
+function appendHeatmapSummary(program, ordinal) {
+  const suffix = `matrix-heatmap-summary-${ordinal}`;
+  return removeWitness(program.createHeatmap({
+    id: suffix,
+    data: "analysisRows",
+    coordinate: `${suffix}-coordinate`,
+    x: {
+      field: "bucket", fieldType: "ordinal",
+      scale: categoryScale(`${suffix}-x`, ordinal, "band")
+    },
+    y: {
+      field: "group", fieldType: "nominal",
+      scale: categoryScale(`${suffix}-y`, ordinal + 1, "band")
+    },
+    color: {
+      field: "positiveY", fieldType: "quantitative",
+      aggregate: SUMMARY_STATISTICS[ordinal],
+      scale: { id: `${suffix}-color`, type: "sequential", domain: "auto" }
+    },
+    rect: { stroke: "#ffffff", strokeWidth: 0.6 },
+    guides: false
+  }), suffix);
+}
+
+function appendSummaryStatisticCoverage(program) {
+  let next = program;
+  for (let ordinal = 0; ordinal < SUMMARY_STATISTICS.length * 2; ordinal += 1) {
+    try { next = appendAreaSummary(next, ordinal); } catch (error) {
+      error.message = `Summarized area ${ordinal}: ${error.message}`;
+      throw error;
+    }
+  }
+  for (let ordinal = 0; ordinal < SUMMARY_STATISTICS.length; ordinal += 1) {
+    try { next = appendRadarSummary(next, ordinal); } catch (error) {
+      error.message = `Summarized radar ${ordinal}: ${error.message}`;
+      throw error;
+    }
+  }
+  for (let ordinal = 0; ordinal < SUMMARY_STATISTICS.length; ordinal += 1) {
+    try { next = appendHeatmapSummary(next, ordinal); } catch (error) {
+      error.message = `Summarized heatmap ${ordinal}: ${error.message}`;
+      throw error;
+    }
+  }
+  return next;
+}
+
 function appendDensity(program, index, paintIndex) {
   const suffix = `matrix-density-${index}${paintIndex === undefined ? "" : `-paint-${paintIndex}`}`;
   const grouped = index !== 0;
@@ -1929,8 +2059,8 @@ function appendHorizon(program, index, horizonGroup = "group") {
   return removeWitness(program.createHorizonPlot(currentFacadeOptionWitnesses(options,{action:"createHorizonPlot",index,program:program})), suffix);
 }
 
-function radialOptions(program, action, index, paintIndex) {
-  const suffix = `matrix-${action.replace("create", "").replace("Plot", "").toLowerCase()}-${index}${paintIndex === undefined ? "" : `-paint-${paintIndex}`}`;
+function radialOptions(program, action, index, paintIndex, roleWords = false) {
+  const suffix = `matrix-${action.replace("create", "").replace("Plot", "").toLowerCase()}-${index}${paintIndex === undefined ? "" : `-paint-${paintIndex}`}${roleWords ? "-roles" : ""}`;
   const weighted = index % 2 === 0;
   const hasColor = index % 11 !== 0;
   const measured = action !== "createPiePlot";
@@ -1991,11 +2121,23 @@ function radialOptions(program, action, index, paintIndex) {
         radiusValues: [radialAggregateValue(program, weighted)]
       })
     : pieGuides(suffix, index, hasColor);
+  if (roleWords) {
+    // The same chart in the shared role words: the category is the angle, the
+    // measure is the radius and the statistic is the summary.
+    const statistic = options.aggregate ?? options.value.aggregate;
+    const field = typeof options.value === "string" ? options.value : options.value?.field;
+    options.theta = options.category;
+    if (field !== undefined) {
+      options.radius = index % 4 === 0 ? { field, aggregate: statistic } : field;
+    }
+    if (options.radius?.aggregate === undefined) options.summary = statistic;
+    for (const own of ["category", "value", "aggregate"]) delete options[own];
+  }
   return { suffix, options };
 }
 
-function appendRadial(program, action, index, paintIndex) {
-  const { suffix, options } = radialOptions(program, action, index, paintIndex);
+function appendRadial(program, action, index, paintIndex, roleWords) {
+  const { suffix, options } = radialOptions(program, action, index, paintIndex, roleWords);
   return removeWitness(program[action](currentFacadeOptionWitnesses(options,{action,index,program})), suffix);
 }
 
@@ -2026,6 +2168,11 @@ export function appendHierarchicalFacadeCoverage(program, { horizonGroup = "grou
   }
   for(const index of [36,37,38,39,41,43])next=appendRug(next,index);
   next = appendPaletteRangeProfiles(next, [34, 35]);
+  next = appendSummaryStatisticCoverage(next);
+  // A radial bar plot is declared through the rose plot's options, so its role
+  // words are witnessed where its own words are: a summed radius, a counted
+  // summary and a summed summary beside a plain radius.
+  for (const index of [4, 5, 6]) next = appendRadial(next, "createRadialBarPlot", index, undefined, true);
   for (const action of ["createPolarScatterPlot", "createStripPlot", "createBeeswarmPlot", "createRaincloudPlot"]) {
     next = appendFacadeLegendCombinations(next, {action,xField:"positiveX",yField:"positiveY",categoryField:"group",numberField:"rowOrdinal",
       modes: action === "createPolarScatterPlot" || action === "createRaincloudPlot" ? ["size-shape"] : ["size-shape","color-size","color-size-shape"]});

@@ -85,7 +85,7 @@ const LEGACY_SCALE_INVENTORY_COUNTS = Object.freeze({
   createGradientPlot: Object.freeze({ paths: 30, literals: 32, diversity: 0 }),
   createViolinPlot: Object.freeze({ paths: 43, literals: 35, diversity: 4 }),
   createHeatmap: Object.freeze({ paths: 52, literals: 58, diversity: 4 }),
-  createHistogram: Object.freeze({ paths: 36, literals: 32, diversity: 4 })
+  createHistogram: Object.freeze({ paths: 37, literals: 33, diversity: 4 })
 });
 const TAIL_LITERAL_REQUIREMENT_IDS = Object.freeze([
   "option-value:createGradientPlot.y.fieldType=string:nominal",
@@ -420,15 +420,15 @@ function legacyScaleInventory(inventory) {
   });
 }
 
-contractTest("defines five bounded statistical facade schedules totaling 540 real charts", () => {
+contractTest("defines five bounded statistical facade schedules totaling 550 real charts", () => {
   assert.deepEqual(REALISTIC_STATISTICAL_FACADE_COVERAGE_COUNTS, {
     recipes: 5,
     minimumVariantsPerRecipe: 14,
-    maximumVariantsPerRecipe: 33,
-    minimumSelections: 540,
-    maximumRecipeSelections: 165,
-    maximumFamilySelections: 540,
-    intermediateSelections: 340,
+    maximumVariantsPerRecipe: 35,
+    minimumSelections: 550,
+    maximumRecipeSelections: 175,
+    maximumFamilySelections: 550,
+    intermediateSelections: 350,
     advancedSelections: 200,
     targetRequirements: 847
   });
@@ -445,7 +445,7 @@ contractTest("defines five bounded statistical facade schedules totaling 540 rea
       datasetDefinition(dataset).corpus === "tidytuesday"
     ));
     assert.equal(recipe.minimumSelections, recipe.coverageSchedule.minimumSelections, recipe.id);
-    assert.ok(recipe.minimumSelections <= 540, recipe.id);
+    assert.ok(recipe.minimumSelections <= 550, recipe.id);
     assert.equal(recipe.coverageSchedule.minimumDatasetsPerRequirement, 3, recipe.id);
     assert.ok(recipe.coverageSchedule.variantRequirements.every(requirement =>
       requirement.minimumOccurrences === 5 && requirement.minimumDatasets === 3
@@ -456,7 +456,7 @@ contractTest("defines five bounded statistical facade schedules totaling 540 rea
     REALISTIC_STATISTICAL_FACADE_COVERAGE_RECIPES
       .filter(recipe => recipe.complexity === "intermediate")
       .reduce((sum, recipe) => sum + recipe.minimumSelections, 0),
-    340
+    350
   );
   assert.equal(
     REALISTIC_STATISTICAL_FACADE_COVERAGE_RECIPES
@@ -526,9 +526,9 @@ contractTest("locks the corrected audit target counts and exact requirement-set 
   );
 });
 
-contractTest("540 actual direct-root witnesses close every corrected action target and diversity", async () => {
+contractTest("550 actual direct-root witnesses close every corrected action target and diversity", async () => {
   const projection = await buildProjection();
-  assert.equal(projection.results.length, 540);
+  assert.equal(projection.results.length, 550);
   const details = new Map(projection.report.requirements.map(detail => [detail.id, detail]));
   const inventory = await inventoryPromise;
   const actionSet = new Set(REALISTIC_STATISTICAL_FACADE_COVERAGE_EXPECTED_ACTIONS);
@@ -590,7 +590,7 @@ contractTest("540 actual direct-root witnesses close every corrected action targ
   );
 });
 
-contractTest("the exact 540-chart tail counterfactual fails before and passes after real root evidence", async () => {
+contractTest("the exact 550-chart tail counterfactual fails before and passes after real root evidence", async () => {
   const projection = await buildProjection();
   const inventory = await inventoryPromise;
   const counterfactualResults = projection.results.map(withoutStatisticalFacadeTailEvidence);
@@ -674,7 +674,7 @@ contractTest("the exact 540-chart tail counterfactual fails before and passes af
   );
 });
 
-contractTest("the 540-chart projection losslessly subsumes the retired facade scale surface", async () => {
+contractTest("the 550-chart projection losslessly subsumes the retired facade scale surface", async () => {
   const projection = await buildProjection();
   const inventory = await inventoryPromise;
   const target = legacyScaleInventory(inventory);
@@ -700,7 +700,7 @@ contractTest("the 540-chart projection losslessly subsumes the retired facade sc
   assert.deepEqual(byAction, LEGACY_SCALE_INVENTORY_COUNTS);
   assert.equal(
     hashIds([...target.options, ...target.literals].map(item => item.id)),
-    "de0f1cff71b05d608f5bfbd420df948f82af6bdc9e4d784fe5aeca21442abcf5"
+    "2a231015cc2057fd8134b7103ff53d522e14ad480d470b39b6a6a32d1acd5fa8"
   );
   assert.deepEqual(
     {
@@ -708,7 +708,7 @@ contractTest("the 540-chart projection losslessly subsumes the retired facade sc
       literals: target.literals.length,
       diversity: target.diversity.length
     },
-    { paths: 191, literals: 189, diversity: 12 }
+    { paths: 192, literals: 190, diversity: 12 }
   );
   assert.deepEqual(
     [...target.options, ...target.literals].filter(requirement =>
