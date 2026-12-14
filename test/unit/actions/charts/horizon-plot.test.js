@@ -55,7 +55,8 @@ const invalid = [
   { x: { field: "time", target: "foreign" }, y: "value" },
   { x: "time", y: { field: "value", scale: { domain: [0, 2] } } },
   { x: "time", y: { field: "value", scale: { type: "log" } } },
-  { x: "time", y: "value", color: false }, { x: "time", y: "value", source: "source" },
+  // `color: false` is not here: it asks for no series (series-false.test.js).
+  { x: "time", y: "value", source: "source" },
   { x: "time", y: "value", groupBy: [] }, { x: "time", y: "value", bands: 0 },
   { x: "time", y: "value", bands: null }, { x: "time", y: "value", baseline: Infinity },
   { x: "time", y: "value", extent: -1 }, { x: "time", y: "value", resolve: "invalid" },

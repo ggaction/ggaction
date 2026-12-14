@@ -899,7 +899,7 @@ export const switchMark = /* @__PURE__ */ action(
     const definition = PLOT_KINDS[kind];
     // The series is a role like the others: `color: false` hands the plot over
     // without it, whichever option the new kind would have spelled it with.
-    const down = seriesFalseWords(definition.action);
+    const down = seriesFalseWords(definition.action, { handover: true });
     const plain = down.some(key => stated[key] === false);
     const said = Object.fromEntries(Object.entries(stated).filter(([key, value]) =>
       !(down.includes(key) && value === false)));

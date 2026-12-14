@@ -464,12 +464,13 @@ export function readRoleWords(program, operation, given, { current, skip = [] } 
  * every series word, the kind's own and the shared ones, except a word whose
  * `false` the action reads itself (`ownFalse`).
  */
-export function seriesFalseWords(operation) {
+export function seriesFalseWords(operation, { handover = false } = {}) {
   const entry = TABLE[operation];
   if (entry === undefined) return [...SERIES_WORDS];
-  // A word the kind takes as something other than a series keeps its `false`.
+  // A word the kind takes as something other than a series keeps its `false`;
+  // a plot handed over to the kind is handed over without its series either way.
   const ownMeaning = word => (entry.ownFalse ?? []).includes(word) ||
-    entry.own.includes(word) && !entry.series.includes(word);
+    !handover && entry.own.includes(word) && !entry.series.includes(word);
   return SERIES_WORDS.filter(word => !ownMeaning(word));
 }
 

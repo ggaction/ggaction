@@ -50,7 +50,7 @@ export const createPointMark = /* @__PURE__ */ action(
       operation: "createPointMark"
     });
     const inherited = resolveLayeredMarkInheritance(this, args, "point");
-    const { data } = resolveMarkData(this, {
+    const { data, dataset } = resolveMarkData(this, {
       ...args,
       ...(args.data === undefined &&
         this.context.currentData === undefined &&
@@ -82,12 +82,10 @@ export const createPointMark = /* @__PURE__ */ action(
     next = applyMarkBlend(next, id, args);
     next = applyLayeredMarkInheritance(next, id, inherited)
       ._withMarkConfig(id, { shape, ...(args.maxItems === undefined ? {} : { maxItems }) })
-      // Like every mark, points are drawn once they have both positions:
-      // until then the mark has no items (rematerializePointMark adds them).
       .createGraphics({
         id,
         type: graphicType,
-        length: 0,
+        length: dataset.values.length,
         ...resolveMarkGraphicPlacement(next, { data, markType: "point" })
       });
     const created = materializeInheritedMark(next, id);
