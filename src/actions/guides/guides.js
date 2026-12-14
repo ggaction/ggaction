@@ -178,7 +178,11 @@ function griddedLayers(program, layers) {
     const plot = owningPlotRecord(program, layer.id);
     if (plot === undefined || drawsGridUnasked(plot.record.action)) return true;
     const asked = plot.record.options?.guides;
-    return isPlainObject(asked) && asked.grid !== undefined && asked.grid !== false;
+    // A direction recorded as taken away (`false`) asks for nothing.
+    if (Object.keys(plot.record.askedGrid ?? {}).length > 0) return true;
+    return isPlainObject(asked) && (isPlainObject(asked.grid)
+      ? Object.values(asked.grid).some(value => value !== undefined && value !== false)
+      : asked.grid !== undefined && asked.grid !== false);
   });
 }
 

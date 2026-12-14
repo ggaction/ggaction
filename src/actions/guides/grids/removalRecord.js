@@ -27,15 +27,28 @@ export function keepGridDecision(result, { source, operation, args }) {
     const polar = PLOT_KINDS[kind]?.polar === true;
     if (polar && removed.length < DIRECTIONS.length) continue;
     const grid = old?.grid === false ? Object.fromEntries(DIRECTIONS.map(direction => [direction, false])) : { ...old?.grid };
-    for (const direction of removed) grid[direction] = false;
-    for (const direction of shown) if (grid[direction] === false) delete grid[direction];
+    // What the create request asked for in a removed direction is kept aside:
+    // an inferred createGuides restores it, and it returns with the grid.
+    const asked = { ...record.askedGrid };
+    for (const direction of removed) {
+      if (grid[direction] !== undefined && grid[direction] !== false) asked[direction] = grid[direction];
+      grid[direction] = false;
+    }
+    for (const direction of shown) {
+      if (grid[direction] !== false) continue;
+      if (asked[direction] === undefined) delete grid[direction];
+      else grid[direction] = asked[direction];
+      delete asked[direction];
+    }
     const { grid: _grid, ...rest } = old ?? {};
     void _grid;
     const guides = polar ? { ...rest, grid: false } : Object.keys(grid).length === 0 ? rest : { ...rest, grid };
-    if (JSON.stringify(guides) === JSON.stringify(old ?? {})) continue;
+    if (JSON.stringify(guides) === JSON.stringify(old ?? {}) && JSON.stringify(asked) === JSON.stringify(record.askedGrid ?? {})) continue;
     const { guides: _old, ...options } = record.options;
-    void _old;
-    next = withPlotRecord(next, owner, { ...record, options: Object.keys(guides).length === 0 ? options : { ...options, guides } });
+    const { askedGrid: _asked, ...kept } = record;
+    void _old; void _asked;
+    next = withPlotRecord(next, owner, { ...kept, ...(Object.keys(asked).length === 0 ? {} : { askedGrid: asked }),
+      options: Object.keys(guides).length === 0 ? options : { ...options, guides } });
   }
   return next;
 }
