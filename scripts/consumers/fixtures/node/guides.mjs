@@ -875,7 +875,7 @@ assert.deepEqual(orderedPie.resolvedScales.theta.domain, ["C", "A", "B"]);
 assert.deepEqual(orderedPie.resolvedScales.color.domain, ["A", "B", "C"]);
 assert.deepEqual(orderedPie.graphicSpec.objects.colorLegendLabels.items.map(item => item.properties.text), ["C", "A", "B"]);
 assert.deepEqual(orderedPie.editLegend({ order: "scale" }).guideConfigs.legend.color.domain, ["A", "B", "C"]);
-assert.throws(() => orderedPie.removeEncoding({ channel: "theta" }), /Reset linked legend/);
+assert.throws(() => orderedPie.removeEncoding({ channel: "theta" }), /cannot remove the theta position of mark "piePlot": the mark needs it to be drawn/);
   } },
   { id: "guides/create-canvas-14", async run() {
 for (const [operation, mapping] of [["createRosePlot", "area"], ["createRadialBarPlot", "radius-length"]]) {

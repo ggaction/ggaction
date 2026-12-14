@@ -16,7 +16,11 @@ export const cases = [{ id: "guides/prospective-numeric-axis-title-replay", asyn
     const before = serializeProgram(p), margin = { left: 47, top: 40, right: 7, bottom: 37 };
     const q = factory === chart ? p.editCanvas({ margin }) : build(margin);
     if (factory === chart) fullGeometry = q.graphicSpec;
-    else { assert.equal(p.editCanvas, undefined); assertEquivalentMeaning(q.graphicSpec, fullGeometry); }
+    else {
+      assert.equal(typeof p.editCanvas, "function");
+      assertEquivalentMeaning(q.graphicSpec, fullGeometry);
+      assertEquivalentMeaning(p.editCanvas({ margin }).graphicSpec, fullGeometry);
+    }
     assert.equal(q.graphicSpec.objects.yAxisTitle.properties.x, 11.2587890625);
     assert.equal(q.guideConfigs.axis.y.title.offset, title.offset);
     assert.equal(Object.hasOwn(q.context, "pendingMaterializationPlan"), false);
