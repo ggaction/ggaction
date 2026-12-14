@@ -4026,7 +4026,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | --- | --- | --- |
 | `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 | `fill` | Optional / branch-dependent | `FillPaint \| undefined` |
-| `to` | Required | `"bar" \| "point"` |
+| `to` | Required | `"area" \| "bar" \| "bars" \| "beeswarm" \| "box" \| "density" \| "dot" \| "ecdf" \| "gradient" \| "heatmap" \| "histogram" \| "line" \| "lines" \| "lollipop" \| "pie" \| "point" \| "points" \| "radialBar" \| ... 5 more ... \| "violin"` |
 | `radius` | Optional / branch-dependent | `number \| undefined` |
 
 </details>

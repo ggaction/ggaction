@@ -219,7 +219,13 @@ function resolveGeometry(program, channel, config, axisId = channel) {
   if ((
     !["linear", "time", "ordinal", "band", "point"].includes(scale?.type) &&
     !isTransformedScaleType(scale?.type)
-  ) || !bounds) throw new Error("Axis title requires a supported resolved scale and Canvas bounds.");
+  ) || !bounds) {
+    // A chart without that position has no such axis to title.
+    throw annotateError(new Error("Axis title requires a supported resolved scale and Canvas bounds." +
+      (scale === undefined ? ` The chart has no ${channel} axis: its marks have no ${channel} position.` : "")),
+    scale === undefined ? { code: "missing-resource", reason: "missing-resource", channel }
+      : { code: "incompatible-resource", reason: "unsupported-request", channel });
+  }
   const along = resolveAxisTitleAlong(scale, config);
   const geometry = resolveAxisTitleGeometry({
     bounds,

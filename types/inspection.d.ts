@@ -51,9 +51,10 @@ export interface ResponsiveBounds { readonly left: number; readonly right: numbe
 export interface ProgramInspection { readonly version: 1; readonly layouts?: readonly ResponsiveLayoutInspection[]; readonly views: readonly OwnerInspection[]; readonly calculations: readonly unknown[]; readonly checks: readonly CheckResult[]; readonly findings: readonly Finding[]; readonly coverage: Readonly<{partial:boolean;unsupported:readonly ResourceRef[]}>; }
 export function getDatasetSchema(program: ProgramInput, options: {readonly data:string;readonly childPath?:readonly string[]}): Readonly<{data:string;schema:DatasetSchema}>;
 /**
- * Describe whether an action applies. Static checks only by default; with `execute: true` the
- * call is also run on the immutable program, so `applicability` reports what the call would do
- * and a failure carries the error message, its reason and, when known, the action to `use`.
+ * Describe whether an action applies. The call is run on the immutable program (unless
+ * `execute: false`), so `applicability` reports what the call would do and a failure carries
+ * the error message, its reason and, when known, the action to `use`. With `execute: false`
+ * only the static checks run, and a call that passes them is `unverified`, never `supported`.
  */
 export function describeAction(program: ProgramInput, options: {readonly action:string;readonly target?:InspectionTarget;readonly options?:Readonly<Record<string,unknown>>;readonly execute?:boolean}): ActionDescription;
 export function comparePrograms(before: ProgramInput, after: ProgramInput, options?: {readonly target?:InspectionTarget}): ProgramComparison;

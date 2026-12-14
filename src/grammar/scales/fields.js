@@ -95,6 +95,12 @@ function absentColumn(rows, field) {
   ), { code: "invalid-value", reason: "field-unavailable", field, candidates: columns });
 }
 
+/** Throw the field-unavailable refusal when no row has `field`. */
+export function requireColumn(rows, field) {
+  const absent = Array.isArray(rows) ? absentColumn(rows, field) : undefined;
+  if (absent !== undefined) throw absent;
+}
+
 export function readQuantitativeField(rows, field) {
   validateField(field);
   const known = isOwned(rows) ? QuantitativeColumns.get(rows, field) : undefined;

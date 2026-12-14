@@ -28,6 +28,10 @@ export interface ErrorDetails {
    * "encoded-property" (a constant over a field encoding), "series-layout",
    * "selection-reference", "shared-scale", "data-order" (category order on a
    * plot that draws its rows in order), each with the next call in `use`.
+   * Every other refusal of a built-in action has the reason of its family:
+   * "unknown-option", "bad-option", "bad-value", "unsupported-request",
+   * "step-required" (another call comes first, in `use` when one does it),
+   * "ambiguous-target", "missing-resource", or the code itself.
    * "no-change" marks a request that restates the chart; like a removal with
    * nothing to remove ("missing-resource") or an edit that states nothing
    * ("invalid-option"), it is answered with the chart unchanged when it is the
@@ -46,6 +50,8 @@ export interface ErrorDetails {
   readonly role?: string;
   /** The encoding channel a rejected decision belongs to. */
   readonly channel?: string;
+  /** The field a role or channel named: a column the data lacks, or a series a kind cannot draw. */
+  readonly field?: string;
   /** How much larger the plot would have to be, in pixels, for the refused content to fit. */
   readonly plotShortfall?: { readonly width: number; readonly height: number };
   /** The space the refused content needs on each side of the plot, in pixels. */

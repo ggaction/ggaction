@@ -967,8 +967,12 @@ export const switchMark = /* @__PURE__ */ action(
     const stated = withoutNullSeries(written);
     const kind = typeof to === "string" ? resolvePlotKind(to) : undefined;
     if (kind === undefined) {
-      throw annotateError(new Error(`switchMark to must be one of ${plotKindNames().join(", ")}.`),
-        { code: "invalid-option", optionPath: "to", candidates: plotKindNames() });
+      // A kind of plot switchMark does not redraw is made by its own action.
+      const create = typeof to === "string" && to.length > 0 ? `create${to[0].toUpperCase()}${to.slice(1)}Plot` : undefined;
+      const made = create !== undefined && typeof this[create] === "function";
+      throw annotateError(new Error(`switchMark to must be one of ${plotKindNames().join(", ")}.` +
+        (made ? ` A ${to} plot has roles no other kind hands over; make one with ${create}.` : "")),
+      { code: "invalid-option", reason: "bad-value", optionPath: "to", candidates: plotKindNames() });
     }
     const owner = resolvePlot(this, target, operation);
     const current = currentPlot(this, owner, operation);

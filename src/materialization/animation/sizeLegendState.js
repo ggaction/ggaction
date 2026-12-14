@@ -1,8 +1,9 @@
+import { GUIDE_LAYOUT_FAILURES } from "./guideLayoutFailures.js";
 import { cloneAndFreeze, isOwned } from "../../core/immutable.js";
 import { ownArray, ownRecord } from "../../core/ownData.js";
 import { rejectUnknownProperties, validateWorkLimit, validateUnitInterval } from "../../core/validation.js";
 import { DEFAULT_FONT_FAMILY, textMetricFontWeight, textMetricKey } from "../../core/font.js";
-import { getErrorDetails } from "../../core/diagnostics.js";
+import { getErrorDetails, annotateError } from "../../core/diagnostics.js";
 import { unionBounds, resolveTextBounds } from "../../core/textMetrics.js";
 import { encodeValue } from "../../core/valueEncoding.js";
 import { normalizeLegendSampling } from "../../grammar/legendSampling.js";
@@ -76,7 +77,7 @@ function normalizeLayout(input, intrinsicMode = false) {
     ? { ...mapping.scale, range: [...mapping.scale.range].reverse(), reverse: true } : mapping.scale });
   const metrics = normalizeGuideMetrics(input.metrics), result = { ...input, config, mapping, metrics };
   const layout = intrinsic(result, intrinsicMode), expected = legendTextQueries(config, layout.text).map(textMetricKey).sort();
-  if (!same(expected, metrics.measurements.map(textMetricKey).sort())) throw new TypeError("Prepared size metrics must contain the exact required query closure.");
+  if (!same(expected, metrics.measurements.map(textMetricKey).sort())) throw annotateError(new TypeError("Prepared size metrics must contain the exact required query closure."), { code: "stale-result", reason: "metrics-unprepared" });
   const normalized = cloneAndFreeze(result); cache.set(normalized, normalized);
   if (isOwned(input)) cache.set(input, normalized);
   return normalized;
@@ -167,7 +168,7 @@ export function sampleSizeLegendInterpolation(plan, progress, intrinsicMode = fa
     if (!sampleCache.has(a)) sampleCache.set(a, new WeakMap()); sampleCache.get(a).set(b, { progress, layout: state.layout });
     return cloneAndFreeze({ kind: "guide", state, ...resolveSizeLegendAnimationGeometry(state, intrinsicMode) });
   } catch (error) {
-    if (!(error instanceof RangeError) && getErrorDetails(error)?.reason !== "canvas-overflow" && !/exact required query closure/.test(error.message)) throw error;
+    if (!(error instanceof RangeError) && !GUIDE_LAYOUT_FAILURES.includes(getErrorDetails(error)?.reason)) throw error;
     return fade("guide-layout");
   }
 }

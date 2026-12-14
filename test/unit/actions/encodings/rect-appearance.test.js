@@ -24,7 +24,9 @@ for (const [method, channel, range, fixed] of [['encodeOpacity', 'opacity', [.2,
     assert.equal(edited.semanticSpec.layers[0].encoding[channel], undefined);
     assert.deepEqual(values(edited, channel), [fixed, fixed]);
     assert.equal(q.trace.children.length, p.trace.children.length + 1);
-    assert.equal(describeAction(p, { action: method, target: { kind: 'mark', id: 'cells' } }).applicability, 'supported');
+    // The action applies to the cells; with neither value nor field it asks for one.
+    assert.equal(describeAction(p, { action: method, target: { kind: 'mark', id: 'cells' } }).applicability, 'needs-input');
+    assert.equal(describeAction(p, { action: method, target: { kind: 'mark', id: 'cells' }, options: { value: fixed } }).applicability, 'supported');
     assert.ok(!inspectProgram(q).findings.some(f => f.severity === 'error'));
   });
   test(`${method} rect scale, Canvas, persistence and sampled legend replay`, () => {

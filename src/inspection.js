@@ -158,9 +158,20 @@ export function getDatasetSchema(program, { data, childPath } = {}) {
   return cloneAndFreeze({ data: dataset.id, schema });
 }
 
-export function describeAction(program, { action, target, options = {}, execute = false } = {}) {
-  if (typeof execute !== "boolean") throw new TypeError("describeAction execute must be a boolean.");
-  if (execute) return describeExecutedAction(program, { action, target, options });
+export function describeAction(program, { action, target, options = {}, execute } = {}) {
+  if (execute !== undefined && typeof execute !== "boolean") throw new TypeError("describeAction execute must be a boolean.");
+  // A program is immutable, so the call itself is the check: it is run unless
+  // the caller asks for the static checks alone, which cannot say "supported".
+  if (execute !== false) return describeExecutedAction(program, { action, target, options });
+  return unverifiedUnlessRun(describeStatically(program, { action, target, options }));
+}
+
+function unverifiedUnlessRun(description) {
+  if (description.applicability !== "supported") return description;
+  return cloneAndFreeze({ ...description, applicability: "unverified" });
+}
+
+function describeStatically(program, { action, target, options = {} } = {}) {
   requireProgram(program);
   if (!isPlainObject(options)) throw new TypeError("describeAction options must be a plain object.");
   if (isPlainObject(options.target) || Array.isArray(options.target)) {
@@ -183,7 +194,7 @@ export function describeAction(program, { action, target, options = {}, execute 
       if (view.compositionSpec?.type === "facet" && selection.id !== undefined) throw new Error("Target a facet source through editFacetSource.");
       const reference = selection.id === undefined || action.includes("CompositionChild") ? undefined
         : { kind: "mark", id: selection.id };
-      return describeAction(view, { action, target: reference,
+      return describeStatically(view, { action, target: reference,
         options: { ...rest, ...(selection.id === undefined ? {} : { target: selection.id }) } });
     });
     const priority = ["incompatible", "unsupported", "needs-input", "unverified", "supported"];
@@ -367,17 +378,27 @@ export function describeAction(program, { action, target, options = {}, execute 
 // Static checks cannot see what fitting, layout and data decide. A program is
 // immutable, so the call itself is the dry run: it changes nothing either way.
 function describeExecutedAction(program, { action, target, options }) {
-  const description = describeAction(program, { action, target, options });
+  const description = describeStatically(program, { action, target, options });
   if (description.applicability !== "supported") return description;
   const scoped = target?.childPath === undefined || target.childPath.length === 0;
-  const takesTarget = description.parameterDefinitions.some(definition => definition.path === "target");
-  const call = ["mark", "data"].includes(target?.kind) && options.target === undefined && takesTarget
-    ? { ...options, target: target.id } : options;
+  // The option the call names an inspected mark with: its target, or the
+  // source of an action that makes something from that mark.
+  const accepted = getWrappedActionMetadata(program[action])?.options;
+  const targetOption = accepted === undefined || accepted.includes("target") ? "target"
+    : accepted.includes("source") ? "source" : undefined;
+  const takesTarget = targetOption !== undefined &&
+    description.parameterDefinitions.some(definition => definition.path === targetOption);
+  // A mark of a composed view is named the way the call names it: by its path.
+  const viewTarget = !scoped && target.kind === "mark" && targetOption === "target" && takesTarget &&
+    options.target === undefined && supportsScopedActionTargets(program.constructor, action);
+  const call = viewTarget ? { ...options, target: { childPath: target.childPath, id: target.id } }
+    : ["mark", "data"].includes(target?.kind) && options[targetOption] === undefined && takesTarget
+      ? { ...options, [targetOption]: target.id } : options;
   let finding, resolved = [];
-  if (scoped && !isPlainObject(options.target) && !Array.isArray(options.target)) {
+  if (scoped || viewTarget) {
     try {
       const next = program[action](call);
-      if (takesTarget && call.target === undefined) resolved = resolvedMarks(program, next, action);
+      if (takesTarget && targetOption === "target" && call.target === undefined) resolved = resolvedMarks(program, next, action);
     }
     catch (error) {
       const details = getErrorDetails(error) ?? {};
@@ -387,10 +408,13 @@ function describeExecutedAction(program, { action, target, options }) {
         ...(details.use === undefined ? {} : { use: details.use }),
         ...(details.candidates === undefined ? {} : { candidates: [...details.candidates] }) };
     }
-  } else return description;
+  } else return unverifiedUnlessRun(description);
+  // A call that states nothing but its target and is asked for what to do
+  // applies to that target: it needs input, it is not incompatible.
+  const asksForInput = finding?.code === "invalid-option" && Object.keys(options).every(key => key === targetOption);
   return cloneAndFreeze({
     ...description,
-    applicability: finding === undefined ? "supported" : "incompatible",
+    applicability: finding === undefined ? "supported" : asksForInput ? "needs-input" : "incompatible",
     checks: [...description.checks.map(check => check.name !== "execution" ? check
       : { ...check, status: finding === undefined ? "passed" : "failed", evidencePaths: Object.keys(options),
         findings: finding === undefined ? [] : [finding] }),

@@ -418,9 +418,10 @@ The action carries over the bar's aggregate or reuses a supplied summary.
 Call `switchCategoryMark({ to: "bar" })` on the result to switch back.
 The [working example](https://github.com/ggaction/ggaction/tree/{{ site.data.provenance.exampleSourceRef }}/examples/switch-category-mark)
 shows how the category order follows a later change of measure.
-This action requires the full program. For a plot that has guides, or to
-reach any other kind, append `switchMark({ to: "dot" })` instead: it draws one
-point per category from the same aggregate and keeps the axes and title.
+This action requires the full program. Any other plot (colored or horizontal
+bars, a dot plot), and any other `to`, is redrawn as `switchMark` redraws it,
+with `"point"` read as `"dot"`: `switchMark({ to: "dot" })` draws one point per
+category from the same aggregate and keeps the axes and title.
 
 Use `{ lower, upper }` on one axis for raw interval bars. The opposite axis
 may be categorical, temporal, or numeric. Bounds remain per-row values: no mean, sum,

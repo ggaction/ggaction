@@ -1,3 +1,4 @@
+import { GUIDE_LAYOUT_FAILURES } from "./guideLayoutFailures.js";
 import { legendAnimationFamily as owner, legendBlockEntryProperties } from "./legendBlockState.js";
 import { cloneAndFreeze, isOwned } from "../../core/immutable.js";
 import { ownRecord, ownArray } from "../../core/ownData.js";
@@ -153,7 +154,7 @@ export function sampleLegendGroupInterpolation(plan, progress) {
     if (!samples.has(a)) samples.set(a, new WeakMap()); samples.get(a).set(b, { progress, layout: state.layout });
     return cloneAndFreeze({ kind: "guide", state, ...resolveLegendGroupAnimationGeometry(state) });
   } catch (error) {
-    if (!(error instanceof RangeError) && getErrorDetails(error)?.reason !== "canvas-overflow" && !/legend (block requires|group does not fit)/.test(error.message)) throw error;
+    if (!(error instanceof RangeError) && !GUIDE_LAYOUT_FAILURES.includes(getErrorDetails(error)?.reason)) throw error;
     return fade("guide-layout");
   }
 }

@@ -41,22 +41,26 @@ The stable `code` values are `invalid-option`, `invalid-value`,
 `duplicate-id`, `ambiguous-identity`, `cyclic-dependency`, `stale-result`, and
 `prepared-data-required` (a parameter used by a URL source changed; use
 `prepareDataUpdate` with a `parameter` request).
-Shared input validation and named-resource selectors assign specific codes.
-Wrapped actions attach `action-failed` to other errors without guessing their
-category from English message text. Not every individual domain failure has a
-more specific code yet. Standalone renderer errors carry details where their
-option or resource-limit validator supplies them; native/filesystem failures
-can return `undefined`.
+Every refusal a built-in action gives its caller has a specific `code` and a
+`reason` listed under [Reasons](#reasons): a failure that no validator typed is
+given the reason of its family at the action boundary (`bad-value` for a value
+of the wrong kind or range, `unsupported-request` for a request the chart as it
+stands cannot take), never by reading its message. `action-failed` remains only
+on refusals of extension actions registered with `action()`. Standalone
+renderer errors carry details where their option or resource-limit validator
+supplies them; native/filesystem failures can return `undefined`.
 
-Optional fields are `action`, `operation`, `reason`, `use`, `optionPath`, `resourceId`, `candidates`,
-`limit`, `actual`, `ownerId`, `expected`, and `dependencies`; layout failures add the fields under
+Optional fields are `action`, `operation`, `reason`, `use`, `target`, `optionPath`, `resourceId`, `candidates`,
+`limit`, `actual`, `ownerId`, `expected`, `dependencies`, `role`, `channel`, and `field` (the field a role or channel named); layout failures add the fields under
 [Layout details](#layout-details). `action` is the action you called and `operation` identifies the innermost wrapped action that
 observed the error (or an explicitly named renderer); they differ when a chart-level action fails inside one of its steps.
 `reason` narrows the code; every value is listed under [Reasons](#reasons). `use` names the action to call instead when the library knows it: a
 `createHorizontalGrid` that names another scale than the grid already follows reports `use: "editHorizontalGrid"`. `target` is the
 resource that call addresses; pass it as the call's `target` (`source` for `reviseData`, `id` for `removeData`). `use` only names an
-action the program has: on a `ggaction/basic` program a call only the full `ggaction` entry has is said in the message instead. `optionPath` identifies
-the supplied key or the validator's named quantity. `candidates` lists resource
+action the program has: on a `ggaction/basic` program a call only the full `ggaction` entry has is said in the message instead. A `use`
+is the call that works when appended to the same program: where only some calls would, it is named only when one does. `optionPath` is
+the path of the supplied key in the request, such as `margin.top` or `overflow.summary` (a measured quantity of a `resource-limit`
+refusal keeps its name). `candidates` lists resource
 IDs. `ownerId` identifies a failed dependency owner; `dependencies` lists its
 blocking resources. `expected` is a string or number describing the required
 identity or revision. `actual` and `limit` are numeric measurements or bounds. For a
@@ -74,13 +78,27 @@ so the next call is appended to the same program. To learn the answer without
 catching an error, run the call on a copy with
 [`describeAction(program, { action, options, execute: true })`](./inspection.md#preflight-an-action).
 
+Every refusal of a built-in action that no narrower reason below describes has
+the reason of its family:
+
+| `reason` | The call was rejected because | Next call |
+| --- | --- | --- |
+| `unknown-option` | The call was given an option it does not take (`code: "invalid-option"`); `optionPath` is the path of the option, such as `margin.tpo`, and `candidates` lists the options it takes | The call with one of `candidates` |
+| `bad-option` | Two options were given that cannot be read together, such as `plot` beside `width` on a Canvas (`code: "invalid-option"`); `candidates` lists them | The call with one of them |
+| `bad-value` | An option has a value of the wrong kind or out of its range (`code: "invalid-value"`); `optionPath` names it and `candidates` lists the values where there is a closed set | The call with a value the message names, or one of `candidates` |
+| `unsupported-request` | The chart as it stands cannot take the request, and no narrower reason applies (`code: "incompatible-resource"`) | What the message names |
+| `step-required` | Another call must come first, such as removing an encoding before another takes its channel, or placing a label-relative axis title from the axis before removing its labels (`code: "incompatible-resource"`) | The call in `use` (or the one the message names), then the call again |
+| `ambiguous-target` | Several resources could be meant (`code: "ambiguous-resource"`); `candidates` lists them | The call with `target` set to one of `candidates` |
+| `resource-in-use`, `resource-limit`, `duplicate-id`, `cyclic-dependency`, `stale-result`, `unsupported-format`, `prepared-data-required` | The reason of a refusal whose code says it all is that code | See [Error categories](#error-categories) |
+| `metrics-unprepared` | Prepared text metrics do not cover the text an animated frame lays out (`code: "stale-result"`) | Prepare the metrics again for the frames |
+
 Resources and data:
 
 | `reason` | The call was rejected because | Next call |
 | --- | --- | --- |
 | `duplicate-resource` | A `create*` action named another scale or mark than the guide that exists follows | The action in `use`, such as `editHorizontalGrid` |
 | `duplicate-id` | A `create*` action named the `id` of a mark or dataset the chart already has, or left out `id` while its default id is taken (`createData()` after a dataset, a second `createReferenceLine()`). Also when a plot names one of its parts after its `id` (`<id>Stem`, `<id>Bin2DData`) and the chart has a resource of that name it did not make that way | The action in `use` with `target` (`editPlot` for a plot, `editRuleMark` for a reference line, `reviseData` for a source dataset, `editDerivedData` for a derived one), or another `id` to add a second one. For a taken part name, another `id` for the plot |
-| `chart-owned` | A data action (`editSummaryData`, `editDerivedData`, `removeData`) named a dataset a plot made for its own marks, such as a dot plot's summary; `resourceId` is the dataset and `target` the plot | The plot's editor in `use` with the plot in `target` (`editPlot`, or `removeMark` to remove it with its data) |
+| `chart-owned` | A data action (`editSummaryData`, `editDerivedData`, `removeData`) named a dataset a plot made for its own marks, such as a dot plot's summary, or `bindMarkData` named a mark whose plot reads its data; `resourceId` is the dataset or mark and `target` the plot | The plot's editor in `use` with the plot in `target` (`editPlot`, or `removeMark` to remove it with its data) |
 | `owned-mark` | `removeMark` named a part of a plot, such as a box plot's whisker or a lollipop's stem | `removeMark({ target })` (in `use`) with the plot in `target`; for labels, `removeMarkLabels` |
 | `stale-revision` | A data action named an earlier revision of a dataset; `target` is the current revision | The same call with the id in `target` |
 | `source-dataset` | A derived-data editor named a source dataset | `reviseData({ source })` (in `use`) |
@@ -88,7 +106,7 @@ Resources and data:
 | `guide-conflict` | A complete-plot action would draw an axis or legend on another scale or coordinate than the guide the chart has follows | A plot whose positions the chart's axes can show, or a separate view (`createAdjacentPlot`) |
 | `legend-not-kept` | Re-encoding color with a field of another kind needs another kind of legend, and the legend has settings that kind cannot keep, such as a custom item gap or row padding | `removeLegend({ target })` (in `use`), then the call again |
 | `data-order` | `orderCategories` named a waterfall or OHLC plot, which draws its categories in the order of its rows | Order the rows, or set the positions with `editXScale({ target, domain })` (in `use`) |
-| `missing-resource` | There is nothing to edit and nothing to make it from: a legend for a mark with no field encoding, or `editTitle` without `text` on an untitled chart | Add what the message names, such as `encodeColor({ field })` (in `use`) or `text` |
+| `missing-resource` | There is nothing to edit and nothing to make it from: a legend for a mark with no field encoding, `editTitle` without `text` on an untitled chart, a plot editor (`editECDFPlot`, `editRaincloudPlot`) or `editRegression` on a chart without that plot, or a mark editor (`editBarMark`) on a chart whose mark is of another type (`use` is the editor of that mark, with it in `target`) | Add what the message names, such as `encodeColor({ field })` or the create action in `use` (`createECDFPlot`), or `text` |
 | `mark-type` | The named target is another type of mark than the action edits | The editor for that mark type, or `editPlot` |
 | `field-unavailable` | The field is not a column of the data the mark reads, or no row has a value for it; `candidates` lists the columns | One of `candidates` |
 | `domain-required` | A scale has no rows to infer its domain from | Rows, or an explicit scale `domain` |
@@ -101,7 +119,9 @@ Creating a plot with a `create*Plot` action, and revising or redrawing it with `
 | `no-such-role` | A `create*Plot` action or `editPlot` was given a role the plot kind does not have, such as `aggregate` on a scatter plot (which draws one mark per row), `value` on a dumbbell (which measures `start` and `end`), or `color` on a horizon plot; `candidates` lists the roles the kind has. `false` in a series word (`color`, `groupBy`, `split`) is never refused this way: it asks for no series | Leave the role out, or the sibling action in `use`, which has the role (`createDotPlot` for a summary or a single value) |
 | `single-orientation` | `orientation` was given, when creating, editing or switching to a plot, to a kind that has one orientation, such as a pie, an ECDF or a heatmap. Create, `editPlot` and `switchMark` read one table, so a density or histogram plot turns with `orientation` in all three | Leave `orientation` out |
 | `role-conflict` | One role was stated twice with two different values, such as `category` beside the position it names, `orientation` beside positions that stand the other way, or a quantile's `probability` beside a different `p` | State the role once |
-| `role-missing` | The new kind needs a position the current plot cannot supply, such as a category for a histogram redrawn as bars; `optionPath` names the option and `candidates` lists the fields | The same call with both positions named, such as `switchMark({ to: "bar", x: "country", y: "revenue" })` |
+| `role-missing` | The new kind needs a position the current plot cannot supply, such as a category for a histogram redrawn as bars; `optionPath` names the option and `candidates` lists the fields. Also an option that needs another in the same call: axis label `wrap` without `maxWidth`, a legend `alongOffset` without `position`, or a statistical reference on a mark that measures along both axes without `axis` | The same call with both positions named, such as `switchMark({ to: "bar", x: "country", y: "revenue" })`, or with the option `optionPath` names |
+| `summary-required` | A radar plot has several rows for one series and category, and no summary that makes them one; `candidates` lists the summaries | The same call with `aggregate` (one of `candidates`), or a `groupBy` that tells the rows apart |
+| `series-unaligned` | An area band or stack needs every series at the same positions, or one row per series and position, and the rows do not give that | Complete the rows (`createCompleteData`), summarize them, or draw the series overlaid |
 | `not-a-total` | A part-of-whole kind was requested for a summary that does not add up, such as a mean; `candidates` lists the totals | The same call with a total, such as `switchMark({ to: "pie", aggregate: "sum" })` |
 | `not-a-part-of-whole` | A pie, rose, or radial bar plot was asked for a summary that is not a count or a sum; `candidates` lists both | `aggregate: "sum"` or `"count"`. For a mean, append `switchMark({ to: "bar" })` and then `editPlot({ aggregate: "mean" })` |
 | `statistic-unsupported` | The statistic given to a `create*Plot` action, `editPlot` or `switchMark` is one the plot kind cannot draw, such as `aggregate: false` on a bar plot, `q1` or a quantile on a dot, lollipop or dumbbell plot, an unknown operation, `null`, or a wide radar `wide.summary` other than `false`, `"mean"` or `"median"`. Each summarizing kind draws one list, the same at create, edit and switch; `candidates` lists it (`false` among them where it draws values unsummarized) | The action in `use` with one of `candidates`, such as `editPlot({ aggregate: "mean" })` or `createDotPlot({ category, value, summary: "median" })` |
@@ -111,7 +131,7 @@ Creating a plot with a `create*Plot` action, and revising or redrawing it with `
 | `category-order-not-kept` | The edit cannot keep the order set by `orderCategories` | `removeCategoryOrder` (in `use`) or a new `orderCategories`, then the edit again |
 | `labels-not-kept` | The new kind cannot draw the plot's mark labels | `removeMarkLabels({ target })` (in `use`) with the label id the message names, then the edit again |
 | `encoding-not-kept` | The new kind cannot draw one of the plot's field encodings | `removeEncoding` (in `use`), then the edit again |
-| `series-not-kept` | The new kind has no series, such as a box plot or a pie, or separates its marks by a field of exactly two values, such as a split violin; the plot is colored by another field | The same call with `color: false`, as the message shows: `switchMark({ to: "box", color: false })` |
+| `series-not-kept` | The new kind has no series, such as a box plot or a pie, or separates its marks by a field of exactly two values, such as a split violin; the plot is colored by another field. Also a pie, rose, or radial bar plot asked (by `create*Plot`, `editPlot`, `encodeColor`, or `switchMark`) to color its slices by another field than its category, which would split each slice into series it does not draw; `field` is that field. On a pie, `color` without `category` names the category | The same call with `color: false`, as the message shows: `switchMark({ to: "box", color: false })`. For a part-of-whole plot, the call in `use`: `switchMark({ target, to: "bar", color })`, which draws the series as bars, or, at creation, `createBarPlot` with the same roles |
 | `reference-not-kept` | A reference line, band, or statistic was drawn against an axis the new kind does not have, such as a value axis on a pie | `removeMark({ target })` (in `use`) with the mark the message names, then the call again |
 | `overlay-not-kept` | The new kind cannot carry an overlay drawn on the plot | `removeMark({ target })` (in `use`) with the overlay id the message names, then the call again |
 | `mark-filter-not-kept` | A filter set with `filterMarks` cannot be applied to the revised plot, for example because it tests a channel or drawn property the new marks do not have, or a raincloud's observations were filtered and the plot is redrawn as another kind | `removeMarkFilter({ target })` (in `use`), then the call again |
@@ -133,10 +153,10 @@ Encodings, selections, and axes:
 | `selection-reference` | The call would remove or replace an encoding that a stored selection reads; `resourceId` is the selection | `removeMarkSelection({ selection })` (in `use`), then the call again |
 | `shared-scale` | Re-encoding a position with a field of another kind would change the type of a scale that other marks read; `resourceId` is the scale | The same call with `scale: { id: "<new id>" }` |
 | `no-change` | Not seen by an appended call: a request that restates the chart returns it unchanged. A wrapped call receives the refusal | Nothing to do |
-| `no-series` | A plot kind without a series, such as a gradient plot, was asked to split its marks by another field | A kind that has a series, or the plot's own category |
+| `no-series` | A plot kind without a series, such as a gradient or raincloud plot, was asked (by `editPlot`, an encoder, or its create action) to split its marks by another field; `field` is that field | The call in `use`, `switchMark({ target, to: "box", color })`, which draws a series per field value, or the plot's own category |
 | `split-unavailable` | A summarized plot cannot be split by that field; the message says why | A field the kind can split by, or another kind |
 | `selection-grain` | A selection names a field the drawn marks do not keep, because each mark stands for several rows; `candidates` lists the fields they do keep | Select by one of `candidates`; to keep only the rows with a value, `filterMarks` on that field (it filters rows before they are summarized) or `filterData`. `filterMarks` refuses with this reason only when a channel or property filter is joined to such a rows filter, with `removeMarkFilter` in `use` |
-| `channel` | `orderCategories` named a channel that has no categories; `candidates` lists the channel that does | Omit `channel`, or use one of `candidates` |
+| `channel` | `orderCategories` named a channel that has no categories, or one it does not order (`color`, `stroke`, `shape`, `strokeDash`, whose categories follow the scale's `domain`); `candidates` lists the channels it orders | Omit `channel`, use one of `candidates`, or for a color order `editColorScale({ domain: [...] })` |
 | `discrete-axis` | A tick `count` was requested on a category axis | `values` on that axis, or `count` on the other axis |
 | `fixed-placement` | A legend beside the plot or in a plot corner was given an `align`, `direction`, `titlePosition`, or (item legends) `columns` it cannot take; `optionPath` names the option | The option left out, or the call in `use` with `position: "bottom"`, as the message shows: `editLegend({ position: "bottom", align: "left" })` |
 | `group-placement` | `editLegend` named one block with `channel` and gave it `at` or `blockLayout`, which place a target's whole legend group; `optionPath` names the option | The same call without `channel` (in `use`), which places the whole legend, or `position` with the block's own edge or corner: `editLegend({ target, channel, position: "top-left" })` |

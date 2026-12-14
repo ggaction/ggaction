@@ -1,7 +1,8 @@
+import { requireColumn } from "../../../grammar/scales/fields.js";
 import { releaseEncoding } from "../encodedProperty.js";
 import { removeEncoding } from "../remove.js";
 import { colorProperty } from "../colorProperty.js";
-import { valueOrField } from "../../../core/diagnostics.js";
+import { valueOrField, annotateError } from "../../../core/diagnostics.js";
 import { withGuideLayoutValidation } from "../../../materialization/guides/layout.js";
 import { findLayer } from "../../../selectors/layers.js";
 import { findRaincloudParent } from "../../../selectors/raincloud.js";
@@ -146,9 +147,11 @@ const encodeColor = /* @__PURE__ */ action(
       !densitySeriesFields.includes(args.field) &&
       !horizonColor
     ) {
-      throw new Error(
+      // A field the data lacks is that mistake, whatever the mark.
+      requireColumn(dataset.values, args.field);
+      throw annotateError(new Error(
         "Area color encoding must match an existing group encoding."
-      );
+      ), { code: "incompatible-resource", reason: "unsupported-request", field: args.field });
     }
     const requestedScale = resolveColorReassignmentScaleOptions(
       this, layer, "color", fieldType,

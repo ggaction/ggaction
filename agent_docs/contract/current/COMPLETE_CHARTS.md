@@ -514,7 +514,12 @@ option을 준 것과 같은 요청이다. 규칙은 채널과 종류에 공통�
   주는 option으로 `editPlot`을 wrapped child로 호출하고, 그 option이 요청한 채널을 이미 묶지 않았으면 같은 encoder를
   이어서 호출한다. 표기: bar·line·point·dot·lollipop·histogram·strip·beeswarm·regression·box·violin `{ color }`,
   area·density `{ groupBy, color }`, ECDF `{ groupBy }`.
-- **Series가 없는 종류**(gradient, raincloud, pie, rose, radial bar, heatmap)는 `reason: "no-series"`로 거부한다.
+- **Series가 없는 종류**는 create·`editPlot`·`switchMark`·encoder가 하나의 판정(`seriesRefusal`, `src/actions/charts/plots.js`,
+  `PLOT_KINDS[kind].seriesKind`)으로 거부한다. 범주마다 합계 하나를 그리는 pie, rose, radial bar는 범주가 아닌 field의 series를
+  `reason: "series-not-kept"`, gradient·raincloud는 `reason: "no-series"`로 거부하며 둘 다 `field`, `channel: "color"`와
+  실제로 실행해 성공한 호출만 `use`로 싣는다(`switchMark({ target, to: "bar" | "box", color })`). Pie 생성에서 `category` 없이
+  준 `color`는 범주이고, 범주와 다른 `color`는 `createBarPlot`을 `use`로 거부한다. Series 단어의 `null`은 `false`와 같다.
+  Heatmap은 `no-series`.
   다시 그리기가 실패하면 그 이유를 실은 `reason: "split-unavailable"`로 거부한다.
 - **Unsplit.** Split으로 생긴 series를 `removeEncoding({ target, channel })`으로 지우면(종류표의 split option이 그
   채널 하나뿐이고, 그 field가 plot의 series이며, mark data가 source와 다를 때) plot을 그 option 없이

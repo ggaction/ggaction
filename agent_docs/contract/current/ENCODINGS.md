@@ -1073,7 +1073,8 @@ encodeX2(options: RulePositionAssignment | AreaSecondaryXAssignment): ChartProgr
 
 - Signature: `orderCategories({ target?, channel?, values } | { target?, channel?, by?, direction? })`.
 - `channel`: nominal/ordinal Cartesian `"x" | "y"` 또는 Polar `"theta"` (Arc/Point/Line). Temporal/quantitative position과 appearance channel은
-  지원하지 않는다. 생략하면 target mark의 범주형 position이 하나일 때 그 channel을 쓴다. 둘 이상이면
+  지원하지 않는다(`code: "invalid-option"`, `reason: "channel"`, `candidates: ["x", "y", "theta"]`; color/stroke/shape/strokeDash에는
+  message가 scale domain으로 순서를 정하는 `edit<Channel>Scale({ domain: [...] })`를 덧붙인다). 생략하면 target mark의 범주형 position이 하나일 때 그 channel을 쓴다. 둘 이상이면
   (예: 양 축이 범주형인 heatmap) 후보를 나열하며 거부한다. 명시한 `channel`에 범주가 없고 같은 mark의 다른
   position에 있으면 `Unknown categorical position mark target "<id>" on channel "x". Its categories are on y: omit channel or
   pass channel: "y".`로
@@ -1088,8 +1089,10 @@ encodeX2(options: RulePositionAssignment | AreaSecondaryXAssignment): ChartProgr
   목록은 field의 범주를 정렬한다: mark filter(mark 위의 filter든 plot 자신의 summary 아래의 row filter든)가 지금
   숨긴 범주도 plot을 만든 row에 있으면 받아들이고(`unfilteredMarkDataset`), `removeMarkFilter` 뒤에 그 순서로
   돌아온다. 어떤 row에도 없는 값만 `invalid-value`로 거부하며 `candidates`는 filter 전 범주다.
-- `by`: `"category" | "count" | { field, aggregate }`. Summary `aggregate`는
-  `"sum" | "mean" | "median" | "min" | "max"`이며 모든 source row의 summary field가 finite number여야 한다.
+- `by`: `"category" | "count" | "value" | { field, aggregate }`. `"value"`는 `by`를 생략한 것과 같다(plot이 그리는
+  measure). Summary `aggregate`는 `"sum" | "mean" | "median" | "min" | "max"`이며 모든 source row의 summary field가
+  finite number여야 한다. `aggregate: "count"`는 field와 무관하게 범주의 row 수이므로 `by: "count"`로 읽는다. 그 밖의
+  aggregate는 `reason: "statistic-unsupported"`, `optionPath: "by.aggregate"`, `candidates`(count 포함)로 거부한다.
   Target의 data가 statistical summary(`summary`, `boxSummary`, `density`, `ecdf`)나 mark filter이면 그 upstream의
   observation rows에서 요약한다. 따라서 dot·lollipop·box·violin에도 같은 호출이 통한다.
   Category mode는 하나의 primitive type만 비교하고 number는 numeric, boolean은 `false < true`, string은
@@ -1134,7 +1137,7 @@ encodeX2(options: RulePositionAssignment | AreaSecondaryXAssignment): ChartProgr
 
 ### Formal values — `orderCategories`
 
-- Implemented: `orderCategories({ target?: UserId; channel?: "x" | "y" | "theta" } & ({ values: readonly CategoryValue[] } | { by?: "category" | "count" | { field: FieldName; aggregate: "sum" | "mean" | "median" | "min" | "max" }; direction?: "ascending" | "descending" }))`; 생략한 `by`는 plot 자신의 measure다.
+- Implemented: `orderCategories({ target?: UserId; channel?: "x" | "y" | "theta" } & ({ values: readonly CategoryValue[] } | { by?: "category" | "count" | "value" | { field: FieldName; aggregate: "sum" | "mean" | "median" | "min" | "max" | "count" }; direction?: "ascending" | "descending" }))`; 생략한 `by`와 `"value"`는 plot 자신의 measure다.
 - Proposed (NOT IMPLEMENTED): locale/natural collation, comparator callbacks, null placement, temporal ordering,
   appearance-channel ordering and source-row reordering.
 

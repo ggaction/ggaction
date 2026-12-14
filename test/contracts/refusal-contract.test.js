@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 
 import { chart } from "ggaction";
@@ -13,7 +14,11 @@ import { CHART_KINDS, MARK, REQUESTS, ROWS } from "../support/appendOnly/request
 //   (a) the refusal is typed: it carries a code other than "action-failed";
 //   (b) the call it names in `use` exists on the same program and, called on
 //       the resource it names, succeeds or asks only for what was left out;
-//   (c) describeAction with execute: true says what the call does.
+//   (c) describeAction with execute: true says what the call does;
+//   (d) its reason is one docs/errors-and-recovery.md lists, its details are
+//       the declared ones, and its message names nothing internal.
+// Besides the requests of the append-only corpus, every chart is given a table
+// of deliberately wrong requests; where one call is the fix, it is run in full.
 
 const start = () => chart().createCanvas().createData({ id: "sales", values: ROWS });
 const STAGES = ["a", "b", "c", "d"].map((stage, index) => ({ stage, role: index === 3 ? "total" : "delta", value: [5, -3, 4, 6][index] }));
@@ -30,7 +35,14 @@ const CHARTS = Object.freeze({
     .createReferenceLine({ y: 100 }).createMarkLabels(),
   labelledDot: () => CHART_KINDS.dot().createMarkLabels(),
   basic: () => basicChart().createCanvas().createData({ id: "sales", values: ROWS })
-    .createBarPlot({ id: MARK, x: "country", y: "sales" }).createAxes()
+    .createBarPlot({ id: MARK, x: "country", y: "sales" }).createAxes(),
+  rose: () => start().createRosePlot({ id: MARK, category: "country", value: "sales" }),
+  radialBar: () => start().createRadialBarPlot({ id: MARK, category: "country", value: "sales" }),
+  gradient: () => start().createGradientPlot({ id: MARK, x: "country", y: "sales" }),
+  raincloud: () => start().createRaincloudPlot({ id: MARK, category: "country", value: "sales" }),
+  dumbbell: () => start().createDumbbellPlot({ id: MARK, category: "country", start: "price", end: "sales", summary: "mean" }),
+  strictLegend: () => chart().createCanvas({ width: 260, height: 200, layout: "strict" }).createData({ id: "sales", values: ROWS })
+    .createLinePlot({ id: MARK, x: "year", y: { field: "sales", aggregate: "mean" }, color: "country" })
 });
 
 // Requests that read nothing from the chart they extend, and requests that
@@ -38,12 +50,11 @@ const CHARTS = Object.freeze({
 // A chart beyond the append-only kinds takes the requests of the kind it is
 // built on, or failing one the requests every kind takes.
 const BUILT_ON = Object.freeze({ twoMarks: "bar", labelledDot: "dot", basic: "bar" });
+const like = kind => kind in CHART_KINDS ? kind : BUILT_ON[kind];
 const recorder = new Proxy({}, { get: (_, action) => options => ({ action, options }) });
-const appended = kind => {
-  const like = kind in CHART_KINDS ? kind : BUILT_ON[kind];
-  return REQUESTS.filter(request => request.kinds === undefined || request.kinds.includes(like))
-    .map(request => request.run(recorder, like));
-};
+const appended = kind => like(kind) === undefined ? [] :
+  REQUESTS.filter(request => request.kinds === undefined || request.kinds.includes(like(kind)))
+    .map(request => request.run(recorder, like(kind)));
 
 const GENERIC = Object.freeze([
   { action: "createData", options: { values: ROWS } },
@@ -87,6 +98,53 @@ const GENERIC = Object.freeze([
   { action: "editLegendTitle", options: { title: "Legend" } }
 ]);
 
+// Requests no chart should draw as asked: a field the data lacks, a role word
+// of another kind, a series on a kind that keeps one per category or none, a
+// value out of its domain, an option the call does not take, and calls that
+// need something the chart lacks. `follow` is the call that must then run in
+// full when the refusal names it in `use` (its `target` is the refusal's).
+const WRONG = Object.freeze([
+  { action: "editPlot", options: { category: "absent" } },
+  { action: "editPlot", options: { value: "absent" } },
+  { action: "editPlot", options: { start: "price" } },
+  { action: "editPlot", options: { color: "segment" }, follow: { to: "bar", color: "segment" } },
+  { action: "editPlot", options: { color: null } },
+  { action: "encodeColor", options: { field: "segment" }, follow: { to: "bar", color: "segment" } },
+  { action: "encodeColor", options: { field: "absent" } },
+  { action: "switchMark", options: { to: "nope" } },
+  { action: "switchMark", options: { to: "dumbbell" } },
+  { action: "switchCategoryMark", options: { to: "point" } },
+  { action: "switchCategoryMark", options: { to: 5 } },
+  { action: "orderCategories", options: { channel: "color" } },
+  { action: "orderCategories", options: { by: { field: "sales", aggregate: "q1" } } },
+  { action: "orderCategories", options: { by: { field: "sales", aggregate: "count" } } },
+  { action: "orderCategories", options: { by: "value" } },
+  { action: "editPointMark", options: { opacity: 2 } },
+  { action: "editCanvas", options: { margin: { tpo: 10 } } },
+  { action: "editCanvas", options: { margin: { left: -4 } } },
+  { action: "editCanvas", options: { plot: { width: 200, height: 160 }, width: 400 } },
+  { action: "editLegend", options: { overflow: { maxItems: 2, summary: "dots" } } },
+  { action: "editRegression", options: {} },
+  { action: "editRaincloudPlot", options: { side: "left" } },
+  { action: "editECDFPlot", options: { field: "sales" } },
+  { action: "createStatisticalReference", options: { statistic: "mean" } },
+  { action: "removeResource", options: { kind: "nope", id: "x" } },
+  { action: "bindMarkData", options: { target: MARK, data: "sales" } },
+  { action: "createLegend", options: { position: "right", alongOffset: 4 } },
+  { action: "editXAxisTitle", options: { text: "Year" } }
+]);
+
+// The reasons docs/errors-and-recovery.md lists, and the detail keys
+// types/diagnostics.d.ts declares.
+const docs = readFileSync(new URL("../../docs/errors-and-recovery.md", import.meta.url), "utf8");
+const LISTED = new Set(docs.slice(docs.indexOf("## Reasons"), docs.indexOf("### Layout details")).split("\n")
+  .filter(line => line.startsWith("| `")).flatMap(line => [...line.split(" | ")[0].matchAll(/`([a-z-]+)`/g)].map(match => match[1])));
+const declarations = readFileSync(new URL("../../types/diagnostics.d.ts", import.meta.url), "utf8");
+const DECLARED = new Set([...declarations.slice(declarations.indexOf("interface ErrorDetails"))
+  .matchAll(/readonly (\w+)\??:/g)].map(match => match[1]));
+// What a message names that only the library's own code knows.
+const INTERNAL = /__\w|schema field names must be unique|requires one [XY] scale|must resolve to one color value|\[object Object\]/i;
+
 function owned(program) {
   const ids = program.semanticSpec.layers.map(layer => layer.id);
   const datasets = program.semanticSpec.datasets.map(dataset => dataset.id);
@@ -122,7 +180,26 @@ const label = (kind, request) => `${kind}: ${request.action}(${JSON.stringify(re
 function contractBreaches(program, request, name) {
   const breaches = [];
   const result = call(program, request);
-  const description = describeAction(program, { ...request, execute: true });
+  if (result.error !== undefined) {
+    const { details, error } = result;
+    // (d) a listed reason, declared details, nothing internal
+    if (!LISTED.has(details.reason)) breaches.push(`${name}: reason ${details.reason} is not listed: ${error.message}`);
+    const undeclared = Object.keys(details).filter(key => !DECLARED.has(key));
+    if (undeclared.length > 0) breaches.push(`${name}: undeclared details ${undeclared.join(", ")}`);
+    if (INTERNAL.test(error.message)) breaches.push(`${name}: names something internal: ${error.message}`);
+    // (b) a follow-up the table states runs in full
+    if (request.follow !== undefined && details.use !== undefined && typeof program[details.use] === "function") {
+      const followed = call(program, { action: details.use, options: { ...request.follow,
+        ...(details.target === undefined ? {} : { [USE_OPTION[details.use] ?? "target"]: details.target }) } });
+      if (followed.error !== undefined) breaches.push(`${name}: use ${details.use} fails: ${followed.error.message}`);
+    }
+  }
+  return [...breaches, ...namedCallBreaches(program, request, name, result)];
+}
+
+function namedCallBreaches(program, request, name, result) {
+  const breaches = [];
+  const description = describeAction(program, { action: request.action, options: request.options, execute: true });
   if (result.error === undefined) {
     if (description.applicability !== "supported") {
       breaches.push(`${name}: succeeds, but describeAction says ${description.applicability}` +
@@ -160,7 +237,7 @@ function contractBreaches(program, request, name) {
 for (const [kind, build] of Object.entries(CHARTS)) {
   test(`${kind}: every refusal is typed, its use works, and describeAction agrees`, () => {
     const program = build();
-    const requests = [...appended(kind), ...GENERIC, ...owned(program)]
+    const requests = [...appended(kind), ...GENERIC, ...WRONG, ...owned(program)]
       .filter(request => typeof program[request.action] === "function");
     const breaches = requests.flatMap(request => contractBreaches(program, request, label(kind, request)));
     assert.deepEqual(breaches, []);

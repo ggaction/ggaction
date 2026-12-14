@@ -59,7 +59,8 @@ test("a target of another mark type says what it is", () => {
   assert.match(error.message, /Unknown bar mark target "main"\. "main" is a point mark\./);
   assert.equal(details.code, "incompatible-resource");
   assert.equal(details.reason, "mark-type");
-  assert.equal(details.markType, "point");
+  // The mark type is said in the message; details carry only declared keys.
+  assert.equal(details.markType, undefined);
 
   const missing = failure(() => points().editPointMark({ target: "absent", fill: "#c2410c" }));
   assert.equal(missing.details.code, "missing-resource");
@@ -94,9 +95,14 @@ test("selecting summarized marks by a row field explains the grain", () => {
 test("an executed description reports what the call would do", () => {
   const program = bars().createTitle({ text: "Sales" });
 
-  const staticOnly = describeAction(program, { action: "createTitle", options: { text: "Again" } });
-  assert.equal(staticOnly.applicability, "supported");
+  // Static checks alone cannot say a call runs: they answer unverified.
+  const staticOnly = describeAction(program, { action: "createTitle", options: { text: "Again" }, execute: false });
+  assert.equal(staticOnly.applicability, "unverified");
   assert.equal(staticOnly.checks.find(check => check.name === "execution").status, "not_run");
+  // By default the call is run, as with execute: true.
+  const run = describeAction(program, { action: "createBarPlot", options: { id: "main", x: "region", y: "sales" } });
+  assert.equal(run.applicability, "incompatible");
+  assert.equal(run.checks.find(check => check.name === "execution").status, "failed");
 
   // The one title a chart has is revised by asking for it again.
   const revised = describeAction(program, { action: "createTitle", options: { text: "Again" }, execute: true });

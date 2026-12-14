@@ -1,7 +1,8 @@
+import { GUIDE_LAYOUT_FAILURES } from "./guideLayoutFailures.js";
 import { cloneAndFreeze, isOwned } from "../../core/immutable.js";
 import { ownArray, ownRecord } from "../../core/ownData.js";
 import { encodeValue } from "../../core/valueEncoding.js";
-import { getErrorDetails } from "../../core/diagnostics.js";
+import { getErrorDetails, annotateError } from "../../core/diagnostics.js";
 import { DEFAULT_FONT_FAMILY, textMetricKey, textMetricFontWeight } from "../../core/font.js";
 import { fontMetricBinding, textBoundsFitCanvas } from "../../core/textMetrics.js";
 import { normalizeFontMetricProfile } from "../../core/textMetricProfile.js";
@@ -109,7 +110,7 @@ function layoutResult(layout, spend) {
     margin: layout.constraints.margin, titleBounds: layout.constraints.titleBounds ?? undefined,
     measuring: layout.constraints.minPlotSize !== null,
     accountPreparation: () => spend(budget.work), accountWork: spend });
-  if (!value.labelBounds.every(bounds => textBoundsFitCanvas(bounds, layout.canvas))) throw new RangeError("Axis reflow labels do not fit the current Canvas.");
+  if (!value.labelBounds.every(bounds => textBoundsFitCanvas(bounds, layout.canvas))) throw annotateError(new RangeError("Axis reflow labels do not fit the current Canvas."), { reason: "canvas-overflow" });
   const lines = new Map(), rotation = value.responsiveResult?.rotation ?? config.rotation;
   const entries = value.text.map((text, index) => {
     const group = value.groups[index], line = lines.get(group) ?? 0;
@@ -148,7 +149,7 @@ export function normalizeAxisLabelReflow(input, accountWork) {
   const config = configMeaning(input.config, input.channel), constraints = constraintsMeaning(input.constraints);
   const metrics = normalizeGuideMetrics(input.metrics), result = cloneAndFreeze({ ...input, mapping, config, constraints, metrics });
   const expected = queryClosure(result, spend).map(textMetricKey).sort();
-  if (!same(expected, metrics.measurements.map(textMetricKey).sort())) throw new TypeError("Axis reflow requires its exact query closure.");
+  if (!same(expected, metrics.measurements.map(textMetricKey).sort())) throw annotateError(new TypeError("Axis reflow requires its exact query closure."), { code: "stale-result", reason: "metrics-unprepared" });
   if (metrics.schemaVersion === 2) fontMetricBinding(metrics, style(config));
   const geometry = layoutResult(result, spend);
   normalized.set(result, result); resolved.set(result, geometry);
@@ -218,8 +219,7 @@ export function sampleAxisLabelReflow(from, to, progress, accountWork) {
       constraints: { ...a.constraints, margin: numbers(a.constraints.margin, b.constraints.margin) } }, accountWork);
     return cloneAndFreeze({ kind: "axis-label-reflow", layout });
   } catch (error) {
-    if (["canvas-overflow", "label-overlap", "layout-unsatisfied"].includes(getErrorDetails(error)?.reason) ||
-        /Axis reflow labels do not fit|cannot flush inside the scale span|labels overlap the axis title/u.test(error.message)) return fade("guide-layout");
+    if (GUIDE_LAYOUT_FAILURES.includes(getErrorDetails(error)?.reason)) return fade("guide-layout");
     throw error;
   }
 }

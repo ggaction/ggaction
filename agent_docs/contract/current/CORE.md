@@ -2,6 +2,23 @@
 
 Current direct-action contracts for this domain. Shared notation and lifecycle rules live in [`../README.md`](../README.md).
 
+## Refusals at the action boundary
+
+최상위 built-in action(`DEFAULT_ACTION_METHODS`)이 호출자에게 던지는 모든 거부는 `action-failed`가 아닌 구체적
+`code`와 `docs/errors-and-recovery.md`에 나열된 `reason`을 가진다(`stateRefusal`, `src/core/refusals.js`, `src/core/action.js`).
+- 던진 곳이 `code`/`reason`을 말했으면 그대로 둔다. `reason`만 말했으면 그 reason의 code(layout reason은
+  `incompatible-resource`, `metrics-unprepared`는 `stale-result`), `code`만 말했으면 그 code의 family reason
+  (`invalid-option`→`bad-option`, `invalid-value`→`bad-value`, `incompatible-resource`→`unsupported-request`,
+  `ambiguous-resource`→`ambiguous-target`, 그 밖은 code 자신)을 붙인다. 아무것도 말하지 않은 오류는 class로 분류한다:
+  `TypeError`/`RangeError`/`SyntaxError`는 `invalid-value`/`bad-value`, 그 밖은 `incompatible-resource`/
+  `unsupported-request`. 메시지 문자열은 읽지 않는다.
+- Details는 `types/diagnostics.d.ts`의 `ErrorDetails` key만 남긴다. `optionPath`는 요청 안의 경로(`margin.top`)이며,
+  validator가 말로 쓴 이름("Canvas plot width")은 요청의 경로로 읽고 읽을 수 없으면 뺀다(`resource-limit`은 측정량 이름 유지).
+- `layout: "strict"` Canvas에서 공간 reason(`guide-space`, `canvas-overflow`, `guide-collision`, `label-overlap`)에 `use`가
+  없으면 `use: "editCanvas"`와 `editCanvas({ layout: "auto" })` 문장을 덧붙인다.
+- Extension action(`action()`으로 등록)은 계속 `action-failed`를 받는다.
+- Evidence: `test/contracts/refusal-contract.test.js`, `test/contracts/diagnostics.test.js`.
+
 ## Shared Cartesian admission
 
 최상위 Full/Basic action은 최종 immutable candidate의 Cartesian frame을

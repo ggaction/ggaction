@@ -978,6 +978,10 @@ export interface ErrorDetails {
    * "encoded-property" (a constant over a field encoding), "series-layout",
    * "selection-reference", "shared-scale", "data-order" (category order on a
    * plot that draws its rows in order), each with the next call in `use`.
+   * Every other refusal of a built-in action has the reason of its family:
+   * "unknown-option", "bad-option", "bad-value", "unsupported-request",
+   * "step-required" (another call comes first, in `use` when one does it),
+   * "ambiguous-target", "missing-resource", or the code itself.
    * "no-change" marks a request that restates the chart; like a removal with
    * nothing to remove ("missing-resource") or an edit that states nothing
    * ("invalid-option"), it is answered with the chart unchanged when it is the
@@ -996,6 +1000,8 @@ export interface ErrorDetails {
   readonly role?: string;
   /** The encoding channel a rejected decision belongs to. */
   readonly channel?: string;
+  /** The field a role or channel named: a column the data lacks, or a series a kind cannot draw. */
+  readonly field?: string;
   /** How much larger the plot would have to be, in pixels, for the refused content to fit. */
   readonly plotShortfall?: { readonly width: number; readonly height: number };
   /** The space the refused content needs on each side of the plot, in pixels. */
@@ -1173,9 +1179,10 @@ export interface ResponsiveBounds { readonly left: number; readonly right: numbe
 export interface ProgramInspection { readonly version: 1; readonly layouts?: readonly ResponsiveLayoutInspection[]; readonly views: readonly OwnerInspection[]; readonly calculations: readonly unknown[]; readonly checks: readonly CheckResult[]; readonly findings: readonly Finding[]; readonly coverage: Readonly<{partial:boolean;unsupported:readonly ResourceRef[]}>; }
 export function getDatasetSchema(program: ProgramInput, options: {readonly data:string;readonly childPath?:readonly string[]}): Readonly<{data:string;schema:DatasetSchema}>;
 /**
- * Describe whether an action applies. Static checks only by default; with `execute: true` the
- * call is also run on the immutable program, so `applicability` reports what the call would do
- * and a failure carries the error message, its reason and, when known, the action to `use`.
+ * Describe whether an action applies. The call is run on the immutable program (unless
+ * `execute: false`), so `applicability` reports what the call would do and a failure carries
+ * the error message, its reason and, when known, the action to `use`. With `execute: false`
+ * only the static checks run, and a call that passes them is `unverified`, never `supported`.
  */
 export function describeAction(program: ProgramInput, options: {readonly action:string;readonly target?:InspectionTarget;readonly options?:Readonly<Record<string,unknown>>;readonly execute?:boolean}): ActionDescription;
 export function comparePrograms(before: ProgramInput, after: ProgramInput, options?: {readonly target?:InspectionTarget}): ProgramComparison;

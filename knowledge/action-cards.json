@@ -14366,7 +14366,7 @@
         {
           "name": "by",
           "required": false,
-          "type": "\"category\" | \"count\" | CategoryOrderSummary | undefined"
+          "type": "\"category\" | \"count\" | \"value\" | CategoryOrderSummary | undefined"
         },
         {
           "name": "direction",
@@ -37670,7 +37670,7 @@
         {
           "name": "to",
           "required": true,
-          "type": "\"bar\" | \"point\""
+          "type": "\"area\" | \"bar\" | \"bars\" | \"beeswarm\" | \"box\" | \"density\" | \"dot\" | \"ecdf\" | \"gradient\" | \"heatmap\" | \"histogram\" | \"line\" | \"lines\" | \"lollipop\" | \"pie\" | \"point\" | \"points\" | \"radialBar\" | ... 5 more ... | \"violin\""
         },
         {
           "name": "radius",
