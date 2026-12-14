@@ -2289,7 +2289,7 @@ function realisticLifecycleMetadata(base, factors) {
     "action-polar-guides": ["create", "edit"],
     "action-selection-lifecycle": ["create", "remove", "filter", "select", "highlight"],
     "action-composition-lifecycle": ["create", "edit", "remove", "compose", "reassign"],
-    "action-facet-scale-lifecycle": ["create", "edit", "compose"],
+    "action-facet-scale-lifecycle": ["create", "edit", "remove", "compose"],
     "action-facet-grid-lifecycle": ["create", "edit", "compose"],
     "action-repeat-charts-lifecycle": ["create", "compose"],
     "action-direct-data-resources": ["create", "edit", "filter", "remove", "compose"],

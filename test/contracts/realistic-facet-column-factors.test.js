@@ -244,13 +244,17 @@ test("reserves data-aware facet guide space for the exact Christmas-song case", 
 
     const canvas = program.trace.children.find(node => node.op === "createCanvas").args;
     const guides = program.trace.children.find(node => node.op === "createGuides").args;
+    // The recipe designs one cell, 725 x 420 with these margins, and states
+    // it by its exact plot: the Canvas size of a facet is the whole figure.
     assert.deepEqual(canvas, {
-      width: 725,
-      height: 420,
+      plot: { width: 300, height: 210 },
       margin: { top: 90, right: 100, bottom: 120, left: 325 }
     });
     assert.deepEqual(guides.axes.y, { title: { text: "Song", offset: 309 } });
-    assert.equal(canvas.width - canvas.margin.left - canvas.margin.right, 300);
+    for (const child of Object.values(program.children)) {
+      const cell = child.graphicSpec.objects.canvas.properties;
+      assert.deepEqual({ width: cell.width, height: cell.height }, { width: 725, height: 420 });
+    }
     assert.equal(program.compositionSpec.facet.scales.y, "independent");
     assert.equal(program.compositionSpec.facet.guides.axes, "each");
 
