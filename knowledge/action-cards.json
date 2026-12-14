@@ -24775,15 +24775,7 @@
       ],
       "wraps": [
         "editSemantic",
-        "editGraphics",
-        "editXAxisLine",
-        "editXAxisTicks",
-        "editXAxisLabels",
-        "editXAxisTitle",
-        "editYAxisLine",
-        "editYAxisTicks",
-        "editYAxisLabels",
-        "editYAxisTitle"
+        "editGraphics"
       ],
       "editableVia": [],
       "supports": {
@@ -33365,7 +33357,8 @@
         "editYAxisLine",
         "editYAxisTicks",
         "editYAxisLabels",
-        "editYAxisTitle"
+        "editYAxisTitle",
+        "editGraphics"
       ],
       "editableVia": [
         "editFacetSource",
@@ -34269,17 +34262,7 @@
         "H3"
       ],
       "wraps": [
-        "editFacetSource",
-        "removeTitle",
-        "filterData",
-        "editXAxisLine",
-        "editXAxisTicks",
-        "editXAxisLabels",
-        "editXAxisTitle",
-        "editYAxisLine",
-        "editYAxisTicks",
-        "editYAxisLabels",
-        "editYAxisTitle"
+        "editFacetSource"
       ],
       "editableVia": [
         "editFacetGuides"

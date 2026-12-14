@@ -227,6 +227,9 @@ This release makes a chart editable by appending one call: the call does not dep
 - `switchMark` and `editPlot` keep mark labels: labels on a part that no longer exists (a box's median) move to the new mark, and labels created without content show what the new mark stands for. Labels with explicit content the new mark cannot show are refused with `reason: "labels-not-kept"` and `use: "removeMarkLabels"`.
 - `editXAxisTitle`, `editXAxisLabels`, `editXAxisTicks`, `editXAxisLine` (and the Y editors) and `createXAxis`/`createYAxis` after a removal draw that part on the scale the plot uses.
 - Line and area series with a single point no longer throw: lines draw a single-point path (aggregate and polar too), areas skip the isolated sample.
+- `editPlot`, `switchMark`, `encodeColor` and `removeEncoding` read and write one answer for what colors a plot, so `editPlot({ color })` after `encodeColor` or `removeEncoding` colors by the stated field with its legend, and `switchMark` to a summary plot keeps a color field bound with `encodeColor` instead of refusing it.
+- `switchMark` keeps a constant color, moving it to the new mark's color property (a line's stroke, a bar's fill), and keeps it over a pie's own category colors. `removeEncoding({ channel: "color" })` removes a constant color set with `encodeColor({ value })`, and `color: false` also removes a color by the plot's own category and a constant color.
+- A rebuilt plot keeps the legend of a field shown by another channel such as shape, and a legend the author moved keeps its position when it is drawn again after `removeEncoding` then `encodeColor`, `switchMark` or `editPlot`.
 
 ### Errors and inspection
 

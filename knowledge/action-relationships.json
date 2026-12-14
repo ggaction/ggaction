@@ -1371,15 +1371,7 @@
       "name": "removeTitle",
       "wraps": [
         "editSemantic",
-        "editGraphics",
-        "editXAxisLine",
-        "editXAxisTicks",
-        "editXAxisLabels",
-        "editXAxisTitle",
-        "editYAxisLine",
-        "editYAxisTicks",
-        "editYAxisLabels",
-        "editYAxisTitle"
+        "editGraphics"
       ]
     },
     {
@@ -1820,7 +1812,8 @@
         "editYAxisLine",
         "editYAxisTicks",
         "editYAxisLabels",
-        "editYAxisTitle"
+        "editYAxisTitle",
+        "editGraphics"
       ]
     },
     {
@@ -1890,17 +1883,7 @@
     {
       "name": "editFacetGuides",
       "wraps": [
-        "editFacetSource",
-        "removeTitle",
-        "filterData",
-        "editXAxisLine",
-        "editXAxisTicks",
-        "editXAxisLabels",
-        "editXAxisTitle",
-        "editYAxisLine",
-        "editYAxisTicks",
-        "editYAxisLabels",
-        "editYAxisTitle"
+        "editFacetSource"
       ]
     },
     {
