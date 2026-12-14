@@ -22,8 +22,7 @@ Decision sequence: Complete chart → independent mark removal → explicit data
 <!-- workflow-program:start -->
 
 ```javascript
-import { chart, hconcat } from "ggaction";
-import { render } from "ggaction";
+import { chart, hconcat, render } from "ggaction";
 
 export function createResourceRemovalWorkflow() {
   const before = chart()

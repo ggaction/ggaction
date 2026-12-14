@@ -23,8 +23,7 @@ Decision sequence: `createScatterPlot` creates the initial chart; the Advanced
 <!-- workflow-program:start -->
 
 ```javascript
-import { chart, hconcat } from "ggaction";
-import { render } from "ggaction";
+import { chart, hconcat, render } from "ggaction";
 
 export function createEncodingModesWorkflow() {
   const before = chart()

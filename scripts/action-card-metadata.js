@@ -3,6 +3,14 @@ import { isPlotCreator } from "../src/actions/charts/plotRecord.js";
 import { SCALE_OPTION_UNITS } from "../src/grammar/scales/types.js";
 
 const ROLE_ORDER = Object.freeze(["H0", "H1", "H2", "H3", "H4"]);
+// One meaning per tag; the reference prints it beside every tag it assigns.
+export const AUTHORING_ROLE_MEANINGS = Object.freeze({
+  H0: "complete chart or composed structure",
+  H1: "statistical or composite task",
+  H2: "new data, mark, encoding, scale, or coordinate part",
+  H3: "Canvas, presentation, guide, or change to an existing part",
+  H4: "extension primitive"
+});
 
 const analysisChartNames = new Set([
   "createTablePlot",
@@ -287,7 +295,8 @@ export function authoringRoles(action) {
     roles.push("H2");
     if (action.name.startsWith("edit") || action.name.startsWith("remove")) roles.push("H3");
   } else if (action.domain === "core") {
-    roles.push(coreH3Names.has(action.name) ? "H3" : "H2");
+    // A change to an existing part is H3 in every domain; creating a part is H2.
+    roles.push(coreH3Names.has(action.name) || /^(?:edit|remove|revise|apply|replace|navigate|fit)[A-Z]/.test(action.name) ? "H3" : "H2");
   } else if (["axes", "grid", "legend_and_title", "mark-selection"].includes(action.domain)) {
     roles.push("H3");
   } else {

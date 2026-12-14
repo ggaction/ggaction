@@ -130,7 +130,7 @@ are internal operations.
 
 ## Essential invariants
 
-- Actions accept zero arguments or one option object according to their exact signature and returns a new ChartProgram.
+- Each action takes no argument or one option object, as its exact signature shows, and returns a new ChartProgram.
 - Existing programs and caller-owned inputs are never mutated.
 - semanticSpec records chart meaning.
 - graphicSpec stores fully materialized backend-neutral graphics.

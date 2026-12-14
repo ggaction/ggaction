@@ -22,8 +22,7 @@ Decision sequence: faceting → source replay → header and guide policies.
 <!-- workflow-program:start -->
 
 ```javascript
-import { chart } from "ggaction";
-import { render } from "ggaction";
+import { chart, render } from "ggaction";
 
 export function createFacetSourceWorkflow() {
   function source(values) {

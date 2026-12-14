@@ -22,8 +22,7 @@ Decision sequence: line chart → data transform actions → mark rebind.
 <!-- workflow-program:start -->
 
 ```javascript
-import { chart, hconcat } from "ggaction";
-import { render } from "ggaction";
+import { chart, hconcat, render } from "ggaction";
 
 export function createMissingObservationsWorkflow() {
   const rows = [{ t: 1, value: 2 }, { t: 3, value: 6 }];

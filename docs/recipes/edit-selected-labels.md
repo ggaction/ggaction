@@ -22,8 +22,7 @@ Decision sequence: bar facade → final-item selection and placement → collisi
 <!-- workflow-program:start -->
 
 ```javascript
-import { chart, hconcat } from "ggaction";
-import { render } from "ggaction";
+import { chart, hconcat, render } from "ggaction";
 
 export function createSelectedLabelsWorkflow() {
   const before = chart()

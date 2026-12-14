@@ -22,8 +22,7 @@ Decision sequence: scatterplot → theme and mark-style editing.
 <!-- workflow-program:start -->
 
 ```javascript
-import { chart, hconcat } from "ggaction";
-import { render } from "ggaction";
+import { chart, hconcat, render } from "ggaction";
 
 export function createCustomThemeWorkflow() {
   const base = chart()

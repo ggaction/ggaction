@@ -55,9 +55,10 @@ Do not treat screenshots from a previous build as current evidence. If preflight
 reports only an exact-version recommendation, compatible Ruby is allowed; a missing
 runtime, unresolved bundle, or missing browser is a required dependency failure.
 
-Provenance generation reads Git history to distinguish the published baseline,
-runtime source, and example source. Use a full checkout (`git fetch --unshallow`
-for a shallow clone); the documentation CI job sets `fetch-depth: 0`. Chromium
+Provenance generation reads only checked-in files: the release contract, the
+runtime fingerprint, and the changelog's release sections. It needs no Git
+history, and generated pages link examples by release tag or `main`, never by
+commit. Chromium
 is required before the source tests because search regressions execute in a
 real browser, as well as in the later built-site checks.
 

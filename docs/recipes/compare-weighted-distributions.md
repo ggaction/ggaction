@@ -22,8 +22,7 @@ Decision sequence: histogram, density, and ECDF facades → weighted transforms.
 <!-- workflow-program:start -->
 
 ```javascript
-import { chart, hconcat } from "ggaction";
-import { render } from "ggaction";
+import { chart, hconcat, render } from "ggaction";
 
 export function createWeightedDistributionsWorkflow() {
   const base = chart()

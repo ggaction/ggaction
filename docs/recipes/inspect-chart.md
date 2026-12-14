@@ -20,8 +20,7 @@ Use the [browser module setup](../getting-started.md) and a
 <!-- workflow-program:start -->
 
 ```javascript
-import { chart } from "ggaction";
-import { render } from "ggaction";
+import { chart, render } from "ggaction";
 
 export function createInspectionChart() {
   return chart().createCanvas({ width: 420, height: 300, margin: 70 })

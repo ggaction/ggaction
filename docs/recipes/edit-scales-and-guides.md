@@ -22,8 +22,7 @@ Decision sequence: scatterplot → scale editors and axis editors.
 <!-- workflow-program:start -->
 
 ```javascript
-import { chart, hconcat } from "ggaction";
-import { render } from "ggaction";
+import { chart, hconcat, render } from "ggaction";
 
 export function createScaleGuidesWorkflow() {
   const before = chart()

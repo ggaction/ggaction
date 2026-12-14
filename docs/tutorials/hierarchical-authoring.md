@@ -21,8 +21,7 @@ Use the [Getting Started browser module](../getting-started.md), the full packag
 <!-- workflow-program:start -->
 
 ```javascript
-import { chart, hconcat } from "ggaction";
-import { render } from "ggaction";
+import { chart, hconcat, render } from "ggaction";
 
 export function authoringStages() {
   const base = chart()
@@ -131,8 +130,8 @@ An action may have several tags, and a call may skip tags when it delegates.
 | --- | --- | --- |
 | H0 | Complete charts and repeated/composed chart structure | `createScatterPlot`, `createHistogram`, `facet` |
 | H1 | Statistical or composite tasks | `createSummaryData`, `createECDFData`, `createMarkLabels` |
-| H2 | Marks, encodings, scales, coordinates, bindings | `createPointMark`, `encodeX`, `editScale`, `bindMarkData` |
-| H3 | Presentation and guide components | `editPointMark`, `createAxes`, `editXAxisTicks`, `applyTheme` |
+| H2 | Creating data, marks, encodings, scales, coordinates, bindings | `createData`, `createPointMark`, `encodeX`, `createScale`, `bindMarkData` |
+| H3 | Canvas, presentation, guides, and every change to an existing part (edit, revision, removal) | `createCanvas`, `createAxes`, `editPointMark`, `editScale`, `editPlot`, `reviseData` |
 | H4 | Extension primitives | `editSemantic`, `createGraphics`, `editGraphics` |
 
 Role tags, API layers, and packages answer different questions. API layers label
