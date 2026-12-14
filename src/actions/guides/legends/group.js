@@ -151,3 +151,14 @@ export function recordLegendOffsetIntent(before, after, args, { creation = false
   }
   return next;
 }
+
+// Where the author placed the mark's legends: a group's `at`, or their shared edge.
+export function sharedLegendPlacement(program, target) {
+  const at = program.guideConfigs.legendGroups?.[target]?.placement?.at;
+  if (at !== undefined) return { at };
+  const blocks = Object.values(program.guideConfigs.legend ?? {}).filter(config => config?.target === target);
+  const position = [...new Set(blocks.map(config => config.position ?? "right"))];
+  if (position.length !== 1 || position[0] === "right") return {};
+  const align = [...new Set(blocks.map(config => config.align ?? "center"))];
+  return { position: position[0], ...(align.length === 1 && align[0] !== "center" ? { align: align[0] } : {}) };
+}

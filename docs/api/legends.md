@@ -88,7 +88,7 @@ with `at`, and stands beside the plot as usual when that place cannot hold it.
 ## Combining existing blocks
 
 `createLegend({ combine })` on a mark whose legend already explains some of the combined channels
-changes that legend the way `editLegend({ combine })` does: `"size-shape"` moves shape out of a
+changes that legend the way `editLegend({ combine })` does, on the edge the blocks share: `"size-shape"` moves shape out of a
 color/shape block and size out of its own block into one fused block, `"color-size"` joins an existing
 color legend with size, and `"separate"` splits a combined block. A create never leaves an earlier block
 beside a new one that explains the same channel; a block a combined block already explains is revised,

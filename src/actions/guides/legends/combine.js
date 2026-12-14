@@ -7,7 +7,7 @@ import {annotateError} from "../../../core/diagnostics.js";
 
 export function sizeShapeChannels(channels) {
   return annotateError(new Error(`size-shape combine requires shape and size among its channels, got ${JSON.stringify(channels)}. ` +
-    'Add both, or leave out channels to combine them with the blocks the mark already has.'),
+    'Add both, or leave out channels.'),
   {code:'invalid-option',optionPath:'channels',candidates:['shape','size']});
 }
 

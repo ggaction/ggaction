@@ -501,8 +501,7 @@ function resolveRawLegendCreationPlan(program, args = {}, layers = program.seman
   if (requestedPoint !== undefined) {
     if (Object.hasOwn(args, "values")) {
       throw annotateError(new Error(
-        "Combined and categorical legends require a channel block selector for exact values. " +
-        "Name the sampled block: editLegendBlock({ target, channel, values })."
+        "Combined and categorical legends require a channel block selector for exact values."
       ), { code: "invalid-option", reason: "block-option", optionPath: "values", use: "editLegendBlock" });
     }
     const { count, ...categoricalArgs } = args;
@@ -597,22 +596,15 @@ export function resolveLegendCreationPlan(program, args = {}, layers = program.s
     legendGroup: { target, config: prepared.program.guideConfigs.legendGroups[target] } };
 }
 
-const SAMPLED_STEP_KINDS = Object.freeze({
-  createSizeLegend: ["size", ["size"]], createGradientLegend: ["gradient", ["color"]],
-  createIntervalLegend: ["interval", ["color"]], createStrokeGradientLegend: ["strokeGradient", ["stroke"]],
-  createStrokeIntervalLegend: ["strokeInterval", ["stroke"]], createOpacityLegend: ["opacity", ["opacity"]],
-  createStrokeWidthLegend: ["strokeWidth", ["strokeWidth"]]
-});
 const STEP_CONTENT_OPTIONS = new Set(["target", "channels", "inheritAppearance"]);
 
-// A block of another kind may already explain what a creation step would
-// (a combined color-size or size-shape block explains color or size). The
-// step then revises that block with what the request says instead of drawing
-// the same channel twice.
+// A step whose channels a block of another kind already explains revises it.
 function explainingBlock(program, step) {
-  const entry = SAMPLED_STEP_KINDS[step.op];
-  if (entry === undefined) return undefined;
-  const [kind, channels] = entry;
+  const name = /^create(\w+)Legend$/.exec(step.op)?.[1] ?? "";
+  const kind = name.charAt(0).toLowerCase() + name.slice(1);
+  if (kind === "colorSize") return undefined;
+  let channels;
+  try { channels = legendBlockChannels(kind); } catch { return undefined; }
   let target = step.args?.target;
   if (target === undefined) {
     try { target = creationLegendTarget(program, { channels }); } catch { return undefined; }
@@ -655,10 +647,8 @@ export function createLegendFromPlan(program, plan, args = {}) {
   return restoreCreatedLegendChannels(recordLegendOffsetIntent(program, applyLegendCreationPlan(program, plan), args, { creation: true }));
 }
 
-// A combination asked of a mark whose legend already explains some of its
-// channels changes that legend: the channels move into the combined block (or
-// out of it, for "separate"), as editLegend does. A create never leaves the
-// earlier blocks beside a new one that explains the same channels.
+// A combination of channels the mark's legend already shows revises it, as
+// editLegend({ combine }) does.
 function combinationRevision(program, args) {
   if (!Object.hasOwn(args, "combine")) return undefined;
   validateLegendCombine(args.combine);
@@ -669,32 +659,22 @@ function combinationRevision(program, args) {
     return undefined;
   }
   const blocks = Object.entries(program.guideConfigs.legend ?? {}).filter(([, config]) => config.target === target);
-  if (blocks.length === 0) return undefined;
-  if (args.combine === "separate") {
-    if (!blocks.some(([, config]) => ["size-shape", "color-size", "color-size-shape"].includes(config.combine))) return undefined;
+  const own = blocks.flatMap(([kind, config]) => legendBlockChannels(kind, config));
+  const combined = LEGEND_COMBINATION_CHANNELS[args.combine];
+  if (combined === undefined) {
+    if (!blocks.some(([, config]) => Object.hasOwn(LEGEND_COMBINATION_CHANNELS, config.combine))) return undefined;
   } else {
-    const combined = LEGEND_COMBINATION_CHANNELS[args.combine];
     const overlapping = blocks.filter(([kind, config]) => legendBlockChannels(kind, config).some(channel => combined.includes(channel)));
     if (overlapping.length === 0) return undefined;
-    // Blocks the fused size-shape block wholly covers are replaced by the
-    // categorical create itself, which keeps the other blocks in place.
     if (args.combine === "size-shape" && overlapping.every(([kind, config]) => kind !== "series" &&
       legendBlockChannels(kind, config).every(channel => combined.includes(channel)))) return undefined;
-    // A combined block forms a legend group: blocks on several edges need
-    // the request to say where it goes, as a create does.
     prepareLegendGroup(program, { ...args, blockLayout: args.blockLayout ??
       (["left", "right"].includes(args.position ?? "right") ? "column" : "row") }, target, { creation: true });
   }
-  // createLegend's channels name the legends to make; the edit's name all the
-  // legend shows, so the blocks the mark has keep their channels.
-  // The edit infers them from those blocks and the combination; channels the
-  // request adds beyond both are stated with the blocks' own.
-  const shown = new Set([...blocks.flatMap(([kind, config]) => legendBlockChannels(kind, config)),
-    ...(LEGEND_COMBINATION_CHANNELS[args.combine] ?? [])]);
-  const { channels: requested, ...rest } = args;
-  const added = (requested ?? []).filter(channel => !shown.has(channel));
-  return { ...rest, target, ...(added.length === 0 ? {} : { channels: [...new Set([...blocks.flatMap(([kind, config]) =>
-    legendBlockChannels(kind, config)), ...requested])] }) };
+  // The edit's channels are the whole content: only added ones are stated.
+  const { channels: requested = [], ...rest } = args;
+  return requested.some(channel => !own.includes(channel) && !combined?.includes(channel))
+    ? { ...rest, target, channels: [...new Set([...own, ...requested])] } : { ...rest, target };
 }
 
 export const createLegend = /* @__PURE__ */ action(

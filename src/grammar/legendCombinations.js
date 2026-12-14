@@ -7,8 +7,7 @@ export function isSizeShapeChannels(channels) {
   return Array.isArray(channels) && channels.length === 2 &&
     channels.includes('shape') && channels.includes('size');
 }
-// The channels each combination explains together. A color combination uses
-// color or stroke, whichever the point encodes.
+// The channels each combination explains (color or stroke, as encoded).
 export const LEGEND_COMBINATION_CHANNELS = Object.freeze({
   "size-shape": Object.freeze(["shape", "size"]),
   "color-size": Object.freeze(["color", "stroke", "size"]),

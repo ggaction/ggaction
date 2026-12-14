@@ -1,4 +1,3 @@
-import { annotateError } from "../../../../core/diagnostics.js";
 
 import { fixedPlacementError } from "../placement.js";
 import { legendThemeGap } from "../../../theme/state.js";
@@ -163,13 +162,11 @@ export function normalizeContinuousLegend(args, kind, theme) {
   validateOptionObject(args, OPTIONS, "createLegend");
   const position = args.position ?? "right";
   if (!POSITIONS.includes(position)) {
-    throw annotateError(new Error(`Unsupported legend position "${position}".`),
-      { code: "invalid-value", optionPath: "position", candidates: ["right", "left", "bottom", "top", "top-left", "top-right", "bottom-left", "bottom-right"] });
+    throw new Error(`Unsupported legend position "${position}".`);
   }
   const align = args.align ?? "center";
   if (!["left", "center", "right"].includes(align)) {
-    throw annotateError(new Error(`Unsupported legend alignment "${align}".`),
-      { code: "invalid-value", optionPath: "align", candidates: ["left", "center", "right"] });
+    throw new Error(`Unsupported legend alignment "${align}".`);
   }
   if (["left", "right"].includes(position) && align !== "center") {
     throw fixedPlacementError("Side continuous legends require center alignment.", "align", align);
@@ -332,14 +329,12 @@ export function editLegendBackground(program, id, bounds, border) {
 
 export function normalizeItemLegendLayout(args, { multiColumnSide = false } = {}) {
   const position = args.position ?? "right";
-  if (!POSITIONS.includes(position)) throw annotateError(new Error(`Unsupported legend position "${position}".`),
-      { code: "invalid-value", optionPath: "position", candidates: ["right", "left", "bottom", "top", "top-left", "top-right", "bottom-left", "bottom-right"] });
+  if (!POSITIONS.includes(position)) throw new Error(`Unsupported legend position "${position}".`);
   const side = ["left", "right"].includes(position) || isPlotLegend({ position });
   const layout = args.layout === undefined ? "edge" : args.layout;
   if (layout !== "edge") throw new Error('This legend requires layout "edge".');
   const align = args.align ?? "center";
-  if (!["left", "center", "right"].includes(align)) throw annotateError(new Error(`Unsupported legend alignment "${align}".`),
-      { code: "invalid-value", optionPath: "align", candidates: ["left", "center", "right"] });
+  if (!["left", "center", "right"].includes(align)) throw new Error(`Unsupported legend alignment "${align}".`);
   const direction = args.direction ?? (side ? "vertical" : "horizontal");
   if (!["horizontal", "vertical"].includes(direction)) throw new Error(`Unsupported legend direction "${direction}".`);
   const columns = args.columns;

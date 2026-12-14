@@ -10,6 +10,7 @@ import { scopeFacadeAxes, planFacadeAxes } from "./facadeAxes.js";
 import { assertGuideOptions, guideConflict, resolveStoredGuideCoordinate } from "./reuse.js";
 import { planFacadeLegend } from "./facadeLegend.js";
 import { createLegendFromPlan } from "./legends/categorical/actions.js";
+import { sharedLegendPlacement } from "./legends/group.js";
 import { CATEGORICAL_LEGEND_KINDS, legendBlockChannels } from "../../grammar/legendBlocks.js";
 
 function facadeGridNames(direction) {
@@ -123,24 +124,14 @@ export function fulfillFacadeGuides(program, guides, target, explicitGuides = gu
 // the legend of a field: a hue appended to it takes the default legend.
 const OWN_LEGEND_ACTIONS = Object.freeze(new Set(["createGradientPlot"]));
 
-// The new block joins the mark's legends where the author placed them: at a
-// group's `at`, or on the edge (and alignment) every block of the mark shares.
-function sharedLegendPlacement(program, target) {
-  const at = program.guideConfigs.legendGroups?.[target]?.placement?.at;
-  if (at !== undefined) return { at };
-  const blocks = Object.values(program.guideConfigs.legend ?? {}).filter(config => config?.target === target);
-  const position = [...new Set(blocks.map(config => config.position ?? "right"))];
-  if (position.length !== 1 || position[0] === "right") return {};
-  const align = [...new Set(blocks.map(config => config.align ?? "center"))];
-  return { position: position[0], ...(align.length === 1 && align[0] !== "center" ? { align: align[0] } : {}) };
-}
+const placementOf = options => Object.fromEntries(["position", "at", "align", "offset", "alongOffset"]
+  .filter(key => options[key] !== undefined).map(key => [key, options[key]]));
 
 export function followEncodingLegend(program, target, channel, legend = {}, creator) {
   const said = OWN_LEGEND_ACTIONS.has(creator) || !isPlainObject(legend) ? {} : legend;
-  const placed = ["position", "at", "align", "offset", "alongOffset"].some(key => said[key] !== undefined);
+  const placed = Object.keys(placementOf(said)).length > 0;
   const placement = placed ? {} : sharedLegendPlacement(program, target);
-  // Where the mark's legends stand, and where a legend of its own would
-  // stand when that place cannot hold the new block.
+  // There, else where a legend of its own would stand.
   const attempts = Object.keys(placement).length === 0 ? [said] : [{ ...placement, ...said }, said];
   for (const options of attempts) {
     const followed = followWith(program, target, channel, options);
@@ -157,14 +148,10 @@ function followWith(program, target, channel, options) {
     const shown = Object.entries(program.guideConfigs.legend ?? {})
       .filter(([kind, config]) => CATEGORICAL_LEGEND_KINDS.includes(kind) && config?.target === target)
       .flatMap(([kind, config]) => legendBlockChannels(kind, config));
-    const { position, at, align } = options;
-    // Said again where the author placed the mark's legends, the new block
-    // may stand on its own there.
-    if (shown.includes(channel) || shown.length === 0 && position === undefined && at === undefined) return program;
+    if (shown.includes(channel) || shown.length === 0 && options.position === undefined && options.at === undefined) return program;
     const channels = [...new Set([...shown, channel])].filter(name => layer?.encoding?.[name]?.scale !== undefined);
     try {
-      return program.createLegend({ ...(at === undefined ? {} : { at }), ...(position === undefined ? {} : { position }),
-        ...(align === undefined ? {} : { align }), target, channels });
+      return program.createLegend({ ...placementOf(options), target, channels });
     } catch {
       // No legend of this mark fits here (another plot's holds the slot): the
       // encoding stands without one.

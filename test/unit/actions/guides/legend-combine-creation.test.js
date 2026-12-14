@@ -78,3 +78,12 @@ test("options a legend block does not have are refused typed, and the call they 
   assert.equal(refusal(() => sampled.editLegend({ target: "plot", values: [2, 6] }))?.use, "editLegendBlock");
   assert.doesNotThrow(() => sampled.editLegendBlock({ target: "plot", channel: "size", values: [2, 6] }));
 });
+
+for (const position of ["bottom", "left", "top"]) {
+  test(`blocks that share the ${position} edge keep it when combined`, () => {
+    const placed = scatter({ shape: "k", color: "k" }).editLegend({ position });
+    for (const combined of [placed.editLegend({ target: "plot", combine: "size-shape" }), placed.createLegend({ combine: "size-shape" })]) {
+      assert.ok(Object.values(combined.guideConfigs.legend).every(config => config.position === position), position);
+    }
+  });
+}

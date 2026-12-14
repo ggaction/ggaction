@@ -287,8 +287,7 @@ function scaleOf(layer, channel) {
 function carriedGuides(program, owner, guides, from, to) {
   if (guides === false) return { guides: false };
   const polar = PLOT_KINDS[from]?.polar === true || PLOT_KINDS[to]?.polar === true;
-  // Axes do not cross between polar and Cartesian kinds; what the plot's
-  // legend was told (taken away included) does.
+  // Axes stay with polar or Cartesian kinds; the legend decision crosses.
   if (polar && from !== to) return guides?.legend === undefined ? {} : { guides: { legend: guides.legend } };
   const cartesian = owner.encoding?.x?.scale !== undefined || owner.encoding?.y?.scale !== undefined;
   if (!cartesian || polar) return guides === undefined ? {} : { guides };
@@ -394,8 +393,7 @@ function removeRevivedGuides(program, before, baseline, targets, scales) {
   const explained = (program, config) => Object.values(program?.guideConfigs.legend ?? {}).some(legend =>
     legend !== undefined && targets.includes(legend.target) &&
     (legend.kind === config.kind || legend.field !== undefined && legend.field === config.field));
-  // A legend is taken away only while the plot still encodes what it
-  // explained: one that went with its encoding had nothing left to explain.
+  // Only a legend of what the plot still encodes was taken away.
   const encodes = (kind, config) => legendBlockChannels(kind, config).some(channel =>
     targets.some(target => findLayer(before, target)?.encoding?.[channel]?.scale !== undefined));
   for (const [kind, config] of Object.entries(next.guideConfigs.legend ?? {})) {

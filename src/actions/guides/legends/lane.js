@@ -46,8 +46,7 @@ function alignLegendTextBoxes(program, ids) {
   return next;
 }
 
-// A block a composition collects is drawn by its parent, in the parent's
-// frame: the view's own Canvas does not have to hold it.
+// A collected block needs no room in its view.
 function laneCanvas(program, canvas, kinds) {
   const collected = program.context.compositionCollectedLegends;
   return kinds.length > 0 && kinds.every(kind => collected?.includes(kind)) ? { ...canvas, deferCanvasFit: true } : canvas;

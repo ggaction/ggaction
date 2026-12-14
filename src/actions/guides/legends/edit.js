@@ -15,7 +15,7 @@ import { localLegendPosition, localLegendPlacement } from "../../../materializat
 import { mergeLegendTitleStyle } from "../../../grammar/legendTitleStyle.js";
 import { recordLegendOffsetIntent } from "./group.js";
 import { sizeShapeChannels } from "./combine.js";
-import { prepareLegendGroup } from "./group.js";
+import { prepareLegendGroup, sharedLegendPlacement } from "./group.js";
 import { PLOT_LEGEND_POSITIONS } from "../../../layout/legend.js";
 import { carriedLegendSettings } from "./carriedSettings.js";
 import { withGuideLayoutValidation } from "../../../materialization/guides/layout.js";
@@ -423,23 +423,14 @@ function editSampledLegend(program, kind, previous, args, preserveAppearance = f
   return next.rematerializeLegend();
 }
 
-// Where a block stands; its own item spacing stays its own.
-const ITEM_LAYOUT_KEYS = Object.freeze(["position", "layout", "align", "direction", "columns", "titlePosition", "offset"]);
-
-// The placement a whole-legend layout edit gives a size block, as editLegend
-// would give it to that block alone. A setting only the categorical block can
-// take (several columns beside the plot) leaves the size block's own.
+// A whole-legend layout as the size block takes it, else its edge alone.
 function sizeBlockLayout(size, args) {
-  const layout = Object.fromEntries(ITEM_LAYOUT_KEYS.filter(key => args[key] !== undefined && args[key] !== "auto")
-    .map(key => [key, args[key]]));
-  if (Object.keys(layout).length === 0) return {};
-  for (const said of [layout, layout.position === undefined ? undefined : { position: layout.position }]) {
-    if (said === undefined) continue;
+  const layout = Object.fromEntries(["position", "layout", "align", "direction", "columns", "titlePosition", "offset"]
+    .filter(key => args[key] !== undefined && args[key] !== "auto").map(key => [key, args[key]]));
+  for (const said of Object.keys(layout).length ? [layout, ...(layout.position ? [{ position: layout.position }] : [])] : []) {
     try {
       return normalizeItemLegendLayout({ ...carriedLegendSettings(size, said), ...said, titleStyle: size.titleStyle });
-    } catch {
-      // Fall back to the edge alone.
-    }
+    } catch { /* next */ }
   }
   return {};
 }
@@ -465,9 +456,7 @@ function resolveCompanionSizeEdit(program, previous, size, args) {
     ...(args.overflow !== undefined && program.resolvedScales[size.scale]?.type === "ordinal"
       ? { overflow: normalizeLegendOverflow(args.overflow) } : {})
   };
-  // A layout said to the whole legend lays out its size block too. While the
-  // block follows its categorical sibling the placement is recorded on it as
-  // well, so it stays where it was told when that sibling is removed.
+  // Recorded on a following size block, so it stays when its sibling goes.
   if (size.inheritPosition !== false) Object.assign(config, sizeBlockLayout(config, args));
   if (args.labels === undefined && args.titleStyle === undefined) return config;
   const labels = size.inheritAppearance
@@ -479,8 +468,7 @@ function resolveCompanionSizeEdit(program, previous, size, args) {
     titleStyle: normalizeLegendTitleOptions(args.titleStyle, "editLegend.titleStyle", titleStyle, true) };
 }
 
-// An option a legend block of this family does not have: typed, naming the
-// option, so the caller can drop it or name a block that has it.
+const MULTI_BLOCK_VALUES = "A target with multiple legend blocks requires a channel block selector for exact values.";
 function blockOption(message, optionPath, use) {
   return annotateError(new Error(message), { code: "invalid-option", reason: "block-option", optionPath, ...(use === undefined ? {} : { use }) });
 }
@@ -489,8 +477,7 @@ function resolveCategoricalEdit(program, kind, previous, size, args, storedOrder
   if (size !== undefined) size=patchLegendSpacing(size,args);
   ({previous,args}=prepareLegendSpacingEdit(previous,args));
   if (args.values !== undefined) {
-    throw blockOption("Combined and categorical legends require a channel block selector for exact values. " +
-      "Name the sampled block: editLegendBlock({ target, channel, values }).", "values", "editLegendBlock");
+    throw blockOption("Combined and categorical legends require a channel block selector for exact values.", "values", "editLegendBlock");
   }
   if (args.gradient !== undefined) {
     throw blockOption("Categorical legends do not accept gradient.", "gradient");
@@ -789,12 +776,9 @@ function editLegendImplementation(args = {}, skipGroup = false, positionIntent =
       }
       if (Object.hasOwn(args, "combine")) throw new Error("Selected legend edits cannot change combine.");
       if (args.blockLayout !== undefined || args.at !== undefined) {
-        // `at` and `blockLayout` place a target's whole legend group; one
-        // block takes an edge or corner anchor of its own.
         const optionPath = args.at !== undefined ? "at" : "blockLayout";
         throw annotateError(new Error("Selected legend blocks do not accept whole-group blockLayout or at. " +
-          `Leave out channel to place the whole legend: editLegend({ target: "${target}", ${optionPath}: ... }), ` +
-          `or give this block an anchor of its own: editLegend({ target: "${target}", channel: "${args.channel}", position: "top-left" }).`),
+          `Leave out channel to place the whole legend, or give the block a position of its own.`),
         { code: "invalid-option", reason: "group-placement", optionPath, target, use: "editLegend" });
       }
       let program = this;
@@ -874,7 +858,7 @@ function editLegendImplementation(args = {}, skipGroup = false, positionIntent =
       const layoutOnly = Object.keys(patch).every(key => key === "target" || LEGEND_LAYOUT_KEYS.includes(key));
       if (layoutOnly) return editEveryBlockLayout(prepared.program, target, args, patch);
       if (args.combine === undefined && Object.values(this.guideConfigs.legend ?? {}).some(config=>config.target===target&&["size-shape","color-size","color-size-shape"].includes(config.combine))) {
-        if(args.values!==undefined&&legendBlockDescriptors(prepared.program,target).length>1)throw blockOption('A target with multiple legend blocks requires a channel block selector for exact values. Name the block: editLegendBlock({ target, channel, values }).', 'values', 'editLegendBlock');
+        if(args.values!==undefined&&legendBlockDescriptors(prepared.program,target).length>1)throw blockOption(MULTI_BLOCK_VALUES, 'values', 'editLegendBlock');
         let edited = prepared.program;
         const shared = {...args};
         for (const key of ["position","align","offset","blockLayout","at"]) delete shared[key];
@@ -901,14 +885,16 @@ function editLegendImplementation(args = {}, skipGroup = false, positionIntent =
         !(args.channels.includes("size") && args.channels.includes("shape"))) {
         throw sizeShapeChannels(args.channels);
       }
-      // The blocks the target has, and the channels the combination explains
-      // that its mark encodes: a combined block takes them from where they are.
+      // A combined block takes the encoded channels it explains from their blocks.
       const layer = findLayer(this, target);
       const combined = (LEGEND_COMBINATION_CHANNELS[args.combine] ?? [])
         .filter(channel => layer?.encoding?.[channel]?.scale !== undefined);
       const channels = args.channels ?? [...new Set([
         ...legendBlockDescriptors(this, target).flatMap(block=>block.channels), ...combined])];
-      return editLegendContent(this, target, {...args, channels}, positionIntent);
+      // The blocks it joins keep the edge they share.
+      const { at: _at, ...shared } = ["position", "at", "align", "offset", "alongOffset"].some(key => args[key] !== undefined)
+        ? {} : sharedLegendPlacement(this, target);
+      return editLegendContent(this, target, {...shared, ...args, channels}, {position: args.position ?? shared.position});
     }
     if (args.channels !== undefined) return editLegendContent(this, target, args, positionIntent);
     const configs = this.guideConfigs.legend ?? {};
@@ -923,8 +909,7 @@ function editLegendImplementation(args = {}, skipGroup = false, positionIntent =
       throw new Error("Multiple legend blocks require editLegendBlock with an explicit channel for appearance or samples.");
     }
     if (args.values !== undefined && ownedKinds.length > 1) {
-      throw blockOption("A target with multiple legend blocks requires a channel block selector for exact values. " +
-        "Name the block: editLegendBlock({ target, channel, values }).", "values", "editLegendBlock");
+      throw blockOption(MULTI_BLOCK_VALUES, "values", "editLegendBlock");
     }
     const categoricalKinds = ["series", "color", "stroke"].filter(
       kind => configs[kind]?.target === target

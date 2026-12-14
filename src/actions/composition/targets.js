@@ -87,9 +87,7 @@ function scopedSelectionOptions(program, path, operation, options) {
   return options;
 }
 
-// A shared color legend explains one shared scale. Every view whose color
-// block it collects owns it equally, so an edit said to any of those blocks is
-// said to all of them: what is drawn never depends on which view is placed first.
+// Each view a shared color legend collects owns it: an edit to one goes to all.
 const SHARED_LEGEND_EDITS = new Set(["editLegend", "editLegendBlock", "editLegendLayout", "editLegendLabels",
   "editLegendTitle", "editLegendSymbols", "editLegendBorder", "removeLegend"]);
 
@@ -106,41 +104,27 @@ function sharedColorLegendMembers(program, path = [], result = []) {
   return result;
 }
 
-const samePath = (a, b) => a.length === b.length && a.every((id, index) => id === b[index]);
-
-function colorBlockChannels(view, id) {
-  const entry = Object.entries(view.guideConfigs.legend ?? {})
-    .find(([kind, config]) => (id === undefined || config.target === id) && legendBlockChannels(kind, config).includes("color"));
-  return entry === undefined ? undefined : legendBlockChannels(...entry);
-}
-
-function concernsColorBlock(operation, options) {
-  if (operation === "removeLegend") return options.channels === undefined || options.channels.includes("color");
-  return options.channel === undefined || options.channel === "all" || options.channel === "color";
-}
+const covers = (target, member) => JSON.stringify(target.childPath) === JSON.stringify(member.childPath) &&
+  (target.id === undefined || member.id === undefined || target.id === member.id);
 
 function sharedLegendFanOut(program, operation, targets, options) {
-  if (!SHARED_LEGEND_EDITS.has(operation) || !concernsColorBlock(operation, options)) return [];
-  const edits = [];
-  for (const members of sharedColorLegendMembers(program)) {
-    const edited = members.find(member => targets.some(target => !target.facetSource &&
-      samePath(target.childPath, member.childPath) && (target.id === undefined || member.id === undefined || target.id === member.id)));
-    if (edited === undefined) continue;
-    for (const member of members) {
-      if (member === edited || targets.some(target => samePath(target.childPath, member.childPath) &&
-        (target.id === undefined || target.id === member.id))) continue;
-      edits.push({ edited, member });
-    }
-  }
-  return edits;
+  const color = operation === "removeLegend" ? options.channels?.includes("color") ?? true
+    : [undefined, "all", "color"].includes(options.channel);
+  if (!SHARED_LEGEND_EDITS.has(operation) || !color) return [];
+  return sharedColorLegendMembers(program).flatMap(members => {
+    const edited = members.find(member => targets.some(target => !target.facetSource && covers(target, member)));
+    return edited === undefined ? [] : members.filter(member => !targets.some(target => covers(target, member)))
+      .map(member => ({ edited, member }));
+  });
 }
 
 function memberOptions(view, operation, options, member) {
   const { target: _target, ...rest } = options;
-  const own = member.id === undefined ? {} : { target: member.id };
-  if (operation !== "removeLegend") return { ...rest, ...own };
-  const channels = colorBlockChannels(view, member.id);
-  return { ...rest, ...own, ...(channels === undefined ? {} : { channels: [...channels] }) };
+  const own = member.id === undefined ? rest : { ...rest, target: member.id };
+  if (operation !== "removeLegend") return own;
+  const entry = Object.entries(view.guideConfigs.legend ?? {}).find(([kind, config]) =>
+    (member.id === undefined || config.target === member.id) && legendBlockChannels(kind, config).includes("color"));
+  return entry === undefined ? own : { ...own, channels: [...legendBlockChannels(...entry)] };
 }
 
 // Explicit public dispatch only. Edits run on immutable candidates, then shared
@@ -181,9 +165,6 @@ export function dispatchActionTargets(program, wrappedAction, args) {
       try {
         return wrappedAction.call(candidate, memberOptions(candidate, operation, options, member));
       } catch (error) {
-        // A block of another family may not take the request as said. It
-        // takes the presentation the edited block now has, as a new adjacent
-        // view does.
         const presentation = operation === "removeLegend" || edited.id === undefined ? []
           : adjacentLegendPresentation(source, edited.id, candidate);
         if (presentation.length === 0) throw error;

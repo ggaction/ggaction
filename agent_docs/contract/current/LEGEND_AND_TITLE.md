@@ -254,7 +254,7 @@ type TitleWrap = "word" | "character";
 
 Canonical automatically named two-dimensional count fields infer the legend title `Count` using the Bin2D owner and its output-field contract, including when guide creation is deferred until after layering. Authored output aliases and explicit titles remain unchanged.
 
-- `combine`을 준 `createLegend`는 mark의 기존 범례가 결합 channel 중 일부를 이미 설명하면 `editLegend({combine})`처럼 그 범례를 고친다. `"size-shape"`는 color/shape series block의 shape와 독립 size block의 size를 하나의 fused block으로 옮기고, `"color-size"`는 기존 color 범례를 size와 결합하며, `"separate"`는 결합 block을 나눈다. 결합 block이 이미 설명하는 범례를 다시 만들면 새 block을 더하지 않고 기존 block을 고친다(singular guide rule). 결합 block이 덮는 block만 있는 size-shape는 기존 생성 경로로 대체하며 다른 block의 순서를 유지한다. 서로 다른 edge의 block을 결합하면서 `position`이 없으면 기존 typed refusal(`invalid-option`, `optionPath: "position"`, candidates)을 유지한다.
+- `combine`을 준 `createLegend`는 mark의 기존 범례가 결합 channel 중 일부를 이미 설명하면 `editLegend({combine})`처럼 그 범례를 고친다. `"size-shape"`는 color/shape series block의 shape와 독립 size block의 size를 하나의 fused block으로 옮기고, `"color-size"`는 기존 color 범례를 size와 결합하며, `"separate"`는 결합 block을 나눈다. 결합 block이 이미 설명하는 범례를 다시 만들면 새 block을 더하지 않고 기존 block을 고친다(singular guide rule). 결합 block이 덮는 block만 있는 size-shape는 기존 생성 경로로 대체하며 다른 block의 순서를 유지한다. 서로 다른 edge의 block을 결합하면서 `position`이 없으면 기존 typed refusal(`invalid-option`, `optionPath: "position"`, candidates)을 유지한다. 모든 block이 같은 edge(및 alignment)에 있으면 `createLegend`·`editLegend`의 결합 block도 그 edge에 놓는다.
 - `"size-shape"`의 `channels`는 `shape`와 `size`를 포함해야 하며 그 밖의 channel은 각자 block을 유지한다. 둘 중 하나가 없으면 `invalid-option`, `optionPath: "channels"`, candidates `["shape","size"]`로 거부한다.
 - Evidence: `test/unit/actions/guides/legend-combine-creation.test.js`.
 
