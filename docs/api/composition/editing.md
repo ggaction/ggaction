@@ -315,7 +315,11 @@ A collected block does not need room in its own view: it can move to any edge.
 Blocks of a group placed with `at` keep their stack when collected.
 Its offset is measured from the combined plot bounds. Existing child margins are reused,
 so adding a neighbour does not insert a second empty legend lane. Automatic offsets clear
-retained chart content; an explicit offset is preserved and rejects a collision. Free `at`
+retained chart content. An explicit offset is the least distance: where the legend would
+stand on an axis or label a view keeps, it is placed that far beyond it instead, and the
+offset you gave is kept for later edits. Only views that ask for `layout: "strict"` reject
+the collision, with `reason: "guide-collision"`, `optionPath: "offset"`, the offset that
+clears it in `limit`, and `use: "editCanvas"`. Free `at`
 coordinates remain relative to the combined plot origin.
 The combined symbols retain their shape meaning;
 unrelated size legends and conflicting shape mappings remain separate. Disabling color

@@ -160,8 +160,12 @@ the parent declaration. `createLegend` remains an action for unit charts.
 
 Corners and free `at` coordinates use the final plot union. Explicit local block anchors
 use the same union. Occupied text, symbols and border must fit and clear retained axes,
-headers and the chart title. A layout edit that makes the union too small fails without
-changing the previous program. Parent styles and automatic title/sample/offset policies
+headers and the chart title. When `facet`, `facetGrid` or `repeat` creates a legend inside
+plots that are too small for it, the cells gain the room it lacks. An outside legend's
+`offset` is the least distance from the plots: where the legend would stand on an axis or
+a header, it is placed that far beyond it. A layout edit that makes the union too small
+for an in-plot legend fails without changing the previous program; read
+`getErrorDetails(error).reason` (`guide-space` or `guide-collision`). Parent styles and automatic title/sample/offset policies
 survive data, source, scale, theme, text-metric and layout changes and editable persistence.
 Shared appearance scales and compatible source mark recipes are required in every child.
 
@@ -359,6 +363,17 @@ lane instead. If the source has no concrete legend and `facet` infers the
 legacy categorical shared legend, the default remains `right`. Subsequent
 `editCompositionLayout` calls preserve the promoted edge and alignment.
 
+A legend `offset` you give is the least distance from the plots, as it is for
+facet headers. Where that distance would put the legend on a retained axis or
+on a header (one wider than its panel, for example), the legend is placed that
+far beyond what it would cover, and the figure makes the room. The offset you
+gave is kept, so the legend returns to it when the obstacle goes. A unit that
+asks for `layout: "strict"` rejects the collision instead:
+`getErrorDetails(error)` reports `reason: "guide-collision"`,
+`optionPath: "offset"`, the offset that clears it in `limit`, and
+`use: "editCanvas"` (`editCanvas({ layout: "auto" })` on the unit lets the
+legend move).
+
 Shared auto domains use the full faceted result; independent auto domains are
 resolved from each cell. An explicit semantic domain always wins. Regression,
 density, interval/error-band, and box-summary/outlier datasets are replayed
@@ -405,6 +420,13 @@ is returned.
 Create a chart title after `facet` so the title is owned directly by the
 parent. A title that already fits the unit Canvas is promoted for authoring
 order compatibility rather than repeated in every cell.
+
+A parent title is never refused because it does not fit the figure. Without
+`maxWidth` it wraps to the room the figure has. With a `maxWidth` wider than
+the figure, or an `alongOffset` that moves it past an edge, the Canvas grows
+on that side to hold it, as a single chart's Canvas does, and returns to its
+size when the title fits again. Only a unit that asks for `layout: "strict"`
+rejects such a title (`reason: "canvas-overflow"`, `use: "editCanvas"`).
 
 The parent title aligns to the union of the child plot bounds, excluding cell
 margins and the shared legend. Each repeated header is likewise centered on

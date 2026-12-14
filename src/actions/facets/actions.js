@@ -538,13 +538,56 @@ function sizedForCells(unit, args, tracks) {
 // legend taller than a short one), from the unit at its own size: the
 // share-out that follows finds the closest figure the cells can be drawn at.
 function composeAtShare(unit, sized, compose) {
-  if (sized === unit) return compose(unit);
+  const forRoom = refusal => getErrorDetails(refusal)?.reason === "facet-header-space" || isGuideSpaceError(refusal);
   try {
     return compose(sized);
   } catch (error) {
-    if (getErrorDetails(error)?.reason !== "facet-header-space" && !isGuideSpaceError(error)) throw error;
-    return compose(unit);
+    if (!forRoom(error)) throw error;
+    let retried = error;
+    if (sized !== unit) {
+      try {
+        return compose(unit);
+      } catch (own) {
+        // The unit's own size is one more try for room: what it was refused
+        // for at its share is the answer unless it is refused for room again.
+        if (!forRoom(own)) throw error;
+        retried = own;
+      }
+    }
+    return composeWithPlotRoom(unit, compose, retried);
   }
+}
+
+const PLOT_ROOM_PASSES = 4;
+
+// What the facet draws inside each plot (a legend the author placed there)
+// can need a larger plot than the unit has. The refusal says by how much, and
+// the unit gains that much, the way a chart's own Canvas grows by the plot
+// shortfall of what is drawn in it. An exact layout keeps the refusal.
+function composeWithPlotRoom(unit, compose, refusal) {
+  let current = unit, error = refusal;
+  for (let pass = 0; pass < PLOT_ROOM_PASSES; pass += 1) {
+    const shortfall = isGuideSpaceError(error) ? getErrorDetails(error).plotShortfall : undefined;
+    const size = findCanvasGraphic(current)?.properties, canvas = current.materializationConfigs.canvas;
+    if (!(shortfall?.width > 0 || shortfall?.height > 0) || canvas?.layout === "strict" || !Number.isFinite(size?.width)) break;
+    let roomier;
+    try {
+      roomier = current.editCanvas({ ...(canvas.plot === undefined
+        ? { width: size.width + Math.ceil(shortfall.width), height: size.height + Math.ceil(shortfall.height) }
+        : { plot: { width: canvas.plot.width + Math.ceil(shortfall.width), height: canvas.plot.height + Math.ceil(shortfall.height) } }) });
+    } catch {
+      break;
+    }
+    // The room is not a size the author gave the unit: it keeps how its own size was given.
+    current = canvas.size === undefined ? roomier : roomier._withCanvasConfig({ ...roomier.materializationConfigs.canvas, size: canvas.size });
+    try {
+      return compose(current);
+    } catch (retried) {
+      if (!isGuideSpaceError(retried)) break;
+      error = retried;
+    }
+  }
+  throw error;
 }
 
 function partitionFacetAction(op, description, definitionResolver) {

@@ -181,6 +181,9 @@ This release makes a chart editable by appending one call: the call does not dep
 - **A regression and a color series agree in either order.** `encodeColor({ field })` on a scatter plot with a regression fits one line per series, as `createRegression` after the color does; a series too small to fit falls back to one line for all points. The first order used to be refused, the second to throw an untyped error.
 - **Removing an offset stacks the series.** `removeEncoding({ channel: "xOffset" })` (or `yOffset`) on grouped bars is `layoutSeries({ mode: "stack" })`, the one layout without offsets: the bars stay drawn in their bands. It used to be refused, and before that to leave the mark drawing nothing.
 - **A series with a single point bounds no band.** `createHorizonPlot` and `createAreaPlot` on data where some series hold one row draw the series that have two or more and skip the others, instead of throwing "requires at least two points".
+- **A title on a faceted or concatenated chart is no longer refused for not fitting.** It wraps to the composition (never narrower than 96 px), and a `maxWidth` or `alongOffset` that carries it past the figure makes the Canvas grow on that side. Charts built from `layout: "strict"` views refuse with `reason: "canvas-overflow"`.
+- **A legend drawn once for a facet or concatenation treats an authored `offset` as the least distance** and moves clear of axes, labels and headers; the figure may be larger. Strict views refuse with `reason: "guide-collision"`, `optionPath: "offset"` and the clearing offset in `limit`.
+- `facet`, `facetGrid` and `repeat` give cells the room an in-plot parent legend lacks at creation; a facet whose in-plot legend does not fit no longer fails with the internal `Local plot bounds … must fit its placement`, and the refusals that remain are typed.
 
 ### Earlier decisions survive later edits
 
