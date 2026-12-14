@@ -504,6 +504,19 @@ Evidence: `test/unit/grammar/stroke-style.test.js`, `test/unit/grammar/rounded-r
 - ✅ Covered: inferred/explicit target, exact semantic-position restoration, config cleanup and immutable prior state.
 - Evidence: `test/unit/actions/marks/point-packing.test.js`.
 
+## Missing values
+
+- Point, Bar, Rect, Tick, Rule, row-backed Text의 `missing`은 `"skip" | "error"`이며 `"drop"`/`"drop-row"`는 `"skip"`으로
+  저장한다(`validateItemMissing`). Mark action에서 생략하면 이전처럼 error다(`resolveItemMissing`).
+- Plot action(`createScatterPlot`, `createBarPlot`, `createHeatmap`, `createLinePlot`, 통계 plot)은 정책을 말하지 않고 row가
+  매핑한 field 값을 빠뜨리면 mark에 `"skip"`(line은 break를 그릴 수 있을 때 `"break"`)을 저장한다(`plotMissing`,
+  `prepareFacadeMissingData`). 완전한 row에서는 아무것도 저장하지 않으므로 이전 spec과 같다. `scale.unknown`을 말한 field는
+  fallback이 그리므로 세지 않는다. `inspectProgram`은 skip한 mark마다
+  `{ code: "missing-input", reason: "missing-skipped", resource: mark }` finding으로 뺀 row 수와 field를 말한다.
+- Line/Area의 `missing`은 `"skip" | "break" | "error"`이며 skip은 `"break"`로 저장한다. `createLinePlot({ missing })`은
+  `line.missing`과 같다.
+- Evidence: `test/unit/actions/charts/missing-values-draw.test.js`.
+
 ## `removeMark`
 
 제거한 owner와 owned child가 사용하던 scale에 다른 consumer가 남으면 domain과 그 consumer의
@@ -532,6 +545,90 @@ mark/guide를 다시 계산한다. Explicit domain과 consumer가 없는 named s
 - ✅ Covered: explicit/current owner, unknown/generated-child target, ordinary shared-resource removal,
   regression ownership closure, derived-data release, selection/highlight cleanup and immutability.
 - Evidence: `test/unit/actions/marks/remove-mark.test.js` and Roadmap 3 focused-editing Gate.
+
+## `removeReferenceLine`
+
+- Signature: `removeReferenceLine({ target? } = {})`.
+- `createReferenceLine`가 만든 reference line를 지운다. 대상은 `chartNoteKinds`(`src/selectors/layers.js`)가 `referenceLine`로
+  분류하는 layer뿐이다(reference line/band는 `referenceAuthoring` 또는 `statisticalReference` config를 가진 rule/rect,
+  statistical reference는 `statisticalReference` config, annotation은 상수 text datum을 가진 text mark 또는 screen anchor).
+  선택은 `resolveEligibleLayer`의 explicit/current/unique 규칙을 따르고, 실제 제거는 `removeMark({ target })`가 소유한다
+  (owned data, legend, scale consumer 정리가 같다).
+- 그 종류가 없으면 `missing-resource`이고 author가 쓴 요청이면 program을 그대로 돌려준다. 다른 종류의 mark를 target하면
+  `{ reason: "mark-type" }`이며 역시 그대로 돌려준다. 여러 개 중 current가 아니면 `ambiguous-resource`와 `candidates`.
+
+### Formal values — `removeReferenceLine`
+
+- Implemented: `removeReferenceLine(options?: { target?: UserId })`.
+- Proposed (NOT IMPLEMENTED): —
+
+### Value coverage — `removeReferenceLine`
+
+- ✅ Covered: untargeted/targeted removal, absent kind no-op, other-kind target no-op, removeMark effects.
+- Evidence: `test/unit/actions/marks/note-removers.test.js`.
+
+## `removeReferenceBand`
+
+- Signature: `removeReferenceBand({ target? } = {})`.
+- `createReferenceBand`가 만든 reference band를 지운다. 대상은 `chartNoteKinds`(`src/selectors/layers.js`)가 `referenceBand`로
+  분류하는 layer뿐이다(reference line/band는 `referenceAuthoring` 또는 `statisticalReference` config를 가진 rule/rect,
+  statistical reference는 `statisticalReference` config, annotation은 상수 text datum을 가진 text mark 또는 screen anchor).
+  선택은 `resolveEligibleLayer`의 explicit/current/unique 규칙을 따르고, 실제 제거는 `removeMark({ target })`가 소유한다
+  (owned data, legend, scale consumer 정리가 같다).
+- 그 종류가 없으면 `missing-resource`이고 author가 쓴 요청이면 program을 그대로 돌려준다. 다른 종류의 mark를 target하면
+  `{ reason: "mark-type" }`이며 역시 그대로 돌려준다. 여러 개 중 current가 아니면 `ambiguous-resource`와 `candidates`.
+
+### Formal values — `removeReferenceBand`
+
+- Implemented: `removeReferenceBand(options?: { target?: UserId })`.
+- Proposed (NOT IMPLEMENTED): —
+
+### Value coverage — `removeReferenceBand`
+
+- ✅ Covered: untargeted/targeted removal, absent kind no-op, other-kind target no-op, removeMark effects.
+- Evidence: `test/unit/actions/marks/note-removers.test.js`.
+
+## `removeStatisticalReference`
+
+- Signature: `removeStatisticalReference({ target? } = {})`.
+- `createStatisticalReference`가 만든 statistical reference를 지운다. 대상은 `chartNoteKinds`(`src/selectors/layers.js`)가 `statisticalReference`로
+  분류하는 layer뿐이다(reference line/band는 `referenceAuthoring` 또는 `statisticalReference` config를 가진 rule/rect,
+  statistical reference는 `statisticalReference` config, annotation은 상수 text datum을 가진 text mark 또는 screen anchor).
+  선택은 `resolveEligibleLayer`의 explicit/current/unique 규칙을 따르고, 실제 제거는 `removeMark({ target })`가 소유한다
+  (owned data, legend, scale consumer 정리가 같다).
+- 그 종류가 없으면 `missing-resource`이고 author가 쓴 요청이면 program을 그대로 돌려준다. 다른 종류의 mark를 target하면
+  `{ reason: "mark-type" }`이며 역시 그대로 돌려준다. 여러 개 중 current가 아니면 `ambiguous-resource`와 `candidates`.
+
+### Formal values — `removeStatisticalReference`
+
+- Implemented: `removeStatisticalReference(options?: { target?: UserId })`.
+- Proposed (NOT IMPLEMENTED): —
+
+### Value coverage — `removeStatisticalReference`
+
+- ✅ Covered: untargeted/targeted removal, absent kind no-op, other-kind target no-op, removeMark effects.
+- Evidence: `test/unit/actions/marks/note-removers.test.js`.
+
+## `removeAnnotation`
+
+- Signature: `removeAnnotation({ target? } = {})`.
+- `createAnnotation`가 만든 annotation를 지운다. 대상은 `chartNoteKinds`(`src/selectors/layers.js`)가 `annotation`로
+  분류하는 layer뿐이다(reference line/band는 `referenceAuthoring` 또는 `statisticalReference` config를 가진 rule/rect,
+  statistical reference는 `statisticalReference` config, annotation은 상수 text datum을 가진 text mark 또는 screen anchor).
+  선택은 `resolveEligibleLayer`의 explicit/current/unique 규칙을 따르고, 실제 제거는 `removeMark({ target })`가 소유한다
+  (owned data, legend, scale consumer 정리가 같다).
+- 그 종류가 없으면 `missing-resource`이고 author가 쓴 요청이면 program을 그대로 돌려준다. 다른 종류의 mark를 target하면
+  `{ reason: "mark-type" }`이며 역시 그대로 돌려준다. 여러 개 중 current가 아니면 `ambiguous-resource`와 `candidates`.
+
+### Formal values — `removeAnnotation`
+
+- Implemented: `removeAnnotation(options?: { target?: UserId })`.
+- Proposed (NOT IMPLEMENTED): —
+
+### Value coverage — `removeAnnotation`
+
+- ✅ Covered: untargeted/targeted removal, absent kind no-op, other-kind target no-op, removeMark effects.
+- Evidence: `test/unit/actions/marks/note-removers.test.js`.
 
 ## `createLineMark`
 

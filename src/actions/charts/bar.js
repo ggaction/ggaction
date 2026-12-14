@@ -1,3 +1,4 @@
+import { plotMissing } from './missing.js';
 import { assertFacadePositionFrame } from "./frame.js";
 import { action } from "../../core/action.js";
 import { isBarCategoryEncoding } from "../../grammar/bars/policy.js";
@@ -50,6 +51,7 @@ export const createBarPlot = /* @__PURE__ */ action(
       operation: "createBarPlot"
     });
     const data = resolveFacadeData(this, args.data, "createBarPlot");
+    const missing = plotMissing(this, data, args, ["x", "y", "color"]);
     const bar = normalizeAppearance(args.bar, BAR_OPTIONS, "createBarPlot bar");
     const x = normalizeBarPosition(args.x, "createBarPlot x");
     const y = normalizeBarPosition(args.y, "createBarPlot y");
@@ -76,9 +78,9 @@ export const createBarPlot = /* @__PURE__ */ action(
       ? [["encodeY", y], [xRange ? "encodeXRange" : "encodeX", x]]
       : [["encodeX", x], [yRange ? "encodeYRange" : "encodeY", y]];
     assertFacadePositionFrame(this, { id, data, mark: { type: "bar", ...bar,
-      ...(args.missing === undefined ? {} : { missing: args.missing }), ...(orientation === undefined ? {} : { orientation }) },
+      ...(missing === undefined ? {} : { missing }), ...(orientation === undefined ? {} : { orientation }) },
       coordinate: args.coordinate, positions: positions.map(([operation, value]) => [operation[6].toLowerCase(), value]), guides });
-    let next = this.createBarMark({ id, data, ...bar, ...(args.missing === undefined ? {} : { missing: args.missing }), ...(orientation === undefined ? {} : { orientation }) });
+    let next = this.createBarMark({ id, data, ...bar, ...(missing === undefined ? {} : { missing }), ...(orientation === undefined ? {} : { orientation }) });
     for (const [operation, encoding] of positions) {
       next = next[operation](positionArgs(encoding, {
         target: id, coordinate: args.coordinate

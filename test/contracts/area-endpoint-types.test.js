@@ -88,7 +88,7 @@ program.encodeXRange({ lower: { datum: 1 }, upper: "value", fieldType: "temporal
 // @ts-expect-error datum must be numeric
 program.encodeYRange({ lower: "value", upper: { datum: "zero" } });
 // @ts-expect-error closed missing vocabulary
-program.editAreaMark({ missing: "skip" });
+program.editAreaMark({ missing: "zero" });
 // @ts-expect-error unsupported missing-value field shorthand
 program.createAreaMark({ missing: false });
 `);

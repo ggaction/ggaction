@@ -283,6 +283,12 @@ Evidence: `test/unit/actions/canvas/responsive-layout.test.js`, `responsive-life
 - `inspectProgram().findings`는 plot 편집을 거쳐 다른 변수 위에 남은 저자의 축 제목마다
   `{ severity: "info", code: "authored-state-kept", reason: "axis-title-kept", resource: { kind: "guide", id }, use, message }`를
   낸다(COMPLETE_CHARTS `editPlot`). `use`는 `editXAxisTitle` 또는 `editYAxisTitle`이다.
+- `inspectProgram().findings`는 `skip` 정책으로 row를 뺀 mark마다
+  `{ severity: "info", code: "missing-input", reason: "missing-skipped", resource: { kind: "mark", id }, message }`를,
+  다른 dataset에서 파생됐지만(`source`) 어떤 mark, resource, 다른 dataset, plot/mark config도 읽지 않는 dataset마다
+  `{ severity: "info", code: "unused-resource", reason: "unread-data", resource: { kind: "dataset", id }, message }`를 낸다.
+  Message는 그 dataset을 그리는 `data` 또는 `removeData({ id })`를 안내한다. Evidence:
+  `test/unit/actions/charts/missing-values-draw.test.js`, `test/unit/inspection-unread-data.test.js`.
 - 저자가 쓰지 않은 다른 모든 자동 layout 결정도 같은 경로로 `severity: "info"` finding이 되며 `resource`는 그 guide다
   (`src/materialization/guides/layoutAdaptations.js`):
   - `labels-adapted`(`reason: "label-overlap"`): axis label config의 `responsiveResult.stage`가 `native`가 아님.

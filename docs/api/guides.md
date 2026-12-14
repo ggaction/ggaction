@@ -73,6 +73,14 @@ with their edits. So after `removeXAxis()`, `removeGrid()` or
 nothing else. A legend removed with `removeLegend({ suppress: true })` stays
 removed. When nothing is missing, the program is returned unchanged.
 
+`removeGuides({ axes?, grid?, legend? })` is the symmetric removal: with no
+option it removes every axis, the grid and every legend; a kind named `true`
+selects only the kinds named so, and a kind named `false` is kept.
+`removeAxes()` removes every axis the chart shows (x, y, theta, radius,
+parallel). Both run each kind's own removal, so the guides stay removed
+through `editPlot` and `switchMark`, and a plain `createGuides()` brings them
+back. A chart without those guides is returned unchanged.
+
 Create actions follow the same default: omitting `guides`, or passing
 `guides: {}`, draws the guides that apply to the marks, box plots included,
 and `guides: false` draws none. Every field encoding on a channel that has a

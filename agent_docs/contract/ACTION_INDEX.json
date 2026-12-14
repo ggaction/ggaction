@@ -1588,6 +1588,78 @@
       }
     },
     {
+      "name": "removeReferenceLine",
+      "layer": "user-facing",
+      "domain": "marks",
+      "status": "implemented",
+      "lifecycle": "Mutable resource",
+      "update": "Removes one reference line through removeMark; returns the program unchanged when there is none",
+      "audit": "Complete",
+      "coverage": {
+        "contract": "complete",
+        "effects": "complete",
+        "tests": "complete"
+      },
+      "contract": {
+        "file": "agent_docs/contract/current/MARKS.md",
+        "anchor": "removereferenceline"
+      }
+    },
+    {
+      "name": "removeReferenceBand",
+      "layer": "user-facing",
+      "domain": "marks",
+      "status": "implemented",
+      "lifecycle": "Mutable resource",
+      "update": "Removes one reference band through removeMark; returns the program unchanged when there is none",
+      "audit": "Complete",
+      "coverage": {
+        "contract": "complete",
+        "effects": "complete",
+        "tests": "complete"
+      },
+      "contract": {
+        "file": "agent_docs/contract/current/MARKS.md",
+        "anchor": "removereferenceband"
+      }
+    },
+    {
+      "name": "removeStatisticalReference",
+      "layer": "user-facing",
+      "domain": "marks",
+      "status": "implemented",
+      "lifecycle": "Mutable resource",
+      "update": "Removes one statistical reference through removeMark; returns the program unchanged when there is none",
+      "audit": "Complete",
+      "coverage": {
+        "contract": "complete",
+        "effects": "complete",
+        "tests": "complete"
+      },
+      "contract": {
+        "file": "agent_docs/contract/current/MARKS.md",
+        "anchor": "removestatisticalreference"
+      }
+    },
+    {
+      "name": "removeAnnotation",
+      "layer": "user-facing",
+      "domain": "marks",
+      "status": "implemented",
+      "lifecycle": "Mutable resource",
+      "update": "Removes one annotation through removeMark; returns the program unchanged when there is none",
+      "audit": "Complete",
+      "coverage": {
+        "contract": "complete",
+        "effects": "complete",
+        "tests": "complete"
+      },
+      "contract": {
+        "file": "agent_docs/contract/current/MARKS.md",
+        "anchor": "removeannotation"
+      }
+    },
+    {
       "name": "createLineMark",
       "layer": "user-facing",
       "domain": "marks",
@@ -3547,6 +3619,42 @@
       "contract": {
         "file": "agent_docs/contract/current/LEGEND_AND_TITLE.md",
         "anchor": "createguides"
+      }
+    },
+    {
+      "name": "removeAxes",
+      "layer": "user-facing",
+      "domain": "legend_and_title",
+      "status": "implemented",
+      "lifecycle": "Mutable resource",
+      "update": "Removes every shown axis through the per-axis removers; returns the program unchanged when there is none",
+      "audit": "Complete",
+      "coverage": {
+        "contract": "complete",
+        "effects": "complete",
+        "tests": "complete"
+      },
+      "contract": {
+        "file": "agent_docs/contract/current/LEGEND_AND_TITLE.md",
+        "anchor": "removeaxes"
+      }
+    },
+    {
+      "name": "removeGuides",
+      "layer": "user-facing",
+      "domain": "legend_and_title",
+      "status": "implemented",
+      "lifecycle": "Mutable resource",
+      "update": "Removes selected guide kinds through their removers; returns the program unchanged when none is there",
+      "audit": "Complete",
+      "coverage": {
+        "contract": "complete",
+        "effects": "complete",
+        "tests": "complete"
+      },
+      "contract": {
+        "file": "agent_docs/contract/current/LEGEND_AND_TITLE.md",
+        "anchor": "removeguides"
       }
     },
     {

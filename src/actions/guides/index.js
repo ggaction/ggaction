@@ -1,5 +1,5 @@
 import { registerLegendActions } from "./legends/index.js";
-import { registerGuideCollectionActions } from "./guides.js";
+import { registerGuideCollectionActions, registerGuideRemovalActions } from "./guides.js";
 import { registerGridActions } from "./grids/index.js";
 import {
   registerPolarAxisActions,
@@ -14,4 +14,5 @@ export function registerGuideActions(ProgramClass) {
   registerPolarGridActions(ProgramClass);
   registerPolarAxisActions(ProgramClass);
   registerGuideCollectionActions(ProgramClass);
+  registerGuideRemovalActions(ProgramClass);
 }

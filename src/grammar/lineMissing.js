@@ -1,11 +1,19 @@
+import { annotateError } from "../core/diagnostics.js";
 import { validateNonEmptyString } from "../core/validation.js";
 import { normalizeTemporalValue } from "./scales/fields.js";
 import { pathGroupFields, pathSeriesKey } from "./pathSeries.js";
 import { stableOrderPathValues } from "./pathOrder.js";
 
+// A path leaves out a row the way a mark does ("skip", or the derived-data
+// "drop"): it draws no vertex there, so the path breaks at it rather than
+// drawing a segment across a value it does not have.
+export const PATH_SKIP_WORDS = Object.freeze(["skip", "drop", "drop-row"]);
+
 export function validateLineMissing(value = "error") {
+  if (PATH_SKIP_WORDS.includes(value)) return "break";
   if (!["error", "break"].includes(value)) {
-    throw new Error('Line missing must be "error" or "break".');
+    throw annotateError(new Error('Line missing must be "skip", "break" or "error".'),
+      { code: "invalid-value", optionPath: "missing", candidates: ["skip", "break", "error"] });
   }
   return value;
 }

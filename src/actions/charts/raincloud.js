@@ -365,7 +365,7 @@ function normalizeCreate(program, args, operation) {
   return {
     id,
     source,
-    missing: args.missing ?? "error",
+    ...(args.missing === undefined ? {} : { missing: args.missing }),
     ...(args.coordinate === undefined ? {} : { coordinate: args.coordinate }),
     category,
     value,

@@ -189,8 +189,10 @@ test("records field encodings and validates appearance contracts", () => {
     "rematerializeScale",
     "rematerializePointMark"
   ]);
+  // A string field on size is read as nominal from its values (API-18).
+  assert.equal(base().encodeSize({ field: "group" }).semanticSpec.layers[0].encoding.size.fieldType, "nominal");
   assert.throws(
-    () => base().encodeSize({ field: "group" }),
+    () => base().encodeSize({ field: "group", fieldType: "quantitative" }),
     /finite number/
   );
   assert.throws(

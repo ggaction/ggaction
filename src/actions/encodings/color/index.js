@@ -8,7 +8,8 @@ import { findLayer } from "../../../selectors/layers.js";
 import { findRaincloudParent } from "../../../selectors/raincloud.js";
 import { APPEARANCE_MARK_TYPES } from "../../../core/vocabulary.js";
 import { validateNonEmptyString } from "../../../core/validation.js";
-import { inferSeriesGroup, scaleRead } from "../shared.js";
+import { inferAppearanceFieldType, inferSeriesGroup, scaleRead } from "../shared.js";
+import { findDataset } from "../../../selectors/datasets.js";
 import { transformGroupFields } from "../../../grammar/transformGroups.js";
 import { action, invokeWrappedActionImplementation } from "../../../core/action.js";
 import {
@@ -92,7 +93,10 @@ const encodeColor = /* @__PURE__ */ action(
       return next[method]({ target, [property]: value });
     }
     // An aggregate names a measure, so a color that states one is quantitative.
-    const requestedFieldType = args.fieldType ?? (args.aggregate === undefined ? "nominal" : "quantitative");
+    // Otherwise the field's values decide, as they do for a position.
+    const requestedFieldType = args.fieldType ?? (args.aggregate !== undefined ? "quantitative"
+      : overlayTarget === undefined ? "nominal"
+      : inferAppearanceFieldType(overlayTarget, findDataset(this, overlayTarget.data)?.values, args.field, "color", ["nominal", "quantitative"], args.scale));
     if (!["nominal", "ordinal"].includes(requestedFieldType)) {
       // A measure color replaces a series color. The series stay split as laid out; each part is painted by its measure.
       const series = overlayTarget?.mark?.type === "bar" &&

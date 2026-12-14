@@ -762,12 +762,13 @@ export function compactActionCardByteLimit(name) {
   // createDensityPlot measures 3876 bytes, so their ceilings rise by 340.
   // A statistical reference reads its source and axis from the chart when
   // they are left out; the optional axis measures ReferenceBand 3819 bytes.
+  // Naming its own remover (removeReferenceBand) as well measures it at 3855 bytes.
   const roleWords = /^create(?:[A-Z]\w*Plot|Histogram|Heatmap)$/.test(name) &&
     !["createLayerPlot", "createAdjacentPlot"].includes(name) ? 340 : 0;
   // A card also names the remove action that takes away what it makes
   // (`editableVia`: removeLegend, removeMark, …): at most 24 bytes more.
   return 180 + 24 + roleWords + ({editMarkSelection: 3430, editLegend: 4505, createLegend: 3873, createMarkLabels: 3890,
-    createAnnotation: 4090, editAnnotation: 3600, createRegressionPlot: 3515, createReferenceBand: 3640}[name] ?? 3360);
+    createAnnotation: 4090, editAnnotation: 3600, createRegressionPlot: 3515, createReferenceBand: 3655}[name] ?? 3360);
 }
 
 export async function buildActionCards() {

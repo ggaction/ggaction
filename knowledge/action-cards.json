@@ -3,7 +3,7 @@
   "packageVersion": "0.0.29",
   "typeSource": "types/program.d.ts",
   "errorPolicy": "An empty errors array means the compact card has no curated error override. For any refused call read getErrorDetails(error): code, reason, use, candidates; call the action in use or retry with a candidate. Preflight with describeAction(program, { action, options, execute: true }).",
-  "count": 385,
+  "count": 391,
   "cards": [
     {
       "schemaVersion": 3,
@@ -6822,7 +6822,7 @@
       "layer": "user-facing",
       "domain": "marks",
       "summary": "Create a point mark using fourteen named shapes or polygons with area/radius normalization.",
-      "signature": "createPointMark(options?: TargetedOptions<StrokeStyleDetails & { maxItems?: number | undefined; blend?: BlendMode; shadow?: MarkShadow | false; clip?: boolean; id?: string; data?: string; missing?: \"error\" | \"skip\"; shape?: PointShape; fill?: FillPaint; outline?: MarkOutline | false; opacity?: number; stroke?: FilledMarkStroke; strokeWidth?: number; }>): ChartProgram;",
+      "signature": "createPointMark(options?: TargetedOptions<StrokeStyleDetails & { maxItems?: number | undefined; blend?: BlendMode; shadow?: MarkShadow | false; clip?: boolean; id?: string; data?: string; missing?: MissingPolicy; shape?: PointShape; fill?: FillPaint; outline?: MarkOutline | false; opacity?: number; stroke?: FilledMarkStroke; strokeWidth?: number; }>): ChartProgram;",
       "intents": [
         "create point mark",
         "create",
@@ -6943,7 +6943,7 @@
         {
           "name": "missing",
           "required": false,
-          "type": "\"error\" | \"skip\" | undefined"
+          "type": "MissingPolicy | undefined"
         },
         {
           "name": "shape",
@@ -6994,7 +6994,7 @@
       "layer": "user-facing",
       "domain": "marks",
       "summary": "Creates short tick glyphs for compact one-dimensional distributions or aligned value marks.",
-      "signature": "createTickMark(options?: TargetedOptions<StrokeStyleDetails & { blend?: BlendMode; shadow?: MarkShadow | false; clip?: boolean; id?: string; data?: string; missing?: \"error\" | \"skip\"; length?: number; stroke?: string; strokeWidth?: number; opacity?: number; }>): ChartProgram;",
+      "signature": "createTickMark(options?: TargetedOptions<StrokeStyleDetails & { blend?: BlendMode; shadow?: MarkShadow | false; clip?: boolean; id?: string; data?: string; missing?: MissingPolicy; length?: number; stroke?: string; strokeWidth?: number; opacity?: number; }>): ChartProgram;",
       "intents": [
         "create tick mark",
         "create",
@@ -7114,7 +7114,7 @@
         {
           "name": "missing",
           "required": false,
-          "type": "\"error\" | \"skip\" | undefined"
+          "type": "MissingPolicy | undefined"
         },
         {
           "name": "length",
@@ -7187,7 +7187,9 @@
         "createReferenceLine",
         "createReferenceBand"
       ],
-      "editableVia": [],
+      "editableVia": [
+        "removeStatisticalReference"
+      ],
       "supports": {
         "entryPoints": [
           "default"
@@ -7405,6 +7407,7 @@
         "createDerivedData"
       ],
       "editableVia": [
+        "removeReferenceLine",
         "editRuleMark",
         "editRectMark",
         "editScale",
@@ -7623,9 +7626,12 @@
         "createRectMark",
         "encodeX",
         "encodeX2",
+        "encodeY",
+        "encodeY2",
         "createDerivedData"
       ],
       "editableVia": [
+        "removeReferenceBand",
         "editRuleMark",
         "editRectMark",
         "editScale",
@@ -7773,7 +7779,7 @@
         {
           "name": "missing",
           "required": false,
-          "type": "\"error\" | \"skip\" | undefined"
+          "type": "MissingPolicy | undefined"
         },
         {
           "name": "fill",
@@ -7997,7 +8003,7 @@
         {
           "name": "missing",
           "required": false,
-          "type": "\"error\" | \"skip\" | undefined"
+          "type": "MissingPolicy | undefined"
         },
         {
           "name": "fill",
@@ -8411,7 +8417,8 @@
         "createScale"
       ],
       "editableVia": [
-        "editAnnotation"
+        "editAnnotation",
+        "removeAnnotation"
       ],
       "supports": {
         "entryPoints": [
@@ -8518,7 +8525,7 @@
         {
           "name": "missing",
           "required": false,
-          "type": "\"error\" | \"skip\" | undefined"
+          "type": "MissingPolicy | undefined"
         },
         {
           "name": "fill",
@@ -8696,7 +8703,8 @@
         "editSemantic"
       ],
       "editableVia": [
-        "editAnnotation"
+        "editAnnotation",
+        "removeAnnotation"
       ],
       "supports": {
         "entryPoints": [
@@ -9047,7 +9055,7 @@
         {
           "name": "missing",
           "required": false,
-          "type": "\"error\" | \"skip\" | undefined"
+          "type": "MissingPolicy | undefined"
         },
         {
           "name": "fill",
@@ -9264,7 +9272,7 @@
         {
           "name": "missing",
           "required": false,
-          "type": "\"error\" | \"skip\" | undefined"
+          "type": "MissingPolicy | undefined"
         },
         {
           "name": "fill",
@@ -9500,7 +9508,7 @@
       "layer": "user-facing",
       "domain": "marks",
       "summary": "Change point shape, appearance, or maxItems capacity and rematerialize its concrete items.",
-      "signature": "editPointMark(options: TargetedOptions<StrokeStyleDetails & { maxItems?: number | undefined; blend?: BlendMode; shadow?: MarkShadow | false; clip?: boolean; target?: string; missing?: \"error\" | \"skip\"; shape?: PointShape; fill?: FillPaint; outline?: MarkOutline | false; opacity?: number; stroke?: FilledMarkStroke; strokeWidth?: number; }>): ChartProgram;",
+      "signature": "editPointMark(options: TargetedOptions<StrokeStyleDetails & { maxItems?: number | undefined; blend?: BlendMode; shadow?: MarkShadow | false; clip?: boolean; target?: string; missing?: MissingPolicy; shape?: PointShape; fill?: FillPaint; outline?: MarkOutline | false; opacity?: number; stroke?: FilledMarkStroke; strokeWidth?: number; }>): ChartProgram;",
       "intents": [
         "edit point mark",
         "edit",
@@ -9600,7 +9608,7 @@
         {
           "name": "missing",
           "required": false,
-          "type": "\"error\" | \"skip\" | undefined"
+          "type": "MissingPolicy | undefined"
         },
         {
           "name": "shape",
@@ -9646,7 +9654,7 @@
       "layer": "user-facing",
       "domain": "marks",
       "summary": "Partially edit Tick length or constant line appearance while preserving data, position, and other assignments.",
-      "signature": "editTickMark(options: TargetedOptions<StrokeStyleDetails & { blend?: BlendMode; shadow?: MarkShadow | false; clip?: boolean; target?: string; missing?: \"error\" | \"skip\"; length?: number; stroke?: string; strokeWidth?: number; opacity?: number; }>): ChartProgram;",
+      "signature": "editTickMark(options: TargetedOptions<StrokeStyleDetails & { blend?: BlendMode; shadow?: MarkShadow | false; clip?: boolean; target?: string; missing?: MissingPolicy; length?: number; stroke?: string; strokeWidth?: number; opacity?: number; }>): ChartProgram;",
       "intents": [
         "edit tick mark",
         "edit",
@@ -9744,7 +9752,7 @@
         {
           "name": "missing",
           "required": false,
-          "type": "\"error\" | \"skip\" | undefined"
+          "type": "MissingPolicy | undefined"
         },
         {
           "name": "length",
@@ -10170,11 +10178,275 @@
     },
     {
       "schemaVersion": 3,
+      "name": "removeReferenceLine",
+      "layer": "user-facing",
+      "domain": "marks",
+      "summary": "Remove one note of the kind the matching create action made, through removeMark.",
+      "signature": "removeReferenceLine(options?: TargetedOptions<RemoveChartNoteOptions>): ChartProgram;",
+      "intents": [
+        "remove reference line",
+        "remove",
+        "delete",
+        "graphical mark",
+        "mark appearance",
+        "reference line",
+        "threshold"
+      ],
+      "lifecycle": "Mutable resource",
+      "resources": {
+        "prerequisites": [
+          "existing reference line"
+        ],
+        "owns": [],
+        "idOptions": [
+          "target"
+        ]
+      },
+      "authoringRoles": [
+        "H3"
+      ],
+      "wraps": [
+        "removeMark"
+      ],
+      "editableVia": [],
+      "supports": {
+        "entryPoints": [
+          "default"
+        ]
+      },
+      "units": [],
+      "inference": [
+        {
+          "input": "target",
+          "strategy": "explicit-current-unique-or-error"
+        }
+      ],
+      "completionRequirements": {
+        "state": "contextual",
+        "requires": [
+          "existing reference line"
+        ],
+        "allowsEmpty": false
+      },
+      "options": [
+        {
+          "name": "target",
+          "required": false,
+          "type": "string | ActionTargetList | ScopedActionTarget | undefined"
+        }
+      ],
+      "callPatterns": [
+        "removeReferenceLine({ target? })"
+      ],
+      "snippet": "program.removeReferenceLine({})",
+      "errors": [],
+      "route": "/reference/actions/marks/#removereferenceline"
+    },
+    {
+      "schemaVersion": 3,
+      "name": "removeReferenceBand",
+      "layer": "user-facing",
+      "domain": "marks",
+      "summary": "Remove one note of the kind the matching create action made, through removeMark.",
+      "signature": "removeReferenceBand(options?: TargetedOptions<RemoveChartNoteOptions>): ChartProgram;",
+      "intents": [
+        "remove reference band",
+        "remove",
+        "delete",
+        "graphical mark",
+        "mark appearance",
+        "reference band",
+        "target interval"
+      ],
+      "lifecycle": "Mutable resource",
+      "resources": {
+        "prerequisites": [
+          "existing reference band"
+        ],
+        "owns": [],
+        "idOptions": [
+          "target"
+        ]
+      },
+      "authoringRoles": [
+        "H3"
+      ],
+      "wraps": [
+        "removeMark"
+      ],
+      "editableVia": [],
+      "supports": {
+        "entryPoints": [
+          "default"
+        ]
+      },
+      "units": [],
+      "inference": [
+        {
+          "input": "target",
+          "strategy": "explicit-current-unique-or-error"
+        }
+      ],
+      "completionRequirements": {
+        "state": "contextual",
+        "requires": [
+          "existing reference band"
+        ],
+        "allowsEmpty": false
+      },
+      "options": [
+        {
+          "name": "target",
+          "required": false,
+          "type": "string | ActionTargetList | ScopedActionTarget | undefined"
+        }
+      ],
+      "callPatterns": [
+        "removeReferenceBand({ target? })"
+      ],
+      "snippet": "program.removeReferenceBand({})",
+      "errors": [],
+      "route": "/reference/actions/marks/#removereferenceband"
+    },
+    {
+      "schemaVersion": 3,
+      "name": "removeStatisticalReference",
+      "layer": "user-facing",
+      "domain": "marks",
+      "summary": "Remove one note of the kind the matching create action made, through removeMark.",
+      "signature": "removeStatisticalReference(options?: TargetedOptions<RemoveChartNoteOptions>): ChartProgram;",
+      "intents": [
+        "remove statistical reference",
+        "remove",
+        "delete",
+        "graphical mark",
+        "mark appearance",
+        "statistical reference",
+        "interval"
+      ],
+      "lifecycle": "Mutable resource",
+      "resources": {
+        "prerequisites": [
+          "existing statistical reference"
+        ],
+        "owns": [],
+        "idOptions": [
+          "target"
+        ]
+      },
+      "authoringRoles": [
+        "H3"
+      ],
+      "wraps": [
+        "removeMark"
+      ],
+      "editableVia": [],
+      "supports": {
+        "entryPoints": [
+          "default"
+        ]
+      },
+      "units": [],
+      "inference": [
+        {
+          "input": "target",
+          "strategy": "explicit-current-unique-or-error"
+        }
+      ],
+      "completionRequirements": {
+        "state": "contextual",
+        "requires": [
+          "existing statistical reference"
+        ],
+        "allowsEmpty": false
+      },
+      "options": [
+        {
+          "name": "target",
+          "required": false,
+          "type": "string | ActionTargetList | ScopedActionTarget | undefined"
+        }
+      ],
+      "callPatterns": [
+        "removeStatisticalReference({ target? })"
+      ],
+      "snippet": "program.removeStatisticalReference({})",
+      "errors": [],
+      "route": "/reference/actions/marks/#removestatisticalreference"
+    },
+    {
+      "schemaVersion": 3,
+      "name": "removeAnnotation",
+      "layer": "user-facing",
+      "domain": "marks",
+      "summary": "Remove one note of the kind the matching create action made, through removeMark.",
+      "signature": "removeAnnotation(options?: TargetedOptions<RemoveChartNoteOptions>): ChartProgram;",
+      "intents": [
+        "remove annotation",
+        "remove",
+        "delete",
+        "graphical mark",
+        "mark appearance",
+        "annotation",
+        "anchored note"
+      ],
+      "lifecycle": "Mutable resource",
+      "resources": {
+        "prerequisites": [
+          "existing annotation"
+        ],
+        "owns": [],
+        "idOptions": [
+          "target"
+        ]
+      },
+      "authoringRoles": [
+        "H3"
+      ],
+      "wraps": [
+        "removeMark"
+      ],
+      "editableVia": [],
+      "supports": {
+        "entryPoints": [
+          "default"
+        ]
+      },
+      "units": [],
+      "inference": [
+        {
+          "input": "target",
+          "strategy": "explicit-current-unique-or-error"
+        }
+      ],
+      "completionRequirements": {
+        "state": "contextual",
+        "requires": [
+          "existing annotation"
+        ],
+        "allowsEmpty": false
+      },
+      "options": [
+        {
+          "name": "target",
+          "required": false,
+          "type": "string | ActionTargetList | ScopedActionTarget | undefined"
+        }
+      ],
+      "callPatterns": [
+        "removeAnnotation({ target? })"
+      ],
+      "snippet": "program.removeAnnotation({})",
+      "errors": [],
+      "route": "/reference/actions/marks/#removeannotation"
+    },
+    {
+      "schemaVersion": 3,
       "name": "createLineMark",
       "layer": "user-facing",
       "domain": "marks",
       "summary": "Create a semantic line mark and empty path collection.",
-      "signature": "createLineMark(options?: TargetedOptions<StrokeStyleDetails & { blend?: BlendMode; shadow?: MarkShadow | false; clip?: boolean; missing?: \"error\" | \"break\"; id?: string; data?: string; strokeWidth?: number; curve?: CurveInterpolation; tension?: number; stroke?: string; opacity?: number; closed?: boolean; }>): ChartProgram;",
+      "signature": "createLineMark(options?: TargetedOptions<StrokeStyleDetails & { blend?: BlendMode; shadow?: MarkShadow | false; clip?: boolean; missing?: PathMissingPolicy; id?: string; data?: string; strokeWidth?: number; curve?: CurveInterpolation; tension?: number; stroke?: string; opacity?: number; closed?: boolean; }>): ChartProgram;",
       "intents": [
         "create line mark",
         "create",
@@ -10280,7 +10552,7 @@
         {
           "name": "missing",
           "required": false,
-          "type": "\"break\" | \"error\" | undefined"
+          "type": "PathMissingPolicy | undefined"
         },
         {
           "name": "id",
@@ -10341,7 +10613,7 @@
       "layer": "user-facing",
       "domain": "marks",
       "summary": "Edit line appearance or its explicit missing-coordinate policy and rematerialize concrete path commands without changing field encodings.",
-      "signature": "editLineMark(options: TargetedOptions<StrokeStyleDetails & { blend?: BlendMode; shadow?: MarkShadow | false; clip?: boolean; missing?: \"error\" | \"break\"; target?: string; strokeWidth?: number; curve?: CurveInterpolation; tension?: number; stroke?: string; opacity?: number; closed?: boolean; }>): ChartProgram;",
+      "signature": "editLineMark(options: TargetedOptions<StrokeStyleDetails & { blend?: BlendMode; shadow?: MarkShadow | false; clip?: boolean; missing?: PathMissingPolicy; target?: string; strokeWidth?: number; curve?: CurveInterpolation; tension?: number; stroke?: string; opacity?: number; closed?: boolean; }>): ChartProgram;",
       "intents": [
         "edit line mark",
         "edit",
@@ -10431,7 +10703,7 @@
         {
           "name": "missing",
           "required": false,
-          "type": "\"break\" | \"error\" | undefined"
+          "type": "PathMissingPolicy | undefined"
         },
         {
           "name": "target",
@@ -10482,7 +10754,7 @@
       "layer": "user-facing",
       "domain": "marks",
       "summary": "Create a semantic bar mark and empty rect collection.",
-      "signature": "createBarMark(options?: TargetedOptions<RectStyleDetails & { blend?: BlendMode; shadow?: MarkShadow | false; clip?: boolean; id?: string; data?: string; orientation?: \"vertical\" | \"horizontal\"; missing?: \"error\" | \"skip\"; fill?: FillPaint; outline?: MarkOutline | false; opacity?: number; stroke?: FilledMarkStroke; strokeWidth?: number; }>): ChartProgram;",
+      "signature": "createBarMark(options?: TargetedOptions<RectStyleDetails & { blend?: BlendMode; shadow?: MarkShadow | false; clip?: boolean; id?: string; data?: string; orientation?: \"vertical\" | \"horizontal\"; missing?: MissingPolicy; fill?: FillPaint; outline?: MarkOutline | false; opacity?: number; stroke?: FilledMarkStroke; strokeWidth?: number; }>): ChartProgram;",
       "intents": [
         "create bar mark",
         "create",
@@ -10628,7 +10900,7 @@
         {
           "name": "missing",
           "required": false,
-          "type": "\"error\" | \"skip\" | undefined"
+          "type": "MissingPolicy | undefined"
         },
         {
           "name": "fill",
@@ -10674,7 +10946,7 @@
       "layer": "user-facing",
       "domain": "marks",
       "summary": "Edit whole-bar appearance and rematerialize every concrete rectangle.",
-      "signature": "editBarMark(options: TargetedOptions<RectStyleDetails & { blend?: BlendMode; shadow?: MarkShadow | false; clip?: boolean; target?: string; missing?: \"error\" | \"skip\"; fill?: FillPaint; outline?: MarkOutline | false; opacity?: number; stroke?: FilledMarkStroke; strokeWidth?: number; }>): ChartProgram;",
+      "signature": "editBarMark(options: TargetedOptions<RectStyleDetails & { blend?: BlendMode; shadow?: MarkShadow | false; clip?: boolean; target?: string; missing?: MissingPolicy; fill?: FillPaint; outline?: MarkOutline | false; opacity?: number; stroke?: FilledMarkStroke; strokeWidth?: number; }>): ChartProgram;",
       "intents": [
         "edit bar mark",
         "edit",
@@ -10794,7 +11066,7 @@
         {
           "name": "missing",
           "required": false,
-          "type": "\"error\" | \"skip\" | undefined"
+          "type": "MissingPolicy | undefined"
         },
         {
           "name": "fill",
@@ -10835,7 +11107,7 @@
       "layer": "user-facing",
       "domain": "marks",
       "summary": "Create a semantic area mark and empty path collection.",
-      "signature": "createAreaMark(options?: TargetedOptions<StrokeStyleDetails & { blend?: BlendMode; shadow?: MarkShadow | false; clip?: boolean; id?: string; data?: string; fill?: FillPaint; outline?: MarkOutline | false; opacity?: number; stroke?: string; strokeWidth?: number; curve?: CurveInterpolation; missing?: \"error\" | \"break\"; }>): ChartProgram;",
+      "signature": "createAreaMark(options?: TargetedOptions<StrokeStyleDetails & { blend?: BlendMode; shadow?: MarkShadow | false; clip?: boolean; id?: string; data?: string; fill?: FillPaint; outline?: MarkOutline | false; opacity?: number; stroke?: string; strokeWidth?: number; curve?: CurveInterpolation; missing?: PathMissingPolicy; }>): ChartProgram;",
       "intents": [
         "create area mark",
         "create",
@@ -10979,7 +11251,7 @@
         {
           "name": "missing",
           "required": false,
-          "type": "\"break\" | \"error\" | undefined"
+          "type": "PathMissingPolicy | undefined"
         },
         {
           "name": "target",
@@ -11291,7 +11563,7 @@
       "layer": "user-facing",
       "domain": "marks",
       "summary": "Edit constant area appearance.",
-      "signature": "editAreaMark(options: TargetedOptions<StrokeStyleDetails & { blend?: BlendMode; shadow?: MarkShadow | false; clip?: boolean; target?: string; fill?: FillPaint; outline?: MarkOutline | false; opacity?: number; stroke?: string | false; strokeWidth?: number; curve?: CurveInterpolation; missing?: \"error\" | \"break\"; }>): ChartProgram;",
+      "signature": "editAreaMark(options: TargetedOptions<StrokeStyleDetails & { blend?: BlendMode; shadow?: MarkShadow | false; clip?: boolean; target?: string; fill?: FillPaint; outline?: MarkOutline | false; opacity?: number; stroke?: string | false; strokeWidth?: number; curve?: CurveInterpolation; missing?: PathMissingPolicy; }>): ChartProgram;",
       "intents": [
         "edit area mark",
         "edit",
@@ -11415,7 +11687,7 @@
         {
           "name": "missing",
           "required": false,
-          "type": "\"break\" | \"error\" | undefined"
+          "type": "PathMissingPolicy | undefined"
         }
       ],
       "callPatterns": [
@@ -18322,7 +18594,8 @@
         "createParallelAxes"
       ],
       "editableVia": [
-        "editAxes"
+        "editAxes",
+        "removeAxes"
       ],
       "supports": {
         "entryPoints": [
@@ -21748,7 +22021,8 @@
         "editYAxis"
       ],
       "editableVia": [
-        "editAxes"
+        "editAxes",
+        "removeAxes"
       ],
       "supports": {
         "entryPoints": [
@@ -24383,7 +24657,9 @@
         "createGrid",
         "createLegend"
       ],
-      "editableVia": [],
+      "editableVia": [
+        "removeGuides"
+      ],
       "supports": {
         "entryPoints": [
           "default",
@@ -24436,6 +24712,167 @@
       "snippet": "program.createGuides({})",
       "errors": [],
       "route": "/reference/actions/guides/#createguides"
+    },
+    {
+      "schemaVersion": 3,
+      "name": "removeAxes",
+      "layer": "user-facing",
+      "domain": "legend_and_title",
+      "summary": "The symmetric removals of createAxes and createGuides.",
+      "signature": "removeAxes(options?: TargetedOptions<{}>): ChartProgram;",
+      "intents": [
+        "remove axes",
+        "remove",
+        "delete",
+        "legend or title",
+        "chart annotation",
+        "x and y axes",
+        "Cartesian guides"
+      ],
+      "lifecycle": "Mutable resource",
+      "resources": {
+        "prerequisites": [
+          "existing x and y axes",
+          "compatible scale or encoding context"
+        ],
+        "owns": [],
+        "idOptions": [
+          "target"
+        ]
+      },
+      "authoringRoles": [
+        "H3"
+      ],
+      "wraps": [
+        "removeXAxis",
+        "removeYAxis",
+        "removeThetaAxis",
+        "removeRadialAxis",
+        "removeParallelAxes"
+      ],
+      "editableVia": [],
+      "supports": {
+        "entryPoints": [
+          "default"
+        ]
+      },
+      "units": [],
+      "inference": [
+        {
+          "input": "target",
+          "strategy": "explicit-current-unique-or-error"
+        }
+      ],
+      "completionRequirements": {
+        "state": "contextual",
+        "requires": [
+          "existing x and y axes",
+          "compatible scale or encoding context"
+        ],
+        "allowsEmpty": false
+      },
+      "options": [
+        {
+          "name": "target",
+          "required": false,
+          "type": "ActionTargetList | ScopedActionTarget"
+        }
+      ],
+      "callPatterns": [
+        "removeAxes({ target? })"
+      ],
+      "snippet": "program.removeAxes({})",
+      "errors": [],
+      "route": "/reference/actions/guides/#removeaxes"
+    },
+    {
+      "schemaVersion": 3,
+      "name": "removeGuides",
+      "layer": "user-facing",
+      "domain": "legend_and_title",
+      "summary": "The symmetric removals of createAxes and createGuides.",
+      "signature": "removeGuides(options?: TargetedOptions<RemoveGuidesOptions>): ChartProgram;",
+      "intents": [
+        "remove guides",
+        "remove",
+        "delete",
+        "legend or title",
+        "chart annotation",
+        "axes and legends",
+        "automatic guides"
+      ],
+      "lifecycle": "Mutable resource",
+      "resources": {
+        "prerequisites": [
+          "existing axes and legends",
+          "compatible scale or encoding context"
+        ],
+        "owns": [],
+        "idOptions": [
+          "target"
+        ]
+      },
+      "authoringRoles": [
+        "H3"
+      ],
+      "wraps": [
+        "removeGrid",
+        "removeXAxis",
+        "removeYAxis",
+        "removeThetaAxis",
+        "removeRadialAxis",
+        "removeParallelAxes",
+        "removeLegend"
+      ],
+      "editableVia": [],
+      "supports": {
+        "entryPoints": [
+          "default"
+        ]
+      },
+      "units": [],
+      "inference": [
+        {
+          "input": "target",
+          "strategy": "explicit-current-unique-or-error"
+        }
+      ],
+      "completionRequirements": {
+        "state": "contextual",
+        "requires": [
+          "existing axes and legends",
+          "compatible scale or encoding context"
+        ],
+        "allowsEmpty": false
+      },
+      "options": [
+        {
+          "name": "axes",
+          "required": false,
+          "type": "boolean | undefined"
+        },
+        {
+          "name": "grid",
+          "required": false,
+          "type": "boolean | undefined"
+        },
+        {
+          "name": "legend",
+          "required": false,
+          "type": "boolean | undefined"
+        },
+        {
+          "name": "target",
+          "required": false,
+          "type": "ActionTargetList | ScopedActionTarget"
+        }
+      ],
+      "callPatterns": [
+        "removeGuides({ target?, axes?, grid?, legend? })"
+      ],
+      "snippet": "program.removeGuides({})",
+      "errors": [],
+      "route": "/reference/actions/guides/#removeguides"
     },
     {
       "schemaVersion": 3,
@@ -34478,7 +34915,7 @@
         {
           "name": "missing",
           "required": false,
-          "type": "\"error\" | \"skip\" | undefined"
+          "type": "MissingPolicy | undefined"
         },
         {
           "name": "id",
@@ -34828,7 +35265,7 @@
         {
           "name": "missing",
           "required": false,
-          "type": "\"error\" | \"skip\" | undefined"
+          "type": "MissingPolicy | undefined"
         },
         {
           "name": "id",
@@ -35020,7 +35457,7 @@
         {
           "name": "missing",
           "required": false,
-          "type": "\"error\" | \"skip\" | undefined"
+          "type": "MissingPolicy | undefined"
         },
         {
           "name": "id",
@@ -35209,7 +35646,7 @@
         {
           "name": "missing",
           "required": false,
-          "type": "\"error\" | \"skip\" | undefined"
+          "type": "MissingPolicy | undefined"
         },
         {
           "name": "id",
@@ -35353,7 +35790,7 @@
         {
           "name": "missing",
           "required": false,
-          "type": "\"error\" | \"skip\" | undefined"
+          "type": "MissingPolicy | undefined"
         },
         {
           "name": "data",
@@ -36245,12 +36682,17 @@
         {
           "name": "strokeDash",
           "required": false,
-          "type": "Omit<{ field: string; value?: undefined; target?: string | undefined; fieldType?: \"nominal\" | \"ordinal\" | undefined; scale?: DashScaleOptions | undefined; }, \"target\"> | Omit<...> | undefined"
+          "type": "string | Omit<{ field: string; value?: undefined; target?: string | undefined; fieldType?: \"nominal\" | \"ordinal\" | undefined; scale?: DashScaleOptions | undefined; }, \"target\"> | Omit<...> | undefined"
+        },
+        {
+          "name": "missing",
+          "required": false,
+          "type": "PathMissingPolicy | undefined"
         },
         {
           "name": "line",
           "required": false,
-          "type": "(StrokeStyleDetails & { clip?: boolean | undefined; missing?: \"break\" | \"error\" | undefined; strokeWidth?: number | undefined; curve?: CurveInterpolation | undefined; tension?: number | undefined; stroke?: string | undefined; opacity?: number | undefined; closed?: false | undefined; }) | undefined"
+          "type": "(StrokeStyleDetails & { clip?: boolean | undefined; missing?: PathMissingPolicy | undefined; strokeWidth?: number | undefined; curve?: CurveInterpolation | undefined; tension?: number | undefined; stroke?: string | undefined; opacity?: number | undefined; closed?: false | undefined; }) | undefined"
         },
         {
           "name": "x",
@@ -36590,7 +37032,7 @@
         {
           "name": "line",
           "required": false,
-          "type": "(Omit<StrokeStyleDetails & { clip?: boolean | undefined; missing?: \"break\" | \"error\" | undefined; strokeWidth?: number | undefined; curve?: CurveInterpolation | undefined; tension?: number | undefined; stroke?: string | undefined; opacity?: number | undefined; closed?: false | undefined; }, \"clip\" | ... 3 more ... |..."
+          "type": "(Omit<StrokeStyleDetails & { clip?: boolean | undefined; missing?: PathMissingPolicy | undefined; strokeWidth?: number | undefined; ... 4 more ...; closed?: false | undefined; }, \"clip\" | ... 3 more ... | \"tension\"> & { ...; }) | undefined"
         },
         {
           "name": "guides",
@@ -36739,7 +37181,7 @@
         {
           "name": "line",
           "required": false,
-          "type": "(Omit<StrokeStyleDetails & { clip?: boolean | undefined; missing?: \"break\" | \"error\" | undefined; strokeWidth?: number | undefined; curve?: CurveInterpolation | undefined; tension?: number | undefined; stroke?: string | undefined; opacity?: number | undefined; closed?: false | undefined; }, \"clip\" | ... 3 more ... |..."
+          "type": "(Omit<StrokeStyleDetails & { clip?: boolean | undefined; missing?: PathMissingPolicy | undefined; strokeWidth?: number | undefined; ... 4 more ...; closed?: false | undefined; }, \"clip\" | ... 3 more ... | \"tension\"> & { ...; }) | undefined"
         },
         {
           "name": "guides",
@@ -36908,7 +37350,7 @@
         {
           "name": "line",
           "required": false,
-          "type": "(Omit<StrokeStyleDetails & { clip?: boolean | undefined; missing?: \"break\" | \"error\" | undefined; strokeWidth?: number | undefined; curve?: CurveInterpolation | undefined; tension?: number | undefined; stroke?: string | undefined; opacity?: number | undefined; closed?: false | undefined; }, \"clip\" | ... 3 more ... |..."
+          "type": "(Omit<StrokeStyleDetails & { clip?: boolean | undefined; missing?: PathMissingPolicy | undefined; strokeWidth?: number | undefined; ... 4 more ...; closed?: false | undefined; }, \"clip\" | ... 3 more ... | \"tension\"> & { ...; }) | undefined"
         },
         {
           "name": "guides",
@@ -37159,7 +37601,7 @@
         {
           "name": "missing",
           "required": false,
-          "type": "\"error\" | \"skip\" | undefined"
+          "type": "MissingPolicy | undefined"
         },
         {
           "name": "id",
@@ -37333,7 +37775,7 @@
         {
           "name": "missing",
           "required": false,
-          "type": "\"error\" | \"skip\" | undefined"
+          "type": "MissingPolicy | undefined"
         },
         {
           "name": "id",
@@ -37512,7 +37954,7 @@
         {
           "name": "missing",
           "required": false,
-          "type": "\"error\" | \"skip\" | undefined"
+          "type": "MissingPolicy | undefined"
         },
         {
           "name": "id",
@@ -37681,7 +38123,7 @@
         {
           "name": "missing",
           "required": false,
-          "type": "\"error\" | \"skip\" | undefined"
+          "type": "MissingPolicy | undefined"
         },
         {
           "name": "target",
@@ -38145,7 +38587,7 @@
         {
           "name": "missing",
           "required": false,
-          "type": "\"error\" | \"skip\" | undefined"
+          "type": "MissingPolicy | undefined"
         },
         {
           "name": "id",
@@ -38577,6 +39019,11 @@
           "type": "false | CartesianSeparateGuideOptions | undefined"
         },
         {
+          "name": "missing",
+          "required": false,
+          "type": "MissingPolicy | undefined"
+        },
+        {
           "name": "aggregate",
           "required": false,
           "type": "AggregateOperation | undefined"
@@ -38863,7 +39310,7 @@
         {
           "name": "missing",
           "required": false,
-          "type": "\"error\" | \"skip\" | undefined"
+          "type": "MissingPolicy | undefined"
         },
         {
           "name": "fill",
@@ -39069,7 +39516,7 @@
         {
           "name": "missing",
           "required": false,
-          "type": "\"error\" | \"skip\" | undefined"
+          "type": "MissingPolicy | undefined"
         },
         {
           "name": "fill",
@@ -40116,7 +40563,7 @@
         {
           "name": "missing",
           "required": false,
-          "type": "\"break\" | \"error\" | undefined"
+          "type": "PathMissingPolicy | undefined"
         },
         {
           "name": "color",

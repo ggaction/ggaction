@@ -40,7 +40,13 @@ const dashboard = vconcat({
 ```
 
 This is a composition fragment: `scatterplot`, `barChart`, and `trendChart`
-must each be a complete program with one materialized Canvas. See the
+must each be a complete program with one materialized Canvas.
+
+A program composes from itself too: `scatterplot.hconcat(barChart, { gap: 20 })`
+is `hconcat({ programs: [scatterplot, barChart], gap: 20 })`, and `vconcat`
+reads the same way. The other programs are arguments, entries such as
+`{ id: "detail", program: barChart }` included, and a trailing object without
+`program` carries the composition options. See the
 [runnable repository example](https://github.com/ggaction/ggaction/tree/{{ site.data.provenance.exampleSourceRef }}/examples/program-composition)
 for complete child construction and Browser Canvas rendering.
 

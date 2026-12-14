@@ -28,6 +28,7 @@ import {
   releaseDetachedEncodingScale,
   applyDetachedScaleRematerialization,
   clearMarkGraphic,
+  inferAppearanceFieldType,
   rematerializeEncoding,
   resolveReassignmentScaleOptions,
   resolveTarget,
@@ -54,7 +55,7 @@ function encodeAppearanceField(program, channel, args, operation) {
   if (layer.mark.type === "geo") validateGeoEncodingChannel(layer, channel);
   const fieldTypes = channel === "shape" ? ["nominal"] : ["quantitative", "nominal", "ordinal"];
   const dataset = applyRequestedItemMissingPolicy(layer, sourceDataset, args.field);
-  const fieldType = args.fieldType ?? fieldTypes[0];
+  const fieldType = args.fieldType ?? inferAppearanceFieldType(layer, dataset.values, args.field, channel, fieldTypes, args.scale);
   if (!fieldTypes.includes(fieldType)) {
     throw new Error(`${operation} requires a ${fieldTypes.join(" or ")} field.`);
   }

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "source": "generated lifecycle smoke corpus plus selection lifecycle",
-  "actionCount": 385,
+  "actionCount": 391,
   "relationships": [
     {
       "name": "createCanvas",
@@ -443,6 +443,8 @@
         "createRectMark",
         "encodeX",
         "encodeX2",
+        "encodeY",
+        "encodeY2",
         "createDerivedData"
       ]
     },
@@ -557,6 +559,30 @@
         "editXAxisTicks",
         "editXAxisLabels",
         "editXAxisTitle"
+      ]
+    },
+    {
+      "name": "removeReferenceLine",
+      "wraps": [
+        "removeMark"
+      ]
+    },
+    {
+      "name": "removeReferenceBand",
+      "wraps": [
+        "removeMark"
+      ]
+    },
+    {
+      "name": "removeStatisticalReference",
+      "wraps": [
+        "removeMark"
+      ]
+    },
+    {
+      "name": "removeAnnotation",
+      "wraps": [
+        "removeMark"
       ]
     },
     {
@@ -1340,6 +1366,28 @@
         "createAxes",
         "createGrid",
         "createLegend"
+      ]
+    },
+    {
+      "name": "removeAxes",
+      "wraps": [
+        "removeXAxis",
+        "removeYAxis",
+        "removeThetaAxis",
+        "removeRadialAxis",
+        "removeParallelAxes"
+      ]
+    },
+    {
+      "name": "removeGuides",
+      "wraps": [
+        "removeGrid",
+        "removeXAxis",
+        "removeYAxis",
+        "removeThetaAxis",
+        "removeRadialAxis",
+        "removeParallelAxes",
+        "removeLegend"
       ]
     },
     {

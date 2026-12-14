@@ -6,6 +6,9 @@ import { freezeOwned, isOwned, isPlainObject } from "./immutable.js";
 import { ownDataProperties } from "./ownData.js";
 import { drainStages } from "./stages.js";
 import { stateRefusal } from "./refusals.js";
+import {
+  neighbouringOptionNames, optionRoute, optionSaidTwice, refusedOptionName, refusesOptionName, routedOptionValue
+} from "./optionAliases.js";
 
 const metadataByWrappedAction = new WeakMap();
 const implementationByWrappedAction = new WeakMap();
@@ -262,7 +265,7 @@ function callableUse(program, error) {
   if (typeof details?.use !== "string" || typeof program[details.use] === "function") return error;
   const { use, ...rest } = details;
   return annotateError(new error.constructor(
-    `${error.message} This program has no ${use}: a chart from the full "ggaction" entry has it.`, { cause: error }), rest);
+    `${error.message} This program has no ${use}: the full "ggaction" entry has it; continue this program there with chart(program).${use}(...).`, { cause: error }), rest);
 }
 
 // A request that asks for nothing is answered with the chart as it is, so an
@@ -291,6 +294,51 @@ function asksForNothing(operation, args, details, { outright, authored }) {
     details.resourceId === undefined && details.reason === undefined &&
     Object.keys(args).every(key => ADDRESS_OPTIONS.has(key));
 }
+
+// A request the author wrote with a neighbouring word for an option the
+// action names otherwise (`id` for `target`, `source` for `data`, a plural
+// for its singular; see optionAliases.js) is the request they meant: it runs
+// again in the action's own word, and its own answer stands. A word another
+// action owns (`layout`, `stack`) runs as that action after this one. Both
+// words written at once is refused, naming the word the action takes.
+const neighbourRetries = new WeakSet();
+function requestInNeighbouringWords(program, operation, args, error) {
+  if (neighbourRetries.has(args)) return undefined;
+  const key = refusedOptionName(error, args);
+  if (key === undefined) return undefined;
+  const route = optionRoute(key);
+  if (route !== undefined) {
+    if (typeof program[route.action] !== "function") return undefined;
+    const rest = Object.fromEntries(Object.entries(args).filter(([name]) => name !== key));
+    const target = typeof args.target === "string" ? args.target
+      : /^create[A-Z]/.test(operation) && typeof args.id === "string" ? args.id : undefined;
+    neighbourRetries.add(rest);
+    return function* (run) {
+      const made = Object.keys(rest).length === 0 ? program : yield* run(program, rest);
+      return made[route.action]({ ...(target === undefined ? {} : { target }), [route.option]: routedOptionValue(route, args[key]) });
+    };
+  }
+  // A create names what it makes `id`; a `target` there may mean a mark it is
+  // about, so that word is never read as the new id.
+  const candidates = neighbouringOptionNames(key)
+    .filter(name => !(name === "id" && /^create[A-Z]/.test(operation)));
+  return function* (run) {
+    for (const canonical of candidates) {
+      if (Object.hasOwn(args, canonical)) {
+        // Whether the action takes the other word is its own answer to the call without this one.
+        const without = Object.fromEntries(Object.entries(args).filter(([name]) => name !== key));
+        neighbourRetries.add(without);
+        try { yield* run(program, without); } catch (trial) { if (refusesOptionName(trial, canonical)) continue; }
+        throw optionSaidTwice(error, operation, key, canonical);
+      }
+      const renamed = Object.fromEntries(Object.entries(args).map(([name, value]) => [name === key ? canonical : name, value]));
+      neighbourRetries.add(renamed);
+      try { return yield* run(program, renamed); } catch (retry) { if (!refusesOptionName(retry, canonical)) throw retry; }
+    }
+    throw error;
+  };
+}
+
 // Counts wrapped calls, so a call can tell whether it made another.
 let invocations = 0;
 
@@ -659,14 +707,21 @@ function defineAction(metadata, implementation, stages) {
       }
     } catch (error) {
       // `operation` is the innermost action that failed; `action` is the one the caller invoked.
-      annotateError(error, { code: "action-failed", operation: ownedMetadata.op,
+      const failure = annotateError(error, { code: "action-failed", operation: ownedMetadata.op,
         ...(self.actionStack.length === 0 ? { action: ownedMetadata.op } : {}) });
       // A built-in action's refusal leaves it typed: a specific code and a reason.
       // An extension action's own failure keeps "action-failed".
-      if (self.actionStack.length === 0 && openRequests === 0 && BUILT_IN_ACTIONS.has(ownedMetadata.op)) {
-        throw stateRefusal(error, { program: self, args: written });
+      const builtIn = self.actionStack.length === 0 && openRequests === 0 && BUILT_IN_ACTIONS.has(ownedMetadata.op);
+      const stated = refusal => builtIn ? stateRefusal(refusal, { program: self, args: written }) : refusal;
+      // A request written in an option's neighbouring word is retried in the
+      // action's own word; the retry's own answer stands as it was stated.
+      const meant = self.actionStack.length === 0 && isPlainObject(written)
+        ? requestInNeighbouringWords(self, ownedMetadata.op, written, failure) : undefined;
+      if (meant === undefined) throw stated(failure);
+      try { return yield* meant(run); }
+      catch (answer) {
+        throw answer === failure || getErrorDetails(answer)?.reason === "option-renamed" ? stated(answer) : answer;
       }
-      throw error;
     }
   }
   const wrappedAction = function wrappedAction(args) { return drainStages(run(this, args)); };

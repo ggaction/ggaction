@@ -188,6 +188,14 @@ The tables below are generated from the same reviewed capability registry used b
 | Continuous | point, aggregate bar, rect, text, area, tick | point/rect/text/tick: quantitative, temporal; aggregate bar/area: quantitative | sequential scale; aggregate required for a different bar measure; area requires one finite value per existing series; tick paints its centered segment and rejects simultaneous stroke |
 | Discretized continuous | point, aggregate bar, rect, text, area, tick | point/aggregate bar/rect/text/area/tick: quantitative | quantize, quantile, or threshold scale; area requires one finite value per existing series; tick maps colors per row |
 
+A field named with no `fieldType` takes the type its values have, as a
+position field does: on a mark that draws one item per row (point, rect,
+text, tick, geo) a numeric field is quantitative and gets a sequential scale,
+and any other field is nominal. On a mark whose items gather rows into series
+(bar, line, area, arc, trail) a color or stroke field names those series, so it
+is nominal whatever its values. Size, opacity and stroke width read a text field
+as nominal where they take one. State `fieldType` to choose otherwise.
+
 ### Independent stroke channel
 
 | Mode | Supported marks | Field types | Scale and grain constraints |

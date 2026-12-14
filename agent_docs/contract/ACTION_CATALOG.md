@@ -94,6 +94,10 @@ Contract conventions live in [`README.md`](README.md); shared formal notation li
 | user-facing | [`packPoints`](current/MARKS.md#packpoints) | marks | Assignment | Reassignment — Implemented | ✅ / ✅ / ✅ |
 | user-facing | [`removePointPacking`](current/MARKS.md#removepointpacking) | marks | Assignment | Reassignment — Implemented | ✅ / ✅ / ✅ |
 | user-facing | [`removeMark`](current/MARKS.md#removemark) | marks | Mutable resource | Complete | ✅ / ✅ / ✅ |
+| user-facing | [`removeReferenceLine`](current/MARKS.md#removereferenceline) | marks | Mutable resource | Complete | ✅ / ✅ / ✅ |
+| user-facing | [`removeReferenceBand`](current/MARKS.md#removereferenceband) | marks | Mutable resource | Complete | ✅ / ✅ / ✅ |
+| user-facing | [`removeStatisticalReference`](current/MARKS.md#removestatisticalreference) | marks | Mutable resource | Complete | ✅ / ✅ / ✅ |
+| user-facing | [`removeAnnotation`](current/MARKS.md#removeannotation) | marks | Mutable resource | Complete | ✅ / ✅ / ✅ |
 | user-facing | [`createLineMark`](current/MARKS.md#createlinemark) | marks | Mutable resource | Complete | ✅ / ✅ / ✅ |
 | user-facing | [`editLineMark`](current/MARKS.md#editlinemark) | marks | Mutable resource | Complete | ✅ / ✅ / ✅ |
 | user-facing | [`createBarMark`](current/MARKS.md#createbarmark) | marks | Mutable resource | Complete | ✅ / ✅ / ✅ |
@@ -203,6 +207,8 @@ Contract conventions live in [`README.md`](README.md); shared formal notation li
 | user-facing | [`editLegendSymbols`](current/LEGEND_AND_TITLE.md#editlegendsymbols) | legend_and_title | Mutable resource | Complete | ✅ / ✅ / ✅ |
 | user-facing | [`editLegendBorder`](current/LEGEND_AND_TITLE.md#editlegendborder) | legend_and_title | Mutable resource | Complete | ✅ / ✅ / ✅ |
 | user-facing | [`createGuides`](current/LEGEND_AND_TITLE.md#createguides) | legend_and_title | Aggregate create-only | Intentional; guide child actions own edits and removal | ✅ / ✅ / ✅ |
+| user-facing | [`removeAxes`](current/LEGEND_AND_TITLE.md#removeaxes) | legend_and_title | Mutable resource | Complete | ✅ / ✅ / ✅ |
+| user-facing | [`removeGuides`](current/LEGEND_AND_TITLE.md#removeguides) | legend_and_title | Mutable resource | Complete | ✅ / ✅ / ✅ |
 | user-facing | [`removeLegend`](current/LEGEND_AND_TITLE.md#removelegend) | legend_and_title | Mutable resource | Complete | ✅ / ✅ / ✅ |
 | user-facing | [`createTitle`](current/LEGEND_AND_TITLE.md#createtitle) | legend_and_title | Mutable resource | Complete | ✅ / ✅ / ✅ |
 | user-facing | [`editTitle`](current/LEGEND_AND_TITLE.md#edittitle) | legend_and_title | Mutable resource | Complete | ✅ / ✅ / ✅ |

@@ -5079,7 +5079,7 @@ export interface CreateParallelCoordinatesOptions {
 export type CreateScatterPlotOptions = WithRoleWords<CreateScatterPlotOwnOptions & PlotSeriesRoleWords<"groupBy" | "split">, "y", { value: PlotMeasureRole }>;
 export interface CreateScatterPlotOwnOptions {
   /** Forward the native mark missing-value policy. */
-  missing?: "error" | "skip";
+  missing?: MissingPolicy;
   id?: string;
   data?: string;
   coordinate?: string;
@@ -5194,7 +5194,7 @@ export type EndpointSeriesChannel = string | {
   scale?: CategoricalColorScaleOptions;
 };
 type EndpointPlotBaseOptions = {
-  missing?: "error" | "skip";
+  missing?: MissingPolicy;
   id?: string;
   data?: string;
   coordinate?: string;
@@ -5488,7 +5488,7 @@ export type StripJitterOptions = StripPixelJitterOptions | StripBandJitterOption
 /** `createStripPlot` options, in its own words or in the shared role words. */
 export type CreateStripPlotOptions = WithRoleWords<CreateStripPlotOwnOptions & PlotSeriesRoleWords<"groupBy" | "split">, "x" | "y", CategoryValueRoleWords>;
 export type CreateStripPlotOwnOptions = {
-  missing?: "error" | "skip";
+  missing?: MissingPolicy;
   id?: string;
   data?: string;
   coordinate?: string;
@@ -5520,7 +5520,7 @@ export interface BeeswarmPackingOptions {
 /** `createBeeswarmPlot` options, in its own words or in the shared role words. */
 export type CreateBeeswarmPlotOptions = WithRoleWords<CreateBeeswarmPlotOwnOptions & PlotSeriesRoleWords<"groupBy" | "split">, "x" | "y", CategoryValueRoleWords>;
 export type CreateBeeswarmPlotOwnOptions = {
-  missing?: "error" | "skip";
+  missing?: MissingPolicy;
   id?: string;
   data?: string;
   coordinate?: string;
@@ -5602,7 +5602,7 @@ export type RaincloudPositionRole = RaincloudCategoryChannel | RaincloudValueCha
 export type CreateRaincloudPlotOptions = WithRoleWords<CreateRaincloudPlotOwnOptions & PlotSeriesRoleWords<"groupBy" | "split">, "category" | "value",
   { x: RaincloudPositionRole; y: RaincloudPositionRole }>;
 export interface CreateRaincloudPlotOwnOptions {
-  missing?: "error" | "skip";
+  missing?: MissingPolicy;
   id?: string;
   data?: string;
   coordinate?: string;
@@ -5617,7 +5617,7 @@ export interface CreateRaincloudPlotOwnOptions {
   guides?: false | CartesianCategoricalPointGuideOptions;
 }
 export interface EditRaincloudPlotOptions {
-  missing?: "error" | "skip";
+  missing?: MissingPolicy;
   target?: string;
   data?: string;
   coordinate?: string;
@@ -5656,7 +5656,7 @@ export type CreateAreaPlotOptions = WithRoleWords<CreateAreaPlotOwnOptions & Plo
 export type CreateAreaPlotOwnOptions = {
   id?: string; data?: string; coordinate?: string;
   groupBy?: string | readonly [string, ...string[]];
-  missing?: "error" | "break";
+  missing?: PathMissingPolicy;
   color?: string | { field: string; fieldType?: "nominal" | "ordinal"; scale?: NonPointCategoricalColorScaleOptions; palette?: Palette };
   area?: StrokeStyleDetails & { clip?: boolean; fill?: FillPaint; opacity?: number; stroke?: string; strokeWidth?: number; curve?: CurveInterpolation };
   guides?: false | (Omit<DensityPlotGuideOptions, "grid"> & { grid?: false | CartesianGridOptions });
@@ -5682,10 +5682,12 @@ interface LinePlotCommonOptions {
   coordinate?: string;
   color?: LineCategoricalColorChannel<CategoricalColorScaleOptions>;
   groupBy?: string | readonly [string, ...string[]];
-  strokeDash?: BasicStrokeDashChannel;
+  strokeDash?: BasicStrokeDashChannel | string;
+  /** Rows with a missing position: left out and the line breaks there (default where positions allow), or refused. */
+  missing?: PathMissingPolicy;
   line?: StrokeStyleDetails & {
     clip?: boolean;
-    missing?: "error" | "break";
+    missing?: PathMissingPolicy;
     strokeWidth?: number;
     curve?: CurveInterpolation;
     tension?: number;
@@ -5792,7 +5794,7 @@ export type CreateBarPlotOptions = WithRoleWords<CreateBarPlotOwnOptions & PlotS
   CategoryValueRoleWords<PlotSummarizedMeasureRole> & PlotSummaryRoleWords>;
 export type CreateBarPlotOwnOptions = {
   /** Forward the native mark missing-value policy. */
-  missing?: "error" | "skip";
+  missing?: MissingPolicy;
   id?: string;
   data?: string;
   coordinate?: string;
@@ -5982,6 +5984,8 @@ export interface PreGriddedHeatmapOptions extends HeatmapBaseOptions {
   x: HeatmapCategoryPositionChannel;
   y: HeatmapCategoryPositionChannel;
   bin?: never;
+  /** Rows with a missing value: left out (`"skip"`, the default when some are) or refused (`"error"`). */
+  missing?: MissingPolicy;
   /** A colour stated with `aggregate` is drawn from its rows summarized per cell first. */
   color?: RectColorChannel | { field: string; fieldType?: "quantitative"; aggregate: AggregateOperation };
 }
@@ -6164,7 +6168,7 @@ export interface TextMarkOptions extends StrokeStyleDetails {
   /** Explicit source mark. Mutually exclusive with data; may be incomplete. */
   source?: string;
   text?: unknown;
-  missing?: "error" | "skip";
+  missing?: MissingPolicy;
   fill?: FillPaint;
   outline?: MarkOutline | false;
   opacity?: number;
@@ -6240,7 +6244,7 @@ export interface RectMarkOptions extends RectStyleDetails {
   clip?: boolean;
   id?: string;
   data?: string;
-  missing?: "error" | "skip";
+  missing?: MissingPolicy;
   fill?: FillPaint;
   outline?: MarkOutline | false;
   opacity?: number;
@@ -6922,8 +6926,25 @@ export interface RemoveLegendOptions {
   suppress?: boolean;
 }
 
+/** A row with a missing value: `"skip"` (default; `"drop"` is the same word) leaves it out, `"error"` refuses it. */
+export type MissingPolicy = "skip" | "error" | "drop";
+/** A path leaves the row out and breaks there: `"skip"` is stored as `"break"`. */
+export type PathMissingPolicy = MissingPolicy | "break";
+
 export interface RemoveMarkOptions {
   target?: string;
+}
+
+/** Selects one note of the remover's kind; omission removes the one made last, or the only one. */
+export interface RemoveChartNoteOptions {
+  target?: string;
+}
+
+/** Guide kinds to remove. No option removes every kind; a kind named `true` selects only the kinds named so. */
+export interface RemoveGuidesOptions {
+  axes?: boolean;
+  grid?: boolean;
+  legend?: boolean;
 }
 
 export interface LegendTextOptions {
@@ -7284,7 +7305,18 @@ export interface EditTitleOptions
   subtitle?: string | false;
 }
 
-export interface ChartProgram extends RegisteredExtensionActions {}
+/**
+ * Composition from a program: the hconcat and vconcat functions with this
+ * program first. They are not actions of the program (the composition is a
+ * new program whose trace starts at the composition), so they sit outside
+ * the action class.
+ */
+export interface ChartProgram extends RegisteredExtensionActions {
+  /** `hconcat({ programs: [this, ...others], ...options })`: this program first, then the others, left to right. */
+  hconcat(...entries: readonly [...CompositionProgramEntry[], Omit<CompositionOptions, "programs">] | readonly CompositionProgramEntry[]): ChartProgram;
+  /** `vconcat({ programs: [this, ...others], ...options })`: this program first, then the others, top to bottom. */
+  vconcat(...entries: readonly [...CompositionProgramEntry[], Omit<CompositionOptions, "programs">] | readonly CompositionProgramEntry[]): ChartProgram;
+}
 
 type StoredCell<T> = T extends (...args: never[]) => unknown ? never
   : T extends readonly (infer Value)[] ? readonly StoredCell<Value>[]
@@ -7482,7 +7514,7 @@ export class ChartProgram {
     clip?: boolean;
     id?: string;
     data?: string;
-    missing?: "error" | "skip";
+    missing?: MissingPolicy;
     shape?: PointShape;
     fill?: FillPaint;
     outline?: MarkOutline | false;
@@ -7496,7 +7528,7 @@ export class ChartProgram {
   shadow?: MarkShadow | false;
     clip?: boolean;
     target?: string;
-    missing?: "error" | "skip";
+    missing?: MissingPolicy;
     shape?: PointShape;
     fill?: FillPaint;
     outline?: MarkOutline | false;
@@ -7510,7 +7542,7 @@ export class ChartProgram {
     clip?: boolean;
     id?: string;
     data?: string;
-    missing?: "error" | "skip";
+    missing?: MissingPolicy;
     length?: number;
     stroke?: string;
     strokeWidth?: number;
@@ -7521,7 +7553,7 @@ export class ChartProgram {
   shadow?: MarkShadow | false;
     clip?: boolean;
     target?: string;
-    missing?: "error" | "skip";
+    missing?: MissingPolicy;
     length?: number;
     stroke?: string;
     strokeWidth?: number;
@@ -7535,7 +7567,7 @@ export class ChartProgram {
     blend?: BlendMode;
   shadow?: MarkShadow | false;
     clip?: boolean;
-    missing?: "error" | "break";
+    missing?: PathMissingPolicy;
     id?: string;
     data?: string;
     strokeWidth?: number;
@@ -7549,7 +7581,7 @@ export class ChartProgram {
     blend?: BlendMode;
   shadow?: MarkShadow | false;
     clip?: boolean;
-    missing?: "error" | "break";
+    missing?: PathMissingPolicy;
     target?: string;
     strokeWidth?: number;
     curve?: CurveInterpolation;
@@ -7565,7 +7597,7 @@ export class ChartProgram {
     id?: string;
     data?: string;
     orientation?: "vertical" | "horizontal";
-    missing?: "error" | "skip";
+    missing?: MissingPolicy;
     fill?: FillPaint;
     outline?: MarkOutline | false;
     opacity?: number;
@@ -7577,7 +7609,7 @@ export class ChartProgram {
   shadow?: MarkShadow | false;
     clip?: boolean;
     target?: string;
-    missing?: "error" | "skip";
+    missing?: MissingPolicy;
     fill?: FillPaint;
     outline?: MarkOutline | false;
     opacity?: number;
@@ -7596,7 +7628,7 @@ export class ChartProgram {
     stroke?: string;
     strokeWidth?: number;
     curve?: CurveInterpolation;
-    missing?: "error" | "break";
+    missing?: PathMissingPolicy;
   }>): ChartProgram;
   createArcMark(options?: TargetedOptions<StrokeStyleDetails & {
     blend?: BlendMode;
@@ -7643,6 +7675,14 @@ export class ChartProgram {
   editOverlay(options: TargetedOptions<EditOverlayOptions>): ChartProgram;
   createReferenceLine(options: TargetedOptions<CreateReferenceLineOptions>): ChartProgram;
   createReferenceBand(options: TargetedOptions<CreateReferenceBandOptions>): ChartProgram;
+  /** Remove a reference line. A chart that has none is returned unchanged. */
+  removeReferenceLine(options?: TargetedOptions<RemoveChartNoteOptions>): ChartProgram;
+  /** Remove a reference band. A chart that has none is returned unchanged. */
+  removeReferenceBand(options?: TargetedOptions<RemoveChartNoteOptions>): ChartProgram;
+  /** Remove a statistical reference with its summary data. A chart that has none is returned unchanged. */
+  removeStatisticalReference(options?: TargetedOptions<RemoveChartNoteOptions>): ChartProgram;
+  /** Remove an annotation. A chart that has none is returned unchanged. */
+  removeAnnotation(options?: TargetedOptions<RemoveChartNoteOptions>): ChartProgram;
   editTextMark(options: TargetedOptions<EditTextMarkOptions>): ChartProgram;
   layoutLabels(options?: TargetedOptions<LabelLayoutOptions>): ChartProgram;
   removeLabelLayout(options?: TargetedOptions<RemoveLabelLayoutOptions>): ChartProgram;
@@ -7657,7 +7697,7 @@ export class ChartProgram {
     stroke?: string | false;
     strokeWidth?: number;
     curve?: CurveInterpolation;
-    missing?: "error" | "break";
+    missing?: PathMissingPolicy;
   }>): ChartProgram;
 
   encodeX(options: TargetedOptions<PositionEncodingOptions | DatumPositionEncodingOptions | ConditionalEncodingOptions<PositionEncodingOptions | DatumPositionEncodingOptions>>): ChartProgram;
@@ -7857,6 +7897,10 @@ export class ChartProgram {
   /** Remove a legend. Without `target` or `channels`, a chart that has none is returned unchanged. */
   removeLegend(options?: TargetedOptions<RemoveLegendOptions>): ChartProgram;
   createGuides(options?: TargetedOptions<CreateGuidesOptions>): ChartProgram;
+  /** Remove every axis the chart shows; they stay removed through editPlot and switchMark. */
+  removeAxes(options?: TargetedOptions<{}>): ChartProgram;
+  /** Remove axes, grid and legends; they stay removed through editPlot and switchMark until createGuides. */
+  removeGuides(options?: TargetedOptions<RemoveGuidesOptions>): ChartProgram;
   /** Omit target for one overall unit/facet/concat title; childPath targets one view. */
   createTitle(options: TargetedOptions<TitleOptions>): ChartProgram;
   /**

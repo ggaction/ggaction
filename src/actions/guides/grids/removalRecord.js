@@ -1,4 +1,5 @@
 import { registerRequestInvariant } from "../../../core/action.js";
+import { guideKindsRemovedBy } from "../removedKinds.js";
 import { withPlotRecord } from "../../charts/plotRecord.js";
 import { PLOT_KINDS, plotKindOfAction, shownGuides } from "../../charts/plotKinds.js";
 
@@ -13,8 +14,8 @@ export function keepGridDecision(result, { source, operation, args }) {
   const records = Object.entries(result.materializationConfigs.plots ?? {});
   if (records.length === 0) return result;
   const named = DIRECTIONS.filter(direction => args?.[direction] === true);
-  const removed = operation !== "removeGrid" ? []
-    : Object.keys(args ?? {}).length === 0 ? DIRECTIONS : named;
+  const removed = !guideKindsRemovedBy(operation, args).has("grid") ? []
+    : operation !== "removeGrid" || Object.keys(args ?? {}).length === 0 ? DIRECTIONS : named;
   const shown = DIRECTIONS.filter(direction =>
     result.guideConfigs.grid?.[direction] !== undefined && source.guideConfigs.grid?.[direction] === undefined);
   if (removed.length === 0 && shown.length === 0) return result;

@@ -1989,6 +1989,63 @@ and rederives its panels while preserving the parent title and guide policy.
 [Guides](../../api/guides.md)
 
 
+## `removeAxes`
+
+**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+
+**Availability:** Not in a release yet (development). See [release compatibility](../../version.md).
+
+```typescript
+removeAxes(options?: TargetedOptions<{}>): ChartProgram;
+```
+
+Named option contracts: [`TargetedOptions`](./../types.md#type-targetedoptions).
+
+<details markdown="1">
+<summary>Declared options</summary>
+
+Generated from the current TypeScript declaration. Union branches can require different combinations; optional does not mean every combination is valid.
+
+| Option | Presence | Type |
+| --- | --- | --- |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
+
+</details>
+
+Behavior, inference, resets, and errors: [removeAxes, removeGuides](./guides.md#removeaxes-removeguides).
+
+
+
+## `removeGuides`
+
+**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+
+**Availability:** Not in a release yet (development). See [release compatibility](../../version.md).
+
+```typescript
+removeGuides(options?: TargetedOptions<RemoveGuidesOptions>): ChartProgram;
+```
+
+Named option contracts: [`TargetedOptions`](./../types.md#type-targetedoptions) · [`RemoveGuidesOptions`](./../types.md#type-removeguidesoptions).
+
+<details markdown="1">
+<summary>Declared options</summary>
+
+Generated from the current TypeScript declaration. Union branches can require different combinations; optional does not mean every combination is valid.
+
+| Option | Presence | Type |
+| --- | --- | --- |
+| `axes` | Optional | `boolean \| undefined` |
+| `grid` | Optional | `boolean \| undefined` |
+| `legend` | Optional | `boolean \| undefined` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
+
+</details>
+
+Behavior, inference, resets, and errors: [removeAxes, removeGuides](./guides.md#removeaxes-removeguides).
+
+
+
 ## `removeLegend`
 
 **API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
@@ -3355,6 +3412,20 @@ Edit one legend component without constructing the nested options accepted by
 `editLegend`. Each action uses the same target inference, validation, and
 rematerialization as `editLegend`. At least one component change is required.
 [Editing legends](../../api/legends/editing.md#focused-edits)
+
+## `removeAxes`, `removeGuides`
+
+```javascript
+removeAxes()
+removeGuides({ axes?, grid?, legend? })
+```
+
+The symmetric removals of `createAxes` and `createGuides`. `removeAxes` removes
+every axis the chart shows; `removeGuides` removes axes, grid and every legend,
+or only the kinds named `true` (a kind named `false` is kept). Each kind's own
+removal runs, so removed guides stay removed through `editPlot` and
+`switchMark` until `createGuides()` brings them back. A chart without them is
+returned unchanged. [Guides](../../api/guides.md)
 
 ## Related
 

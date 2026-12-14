@@ -4,6 +4,8 @@ import { recoverPartitionFocus } from "../../grammar/hierarchy/partitionView.js"
 import { hierarchyLayoutModel } from "../../grammar/hierarchy/model.js";
 import { prunePartitionSelections } from "./partition.js";
 import { ownRecord } from "../../core/ownData.js";
+import { isPlainObject } from "../../core/immutable.js";
+import { resolveGraphicBounds } from "../../layout/canvas.js";
 import { closedAction } from "../../core/action.js";
 import { annotateError, nothingStated } from "../../core/diagnostics.js";
 import { validateUserId } from "../../core/identifiers.js";
@@ -116,12 +118,22 @@ export const editHierarchyData = /* @__PURE__ */ closedAction(
     return writeHierarchyResource(this, resource);
   });
 
+// A treemap fills the Canvas plot area unless its options say otherwise: the
+// size defaults to that area in pixels, with no padding and squarified cells.
+// The stored layout states every value, so it replays the same.
+function treemapOptionsOnCanvas(program, options = {}) {
+  if (!isPlainObject(options) || Object.hasOwn(options, "size") && Object.hasOwn(options, "padding") && Object.hasOwn(options, "method")) return options;
+  const frame = program.graphicSpec.objects.canvas === undefined ? undefined : resolveGraphicBounds(program);
+  return { ...(frame === undefined ? {} : { size: [frame.width, frame.height] }), padding: 0, method: "squarify", ...options };
+}
+
 export const layoutHierarchy = /* @__PURE__ */ closedAction(
   { op: "layoutHierarchy", description: "Compute and store an explicit hierarchy layout." }, ["id", "hierarchy", "method", "order", "options"], function (args = {}) {
     requireMissing(this, "layout", args.id);
     const hierarchy = resolveHierarchyResource(this, "hierarchy", args.hierarchy);
+    const options = args.method === "treemap" ? treemapOptionsOnCanvas(this, args.options) : args.options;
     const resource = createHierarchyLayoutResource({ id: args.id, hierarchy, program: this,
-      options: { method: args.method, ...(args.order === undefined ? {} : { order: args.order }), ...(args.options === undefined ? {} : { options: args.options }) } });
+      options: { method: args.method, ...(args.order === undefined ? {} : { order: args.order }), ...(options === undefined ? {} : { options }) } });
     return this.editSemantic({ property: `resource[layout:${args.id}]`, value: resource });
   });
 

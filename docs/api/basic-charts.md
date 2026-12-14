@@ -11,9 +11,12 @@ Basic chart actions create a complete mark, its encodings, and applicable
 guides in one traceable call. Create a Canvas and dataset first, then provide
 only the fields that define the chart.
 
-For Strip, Beeswarm, Raincloud, Dot, Lollipop, and Dumbbell plots, use
-`missing: "skip"` to exclude rows with missing required roles. The default is
-`"error"`. Raincloud and endpoint plots use the same complete observations for
+Every plot kind that reads a value takes `missing`: `"skip"` (`"drop"` is the
+same word) leaves out a row with a missing value and draws the rest, and
+`inspectProgram` reports a `missing-skipped` finding with the count; `"error"`
+refuses the row instead. A plot that states no policy skips when its rows miss
+a mapped value (a line breaks there where its positions allow it), and over
+complete rows stores no policy. Raincloud and endpoint plots use the same complete observations for
 all their children, retain the original source for later role edits, and replay
 the policy when data is revised. Other statistical requirements still apply:
 for example, a density estimate needs enough varying observations per group.

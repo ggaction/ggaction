@@ -1,10 +1,14 @@
+import { annotateError } from "../core/diagnostics.js";
+import { PATH_SKIP_WORDS } from "./lineMissing.js";
 import { validateKeys, validateNonEmptyString } from "../core/validation.js";
 import { isPlainObject } from "../core/immutable.js";
 import { readQuantitativeField } from "./scales/fields.js";
 
 export function validateAreaMissing(value = "error") {
+  if (PATH_SKIP_WORDS.includes(value)) return "break";
   if (!["error", "break"].includes(value)) {
-    throw new Error('Area missing must be "error" or "break".');
+    throw annotateError(new Error('Area missing must be "skip", "break" or "error".'),
+      { code: "invalid-value", optionPath: "missing", candidates: ["skip", "break", "error"] });
   }
   return value;
 }
@@ -24,7 +28,7 @@ export function readAreaEndpoint(rows, encoding, missing = "error") {
     }
     return rows.map(() => encoding.datum);
   }
-  if (missing !== "break") return readQuantitativeField(rows, encoding.field);
+  if (validateAreaMissing(missing) !== "break") return readQuantitativeField(rows, encoding.field);
   validateNonEmptyString(encoding.field, "Area endpoint field");
   if (rows.length > 0 && !rows.some(row => Object.hasOwn(row, encoding.field))) {
     throw new Error(`Area endpoint field "${encoding.field}" does not exist.`);

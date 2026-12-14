@@ -1,3 +1,5 @@
+import { isPlainObject } from "../../core/immutable.js";
+import { inferFieldTypeOfValues } from "../../grammar/scales/fields.js";
 import { geoLabelDataset } from "../../materialization/geo/labels.js";
 import { geoFeatureDataset } from "../../materialization/geo/featureDataset.js";
 import { editScaleForEncoding } from "../scales/edit.js";
@@ -366,4 +368,27 @@ export function restateEncodedField(program, args, channel, { types, options, al
 /** The refusal of an encoder told neither a field nor a constant, typed. */
 export function encoderSourceError(message, candidates) {
   return annotateError(new Error(message), { code: "invalid-option", optionPath: "field", ...(candidates ? { candidates } : {}) });
+}
+
+// Marks whose items gather rows into series: a colour field on them names
+// those series (a bar group, a line, an area band, a sector), so its numbers
+// are the series' names there.
+const SERIES_COLOR_MARKS = Object.freeze(["bar", "line", "area", "arc", "trail"]);
+
+/**
+ * The type an appearance field takes when the request states none, read from
+ * its values as a position field's is: numbers measure, anything else names
+ * categories. A colour (fill or stroke) on a mark that draws series names the
+ * series and stays categorical. `allowed` lists the types the channel takes;
+ * the first is its default when the values do not decide.
+ */
+// A scale stated with a discrete type reads its field as categories, numbers included.
+const DISCRETE_SCALE_TYPES = Object.freeze(["ordinal", "point", "band"]);
+
+export function inferAppearanceFieldType(layer, rows, field, channel, allowed, scale) {
+  if (isPlainObject(scale) && DISCRETE_SCALE_TYPES.includes(scale.type) && allowed.includes("nominal")) return "nominal";
+  const values = inferFieldTypeOfValues(rows, field);
+  const series = ["color", "stroke"].includes(channel) && SERIES_COLOR_MARKS.includes(layer?.mark?.type);
+  const inferred = values === "quantitative" && series ? "nominal" : values;
+  return allowed.includes(inferred) ? inferred : allowed[0];
 }

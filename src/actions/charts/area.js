@@ -1,3 +1,4 @@
+import { validateAreaMissing } from '../../grammar/areaEndpoints.js';
 import { assertFacadeGuidesFrame } from "./frame.js";
 import { findLayer } from "../../selectors/layers.js";
 import { requireMaterializedDataset } from "../../selectors/datasets.js";
@@ -51,7 +52,7 @@ export const createAreaPlot = /* @__PURE__ */ action({ op: OPERATION, descriptio
   const group = groupBy.length === 0 ? undefined : {
     ...(groupBy.length === 1 ? { field: groupBy[0] } : { fields: groupBy }), fieldType: "nominal"
   };
-  const layer = { id, data, mark: { type: "area", missing: args.missing ?? "error" },
+  const layer = { id, data, mark: { type: "area", missing: validateAreaMissing(args.missing ?? "error") },
     encoding: group === undefined ? {} : { group }, layout: { mode } };
   const dataset = requireMaterializedDataset(this, data);
   const candidate = previewPositionSequence(this, layer, dataset,
@@ -60,7 +61,7 @@ export const createAreaPlot = /* @__PURE__ */ action({ op: OPERATION, descriptio
     { coordinate: args.coordinate });
   const frame = assertFacadeGuidesFrame(candidate, id, guides, args.guides ?? {});
   resolveSeriesLayoutPlan(frame, { id, layer: findLayer(frame, id), dataset }, mode);
-  let next = this.createAreaMark({ id, data, ...area, missing: args.missing ?? "error" });
+  let next = this.createAreaMark({ id, data, ...area, missing: validateAreaMissing(args.missing ?? "error") });
   if (groupBy.length > 0) next = next.encodeGroup({ target: id, fields: groupBy });
   next = applySeriesLayoutMode(next, id, mode);
   next = next[independentChannel === "x" ? "encodeX" : "encodeY"](positionArgs(independent, { target: id, coordinate: args.coordinate }))
