@@ -577,7 +577,11 @@ const shiftedFacetTitle = facetTitle.editTitle({ alongOffset: -10, subtitle: "No
 assert.deepEqual(titleLines(shiftedFacetTitle).map(line => line.x), titleLines(facetTitle).map(line => line.x - 10));
 assert.equal(shiftedFacetTitle.graphicSpec.objects.chartSubtitle.properties.x, titleLines(shiftedFacetTitle)[0].x);
 assert.deepEqual(deserializeProgram(serializeProgram(shiftedFacetTitle)).graphicSpec, shiftedFacetTitle.graphicSpec);
-assert.throws(() => facetTitle.editTitle({ alongOffset: 10000 }), /outside the Canvas/);
+// A title moved past the figure is held by a Canvas that grows; views that
+// ask for a strict layout keep the refusal.
+const farTitle = facetTitle.editTitle({ alongOffset: 10000 });
+assert(farTitle.graphicSpec.objects.canvas.properties.width > 10000);
+assert.throws(() => facetTitle.editCanvas({ layout: "strict" }).editTitle({ alongOffset: 10000 }), /outside the Canvas/);
   } },
   { id: "composition/plot-anchored-facet", async run() {
 const plotAnchoredFacet = chart().createCanvas({ width: 400, height: 280,
