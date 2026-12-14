@@ -147,6 +147,27 @@ and a final group with no selectable finite result is omitted. The normalized
 order is stored in `semanticSpec`, so inferred titles such as
 `first(Acceleration, Horsepower ascending)` remain reproducible.
 
+### A statistic a group does not define
+
+Some statistics need more than one value: a sample variance, standard
+deviation, standard error or confidence bound (`ciLower`, `ciUpper`) of a group
+with one finite value is undefined, and so is any numeric statistic of a group
+with none. One rule covers every plot kind and every way of getting there
+(creating the plot, `editPlot`, `switchMark`, a `filterMarks` that leaves a
+group one row): **the group has no item**. No mark is drawn for it and it is
+absent from the automatic axis and legend, as if its rows were not there. A
+series whose every group is undefined has no legend entry. Two things are kept
+on purpose: an area created with `missing: "break"` keeps the group on the axis
+and breaks there, and a domain you stated (a scale `domain`, or the spokes a
+radar plot was created with) is not shortened.
+
+When no group defines the statistic there is nothing to draw, and the request
+is rejected with `code: "invalid-value"` and `reason: "statistic-undefined"`.
+The details name the `statistic` and its `field`, list statistics one value
+defines in `candidates`, and give the next call in `use`; the message speaks of
+your groups, such as `The statistic stdev(sales) is undefined for every one of
+the 4 groups`. See [Errors and recovery](../../../../errors-and-recovery/).
+
 ## Errors and limitations
 
 The current line slice requires temporal x, a compatible aggregate y, and at

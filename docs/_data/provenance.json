@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "status": "development",
   "packageVersion": "0.0.29",
-  "contractId": "sha256:64a1b609ccf840b6a3535929d1f83a936c8c62abe5bc781afe23f26d642040a4",
-  "sourceCommit": "1de02a1423c28801e7b8dee7cc131f6a5f4d578a",
-  "sourceRef": "1de02a1423c28801e7b8dee7cc131f6a5f4d578a",
+  "contractId": "sha256:54879c5530a14d1e7e674aba6d755b37468b4950d0e03f4febe79687548fc2e1",
+  "sourceCommit": "79dc40e9364ee2dc8b0ac23ef5e11ceb2bd56658",
+  "sourceRef": "79dc40e9364ee2dc8b0ac23ef5e11ceb2bd56658",
   "exampleSourceRef": "78e9861aa146498869af2b4aa8c13bba54d404a5",
   "baseline": {
     "tag": "v0.0.13",

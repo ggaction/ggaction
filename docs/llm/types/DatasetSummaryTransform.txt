@@ -5,5 +5,5 @@ export interface DatasetSummaryTransform {
   members?: string;
   weight?: StatisticalWeight;
   missing?: "error" | "drop";
-  empty?: "null" | "identity";
+  empty?: "null" | "identity" | "omit";
 }

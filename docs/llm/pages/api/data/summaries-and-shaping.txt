@@ -39,6 +39,19 @@ An ungrouped empty input produces one aggregate row, so a row count is `0`.
 A grouped empty input produces no observed groups. The action does not synthesize
 unobserved categorical combinations.
 
+A group can lack a statistic: a standard deviation or a confidence bound of one
+value is undefined. By default the group keeps its row and the output field is
+left without a value, which a table shows as blank. `empty` says otherwise:
+`"null"` writes an explicit `null`, `"identity"` writes `0` for a sum, and
+`"omit"` leaves the group out of the result, so a mark that needs a number in
+every row (a point, a line, an area) draws the groups the statistic defines.
+With `empty: "omit"`, a statistic no group defines is rejected with reason
+`statistic-undefined`. `editSummaryData({ target, empty: "omit" })` sets the
+same policy on an existing summary; a mark that cannot read a summary because
+of such rows is refused with that call in `use`. The summaries a plot makes for
+itself (`createAreaPlot`, `createRadarPlot` and `createHeatmap` with
+`{ field, aggregate }`, a summarized plot redrawn as points) omit those groups.
+
 Set `weight` to `{ field, kind: "frequency" | "reliability" }` for weighted
 count, sum, mean, variance, standard deviation, standard error, median, q1/q3,
 or quantile. Frequency weights act like virtual repeated rows without allocating

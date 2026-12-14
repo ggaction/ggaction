@@ -29,6 +29,7 @@
     "H3"
   ],
   "wraps": [
+    "editGraphics",
     "editXAxisLine",
     "editXAxisTicks",
     "editXAxisLabels",
@@ -40,7 +41,6 @@
     "editCanvas",
     "facet",
     "createTitle",
-    "editGraphics",
     "facetGrid",
     "removeTitle",
     "repeatCharts"

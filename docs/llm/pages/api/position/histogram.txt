@@ -53,6 +53,19 @@ the same weighted field. Stating one of `maxBins`, `binStep` or `binBoundaries`
 replaces the other two, and `weight: undefined` removes the weight. A histogram
 plot records the same change, so a later `editPlot` draws the same bins.
 
+Stating the other `orientation` turns the histogram that is already drawn,
+with or without `field`: `encodeHistogram({ orientation: "horizontal" })` on a
+vertical histogram gives the same bins and counts on the other axes, exactly as
+`editPlot({ orientation: "horizontal" })` does for a `createHistogram` plot.
+The field, the kind of bins, the weight, the stack, the colour and its scale
+stay, the scales and the guides move with their axes, and a scale given for the
+measured field (such as an `xScale` domain) goes to the other axis with the
+field. Other options in the same call apply to the turned histogram. A
+histogram built from `createBarMark` and `encodeHistogram` is turned by
+`editPlot({ target, orientation })` as well, and so are bars binned along one
+position and measured by another field's statistic. On the Basic entry, which has no
+`editPlot`, the turn is refused with reason `orientation-turn`.
+
 ## Binned bar `encodeX(options)` or `encodeY(options)`
 
 | Option | Type | Default |

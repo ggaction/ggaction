@@ -44,6 +44,17 @@ export interface ErrorDetails {
   readonly target?: string;
   /** The role a plot kind lacks ("along", "value" or "series") when `reason` is "role-missing". */
   readonly role?: string;
+  /**
+   * The statistic no group defines when `reason` is "statistic-undefined" (a
+   * deviation or a confidence bound of one value, any statistic of no finite
+   * value): the operation name, or the statistic object the request stated.
+   * `candidates` lists statistics one value defines.
+   */
+  readonly statistic?: string | { readonly op: string; readonly [key: string]: unknown };
+  /** The data field a refusal is about. */
+  readonly field?: string;
+  /** The row of the data a mark reads at which a value could not be read. */
+  readonly row?: number;
   /** The encoding channel a rejected decision belongs to. */
   readonly channel?: string;
   /** How much larger the plot would have to be, in pixels, for the refused content to fit. */

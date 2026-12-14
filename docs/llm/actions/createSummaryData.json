@@ -103,7 +103,7 @@
     {
       "name": "empty",
       "required": false,
-      "type": "\"identity\" | \"null\" | undefined"
+      "type": "\"identity\" | \"null\" | \"omit\" | undefined"
     },
     {
       "name": "target",

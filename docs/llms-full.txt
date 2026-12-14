@@ -4,7 +4,7 @@
 
 Package metadata version: 0.0.29.
 
-Contract: sha256:64a1b609ccf840b6a3535929d1f83a936c8c62abe5bc781afe23f26d642040a4. Status: development. Runtime source: 1de02a1423c28801e7b8dee7cc131f6a5f4d578a. Release baseline: v0.0.13.
+Contract: sha256:54879c5530a14d1e7e674aba6d755b37468b4950d0e03f4febe79687548fc2e1. Status: development. Runtime source: 79dc40e9364ee2dc8b0ac23ef5e11ceb2bd56658. Release baseline: v0.0.13.
 
 Source status: generated from the checked-out repository documentation. A branch may contain unreleased changes; verify the installed package version and types before generating code.
 
@@ -471,6 +471,16 @@ plot that draws one mark per row, such as a scatter plot or a histogram, has
 no statistic to change and says so (`no-such-role`), whatever else the call
 changes.
 
+A statistic can be undefined for some groups: a standard deviation or a
+confidence bound needs two values, so `editPlot({ aggregate: "ciLower" })` on a
+chart where one category has a single row has nothing to draw for that
+category. Every kind answers the same way: the category is left out of the
+marks, the axis and the legend, and the rest of the chart is drawn. (An area
+created with `missing: "break"` keeps the category and breaks there.) If no
+category defines the statistic, the call is rejected with reason
+`statistic-undefined` and names a call that draws, such as
+`editPlot({ aggregate: "mean" })`.
+
 An order set with `orderCategories` without `by` follows what the plot draws:
 after `editPlot({ aggregate: "mean" })` the categories are ordered by their
 means. An order that names its statistic, as in the example below, keeps it.
@@ -585,7 +595,12 @@ A kind whose parts add up to a whole (`pie`, `rose`, `radialBar`) draws sums
 and counts only; switching from a mean asks for `aggregate: "sum"` in the same
 call. A histogram turns like a bar plot: `editPlot({ orientation: "horizontal" })`
 bins along y and counts along x, and a density plot turns its curve onto its
-side (`densityChannel: "x"`). `orientation` means the same when the plot is
+side (`densityChannel: "x"`). A histogram or density assembled from a mark and
+its encoder turns the same way, by `editPlot({ target, orientation })` or by
+saying the encoder again with the other side
+(`encodeHistogram({ orientation: "horizontal" })`,
+`editDensity({ densityChannel: "x" })`); the bins, the counts and the curve are
+the same, and the scales and guides move with their axes. `orientation` means the same when the plot is
 created, edited or switched to: `switchMark({ to: "density", orientation:
 "horizontal" })` draws what `createDensityPlot({ field, densityChannel: "x" })`
 draws. An ECDF, pie, and heatmap have one orientation. A grid redrawn by a turn
@@ -886,9 +901,9 @@ these totals rather than being removed after the run.
 These results describe one fixed task set and its model and provider conditions;
 they are evidence for the authoring route, not a performance guarantee for every
 request. See the
-[compact benchmark record](https://github.com/ggaction/ggaction/tree/1de02a1423c28801e7b8dee7cc131f6a5f4d578a/benchmarks/llm-authoring-v1)
+[compact benchmark record](https://github.com/ggaction/ggaction/tree/79dc40e9364ee2dc8b0ac23ef5e11ceb2bd56658/benchmarks/llm-authoring-v1)
 for the reviewable aggregate data and the
-[complete evaluation record](https://github.com/ggaction/ggaction/blob/1de02a1423c28801e7b8dee7cc131f6a5f4d578a/agent_docs/impl/roadmap5.4/phase6/ATTEMPT11.md)
+[complete evaluation record](https://github.com/ggaction/ggaction/blob/79dc40e9364ee2dc8b0ac23ef5e11ceb2bd56658/agent_docs/impl/roadmap5.4/phase6/ATTEMPT11.md)
 for the condition definitions, paired comparisons, cost boundaries, provider
 failure analysis, and limitations.
 
@@ -6994,6 +7009,12 @@ growth.
  600, depending on its labels and position, instead of running down one 160 by
  2650 column; a long table still grows only taller, because its rows do not
  re-wrap.
+- A chart drawn as a view of a figure (a facet cell, or a view of a composition
+ asked for a whole size) follows the figure instead: it keeps its share while
+ its guides and a plot of at least 16 × 12 pixels fit, and otherwise grows
+ only on the side its share is short on. The shape rule above is for a chart
+ that stands alone
+ ([Facets](./api/composition/facets/#the-canvas-size-is-the-whole-figure)).
 - Legends wrap before the Canvas grows: a legend beside the plot wraps into
  columns down the Canvas, a legend in a plot corner into columns down the
  plot, and a legend above or below the plot into rows. A `columns` you write is
@@ -16626,13 +16647,17 @@ share it; an exact `plot` size states each cell instead
 the room the composition adds stays and the views share the rest in
 the proportions they have (a facet shares it among its columns and rows). The
 asked size is kept, so a later title, legend, header or layout edit takes its
-room from the views instead of growing the figure. When
-the views cannot be drawn in that size the composition is the nearest size
-that draws them, and `inspectProgram` reports a `canvas-grown` finding. That
-size depends only on what is asked and what is drawn, never on how the figure
-was reached: rebuilding the same chart, revising it with the same rows,
-removing a facet and making it again, or an edit followed by its inverse draws
-the figure at the same size.
+room from the views instead of growing the figure. A view keeps its share
+while it can be drawn in it: its plot gives way to its guides, down to
+16 × 12 pixels, before the figure grows. When the views cannot be drawn in
+that size the composition grows only on the side they are short on, by the
+least whole pixels that draw them, and the side it can hold stays as asked;
+`inspectProgram` reports a `canvas-grown` finding. A view of a concatenation
+that cannot be drawn any smaller keeps its size and the other views share what
+is left. That size depends only on what is asked and what is drawn, never on
+how the figure was reached: rebuilding the same chart, revising it with the
+same rows, removing a facet and making it again, an edit followed by its
+inverse, or asking for any smaller size draws the figure at the same size.
 For `hconcat`, children whose height was omitted in `createCanvas` expand to the
 largest child height. For `vconcat`, children whose width was omitted expand to
 the largest child width. A unit child rematerializes against that resolved size.
@@ -17231,6 +17256,27 @@ and a final group with no selectable finite result is omitted. The normalized
 order is stored in `semanticSpec`, so inferred titles such as
 `first(Acceleration, Horsepower ascending)` remain reproducible.
 
+### A statistic a group does not define
+
+Some statistics need more than one value: a sample variance, standard
+deviation, standard error or confidence bound (`ciLower`, `ciUpper`) of a group
+with one finite value is undefined, and so is any numeric statistic of a group
+with none. One rule covers every plot kind and every way of getting there
+(creating the plot, `editPlot`, `switchMark`, a `filterMarks` that leaves a
+group one row): **the group has no item**. No mark is drawn for it and it is
+absent from the automatic axis and legend, as if its rows were not there. A
+series whose every group is undefined has no legend entry. Two things are kept
+on purpose: an area created with `missing: "break"` keeps the group on the axis
+and breaks there, and a domain you stated (a scale `domain`, or the spokes a
+radar plot was created with) is not shortened.
+
+When no group defines the statistic there is nothing to draw, and the request
+is rejected with `code: "invalid-value"` and `reason: "statistic-undefined"`.
+The details name the `statistic` and its `field`, list statistics one value
+defines in `candidates`, and give the next call in `use`; the message speaks of
+your groups, such as `The statistic stdev(sales) is undefined for every one of
+the 4 groups`. See [Errors and recovery](./errors-and-recovery/).
+
 ## Errors and limitations
 
 The current line slice requires temporal x, a compatible aggregate y, and at
@@ -17545,6 +17591,19 @@ weight, the stack and the kind of bins stay as they were: `encodeHistogram({ max
 the same weighted field. Stating one of `maxBins`, `binStep` or `binBoundaries`
 replaces the other two, and `weight: undefined` removes the weight. A histogram
 plot records the same change, so a later `editPlot` draws the same bins.
+
+Stating the other `orientation` turns the histogram that is already drawn,
+with or without `field`: `encodeHistogram({ orientation: "horizontal" })` on a
+vertical histogram gives the same bins and counts on the other axes, exactly as
+`editPlot({ orientation: "horizontal" })` does for a `createHistogram` plot.
+The field, the kind of bins, the weight, the stack, the colour and its scale
+stay, the scales and the guides move with their axes, and a scale given for the
+measured field (such as an `xScale` domain) goes to the other axis with the
+field. Other options in the same call apply to the turned histogram. A
+histogram built from `createBarMark` and `encodeHistogram` is turned by
+`editPlot({ target, orientation })` as well, and so are bars binned along one
+position and measured by another field's statistic. On the Basic entry, which has no
+`editPlot`, the turn is refused with reason `orientation-turn`.
 
 ## Binned bar `encodeX(options)` or `encodeY(options)`
 
@@ -24010,6 +24069,9 @@ Creating a plot with a `create*Plot` action, and revising or redrawing it with `
 | `not-a-part-of-whole` | A pie, rose, or radial bar plot was asked for a summary that is not a count or a sum; `candidates` lists both | `aggregate: "sum"` or `"count"`. For a mean, append `switchMark({ to: "bar" })` and then `editPlot({ aggregate: "mean" })` |
 | `statistic-unsupported` | The statistic given to a `create*Plot` action, `editPlot` or `switchMark` is one the plot kind cannot draw, such as `aggregate: false` on a bar plot, `q1` or a quantile on a dot, lollipop or dumbbell plot, an unknown operation, `null`, or a wide radar `wide.summary` other than `false`, `"mean"` or `"median"`. Each summarizing kind draws one list, the same at create, edit and switch; `candidates` lists it (`false` among them where it draws values unsummarized) | The action in `use` with one of `candidates`, such as `editPlot({ aggregate: "mean" })` or `createDotPlot({ category, value, summary: "median" })` |
 | `statistic-stated-twice` | One call states two different statistics, such as `value: { field, aggregate: "max" }` beside `summary: "sum"`; `optionPath` names the second | The call with the statistic stated once, such as `editPlot({ aggregate: "max" })` |
+| `statistic-undefined` | The statistic is undefined for every group the request would draw: a sample variance, standard deviation, standard error or confidence bound needs two finite values in a group, and any numeric statistic needs one. (A statistic that only some groups lack is not an error: those groups are left out of the marks, the axis and the legend.) `statistic` and `field` name it, `candidates` lists statistics one value defines (`["iqr"]` for an interval about a mean), and the message counts your groups, not rows of an internal table. A radar plot whose series would lose a spoke says which groups lack the statistic. A mark that needs a number in every row and reads a `createSummaryData` dataset with such groups gets the same reason with `resourceId` naming the summary | The call in `use`, tried before it is offered: the same call with a defined statistic, such as `createBarPlot({ y: { aggregate: "mean" } })` or `editPlot({ aggregate: "mean" })`; before a request that states no statistic (a `filterMarks`), `editPlot({ target, aggregate: "mean" })` (`switchMark({ target, to: "point", aggregate: "mean" })` for a scatter plot); for an interval, `{ center: "median", extent: "iqr" }`; for a summary dataset, `editSummaryData({ target, empty: "omit" })` |
+| `series-incomplete` | A long-form radar plot was given rows in which a series has no value for one of the categories | Rows with every category in every series, or `wide` columns |
+| `orientation-turn` | `encodeHistogram` was asked for the other `orientation` of a histogram already drawn, on a program without `editPlot` (the Basic entry) | On the full `ggaction` entry the same call turns the histogram, as `editPlot({ target, orientation })` does |
 | `no-shared-roles` | The plot kind has no category, value, and series to hand to another kind (parallel coordinates, text, table); `candidates` lists the kinds that do switch | Create the other plot from the data |
 | `not-a-plot-request` | A role word was given for a mark built with `create*Mark` and encoders rather than a `create*Plot` action | The encoder in `use`, such as `encodeX` |
 | `category-order-not-kept` | The edit cannot keep the order set by `orderCategories` | `removeCategoryOrder` (in `use`) or a new `orderCategories`, then the edit again |
@@ -35657,7 +35719,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `members` | Optional / branch-dependent | `string \| undefined` |
 | `weight` | Optional / branch-dependent | `StatisticalWeight \| undefined` |
 | `missing` | Optional / branch-dependent | `"drop" \| "error" \| undefined` |
-| `empty` | Optional / branch-dependent | `"identity" \| "null" \| undefined` |
+| `empty` | Optional / branch-dependent | `"identity" \| "null" \| "omit" \| undefined` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
 
 The following call patterns are abbreviated examples; the declaration above owns the complete option set.
@@ -36230,7 +36292,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `aggregates` | Optional / branch-dependent | `readonly SummaryAggregateOptions[] \| undefined` |
 | `members` | Optional / branch-dependent | `string \| undefined` |
 | `missing` | Optional / branch-dependent | `"drop" \| "error" \| undefined` |
-| `empty` | Optional / branch-dependent | `"identity" \| "null" \| undefined` |
+| `empty` | Optional / branch-dependent | `"identity" \| "null" \| "omit" \| undefined` |
 | `weight` | Optional / branch-dependent | `false \| StatisticalWeight \| undefined` |
 
 Behavior, inference, resets, and errors: [Focused statistical data editing](./reference/actions/statistics/#focused-statistical-data-editing).
@@ -41966,6 +42028,17 @@ export interface ErrorDetails {
   readonly target?: string;
   /** The role a plot kind lacks ("along", "value" or "series") when `reason` is "role-missing". */
   readonly role?: string;
+  /**
+   * The statistic no group defines when `reason` is "statistic-undefined" (a
+   * deviation or a confidence bound of one value, any statistic of no finite
+   * value): the operation name, or the statistic object the request stated.
+   * `candidates` lists statistics one value defines.
+   */
+  readonly statistic?: string | { readonly op: string; readonly [key: string]: unknown };
+  /** The data field a refusal is about. */
+  readonly field?: string;
+  /** The row of the data a mark reads at which a value could not be read. */
+  readonly row?: number;
   /** The encoding channel a rejected decision belongs to. */
   readonly channel?: string;
   /** How much larger the plot would have to be, in pixels, for the refused content to fit. */
@@ -48157,7 +48230,7 @@ export interface DatasetSummaryTransform {
   members?: string;
   weight?: StatisticalWeight;
   missing?: "error" | "drop";
-  empty?: "null" | "identity";
+  empty?: "null" | "identity" | "omit";
 }
 ```
 
@@ -57047,7 +57120,13 @@ export interface SummaryDataOptions {
   members?: string;
   weight?: StatisticalWeight;
   missing?: "error" | "drop";
-  empty?: "null" | "identity";
+  /**
+   * What a group whose statistic is undefined becomes: a row without that
+   * value (the default), a row with the statistic's identity ("identity",
+   * with "null" naming the default), or no row at all ("omit": a mark that
+   * reads the summary then draws only the groups the statistic defines).
+   */
+  empty?: "null" | "identity" | "omit";
 }
 ```
 
@@ -58706,12 +58785,12 @@ the complete render before native output changes. SVG preserves all finite
 JavaScript coordinates.
 
 The complete low-level line-chart example is available in
-[`primitive.program.js`](https://github.com/ggaction/ggaction/blob/1de02a1423c28801e7b8dee7cc131f6a5f4d578a/test/charts/cars-line-chart/primitive.program.js).
+[`primitive.program.js`](https://github.com/ggaction/ggaction/blob/79dc40e9364ee2dc8b0ac23ef5e11ceb2bd56658/test/charts/cars-line-chart/primitive.program.js).
 It explicitly authors semantic line state, paths, axes, a combined legend, and
 title graphics without chart-level convenience actions.
 
 The regression scatterplot baseline in
-[`primitive.program.js`](https://github.com/ggaction/ggaction/blob/1de02a1423c28801e7b8dee7cc131f6a5f4d578a/test/charts/cars-regression-scatterplot/primitive.program.js)
+[`primitive.program.js`](https://github.com/ggaction/ggaction/blob/79dc40e9364ee2dc8b0ac23ef5e11ceb2bd56658/test/charts/cars-regression-scatterplot/primitive.program.js)
 uses a heterogeneous point collection, grouped filled confidence-band paths,
 grouped line paths, and two concrete legends.
 
@@ -58982,6 +59061,19 @@ remain independent; a large summary does not increase those capacities.
 An ungrouped empty input produces one aggregate row, so a row count is `0`.
 A grouped empty input produces no observed groups. The action does not synthesize
 unobserved categorical combinations.
+
+A group can lack a statistic: a standard deviation or a confidence bound of one
+value is undefined. By default the group keeps its row and the output field is
+left without a value, which a table shows as blank. `empty` says otherwise:
+`"null"` writes an explicit `null`, `"identity"` writes `0` for a sum, and
+`"omit"` leaves the group out of the result, so a mark that needs a number in
+every row (a point, a line, an area) draws the groups the statistic defines.
+With `empty: "omit"`, a statistic no group defines is rejected with reason
+`statistic-undefined`. `editSummaryData({ target, empty: "omit" })` sets the
+same policy on an existing summary; a mark that cannot read a summary because
+of such rows is refused with that call in `use`. The summaries a plot makes for
+itself (`createAreaPlot`, `createRadarPlot` and `createHeatmap` with
+`{ field, aggregate }`, a summarized plot redrawn as points) omit those groups.
 
 Set `weight` to `{ field, kind: "frequency" | "reliability" }` for weighted
 count, sum, mean, variance, standard deviation, standard error, median, q1/q3,
@@ -59927,14 +60019,21 @@ const wider = titled.editCanvas({ width: 1200 });
 const perCell = faceted.editCanvas({ width: 300, height: 260, target: { childPath: [], facetSource: true } });
 ```
 
-An exact `plot` size on the unit also states each cell. When the cells cannot
-be drawn at their share, the figure takes the closest size that draws them and
-`inspectProgram` reports a `canvas-grown` finding; ask for that size with
+An exact `plot` size on the unit also states each cell. A cell keeps its share
+of the figure while it can be drawn in it: on the default layout its plot gives
+way to its guides, down to 16 × 12 pixels, before the figure grows. When a
+share cannot hold a cell, the figure grows only on the side that is short, by
+the least whole pixels that draw the cells, and the side it can hold stays as
+asked. Eight rows in one column asked for 700 × 420 are 700 wide and as tall as
+eight such cells and their gaps and headers need; many columns in a narrow
+figure keep the height and grow wider. Asking for any size under that draws the
+same figure, and a size at or above it is held as asked. `inspectProgram`
+reports the growth as a `canvas-grown` finding; ask for a larger size with
 `editCanvas({ width, height })` or use fewer columns or rows. A later edit that
 frees room in the cells (removing a legend, a smaller gap, fewer headers)
 brings the figure back toward the size asked of it. A concatenation
 draws several charts, so each view keeps its own Canvas size, and a size asked
-of the concatenation is its whole figure.
+of the concatenation is its whole figure, shared and grown by the same rule.
 
 ## Change the partition or return to one chart
 
@@ -62127,9 +62226,9 @@ The comparison baseline below is the older release used by the migration notes.
 
 | Identity | Value |
 | --- | --- |
-| Contract fingerprint | `sha256:64a1b609ccf840b6a3535929d1f83a936c8c62abe5bc781afe23f26d642040a4` |
+| Contract fingerprint | `sha256:54879c5530a14d1e7e674aba6d755b37468b4950d0e03f4febe79687548fc2e1` |
 | Example and dataset source | `78e9861aa146498869af2b4aa8c13bba54d404a5` |
-| Runtime source commit | `1de02a1423c28801e7b8dee7cc131f6a5f4d578a` |
+| Runtime source commit | `79dc40e9364ee2dc8b0ac23ef5e11ceb2bd56658` |
 | Published comparison baseline | `v0.0.13` |
 | Declared actions here | 385 |
 | Declared actions in that release | 234 |
@@ -67032,7 +67131,11 @@ function createNestedResponsive() {
   const panels = source.facet({ field: "panel", columns: 2, spacing: "content",
     gap: { x: 24, y: 32 }, headers: { anchor: "view", rotation: 0.2 },
     guides: { axes: "outer", legend: { position: "right", border: { color: "#334155", lineWidth: 1 } } }
-  }).createTitle({ text: "Regional detail" });
+  })
+    // Each panel is 340 by 300: a size said to the facet source is the size of
+    // each cell, and the figure grows with its cells.
+    .editCanvas({ width: 340, height: 300, target: { childPath: [], facetSource: true } })
+    .createTitle({ text: "Regional detail" });
   return hconcat({ id: "report", programs: [
     { id: "panels", program: panels },
     { id: "overview", program: source.createTitle({ text: "All regions" }) }

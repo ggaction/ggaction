@@ -31,7 +31,6 @@
   ],
   "wraps": [
     "editCanvas",
-    "editFacetSource",
     "filterData",
     "editXAxisLine",
     "editXAxisTicks",
@@ -40,7 +39,9 @@
     "editYAxisLine",
     "editYAxisTicks",
     "editYAxisLabels",
-    "editYAxisTitle"
+    "editYAxisTitle",
+    "editFacetSource",
+    "editGraphics"
   ],
   "editableVia": [
     "editFacetSource",
