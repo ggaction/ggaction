@@ -1577,8 +1577,8 @@ export interface BootstrapMeanIntervalMethod {
 export type MeanConfidenceIntervalMethod = ConfidenceIntervalMethod | BootstrapMeanIntervalMethod;
 export type ParameterizedAggregateOperation =
   /** `probability` is the documented name; `p` is read as the same value. */
-  | { op: "quantile"; probability: number; p?: never }
-  | { op: "quantile"; p: number; probability?: never }
+  | { op: "quantile"; probability: number }
+  | { op: "quantile"; p: number }
   | {
       op: "first" | "last";
       orderBy: string;

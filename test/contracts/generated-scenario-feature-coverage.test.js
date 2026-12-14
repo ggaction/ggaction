@@ -225,10 +225,10 @@ test("derives a bounded public option inventory without runtime prototype paths"
   assert.deepEqual(markSwitch.map(option => option.path).sort(), ["fill", "radius", "target", "to"]);
   assert.deepEqual(markSwitch.find(option => option.path === "to").values, ["string:bar", "string:point"]);
   assert.equal(inventory.counts.topLevelOptionPaths, 3839);
-  assert.equal(inventory.counts.nestedOptionPaths, 34886);
-  assert.equal(inventory.counts.optionPaths, 38725);
-  assert.equal(inventory.counts.requiredOptionPaths, 26401);
-  assert.equal(inventory.counts.excludedOptionPaths, 12324);
+  assert.equal(inventory.counts.nestedOptionPaths, 34949);
+  assert.equal(inventory.counts.optionPaths, 38788);
+  assert.equal(inventory.counts.requiredOptionPaths, 26455);
+  assert.equal(inventory.counts.excludedOptionPaths, 12333);
   for (const action of ["navigateProjection", "createGeoAnnotation", "editGeoAnnotation", "createTablePlot", "editTablePlot", "createTrailPlot", "editTrailPlot", "createWaterfallPlot", "editWaterfallPlot", "createGeoLODData", "editGeoLODData", "createOHLCPlot", "editOHLCPlot", "createPyramidPlot", "editPyramidPlot", "createGeoJoinData", "editGeoJoinData", "createGeoRouteData", "editGeoRouteData", "createGeometryData", "editGeometryData", "createProjection", "editProjection", "createGeoShapeMark", "editGeoShapeMark", "createGeoPointMark", "editGeoPointMark", "createGeoLineMark", "editGeoLineMark", "createGraticule", "editGraticule"]) {
     assert.ok(inventory.publicActions.some(value => value.name === action), action);
   }

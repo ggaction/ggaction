@@ -77,8 +77,6 @@ const NO_LAYOUT_DATA = Object.freeze({ data: { why: "it draws a layout resource,
 // `orient`: how it is turned: "positions" (the category and the value trade
 // axes), "own" (its own orientation option), "numeric" (its own option for two
 // numeric positions), "edge", "single", or `{ word, vertical, horizontal }`.
-// `grid: false`: the action draws no grid unless asked; an inferred
-// createGuides restores what the plot's request draws, so it adds none either.
 const TABLE = Object.freeze({
   createBarPlot: kind(POSITIONS, { own: ["x", "y", "color", "data"], series: ["color"],
     summary: "channel", orient: "numeric", use: { theta: "createRosePlot", radius: "createRosePlot" } }),
@@ -90,9 +88,9 @@ const TABLE = Object.freeze({
     use: CARTESIAN_POINTS }),
   createTextPlot: kind(POSITIONS, { own: ["x", "y", "color", "data"], series: ["color"], orient: "positions" }),
   createStripPlot: kind(POSITIONS, { own: ["x", "y", "color", "data"], series: ["color"], orient: "positions",
-    use: CARTESIAN_POINTS, grid: false }),
+    use: CARTESIAN_POINTS }),
   createBeeswarmPlot: kind(POSITIONS, { own: ["x", "y", "color", "data"], series: ["color"], orient: "positions",
-    use: CARTESIAN_POINTS, grid: false }),
+    use: CARTESIAN_POINTS }),
   // A box plot's own `summary` is the box it draws, not a summary per category.
   createBoxPlot: kind(POSITIONS, { summaryWhy: DISTRIBUTION, own: ["x", "y", "color", "data", "summary"], series: ["color"], orient: "positions",
     use: CARTESIAN_POINTS }),
@@ -148,8 +146,7 @@ const TABLE = Object.freeze({
   createECDFPlot: kind(FIELD, { summaryWhy: DISTRIBUTION, own: ["color", "data"], series: ["color", "groupBy"],
     rename: { value: "field", x: "field", category: "groupBy" }, orient: "single", use: { aggregate: "createBarPlot" },
     refuse: { y: { why: "it measures along x, and its y is the cumulative share" } } }),
-  createRugPlot: kind(EDGE, { summaryWhy: DISTRIBUTION, own: ["x", "y", "data"], orient: "edge", use: { aggregate: "createBarPlot" },
-    grid: false }),
+  createRugPlot: kind(EDGE, { summaryWhy: DISTRIBUTION, own: ["x", "y", "data"], orient: "edge", use: { aggregate: "createBarPlot" } }),
   createHeatmap: kind(GRID, { own: ["x", "y", "color", "data"], rename: { category: "x", value: "color" }, summary: "data",
     orient: "single" }),
   createPolarScatterPlot: kind(POLAR, { own: ["theta", "radius", "color", "data"], series: ["color"],
@@ -175,10 +172,6 @@ export function roleEntry(operation) {
   return TABLE[operation];
 }
 
-/** Whether a create action draws a grid when its request does not ask for one. */
-export function drawsGridUnasked(operation) {
-  return TABLE[operation]?.grid !== false;
-}
 
 /** The create actions the table speaks for. */
 export function roleTableActions() {

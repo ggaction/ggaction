@@ -1,5 +1,5 @@
 import { applyPlotAnchor } from "../encodings/position/apply.js";
-import { drawsGridUnasked } from "./roleWords.js";
+import { drawsGridUnasked } from "./gridDefaults.js";
 import { assertFacadePositionFrame } from "./frame.js";
 import { action } from "../../core/action.js";
 import { STROKE_STYLE_PROPERTIES } from "../../grammar/strokeStyle.js";

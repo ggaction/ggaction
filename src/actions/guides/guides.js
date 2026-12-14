@@ -16,7 +16,7 @@ import { findUpstreamTransform } from
 import { sampleNumericRange } from "../../grammar/numeric.js";
 import { automaticLegendOptions } from "./legends/automatic.js";
 import { owningPlotRecord } from "../charts/plotRecord.js";
-import { drawsGridUnasked } from "../charts/roleWords.js";
+import { drawsGridUnasked } from "../charts/gridDefaults.js";
 
 const OPTIONS = Object.freeze(["axes", "grid", "legend"]);
 
