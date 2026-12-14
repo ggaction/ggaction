@@ -288,10 +288,23 @@ function scaleOf(layer, channel) {
 function carriedGuides(program, owner, guides, from, to, turn = channel => channel) {
   if (guides === false) return { guides: false };
   const polar = PLOT_KINDS[from]?.polar === true || PLOT_KINDS[to]?.polar === true;
-  // Axes stay with polar or Cartesian kinds; the legend decision crosses.
-  if (polar && from !== to) return guides?.legend === undefined ? {} : { guides: { legend: guides.legend } };
+  // Axes stay with polar or Cartesian kinds; the legend decision crosses, and
+  // so does a grid taken away in every direction.
+  if (polar && from !== to) {
+    const gridless = guides?.grid === false || (isPlainObject(guides?.grid) &&
+      ["horizontal", "vertical"].every(direction => guides.grid[direction] === false));
+    const crossing = { ...(guides?.legend === undefined ? {} : { legend: guides.legend }), ...(gridless ? { grid: false } : {}) };
+    return Object.keys(crossing).length === 0 ? {} : { guides: crossing };
+  }
   const cartesian = owner.encoding?.x?.scale !== undefined || owner.encoding?.y?.scale !== undefined;
   if (!cartesian || polar) return guides === undefined ? {} : { guides };
+  // A grid decision (one removed, one asked for) follows its axis's role too.
+  if (isPlainObject(guides?.grid)) {
+    const lines = { y: "horizontal", x: "vertical" };
+    const across = direction => direction === "horizontal" ? "y" : direction === "vertical" ? "x" : undefined;
+    guides = { ...guides, grid: Object.fromEntries(Object.entries(guides.grid).map(([direction, value]) =>
+      [across(direction) === undefined ? direction : lines[turn(across(direction))], value])) };
+  }
   // Only the absence is stated: an axis that is there may belong to another
   // plot of the chart, and asking for it by name would claim it.
   const present = retainFacadeAxisPresence(program, owner, guides).axes;

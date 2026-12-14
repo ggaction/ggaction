@@ -226,7 +226,9 @@ call says to append `removeRegression()` first.
 
 What the chart showed, it keeps showing. Axes and grid lines stay for the plot
 that replaces the old one, a legend follows the field it explained with its
-position and title, and a grid or legend you removed stays removed. A reference
+position and title, and a grid or legend you removed stays removed, even on a
+kind that would draw one by default (a strip switched to a box); turned, a
+removed grid direction follows its axis like a removed axis. A reference
 line or band follows the axis it was drawn against: turning the plot turns it,
 so `createReferenceLine({ y: 100 })` on vertical bars is at `x: 100` once the
 bars are horizontal.

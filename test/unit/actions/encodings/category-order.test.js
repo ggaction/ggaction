@@ -260,7 +260,10 @@ test("native filtered category order retains typed authored intent and skips abs
   assert.equal(filtered.semanticSpec.layers[0].encoding.y.categoryOrder, order);
   assert.equal(filtered.semanticSpec.datasets[0], source);
   assert.deepEqual(filtered.removeMarkFilter({ target: "bars" }).resolvedScales.y.domain, [false, "1", 1]);
-  assert.throws(() => filtered.orderCategories({ target: "bars", channel: "y", values: ["1"] }), /Unknown category/);
+  // A list orders the field's categories: one the filter hides is still one;
+  // only a value no row has is refused.
+  assert.deepEqual(filtered.orderCategories({ target: "bars", channel: "y", values: ["1"] }).resolvedScales.y.domain, [1, false]);
+  assert.throws(() => filtered.orderCategories({ target: "bars", channel: "y", values: ["Missing"] }), /Unknown category/);
   // A stored list is applied to the categories that exist: absent values are skipped.
   const stale = filtered.editSemantic({ property: "layer[bars].encoding.y.categoryOrder", value: { values: ["Missing", 1] } });
   assert.deepEqual(stale.rematerializeScale({ id: "y" }).resolvedScales.y.domain, [1, false]);
