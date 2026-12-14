@@ -1002,6 +1002,8 @@ export interface ErrorDetails {
   readonly channel?: string;
   /** The field a role or channel named: a column the data lacks, or a series a kind cannot draw. */
   readonly field?: string;
+  /** The counts an ambiguous identity join measured (duplicate geometry and data keys). */
+  readonly diagnostics?: Readonly<Record<string, number>>;
   /** How much larger the plot would have to be, in pixels, for the refused content to fit. */
   readonly plotShortfall?: { readonly width: number; readonly height: number };
   /** The space the refused content needs on each side of the plot, in pixels. */

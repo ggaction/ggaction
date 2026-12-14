@@ -1074,7 +1074,7 @@ function splitRoute(channel) {
     // A quantitative colour is a sector's own value, not a series; a plot
     // drawn at row level (several marks per category) separates its rows.
     const along = kind === undefined ? undefined : currentPlot(program, layer, operation).roles?.along?.field;
-    const rows = findDataset(program, plotSource(program, layer.id, record) ?? layer.data)?.values;
+    const rows = kind === undefined ? undefined : findDataset(program, plotSource(program, layer.id, record) ?? layer.data)?.values;
     if (kind !== undefined && ["color", "group"].includes(channel) && !drawsSeries(kind) &&
       !["quantitative", "temporal"].includes(args.fieldType) &&
       columnOf(program, plotSource(program, layer.id, record) ?? layer.data, args.field) === true &&
