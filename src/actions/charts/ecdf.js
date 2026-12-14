@@ -1,9 +1,6 @@
-import { nothingStated } from "../../core/diagnostics.js";
-import { withGuideLayoutValidation } from "../../materialization/guides/layout.js";
 import { positionScaleBindings } from "../encodings/position/scope.js";
 import { assertFacadeBindingFrame } from "./frame.js";
-import { previewMarkRemovalFrame } from "../marks/remove.js";
-import { revisePlot, withoutCarriedState } from "./plots.js";
+import { plotKindEditor, registerPlotAdmission } from "./plots.js";
 import { validateUserId } from "../../core/identifiers.js";
 import { action } from "../../core/action.js";
 import { resolveConfiguredOwner } from "../../selectors/layers.js";
@@ -17,9 +14,6 @@ const OPTIONS = Object.freeze([
   "as", "color", "line", "labels", "guides"
 ]);
 // The editor takes every option its create action takes: editPlot under the plot's own name.
-const EDIT_OPTIONS = Object.freeze([
-  "target", "data", "coordinate", "field", "groupBy", "weight", "missing", "as", "color", "line", "labels", "guides"
-]);
 const LINE_OPTIONS = Object.freeze([
   "clip",   "strokeWidth", "stroke", "opacity", ...STROKE_STYLE_PROPERTIES
 ]);
@@ -146,41 +140,43 @@ export const createECDFPlot = /* @__PURE__ */ action(
   }
 );
 
-export const editECDFPlot = /* @__PURE__ */ action(
-  {
-    op: "editECDFPlot",
-    description: "Atomically revise an ECDF plot's source or statistical roles."
-  },
-  withGuideLayoutValidation(function (args = {}) {
-    validateFacadeOptions(args, EDIT_OPTIONS, "editECDFPlot");
-    const changes = Object.keys(args).filter(key => key !== "target");
-    const owner = resolveConfiguredOwner(this, args.target, { config: "ecdfPlot", operation: "editECDFPlot", kind: "ECDF", article: "an" }, validateUserId);
-    if (changes.length === 0) {
-      throw nothingStated(new Error("editECDFPlot requires at least one ECDF option."));
-    }
-    const current = this.markConfigs[owner.id].ecdfPlot;
+// A revision is admitted against the frame its rebuild will meet, as the
+// create action admits its request (registered with revisePlot).
+// The rebuilt plot binds the scales the plot reads now (a layered ECDF shares
+// its probability scale) unless the request names others.
+registerPlotAdmission("createECDFPlot", (frame, options, operation, owner) => {
+  const scales = { ...Object.fromEntries(["x", "y"].map(channel => [channel, owner.encoding?.[channel]?.scale])),
+    ...positionScaleBindings(options) };
+  assertFacadeBindingFrame(frame, { id: options.id, data: `${options.id}ECDFData`, mark: { type: "line" },
+    coordinate: options.coordinate, bindings: ecdfPositions(options.id, normalizeOutputs(options.as, options.id, operation), scales),
+    guides: normalizeGuides(options.guides, operation) });
+});
+
+// editECDFPlot is editPlot under the ECDF's name. Its own spellings are read
+// into the create action's options: `false` takes a weight, a grouping or a
+// colour away (a grouping taken away takes its colour along unless the colour
+// is restated), and a colour names the grouping it needs.
+export const editECDFPlot = /* @__PURE__ */ plotKindEditor({
+  op: "editECDFPlot",
+  description: "Atomically revise an ECDF plot's source or statistical roles.",
+  owner: (program, target) => resolveConfiguredOwner(program, target,
+    { config: "ecdfPlot", operation: "editECDFPlot", kind: "ECDF", article: "an" }, validateUserId),
+  restate: (program, args, layer) => {
+    const current = program.markConfigs[layer.id].ecdfPlot;
     const revised = { ...current.options };
-    for (const key of changes) {
+    for (const key of Object.keys(args)) {
       if (key === "groupBy" && args[key] === false) {
         delete revised.groupBy;
         if (!Object.hasOwn(args, "color")) delete revised.color;
       }
-      else if (key === "weight" && args[key] === false) delete revised.weight;
-      else if (key === "color" && args[key] === false) delete revised.color;
+      else if ((key === "weight" || key === "color") && args[key] === false) delete revised[key];
       else revised[key] = args[key];
     }
     Object.assign(revised, seriesFromColor(revised));
-    const scales = Object.fromEntries(["x", "y"].map(channel => [channel, owner.encoding[channel].scale]));
-    // The whole request is admitted against the frame the replacement will
-    // meet before anything is taken apart.
-    assertFacadeBindingFrame(previewMarkRemovalFrame(withoutCarriedState(this, owner.id), owner.id), { id: owner.id, data: current.data,
-      mark: { type: "line" }, coordinate: revised.coordinate, bindings: ecdfPositions(owner.id, revised.as, scales), guides: revised.guides });
-    // One rebuild serves every plot. The request is restated in the plot's own
-    // options, with an option taken away stated as absent.
     const stated = {};
     for (const key of new Set([...Object.keys(current.options), ...Object.keys(revised)])) {
-      if (changes.includes(key) || key !== "guides" && revised[key] !== current.options[key]) stated[key] = revised[key];
+      if (Object.hasOwn(args, key) || key !== "guides" && revised[key] !== current.options[key]) stated[key] = revised[key];
     }
-    return revisePlot(this, owner, stated, "editECDFPlot");
-  })
-);
+    return stated;
+  }
+});

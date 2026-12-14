@@ -1,4 +1,6 @@
 import { action } from "../../core/action.js";
+import { plotKindEditor } from "./plots.js";
+import { plotRecord } from "./plotRecord.js";
 import { annotateError } from "../../core/diagnostics.js";
 import { STROKE_STYLE_PROPERTIES } from "../../grammar/strokeStyle.js";
 import { isPlainObject } from "../../core/immutable.js";
@@ -9,8 +11,6 @@ import { readNominalField, readQuantitativeField } from
   "../../grammar/scales/fields.js";
 import { findDataset } from "../../selectors/datasets.js";
 import { resolveEligibleLayer } from "../../selectors/layers.js";
-import { planDerivedDataRevision } from "../../materialization/dataProvenance.js";
-import { applyLayerDataRematerialization } from "../../materialization/dependencies.js";
 import {
   normalizeAppearance,
   normalizeEncoding,
@@ -358,66 +358,23 @@ export const createRadarPlot = /* @__PURE__ */ action(
   }
 );
 
-export const editRadarPlot = /* @__PURE__ */ action(
-  {
-    op: "editRadarPlot",
-    description: "Revise a wide Radar plot's dimensions and order while preserving its series and appearance."
-  },
-  function (args = {}) {
-    const operation = "editRadarPlot";
-    validateFacadeOptions(args, ["target", "wide"], operation);
-    validateOptionObject(args.wide, ["fields", "summary", "normalize"], `${operation} wide`);
-    const owner = resolveEligibleLayer(this, {
-      target: args.target,
-      label: "wide Radar plot",
-      predicate: layer => this.markConfigs[layer.id]?.compositionRole === "radar" &&
-        (this.markConfigs[layer.id]?.radarPlot !== undefined ||
-          findDataset(this, layer.data)?.transform?.[0]?.type === "fold")
-    });
-    const previous = findDataset(this, owner.data);
-    const stored = this.markConfigs[owner.id].radarPlot;
-    const prior = stored?.wide ?? previous.transform[0];
-    const source = findDataset(this, stored?.source ?? previous.source);
-    const wide = normalizeWide({ summary: prior.summary, normalize: prior.normalize, ...args.wide, as: prior.as,
-      fields: args.wide.fields }, owner.id, operation);
-    for (const field of wide.fields) readQuantitativeField(source.values, field);
-    const group = owner.encoding.group;
-    const groupBy = group?.fields ?? (group?.field ? [group.field] : []);
-    const revision = planDerivedDataRevision(this, {
-      owner: owner.id, role: "RadarData", previous: previous.id, consumers: [owner.id]
-    });
-    const prepared = prepareWideData(this, { source: source.id, wide, groupBy,
-      color: owner.encoding.color, strokeDash: owner.encoding.strokeDash,
-      data: revision.id, operation });
-    let next = prepared.next.rebindLayerData(revision.rebinds[0]);
-    if (Boolean(prior.normalize) !== Boolean(wide.normalize)) {
-      next = next.encodeR({ target: owner.id, field: prepared.value,
-        fieldType: "quantitative", scale: { domain: wide.normalize ? [0, 1] : "auto", nice: false } });
+// editRadarPlot is editPlot under the radar's name: the plot is made again
+// from its request with the stated options (`wide: { fields }` lists the
+// dimensions; the summary and normalization stay as they were unless stated),
+// and everything authored on it since comes through the same way whichever
+// editor names the change.
+export const editRadarPlot = /* @__PURE__ */ plotKindEditor({
+  op: "editRadarPlot",
+  description: "Revise a Radar plot's dimensions and order while preserving its series and appearance.",
+  owner: (program, target) => resolveEligibleLayer(program, {
+    target, label: "Radar plot", predicate: layer => program.markConfigs[layer.id]?.compositionRole === "radar"
+  }),
+  restate: (program, changes, layer) => {
+    if (changes.wide !== undefined) {
+      validateOptionObject(changes.wide, ["fields", "summary", "normalize"], "editRadarPlot wide");
+      // The dimensions as they will be, refused in this editor's words.
+      normalizeWide({ ...plotRecord(program, layer.id)?.options.wide, ...changes.wide }, layer.id, "editRadarPlot");
     }
-    const theta = owner.encoding.theta.scale;
-    const revisedValues = config => {
-      const full = config.inferredValues || !Array.isArray(config.values) ||
-        config.values.length === prior.fields.length && prior.fields.every(field => config.values.includes(field));
-      const retained = full ? wide.fields : config.values.filter(field => wide.fields.includes(field));
-      return { ...config, mode: "values", values: retained.length ? retained : wide.fields };
-    };
-    for (const [id, axis] of Object.entries(next.semanticSpec.guides.axis ?? {})) {
-      if (axis.scale !== theta) continue;
-      for (const role of ["ticks", "labels"]) {
-        const config = next.guideConfigs.axis?.[id]?.[role];
-        if (config) next = next._withGuideConfig(id, role, revisedValues(config));
-      }
-    }
-    const thetaGrid = next.guideConfigs.grid?.theta;
-    if (thetaGrid?.scale === theta) next = next._withGridConfig("theta", revisedValues(thetaGrid));
-    next = next.editThetaScale({ target: owner.id, domain: wide.fields });
-    next = applyLayerDataRematerialization(next, owner.id);
-    if (next.markConfigs[owner.id]?.closed !== true) next = next.editLineMark({ target: owner.id, closed: true });
-    next = next._withMarkConfig(owner.id, { ...next.markConfigs[owner.id],
-      radarPlot: { source: source.id, wide, ownedData: prepared.ownedData } });
-    for (const id of [...(stored?.ownedData ?? [previous.id])].reverse()) {
-      next = next.releaseDerivedData({ id });
-    }
-    return next._withContext({ currentMark: owner.id, currentData: source.id });
+    return changes;
   }
-);
+});

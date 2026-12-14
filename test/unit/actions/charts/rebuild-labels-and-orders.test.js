@@ -43,7 +43,8 @@ for (const [kind, make] of Object.entries(PLOTS)) {
   test(`${kind}: a new category releases a values order and keeps a rule`, () => {
     const listed = make(base()).orderCategories({ values: ["c", "a", "b"] }).editPlot({ category: "kind" });
     assert.equal(order(listed), undefined);
-    assert.equal(order(listed.editPlot({ category: "group" })), undefined);
+    // The listed order waits for its field and comes back with it.
+    assert.deepEqual(order(listed.editPlot({ category: "group" })).values, ["c", "a", "b"]);
     const ruled = make(base()).orderCategories({ by: "category", direction: "descending" }).editPlot({ category: "kind" });
     assert.deepEqual(order(ruled), { by: "category", direction: "descending" });
     // A stored list skips values the revised data no longer has, through a rebuild too.

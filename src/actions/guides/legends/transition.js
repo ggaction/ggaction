@@ -1,5 +1,6 @@
 import { legendResourcePolicy } from "../../../materialization/guides/resources.js";
 import { annotateError } from "../../../core/diagnostics.js";
+import { findLayer } from "../../../selectors/layers.js";
 import { isContinuousColorScaleType } from "../../../grammar/scales/types.js";
 import { isDiscretizedColorScaleType } from "../../../grammar/scales/types.js";
 import { normalizeContinuousLegend } from "./continuous/common.js";
@@ -43,14 +44,11 @@ function categoricalFamilyCustom(program, kind, stored) {
     order !== undefined;
 }
 
-function planChannelLegendTransition(program, scale, nextType, channel) {
+function planChannelLegendTransition(program, scale, nextType, channel, requestedRelease = false) {
   const from = family(channel, scale.type), to = family(channel, nextType);
   if (from === undefined || to === undefined || from === to) return undefined;
   const stored = program.guideConfigs.legend?.[from];
   if ((stored?.scale ?? stored?.scales?.[0]) !== scale.id) return undefined;
-  if (["gradient","strokeGradient"].includes(to) && stored.rowPadding !== undefined) {
-    throw legendNotKept(`${channel} legend transition requires resetting rowPadding before creating a gradient block.`, channel, stored.target);
-  }
   const oldDescriptor = describeLegendBlock(program, from, stored);
   const overrideKeys = Object.keys(stored.blockOverrides ?? {});
   if (overrideKeys.some(key => key !== oldDescriptor.key)) {
@@ -74,9 +72,23 @@ function planChannelLegendTransition(program, scale, nextType, channel) {
     ? stored.sampling?.mode === "values" || stored.gradientDirection !== undefined || stored.count !== defaults.count || !same({ ...stored.gradient, opacity: stored.gradient?.opacity ?? 1 }, { ...DEFAULT_GRADIENT_SIZE, opacity: 1 }) || stored.itemGap !== defaults.itemGap
     : !same(comparableSymbol, defaults.symbol) || stored.itemGap !== defaults.itemGap ||
       stored.direction !== defaults.direction || (stored.columns !== undefined && !(side && stored.columns === 1));
-  if (custom) {
+  // Settings of the old family (its symbols, direction, columns, spacing, a
+  // row padding a gradient has no rows for) have no place in the new one: the
+  // new legend is laid out as its family is, where the author put the legend
+  // and with the words and text style they gave it, as editPlot draws it.
+  // That holds for a new field encoded on the channel (the request is the
+  // plot's colour, through the encoder as through editPlot). Editing the
+  // scale's type keeps the field: there the settings are not discarded silently.
+  const encoded = findLayer(program, stored.target)?.encoding?.[channel]?.field;
+  const release = requestedRelease || (typeof stored.field === "string" && typeof encoded === "string" && encoded !== stored.field);
+  const rowsLost = ["gradient", "strokeGradient"].includes(to) && stored.rowPadding !== undefined;
+  if (!release && rowsLost) {
+    throw legendNotKept(`${channel} legend transition requires resetting rowPadding before creating a gradient block.`, channel, stored.target);
+  }
+  if (!release && custom) {
     throw legendNotKept(`${channel} legend transition cannot discard custom family settings; remove and recreate the legend explicitly.`, channel, stored.target);
   }
+  const released = custom || rowsLost;
   if (blockOverride?.title !== undefined) {
     throw legendNotKept(`${channel} legend transition cannot distribute a legend block title; edit the destination block explicitly.`, channel, stored.target);
   }
@@ -86,11 +98,19 @@ function planChannelLegendTransition(program, scale, nextType, channel) {
   if (blockOverride?.symbol !== undefined && ["gradient", "strokeGradient"].includes(to)) {
     throw legendNotKept(`${channel} legend transition cannot apply symbol overrides to a gradient block.`, channel, stored.target);
   }
+  // Spacing the old family inferred (its offset from the plot, its label
+  // offset) is the old family's, not the author's: the new legend takes its
+  // own family's, as a legend created for the new scale does.
+  const familyLabelOffset = categorical ? 8 : defaults.labels?.offset;
+  const { offset: labelOffset, ...labelStyle } = stored.labels ?? {};
+  const labels = stored.labels === undefined ? undefined
+    : labelOffset === familyLabelOffset ? labelStyle : stored.labels;
   const args = {
     target: stored.target, channels: [channel], position: stored.position,
-    labels: stored.labels, titleStyle: stored.titleStyle, border: stored.border,
-    align: stored.align, offset: stored.offset, titlePosition: sampledColor ? "top" : stored.titlePosition,
-    ...normalizeLegendSpacing(stored),
+    labels, titleStyle: stored.titleStyle, border: stored.border,
+    align: stored.align, ...(stored.inferredOffset === true ? {} : { offset: stored.offset }),
+    titlePosition: sampledColor ? "top" : stored.titlePosition,
+    ...(released ? {} : normalizeLegendSpacing(stored)),
     ...(stored.inferredTitle ? {} : { title: stored.title })
   };
   try {
@@ -106,11 +126,11 @@ function planChannelLegendTransition(program, scale, nextType, channel) {
   return { args, channel, visibility: stored.visibility, titleVisible: stored.titleVisible !== false, inferredOffset: stored.inferredOffset, blockOverride };
 }
 
-export function planColorLegendTransitions(program, scale, nextType, { channel: requestedChannel, target } = {}) {
+export function planColorLegendTransitions(program, scale, nextType, { channel: requestedChannel, target, release = false } = {}) {
   return ["color", "stroke"].flatMap(channel => {
     if (requestedChannel !== undefined && channel !== requestedChannel) return [];
     if (target !== undefined && program.guideConfigs.legend?.[family(channel, scale.type)]?.target !== target) return [];
-    const plan = planChannelLegendTransition(program, scale, nextType, channel);
+    const plan = planChannelLegendTransition(program, scale, nextType, channel, release);
     return plan === undefined ? [] : [plan];
   });
 }

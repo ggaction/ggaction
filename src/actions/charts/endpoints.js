@@ -3,7 +3,7 @@ import { ENDPOINT_STATISTICS } from "./plotKinds.js";
 import { withGuideLayoutValidation } from "../../materialization/guides/layout.js";
 import { assertFacadeBindingFrame } from "./frame.js";
 import { previewMarkRemovalFrame } from "../marks/remove.js";
-import { revisePlot, withoutCarriedState } from "./plots.js";
+import { plotKindEditor, registerPlotAdmission } from "./plots.js";
 import { prepareFacadeMissingData } from './missing.js';
 import { validateUserId } from "../../core/identifiers.js";
 import { action } from "../../core/action.js";
@@ -57,10 +57,6 @@ const LABEL_OPTIONS = Object.freeze([
 ]);
 // One list with the dot and lollipop kinds: what a summary per category can be.
 const SUMMARY_OPERATIONS = ENDPOINT_STATISTICS.operations;
-const EDIT_OPTIONS = Object.freeze([
-  "target", "data", "coordinate", "category", "value", "color", "start", "end",
-  "orientation", "summary", "baseline", "missing"
-]);
 
 function normalizeCategory(value, operation) {
   const category = normalizeFieldEncoding(value, `${operation} category`);
@@ -209,6 +205,22 @@ function assertEndpointFrame(program, { id, source, category, value, summary, or
   return assertFacadeBindingFrame(program, { id, data, mark: { type: "point" }, coordinate,
     bindings: positionBindings(id, category, finalValue, orientation, coordinate), guides });
 }
+
+// A revision of an endpoint plot is admitted against the frame its rebuild
+// will meet, in the words its create action reads (registered with revisePlot).
+function admitEndpoint(role, normalizeGuidesOf) {
+  return (frame, options, operation) => {
+    const value = normalizeValue(options[role], operation, role);
+    if (role === "end") value.scale = normalizeValue(options.start, operation, "start").scale ?? value.scale;
+    const orientation = normalizeOrientation(options.orientation, operation);
+    assertEndpointFrame(frame, { id: options.id, source: options.data, category: normalizeCategory(options.category, operation),
+      value, summary: normalizeSummary(options.summary, operation), orientation, coordinate: options.coordinate,
+      guides: normalizeGuidesOf(options.guides, orientation, operation), role });
+  };
+}
+registerPlotAdmission("createDotPlot", admitEndpoint("value", (guides, _orientation, operation) => normalizeGuides(guides, operation)));
+registerPlotAdmission("createLollipopPlot", admitEndpoint("value", (guides, _orientation, operation) => normalizeGuides(guides, operation)));
+registerPlotAdmission("createDumbbellPlot", admitEndpoint("end", normalizeDumbbellGuides));
 
 function createPoint(program, { id, data, bindings, appearance }) {
   const { radius, ...style } = appearance;
@@ -455,48 +467,14 @@ export const createDumbbellPlot = /* @__PURE__ */ action(
   }
 );
 
-const KIND_ROLES = Object.freeze({
-  dot: new Set(["data", "coordinate", "category", "value", "color", "orientation", "summary", "missing"]),
-  lollipop: new Set([
-    "data", "coordinate", "category", "value", "color", "orientation", "summary", "baseline", "missing"
-  ]),
-  dumbbell: new Set([
-    "data", "coordinate", "category", "start", "end", "orientation", "summary", "missing"
-  ])
+// editEndpointPlot is editPlot under the endpoint plots' name: the plot is
+// made again from its request with the stated options, in its create action's
+// words (a measure's summary may be written inside it), and everything
+// authored on it since comes through the same way whichever editor names the change.
+export const editEndpointPlot = /* @__PURE__ */ plotKindEditor({
+  op: "editEndpointPlot",
+  description: "Atomically revise an endpoint plot's semantic roles.",
+  owner: (program, target) => resolveConfiguredOwner(program, target,
+    { config: "endpointPlot", operation: "editEndpointPlot", kind: "endpoint", article: "an" }, validateUserId),
+  restate: (program, changes) => liftMeasure(changes, "editEndpointPlot", "summary", ["value", "start", "end"])
 });
-
-export const editEndpointPlot = /* @__PURE__ */ action(
-  { op: "editEndpointPlot", description: "Atomically revise an endpoint plot's semantic roles." },
-  withGuideLayoutValidation(function (given = {}) {
-    const args = liftMeasure(given, "editEndpointPlot", "summary", ["value", "start", "end"]);
-    validateFacadeOptions(args, EDIT_OPTIONS, "editEndpointPlot");
-    const changes = Object.keys(args).filter(key => key !== "target");
-    const owner = resolveConfiguredOwner(this, args.target, { config: "endpointPlot", operation: "editEndpointPlot", kind: "endpoint", article: "an" }, validateUserId);
-    if (changes.length === 0) {
-      throw nothingStated(new Error("editEndpointPlot requires at least one endpoint-plot option."));
-    }
-    const current = this.markConfigs[owner.id].endpointPlot;
-    const allowed = KIND_ROLES[current.kind];
-    const invalid = changes.find(key => !allowed.has(key));
-    if (invalid !== undefined) {
-      throw new Error(`editEndpointPlot ${invalid} is not available for ${current.kind} plots.`);
-    }
-    const revised = { ...current.options };
-    for (const key of changes) revised[key] = args[key];
-    const operation = "editEndpointPlot";
-    const category = normalizeCategory(revised.category, operation);
-    const value = current.kind === "dumbbell" ? normalizeValue(revised.end, operation, "end") : normalizeValue(revised.value, operation, "value");
-    if (current.kind === "dumbbell") value.scale = normalizeValue(revised.start, operation, "start").scale ?? value.scale;
-    // The whole request is admitted against the frame the replacement will
-    // meet before anything is taken apart.
-    assertEndpointFrame(previewMarkRemovalFrame(withoutCarriedState(this, owner.id), owner.id), { id: owner.id, source: revised.data,
-      category, value, summary: normalizeSummary(revised.summary, operation), orientation: normalizeOrientation(revised.orientation, operation),
-      coordinate: revised.coordinate, guides: revised.guides, role: current.kind === "dumbbell" ? "end" : "value" });
-    // One rebuild serves every plot: what the author decided after creating
-    // this one (guides added or removed, notes, highlights, overlays, scale
-    // settings) is carried the same way whichever editor names the change.
-    const { target: _target, ...stated } = args;
-    void _target;
-    return revisePlot(this, owner, stated, operation);
-  })
-);

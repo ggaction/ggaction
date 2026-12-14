@@ -34,8 +34,8 @@ p.editRadarPlot({ wide: { fields: ["quality", "speed"], normalize: "zscore" } })
 p.editRadarPlot({ wide: { fields: ["speed"] } });
 // @ts-expect-error Aliases remain owned by the existing Radar
 p.editRadarPlot({ wide: { fields: ["quality", "speed"], as: { key: "metric" } } });
-// @ts-expect-error The minimal Radar editor changes dimensions only
-p.editRadarPlot({ category: "category", value: "value" });
+// @ts-expect-error The Radar editor takes createRadarPlot's options, which have no x position
+p.editRadarPlot({ x: "category" });
 // @ts-expect-error Full only
 basic.editRadarPlot({ wide: { fields: ["quality", "speed"] } });
 // @ts-expect-error categorical theta axes use exact values instead of numeric tick counts

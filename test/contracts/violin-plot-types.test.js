@@ -29,8 +29,8 @@ p.createViolinPlot({ x: "group", y: "value", split: { field: "period", domain: [
 p.createViolinPlot({ x: "group", y: "value", color: { field: "value", fieldType: "quantitative" } });
 // @ts-expect-error A density side is an explicit supported direction.
 p.editViolinPlot({ density: { side: "middle" } });
-// @ts-expect-error Profile revision does not author mark appearance.
-p.editViolinPlot({ target: "profiles", area: { opacity: .5 } });
+// @ts-expect-error The violin editor takes createViolinPlot's options, which have no stem.
+p.editViolinPlot({ target: "profiles", stem: { strokeWidth: 2 } });
 // @ts-expect-error Violin is Full-only.
 basic.createViolinPlot({ x: "group", y: "value" });
 // @ts-expect-error Violin revision is Full-only.

@@ -313,7 +313,9 @@ test("edits source, roles, split, orientation, scales, and density as one owner"
   const config = after.markConfigs.violins.violinPlot;
 
   assert.equal(owner.id, "violins");
-  assert.equal(owner.encoding.x.field, "value_value");
+  // The plot is made again from its request: its value column is named as
+  // the create action names it for the new value field.
+  assert.equal(owner.encoding.x.field, "measure_value");
   assert.equal(owner.encoding.y.field, "cohort");
   assert.equal(owner.encoding.color.field, "stage");
   assert.deepEqual([owner.encoding.x.scale, owner.encoding.y.scale], ["x", "y"]);
@@ -387,17 +389,18 @@ test("preflights incompatible violin role revisions atomically", () => {
     guides: false
   });
 
-  assert.throws(
-    () => before.editViolinPlot({ split: false }),
-    /cannot remove split while color encodes/
-  );
+  // Putting the split down puts down the colour that named it, as
+  // editPlot({ split: false }) does: the plot draws unsplit.
+  const unsplit = before.editViolinPlot({ split: false });
+  assert.equal(unsplit.markConfigs.violins.violinPlot.split, undefined);
+  assert.equal(unsplit.semanticSpec.layers[0].encoding.color, undefined);
   assert.throws(
     () => before.editViolinPlot({ x: "value", y: "split" }),
     /split field must differ/
   );
   assert.throws(
     () => before.editViolinPlot({ data: "missing" }),
-    /Unknown violin-plot data/
+    /data "missing" is not a dataset of this chart/
   );
   assert.equal(before.semanticSpec.layers[0].data, "violinsDensityData");
   assert.equal(before.markConfigs.violins.violinPlot.orientation, "vertical");

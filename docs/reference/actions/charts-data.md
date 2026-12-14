@@ -3241,6 +3241,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `category` | Optional | `EndpointCategoryChannel \| undefined` |
 | `orientation` | Optional | `"horizontal" \| "vertical" \| undefined` |
 | `summary` | Optional | `EndpointPlotSummary \| undefined` |
+| `guides` | Optional | `false \| CartesianSeparateGuideOptions \| undefined` |
 | `start` | Optional | `EndpointValueChannel \| undefined` |
 | `end` | Optional | `EndpointValueChannel \| undefined` |
 | `value` | Optional | `EndpointValueChannel \| undefined` |
@@ -3696,7 +3697,17 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `wide` | Required | `{ fields: readonly [string, string, ...string[]]; summary?: "mean" \| "median" \| false \| undefined; normalize?: "minmax" \| false \| undefined; }` |
+| `data` | Optional | `string \| undefined` |
+| `coordinate` | Optional | `string \| undefined` |
+| `groupBy` | Optional | `string \| readonly [string, ...string[]] \| undefined` |
+| `order` | Optional | `readonly [RadarCategoryValue, RadarCategoryValue, ...RadarCategoryValue[]] \| undefined` |
+| `color` | Optional | `LineCategoricalColorChannel<NonPointCategoricalColorScaleOptions> \| undefined` |
+| `strokeDash` | Optional | `Omit<{ value: DashPattern \| DashStyle; field?: undefined; target?: string \| undefined; fieldType?: undefined; scale?: undefined; }, "target"> \| (Omit<Omit<...>, "scale"> & { ...; }) \| undefined` |
+| `line` | Optional | `(Omit<StrokeStyleDetails & { clip?: boolean \| undefined; missing?: "break" \| "error" \| undefined; strokeWidth?: number \| undefined; curve?: CurveInterpolation \| undefined; tension?: number \| undefined; stroke?: string \| undefined; opacity?: number \| undefined; closed?: false \| undefined; }, "clip" \| ... 3 more ... \|...` |
+| `guides` | Optional | `false \| RadarGuideOptions \| undefined` |
+| `category` | Optional | `RadarCategoryChannel \| undefined` |
+| `value` | Optional | `{ field: string; aggregate: AggregateOperation; } \| PolarRadiusChannel \| undefined` |
+| `wide` | Optional | `{ fields?: readonly [string, string, ...string[]] \| undefined; summary?: "mean" \| "median" \| false \| undefined; normalize?: "minmax" \| false \| undefined; } \| undefined` |
 
 </details>
 

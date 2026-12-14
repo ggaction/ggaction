@@ -4674,7 +4674,12 @@ export interface BoxPlotOptions {
   guides?: false | BoxPlotGuideOptions;
 }
 
-export interface EditBoxPlotOptions {
+/**
+ * `editBoxPlot` is `editPlot` under the box plot's name: it takes the options
+ * of `createBoxPlot` (not `id`), and `false` puts a colour or summary down.
+ */
+export interface EditBoxPlotOptions extends Omit<Partial<BoxPlotOptions>, "id" | "summary" | "color" | "target" | "data" | "x" | "y" | "whisker" | "width" | "outliers" | "box" | "median" | "outlier"> {
+  color?: BoxPlotOptions["color"] | false;
   summary?: BoxPlotSummaryFields | false;
   target?: string;
   data?: string;
@@ -4810,7 +4815,9 @@ export interface ViolinPlotOptions {
   guides?: false | CartesianCategoricalGuideOptions;
 }
 
-export interface EditViolinPlotOptions {
+/** `editViolinPlot` is `editPlot` under the violin plot's name: the options of `createViolinPlot` (not `id`). */
+export interface EditViolinPlotOptions extends Omit<Partial<ViolinPlotOptions>, "id" | "target" | "data" | "x" | "y" | "split" | "density" | "color"> {
+  color?: ViolinPlotOptions["color"] | false;
   target?: string;
   data?: string;
   x?: ViolinPlotPositionChannel;
@@ -4821,7 +4828,9 @@ export interface EditViolinPlotOptions {
   };
 }
 
-export interface EditGradientPlotOptions {
+/** `editGradientPlot` is `editPlot` under the gradient plot's name: the options of `createGradientPlot` (not `id`). */
+export interface EditGradientPlotOptions extends Omit<Partial<GradientPlotOptions>, "id" | "target" | "data" | "x" | "y" | "density" | "width" | "gradient" | "center" | "color"> {
+  color?: GradientPlotOptions["color"] | false;
   target?: string;
   data?: string;
   x?: string | GradientPlotPositionChannel;
@@ -5225,9 +5234,17 @@ export interface CreateDumbbellPlotOwnOptions extends EndpointPlotBaseOptions {
   connector?: RuleStyleOptions & { clip?: boolean };
   labels?: false | (EndpointLabelOptions & { endpoint?: "start" | "end" | "both" });
 }
+/**
+ * `editEndpointPlot` is `editPlot` under the endpoint plots' name: the options
+ * of the plot's create action (`createDotPlot`, `createLollipopPlot` or
+ * `createDumbbellPlot`, not `id`); an option the plot's kind does not take is
+ * refused typed (`invalid-option`). The roles and guides are typed here; the
+ * kind's appearance options (`point`, `stem`, `connector`, `labels`) are
+ * accepted as `editPlot` accepts them.
+ */
 export type EditEndpointPlotOptions = { target?: string } & Partial<Pick<
   CreateDumbbellPlotOwnOptions,
-  "data" | "coordinate" | "category" | "start" | "end" | "orientation" | "summary" | "missing"
+  "data" | "coordinate" | "category" | "start" | "end" | "orientation" | "summary" | "missing" | "guides"
 >> & {
   value?: EndpointValueChannel;
   color?: EndpointSeriesChannel | false;
@@ -5397,10 +5414,14 @@ export type CreateRadarPlotOwnOptions = {
   | { category: RadarCategoryChannel; value: PolarRadiusChannel | { field: string; aggregate: AggregateOperation }; wide?: never }
   | { wide: RadarWideOptions; category?: never; value?: never }
 );
-export interface EditRadarPlotOptions {
-  target?: string;
-  wide: { fields: readonly [string, string, ...string[]]; summary?: false | "mean" | "median"; normalize?: false | "minmax" };
-}
+/**
+ * `editRadarPlot` is `editPlot` under the radar's name: the options of
+ * `createRadarPlot` (not `id`). `wide` revises the dimensions: unstated parts
+ * (fields, summary, normalize) stay as they were.
+ */
+export type EditRadarPlotOptions = { target?: string } & Omit<Partial<CreateRadarPlotOwnOptions>, "id" | "wide"> & {
+  wide?: { fields?: readonly [string, string, ...string[]]; summary?: false | "mean" | "median"; normalize?: false | "minmax" };
+};
 export type RugMeasureChannel = string | (
   | {
       field: string;

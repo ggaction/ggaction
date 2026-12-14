@@ -208,6 +208,9 @@ Evidence: `test/unit/actions/encodings/basic-scale-reassignment.test.js`, `test/
 - `target` resolves the unique active owner of the channel, never the mark made last;
   ambiguous ownership requires an explicit mark ID (`code: "ambiguous-resource"`, `candidates`). A channel the resolved mark does not encode leaves the chart
   unchanged (LIFECYCLE.md, Requests that ask for nothing); an unknown `target` is still refused.
+- `channel: "color"`(또는 plot의 series를 이름하는 channel)를 complete plot에서 제거하면 `editPlot({ color: false })`와
+  같은 revision으로 그려진다: series가 나눈 mark는 하나로 돌아간다(bar의 stacked segment 포함). Density·ECDF처럼 그 field로
+  group도 하는 종류는 group을 유지한다.
 - `channel: "radius"` names what the author sees as the point's radius. When no mark holds a Polar radius encoding it
   removes the point's constant glyph radius through wrapped `removePointRadius`; a Polar radius encoding is removed as before.
 - `channel: "color"` on a mark (or, without `target`, the one plot) that states a constant colour and encodes none resets
@@ -356,7 +359,9 @@ Source-owned Text의 inherited aliases는 domain, guide inference/rebinding, sca
 - `fieldType`: Implemented. Point와 rect x/y는 quantitative/temporal/ordinal/nominal, line과 area는 아래 canonical
   compatibility matrix, bar는 quantitative/temporal/ordinal을 mark grain에 맞게 지원한다. Rect categorical x/y는
   band scale cell을 만들고 continuous x는 matching x2와 함께 ranged cell을 완성한다.
-  생략 시 channel에 이미 있는 fieldType을 유지하고, 없으면 field의 값에서 읽는다(`inferFieldTypeOfValues`,
+  생략 시 channel에 직접 말한(authored) fieldType이 있으면 유지하고, 라이브러리가 추론한 type이거나 없으면 field의
+  값에서 다시 읽는다(직접 말했는지는 `src/actions/encodings/position/statedType.js`가 기록한다; `editPlot`과 같은
+  규칙). 같은 field를 다시 encode하면 그 field의 type을 유지한다. 값 추론은 `inferFieldTypeOfValues`,
   `src/grammar/scales/fields.js`): 모든 값이 number면 quantitative, 모든 값이 날짜 문자열
   (`YYYY-MM-DD` 또는 `YYYY/MM/DD`, 시각 선택)이면 temporal(band 위에 서는 bar/rect는 nominal), number가 하나도
   없으면 nominal이다. Number와 text가 섞인 field는 quantitative로 두어 맞지 않는 row를 오류로 알린다.

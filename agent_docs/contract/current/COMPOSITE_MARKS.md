@@ -167,6 +167,16 @@ editBoxPlot({
 
 target만 준 요청은 target을 확인한 뒤 차트를 그대로 반환한다(LIFECYCLE.md); 알 수 없는 target은 여전히 거부한다.
 
+- `editBoxPlot`은 box plot 이름의 `editPlot`이다(`plotKindEditor`, `src/actions/charts/plots.js`). `createBoxPlot`의
+  옵션(`id` 제외)을 같은 이름으로 받고 `editPlot`과 같은 plot record revision(owner 제거 후 재생성, 생성 이후 결정의
+  carry)을 거치므로 두 문으로 같은 요청은 같은 차트를 그린다. `summary:false`는 summary 제거, `color:false`는 series
+  제거다. 데이터에 없는 field와 없는 `data` dataset은 상태 변경 전에 typed로 거부한다(`field-unavailable`,
+  `missing-resource` + `use: "createData"`). Box plot이 받지 않는 옵션은 `editBoxPlot option "<path>" is not available
+  for box plots; the options are those of createBoxPlot.`(`invalid-option`)이다. 생성 시 검증(위치 role, summary
+  field)은 owner를 지우기 전에 같은 registry(`registerPlotAdmission`)로 미리 실행한다.
+- 파생 dataset의 revision ID는 할당된 identity이며 의미가 아니다(재생성 후 달라질 수 있다). Owner와 component ID,
+  listed tick, grid의 zIndex·alongOffset, 축과 legend 결정은 유지된다.
+
 - `target` is the stable box owner, never a generated whisker, cap, median or outlier ID. Omission resolves current,
   then unique owner and rejects ambiguity.
 - `data`, `x`, `y`는 create-time position vocabulary의 partial edit다. Omitted option은 current raw source와 role을
@@ -197,7 +207,7 @@ target만 준 요청은 target을 확인한 뒤 차트를 그대로 반환한다
 
 ### Formal values — `editBoxPlot`
 
-- Implemented: `editBoxPlot({ target?: UserId; data?: UserId; x?: BoxPlotPositionChannel; y?: BoxPlotPositionChannel; summary?: BoxPlotSummaryFields | false; whisker?: BoxPlotWhisker; width?: { band?: UnitIntervalExclusive } | { pixels: PositiveFinite }; outliers?: boolean; box?: BoxAppearance; median?: MedianAppearance; outlier?: OutlierAppearance })`.
+- Implemented: `editBoxPlot({ target?: UserId; data?: UserId; x?: BoxPlotPositionChannel; y?: BoxPlotPositionChannel; summary?: BoxPlotSummaryFields | false; whisker?: BoxPlotWhisker; width?: { band?: UnitIntervalExclusive } | { pixels: PositiveFinite }; outliers?: boolean; box?: BoxAppearance; median?: MedianAppearance; outlier?: OutlierAppearance; color?: BoxPlotOptions["color"] | false })`와 `createBoxPlot`의 나머지 옵션(`id` 제외: `coordinate`, `guides`, …), `editPlot`과 같은 revision.
 - Proposed (NOT IMPLEMENTED): notches and variable-width boxes.
 
 ### Value coverage — `editBoxPlot`

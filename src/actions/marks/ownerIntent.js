@@ -29,8 +29,9 @@ import { colorProperty } from "../encodings/colorProperty.js";
 // longer honor is reported with the action that resolves it; it is never
 // dropped silently.
 
-const MARK_STYLE_KEYS = Object.freeze([
-  "fill", "opacity", "stroke", "strokeWidth", "strokeDash", ...STROKE_STYLE_PROPERTIES,
+// `fillExplicit`: a rect's or text's fill the author gave (rather than its default); it goes with the fill.
+export const MARK_STYLE_KEYS = Object.freeze([
+  "fill", "fillExplicit", "opacity", "stroke", "strokeWidth", "strokeDash", ...STROKE_STYLE_PROPERTIES,
   "shape", "radius", "clip", "outline", "shadow", "maxItems", "curve", "barWidth",
   ...RECT_RADIUS_PROPERTIES
 ]);
@@ -54,12 +55,42 @@ function captureLayer(program, id) {
   return {
     id,
     markType: layer.mark?.type,
+    // Whether a field coloured the mark: a constant colour said over none outranks one the rebuild derives.
+    fieldColour: typeof layer.encoding?.color?.field === "string",
     style: pick(config, MARK_STYLE_KEYS),
     barAppearance: config.barAppearance,
     bindings: captureLayerEncodings(program, layer),
     categoryOrders,
-    placement: capturePointPlacement(program, layer)
+    placement: capturePointPlacement(program, layer),
+    settings: Object.fromEntries(Object.entries(PART_SETTINGS).filter(([key]) => config[key] !== undefined)
+      .map(([key, { keys }]) => [key, pick(config[key], keys)]))
   };
+}
+
+// Settings a part's own editor states beside its paint (an error bar's caps,
+// whether a box's whisker has them) are the author's like its paint is.
+const PART_SETTINGS = Object.freeze({
+  errorBar: { keys: ["caps", "capSize"], edit: "editErrorBar" }
+});
+
+function restorePartSettings(program, intent, unrevised, decides) {
+  let next = program;
+  for (const captured of intent.layers) {
+    for (const [key, settings] of Object.entries(captured.settings ?? {})) {
+      const rebuilt = next.markConfigs[captured.id]?.[key];
+      if (rebuilt === undefined) continue;
+      let authored = Object.fromEntries(Object.entries(settings).filter(([name, value]) => !sameValue(rebuilt[name], value)));
+      if (Object.keys(authored).length === 0) continue;
+      const reference = unrevised?.();
+      if (reference !== undefined) {
+        const made = reference.markConfigs[captured.madeId ?? captured.id]?.[key] ?? {};
+        authored = Object.fromEntries(Object.entries(authored).filter(([name, value]) =>
+          !sameValue(made[name], value) && (!decides || sameValue(rebuilt[name], made[name]))));
+      }
+      if (Object.keys(authored).length > 0) next = next[PART_SETTINGS[key].edit]({ target: captured.id, ...authored });
+    }
+  }
+  return next;
 }
 
 // Where points are moved off their positions (jitterPoints, packPoints) is a
@@ -173,16 +204,20 @@ function restoredStyle(captured, rebuilt, layer, given, made, decided = false) {
     : authoredEntries(captured.barAppearance, made === undefined ? undefined : made.barAppearance ?? {},
       decided ? rebuilt.barAppearance ?? {} : undefined);
   if (captured.markType === layer.mark?.type) {
+    const kept = without(style, revised);
+    if (!Object.hasOwn(kept, "fill")) delete kept.fillExplicit;
     return {
       ...rebuilt,
-      ...without(style, revised),
+      ...kept,
       ...(barAppearance === undefined || made !== undefined && Object.keys(barAppearance).length === 0 ? {}
         : { barAppearance: { ...rebuilt.barAppearance, ...without(barAppearance, revised) } })
     };
   }
   // A changed mark type keeps the paint decisions both types understand.
+  // A bar holds its paint in its appearance, and a constant opacity encoded on
+  // it beside that (encodeOpacity({ value })): both are its paint.
   const paint = without(captured.markType === "bar"
-    ? pick(barAppearance ?? {}, SHARED_PAINT_KEYS)
+    ? { ...pick(style, ["opacity"]), ...pick(barAppearance ?? {}, SHARED_PAINT_KEYS) }
     : pick(style, SHARED_PAINT_KEYS), revised);
   // The colour is the mark's colour property in either type (a line's stroke is a bar's fill).
   const [from, to] = [captured.markType, layer.mark?.type].map(type => colorProperty(undefined, { mark: { type } }).property);
@@ -190,6 +225,7 @@ function restoredStyle(captured, rebuilt, layer, given, made, decided = false) {
   for (const key of Object.keys(paint)) if (paint[key] === undefined || paint[key] === "") delete paint[key];
   if (Object.keys(paint).length === 0) return rebuilt;
   if (paint.stroke === undefined || paint.stroke === false) delete paint.strokeWidth;
+  if (paint.fill !== undefined && ["rect", "text"].includes(layer.mark?.type)) paint.fillExplicit = true;
   return layer.mark?.type === "bar"
     ? { ...rebuilt, barAppearance: { ...rebuilt.barAppearance, ...paint } }
     : { ...rebuilt, ...paint };
@@ -197,7 +233,7 @@ function restoredStyle(captured, rebuilt, layer, given, made, decided = false) {
 
 // An error band is drawn from the fill its own record holds, which its editor
 // keeps equal to the mark's: a fill that is restored is restored in both.
-function withBandFill(restored, rebuilt, layer) {
+export function withBandFill(restored, rebuilt, layer) {
   if (restored.errorBand === undefined || restored.fill === rebuilt.fill || layer.encoding?.color !== undefined) {
     return restored;
   }
@@ -220,11 +256,14 @@ function restoreMarkStyles(program, intent, revised, unrevised, decides, series)
       restored = restoredStyle(captured, rebuilt, layer, revised, reference.markConfigs[madeId] ?? {}, decided);
       if (JSON.stringify(restored) === JSON.stringify(rebuilt)) continue;
     }
-    // A constant colour the author said outranks one the new kind derives for
-    // itself (a pie's sectors by category), not the series it was handed: it is said again, as encodeColor says it.
+    // A constant colour the author said outranks one the rebuilt kind derives
+    // for itself (a pie's sectors by category), not the series it was handed:
+    // it is said again, as encodeColor says it. That holds whether the kind
+    // changed or the same kind was rebuilt over a colour it had put down.
     const color = (config, own = colorProperty(undefined, layer)) =>
       layer.mark?.type === "bar" ? config.barAppearance?.fill : config[own.property];
-    const constant = captured.markType !== layer.mark?.type && layer.encoding?.color !== undefined &&
+    const constant = (captured.markType !== layer.mark?.type || captured.fieldColour === false) &&
+      layer.encoding?.color !== undefined &&
       layer.encoding.color.field !== series && ![color(rebuilt), "auto"].includes(color(restored)) ? color(restored) : undefined;
     if (constant !== undefined) restored = layer.mark?.type === "bar"
       ? { ...restored, barAppearance: { ...restored.barAppearance, fill: color(rebuilt) } }
@@ -441,6 +480,7 @@ export function reattachOwnerIntent(program, recorded, operation, {
   };
   let next = restoreBorrowingDependents(program, intent.dependents, intent.owner, { scales, operation });
   next = restoreMarkStyles(next, intent, revised, unrevised, decides, series);
+  next = restorePartSettings(next, intent, unrevised, decides);
   next = restoreLayerEncodings(next, intent.layers, operation, { part: "encoding", revised: channels, baseline: unrevised });
   next = restorePointPlacement(next, intent, operation, unrevised, scales);
   next = restoreGuideAppearance(next, intent.guides, { baseline: unrevised, scales, decides });

@@ -1,6 +1,7 @@
 import { statisticalReferencePositions } from "../../../grammar/statisticalReference.js";
 import { unavailableField } from "../../../core/diagnostics.js";
 import { findLayer } from "../../../selectors/layers.js";
+import { statedFieldType } from "./statedType.js";
 import { validatePositionSource } from "../../../grammar/positionPolicies/source.js";
 import { assertProgramSingleY } from "../../../materialization/frameState.js";
 import { positionBindings } from "../../../core/encodingBindings.js";
@@ -165,7 +166,8 @@ export function previewPositionSequence(program, layer, dataset, positions, { co
 export function previewPositionIdentityFrame(program, layer, channel, payloads, options) {
   const dataset = findDataset(program, layer.data);
   const plans = payloads.map(payload => {
-    const args = statePositionRequest(layer, channel, payload, dataset);
+    const args = statePositionRequest(layer, channel, payload, dataset,
+      { authored: statedFieldType(program, layer, channel) });
     const requested = resolvePositionScaleRequest(layer, channel, args);
     const id = resolvePositionScaleId(channel, requested);
     return { layer, coordinate: resolvePositionCoordinate(program, channel, layer, args.coordinate),
@@ -260,7 +262,7 @@ function binnedBarMeasure(layer, channel) {
   return binned !== undefined && channel === crossPositionChannel(binned) ? layer.encoding[binned] : undefined;
 }
 
-export function statePositionRequest(layer, channel, args, dataset) {
+export function statePositionRequest(layer, channel, args, dataset, { authored = true } = {}) {
   const previous = layer.encoding?.[channel];
   let stated = args;
   // A count measures rows, not a field: it keeps none, and a histogram's
@@ -282,9 +284,11 @@ export function statePositionRequest(layer, channel, args, dataset) {
   if (values === undefined) return stated;
   // A rule has no default type: its field states one or the request must.
   if (layer.mark.type === "rule") return { ...stated, fieldType: values };
-  // The type the channel had is kept while it can read the field: numbers
+  // A type the author stated is kept while it can read the field: numbers
   // read as any type and categories take any text, but text is no measure
-  // and only dates lie on a time axis.
+  // and only dates lie on a time axis. A type the library inferred for the
+  // field before is inferred again for this one (statedType.js).
+  if (previous?.fieldType !== undefined && !authored) return { ...stated, fieldType: values };
   const kept = previous?.fieldType ?? "quantitative";
   return values === "quantitative" || kept === values || ["nominal", "ordinal"].includes(kept)
     ? stated : { ...stated, fieldType: values };
@@ -308,7 +312,8 @@ export function resolveLayerPositionEncoding(program, channel, args, operation, 
   validatePositionChannel(channel);
   const target = layer.id;
   const previous = layer.encoding?.[channel];
-  args = statePositionRequest(layer, channel, args, sourceDataset);
+  args = statePositionRequest(layer, channel, args, sourceDataset,
+    { authored: statedFieldType(program, layer, channel) });
   if (isSourceOwnedText(layer)) {
     throw new Error(`${operation} cannot replace source-owned Text positions; edit the source, use dx/dy, or create independent Text with data.`);
   }

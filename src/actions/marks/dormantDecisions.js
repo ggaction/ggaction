@@ -1,0 +1,254 @@
+import { isPlainObject } from "../../core/immutable.js";
+import { POSITION_CHANNELS } from "../../core/vocabulary.js";
+import { findLayer } from "../../selectors/layers.js";
+import { findDataset } from "../../selectors/datasets.js";
+import { ownedClosure, ownership } from "../../selectors/markOwners.js";
+import { applyMaterializationPlan } from "../../materialization/planner.js";
+import { getMarkMaterializationStep } from "../../materialization/marks/index.js";
+import { colorProperty } from "../encodings/colorProperty.js";
+import { MARK_STYLE_KEYS, withBandFill } from "./ownerIntent.js";
+
+// A decision the author made about something an appended edit takes away for
+// now is not dropped: it waits, kept by what it belongs to, and applies again
+// when that thing is back, whichever request brings it back.
+//
+// - A listed category order belongs to its field: while no position of the
+//   owner's marks shows the field it waits, and the field shown again is
+//   ordered as it was (editPlot({ x: "g" }) then editPlot({ x: "c" })).
+// - The paint of a part belongs to the part: a part turned off and on again
+//   (error-bar caps, a gradient centre, a regression band, a box's median
+//   after the plot was drawn as a violin) is painted as it was. Paint a mark
+//   of another type has no place for (a line's stroke width while the plot is
+//   drawn as an area) waits for that type.
+// - An authored legend title belongs to the field the legend explained: the
+//   field encoded again brings its title back.
+//
+// Each decision waits on the owner the author made it on (the mark nothing
+// else owns) and is released with the owner. A decision that was made again
+// meanwhile (another order for the field, a part painted afresh by the request
+// that brings it back) is the newer one and replaces the waiting one.
+// The store is authoring intent kept beside the marks: `dormant.<owner>`.
+
+const STORE = "dormant";
+
+function stored(program) {
+  return program.materializationConfigs[STORE] ?? {};
+}
+
+function roots(program) {
+  const owners = ownership(program);
+  return program.semanticSpec.layers.filter(layer => !owners.has(layer.id)).map(layer => layer.id);
+}
+
+function closureLayers(program, root) {
+  return ownedClosure(program, root).map(id => findLayer(program, id)).filter(Boolean);
+}
+
+const discrete = encoding => ["nominal", "ordinal"].includes(encoding?.fieldType) && typeof encoding.field === "string";
+
+function shownOn(layers, field) {
+  for (const layer of layers) {
+    for (const channel of POSITION_CHANNELS) {
+      const encoding = layer.encoding?.[channel];
+      if (discrete(encoding) && encoding.field === field) return { layer, channel, encoding };
+    }
+  }
+  return undefined;
+}
+
+function pick(source, keys) {
+  return Object.fromEntries(keys.filter(key => Object.hasOwn(source ?? {}, key)).map(key => [key, source[key]]));
+}
+
+function paintOf(program, id) {
+  const config = program.markConfigs[id] ?? {};
+  return {
+    style: pick(config, MARK_STYLE_KEYS),
+    ...(config.barAppearance === undefined ? {} : { barAppearance: pick(config.barAppearance, MARK_STYLE_KEYS) })
+  };
+}
+
+const same = (left, right) => JSON.stringify(left) === JSON.stringify(right);
+
+// Every option name the request states, at any depth: a part's paint the
+// request that brings it back states is the request's.
+function statedKeys(args, depth = 0, keys = new Set()) {
+  if (!isPlainObject(args) || depth > 3) return keys;
+  for (const [key, value] of Object.entries(args)) {
+    keys.add(key);
+    statedKeys(value, depth + 1, keys);
+  }
+  return keys;
+}
+
+function legendsOf(program, ids) {
+  return Object.entries(program.guideConfigs.legend ?? {})
+    .filter(([, config]) => config !== undefined && ids.includes(config.target) && typeof config.field === "string")
+    .map(([kind, config]) => ({ kind, config, title: program.semanticSpec.guides.legend?.[kind]?.title }));
+}
+
+// What the request took away from `root` for now.
+function departed(entry, source, result, root) {
+  const before = closureLayers(source, root);
+  if (before.length === 0) return entry;
+  const after = closureLayers(result, root);
+  const orders = { ...entry.orders };
+  for (const layer of before) {
+    for (const channel of POSITION_CHANNELS) {
+      const encoding = layer.encoding?.[channel];
+      if (!discrete(encoding) || !Array.isArray(encoding.categoryOrder?.values)) continue;
+      if (shownOn(after, encoding.field) === undefined) orders[encoding.field] = encoding.categoryOrder;
+    }
+  }
+  const parts = { ...entry.parts };
+  for (const layer of before) {
+    const now = after.find(candidate => candidate.id === layer.id);
+    const type = layer.mark?.type;
+    if (typeof type !== "string" || now?.mark?.type === type) continue;
+    const paint = paintOf(source, layer.id);
+    if (now === undefined) {
+      if (layer.id === root) continue;
+      parts[layer.id] = { ...parts[layer.id], [type]: paint };
+      continue;
+    }
+    // Drawn as another type: what that type keeps is carried there (its
+    // colour above all, one answer whatever the type); the rest waits.
+    const kept = paintOf(result, layer.id);
+    const colour = colorProperty(undefined, layer).property;
+    const keeps = (key, value) => same(kept.style[key], value) || same(kept.barAppearance?.[key], value);
+    const wait = source => Object.fromEntries(Object.entries(source ?? {})
+      .filter(([key, value]) => key !== colour && !keeps(key, value)));
+    const waiting = { style: wait(paint.style), barAppearance: wait(paint.barAppearance) };
+    if (Object.keys(waiting.style).length + Object.keys(waiting.barAppearance).length > 0) {
+      parts[layer.id] = { ...parts[layer.id], [type]: waiting };
+    }
+  }
+  const titles = { ...entry.titles };
+  const ids = after.map(layer => layer.id);
+  const shown = legendsOf(result, ids);
+  for (const legend of legendsOf(source, before.map(layer => layer.id))) {
+    if (legend.config.inferredTitle !== false || legend.title === undefined) continue;
+    if (!shown.some(other => other.config.field === legend.config.field)) titles[legend.config.field] = legend.title;
+  }
+  return { ...entry, orders, parts, titles };
+}
+
+function withPaint(program, layer, paint, skip) {
+  const config = program.markConfigs[layer.id] ?? {};
+  const style = Object.fromEntries(Object.entries(paint.style ?? {})
+    .filter(([key, value]) => !skip.has(key) && !same(config[key], value)));
+  const bar = Object.fromEntries(Object.entries(paint.barAppearance ?? {})
+    .filter(([key, value]) => !skip.has(key) && !same(config.barAppearance?.[key], value)));
+  if (Object.keys(style).length === 0 && Object.keys(bar).length === 0) return program;
+  const next = program._withMarkConfig(layer.id, withBandFill({
+    ...config, ...style,
+    ...(Object.keys(bar).length === 0 ? {} : { barAppearance: { ...config.barAppearance, ...bar } })
+  }, config, layer));
+  const step = getMarkMaterializationStep(next, layer);
+  return step === undefined ? next : applyMaterializationPlan(next, [step]);
+}
+
+// What is back now takes the decision that waited for it.
+function returned(program, entry, source, root, args) {
+  let next = program;
+  const orders = { ...entry.orders };
+  for (const [field, order] of Object.entries(orders)) {
+    const shown = shownOn(closureLayers(next, root), field);
+    if (shown === undefined) continue;
+    delete orders[field];
+    // An order the field has now was stated since: it is the newer decision.
+    if (shown.encoding.categoryOrder !== undefined) continue;
+    try {
+      next = next.orderCategories({ target: shown.layer.id, channel: shown.channel, ...order });
+    } catch {
+      orders[field] = order;
+    }
+  }
+  const parts = {};
+  const stated = statedKeys(args);
+  for (const [id, types] of Object.entries(entry.parts ?? {})) {
+    const layer = findLayer(next, id);
+    const type = layer?.mark?.type;
+    const waiting = { ...types };
+    if (layer !== undefined && waiting[type] !== undefined && findLayer(source, id)?.mark?.type !== type) {
+      next = withPaint(next, layer, waiting[type], stated);
+      delete waiting[type];
+    }
+    if (Object.keys(waiting).length > 0) parts[id] = waiting;
+  }
+  const titles = { ...entry.titles };
+  const ids = closureLayers(next, root).map(layer => layer.id);
+  for (const legend of legendsOf(next, ids)) {
+    const title = titles[legend.config.field];
+    if (title === undefined) continue;
+    delete titles[legend.config.field];
+    if (legend.config.inferredTitle === false) continue;
+    try {
+      next = next.editLegend({ target: legend.config.target, title });
+    } catch {
+      titles[legend.config.field] = title;
+    }
+  }
+  const bindings = { ...entry.bindings };
+  for (const [id, data] of Object.entries(bindings)) {
+    const layer = findLayer(next, id);
+    if (layer === undefined) continue;
+    if (findDataset(next, data) === undefined) { delete bindings[id]; continue; }
+    if (reads(next, layer.data, data)) continue;
+    try { next = next.bindMarkData({ target: id, data }); } catch { /* it waits for a plot that can read it */ }
+  }
+  return { program: next, entry: { orders, parts, titles, bindings } };
+}
+
+// Whether data `id` is `data` or is derived from it (a filter on the part).
+function reads(program, id, data) {
+  const seen = new Set();
+  for (let current = id; typeof current === "string" && !seen.has(current); current = findDataset(program, current)?.source) {
+    if (current === data) return true;
+    seen.add(current);
+  }
+  return false;
+}
+
+// Data bound to one part of a plot (a raincloud's points) is the author's
+// decision about that part: the plot rebuilt from its request binds it again.
+// Data stated for the whole plot is the newer decision about every part.
+function bound(entry, source, result, root, operation, args) {
+  if (!isPlainObject(args)) return entry;
+  if (operation === "bindMarkData" && typeof args.target === "string" && args.target !== root &&
+    ownedClosure(result, root).includes(args.target) && findLayer(result, args.target)?.data === args.data) {
+    return { ...entry, bindings: { ...entry.bindings, [args.target]: args.data } };
+  }
+  if (operation !== "bindMarkData" && Object.hasOwn(args, "data") && Object.keys(entry.bindings ?? {}).length > 0 &&
+    findLayer(source, root) !== findLayer(result, root)) {
+    return { ...entry, bindings: {} };
+  }
+  return entry;
+}
+
+const empty = entry => Object.values(entry).every(group => Object.keys(group ?? {}).length === 0);
+
+export function keepDormantDecisions(result, { source, operation, args }) {
+  const waiting = stored(source);
+  if (Object.keys(waiting).length === 0 && source.semanticSpec === result.semanticSpec &&
+    source.guideConfigs === result.guideConfigs) return result;
+  let next = result;
+  const kept = {};
+  for (const root of new Set([...roots(source), ...Object.keys(waiting)])) {
+    if (findLayer(result, root) === undefined) continue;
+    const entry = bound(departed({ orders: {}, parts: {}, titles: {}, bindings: {}, ...waiting[root] }, source, result, root),
+      source, result, root, operation, args);
+    if (empty(entry)) continue;
+    const applied = returned(next, entry, source, root, args);
+    next = applied.program;
+    if (!empty(applied.entry)) kept[root] = applied.entry;
+  }
+  if (same(kept, stored(next))) return next;
+  return Object.keys(kept).length === 0 ? next._withoutMaterializationConfig([STORE])
+    : next._withMaterializationConfig([STORE], kept);
+}
+
+/** Decisions waiting on `owner` for what an edit took away (read-only). */
+export function dormantDecisions(program, owner) {
+  return stored(program)[owner];
+}

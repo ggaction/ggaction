@@ -7,6 +7,8 @@ import { findLayer } from "../../selectors/layers.js";
 import { findGraphicParent } from "../../grammar/schemas/graphicTree.js";
 import { ownership } from "../../selectors/markOwners.js";
 import { PLOT_KINDS, isDiscrete, plotKindOfAction, splitOptions, takesPositionOptions } from "./plotKinds.js";
+import { reinferLabels } from "../marks/text/carry.js";
+import { keepDormantDecisions } from "../marks/dormantDecisions.js";
 
 // Every complete-plot action leaves the request it was created with on the
 // owner it created. That one record is what lets any plot be revised or
@@ -43,9 +45,16 @@ export function withoutPlotRecord(program, owner) {
 // One level of merging: an object option keeps the keys the change does not
 // name, a field named as a bare string takes the rest of the object, and
 // `undefined` withdraws an option.
+// A type stated for one field is not a type of another: an object naming a
+// new field takes the rest of the option but leaves the type to be stated or
+// inferred for the field it names (FLOW-06: as an encoder does).
+const FIELD_BOUND = Object.freeze(["fieldType", "temporalUnit"]);
 export function mergeOption(previous, next) {
   if (!isPlainObject(next)) return next;
-  if (isPlainObject(previous)) return { ...previous, ...next };
+  if (isPlainObject(previous)) {
+    const moved = typeof next.field === "string" && typeof previous.field === "string" && next.field !== previous.field;
+    return { ...(moved ? Object.fromEntries(Object.entries(previous).filter(([key]) => !FIELD_BOUND.includes(key))) : previous), ...next };
+  }
   if (typeof previous === "string" && !Object.hasOwn(next, "field")) return { field: previous, ...next };
   return next;
 }
@@ -187,6 +196,13 @@ const FAMILY_EDITORS = Object.freeze({
   encodeHorizon: ["createHorizonPlot"]
 });
 
+// Editors that revise a plot by rebuilding it from its record (a kind's own
+// plot editor is editPlot under its name): the rebuild writes the record.
+const REBUILDING_EDITORS = new Set();
+export function registerRebuildingEditor(operation) {
+  REBUILDING_EDITORS.add(operation);
+}
+
 function recordRevision(creators, { encoder = false } = {}) {
   return (result, { source, args }) => {
     if (source.actionStack.length !== 0) return result;
@@ -293,6 +309,8 @@ export function requestTarget(source, result, operation) {
 
 export function registerPlotRecords(ProgramClass) {
   registerRequestInvariant(keepColorDecision);
+  registerRequestInvariant(keepDormantDecisions);
+  registerRequestInvariant(reinferLabels);
   registerRequestTargetReader(requestTarget);
   const names = Object.getOwnPropertyNames(ProgramClass.prototype);
   for (const name of names) {
@@ -301,7 +319,9 @@ export function registerPlotRecords(ProgramClass) {
     // editBoxPlot revises createBoxPlot; editDensity revises createDensityPlot.
     for (const editor of new Set([name.replace(/^create/, "edit"), name.replace(/^create/, "edit").replace(/Plot$/, "")])) {
       if (names.includes(editor) && !partRevisions.has(editor)) {
-        registerActionResultPolicy(editor, recordRevision([name]));
+        // An editor that is editPlot under the kind's name records through
+        // editPlot's own revision; its request still names one plot.
+        if (!REBUILDING_EDITORS.has(editor)) registerActionResultPolicy(editor, recordRevision([name]));
         plotRevisions.add(editor);
       }
     }
@@ -310,10 +330,11 @@ export function registerPlotRecords(ProgramClass) {
     if (names.includes(operation)) registerActionResultPolicy(operation, policy);
   }
   for (const [editor, creators] of Object.entries(FAMILY_EDITORS)) {
-    if (names.includes(editor)) {
+    if (!names.includes(editor)) continue;
+    if (!REBUILDING_EDITORS.has(editor)) {
       registerActionResultPolicy(editor, recordRevision(creators, { encoder: editor.startsWith("encode") }));
-      plotRevisions.add(editor);
     }
+    plotRevisions.add(editor);
   }
   for (const name of POSITION_ENCODERS) registerActionResultPolicy(name, recordReencoding);
 }

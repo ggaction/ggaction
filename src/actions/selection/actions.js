@@ -215,9 +215,15 @@ export function restoreTargetSelections(program, { selections, highlights }, ope
   for (const { id, target, selector, sourceSelection } of ordered) {
     const layer = findLayer(next, target);
     if (layer === undefined || findSelectionPolicy(layer.mark?.type) === undefined) continue;
+    // A member of an owner's highlight selects what the owner selects, as
+    // rows of the owner's data (as highlightMarks made it): re-read from the
+    // restored owner, not from the member's own copy of the owner's request.
+    const owner = sourceSelection !== undefined && restored.has(sourceSelection)
+      ? next.materializationConfigs.selections[sourceSelection] : undefined;
     let resolved;
     try {
-      resolved = resolveMarkSelection(next, target, selector);
+      resolved = resolveMarkSelection(next, target, owner === undefined ? selector
+        : groupSelectionSource(next, owner.target, storedSelectionSelector(next, owner)).select);
     } catch (error) {
       throw authoredStateNotKept(operation, {
         what: `selection "${id}" on "${target}"`, cause: error, target, selection: id,

@@ -114,6 +114,10 @@ export function initialModel(base) {
     size: undefined,
     shape: undefined,
     order: undefined,
+    // A listed order belongs to its field: it comes back with the field.
+    orders: {},
+    previousCategory: undefined,
+    opacity: undefined,
     filters: {},
     title: undefined,
     legend: { removed: false, position: undefined },
@@ -254,15 +258,25 @@ export const REQUESTS = Object.freeze([
       if (!hasCategory(model)) return undefined;
       const candidates = nominal(model).filter(field => field !== model.category && field !== model.series &&
         field !== model.color?.field);
+      // A field changed and changed back is where a decision kept for it shows.
+      if (candidates.includes(model.previousCategory) && rng() < 0.5) return { args: { category: model.previousCategory } };
       return candidates.length ? { args: { category: pick(rng, candidates) } } : undefined;
     },
     interpret(model, { args }, step) {
       if (!hasCategory(model) || args.category === model.series || args.category === model.category) return undefined;
       if (model.color?.field === model.category || model.color?.field === args.category) return undefined;
-      // An order of the old categories says nothing certain about the new ones.
+      // An order listed for the new field comes back with it; any other order
+      // of the old categories says nothing certain about the new ones.
+      const listed = model.orders[args.category];
+      const changes = { category: args.category, previousCategory: model.category,
+        ...(listed === undefined ? {} : { order: listed }) };
+      if (listed !== undefined) return ok(model, changes, { step, sets: ["category", "order"], certain: ["order"] });
       const uncertain = model.order !== undefined ? ["order"] : [];
-      return ok(model, { category: args.category }, { step, sets: ["category"], uncertain });
-    }
+      return ok(model, changes, { step, sets: ["category"], uncertain });
+    },
+    // The same request through the category channel's encoder draws the same chart.
+    twin: (model, { args }) => ["bar", "line"].includes(model.kind)
+      ? { op: model.orientation === "horizontal" ? "encodeY" : "encodeX", args: { field: args.category } } : undefined
   },
   {
     key: "editPlot.orientation", weight: 3, op: "editPlot",
@@ -349,6 +363,8 @@ export const REQUESTS = Object.freeze([
         series = color.field;
       }
       if (model.kind === "strip" && (model.size !== undefined || model.shape !== undefined)) uncertain.push("size", "shape");
+      // Where a constant opacity lands on a composite kind's parts is not specified.
+      if (model.opacity !== undefined && !SUMMARY_TARGETS.includes(args.to)) uncertain.push("opacity");
       const orientation = target.oriented ? args.orientation ?? model.orientation ?? "vertical" : undefined;
       const changes = { kind: args.to, aggregate: statistic, series, color, orientation };
       const options = { step, sets: ["kind", ...(dropsColor ? ["color", "series"] : [])], uncertain };
@@ -385,6 +401,28 @@ export const REQUESTS = Object.freeze([
       if (!nominal(model).includes(args.field) || args.field === model.color?.field) return undefined;
       if (model.kind === "pie") return args.field === model.category ? undefined : refuse(model);
       return colorField(model, args.field, step);
+    },
+    twin: (model, { args }) => model.kind === "pie" ? undefined : { op: "editPlot", args: { color: args.field } }
+  },
+  {
+    // A measure colours points along a gradient, through the encoder or the plot editor alike.
+    key: "encodeColor.measure", weight: 1, op: "encodeColor",
+    generate: (model, rng) => model.kind === "scatter"
+      ? { args: { field: pick(rng, measures(model)), fieldType: "quantitative" } } : undefined,
+    interpret(model, { args }, step) {
+      if (model.kind !== "scatter" || !measures(model).includes(args.field)) return undefined;
+      return ok(model, { color: { field: args.field, measure: true }, series: undefined },
+        { step, sets: ["color"], certain: ["color", "legend"] });
+    },
+    twin: (_model, { args }) => ({ op: "editPlot", args: { color: { field: args.field, fieldType: "quantitative" } } })
+  },
+  {
+    // A constant opacity is the author's paint: it stays through a redraw as another kind.
+    key: "encodeOpacity.value", weight: 1, op: "encodeOpacity",
+    generate: (model, rng) => SUMMARY_TARGETS.includes(model.kind) ? { args: { value: pick(rng, [0.45, 0.7]) } } : undefined,
+    interpret(model, { args }, step) {
+      if (!SUMMARY_TARGETS.includes(model.kind) || args.value === model.opacity) return undefined;
+      return ok(model, { opacity: args.value }, { step, sets: ["opacity"], certain: ["opacity"] });
     }
   },
   {
@@ -463,7 +501,10 @@ export const REQUESTS = Object.freeze([
       if (!hasCategory(model) || model.kind === "line") return undefined;
       if (args.direction !== undefined && args.by === undefined && !isSummary(model)) return undefined;
       if (args.values !== undefined && !valuesOf(model, model.category).every(value => args.values.includes(value))) return undefined;
-      return ok(model, { order: args }, { step, sets: ["order"], certain: ["order"] });
+      const { [model.category]: replaced, ...kept } = model.orders;
+      void replaced;
+      const orders = args.values === undefined ? kept : { ...kept, [model.category]: args };
+      return ok(model, { order: args, orders }, { step, sets: ["order"], certain: ["order"] });
     }
   },
   {
@@ -596,7 +637,10 @@ export const REQUESTS = Object.freeze([
       // Whether a split stays split once its colour is removed is not specified.
       const uncertain = model.series !== undefined ? ["count", "legend"] : [];
       return ok(model, { color: undefined }, { step, sets: ["color"], uncertain });
-    }
+    },
+    // Removing a colour field is the plot editor's `color: false` on the same plot.
+    twin: model => model.color?.field !== undefined && model.color.measure === undefined
+      ? { op: "editPlot", args: { color: false } } : undefined
   },
   {
     key: "createRegression", weight: 1, op: "createRegression",
@@ -650,6 +694,11 @@ export function interpretStep(model, step, index) {
   const request = REQUEST_BY_KEY.get(step.key);
   if (request === undefined) throw new Error(`Unknown request "${step.key}".`);
   return request.interpret(model, step, index);
+}
+
+/** The same request through another door (an encoder, the plot editor), or undefined. */
+export function twinOf(model, step) {
+  return REQUEST_BY_KEY.get(step.key)?.twin?.(model, step);
 }
 
 /**

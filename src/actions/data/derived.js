@@ -1,5 +1,6 @@
 import { bindFilterTransform } from "./filterBinding.js";
-import { noChange } from "../../core/diagnostics.js";
+import { chartOwned, noChange } from "../../core/diagnostics.js";
+import { plotOwner } from "../../selectors/markOwners.js";
 import { datasetTaken } from "./taken.js";
 import { bindComputedTransform } from "./computedBinding.js";
 import { validateDatasetTransformInput } from "../../grammar/transformInput.js";
@@ -150,12 +151,20 @@ export const rebindLayerData = /* @__PURE__ */ closedAction(
   }
 );
 
+// A mark a plot draws from data it derived for itself reads what the plot
+// reads: the data is the plot's to change (editPlot({ data })).
+function ownedData(program, layer, message) {
+  const owner = plotOwner(program, layer.id);
+  if (program.materializationConfigs.plots?.[owner] === undefined) return new Error(message);
+  return chartOwned(message, layer.id, owner, "editPlot");
+}
+
 function assertIndependentMark(program, layer) {
   assertIndependentOverlayGeometry(layer, "bindMarkData");
   const config = program.markConfigs[layer.id] ?? {};
   const role = OWNED_MARK_ROLES.find(key => config[key] !== undefined);
   if (role !== undefined) {
-    throw new Error(
+    throw ownedData(program, layer,
       `Mark "${layer.id}" is owned by its ${role} lifecycle; use that ` +
       "resource's edit action to change data roles."
     );
@@ -163,7 +172,7 @@ function assertIndependentMark(program, layer) {
   const source = findDataset(program, layer.data);
   const transform = source?.transform?.[0]?.type;
   if (["density", "ecdf", "horizon", "markFilter"].includes(transform)) {
-    throw new Error(
+    throw ownedData(program, layer,
       `Mark "${layer.id}" consumes owned ${transform} data; use its ` +
       "data or filter lifecycle action to change the source."
     );

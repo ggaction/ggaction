@@ -819,6 +819,10 @@ See [Text annotation](MARKS.md#createannotation) and `test/unit/annotation-scree
 - Effect: wrapped `rebindLayerData`가 semantic consumer transition을 trace에 남기고, 기존 registered
   rematerializer가 새 dataset을 기준으로 concrete state를 수렴시킨다. Source program과 이전 dataset은
   그대로 유지하며 같은 dataset으로의 빈 변경은 거부한다.
+- Plot owner: target이 complete plot의 owner이면 `editPlot({ target, data })`과 같은 revision이다(record가 새 source를
+  가지므로 다음 `editPlot`이 되돌리지 않는다). Plot이 이미 그 dataset에서 그리면 차트를 그대로 반환한다. Plot이 data를
+  만드는 부품(box의 whisker 등)은 `chart-owned`, `use: "editPlot"`으로 거부하고 내부 field 이름을 노출하지 않는다.
+  Raw row를 읽는 부품(raincloud의 points)에 묶은 data는 plot의 dormant decision으로 남아 이후 재생성 뒤에도 유지된다.
 - Coverage: `test/unit/actions/data/bind-mark-data.test.js`가 호환 data 재연결, field/type/definition-only
   rejection, composite lifecycle, full trace와 이전 program 불변성을 검증한다.
 

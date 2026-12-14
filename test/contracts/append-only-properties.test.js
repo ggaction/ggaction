@@ -47,6 +47,14 @@ const REPLAY_EVERY = 3;
 // of that sequence; everything else is still checked. The last test fails
 // when a repro passes, so an entry is removed together with its fix.
 const KNOWN_FAILURES = Object.freeze([
+  {
+    finding: "EDIT-twin-axis", description: "labels edited on a removed axis are drawn as five counted ticks; a plot rebuild draws the axis's own ticks again",
+    match: { invariant: "door-differs", key: "encodeColor.field", after: ["editXAxisLabels", "editYAxisLabels"] },
+    repro: {
+      base: "cars-histogram",
+      steps: [["removeXAxis", {}], ["editXAxisLabels", { color: "#7c3aed" }], ["encodeColor.field", { field: "cylinders" }]]
+    }
+  }
 ]);
 
 const sequenceOf = ({ base, steps }) => ({
