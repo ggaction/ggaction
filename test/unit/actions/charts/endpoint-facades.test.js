@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { chart } from "../../../../src/index.js";
+import { withRestatedSteps } from "../../../../src/core/action.js";
 import { findDataset } from "../../../../src/selectors/datasets.js";
 import { findLayer } from "../../../../src/selectors/layers.js";
 
@@ -116,24 +117,26 @@ test("labels endpoint fields explicitly and owns both dumbbell label children", 
   assert.equal(findDataset(removed, "source").values.length, 3);
 });
 
-test("atomically edits roles, source, orientation, summary, and lollipop baseline", () => {
+test("atomically edits roles, source, orientation, summary, and lollipop baseline", async () => {
   const source = base()
     .createData({ id: "replacement", values: [{ category: "C", before: 8, after: 4 }] })
     .createDumbbellPlot({
       id: "change", data: "source", category: "category", start: "before", end: "after",
       summary: "mean", guides: false
     });
-  const edited = source.editEndpointPlot({
+  const editEndpoint = () => source.editEndpointPlot({
     target: "change", data: "replacement", start: "after", end: "before",
     orientation: "vertical", summary: false
   });
+  const edited = editEndpoint();
   assert.equal(findDataset(edited, "changeSummaryData"), undefined);
   assert.equal(findLayer(edited, "changeStart").data, "replacement");
   assert.equal(findLayer(edited, "changeStart").encoding.y.field, "after");
   assert.equal(findLayer(edited, "change").encoding.y.field, "before");
-  // The kind's editor admits the request, then the one shared plot revision
-  // takes the plot apart and makes it again.
-  const steps = edited.trace.children.at(-1).children.map(node => node.op);
+  // The history keeps the call as one node. The kind's editor admits the
+  // request, then the one shared plot revision takes the plot apart and makes it again.
+  assert.deepEqual(edited.trace.children.at(-1).children, []);
+  const steps = (await withRestatedSteps(() => editEndpoint())).trace.children.at(-1).children.map(node => node.op);
   assert.equal(steps[0], "removeMark");
   assert.ok(steps.includes("createDumbbellPlot"));
   assert.equal(steps.filter(step => /^create.*Plot$/.test(step)).length, 1);

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { chart } from "../../../../src/index.js";
+import { withRestatedSteps } from "../../../../src/core/action.js";
 import { findDataset } from "../../../../src/selectors/datasets.js";
 import { findLayer } from "../../../../src/selectors/layers.js";
 
@@ -56,22 +57,25 @@ test("groups paths independently, constrains color to statistical grouping, and 
   );
 });
 
-test("atomically revises source, field, grouping, weight, and output names", () => {
+test("atomically revises source, field, grouping, weight, and output names", async () => {
   const source = base()
     .createData({ id: "replacement", values: [
       { group: "A", next: 2, weight: 2 }, { group: "A", next: 6, weight: 1 }
     ] })
     .createECDFPlot({ id: "dist", data: "source", field: "value", guides: false });
-  const edited = source.editECDFPlot({
+  const editECDF = () => source.editECDFPlot({
     target: "dist", data: "replacement", field: "next", groupBy: "group",
     weight: "weight", as: { value: "x", cumulative: "total", probability: "p" }
   });
+  const edited = editECDF();
   const dataset = findDataset(edited, "distECDFData");
   assert.equal(dataset.source, "replacement");
   assert.deepEqual(dataset.values.at(-1), { group: "A", x: 6, total: 3, p: 1 });
   assert.equal(findLayer(edited, "dist").encoding.x.field, "x");
-  // The one shared plot revision takes the plot apart and makes it again.
-  const steps = edited.trace.children.at(-1).children.map(node => node.op);
+  // The history keeps the call as one node; the one shared plot revision
+  // takes the plot apart and makes it again.
+  assert.deepEqual(edited.trace.children.at(-1).children, []);
+  const steps = (await withRestatedSteps(() => editECDF())).trace.children.at(-1).children.map(node => node.op);
   assert.equal(steps[0], "removeMark");
   assert.equal(steps.filter(step => /^create.*Plot$/.test(step)).join(), "createECDFPlot");
   assert.equal(findDataset(edited, "source").values.length, 4);

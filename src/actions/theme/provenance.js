@@ -1,4 +1,4 @@
-import { collectThemeAuthoredSources, graphicRole, configRole, roleToken } from "./reconcile.js";
+import { collectThemeAuthoredSources, graphicRole, configRole, roleToken, resolvedAuthoredNode } from "./reconcile.js";
 import { resolveEffectiveThemeFrame, resolveEffectiveThemeTokens } from "./state.js";
 import { resourcePlotThemeOwner, resourcePlotThemeProperty } from "./resourcePlots.js";
 import { guideNumericProperty } from "./guideDefaults.js";
@@ -16,6 +16,7 @@ import { resolveMarkItems, resolveMarkSourceItems } from "../../materialization/
 import { exactLegendSelection, legendLayerStyle } from "../../materialization/selection/legend.js";
 import { categoricalLegendSymbolId } from "../../grammar/legendBlocks.js";
 import { storedSelectionSelector } from "../../selectors/selectionResources.js";
+import { owningPlotRecord } from "../charts/plotRecord.js";
 
 const PROPERTIES = new Set(["background", "fill", "stroke", "strokeWidth", "strokeDash", "strokeDashOffset", "strokeLineCap", "strokeLineJoin", "opacity", "fontFamily", "fontSize", "fontWeight", "fontStyle", "outline", "shadow", "blend"]);
 const same = (left, right) => JSON.stringify(left) === JSON.stringify(right);
@@ -23,16 +24,42 @@ const unknown = () => ({ kind: "unknown" });
 const familyAction = op => /(?:Plot|Histogram|ParallelCoordinates|Annotation|MarkLabels)$/.test(op);
 
 function visit(node, callback) { callback(node); for (const child of node.children ?? []) visit(child, callback); }
+// The graphic primitives are the extension surface: what they draw has no
+// native default to report.
+const GRAPHIC_PRIMITIVES = new Set(["createGraphics", "editGraphics", "editSemantic"]);
+
+// Where a graphic's unauthored values come from. Any native request is
+// evidence that a native action drew it; a native request that redraws a
+// graphic it removed (a rebuild, a switch, a reorder) keeps the origin the
+// graphic had. A mark of a recorded plot takes its defaults from the plot's
+// kind as the record states it now, so revising or switching a plot reports
+// the kind it is, whichever action carried its decisions over.
 function origins(program, nativeActions) {
   const result = new Map();
-  for (const root of program.trace.children) visit(root, node => {
-    if (root.op === "editGraphics" && node === root && node.args.property === "items") result.set(node.args.target, unknown());
-    if (node.op === "editGraphics" && node.args.remove) result.delete(node.args.target);
-    if (node.op === "createGraphics" && typeof node.args.id === "string" && !result.has(node.args.id)) {
-      const native = nativeActions.has(root.op) && root.op !== "createGraphics" && /^(?:create|encode|edit|materialize|rematerialize|facet|repeat)/.test(root.op);
-      result.set(node.args.id, native ? { kind: familyAction(root.op) ? "family" : "defaults", action: root.op } : unknown());
-    }
-  });
+  for (const root of program.trace.children) {
+    const native = nativeActions.has(root.op) && !GRAPHIC_PRIMITIVES.has(root.op);
+    const removed = new Map();
+    visit(root, node => {
+      if (root.op === "editGraphics" && node === root && node.args.property === "items") result.set(node.args.target, unknown());
+      if (node.op === "editGraphics" && node.args.remove) {
+        if (!removed.has(node.args.target)) removed.set(node.args.target, result.get(node.args.target));
+        result.delete(node.args.target);
+      }
+      if (node.op === "createGraphics" && typeof node.args.id === "string" && !result.has(node.args.id)) {
+        const earlier = native ? removed.get(node.args.id) : undefined;
+        result.set(node.args.id, earlier ?? (native ? { kind: familyAction(root.op) ? "family" : "defaults", action: root.op } : unknown()));
+      }
+    });
+  }
+  for (const record of Object.values(program.materializationConfigs.plots ?? {})) {
+    const family = { kind: "family", action: record.action };
+    for (const id of record.graphics ?? []) if (result.get(id)?.kind !== "unknown") result.set(id, family);
+  }
+  for (const layer of program.semanticSpec.layers) {
+    if (result.get(layer.id)?.kind === "unknown") continue;
+    const owning = owningPlotRecord(program, layer.id);
+    if (owning !== undefined) result.set(layer.id, { kind: "family", action: owning.record.action });
+  }
   return result;
 }
 
@@ -121,7 +148,8 @@ function authoredExtra(context, id, property, path) {
   const key = JSON.stringify([id, property, path]);
   if (context.extras.has(key)) return context.extras.get(key);
   let result;
-  for (const node of context.program.trace.children) {
+  for (const recorded of context.program.trace.children) {
+    const node = resolvedAuthoredNode(recorded);
     if (node.op === "removeMark" && node.args.target === id) result = undefined;
     const mark = /^(create|edit)(Point|Line|Area|Arc|Bar|Rect|Rule|Tick|Text|Image)Mark$/.exec(node.op);
     if (mark) {
@@ -134,6 +162,10 @@ function authoredExtra(context, id, property, path) {
       const targets = new Set();
       visit(node, child => { if (/^(?:create|edit)(?:Point|Line|Area|Arc|Bar|Rect|Rule|Tick|Text)Mark$/.test(child.op)) targets.add(child.args.id ?? child.args.target); });
       const layer = findLayer(context.program, id);
+      // A request kept as one node (a plot restated from its record) is about
+      // the plot it names: the marks that plot owns now.
+      const named = node.args.target ?? node.args.id;
+      if (node.children.length === 0 && typeof named === "string" && owningPlotRecord(context.program, id)?.owner === named) targets.add(id);
       if (targets.has(id) && Object.hasOwn(node.args[layer?.mark.type] ?? node.args.style ?? {}, property)) result = { kind: "style", action: node.op };
       if (path) {
         visit(node, child => { if (child.op === resourcePlotThemeOwner(layer)?.op) targets.add(child.args.id); });

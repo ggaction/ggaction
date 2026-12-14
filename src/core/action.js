@@ -129,6 +129,53 @@ export function registerRequestInvariant(invariant) {
   if (!requestInvariants.includes(invariant)) requestInvariants.push(invariant);
 }
 
+// The trace is the author's history: one node per request, with the steps an
+// action took to carry it out beneath it. A request that rebuilds what an
+// earlier request recorded (a plot built again from its record) restates that
+// request; its steps say nothing the author decided, so the request is kept as
+// one node and its steps are not. The innermost open request is the one asking.
+const restatingRequests = new Set();
+export function restatesRecordedRequest() {
+  if (openRequests > 0 && !keepRestatedSteps) restatingRequests.add(openRequests);
+}
+
+// Repository tooling that reads which actions an action calls (the action
+// relationship generator) records the steps of restating requests too. Not
+// part of any package entry.
+let keepRestatedSteps = false;
+export async function withRestatedSteps(run) {
+  const previous = keepRestatedSteps;
+  keepRestatedSteps = true;
+  try { return await run(); } finally { keepRestatedSteps = previous; }
+}
+
+// A request written without a target acts on the one its action resolved. The
+// node records that resolution, so history read later says what the request was
+// about, not what an untargeted call would pick from the chart as it is then.
+let requestTargetReader;
+export function registerRequestTargetReader(reader) {
+  if (typeof reader !== "function") throw new TypeError("A request target reader must be a function.");
+  requestTargetReader = reader;
+}
+
+function closeRequestNode(result, source, metadata, args, restating) {
+  const root = result.trace;
+  const list = childList(root);
+  const node = list.tail?.value;
+  if (node === undefined || node.id !== result.actionStack.at(-1)?.id) return result;
+  const target = args.target === undefined && args.id === undefined && requestTargetReader !== undefined
+    ? requestTargetReader(source, result, metadata.op) : undefined;
+  if (!restating && target === undefined) return result;
+  const closed = freezeOwned({
+    id: node.id, op: node.op, description: node.description, args: node.args,
+    ...(target === undefined ? {} : { resolved: freezeOwned({ target }) }),
+    children: restating ? freezeOwned([]) : node.children
+  });
+  const trace = withChildList(root, { tail: { value: closed, previous: list.tail.previous }, length: list.length });
+  return new result.constructor({ ...result, trace,
+    actionSequence: restating ? Number(node.id.slice(1)) : result._actionSequence });
+}
+
 // A rule a domain applies to a top-level request of one named action before
 // its implementation runs: it may answer the request by other actions, which
 // then run as this action's children, or return undefined to let it proceed.
@@ -512,6 +559,8 @@ function defineAction(metadata, implementation, stages) {
         const invocation = ++invocations;
         const request = !dispatch && self.actionStack.length === 0;
         if (request) openRequests += 1;
+        const depth = openRequests;
+        if (request) restatingRequests.delete(depth);
         try {
           // Only the request the author wrote is routed; calls an action makes are its own.
           const route = dispatch || self.actionStack.length !== 0 ? undefined : requestRoutes.get(ownedMetadata.op);
@@ -580,9 +629,16 @@ function defineAction(metadata, implementation, stages) {
           }
 
           if (self.actionStack.length === 0) validateActionResult(self.constructor, result);
+          if (request) {
+            const restating = restatingRequests.has(depth);
+            result = closeRequestNode(result, self, ownedMetadata, summarizedArgs, restating);
+            // A request carried out by restating one is a restatement too (a
+            // facet replaying a plot revision in each of its cells).
+            if (restating && depth > 1) restatingRequests.add(depth - 1);
+          }
           return result._exitAction();
         } finally {
-          if (request) openRequests -= 1;
+          if (request) { restatingRequests.delete(depth); openRequests -= 1; }
           sourceByEnteredAction.delete(entered);
         }
       };

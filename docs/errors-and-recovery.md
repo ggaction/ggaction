@@ -94,6 +94,13 @@ Resources and data:
 | `domain-required` | A scale has no rows to infer its domain from | Rows, or an explicit scale `domain` |
 | `no-selection` | The action needs a selection and the chart has none, such as `highlightMarks` without `select` | `selectMarks` (in `use`), or pass `select` to the action |
 
+Saving and loading a program (`serializeProgram`, `deserializeProgram`), code `unsupported-format`:
+
+| `reason` | The call was rejected because | Next call |
+| --- | --- | --- |
+| `unknown-context` | The snapshot's `context` has a key a program does not keep between calls (a flag an action sets for its own steps, or a key this version does not know); `optionPath` names it and `candidates` lists the keys a program keeps | Save the program again with this version, or remove the key from the snapshot |
+| `unknown-action` | The snapshot's history names an action this version does not have; `resourceId` is its name | Load it with the version that saved it, or register the extension that defines the action |
+
 Creating a plot with a `create*Plot` action, and revising or redrawing it with `editPlot` and `switchMark`:
 
 | `reason` | The call was rejected because | Next call |

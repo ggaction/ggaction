@@ -53,6 +53,20 @@ Arguments are summarized so large datasets and materialized arrays are not
 duplicated in the trace. For example, dataset values are represented by a
 count.
 
+A call written without `target` that acted on one mark or plot (an
+`editPointMark`, an encoder, `editPlot`, `switchMark`) also records
+`resolved: { target }`, the id it acted on, so the history says what the call
+was about however the chart changes later.
+
+The trace is the history of what was asked. A call that restates a recorded
+request — `editPlot`, `switchMark`, and the plot editors that build the plot
+again from its record (`editEndpointPlot`, `editECDFPlot`,
+`editRaincloudPlot`) — is kept as one node with no
+`children`: rebuilding the plot is not a decision anyone made, and the
+chart's state, not its history, holds the rebuilt plot. A facet that replays
+such a call in its cells is kept as one node too. Read a plot's current
+request with `listPlots` from `ggaction/inspection`.
+
 Trace state is immutable and does not affect rendering. It can be traversed as
 a normal tree for inspection, explanation, provenance, or recommendation.
 
