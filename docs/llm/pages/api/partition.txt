@@ -1,4 +1,4 @@
-# Partition plots
+# Partition Plots
 
 ## Example with real data
 

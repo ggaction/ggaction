@@ -34,13 +34,13 @@ create both families.
 > **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 ```javascript
-program.createGrid();
+const updated = program.createGrid();
 ```
 
 > **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 ```javascript
-program.createGrid({
+const updated = program.createGrid({
   horizontal: {
     color: "#e2e8f0",
     lineWidth: 1,
@@ -107,10 +107,10 @@ ambiguous, provide its ID explicitly.
 
 Use the direction-specific edit actions after that grid exists:
 
-> **Fragment.** Not a complete program: it continues the setup described in this section.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 ```javascript
-program
+const updated = program
   .editHorizontalGrid({ count: 6, color: "#cbd5e1" })
   .editVerticalGrid({ values: [50, 100, 150], strokeDash: [4, 2] });
 ```
@@ -124,7 +124,7 @@ Use `editGrid()` to update both directions through one aggregate action:
 > **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 ```javascript
-program.editGrid({
+const updated = program.editGrid({
   horizontal: { count: 6, color: "#cbd5e1" },
   vertical: { values: [50, 100, 150], strokeDash: [4, 2] }
 });

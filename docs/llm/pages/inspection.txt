@@ -1,18 +1,23 @@
 # Program Inspection
 
-Repeated comparisons reuse unchanged immutable resources while preserving exact value comparisons and change reports.
+Inspection answers "what does this chart contain?" without changing it: which
+datasets, marks, scales, and guides it has, how many items each mark draws, and
+what a call would do before you append it. Import it from `ggaction/inspection`;
+it works in the browser and in Node.js.
 
-The browser-safe `ggaction/inspection` entry reads a closed Full or Basic
-program without executing an action or changing its trace, context, or cached
-materialization. Every returned object is immutable and carries `version: 1`
-where its contract may evolve.
+Inspection never runs an action and never changes the program, its trace, or
+its drawn graphics. Every returned object is immutable and carries `version: 1`
+where its shape may change. Comparing two programs reuses the parts they share,
+so repeated comparisons stay fast and exact.
 
 ```javascript
 import {
   getDatasetSchema,
   describeAction,
   comparePrograms,
-  inspectProgram
+  inspectProgram,
+  listPlots,
+  getPlotComposition
 } from "ggaction/inspection";
 ```
 
@@ -39,6 +44,44 @@ The dataset still has two rows and the same x/y fields; the comparison reports a
 style change, and inspection reports the concrete point items. Inspect the returned
 coverage flags before making claims about pixel visibility.
 
+## List the plots of a program
+
+```javascript
+import { chart } from "ggaction";
+import { getPlotComposition, listPlots } from "ggaction/inspection";
+const program = chart().createCanvas()
+  .createData({ id: "sales", values: [{ region: "A", sales: 3 }, { region: "B", sales: 5 }] })
+  .createDotPlot({ id: "dots", category: "region", value: "sales", summary: "mean" });
+const [plot] = listPlots(program);
+console.log(plot.kind, plot.roles); // "dot" { category: "region", value: "sales", aggregate: "mean", orientation: "horizontal" }
+console.log(plot.edit); // { plot: "editPlot", switch: "switchMark", remove: "removeMark" }
+const composition = getPlotComposition(program, { target: "dots" });
+console.log(composition.ownedData); // ["dotsSummaryData"]
+```
+
+`listPlots(program, { childPath? })` returns one entry for each plot of the
+program, read from the record its create action left
+(`materializationConfigs.plots`, typed as `PlotRecord`). Parts a plot draws
+(whiskers, caps, regression lines, labels), overlays and chart notes are
+listed under their plot, never as plots of their own. Each entry has:
+
+- `id`, `kind` and `mark` — the plot, its kind (`bar`, `dot`, `box`, …) and its
+ mark type. `recorded: false` marks a mark built with encoders, which has no
+ record; its `edit.plot` is that mark's editor.
+- `action` and `request` — the create action and the request it holds now,
+ after every `editPlot` and `switchMark`.
+- `roles` — one role map for every kind: `category` (or `x`/`y` for a
+ continuous position), `value`, `aggregate`, `color` and `orientation`.
+- `parts` — `{ role, id, of? }` for each owned mark, and `data`, `ownedData`
+ and `scales` — the dataset it reads, the datasets it made, and its scales.
+- `edit` — the actions that revise it: `plot`, `switch` and `remove`.
+
+`getPlotComposition(program, { target })` returns the same entry as `plot`,
+the datasets the plot made as `ownedData`, and, on a channel read from a
+summary, `summary: { data, owner, use }`. `owner: "chart"` means the plot made
+the summary; change it with `editPlot`. `owner: "user"` means you made it with
+`createSummaryData`; change it with `editSummaryData`.
+
 ## Read a dataset contract
 
 ```javascript
@@ -49,7 +92,9 @@ The explicit dataset ID can be a logical derived-data owner or its current
 physical revision. The result reports the resolved ID and normalized schema.
 `completeness: "unknown"` means the library cannot prove field availability;
 it is different from a known schema whose `fields` array is empty. Use
-`childPath` to address a dataset inside a composition.
+`childPath` to address a dataset inside a composition. Without `data` the call
+throws a `TypeError` with code `invalid-option`, `optionPath: "data"`, and the
+dataset ids as `candidates`.
 
 ## Read a projection view
 
@@ -182,7 +227,10 @@ resource in `sourceRefs`. IDs from different resource kinds never alias, and
 
 `getMarkItems(program, { target })` and `inspectProgram(program).views` include an immutable `appearance` array. Each entry identifies its semantic owner, item key or guide component, property and resolved value. Its `source.kind` is `defaults`, `family`, `theme`, `style`, `explicit`, `interaction` or `unknown`.
 
-Theme sources include the frame owner, theme name and token. Authored options include their action; named overlays identify their selection. A value deliberately set equal to a default remains authored. Guide offsets and item gaps report the resolved stored setting, including automatic title placement adjustments. These reads preserve the program, resources and trace.
+A plot's own defaults report `family` with the plot's create action, read from
+the plot record, so they keep that source through `editPlot`, `switchMark` and
+the plot editors; an authored value keeps `explicit` with the action that
+wrote it. Theme sources include the frame owner, theme name and token. Authored options include their action; named overlays identify their selection. A value deliberately set equal to a default remains authored. Guide offsets and item gaps report the resolved stored setting, including automatic title placement adjustments. These reads preserve the program, resources and trace.
 
 Legacy state without authoring evidence, extension replacement of complete graphic items, or a property selection whose pre-highlight baseline cannot be proven reports `unknown`. The inspection does not infer a source from a matching color alone or claim pixel visibility.
 

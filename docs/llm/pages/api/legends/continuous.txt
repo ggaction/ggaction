@@ -42,7 +42,7 @@ tick lines, and text to `graphicSpec`; renderers do not interpolate colors.
 > **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 ~~~javascript
-program.createLegend({
+const updated = program.createLegend({
   channels: ["color"],
   count: 5,
   gradient: { length: 120, thickness: 12, opacity: 0.7 }
@@ -75,7 +75,7 @@ The same recipe works with `editLegend`, `editLegendSymbols`, and
 > **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 ~~~javascript
-program.createLegend({ channels: ["opacity"], position: "left" });
+const updated = program.createLegend({ channels: ["opacity"], position: "left" });
 ~~~
 
 A quantitative or temporal `stroke` encoding creates a separate stroke gradient
@@ -84,10 +84,10 @@ quantile, and threshold stroke scales create a stroke interval legend. Its
 symbols keep the mark's fill and draw the mapped color as the outline. An
 explicit mark `strokeWidth: 0` remains zero.
 
-> **Fragment.** Not a complete program: it continues the setup described in this section.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 ~~~javascript
-program
+const updated = program
   .encodeStroke({ field: "risk", fieldType: "quantitative" })
   .createLegend({ channels: ["stroke"] });
 ~~~
@@ -121,7 +121,7 @@ transition. See [content spacing](../../../../api/legends/#space-rows-by-content
 > **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 ~~~javascript
-program.createLegend({
+const updated = program.createLegend({
   channels: ["opacity"],
   position: "top",
   titlePosition: "left",
@@ -173,7 +173,7 @@ contextual fragment labels only 40, 60, and 80:
 > **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 ~~~javascript
-program.createLegend({ values: [40, 60, 80], gradient: { length: 125 } });
+const updated = program.createLegend({ values: [40, 60, 80], gradient: { length: 125 } });
 ~~~
 
 The values occupy their numeric positions along the ramp, including for log,
@@ -278,7 +278,7 @@ positive values. `count` and `values` cannot appear in the same call.
 > **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 ~~~javascript
-program.createLegend({
+const updated = program.createLegend({
   channels: ["opacity"],
   values: [0, 0.25, 0.5, 1]
 });
@@ -317,7 +317,7 @@ room, and insufficient space is an error only with `layout: "strict"`.
 > **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 ~~~javascript
-program.createLegend({
+const updated = program.createLegend({
   channels: ["color"],
   position: "right",
   direction: "vertical",

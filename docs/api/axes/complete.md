@@ -113,7 +113,7 @@ On an existing Cartesian program, create the full axis before focused text edits
 
 <!-- snippet-context:start -->
 
-> **Fragment.** Not a complete program: it continues the setup described in this section.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 <!-- snippet-context:end -->
 
@@ -155,7 +155,7 @@ program with a quantitative y encoding, this fragment keeps the zero tick solid:
 
 <!-- snippet-context:start -->
 
-> **Fragment.** Not a complete program: it continues the setup described in this section.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 <!-- snippet-context:end -->
 

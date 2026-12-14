@@ -1,6 +1,6 @@
-# Partition tutorial
+# Partition Tutorial
 
-A partition assigns each node one normalized interval. Rectangular and radial views share its values, order and typed identity. The maintained program is [examples/partition-layouts/program.js](https://github.com/ggaction/ggaction/tree/78e9861aa146498869af2b4aa8c13bba54d404a5/examples/partition-layouts/program.js); it draws the small figures on this page.
+A partition assigns each node one normalized interval. Rectangular and radial views share its values, order and typed identity. The maintained program is [examples/partition-layouts/program.js](https://github.com/ggaction/ggaction/tree/main/examples/partition-layouts/program.js); it draws the small figures on this page.
 
 ## Example with real data
 
@@ -263,3 +263,5 @@ Continue from `icicle` above. `icicle.editPartitionPlot({focus:{key:"A"}})` expa
 The sunburst variant in the same maintained program binds a polar coordinate and uses `innerRadius:20`, `outerRadius:120` and two-pixel gaps. `radiusPolicy:"equal-depth-area"` makes equal squared-radius bands; `direction:"counterclockwise"` changes angular direction. These mappings preserve the partition values and layout resource.
 
 Zero values retain metadata without artificial area. Inclusive parent residuals remain blank space. Tiny labels may be suppressed with `minWidth` or `minArcLength` while their names remain accessible. See [Partition plots](../../../api/partition/) for all defaults, coordinate rules, selection semantics and atomic errors.
+
+**Change this chart:** append one call per request. [Editing a Chart](../../../editing-charts/) lists the call for each change.

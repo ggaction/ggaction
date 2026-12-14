@@ -18,17 +18,37 @@ New here? [Build your first chart](../../getting-started/), then
 [make it interactive](../../tutorials/interactive-chart/) or
 [choose from every chart family](../../api/chart-picker/).
 
-To change a chart, append one call to it, such as
-`program.editTitle({ text: "Sales by region" })` or
-`program.editPlot({ aggregate: "mean" })`. You do not go back to earlier code.
-[Editing a Chart](../../editing-charts/) lists the call for each kind of change.
+To change a chart, append one call to it. You do not go back to earlier code:
+
+```javascript
+import { chart } from "ggaction";
+
+const sales = [
+  { region: "North", revenue: 120 }, { region: "South", revenue: 80 },
+  { region: "East", revenue: 95 }, { region: "West", revenue: 60 }
+];
+
+const program = chart()
+  .createCanvas()
+  .createData({ values: sales })
+  .createBarPlot({ x: "region", y: "revenue" });
+
+// Each request is one appended call on the program you have.
+const titled = program.editTitle({ text: "Revenue by region" });
+const sorted = titled.orderCategories({ by: { field: "revenue", aggregate: "sum" }, direction: "descending" });
+const asDots = sorted.switchMark({ to: "dot" });
+```
+
+[Editing a Chart](../../editing-charts/) lists the call for each kind of change,
+and [Revise a Chart by Appending Calls](../../revise-by-appending/) walks
+through six of them.
 
  [Build your first chart Install the package, render a complete chart, and understand the action chain.](../../getting-started/)
  [Start from a chart type Copy the shortest supported scatterplot, line, bar, or area flow.](../../recipes/)
  [Find an action Look up exact signatures, defaults, inference, and related guides.](../../reference/actions/)
  [Make a chart interactive Add tooltips, brushing, legend toggles, and animated data updates in a web page.](../../tutorials/interactive-chart/)
  [Draw a map Project GeoJSON countries, color them by a value, and place points by longitude and latitude.](../../api/geometry/)
- [Connect an LLM locally Use one read-only MCP search tool without preloading the full documentation.](../../mcp/)
+ [Change a chart you have Append one call per request: sort, recolor, change the statistic, redraw, facet.](../../editing-charts/)
 
 ## Common chart types
 

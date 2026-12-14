@@ -31,7 +31,8 @@
   ],
   "wraps": [],
   "editableVia": [
-    "editLegend"
+    "editLegend",
+    "removeLegend"
   ],
   "supports": {
     "entryPoints": [

@@ -1,0 +1,13 @@
+export interface PlotRecordRoles {
+  readonly along?: Readonly<{ field: string; fieldType?: string }>;
+  readonly value?: Readonly<{ field: string; aggregate?: unknown }>;
+  readonly series?: Readonly<{ field: string }>;
+  readonly orientation?: "vertical" | "horizontal";
+}
+
+/**
+ * What a complete-plot action recorded on the plot it created
+ * (`materializationConfigs.plots[ownerId]`): the request it was created with,
+ * as later revisions left it. Read it through `listPlots` or
+ * `getPlotComposition(...).plot` from `ggaction/inspection`.
+ */

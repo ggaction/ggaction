@@ -5,6 +5,38 @@ It does not silently select the first mark, scale, dataset, or coordinate. Use
 the cases below to make the missing decision explicit. To change a chart you
 already have, start with [Editing a Chart](../../editing-charts/).
 
+## Start from the error
+
+A rejected call leaves the program unchanged. Pass the error to
+`getErrorDetails`: `reason` names the row in
+[Errors and Recovery](../../errors-and-recovery/#reasons) that explains it, `use`
+names the call to append instead, and `candidates` lists the values that work.
+You can also paste the message into the search box: it finds that row.
+
+```javascript
+import { chart } from "ggaction";
+import { getErrorDetails } from "ggaction/diagnostics";
+
+const program = chart()
+  .createCanvas()
+  .createData({ values: [{ country: "JP", sales: 120 }, { country: "KR", sales: 90 }, { country: "US", sales: 210 }] })
+  .createBarPlot({ x: "country", y: { field: "sales", aggregate: "mean" } });
+
+let pie;
+try {
+  pie = program.switchMark({ to: "pie" });
+} catch (error) {
+  const details = getErrorDetails(error);
+  // details.reason is "not-a-total": a pie needs a total, and candidates lists "sum" and "count".
+  if (details?.reason !== "not-a-total") throw error;
+  pie = program.switchMark({ to: "pie", aggregate: details.candidates[0] });
+}
+```
+
+Without catching, `describeAction(program, { action, options, execute: true })`
+from `ggaction/inspection` reports the same `reason` and `use` for a call before
+you append it ([Preflight an action](../../inspection/#preflight-an-action)).
+
 ## A guide does not fit the margins
 
 On a Canvas with a fixed `width` and `height`, a guide that does not fit the
@@ -13,7 +45,7 @@ a longer title, or larger axis labels keep the outer size and stay inside it.
 Nothing needs to be reserved first:
 
 ```javascript
-program.editLegend({ position: "bottom" });
+const updated = program.editLegend({ position: "bottom" });
 ```
 
 To give the plot a fixed size instead and let the Canvas grow around it, use
@@ -118,7 +150,7 @@ several different marks, the call uses the mark made last, and asks for a
 target when that does not decide it:
 
 ```javascript
-program.encodeColor({
+const updated = program.encodeColor({
   target: "points",
   field: "group"
 });
@@ -153,7 +185,7 @@ compatible consumers of that same channel and policy. Give an independent
 consumer a different ID:
 
 ```javascript
-program.encodeY({
+const updated = program.encodeY({
   field: "value",
   scale: { id: "detailY" }
 });
@@ -171,7 +203,7 @@ Explicit ordinal domains define both membership and order. Include every
 observed category needed by the connected mark:
 
 ```javascript
-program.encodeColor({
+const updated = program.encodeColor({
   field: "Origin",
   scale: { domain: ["USA", "Europe", "Japan"] }
 });
@@ -193,7 +225,7 @@ with that legend when their resolved scales are compatible.
 `values` must be an array of plain row objects:
 
 ```javascript
-program.createData({
+const updated = program.createData({
   values: [
     { category: "A", value: 12 },
     { category: "B", value: 18 }
@@ -211,7 +243,7 @@ Temporal fields accept finite timestamps, four-digit numeric or string years,
 and valid date strings. Four-digit values are interpreted as UTC years.
 
 ```javascript
-program.encodeX({ field: "year", fieldType: "temporal" });
+const updated = program.encodeX({ field: "year", fieldType: "temporal" });
 ```
 
 Use one consistent representation per field. Invalid or mixed ambiguous values
@@ -271,7 +303,7 @@ recipe must be concretely compatible.
 Use independent facet scales when panels need different policies:
 
 ```javascript
-program.facet({
+const updated = program.facet({
   field: "group",
   scales: { y: "independent" },
   guides: { legend: false }
@@ -352,43 +384,28 @@ then Alt, then Ctrl.
 ## Data changes do not move the marks
 
 Animated updates match rows by key. Add `keyField` to `createData`; without it,
-old items fade out and new ones fade in. When you chain `reviseData`, each
-revision's `source` must be the previous revision's `id`, or the marks keep
-the older rows. See [animation](../../api/animation/#animate-a-data-change-in-a-browser).
+old items fade out and new ones fade in. Chained `reviseData` calls always
+move the marks to the newest rows; `source` can be left out. See [animation](../../api/animation/#animate-a-data-change-in-a-browser).
 
 ## Inspect the program
 
-Use these public states to locate the last successful authoring step:
+`inspectProgram` from `ggaction/inspection` lists every mark and guide the chart
+draws, with its id, its source rows, its drawn items, and flags for items that
+are invisible (zero opacity, zero size, outside the Canvas, or skipped for a
+missing value). Read mark ids from it when you did not write the earlier calls:
 
 ```javascript
-program.semanticSpec; // stored chart meaning
-program.graphicSpec;  // fully materialized concrete graphics
-program.trace;        // hierarchical action history
+import { chart } from "ggaction";
+import { inspectProgram } from "ggaction/inspection";
+
+const program = chart()
+  .createCanvas()
+  .createData({ values: [{ country: "JP", sales: 120 }, { country: "KR", sales: 90 }] })
+  .createBarPlot({ id: "bars", x: "country", y: "sales" });
+
+const report = inspectProgram(program, { target: { kind: "mark", id: "bars" } });
+const [bars] = report.views; // bars.flags counts items that draw nothing
+const findings = inspectProgram(program).findings; // decisions the layout made for you
 ```
 
-The renderer reads only `graphicSpec`; it never repairs incomplete semantic
-state. See [Actions and trace trees](../../concepts/actions-and-trace/) and
-[Semantic and graphical state](../../concepts/semantic-and-graphics/).
-
-When rendering succeeds but a mark looks empty, verify the final concrete item
-cardinality instead of treating a PNG or Canvas call as proof that marks were
-materialized:
-
-```javascript
-const markId = "points";
-const graphic = program.graphicSpec.objects[markId];
-
-if (graphic === undefined) {
-  throw new Error(`No concrete graphic exists for mark "${markId}".`);
-}
-const items = program.graphicSpec.objects[markId].items;
-if (items.length === 0) {
-  throw new Error(`Mark "${markId}" materialized no final items.`);
-}
-```
-
-Point and rule items usually correspond to final rows, bars correspond to
-final bin/category cells, and line or area items correspond to complete series.
-Use `program.semanticSpec.layers.find(layer => layer.id === markId)` to inspect
-the owning semantic layer. The map is named `graphicSpec.objects`, not
-`graphicSpec.graphics`.
+See [Inspection](../../inspection/#inspect-concrete-results) for every field.

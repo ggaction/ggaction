@@ -105,7 +105,7 @@ areas, signed values, duplicate group/x rows, or missing positions.
 
 <!-- snippet-context:start -->
 
-> **Fragment.** Not a complete program: it continues the setup described in this section.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 <!-- snippet-context:end -->
 
@@ -145,7 +145,7 @@ category and encode either annular area or radial length. This fragment assumes
 
 <!-- snippet-context:start -->
 
-> **Fragment.** Not a complete program: it continues the setup described in this section.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 <!-- snippet-context:end -->
 
@@ -193,7 +193,7 @@ endpoints require an explicit `fieldType`:
 
 <!-- snippet-context:start -->
 
-> **Fragment.** Not a complete program: it continues the setup described in this section.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 <!-- snippet-context:end -->
 

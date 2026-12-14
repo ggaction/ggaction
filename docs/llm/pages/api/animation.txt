@@ -60,10 +60,9 @@ Three rules make the motion readable:
 
 - Give the rows a `keyField`. Items with the same key move; without keys the
  old items fade out and the new ones fade in.
-- Derive the second chart from the first with `reviseData`, naming the
- dataset it replaces as `source`. When you revise again, the `source` is the
- previous revision's `id`; naming an older dataset leaves the marks on the
- older rows.
+- Derive the second chart from the first with `reviseData`. Each revision
+ appends to the same dataset, so the marks always draw the newest rows, and
+ `source` can be left out or name the original id.
 - Fix the scale domains when the axes should stay still.
 
 ## Prepare, save, and sample

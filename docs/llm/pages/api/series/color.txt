@@ -35,7 +35,7 @@ per series. Raw Area supports an independent group field or tuple. Color must be
 > **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 ```javascript
-program.encodeColor({
+const updated = program.encodeColor({
   field: "Origin",
   scale: { palette: "tableau10" }
 });
@@ -58,7 +58,7 @@ entries:
 > **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 ```javascript
-program.encodeColor({
+const updated = program.encodeColor({
   field: "Cylinders",
   fieldType: "ordinal",
   scale: { palette: "reds" }
@@ -81,7 +81,7 @@ palettes also accept an optional two-value `extent` within `[0, 1]`.
 > **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 ```javascript
-program.encodeColor({
+const updated = program.encodeColor({
   field: "Origin",
   scale: { palette: { name: "set2", count: 3 } }
 });
@@ -99,7 +99,7 @@ scales are fully resolved, and concrete rects use the implicit `0.72` band width
 > **Fragment.** Not a complete program: it continues the setup described in this section. It uses `groupedBars` from that setup.
 
 ```javascript
-groupedBars.encodeColor({
+const updated = groupedBars.encodeColor({
   field: "sex",
   layout: "group",
   scale: { palette: "tableau10" }
@@ -119,7 +119,7 @@ domain must contain every observed category.
 > **Fragment.** Not a complete program: it continues the setup described in this section. It uses `histogram` from that setup.
 
 ```javascript
-histogram.encodeColor({
+const updated = histogram.encodeColor({
   field: "Origin",
   layout: "stack",
   scale: {
@@ -141,7 +141,7 @@ endpoint and reject explicit measure domains that exclude zero. Call
 > **Fragment.** Not a complete program: it continues the setup described in this section. It uses `histogram` from that setup.
 
 ```javascript
-histogram.encodeColor({ field: "Origin", layout: "fill" });
+const updated = histogram.encodeColor({ field: "Origin", layout: "fill" });
 ```
 
 On an area mark, author grouping directly or through
@@ -150,7 +150,7 @@ On an area mark, author grouping directly or through
 > **Fragment.** Not a complete program: it continues the setup described in this section. It uses `densityArea` from that setup.
 
 ```javascript
-densityArea.encodeColor({
+const updated = densityArea.encodeColor({
   field: "Origin",
   layout: "overlay",
   scale: { palette: "tableau10" }
@@ -202,10 +202,10 @@ For an aggregate bar, continuous color is computed at the same final category
 grain as the rectangle. When the color field matches the quantitative measure,
 omitting `aggregate` inherits that measure aggregate:
 
-> **Fragment.** Not a complete program: it continues the setup described in this section.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `bars` from that setup.
 
 ```javascript
-bars
+const updated = bars
   .encodeY({ field: "population", aggregate: "sum", stack: null })
   .encodeColor({
     field: "population",
@@ -220,7 +220,7 @@ source rows cannot be chosen arbitrarily for one final rectangle:
 > **Fragment.** Not a complete program: it continues the setup described in this section. It uses `bars` from that setup.
 
 ```javascript
-bars.encodeColor({
+const updated = bars.encodeColor({
   field: "lifeExpectancy",
   fieldType: "quantitative",
   aggregate: "mean",

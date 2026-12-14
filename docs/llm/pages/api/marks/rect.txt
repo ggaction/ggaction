@@ -29,10 +29,10 @@ row. Missing category combinations are not synthesized.
 
 Ranged rects use complete continuous endpoint pairs:
 
-> **Fragment.** Not a complete program: it continues the setup described in this section.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 ```javascript
-program
+const updated = program
   .encodeX({ field: "xStart" })
   .encodeX2({ field: "xEnd", fieldType: "quantitative" })
   .encodeY({ field: "yStart" })

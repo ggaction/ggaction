@@ -4,15 +4,15 @@
 
 This chart shows mean acceleration over time for each origin. The complete
 module below uses the public npm package. The repository also contains a
-[runnable browser example](https://github.com/ggaction/ggaction/tree/78e9861aa146498869af2b4aa8c13bba54d404a5/examples/cars-line-chart)
-and its [complete program](https://github.com/ggaction/ggaction/blob/78e9861aa146498869af2b4aa8c13bba54d404a5/examples/cars-line-chart/program.js).
+[runnable browser example](https://github.com/ggaction/ggaction/tree/main/examples/cars-line-chart)
+and its [complete program](https://github.com/ggaction/ggaction/blob/main/examples/cars-line-chart/program.js).
 
 Start with the Vite project from [Getting Started](../../../getting-started/), then
 place the tutorial dataset in Vite's public directory:
 
 ```bash
 mkdir -p public
-curl --fail --location https://raw.githubusercontent.com/ggaction/ggaction/78e9861aa146498869af2b4aa8c13bba54d404a5/data/cars.json --output public/cars.json
+curl --fail --location https://raw.githubusercontent.com/ggaction/ggaction/main/data/cars.json --output public/cars.json
 ```
 
 ## Complete program
@@ -36,11 +36,7 @@ const rows = cars.filter(
 );
 
 const program = chart()
-  .createCanvas({
-    width: 720,
-    height: 460,
-    margin: { top: 80, right: 170, bottom: 60, left: 80 }
-  })
+  .createCanvas({ width: 720, height: 460 })
   .createData({ id: "cars", values: rows })
   .createLinePlot({
     id: "trends",
@@ -66,7 +62,7 @@ const program = chart()
 render(program, document.querySelector("#chart").getContext("2d"));
 ```
 
-The `margin` passed to `createCanvas` is optional: without it, the default layout makes room for the guides this chart draws.
+The default layout makes room for the guides this chart draws.
 
 ## What the actions establish
 
@@ -159,8 +155,10 @@ program
 
 ## Run and continue
 
-- Serve the repository root and open `examples/cars-line-chart/`.
-- View the [complete chart program](https://github.com/ggaction/ggaction/blob/78e9861aa146498869af2b4aa8c13bba54d404a5/examples/cars-line-chart/program.js).
+- Run the complete program in the [Getting Started](../../../getting-started/) project, or clone the repository, serve its root, and open `examples/cars-line-chart/`.
+- View the [complete chart program](https://github.com/ggaction/ggaction/blob/main/examples/cars-line-chart/program.js).
 - Continue with [Encodings](../../../api/encodings/),
  [Guides](../../../api/guides/), [Titles](../../../api/titles/), and the
  [Basic Chart contract](../../../api/basic-charts/#createlineplot).
+
+**Change this chart:** append one call per request. [Editing a Chart](../../../editing-charts/) lists the call for each change.

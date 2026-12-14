@@ -7,6 +7,11 @@ is available at ./llms-full.txt
 
 ## Two jobs
 
+**One request, one appended call.** Use `editPlot` to change the plot's roles,
+statistic, or series; `switchMark` to redraw it as another kind; a `remove*`
+action to take a part away; and an `edit*` or `create*` action for a guide or a
+style. Never rebuild the chart.
+
 - Create a chart: `chart().createCanvas({ width, height }).createData({ values })`,
   then one plot action such as `createBarPlot({ x, y })`. The plot action adds
   its scales, axes, and grid, and a legend when a field is encoded as color.
@@ -130,7 +135,7 @@ are internal operations.
 
 ## Essential invariants
 
-- Actions accept zero arguments or one option object according to their exact signature and returns a new ChartProgram.
+- Each action takes no argument or one option object, as its exact signature shows, and returns a new ChartProgram.
 - Existing programs and caller-owned inputs are never mutated.
 - semanticSpec records chart meaning.
 - graphicSpec stores fully materialized backend-neutral graphics.
@@ -185,12 +190,13 @@ requirements after resolving each part.
 - Bounded MCP resource catalog: ./mcp-resources.json
 - Bounded MCP resource-catalog schema: ./schemas/mcp-resources.schema.json
 - Exact public ChartProgram declaration: ./types/program.d.ts
+- Revise a Chart by Appending Calls: ./revise-by-appending/
 - Tutorials: ./tutorials/
-- Polar Line and Radar Tutorial: ./tutorials/polar-lines/
+- Polar Lines and Radar Tutorial: ./tutorials/polar-lines/
 - Polar Arc Tutorial: ./tutorials/polar-arcs/
 - Area and Series Layout: ./tutorials/area-layout/
 - Horizon Chart Tutorial: ./tutorials/horizon/
-- Error Band Tutorial: ./tutorials/error-band/
+- Error Band Chart Tutorial: ./tutorials/error-band/
 - Dot, Lollipop, and Dumbbell Plots: ./tutorials/endpoint-plots/
 - Empirical Cumulative Distribution Plots: ./tutorials/ecdf/
 - Marginal Distribution Recipe: ./recipes/marginal/
@@ -213,7 +219,7 @@ requirements after resolving each part.
 - Parallel Coordinates: ./api/parallel-coordinates/
 - Canvas: ./api/canvas/
 - Source and Derived Data: ./api/data/source-and-derived/
-- Data Filtering: ./api/data/filtering/
+- Data and Mark Filtering: ./api/data/filtering/
 - Statistical Data Transforms: ./api/data/statistical-transforms/
 - Time-Unit Data Transforms: ./api/data/time-units/
 - Window Data Transforms: ./api/data/window/
@@ -231,11 +237,11 @@ requirements after resolving each part.
 - Violin Plots: ./api/violin-plots/
 - Guides: ./api/guides/
 - Titles: ./api/titles/
-- Inspect Overlapping Chart Items: ./recipes/inspect-chart/
+- Inspect overlapping chart items: ./recipes/inspect-chart/
 - Program Composition: ./api/composition/
 - Quantitative Positions: ./api/position/quantitative/
 - Temporal Line Positions: ./api/position/temporal/
-- Ordinal Bar Positions: ./api/position/ordinal-bars/
+- Bar Positions: ./api/position/ordinal-bars/
 - Category Ordering: ./api/position/category-ordering/
 - Histogram Positions: ./api/position/histogram/
 - Ordinal Offsets: ./api/position/offsets/
@@ -244,10 +250,10 @@ requirements after resolving each part.
 - Point Appearance: ./api/appearance/point/
 - Mark Style: ./api/appearance/mark-style/
 - Position Scales: ./api/scales/position/
-- Ordinal and Dash Scales: ./api/scales/ordinal-and-dash/
+- Ordinal and Stroke Dash Scales: ./api/scales/ordinal-and-dash/
 - Continuous Color Scales: ./api/scales/continuous-color/
 - Discretized Color Scales: ./api/scales/discretized-color/
-- Missing Scale Values: ./api/scales/missing-values/
+- Scale Missing Values: ./api/scales/missing-values/
 - Coordinates: ./api/coordinates/
 - Axes: ./api/axes/
 - Grids: ./api/grids/
@@ -293,7 +299,7 @@ requirements after resolving each part.
 - Prepared Fonts Tutorial: ./tutorials/font-assets/
 - Hierarchy Tutorial: ./tutorials/hierarchy/
 - Graph Tutorial: ./tutorials/graphs/
-- Edge Route Tutorial: ./tutorials/edge-routes/
+- Bundle Existing Graph Edges: ./tutorials/edge-routes/
 - Partition Tutorial: ./tutorials/partition/
 - Draw Conserved Flows: ./tutorials/flows/
 - Draw Levels, Bands and Density: ./tutorials/contours/
@@ -303,6 +309,6 @@ requirements after resolving each part.
 - Draw Geometry on a Map: ./tutorials/geographic-marks/
 - Compare Ordered Stages: ./tutorials/pyramid/
 - Show open, high, low and close: ./tutorials/ohlc/
-- Show Contributions and Totals: ./tutorials/waterfall/
+- Show contributions and totals: ./tutorials/waterfall/
 - Show Width Along a Series: ./tutorials/trail/
 - Combine Values and Small Charts in a Table: ./tutorials/table/

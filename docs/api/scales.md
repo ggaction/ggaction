@@ -72,7 +72,7 @@ not require knowing the generated scale ID:
 
 <!-- snippet-context:start -->
 
-> **Fragment.** Not a complete program: it continues the setup described in this section. It refers to `target: "points"`.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup. It refers to `target: "points"`.
 
 <!-- snippet-context:end -->
 
@@ -91,20 +91,20 @@ The complete focused family and declared selectors are generated below.
 
 | Focused editor | Selectors | Role and API layer |
 | --- | --- | --- |
-| [`editXScale`](../reference/actions/charts-data.md#editxscale) | `id` (optional), `target` (optional) | H2 · user-facing |
-| [`editYScale`](../reference/actions/charts-data.md#edityscale) | `id` (optional), `target` (optional) | H2 · user-facing |
-| [`editXOffsetScale`](../reference/actions/charts-data.md#editxoffsetscale) | `target` (required) | H2 · user-facing |
-| [`editYOffsetScale`](../reference/actions/charts-data.md#edityoffsetscale) | `target` (required) | H2 · user-facing |
-| [`editParallelScale`](../reference/actions/charts-data.md#editparallelscale) | `target` (required), `dimension` (required) | H2 · user-facing |
-| [`editThetaScale`](../reference/actions/charts-data.md#editthetascale) | `id` (optional), `target` (optional) | H2 · user-facing |
-| [`editRScale`](../reference/actions/charts-data.md#editrscale) | `id` (optional), `target` (optional) | H2 · user-facing |
-| [`editColorScale`](../reference/actions/charts-data.md#editcolorscale) | `id` (optional), `target` (optional) | H2 · user-facing |
-| [`editStrokeScale`](../reference/actions/charts-data.md#editstrokescale) | `target` (required) | H2 · user-facing |
-| [`editSizeScale`](../reference/actions/charts-data.md#editsizescale) | `id` (optional), `target` (optional) | H2 · user-facing |
-| [`editOpacityScale`](../reference/actions/charts-data.md#editopacityscale) | `id` (optional), `target` (optional) | H2 · user-facing |
-| [`editShapeScale`](../reference/actions/charts-data.md#editshapescale) | `id` (optional), `target` (optional) | H2 · user-facing |
-| [`editStrokeWidthScale`](../reference/actions/charts-data.md#editstrokewidthscale) | `id` (optional), `target` (optional) | H2 · user-facing |
-| [`editStrokeDashScale`](../reference/actions/charts-data.md#editstrokedashscale) | `id` (optional), `target` (optional) | H2 · user-facing |
+| [`editXScale`](../reference/actions/charts-data.md#editxscale) | `id` (optional), `target` (optional) | H3 · user-facing |
+| [`editYScale`](../reference/actions/charts-data.md#edityscale) | `id` (optional), `target` (optional) | H3 · user-facing |
+| [`editXOffsetScale`](../reference/actions/charts-data.md#editxoffsetscale) | `target` (required) | H3 · user-facing |
+| [`editYOffsetScale`](../reference/actions/charts-data.md#edityoffsetscale) | `target` (required) | H3 · user-facing |
+| [`editParallelScale`](../reference/actions/charts-data.md#editparallelscale) | `target` (required), `dimension` (required) | H3 · user-facing |
+| [`editThetaScale`](../reference/actions/charts-data.md#editthetascale) | `id` (optional), `target` (optional) | H3 · user-facing |
+| [`editRScale`](../reference/actions/charts-data.md#editrscale) | `id` (optional), `target` (optional) | H3 · user-facing |
+| [`editColorScale`](../reference/actions/charts-data.md#editcolorscale) | `id` (optional), `target` (optional) | H3 · user-facing |
+| [`editStrokeScale`](../reference/actions/charts-data.md#editstrokescale) | `target` (required) | H3 · user-facing |
+| [`editSizeScale`](../reference/actions/charts-data.md#editsizescale) | `id` (optional), `target` (optional) | H3 · user-facing |
+| [`editOpacityScale`](../reference/actions/charts-data.md#editopacityscale) | `id` (optional), `target` (optional) | H3 · user-facing |
+| [`editShapeScale`](../reference/actions/charts-data.md#editshapescale) | `id` (optional), `target` (optional) | H3 · user-facing |
+| [`editStrokeWidthScale`](../reference/actions/charts-data.md#editstrokewidthscale) | `id` (optional), `target` (optional) | H3 · user-facing |
+| [`editStrokeDashScale`](../reference/actions/charts-data.md#editstrokedashscale) | `id` (optional), `target` (optional) | H3 · user-facing |
 
 <!-- focused-scale-editors:end -->
 

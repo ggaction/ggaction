@@ -12,7 +12,7 @@
 > **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 ```javascript
-program.encodeX({
+const updated = program.encodeX({
   field: "Year",
   fieldType: "temporal",
   scale: { nice: true }
@@ -55,7 +55,7 @@ seconds inference are excluded. Other unit names, null and false fail.
 > **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 ```javascript
-program.encodeX({
+const updated = program.encodeX({
   field: "time", fieldType: "temporal", temporalUnit: "timestamp",
   scale: { nice: false }
 });
@@ -68,14 +68,14 @@ Primary and secondary endpoints can specify different input units on one scale.
 Domains and tick values are already timestamps and are never parsed again.
 Channel selectors read normalized values; raw-field selectors read original rows.
 
-See the runnable [three-variant example](https://github.com/ggaction/ggaction/tree/78e9861aa146498869af2b4aa8c13bba54d404a5/examples/temporal-input).
+See the runnable [three-variant example](https://github.com/ggaction/ggaction/tree/main/examples/temporal-input).
 
 ## Aggregate line `encodeY(options)`
 
 > **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 ```javascript
-program.encodeY({
+const updated = program.encodeY({
   field: "Acceleration",
   aggregate: "mean",
   scale: { nice: true, zero: false }
@@ -128,12 +128,12 @@ row selection:
 > **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 ```javascript
-program.encodeY({
+const upperQuartile = program.encodeY({
   field: "Acceleration",
   aggregate: { op: "quantile", probability: 0.75 }
 });
 
-program.encodeY({
+const firstByHorsepower = program.encodeY({
   field: "Acceleration",
   aggregate: { op: "first", orderBy: "Horsepower" }
 });

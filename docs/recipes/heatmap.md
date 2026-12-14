@@ -92,7 +92,7 @@ owned by the required color encoding. The following continuation applies only to
 
 <!-- snippet-context:start -->
 
-> **Fragment.** Not a complete program: it continues the setup described in this section.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 <!-- snippet-context:end -->
 

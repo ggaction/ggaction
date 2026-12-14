@@ -18,17 +18,11 @@
     "editSource": "docs/editing-charts.md",
     "description": "A chart is a ChartProgram value and every action returns a new one. To change a chart, append one call to the program you already have."
   },
-  "/mcp/": {
-    "title": "Local MCP for LLM Chart Authoring",
-    "source": "docs/mcp.md",
-    "editSource": "docs/mcp.md",
-    "description": "The ggaction package includes a local, read only MCP server that helps a language model choose current actions and syntax valid call templates without preloading the complete…"
-  },
-  "/llm-authoring/": {
-    "title": "LLM Chart Authoring Contract",
-    "source": "docs/llm-authoring.md",
-    "editSource": "docs/llm-authoring.md",
-    "description": "\"A bounded public contract for writing and revising ggaction programs: exact Canvas and data bootstrap, append-only editing and recovery, common histogram and regression tasks, renderers, canonical limitation IDs, and open decisions.\""
+  "/revise-by-appending/": {
+    "title": "Revise a Chart by Appending Calls",
+    "source": "docs/revise-by-appending.md",
+    "editSource": "docs/revise-by-appending.md",
+    "description": "Start from a bar chart and sort, recolor, change the statistic, redraw, facet, and unfacet it, one appended call per request."
   },
   "/tutorials/": {
     "title": "Tutorials",
@@ -37,10 +31,17 @@
     "description": "Tutorials build complete, runnable charts and explain what each action adds. Choose the visual relationship that matches the question you want to answer."
   },
   "/tutorials/scatterplot/": {
-    "title": "Scatterplot Tutorial",
+    "title": "Cars Scatterplot Tutorial",
     "source": "docs/tutorials/scatterplot.md",
     "editSource": "docs/tutorials/scatterplot.md",
     "description": "This tutorial uses the public npm package. The repository also contains a runnable browser example and its canonical program."
+  },
+  "/tutorials/grouped-bar/": {
+    "title": "Bar Chart Tutorial",
+    "source": "docs/tutorials/grouped-bar.md",
+    "editSource": "docs/tutorials/grouped-bar.md",
+    "description": "This tutorial uses a grouped bar chart as one concrete bar chart layout. It aggregates job percentages by year and places the mean for men and women side by side.",
+    "image": "/assets/images/cars-mpg-bars.png"
   },
   "/tutorials/interactive-chart/": {
     "title": "Make a Chart Interactive",
@@ -50,14 +51,14 @@
     "image": "/assets/images/gapminder-bubbles.png"
   },
   "/tutorials/polar-points/": {
-    "title": "Polar Point Tutorial",
+    "title": "Polar Point Chart Tutorial",
     "source": "docs/tutorials/polar-points.md",
     "editSource": "docs/tutorials/polar-points.md",
     "description": "Polar charts in three steps: points and guides · lines and radar charts · pie, donut, rose, and radial bar charts.",
     "image": "/assets/images/cars-polar-scatterplot.png"
   },
   "/tutorials/polar-lines/": {
-    "title": "Polar Line and Radar Tutorial",
+    "title": "Polar Lines and Radar Tutorial",
     "source": "docs/tutorials/polar-lines.md",
     "editSource": "docs/tutorials/polar-lines.md",
     "description": "Polar charts in three steps: points and guides · lines and radar charts · pie, donut, rose, and radial bar charts.",
@@ -71,23 +72,16 @@
     "image": "/assets/images/pie-plot.png"
   },
   "/tutorials/line-chart/": {
-    "title": "Line Chart Tutorial",
+    "title": "Cars Line Chart Tutorial",
     "source": "docs/tutorials/line-chart.md",
     "editSource": "docs/tutorials/line-chart.md",
     "description": "This chart shows mean acceleration over time for each origin. The complete module below uses the public npm package."
   },
   "/tutorials/histogram/": {
-    "title": "Histogram Tutorial",
+    "title": "Cars Histogram Tutorial",
     "source": "docs/tutorials/histogram.md",
     "editSource": "docs/tutorials/histogram.md",
     "description": "This chart bins car displacement, counts the rows in each bin, and stacks those counts by origin. The complete module uses the public npm package."
-  },
-  "/tutorials/grouped-bar/": {
-    "title": "Bar Chart Tutorial",
-    "source": "docs/tutorials/grouped-bar.md",
-    "editSource": "docs/tutorials/grouped-bar.md",
-    "description": "This tutorial uses a grouped bar chart as one concrete bar chart layout. It aggregates job percentages by year and places the mean for men and women side by side.",
-    "image": "/assets/images/cars-mpg-bars.png"
   },
   "/tutorials/regression-scatterplot/": {
     "title": "Regression Scatterplot Tutorial",
@@ -103,7 +97,7 @@
     "image": "/assets/images/area-layout.png"
   },
   "/tutorials/density-area/": {
-    "title": "Density Area Tutorial",
+    "title": "Density Area Chart Tutorial",
     "source": "docs/tutorials/density-area.md",
     "editSource": "docs/tutorials/density-area.md",
     "description": "Use createDensityPlot to complete a density chart in one action:",
@@ -117,19 +111,19 @@
     "image": "/assets/images/horizon-plot.png"
   },
   "/tutorials/error-bar/": {
-    "title": "Error Bar Tutorial",
+    "title": "Error Bar Chart Tutorial",
     "source": "docs/tutorials/error-bar.md",
     "editSource": "docs/tutorials/error-bar.md",
     "description": "This chart keeps individual car observations visible while summarizing acceleration by Origin."
   },
   "/tutorials/error-band/": {
-    "title": "Error Band Tutorial",
+    "title": "Error Band Chart Tutorial",
     "source": "docs/tutorials/error-band.md",
     "editSource": "docs/tutorials/error-band.md",
     "description": "This chart summarizes life expectancy over time for each Gapminder cluster."
   },
   "/tutorials/mark-selection/": {
-    "title": "Mark Selection Tutorial",
+    "title": "Mark Selection and Highlighting Tutorial",
     "source": "docs/tutorials/mark-selection.md",
     "editSource": "examples/mark-selection/program.js",
     "description": "Select final visual items by data field, semantic channel, or concrete graphic property, then filter, reuse, or highlight that selection."
@@ -320,6 +314,18 @@
     "editSource": "docs/gallery.md",
     "description": "Browse complete ggaction charts by Cartesian, statistical, Polar, composition, and static selection task."
   },
+  "/mcp/": {
+    "title": "Local MCP for LLM Chart Authoring",
+    "source": "docs/mcp.md",
+    "editSource": "docs/mcp.md",
+    "description": "The ggaction package includes a local, read only MCP server that helps a language model choose current actions and syntax valid call templates without preloading the complete…"
+  },
+  "/llm-authoring/": {
+    "title": "LLM Chart Authoring Contract",
+    "source": "docs/llm-authoring.md",
+    "editSource": "docs/llm-authoring.md",
+    "description": "\"A bounded public contract for writing and revising ggaction programs: exact Canvas and data bootstrap, append-only editing and recovery, common histogram and regression tasks, renderers, canonical limitation IDs, and open decisions.\""
+  },
   "/gallery/all/": {
     "title": "All Chart Examples",
     "source": "docs/gallery/all.md",
@@ -369,7 +375,7 @@
     "image": "/assets/images/cars-scatterplot.png"
   },
   "/api/data/filtering/": {
-    "title": "Data Filtering",
+    "title": "Data and Mark Filtering",
     "source": "docs/api/data/filtering.md",
     "editSource": "docs/api/data/filtering.md",
     "description": "Create a named derived dataset without replacing or mutating its source.",
@@ -453,7 +459,7 @@
     "title": "Encodings",
     "source": "docs/api/encodings.md",
     "editSource": "docs/api/encodings.md",
-    "description": "Encoding actions connect data fields or constants to chart channels. Ordinary authors choose the relationship; ggaction infers a unique target, coordinate, scale ID, and field…",
+    "description": "An encoding connects a data field, or a constant, to a visual channel such as x, y, color, or size.",
     "image": "/assets/images/cars-regression-scatterplot.png"
   },
   "/api/regression/": {
@@ -540,14 +546,14 @@
     "image": "/assets/images/gapminder-bubbles.png"
   },
   "/api/interaction/": {
-    "title": "Interaction Sessions",
+    "title": "Interaction sessions",
     "source": "docs/api/interaction.md",
     "editSource": "docs/api/interaction.md",
     "description": "Inspect and edit charts through pointer, keyboard and headless commands while preserving an immutable chart program.",
     "image": "/assets/images/inspect-chart.png"
   },
   "/recipes/inspect-chart/": {
-    "title": "Inspect Overlapping Chart Items",
+    "title": "Inspect overlapping chart items",
     "source": "docs/recipes/inspect-chart.md",
     "editSource": "examples/inspect-chart/program.js",
     "description": "Create a chart with two observations at the same location, then inspect both through Canvas or SVG. Open the live example to compare the two surfaces.",
@@ -571,7 +577,7 @@
     "title": "Quantitative Positions",
     "source": "docs/api/position/quantitative.md",
     "editSource": "docs/api/position/quantitative.md",
-    "description": "Fragment. Not a complete program: it continues the setup described in this section.",
+    "description": "Fragment. Not a complete program: it continues the setup described in this section. It uses program from that setup.",
     "image": "/assets/images/cars-scatterplot.png"
   },
   "/api/position/temporal/": {
@@ -582,7 +588,7 @@
     "image": "/assets/images/cars-line-chart.png"
   },
   "/api/position/ordinal-bars/": {
-    "title": "Ordinal Bar Positions",
+    "title": "Bar Positions",
     "source": "docs/api/position/ordinal-bars.md",
     "editSource": "docs/api/position/ordinal-bars.md",
     "description": "Fragment. Not a complete program: it continues the setup described in this section. It uses program from that setup.",
@@ -673,7 +679,7 @@
     "image": "/assets/images/cars-scatterplot.png"
   },
   "/api/scales/ordinal-and-dash/": {
-    "title": "Ordinal and Dash Scales",
+    "title": "Ordinal and Stroke Dash Scales",
     "source": "docs/api/scales/ordinal-and-dash.md",
     "editSource": "docs/api/scales/ordinal-and-dash.md",
     "description": "Band/point position, color, and stroke dash encodings use ordered discrete domains. Automatic domains preserve first appearance order.",
@@ -694,7 +700,7 @@
     "image": "/assets/images/cars-scatterplot.png"
   },
   "/api/scales/missing-values/": {
-    "title": "Missing Scale Values",
+    "title": "Scale Missing Values",
     "source": "docs/api/scales/missing-values.md",
     "editSource": "docs/api/scales/missing-values.md",
     "description": "Point encodings can provide an unknown fallback inside their scale options:",
@@ -808,7 +814,7 @@
     "title": "Program Inspection",
     "source": "docs/inspection.md",
     "editSource": "docs/inspection.md",
-    "description": "Repeated comparisons reuse unchanged immutable resources while preserving exact value comparisons and change reports."
+    "description": "Inspection answers \"what does this chart contain?\" without changing it: which datasets, marks, scales, and guides it has, how many items each mark draws, and what a call would do…"
   },
   "/errors-and-recovery/": {
     "title": "Errors and Recovery",
@@ -848,7 +854,7 @@
     "description": "This page describes implemented behavior only. A dash means that the current chart authoring API does not support that combination."
   },
   "/reference/actions/": {
-    "title": "Complete Action Reference",
+    "title": "Action Reference",
     "source": "docs/reference/actions.md",
     "editSource": "scripts/action-card-source.js",
     "description": "Find every public ggaction action by task, API layer, or exact action name."
@@ -914,7 +920,7 @@
     "description": "The extension entry point is for developers adding traceable domain actions and installing them on the complete chart() program."
   },
   "/extension/primitives/": {
-    "title": "Primitive API",
+    "title": "Primitive Extension API",
     "source": "docs/extension/primitives.md",
     "editSource": "docs/extension/primitives.md",
     "description": "A named Canvas or collection can reorder its existing direct children with editGraphics({ target, property: \"children\", value: orderedIds }).",
@@ -945,7 +951,7 @@
     "title": "Data Revisions and Removal",
     "source": "docs/api/data/revisions-and-removal.md",
     "editSource": "docs/api/data/revisions-and-removal.md",
-    "description": "Aligned array datasets use editFlattenData({target?, fields?, as?, dependents?}) in the Full entry point. Basic supports creation without expanding its public editing surface.",
+    "description": "To change the rows of a chart you already have, append reviseData({ values }): every mark, scale, and guide that reads the dataset follows the new rows, and the decisions you made…",
     "image": "/assets/images/cars-scatterplot.png"
   },
   "/api/composition/facets/": {
@@ -1122,7 +1128,7 @@
     "image": "/assets/images/edge-routes.png"
   },
   "/tutorials/edge-routes/": {
-    "title": "Edge Route Tutorial",
+    "title": "Bundle Existing Graph Edges",
     "source": "docs/tutorials/edge-routes.md",
     "editSource": "examples/edge-routes/program.js",
     "description": "Route A–C along existing A–B–C connections without adding a junction or changing graph identity.",
@@ -1248,7 +1254,7 @@
     "image": "/assets/images/waterfall.png"
   },
   "/tutorials/waterfall/": {
-    "title": "Show Contributions and Totals",
+    "title": "Show contributions and totals",
     "source": "docs/tutorials/waterfall.md",
     "editSource": "examples/waterfall/program.js",
     "description": "Declare each row's role so its effect on the running balance is explicit.",

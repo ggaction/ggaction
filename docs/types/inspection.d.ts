@@ -1,5 +1,5 @@
 import type { BasicChartProgram } from "./basic.js";
-import type { ChartProgram, DatasetSchema, InputRowRef, StoredResourceKind, PartitionViewState, ProjectionParameters, ProjectionViewport } from "./program.js";
+import type { ChartProgram, DatasetSchema, PlotRecord, InputRowRef, StoredResourceKind, PartitionViewState, ProjectionParameters, ProjectionViewport } from "./program.js";
 export type ProgramInput = ChartProgram | BasicChartProgram;
 export interface ResourceRef { readonly kind: "data" | "mark" | "scale" | "coordinate" | "guide" | "canvas" | "composition" | StoredResourceKind; readonly id: string; readonly childPath?: readonly string[]; }
 export interface InspectionTarget { readonly kind: "data" | "mark" | "scale" | "coordinate" | "guide" | StoredResourceKind; readonly id: string; readonly childPath?: readonly string[]; }
@@ -68,12 +68,62 @@ export interface PlotCompositionChannel {
   readonly measurement: Readonly<{ unit: string; operations: readonly string[]; parameters?: Readonly<Record<string, unknown>> }>;
   readonly bin?: Readonly<Record<string, unknown>>;
   readonly temporalUnit?: string;
+  /**
+   * Where the channel's statistic is computed: in a dataset the chart made for
+   * the plot (`owner: "chart"`, revised with `editPlot`) or in one the author
+   * made (`owner: "user"`, revised with `editSummaryData({ target: data })`).
+   */
+  readonly summary?: Readonly<{ data: string; owner: "chart" | "user"; use: "editPlot" | "editSummaryData" }>;
+}
+/** The role words every plot answers to, each naming the field (or setting) that plays it. */
+export interface PlotRoleFields {
+  /** The discrete field the marks stand on. */
+  readonly category?: string;
+  /** The continuous field the marks run along, on the axis it runs along. */
+  readonly x?: string;
+  readonly y?: string;
+  readonly value?: string;
+  readonly aggregate?: unknown;
+  /** The field that separates the marks into series. */
+  readonly color?: string;
+  readonly orientation?: "vertical" | "horizontal";
+}
+/** One plot as the program records it, with the calls that revise it. */
+export interface PlotView {
+  readonly id: string;
+  /** The plot kind (`switchMark` `to` word) when the plot reads as one. */
+  readonly kind?: string;
+  readonly mark: string;
+  /** Whether a complete-plot action recorded its request (`false` for a mark built with encoders). */
+  readonly recorded: boolean;
+  /** The create action the plot is built with now. */
+  readonly action?: string;
+  /** The request it was created with, every revision merged in: what the author decided. */
+  readonly request?: PlotRecord["options"];
+  readonly reencoded?: true;
+  readonly roles: PlotRoleFields;
+  /** Every mark the plot owns, by the role it plays; `of` names the part a part belongs to. */
+  readonly parts: readonly Readonly<{ role: string; id: string; of?: string }>[];
+  /** The dataset the author gave the plot. */
+  readonly data: string;
+  /** Datasets the chart derived for the plot (its own summary, fit, filter). */
+  readonly ownedData: readonly string[];
+  readonly scales: readonly string[];
+  /** Legend kinds that describe the plot's marks. */
+  readonly legends?: readonly string[];
+  readonly graphics?: readonly string[];
+  /** The calls that revise (`plot`), redraw as another kind (`switch`) and remove (`remove`) it, with `target: id`. */
+  readonly edit: Readonly<{ plot?: string; switch?: "switchMark"; remove?: "removeMark" }>;
 }
 export interface PlotComposition {
   readonly version: 1;
   readonly owner: string;
   readonly ownedMarks: readonly string[];
   readonly data: string;
+  /** Datasets the chart derived for this plot. */
+  readonly ownedData?: readonly string[];
+  /** The plot as the program records it. */
+  readonly plot?: PlotView;
   readonly coordinate?: Readonly<{ id: string; type: string }>;
   readonly mark: string;
   readonly channels: Readonly<Record<string, PlotCompositionChannel>>;
@@ -81,6 +131,8 @@ export interface PlotComposition {
   readonly role?: string;
   readonly groupBy?: string | readonly string[];
 }
+/** The plots of a program (or of the view at `childPath`), in layer order. */
+export function listPlots(program: ProgramInput, options?: { readonly childPath?: readonly string[] }): readonly PlotView[];
 export function getPlotComposition(program: ProgramInput, options?: { readonly target?: string | { readonly childPath: readonly string[]; readonly id: string }; readonly childPath?: readonly string[] }): PlotComposition;
 
 export interface MarkItemInspection {

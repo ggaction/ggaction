@@ -1,4 +1,4 @@
-# Arrange nested panels with shared guides
+# Arrange Nested Panels with Shared Guides
 
 Compare five regional panels with an overview. Each child keeps a fixed Canvas;
 content spacing accounts for rotated headers, long labels, strokes and shared
@@ -67,3 +67,5 @@ requires another preparation before it can be authored.
 See [composition](../../../api/composition/) for scoped editing and guide policies,
 and [font assets](../../../tutorials/font-assets/) for explicit host preparation. Renderers consume
 the same resolved output; they do not measure or relayout the panels.
+
+**Change this chart:** append one call per request. [Editing a Chart](../../../editing-charts/) lists the call for each change.

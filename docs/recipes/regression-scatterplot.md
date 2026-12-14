@@ -73,6 +73,12 @@ one call. Later requests are appended calls: `editPlot` changes the method or
 adds a series, and `removeRegression` takes the fit away and keeps the points.
 See [Editing a Chart](../editing-charts.md) for the other requests. This module runs in Node.js or a browser and includes its rows.
 
+<!-- snippet-context:start -->
+
+> **Runnable complete example.** Run this standalone ES module; all data and imports are included.
+
+<!-- snippet-context:end -->
+
 ```javascript
 import { chart } from "ggaction";
 

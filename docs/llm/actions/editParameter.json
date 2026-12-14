@@ -32,7 +32,8 @@
     "createDerivedData"
   ],
   "editableVia": [
-    "editParameter"
+    "editParameter",
+    "removeParameter"
   ],
   "supports": {
     "entryPoints": [

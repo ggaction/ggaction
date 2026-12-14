@@ -249,7 +249,7 @@ omitting `aggregate` inherits that measure aggregate:
 
 <!-- snippet-context:start -->
 
-> **Fragment.** Not a complete program: it continues the setup described in this section.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `bars` from that setup.
 
 <!-- snippet-context:end -->
 

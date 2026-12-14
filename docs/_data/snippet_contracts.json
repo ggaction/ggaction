@@ -187,10 +187,12 @@
     "heading": "Stroke color and Line/Rule appearance",
     "mode": "fragment",
     "environment": "esm-context",
-    "receivers": [],
+    "receivers": [
+      "program"
+    ],
     "resources": [],
-    "prerequisites": "Not a complete program: it continues the setup described in this section.",
-    "sha256": "a96c87b917d257f8986475d46cbea5f10f8c17495e811d096f79ab1b6658a027",
+    "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
+    "sha256": "6a25a8f533a3b2a748ed571e5eda595458b2419443d85244d736feda3c432615",
     "executable": false
   },
   {
@@ -199,10 +201,12 @@
     "heading": "Stroke color and Line/Rule appearance",
     "mode": "fragment",
     "environment": "esm-context",
-    "receivers": [],
+    "receivers": [
+      "program"
+    ],
     "resources": [],
-    "prerequisites": "Not a complete program: it continues the setup described in this section.",
-    "sha256": "7e93f47330fe44fad92d30e53e30798740d3fd7b27e852cddeee2d1ba878e6b5",
+    "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
+    "sha256": "9f0448550348e901f4d4dd0050905f629403ec1d3e25a89b5f75811defd22dc0",
     "executable": false
   },
   {
@@ -216,7 +220,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
-    "sha256": "c4e22dfa2859f3c91d399c75cb26b06924f98a9cb9bf899d9efea1bbe7f7526f",
+    "sha256": "82f5601da11a46e2c0cd0ae2fd6f2b7503329369f3170f6803e2f98c8d9125cc",
     "executable": false
   },
   {
@@ -242,7 +246,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
-    "sha256": "dd92dd204d0c733c0d2583bcad515035b1852cc02181062e16185c0c0af86cf8",
+    "sha256": "b21392f9c7f111773c026e90f563b185b8e7a364f16ad9b8759992e7b9150df9",
     "executable": false
   },
   {
@@ -265,10 +269,12 @@
     "heading": "Point field encodings",
     "mode": "fragment",
     "environment": "esm-context",
-    "receivers": [],
+    "receivers": [
+      "program"
+    ],
     "resources": [],
-    "prerequisites": "Not a complete program: it continues the setup described in this section.",
-    "sha256": "87d38a65e5bcb3367c862f5df16ee064dd8c295be7445383218c84bdc7275338",
+    "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
+    "sha256": "1e4e928fe0ae6d690505f0405337012dc9aff638087b646ffb23e458354faede",
     "executable": false
   },
   {
@@ -300,7 +306,7 @@
       "target: \"bars\""
     ],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup. It refers to `target: \"bars\"`.",
-    "sha256": "e7f9e29423ba29725ad10f14f0ff010b5138582f8a41050df90ea4bc1b4aac9a",
+    "sha256": "c6aeca4fab5649f846ac1c1a79f2315ec4e8ae82ecab78565ade23fa0c8a2808",
     "executable": false
   },
   {
@@ -333,7 +339,7 @@
       "target: \"trends\""
     ],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup. It refers to `target: \"trends\"`.",
-    "sha256": "90abe71281643ea76bb3cde0a84cc95bc5e9d7e54867ba9c07d974d1c87c1fbc",
+    "sha256": "12eea2c3c6767b59677c09444b20d3e0682a7c8babee243b7f53de45be0edb00",
     "executable": false
   },
   {
@@ -467,10 +473,12 @@
     "heading": "Editing a complete axis",
     "mode": "fragment",
     "environment": "esm-context",
-    "receivers": [],
+    "receivers": [
+      "program"
+    ],
     "resources": [],
-    "prerequisites": "Not a complete program: it continues the setup described in this section.",
-    "sha256": "4446b38bdbf8d3f4394b5362aca61d43174d76d1e24fd64bd01cee74620eb3c4",
+    "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
+    "sha256": "b7ea8e60ac64b5e0a23b3fea871f5a4c863df00c60bb39b976bc31210c97c83d",
     "executable": false
   },
   {
@@ -498,7 +506,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
-    "sha256": "87632174e3f458d85c132caea7bcbb51c66492e6f4e03b57791bdbf7dbc803ed",
+    "sha256": "77e122ab6ab4ead5bf74eee080fc9e7ccfa40b55b50c4b482128727a42bde39d",
     "executable": false
   },
   {
@@ -533,10 +541,12 @@
     "heading": "Moving a complete axis and refining its text",
     "mode": "fragment",
     "environment": "esm-context",
-    "receivers": [],
+    "receivers": [
+      "program"
+    ],
     "resources": [],
-    "prerequisites": "Not a complete program: it continues the setup described in this section.",
-    "sha256": "0abdb598ef23e7d49526132441319e723cdcab744b371c7627e26dee37cd242c",
+    "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
+    "sha256": "6687e0c0c97a6583206ae461bc334123df36557e06191658cd30af28ad67ef27",
     "executable": false
   },
   {
@@ -545,10 +555,12 @@
     "heading": "Styling native tick dashes",
     "mode": "fragment",
     "environment": "esm-context",
-    "receivers": [],
+    "receivers": [
+      "program"
+    ],
     "resources": [],
-    "prerequisites": "Not a complete program: it continues the setup described in this section.",
-    "sha256": "cf1f11d653404c55e48dca7db30604813c72d379fa6f18facb9ba4c05e57114e",
+    "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
+    "sha256": "d1075e5bf6b5a166b4dbd580c316a2d26c1d050d1161a9bad57188ce81d1dd6e",
     "executable": false
   },
   {
@@ -562,7 +574,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
-    "sha256": "d5dcaf02169388ab3fb2f3ca12c0f46a200005e277b234305cb1e3a8942f734b",
+    "sha256": "7daa71de6dbbdd9f4afcfa503040ca5827cdd205b47f97971a655e6335324d19",
     "executable": false
   },
   {
@@ -590,7 +602,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
-    "sha256": "e617151251ffbc6048bd2e7e1fd8f2d31a02347143f6c7d7957cdba6f2c3cb6e",
+    "sha256": "be16ef684ab436c70d5e7090904f3846075bbe261dfef57bd2c8e0ee299b47de",
     "executable": false
   },
   {
@@ -604,7 +616,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
-    "sha256": "9e744feb00c85430d869bc1e92a91d99050760e66c33d22e125cab1ba65345e8",
+    "sha256": "6e559eab44382f2c9975fcdc7d2bbab6c5fa837afc6b2a400411c7f1d18d4159",
     "executable": false
   },
   {
@@ -630,7 +642,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
-    "sha256": "b0b86d257872a189422b110828fa12597b17291c9452034e39a1f08e2fd8a95a",
+    "sha256": "bf6ccacb88b349ce09971043ab703e23204179aee6e01b4b498fcf4bf246733a",
     "executable": false
   },
   {
@@ -830,7 +842,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
-    "sha256": "2d52f0d0cf6c7daa1ab57ff8141bab88ac79bc6fb6d7df7d0a7d4e2a5727c46d",
+    "sha256": "4942d8da012c3c9a2324ed986ff124792b94c40ea011e4cedacb1d78b97b86d4",
     "executable": false
   },
   {
@@ -844,7 +856,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
-    "sha256": "50f30f95c76b123ace34cead31a3f5fca8dab987ad17b5160a46a8f1a88dc0c5",
+    "sha256": "af683b18d10e0cba3d490c6bf69f2cccb2510fa5df283e3d8c751bed20ba8cb8",
     "executable": false
   },
   {
@@ -858,7 +870,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
-    "sha256": "ad102548ee35aa1b7279e6b10d2f9f4f9256b25580402a4355b0137f17d17e5b",
+    "sha256": "bd2a94a83670deabdda865c3870831dd4e59029611e16a8ddf04d9f2ac6a27d6",
     "executable": false
   },
   {
@@ -921,6 +933,18 @@
     "file": "api/canvas.md",
     "block": 2,
     "heading": "When the Canvas grows",
+    "mode": "complete",
+    "environment": "node-esm",
+    "receivers": [],
+    "resources": [],
+    "prerequisites": "Run this standalone ES module; all data and imports are included.",
+    "sha256": "f9460357a8603d620ca8b45a470e7448cdefb67e4dbe6a4fb2429b97fd023d8c",
+    "executable": true
+  },
+  {
+    "file": "api/canvas.md",
+    "block": 3,
+    "heading": "When the Canvas grows",
     "mode": "fragment",
     "environment": "esm-context",
     "receivers": [],
@@ -931,7 +955,7 @@
   },
   {
     "file": "api/canvas.md",
-    "block": 3,
+    "block": 4,
     "heading": "Exact inner dimensions",
     "mode": "fragment",
     "environment": "esm-context",
@@ -943,7 +967,7 @@
   },
   {
     "file": "api/canvas.md",
-    "block": 4,
+    "block": 5,
     "heading": "`editCanvas(options)`",
     "mode": "fragment",
     "environment": "esm-context",
@@ -957,7 +981,7 @@
   },
   {
     "file": "api/canvas.md",
-    "block": 5,
+    "block": 6,
     "heading": "`fitCanvas(options?)`",
     "mode": "fragment",
     "environment": "esm-context",
@@ -1181,7 +1205,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
-    "sha256": "4a712ff09a24fef648d3fd62a806a7c674843db8adbf3c23a9e05df49e8220c0",
+    "sha256": "65a9067dc8734e18af045d1824a39f24e39e9b77b1fb48800738029444f49836",
     "executable": false
   },
   {
@@ -1243,9 +1267,11 @@
     "heading": "Repeat the current chart by a field",
     "mode": "fragment",
     "environment": "esm-context",
-    "receivers": [],
+    "receivers": [
+      "matrix"
+    ],
     "resources": [],
-    "prerequisites": "Not a complete program: it continues the setup described in this section.",
+    "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `matrix` from that setup.",
     "sha256": "cbea8f3a05b171a4ad188fac1871d1a1b0a012101bc5966ad8e64b4668732ee8",
     "executable": false
   },
@@ -1328,7 +1354,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
-    "sha256": "c56595dcf03d00e9056d75787582b93c207fca46e6aa4243d02e2d86022381c3",
+    "sha256": "f4278845bb9d54e2e1a8f2fb5f86d0a6fb577a59629d44eccdfafc6a2673f650",
     "executable": false
   },
   {
@@ -1521,7 +1547,7 @@
       "source: \"cars\""
     ],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup. It refers to `source: \"cars\"`.",
-    "sha256": "f18a676e7b5c5e52d6e1df9af5e2c62d4267a3bb05529ae04ad474bdac4f39a9",
+    "sha256": "757a67862e09c7cd5f49b20c27370f8b88985968612ea4470149b8e639430d5e",
     "executable": false
   },
   {
@@ -1565,7 +1591,7 @@
       "target: \"bars\""
     ],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup. It refers to `target: \"bars\"`.",
-    "sha256": "e53dfbf266a10c9fc821441db564d8d9d7a3a81529c1c066e2afbc5a2c50874b",
+    "sha256": "24c476413aa37e776ce117dd8dfe694834c5dbf108d7d8f542dd423d6fa71e61",
     "executable": false
   },
   {
@@ -1663,6 +1689,20 @@
   {
     "file": "api/data/revisions-and-removal.md",
     "block": 1,
+    "heading": "Keeping rows identified across source revisions",
+    "mode": "complete",
+    "environment": "node-esm",
+    "receivers": [],
+    "resources": [
+      "source: \"sales\""
+    ],
+    "prerequisites": "Run this standalone ES module; all data and imports are included.",
+    "sha256": "0118e99579b9e9adfe22690472286e354bdf0650338db110920e31fac3cb73bb",
+    "executable": true
+  },
+  {
+    "file": "api/data/revisions-and-removal.md",
+    "block": 2,
     "heading": "Editing derived data {#editing-derived-data}",
     "mode": "fragment",
     "environment": "esm-context",
@@ -1678,7 +1718,7 @@
   },
   {
     "file": "api/data/revisions-and-removal.md",
-    "block": 2,
+    "block": 3,
     "heading": "`editSortedData({ target?, sortBy, dependents? })` {#edit-sorted-data}",
     "mode": "fragment",
     "environment": "esm-context",
@@ -1694,7 +1734,7 @@
   },
   {
     "file": "api/data/revisions-and-removal.md",
-    "block": 3,
+    "block": 4,
     "heading": "`editSortedData({ target?, sortBy, dependents? })` {#edit-sorted-data}",
     "mode": "expected-error",
     "environment": "esm-context",
@@ -1710,15 +1750,17 @@
   },
   {
     "file": "api/data/revisions-and-removal.md",
-    "block": 4,
+    "block": 5,
     "heading": "`removeData({ id })` {#removedata-id}",
     "mode": "fragment",
     "environment": "esm-context",
-    "receivers": [],
+    "receivers": [
+      "program"
+    ],
     "resources": [
       "target: \"temporaryPoints\""
     ],
-    "prerequisites": "Not a complete program: it continues the setup described in this section. It refers to `target: \"temporaryPoints\"`.",
+    "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup. It refers to `target: \"temporaryPoints\"`.",
     "sha256": "2224cca5476d26724664fa6b86114fb9eccfaa99771566db3d8bce9af79f9723",
     "executable": false
   },
@@ -1804,7 +1846,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
-    "sha256": "568911ae1b6fd0453cfc087c8cf81e0289a5670d65fbe508dd3d04af62cd8853",
+    "sha256": "fa2af7bf939de9babed53fb1590d9423ca7a3a1fbafc9872f72f5461f19d0876",
     "executable": false
   },
   {
@@ -1832,7 +1874,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
-    "sha256": "20d8b64a50c758198b251a6c1c0c245a66b7846685a84417f292be6bf603e133",
+    "sha256": "faba1eff178e26bcb3ca6f41b77d72c581ca0730c8c264193a18b29de709e071",
     "executable": false
   },
   {
@@ -1846,7 +1888,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
-    "sha256": "c8b8dc99689a0c42f5b37a18681575c00d5f32344dfdb799b4f207b56bf8122b",
+    "sha256": "5121e496f5dd599b61e52495ca717ad9c05525a79213f32762bd76341786a650",
     "executable": false
   },
   {
@@ -2052,6 +2094,18 @@
   {
     "file": "api/encodings.md",
     "block": 1,
+    "heading": "Reassign an existing encoding",
+    "mode": "complete",
+    "environment": "node-esm",
+    "receivers": [],
+    "resources": [],
+    "prerequisites": "Run this standalone ES module; all data and imports are included.",
+    "sha256": "80ee2f5bcd4066ee2a4b1210f712a02d638567c143ea12f126010e277fecf0f6",
+    "executable": true
+  },
+  {
+    "file": "api/encodings.md",
+    "block": 2,
     "heading": "Choose appearance with conditions",
     "mode": "complete",
     "environment": "node-esm",
@@ -2065,7 +2119,7 @@
   },
   {
     "file": "api/encodings.md",
-    "block": 2,
+    "block": 3,
     "heading": "Fixed or variable appearance",
     "mode": "fragment",
     "environment": "esm-context",
@@ -2077,7 +2131,7 @@
   },
   {
     "file": "api/encodings.md",
-    "block": 3,
+    "block": 4,
     "heading": "Direction",
     "mode": "fragment",
     "environment": "esm-context",
@@ -2091,13 +2145,15 @@
   },
   {
     "file": "api/encodings.md",
-    "block": 4,
+    "block": 5,
     "heading": "Removing an encoding",
     "mode": "fragment",
     "environment": "esm-context",
-    "receivers": [],
+    "receivers": [
+      "encodedPoints"
+    ],
     "resources": [],
-    "prerequisites": "Not a complete program: it continues the setup described in this section.",
+    "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `encodedPoints` from that setup.",
     "sha256": "8b931a2d6fa9a82c3ea9f2ac16715a20d94820ac39e80c45531c30a086596147",
     "executable": false
   },
@@ -2126,7 +2182,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `scatterplot` from that setup.",
-    "sha256": "4f68896737982901efc9132ebd48a3c9abf00768737955868804ddfb530046c9",
+    "sha256": "2caba54bb0046f72e1a1eb831ec6dbf06114701ad98f76e28d7f4bde661b31b9",
     "executable": false
   },
   {
@@ -2140,7 +2196,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
-    "sha256": "bda1bafdec479ef2b6c7d2ae06684cb8453c0edd0fee4b815ce46c2ebe5a6f2d",
+    "sha256": "a00bfea9d90ba1c0de7ba936abf353dc7bd37265d2281c7fcff012d6d0f16c86",
     "executable": false
   },
   {
@@ -2156,7 +2212,7 @@
       "target: \"errorBand\""
     ],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup. It refers to `target: \"errorBand\"`.",
-    "sha256": "a77216d748115682609163e927c76f13ad34c8f9b27a2d51abba3355a21a5a41",
+    "sha256": "c864920116a25f3950e99e02b17b4647b14c87c58c5ed9f677955c4537fdd739",
     "executable": false
   },
   {
@@ -2170,7 +2226,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
-    "sha256": "d131d29e34aaca52b8fae86f2a7e457c90c4c59f5f5e60ede40fc346d648fbaa",
+    "sha256": "a1924e33e4907c5a9270e2ee720ebd3513a419436107ce2137b4663075f6c8e5",
     "executable": false
   },
   {
@@ -2184,7 +2240,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
-    "sha256": "e502c68bcf98bbd0730fb8cf22d01fd919407cc569df1b15873dfd2924dfbe3f",
+    "sha256": "fbd3cb7577ffbf18ddb0e85d8697e8704456595ab305e3660d914baf242f0637",
     "executable": false
   },
   {
@@ -2224,7 +2280,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
-    "sha256": "2de31e30084e6405736681b7d2e60f54998da2af19ee35f3f4c2d2c7df833287",
+    "sha256": "cc7e0e646a5a8d4ab88cbb0cd671b3852b1360f1c44b2baf42181843377274e0",
     "executable": false
   },
   {
@@ -2573,7 +2629,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
-    "sha256": "c3fb1d0c1a4db11da83189337bcd0ca7f9f887732735377d33a393c6a77d5ae5",
+    "sha256": "2d1c8824390a6e4750fecab8de0dac6604f84242f8cfb39b21b17b9997d5c5f7",
     "executable": false
   },
   {
@@ -2587,7 +2643,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
-    "sha256": "97e9301ba06cdd7170c7287bcdd9c382e89f02013db688fd3c92eccd91877ec1",
+    "sha256": "23a8fa00e5fe2faf1d2285b337eae3f13685d994e36fdcdeb625a0da7346ed01",
     "executable": false
   },
   {
@@ -2596,10 +2652,12 @@
     "heading": "Editing grids",
     "mode": "fragment",
     "environment": "esm-context",
-    "receivers": [],
+    "receivers": [
+      "program"
+    ],
     "resources": [],
-    "prerequisites": "Not a complete program: it continues the setup described in this section.",
-    "sha256": "bb54168afaae265e906b14f8ccee9c0ac67b88bb2b7466beb54bc89d736e726e",
+    "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
+    "sha256": "cd49beebbe0e6d607e3d19a087b98caa6595eef0777f9041499afd49b6f96858",
     "executable": false
   },
   {
@@ -2613,7 +2671,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
-    "sha256": "fa335ac90039b5aa707f375e5c0084d44052d0a9685d72c2189907b11ed4cf66",
+    "sha256": "80232d2c59faf1ad510e7b7d56ea2130ad80fc35e0e355832b4deef94bc87a0f",
     "executable": false
   },
   {
@@ -2641,7 +2699,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
-    "sha256": "b64a6837137f55f9e7ddc90ab9ebadb1018b226dd9c56dc84098d6e12b5142c9",
+    "sha256": "fdb693a0f747c239c58f0ce827de9f5e644468e1ce8b993171608f9b7c65b67d",
     "executable": false
   },
   {
@@ -2655,7 +2713,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
-    "sha256": "4e5ef016239d97c77edef3ff57da7c134129ac2a39082f8b10313a3e3023d2d4",
+    "sha256": "a1e5f5fbc9709c09702eb601f7d806b552a581dc8bdca5cb9921c925168e1971",
     "executable": false
   },
   {
@@ -2669,7 +2727,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
-    "sha256": "c9aee8a1197c6e2863b5738197b6cc68bc5767868a7cb68e5c0e790d540ed2ab",
+    "sha256": "3c267dee1ca7195a3f84a78cf49eb9dee48d35ca9fb352f91b5791a4ee2d6956",
     "executable": false
   },
   {
@@ -2690,10 +2748,12 @@
     "heading": "Choose a concise authoring action",
     "mode": "fragment",
     "environment": "esm-context",
-    "receivers": [],
+    "receivers": [
+      "program"
+    ],
     "resources": [],
-    "prerequisites": "Not a complete program: it continues the setup described in this section.",
-    "sha256": "b88f1f248015d158893554b8c21d6ef1259acc903f74459666c7d472059bf39f",
+    "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
+    "sha256": "9b32bbd83c903470084e537e013b5c9446cb89f350912f4a4ff528c85ef3a13a",
     "executable": false
   },
   {
@@ -2707,7 +2767,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `densityArea` from that setup.",
-    "sha256": "57291a7cfd0af0f4e84f6ee37c108c0b4b354a663419a7760f612b27c85a5aec",
+    "sha256": "54465c498be06fe18977d2808b448caaee36d42f53209da1a1a3a9162768694c",
     "executable": false
   },
   {
@@ -2721,7 +2781,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `groupedBars` from that setup.",
-    "sha256": "e8f4c5c4b198c7b445f3b454d710f37b6b3a364ab1aa5e63fd7aae08b320a547",
+    "sha256": "6c3b6a4683333f475e0cfb9b2c0c17a4ab08fc0ebee2e04742e50f1066677188",
     "executable": false
   },
   {
@@ -2735,7 +2795,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `groupedBars` from that setup.",
-    "sha256": "79a4da85ac622163bf5c62b30ffaf808706d9df02791d1af4346a6e3b14118f2",
+    "sha256": "38460502e5bdd33c33f29f6ce897aa629d7037176bb48135453b2f5510eb7e28",
     "executable": false
   },
   {
@@ -3214,7 +3274,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
-    "sha256": "46e8bf94d158bd4a0cafc94af7fad3f69f82b3fd282c870806f76a83465724a1",
+    "sha256": "860f4924debe8efd6d467d65810324ebc39f2bfbabfa0148d00f59f6104d1410",
     "executable": false
   },
   {
@@ -3242,7 +3302,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
-    "sha256": "1e38f6ab48084bf36b9152f285cd3c25b92a7eab60f9941800f1c82d52ba7ed2",
+    "sha256": "dd270d76798f9c860aa4a955f74fd11b1ad391020323f78c49afd95fd23e0ae6",
     "executable": false
   },
   {
@@ -3268,7 +3328,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
-    "sha256": "023776ca3cefa77c367dcbc28b71d690b65502735f951f93b151b491fa062f77",
+    "sha256": "ce942035647b1f42c0cd066500074f5453dd989086206925fbe74f67925a010b",
     "executable": false
   },
   {
@@ -3282,7 +3342,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
-    "sha256": "7f389c916f353774774f404b285b746f6216e40a1a3287ff53ba3558c91befdf",
+    "sha256": "1663c867370dc1ed3153a9a71c9fbd9e3410e2e7d95b45cc5f233bb4c564ab3c",
     "executable": false
   },
   {
@@ -3308,7 +3368,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `densityArea` from that setup.",
-    "sha256": "7c4861d11d42c91902438d089a7aff3b62c1a44a3b18c2998fba895020eebd7d",
+    "sha256": "660e06b7ec6cc29ea63b6205d5e6a9dc83ff60d6a057ab2289e5cca1a2b41b40",
     "executable": false
   },
   {
@@ -3322,7 +3382,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
-    "sha256": "ef0745a01b356b2d484b5a7d0d4e55475d309ccf58e49958b057419d84d29d54",
+    "sha256": "e972cbbe4cae047a1a3b647d3fa8f7b345d8f0b2d95b4e0755f956a55f094ddf",
     "executable": false
   },
   {
@@ -3336,7 +3396,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
-    "sha256": "60628d1a86ca95954a28c9ae000b19d7a954dbc0798fffa38c6c1cd252bc85c8",
+    "sha256": "79e695cdf50cab4a18a212d1b9506df730637422c835396c4134ce1597183d1d",
     "executable": false
   },
   {
@@ -3352,7 +3412,7 @@
       "target: \"points\""
     ],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup. It refers to `target: \"points\"`.",
-    "sha256": "a196969cb3ce029f18a36fd2d22d772ad726c3afff56fbe43e8b9376103a4ef3",
+    "sha256": "eb06d913dc0af7ae62a25005c712fb03434329fa6e9212434f84738e73f53eec",
     "executable": false
   },
   {
@@ -3368,7 +3428,7 @@
       "target: \"points\""
     ],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup. It refers to `target: \"points\"`.",
-    "sha256": "4e4a75b1cff8721309e3691296638b8f4b8adcde2568e7d2d463bb6a1fd649d0",
+    "sha256": "d79933270b14010ccb69a504a207d600d60af26fdbc559dcc3d9289b52883c9f",
     "executable": false
   },
   {
@@ -3382,7 +3442,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `lineProgram` from that setup.",
-    "sha256": "13414f678f15a5e544d6811ea40dba2688197ed9b178b5c61ef59b5a71a1f2b3",
+    "sha256": "f9908c95c8e9d71edf386353b71cca5980181149ecc36cdad7217c8cb1a61ee8",
     "executable": false
   },
   {
@@ -3396,7 +3456,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `lineProgram` from that setup.",
-    "sha256": "8668dcd5050e854ec757d6e63bb98dc930a3d1a097debd26ceadf35fdedada88",
+    "sha256": "5fc437e27f6570a1f095515574bbadcfa6a33e9cf22e16631a3a19c236016bd8",
     "executable": false
   },
   {
@@ -3410,7 +3470,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `lineProgram` from that setup.",
-    "sha256": "7f7f947a8bccf5f4d371e01be55b2f337a9d764f4b6cdbb4ac568afebce1d6b6",
+    "sha256": "2ea4acd07301e4ccffebdaf466b6ca1b47a34709052cefeaccb5127567200fc8",
     "executable": false
   },
   {
@@ -3436,7 +3496,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
-    "sha256": "14c2e930ed92b80eca3a8796fd2288700445c3de5e2fe81794558bf3d398a026",
+    "sha256": "6758647c6d67835af0df4e6ac937be5ca1e8fc69cc2e1af65706b163a67a83b0",
     "executable": false
   },
   {
@@ -3450,7 +3510,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
-    "sha256": "dd80d75d53eee63f6db36bdcc49fdbe8fd112fce8264179b3476f70d5588d60e",
+    "sha256": "48872d8612b05b2e9370afd7e0a6b30c99dba4b1046da993a3245c51e0b05415",
     "executable": false
   },
   {
@@ -3464,7 +3524,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
-    "sha256": "afc18c6a331d21234f7006f546d26eecaa18d3f9aff533e192ccde7b81a90ab8",
+    "sha256": "edf6af57e53f71a1d700c5a2a5e25606a34edd020fb8399df89fbd450c370a71",
     "executable": false
   },
   {
@@ -3473,10 +3533,12 @@
     "heading": "Continuous color, stroke, and opacity",
     "mode": "fragment",
     "environment": "esm-context",
-    "receivers": [],
+    "receivers": [
+      "program"
+    ],
     "resources": [],
-    "prerequisites": "Not a complete program: it continues the setup described in this section.",
-    "sha256": "e269abcd0076237e9034e4dad78035c597bf5f6a8182302f506065287ba4b8bc",
+    "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
+    "sha256": "bd9a8c2fa5395871bbba4ae8a3cea0496ad64f14f7eefa66f993a0ce65d4b0c4",
     "executable": false
   },
   {
@@ -3490,7 +3552,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
-    "sha256": "e9721d7f1017ef6e81cab3ebeadebf0b39863f34f73ef036e59aebc669b552e1",
+    "sha256": "3b984366ad32938133aa1328b1c30fc3ee15c20c0259526070438b5afa2be864",
     "executable": false
   },
   {
@@ -3504,7 +3566,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
-    "sha256": "b5f6ffd863524ba7a57a55d1474dbbcbe7dd0193976ae24cfbf87134ec403735",
+    "sha256": "cb3442ea1674b727d693fd2f394c0a514068a0be41e90a615f1ec83307294bf5",
     "executable": false
   },
   {
@@ -3530,7 +3592,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
-    "sha256": "17478d3a49093afe3a3f819c54cc7c7c09a136718e9bdf6e0fb2e29677a0e8ca",
+    "sha256": "88ecb4f92e15dac2fbea66e06363c38b6159f40ce4296606b351be815c252808",
     "executable": false
   },
   {
@@ -3544,7 +3606,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
-    "sha256": "1319c70f3a9a98f91884855981e125714d76f80e6dd730f75e53cb3fd32c5469",
+    "sha256": "c9ff9cbdf9cdc10b14011e6fa29564f6151fa54d201a182f04b55e4591079c25",
     "executable": false
   },
   {
@@ -3560,7 +3622,7 @@
       "target: \"points\""
     ],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup. It refers to `target: \"points\"`.",
-    "sha256": "f310054abcd02549c2b9d7f369cbc70e383110685edd3bfeee12bdedc778e631",
+    "sha256": "af3e1da261b7114451a7b54b200472b7760e5e653818026cbb2bddc915861df9",
     "executable": false
   },
   {
@@ -3602,7 +3664,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `weightedLines` from that setup.",
-    "sha256": "a77584d6ad8e18827db9de6515db3884f8d35bd33eb5382cd5e3bcb7fb9e7fb9",
+    "sha256": "f97341fca96e011ff7461c863f0323483422c1d314775815e5b17010008a6878",
     "executable": false
   },
   {
@@ -3659,10 +3721,12 @@
     "heading": "Focused edits",
     "mode": "fragment",
     "environment": "esm-context",
-    "receivers": [],
+    "receivers": [
+      "program"
+    ],
     "resources": [],
-    "prerequisites": "Not a complete program: it continues the setup described in this section.",
-    "sha256": "627cf956a49c6ce61322a979719ede8b8677e5e3f724c385549de99688f2c58b",
+    "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
+    "sha256": "86d687d1d728f689b486cd2b720212280cdb0aa209896c5ad0a814bc7bb77e0c",
     "executable": false
   },
   {
@@ -3710,7 +3774,7 @@
       "target: \"points\""
     ],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup. It refers to `target: \"points\"`.",
-    "sha256": "0d557196dc152754ad26a81eb370dceed9f14cff0dd71e6c67b2abde6075f8aa",
+    "sha256": "541257c750b32916e558a44604b90f0e04f6960aa30a51824d0fda3a68b91fb7",
     "executable": false
   },
   {
@@ -3724,7 +3788,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
-    "sha256": "7cc79fac47c5d602c5fc0c3ec205cb4c1f58cc2ea2b99acaaa34eab1f44e394f",
+    "sha256": "112c80cff39fc60f6caec6332038e124ae42621291acd6d6f1e114c04ef45c96",
     "executable": false
   },
   {
@@ -3816,10 +3880,12 @@
     "heading": "`createBarMark({ id?, data?, missing?, fill?, opacity?, stroke?, strokeWidth?, cornerRadius?, cornerRadiusTopLeft?, cornerRadiusTopRight?, cornerRadiusBottomRight?, cornerRadiusBottomLeft?, lineCap?, lineJoin?, miterLimit? } = {})`",
     "mode": "fragment",
     "environment": "esm-context",
-    "receivers": [],
+    "receivers": [
+      "program"
+    ],
     "resources": [],
-    "prerequisites": "Not a complete program: it continues the setup described in this section.",
-    "sha256": "f3cc1a7351b61e8680ff763b61e7ee88f6147ef13b07d0efa780d147b42281fb",
+    "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
+    "sha256": "30e6202a682fc9669e974ca3e26fd98b06ea527558b368d91235e19b891bcf4c",
     "executable": false
   },
   {
@@ -3833,7 +3899,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
-    "sha256": "505e43a79a1719a4b27f35b8e21bfe5d96165e8e1c9bb2995bbdc8996ec56f59",
+    "sha256": "c28a0ffe1561a5eb0d86ce7abe54081900511d4f5ac58e5471e41eac55cfc616",
     "executable": false
   },
   {
@@ -4013,7 +4079,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
-    "sha256": "1555b357c670579ba2e102fd547039c7cde1b1c20d336049cdb32e2e45a9e54a",
+    "sha256": "3f6c6dc1091273a515d7659861ff51e83064054c2591ef25f50449b369087800",
     "executable": false
   },
   {
@@ -4075,7 +4141,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
-    "sha256": "da08b652ff7101ce72117cf3941f68e8b624bda03ba7c73879a2c52b9ce96d77",
+    "sha256": "1d24060f142e6c1573c7091b74f25ea3c76e57f0c8fb64adc34e1be65ae5a582",
     "executable": false
   },
   {
@@ -4188,10 +4254,12 @@
     "heading": "`createRectMark({ id?, data?, missing?, fill?, opacity?, stroke?, strokeWidth?, cornerRadius?, cornerRadiusTopLeft?, cornerRadiusTopRight?, cornerRadiusBottomRight?, cornerRadiusBottomLeft?, lineCap?, lineJoin?, miterLimit? } = {})`",
     "mode": "fragment",
     "environment": "esm-context",
-    "receivers": [],
+    "receivers": [
+      "program"
+    ],
     "resources": [],
-    "prerequisites": "Not a complete program: it continues the setup described in this section.",
-    "sha256": "637d3e4bfb57d5cf96e3bf8cbec170c257f24ef294fa3986f0c556a0915447e4",
+    "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
+    "sha256": "5751405103231906bcdbde837a9a948ba6916db043abdb78d39e46da77cf2b3f",
     "executable": false
   },
   {
@@ -4296,9 +4364,11 @@
     "heading": "`createTextMark(options?)`",
     "mode": "fragment",
     "environment": "esm-context",
-    "receivers": [],
+    "receivers": [
+      "points"
+    ],
     "resources": [],
-    "prerequisites": "Not a complete program: it continues the setup described in this section.",
+    "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `points` from that setup.",
     "sha256": "eb9c7a761ba6810884fe8c8370c85ec16b40be48f466f9a1aa7dc1b7ee21e4d0",
     "executable": false
   },
@@ -4308,11 +4378,13 @@
     "heading": "`createTextMark(options?)`",
     "mode": "fragment",
     "environment": "esm-context",
-    "receivers": [],
+    "receivers": [
+      "layeredChart"
+    ],
     "resources": [
       "source: \"bars\""
     ],
-    "prerequisites": "Not a complete program: it continues the setup described in this section. It refers to `source: \"bars\"`.",
+    "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `layeredChart` from that setup. It refers to `source: \"bars\"`.",
     "sha256": "bc4846761c0b65dd1622381df04c67a62237818c616fd7713cbc124af1b8b47a",
     "executable": false
   },
@@ -4322,10 +4394,13 @@
     "heading": "`encodeText({ target?, field?, value?, content?, normalizeBy?, format? })`",
     "mode": "fragment",
     "environment": "esm-context",
-    "receivers": [],
+    "receivers": [
+      "bars",
+      "events"
+    ],
     "resources": [],
-    "prerequisites": "Not a complete program: it continues the setup described in this section.",
-    "sha256": "d6babdb52c96dd614fac0b286ca48aa7b4a07b2b0abee78b22ba42b2d74e2f17",
+    "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `bars`, `events` from that setup.",
+    "sha256": "c7a1da8d925ea14fa9be83bc2d34cdc966c4f7eaa8f82b84372d50645e4c2d19",
     "executable": false
   },
   {
@@ -4334,9 +4409,12 @@
     "heading": "`encodeText({ target?, field?, value?, content?, normalizeBy?, format? })`",
     "mode": "fragment",
     "environment": "esm-context",
-    "receivers": [],
+    "receivers": [
+      "pie",
+      "stackedBars"
+    ],
     "resources": [],
-    "prerequisites": "Not a complete program: it continues the setup described in this section.",
+    "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `pie`, `stackedBars` from that setup.",
     "sha256": "be287fafe674da926114c9bbfa35d49b47ea64dfa64847706c9c58868a8952c3",
     "executable": false
   },
@@ -4346,9 +4424,11 @@
     "heading": "`encodeText({ target?, field?, value?, content?, normalizeBy?, format? })`",
     "mode": "fragment",
     "environment": "esm-context",
-    "receivers": [],
+    "receivers": [
+      "donut"
+    ],
     "resources": [],
-    "prerequisites": "Not a complete program: it continues the setup described in this section.",
+    "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `donut` from that setup.",
     "sha256": "1070a558b24868cd48ca28421a6d96382b715bda8af9d0e03e6fb4fa9d765229",
     "executable": false
   },
@@ -4426,10 +4506,12 @@
     "heading": "Polar positions",
     "mode": "fragment",
     "environment": "esm-context",
-    "receivers": [],
+    "receivers": [
+      "program"
+    ],
     "resources": [],
-    "prerequisites": "Not a complete program: it continues the setup described in this section.",
-    "sha256": "f9027faa8c6576bdfd149fd11c37c9047e85620043ca25a70f9a882e17c0ccd1",
+    "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
+    "sha256": "ead71f46877ddb6dc1e24bb112b54e0ad66188f54f1bf42615f604df9f7dd28d",
     "executable": false
   },
   {
@@ -4438,10 +4520,12 @@
     "heading": "Measured radial sectors",
     "mode": "fragment",
     "environment": "esm-context",
-    "receivers": [],
+    "receivers": [
+      "program"
+    ],
     "resources": [],
-    "prerequisites": "Not a complete program: it continues the setup described in this section.",
-    "sha256": "6c6dfab259e113235b3a76a1b04e4438c40c942433e44c54e9da8edab0b5dcfb",
+    "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
+    "sha256": "aedd7e222ce24a2eab7df3bd4813993a8629334ae6d7d9cffa2c803f3a2da83a",
     "executable": false
   },
   {
@@ -4450,10 +4534,12 @@
     "heading": "Rule endpoints",
     "mode": "fragment",
     "environment": "esm-context",
-    "receivers": [],
+    "receivers": [
+      "program"
+    ],
     "resources": [],
-    "prerequisites": "Not a complete program: it continues the setup described in this section.",
-    "sha256": "aa786fd1edfc6e2a6f649e33035760caa8bfea74d1a37a3a336fbef55352fe80",
+    "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
+    "sha256": "62feb49a849d5b2aabe1d53ac719c57a51db6f950d843e858d40f414770a6943",
     "executable": false
   },
   {
@@ -4527,7 +4613,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
-    "sha256": "c9dc6326f914c91d5bcefc05836b35ebba07a34d67fa9e0f2c422cd455ef3858",
+    "sha256": "02f4d165cd5c70213859b6fc3093c8853e1860c62618df93179284267ac6d95d",
     "executable": false
   },
   {
@@ -4541,7 +4627,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
-    "sha256": "2278aba07cb43d540cd29ce9099cf65d488402c56958d2059d1acdedc9c288e8",
+    "sha256": "438c607790bda59f32bcc0f874b6d905d306098af40135e8a8172d7699f68f26",
     "executable": false
   },
   {
@@ -4567,7 +4653,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
-    "sha256": "9d4837501dccf5e0791cc576103de8516e4524792fc32707b00383e69c302d7d",
+    "sha256": "cbeb78e9a84793542bfc27d256858757919d96eb072c6035632ccca88c8c429f",
     "executable": false
   },
   {
@@ -4597,7 +4683,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
-    "sha256": "1e514a97fd5b733271cc37a39bca64a27b673e0a9f35bb1e2eed0b7ff02c197e",
+    "sha256": "be9e8d96a55f307b14063150056181df330008136e17c6e9072bb49259b2e938",
     "executable": false
   },
   {
@@ -4611,7 +4697,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
-    "sha256": "e6a1ef8e3aa38daf2d98f7e980e63e0a5a55c3a36a49d698e3dbcf675a80b859",
+    "sha256": "2685ccc46dcdc83d87c9ec97ad86276b646da2de8ac6f973aab544cbe100b286",
     "executable": false
   },
   {
@@ -4620,10 +4706,12 @@
     "heading": "Aggregate ordinal bar `encodeY(options)`",
     "mode": "fragment",
     "environment": "esm-context",
-    "receivers": [],
+    "receivers": [
+      "program"
+    ],
     "resources": [],
-    "prerequisites": "Not a complete program: it continues the setup described in this section.",
-    "sha256": "d7dd870e92ba97581042d98f88a5966b8d81dd950d6ed965b6bff500ce1462da",
+    "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
+    "sha256": "b08df2481c2f72dde87443150037fcc7cf168640c95f9b1ace76ce763e30bed9",
     "executable": false
   },
   {
@@ -4632,10 +4720,12 @@
     "heading": "Temporal and horizontal bars",
     "mode": "fragment",
     "environment": "esm-context",
-    "receivers": [],
+    "receivers": [
+      "program"
+    ],
     "resources": [],
-    "prerequisites": "Not a complete program: it continues the setup described in this section.",
-    "sha256": "6da2d8a4868ba578b2fd4ce439da61ca0a2d96ae17ac130fee3023120efada55",
+    "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
+    "sha256": "485afe61cbf05da808728a52d0daca76f8251cda881fd94acd401844a68d8e8e",
     "executable": false
   },
   {
@@ -4644,10 +4734,12 @@
     "heading": "Point `encodeX(options)` and `encodeY(options)`",
     "mode": "fragment",
     "environment": "esm-context",
-    "receivers": [],
+    "receivers": [
+      "program"
+    ],
     "resources": [],
-    "prerequisites": "Not a complete program: it continues the setup described in this section.",
-    "sha256": "ef901b6e049e535b4724721bfdff91b773e6601a9a5fd2a37c765a221943c2d2",
+    "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
+    "sha256": "4636c06891f2882af75da86f44c89dc9e21a99616ef3af322083b3a091a121bb",
     "executable": false
   },
   {
@@ -4661,7 +4753,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
-    "sha256": "185a361c14a4cc36431491b83c36373578c87373f0ccdf4887193db286a6cce0",
+    "sha256": "0c32ee614a3bdc5e75343f57abd7ee4c49316f952baaa8883254bfb6d7df4667",
     "executable": false
   },
   {
@@ -4675,7 +4767,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
-    "sha256": "1937a96572ba6d7461b4c7ad4cd9c80faf356b4ac6c84fa6cb844303128f874a",
+    "sha256": "5494b561afbeb21cde49ec14572066d8954fad1216c4b336f1c21087ebcb5042",
     "executable": false
   },
   {
@@ -4689,7 +4781,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
-    "sha256": "826cd891c968c3251aee3f89a340567cac2672dc4f230b0606e383afa695bf2a",
+    "sha256": "7b144ae225de96d771a82fda9f8788f1fb85b718eeecf8bcba33e8c39f2d0768",
     "executable": false
   },
   {
@@ -4703,7 +4795,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
-    "sha256": "6fe518ff800fb8187109c2207ab3e5414a817ef56969c789f14748679ec2d8a5",
+    "sha256": "7cc608f75586d25534185bff39034180291cae4913635ad74312ff3c3d02dad0",
     "executable": false
   },
   {
@@ -4743,21 +4835,21 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
-    "sha256": "ad8fdbda625aef02261cfeddcfe785d61b4b597433a33072bbbef2de1f94aa78",
+    "sha256": "89f742a9812861ba9aa97baf64963d2ab6b361e366e1197363224d38e0ba22b2",
     "executable": false
   },
   {
     "file": "api/regression.md",
     "block": 4,
     "heading": "`createRegression(options?)`",
-    "mode": "fragment",
+    "mode": "alternative",
     "environment": "esm-context",
     "receivers": [
       "points"
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `points` from that setup.",
-    "sha256": "45554c55ffdcbd3afc7bd74bf95f08c7d37f51f66cdcc69777fff1da6547eac0",
+    "sha256": "ef8f10da67acae65a15d3a05731f8c11ae8eca69dfa065ce42ee93ee4921f046",
     "executable": false
   },
   {
@@ -4798,9 +4890,11 @@
     "heading": "Editing generated components",
     "mode": "fragment",
     "environment": "esm-context",
-    "receivers": [],
+    "receivers": [
+      "program"
+    ],
     "resources": [],
-    "prerequisites": "Not a complete program: it continues the setup described in this section.",
+    "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
     "sha256": "011127aa6906eb10308540aa2050fd128b1108f956ff9e13e42298ce034ba6eb",
     "executable": false
   },
@@ -5043,12 +5137,14 @@
     "heading": "At a glance",
     "mode": "fragment",
     "environment": "esm-context",
-    "receivers": [],
+    "receivers": [
+      "program"
+    ],
     "resources": [
       "target: \"points\""
     ],
-    "prerequisites": "Not a complete program: it continues the setup described in this section. It refers to `target: \"points\"`.",
-    "sha256": "ac09cee098eeb3bd402419fcd7a97c44e06d61e686d4459dcd61621868624c0f",
+    "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup. It refers to `target: \"points\"`.",
+    "sha256": "e7a29d743a593e6c166d39066c0202a846cd99d2fc59e7972fc24045d4fa5825",
     "executable": false
   },
   {
@@ -5100,7 +5196,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
-    "sha256": "33e4e1aa584c2546946f9e7435cc5b70d3ad8d1251fb1e8d50e28ca00df2e6d4",
+    "sha256": "c657d782818425e11e1873ff9a35d7964facc9a80e42f3ecc9d41c7617238eda",
     "executable": false
   },
   {
@@ -5128,7 +5224,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
-    "sha256": "aad63d1328d17bd56d60264b2a356f9ceb2e87438f5e4023835e51ed93e26339",
+    "sha256": "97e5fd08fc72f3e99400c193b6f9ac8a8522fe7f97c12bf98f6b2b0ff1f2d9c3",
     "executable": false
   },
   {
@@ -5142,7 +5238,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
-    "sha256": "63b501449f5d4632733ddf874083db6bac7ce1d15d3007d12080dcf375790ac9",
+    "sha256": "7789d657d634e3bc9ceb7938ba2a3d0243b4cd00e4ddd8fa7a2b2ac4353a7329",
     "executable": false
   },
   {
@@ -5168,7 +5264,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
-    "sha256": "4e781558ed6c4b335c8926e96355e5d1ae2848330e8336800c601ddeb8286951",
+    "sha256": "1f947fd259a943110b3c667cd991feaf059d8acae072aa9822b5d9247c4b2091",
     "executable": false
   },
   {
@@ -5194,7 +5290,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
-    "sha256": "edd9c11893433af6b9113e275ee26c1fca6a4e32efff25bc28051f01d327435c",
+    "sha256": "2b9301f142913822bd5bac3680ff0c7919298ddd0d91c31c4b5d99863e088b0d",
     "executable": false
   },
   {
@@ -5208,7 +5304,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
-    "sha256": "aae41a541c73d5007918929aaa595bea5e8bd0872922eedc440778fbf4395e9f",
+    "sha256": "371652171539d26787917860002862fcf95124b794da3e487dfd4c10cf0b2f1f",
     "executable": false
   },
   {
@@ -5222,7 +5318,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
-    "sha256": "0b0387c85819a7be36a2f0693c29a2b239be6311e5167c44482db4efe897c708",
+    "sha256": "3d45863943559498612ec58eaace7f388dfbb14bc86bfa0d93cef6866728fe1d",
     "executable": false
   },
   {
@@ -5231,10 +5327,12 @@
     "heading": "Independent series identity",
     "mode": "fragment",
     "environment": "esm-context",
-    "receivers": [],
+    "receivers": [
+      "program"
+    ],
     "resources": [],
-    "prerequisites": "Not a complete program: it continues the setup described in this section.",
-    "sha256": "fcaf10636db7e98bc54d33193e2daa8dd3dffd0cc12abec1986d7284a2a4715b",
+    "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
+    "sha256": "551af3c8e696d87d7d290342d92cbbabd6f2573be35d4d4aeaba24c2c8788727",
     "executable": false
   },
   {
@@ -5262,7 +5360,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
-    "sha256": "7c2eed02d0c55018c0174a3be61e4db8547746138646eb50d71c479809601c5e",
+    "sha256": "dd68214e862e8627ec278607dbc7405f6fe7402ac5419a18bbf7aaf99d8e50c0",
     "executable": false
   },
   {
@@ -5276,7 +5374,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
-    "sha256": "542e6800254b06f13f9b76cdb8e16eb96189a4a0f1ae3224f9bf098d571fc541",
+    "sha256": "98c82440266e700df47a9762d8e156230fffe92930268ee7b76f521f4b0d9a12",
     "executable": false
   },
   {
@@ -5290,7 +5388,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
-    "sha256": "aad63d1328d17bd56d60264b2a356f9ceb2e87438f5e4023835e51ed93e26339",
+    "sha256": "97e5fd08fc72f3e99400c193b6f9ac8a8522fe7f97c12bf98f6b2b0ff1f2d9c3",
     "executable": false
   },
   {
@@ -5304,7 +5402,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `groupedBars` from that setup.",
-    "sha256": "260ff86dd7c8d126e74ebf0d1659eef428386bd99b4c62553e8f2a3b50ec2fb7",
+    "sha256": "76c056e3d0f6958c859519ce00e055fc6fb6a4755cb02f2c61663002b8448737",
     "executable": false
   },
   {
@@ -5318,7 +5416,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `histogram` from that setup.",
-    "sha256": "740e07bd4923c5aac3f1ab3c1181222b7346bbff310dd693254bbb86427b3ac4",
+    "sha256": "cde601d6006d35fb5c4846b1ee5f1cff04f6ecf074708add8479ec0bb6981255",
     "executable": false
   },
   {
@@ -5332,7 +5430,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `histogram` from that setup.",
-    "sha256": "123d051ed0eb34e97c18f6f4f85154272decb5b2615233ee8194d47cdf6d2db5",
+    "sha256": "022b9c5b49a71bcfbb4da179d56f46cc62dd509038eb95c23a106ec8edbd058c",
     "executable": false
   },
   {
@@ -5346,7 +5444,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `densityArea` from that setup.",
-    "sha256": "ad1cc0ded0907ae94c9c441a7fc602359c759c29a389f5679b49afa055a3df55",
+    "sha256": "e03b50cc1e1b68cc671647585ae2d5e67a9a01bb4ab03bcfeb42a361397bbaad",
     "executable": false
   },
   {
@@ -5369,10 +5467,12 @@
     "heading": "Continuous aggregate-bar color",
     "mode": "fragment",
     "environment": "esm-context",
-    "receivers": [],
+    "receivers": [
+      "bars"
+    ],
     "resources": [],
-    "prerequisites": "Not a complete program: it continues the setup described in this section.",
-    "sha256": "f3fc8e46dd86962d3b81fa38f1c95d3a474a6e5e5e696fe134857fd022c28b93",
+    "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `bars` from that setup.",
+    "sha256": "0a2d51f2e37f5bab316e93a0dfaf8ffc2f91f0c82b774382d8fd1d19dd4f296f",
     "executable": false
   },
   {
@@ -5386,7 +5486,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `bars` from that setup.",
-    "sha256": "2638366bcc01938e006b8df49bf1b446de2b5cd41661ccb1cffadffc7c05a7f3",
+    "sha256": "b8c62807a966d37cce94edf4975080fc2ccc7051c4c3ff6df62bf3789323b3d2",
     "executable": false
   },
   {
@@ -5412,7 +5512,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
-    "sha256": "ed71d22a3ec82b2c7163418988ef67ae63dacd0374e486feec25c71022a2c871",
+    "sha256": "308a94a492c6b9c00a0c7d7568e8ef38c86f3f38b470672695769d58c69c5e1c",
     "executable": false
   },
   {
@@ -5426,7 +5526,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
-    "sha256": "c38e2366ccc15b30f4b7782e1c28bf72a09326b6b13bea3a1f87a917b38d0ed1",
+    "sha256": "5b3a160a68ae49e732d50368a3c30984daad974696d2fb719b30e47be3e69d25",
     "executable": false
   },
   {
@@ -5452,7 +5552,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
-    "sha256": "95f998ba188d7b14b3bead4c864639606ec42d64638d73e45af088c5d4185b24",
+    "sha256": "dbeeef5e74a7b7ec94b667d738ca3f1fff7f02f2f8b3c92b4bb81fef6f0f8238",
     "executable": false
   },
   {
@@ -5590,9 +5690,11 @@
     "heading": "Editing",
     "mode": "fragment",
     "environment": "esm-context",
-    "receivers": [],
+    "receivers": [
+      "program"
+    ],
     "resources": [],
-    "prerequisites": "Not a complete program: it continues the setup described in this section.",
+    "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
     "sha256": "6d41f1dd16034b6b1468139586a00eb3b2ba77e7ddda81b2fd7507775d7cc0fb",
     "executable": false
   },
@@ -5607,7 +5709,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
-    "sha256": "24af79b4b64aa791c5f144847bebe2612c54dd1f76e0096c708799051f8b69cc",
+    "sha256": "ae85a2d65a504752c0a153d0f8e102f5470c364b4cdf1cecd4324259b5103fa4",
     "executable": false
   },
   {
@@ -5621,7 +5723,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
-    "sha256": "4d9412c6311d1839afad48ffa500a6104f436c5caa030d5ff28683438788869f",
+    "sha256": "87154c77d2c96f3a69efc5f739d0d62fff8db40a22f2aed6f9c40e92a01d87e3",
     "executable": false
   },
   {
@@ -5635,7 +5737,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
-    "sha256": "217a0dec8d0ad73925708f4181eebbfec7c37bcb0c8f577e62151760076e798c",
+    "sha256": "7896b5fe9e7b7459fccd757e82332bebce5ee8523f28ac4232e63f13423f960a",
     "executable": false
   },
   {
@@ -5649,7 +5751,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
-    "sha256": "52056c3ac29f53ef3a97a2daa468f4593f5ca967e60b9f7e6362d5010bc59526",
+    "sha256": "3a48e7a9241ebb1d2a33ae189d1d27848caa1061772cbaaf2e143a40902c38a0",
     "executable": false
   },
   {
@@ -5663,7 +5765,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
-    "sha256": "91e4e6261f81e279ad400bf9844c436be949448968291b2b33fa66d1b089899d",
+    "sha256": "6e29bfd37175fda16960ac5200ca27f88e71c1c1e75068b5205be3f932da6f21",
     "executable": false
   },
   {
@@ -5677,7 +5779,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
-    "sha256": "ec1abe12e4a5f8b8d0c9ef4c729cb7eab41626477d5a918ac98aaa6304ada4f4",
+    "sha256": "b9848f864feff31d55e6d1484bec8d0d24f2840119bec143821ef2738b56e54f",
     "executable": false
   },
   {
@@ -5743,7 +5845,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
-    "sha256": "8756376774c7eecb1fd5cb071b10051a3747743fe2937d661b6906e83b105ca1",
+    "sha256": "47796bf832a1ebc620864553b66bc4988bfd2a7e68835308f03e26f45772c719",
     "executable": false
   },
   {
@@ -5757,7 +5859,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
-    "sha256": "27bec8517a62e88c60718ede8856b0d4c88934d2ceb699872ef11a9a704afacd",
+    "sha256": "a601ea273c1f72e3ac4f152c11fcd89218ccc4bbe3cc274c8227574fc6a17d37",
     "executable": false
   },
   {
@@ -5771,7 +5873,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
-    "sha256": "bfdda32e1c7a76447227fa51f5da23a1fba7fd9100c79c89ebc5d004f8700a04",
+    "sha256": "a7b26eb8d4c79473067e19fdcffb1637584be63f9eaf2a0add0148515689e736",
     "executable": false
   },
   {
@@ -5780,12 +5882,14 @@
     "heading": "`createGraphics({ id, type, length?, parent?, before?, after? })`",
     "mode": "fragment",
     "environment": "esm-context",
-    "receivers": [],
+    "receivers": [
+      "program"
+    ],
     "resources": [
       "target: \"symbols\""
     ],
-    "prerequisites": "Not a complete program: it continues the setup described in this section. It refers to `target: \"symbols\"`.",
-    "sha256": "d25ab8dff999d73d4a32ea58a05d7f4c3dfc7935f1fda6543006aa393c764583",
+    "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup. It refers to `target: \"symbols\"`.",
+    "sha256": "79270fc27fa766ef9427dba7e712a69de7ad21150dfe405041659bf73713932f",
     "executable": false
   },
   {
@@ -5794,10 +5898,12 @@
     "heading": "`createGraphics({ id, type, length?, parent?, before?, after? })`",
     "mode": "fragment",
     "environment": "esm-context",
-    "receivers": [],
+    "receivers": [
+      "program"
+    ],
     "resources": [],
-    "prerequisites": "Not a complete program: it continues the setup described in this section.",
-    "sha256": "59a30c5ab6cad198107d4cdd0f55096d8d5bd6dbc7049584f6d6400d379cc55a",
+    "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
+    "sha256": "ca1f0438eae885e25bfba6e10e9e378b900a06b08bf37c5b6a8b0fc83839726e",
     "executable": false
   },
   {
@@ -5811,7 +5917,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
-    "sha256": "0539f557f16cc1cf8efced1f06b533a3f7b6aa92900740435e4556f1b94e21ce",
+    "sha256": "3497719efbd98e512878bbf735dccff2764779c16b45e3b9bc53d254139f1e50",
     "executable": false
   },
   {
@@ -5820,12 +5926,14 @@
     "heading": "`createGraphics({ id, type, length?, parent?, before?, after? })`",
     "mode": "fragment",
     "environment": "esm-context",
-    "receivers": [],
+    "receivers": [
+      "program"
+    ],
     "resources": [
       "target: \"band\""
     ],
-    "prerequisites": "Not a complete program: it continues the setup described in this section. It refers to `target: \"band\"`.",
-    "sha256": "8eb84bb2f75f11f1b96fd8ce4c217dbffb62cd285aac815165ba3740b91366a9",
+    "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup. It refers to `target: \"band\"`.",
+    "sha256": "b6fd79ad1567f5b2c119f97f8354b2947d1673f48c3b64db662773566b69dbe4",
     "executable": false
   },
   {
@@ -5841,7 +5949,7 @@
       "target: \"distributionStrips\""
     ],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup. It refers to `target: \"distributionStrips\"`.",
-    "sha256": "850a047ad3830b7ce56dd6722332b019c31364c919a71bc882990e2725cdf131",
+    "sha256": "19a069c3ac54dcbb2c1342eaab40de5d3c874e7d3705e4a5f425d91e0a2d28b6",
     "executable": false
   },
   {
@@ -5857,7 +5965,7 @@
       "target: \"points\""
     ],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup. It refers to `target: \"points\"`.",
-    "sha256": "c0f30c56307fb8fad97837c71e31821c7ef7c03ff11410afeaad50f2627a5135",
+    "sha256": "5ec249e0d23c981db9ed7dd06ae2ed59e87bcc05b323bc1ab6e840569e3361ad",
     "executable": false
   },
   {
@@ -5873,7 +5981,7 @@
       "target: \"opacityLegendSymbols\""
     ],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup. It refers to `target: \"opacityLegendSymbols\"`.",
-    "sha256": "82ef5659e48f7ad895acb9d15d7abcd0c667f9d98e2af6fab2a7d906da238111",
+    "sha256": "d09a7dcfeba72444e579173ce712a94dcd104961a8733381b7fa32b41975c8eb",
     "executable": false
   },
   {
@@ -5887,7 +5995,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
-    "sha256": "16ba5aa82585149d337b27f9bcd4f80718073a8293d9b2a4b4eaf019be49329b",
+    "sha256": "ef3fe50856a4a704046ad92a5eb9b66b495cdcd63aac5615fcf14c7f2ea80b84",
     "executable": false
   },
   {
@@ -5958,7 +6066,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `base` from that setup.",
-    "sha256": "01822313970f189c19b1096e5dfca81c3394b03c66d0f3a99e5cfd8845c7c101",
+    "sha256": "6912d896ecb50b2c3fc5e43f20ee2fd565fe9dd6e56dab6434ffdfbbe2fbb116",
     "executable": false
   },
   {
@@ -6022,7 +6130,7 @@
     "receivers": [],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section.",
-    "sha256": "d266b1a239cf6fd0e7b8e33db14c7c0570e7094d411900e32f83bf55a7dac421",
+    "sha256": "e27f52152fc349a9b943c28e3920b5043d76aa2068df91346d3238e2fb7479f8",
     "executable": false
   },
   {
@@ -6034,7 +6142,7 @@
     "receivers": [],
     "resources": [],
     "prerequisites": "Use the Getting Started browser module setup with a canvas whose id is chart.",
-    "sha256": "6fb5f691509db5d732c384410b5985b92699356fc96ec03c19e116a769d20f19",
+    "sha256": "fd8da6ac6e1118213515e295767b6eb4e7f084204c624473b0b0de40f1d3a428",
     "executable": true
   },
   {
@@ -6043,9 +6151,11 @@
     "heading": "Move and wrap the title",
     "mode": "fragment",
     "environment": "browser-module",
-    "receivers": [],
+    "receivers": [
+      "program"
+    ],
     "resources": [],
-    "prerequisites": "Not a complete program: it continues the setup described in this section.",
+    "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
     "sha256": "a16700a26d759f1f8058fd2a58cb393a7aaf69a0de14172b7cbe7f37e6e2a67f",
     "executable": false
   },
@@ -6079,20 +6189,22 @@
     "heading": "Revise the statistical source",
     "mode": "fragment",
     "environment": "esm-context",
-    "receivers": [],
+    "receivers": [
+      "program"
+    ],
     "resources": [
       "source: \"data\"",
       "target: \"ecdf\"",
       "data: \"positive\""
     ],
-    "prerequisites": "Not a complete program: it continues the setup described in this section. It refers to `source: \"data\"`; `target: \"ecdf\"`; `data: \"positive\"`.",
+    "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup. It refers to `source: \"data\"`; `target: \"ecdf\"`; `data: \"positive\"`.",
     "sha256": "f70168f3bedd579dbf2c1c76354ed9589fa862a954d85741d2e420c4e6074410",
     "executable": false
   },
   {
     "file": "tutorials/edge-routes.md",
     "block": 1,
-    "heading": "Bundle existing graph edges",
+    "heading": "Bundle Existing Graph Edges",
     "mode": "complete",
     "environment": "node-esm",
     "receivers": [],
@@ -6160,7 +6272,7 @@
       "target: \"errorBand\""
     ],
     "prerequisites": "Use the Getting Started browser module setup with a canvas whose id is chart.",
-    "sha256": "89be4466ae295891d8bcc7b3a5d821e9fe9212fa58902a8e37675fc4c9229482",
+    "sha256": "e9c44c950947dd74b6707e9f1be51006b69c641a2fc86a1f828e73182a6c7bf6",
     "executable": true
   },
   {
@@ -6172,7 +6284,7 @@
     "receivers": [],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section.",
-    "sha256": "aad817234fd115eb56f9107aaa3916f716dc46b7f49b46030fad3be276a29e66",
+    "sha256": "6f36cb1f1dda576e5776521bbe7053af9058e0d989a577abe1a4df7b5c5a246e",
     "executable": false
   },
   {
@@ -6184,7 +6296,7 @@
     "receivers": [],
     "resources": [],
     "prerequisites": "Use the Getting Started browser module setup with a canvas whose id is chart.",
-    "sha256": "60cfe3e4033d89c26536d5140b92f8775a9df4b8d2838eee8f0e0cb9ac22a147",
+    "sha256": "6137ac835de08539fbec5d0847e54ca96ab329375ed3c4ed37d40473cfda3c54",
     "executable": true
   },
   {
@@ -6262,7 +6374,7 @@
   {
     "file": "tutorials/graphs.md",
     "block": 1,
-    "heading": "Draw an observed network",
+    "heading": "Graph Tutorial",
     "mode": "complete",
     "environment": "browser-module",
     "receivers": [],
@@ -6280,7 +6392,7 @@
     "receivers": [],
     "resources": [],
     "prerequisites": "Use the Getting Started browser module setup with a canvas whose id is chart.",
-    "sha256": "cd1fae10dee045aa9babfa0844732a2c88760e9dc7722c8b9be9e5efa8b6b2ec",
+    "sha256": "837bc228bcfc1813ed8a6fb15549bc7d7e45fde7356049a0eaf7f33dfa893118",
     "executable": true
   },
   {
@@ -6294,7 +6406,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
-    "sha256": "7a77387de41f26088f406993291c4f3f72fb5453d4fe580f0a2b53956ff50595",
+    "sha256": "a7848eb129f6262fd406b2c4d2c6ec1470dae3f69fb351cb275473010c3d1115",
     "executable": false
   },
   {
@@ -6308,7 +6420,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
-    "sha256": "a35b57a6a9864decc7052ba7f6151d3fde03f53b77337f5376947ff2d09df2d0",
+    "sha256": "8fbe8a3ced525793979bb9b9388a9d8d29bb97e731c9a1ff6751c19e891d7c48",
     "executable": false
   },
   {
@@ -6323,6 +6435,20 @@
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
     "sha256": "d3e29a8145881af570d56141ac024710a54ef536e2d33463589fbea3e438b3f9",
+    "executable": false
+  },
+  {
+    "file": "tutorials/grouped-bar.md",
+    "block": 5,
+    "heading": "Sort and redraw",
+    "mode": "fragment",
+    "environment": "esm-context",
+    "receivers": [
+      "program"
+    ],
+    "resources": [],
+    "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
+    "sha256": "61701e7830f4d794d45a5f4a01d0665b1380dd9d50d844cdedffff0c39e5e29d",
     "executable": false
   },
   {
@@ -6346,7 +6472,7 @@
     "receivers": [],
     "resources": [],
     "prerequisites": "Use the Getting Started browser module setup with a canvas whose id is chart.",
-    "sha256": "c5fe21523f291496606da4b12282dd94b8d2d2c244e55339a280c0026b18330b",
+    "sha256": "2fd5d6a01fb21b918f7e4185c57789e8f61a34d26da7fbe62f40988f2e910f81",
     "executable": true
   },
   {
@@ -6360,7 +6486,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
-    "sha256": "ff57ae831714e6ae1e298cceeabb61fe9bf1bdab47604a77382b031d149b750e",
+    "sha256": "891d34bd677d3ceaebf44a3d509f0108a4a651fff7b14dcc0c8da0e27ac5d361",
     "executable": false
   },
   {
@@ -6372,7 +6498,7 @@
     "receivers": [],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section.",
-    "sha256": "b3c70cf461e5e41185acf7fc6f76036aabced14f1b694cfbef16ce457c13972d",
+    "sha256": "923fd10a366766a383af576aa139e1deacce0a46f2f9205104f4569f5f220d71",
     "executable": false
   },
   {
@@ -6384,7 +6510,7 @@
     "receivers": [],
     "resources": [],
     "prerequisites": "Use the Getting Started browser module setup with a canvas whose id is chart.",
-    "sha256": "17ad59b4c0cecb5e79a9447ceb08019864a08d26b063bd8cc05c727a3f2949f6",
+    "sha256": "32d427bfde75c4354138ad997f7ae2066966b5edc049bb1e624990b0967a0879",
     "executable": true
   },
   {
@@ -6457,7 +6583,7 @@
     ],
     "resources": [],
     "prerequisites": "Use the Getting Started browser module setup with a canvas whose id is chart.",
-    "sha256": "e228f8635bbe3a43cf0671f0df293bdecc7d2ac13a7aaa83b5e4805e9af80755",
+    "sha256": "b2277051e258b97d7855d5cadcad564a161bc2ed11c97d65fa6b454eac6e2c33",
     "executable": true
   },
   {
@@ -6541,7 +6667,7 @@
       "target: \"points\""
     ],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup. It refers to `target: \"points\"`.",
-    "sha256": "58c6087b3d3ad6776ec87b17bcc8c302070c1478bad8166fda19f0ae8fc370b5",
+    "sha256": "ef27c1d0b29b2df5a193f8da332e1763846da71fe092bfa871571e809a8df5ea",
     "executable": false
   },
   {
@@ -6557,7 +6683,7 @@
       "target: \"bars\""
     ],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup. It refers to `target: \"bars\"`.",
-    "sha256": "dd67fe0f7c2d4ce4a428dfa7472cad7f064740146c06837d73ed99d6e16d0870",
+    "sha256": "54b8e0fcad2daf358e13063fd171df5099fcf0ac7092bc8418c5b10efc416d94",
     "executable": false
   },
   {
@@ -6573,7 +6699,7 @@
       "target: \"trends\""
     ],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup. It refers to `target: \"trends\"`.",
-    "sha256": "90abe71281643ea76bb3cde0a84cc95bc5e9d7e54867ba9c07d974d1c87c1fbc",
+    "sha256": "12eea2c3c6767b59677c09444b20d3e0682a7c8babee243b7f53de45be0edb00",
     "executable": false
   },
   {
@@ -6596,7 +6722,7 @@
   {
     "file": "tutorials/nested-responsive.md",
     "block": 1,
-    "heading": "Arrange nested panels with shared guides",
+    "heading": "Arrange Nested Panels with Shared Guides",
     "mode": "complete",
     "environment": "node-esm",
     "receivers": [],
@@ -6641,7 +6767,7 @@
     "receivers": [],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section.",
-    "sha256": "7e01fa809c4c633cdbe961c2fbafc324a47f3312b3c408e05c766063e30bd4ca",
+    "sha256": "3a313ceb0c66eaf07a854f14fa77dde338b259ea02f5af1f1b8b795ef6226312",
     "executable": false
   },
   {
@@ -6670,7 +6796,7 @@
     "receivers": [],
     "resources": [],
     "prerequisites": "Use the Getting Started browser module setup with a canvas whose id is chart.",
-    "sha256": "c729cf799de573ecb43a26cfca40cd732daca79e3ae516e02e554292581302d6",
+    "sha256": "ae86dcb4079a2f1ecec6cdbb22996019c6ea934fecec4d549e036db96f20ea80",
     "executable": true
   },
   {
@@ -6684,7 +6810,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `gapminder` from that setup.",
-    "sha256": "74c92d34153d9bbb53f56bf04b1fdf98e03b9805a49840c14c1880c7c9c07d5d",
+    "sha256": "b8cfe8133e1f25f700397ea5ecd0017e061e1bc9a2cda982a33ed8dfe6075e40",
     "executable": false
   },
   {
@@ -6696,7 +6822,7 @@
     "receivers": [],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section.",
-    "sha256": "6e3c851f312294b15e927377472de31ea6ef7ba5d74044b7ddeaf87325d83dcd",
+    "sha256": "c6d72b1a47e72767578f74bf4cc52f37a3ded0edf055390b61be820a6425d76e",
     "executable": false
   },
   {
@@ -6708,7 +6834,7 @@
     "receivers": [],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section.",
-    "sha256": "c4bd611a253df759ea07f9688be8c5ce71d0f711ea4fbca07d363e2c5e5e6355",
+    "sha256": "6682965bf33a0f3af9261717c55d89348395eda46559289b99bdc7d622a17f61",
     "executable": false
   },
   {
@@ -6720,7 +6846,7 @@
     "receivers": [],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section.",
-    "sha256": "c91d3547d8f4d7d5c16bfe67915226d843289af2182980d55c76e11928c8514d",
+    "sha256": "8c11778192992afd0cf305907bd0255f76a51d8dfcb9125427bfe32a0a512afe",
     "executable": false
   },
   {
@@ -6746,7 +6872,7 @@
     "receivers": [],
     "resources": [],
     "prerequisites": "Use the Getting Started browser module setup with a canvas whose id is chart.",
-    "sha256": "8c1ac61e0984d44ac4212ce0027e62d39589f8ca5ee8e3861d41332dbd83fbd3",
+    "sha256": "b9d2db9bc9225a08a12669c3d1ce7c338d3c5c7b58f901ebcd14fb6131de43ec",
     "executable": true
   },
   {
@@ -6758,7 +6884,7 @@
     "receivers": [],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section.",
-    "sha256": "c1b197198be68eb63e4b199c406fcadb307ceac73017ab0d5a4080f526915da0",
+    "sha256": "0d770d5de5592711d436fe6c035e28fe9ea1e5f0ab5b05c26f5028febe892201",
     "executable": false
   },
   {
@@ -6770,7 +6896,7 @@
     "receivers": [],
     "resources": [],
     "prerequisites": "Use the Getting Started browser module setup with a canvas whose id is chart.",
-    "sha256": "f3caf7da4efd5b2bd78e7fcc7436d1ff8d0bfa3c65bdc2e57578c7e9efb3dd49",
+    "sha256": "2dcfab58f22d7ac40a3588606aed1e059fcf2750f5658b5886307e3cf72aa992",
     "executable": true
   },
   {
@@ -6810,13 +6936,13 @@
     "receivers": [],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section.",
-    "sha256": "124254f4ec74f74c9fea7791048b150c971f9c29ef2a84fc2a0997298a9f215b",
+    "sha256": "c9391706bff3de95fbffa9477f1fd73c11e5eebc3dd24fc6a8ddb2aeb4de03ab",
     "executable": false
   },
   {
     "file": "tutorials/pyramid.md",
     "block": 1,
-    "heading": "Compare ordered stages",
+    "heading": "Compare Ordered Stages",
     "mode": "complete",
     "environment": "node-esm",
     "receivers": [],
@@ -6834,13 +6960,13 @@
     "receivers": [],
     "resources": [],
     "prerequisites": "Use the Getting Started browser module setup with a canvas whose id is chart.",
-    "sha256": "d74bee51a543b72342b01e5514661d56c8129b9f76e78b29ed01fe19cad0bcfa",
+    "sha256": "936310b2c7545d40637a24155192a0e1fe42dadde1ab2278d3ae0bd109d1e08b",
     "executable": true
   },
   {
     "file": "tutorials/responsive-guides.md",
     "block": 1,
-    "heading": "Fit labels inside a fixed Canvas",
+    "heading": "Fit Labels Inside a Fixed Canvas",
     "mode": "complete",
     "environment": "node-esm",
     "receivers": [],
@@ -6858,7 +6984,7 @@
     "receivers": [],
     "resources": [],
     "prerequisites": "Use the Getting Started browser module setup with a canvas whose id is chart.",
-    "sha256": "4278cf4922c8760781aea45bcc41558de46d4aae47241fdb743277c707f50114",
+    "sha256": "cbfc2f9c39de34ab31031f55ed9ab6032fc8f7011bdaa1680df1e3fde07e451e",
     "executable": true
   },
   {
@@ -6870,7 +6996,7 @@
     "receivers": [],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section.",
-    "sha256": "4abaab713284edde264b289c9b842fa8a8793946342ede90b2df17d1045d3f7e",
+    "sha256": "5a8dd617b9cab2050152b4684a486643e10b4807125d38bada96df2c2247d963",
     "executable": false
   },
   {
@@ -6882,7 +7008,7 @@
     "receivers": [],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section.",
-    "sha256": "845e195147b059ba48dd27f0b4a096cb7d95cfd92cc2e549e0117b830955b9e2",
+    "sha256": "530a0c5b981e36c0eefa223d9e4e3dd0e5e205acfe9472aafcd8da32b48418c9",
     "executable": false
   },
   {
@@ -6894,7 +7020,7 @@
     "receivers": [],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section.",
-    "sha256": "47302f198db4f8be70915239dd9eb099931880783ea19473853b67fe139f3b76",
+    "sha256": "b8200028ec43a58d336cfc976bf173bd6ea423217f3dbff160a8beb3375c4593",
     "executable": false
   },
   {
@@ -6952,6 +7078,20 @@
     "executable": true
   },
   {
+    "file": "recipes/annotations.md",
+    "block": 2,
+    "heading": "Reference lines, bands, and notes",
+    "mode": "complete",
+    "environment": "node-esm",
+    "receivers": [],
+    "resources": [
+      "source: \"points\""
+    ],
+    "prerequisites": "Run this standalone ES module; all data and imports are included.",
+    "sha256": "d687c11a14af796a94ef3448788dec1f472f04e39b25e70df0f7de2bf431de87",
+    "executable": true
+  },
+  {
     "file": "recipes/bar-chart.md",
     "block": 1,
     "heading": "Minimal grouped flow",
@@ -6960,7 +7100,19 @@
     "receivers": [],
     "resources": [],
     "prerequisites": "Use the Getting Started browser project with a canvas whose id is chart, and serve cars.json from the site root.",
-    "sha256": "89f3c77acf9e23859d6215c03b39a6c11f7a60316181bfaba9402b192256f5bc",
+    "sha256": "8d21766ac90db6e29458985a2196b850885ab629c90846609d2d37b5fe36f30a",
+    "executable": true
+  },
+  {
+    "file": "recipes/bar-chart.md",
+    "block": 2,
+    "heading": "Sort, change the statistic, and redraw",
+    "mode": "complete",
+    "environment": "node-esm",
+    "receivers": [],
+    "resources": [],
+    "prerequisites": "Run this standalone ES module; all data and imports are included.",
+    "sha256": "b089f33fb2df08d03b554c498d9a02197b78f09649dd3783d403d925df3ebcd2",
     "executable": true
   },
   {
@@ -7032,7 +7184,7 @@
     "receivers": [],
     "resources": [],
     "prerequisites": "Use the Getting Started browser project with a canvas whose id is chart, and serve cars.json from the site root.",
-    "sha256": "8e34bb9fcfb0c2b4e2977eb620b734fe17c4f44c555e7e8cf45276b531e77d45",
+    "sha256": "9358a8431312afce0c4c529ec85d84b00a0989cdc16fddfe1577fe0a72b0e5c1",
     "executable": true
   },
   {
@@ -7046,7 +7198,7 @@
       "target: \"errorBand\""
     ],
     "prerequisites": "Use the Getting Started browser project with a canvas whose id is chart, and serve gapminder.json from the site root.",
-    "sha256": "cb80733e62a42b666ce811943d1cdbf12b82e47ba3e83070571f6ca4e82098ad",
+    "sha256": "9b35dfdc2bcd1d72ecc7ffaf7062cc9b72c7255f2f0d53d2250bbecd1fec8d23",
     "executable": true
   },
   {
@@ -7074,6 +7226,18 @@
     "executable": true
   },
   {
+    "file": "recipes/facet.md",
+    "block": 2,
+    "heading": "Change or remove the facet",
+    "mode": "complete",
+    "environment": "node-esm",
+    "receivers": [],
+    "resources": [],
+    "prerequisites": "Run this standalone ES module; all data and imports are included.",
+    "sha256": "de763f686bb6346be7f157b162639c4c709d4fef7fe5229518abbbac904aa280",
+    "executable": true
+  },
+  {
     "file": "recipes/gradient-plot.md",
     "block": 1,
     "heading": "Minimal flow",
@@ -7082,7 +7246,7 @@
     "receivers": [],
     "resources": [],
     "prerequisites": "Use the Getting Started browser project with a canvas whose id is chart, and serve cars.json from the site root.",
-    "sha256": "8f5b9460b33a8313226bbb7bd89961c98e642bfe00a7c2cad50fb9986a6ec8f9",
+    "sha256": "7d65ed4f9ee3521a6dc40c8cc8c8ebf8f4327c5cea759a5ea007ea4504e94387",
     "executable": true
   },
   {
@@ -7094,7 +7258,7 @@
     "receivers": [],
     "resources": [],
     "prerequisites": "Use the Getting Started browser project with a canvas whose id is chart, and serve gapminder.json from the site root.",
-    "sha256": "047e4cadbd40a1bb7aad39bb558664b2c8bfdb935a9f0b988a40ea51a96558b0",
+    "sha256": "fb532fb26c803a937e109c1b095ab14ee7e54d4e9e38dc0e880a2e783ba15db7",
     "executable": true
   },
   {
@@ -7106,7 +7270,7 @@
     "receivers": [],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section.",
-    "sha256": "1f748d28f89e6e0e9c8d3d4bbc23ea23a5cb163d2db93039b23ccb75ea1bb835",
+    "sha256": "fa6390a638a99428fca669c467348cd7cb015a689cd932a3fc968b3dce3da556",
     "executable": false
   },
   {
@@ -7115,9 +7279,11 @@
     "heading": "The library infers",
     "mode": "fragment",
     "environment": "esm-context",
-    "receivers": [],
+    "receivers": [
+      "program"
+    ],
     "resources": [],
-    "prerequisites": "Not a complete program: it continues the setup described in this section.",
+    "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
     "sha256": "c1f7fab3688ea2af575cf7b38e9dce09984001ce6889e83937360bc60b9d5e71",
     "executable": false
   },
@@ -7130,7 +7296,7 @@
     "receivers": [],
     "resources": [],
     "prerequisites": "Use the Getting Started browser project with a canvas whose id is chart, and serve cars.json from the site root.",
-    "sha256": "41bf922ea145d680ed4f1a535666890f10197578f82ca899fe395faf01fba488",
+    "sha256": "6d4621ae0530b8bd3a9f0c11c462e9cc21e19bf33cc69eb1301771b5dae017ae",
     "executable": true
   },
   {
@@ -7142,7 +7308,7 @@
     "receivers": [],
     "resources": [],
     "prerequisites": "Use the Getting Started browser project with a canvas whose id is chart, and serve gapminder.json from the site root.",
-    "sha256": "f3bd26dd4dbf21ed5249135916d3b1b525310de1cfbbda2d8a76402988d28ca9",
+    "sha256": "d542dc4cb1ba0b6acdbd0b4019ab239bc8759f8f1049e22c6f8dd184bc8f9333",
     "executable": true
   },
   {
@@ -7166,7 +7332,7 @@
     "receivers": [],
     "resources": [],
     "prerequisites": "Use the Getting Started browser project with a canvas whose id is chart, and serve cars.json from the site root.",
-    "sha256": "416aa1e8075360884c20bd584bf00fbd3c7231ced64d79602a6786cc56ffd054",
+    "sha256": "ad697e434055519505af0841fac206da7b3042e9b5860d07a0813ac2aa0a791e",
     "executable": true
   },
   {
@@ -7216,7 +7382,7 @@
     "receivers": [],
     "resources": [],
     "prerequisites": "Use the Getting Started browser project with a canvas whose id is chart, and serve cars.json from the site root.",
-    "sha256": "16dd405bcaa7ab6ae5a1af3d4ccb0db05dd9ac81484f54bfd3b26b427a514187",
+    "sha256": "11172c47d58de4e16edc90042822529a31013924a52da1dfa13085587bf5e5e6",
     "executable": true
   },
   {
@@ -7228,7 +7394,7 @@
     "receivers": [],
     "resources": [],
     "prerequisites": "Use the Getting Started browser project with a canvas whose id is chart, and serve gapminder.json from the site root.",
-    "sha256": "5822295bb78d32ca0f29d713b32adfd84683ebd40a7edc151d7d97ab62a0fbcc",
+    "sha256": "dcafdcc5aa398a94470d765aaa00d671850820fcfe69c5b0f1bee1be91db2205",
     "executable": true
   },
   {
@@ -7240,7 +7406,19 @@
     "receivers": [],
     "resources": [],
     "prerequisites": "Use the Getting Started browser project with a canvas whose id is chart, and serve cars.json from the site root.",
-    "sha256": "0817cc6ef81bee8dcaee5ffbe05185ebc204968f4792e6f8f8356fde5ba42f53",
+    "sha256": "3ef3eff76bc862862b6a2fd014b5097a2385b81de559806b6b14645a54a4a9d1",
+    "executable": true
+  },
+  {
+    "file": "recipes/regression-scatterplot.md",
+    "block": 2,
+    "heading": "Start from one call, then revise it",
+    "mode": "complete",
+    "environment": "node-esm",
+    "receivers": [],
+    "resources": [],
+    "prerequisites": "Run this standalone ES module; all data and imports are included.",
+    "sha256": "fb49a67b39ceee5c926924715d362f0b270ca07215244dc781b25110c88fae05",
     "executable": true
   },
   {
@@ -7252,7 +7430,7 @@
     "receivers": [],
     "resources": [],
     "prerequisites": "Use the Getting Started browser project with a canvas whose id is chart, and serve nightingale_rose.json from the site root.",
-    "sha256": "735400e1f6e93cb3e34c57fc86ff7a4689f04f2ac424121c8b0679183ddf738c",
+    "sha256": "a95d8095dffbe80515843d59904058cd337f0c5b5d3520a92749429f75470187",
     "executable": true
   },
   {
@@ -7264,7 +7442,7 @@
     "receivers": [],
     "resources": [],
     "prerequisites": "Use the Getting Started browser project with a canvas whose id is chart, and serve cars.json from the site root.",
-    "sha256": "d41dd927967b88ee79058867369c53405e149f45aec10bc9f648995ff185f4fb",
+    "sha256": "133889539698ccf6e22686ba3ce296838b42f705d39823ba8b1a7d10aa6cd42a",
     "executable": true
   },
   {

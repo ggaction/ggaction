@@ -38,7 +38,8 @@
     "createThetaAxisTitle"
   ],
   "editableVia": [
-    "editThetaAxis"
+    "editThetaAxis",
+    "removeThetaAxis"
   ],
   "supports": {
     "entryPoints": [

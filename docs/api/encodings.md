@@ -33,6 +33,12 @@ transition cannot discard custom family settings`) and the earlier program stays
 valid. Append `removeLegend()`, then the encoding, then `createLegend()` with the
 settings for the new family:
 
+<!-- snippet-context:start -->
+
+> **Runnable complete example.** Run this standalone ES module; all data and imports are included.
+
+<!-- snippet-context:end -->
+
 ```javascript
 import { chart } from "ggaction";
 import { getErrorDetails } from "ggaction/diagnostics";
@@ -359,7 +365,7 @@ without deleting its named scale, source dataset, or coordinate:
 
 <!-- snippet-context:start -->
 
-> **Fragment.** Not a complete program: it continues the setup described in this section.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `encodedPoints` from that setup.
 
 <!-- snippet-context:end -->
 

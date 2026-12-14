@@ -34,7 +34,8 @@
     "editYAxisTitle"
   ],
   "editableVia": [
-    "editYAxis"
+    "editYAxis",
+    "removeYAxis"
   ],
   "supports": {
     "entryPoints": [

@@ -3,15 +3,15 @@
 This tutorial uses a grouped bar chart as one concrete bar-chart layout. It
 aggregates job percentages by year and places the mean for men and women side
 by side. The complete module uses the public npm package. The repository also contains a
-[runnable browser example](https://github.com/ggaction/ggaction/tree/78e9861aa146498869af2b4aa8c13bba54d404a5/examples/jobs-grouped-bar)
-and its [complete program](https://github.com/ggaction/ggaction/blob/78e9861aa146498869af2b4aa8c13bba54d404a5/examples/jobs-grouped-bar/program.js).
+[runnable browser example](https://github.com/ggaction/ggaction/tree/main/examples/jobs-grouped-bar)
+and its [complete program](https://github.com/ggaction/ggaction/blob/main/examples/jobs-grouped-bar/program.js).
 
 Start with the Vite project from [Getting Started](../../../getting-started/), then
 place the tutorial dataset in Vite's public directory:
 
 ```bash
 mkdir -p public
-curl --fail --location https://raw.githubusercontent.com/ggaction/ggaction/78e9861aa146498869af2b4aa8c13bba54d404a5/data/jobs.json --output public/jobs.json
+curl --fail --location https://raw.githubusercontent.com/ggaction/ggaction/main/data/jobs.json --output public/jobs.json
 ```
 
 ## Example with real data
@@ -69,11 +69,7 @@ const rows = jobs.filter(
 );
 
 const program = chart()
-  .createCanvas({
-    width: 720,
-    height: 460,
-    margin: { top: 40, right: 140, bottom: 70, left: 80 }
-  })
+  .createCanvas({ width: 720, height: 460 })
   .createData({ id: "jobs", values: rows })
   .createBarPlot({
     id: "bars",
@@ -94,7 +90,7 @@ const program = chart()
 render(program, document.querySelector("#chart").getContext("2d"));
 ```
 
-The `margin` passed to `createCanvas` is optional: without it, the default layout makes room for the guides this chart draws.
+The default layout makes room for the axes and the legend by itself.
 
 ## What the actions establish
 
@@ -115,7 +111,7 @@ stay fixed and are independent of PNG output density.
 > **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 ```javascript
-program.encodeBarWidth({ pixels: 14 });
+const fixedWidth = program.encodeBarWidth({ pixels: 14 });
 ```
 
 Advanced offset padding changes slot bandwidth while retaining each year band:
@@ -123,7 +119,7 @@ Advanced offset padding changes slot bandwidth while retaining each year band:
 > **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 ```javascript
-program.encodeXOffset({
+const spaced = program.encodeXOffset({
   field: "sex",
   paddingInner: 0.2,
   paddingOuter: 0.1
@@ -139,6 +135,25 @@ existing legend:
 ```javascript
 const stacked = program.encodeColor({ field: "sex", layout: "stack" });
 ```
+
+## Sort and redraw
+
+Later requests are calls appended to `program`. Sorting keeps the grouping and
+the legend; redrawing keeps the order, the mean, and the two series:
+
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
+
+```javascript
+const sorted = program.orderCategories({
+  by: { field: "perc", aggregate: "mean" },
+  direction: "descending"
+});
+const asDots = sorted.switchMark({ to: "dot" });
+```
+
+[Editing a Chart](../../../editing-charts/) lists the call for every other change,
+and [Revise a Chart by Appending Calls](../../../revise-by-appending/) walks through
+a sequence of them.
 
 ## Key action trace
 
@@ -165,8 +180,8 @@ program
 
 ## Run and continue
 
-- Serve the repository root and open `examples/jobs-grouped-bar/`.
-- View the [complete chart program](https://github.com/ggaction/ggaction/blob/78e9861aa146498869af2b4aa8c13bba54d404a5/examples/jobs-grouped-bar/program.js).
+- Run the complete program in the [Getting Started](../../../getting-started/) project, or clone the repository, serve its root, and open `examples/jobs-grouped-bar/`.
+- View the [complete chart program](https://github.com/ggaction/ggaction/blob/main/examples/jobs-grouped-bar/program.js).
 - Continue with [Position encodings](../../../api/position-encodings/),
  [Series encodings](../../../api/series-encodings/), and
  [Constant appearance](../../../api/appearance/), or review the

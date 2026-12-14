@@ -32,7 +32,8 @@
     "editSemantic"
   ],
   "editableVia": [
-    "editParallelAxis"
+    "editParallelAxis",
+    "removeParallelAxis"
   ],
   "supports": {
     "entryPoints": [

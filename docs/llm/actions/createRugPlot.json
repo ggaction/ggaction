@@ -40,7 +40,8 @@
     "encodeAngle"
   ],
   "editableVia": [
-    "editPlot"
+    "editPlot",
+    "removeMark"
   ],
   "supports": {
     "entryPoints": [

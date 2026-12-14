@@ -13,8 +13,7 @@ Decision sequence: histogram, density, and ECDF facades → weighted transforms.
 ## Complete program
 
 ```javascript
-import { chart, hconcat } from "ggaction";
-import { render } from "ggaction";
+import { chart, hconcat, render } from "ggaction";
 
 export function createWeightedDistributionsWorkflow() {
   const base = chart()
@@ -52,3 +51,5 @@ Histogram and KDE use `{ field, kind: "frequency" }`; ECDF takes the weight fiel
 
 [Authoring conventions](../../../concepts/authoring-conventions/) · [Data policies](../../../api/data/policies/) ·
 [Complete action reference](../../../reference/actions/)
+
+**Change this chart:** append one call per request. [Editing a Chart](../../../editing-charts/) lists the call for each change.

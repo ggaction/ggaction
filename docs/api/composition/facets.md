@@ -474,7 +474,7 @@ one-header-per-cell layout. A row or column role switches to separate strips:
 
 <!-- snippet-context:start -->
 
-> **Fragment.** Not a complete program: it continues the setup described in this section.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `matrix` from that setup.
 
 <!-- snippet-context:end -->
 

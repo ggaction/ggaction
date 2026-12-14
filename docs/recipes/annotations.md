@@ -67,6 +67,12 @@ takes a data value; a statistical reference computes its value from a mark's
 rows and follows later data revisions; an annotation places one note at a data
 position. This module runs in Node.js or a browser and includes its rows.
 
+<!-- snippet-context:start -->
+
+> **Runnable complete example.** Run this standalone ES module; all data and imports are included.
+
+<!-- snippet-context:end -->
+
 ```javascript
 import { chart } from "ggaction";
 

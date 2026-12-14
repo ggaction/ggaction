@@ -41,7 +41,8 @@
     "createGuides"
   ],
   "editableVia": [
-    "editPlot"
+    "editPlot",
+    "removeMark"
   ],
   "supports": {
     "entryPoints": [

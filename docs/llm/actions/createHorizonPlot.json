@@ -40,6 +40,7 @@
   ],
   "editableVia": [
     "editPlot",
+    "removeMark",
     "editHorizon",
     "editAreaMark"
   ],

@@ -952,7 +952,7 @@
         ]
       },
       "authoringRoles": [
-        "H2"
+        "H3"
       ],
       "wraps": [
         "editSemantic"
@@ -1025,7 +1025,7 @@
         ]
       },
       "authoringRoles": [
-        "H2"
+        "H3"
       ],
       "wraps": [
         "editSemantic"
@@ -1097,7 +1097,7 @@
         ]
       },
       "authoringRoles": [
-        "H2"
+        "H3"
       ],
       "wraps": [
         "editSemantic"
@@ -2645,7 +2645,8 @@
         "createDerivedData"
       ],
       "editableVia": [
-        "editParameter"
+        "editParameter",
+        "removeParameter"
       ],
       "supports": {
         "entryPoints": [
@@ -4254,7 +4255,7 @@
         ]
       },
       "authoringRoles": [
-        "H2"
+        "H3"
       ],
       "wraps": [
         "createDerivedData",
@@ -4385,7 +4386,7 @@
         ]
       },
       "authoringRoles": [
-        "H2"
+        "H3"
       ],
       "wraps": [
         "createDerivedData"
@@ -4551,7 +4552,7 @@
         ]
       },
       "authoringRoles": [
-        "H2"
+        "H3"
       ],
       "wraps": [
         "editDerivedData"
@@ -5277,7 +5278,7 @@
         ]
       },
       "authoringRoles": [
-        "H2"
+        "H3"
       ],
       "wraps": [
         "editDerivedData"
@@ -5397,7 +5398,7 @@
         ]
       },
       "authoringRoles": [
-        "H2"
+        "H3"
       ],
       "wraps": [
         "editDerivedData"
@@ -5497,7 +5498,7 @@
         ]
       },
       "authoringRoles": [
-        "H2"
+        "H3"
       ],
       "wraps": [
         "editDerivedData"
@@ -5740,7 +5741,7 @@
         ]
       },
       "authoringRoles": [
-        "H2"
+        "H3"
       ],
       "wraps": [
         "editDerivedData"
@@ -5882,7 +5883,7 @@
         ]
       },
       "authoringRoles": [
-        "H2"
+        "H3"
       ],
       "wraps": [
         "createDerivedData"
@@ -16911,6 +16912,7 @@
       "editableVia": [
         "editPlot",
         "switchMark",
+        "removeMark",
         "editBoxPlot"
       ],
       "supports": {
@@ -17246,6 +17248,7 @@
       "editableVia": [
         "editPlot",
         "switchMark",
+        "removeMark",
         "editGradientPlot"
       ],
       "supports": {
@@ -17549,6 +17552,7 @@
       "editableVia": [
         "editPlot",
         "switchMark",
+        "removeMark",
         "editViolinPlot"
       ],
       "supports": {
@@ -17808,8 +17812,8 @@
         "editSemantic"
       ],
       "editableVia": [
-        "editParallelAxis",
-        "removeParallelAxes"
+        "removeParallelAxes",
+        "editParallelAxis"
       ],
       "supports": {
         "entryPoints": [
@@ -17990,7 +17994,8 @@
         "editSemantic"
       ],
       "editableVia": [
-        "editParallelAxis"
+        "editParallelAxis",
+        "removeParallelAxis"
       ],
       "supports": {
         "entryPoints": [
@@ -18371,7 +18376,8 @@
         "createXAxisTitle"
       ],
       "editableVia": [
-        "editXAxis"
+        "editXAxis",
+        "removeXAxis"
       ],
       "supports": {
         "entryPoints": [
@@ -18510,7 +18516,8 @@
         "createYAxisTitle"
       ],
       "editableVia": [
-        "editYAxis"
+        "editYAxis",
+        "removeYAxis"
       ],
       "supports": {
         "entryPoints": [
@@ -21780,7 +21787,8 @@
         "editXAxisTitle"
       ],
       "editableVia": [
-        "editXAxis"
+        "editXAxis",
+        "removeXAxis"
       ],
       "supports": {
         "entryPoints": [
@@ -21902,7 +21910,8 @@
         "editYAxisTitle"
       ],
       "editableVia": [
-        "editYAxis"
+        "editYAxis",
+        "removeYAxis"
       ],
       "supports": {
         "entryPoints": [
@@ -22204,7 +22213,8 @@
         "createVerticalGrid"
       ],
       "editableVia": [
-        "editGrid"
+        "editGrid",
+        "removeGrid"
       ],
       "supports": {
         "entryPoints": [
@@ -22893,7 +22903,8 @@
         "editVerticalGrid"
       ],
       "editableVia": [
-        "editGrid"
+        "editGrid",
+        "removeGrid"
       ],
       "supports": {
         "entryPoints": [
@@ -23071,7 +23082,8 @@
       ],
       "wraps": [],
       "editableVia": [
-        "editLegend"
+        "editLegend",
+        "removeLegend"
       ],
       "supports": {
         "entryPoints": [
@@ -23306,7 +23318,8 @@
         "editSemantic"
       ],
       "editableVia": [
-        "editLegend"
+        "editLegend",
+        "removeLegend"
       ],
       "supports": {
         "entryPoints": [
@@ -24477,7 +24490,8 @@
         "editFacetSource"
       ],
       "editableVia": [
-        "editTitle"
+        "editTitle",
+        "removeTitle"
       ],
       "supports": {
         "entryPoints": [
@@ -24629,7 +24643,8 @@
         "editSemantic"
       ],
       "editableVia": [
-        "editTitle"
+        "editTitle",
+        "removeTitle"
       ],
       "supports": {
         "entryPoints": [
@@ -24920,13 +24935,14 @@
         ]
       },
       "authoringRoles": [
-        "H2"
+        "H3"
       ],
       "wraps": [
         "editSemantic"
       ],
       "editableVia": [
-        "editCoordinate"
+        "editCoordinate",
+        "removeCoordinate"
       ],
       "supports": {
         "entryPoints": [
@@ -25218,13 +25234,14 @@
         ]
       },
       "authoringRoles": [
-        "H2"
+        "H3"
       ],
       "wraps": [
         "editSemantic"
       ],
       "editableVia": [
-        "editScale"
+        "editScale",
+        "removeScale"
       ],
       "supports": {
         "entryPoints": [
@@ -25435,7 +25452,7 @@
         ]
       },
       "authoringRoles": [
-        "H2"
+        "H3"
       ],
       "wraps": [
         "editScale"
@@ -25610,7 +25627,7 @@
         ]
       },
       "authoringRoles": [
-        "H2"
+        "H3"
       ],
       "wraps": [
         "editScale"
@@ -25784,7 +25801,7 @@
         ]
       },
       "authoringRoles": [
-        "H2"
+        "H3"
       ],
       "wraps": [
         "editScale"
@@ -25912,7 +25929,7 @@
         ]
       },
       "authoringRoles": [
-        "H2"
+        "H3"
       ],
       "wraps": [
         "editScale"
@@ -26040,7 +26057,7 @@
         ]
       },
       "authoringRoles": [
-        "H2"
+        "H3"
       ],
       "wraps": [
         "editScale"
@@ -26214,7 +26231,7 @@
         ]
       },
       "authoringRoles": [
-        "H2"
+        "H3"
       ],
       "wraps": [
         "editScale"
@@ -26369,7 +26386,7 @@
         ]
       },
       "authoringRoles": [
-        "H2"
+        "H3"
       ],
       "wraps": [
         "editScale"
@@ -26507,7 +26524,7 @@
         ]
       },
       "authoringRoles": [
-        "H2"
+        "H3"
       ],
       "wraps": [
         "editScale"
@@ -26671,7 +26688,7 @@
         ]
       },
       "authoringRoles": [
-        "H2"
+        "H3"
       ],
       "wraps": [
         "editScale"
@@ -26831,7 +26848,7 @@
         ]
       },
       "authoringRoles": [
-        "H2"
+        "H3"
       ],
       "wraps": [
         "editScale"
@@ -26954,7 +26971,7 @@
         ]
       },
       "authoringRoles": [
-        "H2"
+        "H3"
       ],
       "wraps": [
         "editScale"
@@ -27077,7 +27094,7 @@
         ]
       },
       "authoringRoles": [
-        "H2"
+        "H3"
       ],
       "wraps": [
         "editScale"
@@ -27180,7 +27197,7 @@
         ]
       },
       "authoringRoles": [
-        "H2"
+        "H3"
       ],
       "wraps": [
         "editScale"
@@ -27313,7 +27330,7 @@
         ]
       },
       "authoringRoles": [
-        "H2"
+        "H3"
       ],
       "wraps": [
         "editScale"
@@ -29828,7 +29845,8 @@
         "createThetaAxisTitle"
       ],
       "editableVia": [
-        "editThetaAxis"
+        "editThetaAxis",
+        "removeThetaAxis"
       ],
       "supports": {
         "entryPoints": [
@@ -29940,7 +29958,8 @@
         "createRadialAxisTitle"
       ],
       "editableVia": [
-        "editRadialAxis"
+        "editRadialAxis",
+        "removeRadialAxis"
       ],
       "supports": {
         "entryPoints": [
@@ -30059,7 +30078,8 @@
         "editThetaAxisTitle"
       ],
       "editableVia": [
-        "editThetaAxis"
+        "editThetaAxis",
+        "removeThetaAxis"
       ],
       "supports": {
         "entryPoints": [
@@ -30162,7 +30182,8 @@
         "editRadialAxisTitle"
       ],
       "editableVia": [
-        "editRadialAxis"
+        "editRadialAxis",
+        "removeRadialAxis"
       ],
       "supports": {
         "entryPoints": [
@@ -34358,7 +34379,8 @@
       ],
       "editableVia": [
         "editPlot",
-        "switchMark"
+        "switchMark",
+        "removeMark"
       ],
       "supports": {
         "entryPoints": [
@@ -34524,7 +34546,8 @@
         "createGuides"
       ],
       "editableVia": [
-        "editPlot"
+        "editPlot",
+        "removeMark"
       ],
       "supports": {
         "entryPoints": [
@@ -34687,6 +34710,7 @@
       "editableVia": [
         "editPlot",
         "switchMark",
+        "removeMark",
         "editEndpointPlot"
       ],
       "supports": {
@@ -34868,6 +34892,7 @@
       "editableVia": [
         "editPlot",
         "switchMark",
+        "removeMark",
         "editEndpointPlot"
       ],
       "supports": {
@@ -35056,6 +35081,7 @@
       ],
       "editableVia": [
         "editPlot",
+        "removeMark",
         "editEndpointPlot"
       ],
       "supports": {
@@ -35373,6 +35399,7 @@
       "editableVia": [
         "editPlot",
         "switchMark",
+        "removeMark",
         "editECDFPlot"
       ],
       "supports": {
@@ -35681,7 +35708,8 @@
         "encodeY"
       ],
       "editableVia": [
-        "editPlot"
+        "editPlot",
+        "removeMark"
       ],
       "supports": {
         "entryPoints": [
@@ -35860,7 +35888,8 @@
       ],
       "editableVia": [
         "editPlot",
-        "switchMark"
+        "switchMark",
+        "removeMark"
       ],
       "supports": {
         "entryPoints": [
@@ -36087,7 +36116,8 @@
       ],
       "editableVia": [
         "editPlot",
-        "switchMark"
+        "switchMark",
+        "removeMark"
       ],
       "supports": {
         "entryPoints": [
@@ -36256,7 +36286,8 @@
         "encodePointRadius"
       ],
       "editableVia": [
-        "editPlot"
+        "editPlot",
+        "removeMark"
       ],
       "supports": {
         "entryPoints": [
@@ -36416,7 +36447,8 @@
         "encodeColor"
       ],
       "editableVia": [
-        "editPlot"
+        "editPlot",
+        "removeMark"
       ],
       "supports": {
         "entryPoints": [
@@ -36569,6 +36601,7 @@
       ],
       "editableVia": [
         "editPlot",
+        "removeMark",
         "editRadarPlot"
       ],
       "supports": {
@@ -36821,7 +36854,8 @@
         "encodeAngle"
       ],
       "editableVia": [
-        "editPlot"
+        "editPlot",
+        "removeMark"
       ],
       "supports": {
         "entryPoints": [
@@ -36961,7 +36995,8 @@
       ],
       "editableVia": [
         "editPlot",
-        "switchMark"
+        "switchMark",
+        "removeMark"
       ],
       "supports": {
         "entryPoints": [
@@ -37134,7 +37169,8 @@
       ],
       "editableVia": [
         "editPlot",
-        "switchMark"
+        "switchMark",
+        "removeMark"
       ],
       "supports": {
         "entryPoints": [
@@ -37312,6 +37348,7 @@
       "editableVia": [
         "editPlot",
         "switchMark",
+        "removeMark",
         "editRaincloudPlot"
       ],
       "supports": {
@@ -37934,7 +37971,8 @@
       ],
       "editableVia": [
         "editPlot",
-        "switchMark"
+        "switchMark",
+        "removeMark"
       ],
       "supports": {
         "entryPoints": [
@@ -38122,7 +38160,8 @@
       ],
       "editableVia": [
         "editPlot",
-        "switchMark"
+        "switchMark",
+        "removeMark"
       ],
       "supports": {
         "entryPoints": [
@@ -38330,7 +38369,8 @@
       ],
       "editableVia": [
         "editPlot",
-        "switchMark"
+        "switchMark",
+        "removeMark"
       ],
       "supports": {
         "entryPoints": [
@@ -38492,7 +38532,8 @@
         "createGuides"
       ],
       "editableVia": [
-        "editPlot"
+        "editPlot",
+        "removeMark"
       ],
       "supports": {
         "entryPoints": [
@@ -38980,7 +39021,8 @@
       ],
       "editableVia": [
         "editPlot",
-        "switchMark"
+        "switchMark",
+        "removeMark"
       ],
       "supports": {
         "entryPoints": [
@@ -39140,7 +39182,8 @@
       ],
       "editableVia": [
         "editPlot",
-        "switchMark"
+        "switchMark",
+        "removeMark"
       ],
       "supports": {
         "entryPoints": [
@@ -39304,7 +39347,8 @@
       ],
       "editableVia": [
         "editPlot",
-        "switchMark"
+        "switchMark",
+        "removeMark"
       ],
       "supports": {
         "entryPoints": [
@@ -39469,6 +39513,7 @@
       "editableVia": [
         "editPlot",
         "switchMark",
+        "removeMark",
         "editDensity",
         "editAreaMark"
       ],
@@ -39697,6 +39742,7 @@
       ],
       "editableVia": [
         "editPlot",
+        "removeMark",
         "editHorizon",
         "editAreaMark"
       ],
@@ -39886,7 +39932,8 @@
       ],
       "editableVia": [
         "editPlot",
-        "switchMark"
+        "switchMark",
+        "removeMark"
       ],
       "supports": {
         "entryPoints": [
@@ -41270,7 +41317,7 @@
         ]
       },
       "authoringRoles": [
-        "H2"
+        "H3"
       ],
       "wraps": [
         "editSemantic"
@@ -41496,7 +41543,7 @@
         ]
       },
       "authoringRoles": [
-        "H2"
+        "H3"
       ],
       "wraps": [
         "editSemantic"
@@ -45408,7 +45455,7 @@
         ]
       },
       "authoringRoles": [
-        "H2"
+        "H3"
       ],
       "wraps": [
         "editSemantic"

@@ -75,6 +75,12 @@ Each change is one call appended to the chart you have; see
 [Editing a Chart](../editing-charts.md) for every other request. This module
 runs in Node.js or a browser and includes its rows:
 
+<!-- snippet-context:start -->
+
+> **Runnable complete example.** Run this standalone ES module; all data and imports are included.
+
+<!-- snippet-context:end -->
+
 ```javascript
 import { chart } from "ggaction";
 

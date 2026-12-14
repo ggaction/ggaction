@@ -6,15 +6,15 @@ This tutorial filters the cars dataset to Japan and the USA, maps point size to
 Acceleration and point color/shape to Origin, then adds one linear fit and 95%
 mean-response confidence band per Origin. The complete module uses the public
 npm package. The repository also contains a
-[runnable browser example](https://github.com/ggaction/ggaction/tree/78e9861aa146498869af2b4aa8c13bba54d404a5/examples/cars-regression-scatterplot)
-and its [complete program](https://github.com/ggaction/ggaction/blob/78e9861aa146498869af2b4aa8c13bba54d404a5/examples/cars-regression-scatterplot/program.js).
+[runnable browser example](https://github.com/ggaction/ggaction/tree/main/examples/cars-regression-scatterplot)
+and its [complete program](https://github.com/ggaction/ggaction/blob/main/examples/cars-regression-scatterplot/program.js).
 
 Start with the Vite project from [Getting Started](../../../getting-started/), then
 place the tutorial dataset in Vite's public directory:
 
 ```bash
 mkdir -p public
-curl --fail --location https://raw.githubusercontent.com/ggaction/ggaction/78e9861aa146498869af2b4aa8c13bba54d404a5/data/cars.json --output public/cars.json
+curl --fail --location https://raw.githubusercontent.com/ggaction/ggaction/main/data/cars.json --output public/cars.json
 ```
 
 ## Complete program
@@ -29,11 +29,7 @@ if (!response.ok) throw new Error(`Failed to load cars: ${response.status}`);
 const cars = await response.json();
 
 const program = chart()
-  .createCanvas({
-    width: 760,
-    height: 480,
-    margin: { top: 40, right: 190, bottom: 70, left: 80 }
-  })
+  .createCanvas({ width: 760, height: 480 })
   .createData({ id: "cars", values: cars })
   .createPointMark({ id: "points" })
   .encodeX({
@@ -66,7 +62,7 @@ const program = chart()
 render(program, document.querySelector("#chart").getContext("2d"));
 ```
 
-The `margin` passed to `createCanvas` is optional: without it, the default layout makes room for the guides this chart draws.
+The default layout makes room for the guides this chart draws.
 
 ## What the actions establish
 
@@ -113,9 +109,11 @@ program
 
 ## Run and continue
 
-- Serve the repository root and open `examples/cars-regression-scatterplot/`.
+- Run the complete program in the [Getting Started](../../../getting-started/) project, or clone the repository, serve its root, and open `examples/cars-regression-scatterplot/`.
 - Read the [regression API](../../../api/regression/) for inference and options.
 - Use [Appearance encodings](../../../api/appearance/) to customize point size,
  shape, and opacity.
 - Export the same immutable program with
  [PNG rendering](../../../api/rendering/#png-output).
+
+**Change this chart:** append one call per request. [Editing a Chart](../../../editing-charts/) lists the call for each change.

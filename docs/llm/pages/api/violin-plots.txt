@@ -157,7 +157,7 @@ The owner ID stays stable while the action creates a new immutable density-data
 revision and reconciles orientation, scales, axes, grid, selections, and
 highlights. Use the lower actions for a single resource decision:
 
-> **Fragment.** Not a complete program: it continues the setup described in this section.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 ```javascript
 const revised = program

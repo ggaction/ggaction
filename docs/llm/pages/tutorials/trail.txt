@@ -1,4 +1,4 @@
-# Show width along a series
+# Show Width Along a Series
 
 Keep position and sample width separate. These two signals have constant vertical
 positions while the first ribbon widens and the second narrows.
@@ -87,3 +87,5 @@ them. Resizing the Canvas changes position spacing while retaining those screen
 widths. A computed dataset can supply a calculated width field without changing the
 original measurements. See [Trail options](../../../api/trail/) for curves, missing
 samples, Polar paths, labels, clipping and effects.
+
+**Change this chart:** append one call per request. [Editing a Chart](../../../editing-charts/) lists the call for each change.

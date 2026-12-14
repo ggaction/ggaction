@@ -63,7 +63,7 @@ either endpoint-specific property. An empty result is valid.
 > **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup. It refers to `source: "cars"`.
 
 ```javascript
-program.filterData({
+const updated = program.filterData({
   id: "midDisplacementCars",
   source: "cars",
   field: "Displacement",
@@ -192,7 +192,7 @@ line/area series path, arc sector, or rule. Stacked bars additionally support
 > **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup. It refers to `target: "bars"`.
 
 ```javascript
-program.filterMarks({
+const updated = program.filterMarks({
   target: "bars",
   grain: "stack",
   channel: "y2",

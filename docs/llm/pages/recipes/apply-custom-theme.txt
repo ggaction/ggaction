@@ -13,8 +13,7 @@ Decision sequence: scatterplot → theme and mark-style editing.
 ## Complete program
 
 ```javascript
-import { chart, hconcat } from "ggaction";
-import { render } from "ggaction";
+import { chart, hconcat, render } from "ggaction";
 
 export function createCustomThemeWorkflow() {
   const base = chart()
@@ -63,3 +62,5 @@ Read [appearance provenance](../../../inspection/#appearance-provenance) to see 
 
 [Authoring conventions](../../../concepts/authoring-conventions/) · [Data policies](../../../api/data/policies/) ·
 [Complete action reference](../../../reference/actions/)
+
+**Change this chart:** append one call per request. [Editing a Chart](../../../editing-charts/) lists the call for each change.

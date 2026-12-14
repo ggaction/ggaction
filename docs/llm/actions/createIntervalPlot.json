@@ -40,7 +40,8 @@
     "encodeY"
   ],
   "editableVia": [
-    "editPlot"
+    "editPlot",
+    "removeMark"
   ],
   "supports": {
     "entryPoints": [

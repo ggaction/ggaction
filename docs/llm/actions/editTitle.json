@@ -31,7 +31,8 @@
     "editSemantic"
   ],
   "editableVia": [
-    "editTitle"
+    "editTitle",
+    "removeTitle"
   ],
   "supports": {
     "entryPoints": [

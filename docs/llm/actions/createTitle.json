@@ -32,7 +32,8 @@
     "editFacetSource"
   ],
   "editableVia": [
-    "editTitle"
+    "editTitle",
+    "removeTitle"
   ],
   "supports": {
     "entryPoints": [

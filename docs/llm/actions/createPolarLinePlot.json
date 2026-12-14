@@ -40,7 +40,8 @@
     "encodeColor"
   ],
   "editableVia": [
-    "editPlot"
+    "editPlot",
+    "removeMark"
   ],
   "supports": {
     "entryPoints": [

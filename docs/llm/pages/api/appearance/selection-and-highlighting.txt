@@ -62,7 +62,7 @@ histogram stack semantically with:
 > **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup. It refers to `target: "bars"`.
 
 ```javascript
-program.selectMarks({
+const updated = program.selectMarks({
   target: "bars",
   grain: "stack",
   channel: "y2",
@@ -154,7 +154,7 @@ row-selection interfaces without adding hidden columns to the data.
 > **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup. It refers to `target: "trends"`.
 
 ```javascript
-program.highlightMarks({
+const updated = program.highlightMarks({
   target: "trends",
   select: { field: "Origin", op: "eq", value: "Japan" },
   stroke: "#dc2626",

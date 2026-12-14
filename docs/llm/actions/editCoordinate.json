@@ -25,13 +25,14 @@
     ]
   },
   "authoringRoles": [
-    "H2"
+    "H3"
   ],
   "wraps": [
     "editSemantic"
   ],
   "editableVia": [
-    "editCoordinate"
+    "editCoordinate",
+    "removeCoordinate"
   ],
   "supports": {
     "entryPoints": [

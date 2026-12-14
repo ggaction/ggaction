@@ -1,4 +1,4 @@
-# Hierarchy tutorial
+# Hierarchy Tutorial
 
 A hierarchy describes parent-child meaning. A layout computes positions, and a plot draws those positions. Keeping these steps separate lets two views share the same source while using different layouts.
 
@@ -90,7 +90,7 @@ export function createWorldPopulationSunburst(gapminder) {
 
 ## Run the examples
 
-Serve the repository over HTTP and open [the tree example](https://github.com/ggaction/ggaction/tree/78e9861aa146498869af2b4aa8c13bba54d404a5/examples/tree-layouts) or [the treemap example](https://github.com/ggaction/ggaction/tree/78e9861aa146498869af2b4aa8c13bba54d404a5/examples/treemap-layouts). Their programs, `examples/tree-layouts/program.js` and `examples/treemap-layouts/program.js`, draw the small figures on this page.
+Serve the repository over HTTP and open [the tree example](https://github.com/ggaction/ggaction/tree/main/examples/tree-layouts) or [the treemap example](https://github.com/ggaction/ggaction/tree/main/examples/treemap-layouts). Their programs, `examples/tree-layouts/program.js` and `examples/treemap-layouts/program.js`, draw the small figures on this page.
 
 Use the Getting Started browser module setup with a canvas whose id is `chart`. This is the complete vertical tree program:
 
@@ -265,3 +265,5 @@ Slice-dice alternates subdivision directions. Squarify chooses rows to reduce ex
 Use `reviseData` for source values or `editHierarchyData` for hierarchy input policy. Both update the full dependent layout and plot closure. Unknown parents or invalid values reject the revision, leaving the earlier program and trace intact.
 
 Removing a mark keeps its reusable layout. Remove the layout before its hierarchy, and remove the hierarchy before its source dataset. Shared or authored dependents are never silently discarded. See [Hierarchy resources and plots](../../../api/hierarchy/) for complete signatures, defaults, grouped and nested source forms, labels, sorting and removal rules.
+
+**Change this chart:** append one call per request. [Editing a Chart](../../../editing-charts/) lists the call for each change.

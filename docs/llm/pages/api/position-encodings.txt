@@ -92,10 +92,10 @@ areas, signed values, duplicate group/x rows, or missing positions.
 
 ## Polar positions
 
-> **Fragment.** Not a complete program: it continues the setup described in this section.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 ```javascript
-program
+const updated = program
   .encodeTheta({ field: "angle" })
   .encodeR({ field: "distance" })
   .encodePointRadius({ value: 3 });
@@ -128,10 +128,10 @@ On an Arc mark with categorical theta, `encodeR` can aggregate a measure per
 category and encode either annular area or radial length. This fragment assumes
 `program` already has data with `category` and non-negative numeric `value` fields:
 
-> **Fragment.** Not a complete program: it continues the setup described in this section.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 ```javascript
-program
+const updated = program
   .createArcMark({ innerRadius: 0.5 })
   .encodeTheta({ field: "category", fieldType: "nominal" })
   .encodeR({ field: "value", aggregate: "sum", mapping: "area" })
@@ -172,10 +172,10 @@ the field's values like any other mark. Temporal datum values, ambiguous
 values, a field whose values state no single type, and field `encodeX2`/`encodeY2`
 endpoints require an explicit `fieldType`:
 
-> **Fragment.** Not a complete program: it continues the setup described in this section.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 ```javascript
-program
+const updated = program
   .createRuleMark()
   .encodeX({ datum: 15 })
   .encodeY({ datum: 20 })

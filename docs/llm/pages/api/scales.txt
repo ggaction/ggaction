@@ -53,10 +53,10 @@ const recolored = program.editScale({ id: "color", palette: "set2" });
 Full programs also expose channel-specific editors, so ordinary revisions do
 not require knowing the generated scale ID:
 
-> **Fragment.** Not a complete program: it continues the setup described in this section. It refers to `target: "points"`.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup. It refers to `target: "points"`.
 
 ```javascript
-program
+const updated = program
   .editXScale({ domain: [0, 100], nice: true })
   .editYScale({ zero: false })
   .editColorScale({ palette: "set2" })
@@ -68,20 +68,20 @@ The complete focused family and declared selectors are generated below.
 
 | Focused editor | Selectors | Role and API layer |
 | --- | --- | --- |
-| [`editXScale`](../../../reference/actions/charts-data/#editxscale) | `id` (optional), `target` (optional) | H2 · user-facing |
-| [`editYScale`](../../../reference/actions/charts-data/#edityscale) | `id` (optional), `target` (optional) | H2 · user-facing |
-| [`editXOffsetScale`](../../../reference/actions/charts-data/#editxoffsetscale) | `target` (required) | H2 · user-facing |
-| [`editYOffsetScale`](../../../reference/actions/charts-data/#edityoffsetscale) | `target` (required) | H2 · user-facing |
-| [`editParallelScale`](../../../reference/actions/charts-data/#editparallelscale) | `target` (required), `dimension` (required) | H2 · user-facing |
-| [`editThetaScale`](../../../reference/actions/charts-data/#editthetascale) | `id` (optional), `target` (optional) | H2 · user-facing |
-| [`editRScale`](../../../reference/actions/charts-data/#editrscale) | `id` (optional), `target` (optional) | H2 · user-facing |
-| [`editColorScale`](../../../reference/actions/charts-data/#editcolorscale) | `id` (optional), `target` (optional) | H2 · user-facing |
-| [`editStrokeScale`](../../../reference/actions/charts-data/#editstrokescale) | `target` (required) | H2 · user-facing |
-| [`editSizeScale`](../../../reference/actions/charts-data/#editsizescale) | `id` (optional), `target` (optional) | H2 · user-facing |
-| [`editOpacityScale`](../../../reference/actions/charts-data/#editopacityscale) | `id` (optional), `target` (optional) | H2 · user-facing |
-| [`editShapeScale`](../../../reference/actions/charts-data/#editshapescale) | `id` (optional), `target` (optional) | H2 · user-facing |
-| [`editStrokeWidthScale`](../../../reference/actions/charts-data/#editstrokewidthscale) | `id` (optional), `target` (optional) | H2 · user-facing |
-| [`editStrokeDashScale`](../../../reference/actions/charts-data/#editstrokedashscale) | `id` (optional), `target` (optional) | H2 · user-facing |
+| [`editXScale`](../../../reference/actions/charts-data/#editxscale) | `id` (optional), `target` (optional) | H3 · user-facing |
+| [`editYScale`](../../../reference/actions/charts-data/#edityscale) | `id` (optional), `target` (optional) | H3 · user-facing |
+| [`editXOffsetScale`](../../../reference/actions/charts-data/#editxoffsetscale) | `target` (required) | H3 · user-facing |
+| [`editYOffsetScale`](../../../reference/actions/charts-data/#edityoffsetscale) | `target` (required) | H3 · user-facing |
+| [`editParallelScale`](../../../reference/actions/charts-data/#editparallelscale) | `target` (required), `dimension` (required) | H3 · user-facing |
+| [`editThetaScale`](../../../reference/actions/charts-data/#editthetascale) | `id` (optional), `target` (optional) | H3 · user-facing |
+| [`editRScale`](../../../reference/actions/charts-data/#editrscale) | `id` (optional), `target` (optional) | H3 · user-facing |
+| [`editColorScale`](../../../reference/actions/charts-data/#editcolorscale) | `id` (optional), `target` (optional) | H3 · user-facing |
+| [`editStrokeScale`](../../../reference/actions/charts-data/#editstrokescale) | `target` (required) | H3 · user-facing |
+| [`editSizeScale`](../../../reference/actions/charts-data/#editsizescale) | `id` (optional), `target` (optional) | H3 · user-facing |
+| [`editOpacityScale`](../../../reference/actions/charts-data/#editopacityscale) | `id` (optional), `target` (optional) | H3 · user-facing |
+| [`editShapeScale`](../../../reference/actions/charts-data/#editshapescale) | `id` (optional), `target` (optional) | H3 · user-facing |
+| [`editStrokeWidthScale`](../../../reference/actions/charts-data/#editstrokewidthscale) | `id` (optional), `target` (optional) | H3 · user-facing |
+| [`editStrokeDashScale`](../../../reference/actions/charts-data/#editstrokedashscale) | `id` (optional), `target` (optional) | H3 · user-facing |
 
 Offset editors require `target`; they edit that mark's nested offset scale.
 `editParallelScale` requires both `target` and the exact `dimension` field.
@@ -210,7 +210,7 @@ A point scale exposes zero bandwidth and accepts `padding` and `align`.
 > **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 ```javascript
-program.encodeX({
+const updated = program.encodeX({
   field: "country",
   fieldType: "nominal",
   scale: { type: "band", paddingInner: 0.2, paddingOuter: 0.1 }

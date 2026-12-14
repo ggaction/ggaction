@@ -7,7 +7,7 @@ Broadcast a non-negative finite graphical radius to a point mark.
 > **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 ```javascript
-program.encodeRadius({ value: 3 });
+const updated = program.encodeRadius({ value: 3 });
 ```
 
 `encodePointRadius({ value, target? })` is available in default and Basic entries.
@@ -41,10 +41,10 @@ Polar radius.
 
 ## Point field encodings
 
-> **Fragment.** Not a complete program: it continues the setup described in this section.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 ```javascript
-program
+const updated = program
   .encodeSize({ field: "Acceleration" })
   .encodeShape({ field: "Origin" })
   .encodeOpacity({ value: 0.27 });

@@ -155,7 +155,7 @@ Filter raw observations first, then point the ECDF owner at that derived source:
 
 <!-- snippet-context:start -->
 
-> **Fragment.** Not a complete program: it continues the setup described in this section. It refers to `source: "data"`; `target: "ecdf"`; `data: "positive"`.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup. It refers to `source: "data"`; `target: "ecdf"`; `data: "positive"`.
 
 <!-- snippet-context:end -->
 

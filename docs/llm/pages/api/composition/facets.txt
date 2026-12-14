@@ -171,7 +171,7 @@ Put a region name beside its panel with the existing header editor:
 > **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 ```js
-program.editFacetHeaders({
+const updated = program.editFacetHeaders({
   role: "column",
   side: "left",
   rotation: { value: -90, unit: "degrees" }
@@ -180,7 +180,7 @@ program.editFacetHeaders({
 
 This is a fragment for an existing facet program. A one-field facet uses the
 `column` header role for each panel, including panels arranged in one column.
-Grid facets also provide a `row` role. The [complete example](https://github.com/ggaction/ggaction/tree/78e9861aa146498869af2b4aa8c13bba54d404a5/examples/facet-header-rotation)
+Grid facets also provide a `row` role. The [complete example](https://github.com/ggaction/ggaction/tree/main/examples/facet-header-rotation)
 declares the axes and grid before arranging the two region panels.
 
 The same `rotation` option is available in common `headers` and in
@@ -242,7 +242,7 @@ const faceted = chart()
 
 The input rows in this runnable fragment must contain complete values for the
 encoded fields. See the
-[repository example](https://github.com/ggaction/ggaction/tree/78e9861aa146498869af2b4aa8c13bba54d404a5/examples/cars-origin-scatterplot-facet)
+[repository example](https://github.com/ggaction/ggaction/tree/main/examples/cars-origin-scatterplot-facet)
 for the complete data preparation and guide options.
 
 Data-bound Cartesian text layers also repeat: encode x, y, and text before
@@ -390,6 +390,15 @@ on that side to hold it, as a single chart's Canvas does, and returns to its
 size when the title fits again. Only a unit that asks for `layout: "strict"`
 rejects such a title (`reason: "canvas-overflow"`, `use: "editCanvas"`).
 
+The title is part of the whole figure. Adding it or moving it never takes the
+figure under the size asked of it, and never changes the side the title does
+not reach past: the cells give up the room the title takes while that keeps
+the figure at the asked size, and otherwise keep their share of it while the
+figure grows only by what the title passes them by. A 200 × 140 figure of two
+columns stays 200 × 140 with a title, and with the title moved 10 pixels
+either way; moved 100 pixels past the last column it is wider by what the
+title needs and still 140 tall.
+
 The parent title aligns to the union of the child plot bounds, excluding cell
 margins and the shared legend. Each repeated header is likewise centered on
 its own child plot—not on the complete child Canvas—so asymmetric axis space
@@ -414,7 +423,7 @@ Facet-header weights follow the shared
 An unqualified edit updates the common header style and keeps the existing
 one-header-per-cell layout. A row or column role switches to separate strips:
 
-> **Fragment.** Not a complete program: it continues the setup described in this section.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `matrix` from that setup.
 
 ```javascript
 const labeledMatrix = matrix
@@ -507,7 +516,7 @@ The child limit is 100 after applying the combination policy. The same
 supports the same Cartesian, Polar, and Parallel chart families, scale policies,
 axis restrictions, and compatible shared legends as `facet`.
 
-See the [runnable grid example](https://github.com/ggaction/ggaction/tree/78e9861aa146498869af2b4aa8c13bba54d404a5/examples/facet-grid)
+See the [runnable grid example](https://github.com/ggaction/ggaction/tree/main/examples/facet-grid)
 for a 2 × 3 full grid with one missing source pair.
 
 ## Repeat a positional encoding across fields
@@ -559,7 +568,7 @@ non-repeated legend may be promoted to the parent.
 Every repeated field can describe a different quantity, so outer-axis
 promotion is rejected. Pie and Radar raw theta/r repetition, composite roles,
 derived target datasets, and unrelated sibling layers also fail atomically.
-See the [runnable repeat example](https://github.com/ggaction/ggaction/tree/78e9861aa146498869af2b4aa8c13bba54d404a5/examples/repeat-charts).
+See the [runnable repeat example](https://github.com/ggaction/ggaction/tree/main/examples/repeat-charts).
 
 ## Space between plots
 

@@ -1,4 +1,4 @@
-# Draw conserved flows
+# Draw Conserved Flows
 
 Start with a node table and an edge table whose values have one shared unit.
 A flow graph validates the endpoints and values, a layout stores their positions,
@@ -224,8 +224,10 @@ For feedback, select `method: "cyclic"`. All edges remain represented, including
 self-loops when the flow graph explicitly enables them. Outside lanes are part
 of the stored bounds, so fitting and clipping include their full extent.
 
-The [shared example source](https://github.com/ggaction/ggaction/blob/78e9861aa146498869af2b4aa8c13bba54d404a5/examples/flow-layouts/program.js)
+The [shared example source](https://github.com/ggaction/ggaction/blob/main/examples/flow-layouts/program.js)
 also demonstrates vertical flow and typed per-item colors, and draws the small
 figures on this page.
 See [Flow Data and Sankey Layouts](../../../api/flows/) for exact options, selection
 fields, defaults and lifecycle behavior.
+
+**Change this chart:** append one call per request. [Editing a Chart](../../../editing-charts/) lists the call for each change.

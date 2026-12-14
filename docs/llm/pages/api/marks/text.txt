@@ -1,4 +1,4 @@
-# Text marks
+# Text Marks
 
 Text marks turn data values into visible labels. Add one after a compatible point,
 line, bar, rect, rule, or arc layer and ggaction persists that layer as the annotation
@@ -99,7 +99,7 @@ See [Attached Mark Labels](../../../../api/marks/labels/#removemarklabelsoptions
 
 ## `createTextMark(options?)`
 
-> **Fragment.** Not a complete program: it continues the setup described in this section.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `points` from that setup.
 
 ```javascript
 const annotated = points
@@ -130,7 +130,7 @@ automatic domains.
 
 Use `source` to select a particular mark when a chart has several layers:
 
-> **Fragment.** Not a complete program: it continues the setup described in this section. It refers to `source: "bars"`.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `layeredChart` from that setup. It refers to `source: "bars"`.
 
 ```javascript
 // Fragment: layeredChart contains a mark named "bars".
@@ -199,21 +199,21 @@ preserves the previous format unless you supply one. Precision is an integer
 from 0 through 12; two-digit zero-padded forms such as `".01f"` are also
 accepted and mean the same as `".1f"`.
 
-> **Fragment.** Not a complete program: it continues the setup described in this section.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `bars`, `events` from that setup.
 
 ```javascript
-bars
+const labeledBars = bars
   .createTextMark({ dy: -4, align: "center" })
   .encodeText({ field: "value", format: ".1f" });
 
-events
+const labeledEvents = events
   .createTextMark()
   .encodeText({ field: "date", format: "%b %Y" });
 ```
 
 Use semantic content when the label should describe the source's final items:
 
-> **Fragment.** Not a complete program: it continues the setup described in this section.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `pie`, `stackedBars` from that setup.
 
 ```javascript
 // Fragment: pie contains a completed Pie mark.
@@ -259,7 +259,7 @@ at its angular midpoint. The anchor is derived from the materialized sector path
 so Canvas, scale, padding, and inner-radius changes keep labels aligned. A field
 used for arc text must resolve to one value at the final sector grain.
 
-> **Fragment.** Not a complete program: it continues the setup described in this section.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `donut` from that setup.
 
 ```javascript
 const labeledDonut = donut

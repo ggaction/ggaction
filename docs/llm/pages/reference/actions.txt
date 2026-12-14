@@ -1,6 +1,6 @@
 # Action Reference
 
-Every direct action accepts one option object and returns a new immutable `ChartProgram`. Choose a task family for readable behavior, defaults, inference, and errors; use the exact lookup when you already know the action name. H0–H4 are [catalog role tags](../../../tutorials/hierarchical-authoring/#catalog-role-tags), not grammar levels or trace depths. An action's relative hierarchy comes from the smaller actions it composes. The API-layer labels `user-facing`, `advanced`, and `primitive` independently describe exposure.
+Every direct action takes no argument or one option object, as its signature shows, and returns a new immutable `ChartProgram`. Choose a task family for readable behavior, defaults, inference, and errors; use the exact lookup when you already know the action name. H0–H4 are [catalog role tags](../../../tutorials/hierarchical-authoring/#catalog-role-tags), not grammar levels or trace depths. An action's relative hierarchy comes from the smaller actions it composes. The API-layer labels `user-facing`, `advanced`, and `primitive` independently describe exposure.
 
  [Charts, Data, and Composition Actions Create complete charts, manage data, select marks, and compose complete programs.](../../../reference/actions/charts-data/)
  [Mark Actions Create, edit, jitter, and remove semantic chart marks.](../../../reference/actions/marks/)
@@ -175,22 +175,22 @@ Use document search with `Ctrl+K`, or filter the alphabetical list by action nam
 | [`editAreaMark`](../../../reference/actions/marks/#editareamark) | H3 | user-facing | marks |
 | [`editAxes`](../../../reference/actions/guides/#editaxes) | H3 | user-facing | axes |
 | [`editBarMark`](../../../reference/actions/marks/#editbarmark) | H3 | user-facing | marks |
-| [`editBin2DData`](../../../reference/actions/charts-data/#editbin2ddata) | H2 | user-facing | core |
+| [`editBin2DData`](../../../reference/actions/charts-data/#editbin2ddata) | H3 | user-facing | core |
 | [`editBinData`](../../../reference/actions/statistics/#editbindata) | H1, H3 | user-facing | statistics |
 | [`editBoxPlot`](../../../reference/actions/statistics/#editboxplot) | H1, H3 | user-facing | statistics |
 | [`editCalendarPlot`](../../../reference/actions/marks/#editcalendarplot) | H3 | user-facing | marks |
 | [`editCanvas`](../../../reference/actions/charts-data/#editcanvas) | H3 | user-facing | core |
-| [`editColorScale`](../../../reference/actions/charts-data/#editcolorscale) | H2 | user-facing | core |
+| [`editColorScale`](../../../reference/actions/charts-data/#editcolorscale) | H3 | user-facing | core |
 | [`editCompleteData`](../../../reference/actions/statistics/#editcompletedata) | H1, H3 | user-facing | statistics |
 | [`editCompositionLayout`](../../../reference/actions/charts-data/#editcompositionlayout) | H3 | user-facing | composition |
 | [`editCompositionScales`](../../../reference/actions/charts-data/#editcompositionscales) | H3 | user-facing | composition |
 | [`editComputedData`](../../../reference/actions/statistics/#editcomputeddata) | H1, H3 | user-facing | statistics |
 | [`editContourData`](../../../reference/actions/charts-data/#editcontourdata) | H3 | user-facing | core |
 | [`editContourMark`](../../../reference/actions/marks/#editcontourmark) | H3 | user-facing | marks |
-| [`editCoordinate`](../../../reference/actions/charts-data/#editcoordinate) | H2 | user-facing | core |
+| [`editCoordinate`](../../../reference/actions/charts-data/#editcoordinate) | H3 | user-facing | core |
 | [`editDensity`](../../../reference/actions/encodings/#editdensity) | H2, H3 | user-facing | encodings |
-| [`editDensityData`](../../../reference/actions/charts-data/#editdensitydata) | H2 | user-facing | core |
-| [`editDerivedData`](../../../reference/actions/charts-data/#editderiveddata) | H2 | user-facing | core |
+| [`editDensityData`](../../../reference/actions/charts-data/#editdensitydata) | H3 | user-facing | core |
+| [`editDerivedData`](../../../reference/actions/charts-data/#editderiveddata) | H3 | user-facing | core |
 | [`editECDFData`](../../../reference/actions/statistics/#editecdfdata) | H1, H3 | user-facing | statistics |
 | [`editECDFPlot`](../../../reference/actions/charts-data/#editecdfplot) | H1, H3 | user-facing | charts |
 | [`editEdgeRoute`](../../../reference/actions/charts-data/#editedgeroute) | H3 | user-facing | core |
@@ -202,7 +202,7 @@ Use document search with `Ctrl+K`, or filter the alphabetical list by action nam
 | [`editFacetHeaders`](../../../reference/actions/charts-data/#editfacetheaders) | H3 | user-facing | composition |
 | [`editFacetScales`](../../../reference/actions/charts-data/#editfacetscales) | H3 | user-facing | composition |
 | [`editFacetSource`](../../../reference/actions/charts-data/#editfacetsource) | H3 | user-facing | composition |
-| [`editFilteredData`](../../../reference/actions/charts-data/#editfiltereddata) | H2 | user-facing | core |
+| [`editFilteredData`](../../../reference/actions/charts-data/#editfiltereddata) | H3 | user-facing | core |
 | [`editFlattenData`](../../../reference/actions/statistics/#editflattendata) | H1, H3 | user-facing | statistics |
 | [`editFlowData`](../../../reference/actions/charts-data/#editflowdata) | H3 | user-facing | core |
 | [`editFlowLinks`](../../../reference/actions/marks/#editflowlinks) | H3 | user-facing | marks |
@@ -214,7 +214,7 @@ Use document search with `Ctrl+K`, or filter the alphabetical list by action nam
 | [`editGeoLODData`](../../../reference/actions/charts-data/#editgeoloddata) | H3 | user-facing | core |
 | [`editGeometryData`](../../../reference/actions/charts-data/#editgeometrydata) | H3 | user-facing | core |
 | [`editGeoPointMark`](../../../reference/actions/marks/#editgeopointmark) | H3 | user-facing | marks |
-| [`editGeoRouteData`](../../../reference/actions/charts-data/#editgeoroutedata) | H2 | user-facing | core |
+| [`editGeoRouteData`](../../../reference/actions/charts-data/#editgeoroutedata) | H3 | user-facing | core |
 | [`editGeoShapeMark`](../../../reference/actions/marks/#editgeoshapemark) | H3 | user-facing | marks |
 | [`editGradientPlot`](../../../reference/actions/statistics/#editgradientplot) | H1, H3 | user-facing | statistics |
 | [`editGraphData`](../../../reference/actions/charts-data/#editgraphdata) | H3 | user-facing | core |
@@ -222,14 +222,14 @@ Use document search with `Ctrl+K`, or filter the alphabetical list by action nam
 | [`editGraphPlot`](../../../reference/actions/charts-data/#editgraphplot) | H1, H3 | user-facing | charts |
 | [`editGraticule`](../../../reference/actions/marks/#editgraticule) | H3 | user-facing | marks |
 | [`editGrid`](../../../reference/actions/guides/#editgrid) | H3 | user-facing | grid |
-| [`editHierarchyData`](../../../reference/actions/charts-data/#edithierarchydata) | H2 | user-facing | core |
+| [`editHierarchyData`](../../../reference/actions/charts-data/#edithierarchydata) | H3 | user-facing | core |
 | [`editHorizon`](../../../reference/actions/encodings/#edithorizon) | H2, H3 | user-facing | encodings |
 | [`editHorizontalGrid`](../../../reference/actions/guides/#edithorizontalgrid) | H3 | user-facing | grid |
 | [`editImageMark`](../../../reference/actions/marks/#editimagemark) | H3 | user-facing | marks |
 | [`editImputedData`](../../../reference/actions/statistics/#editimputeddata) | H1, H3 | user-facing | statistics |
 | [`editInferredGraphData`](../../../reference/actions/charts-data/#editinferredgraphdata) | H3 | user-facing | core |
 | [`editIntervalData`](../../../reference/actions/statistics/#editintervaldata) | H1, H3 | user-facing | statistics |
-| [`editLayout`](../../../reference/actions/charts-data/#editlayout) | H2 | user-facing | core |
+| [`editLayout`](../../../reference/actions/charts-data/#editlayout) | H3 | user-facing | core |
 | [`editLegend`](../../../reference/actions/guides/#editlegend) | H3 | user-facing | legend_and_title |
 | [`editLegendBlock`](../../../reference/actions/guides/#editlegendblock) | H3 | user-facing | legend_and_title |
 | [`editLegendBorder`](../../../reference/actions/guides/#editlegendborder) | H3 | user-facing | legend_and_title |
@@ -244,10 +244,10 @@ Use document search with `Ctrl+K`, or filter the alphabetical list by action nam
 | [`editMarkSelection`](../../../reference/actions/advanced/#editmarkselection) | H3 | advanced | mark-selection |
 | [`editNormalizedData`](../../../reference/actions/statistics/#editnormalizeddata) | H1, H3 | user-facing | statistics |
 | [`editOHLCPlot`](../../../reference/actions/marks/#editohlcplot) | H3 | user-facing | marks |
-| [`editOpacityScale`](../../../reference/actions/charts-data/#editopacityscale) | H2 | user-facing | core |
+| [`editOpacityScale`](../../../reference/actions/charts-data/#editopacityscale) | H3 | user-facing | core |
 | [`editOverlay`](../../../reference/actions/marks/#editoverlay) | H3 | user-facing | marks |
 | [`editParallelAxis`](../../../reference/actions/guides/#editparallelaxis) | H3 | user-facing | axes |
-| [`editParallelScale`](../../../reference/actions/charts-data/#editparallelscale) | H2 | user-facing | core |
+| [`editParallelScale`](../../../reference/actions/charts-data/#editparallelscale) | H3 | user-facing | core |
 | [`editParameter`](../../../reference/actions/charts-data/#editparameter) | H3 | user-facing | core |
 | [`editPartitionPlot`](../../../reference/actions/charts-data/#editpartitionplot) | H1, H3 | user-facing | charts |
 | [`editPivotData`](../../../reference/actions/statistics/#editpivotdata) | H1, H3 | user-facing | statistics |
@@ -266,20 +266,20 @@ Use document search with `Ctrl+K`, or filter the alphabetical list by action nam
 | [`editRectMark`](../../../reference/actions/marks/#editrectmark) | H3 | user-facing | marks |
 | [`editRegression`](../../../reference/actions/statistics/#editregression) | H1, H3 | user-facing | statistics |
 | [`editRegressionBand`](../../../reference/actions/statistics/#editregressionband) | H1, H3 | user-facing | statistics |
-| [`editRegressionData`](../../../reference/actions/charts-data/#editregressiondata) | H2 | user-facing | core |
+| [`editRegressionData`](../../../reference/actions/charts-data/#editregressiondata) | H3 | user-facing | core |
 | [`editRegressionLine`](../../../reference/actions/statistics/#editregressionline) | H1, H3 | user-facing | statistics |
-| [`editRegressionStatisticsData`](../../../reference/actions/charts-data/#editregressionstatisticsdata) | H2 | user-facing | core |
-| [`editRScale`](../../../reference/actions/charts-data/#editrscale) | H2 | user-facing | core |
+| [`editRegressionStatisticsData`](../../../reference/actions/charts-data/#editregressionstatisticsdata) | H3 | user-facing | core |
+| [`editRScale`](../../../reference/actions/charts-data/#editrscale) | H3 | user-facing | core |
 | [`editRuleMark`](../../../reference/actions/marks/#editrulemark) | H3 | user-facing | marks |
-| [`editScale`](../../../reference/actions/charts-data/#editscale) | H2 | user-facing | core |
+| [`editScale`](../../../reference/actions/charts-data/#editscale) | H3 | user-facing | core |
 | [`editSemantic`](../../../reference/actions/extension/#editsemantic) | H4 | primitive | primitives |
-| [`editShapeScale`](../../../reference/actions/charts-data/#editshapescale) | H2 | user-facing | core |
-| [`editSizeScale`](../../../reference/actions/charts-data/#editsizescale) | H2 | user-facing | core |
+| [`editShapeScale`](../../../reference/actions/charts-data/#editshapescale) | H3 | user-facing | core |
+| [`editSizeScale`](../../../reference/actions/charts-data/#editsizescale) | H3 | user-facing | core |
 | [`editSortedData`](../../../reference/actions/statistics/#editsorteddata) | H1, H3 | user-facing | statistics |
 | [`editStackData`](../../../reference/actions/statistics/#editstackdata) | H1, H3 | user-facing | statistics |
-| [`editStrokeDashScale`](../../../reference/actions/charts-data/#editstrokedashscale) | H2 | user-facing | core |
-| [`editStrokeScale`](../../../reference/actions/charts-data/#editstrokescale) | H2 | user-facing | core |
-| [`editStrokeWidthScale`](../../../reference/actions/charts-data/#editstrokewidthscale) | H2 | user-facing | core |
+| [`editStrokeDashScale`](../../../reference/actions/charts-data/#editstrokedashscale) | H3 | user-facing | core |
+| [`editStrokeScale`](../../../reference/actions/charts-data/#editstrokescale) | H3 | user-facing | core |
+| [`editStrokeWidthScale`](../../../reference/actions/charts-data/#editstrokewidthscale) | H3 | user-facing | core |
 | [`editSummaryData`](../../../reference/actions/statistics/#editsummarydata) | H1, H3 | user-facing | statistics |
 | [`editTablePlot`](../../../reference/actions/marks/#edittableplot) | H3 | user-facing | marks |
 | [`editTextMark`](../../../reference/actions/marks/#edittextmark) | H3 | user-facing | marks |
@@ -289,9 +289,9 @@ Use document search with `Ctrl+K`, or filter the alphabetical list by action nam
 | [`editThetaAxisTicks`](../../../reference/actions/guides/#editthetaaxisticks) | H3 | user-facing | axes |
 | [`editThetaAxisTitle`](../../../reference/actions/guides/#editthetaaxistitle) | H3 | user-facing | axes |
 | [`editThetaGrid`](../../../reference/actions/guides/#editthetagrid) | H3 | user-facing | grid |
-| [`editThetaScale`](../../../reference/actions/charts-data/#editthetascale) | H2 | user-facing | core |
+| [`editThetaScale`](../../../reference/actions/charts-data/#editthetascale) | H3 | user-facing | core |
 | [`editTickMark`](../../../reference/actions/marks/#edittickmark) | H3 | user-facing | marks |
-| [`editTimeUnitData`](../../../reference/actions/charts-data/#edittimeunitdata) | H2 | user-facing | core |
+| [`editTimeUnitData`](../../../reference/actions/charts-data/#edittimeunitdata) | H3 | user-facing | core |
 | [`editTitle`](../../../reference/actions/guides/#edittitle) | H3 | user-facing | legend_and_title |
 | [`editTrailPlot`](../../../reference/actions/marks/#edittrailplot) | H3 | user-facing | marks |
 | [`editTreemapPlot`](../../../reference/actions/charts-data/#edittreemapplot) | H1, H3 | user-facing | charts |
@@ -299,23 +299,23 @@ Use document search with `Ctrl+K`, or filter the alphabetical list by action nam
 | [`editVerticalGrid`](../../../reference/actions/guides/#editverticalgrid) | H3 | user-facing | grid |
 | [`editViolinPlot`](../../../reference/actions/statistics/#editviolinplot) | H1, H3 | user-facing | statistics |
 | [`editWaterfallPlot`](../../../reference/actions/marks/#editwaterfallplot) | H3 | user-facing | marks |
-| [`editWindowData`](../../../reference/actions/charts-data/#editwindowdata) | H2 | user-facing | core |
+| [`editWindowData`](../../../reference/actions/charts-data/#editwindowdata) | H3 | user-facing | core |
 | [`editXAxis`](../../../reference/actions/guides/#editxaxis) | H3 | user-facing | axes |
 | [`editXAxisLabels`](../../../reference/actions/guides/#editxaxislabels) | H3 | user-facing | axes |
 | [`editXAxisLine`](../../../reference/actions/guides/#editxaxisline) | H3 | user-facing | axes |
 | [`editXAxisTicks`](../../../reference/actions/guides/#editxaxisticks) | H3 | user-facing | axes |
 | [`editXAxisTicksAndLabels`](../../../reference/actions/guides/#editxaxisticksandlabels) | H3 | user-facing | axes |
 | [`editXAxisTitle`](../../../reference/actions/guides/#editxaxistitle) | H3 | user-facing | axes |
-| [`editXOffsetScale`](../../../reference/actions/charts-data/#editxoffsetscale) | H2 | user-facing | core |
-| [`editXScale`](../../../reference/actions/charts-data/#editxscale) | H2 | user-facing | core |
+| [`editXOffsetScale`](../../../reference/actions/charts-data/#editxoffsetscale) | H3 | user-facing | core |
+| [`editXScale`](../../../reference/actions/charts-data/#editxscale) | H3 | user-facing | core |
 | [`editYAxis`](../../../reference/actions/guides/#edityaxis) | H3 | user-facing | axes |
 | [`editYAxisLabels`](../../../reference/actions/guides/#edityaxislabels) | H3 | user-facing | axes |
 | [`editYAxisLine`](../../../reference/actions/guides/#edityaxisline) | H3 | user-facing | axes |
 | [`editYAxisTicks`](../../../reference/actions/guides/#edityaxisticks) | H3 | user-facing | axes |
 | [`editYAxisTicksAndLabels`](../../../reference/actions/guides/#edityaxisticksandlabels) | H3 | user-facing | axes |
 | [`editYAxisTitle`](../../../reference/actions/guides/#edityaxistitle) | H3 | user-facing | axes |
-| [`editYOffsetScale`](../../../reference/actions/charts-data/#edityoffsetscale) | H2 | user-facing | core |
-| [`editYScale`](../../../reference/actions/charts-data/#edityscale) | H2 | user-facing | core |
+| [`editYOffsetScale`](../../../reference/actions/charts-data/#edityoffsetscale) | H3 | user-facing | core |
+| [`editYScale`](../../../reference/actions/charts-data/#edityscale) | H3 | user-facing | core |
 | [`encodeAngle`](../../../reference/actions/encodings/#encodeangle) | H2 | user-facing | encodings |
 | [`encodeBarWidth`](../../../reference/actions/encodings/#encodebarwidth) | H2 | user-facing | encodings |
 | [`encodeChannels`](../../../reference/actions/advanced/#encodechannels) | H2 | advanced | encodings |
@@ -365,8 +365,8 @@ Use document search with `Ctrl+K`, or filter the alphabetical list by action nam
 | [`packPoints`](../../../reference/actions/marks/#packpoints) | H3 | user-facing | marks |
 | [`removeCategoryOrder`](../../../reference/actions/encodings/#removecategoryorder) | H2, H3 | user-facing | encodings |
 | [`removeCompositionChild`](../../../reference/actions/charts-data/#removecompositionchild) | H3 | user-facing | composition |
-| [`removeCoordinate`](../../../reference/actions/charts-data/#removecoordinate) | H2 | user-facing | core |
-| [`removeData`](../../../reference/actions/charts-data/#removedata) | H2 | user-facing | core |
+| [`removeCoordinate`](../../../reference/actions/charts-data/#removecoordinate) | H3 | user-facing | core |
+| [`removeData`](../../../reference/actions/charts-data/#removedata) | H3 | user-facing | core |
 | [`removeEncoding`](../../../reference/actions/encodings/#removeencoding) | H2, H3 | user-facing | encodings |
 | [`removeFacet`](../../../reference/actions/charts-data/#removefacet) | H3 | user-facing | composition |
 | [`removeGrid`](../../../reference/actions/guides/#removegrid) | H3 | user-facing | grid |
@@ -388,7 +388,7 @@ Use document search with `Ctrl+K`, or filter the alphabetical list by action nam
 | [`removeRadialAxis`](../../../reference/actions/guides/#removeradialaxis) | H3 | user-facing | axes |
 | [`removeRegression`](../../../reference/actions/statistics/#removeregression) | H1, H3 | user-facing | statistics |
 | [`removeResource`](../../../reference/actions/charts-data/#removeresource) | H3 | user-facing | core |
-| [`removeScale`](../../../reference/actions/charts-data/#removescale) | H2 | user-facing | core |
+| [`removeScale`](../../../reference/actions/charts-data/#removescale) | H3 | user-facing | core |
 | [`removeTextMetrics`](../../../reference/actions/charts-data/#removetextmetrics) | H3 | user-facing | core |
 | [`removeTheme`](../../../reference/actions/charts-data/#removetheme) | H3 | user-facing | core |
 | [`removeThetaAxis`](../../../reference/actions/guides/#removethetaaxis) | H3 | user-facing | axes |

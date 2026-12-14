@@ -112,7 +112,7 @@ See [Attached Mark Labels](./labels.md#removemarklabelsoptions) for this contrac
 
 <!-- snippet-context:start -->
 
-> **Fragment.** Not a complete program: it continues the setup described in this section.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `points` from that setup.
 
 <!-- snippet-context:end -->
 
@@ -147,7 +147,7 @@ Use `source` to select a particular mark when a chart has several layers:
 
 <!-- snippet-context:start -->
 
-> **Fragment.** Not a complete program: it continues the setup described in this section. It refers to `source: "bars"`.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `layeredChart` from that setup. It refers to `source: "bars"`.
 
 <!-- snippet-context:end -->
 
@@ -220,7 +220,7 @@ accepted and mean the same as `".1f"`.
 
 <!-- snippet-context:start -->
 
-> **Fragment.** Not a complete program: it continues the setup described in this section.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `bars`, `events` from that setup.
 
 <!-- snippet-context:end -->
 
@@ -238,7 +238,7 @@ Use semantic content when the label should describe the source's final items:
 
 <!-- snippet-context:start -->
 
-> **Fragment.** Not a complete program: it continues the setup described in this section.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `pie`, `stackedBars` from that setup.
 
 <!-- snippet-context:end -->
 
@@ -288,7 +288,7 @@ used for arc text must resolve to one value at the final sector grain.
 
 <!-- snippet-context:start -->
 
-> **Fragment.** Not a complete program: it continues the setup described in this section.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `donut` from that setup.
 
 <!-- snippet-context:end -->
 

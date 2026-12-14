@@ -9,10 +9,10 @@
 
 ## Point `encodeX(options)` and `encodeY(options)`
 
-> **Fragment.** Not a complete program: it continues the setup described in this section.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 ```javascript
-program
+const updated = program
   .encodeX({ field: "Horsepower" })
   .encodeY({ field: "Miles_per_Gallon" });
 ```

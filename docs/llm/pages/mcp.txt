@@ -31,9 +31,9 @@ these totals rather than being removed after the run.
 These results describe one fixed task set and its model and provider conditions;
 they are evidence for the authoring route, not a performance guarantee for every
 request. See the
-[compact benchmark record](https://github.com/ggaction/ggaction/tree/79dc40e9364ee2dc8b0ac23ef5e11ceb2bd56658/benchmarks/llm-authoring-v1)
+[compact benchmark record](https://github.com/ggaction/ggaction/tree/main/benchmarks/llm-authoring-v1)
 for the reviewable aggregate data and the
-[complete evaluation record](https://github.com/ggaction/ggaction/blob/79dc40e9364ee2dc8b0ac23ef5e11ceb2bd56658/agent_docs/impl/roadmap5.4/phase6/ATTEMPT11.md)
+[complete evaluation record](https://github.com/ggaction/ggaction/blob/main/agent_docs/impl/roadmap5.4/phase6/ATTEMPT11.md)
 for the condition definitions, paired comparisons, cost boundaries, provider
 failure analysis, and limitations.
 
@@ -106,6 +106,12 @@ words and without the program:
 ```text
 make it horizontal and sort the bars by revenue descending
 ```
+
+A request to take something away ("remove the regression line", "do not show
+the legend") plans the remove action of the thing it names, read from each
+action card's `editableVia`. A change that acts on one plot binds the optional
+`target` placeholder: with more than one plot, pass the id of one from
+`listPlots(program)` in `ggaction/inspection`.
 
 The versioned result is a bounded JSON task packet with:
 

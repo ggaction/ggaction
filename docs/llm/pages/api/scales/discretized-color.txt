@@ -14,7 +14,7 @@ continuous gradient:
 > **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 ```javascript
-program.encodeColor({
+const updated = program.encodeColor({
   field: "life_expect",
   fieldType: "quantitative",
   scale: {

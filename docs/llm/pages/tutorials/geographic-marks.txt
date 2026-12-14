@@ -1,4 +1,4 @@
-# Draw geometry on a map
+# Draw Geometry on a Map
 
 A geometry resource preserves source features. A projection maps their coordinates,
 and one Geo coordinate shares that projection among shapes, points and lines.
@@ -134,7 +134,7 @@ and translation; Canvas resizing alone does not silently fit the geometry.
 
 See [Geometry and projections](../../../api/geometry/) for exact options, revisions,
 selection, coordinate compatibility and current limitations. The
-[shared example source](https://github.com/ggaction/ggaction/blob/78e9861aa146498869af2b4aa8c13bba54d404a5/examples/geographic-marks/program.js)
+[shared example source](https://github.com/ggaction/ggaction/blob/main/examples/geographic-marks/program.js)
 draws the small planar figures on this page.
 
 ## Keep labels attached to their features
@@ -216,9 +216,9 @@ An explicit analytical child can map those values to positions, colors, an axis
 and a legend. These guides describe that child: they do not turn the graticule's
 projection geometry into Cartesian field encodings or scales.
 
-Copy [comparison.js](https://github.com/ggaction/ggaction/blob/78e9861aa146498869af2b4aa8c13bba54d404a5/examples/geographic-marks/comparison.js),
-[program.js](https://github.com/ggaction/ggaction/blob/78e9861aa146498869af2b4aa8c13bba54d404a5/examples/geographic-marks/program.js)
-and [fixture.js](https://github.com/ggaction/ggaction/blob/78e9861aa146498869af2b4aa8c13bba54d404a5/examples/geographic-marks/fixture.js)
+Copy [comparison.js](https://github.com/ggaction/ggaction/blob/main/examples/geographic-marks/comparison.js),
+[program.js](https://github.com/ggaction/ggaction/blob/main/examples/geographic-marks/program.js)
+and [fixture.js](https://github.com/ggaction/ggaction/blob/main/examples/geographic-marks/fixture.js)
 into a `geographic-marks` folder beside this module, using the helpers' public
 `ggaction` and `ggaction/inspection` imports.
 
@@ -246,3 +246,5 @@ unchanged; grid edits leave the analytical snapshot unchanged until the explicit
 refresh. That refresh calls `getMarkItems` again and `reviseData` on the analytical
 child. Its new dataset rows are an explicit snapshot, not an invented geographic
 source-row reference or an automatic live link.
+
+**Change this chart:** append one call per request. [Editing a Chart](../../../editing-charts/) lists the call for each change.

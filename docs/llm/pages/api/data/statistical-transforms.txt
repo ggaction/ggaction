@@ -10,7 +10,7 @@ an advanced data action used by higher-level regression chart actions.
 > **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 ```javascript
-program.createRegressionData({
+const updated = program.createRegressionData({
   id: "regressionData",
   x: "Displacement",
   y: "Acceleration",
@@ -103,7 +103,7 @@ mark.
 > **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 ```javascript
-program.createIntervalData({
+const updated = program.createIntervalData({
   id: "accelerationIntervals",
   field: "Acceleration",
   groupBy: "Origin"
@@ -143,7 +143,7 @@ action used by higher-level density-chart encodings.
 > **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 ```javascript
-program.createDensityData({
+const updated = program.createDensityData({
   id: "accelerationDensity",
   field: "Acceleration",
   groupBy: "Origin",

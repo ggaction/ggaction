@@ -12,7 +12,7 @@ const values = cars.filter(car => ["Horsepower", "Miles_per_Gallon", "Weight_in_
   .every(field => Number.isFinite(car[field])));
 
 const program = chart()
-  .createCanvas({ margin: { top: 80, right: 140, bottom: 60, left: 70 } })
+  .createCanvas()
   .createData({ values })
   .createParallelCoordinates({
     dimensions: [
@@ -46,3 +46,5 @@ path across the ordered dimensions.
 
 [Parallel Coordinates API](../../../api/parallel-coordinates/) ·
 [Series encodings](../../../api/series-encodings/)
+
+**Change this chart:** append one call per request. [Editing a Chart](../../../editing-charts/) lists the call for each change.

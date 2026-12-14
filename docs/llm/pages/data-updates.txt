@@ -289,8 +289,10 @@ const svg = renderToSVG(renderOnly);
 ```
 
 `serializeProgram(program): string` accepts a built-in Full or Basic program.
-`deserializeProgram(text): ChartProgram` returns an immutable **Full** program,
-including when the original used Basic. It preserves semantic state, concrete
+`deserializeProgram(text)` returns an immutable program of the entry that saved
+it: a Full `ChartProgram`, or a `BasicChartProgram` when the snapshot says
+`entry: "basic"` (TypeScript: `deserializeProgram<BasicChartProgram>(text)`).
+It preserves semantic state, concrete
 graphics, resolved scales, materialization settings, context, trace, retained
 children, and composition state. It does not replay actions or recalculate the
 chart. Subsequent edits use the restored settings and leave the saved snapshot
@@ -329,17 +331,23 @@ functions validate the envelope, and editable restoration additionally checks
 resource references, owner identities, trace structure, and registered
 extensions. Import required extension packages before restoring their programs.
 Unknown extensions, unregistered custom subclasses or trace operations, and
-open action stacks are rejected. The format cannot load code, import packages,
+open action stacks are rejected; a trace operation this version does not have
+is `unsupported-format` with `reason: "unknown-action"`. A program keeps only
+its current resources between calls (`currentData`, `currentMark`,
+`currentCoordinate`, `currentScale`, `currentGuide`, `currentSelection`,
+`currentResources`, and a composition's `compositionCollectedLegends`); any
+other `context` key is rejected with `reason: "unknown-context"`, so a flag an
+action sets for its own steps never changes what a restored program does. The format cannot load code, import packages,
 or execute saved trace arguments. Custom subclass restoration adapters are not
 available.
 
 ### Snapshot formats
 
-Each JSON envelope has exactly these keys:
+Each JSON envelope has exactly these keys (`entry` only on a snapshot of a Basic program):
 
 ```text
 { schemaVersion: 4, kind: "editable", packageVersion: string,
-  extensions: string[], payload: EncodedValue }
+  extensions: string[], entry?: "basic", payload: EncodedValue }
 { schemaVersion: 1, kind: "graphic", packageVersion: string,
   extensions: string[], payload: EncodedValue }
 ```

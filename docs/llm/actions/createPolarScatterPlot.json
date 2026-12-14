@@ -39,7 +39,8 @@
     "encodePointRadius"
   ],
   "editableVia": [
-    "editPlot"
+    "editPlot",
+    "removeMark"
   ],
   "supports": {
     "entryPoints": [

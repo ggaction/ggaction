@@ -168,6 +168,12 @@ const stacked = program.encodeColor({ field: "sex", layout: "stack" });
 Later requests are calls appended to `program`. Sorting keeps the grouping and
 the legend; redrawing keeps the order, the mean, and the two series:
 
+<!-- snippet-context:start -->
+
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
+
+<!-- snippet-context:end -->
+
 ```javascript
 const sorted = program.orderCategories({
   by: { field: "perc", aggregate: "mean" },

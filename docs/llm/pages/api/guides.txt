@@ -20,7 +20,7 @@ by the current semantic encodings.
 > **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 ```javascript
-program.createGuides();
+const updated = program.createGuides();
 ```
 
 Pass child options to customize each guide:
@@ -28,7 +28,7 @@ Pass child options to customize each guide:
 > **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 ```javascript
-program.createGuides({
+const updated = program.createGuides({
   axes: {
     y: { ticksAndLabels: { count: 6 } }
   },
@@ -68,7 +68,7 @@ the field was given at creation or added later with an encoder.
 > **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 ```javascript
-program.createGuides({ legend: false });
+const updated = program.createGuides({ legend: false });
 ```
 
 ## Explicit axis directions
@@ -112,10 +112,10 @@ as-is and only a missing applicable collection is created. This supports
 progressive authoring after a chart facade has already created its default
 axes and grid:
 
-> **Fragment.** Not a complete program: it continues the setup described in this section.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 ```javascript
-program
+const updated = program
   .createScatterPlot({ x: "Displacement", y: "Acceleration" })
   .encodeColor({ field: "Origin" })
   .createRegression()
@@ -144,7 +144,7 @@ layout through the aggregate:
 > **Fragment.** Not a complete program: it continues the setup described in this section. It uses `densityArea` from that setup.
 
 ```javascript
-densityArea.createGuides({
+const updated = densityArea.createGuides({
   grid: { horizontal: {}, vertical: {} },
   legend: {
     position: "top",
@@ -170,7 +170,7 @@ a quantitative y axis, a horizontal grid, and a right-side color legend:
 > **Fragment.** Not a complete program: it continues the setup described in this section. It uses `groupedBars` from that setup.
 
 ```javascript
-groupedBars.createGuides();
+const updated = groupedBars.createGuides();
 ```
 
 The same child options remain available. For example, this changes the ordinal
@@ -179,7 +179,7 @@ labels while retaining inference for every other guide:
 > **Fragment.** Not a complete program: it continues the setup described in this section. It uses `groupedBars` from that setup.
 
 ```javascript
-groupedBars.createGuides({
+const updated = groupedBars.createGuides({
   axes: {
     x: { ticksAndLabels: { labels: { fontSize: 11 } } }
   }

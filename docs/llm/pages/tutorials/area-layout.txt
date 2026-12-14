@@ -21,7 +21,7 @@ render(program, document.querySelector('#chart').getContext('2d'));
 ```
 
 The value stays on y; y2 stores a constant zero. Both endpoints contribute to the automatic domain.
-The default opacity is 0.2. The [canonical executable example](https://github.com/ggaction/ggaction/blob/78e9861aa146498869af2b4aa8c13bba54d404a5/examples/area-layout/program.js)
+The default opacity is 0.2. The [canonical executable example](https://github.com/ggaction/ggaction/blob/main/examples/area-layout/program.js)
 uses the same action flow and includes independent variants for the remaining cases.
 
 ## Choose bounds and orientation
@@ -32,9 +32,9 @@ Given a prepared program with `low`, `high`, `time`, and `value` fields, these a
 
 ```javascript
 // Fragments: each starts from a prepared Canvas and dataset.
-base.createAreaPlot({ x: 'time', y: { lower: 'low', upper: 'high' } });
-base.createAreaPlot({ x: 'time', y: 'value', baseline: 1 });
-base.createAreaPlot({ x: { field: 'value', scale: { type: 'log' } },
+const band = base.createAreaPlot({ x: 'time', y: { lower: 'low', upper: 'high' } });
+const fromOne = base.createAreaPlot({ x: 'time', y: 'value', baseline: 1 });
+const horizontalLog = base.createAreaPlot({ x: { field: 'value', scale: { type: 'log' } },
   y: 'time', valueChannel: 'x', baseline: 1 });
 ```
 
@@ -96,7 +96,7 @@ Wiggle moves the shared baseline to reduce thickness-weighted movement of the la
 It preserves every sample's thickness and series order. Each connected run begins at zero;
 an all-zero sample keeps the previous baseline. Numeric or temporal x positions must be aligned,
 with no custom path order. Use `missing:'break'` to break all layers together at a null measure.
-The [canonical rendered program](https://github.com/ggaction/ggaction/blob/78e9861aa146498869af2b4aa8c13bba54d404a5/examples/streamgraph/program.js)
+The [canonical rendered program](https://github.com/ggaction/ggaction/blob/main/examples/streamgraph/program.js)
 fixes a small two-series example, including a layer that ends at zero thickness.
 
 The wiggle value scale must support zero; logarithmic value scales are rejected.
@@ -107,3 +107,5 @@ Two Area owners can share the same value scale when both use the same stack, fil
 The facade checks the complete group, layout and endpoint proposal before creating a mark. Incompatible
 policies, a misaligned group grid, or an explicit domain that excludes resolved bounds fail without creating
 child actions. Direct `layoutSeries` still requires complete positions.
+
+**Change this chart:** append one call per request. [Editing a Chart](../../../editing-charts/) lists the call for each change.

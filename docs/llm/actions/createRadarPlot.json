@@ -38,6 +38,7 @@
   ],
   "editableVia": [
     "editPlot",
+    "removeMark",
     "editRadarPlot"
   ],
   "supports": {

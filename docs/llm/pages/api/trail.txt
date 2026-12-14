@@ -1,4 +1,4 @@
-# Trail plots
+# Trail Plots
 
 Draw a filled ribbon whose width changes at each sample. A width is measured in
 logical screen pixels, independently of the position scales. Trail plots are

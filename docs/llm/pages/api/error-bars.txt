@@ -125,7 +125,7 @@ For a direct facade without a source layer, pass the matching offset explicitly:
 > **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 ```javascript
-program.createErrorBar({
+const updated = program.createErrorBar({
   x: { field: "metric", fieldType: "nominal" },
   y: { center: "estimate", lower: "lower", upper: "upper" },
   xOffset: { field: "model", paddingInner: 0.2 }

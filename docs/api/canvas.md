@@ -66,6 +66,12 @@ same: the margins you wrote, then a measured layout that releases them, then
 growth. A long title on a small Canvas grows it, and removing the title gives the
 room back:
 
+<!-- snippet-context:start -->
+
+> **Runnable complete example.** Run this standalone ES module; all data and imports are included.
+
+<!-- snippet-context:end -->
+
 ```javascript
 import { chart } from "ggaction";
 

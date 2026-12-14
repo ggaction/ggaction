@@ -7,7 +7,7 @@ Use a name directly or an object with optional sampling controls:
 > **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 ```javascript
-program.encodeColor({
+const updated = program.encodeColor({
   field: "Origin",
   scale: { palette: { name: "set2", count: 3 } }
 });
@@ -104,7 +104,7 @@ extrapolates it toward the beginning of each segment. The
 > **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 ```javascript
-program.encodeColor({
+const updated = program.encodeColor({
   field: "Acceleration",
   fieldType: "quantitative",
   scale: {

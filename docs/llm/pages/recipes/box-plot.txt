@@ -46,3 +46,5 @@ component appearance through the stable box-plot owner.
 [Box-plot API](../../../api/box-plots/) ·
 [Bar marks](../../../api/marks/bar/) ·
 [Error bars](../../../api/error-bars/)
+
+**Change this chart:** append one call per request. [Editing a Chart](../../../editing-charts/) lists the call for each change.

@@ -1,4 +1,4 @@
-# Draw levels, bands and density
+# Draw Levels, Bands and Density
 
 A scalar grid states where measurements were sampled. Contours interpolate the
 boundaries between those samples. This example has a center value of two and
@@ -172,6 +172,8 @@ example uses one point of weight two. The kernel example uses the same point,
 a triangular product kernel and bandwidth [1, 1]. On this grid their sampled
 values agree, while their estimation policies remain explicit.
 
-The [shared example source](https://github.com/ggaction/ggaction/blob/78e9861aa146498869af2b4aa8c13bba54d404a5/examples/contours/program.js)
+The [shared example source](https://github.com/ggaction/ggaction/blob/main/examples/contours/program.js)
 contains all five variants shown on this page. See [Contours and two-dimensional density](../../../api/contours/)
 for exact options, limits, guide mappings, edits and source revision behavior.
+
+**Change this chart:** append one call per request. [Editing a Chart](../../../editing-charts/) lists the call for each change.

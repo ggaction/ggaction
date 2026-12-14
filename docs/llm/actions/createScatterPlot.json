@@ -46,7 +46,8 @@
   ],
   "editableVia": [
     "editPlot",
-    "switchMark"
+    "switchMark",
+    "removeMark"
   ],
   "supports": {
     "entryPoints": [

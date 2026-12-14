@@ -2,8 +2,8 @@
 
 Select final visual items by data field, semantic channel, or concrete graphic
 property, then filter, reuse, or highlight that selection. The repository
-contains a [runnable browser example](https://github.com/ggaction/ggaction/tree/78e9861aa146498869af2b4aa8c13bba54d404a5/examples/mark-selection)
-and the [program source](https://github.com/ggaction/ggaction/blob/78e9861aa146498869af2b4aa8c13bba54d404a5/examples/mark-selection/program.js)
+contains a [runnable browser example](https://github.com/ggaction/ggaction/tree/main/examples/mark-selection)
+and the [program source](https://github.com/ggaction/ggaction/blob/main/examples/mark-selection/program.js)
 that draws the figures below.
 
 ## Complete program
@@ -12,7 +12,7 @@ Follow [Getting Started](../../../getting-started/) to create a browser module a
 `<canvas id="chart"></canvas>`. Save the Cars data under `public/cars.json`:
 
 ```bash
-curl --fail --location https://raw.githubusercontent.com/ggaction/ggaction/78e9861aa146498869af2b4aa8c13bba54d404a5/data/cars.json --output public/cars.json
+curl --fail --location https://raw.githubusercontent.com/ggaction/ggaction/main/data/cars.json --output public/cars.json
 ```
 
 This complete point workflow draws the image above. The histogram and line
@@ -97,7 +97,7 @@ have been selected.
 > **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup. It refers to `target: "points"`.
 
 ```javascript
-program.highlightMarks({
+const updated = program.highlightMarks({
   target: "points",
   select: {
     field: "Horsepower",
@@ -128,7 +128,7 @@ selected item.
 > **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup. It refers to `target: "bars"`.
 
 ```javascript
-program.highlightMarks({
+const updated = program.highlightMarks({
   target: "bars",
   select: {
     grain: "stack",
@@ -155,7 +155,7 @@ one unique value over the complete path.
 > **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup. It refers to `target: "trends"`.
 
 ```javascript
-program.highlightMarks({
+const updated = program.highlightMarks({
   target: "trends",
   select: { field: "Origin", op: "eq", value: "Japan" },
   stroke: "#dc2626",
@@ -202,7 +202,9 @@ data-cardinality changes. It does not store stale item IDs.
 
 ## Run and continue
 
-- Serve the repository root and open `examples/mark-selection/`.
+- Run the complete program in the [Getting Started](../../../getting-started/) project, or clone the repository, serve its root, and open `examples/mark-selection/`.
 - Read the complete [selector and appearance tables](../../../api/appearance/selection-and-highlighting/#mark-selection-and-highlighting).
 - Use [`filterMarks`](../../../api/data/filtering/#filter-marks) when matching items should replace the target mark's data.
 - Use [`editBarMark`](../../../api/marks/bar/#edit-bar-mark) for whole-bar appearance rather than selected items.
+
+**Change this chart:** append one call per request. [Editing a Chart](../../../editing-charts/) lists the call for each change.

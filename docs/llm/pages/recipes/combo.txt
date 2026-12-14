@@ -1,4 +1,4 @@
-# Combine bars and a linked line
+# Combo Chart Recipe
 
 Use `createOverlay` when a line should follow the endpoints of existing bars.
 The bars and line share the same meaning, scale and final positions. This is a
@@ -11,7 +11,7 @@ Use the [Getting Started browser module setup](../../../getting-started/) with a
 
 ## Complete program
 
-Run this entry beside the canonical [program.js](https://github.com/ggaction/ggaction/blob/78e9861aa146498869af2b4aa8c13bba54d404a5/examples/linked-overlay/program.js)
+Run this entry beside the canonical [program.js](https://github.com/ggaction/ggaction/blob/main/examples/linked-overlay/program.js)
 after installing ggaction and replacing its source import with
 `import { chart } from "ggaction"`.
 
@@ -50,3 +50,5 @@ offline output.
 
 [Composition operations](../../../recipes/composition/) · [Bar chart](../../../recipes/bar-chart/) ·
 [Marginal panels](../../../recipes/marginal/) · [Bullet comparison](../../../recipes/bullet/)
+
+**Change this chart:** append one call per request. [Editing a Chart](../../../editing-charts/) lists the call for each change.

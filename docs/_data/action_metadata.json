@@ -82,7 +82,7 @@
   "removeData": {
     "operation": "remove",
     "authoringRoles": [
-      "H2"
+      "H3"
     ],
     "layer": "user-facing",
     "domain": "core"
@@ -90,7 +90,7 @@
   "removeScale": {
     "operation": "remove",
     "authoringRoles": [
-      "H2"
+      "H3"
     ],
     "layer": "user-facing",
     "domain": "core"
@@ -98,7 +98,7 @@
   "removeCoordinate": {
     "operation": "remove",
     "authoringRoles": [
-      "H2"
+      "H3"
     ],
     "layer": "user-facing",
     "domain": "core"
@@ -322,7 +322,7 @@
   "editBin2DData": {
     "operation": "edit",
     "authoringRoles": [
-      "H2"
+      "H3"
     ],
     "layer": "user-facing",
     "domain": "core"
@@ -330,7 +330,7 @@
   "editDerivedData": {
     "operation": "edit",
     "authoringRoles": [
-      "H2"
+      "H3"
     ],
     "layer": "user-facing",
     "domain": "core"
@@ -347,7 +347,7 @@
   "editFilteredData": {
     "operation": "edit",
     "authoringRoles": [
-      "H2"
+      "H3"
     ],
     "layer": "user-facing",
     "domain": "core"
@@ -409,7 +409,7 @@
   "editTimeUnitData": {
     "operation": "edit",
     "authoringRoles": [
-      "H2"
+      "H3"
     ],
     "layer": "user-facing",
     "domain": "core"
@@ -417,7 +417,7 @@
   "editWindowData": {
     "operation": "edit",
     "authoringRoles": [
-      "H2"
+      "H3"
     ],
     "layer": "user-facing",
     "domain": "core"
@@ -425,7 +425,7 @@
   "editDensityData": {
     "operation": "edit",
     "authoringRoles": [
-      "H2"
+      "H3"
     ],
     "layer": "user-facing",
     "domain": "core"
@@ -442,7 +442,7 @@
   "editRegressionData": {
     "operation": "edit",
     "authoringRoles": [
-      "H2"
+      "H3"
     ],
     "layer": "user-facing",
     "domain": "core"
@@ -450,7 +450,7 @@
   "editRegressionStatisticsData": {
     "operation": "edit",
     "authoringRoles": [
-      "H2"
+      "H3"
     ],
     "layer": "user-facing",
     "domain": "core"
@@ -1638,7 +1638,7 @@
   "editCoordinate": {
     "operation": "edit",
     "authoringRoles": [
-      "H2"
+      "H3"
     ],
     "layer": "user-facing",
     "domain": "core"
@@ -1654,7 +1654,7 @@
   "editScale": {
     "operation": "edit",
     "authoringRoles": [
-      "H2"
+      "H3"
     ],
     "layer": "user-facing",
     "domain": "core"
@@ -1662,7 +1662,7 @@
   "editXScale": {
     "operation": "edit",
     "authoringRoles": [
-      "H2"
+      "H3"
     ],
     "layer": "user-facing",
     "domain": "core"
@@ -1670,7 +1670,7 @@
   "editYScale": {
     "operation": "edit",
     "authoringRoles": [
-      "H2"
+      "H3"
     ],
     "layer": "user-facing",
     "domain": "core"
@@ -1678,7 +1678,7 @@
   "editXOffsetScale": {
     "operation": "edit",
     "authoringRoles": [
-      "H2"
+      "H3"
     ],
     "layer": "user-facing",
     "domain": "core"
@@ -1686,7 +1686,7 @@
   "editYOffsetScale": {
     "operation": "edit",
     "authoringRoles": [
-      "H2"
+      "H3"
     ],
     "layer": "user-facing",
     "domain": "core"
@@ -1694,7 +1694,7 @@
   "editParallelScale": {
     "operation": "edit",
     "authoringRoles": [
-      "H2"
+      "H3"
     ],
     "layer": "user-facing",
     "domain": "core"
@@ -1702,7 +1702,7 @@
   "editThetaScale": {
     "operation": "edit",
     "authoringRoles": [
-      "H2"
+      "H3"
     ],
     "layer": "user-facing",
     "domain": "core"
@@ -1710,7 +1710,7 @@
   "editRScale": {
     "operation": "edit",
     "authoringRoles": [
-      "H2"
+      "H3"
     ],
     "layer": "user-facing",
     "domain": "core"
@@ -1718,7 +1718,7 @@
   "editColorScale": {
     "operation": "edit",
     "authoringRoles": [
-      "H2"
+      "H3"
     ],
     "layer": "user-facing",
     "domain": "core"
@@ -1726,7 +1726,7 @@
   "editStrokeScale": {
     "operation": "edit",
     "authoringRoles": [
-      "H2"
+      "H3"
     ],
     "layer": "user-facing",
     "domain": "core"
@@ -1734,7 +1734,7 @@
   "editSizeScale": {
     "operation": "edit",
     "authoringRoles": [
-      "H2"
+      "H3"
     ],
     "layer": "user-facing",
     "domain": "core"
@@ -1742,7 +1742,7 @@
   "editOpacityScale": {
     "operation": "edit",
     "authoringRoles": [
-      "H2"
+      "H3"
     ],
     "layer": "user-facing",
     "domain": "core"
@@ -1750,7 +1750,7 @@
   "editShapeScale": {
     "operation": "edit",
     "authoringRoles": [
-      "H2"
+      "H3"
     ],
     "layer": "user-facing",
     "domain": "core"
@@ -1758,7 +1758,7 @@
   "editStrokeWidthScale": {
     "operation": "edit",
     "authoringRoles": [
-      "H2"
+      "H3"
     ],
     "layer": "user-facing",
     "domain": "core"
@@ -1766,7 +1766,7 @@
   "editStrokeDashScale": {
     "operation": "edit",
     "authoringRoles": [
-      "H2"
+      "H3"
     ],
     "layer": "user-facing",
     "domain": "core"
@@ -2631,7 +2631,7 @@
   "editHierarchyData": {
     "operation": "edit",
     "authoringRoles": [
-      "H2"
+      "H3"
     ],
     "layer": "user-facing",
     "domain": "core"
@@ -2647,7 +2647,7 @@
   "editLayout": {
     "operation": "edit",
     "authoringRoles": [
-      "H2"
+      "H3"
     ],
     "layer": "user-facing",
     "domain": "core"
@@ -2935,7 +2935,7 @@
   "editGeoRouteData": {
     "operation": "edit",
     "authoringRoles": [
-      "H2"
+      "H3"
     ],
     "layer": "user-facing",
     "domain": "core"

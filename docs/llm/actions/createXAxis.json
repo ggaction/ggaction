@@ -39,7 +39,8 @@
     "createXAxisTitle"
   ],
   "editableVia": [
-    "editXAxis"
+    "editXAxis",
+    "removeXAxis"
   ],
   "supports": {
     "entryPoints": [

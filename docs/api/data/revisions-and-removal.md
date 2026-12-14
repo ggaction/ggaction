@@ -34,6 +34,12 @@ the revision itself (`sales2`, then `sales3`, for a source named `sales`), so
 every later update is the same appended call. The marks always read the newest
 revision, also when `source` names the original id:
 
+<!-- snippet-context:start -->
+
+> **Runnable complete example.** Run this standalone ES module; all data and imports are included.
+
+<!-- snippet-context:end -->
+
 ```javascript
 import { chart } from "ggaction";
 
@@ -262,7 +268,7 @@ been removed:
 
 <!-- snippet-context:start -->
 
-> **Fragment.** Not a complete program: it continues the setup described in this section. It refers to `target: "temporaryPoints"`.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup. It refers to `target: "temporaryPoints"`.
 
 <!-- snippet-context:end -->
 

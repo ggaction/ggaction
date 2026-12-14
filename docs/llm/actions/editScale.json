@@ -26,13 +26,14 @@
     ]
   },
   "authoringRoles": [
-    "H2"
+    "H3"
   ],
   "wraps": [
     "editSemantic"
   ],
   "editableVia": [
-    "editScale"
+    "editScale",
+    "removeScale"
   ],
   "supports": {
     "entryPoints": [

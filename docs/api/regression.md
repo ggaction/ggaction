@@ -127,7 +127,7 @@ Choose another model or interval without coordinating its child layers:
 
 <!-- snippet-context:start -->
 
-> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `points` from that setup.
+> **Alternative.** Not a complete program: it continues the setup described in this section. It uses `points` from that setup.
 
 <!-- snippet-context:end -->
 
@@ -304,7 +304,7 @@ kind alone, and its regression goes with its request.
 
 <!-- snippet-context:start -->
 
-> **Fragment.** Not a complete program: it continues the setup described in this section.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 <!-- snippet-context:end -->
 

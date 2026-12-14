@@ -3,7 +3,10 @@ export interface TraceNode {
   readonly op: string;
   readonly description: string;
   readonly args: Readonly<Record<string, unknown>>;
+  /** On a request written without `target`: the mark or plot the request acted on. */
+  readonly resolved?: Readonly<{ target: string }>;
+  /** The steps the action took. Empty on a request that restated a recorded one (a plot revised or switched): its steps are not history. */
   readonly children: readonly TraceNode[];
 }
 
-/** Typed keys distinguish strings, numbers, bigint, boolean and Date epochs. */
+/** The roles a plot answers to, as its record keeps them between revisions. */

@@ -43,7 +43,7 @@ or attached explicitly.
 > **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 ```javascript
-program.createCoordinate({
+const updated = program.createCoordinate({
   id: "detail",
   type: "cartesian",
   layers: ["points"]

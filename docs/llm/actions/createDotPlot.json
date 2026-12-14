@@ -43,6 +43,7 @@
   "editableVia": [
     "editPlot",
     "switchMark",
+    "removeMark",
     "editEndpointPlot"
   ],
   "supports": {

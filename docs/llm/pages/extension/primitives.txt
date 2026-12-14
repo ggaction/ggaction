@@ -46,7 +46,7 @@ copies the changed path.
 > **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 ```javascript
-program.editSemantic({
+const updated = program.editSemantic({
   property: "layer[points].mark.type",
   value: "point"
 });
@@ -82,7 +82,7 @@ releases a standalone logical data owner's retained configuration.
 > **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 ```javascript
-program.editSemantic({
+const updated = program.editSemantic({
   property: "layer[points].encoding.opacity",
   remove: true
 });
@@ -121,7 +121,7 @@ heterogeneous drawable `collection`.
 > **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 ```javascript
-program.createGraphics({ id: "points", type: "circle", length: 2 });
+const updated = program.createGraphics({ id: "points", type: "circle", length: 2 });
 ```
 
 Supported types are `canvas`, `collection`, `circle`, `rect`, `line`, `text`,
@@ -131,10 +131,10 @@ one `editGraphics({ property: "items" })` call instead; replacement `items`
 arrays are likewise limited to 10,000 entries. Equivalent repeated
 creation is idempotent.
 
-> **Fragment.** Not a complete program: it continues the setup described in this section. It refers to `target: "symbols"`.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup. It refers to `target: "symbols"`.
 
 ```javascript
-program
+const updated = program
   .createGraphics({ id: "symbols", type: "collection" })
   .editGraphics({
     target: "symbols",
@@ -177,10 +177,10 @@ top-level placement in `graphicSpec.order`.
 Ordinary chart actions create and use their Canvas/plot hierarchy automatically.
 An extension that authors the same structure directly makes every owner explicit:
 
-> **Fragment.** Not a complete program: it continues the setup described in this section.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 ```javascript
-program
+const updated = program
   .createGraphics({ id: "canvas", type: "canvas" })
   .createGraphics({
     id: "plot",
@@ -202,7 +202,7 @@ parent, and no top-level graphic can be placed before the Canvas.
 > **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 ```javascript
-program.createGraphics({
+const updated = program.createGraphics({
   id: "grid",
   type: "line",
   length: 5,
@@ -243,15 +243,15 @@ closes each open subpath; stroke closes only with an explicit `Z`. Each subpath
 keeps its own caps and joins. When both fill and stroke are present, rendering
 fills first and strokes second.
 
-The [compound path example](https://github.com/ggaction/ggaction/tree/78e9861aa146498869af2b4aa8c13bba54d404a5/examples/compound-path) combines
+The [compound path example](https://github.com/ggaction/ggaction/tree/main/examples/compound-path) combines
 an outer ring, a hole and a separate island over a translucent underlay. Its
-[executable program](https://github.com/ggaction/ggaction/blob/78e9861aa146498869af2b4aa8c13bba54d404a5/examples/compound-path/program.js)
+[executable program](https://github.com/ggaction/ggaction/blob/main/examples/compound-path/program.js)
 is shared by the browser example and renderer regressions.
 
-> **Fragment.** Not a complete program: it continues the setup described in this section. It refers to `target: "band"`.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup. It refers to `target: "band"`.
 
 ```javascript
-program
+const updated = program
   .createGraphics({ id: "band", type: "path" })
   .editGraphics({
     target: "band",
@@ -289,7 +289,7 @@ const verticalDensityPaint = {
   ]
 };
 
-program.editGraphics({
+const updated = program.editGraphics({
   target: "distributionStrips",
   property: "fill",
   value: verticalDensityPaint
@@ -311,12 +311,12 @@ the complete render before native output changes. SVG preserves all finite
 JavaScript coordinates.
 
 The complete low-level line-chart example is available in
-[`primitive.program.js`](https://github.com/ggaction/ggaction/blob/79dc40e9364ee2dc8b0ac23ef5e11ceb2bd56658/test/charts/cars-line-chart/primitive.program.js).
+[`primitive.program.js`](https://github.com/ggaction/ggaction/blob/main/test/charts/cars-line-chart/primitive.program.js).
 It explicitly authors semantic line state, paths, axes, a combined legend, and
 title graphics without chart-level convenience actions.
 
 The regression scatterplot baseline in
-[`primitive.program.js`](https://github.com/ggaction/ggaction/blob/79dc40e9364ee2dc8b0ac23ef5e11ceb2bd56658/test/charts/cars-regression-scatterplot/primitive.program.js)
+[`primitive.program.js`](https://github.com/ggaction/ggaction/blob/main/test/charts/cars-regression-scatterplot/primitive.program.js)
 uses a heterogeneous point collection, grouped filled confidence-band paths,
 grouped line paths, and two concrete legends.
 
@@ -327,7 +327,7 @@ Sets one validated concrete property or atomically removes named graphic subtree
 > **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup. It refers to `target: "points"`.
 
 ```javascript
-program.editGraphics({
+const updated = program.editGraphics({
   target: "points",
   property: "x",
   value: [32.5, 81.4]
@@ -347,7 +347,7 @@ resize or replace an item's owning collection instead.
 > **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup. It refers to `target: "opacityLegendSymbols"`.
 
 ```javascript
-program.editGraphics({
+const updated = program.editGraphics({
   target: "opacityLegendSymbols",
   remove: true
 });
@@ -388,7 +388,7 @@ even-length stroke-dash patterns for the matching channel.
 > **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 ```javascript
-program.createScale({ id: "x", type: "linear" });
+const updated = program.createScale({ id: "x", type: "linear" });
 ```
 
 Direct quantitative position scale types are `linear`, `log`, `pow`, `sqrt`,

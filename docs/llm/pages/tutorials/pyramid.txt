@@ -1,4 +1,4 @@
-# Compare ordered stages
+# Compare Ordered Stages
 
 These three observations count visits, trials and returns. The order expresses
 the process. Pyramid keeps it even if a later count exceeds an earlier one.
@@ -29,7 +29,7 @@ Directions are explicit. `orientation: "up"`, `"right"` or `"left"` changes
 the direction of progress; it does not sort the source rows. A pointed ending
 is an explicit `lastStage: "point"` choice for width mode.
 
-The [shared example source](https://github.com/ggaction/ggaction/blob/78e9861aa146498869af2b4aa8c13bba54d404a5/examples/pyramid/program.js)
+The [shared example source](https://github.com/ggaction/ggaction/blob/main/examples/pyramid/program.js)
 draws the figures on this page.
 See [Pyramid plots](../../../api/pyramid/) for labels, percentages, color, selection
 and editing options.
@@ -38,3 +38,5 @@ and editing options.
 
 `createPyramidPlot` records which fields are the stages and values, then draws
 the stages. `editPyramidPlot` checks the whole edited chart before redrawing it.
+
+**Change this chart:** append one call per request. [Editing a Chart](../../../editing-charts/) lists the call for each change.

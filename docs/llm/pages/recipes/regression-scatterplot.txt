@@ -15,11 +15,7 @@ const values = cars.filter(car => ["Horsepower", "Miles_per_Gallon", "Weight_in_
   .every(field => Number.isFinite(car[field])));
 
 const program = chart()
-  .createCanvas({
-    width: 760,
-    height: 480,
-    margin: { top: 40, right: 190, bottom: 70, left: 80 }
-  })
+  .createCanvas({ width: 760, height: 480 })
   .createData({ values })
   .createPointMark()
   .encodeX({ field: "Displacement", scale: { nice: true, zero: false } })
@@ -39,7 +35,7 @@ const program = chart()
 render(program, document.querySelector("#chart").getContext("2d"));
 ```
 
-The `margin` passed to `createCanvas` is optional: without it, the default layout makes room for the guides this chart draws.
+The default layout makes room for the axes and both legends by itself.
 
 ## You must decide
 
@@ -56,6 +52,36 @@ The `margin` passed to `createCanvas` is optional: without it, the default layou
 - Shared axes, grid, categorical legend, and quantitative size legend
 
 Pass `target`, `x`, `y`, or `groupBy` only when inference is ambiguous.
+
+## Start from one call, then revise it
+
+`createRegressionPlot` draws the points, the fit, its band, and the guides in
+one call. Later requests are appended calls: `editPlot` changes the method or
+adds a series, and `removeRegression` takes the fit away and keeps the points.
+See [Editing a Chart](../../../editing-charts/) for the other requests. This module runs in Node.js or a browser and includes its rows.
+
+> **Runnable complete example.** Run this standalone ES module; all data and imports are included.
+
+```javascript
+import { chart } from "ggaction";
+
+const cars = [
+  { hp: 95, mpg: 24, origin: "Japan" }, { hp: 110, mpg: 22, origin: "Japan" },
+  { hp: 70, mpg: 31, origin: "Japan" }, { hp: 150, mpg: 16, origin: "USA" },
+  { hp: 190, mpg: 13, origin: "USA" }, { hp: 130, mpg: 18, origin: "USA" },
+  { hp: 88, mpg: 27, origin: "Europe" }, { hp: 115, mpg: 21, origin: "Europe" },
+  { hp: 76, mpg: 29, origin: "Europe" }
+];
+
+const fitted = chart()
+  .createCanvas({ width: 560, height: 360 })
+  .createData({ values: cars })
+  .createRegressionPlot({ x: "hp", y: "mpg" });
+
+const smooth = fitted.editPlot({ method: "loess" });   // another fit, same points
+const byOrigin = fitted.editPlot({ color: "origin" });  // one fit per origin
+const pointsOnly = fitted.removeRegression();           // the points stay
+```
 
 ## Continue
 

@@ -36,7 +36,8 @@
     "createVerticalGrid"
   ],
   "editableVia": [
-    "editGrid"
+    "editGrid",
+    "removeGrid"
   ],
   "supports": {
     "entryPoints": [

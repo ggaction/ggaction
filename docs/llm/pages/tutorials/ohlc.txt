@@ -106,3 +106,5 @@ for invalid rows, color scales, effects, temporal widths and scoped edits.
 `createOHLCPlot` records which fields hold the prices, then draws ordinary
 rectangles and lines. Renderers draw those shapes without recomputing prices
 or fetching data.
+
+**Change this chart:** append one call per request. [Editing a Chart](../../../editing-charts/) lists the call for each change.

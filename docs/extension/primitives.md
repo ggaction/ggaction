@@ -156,7 +156,7 @@ creation is idempotent.
 
 <!-- snippet-context:start -->
 
-> **Fragment.** Not a complete program: it continues the setup described in this section. It refers to `target: "symbols"`.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup. It refers to `target: "symbols"`.
 
 <!-- snippet-context:end -->
 
@@ -206,7 +206,7 @@ An extension that authors the same structure directly makes every owner explicit
 
 <!-- snippet-context:start -->
 
-> **Fragment.** Not a complete program: it continues the setup described in this section.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 <!-- snippet-context:end -->
 
@@ -287,7 +287,7 @@ is shared by the browser example and renderer regressions.
 
 <!-- snippet-context:start -->
 
-> **Fragment.** Not a complete program: it continues the setup described in this section. It refers to `target: "band"`.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup. It refers to `target: "band"`.
 
 <!-- snippet-context:end -->
 

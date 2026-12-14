@@ -24,7 +24,7 @@ retain the fourteen named shapes; custom polygons require an explicit range.
 > **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 ```javascript
-program.encodeColor({
+const updated = program.encodeColor({
   field: "Origin",
   scale: {
     domain: ["USA", "Europe", "Japan"],
@@ -45,7 +45,7 @@ even-length array of non-negative finite numbers that is not entirely zero.
 > **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 ```javascript
-program.encodeStrokeDash({
+const updated = program.encodeStrokeDash({
   field: "Origin",
   scale: { range: ["solid", "dashed", [8, 3]] }
 });

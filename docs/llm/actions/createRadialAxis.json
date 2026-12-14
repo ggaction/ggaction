@@ -38,7 +38,8 @@
     "createRadialAxisTitle"
   ],
   "editableVia": [
-    "editRadialAxis"
+    "editRadialAxis",
+    "removeRadialAxis"
   ],
   "supports": {
     "entryPoints": [
