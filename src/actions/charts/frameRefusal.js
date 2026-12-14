@@ -1,0 +1,81 @@
+import { registerRequestRefusal } from "../../core/action.js";
+import { chooseUntargetedData } from "./dataChoice.js";
+import { currentAuthoredData } from "../../selectors/markOwners.js";
+import { annotateError, getErrorDetails } from "../../core/diagnostics.js";
+import { isPlainObject } from "../../core/immutable.js";
+import { isPlotCreator } from "./plotRecord.js";
+
+// A plot added to a chart shares the frame of the plots already there: the
+// same axes, read against the same scales. A plot whose positions cannot be
+// read on those axes (a category where the frame measures, a measure of
+// another kind) is refused for that reason, whichever step of making it met
+// the difference first, and the refusal names the call that draws it: the
+// same plot in a frame of its own beside the chart. The refusal is said only
+// when that call draws, so what it offers always works; any other failure of
+// the request (a field that is not there, an option that is not one) fails
+// there too and keeps its own words.
+const OWN_REFUSALS = Object.freeze(new Set(["duplicate-id", "ambiguous-resource", "invalid-option"]));
+// What a request states about a guide the chart already has is about that guide.
+const OWN_REASONS = Object.freeze(new Set(["incompatible-frame", "guide-conflict"]));
+const SHARES = Object.freeze([undefined, { x: false, y: false }]);
+
+// The trial is made on the program class that defines the action, so a class
+// that extends it to observe its own requests sees the request alone.
+function plain(source) {
+  let defining;
+  for (let proto = Object.getPrototypeOf(source); proto !== null && proto !== Object.prototype; proto = Object.getPrototypeOf(proto)) {
+    if (Object.hasOwn(proto, "createAdjacentPlot")) defining = proto;
+  }
+  return defining === undefined || defining === Object.getPrototypeOf(source) ? source : new defining.constructor({ ...source });
+}
+
+// The data the request read without naming it: a plot beside the chart is
+// told, because there it would otherwise read the chart's.
+function readData(program, operation, args) {
+  if (args.data !== undefined) return undefined;
+  try {
+    return chooseUntargetedData(program, args, operation) ?? currentAuthoredData(program);
+  } catch {
+    return undefined;
+  }
+}
+
+function drawsBeside(program, operation, args) {
+  const source = plain(program);
+  const { id, ...written } = args;
+  void id;
+  const data = readData(program, operation, written);
+  for (const options of data === undefined ? [written] : [written, { ...written, data }]) {
+    for (const share of SHARES) {
+      for (const position of ["right", "bottom"]) {
+        try {
+          source.createAdjacentPlot({ position, plot: { action: operation, options }, ...(share === undefined ? {} : { share }) });
+          return { position, share, ...(options === written ? {} : { data }) };
+        } catch { /* The next arrangement may hold it. */ }
+      }
+    }
+  }
+  return undefined;
+}
+
+function incompatibleFrame(source, args, error, operation) {
+  if (!isPlotCreator(operation) || !isPlainObject(args) || typeof source.createAdjacentPlot !== "function") return undefined;
+  if (source.compositionSpec !== undefined || !source.semanticSpec.layers.some(layer => layer.coordinate !== undefined)) return undefined;
+  const details = getErrorDetails(error) ?? {};
+  if (OWN_REFUSALS.has(details.code) || OWN_REASONS.has(details.reason)) return undefined;
+  const beside = drawsBeside(source, operation, args);
+  if (beside === undefined) return undefined;
+  const said = [`plot: { action: "${operation}", options: { ${beside.data === undefined ? "" : `data: "${beside.data}", `}... } }`,
+    ...(beside.position === "right" ? [] : [`position: "${beside.position}"`]),
+    ...(beside.share === undefined ? [] : ["share: { x: false, y: false }"])].join(", ");
+  const { use: _use, reason: _reason, optionPath: _optionPath, ...kept } = details;
+  void _use; void _reason; void _optionPath;
+  return annotateError(new error.constructor(
+    `${error.message} ${operation} adds its marks to the frame the chart already has, and these positions cannot be read on its axes. ` +
+    `createAdjacentPlot({ ${said} }) draws the plot in a frame of its own beside the chart.`, { cause: error }),
+  { ...kept, code: "incompatible-resource", reason: "incompatible-frame", use: "createAdjacentPlot" });
+}
+/** Say the refusal of a plot that cannot share the chart's frame with the call that draws it. */
+export function registerFrameRefusal() {
+  registerRequestRefusal(incompatibleFrame);
+}

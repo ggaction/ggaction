@@ -109,7 +109,8 @@ test("rejects invalid axis label layout policies atomically", () => {
   for (const options of [
     { values: categories, rotation: { value: 30, unit: "turns" } },
     { values: categories, maxWidth: 0 },
-    { values: categories, wrap: "word" },
+    { values: categories, wrap: "line" },
+    { values: categories, lineHeight: 16 },
     { values: categories, maxWidth: 60, wrap: "line" },
     { values: categories, maxWidth: 60, lineHeight: 11 },
     { values: categories, overlap: "hide" },

@@ -21,9 +21,9 @@ const traceOps = (node, op) => [node, ...(node.children ?? []).flatMap(child => 
 
 test("geographic position annotations use native text and follow the sole coordinate projection", () => {
   const anchor = { type: "position", position: [30, 40] };
-  const p = base().createGeoAnnotation({ anchor, text: "Here", dx: 2, dy: -3, rotation: 15, align: "center", baseline: "middle" });
+  const p = base().createGeoAnnotation({ anchor, text: "Here", dx: 2, dy: -3, rotation: { value: 15, unit: "degrees" }, align: "center", baseline: "middle" });
   anchor.position[0] = 999;
-  assert.deepEqual([props(p).x, props(p).y, props(p).text, props(p).rotation], [32, 37, "Here", 15]);
+  assert.deepEqual([props(p).x, props(p).y, props(p).text, props(p).rotation], [32, 37, "Here", 15 * Math.PI / 180]);
   assert.equal(p.semanticSpec.layers[0].geoBinding.projection, undefined);
   const q = p.editProjection({ scalePx: 2 });
   assert.deepEqual([props(q).x, props(q).y], [62, 77]);

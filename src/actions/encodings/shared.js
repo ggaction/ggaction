@@ -116,6 +116,8 @@ export function applyEncodingScale(
   }
   if (existing.type !== definition.type) {
     if (reassignment && allowTypeChange) return editScaleForEncoding(program, { ...definition });
+    // A point scale read as bands keeps every reader where it stood.
+    if (existing.type === "point" && definition.type === "band") return editScaleForEncoding(program, { ...definition });
     // Other marks read this scale as the type it has: the new field takes a scale of its own.
     throw annotateError(new Error(
       `Scale "${definition.id}" cannot change type from "${existing.type}" to "${definition.type}". ` +

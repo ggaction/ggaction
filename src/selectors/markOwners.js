@@ -198,6 +198,18 @@ export function authoredDataset(program, id) {
   return current;
 }
 
+/** The author's datasets a request without `data` could read: every dataset no chart action made for its own marks. */
+export function authoredDatasets(program) {
+  const owned = chartOwnedDatasets(program);
+  return program.semanticSpec.datasets.filter(dataset => !owned.has(dataset.id)).map(dataset => dataset.id);
+}
+
+/** The data stated last, read as the author's dataset it stands for. */
+export function currentAuthoredData(program) {
+  const current = program.context?.currentData;
+  return current === undefined ? undefined : authoredDataset(program, current);
+}
+
 /**
  * What already holds the role a create action's default id names: the mark
  * with that id, else the one mark of the same role (`sameRole`), with the

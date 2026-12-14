@@ -43,8 +43,8 @@ import { resolveConcreteGraphicBounds } from
   "../../../grammar/schemas/graphicBounds.js";
 import { validateAxisTextStyle } from "./labels.js";
 import { resolveRotation } from "../../../grammar/rotation.js";
-import { axisTitleBounds as titleBounds, resolveInferredAxisTitleOffset, resolveLabelRelativeAxisTitleOffset,
-  assertLabelRelativeTitleSide } from "../../../materialization/guides/axisTitleLayout.js";
+import { axisTitleBounds as titleBounds, resolveInferredAxisTitleOffset,
+  resolveLabelRelativeAxisTitleOffset } from "../../../materialization/guides/axisTitleLayout.js";
 
 function axisLabelBounds(program, channel, axisId = channel) {
   const id = axisGraphicIds(channel, axisId)[2], labels = program.graphicSpec.objects[id];
@@ -94,16 +94,43 @@ function inferredTitleOffset(program, channel, config, axisId = channel, authore
     unclamped: program.materializationConfigs.canvas?.plot !== undefined || program.materializationConfigs.canvas?.responsive !== undefined });
 }
 
+// A title measured from its labels is measured from the label ink on its own
+// side of the axis. Where that side shows none (the labels are removed, all
+// empty, or drawn on the other side) it is measured from what the axis still
+// draws there: the end of its ticks, or its line. The request is kept, so
+// labels that return are measured from again.
+function axisRelativeTitleOffset(program, channel, config, axisId, frame, along) {
+  const tickConfig = program.guideConfigs.axis?.[axisId]?.ticks;
+  const ticks = program.graphicSpec.objects[axisGraphicIds(channel, axisId)[1]] === undefined ||
+    tickConfig?.position !== config.position ? 0 : tickConfig.length ?? 0;
+  const { x, y } = resolveAxisTitleGeometry({ bounds: frame, channel, position: config.position, along, offset: 0 });
+  const outward = ["bottom", "right"].includes(config.position) ? ticks : -ticks;
+  const edge = channel === "x"
+    ? { left: x, right: x, top: Math.min(y, y + outward), bottom: Math.max(y, y + outward) }
+    : { top: y, bottom: y, left: Math.min(x, x + outward), right: Math.max(x, x + outward) };
+  return resolveLabelRelativeAxisTitleOffset({ channel, config, frame, along, labelPosition: config.position, labelBounds: [edge],
+    text: displayedTitle(program, config, semanticTitle(program, axisId)), profile: program.materializationConfigs.textMetrics });
+}
+
 function labelRelativeTitleOffset(program, channel, config, axisId, frame, along) {
   const labels = program.graphicSpec.objects[axisGraphicIds(channel, axisId)[2]];
   const labelPosition = program.guideConfigs.axis?.[axisId]?.labels?.position;
-  // Keep the original side error before querying any label bounds.
-  assertLabelRelativeTitleSide(config.position, labelPosition);
-  const items = labels?.items ?? (labels ? [labels] : []);
+  const items = labels === undefined || labelPosition !== config.position ? [] : labels.items ?? [labels];
   const labelBounds = items.filter(item => axisLabelHasText(item.properties)).map(item =>
     resolveConcreteGraphicBounds(program.graphicSpec, item.id, program.materializationConfigs.textMetrics));
+  if (labelBounds.length === 0) return axisRelativeTitleOffset(program, channel, config, axisId, frame, along);
   return resolveLabelRelativeAxisTitleOffset({ channel, config, frame, along, labelPosition, labelBounds,
     text: displayedTitle(program, config, semanticTitle(program, axisId)), profile: program.materializationConfigs.textMetrics });
+}
+
+// The offsets a request gives back to the layout, and the request without them.
+function resetOffsets(args) {
+  const offset = args.offset === "auto", alongOffset = args.alongOffset === "auto";
+  if (!offset && !alongOffset) return { args, offset, alongOffset };
+  const { offset: statedOffset, alongOffset: statedAlong, ...rest } = args;
+  return { offset, alongOffset, args: { ...rest,
+    ...(offset || statedOffset === undefined ? {} : { offset: statedOffset }),
+    ...(alongOffset || statedAlong === undefined ? {} : { alongOffset: statedAlong }) } };
 }
 
 const CREATE_OPTIONS = ["target",
@@ -272,6 +299,10 @@ function makeEdit(channel) {
     if (this.graphicSpec.objects[graphic]?.type !== "text") return this[operation.create](requested);
     const previous = this.guideConfigs.axis?.[axisId]?.title;
     if (!previous) throw new Error(`${operation.edit} requires title configuration.`);
+    // "auto" gives an offset back to the layout: the title is measured from
+    // its labels again, as it was before an offset was stated.
+    const reset = resetOffsets(args);
+    args = reset.args;
     const { text, rotation: requestedRotation, ...appearance } = args;
     const explicitText = Object.hasOwn(args, "text");
     const explicitRotation = Object.hasOwn(args, "rotation");
@@ -289,11 +320,12 @@ function makeEdit(channel) {
           ? resolveRotation(requestedRotation, "Axis title rotation")
           : previous.rotation,
       inferredRotation,
-      inferredOffset: Object.hasOwn(args, "offset")
+      inferredOffset: reset.offset ? true : Object.hasOwn(args, "offset")
         ? false
         : previous.inferredOffset === true,
       ...(explicitText ? { inferredText: false } : {})
     };
+    if (reset.alongOffset) delete config.alongOffset;
     validateConfig(channel, config);
     let next = this;
     const resolvedTitle = explicitText
@@ -335,6 +367,7 @@ function makeCreate(channel) {
     const axisId = selected.id; args = selected.options;
     const graphic = axisGraphicIds(channel, axisId)[3];
     validateAxisTextPlacement(args, { title: true });
+    args = resetOffsets(args).args;
     const {
       text: requestedText,
       scale: requestedScale,

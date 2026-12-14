@@ -657,8 +657,11 @@ Evidence: `test/unit/layout/facet-top-lane.test.js`, `test/unit/actions/composit
 - Implemented: `editFacetHeaders({ fontSize?: PositiveFinite; fontFamily?: NonEmptyString; fontWeight?: NonEmptyString | Finite; color?: NonEmptyString; offset?: NonNegativeFinite; role?: "all" | "row" | "column"; labelMap?: DisplayLabelMap | "auto"; side?: "top" | "bottom" | "left" | "right"; align?: "start" | "center" | "end"; rotation?: RotationInput; title?: FacetHeaderTitleOptions | false; anchor?: "plot" | "content" | "view" }): ChartProgram`, with the role-specific side restrictions above.
 - Proposed (NOT IMPLEMENTED): —
 
+- `offset: "auto"`는 header offset을 돌려준다: `all` role은 기본값(10)으로, `row`/`column` role은 공통값을 다시 따른다.
+
 ### Value coverage — `editFacetHeaders`
 
+- ✅ Covered: `offset: "auto"` reset. Evidence: `test/unit/actions/guides/guide-offset-reset.test.js`.
 - ✅ Covered: legacy child-plot alignment, typed common and role maps, precedence/reset, deterministic row/column
   item order, four sides, three alignments, empty labels, exact strip reservation, source/layout replay, immutable
   prior state, invalid role/side/map, empty edit and non-facet rejection. Rotation adds initial/edit equality,

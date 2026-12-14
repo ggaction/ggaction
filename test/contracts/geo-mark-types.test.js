@@ -45,7 +45,7 @@ p.createGeoLineMark({capacity:undefined});
 p.createGeoShapeMark({capacity:{vertices:200000}});
 // @ts-expect-error Annotation does not bind a generated geometry capacity.
 p.createGeoAnnotation({anchor:{type:'position',position:[0,0]},text:'Here',capacity:{}});
-p.createGeoAnnotation({anchor:{type:'position',position:[10,20]},text:'Here',rotation:20,fill:'red'})
+p.createGeoAnnotation({anchor:{type:'position',position:[10,20]},text:'Here',rotation:{value:20,unit:'degrees'},fill:'red'})
  .editGeoAnnotation({target:{childPath:['left'],id:'note'},anchor:{type:'feature',geometry:'world',key:['county',1],level:'county'},text:'Moved'});
 if(binding.mode==='annotation' && binding.anchor.type==='feature') { const key = binding.anchor.key; void key; }
 // @ts-expect-error Text content is a required semantic string.

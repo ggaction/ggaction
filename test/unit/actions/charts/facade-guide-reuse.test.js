@@ -116,9 +116,14 @@ test("a labels-only custom tick mode supplies the missing ticks", () => {
 
 test("guide conflicts compare resource identities rather than equal numeric domains", () => {
   const before = scatter(base());
-  expectAtomic(before, p => p.createLinePlot({
-    x: { field: "x", scale: { id: "anotherX" } }, y: "y"
-  }), /different coordinate or scale/);
+  // A plot that names an x scale of its own shares the frame and is given its
+  // own axis on the opposite side; the axis the chart had is left as it was.
+  const own = before.createLinePlot({ x: { field: "x", scale: { id: "anotherX" } }, y: "y" });
+  assert.equal(own.semanticSpec.guides.axis.x.scale, "x");
+  assert.deepEqual(own.guideConfigs.axis.x, before.guideConfigs.axis.x);
+  assert.equal(own.semanticSpec.guides.axis.anotherX.scale, "anotherX");
+  assert.equal(own.guideConfigs.axis.anotherX.line.position, "top");
+  assert.deepEqual(state(own.semanticSpec.guides.axis.y), state(before.semanticSpec.guides.axis.y));
   expectAtomic(before, p => p.createLinePlot({
     coordinate: "other", x: "x", y: "y"
   }), /different coordinate or scale/);
@@ -208,9 +213,16 @@ test("categorical legend reuse preserves custom appearance and rejects explicit 
 
 test("a Point symbol recipe cannot silently reuse a Line legend", () => {
   const before = legendFacades[0][1](base(), "first", undefined);
-  expectAtomic(before, p => legendFacades[1][1](p, "second", undefined), /channels or scales|symbol recipe/);
+  // The block the Point plot's legend would take shows the Line legend: the
+  // plot is drawn, and the legend the chart has stands as it is, whether the
+  // plot states no legend or says nothing about one.
   const explicit = legendFacades[1][1](before, "second", { legend: false });
   assert.equal(explicit.guideConfigs.legend.series.target, "first");
+  const unstated = legendFacades[1][1](before, "second", undefined);
+  assert.deepEqual(unstated.guideConfigs.legend, before.guideConfigs.legend);
+  assert.deepEqual(state(unstated), state(explicit));
+  // A request that states its legend is told the block is taken, with the editor to use.
+  expectAtomic(before, p => legendFacades[1][1](p, "second", { legend: { title: "Points" } }), /Facade guide conflict: .*editLegend/);
 });
 
 test("a new legend uses this facade's target even when another mark is current", () => {

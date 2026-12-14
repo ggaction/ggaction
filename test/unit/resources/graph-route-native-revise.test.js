@@ -182,7 +182,8 @@ test("canvas fitting replays every probe's screen-space job and never absorbs a 
     assert.throws(() => program.fitCanvas({}), /Bounded routes require prepareGraphEdgeRoutes/);
     posts.length = 0;
     const prepared = await prepareGraphEdgeRoutes(program, { kind: "update", edit: { action: "fitCanvas", args: {} } }, host(worker));
-    assert.ok(posts.length > 1); assert.deepEqual(prepared.inputHashes, posts);
+    // A fit asks every floor at once first, so one probe can settle it; each probe it makes posts its job.
+    assert.ok(posts.length >= 1, `posts: ${posts.length}`); assert.deepEqual(prepared.inputHashes, posts);
     const first = program.applyGraphEdgeRoutesUpdate({ prepared, requestToken: "revise" });
     assert.deepEqual(route(first).result.routes.map(value => value.commands), route(expected).result.routes.map(value => value.commands));
     assert.deepEqual(first.materializationConfigs.canvas.margin, expected.materializationConfigs.canvas.margin);

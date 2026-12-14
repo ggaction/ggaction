@@ -79,7 +79,7 @@ test("label layout is opt-in, lower edits replay it and removal releases its own
   const p = source.createMarkLabels(args);
   assert.equal(JSON.stringify(args), original);
   assert.deepEqual(p.trace.children.at(-1).children.map(child => child.op), ["createTextMark", "encodeText", "layoutLabels"]);
-  const resized = p.editCanvas({ width: 600 }).editTextMark({ target: "barPlot-labels", rotation: 10 })
+  const resized = p.editCanvas({ width: 600 }).editTextMark({ target: "barPlot-labels", rotation: { value: 10, unit: "degrees" } })
     .encodeText({ target: "barPlot-labels", content: "value", format: ".0f" });
   assert.deepEqual(texts(resized), ["2", "6"]);
   assert.equal(resized.materializationConfigs.labelLayouts["barPlot-labels"].axis, "y");

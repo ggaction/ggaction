@@ -112,3 +112,16 @@ test("title ink dependencies reject edited label fonts and propagate sibling app
   assert.equal(titles(middle)[0].decision.reason, "guide-layout");
   roundtrip(prepared); roundtrip(plan(middle, from));
 });
+
+test("a title measured from labels its side does not show changes with the layout instead of following a label path", () => {
+  const offset = { from: "labels", gap: 7 };
+  const bare = (width, height) => base(chart, width, height).createXAxis({ title: { text: "T", offset } }).editXAxis({ labels: false });
+  const empty = (width, height) => base(chart, width, height).createXAxis({ ticksAndLabels: { values: [0, 10],
+    labels: { labelMap: [{ value: 0, label: "" }, { value: 10, label: "" }] } }, title: { text: "T", offset } });
+  for (const [from, to] of [[bare(), bare(800, 700)], [empty(), empty(800, 700)],
+    [base().createXAxis({ title: { text: "T", offset } }), bare()]]) {
+    const middle = sampleTransition(plan(from, to), 50);
+    assert.ok(titles(middle).length > 0);
+    for (const { decision } of titles(middle)) assert.equal(decision.reason, "guide-layout");
+  }
+});

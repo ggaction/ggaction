@@ -243,7 +243,7 @@ test("structured native Text paint, line layout, outlines and shadows follow the
     { type: "pattern", style: "diagonal", foreground: "red", background: "white", pitch: 6, strokeWidth: 1, coordinateSpace: "object" }
   ];
   for (const fill of paints) {
-    const from = annotation(base(), { fill, rotation: 20, outline: { color: "white", width: 2 }, shadow: { color: "black", blurRadius: 2, offsetX: 1, offsetY: 2 } });
+    const from = annotation(base(), { fill, rotation: { value: 20, unit: "degrees" }, outline: { color: "white", width: 2 }, shadow: { color: "black", blurRadius: 2, offsetX: 1, offsetY: 2 } });
     const to = from.editProjection({ scalePx: 4, translatePx: [40, 60] }), middle = sample(from, to, .5);
     parity(middle, from.editProjection({ scalePx: 2, translatePx: [20, 30] }));
     assert.ok(resolveGeoAnnotationPresentation(middle)[0].properties.fillBounds);

@@ -14,6 +14,7 @@ import { editFacetParentLegend } from "../../../materialization/facetGuides/edit
 import { localLegendPosition, localLegendPlacement } from "../../../materialization/legendGroups.js";
 import { mergeLegendTitleStyle } from "../../../grammar/legendTitleStyle.js";
 import { recordLegendOffsetIntent } from "./group.js";
+import { OFFSET_RESET, legendOffsetDefault } from "../offsetReset.js";
 import { sizeShapeChannels } from "./combine.js";
 import { prepareLegendGroup, sharedLegendPlacement } from "./group.js";
 import { PLOT_LEGEND_POSITIONS } from "../../../layout/legend.js";
@@ -1022,11 +1023,38 @@ function createMissingLegend(program, args) {
   return Object.keys(rest).some(key => !["target", "channel"].includes(key)) ? created.editLegend(rest) : created;
 }
 
+// "auto" gives a legend offset back to the layout. The legend's own editor
+// places every part that follows the offset; the blocks are then marked as
+// measured again, each at its kind's default.
+function resetLegendOffsets(program, args) {
+  const { offset, alongOffset, ...rest } = args;
+  const target = resolveLegendTarget(program, args.target, "editLegend");
+  const kinds = (args.channel === undefined || args.channel === "all" ? legendBlockDescriptors(program, target)
+    : [resolveLegendBlock(program, args, "editLegend")]).map(block => block.kind);
+  const grouped = program.guideConfigs.legendGroups?.[target] !== undefined;
+  const stated = { ...rest,
+    ...(offset === OFFSET_RESET ? (kinds.length === 0 ? {} : { offset: legendOffsetDefault(kinds[0], program.guideConfigs.legend[kinds[0]]) })
+      : offset === undefined ? {} : { offset }),
+    ...(alongOffset === OFFSET_RESET ? (grouped ? { alongOffset: 0 } : {}) : alongOffset === undefined ? {} : { alongOffset }) };
+  let next = Object.keys(stated).some(key => !["target", "channel"].includes(key)) ? program.editLegend(stated) : program;
+  if (offset !== OFFSET_RESET) return next;
+  for (const kind of kinds) {
+    const config = next.guideConfigs.legend?.[kind];
+    if (config !== undefined) next = next._withLegendConfig(kind, { ...config, offset: legendOffsetDefault(kind, config), inferredOffset: true });
+  }
+  const group = next.guideConfigs.legendGroups?.[target];
+  if (group !== undefined && group.placement?.at === undefined) {
+    next = next._withMaterializationConfig(["guides", "legendGroups", target], { ...group, inferredOffset: true });
+  }
+  return next.rematerializeLegend();
+}
+
 export const editLegend = /* @__PURE__ */ action(
   { op: "editLegend", description: "Edit one or all legend blocks, creating the legend when its mark has none.", scope: "any" },
   withGuideLayoutValidation(function (args = {}) {
     if (this.compositionSpec !== undefined) return editFacetParentLegend(this, "editLegend", args);
     if (missingLegendTarget(this, args)) return createMissingLegend(this, args);
+    if (args.offset === OFFSET_RESET || args.alongOffset === OFFSET_RESET) return resetLegendOffsets(this, args);
     if (args.channel === "all") return editAllLegendBlocks(this, args);
     const split = splitGuideVisibility(args, ["labels", "titleStyle"]);
     if (Object.keys(split.visibility).length) {

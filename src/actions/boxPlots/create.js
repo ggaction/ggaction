@@ -1,4 +1,5 @@
 import { assertFacadeBindingFrame } from "../charts/frame.js";
+import { authoredDataset } from "../../selectors/markOwners.js";
 import { annotateError } from "../../core/diagnostics.js";
 import { closedAction } from "../../core/action.js";
 import { registerPlotAdmission } from "../charts/plots.js";
@@ -59,7 +60,9 @@ export const createBoxPlot = /* @__PURE__ */ closedAction(
     });
     const data = resolveFacadeData(
       this,
-      args.data ?? source?.data,
+      // The mark a box summarizes may read data its own plot made: the box
+      // reads the author's dataset that data was made from.
+      args.data ?? (source?.data === undefined ? undefined : authoredDataset(this, source.data) ?? source.data),
       "createBoxPlot"
     );
     const summary = normalizeBoxSummary(args.summary);

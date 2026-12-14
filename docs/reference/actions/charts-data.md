@@ -2847,7 +2847,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `fontFamily` | Optional | `string \| undefined` |
 | `fontWeight` | Optional | `string \| number \| undefined` |
 | `color` | Optional | `string \| undefined` |
-| `offset` | Optional | `number \| undefined` |
+| `offset` | Optional | `number \| "auto" \| undefined` |
 | `anchor` | Optional | `"content" \| "plot" \| "view" \| undefined` |
 | `role` | Optional | `FacetHeaderRole \| undefined` |
 | `labelMap` | Optional | `"auto" \| DisplayLabelMap \| undefined` |

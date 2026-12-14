@@ -1,4 +1,6 @@
 import { annotateError, nothingStated } from "../../core/diagnostics.js";
+import { framePositionScaleId } from "./position/frameScale.js";
+import { isPlainObject } from "../../core/immutable.js";
 import { editBeneathMarkFilters } from "../data/markFilterScope.js";
 import { assertProgramSingleY } from "../../materialization/frameState.js";
 import { previewNativePositionFrame } from "./position/resolve.js";
@@ -152,8 +154,13 @@ export function resolveDensityCreation(program, layer, args) {
   if (hasDataset(program, derivedId)) {
     throw new Error(`Dataset "${derivedId}" already exists.`);
   }
+  // A scale the frame already has for a position is read as it stands; the
+  // defaults are those of a scale this density makes for itself.
+  const framed = (channel, said, fieldType = "quantitative") => said?.id !== undefined || (said !== undefined && !isPlainObject(said)) ? said
+    : (id => id === undefined ? said : { ...said, id })(
+      framePositionScaleId(program, { coordinate: args.coordinate ?? layer.coordinate, channel, fieldType }));
   const valueScale = resolveDensityScaleOptions(
-    args.valueScale,
+    framed(densityChannel === "x" ? "y" : "x", args.valueScale),
     { nice: false, zero: false },
     "Density valueScale", program
   );
@@ -171,14 +178,14 @@ export function resolveDensityCreation(program, layer, args) {
   }
   const densityScale = placement === undefined
     ? resolveDensityScaleOptions(
-        args.densityScale,
+        framed(densityChannel, args.densityScale),
         { nice: true, zero: true },
         "Density densityScale", program
       )
     : undefined;
   const placementScale = placement === undefined
     ? undefined
-    : resolveDensityCategoryScaleOptions(args.placement.scale);
+    : resolveDensityCategoryScaleOptions(framed(densityChannel, args.placement.scale, "nominal"));
 
   const dataArgs = {
     id: derivedId,

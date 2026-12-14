@@ -29,6 +29,12 @@ export function axisTitleAnimationItems(program, namespaces, spend, axislabels) 
     const identity = { namespaces, owner: owner.id, component: "title", value: null, line: 0 };
     const fail = reason => result.push({ graphicId: ids[3], state: { identity, reason } });
     const labelConfig = fixed ? undefined : owner.config?.labels;
+    // A title measured from its labels stands by its axis when its side shows
+    // no label ink (labels removed, all empty, or on the other side). That
+    // clearance has no label dependency to follow, so the title changes with
+    // the layout instead of along a dependent path.
+    if (!fixed && config.inferredOffset !== true && (labelConfig?.position !== config.position ||
+        (labelItems.get(owner.id) ?? []).length === 0)) { fail("guide-layout"); continue; }
     const dynamic = labelConfig === undefined ? undefined : axisLabelDependencyGroup(axislabels, animationOwnerKey(namespaces, owner.id));
     if (dynamic?.reason !== undefined) { fail("guide-edited"); continue; }
     if (dynamic === undefined && labelConfig !== undefined && (labelConfig.maxWidth !== undefined || labelConfig.responsive !== undefined || labelConfig.responsiveResult !== undefined ||

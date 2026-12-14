@@ -214,8 +214,14 @@ function axisLaneBlocks(program) {
 }
 
 export function resolveLegendAxisOffset(program, config, plot) {
-  if (config.inferredOffset !== true || !["top", "bottom", "left", "right"].includes(config.position) || config.layout === "legacy-bottom") return config.offset;
-  return config.offset + resolveAxisLaneClearance(config.position, plot, axisLaneBlocks(program));
+  if (!["top", "bottom", "left", "right"].includes(config.position) || config.layout === "legacy-bottom") return config.offset;
+  if (config.inferredOffset === true) return config.offset + resolveAxisLaneClearance(config.position, plot, axisLaneBlocks(program));
+  // An authored offset is a minimum for a block and for a group of blocks
+  // alike: one that would put the legend into the same-edge axis lane is
+  // placed past that lane, where an inferred offset would stand.
+  if (config.inferredOffset !== false || typeof config.offset !== "number" || plot === undefined ||
+      config.at !== undefined || !hasAdoptedLayout(program)) return config.offset;
+  return Math.max(config.offset, resolveAxisLaneClearance(config.position, plot, axisLaneBlocks(program)) + ADOPTED_LEGEND_GAP);
 }
 
 export function effectiveLegendOffsetConfig(program, kind, config) {

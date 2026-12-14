@@ -61,9 +61,13 @@ function thinningStrides(stride, count) {
 export function resolveAxisLabelCandidates(input) {
   const { config, responsive, values, channel, axisId = channel, canvas, profile, scale } = input;
   const policy = labelFallbackPolicy(config, input.adopted);
-  if (policy === undefined || responsive === undefined) return candidate(input, config);
-  const adoptedDefault = config.responsive === undefined;
   const all = values.map((_, index) => index);
+  // A wrap stated without a width wraps each label at the room it has along
+  // the axis: its band, or the gap to its neighbour.
+  const asStated = config.wrap !== undefined && config.maxWidth === undefined && (config.rotation ?? 0) === 0
+    ? { ...config, maxWidth: responsiveLabelWidth({ ...input, responsive: input.responsive ?? {} }, config, all) } : config;
+  if (policy === undefined || responsive === undefined) return candidate(input, asStated);
+  const adoptedDefault = config.responsive === undefined;
   // Thinning keeps going by multiples of the policy's stride (every 2nd, 4th,
   // 6th, 8th, 12th, ... label) until the labels fit the Canvas the author
   // gave: the marks and ticks stay, and every kept label is still a multiple
@@ -81,7 +85,7 @@ export function resolveAxisLabelCandidates(input) {
   let requiredBounds;
   let asAuthored;
   const candidates = [
-    { stage: "native", indices: all, options: config },
+    { stage: "native", indices: all, options: asStated },
     { stage: "wrap", indices: all, options: { ...config, maxWidth: responsiveLabelWidth(input, config, all), wrap: config.wrap ?? "word" } }
   ];
   const categories = channel === "x" && ["ordinal", "band", "point"].includes(scale?.type);

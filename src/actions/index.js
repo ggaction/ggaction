@@ -23,6 +23,7 @@ import { registerMarkActions } from "./marks/index.js";
 import { registerScaleActions } from "./scales/index.js";
 import { registerEncodingActions } from "./encodings/index.js";
 import { registerGuideActions } from "./guides/index.js";
+import { registerGuideOffsetResets } from "./guides/offsetReset.js";
 import { registerTitleActions } from "./titles/index.js";
 import { registerRegressionActions } from "./regression/index.js";
 import { registerErrorBarActions } from "./errorBars/index.js";
@@ -71,6 +72,7 @@ export function registerActions(ProgramClass) {
   registerGeoMarkActions(ProgramClass);
   registerGuideActions(ProgramClass);
   registerTitleActions(ProgramClass);
+  registerGuideOffsetResets(ProgramClass);
   registerRegressionActions(ProgramClass);
   registerErrorBarActions(ProgramClass);
   registerErrorBandActions(ProgramClass);

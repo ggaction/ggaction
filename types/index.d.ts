@@ -53,6 +53,7 @@ export type {
   AxisFormatString,
   RotationInput,
   RotationUnit,
+  GuideOffsetReset,
   NumericFormatString,
   UtcFormatString,
   ValueFormat,

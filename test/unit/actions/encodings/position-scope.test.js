@@ -40,7 +40,10 @@ test("layered ECDF retains shared probability identity through edit, source revi
   assert.equal(scale(revised), "firstProbability");
   assert.deepEqual(deserializeProgram(serializeProgram(revised)).graphicSpec, revised.graphicSpec);
   assert.equal(serializeProgram(source), before);
-  assert.throws(() => layered.createECDFPlot({ id: "independent", field: "value", guides: false }), /requires one Y scale/);
+  // A further ECDF that names no scale reads the frame's, as the layered one does.
+  const joined = layered.createECDFPlot({ id: "independent", field: "value", guides: false });
+  assert.equal(joined.semanticSpec.layers.find(layer => layer.id === "independent").encoding.y.scale, "firstProbability");
+  assert.equal(joined.semanticSpec.scales.some(value => value.id === "independentProbability"), false);
   assert.throws(() => layered.editECDFPlot({ target: "second", field: "missing" }));
   assert.equal(scale(layered.editECDFPlot({ target: "second", field: "other" })), "firstProbability");
 });

@@ -145,10 +145,15 @@ function validateConfig(channel, config) {
     if (!["word", "character"].includes(config.wrap)) {
       throw new Error(`Unsupported axis label wrap "${config.wrap}".`);
     }
-  } else if (config.wrap !== undefined || config.lineHeight !== undefined) {
-    throw annotateError(new Error("Axis label wrap and lineHeight require maxWidth: the width a label wraps to. " +
-      "Name it in the same call, such as maxWidth: 80."),
-    { code: "invalid-option", reason: "role-missing", optionPath: "maxWidth" });
+  } else if (config.wrap !== undefined) {
+    // A wrap without a width wraps at the room each label has along the axis.
+    if (!["word", "character"].includes(config.wrap)) {
+      throw annotateError(new Error(`Unsupported axis label wrap "${config.wrap}".`),
+        { code: "invalid-value", reason: "bad-value", optionPath: "wrap", candidates: ["word", "character"] });
+    }
+  } else if (config.lineHeight !== undefined) {
+    throw annotateError(new Error("Axis label lineHeight requires wrap or maxWidth."),
+      { code: "invalid-option", reason: "role-missing", optionPath: "lineHeight" });
   }
   if (config.lineHeight !== undefined && (
     !Number.isFinite(config.lineHeight) || config.lineHeight < config.fontSize

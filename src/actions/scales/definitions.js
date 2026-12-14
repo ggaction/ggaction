@@ -147,7 +147,10 @@ export function resolvePositionScaleDefinition(
   } catch {
     existing = undefined;
   }
-  const type = options.type ?? existing?.type ?? expectedType;
+  // Marks that stand on bands read a point scale as its bands: every mark
+  // placed on a point sits at the middle of the band that replaces it.
+  const banded = existing?.type === "point" && discrete && defaults.discreteType === "band" && options.type === undefined;
+  const type = options.type ?? (banded ? "band" : existing?.type) ?? expectedType;
   admit(type);
   const scale = {
     id,

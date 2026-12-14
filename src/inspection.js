@@ -30,7 +30,7 @@ import { highlightTargets } from "./selectors/selectionTargets.js";
 import { resolvePathCommandBounds, unionConcreteGraphicBounds } from "./grammar/schemas/graphicBounds.js";
 import { facetUnitTemplate } from "./actions/facets/actions.js";
 import { plotComposition } from "./selectors/plotComposition.js";
-import { chartOwnedDatasets, markEditAction, ownedParts, plotOwner, authoredDataset } from "./selectors/markOwners.js";
+import { chartOwnedDatasets, markEditAction, ownedParts, plotOwner, authoredDataset, authoredDatasets, currentAuthoredData } from "./selectors/markOwners.js";
 import { overlaySourceReason } from "./grammar/overlay.js";
 import { findUpstreamTransform } from "./materialization/dataProvenance.js";
 import { planLayerPlot } from "./actions/composition/layerPlan.js";
@@ -499,6 +499,9 @@ function describeExecutedAction(program, { action, target, options }) {
     try {
       const next = program[action](call);
       if (takesTarget && targetOption === "target" && call.target === undefined) resolved = resolvedMarks(program, next, action);
+      if (call.data === undefined && description.parameterDefinitions.some(definition => definition.path === "data")) {
+        resolved = [...resolved, ...resolvedData(program, next, action)];
+      }
     }
     catch (error) {
       const details = getErrorDetails(error) ?? {};
@@ -537,10 +540,74 @@ function resolvedMarks(before, after, action) {
     }
   }
   const current = before.context.currentMark === undefined ? undefined : plotOwner(before, before.context.currentMark);
+  // The plots the call could have named: when there are several, the finding
+  // lists them, so the choice the call made without a target is never silent.
+  const plots = [...new Set(before.semanticSpec.layers.map(layer => plotOwner(before, layer.id)))];
   return [...changed].map(id => ({
     severity: "info", code: "resolved-target", reason: id === current ? "current-mark" : "only-candidate",
-    message: `${action} without target acts on ${id === current ? "the current mark" : "the one mark it applies to"}, "${id}".`,
-    resource: resourceRef("mark", id)
+    message: `${action} without target acts on ${id === current ? "the current mark" : "the one mark it applies to"}, "${id}".` +
+      (plots.length > 1 ? ` The chart has ${plots.length} plots (${plots.map(plot => `"${plot}"`).join(", ")}): target names another.` : ""),
+    resource: resourceRef("mark", id),
+    ...(plots.length > 1 ? { candidates: plots } : {})
+  }));
+}
+
+// What the calls already made without a target or data acted on, when the
+// chart then had more than one they could have meant. The trace records the
+// plot a targetless request resolved; a plot's record keeps what its request
+// wrote, so a plot that named no data is known by its record.
+function untargetedFindings(program) {
+  const records = Object.entries(program.materializationConfigs.plots ?? {});
+  if (records.length === 0) return [];
+  const findings = [], plots = [], datasets = [], taken = new Set();
+  const authored = new Set(authoredDatasets(program));
+  const list = ids => ids.map(id => `"${id}"`).join(", ");
+  for (const node of program.trace?.children ?? []) {
+    if (typeof node.args?.id === "string" && authored.has(node.args.id) && !datasets.includes(node.args.id) &&
+        !records.some(([id, record]) => id === node.args.id && record.action === node.op)) datasets.push(node.args.id);
+    const made = records.find(([id, record]) => !taken.has(id) && record.action === node.op &&
+      (node.args?.id === undefined || node.args.id === id));
+    if (made !== undefined) {
+      const [id] = made;
+      taken.add(id);
+      const read = findLayer(program, id)?.data;
+      const data = read === undefined ? undefined : authoredDataset(program, read);
+      if (node.args?.data === undefined && datasets.length > 1 && datasets.includes(data)) {
+        findings.push({ severity: "info", code: "resolved-target", reason: data === datasets.at(-1) ? "current-data" : "only-candidate",
+          message: `${node.op} without data read ${data === datasets.at(-1) ? "the data stated last" : "the one dataset that has its fields"}, ` +
+            `"${data}", of the ${datasets.length} the chart had (${list(datasets)}). data names another.`,
+          resource: resourceRef("data", data), candidates: [...datasets] });
+      }
+      plots.push(id);
+      continue;
+    }
+    const target = node.resolved?.target;
+    if (typeof target !== "string" || plots.length < 2) continue;
+    const plot = findLayer(program, target) === undefined ? undefined : plotOwner(program, target);
+    if (plot === undefined || !plots.includes(plot)) continue;
+    findings.push({ severity: "info", code: "resolved-target", reason: plot === plots.at(-1) ? "current-mark" : "only-candidate",
+      message: `${node.op} without target acted on ${plot === plots.at(-1) ? "the mark made last" : "the one mark it applies to"}, ` +
+        `"${target}", of the ${plots.length} plots the chart had (${list(plots)}). target names another.`,
+      resource: resourceRef("mark", target), candidates: [...plots] });
+  }
+  return findings;
+}
+
+// The dataset a call without data read, when the author has stated several:
+// the one stated last, or the only one that has the fields the call names.
+function resolvedData(before, after, action) {
+  const candidates = authoredDatasets(before);
+  if (candidates.length < 2) return [];
+  const was = new Set(before.semanticSpec.layers.map(layer => layer.id));
+  const read = new Set(after.semanticSpec.layers.filter(layer => !was.has(layer.id) && layer.data !== undefined)
+    .map(layer => authoredDataset(after, layer.data)).filter(id => candidates.includes(id)));
+  const current = currentAuthoredData(before);
+  return [...read].map(id => ({
+    severity: "info", code: "resolved-target", reason: id === current ? "current-data" : "only-candidate",
+    message: `${action} without data reads ${id === current ? "the data stated last" : "the one dataset that has its fields"}, "${id}". ` +
+      `The chart has ${candidates.length} datasets (${candidates.map(candidate => `"${candidate}"`).join(", ")}): data names another.`,
+    resource: resourceRef("data", id),
+    candidates
   }));
 }
 
@@ -988,6 +1055,7 @@ export function inspectProgram(program, { target } = {}) {
     for (const [id, child] of Object.entries(current.children)) visit(child, [...path, id], [...namespaces, `${current.compositionSpec.id}-${id}`]);
   }
   visit(program);
+  if (target === undefined) grown.push(...untargetedFindings(program));
   let filtered = views;
   if (target !== undefined) {
     const current = atChildPath(program, target.childPath);
