@@ -53,7 +53,7 @@ For multiple series, add `color: "group"`, `groupBy: "group"`, or
 - Linear interpolation unless `line: { curve }` selects another curve
 - Axes, horizontal grid, and a right-side categorical legend when applicable
 
-Every materialized series needs at least two points. The `margin` is optional:
+A series with a single point keeps its place and draws no segment. The `margin` is optional:
 the default layout makes room for the right-side legend without it. To move the
 legend below the plot, append `editLegend({ position: "bottom" })`; it is
 placed under the x-axis title without an offset or a larger bottom margin.
