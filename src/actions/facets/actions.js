@@ -37,8 +37,6 @@ import {
   normalizeFacetScalePolicies
 } from "../../grammar/facets/scales.js";
 import { resolveFacetLayout } from "../../layout/facets.js";
-import { DEFAULT_COMPOSITION_LAYOUT, normalizeCompositionPadding } from "../../layout/composition.js";
-import { facetGapAxis, normalizeFacetGap } from "../../core/facetGap.js";
 import { compositionChildDescriptor } from
   "../../materialization/composition.js";
 import { deriveFacetChildren } from "./derive.js";
@@ -46,8 +44,8 @@ import { resolveFacetChildrenScales } from "./derive.js";
 import { replayDerivedData } from "./replay.js";
 import { composeFacetGuides } from "./guides.js";
 import { applyCompositionState } from "../composition/actions.js";
-import { asComposedShare, composedSizeRequest, composedSizeShare, settleComposedSize, settledComposedSize,
-  keepsItsPlot, unitFigureSize, withComposedSizeRequest, withoutAdoptedLayout } from "../composition/canvas.js";
+import { asComposedShare, composedSizeRequest, composedSizeShare, settleComposedSize,
+  keepsItsPlot, plainCellShare, unitFigureSize, withComposedSizeRequest, withoutAdoptedLayout } from "../composition/canvas.js";
 import { replayCompositionThemeState } from "../theme/composition.js";
 import { findDataset, requireDataset } from "../../selectors/datasets.js";
 import { findLayer } from "../../selectors/layers.js";
@@ -510,19 +508,14 @@ function sizedForCells(unit, args, tracks) {
   if (replaying > 0) return unit;
   const whole = unitFigureSize(unit);
   if (whole === undefined) return unit;
-  let gap, padding;
+  let share;
   try {
-    gap = normalizeFacetGap(args.gap ?? DEFAULT_COMPOSITION_LAYOUT.gap);
-    padding = normalizeCompositionPadding(args.padding ?? DEFAULT_COMPOSITION_LAYOUT.padding);
+    share = plainCellShare(whole, { width: tracks.columns, height: tracks.rows }, args.gap, args.padding);
   } catch {
     return unit;
   }
-  const share = {
-    width: (whole.width - facetGapAxis(gap, "x") * (tracks.columns - 1) - padding.left - padding.right) / tracks.columns,
-    height: (whole.height - facetGapAxis(gap, "y") * (tracks.rows - 1) - padding.top - padding.bottom) / tracks.rows
-  };
   const current = findCanvasGraphic(unit).properties;
-  if (!(share.width >= 1 && share.height >= 1) ||
+  if (share === undefined ||
       (Math.abs(share.width - current.width) < 0.5 && Math.abs(share.height - current.height) < 0.5)) return unit;
   const modes = unit.materializationConfigs.canvas?.size;
   let sized;
@@ -1267,7 +1260,7 @@ export const editFacetSource = /* @__PURE__ */ closedAction(
       revised,
       this.materializationConfigs.theme
     );
-    return settleComposedSize(revised, request, revised.editCanvas, { settled: settledComposedSize(this, request) });
+    return settleComposedSize(revised, request, revised.editCanvas);
   }
 );
 
