@@ -1180,6 +1180,16 @@ export function getDatasetSchema(program: ProgramInput, options: {readonly data:
 export function describeAction(program: ProgramInput, options: {readonly action:string;readonly target?:InspectionTarget;readonly options?:Readonly<Record<string,unknown>>;readonly execute?:boolean}): ActionDescription;
 export function comparePrograms(before: ProgramInput, after: ProgramInput, options?: {readonly target?:InspectionTarget}): ProgramComparison;
 export function inspectProgram(program: ProgramInput, options?: {readonly target?:InspectionTarget}): ProgramInspection;
+/** What a program says and draws, without the identity it allocated (dataset lineage, generated row keys, the graphic IDs derived from them). */
+export interface ProgramMeaning {
+  readonly semanticSpec: unknown;
+  readonly graphicSpec: unknown;
+  readonly compositionSpec?: unknown;
+  readonly children?: Readonly<Record<string, ProgramMeaning>>;
+}
+export function programMeaning(program: ProgramInput): ProgramMeaning;
+/** True when two programs say and draw the same chart; allocated identity is ignored. */
+export function sameChart(first: ProgramInput, second: ProgramInput): boolean;
 
 export interface PlotCompositionChannel {
   readonly field?: string;
