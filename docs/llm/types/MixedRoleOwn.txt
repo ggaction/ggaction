@@ -1,0 +1,2 @@
+type MixedRoleOwn<Own, Replaced extends PropertyKey> =
+  Own extends unknown ? Partial<Pick<Own, Extract<keyof Own, Replaced>>> : never;

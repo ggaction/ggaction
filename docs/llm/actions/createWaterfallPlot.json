@@ -155,12 +155,12 @@
     {
       "name": "category",
       "required": false,
-      "type": "((PlotCategoryRole | undefined) & PlotCategoryRole) | undefined"
+      "type": "string | { field: string; fieldType?: \"nominal\" | \"ordinal\" | undefined; } | (string & { field: string; fieldType?: \"nominal\" | \"ordinal\" | undefined; }) | ({ field: string; fieldType?: \"nominal\" | ... 1 more ... | undefined; } & string) | undefined"
     },
     {
       "name": "y",
       "required": false,
-      "type": "((PlotMeasureRole | undefined) & PlotMeasureRole) | undefined"
+      "type": "string | { field: string; } | (string & { field: string; }) | ({ field: string; } & string) | undefined"
     },
     {
       "name": "target",

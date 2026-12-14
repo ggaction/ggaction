@@ -200,24 +200,24 @@
       "type": "PlotSeriesRole | undefined"
     },
     {
+      "name": "value",
+      "required": false,
+      "type": "PlotMeasureRole | undefined"
+    },
+    {
       "name": "target",
       "required": false,
       "type": "ActionTargetList | ScopedActionTarget"
     },
     {
-      "name": "value",
-      "required": false,
-      "type": "PlotMeasureRole"
-    },
-    {
       "name": "x",
       "required": false,
-      "type": "PlotMeasureRole"
+      "type": "PlotMeasureRole | undefined"
     },
     {
       "name": "y",
       "required": false,
-      "type": "PlotMeasureRole"
+      "type": "PlotMeasureRole | undefined"
     }
   ],
   "callPatterns": [

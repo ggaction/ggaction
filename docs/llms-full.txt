@@ -4,7 +4,7 @@
 
 Package metadata version: 0.0.29.
 
-Contract: sha256:3caad344b83bb726535963c8943b3ddc9cca50fc88c9490d899e4f12f34a94e7. Status: development. Runtime source: 595cbab5d5ef475830a5b23d535579e07b4cabb5. Release baseline: v0.0.13.
+Contract: sha256:64a1b609ccf840b6a3535929d1f83a936c8c62abe5bc781afe23f26d642040a4. Status: development. Runtime source: 1de02a1423c28801e7b8dee7cc131f6a5f4d578a. Release baseline: v0.0.13.
 
 Source status: generated from the checked-out repository documentation. A branch may contain unreleased changes; verify the installed package version and types before generating code.
 
@@ -495,6 +495,11 @@ constant colour. Whatever colours a plot, however it was said (`encodeColor`,
 `switchMark` starts from: a constant colour moves to the new mark's own colour
 (a line's stroke, a bar's fill) and stays over the colour a pie gives its
 sectors, and a legend you moved keeps its place when it is drawn again.
+`encodeColor({ value })` over a colour series is one colour for the plot: bars,
+dots, lollipops, boxes, violins and strips that the series split are one series
+again, as after `editPlot({ color: false })` (for these kinds `groupBy` and
+`split` name the same series as `color`), while the lines or areas of a line,
+area, density or ECDF plot stay separate paths in that colour.
 
 A role a kind does not have at all, such as `value` on a dumbbell plot (which
 measures `start` and `end`), is refused the same way and names the kind that
@@ -522,7 +527,9 @@ call says to append `removeRegression()` first.
 
 What the chart showed, it keeps showing. Axes and grid lines stay for the plot
 that replaces the old one, a legend follows the field it explained with its
-position and title, and a grid or legend you removed stays removed. A reference
+position and title, and a grid or legend you removed stays removed, even on a
+kind that would draw one by default (a strip switched to a box); turned, a
+removed grid direction follows its axis like a removed axis. A reference
 line or band follows the axis it was drawn against: turning the plot turns it,
 so `createReferenceLine({ y: 100 })` on vertical bars is at `x: 100` once the
 bars are horizontal.
@@ -879,9 +886,9 @@ these totals rather than being removed after the run.
 These results describe one fixed task set and its model and provider conditions;
 they are evidence for the authoring route, not a performance guarantee for every
 request. See the
-[compact benchmark record](https://github.com/ggaction/ggaction/tree/595cbab5d5ef475830a5b23d535579e07b4cabb5/benchmarks/llm-authoring-v1)
+[compact benchmark record](https://github.com/ggaction/ggaction/tree/1de02a1423c28801e7b8dee7cc131f6a5f4d578a/benchmarks/llm-authoring-v1)
 for the reviewable aggregate data and the
-[complete evaluation record](https://github.com/ggaction/ggaction/blob/595cbab5d5ef475830a5b23d535579e07b4cabb5/agent_docs/impl/roadmap5.4/phase6/ATTEMPT11.md)
+[complete evaluation record](https://github.com/ggaction/ggaction/blob/1de02a1423c28801e7b8dee7cc131f6a5f4d578a/agent_docs/impl/roadmap5.4/phase6/ATTEMPT11.md)
 for the condition definitions, paired comparisons, cost boundaries, provider
 failure analysis, and limitations.
 
@@ -4480,7 +4487,7 @@ For multiple series, add `color: "group"`, `groupBy: "group"`, or
 - Linear interpolation unless `line: { curve }` selects another curve
 - Axes, horizontal grid, and a right-side categorical legend when applicable
 
-Every materialized series needs at least two points. The `margin` is optional:
+A series with a single point keeps its place and draws no segment. The `margin` is optional:
 the default layout makes room for the right-side legend without it. To move the
 legend below the plot, append `editLegend({ position: "bottom" })`; it is
 placed under the x-axis title without an offset or a larger bottom margin.
@@ -10893,11 +10900,17 @@ and the program it was called on is unchanged:
  `encodeX({ target: "points", field: "plan", fieldType: "nominal" })`. Append
  `removeRegression({ target })` first, then the call again. A plot made by
  `createRegressionPlot` answers `editPlot({ x: "plan" })` the same way.
-- `reason: "regression-group-not-kept"`, `use: "editRegression"`: the points'
- new series cannot each be fitted, for example because a group has fewer than
- three rows, or color and shape name different fields. State the grouping
- with `editRegression({ target, groupBy: false })` or a `groupBy` field, then
- the call again.
+- `reason: "regression-group-not-kept"`, `use: "editRegression"`: color and
+ shape name different fields, so no one series is the points'. State the
+ grouping with `editRegression({ target, groupBy: false })` or a `groupBy`
+ field, then the call again.
+
+A regression that takes its grouping from its points (no `groupBy`, or
+`groupBy: true`) draws one line per series of a discrete color or shape field,
+coloured as its points, whether the color came before or after the
+regression. When a series has too few rows to be fitted on its own, it draws
+one line for all points instead, and groups again when a later color can be
+fitted by series. A continuous color is not a series.
 
 Both carry `target`, the id of the points. See
 [Errors and recovery](./errors-and-recovery/).
@@ -16749,6 +16762,22 @@ local legends. Combined legends that also explain unshared channels (such as
 shape or size) remain local. Nested shared color guides are collected once.
 Legend reservation and parent titles are included in the final Canvas bounds. A top or bottom parent title wider than the composition wraps to it and the composition grows taller; a left or right parent title wraps to the composition height. Pass `maxWidth` to choose the width yourself. The composed width and height are whole pixels, rounded up.
 
+A parent title is never refused because it does not fit. A width you give with
+`maxWidth` is kept: when the title is then wider than the composition, or an
+`alongOffset` moves it past an edge, the Canvas grows on that side by what is
+missing and returns to its size once the title fits again, for example after
+`removeTitle()` or `editTitle({ alongOffset: 0 })`. A title is not wrapped
+narrower than 96 pixels; the Canvas grows instead. A negative `offset` larger
+than the gap to the Canvas edge keeps the title at that edge. The size depends
+only on the request, not on the edits that led to it.
+
+When every view is to keep its exact layout (`createCanvas({ layout: "strict" })`
+on the charts the composition is built from), the composition does not grow
+and the title is rejected instead. `getErrorDetails(error)` then reports
+`reason: "canvas-overflow"` with the pixels past each edge in `canvasOverflow`,
+and `use: "editCanvas"` (`editCanvas({ layout: "auto" })` lets the Canvas grow)
+or, for an `offset` past the edge, `optionPath: "offset"` and `use: "editTitle"`.
+
 ## Nested responsive panels
 
 A facet inside a named concatenation keeps its resolved shared or independent
@@ -17451,7 +17480,9 @@ positions unchanged. Ordering theta does not assign path vertex or drawing order
 
 An active mark filter preserves an explicit category order and applies it only to
 categories that remain visible. Clearing the filter restores the authored order.
-A new order still rejects values absent from the mark's current dataset.
+A list orders the categories of the field, so it may name a category the filter
+hides now; only a value no row of the plot has is rejected. An order that follows
+the plot's own measure works the same with or without a filter.
 
 ## Related
 
@@ -23993,7 +24024,7 @@ Creating a plot with a `create*Plot` action, and revising or redrawing it with `
 | `statistic-not-kept` | Settings stated on the plot's statistic, such as a bandwidth, do not fit the revised plot | The call without them, then `editPlot` (in `use`) to state them again |
 | `regression-not-kept` | A regression was fitted to the plot's points, and the revised plot is not a point mark with two quantitative positions, such as a line or bar plot or a scatter with a category on x. Also raised by `encodeX`, `encodeY`, and `removeEncoding` on such points, and by `editPlot` on a plot made by `createRegressionPlot` | `removeRegression({ target })` (in `use`) with the id of the points in `target`, then the call again |
 | `regression-source` | `createRegression({ target })` names a mark that cannot hold a regression: it is not a point mark, or one of its positions is not quantitative (also `editRegression({ sourceBinding: "follow" })` on such points) | A point mark with two quantitative positions in `target`, or a quantitative `encodeX`/`encodeY` first |
-| `regression-group-not-kept` | A regression that takes its grouping from its points cannot be fitted to their new series: a group has too few rows, or color and shape name different fields (`candidates` lists them) | `editRegression({ target, groupBy: false })` (in `use`) or a `groupBy` field, then the call again |
+| `regression-group-not-kept` | A regression that takes its grouping from its points cannot tell which series to follow: color and shape name different fields (`candidates` lists them). Series that are too small to fit each give one fit for all points instead | `editRegression({ target, groupBy: false })` (in `use`) or a `groupBy` field, then the call again |
 
 Encodings, selections, and axes:
 
@@ -24001,7 +24032,7 @@ Encodings, selections, and axes:
 | --- | --- | --- |
 | `encoded-property` | A wrapped call set a constant on a property that a field encoding holds. A call you append is not rejected for this: the constant replaces the encoding | The encoder in `use` with `value`, such as `encodeColor({ value })` |
 | `series-layout` | `removeEncoding({ channel: "group" })` named a group that an active series layout reads; `resourceId` is the mark | `layoutSeries({ target, mode: "overlay" })` (in `use`), then the call again |
-| `position-required` | `removeEncoding` named a position (`x`, `y`, `x2`, `y2`, `theta`, `radius`, or an offset) that the drawn mark needs; without it the mark would draw nothing. `resourceId` is the mark | The call in `use` that replaces the position: `editPlot({ target, <role>: field })` for a plot, the encoder (such as `encodeY` or `encodeR`) for a mark, `encodeHistogram`, `editDensity`, or `editHorizon` for a derived position, and `layoutSeries({ target, mode: "stack" })` for an offset. To take the whole mark away, `removeMark({ target })` |
+| `position-required` | `removeEncoding` named a position (`x`, `y`, `x2`, `y2`, `theta` or `radius`) that the drawn mark needs; without it the mark would draw nothing. `resourceId` is the mark | The call in `use` that replaces the position: `editPlot({ target, <role>: field })` for a plot, the encoder (such as `encodeY` or `encodeR`) for a mark, `encodeHistogram`, `editDensity`, or `editHorizon` for a derived position. To take the whole mark away, `removeMark({ target })`. An offset is never refused: removing `xOffset` or `yOffset` from grouped series stacks them, as `layoutSeries({ target, mode: "stack" })` does |
 | `position-missing` | A renderer was given a point mark that never had both positions. A point mark keeps its items, with their appearance, while it waits for its positions, and cannot be drawn until it has them (a line, bar, area, text, tick, or rect mark without positions has no items and renders nothing). Code `incompatible-resource`; `resourceId` is the item, `optionPath` the missing position. A path glyph (diamond, triangle, custom shape) keeps no position of its own, so `optionPath` and `use` are left out and the message names both pairs | The encoder in `use` (`encodeX` or `encodeY`), or `encodeTheta` and `encodeRadius` on a polar mark, then render again |
 | `selection-reference` | The call would remove or replace an encoding that a stored selection reads; `resourceId` is the selection | `removeMarkSelection({ selection })` (in `use`), then the call again |
 | `shared-scale` | Re-encoding a position with a field of another kind would change the type of a scale that other marks read; `resourceId` is the scale | The same call with `scale: { id: "<new id>" }` |
@@ -24034,9 +24065,9 @@ to grow past 16384 pixels a side:
 
 | `reason` | The call was rejected because | Next call |
 | --- | --- | --- |
-| `guide-space` | `layout: "strict"`: the chart title needs more margin on its edge than the Canvas has, or a mark or in-plot legend needs a larger plot (`plotShortfall` says by how much). Exact `plot: { width, height }`: an in-plot legend, table, or packed points do not fit the plot you gave; `use` is `"editCanvas"`, `requiredPlot` gives the plot that holds them when it was measured, and the message names `editCanvas({ plot: { width, height } })` and `editCanvas({ plot: false })`. Default layout: the content needs a Canvas larger than 16384 pixels a side; the message ends with `Growing the Canvas to <width>×<height> (at most 16384 pixels a side) did not make the room.` | `editCanvas({ width, height })` with `canvas` enlarged by `plotShortfall`, `editCanvas({ plot: requiredPlot })` or `editCanvas({ plot: false })` on an exact plot, less content (`rowLimit`, legend `columns`, shorter text), or `editCanvas({ layout: "auto" })` |
-| `canvas-overflow` | `layout: "strict"`: an axis, legend, or polar label extends past the Canvas; `canvasOverflow` gives the distance on each side. Exact `plot: { width, height }`: a legend group placed with `at` or an explicit `offset` extends past the Canvas (`requiresExplicitCanvas: true`). Any layout: a negative chart title `offset` moves a title placed from the Canvas edge (`layout: "strict"`, top or left) past that edge (`code: "invalid-value"`, `optionPath: "offset"`, `use: "editTitle"`) | A `margin` or Canvas larger by `canvasOverflow`, the default layout, or an anchor inside the Canvas; for a title, `editTitle({ offset })` with the offset the message names |
-| `guide-collision` | `layout: "strict"`: two guides overlap on one edge, such as an axis title on its own labels or a legend on an axis. Any layout: a negative chart title `offset` moves the title over the plot, which no margin cures (`code: "invalid-value"`, `optionPath: "offset"`, `use: "editTitle"`, `requiresExplicitCanvas: true`) | A larger `margin`, another `offset`, or the default layout; for a title, `editTitle({ offset })` with the offset the message names |
+| `guide-space` | `layout: "strict"`: the chart title needs more margin on its edge than the Canvas has, or a mark or in-plot legend needs a larger plot (`plotShortfall` says by how much). Exact `plot: { width, height }`: an in-plot legend, table, or packed points do not fit the plot you gave; `use` is `"editCanvas"`, `requiredPlot` gives the plot that holds them when it was measured, and the message names `editCanvas({ plot: { width, height } })` and `editCanvas({ plot: false })`. Default layout: the content needs a Canvas larger than 16384 pixels a side; the message ends with `Growing the Canvas to <width>×<height> (at most 16384 pixels a side) did not make the room.` A facet's parent legend placed inside the plots by a later edit does not fit the plot union (`Facet parent legend does not fit the final plot union.`) | `editCanvas({ width, height })` with `canvas` enlarged by `plotShortfall`, `editCanvas({ plot: requiredPlot })` or `editCanvas({ plot: false })` on an exact plot, less content (`rowLimit`, legend `columns`, shorter text), or `editCanvas({ layout: "auto" })` |
+| `canvas-overflow` | `layout: "strict"`: an axis, legend, or polar label extends past the Canvas; `canvasOverflow` gives the distance on each side. Exact `plot: { width, height }`: a legend group placed with `at` or an explicit `offset` extends past the Canvas (`requiresExplicitCanvas: true`). Any layout: a negative chart title `offset` moves a title placed from the Canvas edge (`layout: "strict"`, top or left) past that edge (`code: "invalid-value"`, `optionPath: "offset"`, `use: "editTitle"`). Composition of `layout: "strict"` views: a facet or concatenation title is painted past the Canvas (`Composition title places text outside the Canvas.`, `use: "editCanvas"`), or its negative `offset` moves it past the edge (`optionPath: "offset"`, `use: "editTitle"`, `requiresExplicitCanvas: true`); on the default layout the composition grows to hold the title and is refused only past 16384 pixels a side (`use: "editTitle"`, `requiresExplicitCanvas: true`) | A `margin` or Canvas larger by `canvasOverflow`, the default layout, or an anchor inside the Canvas; for a title, `editTitle({ offset })` with the offset the message names; for a composition title, `editCanvas({ layout: "auto" })` on the views, or a smaller `maxWidth` or `alongOffset` |
+| `guide-collision` | `layout: "strict"`: two guides overlap on one edge, such as an axis title on its own labels or a legend on an axis. Any layout: a negative chart title `offset` moves the title over the plot, which no margin cures (`code: "invalid-value"`, `optionPath: "offset"`, `use: "editTitle"`, `requiresExplicitCanvas: true`). Composition of `layout: "strict"` views: the `offset` given to a legend that a facet or concatenation draws once puts it on a retained axis, label or header (`code: "invalid-value"`, `optionPath: "offset"`, `actual` the offset, `limit` the offset that clears it, `use: "editCanvas"`); on the default layout the legend moves clear instead. Any layout: a facet's parent legend placed inside the plots overlaps a retained axis or header, or its blocks overlap each other | A larger `margin`, another `offset`, or the default layout; for a title, `editTitle({ offset })` with the offset the message names; for a shared legend, `editCanvas({ layout: "auto" })` on the views or the offset in `limit` |
 | `label-overlap` | `layout: "strict"` (also with an exact `plot`): axis labels overlap each other. Default layout and exact `plot`: they still overlap after wrapping, turning, and thinning, which a `responsive` label policy you wrote can cause | Fewer or shorter labels, `labels: { overlap: "allow" }` at creation, or the default layout without a label policy |
 | `layout-unsatisfied` | `responsive.minPlotSize` asks for a larger plot than the Canvas can give | A smaller `minPlotSize`, or a larger Canvas |
 
@@ -27930,9 +27961,9 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `shape` | Optional / branch-dependent | `BasicShapeChannel \| undefined` |
 | `point` | Optional / branch-dependent | `(StrokeStyleDetails & { maxItems?: number \| undefined; clip?: boolean \| undefined; radius?: number \| undefined; shape?: PointShape \| undefined; fill?: string \| undefined; opacity?: number \| undefined; stroke?: FilledMarkStroke \| undefined; strokeWidth?: number \| undefined; }) \| undefined` |
 | `guides` | Optional / branch-dependent | `false \| CartesianGuideOptions \| undefined` |
+| `value` | Optional / branch-dependent | `PlotMeasureRole \| undefined` |
 | `groupBy` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
 | `split` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
-| `value` | Optional / branch-dependent | `PlotMeasureRole \| undefined` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
 
 The following call patterns are abbreviated examples; the declaration above owns the complete option set.
@@ -27972,10 +28003,10 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `style` | Optional / branch-dependent | `Omit<TextMarkOptions, "data" \| "id" \| "inheritColor" \| "source" \| "text"> \| undefined` |
 | `guides` | Optional / branch-dependent | `false \| ColorGuides \| undefined` |
 | `category` | Optional / branch-dependent | `PlotCategoryRole \| undefined` |
-| `groupBy` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
-| `orientation` | Optional / branch-dependent | `PlotOrientationRole \| undefined` |
-| `split` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
 | `value` | Optional / branch-dependent | `PlotMeasureRole \| undefined` |
+| `orientation` | Optional / branch-dependent | `PlotOrientationRole \| undefined` |
+| `groupBy` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
+| `split` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
 
 The following call patterns are abbreviated examples; the declaration above owns the complete option set.
@@ -28294,12 +28325,12 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `guides` | Optional / branch-dependent | `false \| CartesianSeparateGuideOptions \| undefined` |
 | `x` | Required | `string \| ErrorBarIntervalChannel \| ErrorBarPositionChannel` |
 | `y` | Required | `string \| ErrorBarIntervalChannel \| ErrorBarPositionChannel` |
-| `aggregate` | Optional / branch-dependent | `"mean" \| "median" \| undefined` |
 | `category` | Optional / branch-dependent | `PlotCategoryRole \| undefined` |
-| `orientation` | Optional / branch-dependent | `PlotOrientationRole \| undefined` |
-| `split` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
-| `summary` | Optional / branch-dependent | `"mean" \| "median" \| undefined` |
 | `value` | Optional / branch-dependent | `PlotSummarizedMeasureRole<"mean" \| "median"> \| undefined` |
+| `orientation` | Optional / branch-dependent | `PlotOrientationRole \| undefined` |
+| `aggregate` | Optional / branch-dependent | `"mean" \| "median" \| undefined` |
+| `summary` | Optional / branch-dependent | `"mean" \| "median" \| undefined` |
+| `split` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
 
 The following call patterns are abbreviated examples; the declaration above owns the complete option set.
@@ -28400,12 +28431,12 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `x` | Required | `{ field: string; fieldType?: "quantitative" \| undefined; aggregate?: AggregateOperation \| undefined; scale?: NonPointQuantitativePositionScaleOptions \| undefined; } \| { ...; } \| LineXPositionChannel` |
 | `y` | Required | `string \| (({ field: string; } & ({ fieldType: "nominal" \| "ordinal"; scale?: NonPointCategoricalPositionScaleOptions \| undefined; } \| { ...; } \| { ...; })) & { ...; }) \| ({ ...; } & { ...; }) \| ({ ...; } & { ...; }) \| ({ ...; } & { ...; })` |
 | `guides` | Optional / branch-dependent | `false \| LinePlotGuides<"horizontal"> \| LinePlotGuides<"vertical"> \| undefined` |
-| `aggregate` | Optional / branch-dependent | `AggregateOperation \| undefined` |
 | `category` | Optional / branch-dependent | `PlotCategoryRole \| undefined` |
-| `orientation` | Optional / branch-dependent | `PlotOrientationRole \| undefined` |
-| `split` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
-| `summary` | Optional / branch-dependent | `AggregateOperation \| undefined` |
 | `value` | Optional / branch-dependent | `PlotSummarizedMeasureRole<AggregateOperation> \| undefined` |
+| `orientation` | Optional / branch-dependent | `PlotOrientationRole \| undefined` |
+| `aggregate` | Optional / branch-dependent | `AggregateOperation \| undefined` |
+| `summary` | Optional / branch-dependent | `AggregateOperation \| undefined` |
+| `split` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
 
 The following call patterns are abbreviated examples; the declaration above owns the complete option set.
@@ -28450,11 +28481,11 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `shape` | Optional / branch-dependent | `BasicShapeChannel \| undefined` |
 | `point` | Optional / branch-dependent | `Omit<StrokeStyleDetails & { maxItems?: number \| undefined; clip?: boolean \| undefined; radius?: number \| undefined; shape?: PointShape \| undefined; fill?: string \| undefined; opacity?: number \| undefined; stroke?: FilledMarkStroke \| undefined; strokeWidth?: number \| undefined; }, "clip"> \| undefined` |
 | `guides` | Optional / branch-dependent | `false \| PolarPointGuideOptions \| undefined` |
+| `value` | Optional / branch-dependent | `PlotMeasureRole \| undefined` |
 | `groupBy` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
 | `split` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
-| `value` | Optional / branch-dependent | `PlotMeasureRole \| undefined` |
+| `category` | Optional / branch-dependent | `PlotCategoryRole \| undefined` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
-| `category` | Optional / branch-dependent | `PlotCategoryRole` |
 
 The following call patterns are abbreviated examples; the declaration above owns the complete option set.
 
@@ -28494,10 +28525,10 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `strokeDash` | Optional / branch-dependent | `Omit<{ value: DashPattern \| DashStyle; field?: undefined; target?: string \| undefined; fieldType?: undefined; scale?: undefined; }, "target"> \| (Omit<Omit<...>, "scale"> & { ...; }) \| undefined` |
 | `line` | Optional / branch-dependent | `(Omit<StrokeStyleDetails & { clip?: boolean \| undefined; missing?: "break" \| "error" \| undefined; strokeWidth?: number \| undefined; curve?: CurveInterpolation \| undefined; tension?: number \| undefined; stroke?: string \| undefined; opacity?: number \| undefined; closed?: false \| undefined; }, "clip" \| ... 3 more ... \|...` |
 | `guides` | Optional / branch-dependent | `false \| PolarPathGuideOptions \| undefined` |
-| `split` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
 | `value` | Optional / branch-dependent | `PlotMeasureRole \| undefined` |
+| `split` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
+| `category` | Optional / branch-dependent | `PlotCategoryRole \| undefined` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
-| `category` | Optional / branch-dependent | `PlotCategoryRole` |
 
 The following call patterns are abbreviated examples; the declaration above owns the complete option set.
 
@@ -28789,10 +28820,10 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `points` | Optional / branch-dependent | `false \| RaincloudPointsOptions \| undefined` |
 | `color` | Optional / branch-dependent | `false \| RaincloudColorChannel \| undefined` |
 | `guides` | Optional / branch-dependent | `false \| CartesianCategoricalPointGuideOptions \| undefined` |
-| `groupBy` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
-| `split` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
 | `x` | Optional / branch-dependent | `RaincloudPositionRole \| undefined` |
 | `y` | Optional / branch-dependent | `RaincloudPositionRole \| undefined` |
+| `groupBy` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
+| `split` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
 
 The following call patterns are abbreviated examples; the declaration above owns the complete option set.
@@ -29123,8 +29154,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `aggregate` | Optional / branch-dependent | `AggregateOperation \| undefined` |
 | `summary` | Optional / branch-dependent | `AggregateOperation \| undefined` |
 | `value` | Optional / branch-dependent | `PlotSummarizedMeasureRole<AggregateOperation> \| undefined` |
+| `category` | Optional / branch-dependent | `PlotCategoryRole \| undefined` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
-| `category` | Optional / branch-dependent | `PlotCategoryRole` |
 
 The following call patterns are abbreviated examples; the declaration above owns the complete option set.
 
@@ -33707,8 +33738,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `color` | Optional / branch-dependent | `false \| OHLCColor \| undefined` |
 | `clip` | Optional / branch-dependent | `boolean \| undefined` |
 | `guides` | Optional / branch-dependent | `false \| ColorGuides \| undefined` |
-| `category` | Optional / branch-dependent | `((PlotCategoryRole \| undefined) & PlotCategoryRole) \| undefined` |
-| `y` | Optional / branch-dependent | `((PlotMeasureRole \| undefined) & PlotMeasureRole) \| undefined` |
+| `category` | Optional / branch-dependent | `string \| { field: string; fieldType?: "nominal" \| "ordinal" \| undefined; } \| (string & { field: string; fieldType?: "nominal" \| "ordinal" \| undefined; }) \| ({ field: string; fieldType?: "nominal" \| ... 1 more ... \| undefined; } & string) \| undefined` |
+| `y` | Optional / branch-dependent | `string \| { field: string; } \| (string & { field: string; }) \| ({ field: string; } & string) \| undefined` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
 
 The following call patterns are abbreviated examples; the declaration above owns the complete option set.
@@ -36920,10 +36951,10 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `outlier` | Optional / branch-dependent | `(StrokeStyleDetails & { fill?: string \| undefined; shape?: PointShape \| undefined; radius?: number \| undefined; opacity?: number \| undefined; }) \| undefined` |
 | `guides` | Optional / branch-dependent | `false \| BoxPlotGuideOptions \| undefined` |
 | `category` | Optional / branch-dependent | `PlotCategoryRole \| undefined` |
-| `groupBy` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
-| `orientation` | Optional / branch-dependent | `PlotOrientationRole \| undefined` |
-| `split` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
 | `value` | Optional / branch-dependent | `PlotMeasureRole \| undefined` |
+| `orientation` | Optional / branch-dependent | `PlotOrientationRole \| undefined` |
+| `groupBy` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
+| `split` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
 
 The following call patterns are abbreviated examples; the declaration above owns the complete option set.
 
@@ -37015,10 +37046,10 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `center` | Optional / branch-dependent | `false \| GradientPlotCenterOptions \| undefined` |
 | `guides` | Optional / branch-dependent | `false \| GradientPlotGuideOptions \| undefined` |
 | `category` | Optional / branch-dependent | `PlotCategoryRole \| undefined` |
-| `groupBy` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
-| `orientation` | Optional / branch-dependent | `PlotOrientationRole \| undefined` |
-| `split` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
 | `value` | Optional / branch-dependent | `PlotMeasureRole \| undefined` |
+| `orientation` | Optional / branch-dependent | `PlotOrientationRole \| undefined` |
+| `groupBy` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
+| `split` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
 
 The following call patterns are abbreviated examples; the declaration above owns the complete option set.
 
@@ -37336,10 +37367,10 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `category` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
 | `orientation` | Optional / branch-dependent | `PlotOrientationRole \| undefined` |
 | `split` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
+| `value` | Optional / branch-dependent | `PlotMeasureRole \| undefined` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
-| `value` | Optional / branch-dependent | `PlotMeasureRole` |
-| `x` | Optional / branch-dependent | `PlotMeasureRole` |
-| `y` | Optional / branch-dependent | `PlotMeasureRole` |
+| `x` | Optional / branch-dependent | `PlotMeasureRole \| undefined` |
+| `y` | Optional / branch-dependent | `PlotMeasureRole \| undefined` |
 
 The following call patterns are abbreviated examples; the declaration above owns the complete option set.
 
@@ -37395,8 +37426,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `palette` | Optional / branch-dependent | `HorizonPaletteOptions \| undefined` |
 | `area` | Optional / branch-dependent | `(StrokeStyleDetails & { clip?: boolean \| undefined; opacity?: number \| undefined; stroke?: string \| undefined; strokeWidth?: number \| undefined; curve?: CurveInterpolation \| undefined; }) \| undefined` |
 | `guides` | Optional / branch-dependent | `false \| HorizonPlotGuideOptions \| undefined` |
-| `split` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
 | `value` | Optional / branch-dependent | `PlotMeasureRole \| undefined` |
+| `split` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
 
 The following call patterns are abbreviated examples; the declaration above owns the complete option set.
@@ -52695,7 +52726,6 @@ Related types: [`JitterMaxOffset`](./reference/types/#type-jittermaxoffset).
 
 ```typescript
 type KeysOfUnion<T> = T extends unknown ? keyof T : never;
-/** A category and a value, standing vertical unless `orientation` turns them. */
 ```
 
 ### `LabelLayoutAxis` {#type-labellayoutaxis}
@@ -53424,6 +53454,25 @@ export type MeasuredRadiusScaleOptions = Pick<RadiusScaleOptions, "id" | "domain
 ```
 
 Related types: [`RadiusScaleOptions`](./reference/types/#type-radiusscaleoptions).
+
+### `MixedRoleOwn` {#type-mixedroleown}
+
+ Expand MixedRoleOwn
+
+```typescript
+type MixedRoleOwn<Own, Replaced extends PropertyKey> =
+  Own extends unknown ? Partial<Pick<Own, Extract<keyof Own, Replaced>>> : never;
+```
+
+### `MixedRoleWords` {#type-mixedrolewords}
+
+ Expand MixedRoleWords
+
+```typescript
+type MixedRoleWords<Words, OwnKeys extends PropertyKey> =
+  Words extends unknown ? Partial<Omit<Words, OwnKeys>> : never;
+/** A category and a value, standing vertical unless `orientation` turns them. */
+```
 
 ### `NamedCompleteAxis` {#type-namedcompleteaxis}
 
@@ -58017,11 +58066,15 @@ export type WindowSortOrder = "ascending" | "descending";
 export type WithRoleWords<Own, Replaced extends PropertyKey, Words> =
   // Each form refuses the other's words, so a mistake inside one form is
   // reported where it is, not as a mismatch with the other form.
-  | (Own & { [Word in Exclude<keyof Words, KeysOfUnion<Own>>]?: never })
-  | (DistributiveOmit<Own, Replaced> & Words & { [Name in Exclude<Replaced, keyof Words>]?: never });
+  | (Own & { [Word in Exclude<KeysOfUnion<Words>, KeysOfUnion<Own>>]?: never })
+  | (DistributiveOmit<Own, Replaced> & Words & { [Name in Exclude<Replaced, KeysOfUnion<Words>>]?: never })
+  // Some roles in the action's own words and others in the shared ones: each
+  // form with the other's words beside it.
+  | (Own & MixedRoleWords<Words, KeysOfUnion<Own>>)
+  | (DistributiveOmit<Own, Replaced> & Words & MixedRoleOwn<Own, Replaced>);
 ```
 
-Related types: [`KeysOfUnion`](./reference/types/#type-keysofunion) · [`DistributiveOmit`](./reference/types/#type-distributiveomit).
+Related types: [`KeysOfUnion`](./reference/types/#type-keysofunion) · [`DistributiveOmit`](./reference/types/#type-distributiveomit) · [`MixedRoleWords`](./reference/types/#type-mixedrolewords) · [`MixedRoleOwn`](./reference/types/#type-mixedroleown).
 
 ### `WithoutEncodingTarget` {#type-withoutencodingtarget}
 
@@ -58653,12 +58706,12 @@ the complete render before native output changes. SVG preserves all finite
 JavaScript coordinates.
 
 The complete low-level line-chart example is available in
-[`primitive.program.js`](https://github.com/ggaction/ggaction/blob/595cbab5d5ef475830a5b23d535579e07b4cabb5/test/charts/cars-line-chart/primitive.program.js).
+[`primitive.program.js`](https://github.com/ggaction/ggaction/blob/1de02a1423c28801e7b8dee7cc131f6a5f4d578a/test/charts/cars-line-chart/primitive.program.js).
 It explicitly authors semantic line state, paths, axes, a combined legend, and
 title graphics without chart-level convenience actions.
 
 The regression scatterplot baseline in
-[`primitive.program.js`](https://github.com/ggaction/ggaction/blob/595cbab5d5ef475830a5b23d535579e07b4cabb5/test/charts/cars-regression-scatterplot/primitive.program.js)
+[`primitive.program.js`](https://github.com/ggaction/ggaction/blob/1de02a1423c28801e7b8dee7cc131f6a5f4d578a/test/charts/cars-regression-scatterplot/primitive.program.js)
 uses a heterogeneous point collection, grouped filled confidence-band paths,
 grouped line paths, and two concrete legends.
 
@@ -59976,8 +60029,12 @@ the parent declaration. `createLegend` remains an action for unit charts.
 
 Corners and free `at` coordinates use the final plot union. Explicit local block anchors
 use the same union. Occupied text, symbols and border must fit and clear retained axes,
-headers and the chart title. A layout edit that makes the union too small fails without
-changing the previous program. Parent styles and automatic title/sample/offset policies
+headers and the chart title. When `facet`, `facetGrid` or `repeat` creates a legend inside
+plots that are too small for it, the cells gain the room it lacks. An outside legend's
+`offset` is the least distance from the plots: where the legend would stand on an axis or
+a header, it is placed that far beyond it. A layout edit that makes the union too small
+for an in-plot legend fails without changing the previous program; read
+`getErrorDetails(error).reason` (`guide-space` or `guide-collision`). Parent styles and automatic title/sample/offset policies
 survive data, source, scale, theme, text-metric and layout changes and editable persistence.
 Shared appearance scales and compatible source mark recipes are required in every child.
 
@@ -60159,6 +60216,17 @@ lane instead. If the source has no concrete legend and `facet` infers the
 legacy categorical shared legend, the default remains `right`. Subsequent
 `editCompositionLayout` calls preserve the promoted edge and alignment.
 
+A legend `offset` you give is the least distance from the plots, as it is for
+facet headers. Where that distance would put the legend on a retained axis or
+on a header (one wider than its panel, for example), the legend is placed that
+far beyond what it would cover, and the figure makes the room. The offset you
+gave is kept, so the legend returns to it when the obstacle goes. A unit that
+asks for `layout: "strict"` rejects the collision instead:
+`getErrorDetails(error)` reports `reason: "guide-collision"`,
+`optionPath: "offset"`, the offset that clears it in `limit`, and
+`use: "editCanvas"` (`editCanvas({ layout: "auto" })` on the unit lets the
+legend move).
+
 Shared auto domains use the full faceted result; independent auto domains are
 resolved from each cell. An explicit semantic domain always wins. Regression,
 density, interval/error-band, and box-summary/outlier datasets are replayed
@@ -60201,6 +60269,13 @@ is returned.
 Create a chart title after `facet` so the title is owned directly by the
 parent. A title that already fits the unit Canvas is promoted for authoring
 order compatibility rather than repeated in every cell.
+
+A parent title is never refused because it does not fit the figure. Without
+`maxWidth` it wraps to the room the figure has. With a `maxWidth` wider than
+the figure, or an `alongOffset` that moves it past an edge, the Canvas grows
+on that side to hold it, as a single chart's Canvas does, and returns to its
+size when the title fits again. Only a unit that asks for `layout: "strict"`
+rejects such a title (`reason: "canvas-overflow"`, `use: "editCanvas"`).
 
 The parent title aligns to the union of the child plot bounds, excluding cell
 margins and the shared legend. Each repeated header is likewise centered on
@@ -60784,7 +60859,11 @@ A collected block does not need room in its own view: it can move to any edge.
 Blocks of a group placed with `at` keep their stack when collected.
 Its offset is measured from the combined plot bounds. Existing child margins are reused,
 so adding a neighbour does not insert a second empty legend lane. Automatic offsets clear
-retained chart content; an explicit offset is preserved and rejects a collision. Free `at`
+retained chart content. An explicit offset is the least distance: where the legend would
+stand on an axis or label a view keeps, it is placed that far beyond it instead, and the
+offset you gave is kept for later edits. Only views that ask for `layout: "strict"` reject
+the collision, with `reason: "guide-collision"`, `optionPath: "offset"`, the offset that
+clears it in `limit`, and `use: "editCanvas"`. Free `at`
 coordinates remain relative to the combined plot origin.
 The combined symbols retain their shape meaning;
 unrelated size legends and conflicting shape mappings remain separate. Disabling color
@@ -62048,9 +62127,9 @@ The comparison baseline below is the older release used by the migration notes.
 
 | Identity | Value |
 | --- | --- |
-| Contract fingerprint | `sha256:3caad344b83bb726535963c8943b3ddc9cca50fc88c9490d899e4f12f34a94e7` |
+| Contract fingerprint | `sha256:64a1b609ccf840b6a3535929d1f83a936c8c62abe5bc781afe23f26d642040a4` |
 | Example and dataset source | `78e9861aa146498869af2b4aa8c13bba54d404a5` |
-| Runtime source commit | `595cbab5d5ef475830a5b23d535579e07b4cabb5` |
+| Runtime source commit | `1de02a1423c28801e7b8dee7cc131f6a5f4d578a` |
 | Published comparison baseline | `v0.0.13` |
 | Declared actions here | 385 |
 | Declared actions in that release | 234 |

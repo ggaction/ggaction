@@ -126,9 +126,9 @@
       "type": "PlotCategoryRole | undefined"
     },
     {
-      "name": "groupBy",
+      "name": "value",
       "required": false,
-      "type": "PlotSeriesRole | undefined"
+      "type": "PlotMeasureRole | undefined"
     },
     {
       "name": "orientation",
@@ -136,14 +136,14 @@
       "type": "PlotOrientationRole | undefined"
     },
     {
-      "name": "split",
+      "name": "groupBy",
       "required": false,
       "type": "PlotSeriesRole | undefined"
     },
     {
-      "name": "value",
+      "name": "split",
       "required": false,
-      "type": "PlotMeasureRole | undefined"
+      "type": "PlotSeriesRole | undefined"
     },
     {
       "name": "target",

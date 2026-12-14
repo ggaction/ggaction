@@ -28,9 +28,7 @@
   "authoringRoles": [
     "H3"
   ],
-  "wraps": [
-    "editFacetSource"
-  ],
+  "wraps": [],
   "editableVia": [
     "editFacetScales"
   ],

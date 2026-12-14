@@ -11393,7 +11393,6 @@ Related types: [`JitterMaxOffset`](#type-jittermaxoffset).
 
 ```typescript
 type KeysOfUnion<T> = T extends unknown ? keyof T : never;
-/** A category and a value, standing vertical unless `orientation` turns them. */
 ```
 
 </details>
@@ -12259,6 +12258,31 @@ export type MeasuredRadiusScaleOptions = Pick<RadiusScaleOptions, "id" | "domain
 </details>
 
 Related types: [`RadiusScaleOptions`](#type-radiusscaleoptions).
+
+### `MixedRoleOwn` {#type-mixedroleown}
+
+<details markdown="1">
+<summary>Expand MixedRoleOwn</summary>
+
+```typescript
+type MixedRoleOwn<Own, Replaced extends PropertyKey> =
+  Own extends unknown ? Partial<Pick<Own, Extract<keyof Own, Replaced>>> : never;
+```
+
+</details>
+
+### `MixedRoleWords` {#type-mixedrolewords}
+
+<details markdown="1">
+<summary>Expand MixedRoleWords</summary>
+
+```typescript
+type MixedRoleWords<Words, OwnKeys extends PropertyKey> =
+  Words extends unknown ? Partial<Omit<Words, OwnKeys>> : never;
+/** A category and a value, standing vertical unless `orientation` turns them. */
+```
+
+</details>
 
 ### `NamedCompleteAxis` {#type-namedcompleteaxis}
 
@@ -17795,13 +17819,17 @@ export type WindowSortOrder = "ascending" | "descending";
 export type WithRoleWords<Own, Replaced extends PropertyKey, Words> =
   // Each form refuses the other's words, so a mistake inside one form is
   // reported where it is, not as a mismatch with the other form.
-  | (Own & { [Word in Exclude<keyof Words, KeysOfUnion<Own>>]?: never })
-  | (DistributiveOmit<Own, Replaced> & Words & { [Name in Exclude<Replaced, keyof Words>]?: never });
+  | (Own & { [Word in Exclude<KeysOfUnion<Words>, KeysOfUnion<Own>>]?: never })
+  | (DistributiveOmit<Own, Replaced> & Words & { [Name in Exclude<Replaced, KeysOfUnion<Words>>]?: never })
+  // Some roles in the action's own words and others in the shared ones: each
+  // form with the other's words beside it.
+  | (Own & MixedRoleWords<Words, KeysOfUnion<Own>>)
+  | (DistributiveOmit<Own, Replaced> & Words & MixedRoleOwn<Own, Replaced>);
 ```
 
 </details>
 
-Related types: [`KeysOfUnion`](#type-keysofunion) · [`DistributiveOmit`](#type-distributiveomit).
+Related types: [`KeysOfUnion`](#type-keysofunion) · [`DistributiveOmit`](#type-distributiveomit) · [`MixedRoleWords`](#type-mixedrolewords) · [`MixedRoleOwn`](#type-mixedroleown).
 
 ### `WithoutEncodingTarget` {#type-withoutencodingtarget}
 

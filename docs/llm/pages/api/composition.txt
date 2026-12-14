@@ -200,6 +200,22 @@ local legends. Combined legends that also explain unshared channels (such as
 shape or size) remain local. Nested shared color guides are collected once.
 Legend reservation and parent titles are included in the final Canvas bounds. A top or bottom parent title wider than the composition wraps to it and the composition grows taller; a left or right parent title wraps to the composition height. Pass `maxWidth` to choose the width yourself. The composed width and height are whole pixels, rounded up.
 
+A parent title is never refused because it does not fit. A width you give with
+`maxWidth` is kept: when the title is then wider than the composition, or an
+`alongOffset` moves it past an edge, the Canvas grows on that side by what is
+missing and returns to its size once the title fits again, for example after
+`removeTitle()` or `editTitle({ alongOffset: 0 })`. A title is not wrapped
+narrower than 96 pixels; the Canvas grows instead. A negative `offset` larger
+than the gap to the Canvas edge keeps the title at that edge. The size depends
+only on the request, not on the edits that led to it.
+
+When every view is to keep its exact layout (`createCanvas({ layout: "strict" })`
+on the charts the composition is built from), the composition does not grow
+and the title is rejected instead. `getErrorDetails(error)` then reports
+`reason: "canvas-overflow"` with the pixels past each edge in `canvasOverflow`,
+and `use: "editCanvas"` (`editCanvas({ layout: "auto" })` lets the Canvas grow)
+or, for an `offset` past the edge, `optionPath: "offset"` and `use: "editTitle"`.
+
 ## Nested responsive panels
 
 A facet inside a named concatenation keeps its resolved shared or independent

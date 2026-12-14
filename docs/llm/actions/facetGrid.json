@@ -32,8 +32,7 @@
     "H0"
   ],
   "wraps": [
-    "editCanvas",
-    "editFacetSource",
+    "removeTitle",
     "filterData",
     "editGraphics"
   ],

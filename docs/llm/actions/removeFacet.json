@@ -26,16 +26,8 @@
     "H3"
   ],
   "wraps": [
-    "editXAxisLine",
-    "editXAxisTicks",
-    "editXAxisLabels",
-    "editXAxisTitle",
-    "editYAxisLine",
-    "editYAxisTicks",
-    "editYAxisLabels",
-    "editYAxisTitle",
-    "editCanvas",
-    "createTitle"
+    "createTitle",
+    "editCanvas"
   ],
   "editableVia": [],
   "supports": {

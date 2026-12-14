@@ -124,6 +124,11 @@
       "type": "false | PolarPointGuideOptions | undefined"
     },
     {
+      "name": "value",
+      "required": false,
+      "type": "PlotMeasureRole | undefined"
+    },
+    {
       "name": "groupBy",
       "required": false,
       "type": "PlotSeriesRole | undefined"
@@ -134,19 +139,14 @@
       "type": "PlotSeriesRole | undefined"
     },
     {
-      "name": "value",
+      "name": "category",
       "required": false,
-      "type": "PlotMeasureRole | undefined"
+      "type": "PlotCategoryRole | undefined"
     },
     {
       "name": "target",
       "required": false,
       "type": "ActionTargetList | ScopedActionTarget"
-    },
-    {
-      "name": "category",
-      "required": false,
-      "type": "PlotCategoryRole"
     }
   ],
   "callPatterns": [

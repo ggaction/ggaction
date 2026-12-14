@@ -135,14 +135,14 @@
       "type": "string | ErrorBarIntervalChannel | ErrorBarPositionChannel"
     },
     {
-      "name": "aggregate",
-      "required": false,
-      "type": "\"mean\" | \"median\" | undefined"
-    },
-    {
       "name": "category",
       "required": false,
       "type": "PlotCategoryRole | undefined"
+    },
+    {
+      "name": "value",
+      "required": false,
+      "type": "PlotSummarizedMeasureRole<\"mean\" | \"median\"> | undefined"
     },
     {
       "name": "orientation",
@@ -150,9 +150,9 @@
       "type": "PlotOrientationRole | undefined"
     },
     {
-      "name": "split",
+      "name": "aggregate",
       "required": false,
-      "type": "PlotSeriesRole | undefined"
+      "type": "\"mean\" | \"median\" | undefined"
     },
     {
       "name": "summary",
@@ -160,9 +160,9 @@
       "type": "\"mean\" | \"median\" | undefined"
     },
     {
-      "name": "value",
+      "name": "split",
       "required": false,
-      "type": "PlotSummarizedMeasureRole<\"mean\" | \"median\"> | undefined"
+      "type": "PlotSeriesRole | undefined"
     },
     {
       "name": "target",

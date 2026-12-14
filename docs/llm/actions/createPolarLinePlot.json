@@ -125,24 +125,24 @@
       "type": "false | PolarPathGuideOptions | undefined"
     },
     {
-      "name": "split",
-      "required": false,
-      "type": "PlotSeriesRole | undefined"
-    },
-    {
       "name": "value",
       "required": false,
       "type": "PlotMeasureRole | undefined"
     },
     {
-      "name": "target",
+      "name": "split",
       "required": false,
-      "type": "ActionTargetList | ScopedActionTarget"
+      "type": "PlotSeriesRole | undefined"
     },
     {
       "name": "category",
       "required": false,
-      "type": "PlotCategoryRole"
+      "type": "PlotCategoryRole | undefined"
+    },
+    {
+      "name": "target",
+      "required": false,
+      "type": "ActionTargetList | ScopedActionTarget"
     }
   ],
   "callPatterns": [

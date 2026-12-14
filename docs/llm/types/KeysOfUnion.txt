@@ -1,2 +1,1 @@
 type KeysOfUnion<T> = T extends unknown ? keyof T : never;
-/** A category and a value, standing vertical unless `orientation` turns them. */

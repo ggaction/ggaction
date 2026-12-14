@@ -129,14 +129,14 @@
       "type": "false | LinePlotGuides<\"horizontal\"> | LinePlotGuides<\"vertical\"> | undefined"
     },
     {
-      "name": "aggregate",
-      "required": false,
-      "type": "AggregateOperation | undefined"
-    },
-    {
       "name": "category",
       "required": false,
       "type": "PlotCategoryRole | undefined"
+    },
+    {
+      "name": "value",
+      "required": false,
+      "type": "PlotSummarizedMeasureRole<AggregateOperation> | undefined"
     },
     {
       "name": "orientation",
@@ -144,9 +144,9 @@
       "type": "PlotOrientationRole | undefined"
     },
     {
-      "name": "split",
+      "name": "aggregate",
       "required": false,
-      "type": "PlotSeriesRole | undefined"
+      "type": "AggregateOperation | undefined"
     },
     {
       "name": "summary",
@@ -154,9 +154,9 @@
       "type": "AggregateOperation | undefined"
     },
     {
-      "name": "value",
+      "name": "split",
       "required": false,
-      "type": "PlotSummarizedMeasureRole<AggregateOperation> | undefined"
+      "type": "PlotSeriesRole | undefined"
     },
     {
       "name": "target",

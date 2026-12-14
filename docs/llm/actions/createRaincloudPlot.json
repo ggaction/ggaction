@@ -143,16 +143,6 @@
       "type": "false | CartesianCategoricalPointGuideOptions | undefined"
     },
     {
-      "name": "groupBy",
-      "required": false,
-      "type": "PlotSeriesRole | undefined"
-    },
-    {
-      "name": "split",
-      "required": false,
-      "type": "PlotSeriesRole | undefined"
-    },
-    {
       "name": "x",
       "required": false,
       "type": "RaincloudPositionRole | undefined"
@@ -161,6 +151,16 @@
       "name": "y",
       "required": false,
       "type": "RaincloudPositionRole | undefined"
+    },
+    {
+      "name": "groupBy",
+      "required": false,
+      "type": "PlotSeriesRole | undefined"
+    },
+    {
+      "name": "split",
+      "required": false,
+      "type": "PlotSeriesRole | undefined"
     },
     {
       "name": "target",

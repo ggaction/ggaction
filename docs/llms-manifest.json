@@ -4,8 +4,8 @@
   "sourceStatus": "checked-out-repository-documentation",
   "provenance": {
     "status": "development",
-    "contractId": "sha256:3caad344b83bb726535963c8943b3ddc9cca50fc88c9490d899e4f12f34a94e7",
-    "sourceCommit": "595cbab5d5ef475830a5b23d535579e07b4cabb5",
+    "contractId": "sha256:64a1b609ccf840b6a3535929d1f83a936c8c62abe5bc781afe23f26d642040a4",
+    "sourceCommit": "1de02a1423c28801e7b8dee7cc131f6a5f4d578a",
     "baseline": {
       "tag": "v0.0.13",
       "commit": "6115fdd286303fc77e60a92fa3baf634cb282b8c",
@@ -71,8 +71,8 @@
         "layout-on-a-fixed-canvas",
         "when-a-call-is-rejected"
       ],
-      "bytes": 30751,
-      "sha256": "3b97dfc9c4d9a24896df43e37d8b57efe982f3e58d0c11e3b6968df3edecde82"
+      "bytes": 31274,
+      "sha256": "7c5dbfce6acb62649622688c7fb367e289158f4bf43be3cde681a607dbc896d6"
     },
     {
       "order": 4,
@@ -92,7 +92,7 @@
         "related"
       ],
       "bytes": 16104,
-      "sha256": "4fa8dfc5b21903f3db87b9b55275063e31201bfd9d4617ce952219decc3692e3"
+      "sha256": "fe7efc2842a64139afbe91eec6e47e2f19c278b323524639b15479bd75dec782"
     },
     {
       "order": 5,
@@ -487,8 +487,8 @@
         "the-library-infers",
         "continue"
       ],
-      "bytes": 2953,
-      "sha256": "0eadce3581ddb98372f175d657eb76d1b9cc2730b74a7a84c7e6227afbe61cac"
+      "bytes": 2967,
+      "sha256": "3e9dc34ce30df0db3f07568ddc0cc6a532f27ad9034468e0b07cf995fb988389"
     },
     {
       "order": 30,
@@ -1186,8 +1186,8 @@
         "errors-and-limitations",
         "related"
       ],
-      "bytes": 21009,
-      "sha256": "3809a751444f50b943ca0cd8c130350342e95dce5f375bb4ddf8ed628590091c"
+      "bytes": 21362,
+      "sha256": "1a1b09fad5b02e01b8540264d0e84f1e9aec69c913779d9fbaff31995d9bc0a1"
     },
     {
       "order": 70,
@@ -1490,8 +1490,8 @@
         "shared-color-legends",
         "nested-responsive-panels"
       ],
-      "bytes": 11606,
-      "sha256": "11601c445daa7fd54f374e9bafad9056e191bb6a21794535fb083c6c254bc2e6"
+      "bytes": 12678,
+      "sha256": "c09c67e3cb989afcbfd835b7beacbf16442752228c9e1f07065c074eb19b08da"
     },
     {
       "order": 84,
@@ -1574,8 +1574,8 @@
         "polar-categories-and-legend-order",
         "related"
       ],
-      "bytes": 5366,
-      "sha256": "fe4dabd6e364ad48ce1108bb232bc943709cce3b26ce607f565f38fee7352542"
+      "bytes": 5519,
+      "sha256": "70ea7de9b0d503eef1bc9573653f5446da1f34c2f564412fd8a280b3815ba578"
     },
     {
       "order": 89,
@@ -2149,8 +2149,8 @@
         "diagnosis-order",
         "related"
       ],
-      "bytes": 29902,
-      "sha256": "94bebfa52cf1dfe3900f9be70505ab1941a899305022df6c37266998f1f56c3c"
+      "bytes": 31306,
+      "sha256": "b3828e94a662e4d62ad5688abd59bbb834f290679ed46ee63cc64f70852a67ea"
     },
     {
       "order": 122,
@@ -2409,8 +2409,8 @@
         "removemarkvisibility",
         "related"
       ],
-      "bytes": 292205,
-      "sha256": "c11fc636626d43487915229cd752b60911044c40ec0594834038c43e95913816"
+      "bytes": 292244,
+      "sha256": "a4f47fb02a266d0e9f7069ea89b9442af18b348037656e8984df03b9c0ac241a"
     },
     {
       "order": 129,
@@ -2488,8 +2488,8 @@
         "edittableplot",
         "related"
       ],
-      "bytes": 169750,
-      "sha256": "d4140e34475149bbc02ed77252bc47a83b1d0afc6922b0c4f6e0fec45fd85736"
+      "bytes": 169988,
+      "sha256": "519265ce164aa0ccd15ec66a95630738ca7f27ad490d83c832fdccd58d2f69ad"
     },
     {
       "order": 130,
@@ -2603,8 +2603,8 @@
         "semantic-resources-and-regression-layers",
         "related"
       ],
-      "bytes": 98879,
-      "sha256": "d81eedc4a9e13ac0aae98275895a9a55c043374f6a559ffe01f65f93f61f51e7"
+      "bytes": 98918,
+      "sha256": "01d4f3f566a42bfc77d362ba076356f3bcc002b08bfb594ccd58ada9d23d3403"
     },
     {
       "order": 132,
@@ -3444,6 +3444,8 @@
         "type-meanconfidenceintervalmethod",
         "type-measuredradialguideoptions",
         "type-measuredradiusscaleoptions",
+        "type-mixedroleown",
+        "type-mixedrolewords",
         "type-namedcompleteaxis",
         "type-navigateprojectionoptions",
         "type-noncartesianstrokedashchannel",
@@ -3771,8 +3773,8 @@
         "type-zerosupportingpositionscaletype",
         "related"
       ],
-      "bytes": 560789,
-      "sha256": "85cc3c3178e2f2079fac7d8793362aa1ff4fc6d0d5d57764f74b11cea3e9f26e"
+      "bytes": 561603,
+      "sha256": "39e6c61f05e545fa5c17eaf8a8b421c7f704612fd7661fad8c4b0d7302cb8ca0"
     },
     {
       "order": 137,
@@ -3811,7 +3813,7 @@
         "store-fully-materialized-paths-in-columns"
       ],
       "bytes": 26367,
-      "sha256": "27afb92dadf7a56d83d5c3ce712a426860cd46d2157dfd80c3850eec4d238cc1"
+      "sha256": "f41ba571b96a15570c4be5d48afe1f23d8d9a328c809c813990dbbffb958f6d8"
     },
     {
       "order": 139,
@@ -3896,8 +3898,8 @@
         "name-the-complete-facet-field",
         "independently-packed-panels"
       ],
-      "bytes": 33519,
-      "sha256": "e0acbf2a6df1df64e60a3a9f11efc857a819c61c64f9109305c4db0e746c9e5d"
+      "bytes": 35024,
+      "sha256": "bc399fcd3b11415ffbd628759a57b9d9e348eebbbbb3d03c3a6cb6148bbdddc9"
     },
     {
       "order": 144,
@@ -3915,8 +3917,8 @@
         "insert-remove-and-reorder-named-concat-children",
         "layer-a-native-chart"
       ],
-      "bytes": 18093,
-      "sha256": "e8f6b87f48354de3f9b5893874f6b6e78cf9dde209db41fb6b7d4faeb532bd73"
+      "bytes": 18417,
+      "sha256": "de2a75ebf8ba94223a30f92419d54514f4b4fa6564477c4d0325fcccd3b857ee"
     },
     {
       "order": 145,
@@ -4157,7 +4159,7 @@
         "migration-from-v0013"
       ],
       "bytes": 5729,
-      "sha256": "fe4b06ed7ff8cb7be8ad11bfaf5248085e5889fb3c6b9bea20be95081e35c4ad"
+      "sha256": "780cdd26e8010d0d3c949181d7857347e0c8f6ca82c2ec383a4c4c24fe2e1953"
     },
     {
       "order": 160,
