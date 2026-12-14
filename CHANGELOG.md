@@ -177,6 +177,10 @@ This release makes a chart editable by appending one call: the call does not dep
 - A facet, grid or repeat never draws a cell with a plot below its minimum (or of zero size). When the whole size can't hold its cells, the figure grows only as much as they need; an authored `responsive.minPlotSize` is never shared away.
 - A share the cells refuse no longer stops settling: the figure finds the closest size its cells can be drawn at, instead of keeping them at the unit's full size.
 - `createLegend({ combine })` combines the blocks a mark already has, like `editLegend({ combine })`, on the edge they share. A size-shape combination accepts other channels as separate blocks, and a list without shape and size is refused with `optionPath: "channels"`.
+- **One color ends the color series it replaces.** `encodeColor({ value })` on a bar, dot, lollipop, box, violin or histogram that was split by a color field draws one series in that color, so a later `switchMark({ to: "pie" })` or `editPlot` reads a plot with no series. A line or an area still keeps its lines apart and only changes their color.
+- **A regression and a color series agree in either order.** `encodeColor({ field })` on a scatter plot with a regression fits one line per series, as `createRegression` after the color does; a series too small to fit falls back to one line for all points. The first order used to be refused, the second to throw an untyped error.
+- **Removing an offset lays the series out as overlay.** `removeEncoding({ channel: "xOffset" })` (or `yOffset`) on grouped bars is `layoutSeries({ mode: "overlay" })`: the bars stay drawn in their bands. It used to be refused, and before that to leave the mark drawing nothing.
+- **A series with a single point bounds no band.** `createHorizonPlot` and `createAreaPlot` on data where some series hold one row draw the series that have two or more and skip the others, instead of throwing "requires at least two points".
 
 ### Earlier decisions survive later edits
 
@@ -230,6 +234,9 @@ This release makes a chart editable by appending one call: the call does not dep
 - `editPlot`, `switchMark`, `encodeColor` and `removeEncoding` read and write one answer for what colors a plot, so `editPlot({ color })` after `encodeColor` or `removeEncoding` colors by the stated field with its legend, and `switchMark` to a summary plot keeps a color field bound with `encodeColor` instead of refusing it.
 - `switchMark` keeps a constant color, moving it to the new mark's color property (a line's stroke, a bar's fill), and keeps it over a pie's own category colors. `removeEncoding({ channel: "color" })` removes a constant color set with `encodeColor({ value })`, and `color: false` also removes a color by the plot's own category and a constant color.
 - A rebuilt plot keeps the legend of a field shown by another channel such as shape, and a legend the author moved keeps its position when it is drawn again after `removeEncoding` then `encodeColor`, `switchMark` or `editPlot`.
+- **Mark labels on every point glyph.** `createMarkLabels()` anchors on a point drawn with a stated shape, size or stroke as on a default point; a plot whose points were restyled used to get no labels.
+- **Category order under a mark filter.** `orderCategories({ values })` and `orderCategories({ by })` on a plot filtered with `filterMarks` check and order against the rows the plot was made from, so an order that names a filtered-out category is accepted and comes back when the filter is removed.
+- **A removed grid stays removed.** `removeGrid()` holds through `switchMark`, `editPlot` and every other request that draws the plot again; `createGrid()` brings it back.
 
 ### Errors and inspection
 
