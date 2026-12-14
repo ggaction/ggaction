@@ -3017,8 +3017,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `color` | Optional / branch-dependent | `false \| OHLCColor \| undefined` |
 | `clip` | Optional / branch-dependent | `boolean \| undefined` |
 | `guides` | Optional / branch-dependent | `false \| ColorGuides \| undefined` |
-| `category` | Optional / branch-dependent | `((PlotCategoryRole \| undefined) & PlotCategoryRole) \| undefined` |
-| `y` | Optional / branch-dependent | `((PlotMeasureRole \| undefined) & PlotMeasureRole) \| undefined` |
+| `category` | Optional / branch-dependent | `string \| { field: string; fieldType?: "nominal" \| "ordinal" \| undefined; } \| (string & { field: string; fieldType?: "nominal" \| "ordinal" \| undefined; }) \| ({ field: string; fieldType?: "nominal" \| ... 1 more ... \| undefined; } & string) \| undefined` |
+| `y` | Optional / branch-dependent | `string \| { field: string; } \| (string & { field: string; }) \| ({ field: string; } & string) \| undefined` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
 
 </details>

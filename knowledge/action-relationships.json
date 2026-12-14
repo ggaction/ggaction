@@ -1812,15 +1812,13 @@
         "editYAxisLine",
         "editYAxisTicks",
         "editYAxisLabels",
-        "editYAxisTitle",
-        "editGraphics"
+        "editYAxisTitle"
       ]
     },
     {
       "name": "facetGrid",
       "wraps": [
-        "editCanvas",
-        "editFacetSource",
+        "removeTitle",
         "filterData",
         "editGraphics"
       ]
@@ -1856,16 +1854,8 @@
     {
       "name": "removeFacet",
       "wraps": [
-        "editXAxisLine",
-        "editXAxisTicks",
-        "editXAxisLabels",
-        "editXAxisTitle",
-        "editYAxisLine",
-        "editYAxisTicks",
-        "editYAxisLabels",
-        "editYAxisTitle",
-        "editCanvas",
-        "createTitle"
+        "createTitle",
+        "editCanvas"
       ]
     },
     {
@@ -1876,14 +1866,22 @@
     },
     {
       "name": "editFacetScales",
-      "wraps": [
-        "editFacetSource"
-      ]
+      "wraps": []
     },
     {
       "name": "editFacetGuides",
       "wraps": [
-        "editFacetSource"
+        "editFacetSource",
+        "removeTitle",
+        "filterData",
+        "editXAxisLine",
+        "editXAxisTicks",
+        "editXAxisLabels",
+        "editXAxisTitle",
+        "editYAxisLine",
+        "editYAxisTicks",
+        "editYAxisLabels",
+        "editYAxisTitle"
       ]
     },
     {

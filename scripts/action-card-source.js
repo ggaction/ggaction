@@ -742,9 +742,10 @@ export function compactActionCardByteLimit(name) {
   // plot editors (editPlot, switchMark) measures 3690, so only its ceiling rises to 3695.
   // Complete-plot actions also declare the shared role words beside their own
   // (category, value, aggregate and summary, series synonyms, orientation):
-  // createDensityPlot measures 3841 bytes, so their ceilings rise by 310.
+  // every word is listed, also beside the options it can be mixed with.
+  // createDensityPlot measures 3876 bytes, so their ceilings rise by 340.
   const roleWords = /^create(?:[A-Z]\w*Plot|Histogram|Heatmap)$/.test(name) &&
-    !["createLayerPlot", "createAdjacentPlot"].includes(name) ? 310 : 0;
+    !["createLayerPlot", "createAdjacentPlot"].includes(name) ? 340 : 0;
   return 180 + roleWords + ({editMarkSelection: 3430, editLegend: 4505, createLegend: 3873, createMarkLabels: 3890,
     createAnnotation: 4090, editAnnotation: 3600, createRegressionPlot: 3515, createReferenceBand: 3630}[name] ?? 3360);
 }

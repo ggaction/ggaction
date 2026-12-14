@@ -1623,9 +1623,17 @@ type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K>
 export type WithRoleWords<Own, Replaced extends PropertyKey, Words> =
   // Each form refuses the other's words, so a mistake inside one form is
   // reported where it is, not as a mismatch with the other form.
-  | (Own & { [Word in Exclude<keyof Words, KeysOfUnion<Own>>]?: never })
-  | (DistributiveOmit<Own, Replaced> & Words & { [Name in Exclude<Replaced, keyof Words>]?: never });
+  | (Own & { [Word in Exclude<KeysOfUnion<Words>, KeysOfUnion<Own>>]?: never })
+  | (DistributiveOmit<Own, Replaced> & Words & { [Name in Exclude<Replaced, KeysOfUnion<Words>>]?: never })
+  // Some roles in the action's own words and others in the shared ones: each
+  // form with the other's words beside it.
+  | (Own & MixedRoleWords<Words, KeysOfUnion<Own>>)
+  | (DistributiveOmit<Own, Replaced> & Words & MixedRoleOwn<Own, Replaced>);
 type KeysOfUnion<T> = T extends unknown ? keyof T : never;
+type MixedRoleOwn<Own, Replaced extends PropertyKey> =
+  Own extends unknown ? Partial<Pick<Own, Extract<keyof Own, Replaced>>> : never;
+type MixedRoleWords<Words, OwnKeys extends PropertyKey> =
+  Words extends unknown ? Partial<Omit<Words, OwnKeys>> : never;
 /** A category and a value, standing vertical unless `orientation` turns them. */
 export type CategoryValueRoleWords<Value = PlotMeasureRole> = {
   category: PlotCategoryRole;
