@@ -78,7 +78,7 @@ function areaAnchor(program, source, item) {
   return { [along]: end, [band]: across };
 }
 
-function sourceAnchor(program, source, item) {
+function sourceAnchor(program, source, item, resolvers) {
   if (source.mark.type === "bar") return barAnchor(program, source, item);
   if (source.mark.type === "area") return areaAnchor(program, source, item);
   if (source.mark.type === "rect") {
@@ -108,7 +108,7 @@ function sourceAnchor(program, source, item) {
       : undefined;
     return { x: endpoint?.x, y: endpoint?.y };
   }
-  if (source.mark.type === "point") return pointItemAnchor(program, source, item);
+  if (source.mark.type === "point") return pointItemAnchor(program, source, item, resolvers);
   return { x: item.properties.x, y: item.properties.y };
 }
 
@@ -221,8 +221,8 @@ function intervalPlacementGeometry(program, source, item, axis) {
   };
 }
 
-function pointPlacementGeometry(program, source, item) {
-  const center = pointItemAnchor(program, source, item);
+function pointPlacementGeometry(program, source, item, resolvers) {
+  const center = pointItemAnchor(program, source, item, resolvers);
   const coordinateType = findCoordinate(program, source.coordinate)?.type;
   if (coordinateType !== "polar") return { kind: "point", center };
   const thetaScale = program.resolvedScales[source.encoding?.theta?.scale];
@@ -257,7 +257,7 @@ function pointPlacementGeometry(program, source, item) {
   };
 }
 
-function sourcePlacementGeometry(program, source, item) {
+function sourcePlacementGeometry(program, source, item, resolvers) {
   if (source.mark.type === "bar") {
     return intervalPlacementGeometry(
       program,
@@ -274,7 +274,7 @@ function sourcePlacementGeometry(program, source, item) {
   }
   if (source.mark.type === "arc") return item.geometry;
   if (source.mark.type === "point") {
-    return pointPlacementGeometry(program, source, item);
+    return pointPlacementGeometry(program, source, item, resolvers);
   }
   return { kind: "point", center: sourceAnchor(program, source, item) };
 }
@@ -390,14 +390,14 @@ function resolveSourceTextItems(program, layer, config, identities, members, res
     if (text === undefined) return resolvers.retainEmptyText ? [{ ...identity, ...provenance }] : [];
     const placement = program.markConfigs[layer.id]?.labelAuthoring?.placement;
     if (placement === undefined) {
-      const anchor = anchors?.get(item.key) ?? sourceAnchor(program, itemSource, item);
+      const anchor = anchors?.get(item.key) ?? sourceAnchor(program, itemSource, item, resolvers);
       const concrete = concreteTextItem(program, resolvedConfig, anchor, text);
       return concrete === undefined ? [] : [{ graphic: concrete, anchor, ...identity, ...provenance }];
     }
     assertMarkLabelPlacementSupport(sourcePlacementContext(program, itemSource), placement);
     const resolved = resolveMarkLabelPlacement({
       placement,
-      geometry: anchors === undefined ? sourcePlacementGeometry(program, itemSource, item) : { kind: "point", center: anchors.get(item.key) },
+      geometry: anchors === undefined ? sourcePlacementGeometry(program, itemSource, item, resolvers) : { kind: "point", center: anchors.get(item.key) },
       text: {
         text,
         lines: resolveTextLines(text, resolvedConfig),
