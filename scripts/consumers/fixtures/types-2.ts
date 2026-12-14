@@ -149,8 +149,10 @@ import {
       .createRectMark({blend:"difference"}).createLineMark({blend:"normal"});
     // @ts-expect-error blend is a closed vocabulary
     chart().editBarMark({blend:"overlay"});
-    // @ts-expect-error Basic does not expose appearance editing
+    // Basic edits the marks it creates, with the same closed vocabulary.
     basicChart().editBarMark({blend:"difference"});
+    // @ts-expect-error blend is a closed vocabulary
+    basicChart().editBarMark({blend:"overlay"});
 
     chart().createCanvas({ plot: { width: 30, height: 30 } })
       .editCanvas({ plot: { width: 60, height: 45 } })
@@ -1116,14 +1118,21 @@ import {
       rect: { stroke: false, opacity: 0.8 },
       guides: false
     };
+    // A heatmap's color is its summarized value: { field, aggregate }.
+    const summarizedHeatmapColor: CreateHeatmapOptions = {
+      x: "x",
+      y: "y",
+      color: { field: "value", fieldType: "quantitative", aggregate: "mean" }
+    };
+    void summarizedHeatmapColor;
     const invalidHeatmapColorPolicy: CreateHeatmapOptions = {
       x: "x",
       y: "y",
       color: {
         field: "value",
         fieldType: "quantitative",
-        // @ts-expect-error Pre-gridded rect color does not aggregate or lay out series.
-        aggregate: "mean"
+        // @ts-expect-error Rect color does not lay out series.
+        layout: "stack"
       }
     };
     void invalidHeatmapColorPolicy;

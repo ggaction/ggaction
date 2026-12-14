@@ -1487,11 +1487,11 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `median` | Optional / branch-dependent | `(StrokeStyleDetails & { width?: "auto" \| { pixels: number; } \| undefined; stroke?: string \| undefined; strokeWidth?: number \| undefined; }) \| undefined` |
 | `outlier` | Optional / branch-dependent | `(StrokeStyleDetails & { fill?: string \| undefined; shape?: PointShape \| undefined; radius?: number \| undefined; opacity?: number \| undefined; }) \| undefined` |
 | `guides` | Optional / branch-dependent | `false \| BoxPlotGuideOptions \| undefined` |
+| `category` | Optional / branch-dependent | `PlotCategoryRole \| undefined` |
 | `groupBy` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
-| `split` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
-| `category` | Optional / branch-dependent | `PlotCategoryRole` |
-| `value` | Optional / branch-dependent | `PlotMeasureRole` |
 | `orientation` | Optional / branch-dependent | `PlotOrientationRole \| undefined` |
+| `split` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
+| `value` | Optional / branch-dependent | `PlotMeasureRole \| undefined` |
 
 </details>
 
@@ -1590,11 +1590,11 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `gradient` | Optional / branch-dependent | `GradientPlotAppearanceOptions \| undefined` |
 | `center` | Optional / branch-dependent | `false \| GradientPlotCenterOptions \| undefined` |
 | `guides` | Optional / branch-dependent | `false \| GradientPlotGuideOptions \| undefined` |
+| `category` | Optional / branch-dependent | `PlotCategoryRole \| undefined` |
 | `groupBy` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
-| `split` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
-| `category` | Optional / branch-dependent | `PlotCategoryRole` |
-| `value` | Optional / branch-dependent | `PlotMeasureRole` |
 | `orientation` | Optional / branch-dependent | `PlotOrientationRole \| undefined` |
+| `split` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
+| `value` | Optional / branch-dependent | `PlotMeasureRole \| undefined` |
 
 </details>
 
@@ -1689,10 +1689,10 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `density` | Optional / branch-dependent | `ViolinPlotDensityOptions \| undefined` |
 | `area` | Optional / branch-dependent | `ViolinPlotAreaOptions \| undefined` |
 | `guides` | Optional / branch-dependent | `false \| CartesianCategoricalGuideOptions \| undefined` |
-| `groupBy` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
-| `category` | Optional / branch-dependent | `PlotCategoryRole` |
-| `value` | Optional / branch-dependent | `PlotMeasureRole` |
+| `category` | Optional / branch-dependent | `PlotCategoryRole \| undefined` |
+| `value` | Optional / branch-dependent | `PlotMeasureRole \| undefined` |
 | `orientation` | Optional / branch-dependent | `PlotOrientationRole \| undefined` |
+| `groupBy` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
@@ -1946,10 +1946,10 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `area` | Optional / branch-dependent | `(StrokeStyleDetails & { clip?: boolean \| undefined; fill?: FillPaint \| undefined; opacity?: number \| undefined; stroke?: string \| undefined; strokeWidth?: number \| undefined; curve?: CurveInterpolation \| undefined; }) \| undefined` |
 | `guides` | Optional / branch-dependent | `false \| DensityPlotGuideOptions \| undefined` |
 | `category` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
+| `orientation` | Optional / branch-dependent | `PlotOrientationRole \| undefined` |
 | `split` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
 | `value` | Optional / branch-dependent | `PlotMeasureRole` |
-| `orientation` | Optional / branch-dependent | `PlotOrientationRole \| undefined` |
 | `x` | Optional / branch-dependent | `PlotMeasureRole` |
 | `y` | Optional / branch-dependent | `PlotMeasureRole` |
 
@@ -2012,8 +2012,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `area` | Optional / branch-dependent | `(StrokeStyleDetails & { clip?: boolean \| undefined; opacity?: number \| undefined; stroke?: string \| undefined; strokeWidth?: number \| undefined; curve?: CurveInterpolation \| undefined; }) \| undefined` |
 | `guides` | Optional / branch-dependent | `false \| HorizonPlotGuideOptions \| undefined` |
 | `split` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
+| `value` | Optional / branch-dependent | `PlotMeasureRole \| undefined` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
-| `value` | Optional / branch-dependent | `PlotMeasureRole` |
 
 </details>
 

@@ -8,7 +8,7 @@ This release makes a chart editable by appending one call: the call does not dep
 
 ### New actions
 
-- `removeFacet()` returns a faceted chart to the one chart it draws, keeping every edit appended after the facet.
+- **`removeFacet`.** `removeFacet()` returns a faceted chart to the one chart it draws, keeping every edit appended after the facet.
 
 - **Box and violin plots split by a second field.** A `color` field other than the category (or a violin's split) draws one box or violin per category and series value, side by side in the band, with a series legend when the plot shows guides: `createBoxPlot({ color })`, `createViolinPlot({ color })`, `encodeColor({ target, field })` or `editPlot({ color })`. Quartiles, whiskers, outliers and densities are computed per category and series. `encodeDensity` category placement accepts `series: { field }` (`DensityPlacementSeries`), offsets accept a category-placed density area, and ranged bars accept `layoutSeries({ mode: "group" })`.
 - **`removeEncoding({ target, channel: "color" })` takes a series back off** a dot, lollipop, box or violin plot: one mark per category again, the same as a freshly made plot.
