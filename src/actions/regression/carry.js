@@ -9,7 +9,7 @@ import { withoutRegression } from "./remove.js";
 import { isHeldRegressionFit, succeedRegressionFit } from "./succession.js";
 import {
   followsRegressionSource as follows, REGRESSION_FIT_OPTIONS, REGRESSION_MODEL_OPTIONS as MODEL, REGRESSION_PLOT_ACTION,
-  regressionGroupNotKept, regressionNotKept, regressionSourceProblem
+  regressionNotKept, regressionSourceProblem, withInferredGroup
 } from "./resolve.js";
 
 // A regression explains the points it was fitted to. When a plot revision
@@ -55,16 +55,6 @@ function once(build) {
     }
     return state.value;
   };
-}
-
-function fits(attempt) {
-  try { attempt(); return true; } catch { return false; }
-}
-
-function withInferredGroup(program, id) {
-  const config = program.markConfigs[id];
-  if (config.regression.groupByInferred === true) return program;
-  return program._withMarkConfig(id, { ...config, regression: { ...config.regression, groupByInferred: true } });
 }
 
 export function retainRegression(program, ownerId, made, making = made) {
@@ -171,11 +161,6 @@ export function restoreRegression(program, regressions, { owner, operation, from
     try {
       next = again(regression);
     } catch (error) {
-      // A grouping read from the replacement's series is what failed when one fit for all points succeeds.
-      if (adopted === undefined && !Object.hasOwn(regression.request, "groupBy") &&
-          fits(() => again({ ...regression, request: { ...regression.request, groupBy: false } }))) {
-        throw regressionGroupNotKept(operation, regression.id, error);
-      }
       throw regressionNotKept(operation, regression.id, error);
     }
     next = reattachOwnerIntent(next, regression.look, operation, { baseline: regression.baseline });

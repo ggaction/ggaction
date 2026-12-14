@@ -387,11 +387,17 @@ and the program it was called on is unchanged:
   `encodeX({ target: "points", field: "plan", fieldType: "nominal" })`. Append
   `removeRegression({ target })` first, then the call again. A plot made by
   `createRegressionPlot` answers `editPlot({ x: "plan" })` the same way.
-- `reason: "regression-group-not-kept"`, `use: "editRegression"`: the points'
-  new series cannot each be fitted, for example because a group has fewer than
-  three rows, or color and shape name different fields. State the grouping
-  with `editRegression({ target, groupBy: false })` or a `groupBy` field, then
-  the call again.
+- `reason: "regression-group-not-kept"`, `use: "editRegression"`: color and
+  shape name different fields, so no one series is the points'. State the
+  grouping with `editRegression({ target, groupBy: false })` or a `groupBy`
+  field, then the call again.
+
+A regression that takes its grouping from its points (no `groupBy`, or
+`groupBy: true`) draws one line per series of a discrete color or shape field,
+coloured as its points, whether the color came before or after the
+regression. When a series has too few rows to be fitted on its own, it draws
+one line for all points instead, and groups again when a later color can be
+fitted by series. A continuous color is not a series.
 
 Both carry `target`, the id of the points. See
 [Errors and recovery](../errors-and-recovery.md).

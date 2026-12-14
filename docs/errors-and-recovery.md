@@ -120,7 +120,7 @@ Creating a plot with a `create*Plot` action, and revising or redrawing it with `
 | `statistic-not-kept` | Settings stated on the plot's statistic, such as a bandwidth, do not fit the revised plot | The call without them, then `editPlot` (in `use`) to state them again |
 | `regression-not-kept` | A regression was fitted to the plot's points, and the revised plot is not a point mark with two quantitative positions, such as a line or bar plot or a scatter with a category on x. Also raised by `encodeX`, `encodeY`, and `removeEncoding` on such points, and by `editPlot` on a plot made by `createRegressionPlot` | `removeRegression({ target })` (in `use`) with the id of the points in `target`, then the call again |
 | `regression-source` | `createRegression({ target })` names a mark that cannot hold a regression: it is not a point mark, or one of its positions is not quantitative (also `editRegression({ sourceBinding: "follow" })` on such points) | A point mark with two quantitative positions in `target`, or a quantitative `encodeX`/`encodeY` first |
-| `regression-group-not-kept` | A regression that takes its grouping from its points cannot be fitted to their new series: a group has too few rows, or color and shape name different fields (`candidates` lists them) | `editRegression({ target, groupBy: false })` (in `use`) or a `groupBy` field, then the call again |
+| `regression-group-not-kept` | A regression that takes its grouping from its points cannot tell which series to follow: color and shape name different fields (`candidates` lists them). Series that are too small to fit each give one fit for all points instead | `editRegression({ target, groupBy: false })` (in `use`) or a `groupBy` field, then the call again |
 
 Encodings, selections, and axes:
 

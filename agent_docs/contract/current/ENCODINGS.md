@@ -1481,7 +1481,12 @@ Evidence: `test/unit/actions/encodings/restated-encoders.test.js`, `test/unit/ac
 - Constant color는 mark type과 무관한 한 호출이다: `encodeColor({ value })`는 Bar/Point/Area/Arc/Rect/Text의 fill,
   Line의 stroke를 바꾸고 기존 color field encoding과 그 legend를 대체한다. Line·Area가 categorical color field로만
   series를 나누고 있었으면(`group` encoding 없음) 그 field를 `group`으로 옮긴 뒤 color를 제거한다. 따라서 series
-  수와 path는 그대로이고 색만 하나가 된다. Typed editor(`editPointMark({ fill })` 등)가 encoding이 있는 property에
+  수와 path는 그대로이고 색만 하나가 된다. 그 밖의 mark(bar, dot, lollipop, box, violin, strip, histogram 등과 series
+  offset으로 나란히 놓인 area)가 plot의 color series(plot 기록의 `color`, `groupBy`·`split`으로 말하지 않은 것)로만
+  나뉘어 있었으면 그 series도 끝난다: `editPlot({ color: false })` 뒤에 constant를 말한 것과 같은 chart이며, 뒤의
+  `switchMark({ to: "pie" })`는 거부할 series가 없다(`releaseEncoding`, `src/actions/encodings/encodedProperty.js`).
+  이 종류들에서 `editPlot`의 `groupBy`/`split`은 `color`와 같은 series로 기록되므로 함께 끝난다. 기록이 `groupBy`로
+  따로 말한 split(area, density, ECDF)이나 `group` encoding은 별개의 결정이라 남는다. Typed editor(`editPointMark({ fill })` 등)가 encoding이 있는 property에
   constant를 말해도 같은 뜻이다: editor 자신은 `{ reason: "encoded-property", use: "encodeColor" }`(Line은
   `encodeStroke`)로 거부하고, 공통 recovery가 그 encoding과 legend를 놓아 준 뒤 같은 요청을 다시 말한다
   (LIFECYCLE.md의 Later statements decide). Color뿐 아니라 stroke·opacity·shape·strokeWidth·strokeDash·size에 같다:

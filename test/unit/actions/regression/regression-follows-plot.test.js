@@ -174,29 +174,71 @@ test("a grouping the author stated stays when the points are re-encoded", () => 
   assert.equal(lines(pinned.encodeColor({ target: "pts", field: "c" })).length, 1);
 });
 
-test("a series the regression cannot be fitted to is refused with the call that names its grouping", () => {
-  const fitted = scatter().createRegression();
-  const before = snapshot(fitted);
-  for (const [name, edit] of [
-    ["encodeColor", program => program.encodeColor({ target: "pts", field: "k" })],
-    ["editPlot", program => program.editPlot({ color: "k" })]
-  ]) {
-    const refused = refusal(() => edit(fitted));
-    assert.equal(refused.reason, "regression-group-not-kept", name);
-    assert.equal(refused.use, "editRegression", name);
-    assert.equal(refused.target, "pts", name);
-    assert.equal(refused.optionPath, "groupBy", name);
-    assert.equal(refused.action, name);
-    assert.match(refused.message, new RegExp(`^${name} cannot keep the regression of "pts" in step with the series`));
-    assert.match(refused.message, /requires at least three rows/);
-    assert.ok(refused.message.includes('editRegression({ target: "pts", groupBy: false })'), name);
-    assert.equal(snapshot(fitted), before, name);
+// A field drawn with too few rows per value (`k`) cannot give each series a
+// fit: the regression is then one fit for all points, whichever came first.
+const ORDERS = {
+  "encodeColor then createRegression": (program, field) => program.encodeColor({ target: "pts", field }).createRegression(),
+  "createRegression then encodeColor": (program, field) => program.createRegression().encodeColor({ target: "pts", field }),
+  "editPlot then createRegression": (program, field) => program.editPlot({ color: field }).createRegression(),
+  "createRegression then editPlot": (program, field) => program.createRegression().editPlot({ color: field }),
+  "a regression plot recoloured": (program, field) =>
+    base().createRegressionPlot({ id: "pts", x: "u", y: "v" }).encodeColor({ target: "pts", field })
+};
+const strokes = program => [...new Set(lines(program).map(item => item.properties.stroke))];
 
-    // The named call gets the author out: the same edit then goes through.
-    const recolored = edit(fitted.editRegression({ target: "pts", groupBy: false }));
+test("series the regression cannot each fit give one fit for all points, in either order", () => {
+  const overall = scatter().createRegression();
+  for (const [name, edit] of Object.entries(ORDERS)) {
+    const recolored = edit(scatter(), "k");
     assert.equal(layer(recolored).encoding.color.field, "k", name);
+    assert.equal(regression(recolored).groupBy, undefined, name);
+    assert.equal(regression(recolored).groupByInferred, true, name);
     assert.equal(lines(recolored).length, 1, name);
+    assert.deepEqual(fit(recolored).values, fit(overall).values, name);
+    // A field whose series can each be fitted groups it again: one coloured line per series.
+    const regrouped = recolored.encodeColor({ target: "pts", field: "c" });
+    assert.equal(regression(regrouped).groupBy, "c", name);
+    assert.equal(lines(regrouped).length, 3, name);
+    assert.equal(strokes(regrouped).length, 3, name);
   }
+});
+
+test("a regression fitted by colour series draws the same chart whichever came first", () => {
+  for (const field of ["c", "g", "k"]) {
+    const drawn = Object.entries(ORDERS).slice(0, 4).map(([name, edit]) => {
+      const program = edit(scatter(), field);
+      return { name, lines: lines(program).length, strokes: strokes(program), commands: lines(program).map(item => item.properties.commands) };
+    });
+    for (const entry of drawn.slice(1)) {
+      assert.deepEqual({ ...entry, name: undefined }, { ...drawn[0], name: undefined }, `${field}: ${entry.name}`);
+    }
+    // One line per series that can be fitted, coloured as its points.
+    assert.equal(drawn[0].lines, { c: 3, g: 2, k: 1 }[field], field);
+    if (field !== "k") {
+      const program = ORDERS["createRegression then encodeColor"](scatter(), field);
+      const pointPaint = new Map(program.graphicSpec.objects.pts.items.map((item, index) => [rows[index][field], item.properties.fill]));
+      assert.deepEqual(new Set(strokes(program)), new Set(pointPaint.values()), field);
+    }
+  }
+});
+
+test("an explicit grouping and a continuous colour are not the points' series", () => {
+  const stated = scatter().createRegression({ groupBy: "c" }).encodeColor({ target: "pts", field: "k" });
+  assert.equal(regression(stated).groupBy, "c");
+  assert.equal(lines(stated).length, 3);
+  for (const edit of [
+    program => program.encodeColor({ target: "pts", field: "u", fieldType: "quantitative" }).createRegression(),
+    program => program.createRegression().encodeColor({ target: "pts", field: "u", fieldType: "quantitative" })
+  ]) {
+    const continuous = edit(scatter());
+    assert.equal(regression(continuous).groupBy, undefined);
+    assert.equal(lines(continuous).length, 1);
+  }
+  // Handed back to the points, the same rule: series it cannot fit give one fit.
+  const handedBack = scatter({ color: "k" }).createRegression({ groupBy: false }).editRegression({ groupBy: true });
+  assert.equal(regression(handedBack).groupBy, undefined);
+  assert.equal(regression(handedBack).groupByInferred, true);
+  assert.equal(lines(handedBack).length, 1);
 });
 
 // --- B. A plot revision fits the regression again ---------------------------

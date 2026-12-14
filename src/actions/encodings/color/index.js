@@ -1,4 +1,5 @@
 import { releaseEncoding } from "../encodedProperty.js";
+import { removeEncoding } from "../remove.js";
 import { colorProperty } from "../colorProperty.js";
 import { valueOrField } from "../../../core/diagnostics.js";
 import { withGuideLayoutValidation } from "../../../materialization/guides/layout.js";
@@ -95,7 +96,7 @@ const encodeColor = /* @__PURE__ */ action(
       // A measure color replaces a series color. The series stay split as laid out; each part is painted by its measure.
       const series = overlayTarget?.mark?.type === "bar" &&
         ["nominal", "ordinal"].includes(overlayTarget.encoding?.color?.fieldType);
-      return encodeContinuousColor(series ? releaseEncoding(this, overlayTarget.id, "color") : this, {
+      return encodeContinuousColor(series ? removeEncoding.call(this, { target: overlayTarget.id, channel: "color" }) : this, {
         ...args,
         fieldType: requestedFieldType
       });

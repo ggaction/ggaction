@@ -390,8 +390,12 @@ without naming generated child layers.
     같다: plot을 다시 만드는 child `createRegression`의 `regression-source` 거부를, 요청 전에 그 point에 회귀가
     있었으면 request recovery(`src/actions/regression/follow.js`)가 요청의 이름으로 이 거부로 바꾼다. 회귀가 없던
     곳에 처음 요청한 경우(`createRegressionPlot({ x: "<nominal>" })`)는 `regression-source` 그대로다.
-  - Series를 따라 regroup할 수 없으면(그룹당 세 행 미만 등 fit 실패, 또는 color와 shape가 서로 다른 field라 series가
-    하나로 정해지지 않음) `{ reason: "regression-group-not-kept", use: "editRegression", target, optionPath:
+  - Point의 series를 따르는 grouping(`groupBy` 생략 또는 `true`)은 series마다 fit할 수 있을 때만 series마다 한 줄이고,
+    한 series라도 fit할 수 없으면(그룹당 세 행 미만, x가 변하지 않음) 모든 point에 한 줄이다(`groupByInferred`는
+    남아 뒤의 color가 fit할 수 있으면 다시 regroup한다). `createRegression`, follow, plot revision의 carry,
+    `editRegression({ groupBy: true })`가 같은 함수(`fitBySeriesOrAll`, `resolve.js`)를 지나므로 color와 회귀의
+    순서와 무관하게 같은 chart다. 거부하지 않는다.
+  - Series가 하나로 정해지지 않으면(color와 shape가 서로 다른 field) `{ reason: "regression-group-not-kept", use: "editRegression", target, optionPath:
     "groupBy" }`이고 메시지는 `editRegression({ target: "<id>", groupBy: false })`를 안내한다. 모호한 경우 `code`는
     `ambiguous-resource`, `candidates`는 후보 field다. Grouping을 명시하면 같은 편집이 통과한다.
   - `removeMark({ target: <band 또는 line id> })`는 `{ reason: "owned-mark", use: "removeRegression", target:
@@ -466,7 +470,10 @@ without naming generated child layers.
 - ✅ Covered: regression plot의 fixed 회귀 carry와 `editPlot({ sourceBinding: "follow" })`의 follow 복귀, 다른 종류로
   바꾼 regression plot에서 회귀가 binding과 무관하게 사라짐.
 - ✅ Covered: `regression-not-kept`(`switchMark` line/bar, `editPlot` nominal x, `encodeX`/`encodeY` nominal,
-  `removeEncoding` y), `regression-group-not-kept`(그룹당 행 부족)와 안내한 call 뒤의 통과, 거부 뒤 입력 불변.
+  `removeEncoding` y)와 안내한 call 뒤의 통과, 거부 뒤 입력 불변.
+- ✅ Covered: fit할 수 없는 series(그룹당 행 부족)는 `encodeColor`/`editPlot`/`createRegression`/regression plot의
+  어느 순서에서도 모든 point에 한 줄이고, 뒤의 fit 가능한 color로 regroup함; 순서와 무관한 같은 line 수·색·경로;
+  명시한 `groupBy`와 continuous color는 series가 아님(`test/unit/actions/regression/regression-follows-plot.test.js`).
 - ✅ Covered: regression plot의 `editPlot({ x | y: "<nominal>" })`가 `regression-not-kept`/`removeRegression`으로
   거부되고 입력이 불변이며 안내한 call 뒤에 통과함.
 - Evidence: `test/unit/actions/regression/create-regression.test.js`,

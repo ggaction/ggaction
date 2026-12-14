@@ -88,8 +88,10 @@ test("one colour for every series is still several series", () => {
   assert.equal(constant.graphicSpec.objects.main.items.length, lines.graphicSpec.objects.main.items.length);
 
   const grouped = base().createBarPlot({ id: "main", x: "region", y: { field: "sales", aggregate: "sum" }, color: "channel" });
+  // Bars placed side by side only for their colour series are one series again.
   const bars = grouped.editBarMark({ fill: "#0f766e" });
-  assert.equal(bars.graphicSpec.objects.main.items.length, grouped.graphicSpec.objects.main.items.length);
+  const ungrouped = base().createBarPlot({ id: "main", x: "region", y: { field: "sales", aggregate: "sum" } });
+  assert.equal(bars.graphicSpec.objects.main.items.length, ungrouped.graphicSpec.objects.main.items.length);
 });
 
 test("the other options of the same request are applied too", () => {

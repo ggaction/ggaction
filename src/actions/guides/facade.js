@@ -130,9 +130,11 @@ const OWN_LEGEND_ACTIONS = Object.freeze(new Set(["createGradientPlot"]));
 const PLACEMENT = Object.freeze(["position", "at", "align", "offset", "alongOffset"]);
 const placementOf = options => Object.fromEntries(PLACEMENT
   .filter(key => options[key] !== undefined).map(key => [key, options[key]]));
-/** Legend options that say only where a legend stands. */
+// How a legend's blocks are laid out says no more than where it stands.
+const LAYOUT = Object.freeze([...PLACEMENT, "layout", "direction", "columns", "titlePosition", "itemGap", "rowPadding", "titlePadding"]);
+/** Legend options that say only where a legend stands and how it is laid out. */
 export const placesOnly = legend => isPlainObject(legend) && Object.keys(legend).length > 0 &&
-  Object.keys(legend).every(key => PLACEMENT.includes(key));
+  Object.keys(legend).every(key => LAYOUT.includes(key));
 
 export function followEncodingLegend(program, target, channel, legend = {}, creator) {
   const said = OWN_LEGEND_ACTIONS.has(creator) || !isPlainObject(legend) ? {} : legend;

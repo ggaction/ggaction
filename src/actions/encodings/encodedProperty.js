@@ -1,6 +1,8 @@
 import { registerActionRecovery } from "../../core/action.js";
 import { annotateError, getErrorDetails } from "../../core/diagnostics.js";
 import { findLayer } from "../../selectors/layers.js";
+import { PLOT_KINDS, plotKindOfAction, splitOptions } from "../charts/plotKinds.js";
+import { owningPlotRecord } from "../charts/plotRecord.js";
 import { removeEncoding } from "./remove.js";
 
 // A mark property is said one way at a time: by a field encoding or by a
@@ -54,14 +56,32 @@ export function assertConstantsUnencoded(operation, layer, args, properties) {
 /**
  * Takes one encoding off a mark so a constant can be said for its property.
  * One colour for every series is still several series: a line or area that
- * was split only by its color field keeps that split as a group.
+ * was split only by its color field keeps that split as a group. Other marks
+ * the plot's colour series splits (placed side by side for it, or summarized
+ * by it) are one series again: the plot
+ * is made without it, as editPlot({ color: false }) makes it. A split the
+ * plot's request states apart from its colour (groupBy) is not the colour's.
  */
 export function releaseEncoding(program, target, channel) {
   const layer = findLayer(program, target);
   const series = layer.encoding?.[channel];
-  const grouped = channel === "color" && ["line", "area"].includes(layer.mark.type) &&
-    layer.encoding?.group === undefined && typeof series?.field === "string" &&
-    ["nominal", "ordinal"].includes(series.fieldType)
+  const discrete = typeof series?.field === "string" && ["nominal", "ordinal"].includes(series.fieldType);
+  // A path of each series, not marks laid side by side for it.
+  const path = ["line", "area"].includes(layer.mark.type) &&
+    !["xOffset", "yOffset"].some(offset => layer.encoding?.[offset]?.field === series?.field);
+  if (channel === "color" && discrete && !path) {
+    const { owner, record } = owningPlotRecord(program, target) ?? {};
+    const said = key => record?.options[key] === series.field || record?.options[key]?.field === series.field;
+    // Marks of one row each (points, a strip) are only coloured by it.
+    const kind = record === undefined ? undefined : plotKindOfAction(record.action);
+    const splits = ["group", "xOffset", "yOffset"].some(other => layer.encoding?.[other]?.field === series.field) ||
+      PLOT_KINDS[kind]?.summarized !== undefined;
+    if (splits && splitOptions(kind, series.field)?.color === series.field && typeof program.editPlot === "function" &&
+        said("color") && !said("groupBy") && !said("split")) {
+      return program.editPlot({ target: owner, color: false });
+    }
+  }
+  const grouped = channel === "color" && path && layer.encoding?.group === undefined && discrete
     ? program.encodeGroup({ target, field: series.field })
     : program;
   // Called as a function: a program class need not register the removal.
