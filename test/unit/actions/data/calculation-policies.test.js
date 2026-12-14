@@ -161,8 +161,15 @@ test("a mark that needs a number in every row names the summary statistic that l
   const base = chart().createCanvas({ width: 320, height: 240 }).createData({ id: "source", values: rows });
   const summarized = op => base.createSummaryData({ id: "summary", source: "source", groupBy: "group",
     aggregates: [{ op, field: "value", as: "spread" }] });
-  const scatter = program => program.createScatterPlot({ id: "points", data: "summary",
+  // A point mark with encoders reads every row; a complete plot leaves a row
+  // without a value out (its `missing` default) and reports it.
+  const scatter = program => program.createPointMark({ id: "points", data: "summary" })
+    .encodeX({ field: "group", fieldType: "nominal" }).encodeY({ field: "spread" });
+  const plotted = summarized("stdev").createScatterPlot({ id: "points", data: "summary",
     x: { field: "group", fieldType: "nominal" }, y: "spread" });
+  assert.equal(plotted.graphicSpec.objects.points.items.length, 2);
+  assert.throws(() => summarized("stdev").createScatterPlot({ id: "points", data: "summary", missing: "error",
+    x: { field: "group", fieldType: "nominal" }, y: "spread" }), /field "spread" is missing at row 1/);
   const refusalOf = action => { try { action(); } catch (error) { return { message: error.message, ...getErrorDetails(error) }; } return undefined; };
 
   const read = refusalOf(() => scatter(summarized("stdev")));
@@ -191,7 +198,7 @@ test("a mark that needs a number in every row names the summary statistic that l
   // Rows of an author's own data without a value are not a statistic's doing.
   const raw = refusalOf(() => chart().createCanvas({ width: 320, height: 240 })
     .createData({ id: "source", values: [{ group: "A", value: 1 }, { group: "B", value: null }] })
-    .createScatterPlot({ data: "source", x: { field: "group", fieldType: "nominal" }, y: "value" }));
+    .createPointMark({ data: "source" }).encodeX({ field: "group", fieldType: "nominal" }).encodeY({ field: "value" }));
   assert.equal(raw.reason, "bad-value");
   assert.equal(raw.statistic, undefined);
   assert.equal(raw.message, 'Field "value" must contain a finite number at row 1.');

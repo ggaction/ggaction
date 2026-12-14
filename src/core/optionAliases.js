@@ -54,7 +54,8 @@ const UNKNOWN = /^Unknown ((?:create|edit|encode|remove|layout|apply|filter|orde
  */
 export function refusedOptionName(error, args) {
   const details = getErrorDetails(error);
-  if (details?.code !== "invalid-option" || details.reason !== undefined) return undefined;
+  // The unknown word itself, not another refusal that names an option.
+  if (details?.code !== "invalid-option" || ![undefined, "unknown-option"].includes(details.reason)) return undefined;
   const match = UNKNOWN.exec(error?.message ?? "");
   if (match === null || match[2] !== details.optionPath || !Object.hasOwn(args, match[2])) return undefined;
   return match[2];

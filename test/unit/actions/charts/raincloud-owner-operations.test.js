@@ -107,7 +107,8 @@ test("changing the category role carries its inherited color mapping to the new 
   assert.deepEqual(q.resolvedScales[owner(q).color.scale.id].domain, ["M", "F"]);
   const fixed = p.encodeColor({ target: "plot", value: "red" }).editRaincloudPlot({ target: "plot", category: "cohort" });
   assert.deepEqual(owner(fixed).color, { value: "red" });
-  assert.throws(() => p.editRaincloudPlot({ target: "plot", category: "cohort", color: "category" }), /category field/);
+  // A raincloud has no series: a colour by another field than its category is refused.
+  assert.throws(() => p.editRaincloudPlot({ target: "plot", category: "cohort", color: "category" }), /has no series/);
 });
 
 function referencesBase() {

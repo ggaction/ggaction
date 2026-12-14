@@ -59,7 +59,7 @@ test("null and absent positions are boundaries; invalid nonmissing inputs remain
     assert.throws(() => build([{ x: 0, y: 1 }, { x: 1, y: value }]), /finite number/);
   }
   for (const values of [[{ x: 0, y: null }], [{ x: null, y: 0 }], [{ x: 0 }]]) {
-    assert.throws(() => build(values), /nonmissing value|does not exist/);
+    assert.throws(() => build(values), /nonmissing value|does not exist|is not a column of its data/);
   }
 });
 

@@ -263,6 +263,7 @@ before a call runs, and [`inspectProgram`](./inspection.md) findings:
 | `axis-title-kept` | `inspectProgram(program).findings` (`authored-state-kept`) | An axis title you wrote was kept although the field it names changed |
 | `missing-node` | `inspectProgram(program).findings` (`orphan-style`) | A style names a graph or hierarchy node that the data no longer has |
 | `opacity-zero`, `zero-size`, `outside-clip`, `missing-skipped` | `inspectProgram(program).views[].flags` | How many items of a mark are invisible, empty, clipped away, or skipped for a missing value |
+| `unread-data` | `inspectProgram(program).findings`, code `unused-resource` | A dataset derived from another that no mark reads, so it changes nothing drawn; the message names `data:` and `removeData` |
 | `orphan-style`, `synthetic-node`, `zero-value` | `inspectProgram(program).views[].flags` | Graph and hierarchy items with a style for no node, nodes added to complete a tree, and items of value zero |
 
 Animation plans (`ggaction/animation`) report why a part cross-fades instead of
