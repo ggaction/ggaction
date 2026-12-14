@@ -1,4 +1,5 @@
 import { assertFacadePositionFrame } from "./frame.js";
+import { framePositionScaleId } from "../encodings/position/frameScale.js";
 import { resolveFacadeData, inferFacadeFieldType, normalizeGuides } from "./shared.js";
 import { action } from "../../core/action.js";
 import { isPlainObject } from "../../core/immutable.js";
@@ -48,8 +49,15 @@ export const createBeeswarmPlot = /* @__PURE__ */ action(
     });
     const packing = normalizePacking(args.packing, operation);
     const data = resolveFacadeData(this, args.data, operation);
-    const x = ownerScale(args.x, `${id}X`, `${operation} x`);
-    const y = ownerScale(args.y, `${id}Y`, `${operation} y`);
+    const typed = channel => {
+      const encoding = typeof args[channel] === "string" ? { field: args[channel] } : args[channel];
+      try { return isPlainObject(encoding) ? inferFacadeFieldType(this, data, encoding, `${operation} ${channel}`) : undefined; }
+      catch { return undefined; }
+    };
+    const own = channel => framePositionScaleId(this, { coordinate: args.coordinate, channel,
+      own: `${id}${channel.toUpperCase()}`, fieldType: typed(channel) });
+    const x = ownerScale(args.x, own("x"), `${operation} x`);
+    const y = ownerScale(args.y, own("y"), `${operation} y`);
     assertFacadePositionFrame(this, { id, data, mark: { type: "point", ...(args.missing === undefined ? {} : { missing: args.missing }) },
       coordinate: args.coordinate, positions: [["x", { ...x, fieldType: inferFacadeFieldType(this, data, x, `${operation} x`) }],
         ["y", { ...y, fieldType: inferFacadeFieldType(this, data, y, `${operation} y`) }]], guides: normalizeGuides(args.guides, operation) });

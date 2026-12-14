@@ -1,4 +1,5 @@
 import { nothingStated } from "../../core/diagnostics.js";
+import { framePositionScaleId } from "../encodings/position/frameScale.js";
 import { withGuideLayoutValidation } from "../../materialization/guides/layout.js";
 import { positionScaleBindings } from "../encodings/position/scope.js";
 import { assertFacadeBindingFrame } from "./frame.js";
@@ -59,9 +60,13 @@ function normalizeOutputs(value, id, operation) {
 
 // A rebuild binds the scales it already owns by id: their definition, including
 // a domain the author revised, is not a decision of the replacement.
-function ecdfPositions(id, as, scales = {}) {
+// A frame that already has a scale for a position is read as it stands: the
+// defaults below are those of a scale this plot makes for itself.
+function ecdfPositions(id, as, scales = {}, frame = {}) {
   const definition = (channel, fallback, defaults) =>
-    scales.retained?.includes(channel) ? { id: scales[channel] } : { id: scales[channel] ?? fallback, ...defaults };
+    scales.retained?.includes(channel) ? { id: scales[channel] }
+      : scales[channel] === undefined && frame[channel] !== undefined ? { id: frame[channel] }
+        : { id: scales[channel] ?? fallback, ...defaults };
   return {
     x: { field: as.value, fieldType: "quantitative", scale: definition("x", `${id}Value`, { zero: false, nice: false }) },
     y: { field: as.probability, fieldType: "quantitative",
@@ -95,7 +100,8 @@ export const createECDFPlot = /* @__PURE__ */ action(
     const guides = normalizeGuides(args.guides, operation);
     const dataId = `${id}ECDFData`;
 
-    const bindings = ecdfPositions(id, as, positionScaleBindings(args));
+    const bindings = ecdfPositions(id, as, positionScaleBindings(args), Object.fromEntries(["x", "y"].map(channel =>
+      [channel, framePositionScaleId(this, { coordinate: args.coordinate, channel, fieldType: "quantitative" })])));
     assertFacadeBindingFrame(this, { id, data: dataId, mark: { type: "line" }, coordinate: args.coordinate, bindings, guides });
     let next = this
       .createECDFData({

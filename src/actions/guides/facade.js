@@ -46,7 +46,7 @@ function scopeGrid(program, layer, args) {
   return scoped;
 }
 
-function planGrid(program, args) {
+function planGrid(program, args, explicit) {
   return Object.entries(args).flatMap(([direction, option]) => {
     if (option === false) return [];
     const { channel, create } = facadeGridNames(direction);
@@ -56,10 +56,13 @@ function planGrid(program, args) {
     if (guide?.scale !== option.scale || config === undefined || config.scale !== option.scale ||
       config.coordinate !== undefined && config.coordinate !== option.coordinate ||
       resolveStoredGuideCoordinate(program, guide, channel) !== option.coordinate) {
-      guideConflict(`${direction} grid uses a different coordinate or scale`);
+      // The grid the chart has follows another scale: it stands, and a
+      // request that states this grid is told so.
+      if (explicit?.[direction] === undefined || explicit[direction] === false) return [];
+      guideConflict(`${direction} grid uses a different coordinate or scale`, "editGrid");
     }
     const { scale, coordinate, ...appearance } = option;
-    assertGuideOptions(appearance, config, `${direction} grid`);
+    assertGuideOptions(appearance, config, `${direction} grid`, "editGrid");
     return [];
   });
 }
@@ -93,7 +96,7 @@ export function resolveFacadeGuidePlan(program, guides, target, explicitGuides =
     : planFacadeLegend(program, layer, legend, explicitGuides.legend ?? {});
   const steps = [
     ...(axes === undefined ? [] : planFacadeAxes(program, layer, axes, explicitGuides.axes)),
-    ...(grid === undefined ? [] : planGrid(program, grid))
+    ...(grid === undefined ? [] : planGrid(program, grid, isPlainObject(explicitGuides.grid) ? explicitGuides.grid : undefined))
   ];
   const hasExisting = [program.guideConfigs.axis, program.guideConfigs.grid, program.guideConfigs.legend,
     program.semanticSpec.guides.axis, program.semanticSpec.guides.grid, program.semanticSpec.guides.legend]
@@ -105,6 +108,19 @@ export function resolveFacadeGuidePlan(program, guides, target, explicitGuides =
   return { axes, grid, legendPlan, steps, grouped: !hasExisting && unambiguousAxes };
 }
 
+// A step may name the plainer forms of the guide it adds: the first that the
+// layout holds is drawn, and the refusal of the full form stands when none is.
+function fulfillStep(program, step) {
+  try {
+    return program[step.op](step.args);
+  } catch (error) {
+    for (const args of step.otherwise ?? []) {
+      try { return program[step.op](args); } catch { /* The next form may fit. */ }
+    }
+    throw error;
+  }
+}
+
 export function fulfillFacadeGuides(program, guides, target, explicitGuides = guides) {
   const plan = resolveFacadeGuidePlan(program, guides, target, explicitGuides);
   if (plan === undefined) return program;
@@ -113,7 +129,7 @@ export function fulfillFacadeGuides(program, guides, target, explicitGuides = gu
     return program.createGuides({ axes: axes ?? false, grid: grid ?? false, legend: legendPlan?.args ?? false });
   }
   let next = program;
-  for (const step of steps) next = next[step.op](step.args);
+  for (const step of steps) next = fulfillStep(next, step);
   if (legendPlan !== undefined) next = createLegendFromPlan(next, legendPlan, legendPlan.args ?? {});
   return next;
 }

@@ -144,8 +144,13 @@ function validateConfig(channel, config) {
     if (!["word", "character"].includes(config.wrap)) {
       throw new Error(`Unsupported axis label wrap "${config.wrap}".`);
     }
-  } else if (config.wrap !== undefined || config.lineHeight !== undefined) {
-    throw new Error("Axis label wrap and lineHeight require maxWidth.");
+  } else if (config.wrap !== undefined) {
+    // A wrap without a width wraps at the room each label has along the axis.
+    if (!["word", "character"].includes(config.wrap)) {
+      throw new Error(`Unsupported axis label wrap "${config.wrap}".`);
+    }
+  } else if (config.lineHeight !== undefined) {
+    throw new Error("Axis label lineHeight requires wrap or maxWidth.");
   }
   if (config.lineHeight !== undefined && (
     !Number.isFinite(config.lineHeight) || config.lineHeight < config.fontSize

@@ -12,6 +12,7 @@ import { findCanvasGraphic } from
 import { resolveConcreteGraphicBounds } from "../../grammar/schemas/graphicBounds.js";
 import { textBoundsFitCanvas } from "../../core/textMetrics.js";
 import { isOwned } from "../../core/immutable.js";
+import { getErrorDetails } from "../../core/diagnostics.js";
 import { MINIMUM_PLOT_SIZE } from "../../grammar/responsiveCanvas.js";
 import { adoptedResponsivePolicy, hasAdoptedLayout, requestedCanvasSize } from "../../materialization/guides/adoptedLayout.js";
 
@@ -71,9 +72,9 @@ function normalizeOptions(args, minimum = MINIMUM_PLOT_SIZE) {
 // In exact-plot mode only the outer space is fitted. User-authored margins
 // are a minimum; temporary guide reservations may be reclaimed. Their origin
 // survives persistence and repeated centering, unlike the resolved margins.
-function fitExactPlot(program, policy) {
-  const config = program.materializationConfigs.canvas, plot = resolveGraphicBounds(program);
-  const floor = config.requestedMargin ?? config.margin;
+// How far what is drawn reaches past the plot on each side.
+function contentReach(program) {
+  const plot = resolveGraphicBounds(program);
   const bounds = [];
   const collect = id => {
     const object = program.graphicSpec.objects[id];
@@ -84,8 +85,15 @@ function fitExactPlot(program, policy) {
   for (const id of program.graphicSpec.order) collect(id);
   const content = { left: Math.min(...bounds.map(b=>b.left),plot.x), right: Math.max(...bounds.map(b=>b.right),plot.x+plot.width),
     top: Math.min(...bounds.map(b=>b.top),plot.y), bottom: Math.max(...bounds.map(b=>b.bottom),plot.y+plot.height) };
-  const required = { left: Math.max(0,plot.x-content.left)+policy.padding, right: Math.max(0,content.right-plot.x-plot.width)+policy.padding,
-    top: Math.max(0,plot.y-content.top)+policy.padding, bottom: Math.max(0,content.bottom-plot.y-plot.height)+policy.padding };
+  return { left: Math.max(0,plot.x-content.left), right: Math.max(0,content.right-plot.x-plot.width),
+    top: Math.max(0,plot.y-content.top), bottom: Math.max(0,content.bottom-plot.y-plot.height) };
+}
+
+function fitExactPlot(program, policy) {
+  const config = program.materializationConfigs.canvas, plot = resolveGraphicBounds(program);
+  const floor = config.requestedMargin ?? config.margin;
+  const reach = contentReach(program);
+  const required = Object.fromEntries(SIDES.map(side => [side, reach[side] + policy.padding]));
   const margin = Object.fromEntries(SIDES.map(side=>[side,Math.max(floor[side],required[side])]));
   if (policy.align === "center") for (const [first,second] of [["left","right"],["top","bottom"]]) {
     const slack = margin[first]+margin[second]-required[first]-required[second];
@@ -132,10 +140,12 @@ function probe(program, margin) {
     return { ok: true, program: next };
   } catch (error) {
     continuationChecks.get(program.constructor)?.(error);
-    return {
-      ok: false,
-      message: error instanceof Error ? error.message : String(error)
-    };
+    // A probe asks one thing: do these margins hold every guide. A refusal
+    // the layout gave is that answer, with its reason. An error of another
+    // kind says nothing about margins and is the caller's to see.
+    if (!(error instanceof Error) || error instanceof TypeError || error instanceof ReferenceError || error instanceof SyntaxError) throw error;
+    const { reason, canvasOverflow: overflow } = getErrorDetails(error) ?? {};
+    return { ok: false, message: error.message, ...(reason === undefined ? {} : { reason }), ...(overflow === undefined ? {} : { overflow }) };
   }
 }
 
@@ -179,14 +189,39 @@ function minimizeSide(program, margin, side, policy) {
   let iterations = 0;
   const upper = test(high);
   iterations += 1;
+  // The margin the Canvas has does not hold the guides exactly: this side is
+  // left as it is, and the fit says so instead of reporting a fit.
   if (!upper.ok) {
-    return { program, margin, iterations, issues: [] };
+    return { program, margin, iterations, issues: [], unfitted: [{ side, message: upper.message,
+      ...(upper.reason === undefined ? {} : { reason: upper.reason }) }] };
   }
-  // Measured layout takes guide room from the plot, so a side usually fits at
-  // its floor: ask that once before searching.
-  if (hasAdoptedLayout(program) && low < high) {
+  // Ask the floor first: measured layout takes guide room from the plot, so a
+  // side usually fits there. A refusal that says how far the guides run past
+  // the Canvas on this side names the margin to ask next, and one step below
+  // it settles the answer; the search that follows covers what is left.
+  if (low < high) {
+    let asked = low, answer = test(asked);
     iterations += 1;
-    if (test(low).ok) high = low;
+    if (answer.ok) high = low;
+    else {
+      low = asked + 1;
+      for (let jump = 0; jump < 2 && low < high; jump += 1) {
+        const over = answer.overflow?.[side];
+        if (!(over > 0)) break;
+        asked += Math.ceil(over * UNITS_PER_PIXEL);
+        if (asked < low || asked >= high) break;
+        answer = test(asked);
+        iterations += 1;
+        if (!answer.ok) { low = asked + 1; continue; }
+        high = asked;
+        if (asked > low) {
+          iterations += 1;
+          if (test(asked - 1).ok) high = asked - 1;
+          else low = asked;
+        }
+        break;
+      }
+    }
   }
 
   while (low < high && iterations < policy.iterationLimit) {
@@ -216,15 +251,24 @@ function fitMargins(program, policy) {
   let probeProgram = program;
   let margin = { ...program.materializationConfigs.canvas.margin };
   let iterations = 0;
-  const issues = [];
+  const issues = [], unfitted = [];
+  // Every side at its floor is the least a fit can give: when the guides hold
+  // there, there is nothing left to search.
+  const floor = Math.ceil(policy.padding * UNITS_PER_PIXEL) / UNITS_PER_PIXEL;
+  if (SIDES.every(side => margin[side] >= floor) && SIDES.some(side => margin[side] > floor)) {
+    const least = probe(program, Object.fromEntries(SIDES.map(side => [side, floor])));
+    iterations += 1;
+    if (least.ok) return { margin: least.program.materializationConfigs.canvas.margin, iterations, issues, unfitted };
+  }
   for (const side of SIDES) {
     const result = minimizeSide(probeProgram, margin, side, policy);
     probeProgram = result.program;
     margin = result.margin;
     iterations += result.iterations;
     issues.push(...result.issues);
+    unfitted.push(...result.unfitted ?? []);
   }
-  return { margin, iterations, issues };
+  return { margin, iterations, issues, unfitted };
 }
 
 function sameMargin(first, second) {
@@ -306,11 +350,14 @@ export const fitCanvas = /* @__PURE__ */ action(
     next = next._withMaterializationConfig(["fitting"], {
       policy,
       result: {
-        status: fitted.issues.length === 0 ? "fit" : "overflow",
+        // "unfitted": no side overflows, but a side was left as it is because
+        // its margin does not hold the guides exactly; `unfitted` says which and why.
+        status: fitted.issues.length > 0 ? "overflow" : fitted.unfitted.length > 0 ? "unfitted" : "fit",
         margin: fitted.margin,
         plot: { width: plot.width, height: plot.height },
         iterations: fitted.iterations,
         issues: fitted.issues,
+        ...(fitted.unfitted.length === 0 ? {} : { unfitted: fitted.unfitted }),
         signature: layoutSignature(next)
       }
     });

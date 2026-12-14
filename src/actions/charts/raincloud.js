@@ -1,4 +1,5 @@
 import { nothingStated } from "../../core/diagnostics.js";
+import { framePositionScaleId } from "../encodings/position/frameScale.js";
 import { withGuideLayoutValidation } from "../../materialization/guides/layout.js";
 import { assertFacadeBindingFrame } from "./frame.js";
 import { previewMarkRemovalFrame } from "../marks/remove.js";
@@ -350,13 +351,16 @@ function normalizeCreate(program, args, operation) {
   if (raw.orientation !== orientation) {
     throw new Error(`${operation} category and value do not match orientation ${orientation}.`);
   }
+  const [categoryChannel, valueChannel] = orientation === "vertical" ? ["x", "y"] : ["y", "x"];
+  const own = (channel, name) => framePositionScaleId(program, { coordinate: args.coordinate, channel, own: `${id}${name}`,
+    fieldType: name === "Category" ? "nominal" : "quantitative" });
   const category = roleScale(
     raw.category,
-    `${id}Category`,
+    own(categoryChannel, "Category"),
     `${operation} category`,
     { type: "band" }
   );
-  const value = roleScale(raw.value, `${id}Value`, `${operation} value`);
+  const value = roleScale(raw.value, own(valueChannel, "Value"), `${operation} value`);
   const density = normalizeDensity(args.density);
   const summary = normalizeSummary(args.summary);
   const points = normalizePoints(args.points);

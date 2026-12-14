@@ -15,22 +15,28 @@ export function sameGuideValue(left, right) {
   return false;
 }
 
-// The guide a plot would draw is already there, bound otherwise.
-export function guideConflict(label) {
-  throw annotateError(new Error(`Facade guide conflict: ${label}. Use the existing guide editor or disable this facade's guide branch.`),
-    { code: "incompatible-resource", reason: "guide-conflict" });
+// A plot added to a chart shares the guides the chart already has. What the
+// plot would draw by default never changes one: the guide stands as its author
+// left it. What the request itself states about a guide that is already there
+// and says otherwise is refused, and the refusal names the editor of that
+// guide (`use`), which is the call that changes it.
+export function guideConflict(label, use) {
+  throw annotateError(new Error(`Facade guide conflict: ${label}. ${use === undefined
+    ? "Use the existing guide editor or disable this facade's guide branch."
+    : `The chart already has this guide: ${use}(...) changes it, and guides: false adds the plot without stating it.`}`),
+  { code: "incompatible-resource", reason: "guide-conflict", ...(use === undefined ? {} : { use }) });
 }
 
 // Only explicit choices constrain existing appearance. Omitted defaults never
 // overwrite an earlier author's title, placement, or style.
-export function assertGuideOptions(requested, stored, label) {
+export function assertGuideOptions(requested, stored, label, use) {
   for (const [key, value] of Object.entries(requested)) {
     if (Array.isArray(value) && Array.isArray(stored?.[key]) && value.length === stored[key].length) {
-      assertGuideOptions(Object.fromEntries(value.entries()), Object.fromEntries(stored[key].entries()), `${label}.${key}`);
+      assertGuideOptions(Object.fromEntries(value.entries()), Object.fromEntries(stored[key].entries()), `${label}.${key}`, use);
     } else if (isPlainObject(value) && isPlainObject(stored?.[key])) {
-      assertGuideOptions(value, stored[key], `${label}.${key}`);
+      assertGuideOptions(value, stored[key], `${label}.${key}`, use);
     } else if (!sameGuideValue(value, stored?.[key])) {
-      guideConflict(`${label}.${key} differs from the existing guide`);
+      guideConflict(`${label}.${key} differs from the existing guide`, use);
     }
   }
 }

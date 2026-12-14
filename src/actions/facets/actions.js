@@ -302,6 +302,11 @@ function resolveEditedFacetHeaders(currentHeaders, args, grid, operation = "edit
   for (const key of HEADER_STYLE_OPTIONS) {
     if (Object.hasOwn(args, key)) patch[key] = args[key];
   }
+  // "auto" gives the offset back: the header stands where one never moved does.
+  if (args.offset === "auto") {
+    if (owner === "common") patch.offset = normalizeFacetHeadersConfig({}).common.offset;
+    else delete patch.offset;
+  }
   if (Object.hasOwn(args, "rotation")) {
     patch.rotation = resolveRotation(args.rotation, `${operation} ${role} rotation`);
   }
@@ -471,6 +476,40 @@ function recoverFacetRoom(entered, error, replay) {
   return undefined;
 }
 registerRequestRecovery(recoverFacetRoom);
+
+// A request appended to a facet that draws something inside the plots (a
+// shared legend moved into a corner) can need larger plots than the cells
+// have. The refusal says by how much the plots fall short; the cells gain it,
+// spread over the columns and rows that share it, as a unit gains it when it
+// is faceted with that legend already there. An exact layout keeps its refusal.
+function recoverFacetPlotRoom(entered, error, replay) {
+  if (entered.compositionSpec?.type !== "facet" || !isGuideSpaceError(error)) return undefined;
+  const count = Object.keys(entered.children).length;
+  const columns = Math.max(1, Math.min(count, entered.compositionSpec.columns ?? count));
+  const rows = Math.max(1, Math.ceil(count / columns));
+  let current = entered, refusal = error;
+  for (let pass = 0; pass < PLOT_ROOM_PASSES; pass += 1) {
+    const shortfall = isGuideSpaceError(refusal) ? getErrorDetails(refusal).plotShortfall : undefined;
+    const unit = facetUnitTemplate(current, true);
+    const size = findCanvasGraphic(unit)?.properties, canvas = unit.materializationConfigs.canvas;
+    if (!(shortfall?.width > 0 || shortfall?.height > 0) || canvas?.layout === "strict" || !Number.isFinite(size?.width)) return undefined;
+    const wider = Math.ceil(shortfall.width / columns), taller = Math.ceil(shortfall.height / rows);
+    try {
+      current = asComposedShare(() => current.editFacetSource({ action: { method: "editCanvas", options: canvas.plot === undefined
+        ? { width: size.width + wider, height: size.height + taller }
+        : { plot: { width: canvas.plot.width + wider, height: canvas.plot.height + taller } } } }));
+    } catch {
+      return undefined;
+    }
+    try {
+      return replay(current);
+    } catch (retried) {
+      refusal = retried;
+    }
+  }
+  return undefined;
+}
+registerRequestRecovery(recoverFacetPlotRoom);
 
 // A source replay (`editFacetSource`) faceting its revised unit again. The
 // replay keeps the whole size the composition had; a new facet takes it from

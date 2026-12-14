@@ -28,6 +28,7 @@ import { applyRequestedItemMissingPolicy } from
   "../../../grammar/itemMissing.js";
 import { resolvePositionScaleDefinition, resolvePositionScaleId } from "../../scales/definitions.js";
 import { findCoordinate } from "../../../selectors/coordinates.js";
+import { framePositionScale } from "./frameScale.js";
 import {
   resolveReassignmentScaleOptions,
   resolveTarget,
@@ -166,7 +167,8 @@ export function previewPositionIdentityFrame(program, layer, channel, payloads, 
   const dataset = findDataset(program, layer.data);
   const plans = payloads.map(payload => {
     const args = statePositionRequest(layer, channel, payload, dataset);
-    const requested = resolvePositionScaleRequest(layer, channel, args);
+    const requested = resolvePositionScaleRequest(layer, channel, args, program,
+      args.fieldType ?? layer.encoding?.[channel]?.fieldType ?? "quantitative");
     const id = resolvePositionScaleId(channel, requested);
     return { layer, coordinate: resolvePositionCoordinate(program, channel, layer, args.coordinate),
       scale: { ...findSemanticScale(program, id), id }, hasField: Object.hasOwn(args, "field"),
@@ -175,8 +177,16 @@ export function previewPositionIdentityFrame(program, layer, channel, payloads, 
   return previewPositionEncodingFrame(program, channel, plans, options);
 }
 
-function resolvePositionScaleRequest(layer, channel, args) {
-  return resolveReassignmentScaleOptions(layer.encoding?.[channel], Object.hasOwn(args, "scale") ? args.scale : {});
+// A position that names no scale keeps the one it has, else reads the one its
+// frame already uses; only an empty frame gives it a scale of its own.
+function resolvePositionScaleRequest(layer, channel, args, program, fieldType) {
+  const requested = resolveReassignmentScaleOptions(layer.encoding?.[channel], Object.hasOwn(args, "scale") ? args.scale : {});
+  if (program === undefined || requested === null || typeof requested !== "object" || requested.id !== undefined) return requested;
+  const coordinate = layer.coordinate ?? args.coordinate ??
+    (program.semanticSpec.coordinates.filter(value => value.type === "cartesian").length === 1
+      ? program.semanticSpec.coordinates.filter(value => value.type === "cartesian")[0].id : undefined);
+  const id = framePositionScale(program, coordinate, channel, layer.id, fieldType);
+  return id === undefined ? requested : { ...requested, id };
 }
 
 export function previewNativePositionFrame(program, layer, requestedCoordinate, bindings) {
@@ -185,7 +195,11 @@ export function previewNativePositionFrame(program, layer, requestedCoordinate, 
   for (const [channel, value] of Object.entries(bindings)) {
     const { scale, coordinate: ignored, ...binding } = value;
     void ignored;
-    encoding[channel] = { ...binding, scale: resolvePositionScaleId(channel.endsWith("2") ? channel[0] : channel, scale) };
+    const position = channel.endsWith("2") ? channel[0] : channel;
+    // A binding that names no scale reads the frame's, as an encoding does.
+    const shared = scale?.id === undefined
+      ? framePositionScale(program, coordinate.id, position, layer.id, binding.fieldType) : undefined;
+    encoding[channel] = { ...binding, scale: shared ?? resolvePositionScaleId(position, scale) };
   }
   const updated = { ...layer, coordinate: coordinate.id, encoding };
   const exists = findLayer(program, layer.id) !== undefined;
@@ -416,7 +430,8 @@ export function resolveLayerPositionEncoding(program, channel, args, operation, 
   const aggregateOutput = isAggregate(policy.aggregate) && !(
     layer.mark.type === "arc" && channel === "theta"
   );
-  const requestedScale = resolvePositionScaleRequest(layer, channel, args);
+  const requestedScale = resolvePositionScaleRequest(layer, channel, args, program,
+    aggregateOutput ? "quantitative" : fieldType);
   const resolvedScale = resolvePositionScaleDefinition(
     program,
     channel,

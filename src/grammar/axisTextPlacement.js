@@ -23,6 +23,8 @@ export function validateAxisTextPlacement(value, { title = false } = {}) {
     }
     for (const key of ["offset", "alongOffset"]) {
       if (key === "offset" && isLabelRelativeTitleOffset(value.offset)) continue;
+      // "auto" restores the measured offset; the title action reads it.
+      if (value[key] === "auto") continue;
       if (Object.hasOwn(value, key) && !Number.isFinite(value[key])) {
         throw new TypeError(`Axis title ${key} must be a finite number.`);
       }

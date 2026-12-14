@@ -12,6 +12,7 @@ import { createHeatmap } from "./heatmap.js";
 import { switchCategoryMark } from "./switchCategoryMark.js";
 import { editPlot, registerPlotEncodingRules, switchMark } from "./plots.js";
 import { registerUndefinedStatisticRefusal } from "./undefinedStatistic.js";
+import { registerFrameRefusal } from "./frameRefusal.js";
 import { createBarPlot } from "./bar.js";
 import { createHistogram } from "./histogram.js";
 import { createLinePlot } from "./line.js";
@@ -45,6 +46,7 @@ export function registerChartActions(ProgramClass) {
   ProgramClass.prototype.switchMark = switchMark;
   registerPlotEncodingRules();
   registerUndefinedStatisticRefusal();
+  registerFrameRefusal();
   ProgramClass.prototype.createBarPlot = createBarPlot;
   ProgramClass.prototype.createHeatmap = createHeatmap;
   ProgramClass.prototype.createHistogram = createHistogram;

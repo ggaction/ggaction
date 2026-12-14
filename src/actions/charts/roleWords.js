@@ -8,6 +8,7 @@ import { carryPositionScaleBindings } from "../encodings/position/scope.js";
 import { PLOT_KINDS, SHARED_WORDS, drawsStatistic, kindStatistics, plotKindOfAction } from "./plotKinds.js";
 import { isPlotCreator, mergeOption } from "./plotRecord.js";
 import { liftMeasure } from "./shared.js";
+import { chooseUntargetedData } from "./dataChoice.js";
 
 // One vocabulary for the roles of every complete-plot action.
 //
@@ -849,8 +850,13 @@ export function restateRoleWords(program, operation, changes, current = {}) {
   }
 }
 
-const readCreateArguments = (program, args, operation) =>
-  carryPositionScaleBindings(args, readRoleWords(program, operation, args));
+// A request that names no data is read with the data its fields choose.
+const readCreateArguments = (program, args, operation) => {
+  const data = program.actionStack.length === 0 && TABLE[operation]?.own.includes("data")
+    ? chooseUntargetedData(program, args, operation) : undefined;
+  const given = data === undefined ? args : carryPositionScaleBindings(args, { ...args, data });
+  return carryPositionScaleBindings(given, readRoleWords(program, operation, given));
+};
 
 /**
  * Register the shared reading for every complete-plot action of a program

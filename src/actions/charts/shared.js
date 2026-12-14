@@ -7,7 +7,7 @@ import { isNominalValue } from "../../grammar/scales/fields.js";
 import { SCALAR_AGGREGATE_OPERATIONS, SINGLE_VALUE_STATISTICS, undefinedStatistic } from "../../grammar/aggregate.js";
 import { deriveSummaryRows } from "../../grammar/summary.js";
 import { hasLayer } from "../../selectors/layers.js";
-import { defaultIdHolder } from "../../selectors/markOwners.js";
+import { authoredDataset, defaultIdHolder } from "../../selectors/markOwners.js";
 import { fulfillFacadeGuides } from "../guides/facade.js";
 
 export function validateFacadeOptions(args, supported, operation) {
@@ -20,7 +20,10 @@ export function resolveFacadeData(program, requested, operation) {
     return requireMaterializedDataset(program, id).id;
   }
 
-  const current = program.context.currentData;
+  // Data a chart action made for its own marks is not what the author stated
+  // last: a request reads the author's dataset it was made from.
+  const stated = program.context.currentData;
+  const current = program.actionStack.length <= 1 && stated !== undefined ? authoredDataset(program, stated) ?? stated : stated;
   if (current !== undefined && findDataset(program, current) !== undefined) {
     return requireMaterializedDataset(program, current).id;
   }

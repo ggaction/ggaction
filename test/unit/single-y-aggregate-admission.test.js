@@ -85,7 +85,6 @@ test("native facade plans reject before optional datasets, filters, scales, or c
     ["createHeatmap", { x: { field: "group", scale: { id: "categoryX" } }, y: nominal }],
     ["createHeatmap", { x: "x", y: quantitative, bin: { bins: { x: 2, y: 2 } } }],
     ["createDensityPlot", { field: "x", bandwidth: 1, densityScale: { id: "independentY" } }],
-    ["createECDFPlot", { field: "x" }],
     ["createDotPlot", { category: "group", value: "y", summary: "mean", missing: "skip" }],
     ["createLollipopPlot", { category: "group", value: "y", summary: "mean" }],
     ["createDumbbellPlot", { category: "group", start: "y", end: "z", summary: "mean" }],
@@ -106,6 +105,10 @@ test("native facade plans reject before optional datasets, filters, scales, or c
     rejected(state, p, q => q[operation]({ id: "other", data: "rows", ...options,
       ...(["createErrorBar", "createErrorBand"].includes(operation) ? {} : { guides: false }) }), /requires one Y scale/);
   }
+  // A plot whose measure the frame's y scale can read, and that names no
+  // scale, reads that scale instead of making one the frame would refuse.
+  const shared = p.createECDFPlot({ id: "other", data: "rows", field: "x", guides: false });
+  assert.equal(shared.semanticSpec.layers.find(layer => layer.id === "other").encoding.y.scale, "y");
 });
 
 test("direct ranged and histogram aggregates validate the final pair before writing an endpoint", () => {

@@ -1,4 +1,5 @@
 import { annotateError, nothingStated } from "../../core/diagnostics.js";
+import { framePositionScaleId } from "../encodings/position/frameScale.js";
 import { ENDPOINT_STATISTICS } from "./plotKinds.js";
 import { withGuideLayoutValidation } from "../../materialization/guides/layout.js";
 import { assertFacadeBindingFrame } from "./frame.js";
@@ -183,9 +184,12 @@ function prepareData(program, { id, data, category, measures, summary, operation
   };
 }
 
-function positionBindings(id, category, value, orientation, coordinate) {
-  const categoryScale = { ...(category.scale ?? {}), id: category.scale?.id ?? `${id}Category` };
-  const valueScale = { ...(value.scale ?? {}), id: value.scale?.id ?? `${id}Value` };
+function positionBindings(program, id, category, value, orientation, coordinate) {
+  const [categoryChannel, valueChannel] = orientation === "horizontal" ? ["y", "x"] : ["x", "y"];
+  const categoryScale = { ...(category.scale ?? {}), id: framePositionScaleId(program,
+    { coordinate, channel: categoryChannel, said: category.scale?.id, own: `${id}Category`, fieldType: category.fieldType ?? "nominal" }) };
+  const valueScale = { ...(value.scale ?? {}), id: framePositionScaleId(program,
+    { coordinate, channel: valueChannel, said: value.scale?.id, own: `${id}Value`, fieldType: "quantitative" }) };
   const categoryBinding = {
     field: category.field,
     fieldType: category.fieldType,
@@ -207,7 +211,7 @@ function assertEndpointFrame(program, { id, source, category, value, summary, or
   const data = summary === false ? source : `${id}SummaryData`;
   const finalValue = summary === false ? value : { ...value, field: outputField(id, role) };
   return assertFacadeBindingFrame(program, { id, data, mark: { type: "point" }, coordinate,
-    bindings: positionBindings(id, category, finalValue, orientation, coordinate), guides });
+    bindings: positionBindings(program, id, category, finalValue, orientation, coordinate), guides });
 }
 
 function createPoint(program, { id, data, bindings, appearance }) {
@@ -318,7 +322,7 @@ export const createDotPlot = /* @__PURE__ */ action(
       id, data: source, category, measures: [{ ...value, role: "value" }], summary, operation, missing: args.missing, color
     });
     const finalValue = prepared.measures[0];
-    const bindings = positionBindings(id, category, finalValue, orientation, args.coordinate);
+    const bindings = positionBindings(this, id, category, finalValue, orientation, args.coordinate);
     let next = createPoint(prepared.program, { id, data: prepared.data, bindings, appearance: point });
     if (color !== undefined) next = next.encodeColor({ target: id, ...color });
     next = attachLabels(next, id, labels, finalValue.field);
@@ -355,7 +359,7 @@ export const createLollipopPlot = /* @__PURE__ */ action(
       id, data: source, category, measures: [{ ...value, role: "value" }], summary, operation, missing: args.missing, color
     });
     const finalValue = prepared.measures[0];
-    const bindings = positionBindings(id, category, finalValue, orientation, args.coordinate);
+    const bindings = positionBindings(this, id, category, finalValue, orientation, args.coordinate);
     const stemId = `${id}Stem`;
     let next = prepared.program;
     next = createConnector(next, {
@@ -413,8 +417,8 @@ export const createDumbbellPlot = /* @__PURE__ */ action(
       summary, operation, missing: args.missing
     });
     const [finalStart, finalEnd] = prepared.measures;
-    const startBindings = positionBindings(id, category, finalStart, orientation, args.coordinate);
-    const endBindings = positionBindings(id, category, finalEnd, orientation, args.coordinate);
+    const startBindings = positionBindings(this, id, category, finalStart, orientation, args.coordinate);
+    const endBindings = positionBindings(this, id, category, finalEnd, orientation, args.coordinate);
     const connectorId = `${id}Connector`;
     const startId = `${id}Start`;
     let next = createConnector(prepared.program, {
