@@ -44,6 +44,7 @@ import { BasicChartProgram } from "./BasicChartProgram.js";
 import { getWrappedActionMetadata, supportsScopedActionTargets } from "./core/action.js";
 import { getErrorDetails } from "./core/diagnostics.js";
 import { cloneAndFreeze, isOwned, isPlainObject } from "./core/immutable.js";
+import { equalMeaning, meaningOf } from "./core/programMeaning.js";
 import { encodeValue } from "./persistence/codec.js";
 import {
   findDataset,
@@ -749,6 +750,19 @@ function keptAxisTitleFindings(program, path) {
       message: `The ${kept.channel}-axis title "${kept.text}" was written for "${kept.writtenFor}" and stays now that ` +
         `the axis shows "${now}". Use ${editor}({ text }) to write a title for it.` }];
   });
+}
+
+// The chart a program says and draws, without the identity it allocated
+// (dataset lineage, generated row keys and the graphic IDs derived from them).
+export function programMeaning(program) {
+  requireProgram(program);
+  return cloneAndFreeze(meaningOf(program));
+}
+
+export function sameChart(first, second) {
+  requireProgram(first, "First program");
+  requireProgram(second, "Second program");
+  return equalMeaning(meaningOf(first), meaningOf(second));
 }
 
 export function inspectProgram(program, { target } = {}) {

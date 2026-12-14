@@ -2513,6 +2513,13 @@
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Preflight an action\" on docs/inspection.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
+    "id": "docs/inspection.md#compare-chart-meaning:1",
+    "sha256": "b4c9d8671c9d743b527e92dbfb60cd1f48813a0acba0c6cf2ac49f3ff973c38b",
+    "mode": "contextual-fragment",
+    "owner": "docs/inspection.md",
+    "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Compare chart meaning\" on docs/inspection.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
+  },
+  {
     "id": "docs/llm-authoring.md#complete-program-bootstrap:1",
     "sha256": "c1800c6d8efe5c91fc7ac9c2528c59833fd8e551352d6b87412a65afe576c0ce",
     "mode": "contextual-fragment",
