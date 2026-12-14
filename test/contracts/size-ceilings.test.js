@@ -17,13 +17,15 @@ const root = fileURLToPath(new URL("../../", import.meta.url));
 const read = file => readFileSync(path.join(root, file), "utf8");
 
 test("a ceiling is the release size plus the stated margin, rounded up to its step", () => {
-  assert.equal(SIZE_MARGIN_PERCENT, 10);
-  assert.equal(sizeCeiling(10_000), 11_000);
-  assert.equal(sizeCeiling(10_001), 12_000);
-  assert.equal(sizeCeiling(1288, SIZE_STEPS.entries), 1420);
+  assert.equal(SIZE_MARGIN_PERCENT, 12);
+  assert.equal(sizeCeiling(10_000), 12_000);
+  assert.equal(sizeCeiling(12_500), 14_000);
+  assert.equal(sizeCeiling(12_501), 15_000);
+  assert.equal(sizeCeiling(1288, SIZE_STEPS.entries), 1450);
+  const factor = (100 + SIZE_MARGIN_PERCENT) / 100;
   for (const measured of [1, 999, 27_461, 804_801, 1_895_091]) {
     const ceiling = sizeCeiling(measured);
-    assert.ok(ceiling >= measured * 1.1 && ceiling - measured * 1.1 < SIZE_STEPS.bytes, String(measured));
+    assert.ok(ceiling >= measured * factor - 1e-6 && ceiling - measured * factor < SIZE_STEPS.bytes, String(measured));
   }
   assert.throws(() => sizeCeiling(1.5), TypeError);
 });
@@ -101,7 +103,8 @@ test("the documents that quote a ceiling are rewritten from the release sizes", 
   };
   const architecture = rewriteArchitecture(read("agent_docs/SECOND_ARCHITECTURE.md"), sizes);
   assert.ok(architecture.includes(ceilingTable(sizes)));
-  assert.match(architecture, /\| `ggaction\/basic` \| 500,000 bytes \| 550,000 bytes \|/);
+  const basic = sizeCeiling(500_000).toLocaleString("en-US");
+  assert.ok(architecture.includes(`| \`ggaction/basic\` | 500,000 bytes | ${basic} bytes |`));
   assert.match(architecture, new RegExp(`margin ${SIZE_MARGIN_PERCENT}%`));
-  assert.match(rewriteReadme(read("README.md"), sizes), /current 550,000-byte gzip regression ceiling/);
+  assert.ok(rewriteReadme(read("README.md"), sizes).includes(`current ${basic}-byte gzip regression ceiling`));
 });

@@ -1067,16 +1067,16 @@ Production Vite consumer의 minimal build는 다음 gzip upper bound를 넘지 �
 
 | Entry | Release size (0.0.29) | Gzip ceiling |
 | --- | --- | --- |
-| `ggaction` | 804,801 bytes | 886,000 bytes |
-| `ggaction/basic` | 430,484 bytes | 474,000 bytes |
+| `ggaction` | 804,801 bytes | 902,000 bytes |
+| `ggaction/basic` | 430,484 bytes | 483,000 bytes |
 | `ggaction/svg` | 27,461 bytes | 31,000 bytes |
-| `ggaction/graph` | 78,097 bytes | 86,000 bytes |
-| `ggaction/animation` | 360,125 bytes | 397,000 bytes |
-| `ggaction/interaction` | 144,184 bytes | 159,000 bytes |
-| `ggaction/live` | 1,023,988 bytes | 1,127,000 bytes |
+| `ggaction/graph` | 78,097 bytes | 88,000 bytes |
+| `ggaction/animation` | 360,125 bytes | 404,000 bytes |
+| `ggaction/interaction` | 144,184 bytes | 162,000 bytes |
+| `ggaction/live` | 1,023,988 bytes | 1,147,000 bytes |
 
 Ceiling은 손으로 쓰지 않는다. 마지막 release가 측정한 크기(`scripts/release-sizes.json`)에
-`scripts/size-ceilings.js`의 margin 10%를 더하고 1,000 bytes 단위로 올린 값이다. Package entry 수와
+`scripts/size-ceilings.js`의 margin 12%를 더하고 1,000 bytes 단위로 올린 값이다. Package entry 수와
 packed/unpacked bytes(`scripts/package-artifact.js`), documentation search index
 (`scripts/generate-doc-search-index.js`)도 같은 규칙을 따른다(entry 수는 10 단위). Gzip 크기는 같은
 minified bytes라도 Node가 포함한 zlib 버전에 따라 달라지므로 release size는 CI matrix(Node 20·22·24)의

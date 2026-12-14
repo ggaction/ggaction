@@ -264,7 +264,7 @@ This release makes a chart editable by appending one call: the call does not dep
 
 - The append-only editing test applies only target-free requests, including `editPlot` (re-measure, turn, series) and `switchMark`, and after each step checks that the earlier program is unchanged in its specs, scales and configs and that marks are drawn inside the Canvas.
 - A generated property test (`test/contracts/append-only-properties.test.js`) appends seeded sequences of common requests to 14 base charts, compares the drawn chart with an independent model, checks replay and save/load, requires typed refusals, and prints shrunk repros. `GGACTION_APPEND_ONLY_SEQUENCES`, `_STEPS` and `_SEED` run more.
-- Bundle, package and search-index ceilings are the last release's measured sizes plus 10% (`scripts/size-ceilings.js`); `scripts/record-release-sizes.js` records new sizes after a release.
+- Bundle, package and search-index ceilings are the last release's measured sizes plus a stated margin, 12% for this release (`scripts/size-ceilings.js`); `scripts/record-release-sizes.js` records new sizes after a release.
 - Consumer fixtures write to the temp directory; output files they had left at the repository root were removed.
 
 - New page: Editing a Chart, with the request-to-call table, target rules and the recovery table. Troubleshooting, Errors and Recovery, Program Inspection and the LLM authoring contract describe the new defaults.

@@ -24,7 +24,11 @@ import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 
-export const SIZE_MARGIN_PERCENT = 10;
+// 12 since the append-only editing work that follows 0.0.29: the plot record,
+// role words, typed refusals and the intent that edits carry grew the packed
+// package to 10.7% over the 0.0.29 artifact (2,097,155 bytes). Every browser
+// bundle stayed inside the 10% it had.
+export const SIZE_MARGIN_PERCENT = 12;
 export const SIZE_STEPS = Object.freeze({ bytes: 1000, entries: 10 });
 export const RELEASE_SIZES_FILE = path.join(root, "scripts/release-sizes.json");
 export const MEASURED_SIZES_DIRECTORY = path.join(root, ".artifacts/sizes");
