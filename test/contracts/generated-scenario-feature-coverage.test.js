@@ -352,9 +352,9 @@ test("derives a bounded public option inventory without runtime prototype paths"
     ...["createLegend", "editLegend", "editLegendBlock", "editLegendSymbols"].map(action => `${action}.clipHeight`),
     ...["createGuides", "editFacetGuides"].map(action => `${action}.legend.clipHeight`),
     ...["createAreaPlot", "createBarPlot", "createBeeswarmPlot", "createDensityPlot", "createDotPlot",
-      "createDumbbellPlot", "createECDFPlot", "createHeatmap", "createHistogram", "createIntervalPlot",
+      "createDumbbellPlot", "createECDFPlot", "editECDFPlot", "createHeatmap", "createHistogram", "createIntervalPlot",
       "createLinePlot", "createLollipopPlot", "createTrailPlot", "editTrailPlot", "createWaterfallPlot", "editWaterfallPlot", "createOHLCPlot", "editOHLCPlot", "createParallelCoordinates", "createPiePlot", "createPolarLinePlot",
-      "createPolarScatterPlot", "createRadarPlot", "createRadialBarPlot", "createRaincloudPlot", "createRegressionPlot",
+      "createPolarScatterPlot", "createRadarPlot", "createRadialBarPlot", "createRaincloudPlot", "editRaincloudPlot", "createRegressionPlot",
       "createRosePlot", "createScatterPlot", "createStripPlot", "createTextPlot", "createViolinPlot",
       "facet", "facetGrid", "repeatCharts"].map(action => `${action}.guides.legend.clipHeight`)
   ].map(path => `option-path:${path}`).sort((a, b) => a.localeCompare(b));
@@ -549,7 +549,7 @@ test("derives a bounded public option inventory without runtime prototype paths"
       ...counts,
       [value.reason]: (counts[value.reason] ?? 0) + 1
     }), {}),
-    { "redacted-array": 12003 }
+    { "redacted-array": 12298 }
   );
   for (const id of ["createCanvas.responsive.minPlotSize.width", "editCanvas.responsive.minPlotSize.height",
     "createXAxisLabels.responsive.maxLines", "editYAxisLabels.responsive.skipStride"]) {
@@ -678,7 +678,7 @@ test("derives a bounded public option inventory without runtime prototype paths"
     "option-path:createDerivedData.transform[].type"), false);
   // The category switch adds one action, 29 paths, 15 path literals and one family literal.
   // A regression grouping's `true` adds five path literals.
-  assert.equal(ledger.requirements.length, 44629);
+  assert.equal(ledger.requirements.length, 45473);
   assert.deepEqual(ledger.requirements.filter(requirement =>
     /^(?:option-path:)(?:createTitle|editTitle)\.subtitleLineHeight$/u.test(requirement.id)
   ).map(requirement => requirement.id).sort(), [

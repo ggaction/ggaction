@@ -41,6 +41,18 @@ Existing Cartesian Scatter/Line/Bar/Histogram/Heatmap/Text, Area/Density/ECDF/Ho
   symbol을 받고, Point/Bar/Rect/Violin의 shorthand는 swatch symbol이다. Box에는 범례를 소유할
   appearance encoding이 없으므로 `guides.legend`는 false만 받는다. Histogram/Violin은 categorical
   범례 옵션을 받는다. 다른 layer의 guide는 해당 lower guide action으로 작성한다.
+- 모든 create facade는 같은 기본값을 쓴다: `guides` 생략과 `{}`는 같은 뜻이며 mark에 applicable한 guide를
+  만들고, `guides: false`만 만들지 않는다. Box도 이 규칙을 따른다(생략 시 두 position이 있으면 axes와 value 방향
+  grid). 예외: Strip/Rug는 grid를 요청할 때만 만든다(아래 각 계약).
+- 범례 applicability는 mark 종류와 관계없이 한 규칙이다: legend recipe가 있는 channel(color, stroke, Point의 shape,
+  Line의 strokeDash, size/opacity/strokeWidth의 sampled recipe)에 field encoding이 있으면 guides가 켜져 있는 한
+  범례를 만든다. Point의 categorical color/shape도 다른 mark와 같이 범례를 가진다. 생성 때 준 field와 나중에
+  덧붙인 encoder(`encodeColor`, `encodeShape` …)는 같은 범례를 만든다: 같은 field의 color+shape는 한 series 범례,
+  다른 field는 따로다. 덧붙인 channel이 이미 보이는 범례에 합쳐질 때 그 범례의 위치·편집은 유지된다. 한 color
+  scale을 공유하는 두 mark는 먼저 그린 mark의 범례를 함께 쓴다(다른 categorical family의 범례를 새로 만들지 않음).
+  Category와 같은 field로 칠한 Violin/Box/Gradient도 범례를 가진다. `guides: { legend: false }`만 범례를 막는다.
+  Evidence: `test/unit/actions/guides/legend-for-every-mark.test.js`,
+  `test/unit/actions/guides/create-guides-restores-missing.test.js`.
 - Compatible 축·격자·범례를 재사용하고 없는 구성요소만 기존 wrapped owner로 만든다. 처음 생성할 때는
   가능한 경우 createGuides를 사용하며, 부분 보완은 실제 필요한 axis/tick/label/title/grid/legend child만 호출한다.
   별도 public ensureGuides나 observer는 없다. Direct createGuides/createAxes/leaf create의 strict 생성 계약은 유지한다.
@@ -56,7 +68,7 @@ Existing Cartesian Scatter/Line/Bar/Histogram/Heatmap/Text, Area/Density/ECDF/Ho
   Gradient density legend도 owner별 density scale ID가 달라 다른 owner/family의 color legend를 덮어쓰지 않는다.
 - Explicit axes direction object에서 생략 방향은 요청하지 않는다. `axes:{x:false}`는 축을 만들지 않고 `axes:{x:false,y:{}}`는 y만 요청한다.
 - `guides:false` 또는 nested branch false는 기존 guide를 삭제하지 않는다. 세 branch 모두 false인 facade는
-  guide action을 실행하지 않는다. Box omission=false와 Box/Gradient의 deferred completion은 유지한다.
+  guide action을 실행하지 않는다. Box/Gradient의 deferred completion은 유지한다.
 - 이 계약은 하위 데이터·grain·scale compatibility를 확장하지 않는다. 예를 들어 grouped Bar의 서로 다른
   중간 layout policy는 별도 position scale이 필요할 수 있다. Derived facade를 연속 작성할 때 source data도 명시한다.
 - 증거: `test/unit/actions/charts/facade-guide-reuse.test.js`, guide owner regressions, 기존 chart primitive/public render.

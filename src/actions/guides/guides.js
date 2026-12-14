@@ -4,9 +4,12 @@ import { action } from "../../core/action.js";
 import { isPlainObject } from "../../core/immutable.js";
 import { validateOptionObject } from "../../core/validation.js";
 import {
+  hasInferableLegend,
   resolveAutomaticGridOptions,
   resolveGuideApplicability
 } from "./applicability.js";
+import { cartesianAxisOwners } from "../../selectors/axes.js";
+import { LEGEND_CHANNELS } from "../../core/vocabulary.js";
 import { findDataset } from "../../selectors/datasets.js";
 import { findUpstreamTransform } from
   "../../materialization/dataProvenance.js";
@@ -104,6 +107,67 @@ function hasStoredGuideCollection(program, collection) {
   ].some(value => value !== undefined && Object.keys(value).length > 0);
 }
 
+function hasStoredGuide(program, collection, key) {
+  return program.semanticSpec.guides?.[collection]?.[key] !== undefined ||
+    program.guideConfigs?.[collection]?.[key] !== undefined;
+}
+
+// What a branch createGuides infers (omitted) asks for is each applicable
+// guide the chart does not show: an axis per channel, a grid per direction, a
+// legend per mark. A guide the chart shows is kept as it is, and one that is
+// not there is drawn, whether it was never made or removed since; a legend
+// removed with `suppress: true` stays removed. Every kind of guide follows
+// the same rule. `undefined` when nothing is missing.
+function missingAxes(program, axes, applicability) {
+  if (axes === undefined || !hasStoredGuideCollection(program, "axis")) return axes;
+  const reduced = { ...axes };
+  let missing = false;
+  const select = (channel, shown) => {
+    if (axes[channel] === false || !applicability.axes.directions[channel]) return;
+    if (shown) reduced[channel] = false;
+    else { reduced[channel] = axes[channel] ?? {}; missing = true; }
+  };
+  if (applicability.axes.cartesian) {
+    const owners = cartesianAxisOwners(program);
+    for (const channel of ["x", "y"]) {
+      select(channel, owners.some(owner => owner.channel === channel &&
+        (owner.semantic !== undefined || owner.config !== undefined)));
+    }
+  } else if (applicability.axes.polar) {
+    for (const channel of ["theta", "radius"]) select(channel, hasStoredGuide(program, "axis", channel));
+  } else if (applicability.axes.parallel && !hasStoredGuide(program, "axis", "parallel")) {
+    missing = true;
+  }
+  return missing ? reduced : undefined;
+}
+
+function missingGrid(program, grid) {
+  if (grid === undefined || !hasStoredGuideCollection(program, "grid")) return grid;
+  const reduced = { ...grid };
+  let missing = false;
+  for (const [direction, option] of Object.entries(grid)) {
+    if (option === undefined || option === false) continue;
+    if (hasStoredGuide(program, "grid", direction)) reduced[direction] = false;
+    else missing = true;
+  }
+  return missing ? reduced : undefined;
+}
+
+// A mark lacks its legend when no legend is drawn for it and one of its
+// legend channels reads a scale no legend shows: two marks coloured by one
+// scale share the legend the first of them drew.
+function missingLegendTargets(program, layers) {
+  const configs = [
+    ...Object.values(program.guideConfigs.legend ?? {}),
+    ...Object.values(program.semanticSpec.guides?.legend ?? {})
+  ].filter(Boolean);
+  const targets = new Set(configs.map(config => config.target).filter(Boolean));
+  const scales = new Set(configs.flatMap(config => config.scales ?? (config.scale === undefined ? [] : [config.scale])));
+  return layers.filter(layer => !targets.has(layer.id) && hasInferableLegend(program, [layer]) &&
+    LEGEND_CHANNELS.some(channel => layer.encoding?.[channel]?.scale !== undefined &&
+      !scales.has(layer.encoding[channel].scale)));
+}
+
 export function resolveGuideOptions(program, args = {}, layers = program.semanticSpec.layers) {
   validateOptions(args);
   const applicability = resolveGuideApplicability(program, layers);
@@ -141,11 +205,12 @@ const createGuides = /* @__PURE__ */ action(
     if (this.compositionSpec?.facet) {
       validateOptions(args);
       if (Object.keys(args).length === 0) {
-        const selected = Object.entries(resolveGuideOptions(this, args))
-          .filter(([, options]) => options !== undefined);
-        if (selected.length > 0 && selected.every(([kind]) =>
-          hasStoredGuideCollection(this, kind === "axes" ? "axis" : kind)
-        )) return this;
+        const { axes, grid, legend } = resolveGuideOptions(this, args);
+        const applicability = resolveGuideApplicability(this, this.semanticSpec.layers);
+        const selected = [axes, grid, legend].some(options => options !== undefined);
+        if (selected && missingAxes(this, axes, applicability) === undefined && missingGrid(this, grid) === undefined &&
+          (legend === undefined || hasStoredGuideCollection(this, "legend") &&
+            missingLegendTargets(this, this.semanticSpec.layers).length === 0)) return this;
       }
       return this.editFacetSource({ action: { method: "createGuides", options: args } });
     }
@@ -157,22 +222,26 @@ const createGuides = /* @__PURE__ */ action(
       throw new Error("createGuides requires at least one selected guide.");
     }
 
-    if (axes !== undefined && !(args.axes === undefined && hasStoredGuideCollection(this, "axis"))) {
-      assertAxisFrame(previewAxesFrame(this, axes));
-    }
+    const applicability = resolveGuideApplicability(this, this.semanticSpec.layers);
+    const axesRequest = args.axes === undefined ? missingAxes(this, axes, applicability) : axes;
+    const gridRequest = args.grid === undefined ? missingGrid(this, grid) : grid;
+    if (axesRequest !== undefined) assertAxisFrame(previewAxesFrame(this, axesRequest));
     let next = this;
-    if (
-      axes !== undefined &&
-      !(args.axes === undefined && hasStoredGuideCollection(this, "axis"))
-    ) next = next.createAxes(axes);
-    if (
-      grid !== undefined &&
-      !(args.grid === undefined && hasStoredGuideCollection(this, "grid"))
-    ) next = next.createGrid(grid);
-    if (
-      legend !== undefined &&
-      !(args.legend === undefined && hasStoredGuideCollection(this, "legend"))
-    ) next = next.createLegend(legend);
+    if (axesRequest !== undefined) next = next.createAxes(axesRequest);
+    if (gridRequest !== undefined) next = next.createGrid(gridRequest);
+    if (legend === undefined) return next;
+    if (args.legend !== undefined || !hasStoredGuideCollection(this, "legend")) return next.createLegend(legend);
+    for (const layer of next.semanticSpec.layers) {
+      if (missingLegendTargets(next, [layer]).length === 0) continue;
+      const options = automaticLegendOptions(next, { target: layer.id }, [layer]);
+      if (options === undefined) continue;
+      try {
+        next = next.createLegend(options);
+      } catch {
+        // No legend of this mark fits beside the ones shown (another mark's
+        // holds its slot): the chart keeps the legends it has.
+      }
+    }
     return next;
   }
 );

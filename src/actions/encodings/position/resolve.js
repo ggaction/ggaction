@@ -394,9 +394,11 @@ export function resolveLayerPositionEncoding(program, channel, args, operation, 
       effectiveArgs[property] = previous[property];
     }
   }
+  // A weight belongs to the sum or the bins it weighs: it stays while they do.
   if (
     !Object.hasOwn(effectiveArgs, "weight") &&
-    effectiveArgs.aggregate === "sum" &&
+    (effectiveArgs.aggregate === "sum" ||
+      (layer.mark.type === "bar" && channel === "x" && effectiveArgs.bin !== undefined && effectiveArgs.bin !== false)) &&
     previous !== undefined &&
     Object.hasOwn(previous, "weight")
   ) {

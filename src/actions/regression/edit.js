@@ -409,8 +409,10 @@ export const editRegression = /* @__PURE__ */ closedAction(
       }
 
       if (changesProvenance || changesPalette) {
-        next = updateRegressionLineSemantics(next, current, { x, y, groupBy, colorScale });
+        // The band reads the new grouping before the line's colour is bound:
+        // binding it draws the chart again (a legend measures its room).
         next = updateRegressionBandSemantics(next, bandId, { x, groupBy });
+        next = updateRegressionLineSemantics(next, current, { x, y, groupBy, colorScale });
       }
       if (hadBand && wantsBand && bandPatch && Object.keys(bandPatch).length) {
         next = next.editRegressionBand({ target: bandId, ...bandPatch });

@@ -1,6 +1,7 @@
 import { assertEquivalentMeaning } from "../../../support/identity-equivalence.js";
 import assert from "node:assert/strict";
 import test from "node:test";
+import { getErrorDetails } from "../../../../src/core/diagnostics.js";
 import { chart } from "../../../../src/index.js";
 
 const values = [
@@ -139,17 +140,19 @@ test("a category named by its field alone is the bar's category on whichever axi
     state(base().encodeY({ field: "category", fieldType: "nominal" }).encodeX({ field: "value" })));
 });
 
-test("grouped bars preserve early width and removing position clears items while retaining width", () => {
+test("grouped bars preserve early width, and a needed position is replaced rather than removed", () => {
   const category = { field: "category", fieldType: "nominal" };
   const expected = base().encodeX(category).encodeY({ field: "value" })
     .encodeColor({ field: "group", layout: "group" }).encodeBarWidth({ pixels: 14 });
   const actual = base().encodeBarWidth({ pixels: 14 }).encodeY({ field: "value" })
     .encodeX(category).encodeColor({ field: "group", layout: "group" });
   assertEquivalentMeaning(state(actual), state(expected));
-  const removed = actual.removeEncoding({ channel: "y" });
-  assert.equal(removed.graphicSpec.objects.bars.items.length, 0);
-  assert.deepEqual(removed.markConfigs.bars.barWidth, { pixels: 14 });
-  assertEquivalentMeaning(state(removed.encodeY({ field: "value" })), state(expected));
+  assert.throws(() => actual.removeEncoding({ channel: "y" }), error =>
+    getErrorDetails(error)?.reason === "position-required" && getErrorDetails(error)?.use === "encodeY");
+  const replaced = actual.encodeY({ field: "other" });
+  assert.ok(replaced.graphicSpec.objects.bars.items.length > 0);
+  assert.deepEqual(replaced.markConfigs.bars.barWidth, { pixels: 14 });
+  assertEquivalentMeaning(state(replaced.encodeY({ field: "value" })), state(expected));
 });
 
 test("a deferred Box keeps its dedicated width owner and completes its range without an aggregate", () => {

@@ -3953,7 +3953,7 @@ type RangePositionEncodingOptions = QuantitativeRangePositionEncodingOptions | {
 };
 
 export type HistogramEncodingOptions = {
-  field: string;
+  field?: string;
   target?: string;
   coordinate?: string;
   stack?: StackMode;

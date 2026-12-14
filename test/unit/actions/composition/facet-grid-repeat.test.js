@@ -164,7 +164,9 @@ test("repeats one Cartesian position with independent or shared domains", () => 
   assert.deepEqual(shared.compositionSpec.facet.repeat, {
     target: "points", channel: "x", fields: ["x", "y", "z"]
   });
-  assert.equal(shared.graphicSpec.objects["metrics-legend"].type, "collection");
+  // The unit's colour legend (a point colour field brings one) is shared once.
+  assert.equal(shared.graphicSpec.objects["metrics-shared-legend"].type, "canvas");
+  assert.equal(shared.graphicSpec.objects["metrics-legend"], undefined);
   const relinked = independent.editFacetScales({ x: "shared" });
   assert.deepEqual(
     Object.values(relinked.children).map(child => child.resolvedScales.x.domain),

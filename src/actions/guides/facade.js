@@ -1,6 +1,7 @@
 import { findCoordinate } from "../../selectors/coordinates.js";
 import { polarGuideNames } from "./polar/resolve.js";
 import { polarGridOperations, validatePolarGridOptions } from "./polar/grids.js";
+import { isPlainObject } from "../../core/immutable.js";
 import { findLayer } from "../../selectors/layers.js";
 import { resolveGuideOptions } from "./guides.js";
 import { resolveGridOptions } from "./grids/grid.js";
@@ -9,6 +10,7 @@ import { scopeFacadeAxes, planFacadeAxes } from "./facadeAxes.js";
 import { assertGuideOptions, guideConflict, resolveStoredGuideCoordinate } from "./reuse.js";
 import { planFacadeLegend } from "./facadeLegend.js";
 import { createLegendFromPlan } from "./legends/categorical/actions.js";
+import { CATEGORICAL_LEGEND_KINDS, legendBlockChannels } from "../../grammar/legendBlocks.js";
 
 function facadeGridNames(direction) {
   return ["theta", "radial"].includes(direction)
@@ -110,4 +112,34 @@ export function fulfillFacadeGuides(program, guides, target, explicitGuides = gu
   for (const step of steps) next = next[step.op](step.args);
   if (legendPlan !== undefined) next = createLegendFromPlan(next, legendPlan, legendPlan.args ?? {});
   return next;
+}
+
+// The legend a field encoding appended to a plot brings is the legend the plot
+// would have been created with. A channel with a legend of its own gets it;
+// a categorical channel added beside the plot's categorical legend is said
+// again together with the channels that legend explains, so one field shown
+// by colour and shape is one legend, and two fields are two, as at creation.
+// A gradient plot's `guides.legend` configures its own density legend, not
+// the legend of a field: a hue appended to it takes the default legend.
+const OWN_LEGEND_ACTIONS = Object.freeze(new Set(["createGradientPlot"]));
+
+export function followEncodingLegend(program, target, channel, legend = {}, creator) {
+  const options = OWN_LEGEND_ACTIONS.has(creator) || !isPlainObject(legend) ? {} : legend;
+  try {
+    return fulfillFacadeGuides(program, { axes: false, grid: false, legend: { ...options, channels: [channel] } }, target);
+  } catch {
+    const layer = findLayer(program, target);
+    const shown = Object.entries(program.guideConfigs.legend ?? {})
+      .filter(([kind, config]) => CATEGORICAL_LEGEND_KINDS.includes(kind) && config?.target === target)
+      .flatMap(([kind, config]) => legendBlockChannels(kind, config));
+    if (shown.length === 0 || shown.includes(channel)) return program;
+    const channels = [...new Set([...shown, channel])].filter(name => layer?.encoding?.[name]?.scale !== undefined);
+    try {
+      return program.createLegend({ target, channels });
+    } catch {
+      // No legend of this mark fits here (another plot's holds the slot): the
+      // encoding stands without one.
+      return program;
+    }
+  }
 }

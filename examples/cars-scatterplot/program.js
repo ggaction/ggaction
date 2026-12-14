@@ -44,7 +44,8 @@ export function createCarsScatterplot(cars) {
         axes: {
           x: { title: { text: "Horsepower" } },
           y: { title: { text: "Miles per Gallon" } }
-        }
+        },
+        legend: false
       }
     });
 }
@@ -80,7 +81,8 @@ export function createMirroredAxesCarsScatterplot(cars) {
           },
           title: { text: "Miles per Gallon", offset: 70 }
         }
-      }
+      },
+      legend: false
     });
 }
 
@@ -171,7 +173,7 @@ export function createEncodingReassignmentCarsScatterplot(cars) {
     .encodeX({ field: "Horsepower" })
     .encodeY({ field: "Miles_per_Gallon" })
     .encodeColor({ field: "Origin" })
-    .createGuides({ axes: { x: {}, y: {} } })
+    .createGuides({ axes: { x: {}, y: {} }, legend: false })
     .encodeX({ field: "Displacement" })
     .encodeY({ field: "Acceleration" })
     .encodeColor({ field: "Cylinders", fieldType: "nominal" })

@@ -11,8 +11,8 @@ const rows = [
   ["South", [9, 10, 11, 12], [1, 2, 3, 4]],
   ["East", [1, 2, 3, 4], [20, 21, 22, 23]]
 ].flatMap(([region, sales, price]) => sales.map((value, index) => ({ region, sales: value, price: price[index] })));
-const box = () => chart().createCanvas().createData({ values: rows })
-  .createBoxPlot({ id: "main", x: { field: "region", fieldType: "nominal" }, y: { field: "sales" } });
+const box = (options = {}) => chart().createCanvas().createData({ values: rows })
+  .createBoxPlot({ id: "main", x: { field: "region", fieldType: "nominal" }, y: { field: "sales" }, ...options });
 const layer = program => program.semanticSpec.layers.find(candidate => candidate.id === "main");
 const domain = program => [...program.resolvedScales[layer(program).encoding.x.scale].domain];
 const remeasure = program => program.editBoxPlot({ target: "main", y: { field: "price" } });
@@ -42,7 +42,8 @@ test("paint given through a mark or encoding action survives a plot edit", () =>
 });
 
 test("an axis that shows labels without ticks follows the new measure", () => {
-  const labeled = box().editYAxisLabels({ fontSize: 13 }).editXAxisLabels({ color: "#b91c1c" });
+  // Made without guides, so the label edits draw axes that have labels only.
+  const labeled = box({ guides: false }).editYAxisLabels({ fontSize: 13 }).editXAxisLabels({ color: "#b91c1c" });
   assert.equal(labeled.guideConfigs.axis.y?.ticks, undefined);
   const revised = remeasure(labeled);
   assert.equal(revised.guideConfigs.axis.y.labels.fontSize, 13);

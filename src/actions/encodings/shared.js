@@ -318,3 +318,41 @@ export function inferSeriesGroup(program, layer, field, origin) {
   }
   return setEncodingProperties(program, layer.id, "group", { field, fieldType: "nominal", inferredFrom: origin });
 }
+
+// An encoder said again without a field (or a constant) keeps the field its
+// channel already encodes, with that field's type, as the position encoders
+// do: only what the request says changes, so `encodeColor({ palette })`
+// recolours the same field and `encodeGroup()` restates the same series.
+// Where the mark encodes no field there is nothing to keep, and the encoder
+// asks for one as before; so does a call that states nothing but its target.
+const KEPT_FIELD_PROPERTIES = Object.freeze(["fieldType", "temporalUnit", "aggregate"]);
+
+export function restateEncodedField(program, args, channel, { types, options, alternatives = ["value"], fields = ["field"] } = {}) {
+  if ([...fields, ...alternatives].some(key => Object.hasOwn(args, key)) ||
+    Object.keys(args).every(key => key === "target")) return args;
+  let layer;
+  try {
+    layer = resolveEligibleLayer(program, {
+      target: args.target === undefined ? undefined : validateUserId(args.target, "Mark id"),
+      predicate: candidate => types === undefined || types.includes(candidate.mark?.type),
+      label: `${channel} mark`
+    });
+  } catch {
+    return args;
+  }
+  const previous = layer.encoding?.[channel];
+  const field = fields.find(key => previous?.[key] !== undefined);
+  if (field === undefined) return args;
+  return {
+    ...args,
+    [field]: previous[field],
+    ...Object.fromEntries(KEPT_FIELD_PROPERTIES
+      .filter(key => !Object.hasOwn(args, key) && previous[key] !== undefined && (options === undefined || options.includes(key)))
+      .map(key => [key, previous[key]]))
+  };
+}
+
+/** The refusal of an encoder told neither a field nor a constant, typed. */
+export function encoderSourceError(message, candidates) {
+  return annotateError(new Error(message), { code: "invalid-option", optionPath: "field", ...(candidates ? { candidates } : {}) });
+}

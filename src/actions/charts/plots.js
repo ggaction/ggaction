@@ -32,7 +32,7 @@ import {
 import { SCALAR_AGGREGATE_OPERATIONS, validateAggregate } from "../../grammar/aggregate.js";
 import { CHANNEL_METHODS } from "../encodings/channels.js";
 import { hasInferableLegend } from "../guides/applicability.js";
-import { fulfillFacadeGuides } from "../guides/facade.js";
+import { followEncodingLegend } from "../guides/facade.js";
 
 // editPlot and switchMark are one mechanism: a plot is the request that made
 // it. Revising the plot changes that request; switching its kind writes the
@@ -492,7 +492,8 @@ function rebuild(program, ...request) {
   return withCarriedGuideSamples(program, carried => rebuildPlot(carried, ...request));
 }
 
-function rebuildPlot(program, owner, current, operation, { action: method, options, kind, roles, made = current.options }) {
+function rebuildPlot(program, owner, current, operation,
+  { action: method, options, kind, roles, made = current.options, authored = program }) {
   const fromChannels = current.kind === undefined ? {} : roleChannels(current.kind, current.roles);
   const toChannels = kind === undefined ? {} : roleChannels(kind, roles);
   const followed = retainOverlays(program, ownedClosure(program, owner.id));
@@ -599,7 +600,9 @@ function rebuildPlot(program, owner, current, operation, { action: method, optio
     fromAxis: fromChannels.value ?? "y", toAxis: toChannels.value ?? fromChannels.value ?? "y", fallbackSource: ownerId,
     scales: scaleMap, operation
   });
-  next = removeRevivedGuides(next, program, baseline, ownedClosure(program, owner.id), scaleMap);
+  // A legend whose series was put down with the request (`color: false`) was
+  // not taken away by the author: the chart as shown says what was removed.
+  next = removeRevivedGuides(next, authored, baseline, ownedClosure(program, owner.id), scaleMap);
   next = carryOwnTransforms(next, transforms, ownerId, baseline, operation);
   next = restoreOverlays(next, followed.overlays, { owner: ownerId, operation });
   const record = plotRecord(next, ownerId);
@@ -811,7 +814,8 @@ export function revisePlot(program, owner, changes, operation, { whole = false }
   const plain = putsSeriesDown(changes);
   if (plain && roles !== undefined && PLOT_KINDS[kind].read(options, current.context)?.series === undefined) delete roles.series;
   const from = plain ? withoutLiveSeries(program, owner.id, current.roles?.along) : program;
-  return rebuild(from, findLayer(from, owner.id), current, operation, { action: current.action, options, kind, roles });
+  return rebuild(from, findLayer(from, owner.id), current, operation,
+    { action: current.action, options, kind, roles, authored: program });
 }
 
 /**
@@ -912,7 +916,7 @@ export const switchMark = /* @__PURE__ */ action(
       ...(current.options.guides === undefined ? {} : { guides: current.options.guides }) };
     // A series bound after the plot was made is put down with the request.
     const from = plain ? withoutLiveSeries(this, owner.id, roles.along) : this;
-    return rebuild(from, findLayer(from, owner.id), current, operation, { action: definition.action, options, kind,
+    return rebuild(from, findLayer(from, owner.id), current, operation, { action: definition.action, options, kind, authored: this,
       // The series is the one the plot was handed over with: a category that
       // separates the marks of a plot without a category axis is still its category.
       roles: { ...mergeRoles(roles, { ...definition.read(options, current.context), series: undefined }),
@@ -1032,22 +1036,13 @@ function legendFollows(channel) {
     if (record === undefined || guides === false || guides?.legend === false) return result;
     const asked = guides?.legend?.channels;
     if (Array.isArray(asked) && !asked.includes(channel)) return result;
-    // A kind without a series (a gradient) is created without a legend
-    // whatever colours it: its marks are named by the axis they stand on.
-    if (kind !== undefined && splitOptions(kind, args.field) === undefined) return result;
     const before = findLayer(source, id);
     const after = findLayer(result, id);
     if (after === undefined || !hasInferableLegend(result, [after])) return result;
     const shown = Object.values(source.guideConfigs.legend ?? {}).some(config => config.target === id);
     const first = before === undefined || LEGEND_ENCODINGS.every(name => before.encoding?.[name]?.scale === undefined);
     if (!first && !shown) return result;
-    try {
-      return fulfillFacadeGuides(result, { axes: false, grid: false, legend: { ...guides?.legend, channels: [channel] } }, id);
-    } catch {
-      // No legend of its own fits here (another plot's holds the slot, or this
-      // channel is explained by a legend already shown): the encoding stands.
-      return result;
-    }
+    return followEncodingLegend(result, id, channel, guides?.legend, record.action);
   };
 }
 

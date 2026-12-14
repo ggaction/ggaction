@@ -35,6 +35,10 @@ This release makes a chart editable by appending one call: the call does not dep
 
 ### Changed behavior
 
+- **One legend rule for every mark**: a field on a colour, stroke, shape or size channel gets a legend whenever guides are on, point colour, stroke and shape included; an appended encoding brings the legend the plot would have been created with, and marks on one scale share it. `createBoxPlot` draws axes, grid and legend by default like the other create facades; violin and gradient hues keep their colour legend.
+- A bare `createGuides()` brings back any missing axis, grid or legend; a suppressed legend stays removed. Restating `encodeHistogram`, `encodeDensity`, `encodeHorizon` or a field encoder keeps the options it already had, and an appended categorical colour on an area splits it into series as at creation.
+- `editLegend` on a mark with several categorical legends moves every block for layout-only options; any other change names the block (`ambiguous-legend-block`, `use: "editLegendBlock"`).
+
 - **Removals without `target` are never decided by the mark made last**: with several candidates they refuse with `ambiguous-resource` and `candidates`. A targetless request the current mark cannot take is refused, with the marks that take it in `candidates`.
 - A plot appended without `data` reads the author's data, never a plot's own summary or fit table. `ggaction/basic` gains `editCanvas`, and its types declare the editors its runtime has.
 
@@ -192,6 +196,8 @@ This release makes a chart editable by appending one call: the call does not dep
 - An overlay through points no longer needs `orderBy`: it runs along the axis that names the points (x through a scatter), and an order that was not stated follows the plot when it is turned.
 
 ### Errors and inspection
+
+- `removeEncoding` refuses to remove a position a drawn mark needs (`position-required`) and names a call that draws it again; an encoder call with no field, value or source is a typed `invalid-option`.
 
 - **Every refusal from validating a request carries a specific `code`**, and `use` always names an action the program has (the Basic entry drops a `use` it lacks and says the full entry has it); `target` is what that call addresses.
 - A table or part a plot made for its own marks is changed through the plot: `chart-owned` and `owned-mark` refusals name the plot and its editor.

@@ -50,8 +50,15 @@ function mergeOption(previous, next) {
   return next;
 }
 
+// Options that say one thing in different words: stating one withdraws the
+// others (a histogram's bins are a count, a step, or boundaries).
+const EXCLUSIVE_OPTIONS = Object.freeze([Object.freeze(["maxBins", "binStep", "binBoundaries"])]);
+
 export function mergeOptions(options, changes) {
   const merged = { ...options };
+  for (const group of EXCLUSIVE_OPTIONS) {
+    if (group.some(key => Object.hasOwn(changes, key))) for (const key of group) delete merged[key];
+  }
   for (const [key, value] of Object.entries(changes)) {
     if (value === undefined) delete merged[key];
     else merged[key] = mergeOption(options[key], value);
@@ -169,22 +176,31 @@ function recordReencoding(result, { source, operation, args }) {
 // editor revises its three kinds.
 // Their options are options of that create action, so the request they make
 // is merged into the record and a later rebuild starts from it.
+// An encoder that takes a create action's own options revises that request
+// too, so the record and the marks say the same (encodeHistogram restates a
+// histogram's field, bins, weight and stack; encodeDensity and encodeHorizon
+// the transform they draw).
 const FAMILY_EDITORS = Object.freeze({
-  editEndpointPlot: ["createDotPlot", "createLollipopPlot", "createDumbbellPlot"]
+  editEndpointPlot: ["createDotPlot", "createLollipopPlot", "createDumbbellPlot"],
+  encodeHistogram: ["createHistogram"],
+  encodeDensity: ["createDensityPlot"],
+  encodeHorizon: ["createHorizonPlot"]
 });
 
-function recordRevision(creators) {
+function recordRevision(creators, { encoder = false } = {}) {
   return (result, { source, args }) => {
     if (source.actionStack.length !== 0) return result;
     const records = Object.entries(result.materializationConfigs.plots ?? {})
       .filter(([, record]) => creators.includes(record.action));
     if (records.length === 0) return result;
     const owners = ownership(result);
+    // An encoder revises the plot of the mark it encoded, which it left current.
     const entry = typeof args.target === "string"
       ? records.filter(([id, record]) => id === args.target || record.options.id === args.target ||
         id === rootOf(owners, args.target))[0]
-      : records.length === 1 ? records[0]
-        : records.filter(([id]) => id === rootOf(owners, source.context.currentMark))[0];
+      : encoder ? records.filter(([id]) => id === rootOf(owners, result.context.currentMark))[0]
+        : records.length === 1 ? records[0]
+          : records.filter(([id]) => id === rootOf(owners, source.context.currentMark))[0];
     if (entry === undefined) return result;
     // The dataset a plot draws from is read from its marks, not from the record.
     const { target: _target, source: _source, ...changes } = args;
@@ -229,7 +245,9 @@ export function registerPlotRecords(ProgramClass) {
     if (names.includes(operation)) registerActionResultPolicy(operation, policy);
   }
   for (const [editor, creators] of Object.entries(FAMILY_EDITORS)) {
-    if (names.includes(editor)) registerActionResultPolicy(editor, recordRevision(creators));
+    if (names.includes(editor)) {
+      registerActionResultPolicy(editor, recordRevision(creators, { encoder: editor.startsWith("encode") }));
+    }
   }
   for (const name of POSITION_ENCODERS) registerActionResultPolicy(name, recordReencoding);
 }

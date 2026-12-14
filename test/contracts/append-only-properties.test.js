@@ -48,11 +48,6 @@ const REPLAY_EVERY = 3;
 // when a repro passes, so an entry is removed together with its fix.
 const KNOWN_FAILURES = Object.freeze([
   {
-    finding: "FLOW-14", description: "a field colour or shape on a scatter, strip, dot or lollipop plot draws no legend",
-    match: { property: "legend-missing", kind: ["scatter", "strip", "dot", "lollipop"] },
-    repro: { base: "cars-dot", steps: [["encodeColor.field", { field: "cylinders" }]] }
-  },
-  {
     finding: "FLOW-14", description: "a legend is not drawn for editPlot({ color }) after the colour was removed",
     match: { property: "legend-missing", key: "editPlot.color" },
     repro: { base: "sales-grouped-bar", steps: [["removeEncoding.color", { channel: "color" }], ["editPlot.color", { color: "year" }]] }
@@ -103,11 +98,6 @@ const KNOWN_FAILURES = Object.freeze([
     repro: { base: "sales-line", steps: [["encodeColor.value", { value: "#be123c" }], ["removeEncoding.color", { channel: "color" }]] }
   },
   {
-    finding: "FAIL-17", description: "a pie coloured by another field throws untyped",
-    match: { invariant: "untyped-error", key: "encodeColor.field", kind: "pie" },
-    repro: { base: "gapminder-pie", steps: [["encodeColor.field", { field: "year" }]] }
-  },
-  {
     finding: "FAIL-17", description: "a filtered histogram throws untyped when its data grows",
     match: { invariant: "untyped-error", key: "reviseData", kind: "histogram" },
     repro: {
@@ -152,14 +142,6 @@ const KNOWN_FAILURES = Object.freeze([
       base: "cars-hbar",
       steps: [["editPlot.orientation", { orientation: "vertical" }], ["switchMark", { to: "violin" }],
         ["removeXAxis", {}], ["editPlot.orientation", { orientation: "horizontal" }]]
-    }
-  },
-  {
-    finding: "API-25", description: "a removed grid comes back after switchMark",
-    match: { property: "grid-removed", key: "switchMark" },
-    repro: {
-      base: "gapminder-lollipop",
-      steps: [["switchMark", { to: "box" }], ["removeGrid", {}], ["switchMark", { to: "lollipop", aggregate: "median" }]]
     }
   },
   {

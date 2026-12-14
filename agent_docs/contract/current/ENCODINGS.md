@@ -214,6 +214,18 @@ Evidence: `test/unit/actions/encodings/basic-scale-reassignment.test.js`, `test/
   `Remove active series layout before removing its group. Mark "<id>" lays its series out as "<mode>": call
   layoutSeries({ target: "<id>", mode: "overlay" }) first, then repeat this call.` with `reason: "series-layout"`,
   `use: "layoutSeries"`, `resourceId: "<id>"`.
+- 그려지는 mark가 그려지기 위해 필요한 position(`x`, `y`, `x2`, `y2`, `theta`, `radius`, `xOffset`, `yOffset`)은
+  좌표계와 mark 종류에 관계없이 제거하지 않는다. 제거하면 mark가 아무것도 그리지 않게 되는 경우(mark의
+  materialization policy가 지금은 그릴 수 있고 제거 후에는 그릴 수 없는 경우) 상태 변경 전에 거부한다:
+  `removeEncoding cannot remove the <channel> position of mark "<id>": the mark needs it to be drawn. Replace it with
+  <call>, or remove the mark with removeMark({ target: "<owner>" }).` Details는 `code: "incompatible-resource"`,
+  `reason: "position-required"`, `resourceId: "<id>"`, `optionPath: "channel"`, `use`다. `use`는 position을 바꾸는
+  호출이다: plot이 소유한 primary position은 `editPlot({ target, <x|y|theta|radius|value|category>: field })`, mark의
+  position은 그 channel의 encoder(`encodeX`, `encodeY2`, `encodeTheta`, `encodeR` …), transform이 만든 position은
+  `encodeHistogram`, `editDensity`, `editHorizon`, series offset은 `layoutSeries({ target, mode: "stack" })`
+  ("Lay its series out without offsets with …")다. 자기 상수 radius를 가진 point에서 `radius`는 그 radius를
+  뜻한다(위 항목). 아직 그려지지 않는 incomplete mark와 position 없이도 그려지는 mark(예: `x`만 남는 rule)는
+  그대로 제거한다. Evidence: `test/unit/actions/encodings/required-positions.test.js`.
 - The action removes the semantic assignment and starts rematerialization from an empty concrete mark baseline.
   Complete marks are rebuilt; incomplete marks remain as empty collections until a later encoding completes them.
   Canvas, surviving-scale and appearance edits preserve that empty state; they cannot recreate partial row graphics.
@@ -251,6 +263,9 @@ Evidence: `test/unit/actions/encodings/basic-scale-reassignment.test.js`, `test/
   `test/unit/actions/charts/unchanged-requests.test.js`.
 - ✅ Covered: range endpoint and grouped-bar cascades, guide/legend cleanup, scale preservation, incomplete recovery,
   clean highlight replay and later Canvas/scale/data rematerialization.
+- ✅ Covered: the `position-required` refusal for Cartesian, Polar, ranged, offset, histogram, density and plain
+  marks, each `use` call verified to draw the mark again. Evidence:
+  `test/unit/actions/encodings/required-positions.test.js`.
 - ✅ Covered: series removal from a split box/violin plot equals a fresh unsplit plot. Evidence:
   `test/unit/actions/statistics/grouped-distributions.test.js`.
 - ✅ Covered: caller option and earlier-program immutability plus unsupported `pathOrder` rejection.
@@ -1156,11 +1171,19 @@ encodeX2(options: RulePositionAssignment | AreaSecondaryXAssignment): ChartProgr
 
 ## `encodeHistogram`
 
-- Signature: `encodeHistogram({ field, target?, coordinate?, orientation?, maxBins?, binStep?, binBoundaries?, stack?, xScale?, yScale?, weight? })`
-- `field`, `target`, `coordinate`: binned position에 전달되는 field와 optional target/coordinate다.
+- Signature: `encodeHistogram({ field?, target?, coordinate?, orientation?, maxBins?, binStep?, binBoundaries?, stack?, xScale?, yScale?, weight? })`
+- `field`, `target`, `coordinate`: binned position에 전달되는 field와 optional target/coordinate다. 이미 histogram을
+  그리는 target에서는 `field`를 생략할 수 있고 그 histogram의 field를 유지한다. 처음 그리는 target에서 생략하면
+  `encodeHistogram requires field …` (`code: "invalid-option"`, `optionPath: "field"`)로 거부한다.
 - `orientation`: `"vertical" | "horizontal"`, 기본값 `"vertical"`. Vertical은 x를 bin하고 y로 count하며,
   horizontal은 y를 bin하고 x로 count한다. 다른 값은 `invalid-option`(`optionPath: "orientation"`,
-  `candidates`)으로 거부한다.
+  `candidates`)으로 거부한다. 이미 histogram을 그리는 target에서 생략하면 그 방향을 유지한다.
+- 다시 말한 histogram은 요청이 말한 것만 바꾼다: 생략한 방향, bin mode(`maxBins`/`binStep`/`binBoundaries`),
+  `weight`, `stack`은 그대로 유지한다. 한 bin option을 말하면 다른 두 bin option은 사라진다. 두 개 이상을 함께
+  말하면 `encodeHistogram accepts only one of maxBins, binStep, or binBoundaries.`
+  (`code: "invalid-option"`, `optionPath`, `candidates`)다. Histogram plot이 소유한 mark이면 plot record도 같은
+  revision을 기록해 이후 `editPlot`이 encoding과 같은 histogram을 다시 그린다(`editPlot({ maxBins })`도 같은
+  bin-mode 교체 규칙을 따른다). Evidence: `test/unit/actions/encodings/restated-encoders.test.js`.
 - `maxBins`: positive integer, 기본값 `10`; binned position의 `bin.maxBins`로 전달된다.
 - `binStep`, `binBoundaries`: exact-width/explicit-boundary modes이며 maxBins와 mutually exclusive다.
 - `stack`: `"zero" | "normalize" | null`, 기본값 `"zero"`; count position action으로 전달된다.
@@ -1168,7 +1191,8 @@ encodeX2(options: RulePositionAssignment | AreaSecondaryXAssignment): ChartProgr
   Binned position scale은 non-point quantitative, count scale은 zero-supporting type이어야 한다.
 - `weight`: optional `StatisticalWeight`이며 binned position provenance에 저장된다. Bin extent, every rendered
   segment mass, stack/group layout, count-scale domain, positive-row selection membership와 semantic value/share
-  labels가 같은 weighted count를 사용한다. 새 encode 호출에서 생략하면 unweighted로 교체된다.
+  labels가 같은 weighted count를 사용한다. 다시 말한 호출에서 생략하면 유지되고, `weight: undefined`로
+  명시하면 제거된다.
 - Effect: binned position action(vertical `encodeX`, horizontal `encodeY`)과 count position action을 원자적으로
   결합해 bin/count semantics와 concrete rects를 만든다. Horizontal 결과는 vertical 결과를 x↔y, width↔height로
   바꾼 것과 같다.
@@ -1206,7 +1230,10 @@ encodeX2(options: RulePositionAssignment | AreaSecondaryXAssignment): ChartProgr
     inferred guide refresh, explicit guide-value preservation, atomic failure와 primitive/public parity.
 - `weight`
   - ✅ Covered: frequency mass, zero-weight extent/membership, scale and rectangle geometry, facade forwarding,
-    omission removal, invalid fractional/all-zero input and immutable failure.
+    omission keeps the weight, `weight: undefined` removes it, invalid fractional/all-zero input and immutable failure.
+- Restatement
+  - ✅ Covered: omitted field/bins/weight/stack kept, exclusive bin modes, plot record agreement through a later
+    `editPlot`. Evidence: `test/unit/actions/encodings/restated-encoders.test.js`.
 - Evidence: `test/unit/actions/encodings/encode-histogram.test.js`와 histogram chart tests.
 
 ## `encodeDensity`
@@ -1237,6 +1264,11 @@ encodeX2(options: RulePositionAssignment | AreaSecondaryXAssignment): ChartProgr
   category scale과 의미가 겹치므로 거부한다.
 - Effect: density data 생성, layer data rebinding, x/y encoding, optional group encoding, baseline-closed 또는
   category-centered full/half closed area path materialization을 하나의 hierarchy로 수행한다.
+- 이미 density를 그리는 area에 다시 말하면 wrapped `editDensity`로 그 density를 revise한다: 요청이 말한 option만
+  바뀌고 나머지는 유지되며, density plot의 record도 같이 갱신된다. `editDensity`가 받지 않는 생성 전용 option
+  (`as`, `coordinate`, `densityScale`)은 `Density area target "<id>" already draws a density; <options> can only be
+  set when it is created. …` (`code: "invalid-option"`, `optionPath`, `candidates`: 다시 말할 수 있는 option)로
+  거부한다.
 - Limits: `steps <= 10,000`, 전체 non-empty profile output `<= 10,000` rows,
   `validRows * steps <= 10,000,000` work units다.
 - Coverage: density data/mark/chart/guide tests가 두 orientation, grouped/ungrouped, explicit/auto
@@ -1343,6 +1375,8 @@ encodeX2(options: RulePositionAssignment | AreaSecondaryXAssignment): ChartProgr
 - Effect: namespaced immutable derived dataset을 만들고 area layer를 rebind한 뒤 x, folded `[0, 1]` y/y2,
   group과 sign/band color encoding을 명시적으로 작성한다. Concrete result는 ordinary closed path collection이며
   renderer는 Horizon 의미를 알지 않는다. y axis와 legend는 만들지 않고 x axis/grid만 guide-compatible하다.
+- 이미 Horizon을 접는 area에 다시 말하면 wrapped `editHorizon`으로 그 transform을 revise한다: 요청이 말한
+  option만 바뀌고 나머지(bands, palette …)는 유지되며 Horizon plot의 record도 같이 갱신된다.
   전체 run-by-band generated row 수는 최대 `10,000`이며 signed deviation/fold extent가 finite로
   표현되지 않으면 materialization 전에 `RangeError`다.
 - Facet replay: shared y scale이면 parent auto extent를 모든 cell에 고정하고, independent y scale이면 cell마다
@@ -1398,6 +1432,18 @@ encodeX2(options: RulePositionAssignment | AreaSecondaryXAssignment): ChartProgr
 - ✅ Covered: orphan cleanup, shared prior dataset retention, prior-program immutability, empty output cleanup, selection/highlight
   persistence and shared-scale consumer rematerialization.
 - Evidence: `test/unit/actions/encodings/edit-horizon.test.js`, facet replay tests and stable Horizon chart tests.
+
+## Restated field encoders
+
+`encodeColor`, `encodeStroke`, `encodeSize`, `encodeShape`, `encodeOpacity`, `encodeStrokeWidth`, `encodeStrokeDash`,
+`encodeAngle`, `encodeText`, `encodeGroup`을 `field`(group은 `field`/`fields`)도 상수(`value`, text는 `content`)도 없이
+다시 말하면, 대상 mark가 그 channel에 이미 encode한 field와 그 `fieldType`/`temporalUnit`/`aggregate`를 유지한 채
+요청이 말한 option(palette, scale, format …)만 바꾼다. 예: `encodeColor({ palette: "set2" })`는 같은 field를 다시
+칠한다. 그 channel에 field가 없거나 요청이 target 외에 아무것도 말하지 않으면 기존 문장
+`<encoder> requires exactly one of …`로 거부하며, 이제 `code: "invalid-option"`, `optionPath: "field"`가 붙는다.
+Area plot에 categorical color field를 덧붙이면(`encodeColor`) area가 자기 group이 없을 때 그 color로 series를
+나누어(`group.inferredFrom: "color"`), 같은 color로 만든 area plot과 같은 path를 그린다.
+Evidence: `test/unit/actions/encodings/restated-encoders.test.js`, `test/unit/actions/guides/legend-for-every-mark.test.js`.
 
 ## `encodeColor`
 

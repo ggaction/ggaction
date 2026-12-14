@@ -234,6 +234,9 @@ Owner를 지우고 수정된 옵션으로 다시 만드는 편집기(`editPlot`,
   series를 그릴 수 없는 종류(gradient, raincloud, pie, rose, radialBar)는
   `reason: "series-not-kept"`, `use: "switchMark"`, `field`로 거부하고 `switchMark({ to, color: false })`를 안내한다.
   `color: false`(`groupBy: false`, `split: false` 동일)는 series 없이 넘기며 생성 뒤에 묶은 color/group field도 내려놓는다.
+  이렇게 내려놓은 series의 legend는 author가 지운 legend가 아니므로, 새 종류가 자기 role로 그리는 legend(pie의
+  category legend 등)는 남는다. Author가 지운 legend는 계속 지워진 채다
+  (`test/unit/actions/guides/legend-for-every-mark.test.js`).
   `editPlot({ color: false })`는 그 종류의 series option을 모두 지운다.
 - Plot의 scale에 상수로 그린 독립 layer(literal reference line/band)와 통계 reference는 그 scale의 후속 scale을
   따라간다: 방향이 바뀌면 channel이 바뀌고(`y: 100` → `x: 100`), 종류가 scale id를 다르게 붙이면 같은 role의 새
@@ -424,9 +427,8 @@ option을 준 것과 같은 요청이다. 규칙은 채널과 종류에 공통�
 - **Legend가 따라온다.** Field encoding 뒤에 그 layer의 legend가 추론 가능해졌고, (a) 이전에 legend로 설명할 appearance
   encoding이 하나도 없었거나 (b) 그 mark의 legend가 지금 화면에 있으면, plot record의 guide option으로 그 채널의 legend를
   만든다(`fulfillFacadeGuides`). `guides: false`나 `legend: false`로 만든 plot, `legend.channels`가 그 채널을 빼는 plot,
-  author가 legend를 지운 plot에는 만들지 않는다. Guide를 요청할 때만 그리는 종류(`PLOT_KINDS[kind].guidesWhenAsked`,
-  현재 box)는 `guides`를 생략하고 만든 plot을 `guides: false`처럼 다루며 rebuild도 axis 부재를 guide 요청으로 바꾸지
-  않는다. Suppressed channel은 기존 자동 추론 규칙대로 제외된다. 다른 plot의
+  author가 legend를 지운 plot에는 만들지 않는다. 모든 create facade는 `guides`를 생략하면 기본 guide를 그리므로
+  (box, violin 포함) 이 규칙은 mark 종류와 무관하다. Suppressed channel은 기존 자동 추론 규칙대로 제외된다. 다른 plot의
   legend가 자리를 차지해 만들 수 없으면 encoding만 남긴다.
 - 결과: `createBarPlot(...).encodeColor({ field })`는 `createBarPlot({ ..., color })`와 같은 그림이다(bar, line,
   histogram, dot, lollipop에서 SVG 동일성 검증).

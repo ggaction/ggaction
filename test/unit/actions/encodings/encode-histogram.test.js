@@ -313,9 +313,16 @@ test("encodes weighted histogram mass and excludes zero-weight extent", () => {
       weighted.graphicSpec.objects.bars.items[0].properties.height
   );
 
-  const unweighted = weighted.encodeHistogram({
+  // A restated histogram keeps its weight until the request withdraws it.
+  const rebinned = weighted.encodeHistogram({
     field: "value",
     binBoundaries: [1, 500, 1000]
+  });
+  assert.deepEqual(rebinned.semanticSpec.layers[0].encoding.x.weight, { field: "w", kind: "frequency" });
+  const unweighted = weighted.encodeHistogram({
+    field: "value",
+    binBoundaries: [1, 500, 1000],
+    weight: undefined
   });
   assert.equal(unweighted.semanticSpec.layers[0].encoding.x.weight, undefined);
   assert.deepEqual(unweighted.resolvedScales.x.domain, [1, 1000]);

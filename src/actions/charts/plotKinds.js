@@ -224,10 +224,10 @@ export const PLOT_KINDS = Object.freeze({
   ecdf: { action: "createECDFPlot", spelling: "field", needs: FIELD, axes: "field", read: readField,
     write: roles => ({ field: roles.value.field, ...grouped(roles) }), split: BY_GROUP_AND_COLOR },
   // A box or violin plot coloured by a second field stands one distribution
-  // per category and series side by side in the band (grouped boxes); its
-  // create action draws guides only when asked for them (box).
+  // per category and series side by side in the band (grouped boxes). Like
+  // every create facade, it draws the default guides unless told not to.
   box: { action: "createBoxPlot", spelling: "positions", needs: CATEGORY, aggregates: "ignored", read: readPositions,
-    write: writeTypedPositions, split: BY_COLOR, guidesWhenAsked: true },
+    write: writeTypedPositions, split: BY_COLOR },
   violin: { action: "createViolinPlot", spelling: "positions", needs: CATEGORY, aggregates: "ignored", read: readPositions,
     write: writeTypedPositions, split: BY_COLOR },
   gradient: { action: "createGradientPlot", spelling: "positions", needs: CATEGORY, aggregates: "ignored", read: readPositions,

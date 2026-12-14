@@ -47,7 +47,7 @@ test('gradient, opacity, and fused blocks record actual removed ownership',()=>{
     .createLegend({channels:['color','opacity']});
   const q=p.removeLegend({channels:['color'],suppress:true});
   assert.deepEqual(channels(auto(q)),['opacity']);
-  const combined=base().encodeShape({target:'plot',field:'g'}).encodeSize({target:'plot',field:'g',fieldType:'nominal'})
+  const combined=base().removeLegend().encodeShape({target:'plot',field:'g'}).encodeSize({target:'plot',field:'g',fieldType:'nominal'})
     .createLegend({channels:['size','shape'],combine:'size-shape'});
   const removed=combined.removeLegend({channels:['shape'],suppress:true});
   assert.deepEqual([...removed.guideConfigs.suppressedLegends.plot.channels].sort(),['shape','size']);

@@ -60,6 +60,13 @@ This changes only the selected block. It preserves sibling typography and sample
 when more than one mark owns legends. Singular `channel` cannot accompany plural `channels`, which replaces
 whole-target content, or whole-group `blockLayout`/`at` controls.
 
+A layout request without `channel` or `channels` (`position`, `layout`, `align`, `direction`, `columns`,
+`offset`, `titlePosition`, `itemGap`, `rowPadding`, `titlePadding`) lays out every block of the target, so
+`editLegend({ position: "top" })` moves a colour legend and a separate shape legend together. Any other
+change on a target with several categorical blocks names its block: it is refused with
+`code: "invalid-option"`, `optionPath: "channels"`, the block channels as `candidates` and
+`use: "editLegendBlock"`.
+
 ## Fine positioning
 
 Keep an edge anchor while adjusting its position with `editLegend` or `editLegendLayout`. `offset` sets the perpendicular gap from the plot; `alongOffset` is a signed pixel shift along that edge. Positive values move right on top/bottom and in-plot corners, and down on left/right. Omission preserves the value; `0` resets the shift.
