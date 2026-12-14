@@ -1,4 +1,4 @@
-import { editComposedCanvas } from "../composition/canvas.js";
+import { composedSizeShare, editComposedCanvas } from "../composition/canvas.js";
 import { assertProgramSingleY } from "../../materialization/frameState.js";
 import { action } from "../../core/action.js";
 import { hasPlotUnderlays } from "../../materialization/plotDrawOrder.js";
@@ -16,8 +16,8 @@ import {
 } from "../../layout/canvas.js";
 import { cloneAndFreeze } from "../../core/immutable.js";
 import { validateOptionObject, validatePositiveFinite } from "../../core/validation.js";
-import { normalizeResponsiveCanvas } from "../../grammar/responsiveCanvas.js";
-import { adoptedResponsivePolicy } from "../../materialization/guides/adoptedLayout.js";
+import { LEAST_SHARED_PLOT, normalizeResponsiveCanvas } from "../../grammar/responsiveCanvas.js";
+import { adoptedResponsivePolicy, leastSharedPolicy, onShareSteps, shareSteps } from "../../materialization/guides/adoptedLayout.js";
 import { withGuideLayoutTransaction, withGuideLayoutTransactionStages } from "../../materialization/guides/layout.js";
 import {
   applyMaterializationPlan,
@@ -81,6 +81,12 @@ function resolveCanvasState(properties, args, config = {}) {
   delete state.plot;
   delete state.responsive;
   delete state.layout;
+  // A size a composition asks of a view is the view's share of the figure; a
+  // size its author states is its own again.
+  const sized = ["width", "height", "plot"].some(key => Object.hasOwn(args, key));
+  const sharing = sized ? composedSizeShare() : undefined;
+  if (sharing !== undefined) state.shared = shareSteps(sharing.step, config.shared);
+  else if (!sized && config.shared !== undefined) state.shared = config.shared;
   if (Object.hasOwn(args, "layout") && !LAYOUTS.includes(args.layout)) {
     throw new Error('Canvas layout must be "auto" or "strict".');
   }
@@ -106,9 +112,10 @@ function resolveCanvasState(properties, args, config = {}) {
   const keepsAdopted = config.adoptedLayout === true && !Object.hasOwn(args, "responsive") &&
     plot === undefined && layout !== "strict";
   if (keepsAdopted) state.adoptedLayout = true;
-  // The adopted minimum plot follows the Canvas size it was derived from.
+  // The adopted minimum plot follows the Canvas size it was derived from; an
+  // edit that lays nothing out keeps the one the layout was solved with.
   const responsive = Object.hasOwn(args, "responsive") ? normalizeResponsiveCanvas(args.responsive)
-    : keepsAdopted ? adoptedResponsivePolicy(state.requestedSize ?? state)
+    : keepsAdopted ? relays || config.responsive === undefined ? adoptedResponsivePolicy(state.requestedSize ?? state) : config.responsive
     : config.adoptedLayout === true || asksPlot ? undefined : config.responsive;
   if (responsive !== undefined) {
     state.responsive = responsive;
@@ -125,10 +132,18 @@ function resolveCanvasState(properties, args, config = {}) {
   const cramped = state.margin.left + state.margin.right >= state.width || state.margin.top + state.margin.bottom >= state.height;
   const authoredResponsive = Object.hasOwn(args, "responsive") || config.responsive !== undefined && config.adoptedLayout !== true;
   if (cramped && plot === undefined && layout !== "strict" && !authoredResponsive) {
-    const policy = adoptedResponsivePolicy(state), minimum = policy.minPlotSize;
+    const across = state.margin.left + state.margin.right, down = state.margin.top + state.margin.bottom;
+    // A share keeps the least plot a view of a figure is drawn with, whatever
+    // share it was asked for, and grows by the steps of its share.
+    const shared = state.shared !== undefined && plot === undefined;
+    const policy = shared ? leastSharedPolicy({ width: across + LEAST_SHARED_PLOT.width, height: down + LEAST_SHARED_PLOT.height })
+      : adoptedResponsivePolicy(state);
+    const minimum = policy.minPlotSize;
     state.requestedSize = { width: state.width, height: state.height };
-    state.width = Math.max(state.width, state.margin.left + state.margin.right + minimum.width);
-    state.height = Math.max(state.height, state.margin.top + state.margin.bottom + minimum.height);
+    state.width = shared ? onShareSteps(state.width, across + minimum.width, state.shared.width)
+      : Math.max(state.width, across + minimum.width);
+    state.height = shared ? onShareSteps(state.height, down + minimum.height, state.shared.height)
+      : Math.max(state.height, down + minimum.height);
     state.adoptedLayout = true;
     state.responsive = policy;
   }
@@ -154,6 +169,7 @@ function canvasConfig(state) {
     ...(state.plot === undefined ? {} : { plot: state.plot, requestedMargin: state.requestedMargin }),
     ...(state.layout === undefined ? {} : { layout: state.layout }),
     ...(state.adoptedLayout === true && state.responsive !== undefined ? { adoptedLayout: true } : {}),
+    ...(state.shared === undefined || state.plot !== undefined ? {} : { shared: state.shared }),
     ...(state.requestedSize === undefined || state.adoptedLayout !== true ? {} : { requestedSize: state.requestedSize }),
     ...(state.plotBorder === false ? {} : { plotBorder: state.plotBorder }) };
 }

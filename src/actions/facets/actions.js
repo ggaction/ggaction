@@ -4,7 +4,7 @@ import { adoptSelectionResources } from "../primitives/resourceState.js";
 import { hasOuterFacetAxes, normalizeFacetAxes, validateFacetAxisPolicy } from "../../core/facetAxisPolicy.js";
 import { DEFAULT_ACTION_METHODS } from "../../core/vocabulary.js";
 import { axisGraphicIds } from "../../materialization/guides/resources.js";
-import { isGuideSpaceError } from "../../materialization/guides/adoptedLayout.js";
+import { isGuideSpaceError, shareSteps } from "../../materialization/guides/adoptedLayout.js";
 import { facetLegendIntent } from "../../materialization/facetGuides/owner.js";
 import { legendBlockChannels } from "../../grammar/legendBlocks.js";
 import { cartesianAxisOwners, axisTargetArgs } from "../../selectors/axes.js";
@@ -45,7 +45,7 @@ import { replayDerivedData } from "./replay.js";
 import { composeFacetGuides } from "./guides.js";
 import { applyCompositionState } from "../composition/actions.js";
 import { asComposedShare, composedSizeRequest, composedSizeShare, settleComposedSize,
-  keepsItsPlot, plainCellShare, unitFigureSize, withComposedSizeRequest, withoutAdoptedLayout } from "../composition/canvas.js";
+  keepsItsPlot, plainCellShare, trackSteps, unitFigureSize, withComposedSizeRequest, withoutAdoptedLayout } from "../composition/canvas.js";
 import { replayCompositionThemeState } from "../theme/composition.js";
 import { findDataset, requireDataset } from "../../selectors/datasets.js";
 import { findLayer } from "../../selectors/layers.js";
@@ -515,12 +515,19 @@ function sizedForCells(unit, args, tracks) {
     return unit;
   }
   const current = findCanvasGraphic(unit).properties;
-  if (share === undefined ||
-      (Math.abs(share.width - current.width) < 0.5 && Math.abs(share.height - current.height) < 0.5)) return unit;
+  if (share === undefined) return unit;
+  const steps = trackSteps({ width: tracks.columns, height: tracks.rows });
+  if (Math.abs(share.width - current.width) < 0.5 && Math.abs(share.height - current.height) < 0.5) {
+    // A unit already at its share is a share all the same: what it draws
+    // later grows it as a view of the figure, not as a chart of its own.
+    const config = unit.materializationConfigs.canvas;
+    return config === undefined || config.plot !== undefined ? unit
+      : unit._withCanvasConfig({ ...config, shared: shareSteps(steps) });
+  }
   const modes = unit.materializationConfigs.canvas?.size;
   let sized;
   try {
-    sized = unit.editCanvas(share);
+    sized = asComposedShare(() => unit.editCanvas(share), steps);
   } catch {
     // A unit that cannot be drawn at its share is faceted at its own size;
     // the share-out after it finds the closest figure.

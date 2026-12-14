@@ -78,21 +78,20 @@ test("later edits share the same whole size instead of growing it", () => {
   for (const edit of edits) steps.push(edit(steps.at(-1)));
   // Four columns of coloured points, each cell holding its own legend, fit 900.
   assert.deepEqual(size(steps[4]), [900, 400]);
-  // A 40px gap takes 72px that four cells at the asked height cannot give
-  // back: 150px cells draw the narrowest figure at 400 (932), and narrower
-  // cells stack their legends taller (130px cells: 900 wide, 571 high). The
-  // figure settles at that narrowest one, not the 972 the gap alone would
-  // grow it to.
+  // A 40px gap takes 72px from four cells. As cells of the figure their
+  // plots give that width up to the guides and the figure keeps 900. Cells
+  // stated at a size of their own keep a chart's usual minimum plot instead:
+  // 150px cells grow the figure to 932, and narrower ones stack their legends
+  // taller (130px cells: 900 wide, 571 high).
   const gapped = steps[5];
-  assert.deepEqual(size(gapped), [932, 400]);
-  assert.deepEqual(gapped.materializationConfigs.canvas.settledSize, { width: 932, height: 400 });
+  assert.deepEqual(size(gapped), [900, 400]);
+  assert.equal(gapped.materializationConfigs.canvas.settledSize, undefined);
   const cellsAt = width => size(gapped.editFacetSource({ action: { method: "editCanvas", options: { width } } }));
   assert.deepEqual(cellsAt(150), [932, 400]);
   assert.deepEqual(cellsAt(130), [900, 571]);
-  // Outer axes leave each cell the same room here, so the figure stays the
-  // closest one, never larger.
+  // Outer axes leave each cell the same room here, so the figure stays as asked.
   const chained = steps[6];
-  assert.deepEqual(size(chained), [932, 400]);
+  assert.deepEqual(size(chained), [900, 400]);
   assert.deepEqual(chained.materializationConfigs.canvas.requestedSize, { width: 900, height: 400 });
   // Room the cells free returns the figure to the size asked of it.
   const unlegended = chained.removeLegend();

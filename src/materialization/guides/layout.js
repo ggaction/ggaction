@@ -13,7 +13,7 @@ import { exactPlotCanvas, resolveGraphicBounds } from "../../layout/canvas.js";
 import { resolveGuideCollisionBlocks } from "./resources.js";
 import { hasPlotUnderlays } from "../plotDrawOrder.js";
 import { canAdoptMeasuredLayout, adoptMeasuredLayout, hasAdoptedLayout, isGuideSpaceError, isUnsettledGuideSpaceError,
-  settleLayoutRefusal, explainGuideSpace, atRequestedSize, growCanvasStages } from "./adoptedLayout.js";
+  settleLayoutRefusal, explainGuideSpace, atRequestedSize, growCanvasStages, growShareStages, sharesFigure } from "./adoptedLayout.js";
 import { isNestedRequest, registerRequestRecovery, registerRequestInvariant } from "../../core/action.js";
 import { resolveConcreteGraphicBounds } from "../../grammar/schemas/graphicBounds.js";
 import { isPreparedRequirement } from "../../core/preparedRequirement.js";
@@ -93,34 +93,40 @@ const ADOPTED_EDGE_PADDING = 4;
 
 // Adopted layout first keeps the authored margins as minimums. When the guides
 // still do not fit, the margins are released to the plot and its guides.
-function* adoptedTransactionStages(program, apply, validateCandidate, scope, shortfall) {
+// `released`: the margins were given up already (a share whose plot yields
+// further keeps them given up, so the plot is as large as the guides leave).
+function* adoptedTransactionStages(program, apply, validateCandidate, scope, shortfall, released = false) {
   let first = shortfall;
-  try {
-    return yield* measuredTransactionStages(program, apply, validateCandidate, scope, { padding: ADOPTED_EDGE_PADDING });
-  } catch (error) {
-    if (!isGuideSpaceError(error)) throw error;
-    first ??= error;
+  if (!released) {
+    try {
+      return yield* measuredTransactionStages(program, apply, validateCandidate, scope, { padding: ADOPTED_EDGE_PADDING });
+    } catch (error) {
+      if (!isGuideSpaceError(error)) throw error;
+      first ??= error;
+    }
   }
   try {
     return yield* measuredTransactionStages(program, apply, validateCandidate, scope,
       { releaseMargins: true, padding: ADOPTED_EDGE_PADDING });
   } catch (error) {
     if (!isGuideSpaceError(error)) throw error;
-    throw explainGuideSpace(first, error, program);
+    throw explainGuideSpace(first ?? error, error, program);
   }
 }
 
 // Adopted layout at the authored size first; when the Canvas cannot hold its
-// guides and the minimum plot there, the Canvas grows until it can.
+// guides and the minimum plot there, the Canvas grows until it can. A Canvas
+// that is a share of a figure gives up plot first and then grows only on the
+// side its share is short on (`growShareStages`).
 function* fittedTransactionStages(program, apply, validateCandidate, scope, shortfall) {
-  const attempt = function* (candidate, first) {
-    return yield* adoptedTransactionStages(candidate, apply, validateCandidate, scope, first);
+  const attempt = function* (candidate, first, released) {
+    return yield* adoptedTransactionStages(candidate, apply, validateCandidate, scope, first, released);
   };
   try {
     return yield* attempt(atRequestedSize(program), shortfall);
   } catch (error) {
     if (!isGuideSpaceError(error)) throw error;
-    return yield* growCanvasStages(program, error, attempt);
+    return yield* (sharesFigure(program) ? growShareStages : growCanvasStages)(program, error, attempt);
   }
 }
 

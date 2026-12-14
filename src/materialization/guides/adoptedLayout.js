@@ -1,5 +1,5 @@
 import { annotateError, getErrorDetails } from "../../core/diagnostics.js";
-import { MINIMUM_PLOT_SIZE, normalizeResponsiveCanvas } from "../../grammar/responsiveCanvas.js";
+import { LEAST_SHARED_PLOT, MINIMUM_PLOT_SIZE, normalizeResponsiveCanvas } from "../../grammar/responsiveCanvas.js";
 
 // Failures that more guide space, a smaller plot or a label fallback can cure.
 // Each source annotates its own reason; messages are never parsed here.
@@ -37,6 +37,54 @@ export function adoptedResponsivePolicy({ width, height }) {
   } });
 }
 
+// A Canvas whose size is its share of a figure (a facet cell, a view of a
+// composition asked for a whole size) and not a size its author gave it.
+export function sharesFigure(program) {
+  return program.materializationConfigs.canvas?.shared !== undefined;
+}
+
+// The part of each pixel of the figure a view gets on each side: one of six
+// rows gets a sixth of every pixel the figure is taller by. A figure has whole
+// pixels a side, so a view that grows past its share grows to a whole count
+// of these steps: six rows of one such size are a whole pixel count, whatever
+// share they were asked for. Stated by the composition that shares the figure
+// out; a whole pixel when it states none.
+export function shareSteps(steps = {}, previous = {}) {
+  const step = side => {
+    const value = steps[side] ?? previous[side];
+    return Number.isFinite(value) && value > 0 && value <= 1 ? value : 1;
+  };
+  return { width: step("width"), height: step("height") };
+}
+
+// The sizes a share grows to on one side: `at(0)` is the share, `at(count)`
+// the count-th whole number of steps above it, and `to(value)` the least
+// count whose size is at least `value`.
+function shareSizes(share, step) {
+  const per = 1 / step, parts = Math.abs(per - Math.round(per)) < 1e-9 ? Math.round(per) : undefined;
+  const under = Math.floor(share / step + 1e-9);
+  return {
+    at: count => count === 0 ? share : parts === undefined ? (under + count) * step : (under + count) / parts,
+    to: value => Math.max(0, Math.ceil(value / step - 1e-9) - under)
+  };
+}
+
+// The least size on the steps of a share that is at least `needed`.
+export function onShareSteps(share, needed, step) {
+  const sizes = shareSizes(share, step);
+  return needed > share ? sizes.at(sizes.to(needed)) : share;
+}
+
+// The least plot of a view that shares a figure: the figure is the size its
+// author asked for, so a share too small for the usual minimum plot is kept
+// while the view can be drawn in it at all.
+export function leastSharedPolicy({ width, height }) {
+  return normalizeResponsiveCanvas({ minPlotSize: {
+    width: Math.min(LEAST_SHARED_PLOT.width, width / 2),
+    height: Math.min(LEAST_SHARED_PLOT.height, height / 2)
+  } });
+}
+
 export function adoptMeasuredLayout(program) {
   return program._withCanvasConfig({
     ...program.materializationConfigs.canvas,
@@ -64,37 +112,50 @@ export function requestedCanvasSize(program) {
   return program.materializationConfigs.canvas?.requestedSize;
 }
 
-function withCanvasSize(program, size, requested) {
+function withCanvasSize(program, size, requested, policy = adoptedResponsivePolicy(requested ?? size)) {
   const { requestedSize: _requested, responsiveResult: _result, ...config } = program.materializationConfigs.canvas;
   const canvas = program.graphicSpec.objects.canvas.properties;
   let next = program;
   if (canvas.width !== size.width) next = next.editGraphics({ target: "canvas", property: "width", value: size.width });
   if (canvas.height !== size.height) next = next.editGraphics({ target: "canvas", property: "height", value: size.height });
   // The minimum plot follows the size the author gave, not the size grown to.
-  return next._withCanvasConfig({ ...config, responsive: adoptedResponsivePolicy(requested ?? size),
+  return next._withCanvasConfig({ ...config, responsive: policy,
     ...(requested === undefined ? {} : { requestedSize: { width: requested.width, height: requested.height } }) });
 }
 
-// Back at the size the author gave, with no growth recorded.
+// Back at the size the author gave, with no growth recorded. A share starts
+// every layout from the usual minimum plot of its share, whatever plot an
+// earlier layout left it.
 export function atRequestedSize(program) {
   const requested = requestedCanvasSize(program);
-  return requested === undefined ? program : withCanvasSize(program, requested);
+  if (requested !== undefined) return withCanvasSize(program, requested);
+  if (!sharesFigure(program)) return program;
+  const { width, height } = program.graphicSpec.objects.canvas.properties;
+  return withCanvasSize(program, { width, height });
+}
+
+const largerSide = side => Math.ceil(Math.max(side * GROWTH_FACTOR, side + GROWTH_STEP));
+
+// What the failed layout measured it needs on each side: the side as it is
+// where it does not fall short, and a little air for estimated text widths
+// where it does.
+function measuredSize(size, failure) {
+  const { requiredCanvas: required, plotShortfall: shortfall } = getErrorDetails(failure) ?? {};
+  const bounded = required !== undefined && [required.left, required.right, required.top, required.bottom].every(Number.isFinite);
+  const finite = value => Number.isFinite(value) ? value : 0;
+  // Only a side that falls short grows, with a little air for estimated text widths.
+  const needed = (side, extent) => extent > side ? Math.ceil(extent) + GROWTH_PADDING : side;
+  return {
+    width: needed(size.width, Math.max(bounded ? required.right - Math.min(0, required.left) : 0, size.width + finite(shortfall?.width))),
+    height: needed(size.height, Math.max(bounded ? required.bottom - Math.min(0, required.top) : 0, size.height + finite(shortfall?.height)))
+  };
 }
 
 // The next size to try after `failure` at `size`: what the failed layout
 // measured it needs when it says, and a larger step when it cannot.
 function grownSize(size, failure, stepping) {
-  const { requiredCanvas: required, plotShortfall: shortfall } = getErrorDetails(failure) ?? {};
-  const larger = side => Math.ceil(Math.max(side * GROWTH_FACTOR, side + GROWTH_STEP));
-  const step = { width: larger(size.width), height: larger(size.height) };
-  const bounded = required !== undefined && [required.left, required.right, required.top, required.bottom].every(Number.isFinite);
-  const finite = value => Number.isFinite(value) ? value : 0;
-  // Only a side that falls short grows, with a little air for estimated text widths.
-  const needed = (side, extent) => extent > side ? Math.ceil(extent) + GROWTH_PADDING : side;
-  const measured = {
-    width: needed(size.width, Math.max(bounded ? required.right - Math.min(0, required.left) : 0, size.width + finite(shortfall?.width))),
-    height: needed(size.height, Math.max(bounded ? required.bottom - Math.min(0, required.top) : 0, size.height + finite(shortfall?.height)))
-  };
+  const step = { width: largerSide(size.width), height: largerSide(size.height) };
+  const measured = measuredSize(size, failure);
   // A measurement that asks for nothing more is not a cure, and measurements
   // that keep falling short are estimates; step instead.
   const stepped = stepping || measured.width === size.width && measured.height === size.height;
@@ -185,6 +246,146 @@ export function* growCanvasStages(program, failure, attempt) {
   const final = annotateError(new Error(`${failure.message} Growing the Canvas to ${size.width}×${size.height} ` +
     `(at most ${MAXIMUM_GROWN_SIDE} pixels a side) did not make the room.`, { cause: failure }), getErrorDetails(failure));
   throw final;
+}
+
+const SIDES = Object.freeze(["width", "height"]);
+// How many sizes one side is tried at before the view is taken not to be
+// drawn by that side alone, and how often the room between a size that fails
+// and one that draws is halved (24 halvings settle the ceiling in steps of a
+// sixteenth of a pixel).
+const SIDE_ATTEMPTS = 4, SIDE_HALVINGS = 24;
+
+// The least count of steps, above `low` (which fails) and at most `high`
+// (which draws, as `result`), that still draws: `at(count)` is the size tried
+// and `first` the first count tried between them.
+function* leastBetween(low, high, result, at, tried, first) {
+  let floor = low, least = high, drawn = result;
+  let middle = first > low && first < high ? first : Math.floor((low + high) / 2);
+  for (let halving = 0; halving < SIDE_HALVINGS && middle > floor && middle < least; halving += 1) {
+    const smaller = yield* tried(at(middle));
+    if (smaller.result === undefined) floor = middle;
+    else { least = middle; drawn = smaller.result; }
+    middle = Math.floor((floor + least) / 2);
+  }
+  return { count: least, result: drawn };
+}
+
+// One side grown alone, the other kept as shared: the least size on the
+// steps of the share that draws the view, or nothing when no size tried on
+// this side does. The sizes tried depend only on the share and on what the
+// view draws, never on a size the Canvas had before, so the same view asked
+// for the same share grows to the same size.
+function* grownAlong(side, requested, sizes, failure, tried) {
+  const at = count => ({ ...requested, [side]: sizes.at(count) });
+  let low = 0, last = failure;
+  for (let index = 0; index < SIDE_ATTEMPTS; index += 1) {
+    // What the failed layout measured, then a step.
+    const from = sizes.at(low);
+    const measured = index < SIDE_ATTEMPTS - 1 ? measuredSize(at(low), last)[side] : from;
+    const candidate = sizes.to(Math.min(measured > from ? measured : largerSide(from), MAXIMUM_GROWN_SIDE));
+    if (!(candidate > low)) return undefined;
+    const { result, error } = yield* tried(at(candidate));
+    // A measurement carries a little air: the size just under it is tried first.
+    if (result !== undefined) {
+      return yield* leastBetween(low, candidate, result, at, tried,
+        measured > from ? sizes.to(measured - GROWTH_PADDING - 1) : undefined);
+    }
+    low = candidate;
+    last = error;
+  }
+  return undefined;
+}
+
+// A view asked for its share of a figure keeps the share while it can be drawn
+// in it: its plot yields to its guides down to the least shared plot, in the
+// layout that gave the authored margins up (the one the usual plot was last
+// refused in). When it
+// cannot, it grows only on the side its share is short on, by the least steps
+// that draw it, and the side the figure can hold stays as shared. The side is
+// the one the failed layout measures as short (the height when it names none
+// or both), unless the other side draws the view with fewer pixels of the
+// figure; then the other, and both sides grow only when neither alone draws
+// the view. The size found is the least the view is drawn at, whatever
+// smaller share it was asked for, so a figure asked for less than its views
+// need is the same figure for every such size.
+export function* growShareStages(program, failure, attempt) {
+  const canvas = program.graphicSpec.objects.canvas.properties;
+  const requested = requestedCanvasSize(program) ?? { width: canvas.width, height: canvas.height };
+  const step = shareSteps(program.materializationConfigs.canvas.shared);
+  const sizes = { width: shareSizes(requested.width, step.width), height: shareSizes(requested.height, step.height) };
+  const tried = function* (size) {
+    const grown = SIDES.some(side => size[side] !== requested[side]);
+    try {
+      // The usual plot did not fit with the margins given up, so they stay
+      // given up: the plot that yields is the largest the guides leave.
+      return { result: yield* attempt(withCanvasSize(program, { width: size.width, height: size.height },
+        grown ? requested : undefined, leastSharedPolicy(size)), undefined, true) };
+    } catch (error) {
+      if (!isGuideSpaceError(error)) throw error;
+      return { error };
+    }
+  };
+  const atShare = yield* tried(requested);
+  if (atShare.result !== undefined) return atShare.result;
+  // A facet cell is laid out from the chart the facet draws, already grown
+  // for this share: a cell that is drawn at that size, and at no size a step
+  // under it, has the same least size and needs no search of its own.
+  if (program.context.facetMaterialization !== undefined) {
+    const grown = SIDES.filter(side => canvas[side] > requested[side]);
+    const before = grown.length === 0 ? {} : yield* tried({ width: canvas.width, height: canvas.height });
+    if (before.result !== undefined) {
+      let least = true;
+      for (const side of grown) {
+        const under = sizes[side].at(sizes[side].to(canvas[side]) - 1);
+        const smaller = under > requested[side] && under < canvas[side]
+          ? yield* tried({ width: canvas.width, height: canvas.height, [side]: under }) : {};
+        if (smaller.result !== undefined) { least = false; break; }
+      }
+      if (least) return before.result;
+    }
+  }
+  const measured = measuredSize(requested, atShare.error);
+  const short = SIDES.filter(side => measured[side] > requested[side]);
+  const order = short.length === 1 ? [short[0], ...SIDES.filter(side => side !== short[0])] : ["height", "width"];
+  for (const [index, side] of order.entries()) {
+    const alone = yield* grownAlong(side, requested, sizes[side], atShare.error, tried);
+    if (alone === undefined) continue;
+    if (index > 0) return alone.result;
+    // Each step is a pixel of the figure. When the other side draws the view
+    // with fewer of them (labels turned or wrapped instead of spread out),
+    // the figure grows less on that side: it is the one that grows.
+    const other = order[1];
+    const fewer = Math.min(alone.count, sizes[other].to(MAXIMUM_GROWN_SIDE)) - 1;
+    const at = count => ({ ...requested, [other]: sizes[other].at(count) });
+    const across = fewer >= 1 ? yield* tried(at(fewer)) : {};
+    if (across.result === undefined) return alone.result;
+    return (yield* leastBetween(0, fewer, across.result, at, tried)).result;
+  }
+  // Both sides fall short: they grow together as a Canvas of its own does,
+  // then each comes back to the least that still draws the view.
+  let size = requested, last = atShare.error;
+  for (let index = 0; index < GROWTH_ATTEMPTS; index += 1) {
+    const before = size;
+    const next = grownSize(size, last, index >= MEASURED_ATTEMPTS);
+    size = { width: sizes.width.at(sizes.width.to(next.width)), height: sizes.height.at(sizes.height.to(next.height)) };
+    if (size.width === before.width && size.height === before.height) break;
+    let { result, error } = yield* tried(size);
+    if (result === undefined) { last = error; continue; }
+    let least = { width: size.width, height: size.height };
+    for (const side of ["height", "width"]) {
+      if (least[side] === requested[side]) continue;
+      const at = count => ({ ...least, [side]: sizes[side].at(count) });
+      // With the other side grown this one may be held as shared after all.
+      const held = yield* tried(at(0));
+      const found = held.result !== undefined ? { count: 0, result: held.result }
+        : yield* leastBetween(0, sizes[side].to(least[side]), result, at, tried);
+      least = at(found.count);
+      result = found.result;
+    }
+    return result;
+  }
+  throw annotateError(new Error(`${failure.message} Growing the Canvas to ${size.width}×${size.height} ` +
+    `(at most ${MAXIMUM_GROWN_SIDE} pixels a side) did not make the room.`, { cause: failure }), getErrorDetails(failure));
 }
 
 // The edit failed in the authored margins and in measured layout. Report the

@@ -22,7 +22,37 @@ Canvas의 `width`·`height`는 하나의 뜻만 가진다: 그림 전체의 크�
 - 요청된 전체 크기는 composition parent의 `materializationConfigs.canvas.requestedSize`에 저장되고, 모든 top-level
   요청 뒤에 다시 맞춘다(request invariant `holdComposedSizes`, `src/actions/composition/canvas.js`). 그래서 나중의
   title·legend·header·gap·padding·columns·`topLane`·data revision은 그림을 키우지 않고 cell에서 자리를 가져온다.
-- Cell이 몫(share)으로 그려질 수 없으면(최소 plot, header·legend가 몫보다 큼) 그림은 그릴 수 있는 가장 가까운 크기가
+- 몫으로 그려지는 view(facet·grid·repeat의 cell, 전체 크기를 요청받은 composition의 chart view)의 Canvas는
+  `materializationConfigs.canvas.shared: { width, height }`로 표시된다. 값은 그 view가 그림의 pixel 하나에서 갖는
+  몫(step)이다: row가 6개인 facet의 cell은 `height: 1/6`, view가 n개인 concat의 view는 direction 방향으로 `1/n`(비율과
+  상관없이 같다), 교차 방향과 말하지 않은 변은 1.
+  몫 나누기 문맥(`sharing`/`asComposedShare`) 안에서 width·height를 받은 `editCanvas`가 표시하고, 처음부터 자기 몫과 같은
+  크기인 unit은 `sizedForCells`가 표시한다. 저자가 view 자신에게 준 크기(`target: { childPath }`, facet source의 Canvas
+  요청)는 표시를 지우고, exact `plot` Canvas는 표시하지 않는다. `layout: "strict"` view는 measured layout을 채택하지
+  않으므로 아래 규칙을 타지 않고 자기 거부를 그대로 낸다.
+- 표시된 view는 기본 layout에서 자기 몫을 다음 순서로 지킨다(`growShareStages`,
+  `src/materialization/guides/adoptedLayout.js`). (1) 저자가 준 margin, (2) measured layout과 보통의 최소 plot
+  (`min(160×120, 몫/2)`), (3) 같은 몫에서 최소 plot을 `LEAST_SHARED_PLOT`(16×12, `min(16×12, 크기/2)`)까지
+  내준다. 이 단계는 margin을 이미 내준 layout에서만 푼다(저자가 준 margin을 최소값으로 지키는 layout은 다시 시도하지 않는다): plot은 guide가 남기는 가장 큰
+  크기가 되고, 보통의 최소 plot이 들어가는 몫과 들어가지 않는 몫 사이에서 cell의 layout이 이어진다.
+  (4) 그래도 그릴 수 없으면 모자란 변 하나만 키운다: 실패한 layout이 모자라다고 잰 변(재지 못했거나 두 변 모두면
+  height) 먼저, 그 변만으로 안 되면 다른 변, 어느 한 변만으로도 안 될 때만 두 변. 먼저 찾은 변보다 다른 변이 그림의
+  pixel을 더 적게 써서 view를 그리면(label을 벌리는 대신 돌리거나 줄바꿈하는 layout) 그 변이 자란다: step 하나가 그림의
+  pixel 하나이므로 step 수를 비교한다. 키운 변은 그 view를 그리는 가장 작은
+  크기다: step의 정수 배인 크기 중에서 잰 값을 먼저 시도하고 실패한 크기와 그려진 크기 사이를 이분한다
+  (변마다 시도 4번, 이분 24번, 한 변 16384px 이하). 그림은 정수 pixel이므로 같은 크기로 자란 row 6개는 정수 pixel이
+  되고, 그림은 view가 그려지는 가장 작은 정수 pixel 크기에서 1px 안에 있다(composition이 더하는 자리가 정수 pixel이면
+  정확히 가장 작은 크기). 찾은 크기는 얼마나 작은 몫을 요청받았는지, 어떤 몫을 거쳐 왔는지에 달려 있지 않다. 그래서 view가
+  필요한 것보다 작은 전체 크기는 모두 같은 그림이 되고(예: 한 column의 6 row가 700×635에서 그려지면 700×240,
+  700×420, 700×634 요청은 모두 700×635), 그 크기 이상은 요청대로 지켜진다. Margin만으로 몫이 차는 Canvas(guide가 없는 view)도 같은 최소 plot과
+  step으로 자란다. Facet cell은 facet이 그리는 chart가 같은 몫에서 이미 자란 크기를 다시 쓴다: 그 크기에서 그려지고
+  한 step 작은 크기에서 그려지지 않으면 찾기를 반복하지 않는다.
+- 그림이 한 변에서 요청보다 큰데 그 변을 붙드는 view가 이미 몫보다 자라 있으면(`heldByViews`: concat의 direction
+  방향은 모든 view, 교차 방향과 facet track은 가장 큰 view; view가 composition이면 그 안의 view에 같은 규칙) 그 변은
+  맞춰진 것이다: 더 작은 몫을 요청해도 같은 크기이므로 다시 나누지 않고, 다른 변은 요청대로 둔다. Concat의 direction
+  방향에서 일부 view만 가장 작은 크기에 있으면 그 view는 크기를 유지하고 나머지 view가 남은 자리를 비율대로 나눈다.
+  `facetGrid`의 track 수는 cell이 있는 조합의 수가 아니라 row·column 값의 수다.
+- 위 규칙 밖에서 cell이 몫(share)으로 그려질 수 없으면(header·legend가 몫보다 큼 등) 그림은 그릴 수 있는 가장 가까운 크기가
   된다. 몫 나누기는 그림을 요청 크기에 더 가깝게(두 변의 차이 합이 0.5px 이상 줄고, 나눈 변마다 0.25px보다 더 가까워질 때) 만들 때만 받아들이고, 모든
   변을 함께 나눠도 가까워지지 않으면 각 변을 따로 시도한다: cell을 줄여도 가까워지지 않는 변(예: grid보다 긴 shared
   legend)은 cell 크기를 그대로 두고 다른 변만 맞춘다. 맞춘 크기는 요청된 것(전체 크기, view 자신의 크기와 그 크기가 주어진 방식)과 그려진 것에만 달려 있고, 그 그림에 이른 요청 순서에는 달려 있지 않다. 그래서 맞추기는 언제나 같은 시작 그림에서 출발한다: facet은 cell을 요청 크기에서 gap·padding만 뺀 plain cell share(`plainCellShare`, 처음 facet할 때 `sizedForCells`가 쓰는 몫과 같다)로 다시 그리고, cell이 그 몫으로 그려질 수 없거나 그릴 수 있는 plot을 남기지 못하면 요청 전체 크기에서 시작한다(이미 그 시작 크기를 요청받은 cell은 다시 그리지 않는다). 그 뒤 첫 몫 나누기는 plain share(요청 크기에서 composition이 더하는 자리를 뺀 몫)이고, 시작 전의 그림이 더 가까웠더라도 그 그림에서 찾기를 이어 간다. 그래서 첫 build, 같은 chart로 다시 build(`editFacetSource({ program })`), 같은 rows의 `reviseData`, `removeFacet()` 뒤 같은 facet, edit 뒤 그 반대 edit(legend를 지웠다 다시 붙이기 등), 저장·불러오기 뒤의 같은 요청은 모두 같은 크기가 된다. 그 뒤의 facet 몫은 cell이 마지막으로 요청받은 크기에서 다시 요청하고(guide 자리만큼 자란 cell도 더 작은 요청에서 같은 방식으로 자란다), 각 변은 나눈 몫에 비해 그림이 실제로 움직인 비율(pace, 0.1–1)을 배워 다음 몫을 그 비율로 요청한다. 가까워지지 않은 몫은 나누지 않은 변을 멀어지게 하지 않았으면 배운 pace로, 아니면 절반 길이로 다시 시도하고, 전혀 움직이지 않은 변은 거기서 멈춘다. 어떤 몫도 view에 그릴 수 없는 plot을 남기지 않는다: 폭이나 높이가 0 이하인 plot, view 자신의 최소 plot(`responsive.minPlotSize`)보다 작은 plot을 남기는 몫(`keepsItsPlot`)과 view가 거부한 몫은 거부된 것으로 보고 절반 길이로 다시 시도한다; 그래서 그림은 view에 필요한 만큼만 커진다. 처음 몫(`sizedForCells`)이 그런 plot을 남기면 facet은 unit 자신의 크기에서 시작한다. 한 번 맞추기는 plain share 뒤에 view를 최대 4번 다시 그린다. View 자신이 composition이면 바깥 composition이 나눠 준 몫을 다시 자기 view들에게 나눈다. Track 크기는 가장 큰
@@ -35,10 +65,42 @@ Canvas의 `width`·`height`는 하나의 뜻만 가진다: 그림 전체의 크�
   거부를 그대로 던지고, 몫 나누기 중의 거부는 지금까지 찾은 가장 가까운 그림을 남긴다.
 - 몫으로 나눈 크기는 저자가 unit에 준 크기가 아니므로 unit의 size mode(`auto`/`explicit`)를 유지하고, 다른 몫에서
   engine이 채택한 measured layout(`adoptedLayout`)은 다음 몫이나 `removeFacet`에서 버리고 저자가 준 margin에서 다시 푼다.
+  이때 unit이 요청받은 크기(`requestedSize`)는 남긴다: 한 변만 다시 나누는 몫은 다른 변을 자란 크기가 아니라 요청받은
+  크기에서 다시 푼다.
 - Facet 생성은 unit을 먼저 자기 몫으로 맞춘 뒤 cell을 한 번 파생한다. 그 몫이 header·legend를 담지 못하면
   (`facet-header-space` 또는 guide-space 이유) unit 자체 크기로 구성하고 몫을 다시 나눈다.
 - Evidence: `test/unit/actions/composition/facet-figure-size.test.js`,
   `test/unit/actions/composition/composed-space-fallbacks.test.js`, `test/unit/actions/composition/composition-views.test.js`.
+
+### Formal values — whole size of a composition
+
+| Value | Meaning |
+| --- | --- |
+| `materializationConfigs.canvas.requestedSize` (composition) | 요청된 전체 크기 `{ width?, height? }` |
+| `materializationConfigs.canvas.settledSize` (composition) | 요청에 닿지 못한 그림이 맞춰진 크기 |
+| `materializationConfigs.canvas.shared` (view) | `{ width, height }`, 각 값은 `(0, 1]`의 step. 몫으로 그려지는 chart view에만 있다 |
+| `materializationConfigs.canvas.requestedSize` (view) | view가 요청받은 몫. 몫보다 자란 view에만 있다 |
+| `LEAST_SHARED_PLOT` | `{ width: 16, height: 12 }` (`src/grammar/responsiveCanvas.js`) |
+
+### Value coverage — whole size of a composition
+
+- ✅ Covered: facet·facetGrid·repeatCharts·hconcat·vconcat × (담기는 크기, 짧은 그림의 6 row, 좁은 그림의 6 column; concat은
+  8개 view도) × (title·legend 없음/있음)에서 지킬 수 있는 변은 요청 크기(±0.5px)이고 다른 변만 자란다; 자란 변을 3px 작게
+  요청해도 같은 그림이다(facet과 concat은 맞춰진 크기 그대로와 1px 작은 요청도, 더 큰 요청은 요청대로); 요청 크기를 다시
+  말하기, 다른 크기로 갔다 오기, title을 붙였다 떼기, 다른 크기로 build한 뒤 같은 크기 요청이 같은 크기다; 한 변만 찾은
+  가장 작은 높이가 맞춰진 높이와 같다; grid의 track 수; concat에서 더 줄일 수 없는 view가 크기를 유지하고 나머지가 나눠
+  갖는 것; strict unit의 facet은 크기와 거부(`Canvas vertical margins must be smaller than height.`, `label-overlap`)가
+  그대로인 것.
+- ⚠️ Not exact: margin을 내준 layout은 cell이 커질수록 top 자리를 plot에 내준다. Canvas spacing header가 그 top 자리에
+  들어가는 cell 높이와 header lane이 필요한 cell 높이의 경계에서 그림 높이가 lane 높이만큼 한 번에 달라지므로, 그 사이의
+  전체 크기는 어떤 몫으로도 닿을 수 없고 그림이 요청보다 작게 맞춰질 수 있다(예: margin이 큰 unit의 2 column facet에
+  두 줄 title, 요청 높이 420 → 404; cell 140이면 411, 141이면 439이고 그 사이의 높이는 없다). Header가 cell 옆자리에
+  들어가지 않아 unit이 header 자리를 얻는 경로(`headerRoomAttempts`, `facet-header-space`)는 정해진 단계(폭 ×1.25·×1.5·…,
+  높이 +48·+96·…)로 자리를 찾으므로, 그 경로를 탄 그림(예: legend 없는 좁은 column의 `facetGrid`)은 지킬 수 있는 변은
+  지키지만 자란 변이 가장 작은 크기는 아니다. Label 맞춤이 크기에 대해
+  단조롭지 않은 unit(어떤 폭에서는 그려지고 조금 더 넓은 폭에서는 그려지지 않는 경우)은 이분이 찾은 크기가 가장 작은
+  크기가 아닐 수 있다.
+- Evidence: `test/unit/actions/composition/whole-size-held-sides.test.js`.
 
 ## Room inside facets and compositions
 
@@ -795,7 +857,7 @@ Evidence: `test/unit/layout/facet-top-lane.test.js`, `test/unit/actions/composit
   view가 나눠 갖는다. Concat은 direction 방향으로는 view가 지금의 비율을 유지하고 교차 방향으로는 가장 큰 view에 대한 비율을
   유지한다. Facet은 unit을 column 수와 row 수로 나눈다(`editFacetSource`로 unit Canvas를 고친다). 더한 자리는 view 크기에
   따라 달라질 수 있어(title 줄바꿈, legend 행 추가, view의 Canvas growth) 최대 4번 다시 나누고, 더 가까워지지 않으면
-  멈춘다. 따라서 view를 그릴 수 없는 크기를 요청하면 그릴 수 있는 가장 가까운 크기가 된다. `width`·`height` 밖의 option과
+  멈춘다. 따라서 view를 그릴 수 없는 크기를 요청하면 모자란 변만 view에 필요한 만큼 커진다("Canvas size of a composition"). `width`·`height` 밖의 option과
   `fitCanvas()`는 모든 view에 말한다. Unit만 고치려면 `target: { childPath, facetSource: true }`를 쓴다. Owner:
   `editComposedCanvas` (`src/actions/composition/canvas.js`). Evidence:
   `test/unit/actions/composition/composition-views.test.js`.

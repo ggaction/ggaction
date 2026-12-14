@@ -175,6 +175,9 @@ This release makes a chart editable by appending one call: the call does not dep
 - A bare `createGuides()` restores what each plot's create action draws by default: strip, beeswarm and rug plots get no inferred grid unless they asked for one.
 
 - A facet, grid or repeat never draws a cell with a plot below its minimum (or of zero size). When the whole size can't hold its cells, the figure grows only as much as they need; an authored `responsive.minPlotSize` is never shared away.
+- The Canvas size of a faceted, facet-grid, repeated or concatenated chart no longer drifts on the side it can hold. When the whole size cannot hold the views on one side, only that side grows, by the least whole pixels that draw them; asking for any smaller size draws the same figure, whatever edits led there.
+- A view drawn as a share of a figure lets its plot give way to its guides (down to 16 x 12) before the figure grows, so several figures that grew before are drawn at the asked size.
+- In a concatenation, a view that cannot be drawn smaller keeps its size and the other views share the remaining room; a row-column facet grid shares the whole size among all row and column values.
 - A share the cells refuse no longer stops settling: the figure finds the closest size its cells can be drawn at, instead of keeping them at the unit's full size.
 - `createLegend({ combine })` combines the blocks a mark already has, like `editLegend({ combine })`, on the edge they share. A size-shape combination accepts other channels as separate blocks, and a list without shape and size is refused with `optionPath: "channels"`.
 - **One color ends the color series it replaces.** `encodeColor({ value })` on a bar, dot, lollipop, box, violin or histogram that was split by a color field draws one series in that color, so a later `switchMark({ to: "pie" })` or `editPlot` reads a plot with no series. A line or an area still keeps its lines apart and only changes their color.

@@ -44,6 +44,8 @@ function defaultMinimumPlot(program) {
   if (config.plot !== undefined) {
     return { width: Math.min(MINIMUM_PLOT_SIZE.width, config.plot.width), height: Math.min(MINIMUM_PLOT_SIZE.height, config.plot.height) };
   }
+  // A view that shares a figure is held to the plot its share was laid out with.
+  if (config.adoptedLayout === true && config.shared !== undefined && config.responsive !== undefined) return config.responsive.minPlotSize;
   return adoptedResponsivePolicy(requestedCanvasSize(program) ?? canvas.properties).minPlotSize;
 }
 

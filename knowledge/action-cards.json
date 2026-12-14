@@ -33348,7 +33348,6 @@
       ],
       "wraps": [
         "editCanvas",
-        "editFacetSource",
         "filterData",
         "editXAxisLine",
         "editXAxisTicks",
@@ -33357,7 +33356,9 @@
         "editYAxisLine",
         "editYAxisTicks",
         "editYAxisLabels",
-        "editYAxisTitle"
+        "editYAxisTitle",
+        "editFacetSource",
+        "editGraphics"
       ],
       "editableVia": [
         "editFacetSource",
@@ -33821,6 +33822,7 @@
         "H3"
       ],
       "wraps": [
+        "editGraphics",
         "editXAxisLine",
         "editXAxisTicks",
         "editXAxisLabels",
@@ -33832,7 +33834,6 @@
         "editCanvas",
         "facet",
         "createTitle",
-        "editGraphics",
         "facetGrid",
         "removeTitle",
         "repeatCharts"

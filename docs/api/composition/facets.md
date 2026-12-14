@@ -44,14 +44,21 @@ const wider = titled.editCanvas({ width: 1200 });
 const perCell = faceted.editCanvas({ width: 300, height: 260, target: { childPath: [], facetSource: true } });
 ```
 
-An exact `plot` size on the unit also states each cell. When the cells cannot
-be drawn at their share, the figure takes the closest size that draws them and
-`inspectProgram` reports a `canvas-grown` finding; ask for that size with
+An exact `plot` size on the unit also states each cell. A cell keeps its share
+of the figure while it can be drawn in it: on the default layout its plot gives
+way to its guides, down to 16 × 12 pixels, before the figure grows. When a
+share cannot hold a cell, the figure grows only on the side that is short, by
+the least whole pixels that draw the cells, and the side it can hold stays as
+asked. Eight rows in one column asked for 700 × 420 are 700 wide and as tall as
+eight such cells and their gaps and headers need; many columns in a narrow
+figure keep the height and grow wider. Asking for any size under that draws the
+same figure, and a size at or above it is held as asked. `inspectProgram`
+reports the growth as a `canvas-grown` finding; ask for a larger size with
 `editCanvas({ width, height })` or use fewer columns or rows. A later edit that
 frees room in the cells (removing a legend, a smaller gap, fewer headers)
 brings the figure back toward the size asked of it. A concatenation
 draws several charts, so each view keeps its own Canvas size, and a size asked
-of the concatenation is its whole figure.
+of the concatenation is its whole figure, shared and grown by the same rule.
 
 ## Change the partition or return to one chart
 
