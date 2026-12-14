@@ -36,6 +36,19 @@ export function ownedParts(program, id) {
   return parts.filter(part => part.id !== id && !seen.has(part.id) && seen.add(part.id) && hasLayerId(program, part.id));
 }
 
+/**
+ * The record that made part `id`: the mark whose config names it and the
+ * config entry that does (`["pts", "regression"]` for a regression's band).
+ */
+export function partRecord(program, id) {
+  for (const [owner, config] of Object.entries(program.markConfigs ?? {})) {
+    for (const [kind, path] of CONFIG_PARTS) {
+      if (path.split(".").reduce((value, key) => value?.[key], config?.[kind]) === id) return [owner, kind];
+    }
+  }
+  return undefined;
+}
+
 export function ownedChildren(program, id) {
   return ownedParts(program, id).map(part => part.id);
 }
