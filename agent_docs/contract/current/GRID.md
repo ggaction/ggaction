@@ -255,6 +255,14 @@ editRadialGrid(options: EditPolarGridOptions): ChartProgram;
   existing direction removes semantic guide state, concrete lines and stored materialization config while
   preserving scales, coordinates and marks. A selected direction that has no grid, and a call that selects
   nothing, change nothing (singular guide lifecycle).
+- Plot record가 있는 chart에서 `removeGrid`는 고른 direction을 각 plot의 결정으로
+  `plots.<owner>.options.guides.grid.<direction> = false`에 기록한다(그려진 grid가 없던 strip에서도; polar kind는
+  모든 direction을 지울 때 `guides.grid = false`). Request invariant `keepGridDecision`
+  (`src/actions/guides/grids/removalRecord.js`). 이후 `switchMark`·`editPlot` rebuild는 새 kind의 기본 grid와
+  상관없이 그 direction을 다시 그리지 않으며, 회전하면 결정이 axis role을 따라간다(`carriedGuides`, 지운 axis와 같은 규칙).
+  모든 direction을 지운 결정은 polar↔Cartesian 전환도 건넌다. 그 direction에 grid가 다시 생기면(`createGrid`,
+  `editGrid`, `edit*Grid`, `createGuides`) 기록을 거둔다. Evidence:
+  `test/unit/actions/charts/grid-decisions-through-rebuilds.test.js`.
 
 ### Formal values — `removeGrid`
 

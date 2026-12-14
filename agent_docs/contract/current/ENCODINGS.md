@@ -1084,6 +1084,9 @@ encodeX2(options: RulePositionAssignment | AreaSecondaryXAssignment): ChartProgr
   뒤에 붙고, dataset에 없는 값은 state 변경 전에 거부한다. Explicit mode는 `direction`과 함께 쓸 수 없다.
   이 검사는 저자가 목록을 줄 때만 한다. 저장된 목록은 이후 field 재지정이나 data 축소로 일부 값이
   사라져도 무효가 되지 않는다: 지금 없는 값은 건너뛰고, 다시 나타나면 제자리로 돌아온다.
+  목록은 field의 범주를 정렬한다: mark filter(mark 위의 filter든 plot 자신의 summary 아래의 row filter든)가 지금
+  숨긴 범주도 plot을 만든 row에 있으면 받아들이고(`unfilteredMarkDataset`), `removeMarkFilter` 뒤에 그 순서로
+  돌아온다. 어떤 row에도 없는 값만 `invalid-value`로 거부하며 `candidates`는 filter 전 범주다.
 - `by`: `"category" | "count" | { field, aggregate }`. Summary `aggregate`는
   `"sum" | "mean" | "median" | "min" | "max"`이며 모든 source row의 summary field가 finite number여야 한다.
   Target의 data가 statistical summary(`summary`, `boxSummary`, `density`, `ecdf`)나 mark filter이면 그 upstream의
@@ -1091,7 +1094,8 @@ encodeX2(options: RulePositionAssignment | AreaSecondaryXAssignment): ChartProgr
   Category mode는 하나의 primitive type만 비교하고 number는 numeric, boolean은 `false < true`, string은
   code-point lexical order를 사용한다.
 - `values`도 `by`도 없는 요청(`orderCategories()`, `orderCategories({ direction: "descending" })`)은 plot이 각 범주에
-  그리는 자기 measure로 정렬한다(`ownMeasure`, `src/actions/categoryOrder/index.js`): 반대 position(x↔y, theta는
+  그리는 자기 measure로 정렬한다(`ownMeasure`, `src/actions/categoryOrder/index.js`). Mark filter는 row만 숨기고 field의
+  뜻을 바꾸지 않으므로(`compositionChannel`이 `markFilter`를 지나 읽는다) filter가 있어도 결과가 같다. 반대 position(x↔y, theta는
   radius)의 `{ field, aggregate }`가 `sum | mean | median | min | max`이면 그 summary, `aggregate: "count"`와 count
   Arc theta는 `"count"`, weighted Arc theta는 `{ field: <weight>, aggregate: "sum" }`다. Mark가 범주마다 하나의 summary를
   그리지 않으면(모든 row를 그리는 point 등) 기존 문장에 안내를 덧붙여 거부한다: `Category order requires exactly one of
