@@ -90,8 +90,11 @@ Facet cell과 composition child는 스스로 Canvas를 키우지 않는다. Owne
   actual, limit, use: "editCanvas" }`를 실어 거부한다(`legendCollision`; `limit`은 닿지 않는 offset).
 - Plot 안(`"top-right"` 등 corner, block anchor)에 둔 facet parent legend가 cell plot에 들어가지 않으면
   `facet`/`facetGrid`/`repeat` 생성은 unit을 거부가 말한 `plotShortfall`만큼 키워 다시 합성한다(`composeWithPlotRoom`,
-  최대 4회; strict unit은 제외). 생성 뒤의 편집에서는 아직 방을 내지 않고 typed refusal
-  (`reason: "guide-space"` 또는 `"guide-collision"`)로 남는다.
+  최대 4회; strict unit은 제외). Plot 사이의 축·header에 닿는 in-plot legend의 거부도 닿은 깊이를 `plotShortfall`로
+  싣는다(`reachInto`, 더 작은 방향). Plot을 키워도 풀리지 않는 배치(legend가 plot과 함께 커지는 경우 등)와 생성 뒤의
+  편집에서는 아직 방을 내지 않고 typed refusal(`reason: "guide-space"` 또는 `"guide-collision"`)로 남는다. Unit의 layout
+  transaction에서 다시 실행한 요청이 거부가 아닌 오류로 끝나면 요청이 낸 원래 거부를 그대로 던진다
+  (`replayInLayoutTransaction`).
 - 유지하는 거부: `topLane: "shared"`의 title/header/plot 충돌, 줄바꿈하고 물러난 뒤에도 들어가지 않는 role header
   (`Facet role headers require sufficient non-overlapping reserved space.`), 방을 낸 뒤에도 남는 plot-spacing
   guide 충돌(`Plot spacing gap is too small for the retained facet guides or headers.`), header가 합성 Canvas의
