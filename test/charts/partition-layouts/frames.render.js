@@ -1,3 +1,4 @@
+import { testOutputPath } from "../../support/test-output.js";
 import assert from "node:assert/strict";
 import test from "node:test";
 import {mkdir,readFile,writeFile} from "node:fs/promises";
@@ -18,7 +19,7 @@ import {frameVariants as variants,partitionFrameProgram} from "./frames.js";
 import {samplePoints} from "./reference.js";
 
 const root=fileURLToPath(new URL("../../../",import.meta.url));
-const directory=path.join(root,".artifacts/test/png/charts/partition-frames/partition-layouts");
+const directory=testOutputPath("charts/partition-frames/partition-layouts");
 const hash=value=>createHash("sha256").update(value).digest("hex");
 const bytes=dataURL=>Buffer.from(dataURL.split(",")[1],"base64");
 async function decode(buffer){

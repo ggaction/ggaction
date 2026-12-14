@@ -194,6 +194,35 @@ and cache identity. Changes are classified as `data`, `binding`, `structure`,
 `scale`, `guide`, or `style`. A targeted comparison also includes changed
 downstream consumers and sets `completeProgramComparison: false`.
 
+## Compare chart meaning
+
+Two programs built by the same calls, a replayed program, or a saved program
+loaded again allocate their own dataset lineage, generated row keys and the
+graphic IDs derived from them. `sameChart` ignores that identity and compares
+what the programs say and draw.
+
+```javascript
+import { chart } from "ggaction";
+import { programMeaning, sameChart } from "ggaction/inspection";
+
+const rows = [{ month: "Jan", sales: 12 }, { month: "Feb", sales: 18 }];
+const build = () => chart()
+  .createCanvas({ width: 480, height: 300 })
+  .createData({ values: rows })
+  .createBarPlot({ x: "month", y: "sales" });
+
+const first = build();
+const second = build();
+const same = sameChart(first, second);
+const titled = sameChart(first, second.createTitle({ text: "Sales" }));
+const meaning = programMeaning(first);
+```
+
+`same` is `true` and `titled` is `false`. `programMeaning` returns the frozen
+`semanticSpec`, `graphicSpec`, `compositionSpec` and `children` with allocated
+identity removed; trace, current selection context, settings and caches are not
+part of it.
+
 ## Inspect concrete results
 
 ```javascript

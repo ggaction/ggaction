@@ -1,3 +1,4 @@
+import { testOutputPath } from "../../../../support/test-output.js";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
@@ -13,7 +14,7 @@ import { drawRadialVectorPrimitive, RADIAL_BANDS } from "./vector.program.js";
 import { startStaticServer } from "../../../../support/static-server.js";
 import { openBrowserPage, assertNoBrowserErrors, closeBrowserWithEvidence, saveBrowserEvidence } from "../../../../support/browser.js";
 import { ensureVariantMetadata } from "../../../../support/artifact-metadata.js";
-const root = fileURLToPath(new URL("../../../../../", import.meta.url)), directory = path.join(root,".artifacts/test/png/charts/paint/radial-gradient");
+const root = fileURLToPath(new URL("../../../../../", import.meta.url)), directory = testOutputPath("charts/paint/radial-gradient");
 const hash = value => createHash("sha256").update(value).digest("hex");
 const bytes = value => Buffer.from(value.split(",")[1], "base64");
 async function decode(buffer) {

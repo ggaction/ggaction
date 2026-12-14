@@ -54,7 +54,15 @@ test("publishes the complete current scale type vocabulary", () => {
 test("publishes mapping fallback ownership and compound-grain limits", () => {
   assert.match(currentCore, /`unknown`[\s\S]*row-owned Point/);
   assert.match(currentCore, /explicit nonempty ordinal-domain[\s\S]*Cartesian Line color/);
-  assert.match(currentEncodings, /scale domain에는 추가하지 않는다/);
+  assert.match(currentEncodings, /`unknown`: Implemented for row-owned point `x`, `y`, `color`, `size`, `shape`, `opacity`/);
+  // The fallback is drawn without joining the explicit domain it falls outside.
+  const fallback = chart().createCanvas({ width: 240, height: 180, margin: 20 })
+    .createData({ values: [{ x: 1, y: 2, shape: "a" }, { x: 2, y: 3, shape: "z" }] })
+    .createPointMark()
+    .encodeX({ field: "x" }).encodeY({ field: "y" })
+    .encodeShape({ field: "shape", scale: { domain: ["a"], unknown: "diamond" } });
+  const shapeScale = fallback.semanticSpec.scales.find(scale => scale.id === fallback.semanticSpec.layers[0].encoding.shape.scale);
+  assert.deepEqual(shapeScale.domain, ["a"]);
   assert.match(currentEncodings, /Aggregate\/bin\/parallel\/polar line, bar\/area\/rule/);
   assert.match(declarations, /unknown\?: unknown/);
 });

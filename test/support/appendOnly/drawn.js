@@ -26,7 +26,7 @@ export function textOf(object) {
 
 // The source row ids an item stands for, when its lineage points at the
 // dataset (or a revision of it) rather than at derived rows.
-function rowIdsOf(item, dataset) {
+export function rowIdsOf(item, dataset) {
   const lineage = item.identity?.lineage;
   if (lineage === undefined || typeof lineage.data !== "string" || !lineage.data.startsWith(dataset)) return undefined;
   if (!/^\d*$/.test(lineage.data.slice(dataset.length))) return undefined;
@@ -101,6 +101,8 @@ function bounds(items) {
 export function expectedOrder(model) {
   const { order } = model;
   const rows = visibleRows(model);
+  // A facet cell draws its own categories in the order of the whole facet.
+  const keyRows = model.orderRows ?? rows;
   const categories = distinct(rows.map(row => row[model.category]));
   if (order.values !== undefined) {
     return order.values.filter(value => categories.includes(value)).map(value => [value]);
@@ -113,7 +115,7 @@ export function expectedOrder(model) {
   }
   const keyed = categories.map(category => ({
     category,
-    key: aggregate(statistic, rows.filter(row => row[model.category] === category).map(row => row[field]))
+    key: aggregate(statistic, keyRows.filter(row => row[model.category] === category).map(row => row[field]))
   }));
   keyed.sort((left, right) => order.direction === "descending" ? right.key - left.key : left.key - right.key);
   const groups = [];
@@ -279,7 +281,7 @@ export function checkDrawn(program, model) {
   // Mark labels.
   const labels = objects[`${MARK}-labels`];
   if (!isUncertain(model, "labels")) {
-    if (model.labels && itemsOf(labels).length === 0) fail("labels", "labels", "expected mark labels, drew none");
+    if (model.labels && visibleRows(model).length > 0 && itemsOf(labels).length === 0) fail("labels", "labels", "expected mark labels, drew none");
     if (!model.labels && model.setAt.labels !== undefined && itemsOf(labels).length > 0) fail("labels", "labels", "removed labels are still drawn");
   }
 
@@ -365,7 +367,8 @@ function drawnOrder(objects, items, rowsOfItems, model, axis) {
   }
   // A wrapped label is several text items close together along the axis: the
   // labels of `count` categories are the `count` groups between the widest gaps.
-  const count = distinct(visibleRows(model).map(row => row[model.category])).length;
+  // A facet cell labels every category of the facet's shared axis.
+  const count = distinct((model.orderRows ?? visibleRows(model)).map(row => row[model.category])).length;
   const labels = itemsOf(objects[`${axis}AxisLabels`]).filter(item => typeof item.properties?.text === "string")
     .sort((left, right) => left.properties[axis] - right.properties[axis] ||
       left.properties[axis === "x" ? "y" : "x"] - right.properties[axis === "x" ? "y" : "x"]);

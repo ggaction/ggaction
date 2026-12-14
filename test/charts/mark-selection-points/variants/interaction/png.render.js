@@ -1,3 +1,4 @@
+import { testOutputURL } from "../../../../support/test-output.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { mkdir, writeFile, readFile } from "node:fs/promises";
@@ -15,7 +16,7 @@ import { ensureVariantMetadata } from "../../../../support/artifact-metadata.js"
 
 import { createSelectionPreviewPrimitive } from "./primitive.program.js";
 import { previewVariant } from "./manifest.js";
-const output = new URL(`../../../../../.artifacts/test/png/charts/${previewVariant.capability}/${previewVariant.chart}/`, import.meta.url);
+const output = testOutputURL(`charts/${previewVariant.capability}/${previewVariant.chart}`);
 // Each variant owns one canonical metadata file under its own directory.
 const variantMetadata = variant => ensureVariantMetadata({ scope: "charts", capability: variant.capability, chart: variant.chart,
   variant: variant.variant, kind: "user-facing", title: variant.title, userFacingCallChain: variant.publicCalls.join("\n") });

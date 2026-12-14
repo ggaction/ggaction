@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { BASES, findBase } from "../support/appendOnly/corpus.js";
-import { makeStep } from "../support/appendOnly/model.js";
+import { KNOWN_FAILURES } from "../support/appendOnly/knownFailures.js";
+import { makeStep } from "../support/appendOnly/pool.js";
 import {
   describeSequence, formatRepro, generateSequence, runSequence
 } from "../support/appendOnly/properties.js";
@@ -19,7 +20,14 @@ import { matchesKnown, runSeedsInParallel } from "../support/appendOnly/sessions
 //   4. a refusal is typed (a code other than action-failed, or a reason), and
 //      the action its `use` names exists,
 //   5. the drawn chart agrees with the model: mark count, fill per category,
-//      category order, title, legend, axes, grid, labels.
+//      category order, title, legend, axes, grid, labels, and what the
+//      structure requests decided (facet, adjacent plot, second mark, Canvas
+//      size, family editor options), in every view the chart now has,
+//   6. every drawn graphic lies inside the Canvas and no guide block overlaps
+//      another (test/support/layoutBounds.js).
+// Bases cover the common kinds and the family plots (gradient, pyramid, OHLC,
+// waterfall, trail, table, calendar, tree, treemap, partition, graph); each
+// sequence starts on one of four Canvas sizes.
 // A failure is shrunk to the shortest sequence that still fails the same way
 // and printed as a runnable program.
 //
@@ -36,29 +44,16 @@ const integer = (name, fallback) => {
   return parsed;
 };
 
-const SEQUENCES = integer("GGACTION_APPEND_ONLY_SEQUENCES", 300);
+// A sequence now also composes, facets, layers and resizes, and starts on one
+// of four Canvas sizes, so 60 sequences cost about what 300 plot-only ones did;
+// 100 start every base on every size (GGACTION_APPEND_ONLY_SEQUENCES=100).
+const SEQUENCES = integer("GGACTION_APPEND_ONLY_SEQUENCES", 60);
 const MAX_STEPS = integer("GGACTION_APPEND_ONLY_STEPS", 8);
 const FIRST_SEED = integer("GGACTION_APPEND_ONLY_SEED", 1);
 const REPLAY_EVERY = 3;
 
-// Failures the library still has. Each entry names what it is, the shape of
-// the failure it tolerates (see matchesKnown), and the shortest sequence that
-// shows it. A tolerated failure stops checking what it is about for the rest
-// of that sequence; everything else is still checked. The last test fails
-// when a repro passes, so an entry is removed together with its fix.
-const KNOWN_FAILURES = Object.freeze([
-  {
-    finding: "EDIT-twin-axis", description: "labels edited on a removed axis are drawn as five counted ticks; a plot rebuild draws the axis's own ticks again",
-    match: { invariant: "door-differs", key: "encodeColor.field", after: ["editXAxisLabels", "editYAxisLabels"] },
-    repro: {
-      base: "cars-histogram",
-      steps: [["removeXAxis", {}], ["editXAxisLabels", { color: "#7c3aed" }], ["encodeColor.field", { field: "cylinders" }]]
-    }
-  }
-]);
-
-const sequenceOf = ({ base, steps }) => ({
-  base, steps: steps.map(([key, input]) => makeStep(key, input, findBase(base).dataset))
+const sequenceOf = ({ base, canvas = "default", steps }) => ({
+  base, canvas, steps: steps.map(([key, input]) => makeStep(key, input, findBase(base).dataset, findBase(base)))
 });
 
 const report = found => [
@@ -98,7 +93,7 @@ test("every known failure still fails as recorded", () => {
     // own failure never is, even when another entry would also match it.
     const others = found => !matchesKnown(found, base, entry) &&
       KNOWN_FAILURES.some(other => other !== entry && matchesKnown(found, base, other));
-    const result = runSequence(sequence, { tolerate: others, replay: false });
+    const result = runSequence(sequence, { tolerate: others, replay: entry.match.invariant === "replay" });
     if (result.failure === undefined || !matchesKnown(result.failure, base, entry)) {
       fixed.push(`${entry.finding} ${entry.description}: ${describeSequence(sequence)} -> ${
         result.failure ? `${result.failure.invariant}/${result.failure.property}@${result.failure.key}` : "passes"}\n${formatRepro(sequence)}`);

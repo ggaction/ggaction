@@ -69,6 +69,11 @@ test("builds and independently validates every offline smoke scenario", () => {
   assert.equal(summary.graphicItems >= 2_000, true);
   assert.equal(summary.svgBytes >= 300_000, true);
   assert.equal(results.every(result => result.svgSha256.length === 64), true);
+  // Every graphic inside the Canvas and no guide block over another
+  // (test/support/layoutBounds.js). Known library failure, kept until fixed:
+  // dense mark labels run past the right edge of a 1400x760 Canvas.
+  assert.deepEqual(summary.layoutIssues.map(({ id }) => id), ["dense-labels-561826e9f2d3"],
+    JSON.stringify(summary.layoutIssues, null, 2));
 });
 
 test("each offline recipe has a differential analytic raster witness", async () => {

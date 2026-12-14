@@ -1,3 +1,4 @@
+import { testOutputURL } from "../../support/test-output.js";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
@@ -16,7 +17,7 @@ import { openBrowserPage, assertNoBrowserErrors, closeBrowserWithEvidence, saveB
 import { ensureVariantMetadata } from "../../support/artifact-metadata.js";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
-const directory = new URL("../../../.artifacts/test/png/charts/font-assets/font-assets/korean-emoji/", import.meta.url);
+const directory = testOutputURL("charts/font-assets/font-assets/korean-emoji");
 const hash = value => createHash("sha256").update(value).digest("hex");
 async function pixels(bytes) {
   const image = await loadImage(bytes), canvas = createCanvas(image.width, image.height);

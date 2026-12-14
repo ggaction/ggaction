@@ -1664,8 +1664,12 @@
         "path": "contracts/generated-lifecycle-scenarios.test.js"
       },
       {
-        "type": "prefix",
-        "path": "contracts/generated-scenario"
+        "type": "file",
+        "path": "contracts/generated-scenario-effective-factors.test.js"
+      },
+      {
+        "type": "file",
+        "path": "contracts/generated-scenario-feature-coverage.test.js"
       },
       {
         "type": "prefix",

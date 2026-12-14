@@ -7,6 +7,7 @@
 
 import { chart } from "ggaction";
 
+import { drawnLayoutIssues } from "../layoutBounds.js";
 import { programStateDigest } from "../program-state.js";
 
 export const MARK = "main";
@@ -239,19 +240,16 @@ export function pickRequests(kind, seed, length) {
   return picked;
 }
 
-// Marks and labels whose position lies outside the Canvas.
+// Graphics whose extent lies outside the Canvas: marks, labels, axes,
+// legends, titles and annotations alike (../layoutBounds.js).
 export function outsideCanvas(program) {
-  const { width, height } = graphic(program, "canvas").properties;
-  return [MARK, `${MARK}-labels`].flatMap(id => items(program, id).filter(({ properties }) =>
-    [properties.x, properties.y].every(Number.isFinite) &&
-      (properties.x < -0.5 || properties.y < -0.5 || properties.x > width + 0.5 || properties.y > height + 0.5))
-    .map(item => item.id));
+  return drawnLayoutIssues(program).filter(issue => issue.property === "outside-canvas").flatMap(issue => issue.ids);
 }
 
-// Applies the requests in order. Each step must succeed, draw inside the
-// Canvas, and leave the program it extended untouched (its meaning, drawn
-// output and settings); at the end every earlier decision that no later
-// request replaced must still hold.
+// Applies the requests in order. Each step must succeed, draw every graphic
+// inside the Canvas with no guide block over another, and leave the program it
+// extended untouched (its meaning, drawn output and settings); at the end
+// every earlier decision that no later request replaced must still hold.
 export function runSession(kind, requests, render) {
   let program = CHART_KINDS[kind]();
   const applied = [];
@@ -266,8 +264,8 @@ export function runSession(kind, requests, render) {
       return failed(request, `failed: ${error.message}`);
     }
     if (programStateDigest(before) !== snapshot) return failed(request, "changed the program it extended");
-    const outside = outsideCanvas(program);
-    if (outside.length) return failed(request, `drew ${outside.length} items outside the Canvas`);
+    const layout = drawnLayoutIssues(program);
+    if (layout.length) return { ...failed(request, `${layout[0].property}: ${layout[0].message}`), layout: layout[0].property };
     applied.push(request);
   }
   for (const [index, request] of applied.entries()) {

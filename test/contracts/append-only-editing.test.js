@@ -10,8 +10,8 @@ import { assertParentUntouched } from "../support/program-state.js";
 
 // Append-only editing: a chart is changed by appending one call that reads
 // nothing from the program it extends and names no target. Whatever the
-// earlier lines built, the call succeeds, the chart still draws inside the
-// Canvas, the earlier program is untouched (its meaning, drawn output and
+// earlier lines built, the call succeeds, every graphic is drawn inside the
+// Canvas with no guide block over another (test/support/layoutBounds.js), the earlier program is untouched (its meaning, drawn output and
 // settings), and no earlier decision is lost unless the new one replaces it.
 // The requests include changing what a plot measures, turning it, redrawing it
 // as another kind and splitting it into series (editPlot and switchMark).
@@ -25,9 +25,23 @@ const REQUESTS_PER_SESSION = 9;
 // it. A session that fails this way is skipped; the last test fails once the
 // repro passes, so the entry is removed with the fix.
 const KNOWN_FAILURES = Object.freeze([
+  {
+    finding: "fitCanvas cuts the top point of a dot plot (drawn at y -3)",
+    kind: "dot", layout: "outside-canvas", steps: ["fit"], repro: ["fit"]
+  },
+  {
+    finding: "fitCanvas cuts the top head of a lollipop plot (drawn at y -3)",
+    kind: "lollipop", layout: "outside-canvas", steps: ["fit"], repro: ["fit"]
+  },
+  {
+    finding: "after fitCanvas, box plot mark labels extend past the right edge of the Canvas",
+    kind: "box", layout: "outside-canvas", steps: ["fit", "labels"], repro: ["labels", "fit"]
+  }
 ]);
 
-const known = (kind, result) => KNOWN_FAILURES.find(entry => entry.kind === kind && entry.lost === result.lost);
+// A decision lost (`lost`), or a layout failure (`layout`) at one of `steps`.
+const known = (kind, result) => KNOWN_FAILURES.find(entry => entry.kind === kind && (entry.lost !== undefined
+  ? entry.lost === result.lost : entry.layout === result.layout && entry.steps.includes(result.step)));
 const describe = result => `${[...(result.after ?? []), result.step].filter(Boolean).join(" > ")}: ${result.reason}`;
 
 test("every kind draws on the default Canvas before any edit", () => {
@@ -42,6 +56,7 @@ test("each request alone applies to every kind that lists it", () => {
   for (const kind of Object.keys(CHART_KINDS)) {
     for (const request of requestsFor(kind)) {
       const result = runSession(kind, [request], renderToSVG);
+      if (!result.ok && known(kind, result)) continue;
       assert.equal(result.ok, true, `${kind}/${request.name}: ${describe(result)}`);
     }
   }

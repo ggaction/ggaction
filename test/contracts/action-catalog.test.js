@@ -268,7 +268,11 @@ test("keeps planned direct actions and reassignment gaps explicit", () => {
 test("keeps implemented and planned formal values distinct", () => {
   const data = owningActionSection("createData").source;
   assert.match(data, /id\?: UserId/);
-  assert.match(data, /첫 unnamed source는\s+`"data"`/);
+  // The default ID is a structural fact of the section (the literal it names)
+  // and of the runtime, not of the Korean sentence around it.
+  assert.match(data, /`"data"`/);
+  assert.equal(ChartProgram.prototype.createData.call(new ChartProgram(), { values: [{ value: 1 }] })
+    .semanticSpec.datasets[0].id, "data");
 
   const encodeY = owningActionSection("encodeY").source;
   assert.match(encodeY, /aggregate\?: AggregateOperation/);

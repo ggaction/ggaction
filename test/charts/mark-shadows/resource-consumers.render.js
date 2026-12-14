@@ -1,3 +1,4 @@
+import { testOutputURL } from "../../support/test-output.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { mkdir, writeFile, readFile } from "node:fs/promises";
@@ -17,7 +18,7 @@ import { startStaticServer } from "../../support/static-server.js";
 import { openBrowserPage, assertNoBrowserErrors, closeBrowserWithEvidence } from "../../support/browser.js";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
-const directory = new URL("../../../.artifacts/test/png/charts/mark-shadows/resource-consumers/", import.meta.url);
+const directory = testOutputURL("charts/mark-shadows/resource-consumers");
 const decode = async ({ bytes }) => { const image = await loadImage(bytes); return { image, width: image.width, height: image.height, originClean: true }; };
 async function pixels(buffer) {
   const image = await loadImage(buffer), canvas = createCanvas(image.width, image.height), context = canvas.getContext("2d");

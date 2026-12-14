@@ -9,8 +9,12 @@
 //    code, a `use` names a callable action, and a call the contract says works
 //    is not refused.
 // 5. The drawn output agrees with the model (mark count, colour per category,
-//    category order, title, legend, labels, axes).
-// 6. The same request through another door (an encoder and the plot editor)
+//    category order, title, legend, labels, axes), in the plot's own view of a
+//    composition and in every facet cell, and every probe a structure or
+//    family request set still holds (views.js).
+// 6. Every drawn graphic lies inside the Canvas and no two guide blocks
+//    overlap (../layoutBounds.js).
+// 7. The same request through another door (an encoder and the plot editor)
 //    draws the same chart, or both refuse.
 //
 // A failure is shrunk to a minimal call sequence and printed as a runnable
@@ -20,30 +24,32 @@ import { getErrorDetails } from "ggaction/diagnostics";
 import { deserializeProgram, serializeProgram } from "ggaction/persistence";
 import { renderToSVG } from "ggaction/svg";
 
+import { sameChart } from "../../../src/inspection.js";
 import { withoutAllocatedIdentity } from "../identity-equivalence.js";
+import { drawnLayoutIssues } from "../layoutBounds.js";
 import { programStateDigest as stateDigest } from "../program-state.js";
 import { createSequence } from "./requests.js";
-import { BASES, MARK, buildBase, findBase } from "./corpus.js";
-import { checkDrawn } from "./drawn.js";
-import { generateStep, initialModel, interpretStep, twinOf, viable } from "./model.js";
+import { BASES, MARK, baseCalls, buildBase, findBase } from "./corpus.js";
+import { isUncertain, twinOf, viable } from "./model.js";
+import { CANVAS_NAMES, CANVAS_SIZES, generateStep, initialModel, interpretStep } from "./pool.js";
+import { checkModel } from "./views.js";
 
 export { BASES };
 
 
-const comparable = program => JSON.stringify(withoutAllocatedIdentity(program.graphicSpec));
-
 // A program is immutable, so each base is built once. Building it a second
-// time from the same calls must draw the same.
+// time from the same calls must give the same chart (ggaction/inspection sameChart).
 const bases = new Map();
-function baseProgram(base) {
-  if (!bases.has(base.id)) {
-    const program = buildBase(base);
-    if (comparable(buildBase(base)) !== comparable(program)) {
+function baseProgram(base, canvas) {
+  const key = `${base.id}@${canvas}`;
+  if (!bases.has(key)) {
+    const program = buildBase(base, CANVAS_SIZES[canvas]);
+    if (!sameChart(buildBase(base, CANVAS_SIZES[canvas]), program)) {
       throw new Error(`Building base ${base.id} twice drew different graphics.`);
     }
-    bases.set(base.id, program);
+    bases.set(key, program);
   }
-  return bases.get(base.id);
+  return bases.get(key);
 }
 
 /** A typed refusal says what kind of refusal it is, not only that an action failed. */
@@ -61,14 +67,17 @@ export function signatureOf(found) {
 }
 
 /**
- * Generates a sequence of up to `maxSteps` calls for a base. The same seed
- * always yields the same base, calls and arguments.
+ * Generates a sequence of up to `maxSteps` calls for a base on one of the
+ * Canvas sizes. The same seed always yields the same base, Canvas, calls and
+ * arguments. Bases and sizes advance together (25 bases, 4 sizes): any run of
+ * consecutive seeds spreads over both, and 100 seeds start every base on every size.
  */
 export function generateSequence(seed, maxSteps) {
   const rng = createSequence(seed);
   const base = BASES[(seed - 1) % BASES.length];
+  const canvas = CANVAS_NAMES[(seed - 1) % CANVAS_NAMES.length];
   const length = 1 + Math.floor(rng() * maxSteps);
-  let model = initialModel(base);
+  let model = initialModel(base, canvas);
   const steps = [];
   for (let index = 0; index < length; index += 1) {
     const step = generateStep(model, rng, index);
@@ -77,7 +86,7 @@ export function generateSequence(seed, maxSteps) {
     steps.push(step);
     if (interpretation.expect !== "refuse") model = interpretation.model;
   }
-  return { base: base.id, steps };
+  return { base: base.id, canvas, steps };
 }
 
 /**
@@ -88,11 +97,12 @@ export function generateSequence(seed, maxSteps) {
  */
 export function runSequence(sequence, { tolerate = () => false, replay = true } = {}) {
   const base = findBase(sequence.base);
+  const canvas = sequence.canvas ?? "default";
   const tolerated = [], notes = [];
-  let model = initialModel(base);
+  let model = initialModel(base, canvas);
   let program;
   try {
-    program = baseProgram(base);
+    program = baseProgram(base, canvas);
   } catch (error) {
     return { failure: failure(-1, undefined, "base", "create", error.message), tolerated, notes };
   }
@@ -109,11 +119,16 @@ export function runSequence(sequence, { tolerate = () => false, replay = true } 
     }
     return undefined;
   };
-  const drawnFailures = index => checkDrawn(program, model).map(entry => ({
-    ...entry,
-    invariant: entry.setAt === undefined ? "drawn" : entry.setAt === index ? "not-applied" : "decision-lost",
-    covers: coverage(entry)
-  }));
+  const drawnFailures = index => [
+    ...checkModel(program, model).map(entry => ({
+      ...entry,
+      invariant: entry.setAt === undefined ? "drawn" : entry.setAt === index ? "not-applied" : "decision-lost",
+      covers: coverage(entry)
+    })),
+    ...(isUncertain(model, "layout") ? [] : drawnLayoutIssues(program).slice(0, 1).map(issue => ({
+      invariant: "layout", property: issue.property, message: issue.message, covers: ["layout"]
+    })))
+  ];
 
   const first = settle(drawnFailures(-1), -1, undefined);
   if (first) return { failure: first, tolerated, notes };
@@ -134,7 +149,10 @@ export function runSequence(sequence, { tolerate = () => false, replay = true } 
     if (stateDigest(before) !== digest) {
       return { failure: failure(index, step, "parent-changed", "state", "the call changed the program it extended"), tolerated, notes };
     }
-    const twin = twinOf(model, step);
+    // The other door names the plot when the request does (a second mark is drawn).
+    const other = model.family ? undefined : twinOf(model, step);
+    const twin = other === undefined || step.args?.target === undefined ? other
+      : { ...other, args: { target: step.args.target, ...other.args } };
     if (twin !== undefined) {
       const found = settle(checkTwin(before, step, next, error, twin), index, step);
       if (found) return { failure: found, tolerated, notes };
@@ -178,7 +196,7 @@ export function runSequence(sequence, { tolerate = () => false, replay = true } 
     if (found) return { failure: found, tolerated, notes };
   }
   if (replay) {
-    const found = checkReplay(base, applied, programs, last);
+    const found = checkReplay(base, canvas, applied, programs, last);
     const settled = found && settle([found], last, { key: found.key });
     if (settled) return { failure: settled, tolerated, notes };
   }
@@ -190,7 +208,7 @@ const sorted = value => Array.isArray(value) ? value.map(sorted)
     ? Object.fromEntries(Object.keys(value).sort().map(key => [key, sorted(value[key])])) : value;
 const sameDrawing = program => JSON.stringify(sorted(withoutAllocatedIdentity(program.graphicSpec)));
 
-// Invariant 6: one request, two doors, one chart.
+// Invariant 7: one request, two doors, one chart.
 function checkTwin(before, step, next, error, twin) {
   let other, otherError;
   try {
@@ -210,18 +228,20 @@ function checkTwin(before, step, next, error, twin) {
 function coverage(entry) {
   const covers = [entry.property, entry.decision];
   if (entry.property === "mark-count") covers.push("count");
+  // A plot that draws nothing shows no part an editor styled either.
+  if (entry.property === "mark-empty") covers.push("drawn-parts");
   if (entry.property.startsWith("color")) covers.push("color");
   if (entry.property.startsWith("legend")) covers.push("legend");
   if (entry.property.startsWith("axis") || entry.property.startsWith("grid")) covers.push("axes");
   return covers;
 }
 
-// Invariant 3: the calls, replayed, draw the same; a saved program loads to
-// the same graphics, and the calls appended after loading draw the same.
-function checkReplay(base, applied, programs, index) {
+// Invariant 3: the calls, replayed, give the same chart; a saved program loads
+// to the same graphics, and the calls appended after loading give the same chart.
+function checkReplay(base, canvas, applied, programs, index) {
   const final = programs.at(-1);
-  const replayed = applied.reduce((program, call) => program[call.op](structuredClone(call.args)), buildBase(base));
-  if (comparable(replayed) !== comparable(final)) {
+  const replayed = applied.reduce((program, call) => program[call.op](structuredClone(call.args)), buildBase(base, CANVAS_SIZES[canvas]));
+  if (!sameChart(replayed, final)) {
     return { invariant: "replay", property: "calls", key: "replay", message: "replaying the calls drew different graphics" };
   }
   let loaded;
@@ -242,7 +262,7 @@ function checkReplay(base, applied, programs, index) {
     } catch (error) {
       return { invariant: "replay", property: "resume", key: "replay", message: `appending to a loaded program failed: ${error.message}` };
     }
-    if (comparable(resumed) !== comparable(final)) {
+    if (!sameChart(resumed, final)) {
       return { invariant: "replay", property: "resume", key: "replay", message: `appending after loading at step ${middle} drew different graphics` };
     }
   }
@@ -289,13 +309,13 @@ const stepDataset = step => step.dataset;
 /** The sequence as a program a person can paste and run. */
 export function formatRepro(sequence) {
   const base = findBase(sequence.base);
+  const [canvas, , ...calls] = baseCalls(base, CANVAS_SIZES[sequence.canvas ?? "default"]);
   const lines = [
     `// base ${base.id}; rows: DATASETS.${base.dataset}.rows (test/support/appendOnly/corpus.js)`,
     "chart()",
-    "  .createCanvas()",
+    `  .createCanvas(${Object.keys(canvas.args).length ? literal(canvas.args) : ""})`,
     `  .createData({ id: ${JSON.stringify(base.dataset)}, values: DATASETS.${base.dataset}.rows, keyField: "id" })`,
-    `  .${base.create.op}(${literal(base.create.args)})`,
-    ...base.extra.map(call => `  .${call.op}(${literal(call.args)})`),
+    ...calls.map(call => `  .${call.op}(${literal(call.args)})`),
     ...sequence.steps.map(step => `  ${callText({ ...step, dataset: base.dataset })}`)
   ];
   return lines.join("\n");
@@ -303,7 +323,7 @@ export function formatRepro(sequence) {
 
 /** One line per call, for a failure list. */
 export function describeSequence(sequence) {
-  return [sequence.base, ...sequence.steps.map(step => step.op === "reviseData"
+  return [`${sequence.base}${sequence.canvas && sequence.canvas !== "default" ? `@${sequence.canvas}` : ""}`, ...sequence.steps.map(step => step.op === "reviseData"
     ? `reviseData(${step.variant})` : `${step.op}(${Object.keys(step.args).length ? literal(step.args) : ""})`)].join(" > ");
 }
 

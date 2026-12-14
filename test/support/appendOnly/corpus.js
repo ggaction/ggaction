@@ -14,6 +14,7 @@ import { chart } from "ggaction";
 
 import { barRows, scatterRows } from "../scenarios/data-views.js";
 import { ROWS as SALES_ROWS } from "./requests.js";
+import { FAMILY_BASES, FAMILY_DATASETS } from "./families.js";
 
 export const MARK = "main";
 
@@ -80,7 +81,9 @@ export const DATASETS = Object.freeze({
   styles: Object.freeze({
     rows: freezeRows(scatterRows("zoo-multi-encoding-styles").map(({ key, ...row }) => ({ id: key, ...row }))),
     nominal: ["category", "group"], measures: ["x", "y", "size"]
-  })
+  }),
+  // Rows of the plot families with their own editor (families.js).
+  ...FAMILY_DATASETS
 });
 
 // `roles` is what the create call states; `create` is that call.
@@ -134,7 +137,10 @@ export const BASES = Object.freeze([
     { op: "createHistogram", args: { id: MARK, field: "mpg" } }),
   // test/support/scenarios: zoo-unicode-labels
   base("unicode-bar", "unicode", { kind: "bar", category: "category", value: "value", aggregate: "sum", orientation: "vertical" },
-    { op: "createBarPlot", args: { id: MARK, x: "category", y: { field: "value", aggregate: "sum" } } })
+    { op: "createBarPlot", args: { id: MARK, x: "category", y: { field: "value", aggregate: "sum" } } }),
+  // Gradient, pyramid, OHLC, waterfall, trail, table, calendar, tree,
+  // treemap, partition and graph plots, edited through their own editor.
+  ...FAMILY_BASES
 ]);
 
 export function findBase(id) {
@@ -143,17 +149,19 @@ export function findBase(id) {
   return found;
 }
 
-// The calls that build a base, as data: replayed by the runner and printed in
-// a repro.
-export function baseCalls(definition) {
+// The calls that build a base on a Canvas of the given size (pool.js
+// CANVAS_SIZES; undefined is the default Canvas), as data: replayed by the
+// runner and printed in a repro.
+export function baseCalls(definition, canvas) {
   return [
-    { op: "createCanvas", args: {} },
+    { op: "createCanvas", args: canvas === undefined ? {} : { ...canvas } },
     { op: "createData", args: { id: definition.dataset, values: DATASETS[definition.dataset].rows, keyField: "id" } },
+    ...(definition.prelude ?? []),
     definition.create,
     ...definition.extra
   ];
 }
 
-export function buildBase(definition) {
-  return baseCalls(definition).reduce((program, call) => program[call.op](call.args), chart());
+export function buildBase(definition, canvas) {
+  return baseCalls(definition, canvas).reduce((program, call) => program[call.op](call.args), chart());
 }

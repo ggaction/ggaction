@@ -1,3 +1,4 @@
+import { testOutputURL } from "../../../../support/test-output.js";
 import test from 'node:test';
 import { createVariantMetadata } from '../../../../support/artifact-paths.js';
 import assert from 'node:assert/strict';
@@ -24,7 +25,7 @@ for (const variant of variants) test(`${variant.id}: reproducible rendered chart
  assert.deepEqual(program.trace.children.map(node=>({method:node.op,args:node.args})),variant.calls.map(call=>call.method==='createData'
    ? {method:call.method,args:{id:call.args.id,valuesCount:call.args.values.length}} : call));
  assert.deepEqual(program.semanticSpec.datasets.find(dataset=>dataset.id==='observations').values,variant.calls.find(call=>call.method==='createData').args.values);
- const dir=new URL(`../../../../../.artifacts/test/png/charts/linked-composition/independent-layers/${variant.id}/`,import.meta.url);
+ const dir=testOutputURL(`charts/linked-composition/independent-layers/${variant.id}`);
  await mkdir(dir,{recursive:true});
  await writeFile(new URL('user-facing.png',dir),result.buffer);
  await writeFile(new URL('primitive.png',dir),primitive.buffer);
