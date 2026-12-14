@@ -176,6 +176,7 @@ This release makes a chart editable by appending one call: the call does not dep
 
 - A facet, grid or repeat never draws a cell with a plot below its minimum (or of zero size). When the whole size can't hold its cells, the figure grows only as much as they need; an authored `responsive.minPlotSize` is never shared away.
 - A share the cells refuse no longer stops settling: the figure finds the closest size its cells can be drawn at, instead of keeping them at the unit's full size.
+- `createLegend({ combine })` combines the blocks a mark already has, like `editLegend({ combine })`, on the edge they share. A size-shape combination accepts other channels as separate blocks, and a list without shape and size is refused with `optionPath: "channels"`.
 
 ### Earlier decisions survive later edits
 
@@ -214,6 +215,11 @@ This release makes a chart editable by appending one call: the call does not dep
 
 - A grid redrawn when a plot is rebuilt (turned, edited or switched) stays beneath the marks.
 
+- Removing a legend block lays out the remaining blocks as if it had never been there; a gradient plot's density legend returns beside the plot. A size block that follows its categorical block keeps whole-legend placement when that block is removed.
+- An edit to either view's color legend reaches a shared color legend, whichever view is placed first. `createAdjacentPlot({ share: { color: true } })` keeps a legend placed with `editLegend({ at })`; a group placed with `at` keeps its stack when collected, and a collected legend can move to any edge.
+- A whole-plot `removeLegend()` stays in force through later encodings, `editPlot` and `switchMark` (polar included) until `createLegend`.
+- A legend that a new field encoding brings joins the plot's legends where the author placed them, and a legend that went away with its encoding comes back for the next field.
+
 ### Errors and inspection
 
 - A role word a kind lacks is refused with `reason: "no-such-role"`, `candidates` and `use` (`switchMark` on edit); a role stated twice with different values is refused with `role-conflict`, a statistic stated twice with `statistic-stated-twice`, and a role word naming a missing column with `field-unavailable` and the columns.
@@ -242,6 +248,8 @@ This release makes a chart editable by appending one call: the call does not dep
 - `describeAction(program, { action, options, execute: true })` runs the call on the immutable program and reports the failure a static check cannot see.
 
 - Rendering a point mark that is missing a position is refused as `incompatible-resource` / `position-missing`, with the encoder to call in `use`.
+- `editLegend({ channel, at | blockLayout })` is refused with `reason: "group-placement"` and `use: "editLegend"`: placement belongs to the whole legend group.
+- Legend options a block does not have (`values`, `gradient`, `count`, `representation`, `clipHeight`) are refused with `reason: "block-option"`. `share` naming an unencoded channel, and a malformed `plot.inherit`, are refused with `invalid-option`.
 
 ### Documentation and tests
 
