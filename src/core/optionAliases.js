@@ -56,16 +56,22 @@ export function refusedOptionName(error, args) {
   const details = getErrorDetails(error);
   // The unknown word itself, not another refusal that names an option.
   if (details?.code !== "invalid-option" || ![undefined, "unknown-option"].includes(details.reason)) return undefined;
-  const match = UNKNOWN.exec(error?.message ?? "");
-  if (match === null || match[2] !== details.optionPath || !Object.hasOwn(args, match[2])) return undefined;
-  return match[2];
+  const key = unknownOptionOf(error, details);
+  return key === undefined || !Object.hasOwn(args, key) ? undefined : key;
+}
+
+// The word an action said it does not know: typed so at its source, or said
+// in the validator's own sentence.
+function unknownOptionOf(error, details) {
+  if (typeof details.optionPath !== "string") return undefined;
+  if (details.reason === "unknown-option") return details.optionPath.includes(".") ? undefined : details.optionPath;
+  return UNKNOWN.exec(error?.message ?? "")?.[2] === details.optionPath ? details.optionPath : undefined;
 }
 
 /** Whether `error` is the action refusing `key` as a word it does not know. */
 export function refusesOptionName(error, key) {
   const details = getErrorDetails(error);
-  return details?.code === "invalid-option" && details.optionPath === key &&
-    UNKNOWN.exec(error?.message ?? "")?.[2] === key;
+  return details?.code === "invalid-option" && unknownOptionOf(error, details) === key;
 }
 
 /** Both a word and its neighbour were written: the action takes one of them. */

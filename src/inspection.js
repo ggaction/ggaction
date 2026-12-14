@@ -498,7 +498,9 @@ function describeExecutedAction(program, { action, target, options }) {
   if (scoped || viewTarget) {
     try {
       const next = program[action](call);
-      if (takesTarget && targetOption === "target" && call.target === undefined) resolved = resolvedMarks(program, next, action);
+      // A target said in a neighbouring word (`id`) is said: nothing was resolved for it.
+      const namesTarget = Object.keys(call).some(key => call[key] !== undefined && neighbouringOptionNames(key).includes("target"));
+      if (takesTarget && targetOption === "target" && call.target === undefined && !namesTarget) resolved = resolvedMarks(program, next, action);
       if (call.data === undefined && description.parameterDefinitions.some(definition => definition.path === "data")) {
         resolved = [...resolved, ...resolvedData(program, next, action)];
       }

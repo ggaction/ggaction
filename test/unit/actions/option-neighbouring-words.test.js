@@ -90,8 +90,12 @@ test("a word with no neighbour stays an unknown option", () => {
 
 test("a static description accepts the neighbouring word the call accepts", () => {
   const p = bar();
-  assert.deepEqual(describeAction(p, { action: "removeMark", options: { id: "m" } }).findings, []);
-  assert.deepEqual(describeAction(p, { action: "editPlot", options: { layout: "stack" } }).findings, []);
+  // The word is not a finding, run or not; a run also says which mark an untargeted call acted on.
+  const problems = description => description.findings.filter(finding => finding.severity !== "info");
+  for (const execute of [true, false]) {
+    assert.deepEqual(problems(describeAction(p, { action: "removeMark", options: { id: "m" }, execute })), []);
+    assert.deepEqual(problems(describeAction(p, { action: "editPlot", options: { layout: "stack" }, execute })), []);
+  }
   assert.equal(describeAction(p, { action: "removeMark", options: { zork: "m" } }).findings[0].reason, "unknown-option");
 });
 

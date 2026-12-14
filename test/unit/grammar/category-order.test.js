@@ -103,7 +103,7 @@ test("rejects invalid union shapes, mixed category primitives, and summary value
   );
   assert.throws(
     () => normalizeCategoryOrder({ by: { field: "value", aggregate: "variance" } }),
-    /Unsupported category summary aggregate "variance"\. Use one of sum, mean, median, min, max\./
+    /Unsupported category summary aggregate "variance"\. Use one of sum, mean, median, min, max, count\./
   );
   assert.throws(
     () => resolveCategoryOrder(

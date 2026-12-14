@@ -41,15 +41,6 @@ export const KNOWN_FAILURES = Object.freeze([
     ] }
   },
   {
-    finding: "layered-switch-scale-untyped",
-    description: "switchMark of a plot drawn with a second mark is refused (\"Scale \\\"y\\\" already exists with a different definition\") where the plot could be redrawn",
-    match: { invariant: "refused", property: "unsupported-request", key: "switchMark", after: "createLayerPlot" },
-    repro: { base: "sales-bar", canvas: "wide", steps: [
-      ["createLayerPlot", { id: "second", source: "main", plot: { action: "createDotPlot" } }],
-      ["switchMark", { target: "main", to: "violin", orientation: "vertical" }]
-    ] }
-  },
-  {
     finding: "layered-filter-domain",
     description: "filterMarks on an ordered plot drawn with a second mark is refused: a category the filter removes is \"outside the discrete domain\"",
     match: { invariant: "refused", property: "bad-value", key: "filterMarks", after: "createLayerPlot" },

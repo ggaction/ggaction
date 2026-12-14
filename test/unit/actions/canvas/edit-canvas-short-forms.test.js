@@ -40,5 +40,5 @@ test("a plot size replaces an outer size, and one request cannot state both", ()
   assert.deepEqual(outer.editCanvas({ plot: { width: 300, height: 200 } }).materializationConfigs.canvas.plot,
     { width: 300, height: 200 });
   assert.throws(() => outer.editCanvas({ width: 640, plot: { width: 300, height: 200 } }),
-    /Canvas plot dimensions cannot be combined with fixed outer dimensions\./);
+    /Canvas plot dimensions cannot be combined with fixed outer dimensions/);
 });

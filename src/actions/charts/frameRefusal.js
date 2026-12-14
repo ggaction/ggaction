@@ -4,6 +4,7 @@ import { currentAuthoredData } from "../../selectors/markOwners.js";
 import { annotateError, getErrorDetails } from "../../core/diagnostics.js";
 import { isPlainObject } from "../../core/immutable.js";
 import { isPlotCreator } from "./plotRecord.js";
+import { isFramePolicyError } from "../../grammar/framePolicy.js";
 
 // A plot added to a chart shares the frame of the plots already there: the
 // same axes, read against the same scales. A plot whose positions cannot be
@@ -63,15 +64,24 @@ function incompatibleFrame(source, args, error, operation) {
   if (source.compositionSpec !== undefined || !source.semanticSpec.layers.some(layer => layer.coordinate !== undefined)) return undefined;
   const details = getErrorDetails(error) ?? {};
   if (OWN_REFUSALS.has(details.code) || OWN_REASONS.has(details.reason)) return undefined;
+  // A request that does not say what it draws (an option of the wrong kind,
+  // a role left out) is refused for that: beside the chart it would only draw
+  // by taking the roles of the plot it stands next to.
+  if (error instanceof TypeError || error instanceof RangeError) return undefined;
   const beside = drawsBeside(source, operation, args);
   if (beside === undefined) return undefined;
   const said = [`plot: { action: "${operation}", options: { ${beside.data === undefined ? "" : `data: "${beside.data}", `}... } }`,
     ...(beside.position === "right" ? [] : [`position: "${beside.position}"`]),
     ...(beside.share === undefined ? [] : ["share: { x: false, y: false }"])].join(", ");
-  const { use: _use, reason: _reason, optionPath: _optionPath, ...kept } = details;
+  // A frame policy refusal lists the frame's bindings: the request is told what it means for it.
+  const policy = isFramePolicyError(error);
+  const { use: _use, reason: _reason, optionPath: _optionPath, ...own } = details;
   void _use; void _reason; void _optionPath;
+  const { resourceId: _frame, candidates: _bindings, ...plainDetails } = own;
+  void _frame; void _bindings;
+  const kept = policy ? plainDetails : own;
   return annotateError(new error.constructor(
-    `${error.message} ${operation} adds its marks to the frame the chart already has, and these positions cannot be read on its axes. ` +
+    `${policy ? "" : `${error.message} `}${operation} adds its marks to the frame the chart already has, and these positions cannot be read on its axes. ` +
     `createAdjacentPlot({ ${said} }) draws the plot in a frame of its own beside the chart.`, { cause: error }),
   { ...kept, code: "incompatible-resource", reason: "incompatible-frame", use: "createAdjacentPlot" });
 }

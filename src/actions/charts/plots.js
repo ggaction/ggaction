@@ -1006,7 +1006,8 @@ export function revisePlot(program, owner, said, operation, { whole = false } = 
     if (details?.code !== "invalid-option" || details.operation !== current.action || typeof details.optionPath !== "string" ||
         details.optionPath.includes(".") || !Object.hasOwn(changes, details.optionPath)) throw error;
     throw annotateError(new Error(`${operation} option "${details.optionPath}" is not available for ${kind ?? "this"} plots; ` +
-      `the options are those of ${current.action}.`, { cause: error }), { code: "invalid-option", optionPath: details.optionPath, target: owner.id });
+      `the options are those of ${current.action}.`, { cause: error }),
+    { code: "invalid-option", reason: "unknown-option", optionPath: details.optionPath, target: owner.id });
   }
 }
 
