@@ -75,12 +75,14 @@ growth.
   has grown more than twice as much as the other, the Canvas is also tried at
   your aspect ratio, first with no more area and then a quarter larger at a
   time, and the smallest such Canvas that holds the content is used while its
-  longer side stays below the lopsided one. A legend with sixty entries under a
+  longer side stays below the lopsided one and its area within twice the
+  lopsided one's. A legend with sixty entries under a
   160 by 120 chart wraps into columns (beside the plot or in a plot corner) or
   rows (above or below it) on a 4:3 Canvas between about 570 by 430 and 800 by
   600, depending on its labels and position, instead of running down one 160 by
   2650 column; a long table still grows only taller, because its rows do not
-  re-wrap.
+  re-wrap, and a title moved far along its side grows only the side it is
+  moved along.
 - A chart drawn as a view of a figure (a facet cell, or a view of a composition
   asked for a whole size) follows the figure instead: it keeps its share while
   its guides and a plot of at least 16 × 12 pixels fit, and otherwise grows

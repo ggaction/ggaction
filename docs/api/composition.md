@@ -80,7 +80,10 @@ while it can be drawn in it: its plot gives way to its guides, down to
 16 × 12 pixels, before the figure grows. When the views cannot be drawn in
 that size the composition grows only on the side they are short on, by the
 least whole pixels that draw them, and the side it can hold stays as asked;
-`inspectProgram` reports a `canvas-grown` finding. A view of a concatenation
+`inspectProgram` reports a `canvas-grown` finding. The figure never settles
+under the asked size on a side: a title, or anything else the composition
+adds, that reaches past the views adds only what it passes them by, and the
+side it does not reach past stays as asked. A view of a concatenation
 that cannot be drawn any smaller keeps its size and the other views share what
 is left. That size depends only on what is asked and what is drawn, never on
 how the figure was reached: rebuilding the same chart, revising it with the

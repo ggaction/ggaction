@@ -121,15 +121,18 @@ Evidence: `test/unit/actions/canvas/responsive-layout.test.js`, `responsive-life
   자르지 않는다.
   - 다음 크기는 실패한 layout이 측정한 값으로 정한다. 해석기가 unsatisfied로 끝난 마지막 pass의 `requiredBounds`
     (error detail `requiredCanvas`)와 실패 원인이 실은 plot 부족분(error detail `plotShortfall: { width, height }`)
-    중 큰 쪽에 4px을 더한다. **모자란 변만 커진다.** 이미 맞는 변은 저자가 준 길이를 유지한다.
+    중 큰 쪽에 4px을 더한다. **모자란 변만 커진다.** 이미 맞는 변은 저자가 준 길이를 유지한다. 측정값은 잰 그대로
+    쓴다(걸음 크기로 자르지 않는다; 한 변 16384px 상한만 있다). 단일 chart는 측정값으로 자라므로(실패한 layout이 잰 변,
+    4px 여유, 측정이 두 변을 말하면 두 변) 몫으로 그려지는 view처럼 가장 작은 정수 pixel까지 이분하지는 않는다.
   - 한쪽만 커진 결과가 치우치면 요청한 모양을 함께 시도한다. 성공한 크기에서 두 변의 성장 배율
     (`width / requestedSize.width`, `height / requestedSize.height`) 중 큰 쪽이 작은 쪽의 2배를 넘으면, 같은 넓이의
     요청 종횡비 크기(`scale = sqrt(두 배율의 곱)`, 각 변 `ceil(requested × scale)`)를 시도한다. 담지 못하면 `scale`을
-    1.25배씩 키워 다시 시도하되, 긴 변이 한쪽만 커진 크기의 긴 변 이상이 되거나 16384px에 닿으면 멈추고 한쪽만 커진
-    크기를 그대로 쓴다. 담는 크기를 찾으면 마지막으로 실패한 `scale`(처음에는 1) 쪽으로 세 번 이분해 담는 가장 작은
+    1.25배씩 키워 다시 시도하되, 긴 변이 한쪽만 커진 크기의 긴 변 이상이 되거나, 넓이가 한쪽만 커진 크기의 2배를
+    넘거나(`SHAPE_AREA`), 16384px에 닿으면 멈추고 한쪽만 커진 크기를 그대로 쓴다. 담는 크기를 찾으면 마지막으로 실패한 `scale`(처음에는 1) 쪽으로 세 번 이분해 담는 가장 작은
     크기를 쓴다. 그래서
     다른 방향의 공간을 얻으면 다시 감기는 내용(여러 열로 감기는 legend, 줄바꿈되는 title)은 더 작고 요청한 모양에
-    가까운 Canvas를 얻고, 그렇지 않은 내용(row가 많은 table)은 모자란 변만 커진다. 이 규칙은 chart 종류나 guide
+    가까운 Canvas를 얻고, 그렇지 않은 내용(row가 많은 table, 변을 따라 멀리 옮긴 title)은 모자란 변만 커진다(예: 200×140
+    chart의 title을 `alongOffset: -10000`으로 옮기면 10196×174이지 10154×7108이 아니다). 이 규칙은 chart 종류나 guide
     위치를 보지 않는다. 16384px 상한, 정수 pixel, `requestedSize`, `canvas-grown` finding은 그대로다.
   - 측정값이 더 요구하지 않거나 측정으로 세 번 시도해도 모자라면 각 변을 `max(1.5배, +64px)`로 키우고, 성공하면
     실패했던 크기 쪽으로 두 번 절반씩 되돌린다. 측정값에 따른 성장이 한 변에서 64px을 넘었을 때도(넓어진 Canvas에서

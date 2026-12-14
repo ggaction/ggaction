@@ -1,4 +1,5 @@
 import { findCanvasGraphic } from "../../materialization/graphicHierarchy.js";
+import { compositionTitleHold } from "../../materialization/compositionTitleHold.js";
 import { resolveGraphicBounds } from "../../layout/canvas.js";
 import { cloneAndFreeze } from "../../core/immutable.js";
 import { facetGapAxis, normalizeFacetGap } from "../../core/facetGap.js";
@@ -19,8 +20,9 @@ import { dispatchToCompositionViews } from "./views.js";
 // (`requestedSize`), so a later edit that changes the room the composition
 // adds (a title, a legend lane, headers, gaps, columns) shares the same size
 // out again instead of growing the figure. When the views cannot be drawn at
-// their share the figure takes the closest size they can be drawn at, and that
-// size is kept as settled (`settledSize`). The settled size stands only for
+// their share the figure takes the closest size they can be drawn at that is
+// not under the asked one, and that size is kept as settled (`settledSize`).
+// The settled size stands only for
 // what the figure drew when it was settled: a later request that leaves the
 // drawing as it was does not settle it again, but one that changes what the
 // cells hold (guides, axes, columns, gaps, headers, a legend, data) settles it
@@ -66,6 +68,17 @@ export function trackSteps(tracks) {
 function sizeOf(program) {
   const { width, height } = findCanvasGraphic(program).properties;
   return { width, height };
+}
+
+// The size the views of a figure make: the figure without the room it adds
+// only to hold a title that reaches past them. A title held that way stands
+// where it is whatever its views are asked (a figure as wide as the title is
+// no wider for narrower views), so the views share the asked size by what
+// they make, and the figure is then that and what the title passes it by.
+function viewsSizeOf(program) {
+  const size = sizeOf(program), hold = compositionTitleHold(program);
+  return hold.width === 0 && hold.height === 0 ? size
+    : { width: size.width - hold.width, height: size.height - hold.height };
 }
 
 // The size the author gave a Canvas, before it grew to hold its guides.
@@ -223,8 +236,8 @@ function facetTracks(spec) {
 // on how it got there. Later shares (`fromAsked`) start from the size the
 // cells were asked last: a cell that grew to hold its guides grows the same
 // way from a smaller ask.
-function shares(program, asked, fromAsked = false) {
-  const spec = program.compositionSpec, ids = spec.children, total = sizeOf(program);
+function shares(program, asked, fromAsked = false, measure = sizeOf) {
+  const spec = program.compositionSpec, ids = spec.children, total = measure(program);
   if (spec.type === "facet") {
     // Cells drawn at one share can differ (independent scales, a cell whose
     // guides need more room): the tracks are as large as the largest cell.
@@ -293,16 +306,16 @@ function shareOut(program, asked, editCanvas, planned, keepModes) {
 }
 
 // How far the Canvas is from the asked size on one side.
-function missOn(program, asked, side) {
-  return Math.abs(sizeOf(program)[side] - asked[side]);
+function missOn(program, asked, side, measure = sizeOf) {
+  return Math.abs(measure(program)[side] - asked[side]);
 }
 
 function onSides(asked, sides) {
   return Object.fromEntries(sides.map(side => [side, asked[side]]));
 }
 
-function missBy(program, asked) {
-  return SIDES.reduce((sum, side) => asked[side] === undefined ? sum : sum + missOn(program, asked, side), 0);
+function missBy(program, asked, measure = sizeOf) {
+  return SIDES.reduce((sum, side) => asked[side] === undefined ? sum : sum + missOn(program, asked, side, measure), 0);
 }
 
 // Whether the views hold the figure on a side: along a concatenation every
@@ -348,24 +361,46 @@ const LEAST_PACE = 0.1;
 // first build, a rebuild of the same chart (a source replay, the same rows,
 // a facet removed and made again) and an edit followed by its inverse settle
 // at the same size.
+//
+// The figure never settles under the asked size on a side while a share-out
+// draws it at or over it: a share-out that takes a side under the asked size
+// is not kept, one that brings a side up to it is, and a side still under it
+// that a larger share did not move (something other than the views holds the
+// figure there: a title, a legend) is asked for twice as much.
 function settle(program, asked, editCanvas, keepModes) {
   if (program.compositionSpec.children.length === 0) return program;
-  let next = startFrom(program, asked, keepModes), budget = SHARE_OUTS, first = true;
+  // The views first share the asked size by what they make. A figure that
+  // then holds a title past them is over the asked size by what the title
+  // passes it by: the views are asked for less only if that brings the
+  // figure back toward the asked size (a title that reaches past the first
+  // view moves in with them; one that reaches past the last stays).
+  const shared = search(startFrom(program, asked, keepModes), asked, editCanvas, keepModes, viewsSizeOf, true);
+  const hold = compositionTitleHold(shared);
+  return hold.width === 0 && hold.height === 0 ? shared
+    : search(shared, asked, editCanvas, keepModes, sizeOf, false);
+}
+
+// `measure` is the size the search brings to the asked one: what the views
+// make (`viewsSizeOf`) or the whole figure. `first`: whether the search opens
+// with the plain share.
+function search(next, asked, editCanvas, keepModes, measure, first) {
+  let budget = SHARE_OUTS;
   const pace = { width: 1, height: 1 };
+  const under = (figure, side) => asked[side] !== undefined && measure(figure)[side] < asked[side] - 0.5;
   while (budget > 0) {
     // A side the figure exceeds because its views are at their least is
     // settled: the figure grew there only as much as they need.
-    const missing = SIDES.filter(side => asked[side] !== undefined && missOn(next, asked, side) >= 0.5 &&
-      !(sizeOf(next)[side] > asked[side] && heldByViews(next, side)));
+    const missing = SIDES.filter(side => asked[side] !== undefined && missOn(next, asked, side, measure) >= 0.5 &&
+      !(measure(next)[side] > asked[side] && heldByViews(next, side)));
     if (missing.length === 0) break;
     let closer, learned = false;
     for (const sides of missing.length > 1 ? [missing, ...missing.map(side => [side])] : [missing]) {
       if (budget === 0) break;
-      const from = sizeOf(next), aim = {};
+      const from = measure(next), aim = {};
       for (const side of sides) aim[side] = from[side] + (asked[side] - from[side]) / pace[side];
-      let planned = shares(next, aim, !first), plain = first && changesAnyView(planned);
+      let planned = shares(next, aim, !first, measure), plain = first && changesAnyView(planned);
       // Cells already asked for the first share go on from what they were asked.
-      if (first && !plain) planned = shares(next, aim, true);
+      if (first && !plain) planned = shares(next, aim, true, measure);
       if (!changesAnyView(planned)) continue;
       if (!plain) budget -= 1;
       let candidate;
@@ -390,24 +425,39 @@ function settle(program, asked, editCanvas, keepModes) {
         continue;
       }
       first = false;
-      const to = sizeOf(candidate);
+      const to = measure(candidate);
+      // A side at or over the asked size is never given up for one under it,
+      // and a share-out that brings a side up to the asked size is kept.
+      const falls = SIDES.some(side => under(candidate, side) && !under(next, side));
+      const risen = sides.filter(side => under(next, side) && !under(candidate, side));
       // Every side shared out must come closer: a side the views cannot
       // bring closer (a legend that holds the height) keeps their size. The
       // plain share is where the search starts.
-      const nearer = plain || missBy(candidate, asked) <= missBy(next, asked) - 0.5 &&
-        sides.every(side => missOn(candidate, asked, side) < missOn(next, asked, side) - 0.25);
+      const nearer = plain || !falls && (risen.length > 0 ||
+        missBy(candidate, asked, measure) <= missBy(next, asked, measure) - 0.5 &&
+        sides.every(side => missOn(candidate, asked, side, measure) < missOn(next, asked, side, measure) - 0.25));
       // A share-out that moved a side it did not share farther from the asked
       // size (narrower cells that stack their legend taller) stepped too far.
       const kept = SIDES.every(side => sides.includes(side) || asked[side] === undefined ||
-        missOn(candidate, asked, side) <= missOn(next, asked, side) + 0.25);
+        missOn(candidate, asked, side, measure) <= missOn(next, asked, side, measure) + 0.25);
       // The plain share starts the search: what it moved is measured from
       // sizes the figure had before, so no pace is learned from it.
       for (const side of plain ? [] : sides) {
         // How far the share-out asked the figure to move on this side.
         const moved = planned.moves?.[side] ?? aim[side] - from[side];
-        // A side the share-out did not move at all is held where it is (the
-        // views are as small as they can be drawn): there is no pace to learn.
-        if (Math.abs(moved) < 0.5 || Math.abs(to[side] - from[side]) < 0.5) continue;
+        if (Math.abs(moved) < 0.5) continue;
+        if (Math.abs(to[side] - from[side]) < 0.5) {
+          // A side under the asked size that a larger share did not move is
+          // held by something other than the views: they are asked for twice
+          // as much. A side over it that a smaller share did not move is held
+          // where it is (the views are as small as they can be drawn, or do
+          // not hold the figure): there is no pace to learn.
+          if (moved > 0 && under(next, side)) { pace[side] /= 2; learned = true; }
+          continue;
+        }
+        // A side brought up to the asked size goes on from there at the pace
+        // of the views that now hold it, not at the one learned on the way.
+        if (nearer && risen.includes(side)) { pace[side] = 1; continue; }
         const used = pace[side];
         const learnt = Math.min(1, Math.max(LEAST_PACE, (to[side] - from[side]) / moved));
         if (nearer || kept && Math.abs(learnt - used) > 0.01) pace[side] = learnt;

@@ -159,7 +159,7 @@ function grownSize(size, failure, stepping) {
   // A measurement that asks for nothing more is not a cure, and measurements
   // that keep falling short are estimates; step instead.
   const stepped = stepping || measured.width === size.width && measured.height === size.height;
-  const next = stepped ? step : { width: Math.min(measured.width, step.width * 4), height: Math.min(measured.height, step.height * 4) };
+  const next = stepped ? step : measured;
   // A side the author already gave beyond the ceiling is kept as given.
   const capped = (side, given) => Math.max(given, Math.min(side, MAXIMUM_GROWN_SIDE));
   return { width: capped(next.width, size.width), height: capped(next.height, size.height), stepped };
@@ -169,11 +169,13 @@ function grownSize(size, failure, stepping) {
 // gave. Once the grown sides differ by more than LOPSIDED_GROWTH in how much
 // they grew, the requested shape is tried, first at the same area and then a
 // step larger at a time while its longer side stays shorter than the longer
-// side of the one-sided size: content that re-wraps when it gets the other
-// direction (a legend into columns, a title onto lines) fits a Canvas of the
-// shape its author gave, and content that does not (table rows) keeps the
-// one-sided size.
-const LOPSIDED_GROWTH = 2, SHAPE_HALVINGS = 3, SHAPE_STEP = 1.25;
+// side of the one-sided size and its area within SHAPE_AREA times that size's:
+// content that re-wraps when it gets the other direction (a legend into
+// columns, a title onto lines) fits a Canvas of the shape its author gave at
+// about the area it needs, and content that does not (table rows, a title
+// moved far along its side) keeps the one-sided size instead of a Canvas many
+// times larger.
+const LOPSIDED_GROWTH = 2, SHAPE_HALVINGS = 3, SHAPE_STEP = 1.25, SHAPE_AREA = 2;
 function* requestedShapeStages(requested, grown, tried) {
   const wider = grown.width / requested.width, taller = grown.height / requested.height;
   if (Math.max(wider, taller) <= LOPSIDED_GROWTH * Math.min(wider, taller)) return undefined;
@@ -184,7 +186,8 @@ function* requestedShapeStages(requested, grown, tried) {
   let { result } = yield* tried(scaled(high));
   while (result === undefined) {
     const next = high * SHAPE_STEP, size = scaled(next);
-    if (Math.max(size.width, size.height) >= longest || size.width >= MAXIMUM_GROWN_SIDE || size.height >= MAXIMUM_GROWN_SIDE) return undefined;
+    if (Math.max(size.width, size.height) >= longest || size.width >= MAXIMUM_GROWN_SIDE || size.height >= MAXIMUM_GROWN_SIDE ||
+        size.width * size.height > SHAPE_AREA * grown.width * grown.height) return undefined;
     low = high;
     high = next;
     ({ result } = yield* tried(size));
