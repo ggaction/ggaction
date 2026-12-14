@@ -37,6 +37,9 @@ This release makes a chart editable by appending one call: the call does not dep
 
 ### Changed behavior
 
+- **Every complete-plot action reads the same role words in the same shapes**: `category`, `value` (`"field"`, `{ field }`, `{ field, aggregate }`), `aggregate`/`summary`, `color`/`groupBy`/`split`, `x`/`y`, `theta`/`radius`, `orientation`, `data`. Kind-specific words (`field`, `stage`, `valueChannel`, `densityChannel`, `start`/`end`, `edge`) stay as synonyms, `createLayerPlot`/`createAdjacentPlot` read them in `plot.options`, and `editPlot` reads a plot the same way whichever words created it.
+- `createAreaPlot`, `createHeatmap` and `createRadarPlot` accept `{ field, aggregate }` and draw from `<id>SummaryData`; density plots turn with `orientation`.
+
 - **A Canvas size is now the size of the whole figure for facets, grids and repeats**, and later title, legend, header and data edits keep it, taking their room from the cells. State a per-cell size with an exact `plot` or `editCanvas({ ..., target: { childPath: [], facetSource: true } })`. A responsive Canvas under a facet is met as the whole figure where the cells can be drawn narrower.
 - `facet`/`facetGrid`/`repeatCharts` on a facet revise it instead of failing; a data revision lets a partition that followed the data add or drop cells; unit edits appended to a facet reach every cell.
 
@@ -201,6 +204,8 @@ This release makes a chart editable by appending one call: the call does not dep
 - An overlay through points no longer needs `orderBy`: it runs along the axis that names the points (x through a scatter), and an order that was not stated follows the plot when it is turned.
 
 ### Errors and inspection
+
+- A role word a kind lacks is refused with `reason: "no-such-role"`, `candidates` and `use` (`switchMark` on edit); a role stated twice with different values is refused with `role-conflict`, a statistic stated twice with `statistic-stated-twice`, and a role word naming a missing column with `field-unavailable` and the columns.
 
 - `removeEncoding` refuses to remove a position a drawn mark needs (`position-required`) and names a call that draws it again; an encoder call with no field, value or source is a typed `invalid-option`.
 

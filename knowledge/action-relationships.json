@@ -1357,7 +1357,8 @@
     {
       "name": "createTitle",
       "wraps": [
-        "editSemantic"
+        "editSemantic",
+        "editFacetSource"
       ]
     },
     {
@@ -1810,6 +1811,7 @@
       "name": "facet",
       "wraps": [
         "editCanvas",
+        "editFacetSource",
         "filterData",
         "editXAxisLine",
         "editXAxisTicks",
@@ -1818,8 +1820,7 @@
         "editYAxisLine",
         "editYAxisTicks",
         "editYAxisLabels",
-        "editYAxisTitle",
-        "editFacetSource"
+        "editYAxisTitle"
       ]
     },
     {
@@ -1842,7 +1843,6 @@
     {
       "name": "editFacetSource",
       "wraps": [
-        "editGraphics",
         "editXAxisLine",
         "editXAxisTicks",
         "editXAxisLabels",
@@ -1854,6 +1854,7 @@
         "editCanvas",
         "facet",
         "createTitle",
+        "editGraphics",
         "facetGrid",
         "removeTitle",
         "repeatCharts"
@@ -1882,11 +1883,15 @@
     },
     {
       "name": "editFacetScales",
-      "wraps": []
+      "wraps": [
+        "editFacetSource"
+      ]
     },
     {
       "name": "editFacetGuides",
       "wraps": [
+        "editFacetSource",
+        "removeTitle",
         "filterData",
         "editXAxisLine",
         "editXAxisTicks",
@@ -1895,9 +1900,7 @@
         "editYAxisLine",
         "editYAxisTicks",
         "editYAxisLabels",
-        "editYAxisTitle",
-        "editGraphics",
-        "removeTitle"
+        "editYAxisTitle"
       ]
     },
     {

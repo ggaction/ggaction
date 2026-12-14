@@ -40,6 +40,7 @@
 
 ### Formal values — `createWaterfallPlot`
 
+- Role words: [Role words](COMPLETE_CHARTS.md#role-words)의 `category`, `value`, `color`, `x`, `y`, `data`를 자기 option으로 읽는다. 없는 role은 `reason: "no-such-role"`로 거부한다.
 - Implemented: `createWaterfallPlot(options: TargetedOptions<CreateWaterfallPlotOptions>): ChartProgram`.
 - Proposed (NOT IMPLEMENTED): No proposal.
 - Required: `x`, `role`, `value`.
@@ -47,6 +48,7 @@
 
 ### Value coverage — `createWaterfallPlot`
 
+- ✅ Covered: role words의 모든 모양(string, `{ field }`, `{ field, aggregate }`)과 없는 role의 typed 거부 (`test/unit/actions/charts/role-vocabulary.test.js`).
 - ✅ Covered: explicit contribution roles/reset, source membership, cumulative domains, literal geometry and typed stage identity.
 - Evidence: `test/unit/waterfall-plot.test.js`, `test/unit/grammar/waterfall-plot.test.js`, `test/unit/grammar/financial-roles.test.js`, `test/charts/waterfall/public.test.js`, `test/charts/waterfall/renderer.render.js`, `test/browser/waterfall.browser.js`.
 

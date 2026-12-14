@@ -293,9 +293,8 @@ function finish(program, { id, source, data, kind, roles, summary, orientation, 
 
 export const createDotPlot = /* @__PURE__ */ action(
   { op: "createDotPlot", description: "Create raw or explicitly summarized categorical dots." },
-  function (given = {}) {
+  function (args = {}) {
     const operation = "createDotPlot";
-    const args = liftMeasure(given, operation, "summary");
     validateFacadeOptions(args, DOT_OPTIONS, operation);
     const id = resolveFacadeId(this, args.id, { defaultId: "dotPlot", operation });
     const source = resolveFacadeData(this, args.data, operation);
@@ -328,9 +327,8 @@ export const createDotPlot = /* @__PURE__ */ action(
 
 export const createLollipopPlot = /* @__PURE__ */ action(
   { op: "createLollipopPlot", description: "Create categorical value points with baseline stems." },
-  function (given = {}) {
+  function (args = {}) {
     const operation = "createLollipopPlot";
-    const args = liftMeasure(given, operation, "summary");
     validateFacadeOptions(args, LOLLIPOP_OPTIONS, operation);
     const id = resolveFacadeId(this, args.id, { defaultId: "lollipopPlot", operation });
     const source = resolveFacadeData(this, args.data, operation);
@@ -376,9 +374,8 @@ export const createLollipopPlot = /* @__PURE__ */ action(
 
 export const createDumbbellPlot = /* @__PURE__ */ action(
   { op: "createDumbbellPlot", description: "Create two categorical endpoints joined by a connector." },
-  function (given = {}) {
+  function (args = {}) {
     const operation = "createDumbbellPlot";
-    const args = liftMeasure(given, operation, "summary", ["start", "end"]);
     validateFacadeOptions(args, DUMBBELL_OPTIONS, operation);
     const id = resolveFacadeId(this, args.id, { defaultId: "dumbbellPlot", operation });
     const source = resolveFacadeData(this, args.data, operation);

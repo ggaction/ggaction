@@ -79,12 +79,14 @@ Calendar mark가 cell·월 경계·날짜 label을 concrete Rect/Path/Text로 �
 
 ### Formal values — `createCalendarPlot`
 
+- Role words: [Role words](COMPLETE_CHARTS.md#role-words)의 `color`를 자기 option으로 읽는다. 없는 role은 `reason: "no-such-role"`로 거부한다.
 - Implemented: `createCalendarPlot(options?: TargetedOptions<CalendarPlotOptions>): ChartProgram`.
 - Planned: 추가 값 없음.
 - Proposed (NOT IMPLEMENTED): arbitrary row encodings on calendar coordinates.
 
 ### Value coverage — `createCalendarPlot`
 
+- ✅ Covered: role words의 모든 모양(string, `{ field }`, `{ field, aggregate }`)과 없는 role의 typed 거부 (`test/unit/actions/charts/role-vocabulary.test.js`).
 - ✅ Covered: shortest call, explicit references, empty/zero days, scale/legend closure, labels, effects, exact day identity and four renderer pairs.
 - Evidence: `test/unit/resources/calendar-plots.test.js`, `test/charts/calendar/public.test.js`, `test/charts/calendar/png.render.js`, `test/charts/calendar/renderer.render.js`, `test/browser/calendar.browser.js`.
 

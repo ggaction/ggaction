@@ -30,7 +30,7 @@ p.createPiePlot({ category: "group", radius: { aggregate: "count" } });
 p.createPiePlot({ category: "group", radius: { field: "radius", aggregate: "count" } });
 // @ts-expect-error sum radius requires a field
 p.createPiePlot({ category: "group", radius: { aggregate: "sum" } });
-// @ts-expect-error radius belongs to pie rather than measured rose options
+// On a rose the value runs along the radius, so radius names it.
 p.createRosePlot({ category: "group", radius: "radius" });
 p.createScale({ id: "radius", radialMapping: "area" });
 p.editScale({ id: "radius", radialMapping: "radius-length" });

@@ -181,6 +181,12 @@ reports it with `reason: "axis-title-kept"` until you write another with
 `editXAxisTitle` or `editYAxisTitle` (in `use`). `color: false` also puts down
 a series bound after the plot was made with `encodeColor({ field })`.
 
+A role a kind does not have at all, such as `value` on a dumbbell plot (which
+measures `start` and `end`), is refused the same way and names the kind that
+has it. Every `create*Plot` action reads the same words, so a plot can be made
+in them too: `createBarPlot({ category: "region", value: { field: "sales", aggregate: "sum" } })`.
+The [role-word table](api/basic-charts.md) lists them for each kind.
+
 `editPlot` also takes any option of the action that created the plot, under
 the same name: `y` for a bar plot, `summary` for a dot or lollipop plot, `field`
 and `maxBins` for a histogram. An object option keeps the keys you do not

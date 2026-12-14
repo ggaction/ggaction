@@ -26,8 +26,8 @@ const FACADE_CONTRACTS = Object.freeze([
   ["createBarPlot", "CreateBarPlotOptions", "BASIC_CHARTS.md"],
   ["createHistogram", "CreateHistogramOptions", "BASIC_CHARTS.md"],
   ["createHeatmap", "CreateHeatmapOptions", "BASIC_CHARTS.md"],
-  ["createGradientPlot", "GradientPlotOptions", "GRADIENT_PLOTS.md"],
-  ["createBoxPlot", "BoxPlotOptions", "COMPOSITE_MARKS.md"],
+  ["createGradientPlot", "CreateGradientPlotOptions", "GRADIENT_PLOTS.md"],
+  ["createBoxPlot", "CreateBoxPlotOptions", "COMPOSITE_MARKS.md"],
   ["createParallelCoordinates", "CreateParallelCoordinatesOptions", "BASIC_CHARTS.md"]
 ]);
 const FACADE_ACTIONS = Object.freeze(FACADE_CONTRACTS.map(([name]) => name));

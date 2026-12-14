@@ -2823,6 +2823,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `labels` | Optional / branch-dependent | `false \| PyramidLabelPaint \| undefined` |
 | `color` | Optional / branch-dependent | `false \| PyramidColor \| undefined` |
 | `clip` | Optional / branch-dependent | `boolean \| undefined` |
+| `category` | Optional / branch-dependent | `PlotCategoryRole` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
@@ -2920,6 +2921,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `clip` | Optional / branch-dependent | `boolean \| undefined` |
 | `guides` | Optional / branch-dependent | `false \| ColorGuides \| undefined` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `category` | Optional / branch-dependent | `PlotCategoryRole` |
 
 </details>
 
@@ -3016,6 +3018,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `clip` | Optional / branch-dependent | `boolean \| undefined` |
 | `guides` | Optional / branch-dependent | `false \| ColorGuides \| undefined` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `category` | Optional / branch-dependent | `(PlotCategoryRole \| undefined) & PlotCategoryRole` |
+| `y` | Optional / branch-dependent | `(PlotMeasureRole \| undefined) & PlotMeasureRole` |
 
 </details>
 
@@ -3116,6 +3120,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `curve` | Optional / branch-dependent | `CurveInterpolation \| undefined` |
 | `tension` | Optional / branch-dependent | `number \| undefined` |
 | `guides` | Optional / branch-dependent | `false \| ColorGuides \| PolarPathGuideOptions \| undefined` |
+| `split` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
+| `value` | Optional / branch-dependent | `PlotMeasureRole` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
 
 </details>

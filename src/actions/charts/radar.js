@@ -19,6 +19,7 @@ import {
   omitUndefinedOptions,
   resolveFacadeData,
   resolveFacadeId,
+  summarizeMeasure,
   validateFacadeOptions
 } from "./shared.js";
 
@@ -281,6 +282,12 @@ export const createRadarPlot = /* @__PURE__ */ action(
     let radarPlot;
     if (longForm) {
       category = normalizeCategory(args.category, operation);
+      // A summarized value is drawn from its rows summarized per category and series.
+      const summarized = summarizeMeasure(this, { id, data: source, operation,
+        measure: isPlainObject(args.value) ? args.value : undefined, groupBy: [category.field, ...seriesFields] });
+      if (summarized !== undefined) {
+        return summarized.program.createRadarPlot({ ...args, id, data: summarized.data, value: summarized.measure });
+      }
       radarValue = normalizeValue(args.value, operation);
       order = orderedCategories(sourceRows, category.field, args.order, operation);
       validateRadarRows(sourceRows, {

@@ -1460,10 +1460,10 @@ Behavior, inference, resets, and errors: [editErrorBand and editErrorBandBoundar
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
 ```typescript
-createBoxPlot(options?: TargetedOptions<BoxPlotOptions>): ChartProgram;
+createBoxPlot(options?: TargetedOptions<CreateBoxPlotOptions>): ChartProgram;
 ```
 
-Named option contracts: [`TargetedOptions`](./../types.md#type-targetedoptions) · [`BoxPlotOptions`](./../types.md#type-boxplotoptions).
+Named option contracts: [`TargetedOptions`](./../types.md#type-targetedoptions) · [`CreateBoxPlotOptions`](./../types.md#type-createboxplotoptions).
 
 <details markdown="1">
 <summary>Declared options</summary>
@@ -1474,7 +1474,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | --- | --- | --- |
 | `summary` | Optional / branch-dependent | `BoxPlotSummaryFields \| undefined` |
 | `id` | Optional / branch-dependent | `string \| undefined` |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `target` | Optional / branch-dependent | `string \| undefined` |
 | `data` | Optional / branch-dependent | `string \| undefined` |
 | `x` | Optional / branch-dependent | `string \| BoxPlotPositionChannel \| undefined` |
 | `y` | Optional / branch-dependent | `string \| BoxPlotPositionChannel \| undefined` |
@@ -1487,6 +1487,11 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `median` | Optional / branch-dependent | `(StrokeStyleDetails & { width?: "auto" \| { pixels: number; } \| undefined; stroke?: string \| undefined; strokeWidth?: number \| undefined; }) \| undefined` |
 | `outlier` | Optional / branch-dependent | `(StrokeStyleDetails & { fill?: string \| undefined; shape?: PointShape \| undefined; radius?: number \| undefined; opacity?: number \| undefined; }) \| undefined` |
 | `guides` | Optional / branch-dependent | `false \| BoxPlotGuideOptions \| undefined` |
+| `groupBy` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
+| `split` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
+| `category` | Optional / branch-dependent | `PlotCategoryRole` |
+| `value` | Optional / branch-dependent | `PlotMeasureRole` |
+| `orientation` | Optional / branch-dependent | `PlotOrientationRole \| undefined` |
 
 </details>
 
@@ -1561,10 +1566,10 @@ IDs. [Box plots](../../api/box-plots.md#editing-a-box-plot)
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
 ```typescript
-createGradientPlot(options?: TargetedOptions<GradientPlotOptions>): ChartProgram;
+createGradientPlot(options?: TargetedOptions<CreateGradientPlotOptions>): ChartProgram;
 ```
 
-Named option contracts: [`TargetedOptions`](./../types.md#type-targetedoptions) · [`GradientPlotOptions`](./../types.md#type-gradientplotoptions).
+Named option contracts: [`TargetedOptions`](./../types.md#type-targetedoptions) · [`CreateGradientPlotOptions`](./../types.md#type-creategradientplotoptions).
 
 <details markdown="1">
 <summary>Declared options</summary>
@@ -1574,7 +1579,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `id` | Optional / branch-dependent | `string \| undefined` |
-| `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `target` | Optional / branch-dependent | `string \| undefined` |
 | `data` | Optional / branch-dependent | `string \| undefined` |
 | `x` | Optional / branch-dependent | `string \| BoxPlotPositionChannel \| undefined` |
 | `y` | Optional / branch-dependent | `string \| BoxPlotPositionChannel \| undefined` |
@@ -1585,6 +1590,11 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `gradient` | Optional / branch-dependent | `GradientPlotAppearanceOptions \| undefined` |
 | `center` | Optional / branch-dependent | `false \| GradientPlotCenterOptions \| undefined` |
 | `guides` | Optional / branch-dependent | `false \| GradientPlotGuideOptions \| undefined` |
+| `groupBy` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
+| `split` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
+| `category` | Optional / branch-dependent | `PlotCategoryRole` |
+| `value` | Optional / branch-dependent | `PlotMeasureRole` |
+| `orientation` | Optional / branch-dependent | `PlotOrientationRole \| undefined` |
 
 </details>
 
@@ -1657,10 +1667,10 @@ one immutable raw-source profile revision; appearance-only edits retain it.
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
 ```typescript
-createViolinPlot(options: TargetedOptions<ViolinPlotOptions>): ChartProgram;
+createViolinPlot(options: TargetedOptions<CreateViolinPlotOptions>): ChartProgram;
 ```
 
-Named option contracts: [`TargetedOptions`](./../types.md#type-targetedoptions) · [`ViolinPlotOptions`](./../types.md#type-violinplotoptions).
+Named option contracts: [`TargetedOptions`](./../types.md#type-targetedoptions) · [`CreateViolinPlotOptions`](./../types.md#type-createviolinplotoptions).
 
 <details markdown="1">
 <summary>Declared options</summary>
@@ -1679,6 +1689,10 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `density` | Optional / branch-dependent | `ViolinPlotDensityOptions \| undefined` |
 | `area` | Optional / branch-dependent | `ViolinPlotAreaOptions \| undefined` |
 | `guides` | Optional / branch-dependent | `false \| CartesianCategoricalGuideOptions \| undefined` |
+| `groupBy` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
+| `category` | Optional / branch-dependent | `PlotCategoryRole` |
+| `value` | Optional / branch-dependent | `PlotMeasureRole` |
+| `orientation` | Optional / branch-dependent | `PlotOrientationRole \| undefined` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
@@ -1931,7 +1945,13 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `color` | Optional / branch-dependent | `string \| { field: string; fieldType?: "nominal" \| "ordinal" \| undefined; scale?: NonPointCategoricalColorScaleOptions \| undefined; palette?: Palette \| undefined; layout?: "overlay" \| undefined; } \| undefined` |
 | `area` | Optional / branch-dependent | `(StrokeStyleDetails & { clip?: boolean \| undefined; fill?: FillPaint \| undefined; opacity?: number \| undefined; stroke?: string \| undefined; strokeWidth?: number \| undefined; curve?: CurveInterpolation \| undefined; }) \| undefined` |
 | `guides` | Optional / branch-dependent | `false \| DensityPlotGuideOptions \| undefined` |
+| `category` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
+| `split` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `value` | Optional / branch-dependent | `PlotMeasureRole` |
+| `orientation` | Optional / branch-dependent | `PlotOrientationRole \| undefined` |
+| `x` | Optional / branch-dependent | `PlotMeasureRole` |
+| `y` | Optional / branch-dependent | `PlotMeasureRole` |
 
 </details>
 
@@ -1991,7 +2011,9 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `palette` | Optional / branch-dependent | `HorizonPaletteOptions \| undefined` |
 | `area` | Optional / branch-dependent | `(StrokeStyleDetails & { clip?: boolean \| undefined; opacity?: number \| undefined; stroke?: string \| undefined; strokeWidth?: number \| undefined; curve?: CurveInterpolation \| undefined; }) \| undefined` |
 | `guides` | Optional / branch-dependent | `false \| HorizonPlotGuideOptions \| undefined` |
+| `split` | Optional / branch-dependent | `PlotSeriesRole \| undefined` |
 | `target` | Optional / branch-dependent | `ActionTargetList \| ScopedActionTarget` |
+| `value` | Optional / branch-dependent | `PlotMeasureRole` |
 
 </details>
 

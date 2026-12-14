@@ -94,12 +94,13 @@ Resources and data:
 | `domain-required` | A scale has no rows to infer its domain from | Rows, or an explicit scale `domain` |
 | `no-selection` | The action needs a selection and the chart has none, such as `highlightMarks` without `select` | `selectMarks` (in `use`), or pass `select` to the action |
 
-Revising or redrawing a plot with `editPlot` and `switchMark`:
+Creating a plot with a `create*Plot` action, and revising or redrawing it with `editPlot` and `switchMark`:
 
 | `reason` | The call was rejected because | Next call |
 | --- | --- | --- |
-| `no-such-role` | The plot kind has no such role, such as `aggregate` on a scatter plot, which draws one mark per row | Leave the role out |
-| `single-orientation` | `orientation` was given to a kind that has one orientation, such as a density plot or a pie | Leave `orientation` out |
+| `no-such-role` | A `create*Plot` action or `editPlot` was given a role the plot kind does not have, such as `aggregate` on a scatter plot (which draws one mark per row), `value` on a dumbbell (which measures `start` and `end`), or `color` on a horizon plot; `candidates` lists the roles the kind has | Leave the role out, or the sibling action in `use`, which has the role (`createDotPlot` for a summary or a single value) |
+| `single-orientation` | `orientation` was given, when creating or editing a plot, to a kind that has one orientation, such as a pie or an ECDF | Leave `orientation` out |
+| `role-conflict` | One role was stated twice with two different values, such as `category` beside the position it names or `orientation` beside positions that stand the other way | State the role once |
 | `role-missing` | The new kind needs a position the current plot cannot supply, such as a category for a histogram redrawn as bars; `optionPath` names the option and `candidates` lists the fields | The same call with both positions named, such as `switchMark({ to: "bar", x: "country", y: "revenue" })` |
 | `not-a-total` | A part-of-whole kind was requested for a summary that does not add up, such as a mean; `candidates` lists the totals | The same call with a total, such as `switchMark({ to: "pie", aggregate: "sum" })` |
 | `not-a-part-of-whole` | A pie, rose, or radial bar plot was asked for a summary that is not a count or a sum; `candidates` lists both | `aggregate: "sum"` or `"count"`. For a mean, append `switchMark({ to: "bar" })` and then `editPlot({ aggregate: "mean" })` |

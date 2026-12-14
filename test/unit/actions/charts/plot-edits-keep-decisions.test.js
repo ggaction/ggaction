@@ -288,11 +288,14 @@ test("a statistic editPlot is given takes effect or is refused with what the plo
     () => base(cells).createScatterPlot({ id: "m", x: "v", y: "w" }).editPlot({ value: { field: "v", aggregate: "mean" } }),
     () => base(cells).createScatterPlot({ id: "m", x: "v", y: "w" }).editPlot({ y: { field: "w", aggregate: "mean" } }),
     () => base(cells).createHistogram({ id: "m", field: "v" }).editPlot({ value: { field: "w", aggregate: "mean" } }),
-    () => base(cells).createHeatmap({ id: "m", x: "cat", y: "series", color: "v" }).editPlot({ value: { field: "w", aggregate: "mean" } }),
     () => base(observations).createBoxPlot({ id: "m", x: "group", y: "value" }).editPlot({ aggregate: "mean" })
   ]) {
     assert.equal(refusal(run).reason, "no-such-role");
   }
+  // A heatmap summarizes its rows first, so a statistic takes effect there.
+  assert.deepEqual(drawn(base(cells).createHeatmap({ id: "m", x: "cat", y: "series", color: "v" })
+    .editPlot({ value: { field: "w", aggregate: "mean" } })),
+  drawn(base(cells).createHeatmap({ id: "m", x: "cat", y: "series", color: { field: "w", aggregate: "mean" } })));
   // Two statistics in one call leave nothing to draw.
   const twice = refusal(() => bars().editPlot({ value: { field: "v", aggregate: "max" }, summary: "sum" }));
   assert.equal(twice.reason, "statistic-stated-twice");

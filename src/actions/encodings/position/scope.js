@@ -11,3 +11,9 @@ export function withPositionScaleBindings(args, bindings, apply) {
   }
 }
 export function positionScaleBindings(args) { return scopes.get(args) ?? {}; }
+// A reading that restates the arguments in other words keeps their bindings.
+export function carryPositionScaleBindings(from, to) {
+  const bindings = scopes.get(from);
+  if (bindings !== undefined && to !== from && to !== null && typeof to === "object") scopes.set(to, bindings);
+  return to;
+}

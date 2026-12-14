@@ -51,6 +51,7 @@
 
 ### Formal values — `createTablePlot`
 
+- Role words: [Role words](COMPLETE_CHARTS.md#role-words)의 `color`, `data`, `groupBy`, `split`를 자기 option으로 읽는다. 없는 role은 `reason: "no-such-role"`로 거부한다.
 - Implemented: `createTablePlot(options: TargetedOptions<CreateTablePlotOptions>): ChartProgram`.
 - Proposed (NOT IMPLEMENTED): No proposal.
 - Required: `columns`.
@@ -58,6 +59,7 @@
 
 ### Value coverage — `createTablePlot`
 
+- ✅ Covered: role words의 모든 모양(string, `{ field }`, `{ field, aggregate }`)과 없는 role의 typed 거부 (`test/unit/actions/charts/role-vocabulary.test.js`).
 - ✅ Covered: literal cell/data/text oracles, primitive four-output parity, typed identity, source/facet/nested/font/strict types, five authentic datasets and the same source-free archive on Node20/22/24.
 - Evidence: `test/unit/grammar/table-cells.test.js`, `test/unit/grammar/table-data.test.js`, `test/unit/materialization/table-content.test.js`, `test/unit/table-plot.test.js`, `test/charts/table/public.test.js`, `test/charts/table/renderer.render.js`, `test/browser/table.browser.js`, `test/contracts/table-types.test.js`, `test/contracts/realistic-table-plots.test.js`, `scripts/consumers/fixtures/node/table-plots.mjs`.
 
