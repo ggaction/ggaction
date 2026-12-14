@@ -315,6 +315,10 @@ function restoreCategoryOrders(program, intent, operation, scales) {
           target: captured.id, candidates
         });
       }
+      // A list of values orders the field it was stated for; a new category
+      // field has none of them and comes in its default order. A rule (`by`)
+      // orders whatever the axis shows.
+      if (entry.order.values !== undefined && layer.encoding[channel].field !== entry.field) continue;
       // An order by what the plot draws is asked for again: by the plot's
       // statistic now. Where the revised plot draws no single summary per
       // category, the categories keep the order they had.
@@ -428,7 +432,7 @@ export function reattachOwnerIntent(program, recorded, operation, {
   next = restoreCategoryOrders(next, intent, operation, scales);
   next = restoreTargetSelections(next, intent.selections, operation);
   next = restoreLayerEncodings(next, intent.layers, operation, { part: "conditionals", revised: channels, baseline: unrevised });
-  next = restoreMarkLabels(next, intent.labels, operation);
+  next = restoreMarkLabels(next, intent.labels, operation, intent.owner);
   const replayed = restoreDrawOrder(replayMarkFilters(next, intent.filters, operation, { sourceReplaced }),
     intent, recorded.owner);
   // The rebuilt owner stays the current mark; the data in view is its filtered

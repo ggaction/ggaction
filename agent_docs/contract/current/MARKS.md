@@ -574,8 +574,10 @@ mark/guide를 다시 계산한다. Explicit domain과 consumer가 없는 named s
   category의 inferred series를 합치지 않는다. Explicit group과 한 series 안의 color uniqueness는 strict하다.
   Aggregate/bin/parallel/polar 및 다른 appearance channel의 fallback 범위는 확대하지 않는다.
   Evidence: `test/unit/actions/encodings/categorical-line-unknown.test.js`.
-- Raw Cartesian singleton series는 위치/domain/범례 identity를 보존하고 단일 M command로 materialize한다.
-  선분이나 가짜 관측값을 만들지 않는다. Direct/pathOrder에 적용하며 aggregate/Polar의 최소 점 수는 유지한다.
+- 한 점뿐인 line series는 위치/domain/범례 identity를 보존하고 단일 M command로 materialize한다.
+  선분이나 가짜 관측값을 만들지 않는다. Series를 어떻게 나누었든(direct, pathOrder, aggregate, Polar) 같으며,
+  모든 series가 한 점이어도(범주 field로 색을 나눈 line) 거부하지 않는다.
+  Evidence: `test/unit/actions/marks/path-single-point-series.test.js`.
 - Creation-time `stroke`/`opacity`는 wrapped `editLineMark`로 적용해 direct edit과 같은 validation/config를 사용한다.
 - Effect: semantic `line` layer와 길이 0의 path collection을 만든다. x/y encoding이 완성되기
   전에는 path가 없다.
@@ -755,6 +757,7 @@ Horizontal Cartesian lines transpose the same series derivation when X is quanti
   `test/unit/actions/marks/edit-area-mark.test.js`, density and regression chart tests.
 
 - `missing`: Implemented `"error"|"break"`, 기본 error. Semantic mark.missing에만 저장한다. Break는 raw Area 측정 endpoint의 null/undefined에서 2점 이상 segment로 나누며 density/horizon 재해석을 거부한다.
+  한 점뿐인 series(또는 segment)는 고립 표본으로 path를 만들지 않고 domain에만 기여한다. 모든 series가 한 점이어도 빈 path collection이다.
 - 명시적 break 뒤 인접한 유효 sample이 없으면 유한한 원래 좌표 domain을 유지하는 빈 path collection이다.
   Sparse grouped Area는 `createCompleteData`로 먼저 정렬한다. count/sum의 명시적 zero fill과 mean의 null gap은 구분한다.
 - Evidence: test/unit/actions/encodings/area-endpoints.test.js.
@@ -1191,7 +1194,7 @@ Horizontal Cartesian lines transpose the same series derivation when X is quanti
 - Omitting both `select` and `selection` labels every source final item. `select` accepts the existing `MarkSelector` grammar;
   `selection` names one stored selection whose target must equal the label source. These branches are exclusive. Requested
   state is stored as `labelAuthoring.selection` with kind `all`, `inline`, or `named`; resolved keys and row indices are never
-  stored. Empty membership is a successful empty Text collection and does not alter the source body or scale domain.
+  stored. Labels created without `field`/`value`/`content` store `labelAuthoring.inferred: true`, so a rebuild re-infers content. Empty membership is a successful empty Text collection and does not alter the source body or scale domain.
 - Inline and named selectors evaluate the source's current unhighlighted final-item grain after mark filtering. Rank selectors
   choose membership with the existing count/ties rules, then labels retain source item order. Named selection edits replay
   dependent labels before source highlights are reapplied. Removing a referenced named selection is rejected until the label

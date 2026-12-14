@@ -77,7 +77,10 @@ export const orderCategories = /* @__PURE__ */ closedAction(
     const { layer, encoding, dataset, channel } = resolveCategoryOrderAssignment(this, args, "orderCategories");
     const follows = args.values === undefined && args.by === undefined;
     const order = normalizeCategoryOrder(follows ? { ...args, by: ownMeasure(this, layer, channel) } : args);
-    resolveCategoryOrder(categoryOrderDataset(this, layer, dataset, order).values, encoding.field, order);
+    // Only a list the author states is checked against the data; one a rebuild
+    // hands back is the stored list, whose absent values are skipped.
+    resolveCategoryOrder(categoryOrderDataset(this, layer, dataset, order).values, encoding.field, order,
+      { strict: this.actionStack.length === 1 });
     const edited = this.editSemantic({
       property: `layer[${layer.id}].encoding.${channel}.categoryOrder`,
       value: order
