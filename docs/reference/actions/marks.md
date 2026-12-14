@@ -123,8 +123,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `id` | Optional / branch-dependent | `string \| undefined` |
-| `source` | Required | `string` |
-| `axis` | Required | `"x" \| "y"` |
+| `source` | Optional / branch-dependent | `string \| undefined` |
+| `axis` | Optional / branch-dependent | `"x" \| "y" \| undefined` |
 | `population` | Optional / branch-dependent | `"boundData" \| "visibleItems" \| undefined` |
 | `field` | Optional / branch-dependent | `string \| undefined` |
 | `groupBy` | Optional / branch-dependent | `string \| undefined` |
@@ -217,7 +217,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `lineCap` | Optional / branch-dependent | `"butt" \| "round" \| "square" \| undefined` |
 | `lineJoin` | Optional / branch-dependent | `"bevel" \| "miter" \| "round" \| undefined` |
 | `miterLimit` | Optional / branch-dependent | `number \| undefined` |
-| `axis` | Optional / branch-dependent | `"x" \| "y"` |
+| `axis` | Optional / branch-dependent | `"x" \| "y" \| undefined` |
 | `population` | Optional / branch-dependent | `"boundData" \| "visibleItems" \| undefined` |
 | `field` | Optional / branch-dependent | `string \| undefined` |
 | `groupBy` | Optional / branch-dependent | `string \| undefined` |
@@ -293,7 +293,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `opacity` | Optional / branch-dependent | `number \| undefined` |
 | `stroke` | Optional / branch-dependent | `string \| false \| undefined` |
 | `strokeWidth` | Optional / branch-dependent | `number \| undefined` |
-| `axis` | Optional / branch-dependent | `"x" \| "y"` |
+| `axis` | Optional / branch-dependent | `"x" \| "y" \| undefined` |
 | `population` | Optional / branch-dependent | `"boundData" \| "visibleItems" \| undefined` |
 | `field` | Optional / branch-dependent | `string \| undefined` |
 | `groupBy` | Optional / branch-dependent | `string \| undefined` |

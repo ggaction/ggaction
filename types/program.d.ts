@@ -6528,8 +6528,9 @@ export type ReferenceStatistic =
   | { readonly op: "quantile"; readonly probability: number; readonly p?: never };
 type DynamicReferenceBinding = {
   readonly id?: string;
-  readonly source: string;
-  readonly axis: "x" | "y";
+  /** Default: the current mark, and the one axis it measures along. */
+  readonly source?: string;
+  readonly axis?: "x" | "y";
   /** Distribution/endpoint measurement axes and quantitative Horizon X use original bound observations, retaining multiplicity. Horizon folded Y is unsupported. */
   readonly population?: "boundData" | "visibleItems";
   readonly field?: string;

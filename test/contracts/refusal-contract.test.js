@@ -41,15 +41,15 @@ const CHARTS = Object.freeze({
   gradient: () => start().createGradientPlot({ id: MARK, x: "country", y: "sales" }),
   raincloud: () => start().createRaincloudPlot({ id: MARK, category: "country", value: "sales" }),
   dumbbell: () => start().createDumbbellPlot({ id: MARK, category: "country", start: "price", end: "sales", summary: "mean" }),
-  strictLegend: () => chart().createCanvas({ width: 260, height: 200, layout: "strict" }).createData({ id: "sales", values: ROWS })
-    .createLinePlot({ id: MARK, x: "year", y: { field: "sales", aggregate: "mean" }, color: "country" })
+  strict: () => chart().createCanvas({ width: 420, height: 300, layout: "strict" }).createData({ id: "sales", values: ROWS })
+    .createBarPlot({ id: MARK, x: "country", y: { field: "sales", aggregate: "sum" } })
 });
 
 // Requests that read nothing from the chart they extend, and requests that
 // name what each chart holds: its datasets, its marks and their parts.
 // A chart beyond the append-only kinds takes the requests of the kind it is
 // built on, or failing one the requests every kind takes.
-const BUILT_ON = Object.freeze({ twoMarks: "bar", labelledDot: "dot", basic: "bar" });
+const BUILT_ON = Object.freeze({ twoMarks: "bar", labelledDot: "dot", basic: "bar", strict: "bar" });
 const like = kind => kind in CHART_KINDS ? kind : BUILT_ON[kind];
 const recorder = new Proxy({}, { get: (_, action) => options => ({ action, options }) });
 const appended = kind => like(kind) === undefined ? [] :
@@ -101,15 +101,15 @@ const GENERIC = Object.freeze([
 // Requests no chart should draw as asked: a field the data lacks, a role word
 // of another kind, a series on a kind that keeps one per category or none, a
 // value out of its domain, an option the call does not take, and calls that
-// need something the chart lacks. `follow` is the call that must then run in
-// full when the refusal names it in `use` (its `target` is the refusal's).
+// need something the chart lacks. `follow` gives, per action, the call that
+// must then run in full when the refusal names it in `use` (with its `target`).
 const WRONG = Object.freeze([
   { action: "editPlot", options: { category: "absent" } },
   { action: "editPlot", options: { value: "absent" } },
   { action: "editPlot", options: { start: "price" } },
-  { action: "editPlot", options: { color: "segment" }, follow: { to: "bar", color: "segment" } },
+  { action: "editPlot", options: { color: "segment" }, follow: { switchMark: { to: "bar", color: "segment" } } },
   { action: "editPlot", options: { color: null } },
-  { action: "encodeColor", options: { field: "segment" }, follow: { to: "bar", color: "segment" } },
+  { action: "encodeColor", options: { field: "segment" }, follow: { switchMark: { to: "bar", color: "segment" } } },
   { action: "encodeColor", options: { field: "absent" } },
   { action: "switchMark", options: { to: "nope" } },
   { action: "switchMark", options: { to: "dumbbell" } },
@@ -188,8 +188,8 @@ function contractBreaches(program, request, name) {
     if (undeclared.length > 0) breaches.push(`${name}: undeclared details ${undeclared.join(", ")}`);
     if (INTERNAL.test(error.message)) breaches.push(`${name}: names something internal: ${error.message}`);
     // (b) a follow-up the table states runs in full
-    if (request.follow !== undefined && details.use !== undefined && typeof program[details.use] === "function") {
-      const followed = call(program, { action: details.use, options: { ...request.follow,
+    if (request.follow?.[details.use] !== undefined && typeof program[details.use] === "function") {
+      const followed = call(program, { action: details.use, options: { ...request.follow[details.use],
         ...(details.target === undefined ? {} : { [USE_OPTION[details.use] ?? "target"]: details.target }) } });
       if (followed.error !== undefined) breaches.push(`${name}: use ${details.use} fails: ${followed.error.message}`);
     }

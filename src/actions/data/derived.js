@@ -162,6 +162,14 @@ function assertIndependentMark(program, layer) {
       typeof program.editPlot === "function" ? "editPlot" : undefined);
   }
   const source = findDataset(program, layer.data);
+  // A plot that derived the rows its mark reads (a dot plot's summary) reads
+  // its own data: the mark is rebound through the plot.
+  const plot = program.materializationConfigs.plots?.[plotOwner(program, layer.id) ?? layer.id];
+  if (plot !== undefined && source?.transform !== undefined && plot.options?.data !== layer.data) {
+    const owner = plotOwner(program, layer.id) ?? layer.id;
+    throw chartOwned(`Mark "${layer.id}" draws rows its plot derived from its data; the plot reads the data.`, layer.id, owner,
+      typeof program.editPlot === "function" ? "editPlot" : undefined);
+  }
   const transform = source?.transform?.[0]?.type;
   if (["density", "ecdf", "horizon", "markFilter"].includes(transform)) {
     const owner = plotOwner(program, layer.id) ?? layer.id;

@@ -961,7 +961,12 @@ Horizontal Cartesian lines transpose the same series derivation when X is quanti
 ## `createStatisticalReference`
 
 - Approved scope: the user explicitly requested one native statistical action for the unified Add statistic card.
-- Signature: `createStatisticalReference({ id?, source, axis, population?, field?, groupBy?, statistic?, statistics?, ...style })`.
+- Signature: `createStatisticalReference({ id?, source?, axis?, population?, field?, groupBy?, statistic?, statistics?, ...style })`.
+- `source`를 생략하면 다른 action처럼 현재 mark(`context.currentMark`)이고, 없으면 `code: "missing-resource"`, `optionPath: "source"`,
+  `candidates`(layer id)로 거부한다. `axis`를 생략하면 source가 quantitative position을 하나만 가질 때 그 축이고, 둘이거나 없으면
+  `reason: "role-missing"`, `optionPath: "axis"`, `candidates: ["x", "y"]`로 거부한다. 같은 규칙이 `createReferenceLine`/
+  `createReferenceBand`의 statistical branch에 적용된다(`normalizeDynamicReference`, `src/actions/marks/references.js`).
+  `statistic`은 `"mean"`처럼 operation 이름만 써도 `{ op }`와 같다.
 - Full API Aggregate create-only facade. A wrapped child `createReferenceLine` or `createReferenceBand`
   owns the existing Rule/Rect semantic configuration, derived dataset, validation and materialization.
   Grouped source-color defaults additionally wrap `encodeStroke`; no new grammar.

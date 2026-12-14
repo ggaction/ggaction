@@ -7205,7 +7205,7 @@
       "inference": [
         {
           "input": "source",
-          "strategy": "explicit"
+          "strategy": "explicit-current-unique-or-error"
         },
         {
           "input": "target",
@@ -7231,13 +7231,13 @@
         },
         {
           "name": "source",
-          "required": true,
-          "type": "string"
+          "required": false,
+          "type": "string | undefined"
         },
         {
           "name": "axis",
-          "required": true,
-          "type": "\"x\" | \"y\""
+          "required": false,
+          "type": "\"x\" | \"y\" | undefined"
         },
         {
           "name": "population",
@@ -7546,7 +7546,7 @@
         {
           "name": "axis",
           "required": false,
-          "type": "\"x\" | \"y\""
+          "type": "\"x\" | \"y\" | undefined"
         },
         {
           "name": "population",
@@ -7802,7 +7802,7 @@
         {
           "name": "axis",
           "required": false,
-          "type": "\"x\" | \"y\""
+          "type": "\"x\" | \"y\" | undefined"
         },
         {
           "name": "population",
