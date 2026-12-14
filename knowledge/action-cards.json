@@ -24473,7 +24473,8 @@
         "H3"
       ],
       "wraps": [
-        "editSemantic"
+        "editSemantic",
+        "editFacetSource"
       ],
       "editableVia": [
         "editTitle"
@@ -33355,6 +33356,7 @@
       ],
       "wraps": [
         "editCanvas",
+        "editFacetSource",
         "filterData",
         "editXAxisLine",
         "editXAxisTicks",
@@ -33363,8 +33365,7 @@
         "editYAxisLine",
         "editYAxisTicks",
         "editYAxisLabels",
-        "editYAxisTitle",
-        "editFacetSource"
+        "editYAxisTitle"
       ],
       "editableVia": [
         "editFacetSource",
@@ -33829,7 +33830,6 @@
         "H3"
       ],
       "wraps": [
-        "editGraphics",
         "editXAxisLine",
         "editXAxisTicks",
         "editXAxisLabels",
@@ -33841,6 +33841,7 @@
         "editCanvas",
         "facet",
         "createTitle",
+        "editGraphics",
         "facetGrid",
         "removeTitle",
         "repeatCharts"
@@ -34132,7 +34133,9 @@
       "authoringRoles": [
         "H3"
       ],
-      "wraps": [],
+      "wraps": [
+        "editFacetSource"
+      ],
       "editableVia": [
         "editFacetScales"
       ],
@@ -34266,6 +34269,8 @@
         "H3"
       ],
       "wraps": [
+        "editFacetSource",
+        "removeTitle",
         "filterData",
         "editXAxisLine",
         "editXAxisTicks",
@@ -34274,9 +34279,7 @@
         "editYAxisLine",
         "editYAxisTicks",
         "editYAxisLabels",
-        "editYAxisTitle",
-        "editGraphics",
-        "removeTitle"
+        "editYAxisTitle"
       ],
       "editableVia": [
         "editFacetGuides"

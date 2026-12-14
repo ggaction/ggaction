@@ -985,6 +985,16 @@ function buildSelectionCoverage(factors) {
   return finish(vconcat({ id: "selectionPanels", programs: panels }), factors.dataset, "Selection, filtering, and highlight lifecycle coverage");
 }
 
+function pointPositionsForRemoval(program, target, channel) {
+  return ["theta", "radius"].includes(channel)
+    ? program
+        .encodeR({ target, field: "positiveY", scale: { id: `remove-r-${channel}` } })
+        .encodeTheta({ target, field: "angle", scale: { id: `remove-theta-${channel}` } })
+    : program
+        .encodeX({ target, field: "positiveX", scale: { id: `remove-base-x-${channel}` } })
+        .encodeY({ target, field: "positiveY", scale: { id: "y" } });
+}
+
 function baseEncodingForRemoval(program, target, channel) {
   if (channel === "color") return program.encodeColor({ target, field: "group" });
   if (channel === "stroke") return program.encodeStroke({ target, field: "group" });
@@ -1078,22 +1088,18 @@ function buildRemovalCoverage(factors) {
             .encodeY({ target, field: "category", fieldType: "nominal", scale: { id: "removalCategoryY", type: "band" } });
     } else {
       program = program.createPointMark({ id: target, data: "removalMaterialRows" });
-      if (["theta", "radius"].includes(channel)) {
-        program = program
-          .encodeR({ target, field: "positiveY", scale: { id: `remove-r-${channel}` } })
-          .encodeTheta({ target, field: "angle", scale: { id: `remove-theta-${channel}` } });
-      } else {
-        program = program
-          .encodeX({
-            target, field: "positiveX", scale: { id: `remove-base-x-${channel}` }
-          })
-          .encodeY({
-            target, field: "positiveY", scale: { id: "y" }
-          });
-      }
+    }
+    // A position a drawn point needs is refused removal (the point would draw
+    // nothing), so such a position is removed while the point still lacks its
+    // companion, the one state in which the removal leaves nothing undrawn.
+    // The point gets both positions back after the removal.
+    const neededPosition = ["theta", "radius", "x", "y"].includes(channel);
+    if (!neededPosition && program.semanticSpec.layers.find(layer => layer.id === target)?.mark?.type === "point") {
+      program = pointPositionsForRemoval(program, target, channel);
     }
     program = baseEncodingForRemoval(program, target, channel)
       .removeEncoding({ target, channel });
+    if (neededPosition) program = pointPositionsForRemoval(program, target, channel);
     // A lifecycle removal is followed by a source-backed replacement so the
     // final chart retains material geometry while the root trace still proves
     // the public removal transition for every channel.
