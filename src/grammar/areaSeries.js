@@ -110,16 +110,13 @@ export function deriveAreaSeries(rows, layer, options = {}) {
       emit();
       return segments;
     }
-    if (values.length < 2) {
-      throw new Error(
-        `Area series on mark "${layer.id}" requires at least two points.`
-      );
-    }
+    // One point bounds no area: it is an isolated sample, as across a gap.
+    if (values.length < 2) return [];
     return { key: item.key, values: values.map(({ sourceIndex, ...value }) => value), ...(options.lineage ? { sourceIndices: values.map(value => value.sourceIndex) } : {}) };
   });
-  // Explicit gaps may leave only isolated samples. Preserve their finite
-  // coordinate domains, but do not invent a segment connecting across a gap.
-  const empty = series.length === 0 && missing === "break";
+  // Gaps or single points may leave only isolated samples. Preserve their
+  // finite coordinate domains, but do not invent a segment connecting them.
+  const empty = series.length === 0;
   const finiteEndpoints = [...lower, ...upper].filter(Number.isFinite);
   return cloneAndFreeze({
     orientation,

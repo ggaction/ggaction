@@ -136,11 +136,9 @@ export function expectedMarkCount(model) {
       return categories;
     case "box":
       return model.series === undefined ? categories : pairs(model.series);
-    case "line": {
-      if (model.series === undefined) return categories >= 2 ? 1 : 0;
-      return distinct(rows.map(row => row[model.series])).filter(series =>
-        distinct(rows.filter(row => row[model.series] === series).map(row => row[model.category])).length >= 2).length;
-    }
+    // One path per series; a series of one point is a path with no segment.
+    case "line":
+      return model.series === undefined ? Math.min(categories, 1) : distinct(rows.map(row => row[model.series])).length;
     case "violin": {
       const groups = model.series === undefined ? [model.category] : [model.category, model.series];
       const sizes = new Map();

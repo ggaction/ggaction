@@ -227,11 +227,7 @@ test("validates aggregate line y requirements", () => {
   const inferred = aggregateYPartial.encodeX({ field: "year" });
   assert.equal(inferred.semanticSpec.layers[0].encoding.x.fieldType, "temporal");
   assertEquivalentMeaning(inferred.graphicSpec, temporal.graphicSpec);
-  assert.throws(
-    () => createXEncodedLine([{ year: "2020-01-01", value: 1 }]).encodeY({
-      field: "value",
-      aggregate: "mean"
-    }),
-    /at least two aggregate points/
-  );
+  // One aggregate point is a series of one point: a path with a single M command.
+  const single = createXEncodedLine([{ year: "2020-01-01", value: 1 }]).encodeY({ field: "value", aggregate: "mean" });
+  assert.deepEqual(single.graphicSpec.objects.trends.items.map(item => item.properties.commands.length), [1]);
 });
