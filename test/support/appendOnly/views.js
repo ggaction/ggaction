@@ -98,7 +98,7 @@ const PROBES = Object.freeze({
     // A facet cell draws only the parts its rows call for (a cell of falling
     // steps has no rising bar), so the edited part shows in some view.
     const showing = drawnViews.filter(view => visibleRows(view.model).length > 0);
-    if (drawn && showing.length && !showing.some(view => hasProperty(view.program, drawn))) {
+    if (drawn && showing.length && !isUncertain(model, "drawn-parts") && !showing.some(view => hasProperty(view.program, drawn))) {
       return `no graphic of the plot has ${drawn[0]} ${JSON.stringify(drawn[1])}`;
     }
     return undefined;

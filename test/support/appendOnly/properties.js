@@ -66,12 +66,13 @@ export function signatureOf(found) {
 /**
  * Generates a sequence of up to `maxSteps` calls for a base on one of the
  * Canvas sizes. The same seed always yields the same base, Canvas, calls and
- * arguments; consecutive rounds over the bases start on the next size.
+ * arguments. Bases and sizes advance together (25 bases, 4 sizes): any run of
+ * consecutive seeds spreads over both, and 100 seeds start every base on every size.
  */
 export function generateSequence(seed, maxSteps) {
   const rng = createSequence(seed);
   const base = BASES[(seed - 1) % BASES.length];
-  const canvas = CANVAS_NAMES[Math.floor((seed - 1) / BASES.length) % CANVAS_NAMES.length];
+  const canvas = CANVAS_NAMES[(seed - 1) % CANVAS_NAMES.length];
   const length = 1 + Math.floor(rng() * maxSteps);
   let model = initialModel(base, canvas);
   const steps = [];
@@ -195,6 +196,8 @@ export function runSequence(sequence, { tolerate = () => false, replay = true } 
 function coverage(entry) {
   const covers = [entry.property, entry.decision];
   if (entry.property === "mark-count") covers.push("count");
+  // A plot that draws nothing shows no part an editor styled either.
+  if (entry.property === "mark-empty") covers.push("drawn-parts");
   if (entry.property.startsWith("color")) covers.push("color");
   if (entry.property.startsWith("legend")) covers.push("legend");
   if (entry.property.startsWith("axis") || entry.property.startsWith("grid")) covers.push("axes");

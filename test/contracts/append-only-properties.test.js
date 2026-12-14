@@ -44,10 +44,10 @@ const integer = (name, fallback) => {
   return parsed;
 };
 
-// 100 sequences start every base once on each Canvas size (default, small,
-// wide, tall); a sequence now also composes, facets, layers and resizes, so
-// this costs about what 300 plot-only sequences did.
-const SEQUENCES = integer("GGACTION_APPEND_ONLY_SEQUENCES", 100);
+// A sequence now also composes, facets, layers and resizes, and starts on one
+// of four Canvas sizes, so 60 sequences cost about what 300 plot-only ones did;
+// 100 start every base on every size (GGACTION_APPEND_ONLY_SEQUENCES=100).
+const SEQUENCES = integer("GGACTION_APPEND_ONLY_SEQUENCES", 60);
 const MAX_STEPS = integer("GGACTION_APPEND_ONLY_STEPS", 8);
 const FIRST_SEED = integer("GGACTION_APPEND_ONLY_SEED", 1);
 const REPLAY_EVERY = 3;

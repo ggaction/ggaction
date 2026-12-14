@@ -630,7 +630,7 @@ Allocated identity is bookkeeping, not meaning. `programMeaning(program)` from `
 identity removed: dataset logicalId/revision/allocationId/rowKeys/nextGeneratedKey/lineage and generated keySpec, item
 `identity`, the logicalId of data references and logicalDataId of row references proven to point at a dataset of the same
 program, generated row keys as `row:<index>`, item-ID digests as the item's index, and the allocation namespaces inside
-observed graph edge keys, geometry identities and table cell IDs. Orphaned or mismatched references keep their identity.
+observed graph edge keys, the row identity of resource results (geometry, joins, routes, closures) and table cell IDs. Orphaned or mismatched references keep their identity.
 `sameChart(a, b)` is true exactly when the two meanings are structurally equal (key order and `undefined` members
 ignored, Dates by time). Trace, context, settings and caches are not part of the meaning. Both reject anything but a
 closed Full or Basic program. Evidence: `test/unit/inspection/program-meaning.test.js`.

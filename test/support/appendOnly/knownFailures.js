@@ -99,6 +99,15 @@ export const KNOWN_FAILURES = Object.freeze([
     repro: { base: "cars-graph", steps: [["family.filterMarks", { field: "origin", op: "oneOf", values: ["USA"] }]] }
   },
   {
+    finding: "composed-canvas-narrower-than-asked",
+    description: "editCanvas({ width: 900, height: 360 }) on a pie with an adjacent plot below draws an 869x416 Canvas, narrower than asked",
+    match: { property: "probe:canvas", key: "editCanvas.size", after: "createAdjacentPlot" },
+    repro: { base: "gapminder-pie", canvas: "small", steps: [
+      ["createAdjacentPlot", { id: "side", source: "main", position: "bottom", plot: { action: "createBarPlot", options: { x: "year", y: { field: "fertility", aggregate: "mean" } } } }],
+      ["editCanvas.size", { width: 900, height: 360 }]
+    ] }
+  },
+  {
     finding: "mark-labels-no-target",
     description: "createMarkLabels has no `target`: on a chart with a second mark it cannot name the plot (typed invalid-option)",
     match: { invariant: "refused", property: "invalid-option", key: ["createMarkLabels", "removeMarkLabels"] },

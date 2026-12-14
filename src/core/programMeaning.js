@@ -57,10 +57,17 @@ function normalizeObservedOccurrences(value, references) {
   } } };
 }
 
-// Geometry results carry the allocation namespace of their generated row keys.
-function normalizeGeometryIdentity(value) {
-  if (value.kind !== "geometry" || !["geo", "geo-join", "geo-lod"].includes(value.options?.method) || !value.result?.identity) return value;
-  const { logicalId, allocationId, ...identity } = value.result.identity;
+// Resource results with rows of their own (geometry, joins, levels of detail,
+// routes, closures) carry the allocation namespace of their generated row keys.
+function normalizeResultIdentity(value) {
+  const identity = value.result?.identity;
+  if (identity === null || typeof identity !== "object" ||
+      (typeof identity.logicalId !== "string" && typeof identity.allocationId !== "string")) return value;
+  const { logicalId, allocationId, ...kept } = identity;
+  return { ...value, result: { ...value.result, identity: renumberGeneratedKeys(kept) } };
+}
+
+function renumberGeneratedKeys(identity) {
   if (identity.keySpec?.mode === "generated" && Array.isArray(identity.rowKeys)) {
     const namespaces = new Map();
     identity.rowKeys = identity.rowKeys.map(key => {
@@ -73,7 +80,7 @@ function normalizeGeometryIdentity(value) {
       return JSON.stringify(["generated", `allocation:${namespaces.get(decoded[1])}`, decoded[2]]);
     });
   }
-  return { ...value, result: { ...value.result, identity } };
+  return identity;
 }
 
 // Table cell collections are named by a digest of their allocated item key.
@@ -114,7 +121,7 @@ function normalizeTableCellCollections(value) {
 function normalize(value, index, references) {
   if (Array.isArray(value)) return value.map((child, childIndex) => normalize(child, childIndex, references));
   if (value === null || typeof value !== "object" || value instanceof Date) return value;
-  value = normalizeTableCellCollections(normalizeGeometryIdentity(normalizeObservedOccurrences(value, references)));
+  value = normalizeTableCellCollections(normalizeResultIdentity(normalizeObservedOccurrences(value, references)));
   const dataset = isDataset(value);
   const dataReference = value.kind === "data" &&
     Object.keys(value).length === DATA_REFERENCE_KEYS.size &&
