@@ -117,6 +117,13 @@ export function registerActionResultPolicy(operation, policy) {
 // returns the result or a completed one; what it adds belongs to the request's
 // trace entry. Registered once per rule; each must be cheap when it has nothing to do.
 const requestInvariants = [];
+// Requests open on the call stack. An action may build another program with
+// requests of its own (a facet deriving its cells); those are not requests an
+// author wrote, and rules about the author's request ask for the outermost one.
+let openRequests = 0;
+export function isNestedRequest() {
+  return openRequests > 1;
+}
 export function registerRequestInvariant(invariant) {
   if (typeof invariant !== "function") throw new TypeError("A request invariant must be a function.");
   if (!requestInvariants.includes(invariant)) requestInvariants.push(invariant);
@@ -150,11 +157,32 @@ export function registerActionRecovery(recover) {
 // A rule a domain applies when a request an author wrote is rejected,
 // whichever action raised the error. `replay(program)` runs the request's own
 // implementation on another program, inside the request's trace entry; the
-// rule returns that result, or undefined to let the error stand.
+// rule returns that result, or undefined to let the error stand. It is told
+// the request's operation last, as an action recovery is.
 const requestRecoveries = [];
 export function registerRequestRecovery(recover) {
   if (typeof recover !== "function") throw new TypeError("A request recovery must be a function.");
   if (!requestRecoveries.includes(recover)) requestRecoveries.push(recover);
+}
+
+// A rule a domain applies to the refusal of a request an author wrote, once
+// no recovery answered it: it returns the refusal said for what the author
+// asked (a step the request took failed over a name the author never gave),
+// or undefined to let it stand. `source` is the program the request extends.
+const requestRefusals = [];
+export function registerRequestRefusal(refine) {
+  if (typeof refine !== "function") throw new TypeError("A request refusal must be a function.");
+  if (!requestRefusals.includes(refine)) requestRefusals.push(refine);
+}
+
+// A refusal offers as the next call only one the program has. A call another
+// entry has (the Basic entry has no editPlot) is said in the message instead.
+function callableUse(program, error) {
+  const details = getErrorDetails(error);
+  if (typeof details?.use !== "string" || typeof program[details.use] === "function") return error;
+  const { use, ...rest } = details;
+  return annotateError(new error.constructor(
+    `${error.message} This program has no ${use}: a chart from the full "ggaction" entry has it.`, { cause: error }), rest);
 }
 
 // A request that asks for nothing is answered with the chart as it is, so an
@@ -448,6 +476,8 @@ function defineAction(metadata, implementation, stages) {
         });
         sourceByEnteredAction.set(entered, self);
         const invocation = ++invocations;
+        const request = !dispatch && self.actionStack.length === 0;
+        if (request) openRequests += 1;
         try {
           // Only the request the author wrote is routed; calls an action makes are its own.
           const route = dispatch || self.actionStack.length !== 0 ? undefined : requestRoutes.get(ownedMetadata.op);
@@ -470,9 +500,13 @@ function defineAction(metadata, implementation, stages) {
               if (result === undefined && self.actionStack.length === 0) {
                 const replay = program => staged ? drainStages(staged.call(program, args)) : implementation.call(program, args);
                 for (const recover of requestRecoveries) {
-                  result = recover(entered, error, replay);
+                  result = recover(entered, error, replay, ownedMetadata.op);
                   if (result !== undefined) break;
                 }
+              }
+              if (result === undefined && self.actionStack.length === 0) {
+                for (const refine of requestRefusals) error = refine(self, args, error, ownedMetadata.op) ?? error;
+                error = callableUse(self, error);
               }
               if (result === undefined) throw error;
             }
@@ -514,6 +548,7 @@ function defineAction(metadata, implementation, stages) {
           if (self.actionStack.length === 0) validateActionResult(self.constructor, result);
           return result._exitAction();
         } finally {
+          if (request) openRequests -= 1;
           sourceByEnteredAction.delete(entered);
         }
       };

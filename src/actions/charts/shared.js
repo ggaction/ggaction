@@ -1,10 +1,11 @@
-import { annotateError } from "../../core/diagnostics.js";
+import { annotateError, unavailableField } from "../../core/diagnostics.js";
 import { resolveOptionalUserId, validateUserId } from "../../core/identifiers.js";
 import { isPlainObject } from "../../core/immutable.js";
 import { validateNonEmptyString, validateOptionObject } from "../../core/validation.js";
 import { findDataset, requireMaterializedDataset } from "../../selectors/datasets.js";
 import { isNominalValue } from "../../grammar/scales/fields.js";
 import { hasLayer } from "../../selectors/layers.js";
+import { defaultIdHolder } from "../../selectors/markOwners.js";
 import { fulfillFacadeGuides } from "../guides/facade.js";
 
 export function validateFacadeOptions(args, supported, operation) {
@@ -42,7 +43,8 @@ export function resolveFacadeId(program, requested, {
     label: `${operation} id`,
     operation,
     ambiguous: hasLayer(program, defaultId) ||
-      program.graphicSpec.objects[defaultId] !== undefined
+      program.graphicSpec.objects[defaultId] !== undefined,
+    ...defaultIdHolder(program, defaultId)
   });
 }
 
@@ -74,7 +76,7 @@ export function inferFacadeFieldType(program, data, encoding, label) {
     .map(row => row?.[encoding.field])
     .filter(value => value !== undefined && value !== null && value !== "");
   if (values.length === 0) {
-    throw new Error(`${label} field "${encoding.field}" has no values.`);
+    throw unavailableField(`${label} field "${encoding.field}" has no values.`, dataset.values, encoding.field);
   }
   if (values.every(Number.isFinite)) return "quantitative";
   if (values.every(isNominalValue)) return "nominal";

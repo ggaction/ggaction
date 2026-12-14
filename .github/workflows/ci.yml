@@ -35,6 +35,15 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Test installed JavaScript, extension, PNG, and TypeScript consumers
         run: node scripts/run-check.js test-package -- npm run test:package
+      - name: Keep the measured sizes for release size records
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: sizes-node-${{ matrix.node-version }}
+          path: .artifacts/sizes
+          if-no-files-found: ignore
+          retention-days: 30
+          overwrite: true
       - name: Collect bounded failure evidence
         if: ${{ failure() }}
         continue-on-error: true

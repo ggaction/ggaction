@@ -1,4 +1,5 @@
 import { cloneAndFreeze } from "../../core/immutable.js";
+import { isPreparedRequirement, markPreparedRequirement } from "../../core/preparedRequirement.js";
 import { resolveGraphicBounds } from "../../layout/canvas.js";
 import { createRouteJobStages, createRouteJob, computeRouteJob, computeRouteJobWithLedger, validateRouteJob } from "../../grammar/graph/routes/job.js";
 import { validateRouteResult, validateRouteResultStages } from "../../grammar/graph/routes/result.js";
@@ -22,13 +23,12 @@ export function edgeRouteSourceRows(graph, hierarchy) {
 
 // Bounded routes outside a prepared invocation fail with this exact requirement;
 // broad fitting catches report it instead of treating it as a geometry failure.
-const requirements = new WeakSet();
-export const isPreparedRouteRequirement = error => error !== null && typeof error === "object" && requirements.has(error);
+export const isPreparedRouteRequirement = isPreparedRequirement;
 
 export function createEdgeRouteResource({ id, revision = 0, program, graph, layout, intent, hierarchy, hierarchyLayout, completion }) {
   if (Object.hasOwn(intent.options, "execution") && completion === undefined) {
     const error = new TypeError("Bounded routes require prepareGraphEdgeRoutes and authentic prepared application.");
-    requirements.add(error);
+    markPreparedRequirement(error);
     throw error;
   }
   const job = edgeRouteJob(program, graph, layout, intent, hierarchy, hierarchyLayout);

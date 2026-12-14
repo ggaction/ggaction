@@ -59,9 +59,11 @@ import { createImputedData, materializeImputedData } from "./impute.js";
 import { createStackData, materializeStackData } from "./stack.js";
 import { createSortedData, materializeSortedData } from "./sort.js";
 import { EDIT_DERIVED_DATA_ACTIONS } from "./edit.js";
+import { registerAuthoredCurrentData } from "./currentData.js";
 import { createBoxSummaryData, createBoxOutlierData, materializeBoxSummaryData, materializeBoxOutlierData } from "./box.js";
 
 export function registerDataActions(ProgramClass) {
+  registerAuthoredCurrentData();
   Object.assign(ProgramClass.prototype, EDIT_DERIVED_DATA_ACTIONS, {
     createData,
     createParameter,

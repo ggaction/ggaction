@@ -26,14 +26,16 @@ function resolveAreaPaths({
   densityScale,
   layout,
   curve,
-  positions
+  positions,
+  offset
 }) {
   if (categoricalDensity) {
     return buildCategoricalDensityPaths(derived, {
       categoryScale: densityTransform.placement.channel === "x" ? xScale : yScale,
       valueScale: densityTransform.placement.channel === "x" ? yScale : xScale,
       curve,
-      positions
+      positions,
+      offset
     });
   }
   return derived.series.map((series, seriesIndex) => {
@@ -138,9 +140,14 @@ export function resolveAreaMaterialization({
   ) {
     throw new Error(`Density area mark "${layer.id}" requires a scale domain containing zero.`);
   }
+  // A categorical density whose series is encoded on the offset channel of
+  // its category axis stands in that series' slot of the band.
+  const offsetEncoding = categoricalDensity ? layer.encoding?.[`${densityTransform.placement.channel}Offset`] : undefined;
+  const offset = offsetEncoding?.scale === undefined ? undefined
+    : { field: offsetEncoding.field, scale: resolvedScales[offsetEncoding.scale] };
   const paths = resolveAreaPaths({
     derived, densityTransform, categoricalDensity, xScale, yScale, densityScale,
-    layout, curve: config.curve ?? "linear", positions: conditional?.positions
+    layout, curve: config.curve ?? "linear", positions: conditional?.positions, offset
   });
   const fills = config.errorBand?.fill !== undefined
     ? paths.map(() => config.errorBand.fill)

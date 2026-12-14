@@ -7,3 +7,12 @@ _site/
 # Local documentation dependencies and Bundler settings.
 .bundle/
 .cache/
+
+# Outputs of the installed-consumer fixture cases. The cases write to the
+# system temp directory; these entries keep a case run from the repository
+# root out of version control.
+/native-animation/
+/static-delivery/
+/font-snapshot.json
+/font-axis-reflow.json
+/node-cases.json

@@ -1,4 +1,5 @@
-import { resolveRowEncodingValues } from "../rowEncoding.js";
+import { resolveRowEncodingValues, resolveRowPositionValues } from "../rowEncoding.js";
+import { hasPositionBinding } from "../../core/encodingBindings.js";
 import { resolveBarCellOpacities } from "./resolve.js";
 import {
   mapContinuousScaleValues,
@@ -27,13 +28,22 @@ export function deriveRangedRectangles(required, program, width, resolvers) {
   const secondary = layer.encoding[secondaryChannel];
   const storedLayer = required.storedLayer ?? layer;
   const categoryValues = resolveRowEncodingValues(program, storedLayer, dataset, categoryChannel, resolvers, { includeScale: true });
-  const centers = categoryValues.map(value => value.value);
+  // A series laid out in groups stands each bar in its own slot of the
+  // category band, as grouped aggregate bars do: the offset scale places the
+  // slot and its bandwidth is the width the bar's band fraction is taken of.
+  const offsetChannel = `${categoryChannel}Offset`;
+  const offsets = !centered && hasPositionBinding(storedLayer, offsetChannel)
+    ? resolveRowEncodingValues(program, storedLayer, dataset, offsetChannel, resolvers, { includeScale: true })
+    : undefined;
+  const centers = offsets === undefined ? categoryValues.map(value => value.value)
+    : resolveRowPositionValues(program, storedLayer, dataset, categoryChannel, resolvers);
   const firstValues = resolveRowEncodingValues(program, storedLayer, dataset, measureChannel, resolvers, { includeScale: true });
   const first = firstValues.map(value => value.value);
   const second = secondary === undefined ? firstValues.map(value => mapContinuousScaleValues([0], value.scale)[0])
     : resolveRowEncodingValues(program, storedLayer, dataset, secondaryChannel, resolvers);
   if (centered && width?.band !== undefined) throw new Error("Numeric-center bars require pixel width.");
-  const bands = categoryValues.map(value => resolveBarWidth(centered ? width ?? { pixels: 5 } : width, Math.abs(value.scale.bandwidth ?? value.scale.step)));
+  const bands = categoryValues.map((value, index) => resolveBarWidth(centered ? width ?? { pixels: 5 } : width,
+    offsets === undefined ? Math.abs(value.scale.bandwidth ?? value.scale.step) : Math.abs(offsets[index].scale.bandwidth)));
   const config = program.markConfigs[layer.id] ?? {};
   const appearance = config.barAppearance ?? {};
   const color = layer.encoding?.color;

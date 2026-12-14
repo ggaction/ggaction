@@ -5,20 +5,16 @@ import { collectResourceReferences } from "../../core/resourceReferences.js";
 import { findScaleConsumers } from "../../materialization/scales/consumers/common.js";
 import { findDataset } from "../../selectors/datasets.js";
 import { findLayer, selectImplicitLayer } from "../../selectors/layers.js";
-import { ownedClosure, plotOwner } from "../../selectors/markOwners.js";
+import { ownedClosure } from "../../selectors/markOwners.js";
 import { findSemanticScale } from "../../selectors/scales.js";
 import { plotRecord, withPlotRecord } from "../charts/plotRecord.js";
-import { REGRESSION_FIT_OPTIONS, REGRESSION_PLOT_ACTION } from "./resolve.js";
+import { REGRESSION_FIT_OPTIONS, REGRESSION_PLOT_ACTION, regressionOwners } from "./resolve.js";
 
 const OPTIONS = Object.freeze(["target"]);
 
-function regressionOwners(program) {
-  return program.semanticSpec.layers.filter(layer => program.markConfigs[layer.id]?.regression !== undefined);
-}
-
 // The regression a removal is about: the one of the named points, or the one
 // the named mark belongs to (its band, its line, a label on either). Without a
-// name, the current or only one. `undefined`: there is none to remove.
+// name, the only one. `undefined`: there is none to remove.
 function resolveRegressionOwner(program, requested) {
   const owners = regressionOwners(program);
   if (requested !== undefined) {
@@ -30,7 +26,8 @@ function resolveRegressionOwner(program, requested) {
     return owners.find(owner => owner.id === id) ??
       owners.find(owner => ownedClosure(program, owner.id).includes(id));
   }
-  const selected = selectImplicitLayer(program, owners, plotOwner(program, program.context.currentMark));
+  // A removal is never decided by which mark was made last.
+  const selected = selectImplicitLayer(program, owners, null);
   if (selected !== undefined || owners.length === 0) return selected;
   throw annotateError(new Error("removeRegression target is ambiguous; provide target."),
     { code: "ambiguous-resource", optionPath: "target", candidates: owners.map(layer => layer.id) });
@@ -39,6 +36,17 @@ function resolveRegressionOwner(program, requested) {
 function unusedScale(program, id) {
   return findSemanticScale(program, id) !== undefined && findScaleConsumers(program, id).length === 0 &&
     !collectResourceReferences(program, { kind: "scale", id }).some(reference => reference.strength === "live");
+}
+
+/**
+ * A regression colors its lines on a scale of its own when it is grouped by a
+ * field its points are not colored by. That scale is the regression's: once
+ * nothing reads it (the grouping was dropped, changed to the points' own
+ * field, or the regression removed) it is removed with what made it.
+ */
+export function releaseRegressionColorScale(program, ownerId) {
+  const own = `${ownerId}RegressionColor`;
+  return unusedScale(program, own) ? program.removeScale({ id: own }) : program;
 }
 
 /**
@@ -60,8 +68,7 @@ export function withoutRegression(program, ownerId) {
   if (findDataset(next, regression.dataId)?.source !== undefined) {
     next = next.releaseDerivedData({ id: regression.dataId });
   }
-  const ownColor = `${ownerId}RegressionColor`;
-  if (unusedScale(next, ownColor)) next = next.removeScale({ id: ownColor });
+  next = releaseRegressionColorScale(next, ownerId);
   // The points and their data are what is left of what the author was working on.
   const { currentMark, currentData } = program.context;
   return next._withContext({

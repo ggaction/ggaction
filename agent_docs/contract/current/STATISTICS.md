@@ -316,14 +316,34 @@ without naming generated child layers.
 
 
 - Signature: `createRegression({ target?, x?, y?, groupBy?, method?, degree?, span?, robustIterations?, confidenceMethod?, level?, confidence?, interval?, band?, line?, sourceBinding? })`
-- `target`: quantitative x/y point mark ID. 생략하면 current mark, 아니면 유일한 eligible point를 추론한다.
+- `target`: quantitative x/y point mark ID. 생략하면 current mark 또는 current mark가 속한 point(회귀를 만든 직후의
+  current mark는 그 fit line이다), 아니면 유일한 eligible point를 추론한다. 없는 mark ID는
+  `{ code: "missing-resource", resourceId, optionPath: "target", candidates }`, 있지만 회귀를 맞출 수 없는 mark는
+  `{ code: "incompatible-resource", reason: "regression-source", target, optionPath: "target", candidates }`로
+  거부하고 메시지 `A regression cannot be fitted to "<id>": <why>`가 point mark가 아닌지, 어느 position이
+  quantitative가 아닌지를 말한다. 추론이 모호하면 `{ code: "ambiguous-resource", optionPath: "target", candidates }`다.
+- 이미 회귀가 있는 point에 다시 호출하면(point 하나에 회귀는 하나다) 두 번째 회귀를 만들거나
+  `Dataset … already exists`로 거부하지 않고 그 회귀를 revise한다. `createTitle`/`createLegend`가 이미 있는 guide에
+  하는 것과 같은 규칙이다: 호출이 말한 option만 같은 owner의 child `editRegression`으로 전달하고(`x`/`y`를 말하면
+  fixed가 되는 규칙 포함), 아무것도 말하지 않은 호출은 chart를 그대로 돌려준다(trace에는 child 없는
+  `createRegression` 한 건). 명시적 `groupBy: undefined`는 create의 의미대로 `groupBy: false`로 전달한다. 이전
+  요청의 fit parameter와 band/line에 준 모양은 말하지 않은 한 유지된다.
 - `x`, `y`: non-empty field names. 생략하면 target의 x/y encoding field를 사용한다.
-- `groupBy`: nominal field, false, or legacy explicit undefined. Omission infers one matching color/shape field;
+- `groupBy`: nominal field, false, true, or legacy explicit undefined. Omission infers one matching color/shape field;
   ambiguous candidates fail. False requests one ungrouped model and survives JSON serialization. Explicit undefined
   keeps its existing JavaScript opt-out. Editors preserve omission, reject undefined and clear with false.
-  호출이 `groupBy` key를 갖지 않으면 owner config에 `groupByInferred: true`를 남긴다. 이 표시는 "grouping은 point의
-  series에서 읽은 것"이라는 뜻이며 editable snapshot에 저장된다. 표시가 없는 config(명시한 `groupBy`, 이전 버전의
-  저장본)는 명시한 것으로 취급한다.
+  호출이 `groupBy` key를 갖지 않거나 `groupBy: true`를 말하면 owner config에 `groupByInferred: true`를 남긴다. 이
+  표시는 "grouping은 point의 series에서 읽은 것"이라는 뜻이며 editable snapshot에 저장된다. 표시가 없는
+  config(명시한 `groupBy`, 이전 버전의 저장본)는 명시한 것으로 취급한다. `true`는 생략과 같은 뜻을 말로 한 것이며
+  ("point가 그려진 series대로"), 문자열이 아니므로 어떤 field 이름도 차지하지 않는다: `"auto"`를 포함한 모든
+  문자열은 field 이름이다(`test/unit/actions/encodings/group-inference-opt-out.test.js`).
+- Color scale: grouping field가 point의 color field와 같으면 line은 point의 color scale을 공유하고, 아니면 회귀 자신의
+  `<id>RegressionColor` scale을 쓴다. 이 관계는 만든 순서와 무관하게 state의 함수다
+  (`regressionColorScale`): grouped 회귀가 있는 point를 나중에 같은 field로 color-encode하면 line이 point의 scale로
+  옮겨가고, point의 color field가 바뀌면 fixed 회귀의 line은 자신의 scale로 돌아가 point의 palette domain에 회귀의
+  category가 섞이지 않는다. 회귀가 만든 `<id>RegressionColor`는 아무도 읽지 않게 되면(grouping 제거, point의
+  field로 변경, 회귀 제거) 제거한다. `encodeColor`가 point에 만든 scale은 point의 것이며 `removeEncoding`의
+  contract대로 남는다(ENCODINGS.md `removeEncoding`: named scale 유지).
 - `sourceBinding`: `"fixed" | "follow"`. 기본값은 호출이 말한 것으로 정한다. `x`와 `y`를 모두 생략해 point에서
   읽으면 `"follow"`, 둘 중 하나라도 명시하면 `"fixed"`다. 명시한 `sourceBinding`은 항상 우선하며,
   `sourceBinding: "fixed"`는 point에서 읽은 field에 회귀를 고정한다. Roadmap 8 결정 기록 D07의 "fixed default"는 이
@@ -344,7 +364,21 @@ without naming generated child layers.
   point의 field와 series를 읽고, field를 명시한 fixed 회귀는 그 field와 읽던 dataset을 유지한다. 회귀의 fitted
   data를 읽는 파생 dataset(`createRegressionStatisticsData`)은 새 fit을 읽도록 한 번 revision된다. 교체된 plot이
   스스로 회귀를 맞추는 종류(`switchMark({ to: "regression" })`)이면 그 plot의 요청이 말하지 않은 fit 옵션을 넘겨받아
-  plot 기록의 일부가 된다. `createRegressionPlot`이 만든 회귀는 plot 자신의 요청이 다시 만든다.
+  plot 기록의 일부가 되고, 회귀가 받았던 field(`x`/`y`)와 dataset은 회귀 자신의 것으로 유지된다.
+  `createRegressionPlot`이 만든 회귀 중 point를 follow하는 것은 plot 자신의 요청이 다시 만들고, fixed인 것은 다른
+  회귀와 같이 carry되어 plot이 다시 만든 회귀에 field·dataset·grouping이 전달된다. `"fixed"`는 "맞춘 것을 유지한다"는
+  뜻이므로 요청에서 fixed로 만든 회귀(`createRegressionPlot({ sourceBinding: "fixed" })`)도 `editPlot({ y })` 뒤에
+  맞춘 field에 남는다. 다시 만드는 plot의 요청이 `sourceBinding: "follow"`를 말하면(`editPlot({ sourceBinding:
+  "follow" })`) 그 회귀는 point를 읽고, 회귀가 받았던 field·dataset은 전달하지 않는다. 기록에 넘겨받는 fit은
+  `editRegression` 절의 기록 규칙(지금의 회귀를 다시 만드는 요청)으로 적는다.
+  Regression plot을 다른 종류로 바꾸면(`switchMark({ to: "point" | "line" | ... })`) 새 plot은 그 종류뿐이며, plot
+  요청이 맞춘 회귀는 binding과 무관하게 그 요청과 함께 사라진다(follow하는 회귀의 기존 동작과 같다).
+  `createRegression`으로 따로 붙인 회귀만 다른 종류로 carry되거나 `regression-not-kept`로 거부된다.
+- Turn: `editPlot({ orientation })`처럼 plot의 value 축이 바뀌는 revision에서는(`rebuildPlot`이 statistical
+  reference에 넘기는 것과 같은 `fromAxis`/`toAxis`) fixed 회귀가 받은 `x`와 `y`가 point의 field와 함께 자리를
+  바꾼다. 회귀는 언제나 세로축 field를 가로축 field로 설명하므로 turn 뒤에는 follow하는 회귀와 같이 "지금 세로인
+  것을 지금 가로인 것으로" 설명한다. 같은 fit을 옆으로 눕혀 그리는 것은 아니다(band/line component는 x에 대한 y만
+  그린다). Field만 다시 말한 revision(`editPlot({ x, y })`)은 turn이 아니며 fixed 회귀는 그대로다.
 - 유지할 수 없는 회귀는 조용히 버리지 않고 `src/core/authoredState.js`의 한 함수로 거부한다. 입력 program은 불변이다.
   - 교체된 mark나 re-encode 뒤의 point가 두 quantitative position을 가진 point mark가 아니면
     (`switchMark({ to: "line" | "bar" })`, `editPlot({ x: "<nominal>" })`, `encodeX({ fieldType: "nominal" })`,
@@ -352,7 +386,10 @@ without naming generated child layers.
     "regression-not-kept", use: "removeRegression", target: <point id> }`이고 메시지는
     `<operation> cannot keep the regression of "<id>": <why> Remove it with removeRegression({ target: "<id>" }) before this edit.`다.
     회귀가 있는 point의 `encodeX`/`encodeY`가 quantitative가 아닌 `fieldType`을 말하면 encoder 자신의 scale 오류
-    대신 이 거부로 답한다(fixed 회귀 포함).
+    대신 이 거부로 답한다(fixed 회귀 포함). `createRegressionPlot`으로 만든 plot의 `editPlot({ x: "<nominal>" })`도
+    같다: plot을 다시 만드는 child `createRegression`의 `regression-source` 거부를, 요청 전에 그 point에 회귀가
+    있었으면 request recovery(`src/actions/regression/follow.js`)가 요청의 이름으로 이 거부로 바꾼다. 회귀가 없던
+    곳에 처음 요청한 경우(`createRegressionPlot({ x: "<nominal>" })`)는 `regression-source` 그대로다.
   - Series를 따라 regroup할 수 없으면(그룹당 세 행 미만 등 fit 실패, 또는 color와 shape가 서로 다른 field라 series가
     하나로 정해지지 않음) `{ reason: "regression-group-not-kept", use: "editRegression", target, optionPath:
     "groupBy" }`이고 메시지는 `editRegression({ target: "<id>", groupBy: false })`를 안내한다. 모호한 경우 `code`는
@@ -386,7 +423,7 @@ without naming generated child layers.
 
 ### Formal values — `createRegression`
 
-- Implemented: `createRegression({ target?: UserId; x?: FieldName; y?: FieldName; groupBy?: FieldName | false; sourceBinding?: "fixed" | "follow"; line?: { strokeWidth?: NonNegativeFinite; curve?: CurveInterpolation } } & ({ method?: "linear"; confidenceMethod?: ConfidenceIntervalMethod; level?: UnitIntervalExclusive; confidence?: UnitIntervalExclusive; interval?: "mean" | "prediction"; band?: false | RegressionBandOptions } | { method: "polynomial"; degree?: PositiveInteger; confidenceMethod?: ConfidenceIntervalMethod; level?: UnitIntervalExclusive; confidence?: UnitIntervalExclusive; interval?: "mean" | "prediction"; band?: false | RegressionBandOptions } | { method: "loess"; degree?: 1 | 2; span?: UnitIntervalExclusiveZero; robustIterations?: NonNegativeInteger; band?: false } | { method: "exp"; interval?: false; band?: false }))`
+- Implemented: `createRegression({ target?: UserId; x?: FieldName; y?: FieldName; groupBy?: FieldName | boolean; sourceBinding?: "fixed" | "follow"; line?: { strokeWidth?: NonNegativeFinite; curve?: CurveInterpolation } } & ({ method?: "linear"; confidenceMethod?: ConfidenceIntervalMethod; level?: UnitIntervalExclusive; confidence?: UnitIntervalExclusive; interval?: "mean" | "prediction"; band?: false | RegressionBandOptions } | { method: "polynomial"; degree?: PositiveInteger; confidenceMethod?: ConfidenceIntervalMethod; level?: UnitIntervalExclusive; confidence?: UnitIntervalExclusive; interval?: "mean" | "prediction"; band?: false | RegressionBandOptions } | { method: "loess"; degree?: 1 | 2; span?: UnitIntervalExclusiveZero; robustIterations?: NonNegativeInteger; band?: false } | { method: "exp"; interval?: false; band?: false }))`
 - Planned (NOT IMPLEMENTED): —
 - Proposed (NOT IMPLEMENTED): —
 
@@ -407,6 +444,18 @@ without naming generated child layers.
   band creation/opt-out와 child trace hierarchy.
 - ✅ Covered: degree2 facade, immutable degree reset, follow-source, facet와 restored geometry in
   `test/unit/actions/data/loess-lifecycle.test.js`.
+- 다시 호출
+  - ✅ Covered: 회귀가 있는 point의 `createRegression`(옵션 없음→변화 없음과 child 없는 trace, method/groupBy/x·y
+    명시→child `editRegression`과 fit 하나), 작성한 band/line 모양과 이전 parameter 유지, current mark가 속한
+    point로의 target 추론, `regression-source`/`missing-resource` 거부.
+- `groupBy: true`
+  - ✅ Covered: create에서 생략과 같은 state, `"auto"`라는 이름의 field는 field로 읽힘.
+- Color scale
+  - ✅ Covered: 자체 scale의 생성과 제거(grouping 제거, point가 같은 field로 color-encode, 다른 field로 regroup),
+    fixed 회귀가 recolor된 point의 palette를 돌려줌, `removeEncoding` 뒤 회귀가 남긴 것이 없음.
+- Turn
+  - ✅ Covered: fixed 회귀의 x/y 교환과 작성한 line 모양 유지, follow 회귀와 regression plot의 turn, field만 다시
+    말한 revision에서 fixed 유지.
 - `sourceBinding`
   - ✅ Covered: 생략 시 x/y 생략→`"follow"`, x 또는 y 명시→`"fixed"`, 명시한 `"fixed"`/`"follow"` 우선,
     `createRegressionPlot` follow, binding과 무관한 current mark/data, follow re-encode의 refit과 fixed의 유지.
@@ -414,11 +463,16 @@ without naming generated child layers.
     snapshot 왕복, mark filter 추가·제거.
 - ✅ Covered: plot revision carry(`editPlot` field/color/orientation, `switchMark` point/regression): parameter,
   placement, binding, band 유무, 작성한 line/band 모양, line label·legend, regression statistics의 새 fit.
+- ✅ Covered: regression plot의 fixed 회귀 carry와 `editPlot({ sourceBinding: "follow" })`의 follow 복귀, 다른 종류로
+  바꾼 regression plot에서 회귀가 binding과 무관하게 사라짐.
 - ✅ Covered: `regression-not-kept`(`switchMark` line/bar, `editPlot` nominal x, `encodeX`/`encodeY` nominal,
   `removeEncoding` y), `regression-group-not-kept`(그룹당 행 부족)와 안내한 call 뒤의 통과, 거부 뒤 입력 불변.
+- ✅ Covered: regression plot의 `editPlot({ x | y: "<nominal>" })`가 `regression-not-kept`/`removeRegression`으로
+  거부되고 입력이 불변이며 안내한 call 뒤에 통과함.
 - Evidence: `test/unit/actions/regression/create-regression.test.js`,
   `test/unit/actions/regression/source-binding.test.js`,
-  `test/unit/actions/regression/regression-follows-plot.test.js` and regression chart tests.
+  `test/unit/actions/regression/regression-follows-plot.test.js`,
+  `test/unit/actions/regression/regression-later-requests.test.js` and regression chart tests.
 
 ## `editRegression`
 
@@ -428,9 +482,40 @@ without naming generated child layers.
 - `sourceBinding`: 생략하면 현재 binding을 유지한다. 단, 같은 호출이 `data`, `x`, `y` 중 하나를 말하면 그것은 작성자가
   말한 것이므로 회귀는 `"fixed"`가 되어 그 값에 남는다(`derivedBindings.regression` 제거). 같은 호출에서
   `sourceBinding: "follow"`를 함께 말하면 follow를 유지하며, 이때 말한 data/x/y는 point의 것과 같아야 한다.
-  `groupBy`를 말하면 `groupByInferred` 표시를 지워 이후 point의 series를 따르지 않는다.
+  `groupBy`에 field나 `false`를 말하면 `groupByInferred` 표시를 지워 이후 point의 series를 따르지 않는다.
+- `groupBy: true`는 말했던 grouping을 point에게 돌려준다: 지금 point의 series(color/shape field)로 다시 맞추고
+  `groupByInferred: true`를 다시 남기므로, follow하는 회귀는 이후 series가 바뀔 때마다 regroup한다. Fixed 회귀는
+  이때 한 번 읽은 grouping에 남는다(`"fixed"`는 맞춰진 것을 유지한다). Color와 shape가 서로 다른 field면
+  `{ code: "ambiguous-resource", optionPath: "groupBy", target, candidates }`로 거부한다.
 - `target` is the stable point owner passed to or inferred by `createRegression`; generated band and line IDs are not
-  ordinary targets. Omission resolves the current owner, then one unique regression owner, and rejects ambiguity.
+  ordinary targets. Omission resolves the regression of the mark being worked on (the current mark, or the points the
+  current mark belongs to: the fit line is current right after `createRegression`), then one unique regression owner,
+  and rejects ambiguity with `{ code: "ambiguous-resource", optionPath: "target", candidates }`. An unknown owner is
+  `{ code: "missing-resource", resourceId, optionPath: "target", candidates }`. Owner를 확인한 뒤 변경값이 없는
+  요청은 차트를 그대로 반환한다(LIFECYCLE.md).
+- Regression plot의 기록(one source of truth): `createRegressionPlot`의 요청은 point가 놓이는 자리(`x`, `y`,
+  `data`)와 회귀를 맞추는 방법(fit options)을 말한다. 그 plot의 회귀에 대한 top-level `editRegression`(또는 있는
+  회귀 위의 `createRegression`)이 말한 fit option(`groupBy`, `method`, `degree`, `span`, `robustIterations`,
+  `confidenceMethod`, `level`, `confidence`, `interval`, `band`, `line`, `predict`, `missing`, `placement`)은 plot
+  기록에 합쳐져 이후 `editPlot`/`switchMark`가 그 방법으로 다시 만든다. 기록은 단순 병합이 아니라 "지금의 회귀를
+  다시 만드는 요청"이다(`regressionInPlotRequest`): model option(`method`…`interval`)은 기록이 말하는 그대로
+  지금의 parameter로 normalize되면 그대로 두고, 아니면 이번 요청이 말한 것과 아직 맞는 것만 남기며(예: LOESS→linear
+  뒤의 `span`, exp로 바꾼 뒤의 `degree`, `level`로 바뀐 `confidence`는 빠진다), 그래도 맞지 않으면 normalized model
+  전체를 적는다. Model이 band를 그리는데 회귀에 band가 없으면 `band: false`, band가 다시 생기면 `band: false`를 지우고,
+  band를 그리지 않는 model(LOESS, exp, `interval: false`)에서는 band style object를 지운다. `predict`는 병합하지 않고
+  통째로 바꾸며 `predict: false`는 기록에서 지운다. 회귀에 없는 `missing`도 지운다. `createRegression({ groupBy:
+  undefined })`는 create의 뜻대로 `groupBy: false`로 기록한다. `switchMark({ to: "regression" })`가 넘겨받은 fit도
+  같은 규칙으로 기록한다. `editRegression`의 `x`/`y`/`data`는 plot의
+  position이 아니라 회귀 자신의 source이므로 기록의 `x`/`y`를 바꾸지 않고 point도 옮기지 않는다. 대신 결과
+  binding이 기록의 `sourceBinding`과 다르면 기록에 그 binding(`"fixed"`/`"follow"`)을 적어, 기록과 회귀의 binding이
+  항상 같은 말을 하게 한다. Fixed가 된 회귀의 field·dataset은 plot revision에서 carry된다(`createRegression` 절).
+  `editPlot` 뒤 `editRegression`, `editRegression` 뒤 `editPlot` 두 순서 모두 point는 plot 요청의 field, 회귀는
+  받은 field에 남는다. 다른 mark의 회귀를 편집한 요청은 regression plot의 기록을 건드리지 않는다
+  (`src/actions/regression/record.js`, `registerPlotPartRevision` in `src/actions/charts/plotRecord.js`).
+  기록을 고치는 것은 작성자가 쓴 top-level 요청의 result policy다. Faceted chart는 요청을 `editFacetSource` 안의
+  child로 replay하므로 이 갱신이 일어나지 않는다(`editBoxPlot` 등 다른 plot editor의 기록 갱신과 같은 현재 동작).
+  다음 plot revision은 fixed 회귀를 carry하며 기록을 맞추고, follow하는 회귀에 준 fit 변경은 그 revision에서
+  기록의 fit으로 다시 만들어진다.
 - `data`, `x`, and `y` partially replace fitted-data provenance. `groupBy` accepts a field or `false` to remove
   grouping. Omitted data roles remain stored. Stable owner, line/band IDs, coordinate, and position scale IDs remain;
   line/band encodings and band provenance are reconciled to the complete candidate.
@@ -445,7 +530,7 @@ without naming generated child layers.
 
 ### Formal values — `editRegression`
 
-- Implemented: `editRegression({ target?: UserId; data?: UserId; x?: FieldName; y?: FieldName; groupBy?: FieldName | false; sourceBinding?: "fixed" | "follow"; method?: "linear" | "polynomial" | "loess" | "exp"; degree?: PositiveInteger; span?: UnitIntervalExclusiveZero; robustIterations?: NonNegativeInteger; confidenceMethod?: ConfidenceIntervalMethod; level?: UnitIntervalExclusive; confidence?: UnitIntervalExclusive; interval?: "mean" | "prediction"; band?: false | RegressionBandOptions; line?: { strokeWidth?: NonNegativeFinite; curve?: CurveInterpolation } })` with method-specific runtime validation.
+- Implemented: `editRegression({ target?: UserId; data?: UserId; x?: FieldName; y?: FieldName; groupBy?: FieldName | boolean; sourceBinding?: "fixed" | "follow"; method?: "linear" | "polynomial" | "loess" | "exp"; degree?: PositiveInteger; span?: UnitIntervalExclusiveZero; robustIterations?: NonNegativeInteger; confidenceMethod?: ConfidenceIntervalMethod; level?: UnitIntervalExclusive; confidence?: UnitIntervalExclusive; interval?: "mean" | "prediction"; band?: false | RegressionBandOptions; line?: { strokeWidth?: NonNegativeFinite; curve?: CurveInterpolation } })` with method-specific runtime validation.
 - Planned (NOT IMPLEMENTED): —
 - Proposed (NOT IMPLEMENTED): —
 
@@ -458,15 +543,26 @@ without naming generated child layers.
 - ✅ Covered: approved regression owner-edit primitive/public and PNG parity.
 - ✅ Covered: `sourceBinding` 전환과 snapshot 왕복, `data`/`x`/`y`를 말하면 fixed가 되는 규칙, parameter-only edit의
   follow 유지, `groupBy` 명시 뒤 series를 따르지 않음.
+- ✅ Covered: `groupBy: true`로 series를 다시 따름(이후 recolor·color 제거의 regroup), 모호한 series의
+  `ambiguous-resource`와 입력 불변, regression plot 기록에 `groupBy: true`가 남고 다시 만든 plot이 그때의 series를 읽음.
+- ✅ Covered: regression plot의 기록과 binding 일치(두 순서, 같은 field로 pin, follow로 되돌림, turn), fit option이
+  `editRegression`/`createRegression` 어느 쪽으로 말해도 기록에 남음, 다른 회귀의 편집이 기록을 건드리지 않음,
+  current mark가 속한 point로의 owner 추론.
+- ✅ Covered: 기록이 지금의 회귀를 다시 만듦(LOESS→linear, band style→LOESS, cubic→exp, `confidence`→`level`,
+  `interval: false`→`"mean"`, `predict` 교체와 `predict: false`를 `editRegression`/`createRegression` 양쪽으로 말한 뒤
+  `editPlot`이 같은 parameter와 band 유무를 만듦), `createRegression({ groupBy: undefined })`의 `false` 기록,
+  `editPlot({ sourceBinding: "follow" })`로 point를 다시 읽음, 다른 종류로 바꾼 regression plot에서 binding과 무관하게
+  회귀가 사라짐.
 - Evidence: `test/unit/actions/regression/edit-regression.test.js`,
   `test/unit/actions/regression/source-binding.test.js`,
-  `test/unit/actions/regression/regression-follows-plot.test.js` and Roadmap 3 focused-editing Gate.
+  `test/unit/actions/regression/regression-follows-plot.test.js`,
+  `test/unit/actions/regression/regression-later-requests.test.js` and Roadmap 3 focused-editing Gate.
 
 ## `removeRegression`
 
 - Signature: `removeRegression({ target? })`.
-- `target`: 회귀를 맞춘 point mark ID, 또는 그 회귀의 band/line ID(같은 회귀로 해석한다). 생략하면 current mark의
-  plot owner가 가진 회귀, 아니면 chart에 하나뿐인 회귀다. 회귀가 여럿이고 current mark가 어느 것도 가리키지 않으면
+- `target`: 회귀를 맞춘 point mark ID, 또는 그 회귀의 band/line ID(같은 회귀로 해석한다). 생략하면 chart에 하나뿐인
+  회귀다. 제거는 current mark로 정하지 않는다: 회귀가 여럿이면
   `{ code: "ambiguous-resource", optionPath: "target", candidates }`로 거부한다. Mark가 아닌 ID는
   `{ code: "missing-resource", resourceId, optionPath: "target", candidates }`로 거부한다.
 - Effect: 그 회귀의 line과 band layer(그 위에 붙인 label·legend 포함), fitted derived dataset, 회귀가 자기 그룹을
@@ -481,6 +577,8 @@ without naming generated child layers.
   `removeMarkLabels({ source })`와 같은 관례). 회귀가 없는 기존 mark를 `target`으로 준 경우도 같다.
 - 전체 요청은 첫 state-changing child 전에 검증하며 입력 program은 불변이다. `BasicChartProgram`에는 회귀 action이
   없으므로 full `ChartProgram`에만 등록한다.
+- Faceted chart에서는 다른 chart-authoring action과 같이 facet source에 replay된다(`DEFAULT_ACTION_METHODS`에
+  등록되어 `editFacetSource`를 지난다): 모든 panel에서 회귀가 제거되고 point는 남는다.
 - `regression-not-kept` 거부(`createRegression` 절)가 안내하는 call이며, 제거 뒤에는 거부되었던 편집이 통과한다.
 
 ### Formal values — `removeRegression`
@@ -497,7 +595,10 @@ without naming generated child layers.
 - ✅ Covered: 제거 뒤 state가 회귀 이전의 scatter와 같음(layer, dataset, scale, guide, context), 자체 color scale
   제거와 point의 color scale 유지, 이후 편집 뒤 제거, 회귀가 없을 때 변화 없음, regression plot → scatter plot 기록과
   이후 `editPlot`/`switchMark`, statistics가 읽는 fit의 승계, `removeMark` part 거부의 안내.
-- Evidence: `test/unit/actions/regression/regression-follows-plot.test.js`.
+- ✅ Covered: faceted chart에서의 제거(facet source로 replay되어 모든 panel에서 line·band·fitted data가 사라지고
+  point가 남음, 다시 `createRegression` 가능, 한 번 더 제거하면 변화 없음).
+- Evidence: `test/unit/actions/regression/regression-follows-plot.test.js`,
+  `test/unit/actions/regression/regression-later-requests.test.js`.
 
 ## `createRegressionBand`
 
@@ -576,7 +677,7 @@ without naming generated child layers.
 - Target은 regression-derived area component이며 unique compatible band를 infer할 수 있다.
 - Effect: regression-specific target validation 뒤 wrapped `editAreaMark`를 호출한다. Statistical data,
   result fields, grouping, coordinate와 scales는 유지한다.
-- 최소 한 변경값이 필요하다.
+- 변경값 없이 target만 준 요청은 target을 확인한 뒤 차트를 그대로 반환한다(LIFECYCLE.md); 알 수 없는 target은 여전히 거부한다.
 
 ### Formal values — `editRegressionBand`
 
@@ -596,7 +697,7 @@ without naming generated child layers.
 - Target은 regression-derived line component이며 unique compatible line을 infer할 수 있다.
 - Effect: regression-specific target validation 뒤 wrapped `editLineMark`를 호출한다. Statistical data,
   result fields, grouping, coordinate와 scales는 유지한다.
-- 최소 한 변경값이 필요하다.
+- 변경값 없이 target만 준 요청은 target을 확인한 뒤 차트를 그대로 반환한다(LIFECYCLE.md); 알 수 없는 target은 여전히 거부한다.
 
 ### Formal values — `editRegressionLine`
 

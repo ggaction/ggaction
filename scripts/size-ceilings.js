@@ -1,0 +1,72 @@
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+// One policy for every size ceiling the checks enforce: the browser bundles
+// (scripts/browser-bundle-size.js), the packed package
+// (scripts/package-artifact.js) and the documentation search index
+// (scripts/generate-doc-search-index.js).
+//
+// - scripts/release-sizes.json records what the last release measured. A size
+//   that depends on the Node version (gzip output follows the zlib each Node
+//   bundles) is the maximum over the CI matrix, Node 20, 22 and 24.
+// - A ceiling is that size plus SIZE_MARGIN_PERCENT, rounded up to the size's
+//   step. No ceiling is written by hand, so no change raises one to pass.
+// - Between releases a change may grow a size up to its ceiling without
+//   touching any of this. A change that needs more fails package:check,
+//   test:package or the documentation build with the measured size and the
+//   ceiling. Make it smaller, or raise SIZE_MARGIN_PERCENT in a commit of its
+//   own that says why: that is a policy change and is reviewed as one.
+// - After a release passes CI, scripts/record-release-sizes.js reads the
+//   sizes-node-* artifacts of that CI run and writes the new release sizes,
+//   the ceiling table in agent_docs/SECOND_ARCHITECTURE.md and the README
+//   sentence that quotes the basic entry's ceiling.
+
+const root = fileURLToPath(new URL("../", import.meta.url));
+
+export const SIZE_MARGIN_PERCENT = 10;
+export const SIZE_STEPS = Object.freeze({ bytes: 1000, entries: 10 });
+export const RELEASE_SIZES_FILE = path.join(root, "scripts/release-sizes.json");
+export const MEASURED_SIZES_DIRECTORY = path.join(root, ".artifacts/sizes");
+
+const freezeDeep = value => {
+  if (value && typeof value === "object") {
+    for (const child of Object.values(value)) freezeDeep(child);
+    Object.freeze(value);
+  }
+  return value;
+};
+
+export const RELEASE_SIZES = freezeDeep(JSON.parse(readFileSync(RELEASE_SIZES_FILE, "utf8")));
+
+/** The ceiling for a size the last release measured: the margin added, rounded up to the step. */
+export function sizeCeiling(measured, step = SIZE_STEPS.bytes) {
+  if (!Number.isInteger(measured) || measured < 0) throw new TypeError(`A measured size must be a non-negative integer, got ${measured}.`);
+  return Math.ceil((measured * (100 + SIZE_MARGIN_PERCENT)) / (100 * step)) * step;
+}
+
+/** Every ceiling, derived from the release sizes. */
+export function sizeCeilings(sizes = RELEASE_SIZES) {
+  return freezeDeep({
+    browserBundleGzipBytes: Object.fromEntries(Object.entries(sizes.browserBundleGzipBytes)
+      .map(([entry, bytes]) => [entry, sizeCeiling(bytes)])),
+    package: {
+      entries: sizeCeiling(sizes.package.entries, SIZE_STEPS.entries),
+      packedBytes: sizeCeiling(sizes.package.packedBytes),
+      unpackedBytes: sizeCeiling(sizes.package.unpackedBytes)
+    },
+    searchIndexBytes: sizeCeiling(sizes.searchIndexBytes)
+  });
+}
+
+/**
+ * Writes what a check measured to .artifacts/sizes/<kind>.json, before it is
+ * compared with the ceiling, so CI can hand the measurements of every Node
+ * version to scripts/record-release-sizes.js.
+ */
+export function recordMeasuredSizes(kind, values, directory = MEASURED_SIZES_DIRECTORY) {
+  mkdirSync(directory, { recursive: true });
+  writeFileSync(path.join(directory, `${kind}.json`), `${JSON.stringify({
+    kind, node: process.version, platform: process.platform, values
+  }, null, 2)}\n`);
+}

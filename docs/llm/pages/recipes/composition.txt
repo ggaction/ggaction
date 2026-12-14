@@ -46,6 +46,8 @@ An overlay through points runs along the axis that names them (x through a
 scatterplot); pass `orderBy: "x"` or `"y"` to connect them the other way.
 Style the new layer with the usual `encodeColor`, `encodeSize`, `encodeStroke` and mark editors.
 Field mappings use the current result items, including after source filters and within each facet.
+`editOverlay({ target: "trend", type: "point" })` turns a line overlay into points and back; its
+color (a line's `stroke`, the points' `fill`), opacity, encodings and labels come along.
 Edit the source to change linked positions. `editOverlay({ target: "trend", follow: false })`
 freezes the current geometry as an independent normalized plot snapshot; further source edits
 no longer move it. Independent axis scales require explicit axis selection when creating guides.

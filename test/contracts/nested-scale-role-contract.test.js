@@ -358,6 +358,7 @@ function buildScaleWitness(action, path, type) {
     case "encodeHistogram":
       return source().createBarMark().encodeHistogram({
         field: "value",
+        ...histogramOrientation(path, type),
         ...(path === "xScale.type"
           ? { xScale: positionScale(type) }
           : { yScale: positionScale(type) })
@@ -810,6 +811,7 @@ function buildScaleWitness(action, path, type) {
     case "createHistogram":
       return source().createHistogram({
         field: "value",
+        ...histogramOrientation(path, type),
         ...(path === "color.scale.type"
           ? { color: colorChannel(type) }
           : path === "xScale.type"
@@ -917,6 +919,13 @@ function buildScaleWitness(action, path, type) {
   }
 }
 
+// A histogram counts from zero along one position and bins along the other.
+// A y scale type that cannot hold a zero-anchored count is witnessed on the
+// binned y of a horizontal histogram.
+function histogramOrientation(path, type) {
+  return path === "yScale.type" && type === "log" ? { orientation: "horizontal" } : {};
+}
+
 function compositionScaleWitness(option, type, inventory) {
   const nestedPath = option.path.replace(/^plot\.options\./, "");
   const constructors = inventory.optionPaths.filter(candidate => !["createAdjacentPlot", "createLayerPlot"].includes(candidate.action) &&
@@ -962,7 +971,7 @@ test("derives only role-reachable nested scale type paths", async () => {
   assert.equal(scaleTypes.filter(option => !["createAdjacentPlot", "createLayerPlot"].includes(option.action) && !conditional.includes(option)).length, 181);
   assert.equal(scaleTypes.filter(option => option.action === "createAdjacentPlot").length, 22);
   assert.equal(scaleTypes.filter(option => option.action === "createLayerPlot").length, 22);
-  assert.equal(scaleTypes.filter(option => !["createAdjacentPlot", "createLayerPlot"].includes(option.action) && !conditional.includes(option)).reduce((sum, option) => sum + option.values.length, 0), 882);
+  assert.equal(scaleTypes.filter(option => !["createAdjacentPlot", "createLayerPlot"].includes(option.action) && !conditional.includes(option)).reduce((sum, option) => sum + option.values.length, 0), 884);
   for (const action of ["createWaterfallPlot", "editWaterfallPlot"]) {
     assert.deepEqual(options.get(`option-path:${action}.yScale.type`).values,
       ["string:linear", "string:pow", "string:sqrt", "string:symlog"]);

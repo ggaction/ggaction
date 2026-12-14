@@ -37,7 +37,8 @@ test("with several the refusal lists them, and with none it says so", () => {
   assert.match(ambiguous.error.message, /^editFilteredData requires target\. This chart has "recent", "early": pass target\./);
   assert.equal(ambiguous.details.code, "ambiguous-resource");
   assert.deepEqual(ambiguous.details.candidates, ["recent", "early"]);
-  assert.equal(ambiguous.details.use, "editFilteredData");
+  // The ids are in candidates; use never names the refused call itself.
+  assert.equal(ambiguous.details.use, undefined);
   assert.equal(two.editFilteredData({ target: "early", field: "step", range: { min: 0, max: 3 } })
     .semanticSpec.datasets.some(dataset => dataset.values?.length === 4), true);
 

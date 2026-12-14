@@ -3315,6 +3315,9 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `field` | Optional / branch-dependent | `string \| undefined` |
 | `missing` | Optional / branch-dependent | `"drop" \| "error" \| undefined` |
 | `as` | Optional / branch-dependent | `ECDFOutputFields \| undefined` |
+| `line` | Optional / branch-dependent | `(StrokeStyleDetails & { clip?: boolean \| undefined; strokeWidth?: number \| undefined; stroke?: string \| undefined; opacity?: number \| undefined; }) \| undefined` |
+| `labels` | Optional / branch-dependent | `false \| EndpointLabelOptions \| undefined` |
+| `guides` | Optional / branch-dependent | `false \| CartesianPathGuideOptions \| undefined` |
 | `groupBy` | Optional / branch-dependent | `string \| false \| readonly [string, ...string[]] \| undefined` |
 | `weight` | Optional / branch-dependent | `string \| false \| undefined` |
 | `color` | Optional / branch-dependent | `false \| LineCategoricalColorChannel<NonPointCategoricalColorScaleOptions> \| undefined` |
@@ -3420,7 +3423,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `confidence` | Optional / branch-dependent | `number \| undefined` |
 | `predict` | Optional / branch-dependent | `RegressionPredictOptions \| undefined` |
 | `placement` | Optional / branch-dependent | `"plot-last" \| "source" \| undefined` |
-| `groupBy` | Optional / branch-dependent | `string \| false \| undefined` |
+| `groupBy` | Optional / branch-dependent | `string \| boolean \| undefined` |
 | `line` | Optional / branch-dependent | `(StrokeStyleDetails & { strokeWidth?: number \| undefined; curve?: CurveInterpolation \| undefined; }) \| undefined` |
 | `sourceBinding` | Optional / branch-dependent | `"fixed" \| "follow" \| undefined` |
 | `missing` | Optional / branch-dependent | `"drop" \| "error" \| undefined` |
@@ -3437,7 +3440,7 @@ createRegressionPlot({ id?, data?, coordinate?, x, y, color?, size?, shape?, poi
 
 Create a scatter plot with fitted regression data, a line, and optional interval bands.
 `groupBy: false` is preserved as an explicit
-ungrouped model request.
+ungrouped model request, and `groupBy: true` reads the grouping from the points' series.
 
 
 ## `createLinePlot`
@@ -3900,6 +3903,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `missing` | Optional / branch-dependent | `"error" \| "skip" \| undefined` |
 | `target` | Optional / branch-dependent | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 | `data` | Optional / branch-dependent | `string \| undefined` |
+| `coordinate` | Optional / branch-dependent | `string \| undefined` |
 | `category` | Optional / branch-dependent | `RaincloudCategoryChannel \| undefined` |
 | `value` | Optional / branch-dependent | `RaincloudValueChannel \| undefined` |
 | `orientation` | Optional / branch-dependent | `"horizontal" \| "vertical" \| undefined` |
@@ -3908,6 +3912,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `summary` | Optional / branch-dependent | `false \| RaincloudSummaryOptions \| undefined` |
 | `points` | Optional / branch-dependent | `false \| RaincloudPointsOptions \| undefined` |
 | `color` | Optional / branch-dependent | `false \| RaincloudColorChannel \| undefined` |
+| `guides` | Optional / branch-dependent | `false \| CartesianCategoricalPointGuideOptions \| undefined` |
 
 </details>
 
@@ -4010,8 +4015,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `orientation` | Optional / branch-dependent | `"horizontal" \| "vertical" \| undefined` |
 | `category` | Optional / branch-dependent | `string \| { field: string } \| undefined` |
 | `value` | Optional / branch-dependent | `string \| { field: string; aggregate?: string } \| undefined` |
-| `aggregate` | Optional / branch-dependent | `string \| undefined` |
-| `summary` | Optional / branch-dependent | `string \| false \| undefined` |
+| `aggregate` | Optional / branch-dependent | `false \| AggregateOperation \| undefined` |
+| `summary` | Optional / branch-dependent | `false \| AggregateOperation \| undefined` |
 
 </details>
 
@@ -4145,9 +4150,10 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `xScale` | Optional / branch-dependent | `NonPointQuantitativePositionScaleOptions \| undefined` |
-| `yScale` | Optional / branch-dependent | `NonPointZeroSupportingPositionScaleOptions \| undefined` |
 | `weight` | Optional / branch-dependent | `StatisticalWeight \| undefined` |
+| `orientation` | Optional / branch-dependent | `"horizontal" \| "vertical" \| undefined` |
+| `xScale` | Optional / branch-dependent | `NonPointQuantitativePositionScaleOptions \| NonPointZeroSupportingPositionScaleOptions \| undefined` |
+| `yScale` | Optional / branch-dependent | `NonPointQuantitativePositionScaleOptions \| NonPointZeroSupportingPositionScaleOptions \| undefined` |
 | `maxBins` | Optional / branch-dependent | `number \| undefined` |
 | `binStep` | Optional / branch-dependent | `number \| undefined` |
 | `binBoundaries` | Optional / branch-dependent | `readonly [number, number, ...number[]] \| undefined` |
@@ -4166,11 +4172,11 @@ Generated from the current TypeScript declaration. Union branches can require di
 The following call patterns are abbreviated examples; the declaration above owns the complete option set.
 
 ```javascript
-createHistogram({ id?, data?, coordinate?, field, maxBins?, binStep?, binBoundaries?, stack?, xScale?, yScale?, color?, bar?, guides? })
+createHistogram({ id?, data?, coordinate?, field, orientation?, maxBins?, binStep?, binBoundaries?, stack?, xScale?, yScale?, color?, bar?, guides? })
 ```
 
 Create a bar layer with atomic bin and count encodings. Exactly one bin mode may
-be specified. [Basic Charts](../../api/basic-charts.md#createhistogram)
+be specified. `orientation: "horizontal"` bins along y and counts along x. [Basic Charts](../../api/basic-charts.md#createhistogram)
 
 
 ## `createHeatmap`

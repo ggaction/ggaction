@@ -20,14 +20,14 @@ function attachedLabels(program, source) {
 }
 
 // With neither named, the request is about the labels the chart has: those of
-// its one labelled mark, or of the current one when several marks have labels.
+// its one labelled mark. With several labelled marks it names them.
 function labelledSource(program) {
   const labels = program.semanticSpec.layers
     .filter(layer => isSourceOwnedText(layer) && isTextSource(findLayer(program, layer.source)));
   if (labels.length === 0) throw nothingThere("removeMarkLabels requires existing mark labels.");
   const sources = [...new Set(labels.map(layer => layer.source))].map(id => findLayer(program, id));
-  const current = labels.find(layer => layer.id === program.context.currentMark)?.source;
-  const source = selectImplicitLayer(program, sources, current ?? program.context.currentMark);
+  // A removal is never decided by which mark was made last.
+  const source = selectImplicitLayer(program, sources, null);
   if (source !== undefined) return source.id;
   const candidates = sources.map(layer => layer.id);
   throw annotateError(new Error(

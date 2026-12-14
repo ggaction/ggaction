@@ -132,6 +132,14 @@ Basic also supports `createParameter` and `createComputedData`, including explic
 version 2 expressions. Parameter editing/removal and derived-data editing remain
 Full actions. [Expressions and parameters](./data/expressions-and-normalization.md)
 
+What a Basic program can change after creation is its Canvas (`editCanvas`, and
+`createCanvas` again), its marks (`editPointMark`, `editLineMark`,
+`editBarMark`, `editRectMark`), and its axes (`editAxes` and the axis line,
+tick, label, and title editors). `editTitle`, `editPlot`, `switchMark`,
+`reviseData`, and the remove actions are Full actions: build the chart from
+`ggaction` to append them. A Basic refusal names in `use` only a call the Basic
+program has; when the next step is a Full action, the message says so.
+
 ## Revise or redraw a plot
 
 A plot made by one of these facades, or by any other `create*Plot` action, is
@@ -168,7 +176,7 @@ word works whether the plot is vertical or horizontal and whatever kind it is:
 
 A role word the plot's kind does not have is rejected, not ignored. A scatter
 plot draws one mark per row, so `aggregate` is rejected with
-`reason: "no-such-role"`; a histogram or a pie has one orientation, so
+`reason: "no-such-role"`; a density plot or a pie has one orientation, so
 `orientation` is rejected with `reason: "single-orientation"`. A new kind that
 needs a position the plot does not have, such as a category for a histogram
 redrawn as bars, is rejected with `reason: "role-missing"`, and the fields to
@@ -444,7 +452,7 @@ The stable default mark ID is `barPlot`. `width` accepts the same band or
 logical-pixel options as `encodeBarWidth`; `bar` controls constant fill,
 opacity, stroke, and stroke width.
 
-For interval-width bars with a separate Y measure, use `createBarPlot` with `x.bin` and `y.aggregate`; see [bins with a separate measure](position/histogram.md#bins-with-a-separate-measure).
+For interval-width bars with a separate Y measure, use `createBarPlot` with `x.bin` and `y.aggregate` (or `y.bin` and `x.aggregate` for horizontal bars); see [bins with a separate measure](position/histogram.md#bins-with-a-separate-measure).
 
 ### Bar chart from real data
 
@@ -518,7 +526,10 @@ Choose exactly one of `maxBins`, `binStep`, or `binBoundaries`. Optional
 `xScale`, `yScale`, `stack`, `color`, and `bar` values use the corresponding
 histogram, color, and bar contracts.
 Both histogram position axes use continuous scales: x represents bin extents and
-y represents count or stacked mass. Grid `count` and explicit `values` remain
+y represents count or stacked mass. `orientation: "horizontal"` trades them: bins
+lie along y and counts along x, and the chart is the vertical one transposed.
+`xScale` and `yScale` still name their channels. `editPlot({ orientation })` turns
+a histogram either way and keeps its series, filters, styles, and titles. Grid `count` and explicit `values` remain
 available; categorical `bandPosition` is unavailable in both directions.
 
 ## `createHeatmap`

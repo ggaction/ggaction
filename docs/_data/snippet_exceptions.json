@@ -372,14 +372,14 @@
   },
   {
     "id": "docs/api/box-plots.md#-createboxplot-:2",
-    "sha256": "50f30f95c76b123ace34cead31a3f5fca8dab987ad17b5160a46a8f1a88dc0c5",
+    "sha256": "2d52f0d0cf6c7daa1ab57ff8141bab88ac79bc6fb6d7df7d0a7d4e2a5727c46d",
     "mode": "contextual-fragment",
     "owner": "docs/api/box-plots.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"`createBoxPlot`\" on docs/api/box-plots.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/api/box-plots.md#-createboxplot-:3",
-    "sha256": "ad102548ee35aa1b7279e6b10d2f9f4f9256b25580402a4355b0137f17d17e5b",
+    "sha256": "50f30f95c76b123ace34cead31a3f5fca8dab987ad17b5160a46a8f1a88dc0c5",
     "mode": "contextual-fragment",
     "owner": "docs/api/box-plots.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"`createBoxPlot`\" on docs/api/box-plots.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
@@ -404,6 +404,13 @@
     "mode": "contextual-fragment",
     "owner": "docs/api/box-plots.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Precomputed summaries\" on docs/api/box-plots.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
+  },
+  {
+    "id": "docs/api/box-plots.md#-createboxplot-:4",
+    "sha256": "ad102548ee35aa1b7279e6b10d2f9f4f9256b25580402a4355b0137f17d17e5b",
+    "mode": "contextual-fragment",
+    "owner": "docs/api/box-plots.md",
+    "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"`createBoxPlot`\" on docs/api/box-plots.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/api/canvas.md#-createcanvas-options-:1",
@@ -2233,6 +2240,13 @@
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Editing\" on docs/api/violin-plots.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
+    "id": "docs/api/violin-plots.md#violins-side-by-side-by-a-series:1",
+    "sha256": "0e29f8c294b34261064591d753260bd55a57a6982943be4671c97c5e5d811348",
+    "mode": "contextual-fragment",
+    "owner": "docs/api/violin-plots.md",
+    "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Violins side by side by a series\" on docs/api/violin-plots.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
+  },
+  {
     "id": "docs/compatibility.md#entry-points:1",
     "sha256": "745651bfeb0f40bd7f51be70ef91733ac719f46e4170c2f94d33f729742a60e2",
     "mode": "contextual-fragment",
@@ -2318,7 +2332,7 @@
   },
   {
     "id": "docs/editing-charts.md#when-a-call-is-rejected:1",
-    "sha256": "b314c5d90a7e8469cbe5c43ce249ee2d1319c656212c6bf722d5ffb18f6e765a",
+    "sha256": "cba2558428e7ea5ac19d40225d9d456af49f39f805a83e4e079e5b3ca4b9a593",
     "mode": "contextual-fragment",
     "owner": "docs/editing-charts.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"When a call is rejected\" on docs/editing-charts.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
@@ -2693,6 +2707,13 @@
     "mode": "contextual-fragment",
     "owner": "docs/troubleshooting.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"The chart is larger than the size I asked for\" on docs/troubleshooting.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
+  },
+  {
+    "id": "docs/troubleshooting.md#labels-are-missing-or-a-title-has-more-lines-than-i-wrote:1",
+    "sha256": "154e72507398c37340dc4c6cb0ab844798812a56eee6715784a900b9f2ba83de",
+    "mode": "contextual-fragment",
+    "owner": "docs/troubleshooting.md",
+    "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Labels are missing or a title has more lines than I wrote\" on docs/troubleshooting.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/tutorials/area-layout.md#choose-bounds-and-orientation:1",
@@ -3151,7 +3172,7 @@
   },
   {
     "id": "docs/editing-charts.md#revise-or-redraw-any-plot:1",
-    "sha256": "6b2bde789a89ea391b2350f27fe4f7cca4f0936d2b9ba50328e2c893ebfe3a51",
+    "sha256": "4b9ee4e53d9cbda5f0909645b23ebcbefa3c95f3fba367f9ee759805d9db9e07",
     "mode": "contextual-fragment",
     "owner": "docs/editing-charts.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Revise or redraw any plot\" on docs/editing-charts.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."

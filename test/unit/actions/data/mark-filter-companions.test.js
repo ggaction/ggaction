@@ -70,7 +70,8 @@ test("a reference added to a filtered plot does not block a later plot edit", ()
 test("labels attach to a filtered plot after its statistic changed", () => {
   const dots = keep(start().createDotPlot({ id: "main", category: "region", value: "sales", summary: "sum" }))
     .editEndpointPlot({ target: "main", summary: "mean" });
-  assert.equal(dots.context.currentData, layer(dots, "main").data);
+  // The plot's filtered summary is its own: the data in view stays the author's.
+  assert.equal(dots.context.currentData, "sales");
   assert.equal(count(dots.createMarkLabels({ id: "labels" }), "labels"), 4);
 });
 

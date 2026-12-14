@@ -72,9 +72,9 @@ export function resolveConsumerValuesForDataset(program, consumer, dataset) {
     );
   }
   const scale = findScale(program, consumer.encoding.scale);
+  // A weighted binned position (x or y) reads the rows its weights keep.
   if (
     consumer.layer.mark.type === "bar" &&
-    consumer.channel === "x" &&
     consumer.encoding.bin !== undefined &&
     consumer.encoding.weight !== undefined
   ) {

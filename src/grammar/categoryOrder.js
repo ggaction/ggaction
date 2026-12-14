@@ -1,9 +1,14 @@
 import { requireStringValue as nonEmptyField } from "../core/validation.js";
 import { cloneAndFreeze, isPlainObject } from "../core/immutable.js";
+import { annotateError } from "../core/diagnostics.js";
 import { isNominalValue, readNominalField } from "./scales/fields.js";
 import { aggregateScalarValues } from "./aggregate.js";
 
 export const CATEGORY_ORDER_CHANNELS = Object.freeze(["x", "y", "theta"]);
+// Kinds that draw their categories in the order of their rows: a waterfall's
+// running total and an OHLC series are read along that order, so their
+// position encodings take no category order (their validators reject one).
+export const DATA_ORDERED_MARK_TYPES = Object.freeze(["waterfall", "ohlc"]);
 
 const DIRECTIONS = ["ascending", "descending"];
 const AGGREGATES = ["sum", "mean", "median", "min", "max"];
@@ -106,7 +111,8 @@ export function resolveCategoryOrder(rows, categoryField, order, { strict = true
     const listed = order.values.filter(value => categories.some(category => sameValue(category, value)));
     if (strict && listed.length !== order.values.length) {
       const unknown = order.values.find(value => !listed.some(known => sameValue(known, value)));
-      throw new Error(`Unknown category order value "${unknown}".`);
+      throw annotateError(new Error(`Unknown category order value "${unknown}".`),
+        { code: "invalid-value", optionPath: "values", candidates: categories.map(String) });
     }
     return cloneAndFreeze([
       ...listed,

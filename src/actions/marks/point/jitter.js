@@ -62,7 +62,8 @@ export const removeJitter = /* @__PURE__ */ closedAction(
       predicate: candidate =>
         candidate.mark?.type === "point" &&
         this.materializationConfigs.jitters?.[candidate.id] !== undefined,
-      label: "point jitter"
+      label: "point jitter",
+      current: null
     });
     return this
       ._withoutMaterializationConfig(["jitters", layer.id])

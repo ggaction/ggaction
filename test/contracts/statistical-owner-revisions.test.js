@@ -40,7 +40,7 @@ test("publishes statistical-owner revision options as current behavior", () => {
   );
   assert.match(
     declarations,
-    /interface EditRegressionOptions \{[\s\S]*data\?: string;[\s\S]*x\?: string;[\s\S]*y\?: string;[\s\S]*groupBy\?: string \| false;/
+    /interface EditRegressionOptions \{[\s\S]*data\?: string;[\s\S]*x\?: string;[\s\S]*y\?: string;[\s\S]*groupBy\?: string \| boolean;/
   );
 });
 

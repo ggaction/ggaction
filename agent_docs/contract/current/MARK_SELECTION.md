@@ -246,7 +246,7 @@ type MarkSelector =
 ## `removeMarkVisibility`
 
 - Signature: `removeMarkVisibility({target?} = {})`, Full advanced authoring.
-- Resolve an active visibility owner explicitly, from the current eligible mark, or uniquely. Restore only its source and original histogram policy, release an unreferenced visibility dataset, and explicitly rematerialize dependent marks/scales/guides. Preserve the user filter, selection intent and retained downstream snapshots. Ambiguous owner rejects; with no active visibility owner the chart is returned unchanged (LIFECYCLE.md).
+- Resolve an active visibility owner explicitly or uniquely, never from the mark made last. Restore only its source and original histogram policy, release an unreferenced visibility dataset, and explicitly rematerialize dependent marks/scales/guides. Preserve the user filter, selection intent and retained downstream snapshots. Ambiguous owner rejects; with no active visibility owner the chart is returned unchanged (LIFECYCLE.md).
 
 ### Formal values — `removeMarkVisibility`
 
@@ -260,7 +260,7 @@ type MarkSelector =
 ## `removeMarkFilter`
 
 - Signature: `removeMarkFilter({ target? } = {})`.
-- Resolves an active filter by explicit target, current eligible mark, or unique eligible mark. It restores the canonical
+- Resolves an active filter by explicit target or the unique eligible mark, never by recency (several refuse with `code: "ambiguous-resource"` and `candidates`). It restores the canonical
   source and any captured Histogram bin policy, clears the active owner, rematerializes scales/marks/guides, and releases
   the filtered dataset only when no downstream dataset still references that snapshot.
 - Ambiguous owner, an unknown `target` and unknown options fail without changing the earlier program. A chart or a named

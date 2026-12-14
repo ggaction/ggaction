@@ -18,18 +18,14 @@ import { fileURLToPath } from "node:url";
 
 import { transformSync } from "esbuild";
 import { npmInvocation } from "./npm-command.js";
+import { recordMeasuredSizes, sizeCeilings } from "./size-ceilings.js";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 
 
-// Ceiling for the work after 0.0.29 (measured at 1981791 packed bytes on Node
-// 20 before the generated references were rebuilt). Release preparation sets
-// these to the maxima measured on Node 20/22/24 for the artifact being released.
-export const PACKAGE_LIMITS = Object.freeze({
-  entries: 1340,
-  packedBytes: 2060000,
-  unpackedBytes: 9100000
-});
+// The release's measured artifact plus the margin of scripts/size-ceilings.js;
+// see that file for the policy. Nothing here is edited by hand.
+export const PACKAGE_LIMITS = sizeCeilings().package;
 
 const REQUIRED_FILES = Object.freeze([
   "CHANGELOG.md",
@@ -280,8 +276,14 @@ export function validatePackageManifest(manifest) {
   return manifest;
 }
 
-export function inspectPackageArtifact({ cwd = root } = {}) {
-  return validatePackageManifest(runPack(["--dry-run"], cwd));
+export function inspectPackageArtifact({ cwd = root, recordSizes = false } = {}) {
+  const manifest = runPack(["--dry-run"], cwd);
+  if (recordSizes) {
+    recordMeasuredSizes("package", {
+      entries: manifest.entryCount, packedBytes: manifest.size, unpackedBytes: manifest.unpackedSize
+    });
+  }
+  return validatePackageManifest(manifest);
 }
 
 export async function createPackageArtifact({
@@ -306,7 +308,7 @@ export async function createPackageArtifact({
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
   const result = process.argv.includes("--pack")
     ? await createPackageArtifact()
-    : inspectPackageArtifact();
+    : inspectPackageArtifact({ recordSizes: true });
   process.stdout.write(`${JSON.stringify({
     name: result.name,
     version: result.version,

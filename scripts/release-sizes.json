@@ -1,0 +1,19 @@
+{
+  "release": "0.0.29",
+  "source": "Browser bundles: the Node 20/24 maxima measured for 0.0.27, which were still the ceilings the 0.0.29 release passed. Package: the 0.0.29 artifact as measured at its release. Search index: docs/search-index.json of the 0.0.29 release.",
+  "browserBundleGzipBytes": {
+    "ggaction": 804801,
+    "ggaction/basic": 430484,
+    "ggaction/svg": 27461,
+    "ggaction/graph": 78097,
+    "ggaction/animation": 360125,
+    "ggaction/interaction": 144184,
+    "ggaction/live": 1023988
+  },
+  "package": {
+    "entries": 1288,
+    "packedBytes": 1895091,
+    "unpackedBytes": 8475100
+  },
+  "searchIndexBytes": 1148886
+}

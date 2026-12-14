@@ -1,4 +1,4 @@
-import { retainedHistogramBoundaries, restoreHistogramBin, preserveHistogramBin } from "./filterGeometry.js";
+import { retainedHistogramBoundaries, restoreHistogramBin, preserveHistogramBin, histogramBin } from "./filterGeometry.js";
 import { findNativeMarkFilterDataset, findMarkVisibilityDataset, isEmptyMarkFilteredView } from "../../selectors/datasets.js";
 import { preserveMarkVisibility } from "./visibility.js";
 import { MARK_SELECTOR_KEYS } from "../../grammar/markSelection.js";
@@ -259,7 +259,8 @@ export const removeMarkFilter = /* @__PURE__ */ closedAction(
     const layer = resolveEligibleLayer(this, {
       target,
       label: "mark filter",
-      predicate: candidate => activeMarkFilter(this, candidate) !== undefined || activeGraphFilter(this, candidate) !== undefined
+      predicate: candidate => activeMarkFilter(this, candidate) !== undefined || activeGraphFilter(this, candidate) !== undefined,
+      current: null
     });
     if (findMarkVisibilityDataset(this, layer)) {
       return preserveMarkVisibility(this, layer.id, next => next.removeMarkFilter({ target: layer.id }));
@@ -326,10 +327,7 @@ export const filterMarks = /* @__PURE__ */ closedAction(
     const first = resolveMarkFilterSelection(next, layer.id, selectors[0]);
     const transform = normalizeMarkFilterTransform(layer.id, selectors);
     const boundaries = retainedHistogramBoundaries(baseLayer, first.items);
-    const originalBin = baseLayer.mark?.type === "bar" &&
-      baseLayer.encoding?.x?.bin !== undefined
-      ? baseLayer.encoding.x.bin
-      : undefined;
+    const originalBin = histogramBin(baseLayer);
     const derivedId = nextGeneratedDatasetId(next, `${layer.id}FilteredData`);
     next = next
       .createDerivedData({

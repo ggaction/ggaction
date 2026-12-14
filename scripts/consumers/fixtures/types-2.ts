@@ -2144,6 +2144,16 @@ chart().createPivotData({id:"badPivot",field:"key",op:"count",value:"amount"});
 chart().createRegressionPlot({ x: "x", y: "y", method: "loess", degree: 2, robustIterations: 2 });
 chart().createRegressionData({ id: "fit", x: "x", y: "y", method: "loess", degree: 1 });
 chart().editRegression({ method: "loess", degree: 2 });
+chart().createRegression({ groupBy: true }).editRegression({ groupBy: false }).editRegression({ groupBy: true });
+chart().createRegressionPlot({ x: "x", y: "y", groupBy: true, sourceBinding: "fixed" });
+chart().removeRegression();
+chart().removeRegression({ target: "points" });
+const removeRegressionOptions: import("ggaction").RemoveRegressionOptions = { target: "points" };
+chart().removeRegression(removeRegressionOptions);
+// @ts-expect-error a regression is removed whole, by the points it was fitted to
+chart().removeRegression({ target: "points", band: false });
+// @ts-expect-error the grouping is a field, false, or true for the points' series
+chart().editRegression({ groupBy: 1 });
 // @ts-expect-error local polynomial degree is bounded
 chart().createRegression({ method: "loess", degree: 3 });
 // @ts-expect-error local quadratic fits do not produce intervals

@@ -134,18 +134,50 @@ Owner를 지우고 수정된 옵션으로 다시 만드는 편집기(`editPlot`,
 - 병합은 한 단계다. object option은 변경이 말하지 않은 key를 유지하고, field를 문자열로 쓴 option에 `field` 없는
   object를 주면 그 field를 유지한다(`editPlot({ y: { aggregate: "mean" } })`). `undefined`는 option을 철회한다.
 - `target` 생략 시 chart의 유일한 plot, 여럿이면 current mark가 속한 plot. plot에 붙은 것(overlay, reference line,
-  label)은 후보가 아니다. 모호하면 `ambiguous-resource`와 후보를 낸다.
+  label)은 후보가 아니다. 모호하면 `ambiguous-resource`와 후보를 낸다. current mark의 plot이 요청을 받을 수 없으면
+  (scatter에 `aggregate`) 다른 plot으로 옮기지 않고 거부하며, 거부 details의 `candidates`가 그 요청을 받는 mark를
+  낸다(`registerRequestRefusal`, `src/actions/marks/shared.js`). `describeAction(..., { execute: true })`는 target 없이
+  성공한 call이 바꾼 plot을 `target` check(`code: "resolved-target"`, `reason: "current-mark" | "only-candidate"`)로
+  낸다.
 - `orientation: "vertical" | "horizontal"`은 방향이 둘인 모든 종류에서 같은 뜻이다(값이 뻗는 축). 생성 action이 이
-  단어를 받는 종류에는 그대로 전달하고, position을 `x`/`y`로 받는 종류는 두 option을 맞바꾼다. 한 축만 쓰는 종류
-  (histogram, density, ECDF), 극좌표 종류, heatmap은 `reason: "single-orientation"`으로 거부한다.
+  단어를 받는 종류에는 그대로 전달하고, position을 `x`/`y`로 받는 종류는 두 option을 맞바꾼다. Histogram은
+  `orientation`을 받는다: horizontal은 y를 bin하고 x로 count하며(binned position), 측정값 축의 결정(제목, domain)은
+  count를 따라 반대 축으로 간다. Bin한 bar plot(`x:{field,bin}`)은 category 막대처럼 두 option을 맞바꾼다.
+  한 축만 쓰는 종류(density, ECDF), 극좌표 종류, heatmap은 `reason: "single-orientation"`으로 거부한다.
 - Role 단어는 종류와 무관하게 같다: `category`, `value`(field 또는 `{ field, aggregate }`), `aggregate`/`summary`. plot의
   생성 action이 받지 않는 단어는 role로 읽고, 그 role이 바꾼 것만 그 action의 철자로 쓴다(`kinds` 표의 `read`/`write`).
   bar의 `value`는 값 축(`y`, 가로면 `x`)이 되고 dot의 `aggregate`는 `summary`가 된다. field만 다시 말한 `value`는 그리던
   summary를 유지한다. 생성 action에 그 role이 없으면 `reason: "no-such-role"`로 거부한다(scatter·histogram의 summary).
+  다른 role을 함께 바꾸는 요청과 생성 action 자신의 option(`y: { field, aggregate }`, heatmap `color.aggregate`)으로 말한
+  통계도 같다. field 없는 `value: { aggregate }`는 지금의 값에 통계만 바꾼다.
+- 통계 어휘: 연산 이름, 매개변수 object(`{ op: "quantile", probability }`), 요약 없음을 뜻하는 `false`. 종류마다 그리는
+  통계가 정해져 있다(`kinds` 표의 `statistics`): bar는 모든 aggregate 연산과 매개변수 object, line은 그것과 `false`,
+  dot·lollipop은 mean·median·sum·min·max와 `false`, pie·rose·radialBar는 count·sum. 그 밖의 값(`null`, 모르는 이름,
+  bar의 `false`, dot의 매개변수 object)은 `invalid-value`, `reason: "statistic-unsupported"`, `candidates`(그리는 통계),
+  `use: "editPlot"`으로 거부한다. part-of-whole 종류의 mean 같은 이름은 기존 `not-a-part-of-whole`이다. 한 요청이 서로
+  다른 통계를 두 자리에 말하면(`value.aggregate`와 `summary`) `invalid-option`, `reason: "statistic-stated-twice"`다.
+  `value: { field, aggregate }`로 만든 dot·lollipop·pie는 record의 통계를 종류의 summary option으로 읽으므로 같은 규칙으로
+  고친다.
+- `color: false`(series option 철회)는 생성 뒤 `encodeColor`/`encodeGroup`으로 붙인 series field도 내린다.
 - 저자의 것과 요청이 만든 것의 구분은 baseline(수정 전 요청으로 다시 만든 결과) 비교다. mark 상수 모양, encoding,
   scale 설정(domain은 같은 field일 때만), 축·격자·범례, 자기 파생 dataset의 통계 설정, 그림 순서(형제 사이 위치와
   Canvas 위 자기 graphic의 위치) 모두 같은 기준을 쓴다. 저자가 지운 격자·범례·축은 다시 생기지 않고, guides 없이
-  만든 plot에 저자가 더한 축은 다시 그린다.
+  만든 plot에 저자가 더한 축은 다시 그린다. 축이 없는 plot(box)에 저자가 더한 격자는 그 scale을 읽는 position의
+  방향으로 다시 그린다.
+- 같은 종류로 다시 만들 때 baseline과 재구성 결과가 다른 자리는 요청이 정한 것이다: 요청이 말한 mark 모양
+  (`bar: { fill }`), guide 모양·제목(`guides`), scale 설정(`y: { scale: { domain } }`)은 저자가 앞서 고친 값보다 우선한다.
+- 축 제목: 추론한 제목과 요청이 쓴 제목은 field를 따른다(violin처럼 생성 action이 추론 text를 적어 둔 경우 포함). 저자가
+  쓴 제목은 남되, 추론 text와 같았던 제목은 field를 따른다. 남은 제목이 다른 변수 위에 서 있는 동안
+  `inspectProgram().findings`가 `{ severity: "info", code: "authored-state-kept", reason: "axis-title-kept", resource,
+  use: "editXAxisTitle" | "editYAxisTitle", message }`를 낸다(`materializationConfigs.keptAxisTitles`에 쓴 대상 기록).
+- 나열한 tick·grid 값은 축이 다른 변수를 보이는 동안 저장된 채로 남고(AXES "Stored values"), 변수가 돌아오면 다시
+  그린다.
+- `jitterPoints`/`packPoints` 정책은 같은 scale을 보이는 축을 따라 다시 적용한다(방향 전환 시 channel이 바뀐다).
+  요청 자신의 jitter·packing이 바뀐 경우에는 요청이 정한다. 적용할 수 없으면 `reason: "point-placement-not-kept"`,
+  `use: "removeJitter" | "removePointPacking"`.
+- raincloud parent에 건 filter(`filterMarks({ target: facadeId })`)는 `editPlot`, `editRaincloudPlot`, `encodeColor`,
+  방향 전환을 거쳐 유지된다. 다른 `data`를 말한 수정은 filter를 놓는다. 다른 종류로 다시 그리면
+  `reason: "mark-filter-not-kept"`, `use: "removeMarkFilter"`.
 - plot을 따라가는 overlay는 재구성 동안 내려졌다가 같은 binding과 모양으로 다시 올라간다.
 - 거부: 빈 편집, `id` 변경, 알 수 없는 target. 생성 action이 요청을 거부하면 그 오류가 그대로 나온다.
 - encoder로 조립한 mark(record 없음)는 mark type의 생성 action 요청으로 읽어 같은 방식으로 다시 만든다.
@@ -163,7 +195,14 @@ Owner를 지우고 수정된 옵션으로 다시 만드는 편집기(`editPlot`,
 - ✅ Covered: 15개 종류에서 자기 요청 재진술이 항등, action corpus 전체의 recorded plot 항등, option 수정(field,
   statistic, series, style, guide), 방향 전환과 복귀, 저자 상태(fill, 축 제목, scale domain, 범주 순서, 지운 격자,
   더한 축) 유지, 다른 편집기·encoder를 거친 뒤의 수정, 그림 순서, overlay 동행, 영속화 왕복, atomic rejection.
-- Evidence: `test/unit/actions/charts/plot-revision.test.js`.
+- ✅ Covered: histogram과 bin한 bar plot의 vertical→horizontal→vertical 왕복(원래 차트와 같음), 돌린 결과가 처음부터
+  horizontal로 만든 차트와 같음, series·filter·style·제목·count 축 결정 유지, density/ECDF의 `single-orientation`.
+- ✅ Covered: raincloud parent filter, jitter·packing, 축 없는 plot의 격자, 나열한 tick의 왕복, 생성 뒤 붙인 series의
+  `color: false`, 요청 우선(fill·범례·격자·제목·domain), 추론 제목 추종과 남은 저자 제목 finding, 측정 순서 추종,
+  통계 어휘(매개변수 object, `false`, `null`, 두 번 말한 통계)와 그 거부의 `use` 실행 — 독립적으로 만든 기대값과
+  graphic 비교.
+- Evidence: `test/unit/actions/charts/plot-revision.test.js`, `test/unit/actions/charts/horizontal-histogram.test.js`,
+  `test/unit/actions/charts/binned-bar-aggregate.test.js`, `test/unit/actions/charts/plot-edits-keep-decisions.test.js`.
 
 ## `switchMark`
 
@@ -188,9 +227,11 @@ Owner를 지우고 수정된 옵션으로 다시 만드는 편집기(`editPlot`,
   지운 범례는 다른 이름으로도 되살아나지 않는다. 격자가 읽던 scale에 새 plot의 격자가 없으면(측정값이 반대 축으로 간
   histogram) 저자가 준 선 모양(색·굵기·dash)은 같은 방향의 격자에 남는다. 요청의 `guides`가 마지막 결정이다.
 - series는 그릴 수 있는 모든 종류로 그 종류의 option으로 넘어간다(`plotKinds.js`의 `split`; histogram `color`,
-  density/ECDF `groupBy`+`color`, violin `split`+`color`). category 축이 없는 종류(histogram, density, ECDF)는 series가
+  density/ECDF `groupBy`+`color`, box·violin `color`). category 축이 없는 종류(histogram, density, ECDF)는 series가
   없으면 plot의 category로 mark를 나누며, 그 category는 series가 아니라 `along` role로 남아 bar로 돌아가면 x가 된다.
-  series를 그릴 수 없는 종류(box, gradient, raincloud, pie, rose, radialBar; 값이 2개가 아닌 field의 violin)는
+  Box·violin은 series마다 box/violin 하나를 category band 안에 나란히 놓는다(값 수 제한 없음; violin 반쪽은 명시
+  `split`).
+  series를 그릴 수 없는 종류(gradient, raincloud, pie, rose, radialBar)는
   `reason: "series-not-kept"`, `use: "switchMark"`, `field`로 거부하고 `switchMark({ to, color: false })`를 안내한다.
   `color: false`(`groupBy: false`, `split: false` 동일)는 series 없이 넘기며 생성 뒤에 묶은 color/group field도 내려놓는다.
   `editPlot({ color: false })`는 그 종류의 series option을 모두 지운다.
@@ -202,7 +243,8 @@ Owner를 지우고 수정된 옵션으로 다시 만드는 편집기(`editPlot`,
   읽고 turn이 그 role을 반대 축으로 옮긴다. 같은 call의 literal `x`/`y`는 돌고 난 plot의 position이다.
 - Along이 continuous인 종류(regression)는 두 position을 type으로 구분할 수 없으므로 lone `x`/`y`를 현재 방향의
   축으로 읽는다(vertical: `x` → along, `y` → value). `role-missing` 거부가 알려 주는 call
-  (`optionPath` + `candidates[0]`)은 그대로 성공한다. Candidates는 measure가 필요하면 number field, category가
+  (`optionPath` + `candidates[0]`)은 그대로 성공한다. Position을 `x`/`y`로 받는 종류의 `optionPath`는 plot의 현재
+  방향에서 그 role이 놓이는 축이다(horizontal histogram → bar: `y`). 따라서 안내대로 부르면 방향이 유지된다. Candidates는 measure가 필요하면 number field, category가
   필요하면 그 밖의 field(날짜 포함)다.
 - Category 위에 서는 종류(bar, dot, box, strip 등)로 넘어가는 temporal along은 그 날짜들을 category로 읽는다
   (`fieldType: "nominal"`, 새로 만들 때와 같음). Time axis를 그리는 종류(line, area, point)는 temporal을 유지하고,
@@ -238,7 +280,8 @@ Owner를 지우고 수정된 옵션으로 다시 만드는 편집기(`editPlot`,
 
 Field preflight for plot editors uses the owning source dataset (or explicit replacement `data`), including composed children. Ordinary encoding field checks continue to use the mark-bound dataset.
 
-`editECDFPlot({ target?, data?, coordinate?, field?, groupBy?, weight?, missing?, as?, color? })` revises one stable ECDF
+`editECDFPlot({ target?, data?, coordinate?, field?, groupBy?, weight?, missing?, as?, color?, line?, labels?, guides? })`
+takes every option of `createECDFPlot` but `id` and revises one stable ECDF
 owner atomically. target만 준 요청은 target을 확인한 뒤 차트를 그대로 반환한다(LIFECYCLE.md); 알 수 없는 target은 여전히 거부한다. Omitted target uses current/unique eligible owner inference. `groupBy:false` removes grouping and
 `weight:false` returns to unweighted count. `color:false` removes grouped color; `groupBy:false` also removes its
 coupled color when no replacement is supplied. The action rebuilds the immutable derived dataset under the stable
@@ -258,7 +301,8 @@ Decisions authored after construction follow "Authored state through owner rebui
 
 - ✅ Covered: source/field/group/weight/missing/output revision, label and denominator convergence, derived-data
   release, target inference, nested trace and atomic invalid failure.
-- Evidence: `test/unit/actions/charts/ecdf-facade.test.js`.
+- ✅ Covered: `line`, `labels`, `guides` revision equals the same create request and `editPlot`.
+- Evidence: `test/unit/actions/charts/ecdf-facade.test.js`, `test/unit/actions/charts/plot-edits-keep-decisions.test.js`.
 
 ## Path series from color
 
@@ -364,19 +408,25 @@ Recorded plot에 덧붙인 appearance field encoding(`encodeColor`, `encodeStrok
 option을 준 것과 같은 요청이다. 규칙은 채널과 종류에 공통이고 `src/actions/charts/plots.js` 한 곳에 있다. top-level
 요청에만 적용하며 action이 내부에서 부르는 encoder에는 적용하지 않는다.
 
-- **Split.** Mark가 읽는 dataset에는 그 field가 없고 plot의 source에는 있을 때(dot·lollipop·density·ECDF·violin처럼
+- **Split.** Mark가 읽는 dataset에는 그 field가 없고 plot의 source에는 있을 때(dot·lollipop·box·density·ECDF·violin처럼
   mark 하나가 여러 row를 요약하는 plot) plot을 그 field를 series로 해서 다시 그린다: 종류표(`PLOT_KINDS[kind].split`)가
   주는 option으로 `editPlot`을 wrapped child로 호출하고, 그 option이 요청한 채널을 이미 묶지 않았으면 같은 encoder를
-  이어서 호출한다. 표기: bar·line·point·dot·lollipop·histogram·strip·beeswarm·regression `{ color }`, area·density
-  `{ groupBy, color }`, ECDF `{ groupBy }`, violin `{ split: { field }, color }`.
-- **Series가 없는 종류**(box, gradient, raincloud, pie, rose, radial bar, heatmap)는 `reason: "no-series"`로 거부한다.
-  다시 그리기가 실패하면(violin split은 값이 정확히 둘이어야 한다) 그 이유를 실은 `reason: "split-unavailable"`로 거부한다.
+  이어서 호출한다. 표기: bar·line·point·dot·lollipop·histogram·strip·beeswarm·regression·box·violin `{ color }`,
+  area·density `{ groupBy, color }`, ECDF `{ groupBy }`.
+- **Series가 없는 종류**(gradient, raincloud, pie, rose, radial bar, heatmap)는 `reason: "no-series"`로 거부한다.
+  다시 그리기가 실패하면 그 이유를 실은 `reason: "split-unavailable"`로 거부한다.
+- **Unsplit.** Split으로 생긴 series를 `removeEncoding({ target, channel })`으로 지우면(종류표의 split option이 그
+  채널 하나뿐이고, 그 field가 plot의 series이며, mark data가 source와 다를 때) plot을 그 option 없이
+  `editPlot({ target, [channel]: undefined })`로 다시 그린다. 결과는 series 없이 새로 만든 plot과 같다. Mark가 source
+  row를 그대로 읽는 plot의 encoding 제거는 기존 `removeEncoding` 그대로다.
 - **어느 data에도 없는 field**는 `reason: "field-unavailable"`와 `candidates`(mark가 읽는 data의 열)로 거부한다. 이 오류는
   field reader(`src/grammar/scales/fields.js`)가 내며 encoder 종류와 무관하다.
 - **Legend가 따라온다.** Field encoding 뒤에 그 layer의 legend가 추론 가능해졌고, (a) 이전에 legend로 설명할 appearance
   encoding이 하나도 없었거나 (b) 그 mark의 legend가 지금 화면에 있으면, plot record의 guide option으로 그 채널의 legend를
   만든다(`fulfillFacadeGuides`). `guides: false`나 `legend: false`로 만든 plot, `legend.channels`가 그 채널을 빼는 plot,
-  author가 legend를 지운 plot에는 만들지 않는다. Suppressed channel은 기존 자동 추론 규칙대로 제외된다. 다른 plot의
+  author가 legend를 지운 plot에는 만들지 않는다. Guide를 요청할 때만 그리는 종류(`PLOT_KINDS[kind].guidesWhenAsked`,
+  현재 box)는 `guides`를 생략하고 만든 plot을 `guides: false`처럼 다루며 rebuild도 axis 부재를 guide 요청으로 바꾸지
+  않는다. Suppressed channel은 기존 자동 추론 규칙대로 제외된다. 다른 plot의
   legend가 자리를 차지해 만들 수 없으면 encoding만 남긴다.
 - 결과: `createBarPlot(...).encodeColor({ field })`는 `createBarPlot({ ..., color })`와 같은 그림이다(bar, line,
   histogram, dot, lollipop에서 SVG 동일성 검증).
@@ -454,6 +504,15 @@ span?, confidenceMethod?, level?, confidence?, interval?, band?, line?, guides? 
 - X/y는 quantitative Scatter position이다. Point appearance와 color/size/shape는 `createScatterPlot`, model과
   band/line은 `createRegression`의 현재 vocabulary를 그대로 사용한다.
 - `groupBy:false`는 inferred color/shape series를 끄는 명시적 ungrouped 요청이며 trace와 JSON에서 보존된다.
+  `groupBy:true`는 생략과 같이 point의 series를 읽는다.
+- Plot 기록은 point의 자리와 회귀를 맞추는 방법을 말한다. 이 plot의 회귀에 `editRegression`(또는 있는 회귀 위의
+  `createRegression`)으로 준 fit option은 기록의 일부가 되어 기록이 언제나 지금의 회귀를 다시 만들고(model, band
+  유무, `predict`), `x`/`y`/`data`는 회귀 자신의 source로 남아 기록에는 `sourceBinding`만 적힌다
+  ([`editRegression`](STATISTICS.md#editregression)). Fixed 회귀는 `editPlot` 뒤에도 맞춘 field에 남고,
+  `editPlot({ sourceBinding: "follow" })`는 point를 다시 읽게 한다. Quantitative가 아닌 position으로의 `editPlot`은
+  `regression-not-kept`/`use: "removeRegression"`으로 거부한다. 다른 종류로의 `switchMark`는 그 종류의 plot만
+  만들며 plot 요청이 맞춘 회귀는 binding과 무관하게 함께 사라진다
+  ([`createRegression`](STATISTICS.md#createregression)의 Plot revision).
   Linear/polynomial/LOESS/exp의 method-specific option과 band 지원 경계는 regression owner가 검증한다.
 - Facade는 Scatter를 guide 없이 먼저 만들고 regression derived data·band·line을 같은 position scale에 연결한
   뒤 scoped guides를 한 번 확보한다. Regression이 확장한 domain과 최종 guide가 같은 scale 결과를 소비한다.
@@ -470,8 +529,11 @@ span?, confidenceMethod?, level?, confidence?, interval?, band?, line?, guides? 
 
 - ✅ Covered: shortest linear fit, explicit ungrouped serialization, confidence provenance, method-specific strict
   types, point/model hierarchy, default/disabled guides와 immutable failure.
+- ✅ Covered: `groupBy: true`, 회귀 편집 뒤 기록과 binding의 일치(두 순서), 기록이 지금의 회귀를 다시 만듦,
+  turn, nominal position `editPlot`의 `regression-not-kept`, 다른 종류로의 `switchMark`.
 - Evidence: `test/unit/actions/charts/interval-regression-facades.test.js`,
-  `test/contracts/interval-regression-facade-types.test.js`와 기존 regression suite.
+  `test/contracts/interval-regression-facade-types.test.js`,
+  `test/unit/actions/regression/regression-later-requests.test.js`와 기존 regression suite.
 
 ## `createPolarScatterPlot`
 
@@ -725,7 +787,8 @@ Default id는 `raincloudPlot`; lifecycle은 stable mutable composite다.
 
 ## `editRaincloudPlot`
 
-`editRaincloudPlot({ target?, data?, category?, value?, orientation?, side?, density?, summary?, points?, color? })`.
+`editRaincloudPlot({ target?, data?, coordinate?, category?, value?, orientation?, side?, density?, summary?, points?, color?, guides?, missing? })`
+— `createRaincloudPlot`의 option 중 `id`를 뺀 전부.
 
 - Parent id 또는 current/unique owner로 stable Raincloud을 찾는다. target만 준 요청은 target을 확인한 뒤 차트를 그대로 반환한다(LIFECYCLE.md); 알 수 없는 target은 여전히 거부한다. Omitted role/component는 보존하고 object는 같은
   type의 partial patch, 다른 explicit type은 replacement, false는 component 또는 color 제거다.
@@ -740,7 +803,8 @@ Default id는 `raincloudPlot`; lifecycle은 stable mutable composite다.
   사용한다. Reference와 label은 재생성된 component 위에 그린다.
 - Parent data revision과 명시적 facade ID를 target으로 한 `filterMarks`가 KDE/summary/packing population을 함께 바꾼다.
   Parent filter는 field/item selector를 raw observations에 적용하며 replace/compose/remove와 grouped rank를 지원한다.
-  Rebuild 후에도 source/selector ownership을 유지하고 explicit data revision은 이전 filter ownership을 제거한다.
+  Rebuild 후에도 source/selector ownership을 유지하고(소유자 의도 기록의 filter로 넘어간다: `editPlot`,
+  `editRaincloudPlot`, `encodeColor`, 방향 전환) explicit data revision은 이전 filter ownership을 제거한다.
   Parent source에는 enabled statistics의 nonempty input 요구가 적용된다. Named-child empty filter는 기존대로 지원한다.
 - `encodeColor({target: facadeId, ...})`는 `editRaincloudPlot`을 통해 parent color를 갱신한다. Category 변경 시 color가 생략되고 기존 color가 category role을 따라가면 새 category field로 함께 갱신한다. Fixed color 또는 명시적 color 요청은 덮어쓰지 않는다. `filterMarks` 같은 child display filter는
   해당 child의 derived display data만 바꾸며 sibling population을 다시 계산하지 않는다. Appearance는 각 lower
@@ -758,6 +822,8 @@ Default id는 `raincloudPlot`; lifecycle은 stable mutable composite다.
   release, lower style retention boundary와 invalid target/options rollback.
 - ✅ Covered: categorical palette replacement reuses the owner scale across enabled component variants, preserves explicit shared legends, supports fixed-to-field restoration, and rejects invalid palettes atomically.
 - ✅ Covered: 공용 revision 경유 — 지운 격자와 고친 scale domain의 유지 (`test/unit/actions/charts/plot-handover.test.js`).
+- ✅ Covered: parent filter가 모든 plot 편집을 거쳐 유지되고 다른 종류로의 전환은 typed 거부, `guides` 수정이 같은 생성
+  요청과 같다 (`test/unit/actions/charts/plot-edits-keep-decisions.test.js`).
 - Evidence: `test/unit/actions/charts/raincloud-facade.test.js`, `test/unit/actions/charts/raincloud-owner-operations.test.js`, `test/contracts/raincloud-types.test.js`.
 
 ## `createRosePlot`

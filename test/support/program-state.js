@@ -59,6 +59,31 @@ function assertProgramSnapshot(program, snapshot) {
   }
 }
 
+// Everything a program records about the chart: its meaning, its drawn
+// output, the settings materialization reads, and its composition context.
+export const PROGRAM_STATE_KEYS = Object.freeze([
+  "semanticSpec", "graphicSpec", "resolvedScales", "materializationConfigs", "compositionSpec", "context"
+]);
+
+/** A text form of a program's state that changes when any part of it changes. */
+export function programStateDigest(program) {
+  return JSON.stringify(PROGRAM_STATE_KEYS.map(key => program[key]),
+    (_key, value) => typeof value === "bigint" ? `${value}n` : value);
+}
+
+/**
+ * Runs `operation` on a program and checks that the program it extended is
+ * unchanged afterwards, whether the operation succeeds or throws.
+ */
+export function assertParentUntouched(program, operation, message = "the call changed the program it extended") {
+  const before = programStateDigest(program);
+  try {
+    return operation(program);
+  } finally {
+    assert.equal(programStateDigest(program), before, message);
+  }
+}
+
 /** A request that asks for nothing is answered with the chart as it is. */
 export function assertLeavesChartUnchanged(program, operation, message) {
   const result = operation();

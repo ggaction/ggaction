@@ -21,5 +21,6 @@ p.createCanvas({responsive:{minPlotSize:{width:1}}});
 p.editCanvas({responsive:true});
 // @ts-expect-error automatic fallback applies to Cartesian labels only
 p.createThetaAxisLabels({responsive:{}});
-// @ts-expect-error Basic has no Canvas editing action
 basic().editCanvas({responsive:{}});
+// @ts-expect-error Basic Canvas editing takes the same policies
+basic().editCanvas({responsive:true});

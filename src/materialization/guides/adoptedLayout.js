@@ -100,17 +100,28 @@ function grownSize(size, failure, stepping) {
 
 // Growth on one side alone can leave a Canvas far from the shape its author
 // gave. Once the grown sides differ by more than LOPSIDED_GROWTH in how much
-// they grew, the requested shape is tried at no more area: content that
-// re-wraps when it gets the other direction fits a smaller, better-shaped
-// Canvas there, and content that does not keeps the one-sided size.
-const LOPSIDED_GROWTH = 2, SHAPE_HALVINGS = 3;
+// they grew, the requested shape is tried, first at the same area and then a
+// step larger at a time while its longer side stays shorter than the longer
+// side of the one-sided size: content that re-wraps when it gets the other
+// direction (a legend into columns, a title onto lines) fits a Canvas of the
+// shape its author gave, and content that does not (table rows) keeps the
+// one-sided size.
+const LOPSIDED_GROWTH = 2, SHAPE_HALVINGS = 3, SHAPE_STEP = 1.25;
 function* requestedShapeStages(requested, grown, tried) {
   const wider = grown.width / requested.width, taller = grown.height / requested.height;
   if (Math.max(wider, taller) <= LOPSIDED_GROWTH * Math.min(wider, taller)) return undefined;
   const side = (given, scale) => Math.max(given, Math.min(Math.ceil(given * scale), MAXIMUM_GROWN_SIDE));
   const scaled = scale => ({ width: side(requested.width, scale), height: side(requested.height, scale) });
+  const longest = Math.max(grown.width, grown.height);
   let low = 1, high = Math.sqrt(wider * taller);
   let { result } = yield* tried(scaled(high));
+  while (result === undefined) {
+    const next = high * SHAPE_STEP, size = scaled(next);
+    if (Math.max(size.width, size.height) >= longest || size.width >= MAXIMUM_GROWN_SIDE || size.height >= MAXIMUM_GROWN_SIDE) return undefined;
+    low = high;
+    high = next;
+    ({ result } = yield* tried(size));
+  }
   for (let halving = 0; result !== undefined && halving < SHAPE_HALVINGS; halving += 1) {
     const middle = (low + high) / 2, smaller = yield* tried(scaled(middle));
     if (smaller.result === undefined) low = middle;
@@ -151,9 +162,13 @@ export function* growCanvasStages(program, failure, attempt) {
     if (size.width === before.width && size.height === before.height) break;
     let { result, error } = yield* tried(size);
     if (result === undefined) { last = error; continue; }
-    // A step is a guess, so it overshoots: halve back toward the size that failed.
+    // A step is a guess, so it overshoots: halve back toward the size that
+    // failed. A measurement can overshoot too, when what it measured re-wraps
+    // on the larger Canvas (a side legend into fewer, taller columns), so a
+    // growth by more than one step is halved back the same way.
     let low = before, high = size;
-    for (let halving = 0; size.stepped && halving < STEP_HALVINGS; halving += 1) {
+    const overshoots = size.stepped || size.width - before.width > GROWTH_STEP || size.height - before.height > GROWTH_STEP;
+    for (let halving = 0; overshoots && halving < STEP_HALVINGS; halving += 1) {
       const middle = { width: Math.ceil((low.width + high.width) / 2), height: Math.ceil((low.height + high.height) / 2) };
       const smaller = yield* tried(middle);
       if (smaller.result === undefined) low = middle;

@@ -164,9 +164,13 @@ test("validates bar bin and x scale options before changing the program", () => 
       }),
     /ascending/
   );
+  // Either position can be the binned one: a binned y waits for its count on x.
+  const pendingY = program.encodeY({ field: "Displacement", bin: {} });
+  assert.deepEqual(pendingY.semanticSpec.layers[0].encoding.y.bin, { maxBins: 10 });
+  assert.equal(pendingY.graphicSpec.objects.bars.items.length, 0);
   assert.throws(
-    () => program.encodeY({ field: "Displacement", bin: {} }),
-    /requires a binned x encoding/
+    () => pendingY.encodeX({ field: "Displacement", bin: {} }),
+    /does not support bin while its y encoding is binned/
   );
   assert.equal(program.semanticSpec.layers[0].encoding, undefined);
 });

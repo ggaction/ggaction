@@ -1382,7 +1382,7 @@ function buildStatisticalCoverage(factors) {
       outliers: index % 2 === 0,
       box: { fill: "#fcd34d", opacity: 0.7, stroke: "#92400e", strokeWidth: 1.2 },
       median: { stroke: "#451a03", strokeWidth: 2 },
-      outlier: { shape: "diamond", radius: 3.5, opacity: 0.8 }
+      outlier: { shape: "diamond", radius: 3.5, opacity: 0.8, fill: "#7c2d12" }
     }).editBoxPlot({
       target: "boxOwner",
       data: "analysisRows",

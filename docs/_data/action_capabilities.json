@@ -107,7 +107,7 @@
           "nominal"
         ]
       },
-      "modes": "field; rule, area, rect, and independent text also accept datum; bar accepts aggregate or count"
+      "modes": "field; rule, area, rect, and independent text also accept datum; bar accepts aggregate, count or bin"
     },
     {
       "action": "encodeX2 / encodeY2",

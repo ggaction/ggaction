@@ -1,4 +1,5 @@
 import { assertProgramSingleY } from "../../materialization/frameState.js";
+import { annotateError } from "../../core/diagnostics.js";
 import { ownedChildren } from "../../selectors/markOwners.js";
 import { cartesianAxisOwners, axisTargetArgs } from "../../selectors/axes.js";
 import { DEFAULT_TICK_COUNT } from "../guides/tickValues.js";
@@ -119,9 +120,9 @@ export function resolveDistributionRoles(program, owner, current, args, {
   };
   const positions = normalize(position("x"), position("y"));
   if (positions.orientation === undefined) {
-    throw new Error(
+    throw annotateError(new Error(
       `${operation} requires one categorical axis and one quantitative axis.`
-    );
+    ), { code: "invalid-value", candidates: ["x", "y"] });
   }
   const vertical = positions.orientation === "vertical";
   const plan = channel => resolveDistributionScalePlan(program, {

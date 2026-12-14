@@ -1,4 +1,5 @@
 import { isPlainObject } from "../../core/immutable.js";
+import { annotateError } from "../../core/diagnostics.js";
 
 export function sameGuideValue(left, right) {
   if (left === right) return true;
@@ -14,8 +15,10 @@ export function sameGuideValue(left, right) {
   return false;
 }
 
+// The guide a plot would draw is already there, bound otherwise.
 export function guideConflict(label) {
-  throw new Error(`Facade guide conflict: ${label}. Use the existing guide editor or disable this facade's guide branch.`);
+  throw annotateError(new Error(`Facade guide conflict: ${label}. Use the existing guide editor or disable this facade's guide branch.`),
+    { code: "incompatible-resource", reason: "guide-conflict" });
 }
 
 // Only explicit choices constrain existing appearance. Omitted defaults never

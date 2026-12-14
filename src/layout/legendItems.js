@@ -62,10 +62,13 @@ export function resolveLegendItemLayout(plot, config, labels, symbol, canvas, pr
   } else if (side) {
     const itemHeight = Math.max(sampleHeight, legendLabelLineHeight(config.labels.fontSize), ...labels.map(text => resolveLegendTitleText(text, config.labels, profile).height));
     const pitch = Math.max(config.itemGap, itemHeight);
-    // One column while it fits down the Canvas; a longer one wraps into the
-    // fewest columns that do. An authored `columns` is kept as written.
+    // One column while it fits down the Canvas (in a plot corner, down the
+    // plot); a longer one wraps into the fewest columns that do. An authored
+    // `columns` is kept as written.
     const firstRow = Math.max(plot.y + 52, titleVisible ? plot.y + 20 + titleHeight / 2 + 12 + itemHeight / 2 : plot.y + 52);
-    const rows = inside || config.columns !== undefined || !Number.isFinite(canvas?.height) ? labels.length
+    const cornerInset = config.offset + (config.border ? config.border.padding + config.border.lineWidth / 2 : 0);
+    const rows = config.columns !== undefined || !Number.isFinite(inside ? plot.height : canvas?.height) ? labels.length
+      : inside ? Math.max(1, 1 + Math.floor((plot.height - 2 * cornerInset - (titleVisible ? titleHeight + 12 : 0) - itemHeight) / pitch))
       : Math.max(1, 1 + Math.floor((canvas.height - EDGE_LEGEND_INSET - itemHeight / 2 - firstRow) / pitch));
     const grid = resolveLegendGrid({
       ...config, columns: config.columns ?? Math.max(1, Math.ceil(labels.length / rows)), domain: labels

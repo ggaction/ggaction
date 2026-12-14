@@ -8,6 +8,12 @@ This release makes a chart editable by appending one call: the call does not dep
 
 ### New actions
 
+- **Box and violin plots split by a second field.** A `color` field other than the category (or a violin's split) draws one box or violin per category and series value, side by side in the band, with a series legend when the plot shows guides: `createBoxPlot({ color })`, `createViolinPlot({ color })`, `encodeColor({ target, field })` or `editPlot({ color })`. Quartiles, whiskers, outliers and densities are computed per category and series. `encodeDensity` category placement accepts `series: { field }` (`DensityPlacementSeries`), offsets accept a category-placed density area, and ranged bars accept `layoutSeries({ mode: "group" })`.
+- **`removeEncoding({ target, channel: "color" })` takes a series back off** a dot, lollipop, box or violin plot: one mark per category again, the same as a freshly made plot.
+
+- **Horizontal histograms.** `createHistogram({ field, orientation: "horizontal" })` and `encodeHistogram({ orientation })` bin along y and count along x; `xScale` and `yScale` keep their channels. `editPlot({ orientation })` turns a histogram, or a bar plot with a binned position, either way and keeps its series, filters, styles, titles and count-axis settings, and `switchMark` from a horizontal plot to a histogram gives a horizontal histogram.
+- **A bar can be binned on y.** `encodeY({ field, bin })` with a count or aggregate on x (or `createBarPlot({ y: { field, bin }, x: { aggregate } })`) gives the same bins, counts, stacks, weights, filters, facets, tick values, labels, selections and animations as the x-binned bar, transposed. Binned-bar errors name the channel involved.
+
 - **`editPlot`.** Revises any plot by restating an option of the action that created it: `editPlot({ y: { aggregate: "mean" } })`, `editPlot({ color: "segment" })`, `editPlot({ orientation: "horizontal" })`. It works on every complete-plot action, including the ones that had no editor (bar, line, area, scatter, histogram, heatmap, pie, rose, radial bar, density, strip, beeswarm, regression and others), and on a mark assembled from encoders.
 - **`switchMark`.** Redraws a plot as another kind and keeps its fields, statistic and series: `switchMark({ to: "line" })`. It switches among bar, line, area, point, dot, lollipop, pie, rose, radial bar, histogram, density, ECDF, box, violin, gradient, strip, beeswarm, raincloud, regression and heatmap. When the new kind needs a variable the plot lacks, the error names the option and the fields that fit.
 - **What the chart showed is what the redrawn plot shows.** `switchMark` and every plot revision keep the axes, grid lines and legend the chart had wherever the new plot still has what they read: a bar chart redrawn as a box plot keeps its axes and grid, a legend moved to the bottom and retitled follows its marks to a line chart's series legend, grid lines given a colour keep it on a histogram, and a guide the author removed is not drawn again under another name.
@@ -28,6 +34,20 @@ This release makes a chart editable by appending one call: the call does not dep
 - Both keep what was authored on the plot after it was created: mark paint, field and conditional encodings, labels, filters, selections, category order, axis, grid and legend edits, scale settings, statistics revised on the plot's own data, reference lines, overlays, and the plot's place among the marks drawn with it. A guide the author removed stays removed.
 
 ### Changed behavior
+
+- **Removals without `target` are never decided by the mark made last**: with several candidates they refuse with `ambiguous-resource` and `candidates`. A targetless request the current mark cannot take is refused, with the marks that take it in `candidates`.
+- A plot appended without `data` reads the author's data, never a plot's own summary or fit table. `ggaction/basic` gains `editCanvas`, and its types declare the editors its runtime has.
+
+- **An exact-plot or responsive Canvas is a function of what it holds now**: adding then removing a guide returns the Canvas to its size, and crowded axis labels and long titles on an exact plot wrap, turn or thin as on the default layout instead of being refused.
+- In-plot legends wrap into columns down the plot, and lopsided growth keeps the requested shape: 60 legend entries on a 160×120 Canvas give a 4:3 Canvas between about 570×430 and 800×600 depending on labels and position (this corrects the earlier "about 680×510").
+
+- Violins coloured by a two-value field stand side by side instead of splitting into halves; pass `split: { field }` for half violins.
+
+- `reason: "single-orientation"` no longer applies to histograms; density, ECDF, polar kinds and heatmaps still have one orientation. A `role-missing` hint from `switchMark` names the option on the axis the plot currently uses, such as `y` for a horizontal histogram.
+
+- A fixed regression of a plot made by `createRegressionPlot` keeps the fields it was fitted to through `editPlot`; it used to refit to a restated `y`. A regression plot switched to another kind loses its regression whatever its binding.
+
+- An axis label fallback the author wrote (`labels.responsive`) keeps thinning by multiples of its `skipStride` when one step is not enough, and as its last step keeps the first label alone instead of refusing the chart; an authored `maxWidth` holds for turned labels too. Without an authored width, a turned label's lines run as long as the room away from the axis allows (at least a third of the Canvas's shorter side). The lines of a turned label used to be drawn over one another.
 
 - `editBoxPlot`, `editEndpointPlot`, `editECDFPlot` and `editRaincloudPlot` with only a target return the chart unchanged, like every other editor; an unknown target is still refused, now before the empty request is judged.
 
@@ -138,6 +158,20 @@ This release makes a chart editable by appending one call: the call does not dep
 
 ### Earlier decisions survive later edits
 
+- Plot edits keep a filter on a raincloud's observations, point jitter and packing, a grid styled on a plot without axes, and listed axis ticks.
+- **What a plot edit states wins** over the appearance it replaces: fill, legend, grid, axis title, scale domain and palette given to `editPlot` used to be ignored when the plot already had one.
+- `editPlot({ color: false })` also puts down a series bound with `encodeColor({ field })`, and a later `switchMark` does not split by it.
+- An order set by `orderCategories` without `by` follows the plot's statistic after `editPlot({ aggregate })` or `editEndpointPlot({ summary })`.
+- Inferred axis titles follow the field after `editPlot` (violin included); an authored title that stays over another variable is reported by `inspectProgram` as `axis-title-kept`.
+- A dot, lollipop or pie created with `value: { field, aggregate }` takes a new statistic; `value: { aggregate }` changes only the statistic. `editRaincloudPlot` takes `guides` and `coordinate`; `editECDFPlot` takes `line`, `labels` and `guides`.
+
+- **A second `createRegression` revises the regression that is there.** Points carry one regression: on points that already have one, the call states its options to it as `editRegression` would, and returns the chart unchanged when it states nothing. It used to fail with `Dataset "…RegressionData" already exists`.
+- **A regression given its fields turns with its plot.** After `editPlot({ orientation: "horizontal" })`, a fixed regression explains what is now vertical by what is now horizontal, as a following one does.
+- **A regression plot's request and its regression agree.** `editRegression({ y })` no longer moves the plot's points: the field stays the regression's and the request records `sourceBinding: "fixed"`, in either order with `editPlot`. Fit options said to the regression are recorded so the plot rebuilds the regression as it is: `editPlot` no longer fails or brings back a removed band after a change of method, level, interval or prediction grid. `editPlot({ sourceBinding: "follow" })` hands the regression back to the points.
+- **`groupBy: true`** hands a named regression grouping back to the points' series (`editRegression`); `createRegression` and `createRegressionPlot` accept it as the same as leaving `groupBy` out. Color and shape that name different fields are refused as `ambiguous-resource` with `optionPath: "groupBy"` and the candidates.
+- `editRegression`, `editRegressionLine` and `editRegressionBand` with nothing to change return the chart as it is after checking their target, as the other editors do.
+- **No leftover regression color scale.** The scale a regression made for its groups is removed once nothing reads it; lines grouped by the points' color field share the points' palette, whichever was set first.
+
 - Every complete-plot action records its request on the plot it creates (`materializationConfigs.plots`). The plot editors (`editBoxPlot`, `editViolinPlot`, `editDensity`, `editEndpointPlot` and the others) and a top-level `encodeX` or `encodeY` keep that record current, so a later rebuild starts from the plot as it is now.
 - `removeMark` on a recorded plot also removes the datasets the plot derived for itself and the graphics it drew on the Canvas (a gradient plot's density legend), and no longer fails with `Scale "…" has no supported consumers` on a rose, radial bar or heatmap whose Canvas adopted a measured layout.
 
@@ -159,6 +193,19 @@ This release makes a chart editable by appending one call: the call does not dep
 
 ### Errors and inspection
 
+- **Every refusal from validating a request carries a specific `code`**, and `use` always names an action the program has (the Basic entry drops a `use` it lacks and says the full entry has it); `target` is what that call addresses.
+- A table or part a plot made for its own marks is changed through the plot: `chart-owned` and `owned-mark` refusals name the plot and its editor.
+- Creating a second resource with a taken default id is refused with `duplicate-id`, naming the holder and its editor; ids are never invented.
+- `orderCategories` on waterfall and OHLC plots refuses with `data-order` (`use: "editXScale"`); colour re-encoding that needs another legend kind refuses with `legend-not-kept` (`use: "removeLegend"`). Unknown `removeData`/`removeScale`/`removeCoordinate` ids come with `candidates`.
+- `describeAction(..., { execute: true })` reports the mark a targetless call changed.
+
+- Automatic layout decisions are reported as `labels-adapted`, `title-wrapped` and `legend-wrapped` inspection findings.
+- An exact plot that cannot hold an in-plot guide names the plot that can (`requiredPlot`, `use: "editCanvas"`); a negative title offset no Canvas cures is refused at once with the offset that fits (`use: "editTitle"`); values a side or corner legend cannot take are typed `fixed-placement` with `use: "editLegend"`.
+
+- `editPlot` and `switchMark` read a statistic as an operation, a parameter object or `false`, and refuse one the kind cannot draw (`statistic-unsupported`, with candidates) or one stated twice (`statistic-stated-twice`) instead of ignoring it.
+
+- A plot made by `createRegressionPlot` revised onto a category (`editPlot({ x: "region" })`) is refused with `reason: "regression-not-kept"`, `target` and `use: "removeRegression"` instead of `Unknown regression point target`. A `createRegression` target that cannot hold a regression is refused with `reason: "regression-source"` and says why.
+
 - A field that is a column of no data the mark reads is reported as that, with the columns there are (`reason: "field-unavailable"`, `candidates`), instead of `must contain a nominal value at row 0`.
 - `getErrorDetails(error)` adds `action` (the action you called), `reason` and, when known, `use` (the action to call instead) and `candidates`. Reasons: `duplicate-resource`, `missing-resource`, `mark-type`, `encoded-property`, `discrete-axis`, `selection-grain`, `composition`, `facet-header-space`, `guide-space`, `outside-domain`, `channel`.
 - `createMarkLabels()` on a box plot shows each median beside its median line, and `encodeOpacity({ value })` applies to a pie or donut, so both calls work on every chart kind that has items to label or paint.
@@ -168,6 +215,11 @@ This release makes a chart editable by appending one call: the call does not dep
 - `describeAction(program, { action, options, execute: true })` runs the call on the immutable program and reports the failure a static check cannot see.
 
 ### Documentation and tests
+
+- The append-only editing test applies only target-free requests, including `editPlot` (re-measure, turn, series) and `switchMark`, and after each step checks that the earlier program is unchanged in its specs, scales and configs and that marks are drawn inside the Canvas.
+- A generated property test (`test/contracts/append-only-properties.test.js`) appends seeded sequences of common requests to 14 base charts, compares the drawn chart with an independent model, checks replay and save/load, requires typed refusals, and prints shrunk repros. `GGACTION_APPEND_ONLY_SEQUENCES`, `_STEPS` and `_SEED` run more.
+- Bundle, package and search-index ceilings are the last release's measured sizes plus 10% (`scripts/size-ceilings.js`); `scripts/record-release-sizes.js` records new sizes after a release.
+- Consumer fixtures write to the temp directory; output files they had left at the repository root were removed.
 
 - New page: Editing a Chart, with the request-to-call table, target rules and the recovery table. Troubleshooting, Errors and Recovery, Program Inspection and the LLM authoring contract describe the new defaults.
 - `test/contracts/append-only-editing.test.js` applies seeded sessions of target-free requests to ten chart kinds on the default Canvas and checks every step draws, leaves the earlier program unchanged and keeps earlier decisions.

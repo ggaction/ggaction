@@ -179,7 +179,8 @@
       ],
       "supports": {
         "entryPoints": [
-          "default"
+          "default",
+          "basic"
         ]
       },
       "units": [
@@ -9527,7 +9528,8 @@
       ],
       "supports": {
         "entryPoints": [
-          "default"
+          "default",
+          "basic"
         ]
       },
       "units": [
@@ -10367,7 +10369,8 @@
       ],
       "supports": {
         "entryPoints": [
-          "default"
+          "default",
+          "basic"
         ]
       },
       "units": [
@@ -10699,7 +10702,8 @@
       ],
       "supports": {
         "entryPoints": [
-          "default"
+          "default",
+          "basic"
         ]
       },
       "units": [
@@ -14834,7 +14838,7 @@
       "name": "encodeHistogram",
       "layer": "user-facing",
       "domain": "encodings",
-      "summary": "Compose binned bar encodeX and count encodeY as one atomic histogram action.",
+      "summary": "Compose a binned bar position and its count as one atomic histogram action: encodeX then encodeY by default, encodeY then encodeX for orientation: \"horizontal\".",
       "signature": "encodeHistogram(options: TargetedOptions<HistogramEncodingOptions>): ChartProgram;",
       "intents": [
         "encode histogram",
@@ -14931,19 +14935,24 @@
           "type": "StackMode | undefined"
         },
         {
+          "name": "weight",
+          "required": false,
+          "type": "StatisticalWeight | undefined"
+        },
+        {
+          "name": "orientation",
+          "required": false,
+          "type": "\"horizontal\" | \"vertical\" | undefined"
+        },
+        {
           "name": "xScale",
           "required": false,
-          "type": "NonPointQuantitativePositionScaleOptions | undefined"
+          "type": "NonPointQuantitativePositionScaleOptions | NonPointZeroSupportingPositionScaleOptions | undefined"
         },
         {
           "name": "yScale",
           "required": false,
-          "type": "NonPointZeroSupportingPositionScaleOptions | undefined"
-        },
-        {
-          "name": "weight",
-          "required": false,
-          "type": "StatisticalWeight | undefined"
+          "type": "NonPointQuantitativePositionScaleOptions | NonPointZeroSupportingPositionScaleOptions | undefined"
         },
         {
           "name": "maxBins",
@@ -14962,7 +14971,7 @@
         }
       ],
       "callPatterns": [
-        "encodeHistogram({ field, target?, coordinate?, xScale?, yScale?, stack?, weight?, maxBins? })"
+        "encodeHistogram({ field, target?, coordinate?, xScale?, yScale?, stack?, weight?, orientation? })"
       ],
       "snippet": "program.encodeHistogram({ field: \"value\" })",
       "errors": [],
@@ -15704,9 +15713,9 @@
       ],
       "wraps": [
         "createRegressionData",
-        "createRegressionBand",
         "createRegressionLine",
-        "editSemantic"
+        "editSemantic",
+        "createRegressionBand"
       ],
       "editableVia": [
         "editRegression",
@@ -15759,7 +15768,7 @@
         {
           "name": "groupBy",
           "required": false,
-          "type": "string | false | undefined"
+          "type": "string | boolean | undefined"
         },
         {
           "name": "line",
@@ -15929,7 +15938,7 @@
         {
           "name": "groupBy",
           "required": false,
-          "type": "string | false | undefined"
+          "type": "string | boolean | undefined"
         },
         {
           "name": "method",
@@ -18781,7 +18790,8 @@
       ],
       "supports": {
         "entryPoints": [
-          "default"
+          "default",
+          "basic"
         ]
       },
       "units": [
@@ -18871,7 +18881,8 @@
       ],
       "supports": {
         "entryPoints": [
-          "default"
+          "default",
+          "basic"
         ]
       },
       "units": [
@@ -19278,7 +19289,8 @@
       ],
       "supports": {
         "entryPoints": [
-          "default"
+          "default",
+          "basic"
         ]
       },
       "units": [
@@ -19420,7 +19432,8 @@
       ],
       "supports": {
         "entryPoints": [
-          "default"
+          "default",
+          "basic"
         ]
       },
       "units": [
@@ -20038,7 +20051,8 @@
       ],
       "supports": {
         "entryPoints": [
-          "default"
+          "default",
+          "basic"
         ]
       },
       "units": [
@@ -20260,7 +20274,8 @@
       ],
       "supports": {
         "entryPoints": [
-          "default"
+          "default",
+          "basic"
         ]
       },
       "units": [
@@ -20724,7 +20739,8 @@
       ],
       "supports": {
         "entryPoints": [
-          "default"
+          "default",
+          "basic"
         ]
       },
       "units": [
@@ -20830,7 +20846,8 @@
       ],
       "supports": {
         "entryPoints": [
-          "default"
+          "default",
+          "basic"
         ]
       },
       "units": [
@@ -21282,7 +21299,8 @@
       ],
       "supports": {
         "entryPoints": [
-          "default"
+          "default",
+          "basic"
         ]
       },
       "units": [
@@ -21439,7 +21457,8 @@
       ],
       "supports": {
         "entryPoints": [
-          "default"
+          "default",
+          "basic"
         ]
       },
       "units": [
@@ -21596,7 +21615,8 @@
       ],
       "supports": {
         "entryPoints": [
-          "default"
+          "default",
+          "basic"
         ]
       },
       "units": [],
@@ -29147,7 +29167,8 @@
       ],
       "supports": {
         "entryPoints": [
-          "default"
+          "default",
+          "basic"
         ]
       },
       "units": [],
@@ -29334,7 +29355,8 @@
       ],
       "supports": {
         "entryPoints": [
-          "default"
+          "default",
+          "basic"
         ]
       },
       "units": [],
@@ -35332,6 +35354,7 @@
         "H3"
       ],
       "wraps": [
+        "removeEncoding",
         "removeMark",
         "removeScale",
         "createECDFPlot"
@@ -35399,6 +35422,21 @@
           "type": "ECDFOutputFields | undefined"
         },
         {
+          "name": "line",
+          "required": false,
+          "type": "(StrokeStyleDetails & { clip?: boolean | undefined; strokeWidth?: number | undefined; stroke?: string | undefined; opacity?: number | undefined; }) | undefined"
+        },
+        {
+          "name": "labels",
+          "required": false,
+          "type": "false | EndpointLabelOptions | undefined"
+        },
+        {
+          "name": "guides",
+          "required": false,
+          "type": "false | CartesianPathGuideOptions | undefined"
+        },
+        {
           "name": "groupBy",
           "required": false,
           "type": "string | false | readonly [string, ...string[]] | undefined"
@@ -35415,7 +35453,7 @@
         }
       ],
       "callPatterns": [
-        "editECDFPlot({ target?, data?, coordinate?, field?, missing?, as?, groupBy?, weight? })"
+        "editECDFPlot({ target?, data?, coordinate?, field?, missing?, as?, line?, labels? })"
       ],
       "snippet": "program.editECDFPlot({ field: \"value\" })",
       "errors": [],
@@ -35749,7 +35787,7 @@
         {
           "name": "groupBy",
           "required": false,
-          "type": "string | false | undefined"
+          "type": "string | boolean | undefined"
         },
         {
           "name": "line",
@@ -37042,7 +37080,8 @@
         "owns": [],
         "idOptions": [
           "target",
-          "data"
+          "data",
+          "coordinate"
         ]
       },
       "authoringRoles": [
@@ -37071,6 +37110,10 @@
         {
           "input": "data",
           "strategy": "explicit-current-unique-or-error"
+        },
+        {
+          "input": "coordinate",
+          "strategy": "explicit-current-unique-or-error"
         }
       ],
       "completionRequirements": {
@@ -37094,6 +37137,11 @@
         },
         {
           "name": "data",
+          "required": false,
+          "type": "string | undefined"
+        },
+        {
+          "name": "coordinate",
           "required": false,
           "type": "string | undefined"
         },
@@ -37136,6 +37184,11 @@
           "name": "color",
           "required": false,
           "type": "false | RaincloudColorChannel | undefined"
+        },
+        {
+          "name": "guides",
+          "required": false,
+          "type": "false | CartesianCategoricalPointGuideOptions | undefined"
         }
       ],
       "callPatterns": [
@@ -37327,12 +37380,12 @@
         {
           "name": "aggregate",
           "required": false,
-          "type": "string | undefined"
+          "type": "false | AggregateOperation | undefined"
         },
         {
           "name": "summary",
           "required": false,
-          "type": "string | false | undefined"
+          "type": "false | AggregateOperation | undefined"
         }
       ],
       "callPatterns": [
@@ -37698,19 +37751,24 @@
       },
       "options": [
         {
+          "name": "weight",
+          "required": false,
+          "type": "StatisticalWeight | undefined"
+        },
+        {
+          "name": "orientation",
+          "required": false,
+          "type": "\"horizontal\" | \"vertical\" | undefined"
+        },
+        {
           "name": "xScale",
           "required": false,
-          "type": "NonPointQuantitativePositionScaleOptions | undefined"
+          "type": "NonPointQuantitativePositionScaleOptions | NonPointZeroSupportingPositionScaleOptions | undefined"
         },
         {
           "name": "yScale",
           "required": false,
-          "type": "NonPointZeroSupportingPositionScaleOptions | undefined"
-        },
-        {
-          "name": "weight",
-          "required": false,
-          "type": "StatisticalWeight | undefined"
+          "type": "NonPointQuantitativePositionScaleOptions | NonPointZeroSupportingPositionScaleOptions | undefined"
         },
         {
           "name": "maxBins",
@@ -38288,7 +38346,8 @@
       ],
       "supports": {
         "entryPoints": [
-          "default"
+          "default",
+          "basic"
         ]
       },
       "units": [

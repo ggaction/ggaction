@@ -10,6 +10,7 @@ import {
 import { readQuantitativeField, resolveTemporalUnit } from "../../grammar/scales/index.js";
 import { findDataset } from "../../selectors/datasets.js";
 import { hasLayer, resolveEligibleLayer } from "../../selectors/layers.js";
+import { defaultIdHolder } from "../../selectors/markOwners.js";
 import { findSemanticScale } from "../../selectors/scales.js";
 
 const CHANNEL_OPTIONS = [
@@ -307,7 +308,8 @@ export function resolveIntervalComposite(program, args, policy) {
     operation,
     ambiguous: hasLayer(program, defaultId) ||
       program.graphicSpec.objects[defaultId] !== undefined ||
-      findDataset(program, `${defaultId}IntervalData`) !== undefined
+      findDataset(program, `${defaultId}IntervalData`) !== undefined,
+    ...defaultIdHolder(program, defaultId)
   });
   const generatedFields = policy.generatedFields ?? {
     center: `__${id}_center`,

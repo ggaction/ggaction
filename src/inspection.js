@@ -1,4 +1,5 @@
 import { ADOPTED_LABEL_POLICY } from "./grammar/responsiveLabels.js";
+import { layoutAdaptations } from "./materialization/guides/layoutAdaptations.js";
 import { resolveTablePlot } from "./materialization/table/plot.js";
 import { resolveWaterfallPlot } from "./materialization/waterfall/plot.js";
 import { resolveOHLCPlot } from "./materialization/ohlc/plot.js";
@@ -27,10 +28,12 @@ import { highlightTargets } from "./selectors/selectionTargets.js";
 import { resolvePathCommandBounds, unionConcreteGraphicBounds } from "./grammar/schemas/graphicBounds.js";
 import { facetUnitTemplate } from "./actions/facets/actions.js";
 import { plotComposition } from "./selectors/plotComposition.js";
+import { plotOwner } from "./selectors/markOwners.js";
 import { overlaySourceReason } from "./grammar/overlay.js";
 import { findUpstreamTransform } from "./materialization/dataProvenance.js";
 import { planLayerPlot } from "./actions/composition/layerPlan.js";
 import { restatedPlotOptions } from "./actions/charts/plots.js";
+import { inferAxisTitleText } from "./actions/guides/axes/titles.js";
 import { resolveAdjacentSource } from "./materialization/adjacentSource.js";
 import { normalizeActionTargets } from "./grammar/actionTargets.js";
 import { resolveGraphicClipBounds, resolveGraphicParentOffset } from "./grammar/schemas/graphicBounds.js";
@@ -262,7 +265,9 @@ export function describeAction(program, { action, target, options = {}, execute 
   }
   const unknown = Object.keys(options).find(key => !optionNames.includes(key));
   const required = descriptor?.options.filter(option => option.required).map(option => option.path) ?? [];
-  const missing = required.filter(key => options[key] === undefined);
+  // An inspection target on a mark or dataset is the action's own target.
+  const inspected = ["mark", "data"].includes(target?.kind) ? target.id : undefined;
+  const missing = required.filter(key => options[key] === undefined && !(key === "target" && inspected !== undefined));
   let fieldFinding = [];
   if (action === "createLayerPlot") {
     try { const local=atChildPath(program, target?.childPath); planLayerPlot(local.compositionSpec?.type === "facet" ? facetUnitTemplate(local,true) : local, { ...options, source: options.source ?? target?.id }); }
@@ -366,11 +371,14 @@ function describeExecutedAction(program, { action, target, options }) {
   if (description.applicability !== "supported") return description;
   const scoped = target?.childPath === undefined || target.childPath.length === 0;
   const takesTarget = description.parameterDefinitions.some(definition => definition.path === "target");
-  const call = target?.kind === "mark" && options.target === undefined && takesTarget
+  const call = ["mark", "data"].includes(target?.kind) && options.target === undefined && takesTarget
     ? { ...options, target: target.id } : options;
-  let finding;
+  let finding, resolved = [];
   if (scoped && !isPlainObject(options.target) && !Array.isArray(options.target)) {
-    try { program[action](call); }
+    try {
+      const next = program[action](call);
+      if (takesTarget && call.target === undefined) resolved = resolvedMarks(program, next, action);
+    }
     catch (error) {
       const details = getErrorDetails(error) ?? {};
       finding = { severity: "error", code: details.code === undefined || details.code === "action-failed" ? "execution-failed" : details.code,
@@ -383,11 +391,33 @@ function describeExecutedAction(program, { action, target, options }) {
   return cloneAndFreeze({
     ...description,
     applicability: finding === undefined ? "supported" : "incompatible",
-    checks: description.checks.map(check => check.name !== "execution" ? check
+    checks: [...description.checks.map(check => check.name !== "execution" ? check
       : { ...check, status: finding === undefined ? "passed" : "failed", evidencePaths: Object.keys(options),
         findings: finding === undefined ? [] : [finding] }),
-    findings: finding === undefined ? description.findings : [...description.findings, finding]
+    ...(resolved.length === 0 ? [] : [{ name: "target", status: "passed", evidencePaths: [], findings: resolved }])],
+    findings: finding === undefined ? [...description.findings, ...resolved] : [...description.findings, finding]
   });
+}
+
+// The marks a call without target changed, each named by its plot: what the
+// call resolved its target to. The mark made last is the current one; a call
+// that edited another took the one mark its action applies to.
+function resolvedMarks(before, after, action) {
+  const was = new Map(before.semanticSpec.layers.map(layer => [layer.id, layer]));
+  const is = new Map(after.semanticSpec.layers.map(layer => [layer.id, layer]));
+  const changed = new Set();
+  for (const [id, layer] of was) {
+    const now = is.get(id);
+    if (now === undefined || !equalValue(now, layer) || !equalValue(after.markConfigs[id], before.markConfigs[id])) {
+      changed.add(plotOwner(before, id));
+    }
+  }
+  const current = before.context.currentMark === undefined ? undefined : plotOwner(before, before.context.currentMark);
+  return [...changed].map(id => ({
+    severity: "info", code: "resolved-target", reason: id === current ? "current-mark" : "only-candidate",
+    message: `${action} without target acts on ${id === current ? "the current mark" : "the one mark it applies to"}, "${id}".`,
+    resource: resourceRef("mark", id)
+  }));
 }
 
 function canonicalInput(value) {
@@ -702,6 +732,25 @@ function inspectGuide(program, id, childPath, appearance) {
   };
 }
 
+// A title the author wrote stayed through a plot edit that changed the variable
+// its axis shows. While it still stands over that other variable, say so.
+function keptAxisTitleFindings(program, path) {
+  return Object.entries(program.materializationConfigs.keptAxisTitles ?? {}).flatMap(([axisId, kept]) => {
+    const config = program.guideConfigs.axis?.[axisId]?.title;
+    const shown = program.semanticSpec.guides.axis?.[axisId];
+    if (config?.inferredText !== false || shown?.title !== kept.text) return [];
+    let now;
+    try { now = inferAxisTitleText(program, kept.channel, config.scale); } catch { return []; }
+    if (now === kept.writtenFor) return [];
+    const editor = kept.channel === "x" ? "editXAxisTitle" : "editYAxisTitle";
+    return [{ severity: "info", code: "authored-state-kept", reason: "axis-title-kept",
+      resource: { kind: "guide", id: axisId, ...(path.length === 0 ? {} : { childPath: path }) },
+      use: editor,
+      message: `The ${kept.channel}-axis title "${kept.text}" was written for "${kept.writtenFor}" and stays now that ` +
+        `the axis shows "${now}". Use ${editor}({ text }) to write a title for it.` }];
+  });
+}
+
 export function inspectProgram(program, { target } = {}) {
   requireProgram(program);
   if (target !== undefined) validateTarget(target);
@@ -744,6 +793,16 @@ export function inspectProgram(program, { target } = {}) {
           : `The composed Canvas${path.length === 0 ? "" : ` of child "${path.join("/")}"`} grew from the requested ` +
             `${asked} to ${width}×${height}: its views cannot be drawn at a smaller share. ` +
             "Use editCanvas({ width, height }) to ask for a larger figure, or fewer columns or rows." });
+    }
+    if (target === undefined || canonical(path) === canonical(target.childPath ?? [])) {
+      grown.push(...keptAxisTitleFindings(current, path));
+      // Text the layout drew differently from what was written: say so, so an
+      // editor reading the chart back sees what changed and why.
+      for (const { code, reason, guide, message } of layoutAdaptations(current)) {
+        grown.push({ severity: "info", code, reason,
+          message: path.length === 0 ? message : `In child "${path.join("/")}": ${message}`,
+          resource: resourceRef("guide", guide, path.length === 0 ? undefined : path) });
+      }
     }
     const appearance = appearanceContext(current, ACTION_DESCRIPTORS);
     const scopedKey = key => namespaces.reduceRight((result, namespace) => namespaceItemKey(result, namespace), key);

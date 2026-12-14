@@ -27,13 +27,13 @@ function orientation(value) {
 }
 function policy(input, kind) {
   ownRecord(input, "Cartesian animation geometry policy");
-  const keys = kind === "bar" ? ["orientation", "width", "layout", "aggregate", "explicitGroup", "seriesIndex"] : kind === "histogram" ? ["index", "count", "layout"]
+  const keys = kind === "bar" ? ["orientation", "width", "layout", "aggregate", "explicitGroup", "seriesIndex"] : kind === "histogram" ? ["orientation", "index", "count", "layout"]
     : kind === "overlay-line" ? ["curve","tension","closed"] : kind === "line" ? ["curve", "tension"] : ["area","area-density"].includes(kind) ? ["orientation", "curve", "layout"]
       :kind==="area-category-density"?["channel","curve","side","widthBand","widthResolve"]:[];
   rejectUnknownProperties(input, keys, "Cartesian animation geometry policy");
   const required=keys.filter(key=>!["seriesIndex","tension"].includes(key));
   if(required.some(key=>!Object.hasOwn(input,key))||Object.values(input).some(value=>value===undefined))throw new TypeError("Cartesian animation policy requires own resolved values.");
-  if (["bar", "area", "area-density"].includes(kind)) orientation(input.orientation);
+  if (["bar", "histogram", "area", "area-density"].includes(kind)) orientation(input.orientation);
   if (["bar", "histogram", "area", "area-density"].includes(kind) && !["overlay", "stack", "fill", "diverging", "wiggle", "center", "group"].includes(input.layout)) throw new TypeError("Unknown Cartesian animation layout policy.");
   if(kind==="area-category-density"&&(!["x","y"].includes(input.channel)||!(input.channel==="x"?["both","left","right"]:["both","top","bottom"]).includes(input.side)||
     !["shared","independent"].includes(input.widthResolve)||!Number.isFinite(input.widthBand)||input.widthBand<=0||input.widthBand>1))throw new TypeError("Invalid Cartesian categorical density policy.");
@@ -140,7 +140,9 @@ function geometry(state, samples, offset) {
   } else {
     rectangle={x:Math.min(a.x,b.x),y:Math.min(a.y,b.y),width:Math.abs(b.x-a.x),height:Math.abs(b.y-a.y)};
     if (state.kind === "histogram" && state.policy.layout === "group") {
-      rectangle.width/=state.policy.count; rectangle.x+=rectangle.width*state.policy.index;
+      // A grouped series takes its share of the bin along the binned position.
+      const [extent, start] = state.policy.orientation === "vertical" ? ["width", "x"] : ["height", "y"];
+      rectangle[extent]/=state.policy.count; rectangle[start]+=rectangle[extent]*state.policy.index;
     }
   }
   if(own(state,"slot")!==undefined)rectangle[own(state,"slot").channel]+=shift;

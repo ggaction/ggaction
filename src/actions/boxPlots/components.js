@@ -98,7 +98,21 @@ export const createBoxOutliers = /* @__PURE__ */ closedAction(
 );
 
 
-// A box selection retains complete categories, including the median, whisker
+// The outliers of the boxes a filter retained: a box of a split plot is one
+// category and series, so its outliers are kept by both values.
+function retainedBoxes(rows, fields) {
+  const seen = new Set();
+  const boxes = rows.filter(row => {
+    const key = JSON.stringify(fields.map(field => row[field]));
+    return !seen.has(key) && seen.add(key);
+  }).map(row => fields.map(field => ({ type: "binary", op: "eq", left: { type: "field", name: field },
+    right: { type: "literal", value: row[field] } })).reduce((left, right) => ({ type: "binary", op: "and", left, right })));
+  const anyOf = nodes => nodes.length === 1 ? nodes[0] : { type: "binary", op: "or",
+    left: anyOf(nodes.slice(0, nodes.length >> 1)), right: anyOf(nodes.slice(nodes.length >> 1)) };
+  return { version: 2, registry: "standard@1", root: anyOf(boxes) };
+}
+
+// A box selection retains complete boxes, including the median, whisker
 // caps and outliers. All members must be rebound before any scale consumer runs.
 export function synchronizeBoxFilter(program, target, filteredData) {
   const box = program.markConfigs[target]?.boxPlot;
@@ -123,15 +137,16 @@ export function synchronizeBoxFilter(program, target, filteredData) {
     const filterId = `${filteredData ?? program.markConfigs[target]?.markFilter?.dataset}Outliers`;
     if (filteredData !== undefined) {
       const categories = [...new Set(rows.map(row => row[box.category]))];
-      const selector = categories.length > 0 ? { oneOf: categories } : {
+      const selector = categories.length === 0 ? {
+        field: box.category,
         noneOf: [...new Set(findDataset(next, box.outlierDataId).values.map(row => row[box.category]))]
-      };
+      } : box.series === undefined ? { field: box.category, oneOf: categories }
+        : { where: retainedBoxes(rows, [box.category, box.series]) };
       if (findDataset(next, filterId)) {
         bind(box.outlierId, box.outlierDataId);
         next = next.releaseDerivedData({ id: filterId });
       }
-      next = next.filterData({ id: filterId, source: box.outlierDataId,
-        field: box.category, ...selector });
+      next = next.filterData({ id: filterId, source: box.outlierDataId, ...selector });
       bind(box.outlierId, filterId);
     } else {
       bind(box.outlierId, box.outlierDataId);

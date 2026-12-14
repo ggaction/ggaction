@@ -120,8 +120,13 @@ const check = describeAction(program, {
 ```
 
 A passing run reports the `execution` check as `passed`; a failing one carries
-the error message, its `reason`, the failing `operation` and, when the library
-knows it, the action to `use` instead.
+the error message, its `code` and `reason`, the failing `operation` and, when
+the library knows it, the action to `use` instead and its `candidates`. A
+passing call that names no `target` adds a `target` check naming each mark it
+changed (`code: "resolved-target"`, the mark in `resource`): `reason:
+"current-mark"` when that is the mark made last, `"only-candidate"` when it is
+the one mark the action applies to. Without `execute: true` only the static
+checks run, so a call that would be rejected can still read `supported`.
 
 Literal comparison values in `filterMarks`, `selectMarks`, and `editMarkSelection`
 are not field references. Their `field` option selects the column; a string
@@ -165,6 +170,12 @@ exact font ink bounds; those checks remain `not_run` and make
 `coverage.partial` true. A malformed graphic hierarchy is rejected rather than
 reported as a valid partial result.
 
+`findings` also reports decisions the chart kept that you may want to revisit:
+`canvas-grown` when the Canvas grew past the size you asked for, and
+`axis-title-kept` (code `authored-state-kept`) when an axis title you wrote
+stayed through a plot edit that changed the variable the axis shows. Its `use`
+names `editXAxisTitle` or `editYAxisTitle`.
+
 Targets use `{ kind, id, childPath? }`, where `kind` is `data`, `mark`, `scale`,
 `coordinate`, `guide`, or a `StoredResourceKind` such as `image` or `parameter`.
 Stored resources participate in comparison even before a mark consumes them. Image
@@ -197,6 +208,19 @@ iteration count, and chosen Cartesian label fallbacks. A label result records
 its stage (`native`, `wrap`, `skip`, or `rotate`), reason, raw retained indices,
 angle, and optional wrap width. Programs without an active responsive Canvas
 omit this field. Inspection does not run another layout pass.
+
+Every decision the layout made that you did not write is also an `info`
+finding, with the guide or Canvas in `resource` and `childPath` for a facet
+cell or composition view:
+
+| `code` | `reason` | Reported when |
+| --- | --- | --- |
+| `canvas-grown` | `guide-space` | The Canvas is larger than the size you gave; the message names both sizes |
+| `labels-adapted` | `label-overlap` | Axis labels are wrapped, turned, or thinned; the message says how many are drawn and the angle |
+| `title-wrapped` | `guide-space` | A chart title, subtitle, or axis title without a written `maxWidth` takes more lines than written |
+| `legend-wrapped` | `guide-space` | A legend without written `columns` is wrapped into several columns or rows |
+
+A chart that needed none of these reports no finding.
 
 ## Related
 
