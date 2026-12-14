@@ -41,7 +41,9 @@ test("a unit that already has room for its headers is not resized", () => {
 
 test("a unit too short for its headers gains the height they need", () => {
   const facet = unit({ width: 200, height: 150 }).facet({ field: "panel" });
-  assert.ok(size(firstChild(facet)).height > 150);
+  // The figure gains the height; the cells give what they can of it.
+  assert.ok(size(facet).height > 150);
+  assert.deepEqual(facet.materializationConfigs.canvas.settledSize, size(facet));
 });
 
 test("a header wider than its panel widens the panel", () => {

@@ -17,8 +17,11 @@ import { dispatchToCompositionViews } from "./views.js";
 // adds (a title, a legend lane, headers, gaps, columns) shares the same size
 // out again instead of growing the figure. When the views cannot be drawn at
 // their share the figure takes the closest size they can be drawn at, and that
-// size is kept as settled (`settledSize`): a later request that leaves the
-// figure at that size does not settle it again.
+// size is kept as settled (`settledSize`). The settled size stands only for
+// what the figure drew when it was settled: a later request that leaves the
+// drawing as it was does not settle it again, but one that changes what the
+// cells hold (guides, axes, columns, gaps, headers, a legend, data) settles it
+// again toward the asked size, so room it frees returns the figure toward it.
 
 const SIDES = Object.freeze(["width", "height"]);
 
@@ -78,14 +81,25 @@ function reaches(program, asked) {
 // A figure that cannot have the size asked of it is settled at the closest
 // size found; the settled size is kept so that it is not searched for again
 // while the figure stays at it.
+// Drawings settled for the size asked of them: settling the same drawing for
+// the same size again would only repeat the same search.
+const settledDrawings = new WeakMap();
+const askedKey = asked => SIDES.map(side => asked[side] ?? "").join("x");
+
 function markSettled(program, asked) {
   const { settledSize: previous, ...config } = program.materializationConfigs.canvas ?? {};
-  if (reaches(program, asked)) return previous === undefined ? program : program._withCanvasConfig(config);
-  return program._withCanvasConfig({ ...config, settledSize: cloneAndFreeze(sizeOf(program)) });
+  const marked = reaches(program, asked)
+    ? previous === undefined ? program : program._withCanvasConfig(config)
+    : program._withCanvasConfig({ ...config, settledSize: cloneAndFreeze(sizeOf(program)) });
+  settledDrawings.set(marked.graphicSpec, askedKey(asked));
+  return marked;
 }
 
-function isSettled(program, asked) {
-  if (reaches(program, asked)) return true;
+// `stamped`: whether a kept settled size still stands, because the drawing is
+// the one it was settled for.
+function isSettled(program, asked, stamped = true) {
+  if (reaches(program, asked) || settledDrawings.get(program.graphicSpec) === askedKey(asked)) return true;
+  if (!stamped) return false;
   const settled = program.materializationConfigs.canvas?.settledSize, size = sizeOf(program);
   return settled !== undefined && SIDES.every(side => settled[side] === size[side]);
 }
@@ -127,20 +141,33 @@ function facetTracks(spec) {
 // its views stays as it is and the views take the rest. A facet has one unit,
 // drawn once per column and once per row; the views of a concatenation keep
 // the proportions they have, along it and across it.
-function shares(program, asked) {
+//
+// A facet's first share is what the asked size leaves each cell once the room
+// the composition adds is set aside: it depends on what the figure holds, not
+// on how it got there. Later shares (`fromAsked`) start from the size the
+// cells were asked last: a cell that grew to hold its guides grows the same
+// way from a smaller ask.
+function shares(program, asked, fromAsked = false) {
   const spec = program.compositionSpec, ids = spec.children, total = sizeOf(program);
   if (spec.type === "facet") {
     // Cells drawn at one share can differ (independent scales, a cell whose
     // guides need more room): the tracks are as large as the largest cell.
     const drawn = facetTracks(spec), cells = ids.map(id => sizeOf(program.children[id]));
-    const unit = Object.fromEntries(SIDES.map(side => [side, Math.max(...cells.map(cell => cell[side]))]));
-    const size = {};
+    const authored = authoredSizeOf(program.children[ids[0]]);
+    const base = fromAsked ? authored
+      : Object.fromEntries(SIDES.map(side => [side, Math.max(...cells.map(cell => cell[side]))]));
+    const size = {}, moves = {};
     for (const side of SIDES) {
-      if (asked[side] !== undefined) {
-        size[side] = Math.max(1, unit[side] + (asked[side] - total[side]) / drawn[side]);
-      }
+      if (asked[side] === undefined) continue;
+      const share = base[side] + (asked[side] - total[side]) / drawn[side];
+      // What the composition adds on a side (a shared legend taller than the
+      // asked figure) can hold it on its own: the cells keep their size there
+      // rather than shrinking to no purpose.
+      if (share < 1) continue;
+      size[side] = share;
+      moves[side] = (size[side] - authored[side]) * drawn[side];
     }
-    return [{ id: ids[0], size, authored: authoredSizeOf(program.children[ids[0]]) }];
+    return Object.assign([{ id: ids[0], size, authored }], { moves });
   }
   const along = spec.direction === "horizontal" ? "width" : "height";
   const sizes = ids.map(id => sizeOf(program.children[id]));
@@ -191,32 +218,51 @@ function missBy(program, asked) {
   return SIDES.reduce((sum, side) => asked[side] === undefined ? sum : sum + missOn(program, asked, side), 0);
 }
 
-// How many times one settling shares a size out. Each share-out draws every
-// view again; a figure that is not reached within it keeps the closest one.
+// How many times one settling shares a size out after its plain share. Each
+// share-out draws every view again; a figure that is not reached within it
+// keeps the closest one.
 const SHARE_OUTS = 4;
+
+// How far the figure moves, at least, for each pixel shared out on a side
+// before the step is learned. Views that grow to hold their guides move the
+// figure less than the share they are given.
+const LEAST_PACE = 0.1;
 
 // The room a composition adds can change with its views (a title wraps, a
 // legend takes another row, a view keeps the room its guides need), so the
 // share is settled again until the Canvas has the size asked for or stops
 // getting closer to it. A share-out is kept only when it brings the figure
-// closer on every side it shares out: views that cannot be drawn at their share grow, and sharing out
-// less to make up for that only makes them grow again. When sharing out every
-// side that misses does not bring the figure closer, each side is tried
-// alone: a side held by something other than the views (a legend taller than
-// the figure, a header wider than a cell) keeps its size, and the other side
-// still settles.
+// closer on every side it shares out: views that cannot be drawn at their
+// share grow, and sharing out less to make up for that only makes them grow
+// again. Each side learns how far the figure moved for what it shared out
+// (its pace), so the next share-out asks for the rest at that pace. When
+// sharing out every side that misses does not bring the figure closer, each
+// side is tried alone: a side held by something other than the views (a
+// legend taller than the figure, a header wider than a cell) keeps its size,
+// and the other side still settles.
+//
+// What a settling finds depends only on what the figure holds and the size
+// asked of it, never on the sizes it had before: the first share-out is the
+// plain share (see `shares`) and the search goes on from what it draws, even
+// when the figure it started from was closer. Removing a legend and adding it
+// back draws the same figure.
 function settle(program, asked, editCanvas, keepModes) {
   if (program.compositionSpec.children.length === 0) return program;
-  let next = program, budget = SHARE_OUTS;
+  let next = program, budget = SHARE_OUTS, first = true;
+  const pace = { width: 1, height: 1 };
   while (budget > 0) {
     const missing = SIDES.filter(side => asked[side] !== undefined && missOn(next, asked, side) >= 0.5);
     if (missing.length === 0) break;
-    let closer;
+    let closer, learned = false;
     for (const sides of missing.length > 1 ? [missing, ...missing.map(side => [side])] : [missing]) {
       if (budget === 0) break;
-      const planned = shares(next, onSides(asked, sides));
+      const from = sizeOf(next), aim = {};
+      for (const side of sides) aim[side] = from[side] + (asked[side] - from[side]) / pace[side];
+      let planned = shares(next, aim, !first), plain = first && changesAnyView(planned);
+      // Cells already asked for the first share go on from what they were asked.
+      if (first && !plain) planned = shares(next, aim, true);
       if (!changesAnyView(planned)) continue;
-      budget -= 1;
+      if (!plain) budget -= 1;
       let candidate;
       try {
         candidate = withComposedSizeRequest(shareOut(next, asked, editCanvas, planned, keepModes), asked);
@@ -224,19 +270,50 @@ function settle(program, asked, editCanvas, keepModes) {
         // A share the views refuse (a strict layout that cannot hold its
         // guides) leaves the closest figure found so far; a size the author
         // states is refused as the views refuse it.
-        if (!keepModes) throw error;
+        if (!keepModes && first) throw error;
+        first = false;
+        // A share asked at a learned pace that the views refuse is asked
+        // again at the plain one.
+        for (const side of sides) if (pace[side] !== 1) { pace[side] = 1; learned = true; }
         continue;
       }
+      first = false;
+      const to = sizeOf(candidate);
       // Every side shared out must come closer: a side the views cannot
-      // bring closer (a legend that holds the height) keeps their size.
-      if (missBy(candidate, asked) <= missBy(next, asked) - 0.5 &&
-          sides.every(side => missOn(candidate, asked, side) < missOn(next, asked, side) - 0.25)) {
+      // bring closer (a legend that holds the height) keeps their size. The
+      // plain share is where the search starts.
+      const nearer = plain || missBy(candidate, asked) <= missBy(next, asked) - 0.5 &&
+        sides.every(side => missOn(candidate, asked, side) < missOn(next, asked, side) - 0.25);
+      // A share-out that moved a side it did not share farther from the asked
+      // size (narrower cells that stack their legend taller) stepped too far.
+      const kept = SIDES.every(side => sides.includes(side) || asked[side] === undefined ||
+        missOn(candidate, asked, side) <= missOn(next, asked, side) + 0.25);
+      // The plain share starts the search: what it moved is measured from
+      // sizes the figure had before, so no pace is learned from it.
+      for (const side of plain ? [] : sides) {
+        // How far the share-out asked the figure to move on this side.
+        const moved = planned.moves?.[side] ?? aim[side] - from[side];
+        // A side the share-out did not move at all is held where it is (the
+        // views are as small as they can be drawn): there is no pace to learn.
+        if (Math.abs(moved) < 0.5 || Math.abs(to[side] - from[side]) < 0.5) continue;
+        const used = pace[side];
+        const learnt = Math.min(1, Math.max(LEAST_PACE, (to[side] - from[side]) / moved));
+        if (nearer || kept && Math.abs(learnt - used) > 0.01) pace[side] = learnt;
+        // A step that came no closer at the pace it was asked at is asked
+        // again at half its length.
+        else if (Math.abs(moved) >= 2) pace[side] = used * 2;
+        else continue;
+        if (!nearer) learned = true;
+      }
+      if (nearer) {
         closer = candidate;
         break;
       }
     }
-    if (closer === undefined) break;
-    next = closer;
+    // A share-out that came no closer is tried once more when it taught a
+    // side its pace.
+    if (closer === undefined && !learned) break;
+    if (closer !== undefined) next = closer;
   }
   return next;
 }
@@ -285,14 +362,16 @@ export function editComposedCanvas(program, args, editCanvas) {
   return settleComposedSize(next, request, editCanvas, { keepModes: false, settled: settledComposedSize(next, request) });
 }
 
-function settleTree(program, editCanvas) {
+// `source` is the program the request started from: a composition whose
+// drawing the request left as it was keeps the size it was settled at.
+function settleTree(program, editCanvas, source) {
   const spec = program.compositionSpec;
   if (spec === undefined) return program;
   let next = program;
   if (spec.type !== "facet") {
     let children = program.children, changed = false;
     for (const id of spec.children) {
-      const settled = settleTree(program.children[id], editCanvas);
+      const settled = settleTree(program.children[id], editCanvas, source?.children?.[id]);
       if (settled !== program.children[id]) {
         children = { ...children, [id]: settled };
         changed = true;
@@ -301,7 +380,8 @@ function settleTree(program, editCanvas) {
     if (changed) next = next._withCompositionState({ compositionSpec: spec, children }).materializeComposition();
   }
   const request = composedSizeRequest(next);
-  if (request === undefined || isSettled(next, request)) return next;
+  const unchanged = source !== undefined && next.graphicSpec === source.graphicSpec;
+  if (request === undefined || isSettled(next, request, unchanged)) return next;
   return markSettled(settle(next, request, editCanvas, true), request);
 }
 
@@ -310,7 +390,7 @@ function settleTree(program, editCanvas) {
  * keeps it. Nothing to do (no composition, no request, the size is held)
  * costs one comparison per composition.
  */
-export function holdComposedSizes(result, editCanvas) {
+export function holdComposedSizes(result, editCanvas, source) {
   if (result.compositionSpec === undefined || share !== undefined) return result;
-  return settleTree(result, editCanvas);
+  return settleTree(result, editCanvas, source);
 }

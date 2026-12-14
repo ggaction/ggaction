@@ -74,9 +74,30 @@ test("later edits share the same whole size instead of growing it", () => {
     program => program.editFacetGuides({ axes: "outer" })
   ];
   for (const edit of edits) assert.deepEqual(size(edit(faceted)), [900, 400]);
-  const chained = edits.reduce((program, edit) => edit(program), faceted);
-  assert.deepEqual(size(chained), [900, 400]);
+  const steps = [faceted];
+  for (const edit of edits) steps.push(edit(steps.at(-1)));
+  // Four columns of coloured points, each cell holding its own legend, fit 900.
+  assert.deepEqual(size(steps[4]), [900, 400]);
+  // A 40px gap takes 72px that four cells at the asked height cannot give
+  // back: 150px cells draw the narrowest figure at 400 (932), and narrower
+  // cells stack their legends taller (130px cells: 900 wide, 571 high). The
+  // figure settles at that narrowest one, not the 972 the gap alone would
+  // grow it to.
+  const gapped = steps[5];
+  assert.deepEqual(size(gapped), [932, 400]);
+  assert.deepEqual(gapped.materializationConfigs.canvas.settledSize, { width: 932, height: 400 });
+  const cellsAt = width => size(gapped.editFacetSource({ action: { method: "editCanvas", options: { width } } }));
+  assert.deepEqual(cellsAt(150), [932, 400]);
+  assert.deepEqual(cellsAt(130), [900, 571]);
+  // Outer axes leave each cell the same room here, so the figure stays the
+  // closest one, never larger.
+  const chained = steps[6];
+  assert.deepEqual(size(chained), [932, 400]);
   assert.deepEqual(chained.materializationConfigs.canvas.requestedSize, { width: 900, height: 400 });
+  // Room the cells free returns the figure to the size asked of it.
+  const unlegended = chained.removeLegend();
+  assert.equal(size(unlegended)[0], 900);
+  assert.equal(unlegended.materializationConfigs.canvas.settledSize?.width ?? 900, 900);
   // The room a title takes comes from the cells.
   assert.ok(size(cells(edits[0](faceted))[0])[1] < size(cells(faceted)[0])[1]);
 });

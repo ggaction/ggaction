@@ -25,10 +25,12 @@ Canvas의 `width`·`height`는 하나의 뜻만 가진다: 그림 전체의 크�
 - Cell이 몫(share)으로 그려질 수 없으면(최소 plot, header·legend가 몫보다 큼) 그림은 그릴 수 있는 가장 가까운 크기가
   된다. 몫 나누기는 그림을 요청 크기에 더 가깝게(두 변의 차이 합이 0.5px 이상 줄고, 나눈 변마다 0.25px보다 더 가까워질 때) 만들 때만 받아들이고, 모든
   변을 함께 나눠도 가까워지지 않으면 각 변을 따로 시도한다: cell을 줄여도 가까워지지 않는 변(예: grid보다 긴 shared
-  legend)은 cell 크기를 그대로 두고 다른 변만 맞춘다. 한 번 맞추기는 view를 최대 4번 다시 그린다. View 자신이 composition이면 바깥 composition이 나눠 준 몫을 다시 자기 view들에게 나눈다. Track 크기는 가장 큰
+  legend)은 cell 크기를 그대로 두고 다른 변만 맞춘다. 맞추기는 언제나 plain share(요청 크기에서 composition이 더하는 자리를 뺀 몫)로 시작하고, 시작 전의 그림이 더 가까웠더라도 그 그림에서 찾기를 이어 간다: 결과는 그림이 담은 것과 요청 크기에만 달려 있으므로 legend를 지웠다 다시 붙이면 같은 그림이 된다. 그 뒤의 facet 몫은 cell이 마지막으로 요청받은 크기에서 다시 요청하고(guide 자리만큼 자란 cell도 더 작은 요청에서 같은 방식으로 자란다), 각 변은 나눈 몫에 비해 그림이 실제로 움직인 비율(pace, 0.1–1)을 배워 다음 몫을 그 비율로 요청한다. 가까워지지 않은 몫은 나누지 않은 변을 멀어지게 하지 않았으면 배운 pace로, 아니면 절반 길이로 다시 시도하고, 전혀 움직이지 않은 변은 거기서 멈춘다. 한 번 맞추기는 plain share 뒤에 view를 최대 4번 다시 그린다. View 자신이 composition이면 바깥 composition이 나눠 준 몫을 다시 자기 view들에게 나눈다. Track 크기는 가장 큰
   cell로 잰다. 닿지 못한 그림은 찾은 가장 가까운 크기를 parent의 `materializationConfigs.canvas.settledSize`에 기록하고,
-  그 뒤의 요청이 그림을 그 크기에 그대로 두면(같은 요청 크기의 source replay, 같은 크기의 재요청 포함) 다시 맞추지 않는다;
-  그래서 같은 행의 data revision은 같은 그림을 낸다. 이때 inspection은 `canvas-grown` finding("The composed Canvas grew from the requested W×H …")을
+  그 뒤의 요청이 그림(graphic)을 바꾸지 않으면 다시 맞추지 않는다. 요청이 cell이 담는 것을 바꾸면(guide·axes policy·columns·
+  gap·header·legend·data 등 그려진 것이 달라지면) 기록된 크기와 상관없이 요청 크기를 향해 다시 맞추고, 더 가까운 몫 나누기가
+  이긴다; 그래서 자리를 비우는 edit(`removeLegend` 등)은 그림을 요청 크기로 되돌린다. 한 요청 안에서 같은 요청 크기로 이미 맞춘
+  그림은 다시 찾지 않는다. 이때 inspection은 `canvas-grown` finding("The composed Canvas grew from the requested W×H …")을
   남긴다. 저자가 말한 크기(`editCanvas`/`createCanvas` on the composition)를 view가 strict layout 때문에 거부하면 그
   거부를 그대로 던지고, 몫 나누기 중의 거부는 지금까지 찾은 가장 가까운 그림을 남긴다.
 - 몫으로 나눈 크기는 저자가 unit에 준 크기가 아니므로 unit의 size mode(`auto`/`explicit`)를 유지하고, 다른 몫에서

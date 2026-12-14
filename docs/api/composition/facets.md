@@ -47,7 +47,9 @@ const perCell = faceted.editCanvas({ width: 300, height: 260, target: { childPat
 An exact `plot` size on the unit also states each cell. When the cells cannot
 be drawn at their share, the figure takes the closest size that draws them and
 `inspectProgram` reports a `canvas-grown` finding; ask for that size with
-`editCanvas({ width, height })` or use fewer columns or rows. A concatenation
+`editCanvas({ width, height })` or use fewer columns or rows. A later edit that
+frees room in the cells (removing a legend, a smaller gap, fewer headers)
+brings the figure back toward the size asked of it. A concatenation
 draws several charts, so each view keeps its own Canvas size, and a size asked
 of the concatenation is its whole figure.
 

@@ -147,11 +147,14 @@ test("rederives every child for a partial shared-to-independent scale edit", () 
   ]);
   const actionNode = edited.trace.children.at(-1);
   assert.equal(actionNode.op, "editFacetScales");
-  assert.deepEqual(actionNode.children.map(node => node.op), [
-    "useProgram", "useProgram", "materializeComposition"
-  ]);
-  const childOps = edited.children["facet-cell-1"].trace.children.at(-1)
-    .children.map(node => node.op);
+  // The cells rederived, the figure is settled again toward the size asked of
+  // it; its share-outs are said to the facet source.
+  const ops = actionNode.children.map(node => node.op);
+  assert.deepEqual(ops.slice(0, 3), ["useProgram", "useProgram", "materializeComposition"]);
+  assert.ok(ops.slice(3).every(op => op === "editFacetSource"));
+  // The child's rederivation, before any share-out the figure settled with.
+  const opsOf = node => [node.op, ...(node.children ?? []).flatMap(opsOf)];
+  const childOps = edited.children["facet-cell-1"].trace.children.flatMap(opsOf);
   assert.ok(childOps.includes("filterData"));
   assert.ok(childOps.includes("rebindLayerData"));
   assert.equal(faceted.compositionSpec.facet.scales.x, "shared");
