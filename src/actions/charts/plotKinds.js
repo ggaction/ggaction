@@ -1,4 +1,5 @@
 import { isPlainObject } from "../../core/immutable.js";
+import { SCALAR_AGGREGATE_OPERATIONS, validateAggregate } from "../../grammar/aggregate.js";
 import { binnedPositionChannel } from "../../grammar/binnedPosition.js";
 
 // What every plot kind has in common, so one kind can be rebuilt as another.
@@ -118,10 +119,27 @@ function readCategoryValue(aggregateKey) {
 
 // A kind measured along one field may lay it along either axis: "horizontal"
 // lays the field along y, the way a horizontal bar lays its category there.
-function readField(options, context) {
-  const field = typeof options.field === "string" ? options.field : undefined;
-  return { ...(field === undefined ? {} : { value: { field } }), series: seriesOf(options, context, [field]),
-    ...(options.orientation === undefined ? {} : { orientation: options.orientation }) };
+// `turn` is the option the kind's action is turned with and the values it
+// takes for each orientation; the role table reads the same spelling.
+const OWN_ORIENTATION = Object.freeze({ word: "orientation", vertical: "vertical", horizontal: "horizontal" });
+const DENSITY_CHANNEL = Object.freeze({ word: "densityChannel", vertical: "y", horizontal: "x" });
+
+function turnOf(turn, options) {
+  const said = turn === undefined ? undefined : options[turn.word];
+  return said === undefined ? undefined : said === turn.horizontal ? "horizontal" : "vertical";
+}
+
+function turned(turn, roles) {
+  return turn !== undefined && roles.orientation === "horizontal" ? { [turn.word]: turn.horizontal } : {};
+}
+
+function readField(turn) {
+  return (options, context) => {
+    const field = typeof options.field === "string" ? options.field : undefined;
+    const orientation = turnOf(turn, options);
+    return { ...(field === undefined ? {} : { value: { field } }), series: seriesOf(options, context, [field]),
+      ...(orientation === undefined ? {} : { orientation }) };
+  };
 }
 
 function position(role) {
@@ -186,7 +204,7 @@ const BY_GROUP_AND_COLOR = field => ({ groupBy: field, color: field });
 // takes no statistic (one carried by `aggregates: false` excepted).
 const ANY_STATISTIC = Object.freeze({ none: true });
 const SUMMARIZED = Object.freeze({ none: false });
-const ENDPOINT_STATISTICS = Object.freeze({ none: true, operations: Object.freeze(["mean", "median", "sum", "min", "max"]) });
+export const ENDPOINT_STATISTICS = Object.freeze({ none: true, operations: Object.freeze(["mean", "median", "sum", "min", "max"]) });
 const TOTALS = Object.freeze({ none: false, operations: Object.freeze(["count", "sum"]) });
 
 // `needs.along`: "category" a discrete variable, "any" a variable of any type.
@@ -194,7 +212,7 @@ const TOTALS = Object.freeze({ none: false, operations: Object.freeze(["count", 
 // so an aggregated value is summarized into its own dataset first. An action
 // that takes `{ field, aggregate }` (an area, a heatmap) summarizes itself.
 // `axes`: where the roles sit; "field" kinds measure along x and count on y,
-// or, `oriented` ones turned horizontal, measure along y and count on x.
+// or, those with a `turn` turned horizontal, measure along y and count on x.
 export const PLOT_KINDS = Object.freeze({
   bar: { action: "createBarPlot", spelling: "positions", mark: "bar", needs: CATEGORY, read: readPositions, write: writePositions(),
     split: BY_COLOR, statistics: SUMMARIZED },
@@ -217,12 +235,12 @@ export const PLOT_KINDS = Object.freeze({
     read: readCategoryValue("aggregate"), write: writeCategoryValue("aggregate"), statistics: TOTALS },
   radialBar: { action: "createRadialBarPlot", spelling: "category", summarized: "aggregate", needs: { along: "category" }, polar: true, totals: true,
     read: readCategoryValue("aggregate"), write: writeCategoryValue("aggregate"), statistics: TOTALS },
-  histogram: { action: "createHistogram", spelling: "field", needs: FIELD, axes: "field", read: readField, oriented: true,
-    write: roles => ({ field: roles.value.field,
-      ...(roles.orientation === "horizontal" ? { orientation: "horizontal" } : {}) }), split: BY_COLOR },
-  density: { action: "createDensityPlot", spelling: "field", needs: FIELD, axes: "field", read: readField,
-    write: roles => ({ field: roles.value.field, ...grouped(roles) }), split: BY_GROUP_AND_COLOR },
-  ecdf: { action: "createECDFPlot", spelling: "field", needs: FIELD, axes: "field", read: readField,
+  histogram: { action: "createHistogram", spelling: "field", needs: FIELD, axes: "field", read: readField(OWN_ORIENTATION),
+    turn: OWN_ORIENTATION, write: roles => ({ field: roles.value.field, ...turned(OWN_ORIENTATION, roles) }), split: BY_COLOR },
+  density: { action: "createDensityPlot", spelling: "field", needs: FIELD, axes: "field", read: readField(DENSITY_CHANNEL),
+    turn: DENSITY_CHANNEL, write: roles => ({ field: roles.value.field, ...grouped(roles), ...turned(DENSITY_CHANNEL, roles) }),
+    split: BY_GROUP_AND_COLOR },
+  ecdf: { action: "createECDFPlot", spelling: "field", needs: FIELD, axes: "field", read: readField(),
     write: roles => ({ field: roles.value.field, ...grouped(roles) }), split: BY_GROUP_AND_COLOR },
   // A box or violin plot coloured by a second field stands one distribution
   // per category and series side by side in the band (grouped boxes). Like
@@ -257,6 +275,30 @@ export const PLOT_KINDS = Object.freeze({
         ...(roles.value.aggregate === undefined ? {} : { aggregate: roles.value.aggregate }) } }),
     statistics: ANY_STATISTIC }
 });
+
+/**
+ * The statistics a kind draws, one list for its create action, editPlot and
+ * switchMark alike: `operations` by name, whether it takes a parameter object
+ * (`parameters`), `false` for none where it draws values unsummarized, and the
+ * `candidates` a refusal names. `undefined` for a kind that takes none.
+ */
+export function kindStatistics(kind) {
+  const statistics = PLOT_KINDS[kind]?.statistics;
+  if (statistics === undefined) return undefined;
+  const operations = statistics.operations ?? SCALAR_AGGREGATE_OPERATIONS;
+  return { operations, parameters: statistics.operations === undefined, none: statistics.none === true,
+    candidates: [...operations, ...(statistics.none ? [false] : [])] };
+}
+
+/** Whether `kind` draws `value` as its statistic. */
+export function drawsStatistic(kind, value) {
+  const statistics = kindStatistics(kind);
+  if (statistics === undefined) return false;
+  if (value === false) return statistics.none;
+  if (typeof value === "string") return statistics.operations.includes(value);
+  if (!isPlainObject(value) || !statistics.parameters) return false;
+  try { validateAggregate(value); return true; } catch { return false; }
+}
 
 // `spelling` says how a kind's create action names its roles: "positions" by
 // channel (x, y), "category" as a category and a value, "field" as one
@@ -364,7 +406,7 @@ export function plotKindOfMark(type) {
 export function roleChannels(kind, roles) {
   const definition = PLOT_KINDS[kind];
   if (definition === undefined || definition.polar === true) return {};
-  if (definition.axes === "field") return { value: definition.oriented === true && roles.orientation === "horizontal" ? "y" : "x" };
+  if (definition.axes === "field") return { value: definition.turn !== undefined && roles.orientation === "horizontal" ? "y" : "x" };
   if (kind === "heatmap") return { along: "x" };
   return roles.orientation === "horizontal" ? { along: "y", value: "x" } : { along: "x", value: "y" };
 }

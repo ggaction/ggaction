@@ -289,6 +289,9 @@ test("an ECDF plot keeps its single orientation; a density plot turns with densi
     assert.equal(refused.reason, "single-orientation");
     assert.equal(refused.optionPath, "orientation");
   }
-  const refused = details(() => data.createHistogram({ field: "value" }).switchMark({ to: "density", orientation: "horizontal" }));
+  // Switched to, it turns the same way: create, edit and switch read one table.
+  assert.deepEqual(encodings(data.createHistogram({ field: "value" }).switchMark({ to: "density", orientation: "horizontal" })),
+    encodings(data.createDensityPlot({ field: "value", densityChannel: "x" })));
+  const refused = details(() => data.createHistogram({ field: "value" }).switchMark({ to: "ecdf", orientation: "horizontal" }));
   assert.equal(refused.reason, "single-orientation");
 });

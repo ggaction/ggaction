@@ -1,11 +1,12 @@
 import { registerActionArgumentReader } from "../../core/action.js";
 import { annotateError, getErrorDetails, unavailableField } from "../../core/diagnostics.js";
 import { isPlainObject } from "../../core/immutable.js";
+import { validateAggregate } from "../../grammar/aggregate.js";
 import { inferFieldTypeOfValues } from "../../grammar/scales/fields.js";
 import { findDataset } from "../../selectors/datasets.js";
 import { carryPositionScaleBindings } from "../encodings/position/scope.js";
-import { PLOT_KINDS, SHARED_WORDS, plotKindOfAction } from "./plotKinds.js";
-import { isPlotCreator } from "./plotRecord.js";
+import { PLOT_KINDS, SHARED_WORDS, drawsStatistic, kindStatistics, plotKindOfAction } from "./plotKinds.js";
+import { isPlotCreator, mergeOption } from "./plotRecord.js";
 import { liftMeasure } from "./shared.js";
 
 // One vocabulary for the roles of every complete-plot action.
@@ -36,10 +37,17 @@ import { liftMeasure } from "./shared.js";
 // its own words, and so does the record of the request it made) and by
 // `editPlot` when it restates a plot.
 
+// The options a restatement states whole: a turn moves each position to the
+// other axis as it stands, so it replaces the option there instead of
+// revising it.
+export const WHOLE_OPTIONS = Symbol("wholeOptions");
+
 export const ROLE_WORDS = Object.freeze([
   "category", "value", "aggregate", "summary", "color", "x", "y", "theta", "radius", "orientation", "data"
 ]);
 const SERIES_WORDS = Object.freeze(["color", "groupBy", "split"]);
+// Options that name one axis each and trade places when a plot turns.
+const AXIS_PAIRS = Object.freeze([["x", "y"], ["xOffset", "yOffset"]]);
 const ORIENTATIONS = Object.freeze(["vertical", "horizontal"]);
 
 const POSITIONS = "positions"; // x and y
@@ -60,7 +68,8 @@ const DISTRIBUTION = "it draws the distribution of its values";
 const NO_LAYOUT_DATA = Object.freeze({ data: { why: "it draws a layout resource, named with layout" } });
 
 // `own`: the shared words the action takes itself. `series`: its own words for
-// the series, first preferred. `summary`: where an aggregate goes: "channel"
+// the series, first preferred; `false` in any of them asks for no series,
+// except in a word listed in `ownFalse`, whose `false` the action reads itself. `summary`: where an aggregate goes: "channel"
 // (inside the measured position), "data" (the action summarizes its rows
 // first), "center" (an interval's centre), or the name of its own option.
 // `names`: its own options that take a field name only (`{ field }` is read
@@ -68,6 +77,8 @@ const NO_LAYOUT_DATA = Object.freeze({ data: { why: "it draws a layout resource,
 // `orient`: how it is turned: "positions" (the category and the value trade
 // axes), "own" (its own orientation option), "numeric" (its own option for two
 // numeric positions), "edge", "single", or `{ word, vertical, horizontal }`.
+// `grid: false`: the action draws no grid unless asked; an inferred
+// createGuides restores what the plot's request draws, so it adds none either.
 const TABLE = Object.freeze({
   createBarPlot: kind(POSITIONS, { own: ["x", "y", "color", "data"], series: ["color"],
     summary: "channel", orient: "numeric", use: { theta: "createRosePlot", radius: "createRosePlot" } }),
@@ -79,9 +90,9 @@ const TABLE = Object.freeze({
     use: CARTESIAN_POINTS }),
   createTextPlot: kind(POSITIONS, { own: ["x", "y", "color", "data"], series: ["color"], orient: "positions" }),
   createStripPlot: kind(POSITIONS, { own: ["x", "y", "color", "data"], series: ["color"], orient: "positions",
-    use: CARTESIAN_POINTS }),
+    use: CARTESIAN_POINTS, grid: false }),
   createBeeswarmPlot: kind(POSITIONS, { own: ["x", "y", "color", "data"], series: ["color"], orient: "positions",
-    use: CARTESIAN_POINTS }),
+    use: CARTESIAN_POINTS, grid: false }),
   // A box plot's own `summary` is the box it draws, not a summary per category.
   createBoxPlot: kind(POSITIONS, { summaryWhy: DISTRIBUTION, own: ["x", "y", "color", "data", "summary"], series: ["color"], orient: "positions",
     use: CARTESIAN_POINTS }),
@@ -91,7 +102,9 @@ const TABLE = Object.freeze({
     use: CARTESIAN_POINTS }),
   createIntervalPlot: kind(POSITIONS, { own: ["x", "y", "color", "data"], series: ["color", "groupBy"],
     summary: "center", orient: "positions" }),
+  // A regression's own `groupBy: false` draws one fit across its coloured points.
   createRegressionPlot: kind(POSITIONS, { own: ["x", "y", "color", "data"], series: ["color", "groupBy"], along: "continuous",
+    ownFalse: ["groupBy"],
     orient: "positions", use: { ...CARTESIAN_POINTS, category: "createStripPlot" } }),
   createHorizonPlot: kind(POSITIONS, { own: ["x", "y", "data"], series: ["groupBy"], along: "continuous", orient: "single",
     use: { aggregate: "createLinePlot", category: "createLinePlot" },
@@ -130,12 +143,13 @@ const TABLE = Object.freeze({
     rename: { value: "field", x: "field", category: "color" }, orient: "own", horizontal: { orientation: "horizontal" },
     valueScale: "xScale", use: { aggregate: "createBarPlot" } }),
   createDensityPlot: kind(FIELD, { summaryWhy: DISTRIBUTION, own: ["color", "data"], series: ["color", "groupBy"],
-    rename: { value: "field", x: "field", category: "groupBy" }, orient: { word: "densityChannel", vertical: "y", horizontal: "x" },
+    rename: { value: "field", x: "field", category: "groupBy" }, orient: PLOT_KINDS.density.turn,
     horizontal: { densityChannel: "x" }, valueScale: "valueScale", use: { aggregate: "createBarPlot" } }),
   createECDFPlot: kind(FIELD, { summaryWhy: DISTRIBUTION, own: ["color", "data"], series: ["color", "groupBy"],
     rename: { value: "field", x: "field", category: "groupBy" }, orient: "single", use: { aggregate: "createBarPlot" },
     refuse: { y: { why: "it measures along x, and its y is the cumulative share" } } }),
-  createRugPlot: kind(EDGE, { summaryWhy: DISTRIBUTION, own: ["x", "y", "data"], orient: "edge", use: { aggregate: "createBarPlot" } }),
+  createRugPlot: kind(EDGE, { summaryWhy: DISTRIBUTION, own: ["x", "y", "data"], orient: "edge", use: { aggregate: "createBarPlot" },
+    grid: false }),
   createHeatmap: kind(GRID, { own: ["x", "y", "color", "data"], rename: { category: "x", value: "color" }, summary: "data",
     orient: "single" }),
   createPolarScatterPlot: kind(POLAR, { own: ["theta", "radius", "color", "data"], series: ["color"],
@@ -159,6 +173,11 @@ const TABLE = Object.freeze({
 /** The role entry of a create action, or undefined for an action outside the table. */
 export function roleEntry(operation) {
   return TABLE[operation];
+}
+
+/** Whether a create action draws a grid when its request does not ask for one. */
+export function drawsGridUnasked(operation) {
+  return TABLE[operation]?.grid !== false;
 }
 
 /** The create actions the table speaks for. */
@@ -410,6 +429,8 @@ export function readRoleWords(program, operation, given, { current, skip = [] } 
   const rows = rowsOf(program, given, current);
   const context = { entry, operation, given, out, foreign, rows, editing, base };
   for (const word of Object.keys(entry.refuse)) {
+    // `false` in a series word the kind does not have asks for no series: it has none.
+    if (SERIES_WORDS.includes(word) && given[word] === false) continue;
     if (Object.hasOwn(given, word) && given[word] !== undefined) throw noSuchRole(operation, entry, word);
   }
   assertRoleFields(context);
@@ -431,26 +452,47 @@ export function readRoleWords(program, operation, given, { current, skip = [] } 
   }
   liftOwnMeasures(context);
   refuseUnsummarized(context);
+  if (!editing) checkStatistic(context);
   for (const option of entry.names ?? []) {
     if (isPlainObject(out[option])) out[option] = fieldName(operation, entry, option, out[option]).field;
   }
   return out;
 }
 
+/**
+ * The series words of a create action whose `false` puts its series down:
+ * every series word, the kind's own and the shared ones, except a word whose
+ * `false` the action reads itself (`ownFalse`).
+ */
+export function seriesFalseWords(operation) {
+  const entry = TABLE[operation];
+  if (entry === undefined) return [...SERIES_WORDS];
+  // A word the kind takes as something other than a series keeps its `false`.
+  const ownMeaning = word => (entry.ownFalse ?? []).includes(word) ||
+    entry.own.includes(word) && !entry.series.includes(word);
+  return SERIES_WORDS.filter(word => !ownMeaning(word));
+}
+
 // The series under whichever word: the kind's own, preferred first. A request
-// made afresh with `false` asks for no series, which is what omitting it asks;
-// a kind's own `color: false` (a pie, a calendar without a colour scale) is
-// its own decision and stays.
+// made afresh with `false` in a series word asks for no series, which is what
+// omitting it asks, whichever word says it. A kind's `color: false` where
+// colour is no series of it (a pie, a calendar without a colour scale) is its
+// own decision and stays; so is a `false` the kind reads itself (`ownFalse`).
+// On an edit, `false` reaches the revision, which puts the series down.
 function readSeries({ entry, operation, given, out, foreign, editing }) {
   for (const word of SERIES_WORDS) {
     const value = given[word];
-    // `false` in a word the kind does not have says there is no such series.
-    // In a word of its own it keeps the kind's own meaning.
-    if (!editing && value === false && foreign(word)) {
+    if (!editing && value === false && (foreign(word) || entry.series.includes(word)) &&
+      !(entry.ownFalse ?? []).includes(word)) {
       delete out[word];
       continue;
     }
     if (!foreign(word)) continue;
+    // No series to put down: `false` states nothing.
+    if (entry.series.length === 0 && value === false) {
+      delete out[word];
+      continue;
+    }
     if (entry.series.length === 0) throw noSuchRole(operation, entry, word);
     const target = entry.series[0];
     put(out, operation, "series", word, target, target === "groupBy" ? spec(value)?.field ?? value : value);
@@ -514,8 +556,18 @@ function readPositionRoles({ entry, operation, given, out, foreign, rows, editin
     else {
       // The two positions trade axes, with what this request stated on them,
       // each saying what it is so the kind reads them the same way round.
-      const now = { ...base, ...out };
-      for (const [from, to] of [["x", "y"], ["y", "x"]]) out[to] = typedField(now[from], rows);
+      // An option tied to an axis (an offset within the band) goes with it.
+      const moved = [];
+      for (const [a, b] of AXIS_PAIRS) {
+        if (base[a] === undefined && base[b] === undefined && out[a] === undefined && out[b] === undefined) continue;
+        const now = Object.fromEntries([a, b].map(option => [option,
+          out[option] === undefined ? base[option] : mergeOption(base[option], out[option])]));
+        out[b] = a === "x" ? typedField(now[a], rows) : now[a];
+        out[a] = a === "x" ? typedField(now[b], rows) : now[b];
+        moved.push(a, b);
+      }
+      // Bookkeeping for the revision, not an option: kept out of the request.
+      Object.defineProperty(out, WHOLE_OPTIONS, { value: moved, enumerable: false });
     }
     return placed;
   }
@@ -726,6 +778,43 @@ function liftOwnMeasures({ entry, operation, out, editing }) {
   const lifted = liftMeasure(out, operation, entry.summary, entry.measures ?? ["value"]);
   for (const [option, value] of Object.entries(lifted)) {
     if (value === undefined && !editing) delete out[option]; else out[option] = value;
+  }
+}
+
+// A summarizing kind draws the statistics its kind lists (plotKinds
+// `statistics`), the one list editPlot and switchMark check too: any other is
+// refused with that list. `false` in a measure, where the kind draws values
+// unsummarized, is that: the measure without a summary. A part-of-whole kind
+// says itself why a mean is not part of its whole.
+function checkStatistic({ operation, out }) {
+  const kind = plotKindOfAction(operation);
+  const statistics = kind === undefined ? undefined : kindStatistics(kind);
+  if (statistics === undefined) return;
+  const definition = PLOT_KINDS[kind];
+  const places = definition.summarized !== undefined ? [[definition.summarized]]
+    : definition.spelling === "grid" ? [["color", "aggregate"]] : [["x", "aggregate"], ["y", "aggregate"]];
+  for (const [option, key] of places) {
+    const holder = key === undefined ? out : spec(out[option]);
+    const value = holder?.[key ?? option];
+    if (value === undefined) continue;
+    if (drawsStatistic(kind, value)) {
+      if (value === false && key !== undefined) {
+        const { [key]: _none, ...rest } = holder;
+        void _none;
+        out[option] = rest;
+      }
+      continue;
+    }
+    if (definition.totals === true && typeof value === "string") continue;
+    // A parameter object the kind takes, but malformed, says what is wrong with it.
+    if (statistics.parameters && isPlainObject(value)) validateAggregate(value);
+    const path = key === undefined ? option : `${option}.${key}`;
+    throw annotateError(new Error(
+      `${operation} cannot draw ${show(value)} as its statistic: a ${kind} plot draws ` +
+      `${statistics.parameters ? "an aggregate operation or parameter object" : statistics.operations.map(name => `"${name}"`).join(", ")}` +
+      `${statistics.none ? ", or false for none" : ""}.`
+    ), { code: "invalid-value", reason: "statistic-unsupported", optionPath: path, candidates: statistics.candidates,
+      use: operation });
   }
 }
 

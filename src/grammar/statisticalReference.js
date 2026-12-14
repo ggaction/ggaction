@@ -1,9 +1,9 @@
 import { rejectUnknownProperties as rejectUnknownKeys } from "../core/validation.js";
-import { aggregateRows } from "./aggregate.js";
+import { aggregateRows, quantileProbability } from "./aggregate.js";
 import { cloneAndFreeze, isPlainObject } from "../core/immutable.js";
 import { scalarKey } from "./transformKeys.js";
 
-const STATISTIC_KEYS = Object.freeze(["op", "p"]);
+const STATISTIC_KEYS = Object.freeze(["op", "p", "probability"]);
 const SIMPLE_STATISTICS = new Set(["mean", "median", "min", "max"]);
 const POPULATIONS = new Set(["boundData", "visibleItems"]);
 const TRANSFORM_KEYS = Object.freeze(["type", "target"]);
@@ -36,18 +36,21 @@ export function normalizeReferenceStatistic(value, label = "Reference statistic"
   }
   rejectUnknownKeys(value, STATISTIC_KEYS, label.toLowerCase());
   if (SIMPLE_STATISTICS.has(value.op)) {
-    if (Object.hasOwn(value, "p")) {
-      throw new Error(`${label} ${value.op} does not accept p.`);
+    const stated = ["p", "probability"].find(key => Object.hasOwn(value, key));
+    if (stated !== undefined) {
+      throw new Error(`${label} ${value.op} does not accept ${stated}.`);
     }
     return cloneAndFreeze({ op: value.op });
   }
   if (value.op !== "quantile") {
     throw new Error(`Unsupported ${label.toLowerCase()} "${value.op ?? "unknown"}".`);
   }
-  if (!Number.isFinite(value.p) || value.p < 0 || value.p > 1) {
-    throw new RangeError(`${label} quantile p must be between 0 and 1.`);
+  // `probability` is the name every quantile takes; `p` is read as the same.
+  const p = quantileProbability(value, label);
+  if (!Number.isFinite(p) || p < 0 || p > 1) {
+    throw new RangeError(`${label} quantile probability must be between 0 and 1.`);
   }
-  return cloneAndFreeze({ op: "quantile", p: value.p });
+  return cloneAndFreeze({ op: "quantile", p });
 }
 
 export function normalizeReferenceStatistics(value, count, label) {

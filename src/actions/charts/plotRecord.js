@@ -43,7 +43,7 @@ export function withoutPlotRecord(program, owner) {
 // One level of merging: an object option keeps the keys the change does not
 // name, a field named as a bare string takes the rest of the object, and
 // `undefined` withdraws an option.
-function mergeOption(previous, next) {
+export function mergeOption(previous, next) {
   if (!isPlainObject(next)) return next;
   if (isPlainObject(previous)) return { ...previous, ...next };
   if (typeof previous === "string" && !Object.hasOwn(next, "field")) return { field: previous, ...next };
@@ -250,6 +250,13 @@ export function registerPlotRecords(ProgramClass) {
     }
   }
   for (const name of POSITION_ENCODERS) registerActionResultPolicy(name, recordReencoding);
+}
+
+/** The record of the plot a layer is drawn for (its own, or its owner's), with that plot's id. */
+export function owningPlotRecord(program, layerId) {
+  const owner = rootOf(ownership(program), layerId);
+  const record = plotRecord(program, owner) ?? plotRecord(program, layerId);
+  return record === undefined ? undefined : { owner: plotRecord(program, owner) === undefined ? layerId : owner, record };
 }
 
 /** Owners that carry a creation record, in layer order. */
