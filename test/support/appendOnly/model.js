@@ -348,6 +348,9 @@ export const REQUESTS = Object.freeze([
           color?.field !== undefined && color.field !== model.category) {
         series = color.field;
       }
+      // Coloured by its own category, a path kind may draw one path per
+      // category (one point each) or one path in many colours: not specified.
+      if (target.series === "split" && color?.field !== undefined && color.field === model.category) uncertain.push("count");
       if (model.kind === "strip" && (model.size !== undefined || model.shape !== undefined)) uncertain.push("size", "shape");
       const orientation = target.oriented ? args.orientation ?? model.orientation ?? "vertical" : undefined;
       const changes = { kind: args.to, aggregate: statistic, series, color, orientation };
@@ -594,7 +597,8 @@ export const REQUESTS = Object.freeze([
     interpret(model, _step, step) {
       if (model.color === undefined || model.color.implicit) return undefined;
       // Whether a split stays split once its colour is removed is not specified.
-      const uncertain = model.series !== undefined ? ["count", "legend"] : [];
+      // Nor which colour a later kind that colours by series then draws.
+      const uncertain = model.series !== undefined ? ["count", "legend", "color"] : [];
       return ok(model, { color: undefined }, { step, sets: ["color"], uncertain });
     }
   },
