@@ -2,7 +2,7 @@ import { isPlainObject } from "../../core/immutable.js";
 import { POSITION_CHANNELS } from "../../core/vocabulary.js";
 import { findLayer } from "../../selectors/layers.js";
 import { findDataset } from "../../selectors/datasets.js";
-import { ownedClosure, ownership } from "../../selectors/markOwners.js";
+import { ownedClosure, ownership, partRecord } from "../../selectors/markOwners.js";
 import { applyMaterializationPlan } from "../../materialization/planner.js";
 import { getMarkMaterializationStep } from "../../materialization/marks/index.js";
 import { colorProperty } from "../encodings/colorProperty.js";
@@ -24,7 +24,12 @@ import { MARK_STYLE_KEYS, withBandFill } from "./ownerIntent.js";
 //   field encoded again brings its title back.
 //
 // Each decision waits on the owner the author made it on (the mark nothing
-// else owns) and is released with the owner. A decision that was made again
+// else owns) and is released with the owner. A part's paint is released with
+// the part, too, when a removal request takes the part away for good
+// (removeRegression, removeErrorBar, removeMark): the part a request removes,
+// and a waiting part whose record (the regression, the error bar that made it)
+// the request removes, are not turned off but gone, and the chart is the one
+// it was before they were made. A decision that was made again
 // meanwhile (another order for the field, a part painted afresh by the request
 // that brings it back) is the newer one and replaces the waiting one.
 // The store is authoring intent kept beside the marks: `dormant.<owner>`.
@@ -101,6 +106,7 @@ function departed(entry, source, result, root) {
     }
   }
   const parts = { ...entry.parts };
+  const records = { ...entry.records };
   for (const layer of before) {
     const now = after.find(candidate => candidate.id === layer.id);
     const type = layer.mark?.type;
@@ -109,6 +115,9 @@ function departed(entry, source, result, root) {
     if (now === undefined) {
       if (layer.id === root) continue;
       parts[layer.id] = { ...parts[layer.id], [type]: paint };
+      const record = partRecord(source, layer.id);
+      if (record !== undefined) records[layer.id] = record;
+      else delete records[layer.id];
       continue;
     }
     // Drawn as another type: what that type keeps is carried there (its
@@ -130,7 +139,26 @@ function departed(entry, source, result, root) {
     if (legend.config.inferredTitle !== false || legend.title === undefined) continue;
     if (!shown.some(other => other.config.field === legend.config.field)) titles[legend.config.field] = legend.title;
   }
-  return { ...entry, orders, parts, titles };
+  return { ...entry, orders, parts, titles, records };
+}
+
+const removal = operation => typeof operation === "string" && /^remove[A-Z]/.test(operation);
+
+// A removal request takes away for good the parts it removes and the waiting
+// parts whose record it removes: their paint does not wait.
+function removed(entry, source, result, operation) {
+  if (!removal(operation) || Object.keys(entry.parts ?? {}).length === 0) return entry;
+  const parts = { ...entry.parts }, records = { ...entry.records };
+  for (const id of Object.keys(parts)) {
+    const record = records[id];
+    const gone = record === undefined
+      ? findLayer(source, id) !== undefined
+      : result.markConfigs[record[0]]?.[record[1]] === undefined;
+    if (!gone) continue;
+    delete parts[id];
+    delete records[id];
+  }
+  return { ...entry, parts, records };
 }
 
 function withPaint(program, layer, paint, skip) {
@@ -176,6 +204,7 @@ function returned(program, entry, source, root, args) {
     }
     if (Object.keys(waiting).length > 0) parts[id] = waiting;
   }
+  const records = Object.fromEntries(Object.entries(entry.records ?? {}).filter(([id]) => parts[id] !== undefined));
   const titles = { ...entry.titles };
   const ids = closureLayers(next, root).map(layer => layer.id);
   for (const legend of legendsOf(next, ids)) {
@@ -197,7 +226,7 @@ function returned(program, entry, source, root, args) {
     if (reads(next, layer.data, data)) continue;
     try { next = next.bindMarkData({ target: id, data }); } catch { /* it waits for a plot that can read it */ }
   }
-  return { program: next, entry: { orders, parts, titles, bindings } };
+  return { program: next, entry: { orders, parts, titles, bindings, ...(Object.keys(records).length === 0 ? {} : { records }) } };
 }
 
 // Whether data `id` is `data` or is derived from it (a filter on the part).
@@ -226,7 +255,31 @@ function bound(entry, source, result, root, operation, args) {
   return entry;
 }
 
-const empty = entry => Object.values(entry).every(group => Object.keys(group ?? {}).length === 0);
+// Paint the request states and gives the owner itself (editErrorBar({ caps:
+// false, stroke })) is the newer decision about every part the owner paints,
+// the parts away for now included: a waiting paint of that name is replaced
+// by it, whichever request brings the part back.
+function repainted(entry, source, result, root, args) {
+  if (Object.keys(entry.parts ?? {}).length === 0) return entry;
+  const stated = statedKeys(args);
+  const [before, after] = [paintOf(source, root), paintOf(result, root)];
+  const changed = key => stated.has(key) &&
+    (!same(before.style[key], after.style[key]) || !same(before.barAppearance?.[key], after.barAppearance?.[key]));
+  const keep = values => Object.fromEntries(Object.entries(values ?? {}).filter(([key]) => !changed(key)));
+  const parts = {};
+  for (const [id, types] of Object.entries(entry.parts)) {
+    const waiting = {};
+    for (const [type, paint] of Object.entries(types)) {
+      const left = { style: keep(paint.style), barAppearance: keep(paint.barAppearance) };
+      if (Object.keys(left.style).length + Object.keys(left.barAppearance).length > 0) waiting[type] = left;
+    }
+    if (Object.keys(waiting).length > 0) parts[id] = waiting;
+  }
+  return { ...entry, parts };
+}
+
+// `records` only says what made a waiting part: alone it waits for nothing.
+const empty = entry => Object.entries(entry).every(([group, values]) => group === "records" || Object.keys(values ?? {}).length === 0);
 
 export function keepDormantDecisions(result, { source, operation, args }) {
   const waiting = stored(source);
@@ -236,8 +289,8 @@ export function keepDormantDecisions(result, { source, operation, args }) {
   const kept = {};
   for (const root of new Set([...roots(source), ...Object.keys(waiting)])) {
     if (findLayer(result, root) === undefined) continue;
-    const entry = bound(departed({ orders: {}, parts: {}, titles: {}, bindings: {}, ...waiting[root] }, source, result, root),
-      source, result, root, operation, args);
+    const entry = removed(repainted(bound(departed({ orders: {}, parts: {}, titles: {}, bindings: {}, records: {}, ...waiting[root] },
+      source, result, root), source, result, root, operation, args), source, result, root, args), source, result, operation);
     if (empty(entry)) continue;
     const applied = returned(next, entry, source, root, args);
     next = applied.program;

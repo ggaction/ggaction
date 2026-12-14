@@ -1268,7 +1268,7 @@ function splitRoute(channel) {
       group.field !== record.roles?.along?.field;
     const currentDiscrete = layer.encoding?.color === undefined || isDiscrete(layer.encoding.color);
     // Marks that each draw one row take any colour field through the encoder.
-    const summarizes = source !== layer.data || Object.values(layer.encoding ?? {}).some(encoding => encoding?.aggregate !== undefined);
+    const summarizes = summarizesRows(program, layer, record);
     const keptGroup = layer.encoding?.color?.field === undefined && current !== undefined;
     const rerole = channel === "color" && (summarizes || keptGroup) && discrete && currentDiscrete && !explicitGroup && typeof current === "string" &&
       current !== args.field && source !== undefined && columnOf(program, source, args.field) === true;
@@ -1301,15 +1301,25 @@ function splitRoute(channel) {
   };
 }
 
+// Whether a plot's marks summarize its rows (they read a summary of the
+// plot's data, or aggregate a position) rather than draw one row each.
+function summarizesRows(program, layer, record) {
+  return plotSource(program, layer.id, record) !== layer.data ||
+    Object.values(layer.encoding ?? {}).some(encoding => encoding?.aggregate !== undefined);
+}
+
 // Removing the encoding that names the series of a plot is the inverse
 // request: the plot is drawn again without its series, as
 // `editPlot({ color: undefined })` draws it, and so returns to one mark per
 // category rather than keeping marks that nothing tells apart any more (a
 // bar's stacked segments become one bar). It holds for every kind whose
-// series is spelled by that channel alone, whether its marks summarize the
-// rows or read them, so the two requests draw the same chart. A kind that
-// also groups by the field (density, ECDF) keeps its groups, as it keeps
-// them on any other removal.
+// series is spelled by that channel alone and whose marks summarize the
+// rows (a summary of the plot's data, or an aggregated position), the marks
+// the split above re-roles a colour on. Marks that read the rows themselves
+// (a scatter) still tell every row apart without the series: their encoding
+// is removed as any other, and the plot is not rebuilt. A kind that also
+// groups by the field (density, ECDF) keeps its groups, as it keeps them on
+// any other removal.
 function unsplitRoute(program, args, operation) {
   if (typeof args.channel !== "string" || typeof program.editPlot !== "function") return undefined;
   if (args.target !== undefined && typeof args.target !== "string") return undefined;
@@ -1323,6 +1333,7 @@ function unsplitRoute(program, args, operation) {
   if (kind === undefined || typeof field !== "string" || findMarkVisibilityDataset(program, layer) !== undefined) return undefined;
   const split = splitOptions(kind, field);
   if (split === undefined || Object.keys(split).length !== 1 || !Object.hasOwn(split, args.channel)) return undefined;
+  if (!summarizesRows(program, layer, record)) return undefined;
   if (record.reencoded === true || seriesField(kind, currentPlot(program, layer, operation).roles) !== field) return undefined;
   try {
     return program.editPlot({ target: layer.id, [args.channel]: undefined });

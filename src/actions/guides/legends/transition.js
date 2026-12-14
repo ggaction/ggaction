@@ -98,17 +98,19 @@ function planChannelLegendTransition(program, scale, nextType, channel, requeste
   if (blockOverride?.symbol !== undefined && ["gradient", "strokeGradient"].includes(to)) {
     throw legendNotKept(`${channel} legend transition cannot apply symbol overrides to a gradient block.`, channel, stored.target);
   }
-  // Spacing the old family inferred (its offset from the plot, its label
-  // offset) is the old family's, not the author's: the new legend takes its
-  // own family's, as a legend created for the new scale does.
+  // When the channel takes a new field, spacing the old family inferred (its
+  // offset from the plot, its label offset) is the old family's, not the
+  // author's: the new legend takes its own family's, as a legend created for
+  // the new scale does. Editing the scale's type keeps the field and the
+  // legend: there its spacing carries over as it stands.
   const familyLabelOffset = categorical ? 8 : defaults.labels?.offset;
   const { offset: labelOffset, ...labelStyle } = stored.labels ?? {};
   const labels = stored.labels === undefined ? undefined
-    : labelOffset === familyLabelOffset ? labelStyle : stored.labels;
+    : release && labelOffset === familyLabelOffset ? labelStyle : stored.labels;
   const args = {
     target: stored.target, channels: [channel], position: stored.position,
     labels, titleStyle: stored.titleStyle, border: stored.border,
-    align: stored.align, ...(stored.inferredOffset === true ? {} : { offset: stored.offset }),
+    align: stored.align, ...(release && stored.inferredOffset === true ? {} : { offset: stored.offset }),
     titlePosition: sampledColor ? "top" : stored.titlePosition,
     ...(released ? {} : normalizeLegendSpacing(stored)),
     ...(stored.inferredTitle ? {} : { title: stored.title })

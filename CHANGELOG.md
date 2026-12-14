@@ -212,6 +212,7 @@ This release makes a chart editable by appending one call: the call does not dep
 
 ### Earlier decisions survive later edits
 
+- **Removals leave nothing waiting.** `removeRegression` and the other remove actions take the paint a part waited with along with the part, so the chart is the one it was before the part was added. A paint restated on an owner (`editErrorBar({ stroke })`) replaces the paint its turned-off parts waited with. Removing a scatter plot's colour no longer rebuilds the plot, and a colour legend keeps its spacing when only the scale type changes.
 - Plot edits keep a filter on a raincloud's observations, point jitter and packing, a grid styled on a plot without axes, and listed axis ticks.
 - **What a plot edit states wins** over the appearance it replaces: fill, legend, grid, axis title, scale domain and palette given to `editPlot` used to be ignored when the plot already had one.
 - `editPlot({ color: false })` also puts down a series bound with `encodeColor({ field })`, and a later `switchMark` does not split by it.
