@@ -338,12 +338,22 @@ function normalizeDynamicReference(program, args, band) {
     [...DYNAMIC_OPTIONS, ...styleOptions],
     operation
   );
-  if (typeof args.source !== "string") {
-    throw new TypeError(`${operation} statistical source must be a mark id.`);
+  // The mark a statistic is read from is the one the chart's calls go to, and
+  // its axis the one that mark measures along, as every other call reads them.
+  const implied = args.source === undefined ? program.context.currentMark : args.source;
+  if (typeof implied !== "string") {
+    throw annotateError(new TypeError(`${operation} statistical source must be a mark id, and this chart has no mark to read.`),
+      { code: "missing-resource", reason: "missing-resource", optionPath: "source",
+        candidates: program.semanticSpec.layers.map(layer => layer.id) });
   }
-  const sourceId = validateUserId(args.source, `${operation} source`);
-  if (!["x", "y"].includes(args.axis)) {
-    throw new Error(`${operation} statistical axis must be x or y.`);
+  const sourceId = validateUserId(implied, `${operation} source`);
+  const encoding = findLayer(program, sourceId)?.encoding ?? {};
+  const measured = ["x", "y"].filter(channel => encoding[channel]?.fieldType === "quantitative");
+  const axis = args.axis ?? (measured.length === 1 ? measured[0] : undefined);
+  if (!["x", "y"].includes(axis)) {
+    throw annotateError(new Error(`${operation} statistical axis must be x or y` +
+      (args.axis === undefined ? `: "${sourceId}" measures along ${measured.length === 0 ? "neither" : "both"}, so name it.` : ".")),
+    { code: "invalid-option", reason: args.axis === undefined ? "role-missing" : "bad-value", optionPath: "axis", candidates: ["x", "y"] });
   }
   if (band && Object.hasOwn(args, "statistic")) {
     throw new Error(`${operation} uses statistics, not statistic.`);
@@ -362,7 +372,7 @@ function normalizeDynamicReference(program, args, band) {
   });
   const config = {
     source: sourceId,
-    axis: args.axis,
+    axis,
     population: normalizeReferencePopulation(args.population, `${operation} population`),
     field: normalizeReferenceField(args.field, `${operation} field`),
     ...(args.groupBy === undefined ? {} : { groupBy: normalizeReferenceGroupBy(args.groupBy) }),

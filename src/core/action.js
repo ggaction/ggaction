@@ -5,6 +5,7 @@ import { freezeOwned, isOwned, isPlainObject } from "./immutable.js";
 
 import { ownDataProperties } from "./ownData.js";
 import { drainStages } from "./stages.js";
+import { stateRefusal } from "./refusals.js";
 
 const metadataByWrappedAction = new WeakMap();
 const implementationByWrappedAction = new WeakMap();
@@ -16,6 +17,7 @@ const stagedImplementations = new WeakMap();
 let actionCompletionHook;
 const targetDispatchers = new WeakMap();
 const resultValidators = new WeakMap();
+const BUILT_IN_ACTIONS = new Set(DEFAULT_ACTION_METHODS);
 const UNSCOPED_PRIMITIVES = new Set(["createGraphics", "editGraphics", "editSemantic", "createData", "applyDataUpdate", "createImageResource", "replaceImageResource", "createFontResource", "replaceFontResource", "createGraphData", "createInferredGraphData", "createFlowData"]);
 
 // Private built-in wiring only. The original wrapper still owns the complete
@@ -469,6 +471,7 @@ function defineAction(metadata, implementation, stages) {
   // One invocation generator serves the synchronous wrapper and staged callers;
   // only a private staged implementation ever yields between row batches.
   function* run(self, args = {}) {
+    const written = args;
     try {
       if (!isPlainObject(args)) {
         throw new TypeError("Action arguments must be a plain object.");
@@ -600,8 +603,14 @@ function defineAction(metadata, implementation, stages) {
       }
     } catch (error) {
       // `operation` is the innermost action that failed; `action` is the one the caller invoked.
-      throw annotateError(error, { code: "action-failed", operation: ownedMetadata.op,
+      annotateError(error, { code: "action-failed", operation: ownedMetadata.op,
         ...(self.actionStack.length === 0 ? { action: ownedMetadata.op } : {}) });
+      // A built-in action's refusal leaves it typed: a specific code and a reason.
+      // An extension action's own failure keeps "action-failed".
+      if (self.actionStack.length === 0 && openRequests === 0 && BUILT_IN_ACTIONS.has(ownedMetadata.op)) {
+        throw stateRefusal(error, { program: self, args: written });
+      }
+      throw error;
     }
   }
   const wrappedAction = function wrappedAction(args) { return drainStages(run(this, args)); };

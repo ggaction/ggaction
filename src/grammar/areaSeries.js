@@ -7,6 +7,7 @@ import { deriveCategoricalDensitySeries } from "./categoricalDensity.js";
 import { validatePathSeriesAppearance } from "./pathSeries.js";
 import { readAreaEndpoint, validateAreaEndpointPair } from "./areaEndpoints.js";
 import { validateGeneratedItemLimit } from "../core/validation.js";
+import { annotateError } from "../core/diagnostics.js";
 
 function indexSegments(segments) {
   const indexed = [];
@@ -395,7 +396,11 @@ export function layoutRawAreaGroups(groups, { layer, vertical, primary, secondar
   const indices = series.map(item => {
     const index = new Map();
     for (const value of item.values) {
-      if (index.has(value[position])) throw new Error("Area layout requires unique group/position rows.");
+      if (index.has(value[position])) {
+        throw annotateError(new Error("Area layout requires unique group/position rows: a stacked or filled area adds " +
+          "one value per series at each position. Summarize the rows first, or keep the series overlaid."),
+        { code: "incompatible-resource", reason: "series-unaligned" });
+      }
       index.set(value[position], value);
     }
     return index;
@@ -403,7 +408,9 @@ export function layoutRawAreaGroups(groups, { layer, vertical, primary, secondar
   const positions = [...new Set(series.flatMap(item => item.values.map(value => value[position])))].sort((a, b) => a - b);
   validateGeneratedItemLimit(positions.length * series.length, "Area layout cell count");
   if (indices.some(index => index.size !== positions.length || positions.some(value => !index.has(value)))) {
-    throw new Error("Area layout requires an aligned row for every group and position.");
+    throw annotateError(new Error("Area layout requires an aligned row for every group and position: a stacked or " +
+      "filled area adds the series at each position, and some series have no row there. Complete the rows first " +
+      "(createCompleteData), or keep the series overlaid."), { code: "incompatible-resource", reason: "series-unaligned" });
   }
   const columns = positions.map(position => {
     const points = indices.map(index => index.get(position));

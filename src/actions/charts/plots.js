@@ -1,6 +1,7 @@
 import { action, getWrappedActionMetadata, registerActionResultPolicy, registerActionRoute } from "../../core/action.js";
 import { withPositionScaleBindings } from "../encodings/position/scope.js";
 import { annotateError } from "../../core/diagnostics.js";
+import { callText, useDetails, workingCall } from "../../core/suggestion.js";
 import { authoredStateNotKept } from "../../core/authoredState.js";
 import { canonicalJSON } from "../../core/contentDigest.js";
 import { validateUserId } from "../../core/identifiers.js";
@@ -29,7 +30,7 @@ import {
   sharedRoles, isStatistic, kindStatistics, drawsStatistic,
   SHARED_WORDS
 } from "./plotKinds.js";
-import { WHOLE_OPTIONS, restateRoleWords, roleEntry, roleWordsOf, seriesFalseWords } from "./roleWords.js";
+import { WHOLE_OPTIONS, restateRoleWords, roleEntry, roleWordsOf, seriesFalseWords, withoutNullSeries } from "./roleWords.js";
 import { CHANNEL_METHODS } from "../encodings/channels.js";
 import { hasInferableLegend } from "../guides/applicability.js";
 import { followEncodingLegend } from "../guides/facade.js";
@@ -792,6 +793,36 @@ function assertStatistic(kind, value, previous, owner, operation, optionPath, { 
   ), { code: "invalid-value", reason: "statistic-unsupported", target: owner.id, optionPath, candidates, use: operation });
 }
 
+// The field a request names as the series, under any series word.
+function statedSeries(changes) {
+  for (const key of SERIES_OPTIONS) {
+    const value = changes[key];
+    const field = typeof value === "string" ? value : isPlainObject(value) ? value.field : undefined;
+    if (typeof field === "string") return field;
+  }
+  return undefined;
+}
+
+// A kind that draws one mark per category has no series: a request to
+// separate its marks by another field is refused, the same whichever call
+// asked (editPlot, its own editor, an encoder). A part-of-whole kind says its
+// sectors cannot keep a series; the others that they have none. The refusal
+// names the call that draws the series: the plot as the kind that has one,
+// and for a kind that slices by its category, that category in its place.
+function seriesRefusal(program, owner, kind, field, operation) {
+  const definition = PLOT_KINDS[kind];
+  const to = definition.seriesKind;
+  const call = workingCall(program, [
+    to === undefined ? undefined : { action: "switchMark", options: { target: owner.id, to, color: field } },
+    definition.totals === true ? { action: "editPlot", options: { target: owner.id, category: field } } : undefined
+  ]);
+  return annotateError(new Error(
+    `${operation} cannot separate the marks of "${owner.id}" by "${field}": a ${kind} plot draws one mark per ` +
+    `category and has no series.${call === undefined ? "" : ` Use ${callText(call)}.`}`
+  ), { code: "incompatible-resource", reason: definition.totals === true ? "series-not-kept" : "no-series",
+    field, channel: "color", ...useDetails(call), target: owner.id });
+}
+
 // `false` in a series word, or a series option withdrawn, puts the series
 // down; `words` are the series words whose `false` says so for the kind.
 function putsSeriesDown(changes, words = SERIES_OPTIONS) {
@@ -828,7 +859,8 @@ function replaceOptions(options, changes) {
  * through. `editPlot` is this revision; a kind's own editor validates its
  * request in its own words and then makes the same revision under its name.
  */
-export function revisePlot(program, owner, changes, operation, { whole = false } = {}) {
+export function revisePlot(program, owner, said, operation, { whole = false } = {}) {
+  const changes = withoutNullSeries(said);
   const current = currentPlot(program, owner, operation);
   const kind = current.kind;
   const statisticWord = kind === undefined ? undefined : statisticPath(kind, measureRevision(changes), owner, operation);
@@ -839,7 +871,7 @@ export function revisePlot(program, owner, changes, operation, { whole = false }
   }
   // The shared role words, read the way the plot's create action reads them.
   const restated = restateRoleWords(program, current.action, measureRevision(changes),
-    { ...current.options, data: current.options.data ?? current.source });
+    { ...current.options, data: current.options.data ?? current.source }, owner.id);
   const { literal: { orientation, ...literal }, worded } = kind === undefined
     ? { literal: restated, worded: {} } : inOwnWords(kind, current, restated, owner, operation);
   // A bar of two numeric positions takes the word in its own sense. A bar
@@ -872,6 +904,10 @@ export function revisePlot(program, owner, changes, operation, { whole = false }
       ...(turns ? { orientation } : {}) };
   if (asked.stated && asked.value !== undefined && !sameWritten(asked.value, current.roles.value?.aggregate)) {
     assertStatistic(kind, asked.value, current.roles.value?.aggregate, owner, operation, statisticWord);
+  }
+  const series = statedSeries(changes);
+  if (kind !== undefined && series !== undefined && !drawsSeries(kind) && series !== roles.along?.field) {
+    throw seriesRefusal(program, owner, kind, series, operation);
   }
   // The create action the plot is rebuilt through validates its own request.
   // A series put down is no role the record hands to a later switch.
@@ -908,7 +944,8 @@ export const editPlot = /* @__PURE__ */ action(
   { op: "editPlot", description: "Revise a plot by restating any option it can be created with." },
   withGuideLayoutValidation(function (args = {}) {
     const operation = "editPlot";
-    const { target, ...changes } = args;
+    const { target, ...said } = args;
+    const changes = withoutNullSeries(said);
     const owner = resolvePlot(this, target, operation);
     if (Object.keys(changes).length === 0) {
       throw annotateError(new Error("editPlot requires at least one option of the plot's create action."),
@@ -926,7 +963,8 @@ export const switchMark = /* @__PURE__ */ action(
   { op: "switchMark", description: "Redraw a plot as another kind of plot, keeping its fields and what was authored on it." },
   withGuideLayoutValidation(function (args = {}) {
     const operation = "switchMark";
-    const { target, to, orientation, ...stated } = args;
+    const { target, to, orientation, ...written } = args;
+    const stated = withoutNullSeries(written);
     const kind = typeof to === "string" ? resolvePlotKind(to) : undefined;
     if (kind === undefined) {
       throw annotateError(new Error(`switchMark to must be one of ${plotKindNames().join(", ")}.`),
@@ -1026,6 +1064,12 @@ function splitRoute(channel) {
         rootOf(owners, program.context.currentMark));
     const record = layer === undefined ? undefined : plotRecord(program, layer.id);
     const kind = record === undefined ? undefined : plotKindOfAction(record.action);
+    // A kind without a series colours its marks by its category only.
+    if (kind !== undefined && ["color", "group"].includes(channel) && !drawsSeries(kind) &&
+      columnOf(program, plotSource(program, layer.id, record) ?? layer.data, args.field) === true &&
+      args.field !== currentPlot(program, layer, operation).roles?.along?.field) {
+      throw seriesRefusal(program, layer, kind, args.field, operation);
+    }
     if (kind === undefined || columnOf(program, layer.data, args.field) !== false) return undefined;
     const source = plotSource(program, layer.id, record);
     if (source === undefined || source === layer.data || columnOf(program, source, args.field) !== true) return undefined;

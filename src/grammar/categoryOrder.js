@@ -47,15 +47,19 @@ export function normalizeCategoryOrder({ values, by, direction } = {}) {
     normalizedBy = by;
   } else {
     if (!isPlainObject(by)) {
-      throw new TypeError("Category order by must be category, count, or a summary object.");
+      throw annotateError(new TypeError("Category order by must be category, count, value, or a summary object."),
+        { code: "invalid-value", reason: "bad-value", optionPath: "by", candidates: ["category", "count", "value"] });
     }
     const unknown = Object.keys(by).find(key => !["field", "aggregate"].includes(key));
     if (unknown !== undefined) {
       throw new Error(`Unknown category summary property "${unknown}".`);
     }
+    // A count counts the rows of each category, whichever field it names.
+    if (by.aggregate === "count") return cloneAndFreeze({ by: "count", direction: direction ?? "ascending" });
     const field = nonEmptyField(by.field, "Category summary field");
     if (!AGGREGATES.includes(by.aggregate)) {
-      throw new Error(`Unsupported category summary aggregate "${by.aggregate}". Use one of ${AGGREGATES.join(", ")}.`);
+      throw annotateError(new Error(`Unsupported category summary aggregate "${by.aggregate}". Use one of ${[...AGGREGATES, "count"].join(", ")}.`),
+        { code: "invalid-value", reason: "statistic-unsupported", optionPath: "by.aggregate", candidates: [...AGGREGATES, "count"] });
     }
     normalizedBy = { field, aggregate: by.aggregate };
   }

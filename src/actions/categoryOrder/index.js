@@ -75,7 +75,8 @@ export const orderCategories = /* @__PURE__ */ closedAction(
   { op: "orderCategories", description: "Assign semantic order to a categorical position." }, ORDER_OPTIONS,
   function (args = {}) {
     const { layer, encoding, dataset, channel } = resolveCategoryOrderAssignment(this, args, "orderCategories");
-    const follows = args.values === undefined && args.by === undefined;
+    // `by: "value"` is the value the plot draws, which an order that names nothing follows too.
+    const follows = args.values === undefined && (args.by === undefined || args.by === "value");
     const order = normalizeCategoryOrder(follows ? { ...args, by: ownMeasure(this, layer, channel) } : args);
     // Only a list the author states is checked against the data; one a rebuild
     // hands back is the stored list, whose absent values are skipped. A list

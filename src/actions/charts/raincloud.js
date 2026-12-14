@@ -1,4 +1,4 @@
-import { nothingStated } from "../../core/diagnostics.js";
+import { annotateError, nothingStated } from "../../core/diagnostics.js";
 import { withGuideLayoutValidation } from "../../materialization/guides/layout.js";
 import { assertFacadeBindingFrame } from "./frame.js";
 import { previewMarkRemovalFrame } from "../marks/remove.js";
@@ -392,13 +392,22 @@ function raincloudOwner(program, requested) {
   if (requested !== undefined) {
     const target = validateUserId(requested, "Raincloud target");
     const owner = owners.find(id => id === target || program.markConfigs[id].raincloudPlot.id === target);
-    if (owner === undefined) throw new Error(`Unknown Raincloud plot "${target}".`);
+    if (owner === undefined) {
+      throw annotateError(new Error(`Unknown Raincloud plot "${target}".`),
+        { code: "missing-resource", reason: "missing-resource", optionPath: "target", resourceId: target,
+          candidates: owners.map(id => program.markConfigs[id].raincloudPlot.id ?? id) });
+    }
     return owner;
   }
   if (owners.includes(program.context.currentMark)) return program.context.currentMark;
   if (owners.length === 1) return owners[0];
-  if (owners.length === 0) throw new Error("editRaincloudPlot requires a Raincloud plot.");
-  throw new Error("editRaincloudPlot target is ambiguous; provide target.");
+  if (owners.length === 0) {
+    throw annotateError(new Error("editRaincloudPlot requires a Raincloud plot. Make one with createRaincloudPlot."),
+      { code: "missing-resource", reason: "missing-resource", candidates: [], use: "createRaincloudPlot" });
+  }
+  throw annotateError(new Error("editRaincloudPlot target is ambiguous; provide target."),
+    { code: "ambiguous-resource", reason: "ambiguous-target", optionPath: "target",
+      candidates: owners.map(id => program.markConfigs[id].raincloudPlot.id ?? id) });
 }
 
 export const createRaincloudPlot = /* @__PURE__ */ action(

@@ -65,7 +65,8 @@ export function validateGraphicItemLimit(value, capacity) {
 export function validateKeys(value, supported, label) {
   for (const key of Object.keys(value)) {
     if (!supported.includes(key)) {
-      throw annotateError(new Error(`Unknown ${label} option "${key}".`), { code: "invalid-option", optionPath: key });
+      throw annotateError(new Error(`Unknown ${label} option "${key}".`),
+        { code: "invalid-option", reason: "unknown-option", optionPath: key, candidates: [...supported] });
     }
   }
 }
@@ -88,7 +89,7 @@ export function validateOptionObject(value, supported, label, {
 
 export function noOptions(args, operation) {
   if (!isPlainObject(args) || Object.keys(args).length > 0) {
-    throw annotateError(new Error(`${operation} does not accept options.`), { code: "invalid-option", operation });
+    throw annotateError(new Error(`${operation} does not accept options.`), { code: "invalid-option", reason: "unknown-option", operation, candidates: [] });
   }
 }
 
