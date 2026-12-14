@@ -20,7 +20,7 @@ import {
 } from "../../materialization/marks/index.js";
 import { getMarkMaterializationPolicy } from "../../materialization/marks/policies.js";
 import { findLayer, selectImplicitLayer } from "../../selectors/layers.js";
-import { plotOwner } from "../../selectors/markOwners.js";
+import { ownership, plotOwner } from "../../selectors/markOwners.js";
 import {
   removeLegendKinds,
   resolveCategoricalLegendRevision,
@@ -34,6 +34,7 @@ import { assertPathGroupCompatible, validatePathGroupAppearance } from "../../ma
 import { assertEncodingReleasable } from "./shared.js";
 import { planLegendBlockTransitions } from "../guides/legends/transition.js";
 import { withGuideLayoutValidation } from "../../materialization/guides/layout.js";
+import { colorProperty } from "./encodedProperty.js";
 
 const OPTIONS = Object.freeze(["target", "channel"]);
 const REMOVABLE_CHANNELS = Object.freeze([
@@ -88,6 +89,18 @@ function statesPointRadius(program, target) {
     return layer !== undefined && states(layer);
   }
   return !program.semanticSpec.layers.some(encodes) && program.semanticSpec.layers.some(states);
+}
+
+function statedColor(program, target) {
+  const encodes = layer => layer.encoding?.color !== undefined || layer.conditionals?.color !== undefined;
+  const states = layer => !encodes(layer) && colorProperty(program, layer).value !== undefined;
+  // Unnamed, it is a plot's colour, not that of a part drawn for it (a label).
+  const owners = ownership(program);
+  const layers = target === undefined ? program.semanticSpec.layers.filter(layer => !owners.has(layer.id))
+    : [findLayer(program, target)].filter(Boolean);
+  if (target === undefined && program.semanticSpec.layers.some(encodes)) return undefined;
+  const layer = selectImplicitLayer(program, layers.filter(states), null);
+  return layer === undefined ? undefined : { id: layer.id, ...colorProperty(program, layer) };
 }
 
 function statesOwnPointRadius(program, layer) {
@@ -309,6 +322,10 @@ export const removeEncoding = /* @__PURE__ */ closedAction(
     if (args.channel === "radius" && statesPointRadius(this, args.target)) {
       return this.removePointRadius(args.target === undefined ? {} : { target: args.target });
     }
+    // A colour said by a constant is removed as one said by a field: the mark
+    // is drawn in its default colour again.
+    const constant = args.channel === "color" ? statedColor(this, args.target) : undefined;
+    if (constant !== undefined) return this[constant.method]({ target: constant.id, [constant.property]: "auto" });
     const layer = resolveTarget(this, args.target, args.channel);
     if (layer.derivedBindings?.overlay && ["x", "y", "x2", "y2", "xOffset", "yOffset", "group", "pathOrder"].includes(args.channel)) {
       throw new Error("Overlay geometry follows its source; edit the source or detach the overlay first.");

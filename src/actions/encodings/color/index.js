@@ -1,4 +1,4 @@
-import { releaseEncoding } from "../encodedProperty.js";
+import { colorProperty, releaseEncoding } from "../encodedProperty.js";
 import { valueOrField } from "../../../core/diagnostics.js";
 import { withGuideLayoutValidation } from "../../../materialization/guides/layout.js";
 import { findLayer } from "../../../selectors/layers.js";
@@ -85,13 +85,8 @@ const encodeColor = /* @__PURE__ */ action(
       const { id: target, layer } = resolveTarget(this, args.target,
         APPEARANCE_MARK_TYPES.encodeColor, "color mark");
       const next = layer.encoding?.color === undefined ? this : releaseEncoding(this, target, "color");
-      if (layer.mark.type === "geo") {
-        const method = { shape: "editGeoShapeMark", point: "editGeoPointMark", line: "editGeoLineMark" }[layer.geoBinding.mode];
-        return next[method]({ target, [layer.geoBinding.mode === "line" ? "stroke" : "fill"]: value });
-      }
-      const method = { point: "editPointMark", line: "editLineMark", bar: "editBarMark",
-        area: "editAreaMark", arc: "editArcMark", rect: "editRectMark", text: "editTextMark" }[layer.mark.type];
-      return next[method]({ target, [layer.mark.type === "line" ? "stroke" : "fill"]: value });
+      const { method, property } = colorProperty(next, layer);
+      return next[method]({ target, [property]: value });
     }
     // An aggregate names a measure, so a color that states one is quantitative.
     const requestedFieldType = args.fieldType ?? (args.aggregate === undefined ? "nominal" : "quantitative");

@@ -400,14 +400,14 @@ function removeRevivedGuides(program, before, baseline, targets, scales) {
   // the legend of the same marks for the same field.
   const explained = (program, config) => Object.values(program?.guideConfigs.legend ?? {}).some(legend =>
     legend !== undefined && targets.includes(legend.target) &&
-    (legend.kind === config.kind || legend.field !== undefined && legend.field === config.field));
+    (legend.field === undefined || config.field === undefined ? legend.kind === config.kind : legend.field === config.field));
   // Only a legend of what the plot still encodes was taken away.
   const encodes = (kind, config) => legendBlockChannels(kind, config).some(channel =>
     targets.some(target => findLayer(before, target)?.encoding?.[channel]?.scale !== undefined));
   for (const [kind, config] of Object.entries(next.guideConfigs.legend ?? {})) {
     if (config === undefined || !targets.includes(config.target)) continue;
     if (explained(before, config) || !encodes(kind, config) || !explained(made(), config)) continue;
-    try { next = next.removeLegend({ target: config.target }); } catch { /* another kind of legend shares the block */ }
+    try { next = next.removeLegend({ target: config.target, channels: legendBlockChannels(kind, config) }); } catch { /* another kind of legend shares the block */ }
   }
   return next;
 }
@@ -507,7 +507,7 @@ function rebuild(program, ...request) {
 }
 
 function rebuildPlot(program, owner, current, operation,
-  { action: method, options, kind, roles, made = current.options, authored = program }) {
+  { action: method, options, kind, roles, made = current.options, authored = program, revised = [] }) {
   const fromChannels = current.kind === undefined ? {} : roleChannels(current.kind, current.roles);
   const toChannels = kind === undefined ? {} : roleChannels(kind, roles);
   const followed = retainOverlays(program, ownedClosure(program, owner.id));
@@ -611,8 +611,9 @@ function rebuildPlot(program, owner, current, operation,
   const replaced = new Set(scales.filter(scale => positioned.has(scale.id)).map(scale => scale.id));
   const scaleMap = { get: id => replaced.has(id) ? shown.get(id) : { id, sameField: true } };
   next = showCarriedGuides(next, program, { layer: owner, ownerId, scales: scaleMap, stated: options.guides });
-  next = reattachOwnerIntent(next, detached.intent, operation, { baseline, owner: ownerId, scales: scaleMap,
-    sourceReplaced: request.data !== undefined && request.data !== made.data, decides });
+  next = reattachOwnerIntent(next, detached.intent, operation, { baseline, owner: ownerId, scales: scaleMap, revised,
+    sourceReplaced: request.data !== undefined && request.data !== made.data, decides,
+    series: kind === undefined ? undefined : seriesField(kind, roles) });
   next = restoreRegression(next, fitted.regressions,
     { owner: ownerId, operation, fromAxis: fromChannels.value, toAxis: toChannels.value });
   next = restoreStatisticalDependents(next, retained.references, {
@@ -767,11 +768,12 @@ function putsSeriesDown(changes, words = SERIES_OPTIONS) {
 
 // Only a field of the data the plot reads is a series: a colour or group the
 // kind derives for itself (a horizon's bands) is its own drawing and stays.
+// `color: false` leaves no field colour, the category's included.
 function withoutLiveSeries(program, ownerId, along, source) {
   let next = program;
   for (const channel of ["color", "group"]) {
     const encoding = findLayer(next, ownerId)?.encoding?.[channel];
-    if (typeof encoding?.field === "string" && encoding.field !== along?.field &&
+    if (typeof encoding?.field === "string" && (channel === "color" || encoding.field !== along?.field) &&
       columnOf(next, source, encoding.field) !== false) {
       try { next = next.removeEncoding({ target: ownerId, channel }); } catch { /* the plot's own request holds it */ }
     }
@@ -843,8 +845,12 @@ export function revisePlot(program, owner, changes, operation, { whole = false }
   const plain = putsSeriesDown(changes, down);
   if (plain && roles !== undefined && PLOT_KINDS[kind].read(options, current.context)?.series === undefined) delete roles.series;
   const from = plain ? withoutLiveSeries(program, owner.id, current.roles?.along, current.source) : program;
+  // A colour or group the request names (or puts down) is the request's: it decides over one authored since,
+  // a constant colour included.
+  const revised = plain ? ["color", "group"] : Object.entries({ color: "color", groupBy: "group" })
+    .filter(([word]) => Object.hasOwn(changes, word)).map(([, channel]) => channel);
   return rebuild(from, findLayer(from, owner.id), current, operation,
-    { action: current.action, options, kind, roles, authored: program });
+    { action: current.action, options, kind, roles, authored: program, revised });
 }
 
 /**
@@ -948,6 +954,7 @@ export const switchMark = /* @__PURE__ */ action(
     // A series bound after the plot was made is put down with the request.
     const from = plain ? withoutLiveSeries(this, owner.id, roles.along, current.source) : this;
     return rebuild(from, findLayer(from, owner.id), current, operation, { action: definition.action, options, kind, authored: this,
+      revised: plain ? ["color", "group"] : [],
       // The series is the one the plot was handed over with: a category that
       // separates the marks of a plot without a category axis is still its category.
       roles: { ...mergeRoles(roles, { ...definition.read(options, current.context), series: undefined }),

@@ -210,6 +210,9 @@ Evidence: `test/unit/actions/encodings/basic-scale-reassignment.test.js`, `test/
   unchanged (LIFECYCLE.md, Requests that ask for nothing); an unknown `target` is still refused.
 - `channel: "radius"` names what the author sees as the point's radius. When no mark holds a Polar radius encoding it
   removes the point's constant glyph radius through wrapped `removePointRadius`; a Polar radius encoding is removed as before.
+- `channel: "color"` on a mark (or, without `target`, the one plot) that states a constant colour and encodes none resets
+  that constant to `"auto"` through the mark's own editor (a line's `stroke`, any other mark's `fill`), as `encodeColor({ value })`
+  set it.
 - A `group` that an active series layout reads is not removed. The refusal keeps its prefix and names the next call:
   `Remove active series layout before removing its group. Mark "<id>" lays its series out as "<mode>": call
   layoutSeries({ target: "<id>", mode: "overlay" }) first, then repeat this call.` with `reason: "series-layout"`,

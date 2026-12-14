@@ -14,6 +14,7 @@ import { STROKE_STYLE_PROPERTIES } from "../../grammar/strokeStyle.js";
 import { POSITION_CHANNELS } from "../../core/vocabulary.js";
 import { authoredStateNotKept } from "../../core/authoredState.js";
 import { captureLayerEncodings, restoreLayerEncodings } from "../encodings/carry.js";
+import { colorProperty } from "../encodings/encodedProperty.js";
 
 // An owner editor that replaces its marks (remove, then create with revised
 // options) must hand every later-authored decision back to the replacement.
@@ -163,7 +164,9 @@ function authoredEntries(captured, made, rebuilt) {
 
 // `revised` names the appearance the edit itself decides; the edit wins there.
 // `decided` compares the rebuilt mark with `made` when both are the same mark.
-function restoredStyle(captured, rebuilt, layer, revised, made, decided = false) {
+function restoredStyle(captured, rebuilt, layer, given, made, decided = false) {
+  // A colour the edit decides is the mark's colour property, whatever it is called.
+  const revised = given.includes("color") ? [...given, colorProperty(undefined, { mark: { type: captured.markType } }).property] : given;
   const style = authoredEntries(captured.style, made === undefined ? undefined : pick(made, MARK_STYLE_KEYS),
     decided ? pick(rebuilt, MARK_STYLE_KEYS) : undefined);
   const barAppearance = captured.barAppearance === undefined ? undefined
@@ -181,9 +184,11 @@ function restoredStyle(captured, rebuilt, layer, revised, made, decided = false)
   const paint = without(captured.markType === "bar"
     ? pick(barAppearance ?? {}, SHARED_PAINT_KEYS)
     : pick(style, SHARED_PAINT_KEYS), revised);
+  // The colour is the mark's colour property in either type (a line's stroke is a bar's fill).
+  const [from, to] = [captured.markType, layer.mark?.type].map(type => colorProperty(undefined, { mark: { type } }).property);
+  if (from !== to && Object.hasOwn(paint, from)) { paint[to] = paint[from]; delete paint[from]; }
   for (const key of Object.keys(paint)) if (paint[key] === undefined || paint[key] === "") delete paint[key];
   if (Object.keys(paint).length === 0) return rebuilt;
-  if (layer.encoding?.color !== undefined) delete paint.fill;
   if (paint.stroke === undefined || paint.stroke === false) delete paint.strokeWidth;
   return layer.mark?.type === "bar"
     ? { ...rebuilt, barAppearance: { ...rebuilt.barAppearance, ...paint } }
@@ -199,7 +204,7 @@ function withBandFill(restored, rebuilt, layer) {
   return { ...restored, errorBand: { ...restored.errorBand, fill: restored.fill } };
 }
 
-function restoreMarkStyles(program, intent, revised, unrevised, decides) {
+function restoreMarkStyles(program, intent, revised, unrevised, decides, series) {
   if (revised === "appearance") return program;
   let next = program;
   for (const captured of intent.layers) {
@@ -215,10 +220,20 @@ function restoreMarkStyles(program, intent, revised, unrevised, decides) {
       restored = restoredStyle(captured, rebuilt, layer, revised, reference.markConfigs[madeId] ?? {}, decided);
       if (JSON.stringify(restored) === JSON.stringify(rebuilt)) continue;
     }
+    // A constant colour the author said outranks one the new kind derives for
+    // itself (a pie's sectors by category), not the series it was handed: it is said again, as encodeColor says it.
+    const color = (config, own = colorProperty(undefined, layer)) =>
+      layer.mark?.type === "bar" ? config.barAppearance?.fill : config[own.property];
+    const constant = captured.markType !== layer.mark?.type && layer.encoding?.color !== undefined &&
+      layer.encoding.color.field !== series && ![color(rebuilt), "auto"].includes(color(restored)) ? color(restored) : undefined;
+    if (constant !== undefined) restored = layer.mark?.type === "bar"
+      ? { ...restored, barAppearance: { ...restored.barAppearance, fill: color(rebuilt) } }
+      : { ...restored, [colorProperty(undefined, layer).property]: color(rebuilt) };
     restored = withBandFill(restored, rebuilt, layer);
     next = next._withMarkConfig(captured.id, restored);
     const step = getMarkMaterializationStep(next, layer);
     if (step !== undefined) next = applyMaterializationPlan(next, [step]);
+    if (constant !== undefined) next = next.encodeColor({ target: captured.id, value: constant });
   }
   return next;
 }
@@ -405,7 +420,7 @@ function renamedIntent(intent, to) {
  * request being applied changed what its own options produce: it decides there.
  */
 export function reattachOwnerIntent(program, recorded, operation, {
-  revised = [], baseline, owner, scales, sourceReplaced = false, decides = false
+  revised = [], baseline, owner, scales, sourceReplaced = false, decides = false, series
 } = {}) {
   const intent = renamedIntent(recorded, owner);
   if (findLayer(program, intent.owner) === undefined) return program;
@@ -421,7 +436,7 @@ export function reattachOwnerIntent(program, recorded, operation, {
     return reference.program;
   };
   let next = restoreBorrowingDependents(program, intent.dependents, intent.owner, { scales, operation });
-  next = restoreMarkStyles(next, intent, revised, unrevised, decides);
+  next = restoreMarkStyles(next, intent, revised, unrevised, decides, series);
   next = restoreLayerEncodings(next, intent.layers, operation, { part: "encoding", revised: channels, baseline: unrevised });
   next = restorePointPlacement(next, intent, operation, unrevised, scales);
   next = restoreGuideAppearance(next, intent.guides, { baseline: unrevised, scales, decides });

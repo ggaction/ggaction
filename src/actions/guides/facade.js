@@ -11,6 +11,7 @@ import { assertGuideOptions, guideConflict, resolveStoredGuideCoordinate } from 
 import { planFacadeLegend } from "./facadeLegend.js";
 import { createLegendFromPlan } from "./legends/categorical/actions.js";
 import { sharedLegendPlacement } from "./legends/group.js";
+import { hasInferableLegend } from "./applicability.js";
 import { CATEGORICAL_LEGEND_KINDS, legendBlockChannels } from "../../grammar/legendBlocks.js";
 
 function facadeGridNames(direction) {
@@ -81,7 +82,9 @@ export function resolveFacadeGuidePlan(program, guides, target, explicitGuides =
     ? undefined
     : scopeGrid(program, layer, resolved.grid);
   const grid = scopedGrid;
-  const legend = resolved.legend === undefined ? undefined : { ...resolved.legend, target };
+  // Where a legend stands asks for none when the plot has nothing a legend explains.
+  const legend = resolved.legend === undefined || placesOnly(resolved.legend) && !hasInferableLegend(program, [layer]) ? undefined
+    : { ...resolved.legend, target };
   if (resolved.legend?.target !== undefined && resolved.legend.target !== target) {
     guideConflict("legend target does not belong to this facade");
   }
@@ -124,8 +127,11 @@ export function fulfillFacadeGuides(program, guides, target, explicitGuides = gu
 // the legend of a field: a hue appended to it takes the default legend.
 const OWN_LEGEND_ACTIONS = Object.freeze(new Set(["createGradientPlot"]));
 
-const placementOf = options => Object.fromEntries(["position", "at", "align", "offset", "alongOffset"]
+const PLACEMENT = Object.freeze(["position", "at", "align", "offset", "alongOffset"]);
+const placementOf = options => Object.fromEntries(PLACEMENT
   .filter(key => options[key] !== undefined).map(key => [key, options[key]]));
+/** Legend options that say only where a legend stands. */
+export const placesOnly = legend => isPlainObject(legend) && Object.keys(legend).every(key => PLACEMENT.includes(key));
 
 export function followEncodingLegend(program, target, channel, legend = {}, creator) {
   const said = OWN_LEGEND_ACTIONS.has(creator) || !isPlainObject(legend) ? {} : legend;
