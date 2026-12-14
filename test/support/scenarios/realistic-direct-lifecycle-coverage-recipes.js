@@ -1656,8 +1656,25 @@ function buildDerivedEncodingCoverage(factors) {
       yScale: scale(["linear", "pow", "sqrt", "symlog"][index % 4], `histogram-y-${index}`, index + 1)
     });
   }
+  // The drawn histogram restated in the orientation it already has.
+  program = program.encodeHistogram({ target: "histogramOwner", orientation: "vertical" });
 
   panels.set("histogramOwner", program);
+  // Horizontal bars bin the measure along y, on a logarithmic scale, and count
+  // along x. A drawn histogram is not turned by encodeHistogram, so this one is
+  // encoded horizontal from the start.
+  program = initial.createBarMark({ id: "histogramOwner-horizontal", data: "analysisRows" })
+    .encodeHistogram({
+      target: "histogramOwner-horizontal",
+      field: "positiveY",
+      orientation: "horizontal",
+      binBoundaries: boundaries,
+      stack: "zero",
+      coordinate: "main",
+      xScale: scale("linear", "histogram-horizontal-count", 1),
+      yScale: scale("log", "histogram-horizontal-value", 0)
+    });
+  panels.set("histogramOwner-horizontal", program);
   for (const [index, type] of quantitativeTypes.entries()) {
     const target = index === 0 ? "densityOwner" : `densityOwner-${type}`;
     program = initial.createAreaMark({
@@ -2111,6 +2128,13 @@ function buildMiscellaneousCoverage(factors) {
     .encodeY({
       target: "orderedBars", field: "positiveY", fieldType: "quantitative",
       aggregate: "sum", scale: { id: "ordered-values", type: "linear", zero: true }
+    })
+    // Ordered by the median first; the mean ordering stated after it is the one drawn.
+    .orderCategories({
+      target: "orderedBars",
+      channel: "x",
+      by: { field: "positiveY", aggregate: "median" },
+      direction: "ascending"
     })
     .orderCategories({
       target: "orderedBars",

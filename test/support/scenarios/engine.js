@@ -19,7 +19,7 @@ import {
 
 export const REALISTIC_DATASET_QUOTAS = Object.freeze({
   // Preserve 72 charts/source while reserving the smallest whole-source slots
-  // for current 1338 intermediate and 1617 advanced factor-selection targets.
+  // for current 1348 intermediate and 1617 advanced factor-selection targets.
   simple: 5,
   intermediate: 27,
   advanced: 33,

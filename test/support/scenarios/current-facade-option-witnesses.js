@@ -67,7 +67,8 @@ export function currentFacadeOptionWitnesses(args,{action,index,program}={}) {
         if([3,5].includes(index))result.summary.point.shape=polygon(index===3?'area':'radius');
       }
       if(result.summary.outlier&&[0,2].includes(index))result.summary.outlier.shape=polygon(index===0?'area':'radius');
-      if(result.summary.outlier&&[1,3].includes(index))result.summary.outlier.fill=index===1?'#be123c':'#0f766e';
+      // Only a box summary draws outliers: the even profiles past the polygon-shaped ones.
+      if(result.summary.outlier&&[4,6].includes(index))result.summary.outlier.fill=index===4?'#be123c':'#0f766e';
     }
   }
   if(action==='createRugPlot'&&result.tick)result.tick.clip=Math.floor(index/2)%2===0;
