@@ -187,6 +187,12 @@ This release makes a chart editable by appending one call: the call does not dep
 - **A title on a faceted or concatenated chart is no longer refused for not fitting.** It wraps to the composition (never narrower than 96 px), and a `maxWidth` or `alongOffset` that carries it past the figure makes the Canvas grow on that side. Charts built from `layout: "strict"` views refuse with `reason: "canvas-overflow"`.
 - **A legend drawn once for a facet or concatenation treats an authored `offset` as the least distance** and moves clear of axes, labels and headers; the figure may be larger. Strict views refuse with `reason: "guide-collision"`, `optionPath: "offset"` and the clearing offset in `limit`.
 - `facet`, `facetGrid` and `repeat` give cells the room an in-plot parent legend lacks at creation; a facet whose in-plot legend does not fit no longer fails with the internal `Local plot bounds … must fit its placement`, and the refusals that remain are typed.
+- A statistic that is undefined for a group (`ciLower`, `ciUpper`, `stdev`, `variance`, `stderr` of one value) leaves that group out of the marks, axis and legend on every plot kind and route; `createAreaPlot`, `createRadarPlot` and summarized scatter plots no longer throw `Field … must contain a finite number at row N`. An area with `missing: "break"` keeps the group and breaks there, and a stated domain is not shortened.
+- On aggregated bar and line plots, a series whose every group lacks the statistic no longer keeps a legend entry or offset slot.
+- `createSummaryData` and `editSummaryData` accept `empty: "omit"`, which leaves out a group whose statistic is undefined.
+- `encodeHistogram` restated with the other `orientation` (with or without `field`) turns the histogram, as `editPlot({ orientation })` does; `editPlot({ target, orientation })` turns histograms and binned statistic bars built from marks and encoders.
+- `editDensity` and `encodeDensity` with another `densityChannel` turn a baseline density instead of throwing.
+- `editPlot({ orientation })` on a histogram created with `xScale` or `yScale` moves those scales with their axes.
 
 ### Earlier decisions survive later edits
 
@@ -275,6 +281,7 @@ This release makes a chart editable by appending one call: the call does not dep
 - `editLegend({ channel, at | blockLayout })` is refused with `reason: "group-placement"` and `use: "editLegend"`: placement belongs to the whole legend group.
 - Legend options a block does not have (`values`, `gradient`, `count`, `representation`, `clipHeight`) are refused with `reason: "block-option"`. `share` naming an unencoded channel, and a malformed `plot.inherit`, are refused with `invalid-option`.
 - Radar `wide.summary` and unknown aggregates on self-summarizing kinds are refused with `statistic-unsupported`, `candidates` and a working `use`.
+- When no group defines the requested statistic, the request is refused with `reason: "statistic-undefined"`, naming the statistic, the field and a call that draws; bars binned along a position whose statistic is undefined in every bin are refused the same way instead of drawing nothing. A mark that cannot read an author-made summary because of value-less rows is refused with `editSummaryData({ target, empty: "omit" })` in `use`.
 
 ### Documentation and tests
 
