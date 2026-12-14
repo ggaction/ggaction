@@ -1,3 +1,4 @@
+import { testOutputPath } from "../../../../support/test-output.js";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
@@ -19,7 +20,7 @@ import { ensureVariantMetadata } from "../../../../support/artifact-metadata.js"
 import { assertDisplayedProgram } from "../../../../support/visual-variants.js";
 
 const root = fileURLToPath(new URL("../../../../../", import.meta.url));
-const directory = path.join(root, ".artifacts/test/png/charts/paint/pattern-paints");
+const directory = testOutputPath("charts/paint/pattern-paints");
 const hash = bytes => createHash("sha256").update(bytes).digest("hex");
 const dataBytes = value => Buffer.from(value.split(",")[1], "base64");
 async function decode(bytes) {

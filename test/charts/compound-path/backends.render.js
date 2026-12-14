@@ -1,3 +1,4 @@
+import { testOutputPath } from "../../support/test-output.js";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
@@ -20,7 +21,7 @@ import { sceneSVG } from "../../support/svg-scene.js";
 import { ensureVariantMetadata } from "../../support/artifact-metadata.js";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
-const directory = path.join(root, ".artifacts/test/png/charts/path-geometry/compound-path");
+const directory = testOutputPath("charts/path-geometry/compound-path");
 const hash = bytes => createHash("sha256").update(bytes).digest("hex");
 const pixels = context => context.getImageData(0, 0, frame.width, frame.height).data;
 

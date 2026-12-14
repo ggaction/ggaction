@@ -1,3 +1,4 @@
+import { testOutputPath } from "../../../../support/test-output.js";
 import { createMarkOutlineExample } from "../../../../../examples/mark-outlines/program.js";
 import { renderToPNGBuffer } from "../../../../../src/renderers/png.js";
 import { renderToPDFBuffer } from "../../../../../src/renderers/pdf.js";
@@ -10,7 +11,7 @@ import {variants,frame} from "./manifest.js";import {fontFamily,fontSHA256} from
 import {startStaticServer} from "../../../../support/static-server.js";
 import {openBrowserPage,assertNoBrowserErrors,closeBrowserWithEvidence,saveBrowserEvidence} from "../../../../support/browser.js";
 import {ensureVariantMetadata} from "../../../../support/artifact-metadata.js";
-const root=fileURLToPath(new URL("../../../../../",import.meta.url)),directory=path.join(root,".artifacts/test/png/charts/mark-outlines/native"),fontPath=path.join(root,"test/fixtures/fonts/metric-fixture.ttf");
+const root=fileURLToPath(new URL("../../../../../",import.meta.url)),directory=testOutputPath("charts/mark-outlines/native"),fontPath=path.join(root,"test/fixtures/fonts/metric-fixture.ttf");
 function assertIndependentPixels(actual,expected,fixture,label){ const differences=Array.from(actual,(value,i)=>Math.abs(value-expected[i])); const maximum=differences.reduce((maximum,value)=>Math.max(maximum,value),0); assert.ok(maximum<=(fixture.opacity<1?1:0),`${label}: maximum byte difference ${maximum}`); return maximum; }
 const hash=b=>createHash("sha256").update(b).digest("hex"),bytes=s=>Buffer.from(s.split(",")[1],"base64");
 async function decode(buffer){const image=await loadImage(buffer);assert.equal(image.width,frame.width);assert.equal(image.height,frame.height);const canvas=createCanvas(frame.width,frame.height);canvas.getContext("2d").drawImage(image,0,0);return canvas;}

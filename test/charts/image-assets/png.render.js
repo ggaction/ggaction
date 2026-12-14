@@ -1,3 +1,4 @@
+import { testOutputPath } from "../../support/test-output.js";
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
@@ -16,7 +17,7 @@ import { samples } from './reference.js';
 import { startStaticServer } from '../../support/static-server.js';
 import { openBrowserPage, assertNoBrowserErrors, closeBrowserWithEvidence, saveBrowserEvidence } from '../../support/browser.js';
 import { ensureVariantMetadata } from '../../support/artifact-metadata.js';
-const root=fileURLToPath(new URL('../../../',import.meta.url)),directory=path.join(root,'.artifacts/test/png/charts/image-assets');
+const root=fileURLToPath(new URL('../../../',import.meta.url)),directory=testOutputPath("charts/image-assets");
 const hash=value=>createHash('sha256').update(value).digest('hex');
 const bytes=value=>Buffer.from(value.split(',')[1],'base64');
 async function decode(buffer) {
