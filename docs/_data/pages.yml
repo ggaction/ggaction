@@ -11,13 +11,13 @@
   url: /editing-charts/
   nav_group: start
   nav_order: 3
+- title: Revise a Chart by Appending Calls
+  url: /revise-by-appending/
+  parent: /editing-charts/
 - title: Tutorials
   url: /tutorials/
   nav_group: start
   nav_order: 4
-- title: Revise a Chart by Appending Calls
-  url: /tutorials/revise-by-appending/
-  parent: /tutorials/
 - title: Cars Scatterplot Tutorial
   url: /tutorials/scatterplot/
   parent: /tutorials/

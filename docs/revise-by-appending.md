@@ -21,7 +21,7 @@ step before returned, and every program along the way stays valid.
 
 ## Prerequisites
 
-Install ggaction as in [Getting Started](../getting-started.md). The program
+Install ggaction as in [Getting Started](./getting-started.md). The program
 below runs as a Node.js or browser module; it includes its rows.
 
 ## Complete program
@@ -76,10 +76,10 @@ const unfaceted = faceted.removeFacet();
 
 When a request cannot be kept, the call is rejected with a `reason` and a `use`
 that names the call to append first, and the program you had stays valid. See
-[Errors and Recovery](../errors-and-recovery.md#reasons).
+[Errors and Recovery](./errors-and-recovery.md#reasons).
 
 ## Next
 
-[Editing a Chart](../editing-charts.md) lists the call for every request, chart
-kind by chart kind. [Bar Chart Recipe](../recipes/bar-chart.md) shows the
+[Editing a Chart](./editing-charts.md) lists the call for every request, chart
+kind by chart kind. [Bar Chart Recipe](./recipes/bar-chart.md) shows the
 shortest code for sorting and redrawing a bar chart.

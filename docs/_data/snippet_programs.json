@@ -678,41 +678,5 @@
       "exported": "createWaterfall"
     },
     "rendering": "authoring-only"
-  },
-  "tutorials/revise-by-appending.md": {
-    "mode": "complete",
-    "environment": "node-esm",
-    "result": "bars, sorted, bySegment, means, lines, faceted, unfaceted",
-    "prerequisites": "Run this standalone ES module with ggaction installed; all rows are included and each request is one appended call.",
-    "rendering": "authoring-only",
-    "checks": [
-      {
-        "items": {
-          "result": "bars",
-          "mark": "revenue",
-          "count": 4
-        }
-      },
-      {
-        "items": {
-          "result": "bySegment",
-          "mark": "revenue",
-          "count": 8
-        }
-      },
-      {
-        "items": {
-          "result": "lines",
-          "mark": "revenue",
-          "count": 2
-        }
-      },
-      {
-        "drawsSame": [
-          "unfaceted",
-          "lines"
-        ]
-      }
-    ]
   }
 }

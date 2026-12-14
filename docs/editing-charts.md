@@ -19,7 +19,8 @@ action to take a part away; and an `edit*` or `create*` action for a guide or a
 style. Never rebuild the chart.
 
 This page lists what an appended call can rely on, the call for each common
-request, and what to do when a call is rejected.
+request, and what to do when a call is rejected. For a worked sequence of six requests on one
+bar chart, see [Revise a Chart by Appending Calls](./revise-by-appending.md).
 
 ## What an appended call can rely on
 

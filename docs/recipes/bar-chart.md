@@ -108,7 +108,7 @@ not bring it back.
 
 ## Continue
 
-[Revise a Chart by Appending Calls](../tutorials/revise-by-appending.md) ·
+[Revise a Chart by Appending Calls](../revise-by-appending.md) ·
 [Bar chart tutorial](../tutorials/grouped-bar.md) ·
 [Basic Charts](../api/basic-charts.md#createbarplot) ·
 [Ordinal bar positions](../api/position/ordinal-bars.md) ·

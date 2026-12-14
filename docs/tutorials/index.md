@@ -10,7 +10,7 @@ Choose the visual relationship that matches the question you want to answer.
 
 <div class="docs-entry-grid docs-entry-grid--two">
   <a href="../getting-started/"><strong>New to ggaction?</strong><span>Install the package and render one complete browser chart first.</span></a>
-  <a href="./revise-by-appending/"><strong>Changing a chart you have?</strong><span>Sort, recolor, change the statistic, redraw, and facet a bar chart, one appended call per request.</span></a>
+  <a href="../revise-by-appending/"><strong>Changing a chart you have?</strong><span>Sort, recolor, change the statistic, redraw, and facet a bar chart, one appended call per request.</span></a>
   <a href="../recipes/"><strong>Need only the shortest code?</strong><span>Switch to recipes when you do not need the step-by-step explanation.</span></a>
 </div>
 

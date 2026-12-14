@@ -177,7 +177,7 @@ const asDots = sorted.switchMark({ to: "dot" });
 ```
 
 [Editing a Chart](../editing-charts.md) lists the call for every other change,
-and [Revise a Chart by Appending Calls](./revise-by-appending.md) walks through
+and [Revise a Chart by Appending Calls](../revise-by-appending.md) walks through
 a sequence of them.
 
 ## Key action trace

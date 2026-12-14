@@ -46,7 +46,7 @@ const asDots = sorted.switchMark({ to: "dot" });
 ```
 
 [Editing a Chart](./editing-charts.md) lists the call for each kind of change,
-and [Revise a Chart by Appending Calls](./tutorials/revise-by-appending.md) walks
+and [Revise a Chart by Appending Calls](./revise-by-appending.md) walks
 through six of them.
 
 <div class="docs-entry-grid">
