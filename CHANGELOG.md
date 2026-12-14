@@ -174,6 +174,9 @@ This release makes a chart editable by appending one call: the call does not dep
 - Each summarizing kind draws one list of statistics, checked the same way at create, edit and switch; others are refused as `invalid-value` / `statistic-unsupported` with the list in `candidates`. A quantile's probability is `probability`; `p` is read as the same value.
 - A bare `createGuides()` restores what each plot's create action draws by default: strip, beeswarm and rug plots get no inferred grid unless they asked for one.
 
+- A facet, grid or repeat never draws a cell with a plot below its minimum (or of zero size). When the whole size can't hold its cells, the figure grows only as much as they need; an authored `responsive.minPlotSize` is never shared away.
+- A share the cells refuse no longer stops settling: the figure finds the closest size its cells can be drawn at, instead of keeping them at the unit's full size.
+
 ### Earlier decisions survive later edits
 
 - Plot edits keep a filter on a raincloud's observations, point jitter and packing, a grid styled on a plot without axes, and listed axis ticks.
