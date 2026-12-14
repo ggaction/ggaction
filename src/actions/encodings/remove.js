@@ -336,6 +336,12 @@ export const removeEncoding = /* @__PURE__ */ closedAction(
         `call layoutSeries({ target: "${layer.id}", mode: "overlay" }) first, then repeat this call.`
       ), { code: "incompatible-resource", reason: "series-layout", resourceId: layer.id, use: "layoutSeries" });
     }
+    // An offset is the place a series layout gives each series. Taking it away
+    // leaves the series where they stand without it: the overlay layout.
+    if (["xOffset", "yOffset"].includes(args.channel) && layer.layout?.mode === "group" &&
+      typeof this.layoutSeries === "function") {
+      return this.layoutSeries({ target: layer.id, mode: "overlay" });
+    }
     const channels = activeCascade(layer, args.channel);
     const candidate = { ...layer, encoding: { ...layer.encoding }, conditionals: { ...layer.conditionals } };
     for (const channel of channels) { delete candidate.encoding[channel]; delete candidate.conditionals[channel]; }

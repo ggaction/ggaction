@@ -342,6 +342,12 @@ export const REQUESTS = Object.freeze([
           color?.value === undefined) {
         color = { field: model.series };
       }
+      // The reverse: a colour field on a kind that only colours its marks is a
+      // series on a kind that splits by colour, as colorField says of that kind.
+      if (series === undefined && !dropsColor && target.series === "split" && KINDS[model.kind].series === "color" &&
+          color?.field !== undefined && color.field !== model.category) {
+        series = color.field;
+      }
       if (model.kind === "strip" && (model.size !== undefined || model.shape !== undefined)) uncertain.push("size", "shape");
       const orientation = target.oriented ? args.orientation ?? model.orientation ?? "vertical" : undefined;
       const changes = { kind: args.to, aggregate: statistic, series, color, orientation };

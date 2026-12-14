@@ -121,8 +121,19 @@ for (const dataset of datasets) {
         assert.ok([...counts.values()].some(count => count === 1));
         const allYears = chart().createCanvas(layout).createData({ id: "observations", values: ordered });
         const original = structuredClone({ semantic: allYears.semanticSpec, graphic: allYears.graphicSpec, trace: allYears.trace });
-        assert.throws(() => allYears.createHorizonPlot({ x: "recordIndex", y: dataset.value,
-          groupBy: dataset.category, baseline: (minimum + maximum) / 2 }), /at least two points/);
+        // A release year with one film bounds no area: the plot is made, and
+        // only the years with two or more films draw bands.
+        const sparse = allYears.createHorizonPlot({ id: "sparse", x: "recordIndex", y: dataset.value,
+          groupBy: dataset.category, baseline: (minimum + maximum) / 2 });
+        assertGraphicIntegrity(sparse, `${dataset.name} Horizon one-film years`);
+        const samples = new Map();
+        for (const row of sparse.semanticSpec.datasets
+          .find(data => data.id === sparse.semanticSpec.layers[0].data).values) {
+          samples.set(row.sparseHorizonGroup, (samples.get(row.sparseHorizonGroup) ?? 0) + 1);
+        }
+        assert.ok([...samples.values()].some(count => count === 1));
+        assert.equal(sparse.graphicSpec.objects.sparse.items.length,
+          [...samples.values()].filter(count => count >= 2).length);
         assert.deepEqual({ semantic: allYears.semanticSpec, graphic: allYears.graphicSpec, trace: allYears.trace }, original);
         // The caller explicitly groups release years into two periods; no records are dropped.
         ordered = ordered.map(row => ({ ...row,
