@@ -282,6 +282,12 @@ This release makes a chart editable by appending one call: the call does not dep
 - Legend options a block does not have (`values`, `gradient`, `count`, `representation`, `clipHeight`) are refused with `reason: "block-option"`. `share` naming an unencoded channel, and a malformed `plot.inherit`, are refused with `invalid-option`.
 - Radar `wide.summary` and unknown aggregates on self-summarizing kinds are refused with `statistic-unsupported`, `candidates` and a working `use`.
 - When no group defines the requested statistic, the request is refused with `reason: "statistic-undefined"`, naming the statistic, the field and a call that draws; bars binned along a position whose statistic is undefined in every bin are refused the same way instead of drawing nothing. A mark that cannot read an author-made summary because of value-less rows is refused with `editSummaryData({ target, empty: "omit" })` in `use`.
+- `listPlots` (from `ggaction/inspection`) lists each plot of a program with its kind, the fields behind its roles, its parts, the data it owns and the calls that edit, redraw and remove it. `getPlotComposition` also returns `plot`, `ownedData` and, for a channel read from a summary, whether the chart or the author owns that summary and which editor to use. `PlotRecord`, `PlotRecordRoles` and `MaterializationConfigs` are declared types.
+- `editPlot`, `switchMark` and the plot editors that rebuild a plot from its record add one trace node instead of their rebuild steps; a call written without a target records the target it resolved. Snapshots of edited programs are about 2 to 3.5 times smaller.
+- Appearance sources reported by `inspectProgram` stay `family` or `explicit` after `switchMark` and `editPlot` instead of `unknown`.
+- Derived-data revisions are numbered (`…Revision2`) instead of nesting their names.
+- Loading refuses a snapshot with unknown `context` keys (`reason: "unknown-context"`) or unknown trace actions (`reason: "unknown-action"`); a snapshot of a Basic program restores as a Basic program. `getDatasetSchema` without `data` is a typed refusal.
+- The task resolver plans the remove action of the thing named for removal requests ("remove the regression line" → `removeRegression`); action cards list remove actions in `editableVia`; the MCP server reports the package version.
 
 ### Documentation and tests
 

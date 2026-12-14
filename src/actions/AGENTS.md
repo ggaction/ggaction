@@ -35,7 +35,7 @@ Apply these instructions to wrapped actions and public authoring APIs in additio
 
 ## Action and Trace Semantics
 
-- Define every authoring action through `action()`. Meaningful nested authoring steps, including materialization and rematerialization, remain wrapped and visible in the trace.
+- Define every authoring action through `action()`. Meaningful nested authoring steps, including materialization and rematerialization, remain wrapped and visible in the trace. The one exception is a request that rebuilds what an earlier request recorded (a plot built again from its record: `editPlot`, `switchMark` and the plot editors that call `restatesRecordedRequest()`): its steps say nothing the author decided, so it is kept as one node that records the target it resolved, and repository tooling reads its steps through `withRestatedSteps`.
 - Keep aggregate actions thin: preflight applicability and conflicts, then orchestrate the existing child actions that own validation, inference, and materialization.
 - Provide an atomic domain action when separate calls would leave an incomplete or misleading semantic result. Companion operations must remain wrapped children rather than duplicated hidden logic.
 - Every trace has a virtual `program` root; nested wrapped calls form its hierarchy. Keep trace arguments lightweight and never copy large data or materialized arrays into them.
