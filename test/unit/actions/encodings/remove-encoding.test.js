@@ -257,9 +257,8 @@ test("covers secondary, offset, series, text, and Polar channel removal", () => 
     .encodeX({ field: "category", fieldType: "ordinal" })
     .encodeY({ field: "value", aggregate: "sum", stack: null })
     .encodeColor({ field: "group", layout: "group" });
-  assert.throws(() => grouped.removeEncoding({ channel: "xOffset" }), error =>
-    getErrorDetails(error)?.reason === "position-required" && getErrorDetails(error)?.use === "layoutSeries");
-  const stacked = grouped.layoutSeries({ target: "bars", mode: "stack" });
+  const stacked = grouped.removeEncoding({ channel: "xOffset" });
+  assert.deepEqual(stacked.semanticSpec, grouped.layoutSeries({ target: "bars", mode: "stack" }).semanticSpec);
   assert.equal(stacked.semanticSpec.layers[0].encoding.xOffset, undefined);
   assert.equal(stacked.graphicSpec.objects.bars.items.length, 2);
 
@@ -321,8 +320,10 @@ test("refuses the vertical offset and the y2 a drawn mark needs", () => {
     .encodeY({ field: "category", fieldType: "ordinal" })
     .encodeX({ field: "value", aggregate: "sum", stack: null })
     .encodeColor({ field: "group", layout: "group" });
-  assert.throws(() => horizontal.removeEncoding({ channel: "yOffset" }), error =>
-    getErrorDetails(error)?.reason === "position-required" && getErrorDetails(error)?.use === "layoutSeries");
+  const unstaggered = horizontal.removeEncoding({ channel: "yOffset" });
+  assert.equal(unstaggered.semanticSpec.layers[0].encoding.yOffset, undefined);
+  assert.equal(unstaggered.semanticSpec.layers[0].layout.mode, "stack");
+  assert.equal(unstaggered.graphicSpec.objects.bars.items.length, 2);
 
   const band = chart()
     .createCanvas({ width: 260, height: 180, margin: 30 })

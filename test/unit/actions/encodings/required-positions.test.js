@@ -76,19 +76,20 @@ for (const [kind, [build, replacements]] of Object.entries(KINDS)) {
   });
 }
 
-test("a series offset a grouped layout needs is refused for every orientation and the named layout drops it", () => {
+test("removing the offset of a grouped layout stacks the series, for every orientation", () => {
   const vertical = b => b.createBarPlot({ id: "p", x: "c", y: { field: "v", aggregate: "sum" }, color: { field: "s", layout: "group" } });
   const horizontal = b => b.createBarPlot({ id: "p", y: "c", x: { field: "v", aggregate: "sum" }, color: { field: "s", layout: "group" } });
   const mark = b => b.createBarMark({ id: "p" }).encodeX({ field: "c" }).encodeY({ field: "v", aggregate: "sum" })
     .encodeColor({ field: "s", layout: "group" });
   for (const [build, channel] of [[vertical, "xOffset"], [horizontal, "yOffset"], [mark, "xOffset"]]) {
     const program = build(base());
-    assert.throws(() => program.removeEncoding({ channel }), error =>
-      getErrorDetails(error)?.reason === "position-required" && getErrorDetails(error)?.use === "layoutSeries" &&
-      /layoutSeries\(\{ target: "p", mode: "stack" \}\)/.test(error.message));
+    const removed = program.removeEncoding({ channel });
     const stacked = program.layoutSeries({ target: "p", mode: "stack" });
-    assert.equal(stacked.semanticSpec.layers[0].encoding[channel], undefined);
-    assert.ok(items(stacked, "p") > 0);
+    assert.equal(removed.semanticSpec.layers[0].encoding[channel], undefined);
+    assert.equal(removed.semanticSpec.layers[0].layout.mode, "stack");
+    assert.ok(items(removed, "p") > 0);
+    assert.deepEqual(removed.semanticSpec, stacked.semanticSpec);
+    assert.deepEqual(removed.graphicSpec.objects.p, stacked.graphicSpec.objects.p);
   }
 });
 

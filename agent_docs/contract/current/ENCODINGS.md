@@ -225,8 +225,9 @@ Evidence: `test/unit/actions/encodings/basic-scale-reassignment.test.js`, `test/
   `reason: "position-required"`, `resourceId: "<id>"`, `optionPath: "channel"`, `use`다. `use`는 position을 바꾸는
   호출이다: plot이 소유한 primary position은 `editPlot({ target, <x|y|theta|radius|value|category>: field })`, mark의
   position은 그 channel의 encoder(`encodeX`, `encodeY2`, `encodeTheta`, `encodeR` …), transform이 만든 position은
-  `encodeHistogram`, `editDensity`, `editHorizon`, series offset은 `layoutSeries({ target, mode: "stack" })`
-  ("Lay its series out without offsets with …")다. 자기 상수 radius를 가진 point에서 `radius`는 그 radius를
+  `encodeHistogram`, `editDensity`, `editHorizon`이다. Grouped layout의 series offset(`xOffset`/`yOffset`)은 거부하지
+  않는다: offset 없는 layout은 하나뿐이므로 `removeEncoding({ channel: "xOffset" })`은
+  `layoutSeries({ target, mode: "stack" })`과 같은 결과를 낸다. 자기 상수 radius를 가진 point에서 `radius`는 그 radius를
   뜻한다(위 항목). 아직 그려지지 않는 incomplete mark와 position 없이도 그려지는 mark(예: `x`만 남는 rule)는
   그대로 제거한다. Evidence: `test/unit/actions/encodings/required-positions.test.js`.
 - The action removes the semantic assignment and starts rematerialization from an empty concrete mark baseline.
