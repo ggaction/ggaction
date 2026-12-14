@@ -1,4 +1,4 @@
-import { categoryOrderDataset } from "../../selectors/datasets.js";
+import { categoryOrderDataset, unfilteredMarkDataset } from "../../selectors/datasets.js";
 import { resolveCategoryOrderAssignment } from "../../materialization/categoryOrder.js";
 import { closedAction } from "../../core/action.js";
 import { annotateError, nothingThere } from "../../core/diagnostics.js";
@@ -78,9 +78,12 @@ export const orderCategories = /* @__PURE__ */ closedAction(
     const follows = args.values === undefined && args.by === undefined;
     const order = normalizeCategoryOrder(follows ? { ...args, by: ownMeasure(this, layer, channel) } : args);
     // Only a list the author states is checked against the data; one a rebuild
-    // hands back is the stored list, whose absent values are skipped.
-    resolveCategoryOrder(categoryOrderDataset(this, layer, dataset, order).values, encoding.field, order,
-      { strict: this.actionStack.length === 1 });
+    // hands back is the stored list, whose absent values are skipped. A list
+    // orders the field's categories: one a mark filter hides is still one.
+    const unfiltered = order.values === undefined ? undefined : unfilteredMarkDataset(this, layer);
+    const rows = unfiltered?.values?.some(row => row?.[encoding.field] !== undefined) ? unfiltered
+      : categoryOrderDataset(this, layer, dataset, order);
+    resolveCategoryOrder(rows.values, encoding.field, order, { strict: this.actionStack.length === 1 });
     const edited = this.editSemantic({
       property: `layer[${layer.id}].encoding.${channel}.categoryOrder`,
       value: order

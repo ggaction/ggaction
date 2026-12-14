@@ -168,7 +168,11 @@ export function unfilteredMarkDataset(program, layer) {
     dataset = requireDataset(program, dataset.source);
     current = { ...layer, data: dataset.id };
   }
-  return dataset;
+  // A filter beneath the mark's own summary: the rows under it are the plot's.
+  const below = SUMMARIZED_ROWS.has(dataset.transform?.[0]?.type) ? findDataset(program, dataset.source) : undefined;
+  const filter = below?.transform?.[0];
+  return filter?.type === "markFilter" && filter.target === layer.id && below.source !== undefined
+    ? requireDataset(program, below.source) : dataset;
 }
 
 export function isEmptyMarkFilteredView(program, layer) {

@@ -46,7 +46,8 @@ export function compositionChannel(program, encoding, data) {
       } else if (t.type === 'fold') {
         if (key === 'key' || key === 'value') { field = undefined; fields = t.fields; operations.unshift(key === 'key' ? 'dimensions' : 'profile'); }
         recognized = true;
-      } else if (t.type === 'regression' || t.type === 'complete') recognized = true;
+      // A mark filter hides rows; it changes no field's meaning.
+      } else if (t.type === 'regression' || t.type === 'complete' || t.type === 'markFilter') recognized = true;
       else if (t.type === 'filter' && Object.values(program.markConfigs).some(config =>
         (config.raincloudPlot?.ownedData ?? config.endpointPlot?.ownedData ?? []).includes(current))) {
         // These filters implement one facade's complete-case population; they
