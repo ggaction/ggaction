@@ -15,6 +15,7 @@ import {
 import {
   buildPublicOptionInventory,
   EXCLUDED_OPTION_PATH_SEGMENTS,
+  RESTATED_OPTION_WORDS,
   TRACE_OPTION_EVIDENCE_ALIASES
 } from "../support/scenarios/coverage-inventory.js";
 import { LIFECYCLE_SCENARIO_RECIPES } from "../support/scenarios/lifecycle-recipes.js";
@@ -227,8 +228,8 @@ test("derives a bounded public option inventory without runtime prototype paths"
   assert.equal(inventory.counts.topLevelOptionPaths, 3839);
   assert.equal(inventory.counts.nestedOptionPaths, 34949);
   assert.equal(inventory.counts.optionPaths, 38788);
-  assert.equal(inventory.counts.requiredOptionPaths, 26455);
-  assert.equal(inventory.counts.excludedOptionPaths, 12333);
+  assert.equal(inventory.counts.requiredOptionPaths, 25899);
+  assert.equal(inventory.counts.excludedOptionPaths, 12889);
   for (const action of ["navigateProjection", "createGeoAnnotation", "editGeoAnnotation", "createTablePlot", "editTablePlot", "createTrailPlot", "editTrailPlot", "createWaterfallPlot", "editWaterfallPlot", "createGeoLODData", "editGeoLODData", "createOHLCPlot", "editOHLCPlot", "createPyramidPlot", "editPyramidPlot", "createGeoJoinData", "editGeoJoinData", "createGeoRouteData", "editGeoRouteData", "createGeometryData", "editGeometryData", "createProjection", "editProjection", "createGeoShapeMark", "editGeoShapeMark", "createGeoPointMark", "editGeoPointMark", "createGeoLineMark", "editGeoLineMark", "createGraticule", "editGraticule"]) {
     assert.ok(inventory.publicActions.some(value => value.name === action), action);
   }
@@ -270,11 +271,11 @@ test("derives a bounded public option inventory without runtime prototype paths"
   // createRegressionPlot): literal values 4677 -> 4680, path literal requirements 17894 -> 17899.
   assert.equal(inventory.counts.topLevelLiteralValues, 4994);
   assert.equal(inventory.counts.literalFamilies, 296);
-  assert.equal(inventory.counts.pathLiteralRequirements, 18828);
+  assert.equal(inventory.counts.pathLiteralRequirements, 18397);
   // The prepared route update handle names any public action since ccfac9c8f, so
   // its unassigned action family lists every discovered action (35 -> 378 values).
   assert.equal(inventory.counts.familyLiteralRequirements, 986);
-  assert.equal(inventory.counts.pathDiversityRequirements, 655);
+  assert.equal(inventory.counts.pathDiversityRequirements, 636);
   for (const action of ["createAreaPlot", "layoutSeries", "encodeColor"]) {
     const path = action === "layoutSeries" ? "mode" : "layout";
     assert.ok(inventory.optionPaths.find(option => option.action === action && option.path === path).values.includes("string:wiggle"));
@@ -552,8 +553,30 @@ test("derives a bounded public option inventory without runtime prototype paths"
       ...counts,
       [value.reason]: (counts[value.reason] ?? 0) + 1
     }), {}),
-    { "redacted-array": 12333 }
+    { "redacted-array": 12309, "restated-word": 35, "role-word": 545 }
   );
+  // A shared role word is read as the action's own option: the own option is
+  // required, the role word is recorded with its reason.
+  for (const [id, required, reason] of [
+    ["createBarPlot.x", true],
+    ["createBarPlot.category", false, "role-word"],
+    ["createBarPlot.aggregate.op", false, "role-word"],
+    ["createBarPlot.groupBy", false, "role-word"],
+    ["createBarPlot.orientation", true],
+    ["createDotPlot.category", true],
+    ["createDotPlot.x", false, "role-word"],
+    ["createHeatmap.color.aggregate", true],
+    ["createBarPlot.y.aggregate.probability", true],
+    ["createBarPlot.y.aggregate.p", false, "restated-word"],
+    ["createReferenceLine.statistic.p", true],
+    ["createReferenceLine.statistic.probability", false, "restated-word"]
+  ]) {
+    const option = optionById.get(`option-path:${id}`);
+    assert.equal(option?.required, required, id);
+    assert.equal(option?.exclusion?.reason, reason, id);
+  }
+  assert.equal(optionById.get("option-path:createBarPlot.y.aggregate.p").exclusion.replacement,
+    "option-path:createBarPlot.y.aggregate.probability");
   for (const id of ["createCanvas.responsive.minPlotSize.width", "editCanvas.responsive.minPlotSize.height",
     "createXAxisLabels.responsive.maxLines", "editYAxisLabels.responsive.skipStride"]) {
     assert.equal(optionById.get(`option-path:${id}`)?.required, true, id);
@@ -586,10 +609,12 @@ test("derives a bounded public option inventory without runtime prototype paths"
     option.required &&
     /(?:^|\.)(?:xScale|yScale|valueScale|densityScale|scale)\.type$/u.test(option.path)
   );
-  assert.equal(scaleTypePaths.length, 247);
-  assert.equal(scaleTypePaths.reduce((sum, option) => sum + option.values.length, 0), 1184);
+  assert.equal(scaleTypePaths.length, 235);
+  assert.equal(scaleTypePaths.reduce((sum, option) => sum + option.values.length, 0), 1146);
+  // A role word names no one replacement: the own option that reads it
+  // depends on the request. Every other exclusion names a required option.
   assert.equal(inventory.excludedOptionPaths.every(option =>
-    optionById.get(option.replacement)?.required === true
+    option.reason === "role-word" || optionById.get(option.replacement)?.required === true
   ), true);
   assert.equal(inventory.optionPaths.filter(option => option.required).every(option =>
     option.evidence === "direct-trace"
@@ -681,7 +706,7 @@ test("derives a bounded public option inventory without runtime prototype paths"
     "option-path:createDerivedData.transform[].type"), false);
   // The category switch adds one action, 29 paths, 15 path literals and one family literal.
   // A regression grouping's `true` adds five path literals.
-  assert.equal(ledger.requirements.length, 46651);
+  assert.equal(ledger.requirements.length, 45664);
   assert.deepEqual(ledger.requirements.filter(requirement =>
     /^(?:option-path:)(?:createTitle|editTitle)\.subtitleLineHeight$/u.test(requirement.id)
   ).map(requirement => requirement.id).sort(), [
@@ -715,6 +740,11 @@ test("derives a bounded public option inventory without runtime prototype paths"
   });
   assert.deepEqual(EXCLUDED_OPTION_PATH_SEGMENTS, {
     resolved: "Readonly derived-transform output; it is not accepted authoring input."
+  });
+  assert.deepEqual(RESTATED_OPTION_WORDS, {
+    "aggregate.p": "probability",
+    "summary.p": "probability",
+    "statistic.probability": "p"
   });
   assert.deepEqual(TRACE_OPTION_EVIDENCE_ALIASES, {
     binBoundaries: "binBoundariesCount",

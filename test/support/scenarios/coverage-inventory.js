@@ -8,6 +8,8 @@ import {
   SignatureKind
 } from "typescript/unstable/sync";
 
+import { ROLE_WORDS } from "../../../src/actions/charts/roleWords.js";
+
 const repositoryRoot = fileURLToPath(new URL("../../../", import.meta.url));
 const defaultDeclarationFile = path.join(repositoryRoot, "types/program.d.ts");
 
@@ -51,6 +53,53 @@ function exhaustiveCurveTypes(values) {
 export const EXCLUDED_OPTION_PATH_SEGMENTS = Object.freeze({
   resolved: "Readonly derived-transform output; it is not accepted authoring input."
 });
+
+// One option stated in two words. The inventory requires the documented word;
+// the other is read as the same value before the action sees it, so the
+// documented word owns its realistic coverage. Keyed by "<parent>.<word>".
+export const RESTATED_OPTION_WORDS = Object.freeze({
+  "aggregate.p": "probability",
+  "summary.p": "probability",
+  "statistic.probability": "p"
+});
+
+// A create action declared as WithRoleWords<Own, ...> also answers to the
+// shared role words (category, value, aggregate, groupBy, ...). Each is read
+// as one of the action's own options before the action runs; the role-word
+// contract proves that reading for every action, and the own option owns the
+// realistic coverage.
+export const ROLE_WORD_EXCLUSION = Object.freeze({
+  reason: "role-word",
+  detail:
+    "A shared role word is read as the action's own option before the action runs; the own option owns coverage."
+});
+
+// The shared words: ROLE_WORDS and the series words of other kinds.
+const SHARED_ROLE_WORDS = Object.freeze([...ROLE_WORDS, "groupBy", "split"]);
+
+/**
+ * The shared words an action reads as its own options: the words of its
+ * WithRoleWords declaration that its own options type does not declare.
+ * Undefined for an action outside the role-word vocabulary.
+ */
+function roleWordsReadAsOwn({ source, checker, project, declarationFile, action }) {
+  const classStart = source.indexOf("export class ChartProgram {");
+  const signature = new RegExp(`^  ${action}(?:<[^\\n]+>)?\\(([^\\n]*)$`, "m")
+    .exec(source.slice(classStart));
+  if (signature === null) return undefined;
+  for (const name of signature[1].match(/[A-Z]\w+/gu) ?? []) {
+    const alias = new RegExp(`^export type ${name} = WithRoleWords<(\\w+)`, "m").exec(source);
+    if (alias === null) continue;
+    const own = new RegExp(`^export (?:type|interface) ${alias[1]}\\b`, "m").exec(source);
+    if (own === null) throw new Error(`Own options ${alias[1]} were not found for ${action}.`);
+    const type = checker.getTypeAtPosition(declarationFile, own.index + own[0].length - alias[1].length);
+    if (!type) throw new Error(`Own options ${alias[1]} were not resolved for ${action}.`);
+    const ownWords = new Set(structuredProperties(checker, project, declarationFile, type)
+      .map(property => property.name));
+    return new Set(SHARED_ROLE_WORDS.filter(word => !ownWords.has(word)));
+  }
+  return undefined;
+}
 
 function publicCards(actionCards) {
   const cards = Array.isArray(actionCards) ? actionCards : actionCards?.cards;
@@ -434,6 +483,7 @@ function finalizeInventory(cards, rawPaths) {
     }];
   }));
 
+  const declaredPaths = new Set(rawPaths.map(pathValue => optionPathId(pathValue.action, pathValue.path)));
   const optionPaths = rawPaths.map(pathValue => {
     const literalKey = pathValue.literals.values.map(value => value.key).join("|");
     const key = pathValue.literals.open ? `open:${literalKey}` : literalKey;
@@ -442,14 +492,27 @@ function finalizeInventory(cards, rawPaths) {
     const arrayParent = arrayIndex === -1
       ? undefined
       : pathValue.path.slice(0, arrayIndex);
-    const exclusion = arrayIndex !== -1
-      ? Object.freeze({
-        reason: "redacted-array",
-        detail:
-          "Action traces summarize arrays as counts; the observable parent option owns coverage.",
-        replacement: optionPathId(pathValue.action, arrayParent)
-      })
+    const segments = pathValue.path.split(".");
+    const documentedWord = segments.length > 1
+      ? RESTATED_OPTION_WORDS[segments.slice(-2).join(".")]
       : undefined;
+    const documentedPath = [...segments.slice(0, -1), documentedWord].join(".");
+    const exclusion = pathValue.roleWord === true
+      ? ROLE_WORD_EXCLUSION
+      : arrayIndex !== -1
+        ? Object.freeze({
+          reason: "redacted-array",
+          detail:
+            "Action traces summarize arrays as counts; the observable parent option owns coverage.",
+          replacement: optionPathId(pathValue.action, arrayParent)
+        })
+        : documentedWord !== undefined && declaredPaths.has(optionPathId(pathValue.action, documentedPath))
+          ? Object.freeze({
+            reason: "restated-word",
+            detail: `Read as \`${documentedWord}\`, the documented word, which owns coverage.`,
+            replacement: optionPathId(pathValue.action, documentedPath)
+          })
+          : undefined;
     return Object.freeze({
       id: optionPathId(pathValue.action, pathValue.path),
       action: pathValue.action,
@@ -457,7 +520,8 @@ function finalizeInventory(cards, rawPaths) {
       depth: pathValue.depth,
       topLevel: pathValue.topLevel,
       required: exclusion === undefined,
-      evidence: exclusion === undefined ? "direct-trace" : "redacted-trace",
+      evidence: exclusion === undefined ? "direct-trace"
+        : exclusion.reason === "redacted-array" ? "redacted-trace" : "restated-word",
       traceAlias: pathValue.topLevel
         ? TRACE_OPTION_EVIDENCE_ALIASES[pathValue.path]
         : undefined,
@@ -471,6 +535,9 @@ function finalizeInventory(cards, rawPaths) {
   }).sort((left, right) => left.id.localeCompare(right.id));
   const optionById = new Map(optionPaths.map(option => [option.id, option]));
   for (const option of optionPaths.filter(value => !value.required)) {
+    // A role word names no single replacement: which own option reads it
+    // depends on the request (a category is x or y by orientation).
+    if (option.exclusion.reason === "role-word") continue;
     const replacement = optionById.get(option.exclusion.replacement);
     if (replacement?.required !== true) {
       throw new Error(
@@ -600,7 +667,12 @@ export async function buildPublicOptionInventory(actionCards, {
       ) {
         throw new Error(`Action-card option drift was found for ${card.name}.`);
       }
-      rawPaths.push(...paths);
+      const roleWords = roleWordsReadAsOwn({ source, checker, project, declarationFile, action: card.name });
+      rawPaths.push(...(roleWords === undefined ? paths : paths.map(option =>
+        roleWords.has(option.path.split(".")[0].replace(/\[\]$/u, ""))
+          ? { ...option, roleWord: true }
+          : option
+      )));
     }
     return finalizeInventory(cards, rawPaths);
   } finally {

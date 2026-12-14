@@ -1028,6 +1028,12 @@ function baseEncodingForRemoval(program, target, channel) {
   throw new Error(`Unknown removal channel ${channel}.`);
 }
 
+function ruleAxisForRemoval(program, target, channel, axis) {
+  return axis === "x"
+    ? program.encodeX({ target, field: "lower", fieldType: "quantitative", scale: { id: `remove-x-${channel}` } })
+    : program.encodeY({ target, field: "position", fieldType: "quantitative", scale: { id: "removalOrderY" } });
+}
+
 function buildRemovalCoverage(factors) {
   const { view, program: initial } = createBase(
     factors.dataset,
@@ -1065,9 +1071,11 @@ function buildRemovalCoverage(factors) {
           target, field: "positiveY", scale: { id: "y" }
         });
     } else if (["x2", "y2"].includes(channel)) {
-      program = program.createRuleMark({ id: target, data: "removalMaterialRows" })
-        .encodeX({ target, field: "lower", fieldType: "quantitative", scale: { id: `remove-x-${channel}` } })
-        .encodeY({ target, field: "position", fieldType: "quantitative", scale: { id: "removalOrderY" } });
+      // A rule drawn between two positions needs its end, so the end is
+      // removed while the rule has only the axis it spans; the other axis and
+      // the end come back after the removal.
+      program = program.createRuleMark({ id: target, data: "removalMaterialRows" });
+      program = ruleAxisForRemoval(program, target, channel, channel === "x2" ? "x" : "y");
     } else if (["group", "strokeDash"].includes(channel)) {
       program = program.createLineMark({ id: target, data: "removalMaterialRows" })
         .encodeX({ target, field: "positiveX", scale: { id: `remove-x-${channel}` } })
@@ -1093,6 +1101,7 @@ function buildRemovalCoverage(factors) {
     // nothing), so such a position is removed while the point still lacks its
     // companion, the one state in which the removal leaves nothing undrawn.
     // The point gets both positions back after the removal.
+    const ruleEnd = ["x2", "y2"].includes(channel);
     const neededPosition = ["theta", "radius", "x", "y"].includes(channel);
     if (!neededPosition && program.semanticSpec.layers.find(layer => layer.id === target)?.mark?.type === "point") {
       program = pointPositionsForRemoval(program, target, channel);
@@ -1100,6 +1109,7 @@ function buildRemovalCoverage(factors) {
     program = baseEncodingForRemoval(program, target, channel)
       .removeEncoding({ target, channel });
     if (neededPosition) program = pointPositionsForRemoval(program, target, channel);
+    if (ruleEnd) program = ruleAxisForRemoval(program, target, channel, channel === "x2" ? "y" : "x");
     // A lifecycle removal is followed by a source-backed replacement so the
     // final chart retains material geometry while the root trace still proves
     // the public removal transition for every channel.
