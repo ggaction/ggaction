@@ -293,12 +293,12 @@ This release makes a chart editable by appending one call: the call does not dep
 - `editPlot`, `switchMark` and the plot editors that rebuild a plot from its record add one trace node instead of their rebuild steps; a call written without a target records the target it resolved. Snapshots of edited programs are about 2 to 3.5 times smaller.
 - Appearance sources reported by `inspectProgram` stay `family` or `explicit` after `switchMark` and `editPlot` instead of `unknown`.
 - Derived-data revisions are numbered (`…Revision2`) instead of nesting their names.
-- Loading refuses a snapshot with unknown `context` keys (`reason: "unknown-context"`) or unknown trace actions (`reason: "unknown-action"`); a snapshot of a Basic program restores as a Basic program. `getDatasetSchema` without `data` is a typed refusal.
+- Loading refuses a snapshot with unknown `context` keys (`reason: "unknown-context"`) or unknown trace actions (`reason: "unknown-action"`). `getDatasetSchema` without `data` is a typed refusal.
 - The task resolver plans the remove action of the thing named for removal requests ("remove the regression line" → `removeRegression`); action cards list remove actions in `editableVia`; the MCP server reports the package version.
 
 ### Documentation and tests
 
-- The append-only editing test applies only target-free requests, including `editPlot` (re-measure, turn, series) and `switchMark`, and after each step checks that the earlier program is unchanged in its specs, scales and configs and that marks are drawn inside the Canvas.
+- The append-only editing test applies only target-free requests, including `editPlot` (re-measure, turn, series) and `switchMark`, and after each step checks that the earlier program is unchanged in its specs, scales and configs, that every drawn graphic (marks, labels, guides, titles, legends) lies inside the Canvas, and that no guide block overlaps another.
 - A generated property test (`test/contracts/append-only-properties.test.js`) appends seeded sequences of common requests to 14 base charts, compares the drawn chart with an independent model, checks replay and save/load, requires typed refusals, and prints shrunk repros. `GGACTION_APPEND_ONLY_SEQUENCES`, `_STEPS` and `_SEED` run more.
 - Bundle, package and search-index ceilings are the last release's measured sizes plus a stated margin, 12% for this release (`scripts/size-ceilings.js`); `scripts/record-release-sizes.js` records new sizes after a release.
 - Consumer fixtures write to the temp directory; output files they had left at the repository root were removed.
@@ -312,6 +312,8 @@ This release makes a chart editable by appending one call: the call does not dep
 - `docs/errors-and-recovery.md` lists every `reason` with the message it starts with, and a test reads the reasons from the source; search finds the page from a pasted error message; troubleshooting starts from `getErrorDetails`.
 - New walkthrough "Revise a Chart by Appending Calls" and recipe sections for `editPlot`, `switchMark`, `removeLegend`, `removeFacet`, `createRegressionPlot`, `removeRegression` and the reference and annotation actions; every tutorial and recipe links the editing hub.
 - Examples on the documentation pages no longer pass margins that only made room for guides. Generated pages no longer embed commit SHAs; availability names the release that introduced each action; option presence reads Required, Required in some forms, or Optional.
+- `programMeaning(program)` and `sameChart(a, b)` in `ggaction/inspection` compare two programs by what they draw and mean, ignoring allocated ids, key order and history.
+- The generated append-only test now also facets, composes, layers and resizes the chart, starts on four Canvas sizes, covers eleven more plot families with their own editors, and checks every view of the result; a shared layout check (every drawn graphic inside the Canvas, no guide block over another) runs in it, in the session test and in the scenario engine. The offline generated scenarios run in `npm test`.
 
 ## [0.0.29] - 2026-11-08
 

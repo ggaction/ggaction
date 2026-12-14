@@ -294,10 +294,9 @@ const svg = renderToSVG(renderOnly);
 ```
 
 `serializeProgram(program): string` accepts a built-in Full or Basic program.
-`deserializeProgram(text)` returns an immutable program of the entry that saved
-it: a Full `ChartProgram`, or a `BasicChartProgram` when the snapshot says
-`entry: "basic"` (TypeScript: `deserializeProgram<BasicChartProgram>(text)`).
-It preserves semantic state, concrete
+`deserializeProgram(text): ChartProgram` returns an immutable **Full** program,
+including when the original used Basic: the full entry has every Basic action,
+so nothing the saved program could do is lost. It preserves semantic state, concrete
 graphics, resolved scales, materialization settings, context, trace, retained
 children, and composition state. It does not replay actions or recalculate the
 chart. Subsequent edits use the restored settings and leave the saved snapshot
@@ -348,11 +347,11 @@ available.
 
 ### Snapshot formats
 
-Each JSON envelope has exactly these keys (`entry` only on a snapshot of a Basic program):
+Each JSON envelope has exactly these keys:
 
 ```text
 { schemaVersion: 4, kind: "editable", packageVersion: string,
-  extensions: string[], entry?: "basic", payload: EncodedValue }
+  extensions: string[], payload: EncodedValue }
 { schemaVersion: 1, kind: "graphic", packageVersion: string,
   extensions: string[], payload: EncodedValue }
 ```

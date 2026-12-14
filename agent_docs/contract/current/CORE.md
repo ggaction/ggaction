@@ -2845,7 +2845,7 @@ type EditableCurrentScale = {
 
 ## Persistence package boundary
 
-Browser-safe `ggaction/persistence`의 네 함수는 action replay 없이 canonical state를 저장·복원한다. Basic program의 snapshot은 `entry: "basic"`을 남기고 Basic program으로 돌아온다. `context`는 현재 resource key(`currentData`, `currentMark`, `currentCoordinate`, `currentScale`, `currentGuide`, `currentSelection`, `currentResources`, `compositionCollectedLegends`)만 저장·복원하고 다른 key는 `unsupported-format`·`reason: "unknown-context"`로 거부한다. 이 버전에 없는 trace action은 `reason: "unknown-action"`이다. 현재 editable/graphic format과 Full/Basic/extension/render-only 경계는 [`../../../docs/data-updates.md`](../../../docs/data-updates.md#save-and-restore-snapshots)가 소유한다. `test/unit/persistence/`와 installed package consumer가 codec, immutable editing, 현재 action corpus의 state/SVG 동치 및 malformed input rejection을 검증한다.
+Browser-safe `ggaction/persistence`의 네 함수는 action replay 없이 canonical state를 저장·복원한다. Basic program의 snapshot도 Full program으로 돌아온다(Full entry는 Basic의 모든 action을 가진다). `context`는 현재 resource key(`currentData`, `currentMark`, `currentCoordinate`, `currentScale`, `currentGuide`, `currentSelection`, `currentResources`, `compositionCollectedLegends`)만 저장·복원하고 다른 key는 `unsupported-format`·`reason: "unknown-context"`로 거부한다. 이 버전에 없는 trace action은 `reason: "unknown-action"`이다. 현재 editable/graphic format과 Full/Basic/extension/render-only 경계는 [`../../../docs/data-updates.md`](../../../docs/data-updates.md#save-and-restore-snapshots)가 소유한다. `test/unit/persistence/`와 installed package consumer가 codec, immutable editing, 현재 action corpus의 state/SVG 동치 및 malformed input rejection을 검증한다.
 
 ## `createSortedData`
 
