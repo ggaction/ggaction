@@ -1,4 +1,4 @@
-import { nothingStated } from "../../core/diagnostics.js";
+import { annotateError, nothingStated } from "../../core/diagnostics.js";
 import { editBeneathMarkFilters } from "../data/markFilterScope.js";
 import { assertProgramSingleY } from "../../materialization/frameState.js";
 import { previewNativePositionFrame } from "./position/resolve.js";
@@ -209,6 +209,18 @@ const encodeDensity = /* @__PURE__ */ action(
   function (args = {}) {
     validateOptions(args, OPTIONS, "encodeDensity");
     const layer = findArea(this, args.target);
+    // Said again on an area that already draws a density, the encoder revises
+    // that density: what it leaves out stays, as with every other encoder.
+    if (isDensityArea(this, layer)) {
+      const fixed = Object.keys(args).filter(key => !EDIT_OPTIONS.includes(key));
+      if (fixed.length > 0) {
+        throw annotateError(new Error(
+          `Density area target "${layer.id}" already draws a density; ${fixed.join(", ")} can only be set when it is created. ` +
+          `Restate only ${EDITABLE.join(", ")}, or remove the mark and encode it again.`
+        ), { code: "invalid-option", resourceId: layer.id, optionPath: fixed[0], candidates: EDITABLE });
+      }
+      return this.editDensity({ ...args, target: layer.id });
+    }
     const { derivedId, groupBy, placement, dataArgs, definition } = resolveDensityCreation(this, layer, args);
     assertProgramSingleY(previewNativePositionFrame(this, { ...layer, data: derivedId }, args.coordinate, definition), { allowIncomplete: true });
     let next = placement === undefined
@@ -223,6 +235,12 @@ const encodeDensity = /* @__PURE__ */ action(
     return next.rematerializeAreaMark({ id: layer.id });
   }
 );
+
+function isDensityArea(program, layer) {
+  const filtered = findMarkFilterDataset(program, layer);
+  const dataset = findDataset(program, filtered?.source ?? layer.data);
+  return layer.mark?.type === "area" && dataset?.transform?.length === 1 && dataset.transform[0].type === "density";
+}
 
 function findDensityArea(program, requested) {
   const target = requested === undefined

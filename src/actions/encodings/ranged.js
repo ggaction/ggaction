@@ -1,4 +1,5 @@
 import { assertProgramSingleY } from "../../materialization/frameState.js";
+import { encoderSourceError, restateEncodedField } from "./shared.js";
 import { resolveSecondaryPositionPolicy } from "../../grammar/positionPolicies/secondary.js";
 import { commonPositionBinding } from "../../core/encodingBindings.js";
 import { assertIndependentOverlayGeometry } from "../../grammar/overlay.js";
@@ -269,6 +270,7 @@ const encodeGroup = /* @__PURE__ */ action(
   },
   function (args = {}) {
     validateOptions(args, GROUP_OPTIONS, "encodeGroup");
+    args = restateEncodedField(this, args, "group", { types: ["line", "area", "bar"], options: GROUP_OPTIONS, alternatives: [], fields: ["field", "fields"] });
     const { id: target, dataset, layer } = resolveTarget(
       this,
       args.target,
@@ -281,7 +283,7 @@ const encodeGroup = /* @__PURE__ */ action(
     }
     const hasFields = Object.hasOwn(args, "fields");
     if (hasFields === Object.hasOwn(args, "field")) {
-      throw new Error("encodeGroup requires exactly one of field or fields.");
+      throw encoderSourceError("encodeGroup requires exactly one of field or fields.", ["field", "fields"]);
     }
     if (hasFields ? !Array.isArray(args.fields) : typeof args.field !== "string") {
       throw new TypeError("encodeGroup field must be a string and fields must be an array.");

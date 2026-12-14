@@ -69,8 +69,9 @@ test('explicit color inheritance suppression does not reintroduce a removed sour
 
 test('explicit categorical point guides survive adjacent creation without changing implicit unit defaults',()=>{
  const p=base().createScatterPlot({id:'plot',x:'value',y:'other',color:'series'});
- assert.equal(p.guideConfigs.legend?.color,undefined);
- assert.equal(p.createGuides().guideConfigs.legend?.color,undefined);
+ // A point colour field brings its legend like every other mark.
+ assert.ok(p.guideConfigs.legend?.color);
+ assert.deepEqual(p.createGuides().graphicSpec,p.graphicSpec);
  const q=p.createGuides({legend:{target:'plot',channels:['color']}})
    .createAdjacentPlot({id:'neighbor',source:'plot',share:{color:true},
      plot:{action:'createScatterPlot',options:{guides:{legend:{channels:['color']}}}}});

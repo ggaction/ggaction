@@ -255,12 +255,15 @@ export const materializeGradientPlot = /* @__PURE__ */ action(
     }
     const guides = config.guides;
     if (guides !== false) {
-      const wantsStandard = guides.axes !== false || guides.grid !== false;
+      // `guides.legend` describes the density legend; a hue field has the
+      // legend every colour field has, beside it.
+      const hue = guides.legend !== false && findLayer(next, owner)?.encoding?.color?.scale !== undefined;
+      const wantsStandard = guides.axes !== false || guides.grid !== false || hue;
       if (wantsStandard) {
         next = applyFacadeGuides(next, {
           axes: gradientAxesOptions(next.markConfigs[owner].gradientPlot),
           grid: guides.grid,
-          legend: false
+          legend: hue ? {} : false
         }, owner, guides);
       }
       if (guides.legend !== false) {

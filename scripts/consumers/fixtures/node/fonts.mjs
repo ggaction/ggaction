@@ -13,6 +13,12 @@ import { renderToPNGBuffer } from "ggaction/png";
 import { renderToPDFBuffer } from "ggaction/pdf";
 import { createTransitionScene, renderTransitionScene } from "ggaction/scene";
 
+// A native text measurer reports widths in floating point, and its minor
+// versions differ in the last digits (49 against 48.99995). A measured width
+// is compared at a thousandth of a pixel, which no layout decision depends on.
+const assertMeasured = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-3,
+  `measured width ${actual} is not ${expected} to a thousandth of a pixel`);
+
 // A case writes its files into a new folder under the system temp directory,
 // never into the working directory, so running it from a checkout leaves the
 // checkout clean.
@@ -60,7 +66,7 @@ export const cases = [
     const program = font.applyTextMetrics({ prepared: await prepareTextMetrics(font,
       { id: "reflow", fonts: ["font"], axisLabelReflow: true }, { requestToken: "current", decode, measure }), requestToken: "current" });
     const before = serializeProgram(program), restored = deserializeProgram(before);
-    assert.equal(program.materializationConfigs.textMetrics.measurements.find(query => query.text === "B AB").width, 49);
+    assertMeasured(program.materializationConfigs.textMetrics.measurements.find(query => query.text === "B AB").width, 49);
     const narrow = restored.editXAxisLabels({ maxWidth: 28 });
     assert.deepEqual(narrow.graphicSpec.objects.xAxisLabels.items.map(item => item.properties.text), ["AB", "AB", "AB"]);
     assert.deepEqual(restored.editXAxisLabels({ maxWidth: 61 }).graphicSpec.objects.xAxisLabels.items.map(item => item.properties.text), ["AB AB", "AB"]);
@@ -79,7 +85,7 @@ export const cases = [
   { id: "fonts/resource-metrics-offline", async run() {
     assert.equal(createHash("sha256").update(bytes).digest("hex"), expectedHash);
     const program = await example(), before = serializeProgram(program);
-    assert.equal(program.materializationConfigs.textMetrics.measurements.find(value => value.text === "AB").width, 28);
+    assertMeasured(program.materializationConfigs.textMetrics.measurements.find(value => value.text === "AB").width, 28);
     assert.throws(() => program.editTitle({ text: "BBBB" }), error => error.assetCode === "metrics-required");
     assert.equal(serializeProgram(program), before);
     const prepared = await prepareFontResource(program, { kind: "replace", target: "font", ...source, metricsProviderVersion: "installed@2" }, host);

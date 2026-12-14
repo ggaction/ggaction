@@ -128,7 +128,7 @@ test("creates and edits one-sided density placement", () => {
   assert.equal(right.markConfigs.half.violinPlot.density.side, "right");
 });
 
-test("suppresses a redundant category-color legend unless explicitly requested", () => {
+test("a category-color violin has its colour legend as every coloured mark does, unless guides.legend is false", () => {
   const automatic = base().createViolinPlot({
     x: "category",
     y: "value",
@@ -140,9 +140,16 @@ test("suppresses a redundant category-color legend unless explicitly requested",
     color: { field: "category" },
     guides: { legend: {} }
   });
+  const withheld = base().createViolinPlot({
+    x: "category",
+    y: "value",
+    color: { field: "category" },
+    guides: { legend: false }
+  });
 
-  assert.equal(automatic.semanticSpec.guides.legend, undefined);
-  assert.ok(explicit.semanticSpec.guides.legend.color);
+  assert.ok(automatic.semanticSpec.guides.legend.color);
+  assert.deepEqual(automatic.semanticSpec.guides.legend, explicit.semanticSpec.guides.legend);
+  assert.equal(withheld.semanticSpec.guides.legend, undefined);
 });
 
 test("preflights invalid positional, split, color, and appearance contracts atomically", () => {

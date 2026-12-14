@@ -177,8 +177,7 @@ test("data, encoding reassignment, and mark removal refresh every named consumer
   assert.equal(rebound.guideConfigs.axis.share.labels.scale, "nextY");
   const revised = p.reviseData({ source: "rows", id: "revised", values: rows.map(row => ({ ...row, y: row.y * 10 })) });
   assert.ok(revised.graphicSpec.objects.axis_share__Labels.items.some(item => item.properties.text === "40"));
-  const removedEncoding = p.removeEncoding({ target: "scatterPlot", channel: "y" });
-  assert.equal(removedEncoding.semanticSpec.guides.axis, undefined);
+  assert.throws(() => p.removeEncoding({ target: "scatterPlot", channel: "y" }), /cannot remove the y position/);
   const removedMark = p.removeMark({ target: "scatterPlot" });
   assert.equal(removedMark.semanticSpec.guides.axis, undefined);
 });

@@ -90,7 +90,10 @@ test("renders edited facet policies through Canvas and Node PNG", async () => {
 
   const context = createMockCanvasContext();
   render(program, context);
-  assert.equal(findCanvasCalls(context, "arc").length, 8);
+  // Six points; the shared legend is the unit's colour legend (a point colour
+  // field brings one), drawn once with its swatches.
+  assert.equal(findCanvasCalls(context, "arc").length, 6);
+  assert.ok(program.graphicSpec.objects["facet-shared-legend"]);
 
   const directory = await mkdtemp(path.join(
     tmpdir(),

@@ -10397,7 +10397,7 @@ Related types: [`NonPointCategoricalColorScaleOptions`](#type-nonpointcategorica
 
 ```typescript
 export type HistogramEncodingOptions = {
-  field: string;
+  field?: string;
   target?: string;
   coordinate?: string;
   stack?: StackMode;

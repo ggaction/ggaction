@@ -102,7 +102,8 @@ separate from semantic radial position in `encodeR`.
 {% include chart-example.html id="polar-guides" %}
 
 Call `createGuides()` after both position encodings to infer theta/radius axes
-and grids:
+and grids. The Origin colour would also bring a colour legend; this example
+passes `legend: false` to keep the plain polar picture:
 
 <!-- snippet-context:start -->
 
@@ -119,7 +120,7 @@ const guided = chart()
   .encodeR({ field: "Horsepower", scale: { zero: true } })
   .encodeColor({ field: "Origin" })
   .encodePointRadius({ value: 3 })
-  .createGuides();
+  .createGuides({ legend: false });
 ```
 
 The default radial axis points right at `90` degrees. Theta spokes and radial

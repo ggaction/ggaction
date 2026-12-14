@@ -55,7 +55,8 @@ const program = chart()
       axes: {
         x: { title: { text: "Horsepower" } },
         y: { title: { text: "Miles per Gallon" } }
-      }
+      },
+      legend: false
     }
   });
 
@@ -75,6 +76,9 @@ render(program, context);
 and `createGuides` as wrapped children. Position encodings create the default
 `main` Cartesian coordinate before guides are requested. The guide children
 read that stored relationship; they do not create or repair coordinates.
+A colour field brings a colour legend whenever guides are drawn; this chart
+passes `legend: false` to keep the plain point picture. Leave it out to show
+the Origin legend.
 
 ## Reassign encodings
 
@@ -95,7 +99,7 @@ const reassigned = chart()
   .encodeX({ field: "Horsepower" })
   .encodeY({ field: "Miles_per_Gallon" })
   .encodeColor({ field: "Origin" })
-  .createGuides({ axes: { x: {}, y: {} } })
+  .createGuides({ axes: { x: {}, y: {} }, legend: false })
   .encodeX({ field: "Displacement" })
   .encodeY({ field: "Acceleration" })
   .encodeColor({ field: "Cylinders" })

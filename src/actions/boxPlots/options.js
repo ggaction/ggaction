@@ -94,10 +94,9 @@ export function boxEncodingArgs(value) {
   };
 }
 
+// A box plot takes the guides every create action takes by default.
 export function resolveBoxGuides(value) {
-  return value === undefined
-    ? false
-    : normalizeGuides(value, "createBoxPlot");
+  return normalizeGuides(value, "createBoxPlot");
 }
 
 export function resolveBoxWhisker(value, operation = "createBoxPlot", defaultType = "tukey") {

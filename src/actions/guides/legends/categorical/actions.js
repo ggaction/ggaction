@@ -278,18 +278,21 @@ export const createCategoricalLegend = /* @__PURE__ */ action(
       const previous = this.guideConfigs.legend?.[config.kind];
       // A color-only line legend historically occupies the series slot. A
       // later independent dash encoding needs its own series owner; a matching
-      // field instead extends the original categorical symbol. Only newly
-      // requested channels qualify: repeated createLegend calls remain errors.
-      if (config.kind === "series" && previous?.target === config.target &&
-          previous.channels.every(channel => !config.channels.includes(channel))) {
+      // field instead extends the original categorical symbol, whether the
+      // request names the new channels alone or with the ones shown. Only
+      // newly requested channels qualify: repeated createLegend calls remain errors.
+      const added = config.channels.filter(channel => !previous?.channels.includes(channel));
+      const disjoint = added.length === config.channels.length;
+      if (config.kind === "series" && previous?.target === config.target && added.length > 0 &&
+          (disjoint || previous.channels.every(channel => config.channels.includes(channel)))) {
         if (previous.field === config.field) {
           const revision = resolveCategoricalLegendRevision(this, "series", previous,
-            [...previous.channels, ...config.channels]);
+            [...previous.channels, ...added]);
           resolveLayout(this, revision.config);
           return createCategoricalLegendFromConfig(removeLegendKinds(this, ["series"]),
             revision.config, revision.order);
         }
-        if (sameValues(previous.channels, ["color"]) &&
+        if (disjoint && sameValues(previous.channels, ["color"]) &&
             this.semanticSpec.guides.legend?.color === undefined) {
           const revision = resolveCategoricalLegendRevision(this, "series", previous, ["color"], { preferredKind: "color" });
           if (revision.config.kind === "color") {

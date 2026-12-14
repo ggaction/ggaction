@@ -110,8 +110,12 @@ test("automatic guide creation preserves existing collections and adds a missing
   const xAxis = base.graphicSpec.objects.xAxisLine;
   const grid = base.graphicSpec.objects.horizontalGridLines;
 
-  const program = base
-    .encodeColor({ field: "origin" })
+  // An appended colour brings its legend; once removed, createGuides draws
+  // it again as the one guide missing, shared by the points and their fits.
+  const coloured = base.encodeColor({ field: "origin" });
+  assert.equal(coloured.semanticSpec.guides.legend.color.scale, "color");
+  const program = coloured
+    .removeLegend()
     .editPointMark({ opacity: 0.35 })
     .createRegression()
     .createGuides();
@@ -123,6 +127,7 @@ test("automatic guide creation preserves existing collections and adds a missing
   assert.deepEqual(program.graphicSpec.objects.xAxisLine, xAxis);
   assert.deepEqual(program.graphicSpec.objects.horizontalGridLines, grid);
   assert.equal(program.semanticSpec.guides.legend.color.scale, "color");
+  assert.deepEqual(Object.keys(program.semanticSpec.guides.legend), ["color"]);
   assert.equal(base.semanticSpec.guides.legend, undefined);
 });
 
@@ -178,7 +183,7 @@ test("supports explicit guide opt-out", () => {
   assert.equal(gridOnly.semanticSpec.guides.legend, undefined);
 });
 
-test("does not infer the unsupported point legend", () => {
+test("infers the categorical point colour legend as for every other mark", () => {
   const program = chart()
     .createCanvas({ width: 400, height: 260 })
     .createData({
@@ -197,10 +202,11 @@ test("does not infer the unsupported point legend", () => {
   assert.equal(program.semanticSpec.guides.axis.x.scale, "x");
   assert.equal(program.semanticSpec.guides.axis.y.scale, "y");
   assert.equal(program.semanticSpec.guides.grid.horizontal.scale, "y");
-  assert.equal(program.semanticSpec.guides.legend, undefined);
+  assert.equal(program.semanticSpec.guides.legend.color.scale, "color");
   assert.deepEqual(program.trace.children.at(-1).children.map(child => child.op), [
     "createAxes",
-    "createGrid"
+    "createGrid",
+    "createLegend"
   ]);
 });
 

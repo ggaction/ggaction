@@ -1,4 +1,5 @@
 import { encodedProperty } from "./encodedProperty.js";
+import { restateEncodedField } from "./shared.js";
 import { valueOrField } from "../../core/diagnostics.js";
 import { APPEARANCE_MARK_TYPES } from "../../core/vocabulary.js";
 import { action } from "../../core/action.js";
@@ -111,6 +112,7 @@ export const encodeStroke = /* @__PURE__ */ action(
   },
   function (args = {}) {
     validateOptions(args, OPTIONS, "encodeStroke");
+    args = restateEncodedField(this, args, "stroke", { types: MARK_TYPES, options: OPTIONS });
     const hasValue = Object.hasOwn(args, "value");
     const hasField = Object.hasOwn(args, "field");
     if (hasValue === hasField) {

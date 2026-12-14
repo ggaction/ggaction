@@ -87,8 +87,9 @@ test("a box plot split by a series summarizes every category and series on its o
 });
 
 test("the boxes of a category stand side by side in its band, every part in its box's slot", () => {
-  const program = box({ color: "segment" });
-  const plain = box();
+  // Without guides, no legend narrows the split plot against the plain one.
+  const program = box({ color: "segment", guides: false });
+  const plain = box({ guides: false });
   // The ungrouped boxes stand on the category centres; the band is the category step.
   const centres = Object.fromEntries(COUNTRIES.map((country, index) => [country, center(items(plain, "main")[index])]));
   const band = program.resolvedScales[layer(program).encoding.x.scale].bandwidth;
@@ -134,15 +135,19 @@ test("the series is said at creation, appended by encodeColor or by editPlot, wi
   const edited = box({ guides: {} }).editPlot({ target: "main", color: "segment" });
   assert.equal(renderToSVG(appended), renderToSVG(created));
   assert.equal(renderToSVG(edited), renderToSVG(created));
-  // A box plot shows guides when asked for them: one made without guides
-  // gains no legend from the series either way.
-  const bare = box({ color: "segment" });
+  // Like every create facade, a box plot made without `guides` draws the
+  // default guides, and its series brings its legend either way; one made
+  // with `guides: false` gains none.
+  const unstated = box({ color: "segment" });
+  assert.deepEqual(legendLabels(unstated), SEGMENTS);
+  assert.equal(renderToSVG(box().encodeColor({ target: "main", field: "segment" })), renderToSVG(unstated));
+  const bare = box({ color: "segment", guides: false });
   assert.deepEqual(legendLabels(bare), []);
-  assert.equal(renderToSVG(box().encodeColor({ target: "main", field: "segment" })), renderToSVG(bare));
+  assert.equal(renderToSVG(box({ guides: false }).encodeColor({ target: "main", field: "segment" })), renderToSVG(bare));
 });
 
 test("turning a split box plot moves its series offsets to the other axis and back", () => {
-  const program = box({ color: "segment" });
+  const program = box({ color: "segment", guides: false });
   const parts = ["main", "mainWhisker", "mainWhiskerLowerCap", "mainWhiskerUpperCap", "mainOutliers"];
   const turned = program.editPlot({ orientation: "horizontal" });
   for (const id of parts) {
@@ -172,11 +177,13 @@ test("a colour on the category paints one box per category, as before", () => {
   assert.deepEqual(dataset(painted, "mainSummaryData").values, dataset(plain, "mainSummaryData").values);
   // Without guides (no legend takes room) the boxes stand exactly where the plain ones do.
   const geometry = program => items(program, "main").map(({ properties: { x, y, width, height } }) => ({ x, y, width, height }));
-  assert.deepEqual(geometry(box({ color: "country" })), geometry(box()));
+  assert.deepEqual(geometry(box({ color: "country", guides: false })), geometry(box({ guides: false })));
   assert.equal(new Set(items(painted, "main").map(item => item.properties.fill)).size, COUNTRIES.length);
   assert.deepEqual(legendLabels(painted), COUNTRIES);
-  // Appended to a box made without guides, the category colour brings no legend.
-  assert.deepEqual(legendLabels(box().encodeColor({ target: "main", field: "country" })), []);
+  // Appended, the category colour brings its legend as on every mark;
+  // a box made with `guides: false` gains none.
+  assert.deepEqual(legendLabels(box().encodeColor({ target: "main", field: "country" })), COUNTRIES);
+  assert.deepEqual(legendLabels(box({ guides: false }).encodeColor({ target: "main", field: "country" })), []);
 });
 
 test("removing the series colour returns the plot to one box per category", () => {

@@ -103,7 +103,8 @@ function nativeExpectations(program) {
   assert.equal(new Set(views.flatMap(view => view.items.map(item => item.key))).size, views.reduce((count, view) => count + view.items.length, 0));
   const assets = program.children.assets;
   assert.deepEqual(assets.semanticSpec.resources.map(resource => [resource.kind, resource.id, resource.revision]), [["image", "logo", 0], ["font", "font", 0]]);
-  assert.equal(assets.materializationConfigs.textMetrics.measurements.find(item => item.text === "AB").width, 28);
+  assert.ok(Math.abs(assets.materializationConfigs.textMetrics.measurements.find(item => item.text === "AB").width - 28) < 1e-3,
+    "a native measurer's minor versions differ in the last digits; widths compare at a thousandth of a pixel");
   assert.deepEqual(assets.graphicSpec.objects.logo.clip, { x: 60, y: 110, width: 80, height: 40 });
   assert.deepEqual(assets.graphicSpec.objects["logo-image-clip"].clip, { x: 70, y: 115, width: 40, height: 20 });
 }

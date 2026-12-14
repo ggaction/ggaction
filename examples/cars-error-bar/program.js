@@ -32,7 +32,7 @@ export function createCarsErrorBarOverlay(cars) {
     .encodeRadius({ value: 3 })
     .encodeOpacity({ value: 0.18 })
     .createErrorBar()
-    .createGuides()
+    .createGuides({ legend: false })
     .createTitle({
       text: "Acceleration by Origin",
       subtitle: "Observations and 95% mean confidence intervals"

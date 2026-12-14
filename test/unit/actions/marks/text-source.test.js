@@ -115,7 +115,7 @@ test("invalid explicit sources and source/data conflicts reject immutably", () =
   assert.equal(JSON.stringify(p), before);
 });
 
-test("source labels replay new scale bindings and clear until removed positions return", () => {
+test("source labels replay new scale bindings, and their drawn source keeps its positions", () => {
   const p = recipes[0].complete(recipes[0].create(data()))
     .createTextMark({ source: "point", dx: 2 }).encodeText({ field: "label" });
   const moved = p.encodeX({ target: "point", field: "x2", scale: { id: "revised-x", domain: [0, 5] } });
@@ -126,10 +126,14 @@ test("source labels replay new scale bindings and clear until removed positions 
   const edited = moved.editScale({ id: "revised-x", domain: [0, 10] });
   assert.equal(edited.graphicSpec.objects.text.items[1].properties.x,
     edited.graphicSpec.objects.point.items[1].properties.x + 2);
-  const incomplete = moved.removeEncoding({ target: "point", channel: "y" });
-  assert.deepEqual(incomplete.graphicSpec.objects.text.items, []);
-  const restored = incomplete.encodeY({ target: "point", field: "y" });
-  assert.deepEqual(restored.graphicSpec.objects.text, moved.graphicSpec.objects.text);
+  // A drawn source point needs its y: removing it is refused and nothing
+  // changes, and a replacement y moves the labels with the points.
+  const snapshot = JSON.stringify(moved);
+  assert.throws(() => moved.removeEncoding({ target: "point", channel: "y" }), /cannot remove the y position/);
+  assert.equal(JSON.stringify(moved), snapshot);
+  const replaced = moved.encodeY({ target: "point", field: "x" });
+  assert.equal(replaced.graphicSpec.objects.text.items[0].properties.y,
+    replaced.graphicSpec.objects.point.items[0].properties.y);
   assert.equal(p.graphicSpec.objects.text.items.length, 2);
 });
 

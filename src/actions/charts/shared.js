@@ -151,6 +151,8 @@ export function normalizeTargetOptions(value, label) {
   return { ...value };
 }
 
+// Every create action draws the guides that apply to its marks unless told
+// `guides: false`: omission and `{}` mean the same, whatever the kind.
 export function normalizeGuides(value, operation) {
   if (value === false) return false;
   if (value === undefined) return {};

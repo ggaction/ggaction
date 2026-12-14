@@ -1,4 +1,5 @@
 import { encodedProperty } from "./encodedProperty.js";
+import { restateEncodedField } from "./shared.js";
 import { valueOrField } from "../../core/diagnostics.js";
 import { validateGeoEncodingChannel } from "../../grammar/geo/encoding.js";
 import { validatePointShape } from "../../grammar/pointShapes.js";
@@ -165,6 +166,7 @@ const encodeSize = /* @__PURE__ */ action(
   },
   function (args = {}) {
     validateOptions(args, [...FIELD_OPTIONS, "value"], "encodeSize");
+    args = restateEncodedField(this, args, "size", { types: APPEARANCE_MARK_TYPES.encodeSize, options: FIELD_OPTIONS });
     const hasValue = Object.hasOwn(args, "value");
     if (hasValue === Object.hasOwn(args, "field")) {
       throw valueOrField("encodeSize");
@@ -196,6 +198,7 @@ const encodeShape = /* @__PURE__ */ action(
   },
   function (args = {}) {
     validateOptions(args, [...FIELD_OPTIONS, "value"], "encodeShape");
+    args = restateEncodedField(this, args, "shape", { types: APPEARANCE_MARK_TYPES.encodeShape, options: FIELD_OPTIONS });
     const hasValue = Object.hasOwn(args, "value");
     if (hasValue === Object.hasOwn(args, "field")) {
       throw valueOrField("encodeShape");
@@ -255,6 +258,7 @@ const encodeOpacity = /* @__PURE__ */ action(
   },
   function (args = {}) {
     validateOptions(args, OPACITY_OPTIONS, "encodeOpacity");
+    args = restateEncodedField(this, args, "opacity", { types: APPEARANCE_MARK_TYPES.encodeOpacity, options: OPACITY_OPTIONS });
     const hasValue = Object.hasOwn(args, "value");
     const hasField = Object.hasOwn(args, "field");
     if (hasValue === hasField) {

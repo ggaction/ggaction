@@ -214,7 +214,7 @@ export function createEncodedLayerInferencePrimitives(cars) {
       value: values.upperCaps.map(() => [])
     })
     .editGraphics({ target: "errorBarUpperCap", property: "opacity", value: 1 })
-    .createGuides()
+    .createGuides({ legend: false })
     .createTitle({
       text: "Acceleration by Origin",
       subtitle: "Observations and 95% mean confidence intervals"

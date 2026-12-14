@@ -8,6 +8,8 @@ This release makes a chart editable by appending one call: the call does not dep
 
 ### New actions
 
+- `removeFacet()` returns a faceted chart to the one chart it draws, keeping every edit appended after the facet.
+
 - **Box and violin plots split by a second field.** A `color` field other than the category (or a violin's split) draws one box or violin per category and series value, side by side in the band, with a series legend when the plot shows guides: `createBoxPlot({ color })`, `createViolinPlot({ color })`, `encodeColor({ target, field })` or `editPlot({ color })`. Quartiles, whiskers, outliers and densities are computed per category and series. `encodeDensity` category placement accepts `series: { field }` (`DensityPlacementSeries`), offsets accept a category-placed density area, and ranged bars accept `layoutSeries({ mode: "group" })`.
 - **`removeEncoding({ target, channel: "color" })` takes a series back off** a dot, lollipop, box or violin plot: one mark per category again, the same as a freshly made plot.
 
@@ -34,6 +36,13 @@ This release makes a chart editable by appending one call: the call does not dep
 - Both keep what was authored on the plot after it was created: mark paint, field and conditional encodings, labels, filters, selections, category order, axis, grid and legend edits, scale settings, statistics revised on the plot's own data, reference lines, overlays, and the plot's place among the marks drawn with it. A guide the author removed stays removed.
 
 ### Changed behavior
+
+- **A Canvas size is now the size of the whole figure for facets, grids and repeats**, and later title, legend, header and data edits keep it, taking their room from the cells. State a per-cell size with an exact `plot` or `editCanvas({ ..., target: { childPath: [], facetSource: true } })`. A responsive Canvas under a facet is met as the whole figure where the cells can be drawn narrower.
+- `facet`/`facetGrid`/`repeatCharts` on a facet revise it instead of failing; a data revision lets a partition that followed the data add or drop cells; unit edits appended to a facet reach every cell.
+
+- **One legend rule for every mark**: a field on a colour, stroke, shape or size channel gets a legend whenever guides are on, point colour, stroke and shape included; an appended encoding brings the legend the plot would have been created with, and marks on one scale share it. `createBoxPlot` draws axes, grid and legend by default like the other create facades; violin and gradient hues keep their colour legend.
+- A bare `createGuides()` brings back any missing axis, grid or legend; a suppressed legend stays removed. Restating `encodeHistogram`, `encodeDensity`, `encodeHorizon` or a field encoder keeps the options it already had, and an appended categorical colour on an area splits it into series as at creation.
+- `editLegend` on a mark with several categorical legends moves every block for layout-only options; any other change names the block (`ambiguous-legend-block`, `use: "editLegendBlock"`).
 
 - **Removals without `target` are never decided by the mark made last**: with several candidates they refuse with `ambiguous-resource` and `candidates`. A targetless request the current mark cannot take is refused, with the marks that take it in `candidates`.
 - A plot appended without `data` reads the author's data, never a plot's own summary or fit table. `ggaction/basic` gains `editCanvas`, and its types declare the editors its runtime has.
@@ -192,6 +201,8 @@ This release makes a chart editable by appending one call: the call does not dep
 - An overlay through points no longer needs `orderBy`: it runs along the axis that names the points (x through a scatter), and an order that was not stated follows the plot when it is turned.
 
 ### Errors and inspection
+
+- `removeEncoding` refuses to remove a position a drawn mark needs (`position-required`) and names a call that draws it again; an encoder call with no field, value or source is a typed `invalid-option`.
 
 - **Every refusal from validating a request carries a specific `code`**, and `use` always names an action the program has (the Basic entry drops a `use` it lacks and says the full entry has it); `target` is what that call addresses.
 - A table or part a plot made for its own marks is changed through the plot: `chart-owned` and `owned-mark` refusals name the plot and its editor.

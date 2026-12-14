@@ -18,5 +18,5 @@ export function createCarsPolarGuides(rows) {
     .encodeR({ field: "Horsepower", scale: { zero: true } })
     .encodeColor({ field: "Origin" })
     .encodePointRadius({ value: 3 })
-    .createGuides();
+    .createGuides({ legend: false });
 }

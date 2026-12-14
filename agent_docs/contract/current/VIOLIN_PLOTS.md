@@ -25,8 +25,8 @@ createViolinPlot({
 - `split`: `{ field, domain?: readonly [unknown, unknown] }`. Category field와 다른 field만 허용하고,
   domain 생략은 exactly two observed values에서 first-appearance order로 해결해 provenance에 저장한다.
 - `color`: string shorthand, ordinary categorical color object 또는 `{ value }`를 받는다. Category field나 split
-  field를 encode하면 색만 칠하며(offset 없음), category=color이고 legend를 명시하지 않으면 중복 legend를
-  생성하지 않는다. 그 밖의 field는 plot의 series다: density placement가 `series: { field }`를 받아
+  field를 encode하면 색만 칠하며(offset 없음), 다른 mark와 같이 color field는 범례를 만들며 category와 같은
+  field여도 같다(`guides: { legend: false }`만 막는다). 그 밖의 field는 plot의 series다: density placement가 `series: { field }`를 받아
   (category, series)마다 독립 density를 계산하고, area는 shared offset scale `${id}Offset`의
   `xOffset`/`yOffset`(category channel 쪽)으로 band 안에 나란히 놓인다. Series 값 수에는 제한이 없고
   각 violin은 자기 slot bandwidth의 `density.width` 비율을 쓴다. Split과 series는 함께 쓸 수 있다.
@@ -60,8 +60,8 @@ createViolinPlot({
   unknown/ambiguous data와 atomic failure.
 - Density/width: ✅ Covered — defaults, explicit bandwidth/extent/steps, shared/independent, full/half/split, unit/count,
   statistical weight, invalid band/side/split domain.
-- Appearance/guides: ✅ Covered — color, fill-following outline, redundant legend suppression, explicit legend,
-  axis/grid opt-out.
+- Appearance/guides: ✅ Covered — color, fill-following outline, category-colour legend, explicit legend,
+  legend/axis/grid opt-out.
 - Series color: ✅ Covered — (category, series)별 density가 해당 rows만의 density와 같음, band 안의 겹치지 않는
   slot, series legend, create/`encodeColor`/`editPlot({ color })` 동일 결과, `editPlot({ orientation })` 왕복,
   `removeEncoding({ channel: "color" })`가 fresh ungrouped plot과 같음, category/split color는 offset 없음.

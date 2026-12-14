@@ -75,8 +75,9 @@ createBoxPlot({
 - `width.band`, box fill/opacity/stroke/strokeWidth, median stroke/strokeWidth와 outlier fill/shape/radius/opacity를
   override할 수 있다. Outlier fill 기본값은 `#111111`이며, outlier layer에 color field encoding이 있으면
   fill을 명시하지 않은 `editBoxPlot` outlier 편집은 그 encoding을 유지한다. `outliers: false`는 Tukey summary를 유지하면서 outlier dataset/layer/graphic을 만들지 않는다.
-- Guide lifecycle은 기존 opt-in behavior를 보존한다. `guides` omission과 `false`는 guide를 만들지 않고,
-  explicit `{}` 또는 `CreateGuidesOptions`만 complete materialization 뒤 applicable guide를 wrapped child로 만든다.
+- Guide lifecycle은 모든 create facade와 같다([공통 facade guide 계약](BASIC_CHARTS.md#facade-guide-reuse)):
+  `guides` omission과 `{}`는 같은 뜻으로 complete materialization 뒤 applicable guide(axes와 value 방향 grid)를
+  wrapped child로 만들고, `false`만 만들지 않는다. x와 y가 모두 있어야 guide를 만든다.
   Deferred x/y authoring도 stored guide intent를 completion 시 replay한다. 호환 guide는 재사용하고 missing
   component만 생성하며 [공통 확보 계약](BASIC_CHARTS.md#facade-guide-reuse)을 따른다.
 - `color` accepts the existing categorical string field, categorical field/scale, or constant value encoding vocabulary. It calls
@@ -89,9 +90,9 @@ createBoxPlot({
   category bandwidth, paddingInner 0)의 offset encoding으로 category band 안에 나란히 놓이고, median은
   concrete body rect를 따른다. `width.band`는 자기 slot bandwidth의 비율이고 `width.pixels`는 slot 중심에
   고정 폭을 놓는다. Offset channel은 category channel(vertical → `xOffset`, horizontal → `yOffset`)이다.
-  Config는 `markConfigs[id].boxPlot.series`에 series field를 저장한다. Series legend는 plot이 guide를
-  보여 줄 때(`guides`가 객체) 생기며 guide omission/`false`인 box plot은 나중에 color를 받아도 legend를
-  만들지 않는다.
+  Config는 `markConfigs[id].boxPlot.series`에 series field를 저장한다. Series legend는 다른 mark와 같이
+  plot이 legend를 보여 줄 때(`guides` 생략 또는 객체) 생기며, `guides: false`나 `legend: false`인 box plot은
+  나중에 color를 받아도 legend를 만들지 않는다.
   Simultaneous explicit `box.fill` and `color` are rejected as competing fill owners.
 - Discovery 역할은 deferred owner다. 생성 성공만으로 complete chart를 뜻하지 않으며 compatible x/y가
   완성돼야 geometry와 opt-in guide가 생긴다. 기존 mutable aggregate lifecycle은 유지한다.

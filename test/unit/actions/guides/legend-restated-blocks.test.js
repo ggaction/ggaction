@@ -36,9 +36,11 @@ test("the replaced block keeps what the request does not state", () => {
 });
 
 test("a fused size and shape legend replaces the size legend and joins blocks on its edge", () => {
-  const sized = scatter().createLegend({ target: "plot", channels: ["color"] })
+  const sized = scatter().removeLegend()
     .encodeShape({ target: "plot", field: "g" })
-    .encodeSize({ target: "plot", field: "g", fieldType: "nominal" });
+    .encodeSize({ target: "plot", field: "g", fieldType: "nominal" })
+    .createLegend({ target: "plot", channels: ["color"] })
+    .createLegend({ target: "plot", channels: ["size"] });
   assert.deepEqual(blocks(sized).map(([kind]) => kind), ["color", "size"]);
   const fused = sized.createLegend({ channels: ["size", "shape"], combine: "size-shape" });
   assert.deepEqual(blocks(fused), [["color", ["color"], "right"], ["series", ["shape", "size"], "right"]]);
