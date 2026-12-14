@@ -15,9 +15,21 @@ export async function testNodeConsumer(directory) {
   await writeFile(path.join(directory, "responsive-public.js"),
     (await readFile(new URL("../../examples/responsive-guides/program.js", import.meta.url), "utf8"))
       .replace('"../../src/index.js"', '"ggaction"'));
-  await writeFile(path.join(directory, "identity-equivalence.js"),
-    (await readFile(new URL("../../test/support/identity-equivalence.js", import.meta.url), "utf8"))
-      .replace('"../../src/renderers/svg.js"', '"ggaction/svg"'));
+  // The equivalence helper compares parts of two programs (a graphicSpec, one
+  // mark's items), which the public sameChart does not take. Its normalizer is
+  // the library's own, staged beside it with the modules it reads, so the
+  // installed consumer and the source tests cannot drift apart.
+  await mkdir(path.join(directory, "meaning"), { recursive: true });
+  for (const module of ["programMeaning.js", "contentDigest.js", "sha256.js"]) {
+    await writeFile(path.join(directory, "meaning", module),
+      await readFile(new URL(`../../src/core/${module}`, import.meta.url)));
+  }
+  const staged = (await readFile(new URL("../../test/support/identity-equivalence.js", import.meta.url), "utf8"))
+    .replace('"../../src/renderers/svg.js"', '"ggaction/svg"')
+    .replace('"../../src/inspection.js"', '"ggaction/inspection"')
+    .replace('"../../src/core/programMeaning.js"', '"./meaning/programMeaning.js"');
+  assert.doesNotMatch(staged, /from "\.\.\//, "The staged equivalence helper imports nothing from the repository");
+  await writeFile(path.join(directory, "identity-equivalence.js"), staged);
   await writeFile(path.join(directory, "linear-nearest-ticks-public.js"),
     (await readFile(new URL("../../examples/linear-nearest-ticks/program.js", import.meta.url), "utf8"))
       .replace('"../../src/index.js"', '"ggaction"'));
