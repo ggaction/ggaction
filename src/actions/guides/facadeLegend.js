@@ -2,7 +2,7 @@ import {colorSizeScaleIds} from "../../grammar/colorSizeLegend.js";
 import { resolveLegendCreationPlan } from "./legends/categorical/actions.js";
 import { resolveLegendStepConfig } from "./legends/creation.js";
 import { legendResourcePolicy } from "../../materialization/guides/resources.js";
-import { assertGuideOptions, guideConflict, sameGuideValue } from "./reuse.js";
+import { assertGuideOptions, guideConflict, sameGuideValue, statedAbout } from "./reuse.js";
 import { CATEGORICAL_LEGEND_KINDS } from "../../grammar/legendBlocks.js";
 
 // Whether the legend a plot would draw is the one the chart already has: the
@@ -50,6 +50,8 @@ const states = explicit => Object.keys(explicit).some(key => !["position", "at",
 export function planFacadeLegend(program, layer, args, explicit = args) {
   const plan = resolveLegendCreationPlan(program, args, [layer]);
   const steps = [];
+  // What is compared with a legend that already stands.
+  const stated = statedAbout(explicit, said => said.legend);
   for (const step of plan.steps) {
     const { kind, config } = resolveLegendStepConfig(program, step);
     const stored = program.guideConfigs.legend?.[kind];
@@ -67,7 +69,7 @@ export function planFacadeLegend(program, layer, args, explicit = args) {
       // A legend that explains something the chart's legends do not is added
       // beside them, in the block its kind has free.
       if (occupied !== undefined) {
-        if (states(explicit)) guideConflict(`${kind} legend slot belongs to an incompatible legend family`, "editLegend");
+        if (states(stated)) guideConflict(`${kind} legend slot belongs to an incompatible legend family`, "editLegend");
         continue;
       }
       // The mark's own categorical legend is one legend: a further channel of
@@ -83,12 +85,12 @@ export function planFacadeLegend(program, layer, args, explicit = args) {
       // The block this legend would take shows something else: the legend the
       // chart has stands, and this plot is drawn without one of its own. A
       // request that states its legend is told the block is taken.
-      const differs = sameLegend(program, kind, config, stored, explicit);
+      const differs = sameLegend(program, kind, config, stored, stated);
       if (differs !== undefined) {
-        if (states(explicit)) guideConflict(differs, "editLegend");
+        if (states(stated)) guideConflict(differs, "editLegend");
         continue;
       }
-      assertLegendAppearance(kind, config, stored, explicit);
+      assertLegendAppearance(kind, config, stored, stated);
     }
   }
   const first = plan.steps[0];

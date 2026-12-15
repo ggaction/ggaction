@@ -7,9 +7,7 @@ import { validateAxisArgs } from "./axes/axis.js";
 import { axisComponentDisabled, hasAxisComponent } from "./axes/components.js";
 import { validateAxisTickGroupArgs } from "./axes/tickGroups.js";
 import { findCoordinate } from "../../selectors/coordinates.js";
-import {
-  assertGuideOptions, guideConflict, resolveStoredGuideCoordinate, sameGuideValue
-} from "./reuse.js";
+import { assertGuideOptions, guideConflict, resolveStoredGuideCoordinate, sameGuideValue, statedAbout } from "./reuse.js";
 
 export function scopeFacadeAxes(program, layer, args) {
   const descriptor = validateAxesArgs(args);
@@ -78,7 +76,7 @@ function tickMode(config) {
     : config?.mode === "count" ? { count: config.count } : {};
 }
 
-function planAxis(program, channel, args, explicit) {
+function planAxis(program, channel, args, explicit, stated = explicit) {
   const prefix = channel.toUpperCase();
   const axisId = args.id ?? channel;
   const guide = program.semanticSpec.guides.axis?.[axisId];
@@ -100,7 +98,7 @@ function planAxis(program, channel, args, explicit) {
     }
     const shown = Object.entries(program.semanticSpec.guides.axis ?? {}).filter(([id, other]) =>
       (other.channel ?? id) === channel && other.scale === args.scale);
-    if (shown.length > 0) return planAxis(program, channel, { ...args, id: shown[0][0] }, explicit);
+    if (shown.length > 0) return planAxis(program, channel, { ...args, id: shown[0][0] }, explicit, stated);
     const free = id => program.semanticSpec.guides.axis?.[id] === undefined && program.guideConfigs.axis?.[id] === undefined;
     const id = [args.scale, `${args.scale}Axis`].find(free);
     if (id === undefined) return [];
@@ -112,6 +110,8 @@ function planAxis(program, channel, args, explicit) {
     return [{ op: `create${prefix}Axis`, args: added,
       ...(explicit.title === undefined && added.title !== false ? { otherwise: [{ ...added, title: false }] } : {}) }];
   }
+  // The axis stands: from here the request is compared with it.
+  explicit = stated;
   if (explicit.offset !== undefined && explicit.offset !== (configs.frame?.offset ?? 0)) {
     guideConflict(`${channel} axis uses a different frame offset`, editor);
   }
@@ -189,19 +189,24 @@ export function planFacadeAxes(program, layer, scoped, explicit = {}) {
   }
   if (scoped.coordinate.type === "polar") {
     return ["theta", "radius"].flatMap(channel => scoped[channel] === false ? []
-      : planPolarAxis(program, channel, scoped[channel], explicit[channel] ?? {}));
+      : planPolarAxis(program, channel, scoped[channel], explicit[channel] ?? {},
+        statedAbout(explicit[channel] ?? {}, said => said.axes?.[channel])));
   }
+  const stated = (channel, index) => statedAbout(
+    (index === undefined ? explicit[channel] : explicit[channel]?.[index]) ?? {},
+    said => index === undefined ? said.axes?.[channel] : said.axes?.[channel]?.[index]);
   return ["x", "y"].flatMap(channel => scoped[channel] === false ? []
     : Array.isArray(scoped[channel])
-      ? scoped[channel].flatMap((entry, index) => planAxis(program, channel, entry, explicit[channel]?.[index] ?? {}))
-      : planAxis(program, channel, scoped[channel], explicit[channel] ?? {}));
+      ? scoped[channel].flatMap((entry, index) => planAxis(program, channel, entry, explicit[channel]?.[index] ?? {}, stated(channel, index)))
+      : planAxis(program, channel, scoped[channel], explicit[channel] ?? {}, stated(channel)));
 }
 
-function planPolarAxis(program, channel, args, explicit) {
+function planPolarAxis(program, channel, args, explicit, stated = explicit) {
   const prefix = polarPrefix(channel);
   const guide = program.semanticSpec.guides.axis?.[channel];
   const configs = program.guideConfigs.axis?.[channel] ?? {};
   if (guide === undefined && Object.keys(configs).length === 0) return [{ op: `create${prefix}Axis`, args }];
+  explicit = stated;
   if (guide?.scale !== args.scale || resolveStoredGuideCoordinate(program, guide, channel) !== args.coordinate) {
     guideConflict(`${channel} axis uses a different coordinate or scale`);
   }

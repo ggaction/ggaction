@@ -7,7 +7,7 @@ import { resolveGuideOptions } from "./guides.js";
 import { resolveGridOptions } from "./grids/grid.js";
 import { gridNames, validateGridCreateArgs } from "./grids/resolve.js";
 import { scopeFacadeAxes, planFacadeAxes } from "./facadeAxes.js";
-import { assertGuideOptions, guideConflict, resolveStoredGuideCoordinate } from "./reuse.js";
+import { assertGuideOptions, guideConflict, resolveStoredGuideCoordinate, statedAbout } from "./reuse.js";
 import { planFacadeLegend } from "./facadeLegend.js";
 import { createLegendFromPlan } from "./legends/categorical/actions.js";
 import { sharedLegendPlacement } from "./legends/group.js";
@@ -62,7 +62,7 @@ function planGrid(program, args, explicit) {
       guideConflict(`${direction} grid uses a different coordinate or scale`, "editGrid");
     }
     const { scale, coordinate, ...appearance } = option;
-    assertGuideOptions(appearance, config, `${direction} grid`, "editGrid");
+    assertGuideOptions(statedAbout(appearance, said => said.grid?.[direction]), config, `${direction} grid`, "editGrid");
     return [];
   });
 }

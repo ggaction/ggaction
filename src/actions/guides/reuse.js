@@ -1,5 +1,6 @@
 import { isPlainObject } from "../../core/immutable.js";
 import { annotateError } from "../../core/diagnostics.js";
+import { resolveRotation } from "../../grammar/rotation.js";
 
 export function sameGuideValue(left, right) {
   if (left === right) return true;
@@ -27,6 +28,43 @@ export function guideConflict(label, use) {
   { code: "incompatible-resource", reason: "guide-conflict", ...(use === undefined ? {} : { use }) });
 }
 
+// A guide stores what a request resolves to: `"auto"` asks for what the
+// library works out and stores nothing, and a rotation is stored in radians
+// whichever unit it was written in. A request is compared as it resolves.
+function agrees(key, value, stored) {
+  if (sameGuideValue(value, stored)) return true;
+  if (stored === undefined) return value === "auto";
+  if (key !== "rotation" || !Number.isFinite(stored)) return false;
+  try {
+    return Math.abs(resolveRotation(value) - stored) < 1e-12;
+  } catch {
+    return false;
+  }
+}
+
+// A plot rebuilt from its record says again the guides it was made with. A
+// guide that still stands once the plot is taken away shows what its author
+// left since, so the record's words are no claim against it: only what the
+// revising request itself states about a standing guide is compared with it.
+let revising;
+export function withRevisedGuides(stated, run) {
+  const previous = revising;
+  revising = isPlainObject(stated) ? stated : {};
+  try {
+    return run();
+  } finally {
+    revising = previous;
+  }
+}
+
+// What is said about one standing guide: the request's own words (`explicit`),
+// or during a revision what `read` finds in the revising request's guides.
+export function statedAbout(explicit, read) {
+  if (revising === undefined) return explicit;
+  const said = read(revising);
+  return isPlainObject(said) ? said : {};
+}
+
 // Only explicit choices constrain existing appearance. Omitted defaults never
 // overwrite an earlier author's title, placement, or style.
 export function assertGuideOptions(requested, stored, label, use) {
@@ -35,7 +73,7 @@ export function assertGuideOptions(requested, stored, label, use) {
       assertGuideOptions(Object.fromEntries(value.entries()), Object.fromEntries(stored[key].entries()), `${label}.${key}`, use);
     } else if (isPlainObject(value) && isPlainObject(stored?.[key])) {
       assertGuideOptions(value, stored[key], `${label}.${key}`, use);
-    } else if (!sameGuideValue(value, stored?.[key])) {
+    } else if (!agrees(key, value, stored?.[key])) {
       guideConflict(`${label}.${key} differs from the existing guide`, use);
     }
   }

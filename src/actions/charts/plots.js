@@ -1,4 +1,5 @@
 import { action, getWrappedActionMetadata, registerActionResultPolicy, registerActionRoute, restatesRecordedRequest } from "../../core/action.js";
+import { withRevisedGuides } from "../guides/reuse.js";
 import { withPositionScaleBindings } from "../encodings/position/scope.js";
 import { annotateError, getErrorDetails, nothingStated, unavailableField } from "../../core/diagnostics.js";
 import { callText, useDetails, workingCall } from "../../core/suggestion.js";
@@ -995,10 +996,11 @@ export function revisePlot(program, owner, said, operation, { whole = false } = 
   const revised = plain ? ["color", "group"] : [...Object.entries({ color: "color", groupBy: "group" })
     .filter(([word]) => Object.hasOwn(changes, word)).map(([, channel]) => channel), ...(repaints ? ["color"] : []),
   ...(keptSeries && Object.hasOwn(changes, "color") ? ["group"] : [])];
-  admitRevision(program, owner, current.action, { data: current.source, ...options }, operation);
+  withRevisedGuides(changes.guides, () =>
+    admitRevision(program, owner, current.action, { data: current.source, ...options }, operation));
   try {
-    return rebuild(from, findLayer(from, owner.id), current, operation,
-      { action: current.action, options, kind, roles, authored: program, revised });
+    return withRevisedGuides(changes.guides, () => rebuild(from, findLayer(from, owner.id), current, operation,
+      { action: current.action, options, kind, roles, authored: program, revised }));
   } catch (error) {
     // An option the plot's create action does not take is refused in the
     // words of the request that named it.
@@ -1190,7 +1192,7 @@ export const switchMark = /* @__PURE__ */ action(
       ...(current.options.guides === undefined ? {} : { guides: current.options.guides }) };
     // A series bound after the plot was made is put down with the request.
     const from = plain ? withoutLiveSeries(this, owner.id, roles.along, current.source) : this;
-    return rebuild(from, findLayer(from, owner.id), current, operation, { action: definition.action, options, kind, authored: this,
+    return withRevisedGuides(given.guides, () => rebuild(from, findLayer(from, owner.id), current, operation, { action: definition.action, options, kind, authored: this,
       revised: plain ? ["color", "group"] : [],
       // The series is the one the plot was handed over with: a category that
       // separates the marks of a plot without a category axis is still its category.
@@ -1199,7 +1201,7 @@ export const switchMark = /* @__PURE__ */ action(
       made: { ...spellRoles(current.kind, current.roles, { series: seriesField(current.kind, current.roles) !== undefined &&
           drawsSeries(current.kind) }),
         ...(current.options.coordinate === undefined ? {} : { coordinate: current.options.coordinate }),
-        ...(current.options.guides === undefined ? {} : { guides: current.options.guides }) } });
+        ...(current.options.guides === undefined ? {} : { guides: current.options.guides }) } }));
   })
 );
 
