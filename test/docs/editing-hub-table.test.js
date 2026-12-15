@@ -32,7 +32,7 @@ const CASES = {
     ["bar", "dot", "lollipop", "pie"]],
   "Order categories by another measure": [p => p.orderCategories({ by: { field: "price", aggregate: "mean" },
     direction: "descending" }), ["bar", "dot", "lollipop", "box", "violin", "pie"]],
-  "Show another statistic (aggregate) of the same field": [p => p.encodeY({ aggregate: "mean" }), ["bar", "line"]],
+  "Change the statistic (aggregate) of the same field": [p => p.encodeY({ aggregate: "mean" }), ["bar", "line"]],
   "Change or switch the chart type, such as to a line or dot chart": [(p, kind) =>
     p.switchMark(["histogram", "ecdf"].includes(kind) ? { to: "line", x: "country" } : { to: "line" })],
   "Show only some marks": [p => p.filterMarks({ field: "country", op: "neq", value: "US" }).removeMarkFilter()],

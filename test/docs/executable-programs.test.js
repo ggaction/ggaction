@@ -10,6 +10,7 @@ import { assertDocumentationRendering, documentationEnvironment } from "../suppo
 import { testTutorialConsumers } from "../../scripts/tutorial-consumer.js";
 import { docInputs, datasetValues } from "../support/docs-inputs.js";
 import { renderToSVG } from "../../src/renderers/svg.js";
+import { getErrorDetails } from "ggaction/diagnostics";
 
 // A behavioural sentence beside a snippet is checked here, from the snippet's own results.
 function assertDocumentedClaims(example, results) {
@@ -31,6 +32,18 @@ function assertDocumentedClaims(example, results) {
     } else if (check.canvasLargerThan) {
       const [larger, smaller] = check.canvasLargerThan.map(name => named(name).graphicSpec.objects.canvas.properties);
       assert.ok(larger.width * larger.height > smaller.width * smaller.height, `${example.id}: ${check.canvasLargerThan[0]} has the larger Canvas`);
+    } else if (check.refuses) {
+      // A claimed refusal: the test fails when the call is accepted.
+      const { result, action, options, reason, use } = check.refuses;
+      assert.throws(() => named(result)[action](options), error => {
+        const details = getErrorDetails(error) ?? {};
+        assert.equal(details.reason, reason, `${example.id}: ${result}.${action} refuses with ${reason}`);
+        if (use !== undefined) {
+          assert.equal(details.use, use, `${example.id}: ${result}.${action} names ${use}`);
+          assert.equal(typeof named(result)[use], "function", `${example.id}: ${use} exists`);
+        }
+        return true;
+      }, `${example.id}: ${result}.${action} must be refused as the page says`);
     } else assert.fail(`${example.id}: unknown documented claim ${JSON.stringify(check)}`);
   }
 }

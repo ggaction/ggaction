@@ -10,8 +10,9 @@ datasets, marks, scales, and guides it has, how many items each mark draws, and
 what a call would do before you append it. Import it from `ggaction/inspection`;
 it works in the browser and in Node.js.
 
-Inspection never runs an action and never changes the program, its trace, or
-its drawn graphics. Every returned object is immutable and carries `version: 1`
+Inspection never changes the program, its trace, or its drawn graphics.
+`describeAction` runs the call it describes by default, on the immutable
+program, so the run changes nothing; `execute: false` skips the run. Every returned object is immutable and carries `version: 1`
 where its shape may change. Comparing two programs reuses the parts they share,
 so repeated comparisons stay fast and exact.
 

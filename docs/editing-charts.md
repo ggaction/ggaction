@@ -75,7 +75,7 @@ violin, ECDF, or pie chart unless the note says otherwise.
 | Change opacity | `encodeOpacity({ value })` |
 | Order categories by what the plot shows | `orderCategories({ direction: "descending" })` |
 | Order categories by another measure | `orderCategories({ by: { field, aggregate }, direction })` |
-| Show another statistic (aggregate) of the same field | `encodeY({ aggregate: "mean" })` (or `editPlot`, below) |
+| Change the statistic (aggregate) of the same field | `encodeY({ aggregate: "mean" })` (or `editPlot`, below) |
 | Change or switch the chart type, such as to a line or dot chart | `switchMark({ to: "line" })` (a histogram or ECDF names the category to lay the marks along: `switchMark({ to: "line", x: "country" })`) |
 | Show only some marks | `filterMarks({ field, op, value })`; undo with `removeMarkFilter()` |
 | Add data labels | `createMarkLabels()` (any plot; a box, gradient or raincloud plot labels its centre line) |
