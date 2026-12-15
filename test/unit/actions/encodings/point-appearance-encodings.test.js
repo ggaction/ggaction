@@ -1,3 +1,4 @@
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 import { assertEquivalentMeaning } from "../../../support/identity-equivalence.js";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -40,13 +41,13 @@ test("constant opacity removes only the target owner's opacity legend", () => {
     let other = source.createPointMark({ id: "other", data: "data" })
       .encodeX({ field: "x" }).encodeY({ field: "y" });
     if (shared) other = other.encodeOpacity({ field: "amount" });
-    const snapshot = JSON.stringify(other);
+    const snapshot = stateSnapshot(other);
     const after = other.encodeOpacity({ target: "other", value: 0.5 });
     assert.equal(after.guideConfigs.legend.opacity.target, "points");
     assert.deepEqual(after.guideConfigs.legend.opacity, source.guideConfigs.legend.opacity);
     assert.equal(after.graphicSpec.objects.other.items[0].properties.opacity, 0.5);
     assert.equal(after.encodeOpacity({ target: "points", value: 0.5 }).guideConfigs.legend?.opacity, undefined);
-    assert.equal(JSON.stringify(other), snapshot);
+    assertStateUnchanged(other, snapshot);
   }
 });
 

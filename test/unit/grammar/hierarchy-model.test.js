@@ -7,6 +7,8 @@ import { layoutHierarchyTree } from "../../../src/grammar/hierarchy/tree.js";
 import { layoutHierarchyPartition } from "../../../src/grammar/hierarchy/partition.js";
 import { layoutHierarchyTreemap } from "../../../src/grammar/hierarchy/treemap.js";
 import { hierarchyRows } from "../../oracles/hierarchy.js";
+import { assertStateUnchanged } from "../../support/program-state.js";
+import { assertClose } from "../../support/numeric-assertions.js";
 
 const make = () => normalizeHierarchyNodes(hierarchyRows);
 
@@ -19,7 +21,7 @@ test("shared hierarchy model indexing accepts canonical modes, empty values and 
       assert.equal(indexes.size, nodes.length);
       assert.ok(Number.isSafeInteger(work) && work >= 0);
       nodes.forEach((node, index) => assert.equal(indexes.get(node.key), index));
-      assert.equal(JSON.stringify(model), before);
+      assertStateUnchanged(model, before);
     }
   }
   const forest = normalizeHierarchyNodes([{ key: "a", parentKey: null, value: 1 }, { key: "b", parentKey: null, value: 2 }], { forest: true });
@@ -39,11 +41,11 @@ test("inclusive validation preserves subtraction-rounded residuals across orderi
     assert.deepEqual(tree.nodes.map(({ x, y }) => [x, y]), [[0, 0], [0, 3]]);
     const partition = layoutHierarchyPartition(ordered);
     assert.equal(partition.nodes[0].u1, 1);
-    assert.ok(Math.abs(partition.nodes[1].u1 - 2 / 9) < 1e-16);
+    assertClose(partition.nodes[1].u1, 2 / 9, { tolerance: 1e-16 });
     for (const method of ["slice-dice", "squarify"]) {
       const treemap = layoutHierarchyTreemap(ordered, { size: [90, 30], padding: 0, method });
       const rect = treemap.nodes[1].rect;
-      assert.ok(Math.abs((rect.x1 - rect.x0) * (rect.y1 - rect.y0) - 600) < 1e-12);
+      assertClose((rect.x1 - rect.x0) * (rect.y1 - rect.y0), 600, { tolerance: 1e-12 });
       assert.equal(treemap.nodes[0].totalValue, total);
     }
     assert.deepEqual(rows, before);

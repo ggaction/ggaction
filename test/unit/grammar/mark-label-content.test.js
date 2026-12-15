@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { normalizeMarkLabelContent, resolveMarkLabelValues } from "../../../src/grammar/markLabels.js";
 import { formatTextValue, validateTextFormat } from "../../../src/grammar/text.js";
+import { assertClose } from "../../support/numeric-assertions.js";
 
 function bar(aggregate = "sum", horizontal = false) {
   const category = { field: "category", fieldType: "nominal", scale: "category" };
@@ -28,8 +29,8 @@ test("shares normalize source values globally or within final categories", () =>
   const source = bar();
   const items = [item("A", [1]), item("A", [3]), item("B", [6]), item("B", [0])];
   const global = resolveMarkLabelValues(source, items, { content: "share" });
-  for (const [index, expected] of [0.1, 0.3, 0.6, 0].entries()) assert.ok(Math.abs(global[index] - expected) < 1e-15);
-  assert.ok(Math.abs(global.reduce((sum, value) => sum + value, 0) - 1) < 1e-15);
+  for (const [index, expected] of [0.1, 0.3, 0.6, 0].entries()) assertClose(global[index], expected, { tolerance: 1e-15 });
+  assertClose(global.reduce((sum, value) => sum + value, 0), 1, { tolerance: 1e-15 });
   assert.deepEqual(resolveMarkLabelValues(source, items, { content: "share", normalizeBy: "category" }), [0.25, 0.75, 1, 0]);
   assert.deepEqual(resolveMarkLabelValues(source, [], { content: "share" }), []);
   assert.deepEqual(normalizeMarkLabelContent(source, { content: "share" }), { content: "share", normalizeBy: "source" });

@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { chart, ChartProgram } from "../../../../src/ChartProgram.js";
 import { assertChartProgramsEquivalent } from "../../../support/chart-equivalence.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 const rows = [{ x: 1, weight: 1, group: "A" }, { x: 2, weight: 3, group: "B" }];
 const style = Object.freeze({ stroke: "navy", strokeWidth: 4, strokeDash: [6, 2], opacity: .4 });
@@ -38,13 +39,13 @@ test("Rule style preflights every field and value before any encoding child", ()
     encodeStroke(args) { calls.push(args); return super.encodeStroke(args); }
   }
   const program = position(source(new Probe()).createRuleMark());
-  const before = JSON.stringify(program);
+  const before = stateSnapshot(program);
   assert.equal(JSON.stringify(program.editRuleMark({}).markConfigs), JSON.stringify(program.markConfigs), "an edit that states nothing changes nothing");
   for (const args of [{ stroke: false }, { stroke: "" }, { strokeWidth: -1 },
     { strokeDash: [0, 0] }, { opacity: 2 }, { opacity: NaN }, { fill: "red" },
     { stroke: "red", strokeWidth: -1 }, { target: "missing", stroke: "red" }]) {
     assert.throws(() => program.editRuleMark(args));
-    assert.equal(JSON.stringify(program), before);
+    assertStateUnchanged(program, before);
   }
   assert.deepEqual(calls, []);
   assert.throws(() => source(new Probe()).createRuleMark({ stroke: "red", opacity: 2 }));

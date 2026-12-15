@@ -3,6 +3,7 @@ import test from "node:test";
 import { chart, hconcat } from "../../../src/index.js";
 import { projectAnimationEndpoint } from "../../../src/animation/endpoints.js";
 import { projectGraphAnimationState, animationGraphItemGeometry, animationGraphGeometryMatches } from "../../../src/materialization/animation/graph.js";
+import { assertStateUnchanged, stateSnapshot } from "../../support/program-state.js";
 
 const graph = () => chart().createCanvas({width:400,height:300,margin:20})
   .createData({id:"nodes",keyField:"id",values:[{id:"a"},{id:"b"},{id:"c"}]})
@@ -22,7 +23,7 @@ test("graph animation preparation reads exact completed layout values and native
   assert.equal(roles.filter(([kind,role])=>kind==="node"&&role==="body").length,3);
   assert.equal(roles.filter(([,role])=>role==="arrow").length,3);
   for(const [index,item]of state.items.entries())if(item)assert.ok(animationGraphGeometryMatches(endpoint.scene.nodes[index],animationGraphItemGeometry(state.groups[item.group],item)));
-  assert.ok(Object.isFrozen(group.nodes[0]));assert.equal(JSON.stringify(program),snapshot);
+  assert.ok(Object.isFrozen(group.nodes[0]));assertStateUnchanged(program, snapshot);
 });
 
 test("nested graph owners retain distinct scopes and a single shared prepared group per owner",()=>{
@@ -35,11 +36,11 @@ test("nested graph owners retain distinct scopes and a single shared prepared gr
 });
 
 test("malformed graph role and stale lineage fail without changing prior state",()=>{
-  const p=graph(),snapshot=JSON.stringify(p),graphicSpec=structuredClone(p.graphicSpec);
+  const p=graph(),snapshot=stateSnapshot(p),graphicSpec=structuredClone(p.graphicSpec);
   graphicSpec.objects.graphPlot.items[0].identity.lineage.resource.revision=9;
   const stale=p._clone({graphicSpec});assert.throws(()=>projectGraphAnimationState(stale,projectAnimationEndpoint(stale)),/revision|stale/);
   const altered=structuredClone(p.graphicSpec);altered.objects.graphPlot.items[0].identity.role="unknown";
   assert.throws(()=>projectGraphAnimationState(p._clone({graphicSpec:altered}),projectAnimationEndpoint(p._clone({graphicSpec:altered}))),/exact native item grain/);
-  assert.equal(JSON.stringify(p),snapshot);
+  assertStateUnchanged(p, snapshot);
   const empty=chart().createCanvas({width:20,height:20,margin:0});assert.deepEqual(projectGraphAnimationState(empty,projectAnimationEndpoint(empty)).groups,[]);
 });

@@ -40,6 +40,7 @@ import {
 import { releaseTidyTuesdaySourceCache } from
   "../support/datasets/tidytuesday.js";
 import { buildScenario } from "../support/scenarios/engine.js";
+import { assertClose } from "../support/numeric-assertions.js";
 
 let boundedGeneration;
 
@@ -544,14 +545,11 @@ test("isolates realistic descriptor generation in a disposable worker", async ()
   assert.equal(resources.wallTimeMs.merge > 0, true);
   assert.equal(resources.wallTimeMs.datasetGeneration > 0, true);
   assert.equal(resources.wallTimeMs.finalize > 0, true);
-  assert.equal(
-    Math.abs(resources.wallTimeMs.children - (
+  assertClose(resources.wallTimeMs.children, (
       resources.wallTimeMs.plan + resources.wallTimeMs.factorRequirements +
       resources.wallTimeMs.merge + resources.wallTimeMs.datasetGeneration +
       resources.wallTimeMs.finalize
-    )) < 1e-6,
-    true
-  );
+    ), { tolerance: 1e-6 });
 });
 
 test("isolates serial dataset execution in a bounded child process", async () => {

@@ -3,6 +3,7 @@ import test from "node:test";
 import { readFileSync } from "node:fs";
 import { planRelease } from "../../scripts/prepare-release.js";
 import { extractReleaseNotes } from "../../scripts/release-notes.js";
+import { assertStateUnchanged, stateSnapshot } from "../support/program-state.js";
 
 function files() { return {
   "knowledge/intent-taxonomy.json":JSON.stringify({packageVersion:"0.0.15",constraints:[]}),
@@ -18,7 +19,7 @@ function files() { return {
 const options={version:"0.0.16",date:"2026-09-14"};
 
 test("prepares all canonical version owners and promotes only unreleased notes without changing dependencies",()=>{
- const input=files(),before=JSON.stringify(input); const next=planRelease(input,options);
+ const input=files(),before=stateSnapshot(input); const next=planRelease(input,options);
  assert.equal(JSON.parse(next["package.json"]).version,"0.0.16");
  assert.match(next["docs/_config.yml"],/^version: 0\.0\.16$/m);
  assert.equal(JSON.parse(next["knowledge/intent-taxonomy.json"]).packageVersion,"0.0.16");
@@ -28,7 +29,7 @@ test("prepares all canonical version owners and promotes only unreleased notes w
  assert.match(next["src/version.js"],/"0\.0\.16"/);assert.match(next["README.md"],/`0\.0\.16`/);
  assert.equal(extractReleaseNotes(next["CHANGELOG.md"],"0.0.16"),"# ggaction 0.0.16\n\n### Fixed\n\n- Preserve user data.\n");
  assert.equal(extractReleaseNotes(next["CHANGELOG.md"],"0.0.15"),extractReleaseNotes(input["CHANGELOG.md"],"0.0.15"));
- assert.equal(JSON.stringify(input),before); assert.deepEqual(planRelease(next,options),next);
+ assertStateUnchanged(input, before); assert.deepEqual(planRelease(next,options),next);
 });
 
 test("preflight rejects drift, empty notes, invalid dates, downgrades and existing releases",()=>{

@@ -4,16 +4,17 @@ import {chart} from "../../../../src/index.js";
 import {chart as basic} from "../../../../src/basic.js";
 import {serializeProgram,deserializeProgram} from "../../../../src/persistence.js";
 import {decodeValue,encodeValue} from "../../../../src/persistence/codec.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 const rows=Object.freeze([{x:1,y:2,v:8},{x:2,y:3,v:17.5},{x:3,y:4,v:24.8}].map(Object.freeze));
 const scale={domain:[8,24.8],range:["yellow","red"]};
 function source(factory=chart) {return factory().createCanvas({width:600,height:500,margin:{left:70,top:70,right:180,bottom:70}}).createData({values:rows}).createScatterPlot({x:"x",y:"y",guides:false});}
 const fills=p=>p.graphicSpec.objects.scatterPlot.items.map(item=>item.properties.fill);
 test("new color options share immutable Full and Basic encoding and persistence",()=>{
  for(const factory of [chart,basic])for(const options of [{interpolate:"hcl",whitePoint:"d50"},{interpolate:"cubehelix",gamma:2.2},{type:"pow",exponent:3}]) {
-  const base=source(factory),before=serializeProgram(base),input=JSON.stringify(options);
+  const base=source(factory),before=serializeProgram(base),input=stateSnapshot(options);
   const p=base.encodeColor({field:"v",fieldType:"quantitative",scale:{...scale,...options}});
   assert.deepEqual(deserializeProgram(serializeProgram(p)).graphicSpec,p.graphicSpec);
-  assert.equal(serializeProgram(base),before);assert.equal(JSON.stringify(options),input);
+  assert.equal(serializeProgram(base),before);assertStateUnchanged(options, input);
   assert.deepEqual(p.semanticSpec.datasets[0].values,rows);
   assert.equal(p.graphicSpec.objects.scatterPlot.items.length,3);
  }

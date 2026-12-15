@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { chart } from '../../../../src/index.js';
 import { renderToSVG } from '../../../../src/renderers/svg.js';
 import { serializeProgram, deserializeProgram } from '../../../../src/persistence.js';
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 const rows=[{series:'A',x:1,y:2,z:3,w:10},{series:'B',x:2,y:3,z:4,w:12}];
 const base=()=>chart().createCanvas({width:800,height:650,margin:120}).createData({id:'data',values:rows});
 const radar=(fields=['x','y','z'])=>base().createRadarPlot({id:'radar',wide:{fields},groupBy:'series',color:'series'});
@@ -12,8 +13,8 @@ test('Radar dimension revisions preserve grouping, current appearance, guide sty
  const before=radar().editLineMark({target:'radar',strokeWidth:4,opacity:.45})
    .editThetaAxis({labels:{fontSize:15}}).editLegend({target:'radar',position:'bottom'});
  const snapshot=serializeProgram(before), input={target:'radar',wide:{fields:['w','y','x','z']}};
- const inputSnapshot=JSON.stringify(input), after=before.editRadarPlot(input);
- assert.deepEqual(serializeProgram(before),snapshot);assert.equal(JSON.stringify(input),inputSnapshot);
+ const inputSnapshot=stateSnapshot(input), after=before.editRadarPlot(input);
+ assert.deepEqual(serializeProgram(before),snapshot);assertStateUnchanged(input, inputSnapshot);
  assert.deepEqual(after.resolvedScales.theta.domain,input.wide.fields);
  assert.deepEqual(after.resolvedScales.radius.domain,[1,12]);
  assert.deepEqual(after.semanticSpec.layers[0].encoding.group,before.semanticSpec.layers[0].encoding.group);

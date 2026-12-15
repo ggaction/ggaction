@@ -3,6 +3,7 @@ import test from "node:test";
 
 import { chart } from "../../../../src/index.js";
 import { linearCommandPoints } from "../../../support/path.js";
+import { assertClose } from "../../../support/numeric-assertions.js";
 
 const rows = Object.freeze([
   Object.freeze({ id: "north", x: 0, y: 0, angle: 0, group: "A" }),
@@ -67,7 +68,7 @@ test("rotates point paths clockwise while preserving equal area", () => {
   assert.equal(encoded.graphicSpec.objects.points.type, "collection");
   assert.equal(northTip.y < 90, true);
   assert.equal(eastTip.x > 90, true);
-  assert.equal(Math.abs(polygonArea(north) - polygonArea(east)) < 1e-9, true);
+  assertClose(polygonArea(north), polygonArea(east), { tolerance: 1e-9 });
 });
 
 test("reassigns constant and field angle atomically and removes to baseline", () => {

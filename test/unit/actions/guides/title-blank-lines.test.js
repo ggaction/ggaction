@@ -3,6 +3,8 @@ import test from "node:test";
 import {chart} from "../../../../src/index.js";
 import {renderToSVG} from "../../../../src/renderers/svg.js";
 import {serializeProgram, deserializeProgram} from "../../../../src/persistence.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
+import { assertClose } from "../../../support/numeric-assertions.js";
 
 const base = (factory = chart) => factory().createCanvas({width:800,height:800,margin:250});
 const properties = (program, id) => {
@@ -22,7 +24,7 @@ for (const position of ["top","bottom","left","right"]) {
       assert.deepEqual(properties(program,"chartSubtitle").map(p => p.text),["Source","Credit"]);
       const axis = ["top","bottom"].includes(position) ? "y" : "x";
       assert.equal(Math.abs(properties(program,"chartTitle")[1][axis] - properties(program,"chartTitle")[0][axis]),24);
-      assert.ok(Math.abs(Math.abs(properties(program,"chartSubtitle")[1][axis] - properties(program,"chartSubtitle")[0][axis])-19.2)<1e-10);
+      assertClose(Math.abs(properties(program,"chartSubtitle")[1][axis] - properties(program,"chartSubtitle")[0][axis]), 19.2, { tolerance: 1e-10 });
       const withVisibleSentinels = base(factory).createTitle({
         ...options, position, text:options.text.replaceAll("\n\n","\ni\n").replace(/^\n/,"i\n").replace(/\n$/,"\ni"),
         subtitle:options.subtitle.replaceAll("\n\n","\ni\n").replace(/^\n/,"i\n").replace(/\n$/,"\ni")
@@ -34,10 +36,10 @@ for (const position of ["top","bottom","left","right"]) {
       assert.equal(program.semanticSpec.title.subtitle,options.subtitle);
       assert.doesNotThrow(() => renderToSVG(program));
       assert.deepEqual(deserializeProgram(serializeProgram(program)).graphicSpec,program.graphicSpec);
-      const before = JSON.stringify(program);
+      const before = stateSnapshot(program);
       const changed = program.editCanvas({width:840});
       assert.deepEqual(changed.graphicSpec,base(factory).editCanvas({width:840}).createTitle({...options,position}).graphicSpec);
-      assert.equal(JSON.stringify(program),before);
+      assertStateUnchanged(program, before);
   });
 }
 
@@ -53,7 +55,7 @@ test("edits reconcile a single painted line, multiple painted lines and subtitle
   assert.equal(multiple.graphicSpec.objects.chartTitle.items.length,2);
   assert.equal(multiple.graphicSpec.objects.chartSubtitle,undefined);
   assert.deepEqual(multiple.editTitle({text:"Alpha",subtitle:"Source"}).graphicSpec,original.graphicSpec);
-  assert.equal(JSON.stringify(original),snapshot);
+  assertStateUnchanged(original, snapshot);
 });
 
 test("hard blanks and wrapping retain explicit lineHeight and reject whole empty multiline text atomically", () => {
@@ -63,13 +65,13 @@ test("hard blanks and wrapping retain explicit lineHeight and reject whole empty
   assert.equal(ys[1]-ys[0],15);
   assert.equal(ys[2]-ys[1],30);
   assert.doesNotThrow(() => renderToSVG(p));
-  const snapshot = JSON.stringify(p);
+  const snapshot = stateSnapshot(p);
   for (const text of ["", "\n", "\r\n\r\n", "\r\n\r"]) {
     assert.throws(() => p.editTitle({text}),/non-empty/);
     assert.throws(() => p.editTitle({subtitle:text}),/non-empty/);
     assert.throws(() => base().createTitle({text}),/non-empty/);
   }
-  assert.equal(JSON.stringify(p),snapshot);
+  assertStateUnchanged(p, snapshot);
 });
 
 test("faceted parent titles skip blank painted lines while reserving the complete reading block", () => {

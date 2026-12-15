@@ -10,6 +10,7 @@ import {
   validateRadialRange,
   validateThetaRange
 } from "../../../src/grammar/polar.js";
+import { assertClose } from "../../support/numeric-assertions.js";
 
 test("resolves the canonical Polar direction convention", () => {
   assert.deepEqual(polarDirection(0), { x: 0, y: -1 });
@@ -112,8 +113,8 @@ test("maps public degrees clockwise from 12 o'clock", () => {
   ];
   for (const [theta, expected] of cases) {
     const actual = polarToCartesian({ theta, radius: 60, frame });
-    assert.equal(Math.abs(actual.x - expected.x) < 1e-10, true);
-    assert.equal(Math.abs(actual.y - expected.y) < 1e-10, true);
+    assertClose(actual.x, expected.x, { tolerance: 1e-10 });
+    assertClose(actual.y, expected.y, { tolerance: 1e-10 });
   }
 });
 

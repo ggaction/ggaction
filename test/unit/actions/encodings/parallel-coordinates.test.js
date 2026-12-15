@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { chart } from "../../../../src/ChartProgram.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 const rows = Object.freeze([
   Object.freeze({ id: "a", amount: 0, grade: "high", score: 50 }),
@@ -115,7 +116,7 @@ test("treats the Parallel key as a dataset field rather than a resource id", () 
 
 test("rejects invalid Parallel assignments without changing the prior program", () => {
   const before = base();
-  const serialized = JSON.stringify(before);
+  const serialized = stateSnapshot(before);
 
   assert.throws(
     () => before.encodeParallelCoordinates({
@@ -143,7 +144,7 @@ test("rejects invalid Parallel assignments without changing the prior program", 
       }),
     /Duplicate Parallel key/
   );
-  assert.equal(JSON.stringify(before), serialized);
+  assertStateUnchanged(before, serialized);
 });
 
 test("rematerializes Parallel dimensions after Canvas, data, and scale edits", () => {

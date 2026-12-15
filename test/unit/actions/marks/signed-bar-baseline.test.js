@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { within } from "../../../support/numeric-assertions.js";
 
 import { chart } from "../../../../src/index.js";
 import { mapContinuousScaleValues } from
@@ -39,9 +40,7 @@ function build(values, layout, scale) {
     .encodeBarWidth({ band: 0.7 });
 }
 
-function approximatelyEqual(actual, expected) {
-  assert.equal(Math.abs(actual - expected) < 1e-9, true);
-}
+const approximatelyEqual = within(1e-9);
 
 test("uses zero as the grouped-bar baseline for mixed signed values", () => {
   const program = build(mixed, "group");

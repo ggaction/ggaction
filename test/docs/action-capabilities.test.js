@@ -1,3 +1,4 @@
+import { assertRefusedUntouched } from "../support/program-state.js";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
@@ -185,9 +186,7 @@ test("verifies independent stroke and legend support for every documented mark",
   }
   for (const kind of ["line", "area"]) {
     const base = strokeConsumer(kind);
-    const before = JSON.stringify(base);
-    assert.throws(() => base.encodeStroke({ target: "mark", field: "x", fieldType: "quantitative" }), /series/);
-    assert.equal(JSON.stringify(base), before);
+    assertRefusedUntouched(base, () => base.encodeStroke({ target: "mark", field: "x", fieldType: "quantitative" }), /series/);
   }
 });
 

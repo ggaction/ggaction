@@ -5,7 +5,7 @@ import { chart, render } from "../../../../src/index.js";
 import { chart as basicChart } from "../../../../src/basic.js";
 import { renderToSVG } from "../../../../src/renderers/svg.js";
 import { createMockCanvasContext } from "../../../support/canvas.js";
-import { assertAtomicFailures } from "../../../support/program-state.js";
+import { assertAtomicFailures, assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 import { hasAction } from "../../../../src/core/programActions.js";
 
 function base(canvas = {}) {
@@ -49,7 +49,7 @@ for (const [axis, channel, prefix] of [["Theta", "theta", "theta"], ["Radial", "
 
   test(`${axis} components preserve geometry through every creation order and replay`, () => {
     const p = base();
-    const before = JSON.stringify(p);
+    const before = stateSnapshot(p);
     const expected = create(p);
     for (const order of permutations(parts)) {
       const q = create(p, order);
@@ -61,7 +61,7 @@ for (const [axis, channel, prefix] of [["Theta", "theta", "theta"], ["Radial", "
       assert.equal(edited.graphicSpec.objects[`${prefix}AxisTitle`].properties.fontWeight, 600);
       assert.deepEqual(edited.guideConfigs.axis[channel].labels, q.guideConfigs.axis[channel].labels);
     }
-    assert.equal(JSON.stringify(p), before);
+    assertStateUnchanged(p, before);
   });
 
   test(`${axis} restores an omitted title and recreates a removed axis`, () => {

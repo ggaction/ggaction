@@ -8,6 +8,7 @@ import { chromium } from "playwright";
 import { startStaticServer } from "../support/static-server.js";
 import { openBrowserPage, assertNoBrowserErrors, closeBrowserWithEvidence } from "../support/browser.js";
 import { repositoryOutputPath } from "../support/test-output.js";
+import { assertClose } from "../support/numeric-assertions.js";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const families = ["color", "series", "stroke", "gradient", "strokeGradient", "interval", "strokeInterval", "size", "opacity", "strokeWidth"];
@@ -120,7 +121,7 @@ for (const family of [...families, "multi", "shared-color", "shared-gradient", "
       }, family);
       for (const record of records) {
         assert.ok(record.elements > 0, JSON.stringify(record));
-        assert.ok(Math.abs(record.occupiedTop - record.top) < 0.01, JSON.stringify({ family, ...record }));
+        assertClose(record.occupiedTop, record.top, { tolerance: 0.01, message: JSON.stringify({ family, ...record }) });
         assert.ok(record.occupiedBottom <= record.dimensions[1], JSON.stringify(record));
         assert.deepEqual(record.canvas, record.dimensions);
         assert.equal(record.label, "Side legend geometry");

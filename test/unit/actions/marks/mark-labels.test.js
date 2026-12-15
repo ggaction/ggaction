@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { chart } from "../../../../src/index.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 const rows = [{ category: "A", value: 2 }, { category: "B", value: 6 }];
 function base() { return chart().createCanvas({ width: 480, height: 360, margin: 50 }).createData({ values: rows }); }
@@ -75,9 +76,9 @@ test("label layout is opt-in, lower edits replay it and removal releases its own
   const source = bars();
   assert.deepEqual(source.createMarkLabels({ layout: false }).graphicSpec, source.createMarkLabels().graphicSpec);
   const args = { content: "share", format: ".0%", layout: { axis: "y", leader: { strokeWidth: 2 } }, fontSize: 16 };
-  const original = JSON.stringify(args);
+  const original = stateSnapshot(args);
   const p = source.createMarkLabels(args);
-  assert.equal(JSON.stringify(args), original);
+  assertStateUnchanged(args, original);
   assert.deepEqual(p.trace.children.at(-1).children.map(child => child.op), ["createTextMark", "encodeText", "layoutLabels"]);
   const resized = p.editCanvas({ width: 600 }).editTextMark({ target: "barPlot-labels", rotation: { value: 10, unit: "degrees" } })
     .encodeText({ target: "barPlot-labels", content: "value", format: ".0f" });
@@ -93,7 +94,7 @@ test("label layout is opt-in, lower edits replay it and removal releases its own
 
 test("invalid facade options, content, styles and nested layout fail without state or trace changes", () => {
   const source = bars();
-  const snapshot = JSON.stringify(source);
+  const snapshot = stateSnapshot(source);
   for (const options of [
     { data: "data" }, { text: "alias" }, { source: "missing" }, { id: null },
     { field: "value", content: "value" }, { value: "", layout: {} }, { content: "unknown" },
@@ -103,7 +104,7 @@ test("invalid facade options, content, styles and nested layout fail without sta
     { layout: { leader: { strokeWidth: -1 } } }, { layout: { unknown: 1 } }
   ]) {
     assert.throws(() => source.createMarkLabels(options), undefined, JSON.stringify(options));
-    assert.equal(JSON.stringify(source), snapshot);
+    assertStateUnchanged(source, snapshot);
   }
   assert.throws(() => base().createMarkLabels(), /eligible source/);
   const two = source.createBarPlot({ id: "other", x: "category", y: "value", guides: false })

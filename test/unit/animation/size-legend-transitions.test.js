@@ -7,7 +7,7 @@ import { exportTransitionPlan, restoreTransitionPlan } from "../../../src/animat
 import { projectGuideAnimationState } from "../../../src/materialization/animation/guides.js";
 import { normalizeSizeLegendAnimationState, prepareSizeLegendInterpolation, sampleSizeLegendInterpolation } from "../../../src/materialization/animation/sizeLegendState.js";
 import { validateAnimationGuides } from "../../../src/animation/guideTracks.js";
-import { within } from "../../support/numeric-assertions.js";
+import { assertClose, within } from "../../support/numeric-assertions.js";
 
 const base = (legend = {}, scale = {}) => chart().createCanvas({ width: 700, height: 450, margin: { top: 120, bottom: 120, right: 220, left: 150 } })
   .createData({ id: "rows", values: [{ id: 1, x: 1, y: 1, v: 1 }, { id: 2, x: 100, y: 100, v: 100 }] })
@@ -128,7 +128,7 @@ test("size label maps keep hidden and hard-break raw values and exact measured f
   const reversed = base({}, { reverse: true });
   const reversedMiddle = entries(sampleTransition(plan(base(), reversed), 50));
   assert.ok(reversedMiddle.every(entry => entry.decision.kernel === "guide-geometry"));
-  for (const entry of reversedMiddle.filter(entry => entry.node.type === "circle")) assert.ok(Math.abs(entry.node.properties.radius - Math.sqrt(50 / Math.PI)) < 1e-10);
+  for (const entry of reversedMiddle.filter(entry => entry.node.type === "circle")) assertClose(entry.node.properties.radius, Math.sqrt(50 / Math.PI), { tolerance: 1e-10 });
   const descendingDomain = base({}, { domain: [100, 0] });
   assert.equal(entries(sampleTransition(plan(base(), descendingDomain), 50))[0].decision.reason, "scale-direction");
 });

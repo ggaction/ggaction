@@ -3,6 +3,7 @@ import test from "node:test";
 import { chart, prepareDataUpdate } from "../../../src/index.js";
 import { planDataUpdate } from "../../../src/actions/data/sourcePlan.js";
 import { serializeProgram, deserializeProgram } from "../../../src/persistence.js";
+import { assertStateUnchanged, stateSnapshot } from "../../support/program-state.js";
 
 const expression = { version: 2, registry: "standard@1", root: { type: "field", name: "x" } };
 const response = values => ({ text: JSON.stringify(values), mimeType: "application/json", encoding: "utf-8" });
@@ -51,7 +52,7 @@ test("source refresh planning bounds a deep dependency graph without host recurs
     }, parameterInputs: [] }]
   });
   const program = base._clone({ semanticSpec: { ...base.semanticSpec, datasets } });
-  const before = JSON.stringify(program.semanticSpec);
+  const before = stateSnapshot(program.semanticSpec);
   const plan = planDataUpdate(program, { kind: "revise", target: "raw", id: "fresh" });
   assert.equal(plan.revisionPlan.revisions.length, 6001);
   assert.equal(plan.revisionPlan.replacements.size, 6001);
@@ -59,5 +60,5 @@ test("source refresh planning bounds a deep dependency graph without host recurs
   for (let index = 1; index < plan.revisionPlan.revisions.length; index++) {
     assert.equal(plan.revisionPlan.revisions[index].source, plan.revisionPlan.revisions[index - 1].id);
   }
-  assert.equal(JSON.stringify(program.semanticSpec), before);
+  assertStateUnchanged(program.semanticSpec, before);
 });

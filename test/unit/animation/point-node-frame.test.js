@@ -6,6 +6,7 @@ import {cloneAndFreeze,isOwned} from '../../../src/core/immutable.js';
 import {prepareAnimationHitFrame} from '../../../src/interaction/hitProgram.js';
 import {createHitFrameBridge} from '../../../src/interaction/hitFrame.js';
 import {animationFrameProvenance} from '../../../src/animation/frameProvenance.js';
+import { assertStateUnchanged, stateSnapshot } from "../../support/program-state.js";
 const points=(margin=20)=>chart().createCanvas({width:300,height:200,margin})
  .createData({id:'rows',keyField:'id',values:[{id:'a',x:2,y:3}]}).createPointMark({id:'points',fill:'black'})
  .encodeX({field:'x',scale:{id:'x',domain:[0,10],nice:false}}).encodeY({field:'y',scale:{id:'y',domain:[0,10],nice:false}});
@@ -26,7 +27,7 @@ test('point frame tuples preserve native hit authority and immutable path clips 
   const bridge=createHitFrameBridge(prepareAnimationHitFrame(frame));
   try{assert.equal(bridge.hit({x:node.properties.x+node.offset[0],y:node.properties.y+node.offset[1]},{slop:0}).target.itemKey,decision.itemKey);}finally{bridge.dispose();}
   for(const fake of[Object.freeze({...frame}),cloneAndFreeze(structuredClone(frame))])assert.throws(()=>planTransition({from:fake,to,options:options(explicit)}));
-  const before=JSON.stringify(frame);assert.equal(isOwned(callerClip),false);assert.equal(Object.isFrozen(callerClip),false);callerClip.commands[0].x=17;assert.equal(JSON.stringify(frame),before);
+  const before=stateSnapshot(frame);assert.equal(isOwned(callerClip),false);assert.equal(Object.isFrozen(callerClip),false);callerClip.commands[0].x=17;assertStateUnchanged(frame, before);
   replay(plan,37);const rebased=planTransition({from:frame,to,options:options(explicit)});assert.equal(sampleTransition(rebased,0),frame);replay(rebased,50);
  }
 });
@@ -35,13 +36,13 @@ test('mixed point, geographic text and axis emissions finish as immutable owned 
  for(const explicit of[false,true]){
   const p=points(40).createXAxis({title:false,ticksAndLabels:{values:[0,5,10]}}),q=p.editScale({id:'x',domain:[0,20],nice:false});
   const g=chart().createCanvas({width:300,height:200,margin:0}).createGeometryData({id:'places',format:'geojson',coordinateKind:'planar',featureKey:'id',values:{type:'FeatureCollection',features:[{type:'Feature',id:'a',properties:{name:'Alpha'},geometry:{type:'Point',coordinates:[40,50]}}]}}).createProjection({id:'map',type:'identity'}).createCoordinate({type:'geo'}).createGeoPointMark({id:'places-mark'}).createMarkLabels({field:'name'});
-  const compose=(point,geo)=>hconcat({id:'mixed',programs:[{id:'point',program:point},{id:'geo',program:geo}]}),from=compose(p,g),to=compose(q,g.editProjection({scalePx:2})),saved=JSON.stringify([from,to]);
+  const compose=(point,geo)=>hconcat({id:'mixed',programs:[{id:'point',program:point},{id:'geo',program:geo}]}),from=compose(p,g),to=compose(q,g.editProjection({scalePx:2})),saved=stateSnapshot([from,to]);
   const plan=planTransition({from,to,options:options(explicit)}),frame=sampleTransition(plan,37);
   assert.ok(frame.decisions.some(d=>d.kernel==='cartesian-point'));assert.ok(frame.decisions.some(d=>d.kernel==='native-geo-text'));assert.ok(frame.scene.nodes.some(node=>node.type==='text'));
   frozen(frame);assert.ok(isOwned(frame.decisions));assert.ok(frame.decisions.every(isOwned));for(const node of frame.scene.nodes)assert.ok(isOwned(node));
   assert.throws(()=>{frame.scene.nodes[0].clip[0]=999;},TypeError);assert.throws(()=>{frame.scene.nodes.push(frame.scene.nodes[0]);},TypeError);
   replay(plan,37);const next=planTransition({from:frame,to,options:options(explicit)});replay(next,50);
   const proof=animationFrameProvenance(sampleTransition(next,50));assert.equal(Object.hasOwn(proof,'plan'),false);assert.equal(Object.hasOwn(proof,'previous'),false);
-  assert.equal(JSON.stringify([from,to]),saved);
+  assertStateUnchanged([from,to], saved);
  }
 });

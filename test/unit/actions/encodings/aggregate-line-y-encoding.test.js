@@ -4,6 +4,7 @@ import test from "node:test";
 
 import { chart } from "../../../../src/ChartProgram.js";
 import { linearPathCommands } from "../../../support/path.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 const rows = [
   { year: "2021-01-01", value: 10 },
@@ -213,13 +214,13 @@ test("validates aggregate line y requirements", () => {
     "mean"
   );
   assert.deepEqual(aggregateYPartial.graphicSpec.objects.trends.items, []);
-  const beforeInvalidType = JSON.stringify(aggregateYPartial);
+  const beforeInvalidType = stateSnapshot(aggregateYPartial);
   // A type the values do not have names the row that does not fit.
   assert.throws(
     () => aggregateYPartial.encodeX({ field: "year", fieldType: "quantitative" }),
     /Field "year" must contain a finite number at row 0/
   );
-  assert.equal(JSON.stringify(aggregateYPartial), beforeInvalidType);
+  assertStateUnchanged(aggregateYPartial, beforeInvalidType);
   const temporal = aggregateYPartial.encodeX({ field: "year", fieldType: "temporal" });
   assert.equal(temporal.semanticSpec.layers[0].encoding.x.fieldType, "temporal");
   assert.equal(temporal.graphicSpec.objects.trends.items[0].properties.commands.length, 2);

@@ -5,6 +5,7 @@ import { normalizeObservedGraph } from "../../src/grammar/graph/normalize.js";
 import { summarizeFlow } from "../../src/grammar/flow/model.js";
 import { layoutFlow } from "../../src/grammar/flow/layout.js";
 import { within } from "../support/numeric-assertions.js";
+import { assertStateUnchanged, stateSnapshot } from "../support/program-state.js";
 
 function graph(keys, edges, selfLoops = false) {
   return createGraphModel(keys.map(key => ({ key, attributes: {}, sourceRows: [] })),
@@ -111,7 +112,7 @@ test("fixed iteration relaxation stays deterministic, bounded and nonoverlapping
 });
 
 test("flow boundaries reject malformed descriptors and impossible budgets without changing input", () => {
-  const model = graph(["a", "b"], [["ab", "a", "b", 1]]), before = JSON.stringify(model);
+  const model = graph(["a", "b"], [["ab", "a", "b", 1]]), before = stateSnapshot(model);
   let called = false;
   const options = { get width() { called = true; return 100; } };
   assert.throws(() => layoutFlow(model, "dag", options), /accessors/);
@@ -120,7 +121,7 @@ test("flow boundaries reject malformed descriptors and impossible budgets withou
     assert.throws(() => layoutFlow(model, "dag", invalid));
   }
   assert.throws(() => layoutFlow(model, "unknown"));
-  assert.equal(JSON.stringify(model), before);
+  assertStateUnchanged(model, before);
 });
 
 test("explicit typed node order preserves distinct numeric, string and tuple keys", () => {

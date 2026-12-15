@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { within } from "../../support/numeric-assertions.js";
 import { chart } from "../../../src/index.js";
 import { planTransition, sampleTransition, serializeAnimation, deserializeAnimation } from "../../../src/animation.js";
 import { projectAnimationEndpoint } from "../../../src/animation/endpoints.js";
@@ -10,11 +11,7 @@ const values=[{id:"a",x:1,y:2,c:"A",g:"u"},{id:"b",x:2,y:4,c:"B",g:"u"},
   {id:"c",x:1,y:3,c:"A",g:"v"},{id:"d",x:3,y:8,c:"C",g:"v"}];
 const base=()=>chart().createCanvas({width:400,height:300,margin:30}).createData({id:"d",keyField:"id",values});
 const options={durationMs:100,easing:"linear"};
-function close(actual,expected) {
-  if(typeof expected==="number")assert.ok(Math.abs(actual-expected)<1e-10,`${actual} != ${expected}`);
-  else if(expected!==null&&typeof expected==="object") {assert.deepEqual(Object.keys(actual).sort(),Object.keys(expected).sort());for(const key of Object.keys(expected))close(actual[key],expected[key]);}
-  else assert.equal(actual,expected);
-}
+const close = within(1e-10);
 function verify(from,context="") {
   const before=serializeAnimation(planTransition({from,to:from,options}));
   const native=from.editCanvas({width:500,height:350}),endpoint=projectAnimationEndpoint(native),states=projectCartesianAnimationState(native,endpoint);

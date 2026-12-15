@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { chart } from '../../../../src/index.js';
 import { renderToSVG } from '../../../../src/renderers/svg.js';
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 const base = () => chart().createCanvas({ width: 600, height: 400, margin: 80 })
   .createData({ values: [{ x: 0, y: 10 }, { x: 10, y: 20 }] })
@@ -17,7 +18,7 @@ test('editAxes edits both existing axes with one public trace and preserves inpu
   assert.equal(q.guideConfigs.axis.x.labels.fontSize, 11);
   assert.equal(q.guideConfigs.axis.y.labels.fontSize, 10);
   assert.deepEqual(q.semanticSpec.guides.axis, p.semanticSpec.guides.axis);
-  assert.equal(JSON.stringify(p), snapshot);
+  assertStateUnchanged(p, snapshot);
   assert.deepEqual(args, input);
   assert.ok(renderToSVG(q).startsWith('<svg'));
   assert.equal(q.editCanvas({ width: 650 }).guideConfigs.axis.x.labels.fontSize, 11);
@@ -30,7 +31,7 @@ test('editAxes preserves omitted axes and supports existing component removal', 
 });
 
 test('editAxes rejects missing, malformed, empty, duplicate and late failing edits atomically', () => {
-  const p = base(), snapshot = JSON.stringify(p);
+  const p = base(), snapshot = stateSnapshot(p);
   assert.equal(JSON.stringify(p.editAxes({}).guideConfigs), JSON.stringify(p.guideConfigs), 'an edit that states nothing changes nothing');
   for (const args of [{ x: false }, { x: {} }, { x: [] }, { x: 1 }, { z: {} },
     { x: [{ labels: { fontSize: 11 } }] },
@@ -38,7 +39,7 @@ test('editAxes rejects missing, malformed, empty, duplicate and late failing edi
     { theta: [{}] }, { x: { labels: { fontSize: 11 } }, y: { labels: { fontSize: -1 } } },
     { x: { scale: 'other', labels: { fontSize: 11 } } }, { x: { target: 'missing', title: false } }]) {
     assert.throws(() => p.editAxes(args), JSON.stringify(args));
-    assert.equal(JSON.stringify(p), snapshot);
+    assertStateUnchanged(p, snapshot);
   }
   const noAxes = chart().createCanvas({ width: 600, height: 400 }).createData({ values: [{ x: 1, y: 2 }] })
     .createScatterPlot({ x: 'x', y: 'y', guides: false });

@@ -6,6 +6,7 @@ import { expectedBendPoint } from "../../charts/partition-layouts/reference.js";
 import { chart } from "../../../src/index.js";
 import { rows } from "../../../examples/partition-layouts/fixture.js";
 import { serializeProgram } from "../../../src/persistence.js";
+import { assertClose } from "../../support/numeric-assertions.js";
 const resolved=p=>({graphics:p.graphicSpec.objects.partitionPlot.items});
 const plan=(a,b)=>createPartitionFramePlan(a,b,{target:"partitionPlot"});
 const body=frame=>frame.groups.flatMap(g=>g.graphics).filter(g=>g.identity.role==="body");
@@ -124,7 +125,7 @@ test("native middle-frame paths apply interpolated CSS gaps after bending raw in
  // A occupies u=[0,.6], depth=[1/3,2/3]. At b=.5 radial depth is
  // 10+90*v and tangent length is 150+pi*55. Half current gaps are 3/5px.
  const first=graphics[1].properties.commands[0],expected=expectedBendPoint(3/(150+Math.PI*55),1/3+5/90,.5);
- assert.ok(Math.abs(first.x-expected.x)<1e-10);assert.ok(Math.abs(first.y-(expected.y+25))<1e-10);
+ assertClose(first.x, expected.x, { tolerance: 1e-10 });assertClose(first.y, (expected.y+25), { tolerance: 1e-10 });
  const inside=expectedBendPoint(.3,.5,.5);
  assert.equal(hitPartitionFrame(frame,{x:inside.x,y:inside.y+25}).key,graphics[1].identity.key);
  const gap=expectedBendPoint(.3,1/3,.5);

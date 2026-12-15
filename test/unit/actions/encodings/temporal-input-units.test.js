@@ -9,6 +9,7 @@ import { deriveRuleValues } from "../../../../src/grammar/rules.js";
 import { resolvePointItems } from "../../../../src/materialization/selection/items/point.js";
 import { resolveStoredSelection } from "../../../../src/materialization/selection/state.js";
 import { assertChartProgramsEquivalent } from "../../../support/chart-equivalence.js";
+import { assertClose } from "../../../support/numeric-assertions.js";
 
 const rows = [{ time: 1000, other: 2000, y: 1 }, { time: 2000, other: 3000, y: 2 }];
 const yearDomain = [-30610224000000, 946684800000];
@@ -179,7 +180,7 @@ test("horizontal grouped temporal bars transpose vertical geometry across units 
         for (const [actual, expected] of [
           [left.x, 500 - right.y - right.height], [left.y, 500 - right.x - right.width],
           [left.width, right.height], [left.height, right.width]
-        ]) assert.ok(Math.abs(actual - expected) < 1e-9, `${temporalUnit}/${reverse}: ${actual} != ${expected}`);
+        ]) assertClose(actual, expected, { tolerance: 1e-9, message: `${temporalUnit}/${reverse}: ${actual} != ${expected}` });
       }
       assert.deepEqual(base.semanticSpec.datasets[0].values, values);
     }

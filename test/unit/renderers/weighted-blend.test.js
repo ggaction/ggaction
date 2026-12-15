@@ -9,6 +9,8 @@ import { collectTransitionGraphics } from "../../../src/renderers/transitionScen
 import { canvasSceneProgram } from "../../../src/renderers/canvasScene.js";
 import { prepareConcreteHitShape } from "../../../src/interaction/hitConcrete.js";
 import { hitShape } from "../../../src/grammar/hitShapes.js";
+import { assertStateUnchanged, stateSnapshot } from "../../support/program-state.js";
+import { assertClose } from "../../support/numeric-assertions.js";
 
 function source(weight, fill, overrides = {}) {
   return { weight, type: "rect", properties: { x: 2, y: 2, width: 4, height: 4, fill, stroke: "none", strokeWidth: 0 },
@@ -33,16 +35,16 @@ test("Canvas and PNG mix opaque and translucent sources in linear light", async 
   assert.deepEqual(pixel(canvas, 3, 3), [188, 0, 188, 255]);
   const translucent = program([source(.5, "rgba(255,0,0,0.25)"), source(.5, "rgba(0,0,255,0.75)")]);
   const rgba = pixel(canvasOf(translucent), 3, 3);
-  assert.ok(Math.abs(rgba[3] - 128) <= 1); assert.ok(Math.abs(rgba[0] - 137) <= 1); assert.ok(Math.abs(rgba[2] - 225) <= 1);
+  assertClose(rgba[3], 128, { tolerance: 1 }); assertClose(rgba[0], 137, { tolerance: 1 }); assertClose(rgba[2], 225, { tolerance: 1 });
 });
 test("exact endpoint, offset and source path clips survive scene reconstruction", () => {
   const a = source(1, "red", { offset: [2, 1], clips: [{ type: "path", commands: [{ op: "M", x: 4, y: 3 }, { op: "L", x: 6, y: 3 }, { op: "L", x: 4, y: 5 }, { op: "Z" }] }] });
-  const p = program([a, source(0, "blue")]), original = JSON.stringify(p);
+  const p = program([a, source(0, "blue")]), original = stateSnapshot(p);
   const expected = canvasOf(p), scene = collectTransitionGraphics(p.graphicSpec, new Map());
   assert.deepEqual(pixel(expected, 4, 3), [255, 0, 0, 255]); assert.deepEqual(pixel(expected, 7, 4), [0, 0, 0, 0]);
   assert.deepEqual(canvasOf(canvasSceneProgram(scene)).getContext("2d").getImageData(0, 0, 12, 12).data,
     expected.getContext("2d").getImageData(0, 0, 12, 12).data);
-  assert.equal(JSON.stringify(p), original);
+  assertStateUnchanged(p, original);
   const shape = prepareConcreteHitShape(scene.nodes[0]);
   assert.equal(hitShape(shape, { x: 4.25, y: 3.25 }, { slop: 0 }).hit, true);
   assert.equal(hitShape(shape, { x: 7, y: 4 }, { slop: 0 }).hit, false);

@@ -6,6 +6,7 @@ import {ChartProgram} from "../../../src/core/ChartProgram.js";
 import {createTransitionScene, renderTransitionScene} from "../../../src/scene.js";
 import {serializeGraphic, deserializeGraphic} from "../../../src/persistence.js";
 import {projectAnimationEndpoint, matchAnimationEndpoints} from "../../../src/animation/endpoints.js";
+import { assertStateUnchanged, stateSnapshot } from "../../support/program-state.js";
 
 const rows = [{id: "a", x: 1, y: 2}, {id: "b", x: 2, y: 4}, {id: "c", x: 3, y: 3}];
 const scatter = () => chart().createCanvas({width: 300, height: 220, margin: 30})
@@ -21,7 +22,7 @@ function pixels(program, scene, ratio) {
 }
 
 test("endpoint projection consumes graphics alone and retains the exact native concrete scene", () => {
-  const program = scatter(), original = JSON.stringify(program);
+  const program = scatter(), original = stateSnapshot(program);
   const graphicsOnly = {graphicSpec: program.graphicSpec};
   for (const key of ["semanticSpec", "trace", "materializationConfigs", "resolvedScales", "children"])
     Object.defineProperty(graphicsOnly, key, {get() {throw new Error("unexpected authoring read");}});
@@ -30,7 +31,7 @@ test("endpoint projection consumes graphics alone and retains the exact native c
   assert.deepEqual(endpoint.scene, createTransitionScene(program, {format: "canvas"}));
   assert.deepEqual(endpoint.sources.map(source => source.nodeKey), endpoint.scene.nodes.map(node => node.key));
   assert.equal(identified(endpoint).length, 3);
-  assert.equal(JSON.stringify(program), original);
+  assertStateUnchanged(program, original);
   assert.deepEqual(structuredClone(endpoint), endpoint);
   for (const object of [endpoint, endpoint.scene, endpoint.identities, endpoint.matching, ...endpoint.matching.filter(Boolean)])
     assert.ok(Object.isFrozen(object));

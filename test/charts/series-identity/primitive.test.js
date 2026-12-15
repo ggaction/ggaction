@@ -5,6 +5,7 @@ import { parseAst } from "rollup/parseAst";
 import { cases, layout } from "./fixture.js";
 import { partitionRows, referenceFor, uniqueSeriesValue } from "./reference-values.js";
 import { visualVariants, inputHashes } from "./manifest.js";
+import { assertClose } from "../../support/numeric-assertions.js";
 
 function inputHash() { return createHash("sha256").update(JSON.stringify({ layout, cases })).digest("hex"); }
 for (const [index, variant] of cases.entries()) {
@@ -35,7 +36,7 @@ test("series reference is anchored in literal coordinates and source identities"
   assert.deepEqual(reference.paths[0].indices, [0, 1, 2, 3]);
   assert.equal(reference.paths[0].commands[0].x, 72);
   assert.equal(reference.paths[0].commands[3].x, 588);
-  assert.ok(Math.abs(reference.paths[0].commands[0].y - 257.14285714285717) < 1e-10);
+  assertClose(reference.paths[0].commands[0].y, 257.14285714285717, { tolerance: 1e-10 });
   assert.deepEqual(referenceFor(cases[2]).paths.map(path => path.width), [2, 4, 6, 8]);
   assert.deepEqual(referenceFor(cases[2]).paths.map(path => path.opacity), [.25, .5, .75, 1]);
   assert.match(inputHash(), /^[a-f0-9]{64}$/);

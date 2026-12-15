@@ -1,3 +1,4 @@
+import { assertStateUnchanged } from "../../../support/program-state.js";
 import assert from'node:assert/strict';import test from'node:test';
 import{chart}from'../../../../src/index.js';import{renderToSVG}from'../../../../src/renderers/svg.js';import{serializeProgram,deserializeProgram}from'../../../../src/persistence.js';
 function base(horizontal=true,explicit=true,layout='overlay'){
@@ -11,7 +12,7 @@ function rule(p,horizontal=true,value=15){return p.createData({id:'summary',valu
 const props=(p,id)=>p.graphicSpec.objects[id].items.map(i=>i.properties);
 for(const horizontal of[true,false])test(`overlay ${horizontal?'horizontal':'vertical'} bars share exact explicit measure scale with independent field rule`,()=>{
  const p=base(horizontal),before=JSON.stringify(p),q=rule(p,horizontal),channel=horizontal?'x':'y';
- assert.equal(JSON.stringify(p),before);assert.deepEqual(q.resolvedScales[channel].domain,[0,30]);assert.deepEqual(props(q,'barPlot'),props(p,'barPlot'));
+ assertStateUnchanged(p, before);assert.deepEqual(q.resolvedScales[channel].domain,[0,30]);assert.deepEqual(props(q,'barPlot'),props(p,'barPlot'));
  const line=props(q,'mean')[0];assert.equal(line[channel+'1'],horizontal?300:200);assert.match(renderToSVG(q),/<svg/);
  const edited=q.editScale({id:channel,domain:[0,60]}).editCanvas({width:700,height:500});
  assert.equal(props(edited,'mean')[0][channel+'1'],horizontal?200:350);assert.match(renderToSVG(edited),/<svg/);
@@ -25,8 +26,8 @@ test('adding overlay layout after the independent rule preserves shared-domain m
  const q=rule(p).encodeColor({target:'barPlot',field:'color',layout:'overlay'});assert.equal(props(q,'mean')[0].x1,300);assert.equal(props(q,'barPlot').length,2);assert.match(renderToSVG(q),/<svg/);
 });
 test('non-overlay series layout still rejects independent incompatible measure fields atomically',()=>{
- for(const layout of['group','stack','fill','diverging']){const p=base(true,true,layout),before=JSON.stringify(p);assert.throws(()=>rule(p),/cannot be shared with another policy/);assert.equal(JSON.stringify(p),before);}
- const p=base(),before=JSON.stringify(p);assert.throws(()=>p.editScale({id:'x',domain:[1,30]}),/containing zero/);assert.equal(JSON.stringify(p),before);
+ for(const layout of['group','stack','fill','diverging']){const p=base(true,true,layout),before=JSON.stringify(p);assert.throws(()=>rule(p),/cannot be shared with another policy/);assertStateUnchanged(p, before);}
+ const p=base(),before=JSON.stringify(p);assert.throws(()=>p.editScale({id:'x',domain:[1,30]}),/containing zero/);assertStateUnchanged(p, before);
 });
 
 test('overlay count bars retain final counts while sharing a distinct rule field',()=>{

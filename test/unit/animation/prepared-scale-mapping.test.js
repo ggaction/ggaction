@@ -5,6 +5,7 @@ import { mapContinuousScaleValues as vector, prepareContinuousScaleScalar as pre
 import { mapLinearValues, prepareLinearScalar } from "../../../src/grammar/scales/continuous.js";
 import { mapTransformedValues, prepareTransformedScalar } from "../../../src/grammar/scales/transformed.js";
 import { createPositionPreparationContext, preparePositionInterpolation, samplePositionInterpolation } from "../../../src/grammar/animation/positions.js";
+import { assertClose } from "../../support/numeric-assertions.js";
 
 const scale = (overrides = {}) => ({ type: "linear", domain: [0, 10], range: [0, 100], ...overrides });
 const outcome = run => { try { return { value: run() }; } catch (error) { return { error: [error.name, error.message] }; } };
@@ -20,7 +21,7 @@ test("prepared scalars retain signed zero, extremes, clamp and all continuous tr
   ];
   for (const [input, entries] of cases) {
     const token = prepare(input);
-    for (const [value, expected] of entries) assert.ok(Math.abs(sample(token, value) - expected) < 1e-12);
+    for (const [value, expected] of entries) assertClose(sample(token, value), expected, { tolerance: 1e-12 });
   }
   for (const type of ["linear", "time", "log", "pow", "sqrt", "symlog"]) {
     for (const domain of [[-10, 10], [10, -10], [0, 0], [-0, 0], [1, 100], [-100, -1], [1, 1 + Number.EPSILON], [-Number.MAX_VALUE, Number.MAX_VALUE], [Number.MIN_VALUE, 1]]) {

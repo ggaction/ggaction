@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { chart } from "ggaction";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 // A mark property is said one way at a time. A constant said after a field
 // encoding is the later statement: the encoding goes, with the legend nobody
@@ -64,9 +65,9 @@ for (const [label, build, edit, channel, property, value] of CASES) {
   test(`a constant said after a field encoding replaces it: ${label}`, () => {
     const encoded = build();
     assert.notEqual(layer(encoded, "main").encoding[channel], undefined, "the fixture encodes the channel");
-    const before = JSON.stringify(encoded.semanticSpec);
+    const before = stateSnapshot(encoded.semanticSpec);
     assertReplaced(edit(encoded), "main", channel, property, value);
-    assert.equal(JSON.stringify(encoded.semanticSpec), before, "the earlier program is untouched");
+    assertStateUnchanged(encoded.semanticSpec, before, "the earlier program is untouched");
   });
 }
 

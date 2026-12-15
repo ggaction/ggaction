@@ -2,6 +2,7 @@ import { assertEquivalentMeaning } from "../../../support/identity-equivalence.j
 import assert from "node:assert/strict";
 import test from "node:test";
 import { chart } from "../../../../src/index.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 const rows = [
   { id: 1, category: "A", value: 2, series: "one", size: 1 },
@@ -94,7 +95,7 @@ test("targets an explicit Cartesian coordinate when several are available", () =
 
 test("rejects ambiguous roles, wrong jitter units and radius conflicts atomically", () => {
   const source = base();
-  const before = JSON.stringify(source);
+  const before = stateSnapshot(source);
   for (const options of [
     {},
     { x: { field: "category", fieldType: "nominal" } },
@@ -107,6 +108,6 @@ test("rejects ambiguous roles, wrong jitter units and radius conflicts atomicall
     { x: "value", guides: { legend: {} } }
   ]) {
     assert.throws(() => source.createStripPlot(options));
-    assert.equal(JSON.stringify(source), before);
+    assertStateUnchanged(source, before);
   }
 });

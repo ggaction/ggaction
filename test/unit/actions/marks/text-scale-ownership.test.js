@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { chart } from "../../../../src/index.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 const rows = [{ x: 1, y: 1, other: 100 }, { x: 2, y: 3, other: 1000 }];
 function points(values = rows) {
@@ -94,10 +95,10 @@ test("layered marks and references infer independent sources after editing attac
 
 test("source-owned position edits reject atomically while offsets and source edits remain supported", () => {
   const p = points().createTextMark({ source: "point", text: "label" });
-  const before = JSON.stringify([p.semanticSpec, p.graphicSpec, p.trace]);
+  const before = stateSnapshot([p.semanticSpec, p.graphicSpec, p.trace]);
   for (const method of ["encodeX", "encodeY"]) for (const binding of [{ field: "other" }, { datum: 5 }]) {
     assert.throws(() => p[method]({ target: "text", ...binding }), /source-owned Text positions/);
-    assert.equal(JSON.stringify([p.semanticSpec, p.graphicSpec, p.trace]), before);
+    assertStateUnchanged([p.semanticSpec, p.graphicSpec, p.trace], before);
   }
   const shifted = p.editTextMark({ dx: 3, dy: -8 });
   assert.deepEqual(positions(shifted, "text"), positions(p, "point").map(([x, y]) => [x + 3, y - 8]));

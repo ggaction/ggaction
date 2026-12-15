@@ -6,6 +6,7 @@ import { chart as basicChart } from "../../../../src/basic.js";
 import { resolveConcreteGraphicBounds } from "../../../../src/grammar/schemas/graphicBounds.js";
 import { serializeProgram, deserializeProgram } from "../../../../src/persistence.js";
 import { resolveLegendItemLayout } from "../../../../src/layout/legendItems.js";
+import { assertClose } from "../../../support/numeric-assertions.js";
 
 const corners=["top-left","top-right","bottom-left","bottom-right"];
 function source(factory=chart, small=false) {
@@ -25,7 +26,7 @@ test("compact corner title packing uses painted title and item bounds with a twe
     const p=source(factory,true).createLegend({position,itemGap:11,
       ...(grouped?{blockLayout:"column"}:{}),title:"Energy",
       titleStyle:{fontSize:11},labels:{fontSize:7},symbol:{lineWidth:1.5,length:10}});
-    assert.ok(Math.abs(firstItemTop(p)-bounds(p,"seriesLegendTitle").bottom-12)<1e-8);
+    assertClose(firstItemTop(p)-bounds(p,"seriesLegendTitle").bottom, 12, { tolerance: 1e-8 });
     assert.equal(p.guideConfigs.legend.series.itemGap,11);
     const all=[bounds(p,"seriesLegendTitle"),...p.graphicSpec.objects.seriesLegendLabels.items.map(i=>bounds(p,i.id))];
     const top=Math.min(...all.map(b=>b.top)),bottom=Math.max(...all.map(b=>b.bottom));

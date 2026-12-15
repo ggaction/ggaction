@@ -14,6 +14,7 @@ import { resolveLegendAxisLaneEntries, prepareLegendAxisLaneInterpolation, sampl
 import { guideAnimationKey } from '../../../src/grammar/animation/guideState.js';
 import { axisTitleAnimationItems } from '../../../src/materialization/animation/axisTitleGuides.js';
 import { axisLabelDependencySnapshot, axisLabelDependencyKeys } from '../../../src/materialization/animation/axisLabelDependencies.js';
+import { assertStateUnchanged, stateSnapshot } from "../../support/program-state.js";
 
 const options={durationMs:100,easing:'linear'};
 const prepare=(from,to,extra={})=>planTransition({from,to,options:{...options,...extra}});
@@ -187,7 +188,7 @@ test('same-edge dynamic titles and lanes replay the native clearance on four edg
 
 
 test('read-only title projection requires a prepared dynamic dependency',()=>{
-  const p=native(),before=JSON.stringify(p.graphicSpec),items=axisTitleAnimationItems(p,[],()=>{});
+  const p=native(),before=stateSnapshot(p.graphicSpec),items=axisTitleAnimationItems(p,[],()=>{});
   assert.ok(items.some(item=>item.graphicId==='xAxisTitle'&&item.state.reason==='guide-layout'));
-  assert.equal(JSON.stringify(p.graphicSpec),before);
+  assertStateUnchanged(p.graphicSpec, before);
 });

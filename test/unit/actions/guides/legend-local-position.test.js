@@ -3,6 +3,7 @@ import test from 'node:test';
 import {chart} from '../../../../src/index.js';
 import {serializeProgram,deserializeProgram} from '../../../../src/persistence.js';
 import {resolveConcreteGraphicBounds} from '../../../../src/grammar/schemas/graphicBounds.js';
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 function base(){return chart().createCanvas({width:1200,height:1000,margin:300})
  .createData({values:[{x:1,y:2,g:'A',v:1},{x:2,y:3,g:'B',v:2}]})
  .createScatterPlot({x:'x',y:'y',color:'g',size:'v',guides:false}).createLegend({position:'right',blockLayout:'column'});}
@@ -40,11 +41,11 @@ test('selected whole and focused layout use the same local override and inherit 
  const changed=a.editScale({id:'size',range:[20,200]});assert.equal(changed.guideConfigs.legend.size.blockOverrides['["size"]'].position,'left');
 });
 test('local conflicts and malformed/reset values reject atomically',()=>{
- const p=base(),before=JSON.stringify(p);
+ const p=base(),before=stateSnapshot(p);
  assert.throws(()=>p.editLegendBlock({target:'scatterPlot',channel:'size',position:'right'}),/overlap/);
  for(const position of ['auto','diagonal',null,1])assert.throws(()=>p.editLegendBlock({target:'scatterPlot',channel:'size',position}));
  assert.throws(()=>p.editLegendLayout({position:'inherit'}));
- assert.equal(JSON.stringify(p),before);
+ assertStateUnchanged(p, before);
  const q=p.editLegend({channel:'size',position:'left'}),cfg=structuredClone(q.materializationConfigs);
  cfg.guides.legend.size.blockOverrides['["size"]'].position='auto';
  assert.throws(()=>serializeProgram(q._clone({materializationConfigs:cfg})),/local legend position/);

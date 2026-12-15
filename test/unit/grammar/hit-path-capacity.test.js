@@ -7,6 +7,7 @@ import {prepareHitIndex,hitIndex,nearestHitIndex} from '../../../src/grammar/hit
 import {segmentDistance,pathFillContains,pathStrokeDistance} from '../../../src/grammar/pathGeometry.js';
 import {prepareHitStroke,calculateHitStroke,hitStrokeDistance,hitStrokePreparationWork} from '../../../src/grammar/hitStroke.js';
 import {cloneAndFreeze,isOwned} from '../../../src/core/immutable.js';
+import { assertStateUnchanged } from "../../support/program-state.js";
 const identity=[1,0,0,1,0,0],policy={maxParts:400000,maxWork:2000000,maxIndexWork:16000000};
 const base={geometry:{type:'path',commands:[{op:'M',x:0,y:0},{op:'L',x:30,y:20},{op:'L',x:40,y:-20},{op:'L',x:60,y:0}],fillRule:'nonzero'},paint:{fill:false,stroke:{width:2,lineCap:'butt',lineJoin:'miter',miterLimit:10},opacity:1},transform:identity,clips:[]};
 const indexed=input=>prepareHitShape({...input,geometry:{...input.geometry,maxCommands:200000}},policy);
@@ -118,7 +119,7 @@ test('raw stroke assembly has identical work and commands without granting owned
   const style={width:4,lineCap:cap,lineJoin:'miter',dash:[3,1,2]},raw=calculateHitStroke(geometry,style,policy),owned=prepareHitStroke(geometry,style,policy);
   assert.deepEqual(raw.parts,owned);assert.equal(raw.work,hitStrokePreparationWork(owned));assert.equal(isOwned(raw.parts),false);assert.equal(isOwned(owned),true);assert.ok(Object.isFrozen(owned));
   assert.throws(()=>hitStrokeDistance(raw.parts,{x:0,y:0}),/prepared parts/);
-  const before=JSON.stringify(owned);raw.parts[0].commands[0].x=999;assert.equal(JSON.stringify(owned),before);
+  const before=JSON.stringify(owned);raw.parts[0].commands[0].x=999;assertStateUnchanged(owned, before);
  }
  const input=structuredClone(base),shape=indexed(input),before=hitShape(shape,{x:30,y:20},{slop:0});input.geometry.commands[1].x=999;input.transform[0]=9;input.paint.stroke.width=500;
  assert.deepEqual(hitShape(shape,{x:30,y:20},{slop:0}),before);

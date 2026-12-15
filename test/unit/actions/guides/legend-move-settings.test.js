@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { chart } from "../../../../src/index.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 const rows = Array.from({ length: 12 }, (_, index) => ({
   x: index, y: (index * 5) % 7, g: ["a", "b", "c"][index % 3], n: index + 1
@@ -37,11 +38,11 @@ test("a legend that moves keeps the settings every side has", () => {
 
 test("a setting written with the move is judged as written", () => {
   const legend = base({ color: "g" }).createLegend({ position: "bottom" });
-  const before = JSON.stringify(legend);
+  const before = stateSnapshot(legend);
   assert.throws(() => legend.editLegend({ position: "right", align: "left" }), /Side legends currently require center alignment/);
   assert.throws(() => legend.editLegend({ position: "right", titlePosition: "left" }), /Side legends require a top title/);
   assert.throws(() => legend.editLegend({ position: "top-left", align: "right" }), /In-plot legends require center alignment/);
-  assert.equal(JSON.stringify(legend), before);
+  assertStateUnchanged(legend, before);
 });
 
 test("a value a side or corner legend cannot take names the option and a placement that takes it", async () => {

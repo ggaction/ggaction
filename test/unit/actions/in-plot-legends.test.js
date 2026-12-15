@@ -5,6 +5,7 @@ import { chart as basicChart } from "../../../src/basic.js";
 import { serializeProgram, deserializeProgram } from "../../../src/persistence.js";
 import { renderToSVG } from "../../../src/renderers/svg.js";
 import { resolveConcreteGraphicBounds } from "../../../src/grammar/schemas/graphicBounds.js";
+import { assertClose } from "../../support/numeric-assertions.js";
 
 const rows = Array.from({ length: 107 }, (_, i) => ({ x: i, y: i % 7, group: `item-${i}` }));
 const base = (factory = chart) => factory().createCanvas({ width: 600, height: 600, margin: 60 })
@@ -25,8 +26,8 @@ test("bounded categorical legends preserve all data and anchor inside each plot 
       assert.deepEqual(p.resolvedScales, source.resolvedScales);
       const bounds = resolveConcreteGraphicBounds(p.graphicSpec, "colorLegendBackground");
       assert.ok(bounds.left >= 60 && bounds.right <= 540 && bounds.top >= 60 && bounds.bottom <= 540);
-      assert.ok(Math.abs((position.endsWith("left") ? bounds.left - 60 : 540 - bounds.right) - 8) < 1e-6);
-      assert.ok(Math.abs((position.startsWith("top") ? bounds.top - 60 : 540 - bounds.bottom) - 8) < 1e-6);
+      assertClose((position.endsWith("left") ? bounds.left - 60 : 540 - bounds.right), 8, { tolerance: 1e-6 });
+      assertClose((position.startsWith("top") ? bounds.top - 60 : 540 - bounds.bottom), 8, { tolerance: 1e-6 });
       assert.match(renderToSVG(p), /…78 entries/);
       assert.deepEqual(deserializeProgram(serializeProgram(p)).graphicSpec, p.graphicSpec);
     }

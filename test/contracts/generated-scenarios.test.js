@@ -77,14 +77,15 @@ test("builds and independently validates every offline smoke scenario", () => {
 });
 
 test("each offline recipe has a differential analytic raster witness", async () => {
-  const { assertAnalyticPixels } = await import("../support/analytic-pixels.js");
+  const { assertAnalyticPixels, prepareAnalyticImages } = await import("../support/analytic-pixels.js");
   const descriptors = generateScenarioDescriptors({ mode: "smoke", includeTidyTuesday: false });
   for (const recipe of SCENARIO_RECIPES) {
     const descriptor = descriptors.find(entry => entry.recipe === recipe.id);
     assert.ok(descriptor, recipe.id);
     let program;
     runScenario(descriptor, { deterministic: false, captureProgram: value => { program = value; } });
-    assert.ok(assertAnalyticPixels(program, descriptor.id) > 0);
+    const images = await prepareAnalyticImages(program);
+    assert.ok(assertAnalyticPixels(program, descriptor.id, { images }) > 0);
   }
 });
 

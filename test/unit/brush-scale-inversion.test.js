@@ -2,11 +2,12 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { invertPositionInterval } from "../../src/grammar/scales/inversion.js";
 import { mapContinuousScaleValues } from "../../src/grammar/scales/mapping.js";
+import { assertClose } from "../support/numeric-assertions.js";
 
 const scale = (type = "linear", domain = [0, 100], range = [0, 200], extra = {}) => ({ type, domain, range, ...extra });
 const range = bounds => ({ kind: "range", bounds });
 const categories = values => ({ kind: "categories", values });
-const near = (actual, expected, tolerance = 2e-13) => assert.ok(Math.abs(actual - expected) <= tolerance * Math.max(Number.MIN_VALUE, Math.abs(expected)), `${actual} differs from ${expected}`);
+const near = (actual, expected, tolerance = 2e-13) => assertClose(actual, expected, { tolerance: tolerance * Math.max(Number.MIN_VALUE, Math.abs(expected)), message: `${actual} differs from ${expected}` });
 const band = (extra = {}) => ({ type: "band", domain: ["a", 1, "1", false], range: [0, 400], step: 100,
   start: 20, bandwidth: 60, paddingInner: 0.4, paddingOuter: 0.2, align: 0.5, ...extra });
 

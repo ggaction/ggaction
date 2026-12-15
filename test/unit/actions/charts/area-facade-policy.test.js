@@ -4,6 +4,7 @@ import { chart } from "../../../../src/index.js";
 import { getWrappedActionMetadata } from "../../../../src/core/action.js";
 import { serializeProgram, deserializeProgram } from "../../../../src/persistence.js";
 import { getMarkItems } from "../../../../src/inspection.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 const rows = ["a", "b"].flatMap((series, group) => [2, 4, 3].map((value, x) => ({
   id: `${series}:${x}`, x, series, value: value + group
@@ -55,7 +56,7 @@ test("Area final layout rejects incompatible shared policies and invalid grids b
     const before = JSON.stringify(p); state.arm();
     assert.throws(() => p.createAreaPlot({ id: "other", ...request }), /layout policy|every resolved bound/);
     assert.deepEqual(state.calls, []);
-    assert.equal(JSON.stringify(p), before);
+    assertStateUnchanged(p, before);
   }
   for (const patch of [{ layout: "group" }, { layout: "wiggle", baseline: 1 }, { layout: "center", valueChannel: "x", x: "value", y: "x" }]) {
     const state = capturing(); state.arm();
@@ -70,7 +71,7 @@ test("Area and an ordinary point keep incompatible shared scale policy rejection
   const before = JSON.stringify(p); state.arm();
   assert.throws(() => p.createAreaPlot({ id: "area", ...options, layout: "wiggle" }), /another policy/);
   assert.deepEqual(state.calls, []);
-  assert.equal(JSON.stringify(p), before);
+  assertStateUnchanged(p, before);
 });
 
 test("Direct layoutSeries still requires complete Area positions", () => {
@@ -84,11 +85,11 @@ test("Direct layoutSeries still requires complete Area positions", () => {
 test("Area final grid and nonnegative-value constraints reject before mark creation", () => {
   for (const values of [rows.slice(1), [...rows, { ...rows[0], id: "duplicate-position" }],
     rows.map((row, index) => index ? row : { ...row, value: -1 })]) {
-    const state = capturing(values), before = JSON.stringify(state.program);
+    const state = capturing(values), before = stateSnapshot(state.program);
     state.arm();
     assert.throws(() => state.program.createAreaPlot({ ...options, layout: "wiggle" }),
       /aligned|unique|non-?negative/);
     assert.deepEqual(state.calls, []);
-    assert.equal(JSON.stringify(state.program), before);
+    assertStateUnchanged(state.program, before);
   }
 });

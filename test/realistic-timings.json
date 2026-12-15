@@ -51,7 +51,8 @@
     "contracts/realistic-pyramid-plots.test.js": 1121,
     "contracts/realistic-responsive-layout.test.js": 3484,
     "contracts/realistic-row-selection.test.js": 19760,
-    "contracts/realistic-scenario-generation-isolation.test.js": 945678,
+    "contracts/realistic-scenario-generation-isolation-216.test.js": 354629,
+    "contracts/realistic-scenario-generation-isolation-360.test.js": 591049,
     "contracts/realistic-scenario-generator.test.js": 535185,
     "contracts/realistic-scenario-runner.test.js": 99611,
     "contracts/realistic-scoped-composition.test.js": 843,
@@ -240,6 +241,14 @@
       "environment": "macOS, Node22.23.1, npm10.9.8",
       "measurement": "Successful local complete file duration_ms, rounded upward; unchanged159 requirements/100 programs plus restored124 palette paths/135 programs across the same five pinned datasets. Includes truthful redacted-array presence checks; no coverage instrumentation.",
       "durationMs": 50176
+    },
+    "contracts/realistic-scenario-generation-isolation-216.test.js": {
+      "environment": "derived",
+      "measurement": "The 945,678 ms of the former realistic-scenario-generation-isolation.test.js (one worker run per limit, 216 and 360 descriptors) split in proportion to the limit; a scheduling estimate until a CI run measures the file."
+    },
+    "contracts/realistic-scenario-generation-isolation-360.test.js": {
+      "environment": "derived",
+      "measurement": "The 945,678 ms of the former realistic-scenario-generation-isolation.test.js (one worker run per limit, 216 and 360 descriptors) split in proportion to the limit; a scheduling estimate until a CI run measures the file."
     }
   },
   "additionalMeasurements": [

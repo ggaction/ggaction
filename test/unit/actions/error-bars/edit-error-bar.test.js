@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { chart } from "../../../../src/index.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 const rows = Object.freeze([
   Object.freeze({ group: "A", value: 1 }),
@@ -49,7 +50,7 @@ test("interval plot centers follow field, statistic and orientation revisions", 
   assert.equal(rotated.encoding.x.fieldType, "quantitative");
   assert.equal(rotated.encoding.x.scale, horizontal.markConfigs.plotInterval.errorBar.intervalScale);
   assert.throws(() => changed.editErrorBar({ target: "plotInterval", y: { field: "absent" } }));
-  assert.equal(JSON.stringify(original.graphicSpec), before);
+  assertStateUnchanged(original.graphicSpec, before);
 });
 
 test("edits one error bar and reconciles its owned caps", () => {
@@ -342,12 +343,12 @@ test("rejects invalid role revisions without changing the input program", () => 
     () => before.editErrorBar({ y: { field: "missing" }, stroke: "red" }),
     /Field "missing"/
   );
-  assert.equal(JSON.stringify(before), snapshot);
+  assertStateUnchanged(before, snapshot);
 });
 
 test("merges statistics during a role revision without retaining CI-only parameters", () => {
   const before = errorBar();
-  const snapshot = JSON.stringify(before);
+  const snapshot = stateSnapshot(before);
   const revised = before.editErrorBar({
     x: { field: "group", fieldType: "nominal" },
     statistics: { center: "median", extent: "iqr" }
@@ -365,5 +366,5 @@ test("merges statistics during a role revision without retaining CI-only paramet
       x: { field: "group", fieldType: "nominal" }, statistics
     }), /statistics|Interval|Median/);
   }
-  assert.equal(JSON.stringify(before), snapshot);
+  assertStateUnchanged(before, snapshot);
 });

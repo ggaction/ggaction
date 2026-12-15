@@ -1,4 +1,5 @@
 import test from "node:test";
+import { assertClose, within } from "../../support/numeric-assertions.js";
 import assert from "node:assert/strict";
 import { projectGeometry } from "../../../src/grammar/geo/stream.js";
 import { fitGeometryProjection } from "../../../src/grammar/geo/fit.js";
@@ -13,7 +14,7 @@ const hole = [[-5,-5],[-5,5],[5,5],[5,-5],[-5,-5]];
 const point = coordinates => ({ type: "Point", coordinates });
 const line = coordinates => ({ type: "LineString", coordinates });
 const polygon = coordinates => ({ type: "Polygon", coordinates });
-function close(actual, expected, tolerance = 1e-8) { assert.equal(actual.length, expected.length); actual.forEach((v,i) => assert.ok(Math.abs(v-expected[i]) < tolerance, `${v} != ${expected[i]}`)); }
+const close = within(1e-8);
 
 test("date-line edges split without a world-spanning segment and retain one source path", () => {
   const source = line([[179,0],[-179,0]]), saved = structuredClone(source);
@@ -21,7 +22,7 @@ test("date-line edges split without a world-spanning segment and retain one sour
   assert.equal(result.parts.length, 2);
   for (const part of result.parts) {
     assert.equal(part.kind, "line");
-    assert.ok(Math.abs(part.commands[1].x-part.commands[0].x)<2);
+    assertClose(part.commands[1].x, part.commands[0].x, { tolerance: 2 });
     assert.deepEqual(part.sourcePath, []);
   }
   assert.notDeepEqual(result.parts[0].key, result.parts[1].key);

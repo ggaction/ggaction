@@ -16,6 +16,8 @@ import { buildDocProvenance, generateDocProvenance, sourceFingerprint } from "..
 import { docsEnvironmentRecommendations, inspectDocsEnvironment } from "../../scripts/check-docs-environment.js";
 import { authoringStages } from "../../examples/hierarchical-authoring/program.js";
 import { createMissingObservationsWorkflow } from "../../examples/repair-missing-observations/program.js";
+import { assertRefusedUntouched } from "../support/program-state.js";
+import { assertClose } from "../support/numeric-assertions.js";
 
 const root = fileURLToPath(new URL("../..", import.meta.url));
 const read = file => readFile(path.join(root, file), "utf8");
@@ -148,9 +150,7 @@ test("distinguishes required runtime failures from CI-version recommendations", 
 test("the resource cleanup recipe demonstrates rejection before dependency-safe removal", async () => {
   const { createResourceRemovalWorkflow } = await import("../../examples/remove-dependent-resources/program.js");
   const [before, after] = Object.values(createResourceRemovalWorkflow().children);
-  const snapshot = JSON.stringify(before);
-  assert.throws(() => before.removeData({ id: "temporary" }), /preview/);
-  assert.equal(JSON.stringify(before), snapshot);
+  assertRefusedUntouched(before, () => before.removeData({ id: "temporary" }), /preview/);
   assert.ok(before.semanticSpec.datasets.some(data => data.id === "temporary"));
   assert.ok(before.semanticSpec.layers.some(layer => layer.id === "preview"));
   assert.equal(after.semanticSpec.datasets.some(data => data.id === "temporary"), false);
@@ -211,7 +211,7 @@ test("weighted distribution recipes preserve mass and separate density from cumu
   const dataset = ecdf.semanticSpec.datasets.find(data => data.id === "ecdfPlotECDFData");
   const key = dataset.transform[0].as.probability;
   const probabilities = dataset.values.map(row => row[key]);
-  for (const [i, expected] of [0, 1 / 6, 4 / 6, 1].entries()) assert.ok(Math.abs(probabilities[i] - expected) < 1e-12);
+  for (const [i, expected] of [0, 1 / 6, 4 / 6, 1].entries()) assertClose(probabilities[i], expected, { tolerance: 1e-12 });
   assert.equal(ecdf.graphicSpec.objects.yAxisTitle.properties.text, "Cumulative probability");
 });
 

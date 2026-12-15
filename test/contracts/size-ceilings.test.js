@@ -95,6 +95,17 @@ test("a check records what it measured before comparing it with the ceiling", ()
   assert.match(ci, /path: \.artifacts\/sizes/);
 });
 
+test("the architecture page and the current CHANGELOG section quote the margin in force", () => {
+  assert.match(read("agent_docs/SECOND_ARCHITECTURE.md"), new RegExp(`margin ${SIZE_MARGIN_PERCENT}%`));
+  const changelog = read("CHANGELOG.md");
+  const start = changelog.indexOf("\n## ");
+  const current = changelog.slice(start, changelog.indexOf("\n## ", start + 1));
+  const quoted = current.split("\n").filter(line => line.includes("scripts/size-ceilings.js"))
+    .flatMap(line => [...line.matchAll(/(\d+)%/g)].map(match => Number(match[1])));
+  assert.ok(quoted.length > 0, "the current CHANGELOG section states the size margin");
+  assert.deepEqual([...new Set(quoted)], [SIZE_MARGIN_PERCENT], "the CHANGELOG quotes the margin scripts/size-ceilings.js uses");
+});
+
 test("the documents that quote a ceiling are rewritten from the release sizes", () => {
   const sizes = {
     ...RELEASE_SIZES,

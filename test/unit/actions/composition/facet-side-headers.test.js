@@ -5,6 +5,7 @@ import { serializeProgram, deserializeProgram } from "../../../../src/persistenc
 import { resolveFacetProgramLayout } from "../../../../src/materialization/facets.js";
 import { resolveTextBounds, textBoundsIntersect } from "../../../../src/core/textMetrics.js";
 import { renderToSVG } from "../../../../src/renderers/svg.js";
+import { assertClose } from "../../../support/numeric-assertions.js";
 
 const rows = ["Alpha", "Longer category", "C", "Delta", "Last category"].map((group, i) => ({ group, k: "value", v: i + 1 }));
 function source(values = rows) {
@@ -23,7 +24,7 @@ function assertSide(program, side) {
     assert.equal(p.text, rows[i].group);
     assert.equal(p.textAlign, side === "right" ? "left" : "right");
     // The header centres on the plot; positions are sums of fractional sizes.
-    assert.ok(Math.abs(p.y - (cell.y + plot.y + plot.height / 2)) < 1e-9, `${p.y}`);
+    assertClose(p.y, (cell.y + plot.y + plot.height / 2), { tolerance: 1e-9, message: `${p.y}` });
     assert.ok(side === "right" ? b.left >= boxes[i].right : b.right <= boxes[i].left);
     assert.ok(b.left >= 0 && b.right <= layout.width);
     assert.ok(!boxes.some(box => textBoundsIntersect(b, box)));

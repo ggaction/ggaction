@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { encodeRowKey } from "../../../../src/core/itemIdentity.js";
 import { resolveObservedGraphInput, resolveInferredGraphInput } from "../../../../src/grammar/graph/input.js";
+import { assertClose } from "../../../support/numeric-assertions.js";
 
 const rows = [{ id: "a", x: 0, group: "g" }, { id: "b", x: 1, group: "g" }, { id: "c", x: 3, group: "h" }, { id: "d", x: 10, group: "h" }];
 const tokens = new Map(rows.map(row => [encodeRowKey(row.id), row.id]));
@@ -64,7 +65,7 @@ test("metric-specific fields retain omissions, statistics, search evidence and e
   const geographic = resolveInferredGraphInput([{ id: "a", lon: 0, lat: 0 }, { id: "b", lon: 1, lat: 0 }], {
     ...inference, metric: "great-circle", features: { longitude: "lon", latitude: "lat" }
   });
-  assert.ok(Math.abs(geographic.model.edges[0].weight - 111195.0802335329) < 1e-7);
+  assertClose(geographic.model.edges[0].weight, 111195.0802335329, { tolerance: 1e-7 });
 });
 
 test("candidate MST consumes exact observed endpoints and preserves zero-weight connections", () => {

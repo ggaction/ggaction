@@ -7,6 +7,7 @@ import { preparePackageConsumer } from "../../scripts/package-consumer.js";
 import { startStaticServer } from "../support/static-server.js";
 import { openBrowserPage, assertNoBrowserErrors, closeBrowserWithEvidence,
   saveBrowserContextEvidence } from "../support/browser.js";
+import { assertClose } from "../support/numeric-assertions.js";
 
 let browser, consumer, server;
 test.before(async () => {
@@ -125,7 +126,7 @@ for (const mode of ["multiply", "screen"]) test(`installed browser conditional a
     assert.deepEqual(actual.dimensions, [600, 480]);
     const expected = mode === "multiply" ? [[0, 0, 153, 255], [26, 51, 153, 255]] : [[51, 102, 255, 255], [51, 102, 204, 255]];
     for (const samples of [actual.canvas, actual.svg]) samples.forEach((sample, i) => sample.forEach((value, channel) =>
-      assert.ok(Math.abs(value - expected[i][channel]) <= (channel === 3 ? 0 : 1), JSON.stringify({ mode, sample, expected: expected[i] }))));
+      assertClose(value, expected[i][channel], { tolerance: (channel === 3 ? 0 : 1), message: JSON.stringify({ mode, sample, expected: expected[i] }) })));
     for (const key of ["sourceFree", "offscreenExact", "sceneExact", "reset"]) assert.equal(actual[key], true, key);
     assertNoBrowserErrors(errors, `conditional ${mode}`);
     await page.close();

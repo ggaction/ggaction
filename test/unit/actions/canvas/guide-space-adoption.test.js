@@ -5,6 +5,7 @@ import { chart } from "ggaction";
 import { getErrorDetails } from "ggaction/diagnostics";
 import { deserializeProgram, serializeProgram } from "ggaction/persistence";
 import { renderToSVG } from "ggaction/svg";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 // A fixed-size Canvas keeps its outer size. Guides that do not fit its
 // authored margins take their space from the plot instead of failing the edit.
@@ -157,8 +158,8 @@ test("an adopted layout survives persistence and replays identically", () => {
 
 test("the earlier program is unchanged by an adopting edit", () => {
   const before = bars();
-  const snapshot = JSON.stringify([before.graphicSpec, before.materializationConfigs]);
+  const snapshot = stateSnapshot([before.graphicSpec, before.materializationConfigs]);
   before.createTitle({ text: LONG_TITLE });
-  assert.equal(JSON.stringify([before.graphicSpec, before.materializationConfigs]), snapshot);
+  assertStateUnchanged([before.graphicSpec, before.materializationConfigs], snapshot);
   assert.equal(bounds(before, "xAxisLabels").count, 5);
 });

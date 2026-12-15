@@ -4,6 +4,7 @@ import { chart } from "../../../../src/index.js";
 import { chart as basicChart } from "../../../../src/basic.js";
 import { unionConcreteGraphicBounds } from "../../../../src/grammar/schemas/graphicBounds.js";
 import { assertGuideCollisionBlocks } from "../../../../src/layout/guideCollisions.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 const kinds = ["color", "series", "gradient", "interval", "size", "opacity", "strokeWidth"];
 const edges = ["left", "right", "top", "bottom"];
@@ -34,10 +35,10 @@ function overlappingAxis(p, position) {
 }
 const safeAxis = position => ({ position, text: "AXIS", fontSize: 6, offset: 5 });
 function rejectsWithoutMutation(program, apply) {
-  const before = JSON.stringify(program);
+  const before = stateSnapshot(program);
   const context = program.context;
   assert.throws(() => apply(program), /overlap.*margin space/);
-  assert.equal(JSON.stringify(program), before);
+  assertStateUnchanged(program, before);
   assert.strictEqual(program.context, context);
   assert.equal(Object.hasOwn(program.context, "deferGuideLayoutValidation"), false);
 }

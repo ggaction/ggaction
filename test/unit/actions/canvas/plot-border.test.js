@@ -5,6 +5,7 @@ import { chart } from "../../../../src/index.js";
 import { chart as basicChart } from "../../../../src/basic.js";
 import { serializeProgram, deserializeProgram } from "../../../../src/persistence.js";
 import { within } from "../../../support/numeric-assertions.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 const rows = Object.freeze([
   Object.freeze({ x: 0, y: 0, group: "A" }),
@@ -68,7 +69,7 @@ test("Full and Basic Canvas omit borders by default and accept immutable explici
     const before = JSON.stringify(args);
     const program = create().createCanvas(args);
     assertBorder(program, { color: "navy", lineWidth: 2 });
-    assert.equal(JSON.stringify(args), before);
+    assertStateUnchanged(args, before);
     assert.equal(Object.isFrozen(style), true);
   }
 });
@@ -190,9 +191,9 @@ test("invalid border declarations fail atomically without mutating caller input"
   const stored = serializeProgram(initial);
   for (const value of invalid) {
     const args = Object.freeze({ plotBorder: value });
-    const input = JSON.stringify(args);
+    const input = stateSnapshot(args);
     assert.throws(() => initial.editCanvas(args));
-    assert.equal(JSON.stringify(args), input);
+    assertStateUnchanged(args, input);
     assert.equal(serializeProgram(initial), stored);
   }
   // The previous 2px stroke cannot fit a newly declared 2px inner height.

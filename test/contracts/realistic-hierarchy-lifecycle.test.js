@@ -8,6 +8,7 @@ import { realisticRecordView } from "../support/scenarios/realistic-data.js";
 import { releaseTidyTuesdaySourceCache } from "../support/datasets/tidytuesday.js";
 import { assertGraphicIntegrity } from "../oracles/graphic-integrity.js";
 import { assertSvgIntegrity } from "../oracles/svg-integrity.js";
+import { assertClose } from "../support/numeric-assertions.js";
 
 const datasets = ["tt-penguins", "tt-london-marathon-winners", "tt-astronauts", "tt-us-births", "tt-chocolate-ratings"];
 const witnesses = new Map(["createHierarchyData", "editHierarchyData", "layoutHierarchy", "editLayout", "removeResource", "createTreePlot", "editTreePlot", "createTreemapPlot", "editTreemapPlot"].map(name => [name, new Set()]));
@@ -28,7 +29,7 @@ for (const dataset of datasets) for (const recipe of ["vertical", "radial", "tre
         : base.createTreePlot({ id: "plot", labels: {} }).editTreePlot({ nodes: { radius: 5 }, links: { strokeWidth: 2 } });
       const original = serializeProgram(p), total = rows.reduce((sum, row) => sum + row.value, 0);
       const h = p.semanticSpec.resources.find(resource => resource.kind === "hierarchy");
-      assert.ok(Math.abs(h.result.totalValue - total) <= Math.max(1, total) * 1e-12);
+      assertClose(h.result.totalValue, total, { tolerance: Math.max(1, total) * 1e-12 });
       assert.deepEqual(h.result.nodes.filter(node => !node.childrenKeys.length).flatMap(node => node.sourceRows).sort((a, b) => a - b), rows.map((_, index) => index));
       const ids = getMarkItems(p, { target: "plot" }).map(item => item.key).sort();
       const edited = p.editHierarchyData({ target: "hierarchy", maxNodes: 500 })
@@ -36,7 +37,7 @@ for (const dataset of datasets) for (const recipe of ["vertical", "radial", "tre
       assert.deepEqual(getMarkItems(edited, { target: "plot" }).map(item => item.key).sort(), ids);
       const restored = deserializeProgram(serializeProgram(edited));
       const revised = restored.reviseData({ source: "rows", id: "next", values: rows.map(row => ({ ...row, value: row.value * 2 })) });
-      assert.ok(Math.abs(revised.semanticSpec.resources.find(resource => resource.kind === "hierarchy").result.totalValue - total * 2) <= Math.max(1, total) * 2e-12);
+      assertClose(revised.semanticSpec.resources.find(resource => resource.kind === "hierarchy").result.totalValue, total * 2, { tolerance: Math.max(1, total) * 2e-12 });
       assertGraphicIntegrity(revised, `${dataset}/${recipe}`); assertSvgIntegrity(renderToSVG(revised), `${dataset}/${recipe}`);
       assert.equal(serializeProgram(deserializeProgram(serializeProgram(revised))), serializeProgram(revised));
       assert.equal(serializeProgram(p), original);

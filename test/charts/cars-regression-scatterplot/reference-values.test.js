@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { within } from "../../support/numeric-assertions.js";
 
 import {
   createCarsRegressionScatterplotValues,
@@ -7,12 +8,7 @@ import {
 } from "./reference-values.js";
 import { loadCars } from "../../support/data.js";
 
-function assertApproximately(actual, expected, tolerance = 1e-12) {
-  assert.ok(
-    Math.abs(actual - expected) <= tolerance,
-    `Expected ${actual} to be within ${tolerance} of ${expected}.`
-  );
-}
+const assertApproximately = within(1e-12);
 
 test("filters cars and fits deterministic Origin regression models", () => {
   const result = createCarsRegressionScatterplotValues(loadCars());

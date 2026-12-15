@@ -5,6 +5,7 @@ import { chart, prepareImageResource } from "../../../src/index.js";
 import { serializeProgram, deserializeProgram } from "../../../src/persistence.js";
 import { getMarkItems, comparePrograms } from "../../../src/inspection.js";
 import { renderToSVG } from "../../../src/renderers/svg.js";
+import { assertStateUnchanged, stateSnapshot } from "../../support/program-state.js";
 
 test("keeps image and hierarchy resources independent across revision, restore and removal", async () => {
   const bytes = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><rect width="10" height="10" fill="red"/></svg>');
@@ -16,7 +17,7 @@ test("keeps image and hierarchy resources independent across revision, restore a
     .createHierarchyData({ id: "asset", data: "rows", key: "id", parent: "parent", value: "value" })
     .layoutHierarchy({ id: "layout", hierarchy: "asset", method: "tree", options: { nodeSize: [10, 10], siblingGap: 2, depthGap: 2, orientation: "vertical" } })
     .createTreePlot({ id: "tree", layout: "layout" });
-  const prior = JSON.stringify(p);
+  const prior = stateSnapshot(p);
   const revised = p.reviseData({ source: "rows", id: "revised", values: [{ id: "r", parent: null }, { id: "a", parent: "r", value: 7 }] });
   assert.equal(revised.semanticSpec.resources.find(resource => resource.kind === "image").revision, 0);
   assert.equal(revised.semanticSpec.resources.find(resource => resource.kind === "hierarchy").revision, 1);
@@ -31,5 +32,5 @@ test("keeps image and hierarchy resources independent across revision, restore a
   const comparison = comparePrograms(revised, withoutImage);
   assert.ok(comparison.affected.some(ref => ref.kind === "image" && ref.id === "asset"));
   assert.equal(comparison.affected.some(ref => ref.kind === "hierarchy"), false);
-  assert.equal(JSON.stringify(p), prior);
+  assertStateUnchanged(p, prior);
 });

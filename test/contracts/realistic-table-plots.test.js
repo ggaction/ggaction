@@ -8,6 +8,7 @@ import { renderToSVG } from "../../src/renderers/svg.js";
 import { tidyTuesdaySourceRows, tidyTuesdayFixtureReport, releaseTidyTuesdaySourceCache } from "../support/datasets/tidytuesday.js";
 import { assertGraphicIntegrity } from "../oracles/graphic-integrity.js";
 import { assertSvgIntegrity } from "../oracles/svg-integrity.js";
+import { assertClose } from "../support/numeric-assertions.js";
 const datasets = [{id:"tt-us-births",field:"births"},{id:"tt-trash-wheel",field:"Weight"},{id:"tt-stock-prices",field:"volume"},
   {id:"tt-animal-rescues",field:"incident_notional_cost"},{id:"tt-movie-profit",field:"production_budget"}];
 const witnesses = new Set();
@@ -23,7 +24,7 @@ for (const source of datasets) for (const cell of ["text", "bar"]) test(`${sourc
     const cells = getMarkItems(p,{target:"observations"}), footer = cells.find(item=>item.channels.role==="footer" && item.channels.inputRows===12);
     assert.equal(cells.filter(item=>item.channels.role==="body").length,10);
     const sum=rows.reduce((total,row)=>total+row[source.field],0);
-    assert.ok(Math.abs(footer.channels.value-sum)<=Math.max(1,Math.abs(sum))*1e-12);
+    assertClose(footer.channels.value, sum, { tolerance: Math.max(1,Math.abs(sum))*1e-12 });
     assert.equal(footer.rows.length,12); assert.equal(footer.channels.visibleRowCount,5); assert.equal(footer.channels.omittedRowCount,7);
     assert.deepEqual(p.semanticSpec.datasets[0].values,rows);
     const before=serializeProgram(p),q=deserializeProgram(before).reviseData({source:"raw",id:"reordered",values:[...rows].reverse()});

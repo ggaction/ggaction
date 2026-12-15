@@ -12,6 +12,7 @@ import { encodeValue, decodeValue } from "../../../src/persistence/codec.js";
 import { renderToSVG } from "../../../src/renderers/svg.js";
 import { createTransitionScene } from "../../../src/scene.js";
 import { planTransition, sampleTransition, serializeAnimation, deserializeAnimation } from "../../../src/animation.js";
+import { assertStateUnchanged } from "../../support/program-state.js";
 for(const variant of variants) test(`${variant.id}: immutable edits, persistence and scenes preserve authored topology`,()=>{
   const program=createCompoundPathExample(variant),before=serializeProgram(program);
   assert.equal(JSON.parse(before).schemaVersion,4);assert.equal(JSON.parse(serializeGraphic(program)).schemaVersion,1);
@@ -29,7 +30,7 @@ test("path items broadcast and distribute fill rules without mutating caller com
   const q=p.editGraphics({target:"paths",property:"fillRule",value:["nonzero","evenodd"]});
   assert.deepEqual(q.graphicSpec.objects.paths.items.map(v=>v.properties.fillRule),["nonzero","evenodd"]);
   const mixed=chart().createGraphics({id:"mixed",type:"collection"}).editGraphics({target:"mixed",property:"items",value:[{type:"path",properties:{commands}},{type:"rect",properties:{}}]});
-  const before=JSON.stringify(mixed);assert.throws(()=>mixed.editGraphics({target:"mixed",property:"fillRule",value:"evenodd"}));assert.equal(JSON.stringify(mixed),before);
+  const before=JSON.stringify(mixed);assert.throws(()=>mixed.editGraphics({target:"mixed",property:"fillRule",value:"evenodd"}));assertStateUnchanged(mixed, before);
 });
 test("invalid fill rules, commands and owner clips fail atomically",()=>{
   const p=createCompoundPathExample(),before=serializeProgram(p);
@@ -62,7 +63,7 @@ test("legacy editable versions restore original path grammar and reject newer to
       assert.deepEqual(restored.graphicSpec.objects.path.properties.commands,commands);
       assert.equal(renderToSVG(restored),renderToSVG(p));
     }else assert.throws(()=>deserializeProgram(snapshot),/one subpath|at least one L or C/);
-    assert.equal(JSON.stringify(envelope),snapshot);
+    assertStateUnchanged(envelope, snapshot);
   }
 });
 test("a fresh process can restore, edit and remove compound graphics",()=>{

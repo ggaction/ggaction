@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {chart} from '../../../../src/index.js';
 import {serializeProgram,deserializeProgram} from '../../../../src/persistence.js';
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 function base(position='right'){
  return chart().createCanvas({width:900,height:700,margin:200})
@@ -22,7 +23,7 @@ test('numeric maps change text only and retain every sample slot on each edge',(
   assert.deepEqual(p.graphicSpec.objects.points,before.graphicSpec.objects.points);
   assert.deepEqual(p.semanticSpec,before.semanticSpec);assert.deepEqual(p.resolvedScales,before.resolvedScales);
   assert.deepEqual(p.graphicSpec.objects.sizeLegendSymbols.items.map(i=>i.id),before.graphicSpec.objects.sizeLegendSymbols.items.map(i=>i.id));
-  assert.equal(JSON.stringify(before),snapshot);assert.deepEqual(map[1],{value:5,label:''});
+  assertStateUnchanged(before, snapshot);assert.deepEqual(map[1],{value:5,label:''});
   assert.equal(p.graphicSpec.objects.sizeLegendLabels.items[1].properties.y-p.graphicSpec.objects.sizeLegendSymbols.items[2].properties.y,
     before.graphicSpec.objects.sizeLegendLabels.items[2].properties.y-before.graphicSpec.objects.sizeLegendSymbols.items[2].properties.y);
  }
@@ -43,10 +44,10 @@ test('maps persist across sampling/style/Canvas replay and reset without replaci
 });
 
 test('maps reject invalid numeric keys, duplicates, payload and unsupported families atomically',()=>{
- const p=base(),snapshot=JSON.stringify(p);
+ const p=base(),snapshot=stateSnapshot(p);
  for(const labelMap of [[{value:'5',label:'x'}],[{value:null,label:'x'}],[{value:Infinity,label:'x'}],
   [{value:NaN,label:'x'}],[{value:0,label:'a'},{value:-0,label:'b'}],[{value:5,label:1}],[{value:5,label:'x',extra:1}]]){
-  assert.throws(()=>p.editLegendBlock({target:'points',channel:'size',labelMap}));assert.equal(JSON.stringify(p),snapshot);
+  assert.throws(()=>p.editLegendBlock({target:'points',channel:'size',labelMap}));assertStateUnchanged(p, snapshot);
  }
  const opacity=p.removeLegend().encodeOpacity({field:'v'}).createLegend({channels:['opacity']});
  assert.throws(()=>opacity.editLegendBlock({target:'points',channel:'opacity',labelMap:[]}),/categorical or continuous size/);

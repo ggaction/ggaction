@@ -9,6 +9,7 @@ import { collectResourceReferences } from "../../../src/core/resourceReferences.
 import { validateProgramState } from "../../../src/persistence/validation.js";
 import { deserializeProgram, serializeProgram } from "../../../src/persistence.js";
 import { encodeValue, decodeValue } from "../../../src/persistence/codec.js";
+import { assertStateUnchanged, stateSnapshot } from "../../support/program-state.js";
 
 const resource = (id = "model", inputs = []) => ({ kind: "hierarchy", id, revision: 0,
   algorithmVersion: "1", ownership: { mode: "authored" }, inputs,
@@ -67,10 +68,10 @@ test("resource graph and primitive writes preserve explicit constructor capabili
   assert.throws(() => validateStoredResource(resource()), /not registered/);
   assert.throws(() => validateResourceGraph({ ...after }), /not registered/);
   assert.doesNotThrow(() => validateResourceGraph({ ...after }, Program));
-  const trace = after.trace, snapshot = JSON.stringify(after.semanticSpec);
+  const trace = after.trace, snapshot = stateSnapshot(after.semanticSpec);
   assert.throws(() => put(after, { ...resource("invalid"), result: { total: NaN } }), /finite/);
   assert.equal(after.trace, trace);
-  assert.equal(JSON.stringify(after.semanticSpec), snapshot);
+  assertStateUnchanged(after.semanticSpec, snapshot);
   assert.throws(() => put(basicChart(), resource()), /not registered/);
   class Unregistered extends ChartProgram {}
   assert.throws(() => put(new Unregistered(), resource()), /not registered/);

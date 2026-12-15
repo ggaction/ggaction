@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { chart } from "ggaction";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 // A facet over a facet is another facet of the same chart: the later request
 // decides the partition, as a second create elsewhere revises the first. What
@@ -66,7 +67,7 @@ test("the facet kind can change: wrap to grid, grid to wrap, repeat to facet", (
 
 test("a second facet that cannot be made leaves the first unchanged", () => {
   const first = points().facet({ field: "segment" });
-  const snapshot = JSON.stringify(first.compositionSpec);
+  const snapshot = stateSnapshot(first.compositionSpec);
   assert.throws(() => first.facet({ field: "missing" }));
-  assert.equal(JSON.stringify(first.compositionSpec), snapshot);
+  assertStateUnchanged(first.compositionSpec, snapshot);
 });

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { chart } from "../../../../src/index.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 function base() {
   return chart()
@@ -23,13 +24,13 @@ test("reassigns categorical and quantitative color with the matching legend fami
   const categorical = base()
     .encodeColor({ field: "group" })
     .createLegend({ channels: ["color"] });
-  const snapshot = JSON.stringify(categorical);
+  const snapshot = stateSnapshot(categorical);
 
   const quantitative = categorical.encodeColor({
     field: "measure",
     fieldType: "quantitative"
   });
-  assert.equal(JSON.stringify(categorical), snapshot);
+  assertStateUnchanged(categorical, snapshot);
   assert.equal(
     quantitative.semanticSpec.scales.find(scale => scale.id === "color").type,
     "sequential"

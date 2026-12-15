@@ -5,6 +5,7 @@ import { chart as basicChart } from "../../../../src/basic.js";
 import { unionConcreteGraphicBounds } from "../../../../src/grammar/schemas/graphicBounds.js";
 import { resolveSingleHorizontalLegendPlacement } from "../../../../src/layout/legendLane.js";
 import { within } from "../../../support/numeric-assertions.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 const kinds = ["color", "series", "gradient", "interval", "size", "opacity", "strokeWidth"];
 function base(kind, factory = chart) {
@@ -76,9 +77,9 @@ test("final alignment fits Canvas edges even when intrinsic coordinates overflow
     }
     assert.ok(bounds(p).left >= -1e-8 && bounds(p).right <= 1200 + 1e-8);
     // Exact layout refuses an offset past the Canvas; the default grows the Canvas to hold it.
-    const strict = p.editCanvas({ layout: "strict" }), before = JSON.stringify(strict);
+    const strict = p.editCanvas({ layout: "strict" }), before = stateSnapshot(strict);
     assert.throws(() => strict.editLegend({ offset: 1000 }), /margin|Canvas/);
-    assert.equal(JSON.stringify(strict), before);
+    assertStateUnchanged(strict, before);
     assert.notEqual(p.editLegend({ offset: 1000 }).materializationConfigs.canvas.requestedSize, undefined);
   }
 });

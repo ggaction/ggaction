@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { chart } from "../../../../src/index.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 const categories = Object.freeze([
   "Alpha category label",
@@ -105,7 +106,7 @@ test("forwards layout policy through complete axis facades and permits explicit 
 
 test("rejects invalid axis label layout policies atomically", () => {
   const base = source();
-  const snapshot = JSON.stringify(base);
+  const snapshot = stateSnapshot(base);
   for (const options of [
     { values: categories, rotation: { value: 30, unit: "turns" } },
     { values: categories, maxWidth: 0 },
@@ -116,5 +117,5 @@ test("rejects invalid axis label layout policies atomically", () => {
     { values: categories, overlap: "hide" },
     { values: categories, maxWidth: false, wrap: "word" }
   ]) assert.throws(() => base.createXAxisLabels(options));
-  assert.equal(JSON.stringify(base), snapshot);
+  assertStateUnchanged(base, snapshot);
 });

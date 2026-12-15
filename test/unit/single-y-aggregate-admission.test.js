@@ -4,6 +4,7 @@ import test from "node:test";
 import { chart } from "../../src/index.js";
 import { chart as basicChart } from "../../src/basic.js";
 import { hasAction } from "../../src/core/programActions.js";
+import { assertStateUnchanged } from "../support/program-state.js";
 
 const rows = [{ x: 1, y: 2, z: 4, group: "a" }, { x: 2, y: 3, z: 5, group: "b" }];
 function capture(create) {
@@ -32,7 +33,7 @@ function rejected(state, program, invoke, pattern) {
   state.arm();
   assert.throws(() => invoke(program), pattern);
   assert.deepEqual(state.calls, []);
-  assert.equal(JSON.stringify(program), before);
+  assertStateUnchanged(program, before);
   state.disarm();
 }
 

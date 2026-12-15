@@ -9,6 +9,7 @@ import { build } from 'esbuild';
 import { chromium } from 'playwright';
 import { startStaticServer } from '../support/static-server.js';
 import { openBrowserPage, assertNoBrowserErrors, closeBrowserWithEvidence, saveBrowserEvidence } from '../support/browser.js';
+import { assertClose } from "../support/numeric-assertions.js";
 
 test('offline animation frames share embedded assets in browser Canvas and SVG at both DPRs', async()=>{
   const root=fileURLToPath(new URL('../../',import.meta.url)),directory=await mkdtemp(path.join(tmpdir(),'ggaction-animation-assets-'));
@@ -77,7 +78,7 @@ test('offline animation frames share embedded assets in browser Canvas and SVG a
         },{font,ratio,version});
         assert.equal(result.networkCalls,0);assert.equal(result.version,version);
         for(const record of result.records){assert.deepEqual(record.size,[300*ratio,200*ratio]);
-          record.canvas.forEach((pixel,i)=>pixel.forEach((value,c)=>assert.ok(Math.abs(value-record.svg[i][c])<=1,JSON.stringify(record))));}
+          record.canvas.forEach((pixel,i)=>pixel.forEach((value,c)=>assertClose(value, record.svg[i][c], { tolerance: 1, message: JSON.stringify(record) })));}
         assert.deepEqual(result.records[0].canvas.slice(0,4),[[255,0,0,255],[0,0,255,255],[0,128,0,255],[255,255,255,255]]);
         assert.deepEqual(result.records[1].canvas[4],[255,0,0,255]);
         assertNoBrowserErrors(opened.errors,'Offline animation');await opened.page.close();

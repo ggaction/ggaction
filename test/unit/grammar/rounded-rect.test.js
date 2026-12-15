@@ -9,6 +9,7 @@ import {
   roundedRectCommands,
   validateCornerRadius
 } from "../../../src/grammar/roundedRect.js";
+import { assertStateUnchanged, stateSnapshot } from "../../support/program-state.js";
 
 test("normalizes reversed rectangles and clamps radius per item", () => {
   assert.deepEqual(normalizeRectGeometry({
@@ -60,7 +61,7 @@ test("materializes rounded paths and restores legacy rect items at zero", () => 
     strokeWidth: 2,
     lineJoin: "round"
   };
-  const snapshot = JSON.stringify(source);
+  const snapshot = stateSnapshot(source);
   const rounded = materializeRectItem(source, 50);
   const square = materializeRectItem(source, 0);
 
@@ -81,7 +82,7 @@ test("materializes rounded paths and restores legacy rect items at zero", () => 
       lineJoin: "round"
     }
   });
-  assert.equal(JSON.stringify(source), snapshot);
+  assertStateUnchanged(source, snapshot);
   assert.equal(Object.isFrozen(rounded), true);
   assert.equal(Object.isFrozen(rounded.properties), true);
 });

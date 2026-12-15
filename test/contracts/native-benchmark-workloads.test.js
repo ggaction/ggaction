@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { nativeWorkloadInput, prepareNativeWorkload, workloadSizes, workloadThresholds, isNativeLimit, benchmarkWorkload } from '../../scripts/benchmarks/workloads.browser.js';
+import { assertStateUnchanged } from "../support/program-state.js";
 
 for (const kind of ['points', 'partition', 'geo', 'data']) test(`native benchmark ${kind} performs complete public work with independent numeric witnesses`, async () => {
   const input = nativeWorkloadInput(kind, 5), original = JSON.stringify(input), fixture = prepareNativeWorkload(kind, 5, input);
@@ -17,7 +18,7 @@ for (const kind of ['points', 'partition', 'geo', 'data']) test(`native benchmar
       }
     } finally { prepared.dispose?.(); }
   }
-  fixture.assertImmutable(); assert.equal(JSON.stringify(input), original);
+  fixture.assertImmutable(); assertStateUnchanged(input, original);
 });
 
 test('native benchmark preserves every required size and SLO including unsupported cells', () => {

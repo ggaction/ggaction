@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { chart } from "../../../../src/index.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 const rows = Object.freeze([
   Object.freeze({ x: 1, y: 2, label: "A" }),
@@ -20,13 +21,13 @@ function item(program, id = "note") {
 
 test("independent Text maps constant x/y datum once, including empty datasets", () => {
   const args = { target: "note", datum: 8, scale: { domain: [0, 10] } };
-  const before = JSON.stringify(args);
+  const before = stateSnapshot(args);
   const p = base([])
     .createTextMark({ id: "note", data: "data", text: "Peak · 9.0", dx: 8, dy: -16, fontWeight: 600 })
     .encodeX(args)
     .encodeY({ target: "note", datum: 9, scale: { domain: [0, 10] } });
 
-  assert.equal(JSON.stringify(args), before);
+  assertStateUnchanged(args, before);
   assert.deepEqual(p.semanticSpec.layers.at(-1).encoding.x, {
     datum: 8,
     fieldType: "quantitative",
@@ -102,8 +103,8 @@ test("independent Text datum contributes to shared automatic domains", () => {
 
 test("Text datum validation is atomic and source-owned Text remains indirect", () => {
   const independent = base().createTextMark({ id: "note", data: "data", text: "note" });
-  const semanticBefore = JSON.stringify(independent.semanticSpec);
-  const traceBefore = JSON.stringify(independent.trace);
+  const semanticBefore = stateSnapshot(independent.semanticSpec);
+  const traceBefore = stateSnapshot(independent.trace);
   for (const [options, pattern] of [
     [{ target: "note" }, /exactly one of field or datum/],
     [{ target: "note", field: "x", datum: 1 }, /exactly one of field or datum/],
@@ -112,8 +113,8 @@ test("Text datum validation is atomic and source-owned Text remains indirect", (
     [{ target: "note", datum: 1, aggregate: "sum" }, /does not support aggregate/]
   ]) {
     assert.throws(() => independent.encodeX(options), pattern);
-    assert.equal(JSON.stringify(independent.semanticSpec), semanticBefore);
-    assert.equal(JSON.stringify(independent.trace), traceBefore);
+    assertStateUnchanged(independent.semanticSpec, semanticBefore);
+    assertStateUnchanged(independent.trace, traceBefore);
   }
 
   const attached = base()

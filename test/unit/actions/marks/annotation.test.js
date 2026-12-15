@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { chart } from "../../../../src/index.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 function canvas(values = []) {
   return chart()
@@ -66,7 +67,7 @@ test("data anchor binds both source scales without becoming a source-owned label
   const before = JSON.stringify(args);
   const p = source.createAnnotation(args);
   const layer = p.semanticSpec.layers.at(-1);
-  assert.equal(JSON.stringify(args), before);
+  assertStateUnchanged(args, before);
   assert.equal(layer.id, "annotation");
   assert.equal(layer.source, undefined);
   assert.equal(layer.data, "data");
@@ -156,7 +157,7 @@ test("annotation branch and child errors reject without partial effects", () => 
     .createPointMark()
     .encodeX({ field: "x" })
     .encodeY({ field: "y" });
-  const before = JSON.stringify(source);
+  const before = stateSnapshot(source);
   for (const [options, pattern] of [
     [{}, /requires text/],
     [{ text: "note", x: 1 }, /requires both x and y/],
@@ -170,7 +171,7 @@ test("annotation branch and child errors reject without partial effects", () => 
     [{ text: "note", opacity: 2 }, /opacity/]
   ]) {
     assert.throws(() => source.createAnnotation(options), pattern);
-    assert.equal(JSON.stringify(source), before);
+    assertStateUnchanged(source, before);
   }
 
   const ambiguous = source

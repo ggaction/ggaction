@@ -1,13 +1,17 @@
+// One file per isolation limit (test/contracts/realistic-scenario-generation-
+// isolation-<limit>.test.js), so each worker run is its own shard unit: the
+// two runs together took about 16 minutes in one file.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import test from "node:test";
+import { readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 import {
   REALISTIC_GENERATION_ISOLATION_LIMITS,
   REALISTIC_GENERATION_ISOLATION_TIMEOUT_MS
 } from
-  "../support/scenarios/realistic-generation-isolation-worker.js";
+  "./realistic-generation-isolation-worker.js";
 
 const MAX_ISOLATED_CHILD_RSS = 448 * 1_024 * 1_024;
 const MAX_ISOLATED_TOTAL_RSS = 512 * 1_024 * 1_024;
@@ -16,19 +20,19 @@ const OUTER_WORKER_TIMEOUT_MS = REALISTIC_GENERATION_ISOLATION_TIMEOUT_MS +
   WORKER_EXIT_GRACE_MS;
 const TEST_TIMEOUT_MS = OUTER_WORKER_TIMEOUT_MS + 20_000;
 const ISOLATION_WORKER = fileURLToPath(new URL(
-  "../support/scenarios/realistic-generation-isolation-worker.js",
+  "./realistic-generation-isolation-worker.js",
   import.meta.url
 ));
 
-test("leaves termination grace around the shared generation deadline", () => {
-  assert.equal(
-    OUTER_WORKER_TIMEOUT_MS - REALISTIC_GENERATION_ISOLATION_TIMEOUT_MS,
-    WORKER_EXIT_GRACE_MS
-  );
-  assert.ok(TEST_TIMEOUT_MS > OUTER_WORKER_TIMEOUT_MS);
-});
+export function isolationLimitTests(limit) {
+  test("leaves termination grace around the shared generation deadline", () => {
+    assert.equal(
+      OUTER_WORKER_TIMEOUT_MS - REALISTIC_GENERATION_ISOLATION_TIMEOUT_MS,
+      WORKER_EXIT_GRACE_MS
+    );
+    assert.ok(TEST_TIMEOUT_MS > OUTER_WORKER_TIMEOUT_MS);
+  });
 
-for (const limit of REALISTIC_GENERATION_ISOLATION_LIMITS) {
   test(`matches the isolated strict ${limit} descriptor and state boundary`, {
     timeout: TEST_TIMEOUT_MS
   }, t => {
@@ -73,5 +77,13 @@ for (const limit of REALISTIC_GENERATION_ISOLATION_LIMITS) {
       true,
       `${report.referenceResources.maximumRssBytes} <= ${MAX_ISOLATED_CHILD_RSS}`
     );
+  });
+
+  test("every isolation limit has a test file of its own", () => {
+    const files = readdirSync(fileURLToPath(new URL("../../contracts/", import.meta.url)))
+      .map(name => /^realistic-scenario-generation-isolation-(\d+)\.test\.js$/.exec(name)?.[1])
+      .filter(Boolean).map(Number).sort((a, b) => a - b);
+    assert.deepEqual(files, [...REALISTIC_GENERATION_ISOLATION_LIMITS].sort((a, b) => a - b));
+    assert.ok(REALISTIC_GENERATION_ISOLATION_LIMITS.includes(limit));
   });
 }

@@ -3,6 +3,7 @@ import test from "node:test";
 import { chart } from "../../../../src/index.js";
 import { serializeProgram, deserializeProgram } from "../../../../src/persistence.js";
 import { normalizeFacetScalePolicies } from "../../../../src/grammar/facets/scales.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 const rows = [
   { category: "A", sex: "F", x: 1, y: 2, level: 10 },
@@ -24,12 +25,12 @@ const layer = (p, id) => p.semanticSpec.layers.find(layer => layer.id === id);
 test("changing one regression color family detaches its inferred scale without changing fitted lines", () => {
   const before = base().createRegressionPlot({ id: "plot", x: "x", y: "y",
     color: "category", groupBy: "category", guides: false });
-  const snapshot = JSON.stringify(before);
+  const snapshot = stateSnapshot(before);
   const line = before.semanticSpec.layers.find(layer => layer.mark.type === "line");
   const p = before.encodeColor({ target: "plot", field: "y", fieldType: "quantitative" });
   assert.notEqual(layer(p, "plot").encoding.color.scale, layer(p, line.id).encoding.color.scale);
   assert.deepEqual(p.graphicSpec.objects[line.id], before.graphicSpec.objects[line.id]);
-  assert.equal(JSON.stringify(before), snapshot);
+  assertStateUnchanged(before, snapshot);
   assert.doesNotThrow(() => p.createGuides({ legend: { target: "plot" } }));
   assert.deepEqual(deserializeProgram(serializeProgram(p)).graphicSpec, p.graphicSpec);
   assert.throws(() => before.encodeColor({ target: "plot", field: "y", fieldType: "quantitative",

@@ -5,6 +5,7 @@ import { chromium } from "playwright";
 import { openBrowserPage, assertNoBrowserErrors, closeBrowserWithEvidence, saveBrowserContextEvidence } from "../support/browser.js";
 import { startStaticServer } from "../support/static-server.js";
 import { documentationPrograms } from "../../scripts/doc-snippets.js";
+import { assertClose } from "../support/numeric-assertions.js";
 let browser, server;
 test.before(async () => { server = await startStaticServer(fileURLToPath(new URL("../../", import.meta.url)), { dependencies: "repository" }); browser = await chromium.launch({ headless: true }); });
 test.after(async () => { await closeBrowserWithEvidence(browser); await server?.close(); });
@@ -1102,7 +1103,7 @@ test('rotation navigation sends real pointer and keyboard input through native g
   });
   const canvas=page.locator('canvas'),rect=await canvas.boundingBox();await page.mouse.move(rect.x+200,rect.y+150);await page.mouse.down();await page.mouse.move(rect.x+220,rect.y+150);await page.mouse.up();
   const x=()=>page.evaluate(()=>window.__globe.getState().scene.nodes.find(n=>n.type==='circle').properties.x);
-  assert.ok(Math.abs(await x()-(200+100*Math.sin(Math.PI/18)))<1e-9);await canvas.focus();await page.keyboard.press('ArrowRight');assert.ok(Math.abs(await x()-(200+100*Math.sin(Math.PI/12)))<1e-9);
+  assertClose(await x(), (200+100*Math.sin(Math.PI/18)), { tolerance: 1e-9 });await canvas.focus();await page.keyboard.press('ArrowRight');assertClose(await x(), (200+100*Math.sin(Math.PI/12)), { tolerance: 1e-9 });
   assert.equal(await page.evaluate(()=>window.__globe.getState().history.undoCount),2);await page.keyboard.press('Home');assert.equal(await x(),200);
   await page.evaluate(()=>window.__globe.destroy());assertNoBrowserErrors(errors,'rotation navigation');await page.close();
  }catch(error){await saveBrowserContextEvidence(context,error);throw error}finally{await context.close()}

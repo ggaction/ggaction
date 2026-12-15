@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { assertClose } from "../../support/numeric-assertions.js";
 import { parsePaintColor, parseContinuousColor, paintColorCSS } from "../../../src/grammar/color.js";
 import { validateFillPaint } from "../../../src/grammar/paint.js";
 
 function close(actual, expected) {
-  for (const key of ["r", "g", "b", "a"]) assert.ok(Math.abs(actual[key] - expected[key]) < 1e-14, `${key}: ${actual[key]} != ${expected[key]}`);
+  assertClose(actual, expected, { tolerance: 1e-14 });
   assert.ok(Object.isFrozen(actual));
 }
 

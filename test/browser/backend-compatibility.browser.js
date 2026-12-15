@@ -8,6 +8,7 @@ import { preparePackageConsumer } from "../../scripts/package-consumer.js";
 import { compatibilityPage } from "../support/backend-compatibility.js";
 import { openBrowserPage, assertNoBrowserErrors, saveBrowserPageEvidence, closeBrowserWithEvidence } from "../support/browser.js";
 import { startStaticServer } from "../support/static-server.js";
+import { assertClose } from "../support/numeric-assertions.js";
 
 const browserName = process.env.GGACTION_BROWSER ?? "chromium";
 const browsers = { chromium, firefox, webkit };
@@ -100,8 +101,8 @@ for (const ratio of [1, 2]) {
           assert.ok(pixels.red[0] > 180 && pixels.red[2] < 80);
           assert.ok(pixels.blue[2] > 180 && pixels.blue[0] < 80);
           assert.ok(pixels.text.count > 20);
-          assert.ok(Math.abs((pixels.text.left + pixels.text.right) / 2 - 60) < 4, "horizontal text alignment");
-          assert.ok(Math.abs((pixels.text.top + pixels.text.bottom) / 2 - 40) < 4, "vertical text alignment");
+          assertClose((pixels.text.left + pixels.text.right) / 2, 60, { tolerance: 4, message: "horizontal text alignment" });
+          assertClose((pixels.text.top + pixels.text.bottom) / 2, 40, { tolerance: 4, message: "vertical text alignment" });
         }
         assert.match(actual.svg, /<clipPath/);
         assert.match(actual.svg, /<linearGradient/);
@@ -160,7 +161,7 @@ test(`${browserName} keeps vertical and slanted axis labels outside fixed plots 
       assert.ok(record.canvas.top >= 243 && record.canvas.bottom < 440, JSON.stringify(record));
       for (const [i, bound] of record.bounds.entries()) {
         assert.ok(bound.top >= 243 && bound.bottom <= 440);
-        if (Math.abs(record.angle) === 90) assert.ok(Math.abs(bound.centerX - record.anchors[i]) < 3);
+        if (Math.abs(record.angle) === 90) assertClose(bound.centerX, record.anchors[i], { tolerance: 3 });
       }
     }
     assertNoBrowserErrors(errors, "rotated axis labels");await page.close();

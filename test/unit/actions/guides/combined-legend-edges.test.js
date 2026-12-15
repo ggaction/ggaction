@@ -5,6 +5,7 @@ import { chart } from "../../../../src/index.js";
 import { chart as basicChart } from "../../../../src/basic.js";
 import { resolveConcreteGraphicBounds, unionConcreteGraphicBounds } from "../../../../src/grammar/schemas/graphicBounds.js";
 import { within } from "../../../support/numeric-assertions.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 const edges = ["right", "left", "top", "bottom"];
 function base(create = chart) {
@@ -107,12 +108,12 @@ test("combined groups wrap outward and move intact beside another legend", () =>
 test("combined invalid layouts, overflow and collisions fail without changing prior state", () => {
   const src = base();
   const p = src.createLegend({ ...options, position: "top" });
-  const before = JSON.stringify(p);
+  const before = stateSnapshot(p);
   for (const patch of [{ position: "bottom", layout: "legacy-bottom" }, { count: 1 }, { offset: 1000 }, { columns: 0 }]) {
     assert.throws(() => src.createLegend({ ...options, ...patch }));
     assert.throws(() => p.editLegend(patch));
     assert.throws(() => p.editLegend({ channels: ["color", "shape", "size"], ...patch }));
-    assert.equal(JSON.stringify(p), before);
+    assertStateUnchanged(p, before);
   }
   assert.throws(() => p.editCanvas({ margin: { top: 30 } }), /margin|space/);
   assert.throws(() => p.editScale({ id: "size", range: [1, 1e8] }), /margin|space|width/);

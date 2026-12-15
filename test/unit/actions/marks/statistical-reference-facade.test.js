@@ -6,6 +6,7 @@ import { describeAction } from "../../../../src/inspection.js";
 import { serializeProgram, deserializeProgram } from "../../../../src/persistence.js";
 import { renderToSVG } from "../../../../src/renderers/svg.js";
 import { hasAction } from "../../../../src/core/programActions.js";
+import { assertClose } from "../../../support/numeric-assertions.js";
 
 const source = () => chart().createCanvas({ width: 500, height: 400, margin: 50 })
   .createData({ values: [0, 10, 20, 30, 40].map(x => ({ x, y: x * 2, other: x * 3, group: x < 20 ? "A" : "B" })) })
@@ -79,7 +80,7 @@ test("every statistical facade choice preserves native output on either axis", (
   for (const axis of ["x", "y"]) for (const [recipe, expected] of cases) {
     const args = Object.freeze({ id: "reference", source: "points", axis, ...recipe });
     const q = p.createStatisticalReference(args), band = !!recipe.statistics;
-    Object.values(values(q, "reference")).forEach((v, i) => assert.ok(Math.abs(v - expected[i] * (axis === "y" ? 2 : 1)) < 1e-10));
+    Object.values(values(q, "reference")).forEach((v, i) => assertClose(v, expected[i] * (axis === "y" ? 2 : 1), { tolerance: 1e-10 }));
     const native = band ? p.createReferenceBand({ fill: "#6b7280", opacity: .18, ...args }) :
       p.createReferenceLine({ stroke: "#222222", strokeWidth: 2.5, strokeDash: "solid", ...args });
     assert.deepEqual(q.semanticSpec, native.semanticSpec);
@@ -173,8 +174,8 @@ test("grouped lines and central intervals compute separate results on both axes 
       assert.deepEqual(data.map(row => row.group), ["A", "B"]);
       const expected = [[10 * probability, 10 * (1 - probability)], [20 + 20 * probability, 40 - 20 * probability]];
       data.forEach((row, i) => {
-        assert.ok(Math.abs(row.lower - expected[i][0] * factor) < 1e-9);
-        assert.ok(Math.abs(row.upper - expected[i][1] * factor) < 1e-9);
+        assertClose(row.lower, expected[i][0] * factor, { tolerance: 1e-9 });
+        assertClose(row.upper, expected[i][1] * factor, { tolerance: 1e-9 });
       });
       assert.equal(band.graphicSpec.objects.statisticalReference.items.length, 2);
     }

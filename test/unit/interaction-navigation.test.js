@@ -5,6 +5,7 @@ import { chart as basic } from "../../src/basic.js";
 import { getProjectionView } from "../../src/inspection.js";
 import { createInteractionSession } from "../../src/interaction.js";
 import { serializeProgram, deserializeProgram } from "../../src/persistence.js";
+import { assertClose } from "../support/numeric-assertions.js";
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
 function program(globe=false) { return chart().createCanvas({width:400,height:300,margin:0})
  .createGeometryData({id:'places',format:'geojson',coordinateKind:globe?'geographic':'planar',featureKey:'id',values:{type:'Feature',id:'a',properties:{name:'A'},geometry:{type:'Point',coordinates:globe?[0,0]:[80,90]}}})
@@ -43,10 +44,10 @@ test('pan to pinch retains its visible phase baseline and commits one gesture hi
 
 test('rotation navigation uses its explicit degree step and rebases pinch without resetting rotation',()=>{
  const p=program(true),{s,h}=setup(p,{mode:'rotate',rotationStepDeg:0.5,scaleExtent:[1,1000]});
- h.fire('pointerdown',200,150);h.fire('pointermove',220,150);h.flush();assert.ok(Math.abs(xy(s)[0]-210)<1e-10);
+ h.fire('pointerdown',200,150);h.fire('pointermove',220,150);h.flush();assertClose(xy(s)[0], 210, { tolerance: 1e-10 });
  h.fire('pointerdown',260,150,{pointerId:2});h.fire('pointermove',280,150,{pointerId:2});h.fire('pointerup',220,150);
  const actual=getProjectionView(s.getState().program,{target:'map'}).parameters;
- assert.deepEqual(actual.rotateDeg,[10,0,0]);assert.ok(Math.abs(actual.scalePx-1.5*180/Math.PI)<1e-10);assert.equal(s.getState().history.undoCount,1);s.destroy();
+ assert.deepEqual(actual.rotateDeg,[10,0,0]);assertClose(actual.scalePx, 1.5*180/Math.PI, { tolerance: 1e-10 });assert.equal(s.getState().history.undoCount,1);s.destroy();
 });
 
 test('all capture cancellation paths restore committed program and displayed frame and release every pointer',()=>{

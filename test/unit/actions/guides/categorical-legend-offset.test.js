@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { chart } from "../../../../src/index.js";
+import { assertClose } from "../../../support/numeric-assertions.js";
 
 const VALUES = Object.freeze([
   Object.freeze({ x: 1, y: 4, group: "Alpha", value: 0 }),
@@ -67,10 +68,7 @@ test("applies categorical legend offset from the plot edge in all directions", (
   for (const [position, coordinate, expectedDelta] of cases) {
     const near = firstSymbol(categorical(position, 8));
     const far = firstSymbol(categorical(position, 80));
-    assert.ok(
-      Math.abs(far[coordinate] - near[coordinate] - expectedDelta) < 1e-9,
-      `${position} categorical legend offset should move ${expectedDelta}px`
-    );
+    assertClose(far[coordinate] - near[coordinate], expectedDelta, { tolerance: 1e-9, message: `${position} categorical legend offset should move ${expectedDelta}px` });
   }
 });
 
@@ -80,7 +78,7 @@ test("moves every right categorical component through create and focused edit", 
   const edited = near.editLegendLayout({ target: "points", offset: 80 });
 
   for (const candidate of [far, edited]) {
-    assert.ok(Math.abs(firstSymbol(candidate).x - firstSymbol(near).x - 72) < 1e-9);
+    assertClose(firstSymbol(candidate).x - firstSymbol(near).x, 72, { tolerance: 1e-9 });
     assert.equal(firstLabel(candidate).x - firstLabel(near).x, 72);
     assert.equal(
       component(candidate, "LegendTitle").properties.x -
@@ -103,7 +101,7 @@ test("applies right offset without a categorical border", () => {
   const near = categorical("right", 8, false);
   const far = categorical("right", 80, false);
 
-  assert.ok(Math.abs(firstSymbol(far).x - firstSymbol(near).x - 72) < 1e-9);
+  assertClose(firstSymbol(far).x - firstSymbol(near).x, 72, { tolerance: 1e-9 });
   assert.equal(component(far, "LegendBackground"), undefined);
 });
 

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { chart } from "../../../src/index.js";
 import { planTransition, sampleTransition, serializeAnimation, deserializeAnimation } from "../../../src/animation.js";
+import { assertClose } from "../../support/numeric-assertions.js";
 
 const values=[{id:"a",x:1,y:1,alt:100,upper:200,c:"A"},{id:"b",x:2,y:10,alt:400,upper:600,c:"B"}];
 const when={version:2,registry:"standard@1",root:{type:"parameter",id:"active"}};
@@ -46,7 +47,7 @@ test("aggregate conditional bars preserve selected measure scale and exact nativ
   const to=from.editParameter({target:"active",value:true}), plan=planTransition({from,to,options});
   assert.ok(plan.tracks.every(track=>track.kind==="semantic-cartesian"));
   const frame=sampleTransition(plan,50), first=frame.scene.nodes[frame.decisions.findIndex(decision=>decision.kernel==="cartesian-geometry")];
-  assert.ok(Math.abs(first.properties.height-160*50.5/500)<1e-10);
+  assertClose(first.properties.height, 160*50.5/500, { tolerance: 1e-10 });
   assert.deepEqual(sampleTransition(deserializeAnimation(serializeAnimation(plan)).plan,50),frame);
 });
 

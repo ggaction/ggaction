@@ -2,6 +2,7 @@ import { assertEquivalentMeaning } from "../../../support/identity-equivalence.j
 import assert from "node:assert/strict";
 import test from "node:test";
 import { chart } from "../../../../src/index.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 const values = [0, 20, 40, 60, 80, 100];
 function base() {
@@ -46,7 +47,7 @@ test("complete, whole-axis, grouped and focused edits converge without mutating 
   const direct = base().createAxes(axes(10, 20)).createGrid(grids(10));
   assertEquivalentMeaning(whole.graphicSpec, direct.graphicSpec);
   assertEquivalentMeaning(focused.graphicSpec, direct.graphicSpec);
-  assert.equal(JSON.stringify(before), snapshot);
+  assertStateUnchanged(before, snapshot);
   const reset = focused.editXAxisTicksAndLabels({ ticks: { alongOffset: 0 }, labels: { alongOffset: 0 } })
     .editYAxis({ ticksAndLabels: { ticks: { alongOffset: 0 }, labels: { alongOffset: 0 } } }).editGrid(grids(0));
   assert.deepEqual(reset.graphicSpec, before.graphicSpec);
@@ -82,7 +83,7 @@ test("band-boundary grids translate after boundary construction", () => {
 
 test("non-finite and nonnumeric offsets reject atomically across complete and focused APIs", () => {
   const p = base().createAxes(axes()).createGrid(grids(0));
-  const snapshot = JSON.stringify(p);
+  const snapshot = stateSnapshot(p);
   for (const alongOffset of [NaN, Infinity, -Infinity, "10", undefined]) {
     assert.throws(() => base().createXAxis({ title: false, ticksAndLabels: { ticks: { alongOffset } } }), /alongOffset|finite/);
     assert.throws(() => p.editXAxisTicks({ alongOffset }), /alongOffset.*finite/);
@@ -91,5 +92,5 @@ test("non-finite and nonnumeric offsets reject atomically across complete and fo
     assert.throws(() => p.editGrid({ vertical: { alongOffset } }), /alongOffset.*finite/);
     assert.throws(() => base().createGrid({ vertical: { alongOffset } }), /alongOffset.*finite/);
   }
-  assert.equal(JSON.stringify(p), snapshot);
+  assertStateUnchanged(p, snapshot);
 });

@@ -1,14 +1,33 @@
 import assert from "node:assert/strict";
-import { createCanvas } from "@napi-rs/canvas";
-import { render } from "../../src/index.js";
+import { createCanvas, loadImage } from "@napi-rs/canvas";
+import { prepareImageRendering, render } from "../../src/index.js";
+
+/**
+ * The decoded images a program's image marks draw, for assertAnalyticPixels
+ * (`{ images }`): prepared images per drawn program (the chart and each
+ * composition child), keyed by program.
+ */
+export async function prepareAnalyticImages(program) {
+  const images = new Map();
+  for (const value of [program, ...Object.values(program.children ?? {})]) {
+    if (!Object.values(value.graphicSpec?.objects ?? {}).some(object => object.type === "image")) continue;
+    images.set(value, await prepareImageRendering(value, {
+      decode: async ({ bytes }) => {
+        const image = await loadImage(bytes);
+        return { image, width: image.width, height: image.height, originClean: true };
+      }
+    }));
+  }
+  return images;
+}
 
 /** Differential raster witness: guides alone cannot satisfy this assertion. */
-export function assertAnalyticPixels(program, label = "chart") {
+export function assertAnalyticPixels(program, label = "chart", { images } = {}) {
   const children = Object.values(program.children ?? {});
   if (children.length) {
     const counts = children.filter(child => (child.semanticSpec?.layers ?? []).some(layer =>
       (child.graphicSpec.objects[layer.id]?.items?.length ?? 0) > 0
-    )).map((child, index) => assertAnalyticPixels(child, `${label}/child-${index}`));
+    )).map((child, index) => assertAnalyticPixels(child, `${label}/child-${index}`, { images }));
     assert.ok(counts.length > 0, `${label} has no populated analytic children`);
     return counts.reduce((sum, value) => sum + value, 0);
   }
@@ -26,7 +45,9 @@ export function assertAnalyticPixels(program, label = "chart") {
   const { width, height } = canvas.properties;
   // Large category layouts still get a bounded whole-chart raster witness.
   const pixelRatio = Math.min(1, Math.sqrt(4_000_000 / (width * height)), 4096 / width, 4096 / height);
-  render(program, actual.getContext("2d"), { pixelRatio });
+  const prepared = images?.get(program);
+  render(program, actual.getContext("2d"), { pixelRatio, images: prepared });
+  // The marks-free copy draws no image, so it needs none prepared.
   render({ graphicSpec: hidden }, withoutMarks.getContext("2d"), { pixelRatio });
   assert.equal(actual.width, withoutMarks.width, label);
   assert.equal(actual.height, withoutMarks.height, label);

@@ -5,6 +5,7 @@ import { chart } from "../../../../src/index.js";
 import { serializeProgram, deserializeProgram } from "../../../../src/persistence.js";
 import { renderToSVG } from "../../../../src/renderers/svg.js";
 import { observationMean, observationQuantile } from "../../../oracles/observation-statistics.js";
+import { assertClose } from "../../../support/numeric-assertions.js";
 
 const rows = [0, 0, 10, 20, 20, 20, 40].map((value, index) => ({
   value, revised: value / 10 + 1, group: index < 3 ? "A" : "B",
@@ -50,8 +51,8 @@ for (const [name, create, source, axis] of definitions) {
       })));
       const band = p.createStatisticalReference({ source, axis, groupBy, statistics: interval });
       for (const [index, observations] of [...groups.values()].entries()) {
-        assert.ok(Math.abs(values(band)[index].lower - observationQuantile(observations, .025)) < 1e-10);
-        assert.ok(Math.abs(values(band)[index].upper - observationQuantile(observations, .975)) < 1e-10);
+        assertClose(values(band)[index].lower, observationQuantile(observations, .025), { tolerance: 1e-10 });
+        assertClose(values(band)[index].upper, observationQuantile(observations, .975), { tolerance: 1e-10 });
       }
       assert.equal(renderToSVG(deserializeProgram(serializeProgram(q))), renderToSVG(q));
     }

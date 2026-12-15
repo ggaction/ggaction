@@ -3,6 +3,7 @@ import test from "node:test";
 
 import { loadCars } from "../../support/data.js";
 import { createCarsTemporalBarLineValues } from "./reference-values.js";
+import { assertClose } from "../../support/numeric-assertions.js";
 
 test("computes independent yearly acceleration means", () => {
   const values = createCarsTemporalBarLineValues(loadCars());
@@ -29,7 +30,7 @@ test("preserves temporal gaps and one shared center mapping", () => {
 
   assert.ok(twoYears > oneYear * 1.9);
   values.bars.forEach((bar, index) => {
-    assert.ok(Math.abs(bar.x + bar.width / 2 - values.points[index].x) < 1e-9);
+    assertClose(bar.x + bar.width / 2, values.points[index].x, { tolerance: 1e-9 });
     assert.equal(bar.y, values.points[index].y);
     assert.equal(values.lineCommands[index].x, values.points[index].x);
     assert.equal(values.lineCommands[index].y, values.points[index].y);

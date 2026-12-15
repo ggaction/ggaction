@@ -13,6 +13,7 @@ import {animationGraphFrame} from '../../support/animation-graph-frame.js';
 import {animationPartitionFrame} from '../../support/animation-partition-frame.js';
 import {animationGuideFrame,guideFrameVariants} from '../../support/animation-guide-frame.js';
 import {animationGeoTextFrame,geoTextFrameVariants} from '../../support/animation-geo-text-frame.js';
+import { assertClose } from "../../support/numeric-assertions.js";
 const options={durationMs:100,easing:'linear',formatVersion:5};
 const prepare=(from,to=from,extra={})=>planTransition({from,to,options:{...options,...extra}});
 const points=(make=chart)=>make().createCanvas({width:200,height:160,margin:20,plotBorder:false})
@@ -70,7 +71,7 @@ test('capacity groups retain independent limits and default groups retain aggreg
  const from=geo({maxProjectedPoints:200000,maxPathCommands:200000},6000),to=from.editProjection({scalePx:200});
  const plan=prepare(from,to),frame=sampleTransition(plan,50),native=from.editProjection({scalePx:Math.sqrt(100*200)});
  assert.equal(frame.scene.nodes[1].properties.commands.length,11999);
- for(const [i,command] of frame.scene.nodes[1].properties.commands.entries()){const expected=native.graphicSpec.objects.coast.items[0].properties.commands[i];assert.equal(command.op,expected.op);assert.ok(Math.abs(command.x-expected.x)<1e-10);assert.ok(Math.abs(command.y-expected.y)<1e-10);}
+ for(const [i,command] of frame.scene.nodes[1].properties.commands.entries()){const expected=native.graphicSpec.objects.coast.items[0].properties.commands[i];assert.equal(command.op,expected.op);assertClose(command.x, expected.x, { tolerance: 1e-10 });assertClose(command.y, expected.y, { tolerance: 1e-10 });}
  const state=raw(exportTransitionPlan(plan));state.from.geos.groups[0].presentation.geometry.binding.capacity.maxProjectedPoints=10000;
  assert.throws(()=>restoreTransitionPlan(replaceEndpoints(exportTransitionPlan(plan),state)),/limit|maximum|exceeds|points/);
  const declarations=raw(exportTransitionPlan(plan));declarations.from.graphicSpec.objects.coast.items[0].properties.maxCommands=199999;

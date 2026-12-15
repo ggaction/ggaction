@@ -4,6 +4,7 @@ import { visualVariants } from "./manifest.js";
 import { assertChartProgramsEquivalent } from "../../support/chart-equivalence.js";
 import { assertDisplayedProgram } from "../../support/visual-variants.js";
 import { buildReferenceAnnularSectorCommands } from "../polar-arcs/reference-values.js";
+import { assertClose } from "../../support/numeric-assertions.js";
 
 for (const variant of visualVariants) {
   test(`keeps ${variant.variant} category ordering equivalent to explicit primitives and literal sectors`, () => {
@@ -25,7 +26,7 @@ for (const variant of visualVariants) {
       for (const [i, command] of commands.entries()) {
         assert.equal(actual.commands[i].op, command.op);
         for (const key of Object.keys(command).filter(key => key !== "op")) {
-          assert.ok(Math.abs(command[key] - actual.commands[i][key]) < 1e-9);
+          assertClose(command[key], actual.commands[i][key], { tolerance: 1e-9 });
         }
       }
     }

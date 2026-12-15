@@ -4,6 +4,7 @@ import { chart } from "../../../../src/index.js";
 import { chart as basicChart } from "../../../../src/basic.js";
 import { renderToSVG } from "../../../../src/renderers/svg.js";
 import { serializeProgram, deserializeProgram } from "../../../../src/persistence.js";
+import { assertClose } from "../../../support/numeric-assertions.js";
 
 const values = [{x:1,y:2,k:10}, {x:2,y:3,k:"10"}, {x:3,y:1,k:false}];
 function build(factory = chart) {
@@ -24,10 +25,10 @@ test("categorical point size renders original labels and matching areas in Full 
     const program=build(factory);
     assert.deepEqual(program.resolvedScales.size.domain,[10,"10",false]);
     assert.deepEqual(labels(program),["10","10","false"]);
-    areas(program).forEach((area,i)=>assert.ok(Math.abs(area-[24,110,196][i])<1e-10));
+    areas(program).forEach((area,i)=>assertClose(area, [24,110,196][i], { tolerance: 1e-10 }));
     assert.match(renderToSVG(program),/>false<\/text>/);
     const pointAreas = program.graphicSpec.objects.points.items.map(item => Math.PI * item.properties.radius ** 2);
-    pointAreas.forEach((area, index) => assert.ok(Math.abs(area - [24, 110, 196][index]) < 1e-10));
+    pointAreas.forEach((area, index) => assertClose(area, [24, 110, 196][index], { tolerance: 1e-10 }));
   }
 });
 
@@ -38,7 +39,7 @@ test("categorical size edits preserve order, immutability, persistence and layou
     .editLegend({channels:["size"],title:"Categories",labels:{fontSize:11}})
     .editCanvas({width:900});
   assert.deepEqual(labels(edited),["false","10","10"]);
-  areas(edited).forEach((area,i)=>assert.ok(Math.abs(area-[81,9,36][i])<1e-10));
+  areas(edited).forEach((area,i)=>assertClose(area, [81,9,36][i], { tolerance: 1e-10 }));
   assert.deepEqual(deserializeProgram(serializeProgram(edited)).graphicSpec,edited.graphicSpec);
   assert.equal(serializeProgram(original),snapshot);
   assert.throws(()=>original.editLegend({channels:["size"],count:2}),/do not support count/);
@@ -64,7 +65,7 @@ test("categorical size shares domains across facets and retains explicit unknown
     .filter(([id]) => id.endsWith("_points"))
     .flatMap(([, object]) => object.items.map(item => Math.PI * item.properties.radius ** 2));
   assert.equal(facetAreas.length, 3);
-  facetAreas.forEach((area, index) => assert.ok(Math.abs(area - [24, 110, 196][index]) < 1e-10));
+  facetAreas.forEach((area, index) => assertClose(area, [24, 110, 196][index], { tolerance: 1e-10 }));
   assert.deepEqual(deserializeProgram(serializeProgram(faceted)).graphicSpec,faceted.graphicSpec);
   const fallback=chart().createCanvas().createData({values:[
     {x:1,y:2,k:"A"},{x:2,y:1,k:null},{x:3,y:3,k:"B"}
@@ -74,7 +75,7 @@ test("categorical size shares domains across facets and retains explicit unknown
     }},guides:false
   });
   const mapped=fallback.graphicSpec.objects.points.items.map(item=>Math.PI*item.properties.radius**2);
-  mapped.forEach((area,i)=>assert.ok(Math.abs(area-[36,9,9][i])<1e-10));
+  mapped.forEach((area,i)=>assertClose(area, [36,9,9][i], { tolerance: 1e-10 }));
 });
 
 

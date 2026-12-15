@@ -6,6 +6,7 @@ import { createInteractionSession } from "../../../src/interaction.js";
 import { prepareAnimationHitFrame, requireAnimationFrameProgram } from "../../../src/interaction/hitProgram.js";
 import { geo, dynamicFrame } from "../../support/animation-geo-source.js";
 import { createHitFrameBridge } from "../../../src/interaction/hitFrame.js";
+import { assertStateUnchanged, stateSnapshot } from "../../support/program-state.js";
 
 const at = node => ({ x: node.properties.x + node.offset[0], y: node.properties.y + node.offset[1] });
 function hits(frame, point, options) {
@@ -14,7 +15,7 @@ function hits(frame, point, options) {
 }
 
 test("a newly projected source feature has exact native resource metadata without an endpoint node", () => {
-  const native = geo(), before = JSON.stringify(native), picture = native.editProjection({ rotateDeg: [180, 0] });
+  const native = geo(), before = stateSnapshot(native), picture = native.editProjection({ rotateDeg: [180, 0] });
   assert.deepEqual(getMarkItems(native, { target: "places" }).map(item => item.fields.code), ["front"]);
   const frame = dynamicFrame(native, picture), circles = frame.scene.nodes.filter(node => node.type === "circle");
   assert.equal(circles.length, 2);
@@ -33,7 +34,7 @@ test("a newly projected source feature has exact native resource metadata withou
   assert.equal(session.getState().focus.itemKey, result.target.itemKey);
   session.dispatch({ type: "focus", target: "places", itemKey: result.target.itemKey });
   assert.equal(session.getState().program, native); assert.equal(session.getState().history.undoCount, 0);
-  session.destroy(); assert.equal(JSON.stringify(native), before);
+  session.destroy(); assertStateUnchanged(native, before);
 });
 
 test("new Geo source parts retain nested actual child paths and independent scoped identities", () => {

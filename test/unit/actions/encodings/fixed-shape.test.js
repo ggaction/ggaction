@@ -3,6 +3,7 @@ import test from 'node:test';
 import { chart } from '../../../../src/ChartProgram.js';
 import { describeAction } from '../../../../src/inspection.js';
 import { POINT_SHAPES } from '../../../../src/grammar/pointShapes.js';
+import { assertStateUnchanged } from "../../../support/program-state.js";
 
 const base = () => chart().createCanvas({ width: 480, height: 320, margin: { left: 50, right: 160, top: 30, bottom: 50 } })
   .createData({ values: [{ x: 1, y: 2, g: 'A' }, { x: 2, y: 3, g: 'B' }] })
@@ -24,7 +25,7 @@ test('fixed shapes replace mapped shapes, preserve other channels, and survive r
     assert.equal(mapped.graphicSpec.objects.p.items[0].type, 'circle');
     assert.equal(mapped.graphicSpec.objects.p.items[1].type, 'rect');
   }
-  assert.equal(JSON.stringify(before), snapshot);
+  assertStateUnchanged(before, snapshot);
 });
 
 test('shape fixed/field contract validates before changing a program and is discoverable', () => {
@@ -33,7 +34,7 @@ test('shape fixed/field contract validates before changing a program and is disc
     { value: 'circle', fieldType: 'nominal' }, { value: 'circle', scale: {} }]) {
     assert.throws(() => before.encodeShape({ target: 'p', ...args }));
   }
-  assert.equal(JSON.stringify(before), snapshot);
+  assertStateUnchanged(before, snapshot);
   const descriptor = describeAction(before, { action: 'encodeShape', target: { kind: 'mark', id: 'p' }, options: { value: 'circle' } });
   assert.equal(descriptor.applicability, 'supported');
   assert.ok(descriptor.parameterDefinitions.some(p => p.path === 'value'));

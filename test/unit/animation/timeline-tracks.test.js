@@ -7,6 +7,7 @@ import { graphicAnimationOwnerKey } from '../../../src/grammar/animation/ownerKe
 import { geoAnimationItemKey } from '../../../src/materialization/animation/geoPresentation.js';
 import { parsePaintColor } from '../../../src/grammar/color.js';
 import { within } from "../../support/numeric-assertions.js";
+import { assertStateUnchanged } from "../../support/program-state.js";
 
 const options = { durationMs: 100, easing: 'linear' };
 const points = () => chart().createCanvas({ width: 300, height: 200, margin: 20 })
@@ -35,7 +36,7 @@ test('native owner progress and item paint schedules preserve exact endpoints an
   close(parsePaintColor(middle.styles.find(value => value.property === 'fill').value).r, .7353569830524495);
   assert.equal(sampleAnimationTimeline(prepared, -1).styles[0].value, 'black');
   assert.equal(sampleAnimationTimeline(prepared, 101).styles[0].value, 'white');
-  assert.equal(JSON.stringify([from, tracks]), before); assert.ok(Object.isFrozen(prepared.tracks[0].keyframes));
+  assertStateUnchanged([from, tracks], before); assert.ok(Object.isFrozen(prepared.tracks[0].keyframes));
   tracks[0].keyframes[1].value = 0;
   assert.equal(sampleAnimationTimeline(prepared, 100).ownerProgress[0].progress, 1);
   assert.throws(() => sampleAnimationTimeline(structuredClone(prepared), 50), /authentic/);

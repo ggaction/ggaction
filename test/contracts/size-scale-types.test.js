@@ -3,6 +3,7 @@ import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
+import { within } from "../support/numeric-assertions.js";
 
 import { chart, render } from "../../src/index.js";
 import { renderToPDF } from "../../src/renderers/pdf.js";
@@ -12,13 +13,9 @@ import {
   createMockCanvasContext,
   findCanvasCalls
 } from "../support/canvas.js";
+import { assertStateUnchanged, stateSnapshot } from "../support/program-state.js";
 
-function close(actual, expected, tolerance = 1e-10) {
-  assert.ok(
-    Math.abs(actual - expected) <= tolerance * Math.max(1, Math.abs(expected)),
-    `expected ${actual} to be within ${tolerance} of ${expected}`
-  );
-}
+const close = within(1e-10, { relative: true });
 
 function itemArea(object, item) {
   const type = item.type ?? object.type;
@@ -32,10 +29,7 @@ function pointAreas(program, id = "points") {
   return object.items.map(item => itemArea(object, item));
 }
 
-function closeArray(actual, expected) {
-  assert.equal(actual.length, expected.length);
-  actual.forEach((value, index) => close(value, expected[index]));
-}
+const closeArray = close;
 
 function base(values, { right = 240 } = {}) {
   return chart()
@@ -324,7 +318,7 @@ test("recomputes automatic quantile thresholds after a derived source revision",
       scale: { type: "quantile", domain: "auto", range: [4, 9, 16, 25] }
     })
     .createLegend({ channels: ["size"] });
-  const snapshot = JSON.stringify(before);
+  const snapshot = stateSnapshot(before);
   const after = before.editComputedData({
     target: "scaled",
     expression: multiply(10)
@@ -338,7 +332,7 @@ test("recomputes automatic quantile thresholds after a derived source revision",
     ),
     ["< 17.5", "17.5–25", "25–32.5", "≥ 32.5"]
   );
-  assert.equal(JSON.stringify(before), snapshot);
+  assertStateUnchanged(before, snapshot);
 });
 
 test("uses unknown areas only for missing values and rejects invalid size states atomically", () => {
@@ -354,7 +348,7 @@ test("uses unknown areas only for missing values and rejects invalid size states
   close(pointAreas(unknown)[1], 25);
 
   const source = base([1, 2, 3, 4]).encodeSize({ field: "magnitude" });
-  const fingerprint = JSON.stringify(source);
+  const fingerprint = stateSnapshot(source);
   for (const [operation, pattern] of [
     [() => source.editSizeScale({ type: "quantile", range: [1, 2] }), /explicit domain/],
     [() => source.editSizeScale({ type: "threshold", domain: [2, 3] }), /explicit range/],
@@ -368,6 +362,6 @@ test("uses unknown areas only for missing values and rejects invalid size states
     }), /strictly positive/]
   ]) {
     assert.throws(operation, pattern);
-    assert.equal(JSON.stringify(source), fingerprint);
+    assertStateUnchanged(source, fingerprint);
   }
 });

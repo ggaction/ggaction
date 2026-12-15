@@ -1,4 +1,5 @@
 import test from "node:test";
+import { within } from "../../support/numeric-assertions.js";
 import assert from "node:assert/strict";
 import { applyGeoCamera } from "../../../src/grammar/geo/camera.js";
 import { interpolateGeoCamera } from "../../../src/grammar/geo/cameraInterpolation.js";
@@ -7,10 +8,7 @@ import { normalizeProjectionOptions } from "../../../src/grammar/geo/projectionO
 
 const plane = { type: "identity", scalePx: 2, translatePx: [20, 30] };
 const extent = [0.1, 10000];
-function close(actual, expected, tolerance = 1e-9) {
-  assert.equal(actual.length, expected.length);
-  actual.forEach((value, index) => assert.ok(Math.abs(value - expected[index]) <= tolerance, `${value} != ${expected[index]}`));
-}
+const close = within(1e-9);
 
 test("camera pan and bounded zoom preserve planar anchors and caller-owned input", () => {
   const original = structuredClone(plane), operation = { type: "zoom", anchorPx: [80, 100], factor: 3, scaleExtent: extent };

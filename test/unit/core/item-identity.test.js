@@ -6,6 +6,7 @@ import {
 } from "../../../src/core/itemIdentity.js";
 import { getErrorDetails } from "../../../src/diagnostics.js";
 import { compareReferenceKeys, referenceAllocation, referenceKey } from "../../oracles/identity.js";
+import { assertStateUnchanged, stateSnapshot } from "../../support/program-state.js";
 
 const namespaces = { logicalId: "logical-a", allocationId: "snapshot-a" };
 const rows = [{ id: "a", value: 1 }, { id: "b", value: 2 }];
@@ -118,10 +119,10 @@ test("unkeyed replacement and independent branches never infer identity from val
 });
 
 test("invalid row maps and counter overflow leave input identity untouched", () => {
-  const before = source(), saved = JSON.stringify(before);
+  const before = source(), saved = stateSnapshot(before);
   for (const rowMap of [[0, 0], [-1, null], [2, null], [0.5, null], [undefined, null], [null], Array(2)]) {
     assert.throws(() => reviseSourceIdentity(before, rows, { rowMap }, "next"));
-    assert.equal(JSON.stringify(before), saved);
+    assertStateUnchanged(before, saved);
   }
   assert.throws(() => allocateRowKeys([], Number.MAX_SAFE_INTEGER, [null], "next"));
   assert.equal(allocateRowKeys([], Number.MAX_SAFE_INTEGER - 1, [null], "next").nextGeneratedKey, Number.MAX_SAFE_INTEGER);

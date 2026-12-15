@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {createCanvas} from '@napi-rs/canvas';
 import {chart,render,hconcat} from '../../src/index.js';
 import {createTransitionScene,renderTransitionScene} from '../../src/scene.js';
+import { assertStateUnchanged, stateSnapshot } from "../support/program-state.js";
 const rows=[{x:1,y:3,c:'a'},{x:2,y:5,c:'b'},{x:3,y:2,c:'a'}];
 const base=()=>chart().createCanvas({plot:{width:220,height:200},margin:{left:70,right:120,top:40,bottom:70}}).createData({id:'d',values:rows});
 const scatter=()=>base().createScatterPlot({id:'p',data:'d',x:{field:'x'},y:{field:'y'},color:{field:'c',fieldType:'nominal'}}).createGuides();
@@ -15,7 +16,7 @@ test('Canvas scenes share SVG semantic keys without storing SVG or changing prog
  assert.equal(scene.version,2);assert.equal(scene,createTransitionScene(p,{format:'canvas'}));
  assert.deepEqual(scene.nodes.map(n=>n.key),createTransitionScene(p).nodes.map(n=>n.key));
  assert.deepEqual(structuredClone(scene),scene);assert.ok(scene.nodes.every(n=>!('svg' in n)&&n.properties));
- assert.equal(JSON.stringify(p),snapshot);assert.throws(()=>scene.nodes[0].properties.x=100);
+ assertStateUnchanged(p, snapshot);assert.throws(()=>scene.nodes[0].properties.x=100);
  assert.throws(()=>createTransitionScene(p,{format:'bitmap'}),/format/);
 });
 test('Canvas scene output equals native Canvas across marks, composition, alpha and nested clips',()=>{
@@ -60,9 +61,9 @@ test('scene compiler keeps caller isolation and owned concrete descendants throu
  const assertOwned=value=>{if(value===null||typeof value!=='object')return;assert.ok(isOwned(value));assert.ok(Object.isFrozen(value));for(const child of Object.values(value))assertOwned(child);};
  for(const translated of[false,true]){
   const mutable=structuredClone(source);if(translated)for(const node of mutable.nodes)node.offset=[node.offset[0]+10,node.offset[1]+20];
-  const snapshot=JSON.stringify(mutable),owned=cloneAndFreeze(mutable),program=canvasSceneProgram(owned);
+  const snapshot=stateSnapshot(mutable),owned=cloneAndFreeze(mutable),program=canvasSceneProgram(owned);
   assertOwned(program);assert.equal(canvasSceneProgram(owned),program);
-  assert.deepEqual(program,canvasSceneProgram(mutable));assert.equal(JSON.stringify(mutable),snapshot);
+  assert.deepEqual(program,canvasSceneProgram(mutable));assertStateUnchanged(mutable, snapshot);
   assert.equal(isOwned(mutable),false);assert.equal(isOwned(mutable.nodes[0].properties),false);assert.equal(Object.isFrozen(mutable.nodes[0].properties),false);
   const old=canvasSceneProgram(mutable);mutable.nodes.find(node=>node.type==='circle').properties.fill='red';
   assert.notEqual(canvasSceneProgram(mutable),old);assert.deepEqual(old,program);

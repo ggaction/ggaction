@@ -7,6 +7,7 @@ import {
 import {
   buildPolarLinePathCommands
 } from "../../../src/grammar/polarLineCommands.js";
+import { assertClose } from "../../support/numeric-assertions.js";
 
 function layer(theta = { field: "angle", fieldType: "quantitative" }) {
   return {
@@ -81,8 +82,8 @@ test("builds exact open, closed, reversed, and full-circle seam commands", () =>
   });
 
   assert.deepEqual(open.map(command => command.op), ["M", "L", "L"]);
-  assert.ok(Math.abs(open[0].x - open.at(-1).x) < 1e-12);
-  assert.ok(Math.abs(open[0].y - open.at(-1).y) < 1e-12);
+  assertClose(open[0].x, open.at(-1).x, { tolerance: 1e-12 });
+  assertClose(open[0].y, open.at(-1).y, { tolerance: 1e-12 });
   assert.deepEqual(closed, [...open, { op: "Z" }]);
 });
 

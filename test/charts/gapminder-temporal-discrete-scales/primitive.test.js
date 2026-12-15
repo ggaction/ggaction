@@ -12,6 +12,7 @@ import {
   createTimeReference,
   normalizeUtcTemporalReference
 } from "./reference-values.js";
+import { assertClose } from "../../support/numeric-assertions.js";
 
 const gapminder = loadGapminder();
 
@@ -32,8 +33,8 @@ test("locks band width, padding, and zero-bandwidth point centers", () => {
   const values = createBandPointReference(gapminder);
 
   assert.equal(values.rows.length, 6);
-  assert.ok(Math.abs(values.band.step - 55.666666666666664) < 1e-10);
-  assert.ok(Math.abs(values.band.bandwidth - 44.53333333333333) < 1e-10);
+  assertClose(values.band.step, 55.666666666666664, { tolerance: 1e-10 });
+  assertClose(values.band.bandwidth, 44.53333333333333, { tolerance: 1e-10 });
   assert.equal(values.band.paddingInner, 0.2);
   assert.equal(values.band.paddingOuter, 0.1);
   assert.equal(values.point.bandwidth, 0);
@@ -48,7 +49,7 @@ test("locks band width, padding, and zero-bandwidth point centers", () => {
     406.16666666666663
   ]);
   values.bars.forEach((bar, index) => {
-    assert.ok(Math.abs(bar.x + bar.width / 2 - values.centers[index]) < 1e-10);
+    assertClose(bar.x + bar.width / 2, values.centers[index], { tolerance: 1e-10 });
   });
 });
 

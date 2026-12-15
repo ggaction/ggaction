@@ -3,6 +3,7 @@ import test from "node:test";
 import { chart } from "../../../../src/index.js";
 import { linearCommandPoints } from "../../../support/path.js";
 import { assertLeavesChartUnchanged } from "../../../support/program-state.js";
+import { assertClose } from "../../../support/numeric-assertions.js";
 
 function completePointProgram() {
   return chart()
@@ -64,7 +65,7 @@ test("supports every constant shape and preserves equal logical area", () => {
       : type === "rect"
         ? child.properties.width * child.properties.height
         : pathArea(linearCommandPoints(child.properties.commands));
-    assert.equal(Math.abs(area - Math.PI * 3 ** 2) < 1e-9, true, shape);
+    assertClose(area, Math.PI * 3 ** 2, { tolerance: 1e-9, message: shape });
   }
 });
 

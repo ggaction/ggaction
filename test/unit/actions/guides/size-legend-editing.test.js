@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { chart } from "../../../../src/index.js";
 import { chart as basicChart } from "../../../../src/basic.js";
-import { assertAtomicFailures, assertLeavesChartUnchanged } from "../../../support/program-state.js";
+import { assertAtomicFailures, assertLeavesChartUnchanged, assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 import { hasAction } from "../../../../src/core/programActions.js";
 
 function base() {
@@ -18,7 +18,7 @@ const props = (p, id, key) => p.graphicSpec.objects[id].items.map(item => item.p
 
 test("edits standalone size content and replays exact equal-area samples and styles", () => {
   const p = base();
-  const snapshot = JSON.stringify(p);
+  const snapshot = stateSnapshot(p);
   const args = { count: 3, title: "Mass", labels: { color: "#123456", fontWeight: 700 }, titleStyle: { color: "#654321" } };
   const q = p.editLegend(args);
   assert.deepEqual(props(q, "sizeLegendSymbols", "radius"), [2, Math.sqrt(20), 6]);
@@ -35,7 +35,7 @@ test("edits standalone size content and replays exact equal-area samples and sty
   assert.deepEqual(props(replay, "sizeLegendSymbols", "radius"), [2, Math.sqrt(20), 6]);
   assert.equal(replay.graphicSpec.objects.sizeLegendLabels.items[0].properties.fontWeight, 700);
   assert.equal(replay.graphicSpec.objects.sizeLegendLabels.items[0].properties.fill, "#123456");
-  assert.equal(JSON.stringify(p), snapshot);
+  assertStateUnchanged(p, snapshot);
   assert.deepEqual(args.labels, { color: "#123456", fontWeight: 700 });
   const formatted = p.editLegendLabels({ format: ".1e", offset: 20 });
   assert.deepEqual(props(formatted, "sizeLegendLabels", "text"), ["1.0e+1", "1.5e+1", "2.0e+1", "2.5e+1", "3.0e+1"]);

@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { orderedDatasetClosure } from "../../../src/grammar/datasetDependencies.js";
+import { assertRefusedUntouched, assertStateUnchanged, stateSnapshot } from "../../support/program-state.js";
 
 const unary = (id, source) => ({ id, source, transform: [{ type: "computed" }] });
 const lookup = (id, source, right) => ({ id, source, transform: [{ type: "lookup", lookup: { data: right } }] });
@@ -8,9 +9,9 @@ const lookup = (id, source, right) => ({ id, source, transform: [{ type: "lookup
 test("multi-root closure emits every affected dataset once after both lookup inputs", () => {
   const datasets = [{ id: "raw" }, unary("left", "raw"), unary("right", "raw"),
     lookup("joined", "left", "right"), unary("last", "joined"), unary("untouched", "raw")];
-  const before = JSON.stringify(datasets);
+  const before = stateSnapshot(datasets);
   assert.deepEqual(orderedDatasetClosure(datasets, ["right", "left", "right"]).map(dataset => dataset.id), ["left", "right", "joined", "last"]);
-  assert.equal(JSON.stringify(datasets), before);
+  assertStateUnchanged(datasets, before);
   assert.deepEqual(orderedDatasetClosure(datasets, []).map(dataset => dataset.id), []);
 });
 
@@ -39,9 +40,7 @@ test("closure rejects duplicate identities, missing inputs, absent roots, and cy
     [[unary("first", "second"), unary("second", "first")], ["first"], /cycle/],
     [[{ id: "raw" }, unary("cycle", "cycle")], ["raw"], /cycle/]
   ]) {
-    const before = JSON.stringify(datasets);
-    assert.throws(() => orderedDatasetClosure(datasets, roots), error);
-    assert.equal(JSON.stringify(datasets), before);
+    assertRefusedUntouched(datasets, () => orderedDatasetClosure(datasets, roots), error);
   }
 });
 

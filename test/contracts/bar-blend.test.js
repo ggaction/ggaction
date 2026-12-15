@@ -9,6 +9,7 @@ import {serializeProgram, deserializeProgram, serializeGraphic, deserializeGraph
 import {createTransitionScene,renderTransitionScene} from "../../src/scene.js";
 import {createMockCanvasContext} from "../support/canvas.js";
 import {differenceOver,blendOver} from "../oracles/compositing.js";
+import { assertClose } from "../support/numeric-assertions.js";
 
 function bars() {
   return chart().createCanvas({width:200,height:200,margin:40})
@@ -188,7 +189,7 @@ for(const mode of ["multiply","screen"])test(`${mode} applies opacity once after
     for(const [x,y,color] of [[100,100,[1,0,0]],[100,42,[0,0,1]],[100,37,[0,0,1]]]){
       const expected=blendOver([...color,opacity],backdrop,mode).map(value=>Math.round(value*255));
       const actual=pixel(c,x,y);
-      actual.forEach((value,i)=>assert.ok(Math.abs(value-expected[i])<=(i===3?0:1),JSON.stringify({mode,opacity,actual,expected})));
+      actual.forEach((value,i)=>assertClose(value, expected[i], { tolerance: (i===3?0:1), message: JSON.stringify({mode,opacity,actual,expected}) }));
     }
   }
 });

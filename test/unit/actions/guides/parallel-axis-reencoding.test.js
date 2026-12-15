@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { chart } from "../../../../src/index.js";
-import { assertAtomicFailures } from "../../../support/program-state.js";
+import { assertAtomicFailures, assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 function base(guides = { legend: false }) {
   return chart().createCanvas({ width: 600, height: 400, margin: 70 })
@@ -15,7 +15,7 @@ function titles(p) {
 
 test("reencoding Parallel dimensions updates axis titles, positions, and scale consumers together", () => {
   const p = base();
-  const before = JSON.stringify(p);
+  const before = stateSnapshot(p);
   const q = p.encodeParallelCoordinates({ target: "lines", dimensions: [
     { field: "c", title: "C" },
     { field: "b", title: "B" },
@@ -33,7 +33,7 @@ test("reencoding Parallel dimensions updates axis titles, positions, and scale c
   const ops = q.trace.children.at(-1).children.map(child => child.op);
   assert.equal(ops.filter(op => op === "rematerializeParallelAxes").length, 1);
   assert.ok(ops.indexOf("rematerializeParallelAxes") > ops.indexOf("rematerializeLineMark"));
-  assert.equal(JSON.stringify(p), before);
+  assertStateUnchanged(p, before);
 });
 
 test("adding and removing dimensions updates semantic axis scales and removes obsolete items", () => {

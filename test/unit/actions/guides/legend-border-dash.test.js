@@ -5,6 +5,7 @@ import {chart} from '../../../../src/index.js';
 import {serializeProgram,deserializeProgram} from '../../../../src/persistence.js';
 import {resolveConcreteGraphicBounds} from '../../../../src/grammar/schemas/graphicBounds.js';
 import {renderToSVG} from '../../../../src/renderers/svg.js';
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 function base(){return chart().createCanvas({width:1100,height:900,margin:260})
  .createData({values:[{x:0,y:0,g:'A',v:1},{x:1,y:1,g:'B',v:10}]})
@@ -40,9 +41,9 @@ test('dashed border uses one continuous closed path and exact solid occupied bou
 });
 
 test('dash edits preserve frame identity and order, and [] restores unchanged solid graphics',()=>{
- const solid=created('categorical','right',border),[id]=bg(solid),snapshot=JSON.stringify(solid);
+ const solid=created('categorical','right',border),[id]=bg(solid),snapshot=stateSnapshot(solid);
  const p=solid.editLegendBorder({border:{strokeDash:dash}});
- assert.equal(p.graphicSpec.objects[id].type,'path');assert.equal(JSON.stringify(solid),snapshot);
+ assert.equal(p.graphicSpec.objects[id].type,'path');assertStateUnchanged(solid, snapshot);
  const reset=p.editLegendBorder({border:{strokeDash:[]}});assert.deepEqual(reset.graphicSpec,solid.graphicSpec);
  assert.deepEqual(reset.graphicSpec.objects.canvas.children,solid.graphicSpec.objects.canvas.children);
  assert.deepEqual(p.editCanvas({width:1200}).graphicSpec,p.editCanvas({width:1200}).rematerializeLegend().graphicSpec);
@@ -51,10 +52,10 @@ test('dash edits preserve frame identity and order, and [] restores unchanged so
 });
 
 test('dash grammar rejects malformed arrays atomically on creation, edit and saved-state validation',()=>{
- const p=created('size','right',border),before=JSON.stringify(p);
+ const p=created('size','right',border),before=stateSnapshot(p);
  for(const strokeDash of [[1],[1,2,3],[-1,2],[NaN,2],[Infinity,2],Array(2),'dashed',null]){
   assert.throws(()=>created('size','right',{...border,strokeDash}),/even-length/);
-  assert.throws(()=>p.editLegendBorder({border:{strokeDash}}),/even-length/);assert.equal(JSON.stringify(p),before);
+  assert.throws(()=>p.editLegendBorder({border:{strokeDash}}),/even-length/);assertStateUnchanged(p, before);
  }
  assert.throws(()=>p.editLegendBorder({border:{strokeDash:[4,2],extra:true}}),/Unknown/);
  const caller=[4,2],edited=p.editLegendBorder({border:{strokeDash:caller}});caller[0]=99;

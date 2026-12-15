@@ -5,6 +5,7 @@ import { prepareShadowRendering } from "../../../src/renderers/shadowRendering.j
 import { render } from "../../../src/renderers/canvas/index.js";
 import { renderToSVG } from "../../../src/renderers/svg.js";
 import { createTransitionScene, renderTransitionScene } from "../../../src/scene.js";
+import { assertStateUnchanged, stateSnapshot } from "../../support/program-state.js";
 
 const decode = async ({ bytes }) => { const image = await loadImage(bytes); return { image, width: image.width, height: image.height, originClean: true }; };
 const host = { createCanvas, decode };
@@ -23,7 +24,7 @@ function pixels(program, shadows) {
 const pixel = (rgba, x, y) => [...rgba.slice((y * 32 + x) * 4, (y * 32 + x) * 4 + 4)];
 
 test("prepares actual fill alpha and one canonical glyph shared by Canvas and embedded SVG", async () => {
-  const p = example(), snapshot = JSON.stringify(p), shadows = await prepareShadowRendering(p, host);
+  const p = example(), snapshot = stateSnapshot(p), shadows = await prepareShadowRendering(p, host);
   assert.equal(shadows.kind, "shadow-rendering"); assert.equal(shadows.glyphCount, 1); assert.equal(shadows.pixelRatio, 1);
   const rgba = pixels(p, shadows);
   assert.deepEqual(pixel(rgba, 8, 8), [255,0,0,255]);
@@ -40,7 +41,7 @@ test("prepares actual fill alpha and one canonical glyph shared by Canvas and em
   const canvas = createCanvas(32,32), ctx = canvas.getContext("2d");
   ctx.drawImage(image, Number(attr("x")), Number(attr("y")), Number(attr("width")), Number(attr("height")));
   assert.deepEqual(ctx.getImageData(0,0,32,32).data, rgba);
-  assert.equal(JSON.stringify(p), snapshot);
+  assertStateUnchanged(p, snapshot);
   shadows.dispose(); shadows.dispose();
   assert.throws(() => pixels(p, shadows), /disposed/);
   assert.throws(() => renderToSVG(p, { shadows }), /disposed/);

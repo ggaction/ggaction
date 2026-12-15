@@ -11,6 +11,7 @@ import { renderToSVG } from "../../src/renderers/svg.js";
 import { resolveArcItems } from
   "../../src/materialization/selection/items/arc.js";
 import { createMockCanvasContext } from "../support/canvas.js";
+import { assertStateUnchanged } from "../support/program-state.js";
 
 const rows = Object.freeze(["A", "B"].flatMap((panel, panelIndex) =>
   ["X", "Y"].flatMap(column => ["a", "b", "c"].map((angle, index) =>
@@ -191,7 +192,7 @@ test("rejects unsupported non-Cartesian policies without changing caller state",
   ]) {
     const before = JSON.stringify(program);
     assert.throws(operation, pattern);
-    assert.equal(JSON.stringify(program), before);
+    assertStateUnchanged(program, before);
   }
 });
 

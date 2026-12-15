@@ -6,7 +6,7 @@ import { chart as basicChart } from "../../../../src/basic.js";
 import { serializeProgram, deserializeProgram } from "../../../../src/persistence.js";
 import { deriveFlattenRows, normalizeFlattenTransform } from "../../../../src/grammar/flatten.js";
 import { renderToSVG } from "../../../../src/renderers/svg.js";
-import { assertLeavesChartUnchanged } from "../../../support/program-state.js";
+import { assertLeavesChartUnchanged, assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 const rows = [
   { amounts: [1, 2], labels: ["A", "B"], group: "alpha" },
@@ -29,7 +29,7 @@ for (const [name, create] of [["Full", chart], ["Basic", basicChart]]) {
     const p = source.createFlattenData(args);
     assert.deepEqual(expanded(p).values, expected);
     assert.deepEqual(p.semanticSpec.datasets[0].values, rows);
-    assert.equal(JSON.stringify(source), before);
+    assertStateUnchanged(source, before);
     assert.deepEqual(input, rows);
     assert.deepEqual(args, options);
     assert(Object.isFrozen(expanded(p).values[0].amounts));
@@ -55,7 +55,7 @@ for (const [name, create] of [["Full", chart], ["Basic", basicChart]]) {
       {fields:["amounts"],as:[""]}, {fields:["amounts"],as:["group"]},
       {fields:["group"]}, {fields:["missing"]}, {fields:["amounts"],extra:true}
     ])assert.throws(()=>source.createFlattenData({id:"bad",...bad}));
-    assert.equal(JSON.stringify(source),before);
+    assertStateUnchanged(source, before);
   });
   test(`${name} empty/null/missing arrays align without fabricating rows`, () => {
     const input=[{a:[],b:[]},{a:null,b:["C","D"]},{b:["E"]},{a:[0],b:null}];
@@ -103,7 +103,7 @@ test("Full flattened edits create immutable revisions and rebind renamed scalar 
   const p=chart().createCanvas().createData({values:rows}).createFlattenData({id:"expanded",fields:["amounts"],as:["x"]})
     .createScatterPlot({x:"x",y:"x",guides:false});
   const before=JSON.stringify(p),next=p.editFlattenData({target:"expanded",as:["value"]});
-  assert.equal(JSON.stringify(p),before);
+  assertStateUnchanged(p, before);
   assert.equal(next.semanticSpec.layers[0].encoding.x.field,"value");
   assert.equal(next.semanticSpec.layers[0].encoding.y.field,"value");
   assert.equal(next.graphicSpec.objects.scatterPlot.items.length,5);
@@ -121,23 +121,23 @@ test("Full dependent replay rejects on request and recomputes an expansion chain
   assert.deepEqual(source.editFlattenData({target:"expanded",fields:["b"]}).semanticSpec.datasets.at(-1).values.map(r=>r.twice),[6,8]);
   const next=source.editFlattenData({target:"expanded",fields:["b"],dependents:"recompute"});
   assert.deepEqual(next.semanticSpec.datasets.at(-1).values.map(r=>r.twice),[6,8]);
-  assert.equal(JSON.stringify(source),before);
+  assertStateUnchanged(source, before);
   assert.throws(()=>source.editFlattenData({target:"expanded",as:["b","x"],dependents:"recompute"}));
-  assert.equal(JSON.stringify(source),before);
+  assertStateUnchanged(source, before);
 });
 
 test("source revisions replay aligned array data and leave all old snapshots unchanged", () => {
   const p=chart().createCanvas().createData({values:[{a:[1,2]}]})
     .createFlattenData({id:"expanded",fields:["a"],as:["x"]})
     .createScatterPlot({x:"x",y:"x",guides:false});
-  const before=JSON.stringify(p);
+  const before=stateSnapshot(p);
   const next=p.reviseData({source:"data",id:"revised",values:[{a:[3,4,5]}]});
   assert.equal(next.graphicSpec.objects.scatterPlot.items.length,3);
-  assert.equal(JSON.stringify(p),before);
+  assertStateUnchanged(p, before);
   assert.deepEqual(next.semanticSpec.datasets.find(d=>d.id==="data").values,[{a:[1,2]}]);
   assert.deepEqual(next.semanticSpec.datasets.find(d=>d.id===next.semanticSpec.layers[0].data).values.map(r=>r.x),[3,4,5]);
   assert.throws(()=>p.reviseData({source:"data",id:"invalid",values:[{a:9}]}),/array/);
-  assert.equal(JSON.stringify(p),before);
+  assertStateUnchanged(p, before);
 });
 
 test("faceting keeps original raw ancestors and partitions the expanded observations", () => {

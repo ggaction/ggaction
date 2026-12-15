@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { areaItems, expectedColors } from "./reference-values.js";
 import { createContinuousAreaPrimitive } from "./primitive.program.js";
+import { assertClose } from "../../support/numeric-assertions.js";
 
 test("anchors nine uniform colors and independent stacked boundary conservation", () => {
   const items = areaItems();
@@ -16,7 +17,7 @@ test("anchors nine uniform colors and independent stacked boundary conservation"
     assert.equal(commands.at(-1).op, "Z");
     const [a, b, c, d, e, f] = commands;
     assert.equal(a.y - f.y, 9);
-    assert.ok(Math.abs(b.y - e.y - 18) < 1e-12);
+    assertClose(b.y - e.y, 18, { tolerance: 1e-12 });
     assert.equal(c.y - d.y, 9);
     if (i > 0) {
       const previous = items[i - 1].properties.commands;

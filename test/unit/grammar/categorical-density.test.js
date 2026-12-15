@@ -10,6 +10,7 @@ import {
   buildCategoricalDensityPaths,
   deriveCategoricalDensitySeries
 } from "../../../src/grammar/categoricalDensity.js";
+import { assertClose } from "../../support/numeric-assertions.js";
 
 const categoryScale = Object.freeze({
   type: "band",
@@ -146,7 +147,7 @@ test("builds symmetric paths and resolves shared versus independent widths", () 
   for (const [index, commands] of independent.commands.entries()) {
     const center = index === 0 ? 50 : 150;
     const xs = commands.filter(command => "x" in command).map(command => command.x);
-    assert.ok(Math.abs(Math.max(...xs.map(x => Math.abs(x - center))) - 40) < 1e-9);
+    assertClose(Math.max(...xs.map(x => Math.abs(x - center))), 40, { tolerance: 1e-9 });
   }
   const sharedSecond = shared.commands[1]
     .filter(command => "x" in command)

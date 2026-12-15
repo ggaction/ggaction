@@ -3,6 +3,8 @@ import test from "node:test";
 import { blendAnimationNodes, clipInterpolationCompatible, interpolateNodeFrame, fadeAnimationNode } from "../../../src/animation/concrete.js";
 import { prepareConcreteHitShape } from "../../../src/interaction/hitConcrete.js";
 import { hitShape } from "../../../src/grammar/hitShapes.js";
+import { assertStateUnchanged, stateSnapshot } from "../../support/program-state.js";
+import { assertClose } from "../../support/numeric-assertions.js";
 
 const node = (fill, patch = {}) => ({ key: "item", type: "circle", topology: "point", properties: { x: 20, y: 20, radius: 5, fill },
   offset: [0, 0], clip: [0, 0, 100, 100], clips: [], ...patch });
@@ -12,7 +14,7 @@ test("current weighted item sources flatten with composed weights and explicit c
   const first = blendAnimationNodes(node("red"), node("blue"), .25, 100, 100);
   const current = { ...first, offset: [4, 6], clips: [pathClip], properties: { ...first.properties, opacity: .5 } };
   const next = blendAnimationNodes(current, node("lime"), .4, 100, 100);
-  next.properties.sources.forEach((source, index) => assert.ok(Math.abs(source.weight - [.45, .15, .4][index]) < 1e-15));
+  next.properties.sources.forEach((source, index) => assertClose(source.weight, [.45, .15, .4][index], { tolerance: 1e-15 }));
   assert.deepEqual(next.properties.sources.slice(0, 2).map(s => s.properties.opacity), [.5, .5]);
   assert.deepEqual(next.properties.sources[0].offset, [4, 6]);
   assert.deepEqual(next.properties.sources[0].clips[0], pathClip);
@@ -20,9 +22,9 @@ test("current weighted item sources flatten with composed weights and explicit c
   assert.ok(Object.isFrozen(next.properties.sources[0].properties));
   const many = { ...first, properties: { sources: Array.from({ length: 64 }, () => ({ ...first.properties.sources[0], weight: 1 / 64 })) } };
   assert.equal(many.properties.sources.length, 64);
-  const before = JSON.stringify(many);
+  const before = stateSnapshot(many);
   assert.throws(() => blendAnimationNodes(many, node("red"), .5, 100, 100), /2\.\.64/);
-  assert.equal(JSON.stringify(many), before);
+  assertStateUnchanged(many, before);
 });
 
 test("rectangular placements interpolate while path clip topology remains explicit", () => {

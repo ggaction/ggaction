@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { chart } from "../../../../src/index.js";
 import { chart as basicChart } from "../../../../src/basic.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 const kinds = ["color", "series", "gradient", "interval", "size", "opacity", "strokeWidth"];
 function source(kind, factory = chart) {
@@ -18,9 +19,9 @@ function source(kind, factory = chart) {
   return p[kind === "size" ? "encodeSize" : "encodeOpacity"]({ field: "m" });
 }
 function rejectsUnchanged(p, attempt, pattern) {
-  const before = JSON.stringify(p);
+  const before = stateSnapshot(p);
   assert.throws(attempt, pattern);
-  assert.equal(JSON.stringify(p), before);
+  assertStateUnchanged(p, before);
 }
 
 test("all side legend families consistently reject non-center alignment", () => {

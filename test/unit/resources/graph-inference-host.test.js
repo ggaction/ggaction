@@ -8,6 +8,7 @@ import { serializeProgram, deserializeProgram } from '../../../src/persistence.j
 import { inferredGraphJob } from '../../../src/materialization/graph/inferredResource.js';
 import { normalizeInferenceRequest } from '../../../src/materialization/graph/inferenceRequest.js';
 import { inferenceValueHash } from '../../../src/grammar/graph/inferenceJob.js';
+import { assertStateUnchanged, stateSnapshot } from "../../support/program-state.js";
 
 const base=()=>chart().createCanvas().createData({id:'d',keyField:'id',values:[{id:'a',x:0},{id:'b',x:2},{id:'c',x:6}]});
 const args={id:'g',nodeKey:'id',ruleId:'near',rule:'knn',features:['x'],metric:'manhattan',options:{k:1}};
@@ -139,9 +140,9 @@ test('prepared stored reuse preserves full binding, constructor and restore chec
  const actual=p.createInferredGraphData({prepared,requestToken:'t'}),resource=graph(actual),before=serializeProgram(p);
  // Reusing a stored proof does not authorize a source with equal IDs/revisions
  // but different field values, nor an absent source or a Basic constructor.
- const changed=p._clone({semanticSpec:{...p.semanticSpec,datasets:p.semanticSpec.datasets.map(data=>({...data,values:data.values.map(row=>({...row,x:row.x*10}))}))}}),snapshot=JSON.stringify(changed.semanticSpec);
+ const changed=p._clone({semanticSpec:{...p.semanticSpec,datasets:p.semanticSpec.datasets.map(data=>({...data,values:data.values.map(row=>({...row,x:row.x*10}))}))}}),snapshot=stateSnapshot(changed.semanticSpec);
  assert.throws(()=>changed.editSemantic({property:'resource[graph:g]',value:resource}),/weight|binding/);
- assert.equal(JSON.stringify(changed.semanticSpec),snapshot);
+ assertStateUnchanged(changed.semanticSpec, snapshot);
  assert.throws(()=>chart().editSemantic({property:'resource[graph:g]',value:resource}));
  assert.throws(()=>basicChart().editSemantic({property:'resource[graph:g]',value:resource}),/registered|supported/);
  const malformed=structuredClone(resource);malformed.result.diagnostics.effectiveK=9;

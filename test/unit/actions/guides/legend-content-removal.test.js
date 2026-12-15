@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { chart } from "../../../../src/index.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 function points() {
   return chart().createCanvas({ width: 1000, height: 900, margin: { left: 300, right: 300, top: 140, bottom: 150 } })
@@ -97,10 +98,10 @@ test("line color and dash can be removed independently without changing encoded 
 
 test("a removal takes the legend content that is there and ignores what is not", () => {
   const source = points().createLegend();
-  const before = JSON.stringify(source);
+  const before = stateSnapshot(source);
   assert.deepEqual(represented(source.removeLegend({ channels: ["shape", "opacity"] })), ["color", "size"]);
   assert.deepEqual(source.removeLegend({ channels: ["opacity"] }).guideConfigs.legend, source.guideConfigs.legend);
-  assert.equal(JSON.stringify(source), before);
+  assertStateUnchanged(source, before);
   const removed = source.removeLegend({ channels: ["color"] }).removeLegend({ channels: ["shape"] });
   assert.deepEqual(represented(removed), ["size"]);
   assert.equal(removed.guideConfigs.legend.series, undefined);

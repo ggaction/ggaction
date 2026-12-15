@@ -4,6 +4,7 @@ import { chart } from "../../../../src/index.js";
 import { chart as basicChart } from "../../../../src/basic.js";
 import { serializeProgram, deserializeProgram } from "../../../../src/persistence.js";
 import { hasAction } from "../../../../src/core/programActions.js";
+import { assertRefusedUntouched, assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 const rows = Object.freeze([
   { x: 0, value: 1, series: "A", level: 10 },
@@ -29,7 +30,7 @@ test("uses existing quantitative scales for one uniform color per explicit serie
     assert.deepEqual(commands(p), commands(before));
     assert.deepEqual(p.semanticSpec.layers[0].encoding.group, { field: "series", fieldType: "nominal" });
     assert.deepEqual(p.semanticSpec.datasets[0].values, rows);
-    assert.equal(JSON.stringify(before), snapshot);
+    assertStateUnchanged(before, snapshot);
     assert.deepEqual(p.removeEncoding({ channel: "color" }).graphicSpec.objects.bands, before.graphicSpec.objects.bands);
     assert.equal(p.trace.children.at(-1).op, "encodeColor");
   }
@@ -50,15 +51,15 @@ test("rejects varying, nonfinite, temporal, aggregate and unknown policies atomi
     const input = rows.map((row, i) => i === 1 ? { ...row, level: value } : row);
     const before = area(input), snapshot = JSON.stringify(before);
     assert.throws(() => before.encodeColor(colors));
-    assert.equal(JSON.stringify(before), snapshot);
+    assertStateUnchanged(before, snapshot);
   }
-  const base = area(), snapshot = JSON.stringify(base);
+  const base = area(), snapshot = stateSnapshot(base);
   for (const options of [
     { ...colors, fieldType: "temporal" }, { ...colors, aggregate: "mean" },
     { ...colors, scale: { ...colors.scale, unknown: "gray" } },
     { ...colors, layout: "stack" }
   ]) assert.throws(() => base.encodeColor(options));
-  assert.equal(JSON.stringify(base), snapshot);
+  assertStateUnchanged(base, snapshot);
   const line = chart().createCanvas().createData({ values: rows }).createLineMark()
     .encodeGroup({ field: "series" }).encodeX({ field: "x" }).encodeY({ field: "value" });
   assert.equal(line.encodeColor(colors).semanticSpec.layers[0].encoding.color.field, colors.field);
@@ -171,9 +172,7 @@ test("uses existing symbol and discretized interval legend owners", () => {
 test("rejects a density field that varies within each derived path without altering it", () => {
   const p = chart().createCanvas().createData({ values: [1, 2, 3, 4].map(value => ({ value })) })
     .createAreaMark().encodeDensity({ field: "value", bandwidth: 1 });
-  const snapshot = JSON.stringify(p);
-  assert.throws(() => p.encodeColor({ field: "value_value", fieldType: "quantitative" }), /one value within each series/);
-  assert.equal(JSON.stringify(p), snapshot);
+  assertRefusedUntouched(p, () => p.encodeColor({ field: "value_value", fieldType: "quantitative" }), /one value within each series/);
 });
 
 test("infers the real continuous owner when the other mark uses categorical color", () => {

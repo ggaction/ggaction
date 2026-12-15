@@ -4,6 +4,7 @@ import test from "node:test";
 import { chart } from "../../../../src/index.js";
 import { serializeProgram, deserializeProgram } from "../../../../src/persistence.js";
 import { renderToSVG } from "../../../../src/renderers/svg.js";
+import { assertClose } from "../../../support/numeric-assertions.js";
 
 const rows = Object.freeze([
   Object.freeze({ group: "A", lower: 2, upper: 6, middle: 4 }),
@@ -188,7 +189,7 @@ for (const vertical of [true, false]) {
           const props = program.graphicSpec.objects.range.items.map(item => item.properties);
           assert.deepEqual(props.map(item => vertical ? item.width : item.height), [5, 5, 5]);
           const centers = props.map(item => vertical ? item.x + item.width / 2 : item.y + item.height / 2);
-          assert.ok(Math.abs((centers[1] - centers[0]) / (centers[2] - centers[1]) - 3) < 1e-9);
+          assertClose((centers[1] - centers[0]) / (centers[2] - centers[1]), 3, { tolerance: 1e-9 });
           assert.ok(props.every(item => Number.isFinite(item.x) && Number.isFinite(item.y) && item.width > 0 && item.height > 0));
           return props;
         };

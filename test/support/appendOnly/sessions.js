@@ -75,7 +75,8 @@ export function runSeeds({ seeds, maxSteps, replayEvery, known }) {
   return { sequences: seeds.length, unknown: [...unknown.values()], tolerated, refused, stopped, invalid };
 }
 
-function merge(results) {
+/** Adds up the results of several seed runs. */
+export function mergeSeedResults(results) {
   const unknown = new Map();
   const add = (target, source) => { for (const [key, count] of Object.entries(source)) target[key] = (target[key] ?? 0) + count; };
   const merged = { sequences: 0, unknown: [], tolerated: {}, refused: {}, stopped: 0, invalid: 0 };
@@ -104,7 +105,7 @@ export async function runSeedsInParallel(options, threads = Math.max(1, Math.min
     worker.once("error", reject);
     worker.once("exit", code => { if (code !== 0) reject(new Error(`append-only worker exited with ${code}`)); });
   })));
-  return merge(results);
+  return mergeSeedResults(results);
 }
 
 if (!isMainThread && workerData?.appendOnlySeeds !== undefined) {

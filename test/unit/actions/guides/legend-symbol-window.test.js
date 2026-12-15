@@ -3,6 +3,8 @@ import test from 'node:test';
 import {chart} from '../../../../src/index.js';
 import {serializeProgram,deserializeProgram} from '../../../../src/persistence.js';
 import {resolveConcreteGraphicBounds} from '../../../../src/grammar/schemas/graphicBounds.js';
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
+import { assertClose } from "../../../support/numeric-assertions.js";
 const seed=()=>chart().createCanvas({width:1000,height:800,margin:250}).createData({values:[{x:1,y:2,v:0,g:'A'},{x:2,y:3,v:10,g:'B'}]}).createScatterPlot({x:'x',y:'y',guides:false});
 const size=()=>seed().encodeSize({field:'v',scale:{domain:[0,10],range:[5000,6000]}}).createLegend({channels:['size'],values:[0,10]});
 function windows(p){
@@ -18,12 +20,12 @@ test('size sample window preserves physical area, typed sample identity and rese
   const point=clipped.graphicSpec.objects[window.children[0]], radius=Math.sqrt([5000,6000][index]/Math.PI);
   assert.equal(point.properties.radius,radius);assert.equal(point.properties.y,15);
   const b=resolveConcreteGraphicBounds(clipped.graphicSpec,id);assert.equal(b.bottom-b.top,30);
-  assert.ok(Math.abs(window.properties.width-radius*2)<1e-10);
+  assertClose(window.properties.width, radius*2, { tolerance: 1e-10 });
  }
  assert.deepEqual(clipped.semanticSpec,base.semanticSpec);
  assert.deepEqual(clipped.editLegendSymbols({clipHeight:'auto'}).graphicSpec,base.graphicSpec);
  assert.deepEqual(deserializeProgram(serializeProgram(clipped)).graphicSpec,clipped.graphicSpec);
- assert.equal(JSON.stringify(base),before);
+ assertStateUnchanged(base, before);
  assert.deepEqual(clipped.editCanvas({width:1100}).editCanvas({width:1000}).graphicSpec,clipped.graphicSpec);
  assert.deepEqual(clipped.rematerializeLegend().graphicSpec,clipped.graphicSpec);
  for(const [id]of windows(clipped))assert.equal(clipped.removeLegend().graphicSpec.objects[id],undefined);
@@ -51,14 +53,14 @@ test('sampled color, opacity and small glyphs retain unclipped dimensions',()=>{
  for(const [id,w]of windows(p)){const glyph=p.graphicSpec.objects[w.children[0]];const b=resolveConcreteGraphicBounds(p.graphicSpec,id);assert.ok(b.bottom-b.top<100);assert.ok((glyph.properties.radius??glyph.properties.width/2)<50);}
 });
 test('clipHeight rejects invalid values and ineligible recipes atomically',()=>{
- const base=size(),before=JSON.stringify(base);
+ const base=size(),before=stateSnapshot(base);
  for(const clipHeight of [0,-1,NaN,Infinity,'30'])assert.throws(()=>base.editLegendSymbols({clipHeight}),/clipHeight/);
  for(const clipHeight of ['auto',0])assert.throws(()=>seed().encodeShape({field:'g'}).createLegend({clipHeight}),/clipHeight/);
  assert.throws(()=>seed().encodeColor({field:'v',fieldType:'quantitative'}).createLegend({clipHeight:10}),/point-bearing/);
  assert.throws(()=>seed().encodeShape({field:'g'}).createLegend({symbol:{layers:[{type:'line'}]},clipHeight:10}),/point-bearing/);
  const config=structuredClone(base.materializationConfigs);config.guides.legend.size.clipHeight=-1;
  assert.throws(()=>serializeProgram(base._clone({materializationConfigs:config})),/clipHeight/);
- assert.equal(JSON.stringify(base),before);
+ assertStateUnchanged(base, before);
 });
 test('asymmetric paths clip around the glyph anchor rather than their bounding box center',()=>{
  const base=seed().encodeShape({field:'g',scale:{domain:['A','B'],range:['triangle-up','triangle-down']}}).createLegend({channels:['shape'],symbol:{layers:[{type:'point',size:30}]}});
@@ -69,8 +71,8 @@ test('asymmetric paths clip around the glyph anchor rather than their bounding b
 
   const now=p.graphicSpec.objects[w.children[0]].properties.commands;
   assert.equal(now.length,old.length);
-  assert.ok(Math.abs(now[0].y-(10+(index===0?-radius:radius)))<1e-10);
-  for(let i=0;i<old.length;i++)if(old[i].op!=='Z')assert.ok(Math.abs((now[i].y-now[0].y)-(old[i].y-old[0].y))<1e-10);
+  assertClose(now[0].y, (10+(index===0?-radius:radius)), { tolerance: 1e-10 });
+  for(let i=0;i<old.length;i++)if(old[i].op!=='Z')assertClose((now[i].y-now[0].y), (old[i].y-old[0].y), { tolerance: 1e-10 });
  }
 });
 test('clipped samples survive scale, data, highlight and independent local-block replay',()=>{

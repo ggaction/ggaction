@@ -3,6 +3,7 @@ import test from "node:test";
 import { chart } from "../../src/index.js";
 import { loadCars } from "../support/data.js";
 import { injectMissing, renameFields, scaleNumericFields, shuffleRows } from "../support/datasets/mutations.js";
+import { assertClose } from "../support/numeric-assertions.js";
 
 const seed = "cars-metamorphic-v1";
 const rows = shuffleRows(loadCars().filter(row => Number.isFinite(row.Horsepower) && Number.isFinite(row.Miles_per_Gallon)), seed)
@@ -43,7 +44,7 @@ test(`missing-value injection agrees with an independent grouped reduction (${se
     const group = missing.filter(row => row.group === entry.group);
     const finite = group.filter(row => Number.isFinite(row.y)).map(row => row.y);
     assert.equal(entry.missing, group.length - finite.length);
-    assert.ok(Math.abs(entry.mean - finite.reduce((sum, value) => sum + value, 0) / finite.length) < 1e-10);
+    assertClose(entry.mean, finite.reduce((sum, value) => sum + value, 0) / finite.length, { tolerance: 1e-10 });
   }
   assert.ok(summary(missing).some(entry => entry.missing > 0));
   assert.deepEqual(rows, original);

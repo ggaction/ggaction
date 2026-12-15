@@ -8,6 +8,7 @@ import { walkGraphicTreeEvents } from "../../../../src/grammar/schemas/graphicTr
 import { clearLegendOffset } from "../../../../src/layout/compositionLegend.js";
 import { resolveFacetProgramLayout } from "../../../../src/materialization/facets.js";
 import { prepareSharedFacetLegend } from "../../../../src/materialization/facetGuides/preparation.js";
+import { assertClose } from "../../../support/numeric-assertions.js";
 
 // An offset its author gave a legend that a facet or concatenation draws once
 // for all its views is the least distance from the plots. Where the legend
@@ -129,7 +130,7 @@ test("an offset that stands clear is kept as written", () => {
     const legend = resolveConcreteGraphicBounds(facet.graphicSpec, "facet-shared-legend");
     const distance = { left: plot.x - legend.right, right: legend.left - plot.x - plot.width,
       top: plot.y - legend.bottom, bottom: legend.top - plot.y - plot.height }[position];
-    assert.ok(Math.abs(distance - 30) < 1e-6, `${position}: ${distance}`);
+    assertClose(distance, 30, { tolerance: 1e-6, message: `${position}: ${distance}` });
   }
 });
 

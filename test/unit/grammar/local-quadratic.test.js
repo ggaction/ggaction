@@ -1,12 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { within } from "../../support/numeric-assertions.js";
 
 import { predictLocalQuadratic } from "../../../src/grammar/regression/localQuadratic.js";
 import { trySolveLinearSystem } from "../../../src/grammar/regression/linearSystem.js";
 
-function close(actual, expected, tolerance = 1e-9) {
-  assert.ok(Math.abs(actual - expected) <= tolerance + tolerance * Math.max(Math.abs(actual), Math.abs(expected)), `${actual} != ${expected}`);
-}
+// Relative: |actual - expected| <= 2e-9 * max(1, |expected|), which bounds the
+// former tolerance * (1 + max(|actual|, |expected|)) with tolerance 1e-9.
+const close = within(2e-9, { relative: true });
 
 test("local quadratic reproduces independent quadratic and affine formulas under transformed x", () => {
   for (const formula of [x => 2 * x * x - 3 * x + 4, x => 2 * x + 1]) {

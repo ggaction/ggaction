@@ -5,6 +5,7 @@ import { parseAst } from "rollup/parseAst";
 import { cases, rows, layout } from "./fixture.js";
 import { referenceFor } from "./reference-values.js";
 import { visualVariants, inputHashes } from "./manifest.js";
+import { assertClose } from "../../support/numeric-assertions.js";
 for (const [index, variant] of cases.entries()) {
   test(`${variant.id} realizes the exact temporal domain, UTC labels and two positions`, () => {
     const reference = referenceFor(variant);
@@ -17,7 +18,7 @@ for (const [index, variant] of cases.entries()) {
     assert.equal(points.length, 2);
     points.forEach((item, i) => {
       assert.equal(item.properties.x, reference.points[i].x);
-      assert.ok(Math.abs(item.properties.y - reference.points[i].y) < 1e-10);
+      assertClose(item.properties.y, reference.points[i].y, { tolerance: 1e-10 });
     });
     assert.deepEqual(program.semanticSpec.datasets[0].values.map(({ time, value }) => ({ time, value })), rows);
     assert.equal(typeof visualVariants[index].userFacing, "function");

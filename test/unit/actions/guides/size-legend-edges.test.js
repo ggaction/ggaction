@@ -4,6 +4,7 @@ import test from "node:test";
 import { chart } from "../../../../src/index.js";
 import { chart as basicChart } from "../../../../src/basic.js";
 import { resolveConcreteGraphicBounds } from "../../../../src/grammar/schemas/graphicBounds.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 const edges = ["right", "left", "top", "bottom"];
 function base(create = chart) {
@@ -79,14 +80,14 @@ test("large circles reserve real sample width, title separation and label gaps",
 test("size bounds and incompatible options reject immutably while hidden titles keep stored content", () => {
   const source = base();
   const p = source.createLegend({ border: true });
-  const before = JSON.stringify(p);
+  const before = stateSnapshot(p);
   for (const patch of [{ layout: null }, { layout: "legacy-bottom" }, { position: "bad" }, { direction: "bad" },
     { align: "bad" }, { direction: "horizontal" }, { columns: 2 }, { columns: 0 }, { titlePosition: "left" },
     { offset: -1 }, { itemGap: 0 }, { inheritAppearance: true }, { symbol: "point" }, { gradient: {} }, { order: "scale" },
     { border: { padding: -1 } }, { titleStyle: { offset: 10 } }, { title: "W".repeat(100) }]) {
     assert.throws(() => p.editLegend(patch), JSON.stringify(patch));
     assert.throws(() => source.createLegend(patch), JSON.stringify(patch));
-    assert.equal(JSON.stringify(p), before);
+    assertStateUnchanged(p, before);
   }
   assert.throws(() => p.editCanvas({ width: 600, margin: { right: 20 } }), /more right-margin or Canvas space/);
   assert.throws(() => p.editScale({ id: "size", range: [1, 1e8] }), /more right-margin or Canvas space/);

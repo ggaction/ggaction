@@ -8,6 +8,8 @@ import { deserializeProgram, serializeProgram } from "ggaction/persistence";
 import { renderToSVG } from "ggaction/svg";
 
 import { resolveConcreteGraphicBounds } from "../../../../src/grammar/schemas/graphicBounds.js";
+import { assertStateUnchanged } from "../../../support/program-state.js";
+import { assertClose } from "../../../support/numeric-assertions.js";
 
 // Marks and in-plot guides that need a larger plot than the Canvas leaves them
 // take the same road as guides that need a larger margin: the Canvas gives up
@@ -192,7 +194,7 @@ test("a refusal a layout transaction already answered is not run again on the Ca
   // The request asks for strict layout: the Canvas it leaves behind may not make room for it.
   assert.throws(() => legend.editCanvas({ layout: "strict", margin: { bottom: 60 } }),
     error => ["guide-space", "guide-collision"].includes(getErrorDetails(error).reason) && !/Growing the Canvas/.test(error.message));
-  assert.equal(JSON.stringify(legend), before);
+  assertStateUnchanged(legend, before);
   const relaxed = legend.editCanvas({ margin: { bottom: 60 } });
   assert.equal(relaxed.materializationConfigs.canvas.layout, undefined);
   assert.ok(axisBottom(relaxed) <= legendTop(relaxed));
@@ -227,7 +229,7 @@ test("a legend that re-wraps as the plot narrows grows the Canvas toward the req
   assert.deepEqual(requested(program), { width: 160, height: 120 });
   // One column on the width as given makes a Canvas far taller than wide; the
   // requested 4:3 shape holds the legend in rows across a wider plot instead.
-  assert.ok(Math.abs(grown.width / grown.height - 160 / 120) < 0.02, `${grown.width}x${grown.height} keeps 4:3`);
+  assertClose(grown.width / grown.height, 160 / 120, { tolerance: 0.02, message: `${grown.width}x${grown.height} keeps 4:3` });
   for (const bounds of legend) assert.ok(bounds.left >= 0 && bounds.right <= grown.width && bounds.bottom <= grown.height);
   // One column on the width as given needs a 160 by 524 Canvas; the requested
   // shape is smaller on its longer side and holds the legend in a few rows.
@@ -246,7 +248,7 @@ test("growth that would leave the Canvas lopsided keeps the requested shape when
     const program = grouped({ width: 160, height: 120 }, 60, position);
     const grown = size(program);
     assert.deepEqual(requested(program), { width: 160, height: 120 });
-    assert.ok(Math.abs(grown.width / grown.height - 160 / 120) < 0.02, `${position}: ${grown.width}x${grown.height} keeps 4:3`);
+    assertClose(grown.width / grown.height, 160 / 120, { tolerance: 0.02, message: `${position}: ${grown.width}x${grown.height} keeps 4:3` });
     assert.ok(grown.width * grown.height < 160 * 2648, `${position}: ${grown.width}x${grown.height} takes less area than one-sided growth`);
     assert.ok(Number.isInteger(grown.width) && Number.isInteger(grown.height));
     for (const id of ["seriesLegendSymbols", "seriesLegendLabels"]) {

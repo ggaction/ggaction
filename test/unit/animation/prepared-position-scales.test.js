@@ -3,6 +3,7 @@ import test from "node:test";
 import { isOwned } from "../../../src/core/immutable.js";
 import { createPositionPreparationContext as context, preparePositionInterpolation as prepare,
   samplePositionInterpolation as sample } from "../../../src/grammar/animation/positions.js";
+import { assertClose } from "../../support/numeric-assertions.js";
 
 const endpoint = (value, scale = {}) => ({ value, scale: { type: "linear", domain: [0, 10], range: [0, 100], ...scale } });
 
@@ -61,7 +62,7 @@ test("four-entry preparation contexts evict without reducing supported scale div
   assert.equal(make(0).from.scale, plans[0].from.scale);
   const fifth = make(4); assert.equal(sample(fifth, .5).position, 50);
   assert.notEqual(make(0).from.scale, plans[0].from.scale);
-  for (let index = 5; index < 20; index++) assert.ok(Math.abs(sample(make(index), .5).position - 50) < 1e-10);
+  for (let index = 5; index < 20; index++) assertClose(sample(make(index), .5).position, 50, { tolerance: 1e-10 });
 });
 
 test("exact scale pairs share one successful progress while mapping every row value", () => {
@@ -71,7 +72,7 @@ test("exact scale pairs share one successful progress while mapping every row va
   const first = sample(a, .25), other = sample(b, .25);
   assert.equal(first.scale, other.scale);
   assert.equal(first.value, 3.5); assert.equal(other.value, 4.5);
-  assert.ok(Math.abs(first.position - 28) < 1e-12); assert.ok(Math.abs(other.position - 36) < 1e-12);
+  assertClose(first.position, 28, { tolerance: 1e-12 }); assertClose(other.position, 36, { tolerance: 1e-12 });
   const moved = sample(a, .5); assert.notEqual(moved.scale, first.scale);
   assert.equal(sample(b, .5).scale, moved.scale);
   const revisited = sample(a, .25);

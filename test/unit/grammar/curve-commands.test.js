@@ -7,6 +7,7 @@ import {
   buildCurvePathCommands,
   validateCurveInterpolation
 } from "../../../src/grammar/curveCommands.js";
+import { assertClose } from "../../support/numeric-assertions.js";
 
 const points = Object.freeze([
   Object.freeze({ x: 0, y: 0 }),
@@ -234,8 +235,8 @@ test("cardinal tension contracts tangents while retaining endpoints and the defa
   const halfway = buildCurvePathCommands(points, "cardinal", 0.5);
   assert.deepEqual(halfway[1], { op: "C", x1: 0.25, y1: 0.25, x2: 2.5, y2: 3, x: 3, y: 3 });
   const taut = buildCurvePathCommands(points, "cardinal", 0.9);
-  assert.ok(Math.abs(taut[1].x1 - 0.05) < 1e-12);
-  assert.ok(Math.abs(taut[1].x2 - 2.9) < 1e-12);
+  assertClose(taut[1].x1, 0.05, { tolerance: 1e-12 });
+  assertClose(taut[1].x2, 2.9, { tolerance: 1e-12 });
   assert.deepEqual(buildCurvePathCommands(points, "cardinal", 1), [
     { op: "M", x: 0, y: 0 },
     { op: "C", x1: 0, y1: 0, x2: 3, y2: 3, x: 3, y: 3 },

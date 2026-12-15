@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { chart } from "../../../../src/index.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 const rows = Object.freeze([
   Object.freeze({ year: 2000, group: "A", value: 10 }),
@@ -239,12 +240,12 @@ test("rejects invalid band roles atomically", () => {
     () => before.editErrorBand({ groupBy: "year" }),
     /must differ from the independent position field/
   );
-  assert.equal(JSON.stringify(before), snapshot);
+  assertStateUnchanged(before, snapshot);
 });
 
 test("changes interval extent alongside temporal roles and preserves grouped bounds", () => {
   const before = errorBand();
-  const snapshot = JSON.stringify(before);
+  const snapshot = stateSnapshot(before);
   const revised = before.editErrorBand({
     x: { field: "year", fieldType: "temporal" },
     statistics: { center: "median", extent: "iqr" }
@@ -262,5 +263,5 @@ test("changes interval extent alongside temporal roles and preserves grouped bou
     statistics: { center: "mean", extent: "ci", level: 0.9 }
   });
   assert.equal(restored.semanticSpec.datasets.at(-1).transform[0].level, 0.9);
-  assert.equal(JSON.stringify(before), snapshot);
+  assertStateUnchanged(before, snapshot);
 });

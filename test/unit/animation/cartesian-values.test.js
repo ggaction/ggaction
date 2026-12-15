@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { prepareCartesianInterpolation as prepare, sampleCartesianInterpolation as sample, normalizeCartesianAnimationState as normalize,
   validateCartesianAnimationState, resolveCartesianAnimationGeometry as geometry } from "../../../src/grammar/animation/cartesianState.js";
+import { assertClose } from "../../support/numeric-assertions.js";
 const pos=(value,scale={})=>({value,scale:{type:"linear",domain:[0,10],range:[0,100],...scale}});
 const point=(x,y)=>({x:pos(x),y:pos(y)});
 const rect=(a,b,kind="rect-range",policy={})=>({kind,policy,grid:[],points:[a,b]});
@@ -14,8 +15,8 @@ test("rule and rectangle samples map changing semantic values before computing e
   assert.deepEqual(rule.properties,{x1:30,y1:30,x2:60,y2:70});
   const log=ys=>rect({x:pos(1),y:pos(ys[0],{type:"log",domain:[1,100]})},{x:pos(5),y:pos(ys[1],{type:"log",domain:[1,100]})});
   const middle=sample(prepare(log([1,10]),log([10,100])),.5);
-  assert.ok(Math.abs(middle.properties.y-50*Math.log10(5.5))<1e-10);
-  assert.ok(Math.abs(middle.properties.height-50)<1e-10);
+  assertClose(middle.properties.y, 50*Math.log10(5.5), { tolerance: 1e-10 });
+  assertClose(middle.properties.height, 50, { tolerance: 1e-10 });
 });
 
 test("native step and smooth geometry keeps its exact ordered sample grid",()=>{

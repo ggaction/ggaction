@@ -4,6 +4,8 @@ import test from "node:test";
 import { getErrorDetails } from "../../../../src/core/diagnostics.js";
 import { chart } from "../../../../src/index.js";
 import { deriveArcSectors } from "../../../../src/grammar/arcs.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
+import { assertClose } from "../../../support/numeric-assertions.js";
 
 const rows = [{ category: "A", value: 1 }, { category: "A", value: 1 },
   { category: "B", value: 3 }, { category: "C", value: 4 }, { category: "Z", value: 0 }];
@@ -18,7 +20,7 @@ const sectors = p => deriveArcSectors(rows, p.semanticSpec.layers[0], {
 function rejects(p, args, pattern) {
   const before = JSON.stringify(p);
   assert.throws(() => p.encodeR(args), pattern);
-  assert.equal(JSON.stringify(p), before);
+  assertStateUnchanged(p, before);
 }
 
 test("encodes category sums as annular areas with preserved source membership", () => {
@@ -31,7 +33,7 @@ test("encodes category sums as annular areas with preserved source membership", 
   assert.deepEqual(actual.map(s => s.radius), [2, 3, 4]);
   assert.deepEqual(actual.map(s => s.sourceIndices), [[0, 1], [2], [3]]);
   [Math.sqrt(12250), Math.sqrt(15925), 140].forEach((value, i) =>
-    assert.ok(Math.abs(actual[i].outerRadius - value) < 1e-10));
+    assertClose(actual[i].outerRadius, value, { tolerance: 1e-10 }));
   assert.equal(p.semanticSpec.layers[0].encoding.radius.mapping, undefined);
   assert.deepEqual(p.semanticSpec.datasets[0].values, rows);
 });
@@ -157,13 +159,13 @@ test("validates pending radius bounds and prevents orphaned category-dependent r
   const pending = base().encodeR(measured);
   assert.throws(() => pending.editCanvas({ height: 500 }), /range|radius|fit/);
   const p = pending.encodeTheta(theta).createRadialAxis().createRadialGrid();
-  const before = JSON.stringify(p);
+  const before = stateSnapshot(p);
   assert.throws(() => p.removeEncoding({ channel: "theta" }), error =>
     getErrorDetails(error)?.reason === "position-required" && getErrorDetails(error)?.use === "encodeTheta");
-  assert.equal(JSON.stringify(p), before);
+  assertStateUnchanged(p, before);
   assert.throws(() => p.removeEncoding({ channel: "radius" }), error =>
     getErrorDetails(error)?.reason === "position-required" && getErrorDetails(error)?.use === "encodeR");
-  assert.equal(JSON.stringify(p), before);
+  assertStateUnchanged(p, before);
   const q = p.removeMark({ target: "sectors" });
   assert.equal(q.guideConfigs.axis?.radius, undefined);
   assert.equal(q.guideConfigs.grid?.radial, undefined);

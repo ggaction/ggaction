@@ -43,9 +43,9 @@ test("current native axis ink places single and combined legend lanes on all fou
   for (const edge of ["left", "right", "top", "bottom"]) for (const count of [1, 2]) for (const gradient of [false, true]) {
     const program = source(edge, count, gradient), { layout, ...clearance } = input(program, edge);
     assert.ok(clearance.clearance > 0);
-    const snapshot = JSON.stringify(layout);
+    const snapshot = stateSnapshot(layout);
     try { assertNative(program, resolveLegendLaneClearanceEntries(layout, clearance)); } catch (error) { error.message = `${edge}/${count}/${gradient}: ${error.message}`; throw error; }
-    assert.equal(JSON.stringify(layout), snapshot);
+    assertStateUnchanged(layout, snapshot);
   }
 });
 test("axis lane clearance uses current ink rather than accumulating an endpoint offset", () => {
@@ -79,6 +79,7 @@ import { cloneAndFreeze } from "../../../src/core/immutable.js";
 import { normalizeLegendAxisLaneState, legendAxisReferenceKeys, resolveLegendAxisLaneEntries,
   resolveLegendAxisLaneGeometry, legendAxisLaneMatchesNode, prepareLegendAxisLaneInterpolation,
   sampleLegendAxisLaneInterpolation } from "../../../src/materialization/animation/legendAxisLaneState.js";
+import { assertStateUnchanged, stateSnapshot } from "../../support/program-state.js";
 const transition = (from, to, options = {}) => planTransition({ from, to, options: { durationMs: 100, easing: "linear", ...options } });
 const legends = frame => frame.decisions.flatMap((decision, index) => decision.role?.startsWith("guide-legend-") ? [{ decision, node: frame.scene.nodes[index] }] : []);
 function offline(plan) {

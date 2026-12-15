@@ -4,6 +4,7 @@ import { chart } from "../../../../src/index.js";
 import { serializeProgram, deserializeProgram } from "../../../../src/persistence.js";
 import { renderToSVG } from "../../../../src/renderers/svg.js";
 import { within } from "../../../support/numeric-assertions.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 const range = ["#000000", "#ffffff"];
 const data = values => values.map((value, i) => ({x:i+1,y:i+2,value,group:i<2?"A":"B"}));
 function plot(values=[1,10,100], scale={type:"log"}, guides={legend:{count:3}}) {
@@ -32,7 +33,7 @@ test("signed symlog colors, zero, and constant edits remain synchronized",()=>{
   const next=p.editColorScale({constant:.1});
   assert.notEqual(fills(next)[1],fills(p)[1]);
   assert.equal(next.resolvedScales.color.constant,.1);
-  assert.equal(JSON.stringify(p),before);
+  assertStateUnchanged(p, before);
   assert.deepEqual(deserializeProgram(serializeProgram(next)).graphicSpec,next.graphicSpec);
   assert.deepEqual(fills(next.editColorScale({reverse:true})),[...fills(next)].reverse());
 });
@@ -51,9 +52,9 @@ test("color family edits clean transform parameters and rematerialize legends",(
 });
 
 test("invalid log domains, temporal transforms, and parameters reject atomically",()=>{
-  const p=plot();const before=JSON.stringify(p);
+  const p=plot();const before=stateSnapshot(p);
   for(const patch of [{domain:[0,100]},{domain:[-1,100]},{base:0},{base:1},{base:Infinity},{constant:1},{midpoint:10}]){
-    assert.throws(()=>p.editColorScale(patch));assert.equal(JSON.stringify(p),before);
+    assert.throws(()=>p.editColorScale(patch));assertStateUnchanged(p, before);
   }
   assert.throws(()=>plot([-1,0,1],{type:"log"}));
   assert.throws(()=>plot([1,2,3],{type:"symlog",constant:0}));

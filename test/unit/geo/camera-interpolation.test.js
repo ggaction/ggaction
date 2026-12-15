@@ -12,10 +12,11 @@ import {
   GEO_CAMERA_INTERPOLATION_VERSION, prepareGeoCameraInterpolation as prepare,
   sampleGeoCameraInterpolation as sample, interpolateGeoCamera
 } from "../../../src/grammar/geo/cameraInterpolation.js";
+import { assertClose } from "../../support/numeric-assertions.js";
 
 const from = { type: "equirectangular", scalePx: 100, translatePx: [360, 180], rotateDeg: [0, 0, 0] };
 const to = { ...from, scalePx: 400, translatePx: [400, 200], rotateDeg: [30, 0, 0] };
-const close = (a, b) => a.forEach((x, i) => assert.ok(Math.abs(x - b[i]) < 1e-9, `${a} != ${b}`));
+const close = (a, b) => a.forEach((x, i) => assertClose(x, b[i], { tolerance: 1e-9, message: `${a} != ${b}` }));
 
 test("prepared camera tracks keep typed normalized immutable endpoints across serialization", () => {
   const a = structuredClone(from), b = structuredClone(to), plan = prepare(a, b);

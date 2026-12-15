@@ -4,6 +4,7 @@ import { chart, hconcat } from "../../../src/index.js";
 import { planTransition, exportTransitionPlan, restoreTransitionPlan, requireTransitionEndpoint } from "../../../src/animation/planner.js";
 import { sampleTransition, withSampleTime } from "../../../src/animation/sample.js";
 import { animationFrameProvenance, animationPlanProvenance } from "../../../src/animation/frameProvenance.js";
+import { assertClose } from "../../support/numeric-assertions.js";
 
 const points = () => chart().createCanvas({ width: 240, height: 180, margin: 20 })
   .createData({ id: "rows", keyField: "id", values: [{ id: "a", x: 1, y: 20 }, { id: "b", x: 100, y: 80 }] })
@@ -21,7 +22,7 @@ test("current semantic values and resolved scales rebase without pixel inversion
     assert.equal(sampleTransition(plan,a===current?0:100),current);
     const middle=sampleTransition(plan,50),meaning=animationFrameProvenance(middle).positions[track.targetIndex];
     assert.equal(meaning.x.value,275.25);
-    assert.ok(Math.abs(middle.scene.nodes[track.targetIndex].properties.x-(20+200*Math.log(275.25)/Math.log(1000)))<1e-10);
+    assertClose(middle.scene.nodes[track.targetIndex].properties.x, (20+200*Math.log(275.25)/Math.log(1000)), { tolerance: 1e-10 });
     assert.notEqual(middle.scene.nodes[track.targetIndex].properties.x,(plan.from.scene.nodes[track.sourceIndex].properties.x+plan.to.scene.nodes[track.targetIndex].properties.x)/2);
     const restored=restoreTransitionPlan(structuredClone(exportTransitionPlan(plan)));
     for(const time of [0,25,50,100])assert.deepEqual(sampleTransition(restored,time),sampleTransition(plan,time));

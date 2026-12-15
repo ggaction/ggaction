@@ -4,6 +4,7 @@ import test from "node:test";
 import { chart, hconcat, vconcat } from "ggaction";
 import { getErrorDetails } from "../../../../src/diagnostics.js";
 import { resolveGraphicBounds } from "../../../../src/layout/canvas.js";
+import { assertClose } from "../../../support/numeric-assertions.js";
 
 // The Canvas size of a facet, grid, repeat or concatenation is the whole
 // figure. When it cannot hold its views on one side, only that side grows,
@@ -55,8 +56,7 @@ const sizeOf = program => {
   return { width, height };
 };
 const same = (actual, expected, message) => {
-  for (const side of SIDES) assert.ok(Math.abs(actual[side] - expected[side]) <= 0.5,
-    `${message}: ${actual.width}x${actual.height}, expected ${expected.width}x${expected.height}`);
+  for (const side of SIDES) assertClose(actual[side], expected[side], { tolerance: 0.5, message: `${message}: ${actual.width}x${actual.height}, expected ${expected.width}x${expected.height}` });
 };
 const leaves = program => program.compositionSpec === undefined ? [program]
   : program.compositionSpec.children.flatMap(id => leaves(program.children[id]));
@@ -109,8 +109,7 @@ for (const { kind, name, along, count, canvas, grows, decorated = false, checks 
     // Every side that can be held is the asked size; the other grew.
     for (const side of SIDES) {
       if (grows.includes(side)) assert.ok(settled[side] > canvas[side] + 0.5, `${side} grew: ${settled[side]}`);
-      else assert.ok(Math.abs(settled[side] - canvas[side]) <= 0.5,
-        `${side} is held at ${canvas[side]}: ${settled.width}x${settled.height}`);
+      else assertClose(settled[side], canvas[side], { tolerance: 0.5, message: `${side} is held at ${canvas[side]}: ${settled.width}x${settled.height}` });
     }
     // Every view keeps a plot it can be drawn in.
     for (const leaf of leaves(figure)) {

@@ -31,6 +31,7 @@ import {
   createHorizontalBarReference,
   createTemporalBarReference
 } from "./position-reference-values.js";
+import { assertClose } from "../../../support/numeric-assertions.js";
 
 const jobs = loadJobs();
 const layout = {
@@ -163,7 +164,7 @@ test("locks inner and outer offset padding to independent band geometry", () => 
   for (let index = 0; index < 2; index += 1) {
     const paddedCenter = values.rects[index].x + values.rects[index].width / 2;
     const baselineCenter = baseline.rects[index].x + baseline.rects[index].width / 2;
-    assert.equal(Math.abs(paddedCenter - baselineCenter) < 1e-12, true);
+    assertClose(paddedCenter, baselineCenter, { tolerance: 1e-12 });
   }
   assert.deepEqual(graphicProperties(program), expectedProperties(values));
 });
@@ -387,10 +388,7 @@ test("locks horizontal stacked bar geometry and directional guides", () => {
     assert.deepEqual(partition.map(rect => rect.sex), ["men", "women"]);
     assert.equal(partition[0].stackStart, 0);
     assert.equal(partition[0].stackEnd, partition[1].stackStart);
-    assert.equal(
-      Math.abs(partition[1].stackEnd - 1 / 255) < 1e-15,
-      true
-    );
+    assertClose(partition[1].stackEnd, 1 / 255, { tolerance: 1e-15 });
     assert.equal(partition[0].y, partition[1].y);
   }
   assert.equal(layer.encoding.x.fieldType, "quantitative");

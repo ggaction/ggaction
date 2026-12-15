@@ -3,8 +3,9 @@ import test from "node:test";
 import { graphMetricPair, EARTH_MEAN_RADIUS_METERS } from "../../../../src/grammar/graph/metrics.js";
 import { normalizeGraphMetric } from "../../../../src/grammar/graph/metricPolicy.js";
 import { directMetricPair } from "../../../oracles/graphMetrics.js";
+import { assertClose } from "../../../support/numeric-assertions.js";
 
-const close = (a, b, relative = 1e-12) => assert.ok(Math.abs(a - b) <= relative * Math.max(Math.abs(b), 1e-300), `${a} != ${b}`);
+const close = (a, b, relative = 1e-12) => assertClose(a, b, { tolerance: relative * Math.max(Math.abs(b), 1e-300), message: `${a} != ${b}` });
 const pair = (metric, a, b, options = {}) => graphMetricPair(a, b, { metric, ...options });
 
 test("anchors five metrics with independent literal distances and similarities", () => {
@@ -24,7 +25,7 @@ test("moderate seeded vectors agree with direct formulas and metric symmetry", (
     const reference = directMetricPair(a, b);
     for (const metric of ["euclidean", "manhattan", "cosine"]) {
       const forward = pair(metric, a, b), backward = pair(metric, b, a);
-      if (metric === "cosine") assert.ok(Math.abs(forward.similarity - reference.cosine) <= 1e-12);
+      if (metric === "cosine") assertClose(forward.similarity, reference.cosine, { tolerance: 1e-12 });
       else close(forward.distance, reference[metric]);
       close(forward.distance, backward.distance);
       assert.ok(forward.distance >= 0);

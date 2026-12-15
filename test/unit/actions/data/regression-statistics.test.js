@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { assertClose } from "../../../support/numeric-assertions.js";
 import { chart } from "../../../../src/index.js";
 import { chart as basicChart } from "../../../../src/basic.js";
 import { serializeProgram, deserializeProgram } from "../../../../src/persistence.js";
@@ -16,10 +17,8 @@ const statistics = program => program.createRegressionStatisticsData({ id: "stat
 const dataset = (program, id) => program.semanticSpec.datasets.find(row => row.id === id);
 const currentStatistics = program => dataset(program, program.materializationConfigs.data.regressionStatistics.statistics.current);
 function close(actual, expected) {
-  for (const [key, value] of Object.entries(expected)) {
-    if (typeof value === "number") assert.ok(Math.abs(actual[key] - value) <= 1e-13 * Math.max(1, Math.abs(value)), key);
-    else assert.deepEqual(actual[key], value);
-  }
+  // Only the keys the expectation names.
+  assertClose(Object.fromEntries(Object.keys(expected).map(key => [key, actual[key]])), expected, { tolerance: 1e-13, relative: true });
 }
 function tamper(program, change) {
   const snapshot = JSON.parse(serializeProgram(program));
@@ -30,7 +29,7 @@ function tamper(program, change) {
 test("statistics expose independent observed linear coefficients and R-squared rather than prediction-row counts", () => {
   const reference = referenceLinearStatistics(rows);
   assert.equal(reference.count, 3); assert.equal(reference.slope, 1.5);
-  assert.ok(Math.abs(reference.intercept - 5 / 6) < 1e-15);
+  assertClose(reference.intercept, 5 / 6, { tolerance: 1e-15 });
   assert.equal(reference.rSquared, 27 / 28);
   const parent = fit(rows, { predict: { domain: [-1, 4], steps: 101 } });
   const before = serializeProgram(parent);
@@ -163,8 +162,8 @@ test("linear statistics stay finite at previously supported extreme ranges witho
     const result = dataset(program, "statistics").values[0];
     assert.ok(Number.isFinite(result.intercept)); assert.ok(Number.isFinite(result.slope));
     if (values[0].y === 1e-300) {
-      assert.ok(Math.abs(result.slope / 1e-300 - 1) < 1e-12);
-      assert.ok(Math.abs(result.intercept / 1e-300 - 2) < 1e-12);
+      assertClose(result.slope / 1e-300, 1, { tolerance: 1e-12 });
+      assertClose(result.intercept / 1e-300, 2, { tolerance: 1e-12 });
     }
     assert.equal(result.rSquared, values.length === 2 ? null : 1);
     assert.deepEqual(dataset(program, "fit"), dataset(parent, "fit"));

@@ -9,6 +9,7 @@ import { createHitFrameBridge } from "../../../src/interaction/hitFrame.js";
 import { animationGraphFrame } from "../../support/animation-graph-frame.js";
 import { animationSceneRows } from "../../../src/core/sceneRows.js";
 import { exportTransitionPlan, restoreTransitionPlan } from "../../../src/animation/planner.js";
+import { assertStateUnchanged, stateSnapshot } from "../../support/program-state.js";
 
 const options = { durationMs: 100, easing: "linear" };
 const hit = (frame, point) => { const bridge = createHitFrameBridge(prepareAnimationHitFrame(frame)); try { return bridge.hit(point, { slop: 0 }); } finally { bridge.dispose(); } };
@@ -26,7 +27,7 @@ test("authentic graph presentation starts exactly at current meaning and reattac
   assert.equal(after.endpoint.identities, proof.endpoint.identities); assert.equal(after.endpoint.backgrounds, proof.endpoint.backgrounds);
   assert.equal(hit(next, { x: 80, y: 120 }).target.ownerId, "plot");
   requireAnimationFrameProgram(next, from); requireAnimationFrameProgram(next, to);
-  assert.equal(JSON.stringify(frame), original);
+  assertStateUnchanged(frame, original);
 });
 
 test("a graph drag presentation remains a public re-planning endpoint without retaining prior frame chains", () => {
@@ -86,7 +87,7 @@ test("nested graph presentations retain unrelated scopes and native child identi
 });
 
 test("graph presentation never promotes copied, offline or invalid operations to native authority", () => {
-  const { frame, plan } = animationGraphFrame(false, true), group = animationFrameProvenance(frame).graphs.groups[0], before = JSON.stringify(frame);
+  const { frame, plan } = animationGraphFrame(false, true), group = animationFrameProvenance(frame).graphs.groups[0], before = stateSnapshot(frame);
   for (const source of [structuredClone(frame), sampleTransition(deserializeAnimation(serializeAnimation(plan)).plan, 50)]) {
     assert.throws(() => createGraphPresentationFrame(source, { group: 0, edge: group.edges[0].key }), /authentic native/);
   }
@@ -95,7 +96,7 @@ test("graph presentation never promotes copied, offline or invalid operations to
     { group: 0, edge: "x", extra: true }]) assert.throws(() => createGraphPresentationFrame(frame, operation));
   let reads = 0;
   assert.throws(() => createGraphPresentationFrame(frame, { get group() { reads++; return 0; }, edge: "x" }), /accessors/);
-  assert.equal(reads, 0); assert.equal(JSON.stringify(frame), before);
+  assert.equal(reads, 0); assertStateUnchanged(frame, before);
   const unbundled = createGraphPresentationFrame(frame, { group: 0, edge: group.edges[0].key });
   assert.throws(() => createGraphPresentationFrame(unbundled, { group: 0, node: { key: group.nodes[0].key, x: 70, y: 90 } }), /exact current/);
 });

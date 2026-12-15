@@ -3,6 +3,7 @@ import test from "node:test";
 
 import { chart } from "ggaction";
 import { getErrorDetails } from "ggaction/diagnostics";
+import { assertStateUnchanged } from "../../../support/program-state.js";
 
 // A field bound to color, size, or shape describes the group key. Changing how
 // the measure is aggregated keeps the group key, so the binding, its scale, and
@@ -91,8 +92,8 @@ for (const [kind, create] of Object.entries(plots)) {
       assertBound(meanThenBind, channel, MEAN, "mean, then bound");
       assert.deepEqual(layer(bindThenMean).encoding, layer(meanThenBind).encoding);
       // The chart both candidates grew from, and the sibling candidate, are untouched.
-      assert.equal(JSON.stringify(plot.semanticSpec), untouched);
-      assert.equal(JSON.stringify(first.semanticSpec), candidate);
+      assertStateUnchanged(plot.semanticSpec, untouched);
+      assertStateUnchanged(first.semanticSpec, candidate);
     });
   }
 }

@@ -18,6 +18,7 @@ import {
   deriveWindowRows,
   normalizeWindowTransform
 } from "../../../../src/grammar/window.js";
+import { assertClose } from "../../../support/numeric-assertions.js";
 
 const MAX = Number.MAX_VALUE;
 
@@ -234,7 +235,7 @@ test("keeps every regression method finite for representable extreme fits", () =
   assertFiniteTree(asymmetricRangeLinear);
   assertFiniteTree(fullRangePolynomial);
   fullRangePolynomial.values.forEach(row => {
-    assert.ok(Math.abs(row.y - row.x / MAX) < 1e-12);
+    assertClose(row.y, row.x / MAX, { tolerance: 1e-12 });
   });
   assert.equal(
     fullRangePolynomial.models[0].coefficients.every(Number.isFinite),

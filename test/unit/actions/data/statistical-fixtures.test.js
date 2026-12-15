@@ -7,6 +7,8 @@ import { createTransitionScene } from "../../../../src/scene.js";
 import { statisticalFixtures, statisticalRevisions } from "../../../oracles/statistical-fixtures.js";
 import { runStatisticalFixture, reviseStatisticalFixture, statisticalDifference } from "../../../support/statistical-fixtures.js";
 import { createMockCanvasContext } from "../../../support/canvas.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
+import { assertClose } from "../../../support/numeric-assertions.js";
 
 test("numeric fixture comparisons apply both absolute and relative tolerance without hiding shape or nonfinite errors", () => {
   assert.equal(statisticalDifference([1e12 + 10], [1e12])[0].pass, true);
@@ -17,7 +19,7 @@ test("numeric fixture comparisons apply both absolute and relative tolerance wit
 });
 
 for (const fixture of statisticalFixtures) test(`independent ${fixture.id} values, provenance and immutable consumers`, () => {
-  const input = JSON.stringify(fixture), result = runStatisticalFixture(fixture);
+  const input = stateSnapshot(fixture), result = runStatisticalFixture(fixture);
   const { source, program, dataset, differences } = result, before = serializeProgram(program);
   assert.ok(differences.every(diff => diff.pass), JSON.stringify(differences));
   assert.deepEqual(result.contributors, fixture.contributors);
@@ -45,7 +47,7 @@ for (const fixture of statisticalFixtures) test(`independent ${fixture.id} value
   const current = revised.semanticSpec.datasets.find(data => data.id === revised.semanticSpec.layers.find(layer => layer.id === "points").data);
   assert.deepEqual(current.values, dataset.values);
   assert.notEqual(current.id, dataset.id);
-  const revisionInput = JSON.stringify(statisticalRevisions[fixture.id]);
+  const revisionInput = stateSnapshot(statisticalRevisions[fixture.id]);
   const changed = reviseStatisticalFixture(fixture, { program: plot, dataset });
   assert.ok(changed.differences.every(diff => diff.pass), JSON.stringify(changed.differences));
   assert.deepEqual(changed.contributors, statisticalRevisions[fixture.id].contributors ?? fixture.contributors);
@@ -55,10 +57,10 @@ for (const fixture of statisticalFixtures) test(`independent ${fixture.id} value
   assert.deepEqual(deserializeProgram(serializeProgram(changed.program)).graphicSpec, changed.program.graphicSpec);
   assert.equal(changed.program.semanticSpec.layers.find(layer => layer.id === "points").data, changed.dataset.id);
   render(changed.program, createMockCanvasContext());
-  assert.equal(JSON.stringify(statisticalRevisions[fixture.id]), revisionInput);
+  assertStateUnchanged(statisticalRevisions[fixture.id], revisionInput);
   assert.equal(serializeProgram(plot), plotBefore);
   assert.equal(serializeProgram(program), before);
-  assert.equal(JSON.stringify(fixture), input);
+  assertStateUnchanged(fixture, input);
 });
 
 test("empirical distribution evaluates inclusive probabilities and density preserves its literal Gaussian peak", () => {
@@ -66,7 +68,7 @@ test("empirical distribution evaluates inclusive probabilities and density prese
   const at = x => cdf.filter(row => row[0] <= x).at(-1)?.[2] ?? 0;
   assert.ok(statisticalDifference([at(0), at(1), at(3)], [0, 2 / 3, 1]).every(diff => diff.pass));
   const density = runStatisticalFixture(statisticalFixtures.find(fixture => fixture.id === "gaussian-unit-density")).actual;
-  assert.ok(Math.abs(density[1][1] - 1 / Math.sqrt(2 * Math.PI)) < 1e-9);
+  assertClose(density[1][1], 1 / Math.sqrt(2 * Math.PI), { tolerance: 1e-9 });
   assert.equal(density[0][1], density[2][1]);
   assert.ok(density.every(row => row[1] >= 0));
 });

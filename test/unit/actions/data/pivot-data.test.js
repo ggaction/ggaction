@@ -6,6 +6,7 @@ import { serializeProgram, deserializeProgram } from "../../../../src/persistenc
 import { getErrorDetails } from "../../../../src/diagnostics.js";
 import { action } from "../../../../src/extension.js";
 import { hasAction } from "../../../../src/core/programActions.js";
+import { assertStateUnchanged } from "../../../support/program-state.js";
 
 const rows = [{ group: "A", key: "x", value: 1 }, { group: "A", key: "x", value: 2 },
   { group: "A", key: "y", value: null }, { group: "B", key: "y", value: 4 }];
@@ -94,7 +95,7 @@ test("pivot is Full-only and Basic rejects even a valid generic transform", () =
   assert.equal(hasAction(p, "editPivotData"), false);
   assert.equal(p.materializePivotData, undefined);
   assert.throws(() => p.createDerivedData({ id: "wide", source: "raw", transform: data(pivot(), "wide").transform }), /Unsupported dataset transform "pivot"/);
-  assert.equal(JSON.stringify(p), before);
+  assertStateUnchanged(p, before);
 });
 
 test("pivot source revision keeps columns and logical identity and rejects new categories atomically", () => {

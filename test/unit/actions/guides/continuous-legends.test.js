@@ -1,3 +1,4 @@
+import { assertStateUnchanged } from "../../../support/program-state.js";
 import { graphicDrawOrder } from "../../../support/graphic-tree.js";
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -278,7 +279,7 @@ test("automatic opacity samples preserve exact nondecimal domain endpoints", () 
   assert.equal(opacities[0], .25);
   assert.equal(opacities.at(-1), 1);
   assert.ok(opacities.every((value, i) => value >= .25 && value <= 1 && (i === 0 || value > opacities[i - 1])));
-  assert.equal(JSON.stringify(source), before);
+  assertStateUnchanged(source, before);
 });
 
 test("lays opacity legends out in all four positions", () => {

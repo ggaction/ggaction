@@ -8,6 +8,7 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { chart } from "../../src/index.js";
 import { buildPublicOptionInventory } from "../support/scenarios/coverage-inventory.js";
+import { assertStateUnchanged, stateSnapshot } from "../support/program-state.js";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const source = () => chart().createCanvas({ width: 600, height: 420, margin: 80 })
@@ -41,10 +42,10 @@ test("continuous facade grids reject categorical band placement without changing
       const guides = { axes: false, legend: false, grid: {
         vertical: false, horizontal: false, [direction]: { bandPosition }
       } };
-      const input = { ...options, guides }, inputSnapshot = JSON.stringify(input);
+      const input = { ...options, guides }, inputSnapshot = stateSnapshot(input);
       assert.throws(() => before[action](input), /Grid bandPosition requires a band scale\./u);
-      assert.equal(JSON.stringify(before), saved);
-      assert.equal(JSON.stringify(input), inputSnapshot);
+      assertStateUnchanged(before, saved);
+      assertStateUnchanged(input, inputSnapshot);
     }
   }
 });
@@ -70,7 +71,7 @@ test("area facade keeps native band grids for both independent-channel orientati
 test("unrelated band resources cannot replace continuous facade grid ownership", () => {
   const base = source().createCoordinate({ id: "main", type: "cartesian" })
     .createScale({ id: "unrelated", type: "band", domain: ["A", "B", "C"], range: [80, 520] });
-  const saved = JSON.stringify(base);
+  const saved = stateSnapshot(base);
   for (const { action, options, direction } of continuousCases) {
     for (const bandPosition of ["center", "boundary"]) {
       assert.throws(() => base[action]({ ...options, coordinate: "main", guides: {
@@ -79,7 +80,7 @@ test("unrelated band resources cannot replace continuous facade grid ownership",
           [direction]: { scale: "unrelated", coordinate: "main", bandPosition }
         }
       } }), /Facade guide conflict: (horizontal|vertical) grid does not belong to this facade\./u);
-      assert.equal(JSON.stringify(base), saved);
+      assertStateUnchanged(base, saved);
     }
   }
 });

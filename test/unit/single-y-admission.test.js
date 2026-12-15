@@ -5,7 +5,7 @@ import { chart as basicChart } from "../../src/basic.js";
 import { serializeProgram, deserializeProgram } from "../../src/persistence.js";
 import { decodeValue, encodeValue } from "../../src/persistence/codec.js";
 import { namespaceGraphicId } from "../../src/selectors/graphicCapacity.js";
-import { assertRefusedUntouched } from "../support/program-state.js";
+import { assertRefusedUntouched, assertStateUnchanged, stateSnapshot } from "../support/program-state.js";
 import { hasAction } from "../../src/core/programActions.js";
 
 const rows = [{ x: 1, y: 2, z: 4, group: "a" }, { x: 2, y: 3, z: 5, group: "b" }];
@@ -39,7 +39,7 @@ test("position admission rejects before extension subclasses observe any state-c
     armed = true;
     assert.throws(() => p.encodeY({ field: "z", scale: { id: "otherY" } }), /requires one Y scale/);
     assert.deepEqual(calls, []);
-    assert.equal(JSON.stringify(p), before);
+    assertStateUnchanged(p, before);
   }
 });
 
@@ -61,7 +61,7 @@ test("conditional admission examines inactive branches before clearing or replay
   const rejects = (program, args) => {
     const before = JSON.stringify(program);
     assert.throws(() => program.encodeY(args), /requires one Y scale/);
-    assert.equal(JSON.stringify(program), before);
+    assertStateUnchanged(program, before);
   };
   for (const [program, args] of [
     [p, { target: "scatterPlot", conditions: [{ when, value: { field: "y", scale: { id: "hiddenY" } } }], otherwise: { field: "z", scale: { id: "y" } } }],
@@ -76,11 +76,11 @@ test("conditional admission examines inactive branches before clearing or replay
   armed = true;
   rejects(other, { target: "scatterPlot", field: "y", scale: { id: "otherY" } });
   assert.deepEqual(calls, []);
-  const unboundBefore = JSON.stringify(unbound);
+  const unboundBefore = stateSnapshot(unbound);
   assert.throws(() => unbound.encodeY({ conditions: [{ when, value: { field: "y", coordinate: "first" } }],
     otherwise: { field: "z", coordinate: "second" } }), /must share one coordinate/);
   assert.deepEqual(calls, []);
-  assert.equal(JSON.stringify(unbound), unboundBefore);
+  assertStateUnchanged(unbound, unboundBefore);
 });
 
 test("position preflight permits a complete guide-scale replacement and preserves wrapped trace steps", () => {
@@ -127,7 +127,7 @@ test("completed Area reassignment rejects a frame conflict before rebinding its 
   armed = true;
   assert.throws(() => p.encodeY({ target: "area", field: "z", scale: { id: "replacementY" } }), /requires one Y scale/);
   assert.deepEqual(calls, []);
-  assert.equal(JSON.stringify(p), before);
+  assertStateUnchanged(p, before);
 });
 
 test("hidden guides cannot admit an independent scale and visible mirrors remain atomic errors", () => {
@@ -205,9 +205,9 @@ test("unfinished extension assignments defer missing coordinate references until
     .editSemantic({ property: "layer[point].coordinate", value: "future" })
     .editSemantic({ property: "layer[point].encoding.y.scale", value: "y" });
   assert.equal(p.graphicSpec.objects.point, undefined);
-  const before = JSON.stringify(p);
+  const before = stateSnapshot(p);
   assert.throws(() => p.createGraphics({ id: "point", type: "circle" }), /Unknown coordinate/);
-  assert.equal(JSON.stringify(p), before);
+  assertStateUnchanged(p, before);
   assert.doesNotThrow(() => p.editSemantic({ property: "coordinate[future].type", value: "cartesian" }));
 });
 

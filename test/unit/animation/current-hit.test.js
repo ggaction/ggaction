@@ -11,6 +11,7 @@ import { createHitFrameBridge } from "../../../src/interaction/hitFrame.js";
 import { prepareConcreteHitShape } from "../../../src/interaction/hitConcrete.js";
 import { hitShape } from "../../../src/grammar/hitShapes.js";
 import { cloneAndFreeze } from "../../../src/core/immutable.js";
+import { assertStateUnchanged, stateSnapshot } from "../../support/program-state.js";
 
 const point = node => ({ x: node.properties.x + node.offset[0], y: node.properties.y + node.offset[1] });
 const program = values => chart().createCanvas({ width: 300, height: 200, margin: 20 })
@@ -103,7 +104,7 @@ test("native frame admission rejects invalid counters, missing endpoint metadata
   const missing = cloneAndFreeze({ ...frame, decisions: [] }); assert.throws(() => captureFrameMeaning(missing, plan, 50), /exact sampled nodes/);
   const altered = structuredClone(frame); altered.decisions[1].targetIndex = 999;
   const invalid = cloneAndFreeze(altered); assert.throws(() => captureFrameMeaning(invalid, plan, 50), /exact endpoint node/);
-  const before = JSON.stringify(frame); assert.ok(hit(frame, point(frame.scene.nodes[1])).target); assert.equal(JSON.stringify(frame), before);
+  const before = stateSnapshot(frame); assert.ok(hit(frame, point(frame.scene.nodes[1])).target); assertStateUnchanged(frame, before);
 });
 
 test("sampled endpoint metadata cannot recurse through a cyclic private association", () => {

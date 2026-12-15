@@ -8,6 +8,7 @@ import { resolveConcreteGraphicBounds } from "../../src/grammar/schemas/graphicB
 import { realisticRecordView } from "../support/scenarios/realistic-data.js";
 import { exerciseCartesianAxisOwners } from "../support/scenarios/cartesian-axis-owner-witness.js";
 import { testOutputURL } from "../support/test-output.js";
+import { assertClose } from "../support/numeric-assertions.js";
 
 for (const dataset of ["tt-tour-de-france-winners", "tt-london-marathon-winners", "tt-penguins"]) {
   test(`named axis and parent legend lifecycle preserve actual rows from ${dataset}`, async () => {
@@ -151,8 +152,7 @@ test("parent legend options and literals have actual public 5/3 witnesses", { ti
           ownerId, program.materializationConfigs.textMetrics);
         if (legend === false) assert.equal(bounds, undefined);
         else assert.ok(bounds && bounds.right > bounds.left && bounds.bottom > bounds.top);
-        const near = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-8,
-          `${profile.id}: ${actual} != ${expected}`);
+        const near = (actual, expected) => assertClose(actual, expected, { tolerance: 1e-8, message: `${profile.id}: ${actual} != ${expected}` });
         if (legend && typeof legend === "object") {
           assert.equal(program.compositionSpec.facet.guides.legend.type, "authored-legend");
           if (legend.at !== undefined) { near(bounds.left, plot.x + legend.at.x); near(bounds.top, plot.y + legend.at.y); }

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { layoutTableCells, normalizeTableLayoutOptions } from "../../../src/grammar/cells.js";
+import { assertClose } from "../../support/numeric-assertions.js";
 
 const rows = [{ key: "a" }, { key: "b" }];
 const columns = [{ key: "name", width: 40 }, { key: "value", width: "auto", intrinsicWidth: 20 }];
@@ -98,7 +99,7 @@ test("cell rectangles partition every band and all geometry stays finite inside 
     for (let band = 0; band < 33; band++) {
       const bandCells = result.cells.slice(band * 17, (band + 1) * 17);
       assert.equal(bandCells[0].bounds.left, 0);
-      assert.ok(Math.abs(bandCells.at(-1).bounds.right - width) < 1e-12);
+      assertClose(bandCells.at(-1).bounds.right, width, { tolerance: 1e-12 });
       let area = 0;
       bandCells.forEach((cell, index) => {
         const { left, right, top, bottom } = cell.bounds;
@@ -109,7 +110,7 @@ test("cell rectangles partition every band and all geometry stays finite inside 
         if (index) assert.equal(left, bandCells[index - 1].bounds.right);
         area += (right - left) * (bottom - top);
       });
-      assert.ok(Math.abs(area - width * 13.5) < 1e-9);
+      assertClose(area, width * 13.5, { tolerance: 1e-9 });
     }
   }
 });

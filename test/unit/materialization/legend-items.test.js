@@ -5,6 +5,7 @@ import { legendGuideItems } from "../../../src/materialization/guides/legendItem
 import { resolveGradientLayout } from "../../../src/materialization/guides/legendGradient.js";
 import { resolveSizeLegendLayout } from "../../../src/materialization/guides/legendSamples.js";
 import { resolveContinuousBounds, resolveLegendBackgroundFromBounds } from "../../../src/materialization/guides/legendLayout.js";
+import { assertStateUnchanged, stateSnapshot } from "../../support/program-state.js";
 
 const base = () => chart().createCanvas({ width: 760, height: 460, margin: { top: 100, right: 250, bottom: 100, left: 150 } })
   .createData({ id: "rows", values: [{ x: 0, y: 0, v: 0, g: 1 }, { x: 1, y: 1, v: 5, g: "1" }, { x: 2, y: 2, v: 10, g: false }] })
@@ -15,7 +16,7 @@ const values = (items, component) => items.filter(item => item.component === com
 test("legend metadata retains typed values, explicit multilayer roles, hidden labels and summary roles", () => {
   const p = base().encodeColor({ field: "g", fieldType: "nominal" }).createLegend({ channels: ["color"], title: "Category",
     symbol: { layers: [{ type: "line", length: 20 }, { type: "point", size: 3 }] } });
-  const before = JSON.stringify(p), items = read(p);
+  const before = stateSnapshot(p), items = read(p);
   assert.deepEqual(values(items, "symbol"), [["value", 1], ["value", 1], ["value", "1"], ["value", "1"], ["value", false], ["value", false]]);
   assert.deepEqual(items.filter(item => item.component === "symbol").map(item => item.part), ["line", "point", "line", "point", "line", "point"]);
   assert.deepEqual(values(items, "label"), [["value", 1], ["value", "1"], ["value", false]]);
@@ -25,7 +26,7 @@ test("legend metadata retains typed values, explicit multilayer roles, hidden la
   const overflow = p.editLegend({ symbol: { layers: [{ type: "line", length: 20 }] }, overflow: { maxItems: 1, summary: "ellipsis-count", summarySymbol: "first-hidden" } });
   assert.deepEqual(values(read(overflow), "symbol"), [["value", 1], ["summary"]]);
   assert.deepEqual(values(read(overflow), "label"), [["value", 1], ["summary"]]);
-  assert.equal(JSON.stringify(p), before);
+  assertStateUnchanged(p, before);
 });
 
 test("legend sample identity is independent of clip windows, display text and collection position", () => {

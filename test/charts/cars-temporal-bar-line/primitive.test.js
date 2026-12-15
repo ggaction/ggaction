@@ -7,6 +7,7 @@ import { loadCars } from "../../support/data.js";
 import { displayedActionOperations } from "../../support/visual-variants.js";
 import { carsTemporalBarLineTarget } from "./manifest.js";
 import { createCarsTemporalBarLinePrimitives } from "./primitive.program.js";
+import { assertClose } from "../../support/numeric-assertions.js";
 
 test("authors the temporal bar-line chart only through semantic and graphic primitives", () => {
   const program = createCarsTemporalBarLinePrimitives(loadCars());
@@ -36,9 +37,7 @@ test("aligns every bar center and top with the shared line vertex", () => {
 
   assert.equal(commands.length, bars.length);
   bars.forEach((bar, index) => {
-    assert.ok(Math.abs(
-      bar.properties.x + bar.properties.width / 2 - commands[index].x
-    ) < 1e-9);
+    assertClose(bar.properties.x + bar.properties.width / 2, commands[index].x, { tolerance: 1e-9 });
     assert.equal(bar.properties.y, commands[index].y);
   });
   assert.deepEqual(program.graphicSpec.objects["plot-main"].children.slice(0, 3), [

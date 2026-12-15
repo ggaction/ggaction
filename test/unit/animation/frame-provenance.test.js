@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { cloneAndFreeze } from "../../../src/core/immutable.js";
 import { registerAnimationPlan, animationPlanProvenance, registerAnimationFrame, animationFrameProvenance } from "../../../src/animation/frameProvenance.js";
+import { assertStateUnchanged, stateSnapshot } from "../../support/program-state.js";
 
 test("sample provenance keeps native endpoints private and preserves the exact frame", () => {
   const endpoint = { scene: { nodes: [{ type: "circle" }] } };
@@ -12,7 +13,7 @@ test("sample provenance keeps native endpoints private and preserves the exact f
   assert.equal(Object.isFrozen(animationPlanProvenance(plan)), true);
   const frame = cloneAndFreeze({ scene: { nodes: [{ key: "a" }] }, progress: .5 });
   const positions = [{ x: { value: 10, scale: { type: "linear", domain: [0, 20], range: [0, 100] } } }];
-  const serialized = JSON.stringify(frame);
+  const serialized = stateSnapshot(frame);
   assert.equal(registerAnimationFrame(frame, { plan, timeMs: 500, positions }), frame);
   positions[0].x.value = 99;
   const proof = animationFrameProvenance(frame);
@@ -21,7 +22,7 @@ test("sample provenance keeps native endpoints private and preserves the exact f
   assert.equal(proof.timeMs, 500);
   assert.equal(proof.positions[0].x.value, 10);
   assert.equal(Object.isFrozen(proof.positions[0].x.scale.domain), true);
-  assert.equal(JSON.stringify(frame), serialized);
+  assertStateUnchanged(frame, serialized);
   assert.equal(animationFrameProvenance(structuredClone(frame)), undefined);
   assert.equal(animationPlanProvenance(structuredClone(plan)), undefined);
 });

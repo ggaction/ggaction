@@ -3,6 +3,7 @@ import test from "node:test";
 
 import { chart } from "ggaction";
 import { getErrorDetails } from "ggaction/diagnostics";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 // A position request is read against what the mark already says and against
 // its data, never against how the chart happened to be built: a field of text
@@ -137,9 +138,9 @@ test("a chart whose Canvas made room for its guides changes kind the same way", 
 
 test("the earlier program is untouched by a change of kind", () => {
   const original = scatter();
-  const before = JSON.stringify(original);
+  const before = stateSnapshot(original);
   original.encodeX({ field: "region" });
-  assert.equal(JSON.stringify(original), before);
+  assertStateUnchanged(original, before);
 });
 
 test("a scale other marks read keeps its type and the refusal says how to go on", () => {

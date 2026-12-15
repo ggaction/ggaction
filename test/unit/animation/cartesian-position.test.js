@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { cartesianPosition as position, normalizeCartesianPosition, prepareCartesianPosition as prepare, sampleCartesianPosition as sample } from "../../../src/grammar/animation/cartesianPosition.js";
+import { assertClose } from "../../support/numeric-assertions.js";
 const band = range => ({ type: "band", domain: [1, "1", "b"], range, paddingInner: .2, paddingOuter: .1, align: .5 });
 
 test("categorical animation preserves typed domain identity and native band geometry through resize", () => {
@@ -28,7 +29,7 @@ test("categorical reorder, typed key change, padding policy and direction change
 test("continuous Cartesian positions retain native value-space logarithmic mapping", () => {
   const log = { type: "log", domain: [1, 100], range: [0, 200] };
   const mid = sample(prepare(position(1, log), position(100, log)), .5);
-  assert.equal(mid.value, 50.5); assert.ok(Math.abs(mid.position - 100 * Math.log10(50.5)) < 1e-10);
+  assert.equal(mid.value, 50.5); assertClose(mid.position, 100 * Math.log10(50.5), { tolerance: 1e-10 });
 });
 
 test("closed discrete descriptors reject getters, invalid values and forged prepared state", () => {

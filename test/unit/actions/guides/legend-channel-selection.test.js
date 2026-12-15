@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { chart } from "../../../../src/index.js";
 import { chart as basicChart } from "../../../../src/basic.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 const rows = Object.freeze([
   Object.freeze({ x: 1, y: 2, g: "A", m: 4 }),
@@ -107,7 +108,7 @@ test("automatic symbol reset and encoding removal preserve recipe provenance", (
 
 test("invalid channel sets and unselected sample count fail atomically", () => {
   const before = base();
-  const snapshot = JSON.stringify(before);
+  const snapshot = stateSnapshot(before);
   for (const channels of [[], ["color", "color"], ["size", "size"], ["unknown"], "color", null]) {
     assert.throws(() => before.createLegend({ channels }), /channel/i);
   }
@@ -115,7 +116,7 @@ test("invalid channel sets and unselected sample count fail atomically", () => {
   for (const count of [0, 1, 2.5, 10001]) {
     assert.throws(() => before.createLegend({ channels: ["color", "shape", "size"], count }), /count|limit/i);
   }
-  assert.equal(JSON.stringify(before), snapshot);
+  assertStateUnchanged(before, snapshot);
 });
 
 test("complete scatter facades retain exact content in Full and Basic", () => {

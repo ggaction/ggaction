@@ -4,10 +4,9 @@ import {
   ANIMATION_COLOR_VERSION, easeProgress, interpolateNumber, interpolatePositiveScale,
   interpolateRGBA, interpolateRotation, transitionProgress, transitionSampleState
 } from "../../../src/grammar/animation/values.js";
+import { assertClose } from "../../support/numeric-assertions.js";
 
-const close = (actual, expected, tolerance = 1e-12) => assert.ok(
-  Math.abs(actual - expected) <= tolerance, `${actual} differs from ${expected}`
-);
+const close = (actual, expected, tolerance = 1e-12) => assertClose(actual, expected, { tolerance: tolerance, message: `${actual} differs from ${expected}` });
 
 test("transition time clamps and zero-duration transitions commit exactly at zero", () => {
   assert.deepEqual([-10, 0, 250, 500, 750, 1000, 1200].map(t => transitionProgress(t, 1000)), [0, 0, .25, .5, .75, 1, 1]);

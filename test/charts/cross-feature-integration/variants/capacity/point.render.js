@@ -13,12 +13,13 @@ import { mkdtemp, writeFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
+import { assertClose } from "../../../../support/numeric-assertions.js";
 
 test("all 100000 native point positions and four renderer outputs remain intact while hit and animation limits stay independent", async () => {
   const program = scatter(100000), items = program.graphicSpec.objects.scatterPlot.items;
   for (let index = 0; index < items.length; index++) {
-    assert.ok(Math.abs(items[index].properties.x - (20 + 360 * index / 99999)) < 1e-9);
-    assert.ok(Math.abs(items[index].properties.y - (280 - 260 * (index % 101) / 100)) < 1e-9);
+    assertClose(items[index].properties.x, (20 + 360 * index / 99999), { tolerance: 1e-9 });
+    assertClose(items[index].properties.y, (280 - 260 * (index % 101) / 100), { tolerance: 1e-9 });
   }
   const canvas = createCanvas(400, 300), context = canvas.getContext("2d");
   let count = 0;

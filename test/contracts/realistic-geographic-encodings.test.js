@@ -6,6 +6,7 @@ import { serializeProgram, deserializeProgram } from "../../src/persistence.js";
 import { renderToSVG } from "../../src/renderers/svg.js";
 import { realisticRecordView } from "../support/scenarios/realistic-data.js";
 import { releaseTidyTuesdaySourceCache } from "../support/datasets/tidytuesday.js";
+import { assertClose } from "../support/numeric-assertions.js";
 
 const datasets = ["tt-penguins", "tt-london-marathon-winners", "tt-astronauts", "tt-us-births", "tt-chocolate-ratings"];
 const witnesses = new Map();
@@ -32,7 +33,7 @@ for (const dataset of datasets) for (const recipe of ["categorical", "continuous
       assert.deepEqual(original.map(item => item.fields.sourceRowIndex), rows.map(row => row.sourceRowIndex));
       graphics.forEach((item, i) => {
         const expectedArea = Math.PI * (1 + 24 * (rows[i].value - minimum) / (maximum - minimum));
-        assert.ok(Math.abs(item.properties.radius ** 2 * Math.PI - expectedArea) < 1e-8);
+        assertClose(item.properties.radius ** 2 * Math.PI, expectedArea, { tolerance: 1e-8 });
       });
       if (recipe === "threshold") assert.deepEqual(graphics.map(item => item.properties.fill), rows.map(row => row.value < (minimum + maximum) / 2 ? "red" : "blue"));
       if (recipe === "categorical") assert.deepEqual(p.resolvedScales.color.domain, [...new Set(rows.map(row => row.category))]);
@@ -82,7 +83,7 @@ for (const dataset of datasets) for (const recipe of ["first-match", "parameter"
       assert.deepEqual(graphics.map(item => item.properties.fill), rows.map(row => selected(row) ? "red" : recipe === "first-match" ? "green" : "blue"));
       graphics.forEach((item, i) => {
         const area = selected(rows[i]) ? Math.PI * (1 + 24 * (rows[i].value - minimum) / (maximum - minimum)) : 0;
-        assert.ok(Math.abs(item.properties.radius ** 2 * Math.PI - area) < 1e-8);
+        assertClose(item.properties.radius ** 2 * Math.PI, area, { tolerance: 1e-8 });
       });
       const q = p.editGeometryData({ target: "points", values: { type: "FeatureCollection", features: [...features].reverse() } });
       assert.deepEqual(getMarkItems(q).map(item => item.key), original.map(item => item.key).reverse());

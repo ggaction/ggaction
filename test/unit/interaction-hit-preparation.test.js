@@ -9,6 +9,7 @@ import { prepareProgramHitFrame, prepareAnimationHitFrame, rebindProgramHitFrame
 import { createHitFrameBridge } from "../../src/interaction/hitFrame.js";
 import { hitFrameSource } from "../../src/interaction/hitFrameSource.js";
 import { ownHitScene } from "../../src/interaction/sceneFrame.js";
+import { assertStateUnchanged } from "../support/program-state.js";
 
 const large = { maxSceneNodes: 200000, maxWork: 128000000 };
 const pointProgram = (count = 2) => chart().createCanvas({ width: 300, height: 200, margin: 20, plotBorder: false })
@@ -27,7 +28,7 @@ test("session preparation defaults are own optional data and never enter program
       assert.equal(session.getState().program, program); assert.ok(!Object.hasOwn(session.getState(), "hitPreparation")); session.destroy();
     }
   } finally { delete Object.prototype.hitPreparation; }
-  assert.equal(reads, 0); assert.equal(JSON.stringify(program), before);
+  assert.equal(reads, 0); assertStateUnchanged(program, before);
   for (const value of [null, false, { maxWork: 0 }, { maxSceneNodes: 200001 }, { maxItems: 200000 }]) {
     assert.throws(() => createInteractionSession({ program, hitPreparation: value }));
   }

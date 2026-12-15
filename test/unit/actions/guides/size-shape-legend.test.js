@@ -1,8 +1,10 @@
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 import { assertEquivalentMeaning } from "../../../support/identity-equivalence.js";
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {chart}from'../../../../src/index.js';
 import {serializeProgram,deserializeProgram}from'../../../../src/persistence.js';
+import { assertClose } from "../../../support/numeric-assertions.js";
 function source(color=false){let p=chart().createCanvas({width:1200,height:1000,margin:300})
  .createData({values:[{x:1,y:1,g:'A',other:'red'},{x:2,y:2,g:'B',other:'blue'},{x:3,y:3,g:'C',other:'red'}]})
  .createPointMark({id:'p'}).encodeX({field:'x'}).encodeY({field:'y'})
@@ -15,7 +17,7 @@ test('mapped size-shape samples preserve independent physical areas and categori
  const seed=source(true),p=seed.createLegend({combine:'size-shape'}),[circle,square,triangle]=items(p);
  assert.equal(circle.type,'circle');assert.equal(circle.properties.radius,Math.sqrt(25/Math.PI));
  assert.equal(square.type,'rect');assert.equal(square.properties.width,10);assert.equal(square.properties.height,10);
- assert.equal(triangle.type,'path');assert.ok(Math.abs(area(triangle.properties.commands)-225)<1e-9);
+ assert.equal(triangle.type,'path');assertClose(area(triangle.properties.commands), 225, { tolerance: 1e-9 });
  assert.equal(Object.keys(p.guideConfigs.legend).length,2);assert.ok(p.guideConfigs.legend.color);
  assert.equal(p.guideConfigs.legend.size,undefined);assert.deepEqual(p.guideConfigs.legend.series.channels,['shape','size']);
  assert.deepEqual(p.semanticSpec.datasets,seed.semanticSpec.datasets);
@@ -51,7 +53,7 @@ test('eligibility, mapped overrides and malformed stored state reject atomically
  }
  assert.throws(()=>p.editLegendBlock({target:'p',channel:'size',symbol:{size:20}}),/mapped size/);
  assert.throws(()=>p.editScale({id:'size',domain:['C','B','A']}),/identical ordered domains/);
- assert.equal(JSON.stringify(p),before);
+ assertStateUnchanged(p, before);
  const cfg=structuredClone(p.materializationConfigs);cfg.guides.legend.series.sizeAreas[1]=99;
  assert.throws(()=>serializeProgram(p._clone({materializationConfigs:cfg})),/Stale combined/);
  const ordinary=source().createLegend();assertEquivalentMeaning(source().createLegend({combine:'separate'}).graphicSpec,ordinary.graphicSpec);
@@ -70,7 +72,7 @@ test('combined eligibility rejects different fields, continuous size and ambiguo
  assert.equal(targeted.guideConfigs.legend.series.target,'p');
  const before=JSON.stringify(targeted);
  assert.throws(()=>targeted.editLegend({combine:'unknown'}),/combine/);
- assert.equal(JSON.stringify(targeted),before);
+ assertStateUnchanged(targeted, before);
 });
 test('combining local anchors preserves authored intent and rejects conflicts atomically',()=>{
  const separate=source().createLegend({channels:['shape']}).createLegend({channels:['size']});
@@ -78,9 +80,9 @@ test('combining local anchors preserves authored intent and rejects conflicts at
  assert.equal(ordinary.guideConfigs.legend.series.combine,'size-shape');
  assert.equal(ordinary.guideConfigs.legend.series.blockOverrides,undefined);
  const conflict=separate.editLegendBlock({target:'p',channel:'shape',position:'top-left'})
-  .editLegendBlock({target:'p',channel:'size',position:'bottom-right'}),before=JSON.stringify(conflict);
+  .editLegendBlock({target:'p',channel:'size',position:'bottom-right'}),before=stateSnapshot(conflict);
  assert.throws(()=>conflict.editLegend({combine:'size-shape'}),/conflicts on position/);
- assert.equal(JSON.stringify(conflict),before);
+ assertStateUnchanged(conflict, before);
  const moved=conflict.editLegend({combine:'size-shape',position:'right'});
  assert.equal(moved.guideConfigs.legend.series.blockOverrides,undefined);
  assert.equal(moved.guideConfigs.legendGroups.p.placement.position,'right');

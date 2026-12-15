@@ -3,6 +3,7 @@ import test from "node:test";
 import { chart, hconcat, vconcat } from "../../src/index.js";
 import { assertProgramSingleY, collectCartesianFrames } from "../../src/materialization/frameState.js";
 import { namespaceGraphicId } from "../../src/selectors/graphicCapacity.js";
+import { assertStateUnchanged, stateSnapshot } from "../support/program-state.js";
 
 const base = () => chart().createCanvas({ width: 400, height: 300, margin: 60 })
   .createData({ id: "rows", values: [{ x: 1, y: 2, group: "a" }, { x: 2, y: 3, group: "b" }] })
@@ -10,7 +11,7 @@ const base = () => chart().createCanvas({ width: 400, height: 300, margin: 60 })
 const semantic = (p, patch) => ({ ...p, semanticSpec: { ...p.semanticSpec, ...patch }, guideConfigs: p.guideConfigs });
 
 test("collects literal plot bounds, shared endpoints and every conditional branch without mutation", () => {
-  const p = base(), saved = JSON.stringify(p);
+  const p = base(), saved = stateSnapshot(p);
   const [frame] = collectCartesianFrames(p);
   assert.deepEqual(frame.region, { x: 60, y: 60, width: 280, height: 180 });
   assert.deepEqual(frame.bindings, [{ owner: "scatterPlot.y", scale: '["y"]' }]);
@@ -21,7 +22,7 @@ test("collects literal plot bounds, shared endpoints and every conditional branc
     conditions: [{ value: layer.encoding.y }], otherwise: { ...layer.encoding.y, scale: "independent" }
   } } }] });
   assert.throws(() => assertProgramSingleY(conditional), /requires one Y scale/);
-  assert.equal(JSON.stringify(p), saved);
+  assertStateUnchanged(p, saved);
 });
 
 test("hidden guides retain scale identity while mirrored visible owners are rejected", () => {

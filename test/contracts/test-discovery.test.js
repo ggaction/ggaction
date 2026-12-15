@@ -17,6 +17,7 @@ import {
   testRunnerArguments
 } from "../../scripts/run-tests.js";
 import { collectReachableModules } from "../support/module-imports.js";
+import { REALISTIC_TIMINGS } from "../../scripts/test-sharding.js";
 
 const testRoot = fileURLToPath(new URL("../", import.meta.url));
 const ciWorkflow = readFileSync(
@@ -60,7 +61,12 @@ test("separates network-backed corpus sweeps from source coverage", () => {
   const normal = collectTestFiles("all", testRoot);
   const realistic = collectTestFiles("realistic", testRoot);
 
-  assert.equal(realistic.length, 64);
+  // Derived, not pinned: every realistic file has a scheduling weight, and
+  // every weight names a realistic file (scripts/test-sharding.js).
+  assert.deepEqual(
+    realistic.map(file => path.relative(testRoot, file).split(path.sep).join("/")).sort(),
+    Object.keys(REALISTIC_TIMINGS).sort()
+  );
   assert.equal(realistic.every(file => file.endsWith(".test.js")), true);
   assert.equal(realistic.some(file => file.endsWith(
     `${path.sep}dataset-fixtures.test.js`

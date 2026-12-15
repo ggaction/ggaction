@@ -4,6 +4,7 @@ import { chart as programChart } from "../../../src/index.js";
 import { chart, LiveChart, playAnimation } from "../../../src/live.js";
 import { serializeProgram } from "../../../src/persistence.js";
 import { createLiveDocument } from "../../support/live-dom.js";
+import { assertClose } from "../../support/numeric-assertions.js";
 
 const rows = [{ id: "a", x: 1, y: 2, kind: "u" }, { id: "b", x: 3, y: 4, kind: "v" }, { id: "c", x: 5, y: 1, kind: "u" }];
 const sx = x => 20 + x / 6 * 260, sy = y => 180 - y / 5 * 160;
@@ -82,7 +83,7 @@ test("axis charts zoom around the pointer and pan by dragging", () => {
   const live = points(chart().addCanvas(canvas)).addZoom().addPan();
   canvas.fire("wheel", at(3, 2.5), { deltaY: -100 });
   const zoomed = live.program.resolvedScales;
-  assert.ok(zoomed.x.domain[1] - zoomed.x.domain[0] < 6); assert.ok(Math.abs((zoomed.x.domain[0] + zoomed.x.domain[1]) / 2 - 3) < 1e-9);
+  assert.ok(zoomed.x.domain[1] - zoomed.x.domain[0] < 6); assertClose((zoomed.x.domain[0] + zoomed.x.domain[1]) / 2, 3, { tolerance: 1e-9 });
   const domain = zoomed.x.domain;
   canvas.fire("pointerdown", at(3, 2.5)); canvas.fire("pointermove", { x: sx(3) + 26, y: sy(2.5) }); canvas.fire("pointerup", { x: sx(3) + 26, y: sy(2.5) });
   assert.ok(live.program.resolvedScales.x.domain[0] < domain[0]);

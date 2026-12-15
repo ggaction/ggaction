@@ -1,7 +1,8 @@
 // Shared tolerance assertions for computed numbers. A test names only its
 // tolerance (`const close = within(1e-10)`), so every file checks closeness
 // the same way: |actual - expected| <= tolerance, or, with `relative`,
-// <= tolerance * max(1, |expected|). Arrays are compared element by element.
+// <= tolerance * max(1, |expected|). Arrays are compared element by element,
+// records key by key; values that are not numbers must be equal.
 import assert from "node:assert/strict";
 
 function closeEnough(actual, expected, tolerance, relative) {
@@ -15,6 +16,17 @@ export function assertClose(actual, expected, { tolerance = 1e-9, relative = fal
     assert.ok(Array.isArray(actual), message ?? `${actual} is not a list`);
     assert.equal(actual.length, expected.length, message ?? `${actual} != ${expected}`);
     actual.forEach((value, index) => assertClose(value, expected[index], { tolerance, relative, message }));
+    return;
+  }
+  if (expected !== null && typeof expected === "object") {
+    // Records: the same keys, each value compared by these rules in turn.
+    assert.ok(actual !== null && typeof actual === "object", message ?? `${actual} is not an object`);
+    assert.deepEqual(Object.keys(actual).sort(), Object.keys(expected).sort(), message);
+    for (const key of Object.keys(expected)) assertClose(actual[key], expected[key], { tolerance, relative, message: message ?? key });
+    return;
+  }
+  if (typeof expected !== "number") {
+    assert.deepEqual(actual, expected, message);
     return;
   }
   assert.ok(Number.isFinite(actual) || actual === expected, message ?? `${actual} is not a finite number`);

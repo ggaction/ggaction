@@ -9,6 +9,7 @@ import { renderToPDFBuffer } from '../../../src/renderers/pdf.js';
 import { prepareFontRendering } from '../../../src/renderers/fontRendering.js';
 import { rendererFontFamily } from '../../../src/renderers/text.js';
 import { renderCanvasProgram } from '../../../src/renderers/canvas/index.js';
+import { assertStateUnchanged, stateSnapshot } from "../../support/program-state.js";
 
 const scene = (text, fontFamily = 'Arial') => ({ graphicSpec: { order: ['canvas'], objects: {
   canvas: { type: 'canvas', properties: { width: 340, height: 80 }, children: ['label'] },
@@ -33,7 +34,7 @@ test('native fallback preserves Latin pixels and never changes the graphical sce
   actual.getContext('2d').drawImage(await loadImage(result.buffer),0,0);
   assert.equal(Buffer.compare(Buffer.from(actual.getContext('2d').getImageData(0,0,340,80).data),
     Buffer.from(expected.getContext('2d').getImageData(0,0,340,80).data)),0,'Exact native font pixels');
-  assert.equal(JSON.stringify(p),before);
+  assertStateUnchanged(p, before);
 });
 
 test('native PNG resolves Hangul through an installed fallback and PDF remains vector text', async t => {
@@ -50,7 +51,7 @@ test('native PNG resolves Hangul through an installed fallback and PDF remains v
   const pdf=await renderToPDFBuffer(p);
   assert.match(pdf.buffer.toString('latin1'),/\/ToUnicode/);
   assert.doesNotMatch(pdf.buffer.toString('latin1'),/\/Subtype\s*\/Image/);
-  assert.equal(JSON.stringify(p),before);
+  assertStateUnchanged(p, before);
 });
 
 
@@ -70,7 +71,7 @@ test('generic Canvas and native exports agree before, during and after exact fon
   const font = { contentHash: createHash('sha256').update(bytes).digest('hex'), mimeType: 'font/ttf', byteLength: bytes.length,
     family: 'ggaction Metric Fixture', style: 'normal', weight: 400, metricsProviderVersion: 'fixture@1',
     payload: { encoding: 'base64', data: bytes.toString('base64') } };
-  const generic = scene('Root 0.9', 'sans-serif'), original = JSON.stringify(generic);
+  const generic = scene('Root 0.9', 'sans-serif'), original = stateSnapshot(generic);
   let initialPixels;
   async function compare() {
     const canvas = createCanvas(1, 1);
@@ -93,5 +94,5 @@ test('generic Canvas and native exports agree before, during and after exact fon
     await compare();
   } finally { fonts.dispose(); }
   await compare();
-  assert.equal(JSON.stringify(generic), original);
+  assertStateUnchanged(generic, original);
 });

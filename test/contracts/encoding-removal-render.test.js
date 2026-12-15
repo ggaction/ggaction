@@ -12,6 +12,7 @@ import {
   createMockCanvasContext,
   findCanvasCalls
 } from "../support/canvas.js";
+import { assertStateUnchanged, stateSnapshot } from "../support/program-state.js";
 
 function removedAppearanceProgram() {
   return chart()
@@ -66,11 +67,11 @@ for (const shape of ["circle", "square", "diamond"]) {
         .createPointMark({ shape })
         .encodeX({ field: "x" })
         .encodeY({ field: "y" });
-      const snapshot = JSON.stringify(drawn);
+      const snapshot = stateSnapshot(drawn);
       assert.throws(() => drawn.removeEncoding({ channel }), error =>
         getErrorDetails(error)?.reason === "position-required" &&
         getErrorDetails(error)?.use === encoder(channel));
-      assert.equal(JSON.stringify(drawn), snapshot);
+      assertStateUnchanged(drawn, snapshot);
       const edited = drawn.editCanvas({ width: 160 })
         .editScale({ id: remaining, domain: drawn.resolvedScales[remaining].domain })
         .encodeOpacity({ value: 0.5 });

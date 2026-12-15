@@ -22,6 +22,7 @@ import {
   REALISTIC_CARTESIAN_FACADE_COVERAGE_RECIPES,
   realisticCartesianFacadeCoverageFactors
 } from "../support/scenarios/realistic-cartesian-facade-coverage-recipes.js";
+import { assertClose } from "../support/numeric-assertions.js";
 
 const actionCards = JSON.parse(readFileSync(
   new URL("../../knowledge/action-cards.json", import.meta.url),
@@ -384,7 +385,7 @@ function assertMaterializedFacadeOptions(program, facade, label) {
       const lines = program.graphicSpec.objects[`${direction}GridLines`].items;
       assert.equal(lines.length, expected.length, `${label} ${direction} grid cardinality`);
       for (const [index, line] of lines.entries()) {
-        assert.ok(Math.abs(line.properties[`${channel}1`] - expected[index] - 1) < 1e-8, `${label} ${direction} concrete grid position`);
+        assertClose(line.properties[`${channel}1`] - expected[index], 1, { tolerance: 1e-8, message: `${label} ${direction} concrete grid position` });
       }
     }
     const legend = guides.legend;

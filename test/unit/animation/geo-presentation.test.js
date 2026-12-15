@@ -4,6 +4,7 @@ import { chart, hconcat } from "../../../src/index.js";
 import { projectAnimationEndpoint } from "../../../src/animation/endpoints.js";
 import { prepareGeoInterpolation, sampleGeoInterpolation } from "../../../src/grammar/animation/geoState.js";
 import { projectGeoAnimationPresentations, normalizeGeoAnimationPresentation, resolveGeoAnimationPresentation, validateGeoAnimationPresentations, geoAnimationFeatureOrigin } from "../../../src/materialization/animation/geoPresentation.js";
+import { assertStateUnchanged } from "../../support/program-state.js";
 
 const point=(id,coordinates)=>({type:"Feature",id,properties:{id},geometry:{type:"Point",coordinates}});
 const make=(features=[point("a",[0,0])],options={})=>chart().createCanvas({width:400,height:300,margin:0})
@@ -20,7 +21,7 @@ test("native prepared presentation retains hidden features and exact styled outp
   const resolved=resolveGeoAnimationPresentation(group.presentation);
   assert.deepEqual(partValues(resolved.graphics),partValues(p.graphicSpec.objects.map.items));
   assert.equal(prepared.items.filter(Boolean).length,1);assert.equal(group.reason,undefined);
-  assert.ok(Object.isFrozen(group.presentation.styles[1]));assert.equal(JSON.stringify(p),before);
+  assert.ok(Object.isFrozen(group.presentation.styles[1]));assertStateUnchanged(p, before);
 });
 
 test("empty endpoint collections retain explicit order and frames for intermediate visible parts",()=>{

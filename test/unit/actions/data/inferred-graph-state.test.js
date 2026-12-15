@@ -5,6 +5,7 @@ import { serializeProgram, deserializeProgram } from "../../../../src/persistenc
 import { encodeValue, decodeValue } from "../../../../src/persistence/codec.js";
 import { encodeRowKey } from "../../../../src/core/itemIdentity.js";
 import { resolveGraphSourceData } from "../../../../src/selectors/graphs.js";
+import { assertClose } from "../../../support/numeric-assertions.js";
 
 const graph = p => p.semanticSpec.resources.find(r => r.kind === "graph" && r.id === "network");
 const request = { id: "network", nodeKey: "id", ruleId: "near", rule: "knn", features: ["x"], metric: "euclidean" };
@@ -69,7 +70,7 @@ test("metric-specific public inputs retain set, geographic, negative similarity 
   const set = make([{id:"a",tags:[1,"1"]},{id:"b",tags:[1]},{id:"c",tags:[]}],{rule:"similarity",metric:"jaccard",features:{set:"tags"},options:{threshold:.5}});
   assert.deepEqual(pairs(set),expected([["a","b",.5]])); roundtrip(set);
   const geographical=make([{id:"a",lon:179,lat:0},{id:"b",lon:-179,lat:0}],{metric:"great-circle",features:{longitude:"lon",latitude:"lat"},rule:"mst"});
-  assert.ok(Math.abs(graph(geographical).result.diagnostics.cost - 222390.1604670658)<1e-7); roundtrip(geographical);
+  assertClose(graph(geographical).result.diagnostics.cost, 222390.1604670658, { tolerance: 1e-7 }); roundtrip(geographical);
   const cosine=make([{id:"a",x:1},{id:"b",x:-1},{id:"c",x:0}],{rule:"similarity",metric:"cosine",options:{threshold:-1,zeroVector:"zero-similarity"}});
   assert.deepEqual(pairs(cosine),expected([["a","b",-1],["a","c",0],["b","c",0]])); roundtrip(cosine);
   rejects(geographical,[r=>{r.result.diagnostics.cost=0;},r=>{r.result.diagnostics.candidateCount=0;},

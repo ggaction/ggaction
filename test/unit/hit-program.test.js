@@ -12,6 +12,8 @@ import { prepareConcreteHitShape } from "../../src/interaction/hitConcrete.js";
 import { createHitFrameBridge } from "../../src/interaction/hitFrame.js";
 import { hitShape } from "../../src/grammar/hitShapes.js";
 import { createInteractionSession } from "../../src/interaction.js";
+import { assertStateUnchanged, stateSnapshot } from "../support/program-state.js";
+import { assertClose } from "../support/numeric-assertions.js";
 
 const pointProgram = (factory = chart) => factory().createCanvas({ width: 300, height: 200 })
   .createData({ id: "source", values: [{ id: "a", x: 1, y: 2 }, { id: "b", x: 2, y: 3 }], keyField: "id" })
@@ -42,15 +44,15 @@ test("ten thousand native points retain every item and exact CSS hits within the
     .createData({ id: "rows", keyField: "id", values: rows }).createPointMark({ id: "points" })
     .encodeX({ field: "x", scale: { id: "x", domain: [0, 1], nice: false } })
     .encodeY({ field: "y", scale: { id: "y", domain: [0, 1], nice: false } });
-  const source = serializeProgram(program), input = JSON.stringify(rows), session = createInteractionSession({ program, bindings: [] });
+  const source = serializeProgram(program), input = stateSnapshot(rows), session = createInteractionSession({ program, bindings: [] });
   const host = { addEventListener() {}, removeEventListener() {}, getBoundingClientRect: () => ({ left: 0, top: 0 }) };
   try {
     session.mount(host, { rootTransform: [1.5, 0, 0, 1.5, 7, 11] });
     const nodes = session.getState().scene.nodes.filter(node => node.type === "circle");
     assert.equal(nodes.length, count); assert.equal(session.getState().scene.nodes.length, count + 1);
     nodes.forEach((node, i) => {
-      assert.ok(Math.abs(node.properties.x - (20 + 360 * rows[i].x)) < 1e-10);
-      assert.ok(Math.abs(node.properties.y - (380 - 360 * rows[i].y)) < 1e-10);
+      assertClose(node.properties.x, (20 + 360 * rows[i].x), { tolerance: 1e-10 });
+      assertClose(node.properties.y, (380 - 360 * rows[i].y), { tolerance: 1e-10 });
       assert.equal(node.properties.radius, 3);
     });
     for (const id of [0, 5000, 9999]) {
@@ -61,7 +63,7 @@ test("ten thousand native points retain every item and exact CSS hits within the
       assert.deepEqual(actual.map(item => item.rowKeys), expected.map(i => [program.semanticSpec.datasets[0].rowKeys[i]]));
       assert.ok(actual.every(item => item.ownerId === "points" && item.role === "point"));
     }
-    assert.equal(serializeProgram(program), source); assert.equal(JSON.stringify(rows), input);
+    assert.equal(serializeProgram(program), source); assertStateUnchanged(rows, input);
   } finally { session.destroy(); }
 });
 

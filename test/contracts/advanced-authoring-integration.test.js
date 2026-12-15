@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { chart } from "../../src/index.js";
+import { assertStateUnchanged, stateSnapshot } from "../support/program-state.js";
 
 function deepFreeze(value) {
   if (value !== null && typeof value === "object" && !Object.isFrozen(value)) {
@@ -124,7 +125,7 @@ test("recomputes a complete derived-data provenance chain and releases every ret
     fill: { value: 8, weight: 2 },
     dependents: "recompute"
   });
-  assert.equal(JSON.stringify(before), beforeSnapshot);
+  assertStateUnchanged(before, beforeSnapshot);
   assert.equal(new Set(order).size, 6);
   assert.equal(order.every(id => !retiredIds.includes(id)), true);
   assert.equal(retiredIds.every(id => dataset(after, id) === undefined), true);
@@ -209,7 +210,7 @@ test("keeps legends, selected labels, references, themes, and shape details on t
       axis: "y",
       statistic: { op: "mean" }
     });
-  const beforeSnapshot = JSON.stringify(before);
+  const beforeSnapshot = stateSnapshot(before);
   const revision = deepFreeze({
     target: "points",
     channels: {
@@ -259,7 +260,7 @@ test("keeps legends, selected labels, references, themes, and shape details on t
     size: { field: "magnitude", scale: { domain: [0, 100], range: [20, 120] } }
   });
   assert.deepEqual(revision.channels.stroke, { value: "#0f172a" });
-  assert.equal(JSON.stringify(before), beforeSnapshot);
+  assertStateUnchanged(before, beforeSnapshot);
   assert.deepEqual(styled.trace.children.slice(-4).map(node => node.op), [
     "encodeChannels",
     "editLegendBlock",
@@ -394,7 +395,7 @@ test("replays Polar frame, local domains, headers, labels, highlights, and theme
   const replayed = independent.editFacetSource({ program: revisedUnit });
   const children = Object.values(replayed.children);
 
-  assert.equal(JSON.stringify(base), baseSnapshot);
+  assertStateUnchanged(base, baseSnapshot);
   assert.deepEqual(Object.values(shared.children).map(child =>
     child.resolvedScales.radius.domain), [[1, 20], [1, 20]]);
   assert.deepEqual(children.map(child => child.resolvedScales.radius.domain), [
@@ -489,7 +490,7 @@ test("preserves Parallel siblings across scale, repeat, and facet edits before c
       title: { text: "Primary" },
       labels: { format: ".1f" }
     });
-  const baseSnapshot = JSON.stringify(base);
+  const baseSnapshot = stateSnapshot(base);
   const scaleEdit = deepFreeze({
     target: "paths",
     dimension: "a",
@@ -514,7 +515,7 @@ test("preserves Parallel siblings across scale, repeat, and facet edits before c
     scales: { parallelDimensions: "shared" }
   });
 
-  assert.equal(JSON.stringify(base), baseSnapshot);
+  assertStateUnchanged(base, baseSnapshot);
   assert.deepEqual(scaleEdit, {
     target: "paths",
     dimension: "a",

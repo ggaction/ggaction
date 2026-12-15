@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {chart} from "../../../../src/index.js";
 import {chart as basicChart} from "../../../../src/basic.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 const rows = Object.freeze([
   Object.freeze({x: 0, y: 1, g: "A"}), Object.freeze({x: 1, y: 1, g: "A"}),
   Object.freeze({x: 0, y: 2, g: "B"}), Object.freeze({x: 1, y: 2, g: "B"})
@@ -38,11 +39,11 @@ test("fixed encodeStroke values use the same stored paint and preserve explicit 
 });
 test("later fixed line edits rematerialize samples without mutating earlier programs", () => {
   const p = base().editLineMark({stroke: "orange"}).createLegend({symbol: recipe});
-  const frozen = JSON.stringify(p);
+  const frozen = stateSnapshot(p);
   const q = p.editLineMark({stroke: "purple"});
   assert.deepEqual(strokes(q), ["purple", "purple"]);
   assert.deepEqual(strokes(p), ["orange", "orange"]);
-  assert.equal(JSON.stringify(p), frozen);
+  assertStateUnchanged(p, frozen);
 });
 test("explicit block stroke remains above fixed line paint on later edits", () => {
   const p = base().editLineMark({stroke: "orange"}).createLegend({symbol: recipe})
