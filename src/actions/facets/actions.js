@@ -16,7 +16,7 @@ import { applyMaterializationPlan } from "../../materialization/dependencies.js"
 import { getMarkMaterializationStep } from "../../materialization/marks/index.js";
 import { buildMaterializationPlan } from "../../materialization/planner.js";
 import { freezeOwned, isPlainObject } from "../../core/immutable.js";
-import { annotateError, getErrorDetails, noChange, nothingStated, nothingThere } from "../../core/diagnostics.js";
+import { annotateError, getErrorDetails, noChange, nothingStated, nothingThere, unresolvedResource } from "../../core/diagnostics.js";
 import { findCanvasGraphic } from "../../materialization/graphicHierarchy.js";
 import { validateUserId } from "../../core/identifiers.js";
 import {
@@ -728,11 +728,9 @@ function resolveRepeatDefinition(program, args) {
   } else if (eligible.length === 1) {
     target = eligible[0].id;
   } else {
-    throw new Error(
-      eligible.length === 0
-        ? "repeatCharts requires one eligible complete mark for the requested field role."
-        : "repeatCharts target is ambiguous; provide target."
-    );
+    throw unresolvedResource(eligible.length === 0
+      ? "repeatCharts requires one eligible complete mark for the requested field role."
+      : "repeatCharts target is ambiguous; provide target.", eligible.map(layer => layer.id), { optionPath: "target" });
   }
   const unrelatedLayers = program.semanticSpec.layers.filter(layer => {
     if (layer.id === target || layer.mark?.type === "image") return false;

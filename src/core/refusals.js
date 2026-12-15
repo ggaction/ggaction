@@ -192,8 +192,10 @@ function nothingToEdit(operation, args, details, program) {
   if (trials > 0 || program === undefined) return undefined;
   if (details.code !== "missing-resource" && details.reason !== "missing-resource") return undefined;
   const request = isPlainObject(args) ? args : {};
-  // An absent target among others: the others are the way out.
-  if (typeof request.target === "string" && (details.candidates?.length ?? 0) > 0) return undefined;
+  // Only the resource the request is about: a refusal over another one it reads stands.
+  if (details.optionPath !== undefined && !ADDRESS.has(details.optionPath)) return undefined;
+  // An absent resource among others: the others are the way out.
+  if ((details.resourceId !== undefined || typeof request.target === "string") && (details.candidates?.length ?? 0) > 0) return undefined;
   if (typeof details.use === "string" && typeof program[details.use] === "function") {
     const options = Object.fromEntries(Object.entries(request).filter(([key]) => !ADDRESS.has(key)));
     const verdict = trial(program, details.use, { ...(details.target === undefined ? {} : { target: details.target }), ...options });

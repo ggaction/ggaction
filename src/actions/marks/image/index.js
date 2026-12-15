@@ -1,4 +1,4 @@
-import { nothingStated } from "../../../core/diagnostics.js";
+import { nothingStated, unresolvedResource } from "../../../core/diagnostics.js";
 import { closedAction } from "../../../core/action.js";
 import { validateUserId } from "../../../core/identifiers.js";
 import { requireStoredResource } from "../../../selectors/resources.js";
@@ -15,13 +15,13 @@ import { rematerializeHighlightBaseline } from "../lifecycle.js";
 function resource(program, requested) {
   if (requested !== undefined) return requireStoredResource(program, { kind: "image", id: validateUserId(requested, "Image resource id") });
   const candidates = program.semanticSpec.resources.filter(value => value.kind === "image");
-  if (candidates.length !== 1) throw new Error("Image resource is missing or ambiguous; provide image.");
+  if (candidates.length !== 1) throw unresolvedResource("Image resource is missing or ambiguous; provide image.", candidates.map(value => value.id), { optionPath: "image", make: "createImageResource" });
   return candidates[0];
 }
 function resolveLayer(program, target) {
   if (target !== undefined) return resolveEligibleLayer(program, { target, predicate: layer => layer.mark?.type === "image", label: "image mark" });
   const layers = program.semanticSpec.layers.filter(layer => layer.mark?.type === "image");
-  if (layers.length !== 1) throw new Error("Image mark is missing or ambiguous; provide target.");
+  if (layers.length !== 1) throw unresolvedResource("Image mark is missing or ambiguous; provide target.", layers.map(layer => layer.id), { optionPath: "target", make: "createImageMark" });
   return layers[0];
 }
 export function resolveImageMarkGeometry(program, image, config) {

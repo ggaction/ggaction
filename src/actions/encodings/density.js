@@ -1,4 +1,4 @@
-import { annotateError, nothingStated } from "../../core/diagnostics.js";
+import { annotateError, nothingStated, unresolvedResource } from "../../core/diagnostics.js";
 import { framePositionScaleId } from "./position/frameScale.js";
 import { isPlainObject } from "../../core/immutable.js";
 import { editBeneathMarkFilters } from "../data/markFilterScope.js";
@@ -99,10 +99,8 @@ function findArea(program, requested) {
   const current = findLayer(program, program.context.currentMark);
   if (current !== undefined && areas.includes(current)) return current;
   if (areas.length === 1) return areas[0];
-  if (areas.length === 0) {
-    throw new Error("encodeDensity requires an eligible area mark.");
-  }
-  throw new Error("encodeDensity target is ambiguous; provide target.");
+  throw unresolvedResource(areas.length === 0 ? "encodeDensity requires an eligible area mark." : "encodeDensity target is ambiguous; provide target.",
+    areas.map(layer => layer.id), { optionPath: "target", make: "createAreaMark" });
 }
 
 function applyDensityPosition(program, layerId, definition, groupBy) {

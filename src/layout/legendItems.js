@@ -161,7 +161,7 @@ export function resolveLegendItemLayout(plot, config, labels, symbol, canvas, pr
   if (config.layout === "legacy-bottom") {
     const itemBounds = titleVisible ? bounds.slice(1) : bounds;
     if (titleVisible && itemBounds.some(bound => bound.top < bounds[0].bottom)) {
-      throw new Error("Legacy bottom legend requires more space between its fixed title and item rows.");
+      throw layoutSpaceError(new Error("Legacy bottom legend requires more space between its fixed title and item rows."));
     }
     // While the layout is being measured the plot has yet to make this lane.
     if (!canvas.deferCanvasFit && bounds.some(bound => bound.top <= plot.y + plot.height)) {

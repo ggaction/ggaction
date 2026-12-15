@@ -1,4 +1,4 @@
-import { annotateError } from "../../../../core/diagnostics.js";
+import { annotateError, unresolvedResource } from "../../../../core/diagnostics.js";
 import { geoFeatureDataset } from "../../../../materialization/geo/featureDataset.js";
 import { conditionalLegendLayer } from "../../../../materialization/legendEncodings.js";
 import { resolveSizeShapeMapping } from "../../../../grammar/legendCombinations.js";
@@ -35,7 +35,12 @@ export function resolveTarget(program, requested) {
     const id = validateUserId(requested, "Legend target id");
     const layer = findLayer(program, id);
     if (!isCategoricalTarget(layer)) {
-      throw new Error(`Unknown categorical legend target "${id}".`);
+      const candidates = program.semanticSpec.layers.map(layer => conditionalLegendLayer(layer)).filter(isCategoricalTarget);
+      throw annotateError(new Error(`Unknown categorical legend target "${id}".`), {
+        code: layer === undefined ? "missing-resource" : "incompatible-resource", reason: layer === undefined ? "missing-resource" : "unsupported-request",
+        resourceId: id, optionPath: "target", candidates: candidates.map(candidate => candidate.id),
+        ...(layer !== undefined && candidates.length === 0 ? { use: "encodeColor", target: id } : {})
+      });
     }
     return layer;
   }
@@ -49,9 +54,8 @@ export function resolveTarget(program, requested) {
     ), { code: "missing-resource", reason: "missing-resource", resource: "legend", use: "encodeColor" });
   }
   if (candidates.length !== 1) {
-    throw new Error(
-      "createLegend requires target when the categorical mark is ambiguous."
-    );
+    throw unresolvedResource("createLegend requires target when the categorical mark is ambiguous.",
+      candidates.map(layer => layer.id), { optionPath: "target" });
   }
   return candidates[0];
 }

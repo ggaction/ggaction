@@ -123,7 +123,10 @@ export const createIntervalPlot = /* @__PURE__ */ action(
       y,
       ...(args.xOffset === undefined ? {} : { xOffset: args.xOffset }),
       ...(args.yOffset === undefined ? {} : { yOffset: args.yOffset }),
-      ...(Object.hasOwn(args, "groupBy") ? { groupBy: args.groupBy } : {}),
+      // A colour field is a series: the interval is summarized for each of
+      // its values, as a stated groupBy would.
+      ...(Object.hasOwn(args, "groupBy") ? { groupBy: args.groupBy }
+        : typeof color?.field === "string" ? { groupBy: color.field } : {}),
       ...(args.coordinate === undefined ? {} : { coordinate: args.coordinate }),
       ...errorBar
     };

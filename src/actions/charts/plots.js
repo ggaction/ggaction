@@ -1,3 +1,4 @@
+import { ACTION_OPTIONS } from "../../core/actionContract.js";
 import { action, getWrappedActionMetadata, registerActionResultPolicy, registerActionRoute, restatesRecordedRequest } from "../../core/action.js";
 import { withRevisedGuides } from "../guides/reuse.js";
 import { withPositionScaleBindings } from "../encodings/position/scope.js";
@@ -34,7 +35,7 @@ import {
   sharedRoles, isStatistic, kindStatistics, drawsStatistic,
   SHARED_WORDS
 } from "./plotKinds.js";
-import { WHOLE_OPTIONS, restateRoleWords, roleEntry, roleWordsOf, seriesFalseWords, splitsCategories, withoutNullSeries } from "./roleWords.js";
+import { ROLE_WORDS, WHOLE_OPTIONS, restateRoleWords, roleEntry, roleWordsOf, seriesFalseWords, splitsCategories, withoutNullSeries } from "./roleWords.js";
 import { CHANNEL_METHODS } from "../encodings/channels.js";
 import { hasInferableLegend } from "../guides/applicability.js";
 import { followEncodingLegend } from "../guides/facade.js";
@@ -928,8 +929,8 @@ function assertStatedFields(program, changes, source, operation, fields) {
  * request in its own words and then makes the same revision under its name.
  */
 export function revisePlot(program, owner, said, operation, { whole = false } = {}) {
-  const changes = withoutNullSeries(said);
   const current = currentPlot(program, owner, operation);
+  const changes = inKindWords(current.action, withoutNullSeries(said));
   // A kind with shared roles reads these options as fields of its rows (a
   // wide radar's category names a column it makes, and is its own reading).
   assertStatedFields(program, changes, current.source, operation, current.kind !== undefined);
@@ -1015,12 +1016,34 @@ export function revisePlot(program, owner, said, operation, { whole = false } = 
     // An option the plot's create action does not take is refused in the
     // words of the request that named it.
     const details = getErrorDetails(error);
-    if (details?.code !== "invalid-option" || details.operation !== current.action || typeof details.optionPath !== "string" ||
+    if (details?.code !== "invalid-option" || details.reason !== undefined && details.reason !== "unknown-option" ||
+        details.operation !== current.action || typeof details.optionPath !== "string" ||
         details.optionPath.includes(".") || !Object.hasOwn(changes, details.optionPath)) throw error;
+    // A role word the kind has no role for is said as every kind says it: no
+    // such role, with the options the plot's create action takes.
+    const takes = (Object.hasOwn(ACTION_OPTIONS, current.action) ? ACTION_OPTIONS[current.action] : [])
+      .map(([name]) => name).filter(name => !["id", "target", "data"].includes(name));
+    const role = ROLE_WORDS.includes(details.optionPath);
     throw annotateError(new Error(`${operation} option "${details.optionPath}" is not available for ${kind ?? "this"} plots; ` +
       `the options are those of ${current.action}.`, { cause: error }),
-    { code: "invalid-option", reason: "unknown-option", optionPath: details.optionPath, target: owner.id });
+    { code: role ? "incompatible-resource" : "invalid-option", reason: role ? "no-such-role" : "unknown-option",
+      optionPath: details.optionPath, target: owner.id, candidates: takes });
   }
+}
+
+// A role said in the shared word a kind renames (a heatmap's category is its
+// x) restates the kind's own word: the edit replaces it, as the word itself would.
+function inKindWords(action, changes) {
+  const rename = roleEntry(action)?.rename ?? {};
+  const said = Object.entries(rename).filter(([word, own]) => Object.hasOwn(changes, word) && !Object.hasOwn(changes, own));
+  if (said.length === 0) return changes;
+  const next = { ...changes };
+  for (const [word, own] of said) {
+    if (said.filter(([, other]) => other === own).length > 1) continue;
+    next[own] = next[word];
+    delete next[word];
+  }
+  return next;
 }
 
 function paintsColour(changes, property, depth = 0) {
@@ -1129,9 +1152,26 @@ export const editPlot = /* @__PURE__ */ action(
       throw annotateError(new Error("editPlot keeps the plot's id; a plot is renamed by creating it under the new id."),
         { code: "invalid-option", optionPath: "id", target: owner.id });
     }
-    return revisePlot(this, owner, changes, operation);
+    try {
+      return revisePlot(this, owner, changes, operation);
+    } catch (error) {
+      // A part named as the target (a plot's labels) is the plot for its
+      // roles; an option of the part's own style is said to the part's editor.
+      throw partStyleRefusal(this, target, owner, error) ?? error;
+    }
   })
 );
+
+function partStyleRefusal(program, target, owner, error) {
+  const details = getErrorDetails(error);
+  if (typeof target !== "string" || target === owner.id || details?.reason !== "unknown-option") return undefined;
+  const type = findLayer(program, target)?.mark?.type;
+  const editor = type === undefined ? undefined : `edit${type[0].toUpperCase()}${type.slice(1)}Mark`;
+  if (typeof program[editor] !== "function") return undefined;
+  return annotateError(new Error(`${error.message} "${target}" is a ${type} mark of "${owner.id}": ` +
+    `${editor}({ target: "${target}", ${details.optionPath} }) styles it.`, { cause: error }),
+  { ...details, use: editor, target });
+}
 
 export const switchMark = /* @__PURE__ */ action(
   { op: "switchMark", description: "Redraw a plot as another kind of plot, keeping its fields and what was authored on it." },

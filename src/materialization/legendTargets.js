@@ -56,19 +56,18 @@ export function legendBlockDescriptors(program, target) {
 export function resolveLegendBlock(program, { target, channel }, operation = "editLegendBlock") {
   const requested = resolveLegendTarget(program, target, operation);
   if (!LEGEND_CHANNELS.includes(channel)) {
-    throw new Error(`${operation} has unsupported legend channel "${channel}".`);
+    throw annotateError(new Error(`${operation} has unsupported legend channel "${channel}".`),
+      { code: "invalid-value", reason: "bad-value", optionPath: "channel", candidates: [...LEGEND_CHANNELS] });
   }
-  const matches = legendBlockDescriptors(program, requested)
-    .filter(descriptor => descriptor.channels.includes(channel));
-  if (matches.length === 0) {
-    throw new Error(
-      `${operation} target "${requested}" has no legend block for channel "${channel}".`
-    );
-  }
+  const blocks = legendBlockDescriptors(program, requested);
+  const matches = blocks.filter(descriptor => descriptor.channels.includes(channel));
   if (matches.length !== 1) {
-    throw new Error(
-      `${operation} target "${requested}" has ambiguous channel "${channel}".`
-    );
+    const channels = [...new Set(blocks.flatMap(descriptor => descriptor.channels))];
+    throw annotateError(new Error(matches.length === 0
+      ? `${operation} target "${requested}" has no legend block for channel "${channel}". Its blocks are for ${channels.join(", ")}.`
+      : `${operation} target "${requested}" has ambiguous channel "${channel}".`), matches.length === 0
+      ? { code: "missing-resource", reason: "missing-resource", optionPath: "channel", candidates: channels }
+      : { code: "ambiguous-resource", reason: "ambiguous-target", optionPath: "channel", candidates: matches.map(match => match.key) });
   }
   return matches[0];
 }

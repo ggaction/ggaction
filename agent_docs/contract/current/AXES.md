@@ -194,7 +194,7 @@ Continuous labelMap evidence: `test/unit/actions/guides/continuous-axis-display-
 
 ### Responsive Cartesian labels
 
-`responsive: false | { sequence?, maxLines?, skipStride?, rotationCandidates? }`를 focused/whole/ticksAndLabels/facade label 옵션에서 지원한다. 새 policy는 활성 Canvas responsive를 요구한다. Default는 sequence `['wrap','skip','rotate']`, maxLines2, skipStride2, rotations−π/4·−π/2다. 순서 변경은 거부하며 maxLines1..10000, stride2..10000, distinct rotation 후보1..10000개, radians/degrees 정규화를 사용한다. 실제 candidate×value 작업은 기존 work budget을 먼저 검사한다.
+`responsive: false | { sequence?, maxLines?, skipStride?, rotationCandidates? }`를 focused/whole/ticksAndLabels/facade label 옵션에서 지원한다. 새 policy는 활성 Canvas responsive를 요구한다. Default는 sequence `['wrap','skip','rotate']`, maxLines2, skipStride2, rotations−π/4·−π/2다. sequence는 세 단계를 모두 적어야 하며 적힌 순서와 관계없이 wrap, skip, rotate 순서로 시도한다(빠진 단계는 `bad-value`, `optionPath: "responsive.sequence"`, `candidates`로 거부한다). 또한 maxLines1..10000, stride2..10000, distinct rotation 후보1..10000개, radians/degrees 정규화를 사용한다. 실제 candidate×value 작업은 기존 work budget을 먼저 검사한다.
 
 Native→wrap→skip→declared rotations 순서로 선택하고 maxLines를 넘겨 잘라내지 않는다. Skip은 raw0,k,2k만 남기며 ticks/domain/rows는 그대로다. 명시 maxWidth 보존(회전 후보에도 적용), maxWidth가 없으면 회전 후보의 줄 길이는 축을 따라 놓일 때의 폭과 축 바깥 공간(Canvas 짧은 변의 1/3) 중 큰 쪽이다: 회전한 label의 줄은 축을 가로질러 쌓이므로 축 방향 간격이 줄 길이를 제한하지 않는다. Author가 쓴 policy도 stride의 배수(2·4·6·8·12·…)로 계속 솎아내고, 그래도 맞지 않으면 마지막 단계로 첫 label 하나만 남긴다(거부하지 않음; ticks/domain/rows는 그대로). 자동 X width는 선택 anchors 간 최소 거리, 자동 Y width는 minimum plot 및 반대쪽 margin과 offset을 제외한 available lane이다. Empty labelMap은 계속 숨겨진다. Flush true는 비영 회전 후보를 제외한다. Missing exact metric은 fallback 사유가 아니라 준비 오류다. Exhaustion은 layout-unsatisfied와 requiredBounds를 반환한다.
 
