@@ -51,8 +51,9 @@ test("builds the ordered immutable README authoring sequence", () => {
   assert.equal(topLevelActions.filter(op => op === "highlightMarks").length, 3);
   assert.equal(topLevelActions.at(-1), "annotateRegressionFit");
   const annotation = finalProgram.trace.children.at(-1);
-  assert.equal(annotation.children.some(node => node.op === "createGraphics"), true);
-  assert.equal(annotation.children.some(node => node.op === "editGraphics"), true);
+  // The custom action composes a domain action, not graphic primitives.
+  assert.equal(annotation.children.some(node => node.op === "createAnnotation"), true);
+  assert.equal(annotation.children.some(node => /Graphics$/.test(node.op)), false);
 
   const regression = finalProgram.materializationConfigs.marks.points.regression;
   assert.equal(regression.lineId, "pointsRegressionLines");

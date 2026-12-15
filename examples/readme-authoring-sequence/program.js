@@ -159,27 +159,19 @@ ReadmeDemoProgram.prototype.annotateRegressionFit = action(
     }
 
     const anchor = highlightedLineAnchor(this, regression.lineId);
-    const textId = "readmeFitAnnotationText";
-    return this
-      .createGraphics({
-        id: textId,
-        type: "text",
-        length: 1,
-        parent: "canvas"
-      })
-      .editGraphics({ target: textId, property: "x", value: anchor.x + 12 })
-      .editGraphics({ target: textId, property: "y", value: anchor.y - 12 })
-      .editGraphics({
-        target: textId,
-        property: "text",
-        value: formatRegressionRSquared(rSquared)
-      })
-      .editGraphics({ target: textId, property: "fill", value: "#111827" })
-      .editGraphics({ target: textId, property: "fontSize", value: 13 })
-      .editGraphics({ target: textId, property: "fontFamily", value: "sans-serif" })
-      .editGraphics({ target: textId, property: "fontWeight", value: 700 })
-      .editGraphics({ target: textId, property: "textAlign", value: "left" })
-      .editGraphics({ target: textId, property: "textBaseline", value: "bottom" });
+    return this.createAnnotation({
+      id: "readmeFitAnnotationText",
+      space: "screen",
+      x: anchor.x + 12,
+      y: anchor.y - 12,
+      text: formatRegressionRSquared(rSquared),
+      fill: "#111827",
+      fontSize: 13,
+      fontFamily: "sans-serif",
+      fontWeight: 700,
+      align: "left",
+      baseline: "bottom"
+    });
   }
 );
 
