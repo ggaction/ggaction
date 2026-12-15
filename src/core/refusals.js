@@ -277,24 +277,56 @@ function verifiedUse(operation, args, details, program, error) {
   return details.use === undefined ? undefined : { use: undefined };
 }
 
-// How far past which edges the drawing reaches, and the Canvas that holds it:
-// past the top or left a wider margin moves the drawing in; past the right or
-// bottom the Canvas grows by the amount.
-function roomNeeded(program, overflow) {
-  if (!isPlainObject(overflow)) return "";
-  const sides = ["top", "right", "bottom", "left"].filter(side => Number.isFinite(overflow[side]) && overflow[side] > 1e-9);
-  if (sides.length === 0) return "";
-  const px = side => Math.ceil(overflow[side]);
+// How far past which edges the drawing reaches, and the editCanvas call that
+// holds it. The call is one that was tried: the request runs after it on this
+// chart. Guides stand at the plot's edges, so wider margins are tried first
+// (a wider Canvas moves a guide at the right or bottom edge out with it);
+// then a larger Canvas, for what is wider than the Canvas itself. Each try
+// grows by what the last one still lacked. No call is named when none held.
+function roomNeeded(program, overflow, operation, args) {
+  const past = lacking(overflow);
+  if (past.length === 0) return "";
+  const reach = ` It reaches ${past.map(([side, px]) => `${px}px past the ${side}`).join(" and ")}`;
+  const held = heldBy(program, overflow, operation, args);
+  return held === undefined ? `${reach}.` : `${reach}; editCanvas(${held}) holds it, or`;
+}
+
+const lacking = overflow => !isPlainObject(overflow) ? [] : ["top", "right", "bottom", "left"]
+  .filter(side => Number.isFinite(overflow[side]) && overflow[side] > 1e-9).map(side => [side, Math.ceil(overflow[side])]);
+
+function heldBy(program, overflow, operation, args) {
   const margin = program.materializationConfigs?.canvas?.margin ?? {};
   const size = program.graphicSpec?.objects?.canvas?.properties ?? {};
-  const inward = sides.filter(side => (side === "top" || side === "left") && Number.isFinite(margin[side]));
-  const grown = [
-    ...(inward.length === 0 ? [] : [`margin: { ${inward.map(side => `${side}: ${margin[side] + px(side)}`).join(", ")} }`]),
-    ...[["right", "width"], ["bottom", "height"]].filter(([side, key]) => sides.includes(side) && Number.isFinite(size[key]))
-      .map(([side, key]) => `${key}: ${size[key] + px(side)}`)
-  ];
-  const reach = ` It reaches ${sides.map(side => `${px(side)}px past the ${side}`).join(" and ")}`;
-  return grown.length === 0 ? `${reach}.` : `${reach}; editCanvas({ ${grown.join(", ")} }) holds it, or`;
+  if (!hasAction(program, operation) || !["top", "right", "bottom", "left"].every(side => Number.isFinite(margin[side]))) return undefined;
+  const run = edit => {
+    trials += 1;
+    try {
+      const base = libraryProgram(program);
+      if (operation === "editCanvas") base.editCanvas({ ...args, ...edit });
+      else base.editCanvas(edit)[operation](args);
+      return undefined;
+    } catch (error) { return getErrorDetails(error) ?? {}; }
+    finally { trials -= 1; }
+  };
+  const SIZE_OF = { right: "width", bottom: "height" };
+  for (const larger of [false, true]) {
+    const edit = {};
+    let lacks = lacking(overflow);
+    for (let attempt = 0; attempt < 4 && lacks.length > 0; attempt += 1) {
+      for (const [side, px] of lacks) {
+        if (larger && SIZE_OF[side] !== undefined && Number.isFinite(size[SIZE_OF[side]])) {
+          edit[SIZE_OF[side]] = (edit[SIZE_OF[side]] ?? size[SIZE_OF[side]]) + px;
+        } else edit.margin = { ...edit.margin, [side]: (edit.margin?.[side] ?? margin[side]) + px };
+      }
+      const refused = run(edit);
+      if (refused === undefined) {
+        return `{ ${Object.entries(edit).map(([key, value]) => key === "margin"
+          ? `margin: { ${Object.entries(value).map(([side, px]) => `${side}: ${px}`).join(", ")} }` : `${key}: ${value}`).join(", ")} }`;
+      }
+      lacks = ROOM_REASONS.includes(refused.reason) ? lacking(refused.canvasOverflow) : [];
+    }
+  }
+  return undefined;
 }
 
 // A strict layout measures text with the prepared metrics when the chart has
@@ -379,7 +411,7 @@ export function stateRefusal(error, { program, args: request } = {}) {
     hasAction(program, "editCanvas")) {
     details.use = "editCanvas";
     refusal = new error.constructor(`${error.message}${estimatedTextNote(program, details)}` +
-      `${roomNeeded(program, getErrorDetails(error)?.canvasOverflow)} editCanvas({ layout: "auto" }) lets the Canvas make the room.`, { cause: error });
+      `${roomNeeded(program, getErrorDetails(error)?.canvasOverflow, operation, args)} editCanvas({ layout: "auto" }) lets the Canvas make the room.`, { cause: error });
   }
   return restateErrorDetails(refusal, details);
 }
