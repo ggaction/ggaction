@@ -30,16 +30,18 @@ const actionCards = JSON.parse(readFileSync(
 const inventoryPromise = buildPublicOptionInventory(actionCards);
 const ACTIONS = new Set(REALISTIC_CARTESIAN_FACADE_COVERAGE_EXPECTED_ACTIONS);
 const EXPECTED_TARGETS = Object.freeze({
-  createScatterPlot: Object.freeze({ requirements: 622, diversity: 14 }),
-  createBarPlot: Object.freeze({ requirements: 587, diversity: 11 }),
-  createLinePlot: Object.freeze({ requirements: 506, diversity: 9 }),
+  createScatterPlot: Object.freeze({ requirements: 643, diversity: 14 }),
+  createBarPlot: Object.freeze({ requirements: 608, diversity: 11 }),
+  createLinePlot: Object.freeze({ requirements: 533, diversity: 9 }),
   createParallelCoordinates: Object.freeze({ requirements: 148, diversity: 5 })
 });
 const EXPECTED_REQUIREMENT_DIGESTS = Object.freeze({
   // Locked after public declarations match the runtime-supported facade branches.
-  createScatterPlot: "437af848d0695ad635f6e421b7aec8fd283bc7c1dc2462993a60cfdba6037cfc",
-  createBarPlot: "e35bb9e9e98bf96a7731909633af3b143e560d6d20cba9c3898a8742b1ffd99f",
-  createLinePlot: "a975f70ffa8c8db02403911dcb6958b7bb34165eff3377f501723aa93d05b6a4",
+  // Round 4 adds guide offset resets ("auto"), short rotation units, responsive
+  // axis labels, the "drop" missing word and createLinePlot's plot-level `missing`.
+  createScatterPlot: "64ee38be9ba6151d50228c28de97dca40b1a5282e6e8c7fa8130d5058e68fc05",
+  createBarPlot: "2a9f4a9f58c2eddcab2bf2e7d6d3c7533dacab7e0e58cfc472f61ebde1449956",
+  createLinePlot: "f56dc727ed672e193942b83605b1cc1588d42d66b2139b9dd0d5b65b8f2dd13d",
   createParallelCoordinates: "2abf137b2fc05b6e61dbf787a2cbf3f5f17278f96e549eb5241b229a8ff16e53"
 });
 const EXPECTED_DIVERSITY_DIGESTS = Object.freeze({
@@ -352,8 +354,10 @@ function assertMaterializedFacadeOptions(program, facade, label) {
       const requested = guides.axes?.[channel]?.ticksAndLabels;
       if (!requested || requested === false) continue;
       const config = program.guideConfigs.axis[channel];
-      assert.equal(config.ticks.alongOffset, 1, `${label} ${channel} tick displacement`);
-      assert.equal(config.labels.alongOffset, 1, `${label} ${channel} label displacement`);
+      // "auto" gives a displacement back to its default, none.
+      const displacement = stated => stated === "auto" ? 0 : 1;
+      assert.equal(config.ticks.alongOffset, displacement(requested.ticks.alongOffset), `${label} ${channel} tick displacement`);
+      assert.equal(config.labels.alongOffset, displacement(requested.labels.alongOffset), `${label} ${channel} label displacement`);
       assert.equal(config.labels.flush, requested.labels.flush, `${label} ${channel} flush policy`);
       assert.equal(config.labels.colorMap, undefined, `${label} ${channel} automatic label colors`);
       const labels = program.graphicSpec.objects[`${channel}AxisLabels`];
@@ -723,9 +727,9 @@ test("locks the exact assigned option, literal, aggregate, and diversity target 
     actionRequirementCount += requirementIds.length;
     diversityCount += diversityIds.length;
   }
-  assert.equal(actionRequirementCount, 1863);
+  assert.equal(actionRequirementCount, 1932);
   assert.equal(target.familyLiterals.length, 15);
-  assert.equal(actionRequirementCount + target.familyLiterals.length, 1878);
+  assert.equal(actionRequirementCount + target.familyLiterals.length, 1947);
   assert.equal(diversityCount, 39);
 });
 
