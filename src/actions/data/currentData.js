@@ -1,4 +1,5 @@
 import { registerRequestInvariant } from "../../core/action.js";
+import { registerCandidateNaming } from "../../core/refusals.js";
 import { authoredDataset } from "../../selectors/markOwners.js";
 import { datasetName } from "../../selectors/datasets.js";
 
@@ -16,4 +17,5 @@ function authoredCurrentData(program) {
 
 export function registerAuthoredCurrentData() {
   registerRequestInvariant(authoredCurrentData);
+  registerCandidateNaming(datasetName);
 }

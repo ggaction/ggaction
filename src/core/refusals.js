@@ -1,6 +1,5 @@
 import { getErrorDetails, restateErrorDetails } from "./diagnostics.js";
 import { isPlainObject } from "./immutable.js";
-import { datasetName } from "../selectors/datasets.js";
 
 // What a refusal says when it leaves a public action.
 //
@@ -96,6 +95,13 @@ function machinePath(optionPath, args) {
  * author asked the Canvas not to make room, so the refusal stands wherever
  * the guide was asked for, directly or by an encoding that brings it.
  */
+// How a refusal names a candidate resource for the caller: registered by the
+// data actions (a revised derived dataset is named by its owner).
+let candidateName = (_program, candidate) => candidate;
+export function registerCandidateNaming(name) {
+  candidateName = name;
+}
+
 export function strictRoomRefusal(program, error) {
   return strictCanvas(program) && ROOM_REASONS.includes(getErrorDetails(error)?.reason);
 }
@@ -125,7 +131,7 @@ export function stateRefusal(error, { program, args } = {}) {
   // A candidate is named as a request names it: a revised derived dataset by
   // its owner, never by its revision.
   if (Array.isArray(details.candidates) && program?.materializationConfigs !== undefined) {
-    details.candidates = [...new Set(details.candidates.map(candidate => datasetName(program, candidate)))];
+    details.candidates = [...new Set(details.candidates.map(candidate => candidateName(program, candidate)))];
   }
   if (details.optionPath !== undefined) {
     const path = machinePath(details.optionPath, args);

@@ -1,4 +1,3 @@
-import { currentDataId } from "../selectors/datasets.js";
 import {
   cloneAndFreeze,
   freezeOwned,
@@ -53,7 +52,7 @@ export function releaseNamedResourceOwnership(program, { kind, id, dataOwner }) 
     materializationConfigs,
     ["rowProvenance", dataOwner?.current ?? id]
   ).value;
-  const context = currentDataId(program) === id
+  const context = (program.context.currentData === id || dataOwner?.current === id && program.context.currentData === dataOwner?.owner)
     ? freezeOwned({ ...program.context, currentData: undefined })
     : program.context;
   if (context === program.context && materializationConfigs === program.materializationConfigs) return program;
