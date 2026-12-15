@@ -1,3 +1,4 @@
+import { unknownChild } from "../core/diagnostics.js";
 import { hasAction } from "../core/programActions.js";
 import { resolveRegisteredSelection } from "../materialization/selection/expression.js";
 import { cloneAndFreeze } from "../core/immutable.js";
@@ -31,7 +32,7 @@ export function interactionOwner(program, requested, allowMissing = false) {
     if (view.compositionSpec?.type === "facet") throw new Error("Facet cells follow their source; select the facet source explicitly.");
     if (!Object.hasOwn(view.children, id)) {
       if (allowMissing) return null;
-      throw new Error(`Unknown target child "${id}".`);
+      throw unknownChild(id, view.children);
     }
     view = view.children[id];
   }

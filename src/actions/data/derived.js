@@ -1,4 +1,5 @@
 import { hasAction } from "../../core/programActions.js";
+import { ACTION_OPTIONS } from "../../core/actionContract.js";
 import { bindFilterTransform } from "./filterBinding.js";
 import { chartOwned, noChange } from "../../core/diagnostics.js";
 import { chartOwnedDatasets, plotOwner } from "../../selectors/markOwners.js";
@@ -160,10 +161,13 @@ function assertIndependentMark(program, layer) {
   const config = program.markConfigs[layer.id] ?? {};
   const role = OWNED_MARK_ROLES.find(key => config[key] !== undefined);
   if (role !== undefined) {
-    // The plot that owns the mark reads its data: it is rebound through the plot.
-    const owner = plotOwner(program, layer.id) ?? layer.id;
-    throw chartOwned(`Mark "${layer.id}" is owned by its ${role} lifecycle, which reads its data.`, layer.id, owner,
-      hasAction(program, "editPlot") ? "editPlot" : undefined);
+    // The lifecycle that owns the mark reads its data: it is rebound through
+    // that lifecycle's own editor where it takes data, else through the plot.
+    const editor = `edit${role[0].toUpperCase()}${role.slice(1)}`;
+    const own = hasAction(program, editor) && (ACTION_OPTIONS[editor] ?? []).some(([name]) => name === "data");
+    const owner = own ? layer.id : plotOwner(program, layer.id) ?? layer.id;
+    const use = own ? editor : hasAction(program, "editPlot") ? "editPlot" : undefined;
+    throw chartOwned(`Mark "${layer.id}" is owned by its ${role} lifecycle, which reads its data.`, layer.id, owner, use);
   }
   const source = findDataset(program, layer.data);
   // A plot that derived the rows its mark reads (a dot plot's summary) reads

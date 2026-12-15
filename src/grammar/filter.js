@@ -184,6 +184,10 @@ export function normalizeFilterTransformEdit(transform, patch) {
         }
       }
       modeValue = next;
+    } else if (mode === "predicate" && previousMode === "predicate" && !fieldChanged &&
+      isPlainObject(patch.predicate) && isPlainObject(transform.predicate)) {
+      // A partial comparison patches the stored one: a new value keeps its operator.
+      modeValue = { ...transform.predicate, ...patch.predicate };
     } else {
       modeValue = patch[mode];
     }

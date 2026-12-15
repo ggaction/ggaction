@@ -226,7 +226,7 @@ export function restoreTargetSelections(program, { selections, highlights }, ope
         : groupSelectionSource(next, owner.target, storedSelectionSelector(next, owner)).select);
     } catch (error) {
       throw authoredStateNotKept(operation, {
-        what: `selection "${id}" on "${target}"`, cause: error, target, selection: id,
+        what: `selection "${id}" on "${target}"`, cause: error, target: id,
         guidance: `Revise it with editMarkSelection or release it with removeMarkSelection({ selection: "${id}" }) before this edit.`,
         reason: "selection-not-kept", use: "removeMarkSelection"
       });

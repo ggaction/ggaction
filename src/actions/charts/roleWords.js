@@ -517,8 +517,19 @@ function readSeries({ entry, operation, given, out, foreign, editing }) {
     }
     if (entry.series.length === 0) throw noSuchRole(operation, entry, word);
     const target = entry.series[0];
-    put(out, operation, "series", word, target, target === "groupBy" ? spec(value)?.field ?? value : value);
+    put(out, operation, "series", word, target, target === "groupBy" ? spec(value)?.field ?? value : oneSeriesField(operation, word, value));
   }
+}
+
+// A series word written as a list (`groupBy: ["s"]`, as a grouping takes it)
+// names the one field a kind's single series word takes: a list of one is
+// that field; a list of several is refused with them as the choice.
+function oneSeriesField(operation, word, value) {
+  if (!Array.isArray(value)) return value;
+  if (value.length === 1 && typeof value[0] === "string") return value[0];
+  throw annotateError(new TypeError(`${operation} ${word} names one field for its series; name one of them.`),
+    { code: "invalid-value", reason: "bad-value", optionPath: word,
+      ...(value.every(field => typeof field === "string") && value.length > 0 ? { candidates: value } : { expected: "one field name" }) });
 }
 
 // The summary beside the value, under either name. A kind that names it with

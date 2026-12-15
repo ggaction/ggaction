@@ -1,7 +1,7 @@
 import { hasAction, isLibraryProgram } from "./programActions.js";
-import { alternativeUses, getErrorDetails, restateErrorDetails, withoutAdvice } from "./diagnostics.js";
+import { advisedCall, alternativeUses, getErrorDetails, restateErrorDetails, withoutAdvice } from "./diagnostics.js";
 import { isPlainObject } from "./immutable.js";
-import { ACTION_MAKERS, ACTION_OPTIONS } from "./actionContract.js";
+import { ACTION_ADDRESS, ACTION_MAKERS, ACTION_OPTIONS } from "./actionContract.js";
 
 // What a refusal says when it leaves a public action.
 //
@@ -210,16 +210,21 @@ function libraryProgram(program) {
   return proto === null || proto === Object.getPrototypeOf(program) ? program : new proto.constructor({ ...program });
 }
 
-function trial(program, action, options) {
+function trial(program, action, options, address = "target") {
   trials += 1;
-  try { libraryProgram(program)[action](options); return "runs"; }
+  try {
+    const base = libraryProgram(program);
+    // A call that leaves the chart as it is makes nothing: it asks for what to make.
+    return base[action](options) === base ? "asks" : "runs";
+  }
   catch (error) {
     const details = getErrorDetails(error) ?? {};
     // A call that asks for an option, or to choose one of its candidates
     // between parts the chart has, is a call the caller can complete.
     const choice = details.code === "ambiguous-resource" && (details.candidates?.length ?? 0) > 0;
     const asks = (["invalid-option", "invalid-value"].includes(details.code) || choice) && details.reason !== "unknown-option" &&
-      !Object.hasOwn(options, details.optionPath ?? "") && Object.keys(options).every(key => ADDRESS.has(key) || key === "source");
+      !Object.hasOwn(options, details.optionPath ?? "") &&
+      Object.keys(options).every(key => ADDRESS.has(key) || key === "source" || key === address);
     return asks ? "asks" : details;
   }
   finally { trials -= 1; }
@@ -227,15 +232,47 @@ function trial(program, action, options) {
 
 // A refusal names in `use` a call that runs on this chart, called with the
 // resource the refusal names, or asks only for options the caller has to
-// give. The call the thrower named is tried first (an edit in the request's
-// place with the request as written), then the calls it offered besides, and
-// for an edit that found nothing to edit the calls that make what it needs;
-// a call none of which runs is not named. The first that runs is the one.
-// The option an action names the resource it acts on with: `target`, or for
-// an action without one its `id` (`removeData`) or `source` (`reviseData`).
-function addressOf(action) {
-  const names = (Object.hasOwn(ACTION_OPTIONS, action) ? ACTION_OPTIONS[action] : []).map(([name]) => name);
-  return ["target", "id", "source"].find(name => names.includes(name)) ?? "target";
+// give. The call the thrower named is tried first: the full call it advised
+// when it gave one; an edit in the request's place with the request as
+// written, then with only the resource it acts on. A call refused here
+// gives way to the call its own refusal names, tried the same way: a way on
+// of two steps is named by its first step that runs. Then the calls the
+// thrower offered besides, and for an edit that found nothing to edit the
+// calls that make what it needs; a call none of which runs is not named.
+// The option an action names the resource it acts on with, as the action
+// contract declares it: `target`, or `selection` (`removeMarkSelection`),
+// `id` (`removeData`), `source` (`reviseData`) and so on.
+/** The option `action` names the existing resource it acts on with. */
+export function addressOf(action) {
+  return Object.hasOwn(ACTION_ADDRESS, action) ? ACTION_ADDRESS[action] : "target";
+}
+
+// The resource a use acts on: the one the refusal named, or the one whose
+// id the request takes.
+const useAddress = details => details.target ?? (details.code === "duplicate-id" ? details.resourceId : undefined);
+
+// How the call `use` fares, tried as the refusal advises it.
+function triedUse(program, operation, request, details, error, use) {
+  const missing = details.code === "missing-resource" || details.reason === "missing-resource";
+  // A create action restating a request under a taken id names it by `id`.
+  const key = details.code === "duplicate-id" && use === operation ? "id" : addressOf(use);
+  const address = useAddress(details);
+  const at = address === undefined ? {} : { [key]: address };
+  const advised = advisedCall(error);
+  // A call that edits in the request's place, or revises what a taken id
+  // names, takes the request as written; a call that makes the missing
+  // resource takes only what it names.
+  const restated = (missing && use.startsWith("edit")) || details.code === "duplicate-id";
+  const options = restated
+    ? Object.fromEntries(Object.entries(request).filter(([name]) => !ADDRESS.has(name) && name !== key)) : undefined;
+  const calls = advised !== undefined && use === details.use ? [advised]
+    : options === undefined ? [at] : [{ ...options, ...at }, at];
+  let verdict;
+  for (const call of calls) {
+    verdict = trial(program, use, call, key);
+    if (verdict === "runs" || verdict === "asks") return verdict;
+  }
+  return verdict;
 }
 
 function verifiedUse(operation, args, details, program, error) {
@@ -248,23 +285,16 @@ function verifiedUse(operation, args, details, program, error) {
     (details.candidates?.length ?? 0) > 0) return undefined;
   const callable = use => typeof use === "string" && hasAction(program, use);
   if (callable(details.use)) {
-    // A call that edits in the request's place takes the request as written;
-    // a call that makes the missing resource takes only what it names.
-    // A taken id is revised by the request restated with that id.
-    const restated = (missing && details.use.startsWith("edit")) || (details.code === "duplicate-id" && details.use === operation);
-    const options = restated ? Object.fromEntries(Object.entries(request).filter(([key]) => !ADDRESS.has(key))) : {};
-    // The resource a use acts on: the one the request named, or the one whose
-    // id the request takes.
-    const address = details.target ?? (details.code === "duplicate-id" ? details.resourceId : undefined);
-    const at = key => address === undefined ? {} : { [key]: address };
-    // A taken id: the request restated under that id, or the call that
-    // revises the resource the id names.
-    const calls = restated && details.code === "duplicate-id"
-      ? [{ ...options, ...at("id") }, at(addressOf(details.use))]
-      : [{ ...at(addressOf(details.use)), ...options }];
-    for (const call of calls) {
-      const verdict = trial(program, details.use, call);
-      if (verdict === "runs" || verdict === "asks") return undefined;
+    const verdict = triedUse(program, operation, request, details, error, details.use);
+    if (verdict === "runs" || verdict === "asks") return undefined;
+    // Refused here: the call its refusal names is the next step.
+    const next = verdict.use;
+    if (callable(next) && next !== details.use && next !== operation) {
+      const step = { ...details, target: verdict.target, code: verdict.code, reason: verdict.reason };
+      const fared = triedUse(program, operation, request, step, error, next);
+      if (fared === "runs" || fared === "asks") {
+        return { use: next, target: verdict.target, advice: ` ${details.use} is refused on this chart; ${next}(...) is the call that runs here.` };
+      }
     }
   }
   const offered = [...alternativeUses(error), ...(missing && Object.hasOwn(ACTION_MAKERS, operation) ? ACTION_MAKERS[operation] : [])];
@@ -376,6 +406,7 @@ export function stateRefusal(error, { program, args: request } = {}) {
   const given = { ...stated, ...found, ...made };
   if (made !== undefined && made.use !== stated.use) {
     delete given.target;
+    if (made.target !== undefined) given.target = made.target;
     if (made.use === undefined) delete given.use;
   }
   const typed = given.code !== undefined && given.code !== "action-failed";
@@ -404,7 +435,7 @@ export function stateRefusal(error, { program, args: request } = {}) {
     // not run here is not advised.
     const own = stated.use === undefined ? error.message : withoutAdvice(error) ?? error.message;
     const missing = code === "missing-resource" || reason === "missing-resource";
-    const advice = made.use === undefined ? "" : missing ? ` ${made.use}(...) makes it.` : ` ${made.use}(...) is the call that runs here.`;
+    const advice = made.use === undefined ? "" : made.advice ?? (missing ? ` ${made.use}(...) makes it.` : ` ${made.use}(...) is the call that runs here.`);
     if (own !== error.message || advice !== "") refusal = new error.constructor(`${own}${advice}`, { cause: error });
   }
   if (ROOM_REASONS.includes(reason) && details.use === undefined && strictCanvas(program) &&
