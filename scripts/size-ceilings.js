@@ -24,7 +24,7 @@ import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 
-// 20 since the append-only editing work that follows 0.0.29. The plot record,
+// 22 since the append-only editing work that follows 0.0.29. The plot record,
 // role words, typed refusals and the intent that edits carry grew the packed
 // package to 10.7% over the 0.0.29 artifact (2,097,155 bytes), which took the
 // margin from 10 to 12; the inspection surface (listPlots, the typed plot
@@ -33,8 +33,11 @@ const root = fileURLToPath(new URL("../", import.meta.url));
 // vocabulary and layering work of the same upgrade still to land. That work
 // (every refusal typed with a way on, one table of neighbouring option words,
 // legend settings that wait, the Basic entry's typed stubs) measured 18.2%
-// (2,240,571 bytes), so the margin is 20. 0.0.30 records its own sizes, so
-// this margin only spans the one upgrade.
+// (2,240,571 bytes), which took the margin to 20. The last round of the same
+// upgrade (action cards that list each action's refusals, generated action
+// facts written one record per line, the examples and pages of editing by
+// appending) measured 20.3% (2,279,250 bytes), so the margin is 22. 0.0.30
+// records its own sizes, so this margin only spans the one upgrade.
 //
 // How a release resets it: the release commit that runs
 // scripts/record-release-sizes.js (new release sizes, so every ceiling is
@@ -45,7 +48,7 @@ const root = fileURLToPath(new URL("../", import.meta.url));
 // by record-release-sizes.js) and the current CHANGELOG section;
 // test/contracts/size-ceilings.test.js checks both.
 export const BASE_SIZE_MARGIN_PERCENT = 10;
-export const SIZE_MARGIN_PERCENT = 20;
+export const SIZE_MARGIN_PERCENT = 22;
 export const SIZE_STEPS = Object.freeze({ bytes: 1000, entries: 10 });
 export const RELEASE_SIZES_FILE = path.join(root, "scripts/release-sizes.json");
 export const MEASURED_SIZES_DIRECTORY = path.join(root, ".artifacts/sizes");

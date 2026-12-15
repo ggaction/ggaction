@@ -117,7 +117,7 @@ another kind. See
 
 Use `createLinePlot`, `createBarPlot`, `createHistogram`, and `createHeatmap` for
 the other basic Cartesian charts. For a page that only creates these charts,
-the `ggaction/basic` entry is smaller: at most 517,000 bytes gzipped, against
+the `ggaction/basic` entry is smaller: at most 526,000 bytes gzipped, against
 the full entry's editing, selection, composition, alternative coordinates, and
 statistical layers. See the
 [Basic Charts API](https://ggaction.github.io/ggaction/api/basic-charts/).

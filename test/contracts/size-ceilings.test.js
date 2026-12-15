@@ -17,7 +17,7 @@ const root = fileURLToPath(new URL("../../", import.meta.url));
 const read = file => readFileSync(path.join(root, file), "utf8");
 
 test("a ceiling is the release size plus the stated margin, rounded up to its step", () => {
-  assert.equal(SIZE_MARGIN_PERCENT, 20);
+  assert.equal(SIZE_MARGIN_PERCENT, 22);
   assert.equal(sizeCeiling(10_000), 12_000);
   assert.equal(sizeCeiling(12_500), 15_000);
   assert.equal(sizeCeiling(12_501), 16_000);
