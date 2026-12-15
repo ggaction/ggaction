@@ -1,3 +1,4 @@
+import { hasAction } from "../core/programActions.js";
 import { resolveRegisteredSelection } from "../materialization/selection/expression.js";
 import { cloneAndFreeze } from "../core/immutable.js";
 import { namespaceItemKey, unnamespaceItemKey } from "../grammar/schemas/graphicIdentity.js";
@@ -53,7 +54,7 @@ function address(target, includeId) {
 }
 
 function requireMethod(program, method) {
-  if (typeof program[method] !== "function") throw new Error(`This program does not support ${method}.`);
+  if (!hasAction(program, method)) throw new Error(`This program does not support ${method}.`);
 }
 function invoke(program, method, args) {
   requireMethod(program, method);

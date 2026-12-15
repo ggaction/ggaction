@@ -12,6 +12,7 @@ test("Basic encoding reassignment retains its existing public editor and Full re
  try{
   const file=path.join(directory,"consumer.mts");await writeFile(file,`
 import {chart} from ${JSON.stringify(path.join(root,"types/basic.js"))};
+import {chart as full} from ${JSON.stringify(path.join(root,"types/index.js"))};
 import {serializeProgram,deserializeProgram} from ${JSON.stringify(path.join(root,"types/persistence.js"))};
 const p=chart().createCanvas().createData({values:[{x:0,y:1,g:"a"},{x:1,y:2,g:"b"}]})
  .createLinePlot({x:"x",y:"y",guides:false})
@@ -19,7 +20,8 @@ const p=chart().createCanvas().createData({values:[{x:0,y:1,g:"a"},{x:1,y:2,g:"b
 p.encodeX({field:"x",scale:{domain:[0,10]}});
 p.encodeStrokeDash({field:"g",scale:{domain:["a"],unknown:[]}});
 const restored=deserializeProgram(serializeProgram(p));
-restored.editScale({id:"strokeDash",range:["solid"]});
+// A restored Basic program is Basic: the Full editors are reached by continuing it in the full entry.
+full(restored).editScale({id:"strokeDash",range:["solid"]});
 // @ts-expect-error Basic still exposes no generic scale editor
 p.editScale({id:"strokeDash",range:["solid"]});
 // @ts-expect-error Basic still exposes no focused scale editor

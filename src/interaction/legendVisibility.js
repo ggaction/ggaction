@@ -1,3 +1,4 @@
+import { hasAction } from "../core/programActions.js";
 import { cloneAndFreeze } from "../core/immutable.js";
 import { validateWorkLimit } from "../core/validation.js";
 import { LEGEND_CHANNELS } from "../core/vocabulary.js";
@@ -10,7 +11,7 @@ import { interactionOwner } from "./selection.js";
 import { hitLegendCategory } from "./legendCategory.js";
 
 export function resolveLegendVisibility(program, binding, allowMissing = false) {
-  if (typeof program.setMarkVisibility !== "function" || typeof program.removeMarkVisibility !== "function") throw new Error("Legend visibility requires native visibility editors.");
+  if (!hasAction(program, "setMarkVisibility") || !hasAction(program, "removeMarkVisibility")) throw new Error("Legend visibility requires native visibility editors.");
   const owner = interactionOwner(program, binding.target, allowMissing);
   if (!owner) return null;
   if (owner.view.compositionSpec?.type === "facet" || owner.target.facetSource) throw new Error("Legend visibility cannot infer geometry for a facet source.");

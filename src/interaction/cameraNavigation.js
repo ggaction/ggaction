@@ -1,3 +1,4 @@
+import { hasAction } from "../core/programActions.js";
 import { cloneAndFreeze, freezeOwned } from "../core/immutable.js";
 import { validateWorkLimit } from "../core/validation.js";
 import { findStoredResource, requireStoredResource } from "../selectors/resources.js";
@@ -12,7 +13,7 @@ import { interactionOptions as options } from "./input.js";
 export function resolveCameraNavigation(program, binding, allowMissing = false) {
   const owner = interactionOwner(program, binding.target, allowMissing);
   if (!owner || (allowMissing && !findStoredResource(owner.view, "projection", owner.target.id))) return null;
-  if (typeof program.navigateProjection !== "function") throw new Error("Camera navigation requires Full projection navigation.");
+  if (!hasAction(program, "navigateProjection")) throw new Error("Camera navigation requires Full projection navigation.");
   if (owner.target.facetSource || owner.view.compositionSpec) throw new Error("Camera navigation requires one concrete projection owner.");
   const projection = requireStoredResource(owner.view, { kind: "projection", id: owner.target.id });
   const parameters = projectionParameters(projection);

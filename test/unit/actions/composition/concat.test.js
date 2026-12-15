@@ -293,7 +293,7 @@ test("rejects invalid composition edits without changing the source", () => {
 
   assert.deepEqual(pair.editCompositionLayout().graphicSpec, pair.graphicSpec, "an edit that states nothing changes nothing");
   assert.throws(
-    () => pair.editCompositionLayout({ align: "middle" }),
+    () => pair.editCompositionLayout({ align: "diagonal" }),
     /Unknown composition align/
   );
   assert.throws(

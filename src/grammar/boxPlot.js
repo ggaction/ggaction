@@ -1,3 +1,4 @@
+import { unknownOption } from "../core/validation.js";
 import { cloneAndFreeze, isPlainObject } from "../core/immutable.js";
 import { quantileSorted, stableDecimal } from "./numeric.js";
 
@@ -85,7 +86,7 @@ function validateOutputs(as, occupied) {
 export function validateBoxTransform(value) {
   if (!isPlainObject(value)) throw new TypeError("Box transform must be a plain object.");
   const unknown = Object.keys(value).find(key => !TRANSFORM_KEYS.includes(key));
-  if (unknown) throw new Error(`Unknown box transform property "${unknown}".`);
+  if (unknown) throw unknownOption(new Error(`Unknown box transform property "${unknown}".`), unknown);
   if (!["boxSummary", "boxOutlier"].includes(value.type)) {
     throw new Error(`Unsupported box transform "${value.type}".`);
   }

@@ -144,7 +144,9 @@ What a Basic program can change after creation is its Canvas (`editCanvas`, and
 `editBarMark`, `editRectMark`), and its axes (`editAxes` and the axis line,
 tick, label, and title editors). `editTitle`, `editPlot`, `switchMark`,
 `reviseData`, and the remove actions are Full actions: build the chart from
-`ggaction` to append them. A Basic refusal names in `use` only a call the Basic
+`ggaction`, or continue the Basic program with `chart(program)` from `ggaction`,
+to append them. Called on a Basic program, a Full action is refused with
+`reason: "entry-action"` and a message naming that way on. A Basic refusal names in `use` only a call the Basic
 program has; when the next step is a Full action, the message says so.
 
 ## Revise or redraw a plot

@@ -162,7 +162,7 @@ test("closed relative shape, finite bounds and persistence reject malformed inpu
   const p = base().createYAxis(), before = serializeProgram(p);
   for (const offset of [{}, { from: "labels" }, { gap: 1 }, { from: "plot", gap: 1 },
     { from: "labels", gap: -1 }, { from: "labels", gap: NaN }, { from: "labels", gap: Infinity },
-    { from: "labels", gap: "1" }, { from: "labels", gap: 1, extra: 1 }, [], null, "labels"]) {
+    { from: "labels", gap: "1" }, { from: "labels", gap: 1, extra: 1 }, [], "labels"]) {
     assert.throws(() => p.editYAxisTitle({ offset }));
   }
   // "auto" is the reset word: on a title no offset was stated for it changes nothing.

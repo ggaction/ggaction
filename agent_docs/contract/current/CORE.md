@@ -22,6 +22,16 @@ Current direct-action contracts for this domain. Shared notation and lifecycle r
 - Extension action(`action()`으로 등록)은 계속 `action-failed`를 받는다.
 - Evidence: `test/contracts/refusal-contract.test.js`, `test/contracts/diagnostics.test.js`.
 
+- Option vocabulary: 같은 뜻의 option은 모든 action에서 이름·값 집합·reset 단어가 하나다. 이웃 단어는
+  `src/core/optionAliases.js`의 한 table에서 읽는다(id/target, data/source, color→fill→stroke, lineWidth/strokeWidth,
+  text/title, value가 맞을 때의 order/direction·order/values, action/method, step/binStep, boundaries/binBoundaries,
+  group `bin`·`predicate`·`where`의 flat/object 양방향, `<channel>Scale`→`channel.scale`, `<x>Size`→`<x>Width`+`<x>Height`).
+  중첩 option object 안에도 같은 읽기를 적용하고, 읽기가 쓴 단어는 다시 읽지 않는다. 값 이웃: `missing`의
+  skip/drop/drop-row/omit/break와 null/empty, `align`의 center/middle·left/start·right/end. `null`은 reset marker로
+  `"auto"`로 읽고, `text: false`(title 편집)는 title 제거다. 두 단어를 함께 쓰면 `option-renamed`다. 모든 unknown
+  option/property 거부는 `invalid-option`/`unknown-option`으로 typed다. Action이 pair의 두 단어를 모두 받는 경우는
+  `test/contracts/option-vocabulary.test.js`에 뜻과 함께 적혀 있어야 한다.
+- Value format: format을 받는 모든 곳은 numeric `[$][,][.precision][f|%|e]`(예: `"$,.0f"`, `".1%"`)와 UTC `%` pattern을 받는다.
 ## Shared Cartesian admission
 
 최상위 Full/Basic action은 최종 immutable candidate의 Cartesian frame을
@@ -52,8 +62,9 @@ assignment는 concrete mark가 생기기 전까지 coordinate reference를 지�
   - Status: Implemented. 비어 있지 않은 color string이며 기본값은 `"white"`다.
   - Effect: concrete Canvas background만 바꾸며 semantic state에는 들어가지 않는다.
 - `margin`
-  - Status: Implemented. non-negative finite scalar 또는 `{ top?, right?, bottom?, left? }`다.
-    scalar는 네 방향에 broadcast되고 partial object는 기본 margin의 나머지 방향을 유지한다.
+  - Status: Implemented. non-negative finite scalar, `"auto"` 또는 `{ top?, right?, bottom?, left? }`다.
+    scalar는 네 방향에 broadcast되고 partial object는 기본 margin의 나머지 방향을 유지한다. `"auto"`(전체 또는
+    방향별)는 기본 margin이다. Reset marker `null`은 option alias table에서 `"auto"`로 읽힌다.
   - Effect: graphical materialization config의 plot bounds를 결정한다. Canvas 생성 시 아직
     consumer가 없으므로 rematerialization은 발생하지 않는다.
 - `plot`
@@ -87,8 +98,8 @@ assignment는 concrete mark가 생기기 전까지 coordinate reference를 지�
 
 ### Formal values — `createCanvas`
 
-- Implemented: `createCanvas({ width?: PositiveFinite; height?: PositiveFinite; background?: NonEmptyString; margin?: Margin; responsive?: false | ResponsiveCanvasOptions; plot?: false | { width: PositiveFinite; height: PositiveFinite }; layout?: "auto" | "strict"; plotBorder?: false | { color?: NonEmptyString; lineWidth?: PositiveFinite; underlay?: boolean } } = {})`
-- Implemented: `margin`을 생략하면 margin은 axis, title, legend를 측정해서 정해진다 (`margin: "auto"` 값은 없다; 생략이 그 의미다). `layout: "auto"`(기본)는 outer size를 유지하고 부족하면 plot 공간을 줄이거나 Canvas를 키우며, `layout: "strict"`는 margin을 정확히 유지하고 `canvas-overflow`로 거부한다.
+- Implemented: `createCanvas({ width?: PositiveFinite; height?: PositiveFinite; background?: NonEmptyString; margin?: Margin | "auto"; responsive?: false | ResponsiveCanvasOptions; plot?: false | { width: PositiveFinite; height: PositiveFinite }; layout?: "auto" | "strict"; plotBorder?: false | { color?: NonEmptyString; lineWidth?: PositiveFinite; underlay?: boolean } } = {})`
+- Implemented: `margin`을 생략하면 margin은 axis, title, legend를 측정해서 정해진다 (`margin: "auto"`와 `null`도 같은 의미이며, `editCanvas({ margin: "auto" })`는 적어 둔 margin을 되돌린다). `layout: "auto"`(기본)는 outer size를 유지하고 부족하면 plot 공간을 줄이거나 Canvas를 키우며, `layout: "strict"`는 margin을 정확히 유지하고 `canvas-overflow`로 거부한다.
 - Proposed (NOT IMPLEMENTED): `{ width?: "auto"; height?: "auto" }`
 
 ### Value coverage — `createCanvas`
@@ -684,6 +695,7 @@ viewport 준비와 실제 rematerialization은 이 후보와 기존 의존 계�
   - Effect: caller-owned 값을 deep clone/freeze하여 immutable source dataset으로 저장한다.
     graphic output은 만들지 않는다.
 - 원본 행 키와 schema의 `name`은 빈 문자열·공백을 포함하여 손실 없이 보존한다. 미사용 빈 열을 제거하거나 이름을 바꾸지 않는다. 명시 schema의 누락 열, 중복 이름, storageType/nullable/optional 검사는 그대로다. 빈 키를 포함한 행도 현재 editable snapshot 형식으로 저장·복원한다.
+- 명시 schema field는 선택적으로 `title`(non-empty string)과 `format`(값 format 문자열: `[$][,][.precision][f|%|e]` 또는 UTC `%…`)을 가진다. 필드를 보여 주는 곳은 이것을 한 번 선언된 표시로 읽는다: 축 제목(aggregate면 `mean(<title>)`), 범주·연속·size·strokeWidth legend의 추론 제목, `"auto"` 축(Cartesian·polar)·legend label format, live tooltip. 작성된 제목·format이 우선한다. 파생 dataset이 그대로 넘기는 필드는 source의 선언을 따르고, 변환이 만든 필드(lineage가 있는 sum, density 등)는 자기 이름을 쓴다. 잘못된 `title`은 `bad-value`, 잘못된 `format`은 format 오류로 쓴 자리에서 거부한다. Evidence: `test/unit/data/field-display.test.js`.
 - 차트/변환 입력·생성 필드 참조, lineage 입력과 resource ID의 non-empty 검증은 완화하지 않는다. 행 보존 변환·revision·facet·persistence는 빈 셀을 유지하고 summary/fold 등은 기존 열 투영 정책을 따른다.
 - 오류: ambiguous omitted ID, invalid/duplicate ID, non-array와 non-object row를 거부한다.
 - Coverage: `test/unit/actions/data/create-data.test.js`가 empty/multiple data, ownership,
@@ -2926,7 +2938,7 @@ type EditableCurrentScale = {
 
 ## Persistence package boundary
 
-Browser-safe `ggaction/persistence`의 네 함수는 action replay 없이 canonical state를 저장·복원한다. Basic program의 snapshot도 Full program으로 돌아온다(Full entry는 Basic의 모든 action을 가진다). `context`는 현재 resource key(`currentData`, `currentMark`, `currentCoordinate`, `currentScale`, `currentGuide`, `currentSelection`, `currentResources`, `compositionCollectedLegends`)만 저장·복원하고 다른 key는 `unsupported-format`·`reason: "unknown-context"`로 거부한다. 이 버전에 없는 trace action은 `reason: "unknown-action"`이다. 현재 editable/graphic format과 Full/Basic/extension/render-only 경계는 [`../../../docs/data-updates.md`](../../../docs/data-updates.md#save-and-restore-snapshots)가 소유한다. `test/unit/persistence/`와 installed package consumer가 codec, immutable editing, 현재 action corpus의 state/SVG 동치 및 malformed input rejection을 검증한다.
+Browser-safe `ggaction/persistence`의 네 함수는 action replay 없이 canonical state를 저장·복원한다. Basic program에서 Full entry에만 있는 action(`DEFAULT_ACTION_METHODS` 중 Basic에 없는 이름)을 부르면 JavaScript `TypeError` 대신 `incompatible-resource`·`reason: "entry-action"`·`action`·`expected: "ggaction"`의 refusal이 나고, 메시지가 `ggaction`의 `chart(program)`을 이름한다. 이 stand-in은 capability가 아니다: 내부 capability 질문은 `hasAction`(src/core/programActions.js)만 읽는다. Basic program의 snapshot은 envelope에 `entry: "basic"`을 기록하고 Basic program으로 돌아온다. `entry`가 없는 snapshot은 Full program으로 돌아오며, 알 수 없는 `entry`는 `snapshot.entry`의 `unsupported-format`으로 거부한다. 복원한 Basic program은 `ggaction`의 `chart(program)`으로 모든 action을 이어 쓴다. `context`는 현재 resource key(`currentData`, `currentMark`, `currentCoordinate`, `currentScale`, `currentGuide`, `currentSelection`, `currentResources`, `compositionCollectedLegends`)만 저장·복원하고 다른 key는 `unsupported-format`·`reason: "unknown-context"`로 거부한다. 이 버전에 없는 trace action은 `reason: "unknown-action"`이다. 현재 editable/graphic format과 Full/Basic/extension/render-only 경계는 [`../../../docs/data-updates.md`](../../../docs/data-updates.md#save-and-restore-snapshots)가 소유한다. `test/unit/persistence/`와 installed package consumer가 codec, immutable editing, 현재 action corpus의 state/SVG 동치 및 malformed input rejection을 검증한다.
 
 ## `createSortedData`
 

@@ -40,7 +40,7 @@ test('whole-group creation/editing and facet/concat owners keep tangential offse
 });
 test('offset validation is atomic and at remains mutually exclusive',()=>{
  const p=unit(),saved=serializeProgram(p);
- for(const alongOffset of [NaN,Infinity,'10',null])assert.throws(()=>p.editLegend({target:'p',channel:'color',alongOffset}),/finite/);
+ for(const alongOffset of [NaN,Infinity,'10'])assert.throws(()=>p.editLegend({target:'p',channel:'color',alongOffset}),/finite/);
  assert.throws(()=>p.editLegend({target:'p',at:{x:10,y:10},alongOffset:1}),/conflicts/);
  assert.equal(serializeProgram(p),saved);
  const free=p.editLegend({target:'p',at:{x:100,y:100}});

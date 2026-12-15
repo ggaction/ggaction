@@ -1,8 +1,7 @@
 import { cloneAndFreeze, isPlainObject } from "../core/immutable.js";
 import {
   validateGeneratedItemLimit,
-  validateNonEmptyString as requireField
-} from "../core/validation.js";
+  validateNonEmptyString as requireField, unknownOption } from "../core/validation.js";
 import { normalizePalette } from "./palettes.js";
 import { interpolateNumber, inverseLerp } from "./numeric.js";
 import { requireFiniteResult } from "./numeric.js";
@@ -29,7 +28,7 @@ function validateEncoding(value, role) {
     property => !ENCODING_PROPERTIES.includes(property)
   );
   if (unknown !== undefined) {
-    throw new Error(`Unknown Horizon ${role} encoding property "${unknown}".`);
+    throw unknownOption(new Error(`Unknown Horizon ${role} encoding property "${unknown}".`), unknown);
   }
   const field = requireField(value.field, `Horizon ${role} field`);
   const fieldType = value.fieldType ?? "quantitative";
@@ -74,7 +73,7 @@ function validatePalette(value = {}) {
     property => !["positive", "negative"].includes(property)
   );
   if (unknown !== undefined) {
-    throw new Error(`Unknown Horizon palette property "${unknown}".`);
+    throw unknownOption(new Error(`Unknown Horizon palette property "${unknown}".`), unknown);
   }
   return {
     positive: normalizePalette(value.positive ?? "blues"),
@@ -123,7 +122,7 @@ export function validateHorizonTransform(transform) {
   ];
   const unknown = Object.keys(transform).find(key => !supported.includes(key));
   if (unknown !== undefined) {
-    throw new Error(`Unknown Horizon transform property "${unknown}".`);
+    throw unknownOption(new Error(`Unknown Horizon transform property "${unknown}".`), unknown);
   }
   if (transform.type !== "horizon") {
     throw new Error(`Unsupported Horizon transform "${transform.type}".`);

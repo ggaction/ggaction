@@ -5,6 +5,49 @@ export function findDataset(program, id) {
 }
 
 
+// How a field is shown: the `title` and `format` its data declared. A field a
+// derived dataset passes through unchanged is the field of its source; a field
+// a transform computes (a sum, a density) is a new field with its own name.
+export function fieldDisplay(program, data, field) {
+  const seen = new Set();
+  let dataset = typeof data === "string" ? findDataset(program, data) : data;
+  while (dataset !== undefined && !seen.has(dataset.id)) {
+    seen.add(dataset.id);
+    const declared = dataset.schema?.fields?.find(candidate => candidate.name === field);
+    if (declared?.title !== undefined || declared?.format !== undefined) {
+      return { ...(declared.title === undefined ? {} : { title: declared.title }), ...(declared.format === undefined ? {} : { format: declared.format }) };
+    }
+    if (declared?.lineage !== undefined || typeof dataset.source !== "string") return {};
+    dataset = findDataset(program, dataset.source);
+  }
+  return {};
+}
+
+/** The title a field is shown with: its declared title, or its name. */
+export function fieldTitle(program, data, field) {
+  return field === undefined ? undefined : fieldDisplay(program, data, field).title ?? field;
+}
+
+/** Labels whose format is not authored take the format the field's data declared; others are unchanged. */
+export function shownLabels(program, data, field, labels) {
+  const format = labels?.format;
+  if (format !== undefined && format !== "auto") return labels;
+  const declared = field === undefined ? undefined : fieldDisplay(program, data, field).format;
+  return declared === undefined ? labels : { ...labels, format: declared };
+}
+
+/** The format the fields drawn on a scale declared, when they declare one and the same. */
+export function scaleFieldFormat(program, scaleId) {
+  const formats = new Set();
+  for (const layer of program.semanticSpec.layers) {
+    for (const encoding of Object.values(layer.encoding ?? {})) {
+      if (encoding?.scale !== scaleId || typeof encoding.field !== "string" || encoding.aggregate === "count") continue;
+      formats.add(fieldDisplay(program, layer.data, encoding.field).format);
+    }
+  }
+  return formats.size === 1 ? [...formats][0] : undefined;
+}
+
 function hasColumn(dataset, field) {
   const schema = dataset.schema;
   if (schema?.completeness === "known" && Array.isArray(schema.fields)) {

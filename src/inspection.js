@@ -1,5 +1,6 @@
+import { hasAction } from "./core/programActions.js";
 import { countItemMissingRows, ITEM_MISSING_MARK_TYPES, resolveItemMissing } from "./grammar/itemMissing.js";
-import { neighbouringOptionNames, optionRoute } from "./core/optionAliases.js";
+import { neighbouringOptionNames, optionRoute, readsInNeighbouringWords } from "./core/optionAliases.js";
 import { ADOPTED_LABEL_POLICY } from "./grammar/responsiveLabels.js";
 import { layoutAdaptations } from "./materialization/guides/layoutAdaptations.js";
 import { resolveTablePlot } from "./materialization/table/plot.js";
@@ -210,8 +211,8 @@ function plotView(program, owner) {
     ...(record?.graphics === undefined ? {} : { graphics: record.graphics }),
     edit: {
       ...(editor === undefined ? {} : { plot: editor }),
-      ...(kind === undefined || typeof program.switchMark !== "function" ? {} : { switch: "switchMark" }),
-      ...(typeof program.removeMark === "function" ? { remove: "removeMark" } : {})
+      ...(kind === undefined || !hasAction(program, "switchMark") ? {} : { switch: "switchMark" }),
+      ...(hasAction(program, "removeMark") ? { remove: "removeMark" } : {})
     }
   };
 }
@@ -461,7 +462,7 @@ function describeStatically(program, { action, target, options = {} } = {}) {
       });
     }
   }
-  const fn = program[action];
+  const fn = hasAction(program, action) ? program[action] : undefined;
   const metadata = typeof fn === "function" ? getWrappedActionMetadata(fn) : undefined;
   if (metadata === undefined) {
     return cloneAndFreeze({
@@ -510,8 +511,8 @@ function describeStatically(program, { action, target, options = {} } = {}) {
   }
   // A neighbouring word the action reads as its own (optionAliases.js) is not unknown.
   const saidInNeighbouringWords = key => !Object.hasOwn(options, key) ? false
-    : optionRoute(key) !== undefined ? typeof program[optionRoute(key).action] === "function"
-    : neighbouringOptionNames(key).some(name => optionNames.includes(name) && !Object.hasOwn(options, name));
+    : optionRoute(key) !== undefined ? hasAction(program, optionRoute(key).action)
+    : readsInNeighbouringWords(key, options, optionNames, { create: /^create[A-Z]/.test(action) });
   const unknown = Object.keys(options).find(key => !optionNames.includes(key) && !saidInNeighbouringWords(key));
   const required = descriptor?.options.filter(option => option.required).map(option => option.path) ?? [];
   // An inspection target on a mark or dataset is the action's own target.

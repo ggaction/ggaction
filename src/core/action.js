@@ -1,3 +1,4 @@
+import { hasAction } from "./programActions.js";
 import { validateKeys } from "./validation.js";
 import { annotateError, getErrorDetails } from "./diagnostics.js";
 import { DEFAULT_ACTION_METHODS } from "./vocabulary.js";
@@ -7,7 +8,7 @@ import { ownDataProperties } from "./ownData.js";
 import { drainStages } from "./stages.js";
 import { stateRefusal } from "./refusals.js";
 import {
-  neighbouringOptionNames, optionRoute, optionSaidTwice, refusedOptionName, refusesOptionName, routedOptionValue
+  neighbouringReadings, neighbouringValues, optionRoute, removalOf, writtenOptionPath, refusedOptionValue, optionSaidTwice, refusedOption, refusesOptionName, rejectsOptionValue, routedOptionValue
 } from "./optionAliases.js";
 
 const metadataByWrappedAction = new WeakMap();
@@ -74,7 +75,7 @@ const FACET_SOURCE_EXCLUDED = /^(?:_|materialize|rematerialize|replay|editSemant
 
 function replaysOnFacetSource(program, operation) {
   return program.compositionSpec?.type === "facet" && program.actionStack.length === 0 &&
-    typeof program.editFacetSource === "function" && typeof program[operation] === "function" &&
+    hasAction(program, "editFacetSource") && hasAction(program, operation) &&
     DEFAULT_ACTION_METHODS.includes(operation) && !FACET_SOURCE_EXCLUDED.test(operation);
 }
 
@@ -298,7 +299,7 @@ export function registerRequestRefusal(refine) {
 // entry has (the Basic entry has no editPlot) is said in the message instead.
 function callableUse(program, error) {
   const details = getErrorDetails(error);
-  if (typeof details?.use !== "string" || typeof program[details.use] === "function") return error;
+  if (typeof details?.use !== "string" || hasAction(program, details.use)) return error;
   const { use, ...rest } = details;
   return annotateError(new error.constructor(
     `${error.message} This program has no ${use}: the full "ggaction" entry has it; continue this program there with chart(program).${use}(...).`, { cause: error }), rest);
@@ -333,46 +334,97 @@ function asksForNothing(operation, args, details, { outright, authored }) {
 
 // A request the author wrote with a neighbouring word for an option the
 // action names otherwise (`id` for `target`, `source` for `data`, a plural
-// for its singular; see optionAliases.js) is the request they meant: it runs
-// again in the action's own word, and its own answer stands. A word another
-// action owns (`layout`, `stack`) runs as that action after this one. Both
-// words written at once is refused, naming the word the action takes.
-const neighbourRetries = new WeakSet();
+// for its singular, a group written flat; see optionAliases.js), at the top
+// of the call or inside one of its option objects, is the request they meant:
+// it runs again in the action's own words, and its own answer stands. A call
+// with several such words is read one word at a time. A word another action
+// owns (`layout`, `stack`) runs as that action after this one. Both words
+// written at once is refused, naming the word the action takes. A word a
+// reading wrote is not read again: `fill` read as `color` is not then `stroke`.
+const NEIGHBOUR_READINGS = 8;
+const neighbourRetries = new WeakMap();
 function requestInNeighbouringWords(program, operation, args, error) {
-  if (neighbourRetries.has(args)) return undefined;
-  const key = refusedOptionName(error, args);
-  if (key === undefined) return undefined;
-  const route = optionRoute(key);
+  const { budget, read } = neighbourRetries.get(args) ?? { budget: NEIGHBOUR_READINGS, read: [] };
+  if (budget === 0) return undefined;
+  const refused = refusedOption(error, args);
+  if (refused === undefined) {
+    return removalInWords(program, operation, args, error) ?? valueInNeighbouringWords(program, args, error, { budget, read });
+  }
+  const { key, path } = refused;
+  if (read.includes(key)) return undefined;
+  const route = path.length === 0 ? optionRoute(key) : undefined;
   if (route !== undefined) {
-    if (typeof program[route.action] !== "function") return undefined;
+    if (!hasAction(program, route.action)) return undefined;
     const rest = Object.fromEntries(Object.entries(args).filter(([name]) => name !== key));
     const target = typeof args.target === "string" ? args.target
       : /^create[A-Z]/.test(operation) && typeof args.id === "string" ? args.id : undefined;
-    neighbourRetries.add(rest);
+    neighbourRetries.set(rest, { budget: 0, read });
     return function* (run) {
       const made = Object.keys(rest).length === 0 ? program : yield* run(program, rest);
       return made[route.action]({ ...(target === undefined ? {} : { target }), [route.option]: routedOptionValue(route, args[key]) });
     };
   }
-  // A create names what it makes `id`; a `target` there may mean a mark it is
-  // about, so that word is never read as the new id.
-  const candidates = neighbouringOptionNames(key)
-    .filter(name => !(name === "id" && /^create[A-Z]/.test(operation)));
+  const holder = path.reduce((object, name) => object[name], args);
+  const restate = object => path.length === 0 ? object : replaceAtPath(args, path, object);
+  const readings = neighbouringReadings(key, holder, { create: path.length === 0 && /^create[A-Z]/.test(operation) });
   return function* (run) {
-    for (const canonical of candidates) {
-      if (Object.hasOwn(args, canonical)) {
+    for (const reading of readings) {
+      if (reading.saidTwice !== undefined) {
+        const [canonical] = reading.words;
+        if (path.length !== 0) throw optionSaidTwice(error, operation, key, canonical);
         // Whether the action takes the other word is its own answer to the call without this one.
         const without = Object.fromEntries(Object.entries(args).filter(([name]) => name !== key));
-        neighbourRetries.add(without);
+        neighbourRetries.set(without, { budget: 0, read });
         try { yield* run(program, without); } catch (trial) { if (refusesOptionName(trial, canonical)) continue; }
         throw optionSaidTwice(error, operation, key, canonical);
       }
-      const renamed = Object.fromEntries(Object.entries(args).map(([name, value]) => [name === key ? canonical : name, value]));
-      neighbourRetries.add(renamed);
-      try { return yield* run(program, renamed); } catch (retry) { if (!refusesOptionName(retry, canonical)) throw retry; }
+      const request = restate(reading.object);
+      const written = reading.renamed !== undefined || reading.group ? reading.words : [];
+      neighbourRetries.set(request, { budget: budget - 1, read: [...read, ...written] });
+      try { return yield* run(program, request); }
+      catch (retry) {
+        if (reading.words.some(word => refusesOptionName(retry, word))) continue;
+        // A neighbour whose value does not fit was not the word meant; the next may be.
+        if (reading.renamed !== undefined && rejectsOptionValue(retry, reading.renamed)) continue;
+        throw retry;
+      }
     }
     throw error;
   };
+}
+
+// A value the action does not take, written for a word it does, read as the
+// neighbouring value it takes (see optionAliases.js). The reading stands only
+// when the call then runs; otherwise the refusal of the value written stands.
+function valueInNeighbouringWords(program, args, error, { budget, read }) {
+  const key = refusedOptionValue(error, args);
+  if (key === undefined) return undefined;
+  return function* (run) {
+    for (const value of neighbouringValues(key, args[key])) {
+      const request = { ...args, [key]: value };
+      neighbourRetries.set(request, { budget: budget - 1, read });
+      try { return yield* run(program, request); } catch { /* The value written is refused as it was. */ }
+    }
+    throw error;
+  };
+}
+
+// `false` written for the words of a part removes the part (optionAliases.js).
+function removalInWords(program, operation, args, error) {
+  const key = Object.keys(args).find(name => removalOf(program, operation, name, args[name]) !== undefined);
+  if (key === undefined) return undefined;
+  if (writtenOptionPath(error) !== key && !Object.keys(args).every(name => name === key || name === "target")) return undefined;
+  const removal = removalOf(program, operation, key, args[key]);
+  const target = args.target === undefined ? {} : { target: args.target };
+  const rest = Object.fromEntries(Object.entries(args).filter(([name]) => name !== key && name !== "target"));
+  return function* (run) {
+    const made = Object.keys(rest).length === 0 ? program : yield* run(program, { ...rest, ...target });
+    return made[removal.action]({ ...(removal.action.startsWith("edit") ? target : {}), ...removal.options });
+  };
+}
+
+function replaceAtPath(object, [name, ...path], value) {
+  return { ...object, [name]: path.length === 0 ? value : replaceAtPath(object[name], path, value) };
 }
 
 // Counts wrapped calls, so a call can tell whether it made another.

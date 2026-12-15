@@ -5,6 +5,7 @@ import { chart } from "../../src/index.js";
 import { chart as basicChart } from "../../src/basic.js";
 import { assertChartProgramsEquivalent } from "../support/chart-equivalence.js";
 import { assertRenderedPNG } from "../support/png.js";
+import { hasAction } from "../../src/core/programActions.js";
 
 function deepFreeze(value) {
   if (value !== null && typeof value === "object" && !Object.isFrozen(value)) {
@@ -544,5 +545,5 @@ test("rejects invalid block requests atomically", () => {
 
 test("keeps editLegendBlock on the Full surface only", () => {
   assert.equal(typeof chart().editLegendBlock, "function");
-  assert.equal(basicChart().editLegendBlock, undefined);
+  assert.equal(hasAction(basicChart(), "editLegendBlock"), false);
 });

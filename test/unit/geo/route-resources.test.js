@@ -10,6 +10,7 @@ import { decodeValue, encodeValue } from "../../../src/persistence/codec.js";
 import { encodeRowKey } from "../../../src/core/itemIdentity.js";
 import { resolveStoredSelection } from "../../../src/materialization/selection/state.js";
 import { routeGeometryFeatures } from "../../../src/grammar/geo/routes.js";
+import { hasAction } from "../../../src/core/programActions.js";
 
 const get = (p, id) => p.semanticSpec.resources.find(r => r.id === id);
 function base(space = "world") {
@@ -43,7 +44,7 @@ test("route data exposes exact graph row provenance and survives editable restor
   assert.deepEqual(items.map(i => i.rows.map(row => [row.data, row.index])), [[["edges", 0]], [["edges", 1]]]);
   assert.deepEqual(items.map(i => [i.fields.sourceKey, i.fields.targetKey]), [["a", "b"], ["b", "c"]]);
   assert.deepEqual(deserializeProgram(serializeProgram(p)).graphicSpec, p.graphicSpec);
-  assert.equal(typeof basic().createGeoRouteData, "undefined");
+  assert.equal(hasAction(basic(), "createGeoRouteData"), false);
   assert.throws(() => basic().editSemantic({ property: "resource[geometry:route-geometry]", value: geometry }), /registered/);
 });
 test("route, layout, graph and data revisions refresh geometry and fit consumers atomically", () => {

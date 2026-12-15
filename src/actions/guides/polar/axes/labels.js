@@ -1,3 +1,4 @@
+import { scaleFieldFormat } from "../../../../selectors/datasets.js";
 import { duplicateGuide, guideBinding } from "../../singular.js";
 import { mapPolarGuideValues } from "../../../../materialization/guides/tickValues.js";
 import { materializeHardTextLines } from "../../../../materialization/textLines.js";
@@ -108,8 +109,8 @@ function resolveLabelConfig(program, kind, args, resources, previous) {
     offset: args.offset ?? previous?.offset ?? axisThemeOffset(program.materializationConfigs.theme, "labels") ?? (kind === "theta"
       ? POLAR_AXIS_DEFAULTS.labels.thetaOffset
       : POLAR_AXIS_DEFAULTS.labels.radiusOffset),
-    format: args.format ?? previous?.format ??
-      POLAR_AXIS_DEFAULTS.labels.format,
+    format: ((format) => format === "auto" || format === undefined ? scaleFieldFormat(program, resources.scale) ?? format : format)(
+      args.format ?? previous?.format ?? POLAR_AXIS_DEFAULTS.labels.format),
     color: args.color ?? previous?.color ?? POLAR_AXIS_DEFAULTS.labels.color,
     fontSize: args.fontSize ?? previous?.fontSize ?? typography.fontSize ??
       POLAR_AXIS_DEFAULTS.labels.fontSize,

@@ -1,3 +1,4 @@
+import { scaleFieldFormat } from "../../../selectors/datasets.js";
 import { annotateError } from "../../../core/diagnostics.js";
 import { valuesFromTickConfig, assertGuideValuesInDomain } from "../../../materialization/guides/tickValues.js";
 import { withDeferredAxisLabelSync } from "../../../materialization/guides/axisLabelSync.js";
@@ -74,8 +75,10 @@ function normalizeLabelLayout(config, args, operation) {
   const next = { ...config };
   delete next.responsiveResult;
   if (Object.hasOwn(args, "responsive")) {
-    if (args.responsive === false) delete next.responsive;
-    else next.responsive = normalizeResponsiveLabels(args.responsive);
+    // false removes the policy and "auto" returns to the default (none authored);
+    // true is the default policy. Any Canvas measures it.
+    if (args.responsive === false || args.responsive === "auto") delete next.responsive;
+    else next.responsive = normalizeResponsiveLabels(args.responsive === true ? {} : args.responsive);
   }
   next.rotation = Object.hasOwn(args, "rotation")
     ? resolveRotation(args.rotation, `${operation} rotation`)
@@ -169,8 +172,10 @@ function validateConfig(channel, config) {
 
 function normalizeAxisLabelConfig(program, config, args, operation) {
   const next = { ...config };
-  if (Object.hasOwn(args, "responsive") && args.responsive !== false && program.materializationConfigs.canvas?.responsive === undefined) {
-    throw new Error("Responsive axis labels require Canvas responsive mode.");
+  // "auto" labels show values in the format their field declared with its data.
+  if (next.format === "auto" || next.format === undefined) {
+    const declared = scaleFieldFormat(program, next.scale);
+    if (declared !== undefined) next.format = declared;
   }
   if (args.flushThreshold === "auto") delete next.flushThreshold;
   for (const [property, normalize] of [

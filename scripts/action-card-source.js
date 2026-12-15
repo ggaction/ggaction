@@ -775,10 +775,13 @@ export function compactActionCardByteLimit(name) {
   // (`editableVia`: removeLegend, removeMark, …): at most 24 bytes more.
   // Guide offsets take the reset word "auto": on axis labels that is two more
   // literals and two inference rows (offset, alongOffset). createXAxisLabels
-  // measures 3624 bytes and createYAxisLabels 3620.
+  // measures 3624 bytes and createYAxisLabels 3620. Label `responsive` now takes
+  // true (the default policy) and "auto" on any Canvas: 3689 bytes, ceiling 3694.
+  // createDensityPlot also takes xScale/yScale, the scale words of every other
+  // plot (read as its value or density scale): 4183 bytes, ceiling 4184.
   return 180 + 24 + roleWords + ({editMarkSelection: 3430, editLegend: 4505, createLegend: 3873, createMarkLabels: 3890,
     createAnnotation: 4090, editAnnotation: 3600, createRegressionPlot: 3515, createReferenceBand: 3655,
-    createXAxisLabels: 3425, createYAxisLabels: 3425}[name] ?? 3360);
+    createXAxisLabels: 3490, createYAxisLabels: 3490, createDensityPlot: 3640}[name] ?? 3360);
 }
 
 export async function buildActionCards() {

@@ -1,3 +1,4 @@
+import { hasAction } from "../../core/programActions.js";
 import { registerRequestRefusal } from "../../core/action.js";
 import { annotateError, getErrorDetails } from "../../core/diagnostics.js";
 import { isPlainObject } from "../../core/immutable.js";
@@ -92,14 +93,14 @@ function statisticUndefined(source, args, error, operation) {
     // Otherwise the plot's statistic is changed first, and the request follows.
     for (const target of restated.count > 0 ? [] : targets()) {
       const lead = `target: "${target}"`;
-      if (typeof source.editPlot === "function" &&
+      if (hasAction(source, "editPlot") &&
         draws(() => replay(source.editPlot({ target, aggregate: replacement })))) {
         return guided(error, details, "editPlot", "Give the plot a statistic every group has first, " +
           `${sketch("editPlot", ["aggregate"], replacement, lead)}, then this call again.`, target);
       }
       // A kind that draws one mark per row takes its statistic when it is drawn.
       const kind = plotKindOfAction(plotRecord(source, target)?.action);
-      if (kind !== undefined && typeof source.switchMark === "function" &&
+      if (kind !== undefined && hasAction(source, "switchMark") &&
         draws(() => replay(source.switchMark({ target, to: kind, aggregate: replacement })))) {
         return guided(error, details, "switchMark", "Give the plot a statistic every group has first, " +
           `${sketch("switchMark", ["aggregate"], replacement, `${lead}, to: "${kind}"`)}, then this call again.`, target);

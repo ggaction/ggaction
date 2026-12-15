@@ -5,6 +5,7 @@ import { chart as basicChart } from "ggaction/basic";
 import { chart } from "ggaction";
 import { getErrorDetails } from "ggaction/diagnostics";
 import { renderToSVG } from "ggaction/svg";
+import { hasAction } from "../../../../src/core/programActions.js";
 
 // chart(program) from the full entry continues a ggaction/basic program with
 // every action: the same state, trace and history, now with the full methods.
@@ -16,7 +17,7 @@ const basic = () => basicChart().createCanvas({ width: 400, height: 300 }).creat
 test("chart(program) continues a Basic program in the full entry with the same state", () => {
   const program = basic();
   const full = chart(program);
-  assert.equal(typeof program.editPlot, "undefined");
+  assert.equal(hasAction(program, "editPlot"), false);
   assert.equal(typeof full.editPlot, "function");
   assert.deepEqual(full.semanticSpec, program.semanticSpec);
   assert.deepEqual(full.trace, program.trace);

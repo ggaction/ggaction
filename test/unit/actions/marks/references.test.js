@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { chart } from "../../../../src/index.js";
 import { chart as basic } from "../../../../src/basic.js";
+import { hasAction } from "../../../../src/core/programActions.js";
 
 function base(values = [{ x: 0, y: 0 }, { x: 10, y: 10 }]) {
   return chart().createCanvas({ width: 480, height: 320, margin: 40 }).createData({ values });
@@ -56,8 +57,8 @@ test("data references share inferred source bindings through visible lower actio
   assert.equal(layer(p, "referenceBand").data, "data");
   assert.deepEqual(p.trace.children.at(-1).children.map(child => child.op), ["createRectMark", "encodeX", "encodeX2"]);
   assert.equal(source.semanticSpec.layers.length, 1);
-  assert.equal(basic().createReferenceLine, undefined);
-  assert.equal(basic().createReferenceBand, undefined);
+  assert.equal(hasAction(basic(), "createReferenceLine"), false);
+  assert.equal(hasAction(basic(), "createReferenceBand"), false);
 });
 
 test("plot references are row-independent, use bottom-to-top y fractions and resize", () => {

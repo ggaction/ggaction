@@ -83,7 +83,8 @@ test("component recreation, scale/Canvas refresh, persistence and facets retain 
 
 test("invalid frame edits and malformed persisted frames reject atomically", () => {
   const p = base().createXAxis(), before = serializeProgram(p);
-  for (const offset of [-1, NaN, Infinity, undefined, null, "20"]) {
+  // null is the reset marker, read as "auto" (option-neighbouring-words.test.js).
+  for (const offset of [-1, NaN, Infinity, undefined, "20"]) {
     assert.throws(() => p.editXAxis({ offset }));
     assert.throws(() => base().createXAxis({ offset }));
   }

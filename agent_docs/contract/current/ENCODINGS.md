@@ -196,7 +196,7 @@ Full과 같은 shared-consumer preflight와 wrapped scale/mark/guide 재물질�
 입력은 원래 program/caller data/trace를 보존한다. Incomplete 유효한 mark 선언도 유지한다.
 공개 editScale/focused scale editor/editLegend/removeLegend를 Basic에 등록하거나 선언하지 않는다.
 기존 scale 타입 전환은 Full 또는 Basic의 새 scale ID 경계를 유지한다. Basic 내부 trace의
-기존 editScale op는 builtin으로 저장할 수 있고 deserializeProgram은 기존 계약대로 Full을 반환한다.
+기존 editScale op는 builtin으로 저장할 수 있고 deserializeProgram은 저장한 entry(Basic)의 program을 반환한다.
 Evidence: `test/unit/actions/encodings/basic-scale-reassignment.test.js`, `test/contracts/basic-scale-reassignment-types.test.js`.
 
 ## `removeEncoding`

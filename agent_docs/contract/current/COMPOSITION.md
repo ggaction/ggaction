@@ -805,15 +805,19 @@ Evidence: `test/unit/layout/facet-top-lane.test.js`, `test/unit/actions/composit
 
 ## `insertCompositionChild`
 
-- Signature: `insertCompositionChild({ id, program, before?, after? })`.
-- Adds one complete unit or nested composition under a new stable ID. `before` and `after` are mutually exclusive;
+- Signature: `insertCompositionChild({ id?, program, before?, after? })`.
+- Adds one complete unit or nested composition under a new stable ID. `id`를 생략하면 program이 가진 plot이 하나일 때
+  그 plot id가 slot ID가 된다. plot이 하나가 아니거나 그 ID가 이미 있으면 `role-missing`(`optionPath: "id"`,
+  `use: "insertCompositionChild"`, `candidates: ["view-N"]`)으로 거부한다.
+- hconcat/vconcat에서 id 없이 준 child도 plot이 하나면 그 plot id가 slot ID다. 같은 plot id를 가진 child가 둘
+  이상이거나 plot이 하나가 아니면 위치 기준 `view-N`이다. Evidence: `test/unit/actions/composition/slot-ids.test.js`. `before` and `after` are mutually exclusive;
   omission appends. The referenced anchor must exist. Child validation precedes all state changes.
 - Available only on concat compositions. The ordered child list is canonical and the complete namespaced snapshot is
   rematerialized without changing sibling references.
 
 ### Formal values — `insertCompositionChild`
 
-- Implemented: `insertCompositionChild({ id: UserId; program: CompleteChartProgram; before?: UserId; after?: UserId }): ChartProgram`, with `before` and `after` mutually exclusive.
+- Implemented: `insertCompositionChild({ id?: UserId; program: CompleteChartProgram; before?: UserId; after?: UserId }): ChartProgram`, with `before` and `after` mutually exclusive.
 - Proposed (NOT IMPLEMENTED): —
 
 ### Value coverage — `insertCompositionChild`

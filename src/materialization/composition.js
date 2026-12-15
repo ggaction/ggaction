@@ -1,3 +1,4 @@
+import { hasAction } from "../core/programActions.js";
 import { resolveConcreteGraphicBounds, resolveGraphicParentOffset } from "../grammar/schemas/graphicBounds.js";
 import { layoutCompositionLegends } from "../layout/compositionLegend.js";
 import { compositionLegends } from "./compositionLegends.js";
@@ -184,7 +185,7 @@ function resizeChildForSnapshot(program, placement) {
   if (program.compositionSpec !== undefined) {
     return program;
   }
-  if (typeof program.editCanvas !== "function") {
+  if (!hasAction(program, "editCanvas")) {
     throw new Error("Automatic composition sizing requires child editCanvas support.");
   }
   return program.editCanvas({

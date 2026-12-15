@@ -1,3 +1,4 @@
+import { fieldTitle, shownLabels } from "../../../../selectors/datasets.js";
 import { annotateError } from "../../../../core/diagnostics.js";
 
 
@@ -42,7 +43,8 @@ export function resolveGradientConfig(program, config, channel = "color") {
   const binOwner = Object.entries(program.materializationConfigs.data?.bin2d ?? {})
     .find(([, config]) => config.current === layer.data)?.[0] ?? layer.data;
   const binTransform = findDataset(program, layer.data)?.transform?.find(transform => transform.type === 'bin2d');
-  const inferredTitle = inferBin2DFieldTitle(binTransform, binOwner, encoding.field);
+  const binTitle = inferBin2DFieldTitle(binTransform, binOwner, encoding.field);
+  const inferredTitle = binTitle === encoding.field ? fieldTitle(program, layer.data, encoding.field) : binTitle;
   return {
     layer,
     encoding,
@@ -53,6 +55,7 @@ export function resolveGradientConfig(program, config, channel = "color") {
       scale: encoding.scale,
       fieldType: encoding.fieldType,
       title: config.inferredTitle ? inferredTitle : config.title,
+      labels: shownLabels(program, layer.data, encoding.field, config.labels),
       domain: scale.domain
     }
   };

@@ -1,4 +1,4 @@
-import { requireStringValue as nonEmptyString } from "../core/validation.js";
+import { requireStringValue as nonEmptyString, unknownOption } from "../core/validation.js";
 import { isGroupValue } from "./transformKeys.js";
 import { cloneAndFreeze, isPlainObject } from "../core/immutable.js";
 import { aggregateScalarValues, undefinedStatistic } from "./aggregate.js";
@@ -70,7 +70,7 @@ export function validateIntervalTransform(transform) {
     key => !TRANSFORM_KEYS.includes(key)
   );
   if (unknown !== undefined) {
-    throw new Error(`Unknown interval transform property "${unknown}".`);
+    throw unknownOption(new Error(`Unknown interval transform property "${unknown}".`), unknown);
   }
   if (transform.type !== "interval") {
     throw new Error(`Unsupported interval transform "${transform.type}".`);

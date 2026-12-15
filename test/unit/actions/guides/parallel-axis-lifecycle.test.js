@@ -3,6 +3,7 @@ import test from "node:test";
 import { chart } from "../../../../src/index.js";
 import { chart as basicChart } from "../../../../src/basic.js";
 import { assertAtomicFailures, assertLeavesChartUnchanged } from "../../../support/program-state.js";
+import { hasAction } from "../../../../src/core/programActions.js";
 
 const parts = ["line", "ticks", "labels", "title"];
 const rows = [
@@ -130,7 +131,7 @@ test("validates selectors, whole proposals, missing components, and Basic bounda
   assertLeavesChartUnchanged(empty, () => empty.removeParallelAxes());
   assert.throws(() => p.editParallelAxis({}), /field must be a non-empty string/);
   for (const operation of ["createParallelAxes", "createParallelAxis", "editParallelAxis", "removeParallelAxis", "removeParallelAxes"]) {
-    assert.equal(basicChart()[operation], undefined);
+    assert.equal(hasAction(basicChart(), operation), false);
   }
 });
 

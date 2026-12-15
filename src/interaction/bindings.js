@@ -1,3 +1,4 @@
+import { hasAction } from "../core/programActions.js";
 import { reconcileSelections } from "./reconciliation.js";
 import { findNativeMarkFilterDataset, findMarkVisibilityDataset, requireMaterializedDataset } from "../selectors/datasets.js";
 import { activeGraphFilter } from "../selectors/graphFilters.js";
@@ -61,7 +62,7 @@ export function normalizeSelectionLinks(program, input) {
 
 function unfilteredTarget(program, link, actual, cache) {
   if (!actual || !link.filter) return { program, target: actual, filtered: actual };
-  if (typeof program.filterMarks !== "function" || typeof program.removeMarkFilter !== "function") throw new Error("Linked filters require the native filter editors.");
+  if (!hasAction(program, "filterMarks") || !hasAction(program, "removeMarkFilter")) throw new Error("Linked filters require the native filter editors.");
   const layer = requireLayer(actual.view, link.target.id);
   const visibility = findMarkVisibilityDataset(actual.view, layer)?.transform[0].visibility;
   const filtered = findNativeMarkFilterDataset(actual.view, layer) || activeGraphFilter(actual.view, layer);

@@ -6,6 +6,7 @@ import {
   assertAtomicFailures,
   requireTestScale
 } from "../../../support/program-state.js";
+import { hasAction } from "../../../../src/core/programActions.js";
 
 const rows = Object.freeze([
   Object.freeze({ x: -5, y: 1, group: "a" }),
@@ -224,7 +225,7 @@ test("position-bound discrete scales still reject palette ranges atomically", ()
 test("Basic keeps palette range creation and the Full-only generic edit boundary", () => {
   const original=basicChart().createScale({id:"color",type:"ordinal",domain:[1,"1",true],
     range:{palette:{name:"viridis",count:5,extent:[0.1,0.9]}}});
-  assert.equal(typeof original.editScale,"undefined");
+  assert.equal(hasAction(original, "editScale"), false);
   const attached=original.createCanvas({width:400,height:300,margin:40})
     .createData({values:[{x:0,y:1,group:1},{x:1,y:2,group:"1"},{x:2,y:3,group:true}]})
     .createPointMark({id:"points"}).encodeX({field:"x"}).encodeY({field:"y"})

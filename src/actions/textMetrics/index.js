@@ -1,3 +1,4 @@
+import { hasAction } from "../../core/programActions.js";
 import { withRetainedFacetDomains } from "../../materialization/facetScaleContext.js";
 import { action, closedAction } from "../../core/action.js";
 import { nothingThere } from "../../core/diagnostics.js";
@@ -8,7 +9,7 @@ import { validateFontMetricBindings, inheritFontMetricResources } from "../../ma
 import { readPreparedTextMetrics } from "../../resources/textMetrics.js";
 
 function metricsProgram(parent, child) {
-  return typeof child.applyTextMetrics === "function" ? child : new parent.constructor({
+  return hasAction(child, "applyTextMetrics") ? child : new parent.constructor({
     ...child, actionSequence: child._actionSequence
   });
 }

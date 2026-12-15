@@ -1,4 +1,4 @@
-import { nothingStated } from "../../core/diagnostics.js";
+import { annotateError, nothingStated } from "../../core/diagnostics.js";
 import { createPartitionPlot, editPartitionPlot } from "./partition.js";
 import { closedAction } from "../../core/action.js";
 import { normalizeHierarchyPlot, validateHierarchyPlotDefinition } from "../../grammar/hierarchy/plot.js";
@@ -32,9 +32,13 @@ export const materializeTreemapPlot = /* @__PURE__ */ materializer("treemap", "m
 function facade(method, editing) {
   const name = method === "tree" ? "TreePlot" : "TreemapPlot", op = `${editing ? "edit" : "create"}${name}`;
   const styleOptions = ["origin", "clip", "labels", ...(method === "tree" ? ["nodes", "links"] : ["cells"])];
+  // A treemap, like every other plot, is made from rows: category (one field
+  // or the fields from outer to inner) and value make its hierarchy.
+  const rowOptions = method === "treemap" && !editing ? ["data", "category", "value"] : [];
   return closedAction({ op, description: `${editing ? "Edit" : "Create"} a resource-backed ${method} plot.` },
-    [editing ? "target" : "id", "layout", ...styleOptions], function (args = {}) {
+    [editing ? "target" : "id", "layout", ...rowOptions, ...styleOptions], function (args = {}) {
       if (editing && !Object.keys(args).some(key => key !== "target")) throw nothingStated(new TypeError(`${op} requires a nonempty patch.`));
+      if (rowOptions.some(key => Object.hasOwn(args, key))) return treemapFromRows(this, op, args);
       const previous = editing ? resolveEligibleLayer(this, { target: args.target, predicate: layer => layer.mark.type === method, label: op }) : undefined;
       const id = previous?.id ?? resolveMarkId(this, args.id, { defaultId: method === "tree" ? "treePlot" : "treemapPlot", label: `${method} plot id`, markType: method, operation: op });
       if (!editing) assertMarkAvailable(this, id);
@@ -55,6 +59,24 @@ function facade(method, editing) {
       return next[method === "tree" ? "materializeTreePlot" : "materializeTreemapPlot"]({ id });
     });
 }
+function treemapFromRows(program, op, { data, category, value, ...plot }) {
+  if (plot.layout !== undefined) {
+    throw annotateError(new TypeError(`${op} draws either a layout or rows (category and value), not both.`),
+      { code: "invalid-option", reason: "bad-option", optionPath: "layout", candidates: ["layout", "category"] });
+  }
+  for (const [key, given] of [["category", category], ["value", value]]) {
+    if (given === undefined) {
+      throw annotateError(new TypeError(`${op} from rows requires ${key}: the ${key === "category" ? "field (or fields, outer to inner) whose values are its cells" : "field that sizes its cells"}.`),
+        { code: "invalid-option", reason: "role-missing", optionPath: key, use: op });
+    }
+  }
+  const groupFields = Array.isArray(category) ? category : [category];
+  const id = resolveMarkId(program, plot.id, { defaultId: "treemapPlot", label: "treemap plot id", markType: "treemap", operation: op });
+  return program
+    .createHierarchyData({ id: `${id}Hierarchy`, ...(data === undefined ? {} : { data }), groupFields, value })
+    .layoutHierarchy({ id: `${id}Layout`, hierarchy: `${id}Hierarchy`, method: "treemap" })[op]({ ...plot, id, layout: `${id}Layout` });
+}
+
 export const createTreePlot = /* @__PURE__ */ facade("tree", false);
 export const editTreePlot = /* @__PURE__ */ facade("tree", true);
 export const createTreemapPlot = /* @__PURE__ */ facade("treemap", false);

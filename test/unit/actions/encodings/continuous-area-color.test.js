@@ -3,6 +3,7 @@ import test from "node:test";
 import { chart } from "../../../../src/index.js";
 import { chart as basicChart } from "../../../../src/basic.js";
 import { serializeProgram, deserializeProgram } from "../../../../src/persistence.js";
+import { hasAction } from "../../../../src/core/programActions.js";
 
 const rows = Object.freeze([
   { x: 0, value: 1, series: "A", level: 10 },
@@ -131,7 +132,7 @@ test("keeps horizontal ribbons and missing-break subpaths uniformly colored", ()
 });
 
 test("preserves the Basic facade boundary and its existing point color path", () => {
-  assert.equal(basicChart().createAreaMark, undefined);
+  assert.equal(hasAction(basicChart(), "createAreaMark"), false);
   const p = basicChart().createCanvas().createData({ values: [rows[0], rows[2]] })
     .createPointMark({ id: "dots" }).encodeX({ field: "x" }).encodeY({ field: "value" }).encodeColor(colors);
   assert.deepEqual(p.graphicSpec.objects.dots.items.map(item => item.properties.fill), ["#ff0000", "#0000ff"]);

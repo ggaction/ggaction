@@ -83,7 +83,7 @@ test("band-boundary grids translate after boundary construction", () => {
 test("non-finite and nonnumeric offsets reject atomically across complete and focused APIs", () => {
   const p = base().createAxes(axes()).createGrid(grids(0));
   const snapshot = JSON.stringify(p);
-  for (const alongOffset of [NaN, Infinity, -Infinity, "10", null, undefined]) {
+  for (const alongOffset of [NaN, Infinity, -Infinity, "10", undefined]) {
     assert.throws(() => base().createXAxis({ title: false, ticksAndLabels: { ticks: { alongOffset } } }), /alongOffset|finite/);
     assert.throws(() => p.editXAxisTicks({ alongOffset }), /alongOffset.*finite/);
     assert.throws(() => p.editYAxisLabels({ alongOffset }), /alongOffset.*finite/);

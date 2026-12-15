@@ -4,6 +4,7 @@ import { chart, hconcat } from "../../../src/index.js";
 import { chart as basicChart } from "../../../src/basic.js";
 import { serializeProgram, deserializeProgram } from "../../../src/persistence.js";
 import { encodeValue, decodeValue } from "../../../src/persistence/codec.js";
+import { hasAction } from "../../../src/core/programActions.js";
 
 const values = [{ id: "a" }, { id: "b" }, { id: "c" }];
 const links = [{ id: "ab", source: "a", target: "b", value: 4 }, { id: "bc", source: "b", target: "c", value: 4 }];
@@ -24,7 +25,7 @@ test("flow creation keeps graph identity and stores explicit conservation diagno
   assert.equal(program.trace.children.at(-1).children[0].op, "editSemantic");
   assert.equal(serializeProgram(input), before);
   assert.deepEqual(deserializeProgram(serializeProgram(program)).semanticSpec, program.semanticSpec);
-  for (const method of ["createFlowData", "editFlowData", "layoutFlow"]) assert.equal(typeof basicChart()[method], "undefined");
+  for (const method of ["createFlowData", "editFlowData", "layoutFlow"]) assert.equal(hasAction(basicChart(), method), false);
 });
 
 test("both flow layout modes store exact graph refs and survive restore then edit", () => {

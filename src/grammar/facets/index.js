@@ -1,3 +1,4 @@
+import { validateKeys } from "../../core/validation.js";
 import { cloneAndFreeze, isPlainObject } from "../../core/immutable.js";
 import { validateUserId } from "../../core/identifiers.js";
 import {
@@ -59,10 +60,7 @@ function requireGridRole(value, label) {
   if (!isPlainObject(value)) {
     throw new TypeError(`facetGrid ${label} must be a plain object.`);
   }
-  const unknown = Object.keys(value).find(key => !["field", "values"].includes(key));
-  if (unknown !== undefined) {
-    throw new Error(`Unknown facetGrid ${label} option "${unknown}".`);
-  }
+  validateKeys(value, ["field", "values"], `facetGrid ${label}`);
   return {
     field: requireFacetField(value.field, `facetGrid ${label}`),
     ...(value.values === undefined ? {} : { values: value.values })

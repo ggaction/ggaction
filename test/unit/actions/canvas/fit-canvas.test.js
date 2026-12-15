@@ -7,6 +7,7 @@ import { serializeProgram, deserializeProgram } from "../../../../src/persistenc
 import { getErrorDetails } from "../../../../src/diagnostics.js";
 import { canvasRebuildCount } from "../../../../src/materialization/planner.js";
 import { resolveConcreteGraphicBounds } from "../../../../src/grammar/schemas/graphicBounds.js";
+import { hasAction } from "../../../../src/core/programActions.js";
 
 function authoredChart() {
   return chart()
@@ -126,7 +127,7 @@ test("validates fitting policy and keeps fitCanvas out of Basic", () => {
     { align: "left" },
     { extra: true }
   ]) assert.throws(() => canvas.fitCanvas(options));
-  assert.equal(basicChart().fitCanvas, undefined);
+  assert.equal(hasAction(basicChart(), "fitCanvas"), false);
 });
 
 test("exact plot fitting reclaims automatic space after persistence without changing the plot", () => {

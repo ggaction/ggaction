@@ -30,7 +30,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `width` | Optional | `number \| undefined` |
 | `height` | Optional | `number \| undefined` |
 | `background` | Optional | `string \| undefined` |
-| `margin` | Optional | `number \| Partial<Record<"bottom" \| "left" \| "right" \| "top", number>> \| undefined` |
+| `margin` | Optional | `number \| "auto" \| Partial<Record<"bottom" \| "left" \| "right" \| "top", number \| "auto">> \| undefined` |
 | `responsive` | Optional | `false \| ResponsiveCanvasOptions \| undefined` |
 | `plot` | Optional | `false \| { width: number; height: number; } \| undefined` |
 | `layout` | Optional | `"auto" \| "strict" \| undefined` |
@@ -70,7 +70,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `width` | Optional | `number \| undefined` |
 | `height` | Optional | `number \| undefined` |
 | `background` | Optional | `string \| undefined` |
-| `margin` | Optional | `number \| Partial<Record<"bottom" \| "left" \| "right" \| "top", number>> \| undefined` |
+| `margin` | Optional | `number \| "auto" \| Partial<Record<"bottom" \| "left" \| "right" \| "top", number \| "auto">> \| undefined` |
 | `responsive` | Optional | `false \| ResponsiveCanvasOptions \| undefined` |
 | `plot` | Optional | `false \| { width: number; height: number; } \| undefined` |
 | `layout` | Optional | `"auto" \| "strict" \| undefined` |
@@ -180,15 +180,19 @@ receiver; missing font queries fail instead of using an estimate. See
 **Availability:** Available by v0.0.16. See [release compatibility](../../version.md).
 
 ```typescript
-removeTextMetrics(): ChartProgram;
+removeTextMetrics(options?: TargetedOptions<{}>): ChartProgram;
 ```
+
+Named option contracts: [`TargetedOptions`](./../types.md#type-targetedoptions).
 
 <details markdown="1">
 <summary>Declared options</summary>
 
 Generated from the current TypeScript declaration. Union branches can require different combinations; optional does not mean every combination is valid.
 
-This action takes no named options.
+| Option | Presence | Type |
+| --- | --- | --- |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -283,15 +287,19 @@ bounds and composition layout.
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
 ```typescript
-removeTheme(): ChartProgram;
+removeTheme(options?: TargetedOptions<{}>): ChartProgram;
 ```
+
+Named option contracts: [`TargetedOptions`](./../types.md#type-targetedoptions).
 
 <details markdown="1">
 <summary>Declared options</summary>
 
 Generated from the current TypeScript declaration. Union branches can require different combinations; optional does not mean every combination is valid.
 
-This action takes no named options.
+| Option | Presence | Type |
+| --- | --- | --- |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -2466,7 +2474,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `id` | Required | `string` |
+| `id` | Optional | `string \| undefined` |
 | `program` | Required | `ChartProgram` |
 | `before` | Optional | `string \| undefined` |
 | `after` | Optional | `string \| undefined` |
@@ -5089,6 +5097,9 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `layout` | Optional | `string \| undefined` |
 | `origin` | Optional | `"auto" \| readonly [number, number] \| undefined` |
 | `clip` | Optional | `boolean \| undefined` |
+| `data` | Optional | `string \| undefined` |
+| `category` | Optional | `string \| readonly string[] \| undefined` |
+| `value` | Optional | `string \| undefined` |
 | `cells` | Optional | `(HierarchyBodyPaint & { overrides?: readonly (HierarchyNodeTarget & HierarchyBodyPaint)[] \| undefined; }) \| undefined` |
 | `labels` | Optional | `false \| HierarchyLabelsOptions \| undefined` |
 | `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
