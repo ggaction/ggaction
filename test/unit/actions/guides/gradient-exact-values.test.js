@@ -59,7 +59,10 @@ for(const channel of ['color','stroke'])test(`${channel} invalid exact values an
  assert.throws(()=>base.createLegend({values:[40],count:3}));assert.throws(()=>base.createLegend({values:'auto'}));
  const p=base.createLegend({values:[40,60,80]}),frozen=serializeProgram(p);
  assert.throws(()=>p.editScale({id:channel,domain:[35,70]}),/outside the scale domain/);
- assert.throws(()=>p.editScale({id:channel,type:'quantize',range:['red','blue']}),/custom family settings/);
+ // Exact values belong to the gradient: on a binned legend they wait.
+ const binned=p.editScale({id:channel,type:'quantize',range:['red','blue']});
+ assert.equal(config(binned,channel),undefined);
+ assert.deepEqual(config(binned.editScale({id:channel,type:'sequential',range:['red','blue']}),channel).sampling.values,[40,60,80]);
  assert.equal(serializeProgram(p),frozen);assert.equal(serializeProgram(base),before);
  assert.deepEqual(labels(base.createLegend({values:[60]}),channel),['60']);
 });

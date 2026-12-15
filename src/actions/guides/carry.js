@@ -2,7 +2,7 @@ import { cartesianAxisOwners, axisTargetArgs } from "../../selectors/axes.js";
 import { CATEGORICAL_LEGEND_KINDS, legendBlockChannels } from "../../grammar/legendBlocks.js";
 import { positionChannelReadingScale } from "../../selectors/scales.js";
 import { legendResourcePolicy } from "../../materialization/guides/resources.js";
-import { familyCarriedLegendSettings } from "./legends/transition.js";
+import { familyCarriedLegendSettings, unshownLegendSettings } from "./legends/transition.js";
 import { LABEL_OPTIONS, LINE_OPTIONS, TICK_OPTIONS, TITLE_OPTIONS } from "./axes/edit.js";
 import { inferAxisTitleText } from "./axes/titles.js";
 import { GRID_EDIT_OPTIONS } from "./grids/resolve.js";
@@ -341,7 +341,10 @@ function restoreLegend(program, captured, baseline, decides) {
   const inferred = [
     ...LEGEND_CONTENT_KEYS,
     ...(captured.title === undefined ? ["title", "inferredTitle"] : []),
-    ...(captured.config.inferredSymbol === false ? [] : ["symbol", "inferredSymbol"]),
+    // A symbol of marks the legend now explained does not draw waits
+    // (actions/marks/dormantDecisions.js): it is not drawn here.
+    ...(captured.config.inferredSymbol === false &&
+      unshownLegendSettings(captured.kind, captured.config, kind, rebuilt).symbol === undefined ? [] : ["symbol", "inferredSymbol"]),
     ...(captured.config.inferredOffset === false ? [] : ["offset", "inferredOffset"])
   ];
   const kept = withoutKeys(captured.config, inferred);

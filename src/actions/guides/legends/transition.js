@@ -64,6 +64,74 @@ function familySettings(stored, from, release) {
   };
 }
 
+/**
+ * The family a legend kind belongs to (categorical, continuous, interval,
+ * size, ...): a family-specific setting means something only there.
+ */
+export function legendFamily(kind) {
+  try { return legendResourcePolicy(kind).family; } catch { return undefined; }
+}
+
+/**
+ * The settings of a legend that belong to its family alone and were set by the
+ * author (not the family's defaults for where the legend stands), as
+ * editLegend takes them: what waits when the channel's legend changes family.
+ */
+export function familyOnlySettings(kind, stored) {
+  const side = ["left", "right"].includes(stored.position);
+  const settings = {};
+  const differs = (key, value) => { if (stored[key] !== undefined && !same(stored[key], value)) settings[key] = stored[key]; };
+  const familyOf = legendFamily(kind);
+  // A legend family a channel can leave (categories, bins, a gradient) has
+  // settings of its own; the others (size, stroke width, a combined legend)
+  // are the one family their channel has.
+  if (!["categorical", "continuous", "interval"].includes(familyOf)) return settings;
+  if (familyOf === "categorical") {
+    if (stored.inferredSymbol === false && stored.symbol !== undefined) settings.symbol = stored.symbol;
+    differs("direction", side ? "vertical" : "horizontal");
+    if (stored.columns !== undefined && !(side && stored.columns === 1)) settings.columns = stored.columns;
+    differs("itemGap", side ? DEFAULT_VERTICAL_LEGEND_ITEM_GAP : stored.position === "top" ? 24 : 20);
+    differs("layout", "edge");
+  } else if (familyOf === "continuous") {
+    const defaults = normalizeContinuousLegend({ position: stored.position }, "gradient");
+    differs("count", defaults.count);
+    if (stored.gradient !== undefined && !same({ ...stored.gradient, opacity: stored.gradient.opacity ?? 1 }, { ...DEFAULT_GRADIENT_SIZE, opacity: 1 })) {
+      settings.gradient = stored.gradient;
+    }
+    differs("itemGap", defaults.itemGap);
+    // The strip's own direction, as editLegend takes it.
+    if (stored.gradientDirection !== undefined) settings.direction = stored.gradientDirection;
+    // A title below the strip is the gradient's alone.
+    if (stored.titlePosition === "bottom") settings.titlePosition = stored.titlePosition;
+    if (stored.sampling?.mode === "values" && Array.isArray(stored.sampling.values)) settings.values = stored.sampling.values;
+  } else {
+    const defaults = normalizeIntervalLegend({ position: stored.position });
+    differs("symbol", defaults.symbol);
+    differs("itemGap", defaults.itemGap);
+    differs("direction", defaults.direction);
+    if (stored.columns !== undefined && !(side && stored.columns === 1)) settings.columns = stored.columns;
+  }
+  if (familyOf !== "continuous" && stored.rowPadding !== undefined) settings.rowPadding = stored.rowPadding;
+  return settings;
+}
+
+const symbolTypes = config => (config?.symbol?.layers ?? []).map(layer => layer.type).sort().join();
+
+/**
+ * What the author set on legend `fromKind` that the legend now explaining the
+ * same channel (`toKind`) cannot show: the old family's own settings when the
+ * family changed (a colour legend that became a gradient), and an authored
+ * symbol of mark types the new legend does not draw when the legend is of
+ * another kind in the same family (a scatter plot's point symbol on the line
+ * legend the plot has as a line). These wait; the rest crosses.
+ */
+export function unshownLegendSettings(fromKind, stored, toKind, toConfig) {
+  if (fromKind === toKind) return {};
+  if (legendFamily(fromKind) !== legendFamily(toKind)) return familyOnlySettings(fromKind, stored);
+  return stored.inferredSymbol === false && stored.symbol !== undefined && symbolTypes(stored) !== symbolTypes(toConfig)
+    ? { symbol: stored.symbol } : {};
+}
+
 // The same rule for a legend a plot rebuild drew in another family: the
 // stored settings of the replaced legend (`kind`) that cross into the new one.
 export function familyCarriedLegendSettings(stored, kind) {
@@ -109,12 +177,10 @@ function planChannelLegendTransition(program, scale, nextType, channel, requeste
   const encoded = findLayer(program, stored.target)?.encoding?.[channel]?.field;
   const release = requestedRelease || (typeof stored.field === "string" && typeof encoded === "string" && encoded !== stored.field);
   const rowsLost = ["gradient", "strokeGradient"].includes(to) && stored.rowPadding !== undefined;
-  if (!release && rowsLost) {
-    throw legendNotKept(`${channel} legend transition requires resetting rowPadding before creating a gradient block.`, channel, stored.target);
-  }
-  if (!release && custom) {
-    throw legendNotKept(`${channel} legend transition cannot discard custom family settings; remove and recreate the legend explicitly.`, channel, stored.target);
-  }
+  // Settings the new family cannot show (a symbol, columns, a gradient's
+  // size) are not refused and not dropped: they wait for the channel to
+  // come back to a family that shows them (actions/marks/dormantDecisions.js),
+  // and inspectProgram says so.
   const released = custom || rowsLost;
   if (blockOverride?.title !== undefined) {
     throw legendNotKept(`${channel} legend transition cannot distribute a legend block title; edit the destination block explicitly.`, channel, stored.target);
@@ -130,12 +196,15 @@ function planChannelLegendTransition(program, scale, nextType, channel, requeste
   // author's: the new legend takes its own family's, as a legend created for
   // the new scale does. Editing the scale's type keeps the field and the
   // legend: there its spacing carries over as it stands.
-  const args = {
+  // What only the old family shows waits (familyOnlySettings): it is not
+  // carried into the new legend.
+  const waits = familyOnlySettings(from, stored);
+  const args = Object.fromEntries(Object.entries({
     target: stored.target, channels: [channel],
     ...familySettings(stored, from, release),
     ...(released ? {} : normalizeLegendSpacing(stored)),
     ...(stored.inferredTitle ? {} : { title: stored.title })
-  };
+  }).filter(([key]) => !Object.hasOwn(waits, key)));
   try {
     if (["interval", "strokeInterval"].includes(to)) {
       normalizeIntervalLegend({ ...args, channels: undefined });

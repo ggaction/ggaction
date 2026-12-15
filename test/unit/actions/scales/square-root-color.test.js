@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { chart } from "../../../../src/index.js";
+import { inspectProgram } from "../../../../src/inspection.js";
 import { chart as basicChart } from "../../../../src/basic.js";
 import { mapSequentialColors } from "../../../../src/grammar/scales/color.js";
 import { serializeProgram, deserializeProgram } from "../../../../src/persistence.js";
@@ -88,7 +89,12 @@ test("square-root type transitions clean parameters and preserve source programs
   assert.equal(JSON.stringify(p),before);
   assert.equal(q.editColorScale({type:"symlog"}).resolvedScales.color.constant,1);
   assert.equal(q.editColorScale({type:"sequential"}).resolvedScales.color.type,"sequential");
-  assert.throws(()=>q.editColorScale({type:"quantize",range:["red","blue"]}),/custom family settings/);
+  // The gradient's count has no place on a binned legend: it waits and is
+  // shown again when the scale is continuous again.
+  const binned=q.editColorScale({type:"quantize",range:["red","blue"]});
+  assert.deepEqual(Object.keys(binned.guideConfigs.legend),["interval"]);
+  assert.deepEqual(inspectProgram(binned).findings.filter(f=>f.reason==="legend-setting-waiting").map(f=>f.use),["encodeColor"]);
+  assert.equal(binned.editColorScale({type:"sqrt"}).guideConfigs.legend.gradient.count,3);
   assert.equal(q.removeLegend({}).editColorScale({type:"quantize",range:["red","blue"]}).resolvedScales.color.type,"quantize");
   assert.deepEqual(deserializeProgram(serializeProgram(q)).graphicSpec,q.graphicSpec);
 });
