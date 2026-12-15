@@ -1,7 +1,8 @@
 import { annotateError, getErrorDetails } from "../core/diagnostics.js";
 import { validateWorkLimit } from "../core/validation.js";
-import { measureTextWidth, resolveTextBounds, textBoundsFitCanvas, textBoundsIntersect, titleMeetsLabelRow } from "../core/textMetrics.js";
+import { measureTextWidth, resolveTextBounds } from "../core/textMetrics.js";
 import { axisTitleLabelCollision } from "./guides/axisTitleLayout.js";
+import { axisLabelFit } from "./axisLabelFit.js";
 import { axisLabelTexts } from "./axisLabelText.js";
 import { mapContinuousScaleValues, mapOrdinalPositionValues } from "../grammar/scales/index.js";
 import { canvasOverflowError } from "../layout/canvas.js";
@@ -19,16 +20,15 @@ function candidate(input, config, indices) {
   const prepared = prepareAxisLabelLayout({ ...input, config, indices });
   const layout = resolvePreparedAxisLabelLayout(prepared);
   const { resolved, labelBounds, orderedBounds, requiredBounds, rotatedOverlap } = layout;
-  if (!canvas || measuring !== true && !labelBounds.every(item => textBoundsFitCanvas(item, canvas))) {
+  const fit = axisLabelFit({ labelBounds, orderedBounds, rotatedOverlap, canvas, overlap: config.overlap, titleBounds });
+  if (!canvas || measuring !== true && !fit.fits) {
     throw canvasOverflowError(`The ${channel}-axis labels do not fit the Canvas margin.`, labelBounds, canvas);
   }
   input.accountWork?.(config.overlap === "error" && rotatedOverlap ? orderedBounds.length ** 2 : orderedBounds.length);
-  if (config.overlap === "error" && orderedBounds.some((item, index) => rotatedOverlap
-    ? orderedBounds.slice(0, index).some(previous => textBoundsIntersect(previous, item))
-    : index > 0 && textBoundsIntersect(orderedBounds[index - 1], item))) {
+  if (fit.overlaps) {
     throw annotateError(new Error(`The ${channel}-axis labels overlap each other.`), { reason: "label-overlap", requiredBounds });
   }
-  if (titleBounds && titleMeetsLabelRow(titleBounds, labelBounds)) {
+  if (fit.meetsTitle) {
     throw axisTitleLabelCollision(channel, { labels: true });
   }
   return { ...resolved, labelBounds, requiredBounds };
