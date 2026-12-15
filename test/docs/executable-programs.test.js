@@ -7,10 +7,10 @@ import test from "node:test";
 
 import { documentationPrograms, copyDocumentationSupportFiles } from "../../scripts/doc-snippets.js";
 import { assertDocumentationRendering, documentationEnvironment } from "../support/docs-runtime.js";
-import { testTutorialConsumers } from "../../scripts/tutorial-consumer.js";
 import { docInputs, datasetValues } from "../support/docs-inputs.js";
 import { renderToSVG } from "../../src/renderers/svg.js";
 import { repositoryOutputPath } from "../support/test-output.js";
+import { writeExecutionReceipt } from "../support/docs-receipts.js";
 import { getErrorDetails } from "ggaction/diagnostics";
 
 // A behavioural sentence beside a snippet is checked here, from the snippet's own results.
@@ -53,18 +53,14 @@ const root = fileURLToPath(new URL("../..", import.meta.url));
 const directory = repositoryOutputPath("docs-programs");
 await mkdir(directory, { recursive: true });
 
-for (const example of await documentationPrograms()) {
+// Snippets paired with an HTML host build with Vite and run in Chromium; they
+// run with the browser suite (executable-browser-programs.test.js, listed
+// under the browser-runtime capability), so `npm test` needs no browser.
+for (const example of (await documentationPrograms()).filter(example => example.host !== "paired-html")) {
   test(`executes documented ${example.file} [${example.id ?? "primary"}] against its stated inputs`, async t => {
     let passed = false;
     const started = performance.now();
-    t.after(async () => writeFile(path.join(directory, example.file.replaceAll("/", "-") + (example.id ?? "primary") + ".json"), JSON.stringify({ id: example.id ?? example.file, file: example.file, sha256: example.sha256, ...(example.htmlSha256 ? { htmlSha256: example.htmlSha256 } : {}), rendering: example.rendering, status: passed ? "passed" : "failed", durationMs: performance.now() - started }, null, 2)));
-    if (example.host === "paired-html") {
-      const browserDirectory = path.join(directory, example.id ?? `${example.file.replaceAll("/", "-")}-primary`);
-      await mkdir(browserDirectory, { recursive: true });
-      await testTutorialConsumers(browserDirectory, { examples: [example], evidenceFile: path.join(browserDirectory, "browser-receipts.json") });
-      passed = true;
-      return;
-    }
+    t.after(async () => writeExecutionReceipt(directory, example, passed, started));
     const fixture = example.fixture ? docInputs[example.fixture] : {};
     assert.ok(fixture, `Unknown fixture ${example.fixture}`);
     const data = example.dataset ? datasetValues(example.dataset) : undefined;

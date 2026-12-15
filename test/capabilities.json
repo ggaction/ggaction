@@ -273,6 +273,10 @@
     "browser-runtime": [
       {
         "type": "file",
+        "path": "docs/executable-browser-programs.test.js"
+      },
+      {
+        "type": "file",
         "path": "docs/interaction-regressions.test.js"
       },
       {
