@@ -220,7 +220,11 @@ export function resolveDatasetReference(program, id, label = "Dataset") {
     const kind = label.toLowerCase().includes("source")
       ? "source dataset"
       : "dataset";
-    throw annotateError(new Error(`Unknown ${kind} "${id}" does not exist.`), { code: "missing-resource", resourceId: id });
+    // The datasets the chart has are the ones the request may name.
+    const candidates = (program.semanticSpec?.datasets ?? []).map(entry => entry.id).filter(name => typeof name === "string" && !name.startsWith("__"));
+    throw annotateError(new Error(`Unknown ${kind} "${id}" does not exist.` +
+      (candidates.length === 0 ? "" : ` This chart has ${candidates.map(name => `"${name}"`).join(", ")}.`)),
+    { code: "missing-resource", resourceId: id, candidates });
   }
   return dataset;
 }
