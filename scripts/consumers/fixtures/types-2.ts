@@ -1321,13 +1321,6 @@ import {
     accessibility.exportAccessibleData({graphicSpec:program.graphicSpec});
     const persistence = await import("ggaction/persistence");
     const restored: ChartProgram = persistence.deserializeProgram(persistence.serializeProgram(program));
-    // What was saved from a Basic program loads as one, and a text of unknown origin as either.
-    const restoredBasic: ReturnType<typeof basicChart> = persistence.deserializeProgram(persistence.serializeProgram(basicChart()));
-    const savedText: string = persistence.serializeProgram(program);
-    const eitherEntry = persistence.deserializeProgram(savedText);
-    // @ts-expect-error A plain string does not say which entry saved it.
-    const assumedFull: ChartProgram = persistence.deserializeProgram(savedText);
-    void [restoredBasic, eitherEntry, assumedFull];
     persistence.serializeProgram(basicChart());
     renderToSVG(persistence.deserializeGraphic(persistence.serializeGraphic(program)));
     // @ts-expect-error Graphics snapshots are render-only.

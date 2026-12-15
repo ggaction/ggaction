@@ -2937,7 +2937,7 @@ type EditableCurrentScale = {
 
 ## Persistence package boundary
 
-Browser-safe `ggaction/persistence`의 네 함수는 action replay 없이 canonical state를 저장·복원한다. Basic program에서 Full entry에만 있는 action(`DEFAULT_ACTION_METHODS` 중 Basic에 없는 이름)을 부르면 JavaScript `TypeError` 대신 `incompatible-resource`·`reason: "entry-action"`·`action`·`expected: "ggaction"`의 refusal이 나고, 메시지가 `ggaction`의 `chart(program)`을 이름한다. 이 stand-in은 capability가 아니다: 내부 capability 질문은 `hasAction`(src/core/programActions.js)만 읽는다. Basic program의 snapshot은 envelope에 `entry: "basic"`을 기록하고 Basic program으로 돌아온다. `entry`가 없는 snapshot은 Full program으로 돌아오며, 알 수 없는 `entry`는 `snapshot.entry`의 `unsupported-format`으로 거부한다. 복원한 Basic program은 `ggaction`의 `chart(program)`으로 모든 action을 이어 쓴다. `context`는 현재 resource key(`currentData`, `currentMark`, `currentCoordinate`, `currentScale`, `currentGuide`, `currentSelection`, `currentResources`, `compositionCollectedLegends`)만 저장·복원하고 다른 key는 `unsupported-format`·`reason: "unknown-context"`로 거부한다. 이 버전에 없는 trace action은 `reason: "unknown-action"`이다. 현재 editable/graphic format과 Full/Basic/extension/render-only 경계는 [`../../../docs/data-updates.md`](../../../docs/data-updates.md#save-and-restore-snapshots)가 소유한다. `test/unit/persistence/`와 installed package consumer가 codec, immutable editing, 현재 action corpus의 state/SVG 동치 및 malformed input rejection을 검증한다.
+Browser-safe `ggaction/persistence`의 네 함수는 action replay 없이 canonical state를 저장·복원한다. Basic program의 snapshot도 Full program으로 돌아온다(Full entry는 Basic의 모든 action을 가진다). Basic program에는 Full entry에만 있는 action이 member로 없다. 내부 capability 질문은 `hasAction`(src/core/programActions.js)만 읽는다. `context`는 현재 resource key(`currentData`, `currentMark`, `currentCoordinate`, `currentScale`, `currentGuide`, `currentSelection`, `currentResources`, `compositionCollectedLegends`)만 저장·복원하고 다른 key는 `unsupported-format`·`reason: "unknown-context"`로 거부한다. 이 버전에 없는 trace action은 `reason: "unknown-action"`이다. 현재 editable/graphic format과 Full/Basic/extension/render-only 경계는 [`../../../docs/data-updates.md`](../../../docs/data-updates.md#save-and-restore-snapshots)가 소유한다. `test/unit/persistence/`와 installed package consumer가 codec, immutable editing, 현재 action corpus의 state/SVG 동치 및 malformed input rejection을 검증한다.
 
 ## `createSortedData`
 
@@ -3069,8 +3069,6 @@ Browser-safe `ggaction/persistence`의 네 함수는 action replay 없이 canoni
 ## Sliced editable load
 
 `ggaction/persistence`의 `loadProgramInSlices(text, { sliceMs?, signal? })`는 `deserializeProgram(text)`와 같은 program 또는 같은 오류를 비동기로 돌려준다.
-
-- 선언 타입: `serializeProgram(program)`은 `ProgramSnapshot<P>`(string이며 저장한 program의 entry 타입 `P`를 기억한다)를 반환하고, `deserializeProgram`·`loadProgramInSlices`는 `ProgramSnapshot<P>`에는 `P`를, 출처를 모르는 일반 `string`에는 `ChartProgram | BasicChartProgram`을 반환한다. 런타임 값은 그대로 문자열이다.
 
 - 같은 단계: envelope 읽기, tagged decode, 소유 표시, 상태 복원·검증은 동기 load와 같은 stage iterator(`core/stages.js`)다. 동기 API는 그 iterator를 한 번에 끝까지 돌린다. 행 묶음(1,024) 사이에서만 양보하며 검사 항목·순서·한도는 그대로다.
 - JSON: 분할 경로만 `parseJSONStages`를 쓴다. 64K 문자 이하의 값·모든 문자열·원시 token은 host `JSON.parse`가 읽고, 더 큰 배열·객체의 구분자만 JSON 공백·문장부호 규칙으로 읽는다. 수락/거부와 값·키 순서·`__proto__` own member는 `JSON.parse(text)`와 같다.

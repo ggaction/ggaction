@@ -37,14 +37,10 @@ function canonicalState(program, extensions, path = "payload") {
   return state;
 }
 
-// A snapshot saved from the Basic entry says so (`entry: "basic"`) and loads
-// as a Basic program again; one without an entry loads as the full entry's.
-const ENTRIES = Object.freeze({ basic: BasicChartProgram });
-
-function envelope(kind, payload, extensions = [], entry) {
-  return JSON.stringify({ schemaVersion: kind === "editable" ? 4 : 1, kind, packageVersion, extensions,
-    ...(entry === undefined ? {} : { entry }),
-    payload: kind === "editable" ? encodeSharedValue(payload) : encodeValue(payload) });
+// A snapshot does not say which entry saved it: every editable snapshot loads
+// as a program of the full entry, which has every action a Basic program has.
+function envelope(kind, payload, extensions = []) {
+  return JSON.stringify({ schemaVersion: kind === "editable" ? 4 : 1, kind, packageVersion, extensions, payload: kind === "editable" ? encodeSharedValue(payload) : encodeValue(payload) });
 }
 
 function readEnvelope(text, kind) {
@@ -55,10 +51,7 @@ function* readEnvelopeStages(text, kind, parse) {
   if (typeof text !== "string") throw invalidSnapshot("Snapshot must be a JSON string.", "snapshot");
   let value;
   try { value = yield* parse(); } catch { throw invalidSnapshot("Snapshot must be valid JSON.", "snapshot"); }
-  exactKeys(value, ["schemaVersion", "kind", "packageVersion", "extensions", ...(Object.hasOwn(value ?? {}, "entry") ? ["entry"] : []), "payload"], "snapshot");
-  if (Object.hasOwn(value, "entry") && (kind !== "editable" || !Object.hasOwn(ENTRIES, value.entry))) {
-    throw invalidSnapshot(`Unknown snapshot entry; expected ${Object.keys(ENTRIES).join(" or ")}.`, "snapshot.entry");
-  }
+  exactKeys(value, ["schemaVersion", "kind", "packageVersion", "extensions", "payload"], "snapshot");
   const versions = kind === "editable" ? [1, 2, 3, 4] : [1];
   if (!versions.includes(value.schemaVersion) || value.kind !== kind) {
     throw invalidSnapshot(
@@ -78,17 +71,17 @@ function* readEnvelopeStages(text, kind, parse) {
     ? { migrationNamespace: contentDigest(canonicalJSON(value)) } : {}), payload: yield* decodeValueStages(value.payload) };
 }
 
-function* restoreStateStages(state, extensions, path = "payload", { requireSchemas = false, legacy = false, Program = ChartProgram } = {}) {
+function* restoreStateStages(state, extensions, path = "payload", { requireSchemas = false, legacy = false } = {}) {
   exactKeys(state, STATE_KEYS, path);
   if (!Array.isArray(state.actionStack) || state.actionStack.length) throw invalidSnapshot("Snapshot actionStack must be empty.", `${path}.actionStack`);
   requireObject(state.children, `${path}.children`);
   validateTrace(state.trace, ChartProgram, extensions, `${path}.trace`);
   const restored = [];
   for (const [id, child] of Object.entries(state.children)) {
-    restored.push([id, yield* restoreStateStages(child, extensions, `${path}.children.${id}`, { requireSchemas, legacy, Program })]);
+    restored.push([id, yield* restoreStateStages(child, extensions, `${path}.children.${id}`, { requireSchemas, legacy })]);
   }
   const children = Object.fromEntries(restored);
-  const program = new Program({ ...state, children });
+  const program = new ChartProgram({ ...state, children });
   yield* validateProgramStateStages(program, path, { allowMissingLookupSchemas: !requireSchemas, legacy });
   if (requireSchemas) {
     for (const dataset of program.semanticSpec.datasets) {
@@ -145,8 +138,7 @@ function migrateStateSchemas(state) {
 
 export function serializeProgram(program) {
   const extensions = new Set();
-  return envelope("editable", canonicalState(program, extensions), [...extensions].sort(),
-    program instanceof BasicChartProgram ? "basic" : undefined);
+  return envelope("editable", canonicalState(program, extensions), [...extensions].sort());
 }
 
 function migrateStateIdentities(state, namespace, childPath = []) {
@@ -266,8 +258,7 @@ function* deserializeProgramStages(text, parse) {
     payload = migrateStateIdentities(payload, stored.migrationNamespace);
   }
   yield* ownDecodedStateStages(payload);
-  const program = yield* restoreStateStages(payload, extensions, "payload",
-    { requireSchemas: true, Program: ENTRIES[stored.entry] ?? ChartProgram });
+  const program = yield* restoreStateStages(payload, extensions, "payload", { requireSchemas: true });
   if (extensions.size !== stored.extensions.length || stored.extensions.some(name => !extensions.has(name))) {
     throw invalidSnapshot("Snapshot extensions must exactly match its action traces.", "snapshot.extensions");
   }

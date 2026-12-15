@@ -294,11 +294,9 @@ const svg = renderToSVG(renderOnly);
 ```
 
 `serializeProgram(program): string` accepts a built-in Full or Basic program.
-`deserializeProgram(text)` returns an immutable program of the entry that saved
-it: a Basic program's snapshot records `"entry": "basic"` and loads as a Basic
-program again, and every other snapshot loads as a Full program. To continue a
-restored Basic program with every action, pass it to `chart(program)` from
-`ggaction`. It preserves semantic state, concrete
+`deserializeProgram(text): ChartProgram` returns an immutable **Full** program,
+including when the original used Basic: the full entry has every Basic action,
+so nothing the saved program could do is lost. It preserves semantic state, concrete
 graphics, resolved scales, materialization settings, context, trace, retained
 children, and composition state. It does not replay actions or recalculate the
 chart. Subsequent edits use the restored settings and leave the saved snapshot
