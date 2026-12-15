@@ -364,6 +364,14 @@ This release makes a chart editable by appending one call: the call does not dep
 - The layout oracle (`test/support/layoutBounds.js`) also fails a guide drawn over marks; failures that remain are named in `test/support/appendOnly/knownLayoutFailures.js`. CI runs 300 property sequences that rotate daily, an `installed` suite against the packed tarball, and a `node-spread` job across supported Node versions; Linux runners are pinned to one image.
 - `programMeaning(program)` and `sameChart(a, b)` in `ggaction/inspection` compare two programs by what they draw and mean, ignoring allocated ids, key order and history.
 - The generated append-only test now also facets, composes, layers and resizes the chart, starts on four Canvas sizes, covers eleven more plot families with their own editors, and checks every view of the result; a shared layout check (every drawn graphic inside the Canvas, no guide block over another) runs in it, in the session test and in the scenario engine. The offline generated scenarios run in `npm test`.
+- Examples no longer set margins unless a pixel-comparison baseline is drawn from them, and no page or example filters out rows with missing values before plotting; tests check both. A program copied from a fixture example says so above the code.
+- New example `examples/edit-by-appending/` revises a bar chart with `editPlot`, `switchMark` and `editTitle`; `examples/switch-category-mark/` is a program. The README demo's annotation uses `createAnnotation`. Examples state their calls once, as a chain; `publicCalls` arrays are gone.
+- Getting Started has a no-install page that loads the published package from a CDN. The combo recipe shows its calls instead of an import.
+- Each API page opens with what the feature is for, before any rule or refusal; tutorials, recipes, Getting Started and the README avoid internal vocabulary (materialize, semantic, facade, atomic, owner, provenance); tests check both.
+- Search finds the Errors and Recovery reason table from a short thrown message with no quoted name (for example "Table requires columns.").
+- Pages no longer carry a per-page status line or provenance block; the header chip and the Version page remain. Committed provenance files record `contractId: "development"`; the release computes the fingerprint, so ordinary commits no longer rewrite it.
+- `npm run docs:generate` runs every generator in one process; `npm run docs:check` reports every stale artifact in one pass.
+- Corrected: `encodeChannels` needs no `target` when the chart has one mark; margin `"auto"` and `null` are implemented; a quantized color legend reports `legend-setting-waiting` instead of the claim that the legend is not kept.
 
 ## [0.0.29] - 2026-11-08
 
