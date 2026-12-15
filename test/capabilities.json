@@ -1278,6 +1278,14 @@
       {
         "type": "file",
         "path": "unit/inspection/program-meaning.test.js"
+      },
+      {
+        "type": "file",
+        "path": "unit/inspection/dataset-names.test.js"
+      },
+      {
+        "type": "file",
+        "path": "unit/inspection/unplaced-mark.test.js"
       }
     ],
     "installed-package": [
