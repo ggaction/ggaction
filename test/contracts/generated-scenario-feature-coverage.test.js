@@ -16,6 +16,7 @@ import {
   buildPublicOptionInventory,
   EXCLUDED_OPTION_PATH_SEGMENTS,
   RESTATED_OPTION_WORDS,
+  RESTATED_VALUE_EXCLUSION,
   TRACE_OPTION_EVIDENCE_ALIASES
 } from "../support/scenarios/coverage-inventory.js";
 import { LIFECYCLE_SCENARIO_RECIPES } from "../support/scenarios/lifecycle-recipes.js";
@@ -278,7 +279,11 @@ test("derives a bounded public option inventory without runtime prototype paths"
   // createRegressionPlot): literal values 4677 -> 4680, path literal requirements 17894 -> 17899.
   assert.equal(inventory.counts.topLevelLiteralValues, 5475);
   assert.equal(inventory.counts.literalFamilies, 292);
-  assert.equal(inventory.counts.pathLiteralRequirements, 21780);
+  // An option's neighbour words (`missing: "omit"` where the action's own word
+  // is `skip`) are restated values, not requirements: 21780 -> 20322, the
+  // count the declarations' own words alone give.
+  assert.equal(inventory.counts.pathLiteralRequirements, 20322);
+  assert.equal(inventory.counts.restatedOptionValues, 1458);
   // The prepared route update handle names any public action since ccfac9c8f, so
   // its unassigned action family lists every discovered action (35 -> 378 values).
   assert.equal(inventory.counts.familyLiteralRequirements, 994);
@@ -586,6 +591,43 @@ test("derives a bounded public option inventory without runtime prototype paths"
   }
   assert.equal(optionById.get("option-path:createBarPlot.y.aggregate.p").exclusion.replacement,
     "option-path:createBarPlot.y.aggregate.probability");
+  // A `missing` or `align` value the declaration does not list as the
+  // action's own word, but names by a neighbour-word alias of a group whose
+  // own word it lists, is read as that own word: the own word owns the
+  // requirement and the restated value is recorded with its replacement.
+  const pathRequirements = new Set(inventory.pathLiteralRequirements.map(requirement => requirement.id));
+  const restated = new Map(inventory.restatedOptionValues.map(value => [value.id, value]));
+  for (const value of inventory.restatedOptionValues) {
+    assert.equal(value.reason, RESTATED_VALUE_EXCLUSION.reason, value.id);
+    assert.equal(pathRequirements.has(value.id), false, value.id);
+    assert.equal(pathRequirements.has(value.replacement), true, value.id);
+    assert.ok(["missing", "align"].includes(optionById.get(value.optionPath).path.split(".").at(-1)), value.id);
+  }
+  for (const [path, own, readAs] of [
+    // Own words left, center, right; start, middle, end are their neighbours.
+    ["createBarPlot.guides.axes.x.title.align", ["center", "left", "right"], { end: "right", middle: "center", start: "left" }],
+    // A path's own words keep break apart from skip; omit and drop-row read as skip.
+    ["createAreaPlot.missing", ["break", "drop", "error", "skip"], { "drop-row": "skip", omit: "skip" }],
+    // break and drop-row are two different behaviours here, each its own word.
+    ["createParallelCoordinates.missing", ["break", "drop-row", "error"], { drop: "drop-row", omit: "drop-row", skip: "drop-row" }],
+    // A text mark takes start and end as its own; only middle is a neighbour.
+    ["createTextMark.align", ["center", "end", "left", "right", "start"], { middle: "center" }],
+    ["fitCanvas.align", ["center", "preserve"], { middle: "center" }],
+    ["createTimeUnitData.missing", ["error", "null"], { empty: "null" }],
+    ["createCalendarPlot.missing", ["empty", "omit"], { break: "omit", drop: "omit", "drop-row": "omit", null: "empty", skip: "omit" }],
+    ["facet.headers.align", ["center", "end", "start"], { left: "start", middle: "center", right: "end" }]
+  ]) {
+    const option = optionById.get(`option-path:${path}`);
+    assert.equal(option?.required, true, path);
+    const valueId = word => `option-value:${path}=string:${word}`;
+    assert.deepEqual(option.values.filter(value => pathRequirements.has(`option-value:${path}=${value}`)),
+      own.map(word => `string:${word}`), path);
+    assert.deepEqual(Object.fromEntries(Object.entries(option.restatedValues ?? {})
+      .map(([value, ownWord]) => [value.slice("string:".length), ownWord.slice("string:".length)])), readAs, path);
+    for (const [word, ownWord] of Object.entries(readAs)) {
+      assert.equal(restated.get(valueId(word))?.replacement, valueId(ownWord), `${path}=${word}`);
+    }
+  }
   for (const id of ["createCanvas.responsive.minPlotSize.width", "editCanvas.responsive.minPlotSize.height",
     "createXAxisLabels.responsive.maxLines", "editYAxisLabels.responsive.skipStride"]) {
     assert.equal(optionById.get(`option-path:${id}`)?.required, true, id);
@@ -715,7 +757,8 @@ test("derives a bounded public option inventory without runtime prototype paths"
     "option-path:createDerivedData.transform[].type"), false);
   // The category switch adds one action, 29 paths, 15 path literals and one family literal.
   // A regression grouping's `true` adds five path literals.
-  assert.equal(ledger.requirements.length, 50266);
+  // 1458 restated neighbour values are not requirements (50266 -> 48808).
+  assert.equal(ledger.requirements.length, 48808);
   assert.deepEqual(ledger.requirements.filter(requirement =>
     /^(?:option-path:)(?:createTitle|editTitle)\.subtitleLineHeight$/u.test(requirement.id)
   ).map(requirement => requirement.id).sort(), [
