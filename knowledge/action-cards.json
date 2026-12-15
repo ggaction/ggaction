@@ -1316,13 +1316,18 @@
       "options": [
         {
           "name": "id",
-          "required": true,
-          "type": "string"
+          "required": false,
+          "type": "string | undefined"
         },
         {
           "name": "source",
           "required": false,
           "type": "string | undefined"
+        },
+        {
+          "name": "target",
+          "required": false,
+          "type": "string | ActionTargetList | ScopedActionTarget | undefined"
         },
         {
           "name": "where",
@@ -1360,9 +1365,44 @@
           "type": "FilterRange | undefined"
         },
         {
-          "name": "target",
+          "name": "op",
           "required": false,
-          "type": "ActionTargetList | ScopedActionTarget"
+          "type": "\"eq\" | \"gt\" | \"gte\" | \"lt\" | \"lte\" | \"neq\" | \"oneOf\" | \"range\" | undefined"
+        },
+        {
+          "name": "value",
+          "required": false,
+          "type": "DatasetScalar | undefined"
+        },
+        {
+          "name": "values",
+          "required": false,
+          "type": "readonly DatasetScalar[] | undefined"
+        },
+        {
+          "name": "min",
+          "required": false,
+          "type": "string | number | undefined"
+        },
+        {
+          "name": "max",
+          "required": false,
+          "type": "string | number | undefined"
+        },
+        {
+          "name": "inclusive",
+          "required": false,
+          "type": "boolean | undefined"
+        },
+        {
+          "name": "minInclusive",
+          "required": false,
+          "type": "boolean | undefined"
+        },
+        {
+          "name": "maxInclusive",
+          "required": false,
+          "type": "boolean | undefined"
         }
       ],
       "callPatterns": [
@@ -12398,7 +12438,15 @@
       ],
       "wraps": [
         "editSemantic",
-        "createScale"
+        "createScale",
+        "editXAxisLine",
+        "editXAxisTicks",
+        "editXAxisLabels",
+        "editXAxisTitle",
+        "editYAxisLine",
+        "editYAxisTicks",
+        "editYAxisLabels",
+        "editYAxisTitle"
       ],
       "editableVia": [
         "removeEncoding"
@@ -18780,7 +18828,11 @@
         "editSemantic",
         "createXAxisLine",
         "createXAxisTicksAndLabels",
-        "createXAxisTitle"
+        "createXAxisTitle",
+        "editXAxisLine",
+        "editXAxisTicks",
+        "editXAxisLabels",
+        "editXAxisTitle"
       ],
       "editableVia": [
         "editXAxis",
@@ -18924,7 +18976,15 @@
         "editSemantic",
         "createYAxisLine",
         "createYAxisTicksAndLabels",
-        "createYAxisTitle"
+        "createYAxisTitle",
+        "editXAxisLine",
+        "editXAxisTicks",
+        "editXAxisLabels",
+        "editXAxisTitle",
+        "editYAxisLine",
+        "editYAxisTicks",
+        "editYAxisLabels",
+        "editYAxisTitle"
       ],
       "editableVia": [
         "editYAxis",
@@ -22535,7 +22595,11 @@
       ],
       "wraps": [
         "editSemantic",
-        "editGraphics"
+        "editGraphics",
+        "editYAxisLine",
+        "editYAxisTicks",
+        "editYAxisLabels",
+        "editYAxisTitle"
       ],
       "editableVia": [],
       "supports": {
@@ -23584,7 +23648,16 @@
       "authoringRoles": [
         "H3"
       ],
-      "wraps": [],
+      "wraps": [
+        "editXAxisLine",
+        "editXAxisTicks",
+        "editXAxisLabels",
+        "editXAxisTitle",
+        "editYAxisLine",
+        "editYAxisTicks",
+        "editYAxisLabels",
+        "editYAxisTitle"
+      ],
       "editableVia": [
         "editLegend",
         "removeLegend"
@@ -24999,7 +25072,6 @@
         "removeYAxis",
         "removeThetaAxis",
         "removeRadialAxis",
-        "removeParallelAxes",
         "removeLegend"
       ],
       "editableVia": [],
@@ -28696,7 +28768,7 @@
       "layer": "user-facing",
       "domain": "statistics",
       "summary": "Edits regression line, including settings for fitted curve.",
-      "signature": "editRegressionLine(options: TargetedOptions<StrokeStyleDetails & { target?: string; strokeWidth?: number; curve?: CurveInterpolation; }>): ChartProgram;",
+      "signature": "editRegressionLine(options: TargetedOptions<StrokeStyleDetails & { target?: string; /** The line's colour; `color` is read as the same word. */ stroke?: string; color?: string; strokeWidth?: number; curve?: CurveInterpolation; }>): ChartProgram;",
       "intents": [
         "edit regression line",
         "edit",
@@ -28774,6 +28846,16 @@
           "type": "string | ActionTargetList | ScopedActionTarget | undefined"
         },
         {
+          "name": "stroke",
+          "required": false,
+          "type": "string | undefined"
+        },
+        {
+          "name": "color",
+          "required": false,
+          "type": "string | undefined"
+        },
+        {
           "name": "strokeWidth",
           "required": false,
           "type": "number | undefined"
@@ -28785,7 +28867,7 @@
         }
       ],
       "callPatterns": [
-        "editRegressionLine({ target?, lineCap?, lineJoin?, miterLimit?, strokeWidth?, curve? })"
+        "editRegressionLine({ target?, lineCap?, lineJoin?, miterLimit?, stroke?, color?, strokeWidth?, curve? })"
       ],
       "snippet": "program.editRegressionLine({ lineCap: \"butt\" })",
       "errors": [],
@@ -28876,7 +28958,7 @@
         {
           "name": "items",
           "required": false,
-          "type": "readonly string[] | undefined"
+          "type": "readonly string[]"
         },
         {
           "name": "empty",
@@ -28891,7 +28973,7 @@
         {
           "name": "field",
           "required": false,
-          "type": "string"
+          "type": "string | undefined"
         },
         {
           "name": "channel",
@@ -28907,6 +28989,26 @@
           "name": "op",
           "required": false,
           "type": "\"eq\" | \"gt\" | \"gte\" | \"lt\" | \"lte\" | \"neq\""
+        },
+        {
+          "name": "oneOf",
+          "required": false,
+          "type": "readonly [DatasetScalar, ...DatasetScalar[]]"
+        },
+        {
+          "name": "noneOf",
+          "required": false,
+          "type": "readonly [DatasetScalar, ...DatasetScalar[]]"
+        },
+        {
+          "name": "predicate",
+          "required": false,
+          "type": "FilterComparison"
+        },
+        {
+          "name": "range",
+          "required": false,
+          "type": "FilterRange"
         },
         {
           "name": "value",
@@ -29795,6 +29897,10 @@
       },
       "units": [
         {
+          "path": "count",
+          "unit": "count"
+        },
+        {
           "path": "fontSize",
           "unit": "logical-pixel"
         },
@@ -29829,6 +29935,106 @@
         "allowsEmpty": false
       },
       "options": [
+        {
+          "name": "field",
+          "required": false,
+          "type": "string | undefined"
+        },
+        {
+          "name": "channel",
+          "required": false,
+          "type": "string | undefined"
+        },
+        {
+          "name": "property",
+          "required": false,
+          "type": "string | undefined"
+        },
+        {
+          "name": "op",
+          "required": false,
+          "type": "\"eq\" | \"gt\" | \"gte\" | \"lt\" | \"lte\" | \"max\" | \"min\" | \"neq\" | \"oneOf\" | \"range\" | undefined"
+        },
+        {
+          "name": "value",
+          "required": false,
+          "type": "DatasetScalar | undefined"
+        },
+        {
+          "name": "values",
+          "required": false,
+          "type": "readonly DatasetScalar[] | undefined"
+        },
+        {
+          "name": "min",
+          "required": false,
+          "type": "string | number | undefined"
+        },
+        {
+          "name": "max",
+          "required": false,
+          "type": "string | number | undefined"
+        },
+        {
+          "name": "inclusive",
+          "required": false,
+          "type": "boolean | undefined"
+        },
+        {
+          "name": "minInclusive",
+          "required": false,
+          "type": "boolean | undefined"
+        },
+        {
+          "name": "maxInclusive",
+          "required": false,
+          "type": "boolean | undefined"
+        },
+        {
+          "name": "count",
+          "required": false,
+          "type": "number | undefined"
+        },
+        {
+          "name": "groupBy",
+          "required": false,
+          "type": "string | readonly string[] | undefined"
+        },
+        {
+          "name": "ties",
+          "required": false,
+          "type": "\"all\" | \"first\" | undefined"
+        },
+        {
+          "name": "grain",
+          "required": false,
+          "type": "\"item\" | \"stack\" | undefined"
+        },
+        {
+          "name": "items",
+          "required": false,
+          "type": "readonly string[] | undefined"
+        },
+        {
+          "name": "oneOf",
+          "required": false,
+          "type": "readonly [DatasetScalar, ...DatasetScalar[]] | undefined"
+        },
+        {
+          "name": "noneOf",
+          "required": false,
+          "type": "readonly [DatasetScalar] | undefined"
+        },
+        {
+          "name": "range",
+          "required": false,
+          "type": "FilterRange | undefined"
+        },
+        {
+          "name": "predicate",
+          "required": false,
+          "type": "FilterComparison | undefined"
+        },
         {
           "name": "fontSize",
           "required": false,
@@ -29911,7 +30117,7 @@
         }
       ],
       "callPatterns": [
-        "highlightMarks({ id?, target?, selection?, fontSize?, select?, color?, opacity?, fill? })"
+        "highlightMarks({ id?, target?, selection?, field?, channel?, property?, op?, value? })"
       ],
       "snippet": "program.highlightMarks({ select: { field: \"category\", op: \"eq\", value: \"A\" }, color: \"#f28e2b\" })",
       "errors": [],
@@ -39637,7 +39843,16 @@
       "authoringRoles": [
         "H3"
       ],
-      "wraps": [],
+      "wraps": [
+        "editXAxisLine",
+        "editXAxisTicks",
+        "editXAxisLabels",
+        "editXAxisTitle",
+        "editYAxisLine",
+        "editYAxisTicks",
+        "editYAxisLabels",
+        "editYAxisTitle"
+      ],
       "editableVia": [
         "editRectMark"
       ],
@@ -42438,6 +42653,7 @@
         "idOptions": [
           "id",
           "layout",
+          "data",
           "target"
         ]
       },
@@ -42462,6 +42678,10 @@
         {
           "input": "origin",
           "strategy": "documented-auto"
+        },
+        {
+          "input": "data",
+          "strategy": "explicit-current-unique-or-error"
         },
         {
           "input": "target",
@@ -42501,6 +42721,21 @@
           "type": "boolean | undefined"
         },
         {
+          "name": "data",
+          "required": false,
+          "type": "string | undefined"
+        },
+        {
+          "name": "category",
+          "required": false,
+          "type": "string | readonly string[] | undefined"
+        },
+        {
+          "name": "value",
+          "required": false,
+          "type": "string | undefined"
+        },
+        {
           "name": "nodes",
           "required": false,
           "type": "(HierarchyNodePaint & { overrides?: readonly (HierarchyNodeTarget & HierarchyNodePaint)[] | undefined; }) | undefined"
@@ -42522,7 +42757,7 @@
         }
       ],
       "callPatterns": [
-        "createTreePlot({ id?, target?, layout?, origin?, clip?, nodes?, links?, labels? })"
+        "createTreePlot({ id?, data?, target?, layout?, origin?, clip?, category?, value? })"
       ],
       "snippet": "program.createTreePlot({ id: \"tree\", layout: \"tree-layout\", labels: {} })",
       "errors": [],
@@ -42987,6 +43222,8 @@
         ],
         "idOptions": [
           "id",
+          "data",
+          "source",
           "target"
         ]
       },
@@ -43011,6 +43248,14 @@
         {
           "input": "origin",
           "strategy": "documented-auto"
+        },
+        {
+          "input": "data",
+          "strategy": "explicit-current-unique-or-error"
+        },
+        {
+          "input": "source",
+          "strategy": "explicit-current-unique-or-error"
         },
         {
           "input": "target",
@@ -43055,14 +43300,44 @@
           "type": "boolean | undefined"
         },
         {
-          "name": "nodes",
+          "name": "data",
           "required": false,
-          "type": "(GraphNodePaint & { overrides?: readonly (GraphNodePaint & { key: RowKey; })[] | undefined; }) | undefined"
+          "type": "string | undefined"
         },
         {
           "name": "edges",
           "required": false,
-          "type": "GraphEdgePaint | undefined"
+          "type": "string | undefined"
+        },
+        {
+          "name": "source",
+          "required": false,
+          "type": "string | undefined"
+        },
+        {
+          "name": "target",
+          "required": false,
+          "type": "string | ActionTargetList | ScopedActionTarget | undefined"
+        },
+        {
+          "name": "edgeKey",
+          "required": false,
+          "type": "string | undefined"
+        },
+        {
+          "name": "weight",
+          "required": false,
+          "type": "string | undefined"
+        },
+        {
+          "name": "directed",
+          "required": false,
+          "type": "boolean | undefined"
+        },
+        {
+          "name": "nodes",
+          "required": false,
+          "type": "(GraphNodePaint & { overrides?: readonly (GraphNodePaint & { key: RowKey; })[] | undefined; }) | undefined"
         },
         {
           "name": "labels",
@@ -43073,15 +43348,10 @@
           "name": "maxItems",
           "required": false,
           "type": "number | undefined"
-        },
-        {
-          "name": "target",
-          "required": false,
-          "type": "ActionTargetList | ScopedActionTarget"
         }
       ],
       "callPatterns": [
-        "createGraphPlot({ id?, target?, layout?, routes?, origin?, clip?, nodes?, edges? })"
+        "createGraphPlot({ id?, data?, source?, target?, layout?, routes?, origin?, clip? })"
       ],
       "snippet": "program.createGraphPlot({ id: \"networkPlot\", layout: \"network-layout\", labels: {} })",
       "errors": [],
@@ -43181,11 +43451,6 @@
           "type": "(GraphNodePaint & { overrides?: readonly (GraphNodePaint & { key: RowKey; })[] | undefined; }) | undefined"
         },
         {
-          "name": "edges",
-          "required": false,
-          "type": "GraphEdgePaint | undefined"
-        },
-        {
           "name": "labels",
           "required": false,
           "type": "false | GraphLabelsOptions | undefined"
@@ -43197,7 +43462,7 @@
         }
       ],
       "callPatterns": [
-        "editGraphPlot({ target?, layout?, routes?, origin?, clip?, nodes?, edges?, labels? })"
+        "editGraphPlot({ target?, layout?, routes?, origin?, clip?, nodes?, labels?, maxItems? })"
       ],
       "snippet": "program.editGraphPlot({ target: \"networkPlot\", nodes: { radius: 8 } })",
       "errors": [],
@@ -45269,6 +45534,10 @@
           "strategy": "explicit-current-unique-or-error"
         },
         {
+          "input": "data",
+          "strategy": "explicit-current-unique-or-error"
+        },
+        {
           "input": "target",
           "strategy": "explicit-current-unique-or-error"
         },
@@ -45327,13 +45596,58 @@
           "type": "false | Readonly<Partial<Record<CalendarLabelRole, false | CalendarLabelPaint>>> | undefined"
         },
         {
+          "name": "data",
+          "required": false,
+          "type": "string | undefined"
+        },
+        {
+          "name": "date",
+          "required": false,
+          "type": "string | undefined"
+        },
+        {
+          "name": "value",
+          "required": false,
+          "type": "string | undefined"
+        },
+        {
+          "name": "start",
+          "required": false,
+          "type": "string | undefined"
+        },
+        {
+          "name": "end",
+          "required": false,
+          "type": "string | undefined"
+        },
+        {
+          "name": "timeZone",
+          "required": false,
+          "type": "string | undefined"
+        },
+        {
+          "name": "weekStartsOn",
+          "required": false,
+          "type": "number | undefined"
+        },
+        {
+          "name": "aggregate",
+          "required": false,
+          "type": "\"count\" | \"max\" | \"mean\" | \"median\" | \"min\" | \"sum\" | undefined"
+        },
+        {
+          "name": "missing",
+          "required": false,
+          "type": "\"empty\" | \"omit\" | undefined"
+        },
+        {
           "name": "target",
           "required": false,
           "type": "ActionTargetList | ScopedActionTarget"
         }
       ],
       "callPatterns": [
-        "createCalendarPlot({ id?, coordinate?, target?, layout?, clip?, color?, cells?, monthBoundary? })"
+        "createCalendarPlot({ id?, coordinate?, data?, target?, layout?, clip?, color?, cells? })"
       ],
       "snippet": "program.createCalendarPlot({ layout: \"days\" })",
       "errors": [],

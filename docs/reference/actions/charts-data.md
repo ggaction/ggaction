@@ -595,8 +595,9 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `id` | Required | `string` |
+| `id` | Optional | `string \| undefined` |
 | `source` | Optional | `string \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 | `where` | Required in some forms | `ComputedExpressionV2 \| undefined` |
 | `field` | Required in some forms | `string \| undefined` |
 | `nulls` | Optional | `"exclude" \| "include" \| undefined` |
@@ -604,7 +605,14 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `noneOf` | Required in some forms | `readonly [DatasetScalar, ...DatasetScalar[]] \| undefined` |
 | `predicate` | Required in some forms | `FilterComparison \| undefined` |
 | `range` | Required in some forms | `FilterRange \| undefined` |
-| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
+| `op` | Optional | `"eq" \| "gt" \| "gte" \| "lt" \| "lte" \| "neq" \| "oneOf" \| "range" \| undefined` |
+| `value` | Optional | `DatasetScalar \| undefined` |
+| `values` | Optional | `readonly DatasetScalar[] \| undefined` |
+| `min` | Optional | `string \| number \| undefined` |
+| `max` | Optional | `string \| number \| undefined` |
+| `inclusive` | Optional | `boolean \| undefined` |
+| `minInclusive` | Optional | `boolean \| undefined` |
+| `maxInclusive` | Optional | `boolean \| undefined` |
 
 </details>
 
@@ -2210,13 +2218,17 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 | `mode` | Optional | `"compose" \| "replace" \| undefined` |
 | `grain` | Optional | `"item" \| "stack" \| undefined` |
-| `items` | Required in some forms | `readonly string[] \| undefined` |
+| `items` | Required in some forms | `readonly string[]` |
 | `empty` | Optional | `"all" \| "none" \| undefined` |
 | `rows` | Required in some forms | `{ data: string; indices: readonly number[]; }` |
-| `field` | Required in some forms | `string` |
+| `field` | Required in some forms | `string \| undefined` |
 | `channel` | Required in some forms | `"color" \| "group" \| "opacity" \| "radius" \| "shape" \| "size" \| "stroke" \| "strokeDash" \| "strokeWidth" \| "theta" \| "x" \| "x2" \| "xOffset" \| "y" \| "y2" \| "yOffset"` |
 | `property` | Required in some forms | `MarkGraphicProperty` |
 | `op` | Required in some forms | `"eq" \| "gt" \| "gte" \| "lt" \| "lte" \| "neq"` |
+| `oneOf` | Required in some forms | `readonly [DatasetScalar, ...DatasetScalar[]]` |
+| `noneOf` | Required in some forms | `readonly [DatasetScalar, ...DatasetScalar[]]` |
+| `predicate` | Required in some forms | `FilterComparison` |
+| `range` | Required in some forms | `FilterRange` |
 | `value` | Required in some forms | `unknown` |
 | `values` | Required in some forms | `readonly unknown[]` |
 | `count` | Optional | `number \| undefined` |
@@ -2342,6 +2354,26 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
+| `field` | Optional | `string \| undefined` |
+| `channel` | Optional | `string \| undefined` |
+| `property` | Optional | `string \| undefined` |
+| `op` | Optional | `"eq" \| "gt" \| "gte" \| "lt" \| "lte" \| "max" \| "min" \| "neq" \| "oneOf" \| "range" \| undefined` |
+| `value` | Optional | `DatasetScalar \| undefined` |
+| `values` | Optional | `readonly DatasetScalar[] \| undefined` |
+| `min` | Optional | `string \| number \| undefined` |
+| `max` | Optional | `string \| number \| undefined` |
+| `inclusive` | Optional | `boolean \| undefined` |
+| `minInclusive` | Optional | `boolean \| undefined` |
+| `maxInclusive` | Optional | `boolean \| undefined` |
+| `count` | Optional | `number \| undefined` |
+| `groupBy` | Optional | `string \| readonly string[] \| undefined` |
+| `ties` | Optional | `"all" \| "first" \| undefined` |
+| `grain` | Optional | `"item" \| "stack" \| undefined` |
+| `items` | Optional | `readonly string[] \| undefined` |
+| `oneOf` | Optional | `readonly [DatasetScalar, ...DatasetScalar[]] \| undefined` |
+| `noneOf` | Optional | `readonly [DatasetScalar] \| undefined` |
+| `range` | Optional | `FilterRange \| undefined` |
+| `predicate` | Optional | `FilterComparison \| undefined` |
 | `fontSize` | Optional | `number \| undefined` |
 | `id` | Optional | `string \| undefined` |
 | `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
@@ -5018,6 +5050,9 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `layout` | Optional | `string \| undefined` |
 | `origin` | Optional | `"auto" \| readonly [number, number] \| undefined` |
 | `clip` | Optional | `boolean \| undefined` |
+| `data` | Optional | `string \| undefined` |
+| `category` | Optional | `string \| readonly string[] \| undefined` |
+| `value` | Optional | `string \| undefined` |
 | `nodes` | Optional | `(HierarchyNodePaint & { overrides?: readonly (HierarchyNodeTarget & HierarchyNodePaint)[] \| undefined; }) \| undefined` |
 | `links` | Optional | `false \| { stroke?: string \| undefined; strokeWidth?: number \| undefined; opacity?: number \| undefined; shadow?: false \| MarkShadow \| undefined; } \| undefined` |
 | `labels` | Optional | `false \| HierarchyLabelsOptions \| undefined` |
@@ -5215,11 +5250,16 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `routes` | Optional | `string \| false \| undefined` |
 | `origin` | Optional | `"auto" \| readonly [number, number] \| undefined` |
 | `clip` | Optional | `boolean \| undefined` |
+| `data` | Optional | `string \| undefined` |
+| `edges` | Optional | `string \| undefined` |
+| `source` | Optional | `string \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `edgeKey` | Optional | `string \| undefined` |
+| `weight` | Optional | `string \| undefined` |
+| `directed` | Optional | `boolean \| undefined` |
 | `nodes` | Optional | `(GraphNodePaint & { overrides?: readonly (GraphNodePaint & { key: RowKey; })[] \| undefined; }) \| undefined` |
-| `edges` | Optional | `GraphEdgePaint \| undefined` |
 | `labels` | Optional | `false \| GraphLabelsOptions \| undefined` |
 | `maxItems` | Optional | `number \| undefined` |
-| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -5253,7 +5293,6 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `origin` | Optional | `"auto" \| readonly [number, number] \| undefined` |
 | `clip` | Optional | `boolean \| undefined` |
 | `nodes` | Optional | `(GraphNodePaint & { overrides?: readonly (GraphNodePaint & { key: RowKey; })[] \| undefined; }) \| undefined` |
-| `edges` | Optional | `GraphEdgePaint \| undefined` |
 | `labels` | Optional | `false \| GraphLabelsOptions \| undefined` |
 | `maxItems` | Optional | `number \| undefined` |
 

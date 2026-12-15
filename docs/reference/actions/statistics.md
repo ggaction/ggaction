@@ -1893,7 +1893,7 @@ Behavior, inference, resets, and errors: [Semantic resources and regression laye
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
 ```typescript
-editRegressionLine(options: TargetedOptions<StrokeStyleDetails & { target?: string; strokeWidth?: number; curve?: CurveInterpolation; }>): ChartProgram;
+editRegressionLine(options: TargetedOptions<StrokeStyleDetails & { target?: string; /** The line's colour; `color` is read as the same word. */ stroke?: string; color?: string; strokeWidth?: number; curve?: CurveInterpolation; }>): ChartProgram;
 ```
 
 Named option contracts: [`TargetedOptions`](./../types.md#type-targetedoptions) · [`StrokeStyleDetails`](./../types.md#type-strokestyledetails) · [`CurveInterpolation`](./../types.md#type-curveinterpolation).
@@ -1909,6 +1909,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `lineJoin` | Optional | `"bevel" \| "miter" \| "round" \| undefined` |
 | `miterLimit` | Optional | `number \| undefined` |
 | `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `stroke` | Optional | `string \| undefined` |
+| `color` | Optional | `string \| undefined` |
 | `strokeWidth` | Optional | `number \| undefined` |
 | `curve` | Optional | `CurveInterpolation \| undefined` |
 

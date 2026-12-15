@@ -2345,6 +2345,15 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `cells` | Optional | `CalendarCellPaint \| undefined` |
 | `monthBoundary` | Optional | `false \| CalendarBoundaryPaint \| undefined` |
 | `labels` | Optional | `false \| Readonly<Partial<Record<CalendarLabelRole, false \| CalendarLabelPaint>>> \| undefined` |
+| `data` | Optional | `string \| undefined` |
+| `date` | Optional | `string \| undefined` |
+| `value` | Optional | `string \| undefined` |
+| `start` | Optional | `string \| undefined` |
+| `end` | Optional | `string \| undefined` |
+| `timeZone` | Optional | `string \| undefined` |
+| `weekStartsOn` | Optional | `number \| undefined` |
+| `aggregate` | Optional | `"count" \| "max" \| "mean" \| "median" \| "min" \| "sum" \| undefined` |
+| `missing` | Optional | `"empty" \| "omit" \| undefined` |
 | `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
