@@ -63,8 +63,7 @@ test("keeps documented browser bundle ceilings synchronized with package checks"
   assert.match(
     read("README.md"),
     new RegExp(
-      `at or below the current ${BROWSER_BUNDLE_GZIP_LIMITS["ggaction/basic"].toLocaleString("en-US")}` +
-      "-byte gzip regression ceiling"
+      `at most ${BROWSER_BUNDLE_GZIP_LIMITS["ggaction/basic"].toLocaleString("en-US")} bytes gzipped`
     )
   );
 });

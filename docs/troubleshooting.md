@@ -333,8 +333,9 @@ const context = document.querySelector("#chart").getContext("2d");
 render(program, context);
 ```
 
-If rendering succeeds but the result is blank, inspect `graphicSpec.objects`
-before changing the renderer. The renderer does not infer missing mark
+If rendering succeeds but the result is blank, inspect
+`program.graphicSpec.objects[markId].items` (the items a mark draws) before
+changing the renderer. The renderer does not infer missing mark
 positions, sizes, or paths from `semanticSpec`.
 
 ## Node PNG or PDF export is unavailable in the browser
