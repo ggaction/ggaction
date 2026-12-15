@@ -6651,7 +6651,7 @@
       "target: \"points\""
     ],
     "prerequisites": "Use the Getting Started browser module setup with a canvas whose id is chart. This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.",
-    "sha256": "8a5b32ed2591fcfac2fa746d56b5f757029ca4847143187043f36d09ae1cb8a4",
+    "sha256": "456c6e398cd64d8194d86589f46eaf93b26c8347a49e474b95f300351f0cb5ff",
     "executable": true
   },
   {

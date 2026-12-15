@@ -19,7 +19,7 @@ export function createFacetGridExample(values = facetGridRows) {
     .createPointMark({ id: "result", data: "metrics", fill: "#2563eb" })
     .encodeX({ target: "result", field: "value", scale: { id: "valueScale" } })
     .encodeY({ target: "result", field: "target", scale: { id: "targetScale" } })
-    .encodeRadius({ target: "result", value: 5 })
+    .encodePointRadius({ target: "result", value: 5 })
     .facetGrid({
       id: "matrix",
       rows: { field: "region", values: ["North", "South"] },

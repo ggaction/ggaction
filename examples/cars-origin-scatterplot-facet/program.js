@@ -33,7 +33,7 @@ export function createCarsOriginScatterplotFacet(rows) {
       field: "Miles_per_Gallon",
       scale: { nice: true, zero: false }
     })
-    .encodeRadius({ value: 2.5 })
+    .encodePointRadius({ value: 2.5 })
     .encodeColor({
       field: "Cylinders",
       fieldType: "ordinal",

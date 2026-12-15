@@ -8,7 +8,7 @@
   },
   {
     "id": "README.md#revise-by-appending-calls:1",
-    "sha256": "998a7a9e0ab2ac5d13b0e91a4efbd82be912c9975cb53079f429ee89409b3388",
+    "sha256": "ab5711af0e5cbc567f0512853879612e4ee089f93da9ab1c8d5a2d853c47a5ec",
     "mode": "contextual-fragment",
     "owner": "README.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Revise by appending calls\" on README.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."

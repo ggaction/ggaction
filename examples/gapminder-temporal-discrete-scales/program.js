@@ -37,7 +37,7 @@ export function createGapminderBandPointChart(gapminder) {
     .encodeBarWidth({ band: 0.72 })
     .editBarMark({ fill: "#cbd5e1" })
     .createPointMark()
-    .encodeRadius({ value: 5 })
+    .encodePointRadius({ value: 5 })
     .editPointMark({ fill: "#2563eb", stroke: "white", strokeWidth: 1 })
     .createGuides({
       axes: {

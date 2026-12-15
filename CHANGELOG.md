@@ -4,7 +4,7 @@ All notable changes to `ggaction` are recorded in this file.
 
 ## Unreleased
 
-This release makes a chart editable by appending one call: the call does not depend on how the earlier calls built the chart. See [Editing a Chart](https://ggaction.github.io/ggaction/editing-charts/).
+This release makes a chart editable by appending one call: the call does not depend on how the earlier calls built the chart. See [Editing a Chart](https://ggaction.github.io/ggaction/editing-charts/). Calls that behave differently from 0.0.29, with what to write instead, are listed in [Migrating to 0.0.30](https://ggaction.github.io/ggaction/migrating-to-0.0.30/).
 
 ### New actions
 

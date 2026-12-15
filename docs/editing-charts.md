@@ -109,7 +109,7 @@ not remove the earlier decision first.
 | Earlier | Appended call | Result |
 | --- | --- | --- |
 | `encodeColor({ field })` | `editBarMark({ fill })`, or any mark editor with a constant `fill`, `stroke`, `opacity`, or `shape` | Every mark takes the constant; the field encoding and its legend go away |
-| `encodeSize({ field })` | `encodeRadius({ value })` | One radius; the size encoding and its legend go away |
+| `encodeSize({ field })` | `encodePointRadius({ value })` | One radius; the size encoding and its legend go away |
 | A constant color | `encodeColor({ field })` | The field colors the marks and brings its legend |
 | `encodeX({ field: "price" })` | `encodeX({ field: "region" })` | The axis follows the new field; a text field gets a category axis |
 | `encodeY({ field, aggregate: "sum" })` | `encodeY({ aggregate: "mean" })` | Same field, new statistic |

@@ -63,7 +63,7 @@ export function createPenguinDensityContours(penguins) {
       field: "species",
       scale: { domain: ["Adelie", "Chinstrap", "Gentoo"], range: ["#f97316", "#a855f7", "#0d9488"] }
     })
-    .encodeRadius({ value: 2.5 })
+    .encodePointRadius({ value: 2.5 })
     .createXAxis({ scale: "contours-x", title: { text: "Bill length (mm)" } })
     .createYAxis({ scale: "contours-y", title: { text: "Bill depth (mm)" } })
     .createLegend({ target: "penguins-points", channels: ["color"], title: "Species" })

@@ -100,7 +100,7 @@ test("matches the approved mirrored-axis primitive with public guides", () => {
     "encodeX",
     "encodeY",
     "encodeColor",
-    "encodeRadius",
+    "encodePointRadius",
     "createGuides"
   ]);
 });

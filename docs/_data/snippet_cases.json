@@ -120,7 +120,7 @@
   {
     "id": "readme-immutable-branches",
     "file": "../README.md",
-    "contains": "const checkpoint = editableChart()",
+    "contains": "const checkpoint = chart()",
     "mode": "continuation",
     "environment": "node-esm",
     "rendering": "authoring-only",
@@ -130,7 +130,8 @@
     "expect": {
       "mark": "scatterPlot",
       "items": 3
-    }
+    },
+    "importChart": true
   },
   {
     "id": "facet-axis-gaps",
