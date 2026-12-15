@@ -77,6 +77,9 @@ type BasicStateKey =
   | "graphicSpec"
   | "resolvedScales"
   | "materializationConfigs"
+  | "markConfigs"
+  | "guideConfigs"
+  | "titleConfig"
   | "context"
   | "trace"
   | "actionStack";

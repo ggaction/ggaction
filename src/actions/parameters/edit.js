@@ -75,7 +75,6 @@ export const editParameter = /* @__PURE__ */ closedAction(
     const apply = this.compositionSpec === undefined
       ? program => reviseUnitParameter(program, { resource, value, preparedPlan }).program
       : program => reviseFacetParameter(program, { resource, value, preparedPlan });
-    apply(this);
     return apply(this);
   }
 );

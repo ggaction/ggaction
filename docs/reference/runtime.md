@@ -885,6 +885,9 @@ type BasicStateKey =
   | "graphicSpec"
   | "resolvedScales"
   | "materializationConfigs"
+  | "markConfigs"
+  | "guideConfigs"
+  | "titleConfig"
   | "context"
   | "trace"
   | "actionStack";
@@ -1374,8 +1377,8 @@ export interface ResourceRef { readonly kind: "data" | "mark" | "scale" | "coord
 export interface InspectionTarget { readonly kind: "data" | "mark" | "scale" | "coordinate" | "guide" | StoredResourceKind; readonly id: string; readonly childPath?: readonly string[]; }
 export interface Finding { readonly severity: "error" | "warning" | "info"; readonly code: string; readonly reason: string; readonly message: string; readonly resource?: ResourceRef; readonly optionPath?: string; /** Set on a failed execution: the innermost action that failed. */ readonly operation?: string; /** Set when the failure names the action or call to use instead. */ readonly use?: string; readonly candidates?: readonly string[]; }
 export interface CheckResult { readonly name: string; readonly status: "not_run" | "passed" | "failed" | "not_applicable"; readonly evidencePaths: readonly string[]; readonly findings: readonly Finding[]; }
-export interface ParameterDefinition { readonly path: string; readonly kind: "field" | "enum" | "number" | "string" | "boolean" | "range" | "array" | "object" | "resource"; readonly required: boolean; readonly active: boolean; readonly choices?: readonly (string | number | boolean | null)[]; readonly minimum?: number; readonly maximum?: number; readonly unit?: string; readonly fieldRole?: string; /** For a plot editor: the value the target plot's request holds now. */ readonly current?: unknown; }
-export interface ActionDescription { readonly version: 1; readonly action: string; readonly applicability: "supported" | "needs-input" | "incompatible" | "unsupported" | "unverified"; readonly parameterDefinitions: readonly ParameterDefinition[]; readonly requirements: readonly { readonly reason: string; readonly optionPath?: string }[]; /** Static descriptions: the actions that change or remove what this action makes. */ readonly editableVia?: readonly string[]; readonly checks: readonly CheckResult[]; readonly findings: readonly Finding[]; }
+export interface ParameterDefinition { readonly path: string; readonly kind: "field" | "enum" | "number" | "string" | "boolean" | "range" | "array" | "object" | "resource"; readonly required: boolean; readonly active: boolean; readonly choices?: readonly (string | number | boolean | null)[]; readonly minimum?: number; readonly maximum?: number; readonly unit?: string; readonly fieldRole?: string; /** An option an ordinary request never states (a prepared hand-over, a dependents policy); given only when the call states it. */ readonly advanced?: true; /** For a plot editor: the value the target plot's request holds now. */ readonly current?: unknown; }
+export interface ActionDescription { readonly version: 1; readonly action: string; readonly applicability: "supported" | "needs-input" | "incompatible" | "unsupported" | "unverified"; /** The card layer of a built-in action ("user-facing", "advanced", "primitive"), or "internal" for a step other actions take. */ readonly layer?: "user-facing" | "advanced" | "primitive" | "internal"; /** The advanced options the action also takes, by name; each is described when the call states it. */ readonly advancedOptions?: readonly string[]; readonly parameterDefinitions: readonly ParameterDefinition[]; readonly requirements: readonly { readonly reason: string; readonly optionPath?: string }[]; /** Static descriptions: the actions that change or remove what this action makes. */ readonly editableVia?: readonly string[]; readonly checks: readonly CheckResult[]; readonly findings: readonly Finding[]; }
 /** One changed path inside a resource (`config.barAppearance.fill`, `semantic.domain`); `before`/`after` are absent where the path had no value. An array longer than 16 items is shown as `{ length }`. */
 export interface ValueDifference { readonly path: string; readonly before?: unknown; readonly after?: unknown; }
 export interface Change { readonly resource: ResourceRef; readonly operation: "add" | "remove" | "modify"; readonly effect: "data" | "binding" | "structure" | "scale" | "guide" | "style"; readonly roles: readonly string[];
@@ -1556,6 +1559,10 @@ export interface PlotComposition {
 /** The plots of a program (or of the view at `childPath`), in layer order, then those of the views it composes with their `childPath`. */
 export function listPlots(program: ProgramInput, options?: { readonly childPath?: readonly string[] }): readonly PlotView[];
 /** Every resource of a program (or of the view at `childPath`) with the calls that edit and remove it; composed views follow with their `childPath`. */
+/** One built-in action as its card states it; `layer: "internal"` is a step the library's own actions take. */
+export interface ActionListEntry { readonly name: string; readonly layer: "user-facing" | "advanced" | "primitive" | "internal"; readonly entryPoints: readonly string[]; readonly wraps: readonly string[]; readonly lifecycle?: string; readonly editableVia: readonly string[]; readonly advancedOptions: readonly string[]; }
+/** Every built-in action with its layer, entries, wrapped actions, lifecycle, editors and advanced options. */
+export function listActions(): readonly ActionListEntry[];
 export function listResources(program: ProgramInput, options?: { readonly childPath?: readonly string[] }): readonly ResourceEntry[];
 export function getPlotComposition(program: ProgramInput, options?: { readonly target?: string | { readonly childPath: readonly string[]; readonly id: string }; readonly childPath?: readonly string[] }): PlotComposition;
 

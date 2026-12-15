@@ -44,6 +44,5 @@ export const removeResource = /* @__PURE__ */ closedAction(
       for (const entry of orderResourceDependencies(plan).reverse()) next = next.editSemantic({ property: `resource[${entry.kind}:${entry.id}]`, remove: true });
       return next;
     };
-    apply(this);
     return apply(this);
   });

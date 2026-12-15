@@ -34,8 +34,5 @@ export const navigateProjection = /* @__PURE__ */ closedAction(
       const next = applyGeoCamera(parameters, operation);
       apply = program => program.editProjection({ target: previous.id, ...next });
     }
-    // Native aggregate preflight uses an independent immutable branch, as parameter
-    // revisions do. Only the successful second branch becomes the returned trace.
-    apply(this);
     return apply(this);
   });

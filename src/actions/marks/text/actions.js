@@ -361,8 +361,6 @@ const createAnnotation = /* @__PURE__ */ action(
         ? next
         : next.layoutLabels({ ...layout, target: id });
     };
-    // Validate the full lower action chain before committing any child effect.
-    apply(this);
     return apply(this);
   }
 );
@@ -472,8 +470,6 @@ const createMarkLabels = /* @__PURE__ */ action(
       // Validate object shape before spreading it into the child action's options.
       validateMarkOptions(layout, TEXT_LABEL_LAYOUT_OPTIONS, "createMarkLabels layout");
     }
-    // Validate all child effects on a discarded immutable branch, as scale edits do.
-    apply(this);
     return apply(this);
   }
 );

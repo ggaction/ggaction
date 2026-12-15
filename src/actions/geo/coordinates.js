@@ -44,7 +44,6 @@ export const editGeoAwareCoordinate = /* @__PURE__ */ closedAction(
     const proposed = this.editSemantic({ property: `coordinate[${id}].projection`, value: projection });
     validateResourceGraph(proposed, this.constructor);
     const plan = planCoordinateRematerialization(proposed, id);
-    applyMaterializationPlan(proposed, plan);
     return applyMaterializationPlan(proposed, plan);
   });
 

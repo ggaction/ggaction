@@ -86,7 +86,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `channel` | Required | `"color" \| "opacity" \| "shape" \| "size" \| "stroke" \| "strokeDash" \| "strokeWidth"` |
 | `values` | Required | `readonly (string \| number \| boolean)[]` |
 | `visible` | Required | `boolean` |
-| `scaleDomain` | Required | `"all-data" \| "visible-data"` |
+| `scaleDomain` | Required (advanced: which rows a hidden category keeps in the scale domain) | `"all-data" \| "visible-data"` |
 
 </details>
 

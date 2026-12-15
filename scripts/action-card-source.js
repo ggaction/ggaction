@@ -9,6 +9,7 @@ import {
   SymbolFlags
 } from "typescript/unstable/sync";
 import {
+  ADVANCED_OPTIONS,
   authoringRoles,
   completionRequirements,
   editableVia,
@@ -690,7 +691,8 @@ export function validateActionCards({ cards, actions, declarations, routes }) {
     const expectedOptions = declaration.options.map(({ name, required, type }) => ({
       name,
       required,
-      type
+      type,
+      ...(Object.hasOwn(ADVANCED_OPTIONS, name) ? { advanced: true } : {})
     }));
     if (JSON.stringify(card.options) !== JSON.stringify(expectedOptions)) {
       throw new Error(`Option drift in compact card ${card.name}.`);
@@ -734,7 +736,7 @@ export function validateActionCards({ cards, actions, declarations, routes }) {
     assertSnippet(action, declaration, card.snippet);
     const bytes = Buffer.byteLength(JSON.stringify(card), "utf8");
     // Keep every public selector literal in the complete editLegend option inventory.
-    const byteLimit = compactActionCardByteLimit(card.name);
+    const byteLimit = compactActionCardByteLimit(card.name, card);
     if (bytes > byteLimit) throw new Error(`${card.name} compact card is ${bytes} bytes (limit ${byteLimit}).`);
     maxBytes = Math.max(maxBytes, bytes);
     totalBytes += bytes;
@@ -753,7 +755,7 @@ export function validateActionCards({ cards, actions, declarations, routes }) {
   };
 }
 
-export function compactActionCardByteLimit(name) {
+export function compactActionCardByteLimit(name, card) {
   // Full action cards now include the common explicit-target selector and typed wrapper.
   // Shadow inheritance measures ReferenceBand 3807, MarkLabels 4063,
   // Annotation 4057 bytes; ceilings round up by at most 7.
@@ -787,7 +789,11 @@ export function compactActionCardByteLimit(name) {
   // `align` and `missing` list every word they read (center/middle, left/start,
   // right/end; skip/drop/drop-row/omit/break, null/empty): the label, legend
   // and density cards that take them grow by about 40 bytes each.
-  return 180 + 24 + roleWords + ({editMarkSelection: 3430, editLegend: 4545, createLegend: 4040, highlightMarks: 4096, createMarkLabels: 3890,
+  // An advanced option carries `"advanced":true`: 16 bytes each. The
+  // refusals read from the action itself take what they measure.
+  const advanced = 16 * (card?.options.filter(option => option.advanced).length ?? 0) +
+    (card === undefined ? 0 : JSON.stringify(card.errors).length - 2);
+  return 180 + 24 + roleWords + advanced + ({editMarkSelection: 3430, editLegend: 4545, createLegend: 4040, highlightMarks: 4096, createMarkLabels: 3890,
     createAnnotation: 4090, editAnnotation: 3600, createRegressionPlot: 3515, createReferenceBand: 3655,
     createXAxisLabels: 3600, createYAxisLabels: 3600, editXAxisLabels: 3400, editYAxisLabels: 3400, createDensityPlot: 3720}[name] ?? 3360);
 }
@@ -867,7 +873,8 @@ export async function buildActionCards() {
       options: declaration.options.map(({ name, required, type }) => ({
         name,
         required,
-        type
+        type,
+        ...(Object.hasOwn(ADVANCED_OPTIONS, name) ? { advanced: true } : {})
       })),
       callPatterns: callPatterns(action, declaration.options, intentSource),
       snippet,
@@ -881,7 +888,7 @@ export async function buildActionCards() {
       schemaVersion: 3,
       packageVersion,
       typeSource: "types/program.d.ts",
-      errorPolicy: "An empty errors array means the compact card has no curated error override. For any refused call read getErrorDetails(error): code, reason, use, candidates; call the action in use or retry with a candidate. Preflight with describeAction(program, { action, options, execute: true }).",
+      errorPolicy: "errors lists refusals the action itself gave to probe calls (or curated ones). For any refused call read getErrorDetails(error): code, reason, use, candidates; call the action in use or retry with a candidate. Preflight with describeAction(program, { action, options, execute: true }).",
       count: cards.length,
       cards
     },

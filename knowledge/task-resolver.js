@@ -1,5 +1,6 @@
 import { plotKindOfAction, resolvePlotKind } from "../src/actions/charts/plotKinds.js";
 import { IMPUTE_REQUIRED_OPTIONS } from "../src/core/optionRequirements.js";
+import { parsePaintColor } from "../src/grammar/color.js";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -15,6 +16,9 @@ const taxonomy = JSON.parse(readFileSync(
 ));
 
 const cards = new Map(cardsArtifact.cards.map(card => [card.name, card]));
+// The cards are read once; the MCP adapter reads them from here.
+export const actionCards = Object.freeze({ schemaVersion: cardsArtifact.schemaVersion,
+  packageVersion: cardsArtifact.packageVersion, byName: cards });
 const constraints = new Map(taxonomy.constraints.map(constraint => [constraint.id, constraint]));
 const mainRuntimeImports = Object.freeze(["hconcat", "vconcat", "render"]);
 const rendererImports = Object.freeze({
@@ -57,7 +61,8 @@ const docsResourceByDecision = Object.freeze({
   "output.accessibility": "ggaction://docs/accessibility",
   "renderer.svg.accessibleText": "ggaction://docs/accessibility",
   "renderer.pixelRatio": "ggaction://docs/responsive-layout",
-  "query.intent": "ggaction://docs/getting-started"
+  "query.intent": "ggaction://docs/getting-started",
+  "query.language": "ggaction://docs/getting-started"
 });
 
 export class TaskPacketBudgetError extends Error {
@@ -72,11 +77,13 @@ function unique(values) {
   return [...new Set(values)];
 }
 
+// Letters of every script are words: a request in another language is read
+// as words, not erased to nothing.
 function normalize(value) {
   return value
     .normalize("NFKC")
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, " ")
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
     .trim()
     .replace(/\s+/g, " ");
 }
@@ -116,13 +123,10 @@ function phraseOccurrences(query, phrase) {
   return occurrences;
 }
 
+// An action name is one identifier word of the request, in any letter case.
 function exactActionNames(query) {
-  return cardsArtifact.cards
-    .filter(card => new RegExp(
-      `(?:^|[^A-Za-z0-9])${card.name}(?:$|[^A-Za-z0-9])`,
-      "i"
-    ).test(query))
-    .map(card => card.name);
+  const words = new Set((query.match(/[A-Za-z0-9]+/g) ?? []).map(word => word.toLowerCase()));
+  return cardsArtifact.cards.map(card => card.name).filter(name => words.has(name.toLowerCase()));
 }
 
 function semanticMatchResult(normalizedQuery) {
@@ -1467,7 +1471,19 @@ function readNamedRemoval(match) {
 
 // Frames are tried in this order, so a frame with a text operand consumes its
 // words before any other frame can read them. `rank` orders the appended calls.
+// A colour word is one the library paints with: a CSS colour name or hex.
+function readPaint(match) {
+  const color = match.groups.color.toLowerCase();
+  try { parsePaintColor(color); } catch { return undefined; }
+  return revisionCall("encodeColor", [["value", codeString(color)]]);
+}
+
 const revisionFrames = Object.freeze([
+  {
+    rank: 40,
+    pattern: new RegExp(String.raw`\b(?:make|colou?r|paint|turn|draw|set|change)\s+(?:the\s+colou?r\s+of\s+)?${revisedSubject}(?:\s+colou?r)?\s+(?:to\s+|in\s+|as\s+)?(?<color>#[0-9a-f]{3,8}|[a-z]+)\b(?!\s+(?:chart|plot|graph))(?:\s+instead\b)?`, "gi"),
+    read: readPaint
+  },
   {
     rank: 70,
     pattern: new RegExp(String.raw`\b(?:(?:change|set|rename|update|edit|make)\s+(?:the\s+)?(?:chart\s+|plot\s+)?title\s+(?:to|as|say|read|be)|(?:add|give\s+it|use|put)\s+(?:an?\s+|the\s+)?(?:chart\s+)?title(?:\s+(?:of|saying))?|(?:retitle|title)\s+(?:it|this|the\s+chart)(?:\s+(?:to|as))?)\s*[:=]?\s*${textToken("text")}`, "gi"),
@@ -2454,6 +2470,10 @@ function runtimeClosureDecisions(entries, revising = false) {
   return { unresolved, unsupported };
 }
 
+function otherScript(text) {
+  return /(?=\p{L})\P{Script=Latin}/u.test(text);
+}
+
 function unresolvedDecision(constraint, reason) {
   const resource = docsResourceByDecision[constraint] ??
     (constraint.startsWith("layout.legend.")
@@ -2650,7 +2670,6 @@ export function searchGgaction(query) {
   if (query.length > 500) {
     throw new RangeError("searchGgaction query must be at most 500 characters.");
   }
-  validateResolverKnowledge();
   // A request to take something away is said with a negation ("do not show
   // the legend"): the removal reads those words, and only a negation left
   // over needs an interpretation of its own.
@@ -2708,7 +2727,12 @@ function taskPacket(query, negation, revisions) {
   }
   if (!revising) unresolved.push(...genericUnresolved(normalizedQuery, matchedIds, exactNames));
   if (!revising && matchedIds.size === 0 && unresolved.length === 0) {
-    unresolved.push(unresolvedDecision(
+    // The chart words this resolver knows are English words and action names:
+    // a request in another script is told so, with the way that is read.
+    unresolved.push(otherScript(query) ? unresolvedDecision(
+      "query.language",
+      "Chart words are read in English and as action names; restate the request in English (\"show the mean\") or name the action (\"editPlot aggregate mean\")."
+    ) : unresolvedDecision(
       "query.intent",
       "No current ggaction constraint was recognized; use an exact action name or a supported chart task."
     ));
@@ -2741,34 +2765,48 @@ function taskPacket(query, negation, revisions) {
   if (closure.unsupported.some(entry => entry.constraint === "unsupported.areaStrokeDash")) {
     ordered = ordered.filter(entry => entry.provider.name !== "encodeStrokeDash");
   }
-  const entries = ordered.map((entry, index) => planEntry(entry, index + 1));
-  const packet = {
-    schemaVersion: 5,
-    packageVersion: cardsArtifact.packageVersion,
-    query: query.trim(),
-    matchedConstraints: [...matchedIds],
-    actionPlan: entries.map(entry => entry.plan),
-    exactCalls: entries.map(entry => entry.call),
-    appliedOptions: requested.appliedOptions,
-    placeholderBindings: placeholderBindings(entries, requested.appliedOptions, revising),
-    unmatchedRequirements: negation
-      ? (query.trim().length <= 180
-          ? [query.trim()]
-          : query.trim().match(/[\s\S]{1,176}/g).map((part, index) => `${index + 1}. ${part}`))
-      : requested.unmatchedRequirements,
-    authoring: authoringBlock(entries, revising),
-    unsupported,
-    unresolved: unique(unresolved.map(entry => JSON.stringify(entry))).map(JSON.parse),
-    candidates: entries.slice(0, 3).map(entry => ({
-      id: entry.plan.id,
-      kind: entry.plan.kind,
-      name: entry.plan.name,
-      route: entry.plan.route
-    }))
-  };
-  const bytes = Buffer.byteLength(JSON.stringify(packet), "utf8");
-  if (bytes > 6144) throw new TaskPacketBudgetError(bytes);
+  const planned = ordered.map((entry, index) => planEntry(entry, index + 1));
+  // A plan too large for the packet is cut from its end, one step at a time,
+  // and says where it was cut: the request is answered in part, never refused.
+  let packet;
+  for (let kept = planned.length; ; kept -= 1) {
+    packet = compactPacket(planned.slice(0, kept), planned.length - kept);
+    if (taskPacketBytes(packet) <= 6144 || kept === 0) break;
+  }
+  if (taskPacketBytes(packet) > 6144) throw new TaskPacketBudgetError(taskPacketBytes(packet));
   return packet;
+
+  function compactPacket(entries, cut) {
+    const budget = cut === 0 ? [] : [unresolvedDecision("packet.budget",
+      `The plan was cut after step ${entries.length} to fit the packet; ask again for the remaining ${cut} step${cut === 1 ? "" : "s"}: ${
+        planned.slice(entries.length).map(entry => entry.plan.name).join(", ")}`.slice(0, 240))];
+    // The options a cut step stated are not part of the plan any more.
+    const statedIn = options => cut === 0 ? options : options.filter(option => entries.some(entry => entry.plan.name === option.owner));
+    return {
+      schemaVersion: 5,
+      packageVersion: cardsArtifact.packageVersion,
+      query: query.trim(),
+      matchedConstraints: [...matchedIds],
+      actionPlan: entries.map(entry => entry.plan),
+      exactCalls: entries.map(entry => entry.call),
+      appliedOptions: statedIn(requested.appliedOptions),
+      placeholderBindings: placeholderBindings(entries, statedIn(requested.appliedOptions), revising),
+      unmatchedRequirements: negation
+        ? (query.trim().length <= 180
+            ? [query.trim()]
+            : query.trim().match(/[\s\S]{1,176}/g).map((part, index) => `${index + 1}. ${part}`))
+        : requested.unmatchedRequirements,
+      authoring: authoringBlock(entries, revising),
+      unsupported,
+      unresolved: unique([...unresolved, ...budget].map(entry => JSON.stringify(entry))).map(JSON.parse).slice(-30),
+      candidates: entries.slice(0, 3).map(entry => ({
+        id: entry.plan.id,
+        kind: entry.plan.kind,
+        name: entry.plan.name,
+        route: entry.plan.route
+      }))
+    };
+  }
 }
 
 export function taskPacketBytes(packet) {

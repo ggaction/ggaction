@@ -216,10 +216,6 @@ export const bindMarkData = /* @__PURE__ */ closedAction(
     }
     assertIndependentMark(this, layer);
 
-    // Finish the entire dependency plan on an immutable speculative branch.
-    // A field, type, coordinate, scale, guide, label, selection, or highlight
-    // incompatibility therefore rejects before this action returns any state.
-    applyMarkDataBinding(this, target, data);
     return applyMarkDataBinding(this, target, data);
   }
 );

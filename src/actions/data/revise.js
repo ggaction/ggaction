@@ -132,8 +132,6 @@ export const reviseData = /* @__PURE__ */ stagedClosedAction(
       ? function* (program) { return (yield* reviseUnitDataStages(program, { source, id, values: args.values, schema: args.schema, identity, sourceUpdate })).program; }
       // Facet revision runs as one step.
       : function* (program) { return reviseFacet(program, { source, id, values: args.values, schema: args.schema, identity, sourceUpdate }); };
-    // The entire dependent materialization must succeed before returning a revision.
-    yield* apply(this);
     return yield* apply(this);
   }
 );

@@ -352,7 +352,6 @@ const createAxes = /* @__PURE__ */ action(
       const ids = [...(Array.isArray(x) ? x : x === undefined ? [] : [x]),
         ...(Array.isArray(y) ? y : y === undefined ? [] : [y])].map((entry, index) => entry.id ?? (index === 0 ? "x" : "y"));
       if (new Set(ids).size !== ids.length) throw new Error("createAxes requires unique axis ids across its descriptors.");
-      withGuideLayoutTransaction(this, apply);
       return withGuideLayoutTransaction(this, apply);
     }
     return apply(this);
@@ -393,8 +392,6 @@ const editAxes = /* @__PURE__ */ action(
       ? previewEditAxisFrame(program, "y", step.args) : program, this);
     assertAxisFrame(candidate);
     const apply = source => plan.reduce((program, step) => program[step.method](step.args), source);
-    // Preflight the full immutable proposal before beginning the returned branch.
-    withGuideLayoutTransaction(this, apply);
     return withGuideLayoutTransaction(this, apply);
   }
 );

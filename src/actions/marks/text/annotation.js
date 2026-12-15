@@ -65,7 +65,6 @@ const editAnnotation = /* @__PURE__ */ closedAction({
     if (Object.hasOwn(args, "layout") && args.layout !== false) next = next.layoutLabels({ ...args.layout, target });
     return next;
   };
-  apply(this);
   return apply(this);
 });
 
