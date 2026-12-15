@@ -59,8 +59,10 @@ export async function testMcpConsumer(directory) {
     installedCards.get("editLegendBlock")?.signature !==
       "editLegendBlock(options: TargetedOptions<EditLegendBlockOptions>): ChartProgram;" ||
     installedCards.get("editLegendBlock")?.supports.entryPoints.join(",") !== "default" ||
+    // `target` is optional in the declaration: the one legend block is found
+    // when the chart has one, so the card says the current unique one or an error.
     installedCards.get("editLegendBlock")?.inference.find(entry =>
-      entry.input === "target")?.strategy !== "explicit" ||
+      entry.input === "target")?.strategy !== "explicit-current-unique-or-error" ||
     installedCards.get("editLegendBlock")?.callPatterns.some(pattern =>
       pattern.includes("symbol")) !== true
   ) {
