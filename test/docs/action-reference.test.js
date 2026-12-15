@@ -46,3 +46,9 @@ test("indexes each exact action at its canonical destination within the bounded 
     assert.equal(entries[0].url, route, name);
   }
 });
+
+test("the exact action lookup prints no undefined catalog codes", async () => {
+  const lookup = await read("docs/reference/actions.md");
+  assert.equal(/Authoring role|\|\s*H[0-4](?:, H[0-4])*\s*\|/.test(lookup), false);
+  assert.match(lookup, /\| Action \| API layer \| Domain \|/);
+});
