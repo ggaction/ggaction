@@ -158,9 +158,12 @@ export function* withResponsiveLayoutStages(program, apply, validateCandidate, {
   if (measured?.status === "satisfied" && measured.snapshot !== undefined &&
       measured.requiredPlotSize?.width === options.minPlotSize.width && measured.requiredPlotSize?.height === options.minPlotSize.height) {
     const last = yield* pass(measured.snapshot.plot);
-    // Measured as a layout records it: lanes in their recorded order.
-    const recorded = evaluateResponsiveLayout([last.measured.snapshot], options).snapshot;
-    if (JSON.stringify(recorded) === JSON.stringify(measured.snapshot)) return settled(last.candidate, measured);
+    // Measured as a layout records it (lanes in their recorded order), on this
+    // Canvas: the same snapshot needing the same bounds.
+    const { snapshot, requiredBounds } = evaluateResponsiveLayout([last.measured.snapshot], options);
+    if (JSON.stringify([snapshot, requiredBounds]) === JSON.stringify([measured.snapshot, measured.requiredBounds])) {
+      return settled(last.candidate, measured);
+    }
   }
   const passes = [];
   for (let iteration = 0; iteration < RESPONSIVE_ITERATIONS; iteration += 1) {
