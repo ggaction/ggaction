@@ -81,24 +81,6 @@ export const KNOWN_FAILURES = Object.freeze([
     ] }
   },
   {
-    finding: "layered-bar-recategorize-door-differs",
-    description: "on the small Canvas editPlot({ category }) redraws a bar plot with a layered dot plot where encodeX on the same field refuses the shared scale (seed 326)",
-    match: { invariant: "door-differs", property: "editPlot/encodeX", key: "editPlot.category", after: "createLayerPlot" },
-    repro: { base: "sales-bar", canvas: "small", steps: [
-      ["createLayerPlot", { id: "second", source: "main", plot: { action: "createDotPlot" } }],
-      ["editPlot.category", { target: "main", category: "segment" }]
-    ] }
-  },
-  {
-    finding: "adjacent-bar-after-quantitative-color",
-    description: "an adjacent bar plot after a quantitative colour field is refused (unsupported-request) with no use, candidates or expected (seed 333)",
-    match: { invariant: "refused", property: "unsupported-request", key: "createAdjacentPlot", after: "encodeColor.measure" },
-    repro: { base: "styles-scatter", steps: [
-      ["encodeColor.measure", { field: "size", fieldType: "quantitative" }],
-      ["createAdjacentPlot", { id: "side", source: "main", position: "bottom", plot: { action: "createBarPlot", options: { x: "category", y: { field: "x", aggregate: "mean" } } } }]
-    ] }
-  },
-  {
     finding: "line-layer-after-filtered-recategorize",
     description: "a line layer on a dot plot whose filtered category was changed is refused (\"Line categorical x domain must contain every observed vertex\") with no way on (seed 354)",
     match: { invariant: "refused", property: "unsupported-request", key: "createLayerPlot", base: "cars-dot" },

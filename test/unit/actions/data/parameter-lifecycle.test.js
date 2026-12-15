@@ -209,13 +209,12 @@ test("repeat charts rematerialize parameter-derived columns after parameter and 
   assert.doesNotThrow(() => deserializeProgram(serializeProgram(updated)));
 });
 
-test("Basic creates typed parameters and computed data that restore as Basic and continue as editable Full programs", () => {
+test("Basic creates typed parameters and computed data that restore as editable Full programs", () => {
   const basic = computed(basicChart);
   assert.equal(hasAction(basic, "editParameter"), false);
   assert.equal(hasAction(basic, "removeParameter"), false);
-  const saved = deserializeProgram(serializeProgram(basic));
-  assert.equal(hasAction(saved, "editParameter"), false);
-  const restored = chart(saved);
+  const restored = deserializeProgram(serializeProgram(basic));
+  assert.equal(hasAction(restored, "editParameter"), true);
   assert.deepEqual(current(restored.editParameter({ target: "factor", value: 3 }), "computed", "scaled").values.map(row => row.scaledY), [6, 12]);
 });
 

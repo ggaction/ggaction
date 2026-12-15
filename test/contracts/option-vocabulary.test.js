@@ -18,8 +18,9 @@ const everyOption = new Set([...optionsOf.values()].flatMap(names => [...names])
 // Actions that take both words of a pair, each with what the two words mean there.
 const TWO_MEANINGS = Object.freeze({
   "data/source": {
-    reason: "an annotation's data is the rows it draws; its source names the plot it annotates",
-    actions: ["createAnnotation", "createReferenceBand", "createReferenceLine", "createTextMark"]
+    reason: "an annotation's data is the rows it draws and its source names the plot it annotates; " +
+      "a graph's data is its rows of edges and its source the field that names each edge's source node",
+    actions: ["createAnnotation", "createGraphPlot", "createReferenceBand", "createReferenceLine", "createTextMark"]
   },
   "color/fill": {
     reason: "color encodes a field; fill is the fixed paint of the same mark",
@@ -28,7 +29,7 @@ const TWO_MEANINGS = Object.freeze({
   "color/stroke": {
     reason: "color encodes a field (or names the scale of a facet); stroke is the fixed outline",
     actions: ["createContourMark", "createRegressionBand", "createScatterPlot", "editContourMark",
-      "editFacetScales", "editRegressionBand", "highlightMarks"]
+      "editFacetScales", "editRegressionBand", "editRegressionLine", "highlightMarks"]
   },
   "text/title": {
     reason: "a legend block's text is its body; its title is the heading above it",

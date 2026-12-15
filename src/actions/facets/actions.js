@@ -741,13 +741,13 @@ function resolveRepeatDefinition(program, args) {
   // A plot's own parts (a box's whiskers, a lollipop's stems) are repeated
   // with it: its editor rebuilds them in every cell.
   const parts = new Set(ownedClosure(program, target));
-  const unrelatedLayers = program.semanticSpec.layers.filter(layer => {
-    if (layer.id === target || parts.has(layer.id) || layer.mark?.type === "image") return false;
-    const attachedLabel = layer.mark?.type === "text" && layer.source === target;
-    const statisticalReference = program.markConfigs[layer.id]
-      ?.statisticalReference?.source === target;
-    return !attachedLabel && !statisticalReference;
-  });
+  // A label or a statistical reference attached to the mark follows it into
+  // every cell; it is no part the plot is built of.
+  const follows = layer => (layer.mark?.type === "text" && layer.source === target) ||
+    program.markConfigs[layer.id]?.statisticalReference?.source === target;
+  const unrelatedLayers = program.semanticSpec.layers.filter(layer =>
+    layer.id !== target && !parts.has(layer.id) && layer.mark?.type !== "image" && !follows(layer));
+  const built = program.semanticSpec.layers.filter(layer => layer.id !== target && parts.has(layer.id) && !follows(layer));
   if (unrelatedLayers.length > 0) {
     const others = unrelatedLayers.map(layer => layer.id);
     throw annotateError(new Error(`repeatCharts currently supports one direct mark only; "${target}" is repeated and ` +
@@ -761,7 +761,7 @@ function resolveRepeatDefinition(program, args) {
   ].find(key => config[key] !== undefined);
   // A plot built of several parts is repeated by its plot editor, which
   // re-derives its data and parts for each field.
-  const viaPlot = composite !== undefined || parts.size > 1;
+  const viaPlot = composite !== undefined || built.length > 0;
   if (viaPlot && (parallelChannel || !["x", "y"].includes(args.channel) || !hasAction(program, "editPlot"))) {
     throw new Error(`repeatCharts does not replace the ${composite ?? "plot"} composite role.`);
   }

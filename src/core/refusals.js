@@ -533,7 +533,9 @@ export function stateRefusal(error, { program, args: request } = {}) {
     const advice = made.use === undefined ? "" : made.advice ?? (missing ? ` ${made.use}(...) makes it.` : ` ${made.use}(...) is the call that runs here.`);
     if (own !== error.message || advice !== "") refusal = new error.constructor(`${own}${advice}`, { cause: error });
   }
-  if (ROOM_REASONS.includes(reason) && details.use === undefined && strictCanvas(program) &&
+  // A trial's own refusal is not completed by another trial: the room a
+  // tried edit lacks is read from its details, not searched for again.
+  if (trials === 0 && ROOM_REASONS.includes(reason) && details.use === undefined && strictCanvas(program) &&
     hasAction(program, "editCanvas")) {
     details.use = "editCanvas";
     refusal = new error.constructor(`${error.message}${estimatedTextNote(program, details)}` +

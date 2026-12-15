@@ -182,7 +182,8 @@ function call(program, { action, options }) {
 function asksOnlyForMore(result, option) {
   if (result.error === undefined) return true;
   const { code, optionPath } = result.details;
-  return ["invalid-option", "invalid-value", "missing-input"].includes(code) && optionPath !== option;
+  // With no option given by the caller, any option asked for is one still to give.
+  return ["invalid-option", "invalid-value", "missing-input"].includes(code) && (option === undefined || optionPath !== option);
 }
 
 const label = (kind, request) => `${kind}: ${request.action}(${JSON.stringify(request.options)})`;
@@ -284,12 +285,15 @@ const NO_WAY_ON_YET = new Set([
   "setMarkVisibility"
 ]);
 
-// A call a message advises, `name(...)`, is the refusal's `use`: the call
-// the boundary tried on this chart. No message advises a call refused here.
+// A call a message advises, `name(...)`, is the refusal's `use`, the call the
+// boundary tried on this chart, or another call that runs here (asking only
+// for the options the message spells out): no message advises a call
+// refused here.
 function advisedCallBreaches(program, action, name, error, details) {
   return [...new Set([...error.message.matchAll(/\b([a-z][A-Za-z]+)\(/g)].map(match => match[1]))]
     .filter(called => called !== action && called !== details.use && typeof program[called] === "function")
-    .map(called => `${name}: advises ${called}(...), but its use is ${details.use}: ${error.message}`);
+    .filter(called => !asksOnlyForMore(call(program, { action: called, options: {} }), undefined))
+    .map(called => `${name}: advises ${called}(...), refused here: ${error.message}`);
 }
 
 function wrongValue(type) {

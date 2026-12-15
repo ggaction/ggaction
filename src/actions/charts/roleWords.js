@@ -4,7 +4,7 @@ import { annotateError, getErrorDetails, restateErrorDetails, unavailableField }
 import { callText, useDetails, workingCall } from "../../core/suggestion.js";
 import { isPlainObject } from "../../core/immutable.js";
 import { validateAggregate, validateAggregateFieldType } from "../../grammar/aggregate.js";
-import { fieldTypeOf, fieldTypeRefused } from "./fieldFit.js";
+import { columnsOfType, fieldTypeOf, fieldTypeRefused } from "./fieldFit.js";
 import { inferFieldTypeOfValues } from "../../grammar/scales/fields.js";
 import { findDataset } from "../../selectors/datasets.js";
 import { carryPositionScaleBindings } from "../encodings/position/scope.js";
@@ -172,15 +172,15 @@ const TABLE = Object.freeze({
     why: "its axes are its dimensions" }),
   createTablePlot: kind(NONE, { own: ["color", "data"], series: ["color"], words: ["columns"], why: "its fields are its columns" }),
   // A tree or a treemap is drawn from rows (category, outer to inner, and value) or from a hierarchy layout.
-  createTreePlot: kind(NONE, { own: ["category", "value", "data"], words: ["layout"], why: "it draws a hierarchy of its rows or a layout" }),
+  createTreePlot: kind(NONE, { own: ["category", "value", "data"], rows: ["category", "value"], words: ["layout"], why: "it draws a hierarchy of its rows or a layout" }),
   // A treemap is drawn from rows (category, outer to inner, and value) or from a hierarchy layout.
-  createTreemapPlot: kind(NONE, { own: ["category", "value", "data"], words: ["layout"], why: "it draws a hierarchy of its rows or a layout" }),
+  createTreemapPlot: kind(NONE, { own: ["category", "value", "data"], rows: ["category", "value"], words: ["layout"], why: "it draws a hierarchy of its rows or a layout" }),
   createPartitionPlot: kind(NONE, { own: ["orientation"], words: ["layout"], why: "it draws a hierarchy layout",
     refuse: NO_LAYOUT_DATA }),
   // A graph is drawn from rows of edges (source and target) or from a graph layout.
-  createGraphPlot: kind(NONE, { own: ["data", "source", "target"], words: ["layout"], why: "it draws the edges of its rows or a graph layout" }),
+  createGraphPlot: kind(NONE, { own: ["data", "source", "target"], rows: ["source", "target"], words: ["layout"], why: "it draws the edges of its rows or a graph layout" }),
   // A calendar is drawn from rows (date, and a value) or from a calendar layout.
-  createCalendarPlot: kind(NONE, { own: ["color", "date", "value", "data"], series: [], words: ["layout"],
+  createCalendarPlot: kind(NONE, { own: ["color", "date", "value", "data"], rows: ["date", "value"], series: [], words: ["layout"],
     why: "it draws the days of its rows or a calendar layout" })
 });
 
@@ -308,7 +308,11 @@ const FIELD_ROLE_WORDS = Object.freeze(["category", "value", "x", "y", "theta", 
 // The kind's own words name columns too, and are checked the same way, except
 // where they name a column the kind makes itself (a wide radar's `category`
 // and `value` name the columns it folds its fields into).
-function assertRoleFields({ entry, operation, given, rows, foreign }) {
+function assertRoleFields({ entry, operation: reading, given, rows, foreign, asked, base }) {
+  // A refusal about a field names the call that was made: the edit of a
+  // plot that exists, on that plot, where the words are read for one.
+  const operation = asked?.operation ?? reading;
+  const target = asked?.target ?? targetOf(given);
   if (!Array.isArray(rows) || rows.length === 0) return;
   const present = field => rows.some(row => row !== null && typeof row === "object" && Object.hasOwn(row, field));
   const makes = entry.makesWith !== undefined && given[entry.makesWith] !== undefined;
@@ -322,13 +326,19 @@ function assertRoleFields({ entry, operation, given, rows, foreign }) {
       throw annotateError(unavailableField(`${operation} ${word} field "${field}" is not a column of its data.`, rows, field),
         { optionPath: word });
     }
-    assertSummarizable({ operation, given, rows, word });
+    assertSummarizable({ operation, target, given, rows, word });
   }
   // A weight counts each row by a number.
   if (typeof given.weight === "string" && present(given.weight)) {
     const holds = fieldTypeOf(rows, given.weight);
     if (holds !== "quantitative") {
-      throw fieldTypeRefused({ operation, target: targetOf(given), key: "weight", field: given.weight, holds, reads: "quantitative", rows });
+      // The columns the same call takes: a weight is no field another role
+      // of the plot reads.
+      const read = new Set(Object.entries({ ...base, ...given }).filter(([word]) => word !== "weight")
+        .flatMap(([, value]) => Array.isArray(value) ? value : [isPlainObject(value) ? value.field : value])
+        .filter(value => typeof value === "string" && present(value)));
+      throw fieldTypeRefused({ operation, target, key: "weight", field: given.weight, holds, reads: "quantitative", rows,
+        candidates: columnsOfType(rows, "quantitative", [given.weight, ...read]), only: true });
     }
   }
 }
@@ -337,14 +347,14 @@ const targetOf = given => typeof given.target === "string" ? given.target : unde
 
 // A role summarized by a statistic reads the type that statistic takes: a sum
 // or a mean of words is the field of another type, said as that mistake.
-function assertSummarizable({ operation, given, rows, word }) {
+function assertSummarizable({ operation, target, given, rows, word }) {
   const value = spec(given[word]);
   if (typeof value?.field !== "string" || typeof value.aggregate !== "string" || value.fieldType !== undefined) return;
   const holds = fieldTypeOf(rows, value.field);
   if (holds === undefined) return;
   try { validateAggregateFieldType(value.aggregate, holds); return; } catch { /* the type is the mistake, said below */ }
   try { validateAggregateFieldType(value.aggregate, "quantitative"); } catch { return; /* the statistic itself is wrong */ }
-  throw fieldTypeRefused({ operation, target: targetOf(given), key: word, field: value.field, holds, reads: "quantitative", rows,
+  throw fieldTypeRefused({ operation, target, key: word, field: value.field, holds, reads: "quantitative", rows,
     written: column => ({ ...value, field: column }) });
 }
 
@@ -453,7 +463,7 @@ function orientationConflict(operation, asked, said) {
  * names, and a turn moves what the plot has. `skip` names shared words the
  * caller reads itself; they pass through unchanged.
  */
-export function readRoleWords(program, operation, given, { current, skip = [] } = {}) {
+export function readRoleWords(program, operation, given, { current, skip = [], asked } = {}) {
   const entry = TABLE[operation];
   if (entry === undefined || !isPlainObject(given)) return given;
   given = withoutNullSeries(given);
@@ -464,7 +474,7 @@ export function readRoleWords(program, operation, given, { current, skip = [] } 
   const foreign = word => Object.hasOwn(given, word) && !own.has(word) && !skip.includes(word);
   const out = Object.fromEntries(Object.entries(given).filter(([word]) => !shared(word) || !foreign(word)));
   const rows = rowsOf(program, given, current);
-  const context = { entry, operation, given, out, foreign, rows, editing, base };
+  const context = { entry, operation, given, out, foreign, rows, editing, base, asked };
   for (const word of Object.keys(entry.refuse)) {
     // `false` in a series word the kind does not have asks for no series: it has none.
     if (SERIES_WORDS.includes(word) && given[word] === false) continue;
@@ -970,7 +980,7 @@ function refuseUnsummarized({ entry, operation, out }) {
  * category, a value, a summary, and a turn where the kind has one) are left
  * to it.
  */
-export function restateRoleWords(program, operation, changes, current = {}, target = undefined) {
+export function restateRoleWords(program, operation, changes, current = {}, target = undefined, asked = undefined) {
   const entry = TABLE[operation];
   if (entry === undefined) return changes;
   const kind = plotKindOfAction(operation);
@@ -978,7 +988,8 @@ export function restateRoleWords(program, operation, changes, current = {}, targ
     ...(["positions", "category"].includes(PLOT_KINDS[kind].spelling) ? ["orientation"] : [])]
     .filter(word => hasRole(entry, word));
   try {
-    return readRoleWords(program, operation, changes, { current, skip });
+    return readRoleWords(program, operation, changes, { current, skip,
+      asked: asked === undefined ? undefined : { operation: asked, target } });
   } catch (error) {
     // On a plot that exists, the kind with the role is reached by redrawing
     // the plot as that kind, when the plot can be redrawn as it: the call to
@@ -1002,7 +1013,12 @@ export function restateRoleWords(program, operation, changes, current = {}, targ
 
 // A request that names no data is read with the data its fields choose.
 const readCreateArguments = (program, args, operation) => {
-  const data = program.actionStack.length === 0 && TABLE[operation]?.own.includes("data")
+  // A plot drawn from rows or from a layout (`rows`: the roles of its rows)
+  // reads rows where the request states one of those roles; a request that
+  // states none draws the layout, and no data is chosen for it.
+  const entry = TABLE[operation];
+  const readsRows = entry?.rows === undefined || (isPlainObject(args) && entry.rows.some(word => args[word] !== undefined));
+  const data = program.actionStack.length === 0 && entry?.own.includes("data") && readsRows
     ? chooseUntargetedData(program, args, operation) : undefined;
   const given = data === undefined ? args : carryPositionScaleBindings(args, { ...args, data });
   return carryPositionScaleBindings(given, readRoleWords(program, operation, given));

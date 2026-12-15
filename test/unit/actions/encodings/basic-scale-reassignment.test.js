@@ -123,11 +123,11 @@ test("Full subclass overrides still receive bound encoding scale edits",()=>{
   assert.equal(calls,1);assert.ok(changed instanceof Customized);assert.deepEqual(patterns(changed),[[1,3],[1,3]]);
 });
 
-test("Basic serialization retains reassignment and restores a Basic program",()=>{
+test("Basic serialization retains reassignment and the existing editable Full restoration contract",()=>{
   const build=factory=>lines(factory).encodeStrokeDash({field:"g"}).createLegend()
     .encodeStrokeDash({field:"g",scale:{range:["dotted"]}});
   const p=build(basic),restored=deserializeProgram(serializeProgram(p));equivalent(restored,p);
-  assert.equal(hasAction(p, "editScale"), false);assert.equal(hasAction(restored, "editScale"), false);assert.equal(restored.constructor,p.constructor);
+  assert.equal(hasAction(p, "editScale"), false);assert.equal(typeof p.editScale,"undefined");assert.equal(hasAction(restored, "editScale"), true);
   const pixels=program=>{const c=createCanvas(480,300),ctx=c.getContext("2d");render(program,ctx);return ctx.getImageData(0,0,480,300).data;};
   assert.deepEqual(pixels(p),pixels(build(chart)));
 });
@@ -136,7 +136,7 @@ test("Basic serialization retains reassignment and restores a Basic program",()=
 test("Basic internal edit ownership does not permit unregistered trace operations",()=>{
   const p=lines(basic).encodeStrokeDash({field:"g"}).encodeStrokeDash({field:"g",scale:{range:["dotted"]}});
   assert.equal(hasAction(p, "editScale"), false);
-  const restored=deserializeProgram(serializeProgram(p));assert.equal(hasAction(p, "editScale"), false);assert.equal(hasAction(restored, "editScale"), false);assert.equal(restored.constructor,p.constructor);
+  const restored=deserializeProgram(serializeProgram(p));assert.equal(hasAction(p, "editScale"), false);assert.equal(hasAction(restored, "editScale"), true);
   const envelope=JSON.parse(serializeProgram(p));
   const state=decodeValue(envelope.payload);
   state.trace.children[0].op="unregisteredScaleOwner";

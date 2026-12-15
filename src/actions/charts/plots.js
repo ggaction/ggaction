@@ -948,7 +948,7 @@ export function revisePlot(program, owner, said, operation, { whole = false } = 
   }
   // The shared role words, read the way the plot's create action reads them.
   const restated = restateRoleWords(program, current.action, measureRevision(changes),
-    { ...current.options, data: current.options.data ?? current.source }, owner.id);
+    { ...current.options, data: current.options.data ?? current.source }, owner.id, operation);
   const { literal: { orientation, ...literal }, worded } = kind === undefined
     ? { literal: restated, worded: {} } : inOwnWords(kind, current, restated, owner, operation);
   // A bar of two numeric positions takes the word in its own sense. A bar

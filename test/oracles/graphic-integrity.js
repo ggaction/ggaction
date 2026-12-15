@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
-import { MARK_GRAPHIC_TYPES } from "../../src/core/vocabulary.js";
 
 const NON_NEGATIVE_PROPERTIES = new Set([
   "width", "height", "radius", "innerRadius", "outerRadius",
   "strokeWidth", "fontSize", "lineHeight"
 ]);
-// Every type a mark may draw (the library's own list), plus the canvas root.
-const GRAPHIC_TYPES = new Set(["canvas", ...Object.values(MARK_GRAPHIC_TYPES).flat()]);
+// Every type a mark may draw, plus the canvas root. The list is stated here:
+// an expected value never reads the library it judges.
+const GRAPHIC_TYPES = new Set(["canvas", "collection", "circle", "rect", "line", "text", "path", "image"]);
 const CONTAINER_TYPES = new Set(["canvas", "collection"]);
 const REQUIRED_PROPERTIES = Object.freeze({
   canvas: Object.freeze(["width", "height"]),

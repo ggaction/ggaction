@@ -53,7 +53,8 @@ test("compact action cards are generated from the current action contract", asyn
     await readFile(path.join(root, "package.json"), "utf8")
   ).version);
   assert.equal(artifact.typeSource, "types/program.d.ts");
-  assert.match(artifact.errorPolicy, /curated error override/);
+  assert.match(artifact.errorPolicy, /refusals the action itself gave to probe calls \(or curated ones\)/);
+  assert.match(artifact.errorPolicy, /getErrorDetails\(error\)/);
   assert.equal(stats.count, context.actions.length);
   for (const card of artifact.cards) {
     const limit = compactActionCardByteLimit(card.name, card);
@@ -65,8 +66,10 @@ test("compact action cards are generated from the current action contract", asyn
   // The combined 377-card surface measures 2073 bytes at the median.
   // Round only this aggregate ceiling to ten bytes; individual card limits remain enforced.
   // Every align and missing word listed and the row words of tree, graph and
-  // calendar plots move the median to 2083 bytes.
-  assert.equal(stats.medianBytes <= 2090, true);
+  // calendar plots move the median to 2083 bytes. Each card also lists the
+  // refusals its action gave to probe calls (368 bytes at the median), which
+  // moves the median to 2413 bytes.
+  assert.equal(stats.medianBytes <= 2420, true);
   assert.deepEqual(
     artifact.cards.map(card => card.name),
     context.actions.map(action => action.name)

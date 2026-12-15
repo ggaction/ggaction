@@ -31,7 +31,7 @@ test("keeps Parallel declarations and root type exports synchronized", () => {
   const rootTypes = read("types/index.d.ts");
 
   assert.match(programTypes,
-    /^export type ParallelMissingPolicy = "break" \| "drop-row" \| "error";$/m);
+    /^export type ParallelMissingPolicy = "skip" \| "drop" \| "drop-row" \| "omit" \| "break" \| "error";$/m);
   assert.match(programTypes, /^export type ParallelDimension = string \| \(\{$/m);
   assert.match(programTypes,
     /fieldType: "quantitative";\n      scale\?: QuantitativePositionScaleOptions;/);
