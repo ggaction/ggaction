@@ -31,8 +31,11 @@ test("every internal record is an action name; the document that lists them is n
   assert.ok(internal.every(name => /^[a-z][A-Za-z0-9]*$/.test(name)));
   assert.equal(internal.includes(index.internal.contract), false);
   // One record per line, so a change to one action is a one-line change.
-  const source = readFileSync(new URL("../../../src/inspectionDescriptors.js", import.meta.url), "utf8");
-  assert.ok(source.split("\n").every(line => line.length < 12000));
+  for (const file of ["../../../src/inspectionDescriptors.js", "../../../src/core/actionContract.js",
+    "../../../src/core/defaultActionMethods.js", "../../../src/core/vocabulary.js"]) {
+    const source = readFileSync(new URL(file, import.meta.url), "utf8");
+    assert.ok(source.split("\n").every(line => line.length < 3000), file);
+  }
 });
 
 test("advanced options are marked on the cards and described only when a call states them", () => {
