@@ -1,3 +1,4 @@
+import { isPlainObject } from "../../core/immutable.js";
 import { composedSizeShare, editComposedCanvas } from "../composition/canvas.js";
 import { assertProgramSingleY } from "../../materialization/frameState.js";
 import { action } from "../../core/action.js";
@@ -73,7 +74,10 @@ function resolveCanvasState(properties, args, config = {}) {
     ...args,
     margin: Object.hasOwn(args, "margin") ? normalizeMargin(args.margin, baseMargin) : baseMargin,
     requestedMargin: Object.hasOwn(args, "margin") ? normalizeMargin(args.margin, config.requestedMargin ?? baseMargin) : config.requestedMargin ?? baseMargin,
-    plotBorder: normalizePlotBorder(Object.hasOwn(args, "plotBorder") ? args.plotBorder : (config.plotBorder ?? false)),
+    // A partial border revises the one the author set; `false` removes it.
+    plotBorder: normalizePlotBorder(!Object.hasOwn(args, "plotBorder") ? (config.plotBorder ?? false)
+      : isPlainObject(args.plotBorder) && isPlainObject(config.plotBorder) ? { ...config.plotBorder, ...args.plotBorder }
+        : args.plotBorder),
     size: {
       width: Object.hasOwn(args, "width") ? "explicit" : baseSize.width,
       height: Object.hasOwn(args, "height") ? "explicit" : baseSize.height

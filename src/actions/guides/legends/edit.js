@@ -1,3 +1,4 @@
+import { isPlainObject } from "../../../core/immutable.js";
 import { annotateError, getErrorDetails, nothingStated } from "../../../core/diagnostics.js";
 import { isGuideSpaceError } from "../../../materialization/guides/adoptedLayout.js";
 import { resolveSizeLegendLayout } from "../../../materialization/guides/legendSamples.js";
@@ -69,6 +70,15 @@ const OPTIONS = Object.freeze([
   "titlePosition", "title", "symbol", "labels", "titleStyle", "itemGap", "rowPadding", "titlePadding",
   "border", "count", "values", "gradient", "representation", "order", "overflow", "blockLayout", "at", "combine", "clipHeight", "itemsOffset"
 ]);
+
+// A symbol style written after one the author gave revises it: what it
+// leaves out stays as they set it (a whole symbol, with layers, replaces it).
+function revisedSymbol(previous, requested) {
+  if (!isPlainObject(requested) || Object.hasOwn(requested, "layers") || previous.inferredSymbol !== false ||
+    !Array.isArray(previous.symbol?.layers) || previous.symbol.layers.length !== 1) return requested;
+  const { type, ...style } = previous.symbol.layers[0];
+  return requested.type !== undefined && requested.type !== type ? requested : { ...style, ...requested };
+}
 
 function mergeObject(previous, patch) {
   return patch === undefined
@@ -522,7 +532,7 @@ function resolveCategoricalEdit(program, kind, previous, size, args, storedOrder
           program,
           findLayer(program, previous.target),
           previous.channels,
-          args.symbol,
+          revisedSymbol(previous, args.symbol),
           kind
         ),
     labels: categoricalLabels,

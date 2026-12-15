@@ -70,7 +70,8 @@ const DISTRIBUTION = "it draws the distribution of its values";
 const NO_LAYOUT_DATA = Object.freeze({ data: { why: "it draws a layout resource, named with layout" } });
 
 // `own`: the shared words the action takes itself. `series`: its own words for
-// the series, first preferred; `false` in any of them asks for no series,
+// the series, first preferred (`oneSeries`: they name one field, each series
+// drawn in its own colour, so one restated word restates them all); `false` in any of them asks for no series,
 // except in a word listed in `ownFalse`, whose `false` the action reads itself. `summary`: where an aggregate goes: "channel"
 // (inside the measured position), "data" (the action summarizes its rows
 // first), "center" (an interval's centre), or the name of its own option.
@@ -137,15 +138,18 @@ const TABLE = Object.freeze({
     use: { x: "createLinePlot", y: "createLinePlot" } }),
   // A pyramid's own `orientation` says where its apex points.
   createPyramidPlot: kind(CATEGORY, { own: ["value", "color", "data", "orientation"], series: ["color"],
-    rename: { category: "stage" }, orient: "own", names: ["stage", "value"] }),
+    rename: { category: "stage" }, orient: "own", names: ["stage", "value"],
+    // Its own words name the side the apex points to: down and up stand
+    // vertical, right and left horizontal; a turn is a quarter turn.
+    directions: { vertical: ["down", "up"], horizontal: ["right", "left"], first: "down" } }),
   // `orientation` and `y` are forwarded to the histogram's own orientation.
   createHistogram: kind(FIELD, { summaryWhy: DISTRIBUTION, own: ["color", "data", "orientation"], series: ["color"],
     rename: { value: "field", x: "field", category: "color" }, orient: "own", horizontal: { orientation: "horizontal" },
     valueScale: "xScale", use: { aggregate: "createBarPlot" } }),
-  createDensityPlot: kind(FIELD, { summaryWhy: DISTRIBUTION, own: ["color", "data"], series: ["color", "groupBy"],
+  createDensityPlot: kind(FIELD, { summaryWhy: DISTRIBUTION, own: ["color", "data"], series: ["color", "groupBy"], oneSeries: true,
     rename: { value: "field", x: "field", category: "groupBy" }, orient: PLOT_KINDS.density.turn,
     horizontal: { densityChannel: "x" }, valueScale: "valueScale", use: { aggregate: "createBarPlot" } }),
-  createECDFPlot: kind(FIELD, { summaryWhy: DISTRIBUTION, own: ["color", "data"], series: ["color", "groupBy"],
+  createECDFPlot: kind(FIELD, { summaryWhy: DISTRIBUTION, own: ["color", "data"], series: ["color", "groupBy"], oneSeries: true,
     rename: { value: "field", x: "field", category: "groupBy" }, orient: "single", use: { aggregate: "createBarPlot" },
     refuse: { y: { why: "it measures along x, and its y is the cumulative share" } } }),
   createRugPlot: kind(EDGE, { summaryWhy: DISTRIBUTION, own: ["x", "y", "data"], orient: "edge", use: { aggregate: "createBarPlot" } }),
@@ -629,6 +633,9 @@ function readCategoryRoles({ entry, operation, given, out, foreign, rows, editin
   if (foreign("orientation")) {
     if (entry.orient === "single") throw oneOrientation(operation);
   }
+  if (entry.directions !== undefined && ORIENTATIONS.includes(given.orientation)) {
+    out.orientation = directionOf(entry.directions, given.orientation, base.orientation);
+  }
   for (const word of ["theta", "radius"]) {
     if (!foreign(word) || entry.polar?.[word] === undefined) continue;
     placed.add(word);
@@ -642,6 +649,16 @@ function readCategoryRoles({ entry, operation, given, out, foreign, rows, editin
     out.value = withAggregate(value, beside);
   }
   return placed;
+}
+
+// The shared words "vertical" and "horizontal" read in a kind that names its
+// orientation in words of its own (a pyramid's apex side): the direction it
+// has when it already stands that way, else the one a quarter turn gives.
+function directionOf(directions, asked, current = directions.first) {
+  if (directions[asked].includes(current)) return current;
+  const other = asked === "vertical" ? "horizontal" : "vertical";
+  const index = directions[other].indexOf(current);
+  return directions[asked][index < 0 ? 0 : index];
 }
 
 function readCartesianCategory({ entry, operation, given, out, foreign, rows, editing, base }, placed) {
@@ -806,6 +823,17 @@ export function splitsCategories(rows, category, field) {
     else if (seen.get(key) !== value) return true;
   }
   return false;
+}
+
+// A plot's paths grouped within their colours (a line or area plot's
+// `groupBy`) give way to a colour the groups would split: that colour is the
+// series. One rule for create, editPlot and encodeColor.
+export function groupGivesWayToColor(rows, groupBy, color) {
+  const field = typeof color === "string" ? color : color?.field;
+  const group = Array.isArray(groupBy) && groupBy.length === 1 ? groupBy[0] : groupBy;
+  return typeof group === "string" && typeof field === "string" && group !== field && Array.isArray(rows) &&
+    rows.some(row => row !== null && typeof row === "object" && Object.hasOwn(row, field)) &&
+    splitsCategories(rows, group, field);
 }
 
 function readPartOfWholeColor(program, { operation, out }) {

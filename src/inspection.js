@@ -974,6 +974,24 @@ function unreadDataFindings(program, path) {
   });
 }
 
+// A mark with rows to draw and no position to place them at draws nothing:
+// say so, with the encoder that places it (the sibling of unread data).
+const PLACING_CHANNELS = Object.freeze(["x", "y", "theta", "radius", "longitude", "latitude", "x2", "y2"]);
+function unplacedMarkFindings(program, path) {
+  return program.semanticSpec.layers.flatMap(layer => {
+    if (["text", "image", "geo", "rule"].includes(layer.mark?.type)) return [];
+    if (PLACING_CHANNELS.some(channel => layer.encoding?.[channel] !== undefined)) return [];
+    let rows;
+    try { rows = findDataset(program, layer.data)?.values; } catch { return []; }
+    if (!Array.isArray(rows) || rows.length === 0) return [];
+    const id = JSON.stringify(layer.id);
+    return [{ severity: "info", code: "unused-resource", reason: "unplaced-mark", use: "encodeX",
+      resource: { kind: "mark", id: layer.id, ...(path.length === 0 ? {} : { childPath: path }) },
+      message: `Mark ${id} reads ${rows.length} row${rows.length === 1 ? "" : "s"} of ${JSON.stringify(layer.data)} but has no ` +
+        `position to draw them at. Place it with encodeX({ target: ${id}, field }) and encodeY({ target: ${id}, field }).` }];
+  });
+}
+
 // A mark that skips rows with a missing field draws the rest: say how many
 // it left out, and the call that refuses them instead.
 function missingRowFindings(program, path) {
@@ -1037,6 +1055,7 @@ export function inspectProgram(program, { target } = {}) {
       grown.push(...keptAxisTitleFindings(current, path));
       grown.push(...missingRowFindings(current, path));
       grown.push(...unreadDataFindings(current, path));
+      grown.push(...unplacedMarkFindings(current, path));
       // Text the layout drew differently from what was written: say so, so an
       // editor reading the chart back sees what changed and why.
       for (const { code, reason, guide, message } of layoutAdaptations(current)) {

@@ -51,6 +51,9 @@ export function resolveGradientConfig(program, config, channel = "color") {
       ...config,
       target: layer.id,
       scale: encoding.scale,
+      // The field it explains, so a later field on the channel is told apart
+      // from an edit of the scale's type (legends/transition.js).
+      ...(typeof encoding.field === "string" ? { field: encoding.field } : {}),
       fieldType: encoding.fieldType,
       title: config.inferredTitle ? inferredTitle : config.title,
       domain: scale.domain

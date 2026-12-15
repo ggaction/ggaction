@@ -1,11 +1,12 @@
 import { assertProgramSingleY } from "../../materialization/frameState.js";
 import { annotateError } from "../../core/diagnostics.js";
-import { ownedChildren } from "../../selectors/markOwners.js";
+import { ownedChildren, plotOwner } from "../../selectors/markOwners.js";
 import { cartesianAxisOwners, axisTargetArgs } from "../../selectors/axes.js";
 import { DEFAULT_TICK_COUNT } from "../guides/tickValues.js";
 import { findDataset } from "../../selectors/datasets.js";
 import { findLayer } from "../../selectors/layers.js";
 import { typedPosition } from "./fieldTypes.js";
+import { fieldTypeOf, fieldTypeRefused } from "../charts/fieldFit.js";
 import { findSemanticScale } from "../../selectors/scales.js";
 import { resolvePositionScaleDefinition } from "../scales/definitions.js";
 
@@ -120,6 +121,18 @@ export function resolveDistributionRoles(program, owner, current, args, {
   };
   const positions = normalize(position("x"), position("y"));
   if (positions.orientation === undefined) {
+    // A restated position whose field is of another type than the one it
+    // replaced is that mistake (charts/fieldFit.js).
+    for (const channel of ["x", "y"].filter(key => Object.hasOwn(args, key))) {
+      const before = previous[channel], now = position(channel);
+      if (now.field === before?.field || now.fieldType === undefined) continue;
+      const discrete = type => ["nominal", "ordinal"].includes(type);
+      if (discrete(now.fieldType) === discrete(before.fieldType)) continue;
+      const values = rows?.values;
+      throw fieldTypeRefused({ operation, target: plotOwner(program, owner.id), key: channel, field: now.field,
+        holds: fieldTypeOf(values, now.field), reads: fieldTypeOf(values, before.field) ?? before.fieldType, rows: values,
+        fallback: before.field });
+    }
     throw annotateError(new Error(
       `${operation} requires one categorical axis and one quantitative axis.`
     ), { code: "invalid-value", candidates: ["x", "y"] });

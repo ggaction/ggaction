@@ -1,3 +1,4 @@
+import { groupGivesWayToColor } from "./roleWords.js";
 import { validateAreaMissing } from '../../grammar/areaEndpoints.js';
 import { assertFacadeGuidesFrame } from "./frame.js";
 import { findLayer } from "../../selectors/layers.js";
@@ -29,7 +30,9 @@ export const createAreaPlot = /* @__PURE__ */ action({ op: OPERATION, descriptio
   }
   const measurement = omitUndefinedOptions(normalizeFieldEncoding(args[valueChannel], `${OPERATION} ${valueChannel}`));
   // A summarized value is drawn from its rows summarized per position and series.
-  const groupBy = args.groupBy === undefined ? [] : normalizeGroupFields(args.groupBy);
+  // Groups a colour would split give way to it (roleWords groupGivesWayToColor).
+  const groupBy = args.groupBy === undefined ||
+    groupGivesWayToColor(requireMaterializedDataset(this, data).values, args.groupBy, args.color) ? [] : normalizeGroupFields(args.groupBy);
   const summarized = summarizeMeasure(this, { id, data, measure: measurement, operation: OPERATION, breaks: args.missing === "break",
     groupBy: [independent.field, ...groupBy, typeof args.color === "string" ? args.color : args.color?.field] });
   if (summarized !== undefined) {

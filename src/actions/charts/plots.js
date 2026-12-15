@@ -14,7 +14,7 @@ import { inferFieldTypeOfValues } from "../../grammar/scales/fields.js";
 import { formatAggregateTitle } from "../../grammar/aggregate.js";
 import { binnedPositionChannel } from "../../grammar/binnedPosition.js";
 import { findLayer, selectImplicitLayer } from "../../selectors/layers.js";
-import { ownedClosure, ownership } from "../../selectors/markOwners.js";
+import { ownedClosure, ownership, plotOwner } from "../../selectors/markOwners.js";
 import { findSemanticScale } from "../../selectors/scales.js";
 import { findScaleConsumers } from "../../materialization/scales/consumers/common.js";
 import { requestedDatasetTransform } from "../../grammar/transforms.js";
@@ -27,6 +27,7 @@ import { retainRegression, restoreRegression } from "../regression/carry.js";
 import { OWN_SUMMARY, liftMeasure, retainFacadeAxisPresence } from "./shared.js";
 import { previewMarkRemovalFrame } from "../marks/remove.js";
 import { colorProperty } from "../encodings/colorProperty.js";
+import { columnsOfType, fieldTypeOf, fieldTypeRefused } from "./fieldFit.js";
 import { mergeOptions, plotRecord, plotSource, registerRebuildingEditor, withPlotRecord } from "./plotRecord.js";
 import {
   PLOT_KINDS, isDiscrete, plotKindNames, plotKindOfAction, plotKindOfLayer, plotKindOfMark, readLayerRoles, resolvePlotKind, statedOptionsOfLayer,
@@ -34,7 +35,7 @@ import {
   sharedRoles, isStatistic, kindStatistics, drawsStatistic,
   SHARED_WORDS
 } from "./plotKinds.js";
-import { WHOLE_OPTIONS, restateRoleWords, roleEntry, roleWordsOf, seriesFalseWords, splitsCategories, withoutNullSeries } from "./roleWords.js";
+import { WHOLE_OPTIONS, groupGivesWayToColor, restateRoleWords, roleEntry, roleWordsOf, seriesFalseWords, splitsCategories, withoutNullSeries } from "./roleWords.js";
 import { CHANNEL_METHODS } from "../encodings/channels.js";
 import { hasInferableLegend } from "../guides/applicability.js";
 import { followEncodingLegend } from "../guides/facade.js";
@@ -959,6 +960,8 @@ export function revisePlot(program, owner, said, operation, { whole = false } = 
     ? merge(orientedOptions(kind, current.roles, merge(current.options, worded), orientation, owner, operation), literal)
     : merge(current.options, { ...literal, ...worded, ...(orientation === undefined ? {} : { orientation }) });
   // Positions a turn moved are stated whole: each replaces the option it lands on.
+  if (!whole) restateSeries(current.action, { ...literal, ...worded }, merged,
+    findDataset(program, merged.data ?? current.source)?.values);
   const options = turnedAxisScales(kind, current, literal,
     (restated[WHOLE_OPTIONS] ?? []).reduce((next, key) => replaceOptions(next, { [key]: restated[key] }), merged));
   const roles = kind === undefined ? undefined
@@ -996,12 +999,14 @@ export function revisePlot(program, owner, said, operation, { whole = false } = 
   const revised = plain ? ["color", "group"] : [...Object.entries({ color: "color", groupBy: "group" })
     .filter(([word]) => Object.hasOwn(changes, word)).map(([, channel]) => channel), ...(repaints ? ["color"] : []),
   ...(keptSeries && Object.hasOwn(changes, "color") ? ["group"] : [])];
-  withRevisedGuides(changes.guides, () =>
-    admitRevision(program, owner, current.action, { data: current.source, ...options }, operation));
   try {
+    withRevisedGuides(changes.guides, () =>
+      admitRevision(program, owner, current.action, { data: current.source, ...options }, operation));
     return withRevisedGuides(changes.guides, () => rebuild(from, findLayer(from, owner.id), current, operation,
       { action: current.action, options, kind, roles, authored: program, revised }));
   } catch (error) {
+    const mistyped = fieldTypeRefusal(program, error, changes, current, owner, operation);
+    if (mistyped !== undefined) throw mistyped;
     // An option the plot's create action does not take is refused in the
     // words of the request that named it.
     const details = getErrorDetails(error);
@@ -1011,6 +1016,70 @@ export function revisePlot(program, owner, said, operation, { whole = false } = 
       `the options are those of ${current.action}.`, { cause: error }),
     { code: "invalid-option", reason: "unknown-option", optionPath: details.optionPath, target: owner.id });
   }
+}
+
+// On a kind whose series is one field drawn in its own colour (each curve of
+// a density or an ECDF is one group, and its colour names that group), the
+// series words name one role: a series the request states in one of them is
+// the series every recorded word named, so a coloured series stays coloured
+// and a grouped one takes the new field as a whole. On a kind that groups
+// within its colours (a line's paths), a colour the request names that the
+// recorded groups would split is the series: the groups give way to it.
+function restateSeries(action, stated, merged, rows) {
+  const entry = roleEntry(action);
+  const words = entry?.series ?? [];
+  const named = words.filter(word => Object.hasOwn(stated, word) && stated[word] !== undefined && stated[word] !== false);
+  if (named.length !== 1) return;
+  const field = stated[named[0]];
+  if (entry.oneSeries === true) {
+    for (const word of words) {
+      if (word !== named[0] && merged[word] !== undefined && merged[word] !== false) merged[word] = field;
+    }
+    return;
+  }
+  if (named[0] === "color" && words.includes("groupBy") && groupGivesWayToColor(rows, merged.groupBy, field)) merged.groupBy = undefined;
+}
+
+// A role given a field of another type than the one it reads (words where it
+// measures) is that mistake, in the words of the request, whichever part of
+// the rebuild found it (charts/fieldFit.js). The type the role reads is the
+// type of the field it had; a role that had none reads the type a column of
+// another type is taken with. Nothing was taken apart.
+let probingFieldType = false;
+function fieldTypeRefusal(program, error, changes, current, owner, operation) {
+  const details = getErrorDetails(error);
+  if (probingFieldType || details?.reason === "field-type" ||
+    (details?.code === "invalid-option" && details.reason !== "bad-value")) return undefined;
+  const rows = findDataset(program, typeof changes.data === "string" ? changes.data : current.source)?.values;
+  if (!Array.isArray(rows) || rows.length === 0) return undefined;
+  const nameOf = value => typeof value === "string" ? value : isPlainObject(value) ? value.field : undefined;
+  const target = plotOwner(program, owner.id);
+  for (const key of FIELD_OPTIONS.filter(option => Object.hasOwn(changes, option))) {
+    const field = nameOf(changes[key]);
+    const was = nameOf(current.options[key]);
+    if (typeof field !== "string" || field === was) continue;
+    const holds = fieldTypeOf(rows, field);
+    const recorded = typeof was === "string" ? fieldTypeOf(rows, was) : undefined;
+    if (recorded !== undefined && recorded === holds) continue;
+    // The type the role reads is the one a column of it is taken with, in
+    // the same request: the recorded field's type, or, for a role the plot
+    // had no field in, the first other type that is.
+    probingFieldType = true;
+    try {
+      for (const type of recorded === undefined ? ["quantitative", "nominal", "temporal"].filter(type => type !== holds) : [recorded]) {
+        const taken = columnsOfType(rows, type, [field]).slice(0, 4).filter(column => {
+          try { program[operation]({ ...changes, target, [key]: column }); return true; } catch { return false; }
+        });
+        if (taken.length > 0) {
+          return fieldTypeRefused({ operation, target, key, field, holds, reads: type, rows, cause: error,
+            candidates: taken, only: true });
+        }
+      }
+    } finally {
+      probingFieldType = false;
+    }
+  }
+  return undefined;
 }
 
 function paintsColour(changes, property, depth = 0) {
@@ -1386,7 +1455,30 @@ function plotDataRoute(program, args) {
   return program.editPlot({ target: args.target, data: args.data });
 }
 
+// A position an encoder names with a field of the plot's rows that its marks'
+// summary table does not carry (an area summarized per position) is the
+// plot's role: the plot is drawn again around it, as editPlot({ x }) draws it.
+function positionRoute(channel) {
+  return (program, args) => {
+    if (typeof args.field !== "string" || typeof program.editPlot !== "function") return undefined;
+    if (args.target !== undefined && typeof args.target !== "string") return undefined;
+    const owners = ownership(program);
+    const layer = args.target !== undefined ? findLayer(program, args.target)
+      : selectImplicitLayer(program, program.semanticSpec.layers.filter(candidate => isPlot(program, candidate, owners)),
+        rootOf(owners, program.context.currentMark));
+    const record = layer === undefined ? undefined : plotRecord(program, layer.id);
+    if (record === undefined || record.reencoded === true || plotKindOfAction(record.action) === undefined) return undefined;
+    const source = plotSource(program, layer.id, record);
+    if (source === undefined || source === layer.data || columnOf(program, layer.data, args.field) !== false ||
+      columnOf(program, source, args.field) !== true) return undefined;
+    const { target: _target, ...position } = args;
+    void _target;
+    return program.editPlot({ target: layer.id, [channel]: Object.keys(position).length === 1 ? args.field : position });
+  };
+}
+
 export function registerPlotEncodingRules() {
+  for (const channel of ["x", "y"]) registerActionRoute(CHANNEL_METHODS[channel], positionRoute(channel));
   for (const channel of SPLITTING_CHANNELS) registerActionRoute(CHANNEL_METHODS[channel], splitRoute(channel));
   registerActionRoute("removeEncoding", unsplitRoute);
   registerActionRoute("bindMarkData", plotDataRoute);
