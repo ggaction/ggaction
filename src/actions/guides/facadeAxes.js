@@ -7,6 +7,7 @@ import { validateAxisArgs } from "./axes/axis.js";
 import { axisComponentDisabled, hasAxisComponent } from "./axes/components.js";
 import { validateAxisTickGroupArgs } from "./axes/tickGroups.js";
 import { findCoordinate } from "../../selectors/coordinates.js";
+import { readAxisOffsets } from "./offsetReset.js";
 import { assertGuideOptions, guideConflict, resolveStoredGuideCoordinate, sameGuideValue, statedAbout } from "./reuse.js";
 
 export function scopeFacadeAxes(program, layer, args) {
@@ -59,8 +60,9 @@ export function scopeFacadeAxes(program, layer, args) {
       if (option?.coordinate !== undefined && option.coordinate !== coordinate.id) {
         guideConflict(`axes.${channel}.coordinate does not belong to this facade`);
       }
-      const scopedOption = { ...axisWords(option), scale, coordinate: coordinate.id };
-      validateAxisArgs(scopedOption, `create${channel.toUpperCase()}Axis`);
+      const operation = `create${channel.toUpperCase()}Axis`;
+      const scopedOption = readAxisOffsets(program, { ...axisWords(option), scale, coordinate: coordinate.id }, operation);
+      validateAxisArgs(scopedOption, operation);
       if (scopedOption.ticksAndLabels !== false) {
         validateAxisTickGroupArgs(scopedOption.ticksAndLabels ?? {}, "createAxisTicksAndLabels", true);
       }

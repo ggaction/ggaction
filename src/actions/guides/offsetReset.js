@@ -45,6 +45,13 @@ const READERS = Object.freeze(Object.fromEntries(Object.keys(DEFAULTS).map(kind 
   [kind, (program, args, operation) => reset(args, DEFAULTS[kind](program, operation))])));
 const reader = kind => READERS[kind];
 
+// An axis stated inside another request (a plot's `guides.axes`) is read as
+// its own action reads it, so a check made before that action runs sees the
+// offsets the action will draw.
+export function readAxisOffsets(program, args, operation) {
+  return READERS.frame(program, args, operation);
+}
+
 // A legend's default offset is its kind's, and the layout measures from it.
 export function legendOffsetDefault(kind, config) {
   if (PLOT_LEGEND_POSITIONS.includes(config.position)) return 8;

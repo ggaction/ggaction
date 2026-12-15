@@ -15,9 +15,10 @@ const titled = () => scatter().createTitle({ text: "T" });
 const faceted = () => chart().createCanvas().createData({ id: "d", values })
   .createScatterPlot({ id: "m", x: "x", y: "y" }).facet({ field: "f" });
 
-// Row identities are made per program; what is drawn is compared without them.
+// Row identities (and a path's topology digest of them) are made per program;
+// what is drawn is compared without them.
 const drawn = program => JSON.parse(JSON.stringify(program.graphicSpec)
-  .replace(/:[0-9a-f]{64}/gu, "").replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gu, ""));
+  .replace(/:[0-9a-f]{64}/gu, "").replace(/"topology":"[0-9a-f]{64}"/gu, '"topology":""').replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gu, ""));
 
 const CASES = [
   ["x-axis title offset", scatter, p => p.editXAxisTitle({ offset: 70 }), p => p.editXAxisTitle({ offset: "auto" })],
@@ -127,4 +128,23 @@ test("a wrap stated without a width wraps each label at the room its band gives 
   assert.ok(lines(bars({}).editXAxisLabels({ wrap: "character" })).some(text => /^[a-z]/u.test(text)));
   assert.deepEqual(drawn(wrapped.editXAxisLabels({ maxWidth: false })), drawn(bars({})));
   assert.throws(() => bars({}).editXAxisLabels({ lineHeight: 20 }), /lineHeight requires wrap or maxWidth/);
+});
+
+test("\"auto\" in a plot's own axis guides draws every guide offset at its default", () => {
+  const plain = { x: { title: { text: "X" } }, y: {} };
+  const reset = {
+    x: { offset: "auto", title: { text: "X", offset: "auto", alongOffset: "auto" },
+      ticksAndLabels: { ticks: { alongOffset: "auto" }, labels: { offset: "auto", alongOffset: "auto" } } },
+    y: { offset: "auto" }
+  };
+  for (const [action, roles] of [
+    ["createScatterPlot", { x: "x", y: "y" }], ["createBarPlot", { x: "c", y: "v" }],
+    ["createLinePlot", { x: "x", y: "y" }], ["createBoxPlot", { category: "c", value: "v" }],
+    ["createHistogram", { x: "v" }], ["createAreaPlot", { x: "x", y: "y" }]
+  ]) {
+    const create = axes => chart().createCanvas().createData({ id: "d", values })[action]({ id: "m", ...roles, guides: { axes } });
+    const back = create(reset);
+    assert.deepEqual(drawn(back), drawn(create(plain)), action);
+    assert.match(JSON.stringify(back.trace.children.at(-1).args), /"auto"/u, `${action} keeps the request as written`);
+  }
 });
