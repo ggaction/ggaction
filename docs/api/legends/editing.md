@@ -350,8 +350,11 @@ requires resetting them or supplying an explicit whole-group position.
 
 
 Use `editLegendBlock()` when one mark has several legend blocks and an edit
-must apply to only one of them. Both selectors are required: `target` is the
-owning mark ID and `channel` identifies the logical block.
+must apply to only one of them. `target` is the owning mark ID and `channel`
+identifies the logical block. Either may be left out when it has one reading:
+without `target` the chart's one legend is edited, as with `editLegend()`, and
+without `channel` the legend's one block. Where several could be meant, the
+refusal lists them in `candidates`.
 
 <!-- snippet-context:start -->
 

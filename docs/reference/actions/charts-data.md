@@ -2466,7 +2466,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `id` | Required | `string` |
+| `id` | Optional | `string \| undefined` |
 | `program` | Required | `ChartProgram` |
 | `before` | Optional | `string \| undefined` |
 | `after` | Optional | `string \| undefined` |

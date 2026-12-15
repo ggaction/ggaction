@@ -561,11 +561,12 @@ An explicit Cartesian `labelMap` entry with `label: ""` hides only that displaye
 ## Responsive labels
 
 Cartesian label options accept `responsive: {}` when the Canvas has an active
-responsive policy. Full and Basic use the same defaults:
+responsive policy; on a fixed Canvas the call is refused with
+`use: "editCanvas"`, and `editCanvas({ responsive: {} })` turns the policy on. Full and Basic use the same defaults:
 
 | Option | Value | Default |
 | --- | --- | --- |
-| `sequence` | `['wrap', 'skip', 'rotate']` in this order | That sequence |
+| `sequence` | `'wrap'`, `'skip'` and `'rotate'`, each once, in any order; they are tried as wrap, skip, rotate | `['wrap', 'skip', 'rotate']` |
 | `maxLines` | Integer from 1 through 10000 | `2` |
 | `skipStride` | Integer from 2 through 10000 | `2` |
 | `rotationCandidates` | Nonempty, distinct finite rotation inputs | `[-Math.PI / 4, -Math.PI / 2]` |

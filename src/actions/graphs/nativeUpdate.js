@@ -1,3 +1,4 @@
+import { annotateError } from "../../core/diagnostics.js";
 import { editLayout, resolveLayoutRouteUpdate, prepareLayoutRouteUpdate } from "../layouts/index.js";
 import { editGraphData, editedObservedGraphResource } from "./resources.js";
 import { editInferredGraphData, nativeInferenceResource } from "./inference.js";
@@ -141,7 +142,8 @@ function resolveUnitScope(program, edit) {
       break;
     case "filterMarks": case "removeMarkFilter": {
       native = edit.action === "filterMarks" ? filterMarks : removeMarkFilter;
-      if (typeof edit.args.target !== "string") throw new TypeError(`Native route ${edit.action} requires an explicit target.`);
+      if (typeof edit.args.target !== "string") throw annotateError(new TypeError(`Native route ${edit.action} requires an explicit target.`),
+        { optionPath: "target", candidates: program.semanticSpec.layers.filter(layer => layer.graphBinding !== undefined).map(layer => layer.id) });
       // Only a recomputing graph filter revises the routes behind its plot.
       previous = requireLayer(program, edit.args.target).graphBinding?.layout;
       break;

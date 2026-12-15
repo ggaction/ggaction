@@ -270,8 +270,11 @@ const reordered = expanded.reorderCompositionChildren({
 const compact = reordered.removeCompositionChild({ target: "detail" });
 ```
 
-Insertion accepts either `before` or `after`; with neither it appends. IDs and
-anchors must be known and unique. Reordering requires every current child ID
+Insertion accepts either `before` or `after`; with neither it appends. Without
+`id` the child is named `view-<n>`, the first such name the composition does
+not have. IDs must be unique and anchors known: a taken id is refused as
+`duplicate-id` (with `use: "replaceCompositionChild"`), an unknown anchor as
+`missing-resource` with the child ids in `candidates`. Reordering requires every current child ID
 exactly once. Removal may leave a valid one-child concat, but cannot remove the
 last child. Each successful edit preserves retained child references and
 rematerializes geometry from the new order. Failed edits leave the earlier
