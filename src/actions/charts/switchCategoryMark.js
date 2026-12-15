@@ -21,7 +21,9 @@ function switchPlan(program, target, to) {
       !x.field || !y.field || y.stack != null || x.bin || y.bin ||
       findSemanticScale(program, x.scale)?.type !== (to === "point" ? "band" : "point") ||
       findSemanticScale(program, y.scale)?.type !== "linear") {
-    throw new Error("switchCategoryMark needs a nominal x group and a linear y measure.");
+    throw annotateError(new Error("switchCategoryMark needs a nominal x group and a linear y measure. " +
+      `switchMark({ target: "${layer.id}", to: "${to === "point" ? "dot" : "bar"}" }) redraws the plot as another kind.`),
+    { code: "incompatible-resource", reason: "unsupported-request", target: layer.id, use: "switchMark" });
   }
   const dataset = findDataset(program, layer.data);
   const summary = dataset?.transform?.[0];
@@ -34,7 +36,9 @@ function switchPlan(program, target, to) {
     if (endpoint.kind !== "dot" || endpoint.orientation !== "vertical" || !grouped ||
         !endpoint.summary || endpoint.data !== dataset.id || endpoint.ownedData?.length ||
         !supportsEndpointSummary(grouped.op) || x.categoryOrder?.by?.field === y.field) {
-      throw new Error("switchCategoryMark needs an unambiguous summarized dot and source order.");
+      throw annotateError(new Error("switchCategoryMark needs an unambiguous summarized dot and source order. " +
+        `switchMark({ target: "${layer.id}", to: "bar" }) redraws the plot as another kind.`),
+      { code: "incompatible-resource", reason: "unsupported-request", target: layer.id, use: "switchMark" });
     }
     return { layer, data: dataset.source, field: grouped.field, aggregate: grouped.op };
   }

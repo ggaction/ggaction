@@ -163,13 +163,47 @@ function declaredWayOut(operation, args, details, program) {
   if (misfits.length === 0 && missing.length > 0 && (details.code === undefined || details.code === "invalid-value" || details.code === "invalid-option")) {
     return { code: "invalid-option", reason: "required-option", optionPath: missing[0], candidates: missing };
   }
-  if (details.code === "missing-resource" || details.reason === "missing-resource") {
-    // Nothing to edit: the one call that makes it.
-    const makers = (Object.hasOwn(ACTION_MAKERS, operation) ? ACTION_MAKERS[operation] : [])
-      .filter(name => typeof program?.[name] === "function");
-    if (makers.length === 1 && (details.resourceId === undefined || typeof request.target !== "string")) return { use: makers[0] };
-  }
   return undefined;
+}
+
+// How a call fares on a copy of the chart: "runs"; "asks" when it refuses
+// only for an option the caller still has to give; or its refusal's details.
+// A trial's own refusal is not completed by another trial.
+let trials = 0;
+function trial(program, action, options) {
+  trials += 1;
+  try { program[action](options); return "runs"; }
+  catch (error) {
+    const details = getErrorDetails(error) ?? {};
+    const asks = ["invalid-option", "invalid-value"].includes(details.code) && details.reason !== "unknown-option" &&
+      details.optionPath !== "target" && Object.keys(options).every(key => key === "target");
+    return asks ? "asks" : details;
+  }
+  finally { trials -= 1; }
+}
+
+// An edit that found nothing to edit names the call that makes it, one that
+// runs on this chart: the call the refusal named when it takes the request
+// as written, else the first call that makes what the edit needs and runs
+// here (or asks only for its options), else the call that one names.
+function nothingToEdit(operation, args, details, program) {
+  if (trials > 0 || program === undefined) return undefined;
+  if (details.code !== "missing-resource" && details.reason !== "missing-resource") return undefined;
+  const request = isPlainObject(args) ? args : {};
+  // An absent target among others: the others are the way out.
+  if (typeof request.target === "string" && (details.candidates?.length ?? 0) > 0) return undefined;
+  if (typeof details.use === "string" && typeof program[details.use] === "function") {
+    const options = Object.fromEntries(Object.entries(request).filter(([key]) => !ADDRESS.has(key)));
+    const verdict = trial(program, details.use, { ...(details.target === undefined ? {} : { target: details.target }), ...options });
+    if (verdict === "runs" || verdict === "asks" || verdict.reason !== "unknown-option") return undefined;
+  }
+  for (const maker of Object.hasOwn(ACTION_MAKERS, operation) ? ACTION_MAKERS[operation] : []) {
+    if (typeof program[maker] !== "function") continue;
+    const verdict = trial(program, maker, {});
+    if (verdict === "runs" || verdict === "asks") return { use: maker };
+    if (typeof verdict.use === "string" && typeof program[verdict.use] === "function") return { use: verdict.use };
+  }
+  return details.use === undefined ? undefined : { use: undefined };
 }
 
 function strictCanvas(program) {
@@ -189,7 +223,12 @@ export function stateRefusal(error, { program, args } = {}) {
   const operation = stated.action ?? stated.operation;
   const path = stated.optionPath === undefined ? undefined : machinePath(stated.optionPath, args);
   const found = declaredWayOut(operation, args, { ...stated, optionPath: path, code: untyped ? undefined : stated.code }, program);
-  const given = found === undefined ? stated : { ...stated, ...found };
+  const made = found === undefined ? nothingToEdit(operation, args, { ...stated, code: untyped ? undefined : stated.code }, program) : undefined;
+  const given = { ...stated, ...found, ...made };
+  if (made !== undefined && made.use !== stated.use) {
+    delete given.target;
+    if (made.use === undefined) delete given.use;
+  }
   const typed = given.code !== undefined && given.code !== "action-failed";
   const classOf = error instanceof TypeError || error instanceof RangeError || error instanceof SyntaxError
     ? "bad-value" : "unsupported-request";
@@ -206,6 +245,9 @@ export function stateRefusal(error, { program, args } = {}) {
     else if (code !== "resource-limit") delete details.optionPath;
   }
   let refusal = error;
+  if (made?.use !== undefined && made.use !== stated.use) {
+    refusal = new error.constructor(`${error.message} ${made.use}(...) makes it.`, { cause: error });
+  }
   if (ROOM_REASONS.includes(reason) && details.use === undefined && strictCanvas(program) &&
     typeof program.editCanvas === "function") {
     details.use = "editCanvas";

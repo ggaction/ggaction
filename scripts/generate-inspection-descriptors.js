@@ -151,9 +151,11 @@ function admitted(type, declared, seen = new Set()) {
 }
 
 // The calls that make what an edit or removal needs: the creating actions
-// whose cards list it in `editableVia`, and for the parts of a guide or a
-// channel scale the call that makes the whole.
+// whose cards list it in `editableVia`, after the calls named here: for the
+// parts of a guide or a channel scale the call that makes the whole.
 const MADE_BY = Object.freeze({
+  // Text drawn on the marks of a chart is its mark labels, first.
+  editTextMark: ["createMarkLabels"],
   editLegendBlock: ["createLegend"], editLegendLayout: ["createLegend"], editLegendLabels: ["createLegend"],
   editLegendTitle: ["createLegend"], editLegendSymbols: ["createLegend"], editLegendBorder: ["createLegend"],
   editXScale: ["encodeX"], editYScale: ["encodeY"], editXOffsetScale: ["encodeXOffset"], editYOffsetScale: ["encodeYOffset"],
@@ -180,7 +182,7 @@ export async function buildActionContract() {
     }
   }
   for (const [edit, made] of Object.entries(MADE_BY)) {
-    if (names.has(edit)) makers[edit] = [...new Set([...(makers[edit] ?? []), ...made.filter(name => names.has(name))])];
+    if (names.has(edit)) makers[edit] = [...new Set([...made.filter(name => names.has(name)), ...(makers[edit] ?? [])])];
   }
   const sorted = Object.fromEntries(Object.keys(makers).sort().map(name => [name, makers[name]]));
   return [

@@ -54,6 +54,16 @@ const ROLE_NOUN = Object.freeze({
   series: "a second category"
 });
 
+
+// Why a kind takes no statistic: a kind that reads its rows as a spread (a
+// box, a violin, the points of a fit) draws them all; any other draws one
+// mark per row.
+function unsummarized(definition) {
+  return definition.aggregates === "ignored"
+    ? `${definition.action} draws the spread of the rows it reads, not one statistic of them.`
+    : `${definition.action} draws one mark per row and takes no summary.`;
+}
+
 function rootOf(owners, id) {
   const seen = new Set();
   let root = id;
@@ -730,8 +740,8 @@ function inOwnWords(kind, current, changes, owner, operation) {
   if (Object.keys(own).length === 0 && restated) {
     throw annotateError(new Error(
       `${operation} cannot state ${shared.words.map(word => `"${word}"`).join(", ")} on "${owner.id}": ` +
-      `${definition.action} draws one mark per row and takes no summary.`
-    ), { code: "incompatible-resource", reason: "no-such-role", target: owner.id, optionPath: shared.words[0] });
+      `${unsummarized(definition)} switchMark({ target: "${owner.id}", to, aggregate }) draws it as a kind that summarizes.`
+    ), { code: "incompatible-resource", reason: "no-such-role", target: owner.id, optionPath: shared.words[0], use: "switchMark" });
   }
   return { literal: shared.rest, worded: own };
 }
@@ -811,8 +821,8 @@ function assertStatistic(kind, value, previous, owner, operation, optionPath, { 
       isStatistic(value) && value !== false) return;
     throw annotateError(new Error(
       `${operation} cannot state ${describeStatistic(value)} on "${owner.id}": ` +
-      `${definition.action} draws one mark per row and takes no summary.`
-    ), { code: "incompatible-resource", reason: "no-such-role", target: owner.id, optionPath });
+      `${unsummarized(definition)} switchMark({ target: "${owner.id}", to, aggregate }) draws it as a kind that summarizes.`
+    ), { code: "incompatible-resource", reason: "no-such-role", target: owner.id, optionPath, use: "switchMark" });
   }
   const { operations, candidates } = kindStatistics(kind);
   // A part-of-whole kind says why a mean is not a part of its whole.

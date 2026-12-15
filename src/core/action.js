@@ -20,8 +20,12 @@ const stagedImplementations = new WeakMap();
 let actionCompletionHook;
 const targetDispatchers = new WeakMap();
 const resultValidators = new WeakMap();
-// The library's own actions: every method of the full entry, and the composition calls.
-const BUILT_IN_ACTIONS = new Set([...DEFAULT_ACTION_METHODS, "hconcat", "vconcat"]);
+// The library's own actions: every method of the full entry, and every action
+// a built-in program class records (its internal steps and the composition calls).
+const BUILT_IN_ACTIONS = new Set(DEFAULT_ACTION_METHODS);
+export function recordBuiltInOperations(operations) {
+  for (const operation of operations) BUILT_IN_ACTIONS.add(operation);
+}
 const UNSCOPED_PRIMITIVES = new Set(["createGraphics", "editGraphics", "editSemantic", "createData", "applyDataUpdate", "createImageResource", "replaceImageResource", "createFontResource", "replaceFontResource", "createGraphData", "createInferredGraphData", "createFlowData"]);
 
 // Private built-in wiring only. The original wrapper still owns the complete
