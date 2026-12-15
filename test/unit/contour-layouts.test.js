@@ -3,9 +3,10 @@ import assert from "node:assert/strict";
 import { contourGrid } from "../../src/grammar/contour/layout.js";
 import { stitchGridRings } from "../../src/grammar/gridBoundary.js";
 import { contourArea, signedRingArea, locateContourPoint, clipScalarPlane } from "../oracles/contour.js";
+import { within } from "../support/numeric-assertions.js";
 
 const grid = (values, width = 3, height = 3, options = {}) => ({ origin: [0, 0], dx: 1, dy: 1, width, height, values, ...options });
-const near = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-10, `${actual} != ${expected}`);
+const near = within(1e-10);
 
 test("a literal hill has a closed interpolated diamond and shared nested bands", () => {
   const source = grid([0, 0, 0, 0, 2, 0, 0, 0, 0]);

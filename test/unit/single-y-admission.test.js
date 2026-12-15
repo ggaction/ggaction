@@ -5,15 +5,12 @@ import { chart as basicChart } from "../../src/basic.js";
 import { serializeProgram, deserializeProgram } from "../../src/persistence.js";
 import { decodeValue, encodeValue } from "../../src/persistence/codec.js";
 import { namespaceGraphicId } from "../../src/selectors/graphicCapacity.js";
+import { assertRefusedUntouched } from "../support/program-state.js";
 
 const rows = [{ x: 1, y: 2, z: 4, group: "a" }, { x: 2, y: 3, z: 5, group: "b" }];
 const base = (create = chart) => create().createCanvas({ width: 400, height: 300, margin: 65 })
   .createData({ id: "rows", values: rows }).createScatterPlot({ x: "x", y: "y", guides: false });
-const unchanged = (program, operation, pattern) => {
-  const before = serializeProgram(program);
-  assert.throws(operation, pattern);
-  assert.equal(serializeProgram(program), before);
-};
+const unchanged = (program, operation, pattern) => assertRefusedUntouched(program, operation, pattern);
 
 test("Full and Basic reject a second Y resource even with equal domains and no guides", () => {
   for (const create of [chart, basicChart]) {

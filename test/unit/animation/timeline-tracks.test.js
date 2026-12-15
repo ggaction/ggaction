@@ -6,6 +6,7 @@ import { prepareAnimationTimeline, sampleAnimationTimeline } from '../../../src/
 import { graphicAnimationOwnerKey } from '../../../src/grammar/animation/ownerKey.js';
 import { geoAnimationItemKey } from '../../../src/materialization/animation/geoPresentation.js';
 import { parsePaintColor } from '../../../src/grammar/color.js';
+import { within } from "../../support/numeric-assertions.js";
 
 const options = { durationMs: 100, easing: 'linear' };
 const points = () => chart().createCanvas({ width: 300, height: 200, margin: 20 })
@@ -19,7 +20,7 @@ function context(from, to = from) {
 const track = (target, property, kernel, first, last, extra = {}) => ({ target, property, kernel,
   keyframes: [{ timeMs: 0, value: first }, { timeMs: 100, value: last }], ...extra });
 const item = state => state.tracks.find(value => value.key !== undefined);
-const close = (a, b) => assert.ok(Math.abs(a - b) < 1e-10, `${a} vs ${b}`);
+const close = within(1e-10);
 const prepare = (state, tracks, extra = {}) => prepareAnimationTimeline({ ...options, tracks, ...extra }, state);
 
 test('native owner progress and item paint schedules preserve exact endpoints and caller input', () => {

@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import {chart,hconcat,vconcat} from '../../../../src/index.js';
 import {serializeProgram,deserializeProgram} from '../../../../src/persistence.js';
 import {unionConcreteGraphicBounds as bounds} from '../../../../src/grammar/schemas/graphicBounds.js';
-const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-6,`${a} != ${b}`);
+import { within } from "../../../support/numeric-assertions.js";
+const close = within(1e-6);
 const rows=Array.from({length:12},(_,i)=>({x:i+1,y:i*2+3,g:i%2?'A':'B'}));
 function unit(channel='color',numeric=false){
  return chart().createCanvas({plot:{width:314,height:314},margin:200})

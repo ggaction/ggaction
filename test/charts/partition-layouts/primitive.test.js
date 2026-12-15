@@ -3,8 +3,9 @@ import test from "node:test";
 import { createPartitionPrimitive, partitionFixture } from "./primitive.program.js";
 import { colors, variants } from "./reference-values.js";
 import { expectedCells, expectedRectangle, expectedSector } from "./reference.js";
+import { within } from "../../support/numeric-assertions.js";
 
-const near = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-9, `${actual} != ${expected}`);
+const near = within(1e-9);
 
 for (const variant of variants) test(`partition primitive ${variant.variant} preserves independent intervals and concrete anchors`, () => {
   const fixture = partitionFixture(variant.variant), cells = expectedCells(variant);

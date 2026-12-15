@@ -7,9 +7,10 @@ import { exportTransitionPlan, restoreTransitionPlan } from "../../../src/animat
 import { normalizeGuideIdentity, normalizeGuideAnimationState, guideAnimationKey, prepareGuideInterpolation, sampleGuideInterpolation } from "../../../src/grammar/animation/guideState.js";
 import { decodeValue } from "../../../src/persistence/codec.js";
 import { guideAnchorItems } from "../../../src/materialization/animation/guideAnchors.js";
+import { within } from "../../support/numeric-assertions.js";
 
 const plan = (from, to) => planTransition({ from, to, options: { durationMs: 100, easing: "linear" } });
-const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-10, `${a} != ${b}`);
+const near = within(1e-10);
 const rows = frame => frame.decisions.flatMap((decision, index) => decision.guideKey === undefined ? []
   : [{ decision, node: frame.scene.nodes[index], key: JSON.parse(decision.guideKey).map((value, index) => index === 4 ? decodeValue(value) : value) }]);
 const typed = (frame, component) => rows(frame).filter(value => value.key[3] === component);

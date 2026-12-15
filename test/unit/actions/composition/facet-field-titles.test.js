@@ -7,10 +7,11 @@ import { resolveTextBounds } from "../../../../src/core/textMetrics.js";
 import { resolveFacetProgramLayout } from "../../../../src/materialization/facets.js";
 import { createRegionChart } from "../../../../examples/facet-header-rotation/program.js";
 import { createFacetFieldTitles } from "../../../../examples/facet-field-titles/program.js";
+import { within } from "../../../support/numeric-assertions.js";
 
 const items = p => p.graphicSpec.objects[`${p.compositionSpec.id}-headers`].items;
 const config = p => p.materializationConfigs.facets[p.compositionSpec.id].headers;
-const close = (a, b) => assert(Math.abs(a - b) < 1e-9, `${a} != ${b}`);
+const close = within(1e-9);
 const unit = () => createRegionChart().editCanvas({ margin: 80 });
 const facet = (side = "left", title = { text: "Region" }, extra = {}) => unit().facet({
   field: "region", columns: 1, ...extra, headers: { column: { side, offset: 40, ...(title === undefined ? {} : { title }) } }

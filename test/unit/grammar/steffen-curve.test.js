@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { buildCurvePathCommands as curve, buildAreaCurvePathCommands as area } from "../../../src/grammar/curveCommands.js";
+import { within } from "../../support/numeric-assertions.js";
 const recipe = "monotone-steffen";
 const points = [{ x: 0, y: 0 }, { x: 1, y: 1 }, { x: 2, y: 1.5 }, { x: 4, y: 5 }];
-const close = (a, b) => assert.ok(Math.abs(a - b) < 1e-12, `${a} != ${b}`);
+const close = within(1e-12);
 
 test("Steffen controls match independent nonuniform rational reference values", () => {
   // Secants 1, 1/2, 7/4; interior tangents 3/4, 11/12; endpoints 9/8, 13/6.

@@ -11,6 +11,7 @@ import { renderTransitionScene } from "../../../src/scene.js";
 import { ChartProgram } from "../../../src/core/ChartProgram.js";
 import { freezeOwned } from "../../../src/core/immutable.js";
 import { prepareProgramHitFrame, rebindProgramHitFrame } from "../../../src/interaction/hitProgram.js";
+import { within } from "../../support/numeric-assertions.js";
 
 const rows = [{ id: "a", x: 1, y: 20 }, { id: "b", x: 100, y: 80 }];
 function points(values = rows, domain = [1, 1000]) {
@@ -22,7 +23,7 @@ function points(values = rows, domain = [1, 1000]) {
 }
 const revise = (program, values) => program.reviseData({ source: "rows", id: "revised", values });
 const prepare = (from, to, options = {}) => planTransition({ from, to, options: { durationMs: 100, easing: "linear", ...options } });
-const close = (a, b) => assert.ok(Math.abs(a - b) < 1e-10, `${a} vs ${b}`);
+const close = within(1e-10);
 
 test("native keyed point sampling interpolates meaning before logarithmic mapping", () => {
   const from = points(), to = revise(from, [{ id: "a", x: 100, y: 40 }, { id: "b", x: 1000, y: 60 }]);

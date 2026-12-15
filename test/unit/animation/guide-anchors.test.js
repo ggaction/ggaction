@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { normalizeGuideAnchor, normalizeBandBoundaryMembers, resolveGuideAnchor, prepareGuideAnchor, sampleGuideAnchor } from "../../../src/grammar/animation/guideAnchors.js";
+import { within } from "../../support/numeric-assertions.js";
 
 const frame = { x: 20, y: 30, width: 400, height: 200 };
 const title = (patch = {}) => ({ kind: "title", channel: "x", frame,
@@ -14,7 +15,7 @@ const parallel = (component, patch = {}) => ({ kind: "parallel", component, fiel
   mapping: component === "line" || component === "title" ? null : linear,
   policy: component === "line" ? {} : component === "ticks" ? { length: 8 } : { offset: 12, align: null }, ...patch });
 const middle = (a, b) => sampleGuideAnchor(prepareGuideAnchor(a, b), .5);
-const close = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-10, `${actual} != ${expected}`);
+const close = within(1e-10);
 
 test("title range roles and numeric scale values retain independent native coordinates", () => {
   const a = title(), before = structuredClone(a);

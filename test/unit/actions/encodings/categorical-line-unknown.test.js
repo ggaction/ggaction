@@ -9,6 +9,7 @@ import { renderToSVG } from "../../../../src/renderers/svg.js";
 import { createCanvas } from "@napi-rs/canvas";
 import { render } from "../../../../src/index.js";
 import { exportAccessibleData } from "../../../../src/accessibility.js";
+import { assertRefusedUntouched } from "../../../support/program-state.js";
 
 const scale = Object.freeze({domain: ["Regression", "Reference"], range: ["firebrick", "black"], unknown: "transparent"});
 const missing = [{x: 0, y: 0}, {x: 1, y: 1}];
@@ -23,11 +24,7 @@ function line(values = missing, factory = chart) {
 function colored(values = missing, factory = chart) {
   return line(values, factory).encodeColor({field: "kind", scale});
 }
-function atomic(program, operation, expected) {
-  const before = serializeProgram(program);
-  assert.throws(() => operation(program), expected);
-  assert.equal(serializeProgram(program), before);
-}
+const atomic = assertRefusedUntouched;
 
 test("missing line colors preserve raw vertices and an explicit two-sample legend in Full and Basic", () => {
   for (const factory of [chart, basicChart]) {

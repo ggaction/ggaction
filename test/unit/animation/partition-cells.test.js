@@ -4,9 +4,10 @@ import {partitionBendCellGeometry as geometry} from '../../../src/grammar/hierar
 import {createPartitionAnimationState as create} from '../../../src/grammar/animation/partitionState.js';
 import {resolvePartitionAnimationGeometry} from '../../../src/materialization/animation/partitionGeometry.js';
 import {mapPartitionBendPoint} from '../../../src/grammar/hierarchy/partitionAdapter.js';
+import { within } from "../../support/numeric-assertions.js";
 const kernel={width:300,height:100,innerRadius:20,outerRadius:100,radiusPolicy:'equal-depth',sweep:2*Math.PI};
 const frame={origin:[240,180],angle:0,handedness:1,kernel,gap:[0,0]},cell={u0:0,u1:1,v0:0,v1:1};
-const close=(a,b)=>assert.ok(Math.abs(a-b)<=1e-9,`${a} != ${b}`);
+const close = within(1e-9);
 test('the shared builder retains exact rectangular corners and bounded current curved cells',()=>{
  const saved=structuredClone([frame,cell]),rect=geometry(cell,frame,0,1);
  assert.deepEqual(rect.commands,[{op:'M',x:90,y:180},{op:'L',x:390,y:180},{op:'L',x:390,y:280},{op:'L',x:90,y:280},{op:'Z'}]);

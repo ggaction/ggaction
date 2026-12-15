@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import {chart, hconcat} from '../../../../src/index.js';
 import {unionConcreteGraphicBounds} from '../../../../src/grammar/schemas/graphicBounds.js';
 import {serializeProgram,deserializeProgram} from '../../../../src/persistence.js';
+import { within } from "../../../support/numeric-assertions.js";
 const rows=Array.from({length:12},(_,i)=>({x:i+1,y:2*i+3,g:i%2?'A':'B',width:i%2+1}));
-const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-6,`${a} != ${b}`);
+const close = within(1e-6);
 function unit(channel='color',numeric=false){
  let p=chart().createCanvas({plot:{width:314,height:314},margin:200}).createData({id:'d',values:rows})
   [channel==='strokeWidth'?'createLinePlot':'createScatterPlot']({id:'p',x:'x',y:'y',...(channel==='strokeWidth'?{color:{field:'g',fieldType:'nominal'}}:{})});
