@@ -115,6 +115,21 @@ export function familyOnlySettings(kind, stored) {
   return settings;
 }
 
+// Settings both families have, at values only the old one takes (a title at
+// the left of a row of bins, which a gradient cannot place): each is tried on
+// its own in the new family, and the ones it refuses wait with the old
+// family's own settings.
+function valuesRefusedBy(to, settings) {
+  const normalize = ["interval", "strokeInterval"].includes(to) ? candidate => normalizeIntervalLegend({ ...candidate, channels: undefined })
+    : ["gradient", "strokeGradient"].includes(to) ? candidate => normalizeContinuousLegend(candidate, "gradient") : undefined;
+  if (normalize === undefined) return [];
+  const taken = candidate => { try { normalize(candidate); return true; } catch { return false; } };
+  if (taken(settings)) return [];
+  const { target, channels, position, ...rest } = settings;
+  const frame = Object.fromEntries(Object.entries({ target, channels, position }).filter(([, value]) => value !== undefined));
+  return Object.keys(rest).filter(key => !taken({ ...frame, [key]: rest[key] }));
+}
+
 const symbolTypes = config => (config?.symbol?.layers ?? []).map(layer => layer.type).sort().join();
 
 /**
@@ -127,7 +142,12 @@ const symbolTypes = config => (config?.symbol?.layers ?? []).map(layer => layer.
  */
 export function unshownLegendSettings(fromKind, stored, toKind, toConfig) {
   if (fromKind === toKind) return {};
-  if (legendFamily(fromKind) !== legendFamily(toKind)) return familyOnlySettings(fromKind, stored);
+  if (legendFamily(fromKind) !== legendFamily(toKind)) {
+    const own = familyOnlySettings(fromKind, stored);
+    const shared = Object.fromEntries(Object.entries({ target: stored.target, ...familySettings(stored, fromKind, false), ...normalizeLegendSpacing(stored) })
+      .filter(([key, value]) => value !== undefined && !Object.hasOwn(own, key)));
+    return { ...own, ...Object.fromEntries(valuesRefusedBy(toKind, shared).map(key => [key, shared[key]])) };
+  }
   return stored.inferredSymbol === false && stored.symbol !== undefined && symbolTypes(stored) !== symbolTypes(toConfig)
     ? { symbol: stored.symbol } : {};
 }
@@ -205,6 +225,7 @@ function planChannelLegendTransition(program, scale, nextType, channel, requeste
     ...(released ? {} : normalizeLegendSpacing(stored)),
     ...(stored.inferredTitle ? {} : { title: stored.title })
   }).filter(([key]) => !Object.hasOwn(waits, key)));
+  for (const key of valuesRefusedBy(to, args)) delete args[key];
   try {
     if (["interval", "strokeInterval"].includes(to)) {
       normalizeIntervalLegend({ ...args, channels: undefined });

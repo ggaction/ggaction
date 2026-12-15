@@ -298,7 +298,7 @@ export function resolveTitleLayout(program, config) {
     : plot.x + (near ? 0 : plot.width);
   if (automatic) {
     const occupied = resolveGuideCollisionBlocks(program.graphicSpec, program.guideConfigs,
-      undefined, program.materializationConfigs.textMetrics).filter(item => item.position === config.position);
+      undefined, program.materializationConfigs.textMetrics, program.markConfigs).filter(item => item.position === config.position);
     const key = horizontal ? (near ? "top" : "bottom") : (near ? "left" : "right");
     for (const item of occupied) titleEdge = near ? Math.min(titleEdge, item.bounds[key]) : Math.max(titleEdge, item.bounds[key]);
     titleEdge += (near ? -1 : 1) * (16 + config.offset);

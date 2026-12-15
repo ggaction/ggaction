@@ -76,7 +76,7 @@ function validateFinalGuideLayout(program) {
   const hidden = program.context.compositionCollectedLegends;
   const guides = hidden ? { ...program.guideConfigs, legend: Object.fromEntries(Object.entries(program.guideConfigs.legend ?? {})
     .filter(([kind]) => !hidden.includes(kind))) } : program.guideConfigs;
-  assertGuideCollisionBlocks(resolveGuideCollisionBlocks(program.graphicSpec, guides, program.titleConfig, program.materializationConfigs.textMetrics));
+  assertGuideCollisionBlocks(resolveGuideCollisionBlocks(program.graphicSpec, guides, program.titleConfig, program.materializationConfigs.textMetrics, program.markConfigs));
   return applyGuideVisibilityPaint(program);
 }
 

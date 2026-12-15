@@ -16,7 +16,7 @@ export function hasPendingAxisTitleRematerialization(program, channel, axisId) {
 
 // Only domain-owned guides participate. Extension primitives may deliberately
 // overlap, and a combined categorical/size legend is one occupied group.
-export function resolveGuideCollisionBlocks(graphicSpec, guideConfigs, titleConfig, profile) {
+export function resolveGuideCollisionBlocks(graphicSpec, guideConfigs, titleConfig, profile, markConfigs) {
   const blocks = [];
   const append = (id, kind, position, ids) => {
     if (position === undefined) return;
@@ -78,7 +78,17 @@ export function resolveGuideCollisionBlocks(graphicSpec, guideConfigs, titleConf
     // This layout pins the legend to the Canvas edge: it does not follow the plot.
     if (config.layout === "legacy-bottom" && blocks.length > length) blocks.at(-1).pinned = ids.filter(id => graphicSpec.objects[id] !== undefined);
   }
+  // A gradient plot's density legend is a legend the plot draws itself: it
+  // has no legend config, and takes room at the right of the plot as one does.
+  for (const [owner, config] of Object.entries(markConfigs ?? {})) {
+    if (config?.gradientPlot?.materialized !== true) continue;
+    append(`${owner} density legend`, "legend", "right", densityLegendGraphicIds(owner));
+  }
   return blocks;
+}
+
+export function densityLegendGraphicIds(owner) {
+  return [`${owner}DensityLegend`, `${owner}DensityLegendLabels`, `${owner}DensityLegendTitle`];
 }
 
 

@@ -181,7 +181,7 @@ export function dispatchActionTargets(program, wrappedAction, args) {
       const child = JSON.parse(key).reduce((node,id)=>node?.children?.[id],revised);
       if (!child) continue;
       assertGuideCollisionBlocks(resolveGuideCollisionBlocks(child.graphicSpec,
-        visibleGuideConfigs(child, remaining.get(key)), child.titleConfig, child.materializationConfigs.textMetrics));
+        visibleGuideConfigs(child, remaining.get(key)), child.titleConfig, child.materializationConfigs.textMetrics, child.markConfigs));
     }
   }
   return revised;

@@ -60,7 +60,7 @@ function measuredPass(program, plot) {
   const ink = id => layoutInk(resolveConcreteGraphicBounds(graphic, id, program.materializationConfigs.textMetrics), canvas);
   const present = list => list.map(ink).filter(bounds => bounds !== undefined);
   const blocks = resolveGuideCollisionBlocks(graphic, program.guideConfigs,
-    program.titleConfig, program.materializationConfigs.textMetrics);
+    program.titleConfig, program.materializationConfigs.textMetrics, program.markConfigs);
   const pinned = blocks.flatMap(block => block.pinned ?? []);
   return { following: union(present(ids.filter(id => !pinned.includes(id) && !isCanvasPinnedInk(graphic, id))), plot),
     pinnedBottom: Math.max(0, ...present(pinned).map(bounds => canvas.properties.height - bounds.top)),

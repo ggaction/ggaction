@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { chart } from "../../../../src/index.js";
 import { hasAction } from "../../../../src/core/programActions.js";
+import { inspectProgram } from "../../../../src/inspection.js";
 
 const rows = [-2, 0, 4, 8].map((value, x) => ({ value, x, category: String(x), row: "r" }));
 const colors = ["blue", "red"];
@@ -71,26 +72,39 @@ test("preserves common legend style, explicit hidden title, and later focused ed
   assert.equal(back.guideConfigs.legend.gradient.labels.color, "green");
   assert.equal(back.guideConfigs.legend.gradient.inferredTitle, true);
 });
-test("rejects custom family styles and unsupported placement without losing any state", () => {
+test("keeps what another legend family cannot show until that family is back, and rejects unsupported placement", () => {
   const side = make("point");
   const sideBefore = snapshot(side);
   assert.throws(() => side.editLegend({ align: "left" }), /center alignment/);
   assert.equal(snapshot(side), sideBefore);
+  const waiting = p => inspectProgram(p).findings.filter(finding => finding.reason === "legend-setting-waiting");
   const sources = [
-    make("point").editLegend({ count: 3 }),
-    make("point").editLegend({ gradient: { length: 130 } }),
-    make("point", { type: "quantize" }).editLegend({ position: "top", columns: 2 }),
-    make("point", { type: "quantize" }).editLegend({ position: "top", direction: "vertical" }),
-    make("point", { type: "quantize" }).editLegend({ position: "top", titlePosition: "left" }),
-    make("point", { type: "quantize" }).editLegend({ symbol: { width: 18 } }),
-    make("point", { type: "quantize" }).editLegend({ itemGap: 32 })
+    [make("point").editLegend({ count: 3 }), "gradient", config => config.count, 3],
+    [make("point").editLegend({ gradient: { length: 130 } }), "gradient", config => config.gradient.length, 130],
+    [make("point", { type: "quantize" }).editLegend({ position: "top", columns: 2 }), "interval", config => config.columns, 2],
+    [make("point", { type: "quantize" }).editLegend({ position: "top", direction: "vertical" }), "interval", config => config.direction, "vertical"],
+    [make("point", { type: "quantize" }).editLegend({ position: "top", titlePosition: "left" }), "interval", config => config.titlePosition, "left"],
+    [make("point", { type: "quantize" }).editLegend({ symbol: { width: 18 } }), "interval", config => config.symbol.width, 18],
+    [make("point", { type: "quantize" }).editLegend({ itemGap: 32 }), "interval", config => config.itemGap, 32]
   ];
-  for (const p of sources) {
-    const target = scale(p).type === "sequential" ? "quantize" : "sequential";
+  for (const [p, kind, read, value] of sources) {
+    const from = scale(p).type, target = from === "sequential" ? "quantize" : "sequential";
     const before = snapshot(p);
-    assert.throws(() => p.editScale(definition(target)), /legend transition/);
-    assert.throws(() => p.encodeColor({ target: "m", field: "value", fieldType: "quantitative", scale: definition(target) }), /legend transition/);
-    assert.equal(snapshot(p), before);
+    for (const turn of [
+      (q, type) => q.editScale(definition(type)),
+      (q, type) => q.encodeColor({ target: "m", field: "value", fieldType: "quantitative", scale: definition(type) })
+    ]) {
+      // The other family draws its own legend; the setting waits, and says so.
+      const turned = turn(p, target);
+      assert.equal(snapshot(p), before);
+      assert.equal(turned.guideConfigs.legend[kind], undefined);
+      assert.equal(waiting(turned).length, 1);
+      assert.equal(typeof waiting(turned)[0].use, "string");
+      // Back in its family it is what its author set.
+      const back = turn(turned, from);
+      assert.deepEqual(read(back.guideConfigs.legend[kind]), value);
+      assert.equal(waiting(back).length, 0);
+    }
   }
 });
 test("requires explicit domains when extent, sample, or threshold meaning changes", () => {

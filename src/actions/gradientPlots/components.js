@@ -6,10 +6,11 @@ import {
   requestedStrokeDetails,
   STROKE_STYLE_PROPERTIES
 } from "../../grammar/strokeStyle.js";
-import { resolveGraphicBounds } from "../../layout/canvas.js";
+import { canvasOverflowError, resolveCanvasOverflow, resolveGraphicBounds } from "../../layout/canvas.js";
 import { findLayer } from "../../selectors/layers.js";
 import { createDensityLegendPaint } from "./paint.js";
 import { legendResourcePolicy } from "../../materialization/guides/resources.js";
+import { guideCanvasProperties } from "../../materialization/guides/canvas.js";
 import { resolveConcreteGraphicBounds } from "../../grammar/schemas/graphicBounds.js";
 import { DEFAULT_COLORS } from "../../theme/defaults.js";
 
@@ -124,7 +125,7 @@ export const rematerializeGradientPlotLegend = /* @__PURE__ */ action(
       textAlign: "left",
       textBaseline: "middle"
     });
-    return editProperties(next, ids.title, {
+    next = editProperties(next, ids.title, {
       x,
       y: y - 18,
       text: config.guides.legend.title,
@@ -135,6 +136,17 @@ export const rematerializeGradientPlotLegend = /* @__PURE__ */ action(
       textAlign: "left",
       textBaseline: "middle"
     });
+    // The density legend is a guide: like every legend, one the Canvas does
+    // not hold says so, and the layout makes the room.
+    // (A layout that is measuring places it first and checks the fit after.)
+    const canvas = guideCanvasProperties(next);
+    if (canvas === undefined || canvas.deferCanvasFit === true) return next;
+    const drawn = Object.values(ids).map(id =>
+      resolveConcreteGraphicBounds(next.graphicSpec, id, next.materializationConfigs.textMetrics)).filter(Boolean);
+    if (resolveCanvasOverflow(drawn, canvas) !== undefined) {
+      throw canvasOverflowError("Gradient plot density legend requires more Canvas space.", drawn, canvas);
+    }
+    return next;
   }
 );
 

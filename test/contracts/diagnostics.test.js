@@ -30,7 +30,7 @@ test("Full and Basic share structured option errors without retaining supplied d
 test("resource diagnostics distinguish missing, ambiguous, and live consumers", () => {
   const empty = chart();
   assert.deepEqual(getErrorDetails(caught(() => requireDataset(empty, "missing"))), {
-    code: "missing-resource", resourceId: "missing"
+    code: "missing-resource", reason: "missing-resource", resourceId: "missing", candidates: []
   });
   const program = empty.createData({ values: [{ x: 1 }] })
     .createPointMark({ id: "a" }).createPointMark({ id: "b" });
