@@ -28,10 +28,12 @@ export function fieldTitle(program, data, field) {
   return field === undefined ? undefined : fieldDisplay(program, data, field).title ?? field;
 }
 
-/** A value format that is not authored ("auto" or none) is the format the field's data declared. */
-export function shownFormat(program, data, field, format) {
-  if (format !== undefined && format !== "auto") return format;
-  return (field === undefined ? undefined : fieldDisplay(program, data, field).format) ?? format;
+/** Labels whose format is not authored take the format the field's data declared; others are unchanged. */
+export function shownLabels(program, data, field, labels) {
+  const format = labels?.format;
+  if (format !== undefined && format !== "auto") return labels;
+  const declared = field === undefined ? undefined : fieldDisplay(program, data, field).format;
+  return declared === undefined ? labels : { ...labels, format: declared };
 }
 
 /** The format the fields drawn on a scale declared, when they declare one and the same. */

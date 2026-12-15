@@ -1,4 +1,4 @@
-import { fieldTitle, shownFormat } from "../../../selectors/datasets.js";
+import { fieldTitle, shownLabels } from "../../../selectors/datasets.js";
 import { assertLegendBoundsInsideCanvas, resolveContinuousBounds, resolveLegendBackgroundFromBounds, formatContinuousValues } from "../../../materialization/guides/legendLayout.js";
 import { duplicateGuide, guideBinding } from "../singular.js";
 import {validateLegendClip} from "../../../grammar/legendClip.js";
@@ -97,7 +97,7 @@ export const rematerializeStrokeWidthLegend = /* @__PURE__ */ closedAction(
     const scale = requireScale(this, encoding.scale);
     const title = config.inferredTitle === true ? fieldTitle(this, layer.data, encoding.field) : config.title;
     const currentConfig = { ...config, scale: encoding.scale, title,
-      labels: { ...config.labels, format: shownFormat(this, layer.data, encoding.field, config.labels?.format) } };
+      labels: shownLabels(this, layer.data, encoding.field, config.labels) };
     const layout = resolveStrokeWidthLegendLayout(this, currentConfig);
     return materializeItemLegend(this, "strokeWidth", { ...currentConfig, domain: scale.domain }, layout, {
       symbols: {

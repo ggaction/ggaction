@@ -1,4 +1,4 @@
-import { fieldTitle, shownFormat } from "../../../../selectors/datasets.js";
+import { fieldTitle, shownLabels } from "../../../../selectors/datasets.js";
 import { duplicateGuide, guideBinding } from "../../singular.js";
 import { assertLegendBoundsInsideCanvas, formatContinuousValues, resolveContinuousBounds, resolveLegendBackgroundFromBounds, resolveLegendTextBounds } from "../../../../materialization/guides/legendLayout.js";
 import { alignLegendLabels } from "../../../../layout/legendText.js";
@@ -77,7 +77,7 @@ function resolveOpacityConfig(program, config) {
       target: layer.id,
       scale: encoding.scale,
       title: config.inferredTitle ? fieldTitle(program, layer.data, encoding.field) : config.title,
-      labels: { ...config.labels, format: shownFormat(program, layer.data, encoding.field, config.labels?.format) },
+      labels: shownLabels(program, layer.data, encoding.field, config.labels),
       domain: scale.domain
     }
   };

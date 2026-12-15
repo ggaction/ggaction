@@ -1,4 +1,4 @@
-import { fieldTitle, shownFormat } from "../../../selectors/datasets.js";
+import { fieldTitle, shownLabels } from "../../../selectors/datasets.js";
 
 import { resolveSizeLegendLayout, requireSizeLegendScale } from "../../../materialization/guides/legendSamples.js";
 import { duplicateGuide, guideBinding } from "../singular.js";
@@ -65,7 +65,7 @@ export const rematerializeSizeLegend = /* @__PURE__ */ closedAction(
       ...config,
       scale: encoding.scale,
       title,
-      labels: { ...config.labels, format: shownFormat(this, layer.data, encoding.field, config.labels?.format) },
+      labels: shownLabels(this, layer.data, encoding.field, config.labels),
       domain: scale.domain
     };
     const layout = resolveSizeLegendLayout(this, currentConfig);

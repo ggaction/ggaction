@@ -1,4 +1,4 @@
-import { fieldTitle, shownFormat } from "../../../../selectors/datasets.js";
+import { fieldTitle, shownLabels } from "../../../../selectors/datasets.js";
 import { annotateError } from "../../../../core/diagnostics.js";
 
 
@@ -55,7 +55,7 @@ export function resolveGradientConfig(program, config, channel = "color") {
       scale: encoding.scale,
       fieldType: encoding.fieldType,
       title: config.inferredTitle ? inferredTitle : config.title,
-      labels: { ...config.labels, format: shownFormat(program, layer.data, encoding.field, config.labels?.format) },
+      labels: shownLabels(program, layer.data, encoding.field, config.labels),
       domain: scale.domain
     }
   };
