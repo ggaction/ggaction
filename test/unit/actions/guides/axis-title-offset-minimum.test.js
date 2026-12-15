@@ -42,3 +42,21 @@ test("a title written inside the plot, or in an exact layout, stays where writte
   assert.equal(grown.graphicSpec.objects.xAxisTitle.properties.y, strict.graphicSpec.objects.xAxisTitle.properties.y);
   assert.ok(labelItems(grown).every(label => !textBoundsIntersect(label, bounds(grown, "xAxisTitle"))));
 });
+
+test("an authored legend offset is a minimum around an exact plot too, in either order, and the finding names the cure", () => {
+  const series = ["JP", "KR", "US", "DE"].flatMap((country, index) => [
+    { country, sales: 10 + index, segment: "a" }, { country, sales: 3 + index, segment: "b" }]);
+  const base = () => chart().createCanvas({ plot: { width: 400, height: 300 } }).createData({ values: series })
+    .createBarPlot({ id: "m", x: "country", y: { field: "sales", aggregate: "sum" }, color: "segment" });
+  const programs = [base().editLegend({ position: "bottom", offset: 10 }).editXAxisLabels({ fontSize: 40 }),
+    base().editXAxisLabels({ fontSize: 40 }).editLegend({ position: "bottom", offset: 10 })];
+  for (const program of programs) {
+    const legendTop = Math.min(...Object.keys(program.graphicSpec.objects).filter(id => /Legend/.test(id)).map(id => bounds(program, id).top));
+    assert.ok(legendTop >= bounds(program, "xAxisTitle").bottom);
+    assert.deepEqual(program.materializationConfigs.canvas.plot, { width: 400, height: 300 });
+    const finding = inspectProgram(program).findings.find(entry => entry.code === "offset-raised" && /legend/.test(entry.message));
+    assert.match(finding.message, /editLegend\(\{ offset: "auto" \}\)/);
+    assert.equal(inspectProgram(program.editLegend({ offset: "auto" })).findings.some(entry => entry.code === "offset-raised"), false);
+  }
+  assert.deepEqual(programs[0].graphicSpec.objects.colorLegendSymbols, programs[1].graphicSpec.objects.colorLegendSymbols);
+});

@@ -12,7 +12,7 @@ import { axisThemeTypography, axisThemeOffset } from "../../theme/state.js";
 import { canvasOverflowError } from "../../../layout/canvas.js";
 import { isSourceOwnedText } from "../../../grammar/text.js";
 import { withGuideLayoutValidation } from "../../../materialization/guides/layout.js";
-import { hasAdoptedLayout } from "../../../materialization/guides/adoptedLayout.js";
+import { keepsAuthoredGuideOffsets } from "../../../materialization/guides/adoptedLayout.js";
 import { guideTextFrame } from "../../../materialization/guides/canvas.js";
 import { wrapText } from "../../../layout/text.js";
 import { action } from "../../../core/action.js";
@@ -75,19 +75,22 @@ function displayedTitle(program, config, text) {
 const semanticTitle = (program, axisId) => program.semanticSpec.guides.axis?.[axisId]?.title ?? "";
 
 // An authored offset outside the axis, on its labels' side, is a minimum:
-// labels that grew past it move the title outward, as they move an inferred
-// one, and the layout makes the room it then needs. A title written inside
-// the plot is not on the labels' side and stays where written. An exact
-// layout keeps the offset as written and refuses a title placed onto its labels.
-function placedTitleOffset(program, channel, config, axisId) {
-  if (config.inferredOffset === true || axisTitleAllowsLabelOverlap(config) || exactGuideLayout(program) ||
+// labels that grew into its row move the title outward, as they move an
+// inferred one, and the layout makes the room it then needs. A title clear of
+// its labels' row, or written inside the plot, stays where written. An exact layout
+// keeps the offset as written and refuses a title placed onto its labels.
+function placedTitleOffset(program, channel, config, axisId, frame, along) {
+  if (config.inferredOffset === true || axisTitleAllowsLabelOverlap(config) || keepsAuthoredGuideOffsets(program) ||
     !(config.offset >= 0) || program.guideConfigs.axis?.[axisId]?.labels?.position !== config.position) return config.offset;
+  const written = titleBounds(resolveAxisTitleGeometry({ bounds: frame, channel, position: config.position, along, offset: config.offset }),
+    config, displayedTitle(program, config, semanticTitle(program, axisId)), program.materializationConfigs.textMetrics);
+  // The label row, not only each label: a title between two labels is still
+  // printed in their row.
+  const labels = axisLabelBounds(program, channel, axisId).filter(Boolean);
+  const row = labels.length === 0 ? undefined : labels.reduce((union, label) => ({ left: Math.min(union.left, label.left),
+    right: Math.max(union.right, label.right), top: Math.min(union.top, label.top), bottom: Math.max(union.bottom, label.bottom) }));
+  if (row === undefined || !textBoundsIntersect(written, row)) return config.offset;
   return inferredTitleOffset(program, channel, config, axisId, config.offset, true);
-}
-
-function exactGuideLayout(program) {
-  return program.materializationConfigs.canvas?.layout === "strict" ||
-    program.context.strictGuideLayout === true && !hasAdoptedLayout(program);
 }
 
 function inferredTitleOffset(program, channel, config, axisId = channel, authored, minimum = false) {
@@ -270,7 +273,7 @@ function resolveGeometry(program, channel, config, axisId = channel) {
     along,
     offset: isLabelRelativeTitleOffset(config.offset)
       ? labelRelativeTitleOffset(program, channel, config, axisId, bounds, along)
-      : placedTitleOffset(program, channel, config, axisId)
+      : placedTitleOffset(program, channel, config, axisId, bounds, along)
   });
   const resolvedBounds = titleBounds(
     geometry,

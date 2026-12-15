@@ -1,6 +1,6 @@
 import { axisGraphicIds, selectCartesianAxis } from "../../selectors/axes.js";
 import { resolveAxisLaneClearance } from "./axisClearance.js";
-import { hasAdoptedLayout } from "./adoptedLayout.js";
+import { raisesAuthoredGuideOffsets } from "./adoptedLayout.js";
 import { resolveGraphicBounds } from "../../layout/canvas.js";
 export { axisGraphicIds };
 import { localLegendPosition, localLegendPlacement } from "../legendGroups.js";
@@ -220,7 +220,7 @@ export function resolveLegendAxisOffset(program, config, plot) {
   // alike: one that would put the legend into the same-edge axis lane is
   // placed past that lane, where an inferred offset would stand.
   if (config.inferredOffset !== false || typeof config.offset !== "number" || plot === undefined ||
-      config.at !== undefined || !hasAdoptedLayout(program)) return config.offset;
+      config.at !== undefined || !raisesAuthoredGuideOffsets(program)) return config.offset;
   return Math.max(config.offset, resolveAxisLaneClearance(config.position, plot, axisLaneBlocks(program)) + ADOPTED_LEGEND_GAP);
 }
 
@@ -235,12 +235,12 @@ function inheritedLegendOffsetConfig(program, kind, config) {
     offset: categorical.offset, inferredOffset: categorical.inferredOffset };
 }
 
-// In adopted layout an authored outside offset is a minimum. One that would
+// In adopted layout and around an exact plot an authored outside offset is a minimum. One that would
 // put the legend into the same-edge axis lane is placed past that lane, the
 // way an inferred offset is.
 const ADOPTED_LEGEND_GAP = 8;
 function adoptedLegendOffsetConfig(program, config) {
-  if (!hasAdoptedLayout(program) || config.inferredOffset !== false || typeof config.offset !== "number" ||
+  if (!raisesAuthoredGuideOffsets(program) || config.inferredOffset !== false || typeof config.offset !== "number" ||
       !["top", "bottom", "left", "right"].includes(config.position) || config.layout === "legacy-bottom") return config;
   const plot = resolveGraphicBounds(program);
   if (plot === undefined) return config;

@@ -37,11 +37,8 @@ export function isLabelRelativeTitleOffset(offset) {
 }
 
 // Both label preflight and rematerialization use this one dependency policy.
-// An authored numeric offset is a minimum measured against the labels too, so
-// every title placed by an offset follows its labels.
 export function axisTitleFollowsLabels(config) {
-  return config?.inferredOffset === true || isLabelRelativeTitleOffset(config?.offset) ||
-    typeof config?.offset === "number" && config.offset >= 0 && !axisTitleAllowsLabelOverlap(config);
+  return config?.inferredOffset === true || isLabelRelativeTitleOffset(config?.offset);
 }
 
 export function axisLabelHasText(properties) {

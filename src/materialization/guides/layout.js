@@ -193,11 +193,17 @@ function sameCanvasConfig(first, second) {
 // what is drawn without a layout pass (a removed legend, a filter, a mark edit)
 // is laid out once more, so room it freed returns to the plot and a grown
 // Canvas shrinks back toward the size its author gave.
-function settleOwnedCanvasLayout(result, { source }) {
+// The extension primitives write graphics and meaning as given; no layout
+// pass follows them.
+const UNLAID_PRIMITIVES = new Set(["createGraphics", "editGraphics", "editSemantic"]);
+
+function settleOwnedCanvasLayout(result, { source, operation }) {
   if (isNestedRequest() || laidOut.has(result.graphicSpec)) return result;
-  // A request on a Canvas the layout may make room in that drew past its edge
-  // (a mark, a mark label) is laid out, so the Canvas makes the room.
-  if (!ownsCanvasLayout(result)) return outgrewCanvas(result, source) ? layOutAgain(result) : result;
+  // A domain request on a Canvas the layout may make room in that drew past
+  // its edge (a mark, a mark label) is laid out, so the Canvas makes the room.
+  if (!ownsCanvasLayout(result)) {
+    return !UNLAID_PRIMITIVES.has(operation) && outgrewCanvas(result, source) ? layOutAgain(result) : result;
+  }
   if (result.graphicSpec === source.graphicSpec && result.materializationConfigs.canvas === source.materializationConfigs.canvas) return result;
   if (source.graphicSpec?.objects?.canvas?.type === "canvas" && sameCanvasConfig(result, source) &&
       inkSignature(result) === inkSignature(source)) return result;

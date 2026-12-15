@@ -6,13 +6,15 @@ import { canvasAdoptsLabelFallback, normalizeResponsiveLabels } from "../../../g
 import { resolveAxisLabelCandidates } from "../../../materialization/axisLabelCandidates.js";
 import { materializeTextFont } from "../../../materialization/textFont.js";
 import { axisTitleAllowsLabelOverlap, axisTitleFollowsLabels } from "../../../grammar/axisTextPlacement.js";
-import { hasAdoptedLayout } from "../../../materialization/guides/adoptedLayout.js";
+import { hasAdoptedLayout, keepsAuthoredGuideOffsets } from "../../../materialization/guides/adoptedLayout.js";
 
-// In adopted layout an authored title offset is a minimum, so that title moves
-// with its labels exactly as an inferred or label-relative one does.
+// Outside an exact layout an authored title offset outside the axis is a
+// minimum, so that title moves with its labels exactly as an inferred or
+// label-relative one does.
 function axisTitleYieldsToLabels(program, titleConfig) {
   return axisTitleFollowsLabels(titleConfig) ||
-    titleConfig !== undefined && hasAdoptedLayout(program) && !axisTitleAllowsLabelOverlap(titleConfig);
+    titleConfig !== undefined && !axisTitleAllowsLabelOverlap(titleConfig) && (hasAdoptedLayout(program) ||
+      !keepsAuthoredGuideOffsets(program) && typeof titleConfig.offset === "number" && titleConfig.offset >= 0);
 }
 import { selectCartesianAxis, axisTargetArgs } from "../../../selectors/axes.js";
 import { axisGraphicIds, hasPendingAxisTitleRematerialization } from "../../../materialization/guides/resources.js";

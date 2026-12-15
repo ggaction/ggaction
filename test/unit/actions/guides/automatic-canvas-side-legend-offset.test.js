@@ -52,8 +52,15 @@ test("side legend placement converges across creation order, axis edits, replay 
 });
 
 test("explicit side offsets remain plot anchored and reject collisions atomically", () => {
+  // A strict Canvas keeps the offset as written and refuses the collision.
+  const strict = axis(chart().createCanvas({ layout: "strict", width: 434, height: 434, margin: 60 }).createData({ values: data })
+    .createScatterPlot({ id: "points", x: "x", y: "y", guides: false, color: "g" }), "left"), strictBefore = serializeProgram(strict);
+  assert.throws(() => strict.createLegend({ position: "left", offset: 0 }), /overlap/);
+  assert.equal(serializeProgram(strict), strictBefore);
+  // Around an exact plot the authored offset is a minimum: the legend is placed past the axis lane.
   const p = axis(source(), "left"), before = serializeProgram(p);
-  assert.throws(() => p.createLegend({ position: "left", offset: 0 }), /overlap/);
+  const raised = p.createLegend({ position: "left", offset: 0 });
+  near(gap(raised, "left"), 8);
   assert.equal(serializeProgram(p), before);
   const fixed = p.createLegend({ position: "left", offset: 120 });
   assert.equal(Object.values(fixed.guideConfigs.legend)[0].inferredOffset, false);

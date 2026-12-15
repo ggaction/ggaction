@@ -28,6 +28,26 @@ export function canAdoptMeasuredLayout(program) {
  * the layout refuses, and it never adopts measured layout to make them hold.
  * The program returned keeps the context `program` had.
  */
+/**
+ * Whether guides keep the offsets their author wrote exactly, refusing what
+ * collides: a strict Canvas, or a strict probe of a layout not yet adopted.
+ * Everywhere else an authored offset is a minimum.
+ */
+export function keepsAuthoredGuideOffsets(program) {
+  return program.materializationConfigs.canvas?.layout === "strict" ||
+    program.context.strictGuideLayout === true && !hasAdoptedLayout(program);
+}
+
+/**
+ * Whether an authored guide offset is a minimum the layout may raise: in
+ * adopted layout, and around an exact plot, whose margins grow to hold what
+ * the raised guide then needs.
+ */
+export function raisesAuthoredGuideOffsets(program) {
+  return hasAdoptedLayout(program) ||
+    program.materializationConfigs.canvas?.plot !== undefined && !keepsAuthoredGuideOffsets(program);
+}
+
 export function withExactGuideLayout(program, apply) {
   if (program.context.strictGuideLayout === true) return apply(program);
   const result = apply(program._withContext({ strictGuideLayout: true }));

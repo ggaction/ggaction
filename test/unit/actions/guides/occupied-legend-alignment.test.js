@@ -64,7 +64,15 @@ test("final alignment fits Canvas edges even when intrinsic coordinates overflow
     const source = base(kind).editCanvas({ margin: { left: 0, right: 0 } });
     const options = { position: "top", align, border: true, offset: 0 };
     const p = source.createLegend(options);
-    assertAligned(p, options, 0, 1200);
+    // Points on the plot edge make room for themselves: the Canvas adopts
+    // measured layout, the legend aligns with the plot it drew, and its
+    // authored offset is a minimum there.
+    const plot = p.materializationConfigs.canvas.responsiveResult?.snapshot.plot;
+    if (plot === undefined) assertAligned(p, options, 0, 1200);
+    else {
+      near(align === "left" ? bounds(p).left : bounds(p).right, align === "left" ? plot.left : plot.right);
+      assert.ok(bounds(p).bottom <= plot.top - options.offset);
+    }
     assert.ok(bounds(p).left >= -1e-8 && bounds(p).right <= 1200 + 1e-8);
     // Exact layout refuses an offset past the Canvas; the default grows the Canvas to hold it.
     const strict = p.editCanvas({ layout: "strict" }), before = JSON.stringify(strict);

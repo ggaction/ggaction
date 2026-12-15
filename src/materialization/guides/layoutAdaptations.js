@@ -1,5 +1,5 @@
 import { axisGraphicIds, cartesianAxisOwners } from "../../selectors/axes.js";
-import { legendGraphicIds } from "./resources.js";
+import { effectiveLegendOffsetConfig, legendGraphicIds } from "./resources.js";
 import { resolveAxisTitleGeometry } from "../../grammar/axisGeometry.js";
 import { resolveCartesianAxisFrameBounds } from "../coordinateBounds.js";
 import { drawnInkOverflow } from "../responsiveLayout.js";
@@ -91,6 +91,22 @@ function axisTitleOffsetAdaptations(program) {
   return adaptations;
 }
 
+// A legend whose authored offset would put it into the axis lane on its edge
+// is drawn past that lane: the offset is a minimum.
+function legendOffsetAdaptations(program) {
+  const adaptations = [];
+  for (const [kind, config] of Object.entries(program.guideConfigs?.legend ?? {})) {
+    if (config?.inferredOffset !== false || typeof config.offset !== "number") continue;
+    let effective;
+    try { effective = effectiveLegendOffsetConfig(program, kind, config); } catch { continue; }
+    if (effective.inferredOffset !== true) continue;
+    adaptations.push({ code: "offset-raised", reason: "guide-collision", guide: "legend", id: kind,
+      message: `The ${kind} legend is drawn past the ${config.position} axis lane rather than at its offset ${config.offset}: ` +
+        "an authored offset is a minimum, and the axis reaches past it. Use editLegend({ offset: \"auto\" }) to place it from the axis." });
+  }
+  return adaptations;
+}
+
 // What is drawn past the Canvas edge is cut off by every renderer. A Canvas
 // the layout may grow makes the room; one kept at its size says what it cut.
 function outsideCanvasAdaptations(program) {
@@ -130,5 +146,5 @@ function legendAdaptations(program) {
 export function layoutAdaptations(program) {
   if (program.compositionSpec !== undefined || program.graphicSpec?.objects?.canvas?.type !== "canvas") return [];
   return [...axisLabelAdaptations(program), ...titleAdaptations(program), ...axisTitleOffsetAdaptations(program),
-    ...legendAdaptations(program), ...outsideCanvasAdaptations(program)];
+    ...legendAdaptations(program), ...legendOffsetAdaptations(program), ...outsideCanvasAdaptations(program)];
 }
