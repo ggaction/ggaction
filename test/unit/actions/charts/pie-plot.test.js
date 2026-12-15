@@ -25,7 +25,7 @@ test("completes the shortest pie call with categorical count, immutable data and
   assert.deepEqual(p.guideConfigs.legend.color.domain, ["A", "B"]);
   assert.deepEqual({ semantic: source.semanticSpec, graphic: source.graphicSpec, trace: source.trace }, before);
   assert.equal(hasAction(basicChart(), "createPiePlot"), false);
-  assert.equal(typeof p.createDonutPlot, "undefined");
+  assert.equal(hasAction(p, "createDonutPlot"), false);
 });
 
 const invalid = [

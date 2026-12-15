@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { chart, hconcat } from "../../../../src/index.js";
 import { serializeProgram, deserializeProgram } from "../../../../src/persistence.js";
+import { hasAction } from "../../../../src/core/programActions.js";
 
 function separatedFrames(create, responsive) {
   let p = create().createCanvas({ width: 500, height: 300, margin: 20,
@@ -10,7 +11,7 @@ function separatedFrames(create, responsive) {
   for (const [id, alignX] of [["left", "start"], ["right", "end"]]) {
     p = p.createCoordinate({ id });
     const aspect = { mode: "frame", ratio: 0.4, alignX };
-    p = typeof p.editCoordinate === "function" ? p.editCoordinate({ target: id, aspect })
+    p = hasAction(p, "editCoordinate") ? p.editCoordinate({ target: id, aspect })
       : p.editSemantic({ property: `coordinate[${id}].aspect`, value: aspect });
     p = p.createScatterPlot({ id, data: "rows", coordinate: id,
         x: { field: "x", scale: { id: `${id}X` } },
@@ -26,7 +27,7 @@ test("Canvas resizing rejects overlapping independent frames before its first ch
     let armed = false;
     class CapturingProgram extends Base {}
     for (const name of ["createGraphics", "editGraphics", "editSemantic", "replaceResource"]) {
-      if (typeof Base.prototype[name] !== "function") continue;
+      if (!hasAction(Base.prototype, name)) continue;
       CapturingProgram.prototype[name] = function (args) {
         if (armed) calls.push(name);
         return Base.prototype[name].call(this, args);

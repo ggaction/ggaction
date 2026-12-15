@@ -6,6 +6,7 @@ import { serializeProgram, deserializeProgram } from "../../src/persistence.js";
 import { decodeValue, encodeValue } from "../../src/persistence/codec.js";
 import { namespaceGraphicId } from "../../src/selectors/graphicCapacity.js";
 import { assertRefusedUntouched } from "../support/program-state.js";
+import { hasAction } from "../../src/core/programActions.js";
 
 const rows = [{ x: 1, y: 2, z: 4, group: "a" }, { x: 2, y: 3, z: 5, group: "b" }];
 const base = (create = chart) => create().createCanvas({ width: 400, height: 300, margin: 65 })
@@ -27,7 +28,7 @@ test("position admission rejects before extension subclasses observe any state-c
     let armed = false;
     class CapturingProgram extends Base {}
     for (const name of ["createCoordinate", "editSemantic", "createScale", "editScale", "createGraphics", "editGraphics", "rebindLayerData", "createCompleteData"]) {
-      if (typeof Base.prototype[name] !== "function") continue;
+      if (!hasAction(Base.prototype, name)) continue;
       CapturingProgram.prototype[name] = function (args) {
         if (armed) calls.push(name);
         return Base.prototype[name].call(this, args);

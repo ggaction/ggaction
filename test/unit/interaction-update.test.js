@@ -6,6 +6,7 @@ import { chart as basic } from "../../src/basic.js";
 import { createInteractionSession } from "../../src/interaction.js";
 import { serializeProgram, deserializeProgram } from "../../src/persistence.js";
 import { createGraphRouteExecutor, prepareGraphEdgeRoutes, computeGraphEdgeRoutes } from "../../src/graph.js";
+import { hasAction } from "../../src/core/programActions.js";
 
 const base = () => chart().createCanvas({ width: 200, height: 160 }).createParameter({ id: "n", value: 0 });
 const edit = value => ({ type: "setParameter", target: "n", payload: { value } });
@@ -183,7 +184,7 @@ test("native route workers abort on replacement and destroy, remove transport li
 test("Basic and nested callbacks preserve native capability and scoped dataset identities", async () => {
   const b = basic().createCanvas({ width: 100, height: 100, margin: 0 }), s = createInteractionSession({ program: b, bindings: [] });
   s.updateProgram(({ program }) => program.editGraphics({ target: "canvas", property: "width", value: 120 })); assert.equal((await s.whenSettled()).status, "settled");
-  assert.equal(typeof s.getState().program.bundleGraphEdges, "undefined"); s.destroy();
+  assert.equal(hasAction(s.getState().program, "bundleGraphEdges"), false); s.destroy();
   const left = base().createData({ id: "rows", values: [{ v: 1 }] }), right = left.editParameter({ target: "n", value: 1 });
   const p = hconcat({ programs: [{ id: "left", program: left }, { id: "right", program: right }] }), nested = createInteractionSession({ program: p, bindings: [] });
   const run = pending(nested); await tick();
