@@ -50,18 +50,20 @@ test("a type stated for the field opposite a summary is kept", () => {
   }
 });
 
-// Library defect (reported): a stated "quantitative" type opposite a summary
-// is drawn as categories (fieldType "nominal", a band scale) by createBarPlot
-// and editPlot, and encodeX refuses it ("Bar x encoding requires a
-// quantitative field opposite a categorical position", no `use`).
-test("a stated quantitative type opposite a summary is kept", { todo: "createBarPlot/editPlot store nominal; encodeX refuses" }, () => {
+// A bar cannot stand on a continuous position beside a summary. A type the
+// author states is never changed silently: every door refuses it alike and
+// says how the field is read as categories.
+test("a stated quantitative type opposite a summary is refused alike by createBarPlot, editPlot and encodeX", () => {
   const stated = { field: "year", fieldType: "quantitative" };
   const summarized = () => start().createBarPlot({ id: "main", x: "region", y: { field: "v", aggregate: "sum" } });
-  for (const program of [
-    start().createBarPlot({ id: "main", x: stated, y: { field: "v", aggregate: "sum" } }),
-    summarized().editPlot({ x: stated }),
-    summarized().encodeX(stated)
-  ]) assert.equal(layer(program).encoding.x.fieldType, "quantitative");
+  for (const run of [
+    () => start().createBarPlot({ id: "main", x: stated, y: { field: "v", aggregate: "sum" } }),
+    () => summarized().editPlot({ x: stated }),
+    () => summarized().encodeX(stated)
+  ]) assert.throws(run, /requires a quantitative field opposite a categorical position\. A number field the bars stand on is read as categories/);
+  for (const fieldType of ["ordinal", "nominal"]) {
+    assert.equal(layer(start().createBarPlot({ id: "main", x: { field: "year", fieldType }, y: { field: "v", aggregate: "sum" } })).encoding.x.fieldType, fieldType);
+  }
 });
 
 test("encodeY({ aggregate: \"count\" }) keeps the encoded field on a bar and a line, as editPlot does", () => {

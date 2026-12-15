@@ -1261,6 +1261,14 @@
       },
       {
         "type": "file",
+        "path": "unit/inspection-resources.test.js"
+      },
+      {
+        "type": "file",
+        "path": "unit/inspection-descriptor-kinds.test.js"
+      },
+      {
+        "type": "file",
         "path": "unit/inspection-unread-data.test.js"
       },
       {
