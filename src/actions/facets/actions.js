@@ -6,6 +6,7 @@ import { hasOuterFacetAxes, normalizeFacetAxes, validateFacetAxisPolicy } from "
 import { DEFAULT_ACTION_METHODS } from "../../core/vocabulary.js";
 import { axisGraphicIds } from "../../materialization/guides/resources.js";
 import { isGuideSpaceError, shareSteps } from "../../materialization/guides/adoptedLayout.js";
+import { withoutGuideLayoutPass } from "../../materialization/guides/layout.js";
 import { facetLegendIntent } from "../../materialization/facetGuides/owner.js";
 import { legendBlockChannels } from "../../grammar/legendBlocks.js";
 import { cartesianAxisOwners, axisTargetArgs } from "../../selectors/axes.js";
@@ -1046,8 +1047,18 @@ function statesCellSize(method, options) {
 
 // A retained child is partitioned and may hide outer guide parts. Restore
 // full-data mark items and the axis parts its configs describe, so the unit
-// is the complete chart the facet draws.
-function restoreFullSourceUnit(template) {
+// is the complete chart the facet draws. A unit the request then lays out
+// again from its authored size (`relaid`) is not laid out first, unless its
+// guides do not fit where they stand: the room they need is made, and the
+// refusal reported, as any restore does.
+function restoreFullSourceUnit(template, relaid = false) {
+  if (relaid) {
+    try {
+      return withoutGuideLayoutPass(template, scoped => restoreFullSourceUnit(scoped));
+    } catch (error) {
+      if (!isGuideSpaceError(error)) throw error;
+    }
+  }
   let unit = applyMaterializationPlan(template, buildMaterializationPlan({
     marks: template.semanticSpec.layers.map(layer => getMarkMaterializationStep(template, layer))
   }));
@@ -1072,8 +1083,8 @@ function restoreFullSourceUnit(template) {
 // composition: the complete source unit at the whole figure's size, with the
 // title the composition owns.
 function facetSourceChart(program) {
-  let unit = restoreFullSourceUnit(facetUnitTemplate(program, true));
   const request = composedSizeRequest(program);
+  let unit = restoreFullSourceUnit(facetUnitTemplate(program, true), request !== undefined);
   if (request !== undefined) {
     const modes = unit.materializationConfigs.canvas?.size;
     unit = withoutAdoptedLayout(unit).editCanvas(request);
@@ -1235,9 +1246,10 @@ export const editFacetSource = /* @__PURE__ */ closedAction(
       // later request decides the partition and the rest is kept.
       if (FACET_KINDS.has(method)) return reviseFacet(this, method, options);
       cellSize = statesCellSize(method, options);
-      unit = restoreFullSourceUnit(unit);
       // A cell's size, shared out or stated, is drawn from the authored unit.
-      if (cellSize || method === "editCanvas" && composedSizeShare() !== undefined) unit = withoutAdoptedLayout(unit);
+      const relaid = cellSize || method === "editCanvas" && composedSizeShare() !== undefined;
+      unit = restoreFullSourceUnit(unit, relaid);
+      if (relaid) unit = withoutAdoptedLayout(unit);
       let revised = authoredSourceRequest(this, unit, method, options);
       // The cells' share of a composed size is not a size the author gave the
       // unit: it keeps how its own size was given.

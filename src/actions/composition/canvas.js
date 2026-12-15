@@ -295,14 +295,32 @@ function changesAnyView(planned) {
     Object.entries(size).some(([side, value]) => Math.abs(value - authored[side]) >= 0.5));
 }
 
+// A figure drawn by asking its views for a share draws again the same when
+// the same views are asked for the same share: a share-out, the start of a
+// settling or a facet derived at its share is not drawn a second time.
+const drawnAtShare = new WeakMap();
+const shareKey = (planned, keepModes) => JSON.stringify([keepModes,
+  planned.map(({ id, size }) => [id, SIDES.map(side => size[side] ?? null)])]);
+
+/** Record that `program` was drawn by asking its views for `planned` (`[{ id, size }]`). */
+export function markDrawnAtShare(program, planned, keepModes = true) {
+  drawnAtShare.set(program.graphicSpec, shareKey(planned, keepModes));
+  return program;
+}
+
+function drawnAt(program, planned, keepModes) {
+  return drawnAtShare.get(program.graphicSpec) === shareKey(planned, keepModes);
+}
+
 function shareOut(program, asked, editCanvas, planned, keepModes) {
+  if (drawnAt(program, planned, keepModes)) return program;
   const spec = program.compositionSpec;
-  if (spec.type === "facet") {
-    return sharing({ keepModes, step: planned[0].step }, () =>
-      program.editFacetSource({ action: { method: "editCanvas", options: planned[0].size } }));
-  }
-  return planned.reduce((next, { id, size, step }) => Object.keys(size).length === 0 ? next
-    : sharing({ keepModes, step }, () => editCanvas.call(next, { ...size, target: { childPath: [id] } })), program);
+  const shared = spec.type === "facet"
+    ? sharing({ keepModes, step: planned[0].step }, () =>
+      program.editFacetSource({ action: { method: "editCanvas", options: planned[0].size } }))
+    : planned.reduce((next, { id, size, step }) => Object.keys(size).length === 0 ? next
+      : sharing({ keepModes, step }, () => editCanvas.call(next, { ...size, target: { childPath: [id] } })), program);
+  return markDrawnAtShare(shared, planned, keepModes);
 }
 
 // How far the Canvas is from the asked size on one side.
@@ -504,9 +522,11 @@ function startFrom(program, asked, keepModes) {
     // Cells that were asked for this size as a size of their own (a unit
     // faceted at its own size) are asked for it again as their share.
     if (!changesAnyView([{ size, authored }]) && isShare(program.children[spec.children[0]])) return program;
+    const planned = [{ id: spec.children[0], size }];
+    if (drawnAt(program, planned, keepModes) && keepsItsPlot(program)) return program;
     try {
-      const started = withComposedSizeRequest(sharing({ keepModes, step: trackSteps(facetTracks(spec)) }, () =>
-        program.editFacetSource({ action: { method: "editCanvas", options: size } })), asked);
+      const started = withComposedSizeRequest(markDrawnAtShare(sharing({ keepModes, step: trackSteps(facetTracks(spec)) }, () =>
+        program.editFacetSource({ action: { method: "editCanvas", options: size } })), planned, keepModes), asked);
       if (keepsItsPlot(started)) return started;
     } catch {
       // A start the cells refuse is not a size the author asked for: the

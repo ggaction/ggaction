@@ -117,7 +117,12 @@ export function withResponsiveLayout(program, apply, validateCandidate) {
   return finishCanvasStages(withResponsiveLayoutStages(program, function* (candidate) { return apply(candidate); }, validateCandidate));
 }
 
-export function* withResponsiveLayoutStages(program, apply, validateCandidate, { releaseMargins = false, padding = 0 } = {}) {
+// `measured`: the layout a chart drawing the same guides settled at on this
+// Canvas (a facet's unit, for each of its cells). A chart that measures at its
+// last plot exactly what it measured there settles there as it did, so its
+// passes are not measured again; one that measures otherwise is laid out pass
+// by pass.
+export function* withResponsiveLayoutStages(program, apply, validateCandidate, { releaseMargins = false, padding = 0, measured } = {}) {
   const config = program.materializationConfigs.canvas;
   const canvas = program.graphicSpec.objects.canvas.properties;
   const options = { canvas: { width: canvas.width, height: canvas.height }, minPlotSize: config.responsive.minPlotSize };
@@ -132,32 +137,46 @@ export function* withResponsiveLayoutStages(program, apply, validateCandidate, {
   if (plot.right - plot.left < options.minPlotSize.width || plot.bottom - plot.top < options.minPlotSize.height) {
     throw failure(evaluateResponsiveLayout([{ plot, occupied: plot, lanes: [] }], options), "insufficient-space");
   }
-  const passes = [];
-  for (let iteration = 0; iteration < RESPONSIVE_ITERATIONS; iteration += 1) {
-    let candidate = program._withContext({ responsivePlot: plot, responsiveMeasuring: true,
+  const pass = function* (at) {
+    let candidate = program._withContext({ responsivePlot: at, responsiveMeasuring: true,
       deferGuideLayoutValidation: true });
     validateCandidate?.(candidate);
     candidate = applyMaterializationPlan(candidate, planCanvasRematerialization(candidate)
       .filter(step => step.op === "rematerializeScale"));
     candidate = yield* apply(candidate);
-    const measured = measuredPass(candidate, plot);
-    passes.push(measured.snapshot);
-    const result = evaluateResponsiveLayout(passes, options);
-    if (result.status === "satisfied") {
-      const context = { ...candidate.context };
-      for (const key of ["responsivePlot", "responsiveMeasuring", "deferGuideLayoutValidation"]) {
-        if (Object.hasOwn(program.context, key)) context[key] = program.context[key];
-        else delete context[key];
-      }
-      return candidate._withCanvasConfig({ ...candidate.materializationConfigs.canvas,
-        responsiveResult: result })._clone({ context });
+    return { candidate, measured: measuredPass(candidate, at) };
+  };
+  const settled = (candidate, result) => {
+    const context = { ...candidate.context };
+    for (const key of ["responsivePlot", "responsiveMeasuring", "deferGuideLayoutValidation"]) {
+      if (Object.hasOwn(program.context, key)) context[key] = program.context[key];
+      else delete context[key];
     }
+    return candidate._withCanvasConfig({ ...candidate.materializationConfigs.canvas,
+      responsiveResult: result })._clone({ context });
+  };
+  if (measured?.status === "satisfied" && measured.snapshot !== undefined &&
+      measured.requiredPlotSize?.width === options.minPlotSize.width && measured.requiredPlotSize?.height === options.minPlotSize.height) {
+    const last = yield* pass(measured.snapshot.plot);
+    // Measured as a layout records it (lanes in their recorded order), on this
+    // Canvas: the same snapshot needing the same bounds.
+    const { snapshot, requiredBounds } = evaluateResponsiveLayout([last.measured.snapshot], options);
+    if (JSON.stringify([snapshot, requiredBounds]) === JSON.stringify([measured.snapshot, measured.requiredBounds])) {
+      return settled(last.candidate, measured);
+    }
+  }
+  const passes = [];
+  for (let iteration = 0; iteration < RESPONSIVE_ITERATIONS; iteration += 1) {
+    const { candidate, measured: current } = yield* pass(plot);
+    passes.push(current.snapshot);
+    const result = evaluateResponsiveLayout(passes, options);
+    if (result.status === "satisfied") return settled(candidate, result);
     if (result.status === "unsatisfied") throw failure(result);
     // Reservations only make the plot smaller. A plot the guides already
     // squeezed under its minimum, and squeeze again, has no room on this Canvas.
     const short = bounds => !(bounds.right - bounds.left >= options.minPlotSize.width &&
       bounds.bottom - bounds.top >= options.minPlotSize.height);
-    const proposed = nextPlot(passes, measured, canvas, minimum, padding, short);
+    const proposed = nextPlot(passes, current, canvas, minimum, padding, short);
     if (![proposed.left, proposed.right, proposed.top, proposed.bottom].every(Number.isFinite) ||
         proposed.right <= proposed.left || proposed.bottom <= proposed.top) {
       throw failure(result, "insufficient-space");

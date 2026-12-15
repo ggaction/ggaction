@@ -246,16 +246,13 @@ export function isUnsettledGuideSpaceError(error) {
 
 // `attempt(program)` runs one whole layout transaction and throws a guide-space
 // error when the Canvas is too small. Runs from the authored size upward.
-export function* growCanvasStages(program, failure, attempt) {
+export function* growCanvasStages(program, failure, attempt, known = new Map()) {
   const canvas = program.graphicSpec.objects.canvas.properties;
   const requested = requestedCanvasSize(program) ?? { width: canvas.width, height: canvas.height };
   const tried = function* (size) {
-    try {
-      return { result: yield* attempt(withCanvasSize(program, { width: size.width, height: size.height }, requested)) };
-    } catch (error) {
-      if (!isGuideSpaceError(error)) throw error;
-      return { error };
-    }
+    const key = shareTrialKey(size);
+    if (!known.has(key)) known.set(key, yield* canvasTrialStages(program, attempt, size, requested));
+    return known.get(key);
   };
   let size = requested, last = failure;
   for (let index = 0; index < GROWTH_ATTEMPTS; index += 1) {
@@ -343,22 +340,15 @@ function* grownAlong(side, requested, sizes, failure, tried) {
 // the view. The size found is the least the view is drawn at, whatever
 // smaller share it was asked for, so a figure asked for less than its views
 // need is the same figure for every such size.
-export function* growShareStages(program, failure, attempt) {
+export function* growShareStages(program, failure, attempt, known = new Map()) {
   const canvas = program.graphicSpec.objects.canvas.properties;
   const requested = requestedCanvasSize(program) ?? { width: canvas.width, height: canvas.height };
   const step = shareSteps(program.materializationConfigs.canvas.shared);
   const sizes = { width: shareSizes(requested.width, step.width), height: shareSizes(requested.height, step.height) };
   const tried = function* (size) {
-    const grown = SIDES.some(side => size[side] !== requested[side]);
-    try {
-      // The usual plot did not fit with the margins given up, so they stay
-      // given up: the plot that yields is the largest the guides leave.
-      return { result: yield* attempt(withCanvasSize(program, { width: size.width, height: size.height },
-        grown ? requested : undefined, leastSharedPolicy(size)), undefined, true) };
-    } catch (error) {
-      if (!isGuideSpaceError(error)) throw error;
-      return { error };
-    }
+    const key = shareTrialKey(size);
+    if (!known.has(key)) known.set(key, yield* shareTrialStages(program, attempt, size, requested));
+    return known.get(key);
   };
   const atShare = yield* tried(requested);
   if (atShare.result !== undefined) return atShare.result;
@@ -421,6 +411,88 @@ export function* growShareStages(program, failure, attempt) {
   }
   throw annotateError(new Error(`${failure.message} Growing the Canvas to ${size.width}×${size.height} ` +
     `(at most ${MAXIMUM_GROWN_SIDE} pixels a side) did not make the room.`, { cause: failure }), getErrorDetails(failure));
+}
+
+const shareTrialKey = size => `${size.width}x${size.height}`;
+
+// One size a Canvas of its own is tried at, grown from the size it was asked.
+function* canvasTrialStages(program, attempt, size, requested, measured) {
+  try {
+    return { result: yield* attempt(withCanvasSize(program, { width: size.width, height: size.height }, requested), undefined, false, measured) };
+  } catch (error) {
+    if (!isGuideSpaceError(error)) throw error;
+    return { error };
+  }
+}
+
+// One size a view that shares a figure is tried at: the usual plot did not fit
+// with the margins given up, so they stay given up and the plot that yields is
+// the largest the guides leave.
+function* shareTrialStages(program, attempt, size, requested, measured) {
+  const grown = SIDES.some(side => size[side] !== requested[side]);
+  try {
+    return { result: yield* attempt(withCanvasSize(program, { width: size.width, height: size.height },
+      grown ? requested : undefined, leastSharedPolicy(size)), undefined, true, measured) };
+  } catch (error) {
+    if (!isGuideSpaceError(error)) throw error;
+    return { error };
+  }
+}
+
+// A facet cell is drawn from the unit the facet draws, laid out already for
+// its size. A cell that measures at the unit's size exactly what the unit
+// measured there holds the same guides in the same room: the sizes the unit
+// was refused at refuse it too, so it is laid out as the unit without a search
+// of its own. A cell that measures otherwise is searched for, and what that
+// search settles on is kept for the cells drawn from the same unit (`settledCells`,
+// by the unit's canvas configuration): a later cell that measures the same at
+// the settled size is laid out there. Each distinct cell is searched for once;
+// `known` keeps the trial for the search. A unit laid out at its requested size
+// is checked by the first attempt there (`atRequested`).
+const settledCells = new WeakMap();
+
+function* cellTrialStages(program, attempt, size, requested, measured) {
+  return yield* (sharesFigure(program) ? shareTrialStages : canvasTrialStages)(program, attempt, size, requested, measured);
+}
+
+const measuresAs = (trial, measured) => {
+  const result = trial.result?.materializationConfigs.canvas.responsiveResult;
+  return result !== undefined && JSON.stringify(result) === JSON.stringify(measured);
+};
+
+export function* facetCellAsUnitStages(program, attempt, known) {
+  const config = program.materializationConfigs.canvas;
+  if (program.context.facetMaterialization === undefined || config?.responsiveResult === undefined) return {};
+  const canvas = program.graphicSpec.objects.canvas.properties;
+  const size = { width: canvas.width, height: canvas.height };
+  const requested = requestedCanvasSize(program) ?? size;
+  const key = JSON.stringify([sharesFigure(program), size, requested]);
+  const settled = settledCells.get(config)?.get(key);
+  const atSize = settled !== undefined && SIDES.every(side => settled.size[side] === size[side]);
+  const measured = atSize ? settled.measured : config.responsiveResult;
+  if (settled !== undefined && !atSize) {
+    const trial = yield* cellTrialStages(program, attempt, settled.size, requested, settled.measured);
+    known.set(shareTrialKey(settled.size), trial);
+    if (measuresAs(trial, settled.measured)) return { result: trial.result };
+  }
+  const learn = result => {
+    const at = result.graphicSpec.objects.canvas.properties;
+    if (!settledCells.has(config)) settledCells.set(config, new Map());
+    settledCells.get(config).set(key, {
+      size: { width: at.width, height: at.height },
+      measured: result.materializationConfigs.canvas.responsiveResult
+    });
+    return result;
+  };
+  const grown = SIDES.some(side => canvas[side] > requested[side]);
+  // A share is laid out by a trial of its share: grown past it, or at it with
+  // the least shared plot.
+  if (!grown && (!sharesFigure(program) || JSON.stringify(config.responsive) !== JSON.stringify(leastSharedPolicy(size)))) {
+    return { atRequested: sharesFigure(program) ? undefined : measured, learn };
+  }
+  const trial = yield* cellTrialStages(program, attempt, size, requested, measured);
+  known.set(shareTrialKey(size), trial);
+  return measuresAs(trial, measured) ? { result: trial.result } : { learn };
 }
 
 // The edit failed in the authored margins and in measured layout. Report the
