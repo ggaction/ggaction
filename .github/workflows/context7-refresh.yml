@@ -19,7 +19,7 @@ concurrency:
 jobs:
   refresh:
     name: Refresh /${{ github.repository }}
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-24.04
     steps:
       - name: Refresh released documentation
         env:

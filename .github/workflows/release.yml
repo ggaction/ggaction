@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   candidate:
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
       - name: Check out the requested tag
@@ -72,7 +72,7 @@ jobs:
 
   verify-source:
     needs: candidate
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
       - name: Check out the requested tag
@@ -129,7 +129,7 @@ jobs:
 
   verify-coverage:
     needs: candidate
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
       - name: Check out the requested tag
@@ -188,7 +188,7 @@ jobs:
 
   verify-package:
     needs: candidate
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
       - name: Check out the requested tag
@@ -239,7 +239,6 @@ jobs:
 
   verify-documentation:
     needs: candidate
-    # The pinned Ruby 3.2.6 build is unavailable on Ubuntu 26.04.
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
@@ -321,7 +320,7 @@ jobs:
 
   realistic-data:
     needs: candidate
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
       - name: Check out the requested tag
@@ -365,7 +364,7 @@ jobs:
       fail-fast: false
       matrix:
         shard: [1, 2, 3, 4, 5, 6, 7]
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
       - name: Check out the requested tag
@@ -493,7 +492,7 @@ jobs:
       fail-fast: false
       matrix:
         browser: [firefox, webkit]
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-24.04
     timeout-minutes: 120
     defaults:
       run:
@@ -550,7 +549,7 @@ jobs:
   verify:
     if: ${{ always() }}
     needs: [candidate, verify-source, verify-coverage, verify-package, verify-documentation, realistic-data, verify-realistic, verify-platform, verify-browsers]
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
       - name: Check out the requested tag
@@ -582,7 +581,7 @@ jobs:
 
   publish:
     needs: verify
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-24.04
     timeout-minutes: 120
     environment:
       name: npm-release
@@ -662,7 +661,6 @@ jobs:
 
   pages-build:
     needs: publish
-    # The pinned Ruby 3.2.6 build is unavailable on Ubuntu 26.04.
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     permissions:
@@ -721,7 +719,7 @@ jobs:
 
   pages-deploy:
     needs: pages-build
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-24.04
     timeout-minutes: 120
     permissions:
       contents: read
