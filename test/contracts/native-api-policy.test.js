@@ -6,6 +6,7 @@ import test from "node:test";
 import { chart } from "../../src/index.js";
 import { chart as basic } from "../../src/basic.js";
 import { collectReachableModules, moduleSpecifiers, resolveLocalModule } from "../support/module-imports.js";
+import { hasAction } from "../../src/core/programActions.js";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const json = file => JSON.parse(readFileSync(path.join(root, file), "utf8"));
@@ -17,7 +18,8 @@ test("native stage naming and recipe exclusions match the actual built-in action
   const full = chart(), minimal = basic();
   for (const name of ["createPyramidPlot", "editPyramidPlot"]) {
     assert.equal(typeof full[name], "function");
-    assert.equal(minimal[name], undefined, "Pyramid remains Full-only");
+    // Basic answers a Full-only action with a typed entry-action refusal, not a method of its own.
+    assert.equal(hasAction(minimal, name), false, "Pyramid remains Full-only");
     const action = index.actions.find(entry => entry.name === name);
     assert.equal(action.status, "implemented");
     assert.equal(action.contract.file, "agent_docs/contract/current/PYRAMID.md");

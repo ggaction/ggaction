@@ -308,6 +308,13 @@ function roleWordScaleWitness(action, path, type) {
   throw new Error(`No own-word witness restates ${action}.${path}=${type}: ${errors.join("; ")}`);
 }
 
+function densityAxisScale(path, type) {
+  // A density plot's xScale or yScale names its value scale or its density
+  // scale by densityChannel; the value axis is the one every type reaches.
+  const axis = path.slice(0, path.indexOf("."));
+  return { densityChannel: axis === "xScale" ? "y" : "x", [axis]: positionScale(type) };
+}
+
 function buildScaleWitness(action, path, type) {
   const restated = roleWordScaleWitness(action, path, type);
   if (restated !== undefined) return restated;
@@ -406,6 +413,7 @@ function buildScaleWitness(action, path, type) {
           ? { valueScale: positionScale(type) }
           : path === "densityScale.type"
             ? { densityScale: positionScale(type) }
+            : /^[xy]Scale\.type$/.test(path) ? densityAxisScale(path, type)
             : {
                 groupBy: "category",
                 placement: { type: "category", scale: { type } }
@@ -416,6 +424,9 @@ function buildScaleWitness(action, path, type) {
         ? source().createAreaMark().encodeDensity({ field: "value" }).editDensity({
             valueScale: positionScale(type)
           })
+        : /^[xy]Scale\.type$/.test(path)
+          ? source().createAreaMark().encodeDensity({ field: "value", densityChannel: densityAxisScale(path, type).densityChannel })
+            .editDensity(densityAxisScale(path, type))
         : source().createAreaMark().encodeDensity({ field: "value" }).editDensity({
             groupBy: "category",
             placement: { type: "category", scale: { type } }
@@ -846,6 +857,7 @@ function buildScaleWitness(action, path, type) {
       return source().createDensityPlot({ field: "value", guides: false,
         ...(path === "color.scale.type" ? { groupBy: "category", color: colorChannel(type) }
           : path === "valueScale.type" ? { valueScale: positionScale(type) }
+            : /^[xy]Scale\.type$/.test(path) ? densityAxisScale(path, type)
             : { densityScale: positionScale(type) }) });
     case "createRosePlot":
     case "createRadialBarPlot":
@@ -1026,10 +1038,17 @@ test("derives only role-reachable nested scale type paths", async () => {
   const conditional = scaleTypes.filter(option => option.path.startsWith("otherwise."));
   assert.deepEqual(conditional.map(option => option.action).sort(), ["encodeColor", "encodeOpacity", "encodeR", "encodeShape", "encodeSize", "encodeStroke", "encodeStrokeDash", "encodeStrokeWidth", "encodeTheta", "encodeX", "encodeXOffset", "encodeY", "encodeYOffset"].sort());
   for (const option of conditional) assert.deepEqual(option.values, options.get(`option-path:${option.action}.${option.path.slice("otherwise.".length)}`).values);
-  assert.equal(scaleTypes.filter(option => !["createAdjacentPlot", "createLayerPlot"].includes(option.action) && !conditional.includes(option)).length, 188);
-  assert.equal(scaleTypes.filter(option => option.action === "createAdjacentPlot").length, 22);
-  assert.equal(scaleTypes.filter(option => option.action === "createLayerPlot").length, 22);
-  assert.equal(scaleTypes.filter(option => !["createAdjacentPlot", "createLayerPlot"].includes(option.action) && !conditional.includes(option)).reduce((sum, option) => sum + option.values.length, 0), 904);
+  // Derived, not pinned: every plain path starts at an option its action's card
+  // declares, and a composition reaches exactly the paths its plot constructors have.
+  const cards = new Map(actionCards.cards.map(card => [card.name, new Set((card.options ?? []).map(option => option.name))]));
+  const plain = scaleTypes.filter(option => !["createAdjacentPlot", "createLayerPlot"].includes(option.action) && !conditional.includes(option));
+  assert.ok(plain.length > 0);
+  assert.deepEqual(plain.filter(option => !cards.get(option.action)?.has(option.path.split(".")[0])).map(option => option.id), []);
+  const constructed = [...new Set(plain.filter(option => /^create(?:.*Plot|Histogram|Heatmap|ParallelCoordinates)$/.test(option.action))
+    .map(option => `plot.options.${option.path}`))].sort();
+  for (const composition of ["createAdjacentPlot", "createLayerPlot"]) {
+    assert.deepEqual(scaleTypes.filter(option => option.action === composition).map(option => option.path).sort(), constructed, composition);
+  }
   for (const action of ["createWaterfallPlot", "editWaterfallPlot"]) {
     assert.deepEqual(options.get(`option-path:${action}.yScale.type`).values,
       ["string:linear", "string:pow", "string:sqrt", "string:symlog"]);

@@ -353,6 +353,8 @@ export interface ScopedActionTarget { childPath: readonly string[]; id?: string;
 export type ActionTargetList = readonly [string | ScopedActionTarget, ...(string | ScopedActionTarget)[]];
 /** Full authoring can apply one native action atomically to named resources or views. */
 export type TargetedOptions<T> = T | (T extends unknown ? Omit<T, "target"> & { target: ScopedActionTarget | ActionTargetList } : never);
+/** The options of an action that takes none of its own: only a scoped `target` naming the views it applies to. */
+export type ScopedTargetOptions = TargetedOptions<{ target?: never }>;
 export interface CompositionShares {
   x?: boolean; y?: boolean; color?: boolean; stroke?: boolean; size?: boolean; shape?: boolean;
   opacity?: boolean; strokeWidth?: boolean; strokeDash?: boolean;
@@ -7412,9 +7414,9 @@ export class ChartProgram {
   editCanvas(options: TargetedOptions<CanvasOptions>): ChartProgram;
   fitCanvas(options?: TargetedOptions<FitCanvasOptions>): ChartProgram;
   applyTextMetrics(options: ApplyTextMetricsOptions): ChartProgram;
-  removeTextMetrics(options?: TargetedOptions<{}>): ChartProgram;
+  removeTextMetrics(options?: ScopedTargetOptions): ChartProgram;
   applyTheme(options: TargetedOptions<ApplyThemeOptions>): ChartProgram;
-  removeTheme(options?: TargetedOptions<{}>): ChartProgram;
+  removeTheme(options?: ScopedTargetOptions): ChartProgram;
   createData<Row extends object>(options: CreateDataOptions<Row>): ChartProgram;
   applyDataUpdate(options: ApplyDataUpdateOptions): ChartProgram;
   reviseData<Row extends object>(options: TargetedOptions<ReviseDataOptions<Row>>): ChartProgram;
@@ -7957,7 +7959,7 @@ export class ChartProgram {
    */
   editTitle(options: TargetedOptions<EditTitleOptions>): ChartProgram;
   /** Remove the chart title. A chart without one is returned unchanged. */
-  removeTitle(options?: TargetedOptions<{}>): ChartProgram;
+  removeTitle(options?: ScopedTargetOptions): ChartProgram;
 
   createCoordinate(options?: TargetedOptions<CreateCoordinateOptions>): ChartProgram;
   editCoordinate(options: TargetedOptions<EditCoordinateOptions>): ChartProgram;
