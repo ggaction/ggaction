@@ -1,3 +1,4 @@
+import { followSharedPosition, revisedPositionFollowers } from "./sharedPosition.js";
 import { ACTION_OPTIONS } from "../../core/actionContract.js";
 import { hasAction } from "../../core/programActions.js";
 import { action, getWrappedActionMetadata, registerActionResultPolicy, registerActionRoute, restatesRecordedRequest } from "../../core/action.js";
@@ -1239,7 +1240,12 @@ export const editPlot = /* @__PURE__ */ action(
         { code: "invalid-option", optionPath: "id", target: owner.id });
     }
     try {
-      return revisePlot(this, owner, changes, operation);
+      const revised = revisePlot(this, owner, changes, operation);
+      let next = revised;
+      for (const { channel, readers, encoding } of revisedPositionFollowers(this, revised, owner.id)) {
+        next = followSharedPosition(next, readers, channel, encoding);
+      }
+      return next;
     } catch (error) {
       // A part named as the target (a plot's labels) is the plot for its
       // roles; an option of the part's own style is said to the part's editor.

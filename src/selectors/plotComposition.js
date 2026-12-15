@@ -111,24 +111,31 @@ export function plotComposition(program, target) {
     ...(layer.encoding.group ? { groupBy:layer.encoding.group.field ?? layer.encoding.group.fields } : {}) };
 }
 
-// Re-encoding one independent consumer must not silently change the meaning of
-// a resource still used by another plot. A new explicit scale remains possible.
-export function assertSharedPositionMeaning(program, layer, channel, encoding) {
+const positionSignature = role => role && JSON.stringify([role.field, role.fields, role.fieldType,
+  role.measurement.unit, role.temporalUnit]);
+
+/**
+ * The plots that read, on the scale `layer` positions `channel` on, the
+ * meaning `layer` reads there now, when `encoding` would give `layer` another
+ * meaning on that same scale: each as its owning plot id. A shared scale has
+ * one positional meaning, so these plots follow the re-encoding (see
+ * actions/charts/sharedPosition.js). Empty when the meaning is kept, the
+ * scale changes, or no other plot reads it.
+ */
+export function sharedPositionReaders(program, layer, channel, encoding, { after = program, data = layer.data } = {}) {
   const previous = layer.encoding?.[channel];
   const companion = {x:'y',y:'x',theta:'radius',radius:'theta'}[channel];
   // New marks can inherit an incomplete position while their first bindings are authored.
-  if (!layer.encoding?.[companion] && !(layer.mark.type==='arc' && layer.encoding?.theta?.aggregate)) return;
-  if (!previous?.scale || previous.scale !== encoding.scale) return;
+  if (!layer.encoding?.[companion] && !(layer.mark.type==='arc' && layer.encoding?.theta?.aggregate)) return [];
+  if (!previous?.scale || previous.scale !== encoding.scale) return [];
   const before = compositionChannel(program, previous, layer.data);
-  const after = compositionChannel(program, encoding, layer.data);
-  const signature = role => role && JSON.stringify([role.field, role.fields, role.fieldType,
-    role.measurement.unit, role.temporalUnit]);
-  if (!before || !after || signature(before) === signature(after)) return;
+  const now = compositionChannel(after, encoding, data);
+  if (!before || !now || positionSignature(before) === positionSignature(now)) return [];
   const owners = ownership(program);
   const owner = id => { while (owners.has(id)) id = owners.get(id); return id; };
-  const conflict = program.semanticSpec.layers.find(other => other.id !== layer.id &&
+  return [...new Set(program.semanticSpec.layers.filter(other => other.id !== layer.id &&
     owner(other.id) !== owner(layer.id) && !other.derivedBindings?.overlay &&
     other.encoding?.[channel]?.scale === previous.scale &&
-    signature(compositionChannel(program, other.encoding[channel], other.data)) === signature(before));
-  if (conflict) throw new Error(`Scale "${previous.scale}" is shared with plot "${owner(conflict.id)}". Keep the same positional meaning or supply a different scale.id.`);
+    positionSignature(compositionChannel(program, other.encoding[channel], other.data)) === positionSignature(before))
+    .map(other => owner(other.id)))];
 }

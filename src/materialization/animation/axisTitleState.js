@@ -5,7 +5,7 @@ import { cloneAndFreeze, isOwned } from "../../core/immutable.js";
 import { ownRecord } from "../../core/ownData.js";
 import { rejectUnknownProperties, validateUnitInterval, validateWorkLimit } from "../../core/validation.js";
 import { DEFAULT_FONT_FAMILY, textMetricFontWeight, textMetricKey } from "../../core/font.js";
-import { textBoundsFitCanvas, textBoundsIntersect } from "../../core/textMetrics.js";
+import { textBoundsFitCanvas, titleMeetsLabelRow } from "../../core/textMetrics.js";
 import { encodeValue } from "../../core/valueEncoding.js";
 import { axisTitleTextLines } from "../../grammar/axisTextPlacement.js";
 import { resolveAxisTitleAlong } from "../../grammar/axisGeometry.js";
@@ -104,7 +104,7 @@ function geometry(layout, currentLabels) {
   const resolved = resolveGuideAnchor({ ...anchor, policy: { ...anchor.policy, offset } });
   const bounds = axisTitleBounds(resolved.properties, config, layout.text, layout.metrics);
   if (!textBoundsFitCanvas(bounds, layout.canvas)) throw annotateError(new RangeError("Prepared dependent title does not fit its Canvas."), { reason: "canvas-overflow" });
-  if (config.overlap !== "allow" && ink.labelBounds.some(label => textBoundsIntersect(bounds, label))) throw annotateError(new RangeError("Prepared dependent title overlaps its native labels."), { reason: "guide-collision" });
+  if (config.overlap !== "allow" && titleMeetsLabelRow(bounds, ink.labelBounds)) throw annotateError(new RangeError("Prepared dependent title overlaps its native labels."), { reason: "guide-collision" });
   const lines = axisTitleTextLines(layout.text, config);
   const result = cloneAndFreeze({ type: "text", properties: { ...resolved.properties, text: layout.text,
     ...(layout.style.rotation === 0 ? {} : { rotation: layout.style.rotation }), ...(lines === undefined ? {} : { lines }) } });

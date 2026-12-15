@@ -58,6 +58,22 @@ export function textBoundsIntersect(first, second) {
     first.top < second.bottom && first.bottom > second.top;
 }
 
+// The row (or column) a set of axis labels prints in: a title between two
+// labels is still printed in their row, so an axis title is checked against
+// this union and not against each label alone.
+export function textBoundsRow(bounds) {
+  const items = bounds.filter(Boolean);
+  if (items.length === 0) return undefined;
+  return items.reduce((union, item) => ({ left: Math.min(union.left, item.left), right: Math.max(union.right, item.right),
+    top: Math.min(union.top, item.top), bottom: Math.max(union.bottom, item.bottom) }));
+}
+
+/** Whether a title's text bounds meet the row its axis labels print in. */
+export function titleMeetsLabelRow(title, labelBounds) {
+  const row = textBoundsRow(labelBounds);
+  return row !== undefined && textBoundsIntersect(title, row);
+}
+
 export function textBoundsFitCanvas(bounds, canvas) {
   const epsilon = 1e-9;
   return bounds.left >= -epsilon && bounds.right <= canvas.width + epsilon &&

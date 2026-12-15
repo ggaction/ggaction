@@ -7,7 +7,7 @@ import { selectCartesianAxis, axisTargetArgs } from "../../../selectors/axes.js"
 import { axisGraphicIds } from "../../../materialization/guides/resources.js";
 import { materializeTextLines } from "../../../materialization/textLines.js";
 import { axisTitleTextLines as titleLines, validateAxisTextPlacement, axisTitleAllowsLabelOverlap,
-  isLabelRelativeTitleOffset, axisLabelHasText } from "../../../grammar/axisTextPlacement.js";
+  isLabelRelativeTitleOffset, axisLabelHasText, inferredTitleRequest } from "../../../grammar/axisTextPlacement.js";
 import { axisThemeTypography, axisThemeOffset } from "../../theme/state.js";
 import { canvasOverflowError } from "../../../layout/canvas.js";
 import { isSourceOwnedText } from "../../../grammar/text.js";
@@ -36,12 +36,14 @@ import { findCanvasGraphic, resolvePlotGraphicPlacement } from
   "../../../materialization/graphicHierarchy.js";
 import {
   measureTextWidth,
-  textBoundsFitCanvas,
-  textBoundsIntersect
+  textBoundsFitCanvas
 } from "../../../core/textMetrics.js";
+import { axisTitleLabelCollision } from "../../../materialization/guides/axisTitleLayout.js";
 import { resolveConcreteGraphicBounds } from
   "../../../grammar/schemas/graphicBounds.js";
 import { validateAxisTextStyle } from "./labels.js";
+import { forgetWrittenAxisTitle, recordWrittenAxisTitle } from "./writtenTitle.js";
+import { titleMeetsLabelRow } from "../../../core/textMetrics.js";
 import { resolveRotation } from "../../../grammar/rotation.js";
 import { axisTitleBounds as titleBounds, resolveInferredAxisTitleOffset,
   resolveLabelRelativeAxisTitleOffset } from "../../../materialization/guides/axisTitleLayout.js";
@@ -86,10 +88,7 @@ function placedTitleOffset(program, channel, config, axisId, frame, along) {
     config, displayedTitle(program, config, semanticTitle(program, axisId)), program.materializationConfigs.textMetrics);
   // The label row, not only each label: a title between two labels is still
   // printed in their row.
-  const labels = axisLabelBounds(program, channel, axisId).filter(Boolean);
-  const row = labels.length === 0 ? undefined : labels.reduce((union, label) => ({ left: Math.min(union.left, label.left),
-    right: Math.max(union.right, label.right), top: Math.min(union.top, label.top), bottom: Math.max(union.bottom, label.bottom) }));
-  if (row === undefined || !textBoundsIntersect(written, row)) return config.offset;
+  if (!titleMeetsLabelRow(written, axisLabelBounds(program, channel, axisId))) return config.offset;
   return inferredTitleOffset(program, channel, config, axisId, config.offset, true);
 }
 
@@ -168,6 +167,11 @@ function validateConfig(channel, config) {
   validateAxisTextPlacement(config, { title: true });
   if (!Number.isFinite(config.rotation)) throw new TypeError("Axis title rotation must be finite radians.");
   validateAxisTextStyle(config, "Axis title");
+}
+
+// The title the axis infers now, which an authored title is written for.
+function writtenFor(program, channel, scale) {
+  try { return inferAxisTitleText(program, channel, scale); } catch { return undefined; }
 }
 
 export function inferAxisTitleText(program, channel, scaleId, displayed) {
@@ -290,8 +294,8 @@ function resolveGeometry(program, channel, config, axisId = channel) {
     throw canvasOverflowError(`The ${channel}-axis title does not fit the Canvas margin.`, [resolvedBounds], canvas);
   }
   const labelBounds = axisLabelBounds(program, channel, axisId);
-  if (!axisTitleAllowsLabelOverlap(config) && labelBounds.some(bounds => bounds && textBoundsIntersect(resolvedBounds, bounds))) {
-    throw annotateError(new Error(`The ${channel}-axis title overlaps the axis labels.`), { reason: "guide-collision" });
+  if (!axisTitleAllowsLabelOverlap(config) && titleMeetsLabelRow(resolvedBounds, labelBounds)) {
+    throw axisTitleLabelCollision(channel);
   }
   return geometry;
 }
@@ -316,7 +320,8 @@ function makeEdit(channel) {
     // "auto" gives an offset back to the layout: the title is measured from
     // its labels again, as it was before an offset was stated.
     const reset = resetOffsets(args);
-    args = reset.args;
+    const auto = inferredTitleRequest(reset.args);
+    args = auto.args;
     const { text, rotation: requestedRotation, ...appearance } = args;
     const explicitText = Object.hasOwn(args, "text");
     const explicitRotation = Object.hasOwn(args, "rotation");
@@ -337,7 +342,7 @@ function makeEdit(channel) {
       inferredOffset: reset.offset ? true : Object.hasOwn(args, "offset")
         ? false
         : previous.inferredOffset === true,
-      ...(explicitText ? { inferredText: false } : {})
+      ...(explicitText ? { inferredText: false } : auto.inferred ? { inferredText: true } : {})
     };
     if (reset.alongOffset) delete config.alongOffset;
     validateConfig(channel, config);
@@ -353,6 +358,8 @@ function makeEdit(channel) {
         value: validateText(resolvedTitle)
       });
     }
+    next = config.inferredText === false ? recordWrittenAxisTitle(next, axisId, channel, resolvedTitle,
+      writtenFor(this, channel, config.scale)) : forgetWrittenAxisTitle(next, axisId);
     const resolvedText = displayedTitle(next, config, validateText(next.semanticSpec.guides.axis?.[axisId]?.title));
     if (config.inferredOffset) {
       config.offset = inferredTitleOffset(next, channel, config, axisId);
@@ -381,7 +388,7 @@ function makeCreate(channel) {
     const axisId = selected.id; args = selected.options;
     const graphic = axisGraphicIds(channel, axisId)[3];
     validateAxisTextPlacement(args, { title: true });
-    args = resetOffsets(args).args;
+    args = inferredTitleRequest(resetOffsets(args).args).args;
     const {
       text: requestedText,
       scale: requestedScale,

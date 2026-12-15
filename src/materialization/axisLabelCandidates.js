@@ -1,6 +1,7 @@
 import { annotateError, getErrorDetails } from "../core/diagnostics.js";
 import { validateWorkLimit } from "../core/validation.js";
-import { measureTextWidth, resolveTextBounds, textBoundsFitCanvas, textBoundsIntersect } from "../core/textMetrics.js";
+import { measureTextWidth, resolveTextBounds, textBoundsFitCanvas, textBoundsIntersect, titleMeetsLabelRow } from "../core/textMetrics.js";
+import { axisTitleLabelCollision } from "./guides/axisTitleLayout.js";
 import { axisLabelTexts } from "./axisLabelText.js";
 import { mapContinuousScaleValues, mapOrdinalPositionValues } from "../grammar/scales/index.js";
 import { canvasOverflowError } from "../layout/canvas.js";
@@ -27,8 +28,8 @@ function candidate(input, config, indices) {
     : index > 0 && textBoundsIntersect(orderedBounds[index - 1], item))) {
     throw annotateError(new Error(`The ${channel}-axis labels overlap each other.`), { reason: "label-overlap", requiredBounds });
   }
-  if (titleBounds && labelBounds.some(item => textBoundsIntersect(item, titleBounds))) {
-    throw annotateError(new Error(`The ${channel}-axis labels overlap the axis title.`), { reason: "guide-collision" });
+  if (titleBounds && titleMeetsLabelRow(titleBounds, labelBounds)) {
+    throw axisTitleLabelCollision(channel, { labels: true });
   }
   return { ...resolved, labelBounds, requiredBounds };
 }

@@ -1,3 +1,4 @@
+import { annotateError } from "../../core/diagnostics.js";
 import { resolveAxisTitleAlong, resolveAxisTitleGeometry } from "../../grammar/axisGeometry.js";
 import { axisTitleTextLines } from "../../grammar/axisTextPlacement.js";
 import { resolveTextBounds, textBoundsIntersect } from "../../core/textMetrics.js";
@@ -43,6 +44,17 @@ export function resolveInferredAxisTitleOffset({ channel, config, text, profile,
   }), config, text, profile);
   return preferred + (labelBounds.some(label => label && textBoundsIntersect(candidateBounds, label))
     ? legacyAdjustment : adjustment);
+}
+
+/**
+ * The refusal for an axis title printed in its labels' row. Only an exact
+ * layout keeps an authored offset as written; every other layout raises it
+ * past the labels, so the room a strict Canvas lacks is what the action
+ * boundary names a way to (`editCanvas`), tried on the chart.
+ */
+export function axisTitleLabelCollision(channel, { labels = false } = {}) {
+  return annotateError(new Error((labels ? `The ${channel}-axis labels overlap the axis title` : `The ${channel}-axis title overlaps the axis labels`) +
+    ": they print in one row, and an exact layout keeps the title offset as written."), { reason: "guide-collision" });
 }
 
 export function assertLabelRelativeTitleSide(position, labelPosition) {

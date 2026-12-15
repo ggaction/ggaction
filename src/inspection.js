@@ -1121,8 +1121,10 @@ function inspectGuide(program, id, childPath, appearance) {
   };
 }
 
-// A title the author wrote stayed through a plot edit that changed the variable
-// its axis shows. While it still stands over that other variable, say so.
+// A title the author wrote stayed through an edit that changed the variable its
+// axis shows (a plot edit, an encoding, a mark switch: the title action records
+// what it was written for). While it still stands over that other variable, say so.
+const AXIS_TITLE_EDITORS = Object.freeze({ x: "editXAxisTitle", y: "editYAxisTitle", theta: "editThetaAxisTitle", radius: "editRadialAxisTitle" });
 function keptAxisTitleFindings(program, path) {
   return Object.entries(program.materializationConfigs.keptAxisTitles ?? {}).flatMap(([axisId, kept]) => {
     const config = program.guideConfigs.axis?.[axisId]?.title;
@@ -1131,7 +1133,7 @@ function keptAxisTitleFindings(program, path) {
     let now;
     try { now = inferAxisTitleText(program, kept.channel, config.scale); } catch { return []; }
     if (now === kept.writtenFor) return [];
-    const editor = kept.channel === "x" ? "editXAxisTitle" : "editYAxisTitle";
+    const editor = AXIS_TITLE_EDITORS[kept.channel] ?? "editYAxisTitle";
     return [{ severity: "info", code: "authored-state-kept", reason: "axis-title-kept",
       resource: { kind: "guide", id: axisId, ...(path.length === 0 ? {} : { childPath: path }) },
       use: editor,
