@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { buildDocProvenance } from "./doc-provenance.js";
+import { sourceFingerprint } from "./doc-provenance.js";
 import { extractReleaseNotes, generateReleaseNotes } from "./release-notes.js";
 import { npmInvocation } from "./npm-command.js";
 
@@ -72,12 +72,12 @@ export async function prepareRelease({ version, date = new Date().toISOString().
   const changed = RELEASE_INPUTS.filter(file=>plan[file]!==files[file]);
   if (dryRun) return {version,date,changed,generated:["docs/_data/release_contract.json","documentation and knowledge artifacts","local release notes"],publishes:false};
   for (const file of changed) await writeFile(path.join(root,file),plan[file]);
-  const provenance = await buildDocProvenance({releaseContract:{}});
-  await writeFile(path.join(root,"docs/_data/release_contract.json"),JSON.stringify({tag:`v${version}`,contractId:provenance.contractId},null,2)+"\n");
+  const contractId = await sourceFingerprint();
+  await writeFile(path.join(root,"docs/_data/release_contract.json"),JSON.stringify({tag:`v${version}`,contractId},null,2)+"\n");
   const invocation = npmInvocation(["run","docs:generate"]);
   execFileSync(invocation.command,invocation.args,{cwd:root,stdio:"inherit"});
   const notes = await generateReleaseNotes({version});
-  const preparation = {schemaVersion:1,version,tag:`v${version}`,contractId:provenance.contractId,releaseNotes:path.relative(root,notes.output),publishes:false,
+  const preparation = {schemaVersion:1,version,tag:`v${version}`,contractId,releaseNotes:path.relative(root,notes.output),publishes:false,
     nextSteps:["Review and commit the diff.","Rerun preparation after the runtime commit to refresh exact source provenance.","Run integration checks and merge through required PR checks.","Create the annotated tag and dispatch the protected release workflow from that exact tag."]};
   await mkdir(path.join(root,".artifacts/release"),{recursive:true});
   await writeFile(path.join(root,".artifacts/release/preparation.json"),JSON.stringify(preparation,null,2)+"\n");

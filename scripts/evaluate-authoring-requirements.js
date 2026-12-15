@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { buildDocProvenance } from "./doc-provenance.js";
+import { buildDocProvenance, sourceFingerprint } from "./doc-provenance.js";
 import { readFile, mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -73,7 +73,7 @@ export async function evaluateAuthoringRequirements() {
     hashes[file] = createHash("sha256").update(await readFile(new URL(`../${file}`, import.meta.url))).digest("hex");
   }
   return { schemaVersion: 1, role: artifact.role, packageVersion: provenance.packageVersion,
-    contractId: provenance.contractId, hashes, node: process.version, cases, summary: {
+    contractId: await sourceFingerprint(), hashes, node: process.version, cases, summary: {
     total: cases.length, passed: cases.filter(result => result.passed).length,
     executable: cases.filter(result => result.executionSucceeded).length,
     fulfilled: cases.filter(result => result.requirementsFulfilled).length,
