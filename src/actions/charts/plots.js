@@ -1242,8 +1242,8 @@ export const editPlot = /* @__PURE__ */ action(
     try {
       const revised = revisePlot(this, owner, changes, operation);
       let next = revised;
-      for (const { channel, readers, encoding } of revisedPositionFollowers(this, revised, owner.id)) {
-        next = followSharedPosition(next, readers, channel, encoding);
+      for (const { channel, readers, encoding, meaning } of revisedPositionFollowers(this, revised, owner.id)) {
+        next = followSharedPosition(next, readers, channel, encoding, meaning);
       }
       return next;
     } catch (error) {

@@ -36,3 +36,15 @@ test("a re-encoding that keeps the meaning, or names a scale of its own, moves n
   const kept = layered().encodeX({ target: "main", field: "country" });
   assert.deepEqual(fields(kept), { main: "country", second: "country" });
 });
+
+test("a layer over a summarized plot follows the new source field in its own words", () => {
+  const cars = ["USA", "Japan", "Europe"].flatMap((origin, o) => Array.from({ length: 4 }, (_, i) =>
+    ({ id: `${origin}${i}`, origin, hp: 80 + o * 10 + i, mpg: 20 + o * 3 + i })));
+  const layered = chart().createCanvas({ width: 380, height: 720 }).createData({ id: "cars", values: cars, keyField: "id" })
+    .createDotPlot({ id: "main", category: "origin", value: "hp", summary: "mean", orientation: "vertical" })
+    .createLayerPlot({ id: "second", source: "main", plot: { action: "createLinePlot" } });
+  const edited = layered.editPlot({ target: "main", value: "mpg" });
+  const y = edited.semanticSpec.layers.find(layer => layer.id === "second").encoding.y;
+  assert.equal(y.field, "mpg");
+  assert.equal(y.aggregate, "mean");
+});

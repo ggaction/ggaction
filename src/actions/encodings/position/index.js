@@ -1,6 +1,6 @@
 import { stepRequired } from "../../../core/diagnostics.js";
 import { rebindAlignedAreaPosition } from './areaAlignment.js';
-import { sharedPositionReaders } from '../../../selectors/plotComposition.js';
+import { compositionChannel, sharedPositionReaders } from '../../../selectors/plotComposition.js';
 import { followSharedPosition } from '../../charts/sharedPosition.js';
 import { stackLayoutMode } from "../seriesLayout.js";
 import { resolveBarChannels, resolveBarGrain } from "../../../grammar/bars/policy.js";
@@ -29,7 +29,7 @@ const isDiscreteScale = scale => ["ordinal", "band", "point"].includes(scale.typ
 function encodePosition(program, channel, args, operation) {
   const follow = { readers: [] };
   const next = encodeOwnPosition(program, channel, args, operation, follow);
-  return followSharedPosition(next, follow.readers, channel, follow.encoding);
+  return followSharedPosition(next, follow.readers, channel, follow.encoding, follow.meaning);
 }
 
 function encodeOwnPosition(program, channel, args, operation, follow) {
@@ -104,6 +104,7 @@ function encodeOwnPosition(program, channel, args, operation, follow) {
       scale: scale.id, aggregate, bin, stack
     });
     follow.encoding = { field, fieldType };
+    follow.meaning = hasField ? compositionChannel(program, { field, fieldType, scale: scale.id, aggregate, bin, stack }, layer.data) : undefined;
   }
   let next = program;
   if (previous?.field !== undefined && previous.field !== field && ['theta', 'radius'].includes(channel)) {

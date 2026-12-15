@@ -1,5 +1,5 @@
 import { findLayer } from "../../selectors/layers.js";
-import { sharedPositionReaders } from "../../selectors/plotComposition.js";
+import { compositionChannel, sharedPositionReaders } from "../../selectors/plotComposition.js";
 
 // One scale, one positional meaning. A plot layered over another reads its
 // positions on the other's scales and must measure what that plot measures
@@ -24,12 +24,24 @@ const reads = (program, owner, channel, encoding) => {
  * own through its encoder. A reader that already reads the field (it followed
  * an earlier reader) is left as it is.
  */
-export function followSharedPosition(program, readers = [], channel, encoding) {
+export function followSharedPosition(program, readers = [], channel, encoding, meaning) {
   if (readers.length === 0 || encoding?.field === undefined) return program;
   let next = program;
   for (const owner of readers) {
-    if (findLayer(next, owner) === undefined || reads(next, owner, channel, encoding)) continue;
-    const position = { field: encoding.field, ...(encoding.fieldType === undefined ? {} : { fieldType: encoding.fieldType }) };
+    const reader = findLayer(next, owner);
+    if (reader === undefined) continue;
+    // A reader says the meaning in its own words: one that names the source
+    // field of what it draws (a line over a dot plot's summary reads
+    // { field: "hp", aggregate: "mean" }) takes the new source field, with
+    // its own aggregate; one that reads the same derived column takes it.
+    const own = reader.encoding?.[channel];
+    const ownMeaning = own === undefined ? undefined : compositionChannel(next, own, reader.data);
+    const field = meaning?.field !== undefined && ownMeaning?.field !== undefined && ownMeaning.field === own.field
+      ? meaning.field : encoding.field;
+    const target = { ...encoding, field };
+    if (reads(next, owner, channel, target)) continue;
+    const position = { field, ...(encoding.fieldType === undefined ? {} : { fieldType: encoding.fieldType }),
+      ...(field !== encoding.field && own?.aggregate !== undefined ? { aggregate: own.aggregate } : {}) };
     next = next.materializationConfigs.plots?.[owner] !== undefined && (channel === "x" || channel === "y")
       ? next.editPlot({ target: owner, [channel]: position })
       : next[ENCODERS[channel]]({ target: owner, ...position });
@@ -49,6 +61,7 @@ export function revisedPositionFollowers(before, after, owner) {
     const encoding = revised.encoding?.[channel];
     if (encoding?.field === undefined || encoding.scale !== previous.encoding?.[channel]?.scale) return [];
     const readers = sharedPositionReaders(before, previous, channel, encoding, { after, data: revised.data });
-    return readers.length === 0 ? [] : [{ channel, readers, encoding: { field: encoding.field, fieldType: encoding.fieldType } }];
+    return readers.length === 0 ? [] : [{ channel, readers, encoding: { field: encoding.field, fieldType: encoding.fieldType },
+      meaning: compositionChannel(after, encoding, revised.data) }];
   });
 }
