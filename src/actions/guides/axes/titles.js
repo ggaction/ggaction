@@ -84,12 +84,9 @@ function placedTitleOffset(program, channel, config, axisId, frame, along) {
     !(config.offset >= 0) || program.guideConfigs.axis?.[axisId]?.labels?.position !== config.position) return config.offset;
   const written = titleBounds(resolveAxisTitleGeometry({ bounds: frame, channel, position: config.position, along, offset: config.offset }),
     config, displayedTitle(program, config, semanticTitle(program, axisId)), program.materializationConfigs.textMetrics);
-  // The label row, not only each label: a title between two labels is still
-  // printed in their row.
-  const labels = axisLabelBounds(program, channel, axisId).filter(Boolean);
-  const row = labels.length === 0 ? undefined : labels.reduce((union, label) => ({ left: Math.min(union.left, label.left),
-    right: Math.max(union.right, label.right), top: Math.min(union.top, label.top), bottom: Math.max(union.bottom, label.bottom) }));
-  if (row === undefined || !textBoundsIntersect(written, row)) return config.offset;
+  // Raised only where it would print onto a label: a title the author placed
+  // between labels keeps its offset, as the collision check below agrees.
+  if (!axisLabelBounds(program, channel, axisId).some(label => label && textBoundsIntersect(written, label))) return config.offset;
   return inferredTitleOffset(program, channel, config, axisId, config.offset, true);
 }
 
