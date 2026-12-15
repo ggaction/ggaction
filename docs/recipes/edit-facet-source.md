@@ -27,7 +27,7 @@ import { chart, render } from "ggaction";
 export function createFacetSourceWorkflow() {
   function source(values) {
     return chart()
-      .createCanvas({ width: 320, height: 300, margin: { top: 55, right: 25, bottom: 95, left: 65 } })
+      .createCanvas({ width: 320, height: 300 })
       .createData({ id: "rows", values })
       .createScatterPlot({ id: "points", x: "x", y: "y", color: "kind",
         guides: { legend: false } });
@@ -51,8 +51,6 @@ export function createFacetSourceWorkflow() {
 const program = createFacetSourceWorkflow();
 render(program, document.querySelector("#chart").getContext("2d"));
 ```
-
-This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
 
 <!-- workflow-program:end -->
 

@@ -27,7 +27,7 @@ import { chart, hconcat, render } from "ggaction";
 
 export function createEncodingModesWorkflow() {
   const before = chart()
-    .createCanvas({ width: 360, height: 280, margin: 60 })
+    .createCanvas({ width: 360, height: 280 })
     .createData({ values: [
       { x: 1, y: 4, category: "A", mass: 2 },
       { x: 3, y: 2, category: "B", mass: 8 }
@@ -52,8 +52,6 @@ export function createEncodingModesWorkflow() {
 const program = createEncodingModesWorkflow();
 render(program, document.querySelector("#chart").getContext("2d"));
 ```
-
-This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
 
 <!-- workflow-program:end -->
 

@@ -26,7 +26,7 @@ import { chart, hconcat, render } from "ggaction";
 
 export function createWeightedDistributionsWorkflow() {
   const base = chart()
-    .createCanvas({ width: 360, height: 300, margin: 65 })
+    .createCanvas({ width: 360, height: 300 })
     .createData({ id: "observations", values: [
       { value: 1, weight: 1 }, { value: 2, weight: 3 }, { value: 4, weight: 2 }
     ] });
@@ -47,8 +47,6 @@ export function createWeightedDistributionsWorkflow() {
 const program = createWeightedDistributionsWorkflow();
 render(program, document.querySelector("#chart").getContext("2d"));
 ```
-
-This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
 
 <!-- workflow-program:end -->
 

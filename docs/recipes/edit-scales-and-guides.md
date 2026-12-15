@@ -26,7 +26,7 @@ import { chart, hconcat, render } from "ggaction";
 
 export function createScaleGuidesWorkflow() {
   const before = chart()
-    .createCanvas({ width: 440, height: 320, margin: 75 })
+    .createCanvas({ width: 440, height: 320 })
     .createData({ values: [{ x: 1, y: 2 }, { x: 10, y: 6 }, { x: 100, y: 4 }] })
     .createScatterPlot({ id: "points", x: { field: "x", scale: { domain: [1, 100], nice: false } }, y: "y" });
   const after = before
@@ -41,8 +41,6 @@ export function createScaleGuidesWorkflow() {
 const program = createScaleGuidesWorkflow();
 render(program, document.querySelector("#chart").getContext("2d"));
 ```
-
-This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
 
 <!-- workflow-program:end -->
 

@@ -26,7 +26,7 @@ import { chart, hconcat, render } from "ggaction";
 
 export function createResourceRemovalWorkflow() {
   const before = chart()
-    .createCanvas({ width: 360, height: 280, margin: 60 })
+    .createCanvas({ width: 360, height: 280 })
     .createData({ id: "rows", values: [{ x: 1, y: 2 }, { x: 3, y: 4 }] })
     .createScatterPlot({ id: "main", data: "rows", x: "x", y: "y" })
     .createData({ id: "temporary", values: [{ x: 2, y: 3 }] })
@@ -48,8 +48,6 @@ export function createResourceRemovalWorkflow() {
 const program = createResourceRemovalWorkflow();
 render(program, document.querySelector("#chart").getContext("2d"));
 ```
-
-This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
 
 <!-- workflow-program:end -->
 

@@ -2,7 +2,7 @@ import { chart, hconcat } from "../../src/index.js";
 
 export function authoringStages() {
   const base = chart()
-    .createCanvas({ width: 400, height: 300, margin: 65 })
+    .createCanvas({ width: 400, height: 300 })
     .createData({ id: "observations", values: [
       { x: 1, y: 3 }, { x: 2, y: 5 }, { x: 3, y: 4 }
     ] });

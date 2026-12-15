@@ -26,7 +26,7 @@ import { chart, hconcat, render } from "ggaction";
 
 export function createSelectedLabelsWorkflow() {
   const before = chart()
-    .createCanvas({ width: 420, height: 320, margin: 70 })
+    .createCanvas({ width: 420, height: 320 })
     .createData({ values: [
       { category: "A", value: 2 }, { category: "A", value: 3 },
       { category: "B", value: 9 }, { category: "C", value: 7 }
@@ -49,8 +49,6 @@ export function createSelectedLabelsWorkflow() {
 const program = createSelectedLabelsWorkflow();
 render(program, document.querySelector("#chart").getContext("2d"));
 ```
-
-This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
 
 <!-- workflow-program:end -->
 
