@@ -2,6 +2,7 @@ import { axisGraphicIds, cartesianAxisOwners } from "../../selectors/axes.js";
 import { legendGraphicIds } from "./resources.js";
 import { resolveAxisTitleGeometry } from "../../grammar/axisGeometry.js";
 import { resolveCartesianAxisFrameBounds } from "../coordinateBounds.js";
+import { drawnInkOverflow } from "../responsiveLayout.js";
 
 // What a layout that sizes its own guides drew differently from what was
 // written, read back from the finished chart: labels it thinned, turned or
@@ -90,6 +91,19 @@ function axisTitleOffsetAdaptations(program) {
   return adaptations;
 }
 
+// What is drawn past the Canvas edge is cut off by every renderer. A Canvas
+// the layout may grow makes the room; one kept at its size says what it cut.
+function outsideCanvasAdaptations(program) {
+  let overflow;
+  try { overflow = drawnInkOverflow(program); } catch { return []; }
+  if (overflow === undefined) return [];
+  const sides = Object.entries(overflow).filter(([, value]) => value > 0.5)
+    .map(([side, value]) => `${side} ${Math.round(value * 100) / 100} px`).join(", ");
+  return [{ code: "drawn-outside", reason: "canvas-overflow", guide: "canvas", id: "canvas", canvasOverflow: overflow,
+    message: `What the chart draws reaches past the Canvas edge (${sides}) and is cut off there. ` +
+      "Use editCanvas({ margin }) to give it room, or editCanvas({ layout: \"auto\" }) to let the Canvas make it." }];
+}
+
 const distinct = values => new Set(values.filter(Number.isFinite).map(value => Math.round(value * 4) / 4)).size;
 
 function legendAdaptations(program) {
@@ -116,5 +130,5 @@ function legendAdaptations(program) {
 export function layoutAdaptations(program) {
   if (program.compositionSpec !== undefined || program.graphicSpec?.objects?.canvas?.type !== "canvas") return [];
   return [...axisLabelAdaptations(program), ...titleAdaptations(program), ...axisTitleOffsetAdaptations(program),
-    ...legendAdaptations(program)];
+    ...legendAdaptations(program), ...outsideCanvasAdaptations(program)];
 }

@@ -305,6 +305,7 @@ cell or composition view:
 | `labels-adapted` | `label-overlap` | Axis labels are wrapped, turned, or thinned; the message says how many are drawn and the angle |
 | `title-wrapped` | `guide-space` | A chart title, subtitle, or axis title without a written `maxWidth` takes more lines than written |
 | `offset-raised` | `guide-collision` | An axis title is drawn farther out than its authored numeric offset because its labels reach past it; the message says how far |
+| `drawn-outside` | `canvas-overflow` | Something the chart draws (a mark, a mark label, a guide) reaches past the edge of a Canvas kept at its size, such as `layout: "strict"`, and is cut off; the message says by how much on each side and `editCanvas({ margin })` gives it room. A Canvas the layout sizes makes that room instead |
 | `legend-wrapped` | `guide-space` | A legend without written `columns` is wrapped into several columns or rows |
 
 A chart that needed none of these reports no finding.

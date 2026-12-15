@@ -330,6 +330,12 @@ function* exactPlotPassStages(program, candidate, apply, scope) {
   return result;
 }
 
+function marginGrowthExhausted(error, overflow) {
+  const sides = MARGIN_SIDES.filter(side => overflow[side] > 0).map(side => `${side} ${Math.round(overflow[side] * 100) / 100} px`).join(", ");
+  return annotateError(new Error(`${error.message} The margins around the plot grew 16 times and the guides still reach past ` +
+    `the Canvas (${sides}): each growth moved them again.`), { reason: "layout-unsatisfied", canvasOverflow: overflow });
+}
+
 function* authoredMarginTransactionStages(program, apply, { validateCandidate } = {}, scope) {
   const config = program.materializationConfigs.canvas;
   const plot = config?.plot;
@@ -347,7 +353,10 @@ function* authoredMarginTransactionStages(program, apply, { validateCandidate } 
       break;
     } catch (error) {
       const details = getErrorDetails(error), overflow = details?.canvasOverflow;
-      if (plot === undefined || overflow === undefined || details.requiresExplicitCanvas || attempt >= 16) throw error;
+      if (plot === undefined || overflow === undefined || details.requiresExplicitCanvas) throw error;
+      // Margins that grew as far as the guides asked sixteen times and still
+      // do not hold them never settle: say so, with what is still outside.
+      if (attempt >= 16) throw marginGrowthExhausted(error, overflow);
       margin = grownMargin(margin, overflow);
     }
   }
