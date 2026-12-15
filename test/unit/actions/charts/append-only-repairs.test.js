@@ -145,3 +145,14 @@ test("a colour channel stated on a one-series kind names the group by its field"
   assert.equal(revised.materializationConfigs.plots.ecdf.options.groupBy, "category");
   assert.equal(revised.resolvedScales.color.type, "ordinal");
 });
+
+test("a colour series after a constant colour re-roles the series the earlier colour left (seed 264)", () => {
+  const plot = chart().createCanvas({ width: 380, height: 720 })
+    .createData({ id: "unicode", values: DATASETS.unicode.rows, keyField: "id" })
+    .createBarPlot({ id: "main", x: "category", y: { field: "value", aggregate: "sum" } })
+    .encodeColor({ field: "category" }).encodeColor({ value: "#c2410c" });
+  const encoded = plot.encodeColor({ field: "group" });
+  const revised = plot.editPlot({ color: "group" });
+  assert.deepEqual(encoded.graphicSpec.objects.main.items.map(item => item.properties),
+    revised.graphicSpec.objects.main.items.map(item => item.properties));
+});

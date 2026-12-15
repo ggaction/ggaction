@@ -1327,10 +1327,12 @@ function splitRoute(channel) {
     // that takes the colour from another field (a series to the category, a
     // category to a series, one series to another) changes what the colour
     // means to the plot as well: the plot editor draws both, so both doors do.
-    // A group kept from the plot's own colour series stands for that colour.
-    const current = layer.encoding?.[channel]?.field ?? (channel === "color" &&
-      typeof record.options?.color === "string" && layer.encoding?.group?.field === record.options.color
-      ? record.options.color : undefined);
+    // A group kept from a colour series (the plot's own, or one an encoder
+    // bound and a constant colour replaced) stands for that colour.
+    const keptFrom = layer.encoding?.group;
+    const current = layer.encoding?.[channel]?.field ?? (channel === "color" && typeof keptFrom?.field === "string" &&
+      (keptFrom.inferredFrom === "color" || keptFrom.field === record.options?.color)
+      ? keptFrom.field : undefined);
     // The colour asked for names a series only when it is discrete: stated so,
     // or a field whose values read as categories, never a summarized measure.
     const discrete = args.aggregate === undefined && (args.fieldType === undefined
