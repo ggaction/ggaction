@@ -4,10 +4,15 @@
 //
 // 1. Every drawn graphic (marks, mark labels, axes, legends, titles, facet
 //    headers) lies inside the Canvas.
-// 2. Guide blocks do not overlap one another: axis labels, axis titles, each
-//    legend, the chart title and subtitle, facet headers and mark labels'
-//    owner guides are separate blocks; two blocks overlap when an item of one
-//    covers an item of the other.
+// 2. Blocks do not overlap one another: axis labels, axis titles, each
+//    legend, the chart title and subtitle and facet headers are guide blocks,
+//    and the marks of each plot (every non-text graphic a `plot-*` collection
+//    draws, other than its axis lines, ticks and grid lines) are one more
+//    block, so a legend or title drawn over the marks counts like a legend
+//    drawn over an axis. Two blocks overlap when an item of one covers an
+//    item of the other; one plot's marks never count against themselves.
+//
+// Every issue is reported, not only the first.
 //
 // The append-only property test, the append-only session test and the scenario
 // engine all call `drawnLayoutIssues`, so a guide pushed off the Canvas or onto
@@ -45,6 +50,28 @@ export function guideBlockOf(id) {
   return undefined;
 }
 
+// Plot furniture that is not a mark: lines and ticks of an axis, grid lines.
+const PLOT_FURNITURE = /(Axis|Grid)/;
+
+/**
+ * The mark blocks of a drawn chart: `Map(graphic id -> block name)` for every
+ * non-text graphic a plot collection holds that is not an axis or grid part.
+ * Each plot (each facet cell and composed view) is its own block.
+ */
+export function markBlocksOf(graphicSpec) {
+  const marks = new Map();
+  for (const [id, object] of Object.entries(graphicSpec.objects)) {
+    if (object.type !== "collection" || !/^plot-/.test(splitScope(id).local)) continue;
+    for (const child of object.children ?? []) {
+      const drawn = graphicSpec.objects[child];
+      if (drawn === undefined || drawn.type === "text" || drawn.type === "collection") continue;
+      if (guideBlockOf(child) !== undefined || PLOT_FURNITURE.test(splitScope(child).local)) continue;
+      marks.set(child, `${id}:marks`);
+    }
+  }
+  return marks;
+}
+
 function boundsOf(graphicSpec, id) {
   try {
     const bounds = resolveConcreteGraphicBounds(graphicSpec, id, undefined, { includeEffects: false });
@@ -80,12 +107,25 @@ function itemBounds(graphicSpec, id) {
   });
 }
 
+// The first pair of items, one from each block, that overlap. Each list is
+// first narrowed to the other block's extent, so a plot of many marks stays cheap.
+function firstOverlap(a, first, b, second) {
+  const near = second.filter(item => overlapping(item.bounds, a.bounds));
+  for (const left of first) {
+    if (!overlapping(left.bounds, b.bounds)) continue;
+    for (const right of near) if (overlapping(left.bounds, right.bounds)) return [left, right];
+  }
+  return undefined;
+}
+
 const round = value => Math.round(value * 10) / 10;
 const box = bounds => `[${round(bounds.left)}, ${round(bounds.top)}, ${round(bounds.right)}, ${round(bounds.bottom)}]`;
 
 /**
  * Every way the drawn chart breaks the two layout properties, as
- * `{ property: "outside-canvas" | "guide-overlap", ids, message }`.
+ * `{ property: "outside-canvas" | "guide-overlap" | "guide-over-marks" | "plot-overlap", ids, message }`:
+ * a graphic outside the Canvas, two guide blocks over each other, a guide
+ * block over a plot's marks, and two plots' marks over each other.
  */
 export function drawnLayoutIssues(program) {
   const { graphicSpec } = program;
@@ -94,6 +134,7 @@ export function drawnLayoutIssues(program) {
   const { width, height } = root.properties;
   const issues = [];
   const blocks = new Map();
+  const marks = markBlocksOf(graphicSpec);
   for (const [id] of leaves(graphicSpec.objects)) {
     const bounds = boundsOf(graphicSpec, id);
     if (bounds === undefined) continue;
@@ -102,13 +143,14 @@ export function drawnLayoutIssues(program) {
       issues.push({ property: "outside-canvas", ids: [id],
         message: `${id} covers ${box(bounds)}, outside the ${width}x${height} Canvas` });
     }
-    const block = guideBlockOf(id);
+    const block = guideBlockOf(id) ?? marks.get(id);
     if (block === undefined) continue;
     if (!blocks.has(block)) blocks.set(block, []);
     blocks.get(block).push({ id, bounds });
   }
   const entries = [...blocks].map(([block, parts]) => ({
     block,
+    marks: block.endsWith(":marks"),
     bounds: parts.reduce((all, { bounds }) => ({
       left: Math.min(all.left, bounds.left), right: Math.max(all.right, bounds.right),
       top: Math.min(all.top, bounds.top), bottom: Math.max(all.bottom, bounds.bottom)
@@ -124,10 +166,10 @@ export function drawnLayoutIssues(program) {
     for (let right = left + 1; right < entries.length; right += 1) {
       const a = entries[left], b = entries[right];
       if (!overlapping(a.bounds, b.bounds)) continue;
-      const hit = itemsOf(a).flatMap(first => itemsOf(b)
-        .filter(second => overlapping(first.bounds, second.bounds)).map(second => [first, second]))[0];
+      const hit = firstOverlap(a, itemsOf(a), b, itemsOf(b));
       if (hit) {
-        issues.push({ property: "guide-overlap", ids: [hit[0].id, hit[1].id],
+        const property = a.marks && b.marks ? "plot-overlap" : a.marks || b.marks ? "guide-over-marks" : "guide-overlap";
+        issues.push({ property, ids: [hit[0].id, hit[1].id],
           message: `${a.block} ${box(hit[0].bounds)} overlaps ${b.block} ${box(hit[1].bounds)}` });
       }
     }

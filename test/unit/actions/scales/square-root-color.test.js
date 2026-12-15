@@ -5,6 +5,7 @@ import { chart as basicChart } from "../../../../src/basic.js";
 import { mapSequentialColors } from "../../../../src/grammar/scales/color.js";
 import { serializeProgram, deserializeProgram } from "../../../../src/persistence.js";
 import { renderToSVG } from "../../../../src/renderers/svg.js";
+import { within } from "../../../support/numeric-assertions.js";
 
 const range = ["#000000", "#ffffff"];
 const rows = (values = [0, 25, 100]) => values.map((value, i) => ({ x:i + 1, y:i + 2, value, group:i < 2 ? "A" : "B" }));
@@ -14,7 +15,7 @@ function plot(values = [0, 25, 100], options = {}, guides = false, factory = cha
   return factory().createCanvas({ width:640, height:440, margin:100 }).createData({ values:rows(values) })
     .createScatterPlot({ id:"points", x:"x", y:"y", color:{ field:"value", fieldType:"quantitative", scale:scale(options) }, guides });
 }
-const close = (a,b) => assert.ok(Math.abs(a-b) < 1e-8, `${a} != ${b}`);
+const close = within(1e-8);
 
 test("square-root color stores raw data and domains while mapping signed square roots", () => {
   const p = plot();

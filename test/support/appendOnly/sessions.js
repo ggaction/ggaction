@@ -9,6 +9,13 @@ import {
 } from "./properties.js";
 import { findBase } from "./corpus.js";
 
+/**
+ * The first seed of a run that moves on every UTC day: days since 1970 times
+ * the run length, wrapped below a million seeds, so consecutive days cover
+ * new seeds (GGACTION_APPEND_ONLY_SEED=daily).
+ */
+export const dailyFirstSeed = (now, sequences) => 1 + (Math.floor(now / 86_400_000) * sequences) % 1_000_000;
+
 const asList = value => value === undefined ? undefined : [value].flat();
 
 /**

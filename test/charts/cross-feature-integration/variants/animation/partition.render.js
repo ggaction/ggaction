@@ -9,9 +9,10 @@ import { renderToPDFBuffer } from '../../../../../src/renderers/pdf.js';
 import { renderToSVG } from '../../../../../src/renderers/svg.js';
 import { sampleTransition } from '../../../../../src/animation.js';
 import { animationPartitionFrame } from '../../../../support/animation-partition-frame.js';
+import { testOutputURL } from '../../../../support/test-output.js';
 
 for (const rebased of [false, true]) test(`public ${rebased ? 'rebased' : 'native'} partition frames preserve current cells in PNG and vector PDF`, async () => {
-  const directory = new URL(`../../../../../.artifacts/test/png/charts/cross-feature-integration/animation/partition/${rebased ? 'rebased' : 'native'}/`, import.meta.url);
+  const directory = testOutputURL(`png/charts/cross-feature-integration/animation/partition/${rebased ? 'rebased' : 'native'}`);
   await mkdir(directory, { recursive: true });
   const { from, to, plan, frame, checks } = animationPartitionFrame(rebased);
   const png = await renderToPNGBuffer(frame), pdf = await renderToPDFBuffer(frame);

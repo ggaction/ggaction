@@ -10,9 +10,10 @@ import { renderToPNGBuffer } from '../../../../../src/renderers/png.js';
 import { renderToPDFBuffer } from '../../../../../src/renderers/pdf.js';
 import { renderToSVG } from '../../../../../src/renderers/svg.js';
 import { animationAssetEndpoints } from '../../../../support/animation-asset-frame.js';
+import { testOutputURL } from "../../../../support/test-output.js";
 
 test('offline exported frames retain embedded image and glyph interiors in PNG and PDF',async()=>{
-  const directory=new URL('../../../../../.artifacts/test/png/charts/cross-feature-integration/animation/',import.meta.url);
+  const directory=testOutputURL('png/charts/cross-feature-integration/animation');
   await mkdir(directory,{recursive:true});
   const bytes=await readFile(new URL('../../../../fixtures/fonts/metric-fixture.ttf',import.meta.url));
   const font={contentHash:createHash('sha256').update(bytes).digest('hex'),mimeType:'font/ttf',byteLength:bytes.length,

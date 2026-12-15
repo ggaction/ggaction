@@ -7,11 +7,11 @@ import { chromium } from "playwright";
 import { startStaticServer } from "../support/static-server.js";
 import { openBrowserPage, assertNoBrowserErrors, saveBrowserEvidence,
   closeBrowserWithEvidence } from "../support/browser.js";
+import { repositoryOutputPath } from "../support/test-output.js";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 test("Browser Canvas and SVG keep a subtitle-only ten-pixel line interval", async () => {
-  await mkdir(path.join(root, ".artifacts"), { recursive: true });
-  const directory = await mkdtemp(path.join(root, ".artifacts/subtitle-spacing-"));
+  const directory = repositoryOutputPath("subtitle-spacing");
   let server, browser;
   try {
     await writeFile(path.join(directory, "index.html"), '<!doctype html><canvas aria-label="Independent subtitle spacing"></canvas><div id="svg"></div><p id="status">Ready</p>');

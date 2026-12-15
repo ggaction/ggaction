@@ -4,10 +4,11 @@ import { layoutTrailRibbon, normalizeTrailOptions } from "../../../src/grammar/t
 import { flattenPathCommands, pathFillContains } from "../../../src/grammar/pathGeometry.js";
 import { resolvePathSubpaths } from "../../../src/grammar/pathTopology.js";
 import { signedPolygonArea } from "../../oracles/geometry.js";
+import { within } from "../../support/numeric-assertions.js";
 
 const p = (x, y, width) => ({ x, y, width });
 const pairs = result => result.commands.filter(command => command.op === "M" || command.op === "L").map(({ x, y }) => [x, y]);
-const close = (a, b) => assert.ok(Math.abs(a - b) <= 1e-10 * Math.max(1, Math.abs(b)), `${a} != ${b}`);
+const close = within(1e-10, { relative: true });
 
 test("Trail variable-width straight ribbon has literal normal offsets and trapezoid area", () => {
   const result = layoutTrailRibbon([p(0, 0, 2), p(10, 0, 6)]);

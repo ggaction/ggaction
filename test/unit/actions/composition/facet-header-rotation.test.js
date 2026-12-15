@@ -7,11 +7,12 @@ import { resolveTextBounds } from "../../../../src/core/textMetrics.js";
 import { resolveConcreteGraphicBounds } from "../../../../src/grammar/schemas/graphicBounds.js";
 import { resolveFacetProgramLayout } from "../../../../src/materialization/facets.js";
 import { createRegionChart, createFacetHeaderRotation } from "../../../../examples/facet-header-rotation/program.js";
+import { within } from "../../../support/numeric-assertions.js";
 
 const rotation = { value: -90, unit: "degrees" };
 const headers = p => p.graphicSpec.objects[`${p.compositionSpec.id}-headers`].items.map(x => x.properties);
 const config = p => p.materializationConfigs.facets[p.compositionSpec.id].headers;
-const close = (a, b) => assert(Math.abs(a - b) < 1e-10, `${a} != ${b}`);
+const close = within(1e-10);
 function initial(column = {}) {
   return createRegionChart().facet({ field: "region", columns: 1,
     headers: { fontSize: 12, fontWeight: 400, column: { side: "left", offset: 35, ...column } } });

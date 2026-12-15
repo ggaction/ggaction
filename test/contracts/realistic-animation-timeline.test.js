@@ -6,11 +6,12 @@ import { planTransition, sampleTransition, serializeAnimation, deserializeAnimat
 import { renderToSVG } from "../../src/renderers/svg.js";
 import { tidyTuesdaySourceRows, tidyTuesdayFixtureReport, releaseTidyTuesdaySourceCache } from "../support/datasets/tidytuesday.js";
 import { assertSvgIntegrity } from "../oracles/svg-integrity.js";
+import { within } from "../support/numeric-assertions.js";
 
 const sources = [{ id: "tt-us-births", field: "births" }, { id: "tt-trash-wheel", field: "Weight" },
   { id: "tt-stock-prices", field: "volume", eligible: row => row.stock_symbol === "AAPL" },
   { id: "tt-animal-rescues", field: "incident_notional_cost" }, { id: "tt-movie-profit", field: "production_budget" }];
-const close = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-9, `${actual} differs from ${expected}`);
+const close = within(1e-9);
 const geometry = (ownerKey, progress) => ({ target: { ownerKey },
   property: "geometry", kernel: "native-progress",
   keyframes: [{ timeMs: 0, value: 0 }, { timeMs: 50, value: progress }, { timeMs: 100, value: 1 }] });

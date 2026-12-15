@@ -10,6 +10,7 @@ import { assertDocumentationRendering, documentationEnvironment } from "../suppo
 import { testTutorialConsumers } from "../../scripts/tutorial-consumer.js";
 import { docInputs, datasetValues } from "../support/docs-inputs.js";
 import { renderToSVG } from "../../src/renderers/svg.js";
+import { repositoryOutputPath } from "../support/test-output.js";
 
 // A behavioural sentence beside a snippet is checked here, from the snippet's own results.
 function assertDocumentedClaims(example, results) {
@@ -36,7 +37,7 @@ function assertDocumentedClaims(example, results) {
 }
 
 const root = fileURLToPath(new URL("../..", import.meta.url));
-const directory = path.join(root, ".artifacts/test/docs/programs");
+const directory = repositoryOutputPath("docs-programs");
 await mkdir(directory, { recursive: true });
 
 for (const example of await documentationPrograms()) {

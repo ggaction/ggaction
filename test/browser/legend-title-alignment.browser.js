@@ -7,9 +7,9 @@ import {fileURLToPath} from "node:url";
 import {chromium} from "playwright";
 import {startStaticServer} from "../support/static-server.js";
 import {openBrowserPage, assertNoBrowserErrors, closeBrowserWithEvidence} from "../support/browser.js";
+import { repositoryOutputPath } from "../support/test-output.js";
 const root=fileURLToPath(new URL("../../",import.meta.url));
-test("Browser Canvas and SVG use the same top-title alignment without viewing pixels",async()=>{
-  await mkdir(path.join(root,".artifacts"),{recursive:true});const directory=await mkdtemp(path.join(root,".artifacts/legend-align-"));let server,browser;
+test("Browser Canvas and SVG use the same top-title alignment without viewing pixels",async()=>{const directory=repositoryOutputPath("legend-align");let server,browser;
   try{
     await writeFile(path.join(directory,"index.html"),'<!doctype html><canvas aria-label="Aligned legend title"></canvas><div id="svg"></div><p id="status">Ready</p>');
     server=await startStaticServer(root, { dependencies: "repository" });browser=await chromium.launch({headless:true});

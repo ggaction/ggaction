@@ -7,6 +7,7 @@ import { serializeProgram } from "../../../src/persistence.js";
 import { normalizeProjectionOptions } from "../../../src/grammar/geo/projectionOptions.js";
 import { normalizeGeoAnchorState, resolveGeoAnchorState, prepareGeoAnchorInterpolation, sampleGeoAnchorInterpolation } from "../../../src/grammar/animation/geoAnchor.js";
 import { projectGeoAnnotationAnimation, normalizeGeoAnnotationPresentation, resolveGeoAnnotationPresentation } from "../../../src/materialization/animation/geoAnnotation.js";
+import { within } from "../../support/numeric-assertions.js";
 
 const feature = (id, geometry) => ({ type: "Feature", id, properties: { id }, geometry });
 const point = (id, x, y) => feature(id, { type: "Point", coordinates: [x, y] });
@@ -17,7 +18,7 @@ const annotation = (program = base(), options = {}) => program.createGeoAnnotati
 const project = (program, namespaces) => projectGeoAnnotationAnimation(program, program.semanticSpec.layers.find(layer => layer.id === "note"), namespaces);
 const native = program => program.graphicSpec.objects.note.items.map(({ type, properties, identity }) => ({ type, properties, identity }));
 const copy = value => JSON.parse(JSON.stringify(value));
-const close = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-9, `${actual} !== ${expected}`);
+const close = within(1e-9);
 function parity(prepared, program) {
   const actual = resolveGeoAnnotationPresentation(prepared), expected = native(program);
   assert.equal(actual.length, expected.length);

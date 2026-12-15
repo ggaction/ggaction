@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { normalizePolarAnimationState, preparePolarInterpolation, samplePolarInterpolation, resolvePolarAnimationGeometry, interpolatePolarAngle, validatePolarAnimationState, unavailablePolarAnimation } from "../../../src/grammar/animation/polarState.js";
+import { within } from "../../support/numeric-assertions.js";
 const mapping="a".repeat(64),frame={centerX:100,centerY:100,availableRadius:100};
 const point=(theta=350,radius=40)=>({kind:"point",frame,mapping,points:[{theta,radius}],grid:[["a"]],policy:{}});
 const arc=(theta,endTheta)=>({kind:"arc",frame,mapping,points:[{theta,endTheta,innerRadius:20,radius:80}],grid:[["a"]],policy:{padAngle:0}});
 const at=(a,b,t)=>samplePolarInterpolation(preparePolarInterpolation(a,b),t);
-const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-10,`${a} != ${b}`);
+const near = within(1e-10);
 
 test("polar angles take the shortest seam with a positive half-turn tie and exact endpoints",()=>{
   assert.equal(interpolatePolarAngle(350,10,.5),360);

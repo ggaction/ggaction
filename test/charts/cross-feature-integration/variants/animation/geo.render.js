@@ -9,9 +9,10 @@ import { renderToPDFBuffer } from "../../../../../src/renderers/pdf.js";
 import { renderToSVG } from "../../../../../src/renderers/svgSerialization.js";
 import { sampleTransition } from "../../../../../src/animation/sample.js";
 import { animationGeoFrame, geoFrameVariants } from "../../../../support/animation-geo-frame.js";
+import { testOutputURL } from "../../../../support/test-output.js";
 
 for (const variant of geoFrameVariants) test(`renderer-ready Geo ${variant} preserves native camera midpoint in native PNG and PDF`, async () => {
-  const directory = new URL(`../../../../../.artifacts/test/png/charts/cross-feature-integration/animation/geo/${variant}/`, import.meta.url);
+  const directory = testOutputURL(`png/charts/cross-feature-integration/animation/geo/${variant}`);
   await mkdir(directory, { recursive: true });
   const { from, to, plan, frame, checks, native } = animationGeoFrame(variant);
   const png = await renderToPNGBuffer(frame), pdf = await renderToPDFBuffer(frame);

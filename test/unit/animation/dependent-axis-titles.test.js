@@ -6,12 +6,13 @@ import { planTransition, sampleTransition, serializeAnimation, deserializeAnimat
 import { exportTransitionPlan, restoreTransitionPlan } from "../../../src/animation/planner.js";
 import { serializeProgram } from "../../../src/persistence.js";
 import { ANIMATION_GUIDE_VERSION } from "../../../src/grammar/animation/guideState.js";
+import { within } from "../../support/numeric-assertions.js";
 
 const base = (factory = chart, width = 700, height = 600) => factory().createCanvas({ width, height, margin: 150 })
   .createData({ values: [{ x: 0, y: 0 }, { x: 10, y: 10 }] }).createPointMark().encodeX({ field: "x" }).encodeY({ field: "y" });
 const plan = (from, to) => planTransition({ from, to, options: { durationMs: 100, easing: "linear" } });
 const titles = frame => frame.decisions.flatMap((decision, index) => decision.role !== "guide-title" ? [] : [{ decision, node: frame.scene.nodes[index] }]);
-const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} != ${b}`);
+const near = within(1e-9);
 function equalTitle(frame, native, channel) {
   const item = titles(frame).find(item => JSON.parse(item.decision.guideKey)[2] === channel), expected = native.graphicSpec.objects[`${channel}AxisTitle`];
   assert.equal(item.decision.kernel, "guide-geometry");

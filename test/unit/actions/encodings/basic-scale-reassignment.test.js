@@ -8,6 +8,7 @@ import {serializeProgram, deserializeProgram} from "../../../../src/persistence.
 import {renderToSVG} from "../../../../src/renderers/svg.js";
 import {decodeValue} from "../../../../src/persistence/codec.js";
 import {createCanvas} from "@napi-rs/canvas";
+import { assertRefusedUntouched } from "../../../support/program-state.js";
 
 const rows = Object.freeze([
   {x:0,y:1,g:"a",size:1}, {x:1,y:2,g:"a",size:1},
@@ -25,9 +26,7 @@ function equivalent(actual, expected) {
   assert.deepEqual(actual.guideConfigs,expected.guideConfigs);
   assert.equal(renderToSVG(actual),renderToSVG(expected));
 }
-function atomic(p, apply, match) {
-  const before=serializeProgram(p);assert.throws(()=>apply(p),match);assert.equal(serializeProgram(p),before);
-}
+const atomic = assertRefusedUntouched;
 
 for (const withLegend of [false,true]) {
   test(`Basic dash reassignment matches Full with legend=${withLegend}`,()=>{

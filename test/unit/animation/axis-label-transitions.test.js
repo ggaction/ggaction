@@ -8,13 +8,14 @@ import { projectAnimationEndpoint } from "../../../src/animation/endpoints.js";
 import { projectGuideAnimationState } from "../../../src/materialization/animation/guides.js";
 import { validateAnimationGuides } from "../../../src/animation/guideTracks.js";
 import { prepareAxisAnimationLayout, normalizeAxisLabelAnimationState, prepareAxisLabelInterpolation, sampleAxisLabelInterpolation } from "../../../src/materialization/animation/axisLabelState.js";
+import { within } from "../../support/numeric-assertions.js";
 
 const base = () => chart().createCanvas({ width: 500, height: 400, margin: 80 })
   .createData({ values: [{ x: 0, y: 0 }, { x: 10, y: 10 }] }).createPointMark().encodeX({ field: "x" }).encodeY({ field: "y" });
 const plan = (from, to) => planTransition({ from, to, options: { durationMs: 100, easing: "linear" } });
 const project = p => { const e = projectAnimationEndpoint(p); return { ...e, guides: projectGuideAnimationState(p, e) }; };
 const labels = frame => frame.decisions.flatMap((decision, index) => decision.role === "guide-labels" ? [{ decision, node: frame.scene.nodes[index] }] : []);
-const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} != ${b}`);
+const near = within(1e-9);
 const roundtrip = p => { const restored = deserializeAnimation(serializeAnimation(p)).plan;
   for (const time of [0, 25, 50, 75, 100]) assert.deepEqual(sampleTransition(restored, time), sampleTransition(p, time)); };
 

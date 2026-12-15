@@ -2,6 +2,7 @@ import { spawnSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { testOutputPath } from "./test-output.js";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const compiler = path.join(root, "node_modules/typescript/bin/tsc");
@@ -14,8 +15,7 @@ export function compileTypeScript(args, options = {}) {
   const result = spawnSync(process.execPath, [compiler, ...args], {
     cwd: root, encoding: "utf8", timeout: 60_000, ...options
   });
-  const directory = path.join(root, ".artifacts/types");
-  mkdirSync(directory, { recursive: true });
+  const directory = testOutputPath("types");
   writeFileSync(path.join(directory, `${process.pid}-${++sequence}.json`), JSON.stringify({
     compilerVersion: version, node: process.version, args,
     cwd: options.cwd ?? root, status: result.status, signal: result.signal,

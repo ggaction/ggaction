@@ -7,7 +7,6 @@
     "contracts/realistic-animation-timeline.test.js": 2038,
     "contracts/dataset-fixtures.test.js": 22252,
     "contracts/generated-lifecycle-scenarios.test.js": 20882,
-    "contracts/generated-scenario-effective-factors.test.js": 2529,
     "contracts/generated-scenario-feature-coverage.test.js": 44770,
     "contracts/realistic-arc-legend-layout.test.js": 67117,
     "contracts/realistic-axis-facet-owner-witness.test.js": 60773,

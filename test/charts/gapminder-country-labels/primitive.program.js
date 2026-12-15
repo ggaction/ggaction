@@ -3,6 +3,7 @@ import {
   resolveLabelLayoutOracle,
   resolveLeaderSegment
 } from "../../oracles/label-layout.js";
+import { productionTextBounds } from "../../support/text-bounds.js";
 import { LABEL_LAYOUT, createCountryRows } from "./fixture.js";
 
 function labelInputs(base) {
@@ -65,7 +66,7 @@ export function createGapminderCountryLabelPrimitiveResult(gapminder) {
     padding: LABEL_LAYOUT.padding,
     maxDisplacement: LABEL_LAYOUT.maxDisplacement,
     bounds: LABEL_LAYOUT.plot
-  });
+  }, productionTextBounds);
   const leaders = resolution.items
     .map(resolveLeaderSegment)
     .filter(Boolean);

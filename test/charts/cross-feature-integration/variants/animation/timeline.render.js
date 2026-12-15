@@ -9,9 +9,10 @@ import { renderToPDFBuffer } from '../../../../../src/renderers/pdf.js';
 import { renderToSVG } from '../../../../../src/renderers/svg.js';
 import { render } from '../../../../../src/renderers/canvas/index.js';
 import { animationTimelineFrame } from '../../../../support/animation-timeline-frame.js';
+import { testOutputURL } from "../../../../support/test-output.js";
 
 for (const mode of ['retimed', 'priority', 'rebased']) test(`public ${mode} timeline renders the current solid color in Canvas, PNG and vector PDF`, async () => {
-  const directory = new URL(`../../../../../.artifacts/test/png/charts/cross-feature-integration/animation/timeline/${mode}/`, import.meta.url);
+  const directory = testOutputURL(`png/charts/cross-feature-integration/animation/timeline/${mode}`);
   await mkdir(directory, { recursive: true });
   const { frame, point: [x, y], rgba } = animationTimelineFrame(mode);
   const canvas = createCanvas(1, 1); render(frame, canvas.getContext('2d'));

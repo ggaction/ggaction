@@ -2,10 +2,11 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { layoutPyramidStages, normalizePyramidOptions } from "../../../src/grammar/pyramid/layout.js";
 import { signedPolygonArea } from "../../oracles/geometry.js";
+import { within } from "../../support/numeric-assertions.js";
 
 const rows = values => values.map((value, index) => ({ key: `stage-${index}`, value }));
 const layout = (values = [100, 60, 20], patch = {}) => layoutPyramidStages(rows(values), { width: 100, height: 90, ...patch });
-const close = (actual, expected) => assert.ok(Math.abs(actual - expected) <= 1e-10 * Math.max(1, Math.abs(expected)), `${actual} != ${expected}`);
+const close = within(1e-10, { relative: true });
 
 test("stage widths and literal polygons preserve input order and a flat final stage", () => {
   const result = layout();

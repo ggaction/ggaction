@@ -6,6 +6,7 @@ import { serializeProgram, deserializeProgram } from "../../../../src/persistenc
 import { validateLegendGroupState } from "../../../../src/grammar/legendGroups.js";
 import { collectGuideConfigReferences } from "../../../../src/core/resourceReferences.js";
 import { getErrorDetails } from "../../../../src/core/diagnostics.js";
+import { within } from "../../../support/numeric-assertions.js";
 
 const values = [{ x: 1, y: 2, g: "A", n: 1 }, { x: 2, y: 3, g: "B", n: 2 }];
 function base(width = 1000) {
@@ -213,7 +214,7 @@ function independentSharedFrame(program) {
 
 function assertSharedAnchor(program, placement) {
   const { plot, legend } = independentSharedFrame(program);
-  const close = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-8, `${actual} versus ${expected}`);
+  const close = within(1e-8);
   if (placement.at !== undefined) {
     close(legend.left - plot.left, placement.at.x);
     close(legend.top - plot.top, placement.at.y);

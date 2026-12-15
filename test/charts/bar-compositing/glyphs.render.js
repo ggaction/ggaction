@@ -10,13 +10,14 @@ import { createBlendGlyphProgram } from "../../../examples/bar-compositing/progr
 import { createPrimitiveGlyphProgram } from "./primitive.program.js";
 import { assertEquivalentMeaning } from "../../support/identity-equivalence.js";
 import { renderWithNativeTrace } from "../../support/native-canvas-trace.js";
+import { testOutputURL } from "../../support/test-output.js";
 async function pixels(buffer) { const image = await loadImage(buffer), c = createCanvas(200, 160); c.getContext("2d").drawImage(image, 0, 0); return c.getContext("2d").getImageData(0, 0, 200, 160).data; }
 test("public blended glyphs match independent primitive geometry, drawing and PNG/PDF pixels", async () => {
   for (const type of ["point", "rect", "line", "text"]) for (const blend of ["multiply", "screen", "difference"]) {
     const options = { type, blend }, p = createBlendGlyphProgram(options), primitive = createPrimitiveGlyphProgram(options);
     assertEquivalentMeaning(p.graphicSpec, primitive.graphicSpec);
     assert.deepEqual(renderWithNativeTrace(p, { width: 200, height: 160 }), renderWithNativeTrace(primitive, { width: 200, height: 160 }));
-    const directory = fileURLToPath(new URL(`../../../.artifacts/test/png/charts/bar-compositing/glyph-${type}-${blend}/`, import.meta.url));
+    const directory = fileURLToPath(testOutputURL(`png/charts/bar-compositing/glyph-${type}-${blend}`));
     await mkdir(directory, { recursive: true });
     const results = [];
     for (const [kind, program] of [["public", p], ["primitive", primitive]]) {

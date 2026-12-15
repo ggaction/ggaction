@@ -62,7 +62,8 @@ test("mutation helpers reject collisions and numeric overflow without changing i
 // Qualification reports distinguish selected real data from synthetic stress overlays.
 const { datasetProfile } = await import("../support/datasets/profile.js");
 const { mkdir, writeFile } = await import("node:fs/promises");
-const output = new URL("../../.artifacts/corpus/", import.meta.url);
+const { testOutputURL } = await import("../support/test-output.js");
+const output = testOutputURL("corpus");
 await mkdir(output, { recursive: true });
 const reports = [];
 test.after(async () => {

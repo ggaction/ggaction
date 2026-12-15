@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { resolveLabelLayoutOracle } from "../../oracles/label-layout.js";
-import { resolveTextBounds } from "../../../src/core/textMetrics.js";
+import { productionTextBounds } from "../../support/text-bounds.js";
 
 import {
   DEFAULT_LABEL_LAYOUT_GEOMETRY,
@@ -234,8 +234,7 @@ test("indexed collision search retains ordered brute-force placement and warning
       bounds: { left: -100, right: 150, top: -100, bottom: 150 } };
     // Hold measured rectangles constant to independently check the collision
     // solver against the brute-force oracle, rather than its legacy font model.
-    const actual = resolveLabelLayout(options), expected = resolveLabelLayoutOracle(options,
-      (item, offset = { x: 0, y: 0 }) => resolveTextBounds({ ...item, x: item.x + offset.x, y: item.y + offset.y }));
+    const actual = resolveLabelLayout(options), expected = resolveLabelLayoutOracle(options, productionTextBounds);
     assert.deepEqual(actual.items.map(item => [item.id, item.dx, item.dy]), expected.items.map(item => [item.id, item.dx, item.dy]));
     assert.deepEqual(actual.warnings, expected.warnings);
     assert.equal(actual.overlapBefore, expected.overlapBefore);

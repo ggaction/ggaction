@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { resolve } from "node:path";
 import test from "node:test";
 
 import { render } from "../../../src/index.js";
@@ -10,6 +9,7 @@ import { renderToSVG } from "../../../src/renderers/svg.js";
 import { createMockCanvasContext } from "../../support/canvas.js";
 
 import { visualVariants } from "./manifest.js";
+import { testOutputPath } from "../../support/test-output.js";
 
 test("renders every Tick visual target in Canvas, SVG, PNG, and PDF", async () => {
   for (const variant of visualVariants) {
@@ -17,8 +17,7 @@ test("renders every Tick visual target in Canvas, SVG, PNG, and PDF", async () =
     const userFacing = variant.userFacing();
     const primitiveCanvas = createMockCanvasContext();
     const userFacingCanvas = createMockCanvasContext();
-    const artifactRoot = resolve(
-      ".artifacts/test/renderers/charts/marks",
+    const artifactRoot = testOutputPath("renderers/charts/marks",
       variant.chart,
       variant.variant
     );

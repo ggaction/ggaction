@@ -8,10 +8,11 @@ import { createInteractionSession } from '../../../src/interaction.js';
 import { getMarkItems } from '../../../src/inspection.js';
 import { animationFrameProvenance } from '../../../src/animation/frameProvenance.js';
 import { animationAppearanceFrame } from '../../support/animation-appearance-frame.js';
+import { within } from "../../support/numeric-assertions.js";
 
 const options = { durationMs: 100, easing: 'linear' };
 const plan = (from, to) => planTransition({ from, to, options });
-const close = (a, b) => assert.ok(Math.abs(a - b) < 1e-10, `${a} vs ${b}`);
+const close = within(1e-10);
 const circle = frame => frame.scene.nodes.find(node => node.type === 'circle');
 
 test('public solid style and geometry share a versioned current frame with exact native endpoints', () => {

@@ -41,7 +41,8 @@ test("discovers every normal, render, and browser test recursively exactly once"
     ...collectTestFiles("all", testRoot),
     ...collectTestFiles("realistic", testRoot),
     ...collectTestFiles("render", testRoot),
-    ...collectTestFiles("browser", testRoot)
+    ...collectTestFiles("browser", testRoot),
+    ...collectTestFiles("installed", testRoot)
   ];
 
   assert.deepEqual(new Set(discovered), new Set(candidates));
@@ -59,7 +60,7 @@ test("separates network-backed corpus sweeps from source coverage", () => {
   const normal = collectTestFiles("all", testRoot);
   const realistic = collectTestFiles("realistic", testRoot);
 
-  assert.equal(realistic.length, 66);
+  assert.equal(realistic.length, 64);
   assert.equal(realistic.every(file => file.endsWith(".test.js")), true);
   assert.equal(realistic.some(file => file.endsWith(
     `${path.sep}dataset-fixtures.test.js`
@@ -114,6 +115,34 @@ test("separates network-backed corpus sweeps from source coverage", () => {
     new Set(collectTestFiles("coverage", testRoot)),
     new Set(normal)
   );
+});
+
+test("keeps Chromium and installed-package files out of the default suite and runs them in CI", () => {
+  const normal = collectTestFiles("all", testRoot).map(file => path.relative(testRoot, file).split(path.sep).join("/"));
+  const browser = collectTestFiles("browser", testRoot).map(file => path.relative(testRoot, file).split(path.sep).join("/"));
+  const installed = collectTestFiles("installed", testRoot).map(file => path.relative(testRoot, file).split(path.sep).join("/"));
+  for (const file of ["docs/interaction-regressions.test.js", "unit/support/failure-artifacts.test.js"]) {
+    assert.equal(normal.includes(file), false, file);
+    assert.equal(browser.includes(file), true, file);
+  }
+  assert.deepEqual(installed, ["contracts/installed-native-families.test.js"]);
+  // The scenario factors need no corpus, so they run in the default suite.
+  assert.equal(normal.includes("contracts/generated-scenario-effective-factors.test.js"), true);
+  // No default-suite file launches Chromium itself.
+  for (const file of normal) {
+    assert.doesNotMatch(readFileSync(path.join(testRoot, file), "utf8"), /chromium\.launch\(/, file);
+  }
+  // npm test on Node 20 (test), 22 (coverage) and 24 (node-spread).
+  const testJob = ciWorkflow.slice(ciWorkflow.indexOf("\n  test:"), ciWorkflow.indexOf("\n  node-spread:"));
+  const spreadJob = ciWorkflow.slice(ciWorkflow.indexOf("\n  node-spread:"), ciWorkflow.indexOf("\n  realistic-data:"));
+  assert.match(testJob, /node-version: 20/);
+  assert.match(testJob, /npm test/);
+  assert.match(testJob, /npm run test:browser/);
+  assert.match(spreadJob, /node-version: \[24\]/);
+  assert.match(spreadJob, /-- npm test/);
+  assert.match(testJob, /GGACTION_APPEND_ONLY_SEQUENCES: 300/);
+  assert.match(testJob, /GGACTION_APPEND_ONLY_SEED: daily/);
+  assert.match(ciWorkflow, /npm run test:installed/);
 });
 
 test("shards realistic CI after preparing its dataset cache once", () => {
@@ -314,7 +343,8 @@ test("maps every named capability entry to an exact file or prefix", () => {
     ...collectTestFiles("all", testRoot),
     ...collectTestFiles("realistic", testRoot),
     ...collectTestFiles("render", testRoot),
-    ...collectTestFiles("browser", testRoot)
+    ...collectTestFiles("browser", testRoot),
+    ...collectTestFiles("installed", testRoot)
   ];
   assert.deepEqual(Object.keys(TEST_CAPABILITIES), [...Object.keys(TEST_CAPABILITIES)].sort());
   for (const [name, entries] of Object.entries(TEST_CAPABILITIES)) {
@@ -333,7 +363,7 @@ test("maps every named capability entry to an exact file or prefix", () => {
       );
     }
     assert.equal(
-      ["all", "realistic", "render", "browser"].some(suite =>
+      ["all", "realistic", "render", "browser", "installed"].some(suite =>
         collectTestFiles(suite, testRoot, [`capability:${name}`]).length > 0
       ),
       true,

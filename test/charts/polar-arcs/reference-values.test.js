@@ -20,10 +20,9 @@ import {
   createNightingaleRoseReference,
   referenceRadialAxisTitle
 } from "./reference-values.js";
+import { within } from "../../support/numeric-assertions.js";
 
-function close(actual, expected, tolerance = 1e-9) {
-  assert.ok(Math.abs(actual - expected) <= tolerance, `${actual} ~= ${expected}`);
-}
+const close = within(1e-9);
 
 function assertFiniteClosedSectors(sectors) {
   for (const sector of sectors) {

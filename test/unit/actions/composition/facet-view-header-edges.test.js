@@ -7,9 +7,10 @@ import { measureFacetContentChildren } from "../../../../src/materialization/fac
 import { resolveConcreteGraphicBounds } from "../../../../src/grammar/schemas/graphicBounds.js";
 import { resolveGraphicBounds } from "../../../../src/layout/canvas.js";
 import { resolveTextBounds } from "../../../../src/core/textMetrics.js";
+import { within } from "../../../support/numeric-assertions.js";
 
 const OFFSET = 11;
-const close = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} != ${b}`);
+const close = within(1e-9);
 const whole = value => Math.abs(value - Math.round(value)) < 1e-9;
 
 // A panel whose data tops out at 100 gets a tick label on the plot top; one that

@@ -5,13 +5,14 @@ import { chart as basicChart } from "../../../src/basic.js";
 import { planTransition, sampleTransition, serializeAnimation, deserializeAnimation, exportAnimationFrames } from "../../../src/animation.js";
 import { exportTransitionPlan, restoreTransitionPlan } from "../../../src/animation/planner.js";
 import { animationFrameProvenance } from "../../../src/animation/frameProvenance.js";
+import { within } from "../../support/numeric-assertions.js";
 
 const base = () => chart().createCanvas({ width: 500, height: 400, margin: 80 })
   .createData({ id: "d", values: [{ id: "a", x: 0, y: 0 }, { id: "b", x: 10, y: 10 }], keyField: "id" })
   .createPointMark({ id: "points", data: "d" }).encodeX({ field: "x" }).encodeY({ field: "y" });
 const axis = (values = [0, 5, 10]) => base().createXAxis({ ticksAndLabels: { values }, title: false });
 const plan = (from, to) => planTransition({ from, to, options: { durationMs: 100, easing: "linear" } });
-const near = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-10, `${actual} != ${expected}`);
+const near = within(1e-10);
 const guides = frame => frame.decisions.flatMap((decision, index) => decision.guideKey === undefined ? []
   : [{ decision, node: frame.scene.nodes[index], key: JSON.parse(decision.guideKey) }]);
 

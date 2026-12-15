@@ -9,9 +9,10 @@ import { renderToPDFBuffer } from "../../../../../src/renderers/pdf.js";
 import { renderToSVG } from "../../../../../src/renderers/svgSerialization.js";
 import { sampleTransition } from "../../../../../src/animation/sample.js";
 import { animationPointFrame } from "../../../../support/animation-point-frame.js";
+import { testOutputURL } from "../../../../support/test-output.js";
 
 for(const rebased of [false,true])test(`renderer-ready ${rebased?"rebased":"native"} point frames preserve endpoints and logarithmic middle pixels`, async () => {
-  const directory = new URL(`../../../../../.artifacts/test/png/charts/cross-feature-integration/animation/${rebased?"rebased":"native"}/`, import.meta.url);
+  const directory = testOutputURL(`png/charts/cross-feature-integration/animation/${rebased?"rebased":"native"}`);
   await mkdir(directory, { recursive: true });
   const { from, to, plan, frame, checks } = animationPointFrame(rebased);
   const png = await renderToPNGBuffer(frame), pdf = await renderToPDFBuffer(frame);

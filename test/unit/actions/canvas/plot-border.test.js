@@ -4,6 +4,7 @@ import test from "node:test";
 import { chart } from "../../../../src/index.js";
 import { chart as basicChart } from "../../../../src/basic.js";
 import { serializeProgram, deserializeProgram } from "../../../../src/persistence.js";
+import { within } from "../../../support/numeric-assertions.js";
 
 const rows = Object.freeze([
   Object.freeze({ x: 0, y: 0, group: "A" }),
@@ -11,7 +12,7 @@ const rows = Object.freeze([
   Object.freeze({ x: 2, y: 1, group: "A" })
 ]);
 const layout = Object.freeze({ width: 420, height: 320, margin: 40 });
-const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} != ${b}`);
+const near = within(1e-9);
 
 // Independent stroke geometry: an inset rect centerline keeps all four painted
 // outer edges on the declared plot rectangle, without changing its dimensions.

@@ -4,6 +4,7 @@ import { chart } from "../../../../src/index.js";
 import { chart as basicChart } from "../../../../src/basic.js";
 import { unionConcreteGraphicBounds } from "../../../../src/grammar/schemas/graphicBounds.js";
 import { resolveSingleHorizontalLegendPlacement } from "../../../../src/layout/legendLane.js";
+import { within } from "../../../support/numeric-assertions.js";
 
 const kinds = ["color", "series", "gradient", "interval", "size", "opacity", "strokeWidth"];
 function base(kind, factory = chart) {
@@ -23,7 +24,7 @@ function bounds(p) {
   return unionConcreteGraphicBounds(p.graphicSpec, Object.keys(p.graphicSpec.objects)
     .filter(id => id.includes("Legend") || id.startsWith("colorGradient")));
 }
-function near(actual, expected) { assert.ok(Math.abs(actual - expected) < 1e-8, `${actual} != ${expected}`); }
+const near = within(1e-8);
 function assertAligned(p, { position, align, offset }, left = 300, right = 900) {
   const b = bounds(p);
   near(align === "left" ? b.left : align === "right" ? b.right : (b.left + b.right) / 2,

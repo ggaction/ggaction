@@ -10,7 +10,8 @@ import { namespaceGraphicId } from "../../../../src/materialization/compositionS
 import { resolveConcreteGraphicBounds } from "../../../../src/grammar/schemas/graphicBounds.js";
 import { serializeProgram, deserializeProgram } from "../../../../src/persistence.js";
 import { getErrorDetails } from "../../../../src/diagnostics.js";
-const close = (a, b) => assert.ok(Math.abs(a - b) < 1e-8, `${a} != ${b}`);
+import { within } from "../../../support/numeric-assertions.js";
+const close = within(1e-8);
 function checkFacet(facet, domain) {
   const { layout } = resolveFacetProgramLayout(facet), columns = new Map(), footers = [];
   for (const placement of layout.children) {

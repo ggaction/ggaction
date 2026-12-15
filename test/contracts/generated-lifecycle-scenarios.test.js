@@ -27,6 +27,36 @@ function directTraceOperations(program, operations = new Set()) {
   return operations;
 }
 
+const namedResources = args => [args?.id, args?.target].filter(value => typeof value === "string");
+
+// Calls whose effect the final chart still shows: a call on a resource that a
+// later call of the same chart removes leaves nothing drawn, so it is not
+// evidence that the action works (a removal itself is: the resource is gone).
+function renderedTraceOperations(program, operations = new Set()) {
+  for (const owner of programTraceOwners(program)) {
+    const children = owner.trace?.children ?? [];
+    children.forEach((child, index) => {
+      const names = namedResources(child.args);
+      const removedLater = !child.op.startsWith("remove") && names.length > 0 &&
+        children.slice(index + 1).some(later => later.op.startsWith("remove") &&
+          namedResources(later.args).some(name => names.includes(name)));
+      if (!removedLater) operations.add(child.op);
+    });
+  }
+  return operations;
+}
+
+// Actions whose only scenario call is on a resource removed later in the same
+// chart. Each needs a scenario whose final chart keeps it; the list may only
+// shrink, so no new action is claimed covered by a create-then-remove fixture.
+const COVERED_ONLY_BEFORE_REMOVAL = Object.freeze([
+  "bindMarkData", "createImageMark", "createPartitionPlot", "createScatterPlot", "createStripPlot",
+  "createTickMark", "editColorScale", "editImageMark", "editLegend", "editLegendBlock", "editLegendBorder",
+  "editLegendLabels", "editLegendLayout", "editLegendSymbols", "editLegendTitle", "editPartitionPlot",
+  "editRadarPlot", "editShapeScale", "editSizeScale", "editTickMark", "editXScale", "editYScale",
+  "encodePathOrder", "insertCompositionChild", "jitterPoints", "orderCategories", "packPoints"
+]);
+
 function buildLifecycleRecipe(id, overrides = {}) {
   const recipe = LIFECYCLE_SCENARIO_RECIPES.find(candidate => candidate.id === id);
   assert.ok(recipe, `unknown lifecycle recipe: ${id}`);
@@ -120,9 +150,12 @@ test("calls every user-facing action directly from a generated scenario root", (
     includeTidyTuesday: false
   });
   const directOperations = new Set();
+  const renderedOperations = new Set();
 
   for (const descriptor of descriptors) {
-    directTraceOperations(buildScenario(descriptor), directOperations);
+    const program = buildScenario(descriptor);
+    directTraceOperations(program, directOperations);
+    renderedTraceOperations(program, renderedOperations);
   }
 
   assert.equal(publicActions.length, 382);
@@ -149,6 +182,11 @@ test("calls every user-facing action directly from a generated scenario root", (
     publicActions.filter(operation => !directOperations.has(operation)),
     []
   );
+  const unrendered = publicActions.filter(operation => !renderedOperations.has(operation)).sort();
+  assert.deepEqual(unrendered.filter(operation => !COVERED_ONLY_BEFORE_REMOVAL.includes(operation)), [],
+    "an action is covered by a chart that keeps its effect, not by a call on a resource removed later");
+  assert.deepEqual(COVERED_ONLY_BEFORE_REMOVAL.filter(operation => !unrendered.includes(operation)), [],
+    "these actions are now covered by a chart that keeps them: remove them from COVERED_ONLY_BEFORE_REMOVAL");
 });
 
 test("retains direct action effects in final semantic and graphic state", () => {

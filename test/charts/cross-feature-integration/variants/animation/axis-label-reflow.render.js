@@ -9,9 +9,10 @@ import { renderToPNGBuffer } from "../../../../../src/renderers/png.js";
 import { renderToPDFBuffer } from "../../../../../src/renderers/pdf.js";
 import { renderToSVG } from "../../../../../src/renderers/svg.js";
 import { nativeAxisReflowFontFrame } from "../../../../support/animation-axis-reflow-node.js";
+import { testOutputURL } from "../../../../support/test-output.js";
 
 for(const dependencies of [false,true]) test(`dynamic axis lines${dependencies?" and dependent title/legend":""} use current native font layout in Canvas, PNG, SVG and vector PDF`,async()=>{
-  const {frame,expected}=await nativeAxisReflowFontFrame({dependencies}),width=dependencies?470:330,height=dependencies?400:300,directory=new URL(`../../../../../.artifacts/test/png/charts/cross-feature-integration/animation/axis-label-reflow/${dependencies?"dependencies":"labels"}/`,import.meta.url);
+  const {frame,expected}=await nativeAxisReflowFontFrame({dependencies}),width=dependencies?470:330,height=dependencies?400:300,directory=testOutputURL(`png/charts/cross-feature-integration/animation/axis-label-reflow/${dependencies?"dependencies":"labels"}`);
   await mkdir(directory,{recursive:true});
   const fonts=await prepareFontRendering(frame,{register:request=>{
     const key=GlobalFonts.register(request.bytes,request.family);assert.ok(key);
