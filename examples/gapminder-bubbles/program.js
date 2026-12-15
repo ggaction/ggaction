@@ -29,7 +29,7 @@ export const bubbleOptions = {
 
 export function createGapminderBubbles(gapminder, year = 2005) {
   return chart()
-    .createCanvas({ width: 820, height: 500, margin: { top: 70, right: 220, bottom: 60, left: 70 } })
+    .createCanvas({ width: 820, height: 500 })
     .createData({ id: "countries", keyField: "country", values: gapminderCountries(gapminder, year) })
     .createScatterPlot(bubbleOptions)
     .createTitle({ text: `Health and family size, ${year}`, subtitle: "Bubble area is population · 62 Gapminder countries" });

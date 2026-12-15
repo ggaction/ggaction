@@ -39,7 +39,7 @@ function names(rows, minimumPopulation) {
 export function createWorldPopulationTreemap(gapminder) {
   const rows = populationRows(gapminder);
   return chart()
-    .createCanvas({ width: 960, height: 600, margin: { top: 80, right: 20, bottom: 20, left: 20 } })
+    .createCanvas({ width: 960, height: 600 })
     .createData({ id: "population", values: rows })
     .createHierarchyData({ id: "regions", data: "population", groupFields: ["region", "country"], value: "population" })
     .layoutHierarchy({ id: "treemap", method: "treemap", options: { size: [920, 500], padding: 18, method: "squarify" } })
@@ -56,7 +56,7 @@ export function createWorldPopulationTreemap(gapminder) {
 export function createWorldPopulationSunburst(gapminder) {
   const rows = populationRows(gapminder);
   return chart()
-    .createCanvas({ width: 760, height: 640, margin: { top: 80, right: 20, bottom: 20, left: 20 } })
+    .createCanvas({ width: 760, height: 640 })
     .createData({ id: "population", values: rows })
     .createHierarchyData({ id: "regions", data: "population", groupFields: ["region", "country"], value: "population" })
     .layoutHierarchy({ id: "partition", method: "partition" })

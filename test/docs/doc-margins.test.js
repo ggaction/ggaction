@@ -40,7 +40,8 @@ test("every documentation program that passes a margin says why", () => {
       const region = regions.find(candidate => candidate.start <= match.index && match.index <= candidate.end);
       const banner = source.slice(Math.max(0, match.index - 1200), match.index)
         .match(/<!-- snippet-context:start -->([\s\S]*?)<!-- snippet-context:end -->\s*$/)?.[1] ?? "";
-      const stated = region ? region.text.includes(MARGIN_NOTE)
+      // The reason comes before the program a reader copies.
+      const stated = region ? source.slice(region.start, match.index).includes(MARGIN_NOTE)
         : banner.includes(MARGIN_NOTE) || /\bmargins?\b/i.test(proseBefore(source, match.index));
       if (stated) explained += 1;
       else unexplained.push(`${page}:${source.slice(0, match.index).split("\n").length}`);
@@ -48,4 +49,33 @@ test("every documentation program that passes a margin says why", () => {
   }
   assert.deepEqual(unexplained, [], "pass no margin, or say on the page why this program needs one");
   assert.ok(explained > 0);
+});
+
+// Examples that keep a margin for a recorded reason other than a pixel baseline.
+const MARGIN_KEPT = Object.freeze({
+  // Without its margin, encodeR({ field, mapping: false }) after createRosePlot
+  // re-measures the guides and the measured arc refuses ("Measured Arc requires
+  // equal-angle categorical theta and count or sum radius."): a library defect.
+  "readme-rose-sequence": "measured rose layout refuses a value radius"
+});
+
+// An example passes no margin unless it is a pixel-comparison fixture: a chart
+// slice under test/charts draws its hand-placed primitive baseline from it.
+test("an example sizes a margin only when a primitive baseline is drawn from it", () => {
+  const examples = new URL("examples/", root);
+  const charts = new URL("test/charts/", root);
+  const files = directory => readdirSync(directory, { withFileTypes: true }).flatMap(entry =>
+    entry.isDirectory() ? files(new URL(`${entry.name}/`, directory)) : entry.name.endsWith(".js") ? [new URL(entry.name, directory)] : []);
+  const chartFiles = files(charts);
+  const fixtures = new Set();
+  for (const file of chartFiles) {
+    const slice = file.href.slice(charts.href.length).split("/")[0];
+    const hasBaseline = chartFiles.some(other => other.href.startsWith(new URL(`${slice}/`, charts).href) && other.href.endsWith("primitive.program.js"));
+    if (!hasBaseline) continue;
+    for (const match of readFileSync(file, "utf8").matchAll(/examples\/([a-z0-9-]+)\//g)) fixtures.add(match[1]);
+  }
+  const sized = readdirSync(examples, { withFileTypes: true }).filter(entry => entry.isDirectory()).map(entry => entry.name)
+    .filter(name => files(new URL(`${name}/`, examples)).some(file => /\bmargin\s*[:=]|\bmargin\b\s*[,}]/.test(readFileSync(file, "utf8"))));
+  assert.deepEqual(sized.filter(name => !fixtures.has(name) && !(name in MARGIN_KEPT)), [],
+    "leave margin out of an example that is not a pixel fixture");
 });

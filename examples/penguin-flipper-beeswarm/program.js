@@ -6,7 +6,7 @@ export function createPenguinFlipperBeeswarm(penguins) {
     .map(row => ({ species: row.species, sex: row.sex, flipper: row.flipper_length_mm }));
 
   return chart()
-    .createCanvas({ width: 900, height: 460, margin: { top: 80, right: 140, bottom: 60, left: 70 } })
+    .createCanvas({ width: 900, height: 460 })
     .createData({ id: "penguins", values: measured })
     .createBeeswarmPlot({
       x: { field: "species", fieldType: "nominal", scale: { domain: ["Adelie", "Chinstrap", "Gentoo"] } },

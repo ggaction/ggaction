@@ -6,7 +6,7 @@ export function createPenguinMassRaincloud(penguins) {
     .map(row => ({ species: row.species, massKg: row.body_mass_g / 1000 }));
 
   return chart()
-    .createCanvas({ width: 900, height: 460, margin: { top: 80, right: 40, bottom: 60, left: 110 } })
+    .createCanvas({ width: 900, height: 460 })
     .createData({ id: "penguins", values: weighed })
     .createRaincloudPlot({
       category: { field: "species", fieldType: "nominal", scale: { domain: ["Adelie", "Chinstrap", "Gentoo"] } },

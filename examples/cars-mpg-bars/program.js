@@ -7,7 +7,7 @@ export function createCarsMpgBars(cars) {
     .map(car => ({ cylinders: `${car.Cylinders} cylinders`, origin: car.Origin, mpg: car.Miles_per_Gallon }));
 
   return chart()
-    .createCanvas({ width: 760, height: 440, margin: { top: 80, right: 140, bottom: 60, left: 70 } })
+    .createCanvas({ width: 760, height: 440 })
     .createData({ id: "cars", values: common })
     .createBarPlot({
       id: "bars",

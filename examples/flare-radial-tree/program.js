@@ -6,7 +6,7 @@ export function createFlareRadialTree(flare) {
     name: row.name, size: row.size ?? 0 }));
 
   return chart()
-    .createCanvas({ width: 760, height: 760, margin: { top: 70, right: 20, bottom: 20, left: 20 } })
+    .createCanvas({ width: 760, height: 760 })
     .createData({ id: "classes", keyField: "id", values: classes })
     .createHierarchyData({ id: "flare", data: "classes", key: "id", parent: "parent", value: "size" })
     .layoutHierarchy({

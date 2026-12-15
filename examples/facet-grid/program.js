@@ -12,8 +12,7 @@ export function createFacetGridExample(values = facetGridRows) {
   return chart()
     .createCanvas({
       width: 160,
-      height: 130,
-      margin: { top: 30, right: 20, bottom: 22, left: 26 }
+      height: 130
     })
     .createData({ id: "metrics", values })
     .createPointMark({ id: "result", data: "metrics", fill: "#2563eb" })

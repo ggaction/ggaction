@@ -7,7 +7,7 @@ export function createFertilityLollipop(gapminder) {
     .map(row => ({ country: row.country, fertility: row.fertility }));
 
   return chart()
-    .createCanvas({ width: 900, height: 520, margin: { top: 80, right: 60, bottom: 60, left: 130 } })
+    .createCanvas({ width: 900, height: 520 })
     .createData({ id: "countries", keyField: "country", values: rows })
     .createLollipopPlot({
       category: { field: "country", scale: { domain: rows.map(row => row.country) } },

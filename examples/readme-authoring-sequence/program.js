@@ -216,8 +216,7 @@ export function createReadmeAuthoringStages(cars) {
     renderable: true
   }, program => program.createCanvas({
     width: 540,
-    height: 430,
-    margin: { top: 44, right: 124, bottom: 62, left: 62 }
+    height: 430
   }));
   addStage(stages, {
     id: "data",

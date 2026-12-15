@@ -18,7 +18,7 @@ export function createIbmCandlesticks(response) {
   const xAxis = { ticksAndLabels: { values: ticks }, title: false };
 
   const prices = chart()
-    .createCanvas({ width: 960, height: 400, margin: { top: 80, right: 40, bottom: 40, left: 70 } })
+    .createCanvas({ width: 960, height: 400 })
     .createData({ id: "sessions", keyField: "date", values: sessions })
     .createOHLCPlot({
       x,
@@ -42,7 +42,7 @@ export function createIbmCandlesticks(response) {
     });
 
   const volume = chart()
-    .createCanvas({ width: 960, height: 160, margin: { top: 10, right: 40, bottom: 50, left: 70 } })
+    .createCanvas({ width: 960, height: 160 })
     .createData({ id: "sessions", keyField: "date", values: sessions })
     .createBarPlot({
       x,

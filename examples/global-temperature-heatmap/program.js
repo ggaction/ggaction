@@ -13,8 +13,7 @@ export function createGlobalTemperatureHeatmap(temperatures) {
   return chart()
     .createCanvas({
       width: 960,
-      height: 360,
-      margin: { top: 80, right: 140, bottom: 50, left: 60 }
+      height: 360
     })
     .createData({ id: "temperatures", values: cells })
     .createHeatmap({
