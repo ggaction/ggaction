@@ -1064,9 +1064,17 @@ function statesCellSize(method, options) {
 // A retained child is partitioned and may hide outer guide parts. Restore
 // full-data mark items and the axis parts its configs describe, so the unit
 // is the complete chart the facet draws. A unit the request then lays out
-// again from its authored size (`relaid`) is not laid out first.
+// again from its authored size (`relaid`) is not laid out first, unless its
+// guides do not fit where they stand: the room they need is made, and the
+// refusal reported, as any restore does.
 function restoreFullSourceUnit(template, relaid = false) {
-  if (relaid) return withoutGuideLayoutPass(template, scoped => restoreFullSourceUnit(scoped));
+  if (relaid) {
+    try {
+      return withoutGuideLayoutPass(template, scoped => restoreFullSourceUnit(scoped));
+    } catch (error) {
+      if (!isGuideSpaceError(error)) throw error;
+    }
+  }
   let unit = applyMaterializationPlan(template, buildMaterializationPlan({
     marks: template.semanticSpec.layers.map(layer => getMarkMaterializationStep(template, layer))
   }));

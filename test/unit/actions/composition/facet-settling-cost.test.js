@@ -3,6 +3,7 @@ import test from "node:test";
 
 import { chart } from "../../../../src/index.js";
 import { canvasRebuildCount } from "../../../../src/materialization/planner.js";
+import { DATASETS } from "../../../support/appendOnly/corpus.js";
 
 // Settling a facet measures each distinct cell once per size it is tried at:
 // the whole-chart rebuilds it costs are a constant for the unit the facet
@@ -90,4 +91,16 @@ test("cells laid out as their unit keep the layout each measured", () => {
   for (const id of first.compositionSpec.children) {
     assert.deepEqual(second.children[id].materializationConfigs.canvas, first.children[id].materializationConfigs.canvas);
   }
+});
+
+test("a facet whose restored unit needs room for its guides is still resized", () => {
+  // The unit restored for a share is laid out as before when its guides do not
+  // fit where they stand, so the resize is not refused for them.
+  const faceted = chart().createCanvas({ width: 360, height: 260 })
+    .createData({ id: "cars", values: DATASETS.cars.rows, keyField: "id" })
+    .createGradientPlot({ id: "main", category: "origin", value: "mpg" })
+    .facet({ field: "cylinders" });
+  const resized = faceted.editCanvas({ width: 900, height: 360 });
+  const canvas = resized.graphicSpec.objects.canvas.properties;
+  assert.deepEqual([canvas.width, canvas.height], [900, 360]);
 });
