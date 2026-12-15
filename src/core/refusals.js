@@ -356,15 +356,15 @@ function verifiedUse(operation, args, details, program, error) {
     }
   }
   const offered = [...alternativeUses(error), ...(missing && Object.hasOwn(ACTION_MAKERS, operation) ? ACTION_MAKERS[operation] : [])];
-  // A maker that draws, or asks for what to draw, makes what is missing. One
-  // that runs and draws nothing (an empty mark) comes after the editor of
-  // the mark that is there.
+  // The makers are tried in the order they are offered; the first that runs
+  // is the one. When it draws nothing (an empty mark), the editor of the
+  // mark that is there comes before it.
   let hollow;
   for (const maker of offered) {
     if (!callable(maker) || maker === details.use) continue;
     const verdict = trial(program, maker, {}, "target", true);
     if (verdict === "runs" || verdict === "asks") return { use: maker };
-    if (verdict === "hollow") { hollow ??= maker; continue; }
+    if (verdict === "hollow") { hollow = maker; break; }
     if (missing && callable(verdict.use) && ["runs", "asks"].includes(trial(program, verdict.use, {}))) return { use: verdict.use };
   }
   // Nothing makes what the edit lacks on this chart: the mark that is there
