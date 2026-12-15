@@ -1,3 +1,4 @@
+export type { MissingDropWord, MissingKeepWord, AlignStartWord, AlignCenterWord, AlignEndWord, SelectorConditionWords, FilterConditionWords } from "./program.js";
 export type { CreateGeoRouteDataOptions, EditGeoRouteDataOptions, GeoRouteResource } from "./program.js";
 export type { GeoCameraOperation, NavigateProjectionOptions, ProjectionViewport } from "./program.js";
 export type { GeoAnnotationAnchor, GeoAnnotationOptions, EditGeoAnnotationOptions, GeoAnnotationBinding } from "./program.js";
