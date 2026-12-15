@@ -1,3 +1,4 @@
+import { annotateError } from "../../core/diagnostics.js";
 export const SCALE_ROLES = Object.freeze({
   quantitativePosition: "quantitative-position",
   temporalPosition: "temporal-position",
@@ -95,7 +96,8 @@ export function validateScaleTypeForRole(type, role) {
     throw new Error(`Unknown scale role "${role}".`);
   }
   if (!accepted.includes(type)) {
-    throw new Error(`Scale type "${type}" is not valid for ${role}.`);
+    throw annotateError(new Error(`Scale type "${type}" is not valid for ${role}; it takes ${accepted.map(name => `"${name}"`).join(", ")}.`),
+      { code: "invalid-value", reason: "bad-value", candidates: [...accepted] });
   }
   return type;
 }

@@ -3,7 +3,8 @@ import { registerActionArgumentReader } from "../../core/action.js";
 import { annotateError, getErrorDetails, restateErrorDetails, unavailableField } from "../../core/diagnostics.js";
 import { callText, useDetails, workingCall } from "../../core/suggestion.js";
 import { isPlainObject } from "../../core/immutable.js";
-import { validateAggregate } from "../../grammar/aggregate.js";
+import { validateAggregate, validateAggregateFieldType } from "../../grammar/aggregate.js";
+import { fieldTypeOf, fieldTypeRefused } from "./fieldFit.js";
 import { inferFieldTypeOfValues } from "../../grammar/scales/fields.js";
 import { findDataset } from "../../selectors/datasets.js";
 import { carryPositionScaleBindings } from "../encodings/position/scope.js";
@@ -318,7 +319,30 @@ function assertRoleFields({ entry, operation, given, rows, foreign }) {
       throw annotateError(unavailableField(`${operation} ${word} field "${field}" is not a column of its data.`, rows, field),
         { optionPath: word });
     }
+    assertSummarizable({ operation, given, rows, word });
   }
+  // A weight counts each row by a number.
+  if (typeof given.weight === "string" && present(given.weight)) {
+    const holds = fieldTypeOf(rows, given.weight);
+    if (holds !== "quantitative") {
+      throw fieldTypeRefused({ operation, target: targetOf(given), key: "weight", field: given.weight, holds, reads: "quantitative", rows });
+    }
+  }
+}
+
+const targetOf = given => typeof given.target === "string" ? given.target : undefined;
+
+// A role summarized by a statistic reads the type that statistic takes: a sum
+// or a mean of words is the field of another type, said as that mistake.
+function assertSummarizable({ operation, given, rows, word }) {
+  const value = spec(given[word]);
+  if (typeof value?.field !== "string" || typeof value.aggregate !== "string" || value.fieldType !== undefined) return;
+  const holds = fieldTypeOf(rows, value.field);
+  if (holds === undefined) return;
+  try { validateAggregateFieldType(value.aggregate, holds); return; } catch { /* the type is the mistake, said below */ }
+  try { validateAggregateFieldType(value.aggregate, "quantitative"); } catch { return; /* the statistic itself is wrong */ }
+  throw fieldTypeRefused({ operation, target: targetOf(given), key: word, field: value.field, holds, reads: "quantitative", rows,
+    written: column => ({ ...value, field: column }) });
 }
 
 function spec(value) {
