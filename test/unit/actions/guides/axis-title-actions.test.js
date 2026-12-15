@@ -211,8 +211,10 @@ test("rejects mirrored titles when the requested margin is too small", () => {
   );
 });
 
+// A title between two sparse labels still prints in their row (FLOW-27): an
+// exact layout refuses it in either order, as it refuses a title over a label.
 for (const channel of ["X", "Y"]) {
-  test(`accepts a ${channel.toLowerCase()}-axis title in the actual gap between sparse labels`, () => {
+  test(`refuses a ${channel.toLowerCase()}-axis title in the row of sparse labels on a strict Canvas, in either order`, () => {
     const base = chart()
       .createCanvas({ layout: "strict", width: 400, height: 300, margin: { left: 200, right: 40, top: 40, bottom: 40 } })
       .createData({ values: [{ x: 0, y: 0 }, { x: 10, y: 10 }] })
@@ -222,14 +224,9 @@ for (const channel of ["X", "Y"]) {
     const labels = { values: [0, 10], fontSize: 12, offset: 12 };
     const title = { text: "Gap", fontSize: 12, offset: 14, rotation: 0 };
     const snapshot = JSON.stringify(base.graphicSpec);
-    const labelsFirst = base[`create${channel}AxisLabels`](labels)[`create${channel}AxisTitle`](title);
-    const titleFirst = base[`create${channel}AxisTitle`](title)[`create${channel}AxisLabels`](labels);
-    const prefix = channel.toLowerCase();
-    assert.deepEqual(labelsFirst.graphicSpec.objects[`${prefix}AxisTitle`], titleFirst.graphicSpec.objects[`${prefix}AxisTitle`]);
-    assert.deepEqual(labelsFirst.graphicSpec.objects[`${prefix}AxisLabels`], titleFirst.graphicSpec.objects[`${prefix}AxisLabels`]);
+    assert.throws(() => base[`create${channel}AxisLabels`](labels)[`create${channel}AxisTitle`](title), /print in one row/);
+    assert.throws(() => base[`create${channel}AxisTitle`](title)[`create${channel}AxisLabels`](labels), /print in one row/);
     assert.equal(JSON.stringify(base.graphicSpec), snapshot);
-    assert.throws(() => labelsFirst[`edit${channel}AxisTitle`]({ at: 0 }), /overlaps the axis labels/);
-    assert.equal(labelsFirst.guideConfigs.axis[prefix].title.at, "center");
   });
 }
 
