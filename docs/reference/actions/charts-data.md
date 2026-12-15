@@ -180,10 +180,10 @@ receiver; missing font queries fail instead of using an estimate. See
 **Availability:** Available by v0.0.16. See [release compatibility](../../version.md).
 
 ```typescript
-removeTextMetrics(options?: TargetedOptions<{}>): ChartProgram;
+removeTextMetrics(options?: ScopedTargetOptions): ChartProgram;
 ```
 
-Named option contracts: [`TargetedOptions`](./../types.md#type-targetedoptions).
+Named option contracts: [`ScopedTargetOptions`](./../types.md#type-scopedtargetoptions).
 
 <details markdown="1">
 <summary>Declared options</summary>
@@ -192,7 +192,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget \| undefined` |
 
 </details>
 
@@ -287,10 +287,10 @@ bounds and composition layout.
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
 ```typescript
-removeTheme(options?: TargetedOptions<{}>): ChartProgram;
+removeTheme(options?: ScopedTargetOptions): ChartProgram;
 ```
 
-Named option contracts: [`TargetedOptions`](./../types.md#type-targetedoptions).
+Named option contracts: [`ScopedTargetOptions`](./../types.md#type-scopedtargetoptions).
 
 <details markdown="1">
 <summary>Declared options</summary>
@@ -299,7 +299,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget \| undefined` |
 
 </details>
 

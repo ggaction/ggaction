@@ -644,7 +644,7 @@ viewport 준비와 실제 rematerialization은 이 후보와 기존 의존 계�
 
 ## `removeTheme`
 
-- Signature: `removeTheme()`
+- Signature: `removeTheme(options?: { target })`: 자체 option은 없고 scoped `target`만 받는다.
 - 목적과 필수 state: receiver가 직접 적용한 가장 최근 theme scope 하나를 제거한다.
 - Unit effect: local frame을 제거하고 inherited frame 또는 native family default를 드러낸다.
 - Composition effect: `localOrder`의 newest `self` 또는 `descendants` owner만 제거한다. Descendant
@@ -659,7 +659,7 @@ viewport 준비와 실제 rematerialization은 이 후보와 기존 의존 계�
 
 ### Formal values — `removeTheme`
 
-- Implemented: `removeTheme(): ChartProgram`
+- Implemented: `removeTheme(options?: ScopedTargetOptions): ChartProgram`
 - Proposed (NOT IMPLEMENTED): No proposal. Scope를 지정하는 selective removal은 현재 범위 밖이다.
 
 ### Value coverage — `removeTheme`

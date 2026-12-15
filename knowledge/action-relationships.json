@@ -1072,11 +1072,7 @@
         "editSemantic",
         "createXAxisLine",
         "createXAxisTicksAndLabels",
-        "createXAxisTitle",
-        "editXAxisLine",
-        "editXAxisTicks",
-        "editXAxisLabels",
-        "editXAxisTitle"
+        "createXAxisTitle"
       ]
     },
     {
@@ -1085,15 +1081,7 @@
         "editSemantic",
         "createYAxisLine",
         "createYAxisTicksAndLabels",
-        "createYAxisTitle",
-        "editXAxisLine",
-        "editXAxisTicks",
-        "editXAxisLabels",
-        "editXAxisTitle",
-        "editYAxisLine",
-        "editYAxisTicks",
-        "editYAxisLabels",
-        "editYAxisTitle"
+        "createYAxisTitle"
       ]
     },
     {
@@ -1377,15 +1365,7 @@
       "wraps": [
         "createAxes",
         "createGrid",
-        "createLegend",
-        "editXAxisLine",
-        "editXAxisTicks",
-        "editXAxisLabels",
-        "editXAxisTitle",
-        "editYAxisLine",
-        "editYAxisTicks",
-        "editYAxisLabels",
-        "editYAxisTitle"
+        "createLegend"
       ]
     },
     {
@@ -1421,14 +1401,6 @@
       "name": "createTitle",
       "wraps": [
         "editSemantic",
-        "editXAxisLine",
-        "editXAxisTicks",
-        "editXAxisLabels",
-        "editXAxisTitle",
-        "editYAxisLine",
-        "editYAxisTicks",
-        "editYAxisLabels",
-        "editYAxisTitle",
         "editFacetSource"
       ]
     },

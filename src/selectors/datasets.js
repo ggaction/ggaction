@@ -220,11 +220,7 @@ export function resolveDatasetReference(program, id, label = "Dataset") {
     const kind = label.toLowerCase().includes("source")
       ? "source dataset"
       : "dataset";
-    // The datasets the chart has are the ones the request may name.
-    const candidates = datasetCandidates(program);
-    throw annotateError(new Error(`Unknown ${kind} "${id}" does not exist.` +
-      (candidates.length === 0 ? "" : ` This chart has ${candidates.map(name => `"${name}"`).join(", ")}.`)),
-    { code: "missing-resource", resourceId: id, candidates });
+    throw missingDataset(program, id, `Unknown ${kind} "${id}" does not exist.`);
   }
   return dataset;
 }
@@ -282,17 +278,25 @@ export function findDatasetConsumer(program, source) {
   return program.semanticSpec.datasets.find(dataset => dataset.source === source);
 }
 
+// A dataset a request names that the chart does not have: the datasets it
+// has are the ones to name instead.
+export function missingDataset(program, id, message = `Dataset "${id}" does not exist.`) {
+  // Named as the author named them (a revised dataset by its first name).
+  const candidates = datasetCandidates(program).filter(name => typeof name === "string" && !name.startsWith("__"));
+  return annotateError(new Error(message + (candidates.length === 0 ? "" : ` This chart has ${candidates.map(name => `"${name}"`).join(", ")}.`)), {
+    code: "missing-resource", reason: "missing-resource", resourceId: id, candidates
+  });
+}
+
 export function requireDataset(program, id, label = `Dataset "${id}"`) {
   const dataset = findDataset(program, id);
-  if (dataset === undefined) {
-    throw annotateError(new Error(`${label} does not exist.`), { code: "missing-resource", resourceId: id, candidates: datasetCandidates(program) });
-  }
+  if (dataset === undefined) throw missingDataset(program, id, `${label} does not exist.`);
   return dataset;
 }
 
 export function requireMaterializedDataset(program, id) {
   const dataset = resolveDatasetReference(program, id, "Dataset");
-  if (dataset === undefined) throw annotateError(new Error(`Unknown dataset "${id}".`), { code: "missing-resource", resourceId: id });
+  if (dataset === undefined) throw missingDataset(program, id, `Unknown dataset "${id}".`);
   if (!Array.isArray(dataset.values)) {
     throw annotateError(new Error(
       `Dataset "${id}" requires materialized values. ` +

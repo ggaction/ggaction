@@ -348,9 +348,24 @@ function asksForNothing(operation, args, details, { outright, authored }) {
 // reading wrote is not read again: `fill` read as `color` is not then `stroke`.
 const NEIGHBOUR_READINGS = 8;
 const neighbourRetries = new WeakMap();
+// A request is read again in neighbouring words only when it is plain data: an
+// accessor would run again on every reading, and a refused request is never
+// read twice through its accessors. Descriptors are inspected, never read.
+function plainRequest(value, depth = 0) {
+  if (value === null || typeof value !== "object") return true;
+  if (depth > 8) return false;
+  const prototype = Object.getPrototypeOf(value);
+  if (!Array.isArray(value) && prototype !== Object.prototype && prototype !== null) return true;
+  for (const descriptor of Object.values(Object.getOwnPropertyDescriptors(value))) {
+    if (!Object.hasOwn(descriptor, "value") || !plainRequest(descriptor.value, depth + 1)) return false;
+  }
+  return true;
+}
+
 function requestInNeighbouringWords(program, operation, args, error) {
   const { budget, read } = neighbourRetries.get(args) ?? { budget: NEIGHBOUR_READINGS, read: [] };
   if (budget === 0) return undefined;
+  if (!plainRequest(args)) return undefined;
   const refused = refusedOption(error, args);
   if (refused === undefined) {
     return removalInWords(program, operation, args, error) ?? valueInNeighbouringWords(program, args, error, { budget, read });

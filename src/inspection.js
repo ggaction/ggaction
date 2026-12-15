@@ -254,7 +254,7 @@ const capitalized = word => `${word[0].toUpperCase()}${word.slice(1)}`;
 // Every resource of one view, with the call that edits it, the call that
 // removes it, and the options that name it in those calls (`address`).
 function viewResources(program, path) {
-  const has = name => typeof program[name] === "function" ? name : undefined;
+  const has = name => hasAction(program, name) ? name : undefined;
   const calls = (edit, remove, address) => ({
     ...(edit === undefined ? {} : { edit }), ...(remove === undefined ? {} : { remove }), address });
   const entries = [];
@@ -1212,7 +1212,7 @@ function missingRowFindings(program, path) {
 // back. Say what waits, on which plot, and the call that brings it back.
 function dormantFindings(program, path) {
   const resource = id => ({ kind: "mark", id, ...(path.length === 0 ? {} : { childPath: path }) });
-  const has = name => typeof program[name] === "function";
+  const has = name => hasAction(program, name);
   const plotEditor = has("editPlot") ? "editPlot" : undefined;
   const findings = [];
   for (const [owner, entry] of Object.entries(allDormantDecisions(program))) {

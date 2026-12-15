@@ -2198,10 +2198,10 @@ omitted properties remain unchanged. [Titles](../../api/titles.md)
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
 ```typescript
-removeTitle(options?: TargetedOptions<{}>): ChartProgram;
+removeTitle(options?: ScopedTargetOptions): ChartProgram;
 ```
 
-Named option contracts: [`TargetedOptions`](./../types.md#type-targetedoptions).
+Named option contracts: [`ScopedTargetOptions`](./../types.md#type-scopedtargetoptions).
 
 <details markdown="1">
 <summary>Declared options</summary>
@@ -2210,7 +2210,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget \| undefined` |
 
 </details>
 

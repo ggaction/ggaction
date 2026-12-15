@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { chart } from "../../src/index.js";
 import { chart as basicChart } from "../../src/basic.js";
+import { hasAction } from "../../src/core/programActions.js";
 
 const rows = [{ x: 1, y: 2, z: 4, group: "a" }, { x: 2, y: 3, z: 5, group: "b" }];
 function capture(create) {
@@ -16,7 +17,7 @@ function capture(create) {
     }
   }
   for (const [name, implementation] of actions) {
-    if (typeof Base.prototype[name] !== "function") continue;
+    if (!hasAction(Base.prototype, name)) continue;
     CapturingProgram.prototype[name] = function (args) {
       if (armed && this.actionStack.length > 0) calls.push(name);
       return implementation.call(this, args);
@@ -40,7 +41,7 @@ test("Cartesian facade proposals reject an independent Y before creating a mark"
     const state = capture(create), { p } = state;
     for (const [operation, extra] of [["createScatterPlot", {}], ["createLinePlot", {}],
       ["createTextPlot", { text: { field: "group" } }]]) {
-      if (typeof p[operation] !== "function") continue;
+      if (!hasAction(p, operation)) continue;
       rejected(state, p, q => q[operation]({ id: "other", data: "rows", x: "x",
         y: { field: "z", scale: { id: "independentY" } }, guides: false, ...extra }), /requires one Y scale|cannot be read on its axes/);
       assert.doesNotThrow(() => p[operation]({ id: "other", data: "rows", x: "x",

@@ -47,7 +47,8 @@ test("publishes program theme lifecycle in runtime, types, and the Current catal
   assert.match(program, /^export type ThemeDefinition =$/m);
   assert.match(program, /^export interface ApplyThemeOptions \{$/m);
   assert.match(program, /^  applyTheme\(options: TargetedOptions<ApplyThemeOptions>\): ChartProgram;$/m);
-  assert.match(program, /^  removeTheme\(\): ChartProgram;$/m);
+  // It takes no options of its own; a scoped `target` names the views it applies to.
+  assert.match(program, /^  removeTheme\(options\?: ScopedTargetOptions\): ChartProgram;$/m);
   for (const source of [basic, rootTypes]) {
     assert.match(source, /^  ThemeName,?$/m);
     assert.match(source, /^  ThemeDefinition,?$/m);

@@ -474,7 +474,7 @@
       "layer": "user-facing",
       "domain": "core",
       "summary": "Remove the active profile and rematerialize with deterministic width estimates.",
-      "signature": "removeTextMetrics(options?: TargetedOptions<{}>): ChartProgram;",
+      "signature": "removeTextMetrics(options?: ScopedTargetOptions): ChartProgram;",
       "intents": [
         "remove text metrics",
         "remove",
@@ -522,7 +522,7 @@
         {
           "name": "target",
           "required": false,
-          "type": "ActionTargetList | ScopedActionTarget"
+          "type": "ActionTargetList | ScopedActionTarget | undefined"
         }
       ],
       "callPatterns": [
@@ -619,7 +619,7 @@
       "layer": "user-facing",
       "domain": "core",
       "summary": "Remove the most recently applied theme scope on that receiver.",
-      "signature": "removeTheme(options?: TargetedOptions<{}>): ChartProgram;",
+      "signature": "removeTheme(options?: ScopedTargetOptions): ChartProgram;",
       "intents": [
         "remove theme",
         "remove",
@@ -675,7 +675,7 @@
         {
           "name": "target",
           "required": false,
-          "type": "ActionTargetList | ScopedActionTarget"
+          "type": "ActionTargetList | ScopedActionTarget | undefined"
         }
       ],
       "callPatterns": [
@@ -18780,11 +18780,7 @@
         "editSemantic",
         "createXAxisLine",
         "createXAxisTicksAndLabels",
-        "createXAxisTitle",
-        "editXAxisLine",
-        "editXAxisTicks",
-        "editXAxisLabels",
-        "editXAxisTitle"
+        "createXAxisTitle"
       ],
       "editableVia": [
         "editXAxis",
@@ -18928,15 +18924,7 @@
         "editSemantic",
         "createYAxisLine",
         "createYAxisTicksAndLabels",
-        "createYAxisTitle",
-        "editXAxisLine",
-        "editXAxisTicks",
-        "editXAxisLabels",
-        "editXAxisTitle",
-        "editYAxisLine",
-        "editYAxisTicks",
-        "editYAxisLabels",
-        "editYAxisTitle"
+        "createYAxisTitle"
       ],
       "editableVia": [
         "editYAxis",
@@ -24845,15 +24833,7 @@
       "wraps": [
         "createAxes",
         "createGrid",
-        "createLegend",
-        "editXAxisLine",
-        "editXAxisTicks",
-        "editXAxisLabels",
-        "editXAxisTitle",
-        "editYAxisLine",
-        "editYAxisTicks",
-        "editYAxisLabels",
-        "editYAxisTitle"
+        "createLegend"
       ],
       "editableVia": [
         "removeGuides"
@@ -25182,14 +25162,6 @@
       ],
       "wraps": [
         "editSemantic",
-        "editXAxisLine",
-        "editXAxisTicks",
-        "editXAxisLabels",
-        "editXAxisTitle",
-        "editYAxisLine",
-        "editYAxisTicks",
-        "editYAxisLabels",
-        "editYAxisTitle",
         "editFacetSource"
       ],
       "editableVia": [
@@ -25486,7 +25458,7 @@
       "layer": "user-facing",
       "domain": "legend_and_title",
       "summary": "Remove the complete chart title and subtitle resource.",
-      "signature": "removeTitle(options?: TargetedOptions<{}>): ChartProgram;",
+      "signature": "removeTitle(options?: ScopedTargetOptions): ChartProgram;",
       "intents": [
         "remove title",
         "remove",
@@ -25537,7 +25509,7 @@
         {
           "name": "target",
           "required": false,
-          "type": "ActionTargetList | ScopedActionTarget"
+          "type": "ActionTargetList | ScopedActionTarget | undefined"
         }
       ],
       "callPatterns": [

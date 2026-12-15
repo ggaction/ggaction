@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { chart } from "../../../../src/index.js";
+import { hasAction } from "../../../../src/core/programActions.js";
 
 test("records series policy state without compiling or changing graphics", () => {
   const base = chart().createCanvas().createData({ values: [{ x: 0, y: 2 }] })
@@ -48,5 +49,5 @@ test("rejects invalid series policy values and aliases without mutation", () => 
   assert.throws(() => base.editSemantic({ property: "layer[m].layout", value: { mode: "stack" } }), /Unknown semantic/);
   assert.throws(() => base.editSemantic({ property: "layer[m].mark.missing", value: "skip" }), /missing policy/);
   assert.equal(typeof base.layoutSeries, "function");
-  assert.equal(typeof base.encodeLayout, "undefined");
+  assert.equal(hasAction(base, "encodeLayout"), false);
 });
