@@ -72,13 +72,14 @@ test("Full and Basic Canvas omit borders by default and accept immutable explici
   }
 });
 
-test("Canvas border edits preserve omission, replace complete styles, and remove cleanly", () => {
+test("Canvas border edits preserve omission, patch the authored style, and remove cleanly", () => {
   const initial = chart().createCanvas({ ...layout, plotBorder: { color: "navy", lineWidth: 4 } });
   const before = serializeProgram(initial);
   assertBorder(initial.editCanvas({ background: "ivory" }), { color: "navy", lineWidth: 4 });
-  assertBorder(initial.editCanvas({ plotBorder: { color: "red" } }), { color: "red", lineWidth: 1 });
-  assertBorder(initial.editCanvas({ plotBorder: { lineWidth: 2 } }), { color: "#ddd", lineWidth: 2 });
-  assertBorder(initial.editCanvas({ plotBorder: {} }));
+  // A partial border patches the authored one: what it omits stays (FLOW-15).
+  assertBorder(initial.editCanvas({ plotBorder: { color: "red" } }), { color: "red", lineWidth: 4 });
+  assertBorder(initial.editCanvas({ plotBorder: { lineWidth: 2 } }), { color: "navy", lineWidth: 2 });
+  assertBorder(initial.editCanvas({ plotBorder: {} }), { color: "navy", lineWidth: 4 });
   const removed = initial.editCanvas({ plotBorder: false });
   assert.equal(removed.graphicSpec.objects.plotBorder, undefined);
   assert.ok(!removed.graphicSpec.objects["plot-main"].children.includes("plotBorder"));
