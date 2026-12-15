@@ -216,7 +216,7 @@ export const materializeGradientPlot = /* @__PURE__ */ action(
           categoryType: category.fieldType,
           measure: measure.field,
           profileId,
-          centerId,
+          ...(config.center === false ? {} : { centerId }),
           intensityDomain: transform.resolved.intensityDomain
         }
       });

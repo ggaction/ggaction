@@ -213,7 +213,8 @@ test("preflights invalid box role revisions and accepts equivalent role calls", 
       x: { field: "Origin", fieldType: "nominal" },
       y: { field: "Name", fieldType: "nominal" }
     }),
-    /one categorical axis and one quantitative axis/
+    // A role given a field of the wrong type is refused before the plot is taken apart, naming fields that fit.
+    /y field "Name" holds words, and the y of "boxPlot" reads numbers/
   );
   assert.throws(
     () => before.editBoxPlot({ data: "missing" }),

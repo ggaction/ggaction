@@ -34,8 +34,11 @@ const ROUTES = Object.freeze({
 });
 
 /** The words an author may have meant by `key`, in the order they are tried. */
-export function neighbouringOptionNames(key) {
-  const named = NEIGHBOURS.get(key) ?? [];
+export function neighbouringOptionNames(key, operation) {
+  // A create names what it makes `id`; its `target` can only be the mark it
+  // is about, which a create calls its `source` (the mark labels attach to).
+  const named = [...(NEIGHBOURS.get(key) ?? []),
+    ...(key === "target" && /^create[A-Z]/.test(operation ?? "") ? ["source"] : [])];
   // A plural of a part (`bars`, `points`, `labels`) and its singular name one part.
   const number = key.endsWith("s") && key.length > 2 ? key.slice(0, -1) : `${key}s`;
   return [...named, number];

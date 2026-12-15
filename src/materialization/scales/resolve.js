@@ -350,8 +350,12 @@ export function resolveScaleMaterialization(options) {
     : resolveCategoryOrderDomain(valuesByConsumer);
   // An explicit domain decides which categories the scale holds; a category
   // order decides their sequence. Neither discards the other.
-  const orderedDomain = categoryOrderDomain === undefined || scale.domain === "auto"
-    ? categoryOrderDomain
+  // A category another mark on the scale draws, and the order's rows do not
+  // hold (a filter of one plot), follows the ordered ones.
+  const orderedDomain = categoryOrderDomain === undefined
+    ? undefined
+    : scale.domain === "auto"
+    ? [...categoryOrderDomain, ...new Set(allValues.filter(value => !categoryOrderDomain.includes(value)))]
     : [
         ...categoryOrderDomain.filter(value => scale.domain.includes(value)),
         ...scale.domain.filter(value => !categoryOrderDomain.includes(value))

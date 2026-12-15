@@ -95,7 +95,7 @@ test("invalid facade options, content, styles and nested layout fail without sta
   const source = bars();
   const snapshot = JSON.stringify(source);
   for (const options of [
-    { data: "data" }, { text: "alias" }, { target: "barPlot" }, { source: "missing" }, { id: null },
+    { data: "data" }, { text: "alias" }, { source: "missing" }, { id: null },
     { field: "value", content: "value" }, { value: "", layout: {} }, { content: "unknown" },
     { normalizeBy: "category" }, { content: "share", normalizeBy: "rows" }, { format: ".13f" },
     { field: "missing" }, { fontSize: -1 }, { opacity: 2 }, { layout: true }, { layout: null },

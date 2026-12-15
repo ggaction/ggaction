@@ -90,6 +90,15 @@ function machinePath(optionPath, args) {
   return best;
 }
 
+/**
+ * Whether `error` is a strict Canvas refusing a guide the room it needs: the
+ * author asked the Canvas not to make room, so the refusal stands wherever
+ * the guide was asked for, directly or by an encoding that brings it.
+ */
+export function strictRoomRefusal(program, error) {
+  return strictCanvas(program) && ROOM_REASONS.includes(getErrorDetails(error)?.reason);
+}
+
 function strictCanvas(program) {
   return program?.compositionSpec === undefined && program?.materializationConfigs?.canvas?.layout === "strict";
 }

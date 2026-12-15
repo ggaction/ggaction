@@ -320,7 +320,7 @@ function requestInNeighbouringWords(program, operation, args, error) {
   }
   // A create names what it makes `id`; a `target` there may mean a mark it is
   // about, so that word is never read as the new id.
-  const candidates = neighbouringOptionNames(key)
+  const candidates = neighbouringOptionNames(key, operation)
     .filter(name => !(name === "id" && /^create[A-Z]/.test(operation)));
   return function* (run) {
     for (const canonical of candidates) {
