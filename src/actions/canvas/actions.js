@@ -88,10 +88,12 @@ function resolveCanvasState(properties, args, config = {}) {
   const sharing = sized ? composedSizeShare() : undefined;
   if (sharing !== undefined) state.shared = shareSteps(sharing.step, config.shared);
   else if (!sized && config.shared !== undefined) state.shared = config.shared;
-  if (Object.hasOwn(args, "layout") && !LAYOUTS.includes(args.layout)) {
-    throw new Error('Canvas layout must be "auto" or "strict".');
+  // An unstated layout (undefined) is the default one, "auto".
+  if (Object.hasOwn(args, "layout") && args.layout !== undefined && !LAYOUTS.includes(args.layout)) {
+    throw annotateError(new Error('Canvas layout must be "auto" or "strict".'),
+      { code: "invalid-value", reason: "bad-value", optionPath: "layout", candidates: [...LAYOUTS] });
   }
-  const layout = Object.hasOwn(args, "layout") ? args.layout : config.layout ?? "auto";
+  const layout = Object.hasOwn(args, "layout") ? args.layout ?? "auto" : config.layout ?? "auto";
   if (layout === "strict") state.layout = "strict";
   // The two sizing modes exclude each other. Naming both in one call is a
   // conflict; naming one replaces the other the Canvas had before.

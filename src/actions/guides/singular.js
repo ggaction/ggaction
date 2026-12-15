@@ -67,13 +67,19 @@ function reviseExistingGuide(program, args, error) {
     } else if (!states(existing.config?.[key], value)) request[key] = value;
   }
   if (Object.keys(request).length === 0) return program;
+  let refusal;
   for (const attempt of [{ ...binding, ...request }, request]) {
     try {
       return program[details.use](attempt);
-    } catch {
+    } catch (failure) {
       // Try the request without its binding; failing that, the rejection stands.
+      refusal = failure;
     }
   }
+  // The edit took every option and refused a value: that value is the cause,
+  // not the guide being there already.
+  const refused = getErrorDetails(refusal);
+  if (refused?.code === "invalid-value" && refused.optionPath !== undefined) throw refusal;
   return undefined;
 }
 

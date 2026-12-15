@@ -1,5 +1,6 @@
 import { getErrorDetails, restateErrorDetails } from "./diagnostics.js";
 import { isPlainObject } from "./immutable.js";
+import { ACTION_MAKERS, ACTION_OPTIONS } from "./actionContract.js";
 
 // What a refusal says when it leaves a public action.
 //
@@ -90,6 +91,87 @@ function machinePath(optionPath, args) {
   return best;
 }
 
+// --- The way out a refusal names -------------------------------------------
+//
+// A refusal says how to go on: `use`, a call that runs on this chart, or
+// `candidates`, the values or names to choose from, or for a value of an
+// open kind (a number, a text) `expected`, the kind it must be. A thrower
+// that said none of these is completed from the action's declared options
+// (actionContract.js, generated from the action cards): the cause is the
+// one option of the request whose value its declared type does not admit,
+// or a required option the request left out; and an edit that found
+// nothing to edit names the one call that makes it.
+
+const ADDRESS = new Set(["target", "id"]);
+
+function admits(types, value) {
+  if (types === null) return true;
+  const [kinds, literals] = types;
+  if (literals.some(literal => Object.is(literal, value))) return true;
+  if (value === null) return false;
+  if (Array.isArray(value)) return kinds.includes("array");
+  if (typeof value === "object") return kinds.includes("object");
+  return kinds.includes(typeof value);
+}
+
+// The values a type admits, in words: `number or "auto"`.
+function described([kinds, literals]) {
+  return [...kinds, ...literals.map(literal => JSON.stringify(literal))].join(" or ");
+}
+
+// What a closed set of values, or an open kind, says about one option.
+function optionDomain(types) {
+  if (types === null) return {};
+  const [kinds, literals] = types;
+  if (kinds.length === 0 && literals.length > 0) return { candidates: literals };
+  return { expected: described(types) };
+}
+
+function declaredOptions(operation) {
+  return Object.hasOwn(ACTION_OPTIONS, operation) ? ACTION_OPTIONS[operation] : undefined;
+}
+
+const wayOut = details => details.use !== undefined || (details.candidates?.length ?? 0) > 0 || details.expected !== undefined;
+
+// The detail a refusal lacks, from what the action declares, or undefined.
+function declaredWayOut(operation, args, details, program) {
+  const options = declaredOptions(operation);
+  if (options === undefined || wayOut(details)) return undefined;
+  const request = isPlainObject(args) ? args : {};
+  const top = typeof details.optionPath === "string" ? details.optionPath : undefined;
+  const named = top === undefined ? undefined : options.find(([name]) => name === top);
+  if (details.code === "invalid-option" && (top === undefined || named === undefined) && !top?.includes(".")) {
+    // An option it does not take, or options it cannot read together: the options it takes.
+    const missing = options.filter(([name, required]) => required && request[name] === undefined).map(([name]) => name);
+    if (top === undefined && missing.length > 0 && details.reason === undefined) {
+      return { reason: "required-option", optionPath: missing[0], candidates: missing };
+    }
+    return { candidates: options.map(([name]) => name) };
+  }
+  if (named !== undefined) {
+    return details.code === "invalid-value" || details.code === undefined ? optionDomain(named[2]) : undefined;
+  }
+  if (top !== undefined) return undefined;
+  // Which option of the request its declared type does not admit.
+  const misfits = options.filter(([name, , types]) => !ADDRESS.has(name) && request[name] !== undefined && !admits(types, request[name]));
+  const value = details.code === undefined || details.code === "invalid-value" || details.reason === "unsupported-request";
+  if (misfits.length === 1 && value) {
+    const [name, , types] = misfits[0];
+    return { code: "invalid-value", reason: "bad-value", optionPath: name, ...optionDomain(types) };
+  }
+  const missing = options.filter(([name, required]) => required && request[name] === undefined).map(([name]) => name);
+  if (misfits.length === 0 && missing.length > 0 && (details.code === undefined || details.code === "invalid-value" || details.code === "invalid-option")) {
+    return { code: "invalid-option", reason: "required-option", optionPath: missing[0], candidates: missing };
+  }
+  if (details.code === "missing-resource" || details.reason === "missing-resource") {
+    // Nothing to edit: the one call that makes it.
+    const makers = (Object.hasOwn(ACTION_MAKERS, operation) ? ACTION_MAKERS[operation] : [])
+      .filter(name => typeof program?.[name] === "function");
+    if (makers.length === 1 && (details.resourceId === undefined || typeof request.target !== "string")) return { use: makers[0] };
+  }
+  return undefined;
+}
+
 function strictCanvas(program) {
   return program?.compositionSpec === undefined && program?.materializationConfigs?.canvas?.layout === "strict";
 }
@@ -102,7 +184,12 @@ function strictCanvas(program) {
  */
 export function stateRefusal(error, { program, args } = {}) {
   if (!(error instanceof Error)) return error;
-  const given = getErrorDetails(error) ?? {};
+  const stated = getErrorDetails(error) ?? {};
+  const untyped = stated.code === undefined || stated.code === "action-failed";
+  const operation = stated.action ?? stated.operation;
+  const path = stated.optionPath === undefined ? undefined : machinePath(stated.optionPath, args);
+  const found = declaredWayOut(operation, args, { ...stated, optionPath: path, code: untyped ? undefined : stated.code }, program);
+  const given = found === undefined ? stated : { ...stated, ...found };
   const typed = given.code !== undefined && given.code !== "action-failed";
   const classOf = error instanceof TypeError || error instanceof RangeError || error instanceof SyntaxError
     ? "bad-value" : "unsupported-request";

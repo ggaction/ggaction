@@ -1,4 +1,4 @@
-import { nothingStated } from "../../core/diagnostics.js";
+import { annotateError, nothingStated } from "../../core/diagnostics.js";
 import { assertProgramSingleY } from "../../materialization/frameState.js";
 import { normalizeCompositionLegends } from "../../core/compositionState.js";
 import { normalizeCompositionShares } from "../../core/compositionScales.js";
@@ -85,7 +85,8 @@ function normalizeCompositionInput(args, direction) {
     direction === "horizontal" ? "hconcat" : "vconcat"
   );
   if (!Array.isArray(args.programs) || args.programs.length < 2) {
-    throw new TypeError("Composition requires at least two programs.");
+    throw annotateError(new TypeError("Composition requires at least two programs: hconcat(a, b) or hconcat({ programs: [a, b] })."),
+      { code: "invalid-value", reason: "bad-value", optionPath: "programs", expected: "an array of two or more programs" });
   }
   const entries = args.programs.map(normalizeChildEntry);
   const ids = entries.map(entry => entry.id);
