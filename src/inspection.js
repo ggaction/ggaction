@@ -1,6 +1,7 @@
 import { datasetName } from "./selectors/datasets.js";
+import { hasAction } from "./core/programActions.js";
 import { countItemMissingRows, ITEM_MISSING_MARK_TYPES, resolveItemMissing } from "./grammar/itemMissing.js";
-import { neighbouringOptionNames, optionRoute } from "./core/optionAliases.js";
+import { neighbouringOptionNames, optionRoute, readsInNeighbouringWords } from "./core/optionAliases.js";
 import { ADOPTED_LABEL_POLICY } from "./grammar/responsiveLabels.js";
 import { layoutAdaptations } from "./materialization/guides/layoutAdaptations.js";
 import { resolveTablePlot } from "./materialization/table/plot.js";
@@ -15,7 +16,7 @@ import { resolveCalendarPlot } from "./materialization/calendar/plot.js";
 import { getMarkMaterializationStep } from "./materialization/marks/index.js";
 import { appearanceContext, markAppearance, guideAppearance } from "./actions/theme/provenance.js";
 import { geoMarkSource } from "./materialization/geo/source.js";
-import { coordinateResourceBindings, layerResourceBindings } from "./core/resourceReferences.js";
+import { collectResourceReferences, coordinateResourceBindings, layerResourceBindings } from "./core/resourceReferences.js";
 import { STORED_RESOURCE_KINDS } from "./core/resourceReference.js";
 import { findStoredResource } from "./selectors/resources.js";
 import { resolveHierarchyPlot } from "./materialization/hierarchy/plot.js";
@@ -31,12 +32,12 @@ import { highlightTargets } from "./selectors/selectionTargets.js";
 import { resolvePathCommandBounds, unionConcreteGraphicBounds } from "./grammar/schemas/graphicBounds.js";
 import { facetUnitTemplate } from "./actions/facets/actions.js";
 import { plotComposition } from "./selectors/plotComposition.js";
-import { chartOwnedDatasets, markEditAction, ownedParts, plotOwner, authoredDataset, authoredDatasets, currentAuthoredData } from "./selectors/markOwners.js";
+import { chartOwnedDatasets, datasetEditor, markEditAction, ownedParts, plotOwner, authoredDataset, authoredDatasets, currentAuthoredData } from "./selectors/markOwners.js";
 import { overlaySourceReason } from "./grammar/overlay.js";
 import { findUpstreamTransform } from "./materialization/dataProvenance.js";
 import { planLayerPlot } from "./actions/composition/layerPlan.js";
 import { readPlot, restatedPlotOptions } from "./actions/charts/plots.js";
-import { plotRecord } from "./actions/charts/plotRecord.js";
+import { isRebuildingEditor, plotRecord } from "./actions/charts/plotRecord.js";
 import { plotKindOfAction } from "./actions/charts/plotKinds.js";
 import { inferAxisTitleText } from "./actions/guides/axes/titles.js";
 import { resolveAdjacentSource } from "./materialization/adjacentSource.js";
@@ -65,6 +66,8 @@ import { inferDatasetSchema } from "./grammar/datasetSchema.js";
 import { BUILTIN_ACTION_DESCRIPTOR_RECORDS } from "./inspectionDescriptors.js";
 import { EXPRESSION_FUNCTIONS } from "./grammar/expressionFunctions.js";
 import { ownRecord, ownArray } from "./core/ownData.js";
+import { walkGraphicSources } from "./grammar/schemas/graphicSources.js";
+import { allDormantDecisions } from "./actions/marks/dormantDecisions.js";
 
 /** Read the immutable, closed expression registry without exposing execution. */
 export function getExpressionFunctions(options = {}) {
@@ -79,7 +82,7 @@ export function getExpressionFunctions(options = {}) {
 const KINDS = new Set(["data", "mark", "scale", "coordinate", "guide", ...STORED_RESOURCE_KINDS]);
 const RESTATING_ACTIONS = new Set(["editPlot", "switchMark"]);
 const ACTION_DESCRIPTORS = new Map(BUILTIN_ACTION_DESCRIPTOR_RECORDS.map(
-  ([name, options, idOptions, prerequisites, entryPoints]) => [name, {
+  ([name, options, idOptions, prerequisites, entryPoints, editableVia]) => [name, {
     options: options.map(([path, required, kind, choices, unit]) => ({
       path, required, kind,
       ...(choices === null ? {} : { choices }),
@@ -87,7 +90,8 @@ const ACTION_DESCRIPTORS = new Map(BUILTIN_ACTION_DESCRIPTOR_RECORDS.map(
     })),
     idOptions,
     prerequisites,
-    entryPoints
+    entryPoints,
+    editableVia
   }]
 ));
 
@@ -208,8 +212,8 @@ function plotView(program, owner) {
     ...(record?.graphics === undefined ? {} : { graphics: record.graphics }),
     edit: {
       ...(editor === undefined ? {} : { plot: editor }),
-      ...(kind === undefined || typeof program.switchMark !== "function" ? {} : { switch: "switchMark" }),
-      ...(typeof program.removeMark === "function" ? { remove: "removeMark" } : {})
+      ...(kind === undefined || !hasAction(program, "switchMark") ? {} : { switch: "switchMark" }),
+      ...(hasAction(program, "removeMark") ? { remove: "removeMark" } : {})
     }
   };
 }
@@ -222,11 +226,133 @@ function plotView(program, owner) {
  */
 export function listPlots(program, { childPath } = {}) {
   requireProgram(program);
-  const current = atChildPath(program, childPath);
-  const owners = ownership(current);
-  return cloneAndFreeze(current.semanticSpec.layers
-    .filter(layer => !owners.has(layer.id) && !layer.derivedBindings?.overlay && !isChartNoteLayer(current, layer))
-    .map(layer => plotView(current, layer.id)));
+  return cloneAndFreeze(plotsOf(atChildPath(program, childPath), childPath ?? []));
+}
+
+function plotIds(program) {
+  const owners = ownership(program);
+  return program.semanticSpec.layers
+    .filter(layer => !owners.has(layer.id) && !layer.derivedBindings?.overlay && !isChartNoteLayer(program, layer))
+    .map(layer => layer.id);
+}
+
+// A view's own plots, then those of the views it composes (hconcat, vconcat),
+// each with the `childPath` that names it: `target: { childPath, id }`. A
+// facet draws its source unit in every cell, so its plots are the source's.
+function plotsOf(program, path) {
+  const own = plotIds(program).map(id => withPath(plotView(program, id), path));
+  if (program.compositionSpec === undefined || program.compositionSpec.type === "facet") return own;
+  return [...own, ...Object.entries(program.children).flatMap(([id, child]) => plotsOf(child, [...path, id]))];
+}
+
+function withPath(entry, path) {
+  return path.length === 0 ? entry : { ...entry, childPath: [...path] };
+}
+
+const capitalized = word => `${word[0].toUpperCase()}${word.slice(1)}`;
+
+// Every resource of one view, with the call that edits it, the call that
+// removes it, and the options that name it in those calls (`address`).
+function viewResources(program, path) {
+  const has = name => typeof program[name] === "function" ? name : undefined;
+  const calls = (edit, remove, address) => ({
+    ...(edit === undefined ? {} : { edit }), ...(remove === undefined ? {} : { remove }), address });
+  const entries = [];
+  for (const plot of plotIds(program)) {
+    const view = plotView(program, plot);
+    entries.push({ kind: "plot", id: plot, ...(view.kind === undefined ? {} : { plotKind: view.kind }), mark: view.mark,
+      ...calls(view.edit.plot, view.edit.remove, { target: plot }), ...(view.edit.switch === undefined ? {} : { switch: view.edit.switch }) });
+  }
+  // What still reads a resource: removing it is refused until nothing does.
+  const readers = (kind, id) => {
+    let references;
+    try { references = collectResourceReferences(program, { kind, id }); } catch { return {}; }
+    const owners = [...new Set(references.filter(value => value.strength === "live" && value.ownerId !== id).map(value => value.ownerId))];
+    return owners.length === 0 ? {} : { usedBy: owners };
+  };
+  const owners = ownership(program);
+  const plots = new Set(plotIds(program));
+  for (const layer of program.semanticSpec.layers) {
+    if (plots.has(layer.id)) continue;
+    const owner = plotOwner(program, layer.id);
+    // A part is the plot's: it is revised and removed with its plot.
+    const part = owners.has(layer.id) && owner !== layer.id;
+    const edit = markEditAction(program, layer.id);
+    entries.push({ kind: "mark", id: layer.id, mark: layer.mark?.type,
+      ...(part ? { plot: owner } : {}),
+      ...(layer.derivedBindings?.overlay ? { overlayOf: layer.derivedBindings.overlay.source } : {}),
+      ...calls(part ? markEditAction(program, owner) : edit,
+        part ? has("removeMark") : layer.annotationAnchor !== undefined ? has("removeAnnotation") : has("removeMark"),
+        { target: part ? owner : layer.id }) });
+  }
+  const owned = chartOwnedDatasets(program);
+  for (const dataset of program.semanticSpec.datasets) {
+    const owner = owned.get(dataset.id);
+    if (owner !== undefined) {
+      entries.push({ kind: "data", id: dataset.id, owner, ...calls(markEditAction(program, owner), has("removeMark"), { target: owner }) });
+      continue;
+    }
+    const editor = datasetEditor(program, dataset.id);
+    entries.push({ kind: "data", id: dataset.id, ...(dataset.source === undefined ? {} : { source: dataset.source }),
+      ...calls(editor.use, has("removeData"), editor.address ?? { target: dataset.id }),
+      ...(editor.address?.target === dataset.id || editor.address === undefined ? {} : { removeOptions: { target: dataset.id } }),
+      ...readers("data", dataset.id) });
+  }
+  for (const scale of program.semanticSpec.scales) {
+    entries.push({ kind: "scale", id: scale.id, type: scale.type, ...calls(has("editScale"), has("removeScale"), { target: scale.id }),
+      ...readers("scale", scale.id) });
+  }
+  for (const coordinate of program.semanticSpec.coordinates) {
+    entries.push({ kind: "coordinate", id: coordinate.id, type: coordinate.type,
+      ...calls(has("editCoordinate"), has("removeCoordinate"), { target: coordinate.id }), ...readers("coordinate", coordinate.id) });
+  }
+  const guides = program.semanticSpec.guides;
+  for (const [axis, value] of Object.entries(guides.axis ?? {})) {
+    const named = has(`edit${capitalized(axis)}Axis`);
+    entries.push({ kind: "guide", id: `axis.${axis}`, guide: "axis", ...(value?.scale === undefined ? {} : { scale: value.scale }),
+      ...calls(named ?? (value?.field === undefined ? undefined : has("editParallelAxis")),
+        has(`remove${capitalized(axis)}Axis`) ?? (value?.field === undefined ? undefined : has("removeParallelAxis")),
+        named === undefined && value?.field !== undefined ? { field: value.field } : {}) });
+  }
+  for (const [grid, value] of Object.entries(guides.grid ?? {})) {
+    entries.push({ kind: "guide", id: `grid.${grid}`, guide: "grid", ...(value?.scale === undefined ? {} : { scale: value.scale }),
+      ...calls(has(`edit${capitalized(grid)}Grid`), has("removeGrid"), {}),
+      ...(has("removeGrid") === undefined ? {} : { removeOptions: { [grid]: true } }) });
+  }
+  for (const [legend, value] of Object.entries(guides.legend ?? {})) {
+    const config = program.guideConfigs.legend?.[legend];
+    const channel = config?.channels?.[0] ?? legend;
+    entries.push({ kind: "guide", id: `legend.${legend}`, guide: "legend", channel,
+      ...(config?.target === undefined ? {} : { plot: plotOwner(program, config.target) }),
+      ...(value?.title === undefined ? {} : { title: value.title }),
+      ...calls(has("editLegend"), has("removeLegend"), { channel }),
+      ...(has("removeLegend") === undefined ? {} : { removeOptions: { channels: [channel] } }) });
+  }
+  if (Object.keys(program.semanticSpec.title ?? {}).length > 0) {
+    entries.push({ kind: "guide", id: "title", guide: "title", ...calls(has("editTitle"), has("removeTitle"), {}) });
+  }
+  for (const resource of program.semanticSpec.resources ?? []) {
+    const edit = has(`edit${capitalized(resource.kind)}`) ?? has(`replace${capitalized(resource.kind)}Resource`);
+    entries.push({ kind: resource.kind, id: resource.id,
+      ...calls(edit, has(`remove${capitalized(resource.kind)}`) ?? has("removeResource"),
+        has(`remove${capitalized(resource.kind)}`) === undefined && edit === undefined ? { kind: resource.kind, id: resource.id } : { id: resource.id }) });
+  }
+  return entries.map(entry => withPath(entry, path));
+}
+
+/**
+ * Everything a program draws from, by the id the author wrote, with the call
+ * that edits it and the call that removes it: plots (as `listPlots` lists
+ * them), the marks that are no plot of their own (parts, overlays, notes),
+ * datasets, scales, coordinates, guides and stored resources. A composition
+ * lists its views' resources with the `childPath` that names each.
+ */
+export function listResources(program, { childPath } = {}) {
+  requireProgram(program);
+  const visit = (current, path) => [...viewResources(current, path),
+    ...(current.compositionSpec === undefined || current.compositionSpec.type === "facet" ? []
+      : Object.entries(current.children).flatMap(([id, child]) => visit(child, [...path, id])))];
+  return cloneAndFreeze(visit(atChildPath(program, childPath), childPath ?? []));
 }
 
 /** Snapshot the native projection view without creating or retaining camera state. */
@@ -252,7 +378,11 @@ export function getDatasetSchema(program, { data, childPath } = {}) {
   }
   const dataset = resolveDatasetReference(current, data, "Dataset schema data");
   const schema = dataset.schema ?? inferDatasetSchema(dataset.values ?? []);
-  return cloneAndFreeze({ data: dataset.id, schema });
+  // A dataset a plot made is the plot's: it names the plot and its editor
+  // (a field's `lineage.owner` stays the derivation that wrote the field).
+  const owner = chartOwnedDatasets(current).get(dataset.id);
+  const edit = owner === undefined ? undefined : markEditAction(current, owner);
+  return cloneAndFreeze({ data: dataset.id, ...(owner === undefined ? {} : { owner, ...(edit === undefined ? {} : { edit }) }), schema });
 }
 
 export function describeAction(program, { action, target, options = {}, execute } = {}) {
@@ -333,7 +463,7 @@ function describeStatically(program, { action, target, options = {} } = {}) {
       });
     }
   }
-  const fn = program[action];
+  const fn = hasAction(program, action) ? program[action] : undefined;
   const metadata = typeof fn === "function" ? getWrappedActionMetadata(fn) : undefined;
   if (metadata === undefined) {
     return cloneAndFreeze({
@@ -349,11 +479,20 @@ function describeStatically(program, { action, target, options = {} } = {}) {
   }
   // An action that restates another action's request takes that action's
   // options too: which one is a fact of the chart and of the request.
-  const restated = RESTATING_ACTIONS.has(action)
-    ? restatedPlotOptions(atChildPath(program, target?.childPath), action,
-        { target: options.target ?? (target?.kind === "mark" ? target.id : undefined), to: options.to })
+  // A plot's editors take the options of the action that made the plot: which
+  // one is a fact of the chart and of the request, read as the call reads it.
+  const editsPlot = RESTATING_ACTIONS.has(action) || isRebuildingEditor(action);
+  const plotTarget = options.target ?? (target?.kind === "mark" ? target.id : undefined);
+  const restated = editsPlot
+    ? restatedPlotOptions(atChildPath(program, target?.childPath), RESTATING_ACTIONS.has(action) ? action : "editPlot",
+        { target: typeof plotTarget === "string" ? plotTarget : undefined, to: options.to })
     : undefined;
-  if (restated !== undefined && descriptor !== undefined) {
+  const createOptions = restated === undefined ? undefined
+    : new Set([...(ACTION_DESCRIPTORS.get(restated.create)?.options ?? []).map(definition => definition.path),
+      ...restated.words, "target", "to"]);
+  const record = restated?.owner === undefined || action === "switchMark" ? undefined
+    : plotRecord(atChildPath(program, target?.childPath), restated.owner);
+  if (restated !== undefined && descriptor !== undefined && RESTATING_ACTIONS.has(action)) {
     const own = new Set(descriptor.options.map(definition => definition.path));
     descriptor = { ...descriptor, options: [...descriptor.options,
       ...(ACTION_DESCRIPTORS.get(restated.create)?.options ?? [])
@@ -373,8 +512,8 @@ function describeStatically(program, { action, target, options = {} } = {}) {
   }
   // A neighbouring word the action reads as its own (optionAliases.js) is not unknown.
   const saidInNeighbouringWords = key => !Object.hasOwn(options, key) ? false
-    : optionRoute(key) !== undefined ? typeof program[optionRoute(key).action] === "function"
-    : neighbouringOptionNames(key).some(name => optionNames.includes(name) && !Object.hasOwn(options, name));
+    : optionRoute(key) !== undefined ? hasAction(program, optionRoute(key).action)
+    : readsInNeighbouringWords(key, options, optionNames, { create: /^create[A-Z]/.test(action) });
   const unknown = Object.keys(options).find(key => !optionNames.includes(key) && !saidInNeighbouringWords(key));
   const required = descriptor?.options.filter(option => option.required).map(option => option.path) ?? [];
   // An inspection target on a mark or dataset is the action's own target.
@@ -465,15 +604,29 @@ function describeStatically(program, { action, target, options = {} } = {}) {
     applicability,
     parameterDefinitions: descriptor?.options.map(definition => ({
       ...definition,
-      active: true
-    })) ?? optionNames.map(path => ({ path, kind: "object", required: false, active: true })),
+      // An option the plot's create action does not take changes nothing on it.
+      active: createOptions === undefined || createOptions.has(definition.path),
+      ...(record === undefined || record.options?.[definition.path] === undefined ? {} : { current: record.options[definition.path] })
+    })) ?? extensionDefinitions(metadata.optionDefinitions ?? optionNames),
     requirements: missing.map(optionPath => ({ reason: "required-option", optionPath })),
+    // The actions that change or remove what this action makes, from its card.
+    ...(descriptor?.editableVia?.length ? { editableVia: descriptor.editableVia } : {}),
     checks: [
       { name: "option-shape", status: unknown === undefined ? "passed" : "failed", evidencePaths: Object.keys(options), findings: unknown === undefined ? [] : finding },
       { name: "execution", status: "not_run", evidencePaths: [], findings: [] }
     ],
     findings: finding
   });
+}
+
+// An extension states its options by name, or as `{ path, kind, required,
+// choices }` (ActionMetadata.options); a name alone says nothing of its kind.
+const DEFINITION_KINDS = new Set(["field", "enum", "number", "string", "boolean", "range", "array", "object", "resource"]);
+function extensionDefinitions(options) {
+  return options.map(option => typeof option === "string"
+    ? { path: option, kind: "object", required: false, active: true }
+    : { path: option.path, kind: DEFINITION_KINDS.has(option.kind) ? option.kind : "object", required: option.required === true,
+      ...(Array.isArray(option.choices) ? { choices: [...option.choices] } : {}), active: true });
 }
 
 // Static checks cannot see what fitting, layout and data decide. A program is
@@ -679,6 +832,41 @@ function changeEffect(a, b, kind) {
   return "style";
 }
 
+// What changed inside one resource: each path whose value differs, with the
+// value before and after. A mark's drawn items follow from its meaning and
+// settings, so they are compared only when nothing else changed.
+const MAX_DIFFERENCES = 24;
+function shown(value) {
+  if (Array.isArray(value) && value.length > 16) return { length: value.length };
+  return value;
+}
+function valueDifferences(before, after) {
+  const out = [];
+  let truncated = false;
+  const visit = (a, b, path) => {
+    if (equalValue(a, b)) return;
+    if (out.length >= MAX_DIFFERENCES) { truncated = true; return; }
+    const arrays = Array.isArray(a) && Array.isArray(b) && a.length === b.length;
+    // A setting added or removed whole is said leaf by leaf, as a changed one is.
+    const objects = (isPlainObject(a) || a === undefined) && (isPlainObject(b) || b === undefined);
+    if (!arrays && !objects) {
+      out.push({ path, ...(a === undefined ? {} : { before: shown(a) }), ...(b === undefined ? {} : { after: shown(b) }) });
+      return;
+    }
+    const keys = arrays ? a.map((_, index) => index) : [...new Set([...Object.keys(a ?? {}), ...Object.keys(b ?? {})])];
+    if (!arrays) { a ??= {}; b ??= {}; }
+    for (const key of keys) visit(a[key], b[key], arrays ? `${path}[${key}]` : path === "" ? key : `${path}.${key}`);
+  };
+  const markValue = isPlainObject(before) && Object.hasOwn(before, "graphic") && Object.hasOwn(before, "semantic");
+  if (markValue) {
+    const { graphic: _left, ...left } = before;
+    const { graphic: _right, ...right } = after;
+    visit(left, right, "");
+    if (out.length === 0) visit(before.graphic, after.graphic, "graphic");
+  } else visit(before, after, "");
+  return { differences: out, ...(truncated ? { truncated: true } : {}) };
+}
+
 export function comparePrograms(before, after, { target } = {}) {
   requireProgram(before, "Before program");
   requireProgram(after, "After program");
@@ -693,7 +881,8 @@ export function comparePrograms(before, after, { target } = {}) {
       ? [...new Set([...Object.keys(a.value.semantic?.encoding ?? {}), ...Object.keys(b.value.semantic?.encoding ?? {})])]
         .filter(role => !equalValue(a.value.semantic?.encoding?.[role], b.value.semantic?.encoding?.[role]))
       : [];
-    return [{ resource: item.ref, operation: a === undefined ? "add" : b === undefined ? "remove" : "modify", effect: changeEffect(a, b, item.ref.kind), roles: semanticRoles }];
+    return [{ resource: item.ref, operation: a === undefined ? "add" : b === undefined ? "remove" : "modify", effect: changeEffect(a, b, item.ref.kind), roles: semanticRoles,
+      ...(a === undefined || b === undefined ? {} : valueDifferences(a.value, b.value)) }];
   });
   if (target !== undefined) {
     const targetKeys = [before, after].flatMap(candidate => {
@@ -830,8 +1019,14 @@ function inspectMark(program, layer, childPath, appearance, scopedKey) {
     height: Math.max(...bounds.map(item => item.y + item.height)) - Math.min(...bounds.map(item => item.y))
   };
   const grain = ["line", "area"].includes(layer.mark?.type) ? "series" : "item";
+  // A part of a plot names its plot, and is revised through the plot's editor.
+  const plot = plotOwner(program, layer.id);
+  const part = plot !== layer.id && ownership(program).has(layer.id);
+  const edit = markEditAction(program, part ? plot : layer.id);
   return {
     owner: resourceRef("mark", layer.id, childPath), grain,
+    ...(part ? { plot } : {}),
+    ...(edit === undefined ? {} : { edit }),
     appearance: items.flatMap((item, index) => { const logical = itemByGraphic.get(item.id); return markAppearance(appearance, layer, logical, item, resourceRef("mark", layer.id, childPath), logical ? scopedKey(logical.key) : undefined, String(index)); }),
     rawRows: network === undefined ? dataset?.values?.length ?? null : [...new Set([network.nodesData, network.edgesData])].reduce((sum, data) => sum + data.values.length, 0),
     logicalDataItems: logicalSupported ? table?.items.length ?? geo?.features.length ?? waterfall?.items.length ?? ohlc?.items.length ?? pyramid?.items.length ?? calendar?.items.length ?? network?.items.length ?? hierarchy?.items.length ?? flow?.items.length ?? contour?.items.length ?? items.length : null,
@@ -1009,6 +1204,95 @@ function missingRowFindings(program, path) {
   });
 }
 
+// A decision the author made about something an edit took away for now waits
+// (actions/marks/dormantDecisions.js) and applies again when that thing is
+// back. Say what waits, on which plot, and the call that brings it back.
+function dormantFindings(program, path) {
+  const resource = id => ({ kind: "mark", id, ...(path.length === 0 ? {} : { childPath: path }) });
+  const has = name => typeof program[name] === "function";
+  const plotEditor = has("editPlot") ? "editPlot" : undefined;
+  const findings = [];
+  for (const [owner, entry] of Object.entries(allDormantDecisions(program))) {
+    for (const [field, order] of Object.entries(entry.orders ?? {})) {
+      findings.push({ severity: "info", code: "authored-state-kept", reason: "order-waiting", resource: resource(owner),
+        ...(plotEditor === undefined ? {} : { use: plotEditor }),
+        message: `The category order written for "${field}" (${(order.values ?? []).map(value => JSON.stringify(value)).join(", ")}) waits: ` +
+          `no position of plot "${owner}" shows "${field}" now. Showing "${field}" on a position again orders it as written` +
+          (plotEditor === undefined ? "." : `: ${plotEditor}({ target: "${owner}", x: "${field}" }).`) });
+    }
+    for (const [field, title] of Object.entries(entry.titles ?? {})) {
+      findings.push({ severity: "info", code: "authored-state-kept", reason: "legend-title-waiting", resource: resource(owner),
+        ...(plotEditor === undefined ? {} : { use: plotEditor }),
+        message: `The legend title "${title}" written for "${field}" waits: plot "${owner}" has no legend for "${field}" now. ` +
+          `Encoding "${field}" again brings it back` +
+          (plotEditor === undefined ? "." : `: ${plotEditor}({ target: "${owner}", color: "${field}" }).`) });
+    }
+    for (const [part, types] of Object.entries(entry.parts ?? {})) {
+      // The record that made the part names its editor: `["pts", "regression"]` is editRegression.
+      const record = entry.records?.[part];
+      const named = record === undefined ? undefined : `edit${record[1][0].toUpperCase()}${record[1].slice(1)}`;
+      const use = named !== undefined && has(named) ? named : plotEditor;
+      for (const type of Object.keys(types)) {
+        findings.push({ severity: "info", code: "authored-state-kept", reason: "part-paint-waiting", resource: resource(owner),
+          ...(use === undefined ? {} : { use }),
+          message: `Paint written for "${part}" of plot "${owner}" waits for it to be drawn as a ${type} mark again` +
+            (use === undefined ? "." : `: ${use}({ target: "${record?.[0] ?? owner}", ... }) that brings it back paints it as written.`) });
+      }
+    }
+    for (const [part, data] of Object.entries(entry.bindings ?? {})) {
+      findings.push({ severity: "info", code: "authored-state-kept", reason: "binding-waiting", resource: resource(part),
+        ...(has("bindMarkData") ? { use: "bindMarkData" } : {}),
+        message: `Data "${data}" bound to "${part}" of plot "${owner}" waits for a plot that can read it there; ` +
+          `bindMarkData({ target: "${part}", data: "${data}" }) states it again.` });
+    }
+  }
+  return findings;
+}
+
+// What will not draw as asked, said before any rendering: a mark that draws
+// nothing, items that fall outside the plot and are clipped, and graphics a
+// renderer can draw only after their bytes are prepared.
+function drawFindings(program, views, path) {
+  const where = path.length === 0 ? "" : ` in child "${path.join("/")}"`;
+  const findings = [];
+  for (const view of views) {
+    if (view.owner.kind !== "mark" || canonical(view.owner.childPath ?? []) !== canonical(path)) continue;
+    if (view.drawablePrimitives === 0) {
+      findings.push({ severity: "info", code: "empty-mark", reason: "no-items", resource: view.owner,
+        message: `Mark "${view.owner.id}"${where} draws nothing: ` +
+          (view.rawRows === 0 ? "its data has no rows." : "none of its rows makes an item.") });
+    }
+    const clipped = view.flags.find(flag => flag.reason === "outside-clip")?.count;
+    if (clipped > 0) {
+      findings.push({ severity: "info", code: "clipped-items", reason: "outside-clip", resource: view.owner,
+        message: `${clipped} item${clipped === 1 ? " falls" : "s fall"} outside the plot of mark "${view.owner.id}"${where} and ${clipped === 1 ? "is" : "are"} not drawn. ` +
+          "Widen the scale domain with editScale({ target, domain }) to show them.", use: "editScale" });
+    }
+  }
+  const needs = { image: 0, font: 0, shadow: 0 };
+  const fonts = new Set();
+  walkGraphicSources(program.graphicSpec, (_id, object, type) => {
+    if (type === "image") needs.image += 1;
+    if (type === "text" && object.properties?.font !== undefined) fonts.add(object.properties.font.contentHash ?? object.properties.font);
+    if (Object.hasOwn(object.properties ?? {}, "shadow")) needs.shadow += 1;
+  });
+  needs.font = fonts.size;
+  const PREPARATION = {
+    image: ["prepareImageRendering", "image graphic", "render (Canvas)"],
+    font: ["prepareFontRendering", "font-bound text font", "render (Canvas)"],
+    shadow: ["prepareShadowRendering", "shadowed graphic", "render (Canvas) and the SVG renderer"]
+  };
+  for (const [kind, count] of Object.entries(needs)) {
+    if (count === 0) continue;
+    const [use, noun, renderers] = PREPARATION[kind];
+    findings.push({ severity: "info", code: "preparation-required", reason: `${kind}-preparation`, use,
+      ...(path.length === 0 ? {} : { resource: resourceRef("composition", "layout", path) }),
+      message: `The chart${where} has ${count} ${noun}${count === 1 ? "" : "s"}: ${renderers} draws ${count === 1 ? "it" : "them"} only ` +
+        `after await ${use}(program); the PNG and PDF renderers prepare ${count === 1 ? "it" : "them"} themselves.` });
+  }
+  return findings;
+}
+
 export function inspectProgram(program, { target } = {}) {
   requireProgram(program);
   if (target !== undefined) validateTarget(target);
@@ -1067,7 +1351,12 @@ export function inspectProgram(program, { target } = {}) {
     }
     const appearance = appearanceContext(current, ACTION_DESCRIPTORS);
     const scopedKey = key => namespaces.reduceRight((result, namespace) => namespaceItemKey(result, namespace), key);
+    const first = views.length;
     for (const layer of current.semanticSpec.layers) views.push(inspectMark(current, layer, path, appearance, scopedKey));
+    if (target === undefined || canonical(path) === canonical(target.childPath ?? [])) {
+      grown.push(...dormantFindings(current, path));
+      grown.push(...drawFindings(current, views.slice(first), path));
+    }
     for (const id of Object.keys(current.semanticSpec.guides)) {
       views.push(inspectGuide(current, id, path, appearance));
     }

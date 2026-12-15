@@ -25,13 +25,14 @@ valid; failure preserves the earlier program and caller data.
 
 In Full, changing color between categorical and continuous fields updates the
 matching legend family together with the mark, including when a new scale ID is
-provided. Compatible label/title styles and placement are retained. A legend
-that carries settings only its own family has, such as `columns` or `itemGap`
-on a categorical legend or `count` on a gradient, cannot follow the change: the
-encoding call is rejected with `reason: "legend-not-kept"` (`color legend
-transition cannot discard custom family settings`) and the earlier program stays
-valid. Append `removeLegend()`, then the encoding, then `createLegend()` with the
-settings for the new family:
+provided. Compatible label/title styles and placement are retained. Settings
+only the old family has, such as `columns` or `itemGap` on a categorical legend
+or `count` on a gradient, are dropped when the color takes a new field: the new
+legend is laid out as its family is, where you placed the old one. Changing the
+scale type of the same field with `editColorScale({ type })` cannot carry those
+settings and is rejected with `reason: "legend-not-kept"` and
+`use: "removeLegend"`; the earlier program stays valid. Append `removeLegend()`,
+then the scale change, then `createLegend()` for the new family:
 
 <!-- snippet-context:start -->
 
@@ -56,20 +57,25 @@ const meanBars = base.createBarPlot({ x: "country", y: { field: "sales", aggrega
 const sumBars = meanBars.encodeY({ field: "sales", aggregate: "sum" });
 const sumFromStart = base.createBarPlot({ x: "country", y: { field: "sales", aggregate: "sum" } });
 
-// A two-column legend cannot become a gradient: remove it, encode, create the new one.
-const points = base
+// A two-column categorical legend follows the color to a continuous field as a gradient.
+const recolored = base
   .createScatterPlot({ x: "sales", y: "growth", color: "segment" })
-  .editLegend({ columns: 2 });
-let recolored;
+  .editLegend({ columns: 2 })
+  .encodeColor({ field: "growth", fieldType: "quantitative" });
+
+// A new scale type for the same field cannot carry the gradient's count.
+const gradient = base
+  .createScatterPlot({ x: "sales", y: "growth", color: "growth" })
+  .editLegend({ count: 4 });
 try {
-  recolored = points.encodeColor({ field: "growth", fieldType: "quantitative" });
+  gradient.editColorScale({ type: "quantize" });
 } catch (error) {
-  if (getErrorDetails(error)?.reason !== "legend-not-kept") throw error;
-  recolored = points
-    .removeLegend()
-    .encodeColor({ field: "growth", fieldType: "quantitative" })
-    .createLegend({ channels: ["color"], count: 4 });
+  console.log(getErrorDetails(error)?.reason); // "legend-not-kept"
 }
+const quantized = gradient
+  .removeLegend()
+  .editColorScale({ type: "quantize" })
+  .createLegend({ channels: ["color"] });
 ```
 
 Basic still has no public `editScale`, focused scale editors, or legend editors.

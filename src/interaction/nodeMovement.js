@@ -1,3 +1,4 @@
+import { hasAction } from "../core/programActions.js";
 import { animationSceneRows } from "../core/sceneRows.js";
 import { cloneAndFreeze, freezeOwned } from "../core/immutable.js";
 import { validateWorkLimit } from "../core/validation.js";
@@ -15,7 +16,7 @@ import { interactionOptions as options } from "./input.js";
 export function resolveNodeMovement(program, binding, allowMissing = false) {
   const owner = interactionOwner(program, binding.target, allowMissing);
   if (!owner || (allowMissing && !findLayer(owner.view, owner.target.id))) return null;
-  if (typeof program.editLayout !== "function") throw new Error("Node movement requires Full layout editing.");
+  if (!hasAction(program, "editLayout")) throw new Error("Node movement requires Full layout editing.");
   if (owner.target.facetSource || owner.view.compositionSpec?.type === "facet") throw new Error("Node dragging requires a concrete graph owner, not a facet source.");
   const layer = requireLayer(owner.view, owner.target.id);
   if (layer.mark.type !== "graph") throw new TypeError("Node dragging requires a GraphPlot target.");

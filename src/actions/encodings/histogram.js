@@ -1,3 +1,4 @@
+import { hasAction } from "../../core/programActions.js";
 import { assertProgramSingleY } from "../../materialization/frameState.js";
 import { previewPositionSequence } from "./position/resolve.js";
 import { action } from "../../core/action.js";
@@ -38,7 +39,7 @@ const encodeHistogram = /* @__PURE__ */ action(
 // request states is then restated on the turned histogram, which keeps what
 // the request leaves out.
 function turnHistogram(program, layer, drawn, args) {
-  if (typeof program.editPlot !== "function") {
+  if (!hasAction(program, "editPlot")) {
     throw annotateError(new Error(
       `encodeHistogram cannot turn the histogram "${layer.id}", which is binned along ${drawn}: a drawn plot is turned by editPlot({ target: "${layer.id}", orientation: "${args.orientation}" }).`
     ), { code: "incompatible-resource", reason: "orientation-turn", optionPath: "orientation", target: layer.id, use: "editPlot" });

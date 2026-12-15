@@ -15,10 +15,23 @@ Current direct-action contracts for this domain. Shared notation and lifecycle r
 - Details는 `types/diagnostics.d.ts`의 `ErrorDetails` key만 남긴다. `optionPath`는 요청 안의 경로(`margin.top`)이며,
   validator가 말로 쓴 이름("Canvas plot width")은 요청의 경로로 읽고 읽을 수 없으면 뺀다(`resource-limit`은 측정량 이름 유지).
 - `layout: "strict"` Canvas에서 공간 reason(`guide-space`, `canvas-overflow`, `guide-collision`, `label-overlap`)에 `use`가
-  없으면 `use: "editCanvas"`와 `editCanvas({ layout: "auto" })` 문장을 덧붙인다.
+  없으면 `use: "editCanvas"`와 `editCanvas({ layout: "auto" })` 문장을 덧붙인다. 폭이 결정하는 거부(왼쪽·오른쪽
+  `canvasOverflow`, 또는 `guide-collision`/`label-overlap`)에서 prepared text metrics(schemaVersion 2)가 없으면 폭이
+  추정값이라는 문장과 `applyTextMetrics({ profile })`를 덧붙인다. Strict는 metrics가 있으면 그 측정 폭으로 판단한다
+  (`test/unit/layout/strict-measured-text.test.js`).
 - Extension action(`action()`으로 등록)은 계속 `action-failed`를 받는다.
 - Evidence: `test/contracts/refusal-contract.test.js`, `test/contracts/diagnostics.test.js`.
 
+- Option vocabulary: 같은 뜻의 option은 모든 action에서 이름·값 집합·reset 단어가 하나다. 이웃 단어는
+  `src/core/optionAliases.js`의 한 table에서 읽는다(id/target, data/source, color→fill→stroke, lineWidth/strokeWidth,
+  text/title, value가 맞을 때의 order/direction·order/values, action/method, step/binStep, boundaries/binBoundaries,
+  group `bin`·`predicate`·`where`의 flat/object 양방향, `<channel>Scale`→`channel.scale`, `<x>Size`→`<x>Width`+`<x>Height`).
+  중첩 option object 안에도 같은 읽기를 적용하고, 읽기가 쓴 단어는 다시 읽지 않는다. 값 이웃: `missing`의
+  skip/drop/drop-row/omit/break와 null/empty, `align`의 center/middle·left/start·right/end. `null`은 reset marker로
+  `"auto"`로 읽고, `text: false`(title 편집)는 title 제거다. 두 단어를 함께 쓰면 `option-renamed`다. 모든 unknown
+  option/property 거부는 `invalid-option`/`unknown-option`으로 typed다. Action이 pair의 두 단어를 모두 받는 경우는
+  `test/contracts/option-vocabulary.test.js`에 뜻과 함께 적혀 있어야 한다.
+- Value format: format을 받는 모든 곳은 numeric `[$][,][.precision][f|%|e]`(예: `"$,.0f"`, `".1%"`)와 UTC `%` pattern을 받는다.
 ## Shared Cartesian admission
 
 최상위 Full/Basic action은 최종 immutable candidate의 Cartesian frame을
@@ -49,8 +62,9 @@ assignment는 concrete mark가 생기기 전까지 coordinate reference를 지�
   - Status: Implemented. 비어 있지 않은 color string이며 기본값은 `"white"`다.
   - Effect: concrete Canvas background만 바꾸며 semantic state에는 들어가지 않는다.
 - `margin`
-  - Status: Implemented. non-negative finite scalar 또는 `{ top?, right?, bottom?, left? }`다.
-    scalar는 네 방향에 broadcast되고 partial object는 기본 margin의 나머지 방향을 유지한다.
+  - Status: Implemented. non-negative finite scalar, `"auto"` 또는 `{ top?, right?, bottom?, left? }`다.
+    scalar는 네 방향에 broadcast되고 partial object는 기본 margin의 나머지 방향을 유지한다. `"auto"`(전체 또는
+    방향별)는 기본 margin이다. Reset marker `null`은 option alias table에서 `"auto"`로 읽힌다.
   - Effect: graphical materialization config의 plot bounds를 결정한다. Canvas 생성 시 아직
     consumer가 없으므로 rematerialization은 발생하지 않는다.
 - `plot`
@@ -84,8 +98,9 @@ assignment는 concrete mark가 생기기 전까지 coordinate reference를 지�
 
 ### Formal values — `createCanvas`
 
-- Implemented: `createCanvas({ width?: PositiveFinite; height?: PositiveFinite; background?: NonEmptyString; margin?: Margin; plot?: false | { width: PositiveFinite; height: PositiveFinite }; plotBorder?: false | { color?: NonEmptyString; lineWidth?: PositiveFinite; underlay?: boolean } } = {})`
-- Proposed (NOT IMPLEMENTED): `{ width?: "auto"; height?: "auto"; margin?: "auto" }`
+- Implemented: `createCanvas({ width?: PositiveFinite; height?: PositiveFinite; background?: NonEmptyString; margin?: Margin | "auto"; responsive?: false | ResponsiveCanvasOptions; plot?: false | { width: PositiveFinite; height: PositiveFinite }; layout?: "auto" | "strict"; plotBorder?: false | { color?: NonEmptyString; lineWidth?: PositiveFinite; underlay?: boolean } } = {})`
+- Implemented: `margin`을 생략하면 margin은 axis, title, legend를 측정해서 정해진다 (`margin: "auto"`와 `null`도 같은 의미이며, `editCanvas({ margin: "auto" })`는 적어 둔 margin을 되돌린다). `layout: "auto"`(기본)는 outer size를 유지하고 부족하면 plot 공간을 줄이거나 Canvas를 키우며, `layout: "strict"`는 margin을 정확히 유지하고 `canvas-overflow`로 거부한다.
+- Proposed (NOT IMPLEMENTED): `{ width?: "auto"; height?: "auto" }`
 
 ### Value coverage — `createCanvas`
 
@@ -183,6 +198,15 @@ Evidence: `test/unit/actions/canvas/responsive-layout.test.js`, `responsive-life
   lane(선·눈금·라벨·제목)을 지나지 못하면 그 lane 바깥 8px로 밀린다. Config에 저장된 값은 바뀌지 않으므로 공간이
   생기면 저자가 준 위치로 돌아온다.
 - 채택된 layout의 text 폴백(저장되는 것은 결과뿐이고 저자의 config는 그대로다):
+  - Mark나 mark label처럼 guide가 아닌 ink가 채택 가능한 Canvas 밖으로 그려지면 `canvas-overflow`로 measured layout을
+    채택해 자리를 만든다(fit 뒤 label 추가 포함; `drawnInkOverflow`). 요청 전체가 끝난 뒤에만 측정한다. 채택한
+    layout도 자리를 만들지 못하면(자기 scale 범위 밖의 mark처럼 plot과 함께 커지는 ink) 저자의 layout 그대로 그리고
+    `drawn-outside` finding이 보고한다. Extension primitive(`createGraphics`, `editGraphics`, `editSemantic`) 뒤에는
+    다시 배치하지 않는다. 크기를 지키는 Canvas(`layout: "strict"`)에서는
+    잘라내는 대신 `drawn-outside` (`canvas-overflow`) inspection finding이 변마다 넘친 양을 보고한다. Canvas가 없거나
+    bounds가 유한하지 않은 경우는 공간 부족이 아니며 `missing-resource`/`bad-value`로 거부한다. Exact plot의 margin이
+    16번 자라도 guide를 담지 못하면 `layout-unsatisfied`와 남은 `canvasOverflow`로 거부한다.
+    Evidence: `test/unit/layout/canvas-overflow-typing.test.js`, `test/contracts/append-only-editing.test.js`.
   - Canvas pixel에 고정된 ink(`space: "screen"` annotation, item lineage `kind: "screen"`)는 margin을 바꿔도 움직이지
     않으므로 margin solve(adopted/responsive의 following ink, exact plot의 필요 margin)에 넣지 않는다. 그 ink는 저자가 준
     pixel에 그대로 그려지고, 이후 guide는 plot 기준으로 배치된다(`src/materialization/pinnedInk.js`,
@@ -289,6 +313,34 @@ Evidence: `test/unit/actions/canvas/responsive-layout.test.js`, `responsive-life
   `{ severity: "info", code: "unused-resource", reason: "unread-data", resource: { kind: "dataset", id }, message }`를 낸다.
   Message는 그 dataset을 그리는 `data` 또는 `removeData({ id })`를 안내한다. Evidence:
   `test/unit/actions/charts/missing-values-draw.test.js`, `test/unit/inspection-unread-data.test.js`.
+- `inspectProgram().findings`는 편집이 잠시 치운 것에 대해 기다리는 저자의 결정(`materializationConfigs.dormant`,
+  `src/actions/marks/dormantDecisions.js`)마다 `{ severity: "info", code: "authored-state-kept", reason, resource: { kind:
+  "mark", id: plot }, use, message }`를 낸다. `reason`은 `order-waiting`(어느 position도 보이지 않는 field의 category
+  순서), `legend-title-waiting`(더는 encode되지 않은 field의 legend 제목), `part-paint-waiting`(꺼졌거나 다른 mark type으로
+  그려진 part의 paint), `binding-waiting`(part에 묶은 data)이다. `use`는 그 결정을 되돌리는 call이다: plot의 `editPlot`,
+  part를 만든 record의 편집기(`["pts", "regression"]` → `editRegression`), 또는 `bindMarkData`. 축 제목의
+  `axis-title-kept`와 같은 code이며 finding의 이름은 code와 reason의 쌍이다.
+- `inspectProgram().findings`는 그리기 전에 요청대로 그려지지 않을 것을 말한다: item이 없는 mark마다 `{ code: "empty-mark",
+  reason: "no-items" }`, plot 밖에 놓여 잘리는 item이 있는 mark마다 `{ code: "clipped-items", reason: "outside-clip", use:
+  "editScale" }`, 그리고 graphicSpec에 image, font를 가진 text, shadow가 있으면 종류마다 `{ code: "preparation-required",
+  reason: "image-preparation" | "font-preparation" | "shadow-preparation", use: "prepareImageRendering" |
+  "prepareFontRendering" | "prepareShadowRendering" }`. Canvas `render`(shadow는 SVG renderer도)는 그 준비 뒤에만 그린다.
+  PNG/PDF renderer는 스스로 준비한다. Evidence: `test/unit/inspection-resources.test.js`.
+- `listResources(program, { childPath? })`는 plot, plot이 아닌 mark(part는 `plot`), dataset(chart가 파생한 것은 `owner`),
+  scale, coordinate, guide(`axis.x`, `grid.horizontal`, `legend.color`, `title`), stored resource를 저자가 쓴 id로 내고,
+  각각 `edit`, `remove`, 그 call에서 그것을 가리키는 option `address`(제거가 다르게 가리키면 `removeOptions`), 아직
+  읽는 것 `usedBy`를 붙인다. Composition은 view마다 `childPath`와 함께 이어서 낸다. `listPlots`도 composition에서
+  view의 plot을 `childPath`와 함께 낸다. 조립한 mark를 `editPlot`이 plot으로 읽으면 편집기는 `editPlot`이다
+  (`registerPlotReader`, `src/selectors/markOwners.js`).
+- `comparePrograms`의 `modify` change는 `differences: [{ path, before?, after? }]`를 가진다. Mark의 그려진 item은 다른
+  것이 바뀌지 않았을 때만 비교한다. 16개보다 긴 배열은 `{ length }`, 24개를 넘으면 `truncated: true`.
+- 저자가 부른 top-level request node(view에 scope된 call 포함)는 `args`(배열은 `<key>Count`로 줄인 요약)가 저자가 쓴
+  option과 다를 때 그 option을 그대로 `request`로 가진다. 같으면 `request`가 없다. 쓴 값이 plain data(문자열, 유한한
+  수, boolean, null, 배열, plain object)가 아니거나 4096개를 넘으면(큰 dataset, program, 함수) `request: null`이다.
+  `recordedCalls(program)`(`ggaction/persistence`)는 `{ action, options }`(`request ?? args`)를 순서대로,
+  `request: null`인 call은 `{ action, replayable: false, summary }`를 낸다. 모두 replayable이면 새 `chart()`에서 차례로 부른 결과는 `sameChart`로 같다. 편집 가능한
+  snapshot은 `request`를 저장·검증한다. Evidence: `test/unit/persistence/recorded-calls.test.js`.
+- `describeAction`의 정적 기술은 action card의 `editableVia`(그것이 만든 것을 바꾸거나 지우는 action)를 낸다.
 - 저자가 쓰지 않은 다른 모든 자동 layout 결정도 같은 경로로 `severity: "info"` finding이 되며 `resource`는 그 guide다
   (`src/materialization/guides/layoutAdaptations.js`):
   - `labels-adapted`(`reason: "label-overlap"`): axis label config의 `responsiveResult.stage`가 `native`가 아님.
@@ -380,15 +432,21 @@ viewport 준비와 실제 rematerialization은 이 후보와 기존 의존 계�
   (LIFECYCLE.md의 Composition views): 받아들이는 모든 view를 맞춘다.
 - `padding`: 각 edge가 가질 최소 margin인 non-negative finite number이며 기본값은 `0`이다.
 - `minPlotWidth`, `minPlotHeight`: 최종 plot의 양의 finite 최소 크기다. 생략하면 나머지 layout이 이 Canvas에 적용하는 최소 크기를 쓴다: 고정 outer size는 author가 준 Canvas 크기의 `min(160, width / 2)`, `min(120, height / 2)`(`adoptedResponsivePolicy`), exact plot mode는 `min(160, plot.width)`, `min(120, plot.height)`라서 author가 준 plot을 이름 붙이지 않은 최소값으로 거부하지 않는다. 명시한 값은 그대로 지킨다(`defaultMinimumPlot`, `src/actions/canvas/fitting.js`).
-- `iterationLimit`: edge별 probe 상한인 `1..64` 정수이며 기본값은 `32`다.
+- `iterationLimit`: fit의 probe 상한(fallback search에서는 edge별 상한)인 `1..64` 정수이며 기본값은 `32`다.
 - `overflow`: `"error" | "report"`, 기본값은 `"error"`다. Error는 원자적으로 거부한다. Report는
   마지막 유효 margin을 적용하고 `materializationConfigs.fitting.result`에 `"overflow"` 상태와 issue를 저장한다.
-- Effect: 먼저 네 edge를 모두 floor(`padding`)에 둔 probe 하나를 묻는다. Floor는 fit이 줄 수 있는 최소이므로 guide가
-  거기서 유지되면(measured layout의 보통 경우) 그 하나로 끝난다. 아니면 top→right→bottom→left 순서로 0.25px 격자의
-  bounded search를 수행한다: 각 edge는 floor부터 묻고, 거부된 probe가 알려 준 Canvas overflow만큼 건너뛴 뒤 한 칸 아래를
-  확인하고, 남은 구간을 binary search한다. 각 probe는 `editCanvas({ margin })`의 기존 consumer rematerialization과
-  guide collision 검증을 사용한다. Probe는 "이 margin이 guide를 담는가" 하나만 답한다: layout이 낸 거부가 그 답이고
-  (`reason`, `canvasOverflow`를 읽는다), 그 밖의 오류(TypeError 등)는 삼키지 않고 던진다.
+- Effect: margin은 탐색이 아니라 측정한 extent로 푼다(`src/actions/canvas/fitMargins.js`). 먼저 네 edge를 모두
+  floor(`padding`)에 둔 probe 하나를 묻는다. Measured layout은 거기서 guide를 담으므로 그 하나로 끝난다. 거부되면
+  지금 chart가 측정하는 margin(`measuredMargins`: 각 side margin에서 ink가 Canvas edge까지 남긴 room을 뺀 값)을 묻고,
+  거부가 알려 준 Canvas overflow만큼 그 side를 키운다. 처음 성립한 probe는 이전 chart와 비교해 한 번 더 측정한다
+  (plot과 함께 움직이는 ink와 Canvas의 자리에 그려지는 ink — 예: edge에 놓인 axis title — 를 구분). 그 margin이
+  성립하면 그것을, 아니면 성립한 margin을 쓴다. 따라서 fit은 원래 margin과 관계없이 probe 2–3번이며, 마지막 probe가
+  만든 layout을 그대로 돌려준다(rebuild를 다시 하지 않는다). 아무것도 측정하지 못한 거부(guide끼리 겹침)만
+  top→right→bottom→left 순서의 0.25px 격자 search로 넘어간다. 맞춘 margin은 mark를 포함해 그려진 모든 것을 담는다.
+  각 probe는 `editCanvas({ margin })`의 기존 consumer rematerialization과
+  guide collision 검증을 사용한다. Probe는 "이 margin이 guide를 담는가" 하나만 답한다: layout이 room에 대해 type을 준
+  거부(`reason`이 `LAYOUT_REASONS`, `src/core/refusals.js`)만 그 답이고(`reason`, `canvasOverflow`를 읽는다),
+  그 밖의 오류(type 없는 Error 포함)는 삼키지 않고 던진다.
   성공 결과는 normalized policy, final margin/plot, probe 수, status, issue, layout signature를 저장한다.
   `status`는 `"fit" | "overflow" | "unfitted"`다. 현재 margin이 guide를 정확히 담지 못하는 edge는 그대로 두고
   `result.unfitted: [{ side, message, reason? }]`에 기록하며 `"fit"`으로 보고하지 않는다.
@@ -411,7 +469,7 @@ viewport 준비와 실제 rematerialization은 이 후보와 기존 의존 계�
 - ✅ Covered: fixed Canvas, margin-only child edit, 0.25px output, bounded probes, exact repeated convergence.
 - ✅ Covered: exact-plot automatic reservation reclamation, preserved authored margins, centered outer clearance, persistence and repeat fitting.
 - ✅ Covered: invalid policy, Canvas absence, Full/Basic boundary, minimum plot error/report와 input immutability.
-- ✅ Covered: 모든 floor를 한 번에 묻는 probe(1회로 수렴), strict에서 최소 margin(0.25px 덜 주면 거부), fixed-outer
+- ✅ Covered: 모든 floor를 한 번에 묻는 probe(1회로 수렴), authored margin과 무관하게 rebuild 3회 이하, Canvas edge에 닿은 side는 최소(0.25px 덜 주면 거부), mark ink를 자르지 않음, minimum 미충족 거부의 `optionPath`/`plotShortfall`/`use`, fixed-outer
   `align: "center"`와 반복 수렴, layout 답이 아닌 probe 오류의 전파, `"unfitted"` status와 `unfitted` 기록.
   Evidence: `test/unit/actions/canvas/layout-status.test.js`.
 - ✅ Covered: semantic/scale-domain/order invariance, explicit-range preservation, Current catalog,
@@ -637,6 +695,7 @@ viewport 준비와 실제 rematerialization은 이 후보와 기존 의존 계�
   - Effect: caller-owned 값을 deep clone/freeze하여 immutable source dataset으로 저장한다.
     graphic output은 만들지 않는다.
 - 원본 행 키와 schema의 `name`은 빈 문자열·공백을 포함하여 손실 없이 보존한다. 미사용 빈 열을 제거하거나 이름을 바꾸지 않는다. 명시 schema의 누락 열, 중복 이름, storageType/nullable/optional 검사는 그대로다. 빈 키를 포함한 행도 현재 editable snapshot 형식으로 저장·복원한다.
+- 명시 schema field는 선택적으로 `title`(non-empty string)과 `format`(값 format 문자열: `[$][,][.precision][f|%|e]` 또는 UTC `%…`)을 가진다. 필드를 보여 주는 곳은 이것을 한 번 선언된 표시로 읽는다: 축 제목(aggregate면 `mean(<title>)`), 범주·연속·size·strokeWidth legend의 추론 제목, `"auto"` 축(Cartesian·polar)·legend label format, live tooltip. 작성된 제목·format이 우선한다. 파생 dataset이 그대로 넘기는 필드는 source의 선언을 따르고, 변환이 만든 필드(lineage가 있는 sum, density 등)는 자기 이름을 쓴다. 잘못된 `title`은 `bad-value`, 잘못된 `format`은 format 오류로 쓴 자리에서 거부한다. Evidence: `test/unit/data/field-display.test.js`.
 - 차트/변환 입력·생성 필드 참조, lineage 입력과 resource ID의 non-empty 검증은 완화하지 않는다. 행 보존 변환·revision·facet·persistence는 빈 셀을 유지하고 summary/fold 등은 기존 열 투영 정책을 따른다.
 - 오류: ambiguous omitted ID, invalid/duplicate ID, non-array와 non-object row를 거부한다.
 - Coverage: `test/unit/actions/data/create-data.test.js`가 empty/multiple data, ownership,
@@ -2879,7 +2938,7 @@ type EditableCurrentScale = {
 
 ## Persistence package boundary
 
-Browser-safe `ggaction/persistence`의 네 함수는 action replay 없이 canonical state를 저장·복원한다. Basic program의 snapshot도 Full program으로 돌아온다(Full entry는 Basic의 모든 action을 가진다). `context`는 현재 resource key(`currentData`, `currentMark`, `currentCoordinate`, `currentScale`, `currentGuide`, `currentSelection`, `currentResources`, `compositionCollectedLegends`)만 저장·복원하고 다른 key는 `unsupported-format`·`reason: "unknown-context"`로 거부한다. 이 버전에 없는 trace action은 `reason: "unknown-action"`이다. 현재 editable/graphic format과 Full/Basic/extension/render-only 경계는 [`../../../docs/data-updates.md`](../../../docs/data-updates.md#save-and-restore-snapshots)가 소유한다. `test/unit/persistence/`와 installed package consumer가 codec, immutable editing, 현재 action corpus의 state/SVG 동치 및 malformed input rejection을 검증한다.
+Browser-safe `ggaction/persistence`의 네 함수는 action replay 없이 canonical state를 저장·복원한다. Basic program에서 Full entry에만 있는 action(`DEFAULT_ACTION_METHODS` 중 Basic에 없는 이름)을 부르면 JavaScript `TypeError` 대신 `incompatible-resource`·`reason: "entry-action"`·`action`·`expected: "ggaction"`의 refusal이 나고, 메시지가 `ggaction`의 `chart(program)`을 이름한다. 이 stand-in은 capability가 아니다: 내부 capability 질문은 `hasAction`(src/core/programActions.js)만 읽는다. Basic program의 snapshot은 envelope에 `entry: "basic"`을 기록하고 Basic program으로 돌아온다. `entry`가 없는 snapshot은 Full program으로 돌아오며, 알 수 없는 `entry`는 `snapshot.entry`의 `unsupported-format`으로 거부한다. 복원한 Basic program은 `ggaction`의 `chart(program)`으로 모든 action을 이어 쓴다. `context`는 현재 resource key(`currentData`, `currentMark`, `currentCoordinate`, `currentScale`, `currentGuide`, `currentSelection`, `currentResources`, `compositionCollectedLegends`)만 저장·복원하고 다른 key는 `unsupported-format`·`reason: "unknown-context"`로 거부한다. 이 버전에 없는 trace action은 `reason: "unknown-action"`이다. 현재 editable/graphic format과 Full/Basic/extension/render-only 경계는 [`../../../docs/data-updates.md`](../../../docs/data-updates.md#save-and-restore-snapshots)가 소유한다. `test/unit/persistence/`와 installed package consumer가 codec, immutable editing, 현재 action corpus의 state/SVG 동치 및 malformed input rejection을 검증한다.
 
 ## `createSortedData`
 

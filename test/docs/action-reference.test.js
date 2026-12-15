@@ -25,6 +25,8 @@ test("gives every declared action one exact anchor, classification, and complete
     const declaration = declarations.get(action.name);
     assert.ok(entry.includes(declaration.signature), action.name);
     assert.ok(entry.includes(`**API layer:** ${action.layer}.`), action.name);
+    assert.equal(/Authoring roles|\bH[0-4]\b/.test(entry), false, `${action.name} prints no catalog role tag`);
+    assert.equal(/\.\.\. \d+ more|\{ \.\.\.; \}/.test(entry), false, `${action.name} prints every option type in full`);
     for (const option of declaration.options) assert.ok(
       entry.includes(`| \`${option.name}\` |`), `${action.name}.${option.name}`
     );

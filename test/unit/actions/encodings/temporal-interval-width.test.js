@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { chart } from '../../../../src/index.js';
 import { serializeProgram, deserializeProgram } from '../../../../src/persistence.js';
+import { within } from "../../../support/numeric-assertions.js";
 const start = Date.UTC(2020, 0, 1), middle = Date.UTC(2021, 0, 1), end = Date.UTC(2022, 0, 1);
 const values = [{ date: start, value: 2 }, { date: middle, value: 3 }];
 const opts = { interval: { unit: 'year', insetStart: 1 } };
@@ -11,7 +12,7 @@ function base(horizontal = false) {
       y: horizontal ? { field:'date', fieldType:'temporal', temporalUnit:'timestamp', scale:{ domain:[start,end], nice:false } } : { field:'value', scale:{ domain:[0,4] } }, guides:false });
 }
 const rects = p => p.graphicSpec.objects.barPlot.items.map(i=>i.properties);
-const near = (a,b) => assert.ok(Math.abs(a-b)<1e-9, `${a} != ${b}`);
+const near = within(1e-9);
 test('calendar interval widths retain leap-year spans and explicit edge insets',()=>{
   const before=base(), p=before.encodeBarWidth(opts), [a,b]=rects(p);
   near(a.x,21); near(a.width,400*366/731-1); near(b.x,21+400*366/731); near(b.width,400*365/731-1);

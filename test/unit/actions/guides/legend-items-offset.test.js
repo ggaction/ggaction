@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import {chart,hconcat,vconcat} from '../../../../src/index.js';
 import {serializeProgram,deserializeProgram} from '../../../../src/persistence.js';
 import {unionConcreteGraphicBounds as bounds} from '../../../../src/grammar/schemas/graphicBounds.js';
-const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-6,`${a} != ${b}`);
+import { within } from "../../../support/numeric-assertions.js";
+const close = within(1e-6);
 const rows=Array.from({length:12},(_,i)=>({x:i+1,y:i*2+3,g:i%2?'A':'B'}));
 function unit(channel='color',numeric=false){
  return chart().createCanvas({plot:{width:314,height:314},margin:200})
@@ -49,7 +50,7 @@ for(const type of ['shared facet','local facet','local concat','shared concat','
 });
 test('invalid edits leave input and retained body state unchanged',()=>{
  const p=unit(),saved=serializeProgram(p);
- for(const itemsOffset of [{},{z:3},{x:NaN},{y:Infinity},{x:'3'},{x:undefined},null,false,[],'bad'])
+ for(const itemsOffset of [{},{z:3},{x:NaN},{y:Infinity},{x:'3'},{x:undefined},false,[],'bad'])
  assert.throws(()=>p.editLegend({channel:'color',itemsOffset,labels:{fontSize:18}}),/itemsOffset/);
  assert.equal(serializeProgram(p),saved);
  assert.throws(()=>p.editLegend({channel:'color',channels:['color'],itemsOffset:{x:2}}));

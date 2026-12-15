@@ -1,62 +1,8 @@
-function codePointWidth(codePoint) {
-  if (/\s/u.test(codePoint)) return 0.28;
-  if (/[iIl1.,:;!'|]/u.test(codePoint)) return 0.27;
-  if (/[mwMW@#%&]/u.test(codePoint)) return 0.82;
-  if (/[A-Z]/u.test(codePoint)) return 0.61;
-  if (/[0-9]/u.test(codePoint)) return 0.53;
-  if (/[-_]/u.test(codePoint)) return 0.34;
-  if (codePoint.codePointAt(0) > 0x7f) return 1;
-  return 0.47;
-}
-
-export function oracleTextWidth(text, fontSize) {
-  if (typeof text !== "string" || !Number.isFinite(fontSize) || fontSize <= 0) {
-    throw new TypeError("Label oracle requires text and a positive font size.");
-  }
-  return [...text].reduce(
-    (width, codePoint) => width + codePointWidth(codePoint) * fontSize,
-    0
-  );
-}
-
-function horizontalExtents(width, align) {
-  if (align === "center") return [-width / 2, width / 2];
-  if (["right", "end"].includes(align)) return [-width, 0];
-  return [0, width];
-}
-
-function verticalExtents(fontSize, baseline) {
-  if (baseline === "middle") return [-fontSize / 2, fontSize / 2];
-  if (["top", "hanging"].includes(baseline)) return [0, fontSize];
-  if (["bottom", "ideographic"].includes(baseline)) return [-fontSize, 0];
-  return [-fontSize * 0.8, fontSize * 0.2];
-}
-
-export function oracleTextBounds(item, offset = { x: 0, y: 0 }) {
-  const x = item.x + offset.x;
-  const y = item.y + offset.y;
-  const rotation = item.rotation ?? 0;
-  const width = oracleTextWidth(item.text, item.fontSize);
-  const [left, right] = horizontalExtents(width, item.textAlign ?? "left");
-  const [top, bottom] = verticalExtents(
-    item.fontSize,
-    item.textBaseline ?? "alphabetic"
-  );
-  const cosine = Math.cos(rotation);
-  const sine = Math.sin(rotation);
-  const corners = [
-    [left, top], [right, top], [right, bottom], [left, bottom]
-  ].map(([localX, localY]) => ({
-    x: x + localX * cosine - localY * sine,
-    y: y + localX * sine + localY * cosine
-  }));
-  return Object.freeze({
-    left: Math.min(...corners.map(point => point.x)),
-    right: Math.max(...corners.map(point => point.x)),
-    top: Math.min(...corners.map(point => point.y)),
-    bottom: Math.max(...corners.map(point => point.y))
-  });
-}
+// Label placement is checked here; the text extents it places are an input.
+// A caller passes `measure(item, offset)`, the bounds of a label moved by
+// `offset`: tests read them from the library's own font metrics
+// (test/support/text-bounds.js), so the oracle never carries a second copy of
+// the width table that could drift from what the chart draws.
 
 function validateBounds(bounds) {
   if (
@@ -162,7 +108,10 @@ export function resolveLabelLayoutOracle({
   padding = 3,
   maxDisplacement = 48,
   bounds
-}, measure = oracleTextBounds) {
+}, measure) {
+  if (typeof measure !== "function") {
+    throw new TypeError("Label oracle requires a measure(item, offset) function for text bounds.");
+  }
   if (!Array.isArray(items) || items.length === 0) {
     throw new TypeError("Label oracle requires a non-empty item array.");
   }

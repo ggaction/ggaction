@@ -4,6 +4,7 @@ import test from "node:test";
 
 import { chart as basicChart } from "../../../../src/basic.js";
 import { chart as fullChart } from "../../../../src/index.js";
+import { hasAction } from "../../../../src/core/programActions.js";
 
 const rows = Object.freeze([
   Object.freeze({ x: 1, y: 2, category: "A", value: 3 }),
@@ -19,7 +20,9 @@ test("Basic omitted Canvas options preserve full-entry defaults and explicit inv
   }
   for (const factory of [basicChart, fullChart]) {
     assert.throws(() => factory().createCanvas({ margin: undefined }), /margin/);
-    assert.throws(() => factory().createCanvas({ margin: null }), /margin/);
+    // null is the reset marker: the margin the default layout starts from.
+    assert.deepEqual(factory().createCanvas({ margin: null }).materializationConfigs.canvas.margin,
+      factory().createCanvas({ margin: "auto" }).materializationConfigs.canvas.margin);
   }
 });
 
@@ -105,7 +108,7 @@ test("supports the binned heatmap path without full-entry actions", () => {
   });
 
   assert.equal(heatmap.graphicSpec.objects.heatmap.items.length, 4);
-  assert.equal(heatmap.createRegression, undefined);
-  assert.equal(heatmap.encodeTheta, undefined);
-  assert.equal(heatmap.facet, undefined);
+  assert.equal(hasAction(heatmap, "createRegression"), false);
+  assert.equal(hasAction(heatmap, "encodeTheta"), false);
+  assert.equal(hasAction(heatmap, "facet"), false);
 });

@@ -61,6 +61,8 @@ export function createUsBirthsCalendar(births) {
 }
 ```
 
+This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
+
 <!-- showcase-program:us-births-calendar:end -->
 
 ## A small worked example
@@ -72,7 +74,7 @@ and missing-day policy before creating the plot.
 
 <!-- snippet-context:start -->
 
-> **Runnable complete example.** Import the Full ggaction package; this example declares its civil-day observations.
+> **Runnable complete example.** Import the Full ggaction package; this example declares its civil-day observations. This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
 
 <!-- snippet-context:end -->
 

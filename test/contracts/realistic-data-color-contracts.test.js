@@ -17,6 +17,7 @@ import {REALISTIC_CARTESIAN_FACADE_COVERAGE_RECIPES as cartesianRecipes} from ".
 import {REALISTIC_FACADE_OPTION_RECIPES as facadeRecipes} from "../support/scenarios/realistic-facade-option-recipes.js";
 import {referenceLinearStatistics} from "../oracles/regression-statistics.js";
 import {renderToSVG} from "../../src/renderers/svg.js";
+import { within } from "../support/numeric-assertions.js";
 
 const DATASETS = ["tt-penguins","tt-london-marathon-winners","tt-astronauts",
   "tt-us-births","tt-chocolate-ratings"];
@@ -62,7 +63,7 @@ function valuesAt(args,path){
   return values.filter(value=>value!==undefined);
 }
 function digest(ids){return createHash("sha256").update(ids.sort().join("\n")).digest("hex");}
-function close(actual,expected){assert.ok(Math.abs(actual-expected)<=1e-9*Math.max(1,Math.abs(expected)),`${actual} versus ${expected}`);}
+const close = within(1e-9, { relative: true });
 
 // Existing pinned real-data projections and recipes supply the observations.
 // This test locks the new contract surface and requires direct execution on each source;

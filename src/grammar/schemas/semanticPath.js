@@ -1,3 +1,4 @@
+import { unknownOption } from "../../core/validation.js";
 import { CONDITIONAL_CHANNELS } from "../conditionalState.js";
 import { USER_ID_SOURCE } from "../../core/identifiers.js";
 import {
@@ -229,7 +230,7 @@ export function parseSemanticPath(property, { allowContainer = false } = {}) {
       !definition.properties.has(propertyPath) &&
       !(allowContainer && definition.removableContainers?.has(propertyPath))
     ) {
-      throw new Error(`Unknown semantic property "${property}".`);
+      throw unknownOption(new Error(`Unknown semantic property "${property}".`), property);
     }
 
     return Object.freeze({
@@ -249,7 +250,7 @@ export function parseSemanticPath(property, { allowContainer = false } = {}) {
       !(allowContainer && (GUIDE_REMOVABLE_CONTAINERS.has(propertyPath) ||
         isNamedAxisPath(propertyPath, true)))
     ) {
-      throw new Error(`Unknown semantic property "${property}".`);
+      throw unknownOption(new Error(`Unknown semantic property "${property}".`), property);
     }
 
     return Object.freeze({
@@ -264,7 +265,7 @@ export function parseSemanticPath(property, { allowContainer = false } = {}) {
     const propertyPath = property.slice("title.".length);
 
     if (!TITLE_PATHS.has(propertyPath)) {
-      throw new Error(`Unknown semantic property "${property}".`);
+      throw unknownOption(new Error(`Unknown semantic property "${property}".`), property);
     }
 
     return Object.freeze({
@@ -275,5 +276,5 @@ export function parseSemanticPath(property, { allowContainer = false } = {}) {
     });
   }
 
-  throw new Error(`Unknown semantic property "${property}".`);
+  throw unknownOption(new Error(`Unknown semantic property "${property}".`), property);
 }

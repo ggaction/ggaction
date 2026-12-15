@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { resolve } from "node:path";
 import test from "node:test";
 
 import { render } from "../../../src/index.js";
@@ -11,10 +10,9 @@ import { createMockCanvasContext } from "../../support/canvas.js";
 import { loadJobs } from "../../support/data.js";
 import { createCenteredAreaStreamPrimitives } from "./primitive.program.js";
 import { createCenteredAreaStream } from "./public.program.js";
+import { testOutputPath } from "../../support/test-output.js";
 
-const artifactRoot = resolve(
-  ".artifacts/test/renderers/charts/series/centered-area-stream/jobs-center-stack"
-);
+const artifactRoot = testOutputPath("renderers/charts/series/centered-area-stream/jobs-center-stack");
 
 test("matches primitive and public center output in Canvas, SVG, PNG, and PDF", async () => {
   const jobs = loadJobs();

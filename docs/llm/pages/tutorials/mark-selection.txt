@@ -18,7 +18,7 @@ curl --fail --location https://raw.githubusercontent.com/ggaction/ggaction/main/
 This complete point workflow draws the image above. The histogram and line
 sections below start from their own bar or line chart instead of this one.
 
-> **Runnable complete example.** Use the Getting Started browser module setup with a canvas whose id is chart.
+> **Runnable complete example.** Use the Getting Started browser module setup with a canvas whose id is chart. This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
 
 ```javascript
 import { chart, render } from "ggaction";
@@ -49,7 +49,7 @@ function createGroupedMaximumPointHighlight(cars) {
     .encodeX({ field: "Horsepower" })
     .encodeY({ field: "Miles_per_Gallon" })
     .encodeColor({ field: "Origin" })
-    .encodeRadius({ value: 3 })
+    .encodePointRadius({ value: 3 })
     .createGuides({
       axes: {
         x: { title: { text: "Horsepower" } },

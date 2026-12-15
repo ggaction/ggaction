@@ -252,7 +252,7 @@ test("rejects ambiguous, incompatible, and duplicate header requests atomically"
     { role: "all", side: "left" },
     { role: "row", side: "top" },
     { role: "column", side: "left" },
-    { align: "middle" },
+    // align "middle" is read as "center" (option-neighbouring-words.test.js).
     { role: "all" },
     {
       labelMap: [

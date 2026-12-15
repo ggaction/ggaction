@@ -98,6 +98,8 @@ export function createWorldPopulationSunburst(gapminder) {
 }
 ```
 
+This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
+
 <!-- showcase-program:world-population-sunburst:end -->
 
 ## Shared contract

@@ -9,6 +9,7 @@ import { getMarkItems, inspectProgram } from "../../src/inspection.js";
 import { exportAccessibleData } from "../../src/accessibility.js";
 import { serializeProgram, deserializeProgram, serializeGraphic, deserializeGraphic } from "../../src/persistence.js";
 import { createInteractionSession } from "../../src/interaction.js";
+import { hasAction } from "../../src/core/programActions.js";
 const rows = [{ id: "a", name: "Same", amount: 4, group: "X", trend: [{ x: 0, y: 1 }, { x: 1, y: 3 }] },
   { id: "b", name: "Same", amount: 8, group: "Y", trend: [{ x: 0, y: 3 }, { x: 1, y: 2 }] }];
 const columns = ["name", { field: "amount", align: "right", footer: "sum", cell: "bar" },
@@ -19,7 +20,7 @@ const items = p => getMarkItems(p, { target: "table" });
 const graphics = p => p.graphicSpec.objects.table.children.flatMap(id => p.graphicSpec.objects[id].items);
 test("Table shortest Full call preserves header, body and footer cell identities", () => {
   const p = build();
-  assert.equal(basic().createTablePlot, undefined);
+  assert.equal(hasAction(basic(), "createTablePlot"), false);
   assert.equal(items(p).length, 12); assert.equal(new Set(items(p).map(item => item.key)).size, 12);
   assert.equal(inspectProgram(p).views[0].logicalDataItems, 12);
   assert.deepEqual(items(p).filter(item => item.channels.role === "body").map(item => item.fields.id), ["a", "a", "a", "b", "b", "b"]);

@@ -52,7 +52,7 @@ p.repeatCharts({ channel: "radius", fields: ["sales"] });
 p.repeatCharts({ channel: {}, fields: ["sales"] });
 // @ts-expect-error repeat fields are non-empty.
 p.repeatCharts({ channel: "x", fields: [] });
-// @ts-expect-error insert needs a stable child id.
+// Without an id the slot takes the id of the one plot the program holds.
 p.insertCompositionChild({ program: child });
 // @ts-expect-error reorder requires a non-empty tuple.
 p.reorderCompositionChildren({ order: [] });

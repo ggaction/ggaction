@@ -6,6 +6,7 @@ import { chart as basic } from "../../../../src/basic.js";
 import { serializeProgram, deserializeProgram } from "../../../../src/persistence.js";
 import { resolveGuideCollisionBlocks } from "../../../../src/materialization/guides/resources.js";
 import { resolveGraphicBounds } from "../../../../src/layout/canvas.js";
+import { within } from "../../../support/numeric-assertions.js";
 
 const data = [{ x: 0, y: 1, g: "A", v: 0 }, { x: 1, y: 2, g: "B", v: 25 }, { x: 2, y: 1, g: "C", v: 100 }];
 function source(factory = chart, continuous = false) {
@@ -22,7 +23,7 @@ function gap(p, position) {
     ? Math.min(plot.x, ...axes.map(a => a.bounds.left)) - Math.max(...legends.map(l => l.bounds.right))
     : Math.min(...legends.map(l => l.bounds.left)) - Math.max(plot.x + plot.width, ...axes.map(a => a.bounds.right));
 }
-const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-8, `${a} != ${b}`);
+const near = within(1e-8);
 const axis = (p, position) => p.createYAxis({ position, line: {}, ticksAndLabels: {
   values: [1, 2], ticks: { length: 5 }, labels: { fontSize: 10, offset: 7 } },
   title: { text: "Y axis", fontSize: 11, offset: 35 } });
@@ -52,8 +53,15 @@ test("side legend placement converges across creation order, axis edits, replay 
 });
 
 test("explicit side offsets remain plot anchored and reject collisions atomically", () => {
+  // A strict Canvas keeps the offset as written and refuses the collision.
+  const strict = axis(chart().createCanvas({ layout: "strict", width: 434, height: 434, margin: 60 }).createData({ values: data })
+    .createScatterPlot({ id: "points", x: "x", y: "y", guides: false, color: "g" }), "left"), strictBefore = serializeProgram(strict);
+  assert.throws(() => strict.createLegend({ position: "left", offset: 0 }), /overlap/);
+  assert.equal(serializeProgram(strict), strictBefore);
+  // Around an exact plot the authored offset is a minimum: the legend is placed past the axis lane.
   const p = axis(source(), "left"), before = serializeProgram(p);
-  assert.throws(() => p.createLegend({ position: "left", offset: 0 }), /overlap/);
+  const raised = p.createLegend({ position: "left", offset: 0 });
+  near(gap(raised, "left"), 8);
   assert.equal(serializeProgram(p), before);
   const fixed = p.createLegend({ position: "left", offset: 120 });
   assert.equal(Object.values(fixed.guideConfigs.legend)[0].inferredOffset, false);

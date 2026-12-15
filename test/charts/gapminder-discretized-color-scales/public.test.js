@@ -28,7 +28,7 @@ for (const type of DISCRETIZED_COLOR_TYPES) {
       "encodeX",
       "encodeY",
       "encodeColor",
-      "encodeRadius",
+      "encodePointRadius",
       "editPointMark",
       "createGuides",
       "createTitle"

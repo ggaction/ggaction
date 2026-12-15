@@ -5,6 +5,7 @@ import { chart as basic } from "../../src/basic.js";
 import { createInteractionSession } from "../../src/interaction.js";
 import { serializeProgram, deserializeProgram } from "../../src/persistence.js";
 import { getMarkItems } from "../../src/inspection.js";
+import { hasAction } from "../../src/core/programActions.js";
 
 function source() {
   return chart().createCanvas({ width: 400, height: 300, margin: 20 })
@@ -103,7 +104,7 @@ test("annotate commands share native scoped edits, one commit, replay and atomic
   session.destroy();
   const b = createInteractionSession({ program: basic().createCanvas(), bindings: [] });
   assert.throws(() => b.dispatch({ type: "annotate", target: "note", payload: { text: "No" } }), /editAnnotation/);
-  assert.equal(typeof basic().editAnnotation, "undefined"); b.destroy();
+  assert.equal(hasAction(basic(), "editAnnotation"), false); b.destroy();
 });
 
 test("annotation edits preserve selected logical rows and source revision replay", () => {

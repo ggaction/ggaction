@@ -1,3 +1,4 @@
+import { unknownOption } from "../core/validation.js";
 import { ownRecord } from "../core/ownData.js";
 
 const KEYS = Object.freeze(["min", "max", "inclusive", "minInclusive", "maxInclusive"]);
@@ -8,7 +9,7 @@ export function normalizeOrderedRange(range, label = "Range") {
   ownRecord(range, label);
   range = Object.assign(Object.create(null), range);
   const unknown = Object.keys(range).find(key => !KEYS.includes(key));
-  if (unknown !== undefined) throw new Error(`Unknown ${label.toLowerCase()} property "${unknown}".`);
+  if (unknown !== undefined) throw unknownOption(new Error(`Unknown ${label.toLowerCase()} property "${unknown}".`), unknown);
   const hasMin = Object.hasOwn(range, "min"), hasMax = Object.hasOwn(range, "max");
   if (!hasMin && !hasMax) throw new TypeError(`${label} requires min or max.`);
   if ((hasMin && !ordered(range.min)) || (hasMax && !ordered(range.max))) {

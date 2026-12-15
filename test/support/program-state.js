@@ -84,6 +84,16 @@ export function assertParentUntouched(program, operation, message = "the call ch
   }
 }
 
+/**
+ * A refused request leaves the program it was asked of as it was:
+ * `operation(program)` throws `expected` (as assert.throws matches it) and
+ * every part of the program's state is unchanged.
+ */
+export function assertRefusedUntouched(program, operation, expected, message) {
+  assertParentUntouched(program, () => assert.throws(() => operation(program), expected, message),
+    message ?? "the refused call changed the program it was asked of");
+}
+
 /** A request that asks for nothing is answered with the chart as it is. */
 export function assertLeavesChartUnchanged(program, operation, message) {
   const result = operation();

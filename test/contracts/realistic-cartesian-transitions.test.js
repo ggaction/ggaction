@@ -5,9 +5,10 @@ import { planTransition, sampleTransition, serializeAnimation, deserializeAnimat
 import { renderToSVG } from "../../src/renderers/svg.js";
 import { tidyTuesdaySourceRows, tidyTuesdayFixtureReport, releaseTidyTuesdaySourceCache } from "../support/datasets/tidytuesday.js";
 import { assertSvgIntegrity } from "../oracles/svg-integrity.js";
+import { within } from "../support/numeric-assertions.js";
 const sources=[{id:"tt-us-births",field:"births"},{id:"tt-trash-wheel",field:"Weight"},
   {id:"tt-stock-prices",field:"volume",eligible:row=>row.stock_symbol==="AAPL"},{id:"tt-animal-rescues",field:"incident_notional_cost"},{id:"tt-movie-profit",field:"production_budget"}];
-const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-9,`${a} != ${b}`);
+const close = within(1e-9);
 for(const source of sources)test(`${source.id} retains original units through conditional, overlay and density transition recipes`,()=>{
   try {
     const original=tidyTuesdaySourceRows(source.id);assert.match(tidyTuesdayFixtureReport(source.id).sha256,/^[a-f0-9]{64}$/);

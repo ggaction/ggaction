@@ -1,3 +1,4 @@
+import { hasAction } from "../../core/programActions.js";
 import { registerActionRecovery } from "../../core/action.js";
 import { annotateError, getErrorDetails } from "../../core/diagnostics.js";
 
@@ -51,7 +52,7 @@ function states(stored, asked) {
 // original rejection.
 function reviseExistingGuide(program, args, error) {
   const details = getErrorDetails(error);
-  if (details?.reason !== "duplicate-resource" || typeof program[details.use] !== "function") return undefined;
+  if (details?.reason !== "duplicate-resource" || !hasAction(program, details.use)) return undefined;
   const existing = existingGuides.get(error) ?? {};
   const binding = {};
   const request = {};
@@ -67,13 +68,18 @@ function reviseExistingGuide(program, args, error) {
     } else if (!states(existing.config?.[key], value)) request[key] = value;
   }
   if (Object.keys(request).length === 0) return program;
+  let refusal;
   for (const attempt of [{ ...binding, ...request }, request]) {
     try {
       return program[details.use](attempt);
-    } catch {
-      // Try the request without its binding; failing that, the rejection stands.
+    } catch (failure) {
+      // Try the request without its binding; failing that, the rejection stands,
+      // unless the edit refused a value the request wrote: that is its cause.
+      const path = getErrorDetails(failure)?.optionPath?.split(" ").pop();
+      if (typeof path === "string" && Object.hasOwn(request, path.split(".")[0])) refusal ??= failure;
     }
   }
+  if (refusal !== undefined) throw refusal;
   return undefined;
 }
 

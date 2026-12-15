@@ -118,11 +118,25 @@ export function buildMaterializationPlan(stages = {}) {
   ));
 }
 
+// A plan that lays the whole chart out again for a Canvas: its scales, marks
+// and guides. How often one is applied measures what a layout costs (fitting,
+// settling, facets), independent of machine speed.
+const canvasRebuildPlans = new WeakSet();
+let canvasRebuilds = 0;
+export function markCanvasRebuildPlan(plan) {
+  canvasRebuildPlans.add(plan);
+  return plan;
+}
+export function canvasRebuildCount() {
+  return canvasRebuilds;
+}
+
 export function applyMaterializationPlan(program, plan) {
   return drainStages(applyMaterializationPlanStages(program, plan));
 }
 
 export function* applyMaterializationPlanStages(program, plan) {
+  if (canvasRebuildPlans.has(plan)) canvasRebuilds += 1;
   const steps = deduplicateSteps(normalizeSteps(plan));
   const ownedSteps = typeof program?._withContext === "function" ? cloneAndFreeze(steps) : steps;
   let next = program;

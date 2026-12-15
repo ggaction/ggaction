@@ -9,10 +9,11 @@ import { renderToPNGBuffer } from "../../../../../src/renderers/png.js";
 import { renderToPDFBuffer } from "../../../../../src/renderers/pdf.js";
 import { renderToSVG } from "../../../../../src/renderers/svg.js";
 import { animationGeoTextFrame, geoTextFrameVariants } from "../../../../support/animation-geo-text-frame.js";
+import { testOutputURL } from "../../../../support/test-output.js";
 
 for (const variant of geoTextFrameVariants) test(`geographic Text ${variant} keeps native current-camera Canvas, PNG, SVG and PDF output`, async () => {
   const { native, frame } = animationGeoTextFrame(variant);
-  const directory = new URL(`../../../../../.artifacts/test/png/charts/cross-feature-integration/animation/geo-text/${variant}/`, import.meta.url);
+  const directory = testOutputURL(`png/charts/cross-feature-integration/animation/geo-text/${variant}`);
   await mkdir(directory, { recursive: true });
   const canvas = createCanvas(1, 1); render(frame, canvas.getContext("2d"));
   const actual = await renderToPNGBuffer(frame), expected = await renderToPNGBuffer(native);

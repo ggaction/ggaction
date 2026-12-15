@@ -270,6 +270,16 @@
         "path": "unit/resources/paint-image-preparation.test.js"
       }
     ],
+    "browser-runtime": [
+      {
+        "type": "file",
+        "path": "docs/interaction-regressions.test.js"
+      },
+      {
+        "type": "file",
+        "path": "unit/support/failure-artifacts.test.js"
+      }
+    ],
     "calendar": [
       {
         "type": "file",
@@ -1244,6 +1254,36 @@
       {
         "type": "file",
         "path": "unit/interaction-edge-presentation.test.js"
+      },
+      {
+        "type": "file",
+        "path": "unit/inspection-plots.test.js"
+      },
+      {
+        "type": "file",
+        "path": "unit/data/field-display.test.js"
+      },
+      {
+        "type": "file",
+        "path": "unit/inspection-resources.test.js"
+      },
+      {
+        "type": "file",
+        "path": "unit/inspection-descriptor-kinds.test.js"
+      },
+      {
+        "type": "file",
+        "path": "unit/inspection-unread-data.test.js"
+      },
+      {
+        "type": "file",
+        "path": "unit/inspection/program-meaning.test.js"
+      }
+    ],
+    "installed-package": [
+      {
+        "type": "file",
+        "path": "contracts/installed-native-families.test.js"
       }
     ],
     "label-layout": [
@@ -1662,10 +1702,6 @@
       {
         "type": "file",
         "path": "contracts/generated-lifecycle-scenarios.test.js"
-      },
-      {
-        "type": "file",
-        "path": "contracts/generated-scenario-effective-factors.test.js"
       },
       {
         "type": "file",

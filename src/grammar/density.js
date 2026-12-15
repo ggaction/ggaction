@@ -2,8 +2,7 @@ import { cloneAndFreeze, isPlainObject } from "../core/immutable.js";
 import {
   validateGeneratedItemLimit,
   validateNonEmptyString as requireField,
-  validateWorkLimit
-} from "../core/validation.js";
+  validateWorkLimit, unknownOption } from "../core/validation.js";
 import { isNominalValue } from "./scales/index.js";
 import { interpolateNumber } from "./numeric.js";
 import {
@@ -137,7 +136,7 @@ function validatePlacementWidth(value = {}) {
   }
   const unknown = Object.keys(value).find(key => !["band", "resolve"].includes(key));
   if (unknown !== undefined) {
-    throw new Error(`Unknown density placement width property "${unknown}".`);
+    throw unknownOption(new Error(`Unknown density placement width property "${unknown}".`), unknown);
   }
   const band = value.band ?? 0.8;
   if (!Number.isFinite(band) || band <= 0 || band > 1) {
@@ -162,7 +161,7 @@ export function normalizeDensityPlacement(value, {
     key => !["type", "side", "width", "series", "split", "scale"].includes(key)
   );
   if (unknown !== undefined) {
-    throw new Error(`Unknown density placement property "${unknown}".`);
+    throw unknownOption(new Error(`Unknown density placement property "${unknown}".`), unknown);
   }
   if (value.type === "baseline") return undefined;
   if (value.type !== "category") {
@@ -185,7 +184,7 @@ export function normalizeDensityPlacement(value, {
       key => !["field", "domain"].includes(key)
     );
     if (splitUnknown !== undefined) {
-      throw new Error(`Unknown density split property "${splitUnknown}".`);
+      throw unknownOption(new Error(`Unknown density split property "${splitUnknown}".`), splitUnknown);
     }
     const field = requireField(value.split.field, "Density split field");
     if (field === groupBy) {
@@ -241,7 +240,7 @@ function normalizePlacementSeries(value, categoryField, split) {
   }
   const unknown = Object.keys(value).find(key => key !== "field");
   if (unknown !== undefined) {
-    throw new Error(`Unknown density series property "${unknown}".`);
+    throw unknownOption(new Error(`Unknown density series property "${unknown}".`), unknown);
   }
   const field = requireField(value.field, "Density series field");
   if (field === categoryField) {
@@ -261,7 +260,7 @@ function validateStoredDensityPlacement(value, groupBy) {
     key => !["type", "channel", "categoryField", "side", "width", "series", "split"].includes(key)
   );
   if (unknown !== undefined) {
-    throw new Error(`Unknown density placement provenance property "${unknown}".`);
+    throw unknownOption(new Error(`Unknown density placement provenance property "${unknown}".`), unknown);
   }
   const normalized = normalizeDensityPlacement({
     type: value.type,
@@ -399,7 +398,7 @@ export function validateDensityTransform(transform) {
   ];
   const unknown = Object.keys(transform).find(key => !supported.includes(key));
   if (unknown !== undefined) {
-    throw new Error(`Unknown density transform property "${unknown}".`);
+    throw unknownOption(new Error(`Unknown density transform property "${unknown}".`), unknown);
   }
   if (transform.type !== "density") {
     throw new Error(`Unsupported density transform "${transform.type}".`);

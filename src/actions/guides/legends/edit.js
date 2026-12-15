@@ -1,4 +1,5 @@
 import { isPlainObject } from "../../../core/immutable.js";
+import { fieldTitle } from "../../../selectors/datasets.js";
 import { annotateError, getErrorDetails, nothingStated } from "../../../core/diagnostics.js";
 import { isGuideSpaceError } from "../../../materialization/guides/adoptedLayout.js";
 import { resolveSizeLegendLayout } from "../../../materialization/guides/legendSamples.js";
@@ -115,7 +116,7 @@ function resolveColorRepresentationEdit(program, previous, args) {
   for (const key of Object.keys(args)) if (!allowed.includes(key)) throw new Error(`Color ${representation} legend does not accept ${key}.`);
   const switching = (previous.representation ?? "gradient") !== representation;
   const titleMode = args.title;
-  const title = titleMode === "auto" ? findLayer(program, previous.target)?.encoding?.color?.field : typeof titleMode === "string" ? titleMode : previous.title;
+  const title = titleMode === "auto" ? (layer => fieldTitle(program, layer?.data, layer?.encoding?.color?.field))(findLayer(program, previous.target)) : typeof titleMode === "string" ? titleMode : previous.title;
   const carried = carriedLegendSettings(previous, args);
   const common = {
     target: previous.target, position: args.position ?? previous.position,

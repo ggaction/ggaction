@@ -6,6 +6,7 @@ import { chart as basicChart } from "../../../../src/basic.js";
 import { getMarkItems } from "../../../../src/inspection.js";
 import { serializeProgram, deserializeProgram } from "../../../../src/persistence.js";
 import { encodeValue, decodeValue } from "../../../../src/persistence/codec.js";
+import { hasAction } from "../../../../src/core/programActions.js";
 
 const field = name => ({ type: "field", name });
 const parameter = id => ({ type: "parameter", id });
@@ -208,11 +209,13 @@ test("repeat charts rematerialize parameter-derived columns after parameter and 
   assert.doesNotThrow(() => deserializeProgram(serializeProgram(updated)));
 });
 
-test("Basic creates typed parameters and computed data that restore into editable Full programs", () => {
+test("Basic creates typed parameters and computed data that restore as Basic and continue as editable Full programs", () => {
   const basic = computed(basicChart);
-  assert.equal(typeof basic.editParameter, "undefined");
-  assert.equal(typeof basic.removeParameter, "undefined");
-  const restored = deserializeProgram(serializeProgram(basic));
+  assert.equal(hasAction(basic, "editParameter"), false);
+  assert.equal(hasAction(basic, "removeParameter"), false);
+  const saved = deserializeProgram(serializeProgram(basic));
+  assert.equal(hasAction(saved, "editParameter"), false);
+  const restored = chart(saved);
   assert.deepEqual(current(restored.editParameter({ target: "factor", value: 3 }), "computed", "scaled").values.map(row => row.scaledY), [6, 12]);
 });
 

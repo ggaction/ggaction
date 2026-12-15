@@ -392,7 +392,13 @@ function ownOptionsType(checker, source, signature) {
   return undefined;
 }
 
-export async function declaredActionMetadata(actions) {
+// TypeScript's own type printing (no truncation, aliases kept); the default
+// cuts a long union to "... 3 more ...".
+const UNTRUNCATED_TYPE_FORMAT = 1 | 16384;
+
+// `untruncated` prints every option type in full, as the public reference
+// shows it; action cards keep the compact form.
+export async function declaredActionMetadata(actions, { untruncated = false } = {}) {
   const source = await readFile(declarationFile, "utf8");
   const api = new API({ cwd: root });
   try {
@@ -430,7 +436,7 @@ export async function declaredActionMetadata(actions) {
           ? parameterType.getAliasTypeArguments()[0] : undefined;
         const wrappedProperties = wrappedType ? topLevelPropertySymbols(checker, wrappedType, project, declaration) : [];
         const order = wrappedProperties.map(property => property.name);
-        const typeOf = (property, location) => checker.typeToString(checker.getTypeOfSymbolAtLocation(property, location));
+        const typeOf = (property, location) => checker.typeToString(checker.getTypeOfSymbolAtLocation(property, location), undefined, untruncated ? UNTRUNCATED_TYPE_FORMAT : undefined);
         // An index signature on the wrapped options makes the target wrapper
         // report each declared key as unknown; read such a key where it is declared.
         const declaredType = (property, location) => {
@@ -769,10 +775,13 @@ export function compactActionCardByteLimit(name) {
   // (`editableVia`: removeLegend, removeMark, …): at most 24 bytes more.
   // Guide offsets take the reset word "auto": on axis labels that is two more
   // literals and two inference rows (offset, alongOffset). createXAxisLabels
-  // measures 3624 bytes and createYAxisLabels 3620.
+  // measures 3624 bytes and createYAxisLabels 3620. Label `responsive` now takes
+  // true (the default policy) and "auto" on any Canvas: 3689 bytes, ceiling 3694.
+  // createDensityPlot also takes xScale/yScale, the scale words of every other
+  // plot (read as its value or density scale): 4183 bytes, ceiling 4184.
   return 180 + 24 + roleWords + ({editMarkSelection: 3430, editLegend: 4505, createLegend: 3873, createMarkLabels: 3890,
     createAnnotation: 4090, editAnnotation: 3600, createRegressionPlot: 3515, createReferenceBand: 3655,
-    createXAxisLabels: 3425, createYAxisLabels: 3425}[name] ?? 3360);
+    createXAxisLabels: 3490, createYAxisLabels: 3490, createDensityPlot: 3640}[name] ?? 3360);
 }
 
 export async function buildActionCards() {

@@ -47,6 +47,15 @@ export const TEST_CAPABILITIES = Object.freeze(Object.fromEntries(
   ])
 ));
 const REALISTIC_TEST_ENTRIES = TEST_CAPABILITIES.realistic ?? Object.freeze([]);
+// Normal-suite files that need what `npm test` does not set up run with the
+// suite that has it: a file that launches Chromium runs with the browser
+// suite, a file that installs the packed package into consumers runs with the
+// installed suite (CI runs both; see .github/workflows/ci.yml).
+const EXPLICIT_TEST_ENTRIES = Object.freeze([
+  ["browser", TEST_CAPABILITIES["browser-runtime"] ?? Object.freeze([])],
+  ["installed", TEST_CAPABILITIES["installed-package"] ?? Object.freeze([])],
+  ["realistic", REALISTIC_TEST_ENTRIES]
+]);
 
 const NORMAL_SUITES = Object.freeze([
   "unit",
@@ -55,7 +64,7 @@ const NORMAL_SUITES = Object.freeze([
   "gates",
   "docs"
 ]);
-const SPECIAL_SUITES = Object.freeze(["browser", "realistic", "render"]);
+const SPECIAL_SUITES = Object.freeze(["browser", "installed", "realistic", "render"]);
 
 function walk(directory) {
   return readdirSync(directory, { withFileTypes: true }).flatMap(entry => {
@@ -75,10 +84,11 @@ export function classifyTestFile(file, root = testRoot) {
     return "render";
   }
   if (file.endsWith(".browser.js") && owner === "browser") return "browser";
-  if (
-    file.endsWith(".test.js") &&
-    REALISTIC_TEST_ENTRIES.some(entry => matchesCapabilityEntry(normalized, entry))
-  ) return "realistic";
+  if (file.endsWith(".test.js")) {
+    const explicit = EXPLICIT_TEST_ENTRIES.find(([, entries]) =>
+      entries.some(entry => matchesCapabilityEntry(normalized, entry)));
+    if (explicit !== undefined) return explicit[0];
+  }
   if (file.endsWith(".test.js") && NORMAL_SUITES.includes(owner)) return owner;
   return undefined;
 }

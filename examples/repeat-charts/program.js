@@ -24,7 +24,7 @@ export function createRepeatChartsExample(values = repeatChartRows) {
       fieldType: "nominal",
       scale: { id: "groupScale" }
     })
-    .encodeRadius({ target: "product", value: 4.5 })
+    .encodePointRadius({ target: "product", value: 4.5 })
     .createLegend({ channels: ["color"], position: "right" })
     .repeatCharts({
       id: "metrics",

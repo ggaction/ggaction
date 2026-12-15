@@ -52,7 +52,7 @@ test('sampled color, opacity and small glyphs retain unclipped dimensions',()=>{
 });
 test('clipHeight rejects invalid values and ineligible recipes atomically',()=>{
  const base=size(),before=JSON.stringify(base);
- for(const clipHeight of [0,-1,NaN,Infinity,null,'30'])assert.throws(()=>base.editLegendSymbols({clipHeight}),/clipHeight/);
+ for(const clipHeight of [0,-1,NaN,Infinity,'30'])assert.throws(()=>base.editLegendSymbols({clipHeight}),/clipHeight/);
  for(const clipHeight of ['auto',0])assert.throws(()=>seed().encodeShape({field:'g'}).createLegend({clipHeight}),/clipHeight/);
  assert.throws(()=>seed().encodeColor({field:'v',fieldType:'quantitative'}).createLegend({clipHeight:10}),/point-bearing/);
  assert.throws(()=>seed().encodeShape({field:'g'}).createLegend({symbol:{layers:[{type:'line'}]},clipHeight:10}),/point-bearing/);

@@ -9,9 +9,10 @@ import {renderToSVG} from '../../../../../src/renderers/svg.js';
 import {renderToPNGBuffer} from '../../../../../src/renderers/png.js';
 import {renderToPDFBuffer} from '../../../../../src/renderers/pdf.js';
 import {geoTextExpressionFrame,geoTextExpressionVariants,expectedGeoTextFrame} from '../../../../support/animation-geotext-expressions.js';
+import { testOutputURL } from "../../../../support/test-output.js";
 
 for(const variant of geoTextExpressionVariants)test(`Geo Text ${variant} expressions preserve current camera across four backends`,async()=>{
-  const {frame,nativeFrom,nativeTo}=geoTextExpressionFrame(variant),dir=new URL(`../../../../../.artifacts/test/png/charts/cross-feature-integration/animation/geotext-expressions/${variant}/`,import.meta.url);
+  const {frame,nativeFrom,nativeTo}=geoTextExpressionFrame(variant),dir=testOutputURL(`png/charts/cross-feature-integration/animation/geotext-expressions/${variant}`);
   await mkdir(dir,{recursive:true});
   const expected=expectedGeoTextFrame(nativeFrom,nativeTo),png=await renderToPNGBuffer(frame),pdf=await renderToPDFBuffer(frame),canvas=createCanvas(1,1);
   assert.deepEqual(png.buffer,(await renderToPNGBuffer(expected)).buffer);render(frame,canvas.getContext('2d'));

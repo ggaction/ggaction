@@ -14,7 +14,7 @@ footer. Every regional bar uses the common 0–20 value range.
 
 <!-- snippet-context:start -->
 
-> **Runnable complete example.** Import the Full ggaction package; this example declares all regional rows.
+> **Runnable complete example.** Import the Full ggaction package; this example declares all regional rows. This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
 
 <!-- snippet-context:end -->
 

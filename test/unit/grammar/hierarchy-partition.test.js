@@ -6,8 +6,9 @@ import { normalizeHierarchyInput } from "../../../src/grammar/hierarchy/input.js
 import { layoutHierarchyPartition } from "../../../src/grammar/hierarchy/partition.js";
 import { hierarchyRows } from "../../oracles/hierarchy.js";
 import { integerHierarchyPartition } from "../../oracles/hierarchy-partition.js";
+import { within } from "../../support/numeric-assertions.js";
 
-const close = (actual, expected) => assert.ok(Math.abs(actual - expected) <= 2e-15, `${actual} != ${expected}`);
+const close = within(2e-15);
 const projection = nodes => nodes.map(({ key, u0, u1, residualStart }) => ({ key, u0, u1, residualStart }));
 
 test("partition has literal intervals with exact closing edges and unchanged source identity", () => {

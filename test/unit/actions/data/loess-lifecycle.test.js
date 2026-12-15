@@ -6,6 +6,7 @@ import { serializeProgram, deserializeProgram } from "../../../../src/persistenc
 import { renderToSVG } from "../../../../src/renderers/svg.js";
 import { createTransitionScene } from "../../../../src/scene.js";
 import { createMockCanvasContext } from "../../../support/canvas.js";
+import { hasAction } from "../../../../src/core/programActions.js";
 
 const values = Array.from({ length: 9 }, (_, x) => ({ x, y: x * x, z: 2 * x * x + 1 }));
 const options = { x: "x", y: "y", method: "loess", degree: 2, span: 1 };
@@ -27,7 +28,7 @@ test("quadratic LOESS public and generic data paths preserve source and canonica
     assert.equal(serializeProgram(source), before);
   }
   const basic = basicChart().createData({ id: "raw", values });
-  assert.equal(basic.createRegressionData, undefined);
+  assert.equal(hasAction(basic, "createRegressionData"), false);
   assert.throws(() => basic.createDerivedData({ id: "fit", source: "raw", transform: data(p, "fit").transform }), /Unsupported dataset transform/);
 });
 

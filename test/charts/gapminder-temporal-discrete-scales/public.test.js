@@ -42,7 +42,7 @@ test("builds layered band bars and inferred point centers with public actions", 
     "encodeBarWidth",
     "editBarMark",
     "createPointMark",
-    "encodeRadius",
+    "encodePointRadius",
     "editPointMark",
     "createGuides",
     "createTitle"

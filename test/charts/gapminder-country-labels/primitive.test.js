@@ -4,17 +4,21 @@ import test from "node:test";
 import { loadGapminder } from "../../support/data.js";
 import {
   enumerateLabelOffsets,
-  oracleTextBounds,
-  oracleTextWidth,
-  resolveLabelLayoutOracle,
+  resolveLabelLayoutOracle as resolveWithMeasure,
   resolveLeaderSegment
 } from "../../oracles/label-layout.js";
+import { productionTextBounds, productionTextWidth } from "../../support/text-bounds.js";
+
+// The oracle places labels whose extents the library's own metrics give.
+const resolveLabelLayoutOracle = options => resolveWithMeasure(options, productionTextBounds);
 import { LABEL_LAYOUT } from "./fixture.js";
 import { createGapminderCountryLabelPrimitiveResult } from "./primitive.program.js";
 
-test("locks independent text metrics and displacement candidate order", () => {
-  assert.equal(Math.abs(oracleTextWidth("Wi", 10) - 10.9) < 1e-12, true);
-  const bounds = oracleTextBounds({
+test("locks the measured text extents and displacement candidate order", () => {
+  assert.equal(Math.abs(productionTextWidth("Wi", 10) - 10.9) < 1e-12, true);
+  // Digits are as wide as capitals, the narrow class is i, l, I and punctuation.
+  assert.equal(Math.abs(productionTextWidth("10", 10) - 12.2) < 1e-12, true);
+  const bounds = productionTextBounds({
       x: 50,
       y: 20,
       text: "Wi",

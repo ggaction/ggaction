@@ -203,7 +203,10 @@ export function validateTrace(trace, ProgramClass, extensions, path = "payload.t
   const seen = new Set();
   function visit(node, root) {
     // `resolved` records the target an untargeted request acted on.
-    exactKeys(node, ["id", "op", "description", "args", "children", ...(root || !Object.hasOwn(node, "resolved") ? [] : ["resolved"])], path);
+    // `request` records the options a request was written with, when replayable.
+    exactKeys(node, ["id", "op", "description", "args", "children", ...(root || !Object.hasOwn(node, "resolved") ? [] : ["resolved"]),
+      ...(root || !Object.hasOwn(node, "request") ? [] : ["request"])], path);
+    if (Object.hasOwn(node, "request") && node.request !== null) requireObject(node.request, `${path}.request`);
     if (Object.hasOwn(node, "resolved") && (!exactKeysOf(node.resolved, ["target"]) || typeof node.resolved.target !== "string" || node.resolved.target.length === 0)) {
       throw invalidSnapshot(`Invalid resolved target of trace node "${node.id}".`, path);
     }

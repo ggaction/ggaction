@@ -6,7 +6,7 @@ All three original edges remain independently selectable.
 This complete ES module uses the same data and action flow as the
 [executable example](https://github.com/ggaction/ggaction/blob/main/examples/edge-routes/program.js).
 
-> **Runnable complete example.** Install ggaction and run this ES module in Node.js 20 or later.
+> **Runnable complete example.** Install ggaction and run this ES module in Node.js 20 or later. This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
 
 ```javascript
 import { chart } from 'ggaction';

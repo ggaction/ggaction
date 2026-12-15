@@ -10,7 +10,8 @@ import { renderToSVG } from "../../../../src/renderers/svg.js";
 import { renderToPNGBuffer } from "../../../../src/renderers/png.js";
 import { renderToPDFBuffer } from "../../../../src/renderers/pdf.js";
 import { assertAnalyticPixels } from "../../../support/analytic-pixels.js";
-const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-9,`${a} != ${b}`);
+import { within } from "../../../support/numeric-assertions.js";
+const close = within(1e-9);
 const values=[3,7,11,2].flatMap((r,i)=>[{g:String(i),row:i<2?'a':'b',x:0,y:0,s:r*r},{g:String(i),row:i<2?'a':'b',x:100,y:100,s:r*r}]);
 function source(rows=values){return chart().createCanvas({plot:{width:100,height:100},margin:50})
   .createData({id:"raw",values:rows}).createScatterPlot({id:"points",x:{field:"x",scale:{domain:[0,100]}},

@@ -166,7 +166,8 @@ const TABLE = Object.freeze({
     why: "its axes are its dimensions" }),
   createTablePlot: kind(NONE, { own: ["color", "data"], series: ["color"], words: ["columns"], why: "its fields are its columns" }),
   createTreePlot: kind(NONE, { own: [], words: ["layout"], why: "it draws a hierarchy layout", refuse: NO_LAYOUT_DATA }),
-  createTreemapPlot: kind(NONE, { own: [], words: ["layout"], why: "it draws a hierarchy layout", refuse: NO_LAYOUT_DATA }),
+  // A treemap is drawn from rows (category, outer to inner, and value) or from a hierarchy layout.
+  createTreemapPlot: kind(NONE, { own: ["category", "value", "data"], words: ["layout"], why: "it draws a hierarchy of its rows or a layout" }),
   createPartitionPlot: kind(NONE, { own: ["orientation"], words: ["layout"], why: "it draws a hierarchy layout",
     refuse: NO_LAYOUT_DATA }),
   createGraphPlot: kind(NONE, { own: [], words: ["layout"], why: "it draws a graph layout", refuse: NO_LAYOUT_DATA }),

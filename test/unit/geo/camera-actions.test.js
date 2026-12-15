@@ -4,6 +4,7 @@ import { chart, hconcat } from "../../../src/index.js";
 import { chart as basic } from "../../../src/basic.js";
 import { getProjectionView, getMarkItems } from "../../../src/inspection.js";
 import { serializeProgram, deserializeProgram } from "../../../src/persistence.js";
+import { hasAction } from "../../../src/core/programActions.js";
 
 const features = { type: "FeatureCollection", features: [
   { type: "Feature", id: "a", properties: {}, geometry: { type: "Point", coordinates: [20, 40] } },
@@ -23,7 +24,7 @@ test("projection snapshots expose immutable resolved parameters and optional nat
   assert.equal(snapshot.parameters.type, "mercator"); assert.equal(snapshot.parameters.scalePx, 150);
   assert.equal(snapshot.viewport, null); assert.ok(Object.isFrozen(snapshot.parameters.translatePx));
   assert.deepEqual(getProjectionView(base()).viewport, { x: 0, y: 0, width: 400, height: 300 });
-  assert.equal(typeof basic().navigateProjection, "undefined");
+  assert.equal(hasAction(basic(), "navigateProjection"), false);
   assert.throws(() => getProjectionView({}), /program/);
   assert.throws(() => getProjectionView(basic()), /projection/);
 });

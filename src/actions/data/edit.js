@@ -1,4 +1,5 @@
 import { currentDataId } from "../../selectors/datasets.js";
+import { hasAction } from "../../core/programActions.js";
 import { annotateError, chartOwned, getErrorDetails, nothingStated } from "../../core/diagnostics.js";
 import { reviseSourceDataResourcesStages } from "./resourceRevision.js";
 import { findLayer } from "../../selectors/layers.js";
@@ -680,7 +681,7 @@ export const EDIT_DERIVED_DATA_ACTIONS = Object.freeze({
 function authoredSummary(source, args, error) {
   const details = getErrorDetails(error);
   if (details?.reason !== "no-such-role" || details.optionPath !== "aggregate" || typeof details.target !== "string" ||
-    typeof source.editSummaryData !== "function") return undefined;
+    !hasAction(source, "editSummaryData")) return undefined;
   const dataset = findDataset(source, findLayer(source, details.target)?.data);
   if (dataset?.transform?.[0]?.type !== "summary" || chartOwnedDatasets(source).has(dataset.id)) return undefined;
   return annotateError(new error.constructor(`${error.message} "${details.target}" draws the summary table "${dataset.id}": ` +

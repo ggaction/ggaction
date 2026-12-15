@@ -8,15 +8,19 @@ import { hasPendingAxisTitleRematerialization } from "../../../../src/materializ
 
 const title = { text: "Y", fontSize: 11, fontWeight: 700, offset: 35.7412109375 };
 const margin = { left: 47, top: 40, right: 7, bottom: 37 };
-function original() {
-  return chart().createCanvas({ plot: { width: 100, height: 100 },
-    margin: { left: 58.5, top: 40, right: 79.25, bottom: 48.5 } })
+// An exact layout keeps a numeric title offset as written and refuses labels
+// grown onto it; elsewhere the offset is a minimum and the title moves out.
+function original(canvas = { plot: { width: 100, height: 100 }, margin: { left: 58.5, top: 40, right: 79.25, bottom: 48.5 } }) {
+  return chart().createCanvas(canvas)
     .createData({ values: [{ x: 0, y: -5 }, { x: 1, y: 0 }, { x: 2, y: 5 }] })
     .createScatterPlot({ x: { field: "x", scale: { domain: [0, 2], nice: false, zero: false } },
       y: { field: "y", scale: { domain: [-5, 5], nice: false, zero: false } }, guides: false })
     .createYAxis({ ticksAndLabels: { values: [-5, 0, 5], ticks: { length: 5 },
       labels: { fontSize: 10, format: ".1f", offset: 6.5 } }, title });
 }
+// Room for the larger labels, none for them beside the title.
+const strictOriginal = () => original({ layout: "strict", width: 300, height: 188.5,
+  margin: { left: 100, top: 40, right: 100, bottom: 48.5 } });
 const bounds = (p, id) => resolveConcreteGraphicBounds(p.graphicSpec, id, p.materializationConfigs.textMetrics);
 
 test("Canvas replay compares labels with the same owner's prospective numeric title", () => {
@@ -35,10 +39,14 @@ test("Canvas replay compares labels with the same owner's prospective numeric ti
 });
 
 test("focused label-only edits still reject a genuine numeric-title collision atomically", () => {
-  const p = original(), before = serializeProgram(p);
+  const p = strictOriginal(), before = serializeProgram(p);
   assert.throws(() => p.editYAxisLabels({ fontSize: 30 }), /overlap the axis title/);
   assert.equal(serializeProgram(p), before);
   assert.equal(Object.hasOwn(p.context, "pendingMaterializationPlan"), false);
+  // Around an exact plot the written offset is a minimum: the title moves out past the labels.
+  const grown = original().editYAxisLabels({ fontSize: 30 });
+  assert.ok(bounds(grown, "yAxisTitle").right <= bounds(grown, "yAxisLabels").left);
+  assert.equal(grown.guideConfigs.axis.y.title.offset, title.offset);
 });
 
 test("horizontal numeric title replay uses its future position too", () => {
@@ -57,7 +65,7 @@ test("horizontal numeric title replay uses its future position too", () => {
 });
 
 test("a scheduled title rebuild still rejects the final overlapping geometry", () => {
-  const p = original(), before = serializeProgram(p);
+  const p = strictOriginal(), before = serializeProgram(p);
   assert.throws(() => applyMaterializationPlan(p, [
     { op: "editYAxisLabels", args: { fontSize: 30 } },
     { op: "editYAxisTitle" }
@@ -66,7 +74,7 @@ test("a scheduled title rebuild still rejects the final overlapping geometry", (
 });
 
 test("missing or different-channel pending titles cannot defer a fixed title check", () => {
-  const p = original();
+  const p = strictOriginal();
   for (const later of [[], [{ op: "editXAxisTitle" }]]) {
     assert.throws(() => applyMaterializationPlan(p, [
       { op: "editYAxisLabels", args: { fontSize: 30 } }, ...later
@@ -76,8 +84,9 @@ test("missing or different-channel pending titles cannot defer a fixed title che
 });
 
 test("named owners are resolved with the existing explicit target selector", () => {
-  const p = original().editYAxis({ visible: false }).createYAxis({ id: "other", scale: "y", position: "right",
+  const withOther = program => program.editYAxis({ visible: false }).createYAxis({ id: "other", scale: "y", position: "right",
     title: { text: "Other", offset: 30 } });
+  const p = withOther(strictOriginal());
   const pending = steps => p._withContext({ pendingMaterializationPlan: { steps, next: 0 } });
   assert.equal(hasPendingAxisTitleRematerialization(pending([
     { op: "editYAxisTitle", args: { target: "other" } }
@@ -92,7 +101,7 @@ test("named owners are resolved with the existing explicit target selector", () 
   assert.throws(() => hasPendingAxisTitleRematerialization(pending([
     { op: "editYAxisTitle", args: { target: "missing" } }
   ]), "y", "y"), /Unknown y-axis target/);
-  const moved = p.editCanvas({ margin });
+  const moved = withOther(original()).editCanvas({ margin });
   assert.equal(moved.guideConfigs.axis.other.title.offset, 30);
   assert.equal(Object.hasOwn(moved.context, "pendingMaterializationPlan"), false);
   const ambiguous = p.removeYAxis().editYAxis({ target: "other", visible: false }).createYAxis({ id: "left", scale: "y", position: "left", title });

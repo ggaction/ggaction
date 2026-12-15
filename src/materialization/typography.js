@@ -1,3 +1,4 @@
+import { hasAction } from "../core/programActions.js";
 import { cartesianAxisOwners, axisTargetArgs } from "../selectors/axes.js";
 import { axisGraphicIds } from "./guides/resources.js";
 import { applyMaterializationPlan, buildMaterializationPlan } from "./planner.js";
@@ -9,7 +10,7 @@ export function rematerializeTypography(program) {
   if (program.compositionSpec !== undefined) {
     return program.compositionSpec.type === "facet" ? program.materializeComposition() : program;
   }
-  const exists = (id, op) => program.graphicSpec.objects[id] !== undefined && typeof program[op] === "function";
+  const exists = (id, op) => program.graphicSpec.objects[id] !== undefined && hasAction(program, op);
   const textOwners = { table: "materializeTablePlot", waterfall: "materializeWaterfallPlot", ohlc: "materializeOHLCPlot", pyramid: "materializePyramidPlot", calendar: "materializeCalendarPlot", text: "rematerializeTextMark", tree: "materializeTreePlot",
     treemap: "materializeTreemapPlot", partition: "materializePartitionPlot", graph: "materializeGraphPlot", "flow-node": "materializeFlowNodes" };
   const marks = program.semanticSpec.layers.flatMap(layer => {
@@ -31,10 +32,10 @@ export function rematerializeTypography(program) {
     }
   }
   const parallel = program.guideConfigs.axis?.parallel?.axes;
-  if (parallel !== undefined && typeof program.rematerializeParallelAxes === "function") {
+  if (parallel !== undefined && hasAction(program, "rematerializeParallelAxes")) {
     guides.push({ op: "rematerializeParallelAxes", args: { target: parallel.target } });
   }
-  if (Object.keys(program.guideConfigs.legend ?? {}).length > 0 && typeof program.rematerializeLegend === "function") {
+  if (Object.keys(program.guideConfigs.legend ?? {}).length > 0 && hasAction(program, "rematerializeLegend")) {
     guides.push({ op: "rematerializeLegend" });
   }
   const layout = exists("chartTitle", "rematerializeTitle") ? [{ op: "rematerializeTitle" }] : [];

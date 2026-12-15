@@ -1,3 +1,4 @@
+import { hasAction } from "../../core/programActions.js";
 import { assertAxisFrame } from "./axes/frame.js";
 import { previewAxesFrame } from "./axes/axes.js";
 import { action, closedAction } from "../../core/action.js";
@@ -289,7 +290,7 @@ function isAbsence(error) {
 function removeEach(program, operations) {
   let next = program;
   for (const operation of operations) {
-    if (typeof next[operation] !== "function") continue;
+    if (!hasAction(next, operation)) continue;
     // Each mark's legend is its own: every one of them goes.
     const calls = operation === "removeLegend" ? legendTargets(next).map(target => ({ target })) : [{}];
     for (const args of calls) {

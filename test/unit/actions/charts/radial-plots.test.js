@@ -3,6 +3,7 @@ import test from "node:test";
 import { chart, hconcat } from "../../../../src/index.js";
 import { chart as basicChart } from "../../../../src/basic.js";
 import { resolveArcItems } from "../../../../src/materialization/selection/items/arc.js";
+import { hasAction } from "../../../../src/core/programActions.js";
 const rows = [{ category: "A", value: 1 }, { category: "A", value: 1 }, { category: "B", value: 3 }, { category: "C", value: 4 }, { category: "Z", value: 0 }];
 const base = () => chart().createCanvas({ width: 1000, height: 700, margin: 150 }).createData({ id: "source", values: rows });
 const options = { category: "category", value: "value", aggregate: "sum" };
@@ -19,7 +20,7 @@ for (const [operation, id, mapping] of [["createRosePlot", "rosePlot", "area"], 
     assert.deepEqual(Object.keys(p.guideConfigs.axis), ["theta", "radius"]);
     assert.equal(p.graphicSpec.objects.radialAxisTitle.properties.text, "count");
     assert.equal(p.graphicSpec.objects.colorLegendLabels.items.length, 4);
-    assert.equal(typeof basicChart()[operation], "undefined");
+    assert.equal(hasAction(basicChart(), operation), false);
     reject(p, q => q[operation]({ category: "category" }));
   });
   test(`${operation} retains aggregate grain, zero categories, and source identities`, () => {

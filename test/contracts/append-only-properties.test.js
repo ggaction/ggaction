@@ -2,12 +2,13 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { BASES, findBase } from "../support/appendOnly/corpus.js";
-import { KNOWN_FAILURES } from "../support/appendOnly/knownFailures.js";
+import { KNOWN_FAILURES as RECORDED } from "../support/appendOnly/knownFailures.js";
+import { KNOWN_LAYOUT_FAILURES } from "../support/appendOnly/knownLayoutFailures.js";
 import { makeStep } from "../support/appendOnly/pool.js";
 import {
   describeSequence, formatRepro, generateSequence, runSequence
 } from "../support/appendOnly/properties.js";
-import { matchesKnown, runSeedsInParallel } from "../support/appendOnly/sessions.js";
+import { dailyFirstSeed, matchesKnown, runSeedsInParallel } from "../support/appendOnly/sessions.js";
 
 // Generated append-only editing: seeded sequences of common requests appended
 // to a corpus of base charts. A model of the expected chart, kept by the test
@@ -23,8 +24,9 @@ import { matchesKnown, runSeedsInParallel } from "../support/appendOnly/sessions
 //      category order, title, legend, axes, grid, labels, and what the
 //      structure requests decided (facet, adjacent plot, second mark, Canvas
 //      size, family editor options), in every view the chart now has,
-//   6. every drawn graphic lies inside the Canvas and no guide block overlaps
-//      another (test/support/layoutBounds.js).
+//   6. every drawn graphic lies inside the Canvas, no guide block overlaps
+//      another and no guide is drawn over a plot's marks; every issue counts
+//      (test/support/layoutBounds.js).
 // Bases cover the common kinds and the family plots (gradient, pyramid, OHLC,
 // waterfall, trail, table, calendar, tree, treemap, partition, graph); each
 // sequence starts on one of four Canvas sizes.
@@ -35,6 +37,9 @@ import { matchesKnown, runSeedsInParallel } from "../support/appendOnly/sessions
 // GGACTION_APPEND_ONLY_SEED run more, longer or other sequences, for example
 //   GGACTION_APPEND_ONLY_SEQUENCES=3000 GGACTION_APPEND_ONLY_STEPS=12 \
 //     node --test test/contracts/append-only-properties.test.js
+// GGACTION_APPEND_ONLY_SEED=daily starts at a seed that moves on by the
+// number of sequences every UTC day, so a scheduled CI run covers new seeds
+// each day. Every failure prints the seed and the command that reruns it.
 
 const integer = (name, fallback) => {
   const value = process.env[name];
@@ -49,7 +54,14 @@ const integer = (name, fallback) => {
 // 100 start every base on every size (GGACTION_APPEND_ONLY_SEQUENCES=100).
 const SEQUENCES = integer("GGACTION_APPEND_ONLY_SEQUENCES", 60);
 const MAX_STEPS = integer("GGACTION_APPEND_ONLY_STEPS", 8);
-const FIRST_SEED = integer("GGACTION_APPEND_ONLY_SEED", 1);
+const FIRST_SEED = process.env.GGACTION_APPEND_ONLY_SEED === "daily"
+  ? dailyFirstSeed(Date.now(), SEQUENCES)
+  : integer("GGACTION_APPEND_ONLY_SEED", 1);
+// Failures the library still has: recorded ones and those the layout oracle's
+// marks block found first.
+const KNOWN_FAILURES = Object.freeze([...RECORDED, ...KNOWN_LAYOUT_FAILURES]);
+const rerun = seed => `GGACTION_APPEND_ONLY_SEED=${seed} GGACTION_APPEND_ONLY_SEQUENCES=1 GGACTION_APPEND_ONLY_STEPS=${MAX_STEPS} ` +
+  "node --test test/contracts/append-only-properties.test.js";
 const REPLAY_EVERY = 3;
 
 const sequenceOf = ({ base, canvas = "default", steps }) => ({
@@ -58,10 +70,23 @@ const sequenceOf = ({ base, canvas = "default", steps }) => ({
 
 const report = found => [
   `${found.signature} (${found.count} sequence${found.count === 1 ? "" : "s"}, first seed ${found.seed})`,
+  `  rerun: ${rerun(found.seed)}`,
   `  ${found.message}`,
   `  ${found.describe}`,
   ...found.repro.split("\n").map(line => `    ${line}`)
 ].join("\n");
+
+test("a daily seed range moves on every day and covers new seeds", () => {
+  const day = 86_400_000;
+  assert.equal(dailyFirstSeed(0, 300), 1);
+  assert.equal(dailyFirstSeed(day - 1, 300), 1);
+  assert.equal(dailyFirstSeed(day, 300), 301);
+  assert.equal(dailyFirstSeed(2 * day + 5, 300), 601);
+  // Consecutive days never repeat a seed until the span wraps.
+  const today = dailyFirstSeed(20_000 * day, 300), tomorrow = dailyFirstSeed(20_001 * day, 300);
+  assert.equal(tomorrow - today, 300);
+  assert.ok(dailyFirstSeed(1e15, 300) >= 1 && dailyFirstSeed(1e15, 300) <= 1_000_000);
+});
 
 test("generated base charts and sequences are reproducible", () => {
   assert.ok(BASES.length >= 12, "the corpus has a base chart per common kind");
@@ -75,6 +100,7 @@ test("generated base charts and sequences are reproducible", () => {
 
 test(`appended requests keep every earlier decision (${SEQUENCES} sequences of up to ${MAX_STEPS} calls)`, async t => {
   const seeds = Array.from({ length: SEQUENCES }, (_, index) => FIRST_SEED + index);
+  t.diagnostic(`seeds ${seeds[0]}-${seeds.at(-1)}; rerun with GGACTION_APPEND_ONLY_SEED=${seeds[0]} GGACTION_APPEND_ONLY_SEQUENCES=${SEQUENCES} GGACTION_APPEND_ONLY_STEPS=${MAX_STEPS}`);
   const result = await runSeedsInParallel({ seeds, maxSteps: MAX_STEPS, replayEvery: REPLAY_EVERY, known: KNOWN_FAILURES });
   t.diagnostic(`checked ${result.sequences - result.invalid} sequences; ${result.stopped} stopped at a documented refusal that succeeded`);
   t.diagnostic(`tolerated known failures: ${JSON.stringify(result.tolerated)}`);

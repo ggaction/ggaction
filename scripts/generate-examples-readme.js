@@ -1,4 +1,4 @@
-import { access, readFile, writeFile } from "node:fs/promises";
+import { access, readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -21,11 +21,40 @@ function actionList(actions) {
   return actions.split(" · ").map(action => `\`${action}\``).join(", ");
 }
 
+// Folders under examples/ that are not chart programs of the catalog. Every
+// folder is one of these or a catalog program, so none goes unlisted.
+const START_HERE = ["getting-started", "quarto-ojs", "extension-typescript"];
+const FIXTURES = Object.freeze({
+  "browser-host": "the browser page that loads a chart program for the browser tests",
+  "cars-line-chart-primitives": "the line chart drawn from graphic primitives, for comparison with its program",
+  "graph-inference": "the worker hosts of the graph-inference browser test",
+  "readme-authoring-sequence": "the program behind the README animation",
+  "readme-rose-sequence": "the rose-plot authoring sequence of the paper"
+});
+
+async function walkthroughs(listed) {
+  const folders = (await readdir(path.join(root, "examples"), { withFileTypes: true }))
+    .filter(entry => entry.isDirectory()).map(entry => entry.name).sort();
+  const rest = folders.filter(name => !listed.has(name) && !START_HERE.includes(name) && !(name in FIXTURES));
+  return Promise.all(rest.map(async name => {
+    const readme = await readFile(path.join(root, "examples", name, "README.md"), "utf8").catch(() => {
+      throw new Error(`examples/${name} is in no index: add it to the chart catalog, or give it a README.md.`);
+    });
+    return { name, title: readme.match(/^# (.+)$/m)?.[1] ?? name, summary: readme.split("\n\n")[1]?.replace(/\s+/g, " ").trim() };
+  }));
+}
+
 export async function buildExamplesReadme() {
   const catalog = readDocChartCatalog(await readFile(catalogFile, "utf8"));
   for (const chart of catalog) {
     await access(path.join(root, chart.example.replace(/^\//, "")));
   }
+  const listed = new Set(catalog.map(chart => chart.example.replace(/^\/examples\//, "").split("/")[0]));
+  const actionExamples = (await walkthroughs(listed)).flatMap(example => [
+    `### [${example.title}](./${example.name}/README.md)`,
+    "",
+    ...(example.summary ? [example.summary, ""] : [])
+  ]);
   const entry = chart => [
     `### [${chart.title}](${localExampleUrl(chart.example)})`,
     "",
@@ -66,12 +95,21 @@ export async function buildExamplesReadme() {
     "the documentation page that owns them rather than in the chart gallery.",
     "",
     ...figures,
+    ...(actionExamples.length ? [
+      "## Action walkthroughs",
+      "",
+      "These folders show one action in a runnable script, without a chart image.",
+      "",
+      ...actionExamples
+    ] : []),
     "## Development fixtures",
     "",
     "The catalog includes every maintained public chart program. Getting Started",
     "and the README authoring sequence are documentation-only programs with their",
-    "own entry points. Browser hosts, extension fixtures, and Quarto setup support",
-    "these programs; they do not define additional chart examples.",
+    "own entry points. These folders support the programs and the tests; they do",
+    "not define additional chart examples:",
+    "",
+    ...Object.entries(FIXTURES).map(([name, role]) => `- [${name}](./${name}/): ${role}.`),
     ""
   ].join("\n");
 }

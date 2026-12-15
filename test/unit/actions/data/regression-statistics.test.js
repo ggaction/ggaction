@@ -5,6 +5,7 @@ import { chart as basicChart } from "../../../../src/basic.js";
 import { serializeProgram, deserializeProgram } from "../../../../src/persistence.js";
 import { decodeValue, encodeValue } from "../../../../src/persistence/codec.js";
 import { referenceLinearStatistics } from "../../../oracles/regression-statistics.js";
+import { hasAction } from "../../../../src/core/programActions.js";
 
 const rows = Object.freeze([{ x: 0, y: 1 }, { x: 1, y: 2 }, { x: 2, y: 4 }].map(Object.freeze));
 function fit(values = rows, options = {}) {
@@ -83,8 +84,8 @@ test("statistics reject missing, unsupported and colliding fit sources without m
     assert.throws(() => statistics(colliding), /collides/);
     assert.doesNotThrow(() => deserializeProgram(serializeProgram(colliding)));
   }
-  assert.equal(typeof basicChart().createRegressionStatisticsData, "undefined");
-  assert.equal(typeof basicChart().editRegressionStatisticsData, "undefined");
+  assert.equal(hasAction(basicChart(), "createRegressionStatisticsData"), false);
+  assert.equal(hasAction(basicChart(), "editRegressionStatisticsData"), false);
 });
 
 test("cached fits are reused and old snapshots materialize the missing cache exactly once on explicit request", t => {

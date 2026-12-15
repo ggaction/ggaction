@@ -7,6 +7,7 @@ import { serializeProgram, deserializeProgram } from '../../../../src/persistenc
 import { renderToSVG } from '../../../../src/renderers/svg.js';
 import { renderToPNGBuffer } from '../../../../src/renderers/png.js';
 import { renderToPDFBuffer } from '../../../../src/renderers/pdf.js';
+import { hasAction } from "../../../../src/core/programActions.js";
 const rows=Object.freeze([{x:0,y:0,v:35,panel:'A'},{x:1,y:1,v:60,panel:'B'},{x:2,y:0,v:85,panel:'A'}].map(Object.freeze));
 const scale=Object.freeze({domain:Object.freeze([35,85]),range:Object.freeze(['blue','red'])});
 const options=Object.freeze({field:'v',fieldType:'quantitative',scale});
@@ -82,7 +83,7 @@ test('Tick color and stroke assignments reject ambiguous paint atomically',()=>{
 test('unsupported categorical, layout, aggregate and unknown requests retain prior state',()=>{
  const p=position(base()),before=serializeProgram(p);
  for(const bad of [{field:'panel'},{field:'panel',fieldType:'ordinal'},{...options,layout:'overlay'},{...options,aggregate:'mean'},{...options,scale:{...scale,unknown:'gray'}}])assert.throws(()=>p.encodeColor(bad));
- assert.equal(serializeProgram(p),before);assert.equal(basic().createTickMark,undefined);assert.equal(basic().createRugPlot,undefined);
+ assert.equal(serializeProgram(p),before);assert.equal(hasAction(basic(), "createTickMark"), false);assert.equal(hasAction(basic(), "createRugPlot"), false);
 });
 test('missing Tick color follows error/skip without replacing raw data',()=>{
  const data=[{x:0,y:0,v:35},{x:1,y:1,v:null},{x:2,y:0,v:85}];

@@ -8,12 +8,32 @@ npx playwright install chromium
 ```
 
 The default suite runs unit, contract, chart, gate, and documentation tests.
-Some unit support and documentation interaction tests launch Chromium, so the
-browser runtime is required even when the separate browser suite is not selected:
+Documentation consumers of paired HTML examples still open pages in Chromium,
+so install the browser runtime first:
 
 ```sh
 npm test
 ```
+
+Normal-suite files that need more than `npm test` sets up are named in
+`test/capabilities.json` and run with the suite that has it:
+`browser-runtime` files (they launch Chromium themselves) run with
+`npm run test:browser`, and `installed-package` files (they install the packed
+package into consumers, up to 15 minutes) run with `npm run test:installed`.
+CI runs `npm test` on Node 20 and 24 and, instrumented, on Node 22 (coverage);
+the browser suite on Node 20; and the installed suite once in the package job.
+
+`test/contracts/append-only-properties.test.js` runs 60 generated sequences
+(seeds 1-60) in `npm test`. CI also runs 300 sequences whose seeds move on
+every day (`GGACTION_APPEND_ONLY_SEED=daily`); a failure prints its seed and
+the command that reruns it.
+
+Every file a test writes goes under a folder from
+`test/support/test-output.js`: `testOutputPath()` gives each test process its
+own temporary folder, and `repositoryOutputPath()` a new folder inside the
+repository for pages a static server serves or modules that import
+`ggaction`. A repository-governance contract rejects literal `.artifacts`
+paths elsewhere under `test/`.
 
 The default suite deliberately excludes network-backed realistic corpus sweeps.
 Fetch the checksum-pinned TidyTuesday corpus once, then run those contracts

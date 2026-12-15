@@ -84,7 +84,8 @@ test("editable persistence retains threshold and rejects noncanonical stored val
 
 test("invalid requests fail atomically and threshold does not authorize rotated flushing",()=>{
   const p=base().createXAxis(axis(1)), snapshot=serializeProgram(p);
-  for(const value of [-1,NaN,Infinity,-Infinity,null,true,"1",{},[]]) {
+  // null is the reset marker, read as "auto" (option-neighbouring-words.test.js).
+  for(const value of [-1,NaN,Infinity,-Infinity,true,"1",{},[]]) {
     assert.throws(()=>p.editXAxisLabels({flushThreshold:value}),/flushThreshold|finite/);
     assert.throws(()=>base().createXAxis(axis(value)),/flushThreshold|finite/);
   }

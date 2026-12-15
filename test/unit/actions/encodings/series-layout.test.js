@@ -8,6 +8,7 @@ import { resolveBarItems } from "../../../../src/materialization/selection/items
 import { deriveAreaSeries } from "../../../../src/grammar/areaSeries.js";
 import { resolveAreaItems } from "../../../../src/materialization/selection/items/path.js";
 import { assertAtomicFailures } from "../../../support/program-state.js";
+import { hasAction } from "../../../../src/core/programActions.js";
 
 const rows = ["a", "b"].flatMap((series, group) => [2, 4, 3].map((value, x) => ({
   x, category: String(x), series, region: group ? "south" : "north", value: group ? [1, 2, 1][x] : value,
@@ -173,7 +174,7 @@ test("legacy layout assignments have one canonical owner and preserve an explici
 test("Basic exposes Bar layout while keeping the Area facade outside its entry", () => {
   const p = bar(rows, basic).layoutSeries({ mode: "stack" });
   assert.equal(items(p).length, 6);
-  assert.equal(p.createAreaPlot, undefined);
+  assert.equal(hasAction(p, "createAreaPlot"), false);
   assert.throws(() => p.layoutSeries({ mode: "center" }), /Centered bars/);
 });
 

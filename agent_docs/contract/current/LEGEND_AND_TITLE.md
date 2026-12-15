@@ -159,7 +159,10 @@ type TitleWrap = "word" | "character";
   title y=height−52이며 align/itemGap/recipe/styles/border를 지원한다. Columns, vertical direction, left title,
   offset≠8은 edge에서만 지원한다. Legacy mode의 legend를 다른 edge로 옮기면 layout은 `edge`로 돌아간다(아래 "Legend space on a default Canvas"의 이동 규칙).
   Measured layout에서는 Canvas 하단에 고정된 lane을 plot이 내준다. Plot의 bottom 예약은 따라 움직이는 guide(축)의 ink와 고정 lane의 높이를 더한 값이다.
-  기존 compact examples는 legacy-bottom으로 migration한다. Interval은 layout:"edge"를 지원하며 legacy-bottom은 거부한다. Stroke-width도 layout:"edge"를 지원한다. Size도 layout:"edge"를 지원한다. Gradient/opacity의 layout option은 아직 지원하지 않는다.
+  기존 compact examples는 legacy-bottom으로 migration한다. `legacy-bottom`은 공개 문서의 값이 아니다: 저장된 program과
+  기존 호출이 읽히도록 받아들일 뿐이며 새 chart는 `edge`를 쓴다. 고정 title과 item row가 겹치면 margin으로 고칠 수
+  없으므로 `incompatible-resource`/`unsupported-request`와 `use: "editLegend"`(`editLegend({ layout: "edge" })`)로
+  거부한다(`test/unit/layout/legacy-bottom-refusal.test.js`). Interval은 layout:"edge"를 지원하며 legacy-bottom은 거부한다. Stroke-width도 layout:"edge"를 지원한다. Size도 layout:"edge"를 지원한다. Gradient/opacity의 layout option은 아직 지원하지 않는다.
 - `offset`: non-negative finite number, 기본 `8`; 명시하면 plot과 legend block 간 거리다. 외부 네 edge에서 생략한 기본값은 위 shared guide collision 계약의 실제 axis lane 뒤에 놓인다.
 - `titlePosition`: `"top" | "left" | "bottom"`, 기본 top. `"left"`는 horizontal categorical과 sampled opacity
   legend에서 title, symbol, label을 한 reading line으로 배치한다. Gradient는 top/bottom, side opacity는 top만 지원한다.

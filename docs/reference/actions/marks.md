@@ -6,11 +6,11 @@ description: Create, edit, jitter, and remove semantic chart marks.
 
 # Mark Actions
 
-Each declared action has an exact signature and its own stable link. Option tables are generated from types; behavior prose names the owning workflow and its constraints. API layers and [H0–H4 catalog role tags](../../tutorials/hierarchical-authoring.md#catalog-role-tags) are independent classifications. Relative action hierarchy is determined by composition, not by a tag or fixed trace depth.
+Each declared action has an exact signature and its own stable link. Option tables are generated from types; behavior prose names the owning workflow and its constraints.
 
 ## `createPointMark`
 
-**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -59,7 +59,7 @@ Create a point mark using fourteen named shapes or polygons with area/radius nor
 
 ## `createTickMark`
 
-**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -105,7 +105,7 @@ Length defaults to `14`; stroke width defaults to `2`. [Marks](../../api/marks.m
 
 ## `createStatisticalReference`
 
-**API layer:** user-facing. **Authoring roles:** H1 (statistical or composite task), H2 (new data, mark, encoding, scale, or coordinate part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.22. See [release compatibility](../../version.md).
 
@@ -183,7 +183,7 @@ replay, editing, facet and removal behavior. Literal reference coordinates are n
 
 ## `createReferenceLine`
 
-**API layer:** user-facing. **Authoring roles:** H1 (statistical or composite task), H2 (new data, mark, encoding, scale, or coordinate part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -252,7 +252,7 @@ The shared scale still drives both marks. Add text with `createMarkLabels({ sour
 
 ## `createReferenceBand`
 
-**API layer:** user-facing. **Authoring roles:** H1 (statistical or composite task), H2 (new data, mark, encoding, scale, or coordinate part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -321,7 +321,7 @@ is needed. Both reference facades are available in the full entry point.
 
 ## `createMarkLabels`
 
-**API layer:** user-facing. **Authoring roles:** H1 (statistical or composite task), H2 (new data, mark, encoding, scale, or coordinate part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -394,7 +394,7 @@ keeps its percentage of the complete source.
 
 ## `editMarkLabelSelection`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.15. See [release compatibility](../../version.md).
 
@@ -436,7 +436,7 @@ rebound with this action or removed.
 
 ## `editMarkLabelPlacement`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.15. See [release compatibility](../../version.md).
 
@@ -480,7 +480,7 @@ Pass `"auto"` to restore the legacy source anchor and remove the owned placement
 
 ## `removeMarkLabels`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.15. See [release compatibility](../../version.md).
 
@@ -520,7 +520,7 @@ to use `removeMark`.
 
 ## `createAnnotation`
 
-**API layer:** user-facing. **Authoring roles:** H1 (statistical or composite task), H2 (new data, mark, encoding, scale, or coordinate part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -610,7 +610,7 @@ Omit `layout` or pass `false` to retain the exact anchor. A layout object accept
 
 ## `editAnnotation`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
@@ -685,7 +685,7 @@ removal behavior. The action also accepts ordinary Text layers; no separate anno
 
 ## `createTextMark`
 
-**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -762,7 +762,7 @@ centers the entire block vertically. Empty internal lines are retained.
 
 ## `editTextMark`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -817,7 +817,7 @@ source or position. [Text marks](../../api/marks/text.md)
 
 ## `layoutLabels`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -858,7 +858,7 @@ warning summary. [Text marks](../../api/marks/text.md)
 
 ## `removeLabelLayout`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -913,7 +913,7 @@ binding clears it. Domains and tick values are already normalized timestamps.
 
 ## `editPointMark`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -961,7 +961,7 @@ Explicit `maxItems: undefined` restores the 50,000 default after raw/item prefli
 
 ## `editTickMark`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1005,7 +1005,7 @@ position, and other assignments. [Marks](../../api/marks.md)
 
 ## `jitterPoints`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1044,7 +1044,7 @@ replaces the previous policy from the semantic base positions. [Point marks](../
 
 ## `removeJitter`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1077,7 +1077,7 @@ directly from its semantic encodings. [Point marks](../../api/marks/point.md)
 
 ## `packPoints`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1117,7 +1117,7 @@ fails atomically; `"overlap"` records unresolved best-effort placements.
 
 ## `removePointPacking`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1150,7 +1150,7 @@ positions. [Point marks](../../api/marks/point.md)
 
 ## `removeMark`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1183,7 +1183,7 @@ and independently shared resources. [Marks](../../api/marks.md)
 
 ## `removeReferenceLine`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Not in a release yet (development). See [release compatibility](../../version.md).
 
@@ -1210,7 +1210,7 @@ Behavior, inference, resets, and errors: [removeReferenceLine, removeReferenceBa
 
 ## `removeReferenceBand`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Not in a release yet (development). See [release compatibility](../../version.md).
 
@@ -1237,7 +1237,7 @@ Behavior, inference, resets, and errors: [removeReferenceLine, removeReferenceBa
 
 ## `removeStatisticalReference`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Not in a release yet (development). See [release compatibility](../../version.md).
 
@@ -1264,7 +1264,7 @@ Behavior, inference, resets, and errors: [removeReferenceLine, removeReferenceBa
 
 ## `removeAnnotation`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Not in a release yet (development). See [release compatibility](../../version.md).
 
@@ -1291,7 +1291,7 @@ Behavior, inference, resets, and errors: [removeReferenceLine, removeReferenceBa
 
 ## `createLineMark`
 
-**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1347,7 +1347,7 @@ strict. Each run is a path and selection item; curves restart at each gap.
 
 ## `editLineMark`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1393,7 +1393,7 @@ concrete path commands without changing field encodings. [Marks](../../api/marks
 
 ## `createBarMark`
 
-**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1451,7 +1451,7 @@ Omitted corners fall back to the global radius or zero; edits retain unspecified
 
 ## `editBarMark`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1512,7 +1512,7 @@ Omitted corners fall back to the global radius or zero; edits retain unspecified
 
 ## `createAreaMark`
 
-**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1564,7 +1564,7 @@ Area `missing` defaults to `"error"`. `"break"` splits null/undefined measured e
 
 ## `createRuleMark`
 
-**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1610,7 +1610,7 @@ Create a semantic rule mark and empty line collection. The first omitted ID is
 
 ## `editRuleMark`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1655,7 +1655,7 @@ accepts the same styles. [Rule marks](../../api/marks/rule.md)
 
 ## `editAreaMark`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1701,7 +1701,7 @@ Edit constant area appearance. `stroke: false` removes an existing outline.
 
 ## `createArcMark`
 
-**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1750,7 +1750,7 @@ radial sectors. [Marks](../../api/marks/line-area.md#arc-marks)
 
 ## `editArcMark`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1796,7 +1796,7 @@ Edit arc geometry or appearance and rematerialize complete sector paths.
 
 ## `createRectMark`
 
-**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1855,7 +1855,7 @@ Omitted corners fall back to the global radius or zero; edits retain unspecified
 
 ## `editRectMark`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1911,7 +1911,7 @@ Omitted corners fall back to the global radius or zero; edits retain unspecified
 
 ## `createOverlay`
 
-**API layer:** user-facing. **Authoring roles:** H1 (statistical or composite task), H2 (new data, mark, encoding, scale, or coordinate part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.25. See [release compatibility](../../version.md).
 
@@ -1952,7 +1952,7 @@ Add a line or point layer that follows a source mark's visible results. Bar over
 
 ## `editOverlay`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.25. See [release compatibility](../../version.md).
 
@@ -1992,7 +1992,7 @@ Change an overlay's dependency or gap policy. `follow: false` freezes current re
 
 ## `createImageMark`
 
-**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
@@ -2036,7 +2036,7 @@ four renderer tests.
 
 ## `editImageMark`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
@@ -2077,7 +2077,7 @@ to the plot. Explicit geometry adds clipping to the always-clipped viewport.
 
 ## `createFlowNodes`
 
-**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
@@ -2116,7 +2116,7 @@ Create flow node rectangles and optional labels from a stored layout. Full only.
 
 ## `editFlowNodes`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
@@ -2154,7 +2154,7 @@ Edit flow node styling, labels or layout binding. Full only.
 
 ## `createFlowLinks`
 
-**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
@@ -2192,7 +2192,7 @@ Create closed flow ribbons from a stored layout. Full only.
 
 ## `editFlowLinks`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
@@ -2229,7 +2229,7 @@ Edit flow ribbon styling or layout binding. Full only.
 
 ## `createContourMark`
 
-**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
@@ -2275,7 +2275,7 @@ Draw stored contour level boundaries or filled bands with shared position and co
 
 ## `editContourMark`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
@@ -2320,7 +2320,7 @@ Edit contour geometry bindings, mappings and appearance while retaining item ide
 
 ## `createCalendarPlot`
 
-**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
@@ -2360,7 +2360,7 @@ Draw a stored calendar layout with explicit day, month and label roles. See [Cal
 
 ## `editCalendarPlot`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
@@ -2399,7 +2399,7 @@ Edit a calendar plot while preserving day identities and source lineage. See [Ca
 
 ## `createGeoShapeMark`
 
-**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
@@ -2449,7 +2449,7 @@ Create projected geographic GeoShapeMark geometry with native style. See [Geomet
 
 ## `editGeoShapeMark`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
@@ -2498,7 +2498,7 @@ Edit projected geographic GeoShapeMark geometry with native style. See [Geometry
 
 ## `createGeoPointMark`
 
-**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
@@ -2549,7 +2549,7 @@ Create projected geographic GeoPointMark geometry with native style. See [Geomet
 
 ## `editGeoPointMark`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
@@ -2599,7 +2599,7 @@ Edit projected geographic GeoPointMark geometry with native style. See [Geometry
 
 ## `createGeoLineMark`
 
-**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
@@ -2648,7 +2648,7 @@ Create projected geographic GeoLineMark geometry with native style. See [Geometr
 
 ## `editGeoLineMark`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
@@ -2696,7 +2696,7 @@ Edit projected geographic GeoLineMark geometry with native style. See [Geometry 
 
 ## `createGeoAnnotation`
 
-**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
@@ -2751,7 +2751,7 @@ Attach native Text to a semantic geographic position or original feature centroi
 
 ## `editGeoAnnotation`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
@@ -2805,7 +2805,7 @@ Edit the annotation while preserving omitted intent, original feature identity a
 
 ## `createGraticule`
 
-**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
@@ -2854,7 +2854,7 @@ Create projected geographic Graticule geometry with native style. See [Geometry 
 
 ## `editGraticule`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
@@ -2902,7 +2902,7 @@ Edit projected geographic Graticule geometry with native style. See [Geometry an
 
 ## `createPyramidPlot`
 
-**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
@@ -2950,7 +2950,7 @@ Draw ordered stages with explicit width or area meaning. See [Pyramid plots](../
 
 ## `editPyramidPlot`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
@@ -2996,7 +2996,7 @@ Edit a Pyramid while preserving typed row identities and source order. See [Pyra
 
 ## `createOHLCPlot`
 
-**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
@@ -3024,7 +3024,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `yScale` | Optional | `NonPointQuantitativePositionScaleOptions \| undefined` |
 | `invalid` | Optional | `"error" \| "omit-row" \| undefined` |
 | `doji` | Optional | `"line" \| "none" \| undefined` |
-| `width` | Optional | `Omit<{ target?: string \| undefined; } & { band?: number \| undefined; pixels?: undefined; interval?: undefined; }, "target"> \| Omit<{ target?: string \| undefined; } & { band?: undefined; pixels: number; interval?: undefined; }, "target"> \| Omit<...> \| undefined` |
+| `width` | Optional | `Omit<{ target?: string \| undefined; } & { band?: number \| undefined; pixels?: undefined; interval?: undefined; }, "target"> \| Omit<{ target?: string \| undefined; } & { band?: undefined; pixels: number; interval?: undefined; }, "target"> \| Omit<{ target?: string \| undefined; } & { band?: undefined; pixels?: undefined; interval: { unit: "day" \| "hour" \| "minute" \| "month" \| "quarter" \| "second" \| "year"; insetStart?: number \| undefined; insetEnd?: number \| undefined; }; }, "target"> \| undefined` |
 | `body` | Optional | `OHLCBodyPaint \| undefined` |
 | `stem` | Optional | `OHLCStemPaint \| undefined` |
 | `labels` | Optional | `false \| OHLCLabelPaint \| undefined` |
@@ -3047,7 +3047,7 @@ Draw explicit open, high, low and close roles as one row-owned item. See [OHLC p
 
 ## `editOHLCPlot`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
@@ -3075,7 +3075,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `yScale` | Optional | `NonPointQuantitativePositionScaleOptions \| undefined` |
 | `invalid` | Optional | `"error" \| "omit-row" \| undefined` |
 | `doji` | Optional | `"line" \| "none" \| undefined` |
-| `width` | Optional | `Omit<{ target?: string \| undefined; } & { band?: number \| undefined; pixels?: undefined; interval?: undefined; }, "target"> \| Omit<{ target?: string \| undefined; } & { band?: undefined; pixels: number; interval?: undefined; }, "target"> \| Omit<...> \| undefined` |
+| `width` | Optional | `Omit<{ target?: string \| undefined; } & { band?: number \| undefined; pixels?: undefined; interval?: undefined; }, "target"> \| Omit<{ target?: string \| undefined; } & { band?: undefined; pixels: number; interval?: undefined; }, "target"> \| Omit<{ target?: string \| undefined; } & { band?: undefined; pixels?: undefined; interval: { unit: "day" \| "hour" \| "minute" \| "month" \| "quarter" \| "second" \| "year"; insetStart?: number \| undefined; insetEnd?: number \| undefined; }; }, "target"> \| undefined` |
 | `body` | Optional | `OHLCBodyPaint \| undefined` |
 | `stem` | Optional | `OHLCStemPaint \| undefined` |
 | `labels` | Optional | `false \| OHLCLabelPaint \| undefined` |
@@ -3096,7 +3096,7 @@ Edit prices and styles while preserving typed row identities. See [OHLC plots](.
 
 ## `createWaterfallPlot`
 
-**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
@@ -3128,7 +3128,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `color` | Optional | `false \| OHLCColor \| undefined` |
 | `clip` | Optional | `boolean \| undefined` |
 | `guides` | Optional | `false \| ColorGuides \| undefined` |
-| `category` | Optional | `string \| { field: string; fieldType?: "nominal" \| "ordinal" \| undefined; } \| (string & { field: string; fieldType?: "nominal" \| "ordinal" \| undefined; }) \| ({ field: string; fieldType?: "nominal" \| ... 1 more ... \| undefined; } & string) \| undefined` |
+| `category` | Optional | `string \| { field: string; fieldType?: "nominal" \| "ordinal" \| undefined; } \| (string & { field: string; fieldType?: "nominal" \| "ordinal" \| undefined; }) \| ({ field: string; fieldType?: "nominal" \| "ordinal" \| undefined; } & string) \| undefined` |
 | `y` | Optional | `string \| { field: string; } \| (string & { field: string; }) \| ({ field: string; } & string) \| undefined` |
 | `target` | Optional | `ActionTargetList \| ScopedActionTarget` |
 
@@ -3145,7 +3145,7 @@ Draw ordered contributions, explicit totals and subtotals. See [Waterfall plots]
 
 ## `editWaterfallPlot`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
@@ -3191,7 +3191,7 @@ Edit contribution meaning and appearance with stable stage identities. See [Wate
 
 ## `createTrailPlot`
 
-**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
@@ -3248,7 +3248,7 @@ Draw a filled ribbon with an explicit screen width at each sample. Choose Cartes
 
 ## `editTrailPlot`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
@@ -3302,7 +3302,7 @@ Patch native series meaning and appearance while preserving typed logical identi
 
 ## `createTablePlot`
 
-**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
@@ -3351,7 +3351,7 @@ Draw keyed cells with text, bars, sparklines and explicit whole-source footer su
 
 ## `editTablePlot`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 

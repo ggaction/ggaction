@@ -1,3 +1,4 @@
+import { hasAction } from "./programActions.js";
 import { validateKeys } from "./validation.js";
 import { annotateError, getErrorDetails } from "./diagnostics.js";
 import { DEFAULT_ACTION_METHODS } from "./vocabulary.js";
@@ -7,7 +8,7 @@ import { ownDataProperties } from "./ownData.js";
 import { drainStages } from "./stages.js";
 import { stateRefusal } from "./refusals.js";
 import {
-  neighbouringOptionNames, optionRoute, optionSaidTwice, refusedOptionName, refusesOptionName, routedOptionValue
+  neighbouringReadings, neighbouringValues, optionRoute, removalOf, writtenOptionPath, refusedOptionValue, optionSaidTwice, refusedOption, refusesOptionName, rejectsOptionValue, routedOptionValue
 } from "./optionAliases.js";
 
 const metadataByWrappedAction = new WeakMap();
@@ -74,7 +75,7 @@ const FACET_SOURCE_EXCLUDED = /^(?:_|materialize|rematerialize|replay|editSemant
 
 function replaysOnFacetSource(program, operation) {
   return program.compositionSpec?.type === "facet" && program.actionStack.length === 0 &&
-    typeof program.editFacetSource === "function" && typeof program[operation] === "function" &&
+    hasAction(program, "editFacetSource") && hasAction(program, operation) &&
     DEFAULT_ACTION_METHODS.includes(operation) && !FACET_SOURCE_EXCLUDED.test(operation);
 }
 
@@ -163,16 +164,52 @@ export function registerRequestTargetReader(reader) {
   requestTargetReader = reader;
 }
 
-function closeRequestNode(result, source, metadata, args, restating) {
+// The options a request was written with, as written, when they are plain
+// data of bounded size: the node can then be replayed by calling its action
+// with them. `args` stays the bounded summary every node keeps (an array is
+// its count), so a large dataset is never held twice. A node keeps `request`
+// only where the summary differs from what was written: none when `args` is
+// exactly the request, `null` when the request cannot be replayed from data.
+const MAX_REQUEST_VALUES = 4096;
+export function recordedRequest(written) {
+  if (!isPlainObject(written)) return undefined;
+  let budget = MAX_REQUEST_VALUES;
+  const copy = value => {
+    if (--budget < 0) throw RangeError("request too large");
+    if (value === null || ["string", "boolean"].includes(typeof value)) return value;
+    if (typeof value === "number") { if (!Number.isFinite(value)) throw TypeError("not data"); return value; }
+    if (Array.isArray(value)) return freezeOwned(value.map(copy));
+    if (isPlainObject(value)) {
+      const entries = Object.entries(Object.getOwnPropertyDescriptors(value)).filter(([, descriptor]) => descriptor.enumerable);
+      if (entries.some(([, descriptor]) => !Object.hasOwn(descriptor, "value"))) throw TypeError("not data");
+      return freezeOwned(Object.fromEntries(entries.filter(([, descriptor]) => descriptor.value !== undefined)
+        .map(([key, descriptor]) => [key, copy(descriptor.value)])));
+    }
+    throw TypeError("not data");
+  };
+  try { return copy(written); } catch { return undefined; }
+}
+
+function sameData(a, b) {
+  if (a === b) return true;
+  if (typeof a !== "object" || typeof b !== "object" || a === null || b === null || Array.isArray(a) !== Array.isArray(b)) return false;
+  const keys = Object.keys(a);
+  return keys.length === Object.keys(b).length && keys.every(key => Object.hasOwn(b, key) && sameData(a[key], b[key]));
+}
+
+function closeRequestNode(result, source, metadata, args, restating, written) {
   const root = result.trace;
   const list = childList(root);
   const node = list.tail?.value;
   if (node === undefined || node.id !== result.actionStack.at(-1)?.id) return result;
   const target = args.target === undefined && args.id === undefined && requestTargetReader !== undefined
     ? requestTargetReader(source, result, metadata.op) : undefined;
-  if (!restating && target === undefined) return result;
+  const recorded = recordedRequest(written);
+  const request = recorded === undefined ? null : sameData(recorded, node.args) ? undefined : recorded;
+  if (!restating && target === undefined && request === undefined) return result;
   const closed = freezeOwned({
     id: node.id, op: node.op, description: node.description, args: node.args,
+    ...(request === undefined ? {} : { request }),
     ...(target === undefined ? {} : { resolved: freezeOwned({ target }) }),
     children: restating ? freezeOwned([]) : node.children
   });
@@ -262,7 +299,7 @@ export function registerRequestRefusal(refine) {
 // entry has (the Basic entry has no editPlot) is said in the message instead.
 function callableUse(program, error) {
   const details = getErrorDetails(error);
-  if (typeof details?.use !== "string" || typeof program[details.use] === "function") return error;
+  if (typeof details?.use !== "string" || hasAction(program, details.use)) return error;
   const { use, ...rest } = details;
   return annotateError(new error.constructor(
     `${error.message} This program has no ${use}: the full "ggaction" entry has it; continue this program there with chart(program).${use}(...).`, { cause: error }), rest);
@@ -297,46 +334,109 @@ function asksForNothing(operation, args, details, { outright, authored }) {
 
 // A request the author wrote with a neighbouring word for an option the
 // action names otherwise (`id` for `target`, `source` for `data`, a plural
-// for its singular; see optionAliases.js) is the request they meant: it runs
-// again in the action's own word, and its own answer stands. A word another
-// action owns (`layout`, `stack`) runs as that action after this one. Both
-// words written at once is refused, naming the word the action takes.
-const neighbourRetries = new WeakSet();
+// for its singular, a group written flat; see optionAliases.js), at the top
+// of the call or inside one of its option objects, is the request they meant:
+// it runs again in the action's own words, and its own answer stands. A call
+// with several such words is read one word at a time. A word another action
+// owns (`layout`, `stack`) runs as that action after this one. Both words
+// written at once is refused, naming the word the action takes. A word a
+// reading wrote is not read again: `fill` read as `color` is not then `stroke`.
+const NEIGHBOUR_READINGS = 8;
+const neighbourRetries = new WeakMap();
 function requestInNeighbouringWords(program, operation, args, error) {
-  if (neighbourRetries.has(args)) return undefined;
-  const key = refusedOptionName(error, args);
-  if (key === undefined) return undefined;
-  const route = optionRoute(key);
+  const { budget, read } = neighbourRetries.get(args) ?? { budget: NEIGHBOUR_READINGS, read: [] };
+  if (budget === 0) return undefined;
+  const refused = refusedOption(error, args);
+  if (refused === undefined) {
+    return removalInWords(program, operation, args, error) ?? valueInNeighbouringWords(program, args, error, { budget, read });
+  }
+  const { key, path } = refused;
+  if (read.includes(key)) return undefined;
+  const route = path.length === 0 ? optionRoute(key) : undefined;
   if (route !== undefined) {
-    if (typeof program[route.action] !== "function") return undefined;
+    if (!hasAction(program, route.action)) return undefined;
     const rest = Object.fromEntries(Object.entries(args).filter(([name]) => name !== key));
     const target = typeof args.target === "string" ? args.target
       : /^create[A-Z]/.test(operation) && typeof args.id === "string" ? args.id : undefined;
-    neighbourRetries.add(rest);
+    neighbourRetries.set(rest, { budget: 0, read });
     return function* (run) {
       const made = Object.keys(rest).length === 0 ? program : yield* run(program, rest);
       return made[route.action]({ ...(target === undefined ? {} : { target }), [route.option]: routedOptionValue(route, args[key]) });
     };
   }
-  // A create names what it makes `id`; a `target` there may mean a mark it is
-  // about, so that word is never read as the new id.
-  const candidates = neighbouringOptionNames(key, operation)
-    .filter(name => !(name === "id" && /^create[A-Z]/.test(operation)));
+  const holder = path.reduce((object, name) => object[name], args);
+  const restate = object => path.length === 0 ? object : replaceAtPath(args, path, object);
+  const readings = neighbouringReadings(key, holder, { create: path.length === 0 && /^create[A-Z]/.test(operation), operation });
   return function* (run) {
-    for (const canonical of candidates) {
-      if (Object.hasOwn(args, canonical)) {
+    for (const reading of readings) {
+      if (reading.saidTwice !== undefined) {
+        const [canonical] = reading.words;
+        if (path.length !== 0) throw optionSaidTwice(error, operation, key, canonical);
         // Whether the action takes the other word is its own answer to the call without this one.
         const without = Object.fromEntries(Object.entries(args).filter(([name]) => name !== key));
-        neighbourRetries.add(without);
+        neighbourRetries.set(without, { budget: 0, read });
         try { yield* run(program, without); } catch (trial) { if (refusesOptionName(trial, canonical)) continue; }
         throw optionSaidTwice(error, operation, key, canonical);
       }
-      const renamed = Object.fromEntries(Object.entries(args).map(([name, value]) => [name === key ? canonical : name, value]));
-      neighbourRetries.add(renamed);
-      try { return yield* run(program, renamed); } catch (retry) { if (!refusesOptionName(retry, canonical)) throw retry; }
+      const request = restate(reading.object);
+      const written = reading.renamed !== undefined || reading.group ? reading.words : [];
+      neighbourRetries.set(request, { budget: budget - 1, read: [...read, ...written] });
+      try { return yield* run(program, request); }
+      catch (retry) {
+        if (reading.words.some(word => refusesOptionName(retry, word))) continue;
+        // A neighbour whose value does not fit was not the word meant; the next may be.
+        if (reading.renamed !== undefined && rejectsOptionValue(retry, reading.renamed)) continue;
+        throw retry;
+      }
     }
     throw error;
   };
+}
+
+// A value the action does not take, written for a word it does, read as the
+// neighbouring value it takes (see optionAliases.js). The reading stands only
+// when the call then runs; otherwise the refusal of the value written stands.
+function valueInNeighbouringWords(program, args, error, { budget, read }) {
+  const key = refusedOptionValue(error, args);
+  if (key === undefined) return undefined;
+  return function* (run) {
+    for (const value of neighbouringValues(key, args[key])) {
+      const request = { ...args, [key]: value };
+      neighbourRetries.set(request, { budget: budget - 1, read });
+      let made;
+      try { made = yield* run(program, request); } catch { continue; /* The value written is refused as it was. */ }
+      // The reset marker is read as the word "auto" only where the option
+      // knows that word. An option that takes any text (an id, a title)
+      // would take it as that text, so there the refusal stands.
+      if (args[key] === null && (yield* takesAnyText(run, program, args, key, { budget, read }))) break;
+      return made;
+    }
+    throw error;
+  };
+}
+
+function* takesAnyText(run, program, args, key, { budget, read }) {
+  const request = { ...args, [key]: "not-a-word-of-any-option" };
+  neighbourRetries.set(request, { budget: budget - 1, read });
+  try { yield* run(program, request); return true; } catch { return false; }
+}
+
+// `false` written for the words of a part removes the part (optionAliases.js).
+function removalInWords(program, operation, args, error) {
+  const key = Object.keys(args).find(name => removalOf(program, operation, name, args[name]) !== undefined);
+  if (key === undefined) return undefined;
+  if (writtenOptionPath(error) !== key && !Object.keys(args).every(name => name === key || name === "target")) return undefined;
+  const removal = removalOf(program, operation, key, args[key]);
+  const target = args.target === undefined ? {} : { target: args.target };
+  const rest = Object.fromEntries(Object.entries(args).filter(([name]) => name !== key && name !== "target"));
+  return function* (run) {
+    const made = Object.keys(rest).length === 0 ? program : yield* run(program, { ...rest, ...target });
+    return made[removal.action]({ ...(removal.action.startsWith("edit") ? target : {}), ...removal.options });
+  };
+}
+
+function replaceAtPath(object, [name, ...path], value) {
+  return { ...object, [name]: path.length === 0 ? value : replaceAtPath(object[name], path, value) };
 }
 
 // Counts wrapped calls, so a call can tell whether it made another.
@@ -556,11 +656,20 @@ function defineAction(metadata, implementation, stages) {
     throw new Error(`Unknown action scope "${scope}".`);
   }
 
+  // Options are named, or described as `{ path, kind?, required?, choices? }`
+  // for inspection; the action itself reads only their names.
+  if (Array.isArray(metadata.options) && metadata.options.some(option => typeof option !== "string" &&
+      !(isPlainObject(option) && typeof option.path === "string" && option.path.length > 0))) {
+    throw new TypeError("Action metadata options must be option names or { path } descriptions.");
+  }
+  const described = Array.isArray(metadata.options) && metadata.options.some(option => typeof option !== "string");
   const ownedMetadata = freezeOwned({
     op: metadata.op,
     description: metadata.description,
     scope,
-    ...(Array.isArray(metadata.options) ? { options: [...metadata.options] } : {})
+    ...(Array.isArray(metadata.options) ? { options: metadata.options.map(option => typeof option === "string" ? option : option.path) } : {}),
+    ...(described ? { optionDefinitions: metadata.options.map(option => typeof option === "string" ? option
+      : freezeOwned({ ...option, ...(Array.isArray(option.choices) ? { choices: freezeOwned([...option.choices]) } : {}) })) } : {})
   });
 
   // One invocation generator serves the synchronous wrapper and staged callers;
@@ -682,10 +791,13 @@ function defineAction(metadata, implementation, stages) {
           if (self.actionStack.length === 0) validateActionResult(self.constructor, result);
           if (request) {
             const restating = restatingRequests.has(depth);
-            result = closeRequestNode(result, self, ownedMetadata, summarizedArgs, restating);
+            result = closeRequestNode(result, self, ownedMetadata, summarizedArgs, restating, written);
             // A request carried out by restating one is a restatement too (a
             // facet replaying a plot revision in each of its cells).
             if (restating && depth > 1) restatingRequests.add(depth - 1);
+          } else if (dispatch && self.actionStack.length === 0) {
+            // A call scoped to views is the author's request too: it keeps what was written.
+            result = closeRequestNode(result, self, ownedMetadata, summarizedArgs, false, written);
           }
           return result._exitAction();
         } finally {

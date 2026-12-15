@@ -1,5 +1,8 @@
 import { axisGraphicIds, cartesianAxisOwners } from "../../selectors/axes.js";
-import { legendGraphicIds } from "./resources.js";
+import { effectiveLegendOffsetConfig, legendGraphicIds } from "./resources.js";
+import { resolveAxisTitleGeometry } from "../../grammar/axisGeometry.js";
+import { resolveCartesianAxisFrameBounds } from "../coordinateBounds.js";
+import { drawnInkOverflow } from "../responsiveLayout.js";
 
 // What a layout that sizes its own guides drew differently from what was
 // written, read back from the finished chart: labels it thinned, turned or
@@ -61,6 +64,62 @@ function titleAdaptations(program) {
   return adaptations;
 }
 
+// An authored axis-title offset is a minimum: a title the layout drew farther
+// out, past labels that grew into it, says how far.
+function axisTitleOffsetAdaptations(program) {
+  const adaptations = [];
+  for (const owner of cartesianAxisOwners(program)) {
+    const config = owner.config?.title;
+    const object = program.graphicSpec.objects[axisGraphicIds(owner.channel, owner.id)[3]];
+    if (typeof config?.offset !== "number" || config.inferredOffset === true || object?.properties === undefined) continue;
+    let written;
+    try {
+      const frame = resolveCartesianAxisFrameBounds(program, owner.channel, config.position, config.scale, owner.id);
+      written = resolveAxisTitleGeometry({ bounds: frame, channel: owner.channel, position: config.position, along: 0, offset: config.offset });
+    } catch {
+      continue;
+    }
+    const drawn = object.properties, outward = ["bottom", "right"].includes(config.position) ? 1 : -1;
+    const moved = owner.channel === "x" ? (drawn.y - written.y) * outward : (drawn.x - written.x) * outward;
+    if (!(moved > 0.5)) continue;
+    const editor = owner.channel === "x" ? "editXAxisTitle" : "editYAxisTitle";
+    adaptations.push({ code: "offset-raised", reason: "guide-collision", guide: "axis", id: owner.id,
+      message: `The ${owner.id}-axis title is drawn ${Math.round(moved * 100) / 100} px farther out than its offset ` +
+        `${config.offset}: an authored offset is a minimum, and the labels reach past it. ` +
+        `Use ${editor}({ offset: "auto" }) to measure the title from the labels.` });
+  }
+  return adaptations;
+}
+
+// A legend whose authored offset would put it into the axis lane on its edge
+// is drawn past that lane: the offset is a minimum.
+function legendOffsetAdaptations(program) {
+  const adaptations = [];
+  for (const [kind, config] of Object.entries(program.guideConfigs?.legend ?? {})) {
+    if (config?.inferredOffset !== false || typeof config.offset !== "number") continue;
+    let effective;
+    try { effective = effectiveLegendOffsetConfig(program, kind, config); } catch { continue; }
+    if (effective.inferredOffset !== true) continue;
+    adaptations.push({ code: "offset-raised", reason: "guide-collision", guide: "legend", id: kind,
+      message: `The ${kind} legend is drawn past the ${config.position} axis lane rather than at its offset ${config.offset}: ` +
+        "an authored offset is a minimum, and the axis reaches past it. Use editLegend({ offset: \"auto\" }) to place it from the axis." });
+  }
+  return adaptations;
+}
+
+// What is drawn past the Canvas edge is cut off by every renderer. A Canvas
+// the layout may grow makes the room; one kept at its size says what it cut.
+function outsideCanvasAdaptations(program) {
+  let overflow;
+  try { overflow = drawnInkOverflow(program); } catch { return []; }
+  if (overflow === undefined) return [];
+  const sides = Object.entries(overflow).filter(([, value]) => value > 0.5)
+    .map(([side, value]) => `${side} ${Math.round(value * 100) / 100} px`).join(", ");
+  return [{ code: "drawn-outside", reason: "canvas-overflow", guide: "canvas", id: "canvas", canvasOverflow: overflow,
+    message: `What the chart draws reaches past the Canvas edge (${sides}) and is cut off there. ` +
+      "Use editCanvas({ margin }) to give it room, or editCanvas({ layout: \"auto\" }) to let the Canvas make it." }];
+}
+
 const distinct = values => new Set(values.filter(Number.isFinite).map(value => Math.round(value * 4) / 4)).size;
 
 function legendAdaptations(program) {
@@ -86,5 +145,6 @@ function legendAdaptations(program) {
 
 export function layoutAdaptations(program) {
   if (program.compositionSpec !== undefined || program.graphicSpec?.objects?.canvas?.type !== "canvas") return [];
-  return [...axisLabelAdaptations(program), ...titleAdaptations(program), ...legendAdaptations(program)];
+  return [...axisLabelAdaptations(program), ...titleAdaptations(program), ...axisTitleOffsetAdaptations(program),
+    ...legendAdaptations(program), ...legendOffsetAdaptations(program), ...outsideCanvasAdaptations(program)];
 }

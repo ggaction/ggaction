@@ -7,11 +7,12 @@ import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 import { startStaticServer } from "../support/static-server.js";
 import { openBrowserPage, assertNoBrowserErrors, closeBrowserWithEvidence } from "../support/browser.js";
+import { repositoryOutputPath } from "../support/test-output.js";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 
 test("Browser Canvas and SVG consume the same materialized area gradient", async () => {
-  const directory = await mkdtemp(path.join(root, ".artifacts/area-paint-"));
+  const directory = repositoryOutputPath("area-paint");
   let server, browser;
   try {
     await writeFile(path.join(directory, "index.html"), `<!doctype html><html><body>

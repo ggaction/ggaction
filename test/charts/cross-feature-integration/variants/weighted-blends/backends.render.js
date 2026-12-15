@@ -8,7 +8,8 @@ import { createCanvas, loadImage } from "@napi-rs/canvas";
 import { renderToPNGBuffer } from "../../../../../src/renderers/png.js";
 import { renderToPDFBuffer } from "../../../../../src/renderers/pdf.js";
 import { weightedBlendFixture } from "../../../../support/weighted-blends.js";
-const directory = new URL("../../../../../.artifacts/test/png/charts/weighted-blends/", import.meta.url);
+import { testOutputURL } from "../../../../support/test-output.js";
+const directory = testOutputURL("png/charts/weighted-blends");
 async function samples(buffer, checks, opaque = false) {
   const image = await loadImage(buffer), canvas = createCanvas(image.width, image.height), context = canvas.getContext("2d");context.drawImage(image, 0, 0);
   return checks.map(({ point: [x, y], rgba, tolerance }) => {

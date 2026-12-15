@@ -8,6 +8,7 @@ import { action, ChartProgram, registerExtension } from "../../../src/extension.
 import { serializeProgram, deserializeProgram, serializeGraphic, deserializeGraphic } from "../../../src/persistence.js";
 import { decodeValue, encodeValue } from "../../../src/persistence/codec.js";
 import { renderToSVG } from "../../../src/renderers/svg.js";
+import { getErrorDetails } from "../../../src/core/diagnostics.js";
 import { buildActionRelationshipPrograms } from "../../../scripts/action-relationship-source.js";
 import { requireResolvedScale } from "../../../src/selectors/scales.js";
 
@@ -58,10 +59,13 @@ test("all action corpus programs round trip without replay and preserve graphics
   }
 });
 
-test("empty, partial, Basic, and composed states restore as immutable editable Full programs", () => {
+test("empty, partial, Basic, and composed states restore as immutable editable programs of the entry that saved them", () => {
   for (const original of [chart(), chart().createData({ values: [{ x: 1 }] }).createPointMark(), example(), example(basicChart)]) {
     const restored = deserializeProgram(serializeProgram(original));
-    assert.ok(restored instanceof ChartProgram);
+    // A Basic program comes back Basic: the snapshot records its entry.
+    assert.equal(restored.constructor, original.constructor);
+    assert.ok(original instanceof BasicChartProgram ? restored instanceof BasicChartProgram : restored instanceof ChartProgram);
+    assert.equal(JSON.parse(serializeProgram(original)).entry, original instanceof BasicChartProgram ? "basic" : undefined);
     assert.ok(Object.isFrozen(restored));
     const previous = serializeProgram(restored);
     const changed = restored.createData({ id: "extra", values: [{ missing: undefined, big: 9007199254740993n, special: NaN }] });
@@ -77,6 +81,14 @@ test("empty, partial, Basic, and composed states restore as immutable editable F
   assert.equal(renderToSVG(restored), renderToSVG(composed));
   const edited = restored.children.__proto__.editPointMark({ target: "points", fill: "red" });
   assert.notDeepEqual(edited.graphicSpec, restored.children.__proto__.graphicSpec);
+});
+
+test("a snapshot with an unknown entry is refused at snapshot.entry", () => {
+  const envelope = JSON.parse(serializeProgram(example(basicChart)));
+  assert.throws(() => deserializeProgram(JSON.stringify({ ...envelope, entry: "lite" })),
+    error => getErrorDetails(error)?.optionPath === "snapshot.entry" || /snapshot entry/.test(error.message));
+  const full = JSON.parse(serializeProgram(example()));
+  assert.ok(deserializeProgram(JSON.stringify(full)) instanceof ChartProgram);
 });
 
 test("editable schema version 1 migrates dataset schemas while version 2 requires them", () => {

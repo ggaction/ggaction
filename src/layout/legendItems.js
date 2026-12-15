@@ -1,3 +1,4 @@
+import { annotateError } from "../core/diagnostics.js";
 import { measureTextWidth, resolveTextBounds } from "../core/textMetrics.js";
 import { alignLegendStart, resolveLegendGrid, fittingLegendColumns, isPlotLegend, legendLabelLineHeight } from "./legend.js";
 import { alignLegendLabels, alignLegendTitle, resolveLegendTitleText } from "./legendText.js";
@@ -161,7 +162,10 @@ export function resolveLegendItemLayout(plot, config, labels, symbol, canvas, pr
   if (config.layout === "legacy-bottom") {
     const itemBounds = titleVisible ? bounds.slice(1) : bounds;
     if (titleVisible && itemBounds.some(bound => bound.top < bounds[0].bottom)) {
-      throw new Error("Legacy bottom legend requires more space between its fixed title and item rows.");
+      // Its title and rows sit at fixed Canvas heights, so no margin parts
+      // them: the edge layout places the rows below the title.
+      throw annotateError(new Error("Legacy bottom legend requires more space between its fixed title and item rows. " +
+        "editLegend({ layout: \"edge\" }) places the rows below the title."), { code: "incompatible-resource", reason: "unsupported-request", use: "editLegend" });
     }
     // While the layout is being measured the plot has yet to make this lane.
     if (!canvas.deferCanvasFit && bounds.some(bound => bound.top <= plot.y + plot.height)) {

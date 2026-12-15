@@ -63,7 +63,7 @@ export function createPenguinDensityContours(penguins) {
       field: "species",
       scale: { domain: ["Adelie", "Chinstrap", "Gentoo"], range: ["#f97316", "#a855f7", "#0d9488"] }
     })
-    .encodeRadius({ value: 2.5 })
+    .encodePointRadius({ value: 2.5 })
     .createXAxis({ scale: "contours-x", title: { text: "Bill length (mm)" } })
     .createYAxis({ scale: "contours-y", title: { text: "Bill depth (mm)" } })
     .createLegend({ target: "penguins-points", channels: ["color"], title: "Species" })
@@ -73,6 +73,8 @@ export function createPenguinDensityContours(penguins) {
     });
 }
 ```
+
+This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
 
 <!-- showcase-program:penguin-density-contours:end -->
 
@@ -84,7 +86,7 @@ The complete Full program uses explicit geometry before creating its mark.
 
 <!-- snippet-context:start -->
 
-> **Runnable complete example.** Import the Full ggaction package; this example declares its scalar grid.
+> **Runnable complete example.** Import the Full ggaction package; this example declares its scalar grid. This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
 
 <!-- snippet-context:end -->
 

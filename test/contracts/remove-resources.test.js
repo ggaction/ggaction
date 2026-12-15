@@ -6,6 +6,7 @@ import { chart, hconcat, render } from "../../src/index.js";
 import { chart as basicChart } from "../../src/basic.js";
 import { createMockCanvasContext } from "../support/canvas.js";
 import { assertRenderedPNG } from "../support/png.js";
+import { hasAction } from "../../src/core/programActions.js";
 
 const rows = Object.freeze([
   Object.freeze({ group: "A", x: 1, y: 2, z: 8 }),
@@ -28,7 +29,7 @@ test("publishes three exact Full-only safe-removal actions", () => {
   ));
   for (const name of ["removeData", "removeScale", "removeCoordinate"]) {
     assert.equal(typeof full[name], "function", name);
-    assert.equal(basic[name], undefined, name);
+    assert.equal(hasAction(basic, name), false, name);
     const actions = catalog.actions.filter(action => action.name === name);
     assert.equal(actions.length, 1, name);
     assert.deepEqual(actions[0].contract, {

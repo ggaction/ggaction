@@ -10,6 +10,7 @@ import { serializeProgram, deserializeProgram, serializeGraphic, deserializeGrap
 import { decodeValue, encodeValue } from "../../src/persistence/codec.js";
 import { createInteractionSession } from "../../src/interaction.js";
 import { exportAccessibleData } from "../../src/accessibility.js";
+import { hasAction } from "../../src/core/programActions.js";
 const rows = [{ id: 1, x: "A", v: 5, r: "delta", group: "first" }, { id: "1", x: "B", v: -2, r: "delta", group: "second" }, { id: "sum", x: "C", r: "subtotal", group: "first" }, { id: "more", x: "D", v: 4, r: "delta", group: "second" }, { id: "total", x: "E", r: "total", group: "first" }];
 const base = () => chart().createCanvas({ width: 500, height: 320, margin: 40 }).createData({ id: "d", values: rows, keyField: "id" });
 const options = { id: "steps", x: "x", value: "v", role: "r", width: { pixels: 48 }, yScale: { domain: [0, 10] }, guides: false };
@@ -17,7 +18,7 @@ const build = patch => base().createWaterfallPlot({ ...options, ...patch });
 const items = p => getMarkItems(p, { target: "steps" });
 const graphics = p => p.graphicSpec.objects.steps.items;
 test("Waterfall exposes ordered stage roles, literal geometry and unique typed row identities", () => {
-  const p = build(); assert.equal(basic().createWaterfallPlot, undefined);
+  const p = build(); assert.equal(hasAction(basic(), "createWaterfallPlot"), false);
   assert.deepEqual(items(p).map(item => [item.channels.role, item.channels.start, item.channels.end]), [["delta",0,5],["delta",5,3],["subtotal",0,3],["delta",3,7],["total",0,7]]);
   assert.deepEqual(graphics(p).filter(item => item.type === "rect").map(({properties:p}) => [p.x,p.y,p.width,p.height]), [[58,160,48,120],[142,160,48,48],[226,208,48,72],[310,112,48,96],[394,112,48,168]]);
   assert.equal(new Set(items(p).map(item => item.key)).size, 5); assert.equal(inspectProgram(p).views[0].logicalDataItems, 5);

@@ -1,3 +1,4 @@
+import { unknownOption } from "../../core/validation.js";
 import { quantileSorted, requireFiniteResult } from "../numeric.js";
 import { cloneAndFreeze, isPlainObject } from "../../core/immutable.js";
 import { studentTCriticalValue } from "./studentT.js";
@@ -10,7 +11,7 @@ export const CONFIDENCE_INTERVAL_METHODS = Object.freeze([
 function validateMethod(method, label, allowBootstrap = false) {
   if (allowBootstrap && isPlainObject(method)) {
     const unknown = Object.keys(method).find(key => !["type", "seed", "samples"].includes(key));
-    if (unknown !== undefined) throw new Error(`Unknown bootstrap method property "${unknown}".`);
+    if (unknown !== undefined) throw unknownOption(new Error(`Unknown bootstrap method property "${unknown}".`), unknown);
     if (method.type !== "bootstrap") throw new Error(`Unsupported ${label} method type.`);
     if (!Number.isInteger(method.seed) || method.seed < 1 || method.seed > 2147483646) {
       throw new RangeError("Bootstrap seed must be an integer between 1 and 2147483646.");

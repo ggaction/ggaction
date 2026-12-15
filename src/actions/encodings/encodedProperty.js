@@ -1,3 +1,4 @@
+import { hasAction } from "../../core/programActions.js";
 import { registerActionRecovery } from "../../core/action.js";
 import { annotateError, getErrorDetails } from "../../core/diagnostics.js";
 import { findLayer } from "../../selectors/layers.js";
@@ -76,7 +77,7 @@ export function releaseEncoding(program, target, channel) {
     const kind = record === undefined ? undefined : plotKindOfAction(record.action);
     const splits = ["group", "xOffset", "yOffset"].some(other => layer.encoding?.[other]?.field === series.field) ||
       PLOT_KINDS[kind]?.summarized !== undefined;
-    if (splits && splitOptions(kind, series.field)?.color === series.field && typeof program.editPlot === "function" &&
+    if (splits && splitOptions(kind, series.field)?.color === series.field && hasAction(program, "editPlot") &&
         said("color") && !said("groupBy") && !said("split")) {
       return program.editPlot({ target: owner, color: false });
     }

@@ -11,6 +11,7 @@ import { serializeProgram, deserializeProgram, serializeGraphic, deserializeGrap
 import { pyramidSelectionPolicy } from "../../src/materialization/selection/policies/pyramid.js";
 import { exportAccessibleData } from "../../src/accessibility.js";
 import { createInteractionSession } from "../../src/interaction.js";
+import { hasAction } from "../../src/core/programActions.js";
 
 const rows = [{ id: "a", stage: "Same", value: 100, group: "x" }, { id: "b", stage: "Same", value: 60, group: "y" }, { id: "c", stage: "Last", value: 20, group: "x" }];
 const base = () => chart().createCanvas({ width: 100, height: 90, margin: 0 }).createData({ id: "d", values: rows, keyField: "id" });
@@ -31,7 +32,7 @@ test("Pyramid explicit stage call preserves row identity despite duplicate stage
   assert.deepEqual(labels(p).map(item => item.properties.text), ["Same", "Same", "Last"]);
   for (const item of items) assert.equal(item.geometry.length, 2);
   assert.equal(inspectProgram(p).views[0].logicalDataItems, 3);
-  assert.equal(basic().createPyramidPlot, undefined);
+  assert.equal(hasAction(basic(), "createPyramidPlot"), false);
 });
 
 test("Pyramid area, directions and explicit percent meaning edit without mutating previous state", () => {

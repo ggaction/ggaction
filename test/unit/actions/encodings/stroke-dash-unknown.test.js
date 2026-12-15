@@ -6,6 +6,7 @@ import { serializeProgram, deserializeProgram } from "../../../../src/persistenc
 import { renderToSVG } from "../../../../src/renderers/svg.js";
 import { renderToPDFBuffer } from "../../../../src/renderers/pdf.js";
 import { createCanvas } from "@napi-rs/canvas";
+import { assertRefusedUntouched } from "../../../support/program-state.js";
 
 const rows = ["known", "other-a", "other-b"].flatMap((kind, i) =>
   [1, 0].map(x => ({ kind, x, y: i + 1 })));
@@ -18,11 +19,7 @@ const line = (values = rows, factory = chart) => base(values, factory)
   .createLinePlot({ id: "paths", x: "x", y: "y", guides: false });
 const properties = p => p.graphicSpec.objects.paths.items.map(item => item.properties);
 const patterns = p => properties(p).map(item => item.strokeDash);
-function atomic(p, apply, match) {
-  const before = serializeProgram(p);
-  assert.throws(() => apply(p), match);
-  assert.equal(serializeProgram(p), before);
-}
+const atomic = assertRefusedUntouched;
 
 for (const fieldType of ["nominal", "ordinal"]) {
   test(`${fieldType} fallback preserves raw identities, vertices, unseen domain entries and legend samples`, () => {

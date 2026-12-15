@@ -72,7 +72,7 @@ const scatterArtifacts = Object.freeze([
   .encodeX({ field: "Horsepower" })
   .encodeY({ field: "Miles_per_Gallon" })
   .encodeColor({ field: "Origin" })
-  .encodeRadius({ value: 3 })
+  .encodePointRadius({ value: 3 })
   .createGuides({
     axes: {
       x: {
@@ -181,7 +181,7 @@ const scatterArtifacts = Object.freeze([
   .createPointMark({ id: "points" })
   .encodeX({ field: "Horsepower", scale: { domain: [46, 230] } })
   .encodeY({ field: "Miles_per_Gallon", scale: { domain: [9, 46.6] } })
-  .encodeRadius({ value: 7 })
+  .encodePointRadius({ value: 7 })
   .encodeShape({
     field: "ShapeCategory",
     scale: { range: pointShapes }
@@ -231,7 +231,7 @@ const scatterArtifacts = Object.freeze([
   .encodeX({ field: "Horsepower" })
   .encodeY({ field: "Miles_per_Gallon" })
   .encodeColor({ field: "Origin", scale: { palette: "set2" } })
-  .encodeRadius({ value: 3 })
+  .encodePointRadius({ value: 3 })
   .createGuides({
     axes: {
       x: { title: { text: "Horsepower" } },
@@ -293,7 +293,7 @@ const scatterArtifacts = Object.freeze([
   .encodeX({ field: "Horsepower" })
   .encodeY({ field: "Miles_per_Gallon" })
   .encodeColor({ field: "Acceleration", fieldType: "quantitative" })
-  .encodeRadius({ value: 3 })
+  .encodePointRadius({ value: 3 })
   .createGuides({
     axes: {
       x: { title: { text: "Horsepower" } },
@@ -324,7 +324,7 @@ const scatterArtifacts = Object.freeze([
   .createPointMark({ id: "points" })
   .encodeX({ field: "Horsepower" })
   .encodeY({ field: "Miles_per_Gallon" })
-  .encodeRadius({ value: 4 })
+  .encodePointRadius({ value: 4 })
   .encodeOpacity({ field: "Acceleration" })
   .createGuides({
     axes: {

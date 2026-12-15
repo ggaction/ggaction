@@ -7,6 +7,7 @@ import { exportTransitionPlan, restoreTransitionPlan } from "../../../src/animat
 import { projectGuideAnimationState } from "../../../src/materialization/animation/guides.js";
 import { normalizeCategoricalLegendAnimationState, prepareCategoricalLegendInterpolation, sampleCategoricalLegendInterpolation } from "../../../src/materialization/animation/categoricalLegendState.js";
 import { validateAnimationGuides } from "../../../src/animation/guideTracks.js";
+import { within } from "../../support/numeric-assertions.js";
 
 const base = (legend = {}, channels = ["color"]) => {
   let p = chart().createCanvas({ width: 900, height: 650, margin: 200 })
@@ -20,7 +21,7 @@ const entries = frame => frame.decisions.flatMap((decision, index) => decision.r
 const endpoint = p => { const e = projectAnimationEndpoint(p); return { ...e, guides: projectGuideAnimationState(p, e) }; };
 const equalOffline = p => { const restored = deserializeAnimation(serializeAnimation(p)).plan;
   for (const time of [0, 25, 50, 75, 100]) assert.deepEqual(sampleTransition(p, time), sampleTransition(restored, time)); };
-const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} != ${b}`);
+const near = within(1e-9);
 
 test("categorical native symbols interpolate declared dimensions with stable value and recipe roles", () => {
   const from = base({ title: false, symbol: { layers: [{ type: "line", length: 20 }, { type: "point", size: 4 }, { type: "swatch", width: 10, height: 8 }] } });

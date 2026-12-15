@@ -78,6 +78,8 @@ export function createIbmCandlesticks(response) {
 }
 ```
 
+This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
+
 <!-- showcase-program:ibm-candlesticks:end -->
 
 ## A small worked example
@@ -86,7 +88,7 @@ export function createIbmCandlesticks(response) {
 
 <!-- snippet-context:start -->
 
-> **Runnable complete example.** Import the Full ggaction package; this example declares four prices per source observation.
+> **Runnable complete example.** Import the Full ggaction package; this example declares four prices per source observation. This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
 
 <!-- snippet-context:end -->
 

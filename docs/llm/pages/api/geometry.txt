@@ -131,6 +131,8 @@ export function createWorldGdpMap(countries) {
 }
 ```
 
+This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
+
 `createWorldEarthquakesMap` builds this chart from real data. It receives one object: `countries` is the parsed GeoJSON of `data/showcase/countries-110m.geojson` (Natural Earth, public domain); `earthquakes` is the parsed GeoJSON of `data/showcase/earthquakes-2024-01.geojson` (USGS, public domain).
 Draw the returned program with `render` in a browser or `renderToPNG` in Node.
 
@@ -224,6 +226,8 @@ export function createWorldEarthquakesMap({ countries, earthquakes }) {
     });
 }
 ```
+
+This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
 
 ## `createGeometryData`
 

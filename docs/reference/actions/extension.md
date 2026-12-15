@@ -6,11 +6,11 @@ description: Edit semantic and concrete graphics through extension primitives.
 
 # Extension Actions
 
-Each declared action has an exact signature and its own stable link. Option tables are generated from types; behavior prose names the owning workflow and its constraints. API layers and [H0–H4 catalog role tags](../../tutorials/hierarchical-authoring.md#catalog-role-tags) are independent classifications. Relative action hierarchy is determined by composition, not by a tag or fixed trace depth.
+Each declared action has an exact signature and its own stable link. Option tables are generated from types; behavior prose names the owning workflow and its constraints.
 
 ## `editSemantic`
 
-**API layer:** primitive. **Authoring roles:** H4 (extension primitive).
+**API layer:** primitive.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -39,7 +39,7 @@ Behavior, inference, resets, and errors: [Extension and scale contracts](./exten
 
 ## `createGraphics`
 
-**API layer:** primitive. **Authoring roles:** H4 (extension primitive).
+**API layer:** primitive.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -71,7 +71,7 @@ Behavior, inference, resets, and errors: [Extension and scale contracts](./exten
 
 ## `editGraphics`
 
-**API layer:** primitive. **Authoring roles:** H4 (extension primitive).
+**API layer:** primitive.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 

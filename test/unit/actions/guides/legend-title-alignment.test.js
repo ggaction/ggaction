@@ -86,7 +86,8 @@ test("inline alignment conflicts and invalid creation/edit values fail atomicall
   }
   for(const kind of kinds)for(const align of["auto","start",null,false,0,undefined]){
     const b=source(kind);assert.throws(()=>b.createLegend({titleStyle:{align}}),/align/);
-    if(align!=="auto"){const p=b.createLegend(),before=serializeProgram(p);assert.throws(()=>p.editLegendTitle({align}),/align/);assert.equal(serializeProgram(p),before);}
+    // A value read in the action's own words is no refusal: "start" is "left", null resets.
+    if(align!=="auto"&&align!=="start"&&align!==null){const p=b.createLegend(),before=serializeProgram(p);assert.throws(()=>p.editLegendTitle({align}),/align/);assert.equal(serializeProgram(p),before);}
   }
 });
 

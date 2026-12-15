@@ -1,4 +1,4 @@
-import { requireStringValue as nonEmptyString } from "../core/validation.js";
+import { requireStringValue as nonEmptyString, unknownOption } from "../core/validation.js";
 import { isGroupValue as groupValue } from "./transformKeys.js";
 import { cloneAndFreeze, isPlainObject } from "../core/immutable.js";
 import { stableDecimal } from "./numeric.js";
@@ -59,7 +59,7 @@ export function validateECDFTransform(transform) {
   }
   const unknown = Object.keys(transform).find(key => !TRANSFORM_KEYS.includes(key));
   if (unknown !== undefined) {
-    throw new Error(`Unknown ECDF transform property "${unknown}".`);
+    throw unknownOption(new Error(`Unknown ECDF transform property "${unknown}".`), unknown);
   }
   if (transform.type !== "ecdf") {
     throw new Error(`Unsupported ECDF transform "${transform.type}".`);

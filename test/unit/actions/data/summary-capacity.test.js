@@ -3,6 +3,7 @@ import test from "node:test";
 import { chart } from "../../../../src/index.js";
 import { chart as basicChart } from "../../../../src/basic.js";
 import { serializeProgram, deserializeProgram } from "../../../../src/persistence.js";
+import { hasAction } from "../../../../src/core/programActions.js";
 
 const aggregates = [{ op: "mean", field: "value", as: "average" }];
 const rows = count => Array.from({ length: count }, (_, group) => ({ group, value: group % 17 }));
@@ -33,7 +34,7 @@ test("summary capacity counts observed groups through the inclusive 30000 bounda
     assert.equal(serializeProgram(source), original);
     assert.equal(JSON.stringify(values), before);
   }
-  assert.equal(typeof basicChart().createSummaryData, "undefined");
+  assert.equal(hasAction(basicChart(), "createSummaryData"), false);
 });
 
 test("summary capacity admits multiple observations for each of 30000 groups", () => {

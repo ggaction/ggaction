@@ -7,6 +7,7 @@ import { sampleClampedSpline } from "../../../../../src/grammar/graph/routes/spl
 import { createRouteBudget } from "../../../../../src/grammar/graph/routes/budget.js";
 import { getErrorDetails } from "../../../../../src/core/diagnostics.js";
 import { hierarchyPath, clampedSplinePoint, polylineDistance } from "../../../../oracles/edge-routes.js";
+import { within } from "../../../../support/numeric-assertions.js";
 
 const point = (x, y) => ({ x, y });
 const parents = { root: null, A: "root", s: "A", u: "A", B: "root", t: "B" };
@@ -25,7 +26,7 @@ function fixture({ nodeKeys = ["s", "t", "u"], edges = [["st", "s", "t"], ["su",
 }
 const run = (f, options) => bundleHierarchicalRoutes(f.route, f.hierarchy, options);
 const points = route => route.commands.map(({ x, y }) => ({ x, y }));
-const close = (a, b) => assert.ok(Math.abs(a - b) < 1e-10, `${a} != ${b}`);
+const close = within(1e-10);
 
 test("literal hierarchy paths contain the LCA once and omit unrelated ancestors", () => {
   assert.deepEqual(hierarchyPath(parents, "s", "t"), ["s", "A", "root", "B", "t"]);

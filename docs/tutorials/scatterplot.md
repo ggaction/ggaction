@@ -33,15 +33,10 @@ import { chart, render } from "ggaction";
 const response = await fetch("/cars.json");
 if (!response.ok) throw new Error(`Failed to load cars: ${response.status}`);
 const cars = await response.json();
-const rows = cars.filter(
-  car =>
-    Number.isFinite(car.Horsepower) &&
-    Number.isFinite(car.Miles_per_Gallon)
-);
 
 const program = chart()
   .createCanvas({ width: 640, height: 400 })
-  .createData({ id: "cars", values: rows })
+  .createData({ id: "cars", values: cars })
   .createScatterPlot({
     id: "points",
     x: "Horsepower",
@@ -59,6 +54,12 @@ const program = chart()
 const context = document.querySelector("#chart").getContext("2d");
 render(program, context);
 ```
+
+Rows without a value for x or y are left out of the marks by default, and
+`inspectProgram` reports how many as a `missing-input` finding (reason
+`missing-skipped`); `missing: "error"` on the plot refuses such rows instead. A mark assembled from
+`createPointMark` and encoders refuses a missing value unless it is created
+with `missing: "skip"`, as the variations below are.
 
 ## What each stage establishes
 
@@ -78,81 +79,64 @@ the Origin legend.
 
 ## Reassign encodings
 
-The same encoding actions can replace compatible bindings. For a field-sized
-variant, use the following alternative. If your own variant explicitly sets a constant `encodeRadius`, omit that conflicting graphical constant first:
+Each variant below appends to `program`, the chart drawn above; no chart is
+rebuilt. The same encoding actions replace the fields they show:
 
 <!-- snippet-context:start -->
 
-> **Fragment.** Not a complete program: it continues the setup described in this section.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 <!-- snippet-context:end -->
 
 ```javascript
-const reassigned = chart()
-  .createCanvas({ width: 640, height: 400 })
-  .createData({ id: "cars", values: rows })
-  .createPointMark({ id: "points" })
-  .encodeX({ field: "Horsepower" })
-  .encodeY({ field: "Miles_per_Gallon" })
-  .encodeColor({ field: "Origin" })
-  .createGuides({ axes: { x: {}, y: {} }, legend: false })
+const reassigned = program
   .encodeX({ field: "Displacement" })
   .encodeY({ field: "Acceleration" })
   .encodeColor({ field: "Cylinders" })
   .encodeSize({ field: "Weight_in_lbs" })
-  .encodeShape({ field: "Origin" });
+  .encodeShape({ field: "Origin" })
+  .editXAxisTitle({ text: "Displacement" })
+  .editYAxisTitle({ text: "Acceleration" });
 ```
 
-The calls reuse the current channel scales, recompute every concrete point and
-connected guide, update inferred titles, and preserve explicit guide styling.
-`encodeSize` remains incompatible with a stored constant radius; it does not
-silently delete that graphical choice.
+The calls reuse the current channel scales and recompute every point and
+connected guide. The axis titles were written by hand above, so they stay
+until `editXAxisTitle` and `editYAxisTitle` replace them; an inferred title
+follows the new field by itself. `encodeSize` replaces a constant radius set
+earlier with `encodePointRadius`.
 
 ## Continuous appearance variants
 
-Use a quantitative field type to map point color continuously, then request its
-gradient legend:
+A quantitative field type maps point color continuously; `createLegend` then
+draws its gradient legend:
 
 <!-- snippet-context:start -->
 
-> **Fragment.** Not a complete program: it continues the setup described in this section.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 <!-- snippet-context:end -->
 
 ```javascript
-const continuousColor = chart()
-  .createCanvas({ width: 760, height: 400 })
-  .createData({ id: "cars", values: rows })
-  .createPointMark({ id: "points" })
-  .encodeX({ field: "Horsepower" })
-  .encodeY({ field: "Miles_per_Gallon" })
+const continuousColor = program
   .encodeColor({ field: "Acceleration", fieldType: "quantitative" })
-  .encodeRadius({ value: 3 })
-  .createGuides({ legend: { channels: ["color"] } });
+  .createLegend({ channels: ["color"] });
 ```
 
-Field opacity uses the same assignment style and automatically maps its domain
-to `[0.2, 1]`:
+Field opacity is appended the same way and maps its domain to `[0.2, 1]`:
 
 <!-- snippet-context:start -->
 
-> **Fragment.** Not a complete program: it continues the setup described in this section.
+> **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup.
 
 <!-- snippet-context:end -->
 
 ```javascript
-const fieldOpacity = chart()
-  .createCanvas({ width: 760, height: 400 })
-  .createData({ id: "cars", values: rows })
-  .createPointMark({ id: "points" })
-  .encodeX({ field: "Horsepower" })
-  .encodeY({ field: "Miles_per_Gallon" })
-  .encodeRadius({ value: 4 })
+const fieldOpacity = program
   .encodeOpacity({ field: "Acceleration" })
-  .createGuides({ legend: { channels: ["opacity"] } });
+  .createLegend({ channels: ["opacity"] });
 ```
 
-Both guides materialize concrete graphics and update after compatible scale or
+Both legends are drawn as concrete graphics and follow later scale or
 Canvas edits.
 
 ## Key action trace

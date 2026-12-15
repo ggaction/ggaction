@@ -3,6 +3,7 @@ import test from "node:test";
 import { chart } from "../../../../src/index.js";
 import { chart as basicChart } from "../../../../src/basic.js";
 import { assertAtomicFailures, assertLeavesChartUnchanged } from "../../../support/program-state.js";
+import { hasAction } from "../../../../src/core/programActions.js";
 
 function base() {
   return chart().createCanvas({ layout: "strict", width: 640, height: 420,
@@ -93,5 +94,5 @@ test("rejects unsupported standalone size options and invalid proposals atomical
     .createPointMark().encodeX({ field: "x" }).encodeY({ field: "y" }).encodeSize({ field: "m" });
   const basicLegend = basic.createLegend({ channels: ["size"] });
   assert.equal(basicLegend.graphicSpec.objects.sizeLegendSymbols.items.length, 5);
-  assert.equal(basicLegend.editLegend, undefined);
+  assert.equal(hasAction(basicLegend, "editLegend"), false);
 });

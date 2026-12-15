@@ -8,6 +8,7 @@ import { projectGuideAnimationState } from "../../../src/materialization/animati
 import { prepareGradientLegendLayout, normalizeLegendAnimationState, prepareLegendInterpolation, sampleLegendInterpolation } from "../../../src/materialization/animation/legendState.js";
 import { prepareGuideTracks, validateAnimationGuides } from "../../../src/animation/guideTracks.js";
 import { ANIMATION_GUIDE_VERSION, normalizeGuideIdentity } from "../../../src/grammar/animation/guideState.js";
+import { within } from "../../support/numeric-assertions.js";
 
 const base = (extra = {}) => chart().createCanvas({ width: 700, height: 450, margin: { top: 120, bottom: 120, right: 220, left: 150 } })
   .createData({ id: "rows", values: [{ id: 1, x: 1, y: 1, v: 1 }, { id: 2, x: 100, y: 100, v: 100 }] })
@@ -16,7 +17,7 @@ const base = (extra = {}) => chart().createCanvas({ width: 700, height: 450, mar
   .createLegend({ channels: ["color"], values: [1, 10, 100], offset: 20, title: "Value", ...extra });
 const endpoint = p => { const e = projectAnimationEndpoint(p); return { ...e, guides: projectGuideAnimationState(p, e) }; };
 const plan = (from, to) => planTransition({ from, to, options: { durationMs: 100, easing: "linear" } });
-const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} != ${b}`);
+const near = within(1e-9);
 const guides = frame => frame.decisions.flatMap((decision, index) => decision.role?.startsWith("guide-legend-") ? [{ decision, node: frame.scene.nodes[index] }] : []);
 const restoredEqual = prepared => {
   const restored = deserializeAnimation(serializeAnimation(prepared)).plan;

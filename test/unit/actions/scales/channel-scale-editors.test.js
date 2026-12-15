@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { chart } from "../../../../src/index.js";
 import { chart as basicChart } from "../../../../src/basic.js";
+import { hasAction } from "../../../../src/core/programActions.js";
 
 const rows = [
   { x: 1, y: 2, group: "a", amount: 2 },
@@ -140,5 +141,5 @@ test("rejects ambiguity, selector conflicts, wrong channels, orphan scales, and 
   }
   assert.deepEqual(two.editColorScale({ target: "first" }).semanticSpec.scales, two.semanticSpec.scales,
     "an edit that states nothing changes nothing");
-  assert.equal(typeof basicChart().editColorScale, "undefined");
+  assert.equal(hasAction(basicChart(), "editColorScale"), false);
 });

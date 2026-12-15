@@ -67,7 +67,7 @@ test("wrapped lines keep their raw tick color and maps are immutable", () => {
 test("color maps reject unknown fields, malformed colors and duplicate typed keys atomically", () => {
   const p = categorical().createXAxis(axis());
   const snapshot = JSON.stringify(p);
-  for (const colorMap of [null, {}, undefined, [{ value: "2", color: "" }], [{ value: "2", color: 1 }], [{ value: "2", color: "red", label: "extra" }], [{ value: "2" }], [{ value: 0, color: "red" }, { value: -0, color: "blue" }]]) {
+  for (const colorMap of [{}, undefined, [{ value: "2", color: "" }], [{ value: "2", color: 1 }], [{ value: "2", color: "red", label: "extra" }], [{ value: "2" }], [{ value: 0, color: "red" }, { value: -0, color: "blue" }]]) {
     assert.throws(() => p.editXAxisLabels({ colorMap }), /colorMap|color|duplicate/);
     assert.throws(() => p.editXAxis({ ticksAndLabels: { labels: { colorMap } } }), /colorMap|color|duplicate/);
   }

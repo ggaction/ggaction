@@ -16,7 +16,7 @@ function scatterPanel() {
     .createPointMark({ fill: "#4c78a8" })
     .encodeX({ field: "x" })
     .encodeY({ field: "y" })
-    .encodeRadius({ value: 5 })
+    .encodePointRadius({ value: 5 })
     .createTitle({ text: "Observed points", titleStyle: { fontSize: 15 } });
 }
 
@@ -31,7 +31,7 @@ function placeholderPanel() {
     .createPointMark({ fill: "#94a3b8" })
     .encodeX({ field: "x" })
     .encodeY({ field: "y" })
-    .encodeRadius({ value: 4 });
+    .encodePointRadius({ value: 4 });
 }
 
 function replacementPanel() {

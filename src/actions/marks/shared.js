@@ -1,4 +1,5 @@
 import { currentDataId } from "../../selectors/datasets.js";
+import { hasAction } from "../../core/programActions.js";
 import { materializeFillItems } from "../../materialization/fillPaint.js";
 import { materializeMarkOutput } from "../../materialization/markOutput.js";
 import { materializeFollowingOverlays } from "./lifecycle.js";
@@ -104,7 +105,7 @@ function marksThatTakeIt(source, args, error, operation) {
   const details = getErrorDetails(error);
   const refused = details?.target ?? details?.resourceId;
   if (details?.candidates !== undefined || details?.code === "duplicate-id" || typeof refused !== "string" ||
-    args === null || typeof args !== "object" || Object.hasOwn(args, "target") || typeof source[operation] !== "function") return undefined;
+    args === null || typeof args !== "object" || Object.hasOwn(args, "target") || !hasAction(source, operation)) return undefined;
   const owners = ownership(source);
   const marks = source.semanticSpec.layers.filter(layer => !owners.has(layer.id));
   if (!marks.some(layer => layer.id === refused) || marks.length < 2) return undefined;

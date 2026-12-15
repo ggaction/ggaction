@@ -5,6 +5,7 @@ import { chart as basicChart } from "../../../../src/basic.js";
 import { describeAction } from "../../../../src/inspection.js";
 import { serializeProgram, deserializeProgram } from "../../../../src/persistence.js";
 import { renderToSVG } from "../../../../src/renderers/svg.js";
+import { hasAction } from "../../../../src/core/programActions.js";
 
 const source = () => chart().createCanvas({ width: 500, height: 400, margin: 50 })
   .createData({ values: [0, 10, 20, 30, 40].map(x => ({ x, y: x * 2, other: x * 3, group: x < 20 ? "A" : "B" })) })
@@ -64,7 +65,7 @@ test("statistical facade defaults to one native mean line with a dark thick soli
   assert.equal(q.trace.children.at(-1).op, "createStatisticalReference");
   assert.deepEqual(q.trace.children.at(-1).children.map(c => c.op), ["createReferenceLine"]);
   assert.equal(serializeProgram(p), before);
-  assert.equal(typeof basicChart().createStatisticalReference, "undefined");
+  assert.equal(hasAction(basicChart(), "createStatisticalReference"), false);
 });
 
 test("every statistical facade choice preserves native output on either axis", () => {

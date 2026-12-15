@@ -4,10 +4,11 @@ import { normalizeObservedGraph } from "../../../../../src/grammar/graph/normali
 import { forceEdgeMetric, forceCompatibility } from "../../../../../src/grammar/graph/routes/compatibility.js";
 import { advanceForceRoutes, bundleForceDirectedRoutes, normalizeForceRouteOptions } from "../../../../../src/grammar/graph/routes/forceDirected.js";
 import { getErrorDetails } from "../../../../../src/core/diagnostics.js";
+import { within } from "../../../../support/numeric-assertions.js";
 
 const p = (x, y) => ({ x, y });
 const metric = (...points) => forceEdgeMetric(points);
-const close = (a, b) => assert.ok(Math.abs(a - b) < 1e-12, `${a} != ${b}`);
+const close = within(1e-12);
 function fixture({ points = [p(0, 0), p(1, 0), p(0, 0.1), p(1, 0.1)], edges = [[10, 0, 1], [2, 2, 3]], directed = true } = {}) {
   const model = normalizeObservedGraph(points.map((_, key) => ({ key })), edges.map(([key, sourceKey, targetKey]) => ({ key, sourceKey, targetKey, weight: key })), { directed, selfLoops: true });
   return { model, positions: model.nodes.map((node, index) => ({ key: node.key, ...points[index] })), order: { nodes: points.map((_, i) => i), edges: edges.map(([key]) => key) } };

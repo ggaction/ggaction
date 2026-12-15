@@ -1,3 +1,4 @@
+import { hasAction } from "../../core/programActions.js";
 import { applyThemePatternPalette, rematerializeThemePalettes } from "./palettes.js";
 import { themeTypographyValue } from "./typographyRoles.js";
 import { guideConfigDefault, guideGraphicDefaults, guideNumericProperty, themeGuideGeometrySteps } from "./guideDefaults.js";
@@ -1265,7 +1266,7 @@ export function reconcileProgramTheme(program, { source, metadata }) {
 
   const parallelChanged = configs.value.guides.axis?.parallel !==
     themed.guideConfigs.axis?.parallel;
-  if (parallelChanged && !typographyChanged && typeof next.rematerializeParallelAxes === "function") {
+  if (parallelChanged && !typographyChanged && hasAction(next, "rematerializeParallelAxes")) {
     next = next.rematerializeParallelAxes();
   }
 

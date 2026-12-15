@@ -5,6 +5,7 @@ import { chart } from "../../../../src/index.js";
 import { chart as basic } from "../../../../src/basic.js";
 import { serializeProgram, deserializeProgram } from "../../../../src/persistence.js";
 import { resolveGuideCollisionBlocks } from "../../../../src/materialization/guides/resources.js";
+import { within } from "../../../support/numeric-assertions.js";
 
 const data = [{x:0,y:0,g:"A",v:0},{x:1,y:2,g:"B",v:25},{x:2,y:1,g:"C",v:100}];
 function source(factory=chart) {
@@ -19,7 +20,7 @@ function occupiedGap(p,position) {
   return position==="right" ? l.left-Math.max(750,...axes.map(a=>a.bounds.right))
     : Math.min(250,...axes.map(a=>a.bounds.left))-l.right;
 }
-const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-8,`${a} != ${b}`);
+const near = within(1e-8);
 function axis(p,position) {
   return p.createYAxis({id:"sideAxis",scale:"y",position,line:{},
     ticksAndLabels:{values:[0,1,2],ticks:{length:5},labels:{fontSize:10,offset:7}},

@@ -1,3 +1,4 @@
+import { scaleFieldFormat } from "../../../selectors/datasets.js";
 import { annotateError } from "../../../core/diagnostics.js";
 import { valuesFromTickConfig, assertGuideValuesInDomain } from "../../../materialization/guides/tickValues.js";
 import { inferHistogramBoundaries } from "../tickValues.js";
@@ -7,13 +8,15 @@ import { canvasAdoptsLabelFallback, normalizeResponsiveLabels } from "../../../g
 import { resolveAxisLabelCandidates } from "../../../materialization/axisLabelCandidates.js";
 import { materializeTextFont } from "../../../materialization/textFont.js";
 import { axisTitleAllowsLabelOverlap, axisTitleFollowsLabels } from "../../../grammar/axisTextPlacement.js";
-import { hasAdoptedLayout } from "../../../materialization/guides/adoptedLayout.js";
+import { hasAdoptedLayout, keepsAuthoredGuideOffsets } from "../../../materialization/guides/adoptedLayout.js";
 
-// In adopted layout an authored title offset is a minimum, so that title moves
-// with its labels exactly as an inferred or label-relative one does.
+// Outside an exact layout an authored title offset outside the axis is a
+// minimum, so that title moves with its labels exactly as an inferred or
+// label-relative one does.
 function axisTitleYieldsToLabels(program, titleConfig) {
   return axisTitleFollowsLabels(titleConfig) ||
-    titleConfig !== undefined && hasAdoptedLayout(program) && !axisTitleAllowsLabelOverlap(titleConfig);
+    titleConfig !== undefined && !axisTitleAllowsLabelOverlap(titleConfig) && (hasAdoptedLayout(program) ||
+      !keepsAuthoredGuideOffsets(program) && typeof titleConfig.offset === "number" && titleConfig.offset >= 0);
 }
 import { selectCartesianAxis, axisTargetArgs } from "../../../selectors/axes.js";
 import { axisGraphicIds, hasPendingAxisTitleRematerialization } from "../../../materialization/guides/resources.js";
@@ -73,8 +76,10 @@ function normalizeLabelLayout(config, args, operation) {
   const next = { ...config };
   delete next.responsiveResult;
   if (Object.hasOwn(args, "responsive")) {
-    if (args.responsive === false) delete next.responsive;
-    else next.responsive = normalizeResponsiveLabels(args.responsive);
+    // false removes the policy and "auto" returns to the default (none authored);
+    // true is the default policy. Any Canvas measures it.
+    if (args.responsive === false || args.responsive === "auto") delete next.responsive;
+    else next.responsive = normalizeResponsiveLabels(args.responsive === true ? {} : args.responsive);
   }
   next.rotation = Object.hasOwn(args, "rotation")
     ? resolveRotation(args.rotation, `${operation} rotation`)
@@ -168,8 +173,10 @@ function validateConfig(channel, config) {
 
 function normalizeAxisLabelConfig(program, config, args, operation) {
   const next = { ...config };
-  if (Object.hasOwn(args, "responsive") && args.responsive !== false && program.materializationConfigs.canvas?.responsive === undefined) {
-    throw new Error("Responsive axis labels require Canvas responsive mode.");
+  // "auto" labels show values in the format their field declared with its data.
+  if (next.format === "auto" || next.format === undefined) {
+    const declared = scaleFieldFormat(program, next.scale);
+    if (declared !== undefined) next.format = declared;
   }
   if (args.flushThreshold === "auto") delete next.flushThreshold;
   for (const [property, normalize] of [
