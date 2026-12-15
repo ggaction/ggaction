@@ -276,6 +276,32 @@ function binnedBarMeasure(layer, channel) {
   return binned !== undefined && channel === crossPositionChannel(binned) ? layer.encoding[binned] : undefined;
 }
 
+// A bar stands on one position and measures the other. A number field named
+// without a type on the position opposite a summary names what the bars
+// stand on, so it is read as categories, as the `category` role word reads it: `createBarPlot({ x: "year",
+// y: { field, aggregate } })` draws one bar a year, in either order of calls.
+function summarizedBarMeasure(encoding) {
+  return encoding?.fieldType === "quantitative" && encoding.aggregate !== undefined && encoding.bin === undefined;
+}
+function barStandingType(layer, channel, inferred) {
+  if (inferred !== "quantitative" || layer.mark.type !== "bar") return inferred;
+  const cross = crossPositionChannel(channel);
+  return cross !== undefined && summarizedBarMeasure(layer.encoding?.[cross]) ? "nominal" : inferred;
+}
+// The position a summary stated on `channel` makes the bars stand on: one
+// that holds a number field nobody typed and nothing summarizes.
+function barStandingPosition(program, layer, channel, args) {
+  if (layer.mark.type !== "bar" || args.aggregate === undefined || args.aggregate === false ||
+      (args.bin !== undefined && args.bin !== false)) return undefined;
+  const cross = crossPositionChannel(channel);
+  const opposite = cross === undefined ? undefined : layer.encoding?.[cross];
+  if (typeof opposite?.field !== "string" || opposite.fieldType !== "quantitative" ||
+      opposite.aggregate !== undefined || opposite.bin !== undefined ||
+      layer.encoding?.[`${cross}2`] !== undefined || layer.encoding?.[`${channel}2`] !== undefined ||
+      program.markConfigs?.[layer.id]?.boxPlot !== undefined || statedFieldType(program, layer, cross)) return undefined;
+  return { channel: cross, field: opposite.field, fieldType: "nominal" };
+}
+
 export function statePositionRequest(layer, channel, args, dataset, { authored = true } = {}) {
   const previous = layer.encoding?.[channel];
   let stated = args;
@@ -297,8 +323,8 @@ export function statePositionRequest(layer, channel, args, dataset, { authored =
   // A summary's type describes its output, which the request already implies.
   if (["aggregate", "bin"].some(key => (Object.hasOwn(stated, key) ? stated[key] : previous?.[key]) !== undefined)) return stated;
   // An arc's angle is a measure unless it counts or sums.
-  const values = layer.mark.type === "arc" ? undefined : inferFieldTypeOfValues(dataset?.values, stated.field,
-    { temporal: !BAND_POSITION_MARKS.includes(layer.mark.type) });
+  const values = layer.mark.type === "arc" ? undefined : barStandingType(layer, channel,
+    inferFieldTypeOfValues(dataset?.values, stated.field, { temporal: !BAND_POSITION_MARKS.includes(layer.mark.type) }));
   if (values === undefined) return stated;
   // A rule has no default type: its field states one or the request must.
   if (layer.mark.type === "rule") return { ...stated, fieldType: values };
@@ -372,8 +398,8 @@ export function resolveLayerPositionEncoding(program, channel, args, operation, 
         // arc's angle is one unless it counts or sums (the rule above).
         : (hasField && typeof args.field === "string" && args.aggregate === undefined && args.bin === undefined &&
             layer.mark.type !== "arc"
-            ? inferFieldTypeOfValues(sourceDataset?.values, args.field,
-                { temporal: !BAND_POSITION_MARKS.includes(layer.mark.type) })
+            ? barStandingType(layer, channel, inferFieldTypeOfValues(sourceDataset?.values, args.field,
+                { temporal: !BAND_POSITION_MARKS.includes(layer.mark.type) }))
             : undefined) ?? "quantitative"
   );
   const fieldType = requestedFieldType === "nominal"
@@ -427,9 +453,12 @@ export function resolveLayerPositionEncoding(program, channel, args, operation, 
   ) {
     effectiveArgs.weight = previous.weight;
   }
+  const standing = barStandingPosition(program, layer, channel, effectiveArgs);
+  const policyLayer = standing === undefined ? layer : { ...layer, encoding: { ...layer.encoding,
+    [standing.channel]: { ...layer.encoding[standing.channel], fieldType: standing.fieldType } } };
   const policy = resolveMarkPositionPolicy({
     program,
-    layer: ["line", "area", "bar", "arc"].includes(layer.mark.type) ? conditionalPositionTemplate(layer, ["x", "y", "x2", "y2", "theta", "radius"]) : layer,
+    layer: ["line", "area", "bar", "arc"].includes(layer.mark.type) ? conditionalPositionTemplate(policyLayer, ["x", "y", "x2", "y2", "theta", "radius"]) : policyLayer,
     dataset,
     channel,
     args: effectiveArgs,
@@ -558,6 +587,7 @@ export function resolveLayerPositionEncoding(program, channel, args, operation, 
     scale,
     coordinate: resolvePositionCoordinate(program, channel, layer, args.coordinate),
     clearRadialMapping,
+    ...(standing === undefined ? {} : { standing }),
     ...policy
   };
 }

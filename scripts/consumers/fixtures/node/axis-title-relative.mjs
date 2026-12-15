@@ -24,9 +24,12 @@ export const cases = [{ id: "guides/label-relative-axis-title", async run() {
         .editFacetScales({ y: "independent" });
       assert.deepEqual(deserializeProgram(serializeProgram(f)).graphicSpec, f.graphicSpec);
       assert.equal(q.editYAxis({ labels: false, title: false }).guideConfigs.axis.y.title, undefined);
-      const before = serializeProgram(q);
-      assert.throws(() => q.editYAxis({ labels: false }));
-      assert.equal(serializeProgram(q), before);
+      // A title measured from its labels stays when the labels go: it is
+      // measured from the ticks or the axis line until they return.
+      const bare = q.editYAxis({ labels: false });
+      assert.deepEqual(bare.guideConfigs.axis.y.title.offset, { from: "labels", gap: 5 });
+      assert(renderToSVG(bare).includes("Measure"));
+      assert(bare.graphicSpec.objects.yAxisTitle.properties.x > q.graphicSpec.objects.yAxisTitle.properties.x);
     }
   }
 } }];

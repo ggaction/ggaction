@@ -17,9 +17,10 @@ import { resolveScalePreview, validatePendingMeasuredScale } from
 import { isPendingMeasuredRadiusConsumer } from
   "../../materialization/scales/policies/arc.js";
 import {
-  getMarkRematerializationStep,
   getScaleConsumerMarkSteps,
-  getSourceDependentMarkSteps
+  getSourceDependentMarkSteps,
+  getMarkMaterializationStep,
+  getExistingMarkRematerializationStep
 } from "../../materialization/marks/index.js";
 import {
   applyMaterializationPlan,
@@ -327,9 +328,12 @@ const rematerializeEncodingScales = /* @__PURE__ */ action(
 
 function finalMaterializationPlan(program, target, scaleIds) {
   const layer = findLayer(program, target);
+  // A mark that cannot be drawn yet (a bar with one position) is not redrawn:
+  // its channels are assigned and it waits for the rest, as it does when the
+  // channels are encoded one call at a time.
   const targetStep = layer === undefined
     ? undefined
-    : getMarkRematerializationStep(program, layer);
+    : getMarkMaterializationStep(program, layer) ?? getExistingMarkRematerializationStep(program, layer);
   const directMarks = [
     ...(targetStep === undefined ? [] : [targetStep]),
     ...getScaleConsumerMarkSteps(program, scaleIds)

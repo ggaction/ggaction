@@ -58,8 +58,17 @@ export const createBarPlot = /* @__PURE__ */ action(
     const xRange = Object.hasOwn(x, "lower");
     const yRange = Object.hasOwn(y, "lower");
     if (xRange && yRange) throw new Error("createBarPlot accepts only one range channel.");
+    const typed = { x: x.fieldType !== undefined, y: y.fieldType !== undefined };
     x.fieldType = inferFacadeFieldType(this, data, x, "createBarPlot x");
     y.fieldType = inferFacadeFieldType(this, data, y, "createBarPlot y");
+    // The position opposite a summary is the one the bars stand on: a number
+    // field named there without a type is read as categories (one bar a year),
+    // as the position encoders and the `category` role word read it.
+    const summarized = position => position.aggregate !== undefined && position.bin === undefined;
+    const standsOn = (position, other, stated) => !stated && position.fieldType === "quantitative" &&
+      position.aggregate === undefined && position.bin === undefined && !Object.hasOwn(position, "lower") && summarized(other);
+    if (standsOn(x, y, typed.x)) x.fieldType = "nominal";
+    else if (standsOn(y, x, typed.y)) y.fieldType = "nominal";
     const color = normalizeEncoding(args.color, "createBarPlot color");
     const width = normalizeTargetOptions(args.width, "createBarPlot width");
     const guides = normalizeGuides(args.guides, "createBarPlot");

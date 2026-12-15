@@ -16,7 +16,7 @@ export function exerciseCartesianAxisOwners(program, { observe } = {}) {
     const yTicks = { ...ticks, strokeDashMap: [{ value: y[0], strokeDash: [] }] };
     const labels = { fontSize: 10, offset: 18, align, overlap: "allow", maxWidth: 120, wrap: "character" };
     const title = { text: "Source", offset: 150, alongOffset: 2, align, baseline };
-    const yTitle = { ...title, text: "Quantity", offset: 220, rotation: -90 };
+    const yTitle = { ...title, text: "Quantity", offset: 220, rotation: { value: -90, unit: "degrees" } };
     const xAxis = { id: "sourceHorizontal", scale: "x", position: "bottom", offset: 2,
       line: { color: "#334155", lineWidth: 1 },
       ticksAndLabels: { values: x, ticks, labels }, title };

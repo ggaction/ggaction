@@ -42,7 +42,14 @@ function encodePosition(program, channel, args, operation) {
       } });
     }
   }
-  const resolved = resolvePositionEncoding(program, channel, args, operation);
+  let resolved = resolvePositionEncoding(program, channel, args, operation);
+  // A summary stated on a bar makes the other position the one the bars stand
+  // on: it is typed first, so the measure is drawn against categories.
+  if (resolved.standing !== undefined) {
+    const { channel: standing, field, fieldType } = resolved.standing;
+    program = program[standing === "x" ? "encodeX" : "encodeY"]({ target: resolved.target, field, fieldType });
+    resolved = resolvePositionEncoding(program, channel, args, operation);
+  }
   assertPositionEncodingFrame(program, channel, [resolved]);
   const {
     target,
