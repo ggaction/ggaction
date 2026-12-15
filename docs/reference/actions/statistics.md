@@ -33,7 +33,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `aggregates` | Required | `readonly SummaryAggregateOptions[]` |
 | `members` | Optional | `string \| undefined` |
 | `weight` | Optional | `StatisticalWeight \| undefined` |
-| `missing` | Optional | `"drop" \| "error" \| undefined` |
+| `missing` | Optional | `"break" \| "drop" \| "drop-row" \| "error" \| "omit" \| "skip" \| undefined` |
 | `empty` | Optional | `"identity" \| "null" \| "omit" \| undefined` |
 | `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
@@ -79,7 +79,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `includeEmpty` | Optional | `boolean \| undefined` |
 | `members` | Optional | `boolean \| undefined` |
 | `weight` | Optional | `StatisticalWeight \| undefined` |
-| `missing` | Optional | `"drop" \| "error" \| undefined` |
+| `missing` | Optional | `"break" \| "drop" \| "drop-row" \| "error" \| "omit" \| "skip" \| undefined` |
 | `as` | Optional | `BinDataOutputFields \| undefined` |
 | `maxBins` | Optional | `number \| undefined` |
 | `step` | Required in some forms | `number \| undefined` |
@@ -159,7 +159,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `id` | Required | `string` |
 | `source` | Optional | `string \| undefined` |
 | `fields` | Required | `readonly string[]` |
-| `as` | Optional | `readonly string[] \| undefined` |
+| `as` | Optional | `Readonly<Record<string, string>> \| readonly string[] \| undefined` |
 | `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
@@ -583,7 +583,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 | `dependents` | Optional | `DerivedDataDependents \| undefined` |
 | `fields` | Optional | `readonly string[] \| undefined` |
-| `as` | Optional | `readonly string[] \| undefined` |
+| `as` | Optional | `Readonly<Record<string, string>> \| readonly string[] \| undefined` |
 
 </details>
 
@@ -679,7 +679,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `groupBy` | Optional | `string \| readonly string[] \| undefined` |
 | `aggregates` | Optional | `readonly SummaryAggregateOptions[] \| undefined` |
 | `members` | Optional | `string \| undefined` |
-| `missing` | Optional | `"drop" \| "error" \| undefined` |
+| `missing` | Optional | `"break" \| "drop" \| "drop-row" \| "error" \| "omit" \| "skip" \| undefined` |
 | `empty` | Optional | `"identity" \| "null" \| "omit" \| undefined` |
 | `weight` | Optional | `false \| StatisticalWeight \| undefined` |
 
@@ -719,7 +719,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `zero` | Optional | `boolean \| undefined` |
 | `includeEmpty` | Optional | `boolean \| undefined` |
 | `members` | Optional | `boolean \| undefined` |
-| `missing` | Optional | `"drop" \| "error" \| undefined` |
+| `missing` | Optional | `"break" \| "drop" \| "drop-row" \| "error" \| "omit" \| "skip" \| undefined` |
 | `as` | Optional | `BinDataOutputFields \| undefined` |
 | `weight` | Optional | `false \| StatisticalWeight \| undefined` |
 
@@ -789,7 +789,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `extent` | Optional | `IntervalExtent \| undefined` |
 | `method` | Optional | `MeanConfidenceIntervalMethod \| undefined` |
 | `level` | Optional | `number \| undefined` |
-| `missing` | Optional | `"drop" \| "error" \| undefined` |
+| `missing` | Optional | `"break" \| "drop" \| "drop-row" \| "error" \| "omit" \| "skip" \| undefined` |
 | `as` | Optional | `IntervalOutputFields \| undefined` |
 
 </details>
@@ -821,7 +821,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `dependents` | Optional | `DerivedDataDependents \| undefined` |
 | `field` | Optional | `string \| undefined` |
 | `groupBy` | Optional | `string \| readonly [string, ...string[]] \| undefined` |
-| `missing` | Optional | `"drop" \| "error" \| undefined` |
+| `missing` | Optional | `"break" \| "drop" \| "drop-row" \| "error" \| "omit" \| "skip" \| undefined` |
 | `as` | Optional | `ECDFOutputFields \| undefined` |
 | `weight` | Optional | `string \| false \| undefined` |
 
@@ -993,7 +993,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `extent` | Optional | `IntervalExtent \| undefined` |
 | `method` | Optional | `MeanConfidenceIntervalMethod \| undefined` |
 | `level` | Optional | `number \| undefined` |
-| `missing` | Optional | `"drop" \| "error" \| undefined` |
+| `missing` | Optional | `"break" \| "drop" \| "drop-row" \| "error" \| "omit" \| "skip" \| undefined` |
 | `as` | Optional | `IntervalOutputFields \| undefined` |
 | `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
@@ -1037,7 +1037,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `field` | Required | `string` |
 | `groupBy` | Optional | `string \| readonly [string, ...string[]] \| undefined` |
 | `weight` | Optional | `string \| undefined` |
-| `missing` | Optional | `"drop" \| "error" \| undefined` |
+| `missing` | Optional | `"break" \| "drop" \| "drop-row" \| "error" \| "omit" \| "skip" \| undefined` |
 | `as` | Optional | `ECDFOutputFields \| undefined` |
 | `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
@@ -1080,7 +1080,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `groupBy` | Optional | `string \| boolean \| undefined` |
 | `line` | Optional | `(StrokeStyleDetails & { strokeWidth?: number \| undefined; curve?: CurveInterpolation \| undefined; }) \| undefined` |
 | `sourceBinding` | Optional | `"fixed" \| "follow" \| undefined` |
-| `missing` | Optional | `"drop" \| "error" \| undefined` |
+| `missing` | Optional | `"break" \| "drop" \| "drop-row" \| "error" \| "omit" \| "skip" \| undefined` |
 | `method` | Required in some forms | `"exp" \| "linear" \| "loess" \| "polynomial" \| undefined` |
 | `interval` | Optional | `false \| RegressionInterval \| undefined` |
 | `degree` | Optional | `number \| undefined` |
@@ -1149,7 +1149,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `level` | Optional | `number \| undefined` |
 | `confidence` | Optional | `number \| undefined` |
 | `interval` | Optional | `false \| RegressionInterval \| undefined` |
-| `missing` | Optional | `"drop" \| "error" \| undefined` |
+| `missing` | Optional | `"break" \| "drop" \| "drop-row" \| "error" \| "omit" \| "skip" \| undefined` |
 | `predict` | Optional | `false \| RegressionPredictOptions \| undefined` |
 | `band` | Optional | `false \| RegressionBandOptions \| undefined` |
 | `line` | Optional | `(StrokeStyleDetails & { strokeWidth?: number \| undefined; curve?: CurveInterpolation \| undefined; }) \| undefined` |
@@ -1950,7 +1950,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `kernel` | Optional | `DensityKernel \| undefined` |
 | `normalization` | Optional | `DensityNormalization \| undefined` |
 | `weight` | Optional | `StatisticalWeight \| undefined` |
-| `as` | Optional | `readonly [string, string] \| undefined` |
+| `as` | Optional | `{ value?: string \| undefined; density?: string \| undefined; } \| readonly [string, string] \| undefined` |
 | `densityChannel` | Optional | `"x" \| "y" \| undefined` |
 | `valueScale` | Optional | `NonPointQuantitativePositionScaleOptions \| undefined` |
 | `densityScale` | Optional | `NonPointZeroSupportingPositionScaleOptions \| undefined` |

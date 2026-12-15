@@ -784,9 +784,12 @@ export function compactActionCardByteLimit(name) {
   // eight axis editors and measures 4194 bytes, ceiling 4200.
   // highlightMarks reads a condition in the words filterMarks and filterData
   // read (one condition vocabulary): 4292 bytes, ceiling 4300.
-  return 180 + 24 + roleWords + ({editMarkSelection: 3430, editLegend: 4505, createLegend: 3996, highlightMarks: 4096, createMarkLabels: 3890,
+  // `align` and `missing` list every word they read (center/middle, left/start,
+  // right/end; skip/drop/drop-row/omit/break, null/empty): the label, legend
+  // and density cards that take them grow by about 40 bytes each.
+  return 180 + 24 + roleWords + ({editMarkSelection: 3430, editLegend: 4545, createLegend: 4040, highlightMarks: 4096, createMarkLabels: 3890,
     createAnnotation: 4090, editAnnotation: 3600, createRegressionPlot: 3515, createReferenceBand: 3655,
-    createXAxisLabels: 3490, createYAxisLabels: 3490, createDensityPlot: 3640}[name] ?? 3360);
+    createXAxisLabels: 3600, createYAxisLabels: 3600, editXAxisLabels: 3400, editYAxisLabels: 3400, createDensityPlot: 3720}[name] ?? 3360);
 }
 
 export async function buildActionCards() {
