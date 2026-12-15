@@ -273,7 +273,8 @@ export async function testMcpConsumer(directory) {
     }
     const resources = await client.listResources();
     if (
-      resources.resources.length !== 9 ||
+      // The same bounded list test/contracts/compact-mcp.test.js pins; no docs page.
+      resources.resources.length !== 11 ||
       resources.resources.some(resource => resource.uri.startsWith("ggaction://docs/"))
     ) {
       throw new Error("Installed MCP resource discovery is not bounded.");
