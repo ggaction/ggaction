@@ -633,3 +633,17 @@ test("removeMark on a part of a regression names the call that removes the regre
   // Removing the points still removes everything fitted to them.
   assert.deepEqual(layerIds(fitted.removeMark({ target: "pts" })), []);
 });
+
+test("following is a rule about every request, not part of reconciling the theme", async () => {
+  const { reconcileProgramTheme } = await import("../../../../src/actions/theme/reconcile.js");
+  const fitted = scatter().createRegression({ target: "pts", sourceBinding: "follow" });
+  // A program whose points moved under the regression without a request (a
+  // state no request leaves) is not refitted by theme reconciliation.
+  const layers = fitted.semanticSpec.layers.map(layer => layer.id !== "pts" ? layer
+    : { ...layer, encoding: { ...layer.encoding, y: { ...layer.encoding.y, field: "w" } } });
+  const moved = fitted._clone({ semanticSpec: { ...fitted.semanticSpec, layers } });
+  const reconciled = reconcileProgramTheme(moved, { source: fitted, metadata: { op: "editSemantic" } });
+  assert.equal(reconciled.markConfigs.pts.regression.y, fitted.markConfigs.pts.regression.y);
+  // A request refits it: the regression reads the field the points now show.
+  assert.equal(fitted.encodeY({ target: "pts", field: "w" }).markConfigs.pts.regression.y, "w");
+});

@@ -1,4 +1,4 @@
-import { registerActionRecovery, registerRequestRecovery } from "../../core/action.js";
+import { registerActionRecovery, registerRequestInvariant, registerRequestRecovery } from "../../core/action.js";
 import { getErrorDetails } from "../../core/diagnostics.js";
 import { findDataset } from "../../selectors/datasets.js";
 import { findLayer } from "../../selectors/layers.js";
@@ -77,6 +77,11 @@ export function reconcileFollowingRegressions(program, operation = "This edit") 
   // Fitting again is not the author's request: the mark they work on stays current.
   return next === program ? program : next._withContext(program.context);
 }
+
+// Following is a rule about every request, not about appearance: it runs as
+// a request invariant, after the request and before the theme reconciles what
+// the request drew (the refit lines take the theme like any other mark).
+registerRequestInvariant((result, { operation }) => reconcileFollowingRegressions(result, operation));
 
 const POSITION_ENCODERS = Object.freeze({ encodeX: "x", encodeY: "y" });
 
