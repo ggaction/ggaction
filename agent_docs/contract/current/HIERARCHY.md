@@ -114,14 +114,17 @@ Authored hierarchy/layout dependent와 live hierarchy plot은 먼저 명시적�
 
 ## `createTreemapPlot`
 
-- Signature: `createTreemapPlot({ id?, layout?, origin?, clip?, cells?, labels? })`.
-- Draw nested rectangles from a stored treemap layout.
+- Signature: `createTreemapPlot({ id?, layout?, data?, category?, value?, origin?, clip?, cells?, labels? })`.
+- Draw nested rectangles from a stored treemap layout, or from rows like every other plot: `category`(field 또는 바깥에서
+  안쪽 순서의 field 배열)와 `value`가 있으면 `createHierarchyData({ id: "<id>Hierarchy", data?, groupFields, value })`와
+  `layoutHierarchy({ id: "<id>Layout", method: "treemap" })`를 만든 뒤 그 layout을 그린다. `layout`과 함께 쓰면
+  `option-conflict`, 둘 중 하나가 없으면 `role-missing`(`use: "createTreemapPlot"`)이다.
 - The omitted first ID is `treemapPlot`; another owner needs an explicit ID. The layout must use method treemap. Cells default to fill #3b82f6, stroke #ffffff, width 1 and opacity 1. Origin and clipping match tree plots. Internal labels are hidden when padding leaves no label band; zero-value rectangles retain finite zero-area geometry.
 
 ### Formal values — `createTreemapPlot`
 
-- Role words: [Role words](COMPLETE_CHARTS.md#role-words)의 role이 없다. `category`·`value` 등은 `reason: "no-such-role"`로 거부한다.
-- Implemented: `createTreemapPlot(options: TreemapPlotOptions): ChartProgram` (Full only).
+- Role words: `category`·`value`·`data`를 자기 role로 받는다(rows에서 그린다). `x`·`y`·`color` 등 다른 role은 `reason: "no-such-role"`로 거부한다.
+- Implemented: `createTreemapPlot(options: TreemapPlotOptions): ChartProgram` (Full only). Evidence for rows: `test/unit/resources/treemap-canvas-defaults.test.js`.
 - Planned: 없음.
 - Proposed (NOT IMPLEMENTED): No additional options.
 

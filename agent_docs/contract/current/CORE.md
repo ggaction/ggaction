@@ -637,6 +637,7 @@ viewport 준비와 실제 rematerialization은 이 후보와 기존 의존 계�
   - Effect: caller-owned 값을 deep clone/freeze하여 immutable source dataset으로 저장한다.
     graphic output은 만들지 않는다.
 - 원본 행 키와 schema의 `name`은 빈 문자열·공백을 포함하여 손실 없이 보존한다. 미사용 빈 열을 제거하거나 이름을 바꾸지 않는다. 명시 schema의 누락 열, 중복 이름, storageType/nullable/optional 검사는 그대로다. 빈 키를 포함한 행도 현재 editable snapshot 형식으로 저장·복원한다.
+- 명시 schema field는 선택적으로 `title`(non-empty string)과 `format`(값 format 문자열: `[$][,][.precision][f|%|e]` 또는 UTC `%…`)을 가진다. 필드를 보여 주는 곳은 이것을 한 번 선언된 표시로 읽는다: 축 제목(aggregate면 `mean(<title>)`), 범주·연속·size·strokeWidth legend의 추론 제목, `"auto"` 축(Cartesian·polar)·legend label format, live tooltip. 작성된 제목·format이 우선한다. 파생 dataset이 그대로 넘기는 필드는 source의 선언을 따르고, 변환이 만든 필드(lineage가 있는 sum, density 등)는 자기 이름을 쓴다. 잘못된 `title`은 `bad-value`, 잘못된 `format`은 format 오류로 쓴 자리에서 거부한다. Evidence: `test/unit/data/field-display.test.js`.
 - 차트/변환 입력·생성 필드 참조, lineage 입력과 resource ID의 non-empty 검증은 완화하지 않는다. 행 보존 변환·revision·facet·persistence는 빈 셀을 유지하고 summary/fold 등은 기존 열 투영 정책을 따른다.
 - 오류: ambiguous omitted ID, invalid/duplicate ID, non-array와 non-object row를 거부한다.
 - Coverage: `test/unit/actions/data/create-data.test.js`가 empty/multiple data, ownership,

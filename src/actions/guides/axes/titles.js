@@ -28,7 +28,7 @@ import {
 } from "../../../grammar/scales/index.js";
 import { AXIS_TITLE_FONT_WEIGHT, AXIS_TITLE_FONT_SIZE, DEFAULT_COLORS, DEFAULT_FONT_FAMILY } from
   "../../../theme/defaults.js";
-import { findDataset } from "../../../selectors/datasets.js";
+import { fieldTitle, findDataset } from "../../../selectors/datasets.js";
 import { findUpstreamTransform } from "../../../materialization/dataProvenance.js";
 import { formatAggregateTitle } from "../../../grammar/aggregate.js";
 import { defaultAxisPosition, defaultAxisTitleRotation, validateAxisPosition } from "./policy.js";
@@ -208,9 +208,11 @@ export function inferAxisTitleText(program, channel, scaleId, displayed) {
         const aggregate = transform.aggregates.find(value => value.as === encoding.field);
         if (aggregate) derivedTitle = formatAggregateTitle(aggregate.op, aggregate.field);
       }
+      // A field is shown by the title its data declared (fieldDisplay), or its name.
+      const shown = fieldTitle(program, layer.data, encoding.field);
       const title = encoding.title ?? derivedTitle ?? (encoding.aggregate === undefined
-        ? encoding.field
-        : formatAggregateTitle(encoding.aggregate, encoding.field));
+        ? shown
+        : formatAggregateTitle(encoding.aggregate, shown));
       titles.add(title);
       if (layer.mark?.type === "point") primaryTitles.add(title);
     }

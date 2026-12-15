@@ -9,7 +9,9 @@ import { createAnimationPlayer } from "../animation/createPlayer.js";
 import { serializeProgram, deserializeProgram } from "../persistence.js";
 import { exportAccessibleData } from "../accessibility.js";
 import { getProjectionView } from "../inspection.js";
-import { findDataset } from "../selectors/datasets.js";
+import { fieldDisplay, findDataset } from "../selectors/datasets.js";
+import { findLayer } from "../selectors/layers.js";
+import { formatValue } from "../grammar/valueFormat.js";
 import { findStoredResource } from "../selectors/resources.js";
 import { createTooltip, createHoverMarker, createControl } from "./dom.js";
 import { resolveMarkTarget, positionScales, zoomDomain, panDomain, sourceDataset, legendChannel } from "./targets.js";
@@ -466,7 +468,7 @@ export class LiveChart {
     const relevant = feature => hit !== null && (feature?.target === undefined || feature.target === hit.ownerId);
     const item = hit === null ? undefined : this.#itemsOf(this.#program).get(JSON.stringify([hit.ownerId, hit.itemKey]));
     if (this.#tooltip !== undefined) {
-      if (relevant(tooltip) && item !== undefined) this.#tooltip.show(hit.screenPoint, describe(item, tooltip));
+      if (relevant(tooltip) && item !== undefined) this.#tooltip.show(hit.screenPoint, describe(item, tooltip, this.#program, hit.ownerId));
       else this.#tooltip.hide();
     }
     if (this.#marker !== undefined) {
@@ -522,10 +524,19 @@ export class LiveChart {
   }
 }
 
-function describe(item, { fields, format }) {
+// A field is shown with the title and format its data declared.
+export function describe(item, { fields, format }, program, ownerId) {
   if (format !== undefined) return String(format(item.fields));
   const names = fields ?? Object.keys(item.fields);
-  return names.filter(name => Object.hasOwn(item.fields, name)).map(name => `${name}: ${item.fields[name]}`).join("\n");
+  const data = program === undefined ? undefined : findLayer(program, ownerId)?.data;
+  const shown = name => {
+    if (data === undefined) return `${name}: ${item.fields[name]}`;
+    const declared = fieldDisplay(program, data, name);
+    const value = declared.format !== undefined && typeof item.fields[name] === "number"
+      ? formatValue(item.fields[name], { format: declared.format }) : item.fields[name];
+    return `${declared.title ?? name}: ${value}`;
+  };
+  return names.filter(name => Object.hasOwn(item.fields, name)).map(shown).join("\n");
 }
 
 function playOn(view, from, to, draw, { duration, easing }) {

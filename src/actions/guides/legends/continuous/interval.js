@@ -1,3 +1,4 @@
+import { fieldTitle, shownFormat } from "../../../../selectors/datasets.js";
 import { duplicateGuide, guideBinding } from "../../singular.js";
 import { assertLegendBoundsInsideCanvas, resolveContinuousBounds, resolveLegendBackgroundFromBounds } from "../../../../materialization/guides/legendLayout.js";
 import { legendThemeGap } from "../../../theme/state.js";
@@ -88,7 +89,8 @@ export function resolveIntervalConfig(program, stored, channel = "color") {
       ...stored,
       target: layer.id,
       scale: encoding.scale,
-      title: stored.inferredTitle ? encoding.field : stored.title
+      title: stored.inferredTitle ? fieldTitle(program, layer.data, encoding.field) : stored.title,
+      labels: { ...stored.labels, format: shownFormat(program, layer.data, encoding.field, stored.labels?.format) }
     } };
 }
 

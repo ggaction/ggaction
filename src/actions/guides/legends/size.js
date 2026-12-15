@@ -1,3 +1,4 @@
+import { fieldTitle, shownFormat } from "../../../selectors/datasets.js";
 
 import { resolveSizeLegendLayout, requireSizeLegendScale } from "../../../materialization/guides/legendSamples.js";
 import { duplicateGuide, guideBinding } from "../singular.js";
@@ -59,11 +60,12 @@ export const rematerializeSizeLegend = /* @__PURE__ */ closedAction(
       throw new Error("Size legend target requires a size encoding.");
     }
     const scale = requireSizeLegendScale(this, encoding.scale);
-    const title = config.inferredTitle === true ? encoding.field : config.title;
+    const title = config.inferredTitle === true ? fieldTitle(this, layer.data, encoding.field) : config.title;
     const currentConfig = {
       ...config,
       scale: encoding.scale,
       title,
+      labels: { ...config.labels, format: shownFormat(this, layer.data, encoding.field, config.labels?.format) },
       domain: scale.domain
     };
     const layout = resolveSizeLegendLayout(this, currentConfig);

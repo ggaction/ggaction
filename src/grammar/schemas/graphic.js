@@ -1,3 +1,4 @@
+import { unknownOption } from "../../core/validation.js";
 const PRIMITIVE_DRAWABLE_TYPES = new Set([
   "circle",
   "circle-batch",
@@ -172,7 +173,7 @@ export function validateGraphicProperty(type, property) {
   }
 
   if (!GRAPHIC_PROPERTIES[type]?.has(property)) {
-    throw new Error(`Unknown ${type} graphic property "${property}".`);
+    throw unknownOption(new Error(`Unknown ${type} graphic property "${property}".`), property);
   }
 
   return property;

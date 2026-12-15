@@ -59,6 +59,14 @@ const VALUE_NEIGHBOURS = Object.freeze({
 });
 
 // A pair may hold only for some values (a third entry says which).
+// The table as data, for the vocabulary contract and inspection.
+export const OPTION_VOCABULARY = Object.freeze({
+  pairs: Object.freeze(NEIGHBOUR_PAIRS.map(([left, right, holds]) => Object.freeze({ words: Object.freeze([left, right]), valueBound: holds !== undefined }))),
+  groups: OPTION_GROUPS,
+  values: VALUE_NEIGHBOURS,
+  resetMarker: Object.freeze({ written: null, readAs: "auto" })
+});
+
 const NEIGHBOURS = new Map();
 const PAIR_VALUES = new Map();
 for (const [left, right, holds] of NEIGHBOUR_PAIRS) {

@@ -1,5 +1,5 @@
 import { cloneAndFreeze, isPlainObject } from "../../core/immutable.js";
-import { validateGeneratedItemLimit } from "../../core/validation.js";
+import { validateGeneratedItemLimit, unknownOption } from "../../core/validation.js";
 import { normalizeConfidenceInterval } from
   "../statistics/confidenceInterval.js";
 
@@ -12,7 +12,7 @@ export function normalizeRegressionPredict(predict) {
     throw new TypeError("Regression predict must be a plain object.");
   }
   const unknown = Object.keys(predict).find(key => !["values", "domain", "steps"].includes(key));
-  if (unknown !== undefined) throw new Error(`Unknown regression predict property "${unknown}".`);
+  if (unknown !== undefined) throw unknownOption(new Error(`Unknown regression predict property "${unknown}".`), unknown);
   const usesValues = Object.hasOwn(predict, "values");
   const usesDomain = Object.hasOwn(predict, "domain") || Object.hasOwn(predict, "steps");
   if (usesValues === usesDomain) throw new Error("Regression predict requires values or domain with steps.");
@@ -162,7 +162,7 @@ export function validateRegressionTransform(transform) {
   ];
   const unknown = Object.keys(transform).find(key => !supported.includes(key));
   if (unknown !== undefined) {
-    throw new Error(`Unknown regression transform property "${unknown}".`);
+    throw unknownOption(new Error(`Unknown regression transform property "${unknown}".`), unknown);
   }
   if (transform.type !== "regression") {
     throw new Error(`Unsupported regression transform "${transform.type}".`);

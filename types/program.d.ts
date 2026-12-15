@@ -388,7 +388,8 @@ export interface ReplaceCompositionChildOptions {
   program: ChartProgram;
 }
 export interface InsertCompositionChildOptions {
-  id: string;
+  /** The slot id. Omitted, the slot takes the id of the one plot the program holds. */
+  id?: string;
   program: ChartProgram;
   before?: string;
   after?: string;
@@ -2773,9 +2774,11 @@ export interface TreePlotOptions {
 export interface EditTreePlotOptions extends Omit<TreePlotOptions, "id"> { target?: string; }
 export interface TreemapPlotOptions {
   id?: string; layout?: string; origin?: "auto" | readonly [number, number]; clip?: boolean;
+  /** Draw from rows instead of a layout: the dataset, its category field (or fields, outer to inner) and the value that sizes a cell. */
+  data?: string; category?: string | readonly string[]; value?: string;
   cells?: HierarchyBodyPaint & { overrides?: readonly (HierarchyNodeTarget & HierarchyBodyPaint)[] }; labels?: false | HierarchyLabelsOptions;
 }
-export interface EditTreemapPlotOptions extends Omit<TreemapPlotOptions, "id"> { target?: string; }
+export interface EditTreemapPlotOptions extends Omit<TreemapPlotOptions, "id" | "data" | "category" | "value"> { target?: string; }
 
 export interface PartitionPlotOptions {
   id?: string; layout?: string; coordinate?: string; focus?: HierarchyNodeTarget | null;
@@ -2843,6 +2846,10 @@ export interface SourceSchemaField {
   storageType: Exclude<DatasetStorageType, "unknown" | "mixed">;
   nullable?: boolean;
   optional?: boolean;
+  /** How the field is shown: axis and legend titles and tooltips read it where nothing is authored. */
+  title?: string;
+  /** How its values are shown ("$,.0f", ".1%", "%Y-%m-%d"): "auto" axis, legend and tooltip labels read it. */
+  format?: string;
 }
 export interface SourceSchemaInput {
   fields: readonly SourceSchemaField[];
@@ -3173,8 +3180,8 @@ export type CartesianAxisLabelColorMap = ReadonlyArray<Readonly<{
   color: string;
 }>>;
 export interface CartesianAxisLabelStyleOptions extends AxisLabelStyleOptions {
-  /** Opt-in measured fallback; requires responsive Canvas mode. False removes the policy. */
-  responsive?: false | ResponsiveLabelOptions;
+  /** Opt-in measured fallback (wrap, skip, rotate) on any Canvas. True takes the default policy; false removes it; "auto" returns to none authored. */
+  responsive?: boolean | "auto" | ResponsiveLabelOptions;
   /** Local text alignment before rotation; omitted edits retain existing intent. */
   align?: "left" | "center" | "right";
   /** Typed raw-tick color overrides; missing entries use color. Auto removes the map. */

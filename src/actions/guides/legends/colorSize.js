@@ -1,3 +1,4 @@
+import { fieldTitle } from "../../../selectors/datasets.js";
 
 import { carriedLegendSettings } from "./carriedSettings.js";
 import { resolveColorSizeLayout } from "../../../materialization/guides/legendSamples.js";
@@ -49,7 +50,8 @@ export function resolveColorSizeConfig(program,args={}) {
 export function refreshColorSizeConfig(program,stored) {
  const mapping=resolveColorSizeOwner(program,stored.target,stored.combine,colorSizeChannels(stored));
  if(mapping.field!==stored.field)throw new Error('Color-size combination field changed; explicitly recreate the block.');
- return {...stored,...mapping,title:stored.inferredTitle?mapping.field:stored.title};
+ const layer=findLayer(program,stored.target);
+ return {...stored,...mapping,title:stored.inferredTitle?fieldTitle(program,layer?.data,mapping.field):stored.title};
 }
 
 function writeSemantic(program,config) {
@@ -93,7 +95,7 @@ export function resolveColorSizeEdit(program,previous,args) {
  ({previous,args}=prepareLegendSpacingEdit(previous,args));
  validateOptionObject(args,[...ITEM_LEGEND_OPTIONS.filter(key=>key!=='overflow'),'symbol'],'Color-size legend edit');
  const {count:_count,values:_values,title:_title,...layoutArgs}=args;
- const title=args.title==='auto'?previous.field:typeof args.title==='string'?args.title:previous.title;
+ const title=args.title==='auto'?fieldTitle(program,findLayer(program,previous.target)?.data,previous.field):typeof args.title==='string'?args.title:previous.title;
  const border=args.border===undefined?previous.border:args.border===false||args.border===true?args.border:
   {...(previous.border===false?{}:previous.border),...args.border};
  const normalized=normalizeItemLegendConfig({...carriedLegendSettings(previous,args),...layoutArgs,title,

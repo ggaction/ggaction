@@ -124,7 +124,10 @@ test("responsive policies reject incompatible modes, unknown options and accesso
   }
   assert.equal(reads, 0);
   const source = chart().createCanvas().createData({ values: rows }).createBarPlot({ x: "x", y: "y", guides: false });
-  assert.throws(() => source.createXAxisLabels({ responsive: {} }), /require Canvas responsive/);
+  // Responsive labels are measured on any Canvas: true is the default policy.
+  const labelled = source.createXAxisLabels({ responsive: {} });
+  assert.deepEqual(source.createXAxisLabels({ responsive: true }).graphicSpec, labelled.graphicSpec);
+  assert.ok(labelled.graphicSpec.objects.xAxisLabels.items.length > 0);
 });
 
 test("disabled Canvas and label policies return to native geometry", () => {
