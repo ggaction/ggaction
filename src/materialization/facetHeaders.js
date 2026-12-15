@@ -568,42 +568,27 @@ function styledItem(item) {
   };
 }
 
-// What keeps a header from fitting, by the direction of room that could cure
-// it: a header past the left or right edge, or over a header beside it, needs
-// width; one past the top or bottom edge needs height. A header over a plot,
-// or over a header in another row, could be cured either way.
-function headerMisfit(bounds, layout, tolerance, overHeaders, overPlots) {
-  const misfit = { width: false, height: false };
-  if (bounds.left < -tolerance || bounds.right > layout.width + tolerance) misfit.width = true;
-  if (bounds.top < -tolerance || bounds.bottom > layout.height + tolerance) misfit.height = true;
-  for (const other of overHeaders) {
-    if (Math.abs(other.top - bounds.top) < 1e-9 && Math.abs(other.bottom - bounds.bottom) < 1e-9) misfit.width = true;
-    else misfit.width = misfit.height = true;
-  }
-  if (overPlots) misfit.width = misfit.height = true;
-  return misfit.width || misfit.height ? misfit : undefined;
-}
-
-function joinMisfits(misfits) {
-  const found = misfits.filter(Boolean);
-  return found.length === 0 ? undefined
-    : { width: found.some(misfit => misfit.width), height: found.some(misfit => misfit.height) };
-}
-
-function roleHeadersMisfit(records, items, layout, profile, plots, contentById) {
+function roleHeadersFit(records, items, layout, profile, plots, contentById) {
   const bounds = items.map((item, index) => records[index].descriptor.text === ""
     ? undefined
     : resolveTextBounds(item.properties, profile));
-  return joinMisfits(bounds.map((current, index) => current === undefined ? undefined
-    : headerMisfit(current, layout, 1e-9,
-      bounds.filter((other, otherIndex) => otherIndex < index && other !== undefined && textBoundsIntersect(other, current)),
-      layout.children.some(cell => textBoundsIntersect(current, contentById === undefined
-        ? ["plot", "content"].includes(layout.spacing) ? placedPlot(cell, plots.get(cell.id)) : placedCell(cell)
-        : placedContent(cell, contentById.get(cell.id)))))));
+  for (const [index, current] of bounds.entries()) {
+    if (current === undefined) continue;
+    if (current.left < -1e-9 || current.right > layout.width + 1e-9 ||
+        current.top < -1e-9 || current.bottom > layout.height + 1e-9 ||
+        bounds.some((other, otherIndex) => otherIndex < index &&
+          other !== undefined && textBoundsIntersect(other, current)) ||
+        layout.children.some(cell => textBoundsIntersect(current, contentById === undefined
+          ? ["plot", "content"].includes(layout.spacing) ? placedPlot(cell, plots.get(cell.id)) : placedCell(cell)
+          : placedContent(cell, contentById.get(cell.id))))) {
+      return false;
+    }
+  }
+  return true;
 }
 
-function legacyHeadersMisfit(items, layout, plotById, profile, contentById) {
-  const previous = [], misfits = [];
+function legacyHeadersFit(items, layout, plotById, profile, contentById) {
+  const previous = [];
   for (let index = 0; index < items.length; index += 1) {
     if (items[index].properties.text === "") continue;
     const bounds = resolveTextBounds(items[index].properties, profile);
@@ -611,31 +596,26 @@ function legacyHeadersMisfit(items, layout, plotById, profile, contentById) {
     const plot = plotById.get(cell.id);
     const tolerance = Number.EPSILON * 16 * Math.max(1, layout.width, layout.height,
       ...Object.values(bounds).map(Math.abs));
-    misfits.push(headerMisfit(bounds, layout, tolerance, previous.filter(item => textBoundsIntersect(item, bounds)),
-      ["plot", "content"].includes(layout.spacing) ? layout.children.some(other => textBoundsIntersect(bounds,
+    if (bounds.left < -tolerance || bounds.right > layout.width + tolerance ||
+      bounds.top < -tolerance || bounds.bottom > layout.height + tolerance ||
+      previous.some(item => textBoundsIntersect(item, bounds)) ||
+      (["plot", "content"].includes(layout.spacing) ? layout.children.some(other => textBoundsIntersect(bounds,
         contentById === undefined ? placedPlot(other, plotById.get(other.id))
-          : placedContent(other, contentById.get(other.id)))) : textBoundsIntersect(bounds, placedPlot(cell, plot))));
+          : placedContent(other, contentById.get(other.id)))) : textBoundsIntersect(bounds, placedPlot(cell, plot)))) {
+      return false;
+    }
     previous.push(bounds);
   }
-  return joinMisfits(misfits);
-}
-
-/**
- * What keeps the headers of this layout from standing inside the facet, clear
- * of the other headers and of the plots: `undefined` when they all do, else
- * whether more `width` or more `height` could make the room.
- */
-export function facetHeadersMisfit(layout, plots, prepared, profile) {
-  const { records, items, plotById } = resolveFacetHeaderItems(layout, plots, prepared);
-  return prepared.headers.mode === "legacy"
-    ? legacyHeadersMisfit(items, layout, plotById, profile, prepared.contentById)
-    : roleHeadersMisfit(records, items, layout, profile, plotById, prepared.contentById);
+  return true;
 }
 
 // Whether every header stands inside the facet, clear of the other headers and
 // of the plots, in this layout.
 export function facetHeadersFit(layout, plots, prepared, profile) {
-  return facetHeadersMisfit(layout, plots, prepared, profile) === undefined;
+  const { records, items, plotById } = resolveFacetHeaderItems(layout, plots, prepared);
+  return prepared.headers.mode === "legacy"
+    ? legacyHeadersFit(items, layout, plotById, profile, prepared.contentById)
+    : roleHeadersFit(records, items, layout, profile, plotById, prepared.contentById);
 }
 
 export function resolveFacetHeaderItems(layout, plots, prepared) {
@@ -651,12 +631,11 @@ export function resolveFacetHeaderItems(layout, plots, prepared) {
 }
 
 export function materializeFacetHeaders(program, layout, plots, prepared) {
-  const misfit = facetHeadersMisfit(layout, plots, prepared, program.materializationConfigs.textMetrics);
-  if (misfit !== undefined) {
+  if (!facetHeadersFit(layout, plots, prepared, program.materializationConfigs.textMetrics)) {
     throw annotateError(new Error(prepared.headers.mode === "legacy"
       ? "Facet headers require sufficient non-overlapping space above every child plot."
       : "Facet role headers require sufficient non-overlapping reserved space."
-    ), { reason: "facet-header-space", headerRoom: misfit });
+    ), { reason: "facet-header-space" });
   }
   const { items } = resolveFacetHeaderItems(layout, plots, prepared);
   const id = facetHeaderGraphicId(program.compositionSpec.id);

@@ -45,7 +45,7 @@ import { resolveFacetChildrenScales } from "./derive.js";
 import { replayDerivedData } from "./replay.js";
 import { composeFacetGuides } from "./guides.js";
 import { applyCompositionState } from "../composition/actions.js";
-import { asComposedShare, composedSizeRequest, composedSizeShare, settleComposedSize, markDrawnAtShare,
+import { asComposedShare, composedSizeRequest, composedSizeShare, settleComposedSize,
   keepsItsPlot, plainCellShare, trackSteps, unitFigureSize, withComposedSizeRequest, withoutAdoptedLayout } from "../composition/canvas.js";
 import { replayCompositionThemeState } from "../theme/composition.js";
 import { findDataset, requireDataset } from "../../selectors/datasets.js";
@@ -414,7 +414,7 @@ const HEADER_HEIGHT_STEPS = Object.freeze([0, 48, 96, 192, 384]);
 // default layout the unit gains that room instead of rejecting the facet.
 // The Canvas edits that give the unit more room, in the order they are tried;
 // none on an exact layout.
-function headerRoomAttempts(unit, headers, refusal) {
+function headerRoomAttempts(unit, headers) {
   const canvas = unit.materializationConfigs.canvas;
   const margin = canvas?.margin;
   const size = findCanvasGraphic(unit)?.properties;
@@ -433,14 +433,8 @@ function headerRoomAttempts(unit, headers, refusal) {
   // A header wider than its panel needs the panel wider, not taller.
   const widths = canvas.size?.width === "explicit" && canvas.plot === undefined && Number.isFinite(size.width)
     ? HEADER_WIDTH_STEPS.map(step => Math.ceil(size.width * step)) : [];
-  const attempts = [...tops.flatMap(top => heights.map(extra => taller(top, extra))),
+  return [...tops.flatMap(top => heights.map(extra => taller(top, extra))),
     ...widths.flatMap(width => [{ width }, ...tops.slice(0, 1).flatMap(top => heights.slice(0, 3).map(extra => ({ width, ...taller(top, extra) })))])];
-  // The refusal measured which way the headers are short of room: an attempt
-  // that adds none that way (a taller unit for a header wider than its cell)
-  // draws every cell again for nothing.
-  const short = getErrorDetails(refusal)?.headerRoom;
-  return short === undefined ? attempts : attempts.filter(attempt =>
-    (!short.width || Object.hasOwn(attempt, "width")) && (!short.height || Object.hasOwn(attempt, "margin")));
 }
 
 function withHeaderRoom(unit, headers, compose) {
@@ -448,7 +442,7 @@ function withHeaderRoom(unit, headers, compose) {
     return compose(unit);
   } catch (error) {
     if (getErrorDetails(error)?.reason !== "facet-header-space") throw error;
-    for (const attempt of headerRoomAttempts(unit, headers, error)) {
+    for (const attempt of headerRoomAttempts(unit, headers)) {
       try {
         return compose(unit.editCanvas(attempt));
       } catch (retried) {
@@ -467,7 +461,7 @@ function withHeaderRoom(unit, headers, compose) {
 function recoverFacetRoom(entered, error, replay) {
   if (entered.compositionSpec?.type !== "facet" || getErrorDetails(error)?.reason !== "facet-header-space") return undefined;
   const headers = entered.materializationConfigs.facets?.[entered.compositionSpec.id]?.headers;
-  for (const attempt of headerRoomAttempts(facetUnitTemplate(entered, true), headers?.common, error)) {
+  for (const attempt of headerRoomAttempts(facetUnitTemplate(entered, true), headers?.common)) {
     let roomier;
     try {
       roomier = asComposedShare(() => entered.editFacetSource({ action: { method: "editCanvas", options: attempt } }));
@@ -551,9 +545,6 @@ function cellTracks(count, columns, grid) {
 // is drawn. The room a facet adds beyond that (plot spacing, headers that
 // need a lane, shared legends, titles) is settled afterwards by sharing the
 // whole size again. A replay keeps the cells it has.
-// The share each unit sized here was asked for.
-const sizedShares = new WeakMap();
-
 function sizedForCells(unit, args, tracks) {
   if (replaying > 0) return unit;
   const whole = unitFigureSize(unit);
@@ -571,10 +562,8 @@ function sizedForCells(unit, args, tracks) {
     // A unit already at its share is a share all the same: what it draws
     // later grows it as a view of the figure, not as a chart of its own.
     const config = unit.materializationConfigs.canvas;
-    if (config === undefined || config.plot !== undefined) return unit;
-    const atShare = unit._withCanvasConfig({ ...config, shared: shareSteps(steps) });
-    sizedShares.set(atShare, share);
-    return atShare;
+    return config === undefined || config.plot !== undefined ? unit
+      : unit._withCanvasConfig({ ...config, shared: shareSteps(steps) });
   }
   const modes = unit.materializationConfigs.canvas?.size;
   let sized;
@@ -589,9 +578,7 @@ function sizedForCells(unit, args, tracks) {
   if (!keepsItsPlot(sized)) return unit;
   // The share is not a size the author gave the unit: it keeps how its own
   // size was given.
-  const kept = modes === undefined ? sized : sized._withCanvasConfig({ ...sized.materializationConfigs.canvas, size: modes });
-  sizedShares.set(kept, share);
-  return kept;
+  return modes === undefined ? sized : sized._withCanvasConfig({ ...sized.materializationConfigs.canvas, size: modes });
 }
 
 // A facet is composed from the unit at its share of the figure, or, when the
@@ -601,11 +588,7 @@ function sizedForCells(unit, args, tracks) {
 function composeAtShare(unit, sized, compose) {
   const forRoom = refusal => getErrorDetails(refusal)?.reason === "facet-header-space" || isGuideSpaceError(refusal);
   try {
-    const composed = compose(sized);
-    // Cells derived at their share are what sharing that size out draws.
-    const share = sizedShares.get(sized);
-    return share === undefined ? composed
-      : markDrawnAtShare(composed, [{ id: composed.compositionSpec.children[0], size: share }]);
+    return compose(sized);
   } catch (error) {
     if (!forRoom(error)) throw error;
     let retried = error;

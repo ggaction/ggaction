@@ -287,49 +287,16 @@ const SIDES = Object.freeze(["width", "height"]);
 // sixteenth of a pixel).
 const SIDE_ATTEMPTS = 4, SIDE_HALVINGS = 24;
 
-// The count of steps a drawn layout measures as the least that holds it: its
-// Canvas less the plot it drew is the room its guides take, and the least
-// plot is what the rest must leave.
-function measuredLeast(result, side, sizes) {
-  const layout = result?.materializationConfigs.canvas.responsiveResult;
-  if (layout?.snapshot === undefined || layout.requiredPlotSize === undefined) return undefined;
-  const { plot } = layout.snapshot;
-  const extent = side === "width" ? plot.right - plot.left : plot.bottom - plot.top;
-  const needed = result.graphicSpec.objects.canvas.properties[side] - extent + layout.requiredPlotSize[side];
-  return Number.isFinite(needed) ? sizes.to(needed) : undefined;
-}
-
 // The least count of steps, above `low` (which fails) and at most `high`
 // (which draws, as `result`), that still draws: `at(count)` is the size tried
-// and `first` the first count tried between them. The count the drawn layout
-// measures (`guess`) is tried first: when it draws, the count under it is
-// tried; when it does not, or it is a count known to fail, the counts above
-// the highest that fails are tried at doubling strides. A measurement that
-// holds settles in two sizes, and a least size close to one that fails in a
-// few, instead of a halving of the whole range each.
-function* leastBetween(low, high, result, at, tried, first, guess) {
+// and `first` the first count tried between them.
+function* leastBetween(low, high, result, at, tried, first) {
   let floor = low, least = high, drawn = result;
-  const draws = function* (count) {
-    const trial = yield* tried(at(count));
-    if (trial.result === undefined) floor = count;
-    else { least = count; drawn = trial.result; }
-    return trial.result !== undefined;
-  };
-  if (Number.isFinite(guess)) {
-    const start = Math.max(guess, floor + 1);
-    if (start < least) {
-      if (yield* draws(start)) {
-        if (start - 1 > floor) yield* draws(start - 1);
-      } else {
-        for (let stride = 1; floor + stride < least; stride *= 2) {
-          if (yield* draws(floor + stride)) break;
-        }
-      }
-    }
-  }
-  let middle = first > floor && first < least ? first : Math.floor((floor + least) / 2);
+  let middle = first > low && first < high ? first : Math.floor((low + high) / 2);
   for (let halving = 0; halving < SIDE_HALVINGS && middle > floor && middle < least; halving += 1) {
-    yield* draws(middle);
+    const smaller = yield* tried(at(middle));
+    if (smaller.result === undefined) floor = middle;
+    else { least = middle; drawn = smaller.result; }
     middle = Math.floor((floor + least) / 2);
   }
   return { count: least, result: drawn };
@@ -339,9 +306,7 @@ function* leastBetween(low, high, result, at, tried, first, guess) {
 // steps of the share that draws the view, or nothing when no size tried on
 // this side does. The sizes tried depend only on the share and on what the
 // view draws, never on a size the Canvas had before, so the same view asked
-// for the same share grows to the same size. A side whose growth leaves the
-// view short by as much as before (what it lacks grows with it) is not the
-// side that holds it.
+// for the same share grows to the same size.
 function* grownAlong(side, requested, sizes, failure, tried) {
   const at = count => ({ ...requested, [side]: sizes.at(count) });
   let low = 0, last = failure;
@@ -355,9 +320,8 @@ function* grownAlong(side, requested, sizes, failure, tried) {
     // A measurement carries a little air: the size just under it is tried first.
     if (result !== undefined) {
       return yield* leastBetween(low, candidate, result, at, tried,
-        measured > from ? sizes.to(measured - GROWTH_PADDING - 1) : undefined, measuredLeast(result, side, sizes));
+        measured > from ? sizes.to(measured - GROWTH_PADDING - 1) : undefined);
     }
-    if (measured > from && measuredSize(at(candidate), error)[side] - sizes.at(candidate) >= measured - from) return undefined;
     low = candidate;
     last = error;
   }
@@ -420,7 +384,7 @@ export function* growShareStages(program, failure, attempt, known = new Map()) {
     const at = count => ({ ...requested, [other]: sizes[other].at(count) });
     const across = fewer >= 1 ? yield* tried(at(fewer)) : {};
     if (across.result === undefined) return alone.result;
-    return (yield* leastBetween(0, fewer, across.result, at, tried, undefined, measuredLeast(across.result, other, sizes[other]))).result;
+    return (yield* leastBetween(0, fewer, across.result, at, tried)).result;
   }
   // Both sides fall short: they grow together as a Canvas of its own does,
   // then each comes back to the least that still draws the view.
@@ -439,7 +403,7 @@ export function* growShareStages(program, failure, attempt, known = new Map()) {
       // With the other side grown this one may be held as shared after all.
       const held = yield* tried(at(0));
       const found = held.result !== undefined ? { count: 0, result: held.result }
-        : yield* leastBetween(0, sizes[side].to(least[side]), result, at, tried, undefined, measuredLeast(result, side, sizes[side]));
+        : yield* leastBetween(0, sizes[side].to(least[side]), result, at, tried);
       least = at(found.count);
       result = found.result;
     }
