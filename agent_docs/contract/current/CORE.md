@@ -113,7 +113,7 @@ assignment는 concrete mark가 생기기 전까지 coordinate reference를 지�
   - No proposal: 현재 arbitrary Canvas-compatible color string으로 충분하다.
 - `margin`
   - ✅ Covered: 생략, scalar, partial/full object, zero, negative/non-finite rejection, plot보다 큰 margin rejection.
-  - 🟣 Proposed: `"auto"` margin. guide/title text measurement가 생기기 전에는 안전하게 계산할 수 없다.
+  - ✅ Covered: `"auto"`(전체 또는 방향별)와 `null`은 측정된 기본 margin이다.
 - `layout`
   - ✅ Covered: 기본 Canvas의 성장(측정된 부족분만큼, 모자란 변만), `requestedSize` 기록과 복귀, 16384px 상한과 그
     메시지, exact-inner `plot`의 정수 pixel 외부 크기, `"strict"`의 기존 거부 유지.
@@ -402,7 +402,8 @@ viewport 준비와 실제 rematerialization은 이 후보와 기존 의존 계�
 ### Formal values — `editCanvas`
 
 - Implemented: `editCanvas({ width?: PositiveFinite; height?: PositiveFinite; background?: NonEmptyString; margin?: Margin; plot?: false | { width: PositiveFinite; height: PositiveFinite }; plotBorder?: false | { color?: NonEmptyString; lineWidth?: PositiveFinite; underlay?: boolean } })`; 빈 요청은 chart를 그대로 반환하고, Canvas가 없으면 같은 option의 `createCanvas`다.
-- Proposed (NOT IMPLEMENTED): `createCanvas`의 `"auto"` dimension/margin과 동일하다.
+- Implemented: `margin: "auto"`(전체 또는 방향별)와 `null`은 적어 둔 margin을 측정된 기본 margin으로 되돌린다.
+- Proposed (NOT IMPLEMENTED): `createCanvas`의 `"auto"` dimension과 동일하다.
 
 ### Value coverage — `editCanvas`
 

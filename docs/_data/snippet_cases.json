@@ -1114,14 +1114,9 @@
         ]
       },
       {
-        "refuses": {
-          "result": "gradient",
-          "action": "editColorScale",
-          "options": {
-            "type": "quantize"
-          },
-          "reason": "legend-not-kept",
-          "use": "removeLegend"
+        "finding": {
+          "result": "quantized",
+          "reason": "legend-setting-waiting"
         }
       }
     ]

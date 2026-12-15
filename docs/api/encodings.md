@@ -29,10 +29,10 @@ provided. Compatible label/title styles and placement are retained. Settings
 only the old family has, such as `columns` or `itemGap` on a categorical legend
 or `count` on a gradient, are dropped when the color takes a new field: the new
 legend is laid out as its family is, where you placed the old one. Changing the
-scale type of the same field with `editColorScale({ type })` cannot carry those
-settings and is rejected with `reason: "legend-not-kept"` and
-`use: "removeLegend"`; the earlier program stays valid. Append `removeLegend()`,
-then the scale change, then `createLegend()` for the new family:
+scale type of the same field with `editColorScale({ type })` does the same: the
+legend that type takes is drawn where you placed the old one, and the settings
+it cannot show wait. `inspectProgram` reports them as `legend-setting-waiting`,
+and they come back when the color has a legend of their family again:
 
 <!-- snippet-context:start -->
 
@@ -42,7 +42,7 @@ then the scale change, then `createLegend()` for the new family:
 
 ```javascript
 import { chart } from "ggaction";
-import { getErrorDetails } from "ggaction/diagnostics";
+import { inspectProgram } from "ggaction/inspection";
 
 const rows = [
   { country: "JP", segment: "retail", sales: 10, growth: 0.1 },
@@ -63,19 +63,13 @@ const recolored = base
   .editLegend({ columns: 2 })
   .encodeColor({ field: "growth", fieldType: "quantitative" });
 
-// A new scale type for the same field cannot carry the gradient's count.
+// A new scale type for the same field draws the legend that type takes;
+// the gradient's count waits for a gradient legend.
 const gradient = base
   .createScatterPlot({ x: "sales", y: "growth", color: "growth" })
   .editLegend({ count: 4 });
-try {
-  gradient.editColorScale({ type: "quantize" });
-} catch (error) {
-  console.log(getErrorDetails(error)?.reason); // "legend-not-kept"
-}
-const quantized = gradient
-  .removeLegend()
-  .editColorScale({ type: "quantize" })
-  .createLegend({ channels: ["color"] });
+const quantized = gradient.editColorScale({ type: "quantize" });
+console.log(inspectProgram(quantized).findings.map(finding => finding.reason)); // ["legend-setting-waiting"]
 ```
 
 Basic still has no public `editScale`, focused scale editors, or legend editors.

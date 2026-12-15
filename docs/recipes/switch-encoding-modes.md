@@ -61,7 +61,7 @@ The first and third panels encode outline by category and opacity by mass. The m
 
 ## Boundaries and failure behavior
 
-This uses `stroke` and `opacity`; `color` takes the same two forms, `{ field }` and `{ value }`, in `encodeChannels` and in `encodeColor`. Each channel keeps the contract of its focused action. Atomic assignment validates the final shared-scale state, rejects the entire operation on an invalid channel, and requires an explicit mark target. It is available from the full entry only.
+This uses `stroke` and `opacity`; `color` takes the same two forms, `{ field }` and `{ value }`, in `encodeChannels` and in `encodeColor`. Each channel keeps the contract of its focused action. Atomic assignment validates the final shared-scale state, and rejects the entire operation on an invalid channel. Without `target` it encodes the mark the other encoders would; name `target` when the chart has several marks. It is available from the full entry only.
 
 ## Related
 
