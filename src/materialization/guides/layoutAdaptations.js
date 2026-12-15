@@ -66,22 +66,32 @@ function titleAdaptations(program) {
 
 // An authored axis-title offset is a minimum: a title the layout drew farther
 // out, past labels that grew into it, says how far.
+/**
+ * How many pixels farther out than its authored numeric offset the layout drew
+ * a Cartesian axis title (its labels reach onto it), or 0 when it is drawn
+ * where written. Read-only.
+ */
+export function raisedAxisTitleOffset(program, channel, axisId, config) {
+  const object = program.graphicSpec.objects[axisGraphicIds(channel, axisId)[3]];
+  if ((channel !== "x" && channel !== "y") || typeof config?.offset !== "number" || config.inferredOffset === true ||
+    object?.properties === undefined) return 0;
+  let written;
+  try {
+    const frame = resolveCartesianAxisFrameBounds(program, channel, config.position, config.scale, axisId);
+    written = resolveAxisTitleGeometry({ bounds: frame, channel, position: config.position, along: 0, offset: config.offset });
+  } catch {
+    return 0;
+  }
+  const drawn = object.properties, outward = ["bottom", "right"].includes(config.position) ? 1 : -1;
+  const moved = channel === "x" ? (drawn.y - written.y) * outward : (drawn.x - written.x) * outward;
+  return moved > 0.5 ? moved : 0;
+}
+
 function axisTitleOffsetAdaptations(program) {
   const adaptations = [];
   for (const owner of cartesianAxisOwners(program)) {
-    const config = owner.config?.title;
-    const object = program.graphicSpec.objects[axisGraphicIds(owner.channel, owner.id)[3]];
-    if (typeof config?.offset !== "number" || config.inferredOffset === true || object?.properties === undefined) continue;
-    let written;
-    try {
-      const frame = resolveCartesianAxisFrameBounds(program, owner.channel, config.position, config.scale, owner.id);
-      written = resolveAxisTitleGeometry({ bounds: frame, channel: owner.channel, position: config.position, along: 0, offset: config.offset });
-    } catch {
-      continue;
-    }
-    const drawn = object.properties, outward = ["bottom", "right"].includes(config.position) ? 1 : -1;
-    const moved = owner.channel === "x" ? (drawn.y - written.y) * outward : (drawn.x - written.x) * outward;
-    if (!(moved > 0.5)) continue;
+    const config = owner.config?.title, moved = raisedAxisTitleOffset(program, owner.channel, owner.id, config);
+    if (moved === 0) continue;
     const editor = owner.channel === "x" ? "editXAxisTitle" : "editYAxisTitle";
     adaptations.push({ code: "offset-raised", reason: "guide-collision", guide: "axis", id: owner.id,
       message: `The ${owner.id}-axis title is drawn ${Math.round(moved * 100) / 100} px farther out than its offset ` +

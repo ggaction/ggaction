@@ -8,6 +8,7 @@ import { PARALLEL_AXIS_GRAPHICS } from "../../selectors/axes.js";
 import { gridNames } from "../../selectors/grids.js";
 import { resolveCartesianAxisFrameBounds, resolveCoordinateBounds, resolveCoordinatePolarFrame, resolveGuideCoordinateBounds } from "../coordinateBounds.js";
 import { axisGuideItems } from "../guides/axisItems.js";
+import { raisedAxisTitleOffset } from "../guides/layoutAdaptations.js";
 import { valuesFromTickConfig, resolveParallelTickValues } from "../guides/tickValues.js";
 
 // Scope-local native meaning. The transition owner applies composition
@@ -33,7 +34,10 @@ export function guideAnchorItems(program, accountWork) {
     const entry = { graphicId: item.graphicId, owner: item.ownerId, component: "title", value: null, line: item.line };
     // Label-dependent clearance needs its own prepared ink dependency; the
     // final numeric offset alone does not describe that native policy.
-    if (typeof config.offset !== "number" || config.inferredOffset === true) { add({ ...entry, reason: "guide-layout" }); continue; }
+    // A numeric offset the labels pushed the title past is a minimum the
+    // layout raised: that placement depends on label ink too.
+    if (typeof config.offset !== "number" || config.inferredOffset === true ||
+      raisedAxisTitleOffset(program, channel, item.ownerId, config) > 0) { add({ ...entry, reason: "guide-layout" }); continue; }
     const cartesian = channel === "x" || channel === "y";
     const frame = cartesian ? resolveCartesianAxisFrameBounds(program, channel, config.position, config.scale, item.ownerId)
       : (() => { const value = resolveCoordinatePolarFrame(program, config.coordinate); return { centerX: value.centerX, centerY: value.centerY, availableRadius: value.availableRadius }; })();

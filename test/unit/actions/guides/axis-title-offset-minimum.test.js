@@ -5,6 +5,7 @@ import { chart } from "../../../../src/index.js";
 import { inspectProgram } from "../../../../src/inspection.js";
 import { resolveConcreteGraphicBounds } from "../../../../src/grammar/schemas/graphicBounds.js";
 import { textBoundsIntersect } from "../../../../src/core/textMetrics.js";
+import { guideAnchorItems } from "../../../../src/materialization/animation/guideAnchors.js";
 
 const rows = ["JP", "KR", "US", "DE"].flatMap((country, index) => [
   { country, sales: 10 + index * 7 }, { country, sales: 3 + index }
@@ -23,11 +24,14 @@ test("an authored axis-title offset is a minimum: labels that grow past it move 
     const finding = inspectProgram(program).findings.find(entry => entry.code === "offset-raised");
     assert.equal(finding?.reason, "guide-collision");
     assert.match(finding.message, /x-axis title is drawn .* farther out than its offset 20/);
+    // A raised title depends on label ink, so animation does not claim its authored anchor.
+    assert.equal(guideAnchorItems(program).find(item => item.graphicId === "xAxisTitle")?.reason, "guide-layout");
   }
   assert.deepEqual(first.graphicSpec.objects.xAxisTitle.properties, second.graphicSpec.objects.xAxisTitle.properties);
   // Where the offset holds the title clear of its labels, it is drawn as written, with no finding.
   const clear = bars().editXAxisTitle({ text: "CTRY", offset: 40 });
   assert.equal(inspectProgram(clear).findings.some(entry => entry.code === "offset-raised"), false);
+  assert.equal(guideAnchorItems(clear).find(item => item.graphicId === "xAxisTitle")?.reason, undefined);
 });
 
 test("a title written inside the plot, or in an exact layout, stays where written", () => {
