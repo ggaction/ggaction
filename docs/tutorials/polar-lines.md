@@ -45,8 +45,7 @@ const gapminder = await response.json();
 const countries = ["India", "Japan", "South Africa"];
 const rows = gapminder.filter(row =>
   countries.includes(row.country) &&
-  row.year >= 1955 && row.year <= 2005 &&
-  Number.isFinite(row.life_expect)
+  row.year >= 1955 && row.year <= 2005
 );
 
 const program = chart()

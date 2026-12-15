@@ -21,12 +21,10 @@ title: Line Chart Recipe
 import { chart, render } from "ggaction";
 
 const cars = await fetch("/cars.json").then(response => response.json());
-const values = cars.filter(car =>
-  Number.isFinite(car.Acceleration));
 
 const program = chart()
   .createCanvas()
-  .createData({ values })
+  .createData({ values: cars })
   .createLinePlot({
     x: { field: "Year", fieldType: "temporal" },
     y: { field: "Acceleration", aggregate: "mean" },

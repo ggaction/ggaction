@@ -11,7 +11,8 @@ export function createRepeatChartsExample(values = repeatChartRows) {
   return chart()
     .createCanvas({
       width: 220,
-      height: 150
+      height: 150,
+      margin: { top: 32, right: 72, bottom: 26, left: 30 }
     })
     .createData({ id: "products", values })
     .createPointMark({ id: "product", data: "products" })

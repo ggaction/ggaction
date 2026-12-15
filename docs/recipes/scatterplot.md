@@ -21,12 +21,10 @@ title: Scatterplot Recipe
 import { chart, render } from "ggaction";
 
 const cars = await fetch("/cars.json").then(response => response.json());
-const values = cars.filter(car =>
-  Number.isFinite(car.Horsepower) && Number.isFinite(car.Miles_per_Gallon));
 
 const program = chart()
   .createCanvas()
-  .createData({ values })
+  .createData({ values: cars })
   .createScatterPlot({
     x: "Horsepower",
     y: "Miles_per_Gallon",

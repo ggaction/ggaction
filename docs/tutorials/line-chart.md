@@ -39,7 +39,6 @@ const rows = cars.filter(
   car =>
     typeof car.Year === "string" &&
     Number.isFinite(Date.parse(car.Year)) &&
-    Number.isFinite(car.Acceleration) &&
     typeof car.Origin === "string" &&
     car.Origin.length > 0
 );

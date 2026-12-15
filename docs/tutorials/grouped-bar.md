@@ -79,8 +79,6 @@ const jobs = await response.json();
 
 const rows = jobs.filter(
   row =>
-    Number.isFinite(row.year) &&
-    Number.isFinite(row.perc) &&
     typeof row.sex === "string" &&
     row.sex.length > 0
 );

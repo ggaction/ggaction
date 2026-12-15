@@ -79,3 +79,22 @@ test("an example sizes a margin only when a primitive baseline is drawn from it"
   assert.deepEqual(sized.filter(name => !fixtures.has(name) && !(name in MARGIN_KEPT)), [],
     "leave margin out of an example that is not a pixel fixture");
 });
+
+// A complete plot skips a row whose encoded value is missing and reports it
+// (`missing-input`), so a page program does not filter such rows first.
+test("no hand-written page program pre-filters rows with missing values", () => {
+  const filtered = [];
+  for (const page of pages) {
+    const source = read(page);
+    const regions = [...source.matchAll(
+      /<!-- (workflow-program|showcase-program:[^ ]+):start -->([\s\S]*?)<!-- \1:end -->/g
+    )].map(match => [match.index, match.index + match[0].length]);
+    for (const match of source.matchAll(/```(?:js|javascript)\n([\s\S]*?)```/g)) {
+      if (regions.some(([start, end]) => start <= match.index && match.index <= end)) continue;
+      if (/\.filter\([^;]*Number\.isFinite\((?!Date\.parse)/.test(match[1])) {
+        filtered.push(`${page}:${source.slice(0, match.index).split("\n").length}`);
+      }
+    }
+  }
+  assert.deepEqual(filtered, []);
+});

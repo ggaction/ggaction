@@ -38,7 +38,6 @@ const cars = await response.json();
 
 const rows = cars.filter(
   car =>
-    Number.isFinite(car.Displacement) &&
     typeof car.Origin === "string" &&
     car.Origin.length > 0
 );

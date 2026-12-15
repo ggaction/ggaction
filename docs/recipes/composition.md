@@ -21,16 +21,15 @@ title: Composition Recipe
 import { chart, hconcat, render } from "ggaction";
 
 const cars = await fetch("/cars.json").then(response => response.json());
-const values = cars.filter(car => Number.isFinite(car.Horsepower) && Number.isFinite(car.Miles_per_Gallon));
 
 const points = chart()
   .createCanvas({ width: 320, height: 240 })
-  .createData({ values })
+  .createData({ values: cars })
   .createScatterPlot({ x: "Horsepower", y: "Miles_per_Gallon" });
 
 const bars = chart()
   .createCanvas({ width: 280, height: 240 })
-  .createData({ values })
+  .createData({ values: cars })
   .createBarPlot({ x: "Origin", y: { field: "Miles_per_Gallon", aggregate: "mean" } });
 
 const dashboard = hconcat({
