@@ -154,7 +154,10 @@ test("faceting keeps original raw ancestors and partitions the expanded observat
 test("generic derived editing keeps independent array output roles and exact raw values", () => {
   const p=chart().createData({values:rows}).createFlattenData(options);
   const next=p.editDerivedData({target:"expanded",definition:{type:"flatten",fields:["amounts"],as:["value"]}});
-  const actual=next.semanticSpec.datasets.find(d=>d.id===next.context.currentData);
+  // The current data names the dataset as the author wrote it; its owner record holds the current revision.
+  assert.equal(next.context.currentData,"expanded");
+  const current=Object.values(next.materializationConfigs.data).flatMap(owners=>Object.entries(owners)).find(([owner])=>owner==="expanded")[1].current;
+  const actual=next.semanticSpec.datasets.find(d=>d.id===current);
   assert.deepEqual(actual.values.map(r=>r.value),[1,2,3,4,5]);
   assert.deepEqual(next.semanticSpec.datasets[0].values,rows);
 });

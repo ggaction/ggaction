@@ -1001,7 +1001,11 @@ function compositionScaleWitness(option, type, inventory) {
         return base.createLayerPlot({ id:"comparison", source:"basis",
           plot:{ action:candidate.action, options:{ ...options, ...(data ? {data} : {}), guides:false } } });
       }
-      const dataset = captured.program.semanticSpec.datasets.find(dataset => dataset.id === (data ?? captured.program.context.currentData));
+      // The current data names a derived dataset by its owner; the owner record holds its current revision.
+      const named = data ?? captured.program.context.currentData;
+      const current = Object.values(captured.program.materializationConfigs.data ?? {})
+        .flatMap(owners => Object.entries(owners ?? {})).find(([owner]) => owner === named)?.[1].current ?? named;
+      const dataset = captured.program.semanticSpec.datasets.find(dataset => dataset.id === current);
       const base = source().createScatterPlot({ id: "basis", x: "x", y: "y", guides: false })
         .createData({ id: "adjacent-input", values: dataset.values });
       return base.createAdjacentPlot({ id: "comparison", source: "basis", share: {},
