@@ -62,7 +62,7 @@ function facade(method, editing) {
 function treemapFromRows(program, op, { data, category, value, ...plot }) {
   if (plot.layout !== undefined) {
     throw annotateError(new TypeError(`${op} draws either a layout or rows (category and value), not both.`),
-      { code: "invalid-option", reason: "option-conflict", optionPath: "layout", candidates: ["layout", "category"] });
+      { code: "invalid-option", reason: "bad-option", optionPath: "layout", candidates: ["layout", "category"] });
   }
   for (const [key, given] of [["category", category], ["value", value]]) {
     if (given === undefined) {

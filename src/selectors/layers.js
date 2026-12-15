@@ -1,4 +1,4 @@
-import { hasAction } from "../core/programActions.js";
+import { hasAction } from "./programActions.js";
 import { annotateError } from "../core/diagnostics.js";
 import { markEditAction, ownership, plotOwner } from "./markOwners.js";
 

@@ -454,6 +454,7 @@ export type {
   RectMarkOptions,
   ReplaceCompositionChildOptions,
   InsertCompositionChildOptions,
+  DensityAxisScale,
   RemoveCompositionChildOptions,
   ReorderCompositionChildrenOptions,
   RepeatChartsOptions,

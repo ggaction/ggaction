@@ -1,4 +1,4 @@
-import { hasAction } from "../core/programActions.js";
+import { hasAction } from "./programActions.js";
 const hasLayerId = (program, id) => program.semanticSpec.layers.some(layer => layer.id === id);
 
 // The parts a mark's config says it made for itself, each under the word its

@@ -3073,7 +3073,7 @@ export interface CanvasOptions {
   /** Outer height of the whole figure, with the same meaning as `width`. */
   height?: number;
   background?: string;
-  margin?: number | Partial<Record<"top" | "right" | "bottom" | "left", number>>;
+  margin?: number | "auto" | Partial<Record<"top" | "right" | "bottom" | "left", number | "auto">>;
   /** Preserve outer dimensions and authored margins while reserving guide lanes. False disables. */
   responsive?: false | ResponsiveCanvasOptions;
   /** Exact inner dimensions with automatic outer guide margins; false disables this mode. */
@@ -3180,7 +3180,7 @@ export type CartesianAxisLabelColorMap = ReadonlyArray<Readonly<{
   color: string;
 }>>;
 export interface CartesianAxisLabelStyleOptions extends AxisLabelStyleOptions {
-  /** Opt-in measured fallback (wrap, skip, rotate) on any Canvas. True takes the default policy; false removes it; "auto" returns to none authored. */
+  /** Opt-in measured fallback on any Canvas; true is the default, false removes it. */
   responsive?: boolean | "auto" | ResponsiveLabelOptions;
   /** Local text alignment before rotation; omitted edits retain existing intent. */
   align?: "left" | "center" | "right";
@@ -4170,8 +4170,13 @@ type DensityEncodingBase = Omit<DensityDataOptions, "id" | "groupBy"> & {
   target?: string;
   densityChannel?: "x" | "y";
   coordinate?: string;
-  valueScale?: NonPointQuantitativePositionScaleOptions;
+  valueScale?: NonPointQuantitativePositionScaleOptions;  /** The scale of x or y in every plot's words: the value or density scale, by densityChannel. Not with valueScale/densityScale. */
+  xScale?: DensityAxisScale;
+  yScale?: DensityAxisScale;
 };
+
+/** A density plot's x or y scale: its value scale or its density scale, by densityChannel. */
+export type DensityAxisScale = NonPointQuantitativePositionScaleOptions | NonPointZeroSupportingPositionScaleOptions;
 
 export type DensityEncodingOptions = DensityEncodingBase & (
   | {
@@ -5915,6 +5920,9 @@ export interface CreateDensityPlotOwnOptions {
   densityChannel?: "x" | "y";
   valueScale?: NonPointQuantitativePositionScaleOptions;
   densityScale?: NonPointZeroSupportingPositionScaleOptions;
+  /** The scale of x or y in every plot's words: the value or density scale, by densityChannel. Not with valueScale/densityScale. */
+  xScale?: DensityAxisScale;
+  yScale?: DensityAxisScale;
   color?: string | {
     field: string;
     fieldType?: "nominal" | "ordinal";
@@ -6153,6 +6161,9 @@ export interface EditDensityOptions {
   densityChannel?: "x" | "y";
   valueScale?: NonPointQuantitativePositionScaleOptions;
   placement?: DensityPlacement;
+  /** The scale of x or y in every plot's words: the value scale (the density scale is edited with edit<Ch>Scale). */
+  xScale?: DensityAxisScale;
+  yScale?: DensityAxisScale;
 }
 
 export interface OffsetScaleOptions {

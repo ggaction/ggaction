@@ -63,6 +63,10 @@
       ],
       "inference": [
         {
+          "input": "margin",
+          "strategy": "documented-auto"
+        },
+        {
           "input": "layout",
           "strategy": "documented-auto"
         },
@@ -99,7 +103,7 @@
         {
           "name": "margin",
           "required": false,
-          "type": "number | Partial<Record<\"bottom\" | \"left\" | \"right\" | \"top\", number>> | undefined"
+          "type": "number | \"auto\" | Partial<Record<\"bottom\" | \"left\" | \"right\" | \"top\", number | \"auto\">> | undefined"
         },
         {
           "name": "responsive",
@@ -199,6 +203,10 @@
       ],
       "inference": [
         {
+          "input": "margin",
+          "strategy": "documented-auto"
+        },
+        {
           "input": "layout",
           "strategy": "documented-auto"
         },
@@ -233,7 +241,7 @@
         {
           "name": "margin",
           "required": false,
-          "type": "number | Partial<Record<\"bottom\" | \"left\" | \"right\" | \"top\", number>> | undefined"
+          "type": "number | \"auto\" | Partial<Record<\"bottom\" | \"left\" | \"right\" | \"top\", number | \"auto\">> | undefined"
         },
         {
           "name": "responsive",
@@ -466,7 +474,7 @@
       "layer": "user-facing",
       "domain": "core",
       "summary": "Remove the active profile and rematerialize with deterministic width estimates.",
-      "signature": "removeTextMetrics(): ChartProgram;",
+      "signature": "removeTextMetrics(options?: TargetedOptions<{}>): ChartProgram;",
       "intents": [
         "remove text metrics",
         "remove",
@@ -482,7 +490,9 @@
           "existing measured text widths"
         ],
         "owns": [],
-        "idOptions": []
+        "idOptions": [
+          "target"
+        ]
       },
       "authoringRoles": [
         "H3"
@@ -495,7 +505,12 @@
         ]
       },
       "units": [],
-      "inference": [],
+      "inference": [
+        {
+          "input": "target",
+          "strategy": "explicit-current-unique-or-error"
+        }
+      ],
       "completionRequirements": {
         "state": "contextual",
         "requires": [
@@ -503,11 +518,17 @@
         ],
         "allowsEmpty": false
       },
-      "options": [],
-      "callPatterns": [
-        "removeTextMetrics()"
+      "options": [
+        {
+          "name": "target",
+          "required": false,
+          "type": "ActionTargetList | ScopedActionTarget"
+        }
       ],
-      "snippet": "program.removeTextMetrics()",
+      "callPatterns": [
+        "removeTextMetrics({ target? })"
+      ],
+      "snippet": "program.removeTextMetrics({})",
       "errors": [],
       "route": "/reference/actions/charts-data/#removetextmetrics"
     },
@@ -598,7 +619,7 @@
       "layer": "user-facing",
       "domain": "core",
       "summary": "Remove the most recently applied theme scope on that receiver.",
-      "signature": "removeTheme(): ChartProgram;",
+      "signature": "removeTheme(options?: TargetedOptions<{}>): ChartProgram;",
       "intents": [
         "remove theme",
         "remove",
@@ -614,7 +635,9 @@
           "existing program theme"
         ],
         "owns": [],
-        "idOptions": []
+        "idOptions": [
+          "target"
+        ]
       },
       "authoringRoles": [
         "H3"
@@ -635,7 +658,12 @@
         ]
       },
       "units": [],
-      "inference": [],
+      "inference": [
+        {
+          "input": "target",
+          "strategy": "explicit-current-unique-or-error"
+        }
+      ],
       "completionRequirements": {
         "state": "contextual",
         "requires": [
@@ -643,11 +671,17 @@
         ],
         "allowsEmpty": false
       },
-      "options": [],
-      "callPatterns": [
-        "removeTheme()"
+      "options": [
+        {
+          "name": "target",
+          "required": false,
+          "type": "ActionTargetList | ScopedActionTarget"
+        }
       ],
-      "snippet": "program.removeTheme()",
+      "callPatterns": [
+        "removeTheme({ target? })"
+      ],
+      "snippet": "program.removeTheme({})",
       "errors": [],
       "route": "/reference/actions/charts-data/#removetheme"
     },
@@ -15278,7 +15312,9 @@
         "idOptions": [
           "source",
           "target",
-          "coordinate"
+          "coordinate",
+          "xScale",
+          "yScale"
         ]
       },
       "authoringRoles": [
@@ -15329,6 +15365,14 @@
         },
         {
           "input": "coordinate",
+          "strategy": "explicit-current-unique-or-error"
+        },
+        {
+          "input": "xScale",
+          "strategy": "explicit-current-unique-or-error"
+        },
+        {
+          "input": "yScale",
           "strategy": "explicit-current-unique-or-error"
         }
       ],
@@ -15417,6 +15461,16 @@
           "type": "NonPointQuantitativePositionScaleOptions | undefined"
         },
         {
+          "name": "xScale",
+          "required": false,
+          "type": "DensityAxisScale | undefined"
+        },
+        {
+          "name": "yScale",
+          "required": false,
+          "type": "DensityAxisScale | undefined"
+        },
+        {
           "name": "placement",
           "required": false,
           "type": "BaselineDensityPlacement | CategoryDensityPlacement | undefined"
@@ -15428,7 +15482,7 @@
         }
       ],
       "callPatterns": [
-        "encodeDensity({ field, source?, target?, coordinate?, bandwidth?, extent?, steps?, kernel? })"
+        "encodeDensity({ field, source?, target?, coordinate?, xScale?, yScale?, bandwidth?, extent? })"
       ],
       "snippet": "program.encodeDensity({ field: \"value\" })",
       "errors": [],
@@ -15458,7 +15512,9 @@
         "owns": [],
         "idOptions": [
           "target",
-          "source"
+          "source",
+          "xScale",
+          "yScale"
         ]
       },
       "authoringRoles": [
@@ -15502,6 +15558,14 @@
         {
           "input": "extent",
           "strategy": "documented-auto"
+        },
+        {
+          "input": "xScale",
+          "strategy": "explicit-current-unique-or-error"
+        },
+        {
+          "input": "yScale",
+          "strategy": "explicit-current-unique-or-error"
         }
       ],
       "completionRequirements": {
@@ -15576,10 +15640,20 @@
           "name": "placement",
           "required": false,
           "type": "DensityPlacement | undefined"
+        },
+        {
+          "name": "xScale",
+          "required": false,
+          "type": "DensityAxisScale | undefined"
+        },
+        {
+          "name": "yScale",
+          "required": false,
+          "type": "DensityAxisScale | undefined"
         }
       ],
       "callPatterns": [
-        "editDensity({ target?, source?, field?, groupBy?, bandwidth?, extent?, steps?, kernel? })"
+        "editDensity({ target?, source?, xScale?, yScale?, field?, groupBy?, bandwidth?, extent? })"
       ],
       "snippet": "program.editDensity({ field: \"value\" })",
       "errors": [],
@@ -20064,6 +20138,10 @@
           "strategy": "documented-auto"
         },
         {
+          "input": "responsive",
+          "strategy": "documented-auto"
+        },
+        {
           "input": "colorMap",
           "strategy": "documented-auto"
         },
@@ -20156,7 +20234,7 @@
         {
           "name": "responsive",
           "required": false,
-          "type": "false | ResponsiveLabelOptions | undefined"
+          "type": "\"auto\" | boolean | ResponsiveLabelOptions | undefined"
         },
         {
           "name": "align",
@@ -20310,6 +20388,10 @@
           "strategy": "documented-auto"
         },
         {
+          "input": "responsive",
+          "strategy": "documented-auto"
+        },
+        {
           "input": "colorMap",
           "strategy": "documented-auto"
         },
@@ -20402,7 +20484,7 @@
         {
           "name": "responsive",
           "required": false,
-          "type": "false | ResponsiveLabelOptions | undefined"
+          "type": "\"auto\" | boolean | ResponsiveLabelOptions | undefined"
         },
         {
           "name": "align",
@@ -20545,6 +20627,10 @@
           "strategy": "documented-auto"
         },
         {
+          "input": "responsive",
+          "strategy": "documented-auto"
+        },
+        {
           "input": "colorMap",
           "strategy": "documented-auto"
         },
@@ -20608,7 +20694,7 @@
         {
           "name": "responsive",
           "required": false,
-          "type": "false | ResponsiveLabelOptions | undefined"
+          "type": "\"auto\" | boolean | ResponsiveLabelOptions | undefined"
         },
         {
           "name": "align",
@@ -20776,6 +20862,10 @@
           "strategy": "documented-auto"
         },
         {
+          "input": "responsive",
+          "strategy": "documented-auto"
+        },
+        {
           "input": "colorMap",
           "strategy": "documented-auto"
         },
@@ -20839,7 +20929,7 @@
         {
           "name": "responsive",
           "required": false,
-          "type": "false | ResponsiveLabelOptions | undefined"
+          "type": "\"auto\" | boolean | ResponsiveLabelOptions | undefined"
         },
         {
           "name": "align",
@@ -25368,7 +25458,7 @@
       "layer": "user-facing",
       "domain": "legend_and_title",
       "summary": "Remove the complete chart title and subtitle resource.",
-      "signature": "removeTitle(): ChartProgram;",
+      "signature": "removeTitle(options?: TargetedOptions<{}>): ChartProgram;",
       "intents": [
         "remove title",
         "remove",
@@ -25384,7 +25474,9 @@
           "existing chart title"
         ],
         "owns": [],
-        "idOptions": []
+        "idOptions": [
+          "target"
+        ]
       },
       "authoringRoles": [
         "H3"
@@ -25400,7 +25492,12 @@
         ]
       },
       "units": [],
-      "inference": [],
+      "inference": [
+        {
+          "input": "target",
+          "strategy": "explicit-current-unique-or-error"
+        }
+      ],
       "completionRequirements": {
         "state": "contextual",
         "requires": [
@@ -25408,11 +25505,17 @@
         ],
         "allowsEmpty": false
       },
-      "options": [],
-      "callPatterns": [
-        "removeTitle()"
+      "options": [
+        {
+          "name": "target",
+          "required": false,
+          "type": "ActionTargetList | ScopedActionTarget"
+        }
       ],
-      "snippet": "program.removeTitle()",
+      "callPatterns": [
+        "removeTitle({ target? })"
+      ],
+      "snippet": "program.removeTitle({})",
       "errors": [],
       "route": "/reference/actions/guides/#removetitle"
     },
@@ -33785,8 +33888,8 @@
       "options": [
         {
           "name": "id",
-          "required": true,
-          "type": "string"
+          "required": false,
+          "type": "string | undefined"
         },
         {
           "name": "program",
@@ -33810,7 +33913,7 @@
         }
       ],
       "callPatterns": [
-        "insertCompositionChild({ id, program, before?, after?, target? })"
+        "insertCompositionChild({ program, id?, before?, after?, target? })"
       ],
       "snippet": "program.insertCompositionChild({ id: \"detail\", program: chart().createCanvas({}).createData({ values: [] }), after: \"overview\" })",
       "errors": [],
@@ -40194,6 +40297,8 @@
           "id",
           "data",
           "coordinate",
+          "xScale",
+          "yScale",
           "target"
         ]
       },
@@ -40245,6 +40350,14 @@
         {
           "input": "extent",
           "strategy": "documented-auto"
+        },
+        {
+          "input": "xScale",
+          "strategy": "explicit-current-unique-or-error"
+        },
+        {
+          "input": "yScale",
+          "strategy": "explicit-current-unique-or-error"
         },
         {
           "input": "target",
@@ -40337,6 +40450,16 @@
           "name": "densityScale",
           "required": false,
           "type": "NonPointZeroSupportingPositionScaleOptions | undefined"
+        },
+        {
+          "name": "xScale",
+          "required": false,
+          "type": "DensityAxisScale | undefined"
+        },
+        {
+          "name": "yScale",
+          "required": false,
+          "type": "DensityAxisScale | undefined"
         },
         {
           "name": "color",
@@ -42548,6 +42671,7 @@
         "idOptions": [
           "id",
           "layout",
+          "data",
           "target"
         ]
       },
@@ -42572,6 +42696,10 @@
         {
           "input": "origin",
           "strategy": "documented-auto"
+        },
+        {
+          "input": "data",
+          "strategy": "explicit-current-unique-or-error"
         },
         {
           "input": "target",
@@ -42611,6 +42739,21 @@
           "type": "boolean | undefined"
         },
         {
+          "name": "data",
+          "required": false,
+          "type": "string | undefined"
+        },
+        {
+          "name": "category",
+          "required": false,
+          "type": "string | readonly string[] | undefined"
+        },
+        {
+          "name": "value",
+          "required": false,
+          "type": "string | undefined"
+        },
+        {
           "name": "cells",
           "required": false,
           "type": "(HierarchyBodyPaint & { overrides?: readonly (HierarchyNodeTarget & HierarchyBodyPaint)[] | undefined; }) | undefined"
@@ -42627,7 +42770,7 @@
         }
       ],
       "callPatterns": [
-        "createTreemapPlot({ id?, target?, layout?, origin?, clip?, cells?, labels? })"
+        "createTreemapPlot({ id?, data?, target?, layout?, origin?, clip?, category?, value? })"
       ],
       "snippet": "program.createTreemapPlot({ id: \"treemap\", layout: \"treemap-layout\", labels: {} })",
       "errors": [],

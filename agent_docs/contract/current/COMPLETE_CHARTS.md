@@ -1148,7 +1148,7 @@ Default id는 `piePlot`, lifecycle은 Aggregate create-only다.
 
 ## `createDensityPlot`
 
-`createDensityPlot({ id?, data?, coordinate?, field, groupBy?, bandwidth?, extent?, steps?, kernel?, normalization?, weight?, as?, densityChannel?, valueScale?, densityScale?, color?, area?, guides? })`.
+`createDensityPlot({ id?, data?, coordinate?, field, groupBy?, bandwidth?, extent?, steps?, kernel?, normalization?, weight?, as?, densityChannel?, valueScale?, densityScale?, xScale?, yScale?, color?, area?, guides? })`. `xScale`/`yScale`는 다른 plot과 같은 단어로 `densityChannel`에 따라 `valueScale`/`densityScale`로 읽히며 둘을 함께 쓰면 `option-renamed`다. `editDensity`에서 density 축 scale은 `unsupported-request`(`use: edit<Ch>Scale`)다.
 Default id는 `densityPlot`, lifecycle은 Aggregate create-only다.
 
 - Field는 필수 quantitative source field다. GroupBy 생략/false는 ungrouped, string은 explicit group이다.

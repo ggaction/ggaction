@@ -1531,6 +1531,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `densityChannel` | Optional | `"x" \| "y" \| undefined` |
 | `coordinate` | Optional | `string \| undefined` |
 | `valueScale` | Optional | `NonPointQuantitativePositionScaleOptions \| undefined` |
+| `xScale` | Optional | `DensityAxisScale \| undefined` |
+| `yScale` | Optional | `DensityAxisScale \| undefined` |
 | `placement` | Required in some forms | `BaselineDensityPlacement \| CategoryDensityPlacement \| undefined` |
 | `densityScale` | Optional | `NonPointZeroSupportingPositionScaleOptions \| undefined` |
 
@@ -1584,6 +1586,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `densityChannel` | Optional | `"x" \| "y" \| undefined` |
 | `valueScale` | Optional | `NonPointQuantitativePositionScaleOptions \| undefined` |
 | `placement` | Optional | `DensityPlacement \| undefined` |
+| `xScale` | Optional | `DensityAxisScale \| undefined` |
+| `yScale` | Optional | `DensityAxisScale \| undefined` |
 
 </details>
 

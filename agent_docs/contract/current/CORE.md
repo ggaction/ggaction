@@ -19,6 +19,16 @@ Current direct-action contracts for this domain. Shared notation and lifecycle r
 - Extension action(`action()`으로 등록)은 계속 `action-failed`를 받는다.
 - Evidence: `test/contracts/refusal-contract.test.js`, `test/contracts/diagnostics.test.js`.
 
+- Option vocabulary: 같은 뜻의 option은 모든 action에서 이름·값 집합·reset 단어가 하나다. 이웃 단어는
+  `src/core/optionAliases.js`의 한 table에서 읽는다(id/target, data/source, color→fill→stroke, lineWidth/strokeWidth,
+  text/title, value가 맞을 때의 order/direction·order/values, action/method, step/binStep, boundaries/binBoundaries,
+  group `bin`·`predicate`·`where`의 flat/object 양방향, `<channel>Scale`→`channel.scale`, `<x>Size`→`<x>Width`+`<x>Height`).
+  중첩 option object 안에도 같은 읽기를 적용하고, 읽기가 쓴 단어는 다시 읽지 않는다. 값 이웃: `missing`의
+  skip/drop/drop-row/omit/break와 null/empty, `align`의 center/middle·left/start·right/end. `null`은 reset marker로
+  `"auto"`로 읽고, `text: false`(title 편집)는 title 제거다. 두 단어를 함께 쓰면 `option-renamed`다. 모든 unknown
+  option/property 거부는 `invalid-option`/`unknown-option`으로 typed다. Action이 pair의 두 단어를 모두 받는 경우는
+  `test/contracts/option-vocabulary.test.js`에 뜻과 함께 적혀 있어야 한다.
+- Value format: format을 받는 모든 곳은 numeric `[$][,][.precision][f|%|e]`(예: `"$,.0f"`, `".1%"`)와 UTC `%` pattern을 받는다.
 ## Shared Cartesian admission
 
 최상위 Full/Basic action은 최종 immutable candidate의 Cartesian frame을
@@ -49,8 +59,9 @@ assignment는 concrete mark가 생기기 전까지 coordinate reference를 지�
   - Status: Implemented. 비어 있지 않은 color string이며 기본값은 `"white"`다.
   - Effect: concrete Canvas background만 바꾸며 semantic state에는 들어가지 않는다.
 - `margin`
-  - Status: Implemented. non-negative finite scalar 또는 `{ top?, right?, bottom?, left? }`다.
-    scalar는 네 방향에 broadcast되고 partial object는 기본 margin의 나머지 방향을 유지한다.
+  - Status: Implemented. non-negative finite scalar, `"auto"` 또는 `{ top?, right?, bottom?, left? }`다.
+    scalar는 네 방향에 broadcast되고 partial object는 기본 margin의 나머지 방향을 유지한다. `"auto"`(전체 또는
+    방향별)는 기본 margin이다. Reset marker `null`은 option alias table에서 `"auto"`로 읽힌다.
   - Effect: graphical materialization config의 plot bounds를 결정한다. Canvas 생성 시 아직
     consumer가 없으므로 rematerialization은 발생하지 않는다.
 - `plot`
@@ -85,7 +96,7 @@ assignment는 concrete mark가 생기기 전까지 coordinate reference를 지�
 ### Formal values — `createCanvas`
 
 - Implemented: `createCanvas({ width?: PositiveFinite; height?: PositiveFinite; background?: NonEmptyString; margin?: Margin; plot?: false | { width: PositiveFinite; height: PositiveFinite }; plotBorder?: false | { color?: NonEmptyString; lineWidth?: PositiveFinite; underlay?: boolean } } = {})`
-- Proposed (NOT IMPLEMENTED): `{ width?: "auto"; height?: "auto"; margin?: "auto" }`
+- Proposed (NOT IMPLEMENTED): `{ width?: "auto"; height?: "auto" }` (`margin: "auto"`는 구현됨)
 
 ### Value coverage — `createCanvas`
 

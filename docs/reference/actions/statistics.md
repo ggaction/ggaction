@@ -1952,6 +1952,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `densityChannel` | Optional | `"x" \| "y" \| undefined` |
 | `valueScale` | Optional | `NonPointQuantitativePositionScaleOptions \| undefined` |
 | `densityScale` | Optional | `NonPointZeroSupportingPositionScaleOptions \| undefined` |
+| `xScale` | Optional | `DensityAxisScale \| undefined` |
+| `yScale` | Optional | `DensityAxisScale \| undefined` |
 | `color` | Optional | `string \| { field: string; fieldType?: "nominal" \| "ordinal" \| undefined; scale?: NonPointCategoricalColorScaleOptions \| undefined; palette?: Palette \| undefined; layout?: "overlay" \| undefined; } \| undefined` |
 | `area` | Optional | `(StrokeStyleDetails & { clip?: boolean \| undefined; fill?: FillPaint \| undefined; opacity?: number \| undefined; stroke?: string \| undefined; strokeWidth?: number \| undefined; curve?: CurveInterpolation \| undefined; }) \| undefined` |
 | `guides` | Optional | `false \| DensityPlotGuideOptions \| undefined` |

@@ -118,7 +118,7 @@ Authored hierarchy/layout dependent와 live hierarchy plot은 먼저 명시적�
 - Draw nested rectangles from a stored treemap layout, or from rows like every other plot: `category`(field 또는 바깥에서
   안쪽 순서의 field 배열)와 `value`가 있으면 `createHierarchyData({ id: "<id>Hierarchy", data?, groupFields, value })`와
   `layoutHierarchy({ id: "<id>Layout", method: "treemap" })`를 만든 뒤 그 layout을 그린다. `layout`과 함께 쓰면
-  `option-conflict`, 둘 중 하나가 없으면 `role-missing`(`use: "createTreemapPlot"`)이다.
+  `bad-option`, 둘 중 하나가 없으면 `role-missing`(`use: "createTreemapPlot"`)이다.
 - The omitted first ID is `treemapPlot`; another owner needs an explicit ID. The layout must use method treemap. Cells default to fill #3b82f6, stroke #ffffff, width 1 and opacity 1. Origin and clipping match tree plots. Internal labels are hidden when padding leaves no label band; zero-value rectangles retain finite zero-area geometry.
 
 ### Formal values — `createTreemapPlot`

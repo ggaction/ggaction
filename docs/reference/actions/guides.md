@@ -573,7 +573,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `fontSize` | Optional | `number \| undefined` |
 | `fontFamily` | Optional | `string \| undefined` |
 | `fontWeight` | Optional | `string \| number \| undefined` |
-| `responsive` | Optional | `false \| ResponsiveLabelOptions \| undefined` |
+| `responsive` | Optional | `"auto" \| boolean \| ResponsiveLabelOptions \| undefined` |
 | `align` | Optional | `"center" \| "left" \| "right" \| undefined` |
 | `colorMap` | Optional | `"auto" \| CartesianAxisLabelColorMap \| undefined` |
 | `flush` | Optional | `boolean \| undefined` |
@@ -623,7 +623,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `fontSize` | Optional | `number \| undefined` |
 | `fontFamily` | Optional | `string \| undefined` |
 | `fontWeight` | Optional | `string \| number \| undefined` |
-| `responsive` | Optional | `false \| ResponsiveLabelOptions \| undefined` |
+| `responsive` | Optional | `"auto" \| boolean \| ResponsiveLabelOptions \| undefined` |
 | `align` | Optional | `"center" \| "left" \| "right" \| undefined` |
 | `colorMap` | Optional | `"auto" \| CartesianAxisLabelColorMap \| undefined` |
 | `flush` | Optional | `boolean \| undefined` |
@@ -667,7 +667,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `fontSize` | Optional | `number \| undefined` |
 | `fontFamily` | Optional | `string \| undefined` |
 | `fontWeight` | Optional | `string \| number \| undefined` |
-| `responsive` | Optional | `false \| ResponsiveLabelOptions \| undefined` |
+| `responsive` | Optional | `"auto" \| boolean \| ResponsiveLabelOptions \| undefined` |
 | `align` | Optional | `"center" \| "left" \| "right" \| undefined` |
 | `colorMap` | Optional | `"auto" \| CartesianAxisLabelColorMap \| undefined` |
 | `flush` | Optional | `boolean \| undefined` |
@@ -716,7 +716,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `fontSize` | Optional | `number \| undefined` |
 | `fontFamily` | Optional | `string \| undefined` |
 | `fontWeight` | Optional | `string \| number \| undefined` |
-| `responsive` | Optional | `false \| ResponsiveLabelOptions \| undefined` |
+| `responsive` | Optional | `"auto" \| boolean \| ResponsiveLabelOptions \| undefined` |
 | `align` | Optional | `"center" \| "left" \| "right" \| undefined` |
 | `colorMap` | Optional | `"auto" \| CartesianAxisLabelColorMap \| undefined` |
 | `flush` | Optional | `boolean \| undefined` |
@@ -2198,15 +2198,19 @@ omitted properties remain unchanged. [Titles](../../api/titles.md)
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
 ```typescript
-removeTitle(): ChartProgram;
+removeTitle(options?: TargetedOptions<{}>): ChartProgram;
 ```
+
+Named option contracts: [`TargetedOptions`](./../types.md#type-targetedoptions).
 
 <details markdown="1">
 <summary>Declared options</summary>
 
 Generated from the current TypeScript declaration. Union branches can require different combinations; optional does not mean every combination is valid.
 
-This action takes no named options.
+| Option | Presence | Type |
+| --- | --- | --- |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 

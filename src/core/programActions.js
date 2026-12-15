@@ -4,12 +4,14 @@ import { annotateError } from "./diagnostics.js";
 // of the full entry with a typed refusal instead of a bare `TypeError`, so
 // such a name is a function on it that only refuses; a capability question
 // ("does this program edit plots?") asks here, never `typeof`.
-const UNAVAILABLE = new WeakSet();
+// The stand-in is marked with a registered symbol, so a layer that may not
+// import core (selectors) asks the same question in src/selectors/programActions.js.
+export const ENTRY_ACTION = Symbol.for("ggaction.entryAction");
 
 /** Whether `program` runs the action `name` (a refusing full-entry stand-in does not). */
 export function hasAction(program, name) {
   const value = program?.[name];
-  return typeof value === "function" && !UNAVAILABLE.has(value);
+  return typeof value === "function" && value[ENTRY_ACTION] === undefined;
 }
 
 /**
@@ -26,7 +28,7 @@ export function refuseActionsOfEntry(ProgramClass, names, { entry, continueWith 
         `Continue the same program there with ${continueWith}, then call ${name}.`),
       { code: "incompatible-resource", reason: "entry-action", action: name, operation: name, expected: entry });
     };
-    UNAVAILABLE.add(refuse);
+    Object.defineProperty(refuse, ENTRY_ACTION, { value: entry });
     Object.defineProperty(ProgramClass.prototype, name, { configurable: true, writable: true, enumerable: false, value: refuse });
   }
 }
