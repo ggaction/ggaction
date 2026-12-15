@@ -6,6 +6,7 @@ import { serializeProgram, deserializeProgram } from "../../../../src/persistenc
 import { renderToSVG } from "../../../../src/renderers/svg.js";
 import { buildActionRelationshipPrograms } from "../../../../scripts/action-relationship-source.js";
 import { hasAction } from "../../../../src/core/programActions.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 const rows = [{ x: 1, y: 2, group: "a" }, { x: 2, y: 5, group: "b" }];
 function points(values = rows) {
@@ -102,9 +103,9 @@ test("source revision preserves renderer output across the complete action corpu
       // direct revision of the rows they read says so and changes nothing.
       const bounded=(p.semanticSpec.resources??[]).filter(r=>r.kind==="edge-route"&&r.algorithmVersion==="2");
       if(bounded.length>0&&readsRoutes(p,d.id,bounded)){
-        const before=JSON.stringify(p);
+        const before=stateSnapshot(p);
         assert.throws(()=>p.reviseData({source:d.id,id:`sourceRevision${index}`,values:d.values}),/prepareGraphEdgeRoutes/);
-        assert.equal(JSON.stringify(p),before);
+        assertStateUnchanged(p,before);
         prepared++;
         continue;
       }

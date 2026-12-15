@@ -210,12 +210,22 @@ function libraryProgram(program) {
   return proto === null || proto === Object.getPrototypeOf(program) ? program : new proto.constructor({ ...program });
 }
 
-function trial(program, action, options, address = "target") {
+// How many items a chart draws, its views included.
+function drawnItems(program) {
+  const own = Object.values(program.graphicSpec?.objects ?? {}).reduce((count, object) => count + (object.items?.length ?? 0), 0);
+  return Object.values(program.children ?? {}).reduce((count, child) => count + drawnItems(child), own);
+}
+
+// `drawing`: a call that runs and draws nothing more is "hollow" (a mark
+// with nothing bound to it): it made nothing a reader would see.
+function trial(program, action, options, address = "target", drawing = false) {
   trials += 1;
   try {
     const base = libraryProgram(program);
+    const made = base[action](options);
     // A call that leaves the chart as it is makes nothing: it asks for what to make.
-    return base[action](options) === base ? "asks" : "runs";
+    if (made === base) return "asks";
+    return drawing && drawnItems(made) <= drawnItems(base) ? "hollow" : "runs";
   }
   catch (error) {
     const details = getErrorDetails(error) ?? {};
@@ -346,10 +356,15 @@ function verifiedUse(operation, args, details, program, error) {
     }
   }
   const offered = [...alternativeUses(error), ...(missing && Object.hasOwn(ACTION_MAKERS, operation) ? ACTION_MAKERS[operation] : [])];
+  // A maker that draws, or asks for what to draw, makes what is missing. One
+  // that runs and draws nothing (an empty mark) comes after the editor of
+  // the mark that is there.
+  let hollow;
   for (const maker of offered) {
     if (!callable(maker) || maker === details.use) continue;
-    const verdict = trial(program, maker, {});
+    const verdict = trial(program, maker, {}, "target", true);
     if (verdict === "runs" || verdict === "asks") return { use: maker };
+    if (verdict === "hollow") { hollow ??= maker; continue; }
     if (missing && callable(verdict.use) && ["runs", "asks"].includes(trial(program, verdict.use, {}))) return { use: verdict.use };
   }
   // Nothing makes what the edit lacks on this chart: the mark that is there
@@ -359,6 +374,7 @@ function verifiedUse(operation, args, details, program, error) {
     const verdict = trial(program, details.use, address === undefined ? {} : { [key]: address }, key);
     if (verdict === "runs" || verdict === "asks") return undefined;
   }
+  if (hollow !== undefined) return { use: hollow };
   return details.use === undefined ? undefined : { use: undefined };
 }
 
