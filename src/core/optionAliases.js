@@ -90,8 +90,11 @@ const ROUTES = Object.freeze({
 });
 
 /** The words an author may have meant by `key`, in the order they are tried. */
-export function neighbouringOptionNames(key) {
-  const named = NEIGHBOURS.get(key) ?? [];
+export function neighbouringOptionNames(key, operation) {
+  // A create names what it makes `id`; its `target` can only be the mark it
+  // is about, which a create calls its `source` (the mark labels attach to).
+  const named = [...(NEIGHBOURS.get(key) ?? []),
+    ...(key === "target" && /^create[A-Z]/.test(operation ?? "") ? ["source"] : [])];
   // A plural of a part (`bars`, `points`, `labels`) and its singular name one part.
   const number = key.endsWith("s") && key.length > 2 ? key.slice(0, -1) : `${key}s`;
   return [...named, number];
@@ -154,13 +157,13 @@ export function refusedOptionValue(error, args) {
  * - a size that is a width and a height (`minPlotSize`).
  * A reading whose word is written too is `saidTwice`.
  */
-export function neighbouringReadings(key, object, { create = false } = {}) {
+export function neighbouringReadings(key, object, { create = false, operation } = {}) {
   const value = object[key];
   const rest = Object.fromEntries(Object.entries(object).filter(([name]) => name !== key));
   const readings = [];
   // A create names what it makes `id`; a `target` there may mean a mark it is
   // about, so that word is never read as the new id.
-  for (const name of neighbouringOptionNames(key).filter(name => !(name === "id" && create) && pairHolds(key, name, value))) {
+  for (const name of neighbouringOptionNames(key, create ? operation : undefined).filter(name => !(name === "id" && create) && pairHolds(key, name, value))) {
     readings.push(Object.hasOwn(object, name)
       ? { saidTwice: name, words: [name] }
       : { object: Object.fromEntries(Object.entries(object).map(([word, said]) => [word === key ? name : word, said])), words: [name], renamed: name });

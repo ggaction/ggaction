@@ -1,3 +1,5 @@
+import { groupGivesWayToColor } from "./roleWords.js";
+import { requireMaterializedDataset } from "../../selectors/datasets.js";
 import { validateLineMissing } from '../../grammar/lineMissing.js';
 import { plotMissing } from './missing.js';
 import { assertFacadePositionFrame } from "./frame.js";
@@ -59,7 +61,9 @@ export const createLinePlot = /* @__PURE__ */ action(
     const y = normalizeFieldEncoding(args.y, "createLinePlot y");
     const color = normalizeEncoding(args.color, "createLinePlot color");
     const strokeDash = normalizeStrokeDashEncoding(args.strokeDash);
-    const groupBy = args.groupBy === undefined
+    // Groups a colour would split give way to it (roleWords groupGivesWayToColor).
+    const groupBy = args.groupBy === undefined ||
+      groupGivesWayToColor(requireMaterializedDataset(this, data).values, args.groupBy, args.color)
       ? undefined
       : normalizeGroupFields(args.groupBy);
     const guides = normalizeGuides(args.guides, "createLinePlot");

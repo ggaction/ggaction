@@ -1,3 +1,5 @@
+import { groupGivesWayToColor } from "../../charts/roleWords.js";
+import { plotRecord } from "../../charts/plotRecord.js";
 import { requireColumn } from "../../../grammar/scales/fields.js";
 import { releaseEncoding } from "../encodedProperty.js";
 import { removeEncoding } from "../remove.js";
@@ -118,6 +120,16 @@ const encodeColor = /* @__PURE__ */ action(
       "color mark"
     );
     const dataset = applyRequestedItemMissingPolicy(layer, sourceDataset, args.field);
+    // A plot's paths grouped within their colours (a line plot's `groupBy`):
+    // a colour the groups would split is the series, and the groups give way
+    // to it, as createLinePlot({ groupBy, color }) and editPlot({ color }) draw
+    // it (charts/plots.js restateSeries). Groups bound with encodeGroup on a
+    // mark are the author's channel and stay.
+    const group = layer.encoding?.group?.field;
+    if (["line", "area"].includes(layer.mark.type) && plotRecord(this, layer.id)?.options?.groupBy === group &&
+      groupGivesWayToColor(dataset.values, group, args.field)) {
+      return invokeWrappedActionImplementation(encodeColor, removeEncoding.call(this, { target, channel: "group" }), args);
+    }
     const baseline = withoutConstantColor(this, layer);
     assertNoConstantColor(baseline, layer);
     const densityTransform = dataset.transform?.length === 1 &&

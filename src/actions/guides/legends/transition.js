@@ -44,6 +44,33 @@ function categoricalFamilyCustom(program, kind, stored) {
     order !== undefined;
 }
 
+// What a legend keeps when it changes family (a colour legend that becomes a
+// gradient): where the author put it, its label and title text style, its
+// border and alignment, and an offset the author set. With `release` (the
+// channel took a new field) spacing the old family inferred is its own.
+function familySettings(stored, from, release) {
+  const categorical = ["color", "stroke"].includes(from);
+  const defaults = from.toLowerCase().endsWith("gradient")
+    ? normalizeContinuousLegend({ position: stored.position }, "gradient")
+    : normalizeIntervalLegend({ position: stored.position });
+  const familyLabelOffset = categorical ? 8 : defaults.labels?.offset;
+  const { offset: labelOffset, ...labelStyle } = stored.labels ?? {};
+  const labels = stored.labels === undefined ? undefined
+    : release && labelOffset === familyLabelOffset ? labelStyle : stored.labels;
+  return {
+    position: stored.position, labels, titleStyle: stored.titleStyle, border: stored.border,
+    align: stored.align, ...(release && stored.inferredOffset === true ? {} : { offset: stored.offset }),
+    titlePosition: from === "gradient" && stored.representation === "symbols" ? "top" : stored.titlePosition
+  };
+}
+
+// The same rule for a legend a plot rebuild drew in another family: the
+// stored settings of the replaced legend (`kind`) that cross into the new one.
+export function familyCarriedLegendSettings(stored, kind) {
+  const settings = familySettings(stored, kind, true);
+  return Object.fromEntries(Object.entries(settings).filter(([, value]) => value !== undefined));
+}
+
 function planChannelLegendTransition(program, scale, nextType, channel, requestedRelease = false) {
   const from = family(channel, scale.type), to = family(channel, nextType);
   if (from === undefined || to === undefined || from === to) return undefined;
@@ -103,15 +130,9 @@ function planChannelLegendTransition(program, scale, nextType, channel, requeste
   // author's: the new legend takes its own family's, as a legend created for
   // the new scale does. Editing the scale's type keeps the field and the
   // legend: there its spacing carries over as it stands.
-  const familyLabelOffset = categorical ? 8 : defaults.labels?.offset;
-  const { offset: labelOffset, ...labelStyle } = stored.labels ?? {};
-  const labels = stored.labels === undefined ? undefined
-    : release && labelOffset === familyLabelOffset ? labelStyle : stored.labels;
   const args = {
-    target: stored.target, channels: [channel], position: stored.position,
-    labels, titleStyle: stored.titleStyle, border: stored.border,
-    align: stored.align, ...(release && stored.inferredOffset === true ? {} : { offset: stored.offset }),
-    titlePosition: sampledColor ? "top" : stored.titlePosition,
+    target: stored.target, channels: [channel],
+    ...familySettings(stored, from, release),
     ...(released ? {} : normalizeLegendSpacing(stored)),
     ...(stored.inferredTitle ? {} : { title: stored.title })
   };

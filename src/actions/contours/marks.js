@@ -72,7 +72,7 @@ function facade(editing) {
         let next = findCoordinate(candidate, coordinate.id) ? candidate : candidate.createCoordinate(coordinate);
         next = next.editSemantic({ property: `layer[${id}].mark.type`, value: "contour" })
           .editSemantic({ property: `layer[${id}].coordinate`, value: coordinate.id })
-          .editSemantic({ property: `layer[${id}].contourBinding`, value: layer.contourBinding })._withMarkConfig(id, { contour: config });
+          .editSemantic({ property: `layer[${id}].contourBinding`, value: layer.contourBinding })._withMarkConfig(id, { ...this.markConfigs[id], contour: config });
         if (previous?.encoding.color !== undefined && color === false) next = next.editSemantic({ property: `layer[${id}].encoding.color`, remove: true });
         for (const [channel, value] of Object.entries(encoding)) for (const [property, field] of Object.entries(value)) {
           next = next.editSemantic({ property: `layer[${id}].encoding.${channel}.${property}`, value: field });

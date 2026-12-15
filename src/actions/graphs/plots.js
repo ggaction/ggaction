@@ -46,7 +46,7 @@ function facade(editing) {
       return this.editSemantic({ property: `layer[${id}].mark.type`, value: "graph" })
         .editSemantic({ property: `layer[${id}].graphBinding`, value: layer.graphBinding })
         .editSemantic({ property: `layer[${id}].graphLabels`, value: layer.graphLabels })
-        ._withMarkConfig(id, { graphPlot: normalized.config }).materializeGraphPlot({ id });
+        ._withMarkConfig(id, { ...this.markConfigs[id], graphPlot: normalized.config }).materializeGraphPlot({ id });
     });
 }
 export const createGraphPlot = /* @__PURE__ */ facade(false);

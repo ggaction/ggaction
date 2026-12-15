@@ -97,9 +97,11 @@ test("invalid area layout edits preserve every state and caller input", () => {
     { operation: () => p.layoutSeries({ mode: "stack", extra: true }) },
     { operation: () => p.encodeY2({ datum: 1 }).layoutSeries({ mode: "stack" }) },
     { operation: () => p.layoutSeries({ mode: "stack" }).removeEncoding({ channel: "group" }) },
-    { operation: () => p.layoutSeries({ mode: "stack" }).encodeY2({ datum: 1 }) },
-    { operation: () => p.encodeColor({ field: "category" }) }
+    { operation: () => p.layoutSeries({ mode: "stack" }).encodeY2({ datum: 1 }) }
   ]);
+  // A colour the plot's groups would split is the series: the groups give
+  // way to it, as createAreaPlot({ groupBy, color }) draws it.
+  assert.equal(layer(p.encodeColor({ field: "category" })).encoding.group.field, "category");
   assert.throws(() => area(rows.filter((_, i) => i !== 3), { layout: "stack" }), /aligned/);
   assert.throws(() => area([...rows, rows[0]], { layout: "stack" }), /unique/);
   assert.throws(() => area(rows.map(row => ({ ...row, value: -1 })), { layout: "fill" }), /non-negative/);

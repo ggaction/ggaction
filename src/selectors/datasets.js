@@ -1,5 +1,6 @@
 import { annotateError } from "../core/diagnostics.js";
 
+
 export function findDataset(program, id) {
   return program.semanticSpec.datasets.find(dataset => dataset.id === id);
 }
@@ -145,6 +146,30 @@ function currentOwnerMatches(program, id) {
   );
 }
 
+// A derived dataset keeps one logical name, its owner's, through its
+// revisions; each revision is a physical dataset named after it. State a later
+// call reads (the current data, inspection, refusals) names data by the
+// owner, and a reader of that state resolves the owner to its current revision.
+function ownerRevisionRecords(program) {
+  return Object.values(program?.materializationConfigs?.data ?? {}).flatMap(owners =>
+    Object.entries(owners ?? {}).filter(([, config]) => typeof config?.current === "string"));
+}
+
+/** The name a request gives the dataset `id`: its owner when `id` is that owner's current revision. */
+export function datasetName(program, id) {
+  if (typeof id !== "string") return id;
+  const owned = ownerRevisionRecords(program).find(([owner, config]) => config.current === id && owner !== id);
+  return owned === undefined ? id : owned[0];
+}
+
+/** The dataset the current data names now: an owner's current revision. */
+export function currentDataId(program) {
+  const id = program?.context?.currentData;
+  if (typeof id !== "string") return id;
+  const matches = ownerRevisionRecords(program).filter(([owner]) => owner === id);
+  return matches.length === 1 ? matches[0][1].current : id;
+}
+
 export function hasDatasetOwner(program, id) {
   return currentOwnerMatches(program, id).length > 0;
 }
@@ -268,7 +293,7 @@ export function requireMaterializedDataset(program, id) {
 }
 
 export function resolveMaterializedDataset(program, requested, label = "Data") {
-  const id = requested ?? program.context.currentData;
+  const id = requested ?? currentDataId(program);
   if (id !== undefined) return requireMaterializedDataset(program, id);
   const candidates = program.semanticSpec.datasets.filter(dataset => Array.isArray(dataset.values));
   if (candidates.length !== 1) throw annotateError(new Error(`${label} must be explicit unless one materialized dataset exists.`), {

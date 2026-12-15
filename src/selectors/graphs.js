@@ -1,3 +1,4 @@
+import { currentDataId } from "./datasets.js";
 import { annotateError } from "../core/diagnostics.js";
 import { resolveInputReference, requireStoredResource } from "./resources.js";
 import { resolveLayoutResource } from "./layouts.js";
@@ -36,7 +37,7 @@ export function resolveGraphLayerResources(program, layer) {
 export function resolveGraphSourceData(program, target) {
   const eligible = dataset => Array.isArray(dataset.values);
   if (target !== undefined) return requireMaterializedDataset(program, target);
-  const current = program.semanticSpec.datasets.find(dataset => dataset.id === program.context.currentData && eligible(dataset));
+  const current = program.semanticSpec.datasets.find(dataset => dataset.id === currentDataId(program) && eligible(dataset));
   if (current !== undefined) return current;
   const candidates = program.semanticSpec.datasets.filter(eligible);
   if (candidates.length !== 1) throw annotateError(new Error("An explicit graph data id is required unless one materialized dataset exists."), {

@@ -1,3 +1,4 @@
+import { currentDataId } from "../../selectors/datasets.js";
 import { editLayout, resolveLayoutRouteUpdate, prepareLayoutRouteUpdate } from "../layouts/index.js";
 import { editGraphData, editedObservedGraphResource } from "./resources.js";
 import { editInferredGraphData, nativeInferenceResource } from "./inference.js";
@@ -37,7 +38,7 @@ const DERIVED_ALIASES = Object.freeze({ ...Object.fromEntries(Object.entries(EDI
   editBin2DData, editRegressionStatisticsData });
 // A derived owner's dataset and its current materialized revision.
 function derivedSeeds(program, target) {
-  if (target === undefined) return typeof program.context.currentData === "string" ? [program.context.currentData] : [];
+  if (target === undefined) return typeof currentDataId(program) === "string" ? [currentDataId(program)] : [];
   const ids = findDataset(program, target) === undefined ? [] : [target];
   for (const family of Object.values(program.materializationConfigs.data ?? {})) {
     const current = family !== null && typeof family === "object" && Object.hasOwn(family, target) ? family[target]?.current : undefined;

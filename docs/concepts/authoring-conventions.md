@@ -42,8 +42,11 @@ an ID even when only one resource exists.
 
 `undefined`, omission, `false`, `[]`, and `"auto"` are not interchangeable. A reset token
 is valid only where its option type declares it. An empty category display map, for
-example, stores an explicit empty map; `labelMap:"auto"` removes that map. Do not
-apply one editor's merge or no-op policy to every other editor.
+example, stores an explicit empty map; `labelMap:"auto"` removes that map. A nested
+style object an editor already holds (a Canvas `plotBorder`, a legend `symbol`, a
+plot's `labels` or `titleStyle`) is patched by a partial object: the keys it names
+change and the authored ones it omits stay. `false` removes the object where its
+option type declares `false`; a later object then starts from the defaults.
 
 ## Design decisions and failure atomicity
 

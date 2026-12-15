@@ -78,8 +78,8 @@ export function resolveGraphPlot(program, layer, config, { animationGeometry = f
   model.nodes.forEach((node, index) => {
     const key = graphItemKey(layer, graph, "node", node.key), properties = { ...located.get(node.key), ...bodyStyle(config.nodes, nodeStyles, node.key) };
     const item = { key, topology: "", role: "node", properties, graphicIndices: [graphics.length], graphicRoles: ["body"], lineage, ...memberItem(node, nodesData),
-      fields: { ...inference, ...Object.fromEntries(Object.entries(node.attributes).map(([name, value]) => [`attribute:${name}`, value])), kind: "node", key: rawKeys.get(node.key),
-        degree: degrees.get(node.key), incoming: model.adjacency[index].incoming.length, outgoing: model.adjacency[index].outgoing.length, origin: graph.provenance.origin } };
+      fields: nodeFields({ ...inference, kind: "node", key: rawKeys.get(node.key),
+        degree: degrees.get(node.key), incoming: model.adjacency[index].incoming.length, outgoing: model.adjacency[index].outgoing.length, origin: graph.provenance.origin }, node.attributes) };
     graphics.push({ type: "circle", properties, identity: { key, topology: "", role: "body", lineage } });
     items.push(item); nodeItems.set(node.key, item);
   });
@@ -102,4 +102,17 @@ export function resolveGraphPlot(program, layer, config, { animationGeometry = f
     ...(animationGeometry ? { animation: { origin, labelOffset: config.labels?.offset ?? [0, 0], edgeStyle: resolvedEdgeStyle,
       nodes: positions.map(node => ({ key: node.key, x: node.x, y: node.y, radius: radii.get(node.key) })), routeResource } } : {}),
     diagnostics: [...targets].filter(key => !known.has(key)).map(key => ({ code: "orphan-style", key })) }, config.view);
+}
+
+// A node is selected by its attributes as the data names them, and always as
+// `attribute:<name>`. A name the graph uses for its own metadata (kind, key,
+// degree, origin, ...) keeps that meaning; selecting by it where an attribute
+// has the same name is ambiguous, and is refused (see view.js).
+function nodeFields(metadata, attributes) {
+  const fields = { ...metadata };
+  for (const [name, value] of Object.entries(attributes)) {
+    fields[`attribute:${name}`] = value;
+    if (!Object.hasOwn(metadata, name)) fields[name] = value;
+  }
+  return fields;
 }

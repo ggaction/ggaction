@@ -1,6 +1,7 @@
 import { scaleFieldFormat } from "../../../selectors/datasets.js";
 import { annotateError } from "../../../core/diagnostics.js";
 import { valuesFromTickConfig, assertGuideValuesInDomain } from "../../../materialization/guides/tickValues.js";
+import { inferHistogramBoundaries } from "../tickValues.js";
 import { withDeferredAxisLabelSync } from "../../../materialization/guides/axisLabelSync.js";
 import { assertAxisFrame, previewAxisFrame } from "./frame.js";
 import { canvasAdoptsLabelFallback, normalizeResponsiveLabels } from "../../../grammar/responsiveLabels.js";
@@ -378,9 +379,12 @@ function makeCreate(channel) {
     const hasValues = Object.hasOwn(args, "values");
     const hasCount = Object.hasOwn(args, "count");
     const resolvedScale = this.resolvedScales[scale];
-    const inferredDiscreteValues = !hasValues && !hasCount && ticks === undefined &&
-      ["ordinal", "band", "point"].includes(resolvedScale?.type)
-      ? resolvedScale.domain
+    // Labels made without ticks take the values the axis's own ticks would:
+    // a discrete domain, or a histogram's bin boundaries.
+    const inferredDiscreteValues = !hasValues && !hasCount && ticks === undefined
+      ? ["ordinal", "band", "point"].includes(resolvedScale?.type)
+        ? resolvedScale.domain
+        : inferHistogramBoundaries(this, channel, scale)
       : undefined;
     const mode = hasValues || inferredDiscreteValues !== undefined
       ? "values"

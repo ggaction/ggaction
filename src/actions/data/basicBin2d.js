@@ -1,3 +1,4 @@
+import { currentDataId } from "../../selectors/datasets.js";
 import { closedAction } from "../../core/action.js";
 import { validateUserId } from "../../core/identifiers.js";
 
@@ -22,7 +23,7 @@ export const createBasicBin2DData = /* @__PURE__ */ closedAction(
       throw new Error(`2D bin owner "${owner}" already exists.`);
     }
     const source = validateUserId(
-      args.source ?? this.context.currentData,
+      args.source ?? currentDataId(this),
       "Source dataset id"
     );
     const dataset = findDataset(this, source);

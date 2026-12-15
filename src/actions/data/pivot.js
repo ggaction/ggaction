@@ -1,3 +1,4 @@
+import { currentDataId } from "../../selectors/datasets.js";
 import { closedAction } from "../../core/action.js";
 import { validateUserId } from "../../core/identifiers.js";
 import { derivePivotRows, normalizePivotTransform } from "../../grammar/pivot.js";
@@ -17,7 +18,7 @@ export const createPivotData = /* @__PURE__ */ closedAction(
   function(args = {}) {
     const id = validateUserId(args.id, "Pivot dataset id");
     const source = resolveDatasetReference(this,
-      validateUserId(args.source ?? this.context.currentData, "Pivot source dataset id"),
+      validateUserId(args.source ?? currentDataId(this), "Pivot source dataset id"),
       "Pivot source dataset");
     const { id: _id, source: _source, ...options } = args;
     const transform = normalizePivotTransform(options, source.values);

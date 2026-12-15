@@ -89,6 +89,7 @@ export function resolveIntervalConfig(program, stored, channel = "color") {
       ...stored,
       target: layer.id,
       scale: encoding.scale,
+      ...(typeof encoding.field === "string" ? { field: encoding.field } : {}),
       title: stored.inferredTitle ? fieldTitle(program, layer.data, encoding.field) : stored.title,
       labels: shownLabels(program, layer.data, encoding.field, stored.labels)
     } };

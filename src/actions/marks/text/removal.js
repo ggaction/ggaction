@@ -45,6 +45,10 @@ function resolveAttachedLabelTargets(program, args) {
   if (hasTarget) {
     const target = validateUserId(args.target, "Attached label id");
     const layer = findLayer(program, target);
+    // A target that names the labelled mark (a plot) names its labels.
+    if (!isSourceOwnedText(layer) && isTextSource(layer) && attachedLabels(program, target).length > 0) {
+      return attachedLabels(program, target);
+    }
     if (!isSourceOwnedText(layer) || !isTextSource(findLayer(program, layer.source))) {
       throw new Error(`Unknown attached label target "${target}".`);
     }

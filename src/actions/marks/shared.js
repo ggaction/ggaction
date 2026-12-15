@@ -1,3 +1,4 @@
+import { currentDataId } from "../../selectors/datasets.js";
 import { hasAction } from "../../core/programActions.js";
 import { materializeFillItems } from "../../materialization/fillPaint.js";
 import { materializeMarkOutput } from "../../materialization/markOutput.js";
@@ -29,7 +30,7 @@ export function validateMarkOptions(args, supported, operation) {
 export function resolveMarkData(program, requested) {
   const data = Object.hasOwn(requested, "data")
     ? validateUserId(requested.data, "Dataset id")
-    : program.context.currentData;
+    : currentDataId(program);
 
   if (data === undefined) {
     throw new Error("Mark creation requires data or a current dataset.");
@@ -235,7 +236,7 @@ function eligibleLayeredSource(program, layer, requestedData, markType) {
 
 export function resolveLayeredMarkInheritance(program, requested = {}, markType) {
   if (Object.hasOwn(requested, "data")) return undefined;
-  const requestedData = program.context.currentData;
+  const requestedData = currentDataId(program);
   const eligible = program.semanticSpec.layers.filter(layer =>
     eligibleLayeredSource(program, layer, requestedData, markType)
   );

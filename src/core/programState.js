@@ -52,7 +52,7 @@ export function releaseNamedResourceOwnership(program, { kind, id, dataOwner }) 
     materializationConfigs,
     ["rowProvenance", dataOwner?.current ?? id]
   ).value;
-  const context = program.context.currentData === id
+  const context = (program.context.currentData === id || dataOwner?.current === id && program.context.currentData === dataOwner?.owner)
     ? freezeOwned({ ...program.context, currentData: undefined })
     : program.context;
   if (context === program.context && materializationConfigs === program.materializationConfigs) return program;

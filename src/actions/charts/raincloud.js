@@ -323,13 +323,17 @@ function buildRaincloud(program, config) {
   if (ownerId === undefined) throw new Error("Raincloud requires at least one enabled component.");
   const guideTarget = [config.childIds.points, config.childIds.cloud, config.childIds.summary]
     .find(id => findLayer(next, id) !== undefined);
-  next = applyFacadeGuides(next, config.guides, guideTarget, config.guides);
   const ownedChildIds = [config.childIds.cloud, config.childIds.summary, config.childIds.points]
     .filter(id => findLayer(next, id) !== undefined);
-  return next._withMarkConfig(ownerId, {
+  // The parts are the raincloud's before its guides are drawn: the guides a
+  // raincloud draws unasked are a distribution plot's (a grid along its
+  // values, as a box or violin draws), not those of its points alone.
+  next = next._withMarkConfig(ownerId, {
     ...next.markConfigs[ownerId],
     raincloudPlot: { ...original, ownedData: prepared.ownedData, ownerId, ownedChildIds, materialized: true }
-  })._withContext({ currentMark: ownerId, currentData: config.source });
+  });
+  next = applyFacadeGuides(next, config.guides, guideTarget, config.guides);
+  return next._withContext({ currentMark: ownerId, currentData: config.source });
 }
 
 function normalizeCreate(program, args, operation) {

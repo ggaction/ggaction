@@ -1,3 +1,4 @@
+import { currentDataId } from "../../../selectors/datasets.js";
 import { applyMarkBlend } from "../blend.js";
 import { validateRequestedMarkBlend } from "../../../grammar/markBlend.js";
 import { requestedMarkOutline } from "../../../grammar/markOutline.js";
@@ -53,7 +54,7 @@ export const createPointMark = /* @__PURE__ */ action(
     const { data, dataset } = resolveMarkData(this, {
       ...args,
       ...(args.data === undefined &&
-        this.context.currentData === undefined &&
+        currentDataId(this) === undefined &&
         inherited?.data !== undefined
         ? { data: inherited.data }
         : {})

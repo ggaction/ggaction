@@ -69,7 +69,7 @@ function facade(editing) {
         next = next.editSemantic({ property: `layer[${id}].mark.type`, value: "calendar" })
           .editSemantic({ property: `layer[${id}].coordinate`, value: coordinate.id })
           .editSemantic({ property: `layer[${id}].calendarBinding`, value: layer.calendarBinding })
-          .editSemantic({ property: `layer[${id}].calendarLabels`, value: layer.calendarLabels })._withMarkConfig(id, { calendarPlot: normalized.config });
+          .editSemantic({ property: `layer[${id}].calendarLabels`, value: layer.calendarLabels })._withMarkConfig(id, { ...this.markConfigs[id], calendarPlot: normalized.config });
         if (previous?.encoding?.color !== undefined && color === false) next = next.editSemantic({ property: `layer[${id}].encoding.color`, remove: true });
         if (encoding.color !== undefined) for (const [property, value] of Object.entries(encoding.color)) next = next.editSemantic({ property: `layer[${id}].encoding.color.${property}`, value });
         if (definition !== undefined) next = applyEncodingScale(next, definition, options, { reassignment: editing });

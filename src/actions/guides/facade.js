@@ -10,8 +10,10 @@ import { scopeFacadeAxes, planFacadeAxes } from "./facadeAxes.js";
 import { assertGuideOptions, guideConflict, resolveStoredGuideCoordinate, statedAbout } from "./reuse.js";
 import { planFacadeLegend } from "./facadeLegend.js";
 import { createLegendFromPlan } from "./legends/categorical/actions.js";
+import { withGuideLayoutTransaction } from "../../materialization/guides/layout.js";
 import { sharedLegendPlacement } from "./legends/group.js";
 import { hasInferableLegend } from "./applicability.js";
+import { strictRoomRefusal } from "../../core/refusals.js";
 import { CATEGORICAL_LEGEND_KINDS, legendBlockChannels } from "../../grammar/legendBlocks.js";
 
 function facadeGridNames(direction) {
@@ -130,7 +132,12 @@ export function fulfillFacadeGuides(program, guides, target, explicitGuides = gu
   }
   let next = program;
   for (const step of steps) next = fulfillStep(next, step);
-  if (legendPlan !== undefined) next = createLegendFromPlan(next, legendPlan, legendPlan.args ?? {});
+  // The legend is laid out as createLegend lays it out, wherever the request
+  // that brings it runs: inside a create action's layout or after an appended
+  // encoding, whose own layout is already settled.
+  if (legendPlan !== undefined) {
+    next = withGuideLayoutTransaction(next, candidate => createLegendFromPlan(candidate, legendPlan, legendPlan.args ?? {}));
+  }
   return next;
 }
 
@@ -168,7 +175,10 @@ export function followEncodingLegend(program, target, channel, legend = {}, crea
 function followWith(program, target, channel, options) {
   try {
     return fulfillFacadeGuides(program, { axes: false, grid: false, legend: { ...options, channels: [channel] } }, target);
-  } catch {
+  } catch (error) {
+    // A strict Canvas has no room for the legend: the encoding is refused as
+    // the plot revision that says the same is (editPlot({ color })).
+    if (strictRoomRefusal(program, error)) throw error;
     const layer = findLayer(program, target);
     const shown = Object.entries(program.guideConfigs.legend ?? {})
       .filter(([kind, config]) => CATEGORICAL_LEGEND_KINDS.includes(kind) && config?.target === target)
@@ -177,7 +187,8 @@ function followWith(program, target, channel, options) {
     const channels = [...new Set([...shown, channel])].filter(name => layer?.encoding?.[name]?.scale !== undefined);
     try {
       return program.createLegend({ ...placementOf(options), target, channels });
-    } catch {
+    } catch (error) {
+      if (strictRoomRefusal(program, error)) throw error;
       // No legend of this mark fits here (another plot's holds the slot): the
       // encoding stands without one.
       return program;

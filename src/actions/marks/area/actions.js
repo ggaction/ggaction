@@ -1,3 +1,4 @@
+import { currentDataId } from "../../../selectors/datasets.js";
 import { assertConstantsUnencoded } from "../../encodings/encodedProperty.js";
 import { nothingStated } from "../../../core/diagnostics.js";
 import { applyMarkBlend } from "../blend.js";
@@ -92,7 +93,7 @@ const createAreaMark = /* @__PURE__ */ action(
     const inherited = resolveLayeredMarkInheritance(this, args, "area");
     const { data } = resolveMarkData(this, {
       ...args,
-      ...(args.data === undefined && this.context.currentData === undefined &&
+      ...(args.data === undefined && currentDataId(this) === undefined &&
         inherited?.data !== undefined ? { data: inherited.data } : {})
     });
     const missing = validateAreaMissing(args.missing);

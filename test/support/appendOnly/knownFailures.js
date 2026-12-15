@@ -8,15 +8,6 @@
 
 export const KNOWN_FAILURES = Object.freeze([
   {
-    finding: "EDIT-twin-axis",
-    description: "labels edited on a removed axis are drawn as five counted ticks; a plot rebuild draws the axis's own ticks again",
-    match: { invariant: "door-differs", key: "encodeColor.field", after: ["editXAxisLabels", "editYAxisLabels"] },
-    repro: {
-      base: "cars-histogram",
-      steps: [["removeXAxis", {}], ["editXAxisLabels", { color: "#7c3aed" }], ["encodeColor.field", { field: "cylinders" }]]
-    }
-  },
-  {
     finding: "fixed-layout-outside-canvas",
     description: "on a strict Canvas a treemap or graph layout keeps its own extent on a smaller Canvas and is drawn past its edges (reported as a drawn-outside finding; the default Canvas makes the room)",
     match: { invariant: "layout", property: "outside-canvas", base: ["gapminder-treemap", "cars-graph"] },
@@ -35,19 +26,9 @@ export const KNOWN_FAILURES = Object.freeze([
     ] }
   },
   {
-    finding: "layered-filter-domain",
-    description: "filterMarks on an ordered plot drawn with a second mark is refused: a category the filter removes is \"outside the discrete domain\"",
-    match: { invariant: "refused", property: "bad-value", key: "filterMarks", after: "createLayerPlot" },
-    repro: { base: "unicode-bar", canvas: "tall", steps: [
-      ["orderCategories", { direction: "descending" }],
-      ["createLayerPlot", { id: "second", source: "main", plot: { action: "createDotPlot" } }],
-      ["filterMarks", { target: "main", field: "group", op: "oneOf", values: ["그룹 0", "그룹 2"] }]
-    ] }
-  },
-  {
     finding: "composed-resize-alignment-untyped",
-    description: "resizing a faceted plot with an adjacent plot is refused (\"Plot alignment requires equal cross-axis plot sizes after normalization\") where the figure could be resized",
-    match: { invariant: "refused", property: "unsupported-request", key: "editCanvas.size", after: "createAdjacentPlot" },
+    description: "resizing (or revising the value of) a faceted plot with an adjacent plot is refused (\"Plot alignment requires equal cross-axis plot sizes after normalization\") where the figure could be resized",
+    match: { invariant: "refused", property: "unsupported-request", key: ["editCanvas.size", "editPlot.value"], after: "createAdjacentPlot" },
     repro: { base: "cars-gradient", canvas: "small", steps: [
       ["facet", { field: "cylinders" }],
       ["editCanvas.size", { width: 900, height: 360 }],
@@ -56,33 +37,28 @@ export const KNOWN_FAILURES = Object.freeze([
     ] }
   },
   {
-    finding: "gradient-center-off-does-not-load",
-    description: "a gradient plot saved after editGradientPlot({ center: false }) does not load: \"Unknown mark \\\"mainCenter\\\" referenced by markConfig \\\"main\\\"\"",
-    match: { invariant: "replay", property: "load", base: "cars-gradient" },
-    repro: { base: "cars-gradient", steps: [["family.edit", 0]] }
-  },
-  {
-    finding: "graph-filter-draws-nothing",
-    description: "filterMarks on a graph plot by a node attribute draws no node at all",
-    match: { property: "mark-empty", base: "cars-graph" },
-    repro: { base: "cars-graph", steps: [["family.filterMarks", { field: "origin", op: "oneOf", values: ["USA"] }]] }
-  },
-  {
-    finding: "strict-door-differs",
-    description: "on a layout: \"strict\" Canvas encodeColor draws a box plot's colour where editPlot({ color }) for the same field is refused for legend room",
-    match: { invariant: "door-differs", key: "encodeColor.field", after: "editCanvas.layout" },
-    repro: { base: "cars-box", canvas: "tall", steps: [
-      ["editCanvas.layout", { layout: "strict" }],
-      ["encodeColor.field", { field: "origin" }]
+    finding: "composed-canvas-shrinks-on-revision",
+    description: "revising a plot that has an adjacent plot draws the composed figure smaller than the Canvas size asked for (900x360 drawn 877x330)",
+    match: { invariant: "decision-lost", property: "probe:canvas", key: "editPlot.colorOff", after: "createAdjacentPlot" },
+    repro: { base: "cars-scatter", canvas: "small", steps: [
+      ["createAdjacentPlot", { id: "side", source: "main", position: "bottom", plot: { action: "createBarPlot", options: { x: "origin", y: { field: "mpg", aggregate: "mean" } } } }],
+      ["editCanvas.size", { width: 900, height: 360 }],
+      ["editPlot.colorOff", { color: false }]
     ] }
   },
   {
-    finding: "mark-labels-no-target",
-    description: "createMarkLabels has no `target`: on a chart with a second mark it cannot name the plot (unknown-option)",
-    match: { invariant: "refused", property: "unknown-option", key: ["createMarkLabels", "removeMarkLabels"] },
-    repro: { base: "cars-scatter", steps: [
-      ["createLayerPlot", { id: "second", source: "main", plot: { action: "createLinePlot" } }],
-      ["createMarkLabels", { target: "main" }]
+    finding: "facet-header-legend-overlap",
+    description: "faceting a pie plot whose legend stands on top draws the legend over the facet headers",
+    match: { invariant: "layout", property: "guide-overlap", key: "facet", base: "gapminder-pie" },
+    repro: { base: "gapminder-pie", steps: [["editLegend", { position: "top" }], ["facet", { field: "year" }]] }
+  },
+  {
+    finding: "appended-legend-stack-order",
+    description: "a side legend an appended encoding brings is stacked after the legends already drawn, where editPlot, which rebuilds the plot, stacks the legends in the order the plot creates them",
+    match: { invariant: "door-differs", property: "encodeColor/editPlot", key: ["encodeColor.measure", "encodeColor.field"] },
+    repro: { base: "styles-scatter", steps: [
+      ["encodeShape.field", { field: "group" }],
+      ["encodeColor.measure", { field: "x", fieldType: "quantitative" }]
     ] }
   }
 ]);

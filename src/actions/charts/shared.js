@@ -1,3 +1,4 @@
+import { currentDataId } from "../../selectors/datasets.js";
 import { hasAction } from "../../core/programActions.js";
 import { NAMED_DASH_PATTERNS } from "../../grammar/scales/appearance.js";
 import { annotateError, getErrorDetails, unavailableField } from "../../core/diagnostics.js";
@@ -24,7 +25,7 @@ export function resolveFacadeData(program, requested, operation) {
 
   // Data a chart action made for its own marks is not what the author stated
   // last: a request reads the author's dataset it was made from.
-  const stated = program.context.currentData;
+  const stated = currentDataId(program);
   const current = program.actionStack.length <= 1 && stated !== undefined ? authoredDataset(program, stated) ?? stated : stated;
   if (current !== undefined && findDataset(program, current) !== undefined) {
     return requireMaterializedDataset(program, current).id;

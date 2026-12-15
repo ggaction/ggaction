@@ -66,7 +66,7 @@ function facade(mode, editing, name) {
       preflightGeoConsumers(preview, [id]);
       const next = this.editSemantic({ property: `layer[${id}].mark.type`, value: "geo" })
         .editSemantic({ property: `layer[${id}].coordinate`, value: coordinate.id })
-        .editSemantic({ property: `layer[${id}].geoBinding`, value: binding })._withMarkConfig(id, { geo: config });
+        .editSemantic({ property: `layer[${id}].geoBinding`, value: binding })._withMarkConfig(id, { ...this.markConfigs[id], geo: config });
       return applyMaterializationPlan(next, planLayerDataRematerialization(next, id));
     });
 }

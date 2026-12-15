@@ -366,7 +366,7 @@ function requestInNeighbouringWords(program, operation, args, error) {
   }
   const holder = path.reduce((object, name) => object[name], args);
   const restate = object => path.length === 0 ? object : replaceAtPath(args, path, object);
-  const readings = neighbouringReadings(key, holder, { create: path.length === 0 && /^create[A-Z]/.test(operation) });
+  const readings = neighbouringReadings(key, holder, { create: path.length === 0 && /^create[A-Z]/.test(operation), operation });
   return function* (run) {
     for (const reading of readings) {
       if (reading.saidTwice !== undefined) {

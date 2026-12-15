@@ -58,7 +58,7 @@ function facade(editing) {
         .editSemantic({ property: `layer[${id}].coordinate`, value: layer.coordinate })
         .editSemantic({ property: `layer[${id}].hierarchyLabels`, value: layer.hierarchyLabels })
         .editSemantic({ property: `layer[${id}].partitionView`, value: layer.partitionView })
-        ._withMarkConfig(id, { hierarchyPlot: normalized.config }).materializePartitionPlot({ id });
+        ._withMarkConfig(id, { ...this.markConfigs[id], hierarchyPlot: normalized.config }).materializePartitionPlot({ id });
       return prunePartitionSelections(next, id, resolveHierarchyPlot(next, layer, normalized.config));
     });
 }

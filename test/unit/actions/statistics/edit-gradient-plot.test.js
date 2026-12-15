@@ -229,7 +229,7 @@ test("preflights invalid gradient role revisions and accepts equivalent calls", 
       x: { field: "group", fieldType: "nominal" },
       y: { field: "group", fieldType: "nominal" }
     }),
-    /one categorical axis and one quantitative axis/
+    /y field "group" holds words, and the y of "gradientPlot" reads numbers/
   );
   assert.throws(
     () => before.editGradientPlot({ data: "missing" }),

@@ -1,6 +1,8 @@
 import { cartesianAxisOwners, axisTargetArgs } from "../../selectors/axes.js";
 import { CATEGORICAL_LEGEND_KINDS, legendBlockChannels } from "../../grammar/legendBlocks.js";
 import { positionChannelReadingScale } from "../../selectors/scales.js";
+import { legendResourcePolicy } from "../../materialization/guides/resources.js";
+import { familyCarriedLegendSettings } from "./legends/transition.js";
 import { LABEL_OPTIONS, LINE_OPTIONS, TICK_OPTIONS, TITLE_OPTIONS } from "./axes/edit.js";
 import { inferAxisTitleText } from "./axes/titles.js";
 import { GRID_EDIT_OPTIONS } from "./grids/resolve.js";
@@ -86,7 +88,7 @@ export function captureGuideAppearance(program, scales, targets) {
     .map(([kind, config]) => ({
       kind,
       config,
-      title: config.inferredTitle === false ? program.semanticSpec.guides.legend?.[kind]?.title : undefined
+      title: config.inferredTitle === false ? program.semanticSpec.guides.legend?.[legendChannel(kind) ?? kind]?.title : undefined
     }));
   // A polar axis (a radar's dimensions, its radial values) is one per kind.
   const polar = ["theta", "radius"]
@@ -306,17 +308,31 @@ function restoreGrid(program, captured, { baseline, scales, decides } = {}) {
 // The legend that explains now what the captured one explained: the same kind
 // of legend, or the one legend of the same marks that reads the same field
 // (a bar's colour legend is a line's series legend).
+// When neither exists, the one legend of the same marks that explains the
+// same channel in another family (a colour legend that became a gradient as
+// the colour took a continuous field) is it, as the encoder's transition
+// treats it; only the settings every family shares cross with it.
 function legendNow(program, captured) {
   const same = program.guideConfigs.legend?.[captured.kind];
   if (same !== undefined) return [captured.kind, same];
-  const reading = Object.entries(program.guideConfigs.legend ?? {}).filter(([, config]) =>
+  const legends = Object.entries(program.guideConfigs.legend ?? {});
+  const reading = legends.filter(([, config]) =>
     config?.target === captured.config.target && config.field !== undefined && config.field === captured.config.field);
-  return reading.length === 1 ? reading[0] : [captured.kind, undefined];
+  if (reading.length === 1) return reading[0];
+  const channel = legendChannel(captured.kind);
+  const explaining = channel === undefined ? [] : legends.filter(([kind, config]) =>
+    config?.target === captured.config.target && legendChannel(kind) === channel);
+  return explaining.length === 1 ? [...explaining[0], true] : [captured.kind, undefined];
+}
+
+function legendChannel(kind) {
+  try { return legendResourcePolicy(kind).semanticKind; } catch { return undefined; }
 }
 
 function restoreLegend(program, captured, baseline, decides) {
-  const [kind, rebuilt] = legendNow(program, captured);
+  const [kind, rebuilt, crossed] = legendNow(program, captured);
   if (rebuilt === undefined || rebuilt.target !== captured.config.target) return program;
+  if (crossed) return restoreCrossedLegend(program, kind, rebuilt, captured);
   // With the unrevised rebuild at hand, only what differs from its legend was
   // the author's; the rest is how the replaced plot drew its own legend.
   const made = baseline?.()?.guideConfigs.legend?.[captured.kind];
@@ -336,11 +352,29 @@ function restoreLegend(program, captured, baseline, decides) {
   const title = captured.title !== undefined && !(stated("title") && rebuilt.inferredTitle === false)
     ? captured.title : undefined;
   if (title === undefined) for (const key of ["title", "inferredTitle"]) restored[key] = rebuilt[key];
+  else Object.assign(restored, { title, inferredTitle: false });
   if (same(restored, rebuilt)) return program;
   let next = program._withLegendConfig(kind, restored);
   if (title !== undefined) {
-    next = next.editSemantic({ property: `guide.legend.${kind}.title`, value: title });
+    next = next.editSemantic({ property: `guide.legend.${legendChannel(kind) ?? kind}.title`, value: title });
   }
+  return next.rematerializeLegend();
+}
+
+// A legend that changed family keeps where the author put it and the words
+// and text style they gave it (familyCarriedLegendSettings, the encoder's own
+// transition rule); the old family's layout has no place in the new one.
+function restoreCrossedLegend(program, kind, rebuilt, captured) {
+  const carried = familyCarriedLegendSettings(captured.config, captured.kind);
+  const restored = { ...rebuilt, ...carried };
+  for (const key of ["labels", "titleStyle"]) {
+    if (carried[key] !== undefined) restored[key] = { ...rebuilt[key], ...carried[key] };
+  }
+  const title = captured.title;
+  if (title !== undefined) Object.assign(restored, { title, inferredTitle: false });
+  if (same(restored, rebuilt)) return program;
+  let next = program._withLegendConfig(kind, restored);
+  if (title !== undefined) next = next.editSemantic({ property: `guide.legend.${legendChannel(kind) ?? kind}.title`, value: title });
   return next.rematerializeLegend();
 }
 

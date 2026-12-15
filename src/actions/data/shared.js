@@ -1,3 +1,4 @@
+import { currentDataId } from "../../selectors/datasets.js";
 import { datasetInputReferences, rebindTransformDatasetInputs } from "../../core/datasetReferences.js";
 import { action } from "../../core/action.js";
 import { validateUserId } from "../../core/identifiers.js";
@@ -107,7 +108,7 @@ export function derivedCreator(
     validateKeys(args, options, op);
     const id = validateUserId(args.id === undefined ? defaultId : args.id, idLabel);
     const requestedSource = validateUserId(
-      requireSource ? args.source : args.source ?? this.context.currentData,
+      requireSource ? args.source : args.source ?? currentDataId(this),
       sourceLabel
     );
     const source = resolveDatasetReference(

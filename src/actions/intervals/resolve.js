@@ -1,3 +1,4 @@
+import { currentDataId } from "../../selectors/datasets.js";
 import { isPlainObject } from "../../core/immutable.js";
 import {
   resolveOptionalUserId,
@@ -265,7 +266,7 @@ export function resolveIntervalComposite(program, args, policy) {
       label: operation
     });
   }
-  const requested = args.data ?? sourceLayer?.data ?? program.context.currentData;
+  const requested = args.data ?? sourceLayer?.data ?? currentDataId(program);
   let dataset;
   if (requested !== undefined) {
     const dataId = validateUserId(requested, `${resourceLabel} dataset id`);

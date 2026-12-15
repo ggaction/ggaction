@@ -1,3 +1,4 @@
+import { currentDataId } from "../../../selectors/datasets.js";
 import { validateUserId } from "../../../core/identifiers.js";
 import { isPlainObject } from "../../../core/immutable.js";
 import { validateOptionObject } from "../../../core/validation.js";
@@ -27,7 +28,7 @@ export function findHorizonArea(program, requested) {
 
 export function resolveHorizonSource(program, layer, requested) {
   const id = validateUserId(
-    requested ?? layer.data ?? program.context.currentData,
+    requested ?? layer.data ?? currentDataId(program),
     "Horizon source dataset id"
   );
   if (!hasDataset(program, id)) {

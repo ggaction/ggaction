@@ -468,7 +468,15 @@ Full과 Basic program이 같은 reader를 쓴다. `createLayerPlot`·`createAdja
   `value` → `createDotPlot`, pie의 `x` → `createBarPlot`, histogram의 summary → `createBarPlot`). 방향이 하나인 종류의
   `orientation`은 `reason: "single-orientation"`. 한 role을 두 번 다른 값으로 말하면(`category`와 그것이 놓일
   position, `orientation`과 반대로 선 position) `reason: "role-conflict"`, 통계를 두 번 다르게 말하면(`value.aggregate`와
-  `aggregate`) `reason: "statistic-stated-twice"`.
+  `aggregate`) `reason: "statistic-stated-twice"`. role에 그 role이 읽는 type이 아닌 field를 주면(수치를 읽는 role에
+  글자 field 등) 아무것도 분해하기 전에 `code: "invalid-value"`, `reason: "field-type"`, `candidates`(같은 호출이
+  받아들이는 맞는 type의 field), `use`로 거부한다.
+- 공통 `orientation` 단어 `"vertical"`·`"horizontal"`은 자기 방향 단어를 가진 종류(pyramid의 apex 방향
+  down·up·right·left)에서도 읽힌다: 이미 그 방향으로 서 있으면 지금 값을 유지하고, 아니면 1/4 회전한 값이다
+  (생성 시 vertical → down, horizontal → right).
+- series 단어는 모든 종류에서 같은 뜻이다: series가 하나인 종류(density, ECDF)에 준 series 단어는 기록된 다른
+  series 단어를 대신하고, line·area에서 `color`가 `groupBy`의 각 group 안에서 한 값만 가지면 color가 series다
+  (`groupBy`는 물러난다).
 - 생성 시 종류에 없는 series 단어의 `false`(예: line의 `split: false`)는 series 없음(생략과 같다). 종류 자신의
   series 단어의 `false`(pie·calendar의 `color: false`, regression의 `groupBy: false`)는 그 종류의 뜻 그대로 전달한다.
 - `editPlot`은 같은 표로 변경을 plot의 생성 action 철자로 옮긴다. 이미 있는 role은 지금 놓인 곳에서 바뀐다(가로
