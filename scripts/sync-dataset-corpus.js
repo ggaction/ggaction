@@ -37,17 +37,36 @@ function requestedIds(arguments_) {
   return Object.freeze([...new Set(ids)]);
 }
 
+const ATTEMPTS = 3;
+const RETRY_DELAY_MS = 2_000;
+
+// A network error, a timeout, HTTP 429 or a 5xx answer is tried again, up to
+// three attempts with a growing pause; any other answer fails at once.
+const retryable = status => status === 429 || status >= 500;
+
+async function fetchSource(id, url) {
+  for (let attempt = 1; ; attempt += 1) {
+    let response;
+    try {
+      response = await fetch(url, {
+        headers: { "user-agent": "ggaction-dataset-corpus/1" },
+        redirect: "follow",
+        signal: AbortSignal.timeout(60_000)
+      });
+    } catch (error) {
+      if (attempt >= ATTEMPTS) throw error;
+    }
+    if (response?.ok) return response.text();
+    if (response !== undefined && (!retryable(response.status) || attempt >= ATTEMPTS)) {
+      throw new Error(`Could not download ${id}: HTTP ${response.status} after ${attempt} attempt(s).`);
+    }
+    await new Promise(resolve => setTimeout(resolve, RETRY_DELAY_MS * attempt));
+  }
+}
+
 async function download(id) {
   const url = tidyTuesdaySourceUrl(id);
-  const response = await fetch(url, {
-    headers: { "user-agent": "ggaction-dataset-corpus/1" },
-    redirect: "follow",
-    signal: AbortSignal.timeout(60_000)
-  });
-  if (!response.ok) {
-    throw new Error(`Could not download ${id}: HTTP ${response.status}.`);
-  }
-  const source = await response.text();
+  const source = await fetchSource(id, url);
   const { report } = verifyTidyTuesdaySource(id, source);
   const target = tidyTuesdayCachePath(id);
   await mkdir(path.dirname(target), { recursive: true });
