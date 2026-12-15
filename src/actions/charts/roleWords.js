@@ -1,3 +1,4 @@
+import { currentDataId } from "../../selectors/datasets.js";
 import { registerActionArgumentReader } from "../../core/action.js";
 import { annotateError, getErrorDetails, restateErrorDetails, unavailableField } from "../../core/diagnostics.js";
 import { callText, useDetails, workingCall } from "../../core/suggestion.js";
@@ -286,7 +287,7 @@ function sameValue(left, right) {
 // Field types
 
 function rowsOf(program, args, current) {
-  const id = args.data ?? current?.data ?? program.context?.currentData ??
+  const id = args.data ?? current?.data ?? currentDataId(program) ??
     (program.semanticSpec.datasets.length === 1 ? program.semanticSpec.datasets[0].id : undefined);
   return typeof id === "string" ? findDataset(program, id)?.values : undefined;
 }
@@ -409,7 +410,7 @@ function orientationConflict(operation, asked, said) {
   return annotateError(new Error(
     `${operation} states the orientation twice: orientation "${asked}" and positions that stand ${said}. ` +
     `State the roles as category and value beside the orientation, or swap x and y.`
-  ), { code: "invalid-option", reason: "role-conflict", optionPath: "orientation" });
+  ), { code: "invalid-option", reason: "role-conflict", optionPath: "orientation", use: operation });
 }
 
 /**
@@ -848,7 +849,7 @@ function readPartOfWholeColor(program, { operation, out }) {
   }
   const category = spec(out.category)?.field;
   if (category === undefined || category === color) return;
-  const data = typeof out.data === "string" ? out.data : program.context.currentData;
+  const data = typeof out.data === "string" ? out.data : currentDataId(program);
   if (!splitsCategories(findDataset(program, data)?.values, category, color)) return;
   const measure = spec(out.value);
   const statistic = out.aggregate ?? measure?.aggregate ?? (measure?.field === undefined ? "count" : "sum");

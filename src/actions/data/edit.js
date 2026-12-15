@@ -1,3 +1,4 @@
+import { currentDataId } from "../../selectors/datasets.js";
 import { annotateError, chartOwned, getErrorDetails, nothingStated } from "../../core/diagnostics.js";
 import { reviseSourceDataResourcesStages } from "./resourceRevision.js";
 import { findLayer } from "../../selectors/layers.js";
@@ -382,8 +383,8 @@ function* applyRevisionPlanWithIdentityStages(program, resolved, plan, { retain,
     next = next.releaseDerivedData({ id: revision.old });
   }
 
-  const currentData = plan.replacements.get(program.context.currentData) ??
-    program.context.currentData;
+  const currentData = plan.replacements.get(currentDataId(program)) ??
+    currentDataId(program);
   return next._withContext({ ...program.context, currentData });
 }
 

@@ -323,7 +323,9 @@ function carriedGuides(program, owner, guides, from, to, turn = channel => chann
   // Only the absence is stated: an axis that is there may belong to another
   // plot of the chart, and asking for it by name would claim it.
   const present = retainFacadeAxisPresence(program, owner, guides).axes;
-  const axes = { ...guides?.axes };
+  // An axis word the record holds names the role that axis showed: it turns too.
+  const axes = isPlainObject(guides?.axes) ? Object.fromEntries(Object.entries(guides.axes).map(([channel, value]) =>
+    [["x", "y"].includes(channel) ? turn(channel) ?? channel : channel, value])) : { ...guides?.axes };
   for (const channel of ["x", "y"]) if (present[channel] === false) axes[turn(channel)] = false;
   // A kind that draws guides only when asked draws none unasked: stating
   // the absent axes would ask it for the others.

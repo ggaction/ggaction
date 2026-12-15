@@ -102,6 +102,29 @@ function currentOwnerMatches(program, id) {
   );
 }
 
+/**
+ * The name a request gives the dataset `id`: a derived dataset's logical
+ * owner when `id` is that owner's current revision, else `id` itself. State a
+ * later call reads (the current data, inspection, refusals) names data so.
+ */
+export function datasetName(program, id) {
+  if (typeof id !== "string") return id;
+  for (const owners of Object.values(program.materializationConfigs?.data ?? {})) {
+    for (const [owner, config] of Object.entries(owners ?? {})) {
+      if (config?.current === id && owner !== id) return owner;
+    }
+  }
+  return id;
+}
+
+/** The dataset the current data names now: an owner's current revision. */
+export function currentDataId(program) {
+  const id = program.context?.currentData;
+  if (typeof id !== "string") return id;
+  const matches = currentOwnerMatches(program, id);
+  return matches.length === 1 ? matches[0].current : id;
+}
+
 export function hasDatasetOwner(program, id) {
   return currentOwnerMatches(program, id).length > 0;
 }
@@ -225,7 +248,7 @@ export function requireMaterializedDataset(program, id) {
 }
 
 export function resolveMaterializedDataset(program, requested, label = "Data") {
-  const id = requested ?? program.context.currentData;
+  const id = requested ?? currentDataId(program);
   if (id !== undefined) return requireMaterializedDataset(program, id);
   const candidates = program.semanticSpec.datasets.filter(dataset => Array.isArray(dataset.values));
   if (candidates.length !== 1) throw annotateError(new Error(`${label} must be explicit unless one materialized dataset exists.`), {

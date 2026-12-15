@@ -1,5 +1,6 @@
 import { getErrorDetails, restateErrorDetails } from "./diagnostics.js";
 import { isPlainObject } from "./immutable.js";
+import { datasetName } from "../selectors/datasets.js";
 
 // What a refusal says when it leaves a public action.
 //
@@ -121,6 +122,11 @@ export function stateRefusal(error, { program, args } = {}) {
   for (const key of DECLARED_DETAILS) if (given[key] !== undefined) details[key] = given[key];
   details.code = code;
   details.reason = reason;
+  // A candidate is named as a request names it: a revised derived dataset by
+  // its owner, never by its revision.
+  if (Array.isArray(details.candidates) && program?.materializationConfigs !== undefined) {
+    details.candidates = [...new Set(details.candidates.map(candidate => datasetName(program, candidate)))];
+  }
   if (details.optionPath !== undefined) {
     const path = machinePath(details.optionPath, args);
     // A measured quantity, not an option of the request, keeps its name.

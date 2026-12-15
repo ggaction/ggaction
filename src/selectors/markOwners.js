@@ -1,3 +1,4 @@
+import { currentDataId } from "./datasets.js";
 const hasLayerId = (program, id) => program.semanticSpec.layers.some(layer => layer.id === id);
 
 // The parts a mark's config says it made for itself, each under the word its
@@ -219,7 +220,7 @@ export function authoredDatasets(program) {
 
 /** The data stated last, read as the author's dataset it stands for. */
 export function currentAuthoredData(program) {
-  const current = program.context?.currentData;
+  const current = currentDataId(program);
   return current === undefined ? undefined : authoredDataset(program, current);
 }
 

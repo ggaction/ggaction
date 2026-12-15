@@ -1,3 +1,4 @@
+import { currentDataId } from "../../selectors/datasets.js";
 import { assertFacadeBindingFrame } from "../charts/frame.js";
 import { annotateError } from "../../core/diagnostics.js";
 import { closedAction } from "../../core/action.js";
@@ -30,7 +31,7 @@ export const createGradientPlot = /* @__PURE__ */ closedAction(
   function (args = {}) {
     const id = resolveGradientPlotId(this, args.id);
     const source = resolveGradientSourceLayer(this, args.target);
-    const data = args.data ?? source?.data ?? this.context.currentData ??
+    const data = args.data ?? source?.data ?? currentDataId(this) ??
       (this.semanticSpec.datasets.length === 1
         ? this.semanticSpec.datasets[0].id
         : undefined);

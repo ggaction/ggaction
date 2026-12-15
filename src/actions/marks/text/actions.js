@@ -1,3 +1,4 @@
+import { currentDataId } from "../../../selectors/datasets.js";
 import { assertConstantsUnencoded } from "../../encodings/encodedProperty.js";
 import { nothingStated, annotateError } from "../../../core/diagnostics.js";
 import { defaultMarkLabelContent, defaultMarkLabelOffset } from "../../../grammar/markLabels.js";
@@ -99,7 +100,7 @@ function resolveTextInheritance(program, args, { anyData = false } = {}) {
     }));
   }
   if (Object.hasOwn(args, "data")) return undefined;
-  const requestedData = anyData ? undefined : program.context.currentData;
+  const requestedData = anyData ? undefined : currentDataId(program);
   const candidates = program.semanticSpec.layers.filter(layer =>
     eligibleSource(program, layer, requestedData)
   );

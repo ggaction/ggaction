@@ -1,3 +1,4 @@
+import { currentDataId } from "../../selectors/datasets.js";
 import { closedAction } from "../../core/action.js";
 import { validateUserId } from "../../core/identifiers.js";
 
@@ -48,7 +49,7 @@ export const createRegressionData = /* @__PURE__ */ closedAction(
   function (args = {}) {
     const id = validateUserId(args.id, "Regression dataset id");
     const requestedSource = validateUserId(
-      args.source ?? this.context.currentData,
+      args.source ?? currentDataId(this),
       "Source dataset id"
     );
     const source = resolveDatasetReference(

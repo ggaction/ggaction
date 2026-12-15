@@ -91,8 +91,23 @@ function normalizeColor(value, operation) {
   return { ...color };
 }
 
-function normalizeOrientation(value, operation) {
-  const orientation = value ?? "horizontal";
+// Unstated, the orientation is the one the chart's frame already gives the
+// category: a point scale and a band scale over the same field are one axis,
+// so a plot drawn over marks that place the category along x stands
+// vertical. A frame that does not place it leaves the kind's own default.
+function frameOrientation(program, category, coordinate) {
+  const field = typeof category === "string" ? category : category?.field;
+  if (program === undefined || typeof field !== "string") return undefined;
+  for (const layer of program.semanticSpec.layers) {
+    if (coordinate !== undefined && layer.coordinate !== coordinate) continue;
+    if (layer.encoding?.x?.field === field && layer.encoding?.x?.fieldType !== "quantitative") return "vertical";
+    if (layer.encoding?.y?.field === field && layer.encoding?.y?.fieldType !== "quantitative") return "horizontal";
+  }
+  return undefined;
+}
+
+function normalizeOrientation(value, operation, frame) {
+  const orientation = value ?? frame ?? "horizontal";
   if (!['horizontal', 'vertical'].includes(orientation)) {
     throw new Error(`${operation} orientation must be horizontal or vertical.`);
   }
@@ -216,7 +231,8 @@ function admitEndpoint(role, normalizeGuidesOf) {
   return (frame, options, operation) => {
     const value = normalizeValue(options[role], operation, role);
     if (role === "end") value.scale = normalizeValue(options.start, operation, "start").scale ?? value.scale;
-    const orientation = normalizeOrientation(options.orientation, operation);
+    const orientation = normalizeOrientation(options.orientation, operation,
+      frameOrientation(frame, normalizeCategory(options.category, operation), options.coordinate));
     assertEndpointFrame(frame, { id: options.id, source: options.data, category: normalizeCategory(options.category, operation),
       value, summary: normalizeSummary(options.summary, operation), orientation, coordinate: options.coordinate,
       guides: normalizeGuidesOf(options.guides, orientation, operation), role });
@@ -323,7 +339,7 @@ export const createDotPlot = /* @__PURE__ */ action(
     const source = resolveFacadeData(this, args.data, operation);
     const category = normalizeCategory(args.category, operation);
     const value = normalizeValue(args.value, operation, "value");
-    const orientation = normalizeOrientation(args.orientation, operation);
+    const orientation = normalizeOrientation(args.orientation, operation, frameOrientation(this, args.category, args.coordinate));
     const summary = normalizeSummary(args.summary, operation);
     const color = normalizeColor(args.color, operation);
     const point = normalizePoint(args.point, operation);
@@ -357,7 +373,7 @@ export const createLollipopPlot = /* @__PURE__ */ action(
     const source = resolveFacadeData(this, args.data, operation);
     const category = normalizeCategory(args.category, operation);
     const value = normalizeValue(args.value, operation, "value");
-    const orientation = normalizeOrientation(args.orientation, operation);
+    const orientation = normalizeOrientation(args.orientation, operation, frameOrientation(this, args.category, args.coordinate));
     const summary = normalizeSummary(args.summary, operation);
     const color = normalizeColor(args.color, operation);
     const baseline = args.baseline ?? 0;
@@ -410,7 +426,7 @@ export const createDumbbellPlot = /* @__PURE__ */ action(
       && !sameOptionValue(start.scale, end.scale)) {
       throw new Error(`${operation} start and end must use the same quantitative scale.`);
     }
-    const orientation = normalizeOrientation(args.orientation, operation);
+    const orientation = normalizeOrientation(args.orientation, operation, frameOrientation(this, args.category, args.coordinate));
     const summary = normalizeSummary(args.summary, operation);
     const startPoint = normalizePoint(args.startPoint, operation, "startPoint");
     const endPoint = normalizePoint(args.endPoint, operation, "endPoint");

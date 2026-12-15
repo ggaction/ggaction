@@ -1,3 +1,4 @@
+import { currentDataId } from "../../../selectors/datasets.js";
 import { assertConstantsUnencoded } from "../../encodings/encodedProperty.js";
 import { nothingStated } from "../../../core/diagnostics.js";
 import { applyMarkBlend } from "../blend.js";
@@ -125,7 +126,7 @@ const createArcMark = /* @__PURE__ */ action(
     const inherited = resolveLayeredMarkInheritance(this, args, "arc");
     const { data } = resolveMarkData(this, {
       ...args,
-      ...(args.data === undefined && this.context.currentData === undefined &&
+      ...(args.data === undefined && currentDataId(this) === undefined &&
         inherited?.data !== undefined ? { data: inherited.data } : {})
     });
     assertMarkAvailable(this, id);

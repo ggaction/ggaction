@@ -1,3 +1,4 @@
+import { currentDataId } from "../../../selectors/datasets.js";
 import { assertConstantsUnencoded } from "../../encodings/encodedProperty.js";
 import { nothingStated } from "../../../core/diagnostics.js";
 import { requestedMarkShadow } from "../../../grammar/markShadow.js";
@@ -129,7 +130,7 @@ const createLineMark = /* @__PURE__ */ action(
     const inherited = resolveLayeredMarkInheritance(this, args, "line");
     const { data } = resolveMarkData(this, {
       ...args,
-      ...(args.data === undefined && this.context.currentData === undefined &&
+      ...(args.data === undefined && currentDataId(this) === undefined &&
         inherited?.data !== undefined ? { data: inherited.data } : {})
     });
     const strokeWidth = validateNonNegativeFinite(

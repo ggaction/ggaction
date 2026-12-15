@@ -1,3 +1,4 @@
+import { currentDataId } from "../../selectors/datasets.js";
 import { assertProgramSingleY } from "../../materialization/frameState.js";
 import { statisticalReferenceContributions } from "../../materialization/statisticalPopulation.js";
 import { hasSemanticScaleReferences } from "../../selectors/scales.js";
@@ -384,7 +385,7 @@ export function createSemanticPrimitiveAction(validateSemanticValue, planNamedRe
         const clearsCurrentData =
           parsed.kind === "dataset" &&
           parsed.path.length === 0 &&
-          this.context.currentData === parsed.id;
+          currentDataId(this) === parsed.id;
         const clearsCurrentMark =
           parsed.kind === "layer" &&
           parsed.path.length === 0 &&

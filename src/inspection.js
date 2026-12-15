@@ -1,3 +1,4 @@
+import { datasetName } from "./selectors/datasets.js";
 import { countItemMissingRows, ITEM_MISSING_MARK_TYPES, resolveItemMissing } from "./grammar/itemMissing.js";
 import { neighbouringOptionNames, optionRoute } from "./core/optionAliases.js";
 import { ADOPTED_LABEL_POLICY } from "./grammar/responsiveLabels.js";
@@ -200,7 +201,7 @@ function plotView(program, owner) {
     }),
     roles: roleFields(read?.roles ?? record?.roles),
     parts,
-    data: authoredDataset(program, layer.data) ?? layer.data,
+    data: datasetName(program, authoredDataset(program, layer.data) ?? layer.data),
     ownedData: [...owned.entries()].filter(([, id]) => id === owner).map(([id]) => id),
     scales: record?.scales ?? [...new Set(Object.values(layer.encoding ?? {}).map(encoding => encoding?.scale).filter(Boolean))],
     ...(legends.length === 0 ? {} : { legends }),

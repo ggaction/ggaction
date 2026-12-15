@@ -81,3 +81,42 @@ test("an ordered category scale keeps the categories another mark draws when one
   assert.deepEqual([...domain].sort(), [...all].sort());
   assert.ok(filtered.graphicSpec.objects.main.items.length > 0);
 });
+
+test("an axis the author removed follows its role through a turn and back (seed 336)", () => {
+  const violin = chart().createCanvas({ width: 380, height: 720 })
+    .createData({ id: "gapminder", values: DATASETS.gapminder.rows, keyField: "id" })
+    .createViolinPlot({ id: "main", x: "region", y: "life_expect" })
+    .editXAxisTitle({ text: "Measured value" }).removeYAxis();
+  const shown = program => Object.keys(program.semanticSpec.guides.axis ?? {}).filter(id => program.semanticSpec.guides.axis[id]);
+  const turned = violin.editPlot({ orientation: "horizontal" });
+  assert.deepEqual(shown(turned), ["y"]);
+  const back = turned.editPlot({ orientation: "vertical" });
+  assert.deepEqual(shown(back), ["x"]);
+  const title = back.graphicSpec.objects.xAxisTitle;
+  assert.equal(title.items?.[0]?.properties.text ?? title.properties.text, "Measured value");
+});
+
+test("a dot or lollipop plot drawn over raw points stands on the axis the frame gives its category", () => {
+  const rows = Array.from({ length: 12 }, (_, index) => ({ c: ["a", "b", "c"][index % 3], v: index * 2 + 1 }));
+  const points = chart().createCanvas().createData({ id: "d", values: rows }).createScatterPlot({ id: "pts", x: "c", y: "v" });
+  for (const action of ["createDotPlot", "createLollipopPlot"]) {
+    const drawn = points[action]({ id: "summary", category: "c", value: "v", summary: "mean" });
+    assert.equal(drawn.materializationConfigs.plots.summary.roles?.orientation ?? drawn.markConfigs.summary.endpointPlot.orientation, "vertical");
+    assert.equal(drawn.graphicSpec.objects.summary.items.length, 3);
+  }
+  // Without a frame the kind keeps its own default.
+  const alone = chart().createCanvas().createData({ id: "d", values: rows }).createDotPlot({ id: "summary", category: "c", value: "v", summary: "mean" });
+  assert.equal(alone.markConfigs.summary.endpointPlot.orientation, "horizontal");
+});
+
+test("a resource plot's editor changes its own settings and keeps what other parts stored beside them (EDIT-35)", () => {
+  const graph = cars()
+    .createInferredGraphData({ id: "near", data: "cars", nodeKey: "id", ruleId: "two-nearest", rule: "knn", features: ["hp", "mpg"],
+      metric: "euclidean", preprocess: "standardize", attributes: ["origin"], options: { k: 2, symmetrize: "union" } })
+    .layoutGraph({ id: "near-layout", graph: "near", method: "force", options: { seed: 7, iterations: 60 } })
+    .createGraphPlot({ id: "main" });
+  const marked = graph._withMarkConfig("main", { ...graph.markConfigs.main, compositionRole: "detail" });
+  const edited = marked.editGraphPlot({ nodes: { radius: 9 } });
+  assert.equal(edited.markConfigs.main.compositionRole, "detail");
+  assert.equal(edited.markConfigs.main.graphPlot.nodes.radius, 9);
+});

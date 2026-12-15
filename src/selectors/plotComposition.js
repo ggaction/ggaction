@@ -1,3 +1,4 @@
+import { datasetName } from "./datasets.js";
 import { findLayer } from './layers.js';
 import { ownership, ownedChildren, chartOwnedDatasets } from './markOwners.js';
 import { resolveEligibleLayer } from './layers.js';
@@ -63,11 +64,11 @@ export function compositionChannel(program, encoding, data) {
   }
   if (encoding.stack === 'normalize' || encoding.stack?.mode === 'normalize') operations.push('normalized');
   return { ...(field === undefined ? {} : { field }), ...(fields ? { fields } : {}), fieldType: encoding.fieldType,
-    scale: encoding.scale, data: current, measurement: { unit: measurementUnit(operations), operations,
+    scale: encoding.scale, data: datasetName(program, current), measurement: { unit: measurementUnit(operations), operations,
       ...(derived ? { parameters: derived } : {}) },
     ...(encoding.bin === undefined ? {} : { bin: encoding.bin }),
     ...(encoding.temporalUnit === undefined ? {} : { temporalUnit: encoding.temporalUnit }),
-    ...(summarizedIn === undefined ? {} : { summarizedIn }) };
+    ...(summarizedIn === undefined ? {} : { summarizedIn: datasetName(program, summarizedIn) }) };
 }
 
 // Where a channel's statistic is computed and who revises it: a summary the
@@ -100,7 +101,7 @@ export function plotComposition(program, target) {
   }
   const dimensionEncoding = layer.encoding?.parallel?.dimensions;
   const dimensions = dimensionEncoding?.map(e => withSummaryOwner(compositionChannel(program, e, layer.data), owned));
-  const data = Object.values(channels).find(c => c.data)?.data ?? layer.data;
+  const data = Object.values(channels).find(c => c.data)?.data ?? datasetName(program, layer.data);
   const config = program.markConfigs[layer.id] ?? {};
   const ownedData = [...owned.entries()].filter(([, owner]) => owner === layer.id).map(([id]) => id);
   return { version:1, owner:layer.id, ownedMarks:[...ownedMarks], data, ...(ownedData.length === 0 ? {} : { ownedData }),

@@ -1,3 +1,4 @@
+import { currentDataId } from "../../selectors/datasets.js";
 import { noChange, nothingStated, annotateError } from "../../core/diagnostics.js";
 import { closedAction } from "../../core/action.js";
 import { validateUserId } from "../../core/identifiers.js";
@@ -51,7 +52,7 @@ function resolveBin2DOwner(program, requested) {
   }
   const owners = ownerEntries(program);
   const current = owners.filter(([, config]) =>
-    config?.current === program.context.currentData
+    config?.current === currentDataId(program)
   );
   if (current.length === 1) return current[0][0];
   if (current.length > 1) {
@@ -143,7 +144,7 @@ export const createBin2DData = /* @__PURE__ */ closedAction(
     const source = resolveDatasetReference(
       this,
       validateUserId(
-        args.source ?? previous?.source ?? this.context.currentData,
+        args.source ?? previous?.source ?? currentDataId(this),
         "Source dataset id"
       ),
       "Source dataset"

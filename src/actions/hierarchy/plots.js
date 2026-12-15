@@ -51,7 +51,7 @@ function facade(method, editing) {
       let next = this.editSemantic({ property: `layer[${id}].mark.type`, value: method })
         .editSemantic({ property: `layer[${id}].hierarchyBinding`, value: layer.hierarchyBinding })
         .editSemantic({ property: `layer[${id}].hierarchyLabels`, value: layer.hierarchyLabels })
-        ._withMarkConfig(id, { hierarchyPlot: normalized.config });
+        ._withMarkConfig(id, { ...this.markConfigs[id], hierarchyPlot: normalized.config });
       return next[method === "tree" ? "materializeTreePlot" : "materializeTreemapPlot"]({ id });
     });
 }

@@ -1,3 +1,4 @@
+import { currentDataId } from "../../selectors/datasets.js";
 import { annotateError } from "../../core/diagnostics.js";
 import { retainedHistogramBoundaries, restoreHistogramBin, preserveHistogramBin, histogramBin } from "./filterGeometry.js";
 import { findNativeMarkFilterDataset, findMarkVisibilityDataset, isEmptyMarkFilteredView, observationDataset } from "../../selectors/datasets.js";
@@ -87,7 +88,7 @@ export const filterData = /* @__PURE__ */ closedAction(
   function (args = {}) {
     const id = validateUserId(args.id, "Filtered dataset id");
     const requestedSource = validateUserId(
-      args.source ?? this.context.currentData,
+      args.source ?? currentDataId(this),
       "Source dataset id"
     );
     const source = resolveDatasetReference(
@@ -345,7 +346,7 @@ export const filterMarks = /* @__PURE__ */ closedAction(
     if (this.markConfigs[layer.id]?.itemFilterable === false) {
       throw annotateError(new Error(
         `filterMarks does not support composite mark "${layer.id}"; filter its source dataset first (filterData).`
-      ), { code: "incompatible-resource", reason: "step-required", target: layer.id });
+      ), { code: "incompatible-resource", reason: "step-required", target: layer.id, use: "filterData" });
     }
     const owner = activeMarkFilter(this, layer);
     const selector = Object.fromEntries(

@@ -29,3 +29,15 @@ test("a pyramid turns a quarter turn, and keeps its apex side when it already st
 test("the kind's own direction words still read as they did", () => {
   for (const side of ["down", "up", "right", "left"]) assert.equal(orientation(pyramid({ orientation: side })), side);
 });
+
+test("positions that stand against the stated orientation are refused with the call that states it once", async () => {
+  const { getErrorDetails } = await import("ggaction/diagnostics");
+  const rows = [{ c: "a", v: 1 }, { c: "b", v: 3 }];
+  const program = chart().createCanvas().createData({ id: "d", values: rows });
+  let details;
+  try { program.createBarPlot({ orientation: "horizontal", x: "c", y: "v" }); } catch (error) { details = getErrorDetails(error); }
+  assert.equal(details.reason, "role-conflict");
+  assert.equal(details.use, "createBarPlot");
+  const drawn = program[details.use]({ orientation: "horizontal", category: "c", value: "v" });
+  assert.equal(drawn.graphicSpec.objects.barPlot.items.length, 2);
+});

@@ -53,7 +53,7 @@ function facade(kind, editing) {
         .editSemantic({ property: `layer[${id}].coordinate`, value: coordinate.id })
         .editSemantic({ property: `layer[${id}].flowBinding`, value: layer.flowBinding })
         .editSemantic({ property: `layer[${id}].flowLabels`, value: layer.flowLabels })
-        ._withMarkConfig(id, { flowPlot: normalized.config });
+        ._withMarkConfig(id, { ...this.markConfigs[id], flowPlot: normalized.config });
       return next[node ? "materializeFlowNodes" : "materializeFlowLinks"]({ id });
     });
 }

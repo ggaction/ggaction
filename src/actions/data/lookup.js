@@ -1,3 +1,4 @@
+import { currentDataId } from "../../selectors/datasets.js";
 import { closedAction } from "../../core/action.js";
 import { validateUserId } from "../../core/identifiers.js";
 import { deriveLookupRows, normalizeLookupTransform } from "../../grammar/lookup.js";
@@ -38,7 +39,7 @@ export const createLookupData = /* @__PURE__ */ closedAction(
   function(args = {}) {
     const id = validateUserId(args.id, "Lookup dataset id");
     const source = resolveDatasetReference(this,
-      validateUserId(args.source ?? this.context.currentData, "Lookup source dataset id"),
+      validateUserId(args.source ?? currentDataId(this), "Lookup source dataset id"),
       "Lookup source dataset");
     const transform = resolveDatasetTransformInputs(this, normalizeLookupTransform(args));
     lookupResult(this, source, transform, id);
