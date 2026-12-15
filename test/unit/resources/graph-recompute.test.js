@@ -124,7 +124,10 @@ test("candidate MST projects valid original endpoints and refreshes candidate re
 
 test("invalid policy, binding changes and unsupported targets reject atomically", () => {
   const p = base({ rule: "knn", features: ["x"], metric: "euclidean", options: { k: 2 } }), before = serializeProgram(p);
-  assert.throws(() => p.filterMarks({ field: "x", op: "eq", value: 0, recompute: true }));
+  // A node attribute is selected by its plain name as by `attribute:<name>`.
+  const byName = p.filterMarks({ field: "x", op: "eq", value: 0, recompute: true });
+  assert.deepEqual(keys(byName), keys(p.filterMarks({ field: "attribute:x", op: "eq", value: 0, recompute: true })));
+  assert.deepEqual(keys(byName), ["a"]);
   assert.throws(() => p.filterMarks({ field: "key", op: "oneOf", values: ["a", "b"], recompute: true }), /k/);
   for (const recompute of [null, 1, "true", undefined]) assert.throws(() => p.filterMarks({ ...keep, recompute }), /boolean/);
   assert.equal(serializeProgram(p), before);
