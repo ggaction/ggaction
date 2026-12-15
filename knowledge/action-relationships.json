@@ -684,7 +684,15 @@
       "name": "encodeStrokeDash",
       "wraps": [
         "editSemantic",
-        "createScale"
+        "createScale",
+        "editXAxisLine",
+        "editXAxisTicks",
+        "editXAxisLabels",
+        "editXAxisTitle",
+        "editYAxisLine",
+        "editYAxisTicks",
+        "editYAxisLabels",
+        "editYAxisTitle"
       ]
     },
     {
@@ -1072,7 +1080,11 @@
         "editSemantic",
         "createXAxisLine",
         "createXAxisTicksAndLabels",
-        "createXAxisTitle"
+        "createXAxisTitle",
+        "editXAxisLine",
+        "editXAxisTicks",
+        "editXAxisLabels",
+        "editXAxisTitle"
       ]
     },
     {
@@ -1081,7 +1093,15 @@
         "editSemantic",
         "createYAxisLine",
         "createYAxisTicksAndLabels",
-        "createYAxisTitle"
+        "createYAxisTitle",
+        "editXAxisLine",
+        "editXAxisTicks",
+        "editXAxisLabels",
+        "editXAxisTitle",
+        "editYAxisLine",
+        "editYAxisTicks",
+        "editYAxisLabels",
+        "editYAxisTitle"
       ]
     },
     {
@@ -1258,7 +1278,11 @@
       "name": "removeXAxis",
       "wraps": [
         "editSemantic",
-        "editGraphics"
+        "editGraphics",
+        "editYAxisLine",
+        "editYAxisTicks",
+        "editYAxisLabels",
+        "editYAxisTitle"
       ]
     },
     {
@@ -1315,7 +1339,16 @@
     },
     {
       "name": "createLegend",
-      "wraps": []
+      "wraps": [
+        "editXAxisLine",
+        "editXAxisTicks",
+        "editXAxisLabels",
+        "editXAxisTitle",
+        "editYAxisLine",
+        "editYAxisTicks",
+        "editYAxisLabels",
+        "editYAxisTitle"
+      ]
     },
     {
       "name": "editLegend",
@@ -1386,7 +1419,6 @@
         "removeYAxis",
         "removeThetaAxis",
         "removeRadialAxis",
-        "removeParallelAxes",
         "removeLegend"
       ]
     },
@@ -2197,7 +2229,16 @@
     },
     {
       "name": "editRectMark",
-      "wraps": []
+      "wraps": [
+        "editXAxisLine",
+        "editXAxisTicks",
+        "editXAxisLabels",
+        "editXAxisTitle",
+        "editYAxisLine",
+        "editYAxisTicks",
+        "editYAxisLabels",
+        "editYAxisTitle"
+      ]
     },
     {
       "name": "createPiePlot",

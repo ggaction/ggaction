@@ -1,3 +1,4 @@
+import { listedOrder } from "../../grammar/categoryOrder.js";
 import { action } from "../../core/action.js";
 import { plotKindEditor } from "./plots.js";
 import { plotRecord } from "./plotRecord.js";
@@ -126,8 +127,9 @@ function normalizeWide(value, id, operation, use = operation) {
 
 function orderedCategories(rows, field, requested, operation) {
   const observed = [...new Set(readNominalField(rows, field))];
+  requested = listedOrder(requested, observed);
   if (!Array.isArray(requested) && requested !== undefined) {
-    throw new TypeError(`${operation} order must be an array.`);
+    throw new TypeError(`${operation} order must be a list of categories, "ascending" or "descending".`);
   }
   const order = requested === undefined ? observed : [...requested];
   if (order.length < MINIMUM_DIMENSIONS || new Set(order).size !== order.length) {
@@ -313,10 +315,11 @@ export const createRadarPlot = /* @__PURE__ */ action(
       }
       for (const field of wide.fields) readQuantitativeField(sourceRows, field);
       for (const field of groupBy) readNominalField(sourceRows, field);
-      if (!Array.isArray(args.order) && args.order !== undefined) {
-        throw new TypeError(`${operation} order must be an array.`);
+      const listed = listedOrder(args.order, wide.fields);
+      if (!Array.isArray(listed) && listed !== undefined) {
+        throw new TypeError(`${operation} order must be a list of categories, "ascending" or "descending".`);
       }
-      order = args.order === undefined ? wide.fields : [...args.order];
+      order = listed === undefined ? wide.fields : [...listed];
       if (
         order.length !== wide.fields.length ||
         new Set(order).size !== order.length ||

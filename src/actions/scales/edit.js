@@ -46,9 +46,22 @@ export function editScaleForEncoding(program, args) {
   return editScale.call(program, args);
 }
 
+// A channel name read as a scale id: a plot names its scales its own way
+// (an interval's mY, an ECDF's mProbability), so "y" names the one scale the
+// chart's marks place y through, as editYScale finds it untargeted. With no
+// such scale, or several, the id is refused as before, with the ids.
+function channelScale(program, channel) {
+  const ids = new Set(program.semanticSpec.layers.map(layer => layer.encoding?.[channel]?.scale).filter(id => typeof id === "string"));
+  return ids.size === 1 ? [...ids][0] : undefined;
+}
+
 function resolveScaleId(program, requested) {
   if (requested !== undefined) {
     const id = validateUserId(requested, "Scale id");
+    if (findSemanticScale(program, id) === undefined) {
+      const owned = channelScale(program, id);
+      if (owned !== undefined) return owned;
+    }
     requireSemanticScale(program, id);
     return id;
   }

@@ -4,7 +4,7 @@ import { cloneAndFreeze, isOwned } from "../../core/immutable.js";
 import { ownArray, ownRecord } from "../../core/ownData.js";
 import { rejectUnknownProperties, validateWorkLimit, validateGeneratedItemLimit, validateUnitInterval } from "../../core/validation.js";
 import { DEFAULT_FONT_FAMILY, textMetricFontWeight, textMetricKey } from "../../core/font.js";
-import { textBoundsFitCanvas, textBoundsIntersect } from "../../core/textMetrics.js";
+import { axisLabelFit } from "../axisLabelFit.js";
 import { encodeValue } from "../../core/valueEncoding.js";
 import { validateAxisFormat } from "../../grammar/axisFormat.js";
 import { normalizeDisplayLabelMap } from "../../grammar/displayLabels.js";
@@ -90,12 +90,10 @@ function geometryList(layout) {
   if (geometries.has(layout)) return geometries.get(layout);
   const native = nativeInput(layout), result = resolvePreparedAxisLabelLayout(native);
   const { resolved, labelBounds, orderedBounds, rotatedOverlap } = result;
-  if (!labelBounds.every(bounds => textBoundsFitCanvas(bounds, layout.canvas))) throw annotateError(new RangeError("Prepared axis labels do not fit the Canvas."), { reason: "canvas-overflow" });
-  if (layout.config.overlap === "error") {
-    validateWorkLimit(rotatedOverlap ? orderedBounds.length ** 2 : orderedBounds.length, "Prepared axis collision work");
-    if (orderedBounds.some((item, index) => rotatedOverlap ? orderedBounds.slice(0, index).some(previous => textBoundsIntersect(previous, item))
-      : index > 0 && textBoundsIntersect(orderedBounds[index - 1], item))) throw annotateError(new RangeError("Prepared axis labels overlap."), { reason: "label-overlap" });
-  }
+  if (layout.config.overlap === "error") validateWorkLimit(rotatedOverlap ? orderedBounds.length ** 2 : orderedBounds.length, "Prepared axis collision work");
+  const fit = axisLabelFit({ labelBounds, orderedBounds, rotatedOverlap, canvas: layout.canvas, overlap: layout.config.overlap });
+  if (!fit.fits) throw annotateError(new RangeError("Prepared axis labels do not fit the Canvas."), { reason: "canvas-overflow" });
+  if (fit.overlaps) throw annotateError(new RangeError("Prepared axis labels overlap."), { reason: "label-overlap" });
   const lines = new Map();
   const entries = resolved.text.map((text, index) => {
     const group = resolved.groups[index], line = lines.get(group) ?? 0;

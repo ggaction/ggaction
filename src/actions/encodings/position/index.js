@@ -1,6 +1,7 @@
 import { stepRequired } from "../../../core/diagnostics.js";
 import { rebindAlignedAreaPosition } from './areaAlignment.js';
-import { assertSharedPositionMeaning } from '../../../selectors/plotComposition.js';
+import { compositionChannel, sharedPositionReaders } from '../../../selectors/plotComposition.js';
+import { followSharedPosition } from '../../charts/sharedPosition.js';
 import { stackLayoutMode } from "../seriesLayout.js";
 import { resolveBarChannels, resolveBarGrain } from "../../../grammar/bars/policy.js";
 import { action } from "../../../core/action.js";
@@ -23,7 +24,15 @@ import {
 
 const isDiscreteScale = scale => ["ordinal", "band", "point"].includes(scale.type);
 
+// A shared scale has one positional meaning: the plots that read the meaning
+// a re-encoded mark leaves follow it to the new one (sharedPosition.js).
 function encodePosition(program, channel, args, operation) {
+  const follow = { readers: [] };
+  const next = encodeOwnPosition(program, channel, args, operation, follow);
+  return followSharedPosition(next, follow.readers, channel, follow.encoding, follow.meaning);
+}
+
+function encodeOwnPosition(program, channel, args, operation, follow) {
   program = rebindAlignedAreaPosition(program, channel, args);
   if (channel === 'theta' && typeof program.encodeChannels === 'function') {
     const { layer } = resolveTarget(program, args.target, ['arc', 'line', 'point']);
@@ -89,10 +98,14 @@ function encodePosition(program, channel, args, operation) {
     return encodeChannels.call(program, { target, channels: { [channel === "radius" ? "r" : channel]: payload } });
   }
 
-  if (args.scale?.id === undefined) assertSharedPositionMeaning(program, layer, channel, {
-    ...(hasField ? { field } : { datum }), fieldType, temporalUnit,
-    scale: scale.id, aggregate, bin, stack
-  });
+  if (args.scale?.id === undefined) {
+    follow.readers = sharedPositionReaders(program, layer, channel, {
+      ...(hasField ? { field } : { datum }), fieldType, temporalUnit,
+      scale: scale.id, aggregate, bin, stack
+    });
+    follow.encoding = { field, fieldType };
+    follow.meaning = hasField ? compositionChannel(program, { field, fieldType, scale: scale.id, aggregate, bin, stack }, layer.data) : undefined;
+  }
   let next = program;
   if (previous?.field !== undefined && previous.field !== field && ['theta', 'radius'].includes(channel)) {
     for (const [id, config] of Object.entries(next.guideConfigs.axis ?? {})) {

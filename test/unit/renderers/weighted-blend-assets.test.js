@@ -57,7 +57,8 @@ test("embedded images retain bytes and stale or disposed preparation cannot clea
   const images = await prepareImageRendering(p, { decode });assert.equal(images.imageCount, 1);
   const c = createCanvas(1, 1);render(p, c.getContext("2d"), { images });assert.deepEqual(px(c, 15, 15), [188, 0, 188, 255]);
   const old = await c.encode("png"), other = deserializeGraphic(serializeGraphic(p));
-  assert.throws(() => render(other, c.getContext("2d"), { images }), /different/);
+  // A restored copy drawing the same image reads the images prepared by content.
+  render(other, c.getContext("2d"), { images });
   assert.deepEqual(await c.encode("png"), old);
   const invalid = program([p.graphicSpec.objects.glyph.properties.sources[0], { ...p.graphicSpec.objects.glyph.properties.sources[1], weight: -1 }]);
   let callbacks = 0;await assert.rejects(prepareImageRendering(invalid, { decode() { callbacks++; } }), /weights/);assert.equal(callbacks, 0);

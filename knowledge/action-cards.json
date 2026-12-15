@@ -349,7 +349,7 @@
         {
           "name": "align",
           "required": false,
-          "type": "\"center\" | \"preserve\" | undefined"
+          "type": "\"center\" | \"middle\" | \"preserve\" | undefined"
         },
         {
           "name": "padding",
@@ -1316,13 +1316,18 @@
       "options": [
         {
           "name": "id",
-          "required": true,
-          "type": "string"
+          "required": false,
+          "type": "string | undefined"
         },
         {
           "name": "source",
           "required": false,
           "type": "string | undefined"
+        },
+        {
+          "name": "target",
+          "required": false,
+          "type": "string | ActionTargetList | ScopedActionTarget | undefined"
         },
         {
           "name": "where",
@@ -1360,9 +1365,44 @@
           "type": "FilterRange | undefined"
         },
         {
-          "name": "target",
+          "name": "op",
           "required": false,
-          "type": "ActionTargetList | ScopedActionTarget"
+          "type": "\"eq\" | \"gt\" | \"gte\" | \"lt\" | \"lte\" | \"neq\" | \"oneOf\" | \"range\" | undefined"
+        },
+        {
+          "name": "value",
+          "required": false,
+          "type": "DatasetScalar | undefined"
+        },
+        {
+          "name": "values",
+          "required": false,
+          "type": "readonly DatasetScalar[] | undefined"
+        },
+        {
+          "name": "min",
+          "required": false,
+          "type": "string | number | undefined"
+        },
+        {
+          "name": "max",
+          "required": false,
+          "type": "string | number | undefined"
+        },
+        {
+          "name": "inclusive",
+          "required": false,
+          "type": "boolean | undefined"
+        },
+        {
+          "name": "minInclusive",
+          "required": false,
+          "type": "boolean | undefined"
+        },
+        {
+          "name": "maxInclusive",
+          "required": false,
+          "type": "boolean | undefined"
         }
       ],
       "callPatterns": [
@@ -1478,7 +1518,7 @@
         {
           "name": "missing",
           "required": false,
-          "type": "\"drop\" | \"error\" | undefined"
+          "type": "\"break\" | \"drop\" | \"drop-row\" | \"error\" | \"omit\" | \"skip\" | undefined"
         },
         {
           "name": "empty",
@@ -1622,7 +1662,7 @@
         {
           "name": "missing",
           "required": false,
-          "type": "\"drop\" | \"error\" | undefined"
+          "type": "\"break\" | \"drop\" | \"drop-row\" | \"error\" | \"omit\" | \"skip\" | undefined"
         },
         {
           "name": "as",
@@ -1840,7 +1880,7 @@
         {
           "name": "as",
           "required": false,
-          "type": "readonly string[] | undefined"
+          "type": "Readonly<Record<string, string>> | readonly string[] | undefined"
         },
         {
           "name": "target",
@@ -3614,12 +3654,12 @@
         {
           "name": "missing",
           "required": false,
-          "type": "\"drop\" | \"error\" | undefined"
+          "type": "\"break\" | \"drop\" | \"drop-row\" | \"error\" | \"omit\" | \"skip\" | undefined"
         },
         {
           "name": "as",
           "required": false,
-          "type": "readonly [string, string] | undefined"
+          "type": "{ value?: string | undefined; density?: string | undefined; } | readonly [string, string] | undefined"
         },
         {
           "name": "target",
@@ -3729,7 +3769,7 @@
         {
           "name": "missing",
           "required": false,
-          "type": "\"drop\" | \"error\" | undefined"
+          "type": "\"break\" | \"drop\" | \"drop-row\" | \"error\" | \"omit\" | \"skip\" | undefined"
         },
         {
           "name": "method",
@@ -4071,7 +4111,7 @@
         {
           "name": "missing",
           "required": false,
-          "type": "\"error\" | \"null\" | undefined"
+          "type": "\"empty\" | \"error\" | \"null\" | undefined"
         },
         {
           "name": "id",
@@ -4831,7 +4871,7 @@
         {
           "name": "as",
           "required": false,
-          "type": "readonly string[] | undefined"
+          "type": "Readonly<Record<string, string>> | readonly string[] | undefined"
         }
       ],
       "callPatterns": [
@@ -5119,7 +5159,7 @@
         {
           "name": "missing",
           "required": false,
-          "type": "\"drop\" | \"error\" | undefined"
+          "type": "\"break\" | \"drop\" | \"drop-row\" | \"error\" | \"omit\" | \"skip\" | undefined"
         },
         {
           "name": "empty",
@@ -5264,7 +5304,7 @@
         {
           "name": "missing",
           "required": false,
-          "type": "\"drop\" | \"error\" | undefined"
+          "type": "\"break\" | \"drop\" | \"drop-row\" | \"error\" | \"omit\" | \"skip\" | undefined"
         },
         {
           "name": "as",
@@ -5359,7 +5399,7 @@
         {
           "name": "missing",
           "required": false,
-          "type": "\"error\" | \"null\" | undefined"
+          "type": "\"empty\" | \"error\" | \"null\" | undefined"
         },
         {
           "name": "field",
@@ -5626,12 +5666,12 @@
         {
           "name": "missing",
           "required": false,
-          "type": "\"drop\" | \"error\" | undefined"
+          "type": "\"break\" | \"drop\" | \"drop-row\" | \"error\" | \"omit\" | \"skip\" | undefined"
         },
         {
           "name": "as",
           "required": false,
-          "type": "readonly [string, string] | undefined"
+          "type": "{ value?: string | undefined; density?: string | undefined; } | readonly [string, string] | undefined"
         },
         {
           "name": "weight",
@@ -5877,7 +5917,7 @@
         {
           "name": "missing",
           "required": false,
-          "type": "\"drop\" | \"error\" | undefined"
+          "type": "\"break\" | \"drop\" | \"drop-row\" | \"error\" | \"omit\" | \"skip\" | undefined"
         }
       ],
       "callPatterns": [
@@ -6070,7 +6110,7 @@
         {
           "name": "missing",
           "required": false,
-          "type": "\"drop\" | \"error\" | undefined"
+          "type": "\"break\" | \"drop\" | \"drop-row\" | \"error\" | \"omit\" | \"skip\" | undefined"
         },
         {
           "name": "as",
@@ -6166,7 +6206,7 @@
         {
           "name": "missing",
           "required": false,
-          "type": "\"drop\" | \"error\" | undefined"
+          "type": "\"break\" | \"drop\" | \"drop-row\" | \"error\" | \"omit\" | \"skip\" | undefined"
         },
         {
           "name": "as",
@@ -6715,7 +6755,7 @@
         {
           "name": "missing",
           "required": false,
-          "type": "\"drop\" | \"error\" | undefined"
+          "type": "\"break\" | \"drop\" | \"drop-row\" | \"error\" | \"omit\" | \"skip\" | undefined"
         },
         {
           "name": "as",
@@ -6830,7 +6870,7 @@
         {
           "name": "missing",
           "required": false,
-          "type": "\"drop\" | \"error\" | undefined"
+          "type": "\"break\" | \"drop\" | \"drop-row\" | \"error\" | \"omit\" | \"skip\" | undefined"
         },
         {
           "name": "as",
@@ -8072,7 +8112,7 @@
         {
           "name": "align",
           "required": false,
-          "type": "\"center\" | \"end\" | \"left\" | \"right\" | \"start\" | undefined"
+          "type": "\"center\" | \"end\" | \"left\" | \"middle\" | \"right\" | \"start\" | undefined"
         },
         {
           "name": "baseline",
@@ -8594,7 +8634,7 @@
         {
           "name": "align",
           "required": false,
-          "type": "\"center\" | \"end\" | \"left\" | \"right\" | \"start\" | undefined"
+          "type": "\"center\" | \"end\" | \"left\" | \"middle\" | \"right\" | \"start\" | undefined"
         },
         {
           "name": "baseline",
@@ -8863,7 +8903,7 @@
         {
           "name": "align",
           "required": false,
-          "type": "\"center\" | \"end\" | \"left\" | \"right\" | \"start\" | undefined"
+          "type": "\"center\" | \"end\" | \"left\" | \"middle\" | \"right\" | \"start\" | undefined"
         },
         {
           "name": "baseline",
@@ -9124,7 +9164,7 @@
         {
           "name": "align",
           "required": false,
-          "type": "\"center\" | \"end\" | \"left\" | \"right\" | \"start\" | undefined"
+          "type": "\"center\" | \"end\" | \"left\" | \"middle\" | \"right\" | \"start\" | undefined"
         },
         {
           "name": "baseline",
@@ -9341,7 +9381,7 @@
         {
           "name": "align",
           "required": false,
-          "type": "\"center\" | \"end\" | \"left\" | \"right\" | \"start\" | undefined"
+          "type": "\"center\" | \"end\" | \"left\" | \"middle\" | \"right\" | \"start\" | undefined"
         },
         {
           "name": "baseline",
@@ -11306,7 +11346,7 @@
       "layer": "user-facing",
       "domain": "marks",
       "summary": "Create a semantic rule mark and empty line collection.",
-      "signature": "createRuleMark(options?: TargetedOptions<{ clip?: boolean; id?: string; data?: string; missing?: \"error\" | \"skip\" } & RuleStyleOptions>): ChartProgram;",
+      "signature": "createRuleMark(options?: TargetedOptions<{ clip?: boolean; id?: string; data?: string; missing?: \"error\" | \"skip\" | \"drop\" | \"drop-row\" | \"omit\" | \"break\" } & RuleStyleOptions>): ChartProgram;",
       "intents": [
         "create rule mark",
         "create",
@@ -11398,7 +11438,7 @@
         {
           "name": "missing",
           "required": false,
-          "type": "\"error\" | \"skip\" | undefined"
+          "type": "\"break\" | \"drop\" | \"drop-row\" | \"error\" | \"omit\" | \"skip\" | undefined"
         },
         {
           "name": "blend",
@@ -11464,7 +11504,7 @@
       "layer": "user-facing",
       "domain": "marks",
       "summary": "Edit constant Rule appearance through the four existing encoding owners.",
-      "signature": "editRuleMark(options: TargetedOptions<{ clip?: boolean; target?: string; missing?: \"error\" | \"skip\" } & RuleStyleOptions>): ChartProgram;",
+      "signature": "editRuleMark(options: TargetedOptions<{ clip?: boolean; target?: string; missing?: \"error\" | \"skip\" | \"drop\" | \"drop-row\" | \"omit\" | \"break\" } & RuleStyleOptions>): ChartProgram;",
       "intents": [
         "edit rule mark",
         "edit",
@@ -11536,7 +11576,7 @@
         {
           "name": "missing",
           "required": false,
-          "type": "\"error\" | \"skip\" | undefined"
+          "type": "\"break\" | \"drop\" | \"drop-row\" | \"error\" | \"omit\" | \"skip\" | undefined"
         },
         {
           "name": "blend",
@@ -12398,7 +12438,15 @@
       ],
       "wraps": [
         "editSemantic",
-        "createScale"
+        "createScale",
+        "editXAxisLine",
+        "editXAxisTicks",
+        "editXAxisLabels",
+        "editXAxisTitle",
+        "editYAxisLine",
+        "editYAxisTicks",
+        "editYAxisLabels",
+        "editYAxisTitle"
       ],
       "editableVia": [
         "removeEncoding"
@@ -15428,12 +15476,12 @@
         {
           "name": "missing",
           "required": false,
-          "type": "\"drop\" | \"error\" | undefined"
+          "type": "\"break\" | \"drop\" | \"drop-row\" | \"error\" | \"omit\" | \"skip\" | undefined"
         },
         {
           "name": "as",
           "required": false,
-          "type": "readonly [string, string] | undefined"
+          "type": "{ value?: string | undefined; density?: string | undefined; } | readonly [string, string] | undefined"
         },
         {
           "name": "groupBy",
@@ -16130,7 +16178,7 @@
         {
           "name": "missing",
           "required": false,
-          "type": "\"drop\" | \"error\" | undefined"
+          "type": "\"break\" | \"drop\" | \"drop-row\" | \"error\" | \"omit\" | \"skip\" | undefined"
         },
         {
           "name": "method",
@@ -16330,7 +16378,7 @@
         {
           "name": "missing",
           "required": false,
-          "type": "\"drop\" | \"error\" | undefined"
+          "type": "\"break\" | \"drop\" | \"drop-row\" | \"error\" | \"omit\" | \"skip\" | undefined"
         },
         {
           "name": "predict",
@@ -18780,7 +18828,11 @@
         "editSemantic",
         "createXAxisLine",
         "createXAxisTicksAndLabels",
-        "createXAxisTitle"
+        "createXAxisTitle",
+        "editXAxisLine",
+        "editXAxisTicks",
+        "editXAxisLabels",
+        "editXAxisTitle"
       ],
       "editableVia": [
         "editXAxis",
@@ -18924,7 +18976,15 @@
         "editSemantic",
         "createYAxisLine",
         "createYAxisTicksAndLabels",
-        "createYAxisTitle"
+        "createYAxisTitle",
+        "editXAxisLine",
+        "editXAxisTicks",
+        "editXAxisLabels",
+        "editXAxisTitle",
+        "editYAxisLine",
+        "editYAxisTicks",
+        "editYAxisLabels",
+        "editYAxisTitle"
       ],
       "editableVia": [
         "editYAxis",
@@ -20239,7 +20299,7 @@
         {
           "name": "align",
           "required": false,
-          "type": "\"center\" | \"left\" | \"right\" | undefined"
+          "type": "\"center\" | \"end\" | \"left\" | \"middle\" | \"right\" | \"start\" | undefined"
         },
         {
           "name": "colorMap",
@@ -20489,7 +20549,7 @@
         {
           "name": "align",
           "required": false,
-          "type": "\"center\" | \"left\" | \"right\" | undefined"
+          "type": "\"center\" | \"end\" | \"left\" | \"middle\" | \"right\" | \"start\" | undefined"
         },
         {
           "name": "colorMap",
@@ -20699,7 +20759,7 @@
         {
           "name": "align",
           "required": false,
-          "type": "\"center\" | \"left\" | \"right\" | undefined"
+          "type": "\"center\" | \"end\" | \"left\" | \"middle\" | \"right\" | \"start\" | undefined"
         },
         {
           "name": "colorMap",
@@ -20934,7 +20994,7 @@
         {
           "name": "align",
           "required": false,
-          "type": "\"center\" | \"left\" | \"right\" | undefined"
+          "type": "\"center\" | \"end\" | \"left\" | \"middle\" | \"right\" | \"start\" | undefined"
         },
         {
           "name": "colorMap",
@@ -21577,7 +21637,7 @@
         {
           "name": "align",
           "required": false,
-          "type": "\"center\" | \"left\" | \"right\" | undefined"
+          "type": "\"center\" | \"end\" | \"left\" | \"middle\" | \"right\" | \"start\" | undefined"
         },
         {
           "name": "overlap",
@@ -21754,7 +21814,7 @@
         {
           "name": "align",
           "required": false,
-          "type": "\"center\" | \"left\" | \"right\" | undefined"
+          "type": "\"center\" | \"end\" | \"left\" | \"middle\" | \"right\" | \"start\" | undefined"
         },
         {
           "name": "overlap",
@@ -21921,7 +21981,7 @@
         {
           "name": "align",
           "required": false,
-          "type": "\"center\" | \"left\" | \"right\" | undefined"
+          "type": "\"center\" | \"end\" | \"left\" | \"middle\" | \"right\" | \"start\" | undefined"
         },
         {
           "name": "overlap",
@@ -22083,7 +22143,7 @@
         {
           "name": "align",
           "required": false,
-          "type": "\"center\" | \"left\" | \"right\" | undefined"
+          "type": "\"center\" | \"end\" | \"left\" | \"middle\" | \"right\" | \"start\" | undefined"
         },
         {
           "name": "overlap",
@@ -22535,7 +22595,11 @@
       ],
       "wraps": [
         "editSemantic",
-        "editGraphics"
+        "editGraphics",
+        "editYAxisLine",
+        "editYAxisTicks",
+        "editYAxisLabels",
+        "editYAxisTitle"
       ],
       "editableVia": [],
       "supports": {
@@ -23584,7 +23648,16 @@
       "authoringRoles": [
         "H3"
       ],
-      "wraps": [],
+      "wraps": [
+        "editXAxisLine",
+        "editXAxisTicks",
+        "editXAxisLabels",
+        "editXAxisTitle",
+        "editYAxisLine",
+        "editYAxisTicks",
+        "editYAxisLabels",
+        "editYAxisTitle"
+      ],
       "editableVia": [
         "editLegend",
         "removeLegend"
@@ -23697,7 +23770,7 @@
         {
           "name": "align",
           "required": false,
-          "type": "\"center\" | \"left\" | \"right\" | undefined"
+          "type": "\"center\" | \"end\" | \"left\" | \"middle\" | \"right\" | \"start\" | undefined"
         },
         {
           "name": "direction",
@@ -24003,7 +24076,7 @@
         {
           "name": "align",
           "required": false,
-          "type": "\"center\" | \"left\" | \"right\" | undefined"
+          "type": "\"center\" | \"end\" | \"left\" | \"middle\" | \"right\" | \"start\" | undefined"
         },
         {
           "name": "columns",
@@ -24332,7 +24405,7 @@
         {
           "name": "align",
           "required": false,
-          "type": "\"center\" | \"left\" | \"right\" | undefined"
+          "type": "\"center\" | \"end\" | \"left\" | \"middle\" | \"right\" | \"start\" | undefined"
         },
         {
           "name": "direction",
@@ -24461,7 +24534,7 @@
         {
           "name": "align",
           "required": false,
-          "type": "\"center\" | \"left\" | \"right\" | undefined"
+          "type": "\"center\" | \"end\" | \"left\" | \"middle\" | \"right\" | \"start\" | undefined"
         },
         {
           "name": "offset",
@@ -24605,7 +24678,7 @@
         {
           "name": "align",
           "required": false,
-          "type": "\"auto\" | \"center\" | \"left\" | \"right\" | undefined"
+          "type": "\"auto\" | \"center\" | \"end\" | \"left\" | \"middle\" | \"right\" | \"start\" | undefined"
         }
       ],
       "callPatterns": [
@@ -24999,7 +25072,6 @@
         "removeYAxis",
         "removeThetaAxis",
         "removeRadialAxis",
-        "removeParallelAxes",
         "removeLegend"
       ],
       "editableVia": [],
@@ -25233,7 +25305,7 @@
         {
           "name": "align",
           "required": false,
-          "type": "\"center\" | \"left\" | \"right\" | undefined"
+          "type": "\"center\" | \"end\" | \"left\" | \"middle\" | \"right\" | \"start\" | undefined"
         },
         {
           "name": "offset",
@@ -25392,7 +25464,7 @@
         {
           "name": "align",
           "required": false,
-          "type": "\"center\" | \"left\" | \"right\" | undefined"
+          "type": "\"center\" | \"end\" | \"left\" | \"middle\" | \"right\" | \"start\" | undefined"
         },
         {
           "name": "offset",
@@ -28696,7 +28768,7 @@
       "layer": "user-facing",
       "domain": "statistics",
       "summary": "Edits regression line, including settings for fitted curve.",
-      "signature": "editRegressionLine(options: TargetedOptions<StrokeStyleDetails & { target?: string; strokeWidth?: number; curve?: CurveInterpolation; }>): ChartProgram;",
+      "signature": "editRegressionLine(options: TargetedOptions<StrokeStyleDetails & { target?: string; /** The line's colour; `color` is read as the same word. */ stroke?: string; color?: string; strokeWidth?: number; curve?: CurveInterpolation; }>): ChartProgram;",
       "intents": [
         "edit regression line",
         "edit",
@@ -28774,6 +28846,16 @@
           "type": "string | ActionTargetList | ScopedActionTarget | undefined"
         },
         {
+          "name": "stroke",
+          "required": false,
+          "type": "string | undefined"
+        },
+        {
+          "name": "color",
+          "required": false,
+          "type": "string | undefined"
+        },
+        {
           "name": "strokeWidth",
           "required": false,
           "type": "number | undefined"
@@ -28785,7 +28867,7 @@
         }
       ],
       "callPatterns": [
-        "editRegressionLine({ target?, lineCap?, lineJoin?, miterLimit?, strokeWidth?, curve? })"
+        "editRegressionLine({ target?, lineCap?, lineJoin?, miterLimit?, stroke?, color?, strokeWidth?, curve? })"
       ],
       "snippet": "program.editRegressionLine({ lineCap: \"butt\" })",
       "errors": [],
@@ -28876,7 +28958,7 @@
         {
           "name": "items",
           "required": false,
-          "type": "readonly string[] | undefined"
+          "type": "readonly string[]"
         },
         {
           "name": "empty",
@@ -28891,7 +28973,7 @@
         {
           "name": "field",
           "required": false,
-          "type": "string"
+          "type": "string | undefined"
         },
         {
           "name": "channel",
@@ -28907,6 +28989,26 @@
           "name": "op",
           "required": false,
           "type": "\"eq\" | \"gt\" | \"gte\" | \"lt\" | \"lte\" | \"neq\""
+        },
+        {
+          "name": "oneOf",
+          "required": false,
+          "type": "readonly [DatasetScalar, ...DatasetScalar[]]"
+        },
+        {
+          "name": "noneOf",
+          "required": false,
+          "type": "readonly [DatasetScalar, ...DatasetScalar[]]"
+        },
+        {
+          "name": "predicate",
+          "required": false,
+          "type": "FilterComparison"
+        },
+        {
+          "name": "range",
+          "required": false,
+          "type": "FilterRange"
         },
         {
           "name": "value",
@@ -29795,6 +29897,10 @@
       },
       "units": [
         {
+          "path": "count",
+          "unit": "count"
+        },
+        {
           "path": "fontSize",
           "unit": "logical-pixel"
         },
@@ -29829,6 +29935,106 @@
         "allowsEmpty": false
       },
       "options": [
+        {
+          "name": "field",
+          "required": false,
+          "type": "string | undefined"
+        },
+        {
+          "name": "channel",
+          "required": false,
+          "type": "string | undefined"
+        },
+        {
+          "name": "property",
+          "required": false,
+          "type": "string | undefined"
+        },
+        {
+          "name": "op",
+          "required": false,
+          "type": "\"eq\" | \"gt\" | \"gte\" | \"lt\" | \"lte\" | \"max\" | \"min\" | \"neq\" | \"oneOf\" | \"range\" | undefined"
+        },
+        {
+          "name": "value",
+          "required": false,
+          "type": "DatasetScalar | undefined"
+        },
+        {
+          "name": "values",
+          "required": false,
+          "type": "readonly DatasetScalar[] | undefined"
+        },
+        {
+          "name": "min",
+          "required": false,
+          "type": "string | number | undefined"
+        },
+        {
+          "name": "max",
+          "required": false,
+          "type": "string | number | undefined"
+        },
+        {
+          "name": "inclusive",
+          "required": false,
+          "type": "boolean | undefined"
+        },
+        {
+          "name": "minInclusive",
+          "required": false,
+          "type": "boolean | undefined"
+        },
+        {
+          "name": "maxInclusive",
+          "required": false,
+          "type": "boolean | undefined"
+        },
+        {
+          "name": "count",
+          "required": false,
+          "type": "number | undefined"
+        },
+        {
+          "name": "groupBy",
+          "required": false,
+          "type": "string | readonly string[] | undefined"
+        },
+        {
+          "name": "ties",
+          "required": false,
+          "type": "\"all\" | \"first\" | undefined"
+        },
+        {
+          "name": "grain",
+          "required": false,
+          "type": "\"item\" | \"stack\" | undefined"
+        },
+        {
+          "name": "items",
+          "required": false,
+          "type": "readonly string[] | undefined"
+        },
+        {
+          "name": "oneOf",
+          "required": false,
+          "type": "readonly [DatasetScalar, ...DatasetScalar[]] | undefined"
+        },
+        {
+          "name": "noneOf",
+          "required": false,
+          "type": "readonly [DatasetScalar] | undefined"
+        },
+        {
+          "name": "range",
+          "required": false,
+          "type": "FilterRange | undefined"
+        },
+        {
+          "name": "predicate",
+          "required": false,
+          "type": "FilterComparison | undefined"
+        },
         {
           "name": "fontSize",
           "required": false,
@@ -29911,7 +30117,7 @@
         }
       ],
       "callPatterns": [
-        "highlightMarks({ id?, target?, selection?, fontSize?, select?, color?, opacity?, fill? })"
+        "highlightMarks({ id?, target?, selection?, field?, channel?, property?, op?, value? })"
       ],
       "snippet": "program.highlightMarks({ select: { field: \"category\", op: \"eq\", value: \"A\" }, color: \"#f28e2b\" })",
       "errors": [],
@@ -32129,7 +32335,7 @@
         {
           "name": "align",
           "required": false,
-          "type": "\"center\" | \"left\" | \"right\" | undefined"
+          "type": "\"center\" | \"end\" | \"left\" | \"middle\" | \"right\" | \"start\" | undefined"
         },
         {
           "name": "offset",
@@ -32290,7 +32496,7 @@
         {
           "name": "align",
           "required": false,
-          "type": "\"center\" | \"left\" | \"right\" | undefined"
+          "type": "\"center\" | \"end\" | \"left\" | \"middle\" | \"right\" | \"start\" | undefined"
         },
         {
           "name": "offset",
@@ -32436,7 +32642,7 @@
         {
           "name": "align",
           "required": false,
-          "type": "\"center\" | \"left\" | \"right\" | undefined"
+          "type": "\"center\" | \"end\" | \"left\" | \"middle\" | \"right\" | \"start\" | undefined"
         },
         {
           "name": "offset",
@@ -32593,7 +32799,7 @@
         {
           "name": "align",
           "required": false,
-          "type": "\"center\" | \"left\" | \"right\" | undefined"
+          "type": "\"center\" | \"end\" | \"left\" | \"middle\" | \"right\" | \"start\" | undefined"
         },
         {
           "name": "offset",
@@ -32723,7 +32929,7 @@
         {
           "name": "align",
           "required": false,
-          "type": "\"center\" | \"left\" | \"right\" | undefined"
+          "type": "\"center\" | \"end\" | \"left\" | \"middle\" | \"right\" | \"start\" | undefined"
         },
         {
           "name": "text",
@@ -32848,7 +33054,7 @@
         {
           "name": "align",
           "required": false,
-          "type": "\"center\" | \"left\" | \"right\" | undefined"
+          "type": "\"center\" | \"end\" | \"left\" | \"middle\" | \"right\" | \"start\" | undefined"
         },
         {
           "name": "text",
@@ -32889,7 +33095,7 @@
       "callPatterns": [
         "editThetaAxisTitle({ target?, align?, text?, offset?, color?, fontSize?, fontFamily?, fontWeight? })"
       ],
-      "snippet": "program.editThetaAxisTitle({ align: \"center\" })",
+      "snippet": "program.editThetaAxisTitle({ align: \"start\" })",
       "errors": [],
       "route": "/reference/actions/guides/#editthetaaxistitle"
     },
@@ -32987,7 +33193,7 @@
         {
           "name": "align",
           "required": false,
-          "type": "\"center\" | \"left\" | \"right\" | undefined"
+          "type": "\"center\" | \"end\" | \"left\" | \"middle\" | \"right\" | \"start\" | undefined"
         },
         {
           "name": "text",
@@ -33122,7 +33328,7 @@
         {
           "name": "align",
           "required": false,
-          "type": "\"center\" | \"left\" | \"right\" | undefined"
+          "type": "\"center\" | \"end\" | \"left\" | \"middle\" | \"right\" | \"start\" | undefined"
         },
         {
           "name": "text",
@@ -36187,7 +36393,7 @@
         {
           "name": "missing",
           "required": false,
-          "type": "\"drop\" | \"error\" | undefined"
+          "type": "\"break\" | \"drop\" | \"drop-row\" | \"error\" | \"omit\" | \"skip\" | undefined"
         },
         {
           "name": "as",
@@ -36341,7 +36547,7 @@
         {
           "name": "missing",
           "required": false,
-          "type": "\"drop\" | \"error\" | undefined"
+          "type": "\"break\" | \"drop\" | \"drop-row\" | \"error\" | \"omit\" | \"skip\" | undefined"
         },
         {
           "name": "as",
@@ -36761,7 +36967,7 @@
         {
           "name": "missing",
           "required": false,
-          "type": "\"drop\" | \"error\" | undefined"
+          "type": "\"break\" | \"drop\" | \"drop-row\" | \"error\" | \"omit\" | \"skip\" | undefined"
         },
         {
           "name": "band",
@@ -37384,7 +37590,7 @@
         {
           "name": "order",
           "required": false,
-          "type": "readonly [RadarCategoryValue, RadarCategoryValue, ...RadarCategoryValue[]] | undefined"
+          "type": "\"ascending\" | \"descending\" | readonly [RadarCategoryValue, RadarCategoryValue, ...RadarCategoryValue[]] | undefined"
         },
         {
           "name": "color",
@@ -37553,7 +37759,7 @@
         {
           "name": "order",
           "required": false,
-          "type": "readonly [RadarCategoryValue, RadarCategoryValue, ...RadarCategoryValue[]] | undefined"
+          "type": "\"ascending\" | \"descending\" | readonly [RadarCategoryValue, RadarCategoryValue, ...RadarCategoryValue[]] | undefined"
         },
         {
           "name": "color",
@@ -39637,7 +39843,16 @@
       "authoringRoles": [
         "H3"
       ],
-      "wraps": [],
+      "wraps": [
+        "editXAxisLine",
+        "editXAxisTicks",
+        "editXAxisLabels",
+        "editXAxisTitle",
+        "editYAxisLine",
+        "editYAxisTicks",
+        "editYAxisLabels",
+        "editYAxisTitle"
+      ],
       "editableVia": [
         "editRectMark"
       ],
@@ -40425,7 +40640,7 @@
         {
           "name": "as",
           "required": false,
-          "type": "readonly [string, string] | undefined"
+          "type": "{ value?: string | undefined; density?: string | undefined; } | readonly [string, string] | undefined"
         },
         {
           "name": "densityChannel",
@@ -41057,7 +41272,7 @@
         {
           "name": "missing",
           "required": false,
-          "type": "\"break\" | \"connect\" | undefined"
+          "type": "\"break\" | \"connect\" | \"drop\" | \"drop-row\" | \"omit\" | \"skip\" | undefined"
         },
         {
           "name": "orderBy",
@@ -41175,7 +41390,7 @@
         {
           "name": "missing",
           "required": false,
-          "type": "\"break\" | \"connect\" | undefined"
+          "type": "\"break\" | \"connect\" | \"drop\" | \"drop-row\" | \"omit\" | \"skip\" | undefined"
         },
         {
           "name": "orderBy",
@@ -42438,6 +42653,7 @@
         "idOptions": [
           "id",
           "layout",
+          "data",
           "target"
         ]
       },
@@ -42462,6 +42678,10 @@
         {
           "input": "origin",
           "strategy": "documented-auto"
+        },
+        {
+          "input": "data",
+          "strategy": "explicit-current-unique-or-error"
         },
         {
           "input": "target",
@@ -42501,6 +42721,21 @@
           "type": "boolean | undefined"
         },
         {
+          "name": "data",
+          "required": false,
+          "type": "string | undefined"
+        },
+        {
+          "name": "category",
+          "required": false,
+          "type": "string | readonly string[] | undefined"
+        },
+        {
+          "name": "value",
+          "required": false,
+          "type": "string | undefined"
+        },
+        {
           "name": "nodes",
           "required": false,
           "type": "(HierarchyNodePaint & { overrides?: readonly (HierarchyNodeTarget & HierarchyNodePaint)[] | undefined; }) | undefined"
@@ -42522,7 +42757,7 @@
         }
       ],
       "callPatterns": [
-        "createTreePlot({ id?, target?, layout?, origin?, clip?, nodes?, links?, labels? })"
+        "createTreePlot({ id?, data?, target?, layout?, origin?, clip?, category?, value? })"
       ],
       "snippet": "program.createTreePlot({ id: \"tree\", layout: \"tree-layout\", labels: {} })",
       "errors": [],
@@ -42987,6 +43222,8 @@
         ],
         "idOptions": [
           "id",
+          "data",
+          "source",
           "target"
         ]
       },
@@ -43011,6 +43248,14 @@
         {
           "input": "origin",
           "strategy": "documented-auto"
+        },
+        {
+          "input": "data",
+          "strategy": "explicit-current-unique-or-error"
+        },
+        {
+          "input": "source",
+          "strategy": "explicit-current-unique-or-error"
         },
         {
           "input": "target",
@@ -43055,6 +43300,36 @@
           "type": "boolean | undefined"
         },
         {
+          "name": "data",
+          "required": false,
+          "type": "string | undefined"
+        },
+        {
+          "name": "source",
+          "required": false,
+          "type": "string | undefined"
+        },
+        {
+          "name": "target",
+          "required": false,
+          "type": "string | ActionTargetList | ScopedActionTarget | undefined"
+        },
+        {
+          "name": "edgeKey",
+          "required": false,
+          "type": "string | undefined"
+        },
+        {
+          "name": "weight",
+          "required": false,
+          "type": "string | undefined"
+        },
+        {
+          "name": "directed",
+          "required": false,
+          "type": "boolean | undefined"
+        },
+        {
           "name": "nodes",
           "required": false,
           "type": "(GraphNodePaint & { overrides?: readonly (GraphNodePaint & { key: RowKey; })[] | undefined; }) | undefined"
@@ -43073,15 +43348,10 @@
           "name": "maxItems",
           "required": false,
           "type": "number | undefined"
-        },
-        {
-          "name": "target",
-          "required": false,
-          "type": "ActionTargetList | ScopedActionTarget"
         }
       ],
       "callPatterns": [
-        "createGraphPlot({ id?, target?, layout?, routes?, origin?, clip?, nodes?, edges? })"
+        "createGraphPlot({ id?, data?, source?, target?, layout?, routes?, origin?, clip? })"
       ],
       "snippet": "program.createGraphPlot({ id: \"networkPlot\", layout: \"network-layout\", labels: {} })",
       "errors": [],
@@ -45174,7 +45444,7 @@
         {
           "name": "missing",
           "required": true,
-          "type": "\"empty\" | \"omit\""
+          "type": "\"break\" | \"drop\" | \"drop-row\" | \"empty\" | \"null\" | \"omit\" | \"skip\""
         },
         {
           "name": "date",
@@ -45269,6 +45539,10 @@
           "strategy": "explicit-current-unique-or-error"
         },
         {
+          "input": "data",
+          "strategy": "explicit-current-unique-or-error"
+        },
+        {
           "input": "target",
           "strategy": "explicit-current-unique-or-error"
         },
@@ -45327,13 +45601,58 @@
           "type": "false | Readonly<Partial<Record<CalendarLabelRole, false | CalendarLabelPaint>>> | undefined"
         },
         {
+          "name": "data",
+          "required": false,
+          "type": "string | undefined"
+        },
+        {
+          "name": "date",
+          "required": false,
+          "type": "string | undefined"
+        },
+        {
+          "name": "value",
+          "required": false,
+          "type": "string | undefined"
+        },
+        {
+          "name": "start",
+          "required": false,
+          "type": "string | undefined"
+        },
+        {
+          "name": "end",
+          "required": false,
+          "type": "string | undefined"
+        },
+        {
+          "name": "timeZone",
+          "required": false,
+          "type": "string | undefined"
+        },
+        {
+          "name": "weekStartsOn",
+          "required": false,
+          "type": "number | undefined"
+        },
+        {
+          "name": "aggregate",
+          "required": false,
+          "type": "\"count\" | \"max\" | \"mean\" | \"median\" | \"min\" | \"sum\" | undefined"
+        },
+        {
+          "name": "missing",
+          "required": false,
+          "type": "\"break\" | \"drop\" | \"drop-row\" | \"empty\" | \"null\" | \"omit\" | \"skip\" | undefined"
+        },
+        {
           "name": "target",
           "required": false,
           "type": "ActionTargetList | ScopedActionTarget"
         }
       ],
       "callPatterns": [
-        "createCalendarPlot({ id?, coordinate?, target?, layout?, clip?, color?, cells?, monthBoundary? })"
+        "createCalendarPlot({ id?, coordinate?, data?, target?, layout?, clip?, color?, cells? })"
       ],
       "snippet": "program.createCalendarPlot({ layout: \"days\" })",
       "errors": [],
@@ -48214,7 +48533,7 @@
         {
           "name": "align",
           "required": false,
-          "type": "\"center\" | \"end\" | \"left\" | \"right\" | \"start\" | undefined"
+          "type": "\"center\" | \"end\" | \"left\" | \"middle\" | \"right\" | \"start\" | undefined"
         },
         {
           "name": "baseline",
@@ -48421,7 +48740,7 @@
         {
           "name": "align",
           "required": false,
-          "type": "\"center\" | \"end\" | \"left\" | \"right\" | \"start\" | undefined"
+          "type": "\"center\" | \"end\" | \"left\" | \"middle\" | \"right\" | \"start\" | undefined"
         },
         {
           "name": "baseline",
@@ -49928,7 +50247,7 @@
         {
           "name": "missing",
           "required": false,
-          "type": "\"break\" | \"error\" | undefined"
+          "type": "\"break\" | \"drop\" | \"drop-row\" | \"error\" | \"omit\" | \"skip\" | undefined"
         },
         {
           "name": "closed",
@@ -50141,7 +50460,7 @@
         {
           "name": "missing",
           "required": false,
-          "type": "\"break\" | \"error\" | undefined"
+          "type": "\"break\" | \"drop\" | \"drop-row\" | \"error\" | \"omit\" | \"skip\" | undefined"
         },
         {
           "name": "closed",

@@ -249,6 +249,12 @@ export const materializeGradientPlot = /* @__PURE__ */ action(
         strokeWidth: config.center.strokeWidth,
         ...requestedStrokeDetails(config.center, "Gradient plot center")
       });
+      // The centre line spans the band less its inset in whatever band the
+      // plot is drawn with: a facet cell or a resize narrows it with the band.
+      next = next._withMarkConfig(centerId, { ...next.markConfigs[centerId], fixedSpan: {
+        ...next.markConfigs[centerId].fixedSpan,
+        band: { scale: category.scale, fraction: config.width.band, inset: 16 }
+      } }).rematerializeRuleMark({ id: centerId });
     }
     if (config.color !== undefined) {
       next = next.encodeColor({ ...config.color, target: owner });

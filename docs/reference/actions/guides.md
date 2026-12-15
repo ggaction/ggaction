@@ -574,7 +574,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `fontFamily` | Optional | `string \| undefined` |
 | `fontWeight` | Optional | `string \| number \| undefined` |
 | `responsive` | Optional | `"auto" \| boolean \| ResponsiveLabelOptions \| undefined` |
-| `align` | Optional | `"center" \| "left" \| "right" \| undefined` |
+| `align` | Optional | `"center" \| "end" \| "left" \| "middle" \| "right" \| "start" \| undefined` |
 | `colorMap` | Optional | `"auto" \| CartesianAxisLabelColorMap \| undefined` |
 | `flush` | Optional | `boolean \| undefined` |
 | `flushThreshold` | Optional | `number \| "auto" \| undefined` |
@@ -624,7 +624,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `fontFamily` | Optional | `string \| undefined` |
 | `fontWeight` | Optional | `string \| number \| undefined` |
 | `responsive` | Optional | `"auto" \| boolean \| ResponsiveLabelOptions \| undefined` |
-| `align` | Optional | `"center" \| "left" \| "right" \| undefined` |
+| `align` | Optional | `"center" \| "end" \| "left" \| "middle" \| "right" \| "start" \| undefined` |
 | `colorMap` | Optional | `"auto" \| CartesianAxisLabelColorMap \| undefined` |
 | `flush` | Optional | `boolean \| undefined` |
 | `flushThreshold` | Optional | `number \| "auto" \| undefined` |
@@ -668,7 +668,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `fontFamily` | Optional | `string \| undefined` |
 | `fontWeight` | Optional | `string \| number \| undefined` |
 | `responsive` | Optional | `"auto" \| boolean \| ResponsiveLabelOptions \| undefined` |
-| `align` | Optional | `"center" \| "left" \| "right" \| undefined` |
+| `align` | Optional | `"center" \| "end" \| "left" \| "middle" \| "right" \| "start" \| undefined` |
 | `colorMap` | Optional | `"auto" \| CartesianAxisLabelColorMap \| undefined` |
 | `flush` | Optional | `boolean \| undefined` |
 | `flushThreshold` | Optional | `number \| "auto" \| undefined` |
@@ -717,7 +717,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `fontFamily` | Optional | `string \| undefined` |
 | `fontWeight` | Optional | `string \| number \| undefined` |
 | `responsive` | Optional | `"auto" \| boolean \| ResponsiveLabelOptions \| undefined` |
-| `align` | Optional | `"center" \| "left" \| "right" \| undefined` |
+| `align` | Optional | `"center" \| "end" \| "left" \| "middle" \| "right" \| "start" \| undefined` |
 | `colorMap` | Optional | `"auto" \| CartesianAxisLabelColorMap \| undefined` |
 | `flush` | Optional | `boolean \| undefined` |
 | `flushThreshold` | Optional | `number \| "auto" \| undefined` |
@@ -894,7 +894,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | --- | --- | --- |
 | `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 | `alongOffset` | Optional | `number \| "auto" \| undefined` |
-| `align` | Optional | `"center" \| "left" \| "right" \| undefined` |
+| `align` | Optional | `"center" \| "end" \| "left" \| "middle" \| "right" \| "start" \| undefined` |
 | `overlap` | Optional | `"allow" \| "error" \| undefined` |
 | `baseline` | Optional | `"alphabetic" \| "bottom" \| "hanging" \| "ideographic" \| "middle" \| "top" \| undefined` |
 | `text` | Optional | `string \| undefined` |
@@ -935,7 +935,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | --- | --- | --- |
 | `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 | `alongOffset` | Optional | `number \| "auto" \| undefined` |
-| `align` | Optional | `"center" \| "left" \| "right" \| undefined` |
+| `align` | Optional | `"center" \| "end" \| "left" \| "middle" \| "right" \| "start" \| undefined` |
 | `overlap` | Optional | `"allow" \| "error" \| undefined` |
 | `baseline` | Optional | `"alphabetic" \| "bottom" \| "hanging" \| "ideographic" \| "middle" \| "top" \| undefined` |
 | `text` | Optional | `string \| undefined` |
@@ -976,7 +976,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | --- | --- | --- |
 | `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 | `alongOffset` | Optional | `number \| "auto" \| undefined` |
-| `align` | Optional | `"center" \| "left" \| "right" \| undefined` |
+| `align` | Optional | `"center" \| "end" \| "left" \| "middle" \| "right" \| "start" \| undefined` |
 | `overlap` | Optional | `"allow" \| "error" \| undefined` |
 | `baseline` | Optional | `"alphabetic" \| "bottom" \| "hanging" \| "ideographic" \| "middle" \| "top" \| undefined` |
 | `text` | Optional | `string \| undefined` |
@@ -1016,7 +1016,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | --- | --- | --- |
 | `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 | `alongOffset` | Optional | `number \| "auto" \| undefined` |
-| `align` | Optional | `"center" \| "left" \| "right" \| undefined` |
+| `align` | Optional | `"center" \| "end" \| "left" \| "middle" \| "right" \| "start" \| undefined` |
 | `overlap` | Optional | `"allow" \| "error" \| undefined` |
 | `baseline` | Optional | `"alphabetic" \| "bottom" \| "hanging" \| "ideographic" \| "middle" \| "top" \| undefined` |
 | `text` | Optional | `string \| undefined` |
@@ -1492,7 +1492,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `position` | Optional | `"bottom" \| "bottom-left" \| "bottom-right" \| "left" \| "right" \| "top" \| "top-left" \| "top-right" \| undefined` |
 | `blockLayout` | Optional | `"column" \| "row" \| "wrap" \| undefined` |
 | `at` | Optional | `{ x: number; y: number; } \| undefined` |
-| `align` | Optional | `"center" \| "left" \| "right" \| undefined` |
+| `align` | Optional | `"center" \| "end" \| "left" \| "middle" \| "right" \| "start" \| undefined` |
 | `direction` | Optional | `"horizontal" \| "vertical" \| undefined` |
 | `columns` | Optional | `number \| undefined` |
 | `alongOffset` | Optional | `number \| undefined` |
@@ -1660,7 +1660,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 | `blockLayout` | Optional | `"column" \| "row" \| "wrap" \| undefined` |
 | `at` | Optional | `{ x: number; y: number; } \| undefined` |
-| `align` | Optional | `"center" \| "left" \| "right" \| undefined` |
+| `align` | Optional | `"center" \| "end" \| "left" \| "middle" \| "right" \| "start" \| undefined` |
 | `columns` | Optional | `number \| undefined` |
 | `alongOffset` | Optional | `number \| undefined` |
 | `offset` | Optional | `number \| undefined` |
@@ -1801,7 +1801,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `position` | Optional | `"bottom" \| "bottom-left" \| "bottom-right" \| "inherit" \| "left" \| "right" \| "top" \| "top-left" \| "top-right" \| undefined` |
 | `blockLayout` | Optional | `"column" \| "row" \| "wrap" \| undefined` |
 | `at` | Optional | `{ x: number; y: number; } \| undefined` |
-| `align` | Optional | `"center" \| "left" \| "right" \| undefined` |
+| `align` | Optional | `"center" \| "end" \| "left" \| "middle" \| "right" \| "start" \| undefined` |
 | `direction` | Optional | `"auto" \| "horizontal" \| "vertical" \| undefined` |
 | `columns` | Optional | `number \| undefined` |
 | `alongOffset` | Optional | `number \| "auto" \| undefined` |
@@ -1838,7 +1838,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | --- | --- | --- |
 | `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 | `channel` | Optional | `"color" \| "opacity" \| "shape" \| "size" \| "stroke" \| "strokeDash" \| "strokeWidth" \| undefined` |
-| `align` | Optional | `"center" \| "left" \| "right" \| undefined` |
+| `align` | Optional | `"center" \| "end" \| "left" \| "middle" \| "right" \| "start" \| undefined` |
 | `offset` | Optional | `number \| undefined` |
 | `color` | Optional | `string \| undefined` |
 | `fontSize` | Optional | `number \| undefined` |
@@ -1878,7 +1878,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `fontSize` | Optional | `number \| undefined` |
 | `fontFamily` | Optional | `string \| undefined` |
 | `fontWeight` | Optional | `string \| number \| undefined` |
-| `align` | Optional | `"auto" \| "center" \| "left" \| "right" \| undefined` |
+| `align` | Optional | `"auto" \| "center" \| "end" \| "left" \| "middle" \| "right" \| "start" \| undefined` |
 
 </details>
 
@@ -2105,7 +2105,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `text` | Required | `string` |
 | `subtitle` | Optional | `string \| undefined` |
 | `position` | Optional | `"bottom" \| "left" \| "right" \| "top" \| undefined` |
-| `align` | Optional | `"center" \| "left" \| "right" \| undefined` |
+| `align` | Optional | `"center" \| "end" \| "left" \| "middle" \| "right" \| "start" \| undefined` |
 | `offset` | Optional | `number \| "auto" \| undefined` |
 | `alongOffset` | Optional | `number \| "auto" \| undefined` |
 | `gap` | Optional | `number \| undefined` |
@@ -2163,7 +2163,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `text` | Optional | `string \| undefined` |
 | `subtitle` | Optional | `string \| false \| undefined` |
 | `position` | Optional | `"bottom" \| "left" \| "right" \| "top" \| undefined` |
-| `align` | Optional | `"center" \| "left" \| "right" \| undefined` |
+| `align` | Optional | `"center" \| "end" \| "left" \| "middle" \| "right" \| "start" \| undefined` |
 | `offset` | Optional | `number \| "auto" \| undefined` |
 | `alongOffset` | Optional | `number \| "auto" \| undefined` |
 | `gap` | Optional | `number \| undefined` |
@@ -2758,7 +2758,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `align` | Optional | `"center" \| "left" \| "right" \| undefined` |
+| `align` | Optional | `"center" \| "end" \| "left" \| "middle" \| "right" \| "start" \| undefined` |
 | `offset` | Optional | `number \| "auto" \| undefined` |
 | `format` | Optional | `AxisFormat \| undefined` |
 | `color` | Optional | `string \| undefined` |
@@ -2804,7 +2804,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | --- | --- | --- |
 | `count` | Optional | `number \| undefined` |
 | `values` | Optional | `readonly AxisValue[] \| undefined` |
-| `align` | Optional | `"center" \| "left" \| "right" \| undefined` |
+| `align` | Optional | `"center" \| "end" \| "left" \| "middle" \| "right" \| "start" \| undefined` |
 | `offset` | Optional | `number \| "auto" \| undefined` |
 | `format` | Optional | `AxisFormat \| undefined` |
 | `color` | Optional | `string \| undefined` |
@@ -2844,7 +2844,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `align` | Optional | `"center" \| "left" \| "right" \| undefined` |
+| `align` | Optional | `"center" \| "end" \| "left" \| "middle" \| "right" \| "start" \| undefined` |
 | `offset` | Optional | `number \| "auto" \| undefined` |
 | `format` | Optional | `AxisFormat \| undefined` |
 | `color` | Optional | `string \| undefined` |
@@ -2890,7 +2890,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | --- | --- | --- |
 | `count` | Optional | `number \| undefined` |
 | `values` | Optional | `readonly AxisValue[] \| undefined` |
-| `align` | Optional | `"center" \| "left" \| "right" \| undefined` |
+| `align` | Optional | `"center" \| "end" \| "left" \| "middle" \| "right" \| "start" \| undefined` |
 | `offset` | Optional | `number \| "auto" \| undefined` |
 | `format` | Optional | `AxisFormat \| undefined` |
 | `color` | Optional | `string \| undefined` |
@@ -2929,7 +2929,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `align` | Optional | `"center" \| "left" \| "right" \| undefined` |
+| `align` | Optional | `"center" \| "end" \| "left" \| "middle" \| "right" \| "start" \| undefined` |
 | `text` | Optional | `string \| undefined` |
 | `offset` | Optional | `number \| undefined` |
 | `color` | Optional | `string \| undefined` |
@@ -2970,7 +2970,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `align` | Optional | `"center" \| "left" \| "right" \| undefined` |
+| `align` | Optional | `"center" \| "end" \| "left" \| "middle" \| "right" \| "start" \| undefined` |
 | `text` | Optional | `string \| undefined` |
 | `offset` | Optional | `number \| undefined` |
 | `color` | Optional | `string \| undefined` |
@@ -3010,7 +3010,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `position` | Optional | `"inside" \| "outside" \| undefined` |
-| `align` | Optional | `"center" \| "left" \| "right" \| undefined` |
+| `align` | Optional | `"center" \| "end" \| "left" \| "middle" \| "right" \| "start" \| undefined` |
 | `text` | Optional | `string \| undefined` |
 | `offset` | Optional | `number \| undefined` |
 | `color` | Optional | `string \| undefined` |
@@ -3053,7 +3053,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `position` | Optional | `"inside" \| "outside" \| undefined` |
-| `align` | Optional | `"center" \| "left" \| "right" \| undefined` |
+| `align` | Optional | `"center" \| "end" \| "left" \| "middle" \| "right" \| "start" \| undefined` |
 | `text` | Optional | `string \| undefined` |
 | `offset` | Optional | `number \| undefined` |
 | `color` | Optional | `string \| undefined` |

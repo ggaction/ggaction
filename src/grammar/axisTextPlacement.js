@@ -68,3 +68,14 @@ export function validateAxisLabelFlushThreshold(value, { allowReset = false } = 
   if (value === undefined || (allowReset && value === "auto")) return;
   validateNonNegativeFinite(value, "Label flushThreshold");
 }
+
+/**
+ * An axis title written `"auto"` is the title the axis infers from what it
+ * shows, as a legend title written `"auto"` is: the words are given back.
+ * Returns the request without that word and whether it asked for it.
+ */
+export function inferredTitleRequest(args) {
+  if (args?.text !== "auto") return { args, inferred: false };
+  const { text: _auto, ...rest } = args;
+  return { args: rest, inferred: true };
+}

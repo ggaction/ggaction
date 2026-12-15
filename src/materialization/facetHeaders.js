@@ -12,6 +12,7 @@ import {
   textBoundsIntersect
 } from "../core/textMetrics.js";
 import { validateFacetHeaderRotations } from "../grammar/facetHeaders.js";
+import { densityLegendFacetCell, densityLegendGraphicIds } from "./facetDensityLegend.js";
 import { resolveDisplayLabel } from "../grammar/displayLabels.js";
 import { resolveGraphicBounds } from "../layout/canvas.js";
 import { unionConcreteGraphicBounds } from "../grammar/schemas/graphicBounds.js";
@@ -275,6 +276,7 @@ export function retainedFacetGuideIds(program, childId) {
     if (child.guideConfigs.axis?.[channel] !== undefined) ids.push(...axisGraphicIds(channel).slice(2));
   }
   if (spec.facet.guides.legend === false) ids.push(...allLegendGraphicIds(Object.keys(child.guideConfigs.legend ?? {})));
+  if (densityLegendFacetCell(program) === childId) ids.push(...densityLegendGraphicIds(child));
   return ids.filter(id => child.graphicSpec.objects[id] !== undefined);
 }
 

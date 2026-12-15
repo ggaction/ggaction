@@ -127,11 +127,31 @@ function treemapOptionsOnCanvas(program, options = {}) {
   return { ...(frame === undefined ? {} : { size: [frame.width, frame.height] }), padding: 0, method: "squarify", ...options };
 }
 
+// A tree fills the Canvas plot area the same way unless its options say
+// otherwise: its leaves share the breadth and its levels the depth, with
+// vertical orientation. The stored layout states every value.
+const TREE_NODE = 8;
+function treeOptionsOnCanvas(program, hierarchy, options = {}) {
+  if (!isPlainObject(options) || ["nodeSize", "siblingGap", "depthGap", "orientation"].every(key => Object.hasOwn(options, key))) return options;
+  const frame = program.graphicSpec.objects.canvas === undefined ? undefined : resolveGraphicBounds(program);
+  const nodes = hierarchy?.result?.nodes ?? [];
+  const leaves = Math.max(1, nodes.filter(node => (node.childrenKeys ?? []).length === 0).length);
+  const parents = new Map(nodes.map(node => [node.key, node.parentKey]));
+  const depthOf = key => { let depth = 0; for (let at = parents.get(key); at !== null && at !== undefined; at = parents.get(at)) depth += 1; return depth; };
+  const levels = Math.max(1, ...nodes.map(node => depthOf(node.key)));
+  const orientation = options.orientation ?? "vertical";
+  const [breadth, depth] = frame === undefined ? [leaves * 4 * TREE_NODE, levels * 8 * TREE_NODE]
+    : orientation === "horizontal" ? [frame.height, frame.width] : [frame.width, frame.height];
+  return { nodeSize: [TREE_NODE, TREE_NODE], siblingGap: Math.max(0, breadth / leaves - TREE_NODE),
+    depthGap: Math.max(0, (depth - TREE_NODE) / levels - TREE_NODE), orientation, ...options };
+}
+
 export const layoutHierarchy = /* @__PURE__ */ closedAction(
   { op: "layoutHierarchy", description: "Compute and store an explicit hierarchy layout." }, ["id", "hierarchy", "method", "order", "options"], function (args = {}) {
     requireMissing(this, "layout", args.id);
     const hierarchy = resolveHierarchyResource(this, "hierarchy", args.hierarchy);
-    const options = args.method === "treemap" ? treemapOptionsOnCanvas(this, args.options) : args.options;
+    const options = args.method === "treemap" ? treemapOptionsOnCanvas(this, args.options)
+      : args.method === "tree" && (args.options?.orientation ?? "vertical") !== "radial" ? treeOptionsOnCanvas(this, hierarchy, args.options) : args.options;
     const resource = createHierarchyLayoutResource({ id: args.id, hierarchy, program: this,
       options: { method: args.method, ...(args.order === undefined ? {} : { order: args.order }), ...(options === undefined ? {} : { options }) } });
     return this.editSemantic({ property: `resource[layout:${args.id}]`, value: resource });

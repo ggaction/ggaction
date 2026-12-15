@@ -196,17 +196,28 @@ const escaped = value => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
  * `base` is the stable name when the caller knows one (a logical owner);
  * otherwise it is read back from `current` as one of `roles` named it.
  */
+// One rule names every revision and reads it back. A name that already ends
+// in a role word ("mSummaryData", "fFilteredData") is numbered as it is
+// ("mSummaryDataRevision1"); any other name takes the role first
+// ("fFilteredDataRevision1"). A role is never written twice.
+const endsWithRole = (name, roles) => roles.some(role => name.endsWith(role) && name !== role);
+
+/** The name a revision id numbers and its number (0 for a name that is no revision). */
+export function revisionIdParts(id, roles) {
+  const match = /^(.+)Revision(\d+)$/u.exec(id);
+  return match !== null && endsWithRole(match[1], roles) ? { name: match[1], number: Number(match[2]) } : { name: id, number: 0 };
+}
+
+/** The name an owner's revisions in this role number. */
+export function revisionStem(owner, role, roles = []) {
+  return endsWithRole(owner, [...new Set([role, ...roles])]) ? owner : `${owner}${role}`;
+}
+
 export function nextRevisionDatasetId(program, current, role, { base, roles = [], reserved, occupied } = {}) {
-  let stem = base ?? current, number = 0;
-  for (const candidate of new Set([role, ...roles])) {
-    const match = new RegExp(`^(.+?)${escaped(candidate)}Revision(\\d+)$`).exec(current);
-    if (match !== null && (base === undefined || match[1] === base)) {
-      stem = base ?? match[1];
-      number = candidate === role ? Number(match[2]) : 0;
-      break;
-    }
-  }
-  return nextGeneratedDatasetId(program, `${stem}${role}Revision`, { numbered: true, reserved, occupied, start: number + 1 });
+  const all = [...new Set([role, ...roles])];
+  const { name, number } = revisionIdParts(current, all);
+  const stem = base !== undefined ? revisionStem(base, role, all) : endsWithRole(name, all) ? name : `${name}${role}`;
+  return nextGeneratedDatasetId(program, `${stem}Revision`, { numbered: true, reserved, occupied, start: name === stem ? number + 1 : 1 });
 }
 
 export function resolveDatasetReference(program, id, label = "Dataset") {

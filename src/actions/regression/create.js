@@ -1,3 +1,5 @@
+// A regression made here follows its points after every request (follow.js registers that rule).
+import "./follow.js";
 import { reconcileRegressionPlacement } from "../../materialization/graphicHierarchy.js";
 import { validateRegressionPlacement } from "../../grammar/regression/parameters.js";
 import { closedAction } from "../../core/action.js";

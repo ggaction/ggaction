@@ -1,3 +1,14 @@
+// A fixed span is either a pixel size or a share of a band scale's band
+// (`band: { scale, fraction, inset }`), resolved against the scale as drawn
+// now: a facet cell or a resized plot narrows the band, and the span with it.
+export function fixedRuleSpanSize(fixedSpan, resolvedScales) {
+  const band = fixedSpan.band;
+  const scale = band === undefined ? undefined : resolvedScales?.[band.scale];
+  const width = scale === undefined ? undefined : Math.abs(scale.bandwidth ?? scale.step ?? NaN);
+  if (!Number.isFinite(width)) return fixedSpan.size;
+  return Math.max(1, width * band.fraction - (band.inset ?? 0));
+}
+
 // The center and size are already resolved by the native rule placement owner.
 export function centeredRuleSpan(x, y, orientation, size) {
   return orientation === "horizontal"

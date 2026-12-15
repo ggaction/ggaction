@@ -1,3 +1,4 @@
+import { inferredTitleRequest } from "../../../../grammar/axisTextPlacement.js";
 import { duplicateGuide, guideBinding } from "../../singular.js";
 import { withGuideLayoutValidation } from "../../../../materialization/guides/layout.js";
 import { axisThemeTypography, axisThemeOffset } from "../../../theme/state.js";
@@ -16,6 +17,11 @@ import { resolvePlotGraphicPlacement } from
   "../../../../materialization/graphicHierarchy.js";
 import { assertPolarTextLayout } from "../../../../layout/labels.js";
 import { inferAxisTitleText } from "../../axes/titles.js";
+import { forgetWrittenAxisTitle, recordWrittenAxisTitle } from "../../axes/writtenTitle.js";
+
+function polarWrittenFor(program, channel, scale) {
+  try { return inferAxisTitleText(program, channel, scale); } catch { return undefined; }
+}
 import {
   POLAR_AXIS_DEFAULTS,
   polarGuideNames,
@@ -112,6 +118,8 @@ function makeEditTitle(kind) {
     description: `Edit the Polar ${kind}-axis title.`
   }, withGuideLayoutValidation(function (args = {}) {
     validateObject(args, TITLE_EDIT_OPTIONS, operation.edit);
+    const auto = inferredTitleRequest(args);
+    args = auto.args;
     const names = polarGuideNames(kind);
     const previous = this.guideConfigs.axis?.[kind]?.title;
     if (this.graphicSpec.objects[names.title]?.type !== "text" ||
@@ -123,6 +131,7 @@ function makeEditTitle(kind) {
       coordinate: previous.coordinate
     };
     const config = resolveTitleConfig(this, kind, args, resources, previous);
+    if (auto.inferred) config.inferredText = true;
     const text = Object.hasOwn(args, "text")
       ? validateNonEmptyString(args.text, "Polar axis title text")
       : config.inferredText
@@ -137,6 +146,8 @@ function makeEditTitle(kind) {
         value: text
       });
     }
+    next = config.inferredText === false ? recordWrittenAxisTitle(next, kind, names.channel, text,
+      polarWrittenFor(this, names.channel, config.scale)) : forgetWrittenAxisTitle(next, kind);
     next = next._withGuideConfig(kind, "title", config);
     const properties = {
       ...geometry,
@@ -160,6 +171,7 @@ function makeCreateTitle(kind) {
     description: `Create the Polar ${kind}-axis title.`
   }, withGuideLayoutValidation(function (args = {}) {
     validateComponentCreateArgs(kind, args, TITLE_CREATE_OPTIONS, operation.create);
+    args = inferredTitleRequest(args).args;
     const names = polarGuideNames(kind);
     if (this.graphicSpec.objects[names.title] !== undefined) {
       throw duplicateGuide(`${operation.create} requires a missing axis title.`, operation.edit, guideBinding(this, "axis", kind, "title"));

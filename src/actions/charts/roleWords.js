@@ -170,14 +170,17 @@ const TABLE = Object.freeze({
   createParallelCoordinates: kind(NONE, { own: ["color", "data"], series: ["color"], words: ["dimensions"],
     why: "its axes are its dimensions" }),
   createTablePlot: kind(NONE, { own: ["color", "data"], series: ["color"], words: ["columns"], why: "its fields are its columns" }),
-  createTreePlot: kind(NONE, { own: [], words: ["layout"], why: "it draws a hierarchy layout", refuse: NO_LAYOUT_DATA }),
+  // A tree or a treemap is drawn from rows (category, outer to inner, and value) or from a hierarchy layout.
+  createTreePlot: kind(NONE, { own: ["category", "value", "data"], words: ["layout"], why: "it draws a hierarchy of its rows or a layout" }),
   // A treemap is drawn from rows (category, outer to inner, and value) or from a hierarchy layout.
   createTreemapPlot: kind(NONE, { own: ["category", "value", "data"], words: ["layout"], why: "it draws a hierarchy of its rows or a layout" }),
   createPartitionPlot: kind(NONE, { own: ["orientation"], words: ["layout"], why: "it draws a hierarchy layout",
     refuse: NO_LAYOUT_DATA }),
-  createGraphPlot: kind(NONE, { own: [], words: ["layout"], why: "it draws a graph layout", refuse: NO_LAYOUT_DATA }),
-  createCalendarPlot: kind(NONE, { own: ["color"], series: [], words: ["layout"], why: "it draws a calendar layout",
-    refuse: NO_LAYOUT_DATA })
+  // A graph is drawn from rows of edges (source and target) or from a graph layout.
+  createGraphPlot: kind(NONE, { own: ["data", "source", "target"], words: ["layout"], why: "it draws the edges of its rows or a graph layout" }),
+  // A calendar is drawn from rows (date, and a value) or from a calendar layout.
+  createCalendarPlot: kind(NONE, { own: ["color", "date", "value", "data"], series: [], words: ["layout"],
+    why: "it draws the days of its rows or a calendar layout" })
 });
 
 /** The role entry of a create action, or undefined for an action outside the table. */
@@ -517,8 +520,19 @@ function readSeries({ entry, operation, given, out, foreign, editing }) {
     }
     if (entry.series.length === 0) throw noSuchRole(operation, entry, word);
     const target = entry.series[0];
-    put(out, operation, "series", word, target, target === "groupBy" ? spec(value)?.field ?? value : value);
+    put(out, operation, "series", word, target, target === "groupBy" ? spec(value)?.field ?? value : oneSeriesField(operation, word, target, value));
   }
+}
+
+// A kind whose series is its colour (or split) draws one series per value of
+// one field: a list of one field is that field, and a longer list is refused
+// as what it is, several fields where the kind takes one.
+function oneSeriesField(operation, word, target, value) {
+  if (!Array.isArray(value)) return value;
+  if (value.length === 1) return value[0];
+  throw annotateError(new TypeError(`${operation} draws one series per value of one field: ${word} names one field here, ` +
+    `not ${value.length}. Its series are its ${target}.`), { code: "invalid-option", reason: "bad-value", optionPath: word,
+    expected: "one field", candidates: value.filter(field => typeof field === "string"), use: operation });
 }
 
 // The summary beside the value, under either name. A kind that names it with

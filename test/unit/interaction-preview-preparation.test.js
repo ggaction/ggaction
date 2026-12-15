@@ -44,7 +44,8 @@ test("authentic image previews publish exact handles with their frame and preser
   await s.whenSettled();const state=s.getState();
   assert.notEqual(state.previewAssets,null);assert.notEqual(state.previewProgram,null);assert.equal(state.program,p);assert.equal(state.assets,committed);assert.deepEqual(xy(s),[100,90]);
   const canvas=createCanvas(1,1),context=canvas.getContext("2d");
-  assert.throws(()=>render(state.previewProgram,context,committed),/different|changed/);
+  // Prepared images are keyed by content: the committed handle draws the preview's same images too.
+  render(state.previewProgram,context,committed);
   render(state.previewProgram,context,state.previewAssets);assert.deepEqual([...context.getImageData(5,5,1,1).data],[0,128,0,255]);
   h.fire("keydown",0,0,{key:"Escape"});assert.equal(s.getState().previewProgram,null);assert.equal(s.getState().previewAssets,null);assert.deepEqual(xy(s),[80,90]);assert.equal(calls[1].signal.aborted,true);
   render(p,context,s.getState().assets);assert.deepEqual([...context.getImageData(5,5,1,1).data],[0,128,0,255]);

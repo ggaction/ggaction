@@ -143,6 +143,17 @@ export function resolveCategoryOrder(rows, categoryField, order, { strict = true
 }
 
 
+/**
+ * An `order` that lists values (a radar's axes) read from a direction word as
+ * well: "ascending" or "descending" is the observed values sorted that way,
+ * as orderCategories sorts categories by name. A list stays as written.
+ */
+export function listedOrder(requested, observed) {
+  if (requested !== "ascending" && requested !== "descending") return requested;
+  const direction = requested === "descending" ? -1 : 1;
+  return [...observed].sort((left, right) => direction * categoryComparison(left, right));
+}
+
 export function normalizeLegendOrder(order) {
   if (order === "scale") return order;
   if (!isPlainObject(order)) {

@@ -3,11 +3,12 @@ import { annotateError } from "../../core/diagnostics.js";
 import { retainedHistogramBoundaries, restoreHistogramBin, preserveHistogramBin, histogramBin } from "./filterGeometry.js";
 import { findNativeMarkFilterDataset, findMarkVisibilityDataset, isEmptyMarkFilteredView, observationDataset } from "../../selectors/datasets.js";
 import { findLayer } from "../../selectors/layers.js";
-import { ownedClosure } from "../../selectors/markOwners.js";
+import { ownedClosure, plotOwner, chartOwnedDatasets } from "../../selectors/markOwners.js";
 import { findTransformPolicy } from "../../grammar/transforms.js";
 import { reviseDerivedData } from "./edit.js";
 import { preserveMarkVisibility } from "./visibility.js";
 import { MARK_SELECTOR_KEYS } from "../../grammar/markSelection.js";
+import { FILTER_CONDITION_WORDS, SELECTOR_CONDITION_WORDS, filterConditionWords, selectorConditionWords } from "../../grammar/conditionWords.js";
 import { resolveFilterEnvironment } from "../../materialization/expressionInputs.js";
 import { activeGraphFilter } from "../../selectors/graphFilters.js";
 import { isSourceOwnedText } from "../../grammar/text.js";
@@ -54,10 +55,12 @@ import {
   transformInputFields
 } from "../../grammar/datasetSchema.js";
 
+// Conditions are read in the one vocabulary of conditionWords.js: a row
+// filter takes selector words, and a mark filter takes row-filter words.
 const OPTIONS = Object.freeze([
-  "id", "source", "field", "oneOf", "noneOf", "predicate", "range", "nulls", "where"
+  "id", "source", "target", "field", "oneOf", "noneOf", "predicate", "range", "nulls", "where", ...SELECTOR_CONDITION_WORDS
 ]);
-const MARK_OPTIONS = Object.freeze(["target", "mode", "recompute", ...MARK_SELECTOR_KEYS]);
+const MARK_OPTIONS = Object.freeze(["target", "mode", "recompute", ...MARK_SELECTOR_KEYS, ...FILTER_CONDITION_WORDS]);
 const REMOVE_MARK_FILTER_OPTIONS = Object.freeze(["target"]);
 const EMPTY_MARK_OPTIONS = Object.freeze(["id"]);
 
@@ -86,7 +89,8 @@ export const materializeFilteredData = /* @__PURE__ */ closedAction(
 export const filterData = /* @__PURE__ */ closedAction(
   { op: "filterData", description: "Create a named dataset from one field filter." }, OPTIONS,
   function (args = {}) {
-    const id = validateUserId(args.id, "Filtered dataset id");
+    args = filterConditionWords(args);
+    const { target: _target, ...transformArgs } = args;
     const requestedSource = validateUserId(
       args.source ?? currentDataId(this),
       "Source dataset id"
@@ -96,22 +100,54 @@ export const filterData = /* @__PURE__ */ closedAction(
       requestedSource,
       "Filter source dataset"
     ).id;
-    const transform = normalizeFilterTransform(args);
-    const next = this
+    // A filter needs no name of its own: it is named from the rows it keeps.
+    const id = args.id === undefined ? nextGeneratedDatasetId(this, `${source}Filtered`) : validateUserId(args.id, "Filtered dataset id");
+    // A condition reads one column: without `field` the refusal names them.
+    if (transformArgs.where === undefined && (typeof transformArgs.field !== "string" || transformArgs.field.length === 0) &&
+      ["oneOf", "noneOf", "predicate", "range"].some(key => Object.hasOwn(transformArgs, key))) {
+      const rows = findDataset(this, source)?.values ?? [];
+      const columns = [...new Set(rows.flatMap(row => row !== null && typeof row === "object" ? Object.keys(row) : []))];
+      throw annotateError(new Error(`Filter field must be a non-empty field string: the field its condition reads; "${source}" has ${columns.map(name => `"${name}"`).join(", ")}.`),
+        { code: "invalid-value", reason: "bad-value", optionPath: "field", candidates: columns });
+    }
+    const transform = normalizeFilterTransform(transformArgs);
+    let next = this
       .createDerivedData({
         id,
         source,
         transform: [transform]
       })
       .materializeFilteredData({ id });
-    return this.actionStack.length === 1
-      ? next._withMaterializationConfig(
-          ["data", "filter", id],
-          { current: id }
-        )
-      : next;
+    if (this.actionStack.length !== 1) return next;
+    next = next._withMaterializationConfig(["data", "filter", id], { current: id });
+    // A filtered dataset is also how a subset is made for labels or a layer,
+    // so it filters what a plot draws only when the plot is named: `target`
+    // is drawn from the filtered rows (editPlot({ data }) as one step).
+    if (args.target === undefined) return next;
+    const readers = sourceReaders(this, source);
+    if (!readers.includes(args.target)) {
+      throw annotateError(new Error(`filterData target "${args.target}" is not a plot drawn from "${source}".`),
+        { code: "missing-resource", reason: "missing-resource", optionPath: "target", candidates: readers });
+    }
+    return next.editPlot({ target: args.target, data: id })._withContext({ currentData: id });
   }
 );
+
+// The plots whose marks are drawn from `source`: directly, or through rows
+// the plot derived for itself (a summary, a profile, a density).
+function sourceReaders(program, source) {
+  const owned = chartOwnedDatasets(program), owners = new Set();
+  for (const layer of program.semanticSpec.layers) {
+    const seen = new Set();
+    for (let id = layer.data; typeof id === "string" && !seen.has(id); id = findDataset(program, id)?.source) {
+      seen.add(id);
+      if (id === source) { owners.add(plotOwner(program, layer.id)); break; }
+      // Rows another author-named dataset keeps are that dataset's to filter.
+      if (!owned.has(id)) break;
+    }
+  }
+  return [...owners].filter(owner => program.materializationConfigs.plots?.[owner] !== undefined);
+}
 
 export const materializeMarkFilteredData = /* @__PURE__ */ closedAction(
   {
@@ -319,6 +355,7 @@ export const filterMarks = /* @__PURE__ */ closedAction(
     description: "Retain selected final mark items through immutable derived data."
   }, MARK_OPTIONS,
   function (args = {}) {
+    args = selectorConditionWords(args);
     if (Object.hasOwn(args, "recompute") && typeof args.recompute !== "boolean") throw new TypeError("filterMarks recompute must be boolean.");
     if (args.mode !== undefined && !["replace", "compose"].includes(args.mode)) {
       throw new Error(`Unknown mark filter mode "${args.mode}".`);
@@ -345,8 +382,9 @@ export const filterMarks = /* @__PURE__ */ closedAction(
     assertIndependentOverlayGeometry(layer, "filterMarks");
     if (this.markConfigs[layer.id]?.itemFilterable === false) {
       throw annotateError(new Error(
-        `filterMarks does not support composite mark "${layer.id}"; filter its source dataset first (filterData).`
-      ), { code: "incompatible-resource", reason: "step-required", target: layer.id, use: "filterData", resourceId: layer.id });
+        `filterMarks does not support composite mark "${layer.id}"; filter its source dataset first (filterData). ` +
+        `filterData({ target: "${plotOwner(this, layer.id)}", field, oneOf }) filters the rows it is drawn from.`
+      ), { code: "incompatible-resource", reason: "step-required", target: plotOwner(this, layer.id), use: "filterData", resourceId: layer.id });
     }
     const owner = activeMarkFilter(this, layer);
     const selector = Object.fromEntries(

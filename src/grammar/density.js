@@ -1,3 +1,4 @@
+import { outputFieldList } from "./outputFields.js";
 import { cloneAndFreeze, isPlainObject } from "../core/immutable.js";
 import {
   validateGeneratedItemLimit,
@@ -39,7 +40,8 @@ export function normalizeDensityTransform(args = {}) {
     steps: args.steps ?? 100,
     kernel: args.kernel ?? "gaussian",
     normalization: args.normalization ?? "unit",
-    as: args.as ?? [`${args.field}_value`, `${args.field}_density`],
+    as: outputFieldList(args.as, ["value", "density"], [`${args.field}_value`, `${args.field}_density`]) ??
+      [`${args.field}_value`, `${args.field}_density`],
     resolve: args.resolve ?? "shared",
     ...(args.weight === undefined ? {} : { weight: args.weight }),
     ...(args.missing === undefined ? {} : { missing: args.missing }),

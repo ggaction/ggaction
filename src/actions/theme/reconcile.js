@@ -18,7 +18,6 @@ import {
 } from "./state.js";
 import { isOwned } from "../../core/immutable.js";
 import { findLayer } from "../../selectors/layers.js";
-import { reconcileFollowingRegressions } from "../regression/follow.js";
 import { nativeRouteAuthoredNode, nativeRouteCompletionMetadata } from "./nativeRouteUpdate.js";
 
 let rematerializeThemeHighlights = program => program;
@@ -1185,7 +1184,6 @@ export function reconcileProgramTheme(program, { source, metadata }) {
   // Intrinsic facet legends replay resolved intent in a private scratch unit.
   // The parent action owns theme reconciliation, including typography reflow.
   if (program.context.facetLegendIntrinsic === true) return program;
-  program = reconcileFollowingRegressions(program, metadata?.op);
   const storedState = program.materializationConfigs.theme;
   if (storedState === undefined) return program;
   // Data/context/trace-only transitions cannot change authored appearance.

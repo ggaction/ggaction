@@ -1,5 +1,7 @@
+import { annotateError } from "../../core/diagnostics.js";
 import { applyThemePatternPalette } from "../theme/palettes.js";
 import { MARK_SELECTOR_KEYS } from "../../grammar/markSelection.js";
+import { FILTER_CONDITION_WORDS, selectorConditionWords } from "../../grammar/conditionWords.js";
 import { combineSelectionKeys, SELECTION_SET_MODES } from "../../grammar/selectionSet.js";
 import { rebindConditionalInputs, orderConditionalMarkIds } from "../../materialization/conditionalState.js";
 import { applyLayerDataRematerialization } from "../../materialization/dependencies.js";
@@ -46,11 +48,26 @@ const NAMED_SELECTOR_KEYS = Object.freeze([...MARK_SELECTOR_KEYS, "where", "regi
 const SELECT_OPTIONS = Object.freeze(["id", "target", ...NAMED_SELECTOR_KEYS]);
 const EDIT_SELECTION_OPTIONS = Object.freeze(["selection", "mode", ...NAMED_SELECTOR_KEYS]);
 const REMOVE_SELECTION_OPTIONS = Object.freeze(["selection"]);
+// A condition is said inline (`select`), by a stored selection's id, or flat
+// in the words filterMarks and filterData read (conditionWords.js).
+const HIGHLIGHT_CONDITION_WORDS = Object.freeze([...MARK_SELECTOR_KEYS, ...FILTER_CONDITION_WORDS]);
 const HIGHLIGHT_OPTIONS = Object.freeze([
   "id", "target", "select", "selection", "color", "opacity", "fill",
   "stroke", "strokeWidth", "strokeDash", "shape", "size", "offset",
-  "dimOthers", "bringToFront", "fontSize"
+  "dimOthers", "bringToFront", "fontSize", ...HIGHLIGHT_CONDITION_WORDS
 ]);
+
+// The flat condition words of a highlight request, gathered as its `select`.
+function inlineSelect(args) {
+  const words = HIGHLIGHT_CONDITION_WORDS.filter(word => Object.hasOwn(args, word) && args[word] !== undefined);
+  if (words.length === 0) return args;
+  if (args.select !== undefined || args.selection !== undefined) {
+    throw annotateError(new Error(`highlightMarks states its condition once: ${words.join(", ")} restate ${args.select !== undefined ? "select" : "selection"}.`),
+      { code: "invalid-value", reason: "bad-value", optionPath: words[0], candidates: ["select", "selection"] });
+  }
+  const rest = Object.fromEntries(Object.entries(args).filter(([word]) => !HIGHLIGHT_CONDITION_WORDS.includes(word)));
+  return { ...rest, select: selectorConditionWords(Object.fromEntries(words.map(word => [word, args[word]]))) };
+}
 const INTERNAL_SELECTION_OPTIONS = Object.freeze(["selection", "style", "keys"]);
 const INTERNAL_DIM_OPTIONS = Object.freeze(["selection", "opacity", "keys"]);
 const INTERNAL_ORDER_OPTIONS = Object.freeze(["selection", "keys"]);
@@ -871,6 +888,8 @@ export function extendGroupHighlights(result, { source }) {
 export const highlightMarks = /* @__PURE__ */ closedAction(
   { op: "highlightMarks", description: "Select and emphasize final visual mark items." }, HIGHLIGHT_OPTIONS,
   function (args = {}) {
+    args = inlineSelect(args);
+    if (isPlainObject(args.select)) args = { ...args, select: selectorConditionWords(args.select) };
     if (args.select === undefined && args.id === undefined) {
       const named = resolveStoredSelection(this, args.selection);
       if (highlightTargets(this, named.definition.target).length > 1) {
@@ -878,6 +897,14 @@ export const highlightMarks = /* @__PURE__ */ closedAction(
         args = { ...args, id: named.id, target: named.definition.target, select: named.selector };
         delete args.selection;
       }
+    }
+    // A highlight that names no mark highlights the mark it would resolve to,
+    // and with it the marks that mark's plot owns (regression lines and
+    // bands, a box's whiskers), as naming the plot does.
+    if (args.target === undefined && args.select !== undefined && args.id === undefined) {
+      let implicit;
+      try { implicit = resolveTarget(this, undefined, "highlight mark"); } catch { implicit = undefined; }
+      if (implicit !== undefined && highlightTargets(this, implicit.id).length > 1) args = { ...args, target: implicit.id };
     }
     const targets = args.target === undefined ? [] : highlightTargets(this, args.target);
     if (targets.length <= 1 || args.select === undefined) return highlightSingle.call(this, { ...args, ...(targets[0] ? { target: targets[0] } : {}) });

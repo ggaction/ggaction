@@ -4,7 +4,8 @@ import { ownArray, ownRecord } from "../../core/ownData.js";
 import { encodeValue } from "../../core/valueEncoding.js";
 import { getErrorDetails, annotateError } from "../../core/diagnostics.js";
 import { DEFAULT_FONT_FAMILY, textMetricKey, textMetricFontWeight } from "../../core/font.js";
-import { fontMetricBinding, textBoundsFitCanvas } from "../../core/textMetrics.js";
+import { fontMetricBinding } from "../../core/textMetrics.js";
+import { axisLabelFit } from "../axisLabelFit.js";
 import { normalizeFontMetricProfile } from "../../core/textMetricProfile.js";
 import { rejectUnknownProperties, validateGeneratedItemLimit, validateUnitInterval, validateWorkLimit } from "../../core/validation.js";
 import { normalizeResponsiveLabels } from "../../grammar/responsiveLabels.js";
@@ -110,7 +111,7 @@ function layoutResult(layout, spend) {
     margin: layout.constraints.margin, titleBounds: layout.constraints.titleBounds ?? undefined,
     measuring: layout.constraints.minPlotSize !== null,
     accountPreparation: () => spend(budget.work), accountWork: spend });
-  if (!value.labelBounds.every(bounds => textBoundsFitCanvas(bounds, layout.canvas))) throw annotateError(new RangeError("Axis reflow labels do not fit the current Canvas."), { reason: "canvas-overflow" });
+  if (!axisLabelFit({ labelBounds: value.labelBounds, canvas: layout.canvas }).fits) throw annotateError(new RangeError("Axis reflow labels do not fit the current Canvas."), { reason: "canvas-overflow" });
   const lines = new Map(), rotation = value.responsiveResult?.rotation ?? config.rotation;
   const entries = value.text.map((text, index) => {
     const group = value.groups[index], line = lines.get(group) ?? 0;

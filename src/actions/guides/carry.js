@@ -5,6 +5,7 @@ import { legendResourcePolicy } from "../../materialization/guides/resources.js"
 import { familyCarriedLegendSettings, unshownLegendSettings } from "./legends/transition.js";
 import { LABEL_OPTIONS, LINE_OPTIONS, TICK_OPTIONS, TITLE_OPTIONS } from "./axes/edit.js";
 import { inferAxisTitleText } from "./axes/titles.js";
+import { recordWrittenAxisTitle } from "./axes/writtenTitle.js";
 import { GRID_EDIT_OPTIONS } from "./grids/resolve.js";
 import { LINE_EDIT_OPTIONS as POLAR_LINE_OPTIONS, TICK_EDIT_OPTIONS as POLAR_TICK_OPTIONS,
   TITLE_EDIT_OPTIONS as POLAR_TITLE_OPTIONS, labelEditOptions, prefix } from "./polar/axes/shared.js";
@@ -78,7 +79,9 @@ export function captureGuideAppearance(program, scales, targets) {
       title: owner.config.title?.inferredText === false ? owner.semantic?.title : undefined,
       // The words the axis would show for what it shows now: a title equal to
       // them follows the variable like an inferred one.
-      inferred: owner.config.title === undefined ? undefined : inferredTitle(program, owner)
+      inferred: owner.config.title === undefined ? undefined : inferredTitle(program, owner),
+      // What the authored words were first written for, when that was another variable.
+      written: program.materializationConfigs.keptAxisTitles?.[owner.id]
     }));
   const grids = Object.entries(program.guideConfigs.grid ?? {})
     .filter(([, config]) => scales.has(config?.scale))
@@ -250,11 +253,9 @@ function restoreAxis(program, captured, { baseline, scales, decides } = {}) {
 // decision the author may want to revisit: the inspection says so while the
 // title still stands over a variable it was not written for.
 function keepTitleNotice(program, axis, captured) {
-  if (captured.inferred === undefined || captured.inferred === axis.inferred) return program;
-  const earlier = program.materializationConfigs.keptAxisTitles?.[axis.id];
-  const writtenFor = earlier?.text === captured.title ? earlier.writtenFor : captured.inferred;
-  return program._withMaterializationConfig(["keptAxisTitles", axis.id],
-    { channel: axis.channel, text: captured.title, writtenFor });
+  const writtenFor = captured.written?.text === captured.title ? captured.written.writtenFor : captured.inferred;
+  if (writtenFor === undefined || writtenFor === axis.inferred) return program;
+  return recordWrittenAxisTitle(program, axis.id, axis.channel, captured.title, writtenFor);
 }
 
 function restoreGrid(program, captured, { baseline, scales, decides } = {}) {

@@ -108,7 +108,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `align` | Optional | `"center" \| "preserve" \| undefined` |
+| `align` | Optional | `"center" \| "middle" \| "preserve" \| undefined` |
 | `padding` | Optional | `number \| undefined` |
 | `minPlotWidth` | Optional | `number \| undefined` |
 | `minPlotHeight` | Optional | `number \| undefined` |
@@ -595,8 +595,9 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `id` | Required | `string` |
+| `id` | Optional | `string \| undefined` |
 | `source` | Optional | `string \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 | `where` | Required in some forms | `ComputedExpressionV2 \| undefined` |
 | `field` | Required in some forms | `string \| undefined` |
 | `nulls` | Optional | `"exclude" \| "include" \| undefined` |
@@ -604,7 +605,14 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `noneOf` | Required in some forms | `readonly [DatasetScalar, ...DatasetScalar[]] \| undefined` |
 | `predicate` | Required in some forms | `FilterComparison \| undefined` |
 | `range` | Required in some forms | `FilterRange \| undefined` |
-| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
+| `op` | Optional | `"eq" \| "gt" \| "gte" \| "lt" \| "lte" \| "neq" \| "oneOf" \| "range" \| undefined` |
+| `value` | Optional | `DatasetScalar \| undefined` |
+| `values` | Optional | `readonly DatasetScalar[] \| undefined` |
+| `min` | Optional | `string \| number \| undefined` |
+| `max` | Optional | `string \| number \| undefined` |
+| `inclusive` | Optional | `boolean \| undefined` |
+| `minInclusive` | Optional | `boolean \| undefined` |
+| `maxInclusive` | Optional | `boolean \| undefined` |
 
 </details>
 
@@ -926,8 +934,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `kernel` | Optional | `DensityKernel \| undefined` |
 | `normalization` | Optional | `DensityNormalization \| undefined` |
 | `weight` | Optional | `StatisticalWeight \| undefined` |
-| `missing` | Optional | `"drop" \| "error" \| undefined` |
-| `as` | Optional | `readonly [string, string] \| undefined` |
+| `missing` | Optional | `"break" \| "drop" \| "drop-row" \| "error" \| "omit" \| "skip" \| undefined` |
+| `as` | Optional | `{ value?: string \| undefined; density?: string \| undefined; } \| readonly [string, string] \| undefined` |
 | `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
@@ -971,7 +979,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `x` | Required | `string` |
 | `y` | Required | `string` |
 | `groupBy` | Optional | `string \| undefined` |
-| `missing` | Optional | `"drop" \| "error" \| undefined` |
+| `missing` | Optional | `"break" \| "drop" \| "drop-row" \| "error" \| "omit" \| "skip" \| undefined` |
 | `method` | Required in some forms | `"exp" \| "linear" \| "loess" \| "polynomial" \| undefined` |
 | `interval` | Optional | `false \| RegressionInterval \| undefined` |
 | `degree` | Optional | `number \| undefined` |
@@ -1100,7 +1108,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `missing` | Optional | `"error" \| "null" \| undefined` |
+| `missing` | Optional | `"empty" \| "error" \| "null" \| undefined` |
 | `id` | Required | `string` |
 | `source` | Optional | `string \| undefined` |
 | `field` | Required | `string` |
@@ -1305,7 +1313,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | --- | --- | --- |
 | `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 | `dependents` | Optional | `DerivedDataDependents \| undefined` |
-| `missing` | Optional | `"error" \| "null" \| undefined` |
+| `missing` | Optional | `"empty" \| "error" \| "null" \| undefined` |
 | `field` | Optional | `string \| undefined` |
 | `temporalUnit` | Optional | `TemporalInputUnit \| undefined` |
 | `as` | Optional | `string \| undefined` |
@@ -1380,8 +1388,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `steps` | Optional | `number \| undefined` |
 | `kernel` | Optional | `DensityKernel \| undefined` |
 | `normalization` | Optional | `DensityNormalization \| undefined` |
-| `missing` | Optional | `"drop" \| "error" \| undefined` |
-| `as` | Optional | `readonly [string, string] \| undefined` |
+| `missing` | Optional | `"break" \| "drop" \| "drop-row" \| "error" \| "omit" \| "skip" \| undefined` |
+| `as` | Optional | `{ value?: string \| undefined; density?: string \| undefined; } \| readonly [string, string] \| undefined` |
 | `weight` | Optional | `false \| StatisticalWeight \| undefined` |
 
 </details>
@@ -1423,7 +1431,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `x` | Optional | `string \| undefined` |
 | `y` | Optional | `string \| undefined` |
 | `groupBy` | Optional | `string \| undefined` |
-| `missing` | Optional | `"drop" \| "error" \| undefined` |
+| `missing` | Optional | `"break" \| "drop" \| "drop-row" \| "error" \| "omit" \| "skip" \| undefined` |
 
 </details>
 
@@ -2210,13 +2218,17 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 | `mode` | Optional | `"compose" \| "replace" \| undefined` |
 | `grain` | Optional | `"item" \| "stack" \| undefined` |
-| `items` | Required in some forms | `readonly string[] \| undefined` |
+| `items` | Required in some forms | `readonly string[]` |
 | `empty` | Optional | `"all" \| "none" \| undefined` |
 | `rows` | Required in some forms | `{ data: string; indices: readonly number[]; }` |
-| `field` | Required in some forms | `string` |
+| `field` | Required in some forms | `string \| undefined` |
 | `channel` | Required in some forms | `"color" \| "group" \| "opacity" \| "radius" \| "shape" \| "size" \| "stroke" \| "strokeDash" \| "strokeWidth" \| "theta" \| "x" \| "x2" \| "xOffset" \| "y" \| "y2" \| "yOffset"` |
 | `property` | Required in some forms | `MarkGraphicProperty` |
 | `op` | Required in some forms | `"eq" \| "gt" \| "gte" \| "lt" \| "lte" \| "neq"` |
+| `oneOf` | Required in some forms | `readonly [DatasetScalar, ...DatasetScalar[]]` |
+| `noneOf` | Required in some forms | `readonly [DatasetScalar, ...DatasetScalar[]]` |
+| `predicate` | Required in some forms | `FilterComparison` |
+| `range` | Required in some forms | `FilterRange` |
 | `value` | Required in some forms | `unknown` |
 | `values` | Required in some forms | `readonly unknown[]` |
 | `count` | Optional | `number \| undefined` |
@@ -2342,6 +2354,26 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
+| `field` | Optional | `string \| undefined` |
+| `channel` | Optional | `string \| undefined` |
+| `property` | Optional | `string \| undefined` |
+| `op` | Optional | `"eq" \| "gt" \| "gte" \| "lt" \| "lte" \| "max" \| "min" \| "neq" \| "oneOf" \| "range" \| undefined` |
+| `value` | Optional | `DatasetScalar \| undefined` |
+| `values` | Optional | `readonly DatasetScalar[] \| undefined` |
+| `min` | Optional | `string \| number \| undefined` |
+| `max` | Optional | `string \| number \| undefined` |
+| `inclusive` | Optional | `boolean \| undefined` |
+| `minInclusive` | Optional | `boolean \| undefined` |
+| `maxInclusive` | Optional | `boolean \| undefined` |
+| `count` | Optional | `number \| undefined` |
+| `groupBy` | Optional | `string \| readonly string[] \| undefined` |
+| `ties` | Optional | `"all" \| "first" \| undefined` |
+| `grain` | Optional | `"item" \| "stack" \| undefined` |
+| `items` | Optional | `readonly string[] \| undefined` |
+| `oneOf` | Optional | `readonly [DatasetScalar, ...DatasetScalar[]] \| undefined` |
+| `noneOf` | Optional | `readonly [DatasetScalar] \| undefined` |
+| `range` | Optional | `FilterRange \| undefined` |
+| `predicate` | Optional | `FilterComparison \| undefined` |
 | `fontSize` | Optional | `number \| undefined` |
 | `id` | Optional | `string \| undefined` |
 | `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
@@ -3299,7 +3331,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `field` | Required | `string` |
 | `groupBy` | Optional | `string \| readonly [string, ...string[]] \| undefined` |
 | `weight` | Optional | `string \| undefined` |
-| `missing` | Optional | `"drop" \| "error" \| undefined` |
+| `missing` | Optional | `"break" \| "drop" \| "drop-row" \| "error" \| "omit" \| "skip" \| undefined` |
 | `as` | Optional | `ECDFOutputFields \| undefined` |
 | `color` | Optional | `LineCategoricalColorChannel<NonPointCategoricalColorScaleOptions> \| undefined` |
 | `line` | Optional | `(StrokeStyleDetails & { clip?: boolean \| undefined; strokeWidth?: number \| undefined; stroke?: string \| undefined; opacity?: number \| undefined; }) \| undefined` |
@@ -3347,7 +3379,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `data` | Optional | `string \| undefined` |
 | `coordinate` | Optional | `string \| undefined` |
 | `field` | Optional | `string \| undefined` |
-| `missing` | Optional | `"drop" \| "error" \| undefined` |
+| `missing` | Optional | `"break" \| "drop" \| "drop-row" \| "error" \| "omit" \| "skip" \| undefined` |
 | `as` | Optional | `ECDFOutputFields \| undefined` |
 | `line` | Optional | `(StrokeStyleDetails & { clip?: boolean \| undefined; strokeWidth?: number \| undefined; stroke?: string \| undefined; opacity?: number \| undefined; }) \| undefined` |
 | `labels` | Optional | `false \| EndpointLabelOptions \| undefined` |
@@ -3466,7 +3498,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `groupBy` | Optional | `string \| boolean \| undefined` |
 | `line` | Optional | `(StrokeStyleDetails & { strokeWidth?: number \| undefined; curve?: CurveInterpolation \| undefined; }) \| undefined` |
 | `sourceBinding` | Optional | `"fixed" \| "follow" \| undefined` |
-| `missing` | Optional | `"drop" \| "error" \| undefined` |
+| `missing` | Optional | `"break" \| "drop" \| "drop-row" \| "error" \| "omit" \| "skip" \| undefined` |
 | `band` | Optional | `false \| RegressionBandOptions \| undefined` |
 | `value` | Optional | `PlotMeasureRole \| undefined` |
 | `split` | Optional | `PlotSeriesRole \| undefined` |
@@ -3657,7 +3689,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `data` | Optional | `string \| undefined` |
 | `coordinate` | Optional | `string \| undefined` |
 | `groupBy` | Optional | `string \| readonly [string, ...string[]] \| undefined` |
-| `order` | Optional | `readonly [RadarCategoryValue, RadarCategoryValue, ...RadarCategoryValue[]] \| undefined` |
+| `order` | Optional | `"ascending" \| "descending" \| readonly [RadarCategoryValue, RadarCategoryValue, ...RadarCategoryValue[]] \| undefined` |
 | `color` | Optional | `LineCategoricalColorChannel<NonPointCategoricalColorScaleOptions> \| undefined` |
 | `strokeDash` | Optional | `Omit<{ value: DashPattern \| DashStyle; field?: undefined; target?: string \| undefined; fieldType?: undefined; scale?: undefined; }, "target"> \| (Omit<Omit<{ field: string; value?: undefined; target?: string \| undefined; fieldType?: "nominal" \| "ordinal" \| undefined; scale?: DashScaleOptions \| undefined; }, "target">, "scale"> & { scale?: Omit<DashScaleOptions, "unknown"> \| undefined; }) \| undefined` |
 | `line` | Optional | `(Omit<StrokeStyleDetails & { clip?: boolean \| undefined; missing?: PathMissingPolicy \| undefined; strokeWidth?: number \| undefined; curve?: CurveInterpolation \| undefined; tension?: number \| undefined; stroke?: string \| undefined; opacity?: number \| undefined; closed?: false \| undefined; }, "clip" \| "closed" \| "curve" \| "missing" \| "tension"> & { curve?: "linear" \| undefined; closed?: true \| undefined; }) \| undefined` |
@@ -3709,7 +3741,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `data` | Optional | `string \| undefined` |
 | `coordinate` | Optional | `string \| undefined` |
 | `groupBy` | Optional | `string \| readonly [string, ...string[]] \| undefined` |
-| `order` | Optional | `readonly [RadarCategoryValue, RadarCategoryValue, ...RadarCategoryValue[]] \| undefined` |
+| `order` | Optional | `"ascending" \| "descending" \| readonly [RadarCategoryValue, RadarCategoryValue, ...RadarCategoryValue[]] \| undefined` |
 | `color` | Optional | `LineCategoricalColorChannel<NonPointCategoricalColorScaleOptions> \| undefined` |
 | `strokeDash` | Optional | `Omit<{ value: DashPattern \| DashStyle; field?: undefined; target?: string \| undefined; fieldType?: undefined; scale?: undefined; }, "target"> \| (Omit<Omit<{ field: string; value?: undefined; target?: string \| undefined; fieldType?: "nominal" \| "ordinal" \| undefined; scale?: DashScaleOptions \| undefined; }, "target">, "scale"> & { scale?: Omit<DashScaleOptions, "unknown"> \| undefined; }) \| undefined` |
 | `line` | Optional | `(Omit<StrokeStyleDetails & { clip?: boolean \| undefined; missing?: PathMissingPolicy \| undefined; strokeWidth?: number \| undefined; curve?: CurveInterpolation \| undefined; tension?: number \| undefined; stroke?: string \| undefined; opacity?: number \| undefined; closed?: false \| undefined; }, "clip" \| "closed" \| "curve" \| "missing" \| "tension"> & { curve?: "linear" \| undefined; closed?: true \| undefined; }) \| undefined` |
@@ -5018,6 +5050,9 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `layout` | Optional | `string \| undefined` |
 | `origin` | Optional | `"auto" \| readonly [number, number] \| undefined` |
 | `clip` | Optional | `boolean \| undefined` |
+| `data` | Optional | `string \| undefined` |
+| `category` | Optional | `string \| readonly string[] \| undefined` |
+| `value` | Optional | `string \| undefined` |
 | `nodes` | Optional | `(HierarchyNodePaint & { overrides?: readonly (HierarchyNodeTarget & HierarchyNodePaint)[] \| undefined; }) \| undefined` |
 | `links` | Optional | `false \| { stroke?: string \| undefined; strokeWidth?: number \| undefined; opacity?: number \| undefined; shadow?: false \| MarkShadow \| undefined; } \| undefined` |
 | `labels` | Optional | `false \| HierarchyLabelsOptions \| undefined` |
@@ -5215,11 +5250,16 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `routes` | Optional | `string \| false \| undefined` |
 | `origin` | Optional | `"auto" \| readonly [number, number] \| undefined` |
 | `clip` | Optional | `boolean \| undefined` |
+| `data` | Optional | `string \| undefined` |
+| `source` | Optional | `string \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `edgeKey` | Optional | `string \| undefined` |
+| `weight` | Optional | `string \| undefined` |
+| `directed` | Optional | `boolean \| undefined` |
 | `nodes` | Optional | `(GraphNodePaint & { overrides?: readonly (GraphNodePaint & { key: RowKey; })[] \| undefined; }) \| undefined` |
 | `edges` | Optional | `GraphEdgePaint \| undefined` |
 | `labels` | Optional | `false \| GraphLabelsOptions \| undefined` |
 | `maxItems` | Optional | `number \| undefined` |
-| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -5693,7 +5733,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `end` | Required | `string` |
 | `timeZone` | Required | `string` |
 | `weekStartsOn` | Required | `0 \| 1 \| 2 \| 3 \| 4 \| 5 \| 6` |
-| `missing` | Required | `"empty" \| "omit"` |
+| `missing` | Required | `"break" \| "drop" \| "drop-row" \| "empty" \| "null" \| "omit" \| "skip"` |
 | `date` | Required | `string` |
 | `aggregate` | Required | `"count" \| "max" \| "mean" \| "median" \| "min" \| "sum"` |
 | `value` | Required in some forms | `string \| undefined` |
