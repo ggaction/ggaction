@@ -12,8 +12,9 @@
 //    category order, title, legend, labels, axes), in the plot's own view of a
 //    composition and in every facet cell, and every probe a structure or
 //    family request set still holds (views.js).
-// 6. Every drawn graphic lies inside the Canvas and no two guide blocks
-//    overlap (../layoutBounds.js).
+// 6. Every drawn graphic lies inside the Canvas, no two guide blocks overlap
+//    and no guide is drawn over a plot's marks (../layoutBounds.js); every
+//    issue is reported.
 // 7. The same request through another door (an encoder and the plot editor)
 //    draws the same chart, or both refuse.
 //
@@ -125,9 +126,11 @@ export function runSequence(sequence, { tolerate = () => false, replay = true } 
       invariant: entry.setAt === undefined ? "drawn" : entry.setAt === index ? "not-applied" : "decision-lost",
       covers: coverage(entry)
     })),
-    ...(isUncertain(model, "layout") ? [] : drawnLayoutIssues(program).slice(0, 1).map(issue => ({
-      invariant: "layout", property: issue.property, message: issue.message, covers: ["layout"]
-    })))
+    // Every layout issue is checked; a tolerated one stops only that issue
+    // (its property on those graphics) from being checked again.
+    ...drawnLayoutIssues(program).map(issue => ({
+      invariant: "layout", property: issue.property, message: issue.message, covers: [layoutKey(issue)]
+    })).filter(entry => !isUncertain(model, entry.covers[0]))
   ];
 
   const first = settle(drawnFailures(-1), -1, undefined);
@@ -223,6 +226,8 @@ function checkTwin(before, step, next, error, twin) {
   return differs ? [{ invariant: "door-differs", property: `${step.op}/${twin.op}`, decision: step.key,
     message: `${said(step.op, step.args, error)} and ${said(twin.op, twin.args, otherError)} draw different charts` }] : [];
 }
+
+const layoutKey = issue => `layout:${issue.property}:${issue.ids.join("+")}`;
 
 // A tolerated drawn failure stops checking what it is about.
 function coverage(entry) {
