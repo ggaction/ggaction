@@ -46,7 +46,7 @@ test("derives grouped OLS rows at observed unique x values", () => {
   assert.deepEqual(result.values, expected.regressionRows);
   assert.deepEqual(result.groups, ["USA", "Japan"]);
   assert.deepEqual(result.models.map(model => model.xValues.length), [48, 25]);
-  assert.ok(Math.abs(result.models[0].slope + 0.017898745486587077) < 1e-12);
+  assertClose(result.models[0].slope, -0.017898745486587077, { tolerance: 1e-12 });
   assertClose(studentTCritical(0.95, 252), 1.9694223653655463, { tolerance: 1e-12 });
 });
 

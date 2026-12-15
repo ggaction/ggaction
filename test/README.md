@@ -112,6 +112,17 @@ including private non-enumerable state, and can also verify caller-owned option
 objects through each case's `inputs` list. Prefer those helpers when a test needs
 an existing dataset, layer, scale, coordinate, or graphic, or when several
 invalid calls must prove that the input program remains unchanged.
+`stateSnapshot`/`assertStateUnchanged` say "this value did not change" and
+`assertRefusedUntouched` says "the refused call left it as it was";
+`test/support/numeric-assertions.js` (`assertClose`, `within(tolerance)`) says
+"these numbers are close". `test/contracts/test-assertion-style.test.js` rejects a
+hand-taken `JSON.stringify` snapshot comparison, an inline `Math.abs` closeness
+check and a local closeness helper.
+
+Every public action must be witnessed by an effect the final chart keeps
+(`test/support/kept-effects.js`, checked in generated-lifecycle-scenarios): a
+call that a later call removes or overwrites, or that changes nothing, does not
+cover its action. Every lifecycle factor value must draw a different final chart.
 
 Visual manifests treat the `userFacing` factory as the canonical executable
 program. Their displayed `callChain` is presentation metadata: the render harness

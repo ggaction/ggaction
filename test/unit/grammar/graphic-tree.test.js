@@ -144,7 +144,7 @@ test("uses exact cubic extrema instead of conservative control-point bounds", ()
 
   assert.equal(bounds.left, 0);
   assert.equal(bounds.right, 75);
-  assert.equal(Math.abs(bounds.top + 28.867513459481287) < 1e-12, true);
+  assertClose(bounds.top, -28.867513459481287, { tolerance: 1e-12 });
   assertClose(bounds.bottom, 28.867513459481287, { tolerance: 1e-12 });
 });
 

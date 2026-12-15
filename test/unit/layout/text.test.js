@@ -70,7 +70,7 @@ test("resolves aligned and rotated bounds from the shared text metrics", () => {
   });
   assertClose(rotated.left, 13, { tolerance: 1e-12 });
   assertClose(rotated.right, 27, { tolerance: 1e-12 });
-  assert.ok(Math.abs(rotated.top + 4) < 1e-12);
+  assertClose(rotated.top, -4, { tolerance: 1e-12 });
   assertClose(rotated.bottom, 24, { tolerance: 1e-12 });
 });
 

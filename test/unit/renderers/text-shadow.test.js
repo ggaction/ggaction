@@ -107,7 +107,7 @@ test("zero-advance combining ink outside the line origin remains in the source a
   const p=program({text:"\u0301"}),fonts=await prepare(p);
   try {
     const b=measureTextInkBounds(p,p.graphicSpec.objects.text,{fonts,createCanvas});
-    assert.ok(Math.abs(b.left-16)<2e-5 && Math.abs(b.right-18)<2e-5);
+    assertClose([b.left,b.right],[16,18],{tolerance:2e-5});
     // This host reports vertical ink on its hinted pixel grid; the declared
     // 740..820 font-unit outline must stay inside that at-most-one-pixel expansion.
     assert.ok(b.top<=23.6 && b.top>22.6 && b.bottom>=25.2 && b.bottom<26.2);

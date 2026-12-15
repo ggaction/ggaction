@@ -1,4 +1,4 @@
-import test from "node:test";
+import test from "node:test";import { assertClose } from "../support/numeric-assertions.js";
 import assert from "node:assert/strict";
 import { chart, hconcat } from "../../src/index.js";
 import { chart as basic } from "../../src/basic.js";
@@ -66,7 +66,7 @@ test("wiggle gaps restart together while zero columns retain their moving baseli
   const p=build(values,{missing:"break"}), series=derive(p).series;
   assert.deepEqual(series.map(s=>s.values.map(v=>v.x)),[[0,1,2],[4,5,6],[0,1,2],[4,5,6]]);
   assert.equal(series[0].values[2].x,2);
-  assert.ok(Math.abs(series[0].values[2].y+.5)<=Number.EPSILON);
+  assertClose(series[0].values[2].y,-.5,{tolerance:Number.EPSILON});
   assert.equal(series[0].values[2].y2,series[0].values[2].y);
   assert.equal(series[1].values[0].y,0);
   assert.deepEqual(items(p).map(item=>item.rows.length),[6,6]);

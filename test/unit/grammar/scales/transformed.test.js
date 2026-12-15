@@ -110,7 +110,7 @@ test("uses sign-preserving power, sqrt and symmetric symlog mappings", () => {
     type: "symlog",
     constant: 1
   });
-  assert.ok(Math.abs(symlog[0] + 1) < 1e-12);
+  assertClose(symlog[0], -1, { tolerance: 1e-12 });
   assert.equal(symlog[1], 0);
   assertClose(symlog[2], 1, { tolerance: 1e-12 });
 });
