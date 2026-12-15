@@ -2100,7 +2100,7 @@
     "receivers": [],
     "resources": [],
     "prerequisites": "Run this standalone ES module; all data and imports are included.",
-    "sha256": "80ee2f5bcd4066ee2a4b1210f712a02d638567c143ea12f126010e277fecf0f6",
+    "sha256": "2a7ea52135ba706d5311925160b1d400bc18b90e62f93dd1b074f2da1fa43667",
     "executable": true
   },
   {
@@ -6051,7 +6051,7 @@
     "environment": "browser-module",
     "receivers": [],
     "resources": [],
-    "prerequisites": "Use the Getting Started browser module setup with a canvas whose id is chart.",
+    "prerequisites": "Use the Getting Started browser module setup with a canvas whose id is chart. This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.",
     "sha256": "fe1bb9ac5fc75b393532f8c8349b47783cc9cb4ad7a7f181e6c404c6917a16dc",
     "executable": true
   },
@@ -6092,7 +6092,7 @@
     "receivers": [],
     "resources": [],
     "prerequisites": "Run this complete ES module with its inline aligned observations. The three immutable programs preserve each series thickness while changing their shared baseline.",
-    "sha256": "c706d0ab66ae4c715e0af03c4af8fdf83d12275b30473f1aede5c6cc391501f0",
+    "sha256": "94d2e9a8c77b259cbbbeed36635957d565ef4ea4e6642d1a1d2239a02bf1b003",
     "executable": true
   },
   {
@@ -6105,7 +6105,7 @@
       "Date"
     ],
     "resources": [],
-    "prerequisites": "Import the Full ggaction package; this example declares its civil-day observations.",
+    "prerequisites": "Import the Full ggaction package; this example declares its civil-day observations. This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.",
     "sha256": "6303084f87d030ec0a9e4e2a10c42d874b7cd6efb6831607d4bc6d6718e66435",
     "executable": true
   },
@@ -6117,7 +6117,7 @@
     "environment": "node-esm",
     "receivers": [],
     "resources": [],
-    "prerequisites": "Import the Full ggaction package; this example declares its scalar grid.",
+    "prerequisites": "Import the Full ggaction package; this example declares its scalar grid. This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.",
     "sha256": "92b43afc22c895449815a599a99a28a753ff99cf762529fc60c47d482ccae49a",
     "executable": true
   },
@@ -6156,7 +6156,7 @@
     ],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
-    "sha256": "a16700a26d759f1f8058fd2a58cb393a7aaf69a0de14172b7cbe7f37e6e2a67f",
+    "sha256": "b2845ccfcb1b3f58f285c4837e9f8a2b67e87d03890974a4fb5e9a37c92f0323",
     "executable": false
   },
   {
@@ -6167,7 +6167,7 @@
     "environment": "browser-module",
     "receivers": [],
     "resources": [],
-    "prerequisites": "Use the Getting Started browser module setup with a canvas whose id is chart.",
+    "prerequisites": "Use the Getting Started browser module setup with a canvas whose id is chart. This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.",
     "sha256": "a640a84aeeef0d1d6896ebb80f2928cb874bed0a7680415a0baab881833cfc5e",
     "executable": true
   },
@@ -6216,7 +6216,7 @@
       "source: \"source\"",
       "target: \"target\""
     ],
-    "prerequisites": "Install ggaction and run this ES module in Node.js 20 or later.",
+    "prerequisites": "Install ggaction and run this ES module in Node.js 20 or later. This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.",
     "sha256": "0c1a0f947e7e65c64594884ecc822b364d36d69915cd76a40f84220a1ca5e311",
     "executable": true
   },
@@ -6240,7 +6240,7 @@
     "environment": "browser-module",
     "receivers": [],
     "resources": [],
-    "prerequisites": "Use the Getting Started browser module setup with a canvas whose id is chart.",
+    "prerequisites": "Use the Getting Started browser module setup with a canvas whose id is chart. This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.",
     "sha256": "babd75bba578955bbd2ddd53b45139f0d835bc545e4d3cf607880eef2482a703",
     "executable": true
   },
@@ -6296,7 +6296,7 @@
     "receivers": [],
     "resources": [],
     "prerequisites": "Use the Getting Started browser module setup with a canvas whose id is chart.",
-    "sha256": "6137ac835de08539fbec5d0847e54ca96ab329375ed3c4ed37d40473cfda3c54",
+    "sha256": "0b2e25a4edbdb27a64b4cb4277aeab6057320d23213b8872b94c2f552ae5c559",
     "executable": true
   },
   {
@@ -6319,7 +6319,7 @@
     "environment": "node-esm",
     "receivers": [],
     "resources": [],
-    "prerequisites": "Import the Full ggaction package; the example declares its own node and edge tables.",
+    "prerequisites": "Import the Full ggaction package; the example declares its own node and edge tables. This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.",
     "sha256": "a61f3b8a2ece9fe7a45a9a71c2802498e8b314a9689ae8b7305587c2b1d001d0",
     "executable": true
   },
@@ -6343,7 +6343,7 @@
     "environment": "node-esm",
     "receivers": [],
     "resources": [],
-    "prerequisites": "Import the Full ggaction package; this example declares its own planar geometry.",
+    "prerequisites": "Import the Full ggaction package; this example declares its own planar geometry. This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.",
     "sha256": "367abce2af6c2a771cdf76fa53485b9576b47d62edbd4f94022eaf5c7d02a6b8",
     "executable": true
   },
@@ -6379,7 +6379,7 @@
     "environment": "browser-module",
     "receivers": [],
     "resources": [],
-    "prerequisites": "Use the Getting Started browser module setup with a canvas whose id is chart.",
+    "prerequisites": "Use the Getting Started browser module setup with a canvas whose id is chart. This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.",
     "sha256": "4b6db87b078fc20658a0d860f891a336925bfb0411c7cfda3fc48426959b1990",
     "executable": true
   },
@@ -6459,7 +6459,7 @@
     "environment": "browser-module",
     "receivers": [],
     "resources": [],
-    "prerequisites": "Use the Getting Started browser module setup with a canvas whose id is chart.",
+    "prerequisites": "Use the Getting Started browser module setup with a canvas whose id is chart. This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.",
     "sha256": "94240237c1cadfc0c4e027d4da42fbb1060c3132f87f2fd079b155d61e51e77d",
     "executable": true
   },
@@ -6554,7 +6554,7 @@
       "target: \"label\"",
       "target: \"backdrop\""
     ],
-    "prerequisites": "Install ggaction and provide a canvas with id chart; the explicit decoder supplies image dimensions and backend objects.",
+    "prerequisites": "Install ggaction and provide a canvas with id chart; the explicit decoder supplies image dimensions and backend objects. This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.",
     "sha256": "1e3ffb339e4166935adf5b97b4453ee37388f1037d0f5c1a290af0a82967fa43",
     "executable": true
   },
@@ -6569,7 +6569,7 @@
     "prerequisites": "Use this section's HTML and JavaScript together in a Vite project with ggaction installed and public/gapminder.json downloaded.",
     "host": "paired-html",
     "htmlSha256": "6b47922e6e0e32ad9b522b1c21bc2211dba996a149832177d1e0e2c4d1baa0a3",
-    "sha256": "0722cca4f6728e6f1d6d2cc3195e0f6c5045caadbbf48550346fbd119ebe938b",
+    "sha256": "c9940b049b42951ebf0b528e3b6aa54d655ae13a9af4ba004847b14676fb3ace",
     "executable": true
   },
   {
@@ -6650,7 +6650,7 @@
     "resources": [
       "target: \"points\""
     ],
-    "prerequisites": "Use the Getting Started browser module setup with a canvas whose id is chart.",
+    "prerequisites": "Use the Getting Started browser module setup with a canvas whose id is chart. This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.",
     "sha256": "8a5b32ed2591fcfac2fa746d56b5f757029ca4847143187043f36d09ae1cb8a4",
     "executable": true
   },
@@ -6727,7 +6727,7 @@
     "environment": "node-esm",
     "receivers": [],
     "resources": [],
-    "prerequisites": "Import the Full ggaction package; this example declares all regional rows.",
+    "prerequisites": "Import the Full ggaction package; this example declares all regional rows. This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.",
     "sha256": "34a1be470557f1c1b959a5a19156ae5aba435a1b68a23ac37c0160e61ede4661",
     "executable": true
   },
@@ -6742,7 +6742,7 @@
       "target: \"ohlc\"",
       "selection: \"chosen\""
     ],
-    "prerequisites": "Import the Full ggaction package; this example declares four prices per source observation.",
+    "prerequisites": "Import the Full ggaction package; this example declares four prices per source observation. This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.",
     "sha256": "3a98def170923e3e1d6a7c3137e1327c00440a2a8eea7cfe56d0241659921c3e",
     "executable": true
   },
@@ -6754,7 +6754,7 @@
     "environment": "browser-module",
     "receivers": [],
     "resources": [],
-    "prerequisites": "Use the Getting Started browser module setup with a canvas whose id is chart.",
+    "prerequisites": "Use the Getting Started browser module setup with a canvas whose id is chart. This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.",
     "sha256": "e7409a36353b3d6669611b9b6b3bf105142d30f0ccdc6b548daf4540d3de2d7c",
     "executable": true
   },
@@ -6947,7 +6947,7 @@
     "environment": "node-esm",
     "receivers": [],
     "resources": [],
-    "prerequisites": "Import the Full ggaction package; this example declares its ordered stage observations.",
+    "prerequisites": "Import the Full ggaction package; this example declares its ordered stage observations. This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.",
     "sha256": "97bb847c081a7251e1c335bbead55b4d694601284c1a6598845e3007bd2ca197",
     "executable": true
   },
@@ -6971,7 +6971,7 @@
     "environment": "node-esm",
     "receivers": [],
     "resources": [],
-    "prerequisites": "Import the Full ggaction package; this example declares its category rows.",
+    "prerequisites": "Import the Full ggaction package; this example declares its category rows. This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.",
     "sha256": "3c9883209975a34fae153517133eda9acb1d9859c933dca61a2fbfd9df59d3f3",
     "executable": true
   },
@@ -6984,7 +6984,7 @@
     "receivers": [],
     "resources": [],
     "prerequisites": "Use the Getting Started browser module setup with a canvas whose id is chart.",
-    "sha256": "cbfc2f9c39de34ab31031f55ed9ab6032fc8f7011bdaa1680df1e3fde07e451e",
+    "sha256": "39704ce13d2c07326d77b668aa02b3350052c14ade047a0e37e00a0501532b8d",
     "executable": true
   },
   {
@@ -6996,7 +6996,7 @@
     "receivers": [],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section.",
-    "sha256": "5a8dd617b9cab2050152b4684a486643e10b4807125d38bada96df2c2247d963",
+    "sha256": "398d8ed986b7390658ed68fc67317d957c26aceecd904f26da9e5e1d11579796",
     "executable": false
   },
   {
@@ -7008,7 +7008,7 @@
     "receivers": [],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section.",
-    "sha256": "530a0c5b981e36c0eefa223d9e4e3dd0e5e205acfe9472aafcd8da32b48418c9",
+    "sha256": "e29e6f5fe67b05e6ff98e0c727dc6358afe8c51e8d6dfbbebff0d59318a62205",
     "executable": false
   },
   {
@@ -7020,7 +7020,7 @@
     "receivers": [],
     "resources": [],
     "prerequisites": "Not a complete program: it continues the setup described in this section.",
-    "sha256": "b8200028ec43a58d336cfc976bf173bd6ea423217f3dbff160a8beb3375c4593",
+    "sha256": "194fc1e4dcd18cdbfd01b5a17be1d5f8a1b757bf4d197fe874faaf66fa61a3d4",
     "executable": false
   },
   {
@@ -7031,7 +7031,7 @@
     "environment": "node-esm",
     "receivers": [],
     "resources": [],
-    "prerequisites": "Import the Full ggaction package; the example declares source rows, typed columns and whole-source footer aggregation.",
+    "prerequisites": "Import the Full ggaction package; the example declares source rows, typed columns and whole-source footer aggregation. This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.",
     "sha256": "fe07511cf417778a69c51ab70efad9cdd491dafa0a4e7e4ae7d5111549f16964",
     "executable": true
   },
@@ -7046,7 +7046,7 @@
       "target: \"trail\"",
       "selection: \"channel-a\""
     ],
-    "prerequisites": "Import the Full ggaction package; the example declares position and sample screen widths explicitly.",
+    "prerequisites": "Import the Full ggaction package; the example declares position and sample screen widths explicitly. This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.",
     "sha256": "1f010e1cebcaed8ac760940a14cbfac81730869ac9cd4dcaf7928163cc8348f7",
     "executable": true
   },
@@ -7061,7 +7061,7 @@
       "target: \"waterfall\"",
       "selection: \"cost\""
     ],
-    "prerequisites": "Import the Full ggaction package; this example declares each contribution and its explicit role.",
+    "prerequisites": "Import the Full ggaction package; this example declares each contribution and its explicit role. This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.",
     "sha256": "f5a2a8d24f01c54238eb2942388ae32f0f5896a797ba5862763de13825f79b38",
     "executable": true
   },
@@ -7222,7 +7222,7 @@
     "receivers": [],
     "resources": [],
     "prerequisites": "Use the Getting Started browser project with a canvas whose id is chart, and serve cars.json from the site root.",
-    "sha256": "f5c519007b3e41ec62696e6af1ebc3521e061c8a6966979521e1ec0225f40ce2",
+    "sha256": "e72e5dbc99626fbc39cdd8fd94af4baab56f61fe78e8d85388015ae5583c84e9",
     "executable": true
   },
   {

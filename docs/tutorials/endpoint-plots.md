@@ -55,6 +55,8 @@ export function createLifeExpectancyDumbbell(gapminder) {
 }
 ```
 
+This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
+
 <!-- showcase-program:life-expectancy-dumbbell:end -->
 
 <!-- showcase-program:fertility-lollipop:start -->
@@ -95,13 +97,15 @@ export function createFertilityLollipop(gapminder) {
 }
 ```
 
+This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
+
 <!-- showcase-program:fertility-lollipop:end -->
 
 ## A small worked example
 
 <!-- snippet-context:start -->
 
-> **Runnable complete example.** Use the Getting Started browser module setup with a canvas whose id is chart.
+> **Runnable complete example.** Use the Getting Started browser module setup with a canvas whose id is chart. This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
 
 <!-- snippet-context:end -->
 

@@ -33,15 +33,10 @@ import { chart, render } from "ggaction";
 const response = await fetch("/cars.json");
 if (!response.ok) throw new Error(`Failed to load cars: ${response.status}`);
 const cars = await response.json();
-const rows = cars.filter(
-  car =>
-    Number.isFinite(car.Horsepower) &&
-    Number.isFinite(car.Miles_per_Gallon)
-);
 
 const program = chart()
   .createCanvas({ width: 640, height: 400 })
-  .createData({ id: "cars", values: rows })
+  .createData({ id: "cars", values: cars })
   .createScatterPlot({
     id: "points",
     x: "Horsepower",
@@ -59,6 +54,12 @@ const program = chart()
 const context = document.querySelector("#chart").getContext("2d");
 render(program, context);
 ```
+
+Rows without a value for x or y are left out of the marks by default, and
+`inspectProgram` reports how many as a `missing-input` finding (reason
+`missing-skipped`); `missing: "error"` on the plot refuses such rows instead. A mark assembled from
+`createPointMark` and encoders refuses a missing value unless it is created
+with `missing: "skip"`, as the variations below are.
 
 ## What each stage establishes
 
@@ -90,8 +91,8 @@ variant, use the following alternative. If your own variant explicitly sets a co
 ```javascript
 const reassigned = chart()
   .createCanvas({ width: 640, height: 400 })
-  .createData({ id: "cars", values: rows })
-  .createPointMark({ id: "points" })
+  .createData({ id: "cars", values: cars })
+  .createPointMark({ id: "points", missing: "skip" })
   .encodeX({ field: "Horsepower" })
   .encodeY({ field: "Miles_per_Gallon" })
   .encodeColor({ field: "Origin" })
@@ -122,12 +123,12 @@ gradient legend:
 ```javascript
 const continuousColor = chart()
   .createCanvas({ width: 760, height: 400 })
-  .createData({ id: "cars", values: rows })
-  .createPointMark({ id: "points" })
+  .createData({ id: "cars", values: cars })
+  .createPointMark({ id: "points", missing: "skip" })
   .encodeX({ field: "Horsepower" })
   .encodeY({ field: "Miles_per_Gallon" })
   .encodeColor({ field: "Acceleration", fieldType: "quantitative" })
-  .encodeRadius({ value: 3 })
+  .encodePointRadius({ value: 3 })
   .createGuides({ legend: { channels: ["color"] } });
 ```
 
@@ -143,11 +144,11 @@ to `[0.2, 1]`:
 ```javascript
 const fieldOpacity = chart()
   .createCanvas({ width: 760, height: 400 })
-  .createData({ id: "cars", values: rows })
-  .createPointMark({ id: "points" })
+  .createData({ id: "cars", values: cars })
+  .createPointMark({ id: "points", missing: "skip" })
   .encodeX({ field: "Horsepower" })
   .encodeY({ field: "Miles_per_Gallon" })
-  .encodeRadius({ value: 4 })
+  .encodePointRadius({ value: 4 })
   .encodeOpacity({ field: "Acceleration" })
   .createGuides({ legend: { channels: ["opacity"] } });
 ```

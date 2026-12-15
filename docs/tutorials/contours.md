@@ -74,6 +74,8 @@ export function createPenguinDensityContours(penguins) {
 }
 ```
 
+This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
+
 <!-- showcase-program:penguin-density-contours:end -->
 
 ## A small worked example
@@ -84,7 +86,7 @@ The complete Full program uses explicit geometry before creating its mark.
 
 <!-- snippet-context:start -->
 
-> **Runnable complete example.** Import the Full ggaction package; this example declares its scalar grid.
+> **Runnable complete example.** Import the Full ggaction package; this example declares its scalar grid. This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
 
 <!-- snippet-context:end -->
 

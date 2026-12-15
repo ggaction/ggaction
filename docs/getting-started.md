@@ -61,12 +61,10 @@ Create `main.js`:
 import { chart, render } from "ggaction";
 
 const cars = await fetch("/cars.json").then(response => response.json());
-const measured = cars.filter(car =>
-  Number.isFinite(car.Horsepower) && Number.isFinite(car.Miles_per_Gallon));
 
 const program = chart()
   .createCanvas({ width: 640, height: 400 })
-  .createData({ values: measured })
+  .createData({ values: cars })
   .createScatterPlot({
     id: "cars",
     x: "Horsepower",
@@ -89,8 +87,10 @@ render(program, canvas.getContext("2d"));
 positions, scales, axes, and grid lines. Matching nominal color and shape
 encodings also create a composite legend and a redundant visual cue, so origin
 is recognizable without color alone. The layout makes room for that legend by
-itself. The filter drops the few cars without
-a horsepower or mileage value.
+itself. The few cars without a horsepower or mileage value are left out of the
+marks by default, and `inspectProgram` reports how many as a `missing-input`
+finding (reason `missing-skipped`); `missing: "error"` on the plot refuses
+such rows instead.
 
 ## 3. Run it
 
@@ -157,7 +157,7 @@ import { renderToPNG } from "ggaction/png";
 const cars = JSON.parse(await readFile("public/cars.json", "utf8"));
 const program = chart()
   .createCanvas({ width: 640, height: 400 })
-  .createData({ values: cars.filter(car => Number.isFinite(car.Horsepower) && Number.isFinite(car.Miles_per_Gallon)) })
+  .createData({ values: cars })
   .createScatterPlot({ x: "Horsepower", y: "Miles_per_Gallon", color: "Origin", shape: "Origin" });
 
 await renderToPNG(program, { output: "cars.png", pixelRatio: 2 });

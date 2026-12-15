@@ -85,6 +85,8 @@ export function createPenguinSankey(penguins) {
 }
 ```
 
+This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
+
 <!-- showcase-program:penguin-sankey:end -->
 
 ## A small worked example
@@ -96,7 +98,7 @@ to a total of ten. The layout preserves a common thickness scale.
 
 <!-- snippet-context:start -->
 
-> **Runnable complete example.** Import the Full ggaction package; the example declares its own node and edge tables.
+> **Runnable complete example.** Import the Full ggaction package; the example declares its own node and edge tables. This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
 
 <!-- snippet-context:end -->
 

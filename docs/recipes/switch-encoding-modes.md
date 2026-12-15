@@ -53,6 +53,8 @@ const program = createEncodingModesWorkflow();
 render(program, document.querySelector("#chart").getContext("2d"));
 ```
 
+This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
+
 <!-- workflow-program:end -->
 
 ## Expected result
@@ -61,7 +63,7 @@ The first and third panels encode outline by category and opacity by mass. The m
 
 ## Boundaries and failure behavior
 
-This uses `stroke` and `opacity`, which both accept field and constant forms. `encodeColor` accepts a field; `{ value }` is not a color-channel payload. Each channel keeps the contract of its focused action. Atomic assignment validates the final shared-scale state, rejects the entire operation on an invalid channel, and requires an explicit mark target. It is available from the full entry only.
+This uses `stroke` and `opacity`; `color` takes the same two forms, `{ field }` and `{ value }`, in `encodeChannels` and in `encodeColor`. Each channel keeps the contract of its focused action. Atomic assignment validates the final shared-scale state, rejects the entire operation on an invalid channel, and requires an explicit mark target. It is available from the full entry only.
 
 ## Related
 

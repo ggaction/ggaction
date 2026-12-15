@@ -100,6 +100,8 @@ export function createWorldPopulationSunburst(gapminder) {
 }
 ```
 
+This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
+
 <!-- showcase-program:world-population-treemap:end -->
 
 <!-- showcase-program:flare-radial-tree:start -->
@@ -137,6 +139,8 @@ export function createFlareRadialTree(flare) {
     });
 }
 ```
+
+This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
 
 <!-- showcase-program:flare-radial-tree:end -->
 
