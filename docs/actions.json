@@ -25787,8 +25787,8 @@
         }
       ],
       "callPatterns": [
-        "editLegendBlock({ target, channel, title?, values?, count?, order?, gap?, text? })",
-        "editLegendBlock({ target, channel, symbol? })"
+        "editLegendBlock({ target?, channel?, title?, values?, count?, order?, gap?, text? })",
+        "editLegendBlock({ target?, channel?, symbol? })"
       ],
       "snippet": "program.editLegendBlock({ target: \"points\", channel: \"size\", title: \"Magnitude\" })",
       "errors": [

@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { chart } from "../../src/index.js";
-import { hasAction } from "../../src/core/programActions.js";
 import { chart as basicChart } from "../../src/basic.js";
 import { BasicChartProgram } from "../../src/BasicChartProgram.js";
 import { getDatasetSchema, getPlotComposition, inspectProgram, listPlots } from "../../src/inspection.js";
@@ -154,15 +153,14 @@ test("loading refuses a trace action this version does not have", () => {
   });
 });
 
-test("a Basic program's snapshot loads as a Basic program with the same state and continues in the full entry", () => {
+test("a Basic program's snapshot loads as a full program with the same state", () => {
   const basic = basicChart().createCanvas().createData({ id: "d", values: rows }).createScatterPlot({ id: "s", x: "u", y: "v" });
   const text = serializeProgram(basic);
-  assert.equal(JSON.parse(text).entry, "basic");
+  assert.equal(JSON.parse(text).entry, undefined);
   const restored = deserializeProgram(text);
-  assert.equal(hasAction(restored, "editYScale"), false);
+  assert.equal(typeof restored.editYScale, "function");
   assert.equal(serializeProgram(restored), text);
-  assert.equal(hasAction(chart(restored), "editYScale"), true);
-  assert.equal(chart(restored).editYScale({ zero: true }).semanticSpec.layers.length, 1);
+  assert.equal(restored.editYScale({ zero: true }).semanticSpec.layers.length, 1);
 });
 
 test("getDatasetSchema without a dataset id is a typed refusal", () => {

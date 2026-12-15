@@ -1754,13 +1754,15 @@ The following call patterns are abbreviated examples; the declaration above owns
 
 ```javascript
 editLegendBlock({
-  target, channel, title?, values?, count?, order?, gap?, text?, symbol?, labelMap?
+  target?, channel?, title?, values?, count?, order?, gap?, text?, symbol?, labelMap?
 })
 ```
 
 Edit one logical legend block without changing sibling blocks on the same mark.
-Both the mark `target` and a channel currently represented by the legend are
-required. Merged categorical channels share one block identity, so selecting
+The mark `target` and a channel currently represented by the legend name the
+block; each may be left out when the chart has only one candidate, and
+otherwise the call is refused with `reason: "ambiguous-target"` and the
+`candidates`. Merged categorical channels share one block identity, so selecting
 color or shape in a color-and-shape block edits the same state.
 
 Continuous size, opacity, and stroke-width blocks accept exact `values` or an
