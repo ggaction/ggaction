@@ -25,8 +25,12 @@ the browser suite on Node 20; and the installed suite once in the package job.
 
 `test/contracts/append-only-properties.test.js` runs 60 generated sequences
 (seeds 1-60) in `npm test`. CI also runs 300 sequences whose seeds move on
-every day (`GGACTION_APPEND_ONLY_SEED=daily`); a failure prints its seed and
-the command that reruns it.
+every day (`GGACTION_APPEND_ONLY_SEED=daily`). Both runs also take every seed
+in `FOUND_SEEDS` (`test/support/appendOnly/knownFailures.js`), the seeds on
+which a run once found a failure, so it is checked by every later run. A
+failure prints its seed and the command that reruns it; add its seed to
+`FOUND_SEEDS`, and record it in `KNOWN_FAILURES` only if it is not fixed with
+the change that found it.
 
 Every file a test writes goes under a folder from
 `test/support/test-output.js`: `testOutputPath()` gives each test process its

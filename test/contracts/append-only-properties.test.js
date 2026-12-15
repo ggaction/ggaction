@@ -2,13 +2,13 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { BASES, findBase } from "../support/appendOnly/corpus.js";
-import { KNOWN_FAILURES as RECORDED } from "../support/appendOnly/knownFailures.js";
+import { FOUND_SEEDS, KNOWN_FAILURES as RECORDED } from "../support/appendOnly/knownFailures.js";
 import { KNOWN_LAYOUT_FAILURES } from "../support/appendOnly/knownLayoutFailures.js";
 import { makeStep } from "../support/appendOnly/pool.js";
 import {
   describeSequence, formatRepro, generateSequence, runSequence
 } from "../support/appendOnly/properties.js";
-import { dailyFirstSeed, matchesKnown, runSeedsInParallel } from "../support/appendOnly/sessions.js";
+import { dailyFirstSeed, matchesKnown, mergeSeedResults, runSeedsInParallel } from "../support/appendOnly/sessions.js";
 
 // Generated append-only editing: seeded sequences of common requests appended
 // to a corpus of base charts. A model of the expected chart, kept by the test
@@ -40,6 +40,8 @@ import { dailyFirstSeed, matchesKnown, runSeedsInParallel } from "../support/app
 // GGACTION_APPEND_ONLY_SEED=daily starts at a seed that moves on by the
 // number of sequences every UTC day, so a scheduled CI run covers new seeds
 // each day. Every failure prints the seed and the command that reruns it.
+// Both the default and the daily run also take every seed in FOUND_SEEDS
+// (knownFailures.js): a failure a run found once is checked by every run after.
 
 const integer = (name, fallback) => {
   const value = process.env[name];
@@ -54,13 +56,31 @@ const integer = (name, fallback) => {
 // 100 start every base on every size (GGACTION_APPEND_ONLY_SEQUENCES=100).
 const SEQUENCES = integer("GGACTION_APPEND_ONLY_SEQUENCES", 60);
 const MAX_STEPS = integer("GGACTION_APPEND_ONLY_STEPS", 8);
-const FIRST_SEED = process.env.GGACTION_APPEND_ONLY_SEED === "daily"
+const SEED_SETTING = process.env.GGACTION_APPEND_ONLY_SEED ?? "";
+const FIRST_SEED = SEED_SETTING === "daily"
   ? dailyFirstSeed(Date.now(), SEQUENCES)
   : integer("GGACTION_APPEND_ONLY_SEED", 1);
+// The seed runs as `{ seeds, maxSteps }` groups: the range at MAX_STEPS and,
+// unless one seed range was asked for (a rerun command), each found seed at
+// the length it was found with.
+const seedRuns = (first, count, setting, maxSteps) => {
+  const range = Array.from({ length: count }, (_, index) => first + index);
+  const runs = [{ seeds: range, maxSteps }];
+  if (setting !== "" && setting !== "daily") return runs;
+  for (const { seed, steps } of FOUND_SEEDS) {
+    if (steps === maxSteps && range.includes(seed)) continue;
+    const run = runs.find(candidate => candidate !== runs[0] && candidate.maxSteps === steps);
+    if (run === undefined) runs.push({ seeds: [seed], maxSteps: steps });
+    else run.seeds.push(seed);
+  }
+  return runs;
+};
 // Failures the library still has: recorded ones and those the layout oracle's
 // marks block found first.
 const KNOWN_FAILURES = Object.freeze([...RECORDED, ...KNOWN_LAYOUT_FAILURES]);
-const rerun = seed => `GGACTION_APPEND_ONLY_SEED=${seed} GGACTION_APPEND_ONLY_SEQUENCES=1 GGACTION_APPEND_ONLY_STEPS=${MAX_STEPS} ` +
+const stepsOf = seed => seed >= FIRST_SEED && seed < FIRST_SEED + SEQUENCES
+  ? MAX_STEPS : FOUND_SEEDS.find(found => found.seed === seed)?.steps ?? MAX_STEPS;
+const rerun = seed => `GGACTION_APPEND_ONLY_SEED=${seed} GGACTION_APPEND_ONLY_SEQUENCES=1 GGACTION_APPEND_ONLY_STEPS=${stepsOf(seed)} ` +
   "node --test test/contracts/append-only-properties.test.js";
 const REPLAY_EVERY = 3;
 
@@ -88,6 +108,17 @@ test("a daily seed range moves on every day and covers new seeds", () => {
   assert.ok(dailyFirstSeed(1e15, 300) >= 1 && dailyFirstSeed(1e15, 300) <= 1_000_000);
 });
 
+test("the default and the daily run include every seed a run found a failure on", () => {
+  assert.ok(FOUND_SEEDS.every(({ seed, steps }) => Number.isInteger(seed) && seed >= 1 && Number.isInteger(steps) && steps >= 1));
+  for (const setting of ["", "daily"]) {
+    const runs = seedRuns(1, 60, setting, 8);
+    for (const { seed, steps } of FOUND_SEEDS) {
+      assert.ok(runs.some(run => run.maxSteps === steps && run.seeds.includes(seed)), `${setting} ${seed}`);
+    }
+  }
+  assert.deepEqual(seedRuns(354, 1, "354", 8), [{ seeds: [354], maxSteps: 8 }]);
+});
+
 test("generated base charts and sequences are reproducible", () => {
   assert.ok(BASES.length >= 12, "the corpus has a base chart per common kind");
   assert.deepEqual(generateSequence(17, MAX_STEPS), generateSequence(17, MAX_STEPS));
@@ -99,13 +130,18 @@ test("generated base charts and sequences are reproducible", () => {
 });
 
 test(`appended requests keep every earlier decision (${SEQUENCES} sequences of up to ${MAX_STEPS} calls)`, async t => {
-  const seeds = Array.from({ length: SEQUENCES }, (_, index) => FIRST_SEED + index);
-  t.diagnostic(`seeds ${seeds[0]}-${seeds.at(-1)}; rerun with GGACTION_APPEND_ONLY_SEED=${seeds[0]} GGACTION_APPEND_ONLY_SEQUENCES=${SEQUENCES} GGACTION_APPEND_ONLY_STEPS=${MAX_STEPS}`);
-  const result = await runSeedsInParallel({ seeds, maxSteps: MAX_STEPS, replayEvery: REPLAY_EVERY, known: KNOWN_FAILURES });
+  const runs = seedRuns(FIRST_SEED, SEQUENCES, SEED_SETTING, MAX_STEPS);
+  const found = runs.slice(1).map(run => `${run.seeds.join(", ")} at ${run.maxSteps} steps`).join("; ");
+  t.diagnostic(`seeds ${FIRST_SEED}-${FIRST_SEED + SEQUENCES - 1}${found ? `; found seeds ${found}` : ""}; rerun with GGACTION_APPEND_ONLY_SEED=${FIRST_SEED} GGACTION_APPEND_ONLY_SEQUENCES=${SEQUENCES} GGACTION_APPEND_ONLY_STEPS=${MAX_STEPS}`);
+  const results = [];
+  for (const run of runs) results.push(await runSeedsInParallel({ ...run, replayEvery: REPLAY_EVERY, known: KNOWN_FAILURES }));
+  const result = mergeSeedResults(results);
+  const seeds = runs.flatMap(run => run.seeds);
+
   t.diagnostic(`checked ${result.sequences - result.invalid} sequences; ${result.stopped} stopped at a documented refusal that succeeded`);
   t.diagnostic(`tolerated known failures: ${JSON.stringify(result.tolerated)}`);
   t.diagnostic(`refusals seen: ${JSON.stringify(result.refused)}`);
-  assert.ok(result.invalid <= SEQUENCES / 10, `${result.invalid} of ${SEQUENCES} generated sequences were not valid for the model`);
+  assert.ok(result.invalid <= seeds.length / 10, `${result.invalid} of ${seeds.length} generated sequences were not valid for the model`);
   assert.equal(result.unknown.length, 0,
     `append-only failures (shortest sequences that fail the same way):\n\n${result.unknown.map(report).join("\n\n")}`);
 });

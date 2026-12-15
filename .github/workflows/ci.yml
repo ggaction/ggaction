@@ -85,6 +85,7 @@ jobs:
       - name: Run unit, acceptance, and documentation tests
         run: node scripts/run-check.js test -- npm test
       # npm test runs seeds 1-60; this run covers 300 new seeds every day.
+      # Both also run every seed in FOUND_SEEDS (test/support/appendOnly/knownFailures.js).
       # A failure prints its seed and the command that reruns it.
       - name: Run generated append-only sequences on today's seeds
         env:
