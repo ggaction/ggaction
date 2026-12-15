@@ -72,7 +72,5 @@ export function editNativeCoordinate(program, args = {}) {
     );
   }
   const plan = planCoordinateRematerialization(proposed, target);
-  // Validate the complete dependent geometry on a discarded immutable branch.
-  applyMaterializationPlan(proposed, plan);
   return applyMaterializationPlan(proposed, plan);
 }

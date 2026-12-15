@@ -33,6 +33,5 @@ export const createTextPlot = /* @__PURE__ */ action({
     if (color !== undefined) next = next.encodeColor(targetArgs(color, id));
     return applyFacadeGuides(next, guides, id);
   };
-  apply(this);
   return apply(this);
 });

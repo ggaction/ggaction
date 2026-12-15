@@ -781,8 +781,10 @@ export function compactActionCardByteLimit(name, card) {
   // true (the default policy) and "auto" on any Canvas: 3689 bytes, ceiling 3694.
   // createDensityPlot also takes xScale/yScale, the scale words of every other
   // plot (read as its value or density scale): 4183 bytes, ceiling 4184.
-  // An advanced option carries `"advanced":true`: 16 bytes each.
-  const advanced = 16 * (card?.options.filter(option => option.advanced).length ?? 0);
+  // An advanced option carries `"advanced":true`: 16 bytes each. The
+  // refusals read from the action itself take what they measure.
+  const advanced = 16 * (card?.options.filter(option => option.advanced).length ?? 0) +
+    (card === undefined ? 0 : JSON.stringify(card.errors).length - 2);
   return 180 + 24 + roleWords + advanced + ({editMarkSelection: 3430, editLegend: 4505, createLegend: 3873, createMarkLabels: 3890,
     createAnnotation: 4090, editAnnotation: 3600, createRegressionPlot: 3515, createReferenceBand: 3655,
     createXAxisLabels: 3490, createYAxisLabels: 3490, createDensityPlot: 3640}[name] ?? 3360);
@@ -878,7 +880,7 @@ export async function buildActionCards() {
       schemaVersion: 3,
       packageVersion,
       typeSource: "types/program.d.ts",
-      errorPolicy: "An empty errors array means the compact card has no curated error override. For any refused call read getErrorDetails(error): code, reason, use, candidates; call the action in use or retry with a candidate. Preflight with describeAction(program, { action, options, execute: true }).",
+      errorPolicy: "errors lists refusals the action itself gave to probe calls (or curated ones). For any refused call read getErrorDetails(error): code, reason, use, candidates; call the action in use or retry with a candidate. Preflight with describeAction(program, { action, options, execute: true }).",
       count: cards.length,
       cards
     },

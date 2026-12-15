@@ -47,7 +47,6 @@ export const applyTextMetrics = /* @__PURE__ */ closedAction(
     if (supplied && (Object.hasOwn(args, "prepared") || Object.hasOwn(args, "requestToken"))) throw new TypeError("Text metrics require either a profile or prepared metrics and requestToken.");
     const profile = supplied ? normalizeTextMetricProfile(args.profile)
       : readPreparedTextMetrics(this, args.prepared, args.requestToken);
-    applyTextMetricProfile(this, profile);
     return applyTextMetricProfile(this, profile);
   }
 );
@@ -57,7 +56,6 @@ export const removeTextMetrics = /* @__PURE__ */ action(
   function (args = {}) {
     noOptions(args, "removeTextMetrics");
     if (this.materializationConfigs.textMetrics === undefined) throw nothingThere("removeTextMetrics requires an active profile.");
-    applyTextMetricProfile(this, undefined);
     return applyTextMetricProfile(this, undefined);
   }
 );

@@ -27,7 +27,6 @@ const replaceFontResource = /* @__PURE__ */ closedAction(
   { op: "replaceFontResource", description: "Replace a prepared font and its exact text measurements.", scope: "any" },
   ["prepared", "requestToken"], function (args = {}) {
     const prepared = readPreparedFontResource(this, args.prepared, args.requestToken, "replace");
-    writeFontResource(this, prepared);
     return writeFontResource(this, prepared);
   }
 );

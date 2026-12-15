@@ -233,9 +233,6 @@ function makeEditAxis(channel) {
         : source._withGuideConfig(axisId, "frame", frame);
       const plan = buildPlan(source, channel, args, operation, axisId);
 
-      // Run the complete proposal against an immutable speculative branch so a
-      // later leaf failure cannot begin the returned action trace or state.
-      applyPlan(source, channel, plan, operation, axisId);
       return applyPlan(source, channel, plan, operation, axisId);
     })
   );

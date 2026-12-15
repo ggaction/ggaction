@@ -1,3 +1,5 @@
+import { chart } from "../src/index.js";
+import { getErrorDetails } from "../src/diagnostics.js";
 import { PLOT_KINDS } from "../src/actions/charts/plotKinds.js";
 import { isPlotCreator } from "../src/actions/charts/plotRecord.js";
 import { SCALE_OPTION_UNITS } from "../src/grammar/scales/types.js";
@@ -365,8 +367,44 @@ const revisionErrors = Object.freeze({
   ]
 });
 
+// The refusals an action gives when it is called the way a first attempt is
+// written: on a chart with only Canvas and data, on a bar chart, and with an
+// option it does not take. Each is read from the action itself, with the
+// structured way on its details carry. Two at most, those with a way on first.
+const probeRows = Object.freeze([{ c: "a", g: "x", v: 1, u: 2 }, { c: "b", g: "y", v: 3, u: 4 }]);
+let probeCharts;
+function observedRefusals(name) {
+  probeCharts ??= (() => {
+    const empty = chart().createCanvas().createData({ id: "d", values: probeRows });
+    return [empty, empty.createBarPlot({ id: "bars", x: "c", y: "v" })];
+  })();
+  const seen = new Map();
+  for (const [program, options] of [[probeCharts[0], {}], [probeCharts[1], {}], [probeCharts[1], { unknownOption: 1 }]]) {
+    if (typeof program[name] !== "function") return [];
+    let details;
+    try { program[name](options); continue; } catch (error) {
+      details = { ...getErrorDetails(error), message: String(error?.message ?? "").split(/(?<=[.:])\s/u)[0].slice(0, 110) };
+    }
+    if (details?.reason === undefined || details.code === "action-failed" || details.code === "unsupported-request") continue;
+    const key = `${details.code}/${details.reason}`;
+    if (seen.has(key)) continue;
+    seen.set(key, details);
+  }
+  const ranked = [...seen.values()].sort((left, right) =>
+    Number(right.use !== undefined) - Number(left.use !== undefined) ||
+    Number(left.reason === "unknown-option") - Number(right.reason === "unknown-option"));
+  return ranked.slice(0, 2).map(details => ({
+    error: `code "${details.code}", reason "${details.reason}"${details.optionPath === undefined ? "" : ` at "${details.optionPath}"`}${
+      details.operation !== undefined && details.operation !== name ? ` (from ${details.operation})` : ""}: ${details.message}`.slice(0, 220),
+    fix: (details.use !== undefined ? `Call details.use (${details.use})${details.candidates?.length ? " on one of details.candidates" : ""}.`
+      : details.candidates?.length ? `Pass one of details.candidates (${details.candidates.slice(0, 4).join(", ")}${details.candidates.length > 4 ? ", ..." : ""}).`
+        : details.expected !== undefined ? `Pass ${typeof details.expected === "string" ? details.expected : "a value in details.expected"}.`
+          : "State the option details.optionPath names, or the resource the action needs first.").slice(0, 220)
+  }));
+}
+
 export function recoveryErrors(action) {
-  return revisionErrors[action.name] ?? [];
+  return revisionErrors[action.name] ?? observedRefusals(action.name);
 }
 
 function kindEditors(action, actionNames) {

@@ -196,8 +196,6 @@ function createLiteralReference(program, args, band) {
       referenceAuthoring: { kind: "literal" }
     });
   };
-  // Validate the complete lower-action chain on a discarded immutable branch.
-  apply(program);
   return apply(program);
 }
 
@@ -442,8 +440,6 @@ function createDynamicReference(program, args, band) {
       .rematerializeStatisticalReference({ id })
       ._withContext({ ...originalContext, currentMark: id });
   };
-  // Validate every owned data, semantic, scale, and renderer step atomically.
-  apply(program);
   return apply(program);
 }
 
