@@ -96,8 +96,7 @@ test("an edit with nothing to edit names the call that makes it, and that call r
     [bar(), p => p.editTextMark({ fontSize: 14 }), "createMarkLabels"],
     [bar(), p => p.editAnnotation({ fontSize: 14 }), "createAnnotation"],
     [scatter(), p => p.editRegression({ method: "loess" }), "createRegression"],
-    [bar(), p => p.createRegression(), "createRegressionPlot"],
-    [start(), p => p.createTreemapPlot({ id: "m", value: "v" }), "createHierarchyData"]
+    [bar(), p => p.createRegression(), "createRegressionPlot"]
   ];
   for (const [program, run, use] of cases) {
     const { details } = refusal(() => run(program));
@@ -131,6 +130,13 @@ test("a refusal whose fix is another call names that call with its target", () =
   const part = refusal(() => labelled.editPlot({ target: "m-labels", fontSize: 14 }));
   assert.equal(part.details.use, "editTextMark");
   assert.doesNotThrow(() => labelled.editTextMark({ target: "m-labels", fontSize: 14 }));
+});
+
+test("a hierarchy plot's role is said to be the hierarchy's", () => {
+  const { details, error } = refusal(() => start().createTreemapPlot({ id: "m", value: "v" }));
+  assert.equal(details.reason, "no-such-role");
+  assert.ok(details.candidates.includes("layout"));
+  assert.match(error.message, /createHierarchyData makes of the rows/);
 });
 
 test("a box plot names what it draws and the switch that states a statistic", () => {

@@ -107,7 +107,8 @@ test("rejects duplicate and invalid createCanvas calls", () => {
   assert.deepEqual(program.createCanvas().graphicSpec, program.graphicSpec);
   assert.deepEqual(program.createCanvas({ width: 800, background: "#fafafa" }).graphicSpec,
     program.editCanvas({ width: 800, background: "#fafafa" }).graphicSpec);
-  assert.throws(() => program.createCanvas({ width: -1 }), /without a canvas\. Use editCanvas to change it\./);
+  // A value the Canvas cannot take is refused as that value, before the Canvas is found to exist.
+  assert.throws(() => program.createCanvas({ width: -1 }), /width must be a positive finite number/);
   assert.throws(
     () => chart().createCanvas({ canvasId: "other" }),
     /Unknown createCanvas option/

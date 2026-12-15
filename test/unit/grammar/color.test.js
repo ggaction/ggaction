@@ -57,8 +57,10 @@ test("alpha lowering is explicit, finite and preserves fractional RGB channels",
   for (const opacity of [NaN, Infinity, -1, 1.1, "1"]) assert.throws(() => paintColorCSS("red", opacity), /opacity/);
 });
 
-test("legacy scale and solid paint validation do not inherit the new color vocabulary", () => {
-  for (const input of ["rebeccapurple", "transparent", "#3698", "rgba(1,2,3,.5)", " red "]) {
+test("a ramp takes every named color a paint takes, and no paint-only syntax", () => {
+  // A CSS color name a fill takes is a color a ramp takes.
+  assert.deepEqual(parseContinuousColor("rebeccapurple"), { r: .4, g: .2, b: .6 });
+  for (const input of ["transparent", "#3698", "rgba(1,2,3,.5)", " red "]) {
     assert.throws(() => parseContinuousColor(input), /Unsupported continuous color/);
     assert.equal(validateFillPaint(input), input);
   }

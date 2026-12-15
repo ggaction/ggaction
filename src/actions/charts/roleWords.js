@@ -69,7 +69,9 @@ const CARTESIAN_POINTS = Object.freeze({ aggregate: "createDotPlot", theta: "cre
 const DISTRIBUTION = "it draws the distribution of its values";
 // A hierarchy plot draws the hierarchy it reads: its data, categories and
 // values are the hierarchy's, given to createHierarchyData.
-const HIERARCHY_ROLE = Object.freeze({ why: "it draws the hierarchy createHierarchyData makes of the rows, which names its groups and value", use: "createHierarchyData" });
+// No sibling plot has the role: the hierarchy that names groups and value is
+// made by a data action, which the reason names.
+const HIERARCHY_ROLE = Object.freeze({ why: "it draws the hierarchy createHierarchyData makes of the rows, which names its groups and value" });
 const NO_LAYOUT_DATA = Object.freeze({ data: HIERARCHY_ROLE, value: HIERARCHY_ROLE, category: HIERARCHY_ROLE });
 
 // `own`: the shared words the action takes itself. `series`: its own words for

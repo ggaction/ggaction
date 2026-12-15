@@ -41,7 +41,9 @@ test("the numeric limits have exact closed boundaries", () => {
     assert.throws(() => normalizeResponsiveLabels({ [key]: value }));
   }
   assert.throws(() => normalizeResponsiveLabels({ skipStride: 1 }), /at least 2/);
-  for (const sequence of [null, [], ["wrap"], ["skip", "wrap", "rotate"], ["wrap", "skip", "rotate", "wrap"]]) {
+  // The three steps are taken in any order the author writes; each once.
+  assert.deepEqual(normalizeResponsiveLabels({ sequence: ["skip", "wrap", "rotate"] }).sequence, ["wrap", "skip", "rotate"]);
+  for (const sequence of [null, [], ["wrap"], ["wrap", "skip", "rotate", "wrap"]]) {
     assert.throws(() => normalizeResponsiveLabels({ sequence }));
   }
   for (const rotationCandidates of [null, [], [0, -0], [1, 1], [NaN], [Infinity], ["90"],

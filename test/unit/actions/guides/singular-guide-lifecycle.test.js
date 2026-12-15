@@ -83,7 +83,9 @@ test("a legend edit makes the legend its mark can have", () => {
 test("a title edit that cannot name the title says what is missing", () => {
   assert.throws(() => bare.editTitle({ fontSize: 20 }), error => {
     assert.match(error.message, /editTitle\(\{ text \}\)/);
-    assert.equal(getErrorDetails(error).reason, "missing-resource");
+    // editTitle makes the title it edits; what it lacks is the text.
+    assert.equal(getErrorDetails(error).reason, "required-option");
+    assert.deepEqual(getErrorDetails(error).candidates, ["text"]);
     return true;
   });
   const titled = bare.editTitle({ text: "Sales", subtitle: "By region" });

@@ -172,12 +172,26 @@ function declaredWayOut(operation, args, details, program) {
 // only for an option the caller still has to give; or its refusal's details.
 // A trial's own refusal is not completed by another trial.
 let trials = 0;
+// A trial asks whether the library's action runs on this chart: it runs on
+// the class that defines the action, never through an author's subclass
+// overrides, whose calls are the author's own.
+function libraryProgram(program, action) {
+  let owner, proto = Object.getPrototypeOf(program);
+  for (; proto !== null && proto !== Object.prototype; proto = Object.getPrototypeOf(proto)) {
+    if (Object.hasOwn(proto, action)) owner = proto;
+  }
+  return owner === undefined || owner === Object.getPrototypeOf(program) ? program : new owner.constructor({ ...program });
+}
+
 function trial(program, action, options) {
   trials += 1;
-  try { program[action](options); return "runs"; }
+  try { libraryProgram(program, action)[action](options); return "runs"; }
   catch (error) {
     const details = getErrorDetails(error) ?? {};
-    const asks = ["invalid-option", "invalid-value"].includes(details.code) && details.reason !== "unknown-option" &&
+    // A call that asks for an option, or to choose one of its candidates
+    // between parts the chart has, is a call the caller can complete.
+    const choice = details.code === "ambiguous-resource" && (details.candidates?.length ?? 0) > 0;
+    const asks = (["invalid-option", "invalid-value"].includes(details.code) || choice) && details.reason !== "unknown-option" &&
       !Object.hasOwn(options, details.optionPath ?? "") && Object.keys(options).every(key => ADDRESS.has(key) || key === "source");
     return asks ? "asks" : details;
   }
@@ -209,10 +223,22 @@ function verifiedUse(operation, args, details, program, error) {
   if (callable(details.use)) {
     // A call that edits in the request's place takes the request as written;
     // a call that makes the missing resource takes only what it names.
-    const options = missing && details.use.startsWith("edit")
-      ? Object.fromEntries(Object.entries(request).filter(([key]) => !ADDRESS.has(key))) : {};
-    const verdict = trial(program, details.use, { ...(details.target === undefined ? {} : { [addressOf(details.use)]: details.target }), ...options });
-    if (verdict === "runs" || verdict === "asks") return undefined;
+    // A taken id is revised by the request restated with that id.
+    const restated = (missing && details.use.startsWith("edit")) || (details.code === "duplicate-id" && details.use === operation);
+    const options = restated ? Object.fromEntries(Object.entries(request).filter(([key]) => !ADDRESS.has(key))) : {};
+    // The resource a use acts on: the one the request named, or the one whose
+    // id the request takes.
+    const address = details.target ?? (details.code === "duplicate-id" ? details.resourceId : undefined);
+    const at = key => address === undefined ? {} : { [key]: address };
+    // A taken id: the request restated under that id, or the call that
+    // revises the resource the id names.
+    const calls = restated && details.code === "duplicate-id"
+      ? [{ ...options, ...at("id") }, at(addressOf(details.use))]
+      : [{ ...at(addressOf(details.use)), ...options }];
+    for (const call of calls) {
+      const verdict = trial(program, details.use, call);
+      if (verdict === "runs" || verdict === "asks") return undefined;
+    }
   }
   const offered = [...alternativeUses(error), ...(missing && Object.hasOwn(ACTION_MAKERS, operation) ? ACTION_MAKERS[operation] : [])];
   for (const maker of offered) {
@@ -254,8 +280,20 @@ function strictCanvas(program) {
  * declared details, and for a strict layout that lacks room the call that
  * makes it. Returns the error to throw.
  */
-export function stateRefusal(error, { program, args } = {}) {
+// The request as data: an accessor the request carries is never called here,
+// as the validators that refused it never call one.
+function dataOf(value, depth = 0) {
+  if (!isPlainObject(value) || depth > 3) return value;
+  const out = {};
+  for (const [key, descriptor] of Object.entries(Object.getOwnPropertyDescriptors(value))) {
+    if (Object.hasOwn(descriptor, "value")) out[key] = dataOf(descriptor.value, depth + 1);
+  }
+  return out;
+}
+
+export function stateRefusal(error, { program, args: request } = {}) {
   if (!(error instanceof Error)) return error;
+  const args = dataOf(request);
   const stated = getErrorDetails(error) ?? {};
   const untyped = stated.code === undefined || stated.code === "action-failed";
   const operation = stated.action ?? stated.operation;

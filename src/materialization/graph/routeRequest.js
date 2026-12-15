@@ -1,5 +1,5 @@
 import { ownRecord } from "../../core/ownData.js";
-import { annotateError, nothingStated } from "../../core/diagnostics.js";
+import { annotateError } from "../../core/diagnostics.js";
 import { validateUserId } from "../../core/identifiers.js";
 import { rejectUnknownProperties } from "../../core/validation.js";
 import { GRAPH_LAYOUT_METHODS } from "../../core/vocabulary.js";
@@ -14,7 +14,8 @@ export function normalizeEdgeRouteRequest(program, args, editing) {
   args = Object.assign(Object.create(null), ownRecord(args, "Edge route request"));
   rejectUnknownProperties(args, [editing ? "target" : "id", "graph", "layout", "method", "options", "coordinateSpace"], "edge route request");
   if (Object.values(args).some(value => value === undefined || value === null)) throw new TypeError("Edge route arguments cannot contain null or undefined.");
-  if (editing && !Object.keys(args).some(key => key !== "target" && (key !== "options" || Object.keys(ownRecord(args.options, "Edge route options")).length))) throw nothingStated(new TypeError("Edge route edits require a nonempty patch."));
+  if (editing && !Object.keys(args).some(key => key !== "target" && (key !== "options" || Object.keys(ownRecord(args.options, "Edge route options")).length))) throw annotateError(new TypeError("Edge route edits require a nonempty patch."),
+    { code: "invalid-option", reason: "required-option", candidates: ["graph", "layout", "method", "options", "coordinateSpace"] });
   const previous = editing ? resolveEdgeRouteResource(program, args.target) : undefined;
   if (!editing) {
     validateUserId(args.id, "Edge route id");

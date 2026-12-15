@@ -17,7 +17,7 @@ export function requireStoredResource(program, ref) {
   const resource = findStoredResource(program, ref.kind, ref.id);
   if (resource === undefined) {
     const candidates = (program.semanticSpec.resources ?? []).filter(resource => resource.kind === ref.kind).map(resource => resource.id);
-    throw annotateError(new Error(`Referenced ${ref.kind ?? "resource"} "${ref.id}" does not exist.` +
+    throw annotateError(new Error(`Referenced ${ref.kind === undefined ? "resource" : `${ref.kind} resource`} "${ref.id}" does not exist.` +
       (candidates.length === 0 ? "" : ` This chart has ${candidates.map(id => `"${id}"`).join(", ")}.`)), {
       code: "missing-resource", resourceId: ref.id, candidates
     });
