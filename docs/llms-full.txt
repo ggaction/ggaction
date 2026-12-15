@@ -4,7 +4,7 @@
 
 Package metadata version: 0.0.29.
 
-Contract: sha256:35d6704b4706855f1b2ce1e20010910bca2218fb0d0bd0540a1e96d8f531eec8. Status: development. Source: main. Release baseline: v0.0.13.
+Contract: sha256:b579523b25e03ea0da28b0b35fc2d4f103d5eed3b59f56608fea3ac3d448e5bb. Status: development. Source: main. Release baseline: v0.0.13.
 
 Source status: generated from the checked-out repository documentation. A branch may contain unreleased changes; verify the installed package version and types before generating code.
 
@@ -43121,13 +43121,11 @@ export interface ErrorDetails {
    * `candidates` lists statistics one value defines.
    */
   readonly statistic?: string | { readonly op: string; readonly [key: string]: unknown };
-  /** The data field a refusal is about. */
-  readonly field?: string;
   /** The row of the data a mark reads at which a value could not be read. */
   readonly row?: number;
   /** The encoding channel a rejected decision belongs to. */
   readonly channel?: string;
-  /** The field a role or channel named: a column the data lacks, or a series a kind cannot draw. */
+  /** The data field a refusal is about: one a role or channel named, a column the data lacks, or a series a kind cannot draw. */
   readonly field?: string;
   /** The counts an ambiguous identity join measured (duplicate geometry and data keys). */
   readonly diagnostics?: Readonly<Record<string, number>>;
@@ -63553,7 +63551,7 @@ The comparison baseline below is the older release used by the migration notes.
 
 | Identity | Value |
 | --- | --- |
-| Contract fingerprint | `sha256:35d6704b4706855f1b2ce1e20010910bca2218fb0d0bd0540a1e96d8f531eec8` |
+| Contract fingerprint | `sha256:b579523b25e03ea0da28b0b35fc2d4f103d5eed3b59f56608fea3ac3d448e5bb` |
 | Example and dataset source | `main` |
 | Published comparison baseline | `v0.0.13` |
 | Declared actions here | 391 |

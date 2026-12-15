@@ -1195,13 +1195,11 @@ export interface ErrorDetails {
    * `candidates` lists statistics one value defines.
    */
   readonly statistic?: string | { readonly op: string; readonly [key: string]: unknown };
-  /** The data field a refusal is about. */
-  readonly field?: string;
   /** The row of the data a mark reads at which a value could not be read. */
   readonly row?: number;
   /** The encoding channel a rejected decision belongs to. */
   readonly channel?: string;
-  /** The field a role or channel named: a column the data lacks, or a series a kind cannot draw. */
+  /** The data field a refusal is about: one a role or channel named, a column the data lacks, or a series a kind cannot draw. */
   readonly field?: string;
   /** The counts an ambiguous identity join measured (duplicate geometry and data keys). */
   readonly diagnostics?: Readonly<Record<string, number>>;
