@@ -287,7 +287,8 @@ function roomNeeded(program, overflow, operation, args) {
   const past = lacking(overflow);
   if (past.length === 0) return "";
   const reach = ` It reaches ${past.map(([side, px]) => `${px}px past the ${side}`).join(" and ")}`;
-  const held = heldBy(program, overflow, operation, args);
+  // A refusal met while a call is being tried is not itself advised on.
+  const held = trials > 0 ? undefined : heldBy(program, overflow, operation, args);
   return held === undefined ? `${reach}.` : `${reach}; editCanvas(${held}) holds it, or`;
 }
 
@@ -309,6 +310,7 @@ function heldBy(program, overflow, operation, args) {
     finally { trials -= 1; }
   };
   const SIZE_OF = { right: "width", bottom: "height" };
+  let grown = {};
   for (const larger of [false, true]) {
     const edit = {};
     let lacks = lacking(overflow);
@@ -319,14 +321,42 @@ function heldBy(program, overflow, operation, args) {
         } else edit.margin = { ...edit.margin, [side]: (edit.margin?.[side] ?? margin[side]) + px };
       }
       const refused = run(edit);
-      if (refused === undefined) {
-        return `{ ${Object.entries(edit).map(([key, value]) => key === "margin"
-          ? `margin: { ${Object.entries(value).map(([side, px]) => `${side}: ${px}`).join(", ")} }` : `${key}: ${value}`).join(", ")} }`;
-      }
+      if (refused === undefined) return written(edit);
       lacks = ROOM_REASONS.includes(refused.reason) ? lacking(refused.canvasOverflow) : [];
     }
+    if (larger) grown = Object.fromEntries(Object.entries(edit).filter(([key]) => key !== "margin"));
+  }
+  // What no measured amount led to: the Canvas and margins the automatic
+  // layout makes for the same request hold it, written out as numbers; at
+  // this Canvas size, then at the size the measured amounts grew it to.
+  for (const start of Object.keys(grown).length === 0 ? [{}] : [{}, grown]) {
+    const made = madeByAuto(program, operation, args, start);
+    if (made === undefined) continue;
+    const edit = {};
+    for (const key of ["width", "height"]) if (made[key] !== size[key]) edit[key] = made[key];
+    const sides = ["top", "right", "bottom", "left"].filter(side => made.margin[side] !== margin[side]);
+    if (sides.length > 0) edit.margin = Object.fromEntries(sides.map(side => [side, made.margin[side]]));
+    if (Object.keys(edit).length > 0 && run(edit) === undefined) return written(edit);
   }
   return undefined;
+}
+
+const written = edit => `{ ${Object.entries(edit).map(([key, value]) => key === "margin"
+  ? `margin: { ${Object.entries(value).map(([side, px]) => `${side}: ${px}`).join(", ")} }` : `${key}: ${value}`).join(", ")} }`;
+
+function madeByAuto(program, operation, args, start) {
+  trials += 1;
+  try {
+    const base = libraryProgram(program);
+    const auto = operation === "editCanvas" ? base.editCanvas({ ...args, ...start, layout: "auto" })
+      : base.editCanvas({ ...start, layout: "auto" })[operation](args);
+    const { width, height } = auto.graphicSpec?.objects?.canvas?.properties ?? {};
+    const plot = auto.materializationConfigs?.canvas?.responsiveResult?.snapshot?.plot;
+    if (![width, height, plot?.left, plot?.right, plot?.top, plot?.bottom].every(Number.isFinite)) return undefined;
+    return { width, height, margin: { top: Math.ceil(plot.top), right: Math.ceil(width - plot.right),
+      bottom: Math.ceil(height - plot.bottom), left: Math.ceil(plot.left) } };
+  } catch { return undefined; }
+  finally { trials -= 1; }
 }
 
 // A strict layout measures text with the prepared metrics when the chart has
