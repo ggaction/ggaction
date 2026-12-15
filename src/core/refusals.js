@@ -284,7 +284,8 @@ function triedUse(program, operation, request, details, error, use) {
     return sequenceRuns(program, [[use, at], [operation, request]]) ? "runs" : {};
   }
   // An edit in the request's place is the way on when it takes the request:
-  // tried with only the resource it acts on it would take any request. A
+  // tried with only the resource it acts on it would take any request, so
+  // the calls that make what is missing come before that (verifiedUse). A
   // taken id is revised by the request restated, or by the call that
   // revises what the id names.
   const stated = options !== undefined && Object.keys(options).length > 0;
@@ -320,10 +321,16 @@ function verifiedUse(operation, args, details, program, error) {
     }
     if (details.use !== operation) return details.use === undefined ? undefined : { use: undefined };
   }
-  // A refusal that names its own action asks for the request to be completed
-  // or changed in the option it names: the request was the trial.
+  // A refusal that names its own action and an option the request does not
+  // give asks for the request to be completed: the request was the trial,
+  // and without what it does give the call would mean something else.
+  // The action stays the way on only when it also answers with nothing
+  // given; no other call is named in its place.
   if (details.use === operation && ["invalid-option", "invalid-value"].includes(details.code) &&
-    details.optionPath !== undefined) return undefined;
+    details.optionPath !== undefined && !Object.hasOwn(request, details.optionPath.split(/[.[]/)[0])) {
+    const verdict = triedUse(program, operation, request, details, error, details.use);
+    return verdict === "runs" || verdict === "asks" ? undefined : { use: undefined };
+  }
   if (callable(details.use)) {
     const verdict = triedUse(program, operation, request, details, error, details.use);
     if (verdict === "runs" || verdict === "asks") return undefined;
@@ -344,6 +351,13 @@ function verifiedUse(operation, args, details, program, error) {
     const verdict = trial(program, maker, {});
     if (verdict === "runs" || verdict === "asks") return { use: maker };
     if (missing && callable(verdict.use) && ["runs", "asks"].includes(trial(program, verdict.use, {}))) return { use: verdict.use };
+  }
+  // Nothing makes what the edit lacks on this chart: the mark that is there
+  // is still edited by its own editor, named with that mark alone.
+  if (missing && callable(details.use) && details.use.startsWith("edit")) {
+    const key = addressOf(details.use), address = useAddress(details);
+    const verdict = trial(program, details.use, address === undefined ? {} : { [key]: address }, key);
+    if (verdict === "runs" || verdict === "asks") return undefined;
   }
   return details.use === undefined ? undefined : { use: undefined };
 }
