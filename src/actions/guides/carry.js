@@ -79,7 +79,9 @@ export function captureGuideAppearance(program, scales, targets) {
       title: owner.config.title?.inferredText === false ? owner.semantic?.title : undefined,
       // The words the axis would show for what it shows now: a title equal to
       // them follows the variable like an inferred one.
-      inferred: owner.config.title === undefined ? undefined : inferredTitle(program, owner)
+      inferred: owner.config.title === undefined ? undefined : inferredTitle(program, owner),
+      // What the authored words were first written for, when that was another variable.
+      written: program.materializationConfigs.keptAxisTitles?.[owner.id]
     }));
   const grids = Object.entries(program.guideConfigs.grid ?? {})
     .filter(([, config]) => scales.has(config?.scale))
@@ -251,8 +253,9 @@ function restoreAxis(program, captured, { baseline, scales, decides } = {}) {
 // decision the author may want to revisit: the inspection says so while the
 // title still stands over a variable it was not written for.
 function keepTitleNotice(program, axis, captured) {
-  if (captured.inferred === undefined || captured.inferred === axis.inferred) return program;
-  return recordWrittenAxisTitle(program, axis.id, axis.channel, captured.title, captured.inferred);
+  const writtenFor = captured.written?.text === captured.title ? captured.written.writtenFor : captured.inferred;
+  if (writtenFor === undefined || writtenFor === axis.inferred) return program;
+  return recordWrittenAxisTitle(program, axis.id, axis.channel, captured.title, writtenFor);
 }
 
 function restoreGrid(program, captured, { baseline, scales, decides } = {}) {

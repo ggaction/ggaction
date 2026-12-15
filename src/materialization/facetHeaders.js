@@ -12,6 +12,7 @@ import {
   textBoundsIntersect
 } from "../core/textMetrics.js";
 import { validateFacetHeaderRotations } from "../grammar/facetHeaders.js";
+import { densityLegendFacetCell, densityLegendGraphicIds } from "./facetDensityLegend.js";
 import { resolveDisplayLabel } from "../grammar/displayLabels.js";
 import { resolveGraphicBounds } from "../layout/canvas.js";
 import { unionConcreteGraphicBounds } from "../grammar/schemas/graphicBounds.js";
@@ -259,27 +260,6 @@ function laneThickness(descriptors, role, profile, space) {
   return Math.max(...visible.map(item => headerReservation(
     item, item.config.side, profile, space, true
   )));
-}
-
-function facetPlacements(spec) {
-  return spec.facet.grid?.cells ?? spec.children.map((id, index) => ({
-    id, row: Math.floor(index / spec.columns), column: index % spec.columns
-  }));
-}
-
-/** A gradient plot's density legend, by owner id, in a facet unit. */
-export function densityLegendGraphicIds(child) {
-  return Object.entries(child.markConfigs).filter(([, config]) => config.gradientPlot)
-    .flatMap(([owner]) => ["DensityLegend", "DensityLegendLabels", "DensityLegendTitle"].map(suffix => `${owner}${suffix}`));
-}
-
-// A density legend reads relative density, the same in every unit, so the
-// facet draws it once, as it draws one legend for a shared colour scale: in
-// the unit at the end of the first row, where a side legend stands.
-export function densityLegendFacetCell(program) {
-  const cells = facetPlacements(program.compositionSpec);
-  const top = Math.min(...cells.map(cell => cell.row));
-  return cells.filter(cell => cell.row === top).reduce((last, cell) => cell.column > last.column ? cell : last).id;
 }
 
 export function retainedFacetGuideIds(program, childId) {

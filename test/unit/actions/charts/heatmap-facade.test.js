@@ -374,7 +374,7 @@ test("rematerializes a binned facade after Canvas, scale, and data revision chan
   );
   assert.equal(
     revised.semanticSpec.layers[0].data,
-    "heatmapBin2DDataBin2DDataRevision1"
+    "heatmapBin2DDataRevision1"
   );
   assert.deepEqual(
     Object.fromEntries(Object.entries(revised.semanticSpec.layers[0].encoding)

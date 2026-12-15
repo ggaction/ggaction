@@ -12,7 +12,7 @@ import {
   allLegendGraphicIds
 } from "../guides/resources.js";
 import { attachSnapshotObject } from "../composition.js";
-import { densityLegendFacetCell, densityLegendGraphicIds } from "../facetHeaders.js";
+import { densityLegendFacetCell, densityLegendGraphicIds } from "../facetDensityLegend.js";
 import { namespaceGraphicId } from "../compositionSnapshot.js";
 import {
   materializeLegacyCategoricalLegend

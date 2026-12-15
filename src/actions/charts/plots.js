@@ -621,7 +621,7 @@ function rebuildPlot(program, owner, current, operation,
       : summarySource(from, owner, plotKind, plotRoles, data);
     const declared = getWrappedActionMetadata(prepared.program[name])?.options;
     const asked = { ...spelled, id: current.requestId,
-      ...(declared !== undefined && !declared.includes("data") ? {} : { data: prepared.data }) };
+      ...(declared !== undefined && !declared.includes("data") || prepared.data === undefined ? {} : { data: prepared.data }) };
     // A position scale the plot shares with other marks (a layered plot reads
     // its source's) is still there once the plot is gone: the same kind of
     // plot made again reads it again.

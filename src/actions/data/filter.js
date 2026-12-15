@@ -102,6 +102,14 @@ export const filterData = /* @__PURE__ */ closedAction(
     ).id;
     // A filter needs no name of its own: it is named from the rows it keeps.
     const id = args.id === undefined ? nextGeneratedDatasetId(this, `${source}Filtered`) : validateUserId(args.id, "Filtered dataset id");
+    // A condition reads one column: without `field` the refusal names them.
+    if (transformArgs.where === undefined && (typeof transformArgs.field !== "string" || transformArgs.field.length === 0) &&
+      ["oneOf", "noneOf", "predicate", "range"].some(key => Object.hasOwn(transformArgs, key))) {
+      const rows = findDataset(this, source)?.values ?? [];
+      const columns = [...new Set(rows.flatMap(row => row !== null && typeof row === "object" ? Object.keys(row) : []))];
+      throw annotateError(new Error(`Filter field must be a non-empty field string: the field its condition reads; "${source}" has ${columns.map(name => `"${name}"`).join(", ")}.`),
+        { code: "invalid-value", reason: "bad-value", optionPath: "field", candidates: columns });
+    }
     const transform = normalizeFilterTransform(transformArgs);
     let next = this
       .createDerivedData({
