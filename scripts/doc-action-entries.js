@@ -1,6 +1,5 @@
 import { buildDocProvenance } from "./doc-provenance.js";
 import { declaredActionMetadata } from "./action-card-source.js";
-import { AUTHORING_ROLE_MEANINGS, authoringRoles } from "./action-card-metadata.js";
 import { publicOptionDeclarations } from "./generate-doc-signatures.js";
 
 function titleId(title) {
@@ -23,7 +22,7 @@ function typeCell(value) {
 
 export async function explicitActionPages({ catalog, sections, legacyLocations, families, page }) {
   const provenance = await buildDocProvenance();
-  const definitions = new Map((await declaredActionMetadata(catalog.actions)).map(item => [item.name, item]));
+  const definitions = new Map((await declaredActionMetadata(catalog.actions, { untruncated: true })).map(item => [item.name, item]));
   const namedDeclarations = await publicOptionDeclarations();
   const sources = new Map();
   for (const section of sections) for (const block of blocks(section)) sources.set(block.id, block);
@@ -75,7 +74,7 @@ export async function explicitActionPages({ catalog, sections, legacyLocations, 
       );
       return [
         `### \`${action.name}\``, "",
-        `**API layer:** ${action.layer}. **Authoring roles:** ${authoringRoles(action).map(role => `${role} (${AUTHORING_ROLE_MEANINGS[role]})`).join(", ")}.`, "",
+        `**API layer:** ${action.layer}.`, "",
         `**Availability:** ${provenance.actionAvailability[action.name]?.availableBy ? "Available by " + provenance.actionAvailability[action.name].availableBy : "Not in a release yet (development)"}. See [release compatibility](../version.md).`, "",
         "```typescript", declaration.signature, "```", "",
         ...(typeNames.length ? ["Named option contracts: " + typeNames.map(name =>
@@ -105,7 +104,7 @@ export async function explicitActionPages({ catalog, sections, legacyLocations, 
       `### Previous reference location {#${anchor}}\n\nThis contract moved: [open the current action or shared contract](./${destination.split("/").at(-2)}.md#${destination.split("#")[1]}).`);
     outputs.set(`reference/actions/${family.id}.md`, page({
       ...family,
-      introduction: "Each declared action has an exact signature and its own stable link. Option tables are generated from types; behavior prose names the owning workflow and its constraints. API layers and [H0–H4 catalog role tags](../../tutorials/hierarchical-authoring.md#catalog-role-tags) are independent classifications. Relative action hierarchy is determined by composition, not by a tag or fixed trace depth.",
+      introduction: "Each declared action has an exact signature and its own stable link. Option tables are generated from types; behavior prose names the owning workflow and its constraints.",
       body: [...entries, ...sharedBlocks, ...legacy].join("\n\n")
     }));
   }

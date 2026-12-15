@@ -48,3 +48,15 @@ test("the examples index names every examples folder and is current", async () =
     .filter(entry => entry.isDirectory()).map(entry => entry.name);
   assert.deepEqual(folders.filter(name => !index.includes(`(./${name}/`)), []);
 });
+
+test("every gallery example is reached by a gallery filter button", () => {
+  const buttons = new Set([...readFileSync(new URL("../../docs/_includes/gallery-filter.html", import.meta.url), "utf8")
+    .matchAll(/data-gallery-filter="([^"]+)"/g)].map(match => match[1]).filter(task => task !== "all"));
+  const catalog = readFileSync(new URL("../../docs/_data/chart_examples.yml", import.meta.url), "utf8");
+  const unreached = `\n${catalog}`.split(/\n- id: /).slice(1).map(block => ({
+    id: block.split("\n")[0].trim(),
+    tasks: (block.match(/\n {2}tasks: (.*)/)?.[1] ?? "").split(/\s+/)
+  })).filter(example => !example.tasks.some(task => buttons.has(task))).map(example => example.id);
+  assert.deepEqual(unreached, []);
+});
+

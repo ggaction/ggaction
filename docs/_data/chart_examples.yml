@@ -1177,7 +1177,7 @@
   caption: One scale edit updates aggregate colors and replaces the gradient legend with intervals.
   summary: Switch between continuous color and numeric classes without stale guides.
   actions: createBarPlot · editScale · createLegend
-  tasks: color scale transitions
+  tasks: color scale transitions editing
   url: /api/scales/discretized-color/#changing-color-scale-families
   figure_only: true
 - id: cars-origin-histogram-facet
@@ -2107,7 +2107,7 @@
   caption: The evenodd fill preserves the hole and separate island.
   summary: Author compound paths and path clips through extension primitives.
   actions: createGraphics · editGraphics
-  tasks: extension
+  tasks: extension appearance
   url: /extension/primitives/
   figure_only: true
 - id: structured-paints
@@ -2139,7 +2139,7 @@
   caption: The same pinned font bytes determine measured line layout and every output.
   summary: Prepare fonts and exact widths, then retain the text for offline rendering.
   actions: createFontResource · applyTextMetrics · replaceFontResource
-  tasks: fonts text layout
+  tasks: fonts text layout appearance
   url: /tutorials/font-assets/
   figure_only: true
   tutorial_order: 330
@@ -2172,7 +2172,7 @@
   caption: One prepared image retains its bytes through fit, clipping and offline export.
   summary: Prepare one source, place an image mark, and render from retained bytes.
   actions: createImageResource · createImageMark · editImageMark
-  tasks: image assets
+  tasks: image assets appearance
   url: /tutorials/image-assets/
   figure_only: true
   tutorial_order: 320
@@ -2525,7 +2525,7 @@
   caption: The lower-left location contains two distinct observations.
   summary: Inspect the same final chart items through Canvas, SVG, or headless CSS points.
   actions: createPointMark · encodeX · encodeY
-  tasks: inspection
+  tasks: inspection interactive
   url: /recipes/inspect-chart/
   recipe_url: /recipes/inspect-chart/
   recipe_order: 209
@@ -2543,7 +2543,7 @@
   caption: Four categories retain every tick while their labels wrap inside a fixed Canvas.
   summary: Reserve guide space and explicitly resize an immutable chart without changing its margins.
   actions: createCanvas · createBarPlot · editCanvas
-  tasks: responsive labels
+  tasks: responsive labels layout
   url: /tutorials/responsive-guides/
   figure_only: true
   tutorial_order: 340
@@ -2608,7 +2608,7 @@
   caption: Shared scales and a common footer survive nested layout and long labels.
   summary: Compose a three-row facet with an overview and resize its source through a scoped target.
   actions: facet · hconcat · editCanvas
-  tasks: nested panels
+  tasks: nested panels layout
   url: /tutorials/nested-responsive/
   figure_only: true
   tutorial_order: 350

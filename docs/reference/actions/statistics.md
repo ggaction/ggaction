@@ -6,11 +6,11 @@ description: Create and edit regression, density, interval, error, and box-plot 
 
 # Statistical Layer Actions
 
-Each declared action has an exact signature and its own stable link. Option tables are generated from types; behavior prose names the owning workflow and its constraints. API layers and [H0–H4 catalog role tags](../../tutorials/hierarchical-authoring.md#catalog-role-tags) are independent classifications. Relative action hierarchy is determined by composition, not by a tag or fixed trace depth.
+Each declared action has an exact signature and its own stable link. Option tables are generated from types; behavior prose names the owning workflow and its constraints.
 
 ## `createSummaryData`
 
-**API layer:** user-facing. **Authoring roles:** H1 (statistical or composite task).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -53,7 +53,7 @@ bootstrap method objects; see [bootstrap mean intervals](../../api/data/summarie
 
 ## `createBinData`
 
-**API layer:** user-facing. **Authoring roles:** H1 (statistical or composite task).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -101,7 +101,7 @@ members using the same edge rules as Histogram.
 
 ## `createLookupData`
 
-**API layer:** user-facing. **Authoring roles:** H1 (statistical or composite task).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.22. See [release compatibility](../../version.md).
 
@@ -139,7 +139,7 @@ Full and Basic support creation. [Named table lookup](../../api/data/summaries-a
 
 ## `createFlattenData`
 
-**API layer:** user-facing. **Authoring roles:** H1 (statistical or composite task).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.22. See [release compatibility](../../version.md).
 
@@ -177,7 +177,7 @@ Retain raw ancestors and original row/index order. Full and Basic support creati
 
 ## `createFoldData`
 
-**API layer:** user-facing. **Authoring roles:** H1 (statistical or composite task).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -214,7 +214,7 @@ every source cell. [Source and Derived Data](../../api/data/source-and-derived.m
 
 ## `createPivotData`
 
-**API layer:** user-facing. **Authoring roles:** H1 (statistical or composite task).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
@@ -256,7 +256,7 @@ require an explicit aggregation operation. Full only.
 
 ## `createComputedData`
 
-**API layer:** user-facing. **Authoring roles:** H1 (statistical or composite task).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -294,7 +294,7 @@ and missing-value diagnostics while preserving existing v1 behavior. [Source and
 
 ## `createNormalizedData`
 
-**API layer:** user-facing. **Authoring roles:** H1 (statistical or composite task).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.15. See [release compatibility](../../version.md).
 
@@ -338,7 +338,7 @@ percent-change values independently within each group.
 
 ## `createSortedData`
 
-**API layer:** user-facing. **Authoring roles:** H1 (statistical or composite task).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.17. See [release compatibility](../../version.md).
 
@@ -375,7 +375,7 @@ null placement, and quantitative, categorical, or temporal comparison.
 
 ## `createCompleteData`
 
-**API layer:** user-facing. **Authoring roles:** H1 (statistical or composite task).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.15. See [release compatibility](../../version.md).
 
@@ -420,7 +420,7 @@ exclusive with `values` and `sequence`.
 
 ## `createImputedData`
 
-**API layer:** user-facing. **Authoring roles:** H1 (statistical or composite task).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.15. See [release compatibility](../../version.md).
 
@@ -463,7 +463,7 @@ imputation while preserving group boundaries and final source order.
 
 ## `createStackData`
 
-**API layer:** user-facing. **Authoring roles:** H1 (statistical or composite task).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -503,7 +503,7 @@ by Bar and Area layouts. [Source and Derived Data](../../api/data/source-and-der
 
 ## `editComputedData`
 
-**API layer:** user-facing. **Authoring roles:** H1 (statistical or composite task), H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.15. See [release compatibility](../../version.md).
 
@@ -533,7 +533,7 @@ Behavior, inference, resets, and errors: [Focused statistical data editing](./st
 
 ## `editLookupData`
 
-**API layer:** user-facing. **Authoring roles:** H1 (statistical or composite task), H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.22. See [release compatibility](../../version.md).
 
@@ -563,7 +563,7 @@ Behavior, inference, resets, and errors: [Focused statistical data editing](./st
 
 ## `editFlattenData`
 
-**API layer:** user-facing. **Authoring roles:** H1 (statistical or composite task), H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.22. See [release compatibility](../../version.md).
 
@@ -593,7 +593,7 @@ Behavior, inference, resets, and errors: [Focused statistical data editing](./st
 
 ## `editFoldData`
 
-**API layer:** user-facing. **Authoring roles:** H1 (statistical or composite task), H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.15. See [release compatibility](../../version.md).
 
@@ -623,7 +623,7 @@ Behavior, inference, resets, and errors: [Focused statistical data editing](./st
 
 ## `editPivotData`
 
-**API layer:** user-facing. **Authoring roles:** H1 (statistical or composite task), H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
@@ -657,7 +657,7 @@ Behavior, inference, resets, and errors: [Focused statistical data editing](./st
 
 ## `editSummaryData`
 
-**API layer:** user-facing. **Authoring roles:** H1 (statistical or composite task), H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.15. See [release compatibility](../../version.md).
 
@@ -691,7 +691,7 @@ Behavior, inference, resets, and errors: [Focused statistical data editing](./st
 
 ## `editBinData`
 
-**API layer:** user-facing. **Authoring roles:** H1 (statistical or composite task), H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.15. See [release compatibility](../../version.md).
 
@@ -731,7 +731,7 @@ Behavior, inference, resets, and errors: [Focused statistical data editing](./st
 
 ## `editStackData`
 
-**API layer:** user-facing. **Authoring roles:** H1 (statistical or composite task), H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.15. See [release compatibility](../../version.md).
 
@@ -764,7 +764,7 @@ Behavior, inference, resets, and errors: [Focused statistical data editing](./st
 
 ## `editIntervalData`
 
-**API layer:** user-facing. **Authoring roles:** H1 (statistical or composite task), H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.15. See [release compatibility](../../version.md).
 
@@ -800,7 +800,7 @@ Behavior, inference, resets, and errors: [Focused statistical data editing](./st
 
 ## `editECDFData`
 
-**API layer:** user-facing. **Authoring roles:** H1 (statistical or composite task), H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.15. See [release compatibility](../../version.md).
 
@@ -833,7 +833,7 @@ Behavior, inference, resets, and errors: [Focused statistical data editing](./st
 
 ## `editNormalizedData`
 
-**API layer:** user-facing. **Authoring roles:** H1 (statistical or composite task), H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.15. See [release compatibility](../../version.md).
 
@@ -869,7 +869,7 @@ Behavior, inference, resets, and errors: [Focused statistical data editing](./st
 
 ## `editSortedData`
 
-**API layer:** user-facing. **Authoring roles:** H1 (statistical or composite task), H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.17. See [release compatibility](../../version.md).
 
@@ -898,7 +898,7 @@ Behavior, inference, resets, and errors: [Focused core data editing](./charts-da
 
 ## `editCompleteData`
 
-**API layer:** user-facing. **Authoring roles:** H1 (statistical or composite task), H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.15. See [release compatibility](../../version.md).
 
@@ -933,7 +933,7 @@ Behavior, inference, resets, and errors: [Focused statistical data editing](./st
 
 ## `editImputedData`
 
-**API layer:** user-facing. **Authoring roles:** H1 (statistical or composite task), H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.15. See [release compatibility](../../version.md).
 
@@ -968,7 +968,7 @@ Behavior, inference, resets, and errors: [Focused statistical data editing](./st
 
 ## `createIntervalData`
 
-**API layer:** user-facing. **Authoring roles:** H1 (statistical or composite task).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1015,7 +1015,7 @@ median supports interquartile range. [Data](../../api/data.md)
 
 ## `createECDFData`
 
-**API layer:** user-facing. **Authoring roles:** H1 (statistical or composite task).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1056,7 +1056,7 @@ resolved provenance stores every positive denominator. [Data](../../api/data.md)
 
 ## `createRegression`
 
-**API layer:** user-facing. **Authoring roles:** H1 (statistical or composite task).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1118,7 +1118,7 @@ a regression the call revises that regression with what it states.
 
 ## `editRegression`
 
-**API layer:** user-facing. **Authoring roles:** H1 (statistical or composite task), H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1176,7 +1176,7 @@ Naming `data`, `x`, or `y` makes a following regression fixed to them, and
 
 ## `removeRegression`
 
-**API layer:** user-facing. **Authoring roles:** H1 (statistical or composite task), H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Not in a release yet (development). See [release compatibility](../../version.md).
 
@@ -1213,7 +1213,7 @@ changes nothing.
 
 ## `createErrorBar`
 
-**API layer:** user-facing. **Authoring roles:** H1 (statistical or composite task).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1271,7 +1271,7 @@ the main rule, and both caps on one shared sub-slot scale.
 
 ## `editErrorBar`
 
-**API layer:** user-facing. **Authoring roles:** H1 (statistical or composite task), H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1326,7 +1326,7 @@ convert statistical and explicit intervals while preserving owner/cap IDs.
 
 ## `createErrorBand`
 
-**API layer:** user-facing. **Authoring roles:** H1 (statistical or composite task).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1380,7 +1380,7 @@ is overridden.
 
 ## `editErrorBand`
 
-**API layer:** user-facing. **Authoring roles:** H1 (statistical or composite task), H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1419,7 +1419,7 @@ Behavior, inference, resets, and errors: [editErrorBand and editErrorBandBoundar
 
 ## `editErrorBandBoundary`
 
-**API layer:** user-facing. **Authoring roles:** H1 (statistical or composite task), H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1455,7 +1455,7 @@ Behavior, inference, resets, and errors: [editErrorBand and editErrorBandBoundar
 
 ## `createBoxPlot`
 
-**API layer:** user-facing. **Authoring roles:** H0 (complete chart or composed structure), H1 (statistical or composite task).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1479,11 +1479,11 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `x` | Optional | `string \| BoxPlotPositionChannel \| undefined` |
 | `y` | Optional | `string \| BoxPlotPositionChannel \| undefined` |
 | `coordinate` | Optional | `string \| undefined` |
-| `color` | Optional | `string \| { field: string; fieldType?: "nominal" \| "ordinal" \| undefined; scale?: NonPointCategoricalColorScaleOptions \| undefined; palette?: Palette \| undefined; } \| { ...; } \| undefined` |
+| `color` | Optional | `string \| { field: string; fieldType?: "nominal" \| "ordinal" \| undefined; scale?: NonPointCategoricalColorScaleOptions \| undefined; palette?: Palette \| undefined; } \| { value: string; } \| undefined` |
 | `whisker` | Optional | `BoxPlotWhisker \| undefined` |
 | `width` | Optional | `BoxPlotWidth \| undefined` |
 | `outliers` | Optional | `boolean \| undefined` |
-| `box` | Optional | `(StrokeStyleDetails & { cornerRadius?: number \| undefined; cornerRadiusTopLeft?: number \| undefined; cornerRadiusTopRight?: number \| undefined; cornerRadiusBottomRight?: number \| undefined; cornerRadiusBottomLeft?: number \| undefined; } & { ...; }) \| undefined` |
+| `box` | Optional | `(StrokeStyleDetails & { cornerRadius?: number \| undefined; cornerRadiusTopLeft?: number \| undefined; cornerRadiusTopRight?: number \| undefined; cornerRadiusBottomRight?: number \| undefined; cornerRadiusBottomLeft?: number \| undefined; } & { fill?: string \| undefined; opacity?: number \| undefined; stroke?: string \| undefined; strokeWidth?: number \| undefined; }) \| undefined` |
 | `median` | Optional | `(StrokeStyleDetails & { width?: "auto" \| { pixels: number; } \| undefined; stroke?: string \| undefined; strokeWidth?: number \| undefined; }) \| undefined` |
 | `outlier` | Optional | `(StrokeStyleDetails & { fill?: string \| undefined; shape?: PointShape \| undefined; radius?: number \| undefined; opacity?: number \| undefined; }) \| undefined` |
 | `guides` | Optional | `false \| BoxPlotGuideOptions \| undefined` |
@@ -1517,7 +1517,7 @@ position completion and before guides. It cannot be combined with explicit `box.
 
 ## `editBoxPlot`
 
-**API layer:** user-facing. **Authoring roles:** H1 (statistical or composite task), H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1534,7 +1534,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `color` | Optional | `string \| false \| { field: string; fieldType?: "nominal" \| "ordinal" \| undefined; scale?: NonPointCategoricalColorScaleOptions \| undefined; palette?: Palette \| undefined; } \| { ...; } \| undefined` |
+| `color` | Optional | `string \| false \| { field: string; fieldType?: "nominal" \| "ordinal" \| undefined; scale?: NonPointCategoricalColorScaleOptions \| undefined; palette?: Palette \| undefined; } \| { value: string; } \| undefined` |
 | `summary` | Optional | `false \| BoxPlotSummaryFields \| undefined` |
 | `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 | `data` | Optional | `string \| undefined` |
@@ -1543,7 +1543,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `whisker` | Optional | `BoxPlotWhisker \| undefined` |
 | `width` | Optional | `BoxPlotWidth \| undefined` |
 | `outliers` | Optional | `boolean \| undefined` |
-| `box` | Optional | `(StrokeStyleDetails & { cornerRadius?: number \| undefined; cornerRadiusTopLeft?: number \| undefined; cornerRadiusTopRight?: number \| undefined; cornerRadiusBottomRight?: number \| undefined; cornerRadiusBottomLeft?: number \| undefined; } & { ...; }) \| undefined` |
+| `box` | Optional | `(StrokeStyleDetails & { cornerRadius?: number \| undefined; cornerRadiusTopLeft?: number \| undefined; cornerRadiusTopRight?: number \| undefined; cornerRadiusBottomRight?: number \| undefined; cornerRadiusBottomLeft?: number \| undefined; } & { fill?: string \| undefined; opacity?: number \| undefined; stroke?: string \| undefined; strokeWidth?: number \| undefined; }) \| undefined` |
 | `median` | Optional | `(StrokeStyleDetails & { width?: "auto" \| { pixels: number; } \| undefined; stroke?: string \| undefined; strokeWidth?: number \| undefined; }) \| undefined` |
 | `outlier` | Optional | `(StrokeStyleDetails & { fill?: string \| undefined; shape?: PointShape \| undefined; radius?: number \| undefined; opacity?: number \| undefined; }) \| undefined` |
 | `coordinate` | Optional | `string \| undefined` |
@@ -1564,7 +1564,7 @@ IDs. [Box plots](../../api/box-plots.md#editing-a-box-plot)
 
 ## `createGradientPlot`
 
-**API layer:** user-facing. **Authoring roles:** H0 (complete chart or composed structure), H1 (statistical or composite task).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1623,7 +1623,7 @@ position completion, before guides.
 
 ## `editGradientPlot`
 
-**API layer:** user-facing. **Authoring roles:** H1 (statistical or composite task), H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1668,7 +1668,7 @@ one immutable raw-source profile revision; appearance-only edits retain it.
 
 ## `createViolinPlot`
 
-**API layer:** user-facing. **Authoring roles:** H0 (complete chart or composed structure), H1 (statistical or composite task).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1723,7 +1723,7 @@ one half to each side of the category center.
 
 ## `editViolinPlot`
 
-**API layer:** user-facing. **Authoring roles:** H1 (statistical or composite task), H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1768,7 +1768,7 @@ appearance remains available through `editAreaMark`.
 
 ## `createRegressionBand`
 
-**API layer:** user-facing. **Authoring roles:** H1 (statistical or composite task).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1812,7 +1812,7 @@ Behavior, inference, resets, and errors: [Semantic resources and regression laye
 
 ## `editRegressionBand`
 
-**API layer:** user-facing. **Authoring roles:** H1 (statistical or composite task), H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1847,7 +1847,7 @@ Behavior, inference, resets, and errors: [Semantic resources and regression laye
 
 ## `createRegressionLine`
 
-**API layer:** user-facing. **Authoring roles:** H1 (statistical or composite task).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1888,7 +1888,7 @@ Behavior, inference, resets, and errors: [Semantic resources and regression laye
 
 ## `editRegressionLine`
 
-**API layer:** user-facing. **Authoring roles:** H1 (statistical or composite task), H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1920,7 +1920,7 @@ Behavior, inference, resets, and errors: [Semantic resources and regression laye
 
 ## `createDensityPlot`
 
-**API layer:** user-facing. **Authoring roles:** H0 (complete chart or composed structure), H1 (statistical or composite task).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1989,7 +1989,7 @@ Both value and density grid directions follow continuous scales and reject expli
 
 ## `createHorizonPlot`
 
-**API layer:** user-facing. **Authoring roles:** H0 (complete chart or composed structure), H1 (statistical or composite task).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
