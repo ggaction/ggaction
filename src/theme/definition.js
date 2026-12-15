@@ -1,6 +1,5 @@
 import { validateFillPaint, isPatternPaint } from "../grammar/paint.js";
-import { validateGeneratedItemLimit } from "../core/validation.js";
-import { annotateError } from "../core/diagnostics.js";
+import { validateGeneratedItemLimit, unknownOption } from "../core/validation.js";
 import { ownRecord, ownArray } from "../core/ownData.js";
 import { THEME_NAMES, THEME_TOKEN_KEYS, GUIDE_NUMERIC_THEME_TOKENS, THEME_TOKENS } from "./defaults.js";
 
@@ -14,8 +13,7 @@ function validateKeys(value, allowed, label) {
   const supported = new Set(allowed);
   const unknown = Object.keys(value).find(key => !supported.has(key));
   if (unknown !== undefined) {
-    throw annotateError(new Error(`Unknown ${label} option "${unknown}".`),
-      { code: "invalid-option", reason: "unknown-option", optionPath: unknown, candidates: [...supported] });
+    throw unknownOption(new Error(`Unknown ${label} option "${unknown}".`), unknown, [...supported]);
   }
 }
 
