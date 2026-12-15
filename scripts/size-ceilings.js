@@ -35,6 +35,16 @@ const root = fileURLToPath(new URL("../", import.meta.url));
 // legend settings that wait, the Basic entry's typed stubs) measured 18.2%
 // (2,240,571 bytes), so the margin is 20. 0.0.30 records its own sizes, so
 // this margin only spans the one upgrade.
+//
+// How a release resets it: the release commit that runs
+// scripts/record-release-sizes.js (new release sizes, so every ceiling is
+// measured from the released artifact again) also sets SIZE_MARGIN_PERCENT back
+// to BASE_SIZE_MARGIN_PERCENT and drops this paragraph. A margin above the base
+// only ever spans the work between two releases. Every document that quotes
+// the margin quotes this number: agent_docs/SECOND_ARCHITECTURE.md (rewritten
+// by record-release-sizes.js) and the current CHANGELOG section;
+// test/contracts/size-ceilings.test.js checks both.
+export const BASE_SIZE_MARGIN_PERCENT = 10;
 export const SIZE_MARGIN_PERCENT = 20;
 export const SIZE_STEPS = Object.freeze({ bytes: 1000, entries: 10 });
 export const RELEASE_SIZES_FILE = path.join(root, "scripts/release-sizes.json");
