@@ -45,18 +45,23 @@ test("a request with one clear reading runs", () => {
   assert.notEqual(chart().createCanvas({ layout: undefined }).materializationConfigs.canvas.layout, "strict");
   assert.doesNotThrow(() => scatter().encodeChannels({ channels: { x: { field: "v" }, y: { field: "u" } } }));
   assert.doesNotThrow(() => start().createGradientPlot({ id: "m", x: "c", y: "v" }).encodeColor({ value: "crimson" }));
-  assert.doesNotThrow(() => bar().editXAxisLabels({ responsive: { sequence: ["rotate", "wrap", "skip"] } }));
+  assert.doesNotThrow(() => bar().editCanvas({ responsive: {} }).editXAxisLabels({ responsive: { sequence: ["rotate", "wrap", "skip"] } }));
   const observed = Array.from({ length: 40 }, (_, i) => ({ g: i % 2 ? "A" : "B", v: ((i * 37) % 23) + (i % 2) * 5 }));
   const box = chart().createCanvas().createData({ id: "d", values: observed }).createBoxPlot({ id: "box", x: "g", y: "v" });
   const layered = box.createLayerPlot({ plot: { action: "createScatterPlot", options: { id: "pts", x: "g", y: "v" } } });
   assert.ok(layered.semanticSpec.layers.some(layer => layer.id === "pts"));
   const adjacent = start().createDotPlot({ id: "m", category: "c", value: "v" })
     .createAdjacentPlot({ plot: { action: "createScatterPlot", options: { id: "s", x: "u", y: "v" } } });
-  assert.ok(adjacent.compositionSpec.children.some(child => child.id === "s"));
+  assert.ok(adjacent.compositionSpec.children.includes("s"));
   assert.doesNotThrow(() => start().createHeatmap({ id: "m", x: "c", y: "s", color: "v" }).editPlot({ category: "s" }));
   assert.doesNotThrow(() => scatter().encodeColor({ field: "s" }).editLegendBlock({ position: "bottom" }));
-  const interval = start().createIntervalPlot({ id: "m", x: "c", y: { field: "v", center: "mean", extent: "stderr" } });
-  assert.equal(interval.editPlot({ color: "s" }).semanticSpec.layers.find(layer => layer.id === "m").encoding.color.field, "s");
+  // A colour field is a series of the interval: each group of (c, s) is summarized.
+  const repeated = [...rows, ...rows.map(row => ({ ...row, v: row.v + 2 }))];
+  const interval = chart().createCanvas().createData({ id: "d", values: repeated })
+    .createIntervalPlot({ id: "m", x: "c", y: { field: "v", center: "mean", extent: "stderr" } });
+  const coloured = interval.editPlot({ color: "s" });
+  assert.equal(coloured.semanticSpec.layers.find(layer => layer.id === "m").encoding.color.field, "s");
+  assert.equal(coloured.graphicSpec.objects.m.items.length, 15);
 });
 
 test("restating a selection leaves the chart unchanged", () => {
@@ -74,7 +79,7 @@ test("a value the option does not take names the option and what it takes", () =
     assert.equal(details.optionPath, "margin");
     assert.equal(typeof details.expected, "string");
   }
-  const sequence = refusal(() => bar().editXAxisLabels({ responsive: { sequence: ["rotate", "spin"] } })).details;
+  const sequence = refusal(() => bar().editCanvas({ responsive: {} }).editXAxisLabels({ responsive: { sequence: ["rotate", "spin"] } })).details;
   assert.equal(sequence.optionPath, "responsive.sequence");
   assert.deepEqual(sequence.candidates, ["wrap", "skip", "rotate"]);
   const wrongType = refusal(() => bar().editBarMark({ opacity: "half" })).details;
@@ -145,4 +150,11 @@ test("a strict Canvas that lacks room says by how much and which edit holds it",
   const { details, error } = refusal(() => program.createBarPlot({ id: "m", x: "c", y: "v" }));
   assert.equal(details.use, "editCanvas");
   assert.match(error.message, /\d+px past the left; editCanvas\(\{ margin: \{ left: \d+ \} \}\) holds it/);
+});
+
+test("responsive labels on a fixed Canvas name the edit that turns responsive mode on", () => {
+  const program = bar();
+  const { details } = refusal(() => program.editXAxisLabels({ responsive: { sequence: ["rotate", "wrap", "skip"] } }));
+  assert.equal(details.use, "editCanvas");
+  assert.doesNotThrow(() => program.editCanvas({ responsive: {} }).editXAxisLabels({ responsive: { sequence: ["rotate", "wrap", "skip"] } }));
 });
