@@ -562,7 +562,7 @@ test("derives a bounded public option inventory without runtime prototype paths"
       ...counts,
       [value.reason]: (counts[value.reason] ?? 0) + 1
     }), {}),
-    { "redacted-array": 12949, "restated-word": 36, "role-word": 560 }
+    { "redacted-array": 12984, "restated-word": 36, "role-word": 560 }
   );
   // A shared role word is read as the action's own option: the own option is
   // required, the role word is recorded with its reason.
