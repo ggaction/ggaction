@@ -290,12 +290,45 @@ const SIDES = Object.freeze(["width", "height"]);
 // sixteenth of a pixel).
 const SIDE_ATTEMPTS = 4, SIDE_HALVINGS = 24;
 
+// The count of steps a drawn layout measures as the least that holds it: its
+// Canvas less the plot it drew is the room its guides take, and the least
+// plot is what the rest must leave.
+function measuredLeast(result, side, sizes) {
+  const layout = result?.materializationConfigs.canvas.responsiveResult;
+  if (layout?.snapshot === undefined || layout.requiredPlotSize === undefined) return undefined;
+  const { plot } = layout.snapshot;
+  const extent = side === "width" ? plot.right - plot.left : plot.bottom - plot.top;
+  const needed = result.graphicSpec.objects.canvas.properties[side] - extent + layout.requiredPlotSize[side];
+  return Number.isFinite(needed) ? sizes.to(needed) : undefined;
+}
+
 // The least count of steps, above `low` (which fails) and at most `high`
 // (which draws, as `result`), that still draws: `at(count)` is the size tried
-// and `first` the first count tried between them.
-function* leastBetween(low, high, result, at, tried, first) {
+// and `first` the first count tried between them. The count the drawn layout
+// measures (`guess`) is tried first with the count next to it, so a
+// measurement that holds settles in two sizes instead of a halving each.
+function* leastBetween(low, high, result, at, tried, first, guess) {
   let floor = low, least = high, drawn = result;
-  let middle = first > low && first < high ? first : Math.floor((low + high) / 2);
+  if (guess > floor && guess <= least) {
+    const probe = guess < least ? yield* tried(at(guess)) : { result: drawn };
+    if (probe.result !== undefined) {
+      least = guess;
+      drawn = probe.result;
+      if (guess - 1 > floor) {
+        const under = yield* tried(at(guess - 1));
+        if (under.result === undefined) floor = guess - 1;
+        else { least = guess - 1; drawn = under.result; }
+      }
+    } else {
+      floor = guess;
+      if (guess + 1 < least) {
+        const over = yield* tried(at(guess + 1));
+        if (over.result === undefined) floor = guess + 1;
+        else { least = guess + 1; drawn = over.result; }
+      }
+    }
+  }
+  let middle = first > floor && first < least ? first : Math.floor((floor + least) / 2);
   for (let halving = 0; halving < SIDE_HALVINGS && middle > floor && middle < least; halving += 1) {
     const smaller = yield* tried(at(middle));
     if (smaller.result === undefined) floor = middle;
@@ -309,7 +342,9 @@ function* leastBetween(low, high, result, at, tried, first) {
 // steps of the share that draws the view, or nothing when no size tried on
 // this side does. The sizes tried depend only on the share and on what the
 // view draws, never on a size the Canvas had before, so the same view asked
-// for the same share grows to the same size.
+// for the same share grows to the same size. A side whose growth leaves the
+// view short by as much as before (what it lacks grows with it) is not the
+// side that holds it.
 function* grownAlong(side, requested, sizes, failure, tried) {
   const at = count => ({ ...requested, [side]: sizes.at(count) });
   let low = 0, last = failure;
@@ -323,8 +358,9 @@ function* grownAlong(side, requested, sizes, failure, tried) {
     // A measurement carries a little air: the size just under it is tried first.
     if (result !== undefined) {
       return yield* leastBetween(low, candidate, result, at, tried,
-        measured > from ? sizes.to(measured - GROWTH_PADDING - 1) : undefined);
+        measured > from ? sizes.to(measured - GROWTH_PADDING - 1) : undefined, measuredLeast(result, side, sizes));
     }
+    if (measured > from && measuredSize(at(candidate), error)[side] - sizes.at(candidate) >= measured - from) return undefined;
     low = candidate;
     last = error;
   }
@@ -343,22 +379,15 @@ function* grownAlong(side, requested, sizes, failure, tried) {
 // the view. The size found is the least the view is drawn at, whatever
 // smaller share it was asked for, so a figure asked for less than its views
 // need is the same figure for every such size.
-export function* growShareStages(program, failure, attempt) {
+export function* growShareStages(program, failure, attempt, known = new Map()) {
   const canvas = program.graphicSpec.objects.canvas.properties;
   const requested = requestedCanvasSize(program) ?? { width: canvas.width, height: canvas.height };
   const step = shareSteps(program.materializationConfigs.canvas.shared);
   const sizes = { width: shareSizes(requested.width, step.width), height: shareSizes(requested.height, step.height) };
   const tried = function* (size) {
-    const grown = SIDES.some(side => size[side] !== requested[side]);
-    try {
-      // The usual plot did not fit with the margins given up, so they stay
-      // given up: the plot that yields is the largest the guides leave.
-      return { result: yield* attempt(withCanvasSize(program, { width: size.width, height: size.height },
-        grown ? requested : undefined, leastSharedPolicy(size)), undefined, true) };
-    } catch (error) {
-      if (!isGuideSpaceError(error)) throw error;
-      return { error };
-    }
+    const key = shareTrialKey(size);
+    if (!known.has(key)) known.set(key, yield* shareTrialStages(program, attempt, size, requested));
+    return known.get(key);
   };
   const atShare = yield* tried(requested);
   if (atShare.result !== undefined) return atShare.result;
@@ -394,7 +423,7 @@ export function* growShareStages(program, failure, attempt) {
     const at = count => ({ ...requested, [other]: sizes[other].at(count) });
     const across = fewer >= 1 ? yield* tried(at(fewer)) : {};
     if (across.result === undefined) return alone.result;
-    return (yield* leastBetween(0, fewer, across.result, at, tried)).result;
+    return (yield* leastBetween(0, fewer, across.result, at, tried, undefined, measuredLeast(across.result, other, sizes[other]))).result;
   }
   // Both sides fall short: they grow together as a Canvas of its own does,
   // then each comes back to the least that still draws the view.
@@ -413,7 +442,7 @@ export function* growShareStages(program, failure, attempt) {
       // With the other side grown this one may be held as shared after all.
       const held = yield* tried(at(0));
       const found = held.result !== undefined ? { count: 0, result: held.result }
-        : yield* leastBetween(0, sizes[side].to(least[side]), result, at, tried);
+        : yield* leastBetween(0, sizes[side].to(least[side]), result, at, tried, undefined, measuredLeast(result, side, sizes[side]));
       least = at(found.count);
       result = found.result;
     }
@@ -421,6 +450,44 @@ export function* growShareStages(program, failure, attempt) {
   }
   throw annotateError(new Error(`${failure.message} Growing the Canvas to ${size.width}×${size.height} ` +
     `(at most ${MAXIMUM_GROWN_SIDE} pixels a side) did not make the room.`, { cause: failure }), getErrorDetails(failure));
+}
+
+const shareTrialKey = size => `${size.width}x${size.height}`;
+
+// One size a view that shares a figure is tried at: the usual plot did not fit
+// with the margins given up, so they stay given up and the plot that yields is
+// the largest the guides leave.
+function* shareTrialStages(program, attempt, size, requested, measured) {
+  const grown = SIDES.some(side => size[side] !== requested[side]);
+  try {
+    return { result: yield* attempt(withCanvasSize(program, { width: size.width, height: size.height },
+      grown ? requested : undefined, leastSharedPolicy(size)), undefined, true, measured) };
+  } catch (error) {
+    if (!isGuideSpaceError(error)) throw error;
+    return { error };
+  }
+}
+
+// A facet cell is drawn from the unit the facet draws, laid out already for
+// this share. A cell that measures at the unit's size exactly what the unit
+// measured there holds the same guides in the same room: the sizes the unit
+// was refused at refuse it too, so it is laid out as the unit without a search
+// of its own. Each distinct cell is measured once; one that measures
+// otherwise is searched for as before. `known` keeps the trial for that search.
+export function* facetCellAsUnitStages(program, attempt, known) {
+  const config = program.materializationConfigs.canvas;
+  if (program.context.facetMaterialization === undefined || !sharesFigure(program) || config?.responsiveResult === undefined) return undefined;
+  const canvas = program.graphicSpec.objects.canvas.properties;
+  const size = { width: canvas.width, height: canvas.height };
+  // The unit was laid out by a trial of its share: grown past it, or at it
+  // with the least shared plot.
+  const requested = requestedCanvasSize(program) ?? size;
+  if (!SIDES.some(side => canvas[side] > requested[side]) &&
+      JSON.stringify(config.responsive) !== JSON.stringify(leastSharedPolicy(size))) return undefined;
+  const trial = yield* shareTrialStages(program, attempt, size, requested, config.responsiveResult);
+  known.set(shareTrialKey(size), trial);
+  const measured = trial.result?.materializationConfigs.canvas.responsiveResult;
+  return measured !== undefined && JSON.stringify(measured) === JSON.stringify(config.responsiveResult) ? trial.result : undefined;
 }
 
 // The edit failed in the authored margins and in measured layout. Report the

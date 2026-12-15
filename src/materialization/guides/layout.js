@@ -14,7 +14,7 @@ import { exactPlotCanvas, resolveGraphicBounds } from "../../layout/canvas.js";
 import { resolveGuideCollisionBlocks } from "./resources.js";
 import { hasPlotUnderlays } from "../plotDrawOrder.js";
 import { canAdoptMeasuredLayout, adoptMeasuredLayout, hasAdoptedLayout, isGuideSpaceError, isUnsettledGuideSpaceError,
-  settleLayoutRefusal, explainGuideSpace, atRequestedSize, growCanvasStages, growShareStages, sharesFigure } from "./adoptedLayout.js";
+  settleLayoutRefusal, explainGuideSpace, atRequestedSize, growCanvasStages, growShareStages, sharesFigure, facetCellAsUnitStages } from "./adoptedLayout.js";
 import { isNestedRequest, registerRequestRecovery, registerRequestInvariant } from "../../core/action.js";
 import { resolveConcreteGraphicBounds } from "../../grammar/schemas/graphicBounds.js";
 import { isPreparedRequirement } from "../../core/preparedRequirement.js";
@@ -29,6 +29,18 @@ export function withPendingRelativeAxisTitle(program, axisId, apply) {
   const { pendingRelativeTitleAxis: _pending, ...context } = result.context;
   if (Object.hasOwn(program.context, "pendingRelativeTitleAxis")) {
     context.pendingRelativeTitleAxis = program.context.pendingRelativeTitleAxis;
+  }
+  return result._clone({ context });
+}
+
+// A program that a later step lays out again from its authored size is
+// assembled without a layout pass of its own: that pass would be dropped
+// unread. The scope never survives the returned program.
+export function withoutGuideLayoutPass(program, apply) {
+  const result = apply(program._withContext({ deferGuideLayoutValidation: true }));
+  const { deferGuideLayoutValidation: _deferred, ...context } = result.context;
+  if (Object.hasOwn(program.context, "deferGuideLayoutValidation")) {
+    context.deferGuideLayoutValidation = program.context.deferGuideLayoutValidation;
   }
   return result._clone({ context });
 }
@@ -96,7 +108,7 @@ const ADOPTED_EDGE_PADDING = 4;
 // still do not fit, the margins are released to the plot and its guides.
 // `released`: the margins were given up already (a share whose plot yields
 // further keeps them given up, so the plot is as large as the guides leave).
-function* adoptedTransactionStages(program, apply, validateCandidate, scope, shortfall, released = false) {
+function* adoptedTransactionStages(program, apply, validateCandidate, scope, shortfall, released = false, measured) {
   let first = shortfall;
   if (!released) {
     try {
@@ -108,7 +120,7 @@ function* adoptedTransactionStages(program, apply, validateCandidate, scope, sho
   }
   try {
     return yield* measuredTransactionStages(program, apply, validateCandidate, scope,
-      { releaseMargins: true, padding: ADOPTED_EDGE_PADDING });
+      { releaseMargins: true, padding: ADOPTED_EDGE_PADDING, measured });
   } catch (error) {
     if (!isGuideSpaceError(error)) throw error;
     throw explainGuideSpace(first ?? error, error, program);
@@ -120,14 +132,17 @@ function* adoptedTransactionStages(program, apply, validateCandidate, scope, sho
 // that is a share of a figure gives up plot first and then grows only on the
 // side its share is short on (`growShareStages`).
 function* fittedTransactionStages(program, apply, validateCandidate, scope, shortfall) {
-  const attempt = function* (candidate, first, released) {
-    return yield* adoptedTransactionStages(candidate, apply, validateCandidate, scope, first, released);
+  const attempt = function* (candidate, first, released, measured) {
+    return yield* adoptedTransactionStages(candidate, apply, validateCandidate, scope, first, released, measured);
   };
+  const known = new Map();
+  const asUnit = yield* facetCellAsUnitStages(program, attempt, known);
+  if (asUnit !== undefined) return asUnit;
   try {
     return yield* attempt(atRequestedSize(program), shortfall);
   } catch (error) {
     if (!isGuideSpaceError(error)) throw error;
-    return yield* (sharesFigure(program) ? growShareStages : growCanvasStages)(program, error, attempt);
+    return yield* (sharesFigure(program) ? growShareStages(program, error, attempt, known) : growCanvasStages(program, error, attempt));
   }
 }
 

@@ -5,6 +5,7 @@ import { hasOuterFacetAxes, normalizeFacetAxes, validateFacetAxisPolicy } from "
 import { DEFAULT_ACTION_METHODS } from "../../core/vocabulary.js";
 import { axisGraphicIds } from "../../materialization/guides/resources.js";
 import { isGuideSpaceError, shareSteps } from "../../materialization/guides/adoptedLayout.js";
+import { withoutGuideLayoutPass } from "../../materialization/guides/layout.js";
 import { facetLegendIntent } from "../../materialization/facetGuides/owner.js";
 import { legendBlockChannels } from "../../grammar/legendBlocks.js";
 import { cartesianAxisOwners, axisTargetArgs } from "../../selectors/axes.js";
@@ -44,7 +45,7 @@ import { resolveFacetChildrenScales } from "./derive.js";
 import { replayDerivedData } from "./replay.js";
 import { composeFacetGuides } from "./guides.js";
 import { applyCompositionState } from "../composition/actions.js";
-import { asComposedShare, composedSizeRequest, composedSizeShare, settleComposedSize,
+import { asComposedShare, composedSizeRequest, composedSizeShare, settleComposedSize, markDrawnAtShare,
   keepsItsPlot, plainCellShare, trackSteps, unitFigureSize, withComposedSizeRequest, withoutAdoptedLayout } from "../composition/canvas.js";
 import { replayCompositionThemeState } from "../theme/composition.js";
 import { findDataset, requireDataset } from "../../selectors/datasets.js";
@@ -413,7 +414,7 @@ const HEADER_HEIGHT_STEPS = Object.freeze([0, 48, 96, 192, 384]);
 // default layout the unit gains that room instead of rejecting the facet.
 // The Canvas edits that give the unit more room, in the order they are tried;
 // none on an exact layout.
-function headerRoomAttempts(unit, headers) {
+function headerRoomAttempts(unit, headers, refusal) {
   const canvas = unit.materializationConfigs.canvas;
   const margin = canvas?.margin;
   const size = findCanvasGraphic(unit)?.properties;
@@ -432,8 +433,14 @@ function headerRoomAttempts(unit, headers) {
   // A header wider than its panel needs the panel wider, not taller.
   const widths = canvas.size?.width === "explicit" && canvas.plot === undefined && Number.isFinite(size.width)
     ? HEADER_WIDTH_STEPS.map(step => Math.ceil(size.width * step)) : [];
-  return [...tops.flatMap(top => heights.map(extra => taller(top, extra))),
+  const attempts = [...tops.flatMap(top => heights.map(extra => taller(top, extra))),
     ...widths.flatMap(width => [{ width }, ...tops.slice(0, 1).flatMap(top => heights.slice(0, 3).map(extra => ({ width, ...taller(top, extra) })))])];
+  // The refusal measured which way the headers are short of room: an attempt
+  // that adds none that way (a taller unit for a header wider than its cell)
+  // draws every cell again for nothing.
+  const short = getErrorDetails(refusal)?.headerRoom;
+  return short === undefined ? attempts : attempts.filter(attempt =>
+    (!short.width || Object.hasOwn(attempt, "width")) && (!short.height || Object.hasOwn(attempt, "margin")));
 }
 
 function withHeaderRoom(unit, headers, compose) {
@@ -441,7 +448,7 @@ function withHeaderRoom(unit, headers, compose) {
     return compose(unit);
   } catch (error) {
     if (getErrorDetails(error)?.reason !== "facet-header-space") throw error;
-    for (const attempt of headerRoomAttempts(unit, headers)) {
+    for (const attempt of headerRoomAttempts(unit, headers, error)) {
       try {
         return compose(unit.editCanvas(attempt));
       } catch (retried) {
@@ -460,7 +467,7 @@ function withHeaderRoom(unit, headers, compose) {
 function recoverFacetRoom(entered, error, replay) {
   if (entered.compositionSpec?.type !== "facet" || getErrorDetails(error)?.reason !== "facet-header-space") return undefined;
   const headers = entered.materializationConfigs.facets?.[entered.compositionSpec.id]?.headers;
-  for (const attempt of headerRoomAttempts(facetUnitTemplate(entered, true), headers?.common)) {
+  for (const attempt of headerRoomAttempts(facetUnitTemplate(entered, true), headers?.common, error)) {
     let roomier;
     try {
       roomier = asComposedShare(() => entered.editFacetSource({ action: { method: "editCanvas", options: attempt } }));
@@ -544,6 +551,9 @@ function cellTracks(count, columns, grid) {
 // is drawn. The room a facet adds beyond that (plot spacing, headers that
 // need a lane, shared legends, titles) is settled afterwards by sharing the
 // whole size again. A replay keeps the cells it has.
+// The share each unit sized here was asked for.
+const sizedShares = new WeakMap();
+
 function sizedForCells(unit, args, tracks) {
   if (replaying > 0) return unit;
   const whole = unitFigureSize(unit);
@@ -561,8 +571,10 @@ function sizedForCells(unit, args, tracks) {
     // A unit already at its share is a share all the same: what it draws
     // later grows it as a view of the figure, not as a chart of its own.
     const config = unit.materializationConfigs.canvas;
-    return config === undefined || config.plot !== undefined ? unit
-      : unit._withCanvasConfig({ ...config, shared: shareSteps(steps) });
+    if (config === undefined || config.plot !== undefined) return unit;
+    const atShare = unit._withCanvasConfig({ ...config, shared: shareSteps(steps) });
+    sizedShares.set(atShare, share);
+    return atShare;
   }
   const modes = unit.materializationConfigs.canvas?.size;
   let sized;
@@ -577,7 +589,9 @@ function sizedForCells(unit, args, tracks) {
   if (!keepsItsPlot(sized)) return unit;
   // The share is not a size the author gave the unit: it keeps how its own
   // size was given.
-  return modes === undefined ? sized : sized._withCanvasConfig({ ...sized.materializationConfigs.canvas, size: modes });
+  const kept = modes === undefined ? sized : sized._withCanvasConfig({ ...sized.materializationConfigs.canvas, size: modes });
+  sizedShares.set(kept, share);
+  return kept;
 }
 
 // A facet is composed from the unit at its share of the figure, or, when the
@@ -587,7 +601,11 @@ function sizedForCells(unit, args, tracks) {
 function composeAtShare(unit, sized, compose) {
   const forRoom = refusal => getErrorDetails(refusal)?.reason === "facet-header-space" || isGuideSpaceError(refusal);
   try {
-    return compose(sized);
+    const composed = compose(sized);
+    // Cells derived at their share are what sharing that size out draws.
+    const share = sizedShares.get(sized);
+    return share === undefined ? composed
+      : markDrawnAtShare(composed, [{ id: composed.compositionSpec.children[0], size: share }]);
   } catch (error) {
     if (!forRoom(error)) throw error;
     let retried = error;
@@ -1045,8 +1063,10 @@ function statesCellSize(method, options) {
 
 // A retained child is partitioned and may hide outer guide parts. Restore
 // full-data mark items and the axis parts its configs describe, so the unit
-// is the complete chart the facet draws.
-function restoreFullSourceUnit(template) {
+// is the complete chart the facet draws. A unit the request then lays out
+// again from its authored size (`relaid`) is not laid out first.
+function restoreFullSourceUnit(template, relaid = false) {
+  if (relaid) return withoutGuideLayoutPass(template, scoped => restoreFullSourceUnit(scoped));
   let unit = applyMaterializationPlan(template, buildMaterializationPlan({
     marks: template.semanticSpec.layers.map(layer => getMarkMaterializationStep(template, layer))
   }));
@@ -1071,8 +1091,8 @@ function restoreFullSourceUnit(template) {
 // composition: the complete source unit at the whole figure's size, with the
 // title the composition owns.
 function facetSourceChart(program) {
-  let unit = restoreFullSourceUnit(facetUnitTemplate(program, true));
   const request = composedSizeRequest(program);
+  let unit = restoreFullSourceUnit(facetUnitTemplate(program, true), request !== undefined);
   if (request !== undefined) {
     const modes = unit.materializationConfigs.canvas?.size;
     unit = withoutAdoptedLayout(unit).editCanvas(request);
@@ -1234,9 +1254,10 @@ export const editFacetSource = /* @__PURE__ */ closedAction(
       // later request decides the partition and the rest is kept.
       if (FACET_KINDS.has(method)) return reviseFacet(this, method, options);
       cellSize = statesCellSize(method, options);
-      unit = restoreFullSourceUnit(unit);
       // A cell's size, shared out or stated, is drawn from the authored unit.
-      if (cellSize || method === "editCanvas" && composedSizeShare() !== undefined) unit = withoutAdoptedLayout(unit);
+      const relaid = cellSize || method === "editCanvas" && composedSizeShare() !== undefined;
+      unit = restoreFullSourceUnit(unit, relaid);
+      if (relaid) unit = withoutAdoptedLayout(unit);
       let revised = authoredSourceRequest(this, unit, method, options);
       // The cells' share of a composed size is not a size the author gave the
       // unit: it keeps how its own size was given.
