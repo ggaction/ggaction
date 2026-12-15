@@ -1,5 +1,5 @@
 import { validateUserId } from "../core/identifiers.js";
-import { annotateError } from "../core/diagnostics.js";
+import { annotateError, offerAlternatives } from "../core/diagnostics.js";
 import {
   LEGEND_CHANNELS,
   LEGEND_CONFIG_KINDS
@@ -23,8 +23,8 @@ export function resolveLegendTarget(program, requested, operation) {
     return target;
   }
   if (targets.length === 0) {
-    throw annotateError(new Error(`${operation} requires an existing legend: this chart has none.`),
-      { code: "missing-resource", reason: "missing-resource" });
+    throw offerAlternatives(annotateError(new Error(`${operation} requires an existing legend: this chart has none.`),
+      { code: "missing-resource", reason: "missing-resource" }), ["createLegend"]);
   }
   if (targets.length !== 1) {
     throw annotateError(new Error(`${operation} requires target when the legend is ambiguous.`),

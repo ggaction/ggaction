@@ -1,5 +1,5 @@
 import { statisticalReferencePositions } from "../../../grammar/statisticalReference.js";
-import { unavailableField } from "../../../core/diagnostics.js";
+import { unavailableField, annotateError, offerAlternatives } from "../../../core/diagnostics.js";
 import { findLayer } from "../../../selectors/layers.js";
 import { statedFieldType } from "./statedType.js";
 import { validatePositionSource } from "../../../grammar/positionPolicies/source.js";
@@ -230,9 +230,10 @@ function validateCoordinateFamily(layer, channel, operation) {
   );
   const existing = incompatible.filter(name => layer.encoding?.[name] !== undefined || layer.conditionals?.[name] !== undefined);
   if (existing.length > 0) {
-    throw new Error(
+    // A plot drawn on the other axes is redrawn as a kind that has these.
+    throw offerAlternatives(annotateError(new Error(
       `${operation} cannot mix ${channel} with ${existing.join("/")} position encodings on layer "${layer.id}".`
-    );
+    ), { code: "incompatible-resource", reason: "unsupported-request", target: layer.id }), ["switchMark"]);
   }
 }
 

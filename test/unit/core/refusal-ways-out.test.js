@@ -55,13 +55,15 @@ test("a request with one clear reading runs", () => {
   assert.ok(adjacent.compositionSpec.children.includes("s"));
   assert.doesNotThrow(() => start().createHeatmap({ id: "m", x: "c", y: "s", color: "v" }).editPlot({ category: "s" }));
   assert.doesNotThrow(() => scatter().encodeColor({ field: "s" }).editLegendBlock({ position: "bottom" }));
-  // A colour field is a series of the interval: each group of (c, s) is summarized.
+  // A colour the interval's summary does not keep names the author's data and groupBy.
   const repeated = [...rows, ...rows.map(row => ({ ...row, v: row.v + 2 }))];
   const interval = chart().createCanvas().createData({ id: "d", values: repeated })
     .createIntervalPlot({ id: "m", x: "c", y: { field: "v", center: "mean", extent: "stderr" } });
-  const coloured = interval.editPlot({ color: "s" });
-  assert.equal(coloured.semanticSpec.layers.find(layer => layer.id === "m").encoding.color.field, "s");
-  assert.equal(coloured.graphicSpec.objects.m.items.length, 15);
+  const unsummarized = refusal(() => interval.editPlot({ color: "s" }));
+  assert.equal(unsummarized.details.reason, "field-unavailable");
+  assert.deepEqual(unsummarized.details.candidates, ["c"]);
+  assert.match(unsummarized.error.message, /is a column of "d".*groupBy: "s"/);
+  assert.equal(interval.editPlot({ color: "s", groupBy: "s" }).graphicSpec.objects.m.items.length, 15);
 });
 
 test("restating a selection leaves the chart unchanged", () => {

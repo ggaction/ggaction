@@ -137,9 +137,8 @@ export const DEFAULT_TEXT_MARK = cloneAndFreeze({
 
 export function validateTextFormat(format) {
   if (format !== undefined && typeof format !== "string") {
-    throw new Error(
-      'Text format must be "auto" or a supported numeric/UTC format string.'
-    );
+    throw annotateError(new Error('Text format must be "auto" or a supported numeric/UTC format string.'),
+      { code: "invalid-value", reason: "bad-value", optionPath: "format", expected: '"auto" or a numeric/UTC format string' });
   }
   return validateValueFormat(format, "Text format");
 }

@@ -1,3 +1,4 @@
+import { annotateError } from "../../core/diagnostics.js";
 import { assertFacadePositionFrame } from "./frame.js";
 import { framePositionScaleId } from "../encodings/position/frameScale.js";
 import { resolveFacadeData, inferFacadeFieldType, normalizeGuides } from "./shared.js";
@@ -41,7 +42,8 @@ export const createBeeswarmPlot = /* @__PURE__ */ action(
     const operation = "createBeeswarmPlot";
     validateFacadeOptions(args, OPTIONS, operation);
     if (args.x === undefined || args.y === undefined) {
-      throw new Error(`${operation} requires x and y.`);
+      throw annotateError(new Error(`${operation} requires x and y.`),
+        { code: "invalid-option", reason: "required-option", optionPath: args.x === undefined ? "x" : "y", candidates: ["x", "y"].filter(key => args[key] === undefined) });
     }
     const id = resolveFacadeId(this, args.id, {
       defaultId: "beeswarmPlot",

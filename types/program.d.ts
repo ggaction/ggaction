@@ -7115,8 +7115,10 @@ export interface LegendBlockSymbolPatch {
 export interface EditLegendBlockOptions {
   /** Reset only the sample window with auto. */
   clipHeight?: number | "auto";
-  target: string;
-  channel: LegendChannel;
+  /** The legend's target mark; may be left out when the chart has one legend. */
+  target?: string;
+  /** The block's channel; may be left out when the legend has one block. */
+  channel?: LegendChannel;
   /** Block-local anchor; inherit removes only this override. */
   position?: "right" | "left" | "bottom" | "top" | "top-left" | "top-right" | "bottom-left" | "bottom-right" | "inherit";
   title?: string;

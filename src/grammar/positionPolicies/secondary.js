@@ -1,4 +1,4 @@
-import { exactlyOneOf } from "../../core/diagnostics.js";
+import { exactlyOneOf, annotateError } from "../../core/diagnostics.js";
 import { validateSemanticFieldType } from "../scales/index.js";
 
 export function resolveSecondaryPositionPolicy(layer, primary, primaryChannel, args, operation) {
@@ -8,7 +8,7 @@ export function resolveSecondaryPositionPolicy(layer, primary, primaryChannel, a
     throw exactlyOneOf(`${operation} requires exactly one of field or datum for a ${layer.mark.type} mark.`, ["field", "datum"]);
   }
   if (!rule && !area && !rect && (!hasField || hasDatum)) {
-    throw new Error(`${operation} requires a field for a ranged mark.`);
+    throw annotateError(new Error(`${operation} requires a field for a ranged mark.`), { code: "invalid-option", reason: "required-option", optionPath: "field", candidates: ["field"] });
   }
   if (rule && hasField && args.fieldType === undefined) {
     throw new Error(`${operation} requires fieldType for a rule mark.`);

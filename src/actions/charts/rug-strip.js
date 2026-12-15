@@ -1,4 +1,4 @@
-import { exactlyOneOf } from "../../core/diagnostics.js";
+import { exactlyOneOf, annotateError } from "../../core/diagnostics.js";
 import { applyPlotAnchor } from "../encodings/position/apply.js";
 import { drawsGridUnasked } from "./gridDefaults.js";
 import { placesOnly } from "../guides/facade.js";
@@ -227,7 +227,7 @@ export const createStripPlot = /* @__PURE__ */ action(
   function (args = {}) {
     const operation = "createStripPlot";
     validateFacadeOptions(args, STRIP_OPTIONS, operation);
-    if (args.x === undefined) throw new Error(`${operation} requires x.`);
+    if (args.x === undefined) throw annotateError(new Error(`${operation} requires x.`), { code: "invalid-option", reason: "required-option", optionPath: "x", candidates: ["x"] });
     const id = resolveFacadeId(this, args.id, {
       defaultId: "stripPlot",
       operation
