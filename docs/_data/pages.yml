@@ -24,29 +24,20 @@
 - title: Bar Chart Tutorial
   url: /tutorials/grouped-bar/
   parent: /tutorials/
-- title: Make a Chart Interactive
-  url: /tutorials/interactive-chart/
-  parent: /tutorials/
-- title: Polar Point Chart Tutorial
-  url: /tutorials/polar-points/
-  parent: /tutorials/
-- title: Polar Lines and Radar Tutorial
-  url: /tutorials/polar-lines/
-  parent: /tutorials/
-- title: Polar Arc Tutorial
-  url: /tutorials/polar-arcs/
-  parent: /tutorials/
 - title: Cars Line Chart Tutorial
   url: /tutorials/line-chart/
   parent: /tutorials/
 - title: Cars Histogram Tutorial
   url: /tutorials/histogram/
   parent: /tutorials/
+- title: Choose the Right Authoring Level
+  url: /tutorials/hierarchical-authoring/
+  parent: /tutorials/
 - title: Regression Scatterplot Tutorial
   url: /tutorials/regression-scatterplot/
   parent: /tutorials/
-- title: Area and Series Layout
-  url: /tutorials/area-layout/
+- title: Make a Chart Interactive
+  url: /tutorials/interactive-chart/
   parent: /tutorials/
 - title: Density Area Chart Tutorial
   url: /tutorials/density-area/
@@ -60,15 +51,91 @@
 - title: Error Band Chart Tutorial
   url: /tutorials/error-band/
   parent: /tutorials/
-- title: Mark Selection and Highlighting Tutorial
-  url: /tutorials/mark-selection/
+- title: Empirical Cumulative Distribution Plots
+  url: /tutorials/ecdf/
   parent: /tutorials/
 - title: Dot, Lollipop, and Dumbbell Plots
   url: /tutorials/endpoint-plots/
   parent: /tutorials/
-- title: Empirical Cumulative Distribution Plots
-  url: /tutorials/ecdf/
+- title: Polar Point Chart Tutorial
+  url: /tutorials/polar-points/
   parent: /tutorials/
+- title: Polar Lines and Radar Tutorial
+  url: /tutorials/polar-lines/
+  parent: /tutorials/
+- title: Polar Arc Tutorial
+  url: /tutorials/polar-arcs/
+  parent: /tutorials/
+- title: Area and Series Layout
+  url: /tutorials/area-layout/
+  parent: /tutorials/
+- title: Mark Selection and Highlighting Tutorial
+  url: /tutorials/mark-selection/
+  parent: /tutorials/
+- title: Draw Geometry on a Map
+  url: /tutorials/geographic-marks/
+  parent: /tutorials/
+
+- title: Hierarchy Tutorial
+  url: /tutorials/hierarchy/
+  parent: /tutorials/
+- title: Partition Tutorial
+  url: /tutorials/partition/
+  parent: /tutorials/
+
+- title: Graph Tutorial
+  url: /tutorials/graphs/
+  parent: /tutorials/
+- title: Bundle Existing Graph Edges
+  url: /tutorials/edge-routes/
+  parent: /tutorials/
+
+- title: Draw Conserved Flows
+  url: /tutorials/flows/
+  parent: /tutorials/
+
+- title: Draw Levels, Bands and Density
+  url: /tutorials/contours/
+  parent: /tutorials/
+
+- title: Place Observations on a Calendar
+  url: /tutorials/calendar/
+  parent: /tutorials/
+
+- title: Show open, high, low and close
+  url: /tutorials/ohlc/
+  parent: /tutorials/
+
+- title: Show contributions and totals
+  url: /tutorials/waterfall/
+  parent: /tutorials/
+
+- title: Show Width Along a Series
+  url: /tutorials/trail/
+  parent: /tutorials/
+
+- title: Combine Values and Small Charts in a Table
+  url: /tutorials/table/
+  parent: /tutorials/
+- title: Compare Ordered Stages
+  url: /tutorials/pyramid/
+  parent: /tutorials/
+
+
+- title: Image Assets Tutorial
+  url: /tutorials/image-assets/
+  parent: /tutorials/
+- title: Prepared Fonts Tutorial
+  url: /tutorials/font-assets/
+  parent: /tutorials/
+- title: Fit Labels Inside a Fixed Canvas
+  url: /tutorials/responsive-guides/
+  parent: /tutorials/
+
+- title: Arrange Nested Panels with Shared Guides
+  url: /tutorials/nested-responsive/
+  parent: /tutorials/
+
 - title: Chart Recipes
   url: /recipes/
   nav_group: start
@@ -143,6 +210,10 @@
   url: /troubleshooting/
   nav_group: start
   nav_order: 7
+- title: Errors and Recovery
+  url: /errors-and-recovery/
+  nav_group: start
+  nav_order: 8
 - title: Chart Gallery
   url: /gallery/
   nav_group: start
@@ -150,11 +221,11 @@
 - title: Local MCP for LLM Chart Authoring
   url: /mcp/
   nav_group: start
-  nav_order: 8
+  nav_order: 9
 - title: LLM Chart Authoring Contract
   url: /llm-authoring/
   nav_group: start
-  nav_order: 9
+  nav_order: 10
 - title: All Chart Examples
   url: /gallery/all/
   parent: /gallery/
@@ -399,22 +470,18 @@
   url: /inspection/
   nav_group: production
   nav_order: 6
-- title: Errors and Recovery
-  url: /errors-and-recovery/
-  nav_group: production
-  nav_order: 7
 - title: Versioning and Documentation Provenance
   url: /versioning/
   nav_group: production
-  nav_order: 8
+  nav_order: 7
 - title: Fonts and Text Rendering
   url: /fonts/
   nav_group: production
-  nav_order: 9
+  nav_order: 8
 - title: TypeScript
   url: /typescript/
   nav_group: production
-  nav_order: 10
+  nav_order: 9
 - title: Advanced Axis Components
   url: /advanced/axis-components/
   parent: /api/axes/
@@ -508,12 +575,10 @@
 - title: Remove resources in dependency order
   url: /recipes/remove-dependent-resources/
   parent: /recipes/
-- title: Choose the Right Authoring Level
-  url: /tutorials/hierarchical-authoring/
-  parent: /tutorials/
 - title: Authoring Conventions
   url: /concepts/authoring-conventions/
-  parent: /concepts/chart-program/
+  nav_group: concepts
+  nav_order: 4
 - title: Data Grain and Statistical Policies
   url: /api/data/policies/
   parent: /api/data/
@@ -524,56 +589,32 @@
   nav_order: 1
 - title: Documentation Version
   url: /version/
-  parent: /reference/actions/
+  parent: /versioning/
 - title: Complete Axes and Labels
   url: /api/axes/complete/
   parent: /api/axes/
 
-- title: Image Assets Tutorial
-  url: /tutorials/image-assets/
-  parent: /tutorials/
-- title: Prepared Fonts Tutorial
-  url: /tutorials/font-assets/
-  parent: /tutorials/
 - title: Hierarchy Resources and Plots
   url: /api/hierarchy/
   nav_title: Trees and Treemaps
   nav_group: chart-types
   nav_order: 4
-- title: Hierarchy Tutorial
-  url: /tutorials/hierarchy/
-  parent: /tutorials/
 - title: Graph Plots
   url: /api/graphs/
   nav_title: Networks
   nav_group: chart-types
   nav_order: 5
-- title: Graph Tutorial
-  url: /tutorials/graphs/
-  parent: /tutorials/
 - title: Edge Routes
   url: /api/edge-routes/
   parent: /api/graphs/
-- title: Bundle Existing Graph Edges
-  url: /tutorials/edge-routes/
-  parent: /tutorials/
-
 - title: Partition Plots
   url: /api/partition/
   parent: /api/hierarchy/
-- title: Partition Tutorial
-  url: /tutorials/partition/
-  parent: /tutorials/
-
 - title: Flow Data and Sankey Layouts
   url: /api/flows/
   nav_title: Sankey Flows
   nav_group: chart-types
   nav_order: 6
-- title: Draw Conserved Flows
-  url: /tutorials/flows/
-  parent: /tutorials/
-
 - title: Geometry and Projections
   url: /api/geometry/
   nav_title: Maps
@@ -584,73 +625,33 @@
   nav_title: Contours
   nav_group: chart-types
   nav_order: 7
-- title: Draw Levels, Bands and Density
-  url: /tutorials/contours/
-  parent: /tutorials/
-
-- title: Fit Labels Inside a Fixed Canvas
-  url: /tutorials/responsive-guides/
-  parent: /tutorials/
-
 - title: Calendar Plots
   url: /api/calendar/
   nav_title: Calendars
   nav_group: chart-types
   nav_order: 8
-- title: Place Observations on a Calendar
-  url: /tutorials/calendar/
-  parent: /tutorials/
-
-- title: Arrange Nested Panels with Shared Guides
-  url: /tutorials/nested-responsive/
-  parent: /tutorials/
-
-- title: Draw Geometry on a Map
-  url: /tutorials/geographic-marks/
-  parent: /tutorials/
-
 - title: Pyramid Plots
   url: /api/pyramid/
   nav_title: Pyramids and Funnels
   nav_group: chart-types
   nav_order: 12
-- title: Compare Ordered Stages
-  url: /tutorials/pyramid/
-  parent: /tutorials/
-
-
 - title: OHLC Plots
   url: /api/ohlc/
   nav_title: Candlesticks (OHLC)
   nav_group: chart-types
   nav_order: 10
-- title: Show open, high, low and close
-  url: /tutorials/ohlc/
-  parent: /tutorials/
-
 - title: Waterfall Plots
   url: /api/waterfall/
   nav_title: Waterfalls
   nav_group: chart-types
   nav_order: 11
-- title: Show contributions and totals
-  url: /tutorials/waterfall/
-  parent: /tutorials/
-
 - title: Trail Plots
   url: /api/trail/
   nav_title: Trails
   nav_group: chart-types
   nav_order: 13
-- title: Show Width Along a Series
-  url: /tutorials/trail/
-  parent: /tutorials/
-
 - title: Table Plots
   url: /api/table/
   nav_title: Tables
   nav_group: chart-types
   nav_order: 14
-- title: Combine Values and Small Charts in a Table
-  url: /tutorials/table/
-  parent: /tutorials/
