@@ -22,7 +22,7 @@ The program below is the canonical [linked-overlay example](https://github.com/g
 
 <!-- snippet-context:start -->
 
-> **Runnable complete example.** Use the Getting Started browser module setup with a canvas whose id is chart and the linked example support modules.
+> **Runnable complete example.** Use the Getting Started browser module setup with a canvas whose id is chart; all input rows are included. This program is copied from its example, a pixel-comparison fixture, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
 
 <!-- snippet-context:end -->
 

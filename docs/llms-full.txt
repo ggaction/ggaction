@@ -4,7 +4,7 @@
 
 Package metadata version: 0.0.29.
 
-Contract: sha256:91def60008dbfde6f8cde4a4430105a4d21fd633c8f2ed175660a2ba157618a5. Status: development. Source: main. Release baseline: v0.0.13.
+Contract: development. Status: development. Source: main. Release baseline: v0.0.13.
 
 Source status: generated from the checked-out repository documentation. A branch may contain unreleased changes; verify the installed package version and types before generating code.
 
@@ -115,6 +115,36 @@ A ggaction chart is a chain of actions: create a Canvas, add data, add a
 scatterplot. Each action returns a new chart and leaves the previous one
 unchanged, so you can keep editing, compare versions, and see exactly which
 steps built a chart.
+
+## Try it without installing
+
+To see a chart before setting up a project, save this as `ggaction.html` and open
+it in a browser. It loads the published package from a CDN and the cars dataset
+from the repository, so it needs a network connection and nothing else:
+
+```html
+<!doctype html>
+<html lang="en">
+  <head><meta charset="UTF-8"><title>ggaction without installing</title></head>
+  <body>
+    <canvas id="chart"></canvas>
+    <script type="module">
+      import { chart, render } from "https://cdn.jsdelivr.net/npm/ggaction@{{ site.version }}/+esm";
+
+      const cars = await fetch("https://raw.githubusercontent.com/ggaction/ggaction/main/data/cars.json")
+        .then(response => response.json());
+      const program = chart()
+        .createCanvas({ width: 640, height: 400 })
+        .createData({ values: cars })
+        .createScatterPlot({ x: "Horsepower", y: "Miles_per_Gallon", color: "Origin" });
+      render(program, document.querySelector("#chart").getContext("2d"));
+    </script>
+  </body>
+</html>
+```
+
+The CDN serves the published release, so actions marked as development-only on
+this site are not in it yet. For your own project, install the package as below.
 
 ## 1. Create a browser project
 
@@ -1149,7 +1179,7 @@ with `missing: "skip"`, as the variations below are.
 
 ## What each stage establishes
 
-| Stage | Semantic result | Graphical result |
+| Stage | What the chart records | What it draws |
 | --- | --- | --- |
 | `createCanvas` | — | Canvas dimensions and background |
 | `createData` | Immutable named rows | — |
@@ -1270,12 +1300,11 @@ import { chart } from "ggaction";
 
 // Average fuel economy of 1970–1982 cars by cylinder count and region of origin.
 export function createCarsMpgBars(cars) {
-  const common = cars.filter(car =>
-    Number.isFinite(car.Miles_per_Gallon) && [4, 6, 8].includes(car.Cylinders))
+  const common = cars.filter(car => [4, 6, 8].includes(car.Cylinders))
     .map(car => ({ cylinders: `${car.Cylinders} cylinders`, origin: car.Origin, mpg: car.Miles_per_Gallon }));
 
   return chart()
-    .createCanvas({ width: 760, height: 440, margin: { top: 80, right: 140, bottom: 60, left: 70 } })
+    .createCanvas({ width: 760, height: 440 })
     .createData({ id: "cars", values: common })
     .createBarPlot({
       id: "bars",
@@ -1295,8 +1324,6 @@ export function createCarsMpgBars(cars) {
 }
 ```
 
-This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
-
 ## Complete program
 
 > **Runnable complete example.** Use the Getting Started browser module setup with a canvas whose id is chart.
@@ -1310,8 +1337,6 @@ const jobs = await response.json();
 
 const rows = jobs.filter(
   row =>
-    Number.isFinite(row.year) &&
-    Number.isFinite(row.perc) &&
     typeof row.sex === "string" &&
     row.sex.length > 0
 );
@@ -1342,13 +1367,13 @@ The default layout makes room for the axes and the legend by itself.
 
 ## What the actions establish
 
-| Stage | Semantic result | Graphical result |
+| Stage | What the chart records | What it draws |
 | --- | --- | --- |
 | `createBarPlot` | Bar layer, ordinal/aggregate positions, grouped color and guides | Concrete grouped rectangles plus ordinal/linear axes, grid, and legend |
 
-`layout: "group"` is the atomic grouping choice. It keeps y unstacked and
+`layout: "group"` is the one grouping choice. It keeps y unstacked and
 invokes the advanced xOffset encoding for the same field. `encodeBarWidth`
-then has enough stored information to materialize one concrete rectangle for
+then has enough stored information to draw one rectangle for
 each observed year/sex cell. Missing cells are omitted.
 
 ## Width, spacing, and reassignment
@@ -1406,7 +1431,7 @@ a sequence of them.
 ## Key action trace
 
 Grouped color owns the matching offset encoding. Completed positions and
-group offsets can materialize rectangles with the default width. This example
+group offsets can draw rectangles with the default width. This example
 uses `encodeBarWidth` to record its explicit band width before guide creation.
 
 ```text
@@ -1469,7 +1494,6 @@ const rows = cars.filter(
   car =>
     typeof car.Year === "string" &&
     Number.isFinite(Date.parse(car.Year)) &&
-    Number.isFinite(car.Acceleration) &&
     typeof car.Origin === "string" &&
     car.Origin.length > 0
 );
@@ -1505,7 +1529,7 @@ The default layout makes room for the guides this chart draws.
 
 ## What the actions establish
 
-| Stage | Semantic result | Graphical result |
+| Stage | What the chart records | What it draws |
 | --- | --- | --- |
 | `createLinePlot` | Line layer, temporal/aggregate positions, series appearance, scales, and guides | Sorted concrete series paths plus axes, grid, and combined legend |
 | `createTitle` | Chart title and subtitle text | Plot-aligned text graphics |
@@ -1516,8 +1540,8 @@ field and ordered domain, `createGuides` combines them into one legend.
 
 ## Change the curve
 
-Curve is line appearance rather than a semantic field encoding. It can be set
-inside the facade:
+Curve is line appearance rather than a field encoding. It can be set
+inside `createLinePlot`:
 
 > **Fragment.** Not a complete program: it continues the setup described in this section.
 
@@ -1567,7 +1591,7 @@ const dotted = named.encodeStrokeDash({ value: "dotted" });
 
 The second call removes stroke dash from the categorical legend while keeping
 any remaining color component. It also preserves the old named scale as an
-immutable semantic resource.
+immutable resource of the chart.
 
 ## Key action trace
 
@@ -1635,7 +1659,6 @@ const cars = await response.json();
 
 const rows = cars.filter(
   car =>
-    Number.isFinite(car.Displacement) &&
     typeof car.Origin === "string" &&
     car.Origin.length > 0
 );
@@ -1662,15 +1685,15 @@ render(program, document.querySelector("#chart").getContext("2d"));
 
 ## What the actions establish
 
-| Stage | Semantic result | Graphical result |
+| Stage | What the chart records | What it draws |
 | --- | --- | --- |
-| `createHistogram` | Bar layer, atomic bin/count positions, nominal stack identity, scales, and guides | Category-colored bin rects plus bin-aligned axes, grid, and bottom legend |
+| `createHistogram` | Bar layer, bin/count positions set together, nominal stack identity, scales, and guides | Category-colored bin rects plus bin-aligned axes, grid, and bottom legend |
 | `createTitle` | Chart title and subtitle text | Plot-centered title graphics |
 
-The facade calls atomic `encodeHistogram` because its x binning and y
+`createHistogram` calls `encodeHistogram`, which sets both positions together, because its x binning and y
 count/stack meaning are interdependent. That action still exposes wrapped
 `encodeX` and `encodeY` children. The source dataset remains unchanged; bin
-counts and stacked geometry are derived and materialized separately.
+counts and stacked geometry are derived and drawn separately.
 
 Use `maxBins` for an inferred nice partition, `binStep` for an exact
 zero-anchored width, or `binBoundaries` for explicitly authored irregular
@@ -1693,7 +1716,7 @@ gives up the room, so no margin has to be reserved.
 
 ## Key action trace
 
-The atomic histogram action exposes its interdependent position actions as
+The one-call histogram action exposes its interdependent position actions as
 children, while guide selection remains a separate aggregate.
 
 ```text
@@ -1781,7 +1804,7 @@ own values. Neither revision repeats the dataset or positional decisions.
 Appending an edit preserves when a design decision changed. Authoring the same
 final style in the initial constructor can produce the same graphics, but its
 trace records an initial choice instead of a later revision. Repeated edits of
-this point-opacity property use the latest value; other owners, including theme
+this point-opacity property use the latest value; other sources, including theme
 and field encodings, keep their documented compatibility and precedence rules.
 
 `composed` is a separate construction alternative: `createPointMark`, `encodeX`,
@@ -1824,12 +1847,12 @@ createScatterPlot
 └─ encodeY
 ```
 
-Nested style, scale, and materialization calls are omitted here for readability.
+Nested style, scale, and drawing calls are omitted here for readability.
 Inspect `authoringStages().highLevel.trace` for the retained tree. In `styled`,
 that whole top-level `createScatterPlot` call remains before the new refinement
 calls. Renderers draw the resulting `graphicSpec`; they do not execute the trace.
 
-The [extension primitives](./extension/action-authoring/) express semantic
+The [extension primitives](./extension/action-authoring/) express chart-meaning
 and concrete graphical transitions. Changing a primitive graphic directly does
 not revise the domain intent, so later rematerialization may rebuild it.
 Ordinary revisions should use the domain action that owns the decision and its
@@ -1935,7 +1958,7 @@ The default layout makes room for the guides this chart draws.
 
 ## What the actions establish
 
-| Stage | Semantic result | Graphical result |
+| Stage | What the chart records | What it draws |
 | --- | --- | --- |
 | `filterMarks` | A namespaced immutable dataset derived from `cars`; `points` is rebound | Point scales and geometry are rematerialized |
 | point encodings | Shared x/y, color, size, and shape scales | Typed circles and squares with fixed opacity |
@@ -2154,7 +2177,7 @@ export const bubbleOptions = {
 
 export function createGapminderBubbles(gapminder, year = 2005) {
   return chart()
-    .createCanvas({ width: 820, height: 500, margin: { top: 70, right: 220, bottom: 60, left: 70 } })
+    .createCanvas({ width: 820, height: 500 })
     .createData({ id: "countries", keyField: "country", values: gapminderCountries(gapminder, year) })
     .createScatterPlot(bubbleOptions)
     .createTitle({ text: `Health and family size, ${year}`, subtitle: "Bubble area is population · 62 Gapminder countries" });
@@ -2178,8 +2201,6 @@ export function createGapminderBubbleYears(gapminder) {
 }
 ```
 
-This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
-
 ## Related
 
 - [Live charts](./api/live/) lists every live method, including zoom,
@@ -2196,7 +2217,7 @@ This program is copied from its example as written, margins included. A chart of
 
 # Density Area Chart Tutorial
 
-## Complete density facade
+## Complete density plot
 
 Use `createDensityPlot` to complete a density chart in one action:
 
@@ -2221,13 +2242,13 @@ explicit grid options can choose a direction. `editDensity` changes the statisti
 the group and the two generated value/density fields.
 
 The [runnable example](https://github.com/ggaction/ggaction/tree/main/examples/density-plot) includes all three variants.
-The workflow below shows the same lower-level owners on car data.
+The workflow below shows the same lower-level actions on car data.
 
 ![Acceleration density by origin](./assets/images/cars-density-area.png)
 
 This chart estimates the distribution of car acceleration separately for each
 Origin. The source rows remain immutable; `encodeDensity` creates a named
-derived dataset and materializes one translucent, zero-baseline area per
+derived dataset and draws one translucent, zero-baseline area per
 group. The complete module below uses the public npm package. The repository
 also contains a
 [runnable browser example](https://github.com/ggaction/ggaction/tree/main/examples/cars-density-area)
@@ -2287,7 +2308,7 @@ The default layout makes room for the guides this chart draws.
 
 ## What the actions establish
 
-| Stage | Semantic result | Graphical result |
+| Stage | What the chart records | What it draws |
 | --- | --- | --- |
 | `createAreaMark` | Area layer initially bound to `cars` | Empty path collection with opacity `0.5` |
 | `encodeDensity` | KDE transform, derived data, x/y and group encodings | Three sorted, baseline-closed command paths |
@@ -2338,7 +2359,7 @@ editing, and subtitle removal.
 
 ## Key action trace
 
-The atomic encoding exposes every reusable action it delegates to.
+The one-call encoding exposes every reusable action it delegates to.
 
 ```text
 program
@@ -2372,7 +2393,7 @@ program
 
 # Horizon Chart Tutorial
 
-## Complete Horizon facade
+## Complete Horizon plot
 
 Use `createHorizonPlot` to author signed bands and the original x axis in one action:
 
@@ -2392,7 +2413,7 @@ const program = chart()
 
 X and y are explicit source roles. The defaults use three bands on either side of zero, an automatic
 shared extent, blue for positive values, and red for negative values. Temporal x values accept the
-existing `temporalUnit` option. The folded y scale is `[0, 1]`; the facade shows only the original x
+existing `temporalUnit` option. The folded y scale is `[0, 1]`; the plot shows only the original x
 axis and vertical grid. It does not infer an original-amplitude y axis or a legend from internal band keys.
 
 Use `editHorizon` for bands, baseline, palette, or source revisions and `editAreaMark` for opacity,
@@ -2400,7 +2421,7 @@ stroke, and curve. An explicit `area.opacity` is applied after the encoding's op
 All-baseline input correctly produces no area paths while retaining the original x domain.
 
 The [runnable example](https://github.com/ggaction/ggaction/tree/main/examples/horizon-plot) includes
-signed, temporal, and baseline/style variants. The program below exposes the same lower owners on real data.
+signed, temporal, and baseline/style variants. The program below exposes the same lower-level actions on real data.
 
 ![Kenya life expectancy Horizon chart](./assets/images/gapminder-horizon.png)
 
@@ -2447,7 +2468,7 @@ render(program, document.querySelector("#chart").getContext("2d"));
 
 The default layout makes room for the guides this chart draws.
 
-## What the atomic encoding owns
+## What the one-call encoding sets
 
 | Decision | Result |
 | --- | --- |
@@ -2556,7 +2577,7 @@ The default layout makes room for the guides this chart draws.
 
 ## What the actions establish
 
-| Stage | Semantic result | Graphical result |
+| Stage | What the chart records | What it draws |
 | --- | --- | --- |
 | Point encodings | One observation layer grouped by Origin | Translucent colored observations |
 | `createErrorBar` | Immutable grouped interval rows and three rule layers | Main intervals and two 8px caps per Origin |
@@ -2678,7 +2699,7 @@ The default layout makes room for the guides this chart draws.
 
 ## What the actions establish
 
-| Stage | Semantic result | Graphical result |
+| Stage | What the chart records | What it draws |
 | --- | --- | --- |
 | `createErrorBand` | Immutable year × cluster interval rows, one area layer, and boundary layers | Six closed bands with explicit lower and upper paths |
 | `encodeColor` | Shared nominal cluster scale | One fill per cluster |
@@ -2758,11 +2779,9 @@ import { chart } from "ggaction";
 
 // Cumulative share of cars at or below each fuel economy, by region of origin.
 export function createCarsMpgEcdf(cars) {
-  const measured = cars.filter(car => Number.isFinite(car.Miles_per_Gallon));
-
   return chart()
-    .createCanvas({ width: 900, height: 460, margin: { top: 80, right: 140, bottom: 60, left: 70 } })
-    .createData({ id: "cars", values: measured })
+    .createCanvas({ width: 900, height: 460 })
+    .createData({ id: "cars", values: cars })
     .createECDFPlot({
       field: "Miles_per_Gallon",
       groupBy: "Origin",
@@ -2781,11 +2800,9 @@ export function createCarsMpgEcdf(cars) {
 }
 ```
 
-This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
-
 ## Build a grouped weighted ECDF
 
-> **Runnable complete example.** Use the Getting Started browser module setup with a canvas whose id is chart. This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
+> **Runnable complete example.** Use the Getting Started browser module setup with a canvas whose id is chart. This program is copied from its example, a pixel-comparison fixture, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
 
 ```javascript
 import { chart, render } from "ggaction";
@@ -2824,7 +2841,7 @@ browser module with a `<canvas id="chart"></canvas>`.
 
 ## How the step data is defined
 
-For unweighted values `[1, 1, 2, 4]`, the materialized rows represent:
+For unweighted values `[1, 1, 2, 4]`, the derived rows represent:
 
 | Support | Cumulative count | Probability |
 | ---: | ---: | ---: |
@@ -2877,7 +2894,7 @@ denominator.
 
 ## Revise the statistical source
 
-Filter raw observations first, then point the ECDF owner at that derived source:
+Filter raw observations first, then point the ECDF at that derived source:
 
 > **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup. It refers to `source: "data"`; `target: "ecdf"`; `data: "positive"`.
 
@@ -2930,7 +2947,7 @@ export function createLifeExpectancyDumbbell(gapminder) {
   })).sort((a, b) => (b.after - b.before) - (a.after - a.before));
 
   return chart()
-    .createCanvas({ width: 900, height: 620, margin: { top: 80, right: 40, bottom: 60, left: 130 } })
+    .createCanvas({ width: 900, height: 620 })
     .createData({ id: "countries", keyField: "country", values: rows })
     .createDumbbellPlot({
       category: { field: "country", scale: { domain: rows.map(row => row.country) } },
@@ -2952,8 +2969,6 @@ export function createLifeExpectancyDumbbell(gapminder) {
 }
 ```
 
-This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
-
 `createFertilityLollipop` builds this chart from real data. It receives the rows of `data/gapminder.json` (Gapminder).
 Draw the returned program with `render` in a browser or `renderToPNG` in Node.
 
@@ -2967,7 +2982,7 @@ export function createFertilityLollipop(gapminder) {
     .map(row => ({ country: row.country, fertility: row.fertility }));
 
   return chart()
-    .createCanvas({ width: 900, height: 520, margin: { top: 80, right: 60, bottom: 60, left: 130 } })
+    .createCanvas({ width: 900, height: 520 })
     .createData({ id: "countries", keyField: "country", values: rows })
     .createLollipopPlot({
       category: { field: "country", scale: { domain: rows.map(row => row.country) } },
@@ -2988,11 +3003,9 @@ export function createFertilityLollipop(gapminder) {
 }
 ```
 
-This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
-
 ## A small worked example
 
-> **Runnable complete example.** Use the Getting Started browser module setup with a canvas whose id is chart. This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
+> **Runnable complete example.** Use the Getting Started browser module setup with a canvas whose id is chart. This program is copied from its example, a pixel-comparison fixture, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
 
 ```javascript
 import { chart, render } from "ggaction";
@@ -3039,12 +3052,12 @@ Lollipop stems use the same quantitative scale as their value points. The
 baseline defaults to zero and may be any finite number. For a log scale, provide
 a positive baseline and positive values.
 
-Dumbbell `start` and `end` name semantic roles rather than the lower and higher
+Dumbbell `start` and `end` name roles rather than the lower and higher
 number. A reversed or equal pair keeps the same endpoint appearance and label.
 Both endpoint fields share one quantitative scale; conflicting scale definitions
 are rejected before the caller program changes.
 
-Use `editEndpointPlot` when a source or semantic role changes:
+Use `editEndpointPlot` when a source or role changes:
 
 > **Fragment.** Not a complete program: it continues the setup described in this section. It uses `changes`, `values` from that setup. It refers to `data: "replacement"`.
 
@@ -3101,8 +3114,6 @@ const response = await fetch("/cars.json");
 if (!response.ok) throw new Error(`Failed to load cars: ${response.status}`);
 const cars = await response.json();
 const rows = cars.filter(row =>
-  Number.isFinite(row.Acceleration) &&
-  Number.isFinite(row.Horsepower) &&
   typeof row.Origin === "string" &&
   row.Origin.length > 0
 );
@@ -3121,7 +3132,7 @@ render(program, document.querySelector("canvas").getContext("2d"));
 
 `encodeTheta` and `encodeR` infer the current point mark, create the `polar`
 coordinate, and create scales named `theta` and `radius`. You can call them in
-either order. Until both channels exist, the semantic assignment is retained
+either order. Until both channels exist, the assignment is retained
 but no visible point position is produced.
 
 ## Scale control
@@ -3150,7 +3161,7 @@ const zoomed = program.editScale({
 ```
 
 `encodePointRadius` controls glyph size. It is an alias of `encodeRadius` and is
-separate from semantic radial position in `encodeR`.
+separate from the data radial position in `encodeR`.
 
 ## Add Polar guides
 
@@ -3232,8 +3243,7 @@ const gapminder = await response.json();
 const countries = ["India", "Japan", "South Africa"];
 const rows = gapminder.filter(row =>
   countries.includes(row.country) &&
-  row.year >= 1955 && row.year <= 2005 &&
-  Number.isFinite(row.life_expect)
+  row.year >= 1955 && row.year <= 2005
 );
 
 const program = chart()
@@ -3262,7 +3272,7 @@ render(program, document.querySelector("canvas").getContext("2d"));
 ```
 
 The theta and radius actions are order-independent. With only one of them, the
-program retains the semantic assignment but does not create a path. Grouping
+program retains the assignment but does not create a path. Grouping
 creates one path per country; color, dash, legends, filtering, selection, and
 highlighting all operate on those final series.
 
@@ -3348,7 +3358,7 @@ field, replace the last chart action with
 the totals are then 5 and 5. Add `arc: { innerRadius: 0.55, padAngle: 2 }` to that
 call for the canonical donut variant. The hole and padding do not change those totals.
 
-The facade requires a category even for numeric category labels. It defaults
+`createPiePlot` requires a category even for numeric category labels. It defaults
 to a category color legend without axes or grid. For one fill color, set
 `color: false` and `arc: { fill: "#4c78a8" }`. The full package provides this
 action; it is not part of `ggaction/basic`. The lower actions below remain
@@ -3456,7 +3466,7 @@ const populationByCluster = chart()
 
 Repeated categories and fractional weights are valid. Every weight must be a
 non-negative finite number, and the total must be positive. Invalid input fails
-before semantic state or trace changes; source rows are never expanded.
+before the chart or its trace changes; source rows are never expanded.
 
 ## Measured rose and radial bar plots
 
@@ -3613,7 +3623,7 @@ Start with a complete chart, then edit its endpoints, grouping, placement, and a
 
 ## Start with a zero baseline
 
-> **Runnable complete example.** Use the Getting Started browser module setup with a canvas whose id is chart. This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
+> **Runnable complete example.** Use the Getting Started browser module setup with a canvas whose id is chart. This program is copied from its example, a pixel-comparison fixture, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
 
 ```javascript
 import { chart, render } from 'ggaction';
@@ -3648,7 +3658,7 @@ const horizontalLog = base.createAreaPlot({ x: { field: 'value', scale: { type: 
 
 Lower and upper identify the two path boundaries; crossing values are preserved. A logarithmic value
 scale needs a positive baseline. Edit an existing baseline with `encodeY2({datum:1})`, or replace both
-bounds atomically with `encodeYRange`.
+bounds in one call with `encodeYRange`.
 
 ## Separate series identity, placement, and color
 
@@ -3711,8 +3721,8 @@ The wiggle value scale must support zero; logarithmic value scales are rejected.
 
 ### Shared layout policies
 
-Two Area owners can share the same value scale when both use the same stack, fill, center, or wiggle policy.
-The facade checks the complete group, layout and endpoint proposal before creating a mark. Incompatible
+Two area plots can share the same value scale when both use the same stack, fill, center, or wiggle policy.
+`createAreaPlot` checks the complete group, layout and endpoint proposal before creating a mark. Incompatible
 policies, a misaligned group grid, or an explicit domain that excludes resolved bounds fail without creating
 child actions. Direct `layoutSeries` still requires complete positions.
 
@@ -3722,7 +3732,7 @@ child actions. Direct `layoutSeries` still requires complete positions.
 
 # Mark Selection and Highlighting Tutorial
 
-Select final visual items by data field, semantic channel, or concrete graphic
+Select final visual items by data field, encoded channel, or drawn graphic
 property, then filter, reuse, or highlight that selection. The repository
 contains a [runnable browser example](https://github.com/ggaction/ggaction/tree/main/examples/mark-selection)
 and the [program source](https://github.com/ggaction/ggaction/blob/main/examples/mark-selection/program.js)
@@ -3740,7 +3750,7 @@ curl --fail --location https://raw.githubusercontent.com/ggaction/ggaction/main/
 This complete point workflow draws the image above. The histogram and line
 sections below start from their own bar or line chart instead of this one.
 
-> **Runnable complete example.** Use the Getting Started browser module setup with a canvas whose id is chart. This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
+> **Runnable complete example.** Use the Getting Started browser module setup with a canvas whose id is chart. This program is copied from its example, a pixel-comparison fixture, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
 
 ```javascript
 import { chart, render } from "ggaction";
@@ -3751,8 +3761,6 @@ const cars = await response.json();
 
 function validCars(cars) {
   return cars.filter(row =>
-    Number.isFinite(row.Horsepower) &&
-    Number.isFinite(row.Miles_per_Gallon) &&
     typeof row.Origin === "string" &&
     row.Origin.length > 0
   );
@@ -3813,7 +3821,7 @@ The `margin` passed to `createCanvas` is optional: without it, the default layou
 ![Maximum-horsepower point in each Origin highlighted as a red diamond](./assets/images/mark-selection-points.png)
 
 The selector runs at point-item grain. `groupBy: "Origin"` chooses one maximum
-Horsepower row per Origin; styling happens only after the three semantic items
+Horsepower row per Origin; styling happens only after the three selected items
 have been selected.
 
 > **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup. It refers to `target: "points"`.
@@ -3835,15 +3843,15 @@ const updated = program.highlightMarks({
 ```
 
 `size` is an area multiplier and `offset` uses logical Canvas pixels. The
-selected points are placed last by default, while their x/y semantic values
+selected points are placed last by default, while their x/y data values
 remain unchanged.
 
 ## Select a complete histogram stack
 
 ![Tallest complete histogram stack highlighted in gold](./assets/images/mark-selection-bars.png)
 
-For bars, semantic endpoints and concrete dimensions are intentionally
-separate. `channel: "y2"` compares the upper semantic endpoint. With
+For bars, data endpoints and drawn dimensions are intentionally
+separate. `channel: "y2"` compares the upper data endpoint. With
 `grain: "stack"`, every colored rectangle attached to the tallest bin is one
 selected item.
 
@@ -3967,8 +3975,7 @@ export function createWorldGdpMap(countries) {
   return chart()
     .createCanvas({
       width: 960,
-      height: 540,
-      margin: { top: 70, right: 30, bottom: 30, left: 30 }
+      height: 540
     })
     .createGeometryData({
       id: "countries",
@@ -4031,14 +4038,12 @@ export function createWorldGdpMap(countries) {
 }
 ```
 
-This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
-
 ## Complete program
 
 The Full package contains the geographic actions. This complete example declares
 its own geometry and uses pixel radii for the stop symbols.
 
-> **Runnable complete example.** Import the Full ggaction package; this example declares its own planar geometry. This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
+> **Runnable complete example.** Import the Full ggaction package; this example declares its own planar geometry. This program is copied from its example, a pixel-comparison fixture, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
 
 ```javascript
 import { chart } from "ggaction";
@@ -4098,7 +4103,7 @@ const labeled = createGeographicMarks()
 The anchor follows the original feature when its geometry or projection changes. For an LOD source,
 the annotation remembers the selected original level and key even while a coarser feature represents
 it. Use a position anchor when the location is meaningful without a named feature. Empty text and
-clipped anchors keep their semantic intent while producing no visible text.
+clipped anchors keep their meaning while producing no visible text.
 
 ## Map visitor counts to stop area
 
@@ -4197,6 +4202,8 @@ A hierarchy describes parent-child meaning. A layout computes positions, and a p
 `createWorldPopulationTreemap` builds this chart from real data. It receives the rows of `data/gapminder.json` (Gapminder).
 Draw the returned program with `render` in a browser or `renderToPNG` in Node.
 
+This program is copied from its example, a pixel-comparison fixture, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
+
 ```javascript
 import { chart } from "ggaction";
 
@@ -4239,7 +4246,7 @@ function names(rows, minimumPopulation) {
 export function createWorldPopulationTreemap(gapminder) {
   const rows = populationRows(gapminder);
   return chart()
-    .createCanvas({ width: 960, height: 600, margin: { top: 80, right: 20, bottom: 20, left: 20 } })
+    .createCanvas({ width: 960, height: 600 })
     .createData({ id: "population", values: rows })
     .createHierarchyData({ id: "regions", data: "population", groupFields: ["region", "country"], value: "population" })
     .layoutHierarchy({ id: "treemap", method: "treemap", options: { size: [920, 500], padding: 18, method: "squarify" } })
@@ -4278,15 +4285,13 @@ export function createWorldPopulationSunburst(gapminder) {
 }
 ```
 
-This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
-
 ## Run the examples
 
 In a clone of the repository, serve its root as the [examples index](https://github.com/ggaction/ggaction/tree/main/examples#examples) describes, then open [the tree example](https://github.com/ggaction/ggaction/tree/main/examples/tree-layouts) or [the treemap example](https://github.com/ggaction/ggaction/tree/main/examples/treemap-layouts). Their programs, `examples/tree-layouts/program.js` and `examples/treemap-layouts/program.js`, draw the small figures on this page.
 
 Use the Getting Started browser module setup with a canvas whose id is `chart`. This is the complete vertical tree program:
 
-> **Runnable complete example.** Use the Getting Started browser module setup with a canvas whose id is chart. This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
+> **Runnable complete example.** Use the Getting Started browser module setup with a canvas whose id is chart. This program is copied from its example, a pixel-comparison fixture, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
 
 ```javascript
 import { chart, render } from "ggaction";
@@ -4471,6 +4476,8 @@ A partition assigns each node one normalized interval. Rectangular and radial vi
 `createWorldPopulationSunburst` builds this chart from real data. It receives the rows of `data/gapminder.json` (Gapminder).
 Draw the returned program with `render` in a browser or `renderToPNG` in Node.
 
+This program is copied from its example, a pixel-comparison fixture, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
+
 ```javascript
 import { chart } from "ggaction";
 
@@ -4513,7 +4520,7 @@ function names(rows, minimumPopulation) {
 export function createWorldPopulationTreemap(gapminder) {
   const rows = populationRows(gapminder);
   return chart()
-    .createCanvas({ width: 960, height: 600, margin: { top: 80, right: 20, bottom: 20, left: 20 } })
+    .createCanvas({ width: 960, height: 600 })
     .createData({ id: "population", values: rows })
     .createHierarchyData({ id: "regions", data: "population", groupFields: ["region", "country"], value: "population" })
     .layoutHierarchy({ id: "treemap", method: "treemap", options: { size: [920, 500], padding: 18, method: "squarify" } })
@@ -4552,13 +4559,11 @@ export function createWorldPopulationSunburst(gapminder) {
 }
 ```
 
-This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
-
 ## Run the icicle
 
 Use the Getting Started browser module setup with a canvas whose id is `chart`.
 
-> **Runnable complete example.** Use the Getting Started browser module setup with a canvas whose id is chart. This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
+> **Runnable complete example.** Use the Getting Started browser module setup with a canvas whose id is chart. This program is copied from its example, a pixel-comparison fixture, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
 
 ```javascript
 import { chart, render } from "ggaction";
@@ -4728,7 +4733,7 @@ Continue from `icicle` above. `icicle.editPartitionPlot({focus:{key:"A"}})` expa
 
 The sunburst variant in the same maintained program binds a polar coordinate and uses `innerRadius:20`, `outerRadius:120` and two-pixel gaps. `radiusPolicy:"equal-depth-area"` makes equal squared-radius bands; `direction:"counterclockwise"` changes angular direction. These mappings preserve the partition values and layout resource.
 
-Zero values retain metadata without artificial area. Inclusive parent residuals remain blank space. Tiny labels may be suppressed with `minWidth` or `minArcLength` while their names remain accessible. See [Partition plots](./api/partition/) for all defaults, coordinate rules, selection semantics and atomic errors.
+Zero values retain metadata without artificial area. Inclusive parent residuals remain blank space. Tiny labels may be suppressed with `minWidth` or `minArcLength` while their names remain accessible. See [Partition plots](./api/partition/) for all defaults, coordinate rules, selection rules and errors.
 
 **Change this chart:** append one call per request. [Editing a Chart](./editing-charts/) lists the call for each change.
 
@@ -4738,7 +4743,7 @@ Zero values retain metadata without artificial area. Inclusive parent residuals 
 
 Create two node rows and one observed directed edge. A fixed layout determines positions; the plot adds circles, an arrow and readable labels. This is the canonical graph example's action flow.
 
-> **Runnable complete example.** Use the Getting Started browser module setup with a canvas whose id is chart. This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
+> **Runnable complete example.** Use the Getting Started browser module setup with a canvas whose id is chart. This program is copied from its example, a pixel-comparison fixture, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
 
 ```javascript
 import { chart, render } from "ggaction";
@@ -4853,7 +4858,7 @@ export function createCountrySimilarityNetwork(gapminder) {
     }));
 
   return chart()
-    .createCanvas({ width: 900, height: 640, margin: { top: 80, right: 200, bottom: 20, left: 20 } })
+    .createCanvas({ width: 900, height: 640 })
     .createData({ id: "countries", keyField: "country", values: countries })
     .createInferredGraphData({
       id: "similar",
@@ -4885,8 +4890,6 @@ export function createCountrySimilarityNetwork(gapminder) {
 }
 ```
 
-This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
-
 ## Preserve separate connections
 
 The parallel example contains two observed edges with the same endpoints. Both survive as distinct paths and selections. The self-loop example retains an edge whose endpoints name the same node. Neither view infers new connections from position.
@@ -4909,7 +4912,7 @@ All three original edges remain independently selectable.
 This complete ES module uses the same data and action flow as the
 [executable example](https://github.com/ggaction/ggaction/blob/main/examples/edge-routes/program.js).
 
-> **Runnable complete example.** Install ggaction and run this ES module in Node.js 20 or later. This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
+> **Runnable complete example.** Install ggaction and run this ES module in Node.js 20 or later. This program is copied from its example, a pixel-comparison fixture, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
 
 ```javascript
 import { chart } from 'ggaction';
@@ -5033,7 +5036,7 @@ export function createPenguinSankey(penguins) {
   const linkRows = [...links.values()];
 
   return chart()
-    .createCanvas({ width: 900, height: 520, margin: { top: 80, right: 120, bottom: 30, left: 100 } })
+    .createCanvas({ width: 900, height: 520 })
     .createData({ id: "nodes", keyField: "id", values: nodeRows })
     .createData({ id: "links", keyField: "id", values: linkRows })
     .createFlowData({
@@ -5067,14 +5070,12 @@ export function createPenguinSankey(penguins) {
 }
 ```
 
-This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
-
 ## A small worked example
 
 This runnable Full example sends six units from one source and four from another
 to a total of ten. The layout preserves a common thickness scale.
 
-> **Runnable complete example.** Import the Full ggaction package; the example declares its own node and edge tables. This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
+> **Runnable complete example.** Import the Full ggaction package; the example declares its own node and edge tables. This program is copied from its example, a pixel-comparison fixture, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
 
 ```javascript
 import { chart } from "ggaction";
@@ -5250,8 +5251,7 @@ export function createPenguinDensityContours(penguins) {
   return chart()
     .createCanvas({
       width: 760,
-      height: 520,
-      margin: { top: 80, right: 170, bottom: 60, left: 70 }
+      height: 520
     })
     .createData({ id: "penguins", values: measured })
     .createDensityContourData({
@@ -5295,13 +5295,11 @@ export function createPenguinDensityContours(penguins) {
 }
 ```
 
-This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
-
 ## A small worked example
 
 The complete Full program uses explicit geometry before creating its mark.
 
-> **Runnable complete example.** Import the Full ggaction package; this example declares its scalar grid. This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
+> **Runnable complete example.** Import the Full ggaction package; this example declares its scalar grid. This program is copied from its example, a pixel-comparison fixture, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
 
 ```javascript
 import { chart } from "ggaction";
@@ -5398,7 +5396,7 @@ the bands.
 A null sample excludes every adjoining cell. The center below remains empty;
 it is not interpolated from its neighbors or treated as zero.
 
-For point data, create a materialized dataset and call createDensityContourData
+For point data, create a dataset and call createDensityContourData
 with x/y columns, an explicit grid, estimator and normalization. The histogram
 example uses one point of weight two. The kernel example uses the same point,
 a triangular product kernel and bandwidth [1, 1]. On this grid their sampled
@@ -5438,8 +5436,7 @@ export function createUsBirthsCalendar(births) {
   return chart()
     .createCanvas({
       width: 960,
-      height: 250,
-      margin: { top: 80, right: 130, bottom: 20, left: 50 }
+      height: 250
     })
     .createData({ id: "births", keyField: "date", values: days })
     .createCalendarLayout({
@@ -5466,14 +5463,12 @@ export function createUsBirthsCalendar(births) {
 }
 ```
 
-This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
-
 ## A small worked example
 
 The complete Full program names its time zone, date range, aggregate, week start
 and missing-day policy before creating the plot.
 
-> **Runnable complete example.** Import the Full ggaction package; this example declares its civil-day observations. This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
+> **Runnable complete example.** Import the Full ggaction package; this example declares its civil-day observations. This program is copied from its example, a pixel-comparison fixture, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
 
 ```javascript
 import { chart } from "ggaction";
@@ -5546,7 +5541,7 @@ const program = chart()
 ```
 
 The layout is a stored resource. Creating it does not draw anything;
-createCalendarPlot materializes its cells, month boundaries and labels.
+createCalendarPlot draws its cells, month boundaries and labels.
 Use color options instead of color: false when the daily aggregate should
 control fill, then add a legend explicitly.
 
@@ -5597,7 +5592,7 @@ export function createIbmCandlesticks(response) {
   const xAxis = { ticksAndLabels: { values: ticks }, title: false };
 
   const prices = chart()
-    .createCanvas({ width: 960, height: 400, margin: { top: 80, right: 40, bottom: 40, left: 70 } })
+    .createCanvas({ width: 960, height: 400 })
     .createData({ id: "sessions", keyField: "date", values: sessions })
     .createOHLCPlot({
       x,
@@ -5621,7 +5616,7 @@ export function createIbmCandlesticks(response) {
     });
 
   const volume = chart()
-    .createCanvas({ width: 960, height: 160, margin: { top: 10, right: 40, bottom: 50, left: 70 } })
+    .createCanvas({ width: 960, height: 160 })
     .createData({ id: "sessions", keyField: "date", values: sessions })
     .createBarPlot({
       x,
@@ -5637,11 +5632,9 @@ export function createIbmCandlesticks(response) {
 }
 ```
 
-This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
-
 ## A small worked example
 
-> **Runnable complete example.** Import the Full ggaction package; this example declares four prices per source observation. This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
+> **Runnable complete example.** Import the Full ggaction package; this example declares four prices per source observation. This program is copied from its example, a pixel-comparison fixture, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
 
 ```js
 import { chart } from "ggaction";
@@ -5709,7 +5702,7 @@ export function createTemperatureWaterfall(temperatures) {
   steps.push({ id: "total", stage: "2022 level", role: "total" });
 
   return chart()
-    .createCanvas({ width: 900, height: 460, margin: { top: 80, right: 40, bottom: 60, left: 70 } })
+    .createCanvas({ width: 900, height: 460 })
     .createData({ id: "steps", keyField: "id", values: steps })
     .createWaterfallPlot({
       x: "stage",
@@ -5732,11 +5725,9 @@ export function createTemperatureWaterfall(temperatures) {
 }
 ```
 
-This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
-
 ## A small worked example
 
-> **Runnable complete example.** Import the Full ggaction package; this example declares each contribution and its explicit role. This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
+> **Runnable complete example.** Import the Full ggaction package; this example declares each contribution and its explicit role. This program is copied from its example, a pixel-comparison fixture, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
 
 ```js
 import { chart } from "ggaction";
@@ -5801,7 +5792,7 @@ export function createGapminderLifeTrails(gapminder) {
     }));
 
   return chart()
-    .createCanvas({ width: 900, height: 520, margin: { top: 80, right: 160, bottom: 60, left: 70 } })
+    .createCanvas({ width: 900, height: 520 })
     .createData({ id: "trajectories", keyField: "id", values: rows })
     .createTrailPlot({
       x: { field: "year", scale: { zero: false, nice: false } },
@@ -5832,11 +5823,9 @@ export function createGapminderLifeTrails(gapminder) {
 }
 ```
 
-This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
-
 ## A small worked example
 
-> **Runnable complete example.** Import the Full ggaction package; the example declares position and sample screen widths explicitly. This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
+> **Runnable complete example.** Import the Full ggaction package; the example declares position and sample screen widths explicitly. This program is copied from its example, a pixel-comparison fixture, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
 
 ```js
 import { chart } from "ggaction";
@@ -5902,7 +5891,7 @@ export function createGapminderCountryTable(gapminder) {
   });
 
   return chart()
-    .createCanvas({ width: 960, height: 700, margin: { top: 80, right: 30, bottom: 30, left: 30 } })
+    .createCanvas({ width: 960, height: 700 })
     .createData({ id: "countries", keyField: "country", values: countries })
     .createTablePlot({
       rowLimit: 12,
@@ -5934,11 +5923,9 @@ export function createGapminderCountryTable(gapminder) {
 }
 ```
 
-This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
-
 ## A small worked example
 
-> **Runnable complete example.** Import the Full ggaction package; the example declares source rows, typed columns and whole-source footer aggregation. This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
+> **Runnable complete example.** Import the Full ggaction package; the example declares source rows, typed columns and whole-source footer aggregation. This program is copied from its example, a pixel-comparison fixture, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
 
 ```js
 import { chart } from "ggaction";
@@ -5973,7 +5960,7 @@ selection, clipping and exact font preparation.
 These three observations count visits, trials and returns. The order expresses
 the process. Pyramid keeps it even if a later count exceeds an earlier one.
 
-> **Runnable complete example.** Import the Full ggaction package; this example declares its ordered stage observations. This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
+> **Runnable complete example.** Import the Full ggaction package; this example declares its ordered stage observations. This program is copied from its example, a pixel-comparison fixture, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
 
 ```javascript
 import { chart } from "ggaction";
@@ -6062,7 +6049,7 @@ Run this browser ES module with `ggaction` installed and a `<canvas id="chart">`
 The decoder also supports Node with the optional native Canvas peer.
 The decoration primitives reproduce the example title and viewport background.
 
-> **Runnable complete example.** Install ggaction and provide a canvas with id chart; the explicit decoder supplies image dimensions and backend objects. This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
+> **Runnable complete example.** Install ggaction and provide a canvas with id chart; the explicit decoder supplies image dimensions and backend objects. This program is copied from its example, a pixel-comparison fixture, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
 
 ```js
 import { chart, prepareImageResource, prepareImageRendering, render } from "ggaction";
@@ -6205,7 +6192,7 @@ policy reserves space for guides, and the label policy decides how much text
 can fit. This example wraps four category labels without changing the data,
 ticks, font size or outer dimensions.
 
-> **Runnable complete example.** Import the Full ggaction package; this example declares its category rows. This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
+> **Runnable complete example.** Import the Full ggaction package; this example declares its category rows. This program is copied from its example, a pixel-comparison fixture, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
 
 ```javascript
 import { chart } from "ggaction";
@@ -6245,7 +6232,7 @@ content spacing accounts for rotated headers, long labels, strokes and shared
 guides. The last row has one panel, while the two retained bottom axes share one
 footer. Every regional bar uses the common 0–20 value range.
 
-> **Runnable complete example.** Import the Full ggaction package; this example declares all regional rows. This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
+> **Runnable complete example.** Import the Full ggaction package; this example declares all regional rows. This program is copied from its example, a pixel-comparison fixture, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
 
 ```javascript
 import { chart, hconcat } from "ggaction";
@@ -6321,7 +6308,7 @@ resources, defaults, and guides that ggaction can infer.
  [Want the reasoning? Use a tutorial for an ordered workflow and explanation of each action.](./tutorials/)
  [Choosing a chart? Browse complete results before selecting a minimal recipe.](./gallery/)
 
-Every flow begins with `createCanvas`, `createData`, and a semantic mark or
+Every flow begins with `createCanvas`, `createData`, and a mark or
 composite action. Follow each action’s required selectors even when only one resource exists. Use stable explicit IDs for later edits; omission is available only where the action documents inference. See [authoring conventions](./concepts/authoring-conventions/).
 
 Each recipe labels its primary snippet as runnable. Later snippets revise the
@@ -6451,7 +6438,7 @@ represents a mean or another statistic. A target is an explicit source value.
 
 The actual's categorical Y position does not introduce a second quantitative
 axis. Full-height reference ranges and the target rule deliberately omit Y
-encodings. A zero actual remains semantic zero and produces no visible Bar item;
+encodings. A zero actual stays zero in the data and produces no visible Bar item;
 an empty set cannot supply the required aggregate. Duplicate explicit row keys
 are rejected.
 
@@ -6483,17 +6470,31 @@ Use the [Getting Started browser module setup](./getting-started/) with a
 
 ## Complete program
 
-Run this entry beside the canonical [program.js](https://github.com/ggaction/ggaction/blob/main/examples/linked-overlay/program.js)
-after installing ggaction and replacing its source import with
-`import { chart } from "ggaction"`.
+The program below is the canonical [linked-overlay example](https://github.com/ggaction/ggaction/blob/main/examples/linked-overlay/program.js), written out.
 
-> **Runnable complete example.** Use the Getting Started browser module setup with a canvas whose id is chart and the linked example support modules.
+> **Runnable complete example.** Use the Getting Started browser module setup with a canvas whose id is chart; all input rows are included. This program is copied from its example, a pixel-comparison fixture, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
 
 ```javascript
-import { render } from "ggaction";
-import { createLinkedOverlay } from "./program.js";
+import { chart, render } from "ggaction";
 
-const program = createLinkedOverlay();
+const rows = [
+  { month: "Jan", sales: 20 }, { month: "Feb", sales: 45 },
+  { month: "Mar", sales: 30 }, { month: "Apr", sales: 65 }
+];
+
+const program = chart()
+  .createCanvas({ plot: { width: 320, height: 240 },
+    margin: { top: 55, right: 25, bottom: 55, left: 65 } })
+  .createData({ id: "data", values: rows })
+  .createBarMark({ id: "bars", data: "data" })
+  .encodeX({ target: "bars", field: "month", fieldType: "nominal" })
+  .encodeY({ target: "bars", field: "sales", aggregate: "sum", scale: { domain: [0, 80], nice: false } })
+  .encodeColor({ target: "bars", value: "#9dbbd6" })
+  .createGuides()
+  .createOverlay({ id: "trend", source: "bars" })
+  .encodeColor({ target: "trend", value: "#1d344c" })
+  .createTitle({ text: "Line follows the bar endpoints" });
+
 render(program, document.querySelector("#chart").getContext("2d"));
 ```
 
@@ -6502,7 +6503,7 @@ creates its guides. `createOverlay({id:"trend",source:"bars"})` follows the fina
 bar endpoints. `encodeColor` gives the line its own appearance while preserving
 the source positions.
 
-## Keep one quantitative Y owner
+## Keep one quantitative Y scale
 
 The line shares the bars' Y scale and guide. It does not add a second vertical
 axis. A series measured in a different unit belongs in a separate panel with
@@ -6537,12 +6538,10 @@ offline output.
 import { chart, render } from "ggaction";
 
 const cars = await fetch("/cars.json").then(response => response.json());
-const values = cars.filter(car =>
-  Number.isFinite(car.Horsepower) && Number.isFinite(car.Miles_per_Gallon));
 
 const program = chart()
   .createCanvas()
-  .createData({ values })
+  .createData({ values: cars })
   .createScatterPlot({
     x: "Horsepower",
     y: "Miles_per_Gallon",
@@ -6565,7 +6564,7 @@ appearance. The default point radius is `3`.
 
 ## The library infers
 
-- Current dataset for the facade and current mark for later actions
+- Current dataset for `createScatterPlot` and current mark for later actions
 - Stable internal role IDs for the first dataset and point mark
 - Quantitative linear scales named `x` and `y`
 - The `main` Cartesian coordinate
@@ -6597,12 +6596,10 @@ scale IDs.
 import { chart, render } from "ggaction";
 
 const cars = await fetch("/cars.json").then(response => response.json());
-const values = cars.filter(car =>
-  Number.isFinite(car.Acceleration));
 
 const program = chart()
   .createCanvas()
-  .createData({ values })
+  .createData({ values: cars })
   .createLinePlot({
     x: { field: "Year", fieldType: "temporal" },
     y: { field: "Acceleration", aggregate: "mean" },
@@ -6619,7 +6616,7 @@ render(program, document.querySelector("#chart").getContext("2d"));
 - Whether the line is one series or grouped by a nominal field
 
 For multiple series, add `color: "group"`, `groupBy: "group"`, or
-`strokeDash: { field: "group" }` to the facade call.
+`strokeDash: { field: "group" }` to the `createLinePlot` call.
 
 ## The library infers
 
@@ -6686,12 +6683,10 @@ The accepted curve vocabulary is `linear`, `step`, `step-before`, `step-after`,
 import { chart, render } from "ggaction";
 
 const cars = await fetch("/cars.json").then(response => response.json());
-const values = cars.filter(car =>
-  Number.isFinite(car.Displacement));
 
 const program = chart()
   .createCanvas()
-  .createData({ values })
+  .createData({ values: cars })
   .createHistogram({ field: "Displacement" });
 
 render(program, document.querySelector("#chart").getContext("2d"));
@@ -6748,8 +6743,7 @@ separate chart type: remove `color` for one bar per category, or use
 import { chart, render } from "ggaction";
 
 const cars = await fetch("/cars.json").then(response => response.json());
-const values = cars.filter(car =>
-  Number.isFinite(car.Miles_per_Gallon) && [4, 6, 8].includes(car.Cylinders));
+const values = cars.filter(car => [4, 6, 8].includes(car.Cylinders));
 
 const program = chart()
   .createCanvas()
@@ -6945,12 +6939,10 @@ bands over a point chart.
 import { chart, render } from "ggaction";
 
 const cars = await fetch("/cars.json").then(response => response.json());
-const values = cars.filter(car => ["Horsepower", "Miles_per_Gallon", "Weight_in_lbs", "Acceleration", "Displacement", "Cylinders"]
-  .every(field => Number.isFinite(car[field])));
 
 const program = chart()
   .createCanvas({ width: 760, height: 480 })
-  .createData({ values })
+  .createData({ values: cars })
   .createPointMark()
   .encodeX({ field: "Displacement", scale: { nice: true, zero: false } })
   .encodeY({ field: "Acceleration", scale: { nice: true, zero: false } })
@@ -7035,12 +7027,10 @@ const pointsOnly = fitted.removeRegression();           // the points stay
 import { chart, render } from "ggaction";
 
 const cars = await fetch("/cars.json").then(response => response.json());
-const values = cars.filter(car =>
-  Number.isFinite(car.Acceleration));
 
 const program = chart()
   .createCanvas()
-  .createData({ values })
+  .createData({ values: cars })
   .createAreaMark({ opacity: 0.6 })
   .encodeDensity({ field: "Acceleration", groupBy: "Origin" })
   .encodeColor({ field: "Origin" })
@@ -7145,12 +7135,10 @@ comparison is intentional.
 import { chart, render } from "ggaction";
 
 const cars = await fetch("/cars.json").then(response => response.json());
-const values = cars.filter(car =>
-  Number.isFinite(car.Acceleration));
 
 const program = chart()
   .createCanvas()
-  .createData({ values })
+  .createData({ values: cars })
   .createErrorBar({
     x: { field: "Origin", fieldType: "nominal" },
     y: { field: "Acceleration" }
@@ -7254,12 +7242,10 @@ axis is unambiguous.
 import { chart, render } from "ggaction";
 
 const cars = await fetch("/cars.json").then(response => response.json());
-const values = cars.filter(car =>
-  Number.isFinite(car.Miles_per_Gallon));
 
 const program = chart()
   .createCanvas()
-  .createData({ values })
+  .createData({ values: cars })
   .createBoxPlot({
     x: { field: "Origin", fieldType: "nominal" },
     y: { field: "Miles_per_Gallon" },
@@ -7285,7 +7271,7 @@ render(program, document.querySelector("#chart").getContext("2d"));
 
 Use `whisker: { type: "minmax" }` for observed minimum and maximum whiskers
 without an outlier layer. Use `editBoxPlot` to revise statistics, width, or
-component appearance through the stable box-plot owner.
+component appearance through the box plot.
 
 ## Continue
 
@@ -7307,12 +7293,10 @@ component appearance through the stable box-plot owner.
 import { chart, render } from "ggaction";
 
 const cars = await fetch("/cars.json").then(response => response.json());
-const values = cars.filter(car =>
-  Number.isFinite(car.Acceleration));
 
 const program = chart()
   .createCanvas()
-  .createData({ values })
+  .createData({ values: cars })
   .createViolinPlot({ x: "Origin", y: "Acceleration" });
 
 render(program, document.querySelector("#chart").getContext("2d"));
@@ -7356,16 +7340,15 @@ side assignment must be stable independently of source order.
 import { chart, hconcat, render } from "ggaction";
 
 const cars = await fetch("/cars.json").then(response => response.json());
-const values = cars.filter(car => Number.isFinite(car.Horsepower) && Number.isFinite(car.Miles_per_Gallon));
 
 const points = chart()
   .createCanvas({ width: 320, height: 240 })
-  .createData({ values })
+  .createData({ values: cars })
   .createScatterPlot({ x: "Horsepower", y: "Miles_per_Gallon" });
 
 const bars = chart()
   .createCanvas({ width: 280, height: 240 })
-  .createData({ values })
+  .createData({ values: cars })
   .createBarPlot({ x: "Origin", y: { field: "Miles_per_Gallon", aggregate: "mean" } });
 
 const dashboard = hconcat({
@@ -7380,7 +7363,7 @@ render(dashboard, document.querySelector("#chart").getContext("2d"));
 ```
 
 `pointRows` and `barRows` are arrays of plain row objects containing the named
-fields. Every child must already have one complete materialized Canvas.
+fields. Every child must already have one complete drawn Canvas.
 
 ## Follow a chart's results with an overlay
 
@@ -7440,7 +7423,7 @@ The field edit changes the point colors and legend. Doubling the analytical
 scale domain moves the points and ticks without editing the tree. The revision
 helper then doubles each measurement and calls `reviseData` with both explicit
 child paths in one action. Both sources and their dependent graphics update
-atomically. A source error in either child leaves the earlier program intact.
+as one change. A source error in either child leaves the earlier program intact.
 Equal row keys do not synchronize children automatically; a revision addressed
 to one child changes only that child.
 
@@ -7565,12 +7548,10 @@ const onePanel = faceted.removeFacet(); // draws exactly what lines draws
 import { chart, render } from "ggaction";
 
 const cars = await fetch("/cars.json").then(response => response.json());
-const values = cars.filter(car => ["Horsepower", "Miles_per_Gallon", "Weight_in_lbs", "Acceleration", "Displacement", "Cylinders"]
-  .every(field => Number.isFinite(car[field])));
 
 const program = chart()
   .createCanvas()
-  .createData({ values })
+  .createData({ values: cars })
   .createParallelCoordinates({
     dimensions: [
       "Miles_per_Gallon",
@@ -7699,12 +7680,10 @@ properties. Each month/cause pair should appear at most once.
 import { chart, render } from "ggaction";
 
 const cars = await fetch("/cars.json").then(response => response.json());
-const values = cars.filter(car => ["Horsepower", "Miles_per_Gallon", "Weight_in_lbs", "Acceleration", "Displacement", "Cylinders"]
-  .every(field => Number.isFinite(car[field])));
 
 const program = chart()
   .createCanvas()
-  .createData({ values })
+  .createData({ values: cars })
   .createGradientPlot({
     x: { field: "Origin", fieldType: "nominal" },
     y: { field: "Acceleration", fieldType: "quantitative" }
@@ -7717,7 +7696,7 @@ render(program, document.querySelector("#chart").getContext("2d"));
 The default layout makes room for the guides this chart draws.
 
 `cars` contains plain rows with non-empty categorical `Origin` and finite
-numeric `Acceleration`. Use axis option objects for this facade; the nominal
+numeric `Acceleration`. Use axis option objects for this plot; the nominal
 and quantitative roles determine the orientation. Provide several observations
 per origin so each density profile describes a distribution.
 
@@ -9445,8 +9424,7 @@ export function createGlobalTemperatureHeatmap(temperatures) {
   return chart()
     .createCanvas({
       width: 960,
-      height: 360,
-      margin: { top: 80, right: 140, bottom: 50, left: 60 }
+      height: 360
     })
     .createData({ id: "temperatures", values: cells })
     .createHeatmap({
@@ -9476,8 +9454,6 @@ export function createGlobalTemperatureHeatmap(temperatures) {
     });
 }
 ```
-
-This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
 
 ## Choose a facade
 
@@ -9885,12 +9861,11 @@ import { chart } from "ggaction";
 
 // Average fuel economy of 1970–1982 cars by cylinder count and region of origin.
 export function createCarsMpgBars(cars) {
-  const common = cars.filter(car =>
-    Number.isFinite(car.Miles_per_Gallon) && [4, 6, 8].includes(car.Cylinders))
+  const common = cars.filter(car => [4, 6, 8].includes(car.Cylinders))
     .map(car => ({ cylinders: `${car.Cylinders} cylinders`, origin: car.Origin, mpg: car.Miles_per_Gallon }));
 
   return chart()
-    .createCanvas({ width: 760, height: 440, margin: { top: 80, right: 140, bottom: 60, left: 70 } })
+    .createCanvas({ width: 760, height: 440 })
     .createData({ id: "cars", values: common })
     .createBarPlot({
       id: "bars",
@@ -9909,8 +9884,6 @@ export function createCarsMpgBars(cars) {
     });
 }
 ```
-
-This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
 
 ## `createHistogram`
 
@@ -10255,6 +10228,8 @@ defaults, restoration and dimension-reordering behavior.
 
 # Canvas
 
+The Canvas is the drawing surface: its size, background, margins, and how the layout makes room for guides. Every chart starts with one; `editCanvas` resizes or restyles it later.
+
 ## At a glance
 
 | Action | Shortest call | Inference/defaults | Result |
@@ -10595,8 +10570,8 @@ program and an immutable resize.
 
 # Data
 
-Data actions own immutable source rows, explicit derivation provenance, and
-statistical result datasets. Choose the focused page that matches the data
+Data actions put rows into a chart and derive new datasets from them: filters,
+summaries, bins, and statistics. Choose the focused page that matches the data
 operation; marks and renderers never mutate source values.
 
 ## At a glance
@@ -10651,6 +10626,8 @@ creating state, and a failed action leaves the earlier program unchanged.
 <!-- Source: /api/data/source-and-derived/ -->
 
 # Source and Derived Data
+
+Put rows into a chart with `createData`, and derive new datasets from them. A chart keeps the rows you give it and never changes them.
 
 ## `createData({ id?, values, schema?, keyField?, keyFields?, keys? })` {#createdata-id-values}
 
@@ -11076,6 +11053,8 @@ Use [editLayout](./api/hierarchy/#editlayout) to patch options. Graph or source 
 
 # Data and Mark Filtering
 
+Keep only the rows or marks you want to show: filter a dataset into a new one, or filter the marks a chart draws.
+
 ## `filterData({ id, source?, field, oneOf | noneOf | predicate | range, nulls? })`
 
 Create a named derived dataset without replacing or mutating its source.
@@ -11371,6 +11350,8 @@ hides category `A` while keeping the full color domain.
 <!-- Source: /api/data/statistical-transforms/ -->
 
 # Statistical Data Transforms
+
+Compute regression fits, densities, and other statistics from a dataset, as new rows a chart can draw.
 
 ## `createRegressionData({ id, source?, x, y, groupBy?, method?, degree?, span?, confidenceMethod?, level?, confidence?, interval?, predict?, missing? })`
 
@@ -11812,6 +11793,8 @@ instead of replacing or rebinding consumers.
 
 # Rectangular 2D Bins
 
+Count rows in a grid of rectangular cells over two quantitative fields, to draw a two-dimensional histogram or heatmap.
+
  source rows finite x/y pairs
  grid edges automatic or explicit
  cell assignment one cell per eligible row
@@ -11965,7 +11948,7 @@ renames reject atomically.
 
 # Marks
 
-Marks define the semantic form of a layer. Create a mark first, then connect it
+Marks are what a chart draws for its data: points, bars, lines, areas, text, and more. Create a mark first, then connect it
 to data through position, grouping, and appearance encodings. The first mark of
 each type infers its ID and current dataset when those choices are unambiguous.
 
@@ -12155,9 +12138,8 @@ with the corresponding edit action enables an outline again.
 
 # Point Marks
 
-Point marks represent individual observations or derived items. Their semantic
-type is `point`; circle, square, diamond, and other symbols are graphical
-realizations of that meaning.
+Point marks draw one symbol per observation or derived item: a circle, square,
+diamond, or another shape.
 
 ## `createPointMark({ id?, data?, maxItems?, missing?, shape?, fill?, opacity?, stroke?, strokeWidth?, lineCap?, lineJoin?, miterLimit? } = {})`
 
@@ -12372,7 +12354,7 @@ Constant `fill` also accepts [pattern and radial-gradient paints](./api/appearan
 
 # Line and Area Marks
 
-Line and area marks materialize ordered backend-neutral paths. Lines connect
+Line and area marks draw values in order as paths. Lines connect
 values; areas close two edges or one density edge against a baseline.
 
 ## Line marks
@@ -13577,16 +13559,16 @@ provided. Compatible label/title styles and placement are retained. Settings
 only the old family has, such as `columns` or `itemGap` on a categorical legend
 or `count` on a gradient, are dropped when the color takes a new field: the new
 legend is laid out as its family is, where you placed the old one. Changing the
-scale type of the same field with `editColorScale({ type })` cannot carry those
-settings and is rejected with `reason: "legend-not-kept"` and
-`use: "removeLegend"`; the earlier program stays valid. Append `removeLegend()`,
-then the scale change, then `createLegend()` for the new family:
+scale type of the same field with `editColorScale({ type })` does the same: the
+legend that type takes is drawn where you placed the old one, and the settings
+it cannot show wait. `inspectProgram` reports them as `legend-setting-waiting`,
+and they come back when the color has a legend of their family again:
 
 > **Runnable complete example.** Run this standalone ES module; all data and imports are included.
 
 ```javascript
 import { chart } from "ggaction";
-import { getErrorDetails } from "ggaction/diagnostics";
+import { inspectProgram } from "ggaction/inspection";
 
 const rows = [
   { country: "JP", segment: "retail", sales: 10, growth: 0.1 },
@@ -13607,19 +13589,13 @@ const recolored = base
   .editLegend({ columns: 2 })
   .encodeColor({ field: "growth", fieldType: "quantitative" });
 
-// A new scale type for the same field cannot carry the gradient's count.
+// A new scale type for the same field draws the legend that type takes;
+// the gradient's count waits for a gradient legend.
 const gradient = base
   .createScatterPlot({ x: "sales", y: "growth", color: "growth" })
   .editLegend({ count: 4 });
-try {
-  gradient.editColorScale({ type: "quantize" });
-} catch (error) {
-  console.log(getErrorDetails(error)?.reason); // "legend-not-kept"
-}
-const quantized = gradient
-  .removeLegend()
-  .editColorScale({ type: "quantize" })
-  .createLegend({ channels: ["color"] });
+const quantized = gradient.editColorScale({ type: "quantize" });
+console.log(inspectProgram(quantized).findings.map(finding => finding.reason)); // ["legend-setting-waiting"]
 ```
 
 Basic still has no public `editScale`, focused scale editors, or legend editors.
@@ -14410,7 +14386,7 @@ regression and removes nothing of the points' own: the color scale
 
 # Error Bars
 
-`createErrorBar()` materializes vertical or horizontal intervals from either
+`createErrorBar()` draws vertical or horizontal intervals from either
 grouped statistics or existing center/lower/upper fields. It can infer its
 inputs from an already encoded layer or accept both channel roles directly.
 
@@ -15644,7 +15620,7 @@ export function createPenguinMassRaincloud(penguins) {
     .map(row => ({ species: row.species, massKg: row.body_mass_g / 1000 }));
 
   return chart()
-    .createCanvas({ width: 900, height: 460, margin: { top: 80, right: 40, bottom: 60, left: 110 } })
+    .createCanvas({ width: 900, height: 460 })
     .createData({ id: "penguins", values: weighed })
     .createRaincloudPlot({
       category: { field: "species", fieldType: "nominal", scale: { domain: ["Adelie", "Chinstrap", "Gentoo"] } },
@@ -15665,8 +15641,6 @@ export function createPenguinMassRaincloud(penguins) {
     });
 }
 ```
-
-This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
 
 `createRaincloudPlot({ category, value })` needs a categorical field and a
 quantitative field. By default it is vertical, draws the density on the
@@ -15698,11 +15672,11 @@ import { chart } from "ggaction";
 
 // Each point is one penguin, packed so that no two overlap.
 export function createPenguinFlipperBeeswarm(penguins) {
-  const measured = penguins.filter(row => Number.isFinite(row.flipper_length_mm) && row.sex !== null)
+  const measured = penguins.filter(row => row.sex !== null)
     .map(row => ({ species: row.species, sex: row.sex, flipper: row.flipper_length_mm }));
 
   return chart()
-    .createCanvas({ width: 900, height: 460, margin: { top: 80, right: 140, bottom: 60, left: 70 } })
+    .createCanvas({ width: 900, height: 460 })
     .createData({ id: "penguins", values: measured })
     .createBeeswarmPlot({
       x: { field: "species", fieldType: "nominal", scale: { domain: ["Adelie", "Chinstrap", "Gentoo"] } },
@@ -15721,8 +15695,6 @@ export function createPenguinFlipperBeeswarm(penguins) {
     });
 }
 ```
-
-This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
 
 `createBeeswarmPlot({ x, y })` needs one categorical and one quantitative
 channel, in either order. Points keep their exact measured position; packing
@@ -15760,6 +15732,8 @@ draws a single centered strip and jitter is given in pixels:
 <!-- Source: /api/guides/ -->
 
 # Guides
+
+Guides are the axes, grid, and legends that explain a chart. `createGuides` adds every one the chart's encodings call for in one call.
 
 ## At a glance
 
@@ -16006,6 +15980,8 @@ opacity and stroke-width legends become separate blocks alongside color.
 
 # Titles
 
+Give a chart a title and a subtitle, and move or restyle them.
+
 ## At a glance
 
 | Action | Shortest call | Inference/defaults | Result |
@@ -16234,7 +16210,7 @@ existing component alignment, including on rotated left/right titles.
 
 # Rendering
 
-Render one fully materialized `ChartProgram` to Browser Canvas, a browser-safe
+Render a `ChartProgram` to Browser Canvas, a browser-safe
 SVG string, a Node PNG file, or a single-page vector PDF. Choose the target
 based on where the output runs and how it will be consumed.
 
@@ -19960,7 +19936,7 @@ Use the [browser module setup](./getting-started/) and a
 import { chart, render } from "ggaction";
 
 export function createInspectionChart() {
-  return chart().createCanvas({ width: 420, height: 300, margin: 70 })
+  return chart().createCanvas({ width: 420, height: 300 })
     .createData({ id: "observations", keyField: "id", values: [
       { id: "a", x: 2, y: 3 }, { id: "b", x: 8, y: 7 }, { id: "c", x: 2, y: 3 }
     ] })
@@ -19978,7 +19954,7 @@ export function createSelectionHandleChart() {
 }
 
 export function createCategoryHandleChart() {
-  return chart().createCanvas({ width: 420, height: 300, margin: { left: 70, right: 30, top: 30, bottom: 80 } })
+  return chart().createCanvas({ width: 420, height: 300 })
     .createData({ id: "categories", values: [{ category: "A", value: 2 }, { category: "B", value: 5 }, { category: "C", value: 3 }] })
     .createBarPlot({ id: "bars", x: "category", y: "value" });
 }
@@ -19986,8 +19962,6 @@ export function createCategoryHandleChart() {
 const program = createInspectionChart();
 render(program, document.querySelector("#chart").getContext("2d"));
 ```
-
-This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
 
 ## Add inspection
 
@@ -20274,9 +20248,10 @@ not add GraphPlot facet support.
 
 # Position Encodings
 
-Choose the position family from the semantic mark and field relationship. All
-position actions infer the current mark, use or create a compatible coordinate,
-resolve a channel scale, and explicitly materialize the affected graphics.
+Position encodings place marks by a field: along x and y, around a circle, or
+across parallel axes. Choose the family from the mark and the kind of field; each
+action finds the current mark, makes the coordinate and scale it needs, and
+redraws what moved.
 
 Line aggregation groups exact observed independent-axis values and series.
 Quantitative positions remain continuous and sorted numerically; they do not
@@ -20491,6 +20466,8 @@ Use a finite, nonzero baseline for log scales.
 
 # Quantitative Positions
 
+Place marks by numbers on a continuous x or y axis, with the domain, zero, and nice ticks you want.
+
 ## At a glance
 
 | Action | Shortest call | Required state | Result |
@@ -20555,6 +20532,8 @@ guide cannot be rebound away from a scale that still has another consumer.
 <!-- Source: /api/position/temporal/ -->
 
 # Temporal Line Positions
+
+Place lines and points along time, from dates or timestamps in your rows.
 
 ## At a glance
 
@@ -20739,6 +20718,8 @@ outputs must be quantitative.
 <!-- Source: /api/position/ordinal-bars/ -->
 
 # Bar Positions
+
+Place bars by category: one bar per category, stacked, grouped, horizontal, or along time.
 
 ## At a glance
 
@@ -20986,6 +20967,8 @@ the plot's own measure works the same with or without a filter.
 
 # Histogram Positions
 
+Place histogram bars: bin a quantitative field on one axis and count or sum rows on the other.
+
 ## At a glance
 
 | Action | Shortest call | Required state | Result |
@@ -21157,6 +21140,8 @@ zero-height rectangles. Grouped histograms require categorical color with
 
 # Ordinal Offsets
 
+Place grouped marks side by side within a category, as in a grouped bar chart.
+
 ## At a glance
 
 | Action | Shortest call | Required state | Result |
@@ -21268,6 +21253,8 @@ mark-owned padding policies must be resolved before they can be migrated.
 
 # Series Encodings
 
+Tell series apart by color, stroke color, dash pattern, stroke width, or opacity. Each page below covers one of them.
+
 ## At a glance
 
 | Action | Shortest call | Inference/defaults | Result |
@@ -21369,6 +21356,8 @@ tapered widths are unsupported.
 <!-- Source: /api/series/color/ -->
 
 # Color Encoding
+
+Color marks by a field, so each category or value gets its own color, or give every mark one color.
 
 ## `encodeColor(options)`
 
@@ -21694,6 +21683,8 @@ The wiggle value scale must support zero; logarithmic value scales are rejected.
 
 # Stroke Dash Encoding
 
+Dash lines and rules by a field, so each series gets its own pattern, or give every series one pattern.
+
 ## `encodeStrokeDash(options)`
 
 Map a nominal or ordinal field to line-series or rule dash patterns, or apply one constant pattern
@@ -21775,6 +21766,8 @@ See [Scale options](./api/scales/) and [Legends](./api/legends/).
 <!-- Source: /api/appearance/ -->
 
 # Appearance Encodings
+
+Appearance actions change how marks look (color, size, shape, opacity, stroke, and fill) without moving them. Start here to find the action for the property you want to change.
 
 ## Canonical appearance compatibility
 
@@ -21859,6 +21852,8 @@ Explicit shape ranges may reuse supported shapes for different categories. Provi
 <!-- Source: /api/appearance/selection-and-highlighting/ -->
 
 # Selection and Highlighting
+
+Pick out some marks of a chart and draw them differently: highlight the selected ones, dim the rest, or keep a named selection that later edits reuse.
 
 ## Mark selection and highlighting
 
@@ -22234,6 +22229,8 @@ membership after resize and load. Angle metadata cannot be combined with a Carte
 
 # Point Appearance
 
+Set the size of every point to one radius, or let a field decide each point's size.
+
 ## `encodeRadius({ value, target? })`
 
 Broadcast a non-negative finite graphical radius to a point mark.
@@ -22339,6 +22336,8 @@ titles and styles remain unchanged.
 <!-- Source: /api/appearance/mark-style/ -->
 
 # Mark Style
+
+Give marks a stroke, a dash pattern, or a pattern or gradient fill. These options style every mark of a layer the same way, or follow a field.
 
 ## Canonical stroke compatibility
 
@@ -22686,7 +22685,7 @@ See [prepared shadows](./api/rendering/#prepared-shadows) for the complete outpu
 
 # Scale Options
 
-Scales map semantic field or datum values into concrete positions and
+Scales turn data values into positions, colors, sizes, and other
 appearance values. Encodings create compatible scales automatically; use
 `editScale` when the inferred mapping needs a documented revision.
 
@@ -22963,6 +22962,8 @@ Cartesian lines and rules, not Parallel or Polar facades.
 
 # Position Scales
 
+Change how x and y map values to positions: the domain, the range, zero, nice ticks, padding, and the scale type.
+
 ## Compatibility matrix
 
 | Scale family | Current compatible consumers |
@@ -23088,6 +23089,8 @@ continues to require that measured radius encodings have already been removed.
 
 # Ordinal and Stroke Dash Scales
 
+Set the order and the values of categories: which categories a band, point, color, or dash scale shows, in which order, and what each one gets.
+
 ## Discrete and ordinal scales
 
 Band/point position, color, and stroke-dash encodings use ordered discrete
@@ -23164,6 +23167,8 @@ polar, aggregate and binned path topologies do not support this fallback.
 <!-- Source: /api/scales/continuous-color/ -->
 
 # Continuous Color Scales
+
+Color quantitative values along a palette, from a named scheme or your own colors.
 
 ## Named palettes
 
@@ -23395,6 +23400,8 @@ uses the same rectangle geometry for every row.
 
 # Discretized Color Scales
 
+Color quantitative values in a few classes (quantize, quantile, or thresholds) instead of a continuous gradient.
+
 ## Discretized quantitative color
 
 Quantitative Point, aggregate Bar, and Rect color can create concrete color classes instead of a
@@ -23497,6 +23504,8 @@ a different scale type.
 
 # Scale Missing Values
 
+Decide what a scale shows for a value it cannot place: a missing value, or a category outside its domain.
+
 ## Missing and invalid values
 
 Point encodings can provide an `unknown` fallback inside their scale options:
@@ -23543,6 +23552,8 @@ invalid. The focused `editStrokeDashScale` supports the same removal.
 <!-- Source: /api/coordinates/ -->
 
 # Coordinates
+
+Coordinates decide how positions are laid out: Cartesian x and y, polar angle and radius, or parallel dimensions. Position encoders create the coordinate a chart needs, so most charts never name one.
 
 ## At a glance
 
@@ -23737,6 +23748,8 @@ Parallel encodings and guides cannot attach to a Geo coordinate.
 <!-- Source: /api/axes/ -->
 
 # Axes
+
+Axes show what each position means: a line, ticks, labels, and a title for x, y, or a polar or parallel dimension. Plots add them; these actions add, restyle, or remove one axis part at a time.
 
 ## At a glance
 
@@ -24132,12 +24145,9 @@ An explicit Cartesian `labelMap` entry with `label: ""` hides only that displaye
 
 # Grids
 
-Cartesian grid creators and editors accept `strokeDashMap: [{ value, strokeDash }]`
-alongside the uniform `strokeDash` pattern. A matching raw typed value overrides only
-that line; unmatched values use the uniform pattern. `strokeDashMap: "auto"` or `[]`
-clears only the overrides. Entries do not add grid values. Patterns are even-length
-arrays of finite non-negative lengths, with `[]` solid. Duplicate typed keys are errors.
-Band-boundary grids use the first selected band's pattern for a shared edge.
+Grid lines run behind the marks at the axis ticks, so values are easier to read
+across the plot. `createGrid()` adds them, `editGrid` changes their count, values,
+or style, and `removeGrid` takes a direction away.
 
 ## At a glance
 
@@ -24146,6 +24156,15 @@ Band-boundary grids use the first selected band's pattern for a shared edge.
 | `createGrid` | `createGrid()` | Cartesian horizontal or applicable Polar families | Concrete guides behind related marks |
 | `editGrid` | `editGrid({ horizontal: { count: 6 } })` | Existing selected directions | One or both directions rematerialized |
 | `removeGrid` | `removeGrid({ vertical: true })` | Existing selected directions | Semantic, graphic, and stored grid state removed |
+
+## Dashed lines per value
+
+Cartesian grid creators and editors accept `strokeDashMap: [{ value, strokeDash }]`
+alongside the uniform `strokeDash` pattern. A matching raw typed value overrides only
+that line; unmatched values use the uniform pattern. `strokeDashMap: "auto"` or `[]`
+clears only the overrides. Entries do not add grid values. Patterns are even-length
+arrays of finite non-negative lengths, with `[]` solid. Duplicate typed keys are errors.
+Band-boundary grids use the first selected band's pattern for a shared edge.
 
 ## `createGrid(options?)`
 
@@ -24307,6 +24326,10 @@ Cartesian or Polar coordinate. Ambiguous resources require explicit IDs.
 
 # Legends
 
+A legend explains what color, size, shape, stroke width, or opacity means in the
+chart. Plots add one when a channel shows a field; `createLegend` adds one,
+`editLegend` moves or restyles it, and `removeLegend` takes it away.
+
  encoding + scale Guide meaning
  →
  symbol recipe Categorical, gradient, or composite
@@ -24323,9 +24346,8 @@ Cartesian or Polar coordinate. Ambiguous resources require explicit IDs.
 | Focused edits | `editLegendLabels({ fontSize: 11 })` | Same target inference as `editLegend` | One legend component rematerialized |
 | `removeLegend` | `removeLegend({ channels: ["size"] })` | Existing legend owner; omitted channels remove all | Selected complete blocks removed |
 
-Legends are inferred from final mark encodings and materialized as concrete
-graphics. Start with the family that matches the encoded channel and use the
-editing page when changing an existing guide.
+A legend follows the channels its marks encode. Start with the family that matches
+the encoded channel and use the editing page when changing an existing guide.
 
 Right and left legends start at the top of the actual plot, excluding the chart title.
 The complete legend includes its visible title, symbols, labels, and optional border.
@@ -24599,6 +24621,8 @@ Any of the three channels selects the same block for editing or removal. Use `ed
 <!-- Source: /api/legends/categorical/ -->
 
 # Categorical and Size Legends
+
+Show what each color, shape, size, or stroke width stands for, one entry per category or sampled value.
 
 ## `createLegend(options?)`
 
@@ -25002,6 +25026,8 @@ circles of radius 1, 2 and 3.
 
 # Continuous Legends
 
+Show a continuous color or other quantitative channel as a gradient bar with ticks, or as sampled values.
+
 ## Match the channel and sample recipe
 
 Rule opacity is a supported encoding but does not currently have an opacity legend.
@@ -25348,6 +25374,8 @@ Numeric labels also accept `","` for grouped integers and `",.0f"` through `",.1
 
 # Composite Legend Symbols
 
+Build legend symbols from lines, points, and swatches, so a legend entry looks like the marks it stands for.
+
 ## Layered symbols
 
 Legend symbols are graphical recipes composed from line, point, and swatch
@@ -25485,6 +25513,8 @@ legends retain top and left titles.
 <!-- Source: /api/legends/editing/ -->
 
 # Editing Legends
+
+Move, restyle, retitle, or remove a legend that a chart already has, including a legend shared by facets.
 
 ## Edit a facet parent legend
 
@@ -28339,399 +28369,399 @@ Use document search with `Ctrl+K`, or filter the alphabetical list by action nam
 
  Filter exact actions
 
-| Action | Authoring role | API layer | Domain |
-| --- | --- | --- | --- |
-| [`applyDataUpdate`](./reference/actions/charts-data/#applydataupdate) | H3 | user-facing | core |
-| [`applyGraphEdgeRoutesUpdate`](./reference/actions/charts-data/#applygraphedgeroutesupdate) | H3 | user-facing | core |
-| [`applyTextMetrics`](./reference/actions/charts-data/#applytextmetrics) | H3 | user-facing | core |
-| [`applyTheme`](./reference/actions/charts-data/#applytheme) | H3 | user-facing | core |
-| [`bindMarkData`](./reference/actions/charts-data/#bindmarkdata) | H2 | user-facing | core |
-| [`bundleGraphEdges`](./reference/actions/charts-data/#bundlegraphedges) | H2 | user-facing | core |
-| [`createAdjacentPlot`](./reference/actions/charts-data/#createadjacentplot) | H0 | user-facing | composition |
-| [`createAnnotation`](./reference/actions/marks/#createannotation) | H1, H2 | user-facing | marks |
-| [`createArcMark`](./reference/actions/marks/#createarcmark) | H2 | user-facing | marks |
-| [`createAreaMark`](./reference/actions/marks/#createareamark) | H2 | user-facing | marks |
-| [`createAreaPlot`](./reference/actions/charts-data/#createareaplot) | H0 | user-facing | charts |
-| [`createAxes`](./reference/actions/guides/#createaxes) | H3 | user-facing | axes |
-| [`createBarMark`](./reference/actions/marks/#createbarmark) | H2 | user-facing | marks |
-| [`createBarPlot`](./reference/actions/charts-data/#createbarplot) | H0 | user-facing | charts |
-| [`createBeeswarmPlot`](./reference/actions/charts-data/#createbeeswarmplot) | H0 | user-facing | charts |
-| [`createBin2DData`](./reference/actions/charts-data/#createbin2ddata) | H2 | user-facing | core |
-| [`createBinData`](./reference/actions/statistics/#createbindata) | H1 | user-facing | statistics |
-| [`createBoxPlot`](./reference/actions/statistics/#createboxplot) | H0, H1 | user-facing | statistics |
-| [`createCalendarLayout`](./reference/actions/charts-data/#createcalendarlayout) | H2 | user-facing | core |
-| [`createCalendarPlot`](./reference/actions/marks/#createcalendarplot) | H2 | user-facing | marks |
-| [`createCanvas`](./reference/actions/charts-data/#createcanvas) | H3 | user-facing | core |
-| [`createCompleteData`](./reference/actions/statistics/#createcompletedata) | H1 | user-facing | statistics |
-| [`createComputedData`](./reference/actions/statistics/#createcomputeddata) | H1 | user-facing | statistics |
-| [`createContourData`](./reference/actions/charts-data/#createcontourdata) | H2 | user-facing | core |
-| [`createContourMark`](./reference/actions/marks/#createcontourmark) | H2 | user-facing | marks |
-| [`createCoordinate`](./reference/actions/charts-data/#createcoordinate) | H2 | user-facing | core |
-| [`createData`](./reference/actions/charts-data/#createdata) | H2 | user-facing | core |
-| [`createDensityContourData`](./reference/actions/charts-data/#createdensitycontourdata) | H2 | user-facing | core |
-| [`createDensityData`](./reference/actions/charts-data/#createdensitydata) | H2 | user-facing | core |
-| [`createDensityPlot`](./reference/actions/statistics/#createdensityplot) | H0, H1 | user-facing | statistics |
-| [`createDerivedData`](./reference/actions/charts-data/#createderiveddata) | H2 | user-facing | core |
-| [`createDotPlot`](./reference/actions/charts-data/#createdotplot) | H0, H1 | user-facing | charts |
-| [`createDumbbellPlot`](./reference/actions/charts-data/#createdumbbellplot) | H0, H1 | user-facing | charts |
-| [`createECDFData`](./reference/actions/statistics/#createecdfdata) | H1 | user-facing | statistics |
-| [`createECDFPlot`](./reference/actions/charts-data/#createecdfplot) | H0, H1 | user-facing | charts |
-| [`createErrorBand`](./reference/actions/statistics/#createerrorband) | H1 | user-facing | statistics |
-| [`createErrorBar`](./reference/actions/statistics/#createerrorbar) | H1 | user-facing | statistics |
-| [`createFlattenData`](./reference/actions/statistics/#createflattendata) | H1 | user-facing | statistics |
-| [`createFlowData`](./reference/actions/charts-data/#createflowdata) | H2 | user-facing | core |
-| [`createFlowLinks`](./reference/actions/marks/#createflowlinks) | H2 | user-facing | marks |
-| [`createFlowNodes`](./reference/actions/marks/#createflownodes) | H2 | user-facing | marks |
-| [`createFoldData`](./reference/actions/statistics/#createfolddata) | H1 | user-facing | statistics |
-| [`createFontResource`](./reference/actions/charts-data/#createfontresource) | H3 | user-facing | core |
-| [`createGeoAnnotation`](./reference/actions/marks/#creategeoannotation) | H2 | user-facing | marks |
-| [`createGeoJoinData`](./reference/actions/charts-data/#creategeojoindata) | H2 | user-facing | core |
-| [`createGeoLineMark`](./reference/actions/marks/#creategeolinemark) | H2 | user-facing | marks |
-| [`createGeoLODData`](./reference/actions/charts-data/#creategeoloddata) | H2 | user-facing | core |
-| [`createGeometryData`](./reference/actions/charts-data/#creategeometrydata) | H2 | user-facing | core |
-| [`createGeoPointMark`](./reference/actions/marks/#creategeopointmark) | H2 | user-facing | marks |
-| [`createGeoRouteData`](./reference/actions/charts-data/#creategeoroutedata) | H2 | user-facing | core |
-| [`createGeoShapeMark`](./reference/actions/marks/#creategeoshapemark) | H2 | user-facing | marks |
-| [`createGradientPlot`](./reference/actions/statistics/#creategradientplot) | H0, H1 | user-facing | statistics |
-| [`createGraphData`](./reference/actions/charts-data/#creategraphdata) | H2 | user-facing | core |
-| [`createGraphics`](./reference/actions/extension/#creategraphics) | H4 | primitive | primitives |
-| [`createGraphPlot`](./reference/actions/charts-data/#creategraphplot) | H0, H1 | user-facing | charts |
-| [`createGraticule`](./reference/actions/marks/#creategraticule) | H2 | user-facing | marks |
-| [`createGrid`](./reference/actions/guides/#creategrid) | H3 | user-facing | grid |
-| [`createGuides`](./reference/actions/guides/#createguides) | H3 | user-facing | legend_and_title |
-| [`createHeatmap`](./reference/actions/charts-data/#createheatmap) | H0 | user-facing | charts |
-| [`createHierarchyData`](./reference/actions/charts-data/#createhierarchydata) | H2 | user-facing | core |
-| [`createHistogram`](./reference/actions/charts-data/#createhistogram) | H0, H1 | user-facing | charts |
-| [`createHorizonPlot`](./reference/actions/statistics/#createhorizonplot) | H0, H1 | user-facing | statistics |
-| [`createHorizontalGrid`](./reference/actions/guides/#createhorizontalgrid) | H3 | user-facing | grid |
-| [`createImageMark`](./reference/actions/marks/#createimagemark) | H2 | user-facing | marks |
-| [`createImageResource`](./reference/actions/charts-data/#createimageresource) | H3 | user-facing | core |
-| [`createImputedData`](./reference/actions/statistics/#createimputeddata) | H1 | user-facing | statistics |
-| [`createInferredGraphData`](./reference/actions/charts-data/#createinferredgraphdata) | H2 | user-facing | core |
-| [`createIntervalData`](./reference/actions/statistics/#createintervaldata) | H1 | user-facing | statistics |
-| [`createIntervalPlot`](./reference/actions/charts-data/#createintervalplot) | H0, H1 | user-facing | charts |
-| [`createLayerPlot`](./reference/actions/charts-data/#createlayerplot) | H0 | user-facing | composition |
-| [`createLegend`](./reference/actions/guides/#createlegend) | H3 | user-facing | legend_and_title |
-| [`createLineMark`](./reference/actions/marks/#createlinemark) | H2 | user-facing | marks |
-| [`createLinePlot`](./reference/actions/charts-data/#createlineplot) | H0 | user-facing | charts |
-| [`createLollipopPlot`](./reference/actions/charts-data/#createlollipopplot) | H0, H1 | user-facing | charts |
-| [`createLookupData`](./reference/actions/statistics/#createlookupdata) | H1 | user-facing | statistics |
-| [`createMarkLabels`](./reference/actions/marks/#createmarklabels) | H1, H2 | user-facing | marks |
-| [`createNormalizedData`](./reference/actions/statistics/#createnormalizeddata) | H1 | user-facing | statistics |
-| [`createOHLCPlot`](./reference/actions/marks/#createohlcplot) | H2 | user-facing | marks |
-| [`createOverlay`](./reference/actions/marks/#createoverlay) | H1, H2 | user-facing | marks |
-| [`createParallelAxes`](./reference/actions/guides/#createparallelaxes) | H3 | user-facing | axes |
-| [`createParallelAxis`](./reference/actions/guides/#createparallelaxis) | H3 | user-facing | axes |
-| [`createParallelCoordinates`](./reference/actions/charts-data/#createparallelcoordinates) | H0 | user-facing | charts |
-| [`createParameter`](./reference/actions/charts-data/#createparameter) | H2 | user-facing | core |
-| [`createPartitionPlot`](./reference/actions/charts-data/#createpartitionplot) | H0, H1 | user-facing | charts |
-| [`createPiePlot`](./reference/actions/charts-data/#createpieplot) | H0 | user-facing | charts |
-| [`createPivotData`](./reference/actions/statistics/#createpivotdata) | H1 | user-facing | statistics |
-| [`createPointMark`](./reference/actions/marks/#createpointmark) | H2 | user-facing | marks |
-| [`createPolarLinePlot`](./reference/actions/charts-data/#createpolarlineplot) | H0 | user-facing | charts |
-| [`createPolarScatterPlot`](./reference/actions/charts-data/#createpolarscatterplot) | H0 | user-facing | charts |
-| [`createProjection`](./reference/actions/charts-data/#createprojection) | H2 | user-facing | core |
-| [`createPyramidPlot`](./reference/actions/marks/#createpyramidplot) | H2 | user-facing | marks |
-| [`createRadarPlot`](./reference/actions/charts-data/#createradarplot) | H0 | user-facing | charts |
-| [`createRadialAxis`](./reference/actions/guides/#createradialaxis) | H3 | user-facing | axes |
-| [`createRadialAxisLabels`](./reference/actions/guides/#createradialaxislabels) | H3 | user-facing | axes |
-| [`createRadialAxisLine`](./reference/actions/guides/#createradialaxisline) | H3 | user-facing | axes |
-| [`createRadialAxisTicks`](./reference/actions/guides/#createradialaxisticks) | H3 | user-facing | axes |
-| [`createRadialAxisTitle`](./reference/actions/guides/#createradialaxistitle) | H3 | user-facing | axes |
-| [`createRadialBarPlot`](./reference/actions/charts-data/#createradialbarplot) | H0 | user-facing | charts |
-| [`createRadialGrid`](./reference/actions/guides/#createradialgrid) | H3 | user-facing | grid |
-| [`createRaincloudPlot`](./reference/actions/charts-data/#createraincloudplot) | H0, H1 | user-facing | charts |
-| [`createRectMark`](./reference/actions/marks/#createrectmark) | H2 | user-facing | marks |
-| [`createReferenceBand`](./reference/actions/marks/#createreferenceband) | H1, H2 | user-facing | marks |
-| [`createReferenceLine`](./reference/actions/marks/#createreferenceline) | H1, H2 | user-facing | marks |
-| [`createRegression`](./reference/actions/statistics/#createregression) | H1 | user-facing | statistics |
-| [`createRegressionBand`](./reference/actions/statistics/#createregressionband) | H1 | user-facing | statistics |
-| [`createRegressionData`](./reference/actions/charts-data/#createregressiondata) | H2 | user-facing | core |
-| [`createRegressionLine`](./reference/actions/statistics/#createregressionline) | H1 | user-facing | statistics |
-| [`createRegressionPlot`](./reference/actions/charts-data/#createregressionplot) | H0, H1 | user-facing | charts |
-| [`createRegressionStatisticsData`](./reference/actions/charts-data/#createregressionstatisticsdata) | H2 | user-facing | core |
-| [`createRosePlot`](./reference/actions/charts-data/#createroseplot) | H0 | user-facing | charts |
-| [`createRugPlot`](./reference/actions/charts-data/#createrugplot) | H0 | user-facing | charts |
-| [`createRuleMark`](./reference/actions/marks/#createrulemark) | H2 | user-facing | marks |
-| [`createScale`](./reference/actions/charts-data/#createscale) | H2 | user-facing | core |
-| [`createScatterPlot`](./reference/actions/charts-data/#createscatterplot) | H0 | user-facing | charts |
-| [`createSortedData`](./reference/actions/statistics/#createsorteddata) | H1 | user-facing | statistics |
-| [`createStackData`](./reference/actions/statistics/#createstackdata) | H1 | user-facing | statistics |
-| [`createStatisticalReference`](./reference/actions/marks/#createstatisticalreference) | H1, H2 | user-facing | marks |
-| [`createStripPlot`](./reference/actions/charts-data/#createstripplot) | H0 | user-facing | charts |
-| [`createSummaryData`](./reference/actions/statistics/#createsummarydata) | H1 | user-facing | statistics |
-| [`createTablePlot`](./reference/actions/marks/#createtableplot) | H2 | user-facing | marks |
-| [`createTextMark`](./reference/actions/marks/#createtextmark) | H2 | user-facing | marks |
-| [`createTextPlot`](./reference/actions/charts-data/#createtextplot) | H0 | user-facing | charts |
-| [`createThetaAxis`](./reference/actions/guides/#createthetaaxis) | H3 | user-facing | axes |
-| [`createThetaAxisLabels`](./reference/actions/guides/#createthetaaxislabels) | H3 | user-facing | axes |
-| [`createThetaAxisLine`](./reference/actions/guides/#createthetaaxisline) | H3 | user-facing | axes |
-| [`createThetaAxisTicks`](./reference/actions/guides/#createthetaaxisticks) | H3 | user-facing | axes |
-| [`createThetaAxisTitle`](./reference/actions/guides/#createthetaaxistitle) | H3 | user-facing | axes |
-| [`createThetaGrid`](./reference/actions/guides/#createthetagrid) | H3 | user-facing | grid |
-| [`createTickMark`](./reference/actions/marks/#createtickmark) | H2 | user-facing | marks |
-| [`createTimeUnitData`](./reference/actions/charts-data/#createtimeunitdata) | H2 | user-facing | core |
-| [`createTitle`](./reference/actions/guides/#createtitle) | H3 | user-facing | legend_and_title |
-| [`createTrailPlot`](./reference/actions/marks/#createtrailplot) | H2 | user-facing | marks |
-| [`createTreemapPlot`](./reference/actions/charts-data/#createtreemapplot) | H0, H1 | user-facing | charts |
-| [`createTreePlot`](./reference/actions/charts-data/#createtreeplot) | H0, H1 | user-facing | charts |
-| [`createVerticalGrid`](./reference/actions/guides/#createverticalgrid) | H3 | user-facing | grid |
-| [`createViolinPlot`](./reference/actions/statistics/#createviolinplot) | H0, H1 | user-facing | statistics |
-| [`createWaterfallPlot`](./reference/actions/marks/#createwaterfallplot) | H2 | user-facing | marks |
-| [`createWindowData`](./reference/actions/charts-data/#createwindowdata) | H2 | user-facing | core |
-| [`createXAxis`](./reference/actions/guides/#createxaxis) | H3 | user-facing | axes |
-| [`createXAxisLabels`](./reference/actions/guides/#createxaxislabels) | H3 | user-facing | axes |
-| [`createXAxisLine`](./reference/actions/guides/#createxaxisline) | H3 | user-facing | axes |
-| [`createXAxisTicks`](./reference/actions/guides/#createxaxisticks) | H3 | user-facing | axes |
-| [`createXAxisTicksAndLabels`](./reference/actions/guides/#createxaxisticksandlabels) | H3 | user-facing | axes |
-| [`createXAxisTitle`](./reference/actions/guides/#createxaxistitle) | H3 | user-facing | axes |
-| [`createYAxis`](./reference/actions/guides/#createyaxis) | H3 | user-facing | axes |
-| [`createYAxisLabels`](./reference/actions/guides/#createyaxislabels) | H3 | user-facing | axes |
-| [`createYAxisLine`](./reference/actions/guides/#createyaxisline) | H3 | user-facing | axes |
-| [`createYAxisTicks`](./reference/actions/guides/#createyaxisticks) | H3 | user-facing | axes |
-| [`createYAxisTicksAndLabels`](./reference/actions/guides/#createyaxisticksandlabels) | H3 | user-facing | axes |
-| [`createYAxisTitle`](./reference/actions/guides/#createyaxistitle) | H3 | user-facing | axes |
-| [`editAnnotation`](./reference/actions/marks/#editannotation) | H3 | user-facing | marks |
-| [`editArcMark`](./reference/actions/marks/#editarcmark) | H3 | user-facing | marks |
-| [`editAreaMark`](./reference/actions/marks/#editareamark) | H3 | user-facing | marks |
-| [`editAxes`](./reference/actions/guides/#editaxes) | H3 | user-facing | axes |
-| [`editBarMark`](./reference/actions/marks/#editbarmark) | H3 | user-facing | marks |
-| [`editBin2DData`](./reference/actions/charts-data/#editbin2ddata) | H3 | user-facing | core |
-| [`editBinData`](./reference/actions/statistics/#editbindata) | H1, H3 | user-facing | statistics |
-| [`editBoxPlot`](./reference/actions/statistics/#editboxplot) | H1, H3 | user-facing | statistics |
-| [`editCalendarPlot`](./reference/actions/marks/#editcalendarplot) | H3 | user-facing | marks |
-| [`editCanvas`](./reference/actions/charts-data/#editcanvas) | H3 | user-facing | core |
-| [`editColorScale`](./reference/actions/charts-data/#editcolorscale) | H3 | user-facing | core |
-| [`editCompleteData`](./reference/actions/statistics/#editcompletedata) | H1, H3 | user-facing | statistics |
-| [`editCompositionLayout`](./reference/actions/charts-data/#editcompositionlayout) | H3 | user-facing | composition |
-| [`editCompositionScales`](./reference/actions/charts-data/#editcompositionscales) | H3 | user-facing | composition |
-| [`editComputedData`](./reference/actions/statistics/#editcomputeddata) | H1, H3 | user-facing | statistics |
-| [`editContourData`](./reference/actions/charts-data/#editcontourdata) | H3 | user-facing | core |
-| [`editContourMark`](./reference/actions/marks/#editcontourmark) | H3 | user-facing | marks |
-| [`editCoordinate`](./reference/actions/charts-data/#editcoordinate) | H3 | user-facing | core |
-| [`editDensity`](./reference/actions/encodings/#editdensity) | H2, H3 | user-facing | encodings |
-| [`editDensityData`](./reference/actions/charts-data/#editdensitydata) | H3 | user-facing | core |
-| [`editDerivedData`](./reference/actions/charts-data/#editderiveddata) | H3 | user-facing | core |
-| [`editECDFData`](./reference/actions/statistics/#editecdfdata) | H1, H3 | user-facing | statistics |
-| [`editECDFPlot`](./reference/actions/charts-data/#editecdfplot) | H1, H3 | user-facing | charts |
-| [`editEdgeRoute`](./reference/actions/charts-data/#editedgeroute) | H3 | user-facing | core |
-| [`editEndpointPlot`](./reference/actions/charts-data/#editendpointplot) | H1, H3 | user-facing | charts |
-| [`editErrorBand`](./reference/actions/statistics/#editerrorband) | H1, H3 | user-facing | statistics |
-| [`editErrorBandBoundary`](./reference/actions/statistics/#editerrorbandboundary) | H1, H3 | user-facing | statistics |
-| [`editErrorBar`](./reference/actions/statistics/#editerrorbar) | H1, H3 | user-facing | statistics |
-| [`editFacetGuides`](./reference/actions/charts-data/#editfacetguides) | H3 | user-facing | composition |
-| [`editFacetHeaders`](./reference/actions/charts-data/#editfacetheaders) | H3 | user-facing | composition |
-| [`editFacetScales`](./reference/actions/charts-data/#editfacetscales) | H3 | user-facing | composition |
-| [`editFacetSource`](./reference/actions/charts-data/#editfacetsource) | H3 | user-facing | composition |
-| [`editFilteredData`](./reference/actions/charts-data/#editfiltereddata) | H3 | user-facing | core |
-| [`editFlattenData`](./reference/actions/statistics/#editflattendata) | H1, H3 | user-facing | statistics |
-| [`editFlowData`](./reference/actions/charts-data/#editflowdata) | H3 | user-facing | core |
-| [`editFlowLinks`](./reference/actions/marks/#editflowlinks) | H3 | user-facing | marks |
-| [`editFlowNodes`](./reference/actions/marks/#editflownodes) | H3 | user-facing | marks |
-| [`editFoldData`](./reference/actions/statistics/#editfolddata) | H1, H3 | user-facing | statistics |
-| [`editGeoAnnotation`](./reference/actions/marks/#editgeoannotation) | H3 | user-facing | marks |
-| [`editGeoJoinData`](./reference/actions/charts-data/#editgeojoindata) | H3 | user-facing | core |
-| [`editGeoLineMark`](./reference/actions/marks/#editgeolinemark) | H3 | user-facing | marks |
-| [`editGeoLODData`](./reference/actions/charts-data/#editgeoloddata) | H3 | user-facing | core |
-| [`editGeometryData`](./reference/actions/charts-data/#editgeometrydata) | H3 | user-facing | core |
-| [`editGeoPointMark`](./reference/actions/marks/#editgeopointmark) | H3 | user-facing | marks |
-| [`editGeoRouteData`](./reference/actions/charts-data/#editgeoroutedata) | H3 | user-facing | core |
-| [`editGeoShapeMark`](./reference/actions/marks/#editgeoshapemark) | H3 | user-facing | marks |
-| [`editGradientPlot`](./reference/actions/statistics/#editgradientplot) | H1, H3 | user-facing | statistics |
-| [`editGraphData`](./reference/actions/charts-data/#editgraphdata) | H3 | user-facing | core |
-| [`editGraphics`](./reference/actions/extension/#editgraphics) | H4 | primitive | primitives |
-| [`editGraphPlot`](./reference/actions/charts-data/#editgraphplot) | H1, H3 | user-facing | charts |
-| [`editGraticule`](./reference/actions/marks/#editgraticule) | H3 | user-facing | marks |
-| [`editGrid`](./reference/actions/guides/#editgrid) | H3 | user-facing | grid |
-| [`editHierarchyData`](./reference/actions/charts-data/#edithierarchydata) | H3 | user-facing | core |
-| [`editHorizon`](./reference/actions/encodings/#edithorizon) | H2, H3 | user-facing | encodings |
-| [`editHorizontalGrid`](./reference/actions/guides/#edithorizontalgrid) | H3 | user-facing | grid |
-| [`editImageMark`](./reference/actions/marks/#editimagemark) | H3 | user-facing | marks |
-| [`editImputedData`](./reference/actions/statistics/#editimputeddata) | H1, H3 | user-facing | statistics |
-| [`editInferredGraphData`](./reference/actions/charts-data/#editinferredgraphdata) | H3 | user-facing | core |
-| [`editIntervalData`](./reference/actions/statistics/#editintervaldata) | H1, H3 | user-facing | statistics |
-| [`editLayout`](./reference/actions/charts-data/#editlayout) | H3 | user-facing | core |
-| [`editLegend`](./reference/actions/guides/#editlegend) | H3 | user-facing | legend_and_title |
-| [`editLegendBlock`](./reference/actions/guides/#editlegendblock) | H3 | user-facing | legend_and_title |
-| [`editLegendBorder`](./reference/actions/guides/#editlegendborder) | H3 | user-facing | legend_and_title |
-| [`editLegendLabels`](./reference/actions/guides/#editlegendlabels) | H3 | user-facing | legend_and_title |
-| [`editLegendLayout`](./reference/actions/guides/#editlegendlayout) | H3 | user-facing | legend_and_title |
-| [`editLegendSymbols`](./reference/actions/guides/#editlegendsymbols) | H3 | user-facing | legend_and_title |
-| [`editLegendTitle`](./reference/actions/guides/#editlegendtitle) | H3 | user-facing | legend_and_title |
-| [`editLineMark`](./reference/actions/marks/#editlinemark) | H3 | user-facing | marks |
-| [`editLookupData`](./reference/actions/statistics/#editlookupdata) | H1, H3 | user-facing | statistics |
-| [`editMarkLabelPlacement`](./reference/actions/marks/#editmarklabelplacement) | H3 | user-facing | marks |
-| [`editMarkLabelSelection`](./reference/actions/marks/#editmarklabelselection) | H3 | user-facing | marks |
-| [`editMarkSelection`](./reference/actions/advanced/#editmarkselection) | H3 | advanced | mark-selection |
-| [`editNormalizedData`](./reference/actions/statistics/#editnormalizeddata) | H1, H3 | user-facing | statistics |
-| [`editOHLCPlot`](./reference/actions/marks/#editohlcplot) | H3 | user-facing | marks |
-| [`editOpacityScale`](./reference/actions/charts-data/#editopacityscale) | H3 | user-facing | core |
-| [`editOverlay`](./reference/actions/marks/#editoverlay) | H3 | user-facing | marks |
-| [`editParallelAxis`](./reference/actions/guides/#editparallelaxis) | H3 | user-facing | axes |
-| [`editParallelScale`](./reference/actions/charts-data/#editparallelscale) | H3 | user-facing | core |
-| [`editParameter`](./reference/actions/charts-data/#editparameter) | H3 | user-facing | core |
-| [`editPartitionPlot`](./reference/actions/charts-data/#editpartitionplot) | H1, H3 | user-facing | charts |
-| [`editPivotData`](./reference/actions/statistics/#editpivotdata) | H1, H3 | user-facing | statistics |
-| [`editPlot`](./reference/actions/charts-data/#editplot) | H3 | user-facing | charts |
-| [`editPointMark`](./reference/actions/marks/#editpointmark) | H3 | user-facing | marks |
-| [`editProjection`](./reference/actions/charts-data/#editprojection) | H3 | user-facing | core |
-| [`editPyramidPlot`](./reference/actions/marks/#editpyramidplot) | H3 | user-facing | marks |
-| [`editRadarPlot`](./reference/actions/charts-data/#editradarplot) | H1, H3 | user-facing | charts |
-| [`editRadialAxis`](./reference/actions/guides/#editradialaxis) | H3 | user-facing | axes |
-| [`editRadialAxisLabels`](./reference/actions/guides/#editradialaxislabels) | H3 | user-facing | axes |
-| [`editRadialAxisLine`](./reference/actions/guides/#editradialaxisline) | H3 | user-facing | axes |
-| [`editRadialAxisTicks`](./reference/actions/guides/#editradialaxisticks) | H3 | user-facing | axes |
-| [`editRadialAxisTitle`](./reference/actions/guides/#editradialaxistitle) | H3 | user-facing | axes |
-| [`editRadialGrid`](./reference/actions/guides/#editradialgrid) | H3 | user-facing | grid |
-| [`editRaincloudPlot`](./reference/actions/charts-data/#editraincloudplot) | H1, H3 | user-facing | charts |
-| [`editRectMark`](./reference/actions/marks/#editrectmark) | H3 | user-facing | marks |
-| [`editRegression`](./reference/actions/statistics/#editregression) | H1, H3 | user-facing | statistics |
-| [`editRegressionBand`](./reference/actions/statistics/#editregressionband) | H1, H3 | user-facing | statistics |
-| [`editRegressionData`](./reference/actions/charts-data/#editregressiondata) | H3 | user-facing | core |
-| [`editRegressionLine`](./reference/actions/statistics/#editregressionline) | H1, H3 | user-facing | statistics |
-| [`editRegressionStatisticsData`](./reference/actions/charts-data/#editregressionstatisticsdata) | H3 | user-facing | core |
-| [`editRScale`](./reference/actions/charts-data/#editrscale) | H3 | user-facing | core |
-| [`editRuleMark`](./reference/actions/marks/#editrulemark) | H3 | user-facing | marks |
-| [`editScale`](./reference/actions/charts-data/#editscale) | H3 | user-facing | core |
-| [`editSemantic`](./reference/actions/extension/#editsemantic) | H4 | primitive | primitives |
-| [`editShapeScale`](./reference/actions/charts-data/#editshapescale) | H3 | user-facing | core |
-| [`editSizeScale`](./reference/actions/charts-data/#editsizescale) | H3 | user-facing | core |
-| [`editSortedData`](./reference/actions/statistics/#editsorteddata) | H1, H3 | user-facing | statistics |
-| [`editStackData`](./reference/actions/statistics/#editstackdata) | H1, H3 | user-facing | statistics |
-| [`editStrokeDashScale`](./reference/actions/charts-data/#editstrokedashscale) | H3 | user-facing | core |
-| [`editStrokeScale`](./reference/actions/charts-data/#editstrokescale) | H3 | user-facing | core |
-| [`editStrokeWidthScale`](./reference/actions/charts-data/#editstrokewidthscale) | H3 | user-facing | core |
-| [`editSummaryData`](./reference/actions/statistics/#editsummarydata) | H1, H3 | user-facing | statistics |
-| [`editTablePlot`](./reference/actions/marks/#edittableplot) | H3 | user-facing | marks |
-| [`editTextMark`](./reference/actions/marks/#edittextmark) | H3 | user-facing | marks |
-| [`editThetaAxis`](./reference/actions/guides/#editthetaaxis) | H3 | user-facing | axes |
-| [`editThetaAxisLabels`](./reference/actions/guides/#editthetaaxislabels) | H3 | user-facing | axes |
-| [`editThetaAxisLine`](./reference/actions/guides/#editthetaaxisline) | H3 | user-facing | axes |
-| [`editThetaAxisTicks`](./reference/actions/guides/#editthetaaxisticks) | H3 | user-facing | axes |
-| [`editThetaAxisTitle`](./reference/actions/guides/#editthetaaxistitle) | H3 | user-facing | axes |
-| [`editThetaGrid`](./reference/actions/guides/#editthetagrid) | H3 | user-facing | grid |
-| [`editThetaScale`](./reference/actions/charts-data/#editthetascale) | H3 | user-facing | core |
-| [`editTickMark`](./reference/actions/marks/#edittickmark) | H3 | user-facing | marks |
-| [`editTimeUnitData`](./reference/actions/charts-data/#edittimeunitdata) | H3 | user-facing | core |
-| [`editTitle`](./reference/actions/guides/#edittitle) | H3 | user-facing | legend_and_title |
-| [`editTrailPlot`](./reference/actions/marks/#edittrailplot) | H3 | user-facing | marks |
-| [`editTreemapPlot`](./reference/actions/charts-data/#edittreemapplot) | H1, H3 | user-facing | charts |
-| [`editTreePlot`](./reference/actions/charts-data/#edittreeplot) | H1, H3 | user-facing | charts |
-| [`editVerticalGrid`](./reference/actions/guides/#editverticalgrid) | H3 | user-facing | grid |
-| [`editViolinPlot`](./reference/actions/statistics/#editviolinplot) | H1, H3 | user-facing | statistics |
-| [`editWaterfallPlot`](./reference/actions/marks/#editwaterfallplot) | H3 | user-facing | marks |
-| [`editWindowData`](./reference/actions/charts-data/#editwindowdata) | H3 | user-facing | core |
-| [`editXAxis`](./reference/actions/guides/#editxaxis) | H3 | user-facing | axes |
-| [`editXAxisLabels`](./reference/actions/guides/#editxaxislabels) | H3 | user-facing | axes |
-| [`editXAxisLine`](./reference/actions/guides/#editxaxisline) | H3 | user-facing | axes |
-| [`editXAxisTicks`](./reference/actions/guides/#editxaxisticks) | H3 | user-facing | axes |
-| [`editXAxisTicksAndLabels`](./reference/actions/guides/#editxaxisticksandlabels) | H3 | user-facing | axes |
-| [`editXAxisTitle`](./reference/actions/guides/#editxaxistitle) | H3 | user-facing | axes |
-| [`editXOffsetScale`](./reference/actions/charts-data/#editxoffsetscale) | H3 | user-facing | core |
-| [`editXScale`](./reference/actions/charts-data/#editxscale) | H3 | user-facing | core |
-| [`editYAxis`](./reference/actions/guides/#edityaxis) | H3 | user-facing | axes |
-| [`editYAxisLabels`](./reference/actions/guides/#edityaxislabels) | H3 | user-facing | axes |
-| [`editYAxisLine`](./reference/actions/guides/#edityaxisline) | H3 | user-facing | axes |
-| [`editYAxisTicks`](./reference/actions/guides/#edityaxisticks) | H3 | user-facing | axes |
-| [`editYAxisTicksAndLabels`](./reference/actions/guides/#edityaxisticksandlabels) | H3 | user-facing | axes |
-| [`editYAxisTitle`](./reference/actions/guides/#edityaxistitle) | H3 | user-facing | axes |
-| [`editYOffsetScale`](./reference/actions/charts-data/#edityoffsetscale) | H3 | user-facing | core |
-| [`editYScale`](./reference/actions/charts-data/#edityscale) | H3 | user-facing | core |
-| [`encodeAngle`](./reference/actions/encodings/#encodeangle) | H2 | user-facing | encodings |
-| [`encodeBarWidth`](./reference/actions/encodings/#encodebarwidth) | H2 | user-facing | encodings |
-| [`encodeChannels`](./reference/actions/advanced/#encodechannels) | H2 | advanced | encodings |
-| [`encodeColor`](./reference/actions/encodings/#encodecolor) | H2 | user-facing | encodings |
-| [`encodeDensity`](./reference/actions/encodings/#encodedensity) | H2 | user-facing | encodings |
-| [`encodeDx`](./reference/actions/encodings/#encodedx) | H2 | user-facing | encodings |
-| [`encodeDy`](./reference/actions/encodings/#encodedy) | H2 | user-facing | encodings |
-| [`encodeGroup`](./reference/actions/encodings/#encodegroup) | H2 | user-facing | encodings |
-| [`encodeHistogram`](./reference/actions/encodings/#encodehistogram) | H2 | user-facing | encodings |
-| [`encodeHorizon`](./reference/actions/encodings/#encodehorizon) | H2 | user-facing | encodings |
-| [`encodeOpacity`](./reference/actions/encodings/#encodeopacity) | H2 | user-facing | encodings |
-| [`encodeParallelCoordinates`](./reference/actions/encodings/#encodeparallelcoordinates) | H2 | user-facing | encodings |
-| [`encodePathOrder`](./reference/actions/encodings/#encodepathorder) | H2 | user-facing | encodings |
-| [`encodePointRadius`](./reference/actions/encodings/#encodepointradius) | H2 | user-facing | encodings |
-| [`encodeR`](./reference/actions/encodings/#encoder) | H2 | user-facing | encodings |
-| [`encodeRadius`](./reference/actions/encodings/#encoderadius) | H2 | user-facing | encodings |
-| [`encodeShape`](./reference/actions/encodings/#encodeshape) | H2 | user-facing | encodings |
-| [`encodeSize`](./reference/actions/encodings/#encodesize) | H2 | user-facing | encodings |
-| [`encodeStroke`](./reference/actions/encodings/#encodestroke) | H2 | user-facing | encodings |
-| [`encodeStrokeDash`](./reference/actions/encodings/#encodestrokedash) | H2 | user-facing | encodings |
-| [`encodeStrokeWidth`](./reference/actions/encodings/#encodestrokewidth) | H2 | user-facing | encodings |
-| [`encodeText`](./reference/actions/encodings/#encodetext) | H2 | user-facing | encodings |
-| [`encodeTheta`](./reference/actions/encodings/#encodetheta) | H2 | user-facing | encodings |
-| [`encodeX`](./reference/actions/encodings/#encodex) | H2 | user-facing | encodings |
-| [`encodeX2`](./reference/actions/encodings/#encodex2) | H2 | user-facing | encodings |
-| [`encodeXOffset`](./reference/actions/encodings/#encodexoffset) | H2 | user-facing | encodings |
-| [`encodeXRange`](./reference/actions/encodings/#encodexrange) | H2 | user-facing | encodings |
-| [`encodeY`](./reference/actions/encodings/#encodey) | H2 | user-facing | encodings |
-| [`encodeY2`](./reference/actions/encodings/#encodey2) | H2 | user-facing | encodings |
-| [`encodeYOffset`](./reference/actions/encodings/#encodeyoffset) | H2 | user-facing | encodings |
-| [`encodeYRange`](./reference/actions/encodings/#encodeyrange) | H2 | user-facing | encodings |
-| [`facet`](./reference/actions/charts-data/#facet) | H0 | user-facing | composition |
-| [`facetGrid`](./reference/actions/charts-data/#facetgrid) | H0 | user-facing | composition |
-| [`filterData`](./reference/actions/charts-data/#filterdata) | H2 | user-facing | core |
-| [`filterMarks`](./reference/actions/charts-data/#filtermarks) | H3 | user-facing | mark-selection |
-| [`fitCanvas`](./reference/actions/charts-data/#fitcanvas) | H3 | user-facing | core |
-| [`highlightMarks`](./reference/actions/charts-data/#highlightmarks) | H3 | user-facing | mark-selection |
-| [`insertCompositionChild`](./reference/actions/charts-data/#insertcompositionchild) | H3 | user-facing | composition |
-| [`jitterPoints`](./reference/actions/marks/#jitterpoints) | H3 | user-facing | marks |
-| [`layoutFlow`](./reference/actions/charts-data/#layoutflow) | H2 | user-facing | core |
-| [`layoutGraph`](./reference/actions/charts-data/#layoutgraph) | H2 | user-facing | core |
-| [`layoutHierarchy`](./reference/actions/charts-data/#layouthierarchy) | H2 | user-facing | core |
-| [`layoutLabels`](./reference/actions/marks/#layoutlabels) | H3 | user-facing | marks |
-| [`layoutSeries`](./reference/actions/encodings/#layoutseries) | H2 | user-facing | encodings |
-| [`navigateProjection`](./reference/actions/charts-data/#navigateprojection) | H3 | user-facing | core |
-| [`orderCategories`](./reference/actions/encodings/#ordercategories) | H2 | user-facing | encodings |
-| [`packPoints`](./reference/actions/marks/#packpoints) | H3 | user-facing | marks |
-| [`removeAnnotation`](./reference/actions/marks/#removeannotation) | H3 | user-facing | marks |
-| [`removeAxes`](./reference/actions/guides/#removeaxes) | H3 | user-facing | legend_and_title |
-| [`removeCategoryOrder`](./reference/actions/encodings/#removecategoryorder) | H2, H3 | user-facing | encodings |
-| [`removeCompositionChild`](./reference/actions/charts-data/#removecompositionchild) | H3 | user-facing | composition |
-| [`removeCoordinate`](./reference/actions/charts-data/#removecoordinate) | H3 | user-facing | core |
-| [`removeData`](./reference/actions/charts-data/#removedata) | H3 | user-facing | core |
-| [`removeEncoding`](./reference/actions/encodings/#removeencoding) | H2, H3 | user-facing | encodings |
-| [`removeFacet`](./reference/actions/charts-data/#removefacet) | H3 | user-facing | composition |
-| [`removeGrid`](./reference/actions/guides/#removegrid) | H3 | user-facing | grid |
-| [`removeGuides`](./reference/actions/guides/#removeguides) | H3 | user-facing | legend_and_title |
-| [`removeJitter`](./reference/actions/marks/#removejitter) | H3 | user-facing | marks |
-| [`removeLabelLayout`](./reference/actions/marks/#removelabellayout) | H3 | user-facing | marks |
-| [`removeLegend`](./reference/actions/guides/#removelegend) | H3 | user-facing | legend_and_title |
-| [`removeMark`](./reference/actions/marks/#removemark) | H3 | user-facing | marks |
-| [`removeMarkFilter`](./reference/actions/charts-data/#removemarkfilter) | H3 | user-facing | mark-selection |
-| [`removeMarkHighlight`](./reference/actions/charts-data/#removemarkhighlight) | H3 | user-facing | mark-selection |
-| [`removeMarkLabels`](./reference/actions/marks/#removemarklabels) | H3 | user-facing | marks |
-| [`removeMarkSelection`](./reference/actions/advanced/#removemarkselection) | H3 | advanced | mark-selection |
-| [`removeMarkVisibility`](./reference/actions/advanced/#removemarkvisibility) | H3 | advanced | mark-selection |
-| [`removeParallelAxes`](./reference/actions/guides/#removeparallelaxes) | H3 | user-facing | axes |
-| [`removeParallelAxis`](./reference/actions/guides/#removeparallelaxis) | H3 | user-facing | axes |
-| [`removeParameter`](./reference/actions/charts-data/#removeparameter) | H3 | user-facing | core |
-| [`removePathOrder`](./reference/actions/encodings/#removepathorder) | H2, H3 | user-facing | encodings |
-| [`removePointPacking`](./reference/actions/marks/#removepointpacking) | H3 | user-facing | marks |
-| [`removePointRadius`](./reference/actions/encodings/#removepointradius) | H2, H3 | user-facing | encodings |
-| [`removeRadialAxis`](./reference/actions/guides/#removeradialaxis) | H3 | user-facing | axes |
-| [`removeReferenceBand`](./reference/actions/marks/#removereferenceband) | H3 | user-facing | marks |
-| [`removeReferenceLine`](./reference/actions/marks/#removereferenceline) | H3 | user-facing | marks |
-| [`removeRegression`](./reference/actions/statistics/#removeregression) | H1, H3 | user-facing | statistics |
-| [`removeResource`](./reference/actions/charts-data/#removeresource) | H3 | user-facing | core |
-| [`removeScale`](./reference/actions/charts-data/#removescale) | H3 | user-facing | core |
-| [`removeStatisticalReference`](./reference/actions/marks/#removestatisticalreference) | H3 | user-facing | marks |
-| [`removeTextMetrics`](./reference/actions/charts-data/#removetextmetrics) | H3 | user-facing | core |
-| [`removeTheme`](./reference/actions/charts-data/#removetheme) | H3 | user-facing | core |
-| [`removeThetaAxis`](./reference/actions/guides/#removethetaaxis) | H3 | user-facing | axes |
-| [`removeTitle`](./reference/actions/guides/#removetitle) | H3 | user-facing | legend_and_title |
-| [`removeXAxis`](./reference/actions/guides/#removexaxis) | H3 | user-facing | axes |
-| [`removeYAxis`](./reference/actions/guides/#removeyaxis) | H3 | user-facing | axes |
-| [`reorderCompositionChildren`](./reference/actions/charts-data/#reordercompositionchildren) | H3 | user-facing | composition |
-| [`repeatCharts`](./reference/actions/charts-data/#repeatcharts) | H0 | user-facing | composition |
-| [`replaceCompositionChild`](./reference/actions/charts-data/#replacecompositionchild) | H3 | user-facing | composition |
-| [`replaceFontResource`](./reference/actions/charts-data/#replacefontresource) | H3 | user-facing | core |
-| [`replaceImageResource`](./reference/actions/charts-data/#replaceimageresource) | H3 | user-facing | core |
-| [`reviseData`](./reference/actions/charts-data/#revisedata) | H3 | user-facing | core |
-| [`selectMarks`](./reference/actions/advanced/#selectmarks) | H3 | advanced | mark-selection |
-| [`setMarkVisibility`](./reference/actions/advanced/#setmarkvisibility) | H3 | advanced | mark-selection |
-| [`switchCategoryMark`](./reference/actions/charts-data/#switchcategorymark) | H3 | user-facing | charts |
-| [`switchMark`](./reference/actions/charts-data/#switchmark) | H3 | user-facing | charts |
+| Action | API layer | Domain |
+| --- | --- | --- |
+| [`applyDataUpdate`](./reference/actions/charts-data/#applydataupdate) | user-facing | core |
+| [`applyGraphEdgeRoutesUpdate`](./reference/actions/charts-data/#applygraphedgeroutesupdate) | user-facing | core |
+| [`applyTextMetrics`](./reference/actions/charts-data/#applytextmetrics) | user-facing | core |
+| [`applyTheme`](./reference/actions/charts-data/#applytheme) | user-facing | core |
+| [`bindMarkData`](./reference/actions/charts-data/#bindmarkdata) | user-facing | core |
+| [`bundleGraphEdges`](./reference/actions/charts-data/#bundlegraphedges) | user-facing | core |
+| [`createAdjacentPlot`](./reference/actions/charts-data/#createadjacentplot) | user-facing | composition |
+| [`createAnnotation`](./reference/actions/marks/#createannotation) | user-facing | marks |
+| [`createArcMark`](./reference/actions/marks/#createarcmark) | user-facing | marks |
+| [`createAreaMark`](./reference/actions/marks/#createareamark) | user-facing | marks |
+| [`createAreaPlot`](./reference/actions/charts-data/#createareaplot) | user-facing | charts |
+| [`createAxes`](./reference/actions/guides/#createaxes) | user-facing | axes |
+| [`createBarMark`](./reference/actions/marks/#createbarmark) | user-facing | marks |
+| [`createBarPlot`](./reference/actions/charts-data/#createbarplot) | user-facing | charts |
+| [`createBeeswarmPlot`](./reference/actions/charts-data/#createbeeswarmplot) | user-facing | charts |
+| [`createBin2DData`](./reference/actions/charts-data/#createbin2ddata) | user-facing | core |
+| [`createBinData`](./reference/actions/statistics/#createbindata) | user-facing | statistics |
+| [`createBoxPlot`](./reference/actions/statistics/#createboxplot) | user-facing | statistics |
+| [`createCalendarLayout`](./reference/actions/charts-data/#createcalendarlayout) | user-facing | core |
+| [`createCalendarPlot`](./reference/actions/marks/#createcalendarplot) | user-facing | marks |
+| [`createCanvas`](./reference/actions/charts-data/#createcanvas) | user-facing | core |
+| [`createCompleteData`](./reference/actions/statistics/#createcompletedata) | user-facing | statistics |
+| [`createComputedData`](./reference/actions/statistics/#createcomputeddata) | user-facing | statistics |
+| [`createContourData`](./reference/actions/charts-data/#createcontourdata) | user-facing | core |
+| [`createContourMark`](./reference/actions/marks/#createcontourmark) | user-facing | marks |
+| [`createCoordinate`](./reference/actions/charts-data/#createcoordinate) | user-facing | core |
+| [`createData`](./reference/actions/charts-data/#createdata) | user-facing | core |
+| [`createDensityContourData`](./reference/actions/charts-data/#createdensitycontourdata) | user-facing | core |
+| [`createDensityData`](./reference/actions/charts-data/#createdensitydata) | user-facing | core |
+| [`createDensityPlot`](./reference/actions/statistics/#createdensityplot) | user-facing | statistics |
+| [`createDerivedData`](./reference/actions/charts-data/#createderiveddata) | user-facing | core |
+| [`createDotPlot`](./reference/actions/charts-data/#createdotplot) | user-facing | charts |
+| [`createDumbbellPlot`](./reference/actions/charts-data/#createdumbbellplot) | user-facing | charts |
+| [`createECDFData`](./reference/actions/statistics/#createecdfdata) | user-facing | statistics |
+| [`createECDFPlot`](./reference/actions/charts-data/#createecdfplot) | user-facing | charts |
+| [`createErrorBand`](./reference/actions/statistics/#createerrorband) | user-facing | statistics |
+| [`createErrorBar`](./reference/actions/statistics/#createerrorbar) | user-facing | statistics |
+| [`createFlattenData`](./reference/actions/statistics/#createflattendata) | user-facing | statistics |
+| [`createFlowData`](./reference/actions/charts-data/#createflowdata) | user-facing | core |
+| [`createFlowLinks`](./reference/actions/marks/#createflowlinks) | user-facing | marks |
+| [`createFlowNodes`](./reference/actions/marks/#createflownodes) | user-facing | marks |
+| [`createFoldData`](./reference/actions/statistics/#createfolddata) | user-facing | statistics |
+| [`createFontResource`](./reference/actions/charts-data/#createfontresource) | user-facing | core |
+| [`createGeoAnnotation`](./reference/actions/marks/#creategeoannotation) | user-facing | marks |
+| [`createGeoJoinData`](./reference/actions/charts-data/#creategeojoindata) | user-facing | core |
+| [`createGeoLineMark`](./reference/actions/marks/#creategeolinemark) | user-facing | marks |
+| [`createGeoLODData`](./reference/actions/charts-data/#creategeoloddata) | user-facing | core |
+| [`createGeometryData`](./reference/actions/charts-data/#creategeometrydata) | user-facing | core |
+| [`createGeoPointMark`](./reference/actions/marks/#creategeopointmark) | user-facing | marks |
+| [`createGeoRouteData`](./reference/actions/charts-data/#creategeoroutedata) | user-facing | core |
+| [`createGeoShapeMark`](./reference/actions/marks/#creategeoshapemark) | user-facing | marks |
+| [`createGradientPlot`](./reference/actions/statistics/#creategradientplot) | user-facing | statistics |
+| [`createGraphData`](./reference/actions/charts-data/#creategraphdata) | user-facing | core |
+| [`createGraphics`](./reference/actions/extension/#creategraphics) | primitive | primitives |
+| [`createGraphPlot`](./reference/actions/charts-data/#creategraphplot) | user-facing | charts |
+| [`createGraticule`](./reference/actions/marks/#creategraticule) | user-facing | marks |
+| [`createGrid`](./reference/actions/guides/#creategrid) | user-facing | grid |
+| [`createGuides`](./reference/actions/guides/#createguides) | user-facing | legend_and_title |
+| [`createHeatmap`](./reference/actions/charts-data/#createheatmap) | user-facing | charts |
+| [`createHierarchyData`](./reference/actions/charts-data/#createhierarchydata) | user-facing | core |
+| [`createHistogram`](./reference/actions/charts-data/#createhistogram) | user-facing | charts |
+| [`createHorizonPlot`](./reference/actions/statistics/#createhorizonplot) | user-facing | statistics |
+| [`createHorizontalGrid`](./reference/actions/guides/#createhorizontalgrid) | user-facing | grid |
+| [`createImageMark`](./reference/actions/marks/#createimagemark) | user-facing | marks |
+| [`createImageResource`](./reference/actions/charts-data/#createimageresource) | user-facing | core |
+| [`createImputedData`](./reference/actions/statistics/#createimputeddata) | user-facing | statistics |
+| [`createInferredGraphData`](./reference/actions/charts-data/#createinferredgraphdata) | user-facing | core |
+| [`createIntervalData`](./reference/actions/statistics/#createintervaldata) | user-facing | statistics |
+| [`createIntervalPlot`](./reference/actions/charts-data/#createintervalplot) | user-facing | charts |
+| [`createLayerPlot`](./reference/actions/charts-data/#createlayerplot) | user-facing | composition |
+| [`createLegend`](./reference/actions/guides/#createlegend) | user-facing | legend_and_title |
+| [`createLineMark`](./reference/actions/marks/#createlinemark) | user-facing | marks |
+| [`createLinePlot`](./reference/actions/charts-data/#createlineplot) | user-facing | charts |
+| [`createLollipopPlot`](./reference/actions/charts-data/#createlollipopplot) | user-facing | charts |
+| [`createLookupData`](./reference/actions/statistics/#createlookupdata) | user-facing | statistics |
+| [`createMarkLabels`](./reference/actions/marks/#createmarklabels) | user-facing | marks |
+| [`createNormalizedData`](./reference/actions/statistics/#createnormalizeddata) | user-facing | statistics |
+| [`createOHLCPlot`](./reference/actions/marks/#createohlcplot) | user-facing | marks |
+| [`createOverlay`](./reference/actions/marks/#createoverlay) | user-facing | marks |
+| [`createParallelAxes`](./reference/actions/guides/#createparallelaxes) | user-facing | axes |
+| [`createParallelAxis`](./reference/actions/guides/#createparallelaxis) | user-facing | axes |
+| [`createParallelCoordinates`](./reference/actions/charts-data/#createparallelcoordinates) | user-facing | charts |
+| [`createParameter`](./reference/actions/charts-data/#createparameter) | user-facing | core |
+| [`createPartitionPlot`](./reference/actions/charts-data/#createpartitionplot) | user-facing | charts |
+| [`createPiePlot`](./reference/actions/charts-data/#createpieplot) | user-facing | charts |
+| [`createPivotData`](./reference/actions/statistics/#createpivotdata) | user-facing | statistics |
+| [`createPointMark`](./reference/actions/marks/#createpointmark) | user-facing | marks |
+| [`createPolarLinePlot`](./reference/actions/charts-data/#createpolarlineplot) | user-facing | charts |
+| [`createPolarScatterPlot`](./reference/actions/charts-data/#createpolarscatterplot) | user-facing | charts |
+| [`createProjection`](./reference/actions/charts-data/#createprojection) | user-facing | core |
+| [`createPyramidPlot`](./reference/actions/marks/#createpyramidplot) | user-facing | marks |
+| [`createRadarPlot`](./reference/actions/charts-data/#createradarplot) | user-facing | charts |
+| [`createRadialAxis`](./reference/actions/guides/#createradialaxis) | user-facing | axes |
+| [`createRadialAxisLabels`](./reference/actions/guides/#createradialaxislabels) | user-facing | axes |
+| [`createRadialAxisLine`](./reference/actions/guides/#createradialaxisline) | user-facing | axes |
+| [`createRadialAxisTicks`](./reference/actions/guides/#createradialaxisticks) | user-facing | axes |
+| [`createRadialAxisTitle`](./reference/actions/guides/#createradialaxistitle) | user-facing | axes |
+| [`createRadialBarPlot`](./reference/actions/charts-data/#createradialbarplot) | user-facing | charts |
+| [`createRadialGrid`](./reference/actions/guides/#createradialgrid) | user-facing | grid |
+| [`createRaincloudPlot`](./reference/actions/charts-data/#createraincloudplot) | user-facing | charts |
+| [`createRectMark`](./reference/actions/marks/#createrectmark) | user-facing | marks |
+| [`createReferenceBand`](./reference/actions/marks/#createreferenceband) | user-facing | marks |
+| [`createReferenceLine`](./reference/actions/marks/#createreferenceline) | user-facing | marks |
+| [`createRegression`](./reference/actions/statistics/#createregression) | user-facing | statistics |
+| [`createRegressionBand`](./reference/actions/statistics/#createregressionband) | user-facing | statistics |
+| [`createRegressionData`](./reference/actions/charts-data/#createregressiondata) | user-facing | core |
+| [`createRegressionLine`](./reference/actions/statistics/#createregressionline) | user-facing | statistics |
+| [`createRegressionPlot`](./reference/actions/charts-data/#createregressionplot) | user-facing | charts |
+| [`createRegressionStatisticsData`](./reference/actions/charts-data/#createregressionstatisticsdata) | user-facing | core |
+| [`createRosePlot`](./reference/actions/charts-data/#createroseplot) | user-facing | charts |
+| [`createRugPlot`](./reference/actions/charts-data/#createrugplot) | user-facing | charts |
+| [`createRuleMark`](./reference/actions/marks/#createrulemark) | user-facing | marks |
+| [`createScale`](./reference/actions/charts-data/#createscale) | user-facing | core |
+| [`createScatterPlot`](./reference/actions/charts-data/#createscatterplot) | user-facing | charts |
+| [`createSortedData`](./reference/actions/statistics/#createsorteddata) | user-facing | statistics |
+| [`createStackData`](./reference/actions/statistics/#createstackdata) | user-facing | statistics |
+| [`createStatisticalReference`](./reference/actions/marks/#createstatisticalreference) | user-facing | marks |
+| [`createStripPlot`](./reference/actions/charts-data/#createstripplot) | user-facing | charts |
+| [`createSummaryData`](./reference/actions/statistics/#createsummarydata) | user-facing | statistics |
+| [`createTablePlot`](./reference/actions/marks/#createtableplot) | user-facing | marks |
+| [`createTextMark`](./reference/actions/marks/#createtextmark) | user-facing | marks |
+| [`createTextPlot`](./reference/actions/charts-data/#createtextplot) | user-facing | charts |
+| [`createThetaAxis`](./reference/actions/guides/#createthetaaxis) | user-facing | axes |
+| [`createThetaAxisLabels`](./reference/actions/guides/#createthetaaxislabels) | user-facing | axes |
+| [`createThetaAxisLine`](./reference/actions/guides/#createthetaaxisline) | user-facing | axes |
+| [`createThetaAxisTicks`](./reference/actions/guides/#createthetaaxisticks) | user-facing | axes |
+| [`createThetaAxisTitle`](./reference/actions/guides/#createthetaaxistitle) | user-facing | axes |
+| [`createThetaGrid`](./reference/actions/guides/#createthetagrid) | user-facing | grid |
+| [`createTickMark`](./reference/actions/marks/#createtickmark) | user-facing | marks |
+| [`createTimeUnitData`](./reference/actions/charts-data/#createtimeunitdata) | user-facing | core |
+| [`createTitle`](./reference/actions/guides/#createtitle) | user-facing | legend_and_title |
+| [`createTrailPlot`](./reference/actions/marks/#createtrailplot) | user-facing | marks |
+| [`createTreemapPlot`](./reference/actions/charts-data/#createtreemapplot) | user-facing | charts |
+| [`createTreePlot`](./reference/actions/charts-data/#createtreeplot) | user-facing | charts |
+| [`createVerticalGrid`](./reference/actions/guides/#createverticalgrid) | user-facing | grid |
+| [`createViolinPlot`](./reference/actions/statistics/#createviolinplot) | user-facing | statistics |
+| [`createWaterfallPlot`](./reference/actions/marks/#createwaterfallplot) | user-facing | marks |
+| [`createWindowData`](./reference/actions/charts-data/#createwindowdata) | user-facing | core |
+| [`createXAxis`](./reference/actions/guides/#createxaxis) | user-facing | axes |
+| [`createXAxisLabels`](./reference/actions/guides/#createxaxislabels) | user-facing | axes |
+| [`createXAxisLine`](./reference/actions/guides/#createxaxisline) | user-facing | axes |
+| [`createXAxisTicks`](./reference/actions/guides/#createxaxisticks) | user-facing | axes |
+| [`createXAxisTicksAndLabels`](./reference/actions/guides/#createxaxisticksandlabels) | user-facing | axes |
+| [`createXAxisTitle`](./reference/actions/guides/#createxaxistitle) | user-facing | axes |
+| [`createYAxis`](./reference/actions/guides/#createyaxis) | user-facing | axes |
+| [`createYAxisLabels`](./reference/actions/guides/#createyaxislabels) | user-facing | axes |
+| [`createYAxisLine`](./reference/actions/guides/#createyaxisline) | user-facing | axes |
+| [`createYAxisTicks`](./reference/actions/guides/#createyaxisticks) | user-facing | axes |
+| [`createYAxisTicksAndLabels`](./reference/actions/guides/#createyaxisticksandlabels) | user-facing | axes |
+| [`createYAxisTitle`](./reference/actions/guides/#createyaxistitle) | user-facing | axes |
+| [`editAnnotation`](./reference/actions/marks/#editannotation) | user-facing | marks |
+| [`editArcMark`](./reference/actions/marks/#editarcmark) | user-facing | marks |
+| [`editAreaMark`](./reference/actions/marks/#editareamark) | user-facing | marks |
+| [`editAxes`](./reference/actions/guides/#editaxes) | user-facing | axes |
+| [`editBarMark`](./reference/actions/marks/#editbarmark) | user-facing | marks |
+| [`editBin2DData`](./reference/actions/charts-data/#editbin2ddata) | user-facing | core |
+| [`editBinData`](./reference/actions/statistics/#editbindata) | user-facing | statistics |
+| [`editBoxPlot`](./reference/actions/statistics/#editboxplot) | user-facing | statistics |
+| [`editCalendarPlot`](./reference/actions/marks/#editcalendarplot) | user-facing | marks |
+| [`editCanvas`](./reference/actions/charts-data/#editcanvas) | user-facing | core |
+| [`editColorScale`](./reference/actions/charts-data/#editcolorscale) | user-facing | core |
+| [`editCompleteData`](./reference/actions/statistics/#editcompletedata) | user-facing | statistics |
+| [`editCompositionLayout`](./reference/actions/charts-data/#editcompositionlayout) | user-facing | composition |
+| [`editCompositionScales`](./reference/actions/charts-data/#editcompositionscales) | user-facing | composition |
+| [`editComputedData`](./reference/actions/statistics/#editcomputeddata) | user-facing | statistics |
+| [`editContourData`](./reference/actions/charts-data/#editcontourdata) | user-facing | core |
+| [`editContourMark`](./reference/actions/marks/#editcontourmark) | user-facing | marks |
+| [`editCoordinate`](./reference/actions/charts-data/#editcoordinate) | user-facing | core |
+| [`editDensity`](./reference/actions/encodings/#editdensity) | user-facing | encodings |
+| [`editDensityData`](./reference/actions/charts-data/#editdensitydata) | user-facing | core |
+| [`editDerivedData`](./reference/actions/charts-data/#editderiveddata) | user-facing | core |
+| [`editECDFData`](./reference/actions/statistics/#editecdfdata) | user-facing | statistics |
+| [`editECDFPlot`](./reference/actions/charts-data/#editecdfplot) | user-facing | charts |
+| [`editEdgeRoute`](./reference/actions/charts-data/#editedgeroute) | user-facing | core |
+| [`editEndpointPlot`](./reference/actions/charts-data/#editendpointplot) | user-facing | charts |
+| [`editErrorBand`](./reference/actions/statistics/#editerrorband) | user-facing | statistics |
+| [`editErrorBandBoundary`](./reference/actions/statistics/#editerrorbandboundary) | user-facing | statistics |
+| [`editErrorBar`](./reference/actions/statistics/#editerrorbar) | user-facing | statistics |
+| [`editFacetGuides`](./reference/actions/charts-data/#editfacetguides) | user-facing | composition |
+| [`editFacetHeaders`](./reference/actions/charts-data/#editfacetheaders) | user-facing | composition |
+| [`editFacetScales`](./reference/actions/charts-data/#editfacetscales) | user-facing | composition |
+| [`editFacetSource`](./reference/actions/charts-data/#editfacetsource) | user-facing | composition |
+| [`editFilteredData`](./reference/actions/charts-data/#editfiltereddata) | user-facing | core |
+| [`editFlattenData`](./reference/actions/statistics/#editflattendata) | user-facing | statistics |
+| [`editFlowData`](./reference/actions/charts-data/#editflowdata) | user-facing | core |
+| [`editFlowLinks`](./reference/actions/marks/#editflowlinks) | user-facing | marks |
+| [`editFlowNodes`](./reference/actions/marks/#editflownodes) | user-facing | marks |
+| [`editFoldData`](./reference/actions/statistics/#editfolddata) | user-facing | statistics |
+| [`editGeoAnnotation`](./reference/actions/marks/#editgeoannotation) | user-facing | marks |
+| [`editGeoJoinData`](./reference/actions/charts-data/#editgeojoindata) | user-facing | core |
+| [`editGeoLineMark`](./reference/actions/marks/#editgeolinemark) | user-facing | marks |
+| [`editGeoLODData`](./reference/actions/charts-data/#editgeoloddata) | user-facing | core |
+| [`editGeometryData`](./reference/actions/charts-data/#editgeometrydata) | user-facing | core |
+| [`editGeoPointMark`](./reference/actions/marks/#editgeopointmark) | user-facing | marks |
+| [`editGeoRouteData`](./reference/actions/charts-data/#editgeoroutedata) | user-facing | core |
+| [`editGeoShapeMark`](./reference/actions/marks/#editgeoshapemark) | user-facing | marks |
+| [`editGradientPlot`](./reference/actions/statistics/#editgradientplot) | user-facing | statistics |
+| [`editGraphData`](./reference/actions/charts-data/#editgraphdata) | user-facing | core |
+| [`editGraphics`](./reference/actions/extension/#editgraphics) | primitive | primitives |
+| [`editGraphPlot`](./reference/actions/charts-data/#editgraphplot) | user-facing | charts |
+| [`editGraticule`](./reference/actions/marks/#editgraticule) | user-facing | marks |
+| [`editGrid`](./reference/actions/guides/#editgrid) | user-facing | grid |
+| [`editHierarchyData`](./reference/actions/charts-data/#edithierarchydata) | user-facing | core |
+| [`editHorizon`](./reference/actions/encodings/#edithorizon) | user-facing | encodings |
+| [`editHorizontalGrid`](./reference/actions/guides/#edithorizontalgrid) | user-facing | grid |
+| [`editImageMark`](./reference/actions/marks/#editimagemark) | user-facing | marks |
+| [`editImputedData`](./reference/actions/statistics/#editimputeddata) | user-facing | statistics |
+| [`editInferredGraphData`](./reference/actions/charts-data/#editinferredgraphdata) | user-facing | core |
+| [`editIntervalData`](./reference/actions/statistics/#editintervaldata) | user-facing | statistics |
+| [`editLayout`](./reference/actions/charts-data/#editlayout) | user-facing | core |
+| [`editLegend`](./reference/actions/guides/#editlegend) | user-facing | legend_and_title |
+| [`editLegendBlock`](./reference/actions/guides/#editlegendblock) | user-facing | legend_and_title |
+| [`editLegendBorder`](./reference/actions/guides/#editlegendborder) | user-facing | legend_and_title |
+| [`editLegendLabels`](./reference/actions/guides/#editlegendlabels) | user-facing | legend_and_title |
+| [`editLegendLayout`](./reference/actions/guides/#editlegendlayout) | user-facing | legend_and_title |
+| [`editLegendSymbols`](./reference/actions/guides/#editlegendsymbols) | user-facing | legend_and_title |
+| [`editLegendTitle`](./reference/actions/guides/#editlegendtitle) | user-facing | legend_and_title |
+| [`editLineMark`](./reference/actions/marks/#editlinemark) | user-facing | marks |
+| [`editLookupData`](./reference/actions/statistics/#editlookupdata) | user-facing | statistics |
+| [`editMarkLabelPlacement`](./reference/actions/marks/#editmarklabelplacement) | user-facing | marks |
+| [`editMarkLabelSelection`](./reference/actions/marks/#editmarklabelselection) | user-facing | marks |
+| [`editMarkSelection`](./reference/actions/advanced/#editmarkselection) | advanced | mark-selection |
+| [`editNormalizedData`](./reference/actions/statistics/#editnormalizeddata) | user-facing | statistics |
+| [`editOHLCPlot`](./reference/actions/marks/#editohlcplot) | user-facing | marks |
+| [`editOpacityScale`](./reference/actions/charts-data/#editopacityscale) | user-facing | core |
+| [`editOverlay`](./reference/actions/marks/#editoverlay) | user-facing | marks |
+| [`editParallelAxis`](./reference/actions/guides/#editparallelaxis) | user-facing | axes |
+| [`editParallelScale`](./reference/actions/charts-data/#editparallelscale) | user-facing | core |
+| [`editParameter`](./reference/actions/charts-data/#editparameter) | user-facing | core |
+| [`editPartitionPlot`](./reference/actions/charts-data/#editpartitionplot) | user-facing | charts |
+| [`editPivotData`](./reference/actions/statistics/#editpivotdata) | user-facing | statistics |
+| [`editPlot`](./reference/actions/charts-data/#editplot) | user-facing | charts |
+| [`editPointMark`](./reference/actions/marks/#editpointmark) | user-facing | marks |
+| [`editProjection`](./reference/actions/charts-data/#editprojection) | user-facing | core |
+| [`editPyramidPlot`](./reference/actions/marks/#editpyramidplot) | user-facing | marks |
+| [`editRadarPlot`](./reference/actions/charts-data/#editradarplot) | user-facing | charts |
+| [`editRadialAxis`](./reference/actions/guides/#editradialaxis) | user-facing | axes |
+| [`editRadialAxisLabels`](./reference/actions/guides/#editradialaxislabels) | user-facing | axes |
+| [`editRadialAxisLine`](./reference/actions/guides/#editradialaxisline) | user-facing | axes |
+| [`editRadialAxisTicks`](./reference/actions/guides/#editradialaxisticks) | user-facing | axes |
+| [`editRadialAxisTitle`](./reference/actions/guides/#editradialaxistitle) | user-facing | axes |
+| [`editRadialGrid`](./reference/actions/guides/#editradialgrid) | user-facing | grid |
+| [`editRaincloudPlot`](./reference/actions/charts-data/#editraincloudplot) | user-facing | charts |
+| [`editRectMark`](./reference/actions/marks/#editrectmark) | user-facing | marks |
+| [`editRegression`](./reference/actions/statistics/#editregression) | user-facing | statistics |
+| [`editRegressionBand`](./reference/actions/statistics/#editregressionband) | user-facing | statistics |
+| [`editRegressionData`](./reference/actions/charts-data/#editregressiondata) | user-facing | core |
+| [`editRegressionLine`](./reference/actions/statistics/#editregressionline) | user-facing | statistics |
+| [`editRegressionStatisticsData`](./reference/actions/charts-data/#editregressionstatisticsdata) | user-facing | core |
+| [`editRScale`](./reference/actions/charts-data/#editrscale) | user-facing | core |
+| [`editRuleMark`](./reference/actions/marks/#editrulemark) | user-facing | marks |
+| [`editScale`](./reference/actions/charts-data/#editscale) | user-facing | core |
+| [`editSemantic`](./reference/actions/extension/#editsemantic) | primitive | primitives |
+| [`editShapeScale`](./reference/actions/charts-data/#editshapescale) | user-facing | core |
+| [`editSizeScale`](./reference/actions/charts-data/#editsizescale) | user-facing | core |
+| [`editSortedData`](./reference/actions/statistics/#editsorteddata) | user-facing | statistics |
+| [`editStackData`](./reference/actions/statistics/#editstackdata) | user-facing | statistics |
+| [`editStrokeDashScale`](./reference/actions/charts-data/#editstrokedashscale) | user-facing | core |
+| [`editStrokeScale`](./reference/actions/charts-data/#editstrokescale) | user-facing | core |
+| [`editStrokeWidthScale`](./reference/actions/charts-data/#editstrokewidthscale) | user-facing | core |
+| [`editSummaryData`](./reference/actions/statistics/#editsummarydata) | user-facing | statistics |
+| [`editTablePlot`](./reference/actions/marks/#edittableplot) | user-facing | marks |
+| [`editTextMark`](./reference/actions/marks/#edittextmark) | user-facing | marks |
+| [`editThetaAxis`](./reference/actions/guides/#editthetaaxis) | user-facing | axes |
+| [`editThetaAxisLabels`](./reference/actions/guides/#editthetaaxislabels) | user-facing | axes |
+| [`editThetaAxisLine`](./reference/actions/guides/#editthetaaxisline) | user-facing | axes |
+| [`editThetaAxisTicks`](./reference/actions/guides/#editthetaaxisticks) | user-facing | axes |
+| [`editThetaAxisTitle`](./reference/actions/guides/#editthetaaxistitle) | user-facing | axes |
+| [`editThetaGrid`](./reference/actions/guides/#editthetagrid) | user-facing | grid |
+| [`editThetaScale`](./reference/actions/charts-data/#editthetascale) | user-facing | core |
+| [`editTickMark`](./reference/actions/marks/#edittickmark) | user-facing | marks |
+| [`editTimeUnitData`](./reference/actions/charts-data/#edittimeunitdata) | user-facing | core |
+| [`editTitle`](./reference/actions/guides/#edittitle) | user-facing | legend_and_title |
+| [`editTrailPlot`](./reference/actions/marks/#edittrailplot) | user-facing | marks |
+| [`editTreemapPlot`](./reference/actions/charts-data/#edittreemapplot) | user-facing | charts |
+| [`editTreePlot`](./reference/actions/charts-data/#edittreeplot) | user-facing | charts |
+| [`editVerticalGrid`](./reference/actions/guides/#editverticalgrid) | user-facing | grid |
+| [`editViolinPlot`](./reference/actions/statistics/#editviolinplot) | user-facing | statistics |
+| [`editWaterfallPlot`](./reference/actions/marks/#editwaterfallplot) | user-facing | marks |
+| [`editWindowData`](./reference/actions/charts-data/#editwindowdata) | user-facing | core |
+| [`editXAxis`](./reference/actions/guides/#editxaxis) | user-facing | axes |
+| [`editXAxisLabels`](./reference/actions/guides/#editxaxislabels) | user-facing | axes |
+| [`editXAxisLine`](./reference/actions/guides/#editxaxisline) | user-facing | axes |
+| [`editXAxisTicks`](./reference/actions/guides/#editxaxisticks) | user-facing | axes |
+| [`editXAxisTicksAndLabels`](./reference/actions/guides/#editxaxisticksandlabels) | user-facing | axes |
+| [`editXAxisTitle`](./reference/actions/guides/#editxaxistitle) | user-facing | axes |
+| [`editXOffsetScale`](./reference/actions/charts-data/#editxoffsetscale) | user-facing | core |
+| [`editXScale`](./reference/actions/charts-data/#editxscale) | user-facing | core |
+| [`editYAxis`](./reference/actions/guides/#edityaxis) | user-facing | axes |
+| [`editYAxisLabels`](./reference/actions/guides/#edityaxislabels) | user-facing | axes |
+| [`editYAxisLine`](./reference/actions/guides/#edityaxisline) | user-facing | axes |
+| [`editYAxisTicks`](./reference/actions/guides/#edityaxisticks) | user-facing | axes |
+| [`editYAxisTicksAndLabels`](./reference/actions/guides/#edityaxisticksandlabels) | user-facing | axes |
+| [`editYAxisTitle`](./reference/actions/guides/#edityaxistitle) | user-facing | axes |
+| [`editYOffsetScale`](./reference/actions/charts-data/#edityoffsetscale) | user-facing | core |
+| [`editYScale`](./reference/actions/charts-data/#edityscale) | user-facing | core |
+| [`encodeAngle`](./reference/actions/encodings/#encodeangle) | user-facing | encodings |
+| [`encodeBarWidth`](./reference/actions/encodings/#encodebarwidth) | user-facing | encodings |
+| [`encodeChannels`](./reference/actions/advanced/#encodechannels) | advanced | encodings |
+| [`encodeColor`](./reference/actions/encodings/#encodecolor) | user-facing | encodings |
+| [`encodeDensity`](./reference/actions/encodings/#encodedensity) | user-facing | encodings |
+| [`encodeDx`](./reference/actions/encodings/#encodedx) | user-facing | encodings |
+| [`encodeDy`](./reference/actions/encodings/#encodedy) | user-facing | encodings |
+| [`encodeGroup`](./reference/actions/encodings/#encodegroup) | user-facing | encodings |
+| [`encodeHistogram`](./reference/actions/encodings/#encodehistogram) | user-facing | encodings |
+| [`encodeHorizon`](./reference/actions/encodings/#encodehorizon) | user-facing | encodings |
+| [`encodeOpacity`](./reference/actions/encodings/#encodeopacity) | user-facing | encodings |
+| [`encodeParallelCoordinates`](./reference/actions/encodings/#encodeparallelcoordinates) | user-facing | encodings |
+| [`encodePathOrder`](./reference/actions/encodings/#encodepathorder) | user-facing | encodings |
+| [`encodePointRadius`](./reference/actions/encodings/#encodepointradius) | user-facing | encodings |
+| [`encodeR`](./reference/actions/encodings/#encoder) | user-facing | encodings |
+| [`encodeRadius`](./reference/actions/encodings/#encoderadius) | user-facing | encodings |
+| [`encodeShape`](./reference/actions/encodings/#encodeshape) | user-facing | encodings |
+| [`encodeSize`](./reference/actions/encodings/#encodesize) | user-facing | encodings |
+| [`encodeStroke`](./reference/actions/encodings/#encodestroke) | user-facing | encodings |
+| [`encodeStrokeDash`](./reference/actions/encodings/#encodestrokedash) | user-facing | encodings |
+| [`encodeStrokeWidth`](./reference/actions/encodings/#encodestrokewidth) | user-facing | encodings |
+| [`encodeText`](./reference/actions/encodings/#encodetext) | user-facing | encodings |
+| [`encodeTheta`](./reference/actions/encodings/#encodetheta) | user-facing | encodings |
+| [`encodeX`](./reference/actions/encodings/#encodex) | user-facing | encodings |
+| [`encodeX2`](./reference/actions/encodings/#encodex2) | user-facing | encodings |
+| [`encodeXOffset`](./reference/actions/encodings/#encodexoffset) | user-facing | encodings |
+| [`encodeXRange`](./reference/actions/encodings/#encodexrange) | user-facing | encodings |
+| [`encodeY`](./reference/actions/encodings/#encodey) | user-facing | encodings |
+| [`encodeY2`](./reference/actions/encodings/#encodey2) | user-facing | encodings |
+| [`encodeYOffset`](./reference/actions/encodings/#encodeyoffset) | user-facing | encodings |
+| [`encodeYRange`](./reference/actions/encodings/#encodeyrange) | user-facing | encodings |
+| [`facet`](./reference/actions/charts-data/#facet) | user-facing | composition |
+| [`facetGrid`](./reference/actions/charts-data/#facetgrid) | user-facing | composition |
+| [`filterData`](./reference/actions/charts-data/#filterdata) | user-facing | core |
+| [`filterMarks`](./reference/actions/charts-data/#filtermarks) | user-facing | mark-selection |
+| [`fitCanvas`](./reference/actions/charts-data/#fitcanvas) | user-facing | core |
+| [`highlightMarks`](./reference/actions/charts-data/#highlightmarks) | user-facing | mark-selection |
+| [`insertCompositionChild`](./reference/actions/charts-data/#insertcompositionchild) | user-facing | composition |
+| [`jitterPoints`](./reference/actions/marks/#jitterpoints) | user-facing | marks |
+| [`layoutFlow`](./reference/actions/charts-data/#layoutflow) | user-facing | core |
+| [`layoutGraph`](./reference/actions/charts-data/#layoutgraph) | user-facing | core |
+| [`layoutHierarchy`](./reference/actions/charts-data/#layouthierarchy) | user-facing | core |
+| [`layoutLabels`](./reference/actions/marks/#layoutlabels) | user-facing | marks |
+| [`layoutSeries`](./reference/actions/encodings/#layoutseries) | user-facing | encodings |
+| [`navigateProjection`](./reference/actions/charts-data/#navigateprojection) | user-facing | core |
+| [`orderCategories`](./reference/actions/encodings/#ordercategories) | user-facing | encodings |
+| [`packPoints`](./reference/actions/marks/#packpoints) | user-facing | marks |
+| [`removeAnnotation`](./reference/actions/marks/#removeannotation) | user-facing | marks |
+| [`removeAxes`](./reference/actions/guides/#removeaxes) | user-facing | legend_and_title |
+| [`removeCategoryOrder`](./reference/actions/encodings/#removecategoryorder) | user-facing | encodings |
+| [`removeCompositionChild`](./reference/actions/charts-data/#removecompositionchild) | user-facing | composition |
+| [`removeCoordinate`](./reference/actions/charts-data/#removecoordinate) | user-facing | core |
+| [`removeData`](./reference/actions/charts-data/#removedata) | user-facing | core |
+| [`removeEncoding`](./reference/actions/encodings/#removeencoding) | user-facing | encodings |
+| [`removeFacet`](./reference/actions/charts-data/#removefacet) | user-facing | composition |
+| [`removeGrid`](./reference/actions/guides/#removegrid) | user-facing | grid |
+| [`removeGuides`](./reference/actions/guides/#removeguides) | user-facing | legend_and_title |
+| [`removeJitter`](./reference/actions/marks/#removejitter) | user-facing | marks |
+| [`removeLabelLayout`](./reference/actions/marks/#removelabellayout) | user-facing | marks |
+| [`removeLegend`](./reference/actions/guides/#removelegend) | user-facing | legend_and_title |
+| [`removeMark`](./reference/actions/marks/#removemark) | user-facing | marks |
+| [`removeMarkFilter`](./reference/actions/charts-data/#removemarkfilter) | user-facing | mark-selection |
+| [`removeMarkHighlight`](./reference/actions/charts-data/#removemarkhighlight) | user-facing | mark-selection |
+| [`removeMarkLabels`](./reference/actions/marks/#removemarklabels) | user-facing | marks |
+| [`removeMarkSelection`](./reference/actions/advanced/#removemarkselection) | advanced | mark-selection |
+| [`removeMarkVisibility`](./reference/actions/advanced/#removemarkvisibility) | advanced | mark-selection |
+| [`removeParallelAxes`](./reference/actions/guides/#removeparallelaxes) | user-facing | axes |
+| [`removeParallelAxis`](./reference/actions/guides/#removeparallelaxis) | user-facing | axes |
+| [`removeParameter`](./reference/actions/charts-data/#removeparameter) | user-facing | core |
+| [`removePathOrder`](./reference/actions/encodings/#removepathorder) | user-facing | encodings |
+| [`removePointPacking`](./reference/actions/marks/#removepointpacking) | user-facing | marks |
+| [`removePointRadius`](./reference/actions/encodings/#removepointradius) | user-facing | encodings |
+| [`removeRadialAxis`](./reference/actions/guides/#removeradialaxis) | user-facing | axes |
+| [`removeReferenceBand`](./reference/actions/marks/#removereferenceband) | user-facing | marks |
+| [`removeReferenceLine`](./reference/actions/marks/#removereferenceline) | user-facing | marks |
+| [`removeRegression`](./reference/actions/statistics/#removeregression) | user-facing | statistics |
+| [`removeResource`](./reference/actions/charts-data/#removeresource) | user-facing | core |
+| [`removeScale`](./reference/actions/charts-data/#removescale) | user-facing | core |
+| [`removeStatisticalReference`](./reference/actions/marks/#removestatisticalreference) | user-facing | marks |
+| [`removeTextMetrics`](./reference/actions/charts-data/#removetextmetrics) | user-facing | core |
+| [`removeTheme`](./reference/actions/charts-data/#removetheme) | user-facing | core |
+| [`removeThetaAxis`](./reference/actions/guides/#removethetaaxis) | user-facing | axes |
+| [`removeTitle`](./reference/actions/guides/#removetitle) | user-facing | legend_and_title |
+| [`removeXAxis`](./reference/actions/guides/#removexaxis) | user-facing | axes |
+| [`removeYAxis`](./reference/actions/guides/#removeyaxis) | user-facing | axes |
+| [`reorderCompositionChildren`](./reference/actions/charts-data/#reordercompositionchildren) | user-facing | composition |
+| [`repeatCharts`](./reference/actions/charts-data/#repeatcharts) | user-facing | composition |
+| [`replaceCompositionChild`](./reference/actions/charts-data/#replacecompositionchild) | user-facing | composition |
+| [`replaceFontResource`](./reference/actions/charts-data/#replacefontresource) | user-facing | core |
+| [`replaceImageResource`](./reference/actions/charts-data/#replaceimageresource) | user-facing | core |
+| [`reviseData`](./reference/actions/charts-data/#revisedata) | user-facing | core |
+| [`selectMarks`](./reference/actions/advanced/#selectmarks) | advanced | mark-selection |
+| [`setMarkVisibility`](./reference/actions/advanced/#setmarkvisibility) | advanced | mark-selection |
+| [`switchCategoryMark`](./reference/actions/charts-data/#switchcategorymark) | user-facing | charts |
+| [`switchMark`](./reference/actions/charts-data/#switchmark) | user-facing | charts |
 
 <!-- Source: /reference/actions/charts-data/ -->
 
@@ -63130,6 +63160,8 @@ chart authors continue to use domain mark actions.
 
 # Summaries, Bins, and Data Shaping
 
+Summarize rows by group (counts, sums, means), bin values, and reshape tables between wide and long form.
+
 [Family overview](./api/data/source-and-derived/) · [Exact action lookup](./reference/actions/)
 
 ## `createSummaryData({ id, source?, groupBy?, aggregates, members?, weight? })` {#createsummarydata-id-source-groupby-aggregates-members}
@@ -63459,6 +63491,8 @@ the same complete normalized lookup definition. See [data revisions](./api/data/
 
 # Expressions and Normalization
 
+Add a computed field to every row, or rescale a field, before a chart draws it.
+
 [Family overview](./api/data/source-and-derived/) · [Exact action lookup](./reference/actions/)
 
 ## `createComputedData({ id, source?, as, expression })` {#createcomputeddata-id-source-as-expression}
@@ -63709,6 +63743,8 @@ keeps group calculations independent.
 <!-- Source: /api/data/missing-data/ -->
 
 # Missing Keys and Values
+
+Fill in rows a dataset lacks and values it leaves empty, so lines and areas do not skip or join over gaps by accident.
 
 [Family overview](./api/data/source-and-derived/) · [Exact action lookup](./reference/actions/)
 
@@ -64119,6 +64155,8 @@ offer cross-child removal; call the action in the program that owns the resource
 <!-- Source: /api/composition/facets/ -->
 
 # Facets and Field Repetition
+
+Draw one chart once per category (a facet) or once per field (a repetition), so the panels can be compared side by side.
 
 [Family overview](./api/composition/) · [Exact action lookup](./reference/actions/)
 
@@ -64824,6 +64862,8 @@ rejects any `outer` channel. Per-channel policies require Cartesian coordinates.
 
 # Editing Compositions
 
+Change a figure made of several charts: add a chart beside one you have, share scales between them, or edit one view of the figure.
+
 [Family overview](./api/composition/) · [Exact action lookup](./reference/actions/)
 
 ## Add an adjacent chart and share scales
@@ -65171,6 +65211,8 @@ inside a facet uses `editFacetSource`; inside a concat, use a scoped `target`.
 
 # Attached Mark Labels
 
+Write a label beside each bar, point, line end, or sector, from a field or a fixed text.
+
 [Family overview](./api/marks/text/) · [Exact action lookup](./reference/actions/)
 
 ## `createMarkLabels(options?)`
@@ -65406,6 +65448,8 @@ const gridLabels = createGeographicMarks("grid-labels");
 
 # Label Collision Layout
 
+Keep labels readable: move labels that overlap each other or their marks, or place them at fixed offsets.
+
 [Family overview](./api/marks/text/) · [Exact action lookup](./reference/actions/)
 
 ## `layoutLabels(options?)`
@@ -65540,7 +65584,7 @@ Use the [Getting Started browser module setup](./getting-started/), install the 
 `ggaction` entry, and provide `<canvas id="chart"></canvas>`. This complete example
 includes its data and imports.
 
-Decision sequence: histogram, density, and ECDF facades → weighted transforms.
+Decision sequence: histogram, density, and ECDF plots → weighted transforms.
 
 ## Complete program
 
@@ -65588,7 +65632,7 @@ Histogram and KDE use `{ field, kind: "frequency" }`; ECDF takes the weight fiel
 
 <!-- Source: /recipes/switch-encoding-modes/ -->
 
-# Switch encoding modes atomically
+# Switch encoding modes in one call
 
 Switch two supported channels between field encodings and constants as one validated chart revision.
 
@@ -65640,7 +65684,7 @@ The first and third panels encode outline by category and opacity by mass. The m
 
 ## Boundaries and failure behavior
 
-This uses `stroke` and `opacity`; `color` takes the same two forms, `{ field }` and `{ value }`, in `encodeChannels` and in `encodeColor`. Each channel keeps the contract of its focused action. Atomic assignment validates the final shared-scale state, rejects the entire operation on an invalid channel, and requires an explicit mark target. It is available from the full entry only.
+This uses `stroke` and `opacity`; `color` takes the same two forms, `{ field }` and `{ value }`, in `encodeChannels` and in `encodeColor`. Each channel keeps the contract of its focused action. One assignment validates the final shared-scale state, and rejects the entire operation on an invalid channel. Without `target` it encodes the mark the other encoders would; name `target` when the chart has several marks. It is available from the full entry only.
 
 ## Related
 
@@ -65713,7 +65757,7 @@ Use the [Getting Started browser module setup](./getting-started/), install the 
 `ggaction` entry, and provide `<canvas id="chart"></canvas>`. This complete example
 includes its data and imports.
 
-Decision sequence: bar facade → final-item selection and placement → collision policy.
+Decision sequence: bar plot → final-item selection and placement → collision policy.
 
 ## Complete program
 
@@ -65813,7 +65857,7 @@ Graph, tree, treemap, partition, and flow plots also follow theme defaults for t
 
 Axes, grids, and legends also return to their native family colors when the last theme is removed. An explicitly chosen color stays in place even when it equals a default. Nested compositions preserve each child's resolved styles; the parent does not recolor those snapshots a second time. Updating a stroke legend's sample fill keeps its field-driven stroke and existing geometry.
 
-Use `axisStrokeWidth`, `tickStrokeWidth`, `tickSize`, and `gridStrokeWidth` for guide defaults in CSS pixels. These tokens accept finite nonnegative numbers, including zero. Explicit guide options stay in place. Removing a token restores that guide family's native default. The chart keeps its declared Canvas size and margins; a guide that no longer fits causes the change to fail atomically.
+Use `axisStrokeWidth`, `tickStrokeWidth`, `tickSize`, and `gridStrokeWidth` for guide defaults in CSS pixels. These tokens accept finite nonnegative numbers, including zero. Explicit guide options stay in place. Removing a token restores that guide family's native default. The chart keeps its declared Canvas size and margins; a guide that no longer fits refuses the change and leaves the chart as it was.
 
 Optional `fontSize` and `fontWeight` tokens set text defaults across marks, labels, guides, titles, and facet headers. Axis-specific size tokens override the global size. Authored role styles and named highlights keep priority, including an explicit numeric zero where the original style option accepts it. Removing or replacing a theme restores the native role defaults for omitted tokens. If an exact font profile is active, prepare the required font and measurements before changing typography; missing preparation rejects the whole change.
 
@@ -65821,7 +65865,7 @@ Use `axisLabelGap` and `axisTitleGap` for the existing axis offsets. Automatic C
 
 Optional `palette: ["red", "blue"]` changes automatic categorical color and stroke ranges. Explicit ranges and continuous scales keep their settings. `patternPalette` accepts pattern paint objects and cycles them by the typed category domain for filled marks and categorical legend symbols. For example, use `[{ type: "pattern", style: "diagonal" }, { type: "pattern", style: "dots" }]`. Existing pattern origins, alpha and clipping apply; named highlights remain on top.
 
-Read [appearance provenance](./inspection/#appearance-provenance) to see which theme, option or selection supplied a resolved value.
+Read [where an appearance comes from](./inspection/#appearance-provenance) to see which theme, option or selection supplied a resolved value.
 
 ## Related
 
@@ -65896,7 +65940,7 @@ Facet children derive from the source recipe and cannot be replaced with concat 
 
 # Remove resources in dependency order
 
-Use the ownership error to identify a live consumer, then delete the consumer and its temporary dataset in order.
+Use the error that names what still uses the dataset to identify a live consumer, then delete the consumer and its temporary dataset in order.
 
 ## Prerequisites
 
@@ -65942,7 +65986,7 @@ The first panel has a red preview point backed by `temporary`. Its attempted dat
 
 ## Boundaries and failure behavior
 
-`removeData` requires an explicit ID and does not cascade. A current-dataset pointer and historical trace alone do not keep a resource alive. Derived data and retained facet recipes do keep their sources alive. Use the named ownership paths in the error to remove or rebind consumers first; there is no force-delete option.
+`removeData` requires an explicit ID and does not cascade. A current-dataset pointer and historical trace alone do not keep a resource alive. Derived data and retained facet recipes do keep their sources alive. Use the paths the error names to remove or rebind consumers first; there is no force-delete option.
 
 ## Related
 
@@ -66241,7 +66285,7 @@ The comparison baseline below is the older release used by the migration notes.
 
 | Identity | Value |
 | --- | --- |
-| Contract fingerprint | `sha256:91def60008dbfde6f8cde4a4430105a4d21fd633c8f2ed175660a2ba157618a5` |
+| Contract | `development` |
 | Example and dataset source | `main` |
 | Published comparison baseline | `v0.0.13` |
 | Declared actions here | 391 |
@@ -66257,10 +66301,11 @@ The comparison baseline below is the older release used by the migration notes.
  [v0.0.13](./version/#migration-from-v0013) when upgrading.
 
 The machine-readable [provenance manifest](./doc-provenance.json) records the same
-contract fingerprint, source branch or release tag, baseline, and action availability.
-The full LLM bundle and its section manifest carry that identity too. The fingerprint
-covers runtime code, declarations, and public package configuration; documentation
-edits alone do not change the chart API fingerprint.
+contract, source branch or release tag, baseline, and action availability.
+The full LLM bundle and its section manifest carry that identity too. A released
+contract is the fingerprint of the runtime code, declarations, and public package
+configuration of that release; documentation built from a repository checkout names
+the contract `development` and the `main` branch.
 
 ## What's new in 0.0.27 {#whats-new-in-0027}
 
@@ -66369,6 +66414,8 @@ the rules an appended call follows now, see
 <!-- Source: /api/axes/complete/ -->
 
 # Complete Axes and Labels
+
+Draw a whole axis in one call and style its line, ticks, labels, and title together, or paint it under the marks.
 
 [Axis family overview](./api/axes/)
 
@@ -66915,6 +66962,8 @@ Create hierarchy data, compute an explicit layout, then draw a tree or treemap. 
 `createWorldPopulationTreemap` builds this chart from real data. It receives the rows of `data/gapminder.json` (Gapminder).
 Draw the returned program with `render` in a browser or `renderToPNG` in Node.
 
+This program is copied from its example, a pixel-comparison fixture, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
+
 ```javascript
 import { chart } from "ggaction";
 
@@ -66957,7 +67006,7 @@ function names(rows, minimumPopulation) {
 export function createWorldPopulationTreemap(gapminder) {
   const rows = populationRows(gapminder);
   return chart()
-    .createCanvas({ width: 960, height: 600, margin: { top: 80, right: 20, bottom: 20, left: 20 } })
+    .createCanvas({ width: 960, height: 600 })
     .createData({ id: "population", values: rows })
     .createHierarchyData({ id: "regions", data: "population", groupFields: ["region", "country"], value: "population" })
     .layoutHierarchy({ id: "treemap", method: "treemap", options: { size: [920, 500], padding: 18, method: "squarify" } })
@@ -66996,8 +67045,6 @@ export function createWorldPopulationSunburst(gapminder) {
 }
 ```
 
-This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
-
 `createFlareRadialTree` builds this chart from real data. It receives the array in `data/showcase/flare.json` (Flare toolkit class hierarchy, BSD-3-Clause).
 Draw the returned program with `render` in a browser or `renderToPNG` in Node.
 
@@ -67010,7 +67057,7 @@ export function createFlareRadialTree(flare) {
     name: row.name, size: row.size ?? 0 }));
 
   return chart()
-    .createCanvas({ width: 760, height: 760, margin: { top: 70, right: 20, bottom: 20, left: 20 } })
+    .createCanvas({ width: 760, height: 760 })
     .createData({ id: "classes", keyField: "id", values: classes })
     .createHierarchyData({ id: "flare", data: "classes", key: "id", parent: "parent", value: "size" })
     .layoutHierarchy({
@@ -67029,8 +67076,6 @@ export function createFlareRadialTree(flare) {
     });
 }
 ```
-
-This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
 
 ## createHierarchyData
 
@@ -67190,7 +67235,7 @@ export function createCountrySimilarityNetwork(gapminder) {
     }));
 
   return chart()
-    .createCanvas({ width: 900, height: 640, margin: { top: 80, right: 200, bottom: 20, left: 20 } })
+    .createCanvas({ width: 900, height: 640 })
     .createData({ id: "countries", keyField: "country", values: countries })
     .createInferredGraphData({
       id: "similar",
@@ -67221,8 +67266,6 @@ export function createCountrySimilarityNetwork(gapminder) {
     });
 }
 ```
-
-This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
 
 ## createGraphPlot
 
@@ -67835,10 +67878,14 @@ See [Performance](./performance/#known-limits) for the other measured limits.
 
 # Partition Plots
 
+Partition plots show a hierarchy as nested arcs (a sunburst) or nested rectangles, sized by a value.
+
 ## Example with real data
 
 `createWorldPopulationSunburst` builds this chart from real data. It receives the rows of `data/gapminder.json` (Gapminder).
 Draw the returned program with `render` in a browser or `renderToPNG` in Node.
+
+This program is copied from its example, a pixel-comparison fixture, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
 
 ```javascript
 import { chart } from "ggaction";
@@ -67882,7 +67929,7 @@ function names(rows, minimumPopulation) {
 export function createWorldPopulationTreemap(gapminder) {
   const rows = populationRows(gapminder);
   return chart()
-    .createCanvas({ width: 960, height: 600, margin: { top: 80, right: 20, bottom: 20, left: 20 } })
+    .createCanvas({ width: 960, height: 600 })
     .createData({ id: "population", values: rows })
     .createHierarchyData({ id: "regions", data: "population", groupFields: ["region", "country"], value: "population" })
     .layoutHierarchy({ id: "treemap", method: "treemap", options: { size: [920, 500], padding: 18, method: "squarify" } })
@@ -67920,8 +67967,6 @@ export function createWorldPopulationSunburst(gapminder) {
     });
 }
 ```
-
-This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
 
 ## Shared contract
 
@@ -68012,7 +68057,7 @@ export function createPenguinSankey(penguins) {
   const linkRows = [...links.values()];
 
   return chart()
-    .createCanvas({ width: 900, height: 520, margin: { top: 80, right: 120, bottom: 30, left: 100 } })
+    .createCanvas({ width: 900, height: 520 })
     .createData({ id: "nodes", keyField: "id", values: nodeRows })
     .createData({ id: "links", keyField: "id", values: linkRows })
     .createFlowData({
@@ -68045,8 +68090,6 @@ export function createPenguinSankey(penguins) {
     });
 }
 ```
-
-This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
 
 ## `createFlowData`
 
@@ -68311,8 +68354,7 @@ export function createWorldGdpMap(countries) {
   return chart()
     .createCanvas({
       width: 960,
-      height: 540,
-      margin: { top: 70, right: 30, bottom: 30, left: 30 }
+      height: 540
     })
     .createGeometryData({
       id: "countries",
@@ -68375,8 +68417,6 @@ export function createWorldGdpMap(countries) {
 }
 ```
 
-This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
-
 `createWorldEarthquakesMap` builds this chart from real data. It receives one object: `countries` is the parsed GeoJSON of `data/showcase/countries-110m.geojson` (Natural Earth, public domain); `earthquakes` is the parsed GeoJSON of `data/showcase/earthquakes-2024-01.geojson` (USGS, public domain).
 Draw the returned program with `render` in a browser or `renderToPNG` in Node.
 
@@ -68402,8 +68442,7 @@ export function createWorldEarthquakesMap({ countries, earthquakes }) {
   return chart()
     .createCanvas({
       width: 960,
-      height: 540,
-      margin: { top: 70, right: 30, bottom: 30, left: 30 }
+      height: 540
     })
     .createGeometryData({
       id: "land",
@@ -68470,8 +68509,6 @@ export function createWorldEarthquakesMap({ countries, earthquakes }) {
     });
 }
 ```
-
-This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
 
 ## `createGeometryData`
 
@@ -69255,8 +69292,7 @@ export function createPenguinDensityContours(penguins) {
   return chart()
     .createCanvas({
       width: 760,
-      height: 520,
-      margin: { top: 80, right: 170, bottom: 60, left: 70 }
+      height: 520
     })
     .createData({ id: "penguins", values: measured })
     .createDensityContourData({
@@ -69299,8 +69335,6 @@ export function createPenguinDensityContours(penguins) {
     });
 }
 ```
-
-This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
 
 ## `createContourData`
 
@@ -69481,8 +69515,7 @@ export function createUsBirthsCalendar(births) {
   return chart()
     .createCanvas({
       width: 960,
-      height: 250,
-      margin: { top: 80, right: 130, bottom: 20, left: 50 }
+      height: 250
     })
     .createData({ id: "births", keyField: "date", values: days })
     .createCalendarLayout({
@@ -69508,8 +69541,6 @@ export function createUsBirthsCalendar(births) {
     });
 }
 ```
-
-This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
 
 ## `createCalendarLayout`
 
@@ -69768,7 +69799,7 @@ export function createIbmCandlesticks(response) {
   const xAxis = { ticksAndLabels: { values: ticks }, title: false };
 
   const prices = chart()
-    .createCanvas({ width: 960, height: 400, margin: { top: 80, right: 40, bottom: 40, left: 70 } })
+    .createCanvas({ width: 960, height: 400 })
     .createData({ id: "sessions", keyField: "date", values: sessions })
     .createOHLCPlot({
       x,
@@ -69792,7 +69823,7 @@ export function createIbmCandlesticks(response) {
     });
 
   const volume = chart()
-    .createCanvas({ width: 960, height: 160, margin: { top: 10, right: 40, bottom: 50, left: 70 } })
+    .createCanvas({ width: 960, height: 160 })
     .createData({ id: "sessions", keyField: "date", values: sessions })
     .createBarPlot({
       x,
@@ -69807,8 +69838,6 @@ export function createIbmCandlesticks(response) {
   return vconcat({ programs: [{ id: "prices", program: prices }, { id: "volume", program: volume }], gap: 0 });
 }
 ```
-
-This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
 
 ## `createOHLCPlot`
 
@@ -69922,7 +69951,7 @@ export function createTemperatureWaterfall(temperatures) {
   steps.push({ id: "total", stage: "2022 level", role: "total" });
 
   return chart()
-    .createCanvas({ width: 900, height: 460, margin: { top: 80, right: 40, bottom: 60, left: 70 } })
+    .createCanvas({ width: 900, height: 460 })
     .createData({ id: "steps", keyField: "id", values: steps })
     .createWaterfallPlot({
       x: "stage",
@@ -69944,8 +69973,6 @@ export function createTemperatureWaterfall(temperatures) {
     });
 }
 ```
-
-This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
 
 ## `createWaterfallPlot`
 
@@ -70067,7 +70094,7 @@ export function createGapminderLifeTrails(gapminder) {
     }));
 
   return chart()
-    .createCanvas({ width: 900, height: 520, margin: { top: 80, right: 160, bottom: 60, left: 70 } })
+    .createCanvas({ width: 900, height: 520 })
     .createData({ id: "trajectories", keyField: "id", values: rows })
     .createTrailPlot({
       x: { field: "year", scale: { zero: false, nice: false } },
@@ -70097,8 +70124,6 @@ export function createGapminderLifeTrails(gapminder) {
     });
 }
 ```
-
-This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
 
 ## `createTrailPlot`
 
@@ -70214,7 +70239,7 @@ export function createGapminderCountryTable(gapminder) {
   });
 
   return chart()
-    .createCanvas({ width: 960, height: 700, margin: { top: 80, right: 30, bottom: 30, left: 30 } })
+    .createCanvas({ width: 960, height: 700 })
     .createData({ id: "countries", keyField: "country", values: countries })
     .createTablePlot({
       rowLimit: 12,
@@ -70245,8 +70270,6 @@ export function createGapminderCountryTable(gapminder) {
     });
 }
 ```
-
-This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
 
 ## `createTablePlot`
 

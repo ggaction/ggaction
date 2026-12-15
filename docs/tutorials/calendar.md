@@ -33,8 +33,7 @@ export function createUsBirthsCalendar(births) {
   return chart()
     .createCanvas({
       width: 960,
-      height: 250,
-      margin: { top: 80, right: 130, bottom: 20, left: 50 }
+      height: 250
     })
     .createData({ id: "births", keyField: "date", values: days })
     .createCalendarLayout({
@@ -61,8 +60,6 @@ export function createUsBirthsCalendar(births) {
 }
 ```
 
-This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
-
 <!-- showcase-program:us-births-calendar:end -->
 
 ## A small worked example
@@ -74,7 +71,7 @@ and missing-day policy before creating the plot.
 
 <!-- snippet-context:start -->
 
-> **Runnable complete example.** Import the Full ggaction package; this example declares its civil-day observations. This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
+> **Runnable complete example.** Import the Full ggaction package; this example declares its civil-day observations. This program is copied from its example, a pixel-comparison fixture, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
 
 <!-- snippet-context:end -->
 

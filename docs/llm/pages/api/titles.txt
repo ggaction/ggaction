@@ -1,5 +1,7 @@
 # Titles
 
+Give a chart a title and a subtitle, and move or restyle them.
+
 ## At a glance
 
 | Action | Shortest call | Inference/defaults | Result |

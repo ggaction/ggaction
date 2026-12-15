@@ -2,7 +2,7 @@
 
 Create two node rows and one observed directed edge. A fixed layout determines positions; the plot adds circles, an arrow and readable labels. This is the canonical graph example's action flow.
 
-> **Runnable complete example.** Use the Getting Started browser module setup with a canvas whose id is chart. This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
+> **Runnable complete example.** Use the Getting Started browser module setup with a canvas whose id is chart. This program is copied from its example, a pixel-comparison fixture, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
 
 ```javascript
 import { chart, render } from "ggaction";
@@ -117,7 +117,7 @@ export function createCountrySimilarityNetwork(gapminder) {
     }));
 
   return chart()
-    .createCanvas({ width: 900, height: 640, margin: { top: 80, right: 200, bottom: 20, left: 20 } })
+    .createCanvas({ width: 900, height: 640 })
     .createData({ id: "countries", keyField: "country", values: countries })
     .createInferredGraphData({
       id: "similar",
@@ -148,8 +148,6 @@ export function createCountrySimilarityNetwork(gapminder) {
     });
 }
 ```
-
-This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
 
 ## Preserve separate connections
 

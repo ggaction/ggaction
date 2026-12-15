@@ -1,5 +1,7 @@
 # Composite Legend Symbols
 
+Build legend symbols from lines, points, and swatches, so a legend entry looks like the marks it stands for.
+
 ## Layered symbols
 
 Legend symbols are graphical recipes composed from line, point, and swatch

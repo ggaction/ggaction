@@ -1,5 +1,7 @@
 # Continuous Color Scales
 
+Color quantitative values along a palette, from a named scheme or your own colors.
+
 ## Named palettes
 
 Use a name directly or an object with optional sampling controls:

@@ -1,6 +1,6 @@
 # Mark Selection and Highlighting Tutorial
 
-Select final visual items by data field, semantic channel, or concrete graphic
+Select final visual items by data field, encoded channel, or drawn graphic
 property, then filter, reuse, or highlight that selection. The repository
 contains a [runnable browser example](https://github.com/ggaction/ggaction/tree/main/examples/mark-selection)
 and the [program source](https://github.com/ggaction/ggaction/blob/main/examples/mark-selection/program.js)
@@ -18,7 +18,7 @@ curl --fail --location https://raw.githubusercontent.com/ggaction/ggaction/main/
 This complete point workflow draws the image above. The histogram and line
 sections below start from their own bar or line chart instead of this one.
 
-> **Runnable complete example.** Use the Getting Started browser module setup with a canvas whose id is chart. This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
+> **Runnable complete example.** Use the Getting Started browser module setup with a canvas whose id is chart. This program is copied from its example, a pixel-comparison fixture, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
 
 ```javascript
 import { chart, render } from "ggaction";
@@ -29,8 +29,6 @@ const cars = await response.json();
 
 function validCars(cars) {
   return cars.filter(row =>
-    Number.isFinite(row.Horsepower) &&
-    Number.isFinite(row.Miles_per_Gallon) &&
     typeof row.Origin === "string" &&
     row.Origin.length > 0
   );
@@ -91,7 +89,7 @@ The `margin` passed to `createCanvas` is optional: without it, the default layou
 ![Maximum-horsepower point in each Origin highlighted as a red diamond](../../../assets/images/mark-selection-points.png)
 
 The selector runs at point-item grain. `groupBy: "Origin"` chooses one maximum
-Horsepower row per Origin; styling happens only after the three semantic items
+Horsepower row per Origin; styling happens only after the three selected items
 have been selected.
 
 > **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup. It refers to `target: "points"`.
@@ -113,15 +111,15 @@ const updated = program.highlightMarks({
 ```
 
 `size` is an area multiplier and `offset` uses logical Canvas pixels. The
-selected points are placed last by default, while their x/y semantic values
+selected points are placed last by default, while their x/y data values
 remain unchanged.
 
 ## Select a complete histogram stack
 
 ![Tallest complete histogram stack highlighted in gold](../../../assets/images/mark-selection-bars.png)
 
-For bars, semantic endpoints and concrete dimensions are intentionally
-separate. `channel: "y2"` compares the upper semantic endpoint. With
+For bars, data endpoints and drawn dimensions are intentionally
+separate. `channel: "y2"` compares the upper data endpoint. With
 `grain: "stack"`, every colored rectangle attached to the tallest bin is one
 selected item.
 

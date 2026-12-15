@@ -1,5 +1,7 @@
 # Color Encoding
 
+Color marks by a field, so each category or value gets its own color, or give every mark one color.
+
 ## `encodeColor(options)`
 
 Map a nominal or ordinal field to point fills, line-series strokes, area fills,

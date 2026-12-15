@@ -1,5 +1,7 @@
 # Editing Legends
 
+Move, restyle, retitle, or remove a legend that a chart already has, including a legend shared by facets.
+
 ## Edit a facet parent legend
 
 Whole, focused and block editors and `removeLegend` also accept an existing shared

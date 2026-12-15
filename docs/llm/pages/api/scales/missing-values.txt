@@ -1,5 +1,7 @@
 # Scale Missing Values
 
+Decide what a scale shows for a value it cannot place: a missing value, or a category outside its domain.
+
 ## Missing and invalid values
 
 Point encodings can provide an `unknown` fallback inside their scale options:

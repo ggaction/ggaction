@@ -1,5 +1,7 @@
 # Series Encodings
 
+Tell series apart by color, stroke color, dash pattern, stroke width, or opacity. Each page below covers one of them.
+
 ## At a glance
 
 | Action | Shortest call | Inference/defaults | Result |

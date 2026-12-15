@@ -24,11 +24,9 @@ import { chart } from "ggaction";
 
 // Cumulative share of cars at or below each fuel economy, by region of origin.
 export function createCarsMpgEcdf(cars) {
-  const measured = cars.filter(car => Number.isFinite(car.Miles_per_Gallon));
-
   return chart()
-    .createCanvas({ width: 900, height: 460, margin: { top: 80, right: 140, bottom: 60, left: 70 } })
-    .createData({ id: "cars", values: measured })
+    .createCanvas({ width: 900, height: 460 })
+    .createData({ id: "cars", values: cars })
     .createECDFPlot({
       field: "Miles_per_Gallon",
       groupBy: "Origin",
@@ -47,15 +45,13 @@ export function createCarsMpgEcdf(cars) {
 }
 ```
 
-This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
-
 <!-- showcase-program:cars-mpg-ecdf:end -->
 
 ## Build a grouped weighted ECDF
 
 <!-- snippet-context:start -->
 
-> **Runnable complete example.** Use the Getting Started browser module setup with a canvas whose id is chart. This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
+> **Runnable complete example.** Use the Getting Started browser module setup with a canvas whose id is chart. This program is copied from its example, a pixel-comparison fixture, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
 
 <!-- snippet-context:end -->
 

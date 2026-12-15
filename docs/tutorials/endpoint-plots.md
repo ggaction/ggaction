@@ -33,7 +33,7 @@ export function createLifeExpectancyDumbbell(gapminder) {
   })).sort((a, b) => (b.after - b.before) - (a.after - a.before));
 
   return chart()
-    .createCanvas({ width: 900, height: 620, margin: { top: 80, right: 40, bottom: 60, left: 130 } })
+    .createCanvas({ width: 900, height: 620 })
     .createData({ id: "countries", keyField: "country", values: rows })
     .createDumbbellPlot({
       category: { field: "country", scale: { domain: rows.map(row => row.country) } },
@@ -55,8 +55,6 @@ export function createLifeExpectancyDumbbell(gapminder) {
 }
 ```
 
-This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
-
 <!-- showcase-program:life-expectancy-dumbbell:end -->
 
 <!-- showcase-program:fertility-lollipop:start -->
@@ -76,7 +74,7 @@ export function createFertilityLollipop(gapminder) {
     .map(row => ({ country: row.country, fertility: row.fertility }));
 
   return chart()
-    .createCanvas({ width: 900, height: 520, margin: { top: 80, right: 60, bottom: 60, left: 130 } })
+    .createCanvas({ width: 900, height: 520 })
     .createData({ id: "countries", keyField: "country", values: rows })
     .createLollipopPlot({
       category: { field: "country", scale: { domain: rows.map(row => row.country) } },
@@ -97,15 +95,13 @@ export function createFertilityLollipop(gapminder) {
 }
 ```
 
-This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
-
 <!-- showcase-program:fertility-lollipop:end -->
 
 ## A small worked example
 
 <!-- snippet-context:start -->
 
-> **Runnable complete example.** Use the Getting Started browser module setup with a canvas whose id is chart. This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
+> **Runnable complete example.** Use the Getting Started browser module setup with a canvas whose id is chart. This program is copied from its example, a pixel-comparison fixture, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
 
 <!-- snippet-context:end -->
 

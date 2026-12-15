@@ -1,5 +1,7 @@
 # Data and Mark Filtering
 
+Keep only the rows or marks you want to show: filter a dataset into a new one, or filter the marks a chart draws.
+
 ## `filterData({ id, source?, field, oneOf | noneOf | predicate | range, nulls? })`
 
 Create a named derived dataset without replacing or mutating its source.

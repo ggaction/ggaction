@@ -1,5 +1,7 @@
 # Stroke Dash Encoding
 
+Dash lines and rules by a field, so each series gets its own pattern, or give every series one pattern.
+
 ## `encodeStrokeDash(options)`
 
 Map a nominal or ordinal field to line-series or rule dash patterns, or apply one constant pattern

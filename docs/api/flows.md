@@ -57,7 +57,7 @@ export function createPenguinSankey(penguins) {
   const linkRows = [...links.values()];
 
   return chart()
-    .createCanvas({ width: 900, height: 520, margin: { top: 80, right: 120, bottom: 30, left: 100 } })
+    .createCanvas({ width: 900, height: 520 })
     .createData({ id: "nodes", keyField: "id", values: nodeRows })
     .createData({ id: "links", keyField: "id", values: linkRows })
     .createFlowData({
@@ -90,8 +90,6 @@ export function createPenguinSankey(penguins) {
     });
 }
 ```
-
-This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
 
 <!-- showcase-program:penguin-sankey:end -->
 

@@ -37,7 +37,7 @@ export function createTemperatureWaterfall(temperatures) {
   steps.push({ id: "total", stage: "2022 level", role: "total" });
 
   return chart()
-    .createCanvas({ width: 900, height: 460, margin: { top: 80, right: 40, bottom: 60, left: 70 } })
+    .createCanvas({ width: 900, height: 460 })
     .createData({ id: "steps", keyField: "id", values: steps })
     .createWaterfallPlot({
       x: "stage",
@@ -59,8 +59,6 @@ export function createTemperatureWaterfall(temperatures) {
     });
 }
 ```
-
-This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
 
 <!-- showcase-program:temperature-waterfall:end -->
 

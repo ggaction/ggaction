@@ -37,7 +37,7 @@ export function createPenguinMassRaincloud(penguins) {
     .map(row => ({ species: row.species, massKg: row.body_mass_g / 1000 }));
 
   return chart()
-    .createCanvas({ width: 900, height: 460, margin: { top: 80, right: 40, bottom: 60, left: 110 } })
+    .createCanvas({ width: 900, height: 460 })
     .createData({ id: "penguins", values: weighed })
     .createRaincloudPlot({
       category: { field: "species", fieldType: "nominal", scale: { domain: ["Adelie", "Chinstrap", "Gentoo"] } },
@@ -58,8 +58,6 @@ export function createPenguinMassRaincloud(penguins) {
     });
 }
 ```
-
-This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
 
 <!-- showcase-program:penguin-mass-raincloud:end -->
 
@@ -97,11 +95,11 @@ import { chart } from "ggaction";
 
 // Each point is one penguin, packed so that no two overlap.
 export function createPenguinFlipperBeeswarm(penguins) {
-  const measured = penguins.filter(row => Number.isFinite(row.flipper_length_mm) && row.sex !== null)
+  const measured = penguins.filter(row => row.sex !== null)
     .map(row => ({ species: row.species, sex: row.sex, flipper: row.flipper_length_mm }));
 
   return chart()
-    .createCanvas({ width: 900, height: 460, margin: { top: 80, right: 140, bottom: 60, left: 70 } })
+    .createCanvas({ width: 900, height: 460 })
     .createData({ id: "penguins", values: measured })
     .createBeeswarmPlot({
       x: { field: "species", fieldType: "nominal", scale: { domain: ["Adelie", "Chinstrap", "Gentoo"] } },
@@ -120,8 +118,6 @@ export function createPenguinFlipperBeeswarm(penguins) {
     });
 }
 ```
-
-This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
 
 <!-- showcase-program:penguin-flipper-beeswarm:end -->
 

@@ -1,5 +1,7 @@
 # Summaries, Bins, and Data Shaping
 
+Summarize rows by group (counts, sums, means), bin values, and reshape tables between wide and long form.
+
 [Family overview](../../../../api/data/source-and-derived/) · [Exact action lookup](../../../../reference/actions/)
 
 ## `createSummaryData({ id, source?, groupBy?, aggregates, members?, weight? })` {#createsummarydata-id-source-groupby-aggregates-members}

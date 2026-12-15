@@ -36,7 +36,7 @@ export function createGapminderLifeTrails(gapminder) {
     }));
 
   return chart()
-    .createCanvas({ width: 900, height: 520, margin: { top: 80, right: 160, bottom: 60, left: 70 } })
+    .createCanvas({ width: 900, height: 520 })
     .createData({ id: "trajectories", keyField: "id", values: rows })
     .createTrailPlot({
       x: { field: "year", scale: { zero: false, nice: false } },
@@ -67,8 +67,6 @@ export function createGapminderLifeTrails(gapminder) {
 }
 ```
 
-This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
-
 <!-- showcase-program:gapminder-life-trails:end -->
 
 ## A small worked example
@@ -77,7 +75,7 @@ This program is copied from its example as written, margins included. A chart of
 
 <!-- snippet-context:start -->
 
-> **Runnable complete example.** Import the Full ggaction package; the example declares position and sample screen widths explicitly. This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
+> **Runnable complete example.** Import the Full ggaction package; the example declares position and sample screen widths explicitly. This program is copied from its example, a pixel-comparison fixture, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
 
 <!-- snippet-context:end -->
 

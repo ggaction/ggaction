@@ -49,7 +49,7 @@ export function createCountrySimilarityNetwork(gapminder) {
     }));
 
   return chart()
-    .createCanvas({ width: 900, height: 640, margin: { top: 80, right: 200, bottom: 20, left: 20 } })
+    .createCanvas({ width: 900, height: 640 })
     .createData({ id: "countries", keyField: "country", values: countries })
     .createInferredGraphData({
       id: "similar",
@@ -80,8 +80,6 @@ export function createCountrySimilarityNetwork(gapminder) {
     });
 }
 ```
-
-This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
 
 <!-- showcase-program:country-similarity-network:end -->
 

@@ -27,8 +27,6 @@ const response = await fetch("/cars.json");
 if (!response.ok) throw new Error(`Failed to load cars: ${response.status}`);
 const cars = await response.json();
 const rows = cars.filter(row =>
-  Number.isFinite(row.Acceleration) &&
-  Number.isFinite(row.Horsepower) &&
   typeof row.Origin === "string" &&
   row.Origin.length > 0
 );
@@ -47,7 +45,7 @@ render(program, document.querySelector("canvas").getContext("2d"));
 
 `encodeTheta` and `encodeR` infer the current point mark, create the `polar`
 coordinate, and create scales named `theta` and `radius`. You can call them in
-either order. Until both channels exist, the semantic assignment is retained
+either order. Until both channels exist, the assignment is retained
 but no visible point position is produced.
 
 ## Scale control
@@ -76,7 +74,7 @@ const zoomed = program.editScale({
 ```
 
 `encodePointRadius` controls glyph size. It is an alias of `encodeRadius` and is
-separate from semantic radial position in `encodeR`.
+separate from the data radial position in `encodeR`.
 
 ## Add Polar guides
 

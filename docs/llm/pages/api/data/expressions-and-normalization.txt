@@ -1,5 +1,7 @@
 # Expressions and Normalization
 
+Add a computed field to every row, or rescale a field, before a chart draws it.
+
 [Family overview](../../../../api/data/source-and-derived/) · [Exact action lookup](../../../../reference/actions/)
 
 ## `createComputedData({ id, source?, as, expression })` {#createcomputeddata-id-source-as-expression}

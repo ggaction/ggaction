@@ -558,9 +558,9 @@ Compare weighted distributions with explicit inputs and immutable program revisi
 
 Representative actions: `createHistogram`, `createDensityPlot`, `createECDFPlot`. [Documentation](https://ggaction.github.io/ggaction/recipes/compare-weighted-distributions/).
 
-### [Switch encoding modes atomically](./switch-encoding-modes/)
+### [Switch encoding modes in one call](./switch-encoding-modes/)
 
-Switch encoding modes atomically with explicit inputs and immutable program revisions.
+Switch encoding modes in one call with explicit inputs and immutable program revisions.
 
 Representative actions: `createScatterPlot`, `encodeChannels`. [Documentation](https://ggaction.github.io/ggaction/recipes/switch-encoding-modes/).
 

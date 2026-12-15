@@ -8,12 +8,10 @@
 import { chart, render } from "ggaction";
 
 const cars = await fetch("/cars.json").then(response => response.json());
-const values = cars.filter(car => ["Horsepower", "Miles_per_Gallon", "Weight_in_lbs", "Acceleration", "Displacement", "Cylinders"]
-  .every(field => Number.isFinite(car[field])));
 
 const program = chart()
   .createCanvas()
-  .createData({ values })
+  .createData({ values: cars })
   .createGradientPlot({
     x: { field: "Origin", fieldType: "nominal" },
     y: { field: "Acceleration", fieldType: "quantitative" }
@@ -26,7 +24,7 @@ render(program, document.querySelector("#chart").getContext("2d"));
 The default layout makes room for the guides this chart draws.
 
 `cars` contains plain rows with non-empty categorical `Origin` and finite
-numeric `Acceleration`. Use axis option objects for this facade; the nominal
+numeric `Acceleration`. Use axis option objects for this plot; the nominal
 and quantitative roles determine the orientation. Provide several observations
 per origin so each density profile describes a distribution.
 

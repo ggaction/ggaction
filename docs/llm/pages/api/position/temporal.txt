@@ -1,5 +1,7 @@
 # Temporal Line Positions
 
+Place lines and points along time, from dates or timestamps in your rows.
+
 ## At a glance
 
 | Action | Shortest call | Required state | Result |

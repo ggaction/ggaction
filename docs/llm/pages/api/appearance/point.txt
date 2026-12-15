@@ -1,5 +1,7 @@
 # Point Appearance
 
+Set the size of every point to one radius, or let a field decide each point's size.
+
 ## `encodeRadius({ value, target? })`
 
 Broadcast a non-negative finite graphical radius to a point mark.

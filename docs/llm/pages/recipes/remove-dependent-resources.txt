@@ -1,6 +1,6 @@
 # Remove resources in dependency order
 
-Use the ownership error to identify a live consumer, then delete the consumer and its temporary dataset in order.
+Use the error that names what still uses the dataset to identify a live consumer, then delete the consumer and its temporary dataset in order.
 
 ## Prerequisites
 
@@ -46,7 +46,7 @@ The first panel has a red preview point backed by `temporary`. Its attempted dat
 
 ## Boundaries and failure behavior
 
-`removeData` requires an explicit ID and does not cascade. A current-dataset pointer and historical trace alone do not keep a resource alive. Derived data and retained facet recipes do keep their sources alive. Use the named ownership paths in the error to remove or rebind consumers first; there is no force-delete option.
+`removeData` requires an explicit ID and does not cascade. A current-dataset pointer and historical trace alone do not keep a resource alive. Derived data and retained facet recipes do keep their sources alive. Use the paths the error names to remove or rebind consumers first; there is no force-delete option.
 
 ## Related
 

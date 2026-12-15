@@ -1,5 +1,7 @@
 # Appearance Encodings
 
+Appearance actions change how marks look (color, size, shape, opacity, stroke, and fill) without moving them. Start here to find the action for the property you want to change.
+
 ## Canonical appearance compatibility
 
 | Action | Marks | Field types | Scale family | Item grain and units |

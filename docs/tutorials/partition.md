@@ -19,6 +19,8 @@ A partition assigns each node one normalized interval. Rectangular and radial vi
 `createWorldPopulationSunburst` builds this chart from real data. It receives the rows of `data/gapminder.json` (Gapminder).
 Draw the returned program with `render` in a browser or `renderToPNG` in Node.
 
+This program is copied from its example, a pixel-comparison fixture, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
+
 ```javascript
 import { chart } from "ggaction";
 
@@ -61,7 +63,7 @@ function names(rows, minimumPopulation) {
 export function createWorldPopulationTreemap(gapminder) {
   const rows = populationRows(gapminder);
   return chart()
-    .createCanvas({ width: 960, height: 600, margin: { top: 80, right: 20, bottom: 20, left: 20 } })
+    .createCanvas({ width: 960, height: 600 })
     .createData({ id: "population", values: rows })
     .createHierarchyData({ id: "regions", data: "population", groupFields: ["region", "country"], value: "population" })
     .layoutHierarchy({ id: "treemap", method: "treemap", options: { size: [920, 500], padding: 18, method: "squarify" } })
@@ -100,8 +102,6 @@ export function createWorldPopulationSunburst(gapminder) {
 }
 ```
 
-This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
-
 <!-- showcase-program:world-population-sunburst:end -->
 
 ## Run the icicle
@@ -110,7 +110,7 @@ Use the Getting Started browser module setup with a canvas whose id is `chart`.
 
 <!-- snippet-context:start -->
 
-> **Runnable complete example.** Use the Getting Started browser module setup with a canvas whose id is chart. This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
+> **Runnable complete example.** Use the Getting Started browser module setup with a canvas whose id is chart. This program is copied from its example, a pixel-comparison fixture, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
 
 <!-- snippet-context:end -->
 

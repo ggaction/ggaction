@@ -39,7 +39,7 @@ export function createGapminderLifeTrails(gapminder) {
     }));
 
   return chart()
-    .createCanvas({ width: 900, height: 520, margin: { top: 80, right: 160, bottom: 60, left: 70 } })
+    .createCanvas({ width: 900, height: 520 })
     .createData({ id: "trajectories", keyField: "id", values: rows })
     .createTrailPlot({
       x: { field: "year", scale: { zero: false, nice: false } },
@@ -69,8 +69,6 @@ export function createGapminderLifeTrails(gapminder) {
     });
 }
 ```
-
-This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
 
 <!-- showcase-program:gapminder-life-trails:end -->
 

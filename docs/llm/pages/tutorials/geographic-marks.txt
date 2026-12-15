@@ -32,8 +32,7 @@ export function createWorldGdpMap(countries) {
   return chart()
     .createCanvas({
       width: 960,
-      height: 540,
-      margin: { top: 70, right: 30, bottom: 30, left: 30 }
+      height: 540
     })
     .createGeometryData({
       id: "countries",
@@ -96,14 +95,12 @@ export function createWorldGdpMap(countries) {
 }
 ```
 
-This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
-
 ## Complete program
 
 The Full package contains the geographic actions. This complete example declares
 its own geometry and uses pixel radii for the stop symbols.
 
-> **Runnable complete example.** Import the Full ggaction package; this example declares its own planar geometry. This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
+> **Runnable complete example.** Import the Full ggaction package; this example declares its own planar geometry. This program is copied from its example, a pixel-comparison fixture, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
 
 ```javascript
 import { chart } from "ggaction";
@@ -163,7 +160,7 @@ const labeled = createGeographicMarks()
 The anchor follows the original feature when its geometry or projection changes. For an LOD source,
 the annotation remembers the selected original level and key even while a coarser feature represents
 it. Use a position anchor when the location is meaningful without a named feature. Empty text and
-clipped anchors keep their semantic intent while producing no visible text.
+clipped anchors keep their meaning while producing no visible text.
 
 ## Map visitor counts to stop area
 

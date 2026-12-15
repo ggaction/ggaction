@@ -1,5 +1,7 @@
 # Histogram Positions
 
+Place histogram bars: bin a quantitative field on one axis and count or sum rows on the other.
+
 ## At a glance
 
 | Action | Shortest call | Required state | Result |
