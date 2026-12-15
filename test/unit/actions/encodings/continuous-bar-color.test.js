@@ -126,16 +126,14 @@ test("normalizes continuous-color aggregate bars before mapping geometry", () =>
   }
 });
 
-test("rejects ambiguous or incompatible aggregate bar color atomically", () => {
+test("a bar colour of another field is summarized as the bar's measure is", () => {
+  const colored = aggregateBars().encodeColor({ field: "alternate", fieldType: "quantitative" });
+  assert.equal(colored.semanticSpec.layers[0].encoding.color.aggregate, "sum");
+});
+
+test("rejects incompatible aggregate bar color atomically", () => {
   const before = aggregateBars();
 
-  assert.throws(
-    () => before.encodeColor({
-      field: "alternate",
-      fieldType: "quantitative"
-    }),
-    /requires aggregate when its field differs/
-  );
   assert.throws(
     () => before.encodeColor({
       field: "alternate",

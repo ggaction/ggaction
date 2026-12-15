@@ -1,6 +1,8 @@
 import { groupGivesWayToColor } from "../../charts/roleWords.js";
 import { plotRecord } from "../../charts/plotRecord.js";
 import { requireColumn } from "../../../grammar/scales/fields.js";
+import { parsePaintColor } from "../../../grammar/color.js";
+import { registerColorReader } from "../../../core/optionAliases.js";
 import { releaseEncoding } from "../encodedProperty.js";
 import { removeEncoding } from "../remove.js";
 import { colorProperty } from "../colorProperty.js";
@@ -59,6 +61,9 @@ import {
 import { applyTemporalUnit } from "../temporal.js";
 import { applyRequestedItemMissingPolicy } from
   "../../../grammar/itemMissing.js";
+
+// What reads as a colour where a field or a colour is taken (optionAliases.js).
+registerColorReader(value => { try { parsePaintColor(value); return true; } catch { return false; } });
 
 const encodeColor = /* @__PURE__ */ action(
   {

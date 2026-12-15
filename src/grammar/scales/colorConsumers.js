@@ -1,4 +1,4 @@
-import { stepRequired } from "../../core/diagnostics.js";
+import { annotateError, stepRequired } from "../../core/diagnostics.js";
 import { isNominalValue, readNominalField } from "./fields.js";
 import { CONTINUOUS_COLOR_MARK_TYPES } from "../../core/vocabulary.js";
 import { BAR_GRAINS, resolveBarChannels, resolveBarGrain } from "../bars/policy.js";
@@ -71,9 +71,11 @@ export function validateContinuousColorConsumer(layer, encoding, scale, {
     throw new Error("Continuous bar color requires a complete categorical aggregate bar.");
   }
   const measure = layer.encoding?.[resolveBarChannels(layer).measure];
-  const aggregate = encoding.aggregate ?? (inferAggregate && measure?.field === encoding.field ? measure.aggregate : undefined);
+  // A colour of another field is summarized per bar as the bar's own measure is.
+  const aggregate = encoding.aggregate ?? (inferAggregate ? measure?.aggregate : undefined);
   if (aggregate === undefined) {
-    throw new Error("Continuous bar color requires aggregate when its field differs from the measure field.");
+    throw annotateError(new Error("Continuous bar color requires aggregate when its field differs from the measure field."),
+      { code: "invalid-option", reason: "required-option", optionPath: "aggregate", expected: "an aggregate such as \"mean\" or \"sum\"" });
   }
   validateAggregate(aggregate);
   validateAggregateFieldType(aggregate, encoding.fieldType);

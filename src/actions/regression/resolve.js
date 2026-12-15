@@ -1,7 +1,9 @@
 import { requireStringValue as requireRegressionField } from "../../core/validation.js";
 export { requireStringValue as requireRegressionField } from "../../core/validation.js";
 import { authoredStateNotKept } from "../../core/authoredState.js";
-import { annotateError } from "../../core/diagnostics.js";
+import { adviseCall, advisedError, annotateError } from "../../core/diagnostics.js";
+import { currentDataId, findDataset } from "../../selectors/datasets.js";
+import { inferFieldTypeOfValues } from "../../grammar/scales/fields.js";
 import { isPlainObject } from "../../core/immutable.js";
 import { findLayer, selectImplicitLayer } from "../../selectors/layers.js";
 import { plotOwner } from "../../selectors/markOwners.js";
@@ -143,6 +145,16 @@ export function refusedRegressionSource(error) {
   return sourceProblems.get(error);
 }
 
+// The columns of the chart's current data whose values are numbers.
+function quantitativeColumns(program) {
+  const rows = findDataset(program, currentDataId(program))?.values;
+  if (!Array.isArray(rows) || rows.length === 0) return [];
+  const names = [...new Set(rows.slice(0, 64).flatMap(row => row !== null && typeof row === "object" ? Object.keys(row) : []))];
+  return names.filter(name => !name.startsWith("__")).filter(name => {
+    try { return inferFieldTypeOfValues(rows, name) === "quantitative"; } catch { return false; }
+  });
+}
+
 export function findRegressionPoint(program, requested) {
   const eligible = program.semanticSpec.layers.filter(layer => regressionSourceProblem(layer) === undefined);
   if (requested !== undefined) {
@@ -165,10 +177,14 @@ export function findRegressionPoint(program, requested) {
   const implied = impliedRegressionMark(program, eligible);
   if (implied !== undefined) return implied;
   if (eligible.length === 0) {
-    throw annotateError(new Error(
+    // The call advised is tried as a caller would write it: with two
+    // quantitative columns of the chart's data as its positions.
+    const [x, y] = quantitativeColumns(program);
+    throw adviseCall(annotateError(advisedError(
       "createRegression requires an eligible quantitative point mark: a regression is fitted to points with two " +
-      "quantitative positions, and this chart has none. createRegressionPlot draws the points with their fit."
-    ), { code: "missing-resource", reason: "missing-resource", candidates: [], use: "createRegressionPlot" });
+      "quantitative positions, and this chart has none.", " createRegressionPlot draws the points with their fit."
+    ), { code: "missing-resource", reason: "missing-resource", candidates: [], use: "createRegressionPlot" }),
+    y === undefined ? undefined : { x, y });
   }
   throw annotateError(new Error("createRegression target is ambiguous; provide target."),
     { code: "ambiguous-resource", optionPath: "target", candidates: eligible.map(layer => layer.id) });

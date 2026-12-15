@@ -37,7 +37,7 @@ export function pyramidLabelProperties(item, frame, orientation, text, style, pr
       : frame.y + frame.height - item.properties.y - item.properties.height;
     const width = vertical ? Math.min(scale(along, narrow), scale(along, lane)) : scale(along, item.stageLength);
     const height = vertical ? scale(across, item.stageLength) : Math.min(scale(across, narrow), scale(across, lane));
-    throw layoutSpaceError(new RangeError("Pyramid label cannot fit inside its stage or outside viewport lane; increase Canvas size, reduce label fontSize or use labels:false."),
+    throw layoutSpaceError(new Error("Pyramid label cannot fit inside its stage or outside viewport lane; increase Canvas size, reduce label fontSize or use labels:false."),
       { width: (width - 1) * frame.width, height: (height - 1) * frame.height });
   }
   return { x: vertical ? outsideX : x, y: vertical ? y : outsideY + outside.height / 2,

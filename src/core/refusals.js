@@ -1,7 +1,7 @@
 import { hasAction, isLibraryProgram } from "./programActions.js";
-import { alternativeUses, getErrorDetails, restateErrorDetails, withoutAdvice } from "./diagnostics.js";
+import { advisedCall, alternativeUses, isFirstStep, getErrorDetails, restateErrorDetails, withoutAdvice } from "./diagnostics.js";
 import { isPlainObject } from "./immutable.js";
-import { ACTION_MAKERS, ACTION_OPTIONS } from "./actionContract.js";
+import { ACTION_ADDRESS, ACTION_MAKERS, ACTION_OPTIONS } from "./actionContract.js";
 
 // What a refusal says when it leaves a public action.
 //
@@ -210,32 +210,87 @@ function libraryProgram(program) {
   return proto === null || proto === Object.getPrototypeOf(program) ? program : new proto.constructor({ ...program });
 }
 
-function trial(program, action, options) {
+function trial(program, action, options, address = "target") {
   trials += 1;
-  try { libraryProgram(program)[action](options); return "runs"; }
+  try {
+    const base = libraryProgram(program);
+    // A call that leaves the chart as it is makes nothing: it asks for what to make.
+    return base[action](options) === base ? "asks" : "runs";
+  }
   catch (error) {
     const details = getErrorDetails(error) ?? {};
+    const own = withoutAdvice(error);
+    // The sentence the refusal advises its own way on with, when it kept one apart.
+    const advice = own === undefined || !error.message.startsWith(own) ? undefined : error.message.slice(own.length);
     // A call that asks for an option, or to choose one of its candidates
     // between parts the chart has, is a call the caller can complete.
     const choice = details.code === "ambiguous-resource" && (details.candidates?.length ?? 0) > 0;
     const asks = (["invalid-option", "invalid-value"].includes(details.code) || choice) && details.reason !== "unknown-option" &&
-      !Object.hasOwn(options, details.optionPath ?? "") && Object.keys(options).every(key => ADDRESS.has(key) || key === "source");
-    return asks ? "asks" : details;
+      !Object.hasOwn(options, details.optionPath ?? "") &&
+      Object.keys(options).every(key => ADDRESS.has(key) || key === "source" || key === address);
+    return asks ? "asks" : { ...details, advice };
   }
+  finally { trials -= 1; }
+}
+
+// Whether the calls run on a copy of the chart one after another.
+function sequenceRuns(program, calls) {
+  trials += 1;
+  try {
+    let next = libraryProgram(program);
+    for (const [action, options] of calls) next = next[action](options);
+    return true;
+  } catch { return false; }
   finally { trials -= 1; }
 }
 
 // A refusal names in `use` a call that runs on this chart, called with the
 // resource the refusal names, or asks only for options the caller has to
-// give. The call the thrower named is tried first (an edit in the request's
-// place with the request as written), then the calls it offered besides, and
-// for an edit that found nothing to edit the calls that make what it needs;
-// a call none of which runs is not named. The first that runs is the one.
-// The option an action names the resource it acts on with: `target`, or for
-// an action without one its `id` (`removeData`) or `source` (`reviseData`).
-function addressOf(action) {
-  const names = (Object.hasOwn(ACTION_OPTIONS, action) ? ACTION_OPTIONS[action] : []).map(([name]) => name);
-  return ["target", "id", "source"].find(name => names.includes(name)) ?? "target";
+// give. The call the thrower named is tried first: the full call it advised
+// when it gave one; an edit in the request's place with the request as
+// written, then with only the resource it acts on. A call refused here
+// gives way to the call its own refusal names, tried the same way: a way on
+// of two steps is named by its first step that runs. Then the calls the
+// thrower offered besides, and for an edit that found nothing to edit the
+// calls that make what it needs; a call none of which runs is not named.
+// The option an action names the resource it acts on with, as the action
+// contract declares it: `target`, or `selection` (`removeMarkSelection`),
+// `id` (`removeData`), `source` (`reviseData`) and so on.
+/** The option `action` names the existing resource it acts on with. */
+export function addressOf(action) {
+  return Object.hasOwn(ACTION_ADDRESS, action) ? ACTION_ADDRESS[action] : "target";
+}
+
+// The resource a use acts on: the one the refusal named, or the one whose
+// id the request takes.
+const useAddress = details => details.target ?? (details.code === "duplicate-id" ? details.resourceId : undefined);
+
+// How the call `use` fares, tried as the refusal advises it.
+function triedUse(program, operation, request, details, error, use) {
+  const missing = details.code === "missing-resource" || details.reason === "missing-resource";
+  // A create action restating a request under a taken id names it by `id`.
+  const key = details.code === "duplicate-id" && use === operation ? "id" : addressOf(use);
+  const address = useAddress(details);
+  const at = address === undefined ? {} : { [key]: address };
+  const advised = advisedCall(error);
+  // A call that edits in the request's place, or revises what a taken id
+  // names, takes the request as written; a call that makes the missing
+  // resource takes only what it names.
+  const restated = (missing && use.startsWith("edit")) || details.code === "duplicate-id";
+  const options = restated
+    ? Object.fromEntries(Object.entries(request).filter(([name]) => !ADDRESS.has(name) && name !== key)) : undefined;
+  // A first step is tried with the request after it.
+  if (isFirstStep(error) && use === details.use) {
+    return sequenceRuns(program, [[use, at], [operation, request]]) ? "runs" : {};
+  }
+  const calls = advised !== undefined && use === details.use ? [advised]
+    : options === undefined ? [at] : [{ ...options, ...at }, at];
+  let verdict;
+  for (const call of calls) {
+    verdict = trial(program, use, call, key);
+    if (verdict === "runs" || verdict === "asks") return verdict;
+  }
+  return verdict;
 }
 
 function verifiedUse(operation, args, details, program, error) {
@@ -247,24 +302,31 @@ function verifiedUse(operation, args, details, program, error) {
   if (missing && details.use === undefined && (details.resourceId !== undefined || typeof request.target === "string") &&
     (details.candidates?.length ?? 0) > 0) return undefined;
   const callable = use => typeof use === "string" && hasAction(program, use);
+  // A scale the call would retype is read by other marks too. A call that
+  // encodes gives its encoding a scale of its own (its own use); any other
+  // call runs once the other readers are removed, tried as that sequence.
+  if (details.reason === "shared-scale") {
+    for (const reader of details.dependencies ?? []) {
+      if (reader === request.target || !callable("removeMark")) continue;
+      if (sequenceRuns(program, [["removeMark", { target: reader }], [operation, request]])) {
+        return { use: "removeMark", target: reader,
+          advice: ` "${reader}" reads that scale too: removeMark({ target: "${reader}" }) and then this call run here.` };
+      }
+    }
+    if (details.use !== operation) return details.use === undefined ? undefined : { use: undefined };
+  }
   if (callable(details.use)) {
-    // A call that edits in the request's place takes the request as written;
-    // a call that makes the missing resource takes only what it names.
-    // A taken id is revised by the request restated with that id.
-    const restated = (missing && details.use.startsWith("edit")) || (details.code === "duplicate-id" && details.use === operation);
-    const options = restated ? Object.fromEntries(Object.entries(request).filter(([key]) => !ADDRESS.has(key))) : {};
-    // The resource a use acts on: the one the request named, or the one whose
-    // id the request takes.
-    const address = details.target ?? (details.code === "duplicate-id" ? details.resourceId : undefined);
-    const at = key => address === undefined ? {} : { [key]: address };
-    // A taken id: the request restated under that id, or the call that
-    // revises the resource the id names.
-    const calls = restated && details.code === "duplicate-id"
-      ? [{ ...options, ...at("id") }, at(addressOf(details.use))]
-      : [{ ...at(addressOf(details.use)), ...options }];
-    for (const call of calls) {
-      const verdict = trial(program, details.use, call);
-      if (verdict === "runs" || verdict === "asks") return undefined;
+    const verdict = triedUse(program, operation, request, details, error, details.use);
+    if (verdict === "runs" || verdict === "asks") return undefined;
+    // Refused here: the call its refusal names is the next step.
+    const next = verdict.use;
+    if (callable(next) && next !== details.use && next !== operation) {
+      const step = { ...details, target: verdict.target, code: verdict.code, reason: verdict.reason };
+      const fared = triedUse(program, operation, request, step, error, next);
+      if (fared === "runs" || fared === "asks") {
+        return { use: next, target: verdict.target,
+          advice: ` ${details.use} is refused on this chart:${verdict.advice ?? ` ${next}(...) is the call that runs here.`}` };
+      }
     }
   }
   const offered = [...alternativeUses(error), ...(missing && Object.hasOwn(ACTION_MAKERS, operation) ? ACTION_MAKERS[operation] : [])];
@@ -394,6 +456,43 @@ function dataOf(value, depth = 0) {
   return out;
 }
 
+// The code and reason a refusal states: the ones its thrower gave; a code
+// alone gives its family. A refusal that states neither is one the library
+// has not yet typed (most built-in throws): it is read as a value the call
+// should not have given when it is a TypeError, RangeError or SyntaxError,
+// and as a request this chart cannot take otherwise. That reading is a
+// fallback, not a contract: the class of a refusal carries no meaning of
+// its own, and every refusal whose way on matters states its reason.
+function familyOf(error, given) {
+  const typed = given.code !== undefined && given.code !== "action-failed";
+  const untyped = error instanceof TypeError || error instanceof RangeError || error instanceof SyntaxError
+    ? "bad-value" : "unsupported-request";
+  const reason = given.reason ?? (typed ? FAMILY_OF_CODE[given.code] ?? untyped : untyped);
+  const code = typed ? given.code : CODE_OF_REASON[reason] ?? (untyped === "bad-value" ? "invalid-value" : "incompatible-resource");
+  return { code, reason };
+}
+
+/**
+ * A refusal of a function outside the action boundary (inspection,
+ * persistence) states its reason as an action's does: the one its thrower
+ * gave, else the family of its code, else of its class.
+ */
+export function statedReason(error) {
+  if (!(error instanceof Error)) return error;
+  const stated = getErrorDetails(error) ?? {};
+  if (stated.reason !== undefined && stated.code !== undefined && stated.code !== "action-failed") return error;
+  return restateErrorDetails(error, { ...stated, ...familyOf(error, stated) });
+}
+
+/** `fn`, whose refusals state their reason (statedReason); a promise it returns too. */
+export function statingReasons(fn) {
+  return function (...args) {
+    let result;
+    try { result = fn.apply(this, args); } catch (error) { throw statedReason(error); }
+    return typeof result?.then === "function" ? result.then(value => value, error => { throw statedReason(error); }) : result;
+  };
+}
+
 export function stateRefusal(error, { program, args: request } = {}) {
   if (!(error instanceof Error)) return error;
   const args = dataOf(request);
@@ -406,13 +505,10 @@ export function stateRefusal(error, { program, args: request } = {}) {
   const given = { ...stated, ...found, ...made };
   if (made !== undefined && made.use !== stated.use) {
     delete given.target;
+    if (made.target !== undefined) given.target = made.target;
     if (made.use === undefined) delete given.use;
   }
-  const typed = given.code !== undefined && given.code !== "action-failed";
-  const classOf = error instanceof TypeError || error instanceof RangeError || error instanceof SyntaxError
-    ? "bad-value" : "unsupported-request";
-  const reason = given.reason ?? (typed ? FAMILY_OF_CODE[given.code] ?? classOf : classOf);
-  const code = typed ? given.code : CODE_OF_REASON[reason] ?? (classOf === "bad-value" ? "invalid-value" : "incompatible-resource");
+  const { code, reason } = familyOf(error, given);
   const details = {};
   for (const key of DECLARED_DETAILS) if (given[key] !== undefined) details[key] = given[key];
   details.code = code;
@@ -432,9 +528,9 @@ export function stateRefusal(error, { program, args: request } = {}) {
   if (made !== undefined && made.use !== stated.use) {
     // The call found replaces the one the thrower advised; a call that does
     // not run here is not advised.
-    const own = stated.use === undefined ? error.message : withoutAdvice(error) ?? error.message;
+    const own = withoutAdvice(error) ?? error.message;
     const missing = code === "missing-resource" || reason === "missing-resource";
-    const advice = made.use === undefined ? "" : missing ? ` ${made.use}(...) makes it.` : ` ${made.use}(...) is the call that runs here.`;
+    const advice = made.use === undefined ? "" : made.advice ?? (missing ? ` ${made.use}(...) makes it.` : ` ${made.use}(...) is the call that runs here.`);
     if (own !== error.message || advice !== "") refusal = new error.constructor(`${own}${advice}`, { cause: error });
   }
   if (ROOM_REASONS.includes(reason) && details.use === undefined && strictCanvas(program) &&

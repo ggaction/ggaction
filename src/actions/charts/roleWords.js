@@ -3,7 +3,8 @@ import { registerActionArgumentReader } from "../../core/action.js";
 import { annotateError, getErrorDetails, restateErrorDetails, unavailableField } from "../../core/diagnostics.js";
 import { callText, useDetails, workingCall } from "../../core/suggestion.js";
 import { isPlainObject } from "../../core/immutable.js";
-import { validateAggregate } from "../../grammar/aggregate.js";
+import { validateAggregate, validateAggregateFieldType } from "../../grammar/aggregate.js";
+import { fieldTypeOf, fieldTypeRefused } from "./fieldFit.js";
 import { inferFieldTypeOfValues } from "../../grammar/scales/fields.js";
 import { findDataset } from "../../selectors/datasets.js";
 import { carryPositionScaleBindings } from "../encodings/position/scope.js";
@@ -321,7 +322,30 @@ function assertRoleFields({ entry, operation, given, rows, foreign }) {
       throw annotateError(unavailableField(`${operation} ${word} field "${field}" is not a column of its data.`, rows, field),
         { optionPath: word });
     }
+    assertSummarizable({ operation, given, rows, word });
   }
+  // A weight counts each row by a number.
+  if (typeof given.weight === "string" && present(given.weight)) {
+    const holds = fieldTypeOf(rows, given.weight);
+    if (holds !== "quantitative") {
+      throw fieldTypeRefused({ operation, target: targetOf(given), key: "weight", field: given.weight, holds, reads: "quantitative", rows });
+    }
+  }
+}
+
+const targetOf = given => typeof given.target === "string" ? given.target : undefined;
+
+// A role summarized by a statistic reads the type that statistic takes: a sum
+// or a mean of words is the field of another type, said as that mistake.
+function assertSummarizable({ operation, given, rows, word }) {
+  const value = spec(given[word]);
+  if (typeof value?.field !== "string" || typeof value.aggregate !== "string" || value.fieldType !== undefined) return;
+  const holds = fieldTypeOf(rows, value.field);
+  if (holds === undefined) return;
+  try { validateAggregateFieldType(value.aggregate, holds); return; } catch { /* the type is the mistake, said below */ }
+  try { validateAggregateFieldType(value.aggregate, "quantitative"); } catch { return; /* the statistic itself is wrong */ }
+  throw fieldTypeRefused({ operation, target: targetOf(given), key: word, field: value.field, holds, reads: "quantitative", rows,
+    written: column => ({ ...value, field: column }) });
 }
 
 function spec(value) {
@@ -520,19 +544,19 @@ function readSeries({ entry, operation, given, out, foreign, editing }) {
     }
     if (entry.series.length === 0) throw noSuchRole(operation, entry, word);
     const target = entry.series[0];
-    put(out, operation, "series", word, target, target === "groupBy" ? spec(value)?.field ?? value : oneSeriesField(operation, word, target, value));
+    put(out, operation, "series", word, target, target === "groupBy" ? spec(value)?.field ?? value : oneSeriesField(operation, word, value));
   }
 }
 
-// A kind whose series is its colour (or split) draws one series per value of
-// one field: a list of one field is that field, and a longer list is refused
-// as what it is, several fields where the kind takes one.
-function oneSeriesField(operation, word, target, value) {
+// A series word written as a list (`groupBy: ["s"]`, as a grouping takes it)
+// names the one field a kind's single series word takes: a list of one is
+// that field; a list of several is refused with them as the choice.
+function oneSeriesField(operation, word, value) {
   if (!Array.isArray(value)) return value;
-  if (value.length === 1) return value[0];
-  throw annotateError(new TypeError(`${operation} draws one series per value of one field: ${word} names one field here, ` +
-    `not ${value.length}. Its series are its ${target}.`), { code: "invalid-option", reason: "bad-value", optionPath: word,
-    expected: "one field", candidates: value.filter(field => typeof field === "string"), use: operation });
+  if (value.length === 1 && typeof value[0] === "string") return value[0];
+  throw annotateError(new TypeError(`${operation} ${word} names one field for its series; name one of them.`),
+    { code: "invalid-value", reason: "bad-value", optionPath: word,
+      ...(value.every(field => typeof field === "string") && value.length > 0 ? { candidates: value } : { expected: "one field name" }) });
 }
 
 // The summary beside the value, under either name. A kind that names it with

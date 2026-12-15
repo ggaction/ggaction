@@ -51,6 +51,7 @@ import { asComposedShare, composedSizeRequest, composedSizeShare, settleComposed
 import { replayCompositionThemeState } from "../theme/composition.js";
 import { findDataset, requireDataset } from "../../selectors/datasets.js";
 import { findLayer } from "../../selectors/layers.js";
+import { ownedClosure, ownership } from "../../selectors/markOwners.js";
 import { findSemanticScale } from "../../selectors/scales.js";
 import { normalizeDisplayLabelMap } from "../../grammar/displayLabels.js";
 import { resolveRotation } from "../../grammar/rotation.js";
@@ -700,7 +701,10 @@ function resolveRepeatDefinition(program, args) {
   }
   const family = resolveFacetFamily(program.semanticSpec).family;
   const semanticChannel = args.channel === "r" ? "radius" : args.channel;
+  // A plot is repeated whole: a part it owns is not a mark of its own to repeat.
+  const owners = ownership(program);
   const eligible = program.semanticSpec.layers.filter(layer => {
+    if (owners.has(layer.id)) return false;
     if (parallelChannel) {
       const matches = (layer.encoding?.parallel?.dimensions ?? []).filter(
         dimension => dimension.field === args.channel.parallelDimension
@@ -734,8 +738,11 @@ function resolveRepeatDefinition(program, args) {
       ? "repeatCharts requires one eligible complete mark for the requested field role."
       : "repeatCharts target is ambiguous; provide target.", eligible.map(layer => layer.id), { optionPath: "target" });
   }
+  // A plot's own parts (a box's whiskers, a lollipop's stems) are repeated
+  // with it: its editor rebuilds them in every cell.
+  const parts = new Set(ownedClosure(program, target));
   const unrelatedLayers = program.semanticSpec.layers.filter(layer => {
-    if (layer.id === target || layer.mark?.type === "image") return false;
+    if (layer.id === target || parts.has(layer.id) || layer.mark?.type === "image") return false;
     const attachedLabel = layer.mark?.type === "text" && layer.source === target;
     const statisticalReference = program.markConfigs[layer.id]
       ?.statisticalReference?.source === target;
@@ -752,15 +759,18 @@ function resolveRepeatDefinition(program, args) {
     "boxPlot", "gradientPlot", "violinPlot", "regressionPlot", "endpointPlot",
     "ecdfPlot", "raincloudPlot", "intervalPlot"
   ].find(key => config[key] !== undefined);
-  if (composite !== undefined) {
-    throw new Error(`repeatCharts does not replace the ${composite} composite role.`);
+  // A plot built of several parts is repeated by its plot editor, which
+  // re-derives its data and parts for each field.
+  const viaPlot = composite !== undefined || parts.size > 1;
+  if (viaPlot && (parallelChannel || !["x", "y"].includes(args.channel) || !hasAction(program, "editPlot"))) {
+    throw new Error(`repeatCharts does not replace the ${composite ?? "plot"} composite role.`);
   }
   const layer = findLayer(program, target);
   const dataset = findDataset(program, layer.data);
   // Lookup and computed transforms preserve the primary row grain and have
   // already materialized their fields.
   // Repeating an output field changes only the encoding, never either input table.
-  if (dataset?.transform?.length > 0 && !["lookup", "computed"].includes(dataset.transform[0].type)) {
+  if (!viaPlot && dataset?.transform?.length > 0 && !["lookup", "computed"].includes(dataset.transform[0].type)) {
     throw new Error("repeatCharts does not rewrite a derived dataset dependency.");
   }
   const encoding = parallelChannel
@@ -774,6 +784,7 @@ function resolveRepeatDefinition(program, args) {
   return {
     id,
     target,
+    ...(viaPlot ? { viaPlot: true } : {}),
     channel: parallelChannel ? { ...args.channel } : args.channel,
     policyKey: parallelChannel ? "parallelDimensions" : args.channel,
     fields: [...args.fields],
@@ -833,6 +844,7 @@ function deriveRepeatedProgram(template, definition, field) {
       missing: definition.encoding.missing
     });
   }
+  if (definition.viaPlot) return template.editPlot({ target: definition.target, [definition.channel]: field });
   const operation = {
     x: "encodeX",
     y: "encodeY",

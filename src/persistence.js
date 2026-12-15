@@ -1,3 +1,4 @@
+import { statingReasons } from "./core/refusals.js";
 import { findDataset } from "./selectors/datasets.js";
 import { requireLayer } from "./selectors/layers.js";
 import { statisticalReferenceContributions, statisticalRows } from "./materialization/statisticalPopulation.js";
@@ -143,7 +144,7 @@ function migrateStateSchemas(state) {
   };
 }
 
-export function serializeProgram(program) {
+function serializeProgramRefusing(program) {
   const extensions = new Set();
   return envelope("editable", canonicalState(program, extensions), [...extensions].sort(),
     program instanceof BasicChartProgram ? "basic" : undefined);
@@ -248,7 +249,7 @@ function* ownDecodedStateStages(root) {
   }
 }
 
-export function deserializeProgram(text) {
+function deserializeProgramRefusing(text) {
   return drainStages(deserializeProgramStages(text, function* () { return JSON.parse(text); }));
 }
 
@@ -278,17 +279,17 @@ function* deserializeProgramStages(text, parse) {
 // The same editable snapshot load as deserializeProgram, run in host turns no
 // longer than one row batch past `sliceMs`. Cancellation rejects before a
 // program is returned.
-export async function loadProgramInSlices(text, options) {
+async function loadProgramInSlicesRefusing(text, options) {
   const { sliceMs, signal } = normalizeSliceOptions(options, "loadProgramInSlices");
   return drainTimeSlicedStages(deserializeProgramStages(text, () => parseJSONStages(text)), sliceMs, signal);
 }
 
-export function serializeGraphic(program) {
+function serializeGraphicRefusing(program) {
   validateGraphic(program?.graphicSpec);
   return envelope("graphic", program.graphicSpec);
 }
 
-export function deserializeGraphic(text) {
+function deserializeGraphicRefusing(text) {
   const { payload } = readEnvelope(text, "graphic");
   validateGraphic(payload);
   return cloneAndFreeze({ graphicSpec: payload });
@@ -301,7 +302,7 @@ export function deserializeGraphic(text) {
  * bounded size (a large dataset, a program, a function) has no `options`:
  * `replayable: false` and its bounded summary as `summary`.
  */
-export function recordedCalls(program) {
+function recordedCallsRefusing(program) {
   if (!(program instanceof ChartProgram || program instanceof BasicChartProgram)) {
     throw new TypeError("recordedCalls requires a ggaction program.");
   }
@@ -311,3 +312,11 @@ export function recordedCalls(program) {
     ? { action: node.op, replayable: false, summary: node.args }
     : { action: node.op, options: node.request ?? node.args }));
 }
+
+// Their refusals state a reason, as an action's do (core/refusals.js).
+export const serializeProgram = /* @__PURE__ */ statingReasons(serializeProgramRefusing);
+export const deserializeProgram = /* @__PURE__ */ statingReasons(deserializeProgramRefusing);
+export const loadProgramInSlices = /* @__PURE__ */ statingReasons(loadProgramInSlicesRefusing);
+export const serializeGraphic = /* @__PURE__ */ statingReasons(serializeGraphicRefusing);
+export const deserializeGraphic = /* @__PURE__ */ statingReasons(deserializeGraphicRefusing);
+export const recordedCalls = /* @__PURE__ */ statingReasons(recordedCallsRefusing);

@@ -1,4 +1,4 @@
-import { stepRequired } from "../../core/diagnostics.js";
+import { annotateError, stepRequired } from "../../core/diagnostics.js";
 import { validateCategoricalColorConsumer, validateContinuousColorConsumer } from "../../grammar/scales/colorConsumers.js";
 import {
   hasOrdinalDomain,
@@ -136,9 +136,9 @@ function validateTypeTransition(scale, nextType, channel, consumers) {
     !quantitative ||
     !["x", "y", "theta", "radius", "strokeWidth"].includes(channel)
   ) {
-    throw new Error(
-      "editScale type transition currently requires a quantitative position scale."
-    );
+    throw annotateError(new Error(
+      `editScale type "${nextType}" is not a type the ${channel} scale "${scale.id}" can turn to.`
+    ), { code: "invalid-value", reason: "bad-value", optionPath: "type" });
   }
   validateScaleTypeForRole(nextType, SCALE_ROLES.quantitativePosition);
   if (channel === "theta" && nextType !== "linear") {

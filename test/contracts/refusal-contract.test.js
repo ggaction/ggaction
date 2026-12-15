@@ -9,6 +9,7 @@ import { getErrorDetails } from "ggaction/diagnostics";
 import { describeAction } from "ggaction/inspection";
 
 import { CHART_KINDS, MARK, REQUESTS, ROWS } from "../support/appendOnly/requests.js";
+import { addressOf } from "../../src/core/refusals.js";
 
 // The refusal contract, generated over charts × requests. For every public
 // call a chart refuses:
@@ -173,8 +174,8 @@ function call(program, { action, options }) {
   catch (error) { return { error, details: getErrorDetails(error) ?? {} }; }
 }
 
-// The option a `use` call names its resource with.
-const USE_OPTION = Object.freeze({ reviseData: "source", removeData: "id", editDerivedData: "target" });
+// The option a `use` call names its resource with comes from the action
+// contract (core/refusals.js addressOf).
 
 // What a call with only the resource it names may answer: the chart, or a
 // request for the option the caller still has to give.
@@ -205,7 +206,7 @@ function contractBreaches(program, request, name) {
     // (b) a follow-up the table states runs in full
     if (request.follow?.[details.use] !== undefined && typeof program[details.use] === "function") {
       const followed = call(program, { action: details.use, options: { ...request.follow[details.use],
-        ...(details.target === undefined ? {} : { [USE_OPTION[details.use] ?? "target"]: details.target }) } });
+        ...(details.target === undefined ? {} : { [addressOf(details.use)]: details.target }) } });
       if (followed.error !== undefined) breaches.push(`${name}: use ${details.use} fails: ${followed.error.message}`);
     }
   }
@@ -229,7 +230,7 @@ function namedCallBreaches(program, request, name, result) {
   if (details.use !== undefined) {
     if (typeof program[details.use] !== "function") breaches.push(`${name}: use ${details.use} is not on this program`);
     else {
-      const option = USE_OPTION[details.use] ?? "target";
+      const option = addressOf(details.use);
       const followed = call(program, { action: details.use,
         options: details.target === undefined ? {} : { [option]: details.target } });
       if (!asksOnlyForMore(followed, option)) {
@@ -238,6 +239,7 @@ function namedCallBreaches(program, request, name, result) {
       }
     }
   }
+  breaches.push(...advisedCallBreaches(program, request.action, name, error, details));
   // (c) describeAction agrees
   const execution = description.checks.find(check => check.name === "execution");
   if (description.applicability === "supported") breaches.push(`${name}: throws, but describeAction says supported: ${error.message}`);
@@ -272,17 +274,23 @@ const SWEPT = Object.freeze({ bar: CHART_KINDS.bar });
 // a reason, but with neither a `use` that runs, `candidates` nor `expected`).
 // Each is a refusal still to be given one; the list only shrinks.
 const NO_WAY_ON_YET = new Set([
-  "applyGraphEdgeRoutesUpdate", "applyTextMetrics", "createArcMark", "createBoxPlot", "createCalendarLayout",
-  "createCalendarPlot", "createContourMark", "createErrorBand", "createFlowLinks", "createFlowNodes", "createGradientPlot",
-  "createGraphPlot", "createLegend", "createParallelAxes", "createParameter", "createPartitionPlot", "createReferenceLine",
-  "createRegression", "createTreePlot", "createTreemapPlot", "editColorScale", "editErrorBand", "editErrorBandBoundary",
-  "editGradientPlot", "editGraphics", "editImageMark", "editLegend", "editLegendLabels", "editLegendSymbols", "editParameter",
-  "editRegressionStatisticsData", "editScale", "editSemantic", "editXAxisLabels", "editYAxisLabels", "encodeHistogram",
-  "encodeX", "encodeXOffset", "encodeY", "encodeYOffset", "facet", "facetGrid", "highlightMarks", "jitterPoints",
-  "layoutLabels", "navigateProjection", "orderCategories", "removeAxes", "removeFacet", "removeMarkVisibility",
-  "removeParallelAxes", "removePathOrder", "removeTextMetrics", "removeTheme", "removeTitle", "repeatCharts",
+  "applyTextMetrics", "createArcMark", "createBoxPlot", "createCalendarPlot", "createContourMark", "createErrorBand",
+  "createFlowLinks", "createFlowNodes", "createGradientPlot", "createGraphPlot", "createLegend", "createParallelAxes",
+  "createParameter", "createPartitionPlot", "createReferenceLine", "createRegression", "createTreePlot",
+  "createTreemapPlot", "editGradientPlot", "editGraphics", "editParameter", "editRegressionStatisticsData",
+  "editScale", "editSemantic", "editXAxisLabels", "editYAxisLabels", "encodeHistogram", "encodeX", "encodeXOffset",
+  "encodeY", "encodeYOffset", "facet", "facetGrid", "highlightMarks", "jitterPoints", "layoutLabels",
+  "navigateProjection", "removeAxes", "removeFacet", "removeMarkVisibility", "removePathOrder", "repeatCharts",
   "setMarkVisibility"
 ]);
+
+// A call a message advises, `name(...)`, is the refusal's `use`: the call
+// the boundary tried on this chart. No message advises a call refused here.
+function advisedCallBreaches(program, action, name, error, details) {
+  return [...new Set([...error.message.matchAll(/\b([a-z][A-Za-z]+)\(/g)].map(match => match[1]))]
+    .filter(called => called !== action && called !== details.use && typeof program[called] === "function")
+    .map(called => `${name}: advises ${called}(...), but its use is ${details.use}: ${error.message}`);
+}
 
 function wrongValue(type) {
   const text = String(type);
@@ -311,8 +319,9 @@ function sweepBreaches(program, action, label, options) {
   if (details.use === undefined && details.expected === undefined && !(details.candidates?.length > 0) && !NO_WAY_ON_YET.has(action)) {
     breaches.push(`${name}: ${details.reason} with no way on: ${error.message}`);
   }
+  breaches.push(...advisedCallBreaches(program, action, name, error, details));
   if (details.use !== undefined) {
-    const option = USE_OPTION[details.use] ?? "target";
+    const option = addressOf(details.use);
     const followed = typeof program[details.use] === "function"
       ? call(program, { action: details.use, options: details.target === undefined ? {} : { [option]: details.target } })
       : { error: new Error("not on this program"), details: {} };

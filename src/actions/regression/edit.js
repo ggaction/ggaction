@@ -5,7 +5,7 @@ import {
 } from "../../materialization/dependencies.js";
 import { validateRegressionPlacement } from "../../grammar/regression/parameters.js";
 import { closedAction } from "../../core/action.js";
-import { annotateError, nothingStated, stepRequired } from "../../core/diagnostics.js";
+import { advisedError, annotateError, nothingStated, stepRequired } from "../../core/diagnostics.js";
 import { isPlainObject } from "../../core/immutable.js";
 import { validateUserId } from "../../core/identifiers.js";
 import {
@@ -60,9 +60,9 @@ export function resolveRegressionOwner(program, requested) {
   const implied = impliedRegressionMark(program, eligible);
   if (implied !== undefined) return implied;
   if (eligible.length === 0) {
-    throw annotateError(new Error("No regression owner is available: this chart has no regression to edit. " +
-      "Fit one with createRegression on a point mark with two quantitative positions."),
-    { code: "missing-resource", reason: "missing-resource", candidates: [] });
+    throw annotateError(advisedError("No regression owner is available: this chart has no regression to edit.",
+      " Fit one with createRegression on a point mark with two quantitative positions."),
+    { code: "missing-resource", reason: "missing-resource", candidates: [], use: "createRegression" });
   }
   throw annotateError(new Error("Regression owner is ambiguous; provide target."),
     { code: "ambiguous-resource", optionPath: "target", candidates: eligible.map(owner => owner.id) });

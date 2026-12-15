@@ -121,6 +121,35 @@ export function removalOf(program, operation, key, value) {
   return hasAction(program, remover) ? { action: remover, options: {} } : undefined;
 }
 
+// A colour written where a field or a colour is taken is a constant colour,
+// as `encodeColor({ value })` takes it: a word naming a column of the data
+// is that field, any other that reads as a colour is the colour. The paint
+// domain registers what reads as a colour (core reads no colours itself).
+const PAINT_WORDS = Object.freeze(["color", "fill", "stroke"]);
+let readsAsColor = () => false;
+export function registerColorReader(reader) {
+  if (typeof reader !== "function") throw new TypeError("A colour reader must be a function.");
+  readsAsColor = reader;
+}
+
+/**
+ * The request read with a colour written for a field as that constant colour,
+ * when the refusal is the field missing from the data and the field reads as
+ * a colour: `field` beside a channel is its `value`, and a paint word
+ * (`color`, `fill`, `stroke`) holds `{ value }`. Undefined otherwise.
+ */
+export function constantColorReading(error, args) {
+  const details = getErrorDetails(error);
+  const field = details?.field;
+  if (details?.reason !== "field-unavailable" || typeof field !== "string" || !readsAsColor(field)) return undefined;
+  if (args.field === field && !Object.hasOwn(args, "value")) {
+    const { field: _field, ...rest } = args;
+    return { ...rest, value: field };
+  }
+  const key = PAINT_WORDS.find(word => args[word] === field);
+  return key === undefined ? undefined : { ...args, [key]: { value: field } };
+}
+
 /** The values an author may have meant by writing `value` for `key`, in the order they are tried. */
 export function neighbouringValues(key, value) {
   if (value === null) return ["auto"];

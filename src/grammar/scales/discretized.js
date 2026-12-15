@@ -1,3 +1,4 @@
+import { annotateError } from "../../core/diagnostics.js";
 import { cloneAndFreeze } from "../../core/immutable.js";
 import { validateGeneratedItemLimit } from "../../core/validation.js";
 import { interpolateNumber, quantileSorted } from "../numeric.js";
@@ -33,7 +34,8 @@ export function validateDiscretizedColorDomain(type, domain) {
 export function validateDiscretizedDomain(type, domain, kind) {
   if (domain === "auto") {
     if (type === "threshold") {
-      throw new Error(`Threshold ${kind} scale requires an explicit domain.`);
+      throw annotateError(new Error(`Threshold ${kind} scale requires an explicit domain: the values its colours change at.`),
+        { code: "invalid-option", reason: "required-option", optionPath: "domain", expected: "an array of threshold values" });
     }
     return domain;
   }

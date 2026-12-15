@@ -92,8 +92,8 @@ function geometryList(layout) {
   const { resolved, labelBounds, orderedBounds, rotatedOverlap } = result;
   if (layout.config.overlap === "error") validateWorkLimit(rotatedOverlap ? orderedBounds.length ** 2 : orderedBounds.length, "Prepared axis collision work");
   const fit = axisLabelFit({ labelBounds, orderedBounds, rotatedOverlap, canvas: layout.canvas, overlap: layout.config.overlap });
-  if (!fit.fits) throw annotateError(new RangeError("Prepared axis labels do not fit the Canvas."), { reason: "canvas-overflow" });
-  if (fit.overlaps) throw annotateError(new RangeError("Prepared axis labels overlap."), { reason: "label-overlap" });
+  if (!fit.fits) throw annotateError(new Error("Prepared axis labels do not fit the Canvas."), { reason: "canvas-overflow" });
+  if (fit.overlaps) throw annotateError(new Error("Prepared axis labels overlap."), { reason: "label-overlap" });
   const lines = new Map();
   const entries = resolved.text.map((text, index) => {
     const group = resolved.groups[index], line = lines.get(group) ?? 0;

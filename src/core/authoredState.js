@@ -1,4 +1,4 @@
-import { annotateError } from "./diagnostics.js";
+import { advisedError, annotateError } from "./diagnostics.js";
 
 // A plot editor that rebuilds its marks carries every decision authored on the
 // plot. When the revised plot cannot express one of them, the edit is refused
@@ -15,7 +15,7 @@ export function authoredStateNotKept(operation, {
 }) {
   const why = cause instanceof Error ? cause.message : String(cause);
   return annotateError(
-    new Error(`${operation} cannot keep ${what}: ${why} ${guidance}`,
+    advisedError(`${operation} cannot keep ${what}: ${why}`, ` ${guidance}`,
       cause instanceof Error ? { cause } : undefined),
     { code, reason, use, target, ...extra }
   );

@@ -1,3 +1,4 @@
+import { unknownChild } from "../../core/diagnostics.js";
 import { ownRecord } from "../../core/ownData.js";
 import { unnamespaceItemKey } from "../../grammar/schemas/graphicIdentity.js";
 import { normalizeSelectionKeys } from "../../grammar/selectionSet.js";
@@ -39,7 +40,7 @@ export function compositionTargetProgram(program, path) {
 function atPath(program, path) {
   for (const id of path) {
     if (program.compositionSpec?.type === "facet") throw new Error("Facet cells follow their source; use editFacetSource for persistent edits.");
-    if (!Object.hasOwn(program.children, id)) throw new Error(`Unknown target child "${id}".`);
+    if (!Object.hasOwn(program.children, id)) throw unknownChild(id, program.children);
     program = program.children[id];
   }
   return program;

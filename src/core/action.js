@@ -8,7 +8,7 @@ import { ownDataProperties } from "./ownData.js";
 import { drainStages } from "./stages.js";
 import { stateRefusal } from "./refusals.js";
 import {
-  neighbouringReadings, neighbouringValues, optionRoute, removalOf, writtenOptionPath, refusedOptionValue, optionSaidTwice, refusedOption, refusesOptionName, rejectsOptionValue, routedOptionValue
+  constantColorReading, neighbouringReadings, neighbouringValues, optionRoute, removalOf, writtenOptionPath, refusedOptionValue, optionSaidTwice, refusedOption, refusesOptionName, rejectsOptionValue, routedOptionValue
 } from "./optionAliases.js";
 
 const metadataByWrappedAction = new WeakMap();
@@ -368,7 +368,8 @@ function requestInNeighbouringWords(program, operation, args, error) {
   if (!plainRequest(args)) return undefined;
   const refused = refusedOption(error, args);
   if (refused === undefined) {
-    return removalInWords(program, operation, args, error) ?? valueInNeighbouringWords(program, args, error, { budget, read });
+    return removalInWords(program, operation, args, error) ?? constantColorInWords(program, args, error, { budget, read }) ??
+      valueInNeighbouringWords(program, args, error, { budget, read });
   }
   const { key, path } = refused;
   if (read.includes(key)) return undefined;
@@ -432,6 +433,19 @@ function valueInNeighbouringWords(program, args, error, { budget, read }) {
       return made;
     }
     throw error;
+  };
+}
+
+// A colour written for a field the data does not have is that constant
+// colour (optionAliases.js). The reading stands when the call then runs;
+// otherwise the action's answer to the colour stands, as it would to
+// the colour written as a value.
+function constantColorInWords(program, args, error, { budget, read }) {
+  const request = constantColorReading(error, args);
+  if (request === undefined) return undefined;
+  return function* (run) {
+    neighbourRetries.set(request, { budget: budget - 1, read });
+    return yield* run(program, request);
   };
 }
 

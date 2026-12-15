@@ -2,7 +2,7 @@ import { hasAction } from "../../core/programActions.js";
 import { registerRequestRefusal } from "../../core/action.js";
 import { chooseUntargetedData } from "./dataChoice.js";
 import { currentAuthoredData } from "../../selectors/markOwners.js";
-import { annotateError, getErrorDetails } from "../../core/diagnostics.js";
+import { advisedError, annotateError, getErrorDetails } from "../../core/diagnostics.js";
 import { isPlainObject } from "../../core/immutable.js";
 import { isPlotCreator } from "./plotRecord.js";
 import { isFramePolicyError } from "../../grammar/framePolicy.js";
@@ -81,9 +81,9 @@ function incompatibleFrame(source, args, error, operation) {
   const { resourceId: _frame, candidates: _bindings, ...plainDetails } = own;
   void _frame; void _bindings;
   const kept = policy ? plainDetails : own;
-  return annotateError(new error.constructor(
-    `${policy ? "" : `${error.message} `}${operation} adds its marks to the frame the chart already has, and these positions cannot be read on its axes. ` +
-    `createAdjacentPlot({ ${said} }) draws the plot in a frame of its own beside the chart.`, { cause: error }),
+  return annotateError(advisedError(
+    `${policy ? "" : `${error.message} `}${operation} adds its marks to the frame the chart already has, and these positions cannot be read on its axes.`,
+    ` createAdjacentPlot({ ${said} }) draws the plot in a frame of its own beside the chart.`, { cause: error }, error.constructor),
   { ...kept, code: "incompatible-resource", reason: "incompatible-frame", use: "createAdjacentPlot" });
 }
 /** Say the refusal of a plot that cannot share the chart's frame with the call that draws it. */

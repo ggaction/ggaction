@@ -1,26 +1,28 @@
 import { closedAction } from "../../core/action.js";
-import { annotateError } from "../../core/diagnostics.js";
+import { advisedError, annotateError } from "../../core/diagnostics.js";
+import { addressOf } from "../../core/refusals.js";
 import { validateUserId } from "../../core/identifiers.js";
 import { STORED_RESOURCE_KINDS } from "../../core/resourceReference.js";
 import { requireStoredResource } from "../../selectors/resources.js";
 import { orderResourceDependencies, planStoredResourceRemoval } from "../../materialization/resourceState.js";
 
+// The action that removes a resource of the chart's grammar, named at the
+// address that action declares (refusals.js addressOf).
 const OWN_REMOVAL = Object.freeze({
-  data: { action: "removeData", option: "id" }, dataset: { action: "removeData", option: "id" },
-  scale: { action: "removeScale", option: "id" }, coordinate: { action: "removeCoordinate", option: "id" },
-  mark: { action: "removeMark", option: "target" }, layer: { action: "removeMark", option: "target" }
+  data: "removeData", dataset: "removeData", scale: "removeScale", coordinate: "removeCoordinate",
+  mark: "removeMark", layer: "removeMark"
 });
 
 export const removeResource = /* @__PURE__ */ closedAction(
   { op: "removeResource", description: "Remove an unreferenced stored resource.", scope: "any" }, ["kind", "id", "cascade"], function (args = {}) {
     if (!STORED_RESOURCE_KINDS.includes(args.kind)) {
       // A resource of the chart's grammar is removed by its own action.
-      const own = OWN_REMOVAL[args.kind];
-      throw annotateError(new TypeError(`Unsupported stored resource kind${typeof args.kind === "string" ? ` "${args.kind}"` : ""}. ` +
-        `It removes ${STORED_RESOURCE_KINDS.join(", ")}.` +
-        (own === undefined ? "" : ` A ${args.kind} is removed with ${own.action}({ ${own.option}: ${JSON.stringify(args.id)} }).`)),
+      const own = Object.hasOwn(OWN_REMOVAL, args.kind) ? OWN_REMOVAL[args.kind] : undefined;
+      throw annotateError(advisedError(`Unsupported stored resource kind${typeof args.kind === "string" ? ` "${args.kind}"` : ""}. ` +
+        `It removes ${STORED_RESOURCE_KINDS.join(", ")}.`,
+        own === undefined ? "" : ` A ${args.kind} is removed with ${own}({ ${addressOf(own)}: ${JSON.stringify(args.id)} }).`, undefined, TypeError),
       { code: "invalid-value", reason: "bad-value", optionPath: "kind", candidates: [...STORED_RESOURCE_KINDS],
-        ...(own === undefined ? {} : { use: own.action, ...(typeof args.id === "string" ? { target: args.id } : {}) }) });
+        ...(own === undefined ? {} : { use: own, ...(typeof args.id === "string" ? { target: args.id } : {}) }) });
     }
     if (args.kind !== "font") this._assertUnitProgram("removeResource");
     validateUserId(args.id, "Resource id");

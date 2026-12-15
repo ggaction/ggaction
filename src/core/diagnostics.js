@@ -41,8 +41,8 @@ export function stepRequired(message, details = {}) {
 // the boundary that finds another call the way out replaces the advice
 // instead of contradicting it.
 const unadvised = new WeakMap();
-export function advisedError(message, advice) {
-  const error = new Error(`${message}${advice}`);
+export function advisedError(message, advice, options, ErrorClass = Error) {
+  const error = new ErrorClass(`${message}${advice}`, options);
   unadvised.set(error, message);
   return error;
 }
@@ -58,6 +58,33 @@ export function offerAlternatives(error, uses) {
 /** The calls a refusal offered besides its `use`. */
 export function alternativeUses(error) {
   return alternatives.get(error) ?? [];
+}
+
+// The whole call a refusal advises in `use`, where the call needs options the
+// refusal can name (its example): the action boundary tries that call, not
+// the bare action, before it names it.
+const advisedCalls = new WeakMap();
+export function adviseCall(error, options) {
+  if (error instanceof Error && options !== undefined) advisedCalls.set(error, { ...options });
+  return error;
+}
+
+// A refusal whose `use` releases an earlier decision, after which the request
+// itself runs: the boundary tries the two calls in that order.
+const firstSteps = new WeakSet();
+export function asFirstStep(error) {
+  if (error instanceof Error) firstSteps.add(error);
+  return error;
+}
+
+/** Whether the refusal's `use` is a first step, the request running after it. */
+export function isFirstStep(error) {
+  return firstSteps.has(error);
+}
+
+/** The options of the call a refusal advised in `use`, when it gave them. */
+export function advisedCall(error) {
+  return advisedCalls.get(error);
 }
 
 /** The refusal's own sentence, without the call it advised. */
@@ -113,7 +140,7 @@ export function duplicateIdSentence(error) {
 // keeps its sentence and names that owner and the call that reaches it.
 export function chartOwned(message, id, owner, use) {
   const call = use === undefined ? "" : ` Use ${use}({ target: "${owner}"${/^edit/.test(use) ? ", ... " : " "}}) instead.`;
-  return annotateError(new Error(`${message} It belongs to "${owner}".${call}`), {
+  return annotateError(advisedError(owner === id ? message : `${message} It belongs to "${owner}".`, call), {
     code: "incompatible-resource", reason: "chart-owned", resourceId: id, target: owner, ...(use === undefined ? {} : { use })
   });
 }
@@ -127,6 +154,14 @@ export function exactlyOneOf(message, options, ErrorClass = Error) {
 export function valueOrField(operation) {
   return annotateError(new Error(`${operation} requires exactly one of value or field.`),
     { code: "invalid-option", optionPath: "field", candidates: ["field", "value"] });
+}
+
+/** A composition child a target names that the figure does not have, with the children it has. */
+export function unknownChild(id, children) {
+  const names = Object.keys(children ?? {});
+  return annotateError(new Error(`Unknown target child "${id}".` +
+    (names.length === 0 ? "" : ` Its children are ${names.map(name => `"${name}"`).join(", ")}.`)),
+  { code: "missing-resource", reason: "missing-resource", resourceId: id, optionPath: "target.childPath", candidates: names });
 }
 
 /** A field no row of the data carries, with the columns it does have. */
