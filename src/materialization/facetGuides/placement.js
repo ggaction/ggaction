@@ -12,6 +12,7 @@ import {
   allLegendGraphicIds
 } from "../guides/resources.js";
 import { attachSnapshotObject } from "../composition.js";
+import { densityLegendFacetCell, densityLegendGraphicIds } from "../facetHeaders.js";
 import { namespaceGraphicId } from "../compositionSnapshot.js";
 import {
   materializeLegacyCategoricalLegend
@@ -172,17 +173,14 @@ export function applyFacetGuideComposition(program, { layout, plot, synchronizeC
       if (program.graphicSpec.objects[qualified]) removals.add(qualified);
     }
   };
+  const densityCell = densityLegendFacetCell(program);
   for (const cell of layout.children) {
     const namespace = `${program.compositionSpec.id}-${cell.id}`;
     const childPlan = ownership.children[cell.id];
-    // Density guides belong to the gradient owner rather than a color channel.
-    // Facets currently support no shared density guide; the parent's legend
-    // policy still removes each local copy while retaining hue legends.
-    for (const [owner, config] of Object.entries(program.children[cell.id].markConfigs)) {
-      if (!config.gradientPlot) continue;
-      remove(namespace,
-        ["DensityLegend", "DensityLegendLabels", "DensityLegendTitle"].map(suffix => `${owner}${suffix}`));
-    }
+    // Density guides belong to the gradient owner rather than a color
+    // channel. Relative density reads the same in every unit, so one unit
+    // keeps its copy (densityLegendFacetCell) and the others drop theirs.
+    if (cell.id !== densityCell) remove(namespace, densityLegendGraphicIds(program.children[cell.id]));
     const axisOwners = cartesianAxisOwners(program.children[cell.id]);
     for (const axisId of childPlan.removeAxes) {
       const owner = axisOwners.find(owner => owner.id === axisId);

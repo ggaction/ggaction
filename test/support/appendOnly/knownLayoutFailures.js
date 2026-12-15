@@ -10,11 +10,5 @@ export const KNOWN_LAYOUT_FAILURES = Object.freeze([
     description: "a faceted scatter plot with sized points draws the largest points at the top of a cell under the facet header",
     match: { invariant: "layout", property: "guide-over-marks", key: "facet", base: "styles-scatter" },
     repro: { base: "styles-scatter", steps: [["encodeSize.field", { field: "y" }], ["createMarkLabels", {}], ["facet", { field: "category" }]] }
-  },
-  {
-    finding: "small-facet-gradient-over-axis-labels",
-    description: "a faceted gradient plot whose categories are reordered after its data was revised draws its centre lines over the cells' y-axis labels",
-    match: { invariant: "layout", property: "guide-over-marks", base: "cars-gradient" },
-    repro: { base: "cars-gradient", canvas: "wide", steps: [["family.reviseData", "scale:1.5"], ["facet", { field: "cylinders" }], ["family.orderCategories", { values: ["Europe", "Japan", "USA"] }]] }
   }
 ]);

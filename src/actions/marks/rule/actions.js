@@ -18,7 +18,7 @@ import {
   normalizeStrokeDashPattern
 } from "../../../grammar/scales/index.js";
 import { deriveRuleValues, resolveRuleMode } from "../../../grammar/rules.js";
-import { centeredRuleSpan, boxRuleSpan } from "../../../grammar/ruleGeometry.js";
+import { centeredRuleSpan, boxRuleSpan, fixedRuleSpanSize } from "../../../grammar/ruleGeometry.js";
 import { resolveCoordinateBounds } from "../../../materialization/coordinateBounds.js";
 import { readRectItemGeometry } from "../../../grammar/roundedRect.js";
 import { findDataset } from "../../../selectors/datasets.js";
@@ -345,7 +345,7 @@ const rematerializeRuleMark = /* @__PURE__ */ action(
         const span=boxRuleSpan(mapped.x[index],mapped.y[index],layer.encoding?.x?.fieldType==="quantitative"?"vertical":"horizontal",box,pixels);
         ({x1:startX,y1:startY,x2:endX,y2:endY}=span);
       } else if (mode === "fixed-span") {
-        const span=centeredRuleSpan(mapped.x[index],mapped.y[index],fixedSpan.orientation,fixedSpan.size);
+        const span=centeredRuleSpan(mapped.x[index],mapped.y[index],fixedSpan.orientation,fixedRuleSpanSize(fixedSpan,resolved.resolvedScales));
         ({x1:startX,y1:startY,x2:endX,y2:endY}=span);
       } else {
         startX = mapped.x[index];

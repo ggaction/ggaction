@@ -8,6 +8,7 @@ import { hasConditionalBarPosition, BAR_POSITION_CHANNELS } from "../conditional
 import { resolveMarkItems, resolveMarkSourceItems } from "../selection/policies/index.js";
 import { resolveCoordinateBounds } from "../coordinateBounds.js";
 import { resolveRuleMode } from "../../grammar/rules.js";
+import { fixedRuleSpanSize } from "../../grammar/ruleGeometry.js";
 import { resolveRectMode } from "../../grammar/rects.js";
 import { resolveBarGrain, resolveBarChannels, resolveBarColorLayout, resolveBarOffsetChannel } from "../../grammar/bars/policy.js";
 import { normalizeBarWidth } from "../../grammar/bars/geometry.js";
@@ -65,7 +66,7 @@ export function projectCartesianRows(program,layer,dataset) {
       if(mode===undefined)return unavailable("incomplete-position");
       state={kind:"rule",policy:{},grid:[],points:[{x:x??frame("x",false),y:y??frame("y",false)},
         {x:x2??(mode==="horizontal-span"?frame("x",true):x),y:y2??(mode==="vertical-span"?frame("y",true):y)}]};
-      if(config.fixedSpan!==undefined)state={...state,span:{kind:"fixed",...config.fixedSpan},points:[{x,y}]};
+      if(config.fixedSpan!==undefined)state={...state,span:{kind:"fixed",orientation:config.fixedSpan.orientation,size:fixedRuleSpanSize(config.fixedSpan,program.resolvedScales)},points:[{x,y}]};
       if(config.boxSpanOwner!==undefined) {
         const owner=requireLayer(program,config.boxSpanOwner),ownerConfig=program.markConfigs[owner.id],channels=resolveBarChannels(owner);
         const slot=ownerConfig.categorySlotOffset;
