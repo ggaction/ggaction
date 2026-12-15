@@ -41,7 +41,7 @@ test("a treemap is made from rows with category and value, like every other plot
     const details = getErrorDetails(error);
     assert.equal(details.reason, "role-missing");
     assert.equal(details.optionPath, "value");
-    assert.equal(fromData()[details.use]({ category: "c", value: "v" }).semanticSpec.layers[0].mark.type, "treemap");
+    assert.equal(fromData()[details.use ?? details.action]({ category: "c", value: "v" }).semanticSpec.layers[0].mark.type, "treemap");
     return true;
   });
 });

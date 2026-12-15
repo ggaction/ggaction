@@ -17,6 +17,7 @@ import {
   findDataset,
   hasDataset,
   hasDatasetOwner,
+  missingDataset,
   resolveDatasetReference
 } from "../../selectors/datasets.js";
 import { requireLayer } from "../../selectors/layers.js";
@@ -57,7 +58,7 @@ export const createDerivedData = /* @__PURE__ */ closedAction(
       throw datasetTaken(this, id);
     }
     if (!hasDataset(this, source)) {
-      throw new Error(`Unknown source dataset "${source}".`);
+      throw missingDataset(this, source, `Unknown source dataset "${source}".`);
     }
     validateDatasetTransformInput(args.transform);
     const requestedTransform = args.transform[0];
@@ -136,7 +137,7 @@ export const rebindLayerData = /* @__PURE__ */ closedAction(
     ).id;
     const layer = requireLayer(this, id);
     if (!hasDataset(this, data)) {
-      throw new Error(`Layer dataset "${data}" does not exist.`);
+      throw missingDataset(this, data, `Layer dataset "${data}" does not exist.`);
     }
     const dataset = findDataset(this, data);
     if (layer.mark?.type === "point" && Array.isArray(dataset.values)) {
@@ -201,7 +202,7 @@ export const bindMarkData = /* @__PURE__ */ closedAction(
     const layer = requireLayer(this, target);
     const dataset = findDataset(this, data);
     if (dataset === undefined) {
-      throw new Error(`Mark dataset "${data}" does not exist.`);
+      throw missingDataset(this, data, `Mark dataset "${data}" does not exist.`);
     }
     if (!Array.isArray(dataset.values)) {
       throw new Error(`Mark dataset "${data}" requires materialized values.`);

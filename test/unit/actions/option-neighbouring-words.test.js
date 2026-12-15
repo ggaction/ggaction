@@ -216,3 +216,27 @@ test("the numeric format subset is read wherever a format is", () => {
   assert.ok(money.length > 0 && money.every(text => /^\$[\d,]+$/.test(text)), JSON.stringify(money));
   assert.ok(texts(bar().editYAxisLabels({ format: ".0%" })).every(text => /%$/.test(text)));
 });
+
+test("a refused request is never read again through its accessors", () => {
+  // A neighbouring word on a request read through a getter: the request is
+  // refused once, as written, and its getter runs only as the action reads it.
+  let reads = 0;
+  const request = { id: "plot", data: "missing" };
+  Object.defineProperty(request, "colour", { enumerable: true, get() { reads += 1; return "red"; } });
+  const before = chart().createCanvas();
+  assert.throws(() => before.createScatterPlot(request));
+  const once = reads;
+  assert.throws(() => before.createScatterPlot(request));
+  assert.equal(reads, 2 * once, "each call reads the request as often as the action itself does");
+  assert.ok(once <= 1);
+});
+
+test("a source the chart lacks, named in any word, is refused naming the datasets it has", () => {
+  const p = chart().createCanvas().createData({ id: "sales", values: [{ c: "a", v: 1 }] });
+  for (const request of [{ source: "absent" }, { target: "absent" }]) {
+    assert.throws(() => p.createStackData(request), error => {
+      const details = getErrorDetails(error);
+      return details.code === "missing-resource" && details.resourceId === "absent" && details.candidates.includes("sales");
+    });
+  }
+});
