@@ -26,7 +26,7 @@ const base = () => chart().createCanvas({ width: 600, height: 420, margin: 90 })
   .createPointMark().encodeX({ field: "x" }).encodeY({ field: "y" });
 
 test("native numeric and range-role titles project exact anchors through resize and scale edits", () => {
-  const p = base().createXAxis({ title: { text: "Amount", at: 10, alongOffset: 3, offset: 35 } })
+  const p = base().createXAxis({ title: { text: "Amount", at: 10, alongOffset: 3, offset: 45 } })
     .createYAxis({ title: { text: "Value", at: "start", offset: 55, overlap: "allow" } });
   const a = check(p), b = check(p.editCanvas({ width: 800, height: 500 }).editScale({ id: "x", domain: [0, 200] }));
   assert.equal(a.length, 2);

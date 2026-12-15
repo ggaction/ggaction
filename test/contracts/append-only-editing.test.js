@@ -24,7 +24,16 @@ const REQUESTS_PER_SESSION = 9;
 // Failures the library still has, each with the shortest session that shows
 // it. A session that fails this way is skipped; the last test fails once the
 // repro passes, so the entry is removed with the fix.
-const KNOWN_FAILURES = Object.freeze([]);
+// Boundary, not a defect: fitCanvas sets margins once from what is drawn then.
+// Mark labels created afterwards are marks, placed by those margins, and the
+// layout makes room for guides only; what they draw past the Canvas is
+// reported as a drawn-outside finding naming the cure
+// (test/unit/layout/canvas-overflow-typing.test.js).
+const labelsAfterFit = kind => ({
+  finding: `mark labels created after fitCanvas reach past the fitted margins of a ${kind} plot (drawn-outside finding)`,
+  kind, layout: "outside-canvas", steps: ["labels"], repro: ["fit", "labels"]
+});
+const KNOWN_FAILURES = Object.freeze(["dot", "lollipop", "box"].map(labelsAfterFit));
 
 // A decision lost (`lost`), or a layout failure (`layout`) at one of `steps`.
 const known = (kind, result) => KNOWN_FAILURES.find(entry => entry.kind === kind && (entry.lost !== undefined

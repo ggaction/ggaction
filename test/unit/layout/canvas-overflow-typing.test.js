@@ -48,6 +48,18 @@ test("marks drawn past the Canvas edge are drawn as written and reported, on any
     const room = program.editCanvas({ margin: { top: 4, right: 4, bottom: 4, left: 4 } });
     assert.equal(inspectProgram(room).findings.some(entry => entry.code === "drawn-outside"), false);
   }
+  // Margins fitCanvas set are margins like any other: labels created later
+  // are drawn by them and reported, and the margin the finding names holds them.
+  const labelled = chart().createCanvas({}).createData({ values: rows.map(row => ({ ...row, c: `c${row.c}` })) })
+    .createDotPlot({ category: "c", value: "v", orientation: "vertical" })
+    .fitCanvas().createMarkLabels({ id: "labels" });
+  const outside = inspectProgram(labelled).findings.find(entry => entry.code === "drawn-outside");
+  assert.equal(outside?.reason, "canvas-overflow");
+  const margin = labelled.materializationConfigs.canvas.margin;
+  const past = Number(/top (\d+(?:\.\d+)?) px/u.exec(outside.message)?.[1]);
+  assert.ok(past > 0, outside.message);
+  const held = labelled.editCanvas({ margin: { ...margin, top: margin.top + Math.ceil(past) } });
+  assert.equal(inspectProgram(held).findings.some(entry => entry.code === "drawn-outside"), false);
   const edited = points({}).editPointMark({ opacity: 0.5 });
   assert.deepEqual(edited.trace.children.at(-1).children.map(child => child.op), ["rematerializePointMark"]);
 });
