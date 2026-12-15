@@ -1,3 +1,4 @@
+import { GUIDE_LAYOUT_FAILURES } from "./guideLayoutFailures.js";
 import { validateAnimationOwnerKey } from "../../grammar/animation/ownerKey.js";
 import { encodeValue } from "../../core/valueEncoding.js";
 import { getErrorDetails } from "../../core/diagnostics.js";
@@ -154,7 +155,7 @@ export function sampleLegendAxisLaneInterpolation(plan, progress, dependencies, 
   try { return cloneAndFreeze({ kind: "guide", state, ...resolveLegendAxisLaneGeometry(state, dependencies, laneNode, labelGroups, account) }); }
   catch (error) {
     if (error === workFailure) throw error;
-    if (error instanceof RangeError || getErrorDetails(error)?.reason === "canvas-overflow") return fade("guide-layout");
+    if (GUIDE_LAYOUT_FAILURES.includes(getErrorDetails(error)?.reason)) return fade("guide-layout");
     throw error;
   }
 }

@@ -1,4 +1,5 @@
-import { annotateError } from "../../core/diagnostics.js";
+import { GUIDE_LAYOUT_FAILURES } from "./guideLayoutFailures.js";
+import { annotateError, getErrorDetails } from "../../core/diagnostics.js";
 import { validateAnimationOwnerKey, guideAnimationOwnerKey } from "../../grammar/animation/ownerKey.js";
 import { cloneAndFreeze, isOwned } from "../../core/immutable.js";
 import { ownRecord } from "../../core/ownData.js";
@@ -102,8 +103,8 @@ function geometry(layout, currentLabels) {
     preferred: layout.clearance.preferred, unclamped: layout.clearance.unclamped }) : resolveLabelRelativeAxisTitleOffset(input);
   const resolved = resolveGuideAnchor({ ...anchor, policy: { ...anchor.policy, offset } });
   const bounds = axisTitleBounds(resolved.properties, config, layout.text, layout.metrics);
-  if (!textBoundsFitCanvas(bounds, layout.canvas)) throw new RangeError("Prepared dependent title does not fit its Canvas.");
-  if (config.overlap !== "allow" && ink.labelBounds.some(label => textBoundsIntersect(bounds, label))) throw new RangeError("Prepared dependent title overlaps its native labels.");
+  if (!textBoundsFitCanvas(bounds, layout.canvas)) throw annotateError(new RangeError("Prepared dependent title does not fit its Canvas."), { reason: "canvas-overflow" });
+  if (config.overlap !== "allow" && ink.labelBounds.some(label => textBoundsIntersect(bounds, label))) throw annotateError(new RangeError("Prepared dependent title overlaps its native labels."), { reason: "guide-collision" });
   const lines = axisTitleTextLines(layout.text, config);
   const result = cloneAndFreeze({ type: "text", properties: { ...resolved.properties, text: layout.text,
     ...(layout.style.rotation === 0 ? {} : { rotation: layout.style.rotation }), ...(lines === undefined ? {} : { lines }) } });
@@ -169,7 +170,7 @@ export function sampleAxisTitleInterpolation(input, progress, currentLabels) {
         : a.clearance.kind === "fixed" ? { ...a.clearance, offset: at(a.clearance.offset, b.clearance.offset) } : { ...a.clearance, gap: at(a.clearance.gap, b.clearance.gap) } } });
     return cloneAndFreeze({ kind: "guide", state, ...geometry(state.layout, currentLabels) });
   } catch (error) {
-    if (!(error instanceof RangeError)) throw error;
+    if (!GUIDE_LAYOUT_FAILURES.includes(getErrorDetails(error)?.reason)) throw error;
     return fade("guide-layout");
   }
 }

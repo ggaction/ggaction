@@ -1,4 +1,4 @@
-import { annotateError } from "../../../core/diagnostics.js";
+import { annotateError, stepRequired } from "../../../core/diagnostics.js";
 import { valuesFromTickConfig, assertGuideValuesInDomain } from "../../../materialization/guides/tickValues.js";
 import { withDeferredAxisLabelSync } from "../../../materialization/guides/axisLabelSync.js";
 import { assertAxisFrame, previewAxisFrame } from "./frame.js";
@@ -168,7 +168,8 @@ function validateConfig(channel, config) {
 function normalizeAxisLabelConfig(program, config, args, operation) {
   const next = { ...config };
   if (Object.hasOwn(args, "responsive") && args.responsive !== false && program.materializationConfigs.canvas?.responsive === undefined) {
-    throw new Error("Responsive axis labels require Canvas responsive mode.");
+    throw stepRequired("Responsive axis labels require Canvas responsive mode: editCanvas({ responsive: {} }) turns it on.",
+      { use: "editCanvas", optionPath: "responsive" });
   }
   if (args.flushThreshold === "auto") delete next.flushThreshold;
   for (const [property, normalize] of [

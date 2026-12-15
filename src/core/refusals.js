@@ -210,6 +210,26 @@ function nothingToEdit(operation, args, details, program) {
   return details.use === undefined ? undefined : { use: undefined };
 }
 
+// How far past which edges the drawing reaches, and the Canvas that holds it:
+// past the top or left a wider margin moves the drawing in; past the right or
+// bottom the Canvas grows by the amount.
+function roomNeeded(program, overflow) {
+  if (!isPlainObject(overflow)) return "";
+  const sides = ["top", "right", "bottom", "left"].filter(side => Number.isFinite(overflow[side]) && overflow[side] > 1e-9);
+  if (sides.length === 0) return "";
+  const px = side => Math.ceil(overflow[side]);
+  const margin = program.materializationConfigs?.canvas?.margin ?? {};
+  const size = program.graphicSpec?.objects?.canvas?.properties ?? {};
+  const inward = sides.filter(side => (side === "top" || side === "left") && Number.isFinite(margin[side]));
+  const grown = [
+    ...(inward.length === 0 ? [] : [`margin: { ${inward.map(side => `${side}: ${margin[side] + px(side)}`).join(", ")} }`]),
+    ...[["right", "width"], ["bottom", "height"]].filter(([side, key]) => sides.includes(side) && Number.isFinite(size[key]))
+      .map(([side, key]) => `${key}: ${size[key] + px(side)}`)
+  ];
+  const reach = ` It reaches ${sides.map(side => `${px(side)}px past the ${side}`).join(" and ")}`;
+  return grown.length === 0 ? `${reach}.` : `${reach}; editCanvas({ ${grown.join(", ")} }) holds it, or`;
+}
+
 function strictCanvas(program) {
   return program?.compositionSpec === undefined && program?.materializationConfigs?.canvas?.layout === "strict";
 }
@@ -255,7 +275,8 @@ export function stateRefusal(error, { program, args } = {}) {
   if (ROOM_REASONS.includes(reason) && details.use === undefined && strictCanvas(program) &&
     typeof program.editCanvas === "function") {
     details.use = "editCanvas";
-    refusal = new error.constructor(`${error.message} editCanvas({ layout: "auto" }) lets the Canvas make the room.`, { cause: error });
+    refusal = new error.constructor(`${error.message}${roomNeeded(program, getErrorDetails(error)?.canvasOverflow)} ` +
+      'editCanvas({ layout: "auto" }) lets the Canvas make the room.', { cause: error });
   }
   return restateErrorDetails(refusal, details);
 }

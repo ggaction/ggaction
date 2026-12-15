@@ -1,3 +1,4 @@
+import { GUIDE_LAYOUT_FAILURES } from "./guideLayoutFailures.js";
 import { cloneAndFreeze, isOwned } from "../../core/immutable.js";
 import { ownArray, ownRecord } from "../../core/ownData.js";
 import { rejectUnknownProperties, validateWorkLimit, validateUnitInterval } from "../../core/validation.js";
@@ -214,7 +215,7 @@ export function sampleLegendInterpolation(plan, progress, intrinsicMode = false)
     sampleCache.get(a).set(b, { progress, layout: normalized.layout });
     return cloneAndFreeze({ kind: "guide", state: normalized, ...resolveLegendAnimationGeometry(normalized, intrinsicMode) });
   } catch (error) {
-    if (!(error instanceof RangeError) && getErrorDetails(error)?.reason !== "canvas-overflow") throw error;
+    if (!GUIDE_LAYOUT_FAILURES.includes(getErrorDetails(error)?.reason)) throw error;
     return fade("guide-layout");
   }
 }

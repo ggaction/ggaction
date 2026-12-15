@@ -249,7 +249,7 @@ export function sampleLegendLaneInterpolation(plan, progress) {
     if (!samples.has(a)) samples.set(a, new WeakMap()); samples.get(a).set(b, { progress, layout: state.layout });
     return cloneAndFreeze({ kind: "guide", state, ...resolveLegendLaneAnimationGeometry(state) });
   } catch (error) {
-    if (!(error instanceof RangeError) && !GUIDE_LAYOUT_FAILURES.includes(getErrorDetails(error)?.reason)) throw error;
+    if (!GUIDE_LAYOUT_FAILURES.includes(getErrorDetails(error)?.reason)) throw error;
     return fade("guide-layout");
   }
 }
