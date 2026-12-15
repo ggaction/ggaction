@@ -305,34 +305,34 @@ function measuredLeast(result, side, sizes) {
 // The least count of steps, above `low` (which fails) and at most `high`
 // (which draws, as `result`), that still draws: `at(count)` is the size tried
 // and `first` the first count tried between them. The count the drawn layout
-// measures (`guess`) is tried first with the count next to it, so a
-// measurement that holds settles in two sizes instead of a halving each.
+// measures (`guess`) is tried first: when it draws, the count under it is
+// tried; when it does not, or it is a count known to fail, the counts above
+// the highest that fails are tried at doubling strides. A measurement that
+// holds settles in two sizes, and a least size close to one that fails in a
+// few, instead of a halving of the whole range each.
 function* leastBetween(low, high, result, at, tried, first, guess) {
   let floor = low, least = high, drawn = result;
-  if (guess > floor && guess <= least) {
-    const probe = guess < least ? yield* tried(at(guess)) : { result: drawn };
-    if (probe.result !== undefined) {
-      least = guess;
-      drawn = probe.result;
-      if (guess - 1 > floor) {
-        const under = yield* tried(at(guess - 1));
-        if (under.result === undefined) floor = guess - 1;
-        else { least = guess - 1; drawn = under.result; }
-      }
-    } else {
-      floor = guess;
-      if (guess + 1 < least) {
-        const over = yield* tried(at(guess + 1));
-        if (over.result === undefined) floor = guess + 1;
-        else { least = guess + 1; drawn = over.result; }
+  const draws = function* (count) {
+    const trial = yield* tried(at(count));
+    if (trial.result === undefined) floor = count;
+    else { least = count; drawn = trial.result; }
+    return trial.result !== undefined;
+  };
+  if (Number.isFinite(guess)) {
+    const start = Math.max(guess, floor + 1);
+    if (start < least) {
+      if (yield* draws(start)) {
+        if (start - 1 > floor) yield* draws(start - 1);
+      } else {
+        for (let stride = 1; floor + stride < least; stride *= 2) {
+          if (yield* draws(floor + stride)) break;
+        }
       }
     }
   }
   let middle = first > floor && first < least ? first : Math.floor((floor + least) / 2);
   for (let halving = 0; halving < SIDE_HALVINGS && middle > floor && middle < least; halving += 1) {
-    const smaller = yield* tried(at(middle));
-    if (smaller.result === undefined) floor = middle;
-    else { least = middle; drawn = smaller.result; }
+    yield* draws(middle);
     middle = Math.floor((floor + least) / 2);
   }
   return { count: least, result: drawn };
