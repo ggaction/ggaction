@@ -8,12 +8,10 @@
 import { chart, render } from "ggaction";
 
 const cars = await fetch("/cars.json").then(response => response.json());
-const values = cars.filter(car => ["Horsepower", "Miles_per_Gallon", "Weight_in_lbs", "Acceleration", "Displacement", "Cylinders"]
-  .every(field => Number.isFinite(car[field])));
 
 const program = chart()
   .createCanvas({ width: 250, height: 230 })
-  .createData({ values })
+  .createData({ values: cars })
   .createScatterPlot({
     x: "Horsepower",
     y: "Miles_per_Gallon",
@@ -29,7 +27,7 @@ render(program, document.querySelector("#chart").getContext("2d"));
 ```
 
 `cars` is an array of plain row objects containing the encoded fields and
-`Origin`. Facet values retain source first-appearance order.
+`Origin`. Facet values retain source first-appearance order. Rows without a value for x or y are left out of the marks by default, and `inspectProgram` reports how many as a `missing-input` finding (reason `missing-skipped`); `missing: "error"` on the plot refuses such rows instead.
 
 ## You must decide
 
