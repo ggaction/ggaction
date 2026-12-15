@@ -164,8 +164,11 @@ local deadline; timeout exits with 124, interrupt with 130, and cancellation wit
 143. CI jobs have an additional 120-minute ceiling. Coverage writes the complete
 Node report, per-file `metrics.json`, and a receipt with the commit, dirty paths,
 and tracked-diff digest under `.artifacts/coverage/`. CI retains these on success
-and failure for 14 days. The separate peer-compatibility job exercises the latest
-compatible native peer; baseline qualification remains lockfile-pinned.
+and failure for 14 days. The scheduled peer-compatibility workflow
+(`.github/workflows/peer-compatibility.yml`, weekly and on demand) exercises the
+latest compatible native peer; baseline qualification in CI remains
+lockfile-pinned. The macOS and Windows platform jobs run on named images
+(`macos-15`, `windows-2025`), moved on by a commit like any other pin.
 
 
 Installed package qualification is owned by `scripts/consumers/`: Node public
