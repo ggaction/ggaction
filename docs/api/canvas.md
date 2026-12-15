@@ -285,22 +285,29 @@ const fitted = program.fitCanvas({
 });
 ```
 
-The action first asks every edge at its floor (`padding`), which is the least a
-fit can give; measured layout usually holds its guides there and the fit is
-settled in one probe. Otherwise it searches top, right, bottom, then left on a
-deterministic 0.25-pixel grid, starting each edge at its floor and jumping by
-the overflow a refused probe reports. Every probe uses the same
-rematerialization and collision checks as `editCanvas`. A probe answers only
-whether those margins hold the guides: an error of another kind is thrown, not
-read as a margin that does not fit. It preserves semantic state, scale domains, explicit scale ranges,
-Canvas width, and Canvas height. Automatic ranges follow the fitted plot bounds.
+The fit is solved from measured extents, not searched for. It first asks every
+edge at its floor (`padding`), the least a fit can give; measured layout holds
+its guides there and the fit is settled in one probe. Otherwise it asks the
+margins the chart as it stands measures it needs, growing any side a refused
+probe says the guides run past, then measures the probe that holds once more
+(which ink moves with the plot and which is drawn at a place on the Canvas, such
+as an axis title at its edge) and keeps the tighter margins when they hold. A fit
+takes two or three probes whatever margins the Canvas had, and returns the
+layout its last probe made. Only a refusal that measures nothing (two guides
+placed onto each other) falls back to a search on a 0.25-pixel grid, edge by
+edge. Every probe uses the same rematerialization and collision checks as
+`editCanvas`, and the fitted margins hold everything drawn, marks included. A
+probe answers only whether those margins hold the guides: only a layout's typed
+refusal for room is that answer, and any other error is thrown. It preserves
+semantic state, scale domains, explicit scale ranges, Canvas width, and Canvas
+height. Automatic ranges follow the fitted plot bounds.
 
 | Option | Type | Default |
 | --- | --- | --- |
 | `padding` | non-negative finite number | `0` |
 | `minPlotWidth` | positive finite number | `160`, or half the Canvas width when that is smaller |
 | `minPlotHeight` | positive finite number | `120`, or half the Canvas height when that is smaller |
-| `iterationLimit` | integer from 1 through 64 | `32` |
+| `iterationLimit` | integer from 1 through 64: probes of the fit (per edge in the fallback search) | `32` |
 | `overflow` | `"error"` or `"report"` | `"error"` |
 | `align` | `"preserve"` or `"center"` | `"preserve"` |
 
@@ -309,7 +316,8 @@ The default minimum is the one the rest of the layout holds the Canvas to, so
 never exceeds the plot you gave. A minimum you pass is kept exactly.
 
 The default policy rejects an unsatisfied fit without changing the source
-program. `overflow: "report"` applies the last valid margins and stores the
+program, with `code: "incompatible-resource"`, `optionPath` naming the minimum,
+`plotShortfall`, and `use: "editCanvas"` (a larger Canvas holds the minimum). `overflow: "report"` applies the last valid margins and stores the
 normalized policy, status, issues, fitted plot size, probe count, and layout
 signature under `materializationConfigs.fitting`. The status is `"fit"`,
 `"overflow"`, or `"unfitted"`: an edge whose present margin does not hold the

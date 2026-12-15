@@ -74,14 +74,23 @@ function displayedTitle(program, config, text) {
 }
 const semanticTitle = (program, axisId) => program.semanticSpec.guides.axis?.[axisId]?.title ?? "";
 
-// In adopted layout an authored offset is a minimum: labels that grew past it
-// move the title outward, as they move an inferred one.
+// An authored offset outside the axis, on its labels' side, is a minimum:
+// labels that grew past it move the title outward, as they move an inferred
+// one, and the layout makes the room it then needs. A title written inside
+// the plot is not on the labels' side and stays where written. An exact
+// layout keeps the offset as written and refuses a title placed onto its labels.
 function placedTitleOffset(program, channel, config, axisId) {
-  if (!hasAdoptedLayout(program) || config.inferredOffset === true || axisTitleAllowsLabelOverlap(config)) return config.offset;
-  return inferredTitleOffset(program, channel, config, axisId, config.offset);
+  if (config.inferredOffset === true || axisTitleAllowsLabelOverlap(config) || exactGuideLayout(program) ||
+    !(config.offset >= 0) || program.guideConfigs.axis?.[axisId]?.labels?.position !== config.position) return config.offset;
+  return inferredTitleOffset(program, channel, config, axisId, config.offset, true);
 }
 
-function inferredTitleOffset(program, channel, config, axisId = channel, authored) {
+function exactGuideLayout(program) {
+  return program.materializationConfigs.canvas?.layout === "strict" ||
+    program.context.strictGuideLayout === true && !hasAdoptedLayout(program);
+}
+
+function inferredTitleOffset(program, channel, config, axisId = channel, authored, minimum = false) {
   const frame = resolveCartesianAxisFrameBounds(program, channel, config.position, config.scale, axisId);
   const canvas = findCanvasGraphic(program)?.properties;
   const labels = program.graphicSpec.objects[axisGraphicIds(channel, axisId)[2]]
@@ -91,7 +100,7 @@ function inferredTitleOffset(program, channel, config, axisId = channel, authore
   return resolveInferredAxisTitleOffset({ channel, config, frame, canvas, labels, preferred,
     text: displayedTitle(program, config, semanticTitle(program, axisId)), profile: program.materializationConfigs.textMetrics,
     scale: program.resolvedScales[config.scale], labelBounds: axisLabelBounds(program, channel, axisId),
-    unclamped: program.materializationConfigs.canvas?.plot !== undefined || program.materializationConfigs.canvas?.responsive !== undefined });
+    unclamped: minimum || program.materializationConfigs.canvas?.plot !== undefined || program.materializationConfigs.canvas?.responsive !== undefined });
 }
 
 // A title measured from its labels is measured from the label ink on its own

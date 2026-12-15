@@ -304,6 +304,7 @@ cell or composition view:
 | `canvas-grown` | `guide-space` | The Canvas is larger than the size you gave; the message names both sizes |
 | `labels-adapted` | `label-overlap` | Axis labels are wrapped, turned, or thinned; the message says how many are drawn and the angle |
 | `title-wrapped` | `guide-space` | A chart title, subtitle, or axis title without a written `maxWidth` takes more lines than written |
+| `offset-raised` | `guide-collision` | An axis title is drawn farther out than its authored numeric offset because its labels reach past it; the message says how far |
 | `legend-wrapped` | `guide-space` | A legend without written `columns` is wrapped into several columns or rows |
 
 A chart that needed none of these reports no finding.

@@ -127,10 +127,14 @@ const updated = program
 
 The complete-axis `offset` moves its line, ticks, labels and title outward together.
 It must be non-negative; zero restores the plot edge. Marks and grids stay fixed.
-A title whose numeric offset would put it on its own labels is placed just clear of
-them instead, unless the title sets `overlap: "allow"`. With `createCanvas({ layout:
-"strict" })`, a final title and label collision rejects the edit with
-`reason: "guide-collision"`.
+A numeric title offset outside the axis is a minimum: a title it would put on its
+own labels is placed just clear of them instead, in whichever order the title and
+the labels were edited, unless the title sets `overlap: "allow"`. Inspection
+reports such a title as an `offset-raised` finding that says how far it moved; the
+written offset is kept, so the title returns there once the labels shrink. A title
+written inside the plot (a negative offset) stays where written. With
+`createCanvas({ layout: "strict" })` the offset is kept as written, and a final
+title and label collision rejects the edit with `reason: "guide-collision"`.
 The nested title `offset` is signed: positive outward, negative into the plot.
 `alongOffset` is a separate translation along the axis: positive right for X and
 down for Y, even with a reversed scale. Numeric `at` still means a scale-domain value.

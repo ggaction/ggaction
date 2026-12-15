@@ -1,5 +1,5 @@
 import { canDeferScaleConsumerApplication, getLayerScaleIds, getMarkMaterializationStep } from "./marks/index.js";
-import { buildMaterializationPlan } from "./planner.js";
+import { buildMaterializationPlan, markCanvasRebuildPlan } from "./planner.js";
 import { hasMaterializedLegend } from "./legends.js";
 import { needsCanvasScaleRematerialization, planScaleGuideRematerialization } from "./scaleGuideDependencies.js";
 
@@ -42,7 +42,8 @@ export function planCanvasRematerialization(program) {
     guides.push({ op: "rematerializeLegend" });
   }
   const layout = planLayoutRematerialization(program);
-  return buildMaterializationPlan({ scales, marks, guides, layout });
+  const plan = buildMaterializationPlan({ scales, marks, guides, layout });
+  return markCanvasRebuildPlan(plan);
 }
 
 

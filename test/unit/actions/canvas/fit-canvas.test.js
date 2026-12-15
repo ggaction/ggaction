@@ -4,6 +4,9 @@ import test from "node:test";
 import { chart } from "../../../../src/index.js";
 import { chart as basicChart } from "../../../../src/basic.js";
 import { serializeProgram, deserializeProgram } from "../../../../src/persistence.js";
+import { getErrorDetails } from "../../../../src/diagnostics.js";
+import { canvasRebuildCount } from "../../../../src/materialization/planner.js";
+import { resolveConcreteGraphicBounds } from "../../../../src/grammar/schemas/graphicBounds.js";
 
 function authoredChart() {
   return chart()
@@ -181,4 +184,33 @@ test("a fit with no minimum named holds the plot to what the rest of the layout 
   const usual = chart().createCanvas().createData({ values: rows })
     .createBarPlot({ id: "bars", x: "category", y: { field: "value", aggregate: "sum" } }).fitCanvas();
   assert.deepEqual([usual.materializationConfigs.fitting.policy.minPlotWidth, usual.materializationConfigs.fitting.policy.minPlotHeight], [160, 120]);
+});
+
+test("a fit solves the margins from measured extents: at most three rebuilds, whatever the authored margins", () => {
+  const rows = Array.from({ length: 300 }, (_, i) => ({ x: (i * 37) % 1000 / 10, y: (i * 53) % 997 / 10, c: `g${i % 4}` }));
+  for (const canvas of [{ margin: 150, width: 900, height: 700 }, { margin: 150, width: 900, height: 700, layout: "strict" }, {}]) {
+    const source = chart().createCanvas(canvas).createData({ values: rows }).createScatterPlot({ x: "x", y: "y", color: "c" });
+    const before = canvasRebuildCount();
+    const fitted = source.fitCanvas();
+    const rebuilds = canvasRebuildCount() - before;
+    assert.ok(rebuilds <= 3, `${JSON.stringify(canvas)}: ${rebuilds} rebuilds`);
+    assert.equal(fitted.materializationConfigs.fitting.result.status, "fit");
+    // Nothing drawn is left outside the Canvas by the fit.
+    const { width, height } = fitted.graphicSpec.objects.canvas.properties;
+    for (const id of fitted.graphicSpec.objects.canvas.children) {
+      const bounds = resolveConcreteGraphicBounds(fitted.graphicSpec, id, fitted.materializationConfigs.textMetrics);
+      if (bounds === undefined) continue;
+      assert.ok(bounds.left >= -0.5 && bounds.top >= -0.5 && bounds.right <= width + 0.5 && bounds.bottom <= height + 0.5, id);
+    }
+  }
+});
+
+test("a fit that leaves the plot under its minimum is a typed refusal whose call works", () => {
+  const source = authoredChart();
+  let refusal;
+  try { source.fitCanvas({ minPlotWidth: 1000 }); } catch (error) { refusal = error; }
+  const details = getErrorDetails(refusal);
+  assert.deepEqual([details.code, details.optionPath, details.use], ["incompatible-resource", "minPlotWidth", "editCanvas"]);
+  assert.ok(details.plotShortfall.width > 0);
+  assert.equal(source.editCanvas({ width: 1400 }).fitCanvas({ minPlotWidth: 1000 }).materializationConfigs.fitting.result.status, "fit");
 });

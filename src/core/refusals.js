@@ -48,6 +48,18 @@ const CODE_OF_REASON = Object.freeze({
   "metrics-unprepared": "stale-result"
 });
 
+// The reasons a layout gives when the room it was given does not hold what it
+// draws. A refusal with one of them is the layout's answer about room; any
+// other error says nothing about room.
+export const LAYOUT_REASONS = Object.freeze([
+  "guide-space", "canvas-overflow", "guide-collision", "label-overlap", "layout-unsatisfied", "facet-header-space"
+]);
+
+/** Whether `error` is a layout's typed answer that the room it was given does not hold what it draws. */
+export function isLayoutRefusal(error) {
+  return error instanceof Error && LAYOUT_REASONS.includes(getErrorDetails(error)?.reason);
+}
+
 // Room a strict layout keeps: the default layout makes it.
 const ROOM_REASONS = Object.freeze(["guide-space", "canvas-overflow", "guide-collision", "label-overlap"]);
 

@@ -1,5 +1,7 @@
 import { axisGraphicIds, cartesianAxisOwners } from "../../selectors/axes.js";
 import { legendGraphicIds } from "./resources.js";
+import { resolveAxisTitleGeometry } from "../../grammar/axisGeometry.js";
+import { resolveCartesianAxisFrameBounds } from "../coordinateBounds.js";
 
 // What a layout that sizes its own guides drew differently from what was
 // written, read back from the finished chart: labels it thinned, turned or
@@ -61,6 +63,33 @@ function titleAdaptations(program) {
   return adaptations;
 }
 
+// An authored axis-title offset is a minimum: a title the layout drew farther
+// out, past labels that grew into it, says how far.
+function axisTitleOffsetAdaptations(program) {
+  const adaptations = [];
+  for (const owner of cartesianAxisOwners(program)) {
+    const config = owner.config?.title;
+    const object = program.graphicSpec.objects[axisGraphicIds(owner.channel, owner.id)[3]];
+    if (typeof config?.offset !== "number" || config.inferredOffset === true || object?.properties === undefined) continue;
+    let written;
+    try {
+      const frame = resolveCartesianAxisFrameBounds(program, owner.channel, config.position, config.scale, owner.id);
+      written = resolveAxisTitleGeometry({ bounds: frame, channel: owner.channel, position: config.position, along: 0, offset: config.offset });
+    } catch {
+      continue;
+    }
+    const drawn = object.properties, outward = ["bottom", "right"].includes(config.position) ? 1 : -1;
+    const moved = owner.channel === "x" ? (drawn.y - written.y) * outward : (drawn.x - written.x) * outward;
+    if (!(moved > 0.5)) continue;
+    const editor = owner.channel === "x" ? "editXAxisTitle" : "editYAxisTitle";
+    adaptations.push({ code: "offset-raised", reason: "guide-collision", guide: "axis", id: owner.id,
+      message: `The ${owner.id}-axis title is drawn ${Math.round(moved * 100) / 100} px farther out than its offset ` +
+        `${config.offset}: an authored offset is a minimum, and the labels reach past it. ` +
+        `Use ${editor}({ offset: "auto" }) to measure the title from the labels.` });
+  }
+  return adaptations;
+}
+
 const distinct = values => new Set(values.filter(Number.isFinite).map(value => Math.round(value * 4) / 4)).size;
 
 function legendAdaptations(program) {
@@ -86,5 +115,6 @@ function legendAdaptations(program) {
 
 export function layoutAdaptations(program) {
   if (program.compositionSpec !== undefined || program.graphicSpec?.objects?.canvas?.type !== "canvas") return [];
-  return [...axisLabelAdaptations(program), ...titleAdaptations(program), ...legendAdaptations(program)];
+  return [...axisLabelAdaptations(program), ...titleAdaptations(program), ...axisTitleOffsetAdaptations(program),
+    ...legendAdaptations(program)];
 }

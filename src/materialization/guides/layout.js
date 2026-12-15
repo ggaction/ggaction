@@ -1,4 +1,5 @@
-import { withResponsiveLayoutStages } from "../responsiveLayout.js";
+import { withResponsiveLayoutStages, drawnInkOverflow } from "../responsiveLayout.js";
+import { annotateError } from "../../core/diagnostics.js";
 import { restoreGuideVisibilityPaint, applyGuideVisibilityPaint } from "./visibility.js";
 import { restoreLegendItemsOffset, applyLegendItemsOffset } from "../legendItemsOffset.js";
 import {resetLegendClipGraphics, hasLegendClipGraphics}from"../legendClip.js";
@@ -193,11 +194,26 @@ function sameCanvasConfig(first, second) {
 // is laid out once more, so room it freed returns to the plot and a grown
 // Canvas shrinks back toward the size its author gave.
 function settleOwnedCanvasLayout(result, { source }) {
-  if (isNestedRequest() || !ownsCanvasLayout(result) || laidOut.has(result.graphicSpec)) return result;
+  if (isNestedRequest() || laidOut.has(result.graphicSpec)) return result;
+  // A request on a Canvas the layout may make room in that drew past its edge
+  // (a mark, a mark label) is laid out, so the Canvas makes the room.
+  if (!ownsCanvasLayout(result)) return outgrewCanvas(result, source) ? layOutAgain(result) : result;
   if (result.graphicSpec === source.graphicSpec && result.materializationConfigs.canvas === source.materializationConfigs.canvas) return result;
   if (source.graphicSpec?.objects?.canvas?.type === "canvas" && sameCanvasConfig(result, source) &&
       inkSignature(result) === inkSignature(source)) return result;
   if (settledAroundExactPlot(result)) return result;
+  return layOutAgain(result);
+}
+
+function outgrewCanvas(result, source) {
+  if (!canAdoptMeasuredLayout(result) || result.graphicSpec === source.graphicSpec) return false;
+  const overflow = drawnInkOverflow(result);
+  if (overflow === undefined) return false;
+  const before = source.graphicSpec?.objects?.canvas?.type === "canvas" ? drawnInkOverflow(source) : undefined;
+  return before === undefined || Object.keys(overflow).some(side => overflow[side] > before[side] + 0.5);
+}
+
+function layOutAgain(result) {
   try {
     return withGuideLayoutTransaction(result, candidate => candidate.materializationConfigs.canvas?.responsive === undefined
       ? applyMaterializationPlan(candidate, planCanvasRematerialization(candidate)) : candidate);
@@ -357,6 +373,18 @@ function* authoredMarginTransactionStages(program, apply, { validateCandidate } 
     context.deferGuideLayoutValidation = program.context.deferGuideLayoutValidation;
   }
   const next = result._clone({ context });
+  // On a Canvas the layout may make room in, what is drawn past its edge
+  // (marks, their labels) is short of room as a guide is: the Canvas adopts
+  // measured layout, which holds all of it, instead of cutting it off.
+  if (canAdoptMeasuredLayout(program)) {
+    const overflow = drawnInkOverflow(next);
+    if (overflow !== undefined) {
+      const sides = Object.entries(overflow).filter(([, value]) => value > 0.5)
+        .map(([side, value]) => `${side} ${Math.round(value * 100) / 100} px`).join(", ");
+      throw annotateError(new Error(`What the chart draws reaches past the Canvas edge (${sides}).`),
+        { reason: "canvas-overflow", canvasOverflow: overflow });
+    }
+  }
   return validateFinalGuideLayout(next);
 }
 
