@@ -27,7 +27,9 @@ import {
 } from "../../grammar/transforms.js";
 import {
   findDataset,
-  nextRevisionDatasetId
+  nextRevisionDatasetId,
+  revisionIdParts,
+  revisionStem
 } from "../../selectors/datasets.js";
 import { withLogicalDataReplacements, withLogicalDataReplacementsStages } from
   "../../materialization/revisionIdentity.js";
@@ -80,18 +82,15 @@ function ownerRecords(program, type) {
   );
 }
 
-function escapedPattern(value) {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
-
+// A stale revision is read back by the rule that named it: an earlier number
+// of the name this owner's revisions carry.
 function staleOwnerRecord(program, requested, type) {
   return ownerRecords(program, type).find(record => {
     const transformType = record.dataset?.transform?.[0]?.type ?? record.family;
     const role = REVISION_ROLE[transformType];
     if (role === undefined || requested === record.current) return false;
-    return new RegExp(
-      `^${escapedPattern(record.owner)}${role}Revision\\d+$`
-    ).test(requested);
+    const parts = revisionIdParts(requested, REVISION_ROLES);
+    return parts.number > 0 && parts.name === revisionStem(record.owner, role, REVISION_ROLES);
   });
 }
 

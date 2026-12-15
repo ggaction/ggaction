@@ -299,9 +299,10 @@ test("validates mark selection and filter application atomically", () => {
     () => base.filterMarks({ field: "x", op: "eq", value: 1, min: 1 }),
     /does not accept "min"/
   );
-  assert.throws(
-    () => base.filterMarks({ field: "x", oneOf: [1] }),
-    /Unknown filterMarks option "oneOf"/
+  // A condition in row-filter words is the same selector (one condition vocabulary).
+  assert.deepEqual(
+    base.filterMarks({ field: "x", oneOf: [1] }).graphicSpec,
+    base.filterMarks({ field: "x", op: "oneOf", values: [1] }).graphicSpec
   );
   const empty = base.filterMarks({ field: "x", op: "eq", value: 999 });
   assert.deepEqual(empty.semanticSpec.datasets.at(-1).values, []);

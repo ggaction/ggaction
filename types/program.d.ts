@@ -712,8 +712,32 @@ export type ExpressionFilterOptions = {
   predicate?: never;
   range?: never;
 };
-export type FilterDataOptions = { id: string; source?: string } & (
+/**
+ * A condition on a field written in the words of a selector of drawn items
+ * (filterMarks, highlightMarks). Every action that takes a condition reads
+ * these and the row-filter words (`oneOf`, `noneOf`, `range`, `predicate`) alike.
+ */
+export type SelectorConditionWords = {
+  op?: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "oneOf" | "range";
+  value?: DatasetScalar;
+  values?: readonly DatasetScalar[];
+  min?: number | string;
+  max?: number | string;
+  inclusive?: boolean;
+  minInclusive?: boolean;
+  maxInclusive?: boolean;
+  oneOf?: never; noneOf?: never; predicate?: never; range?: never;
+};
+/** A condition written in row-filter words, read by filterMarks and highlightMarks as their selector. */
+export type FilterConditionWords = { field?: string; op?: never } & FilterModeOptions;
+/**
+ * Without `id` the filtered rows are named from their source
+ * (`<source>Filtered`). `target` names a plot drawn from the source, which is
+ * then drawn from the filtered rows.
+ */
+export type FilterDataOptions = { id?: string; source?: string; target?: string } & (
   | ({ field: string; nulls?: "include" | "exclude"; where?: never } & FilterModeOptions)
+  | ({ field: string; nulls?: "include" | "exclude"; where?: never } & SelectorConditionWords)
   | ExpressionFilterOptions
 );
 export type DatasetScalar = string | number | boolean | null;
@@ -1530,7 +1554,7 @@ export type FilterMarksOptions = {
    * "compose" keeps them all.
    */
   mode?: "replace" | "compose";
-} & MarkSelector;
+} & (MarkSelector | FilterConditionWords);
 /** Hide categorical final items independently of an existing user filter. */
 export interface MarkVisibilityOptions {
   target?: string;
@@ -1545,7 +1569,32 @@ export interface RemoveMarkVisibilityOptions { target?: string; }
 export interface RemoveMarkFilterOptions {
   target?: string;
 }
+/**
+ * The condition is `select`, a stored `selection`, or written flat in the
+ * selector words (`field`, `op`, `value`, ...) or the row-filter words
+ * (`oneOf`, `noneOf`, `range`, `predicate`) that filterMarks and filterData read.
+ */
 export interface HighlightMarksOptions {
+  field?: string;
+  channel?: string;
+  property?: string;
+  op?: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "oneOf" | "range" | "min" | "max";
+  value?: DatasetScalar;
+  values?: readonly DatasetScalar[];
+  min?: number | string;
+  max?: number | string;
+  inclusive?: boolean;
+  minInclusive?: boolean;
+  maxInclusive?: boolean;
+  count?: number;
+  groupBy?: string | readonly string[];
+  ties?: "first" | "all";
+  grain?: "item" | "stack";
+  items?: readonly string[];
+  oneOf?: readonly [DatasetScalar, ...DatasetScalar[]];
+  noneOf?: readonly [DatasetScalar];
+  range?: FilterRange;
+  predicate?: FilterComparison;
   fontSize?: number;
   id?: string;
   target?: string;
@@ -2035,12 +2084,18 @@ export interface GraphLabelsOptions extends GraphLabelPaint {
 }
 export interface GraphPlotOptions {
   id?: string; layout?: string; routes?: string | false; origin?: "auto" | readonly [number, number]; clip?: boolean;
+  /**
+   * Draw from rows of edges instead of a layout: the edge rows (`data` or
+   * `edges`) and the fields naming each edge's `source` and `target` node;
+   * laid out on a circle filling the plot area.
+   */
+  data?: string; edges?: string; source?: string; target?: string; edgeKey?: string; weight?: string; directed?: boolean;
   nodes?: GraphNodePaint & { overrides?: readonly (GraphNodePaint & { key: RowKey })[] };
   edges?: GraphEdgePaint; labels?: false | GraphLabelsOptions;
   /** Explicit concrete graphic capacity from 1 to 100,000; omitted keeps the default 10,000. */
   maxItems?: number;
 }
-export interface EditGraphPlotOptions extends Omit<GraphPlotOptions, "id"> { target?: string; }
+export interface EditGraphPlotOptions extends Omit<GraphPlotOptions, "id" | "data" | "edges" | "source" | "target" | "edgeKey" | "weight" | "directed"> { target?: string; }
 export type EdgeRouteMethod = "hierarchical" | "force-directed" | "density" | "edge-path";
 export interface EdgeRouteLimits {
   readonly maxNodes?: number; readonly maxEdges?: number; readonly maxCandidatePairs?: number; readonly maxSamples?: number;
@@ -2403,8 +2458,17 @@ export interface CalendarPlotOptions {
   readonly color?: false | ContinuousColorScaleOptions | DiscretizedColorScaleOptions;
   readonly cells?: CalendarCellPaint; readonly monthBoundary?: false | CalendarBoundaryPaint;
   readonly labels?: false | Readonly<Partial<Record<CalendarLabelRole, false | CalendarLabelPaint>>>;
+  /**
+   * Draw from rows instead of a layout: the date field, an optional value
+   * (summed per day; without one each day counts its rows) and the calendar
+   * options createCalendarLayout takes, which default to the rows' first to
+   * last date in UTC weeks from Sunday.
+   */
+  readonly data?: string; readonly date?: string; readonly value?: string; readonly start?: string; readonly end?: string;
+  readonly timeZone?: string; readonly weekStartsOn?: number; readonly aggregate?: "count" | "sum" | "mean" | "median" | "min" | "max";
+  readonly missing?: "empty" | "omit";
 }
-export interface EditCalendarPlotOptions extends Omit<CalendarPlotOptions, "id"> { readonly target?: string; }
+export interface EditCalendarPlotOptions extends Omit<CalendarPlotOptions, "id" | "data" | "date" | "value" | "start" | "end" | "timeZone" | "weekStartsOn" | "aggregate" | "missing"> { readonly target?: string; }
 export type GeometryJSONValue = null | boolean | number | string | readonly GeometryJSONValue[] | { readonly [key: string]: GeometryJSONValue };
 export type GeometryPosition = readonly [number, number, ...number[]];
 export type GeographicGeometry = Readonly<Record<string, unknown>> & (
@@ -2770,10 +2834,12 @@ export interface HierarchyLabelsOptions extends HierarchyLabelPaint {
 }
 export interface TreePlotOptions {
   id?: string; layout?: string; origin?: "auto" | readonly [number, number]; clip?: boolean;
+  /** Draw from rows instead of a layout: the dataset, its category field (or fields, outer to inner) and an optional value; the tree fills the plot area. */
+  data?: string; category?: string | readonly string[]; value?: string;
   nodes?: HierarchyNodePaint & { overrides?: readonly (HierarchyNodeTarget & HierarchyNodePaint)[] };
   links?: false | { stroke?: string; strokeWidth?: number; opacity?: number; shadow?: MarkShadow | false }; labels?: false | HierarchyLabelsOptions;
 }
-export interface EditTreePlotOptions extends Omit<TreePlotOptions, "id"> { target?: string; }
+export interface EditTreePlotOptions extends Omit<TreePlotOptions, "id" | "data" | "category" | "value"> { target?: string; }
 export interface TreemapPlotOptions {
   id?: string; layout?: string; origin?: "auto" | readonly [number, number]; clip?: boolean;
   /** Draw from rows instead of a layout: the dataset, its category field (or fields, outer to inner) and the value that sizes a cell. */
@@ -7992,6 +8058,9 @@ export class ChartProgram {
   createRegressionLine(options: TargetedOptions<CreateRegressionLineOptions>): ChartProgram;
   editRegressionLine(options: TargetedOptions<StrokeStyleDetails & {
     target?: string;
+    /** The line's colour; `color` is read as the same word. */
+    stroke?: string;
+    color?: string;
     strokeWidth?: number;
     curve?: CurveInterpolation;
   }>): ChartProgram;

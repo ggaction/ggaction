@@ -170,14 +170,17 @@ const TABLE = Object.freeze({
   createParallelCoordinates: kind(NONE, { own: ["color", "data"], series: ["color"], words: ["dimensions"],
     why: "its axes are its dimensions" }),
   createTablePlot: kind(NONE, { own: ["color", "data"], series: ["color"], words: ["columns"], why: "its fields are its columns" }),
-  createTreePlot: kind(NONE, { own: [], words: ["layout"], why: "it draws a hierarchy layout", refuse: NO_LAYOUT_DATA }),
+  // A tree or a treemap is drawn from rows (category, outer to inner, and value) or from a hierarchy layout.
+  createTreePlot: kind(NONE, { own: ["category", "value", "data"], words: ["layout"], why: "it draws a hierarchy of its rows or a layout" }),
   // A treemap is drawn from rows (category, outer to inner, and value) or from a hierarchy layout.
   createTreemapPlot: kind(NONE, { own: ["category", "value", "data"], words: ["layout"], why: "it draws a hierarchy of its rows or a layout" }),
   createPartitionPlot: kind(NONE, { own: ["orientation"], words: ["layout"], why: "it draws a hierarchy layout",
     refuse: NO_LAYOUT_DATA }),
-  createGraphPlot: kind(NONE, { own: [], words: ["layout"], why: "it draws a graph layout", refuse: NO_LAYOUT_DATA }),
-  createCalendarPlot: kind(NONE, { own: ["color"], series: [], words: ["layout"], why: "it draws a calendar layout",
-    refuse: NO_LAYOUT_DATA })
+  // A graph is drawn from rows of edges (source and target) or from a graph layout.
+  createGraphPlot: kind(NONE, { own: ["data", "source", "target"], words: ["layout"], why: "it draws the edges of its rows or a graph layout" }),
+  // A calendar is drawn from rows (date, and a value) or from a calendar layout.
+  createCalendarPlot: kind(NONE, { own: ["color", "date", "value", "data"], series: [], words: ["layout"],
+    why: "it draws the days of its rows or a calendar layout" })
 });
 
 /** The role entry of a create action, or undefined for an action outside the table. */

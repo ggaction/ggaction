@@ -9,6 +9,14 @@
 // and stay unequal. Pure and browser-safe.
 import { contentDigest } from "./contentDigest.js";
 
+// A graphic property stated at the value every renderer draws when it is
+// absent draws the same picture: opacity 1 is no opacity, blend "normal" no
+// blend. Meaning reads such a property as absent.
+const DRAWN_DEFAULTS = Object.freeze({ opacity: 1, blend: "normal" });
+const drawnDefault = (key, value) => Object.hasOwn(DRAWN_DEFAULTS, key) && DRAWN_DEFAULTS[key] === value;
+const withoutDrawnDefaults = properties => properties === null || typeof properties !== "object" || Array.isArray(properties) ? properties
+  : Object.fromEntries(Object.entries(properties).filter(([key, value]) => !drawnDefault(key, value)));
+
 const DATASET_IDENTITY = new Set(["logicalId", "revision", "allocationId", "rowKeys", "nextGeneratedKey", "lineage"]);
 const DATA_REFERENCE_KEYS = new Set(["kind", "id", "logicalId", "revision"]);
 
@@ -137,6 +145,7 @@ function normalize(value, index, references) {
     if (rowReference && key === "logicalDataId") return [];
     if (rowReference && key === "rowKey" && rowDataset.keySpec?.mode === "generated") return [[key, `row:${rowIndex}`]];
     if (item && key === "id" && Number.isInteger(index)) return [[key, child.replace(/:[a-f0-9]{64}$/, `:${index}`)]];
+    if (key === "properties" && (item || typeof value.type === "string")) return [[key, normalize(withoutDrawnDefaults(child), undefined, references)]];
     return [[key, normalize(child, undefined, references)]];
   }));
 }

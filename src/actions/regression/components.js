@@ -32,7 +32,7 @@ const EDIT_BAND_OPTIONS = Object.freeze([
   ...STROKE_STYLE_PROPERTIES
 ]);
 const EDIT_LINE_OPTIONS = Object.freeze([
-  "target", "strokeWidth", "curve", ...STROKE_STYLE_PROPERTIES
+  "target", "stroke", "color", "strokeWidth", "curve", ...STROKE_STYLE_PROPERTIES
 ]);
 
 function isRegressionLayer(program, layer, type) {
@@ -165,7 +165,7 @@ export const editRegressionBand = /* @__PURE__ */ closedAction(
 export const editRegressionLine = /* @__PURE__ */ closedAction(
   {
     op: "editRegressionLine",
-    description: "Edit regression-line width or curve."
+    description: "Edit regression-line colour, width or curve."
   }, EDIT_LINE_OPTIONS,
   function (args = {}) {
     const layer = resolveRegressionComponent(
@@ -175,13 +175,15 @@ export const editRegressionLine = /* @__PURE__ */ closedAction(
       "regression line"
     );
     if (
-      !["strokeWidth", "curve", ...STROKE_STYLE_PROPERTIES]
+      !["strokeWidth", "curve", "stroke", "color", ...STROKE_STYLE_PROPERTIES]
         .some(property => Object.hasOwn(args, property))
     ) {
-      throw nothingStated(new Error("editRegressionLine requires strokeWidth or curve."));
+      throw nothingStated(new Error("editRegressionLine requires stroke, strokeWidth or curve."));
     }
+    // The line's colour is its stroke, said either way, as on every line mark.
     return this.editLineMark({
       target: layer.id,
+      ...(Object.hasOwn(args, "stroke") ? { stroke: args.stroke } : Object.hasOwn(args, "color") ? { stroke: args.color } : {}),
       ...(Object.hasOwn(args, "strokeWidth")
         ? { strokeWidth: args.strokeWidth }
         : {}),

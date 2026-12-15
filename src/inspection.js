@@ -50,7 +50,7 @@ import { BasicChartProgram } from "./BasicChartProgram.js";
 import { getWrappedActionMetadata, supportsScopedActionTargets } from "./core/action.js";
 import { annotateError, getErrorDetails } from "./core/diagnostics.js";
 import { cloneAndFreeze, isOwned, isPlainObject } from "./core/immutable.js";
-import { equalMeaning, meaningOf } from "./core/programMeaning.js";
+import { equalMeaning, meaningOf, withoutAllocatedIdentity } from "./core/programMeaning.js";
 import { encodeValue } from "./persistence/codec.js";
 import {
   findDataset,
@@ -871,8 +871,14 @@ export function comparePrograms(before, after, { target } = {}) {
   requireProgram(before, "Before program");
   requireProgram(after, "After program");
   if (target !== undefined) validateTarget(target);
-  const left = new Map(resources(before).map(item => [refKey(item.ref), item]));
-  const right = new Map(resources(after).map(item => [refKey(item.ref), item]));
+  // Two programs are compared by what they say, as sameChart compares them:
+  // the identity each allocated (dataset lineages, generated row keys and
+  // the graphic ids made from them) is bookkeeping, never a change.
+  const compared = program => {
+    const items = resources(program), values = withoutAllocatedIdentity(items.map(item => item.value));
+    return new Map(items.map((item, index) => [refKey(item.ref), { ...item, value: values[index], state: item.value }]));
+  };
+  const left = compared(before), right = compared(after);
   const keys = [...new Set([...left.keys(), ...right.keys()])].sort();
   let changes = keys.flatMap(key => {
     const a = left.get(key); const b = right.get(key); const item = a ?? b;
