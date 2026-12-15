@@ -64,7 +64,9 @@ test("compact action cards are generated from the current action contract", asyn
   // Preserve placement, legend selectors and all conditional position/text payloads.
   // The combined 377-card surface measures 2073 bytes at the median.
   // Round only this aggregate ceiling to ten bytes; individual card limits remain enforced.
-  assert.equal(stats.medianBytes <= 2080, true);
+  // Every align and missing word listed and the row words of tree, graph and
+  // calendar plots move the median to 2083 bytes.
+  assert.equal(stats.medianBytes <= 2090, true);
   assert.deepEqual(
     artifact.cards.map(card => card.name),
     context.actions.map(action => action.name)

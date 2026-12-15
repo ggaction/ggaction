@@ -57,9 +57,13 @@ test('auto concat inference uses source provenance and does not share different 
   assert.deepEqual(q.compositionSpec.share,{});
 });
 
-test('a single position reassignment cannot silently change another plot shared scale meaning',()=>{
+// One scale, one meaning: a position reassigned on a shared scale takes the
+// plot layered on it along, by encodeY as by editPlot (door-differs).
+test('a single position reassignment on a shared scale takes the layered plot along, by every route',()=>{
   const p=swarm().createLayerPlot(layer), before=serializeProgram(p);
-  assert.throws(()=>p.encodeY({target:'points',field:'other'}),/shared with plot/);
+  for(const q of [p.encodeY({target:'points',field:'other'}),p.editPlot({target:'points',y:'other'})]) {
+    assert.equal(q.materializationConfigs.plots.box.options.y.field,'other');
+  }
   assert.equal(serializeProgram(p),before);
   const q=p.removeYAxis(), saved=serializeProgram(q);
   assert.throws(()=>q.encodeY({target:'points',field:'other',scale:{id:'otherValue'}}),/requires one Y scale/);
