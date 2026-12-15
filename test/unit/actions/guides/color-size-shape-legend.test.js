@@ -3,6 +3,7 @@ import test from "node:test";
 import { chart } from "../../../../src/index.js";
 import { serializeProgram, deserializeProgram } from "../../../../src/persistence.js";
 import { describeLegendBlock } from "../../../../src/grammar/legendBlocks.js";
+import { assertClose } from "../../../support/numeric-assertions.js";
 
 const cuts = [5, 10, 15, 20, 25];
 const colors = ["#30123b", "#466be3", "#28bbec", "#a4fc3b", "#faba39", "#7a0403"];
@@ -43,14 +44,14 @@ test("three-channel interval samples preserve ordinal shape, source points and e
       assert.equal(item.properties[channel === "color" ? "fill" : "stroke"], colors[i]);
       assert.equal(item.properties.opacity, 0.7);
       assert.equal(item.properties.strokeWidth, 2);
-      assert.ok(Math.abs(paintedArea(item) - areas[i]) < 1e-7);
+      assertClose(paintedArea(item), areas[i], { tolerance: 1e-7 });
     });
     assert.deepEqual(p.graphicSpec.objects.points, seed.graphicSpec.objects.points);
     assert.equal(p.graphicSpec.objects.points.items.length, 30);
     p.graphicSpec.objects.points.items.forEach((item, v) => {
       const expected = v === 10 ? "rect" : [15, 20, 25].includes(v) ? "path" : "circle";
       assert.equal(item.type, expected, `value ${v}`);
-      assert.ok(Math.abs(paintedArea(item) - areas[Math.floor(v / 5)]) < 1e-7);
+      assertClose(paintedArea(item), areas[Math.floor(v / 5)], { tolerance: 1e-7 });
     });
     assert.deepEqual(p.semanticSpec.datasets[0].values, rows);
     assert.deepEqual(p.semanticSpec.guides.legend.colorSize, {
@@ -92,7 +93,7 @@ test("each channel alias edits one shared block and changing a bound scale remat
   const recolored = p.editStrokeScale({ target: "points", range: [...colors].reverse() });
   assert.deepEqual(symbols(recolored).map(i => i.properties.stroke), [...colors].reverse());
   const resized = p.editSizeScale({ range: areas.map(v => v * 2) }).editCanvas({ width: 1100 });
-  symbols(resized).forEach((item, i) => assert.ok(Math.abs(paintedArea(item) - 2 * areas[i]) < 1e-7));
+  symbols(resized).forEach((item, i) => assertClose(paintedArea(item), 2 * areas[i], { tolerance: 1e-7 }));
   assert.throws(() => p.editSizeScale({ domain: [4, 10, 15, 20, 25] }), /threshold|boundar/);
   assert.equal(serializeProgram(p), before);
 });
@@ -174,7 +175,7 @@ test("quantize and quantile use their actual shared boundaries and preserve fall
     const thresholds = seed.resolvedScales.color.thresholds;
     const p = seed.createLegend({ ...options, values: [0, ...thresholds] });
     assert.equal(symbols(p).length, 6);
-    symbols(p).forEach((item, i) => assert.ok(Math.abs(paintedArea(item) - areas[i]) < 1e-7));
+    symbols(p).forEach((item, i) => assertClose(paintedArea(item), areas[i], { tolerance: 1e-7 }));
     assert.deepEqual(deserializeProgram(serializeProgram(p)).graphicSpec, p.graphicSpec);
   }
 });

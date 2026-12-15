@@ -5,6 +5,7 @@ import { planTransition, sampleTransition, serializeAnimation, deserializeAnimat
 import { renderToSVG } from "../../src/renderers/svg.js";
 import { tidyTuesdaySourceRows, tidyTuesdayFixtureReport, releaseTidyTuesdaySourceCache } from "../support/datasets/tidytuesday.js";
 import { assertSvgIntegrity } from "../oracles/svg-integrity.js";
+import { assertClose } from "../support/numeric-assertions.js";
 
 const sources = [{ id: "tt-us-births", field: "births" }, { id: "tt-trash-wheel", field: "Weight" },
   { id: "tt-stock-prices", field: "volume", eligible: row => row.stock_symbol === "AAPL" },
@@ -79,18 +80,18 @@ for (const source of sources) test(`${source.id} preserves raw guide values acro
         const key = JSON.parse(frame.decisions[index].guideKey);
         if (["axis", "grid", "polar", "label-layout"].includes(recipe) && key[3] !== "line") assert.equal(key[4], value);
         const properties = frame.scene.nodes[index].properties;
-        if (["ticks", "grid"].includes(key[3]) && !["polar", "inferred-title", "relative-title", "axis-lane"].includes(recipe)) assert.ok(Math.abs(properties.x1 - (40 + 320 / 3)) < 1e-9);
+        if (["ticks", "grid"].includes(key[3]) && !["polar", "inferred-title", "relative-title", "axis-lane"].includes(recipe)) assertClose(properties.x1, (40 + 320 / 3), { tolerance: 1e-9 });
         if (recipe === "polar") assert.deepEqual(properties.commands[0], { op: "M", x: 250, y: 145 });
-        if (recipe === "label-layout") assert.ok(Math.abs(properties.x - (40 + 320 / 3)) < 1e-9);
-        if (["inferred-title", "relative-title"].includes(recipe) && key[3] === "title") assert.ok(Math.abs(properties.x - (150 + 400 / 3)) < 1e-9);
-        if (recipe === "title") assert.ok(Math.abs(properties.x - (40 + 320 / 3)) < 1e-9);
+        if (recipe === "label-layout") assertClose(properties.x, (40 + 320 / 3), { tolerance: 1e-9 });
+        if (["inferred-title", "relative-title"].includes(recipe) && key[3] === "title") assertClose(properties.x, (150 + 400 / 3), { tolerance: 1e-9 });
+        if (recipe === "title") assertClose(properties.x, (40 + 320 / 3), { tolerance: 1e-9 });
         if (recipe === "parallel") assert.ok(key[3].startsWith("parallel-"));
         if (recipe === "legend") {
           assert.ok(key[3].startsWith("legend-"));
           if (key[3] === "legend-tick" || key[3] === "legend-label") assert.deepEqual(key[4], ["array", ["gradient", ["array", ["value", value]]]]);
         }
         if (recipe === "size-legend" && key[3] === "legend-symbol") {
-          assert.ok(Math.abs(properties.radius - Math.sqrt(125 / Math.PI)) < 1e-9);
+          assertClose(properties.radius, Math.sqrt(125 / Math.PI), { tolerance: 1e-9 });
           assert.deepEqual(key[4], ["array", ["size", ["array", ["value", value]]]]);
         }
         if (recipe === "categorical-legend" && key[3] === "legend-symbol") {
@@ -100,7 +101,7 @@ for (const source of sources) test(`${source.id} preserves raw guide values acro
         }
         if (["grouped-legend", "implicit-lane", "axis-lane"].includes(recipe) && key[3] === "legend-symbol") {
           const family = key[4][1][0];
-          if (family === "size") assert.ok(Math.abs(properties.radius - Math.sqrt(125 / Math.PI)) < 1e-9);
+          if (family === "size") assertClose(properties.radius, Math.sqrt(125 / Math.PI), { tolerance: 1e-9 });
           else assert.ok(rows.some(row => row[source.field] === key[4][1][1][1][1]));
         }
         if (recipe === "boundary") assert.equal(key[3], "boundary");

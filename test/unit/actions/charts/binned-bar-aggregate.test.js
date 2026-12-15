@@ -6,6 +6,7 @@ import { serializeProgram, deserializeProgram } from '../../../../src/persistenc
 import { renderToSVG } from '../../../../src/renderers/svg.js';
 import { resolveBarItems } from '../../../../src/materialization/selection/items/bar.js';
 import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
+import { assertClose } from "../../../support/numeric-assertions.js";
 
 const values = [{ X: 1, Y: 2, C: 'A' }, { X: 2, Y: 6, C: 'A' },
   { X: 1, Y: 10, C: 'B' }, { X: 9, Y: 3, C: 'A' }, { X: 10, Y: 7, C: 'B' }];
@@ -46,8 +47,8 @@ test('binned bars share exact values with item labels and all four series layout
   assert.deepEqual(filled.resolvedScales.y.domain, [0, 1]);
   const rects = bars(filled);
   for (const i of [0, 2]) {
-    assert.ok(Math.abs(rects[i].height + rects[i + 1].height - 300) < 1e-9);
-    assert.ok(Math.abs(rects[i + 1].y + rects[i + 1].height - rects[i].y) < 1e-9);
+    assertClose(rects[i].height + rects[i + 1].height, 300, { tolerance: 1e-9 });
+    assertClose(rects[i + 1].y + rects[i + 1].height, rects[i].y, { tolerance: 1e-9 });
   }
   assert.deepEqual(bars(p.layoutSeries({ mode: 'group' })).map(b => [b.x, b.width]), [[100, 100], [200, 100], [300, 100], [400, 100]]);
   assert.deepEqual(p.layoutSeries({ mode: 'group' }).layoutSeries({ mode: 'overlay' }).graphicSpec, p.graphicSpec);

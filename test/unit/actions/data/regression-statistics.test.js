@@ -29,7 +29,7 @@ function tamper(program, change) {
 test("statistics expose independent observed linear coefficients and R-squared rather than prediction-row counts", () => {
   const reference = referenceLinearStatistics(rows);
   assert.equal(reference.count, 3); assert.equal(reference.slope, 1.5);
-  assert.ok(Math.abs(reference.intercept - 5 / 6) < 1e-15);
+  assertClose(reference.intercept, 5 / 6, { tolerance: 1e-15 });
   assert.equal(reference.rSquared, 27 / 28);
   const parent = fit(rows, { predict: { domain: [-1, 4], steps: 101 } });
   const before = serializeProgram(parent);
@@ -162,8 +162,8 @@ test("linear statistics stay finite at previously supported extreme ranges witho
     const result = dataset(program, "statistics").values[0];
     assert.ok(Number.isFinite(result.intercept)); assert.ok(Number.isFinite(result.slope));
     if (values[0].y === 1e-300) {
-      assert.ok(Math.abs(result.slope / 1e-300 - 1) < 1e-12);
-      assert.ok(Math.abs(result.intercept / 1e-300 - 2) < 1e-12);
+      assertClose(result.slope / 1e-300, 1, { tolerance: 1e-12 });
+      assertClose(result.intercept / 1e-300, 2, { tolerance: 1e-12 });
     }
     assert.equal(result.rSquared, values.length === 2 ? null : 1);
     assert.deepEqual(dataset(program, "fit"), dataset(parent, "fit"));

@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { normalizeResponsiveLabels } from "../../../src/grammar/responsiveLabels.js";
 import { evaluateResponsiveLayout,
   RESPONSIVE_ITERATIONS, RESPONSIVE_TOLERANCE } from "../../../src/layout/responsivePolicy.js";
+import { assertClose } from "../../support/numeric-assertions.js";
 
 const box = (left, right, top, bottom) => ({ left, right, top, bottom });
 const frame = (offset = 0) => ({
@@ -90,7 +91,7 @@ test("a literal measured contraction converges in three passes", () => {
   assert.equal(result.status, "satisfied");
   assert.equal(result.reason, "converged");
   assert.equal(result.iterations, 3);
-  assert.ok(Math.abs(result.change - 0.05) < 1e-12);
+  assertClose(result.change, 0.05, { tolerance: 1e-12 });
   assert.deepEqual(result.snapshot.plot, box(21.05, 380, 20, 260));
   assert.deepEqual(result.requiredPlotSize, { width: 160, height: 120 });
 });

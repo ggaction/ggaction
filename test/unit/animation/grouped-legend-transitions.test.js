@@ -6,6 +6,7 @@ import { animationGuideFrame } from "../../support/animation-guide-frame.js";
 import { exportTransitionPlan, restoreTransitionPlan } from "../../../src/animation/planner.js";
 import { normalizeLegendGroupAnimationState, prepareLegendGroupInterpolation, sampleLegendGroupInterpolation } from "../../../src/materialization/animation/legendGroupState.js";
 import { assertStateUnchanged, stateSnapshot } from "../../support/program-state.js";
+import { assertClose } from "../../support/numeric-assertions.js";
 
 function base(gradient = false) {
   let p = chart().createCanvas({ width: 1200, height: 900, margin: 250 })
@@ -138,9 +139,9 @@ test("group packing has literal occupied-box gaps and area-derived circle radii"
   const rect = entries.find(entry => entry.type === "rect").properties;
   const circle = entries.find(entry => entry.type === "circle").properties;
   assert.deepEqual({ x: rect.x, y: rect.y, width: rect.width, height: rect.height }, { x: 210, y: 40, width: 20, height: 20 });
-  assert.ok(Math.abs(circle.radius - Math.sqrt(500)) < 1e-12);
-  assert.ok(Math.abs(circle.x - circle.radius - 210) < 1e-12);
-  assert.ok(Math.abs(circle.y - circle.radius - 84) < 1e-12);
+  assertClose(circle.radius, Math.sqrt(500), { tolerance: 1e-12 });
+  assertClose(circle.x - circle.radius, 210, { tolerance: 1e-12 });
+  assertClose(circle.y - circle.radius, 84, { tolerance: 1e-12 });
   assert.equal(Math.round(circle.y - circle.radius - (rect.y + rect.height)), 24);
 });
 

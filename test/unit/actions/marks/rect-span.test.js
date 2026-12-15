@@ -4,6 +4,7 @@ import { chart } from "../../../../src/index.js";
 import { resolveMarkSelection } from "../../../../src/materialization/selection/state.js";
 import { resolveMarkItems } from "../../../../src/materialization/selection/policies/index.js";
 import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
+import { assertClose } from "../../../support/numeric-assertions.js";
 
 function base(values = [{ label: "Range", v: 3 }, { label: "Range", v: 7 }], style = { fill: "#93c5fd", opacity: 0.5, stroke: false }) {
   return chart().createCanvas({ width: 480, height: 320, margin: 40 }).createData({ values })
@@ -69,8 +70,8 @@ test("Rect spans follow plot bounds, reversed custom ranges, logarithmic and tem
   assert.deepEqual(geometry(reversed), [{ x: 200, y: 30, width: 200, height: 300 }]);
   const log = base().encodeX({ datum: 10, scale: { type: "log", domain: [1, 1000] } }).encodeX2({ datum: 100 });
   const g = geometry(log)[0];
-  assert.ok(Math.abs(g.x - (40 + 400 / 3)) < 1e-9);
-  assert.ok(Math.abs(g.width - 400 / 3) < 1e-9);
+  assertClose(g.x, (40 + 400 / 3), { tolerance: 1e-9 });
+  assertClose(g.width, 400 / 3, { tolerance: 1e-9 });
   const time = base().encodeX({ datum: "2020-01-02", fieldType: "temporal",
     scale: { domain: [Date.UTC(2020, 0, 1), Date.UTC(2020, 0, 5)] } }).encodeX2({ datum: "2020-01-04" });
   assert.deepEqual(geometry(time), [{ x: 140, y: 40, width: 200, height: 240 }]);

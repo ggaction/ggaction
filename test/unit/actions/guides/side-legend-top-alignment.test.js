@@ -5,6 +5,7 @@ import { chart as basicChart } from "../../../../src/basic.js";
 import { unionConcreteGraphicBounds } from "../../../../src/grammar/schemas/graphicBounds.js";
 import { resolveSingleSideLegendPlacement } from "../../../../src/layout/legendLane.js";
 import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
+import { assertClose } from "../../../support/numeric-assertions.js";
 
 const families = ["color", "series", "gradient", "interval", "size", "opacity", "strokeWidth"];
 function base(kind, factory = chart, top = 200) {
@@ -25,7 +26,7 @@ function bounds(p) {
     .filter(id => id.includes("Legend") || id.startsWith("colorGradient")));
 }
 function aligned(p, top = 200) {
-  assert.ok(Math.abs(bounds(p).top - top) < 1e-8, JSON.stringify(bounds(p)));
+  assertClose(bounds(p).top, top, { tolerance: 1e-8, message: JSON.stringify(bounds(p)) });
 }
 
 test("single side legends align their complete occupied top in Full and Basic", () => {

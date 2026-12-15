@@ -7,6 +7,7 @@ import {
   realisticRecordView,
   realisticSourceFields
 } from "./realistic-data.js";
+import { assertClose } from "../numeric-assertions.js";
 
 const DATASETS = Object.freeze([
   "tt-penguins",
@@ -1051,8 +1052,7 @@ function assertConcreteEquivalent(actual, expected, label) {
       const expectedValue = reference.properties[property];
       if (typeof value === "number" && typeof expectedValue === "number") {
         const tolerance = 64 * Number.EPSILON * Math.max(1, Math.abs(value), Math.abs(expectedValue));
-        assert.ok(Math.abs(value - expectedValue) <= tolerance,
-          `${label}[${index}].${property}: ${value} differs from ${expectedValue}`);
+        assertClose(value, expectedValue, { tolerance: tolerance, message: `${label}[${index}].${property}: ${value} differs from ${expectedValue}` });
       } else assert.deepEqual(value, expectedValue, `${label}[${index}].${property}`);
     }
   }

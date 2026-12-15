@@ -18,6 +18,7 @@ import { startStaticServer } from "../../../../support/static-server.js";
 import { openBrowserPage, assertNoBrowserErrors, closeBrowserWithEvidence, saveBrowserEvidence } from "../../../../support/browser.js";
 import { ensureVariantMetadata } from "../../../../support/artifact-metadata.js";
 import { assertDisplayedProgram } from "../../../../support/visual-variants.js";
+import { assertClose } from "../../../../support/numeric-assertions.js";
 
 const root = fileURLToPath(new URL("../../../../../", import.meta.url));
 const directory = testOutputPath("charts/paint/pattern-paints");
@@ -31,8 +32,7 @@ async function decode(bytes) {
 function checks(canvas, fixture, backend) {
   return samplePixels(fixture).map(sample => {
     const actual = [...canvas.getContext("2d").getImageData(...sample.pixel, 1, 1).data];
-    for (let index = 0; index < 4; index++) assert.ok(Math.abs(actual[index] - sample.color[index]) <= (index === 3 ? 0 : 1),
-      JSON.stringify({ style: fixture.style, backend, sample: sample.name, actual, expected: sample.color }));
+    for (let index = 0; index < 4; index++) assertClose(actual[index], sample.color[index], { tolerance: (index === 3 ? 0 : 1), message: JSON.stringify({ style: fixture.style, backend, sample: sample.name, actual, expected: sample.color }) });
     return { ...sample, actual };
   });
 }

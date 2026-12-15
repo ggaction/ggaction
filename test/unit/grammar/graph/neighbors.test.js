@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { inferGraphNeighbors } from "../../../../src/grammar/graph/neighbors.js";
 import { directNearestEdges } from "../../../oracles/graphNeighbors.js";
+import { assertClose } from "../../../support/numeric-assertions.js";
 const options = { ruleId: "r", rule: "knn", metric: "euclidean" };
 const keys = ["a", "b", "c", "d"], vectors = [[0], [1], [3], [10]];
 const pairs = (result, names = keys) => result.edges.map(edge => [names[edge.sourceIndex], names[edge.targetIndex], edge.weight]);
@@ -91,14 +92,14 @@ test("metric choice and resolved preprocessing retain threshold semantics", () =
   assert.equal(inferGraphNeighbors(["a", "b"], [[0, 0], [3, 4]], { ...radius, metric: "manhattan" }).edges.length, 0);
   const geo = inferGraphNeighbors(["a", "b"], [[0, 0], [90, 0]], { ...radius, metric: "great-circle", radius: 10007557.221017962 });
   assert.equal(geo.edges.length, 1);
-  assert.ok(Math.abs(geo.edges[0].weight - 10007557.221017962) < 1e-8);
+  assertClose(geo.edges[0].weight, 10007557.221017962, { tolerance: 1e-8 });
   const zero = inferGraphNeighbors(["a", "b"], [[0], [1]], { ruleId: "r", rule: "similarity", metric: "cosine", threshold: 0, zeroVector: "zero-similarity" });
   assert.equal(zero.edges[0].weight, 0);
   assert.equal(zero.options.preprocess, "none"); assert.equal(zero.options.missing, "error");
   assert.equal(zero.options.zeroVector, "zero-similarity");
   const scaled = pairs(inferGraphNeighbors(keys, vectors, { ...radius, radius: .2, metric: "euclidean", preprocess: "minmax" }));
   assert.deepEqual(scaled.map(edge => edge.slice(0, 2)), [["a", "b"], ["b", "c"]]);
-  scaled.forEach((edge, i) => assert.ok(Math.abs(edge[2] - [.1, .2][i]) < 1e-12));
+  scaled.forEach((edge, i) => assertClose(edge[2], [.1, .2][i], { tolerance: 1e-12 }));
 });
 test("untrusted descriptors and oversized arrays are rejected before feature evaluation", () => {
   let reads = 0;

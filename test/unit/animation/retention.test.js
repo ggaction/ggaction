@@ -6,6 +6,7 @@ import { animationFrameProvenance, animationPlanProvenance } from "../../../src/
 import { prepareAnimationHitFrame, requireAnimationFrameProgram } from "../../../src/interaction/hitProgram.js";
 import { createHitFrameBridge } from "../../../src/interaction/hitFrame.js";
 import { getMarkItems } from "../../../src/inspection.js";
+import { assertClose } from "../../support/numeric-assertions.js";
 
 const program = () => chart().createCanvas({ width: 240, height: 180, margin: 20 })
   .createData({ id: "rows", keyField: "id", values: [{ id: "a", x: 1, y: 1 }] })
@@ -35,8 +36,8 @@ for (const count of [100, 1000]) test(`${count} public interruptions retain boun
     assert.ok(proof.native.nodes.every(source => source.metrics.length === 1));
     requireAnimationFrameProgram(frame, target);
     const circle = frame.scene.nodes.find(node => node.type === "circle");
-    assert.ok(Math.abs(circle.properties.x - (20 + value * 20)) < 1e-10);
-    assert.ok(Math.abs(circle.properties.y - (160 - value * 14)) < 1e-10);
+    assertClose(circle.properties.x, (20 + value * 20), { tolerance: 1e-10 });
+    assertClose(circle.properties.y, (160 - value * 14), { tolerance: 1e-10 });
     const bridge = createHitFrameBridge(prepareAnimationHitFrame(frame));
     try {
       const hit = bridge.hit({ x: circle.properties.x, y: circle.properties.y }, { slop: 0 });

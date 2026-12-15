@@ -4,8 +4,9 @@ import { mapContinuousScaleValues } from "../../../src/grammar/scales/mapping.js
 import { validateMeasuredRadiusScale } from "../../../src/grammar/scales/radial.js";
 import { deriveMeasuredArcValues, deriveArcSectors } from "../../../src/grammar/arcs.js";
 import { resolveDiscretePositionScale } from "../../../src/grammar/scales/ordinal.js";
+import { assertClose } from "../../support/numeric-assertions.js";
 
-const close = (actual, expected, tolerance = 1e-10) => assert.ok(Math.abs(actual - expected) <= tolerance, `${actual} != ${expected}`);
+const close = (actual, expected, tolerance = 1e-10) => assertClose(actual, expected, { tolerance: tolerance, message: `${actual} != ${expected}` });
 const scale = (radialMapping, inner = 70, outer = 140) => ({ type: "linear", radialMapping, domain: [0, 4], range: [inner, outer] });
 const layer = (aggregate = "sum") => ({ id: "arc", mark: { type: "arc" }, encoding: {
   theta: { field: "category", fieldType: "nominal" },

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { within } from "../../support/numeric-assertions.js";
+import { assertClose, within } from "../../support/numeric-assertions.js";
 import { geometryCentroid } from "../../../src/grammar/geo/centroid.js";
 const planar = value => geometryCentroid(value, { coordinateKind: "planar" });
 const geographic = value => geometryCentroid(value, { coordinateKind: "geographic" });
@@ -23,7 +23,7 @@ test("feature anchors use source coordinates and dimension-weighted planar centr
 test("spherical anchors retain dateline and polygon-hole meaning before projection", () => {
   close(geographic({ type: "Point", coordinates: [30, 45] }), [30, 45]);
   const date = geographic({ type: "MultiPoint", coordinates: [[179, 0], [-179, 0]] });
-  assert.ok(Math.abs(Math.abs(date[0]) - 180) < 1e-10); close([date[1]], [0]);
+  assertClose(Math.abs(date[0]), 180, { tolerance: 1e-10 }); close([date[1]], [0]);
   const ring = [[-10, -10], [10, -10], [10, 10], [-10, 10], [-10, -10]];
   const polygon = { type: "Polygon", coordinates: [ring] };
   close(geographic(polygon), [0, 0]);

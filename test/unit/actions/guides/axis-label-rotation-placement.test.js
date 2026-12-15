@@ -5,6 +5,7 @@ import { resolveConcreteGraphicBounds } from "../../../../src/grammar/schemas/gr
 import { resolveGraphicBounds } from "../../../../src/layout/canvas.js";
 import { resolveTextBounds } from "../../../../src/core/textMetrics.js";
 import { assertRefusedUntouched, assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
+import { assertClose } from "../../../support/numeric-assertions.js";
 
 const rows = ["Alpha category", "Beta category", "Gamma category"].map((category, i) => ({ category, value: i + 1 }));
 function source(automatic = false) {
@@ -21,7 +22,7 @@ function assertOutside(program, channel, position, offset = 7) {
   const [key, edge, direction] = keys[position];
   for (const item of collection.items) {
     const bounds = resolveTextBounds(item.properties, program.materializationConfigs.textMetrics);
-    assert.ok(Math.abs(direction * (bounds[key] - edge) - offset) < 1e-8, `${position} label stays ${offset}px outside its plot edge`);
+    assertClose(direction * (bounds[key] - edge), offset, { tolerance: 1e-8, message: `${position} label stays ${offset}px outside its plot edge` });
   }
 }
 
@@ -37,7 +38,7 @@ for (const automatic of [false, true]) {
           const ticks = program.graphicSpec.objects.xAxisTicks.items;
           for (const [i, label] of labels.entries()) {
             const b = resolveTextBounds(label.properties, program.materializationConfigs.textMetrics);
-            assert.ok(Math.abs((b.left + b.right) / 2 - ticks[i].properties.x1) < 1e-8, "vertical glyphs are centered over their tick");
+            assertClose((b.left + b.right) / 2, ticks[i].properties.x1, { tolerance: 1e-8, message: "vertical glyphs are centered over their tick" });
           }
         }
         assertStateUnchanged(base, before);

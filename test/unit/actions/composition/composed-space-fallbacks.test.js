@@ -5,6 +5,7 @@ import { chart, hconcat, vconcat } from "../../../../src/index.js";
 import { resolveConcreteGraphicBounds } from "../../../../src/grammar/schemas/graphicBounds.js";
 import { resolveTextBounds } from "../../../../src/core/textMetrics.js";
 import { renderToSVG } from "../../../../src/renderers/svg.js";
+import { assertClose } from "../../../support/numeric-assertions.js";
 
 const points = Array.from({ length: 40 }, (_, index) => ({
   x: index, y: (index * 7) % 11, g: ["a", "b", "c"][index % 3], panel: `Panel ${index % 4}`
@@ -134,7 +135,7 @@ test("a plot-spaced facet parts its plots by what stands between them", () => {
   const lefts = Object.keys(wide.graphicSpec.objects).filter(id => id.endsWith("_plot-background"))
     .map(id => resolveConcreteGraphicBounds(wide.graphicSpec, id)).sort((a, b) => a.left - b.left);
   assert.equal(wide.compositionSpec.gap, 120);
-  lefts.slice(1).forEach((plot, index) => assert.ok(Math.abs(plot.left - lefts[index].right - 120) < 1e-6));
+  lefts.slice(1).forEach((plot, index) => assertClose(plot.left - lefts[index].right, 120, { tolerance: 1e-6 }));
   // A unit that asked for exact layout keeps the gap as written and refuses.
   assert.throws(() => scatter({ layout: "strict" }).facet({ field: "panel", columns: 2, spacing: "plot" }),
     /Plot spacing gap is too small/);
@@ -252,7 +253,7 @@ test("a facet header offset is the least the header stands off: an axis title in
   // Without the axis title the written offsets are exact.
   const plotLeft = Math.min(...Object.keys(written.graphicSpec.objects).filter(id => id.endsWith("_plot-background"))
     .map(id => resolveConcreteGraphicBounds(written.graphicSpec, id).left));
-  for (const header of before.filter(item => item.text !== "Region")) assert.ok(Math.abs(plotLeft - header.right - 35) < 1e-6);
+  for (const header of before.filter(item => item.text !== "Region")) assertClose(plotLeft - header.right, 35, { tolerance: 1e-6 });
   // A unit that asked for exact layout keeps the written offset and refuses
   // the collision, in a gap that holds its axes.
   const strict = facet({ layout: "strict", height: 150, margin: { left: 80, top: 20, right: 15, bottom: 60 } }, 90);

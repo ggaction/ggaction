@@ -3,6 +3,7 @@ import test from "node:test";
 import { visualVariants } from "./manifest.js";
 import { referenceHorizon, rows, targets, revisions } from "./reference-values.js";
 import { displayedActionCalls, assertDisplayedProgram } from "../../support/visual-variants.js";
+import { assertClose } from "../../support/numeric-assertions.js";
 
 for (const variant of visualVariants) {
   test(`authors ${variant.variant} folded paths against an independent signed-band oracle`, () => {
@@ -23,7 +24,7 @@ for (const variant of visualVariants) {
       for (const [i, point] of series.points.entries()) {
         assert.equal(actual[i][transform.as.x], point.x);
         assert.equal(actual[i][transform.as.lower], 0);
-        assert.ok(Math.abs(actual[i][transform.as.upper] - point.amplitude / series.bandHeight) < 1e-12);
+        assertClose(actual[i][transform.as.upper], point.amplitude / series.bandHeight, { tolerance: 1e-12 });
       }
     }
     assert.deepEqual(Object.keys(p.semanticSpec.guides.axis), ["x"]);

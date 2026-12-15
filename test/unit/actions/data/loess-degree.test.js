@@ -3,11 +3,11 @@ import test from "node:test";
 import { deriveRegression, normalizeRegressionTransform } from "../../../../src/grammar/regression/index.js";
 import { quadraticLoess, quadraticNeighborhood } from "../../../oracles/loess-quadratic.js";
 import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
+import { assertClose } from "../../../support/numeric-assertions.js";
 
 const options = { x: "x", y: "y", method: "loess", degree: 2, span: 1 };
 const fit = (rows, extra = {}) => deriveRegression(rows, { ...options, ...extra });
-const close = (actual, expected, tolerance = 1e-9) => assert.ok(
-  Math.abs(actual - expected) <= tolerance * (1 + Math.max(Math.abs(actual), Math.abs(expected))), `${actual} != ${expected}`);
+const close = (actual, expected, tolerance = 1e-9) => assertClose(actual, expected, { tolerance: tolerance * (1 + Math.max(Math.abs(actual), Math.abs(expected))), message: `${actual} != ${expected}` });
 const compare = (actual, expected) => actual.forEach((row, i) => { assert.equal(row.x, expected[i].x); close(row.y, expected[i].y); });
 const quadratic = x => 2 * x * x - 3 * x + 4;
 const rows = Array.from({ length: 11 }, (_, i) => ({ x: i - 5, y: quadratic(i - 5) }));

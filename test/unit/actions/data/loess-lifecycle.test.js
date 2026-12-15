@@ -7,13 +7,14 @@ import { renderToSVG } from "../../../../src/renderers/svg.js";
 import { createTransitionScene } from "../../../../src/scene.js";
 import { createMockCanvasContext } from "../../../support/canvas.js";
 import { hasAction } from "../../../../src/core/programActions.js";
+import { assertClose } from "../../../support/numeric-assertions.js";
 
 const values = Array.from({ length: 9 }, (_, x) => ({ x, y: x * x, z: 2 * x * x + 1 }));
 const options = { x: "x", y: "y", method: "loess", degree: 2, span: 1 };
 const data = (p, id) => p.semanticSpec.datasets.find(d => d.id === id);
 const current = p => data(p, p.materializationConfigs.data.regression.fit.current);
 const fitData = p => p.semanticSpec.datasets.findLast(d => d.transform?.[0]?.type === "regression");
-const close = (a, b) => assert.ok(Math.abs(a - b) <= 1e-9 * (1 + Math.max(Math.abs(a), Math.abs(b))), `${a} != ${b}`);
+const close = (a, b) => assertClose(a, b, { tolerance: 1e-9 * (1 + Math.max(Math.abs(a), Math.abs(b))), message: `${a} != ${b}` });
 
 test("quadratic LOESS public and generic data paths preserve source and canonical provenance", () => {
   const source = chart().createData({ id: "raw", values }), before = serializeProgram(source);

@@ -11,6 +11,7 @@ import { HORIZONTAL_LEGEND_TITLE_ELEMENT_GAP } from
   "../../../../src/layout/legendLane.js";
 import { HORIZONTAL_LEGEND_BLOCK_GAP } from
   "../../../../src/layout/legendLane.js";
+import { assertClose } from "../../../support/numeric-assertions.js";
 
 const rows = Object.freeze([
   Object.freeze({ x: 1, y: 2, group: "A", amount: 4, alpha: 0.2 }),
@@ -288,9 +289,7 @@ for (const position of ["top", "bottom"]) {
       color.left,
       70
     );
-    assert.ok(Math.abs(
-      opacity.left - color.right - HORIZONTAL_LEGEND_BLOCK_GAP
-    ) < 1e-9);
+    assertClose(opacity.left - color.right, HORIZONTAL_LEGEND_BLOCK_GAP, { tolerance: 1e-9 });
   });
 
   test(`converges ${position} coordinates across authoring order`, () => {
@@ -326,9 +325,7 @@ for (const position of ["top", "bottom"]) {
     const opacity = horizontalBounds(program, "opacity");
     const objects = program.graphicSpec.objects;
     const lineY = objects.colorLegendTitle.properties.y;
-    assert.ok(Math.abs(
-      opacity.left - color.right - HORIZONTAL_LEGEND_BLOCK_GAP
-    ) < 1e-9);
+    assertClose(opacity.left - color.right, HORIZONTAL_LEGEND_BLOCK_GAP, { tolerance: 1e-9 });
     assert.equal(objects.opacityLegendTitle.properties.y, lineY);
     assert.equal(centers(program, "colorLegendSymbols").length, 3);
     assert.equal(
@@ -431,9 +428,7 @@ test("aligns top gradient and opacity recipes in one row", () => {
     gradient.left,
     70
   );
-  assert.ok(Math.abs(
-    opacity.left - gradient.right - HORIZONTAL_LEGEND_BLOCK_GAP
-  ) < 1e-9);
+  assertClose(opacity.left - gradient.right, HORIZONTAL_LEGEND_BLOCK_GAP, { tolerance: 1e-9 });
 });
 
 function createThreeFamilyHorizontal(position) {

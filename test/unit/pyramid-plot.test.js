@@ -12,6 +12,7 @@ import { pyramidSelectionPolicy } from "../../src/materialization/selection/poli
 import { exportAccessibleData } from "../../src/accessibility.js";
 import { createInteractionSession } from "../../src/interaction.js";
 import { hasAction } from "../../src/core/programActions.js";
+import { assertClose } from "../support/numeric-assertions.js";
 
 const rows = [{ id: "a", stage: "Same", value: 100, group: "x" }, { id: "b", stage: "Same", value: 60, group: "y" }, { id: "c", stage: "Last", value: 20, group: "x" }];
 const base = () => chart().createCanvas({ width: 100, height: 90, margin: 0 }).createData({ id: "d", values: rows, keyField: "id" });
@@ -244,7 +245,7 @@ test("Pyramid labels too large for the Canvas grow it by what the stages measure
   assert.deepEqual(edited.materializationConfigs.canvas.requestedSize,{width:100,height:90});
   assert.ok(canvas.width>100&&canvas.width<320,`the Canvas grows by the measured shortfall, not by repeated steps: ${canvas.width}`);
   // One-sided growth would give 281x90; the labels also fit the requested 10:9 shape a step up.
-  assert.ok(Math.abs(canvas.width/canvas.height-100/90)<0.02,`the Canvas keeps the requested shape: ${canvas.width}x${canvas.height}`);
+  assertClose(canvas.width/canvas.height, 100/90, { tolerance: 0.02, message: `the Canvas keeps the requested shape: ${canvas.width}x${canvas.height}` });
   assert.ok(canvas.width*canvas.height<281*90*1.25,`no more area than one-sided growth needs: ${canvas.width}x${canvas.height}`);
   const back=edited.editPyramidPlot({labels:{fontSize:4}}).graphicSpec.objects.canvas.properties;
   assert.deepEqual([back.width,back.height],[100,90],"the Canvas returns to the requested size once the labels fit");

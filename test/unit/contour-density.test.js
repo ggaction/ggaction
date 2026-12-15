@@ -3,9 +3,10 @@ import assert from "node:assert/strict";
 import { estimateContourDensity } from "../../src/grammar/contour/density.js";
 import { contourGrid } from "../../src/grammar/contour/layout.js";
 import { contourArea } from "../oracles/contour.js";
+import { assertClose } from "../support/numeric-assertions.js";
 
 const grid = { origin: [0, 0], dx: 1, dy: 1, width: 3, height: 2 };
-const near = (actual, expected, tolerance = 1e-12) => assert.ok(Math.abs(actual - expected) <= tolerance, `${actual} != ${expected}`);
+const near = (actual, expected, tolerance = 1e-12) => assertClose(actual, expected, { tolerance: tolerance, message: `${actual} != ${expected}` });
 const kde = (points, extra = {}) => estimateContourDensity(points, { grid, estimator: "kde", normalization: "unit", bandwidth: [1, 1], kernel: "gaussian", ...extra });
 
 test("two-dimensional Gaussian estimates match literal analytic density and anisotropic bandwidth", () => {

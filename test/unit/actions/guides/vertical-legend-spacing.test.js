@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { chart } from "../../../../src/index.js";
 import { serializeProgram, deserializeProgram } from "../../../../src/persistence.js";
+import { assertClose } from "../../../support/numeric-assertions.js";
 
 function source(kind) {
   let p = chart().createCanvas({ width: 1000, height: 900, margin: 250 })
@@ -29,7 +30,7 @@ test("vertical item legends share a compact default without changing horizontal 
       const p = base.createLegend({ position });
       assert.equal(config(p, kind).itemGap, 18, `${kind}/${position}`);
       const y = ys(p, kind);
-      for (let i = 1; i < y.length; i++) assert.ok(Math.abs(y[i] - y[i - 1] - 18) < 1e-8);
+      for (let i = 1; i < y.length; i++) assertClose(y[i] - y[i - 1], 18, { tolerance: 1e-8 });
       assert.deepEqual(deserializeProgram(serializeProgram(p)).graphicSpec, p.graphicSpec);
       assert.deepEqual(p.editCanvas({ width: 1020 }).graphicSpec,
         base.editCanvas({ width: 1020 }).createLegend({ position }).graphicSpec);

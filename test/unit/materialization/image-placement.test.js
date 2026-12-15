@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { imagePlacement } from "../../../src/materialization/image.js";
+import { assertClose } from "../../support/numeric-assertions.js";
 
 const image = { width: 200, height: 100 };
 const viewport = { x: 0, y: 0, width: 100, height: 100 };
@@ -37,7 +38,7 @@ test("contain and cover preserve aspect and the specified enclosure inequalities
   for (const [iw, ih, vw, vh] of [[1, 7, 9, 3], [300, 17, 77, 101], [1, 1, 1, 1]]) {
     for (const fit of ["contain", "cover"]) {
       const r = imagePlacement({ width: iw, height: ih }, { x: 0, y: 0, width: vw, height: vh }, { fit });
-      assert.ok(Math.abs(r.width / r.height - iw / ih) < 1e-12);
+      assertClose(r.width / r.height, iw / ih, { tolerance: 1e-12 });
       assert.ok(fit === "contain" ? r.width <= vw + 1e-12 && r.height <= vh + 1e-12 : r.width >= vw - 1e-12 && r.height >= vh - 1e-12);
     }
   }

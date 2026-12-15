@@ -1,5 +1,5 @@
 import test from "node:test";
-import { within } from "../../support/numeric-assertions.js";
+import { assertClose, within } from "../../support/numeric-assertions.js";
 import assert from "node:assert/strict";
 import { projectGeometry } from "../../../src/grammar/geo/stream.js";
 import { fitGeometryProjection } from "../../../src/grammar/geo/fit.js";
@@ -22,7 +22,7 @@ test("date-line edges split without a world-spanning segment and retain one sour
   assert.equal(result.parts.length, 2);
   for (const part of result.parts) {
     assert.equal(part.kind, "line");
-    assert.ok(Math.abs(part.commands[1].x-part.commands[0].x)<2);
+    assertClose(part.commands[1].x, part.commands[0].x, { tolerance: 2 });
     assert.deepEqual(part.sourcePath, []);
   }
   assert.notDeepEqual(result.parts[0].key, result.parts[1].key);

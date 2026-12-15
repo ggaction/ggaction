@@ -19,6 +19,7 @@ import { startStaticServer } from "../../support/static-server.js";
 import { openBrowserPage, assertNoBrowserErrors, closeBrowserWithEvidence, saveBrowserEvidence } from "../../support/browser.js";
 import { sceneSVG } from "../../support/svg-scene.js";
 import { ensureVariantMetadata } from "../../support/artifact-metadata.js";
+import { assertClose } from "../../support/numeric-assertions.js";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 const directory = testOutputPath("charts/path-geometry/compound-path");
@@ -41,8 +42,7 @@ function checkSamples(canvas, variant, backend) {
   return samplePixels(variant).map(sample => {
     const actual = [...canvas.getContext("2d").getImageData(...sample.pixel, 1, 1).data];
     // One byte is the existing cross-backend alpha quantization allowance.
-    for (let c = 0; c < 4; c++) assert.ok(Math.abs(actual[c] - sample.color[c]) <= (c === 3 ? 0 : 1),
-      JSON.stringify({ variant: variant.id, backend, sample: sample.name, actual, expected: sample.color }));
+    for (let c = 0; c < 4; c++) assertClose(actual[c], sample.color[c], { tolerance: (c === 3 ? 0 : 1), message: JSON.stringify({ variant: variant.id, backend, sample: sample.name, actual, expected: sample.color }) });
     return { name: sample.name, pixel: sample.pixel, expected: sample.color, actual };
   });
 }

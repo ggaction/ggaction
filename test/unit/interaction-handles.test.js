@@ -4,6 +4,7 @@ import { chart, hconcat } from "../../src/index.js";
 import { createInteractionSession } from "../../src/interaction.js";
 import { serializeProgram, deserializeProgram } from "../../src/persistence.js";
 import { resolveStoredSelection } from "../../src/materialization/selection/state.js";
+import { assertClose } from "../support/numeric-assertions.js";
 
 const chartWithRegion = () => chart().createCanvas({ width: 300, height: 200, margin: 0 })
   .createData({ id: "rows", keyField: "id", values: [{ id: "a", x: 50, y: 60 }, { id: "b", x: 200, y: 130 }] })
@@ -40,7 +41,7 @@ test("selection resize readonly handles share the exact CSS points used by captu
   host.flush(); assert.equal(session.getSelectionHandles().handles[1].point.x, 200);
   assert.equal(range(session.getState().previewProgram).max, 200);
   host.fire("pointerup", 230, 100);
-  assert.ok(Math.abs(range(session.getState().program).max - 230) < 1e-12);
+  assertClose(range(session.getState().program).max, 230, { tolerance: 1e-12 });
   assert.equal(session.getState().history.undoCount, 1); assert.equal(session.getState().previewProgram, null);
   assert.deepEqual(events, ["preview", "preview", "commit", "settled"]);
   assert.equal(serializeProgram(program), before);
@@ -190,7 +191,7 @@ test("native log and time resize use domain inverse values rather than pixel del
     const session = resize(program), host = surface(); session.mount(host);
     const handle = session.getSelectionHandles().handles[1]; host.fire("pointerdown", handle.point.x, handle.point.y); host.fire("pointerup", 225, 100);
     assert.equal(range(session.getState().program).min, min);
-    assert.ok(Math.abs(range(session.getState().program).max - (temporal ? start + 64800000 : 10 ** 2.25)) < 1e-9); session.destroy();
+    assertClose(range(session.getState().program).max, (temporal ? start + 64800000 : 10 ** 2.25), { tolerance: 1e-9 }); session.destroy();
   }
 });
 

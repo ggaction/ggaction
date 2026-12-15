@@ -3,11 +3,12 @@ import test from "node:test";
 import { visualVariants } from "./manifest.js";
 import { referenceProfiles, rows, targets } from "./reference-values.js";
 import { displayedActionCalls, assertDisplayedProgram } from "../../support/visual-variants.js";
+import { assertClose } from "../../support/numeric-assertions.js";
 
 test("anchors the Gaussian profile oracle in literal point values", () => {
   const profiles = referenceProfiles("grouped");
-  assert.ok(Math.abs(profiles[0].points[10].density - 0.32045650246028803) < 1e-15);
-  assert.ok(Math.abs(profiles[1].points[40].density - 0.24197072451914337) < 1e-15);
+  assertClose(profiles[0].points[10].density, 0.32045650246028803, { tolerance: 1e-15 });
+  assertClose(profiles[1].points[40].density, 0.24197072451914337, { tolerance: 1e-15 });
 });
 for (const variant of visualVariants) {
   test(`authors ${variant.variant} density with independent sample values and orientation`, () => {
@@ -22,8 +23,8 @@ for (const variant of visualVariants) {
       for (const [pointIndex, point] of profile.points.entries()) {
         const actual = dataset.values[groupIndex * 61 + pointIndex];
         assert.equal(actual.group, profile.group);
-        assert.ok(Math.abs(actual.value_value - point.value) < 1e-12);
-        assert.ok(Math.abs(actual.value_density - point.density) < 1e-12);
+        assertClose(actual.value_value, point.value, { tolerance: 1e-12 });
+        assertClose(actual.value_density, point.density, { tolerance: 1e-12 });
         assert.ok(actual.value_density >= 0);
       }
     }

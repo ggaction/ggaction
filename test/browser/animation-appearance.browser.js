@@ -8,6 +8,7 @@ import { build } from 'esbuild';
 import { chromium } from 'playwright';
 import { startStaticServer } from '../support/static-server.js';
 import { openBrowserPage, assertNoBrowserErrors, closeBrowserWithEvidence, saveBrowserEvidence } from '../support/browser.js';
+import { assertClose } from "../support/numeric-assertions.js";
 
 test('public appearance frames preserve linear-light color, alpha and rebasing in browser Canvas and SVG', async () => {
   const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -34,7 +35,7 @@ test('public appearance frames preserve linear-light color, alpha and rebasing i
           return { canvas: pixel(canvas), svg: pixel(svg), expected: rgba, size: [canvas.width, canvas.height] };
         }, { ratio, mode });
         assert.deepEqual(result.size, [200 * ratio, 100 * ratio]);
-        if (mode === 'alpha') for (const actual of [result.canvas, result.svg]) actual.forEach((value, index) => assert.ok(Math.abs(value - result.expected[index]) <= 1));
+        if (mode === 'alpha') for (const actual of [result.canvas, result.svg]) actual.forEach((value, index) => assertClose(value, result.expected[index], { tolerance: 1 }));
         else { assert.deepEqual(result.canvas, result.expected); assert.deepEqual(result.svg, result.expected); }
         console.log(JSON.stringify({ ratio, mode, ...result }));
         assertNoBrowserErrors(opened.errors, 'Appearance transition'); await opened.page.close();

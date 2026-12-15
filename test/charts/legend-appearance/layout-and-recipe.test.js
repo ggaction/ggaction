@@ -8,6 +8,7 @@ import{renderWithNativeTrace}from'../../support/native-canvas-trace.js';
 import{assertDisplayedProgram,displayedActionCalls}from'../../support/visual-variants.js';
 import{appearanceVariants}from'./manifest.js';
 import{gradientBlockScene,recipeOpacityScene}from'../../oracles/legend-appearance-scenes.js';
+import { assertClose } from "../../support/numeric-assertions.js";
 
 for(const variant of appearanceVariants){
  test(`${variant.variant} preserves independent graph, order, native calls, full RGBA and exact public trace`,()=>{
@@ -32,7 +33,7 @@ test('the independent gradient and local size scene retains literal colors, geom
  assert.equal(Math.max(...strips.map(i=>i.properties.x+i.properties.width))-strips[0].properties.x,120);
  assert.equal(strips[0].properties.height,16);
  assert.equal(bounds('colorGradientTitle').top-Math.max(...body.map(b=>b.bottom)),12);
- assert.ok(Math.abs(Math.min(bounds('sizeLegendSymbols').left,bounds('sizeLegendLabels').left)-8)<1e-12);
+ assertClose(Math.min(bounds('sizeLegendSymbols').left,bounds('sizeLegendLabels').left), 8, { tolerance: 1e-12 });
  assert.equal(Math.max(bounds('sizeLegendSymbols').bottom,bounds('sizeLegendLabels').bottom),262);
  assert.equal(a.guideConfigs.legend.size.blockOverrides['["size"]'].position,'bottom-left');
  assert.equal(a.guideConfigs.legend.gradient.gradientDirection,'horizontal');

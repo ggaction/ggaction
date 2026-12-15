@@ -5,6 +5,7 @@ import { chart } from "../../../../src/index.js";
 import { serializeProgram, deserializeProgram } from "../../../../src/persistence.js";
 import { resolveMarkItems } from "../../../../src/materialization/selection/policies/index.js";
 import { POINT_SHAPES } from "../../../../src/grammar/pointShapes.js";
+import { assertClose } from "../../../support/numeric-assertions.js";
 
 const rows = [
   { x: "A", y: 10, group: "one" }, { x: "A", y: 20, group: "one" },
@@ -66,7 +67,7 @@ test("points follow final aggregate cells, not source row count", () => {
     .encodeColor({ target: "points", value: "#ff0000" });
   for (const item of styled.graphicSpec.objects.points.items) {
     assert.equal(item.properties.fill, "#ff0000");
-    assert.ok(Math.abs(Math.PI * item.properties.radius ** 2 - 100) < 1e-9);
+    assertClose(Math.PI * item.properties.radius ** 2, 100, { tolerance: 1e-9 });
   }
 });
 test("overlay survives serialization and source guide rebuilding", () => {
@@ -102,8 +103,8 @@ test("point appearance scales and selections use aggregate endpoint values", () 
   assert.deepEqual(items.map(item => item.channels.y), [35, 40]);
   assert.deepEqual(items.map(item => item.members.length), [3, 2]);
   const areas = p.graphicSpec.objects.points.items.map(item => Math.PI * item.properties.radius ** 2);
-  assert.ok(Math.abs(areas[0] - 350) < 1e-8);
-  assert.ok(Math.abs(areas[1] - 400) < 1e-8);
+  assertClose(areas[0], 350, { tolerance: 1e-8 });
+  assertClose(areas[1], 400, { tolerance: 1e-8 });
 });
 test("negative stacked endpoints follow both sides of the zero baseline", () => {
   const p = bars({ values: [{ x: "A", y: -4, group: "one" }, { x: "A", y: -6, group: "two" },
@@ -123,8 +124,8 @@ test("source scatter anchors stay centered for every glyph shape", () => {
   for (const shape of POINT_SHAPES) {
     const p = base.editPointMark({ target: "points", shape }).createOverlay({ id: "trend", source: "points", orderBy: "x" });
     commands(p).forEach((point, index) => {
-      assert.ok(Math.abs(point.x - original[index].x) < 1e-8, shape);
-      assert.ok(Math.abs(point.y - original[index].y) < 1e-8, shape);
+      assertClose(point.x, original[index].x, { tolerance: 1e-8, message: shape });
+      assertClose(point.y, original[index].y, { tolerance: 1e-8, message: shape });
     });
   }
   // Unstated, the order is the axis that names the points: x through a scatter.

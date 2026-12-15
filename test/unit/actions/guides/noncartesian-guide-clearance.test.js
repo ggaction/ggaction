@@ -5,6 +5,7 @@ import { serializeProgram, deserializeProgram } from '../../../../src/persistenc
 import { unionConcreteGraphicBounds } from '../../../../src/grammar/schemas/graphicBounds.js';
 import { resolveGuideCollisionBlocks } from '../../../../src/materialization/guides/resources.js';
 import { assertRefusedUntouched, assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
+import { assertClose } from "../../../support/numeric-assertions.js";
 
 const rows = [{ a: 10, b: 3, c: 100, d: 1000, e: 25, group: 'A' },
   { a: 20, b: 8, c: 200, d: 2000, e: 40, group: 'B' }];
@@ -28,12 +29,12 @@ function verify(p, edge, withLegend = true) {
   const frame = { left: plot.margin.left, top: plot.margin.top,
     right: plot.margin.left + plot.plot.width, bottom: plot.margin.top + plot.plot.height };
   const distances = [frame, ...axes.map(b => b.bounds), ...legends.map(b => b.bounds)].map(b => gap(title, b, edge));
-  assert.ok(Math.abs(Math.min(...distances) - 16) < 1e-7, `title must retain a 16px gap, not accumulate whitespace: ${distances}`);
+  assertClose(Math.min(...distances), 16, { tolerance: 1e-7, message: `title must retain a 16px gap, not accumulate whitespace: ${distances}` });
   if (withLegend) {
     assert.ok(legends.length);
     for (const legend of legends) {
       const distances = [frame, ...axes.map(b => b.bounds)].map(b => gap(legend.bounds, b, edge));
-      assert.ok(Math.abs(Math.min(...distances) - 8) < 1e-7, `categorical legend must retain its 8px gap: ${distances}`);
+      assertClose(Math.min(...distances), 8, { tolerance: 1e-7, message: `categorical legend must retain its 8px gap: ${distances}` });
     }
   }
   assert.ok(title.top >= 0 && title.left >= 0);
@@ -77,7 +78,7 @@ test('explicit offsets keep their meaning and reject overlapping non-Cartesian t
   const raised = p.editLegend({ target: 'plot', position: 'top', offset: 0 });
   const raisedBlocks = resolveGuideCollisionBlocks(raised.graphicSpec, raised.guideConfigs, undefined, raised.materializationConfigs.textMetrics);
   const top = Math.min(...raisedBlocks.filter(b => b.kind === 'axis' && b.position === 'top').map(b => b.bounds.top));
-  assert.ok(Math.abs(top - raisedBlocks.find(b => b.kind === 'legend').bounds.bottom - 8) < 1e-7);
+  assertClose(top - raisedBlocks.find(b => b.kind === 'legend').bounds.bottom, 8, { tolerance: 1e-7 });
   assertStateUnchanged(p, old);
   const separated = p.editLegend({ target: 'plot', position: 'top', offset: 90 });
   const legend = resolveGuideCollisionBlocks(separated.graphicSpec, separated.guideConfigs).find(b => b.kind === 'legend');

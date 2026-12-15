@@ -12,6 +12,7 @@ import { renderToPNGBuffer } from "../../../src/renderers/png.js";
 import { renderToPDFBuffer } from "../../../src/renderers/pdf.js";
 import { serializeGraphic, deserializeGraphic } from "../../../src/persistence.js";
 import { assertStateUnchanged, stateSnapshot } from "../../support/program-state.js";
+import { assertClose } from "../../support/numeric-assertions.js";
 
 const bytes = readFileSync(new URL("../../fixtures/fonts/metric-fixture.ttf", import.meta.url));
 const font = { contentHash: createHash("sha256").update(bytes).digest("hex"), mimeType: "font/ttf", byteLength: bytes.length,
@@ -34,7 +35,7 @@ test("ink measurement uses literal embedded outlines and each authored line orig
     try {
       const bounds = measureTextInkBounds(p, p.graphicSpec.objects.text, { fonts, createCanvas });
       const expected = rotation === 0 ? { left: 21, right: 47, top: 26, bottom: 60 } : { left: 0, right: 34, top: 41, bottom: 67 };
-      for (const key of Object.keys(expected)) assert.ok(Math.abs(bounds[key] - expected[key]) < 2e-5, `${key}: ${bounds[key]}`);
+      for (const key of Object.keys(expected)) assertClose(bounds[key], expected[key], { tolerance: 2e-5, message: `${key}: ${bounds[key]}` });
     } finally { fonts.dispose(); }
   }
 });
@@ -62,7 +63,7 @@ test("Text source extraction retains outline while stripping shadow, blend and o
   const fonts = await prepare(p);
   try {
     const bounds = measureTextInkBounds(p, p.graphicSpec.objects.text, { fonts, createCanvas });
-    assert.ok(Math.abs(bounds.right - 49) < 2e-5);
+    assertClose(bounds.right, 49, { tolerance: 2e-5 });
     assert.deepEqual({ ...bounds, right: 49 }, { left: 19, right: 49, top: 24, bottom: 42 });
     const mask = prepareTextGlyphMask(p, p.graphicSpec.objects.text, { left: 0, top: 0, width: 100, height: 100 }, { fonts, createCanvas });
     const at = (x,y) => [...mask.rgba.slice((y*100+x)*4,(y*100+x)*4+4)];

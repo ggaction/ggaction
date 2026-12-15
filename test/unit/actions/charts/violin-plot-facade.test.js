@@ -4,6 +4,7 @@ import test from "node:test";
 import { chart } from "../../../../src/index.js";
 import { resolveStoredSelection } from
   "../../../../src/materialization/selection/state.js";
+import { assertClose } from "../../../support/numeric-assertions.js";
 
 const rows = Object.freeze([
   Object.freeze({ category: "A", split: "early", value: 1 }),
@@ -477,5 +478,5 @@ test("replays weighted automatic bandwidth from each facet source", () => {
   });
 
   assert.equal(bandwidths.length, 2);
-  assert.ok(Math.abs(bandwidths[1] / bandwidths[0] - 10) < 1e-12);
+  assertClose(bandwidths[1] / bandwidths[0], 10, { tolerance: 1e-12 });
 });

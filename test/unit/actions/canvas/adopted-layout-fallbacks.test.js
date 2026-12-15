@@ -4,6 +4,7 @@ import test from "node:test";
 import { chart } from "ggaction";
 import { deserializeProgram, serializeProgram } from "ggaction/persistence";
 import { renderToSVG } from "ggaction/svg";
+import { assertClose } from "../../../support/numeric-assertions.js";
 
 // Once a fixed Canvas has adopted measured layout, the distances and sizes an
 // author gave are minimums: a later request that no longer fits beside them
@@ -104,8 +105,8 @@ test("the lines of a wrapped label that turns stand side by side, never in the s
   assert.ok([...byTick.values()].every(lines => lines.length >= 1), "every tick keeps its label");
   for (const [tick, lines] of byTick) {
     const xs = lines.map(line => line.x).sort((a, b) => a - b);
-    for (let index = 1; index < xs.length; index += 1) assert.ok(Math.abs(xs[index] - xs[index - 1] - lineHeight) < 1e-6);
-    assert.ok(Math.abs((xs[0] + xs.at(-1)) / 2 - tick) < 1e-6, "the lines are centred on the tick");
+    for (let index = 1; index < xs.length; index += 1) assertClose(xs[index] - xs[index - 1], lineHeight, { tolerance: 1e-6 });
+    assertClose((xs[0] + xs.at(-1)) / 2, tick, { tolerance: 1e-6, message: "the lines are centred on the tick" });
     assert.equal(new Set(lines.map(line => line.y)).size, 1, "the lines of one label start at the same height");
   }
   const columns = [...byTick.values()].flat().map(line => line.x).sort((a, b) => a - b);

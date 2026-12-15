@@ -9,6 +9,7 @@ import { releaseTidyTuesdaySourceCache } from "../support/datasets/tidytuesday.j
 import { signedPolygonArea } from "../oracles/geometry.js";
 import { assertGraphicIntegrity } from "../oracles/graphic-integrity.js";
 import { assertSvgIntegrity } from "../oracles/svg-integrity.js";
+import { assertClose } from "../support/numeric-assertions.js";
 const datasets=["tt-tv-ratings","tt-space-launches","tt-big-mac","tt-world-cup-matches","tt-stock-prices"];
 // Dense width and pointed layouts can exhaust both the inscribed label rectangle
 // and outside lane; those recipes explicitly omit labels. Area recipes retain
@@ -36,7 +37,7 @@ for(const dataset of datasets)for(const recipe of recipes)test(`${dataset} ${rec
     if(recipe.options.encoding==="area"){
       const areas=p.graphicSpec.objects.stages.items.filter(item=>item.identity.role==="body").map(item=>Math.abs(signedPolygonArea(item.properties.commands.filter(c=>c.op!=="Z").map(c=>[c.x,c.y]))));
       const index=rows.findIndex(row=>row.value>0);assert.ok(index>=0);
-      areas.forEach((area,i)=>assert.ok(Math.abs(area/areas[index]-rows[i].value/rows[index].value)<1e-9));
+      areas.forEach((area,i)=>assertClose(area/areas[index], rows[i].value/rows[index].value, { tolerance: 1e-9 }));
     }
     const saved=serializeProgram(p),keys=items.map(item=>item.key);
     const q=deserializeProgram(saved).reviseData({source:"observations",id:"reordered",values:[...rows].reverse()});

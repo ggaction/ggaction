@@ -2,9 +2,10 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { isOwned } from "../../../src/core/immutable.js";
 import { preparePositionInterpolation as prepare, samplePositionInterpolation as sample } from "../../../src/grammar/animation/positions.js";
+import { assertClose } from "../../support/numeric-assertions.js";
 
 const endpoint = (value, scale = {}) => ({ value, scale: { type: "linear", domain: [0, 40], range: [0, 400], ...scale } });
-const close = (actual, expected) => assert.ok(Math.abs(actual - expected) <= Math.max(1, Math.abs(expected)) * 1e-12, `${actual} should equal ${expected}`);
+const close = (actual, expected) => assertClose(actual, expected, { tolerance: Math.max(1, Math.abs(expected)) * 1e-12, message: `${actual} should equal ${expected}` });
 
 test("semantic values map after interpolation with exact numeric endpoints and resolved range changes", () => {
   const a = endpoint(10), b = endpoint(30), before = structuredClone([a, b]);

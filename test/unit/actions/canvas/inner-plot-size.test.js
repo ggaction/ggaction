@@ -5,6 +5,7 @@ import { chart as basicChart } from "../../../../src/basic.js";
 import { serializeProgram, deserializeProgram } from "../../../../src/persistence.js";
 import { resolveGraphicBounds } from "../../../../src/layout/canvas.js";
 import { resolveConcreteGraphicBounds } from "../../../../src/grammar/schemas/graphicBounds.js";
+import { assertClose } from "../../../support/numeric-assertions.js";
 
 const labels = ["Long sample category alpha", "Long sample category beta"];
 const values = labels.flatMap((x, i) => labels.map((y, j) => ({ x, y, z: i + j })));
@@ -17,8 +18,8 @@ const heatmap = {
 };
 function assertSize(program, width = 30, height = 30) {
   const plot = resolveGraphicBounds(program);
-  assert.ok(Math.abs(plot.width - width) < 1e-9);
-  assert.ok(Math.abs(plot.height - height) < 1e-9);
+  assertClose(plot.width, width, { tolerance: 1e-9 });
+  assertClose(plot.height, height, { tolerance: 1e-9 });
   return plot;
 }
 

@@ -4,10 +4,11 @@ import { chart } from "../../../../src/index.js";
 import { deriveRegression } from "../../../../src/grammar/regression/derive.js";
 import { serializeProgram, deserializeProgram } from "../../../../src/persistence.js";
 import { renderToSVG } from "../../../../src/renderers/svg.js";
+import { assertClose } from "../../../support/numeric-assertions.js";
 const options = { x: "x", y: "y", method: "loess", span: 0.5 };
 const rows = Array.from({ length: 20 }, (_, x) => ({ x, y: 0.2*x*x + (x === 2 ? 80 : 0) }));
 const derive = (values = rows, extra = {}) => deriveRegression(values, { ...options, ...extra });
-const close = (a, b, tolerance = 1e-8) => assert.ok(Math.abs(a-b) < tolerance, `${a} != ${b}`);
+const close = (a, b, tolerance = 1e-8) => assertClose(a, b, { tolerance: tolerance, message: `${a} != ${b}` });
 
 test("ordinary LOESS remains exact and robust passes reduce curved outlier influence", () => {
   assert.deepEqual(derive(), derive(rows, { robustIterations: 0 }));

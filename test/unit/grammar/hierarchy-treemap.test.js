@@ -5,10 +5,11 @@ import { layoutHierarchyTreemap } from "../../../src/grammar/hierarchy/treemap.j
 import { hierarchyRows } from "../../oracles/hierarchy.js";
 import { rationalSquarify } from "../../oracles/hierarchy-treemap.js";
 import { assertStateUnchanged, stateSnapshot } from "../../support/program-state.js";
+import { assertClose } from "../../support/numeric-assertions.js";
 
 const options = { size: [100, 60], padding: 0, method: "slice-dice" };
 const area = r => (r.x1 - r.x0) * (r.y1 - r.y0);
-const close = (a, b, scale = Math.max(1, Math.abs(b))) => assert.ok(Math.abs(a - b) <= 2e-12 * scale, `${a} != ${b}`);
+const close = (a, b, scale = Math.max(1, Math.abs(b))) => assertClose(a, b, { tolerance: 2e-12 * scale, message: `${a} != ${b}` });
 const rect = (x0, y0, x1, y1) => ({ x0, y0, x1, y1 });
 const flat = weights => normalizeHierarchyNodes([{ key: "root", parentKey: null }, ...weights.map((value, key) => ({ key, parentKey: "root", value }))]);
 

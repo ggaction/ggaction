@@ -4,6 +4,7 @@ import { chart, prepareDataUpdate } from "../../../src/index.js";
 import { serializeProgram, deserializeProgram } from "../../../src/persistence.js";
 import { renderToSVG } from "../../../src/renderers/svg.js";
 import { getMarkItems } from "../../../src/inspection.js";
+import { assertClose } from "../../support/numeric-assertions.js";
 
 const day = 1704067200000;
 const rows = (offset = 0) => Array.from({ length: 9 }, (_, x) => ({ id: `row-${x}`, x, y: x * x + offset,
@@ -42,7 +43,7 @@ test("prepared parameter refresh replays pivot, calendar and quadratic consumers
   assert.deepEqual(loads, ["https://example.test/south.json"]);
   assert.deepEqual(current(revised, "pivot", "daily").values.map(r => r.total), [41, 86, 185]);
   assert.deepEqual(current(revised, "complete", "calendar").values.map(r => r.total), [41, 86, 185, 0]);
-  for (const row of current(revised, "regression", "fit").values) assert.ok(Math.abs(row.adjusted - (row.x * row.x + 12)) < 1e-8);
+  for (const row of current(revised, "regression", "fit").values) assertClose(row.adjusted, (row.x * row.x + 12), { tolerance: 1e-8 });
   assert.equal(current(revised, "regression", "fit").transform[0].degree, 2);
   const points = getMarkItems(revised, { target: "dailyPoints" });
   const selected = points.filter(item => item.geometry.some(g => g.properties.fill === "red"));

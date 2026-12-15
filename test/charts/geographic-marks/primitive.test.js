@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createGeographicPrimitive } from "./primitive.program.js";
+import { assertClose } from "../../support/numeric-assertions.js";
 
 test("geographic primitives retain two polygon rings, literal stops and an open service path", () => {
   const program = createGeographicPrimitive();
@@ -19,7 +20,7 @@ test("graticule primitives use the independent four-pixels-per-degree projection
   const lines = program.graphicSpec.objects.grid.items;
   assert.equal(lines.length, 6);
   const first = lines[0].properties.commands[0], last = lines[0].properties.commands.at(-1);
-  for (const [actual, expected] of [[first.x, 160], [first.y, 320], [last.x, 160], [last.y, 160]]) assert.ok(Math.abs(actual - expected) < 1e-10);
+  for (const [actual, expected] of [[first.x, 160], [first.y, 320], [last.x, 160], [last.y, 160]]) assertClose(actual, expected, { tolerance: 1e-10 });
   assert.equal(lines[0].properties.commands.length, 9);
   assert.equal(lines.at(-1).properties.commands.length, 17);
 });

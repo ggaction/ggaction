@@ -4,6 +4,7 @@ import test from "node:test";
 
 import { chart } from "../../../../src/index.js";
 import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
+import { assertClose } from "../../../support/numeric-assertions.js";
 
 const rows = [
   { group: "A", value: 1, rank: 2 },
@@ -164,7 +165,7 @@ test("createSummaryData computes frequency and reliability weighted statistics",
   assert.equal(frequency.values[0].count, 4);
   assert.equal(frequency.values[0].sum, 10);
   assert.equal(frequency.values[0].mean, 2.5);
-  assert.ok(Math.abs(frequency.values[0].varianceP - 0.75) < 1e-12);
+  assertClose(frequency.values[0].varianceP, 0.75, { tolerance: 1e-12 });
   assert.equal(frequency.values[0].variance, 1);
   assert.equal(frequency.values[0].stderr, 0.5);
   assert.equal(frequency.values[0].q25, 2.5);
@@ -173,11 +174,9 @@ test("createSummaryData computes frequency and reliability weighted statistics",
   assert.equal(reliability.values[0].count, 4);
   assert.equal(reliability.values[0].sum, 10);
   assert.equal(reliability.values[0].mean, 2.5);
-  assert.ok(Math.abs(reliability.values[0].varianceP - 0.75) < 1e-12);
-  assert.ok(Math.abs(reliability.values[0].variance - 2) < 1e-12);
-  assert.ok(
-    Math.abs(reliability.values[0].stderr - Math.sqrt(1.25)) < 1e-12
-  );
+  assertClose(reliability.values[0].varianceP, 0.75, { tolerance: 1e-12 });
+  assertClose(reliability.values[0].variance, 2, { tolerance: 1e-12 });
+  assertClose(reliability.values[0].stderr, Math.sqrt(1.25), { tolerance: 1e-12 });
   assert.equal(reliability.values[0].q25, 1);
   assert.equal(reliability.values[0].median, 3);
   assert.deepEqual(frequency.transform[0].weight, {

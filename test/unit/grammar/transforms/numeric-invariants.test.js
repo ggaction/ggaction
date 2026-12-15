@@ -12,6 +12,7 @@ import {
   deriveLinearRegression
 } from "../../../../src/grammar/regression/index.js";
 import { mapLinearValues } from "../../../../src/grammar/scales/index.js";
+import { assertClose } from "../../../support/numeric-assertions.js";
 
 function trapezoidIntegral(points) {
   return points.slice(1).reduce((sum, point, index) => {
@@ -70,7 +71,7 @@ test("produces non-negative density values with approximately unit area", () => 
   assert.equal(points.every(
     (point, index) => index === 0 || point.x > points[index - 1].x
   ), true);
-  assert.equal(Math.abs(trapezoidIntegral(points) - 1) < 1e-6, true);
+  assertClose(trapezoidIntegral(points), 1, { tolerance: 1e-6 });
 });
 
 test("keeps grouped regression predictions ordered inside their intervals", () => {

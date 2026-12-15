@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { chart } from "../../../../src/index.js";
 import { resolveTextBounds } from "../../../../src/core/textMetrics.js";
+import { assertClose } from "../../../support/numeric-assertions.js";
 
 const rows = scale => Array.from({ length: 40 }, (_, index) => ({ x: index, y: (index * 7) % 19, m: index * scale + 0.123456 }));
 
@@ -45,7 +46,7 @@ test("labels left out of a linear gradient leave the rest evenly placed", () => 
   const program = plot({ position: "bottom" });
   const at = labels(program).map(label => label.x);
   const steps = at.slice(1).map((x, index) => x - at[index]);
-  for (const step of steps) assert.ok(Math.abs(step - steps[0]) < 1e-6, `uneven steps: ${steps}`);
+  for (const step of steps) assertClose(step, steps[0], { tolerance: 1e-6, message: `uneven steps: ${steps}` });
   assert.equal(program.graphicSpec.objects.colorGradientTicks.items.length, at.length, "one tick per label");
 });
 

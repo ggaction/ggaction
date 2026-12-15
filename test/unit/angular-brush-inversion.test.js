@@ -3,10 +3,11 @@ import assert from "node:assert/strict";
 import { invertAngularInterval } from "../../src/grammar/scales/angularInversion.js";
 import { polarThetaAtPoint } from "../../src/grammar/polar.js";
 import { assertStateUnchanged } from "../support/program-state.js";
+import { assertClose } from "../support/numeric-assertions.js";
 const rad = angle => angle * Math.PI / 180;
 const linear = { type: "linear", domain: [0, 360], range: [0, 360] };
 const near = (actual, expected) => { assert.equal(actual.ranges.length, expected.length); actual.ranges.forEach((range, i) => {
-  assert.ok(Math.abs(range.min - expected[i][0]) < 1e-10); assert.ok(Math.abs(range.max - expected[i][1]) < 1e-10);
+  assertClose(range.min, expected[i][0], { tolerance: 1e-10 }); assertClose(range.max, expected[i][1], { tolerance: 1e-10 });
 }); };
 test("angular inversion preserves seam sides, shifted origins, reversal and degenerate endpoints", () => {
   near(invertAngularInterval(linear, rad(350), rad(10)), [[0, 10], [350, 360]]);

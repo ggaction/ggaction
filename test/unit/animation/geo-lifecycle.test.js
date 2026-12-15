@@ -9,6 +9,7 @@ import { prepareAnimationHitFrame } from "../../../src/interaction/hitProgram.js
 import { createHitFrameBridge } from "../../../src/interaction/hitFrame.js";
 import { validateGraphic } from "../../../src/persistence/validation.js";
 import { assertStateUnchanged, stateSnapshot } from "../../support/program-state.js";
+import { assertClose } from "../../support/numeric-assertions.js";
 
 const options = { durationMs: 100, easing: "linear" };
 const feature = (id, coordinates, type = "Point") => ({ type: "Feature", properties: { id }, geometry: { type, coordinates } });
@@ -141,7 +142,7 @@ test("current composite camera samples retain native inset identities and exclud
   const expected=from.editProjection({scalePx:200,translatePx:[200,150]});
   const native=projectAnimationEndpoint(expected).scene,actual=structuredClone(current.scene);
   for(const [index,node] of actual.nodes.entries())if(node.type==="circle")for(const axis of ["x","y"]){
-    assert.ok(Math.abs(node.properties[axis]-native.nodes[index].properties[axis])<1e-10);
+    assertClose(node.properties[axis], native.nodes[index].properties[axis], { tolerance: 1e-10 });
     node.properties[axis]=native.nodes[index].properties[axis];
   }
   assert.deepEqual(actual,native);

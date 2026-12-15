@@ -4,6 +4,7 @@ import { chart } from "../../src/index.js";
 import { renderToSVG } from "../../src/renderers/svg.js";
 import { getErrorDetails } from "../../src/core/diagnostics.js";
 import { assertStateUnchanged, stateSnapshot } from "../support/program-state.js";
+import { assertClose } from "../support/numeric-assertions.js";
 
 function base(labels = false) {
   let program = chart()
@@ -45,7 +46,7 @@ for (const [method, property, expected, extra] of [
       let program = base();
       for (const target of targets) program = program[method]({ target, field: "c", ...extra });
       const value = program.graphicSpec.objects.lowPoints.items[1].properties[property];
-      if (typeof expected === "number") assert.ok(Math.abs(value - expected) < 1e-12);
+      if (typeof expected === "number") assertClose(value, expected, { tolerance: 1e-12 });
       else assert.equal(value, expected);
       assert.deepEqual(program.graphicSpec, program.editCanvas({ width: 400 }).graphicSpec);
     }
@@ -100,7 +101,7 @@ for (const channel of ["x", "y", "color", "size", "opacity"]) {
       if (channel === "x") assert.equal(point.x, 380);
       if (channel === "y") assert.equal(point.y, 20);
       if (channel === "color") assert.equal(point.fill, "#fde725");
-      if (channel === "size") assert.ok(Math.abs(point.radius - Math.sqrt(196 / Math.PI)) < 1e-12);
+      if (channel === "size") assertClose(point.radius, Math.sqrt(196 / Math.PI), { tolerance: 1e-12 });
       if (channel === "opacity") assert.equal(point.opacity, 1);
       assertStateUnchanged(before, snapshot);
     });

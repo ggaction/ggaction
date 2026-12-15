@@ -5,6 +5,7 @@ import { getErrorDetails } from "../../../../src/core/diagnostics.js";
 import { chart } from "../../../../src/index.js";
 import { deriveArcSectors } from "../../../../src/grammar/arcs.js";
 import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
+import { assertClose } from "../../../support/numeric-assertions.js";
 
 const rows = [{ category: "A", value: 1 }, { category: "A", value: 1 },
   { category: "B", value: 3 }, { category: "C", value: 4 }, { category: "Z", value: 0 }];
@@ -32,7 +33,7 @@ test("encodes category sums as annular areas with preserved source membership", 
   assert.deepEqual(actual.map(s => s.radius), [2, 3, 4]);
   assert.deepEqual(actual.map(s => s.sourceIndices), [[0, 1], [2], [3]]);
   [Math.sqrt(12250), Math.sqrt(15925), 140].forEach((value, i) =>
-    assert.ok(Math.abs(actual[i].outerRadius - value) < 1e-10));
+    assertClose(actual[i].outerRadius, value, { tolerance: 1e-10 }));
   assert.equal(p.semanticSpec.layers[0].encoding.radius.mapping, undefined);
   assert.deepEqual(p.semanticSpec.datasets[0].values, rows);
 });

@@ -4,6 +4,7 @@ import { resolveAxisTitleAlong } from "../../../src/grammar/axisGeometry.js";
 import { resolveBandGridBoundaries } from "../../../src/grammar/gridGeometry.js";
 import { parallelAxisPosition, resolveParallelGuideGeometry } from "../../../src/grammar/parallelGuides.js";
 import { assertStateUnchanged, stateSnapshot } from "../../support/program-state.js";
+import { assertClose } from "../../support/numeric-assertions.js";
 
 const band = { type: "band", domain: [1, "1"], range: [0, 40], step: 20,
   bandwidth: 20, start: 0, paddingInner: 0, paddingOuter: 0, align: .5 };
@@ -38,7 +39,7 @@ test("axis title anchors keep native range roles and map quantitative values thr
   assert.equal(resolveAxisTitleAlong(scale, { at: "center" }), 170);
   assert.equal(resolveAxisTitleAlong(scale, { at: "start", alongOffset: -2 }), 18);
   assert.equal(resolveAxisTitleAlong(scale, { at: "end", alongOffset: 4 }), 324);
-  assert.ok(Math.abs(resolveAxisTitleAlong(scale, { at: 10 }) - 120) < 1e-12);
+  assertClose(resolveAxisTitleAlong(scale, { at: 10 }), 120, { tolerance: 1e-12 });
   assert.throws(() => resolveAxisTitleAlong(scale, { at: 0 }), /inside/);
   assert.throws(() => resolveAxisTitleAlong(scale, { at: 1001 }), /inside/);
   assert.equal(resolveAxisTitleAlong(band, { at: 1 }), 10);

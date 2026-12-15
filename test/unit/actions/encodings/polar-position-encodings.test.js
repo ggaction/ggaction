@@ -5,6 +5,7 @@ import test from "node:test";
 
 import { chart } from "../../../../src/ChartProgram.js";
 import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
+import { assertClose } from "../../../support/numeric-assertions.js";
 
 const values = Object.freeze([
   Object.freeze({ angle: 0, distance: 10, category: "A" }),
@@ -53,14 +54,8 @@ test("encodes Polar angle and radius into final Cartesian point geometry", () =>
     { x: 120, y: 20 }
   ];
   for (let index = 0; index < expectedPositions.length; index += 1) {
-    assert.equal(
-      Math.abs(resolvedPositions[index].x - expectedPositions[index].x) < 1e-10,
-      true
-    );
-    assert.equal(
-      Math.abs(resolvedPositions[index].y - expectedPositions[index].y) < 1e-10,
-      true
-    );
+    assertClose(resolvedPositions[index].x, expectedPositions[index].x, { tolerance: 1e-10 });
+    assertClose(resolvedPositions[index].y, expectedPositions[index].y, { tolerance: 1e-10 });
   }
   assert.equal(
     Object.hasOwn(program.graphicSpec.objects.points.items[0].properties, "theta"),

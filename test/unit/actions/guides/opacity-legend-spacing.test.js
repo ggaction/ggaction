@@ -3,6 +3,7 @@ import test from "node:test";
 import { chart } from "../../../../src/index.js";
 import { resolveConcreteGraphicBounds } from "../../../../src/grammar/schemas/graphicBounds.js";
 import { assertRefusedUntouched } from "../../../support/program-state.js";
+import { assertClose } from "../../../support/numeric-assertions.js";
 
 const styles = [{}, { symbol: { radius: 40 } }, { symbol: { stroke: "black", strokeWidth: 40 } },
   { labels: { fontSize: 80 } }, { titleStyle: { fontSize: 80 } },
@@ -33,7 +34,7 @@ function assertSpacing(p, single = true) {
       const gap = c.position === "right" ? labels[i].left - symbols[i].right
         : c.position === "left" ? symbols[i].left - labels[i].right
           : c.titlePosition === "left" ? labels[i].left - symbols[i].right : labels[i].top - symbols[i].bottom;
-      assert.ok(Math.abs(gap - c.labels.offset) < 1e-8, `${gap} != ${c.labels.offset}`);
+      assertClose(gap, c.labels.offset, { tolerance: 1e-8, message: `${gap} != ${c.labels.offset}` });
     }
   }
 }

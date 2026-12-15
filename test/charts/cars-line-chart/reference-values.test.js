@@ -3,6 +3,7 @@ import test from "node:test";
 
 import { createCarsLineChartValues } from "./reference-values.js";
 import { loadCars } from "../../support/data.js";
+import { assertClose } from "../../support/numeric-assertions.js";
 
 const cars = loadCars();
 const layout = {
@@ -34,9 +35,7 @@ test("aggregates, groups, sorts, and maps the cars line-chart values", () => {
   ]);
   assert.equal(result.series[0].values[0].origin, "USA");
   assert.equal(result.series[0].values[0].year, 1970);
-  assert.ok(
-    Math.abs(result.series[0].values[0].value - 11.685185185185185) < 1e-12
-  );
+  assertClose(result.series[0].values[0].value, 11.685185185185185, { tolerance: 1e-12 });
   assert.equal(
     result.series.every(item =>
       item.values.every((value, index) =>

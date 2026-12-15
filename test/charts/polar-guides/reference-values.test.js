@@ -6,6 +6,7 @@ import {
   POLAR_GUIDE_TARGET,
   createCarsPolarGuideReference
 } from "./reference-values.js";
+import { assertClose } from "../../support/numeric-assertions.js";
 
 function allFinite(value) {
   if (typeof value === "number") return Number.isFinite(value);
@@ -29,7 +30,7 @@ test("locks independent Polar guide ticks and frame", () => {
   assert.equal(values.thetaGrid.length, 6);
   assert.equal(values.radialGridRadii.length, 4);
   assert.equal(values.radialPositions[0], 0);
-  assert.ok(Math.abs(values.radialPositions.at(-1) - 201.7391304347826) < 1e-9);
+  assertClose(values.radialPositions.at(-1), 201.7391304347826, { tolerance: 1e-9 });
 });
 
 test("keeps axes and grids on one exact tick geometry", () => {

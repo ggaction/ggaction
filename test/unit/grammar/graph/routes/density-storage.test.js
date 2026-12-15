@@ -9,6 +9,7 @@ import { prepareDensitySamples, disposeDensitySamples, densitySampleByteBound } 
 import { routeDensitySamples, createRouteDensityField, createPackedRouteDensityField, advectDensityRoute, advectPackedDensityRoute, routeDensityAt } from "../../../../../src/grammar/graph/routes/densityField.js";
 import { routeValueHash } from "../../../../../src/grammar/graph/routes/job.js";
 import { denseRouteDensity } from "../../../../oracles/edge-routes.js";
+import { assertClose } from "../../../../support/numeric-assertions.js";
 
 const p = (x, y) => ({ x, y });
 const bounds = { x: -1, y: -1, width: 2, height: 2 };
@@ -56,7 +57,7 @@ test("packed fields retain exact insertion order zero contributions and the inde
       routes.forEach((points, edge) => assert.deepEqual(advectPackedDensityRoute(points, table, edge, packed, 0.005), advectDensityRoute(points, routeDensitySamples(points), ordinary, 0.005)));
       if (!directed) {
         const independent = denseRouteDensity(samples, bounds, 17, 0.5);
-        for (let y = 0; y < 17; y++) for (let x = 0; x < 17; x++) assert.ok(Math.abs(routeDensityAt(packed, x, y) - independent[y][x]) < 1e-12);
+        for (let y = 0; y < 17; y++) for (let x = 0; x < 17; x++) assertClose(routeDensityAt(packed, x, y), independent[y][x], { tolerance: 1e-12 });
       }
     }
   } finally { disposeDensitySamples(table); }

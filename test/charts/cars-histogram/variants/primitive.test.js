@@ -17,6 +17,7 @@ import {
   createFieldReassignmentPrimitives,
   createNormalizedStackPrimitives
 } from "./primitive-programs.js";
+import { assertClose } from "../../../support/numeric-assertions.js";
 
 const cars = loadCars();
 const layout = {
@@ -137,7 +138,7 @@ test("locks normalized histogram partitions and the unit y domain", () => {
   assert.equal(values.rects.every(rect => rect.value >= 0), true);
   for (const bin of values.bins.filter(bin => bin.total > 0)) {
     const partition = values.rects.filter(rect => rect.bin === bin.index);
-    assert.ok(Math.abs(partition.at(-1).stackEnd - 1) < 1e-12);
+    assertClose(partition.at(-1).stackEnd, 1, { tolerance: 1e-12 });
     assert.equal(
       partition.reduce((sum, rect) => sum + rect.count, 0),
       bin.total

@@ -13,6 +13,7 @@ import { loadCars } from "../../support/data.js";
 
 import { createCarsMultiLegendLayoutPrimitives } from "./primitive.program.js";
 import { LEGEND_LAYOUT } from "./reference-values.js";
+import { assertClose } from "../../support/numeric-assertions.js";
 
 function blockBounds(program, kind) {
   return unionConcreteGraphicBounds(program.graphicSpec, [
@@ -81,16 +82,11 @@ test("left-packs inline legend blocks with the approved reading rhythm", () => {
     for (let index = 0; index < objects.opacityLegendSymbols.items.length; index += 1) {
       const symbol = objects.opacityLegendSymbols.items[index].properties;
       const label = objects.opacityLegendLabels.items[index].properties;
-      assert.ok(Math.abs(
-        label.x - symbol.x - symbol.radius - LEGEND_LAYOUT.symbolLabelGap
-      ) < 1e-9);
+      assertClose(label.x - symbol.x - symbol.radius, LEGEND_LAYOUT.symbolLabelGap, { tolerance: 1e-9 });
       if (index > 0) {
         const previousLabel = objects.opacityLegendLabels.items[index - 1].properties;
-        assert.ok(Math.abs(
-          symbol.x - symbol.radius -
-          previousLabel.x - LEGEND_LAYOUT.opacityLabelWidth[index - 1] -
-          LEGEND_LAYOUT.sampleGap
-        ) < 1e-9);
+        assertClose(symbol.x - symbol.radius -
+          previousLabel.x - LEGEND_LAYOUT.opacityLabelWidth[index - 1], LEGEND_LAYOUT.sampleGap, { tolerance: 1e-9 });
       }
     }
     assert.equal(

@@ -4,6 +4,7 @@ import test from "node:test";
 
 import { chart } from "../../../../src/index.js";
 import { resolveConcreteGraphicBounds } from "../../../../src/grammar/schemas/graphicBounds.js";
+import { assertClose } from "../../../support/numeric-assertions.js";
 
 function polarProgram() {
   return chart()
@@ -126,7 +127,7 @@ test("supports an arbitrary radial-axis angle from the aggregate action", () => 
     ticksAndLabels: { values: [0, 20] }
   });
   const line = program.graphicSpec.objects.radialAxisLine.properties;
-  assert.equal(Math.abs(line.x2 - 150) < 1e-10, true);
+  assertClose(line.x2, 150, { tolerance: 1e-10 });
   assert.equal(line.y2, 240);
   assert.equal(program.guideConfigs.axis.radius.layout.angle, 180);
 });

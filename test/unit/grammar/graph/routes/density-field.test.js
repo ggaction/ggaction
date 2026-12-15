@@ -3,6 +3,7 @@ import test from "node:test";
 import { createRouteDensityField, routeDensityAt } from "../../../../../src/grammar/graph/routes/densityField.js";
 import { createRouteBudget } from "../../../../../src/grammar/graph/routes/budget.js";
 import { denseRouteDensity } from "../../../../oracles/edge-routes.js";
+import { assertClose } from "../../../../support/numeric-assertions.js";
 
 const region = { x: -0.25, y: 0.125, width: 1.5, height: 0.75 };
 const sample = (x, y, weight = 1, angle = 0) => ({ x, y, weight, angle });
@@ -15,7 +16,7 @@ test("compact support keeps every dense scalar contribution at borders and round
     const actual = createRouteDensityField(points, region, { size, bandwidth, directed: false }, createRouteBudget());
     const expected = denseRouteDensity(points, region, size, bandwidth);
     for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
-      assert.ok(Math.abs(routeDensityAt(actual, x, y) - expected[y][x]) < 1e-12, `${size}/${bandwidth}/${x}/${y}`);
+      assertClose(routeDensityAt(actual, x, y), expected[y][x], { tolerance: 1e-12, message: `${size}/${bandwidth}/${x}/${y}` });
     }
   }
 });

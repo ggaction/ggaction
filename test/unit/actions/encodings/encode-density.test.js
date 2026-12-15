@@ -7,6 +7,7 @@ import { createCarsDensityAreaValues } from
   "../../../charts/cars-density-area/reference-values.js";
 import { loadCars } from "../../../support/data.js";
 import { linearPathCommands } from "../../../support/path.js";
+import { assertClose } from "../../../support/numeric-assertions.js";
 
 function carsWithEra() {
   return loadCars().map(row => {
@@ -188,7 +189,7 @@ test("encodes category-placed density with exact approved violin geometry", () =
     for (let index = 0; index < 80; index += 1) {
       const left = commands[index];
       const right = commands[159 - index];
-      assert.ok(Math.abs((center - left.x) - (right.x - center)) < 1e-9);
+      assertClose((center - left.x), (right.x - center), { tolerance: 1e-9 });
       assert.equal(left.y, right.y);
     }
   });

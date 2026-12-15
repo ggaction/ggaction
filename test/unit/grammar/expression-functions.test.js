@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { evaluateExpressionV2 } from "../../../src/grammar/expressionEvaluate.js";
 import { EXPRESSION_FUNCTIONS } from "../../../src/grammar/expressionFunctions.js";
+import { assertClose } from "../../support/numeric-assertions.js";
 const literal = value => ({ type: "literal", value });
 const call = (name, values, options) => ({ type: "call", name, args: values.map(literal), ...(options === undefined ? {} : { options }) });
 const evaluate = (root, rows = [{}], environment = {}) => evaluateExpressionV2({ version: 2, registry: "standard@1", root }, rows, environment);
@@ -30,7 +31,7 @@ test("numeric functions preserve signed zero and finite tangent near its pole", 
   for (const x of [0, 0.1, 0.4, 0.8, 1, 2]) {
     const s = evaluate(call("sin", [x], { angleUnit: "radians" })).values[0];
     const c = evaluate(call("cos", [x], { angleUnit: "radians" })).values[0];
-    assert.ok(Math.abs(s * s + c * c - 1) < 1e-14);
+    assertClose(s * s + c * c, 1, { tolerance: 1e-14 });
   }
 });
 

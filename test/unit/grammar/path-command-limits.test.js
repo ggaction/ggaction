@@ -8,6 +8,7 @@ import { CURVE_INTERPOLATIONS, buildCurvePathCommands, buildAreaCurvePathCommand
 import { buildLinearPathCommands, validatePathCommands } from "../../../src/grammar/pathCommands.js";
 import { validateGeneratedItemLimit } from "../../../src/core/validation.js";
 import { assertStateUnchanged } from "../../support/program-state.js";
+import { assertClose } from "../../support/numeric-assertions.js";
 
 const points = n => Array.from({ length: n }, (_, i) => ({ x: i, y: i % 11 }));
 
@@ -94,7 +95,7 @@ test("a 25909-vertex line retains every coordinate through native editing and da
     assert.equal(commands.length, values.length);
     for (const [index, command] of commands.entries()) {
       assert.equal(command.op, index ? "L" : "M");
-      assert.ok(Math.abs(command.x - (20 + index / 25908 * 800)) < 1e-9);
+      assertClose(command.x, (20 + index / 25908 * 800), { tolerance: 1e-9 });
       assert.equal(command.y, 220 - index % 11 * 20);
     }
     assert.deepEqual(program.semanticSpec.datasets[0].values, values);

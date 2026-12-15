@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { prepareHitShape, prepareHitShapeUnion, hitShape, hitShapeAnchor } from '../../../src/grammar/hitShapes.js';
+import { assertClose } from "../../support/numeric-assertions.js";
 const identity = [1,0,0,1,0,0];
 const rect = (x,y,width,height) => ({type:'rect',rect:{x,y,width,height}});
 const clip = geometry => ({geometry,transform:identity});
@@ -41,7 +42,7 @@ test('focus anchors reject invisible, singular and absent paint; authentic immut
 test('analytic circle admission finds paint outside the flattened chord approximation',()=>{
  const theta=0.123,x=9.99999*Math.cos(theta),y=9.99999*Math.sin(theta);
  const prepared=shape({type:'circle',x:0,y:0,radius:10},{clips:[clip(rect(x-0.000002,y-0.000002,0.000004,0.000004))]});
- const point=anchor(prepared);assert.ok(Math.abs(point.x-x)<=0.0000021);assert.ok(Math.abs(point.y-y)<=0.0000021);
+ const point=anchor(prepared);assertClose(point.x, x, { tolerance: 0.0000021 });assertClose(point.y, y, { tolerance: 0.0000021 });
  assert.ok(Math.hypot(point.x,point.y)<=10);
 });
 test('weighted focus uses the first admitted source and shares cumulative work across invisible and clipped parts',()=>{

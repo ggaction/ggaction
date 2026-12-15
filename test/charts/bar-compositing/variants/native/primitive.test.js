@@ -5,7 +5,8 @@ import {encodeGroupPNG} from "./group-png.js";
 import {prepareBlendGroup} from "./lowered-group.js";
 import {variants} from "./manifest.js";
 import {expectedGroup,expectedColor,samplePoints} from "./reference.js";
-const close=(a,b)=>a.forEach((x,i)=>assert.ok(Math.abs(x-b[i])<1e-12));
+import { assertClose } from "../../../../support/numeric-assertions.js";
+const close=(a,b)=>a.forEach((x,i)=>assertClose(x, b[i], { tolerance: 1e-12 }));
 test("anchors blend alpha, transparent backdrops and order with literal values",()=>{
  const red=[1,0,0,.5],blue=[0,0,1,.5];
  close(blendOver(red,blue,"multiply"),[1/3,0,1/3,.75]);close(blendOver(red,blue,"screen"),[2/3,0,2/3,.75]);
@@ -33,7 +34,7 @@ test("bounds the shared isolated group and quantizes once after group opacity",(
   assert.equal(group.rgba.length,93600);
   for(let y=0;y<group.height;y++)for(let x=0;x<group.width;x++){
    const expected=expectedGroup(fixture,x,y,true),offset=(y*group.width+x)*4;
-   expected.forEach((value,c)=>assert.ok(Math.abs(group.rgba[offset+c]-value*255)<=.500000001,`${variant.variant} (${x},${y}) channel ${c}`));
+   expected.forEach((value,c)=>assertClose(group.rgba[offset+c], value*255, { tolerance: .500000001, message: `${variant.variant} (${x},${y}) channel ${c}` }));
   }
  }
  const fixture=variants.find(v=>v.variant==="group-opacity").fixture;

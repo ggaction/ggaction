@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { chart } from "../../../../src/index.js";
 import { serializeProgram, deserializeProgram } from "../../../../src/persistence.js";
 import { observationMean, observationQuantile } from "../../../oracles/observation-statistics.js";
+import { assertClose } from "../../../support/numeric-assertions.js";
 
 const rows = [
   { category: "A", value: 1, before: 10, cohort: "P", time: 0 },
@@ -38,10 +39,8 @@ for (const method of ["createDotPlot", "createLollipopPlot", "createDumbbellPlot
       const interval = add(p, "plot", axis, {
         statistics: [{ op: "quantile", p: .025 }, { op: "quantile", p: .975 }]
       });
-      assert.ok(Math.abs(statistics(interval)[0].lower -
-        observationQuantile(rows.map(row => row.value), .025)) < 1e-12);
-      assert.ok(Math.abs(statistics(interval)[0].upper -
-        observationQuantile(rows.map(row => row.value), .975)) < 1e-12);
+      assertClose(statistics(interval)[0].lower, observationQuantile(rows.map(row => row.value), .025), { tolerance: 1e-12 });
+      assertClose(statistics(interval)[0].upper, observationQuantile(rows.map(row => row.value), .975), { tolerance: 1e-12 });
       if (method === "createDumbbellPlot") {
         assert.equal(statistics(add(p, "plotStart", axis))[0].value,
           observationMean(rows.map(row => row.before)));

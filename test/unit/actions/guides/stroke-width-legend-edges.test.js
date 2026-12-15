@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { chart } from "../../../../src/index.js";
 import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
+import { assertClose } from "../../../support/numeric-assertions.js";
 
 const edges = ["right", "left", "top", "bottom"];
 function base(create = chart, type = "linear") {
@@ -118,6 +119,6 @@ test("large side labels keep their occupied box below a large title", () => {
   const title = p.graphicSpec.objects.strokeWidthLegendTitle.properties;
   const label = p.graphicSpec.objects.strokeWidthLegendLabels.items[0].properties;
   // A 64px label reserves a 76.8px line: the extra half-height is 6.4px.
-  assert.ok(Math.abs(label.y - (title.y + 48) - 18.4) < 1e-9);
-  assert.ok(Math.abs(label.y - 316.4) < 1e-9);
+  assertClose(label.y - (title.y + 48), 18.4, { tolerance: 1e-9 });
+  assertClose(label.y, 316.4, { tolerance: 1e-9 });
 });

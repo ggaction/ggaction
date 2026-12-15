@@ -6,11 +6,12 @@ import {
   resolveTextBounds,
   wrapText
 } from "../../../src/layout/text.js";
+import { assertClose } from "../../support/numeric-assertions.js";
 
 const style = Object.freeze({ fontSize: 14 });
 
 test("measures text with deterministic code-point metrics", () => {
-  assert.ok(Math.abs(measureTextWidth("abc", style) - 19.74) < 1e-12);
+  assertClose(measureTextWidth("abc", style), 19.74, { tolerance: 1e-12 });
   assert.equal(measureTextWidth("한글", style), 28);
   assert.equal(measureTextWidth("", style), 0);
   assert.ok(measureTextWidth("10000000", style) > 68);
@@ -67,10 +68,10 @@ test("resolves aligned and rotated bounds from the shared text metrics", () => {
     textBaseline: "middle",
     rotation: Math.PI / 2
   });
-  assert.ok(Math.abs(rotated.left - 13) < 1e-12);
-  assert.ok(Math.abs(rotated.right - 27) < 1e-12);
+  assertClose(rotated.left, 13, { tolerance: 1e-12 });
+  assertClose(rotated.right, 27, { tolerance: 1e-12 });
   assert.ok(Math.abs(rotated.top + 4) < 1e-12);
-  assert.ok(Math.abs(rotated.bottom - 24) < 1e-12);
+  assertClose(rotated.bottom, 24, { tolerance: 1e-12 });
 });
 
 test("wraps words greedily and falls back for an oversized token", () => {

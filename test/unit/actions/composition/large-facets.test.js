@@ -4,6 +4,7 @@ import { chart } from "../../../../src/index.js";
 import { serializeProgram, deserializeProgram } from "../../../../src/persistence.js";
 import { renderToSVG } from "../../../../src/renderers/svg.js";
 import { renderToPNGBuffer } from "../../../../src/renderers/png.js";
+import { assertClose } from "../../../support/numeric-assertions.js";
 
 test("106 temporal area panels preserve shared data, editable state and bounded exports", async () => {
   const rows = Array.from({ length: 106 * 300 }, (_, i) => {
@@ -49,7 +50,7 @@ test("106 temporal area panels preserve shared data, editable state and bounded 
   // A narrower gap gives its room to the cells: the figure keeps its size.
   const edited = restored.editCompositionLayout({ gap: 12 });
   assert.equal(Object.keys(edited.children).length, 106);
-  assert.ok(Math.abs(edited.graphicSpec.objects.canvas.properties.width - restored.graphicSpec.objects.canvas.properties.width) <= 1);
+  assertClose(edited.graphicSpec.objects.canvas.properties.width, restored.graphicSpec.objects.canvas.properties.width, { tolerance: 1 });
   assert.ok(Object.values(edited.children)[0].graphicSpec.objects.canvas.properties.width >
     Object.values(restored.children)[0].graphicSpec.objects.canvas.properties.width);
   assert.equal(serializeProgram(restored), stored);

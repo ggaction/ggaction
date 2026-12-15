@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { chart, hconcat, vconcat } from "ggaction";
+import { assertClose } from "../../../support/numeric-assertions.js";
 
 // A title is part of the whole figure. Adding it, or moving it along its
 // side, never takes a figure under the size asked of it and never changes the
@@ -119,7 +120,7 @@ for (const [kind, build] of Object.entries(KINDS)) {
       const size = sizeOf(edit(figure));
       for (const side of ["width", "height"]) {
         if (grows.includes(side)) assert.ok(size[side] > ASKED[side], `${name}: ${side} ${size[side]} holds the title`);
-        else assert.ok(Math.abs(size[side] - ASKED[side]) <= 0.5, `${name}: ${side} ${size[side]}, asked ${ASKED[side]}`);
+        else assertClose(size[side], ASKED[side], { tolerance: 0.5, message: `${name}: ${side} ${size[side]}, asked ${ASKED[side]}` });
       }
     }
   });
@@ -128,7 +129,7 @@ for (const [kind, build] of Object.entries(KINDS)) {
 test("a side title moved past the views grows the height and keeps the width", () => {
   for (const kind of ["facet", "plot-spaced facet", "repeatCharts", "hconcat", "vconcat"]) {
     const size = sizeOf(KINDS[kind]().createTitle({ text: "Panel groups", position: "left" }).editTitle({ alongOffset: 400 }));
-    assert.ok(Math.abs(size.width - ASKED.width) <= 0.5, `${kind}: width ${size.width}`);
+    assertClose(size.width, ASKED.width, { tolerance: 0.5, message: `${kind}: width ${size.width}` });
     assert.ok(size.height > ASKED.height, `${kind}: height ${size.height}`);
   }
 });

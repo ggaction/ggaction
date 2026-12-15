@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {chart}from'../../../../src/index.js';
 import {serializeProgram,deserializeProgram}from'../../../../src/persistence.js';
+import { assertClose } from "../../../support/numeric-assertions.js";
 function source(color=false){let p=chart().createCanvas({width:1200,height:1000,margin:300})
  .createData({values:[{x:1,y:1,g:'A',other:'red'},{x:2,y:2,g:'B',other:'blue'},{x:3,y:3,g:'C',other:'red'}]})
  .createPointMark({id:'p'}).encodeX({field:'x'}).encodeY({field:'y'})
@@ -16,7 +17,7 @@ test('mapped size-shape samples preserve independent physical areas and categori
  const seed=source(true),p=seed.createLegend({combine:'size-shape'}),[circle,square,triangle]=items(p);
  assert.equal(circle.type,'circle');assert.equal(circle.properties.radius,Math.sqrt(25/Math.PI));
  assert.equal(square.type,'rect');assert.equal(square.properties.width,10);assert.equal(square.properties.height,10);
- assert.equal(triangle.type,'path');assert.ok(Math.abs(area(triangle.properties.commands)-225)<1e-9);
+ assert.equal(triangle.type,'path');assertClose(area(triangle.properties.commands), 225, { tolerance: 1e-9 });
  assert.equal(Object.keys(p.guideConfigs.legend).length,2);assert.ok(p.guideConfigs.legend.color);
  assert.equal(p.guideConfigs.legend.size,undefined);assert.deepEqual(p.guideConfigs.legend.series.channels,['shape','size']);
  assert.deepEqual(p.semanticSpec.datasets,seed.semanticSpec.datasets);

@@ -8,6 +8,7 @@ import { releaseTidyTuesdaySourceCache } from "../support/datasets/tidytuesday.j
 import {
   CONDITIONAL_WITNESS_DATASETS, buildConditionalLifecycleWitness
 } from "../support/scenarios/realistic-conditional-recipes.js";
+import { assertClose } from "../support/numeric-assertions.js";
 
 function selectedData(program) {
   const id = program.materializationConfigs.data.filter.filtered.current;
@@ -33,9 +34,7 @@ test("conditional selection and expression filter lifecycle have five authentic 
         assert.equal(labels.length, visible.length);
         const mappedX = value => 60 + value / rows.length * 480;
         const mappedY = value => 340 - (value - yDomain[0]) / (yDomain[1] - yDomain[0]) * 280;
-        const close = (actualValue, expected, label) => assert.ok(
-          Math.abs(actualValue - expected) < 1e-9,
-          `${dataset}: ${label}: ${actualValue} matches ${expected}`);
+        const close = (actualValue, expected, label) => assertClose(actualValue, expected, { tolerance: 1e-9, message: `${dataset}: ${label}: ${actualValue} matches ${expected}` });
         for (const [index, row] of visible.entries()) {
           const selected = row.order >= selectionCutoff;
           const point = points[index].properties;

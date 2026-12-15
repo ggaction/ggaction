@@ -8,6 +8,7 @@ import { deserializeProgram, serializeProgram } from "ggaction/persistence";
 
 import { resolveGraphicBounds } from "../../../../src/layout/canvas.js";
 import { resolveConcreteGraphicBounds } from "../../../../src/grammar/schemas/graphicBounds.js";
+import { assertClose } from "../../../support/numeric-assertions.js";
 
 // The Canvas and its plot are a function of what the chart holds now and the
 // size its author stated, never of the guides it held before: a guide that is
@@ -251,7 +252,7 @@ test("sixty legend entries on a 160 by 120 Canvas grow it at the requested shape
       .createLinePlot({ x: "x", y: "y", color: "g" }).editLegend({ position });
     const grown = size(program);
     assert.deepEqual(program.materializationConfigs.canvas.requestedSize, { width: 160, height: 120 });
-    assert.ok(Math.abs(grown.width / grown.height - 4 / 3) < 0.02, `${position}: ${grown.width}x${grown.height} keeps 4:3`);
+    assertClose(grown.width / grown.height, 4 / 3, { tolerance: 0.02, message: `${position}: ${grown.width}x${grown.height} keeps 4:3` });
     assert.ok(grown.width < 820, `${position}: ${grown.width}x${grown.height}`);
     const profile = program.materializationConfigs.textMetrics;
     for (const id of ["seriesLegendSymbols", "seriesLegendLabels"]) {

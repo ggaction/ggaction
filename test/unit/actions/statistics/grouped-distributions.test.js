@@ -5,6 +5,7 @@ import { chart } from "../../../../src/index.js";
 import { getErrorDetails } from "../../../../src/diagnostics.js";
 import { renderToSVG } from "../../../../src/renderers/svg.js";
 import { BOX_FIELDS } from "../../../../src/grammar/boxPlot.js";
+import { assertClose } from "../../../support/numeric-assertions.js";
 
 // A box or violin plot coloured by a field other than its category is split
 // by that field: one distribution per category and series, side by side in
@@ -29,7 +30,7 @@ const layer = (program, id = "main") => program.semanticSpec.layers.find(candida
 const dataset = (program, id) => program.semanticSpec.datasets.find(candidate => candidate.id === id);
 const items = (program, id) => program.graphicSpec.objects[id]?.items ?? [];
 const legendLabels = program => items(program, "colorLegendLabels").map(item => item.properties.text);
-const near = (actual, expected, label) => assert.ok(Math.abs(actual - expected) < 1e-9, `${label}: ${actual} != ${expected}`);
+const near = (actual, expected, label) => assertClose(actual, expected, { tolerance: 1e-9, message: `${label}: ${actual} != ${expected}` });
 const rejection = operation => {
   try {
     operation();

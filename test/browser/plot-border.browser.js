@@ -8,6 +8,7 @@ import { chromium } from "playwright";
 import { startStaticServer } from "../support/static-server.js";
 import { openBrowserPage, assertNoBrowserErrors, closeBrowserWithEvidence } from "../support/browser.js";
 import { repositoryOutputPath } from "../support/test-output.js";
+import { assertClose } from "../support/numeric-assertions.js";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 let directory, server, browser;
@@ -84,8 +85,7 @@ for (const profile of ["Full", "Basic"]) {
         if (record.enabled) {
           const { width, height, margin } = record.geometry;
           const expected = [margin.left, margin.top, width - margin.right, height - margin.bottom];
-          record.edges[0].forEach((edge, index) => assert.ok(Math.abs(edge - expected[index]) < 1e-8,
-            JSON.stringify({ profile, name: record.name, actual: record.edges[0], expected })));
+          record.edges[0].forEach((edge, index) => assertClose(edge, expected[index], { tolerance: 1e-8, message: JSON.stringify({ profile, name: record.name, actual: record.edges[0], expected }) }));
           if (width === 444 && height === 536) assert.deepEqual(record.edges[0], [83, 40, 433, 390]);
         }
       }

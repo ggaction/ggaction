@@ -3,16 +3,17 @@ import assert from "node:assert/strict";
 import { weightedRGBA, accumulateBlendPixels, encodeBlendPixels } from "../../src/grammar/weightedBlend.js";
 import { validateConcreteGraphicProperties } from "../../src/grammar/schemas/concreteGraphic.js";
 import { translateWeightedBlendSources } from "../../src/grammar/schemas/weightedBlend.js";
+import { assertClose } from "../support/numeric-assertions.js";
 
 const source = (weight, overrides = {}) => ({ weight, type: "rect", properties: { x: 0, y: 0, width: 10, height: 10, fill: "red", stroke: "none", strokeWidth: 0 }, offset: [0, 0], clip: { x: 0, y: 0, width: 10, height: 10 }, clips: [], ...overrides });
 test("weighted linear-light color preserves alpha rather than source-over attenuation", () => {
   const half = weightedRGBA([[1, 0, 0, 1], [0, 0, 1, 1]], [.5, .5]);
-  assert.ok(Math.abs(half[0] - .7353569830524495) < 1e-14);
+  assertClose(half[0], .7353569830524495, { tolerance: 1e-14 });
   assert.deepEqual(half, [half[0], 0, half[0], 1]);
   const translucent = weightedRGBA([[1, 0, 0, .25], [0, 0, 1, .75]], [.5, .5]);
   assert.equal(translucent[3], .5);
-  assert.ok(Math.abs(translucent[0] - .5370987304831942) < 1e-14);
-  assert.ok(Math.abs(translucent[2] - .8808250210902997) < 1e-14);
+  assertClose(translucent[0], .5370987304831942, { tolerance: 1e-14 });
+  assertClose(translucent[2], .8808250210902997, { tolerance: 1e-14 });
   assert.deepEqual(weightedRGBA([[1, .3, .2, 0], [0, 1, 0, 0]], [.5, .5]), [0, 0, 0, 0]);
 });
 test("endpoints, source splitting and order are conserved", () => {

@@ -10,6 +10,7 @@ import { renderToSVG } from '../../../../src/renderers/svg.js';
 import { renderToPNG } from '../../../../src/renderers/png.js';
 import { renderToPDF } from '../../../../src/renderers/pdf.js';
 import { resolveSharedFacetLegends } from '../../../../src/grammar/facets/guides.js';
+import { assertClose } from "../../../support/numeric-assertions.js";
 
 const rows=Object.freeze([{x:0,y:0,v:35,panel:'A'},{x:1,y:1,v:60,panel:'B'},{x:2,y:0,v:85,panel:'A'}].map(Object.freeze));
 function source(channel='color',factory=chart,scale={domain:[35,85],palette:'viridis'}) {
@@ -27,7 +28,7 @@ function assertFractions(p,c,expected,vertical=true){
  const start=Math.min(...strips.map(s=>vertical?s.y:s.x));
  const length=config(p,c).gradient.length;
  assert.equal(ticks.length,expected.length);
- expected.forEach((v,i)=>assert.ok(Math.abs((vertical?ticks[i].y1:ticks[i].x1)-(start+length*(vertical?1-v:v)))<1e-9));
+ expected.forEach((v,i)=>assertClose((vertical?ticks[i].y1:ticks[i].x1), (start+length*(vertical?1-v:v)), { tolerance: 1e-9 }));
 }
 for(const factory of [chart,basic])for(const channel of ['color','stroke'])test(`${factory===chart?'Full':'Basic'} ${channel} exact ticks preserve scale, marks, ramp and caller values`,()=>{
  const base=source(channel,factory),before=serializeProgram(base),values=Object.freeze([40,60,80]);

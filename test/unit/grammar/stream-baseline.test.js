@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { layoutWiggleSeries } from "../../../src/grammar/streamBaseline.js";
+import { assertClose } from "../../support/numeric-assertions.js";
 
 function bounds(actual, expected) {
   assert.equal(actual.length, expected.length);
   actual.forEach((segment, index) => ["start", "end"].forEach((key, side) =>
-    assert.ok(Math.abs(segment[key] - expected[index][side]) <= 4 * Number.EPSILON * Math.max(1, Math.abs(expected[index][side])), `${key}: ${segment[key]}`)));
+    assertClose(segment[key], expected[index][side], { tolerance: 4 * Number.EPSILON * Math.max(1, Math.abs(expected[index][side])), message: `${key}: ${segment[key]}` })));
 }
 
 test("wiggle uses independently solved weighted center changes", () => {
@@ -24,7 +25,7 @@ test("wiggle minimizes the local weighted slope objective and conserves thicknes
   for (let j = 0; j < columns.length; j += 1) {
     for (let i = 0; i < columns[j].length; i += 1) {
       const segment = result[j][i];
-      assert.ok(Math.abs(segment.end - segment.start - columns[j][i]) < 1e-13);
+      assertClose(segment.end - segment.start, columns[j][i], { tolerance: 1e-13 });
       if (i) assert.equal(segment.start, result[j][i - 1].end);
     }
     if (!j) continue;
@@ -55,7 +56,7 @@ test("wiggle is scale-equivariant at finite tiny and large magnitudes", () => {
   for (const scale of [1e-307, 1e307]) {
     const result = layoutWiggleSeries(columns.map(column => column.map(value => value * scale)));
     for (let j = 0; j < columns.length; j += 1) for (let i = 0; i < 2; i += 1) {
-      for (const key of ["start", "end"]) assert.ok(Math.abs(result[j][i][key] / scale - unit[j][i][key]) < 1e-14);
+      for (const key of ["start", "end"]) assertClose(result[j][i][key] / scale, unit[j][i][key], { tolerance: 1e-14 });
     }
   }
 });

@@ -9,6 +9,7 @@ import { releaseTidyTuesdaySourceCache } from "../support/datasets/tidytuesday.j
 import { civilCell } from "../oracles/calendar.js";
 import { assertGraphicIntegrity } from "../oracles/graphic-integrity.js";
 import { assertSvgIntegrity } from "../oracles/svg-integrity.js";
+import { assertClose } from "../support/numeric-assertions.js";
 const datasets = ["tt-tv-ratings", "tt-space-launches", "tt-big-mac", "tt-world-cup-matches", "tt-stock-prices"];
 const recipes = [
   { id: "daily-totals", aggregate: "sum", timeZone: "UTC", weekStartsOn: 0, missing: "empty" },
@@ -41,7 +42,7 @@ for (const dataset of datasets) for (const recipe of recipes) test(`${dataset} $
       .editCalendarPlot({ target: "calendar", cells: { opacity: .7, gap: .12 }, monthBoundary: recipe.missing === "omit" ? false : { stroke: "#64748b" } });
     const actual = getMarkItems(p, { target: "calendar" }).filter(item => !item.fields.empty);
     assert.deepEqual(actual.map(item => [item.fields.date, item.rows.length]), expected.map(([date, , count]) => [date, count]));
-    actual.forEach((item, i) => assert.ok(Math.abs(item.fields.value - expected[i][1]) < Math.max(1, Math.abs(expected[i][1])) * 1e-12));
+    actual.forEach((item, i) => assertClose(item.fields.value, expected[i][1], { tolerance: Math.max(1, Math.abs(expected[i][1])) * 1e-12 }));
     const stored = p.semanticSpec.resources.find(resource => resource.id === "days");
     for (const cell of stored.result.cells) {
       const reference = civilCell(cell.year, cell.month, cell.day, recipe.weekStartsOn);

@@ -5,6 +5,7 @@ import { chart } from '../../../../src/index.js';
 import { chart as basicChart } from '../../../../src/basic.js';
 import { legendFixtureBounds, legendFixturePrimitiveBounds, legendFixtureTextWidth } from '../../../oracles/legend-occupied.js';
 import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
+import { assertClose } from "../../../support/numeric-assertions.js";
 
 const FAMILIES = ['color', 'series', 'gradient', 'interval', 'size', 'opacity', 'strokeWidth'];
 const CORNERS = ['top-left', 'top-right', 'bottom-left', 'bottom-right'];
@@ -12,7 +13,7 @@ const ROWS = [{ x: 0, y: 0, m: 0, g: 'A' }, { x: 10, y: 10, m: 10, g: 'B' }];
 const CANVAS = { width: 1200, height: 1000, margin: { left: 300, right: 300, top: 250, bottom: 250 } };
 const BORDER = { color: 'black', lineWidth: 4, padding: 6, background: 'white' };
 const style = { title: false, labels: { fontSize: 10 }, border: BORDER };
-const close = (a, b, message) => assert.ok(Math.abs(a - b) < 1e-7, `${message}: ${a} versus ${b}`);
+const close = (a, b, message) => assertClose(a, b, { tolerance: 1e-7, message: `${message}: ${a} versus ${b}` });
 function base(kind = 'color', factory = chart, canvas = CANVAS) {
   let p = factory().createCanvas(canvas).createData({ id: 'data', values: ROWS });
   p = kind === 'strokeWidth' ? p.createLineMark({ id: 'marks' }) : p.createPointMark({ id: 'marks' });

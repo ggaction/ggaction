@@ -4,6 +4,7 @@ import { visualVariants } from "./manifest.js";
 import { assertChartProgramsEquivalent } from "../../support/chart-equivalence.js";
 import { assertDisplayedProgram } from "../../support/visual-variants.js";
 import { buildReferenceAnnularSectorCommands } from "../polar-arcs/reference-values.js";
+import { assertClose } from "../../support/numeric-assertions.js";
 const expectedRadii = {
   "rose-disk": [Math.sqrt(0.5) * 140, Math.sqrt(0.75) * 140, 140],
   "rose-hole": [Math.sqrt(12250), Math.sqrt(15925), 140],
@@ -29,7 +30,7 @@ for (const variant of visualVariants) {
       for (const [i, command] of expected.entries()) {
         assert.equal(actual.commands[i].op, command.op);
         for (const key of Object.keys(command).filter(key => key !== "op")) {
-          assert.ok(Math.abs(actual.commands[i][key] - command[key]) < 1e-9);
+          assertClose(actual.commands[i][key], command[key], { tolerance: 1e-9 });
         }
       }
     }

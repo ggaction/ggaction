@@ -10,6 +10,7 @@ import { renderToSVG } from "../../../src/renderers/svg.js";
 import { resolveHierarchyPlot } from "../../../src/materialization/hierarchy/plot.js";
 import { resolveStoredSelection } from "../../../src/materialization/selection/state.js";
 import { hasAction } from "../../../src/core/programActions.js";
+import { assertClose } from "../../support/numeric-assertions.js";
 
 const rows = [{ id: "r", parent: null }, { id: "a", parent: "r" }, { id: "a1", parent: "a", v: 2 }, { id: "a2", parent: "a", v: 4 }, { id: "b", parent: "r", v: 4 }];
 const source = (values = rows) => chart().createCanvas({ plot: { width: 1000, height: 300 }, margin: { left: 0, right: 0, top: 0, bottom: 0 }, plotBorder: false })
@@ -70,7 +71,7 @@ test("shares stored intervals, node identity and values across Cartesian and pol
   assert.equal(item(p, "a1").properties.height, 100);
   const q = p.createCoordinate({ id: "polar", type: "polar" }).editPartitionPlot({ coordinate: "polar", innerRadius: 20, outerRadius: 120 });
   const a = resolved(q).items.find(item => item.fields.id === "a");
-  assert.ok(Math.abs(a.geometry.endAngle - a.geometry.startAngle - 1.2 * Math.PI) < 1e-12);
+  assertClose(a.geometry.endAngle - a.geometry.startAngle, 1.2 * Math.PI, { tolerance: 1e-12 });
   assert.deepEqual(getMarkItems(q).map(item => [item.key, item.fields.value]), getMarkItems(p).map(item => [item.key, item.fields.value]));
   assert.equal(q.semanticSpec.resources.find(r => r.kind === "layout"), p.semanticSpec.resources.find(r => r.kind === "layout"));
   assert.equal(serializeProgram(p), before);

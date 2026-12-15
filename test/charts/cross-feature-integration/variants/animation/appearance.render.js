@@ -10,6 +10,7 @@ import { renderToSVG } from '../../../../../src/renderers/svg.js';
 import { render } from '../../../../../src/renderers/canvas/index.js';
 import { animationAppearanceFrame } from '../../../../support/animation-appearance-frame.js';
 import { testOutputURL } from "../../../../support/test-output.js";
+import { assertClose } from "../../../../support/numeric-assertions.js";
 
 for (const mode of ['gamma', 'alpha', 'rebased']) test(`public ${mode} appearance renders the current solid color in Canvas, PNG and vector PDF`, async () => {
   const directory = testOutputURL(`png/charts/cross-feature-integration/animation/appearance/${mode}`);
@@ -28,7 +29,7 @@ for (const mode of ['gamma', 'alpha', 'rebased']) test(`public ${mode} appearanc
   decoded.getContext('2d').drawImage(image, 0, 0);
   const actual = [...decoded.getContext('2d').getImageData(x, y, 1, 1).data];
   // PDF color/transparency quantization can round one 8-bit channel differently.
-  actual.forEach((value, index) => assert.ok(Math.abs(value - rgba[index]) <= 1));
+  actual.forEach((value, index) => assertClose(value, rgba[index], { tolerance: 1 }));
   assert.doesNotMatch(pdf.buffer.toString('latin1'), /\/Subtype\s*\/Image\b/);
   await writeFile(new URL('pixels.json', directory), JSON.stringify({ expected: rgba, actualPDF: actual }, null, 2));
 });

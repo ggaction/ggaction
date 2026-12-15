@@ -4,6 +4,7 @@ import {chart} from '../../../../src/index.js';
 import {serializeProgram,deserializeProgram} from '../../../../src/persistence.js';
 import {resolveConcreteGraphicBounds} from '../../../../src/grammar/schemas/graphicBounds.js';
 import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
+import { assertClose } from "../../../support/numeric-assertions.js";
 const seed=()=>chart().createCanvas({width:1000,height:800,margin:250}).createData({values:[{x:1,y:2,v:0,g:'A'},{x:2,y:3,v:10,g:'B'}]}).createScatterPlot({x:'x',y:'y',guides:false});
 const size=()=>seed().encodeSize({field:'v',scale:{domain:[0,10],range:[5000,6000]}}).createLegend({channels:['size'],values:[0,10]});
 function windows(p){
@@ -19,7 +20,7 @@ test('size sample window preserves physical area, typed sample identity and rese
   const point=clipped.graphicSpec.objects[window.children[0]], radius=Math.sqrt([5000,6000][index]/Math.PI);
   assert.equal(point.properties.radius,radius);assert.equal(point.properties.y,15);
   const b=resolveConcreteGraphicBounds(clipped.graphicSpec,id);assert.equal(b.bottom-b.top,30);
-  assert.ok(Math.abs(window.properties.width-radius*2)<1e-10);
+  assertClose(window.properties.width, radius*2, { tolerance: 1e-10 });
  }
  assert.deepEqual(clipped.semanticSpec,base.semanticSpec);
  assert.deepEqual(clipped.editLegendSymbols({clipHeight:'auto'}).graphicSpec,base.graphicSpec);
@@ -70,8 +71,8 @@ test('asymmetric paths clip around the glyph anchor rather than their bounding b
 
   const now=p.graphicSpec.objects[w.children[0]].properties.commands;
   assert.equal(now.length,old.length);
-  assert.ok(Math.abs(now[0].y-(10+(index===0?-radius:radius)))<1e-10);
-  for(let i=0;i<old.length;i++)if(old[i].op!=='Z')assert.ok(Math.abs((now[i].y-now[0].y)-(old[i].y-old[0].y))<1e-10);
+  assertClose(now[0].y, (10+(index===0?-radius:radius)), { tolerance: 1e-10 });
+  for(let i=0;i<old.length;i++)if(old[i].op!=='Z')assertClose((now[i].y-now[0].y), (old[i].y-old[0].y), { tolerance: 1e-10 });
  }
 });
 test('clipped samples survive scale, data, highlight and independent local-block replay',()=>{

@@ -11,6 +11,7 @@ import { renderToPDFBuffer } from '../../../../../src/renderers/pdf.js';
 import { renderToSVG } from '../../../../../src/renderers/svg.js';
 import { animationAssetEndpoints } from '../../../../support/animation-asset-frame.js';
 import { testOutputURL } from "../../../../support/test-output.js";
+import { assertClose } from "../../../../support/numeric-assertions.js";
 
 test('offline exported frames retain embedded image and glyph interiors in PNG and PDF',async()=>{
   const directory=testOutputURL('png/charts/cross-feature-integration/animation');
@@ -30,7 +31,7 @@ test('offline exported frames retain embedded image and glyph interiors in PNG a
       const image=await loadImage(value),canvas=createCanvas(300,200),context=canvas.getContext('2d');context.drawImage(image,0,0);
       samples.push([[20,20],[40,20],[23,62],[52,62],[168,100]].map(([x,y])=>[...context.getImageData(x,y,1,1).data]));
     }
-    samples[0].forEach((pixel,i)=>pixel.forEach((value,c)=>assert.ok(Math.abs(value-samples[1][i][c])<=1,JSON.stringify({time:frame.timeMs,samples}))));
+    samples[0].forEach((pixel,i)=>pixel.forEach((value,c)=>assertClose(value, samples[1][i][c], { tolerance: 1, message: JSON.stringify({time:frame.timeMs,samples}) })));
     if(frame.timeMs===0)assert.deepEqual(samples[0].slice(0,4),[[255,0,0,255],[0,0,255,255],[0,128,0,255],[255,255,255,255]]);
     if(frame.timeMs===50)assert.deepEqual(samples[0][4],[255,0,0,255]);
     results.push({timeMs:frame.timeMs,samples});

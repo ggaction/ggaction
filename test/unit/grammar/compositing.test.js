@@ -2,8 +2,9 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {compositeRGBA,quantizeRGBA,isBlendMode} from "../../../src/grammar/compositing.js";
 import {blendOver} from "../../oracles/compositing.js";
+import { assertClose } from "../../support/numeric-assertions.js";
 
-const close=(actual,expected)=>actual.forEach((value,i)=>assert.ok(Math.abs(value-expected[i])<2e-14,`${value} ~= ${expected[i]}`));
+const close=(actual,expected)=>actual.forEach((value,i)=>assertClose(value, expected[i], { tolerance: 2e-14, message: `${value} ~= ${expected[i]}` }));
 test("anchors shared premultiplied composition with literal alpha and order",()=>{
   const red=[1,0,0,.5],blue=[0,0,1,.5];
   close(compositeRGBA(red,blue),[2/3,0,1/3,.75]);
@@ -24,7 +25,7 @@ test("matches an independent straight-alpha equation and bounds one quantization
       const expected=blendOver(source,backdrop,mode==="normal"?"source-over":mode);expected[3]*=opacity;
       const actual=compositeRGBA(source,backdrop,{mode,opacity}),bytes=quantizeRGBA(actual);
       close(actual,expected);assert.ok(actual.every(value=>value>=0&&value<=1));
-      bytes.forEach((value,channel)=>assert.ok(Math.abs(value-expected[channel]*255)<=.50000000001));
+      bytes.forEach((value,channel)=>assertClose(value, expected[channel]*255, { tolerance: .50000000001 }));
       if(mode!=="normal")close(compositeRGBA(source,backdrop,{mode}),compositeRGBA(backdrop,source,{mode}));
     }
     for(const a of[0,1])for(const b of[0,1]){

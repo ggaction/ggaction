@@ -5,6 +5,7 @@ import { chart as basic } from "../../src/basic.js";
 import { createInteractionSession } from "../../src/interaction.js";
 import { getMarkItems } from "../../src/inspection.js";
 import { serializeProgram, deserializeProgram } from "../../src/persistence.js";
+import { assertClose } from "../support/numeric-assertions.js";
 
 const geometry = { type: "Feature", id: "place", properties: { name: "Place" }, geometry: { type: "Point", coordinates: [80, 90] } };
 const make = () => chart().createCanvas({ width: 400, height: 300, margin: 0 })
@@ -49,9 +50,9 @@ test("viewport transform detaches fitted geometry while angular edits retain nat
     .createProjection({ id: "map", type: "equirectangular", scalePx: 180 / Math.PI, translatePx: [100, 100] })
     .createCoordinate({ type: "geo" }).createGeoPointMark({ id: "places", geometry: "places" });
   const g = createInteractionSession({ program: globe, bindings: [] });
-  assert.ok(Math.abs(circle(g.getState()).x - 101) < 1e-10);
-  g.dispatch(move({ centerDeg: [1, 0] })); assert.ok(Math.abs(circle(g.getState()).x - 100) < 1e-10);
-  g.dispatch(move({ rotateDeg: [1, 0] })); assert.ok(Math.abs(circle(g.getState()).x - 101) < 1e-10);
+  assertClose(circle(g.getState()).x, 101, { tolerance: 1e-10 });
+  g.dispatch(move({ centerDeg: [1, 0] })); assertClose(circle(g.getState()).x, 100, { tolerance: 1e-10 });
+  g.dispatch(move({ rotateDeg: [1, 0] })); assertClose(circle(g.getState()).x, 101, { tolerance: 1e-10 });
   const fitted = globe.editProjection({ target: "map", fit: { geometry: "places", width: 400, height: 300, pointScale: 2 } });
   g.updateProgram(fitted); g.dispatch(move({ centerDeg: [2, 0] }));
   const fittedResource = g.getState().program.semanticSpec.resources.find(r => r.kind === "projection");
@@ -149,7 +150,7 @@ test("pinch, fitted resize, rotate and explicit reset share the native camera ow
     .createProjection({id:'map',type:'equirectangular',scalePx:180/Math.PI,translatePx:[100,100]})
     .createCoordinate({type:'geo'}).createGeoPointMark({id:'world',geometry:'world'});
   const g=createInteractionSession({program:globe,bindings:[]});g.dispatch(camera({type:'rotate',rotateDeg:[10,0,0]}));
-  assert.ok(Math.abs(circle(g.getState()).x-110)<1e-10);assert.equal(circle(g.getState()).y,100);g.destroy();
+  assertClose(circle(g.getState()).x, 110, { tolerance: 1e-10 });assert.equal(circle(g.getState()).y,100);g.destroy();
 });
 
 test("camera operation scope is explicit and mixed, unknown or unsafe inputs preserve the full snapshot", () => {

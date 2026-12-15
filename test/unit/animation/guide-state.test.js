@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { normalizeGuideAnimationState, normalizeGuideIdentity, guideAnimationKey, prepareGuideInterpolation, sampleGuideInterpolation, resolveGuideAnimationGeometry, guideAnimationMatchesNode, isGuideAnimationFallbackReason } from "../../../src/grammar/animation/guideState.js";
 import { assertStateUnchanged } from "../../support/program-state.js";
+import { assertClose } from "../../support/numeric-assertions.js";
 const identity = (component, value = 5, line = 0) => ({ namespaces: [], owner: "main", component, value, line });
 const frame = { x: 20, y: 30, width: 200, height: 100 };
 const scale = { type: "linear", domain: [0, 10], range: [20, 220] };
@@ -25,8 +26,8 @@ test("log guide mapping uses a geometric domain midpoint rather than a pixel twe
   const a = tick({ identity: identity("ticks", 10), mapping: { value: 10, scale: { type: "log", domain: [1, 100], range: [0, 200], base: 10 } } });
   const b = { ...a, mapping: { value: 10, scale: { ...a.mapping.scale, domain: [1, 10000] } } };
   const result = sample(a, b);
-  assert.ok(Math.abs(result.state.mapping.scale.domain[1] - 1000) < 1e-12);
-  assert.ok(Math.abs(result.properties.x1 - (200 / 3 + 2)) < 1e-12);
+  assertClose(result.state.mapping.scale.domain[1], 1000, { tolerance: 1e-12 });
+  assertClose(result.properties.x1, (200 / 3 + 2), { tolerance: 1e-12 });
   assert.equal(sample(a, b, 0).properties.x1, 102);
   assert.equal(sample(a, b, 1).properties.x1, 52);
 });
@@ -84,7 +85,7 @@ test("radial axis angle follows shortest seam and preserves exact endpoint meani
   const b = { ...a, frame: { centerX: 120, centerY: 140, availableRadius: 100 }, range: [30, 100], policy: { angle: 10 } };
   const middle = sample(a, b);
   assert.equal(middle.state.policy.angle, 360);
-  for (const [key, value] of Object.entries({ x1: 110, y1: 95, x2: 110, y2: 30 })) assert.ok(Math.abs(middle.properties[key] - value) < 1e-12);
+  for (const [key, value] of Object.entries({ x1: 110, y1: 95, x2: 110, y2: 30 })) assertClose(middle.properties[key], value, { tolerance: 1e-12 });
   assert.deepEqual(sample(a, b, 0).state, normalizeGuideAnimationState(a));
   assert.deepEqual(sample(a, b, 1).state, normalizeGuideAnimationState(b));
   assert.equal(resolveGuideAnimationGeometry(polar("line", "theta", null, [], {})).type, "path");

@@ -13,6 +13,7 @@ import {
 } from "../../../src/grammar/schemas/graphicBounds.js";
 import { buildAnnularSectorCommands } from
   "../../../src/grammar/polarPaths.js";
+import { assertClose } from "../../support/numeric-assertions.js";
 
 function tree() {
   return {
@@ -144,7 +145,7 @@ test("uses exact cubic extrema instead of conservative control-point bounds", ()
   assert.equal(bounds.left, 0);
   assert.equal(bounds.right, 75);
   assert.equal(Math.abs(bounds.top + 28.867513459481287) < 1e-12, true);
-  assert.equal(Math.abs(bounds.bottom - 28.867513459481287) < 1e-12, true);
+  assertClose(bounds.bottom, 28.867513459481287, { tolerance: 1e-12 });
 });
 
 test("measures cubic Polar sectors at their actual occupied bounds", () => {
@@ -166,10 +167,10 @@ test("measures cubic Polar sectors at their actual occupied bounds", () => {
   };
   const bounds = resolveConcreteGraphicBounds(spec, "sector");
 
-  assert.equal(Math.abs(bounds.left - 100) < 1e-12, true);
-  assert.equal(Math.abs(bounds.right - 140) < 1e-12, true);
-  assert.equal(Math.abs(bounds.top - 40) < 1e-12, true);
-  assert.equal(Math.abs(bounds.bottom - 80) < 1e-12, true);
+  assertClose(bounds.left, 100, { tolerance: 1e-12 });
+  assertClose(bounds.right, 140, { tolerance: 1e-12 });
+  assertClose(bounds.top, 40, { tolerance: 1e-12 });
+  assertClose(bounds.bottom, 80, { tolerance: 1e-12 });
 });
 
 test("rejects cycles, duplicate attachment, and orphaned named graphics", () => {

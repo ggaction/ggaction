@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { chart } from "../../../../src/index.js";
+import { assertClose } from "../../../support/numeric-assertions.js";
 
 const rows = Object.freeze([
   Object.freeze({ x: 1, y: 1 }),
@@ -98,7 +99,7 @@ test("centers constant automatic domains for every transformed position type", (
     assert.equal(domain.every(Number.isFinite), true);
     assert.equal(domain[0] < 7 && domain[1] > 7, true);
     for (const item of program.graphicSpec.objects["constant-points"].items) {
-      assert.ok(Math.abs(item.properties.x - 160) < 1e-10);
+      assertClose(item.properties.x, 160, { tolerance: 1e-10 });
     }
   }
 });

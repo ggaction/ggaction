@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { createInteractionSession } from "../../../src/interaction.js";
 import { getMarkItems, getProjectionView } from "../../../src/inspection.js";
 import { serializeProgram, deserializeProgram } from "../../../src/persistence.js";
+import { assertClose } from "../numeric-assertions.js";
 
 // Real-source recipes retain their final item grain. A category-series brush
 // uses the group's unique nominal x channel, never an arbitrary member row.
@@ -241,8 +242,8 @@ function assertViewportSource(rows, recipe) {
     assert.equal(item.key, original[index].key);
     const expected = [anchor[0] + (items[index].properties.x - anchor[0]) * factor,
       anchor[1] + (items[index].properties.y - anchor[1]) * factor];
-    assert.ok(Math.abs(item.properties.x - expected[0]) < 1e-8);
-    assert.ok(Math.abs(item.properties.y - expected[1]) < 1e-8);
+    assertClose(item.properties.x, expected[0], { tolerance: 1e-8 });
+    assertClose(item.properties.y, expected[1], { tolerance: 1e-8 });
   }
   assert.deepEqual(deserializeProgram(serializeProgram(session.getState().program)).graphicSpec, session.getState().program.graphicSpec);
   assert.equal(serializeProgram(p), before); session.destroy();

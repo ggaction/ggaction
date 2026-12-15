@@ -9,6 +9,7 @@ import {
   createGapminderPolarLineReference,
   createJobsRadarReference
 } from "./reference-values.js";
+import { assertClose } from "../../support/numeric-assertions.js";
 
 test("locks the open Gapminder Polar series and intentional seam", () => {
   const values = createGapminderPolarLineReference(loadGapminder());
@@ -32,7 +33,7 @@ test("locks the open Gapminder Polar series and intentional seam", () => {
     1985, 1990, 1995, 2000, 2005
   ]);
   assert.equal(values.series[0].commands[0].x, 320);
-  assert.ok(Math.abs(values.series[0].commands.at(-1).x - 239.22) < 1e-9);
+  assertClose(values.series[0].commands.at(-1).x, 239.22, { tolerance: 1e-9 });
 });
 
 test("locks Jobs shares, categorical theta order, and one closing command", () => {
@@ -44,7 +45,7 @@ test("locks Jobs shares, categorical theta order, and one closing command", () =
   for (const role of JOBS_RADAR_ROLES) {
     const rows = values.radarRows.filter(row => row.role === role);
     assert.equal(rows.length, 2);
-    assert.ok(Math.abs(rows[0].share + rows[1].share - 1) < 1e-12);
+    assertClose(rows[0].share + rows[1].share, 1, { tolerance: 1e-12 });
   }
   for (const series of values.series) {
     assert.equal(series.commands.length, 9);

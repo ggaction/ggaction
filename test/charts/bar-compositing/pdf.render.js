@@ -8,6 +8,7 @@ import {createCanvas,loadImage} from "@napi-rs/canvas";
 import {render} from "../../../src/index.js";
 import {renderToPDFBuffer} from "../../../src/renderers/pdf.js";
 import {createBlendProgram} from "../../support/bar-blend-program.js";
+import { assertClose } from "../../support/numeric-assertions.js";
 
 // Requires Poppler's pdftoppm. CI installs it explicitly before renderer tests.
 test("PDF blend glyphs retain opaque RGB and bounded alpha quantization",async()=>{
@@ -26,7 +27,7 @@ test("PDF blend glyphs retain opaque RGB and bounded alpha quantization",async()
       const image=await loadImage(base+".png"),decoded=createCanvas(200,200).getContext("2d");decoded.drawImage(image,0,0);
       for(const [x,y] of [[100,100],[100,42],[100,37]]){
         const actual=[...decoded.getImageData(x,y,1,1).data],expected=[...paper.getImageData(x,y,1,1).data];
-        for(let c=0;c<4;c++)assert.ok(Math.abs(actual[c]-expected[c])<=(opacity===1||c===3?0:1),JSON.stringify({blend,background,opacity,x,y,c,actual,expected}));
+        for(let c=0;c<4;c++)assertClose(actual[c], expected[c], { tolerance: (opacity===1||c===3?0:1), message: JSON.stringify({blend,background,opacity,x,y,c,actual,expected}) });
       }
     }
   }finally{await rm(directory,{recursive:true,force:true});}

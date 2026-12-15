@@ -12,6 +12,7 @@ import { resolveMarkItems, resolveMarkSourceItems } from "../../../src/materiali
 import { resolveGraphPlot } from "../../../src/materialization/graph/plot.js";
 import { createGraph } from "../../../examples/graph-plots/program.js";
 import { hasAction } from "../../../src/core/programActions.js";
+import { assertClose } from "../../support/numeric-assertions.js";
 
 const nodes = [{ id: "a", label: "Alpha" }, { id: "b", label: "Beta" }, { id: "c", label: "Gamma" }];
 const edges = [{ id: "ab", from: "a", to: "b", weight: 2 }, { id: "parallel", from: "a", to: "b", weight: 3 }, { id: "loop", from: "a", to: "a", weight: 1 }];
@@ -76,7 +77,7 @@ test("plot edits and Canvas reflow preserve the stored solver result", () => {
   const p = base(), layout = resource(p, "layout"), q = p.editCanvas({ width: 600 });
   assert.equal(resource(q, "layout"), layout);
   const before = graphics(p).find(item => item.type === "circle"), after = graphics(q).find(item => item.type === "circle");
-  assert.ok(Math.abs(after.properties.x - before.properties.x - 100) < 1e-10);
+  assertClose(after.properties.x - before.properties.x, 100, { tolerance: 1e-10 });
   const styled = p.editGraphPlot({ origin: [20, 30], clip: true, nodes: { overrides: [{ key: "a", fill: "orange" }] }, labels: false, edges: { arrows: false } });
   assert.equal(resource(styled, "layout"), layout); assert.equal(graphics(styled).length, 6);
   assert.deepEqual(styled.graphicSpec.objects.graphPlot.clip, { x: 0, y: 0, width: 400, height: 300 });

@@ -6,12 +6,13 @@ import { bendPartitionPoint, insetPartitionBendCell } from '../../../src/grammar
 import { mapPartitionRectangle, mapPartitionSector, partitionRadius } from '../../../src/grammar/hierarchy/partitionMapping.js';
 import { encodeValue, decodeValue } from '../../../src/persistence/codec.js';
 import { expectedBendPoint } from '../../charts/partition-layouts/reference.js';
+import { assertClose } from "../../support/numeric-assertions.js";
 
 const kernel = { width:300,height:100,innerRadius:20,outerRadius:100,radiusPolicy:'equal-depth',sweep:2*Math.PI };
 const bounds = {u0:0,u1:1,v0:0,v1:1};
 const node = (key='root',parentKey=null,patch={}) => ({key,parentKey,...bounds,visible:true,...patch});
 const endpoint = (bend=0,patch={}) => ({nodes:[node()],focusKey:'root',bend,frame:{origin:[240,180+50*bend],angle:0,handedness:1,kernel:{...kernel},gap:[0,0]},...patch});
-const close = (a,b) => assert.ok(Math.abs(a-b)<=1e-10*Math.max(1,Math.abs(a),Math.abs(b)),`${a} != ${b}`);
+const close = (a,b) => assertClose(a, b, { tolerance: 1e-10*Math.max(1,Math.abs(a),Math.abs(b)), message: `${a} != ${b}` });
 const point = (state,u,v) => { const {gap,...frame}=state.frame;return mapPartitionBendPoint(frame,{u,v,bend:state.bend}); };
 const cell = n => Object.fromEntries(['u0','u1','v0','v1'].map(k=>[k,n[k]]));
 

@@ -8,6 +8,7 @@ import { statisticalFixtures, statisticalRevisions } from "../../../oracles/stat
 import { runStatisticalFixture, reviseStatisticalFixture, statisticalDifference } from "../../../support/statistical-fixtures.js";
 import { createMockCanvasContext } from "../../../support/canvas.js";
 import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
+import { assertClose } from "../../../support/numeric-assertions.js";
 
 test("numeric fixture comparisons apply both absolute and relative tolerance without hiding shape or nonfinite errors", () => {
   assert.equal(statisticalDifference([1e12 + 10], [1e12])[0].pass, true);
@@ -67,7 +68,7 @@ test("empirical distribution evaluates inclusive probabilities and density prese
   const at = x => cdf.filter(row => row[0] <= x).at(-1)?.[2] ?? 0;
   assert.ok(statisticalDifference([at(0), at(1), at(3)], [0, 2 / 3, 1]).every(diff => diff.pass));
   const density = runStatisticalFixture(statisticalFixtures.find(fixture => fixture.id === "gaussian-unit-density")).actual;
-  assert.ok(Math.abs(density[1][1] - 1 / Math.sqrt(2 * Math.PI)) < 1e-9);
+  assertClose(density[1][1], 1 / Math.sqrt(2 * Math.PI), { tolerance: 1e-9 });
   assert.equal(density[0][1], density[2][1]);
   assert.ok(density.every(row => row[1] >= 0));
 });

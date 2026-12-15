@@ -4,6 +4,7 @@ import {chart} from "../../../../src/index.js";
 import {renderToSVG} from "../../../../src/renderers/svg.js";
 import {serializeProgram, deserializeProgram} from "../../../../src/persistence.js";
 import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
+import { assertClose } from "../../../support/numeric-assertions.js";
 
 const base = (factory = chart) => factory().createCanvas({width:800,height:800,margin:250});
 const properties = (program, id) => {
@@ -23,7 +24,7 @@ for (const position of ["top","bottom","left","right"]) {
       assert.deepEqual(properties(program,"chartSubtitle").map(p => p.text),["Source","Credit"]);
       const axis = ["top","bottom"].includes(position) ? "y" : "x";
       assert.equal(Math.abs(properties(program,"chartTitle")[1][axis] - properties(program,"chartTitle")[0][axis]),24);
-      assert.ok(Math.abs(Math.abs(properties(program,"chartSubtitle")[1][axis] - properties(program,"chartSubtitle")[0][axis])-19.2)<1e-10);
+      assertClose(Math.abs(properties(program,"chartSubtitle")[1][axis] - properties(program,"chartSubtitle")[0][axis]), 19.2, { tolerance: 1e-10 });
       const withVisibleSentinels = base(factory).createTitle({
         ...options, position, text:options.text.replaceAll("\n\n","\ni\n").replace(/^\n/,"i\n").replace(/\n$/,"\ni"),
         subtitle:options.subtitle.replaceAll("\n\n","\ni\n").replace(/^\n/,"i\n").replace(/\n$/,"\ni")

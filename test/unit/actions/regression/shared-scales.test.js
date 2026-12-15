@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { chart } from "../../../../src/ChartProgram.js";
+import { assertClose } from "../../../support/numeric-assertions.js";
 
 function scatter(values) {
   return chart()
@@ -20,7 +21,7 @@ function assertMeanPosition(program, axis) {
   const center = points.reduce((sum, item) => sum + item.properties[axis], 0) / points.length;
   const line = rule(program, "mean");
   for (const endpoint of [axis + "1", axis + "2"]) {
-    assert.ok(Math.abs(line[endpoint] - center) < 1e-8, `${endpoint} should equal ${center}, got ${line[endpoint]}`);
+    assertClose(line[endpoint], center, { tolerance: 1e-8, message: `${endpoint} should equal ${center}, got ${line[endpoint]}` });
   }
 }
 

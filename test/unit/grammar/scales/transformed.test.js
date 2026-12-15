@@ -14,6 +14,7 @@ import {
   validateScaleTypeForRole,
   validateTransformedDomain
 } from "../../../../src/grammar/scales/index.js";
+import { assertClose } from "../../../support/numeric-assertions.js";
 
 test("separates scale types by semantic consumer role", () => {
   assert.deepEqual(
@@ -111,7 +112,7 @@ test("uses sign-preserving power, sqrt and symmetric symlog mappings", () => {
   });
   assert.ok(Math.abs(symlog[0] + 1) < 1e-12);
   assert.equal(symlog[1], 0);
-  assert.ok(Math.abs(symlog[2] - 1) < 1e-12);
+  assertClose(symlog[2], 1, { tolerance: 1e-12 });
 });
 
 test("rejects transformed extrapolation outside the finite numeric range", () => {
@@ -266,7 +267,7 @@ test("pads automatic constant transformed domains without changing explicit poli
 
     const [mapped] = mapTransformedValues([value], domain, [0, 100], options);
     assert.equal(Number.isFinite(mapped), true);
-    assert.ok(Math.abs(mapped - 50) < 1e-10);
+    assertClose(mapped, 50, { tolerance: 1e-10 });
   }
 
   assert.deepEqual(resolveTransformedDomain({
@@ -360,7 +361,7 @@ test("symlog samples distribute signed values across transformed space without c
     const domain = [-99 * constant, 99 * constant];
     const expected = [-99, -9, 0, 9, 99].map(value => value * constant);
     const samples = sampleSymlogValues(domain, 5, { constant });
-    samples.forEach((value, index) => assert.ok(Math.abs(value - expected[index]) < 1e-9));
+    samples.forEach((value, index) => assertClose(value, expected[index], { tolerance: 1e-9 }));
     assert.deepEqual(sampleSymlogValues([...domain].reverse(), 5, { constant }), [...samples].reverse());
     assert.ok(Object.isFrozen(samples));
   }

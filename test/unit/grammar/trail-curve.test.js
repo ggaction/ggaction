@@ -3,6 +3,7 @@ import test from "node:test";
 import { flattenVariableWidthPath, flattenPathCommands } from "../../../src/grammar/pathGeometry.js";
 import { sampleTrailCurve } from "../../../src/grammar/trailCurve.js";
 import { buildPairedCurvePathCommands, CURVE_INTERPOLATIONS } from "../../../src/grammar/curveCommands.js";
+import { assertClose } from "../../support/numeric-assertions.js";
 
 const p = (x, y, width) => ({ x, y, width });
 const line = [{ op: "M", x: 0, y: 0 }, { op: "L", x: 10, y: 0 }];
@@ -17,12 +18,12 @@ test("width sampling refines a straight centerline when cubic width varies", () 
   assert.equal(Math.max(...result.subpaths[0].points.map(p => p.width)), 8);
   for (const point of result.subpaths[0].points) {
     const t = point.x / 10, expected = 2 + 24 * t * (1 - t);
-    assert.ok(Math.abs(point.width - expected) < 1e-12);
+    assertClose(point.width, expected, { tolerance: 1e-12 });
   }
   const endpoints = result.subpaths[0].points;
   for (let i = 1; i < endpoints.length; i++) {
     const left = endpoints[i - 1], right = endpoints[i], t = (left.x + right.x) / 20;
-    assert.ok(Math.abs((left.width + right.width) / 2 - (2 + 24 * t * (1 - t))) <= .01);
+    assertClose((left.width + right.width) / 2, (2 + 24 * t * (1 - t)), { tolerance: .01 });
   }
 });
 

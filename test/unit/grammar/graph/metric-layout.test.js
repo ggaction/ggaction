@@ -6,6 +6,7 @@ import { normalizeObservedGraph } from "../../../../src/grammar/graph/normalize.
 import { createGraphModel, indexGraphModel } from "../../../../src/grammar/graph/model.js";
 import { layoutGraphCircular, layoutGraphFixed } from "../../../../src/grammar/graph/layout.js";
 import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
+import { assertClose } from "../../../support/numeric-assertions.js";
 
 for (const method of ["neighbors", "mst"]) test(`${method} typed identities remain opaque in graph model and fixed/circular layout`, () => {
   const keys = [1, "1", ["a", 1], new Date(0)], vectors = [[0], [1], [3], [10]], ruleId = "nearby";
@@ -29,7 +30,7 @@ for (const method of ["neighbors", "mst"]) test(`${method} typed identities rema
   assert.deepEqual(circular.nodes.map(node => node.key), source.nodes.map(node => node.key));
   const expected = [[10, 15], [15, 20], [10, 25], [5, 20]];
   circular.nodes.forEach((node, i) => {
-    assert.ok(Math.abs(node.x - expected[i][0]) < 1e-12); assert.ok(Math.abs(node.y - expected[i][1]) < 1e-12);
+    assertClose(node.x, expected[i][0], { tolerance: 1e-12 }); assertClose(node.y, expected[i][1], { tolerance: 1e-12 });
   });
   assertStateUnchanged(model, before);
   assert.ok(Object.isFrozen(model.adjacency)); assert.ok(Object.isFrozen(circular.nodes));

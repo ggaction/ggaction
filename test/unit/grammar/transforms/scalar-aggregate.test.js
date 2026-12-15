@@ -17,6 +17,7 @@ import {
   validateAggregateFieldValues,
   validateScalarAggregateFieldType
 } from "../../../../src/grammar/aggregate.js";
+import { assertClose } from "../../../support/numeric-assertions.js";
 
 test("computes the complete scalar aggregate vocabulary", () => {
   const values = [1, 2, 3, 4];
@@ -148,9 +149,7 @@ test("distinguishes normal and Student-t confidence aggregate provenance", () =>
 
   assert.equal(aggregateRows(rows, "value", "ciUpper"), 3.131606527611667);
   assert.equal(aggregateRows(rows, "value", normal), 3.131606527611667);
-  assert.ok(
-    Math.abs(aggregateRows(rows, "value", student) - 4.484137711750334) < 1e-12
-  );
+  assertClose(aggregateRows(rows, "value", student), 4.484137711750334, { tolerance: 1e-12 });
   assert.deepEqual(validateAggregate({ op: "ciLower" }), {
     op: "ciLower",
     method: "normal",

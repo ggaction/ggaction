@@ -6,6 +6,7 @@ import {
   measureLegendTextWidth,
   resolveLegendGrid
 } from "../../../src/layout/legend.js";
+import { assertClose } from "../../support/numeric-assertions.js";
 
 const config = Object.freeze({
   domain: ["A", "Long"],
@@ -17,7 +18,7 @@ const config = Object.freeze({
 });
 
 test("measures legend symbols, text, grids, and alignment deterministically", () => {
-  assert.ok(Math.abs(measureLegendTextWidth("Long") - 24.24) < 1e-12);
+  assertClose(measureLegendTextWidth("Long"), 24.24, { tolerance: 1e-12 });
   assert.deepEqual(resolveLegendGrid(config, 12, 2, 14), {
     cells: [{ column: 0, row: 0 }, { column: 1, row: 0 }],
     columnWidths: [23.32, 40.24],

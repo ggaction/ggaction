@@ -10,6 +10,7 @@ import {
 
 import { resolveSingleHorizontalLegendPlacement } from "../../../../src/layout/legendLane.js";
 import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
+import { assertClose } from "../../../support/numeric-assertions.js";
 
 const canvas = { width: 100, height: 80 };
 
@@ -93,8 +94,8 @@ test("Measured guide failures permit immutable retries preserving a small inner 
   assert.ok(result);
   assert.ok(failures > 0);
   const bounds = resolveGraphicBounds(result);
-  assert.ok(Math.abs(bounds.width - 30) < 1e-9);
-  assert.ok(Math.abs(bounds.height - 30) < 1e-9);
+  assertClose(bounds.width, 30, { tolerance: 1e-9 });
+  assertClose(bounds.height, 30, { tolerance: 1e-9 });
   assertStateUnchanged(source, before);
   assert.deepEqual(create(candidate).graphicSpec, result.graphicSpec);
 });

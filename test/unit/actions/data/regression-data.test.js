@@ -14,6 +14,7 @@ import {
 import { createCarsRegressionScatterplotValues } from
   "../../../charts/cars-regression-scatterplot/reference-values.js";
 import { loadCars } from "../../../support/data.js";
+import { assertClose } from "../../../support/numeric-assertions.js";
 
 test("regression reuses immutable inputs but recomputes caller-owned rows and parameter changes", () => {
   const rows = [{ x: 1, y: 2 }, { x: 2, y: 4 }, { x: 3, y: 5 }, { x: 4, y: 8 }];
@@ -46,7 +47,7 @@ test("derives grouped OLS rows at observed unique x values", () => {
   assert.deepEqual(result.groups, ["USA", "Japan"]);
   assert.deepEqual(result.models.map(model => model.xValues.length), [48, 25]);
   assert.ok(Math.abs(result.models[0].slope + 0.017898745486587077) < 1e-12);
-  assert.ok(Math.abs(studentTCritical(0.95, 252) - 1.9694223653655463) < 1e-12);
+  assertClose(studentTCritical(0.95, 252), 1.9694223653655463, { tolerance: 1e-12 });
 });
 
 test("validates the public Student-t wrapper independently from its kernel", () => {
@@ -351,7 +352,7 @@ test("keeps polynomial degree one equivalent to linear and supports prediction b
     degree: 1
   });
   degreeOne.values.forEach((row, index) => {
-    assert.ok(Math.abs(row.y - linear.values[index].y) < 1e-12);
+    assertClose(row.y, linear.values[index].y, { tolerance: 1e-12 });
   });
   assert.equal(degreeOne.parameters.method, "polynomial");
   assert.equal(degreeOne.parameters.degree, 1);

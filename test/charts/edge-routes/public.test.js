@@ -6,6 +6,7 @@ import { routePositions, routePaths } from "./reference-values.js";
 import { render } from "../../../src/index.js";
 import { renderToSVG } from "../../../src/renderers/svg.js";
 import { createMockCanvasContext } from "../../support/canvas.js";
+import { assertClose } from "../../support/numeric-assertions.js";
 
 test("public edge routes match the explicit primitive in concrete order, SVG and Canvas calls", () => {
   const program = createEdgeRoutes(), primitive = createEdgeRoutePrimitive();
@@ -23,7 +24,7 @@ test("route reference endpoints lie on the six-unit node boundary and preserve t
   for (const [index, [source, target]] of [[0, 2], [0, 1], [1, 2]].entries()) {
     const points = routePaths[index];
     for (const [p, anchor] of [[points[0], routePositions[source]], [points.at(-1), routePositions[target]]]) {
-      assert.ok(Math.abs(Math.hypot(p.x - anchor.x, p.y - anchor.y) - 6) < 1e-12);
+      assertClose(Math.hypot(p.x - anchor.x, p.y - anchor.y), 6, { tolerance: 1e-12 });
     }
   }
   assert.deepEqual(routePaths[0].slice(1, -1).map(({ x, y }) => [x, y]), [[135, 90], [185, 90]]);

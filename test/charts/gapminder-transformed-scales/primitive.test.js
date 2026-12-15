@@ -5,6 +5,7 @@ import test from "node:test";
 import { loadGapminder } from "../../support/data.js";
 import { createGapminderTransformedScalePrimitives } from "./primitive.program.js";
 import { createGapminderTransformedScaleValues } from "./reference-values.js";
+import { assertClose } from "../../support/numeric-assertions.js";
 
 const gapminder = loadGapminder();
 
@@ -17,8 +18,8 @@ test("independently resolves the transformed-scale filter and transformed mappin
 
   const afghanistan = values.rows.findIndex(row => row.country === "Afghanistan");
   assert.equal(afghanistan, 0);
-  assert.ok(Math.abs(values.points[afghanistan].x - 195.37440218373348) < 1e-9);
-  assert.ok(Math.abs(values.points[afghanistan].y - 72.51462408014194) < 1e-9);
+  assertClose(values.points[afghanistan].x, 195.37440218373348, { tolerance: 1e-9 });
+  assertClose(values.points[afghanistan].y, 72.51462408014194, { tolerance: 1e-9 });
   assert.equal(values.points[afghanistan].fill, "#433f85");
   assert.deepEqual(values.axes.x.labels, ["100K", "1M", "10M", "100M", "1B", "10B"]);
   assert.deepEqual(values.axes.y.labels, ["0", "2", "4", "6", "8"]);

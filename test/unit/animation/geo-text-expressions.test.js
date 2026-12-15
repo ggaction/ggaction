@@ -9,6 +9,7 @@ import { animationFrameProvenance } from '../../../src/animation/frameProvenance
 import { prepareAnimationHitFrame } from '../../../src/interaction/hitProgram.js';
 import { canvasSceneSnapshot } from '../../../src/sceneSnapshot.js';
 import { serializeProgram } from '../../../src/persistence.js';
+import { assertClose } from "../../support/numeric-assertions.js";
 
 const feature = (id, name, coordinates = [40,50]) => ({type:'Feature',id,properties:{name},geometry:coordinates === null ? null : {type:'Point',coordinates}});
 const collection = features => ({type:'FeatureCollection',features});
@@ -43,8 +44,8 @@ test('changed geographic Text expressions follow spherical rotation and independ
   const frame=sampleTransition(plan(from,to),50),node=geoTexts(frame)[0],scale=Math.sqrt(100*200);
   const x=200+scale*Math.cos(10*Math.PI/180)*Math.sin(60*Math.PI/180),y=150-scale*Math.sin(10*Math.PI/180);
   for(const [index,source]of node.properties.sources.entries()) {
-    assert.ok(Math.abs(source.properties.x-(x+(index?8:4)))<1e-9);
-    assert.ok(Math.abs(source.properties.y-(y+(index?-4:0)))<1e-9);
+    assertClose(source.properties.x, (x+(index?8:4)), { tolerance: 1e-9 });
+    assertClose(source.properties.y, (y+(index?-4:0)), { tolerance: 1e-9 });
   }
   const style=({x,y,...properties})=>properties;
   assert.deepEqual(node.properties.sources.map(source=>style(source.properties)),[from,to].map(native=>style(nodeTexts(native.editProjection({scalePx:scale,rotateDeg:[40,0,0]}))[0].properties)));
