@@ -29,7 +29,8 @@ export function normalizeInferenceRequest(program, input, editing) {
     const view = program.markConfigs[owner.id].graphPlot.view.recompute;
     if ((args.data !== undefined && args.data !== view.dataset) ||
         (Object.hasOwn(patch, "nodeKey") && canonicalJSON(patch.nodeKey) !== canonicalJSON(previous.options.definition.nodeKey))) {
-      throw stepRequired("Remove the graph recompute filter before changing its source or nodeKey.");
+      throw stepRequired(`Remove the graph recompute filter before changing its source or nodeKey: removeMarkFilter({ target: "${owner.id}" }).`,
+        { use: "removeMarkFilter", target: owner.id, resourceId: previous.id });
     }
   }
   const data = args.data === undefined ? resolveInputReference(program, previous.inputs[0]) : resolveGraphSourceData(program, args.data);

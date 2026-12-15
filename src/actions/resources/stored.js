@@ -5,12 +5,22 @@ import { STORED_RESOURCE_KINDS } from "../../core/resourceReference.js";
 import { requireStoredResource } from "../../selectors/resources.js";
 import { orderResourceDependencies, planStoredResourceRemoval } from "../../materialization/resourceState.js";
 
+const OWN_REMOVAL = Object.freeze({
+  data: { action: "removeData", option: "id" }, dataset: { action: "removeData", option: "id" },
+  scale: { action: "removeScale", option: "id" }, coordinate: { action: "removeCoordinate", option: "id" },
+  mark: { action: "removeMark", option: "target" }, layer: { action: "removeMark", option: "target" }
+});
+
 export const removeResource = /* @__PURE__ */ closedAction(
   { op: "removeResource", description: "Remove an unreferenced stored resource.", scope: "any" }, ["kind", "id", "cascade"], function (args = {}) {
     if (!STORED_RESOURCE_KINDS.includes(args.kind)) {
+      // A resource of the chart's grammar is removed by its own action.
+      const own = OWN_REMOVAL[args.kind];
       throw annotateError(new TypeError(`Unsupported stored resource kind${typeof args.kind === "string" ? ` "${args.kind}"` : ""}. ` +
-        `It removes ${STORED_RESOURCE_KINDS.join(", ")}.`),
-      { code: "invalid-value", reason: "bad-value", optionPath: "kind", candidates: [...STORED_RESOURCE_KINDS] });
+        `It removes ${STORED_RESOURCE_KINDS.join(", ")}.` +
+        (own === undefined ? "" : ` A ${args.kind} is removed with ${own.action}({ ${own.option}: ${JSON.stringify(args.id)} }).`)),
+      { code: "invalid-value", reason: "bad-value", optionPath: "kind", candidates: [...STORED_RESOURCE_KINDS],
+        ...(own === undefined ? {} : { use: own.action, ...(typeof args.id === "string" ? { target: args.id } : {}) }) });
     }
     if (args.kind !== "font") this._assertUnitProgram("removeResource");
     validateUserId(args.id, "Resource id");

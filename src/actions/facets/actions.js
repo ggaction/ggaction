@@ -16,7 +16,7 @@ import { applyMaterializationPlan } from "../../materialization/dependencies.js"
 import { getMarkMaterializationStep } from "../../materialization/marks/index.js";
 import { buildMaterializationPlan } from "../../materialization/planner.js";
 import { freezeOwned, isPlainObject } from "../../core/immutable.js";
-import { getErrorDetails, noChange, nothingStated, nothingThere } from "../../core/diagnostics.js";
+import { annotateError, getErrorDetails, noChange, nothingStated, nothingThere } from "../../core/diagnostics.js";
 import { findCanvasGraphic } from "../../materialization/graphicHierarchy.js";
 import { validateUserId } from "../../core/identifiers.js";
 import {
@@ -742,7 +742,10 @@ function resolveRepeatDefinition(program, args) {
     return !attachedLabel && !statisticalReference;
   });
   if (unrelatedLayers.length > 0) {
-    throw new Error("repeatCharts currently supports one direct mark only.");
+    const others = unrelatedLayers.map(layer => layer.id);
+    throw annotateError(new Error(`repeatCharts currently supports one direct mark only; "${target}" is repeated and ` +
+      `${others.map(id => `"${id}"`).join(", ")} would be left out. removeMark({ target: "${others[0]}" }) leaves one mark to repeat.`),
+    { code: "incompatible-resource", reason: "unsupported-request", resourceId: others[0], candidates: others, use: "removeMark", target: others[0] });
   }
   const config = program.markConfigs[target] ?? {};
   const composite = [

@@ -1,3 +1,4 @@
+import { annotateError } from '../../core/diagnostics.js';
 import { isPlainObject } from '../../core/immutable.js';
 import { validateUserId } from '../../core/identifiers.js';
 import { validateOptionObject } from '../../core/validation.js';
@@ -30,18 +31,26 @@ function bindScale(program, options, path, id) {
 }
 export function planLayerPlot(program,args={}) {
   if(program.compositionSpec) throw new Error('Select one chart view; use editFacetSource for a faceted chart.');
-  const id=validateUserId(args.id??'layer','Layer plot id');
+  // An id among the plot's own options names the layer, as the top-level id does.
+  const stated=isPlainObject(args.plot?.options)?args.plot.options.id:undefined;
+  if(stated!==undefined&&args.id!==undefined&&stated!==args.id) {
+    throw annotateError(new Error(`createLayerPlot names its layer twice, "${args.id}" and plot.options.id "${stated}". Give one.`),
+      { code:'invalid-option', reason:'bad-option', optionPath:'plot.options.id', candidates:['id','plot.options.id'] });
+  }
+  const id=validateUserId(args.id??stated??'layer','Layer plot id');
   if(hasLayer(program,id)||Object.values(program.markConfigs).some(c=>c.raincloudPlot?.id===id)) throw new Error(`Layer plot "${id}" already exists. Supply a unique id.`);
   const placement=args.placement??'front';
   if(!['front','back'].includes(placement)) throw new Error('Layer placement must be front or back.');
   const spec=args.plot;
   validateOptionObject(spec,['action','options','inherit'],'Layer plot');
   if(!PLOT_COMPOSITION_ROLES[spec?.action]) throw new Error('Layer plot requires a supported native plot.action.');
-  const supplied=spec.options??{};
-  if(!isPlainObject(supplied)) throw new TypeError('Layer plot options must be an object.');
-  if(Object.hasOwn(supplied,'id')) throw new Error('Use the top-level layer id, not plot.options.id.');
+  if(!isPlainObject(spec.options??{})) throw new TypeError('Layer plot options must be an object.');
+  const { id: _named, ...supplied }=spec.options??{};
   const source=plotComposition(program,args.source), kind=PLOT_COMPOSITION_ROLES[spec.action];
-  if(args.source && args.source!==source.owner && program.markConfigs[source.owner]?.raincloudPlot?.id!==args.source) throw new Error('Layer source must be an independent plot owner, not one of its generated marks.');
+  if(args.source && args.source!==source.owner && program.markConfigs[source.owner]?.raincloudPlot?.id!==args.source) {
+    throw annotateError(new Error(`Layer source must be an independent plot owner, not one of its generated marks. "${args.source}" belongs to "${source.owner}": createLayerPlot({ source: "${source.owner}", ... }).`),
+      { code:'incompatible-resource', reason:'chart-owned', optionPath:'source', resourceId:args.source, target:source.owner, use:'createLayerPlot' });
+  }
   const family=['polar','radial','radar'].includes(kind)?'polar':kind==='parallel'?'parallel':'cartesian';
   if(source.coordinate?.type!==family) throw new Error(`Cannot overlay ${family} and ${source.coordinate?.type} coordinates. Add an adjacent chart instead.`);
   if(supplied.coordinate!==undefined&&supplied.coordinate!==source.coordinate.id) throw new Error('Layer plots must reuse the source coordinate.');

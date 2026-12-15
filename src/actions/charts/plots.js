@@ -1146,7 +1146,7 @@ export const switchMark = /* @__PURE__ */ action(
       const made = create !== undefined && typeof this[create] === "function";
       throw annotateError(new Error(`switchMark to must be one of ${plotKindNames().join(", ")}.` +
         (made ? ` A ${to} plot has roles no other kind hands over; make one with ${create}.` : "")),
-      { code: "invalid-option", reason: "bad-value", optionPath: "to", candidates: plotKindNames() });
+      { code: "invalid-option", reason: "bad-value", optionPath: "to", candidates: plotKindNames(), ...(made ? { use: create } : {}) });
     }
     const owner = resolvePlot(this, target, operation);
     const current = currentPlot(this, owner, operation);
