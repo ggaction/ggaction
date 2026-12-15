@@ -1062,6 +1062,8 @@ function fieldTypeRefusal(program, error, changes, current, owner, operation) {
   const nameOf = value => typeof value === "string" ? value : isPlainObject(value) ? value.field : undefined;
   const target = plotOwner(program, owner.id);
   for (const key of FIELD_OPTIONS.filter(option => Object.hasOwn(changes, option))) {
+    // A type the author states is the author's: the refusal of that type stands as the action gives it.
+    if (isPlainObject(changes[key]) && changes[key].fieldType !== undefined) continue;
     const field = nameOf(changes[key]);
     const was = nameOf(current.options[key]);
     if (typeof field !== "string" || field === was) continue;
