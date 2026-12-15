@@ -55,7 +55,7 @@ const horizontalLog = base.createAreaPlot({ x: { field: 'value', scale: { type: 
 
 Lower and upper identify the two path boundaries; crossing values are preserved. A logarithmic value
 scale needs a positive baseline. Edit an existing baseline with `encodeY2({datum:1})`, or replace both
-bounds atomically with `encodeYRange`.
+bounds in one call with `encodeYRange`.
 
 ## Separate series identity, placement, and color
 
@@ -129,8 +129,8 @@ The wiggle value scale must support zero; logarithmic value scales are rejected.
 
 ### Shared layout policies
 
-Two Area owners can share the same value scale when both use the same stack, fill, center, or wiggle policy.
-The facade checks the complete group, layout and endpoint proposal before creating a mark. Incompatible
+Two area plots can share the same value scale when both use the same stack, fill, center, or wiggle policy.
+`createAreaPlot` checks the complete group, layout and endpoint proposal before creating a mark. Incompatible
 policies, a misaligned group grid, or an explicit domain that excludes resolved bounds fail without creating
 child actions. Direct `layoutSeries` still requires complete positions.
 

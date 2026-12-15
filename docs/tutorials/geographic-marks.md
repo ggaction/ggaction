@@ -188,7 +188,7 @@ const labeled = createGeographicMarks()
 The anchor follows the original feature when its geometry or projection changes. For an LOD source,
 the annotation remembers the selected original level and key even while a coarser feature represents
 it. Use a position anchor when the location is meaningful without a named feature. Empty text and
-clipped anchors keep their semantic intent while producing no visible text.
+clipped anchors keep their meaning while producing no visible text.
 
 ## Map visitor counts to stop area
 

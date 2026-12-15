@@ -72,7 +72,7 @@ The default layout makes room for the guides this chart draws.
 
 ## What the actions establish
 
-| Stage | Semantic result | Graphical result |
+| Stage | What the chart records | What it draws |
 | --- | --- | --- |
 | `createErrorBand` | Immutable year × cluster interval rows, one area layer, and boundary layers | Six closed bands with explicit lower and upper paths |
 | `encodeColor` | Shared nominal cluster scale | One fill per cluster |

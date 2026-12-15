@@ -55,7 +55,7 @@ creates its guides. `createOverlay({id:"trend",source:"bars"})` follows the fina
 bar endpoints. `encodeColor` gives the line its own appearance while preserving
 the source positions.
 
-## Keep one quantitative Y owner
+## Keep one quantitative Y scale
 
 The line shares the bars' Y scale and guide. It does not add a second vertical
 axis. A series measured in a different unit belongs in a separate panel with

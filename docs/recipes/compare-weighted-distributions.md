@@ -15,7 +15,7 @@ Use the [Getting Started browser module setup](../getting-started.md), install t
 `ggaction` entry, and provide `<canvas id="chart"></canvas>`. This complete example
 includes its data and imports.
 
-Decision sequence: histogram, density, and ECDF facades → weighted transforms.
+Decision sequence: histogram, density, and ECDF plots → weighted transforms.
 
 ## Complete program
 

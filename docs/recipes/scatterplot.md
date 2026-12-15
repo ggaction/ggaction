@@ -47,7 +47,7 @@ appearance. The default point radius is `3`.
 
 ## The library infers
 
-- Current dataset for the facade and current mark for later actions
+- Current dataset for `createScatterPlot` and current mark for later actions
 - Stable internal role IDs for the first dataset and point mark
 - Quantitative linear scales named `x` and `y`
 - The `main` Cartesian coordinate

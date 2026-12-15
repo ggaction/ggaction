@@ -65,7 +65,7 @@ own values. Neither revision repeats the dataset or positional decisions.
 Appending an edit preserves when a design decision changed. Authoring the same
 final style in the initial constructor can produce the same graphics, but its
 trace records an initial choice instead of a later revision. Repeated edits of
-this point-opacity property use the latest value; other owners, including theme
+this point-opacity property use the latest value; other sources, including theme
 and field encodings, keep their documented compatibility and precedence rules.
 
 `composed` is a separate construction alternative: `createPointMark`, `encodeX`,
@@ -108,12 +108,12 @@ createScatterPlot
 └─ encodeY
 ```
 
-Nested style, scale, and materialization calls are omitted here for readability.
+Nested style, scale, and drawing calls are omitted here for readability.
 Inspect `authoringStages().highLevel.trace` for the retained tree. In `styled`,
 that whole top-level `createScatterPlot` call remains before the new refinement
 calls. Renderers draw the resulting `graphicSpec`; they do not execute the trace.
 
-The [extension primitives](../extension/action-authoring.md) express semantic
+The [extension primitives](../extension/action-authoring.md) express chart-meaning
 and concrete graphical transitions. Changing a primitive graphic directly does
 not revise the domain intent, so later rematerialization may rebuild it.
 Ordinary revisions should use the domain action that owns the decision and its

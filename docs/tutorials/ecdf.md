@@ -96,7 +96,7 @@ browser module with a `<canvas id="chart"></canvas>`.
 
 ## How the step data is defined
 
-For unweighted values `[1, 1, 2, 4]`, the materialized rows represent:
+For unweighted values `[1, 1, 2, 4]`, the derived rows represent:
 
 | Support | Cumulative count | Probability |
 | ---: | ---: | ---: |
@@ -153,7 +153,7 @@ denominator.
 
 ## Revise the statistical source
 
-Filter raw observations first, then point the ECDF owner at that derived source:
+Filter raw observations first, then point the ECDF at that derived source:
 
 <!-- snippet-context:start -->
 

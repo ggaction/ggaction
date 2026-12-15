@@ -284,6 +284,6 @@ The sunburst variant in the same maintained program binds a polar coordinate and
 
 {% include chart-example.html id="partition-sunburst" %}
 
-Zero values retain metadata without artificial area. Inclusive parent residuals remain blank space. Tiny labels may be suppressed with `minWidth` or `minArcLength` while their names remain accessible. See [Partition plots](../api/partition.md) for all defaults, coordinate rules, selection semantics and atomic errors.
+Zero values retain metadata without artificial area. Inclusive parent residuals remain blank space. Tiny labels may be suppressed with `minWidth` or `minArcLength` while their names remain accessible. See [Partition plots](../api/partition.md) for all defaults, coordinate rules, selection rules and errors.
 
 **Change this chart:** append one call per request. [Editing a Chart](../editing-charts.md) lists the call for each change.

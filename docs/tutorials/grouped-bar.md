@@ -109,13 +109,13 @@ The default layout makes room for the axes and the legend by itself.
 
 ## What the actions establish
 
-| Stage | Semantic result | Graphical result |
+| Stage | What the chart records | What it draws |
 | --- | --- | --- |
 | `createBarPlot` | Bar layer, ordinal/aggregate positions, grouped color and guides | Concrete grouped rectangles plus ordinal/linear axes, grid, and legend |
 
-`layout: "group"` is the atomic grouping choice. It keeps y unstacked and
+`layout: "group"` is the one grouping choice. It keeps y unstacked and
 invokes the advanced xOffset encoding for the same field. `encodeBarWidth`
-then has enough stored information to materialize one concrete rectangle for
+then has enough stored information to draw one rectangle for
 each observed year/sex cell. Missing cells are omitted.
 
 ## Width, spacing, and reassignment
@@ -189,7 +189,7 @@ a sequence of them.
 ## Key action trace
 
 Grouped color owns the matching offset encoding. Completed positions and
-group offsets can materialize rectangles with the default width. This example
+group offsets can draw rectangles with the default width. This example
 uses `encodeBarWidth` to record its explicit band width before guide creation.
 
 ```text

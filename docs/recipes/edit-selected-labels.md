@@ -15,7 +15,7 @@ Use the [Getting Started browser module setup](../getting-started.md), install t
 `ggaction` entry, and provide `<canvas id="chart"></canvas>`. This complete example
 includes its data and imports.
 
-Decision sequence: bar facade → final-item selection and placement → collision policy.
+Decision sequence: bar plot → final-item selection and placement → collision policy.
 
 ## Complete program
 

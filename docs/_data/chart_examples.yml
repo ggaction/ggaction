@@ -1591,16 +1591,16 @@
   figure_only: true
 - id: switch-encoding-modes
   example: /examples/switch-encoding-modes/
-  title: Switch encoding modes atomically
+  title: Switch encoding modes in one call
   image: /assets/images/switch-encoding-modes.png
-  alt: Switch encoding modes atomically shown as an executable chart workflow
+  alt: Switch encoding modes in one call shown as an executable chart workflow
   width: 2224
   height: 560
   thumbnail: /assets/images/switch-encoding-modes-thumb.png
   thumbnail_width: 640
   thumbnail_height: 161
-  caption: Switch encoding modes atomically. Each panel is generated from the complete program below.
-  summary: Switch encoding modes atomically with explicit inputs and immutable program revisions.
+  caption: Switch encoding modes in one call. Each panel is generated from the complete program below.
+  summary: Switch encoding modes in one call with explicit inputs and immutable program revisions.
   actions: createScatterPlot · encodeChannels
   tasks: comparison composition
   url: /recipes/switch-encoding-modes/

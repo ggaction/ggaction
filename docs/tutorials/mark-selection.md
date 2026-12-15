@@ -5,7 +5,7 @@ title: Mark Selection and Highlighting Tutorial
 
 # Mark Selection and Highlighting Tutorial
 
-Select final visual items by data field, semantic channel, or concrete graphic
+Select final visual items by data field, encoded channel, or drawn graphic
 property, then filter, reuse, or highlight that selection. The repository
 contains a [runnable browser example](https://github.com/ggaction/ggaction/tree/{{ site.data.provenance.exampleSourceRef }}/examples/mark-selection)
 and the [program source](https://github.com/ggaction/ggaction/blob/{{ site.data.provenance.exampleSourceRef }}/examples/mark-selection/program.js)
@@ -98,7 +98,7 @@ The `margin` passed to `createCanvas` is optional: without it, the default layou
 ![Maximum-horsepower point in each Origin highlighted as a red diamond](../assets/images/mark-selection-points.png){: loading="eager" fetchpriority="high" width="1520" height="880" }
 
 The selector runs at point-item grain. `groupBy: "Origin"` chooses one maximum
-Horsepower row per Origin; styling happens only after the three semantic items
+Horsepower row per Origin; styling happens only after the three selected items
 have been selected.
 
 <!-- snippet-context:start -->
@@ -124,15 +124,15 @@ const updated = program.highlightMarks({
 ```
 
 `size` is an area multiplier and `offset` uses logical Canvas pixels. The
-selected points are placed last by default, while their x/y semantic values
+selected points are placed last by default, while their x/y data values
 remain unchanged.
 
 ## Select a complete histogram stack
 
 ![Tallest complete histogram stack highlighted in gold](../assets/images/mark-selection-bars.png){: loading="lazy" fetchpriority="auto" width="864" height="920" }
 
-For bars, semantic endpoints and concrete dimensions are intentionally
-separate. `channel: "y2"` compares the upper semantic endpoint. With
+For bars, data endpoints and drawn dimensions are intentionally
+separate. `channel: "y2"` compares the upper data endpoint. With
 `grain: "stack"`, every colored rectangle attached to the tallest bin is one
 selected item.
 

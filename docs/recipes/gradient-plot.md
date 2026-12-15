@@ -37,7 +37,7 @@ render(program, document.querySelector("#chart").getContext("2d"));
 The default layout makes room for the guides this chart draws.
 
 `cars` contains plain rows with non-empty categorical `Origin` and finite
-numeric `Acceleration`. Use axis option objects for this facade; the nominal
+numeric `Acceleration`. Use axis option objects for this plot; the nominal
 and quantitative roles determine the orientation. Provide several observations
 per origin so each density profile describes a distribution.
 

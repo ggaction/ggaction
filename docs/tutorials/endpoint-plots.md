@@ -154,12 +154,12 @@ Lollipop stems use the same quantitative scale as their value points. The
 baseline defaults to zero and may be any finite number. For a log scale, provide
 a positive baseline and positive values.
 
-Dumbbell `start` and `end` name semantic roles rather than the lower and higher
+Dumbbell `start` and `end` name roles rather than the lower and higher
 number. A reversed or equal pair keeps the same endpoint appearance and label.
 Both endpoint fields share one quantitative scale; conflicting scale definitions
 are rejected before the caller program changes.
 
-Use `editEndpointPlot` when a source or semantic role changes:
+Use `editEndpointPlot` when a source or role changes:
 
 <!-- snippet-context:start -->
 

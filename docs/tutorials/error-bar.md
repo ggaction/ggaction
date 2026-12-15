@@ -61,7 +61,7 @@ The default layout makes room for the guides this chart draws.
 
 ## What the actions establish
 
-| Stage | Semantic result | Graphical result |
+| Stage | What the chart records | What it draws |
 | --- | --- | --- |
 | Point encodings | One observation layer grouped by Origin | Translucent colored observations |
 | `createErrorBar` | Immutable grouped interval rows and three rule layers | Main intervals and two 8px caps per Origin |

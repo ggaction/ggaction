@@ -189,7 +189,7 @@ it is not interpolated from its neighbors or treated as zero.
 
 {% include chart-example.html id="contour-holes" %}
 
-For point data, create a materialized dataset and call createDensityContourData
+For point data, create a dataset and call createDensityContourData
 with x/y columns, an explicit grid, estimator and normalization. The histogram
 example uses one point of weight two. The kernel example uses the same point,
 a triangular product kernel and bandwidth [1, 1]. On this grid their sampled

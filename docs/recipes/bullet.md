@@ -55,7 +55,7 @@ represents a mean or another statistic. A target is an explicit source value.
 
 The actual's categorical Y position does not introduce a second quantitative
 axis. Full-height reference ranges and the target rule deliberately omit Y
-encodings. A zero actual remains semantic zero and produces no visible Bar item;
+encodings. A zero actual stays zero in the data and produces no visible Bar item;
 an empty set cannot supply the required aggregate. Duplicate explicit row keys
 are rejected.
 

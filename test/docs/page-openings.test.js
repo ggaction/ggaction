@@ -35,3 +35,26 @@ test("every API page opens with what its actions are for", () => {
   }
   assert.deepEqual(failures, []);
 });
+
+// The pages a chart author reads first (Getting Started, the README, the editing
+// hub, tutorials and recipes) explain in the reader's words: the library's
+// internal vocabulary stays in the concept and extension pages. Code, inline
+// code, link targets and template expressions are not prose.
+test("task pages use no internal vocabulary in their prose", () => {
+  const repository = fileURLToPath(new URL("../../", import.meta.url));
+  const TERMS = /\b(materializ\w*|semantic|provenance|facades?|atomic\w*|owners?|ownership|owning)\b/i;
+  const folder = name => readdirSync(path.join(repository, name)).filter(file => file.endsWith(".md")).map(file => `${name}/${file}`);
+  const files = ["docs/getting-started.md", "README.md", "docs/editing-charts.md", ...folder("docs/tutorials"), ...folder("docs/recipes")];
+  const found = [];
+  for (const file of files) {
+    const prose = readFileSync(path.join(repository, file), "utf8")
+      .replace(/^---\n[\s\S]*?\n---\n/, block => "\n".repeat(block.split("\n").length - 1))
+      .replace(/```[\s\S]*?```|<!--[\s\S]*?-->/g, block => "\n".repeat(block.split("\n").length - 1))
+      .replace(/\{\{[^}]*\}\}|\{%[^%]*%\}|`[^`\n]*`|\]\([^)]*\)/g, "");
+    prose.split("\n").forEach((line, index) => {
+      const match = line.match(TERMS);
+      if (match) found.push(`${file}:${index + 1} ${match[0]}`);
+    });
+  }
+  assert.deepEqual(found, []);
+});

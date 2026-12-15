@@ -50,7 +50,7 @@ render(program, document.querySelector("#chart").getContext("2d"));
 
 Use `whisker: { type: "minmax" }` for observed minimum and maximum whiskers
 without an outlier layer. Use `editBoxPlot` to revise statistics, width, or
-component appearance through the stable box-plot owner.
+component appearance through the box plot.
 
 ## Continue
 

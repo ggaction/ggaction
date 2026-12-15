@@ -149,7 +149,7 @@ const program = chart()
 ```
 
 The layout is a stored resource. Creating it does not draw anything;
-createCalendarPlot materializes its cells, month boundaries and labels.
+createCalendarPlot draws its cells, month boundaries and labels.
 Use color options instead of color: false when the daily aggregate should
 control fill, then add a legend explicitly.
 

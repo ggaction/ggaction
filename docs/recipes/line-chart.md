@@ -41,7 +41,7 @@ render(program, document.querySelector("#chart").getContext("2d"));
 - Whether the line is one series or grouped by a nominal field
 
 For multiple series, add `color: "group"`, `groupBy: "group"`, or
-`strokeDash: { field: "group" }` to the facade call.
+`strokeDash: { field: "group" }` to the `createLinePlot` call.
 
 ## The library infers
 

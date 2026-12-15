@@ -557,7 +557,7 @@
 - title: Compare weighted distributions
   url: /recipes/compare-weighted-distributions/
   parent: /recipes/
-- title: Switch encoding modes atomically
+- title: Switch encoding modes in one call
   url: /recipes/switch-encoding-modes/
   parent: /recipes/
 - title: Edit scales and refresh guides

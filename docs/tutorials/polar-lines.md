@@ -74,7 +74,7 @@ render(program, document.querySelector("canvas").getContext("2d"));
 ```
 
 The theta and radius actions are order-independent. With only one of them, the
-program retains the semantic assignment but does not create a path. Grouping
+program retains the assignment but does not create a path. Grouping
 creates one path per country; color, dash, legends, filtering, selection, and
 highlighting all operate on those final series.
 
