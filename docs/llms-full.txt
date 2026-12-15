@@ -129,7 +129,7 @@ from the repository, so it needs a network connection and nothing else:
   <body>
     <canvas id="chart"></canvas>
     <script type="module">
-      import { chart, render } from "https://cdn.jsdelivr.net/npm/ggaction@{{ site.version }}/+esm";
+      import { chart, render } from "https://cdn.jsdelivr.net/npm/ggaction/+esm";
 
       const cars = await fetch("https://raw.githubusercontent.com/ggaction/ggaction/main/data/cars.json")
         .then(response => response.json());
@@ -143,8 +143,8 @@ from the repository, so it needs a network connection and nothing else:
 </html>
 ```
 
-The CDN serves the published release, so actions marked as development-only on
-this site are not in it yet. For your own project, install the package as below.
+The CDN serves the latest published release, so actions this site marks as
+unreleased are not in it yet; add `@<version>` after `ggaction` to pin one. For your own project, install the package as below.
 
 ## 1. Create a browser project
 
