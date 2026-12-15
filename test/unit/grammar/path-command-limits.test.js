@@ -7,6 +7,7 @@ import { renderToSVG } from "../../../src/renderers/svg.js";
 import { CURVE_INTERPOLATIONS, buildCurvePathCommands, buildAreaCurvePathCommands } from "../../../src/grammar/curveCommands.js";
 import { buildLinearPathCommands, validatePathCommands } from "../../../src/grammar/pathCommands.js";
 import { validateGeneratedItemLimit } from "../../../src/core/validation.js";
+import { assertStateUnchanged } from "../../support/program-state.js";
 
 const points = n => Array.from({ length: n }, (_, i) => ({ x: i, y: i % 11 }));
 
@@ -57,7 +58,7 @@ test("ordinary full and basic lines persist all 12070 connected vertices and rep
     const program = original.createLinePlot({ x: "x", y: "y", guides: false });
     assert.equal(program.graphicSpec.objects.linePlot.items.length, 1);
     assert.equal(program.graphicSpec.objects.linePlot.items[0].properties.commands.length, 12070);
-    assert.equal(JSON.stringify(original), before);
+    assertStateUnchanged(original, before);
     assert.deepEqual(deserializeProgram(serializeProgram(program)).graphicSpec, program.graphicSpec);
     assert.deepEqual(deserializeGraphic(serializeGraphic(program)).graphicSpec, program.graphicSpec);
     assert.ok(renderToSVG(program).includes("<path"));
@@ -74,7 +75,7 @@ test("ordinary line rejects 30001 atomically and 30000 survives concrete validat
   const base = chart().createCanvas().createData({ values: points(30001) });
   const before = JSON.stringify(base);
   assert.throws(() => base.createLinePlot({ x: "x", y: "y", guides: false }), /must not exceed 30000/);
-  assert.equal(JSON.stringify(base), before);
+  assertStateUnchanged(base, before);
   const valid = chart().createCanvas().createData({ values: points(30000) }).createLinePlot({ x: "x", y: "y", guides: false });
   assert.equal(deserializeProgram(serializeProgram(valid)).graphicSpec.objects.linePlot.items[0].properties.commands.length, 30000);
 });

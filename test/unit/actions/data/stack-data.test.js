@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { chart } from "../../../../src/index.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 const rows = [
   { category: "A", series: "one", amount: 2 },
@@ -93,7 +94,7 @@ test("createStackData produces custom ranged fields directly consumable by marks
 
 test("createStackData rejects invalid cells, modes, aliases, and signs atomically", () => {
   const source = chart().createData({ id: "source", values: rows });
-  const snapshot = JSON.stringify(source);
+  const snapshot = stateSnapshot(source);
   const invalid = [
     [{ category: "series" }, /must be unique/],
     [{ mode: "overlay" }, /Unsupported stack mode/],
@@ -117,7 +118,7 @@ test("createStackData rejects invalid cells, modes, aliases, and signs atomicall
     values: [{ category: "A", series: "one", amount: -1 }]
   });
   assert.throws(() => negative.createStackData(options()), /requires non-negative/);
-  assert.equal(JSON.stringify(source), snapshot);
+  assertStateUnchanged(source, snapshot);
 });
 
 

@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { invertAngularInterval } from "../../src/grammar/scales/angularInversion.js";
 import { polarThetaAtPoint } from "../../src/grammar/polar.js";
+import { assertStateUnchanged } from "../support/program-state.js";
 const rad = angle => angle * Math.PI / 180;
 const linear = { type: "linear", domain: [0, 360], range: [0, 360] };
 const near = (actual, expected) => { assert.equal(actual.ranges.length, expected.length); actual.ranges.forEach((range, i) => {
@@ -26,7 +27,7 @@ test("angular inverse retains native log/time values and typed domain-order cate
   assert.deepEqual(invertAngularInterval(categories, 0, 0), { values: [] });
 });
 test("angular calculations reject invalid and inactive scale state without mutating inputs", () => {
-  const before = JSON.stringify(linear); invertAngularInterval(linear, 0, 1); assert.equal(JSON.stringify(linear), before);
+  const before = JSON.stringify(linear); invertAngularInterval(linear, 0, 1); assertStateUnchanged(linear, before);
   for (const scale of [{ ...linear, range: [0, 361] }, { ...linear, range: [0, 0] }, { ...linear, type: "sqrt" }, { ...linear, domain: [NaN, 1] }]) assert.throws(() => invertAngularInterval(scale, 0, 0));
   for (const angle of [-1, NaN, Infinity, 2 * Math.PI]) assert.throws(() => invertAngularInterval(linear, angle, 0));
   let calls = 0; const bad = { ...linear, get range() { calls++; return [0, 360]; } }; assert.throws(() => invertAngularInterval(bad, 0, 1), /own data/); assert.equal(calls, 0);

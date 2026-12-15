@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { chart } from "../../../../src/index.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 const rows = [
   { group: "A", value: 1, rank: 2 },
@@ -93,7 +94,7 @@ test("createSummaryData defines empty and ungrouped grain deterministically", ()
 
 test("createSummaryData rejects invalid fields, types, aliases, and shapes atomically", () => {
   const source = chart().createData({ id: "source", values: rows });
-  const snapshot = JSON.stringify(source);
+  const snapshot = stateSnapshot(source);
   const invalid = [
     [{ aggregates: [] }, /non-empty array/],
     [{ groupBy: ["group", "group"], aggregates: [{ op: "count", as: "n" }] }, /unique/],
@@ -113,7 +114,7 @@ test("createSummaryData rejects invalid fields, types, aliases, and shapes atomi
       error
     );
   });
-  assert.equal(JSON.stringify(source), snapshot);
+  assertStateUnchanged(source, snapshot);
 });
 
 test("createSummaryData owns caller options and binds to compatible marks", () => {

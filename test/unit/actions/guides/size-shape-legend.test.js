@@ -1,3 +1,4 @@
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 import { assertEquivalentMeaning } from "../../../support/identity-equivalence.js";
 import assert from 'node:assert/strict';
 import test from 'node:test';
@@ -51,7 +52,7 @@ test('eligibility, mapped overrides and malformed stored state reject atomically
  }
  assert.throws(()=>p.editLegendBlock({target:'p',channel:'size',symbol:{size:20}}),/mapped size/);
  assert.throws(()=>p.editScale({id:'size',domain:['C','B','A']}),/identical ordered domains/);
- assert.equal(JSON.stringify(p),before);
+ assertStateUnchanged(p, before);
  const cfg=structuredClone(p.materializationConfigs);cfg.guides.legend.series.sizeAreas[1]=99;
  assert.throws(()=>serializeProgram(p._clone({materializationConfigs:cfg})),/Stale combined/);
  const ordinary=source().createLegend();assertEquivalentMeaning(source().createLegend({combine:'separate'}).graphicSpec,ordinary.graphicSpec);
@@ -70,7 +71,7 @@ test('combined eligibility rejects different fields, continuous size and ambiguo
  assert.equal(targeted.guideConfigs.legend.series.target,'p');
  const before=JSON.stringify(targeted);
  assert.throws(()=>targeted.editLegend({combine:'unknown'}),/combine/);
- assert.equal(JSON.stringify(targeted),before);
+ assertStateUnchanged(targeted, before);
 });
 test('combining local anchors preserves authored intent and rejects conflicts atomically',()=>{
  const separate=source().createLegend({channels:['shape']}).createLegend({channels:['size']});
@@ -78,9 +79,9 @@ test('combining local anchors preserves authored intent and rejects conflicts at
  assert.equal(ordinary.guideConfigs.legend.series.combine,'size-shape');
  assert.equal(ordinary.guideConfigs.legend.series.blockOverrides,undefined);
  const conflict=separate.editLegendBlock({target:'p',channel:'shape',position:'top-left'})
-  .editLegendBlock({target:'p',channel:'size',position:'bottom-right'}),before=JSON.stringify(conflict);
+  .editLegendBlock({target:'p',channel:'size',position:'bottom-right'}),before=stateSnapshot(conflict);
  assert.throws(()=>conflict.editLegend({combine:'size-shape'}),/conflicts on position/);
- assert.equal(JSON.stringify(conflict),before);
+ assertStateUnchanged(conflict, before);
  const moved=conflict.editLegend({combine:'size-shape',position:'right'});
  assert.equal(moved.guideConfigs.legend.series.blockOverrides,undefined);
  assert.equal(moved.guideConfigs.legendGroups.p.placement.position,'right');

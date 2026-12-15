@@ -9,6 +9,7 @@ import {
 } from "../../../../src/layout/canvas.js";
 
 import { resolveSingleHorizontalLegendPlacement } from "../../../../src/layout/legendLane.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 const canvas = { width: 100, height: 80 };
 
@@ -58,7 +59,7 @@ test("Measured guide failures permit immutable retries preserving a small inner 
   const labels = ["Long category label alpha", "Long category label beta"];
   const source = chart().createCanvas({ layout: "strict", width: 130, height: 130, margin: 50 })
     .createData({ values: labels.flatMap((x, i) => labels.map((y, j) => ({ x, y, z: i + j }))) });
-  const before = JSON.stringify(source);
+  const before = stateSnapshot(source);
   const create = program => program.createHeatmap({
     x: "x", y: "y", color: { field: "z", fieldType: "quantitative" },
     guides: {
@@ -94,7 +95,7 @@ test("Measured guide failures permit immutable retries preserving a small inner 
   const bounds = resolveGraphicBounds(result);
   assert.ok(Math.abs(bounds.width - 30) < 1e-9);
   assert.ok(Math.abs(bounds.height - 30) < 1e-9);
-  assert.equal(JSON.stringify(source), before);
+  assertStateUnchanged(source, before);
   assert.deepEqual(create(candidate).graphicSpec, result.graphicSpec);
 });
 

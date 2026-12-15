@@ -2,6 +2,7 @@ import { assertEquivalentMeaning } from "../../../support/identity-equivalence.j
 import assert from "node:assert/strict";
 import test from "node:test";
 import { chart } from "../../../../src/index.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 const longRows = [
   { dimension: "speed", value: 0.4, series: "A" },
@@ -133,11 +134,11 @@ test("rejects incomplete, duplicate, nonfinite, and ambiguous Radar rows atomica
   ];
   for (const rows of invalidRows) {
     const source = base(rows);
-    const before = JSON.stringify(source);
+    const before = stateSnapshot(source);
     assert.throws(() => source.createRadarPlot({
       category: "dimension", value: "value", groupBy: "series", order
     }));
-    assert.equal(JSON.stringify(source), before);
+    assertStateUnchanged(source, before);
   }
   assert.throws(
     () => base().createRadarPlot({

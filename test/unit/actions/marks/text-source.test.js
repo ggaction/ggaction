@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { chart } from "../../../../src/index.js";
+import { assertRefusedUntouched, assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 const values = [
   { x: 1, y: 3, x2: 2, y2: 4, category: "A", row: "R", label: "Alpha" },
@@ -94,7 +95,7 @@ test("explicit polar point source uses final anchors without Cartesian inference
 
 test("invalid explicit sources and source/data conflicts reject immutably", () => {
   const p = recipes[0].complete(recipes[0].create(data())).createLineMark({ id: "line" });
-  const before = JSON.stringify(p);
+  const before = stateSnapshot(p);
   for (const source of ["", null, undefined, 5, "bad.id"]) {
     assert.throws(() => p.createTextMark({ source }), /Text source id/);
   }
@@ -112,7 +113,7 @@ test("invalid explicit sources and source/data conflicts reject immutably", () =
   const text = p.createTextMark({ source: "point", text: "ok" });
   assert.throws(() => text.createTextMark({ id: "nested", source: "text" }), /Unknown text source target/);
   assert.throws(() => text.editTextMark({ source: "point", dx: 2 }), /source/);
-  assert.equal(JSON.stringify(p), before);
+  assertStateUnchanged(p, before);
 });
 
 test("source labels replay new scale bindings, and their drawn source keeps its positions", () => {
@@ -128,9 +129,7 @@ test("source labels replay new scale bindings, and their drawn source keeps its 
     edited.graphicSpec.objects.point.items[1].properties.x + 2);
   // A drawn source point needs its y: removing it is refused and nothing
   // changes, and a replacement y moves the labels with the points.
-  const snapshot = JSON.stringify(moved);
-  assert.throws(() => moved.removeEncoding({ target: "point", channel: "y" }), /cannot remove the y position/);
-  assert.equal(JSON.stringify(moved), snapshot);
+  assertRefusedUntouched(moved, () => moved.removeEncoding({ target: "point", channel: "y" }), /cannot remove the y position/);
   const replaced = moved.encodeY({ target: "point", field: "x" });
   assert.equal(replaced.graphicSpec.objects.text.items[0].properties.y,
     replaced.graphicSpec.objects.point.items[0].properties.y);

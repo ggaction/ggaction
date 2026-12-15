@@ -7,6 +7,7 @@ import { layoutHierarchyPartition } from "../../../src/grammar/hierarchy/partiti
 import { hierarchyRows } from "../../oracles/hierarchy.js";
 import { integerHierarchyPartition } from "../../oracles/hierarchy-partition.js";
 import { within } from "../../support/numeric-assertions.js";
+import { assertStateUnchanged, stateSnapshot } from "../../support/program-state.js";
 
 const close = within(2e-15);
 const projection = nodes => nodes.map(({ key, u0, u1, residualStart }) => ({ key, u0, u1, residualStart }));
@@ -90,9 +91,9 @@ test("explicit compensated hierarchy arithmetic preserves small weights without 
 });
 
 test("partition rejects invalid options and models with cumulative bounds while preserving callers", () => {
-  const model = normalizeHierarchyNodes(hierarchyRows), before = JSON.stringify(model), result = layoutHierarchyPartition(model);
+  const model = normalizeHierarchyNodes(hierarchyRows), before = stateSnapshot(model), result = layoutHierarchyPartition(model);
   assert.ok(Object.isFrozen(result.nodes[0]) && Object.isFrozen(result.nodes[0].sourceRows));
-  assert.equal(JSON.stringify(model), before);
+  assertStateUnchanged(model, before);
   for (const options of [null, { padding: 1 }, { orientation: "vertical" }, { maxNodes: 2 }, { maxNodes: 0 }]) {
     assert.throws(() => layoutHierarchyPartition(model, options));
   }

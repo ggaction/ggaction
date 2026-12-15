@@ -3,6 +3,7 @@ import test from "node:test";
 import { chart } from "../../../../src/index.js";
 import { chart as basicChart } from "../../../../src/basic.js";
 import { hasAction } from "../../../../src/core/programActions.js";
+import { assertRefusedUntouched } from "../../../support/program-state.js";
 
 const rows = [
   { x: 1, y: 2, group: "a", amount: 2 },
@@ -135,9 +136,7 @@ test("rejects ambiguity, selector conflicts, wrong channels, orphan scales, and 
     [two, value => value.editColorScale({ target: "missing", reverse: true }), /Unknown mark/],
     [two, value => value.editColorScale({ target: "first", nice: true }), /Unknown.*nice/]
   ]) {
-    const before = JSON.stringify(program);
-    assert.throws(() => call(program), pattern);
-    assert.equal(JSON.stringify(program), before);
+    assertRefusedUntouched(program, () => call(program), pattern);
   }
   assert.deepEqual(two.editColorScale({ target: "first" }).semanticSpec.scales, two.semanticSpec.scales,
     "an edit that states nothing changes nothing");

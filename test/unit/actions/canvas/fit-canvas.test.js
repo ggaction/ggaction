@@ -8,6 +8,7 @@ import { getErrorDetails } from "../../../../src/diagnostics.js";
 import { canvasRebuildCount } from "../../../../src/materialization/planner.js";
 import { resolveConcreteGraphicBounds } from "../../../../src/grammar/schemas/graphicBounds.js";
 import { hasAction } from "../../../../src/core/programActions.js";
+import { assertStateUnchanged } from "../../../support/program-state.js";
 
 function authoredChart() {
   return chart()
@@ -48,7 +49,7 @@ test("fits existing layout resources by shrinking margins on a fixed Canvas", ()
     fitted.trace.children.at(-1).children.map(child => child.op),
     ["editCanvas"]
   );
-  assert.equal(JSON.stringify(source), snapshot);
+  assertStateUnchanged(source, snapshot);
 });
 
 test("converges exactly when the same fitting policy is repeated", () => {
@@ -68,7 +69,7 @@ test("reports or rejects an unsatisfied minimum plot without partial state", () 
     () => source.fitCanvas({ minPlotWidth: 1000 }),
     /fitCanvas overflow: plot width .* is smaller than minPlotWidth 1000/u
   );
-  assert.equal(JSON.stringify(source), snapshot);
+  assertStateUnchanged(source, snapshot);
 
   const reported = source.fitCanvas({
     minPlotWidth: 1000,

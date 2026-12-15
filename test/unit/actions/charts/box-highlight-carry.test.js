@@ -3,6 +3,7 @@ import test from "node:test";
 
 import { chart } from "../../../../src/index.js";
 import { renderToSVG } from "../../../../src/renderers/svg.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 // A highlight on a box plot colours the box and what the box owns (its
 // outliers). A later revision of what the box measures, or of how, keeps it:
@@ -35,7 +36,7 @@ test("a highlighted box keeps its highlight, outliers included, through a revisi
   // The KR outlier is red and the other category's is not: the highlight reaches owned marks.
   assert.deepEqual(outlierFills(highlighted).sort(), ["#111111", "#dc2626"]);
   for (const [name, revise] of Object.entries(REVISIONS)) {
-    const before = JSON.stringify(highlighted.semanticSpec);
+    const before = stateSnapshot(highlighted.semanticSpec);
     const appended = revise(highlighted);
     const fresh = highlight(revise(box()));
     assert.equal(renderToSVG(appended), renderToSVG(fresh), name);
@@ -43,6 +44,6 @@ test("a highlighted box keeps its highlight, outliers included, through a revisi
     if (appended.graphicSpec.objects.mOutliers !== undefined) {
       assert.deepEqual(outlierFills(appended), outlierFills(fresh), name);
     }
-    assert.equal(JSON.stringify(highlighted.semanticSpec), before, `${name} leaves the earlier chart`);
+    assertStateUnchanged(highlighted.semanticSpec, before, `${name} leaves the earlier chart`);
   }
 });

@@ -5,6 +5,7 @@ import { chart as basicChart } from '../../../../src/basic.js';
 import { serializeProgram, deserializeProgram } from '../../../../src/persistence.js';
 import { renderToSVG } from '../../../../src/renderers/svg.js';
 import { resolveBarItems } from '../../../../src/materialization/selection/items/bar.js';
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 const values = [{ X: 1, Y: 2, C: 'A' }, { X: 2, Y: 6, C: 'A' },
   { X: 1, Y: 10, C: 'B' }, { X: 9, Y: 3, C: 'A' }, { X: 10, Y: 7, C: 'B' }];
@@ -17,7 +18,7 @@ const bars = p => p.graphicSpec.objects.bars.items.map(i => i.properties);
 
 test('binned aggregate bars fill exact intervals and keep independent measure/color cells', () => {
   for (const factory of [chart, basicChart]) {
-    const before = base(factory), snapshot = JSON.stringify(before);
+    const before = base(factory), snapshot = stateSnapshot(before);
     for (const [op, heights] of Object.entries({ mean: [120, 300, 90, 210], median: [120, 300, 90, 210],
       sum: [240, 300, 90, 210], min: [60, 300, 90, 210], max: [180, 300, 90, 210] })) {
       const p = before.createBarPlot(options(op));
@@ -30,7 +31,7 @@ test('binned aggregate bars fill exact intervals and keep independent measure/co
       assert.match(renderToSVG(p), /<rect/);
       assert.deepEqual(deserializeProgram(serializeProgram(p)).graphicSpec, p.graphicSpec);
     }
-    assert.equal(JSON.stringify(before), snapshot);
+    assertStateUnchanged(before, snapshot);
   }
 });
 
@@ -69,10 +70,10 @@ test('measure-first and bin-first authoring converge and invalid transitions are
   assert.deepEqual(a.semanticSpec.layers, b.semanticSpec.layers);
   assert.deepEqual(a.resolvedScales, b.resolvedScales);
   assert.deepEqual(a.graphicSpec, b.graphicSpec);
-  const before = JSON.stringify(a);
+  const before = stateSnapshot(a);
   assert.throws(() => a.encodeX({ ...x, weight: { field: 'Y', kind: 'frequency' } }), /weights require count/);
   assert.throws(() => a.encodeY({ field: 'Y', aggregate: 'bad' }), /Unsupported aggregate/);
-  assert.equal(JSON.stringify(a), before);
+  assertStateUnchanged(a, before);
 });
 
 test('binned aggregates preserve native missing, signed and parameterized statistic policies', () => {

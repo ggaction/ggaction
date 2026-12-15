@@ -7,6 +7,7 @@ import {decodeAnimationEnvelope,encodeAnimationEnvelope} from '../../../src/anim
 import {exportTransitionPlan,restoreTransitionPlan,transitionResources} from '../../../src/animation/planner.js';
 import {animationResourceAccounting} from '../../../src/animation/resources.js';
 import {partitionFrameEndpoints} from '../../support/partition-frames.js';
+import { assertStateUnchanged } from "../../support/program-state.js";
 const limits={maxEndpointNodes:200002,maxOutputNodes:100001},options={durationMs:100,easing:'linear'};
 const points=(count=2,make=chart)=>make().createCanvas({width:200,height:160,margin:20,plotBorder:false})
  .createData({id:'rows',keyField:'id',values:Array.from({length:count},(_,id)=>({id,x:(id+1)/(count+1),y:(count-id)/(count+1)}))})
@@ -39,7 +40,7 @@ test('explicit limits validate exact safe bounds own undefined and complete endp
  assert.throws(()=>prepare(from,from,{maxEndpointNodes:1}),/endpoint (?:nodes|size)/);
  assert.throws(()=>prepare(from,from,{maxOutputNodes:1}),/endpoint (?:nodes|size)/);
  let reads=0;assert.throws(()=>planTransition({from,to:from,options:{...options,get maxOutputNodes(){reads++;return 100001;}}}),/accessors/);assert.equal(reads,0);
- assert.equal(JSON.stringify(from),before);
+ assertStateUnchanged(from, before);
  const large=points(5000);assert.throws(()=>prepare(large,large,{}),/endpoint (?:nodes|size)/);
  const plan=prepare(large);assert.equal(plan.version,4);assert.equal(sampleTransition(plan,50).scene.nodes.length,5001);
  assert.throws(()=>prepare(large,large,{maxEndpointNodes:10001}),/endpoint (?:nodes|size)/);

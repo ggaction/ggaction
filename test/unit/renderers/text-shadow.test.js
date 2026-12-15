@@ -11,6 +11,7 @@ import { prepareTextGlyphMask } from "../../../src/renderers/textGlyphMask.js";
 import { renderToPNGBuffer } from "../../../src/renderers/png.js";
 import { renderToPDFBuffer } from "../../../src/renderers/pdf.js";
 import { serializeGraphic, deserializeGraphic } from "../../../src/persistence.js";
+import { assertStateUnchanged, stateSnapshot } from "../../support/program-state.js";
 
 const bytes = readFileSync(new URL("../../fixtures/fonts/metric-fixture.ttf", import.meta.url));
 const font = { contentHash: createHash("sha256").update(bytes).digest("hex"), mimeType: "font/ttf", byteLength: bytes.length,
@@ -39,7 +40,7 @@ test("ink measurement uses literal embedded outlines and each authored line orig
 });
 
 test("Text shadow preserves actual glyph holes and source opacity with one shared Canvas/PNG payload", async () => {
-  const p = program({ opacity: .5 }), snapshot = JSON.stringify(p), fonts = await prepare(p);
+  const p = program({ opacity: .5 }), snapshot = stateSnapshot(p), fonts = await prepare(p);
   const shadows = await prepareShadowRendering(p, { fonts, createCanvas, decode });
   try {
     const canvas = createCanvas(1,1), context = canvas.getContext("2d");
@@ -52,7 +53,7 @@ test("Text shadow preserves actual glyph holes and source opacity with one share
     assert.deepEqual(png.buffer, await canvas.encode("png"));
     assert.deepEqual((await renderToPNGBuffer(deserializeGraphic(serializeGraphic(p)))).buffer, png.buffer);
     assert.equal(Buffer.from((await renderToPDFBuffer(p)).buffer).subarray(0,4).toString(), "%PDF");
-    assert.equal(JSON.stringify(p), snapshot);
+    assertStateUnchanged(p, snapshot);
   } finally { shadows.dispose(); fonts.dispose(); }
 });
 

@@ -6,6 +6,7 @@ import { serializeProgram, deserializeProgram } from "../../../../src/persistenc
 import { deriveSummaryRows, normalizeSummaryTransform } from "../../../../src/grammar/summary.js";
 import { validateBootstrapDrawCount } from "../../../../src/grammar/statistics/confidenceInterval.js";
 import { hasAction } from "../../../../src/core/programActions.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 const groups = [[0, 0, 1, 2, 30], [1, 2, 2, 3, 35], [0, 1, 4, 5, 40], [2, 3, 5, 8, 45], [1, 2, 6, 10, 50]];
 const rows = groups.flatMap((values, group) => values.map(value => ({ group, value })));
@@ -139,9 +140,9 @@ test("supports immutable focused edits, source revisions and rematerialization",
 
 test("normalizes raw transform evaluation without changing caller-owned definitions", () => {
   const transform = { type: "summary", groupBy: ["group"], aggregates };
-  const snapshot = JSON.stringify(transform);
+  const snapshot = stateSnapshot(transform);
   assert.deepEqual(deriveSummaryRows(rows, transform), expected);
-  assert.equal(JSON.stringify(transform), snapshot);
+  assertStateUnchanged(transform, snapshot);
   assert.deepEqual(deriveSummaryRows(rows, normalizeSummaryTransform(transform)), expected);
 });
 

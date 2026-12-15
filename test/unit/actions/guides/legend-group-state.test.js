@@ -7,6 +7,7 @@ import { validateLegendGroupState } from "../../../../src/grammar/legendGroups.j
 import { collectGuideConfigReferences } from "../../../../src/core/resourceReferences.js";
 import { getErrorDetails } from "../../../../src/core/diagnostics.js";
 import { within } from "../../../support/numeric-assertions.js";
+import { assertStateUnchanged } from "../../../support/program-state.js";
 
 const values = [{ x: 1, y: 2, g: "A", n: 1 }, { x: 2, y: 3, g: "B", n: 2 }];
 function base(width = 1000) {
@@ -25,7 +26,7 @@ test("group intent is immutable, single-owned and inherited by newly created mem
   at.x = 900;
   assert.deepEqual(group(q), { placement: { at: { x: 20, y: 30 } }, blockLayout: "column" });
   assert.equal(group(q).members, undefined);
-  assert.equal(JSON.stringify(p), snapshot);
+  assertStateUnchanged(p, snapshot);
   assert.ok(Object.isFrozen(group(q).placement.at));
   const refs = collectGuideConfigReferences(q);
   assert.ok(refs.some(r => r.kind === "mark" && r.id === "points" && r.path.includes("legendGroups")));
@@ -37,7 +38,7 @@ test("explicit group transitions preserve policy and reject conflicting new memb
   const snapshot = JSON.stringify(p);
   assert.throws(() => p.createLegend({ channels: ["size"], position: "bottom-right" }), /conflicts/);
   assert.throws(() => p.createLegend({ channels: ["size"], blockLayout: "column" }), /conflicts/);
-  assert.equal(JSON.stringify(p), snapshot);
+  assertStateUnchanged(p, snapshot);
   const q = p.createLegend({ channels: ["size"] }).editLegendLayout({ at: { x: 0, y: 0 } });
   assert.deepEqual(group(q), { placement: { at: { x: 0, y: 0 } }, blockLayout: "row" });
   const r = q.editLegendLayout({ position: "bottom-left" });
@@ -100,7 +101,7 @@ test("ambiguous target groups require an explicit target and failed opt-in leave
     .encodeColor({ field: "g" }).createLegend({ channels: ["color"] });
   const before = JSON.stringify(p);
   assert.throws(() => p.editLegendLayout({ at: { x: 0, y: 0 } }), /target|ambiguous/);
-  assert.equal(JSON.stringify(p), before);
+  assertStateUnchanged(p, before);
   const q = p.editLegendLayout({ target: "points", at: { x: 20, y: 20 } });
   assert.ok(q.guideConfigs.legendGroups.points);
   assert.equal(q.guideConfigs.legendGroups.other, undefined);

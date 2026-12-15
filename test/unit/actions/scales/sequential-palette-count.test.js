@@ -4,6 +4,7 @@ import test from "node:test";
 
 import { chart } from "../../../../src/index.js";
 import { chart as basicChart } from "../../../../src/basic.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 const VALUES = Object.freeze([
   Object.freeze({ x: 1, y: 2, value: 0, group: "A" }),
@@ -112,7 +113,7 @@ test("continuous field color and stroke preserve palette descriptor parity throu
       } })]
     ];
     for (const [factory, assign] of consumers) {
-      const before = base(factory), snapshot = JSON.stringify(before);
+      const before = base(factory), snapshot = stateSnapshot(before);
       const a = assign(before, top), b = assign(before, nested);
       assert.deepEqual(a.semanticSpec, b.semanticSpec);
       assert.deepEqual(a.resolvedScales, b.resolvedScales);
@@ -120,7 +121,7 @@ test("continuous field color and stroke preserve palette descriptor parity throu
       assert.ok(Object.values(a.resolvedScales).some(scale => scale.range.length === 64));
       const fewer = assign(before, { ...common, palette: { ...palette, count: 2 } });
       assert.notDeepEqual(a.graphicSpec, fewer.graphicSpec);
-      assert.equal(JSON.stringify(before), snapshot);
+      assertStateUnchanged(before, snapshot);
       assert.deepEqual(a.semanticSpec.datasets[0].values, rows);
     }
     for (const factory of [chart, basicChart]) {

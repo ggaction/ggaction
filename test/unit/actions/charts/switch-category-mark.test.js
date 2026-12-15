@@ -4,6 +4,7 @@ import test from "node:test";
 import { chart } from "ggaction";
 import { chart as basic } from "ggaction/basic";
 import { hasAction } from "../../../../src/core/programActions.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 const rows = [
   { team: "A", score: 3 }, { team: "A", score: 7 }, { team: "B", score: 8 }
@@ -47,14 +48,14 @@ test("the full program switches geometry without rebuilding a summary or losing 
 
 test("reject unsupported changes without altering the input", () => {
   const p = bars();
-  const original = JSON.stringify([p.semanticSpec, p.graphicSpec, p.trace]);
+  const original = stateSnapshot([p.semanticSpec, p.graphicSpec, p.trace]);
   for (const options of [{}, { to: "point", radius: 0 },
     { to: "point", target: "other" }, { to: "point", typo: 1 }]) {
     assert.throws(() => p.switchCategoryMark(options));
   }
   // Bars asked to be bars are the chart as it is.
   assert.deepEqual(p.switchCategoryMark({ to: "bar" }).graphicSpec, p.graphicSpec);
-  assert.equal(JSON.stringify([p.semanticSpec, p.graphicSpec, p.trace]), original);
+  assertStateUnchanged([p.semanticSpec, p.graphicSpec, p.trace], original);
   // A plot the pair does not switch is redrawn as switchMark redraws it.
   const raw = chart().createCanvas().createData({ id: "raw", values: rows })
     .createScatterPlot({ id: "scores", x: { field: "team", fieldType: "nominal" }, y: "score", guides: false });
@@ -124,7 +125,7 @@ test("rejects unsupported layers and invalid styles atomically", () => {
   ]) {
     const before = JSON.stringify([source.semanticSpec, source.graphicSpec, source.resolvedScales, source.trace]);
     assert.throws(() => source.switchCategoryMark(options));
-    assert.equal(JSON.stringify([source.semanticSpec, source.graphicSpec, source.resolvedScales, source.trace]), before);
+    assertStateUnchanged([source.semanticSpec, source.graphicSpec, source.resolvedScales, source.trace], before);
   }
   // Any other kind is redrawn as switchMark redraws it.
   assert.equal(b.switchCategoryMark({ to: "line" }).semanticSpec.layers[0].mark.type, "line");
@@ -180,7 +181,7 @@ test("an existing named table is never mistaken for a temporary dot summary", ()
   const source = chart().createCanvas().createData({ id: "raw", values: rows })
     .createData({ id: "teamsSummaryData", values: rows })
     .createBarPlot({ id: "teams", data: "raw", x: "team", y: "score", guides: false });
-  const before = JSON.stringify([source.semanticSpec, source.graphicSpec, source.trace]);
+  const before = stateSnapshot([source.semanticSpec, source.graphicSpec, source.trace]);
   assert.throws(() => source.switchCategoryMark({ to: "point" }), /already exists/);
-  assert.equal(JSON.stringify([source.semanticSpec, source.graphicSpec, source.trace]), before);
+  assertStateUnchanged([source.semanticSpec, source.graphicSpec, source.trace], before);
 });

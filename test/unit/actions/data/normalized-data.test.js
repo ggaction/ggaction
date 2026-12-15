@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { chart } from "../../../../src/index.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 function values(program, id, field) {
   return program.semanticSpec.datasets
@@ -131,7 +132,7 @@ test("createNormalizedData rejects invalid definitions and source values atomica
     id: "source",
     values: [{ group: "A", t: 1, x: -1 }, { group: "A", t: 2, x: 2 }]
   });
-  const snapshot = JSON.stringify(source);
+  const snapshot = stateSnapshot(source);
   const cases = [
     [{ id: "share", field: "x", as: "result", method: "share" }, /negative/],
     [{
@@ -161,7 +162,7 @@ test("createNormalizedData rejects invalid definitions and source values atomica
   ];
   for (const [options, error] of cases) {
     assert.throws(() => source.createNormalizedData(options), error);
-    assert.equal(JSON.stringify(source), snapshot);
+    assertStateUnchanged(source, snapshot);
   }
 });
 

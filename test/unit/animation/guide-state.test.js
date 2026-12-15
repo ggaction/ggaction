@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { normalizeGuideAnimationState, normalizeGuideIdentity, guideAnimationKey, prepareGuideInterpolation, sampleGuideInterpolation, resolveGuideAnimationGeometry, guideAnimationMatchesNode, isGuideAnimationFallbackReason } from "../../../src/grammar/animation/guideState.js";
+import { assertStateUnchanged } from "../../support/program-state.js";
 const identity = (component, value = 5, line = 0) => ({ namespaces: [], owner: "main", component, value, line });
 const frame = { x: 20, y: 30, width: 200, height: 100 };
 const scale = { type: "linear", domain: [0, 10], range: [20, 220] };
@@ -16,7 +17,7 @@ test("native Cartesian tick sampling preserves typed value and maps the intermed
   assert.equal(result.state.mapping.value, 5);
   assert.deepEqual(result.state.mapping.scale.domain, [0, 15]);
   assert.notEqual(result.properties.x1, (resolveGuideAnimationGeometry(a).properties.x1 + resolveGuideAnimationGeometry(b).properties.x1) / 2);
-  assert.equal(JSON.stringify([a, b]), before);
+  assertStateUnchanged([a, b], before);
   assert.ok(Object.isFrozen(result.state.mapping.scale.domain));
 });
 

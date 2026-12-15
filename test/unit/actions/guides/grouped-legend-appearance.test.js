@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { chart } from "../../../../src/index.js";
 import { serializeProgram, deserializeProgram } from "../../../../src/persistence.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 function base() {
   return chart().createCanvas({ width: 1200, height: 1000, margin: 300 })
@@ -35,7 +36,7 @@ function symbols(p) {
 test("group opt-in preserves inherited typography and sample paint on every anchor", () => {
   const p = base().createLegend({ channels: ["color", "size"], labels, titleStyle })
     .editLegendBlock({ target: "points", channel: "size", symbol: { fill: "#aabbcc", opacity: 0.4 } });
-  const snapshot = JSON.stringify(p), expectedSymbols = symbols(p);
+  const snapshot = stateSnapshot(p), expectedSymbols = symbols(p);
   assertAppearance(p);
   for (const position of ["top-left", "top-right", "bottom-left", "bottom-right", "left", "right", "top", "bottom"]) {
     const q = p.editLegendLayout({ position, blockLayout: "row" });
@@ -43,7 +44,7 @@ test("group opt-in preserves inherited typography and sample paint on every anch
     assert.deepEqual(symbols(q), expectedSymbols);
   }
   assertAppearance(p.editLegendLayout({ at: { x: 12, y: 14 } }));
-  assert.equal(JSON.stringify(p), snapshot);
+  assertStateUnchanged(p, snapshot);
 });
 
 test("group creation and later appearance edits keep the categorical-size owner", () => {

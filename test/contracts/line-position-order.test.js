@@ -12,6 +12,7 @@ import {
   createMockCanvasContext,
   findCanvasCalls
 } from "../support/canvas.js";
+import { assertStateUnchanged, stateSnapshot } from "../support/program-state.js";
 
 const rows = Object.freeze([
   Object.freeze({ x: 1, y: 2, series: "A" }),
@@ -75,7 +76,7 @@ test("converges across all position, color, and stroke-dash authoring orders", (
     assert.deepEqual(program.resolvedScales, reference.resolvedScales);
     assert.deepEqual(program.graphicSpec, reference.graphicSpec);
   }
-  assert.equal(JSON.stringify(initial), before);
+  assertStateUnchanged(initial, before);
 });
 
 test("preserves constant stroke dash before, between, and after position assignments", () => {
@@ -93,7 +94,7 @@ test("preserves constant stroke dash before, between, and after position assignm
     assert.deepEqual(result.graphicSpec, reference.graphicSpec);
     assert.equal(result.graphicSpec.objects.line.items.length, 2);
   }
-  assert.equal(JSON.stringify(initial), before);
+  assertStateUnchanged(initial, before);
 });
 
 test("converges for quantitative x then y and y then x", () => {
@@ -135,7 +136,7 @@ test("keeps grouped quantitative lines independent of position action order", ()
 
 test("explicit aggregate Y groups a quantitative X partial by exact positions", () => {
   const partial = base().encodeX({ field: "x", target: "line", scale: { domain: [1, 2] } });
-  const before = JSON.stringify(partial);
+  const before = stateSnapshot(partial);
   const next = partial.encodeY({ field: "y", aggregate: "mean", target: "line", scale: { nice: false, zero: false } });
   assert.equal(next.semanticSpec.layers[0].encoding.x.bin, undefined);
   assert.equal(next.semanticSpec.layers[0].encoding.y.aggregate, "mean");
@@ -143,7 +144,7 @@ test("explicit aggregate Y groups a quantitative X partial by exact positions", 
   assert.deepEqual(next.graphicSpec.objects.line.items[0].properties.commands, [
     { op: "M", x: 20, y: 160 }, { op: "L", x: 220, y: 20 }
   ]);
-  assert.equal(JSON.stringify(partial), before);
+  assertStateUnchanged(partial, before);
 });
 
 test("preserves temporal aggregate line behavior", () => {

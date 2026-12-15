@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { chart, hconcat, vconcat } from "../../../src/index.js";
+import { assertStateUnchanged, stateSnapshot } from "../../support/program-state.js";
 
 function pointChart(options = {}) {
   const program = chart()
@@ -31,8 +32,8 @@ function facetSource() {
 test("applies a descendant theme without mutating composition inputs", () => {
   const left = pointChart();
   const right = pointChart({ fill: "#0000ff" });
-  const leftSnapshot = JSON.stringify(left);
-  const rightSnapshot = JSON.stringify(right);
+  const leftSnapshot = stateSnapshot(left);
+  const rightSnapshot = stateSnapshot(right);
   const pair = hconcat({
     id: "pair",
     programs: [{ id: "left", program: left }, { id: "right", program: right }]
@@ -58,8 +59,8 @@ test("applies a descendant theme without mutating composition inputs", () => {
     themed.materializationConfigs.theme.descendantFrames.map(frame => frame.owner),
     ["composition:pair"]
   );
-  assert.equal(JSON.stringify(left), leftSnapshot);
-  assert.equal(JSON.stringify(right), rightSnapshot);
+  assertStateUnchanged(left, leftSnapshot);
+  assertStateUnchanged(right, rightSnapshot);
 });
 
 test("limits composition self themes to the root Canvas", () => {
@@ -253,8 +254,8 @@ test("propagates one ancestor theme through nested facet and repeat compositions
     channel: "x",
     fields: ["x", "y"]
   });
-  const facetedSnapshot = JSON.stringify(faceted);
-  const repeatedSnapshot = JSON.stringify(repeated);
+  const facetedSnapshot = stateSnapshot(faceted);
+  const repeatedSnapshot = stateSnapshot(repeated);
   const nested = hconcat({
     id: "nested",
     programs: [
@@ -300,8 +301,8 @@ test("propagates one ancestor theme through nested facet and repeat compositions
       );
     }
   }
-  assert.equal(JSON.stringify(faceted), facetedSnapshot);
-  assert.equal(JSON.stringify(repeated), repeatedSnapshot);
+  assertStateUnchanged(faceted, facetedSnapshot);
+  assertStateUnchanged(repeated, repeatedSnapshot);
 });
 
 test("themes default facet headers and preserves explicit header styles", () => {

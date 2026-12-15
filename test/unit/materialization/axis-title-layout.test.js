@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { axisTitleBounds, assertLabelRelativeTitleSide, resolveInferredAxisTitleOffset,
   resolveLabelRelativeAxisTitleOffset } from "../../../src/materialization/guides/axisTitleLayout.js";
 import { within } from "../../support/numeric-assertions.js";
+import { assertStateUnchanged } from "../../support/program-state.js";
 
 const frame = Object.freeze({ x: 100, y: 100, width: 200, height: 100 });
 const profile = Object.freeze({ schemaVersion: 1, id: "exact-title", measurements: [
@@ -21,7 +22,7 @@ test("title bounds use the exact native font query, alignment and baseline", () 
   assert.deepEqual(axisTitleBounds({ x: 10, y: 20 }, style, "T", profile), { left: 0, right: 20, top: 15, bottom: 25 });
   assert.deepEqual(axisTitleBounds({ x: 10, y: 20 }, { ...style, align: "left", baseline: "top" }, "T", profile),
     { left: 10, right: 30, top: 20, bottom: 30 });
-  assert.equal(JSON.stringify({ style, profile }), before);
+  assertStateUnchanged({ style, profile }, before);
 });
 
 test("label-relative title gaps use each physical edge rather than scale direction", () => {
@@ -32,7 +33,7 @@ test("label-relative title gaps use each physical edge rather than scale directi
     close(resolveLabelRelativeAxisTitleOffset(prepared), 42);
     close(resolveLabelRelativeAxisTitleOffset({ ...prepared, scale: { ...scale, range: [...scale.range].reverse() } }), 42);
     close(resolveLabelRelativeAxisTitleOffset({ ...prepared, config: { ...prepared.config, offset: { from: "labels", gap: 0 } } }), 35);
-    assert.equal(JSON.stringify(prepared), before);
+    assertStateUnchanged(prepared, before);
   }
 });
 

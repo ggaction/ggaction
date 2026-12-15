@@ -2,6 +2,7 @@ import { assertEquivalentMeaning } from "../../../support/identity-equivalence.j
 import assert from "node:assert/strict";
 import test from "node:test";
 import { chart } from "../../../../src/index.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 const texts = (p, channel = "x") => p.graphicSpec.objects[`${channel}AxisLabels`].items.map(i => i.properties.text);
 const map = Object.freeze([Object.freeze({ value: 0, label: "0" }), Object.freeze({ value: 20, label: "0.2" }), Object.freeze({ value: 100, label: "1" })]);
 function base() {
@@ -34,7 +35,7 @@ test("focused, grouped and whole-axis edits share continuous map behavior atomic
   assert.deepEqual(texts(edited, "y"), ["0", "0.2", "40", "1"]);
   const direct = base().createAxes({ x: axis(), y: axis() });
   assertEquivalentMeaning(edited.graphicSpec, direct.graphicSpec);
-  assert.equal(JSON.stringify(before), snapshot);
+  assertStateUnchanged(before, snapshot);
   const changed = edited.editXAxisTicksAndLabels({ values: [0, 20, 60, 100] });
   assert.deepEqual(texts(changed), ["0", "0.2", "60", "1"]);
 });
@@ -61,7 +62,7 @@ test("time-axis maps use epoch keys and retain UTC formatting for unmapped insta
 
 test("invalid continuous keys reject without mutating caller data or prior programs", () => {
   const p = base().createXAxis(axis());
-  const snapshot = JSON.stringify(p);
+  const snapshot = stateSnapshot(p);
   for (const value of ["20", true, null, NaN, Infinity, -Infinity]) {
     const labelMap = [{ value, label: "invalid" }];
     assert.throws(() => p.editXAxisLabels({ labelMap }), /finite number|timestamp/);
@@ -69,5 +70,5 @@ test("invalid continuous keys reject without mutating caller data or prior progr
     assert.throws(() => base().createXAxis(axis(labelMap)), /finite number|timestamp/);
   }
   assert.throws(() => p.editXAxisLabels({ labelMap: [{ value: 0, label: "a" }, { value: -0, label: "b" }] }), /duplicate/);
-  assert.equal(JSON.stringify(p), snapshot);
+  assertStateUnchanged(p, snapshot);
 });

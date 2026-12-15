@@ -18,6 +18,7 @@ import {REALISTIC_FACADE_OPTION_RECIPES as facadeRecipes} from "../support/scena
 import {referenceLinearStatistics} from "../oracles/regression-statistics.js";
 import {renderToSVG} from "../../src/renderers/svg.js";
 import { within } from "../support/numeric-assertions.js";
+import { assertStateUnchanged, stateSnapshot } from "../support/program-state.js";
 
 const DATASETS = ["tt-penguins","tt-london-marathon-winners","tt-astronauts",
   "tt-us-births","tt-chocolate-ratings"];
@@ -111,7 +112,7 @@ test("computed, fit, statistics and color additions have actual public 5/3 witne
         upper:(Math.abs(row.value)+1)*1.12}));
       assert.equal(view.provenance.sourceDataset,dataset);
       assert.deepEqual(rows.map(row=>row.sourceRowIndex),view.rows.map(row=>row.sourceRowIndex));
-      const sourceSnapshot=JSON.stringify(rows);
+      const sourceSnapshot=stateSnapshot(rows);
       let program=chart().createCanvas({width:1200,height:800,margin:100})
         .createData({id:"analysisRows",values:rows})
         .createScatterPlot({id:"observations",x:{field:"positiveX",scale:{id:"observation-x",type:"pow",exponent:2}},
@@ -133,7 +134,7 @@ test("computed, fit, statistics and color additions have actual public 5/3 witne
         .createRegressionData({id:"alternateFit",source:"analysisRows",x:"positiveY",y:"positiveX",interval:false})
         .editRegressionStatisticsData({target:"statistics",source:"alternateFit"});
       assert.deepEqual(program.semanticSpec.datasets[0].values,rows);
-      assert.equal(JSON.stringify(rows),sourceSnapshot);
+      assertStateUnchanged(rows, sourceSnapshot);
       const rounded=program.semanticSpec.datasets.find(data=>data.transform?.[0]?.as==="lowerValue").values;
       rounded.forEach((row,index)=>assert.equal(row.lowerValue,Math.floor(rows[index].positiveY)));
       const statistics=program.semanticSpec.datasets.find(data=>data.transform?.[0]?.type==="regressionStatistics").values[0];

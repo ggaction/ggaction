@@ -8,6 +8,7 @@ import { normalizeProjectionOptions } from "../../../src/grammar/geo/projectionO
 import { normalizeGeoAnchorState, resolveGeoAnchorState, prepareGeoAnchorInterpolation, sampleGeoAnchorInterpolation } from "../../../src/grammar/animation/geoAnchor.js";
 import { projectGeoAnnotationAnimation, normalizeGeoAnnotationPresentation, resolveGeoAnnotationPresentation } from "../../../src/materialization/animation/geoAnnotation.js";
 import { within } from "../../support/numeric-assertions.js";
+import { assertStateUnchanged, stateSnapshot } from "../../support/program-state.js";
 
 const feature = (id, geometry) => ({ type: "Feature", id, properties: { id }, geometry });
 const point = (id, x, y) => feature(id, { type: "Point", coordinates: [x, y] });
@@ -179,7 +180,7 @@ test("camera, source and key incompatibilities retain explicit crossfade reasons
 });
 
 test("closed anchor admission rejects malformed, ambiguous and unbounded stored inputs without getters", () => {
-  const input = project(annotation()).state, before = JSON.stringify(input);
+  const input = project(annotation()).state, before = stateSnapshot(input);
   const mutations = [
     value => { value.version = "native-geo-anchor@99"; }, value => { value.extra = true; },
     value => { delete value.feature; }, value => { value.anchor.position = undefined; },
@@ -202,7 +203,7 @@ test("closed anchor admission rejects malformed, ambiguous and unbounded stored 
   assert.throws(() => sampleGeoAnchorInterpolation(copy(prepareGeoAnchorInterpolation(input, input)), .5), /authentic/);
   const track = prepareGeoAnchorInterpolation(input, input);
   for (const time of [-.01, 1.01, NaN, Infinity, "0.5"]) assert.throws(() => sampleGeoAnchorInterpolation(track, time));
-  assert.equal(JSON.stringify(input), before);
+  assertStateUnchanged(input, before);
 });
 
 test("feature admission rejects invalid reference, winding and geometry even when clipped", () => {

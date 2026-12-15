@@ -3,6 +3,7 @@ import test from "node:test";
 import { chart } from "../../src/index.js";
 import { renderToSVG } from "../../src/renderers/svg.js";
 import { getErrorDetails } from "../../src/core/diagnostics.js";
+import { assertStateUnchanged, stateSnapshot } from "../support/program-state.js";
 
 function base(labels = false) {
   let program = chart()
@@ -31,7 +32,7 @@ test("filtering a shared position consumer refreshes sibling marks and attached 
   assert.equal(point.y, 150);
   assert.deepEqual(after.graphicSpec, after.editCanvas({ width: 400 }).graphicSpec);
   assert.doesNotThrow(() => renderToSVG(after));
-  assert.equal(JSON.stringify(before), snapshot);
+  assertStateUnchanged(before, snapshot);
 });
 
 for (const [method, property, expected, extra] of [
@@ -75,10 +76,10 @@ for (const channel of ["x", "y", "color", "size", "opacity"]) {
         before = before[method]({ target: "lowPoints", ...options })
           [method]({ target: "highPoints", ...options });
       }
-      const snapshot = JSON.stringify(before);
+      const snapshot = stateSnapshot(before);
       if (channel === "y" && operation === "reassign") {
         assert.throws(() => before[method]({ target: "highPoints", ...options, scale: { id: "separate" } }), /requires one Y scale/);
-        assert.equal(JSON.stringify(before), snapshot);
+        assertStateUnchanged(before, snapshot);
         return;
       }
       if (["x", "y"].includes(channel) && operation === "removeEncoding") {
@@ -86,7 +87,7 @@ for (const channel of ["x", "y", "color", "size", "opacity"]) {
         // removeMark or a reassignment takes the contribution away instead.
         assert.throws(() => before.removeEncoding({ target: "highPoints", channel }), error =>
           getErrorDetails(error)?.reason === "position-required");
-        assert.equal(JSON.stringify(before), snapshot);
+        assertStateUnchanged(before, snapshot);
         return;
       }
       const after = operation === "removeMark"
@@ -101,7 +102,7 @@ for (const channel of ["x", "y", "color", "size", "opacity"]) {
       if (channel === "color") assert.equal(point.fill, "#fde725");
       if (channel === "size") assert.ok(Math.abs(point.radius - Math.sqrt(196 / Math.PI)) < 1e-12);
       if (channel === "opacity") assert.equal(point.opacity, 1);
-      assert.equal(JSON.stringify(before), snapshot);
+      assertStateUnchanged(before, snapshot);
     });
   }
 }

@@ -3,6 +3,7 @@ import test from "node:test";
 import { chart, hconcat } from "../../../../src/index.js";
 import { serializeProgram, deserializeProgram } from "../../../../src/persistence.js";
 import { hasAction } from "../../../../src/core/programActions.js";
+import { assertStateUnchanged } from "../../../support/program-state.js";
 
 function separatedFrames(create, responsive) {
   let p = create().createCanvas({ width: 500, height: 300, margin: 20,
@@ -40,7 +41,7 @@ test("Canvas resizing rejects overlapping independent frames before its first ch
       ...(!responsive ? [{ plot: { width: 60, height: 260 } }] : [])]) {
       assert.throws(() => source.editCanvas(options), /overlaps an independent/);
       assert.deepEqual(calls, []);
-      assert.equal(JSON.stringify(source), before);
+      assertStateUnchanged(source, before);
     }
     armed = false;
     const valid = source.editCanvas({ width: 600 });

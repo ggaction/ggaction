@@ -4,6 +4,7 @@ import { chart } from '../../../../src/index.js';
 import { renderToSVG } from '../../../../src/renderers/svg.js';
 import { serializeProgram, deserializeProgram } from '../../../../src/persistence.js';
 import { describeAction, inspectProgram } from '../../../../src/inspection.js';
+import { assertStateUnchanged } from "../../../support/program-state.js";
 const rows = [{ X: 'A', Y: 'B', V: 1 }, { X: 'B', Y: 'B', V: 3 }];
 const base = () => chart().createCanvas({ width: 700, height: 430, margin: { left: 80, right: 200, top: 40, bottom: 70 } })
   .createData({ values: rows }).createHeatmap({ id: 'cells', x: 'X', y: 'Y', color: 'V', guides: false });
@@ -19,7 +20,7 @@ for (const [method, channel, range, fixed] of [['encodeOpacity', 'opacity', [.2,
     const again = r[method]({ field: 'V', scale: { domain: [1, 3], range } });
     assert.deepEqual(values(again, channel), range);
     assert.deepEqual(values(q, channel), range);
-    assert.equal(JSON.stringify(p), before);
+    assertStateUnchanged(p, before);
     const edited = q.editRectMark({ [channel]: fixed });
     assert.equal(edited.semanticSpec.layers[0].encoding[channel], undefined);
     assert.deepEqual(values(edited, channel), [fixed, fixed]);
@@ -48,7 +49,7 @@ for (const [method, channel, range, fixed] of [['encodeOpacity', 'opacity', [.2,
     assert.throws(() => p[method]({ value: Infinity }));
     assert.throws(() => p[method]({ field: 'X' }));
     assert.throws(() => p[method]({ field: 'missing' }));
-    assert.equal(JSON.stringify(p), before);
+    assertStateUnchanged(p, before);
   });
 }
 test('rect appearance assignments before positions materialize when complete', () => {

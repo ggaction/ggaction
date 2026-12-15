@@ -8,6 +8,7 @@ import { renderToSVG } from "../../src/renderers/svg.js";
 import { realisticRecordView } from "../support/scenarios/realistic-data.js";
 import { releaseTidyTuesdaySourceCache } from "../support/datasets/tidytuesday.js";
 import { assertSvgIntegrity } from "../oracles/svg-integrity.js";
+import { assertStateUnchanged, stateSnapshot } from "../support/program-state.js";
 
 function nearTree(actual, expected) {
   if(typeof expected==="number"){assert.ok(Math.abs(actual-expected)<=1e-12*Math.max(1,Math.abs(expected)),`${actual} != ${expected}`);return;}
@@ -35,7 +36,7 @@ for(const dataset of datasets)for(const recipe of ["planar-points","spherical-po
     from=line?from.createGeoLineMark({id:"marks"}):from.createGeoPointMark({id:"marks"});
     from=from.createMarkLabels({source:"marks",id:"names",field:line?"label":"value",fontSize:10,dx:4,dy:-4})
       .layoutLabels({target:"names",axis:"both",padding:1,maxDisplacement:4,leader:{}});
-    const original=JSON.stringify(from),initial=getProjectionView(from).parameters;
+    const original=stateSnapshot(from),initial=getProjectionView(from).parameters;
     const to=from.editProjection({scalePx:initial.scalePx*(planar?1:4),translatePx:initial.translatePx.map((value,index)=>value+(index?20:40)),...(!planar?{rotateDeg:[30,0,0]}:{})});
     const plan=planTransition({from,to,options:{durationMs:100,easing:"linear"}}),current=sampleTransition(plan,50);
     const native=from.editProjection({scalePx:initial.scalePx*(planar?1:2),translatePx:initial.translatePx.map((value,index)=>value+(index?10:20)),...(!planar?{rotateDeg:[15,0,0]}:{})});
@@ -44,7 +45,7 @@ for(const dataset of datasets)for(const recipe of ["planar-points","spherical-po
     assert.ok(current.decisions.some(decision=>decision.kernel==="native-geo-text"));
     assert.ok(current.decisions.every(decision=>decision.kind!=="crossfade"));
     assert.deepEqual(sampleTransition(deserializeAnimation(serializeAnimation(plan)).plan,50),current);
-    assertSvgIntegrity(renderToSVG(current),`${dataset}/${recipe}`);assert.equal(JSON.stringify(from),original);
+    assertSvgIntegrity(renderToSVG(current),`${dataset}/${recipe}`);assertStateUnchanged(from, original);
     if(planar) {
       const labels=from.createMarkLabels({id:"labels",field:"category",fontFamily:"monospace",fontSize:12,fill:"red"});
       const changed=labels.editTextMark({target:"labels",fontSize:18,fill:"blue",textOverrides:[{match:{fields:{key:rows[0].key}},occurrence:0,text:`${rows[0].category} total`}]});

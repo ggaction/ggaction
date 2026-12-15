@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {prepareGraphInterpolation,sampleGraphInterpolation,validateAnimationGraphGroup} from "../../../src/grammar/animation/graphState.js";
+import { assertStateUnchanged, stateSnapshot } from "../../support/program-state.js";
 
 const group=()=>({key:'[[],"graph"]',graph:{kind:"graph",id:"g",revision:0},layout:{kind:"layout",id:"l",revision:0},origin:[10,20],labelOffset:[0,14],
  nodes:[{key:"a",x:0,y:0,radius:2},{key:"b",x:100,y:0,radius:4}],edges:[{key:"ab",sourceKey:"a",targetKey:"b"}],edgeStyle:{arrows:true,arrowSize:8,parallelGap:14,loopRadius:24}});
@@ -8,10 +9,10 @@ const routed=()=>({...group(),route:{kind:"edge-route",id:"r",revision:0},coordi
 
 test("graph numeric tracks preserve endpoint objects, typed keys and finite current anchors",()=>{
  const from=group(),to=group();to.nodes.reverse();to.nodes.find(node=>node.key==="a").x=40;to.nodes.find(node=>node.key==="b").x=200;to.origin=[30,40];to.labelOffset=[4,24];
- const snapshot=JSON.stringify([from,to]),plan=prepareGraphInterpolation(from,to),middle=sampleGraphInterpolation(plan,.5);
+ const snapshot=stateSnapshot([from,to]),plan=prepareGraphInterpolation(from,to),middle=sampleGraphInterpolation(plan,.5);
  assert.equal(sampleGraphInterpolation(plan,0).group,plan.from);assert.equal(sampleGraphInterpolation(plan,1).group,plan.to);
  assert.deepEqual(middle.group.nodes.map(node=>[node.key,node.x,node.radius]),[["b",150,4],["a",20,2]]);assert.deepEqual(middle.group.origin,[20,30]);assert.deepEqual(middle.group.labelOffset,[2,19]);
- assert.ok(Object.isFrozen(middle.group.nodes));assert.equal(JSON.stringify([from,to]),snapshot);
+ assert.ok(Object.isFrozen(middle.group.nodes));assertStateUnchanged([from,to], snapshot);
  assert.throws(()=>sampleGraphInterpolation(structuredClone(plan),.5),/prepared/);assert.throws(()=>sampleGraphInterpolation(plan,NaN));
  const added=group();added.nodes.push({key:"c",x:250,y:50,radius:3});assert.equal(sampleGraphInterpolation(prepareGraphInterpolation(group(),added),.5).group.nodes[2].x,250);
 });

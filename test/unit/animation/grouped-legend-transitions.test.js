@@ -5,6 +5,7 @@ import { planTransition, sampleTransition, serializeAnimation, deserializeAnimat
 import { animationGuideFrame } from "../../support/animation-guide-frame.js";
 import { exportTransitionPlan, restoreTransitionPlan } from "../../../src/animation/planner.js";
 import { normalizeLegendGroupAnimationState, prepareLegendGroupInterpolation, sampleLegendGroupInterpolation } from "../../../src/materialization/animation/legendGroupState.js";
+import { assertStateUnchanged, stateSnapshot } from "../../support/program-state.js";
 
 function base(gradient = false) {
   let p = chart().createCanvas({ width: 1200, height: 900, margin: 250 })
@@ -32,7 +33,7 @@ function offline(transition) {
 }
 
 test("grouped categorical and size blocks reuse exact native row, column and edge placement", () => {
-  const original = base(), snapshot = JSON.stringify(original);
+  const original = base(), snapshot = stateSnapshot(original);
   for (const position of ["left", "right", "top", "bottom"]) for (const blockLayout of ["row", "column"]) {
     const from = original.editLegendLayout({ position, blockLayout, offset: 20 });
     const to = from.editCanvas({ width: 1300, height: 1000 }).editLegendLayout({ offset: 40 });
@@ -40,7 +41,7 @@ test("grouped categorical and size blocks reuse exact native row, column and edg
     const transition = assertNativeMidpoint(from, to, expected);
     if (position === "right" && blockLayout === "column") offline(transition);
   }
-  assert.equal(JSON.stringify(original), snapshot);
+  assertStateUnchanged(original, snapshot);
 });
 
 test("grouped corners and plot-relative origins preserve native anchors without pixel interpolation", () => {

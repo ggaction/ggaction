@@ -4,6 +4,7 @@ import { chart } from "../../../../src/index.js";
 import { withRestatedSteps } from "../../../../src/core/action.js";
 import { findDataset } from "../../../../src/selectors/datasets.js";
 import { findLayer } from "../../../../src/selectors/layers.js";
+import { assertRefusedUntouched, assertStateUnchanged } from "../../../support/program-state.js";
 
 const rows = [
   { category: "A", value: 2, before: 3, after: 1 },
@@ -161,12 +162,10 @@ test("rejects incomplete rows, conflicting scales, and invalid edits atomically"
   ];
   for (const create of invalid) {
     assert.throws(create);
-    assert.equal(JSON.stringify(source), before);
+    assertStateUnchanged(source, before);
   }
   const dot = source.createDotPlot({ category: "category", value: "value", guides: false });
-  const snapshot = JSON.stringify(dot);
-  assert.throws(() => dot.editEndpointPlot({ start: "before" }), /not available for dot/);
-  assert.equal(JSON.stringify(dot), snapshot);
+  assertRefusedUntouched(dot, () => dot.editEndpointPlot({ start: "before" }), /not available for dot/);
 });
 
 test("rematerializes endpoint geometry after canvas and scale edits", () => {

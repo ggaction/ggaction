@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { chart } from "../../../../src/index.js";
+import { assertRefusedUntouched } from "../../../support/program-state.js";
 
 const ROWS = Object.freeze([
   Object.freeze({ id: "a", category: "A", value: 2, size: 80 }),
@@ -135,9 +136,7 @@ test("rejects overflow, duplicate keys, wrong axes, and jitter conflicts atomica
     .encodeY({ field: "v", fieldType: "quantitative" })
     .encodePointRadius({ value: 15 });
   const tiny = sized("strict");
-  const before = JSON.stringify(tiny);
-  assert.throws(() => tiny.packPoints({ channel: "x", key: "id" }), /cannot avoid|no available/);
-  assert.equal(JSON.stringify(tiny), before);
+  assertRefusedUntouched(tiny, () => tiny.packPoints({ channel: "x", key: "id" }), /cannot avoid|no available/);
   const grown = sized().packPoints({ channel: "x", key: "id" });
   assert.deepEqual(grown.materializationConfigs.canvas.requestedSize, { width: 80, height: 80 });
   assert.equal(grown.materializationConfigs.pointPacking.point.resolved.unresolvedItemCount, 0);

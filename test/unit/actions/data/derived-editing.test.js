@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { chart } from "../../../../src/index.js";
-import { assertLeavesChartUnchanged } from "../../../support/program-state.js";
+import { assertLeavesChartUnchanged, assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 const rows = Object.freeze([
   Object.freeze({
@@ -75,7 +75,7 @@ test("edits a derived dependency closure unless reject is explicit", () => {
     }),
     /average.*depends.*recompute/
   );
-  assert.equal(JSON.stringify(before), snapshot);
+  assertStateUnchanged(before, snapshot);
   assert.deepEqual(
     before.editComputedData({ target: "twice", expression: multiply("x", 3) }).semanticSpec,
     before.editComputedData({ target: "twice", expression: multiply("x", 3), dependents: "recompute" }).semanticSpec
@@ -96,7 +96,7 @@ test("edits a derived dependency closure unless reject is explicit", () => {
   assert.deepEqual(dataset(after, summaryId).values, [{ mean: 6 }]);
   assert.equal(dataset(after, summaryId).source, computedId);
   assert.equal(dataset(before, "average").values[0].mean, 4);
-  assert.equal(JSON.stringify(before), snapshot);
+  assertStateUnchanged(before, snapshot);
 
   const reused = after.createSummaryData({
     id: "reused",
@@ -153,14 +153,14 @@ test("rejects unsafe downstream field renames and invalid targets atomically", (
         op: "add", left: { field: "z" }, right: { constant: 1 }
       }
     });
-  const snapshot = JSON.stringify(chained);
+  const snapshot = stateSnapshot(chained);
   assert.throws(
     () => chained.editComputedData({
       target: "twice", as: "w", dependents: "recompute"
     }),
     /does not contain field "z"/
   );
-  assert.equal(JSON.stringify(chained), snapshot);
+  assertStateUnchanged(chained, snapshot);
 
   const sourceOnly = source();
   assert.throws(

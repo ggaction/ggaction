@@ -5,6 +5,7 @@ import { chart } from "../../../../src/index.js";
 import { withRestatedSteps } from "../../../../src/core/action.js";
 import { findDataset } from "../../../../src/selectors/datasets.js";
 import { findLayer } from "../../../../src/selectors/layers.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 function base(values = [{ value: 1 }, { value: 1 }, { value: 2 }, { value: 4 }]) {
   return chart()
@@ -83,12 +84,12 @@ test("atomically revises source, field, grouping, weight, and output names", asy
 
 test("owns derived data and rejects invalid edits without changing prior programs", () => {
   const program = base().createECDFPlot({ field: "value", labels: {}, guides: false });
-  const before = JSON.stringify(program);
+  const before = stateSnapshot(program);
   // Binding the data the plot already reads states nothing new; other data
   // revises the plot, as editPlot({ data }) does.
   assert.deepEqual(program.bindMarkData({ target: "ecdfPlot", data: "source" }).semanticSpec, program.semanticSpec);
   assert.throws(() => program.editECDFPlot({ weight: "missing" }));
-  assert.equal(JSON.stringify(program), before);
+  assertStateUnchanged(program, before);
   const removed = program.removeMark({ target: "ecdfPlot" });
   assert.equal(findDataset(removed, "ecdfPlotECDFData"), undefined);
   assert.equal(findLayer(removed, "ecdfPlotLabel"), undefined);

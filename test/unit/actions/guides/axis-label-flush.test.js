@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { chart } from "../../../../src/index.js";
 import { resolveConcreteGraphicBounds } from "../../../../src/grammar/schemas/graphicBounds.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 const values = [0, 25, 50, 75, 100];
 const text = ["Long zero", "Long quarter", "Long middle", "Long three quarters", "Long hundred"];
@@ -44,13 +45,13 @@ test("flush uses the along-offset span and preserves outward spacing on both axe
 
 test("complete, whole-axis, grouped and focused flush edits converge immutably", () => {
   const p = base().editCanvas({ width: 400, height: 400, margin: 80 }).createXAxis(axis(false));
-  const snapshot = JSON.stringify(p);
+  const snapshot = stateSnapshot(p);
   const direct = base().editCanvas({ width: 400, height: 400, margin: 80 }).createXAxis(axis(true));
   for (const edited of [p.editXAxisLabels({ flush: true }), p.editXAxisTicksAndLabels({ labels: { flush: true } }), p.editXAxis({ labels: { flush: true } }), p.editXAxis({ ticksAndLabels: { labels: { flush: true } } })]) {
     assertEquivalentMeaning(edited.graphicSpec, direct.graphicSpec);
     assert.deepEqual(edited.editXAxisLabels({ flush: false }).graphicSpec, p.graphicSpec);
   }
-  assert.equal(JSON.stringify(p), snapshot);
+  assertStateUnchanged(p, snapshot);
 });
 
 test("flush survives Canvas and reversed-scale rematerialization", () => {

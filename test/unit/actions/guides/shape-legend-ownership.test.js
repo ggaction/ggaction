@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { chart } from "../../../../src/index.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 const rows = Object.freeze([
   Object.freeze({ x: 1, y: 2, group: "A" }),
@@ -50,14 +51,14 @@ test("shape-only legends ignore unrelated complete and incomplete lines", () => 
 test("removing color retains shape legend ownership with an unrelated line", () => {
   const before = addLine(points().encodeColor({ field: "group" })
     .createLegend({ target: "points", channels: ["color", "shape"] }));
-  const snapshot = JSON.stringify(before);
+  const snapshot = stateSnapshot(before);
   const removed = before.removeEncoding({ target: "points", channel: "color" });
   const expected = addLine(points()).createLegend({ target: "points", channels: ["shape"] });
   assert.deepEqual(removed.semanticSpec.guides.legend.series.channels, ["shape"]);
   assert.deepEqual(legendGraphics(removed), legendGraphics(expected));
   assert.deepEqual(removed.semanticSpec.layers[1], before.semanticSpec.layers[1]);
   assert.deepEqual(removed.graphicSpec.objects.trend, before.graphicSpec.objects.trend);
-  assert.equal(JSON.stringify(before), snapshot);
+  assertStateUnchanged(before, snapshot);
 
   const resized = removed.editCanvas({ width: 740 });
   const expectedResized = expected.editCanvas({ width: 740 });

@@ -6,6 +6,7 @@ import { chart } from "../../../../src/ChartProgram.js";
 import { chart as basicChart } from "../../../../src/basic.js";
 import { deriveLineSeries } from "../../../../src/grammar/lineSeries.js";
 import { resolveLineItems } from "../../../../src/materialization/selection/items/path.js";
+import { assertStateUnchanged } from "../../../support/program-state.js";
 
 const countries = ["France", "Germany", "Japan", "Korea"];
 const rows = countries.flatMap((country, index) => ["observed", "projected"].flatMap(
@@ -35,7 +36,7 @@ function paths(program) {
 function assertAtomic(program, operation, expected) {
   const before = JSON.stringify(program);
   assert.throws(() => operation(program), expected);
-  assert.equal(JSON.stringify(program), before);
+  assertStateUnchanged(program, before);
 }
 
 test("keeps four country paths when two continent colors supply appearance", () => {

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { chart } from "../../../../src/index.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 function categoricalAxis() {
   return chart()
@@ -85,12 +86,12 @@ test("passes display maps through Cartesian aggregate labels on categorical and 
     .createData({ values: [{ x: 0 }, { x: 1 }] })
     .createPointMark()
     .encodeX({ field: "x" });
-  const snapshot = JSON.stringify(continuous);
+  const snapshot = stateSnapshot(continuous);
   for (const labelMap of [[], "auto"]) {
     const created = continuous.createXAxisLabels({ values: [0, 1], labelMap });
     assert.deepEqual(created.graphicSpec.objects.xAxisLabels.items.map(item => item.properties.text), ["0", "1"]);
   }
-  assert.equal(JSON.stringify(continuous), snapshot);
+  assertStateUnchanged(continuous, snapshot);
 });
 
 test("rejects duplicate typed display values before changing axis state", () => {

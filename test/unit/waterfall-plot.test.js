@@ -11,6 +11,7 @@ import { decodeValue, encodeValue } from "../../src/persistence/codec.js";
 import { createInteractionSession } from "../../src/interaction.js";
 import { exportAccessibleData } from "../../src/accessibility.js";
 import { hasAction } from "../../src/core/programActions.js";
+import { assertStateUnchanged } from "../support/program-state.js";
 const rows = [{ id: 1, x: "A", v: 5, r: "delta", group: "first" }, { id: "1", x: "B", v: -2, r: "delta", group: "second" }, { id: "sum", x: "C", r: "subtotal", group: "first" }, { id: "more", x: "D", v: 4, r: "delta", group: "second" }, { id: "total", x: "E", r: "total", group: "first" }];
 const base = () => chart().createCanvas({ width: 500, height: 320, margin: 40 }).createData({ id: "d", values: rows, keyField: "id" });
 const options = { id: "steps", x: "x", value: "v", role: "r", width: { pixels: 48 }, yScale: { domain: [0, 10] }, guides: false };
@@ -134,13 +135,13 @@ test("Waterfall admits a shared Y resource and rejects independent cumulative sc
   writes.length = 0;
   assert.throws(() => source.createWaterfallPlot(options), /requires one Y scale/);
   assert.equal(writes.length, 0);
-  assert.equal(JSON.stringify(source.semanticSpec), before);
+  assertStateUnchanged(source.semanticSpec, before);
   const shared = source.createWaterfallPlot({ ...options, yScale: { id: "sharedY" } });
   assert.equal(shared.semanticSpec.layers.find(layer => layer.id === "contributions").encoding.y.scale, "sharedY");
   writes.length = 0;
   assert.throws(() => shared.editWaterfallPlot({ target: "contributions", yScale: { id: "independent" } }), /requires one Y scale/);
   assert.equal(writes.length, 0);
-  assert.equal(JSON.stringify(source.semanticSpec), before);
+  assertStateUnchanged(source.semanticSpec, before);
 });
 
 test("Waterfall rejects log position before any state-changing child and preserves zero-origin geometry", () => {

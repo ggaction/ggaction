@@ -16,6 +16,7 @@ import { buildDocProvenance, generateDocProvenance } from "../../scripts/doc-pro
 import { docsEnvironmentRecommendations, inspectDocsEnvironment } from "../../scripts/check-docs-environment.js";
 import { authoringStages } from "../../examples/hierarchical-authoring/program.js";
 import { createMissingObservationsWorkflow } from "../../examples/repair-missing-observations/program.js";
+import { assertRefusedUntouched } from "../support/program-state.js";
 
 const root = fileURLToPath(new URL("../..", import.meta.url));
 const read = file => readFile(path.join(root, file), "utf8");
@@ -145,9 +146,7 @@ test("distinguishes required runtime failures from CI-version recommendations", 
 test("the resource cleanup recipe demonstrates rejection before dependency-safe removal", async () => {
   const { createResourceRemovalWorkflow } = await import("../../examples/remove-dependent-resources/program.js");
   const [before, after] = Object.values(createResourceRemovalWorkflow().children);
-  const snapshot = JSON.stringify(before);
-  assert.throws(() => before.removeData({ id: "temporary" }), /preview/);
-  assert.equal(JSON.stringify(before), snapshot);
+  assertRefusedUntouched(before, () => before.removeData({ id: "temporary" }), /preview/);
   assert.ok(before.semanticSpec.datasets.some(data => data.id === "temporary"));
   assert.ok(before.semanticSpec.layers.some(layer => layer.id === "preview"));
   assert.equal(after.semanticSpec.datasets.some(data => data.id === "temporary"), false);

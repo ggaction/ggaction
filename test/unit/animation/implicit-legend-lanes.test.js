@@ -8,6 +8,7 @@ import { projectAnimationEndpoint } from "../../../src/animation/endpoints.js";
 import { legendGuideItems } from "../../../src/materialization/guides/legendItems.js";
 import { prepareAnimationLegendLanes } from "../../../src/materialization/animation/legendLaneGuides.js";
 import { normalizeLegendLaneAnimationState, resolveLegendLaneAnimationGeometry, prepareLegendLaneInterpolation, sampleLegendLaneInterpolation } from "../../../src/materialization/animation/legendLaneState.js";
+import { assertStateUnchanged, stateSnapshot } from "../../support/program-state.js";
 
 const source = (position = "right", gradient = false, inferred = false) => {
   let p = chart().createCanvas({ width: 1300, height: 1100, margin: 300 })
@@ -77,13 +78,13 @@ test("public implicit lanes follow the native four edges with explicit and infer
 });
 test("implicit lane current-frame rebase and nested identity preserve complete dependencies", () => {
   const panels = p => hconcat({ id: "panels", programs: [{ id: "first", program: p }, { id: "second", program: p }] });
-  const original = source("right", true), snapshot = JSON.stringify(original), from = panels(original), to = panels(original.editCanvas({ width: 1400 }));
+  const original = source("right", true), snapshot = stateSnapshot(original), from = panels(original), to = panels(original.editCanvas({ width: 1400 }));
   const plan = transition(from, to), captured = sampleTransition(plan, 50), next = transition(captured, to);
   assert.strictEqual(sampleTransition(next, 0), captured);
   const items = visible(sampleTransition(next, 50));
   assert.ok(items.every(item => item.decision.kernel === "guide-geometry"));
   assert.equal(new Set(items.map(item => item.decision.guideKey)).size, items.length);
-  offline(next); assert.equal(JSON.stringify(original), snapshot);
+  offline(next); assertStateUnchanged(original, snapshot);
 });
 test("strict implicit lane restore rejects incomplete or inconsistent siblings and malformed policies", () => {
   const from = source(), payload = exportTransitionPlan(transition(from, from.editCanvas({ width: 1400 })));

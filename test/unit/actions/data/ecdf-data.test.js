@@ -3,6 +3,7 @@ import test from "node:test";
 
 import { chart } from "../../../../src/index.js";
 import { findDataset } from "../../../../src/selectors/datasets.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 const rows = [{ value: 1 }, { value: 1 }, { value: 2 }, { value: 4 }];
 
@@ -47,13 +48,13 @@ test("supports grouped weighted output and custom fields", () => {
 
 test("rejects invalid requests without mutating the caller", () => {
   const base = chart().createData({ id: "source", values: rows });
-  const before = JSON.stringify(base);
+  const before = stateSnapshot(base);
   for (const create of [
     () => base.createECDFData({ id: "bad", field: "value", groupBy: "value" }),
     () => base.createECDFData({ id: "bad", field: "missing" }),
     () => base.createECDFData({ id: "bad", field: "value", missing: "keep" })
   ]) {
     assert.throws(create);
-    assert.equal(JSON.stringify(base), before);
+    assertStateUnchanged(base, before);
   }
 });

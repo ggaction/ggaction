@@ -4,13 +4,14 @@ import { render } from "../../../src/renderers/canvas/index.js";
 import { createMockCanvasContext } from "../../support/canvas.js";
 import { visualVariants } from "./manifest.js";
 import { areaReference, barReference, targetDefinitions } from "./reference-values.js";
+import { assertStateUnchanged, stateSnapshot } from "../../support/program-state.js";
 
 for (const variant of visualVariants) {
   test(`${variant.variant} stores concrete geometry without renderer inference or input mutation`, () => {
     const target = targetDefinitions.find(t => t.id === variant.variant);
-    const before = JSON.stringify(target);
+    const before = stateSnapshot(target);
     const program = variant.primitive();
-    assert.equal(JSON.stringify(target), before);
+    assertStateUnchanged(target, before);
     assert.ok(Object.isFrozen(target.publicCalls[1].args.values));
     assert.equal(program.semanticSpec.datasets.length, 1);
     const [dataset] = program.semanticSpec.datasets;
@@ -63,12 +64,12 @@ for (const variant of visualVariants) {
       }
     }
     const first = createMockCanvasContext(), second = createMockCanvasContext();
-    const snapshot = JSON.stringify(program);
+    const snapshot = stateSnapshot(program);
     render(program, first);
     render({ graphicSpec: program.graphicSpec }, second);
     assert.deepEqual(first.calls, second.calls);
-    assert.equal(JSON.stringify(program), snapshot);
-    assert.equal(JSON.stringify(target), before);
+    assertStateUnchanged(program, snapshot);
+    assertStateUnchanged(target, before);
   });
 }
 

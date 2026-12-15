@@ -4,6 +4,7 @@ import test from "node:test";
 import { chart } from "../../../../src/index.js";
 import { renderToSVG } from "../../../../src/renderers/svg.js";
 import { serializeProgram, deserializeProgram } from "../../../../src/persistence.js";
+import { assertStateUnchanged } from "../../../support/program-state.js";
 
 const rows = Object.freeze([
   Object.freeze({ low: 1, high: 100, position: 1 }),
@@ -36,7 +37,7 @@ test("rule secondary numeric datum defaults match explicit quantitative endpoint
       explicit.editCanvas({ width: 300 }).graphicSpec);
     assert.equal(inferred.semanticSpec.layers[0].encoding[channel + "2"].fieldType, "quantitative");
     assert.equal(inferred.semanticSpec.layers[0].encoding[channel + "2"].datum, 0);
-    assert.equal(JSON.stringify(before), snapshot);
+    assertStateUnchanged(before, snapshot);
     assert.deepEqual(options, { datum: 0 });
   }
 });
@@ -50,7 +51,7 @@ test("rule secondary datum inference retains finite, field, scale and categorica
     const snapshot = JSON.stringify(before);
     for (const datum of [NaN, Infinity, -Infinity, "0", null, true, {}]) {
       assert.throws(() => before[secondary]({ datum }), /finite number/);
-      assert.equal(JSON.stringify(before), snapshot);
+      assertStateUnchanged(before, snapshot);
     }
     assert.throws(() => before[secondary]({ field: "high" }), /requires fieldType/);
     assert.throws(() => before[secondary]({ datum: 0, scale: { id: "other" } }), /share one scale/);
@@ -60,7 +61,7 @@ test("rule secondary datum inference retains finite, field, scale and categorica
     const bounded = categorical[secondary]({ datum: "high", fieldType: "nominal" });
     assert.equal(bounded.semanticSpec.layers[0].encoding[channel + "2"].fieldType, "nominal");
     assert.throws(() => categorical[secondary]({ datum: "high" }), /fieldType must match/);
-    assert.equal(JSON.stringify(before), snapshot);
+    assertStateUnchanged(before, snapshot);
   }
 });
 
@@ -85,7 +86,7 @@ test("rect and rule numeric range bounds match the existing direct encoders exac
         assert.deepEqual(actual.graphicSpec, direct.graphicSpec);
         assert.equal(renderToSVG(actual), renderToSVG(direct));
         assert.deepEqual(actual.semanticSpec.datasets[0].values, rows);
-        assert.equal(JSON.stringify(before), snapshot);
+        assertStateUnchanged(before, snapshot);
         assert.deepEqual(deserializeProgram(serializeProgram(actual)).graphicSpec, actual.graphicSpec);
         assert.deepEqual(actual.editCanvas({ width: 300 }).graphicSpec,
           direct.editCanvas({ width: 300 }).graphicSpec);
@@ -119,7 +120,7 @@ test("datum range replacement preflights the final pair and its shared scale", (
     const fresh = base(mark, channel)[op]({ lower: { datum: 1 }, upper: "high",
       scale: { id: "positiveRange", type: "log", domain: [1, 100], nice: false } });
     assertEquivalentMeaning(next.graphicSpec, fresh.graphicSpec);
-    assert.equal(JSON.stringify(before), snapshot);
+    assertStateUnchanged(before, snapshot);
     assert.equal(next.semanticSpec.layers[0].encoding[channel + "2"].datum, undefined);
     assert.equal(next.semanticSpec.layers[0].encoding[channel + "2"].field, "high");
     assert.throws(() => next[op]({ lower: { datum: 0 }, upper: "high",
@@ -149,7 +150,7 @@ test("invalid datum range bounds reject immutably and retain area and bar polici
     ]) {
       const input = structuredClone(options);
       assert.throws(() => before.encodeYRange(options));
-      assert.equal(JSON.stringify(before), snapshot);
+      assertStateUnchanged(before, snapshot);
       assert.deepEqual(options, input);
     }
   }

@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { chart } from "../../../../src/index.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 const rows = Object.freeze([
   Object.freeze({ category: "A", value: 2, series: "first" }),
@@ -270,7 +271,7 @@ test("rejects incompatible arc position and appearance contracts atomically", ()
   const constant = radial().editArcMark({ fill: "red" });
   assert.equal(constant.semanticSpec.layers[0].encoding.color, undefined);
   assert.deepEqual([...new Set(constant.graphicSpec.objects.arc.items.map(item => item.properties.fill))], ["red"]);
-  assert.equal(JSON.stringify(program), before);
+  assertStateUnchanged(program, before);
 });
 
 test("rejects invalid weighted theta rows before state or trace changes", () => {
@@ -289,7 +290,7 @@ test("rejects invalid weighted theta rows before state or trace changes", () => 
       }),
       /non-negative finite numbers at row 0/
     );
-    assert.equal(JSON.stringify(program), before);
+    assertStateUnchanged(program, before);
   }
 
   const zeros = chart()
@@ -315,13 +316,13 @@ test("rejects invalid direct theta rows before state or trace changes", () => {
       .createCanvas({ width: 300, height: 300, margin: 30 })
       .createData({ values: [{ value }] })
       .createArcMark();
-    const before = JSON.stringify(program);
+    const before = stateSnapshot(program);
 
     assert.throws(
       () => program.encodeTheta({ field: "value" }),
       /non-negative finite numbers at row 0/
     );
-    assert.equal(JSON.stringify(program), before);
+    assertStateUnchanged(program, before);
   }
 
   const zeros = chart()

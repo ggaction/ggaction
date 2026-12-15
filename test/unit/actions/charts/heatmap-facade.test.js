@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { chart } from "../../../../src/index.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 const rows = Object.freeze([
   Object.freeze({ x: "A", y: "one", value: 1, group: "low" }),
@@ -393,12 +394,12 @@ test("rematerializes a binned facade after Canvas, scale, and data revision chan
 
 
 test("declares observed heatmap cells before assigning color", () => {
-  const source = base(), before = JSON.stringify(source);
+  const source = base(), before = stateSnapshot(source);
   const initial = source.createHeatmap({ x: "x", y: "y", guides: false });
   assert.equal(initial.semanticSpec.layers[0].encoding.color, undefined);
   assert.equal(initial.graphicSpec.objects.heatmap.items.length, 3);
   assert.equal(initial.resolvedScales.color, undefined);
-  assert.equal(JSON.stringify(source), before);
+  assertStateUnchanged(source, before);
   const colored = initial.encodeColor({ field: "value", fieldType: "quantitative" });
   const direct = source.createHeatmap({ x: "x", y: "y", color: { field: "value", fieldType: "quantitative" }, guides: false });
   assert.deepEqual(colored.graphicSpec, direct.graphicSpec);

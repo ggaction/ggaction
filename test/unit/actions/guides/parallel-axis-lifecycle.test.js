@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { chart } from "../../../../src/index.js";
 import { chart as basicChart } from "../../../../src/basic.js";
-import { assertAtomicFailures, assertLeavesChartUnchanged } from "../../../support/program-state.js";
+import { assertAtomicFailures, assertLeavesChartUnchanged, assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 import { hasAction } from "../../../../src/core/programActions.js";
 
 const parts = ["line", "ticks", "labels", "title"];
@@ -23,7 +23,7 @@ function objects(p) {
 
 test("edits field-owned recipes and semantic title through Canvas, scale, and dimension reordering", () => {
   const p = base();
-  const snapshot = JSON.stringify(p);
+  const snapshot = stateSnapshot(p);
   const args = { field: "b", line: { color: "#7c3aed", lineWidth: 3 },
     ticksAndLabels: { values: [10, 15, 20], ticks: { length: 10 }, labels: { format: { decimals: 1 }, fontWeight: 600 } },
     title: { text: "Selected B", offset: 24, fontWeight: 700 } };
@@ -40,7 +40,7 @@ test("edits field-owned recipes and semantic title through Canvas, scale, and di
   assert.equal(reordered.graphicSpec.objects.parallelAxisTitles.items[0].properties.text, "Selected B");
   assert.equal(reordered.graphicSpec.objects.parallelAxisLines.items[0].properties.strokeWidth, 3);
   assert.deepEqual(config(reordered, "b"), config(q, "b"));
-  assert.equal(JSON.stringify(p), snapshot);
+  assertStateUnchanged(p, snapshot);
   assert.deepEqual(args.ticksAndLabels.values, [10, 15, 20]);
 });
 

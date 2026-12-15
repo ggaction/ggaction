@@ -6,6 +6,7 @@ import { action, actionSource, getWrappedActionMetadata, invokeWrappedActionImpl
 import { chart } from "../../src/index.js";
 import { nativeRouteUpdateCase } from "../support/native-route-update.js";
 import { buildActionRelationships } from "../../scripts/action-relationship-source.js";
+import { assertStateUnchanged, stateSnapshot } from "../support/program-state.js";
 
 test("every cataloged public action rejects malformed and unknown options on a valid source state", async () => {
   const catalog = JSON.parse(await readFile(new URL("../../agent_docs/contract/ACTION_INDEX.json", import.meta.url), "utf8"));
@@ -35,14 +36,14 @@ test("every cataloged public action rejects malformed and unknown options on a v
   const acceptedUnknown = [];
   for (const [name, { source, args }] of calls) {
     const original = originals.get(name);
-    const before = JSON.stringify(source);
+    const before = stateSnapshot(source);
     assert.ok(original.call(source, args) instanceof ChartProgram, `${name} valid fixture`);
     for (const malformed of [null, [], 1, "options"]) {
       assert.throws(() => original.call(source, malformed), /plain object/, name);
     }
     try { original.call(source, { ...args, __unexpected_option__: true }); acceptedUnknown.push(name); }
     catch { /* The valid source proves rejection is caused by the added option. */ }
-    assert.equal(JSON.stringify(source), before, `${name} source is unchanged`);
+    assertStateUnchanged(source, before, `${name} source is unchanged`);
   }
   assert.deepEqual(acceptedUnknown, []);
 });

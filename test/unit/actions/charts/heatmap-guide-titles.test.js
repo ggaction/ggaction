@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { chart } from "../../../../src/index.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 const source=()=>chart().createCanvas({width:500,height:400,margin:100})
  .createData({values:[{x:1,y:2},{x:2,y:3},{x:3,y:4},{x:4,y:5}]});
 const options=axes=>({x:"x",y:"y",bin:{bins:2},guides:{axes,legend:false}});
@@ -15,7 +16,7 @@ test("binned heatmap can omit each axis title while retaining its line, ticks an
    assert.ok(p.graphicSpec.objects[channel+"AxisLabels"]);
    assert.equal(p.graphicSpec.objects[channel+"AxisTitle"]===undefined,channels.includes(channel));
   }
-  assert.equal(JSON.stringify(base),before);
+  assertStateUnchanged(base, before);
  }
 });
 test("binned heatmap retains default and explicit titles and whole-axis omission",()=>{
@@ -32,12 +33,12 @@ test("binned heatmap forwards named axis arrays and per-owner title decisions",(
  assert.equal(p.graphicSpec.objects.axis_horizontal__Title,undefined);
  assert.ok(p.graphicSpec.objects.axis_horizontal__Line);
  assert.equal(p.graphicSpec.objects.axis_vertical__Title.properties.text,"Vertical interval");
- assert.equal(JSON.stringify(axes),before);
+ assertStateUnchanged(axes, before);
 });
 test("invalid binned title declarations and named entries fail atomically",()=>{
- const base=source(),before=JSON.stringify(base);
+ const base=source(),before=stateSnapshot(base);
  for(const title of [null,true,"hidden",17,[]])assert.throws(()=>base.createHeatmap(options({x:{title}})),/title/);
  assert.throws(()=>base.createHeatmap(options({x:[]})));
  assert.throws(()=>base.createHeatmap(options({x:[false]})));
- assert.equal(JSON.stringify(base),before);
+ assertStateUnchanged(base, before);
 });

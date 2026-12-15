@@ -4,6 +4,7 @@ import { chart, hconcat } from "../../../src/index.js";
 import { planTransition, sampleTransition, serializeAnimation, deserializeAnimation, exportAnimationFrames } from "../../../src/animation.js";
 import { animationFrameProvenance } from "../../../src/animation/frameProvenance.js";
 import { cloneAndFreeze, isOwned } from "../../../src/core/immutable.js";
+import { assertStateUnchanged, stateSnapshot } from "../../support/program-state.js";
 
 const points = () => chart().createCanvas({ width: 300, height: 200, margin: 20 })
   .createData({ id: "rows", keyField: "id", values: [{ id: "a", x: 2, y: 3 }, { id: "gone", x: 8, y: 7 }] })
@@ -24,7 +25,7 @@ test("sampled point meaning stays immutable through ordered enters, exits and ex
       { id: "new", x: 7, y: 4 }, { id: "a", x: 6, y: 5 }
     ] });
     const compose = program => hconcat({ id: "pair", programs: [{ id: "moving", program }, { id: "exact", program: original }] });
-    const from = compose(original), to = compose(changed), snapshot = JSON.stringify([from, to]);
+    const from = compose(original), to = compose(changed), snapshot = stateSnapshot([from, to]);
     const plan = planTransition({ from, to, options: options(explicit) });
     for (const time of [25, 50, 75]) {
       const frame = sampleTransition(plan, time), state = positions(frame);
@@ -45,7 +46,7 @@ test("sampled point meaning stays immutable through ordered enters, exits and ex
       assert.ok(state.some(value => value === null));
       assert.deepEqual(sampleTransition(plan, time), frame);
     }
-    assert.equal(JSON.stringify([from, to]), snapshot);
+    assertStateUnchanged([from, to], snapshot);
   }
 });
 

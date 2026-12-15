@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { chart } from "../../../../src/index.js";
 import { resolveConcreteGraphicBounds } from "../../../../src/grammar/schemas/graphicBounds.js";
+import { assertRefusedUntouched } from "../../../support/program-state.js";
 
 const styles = [{}, { symbol: { radius: 40 } }, { symbol: { stroke: "black", strokeWidth: 40 } },
   { labels: { fontSize: 80 } }, { titleStyle: { fontSize: 80 } },
@@ -96,9 +97,7 @@ test("oversized opacity content rejects final overflow without changing earlier 
     const p = source.createLegend({ channels: ["opacity"], position, count: 3 });
     for (const patch of [{ symbol: { radius: 1500 } }, { labels: { fontSize: 1500 } },
       { titleStyle: { fontSize: 1500 } }, { symbol: { stroke: "black", strokeWidth: 3000 } }]) {
-      const before = JSON.stringify(p);
-      assert.throws(() => p.editLegend(patch), /margin|Canvas/);
-      assert.equal(JSON.stringify(p), before);
+      assertRefusedUntouched(p, () => p.editLegend(patch), /margin|Canvas/);
     }
   }
 });

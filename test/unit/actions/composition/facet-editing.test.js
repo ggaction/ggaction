@@ -1,3 +1,4 @@
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 import assert from "node:assert/strict";
 import test from "node:test";
 
@@ -44,7 +45,7 @@ test("parent-inferred facet legends stay outside child rederivation", () => {
     });
     const options = { field: "g", columns: 2, gap: 20 };
     const before = base.facet({ ...options, guides: { axes: "outer", legend: "shared" } });
-    const snapshot = JSON.stringify(before);
+    const snapshot = stateSnapshot(before);
     const unchanged = before.editFacetGuides({ axes: "outer", legend: "shared" });
     assert.deepEqual(unchanged.graphicSpec, before.graphicSpec);
     const independent = before.editFacetScales({ x: "independent" });
@@ -62,7 +63,7 @@ test("parent-inferred facet legends stay outside child rederivation", () => {
       assert.equal(child.guideConfigs.legend, undefined);
     }
     assert.doesNotThrow(() => renderToSVG(restored));
-    assert.equal(JSON.stringify(before), snapshot);
+    assertStateUnchanged(before, snapshot);
   }
 });
 

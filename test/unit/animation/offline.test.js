@@ -4,6 +4,7 @@ import { chart } from '../../../src/index.js';
 import { chart as basic } from '../../../src/basic.js';
 import { planTransition, sampleTransition, serializeAnimation, deserializeAnimation, exportAnimationFrames } from '../../../src/animation.js';
 import { decodeAnimationEnvelope, encodeAnimationEnvelope } from '../../../src/animation/envelopeCodec.js';
+import { assertStateUnchanged } from "../../support/program-state.js";
 
 const points = (make = chart) => make().createCanvas({width:200,height:160,margin:20})
   .createData({id:'rows',keyField:'id',values:[{id:1,x:1,y:20},{id:'1',x:100,y:60}]})
@@ -25,7 +26,7 @@ test('public offline plans preserve keyed meaning, canonical frames and playback
   assert.deepEqual(deserializeAnimation(serializeAnimation(plan)).playback,{rate:1,repeat:0,reducedMotion:false});
   const basicPlan=prepare(points(basic));
   assert.deepEqual(sampleTransition(deserializeAnimation(serializeAnimation(basicPlan)).plan,50),sampleTransition(basicPlan,50));
-  assert.equal(JSON.stringify(from),before);
+  assertStateUnchanged(from, before);
 });
 
 test('frame export preflights the entire explicit schedule and uses the exact fps grid', () => {

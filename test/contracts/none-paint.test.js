@@ -6,12 +6,13 @@ import {renderToSVG} from '../../src/renderers/svg.js';
 import {createMockCanvasContext} from '../support/canvas.js';
 
 import {noPaintScene,noPaintSamples as samples} from '../support/none-paint-scene.js';
+import { assertStateUnchanged, stateSnapshot } from "../support/program-state.js";
 
 test('Canvas none paint cannot retain the previous opaque fill or stroke',()=>{
- const p=noPaintScene(),before=JSON.stringify(p),c=createCanvas(240,100).getContext('2d');
+ const p=noPaintScene(),before=stateSnapshot(p),c=createCanvas(240,100).getContext('2d');
  c.strokeStyle='red';c.fillStyle='red';render(p,c);
  for(const [x,y,expected] of samples)assert.deepEqual([...c.getImageData(x,y,1,1).data],expected,`${x},${y}`);
- assert.equal(JSON.stringify(p),before);assert.match(renderToSVG(p),/stroke="none"/);
+ assertStateUnchanged(p, before);assert.match(renderToSVG(p),/stroke="none"/);
 });
 
 test('none paint preserves shared preflight atomicity and ordinary paint assignments',()=>{

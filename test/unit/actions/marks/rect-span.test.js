@@ -3,6 +3,7 @@ import test from "node:test";
 import { chart } from "../../../../src/index.js";
 import { resolveMarkSelection } from "../../../../src/materialization/selection/state.js";
 import { resolveMarkItems } from "../../../../src/materialization/selection/policies/index.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 function base(values = [{ label: "Range", v: 3 }, { label: "Range", v: 7 }], style = { fill: "#93c5fd", opacity: 0.5, stroke: false }) {
   return chart().createCanvas({ width: 480, height: 320, margin: 40 }).createData({ values })
@@ -101,13 +102,13 @@ test("constant Rect final items share membership and anchor semantics with text,
 
 test("Rect datum validation and incompatible endpoints fail immutably", () => {
   const p = span();
-  const saved = JSON.stringify(p);
+  const saved = stateSnapshot(p);
   // A request that states no field or datum keeps the one already encoded.
   assert.equal(p.encodeX({}).semanticSpec.layers[0].encoding.x.datum, 2);
   for (const options of [{ datum: NaN }, { datum: Infinity }, { datum: 1, field: "v" },
     { datum: 2, aggregate: "sum" }, { datum: "bad", fieldType: "temporal" }, { datum: {}, fieldType: "nominal" }]) {
     assert.throws(() => p.encodeX(options), undefined, JSON.stringify(options));
-    assert.equal(JSON.stringify(p), saved);
+    assertStateUnchanged(p, saved);
   }
   assert.throws(() => p.encodeX2({ datum: "A", fieldType: "nominal" }), /quantitative or temporal/);
   assert.throws(() => p.encodeX2({ datum: 4, fieldType: "temporal" }), /must match/);

@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { resolveAxisTitleAlong } from "../../../src/grammar/axisGeometry.js";
 import { resolveBandGridBoundaries } from "../../../src/grammar/gridGeometry.js";
 import { parallelAxisPosition, resolveParallelGuideGeometry } from "../../../src/grammar/parallelGuides.js";
+import { assertStateUnchanged, stateSnapshot } from "../../support/program-state.js";
 
 const band = { type: "band", domain: [1, "1"], range: [0, 40], step: 20,
   bandwidth: 20, start: 0, paddingInner: 0, paddingOuter: 0, align: .5 };
@@ -18,7 +19,7 @@ test("shared band edges retain every typed member and the native first dash owne
   const reverseSelection = resolveBandGridBoundaries(["1", 1], band);
   assert.equal(reverseSelection[1].owner, "1");
   assert.deepEqual(reverseSelection[1].members, [member("1", "start"), member(1, "end")]);
-  assert.equal(JSON.stringify([values, band]), before);
+  assertStateUnchanged([values, band], before);
 });
 
 test("band membership preserves reversed ranges, gaps, subsets and empty selection", () => {
@@ -55,12 +56,12 @@ test("Parallel axis slots and all native component geometry follow the declared 
   assert.deepEqual([0, 1, 2].map(index => parallelAxisPosition(bounds, index, 3)), [20, 220, 420]);
   // A prepared intermediate field slot is normalized layout meaning, not an item index key.
   assert.equal(parallelAxisPosition(bounds, .5, 3), 120);
-  const before = JSON.stringify(axis);
+  const before = stateSnapshot(axis);
   assert.deepEqual(resolveParallelGuideGeometry("line", [axis], bounds), { length: 1, x1: [20], y1: 30, x2: [20], y2: 230 });
   assert.deepEqual(resolveParallelGuideGeometry("ticks", [axis], bounds), { length: 2, x1: [17, 17], y1: [230, 130], x2: [23, 23], y2: [230, 130] });
   assert.deepEqual(resolveParallelGuideGeometry("labels", [axis], bounds), { length: 2, x: [11, 11], y: [230, 130], text: ["0", "5"], textAlign: "right", textBaseline: "middle" });
   assert.deepEqual(resolveParallelGuideGeometry("title", [axis], bounds), { length: 1, x: [20], y: 18, text: ["Amount"], textAlign: "center", textBaseline: "middle" });
-  assert.equal(JSON.stringify(axis), before);
+  assertStateUnchanged(axis, before);
 });
 
 test("Parallel geometry preserves explicit per-field alignment and empty native collections", () => {

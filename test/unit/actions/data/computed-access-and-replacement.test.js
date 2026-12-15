@@ -3,6 +3,7 @@ import test from "node:test";
 import { chart } from "../../../../src/index.js";
 import { serializeProgram, deserializeProgram } from "../../../../src/persistence.js";
 import { deriveComputedRows, normalizeComputedTransform } from "../../../../src/grammar/computed.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 const path = (root, ...keys) => ({ op: "getPath", operand: { field: root }, path: keys });
 const replace = (operand, search = "%", replacement = "") => ({ op: "replaceLiteral", operand, search, replacement });
@@ -65,7 +66,7 @@ test("literal replacement replaces first exact substring and treats Unicode, reg
 
 test("literal replacement validates all branches, preserves laziness, limits and failure atomicity", () => {
   const base = chart().createData({ values: [{ text: "5%" }] });
-  const snapshot = JSON.stringify(base);
+  const snapshot = stateSnapshot(base);
   for (const expression of [replace({ field: "text" }, ""), replace({ field: "text" }, 2), replace({ field: "text" }, "%", null), { ...replace({ field: "text" }), flags: "g" }]) {
     assert.throws(() => base.createComputedData({ id: "invalid", as: "result", expression }));
   }
@@ -75,7 +76,7 @@ test("literal replacement validates all branches, preserves laziness, limits and
   let expression = { constant: "text" };
   for (let n = 0; n < 16; n += 1) expression = replace(expression, "x", "y");
   assert.throws(() => derive([{}], expression), /depth 16/);
-  assert.equal(JSON.stringify(base), snapshot);
+  assertStateUnchanged(base, snapshot);
 });
 
 test("new expressions replay through edits, persistence, filtered marks and faceted categories", () => {

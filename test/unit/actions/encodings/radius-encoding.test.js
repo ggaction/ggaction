@@ -3,6 +3,7 @@ import test from "node:test";
 
 import { chart } from "../../../../src/ChartProgram.js";
 import { linearCommandPoints } from "../../../support/path.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 function createPointProgram() {
   return chart()
@@ -147,7 +148,7 @@ test("keeps an explicit radius through point-shape edit and reassignment", () =>
 
 test("validates radius values, options, and targets", () => {
   const program = completePointProgram("square").encodeRadius({ value: 4 });
-  const before = JSON.stringify({
+  const before = stateSnapshot({
     semanticSpec: program.semanticSpec,
     graphicSpec: program.graphicSpec,
     markConfigs: program.markConfigs,
@@ -167,10 +168,10 @@ test("validates radius values, options, and targets", () => {
     () => program.encodeRadius({ target: "missing", value: 3 }),
     /Unknown point mark/
   );
-  assert.equal(JSON.stringify({
+  assertStateUnchanged({
     semanticSpec: program.semanticSpec,
     graphicSpec: program.graphicSpec,
     markConfigs: program.markConfigs,
     trace: program.trace
-  }), before);
+  }, before);
 });

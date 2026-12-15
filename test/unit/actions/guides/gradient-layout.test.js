@@ -5,6 +5,7 @@ import {chart} from '../../../../src/index.js';
 import {serializeProgram,deserializeProgram} from '../../../../src/persistence.js';
 import {resolveConcreteGraphicBounds} from '../../../../src/grammar/schemas/graphicBounds.js';
 import {renderToSVG} from '../../../../src/renderers/svg.js';
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 function base(channel='color',scale={domain:[0,10],range:['black','white']}){
  let p=chart().createCanvas({width:1200,height:1000,margin:300})
   .createData({values:[{x:0,y:0,v:1},{x:1,y:1,v:10}]}).createPointMark({id:'points'})
@@ -103,9 +104,9 @@ test('group, shared facet and transformed ramps keep orientation, positions and 
  const unit=base().createLegend({position:'right',direction:'horizontal',titlePosition:'bottom'});
  const facet=unit.facet({field:'v',guides:{legend:'shared'}});
  assert.deepEqual(deserializeProgram(serializeProgram(facet)).graphicSpec,facet.graphicSpec);
- const before=JSON.stringify(unit);
+ const before=stateSnapshot(unit);
  assert.throws(()=>unit.editLegendTitle({titleStyle:{fontSize:2000}}));
- assert.equal(JSON.stringify(unit),before);
+ assertStateUnchanged(unit, before);
  // The gradient's direction and title below wait while the legend is binned.
  const binned=unit.editScale({id:'color',type:'quantize',range:['red','blue']});
  const back=binned.editScale({id:'color',type:'sequential',range:['red','blue']}).guideConfigs.legend.gradient;

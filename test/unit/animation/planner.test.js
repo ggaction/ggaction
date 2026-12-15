@@ -12,6 +12,7 @@ import { ChartProgram } from "../../../src/core/ChartProgram.js";
 import { freezeOwned } from "../../../src/core/immutable.js";
 import { prepareProgramHitFrame, rebindProgramHitFrame } from "../../../src/interaction/hitProgram.js";
 import { within } from "../../support/numeric-assertions.js";
+import { assertStateUnchanged, stateSnapshot } from "../../support/program-state.js";
 
 const rows = [{ id: "a", x: 1, y: 20 }, { id: "b", x: 100, y: 80 }];
 function points(values = rows, domain = [1, 1000]) {
@@ -42,7 +43,7 @@ test("native keyed point sampling interpolates meaning before logarithmic mappin
   assert.equal(sampleTransition(plan, 200).scene, plan.to.scene);
   assert.deepEqual(sampleTransition(plan, 50), frame);
   assert.ok(Object.isFrozen(frame.scene.nodes[1].properties));
-  assert.equal(JSON.stringify([from, to]), original);
+  assertStateUnchanged([from, to], original);
   assert.ok(canvasSceneProgram(frame.scene).graphicSpec);
   const hit = prepareConcreteHitShape(point);
   assert.equal(hitShape(hit, { x: point.properties.x, y: point.properties.y }, { slop: 0 }).hit, true);
@@ -110,7 +111,7 @@ test("unsupported geometry and appearance retain explicit per-item crossfade rea
 });
 
 test("closed requests and authentic frozen plans reject malformed input without invoking getters", () => {
-  const p = points(), old = JSON.stringify(p), plan = prepare(p, p);
+  const p = points(), old = stateSnapshot(p), plan = prepare(p, p);
   let reads = 0;
   const accessor = { get from() { reads++; return p; }, to: p, options: { durationMs: 1 } };
   assert.throws(() => planTransition(accessor), /accessors/);
@@ -134,7 +135,7 @@ test("closed requests and authentic frozen plans reject malformed input without 
   assert.throws(() => prepare(forgedTree, p), /own program state/);
   assert.throws(() => prepare(Object.create(ChartProgram.prototype), p), /immutable/);
   assert.equal(reads, 0);
-  assert.equal(JSON.stringify(p), old);
+  assertStateUnchanged(p, old);
 });
 
 test("conditional positions and missing rows share the existing final item grain", () => {
@@ -197,10 +198,10 @@ test("bounded work and unknown topology reject or classify before mutating endpo
     .createGraphics({ id: "anonymous", type: "circle", length: 5001 })
     .editGraphics({ target: "anonymous", property: "items", value: Array.from({ length: 5001 }, () => ({ type: "circle", properties: { x: 10, y: 10, radius: 2, fill: "red" } })) });
   assert.throws(() => prepare(huge, huge), /Animation endpoint nodes/);
-  const original = JSON.stringify(base);
+  const original = stateSnapshot(base);
   const accessorOptions = { get durationMs() { throw new Error("must not execute"); } };
   assert.throws(() => planTransition({ from: base, to: base, options: accessorOptions }), /accessors/);
-  assert.equal(JSON.stringify(base), original);
+  assertStateUnchanged(base, original);
   const long = "x".repeat(10_000_001), objects = { ...base.graphicSpec.objects, [long]: { type: "collection", items: [] } };
   assert.throws(() => prepare(base._clone({ graphicSpec: { ...base.graphicSpec, objects } }), base), /Animation preparation work/);
 });

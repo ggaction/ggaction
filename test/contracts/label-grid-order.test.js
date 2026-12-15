@@ -3,6 +3,7 @@ import test from "node:test";
 import { createCanvas } from "@napi-rs/canvas";
 
 import { chart, render } from "../../src/index.js";
+import { assertStateUnchanged, stateSnapshot } from "../support/program-state.js";
 
 function base() {
   return chart()
@@ -44,9 +45,9 @@ function pixels(program) {
 
 test("keeps crossing label leaders above grids across creation and refresh order", () => {
   const initial = base();
-  const before = JSON.stringify(initial);
+  const before = stateSnapshot(initial);
   const leadersFirst = grid(labels(initial));
-  const original = JSON.stringify(leadersFirst);
+  const original = stateSnapshot(leadersFirst);
   const expectedPixels = pixels(leadersFirst);
   let redPixels = 0;
   for (let index = 0; index < expectedPixels.length; index += 4) {
@@ -65,6 +66,6 @@ test("keeps crossing label leaders above grids across creation and refresh order
     assert.deepEqual(other.graphicSpec, leadersFirst.graphicSpec);
     assert.deepEqual(pixels(other), expectedPixels);
   }
-  assert.equal(JSON.stringify(initial), before);
-  assert.equal(JSON.stringify(leadersFirst), original);
+  assertStateUnchanged(initial, before);
+  assertStateUnchanged(leadersFirst, original);
 });

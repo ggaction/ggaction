@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { chart } from "../../../../src/index.js";
+import { assertStateUnchanged } from "../../../support/program-state.js";
 
 const rows = Object.freeze([
   Object.freeze({ group: "A", order: 2, value: 4 }),
@@ -50,7 +51,7 @@ test("every window operation stores prototype-named output fields as ordinary da
     ]
   });
   assert.deepEqual(chained.semanticSpec.datasets[1].values.map(row => row.running), [1, 3, 6]);
-  assert.equal(JSON.stringify(source), before);
+  assertStateUnchanged(source, before);
 });
 
 test("creates immutable window provenance and concrete source-ordered rows", () => {

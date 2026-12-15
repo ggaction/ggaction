@@ -3,6 +3,7 @@ import test from "node:test";
 
 import { chart, hconcat } from "ggaction";
 import { getErrorDetails } from "ggaction/diagnostics";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 // A facet is one unit drawn several times. An edit appended to the facet is
 // an edit of that unit: the author does not go back to the code before it.
@@ -49,7 +50,7 @@ test("the appended edit equals the same edit written before the facet", () => {
 
 test("appended edits compose and leave the earlier facet unchanged", () => {
   const parent = faceted();
-  const snapshot = JSON.stringify(parent.graphicSpec);
+  const snapshot = stateSnapshot(parent.graphicSpec);
   const edited = parent
     .fitCanvas()
     .encodeColor({ value: "#0f766e" })
@@ -57,7 +58,7 @@ test("appended edits compose and leave the earlier facet unchanged", () => {
     .createReferenceLine({ y: 60 })
     .removeXAxis();
   assert.equal(edited.compositionSpec.children.length, 3);
-  assert.equal(JSON.stringify(parent.graphicSpec), snapshot);
+  assertStateUnchanged(parent.graphicSpec, snapshot);
 });
 
 test("a unit with no room above its plot gains room for the facet headers", () => {

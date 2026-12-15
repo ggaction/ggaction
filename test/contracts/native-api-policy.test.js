@@ -7,6 +7,7 @@ import { chart } from "../../src/index.js";
 import { chart as basic } from "../../src/basic.js";
 import { collectReachableModules, moduleSpecifiers, resolveLocalModule } from "../support/module-imports.js";
 import { hasAction } from "../../src/core/programActions.js";
+import { assertStateUnchanged, stateSnapshot } from "../support/program-state.js";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const json = file => JSON.parse(readFileSync(path.join(root, file), "utf8"));
@@ -40,13 +41,13 @@ test("native stage naming and recipe exclusions match the actual built-in action
 test("excluded and deferred families cannot be inserted as generic stored resources", () => {
   for (const create of [chart, basic]) {
     const before = create().createCanvas();
-    const state = JSON.stringify(before);
+    const state = stateSnapshot(before);
     for (const kind of ["kpi", "gauge", "venn", "euler", "upset", "set-intersection"]) {
       assert.throws(() => before.editSemantic({ property: `resource[${kind}:excluded]`, value: {
         kind, id: "excluded", revision: 0, algorithmVersion: "1", ownership: { mode: "authored" },
         options: {}, inputs: [], result: {}, provenance: { origin: "authored" }
       } }), /Unsupported resource kind/);
-      assert.equal(JSON.stringify(before), state, kind);
+      assertStateUnchanged(before, state, kind);
     }
   }
 });

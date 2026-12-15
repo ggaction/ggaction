@@ -3,6 +3,7 @@ import test from "node:test";
 import { chart } from "../../../../src/index.js";
 import { chart as basicChart } from "../../../../src/basic.js";
 import { resolveConcreteGraphicBounds } from "../../../../src/grammar/schemas/graphicBounds.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 const edges = ["left", "right", "top", "bottom"];
 const rows = Array.from({length:6}, (_, i) => ({x:i,y:i,m:Math.floor(i/2)*5,g:String(Math.floor(i/2))}));
@@ -100,8 +101,8 @@ test("large item samples preserve spacing in either shared-lane creation order",
 test("excessive item strokes reject without changing input state",()=>{
   for(const kind of ["interval","strokeWidth"]) for(const position of edges) {
     // Exact layout refuses a stroke wider than the Canvas; the default grows the Canvas around it.
-    const p=base(kind).createLegend({position}).editCanvas({layout:"strict"}), before=JSON.stringify(p);
+    const p=base(kind).createLegend({position}).editCanvas({layout:"strict"}), before=stateSnapshot(p);
     assert.throws(()=>kind === "interval"?p.editLegendSymbols({symbol:{strokeWidth:5000}}):p.editScale({id:"strokeWidth",range:[2,5000]}),/margin|Canvas/);
-    assert.equal(JSON.stringify(p),before);
+    assertStateUnchanged(p, before);
   }
 });

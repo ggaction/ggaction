@@ -2,6 +2,7 @@ import { assertEquivalentMeaning } from "../../../support/identity-equivalence.j
 import assert from "node:assert/strict";
 import test from "node:test";
 import { chart } from "../../../../src/index.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 function base(kind) {
   const p = chart().createCanvas({ width: 1600, height: 700, margin: { right: 1100, top: 180, bottom: 180 } })
@@ -22,7 +23,7 @@ test("hidden continuous titles do not reject fitting Canvas sizes or enlarge bor
     // Exact layout refuses the long title; the default grows the Canvas for it.
     const strict = hidden.editCanvas({ layout: "strict" }), before = JSON.stringify(strict);
     assert.throws(() => strict.editLegend({ title: "Long legend title ".repeat(6) }), /margin|Canvas|fixed title and item rows/);
-    assert.equal(JSON.stringify(strict), before);
+    assertStateUnchanged(strict, before);
     const shown = hidden.editLegend({ title: "Long legend title ".repeat(6) });
     assert.notEqual(shown.guideConfigs.legend[kind].titleVisible, false);
   }
@@ -53,9 +54,9 @@ test("hidden categorical titles contribute no height, inline gap or legacy borde
       assert.equal(styled.guideConfigs.legend[kind].titleStyle.fontSize, 1000);
       // A 1000px title is refused under exact layout, and by the legacy layout whose rows are fixed;
       // elsewhere the default grows the Canvas for it.
-      const strict = styled.editCanvas({ layout: "strict" }), before = JSON.stringify(strict);
+      const strict = styled.editCanvas({ layout: "strict" }), before = stateSnapshot(strict);
       assert.throws(() => strict.editLegend({ title: "auto" }), /margin|Canvas|fixed title and item rows/, `${kind}/${position}/border:${border}`);
-      assert.equal(JSON.stringify(strict), before);
+      assertStateUnchanged(strict, before);
       if (position === "legacy-bottom") {
         assert.throws(() => styled.editLegend({ title: "auto" }), /fixed title and item rows/);
       } else {

@@ -1,3 +1,4 @@
+import { assertStateUnchanged } from "../../../support/program-state.js";
 import assert from "node:assert/strict";
 import test from "node:test";
 
@@ -46,7 +47,7 @@ test("bounds nested snapshot identifier growth by ancestry length", () => {
     assert.ok(JSON.stringify(program.graphicSpec).length < 300_000);
     longest = nextLongest;
   }
-  assert.equal(JSON.stringify(leaf), before);
+  assertStateUnchanged(leaf, before);
   assert.doesNotThrow(() => render(program, createMockCanvasContext()));
 });
 

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {chart} from '../../../../src/index.js';
 import {serializeProgram,deserializeProgram} from '../../../../src/persistence.js';
+import { assertStateUnchanged } from "../../../support/program-state.js";
 function source(){return chart().createCanvas({width:1000,height:800,margin:250})
  .createData({values:[{x:0,y:0,v:0,w:0},{x:1,y:1,v:10,w:10}]})
  .createPointMark({id:'p'}).encodeX({field:'x'}).encodeY({field:'y'})
@@ -56,7 +57,7 @@ test('invalid mappings, sample policies, mapped style overrides and snapshots re
  assert.throws(()=>p.editColorScale({domain:[0,20]}),/identical/);
  assert.throws(()=>p.editPointMark({shape:'square'}),/circle point/);
  assert.throws(()=>seed.encodeSize({field:'w'}).createLegend({combine:'color-size'}),/same quantitative/);
- assert.equal(JSON.stringify(p),before);
+ assertStateUnchanged(p, before);
  for(const patch of [{colorScale:'size'},{domain:[0,20]},{combine:'size-shape'},{symbol:{type:'point',radius:4,strokeWidth:0,opacity:1}},{sampling:{mode:'values',count:5,values:[0,11]}}]){
   const cfg=structuredClone(p.materializationConfigs);Object.assign(cfg.guides.legend.colorSize,patch);assert.throws(()=>serializeProgram(p._clone({materializationConfigs:cfg})));
  }

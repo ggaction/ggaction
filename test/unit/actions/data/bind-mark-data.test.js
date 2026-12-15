@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { chart } from "../../../../src/index.js";
-import { assertLeavesChartUnchanged } from "../../../support/program-state.js";
+import { assertLeavesChartUnchanged, assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 function scatterProgram() {
   return chart()
@@ -46,7 +46,7 @@ test("bindMarkData rejects incompatible and incomplete data without changing its
       source: "first",
       transform: [{ type: "filter", field: "x", oneOf: [0] }]
     });
-  const snapshot = JSON.stringify(before);
+  const snapshot = stateSnapshot(before);
   const trace = before.trace;
 
   assert.throws(
@@ -61,7 +61,7 @@ test("bindMarkData rejects incompatible and incomplete data without changing its
     () => before.bindMarkData({ target: "points", data: "definitionOnly" }),
     /requires materialized values/
   );
-  assert.equal(JSON.stringify(before), snapshot);
+  assertStateUnchanged(before, snapshot);
   assert.equal(before.trace, trace);
 });
 

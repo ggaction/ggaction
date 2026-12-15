@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { chart } from "../../../../src/index.js";
 import { chart as basicChart } from "../../../../src/basic.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 const values = [
   { x: 1, y: 2, g: "A" }, { x: 2, y: 3, g: "A" },
@@ -23,13 +24,13 @@ test("automatic recipes converge across Full and Basic companion authoring order
   for (const create of [chart, basicChart]) {
     const base = points(create);
     const original = base.createLegend({ target: "points", border: true });
-    const snapshot = JSON.stringify(original);
+    const snapshot = stateSnapshot(original);
     const early = addLine(original);
     const late = addLine(base).createLegend({ target: "points", border: true });
     assert.deepEqual(types(early), ["line", "point"]);
     assert.deepEqual(early.graphicSpec, late.graphicSpec);
     assert.deepEqual(early.guideConfigs, late.guideConfigs);
-    assert.equal(JSON.stringify(original), snapshot);
+    assertStateUnchanged(original, snapshot);
   }
 });
 
@@ -37,7 +38,7 @@ test("automatic recipes remove stale companion lines after mark and encoding cha
   const base = points();
   const source = addLine(base).createLegend({ target: "points", border: true })
     .editLegend({ title: false, labels: { color: "purple" }, order: { values: ["B", "A"] } });
-  const before = JSON.stringify(source);
+  const before = stateSnapshot(source);
   const removed = source.removeMark({ target: "lines" });
   assert.deepEqual(types(removed), ["point"]);
   assert.equal(removed.graphicSpec.objects.seriesLegendSymbolLines, undefined);
@@ -50,7 +51,7 @@ test("automatic recipes remove stale companion lines after mark and encoding cha
   assert.deepEqual(rebound.graphicSpec, source.graphicSpec);
   const separate = source.encodeColor({ target: "lines", field: "g", scale: { id: "otherColor" } });
   assert.deepEqual(types(separate), ["point"]);
-  assert.equal(JSON.stringify(source), before);
+  assertStateUnchanged(source, before);
 });
 
 test("explicit recipes remain stable through companion and scale replay", () => {

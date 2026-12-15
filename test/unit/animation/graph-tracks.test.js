@@ -7,6 +7,7 @@ import {animationFrameProvenance} from "../../../src/animation/frameProvenance.j
 import {validateGraphic} from "../../../src/persistence/validation.js";
 import {projectAnimationEndpoint} from "../../../src/animation/endpoints.js";
 import {validateAnimationGraphState} from "../../../src/materialization/animation/graph.js";
+import { assertStateUnchanged, stateSnapshot } from "../../support/program-state.js";
 
 const positions=[{key:"a",x:0,y:0},{key:"b",x:100,y:0},{key:"c",x:100,y:100}];
 const next=[{key:"a",x:50,y:50},{key:"b",x:200,y:100},{key:"c",x:300,y:100}];
@@ -29,7 +30,7 @@ test("completed graph values drive nodes, labels, parallel edges, loops and arro
   const expected=projectAnimationEndpoint(middle).scene;
   assert.deepEqual(frame.scene.nodes.map(node=>node.properties),expected.nodes.map(node=>node.properties));
   assert.equal(sampleTransition(plan,0).graphicSpec,from.graphicSpec);assert.equal(sampleTransition(plan,100).graphicSpec,to.graphicSpec);
-  assert.equal(JSON.stringify(from),snapshot);assert.deepEqual(sampleTransition(plan,50),frame);
+  assertStateUnchanged(from, snapshot);assert.deepEqual(sampleTransition(plan,50),frame);
   assert.ok(Object.isFrozen(animationFrameProvenance(frame).graphs.groups[0].nodes[0]));
 });
 
@@ -84,7 +85,7 @@ test("closed restored graph states reject changed geometry, unknown versions and
   ]){const value=structuredClone(payload);change(value);assert.throws(()=>restoreTransitionPlan(value));}
   const getter=structuredClone(payload);Object.defineProperty(getter.from.graphs.groups[0],"origin",{enumerable:true,get(){throw new Error("invoked getter");}});
   assert.throws(()=>restoreTransitionPlan(getter),error=>!/invoked getter/.test(error.message));
-  assert.equal(JSON.stringify(payload),snapshot);assert.doesNotThrow(()=>sampleTransition(plan,50));
+  assertStateUnchanged(payload, snapshot);assert.doesNotThrow(()=>sampleTransition(plan,50));
   const native=projectAnimationEndpoint(p);assert.doesNotThrow(()=>validateAnimationGraphState(payload.from.graphs,native));
 });
 
@@ -101,10 +102,10 @@ test("node and edge enter/exit keep their own meanings through a later graph reb
 
 test("completed force and density routes use typed anchors without rerunning their solvers",()=>{
  for(const method of ["force-directed","density"]){
-  const from=graph().bundleGraphEdges({id:"routes",method}).editGraphPlot({routes:"routes"}),to=changed(from),snapshot=JSON.stringify([from,to]);
+  const from=graph().bundleGraphEdges({id:"routes",method}).editGraphPlot({routes:"routes"}),to=changed(from),snapshot=stateSnapshot([from,to]);
   const plan=planTransition({from,to,options}),frame=sampleTransition(plan,37);
   validateGraphic(frame.graphicSpec);assert.ok(frame.decisions.some(decision=>decision.kernel==="completed-graph"));
-  assert.equal(JSON.stringify([from,to]),snapshot);
+  assertStateUnchanged([from,to], snapshot);
   assert.deepEqual(sampleTransition(restoreTransitionPlan(structuredClone(exportTransitionPlan(plan))),37).scene,frame.scene);
  }
 });

@@ -5,6 +5,7 @@ import { prepareHitShape, hitShapeWork } from "../../../src/grammar/hitShapes.js
 import { compareHitText, prepareHitIndex, hitIndex, MAX_HIT_INDEX_ITEMS, MAX_HIT_INDEX_WORK } from "../../../src/grammar/hitIndex.js";
 import { createTransitionScene } from "../../../src/scene.js";
 import { ChartProgram } from "../../../src/ChartProgram.js";
+import { assertStateUnchanged, stateSnapshot } from "../../support/program-state.js";
 
 const identity = [1, 0, 0, 1, 0, 0];
 const box = (x = 0, y = 0, overrides = {}) => prepareHitShape({ geometry: { type: "rect", rect: { x, y, width: 10, height: 10 } },
@@ -187,12 +188,12 @@ test("bounded hit text ordering matches UTF-16 lexical order and charges inspect
 test("equal-center BVH nodes preserve Unicode ties, signed-zero bounds and duplicate validation", () => {
   const keys = ["ab", "aa", "a", "\uE000", "\uD83D\uDE01", "\uD83D\uDE00", "\uDC00", "\uD800", "z", "q"];
   const entries = keys.map((key, i) => entry(key, box(i % 2 ? -0 : 0), info(key)));
-  const source = scene(keys), index = prepareHitIndex(source, entries), before = JSON.stringify(entries);
+  const source = scene(keys), index = prepareHitIndex(source, entries), before = stateSnapshot(entries);
   const expected = [...keys].sort();
   assert.deepEqual(hitIndex(index, source, { x: 5, y: 5 }).candidates.map(item => item.itemKey), expected);
   assert.throws(() => prepareHitIndex(scene([...keys, keys[0]]), [...entries, entries[0]]), /unique/);
   const prefix = "x".repeat(150000), hostile = keys.map(key => entry(`${prefix}${key}`));
   assert.throws(() => prepareHitIndex(scene(hostile.map(item => item.nodeKey)), hostile), /work budget/);
-  assert.equal(JSON.stringify(entries), before);
+  assertStateUnchanged(entries, before);
   assert.deepEqual(hitIndex(index, source, { x: 5, y: 5 }).candidates.map(item => item.itemKey), expected);
 });

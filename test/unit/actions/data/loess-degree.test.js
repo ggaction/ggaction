@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { deriveRegression, normalizeRegressionTransform } from "../../../../src/grammar/regression/index.js";
 import { quadraticLoess, quadraticNeighborhood } from "../../../oracles/loess-quadratic.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 const options = { x: "x", y: "y", method: "loess", degree: 2, span: 1 };
 const fit = (rows, extra = {}) => deriveRegression(rows, { ...options, ...extra });
@@ -81,13 +82,13 @@ test("quadratic robust fits and prediction grids follow final residual weights",
 
 test("group order and empty policy remain explicit and source rows remain immutable", () => {
   const source = Object.freeze(rows.map(row => Object.freeze({ ...row, g: "B" })));
-  const frozen = JSON.stringify(source);
+  const frozen = stateSnapshot(source);
   const grouped = [...source, ...rows.map(row => ({ ...row, y: row.y + 10, g: "A" }))];
   const result = fit(grouped, { groupBy: "g" });
   assert.deepEqual(result.groups, ["B", "A"]);
   result.values.forEach(row => close(row.y, quadratic(row.x) + (row.g === "A" ? 10 : 0)));
   fit(source);
-  assert.equal(JSON.stringify(source), frozen);
+  assertStateUnchanged(source, frozen);
   assert.throws(() => fit([]), /at least two rows/);
   assert.deepEqual(fit([], { groupBy: "g" }).values, []);
   for (const invalid of [[{ x: 0, y: 1 }], [{ x: 1, y: 2 }, { x: 1, y: 4 }]]) assert.throws(() => fit(invalid), /varying x/);

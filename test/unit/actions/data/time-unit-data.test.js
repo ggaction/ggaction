@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { chart } from "../../../../src/index.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 const rows = Object.freeze([
   Object.freeze({ group: "A", date: "2024-01-17", value: 2 }),
@@ -21,7 +22,7 @@ test("rejects an unrepresentable bucket without changing source data or trace", 
   assert.throws(() => source.createTimeUnitData({
     id: "bucketed", field: "date", unit: "year", as: "bucket"
   }), /bucket start is outside/);
-  assert.equal(JSON.stringify(source), before);
+  assertStateUnchanged(source, before);
 });
 
 test("creates immutable UTC time-unit provenance and materialized values", () => {
@@ -247,7 +248,7 @@ test("infers a collision-checked time-unit output with three options", () => {
   assert.deepEqual(source.semanticSpec.datasets[0].values, rows);
   assert.ok(derived.values.every((r, i) => r.date === rows[i].date));
   const colliding = chart().createData({ values: [{ date: "2024-01-01", date_month: 1 }] });
-  const before = JSON.stringify(colliding);
+  const before = stateSnapshot(colliding);
   assert.throws(() => colliding.createTimeUnitData({ id: "monthly", field: "date", unit: "month" }), /already exists/);
-  assert.equal(JSON.stringify(colliding), before);
+  assertStateUnchanged(colliding, before);
 });

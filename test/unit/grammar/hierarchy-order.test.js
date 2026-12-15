@@ -7,6 +7,7 @@ import { orderHierarchyModel } from "../../../src/grammar/hierarchy/order.js";
 import { layoutHierarchyTree } from "../../../src/grammar/hierarchy/tree.js";
 import { layoutHierarchyPartition } from "../../../src/grammar/hierarchy/partition.js";
 import { layoutHierarchyTreemap } from "../../../src/grammar/hierarchy/treemap.js";
+import { assertStateUnchanged, stateSnapshot } from "../../support/program-state.js";
 
 const rows = [{ key: "r", parentKey: null }, { key: "b", parentKey: "r", value: 3 },
   { key: "a", parentKey: "r", value: 1 }, { key: "c", parentKey: "r", value: 3 }];
@@ -24,7 +25,7 @@ test("input ordering preserves canonical model while value ordering is stable an
   result.nodes.forEach(node => {
     for (const field of ["parentKey", "depth", "ownValue", "totalValue", "residual", "sourceRows"]) assert.deepEqual(node[field], byKey.get(node.key)[field]);
   });
-  assert.equal(JSON.stringify(model), before);
+  assertStateUnchanged(model, before);
   assert.ok(Object.isFrozen(result.nodes[0].childrenKeys) && Object.isFrozen(result.nodes[1].sourceRows));
 });
 
@@ -81,7 +82,7 @@ test("hierarchy order handles empty and deep inputs without recursive traversal"
 });
 
 test("hierarchy ordering rejects ambiguous values, wrong key bindings and capacity violations atomically", () => {
-  const model = make(), before = JSON.stringify(model);
+  const model = make(), before = stateSnapshot(model);
   for (const options of [null, { by: "auto" }, { by: "value" }, { by: "value", direction: "sideways" }, { by: "input", direction: "ascending" }, { by: "input", maxNodes: 2 }]) assert.throws(() => orderHierarchyModel(model, options));
   assert.throws(() => orderHierarchyModel(null, { by: "input" }));
   assert.throws(() => orderHierarchyModel(model, { by: "input" }, []));
@@ -92,5 +93,5 @@ test("hierarchy ordering rejects ambiguous values, wrong key bindings and capaci
   assert.throws(() => orderHierarchyModel(model, { by: "key", direction: "ascending" }, accessors));
   assert.equal(calls, 0);
   assert.throws(() => orderHierarchyModel(model, { by: "field", direction: "ascending" }, [null, "x".repeat(2_000_000), "a", "b"]), /ordering work/);
-  assert.equal(JSON.stringify(model), before);
+  assertStateUnchanged(model, before);
 });

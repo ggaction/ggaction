@@ -9,6 +9,7 @@ import { getMarkItems } from '../../../src/inspection.js';
 import { animationFrameProvenance } from '../../../src/animation/frameProvenance.js';
 import { animationAppearanceFrame } from '../../support/animation-appearance-frame.js';
 import { within } from "../../support/numeric-assertions.js";
+import { assertStateUnchanged } from "../../support/program-state.js";
 
 const options = { durationMs: 100, easing: 'linear' };
 const plan = (from, to) => planTransition({ from, to, options });
@@ -38,7 +39,7 @@ test('opacity and explicit stroke width interpolate with fill and stroke without
   const fill = parsePaintColor(properties.fill), stroke = parsePaintColor(properties.stroke);
   close(fill.r, .7353569830524495); close(fill.g, 0); close(fill.b, .7353569830524495);
   close(stroke.r, .7353569830524495);
-  assert.equal(JSON.stringify([first, last]), before);
+  assertStateUnchanged([first, last], before);
   assert.ok(Object.isFrozen(properties));
 });
 

@@ -8,6 +8,7 @@ import { projectAnimationEndpoint } from "../../../src/animation/endpoints.js";
 import { prepareAnimationHitFrame } from "../../../src/interaction/hitProgram.js";
 import { createHitFrameBridge } from "../../../src/interaction/hitFrame.js";
 import { validateGraphic } from "../../../src/persistence/validation.js";
+import { assertStateUnchanged, stateSnapshot } from "../../support/program-state.js";
 
 const options = { durationMs: 100, easing: "linear" };
 const feature = (id, coordinates, type = "Point") => ({ type: "Feature", properties: { id }, geometry: { type, coordinates } });
@@ -29,7 +30,7 @@ test("public Geo sampling materializes a source feature absent from both endpoin
   const index = middle.scene.nodes.findIndex(node => node.type === "circle"), decision = middle.decisions[index];
   assert.equal(decision.kind, "geographic"); assert.equal(decision.kernel, "native-geo");
   assert.equal(Object.hasOwn(decision, "sourceIndex"), false); assert.equal(Object.hasOwn(decision, "targetIndex"), false);
-  validateGraphic(middle.graphicSpec); assert.equal(JSON.stringify([from, to]), before);
+  validateGraphic(middle.graphicSpec); assertStateUnchanged([from, to], before);
   assert.deepEqual(sampleTransition(plan, 50), middle); assert.ok(Object.isFrozen(middle));
   const hit = hits(middle, middle.scene.nodes[index]);
   assert.equal(hit.target.ownerId, "places"); assert.equal(hit.target.itemKey, decision.itemKey);
@@ -126,10 +127,10 @@ test("compatible features survive source membership changes and retain typed cam
 
 test("hidden endpoint geometry cannot bypass the current frame generated-part limit", () => {
   const p=make([feature("many",Array.from({length:10_001},()=>[0,0]),"MultiPoint")],"orthographic","createGeoPointMark",{clipExtentPx:[[0,0],[400,300]],translatePx:[-200,150]});
-  const q=p.editProjection({translatePx:[600,150]}),before=JSON.stringify(p),plan=planTransition({from:p,to:q,options});
+  const q=p.editProjection({translatePx:[600,150]}),before=stateSnapshot(p),plan=planTransition({from:p,to:q,options});
   const first=sampleTransition(plan,0);assert.equal(first.scene.nodes.length,1);
   assert.throws(()=>sampleTransition(plan,50),/limit|exceed|10000/i);
-  assert.equal(JSON.stringify(p),before);assert.deepEqual(sampleTransition(plan,0),first);
+  assertStateUnchanged(p, before);assert.deepEqual(sampleTransition(plan,0),first);
   assert.equal(sampleTransition(plan,100).scene.nodes.length,1);
 });
 

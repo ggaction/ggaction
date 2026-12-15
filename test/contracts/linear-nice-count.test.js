@@ -6,6 +6,7 @@ import { serializeProgram, deserializeProgram } from "../../src/persistence.js";
 import { encodeValue, decodeValue } from "../../src/persistence/codec.js";
 import { renderToSVG } from "../../src/renderers/svg.js";
 import { createLinearNiceCount } from "../../examples/linear-nice-count/program.js";
+import { assertStateUnchanged, stateSnapshot } from "../support/program-state.js";
 
 function fixture(factory=chart,nice={count:10}){
   return factory().createCanvas({plot:{width:200,height:120},margin:{left:40,top:20,right:20,bottom:30}})
@@ -20,9 +21,9 @@ test("Full and Basic facades retain the same immutable count policy and graphics
   assert.deepEqual(p.resolvedScales.y.domain,[0,110]);
 });
 test("focused and generic editors rematerialize the same resolved owner",()=>{
-  const before=fixture(chart,true),saved=JSON.stringify(before),focused=before.editYScale({nice:{count:10}}),generic=before.editScale({id:"y",nice:{count:10}});
+  const before=fixture(chart,true),saved=stateSnapshot(before),focused=before.editYScale({nice:{count:10}}),generic=before.editScale({id:"y",nice:{count:10}});
   assertEquivalentMeaning(focused.graphicSpec,fixture().graphicSpec);assertEquivalentMeaning(generic.graphicSpec,focused.graphicSpec);
-  assert.deepEqual(before.resolvedScales.y.domain,[0,120]);assert.equal(JSON.stringify(before),saved);
+  assert.deepEqual(before.resolvedScales.y.domain,[0,120]);assertStateUnchanged(before, saved);
   assert.deepEqual(focused.editYScale({nice:false}).resolvedScales.y.domain,[0,108]);
   assert.deepEqual(focused.editYScale({nice:true}).resolvedScales.y.domain,[0,120]);
 });
@@ -44,9 +45,9 @@ test("independent facets apply the count rule to every actual child domain",()=>
     p.editFacetScales({y:"shared"}).children[id].resolvedScales.y.domain),maxima.map(()=>[0,180]));
 });
 test("data revisions and filters refresh domains without changing original rows or old programs",()=>{
-  const p=fixture(),old=JSON.stringify(p);
+  const p=fixture(),old=stateSnapshot(p);
   const revised=p.reviseData({source:"data",id:"newData",values:[{x:0,y:0},{x:1,y:133}]});
-  assert.deepEqual(revised.resolvedScales.y.domain,[0,140]);assert.equal(JSON.stringify(p),old);
+  assert.deepEqual(revised.resolvedScales.y.domain,[0,140]);assertStateUnchanged(p, old);
   const points=chart().createCanvas().createData({values:[{x:0,y:0},{x:.5,y:54},{x:1,y:108}]})
     .createScatterPlot({x:"x",y:{field:"y",scale:{zero:true,nice:{count:10}}},guides:false});
   const filtered=points.filterMarks({target:"scatterPlot",field:"x",op:"lte",value:.5});

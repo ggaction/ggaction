@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { chart } from "../../../../src/index.js";
 import { createMidpoint } from "../../../../examples/color-midpoint/program.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 const semantic = p => p.semanticSpec.scales.find(x => x.id === "colors");
 const fills = (p, id = "m") => p.graphicSpec.objects[id].items.map(x => x.properties.fill);
 const color = { target: "m", field: "value", fieldType: "quantitative" };
@@ -21,7 +22,7 @@ test("reassignment preserves or explicitly resets midpoint and updates guides", 
   assert.equal(Object.hasOwn(semantic(q), "midpoint"), false);
   assert.deepEqual(fills(q), ["#0000ff", "#6666ff", "#ffcccc", "#ff0000"]);
   assert.equal(q.graphicSpec.objects.colorGradientLabels.items.length, 3);
-  assert.equal(JSON.stringify(p), before);
+  assertStateUnchanged(p, before);
 });
 test("reverses colors while retaining value-linear midpoint ticks", () => {
   const p = createMidpoint().editScale({ id: "colors", reverse: true, clamp: true });
@@ -34,7 +35,7 @@ test("rejects invalid edits without changing state, graphics, context or trace",
   const p = createMidpoint(); const before = JSON.stringify(p);
   for (const patch of [{ midpoint: 8 }, { midpoint: NaN }, { domain: [0, 8] }, { domain: [2, 8] }]) {
     assert.throws(() => p.editScale({ id: "colors", ...patch }), /midpoint/);
-    assert.equal(JSON.stringify(p), before);
+    assertStateUnchanged(p, before);
   }
 });
 test("validates an inferred domain when the midpoint scale first gains consumers", () => {
@@ -77,8 +78,8 @@ test("rejects numeric midpoint for a shared temporal color consumer", () => {
     .createScatterPlot({ id: "m", x: "x", y: "value", color: { field: "value", fieldType: "quantitative", scale: { id: "colors" } }, guides: false })
     .createPointMark({ id: "temporal" })
     .encodeColor({ target: "temporal", field: "value", fieldType: "temporal", temporalUnit: "timestamp", scale: { id: "colors" } });
-  const before = JSON.stringify(base);
+  const before = stateSnapshot(base);
   assert.throws(() => base.editScale({ id: "colors", midpoint: 5 }), /quantitative/);
   assert.throws(() => base.encodeColor({ ...color, scale: { midpoint: 5 } }), /quantitative/);
-  assert.equal(JSON.stringify(base), before);
+  assertStateUnchanged(base, before);
 });

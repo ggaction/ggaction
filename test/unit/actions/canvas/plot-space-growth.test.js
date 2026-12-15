@@ -8,6 +8,7 @@ import { deserializeProgram, serializeProgram } from "ggaction/persistence";
 import { renderToSVG } from "ggaction/svg";
 
 import { resolveConcreteGraphicBounds } from "../../../../src/grammar/schemas/graphicBounds.js";
+import { assertStateUnchanged } from "../../../support/program-state.js";
 
 // Marks and in-plot guides that need a larger plot than the Canvas leaves them
 // take the same road as guides that need a larger margin: the Canvas gives up
@@ -192,7 +193,7 @@ test("a refusal a layout transaction already answered is not run again on the Ca
   // The request asks for strict layout: the Canvas it leaves behind may not make room for it.
   assert.throws(() => legend.editCanvas({ layout: "strict", margin: { bottom: 60 } }),
     error => ["guide-space", "guide-collision"].includes(getErrorDetails(error).reason) && !/Growing the Canvas/.test(error.message));
-  assert.equal(JSON.stringify(legend), before);
+  assertStateUnchanged(legend, before);
   const relaxed = legend.editCanvas({ margin: { bottom: 60 } });
   assert.equal(relaxed.materializationConfigs.canvas.layout, undefined);
   assert.ok(axisBottom(relaxed) <= legendTop(relaxed));

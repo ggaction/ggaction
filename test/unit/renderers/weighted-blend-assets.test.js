@@ -14,6 +14,7 @@ import { serializeGraphic, deserializeGraphic, serializeProgram, deserializeProg
 import { ChartProgram } from "../../../src/extension.js";
 import { createTransitionScene, renderTransitionScene } from "../../../src/scene.js";
 import { translateGraphic } from "../../../src/materialization/graphicTranslation.js";
+import { assertStateUnchanged, stateSnapshot } from "../../support/program-state.js";
 
 const bytes = readFileSync(new URL("../../fixtures/fonts/metric-fixture.ttf", import.meta.url));
 const font = { contentHash: createHash("sha256").update(bytes).digest("hex"), mimeType: "font/ttf", byteLength: bytes.length,
@@ -66,11 +67,11 @@ test("extension primitives and editable codec retain weighted sources and reject
   let p = new ChartProgram().createGraphics({ id: "canvas", type: "canvas" }).editGraphics({ target: "canvas", property: "width", value: 80 }).editGraphics({ target: "canvas", property: "height", value: 80 });
   const sources = [source(.5, "text", text("A", "red")), source(.5, "text", text("B", "blue"))];
   p = p.createGraphics({ id: "item", type: "weighted-blend" }).editGraphics({ target: "item", property: "sources", value: sources });
-  const previous = serializeProgram(p), snapshot = JSON.stringify(sources);
+  const previous = serializeProgram(p), snapshot = stateSnapshot(sources);
   const restored = deserializeProgram(previous);
   assert.deepEqual(restored.graphicSpec, p.graphicSpec);
   assert.throws(() => p.editGraphics({ target: "item", property: "sources", value: [sources[0]] }), /2..64/);
-  assert.equal(serializeProgram(p), previous);assert.equal(JSON.stringify(sources), snapshot);
+  assert.equal(serializeProgram(p), previous);assertStateUnchanged(sources, snapshot);
   sources[0].properties.text = "changed";
   assert.equal(p.graphicSpec.objects.item.properties.sources[0].properties.text, "A");
 });

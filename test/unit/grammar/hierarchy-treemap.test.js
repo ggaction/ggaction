@@ -4,6 +4,7 @@ import { normalizeHierarchyNodes } from "../../../src/grammar/hierarchy/normaliz
 import { layoutHierarchyTreemap } from "../../../src/grammar/hierarchy/treemap.js";
 import { hierarchyRows } from "../../oracles/hierarchy.js";
 import { rationalSquarify } from "../../oracles/hierarchy-treemap.js";
+import { assertStateUnchanged, stateSnapshot } from "../../support/program-state.js";
 
 const options = { size: [100, 60], padding: 0, method: "slice-dice" };
 const area = r => (r.x1 - r.x0) * (r.y1 - r.y0);
@@ -126,7 +127,7 @@ test("treemap extreme finite dimensions, scaling, and ownership remain explicit"
     requested.size[0] = 999;
     assert.equal(result.options.size[0], 100);
     assert.ok(Object.isFrozen(result.nodes[0].rect) && Object.isFrozen(result.nodes[0].sourceRows));
-    assert.equal(JSON.stringify(model), before);
+    assertStateUnchanged(model, before);
   }
   for (const size of [[Number.MAX_VALUE, 1], [Number.MIN_VALUE, 1], [1, Number.MIN_VALUE]]) {
     const result = layoutHierarchyTreemap(flat([1, 1]), { ...options, size, method: "squarify" });
@@ -135,7 +136,7 @@ test("treemap extreme finite dimensions, scaling, and ownership remain explicit"
 });
 
 test("treemap rejects invalid inputs, overflowing area, and cumulative work before mutating callers", () => {
-  const model = flat([1, 2]), before = JSON.stringify(model);
+  const model = flat([1, 2]), before = stateSnapshot(model);
   for (const patch of [{ size: null }, { size: [1] }, { size: [-1, 2] }, { size: [1, Infinity] }, { size: [Number.MAX_VALUE, 2] },
     { padding: -1 }, { padding: NaN }, { method: "auto" }, { extra: 1 }, { maxNodes: 2 }]) {
     assert.throws(() => layoutHierarchyTreemap(model, { ...options, ...patch }));
@@ -145,7 +146,7 @@ test("treemap rejects invalid inputs, overflowing area, and cumulative work befo
   const large = structuredClone(normalizeHierarchyNodes([{ key: "r", parentKey: null, value: 1 }]));
   large.nodes[0].key = large.rootKey = "k".repeat(9_999_920);
   assert.throws(() => layoutHierarchyTreemap(large, options), /treemap work/);
-  assert.equal(JSON.stringify(model), before);
+  assertStateUnchanged(model, before);
 });
 
 test("treemap uses iterative hierarchy traversal and bounds worst-case row exploration", () => {

@@ -7,6 +7,7 @@ import { assertGraphicIntegrity } from "../oracles/graphic-integrity.js";
 import { assertSvgIntegrity } from "../oracles/svg-integrity.js";
 import { calculateHorizon } from "../oracles/horizon.js";
 import { loadCars, loadGapminder, loadImdbSelected } from "../support/data.js";
+import { assertStateUnchanged } from "../support/program-state.js";
 
 const datasets = [
   { name: "cars", load: loadCars, category: "Origin", value: "Acceleration" },
@@ -66,7 +67,7 @@ for (const dataset of datasets) {
             .editCanvas({ width: 1500 });
           assertRadii(program, maximum * 2, 750);
         }
-        assert.equal(JSON.stringify(source), before);
+        assertStateUnchanged(source, before);
       });
     }
     test(`authors pie variant ${variant + 1} from ${dataset.name} with complete sectors and immutable source`, () => {

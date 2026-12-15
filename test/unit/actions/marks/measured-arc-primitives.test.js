@@ -4,6 +4,7 @@ import test from "node:test";
 import { chart } from "../../../../src/index.js";
 import { deriveArcSectors } from "../../../../src/grammar/arcs.js";
 import { resolveArcItems } from "../../../../src/materialization/selection/items/arc.js";
+import { assertRefusedUntouched } from "../../../support/program-state.js";
 
 
 const rows = [{ category: "A", value: 1 }, { category: "A", value: 1 },
@@ -26,9 +27,7 @@ function sectors(p) {
   return deriveArcSectors(rows, p.semanticSpec.layers[0], { thetaScale: p.resolvedScales.theta, radiusScale: p.resolvedScales.radius }).sectors;
 }
 function reject(p, run, pattern) {
-  const before = JSON.stringify(p);
-  assert.throws(() => run(p), pattern);
-  assert.equal(JSON.stringify(p), before);
+  assertRefusedUntouched(p, () => run(p), pattern);
 }
 
 test("materializes category aggregates and uses the same radius mapper for marks, ticks, and grids", () => {

@@ -4,6 +4,7 @@ import { chart, hconcat } from "../../../../src/index.js";
 import { chart as basicChart } from "../../../../src/basic.js";
 import { resolveArcItems } from "../../../../src/materialization/selection/items/arc.js";
 import { hasAction } from "../../../../src/core/programActions.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 const rows = [{ category: "A", value: 1 }, { category: "A", value: 1 }, { category: "B", value: 3 }, { category: "C", value: 4 }, { category: "Z", value: 0 }];
 const base = () => chart().createCanvas({ width: 1000, height: 700, margin: 150 }).createData({ id: "source", values: rows });
 const options = { category: "category", value: "value", aggregate: "sum" };
@@ -49,11 +50,11 @@ for (const [operation, id, mapping] of [["createRosePlot", "rosePlot", "area"], 
     assert.deepEqual(filtered.graphicSpec.objects.labels.items.map(item => item.properties.text), ["2", "3"]);
     assert.deepEqual(filtered.graphicSpec.objects.colorLegendLabels.items.map(item => item.properties.text), ["A", "B"]);
     assert.equal(filtered.graphicSpec.objects[id].items.length, 2);
-    assert.equal(JSON.stringify(p), before);
+    assertStateUnchanged(p, before);
   });
   test(`${operation} retains measured child state in concat and facet compositions`, () => {
     const p = base()[operation]({ ...options });
-    const before = JSON.stringify(p);
+    const before = stateSnapshot(p);
     const smaller = p.editScale({ id: "radius", domain: [0, 8] });
     const composed = hconcat({ programs: [{ id: "original", program: p }, { id: "smaller", program: smaller }] });
     const edited = composed.editCompositionLayout({ gap: 32 });
@@ -70,7 +71,7 @@ for (const [operation, id, mapping] of [["createRosePlot", "rosePlot", "area"], 
       child.graphicSpec.objects[id].items.length), [1, 1, 1]);
     assert.deepEqual(Object.values(faceted.children).map(child =>
       child.resolvedScales.radius.domain), [[0, 4], [0, 4], [0, 4]]);
-    assert.equal(JSON.stringify(p), before);
+    assertStateUnchanged(p, before);
   });
   test(`${operation} validates its closed options and measurement constraints atomically`, () => {
     for (const args of [{}, {...options,aggregate:"count"},

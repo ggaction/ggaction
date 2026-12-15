@@ -4,6 +4,7 @@ import { chart } from "../../../../src/index.js";
 import { chart as basicChart } from "../../../../src/basic.js";
 import { unionConcreteGraphicBounds } from "../../../../src/grammar/schemas/graphicBounds.js";
 import { resolveSingleSideLegendPlacement } from "../../../../src/layout/legendLane.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 const families = ["color", "series", "gradient", "interval", "size", "opacity", "strokeWidth"];
 function base(kind, factory = chart, top = 200) {
@@ -44,7 +45,7 @@ test("single side legends align their complete occupied top in Full and Basic", 
         assert.deepEqual(p.rematerializeSideLegendLane().graphicSpec, p.graphicSpec);
       }
     }
-    assert.equal(JSON.stringify(source), before);
+    assertStateUnchanged(source, before);
   }
 });
 
@@ -74,11 +75,11 @@ test("chart titles do not set the side legend anchor and final overflow is atomi
   const p = source.createTitle({ text: "Chart heading" }).createLegend();
   aligned(p);
   assert.deepEqual(p.graphicSpec, source.createLegend().createTitle({ text: "Chart heading" }).graphicSpec);
-  const before = JSON.stringify(p);
+  const before = stateSnapshot(p);
   // A Canvas too short for one column wraps the legend into two; one too short for a row is refused by exact layout.
   const short = p.editCanvas({ height: 250, margin: { bottom: 20 } });
   assert.equal(new Set(short.graphicSpec.objects.colorLegendLabels.items.map(item => item.properties.y)).size, 1);
   assert.throws(() => p.editCanvas({ height: 230, margin: { bottom: 20 } }), /margin|Canvas|space/);
-  assert.equal(JSON.stringify(p), before);
+  assertStateUnchanged(p, before);
   assert.throws(() => resolveSingleSideLegendPlacement({ side: "top" }), /left or right/);
 });

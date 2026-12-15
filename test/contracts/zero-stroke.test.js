@@ -4,13 +4,14 @@ import {createCanvas} from '@napi-rs/canvas';
 import {render} from '../../src/index.js';
 import {createMockCanvasContext} from '../support/canvas.js';
 import {zeroStrokeScene,zeroStrokeSamples} from '../support/zero-stroke-scene.js';
+import { assertStateUnchanged } from "../support/program-state.js";
 
 test('zero-width stroke leaves fills intact and produces no line or outline ink',()=>{
  const p=zeroStrokeScene(),before=JSON.stringify(p),c=createCanvas(240,100).getContext('2d');
  render(p,c);
  for(const [x,y,expected]of zeroStrokeSamples)assert.deepEqual([...c.getImageData(x,y,1,1).data],expected,`${x},${y}`);
  assert.deepEqual([...c.getImageData(50,95,1,1).data],[0,0,255,255]);
- assert.equal(JSON.stringify(p),before);
+ assertStateUnchanged(p, before);
  const mock=createMockCanvasContext();render(p,mock);
  assert.equal(mock.calls.filter(c=>c.op==='stroke').length,1);
 });

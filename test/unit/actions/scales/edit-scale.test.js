@@ -2,10 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { chart } from "../../../../src/index.js";
 import { chart as basicChart } from "../../../../src/basic.js";
-import {
-  assertAtomicFailures,
-  requireTestScale
-} from "../../../support/program-state.js";
+import { assertAtomicFailures, assertStateUnchanged, requireTestScale, stateSnapshot } from "../../../support/program-state.js";
 import { hasAction } from "../../../../src/core/programActions.js";
 
 const rows = Object.freeze([
@@ -198,13 +195,13 @@ test("unbound ordinal editing uses the same palette range validation as creation
   const initial={palette:{name:"viridis",count:5,extent:[0.1,0.9]}};
   const revised={palette:{name:"magma",count:7,extent:[0.08,0.92]}};
   const original=chart().createScale({id:"unbound",type:"ordinal",domain:[1,"1",true],range:initial});
-  const before=JSON.stringify(original.semanticSpec);
-  const input=JSON.stringify(revised);
+  const before=stateSnapshot(original.semanticSpec);
+  const input=stateSnapshot(revised);
   const edited=original.editScale({id:"unbound",range:revised});
   assert.deepEqual(requireTestScale(edited,"unbound").range,revised);
   assert.deepEqual(requireTestScale(edited,"unbound").domain,[1,"1",true]);
-  assert.equal(JSON.stringify(original.semanticSpec),before);
-  assert.equal(JSON.stringify(revised),input);
+  assertStateUnchanged(original.semanticSpec, before);
+  assertStateUnchanged(revised, input);
   assert.deepEqual(requireTestScale(original,"unbound").range,initial);
   assertAtomicFailures(original,[
     {operation:()=>original.editScale({id:"unbound",range:{palette:{name:"viridis",count:0}}}),error:/positive|count/i},

@@ -3,6 +3,7 @@ import test from "node:test";
 import { chart } from "../../../../src/index.js";
 import { renderToSVG } from "../../../../src/renderers/svg.js";
 import { serializeProgram, deserializeProgram } from "../../../../src/persistence.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 test("endpoint role edits refresh old categorical guide samples and preserve their appearance", () => {
   const rows = [
@@ -20,7 +21,7 @@ test("endpoint role edits refresh old categorical guide samples and preserve the
           values: ["A", "B"], labels: { rotation: { value: 45, unit: "degrees" }, fontSize: 12 }
         } } } }
       });
-    const before = JSON.stringify(p);
+    const before = stateSnapshot(p);
     const edited = p.editEndpointPlot({ target: "plot", category: "b" });
     assert.match(renderToSVG(edited), /First/);
     assert.match(renderToSVG(edited), /Second/);
@@ -34,7 +35,7 @@ test("endpoint role edits refresh old categorical guide samples and preserve the
     assert.doesNotMatch(renderToSVG(returned), /First/);
     assert.equal(edited.trace.children.at(-1).op, "editEndpointPlot");
     assert.equal(renderToSVG(deserializeProgram(serializeProgram(edited))), renderToSVG(edited));
-    assert.equal(JSON.stringify(p), before);
+    assertStateUnchanged(p, before);
     const reoriented = edited.editEndpointPlot({ target: "plot", orientation: "horizontal" });
     assert.equal(renderToSVG(deserializeProgram(serializeProgram(reoriented))), renderToSVG(reoriented));
     assert.deepEqual(Object.keys(reoriented.guideConfigs.axis).sort(), ["x", "y"]);

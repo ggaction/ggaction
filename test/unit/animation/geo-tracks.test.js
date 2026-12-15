@@ -4,6 +4,7 @@ import { chart,hconcat } from "../../../src/index.js";
 import { projectAnimationEndpoint } from "../../../src/animation/endpoints.js";
 import { projectGeoAnimationPresentations,resolveGeoAnimationPresentation } from "../../../src/materialization/animation/geoPresentation.js";
 import { prepareGeoTracks,sampleGeoTracks } from "../../../src/animation/geoTracks.js";
+import { assertStateUnchanged, stateSnapshot } from "../../support/program-state.js";
 
 const point=(id,coordinates)=>({type:"Feature",properties:{id},geometry:{type:"Point",coordinates}});
 const make=features=>chart().createCanvas({width:400,height:300,margin:0})
@@ -15,13 +16,13 @@ const flat=sample=>sample.flatMap(group=>group.emissions.flatMap(emission=>emiss
 
 test("camera tracks generate a native middle feature when both endpoints contain no part",()=>{
  const p=make().editProjection({clipExtentPx:[[0,0],[400,300]],translatePx:[-200,150]}),q=p.editProjection({translatePx:[600,150]});
- const a=state(p),b=state(q),prepared=prepareGeoTracks(a,b),before=JSON.stringify([a,b]);
+ const a=state(p),b=state(q),prepared=prepareGeoTracks(a,b),before=stateSnapshot([a,b]);
  assert.equal(prepared.skipFrom.size,0);assert.equal(prepared.skipTo.size,0);
  const sample=sampleGeoTracks(prepared.state,.5),native=p.editProjection(sample[0].presentation.geometry.parameters);
  assert.equal(flat(sample).length,1);assert.equal(flat(sample)[0].properties.x,200);
  assert.deepEqual(flat(sample).map(({type,properties,identity})=>({type,properties,identity})),native.graphicSpec.objects.places.items.map(({type,properties,identity})=>({type,properties,identity})));
  assert.deepEqual(flat(sampleGeoTracks(prepared.state,0)),[]);assert.deepEqual(flat(sampleGeoTracks(prepared.state,1)),[]);
- assert.equal(JSON.stringify([a,b]),before);assert.throws(()=>sampleGeoTracks(structuredClone(prepared.state),.5),/authentic/);
+ assertStateUnchanged([a,b], before);assert.throws(()=>sampleGeoTracks(structuredClone(prepared.state),.5),/authentic/);
  assert.throws(()=>sampleGeoTracks(prepared.state,NaN),/between 0 and 1/);
 });
 

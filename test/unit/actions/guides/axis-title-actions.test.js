@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { chart } from "../../../../src/ChartProgram.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 function program() {
   return chart()
@@ -221,13 +222,13 @@ for (const channel of ["X", "Y"]) {
       .encodeY({ field: "y", scale: { domain: [0, 10] } });
     const labels = { values: [0, 10], fontSize: 12, offset: 12 };
     const title = { text: "Gap", fontSize: 12, offset: 14, rotation: 0 };
-    const snapshot = JSON.stringify(base.graphicSpec);
+    const snapshot = stateSnapshot(base.graphicSpec);
     const labelsFirst = base[`create${channel}AxisLabels`](labels)[`create${channel}AxisTitle`](title);
     const titleFirst = base[`create${channel}AxisTitle`](title)[`create${channel}AxisLabels`](labels);
     const prefix = channel.toLowerCase();
     assert.deepEqual(labelsFirst.graphicSpec.objects[`${prefix}AxisTitle`], titleFirst.graphicSpec.objects[`${prefix}AxisTitle`]);
     assert.deepEqual(labelsFirst.graphicSpec.objects[`${prefix}AxisLabels`], titleFirst.graphicSpec.objects[`${prefix}AxisLabels`]);
-    assert.equal(JSON.stringify(base.graphicSpec), snapshot);
+    assertStateUnchanged(base.graphicSpec, snapshot);
     assert.throws(() => labelsFirst[`edit${channel}AxisTitle`]({ at: 0 }), /overlaps the axis labels/);
     assert.equal(labelsFirst.guideConfigs.axis[prefix].title.at, "center");
   });

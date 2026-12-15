@@ -12,6 +12,7 @@ import {
   createMockCanvasContext,
   findCanvasCalls
 } from "../support/canvas.js";
+import { assertStateUnchanged, stateSnapshot } from "../support/program-state.js";
 
 function close(actual, expected, tolerance = 1e-10) {
   assert.ok(
@@ -324,7 +325,7 @@ test("recomputes automatic quantile thresholds after a derived source revision",
       scale: { type: "quantile", domain: "auto", range: [4, 9, 16, 25] }
     })
     .createLegend({ channels: ["size"] });
-  const snapshot = JSON.stringify(before);
+  const snapshot = stateSnapshot(before);
   const after = before.editComputedData({
     target: "scaled",
     expression: multiply(10)
@@ -338,7 +339,7 @@ test("recomputes automatic quantile thresholds after a derived source revision",
     ),
     ["< 17.5", "17.5–25", "25–32.5", "≥ 32.5"]
   );
-  assert.equal(JSON.stringify(before), snapshot);
+  assertStateUnchanged(before, snapshot);
 });
 
 test("uses unknown areas only for missing values and rejects invalid size states atomically", () => {
@@ -354,7 +355,7 @@ test("uses unknown areas only for missing values and rejects invalid size states
   close(pointAreas(unknown)[1], 25);
 
   const source = base([1, 2, 3, 4]).encodeSize({ field: "magnitude" });
-  const fingerprint = JSON.stringify(source);
+  const fingerprint = stateSnapshot(source);
   for (const [operation, pattern] of [
     [() => source.editSizeScale({ type: "quantile", range: [1, 2] }), /explicit domain/],
     [() => source.editSizeScale({ type: "threshold", domain: [2, 3] }), /explicit range/],
@@ -368,6 +369,6 @@ test("uses unknown areas only for missing values and rejects invalid size states
     }), /strictly positive/]
   ]) {
     assert.throws(operation, pattern);
-    assert.equal(JSON.stringify(source), fingerprint);
+    assertStateUnchanged(source, fingerprint);
   }
 });

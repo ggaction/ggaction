@@ -3,6 +3,7 @@ import test from "node:test";
 import { chart } from "../../../../src/index.js";
 import { findDataset } from "../../../../src/selectors/datasets.js";
 import { findLayer } from "../../../../src/selectors/layers.js";
+import { assertStateUnchanged, stateSnapshot } from "../../../support/program-state.js";
 
 const rows = [
   { category: "A", group: "one", value: 1, x: 1, y: 2 },
@@ -116,7 +117,7 @@ test("creates scatter and regression children while preserving serialized group:
 
 test("rejects invalid facade combinations without changing the caller", () => {
   const source = base();
-  const before = JSON.stringify(source);
+  const before = stateSnapshot(source);
   for (const create of [
     () => source.createIntervalPlot({ x: "category", y: "value", point: { radius: -1 } }),
     () => source.createIntervalPlot({ x: "category", y: "value", errorBar: { unknown: true } }),
@@ -124,6 +125,6 @@ test("rejects invalid facade combinations without changing the caller", () => {
     () => source.createRegressionPlot({ x: "category", y: "y" })
   ]) {
     assert.throws(create);
-    assert.equal(JSON.stringify(source), before);
+    assertStateUnchanged(source, before);
   }
 });

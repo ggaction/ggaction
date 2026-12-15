@@ -7,6 +7,7 @@ import { layoutHierarchyTree } from "../../../src/grammar/hierarchy/tree.js";
 import { layoutHierarchyPartition } from "../../../src/grammar/hierarchy/partition.js";
 import { layoutHierarchyTreemap } from "../../../src/grammar/hierarchy/treemap.js";
 import { hierarchyRows } from "../../oracles/hierarchy.js";
+import { assertStateUnchanged } from "../../support/program-state.js";
 
 const make = () => normalizeHierarchyNodes(hierarchyRows);
 
@@ -19,7 +20,7 @@ test("shared hierarchy model indexing accepts canonical modes, empty values and 
       assert.equal(indexes.size, nodes.length);
       assert.ok(Number.isSafeInteger(work) && work >= 0);
       nodes.forEach((node, index) => assert.equal(indexes.get(node.key), index));
-      assert.equal(JSON.stringify(model), before);
+      assertStateUnchanged(model, before);
     }
   }
   const forest = normalizeHierarchyNodes([{ key: "a", parentKey: null, value: 1 }, { key: "b", parentKey: null, value: 2 }], { forest: true });
