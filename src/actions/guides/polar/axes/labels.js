@@ -5,6 +5,7 @@ import { materializeHardTextLines } from "../../../../materialization/textLines.
 import { resolveTextLines } from "../../../../core/textMetrics.js";
 import { withGuideLayoutValidation } from "../../../../materialization/guides/layout.js";
 import { axisThemeTypography, axisThemeOffset } from "../../../theme/state.js";
+import { OFFSET_RESET } from "../../offsetReset.js";
 import { action } from "../../../../core/action.js";
 import { validateNonNegativeFinite } from "../../../../core/validation.js";
 import {
@@ -106,7 +107,8 @@ function resolveLabelConfig(program, kind, args, resources, previous) {
     scale: resources.scale,
     coordinate: resources.coordinate,
     ...mode,
-    offset: args.offset ?? previous?.offset ?? axisThemeOffset(program.materializationConfigs.theme, "labels") ?? (kind === "theta"
+    // "auto" gives the offset back to its default (see ../../offsetReset.js).
+    offset: (args.offset === OFFSET_RESET ? undefined : args.offset ?? previous?.offset) ?? axisThemeOffset(program.materializationConfigs.theme, "labels") ?? (kind === "theta"
       ? POLAR_AXIS_DEFAULTS.labels.thetaOffset
       : POLAR_AXIS_DEFAULTS.labels.radiusOffset),
     format: ((format) => format === "auto" || format === undefined ? scaleFieldFormat(program, resources.scale) ?? format : format)(

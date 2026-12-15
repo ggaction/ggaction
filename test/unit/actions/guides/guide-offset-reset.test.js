@@ -11,6 +11,8 @@ const values = Array.from({ length: 24 }, (_, i) => ({
 }));
 const scatter = () => chart().createCanvas().createData({ id: "d", values })
   .createScatterPlot({ id: "m", x: "x", y: "y", color: "c", size: "v" });
+const polar = () => chart().createCanvas().createData({ id: "d", values })
+  .createPolarScatterPlot({ id: "m", theta: "x", radius: "y" });
 const titled = () => scatter().createTitle({ text: "T" });
 const faceted = () => chart().createCanvas().createData({ id: "d", values })
   .createScatterPlot({ id: "m", x: "x", y: "y" }).facet({ field: "f" });
@@ -36,6 +38,8 @@ const CASES = [
   ["one legend block's offset", scatter, p => p.editLegend({ channel: "color", offset: 40 }), p => p.editLegend({ channel: "color", offset: "auto" })],
   ["chart title offset", titled, p => p.editTitle({ offset: 14 }), p => p.editTitle({ offset: "auto" })],
   ["chart title alongOffset", titled, p => p.editTitle({ alongOffset: 14 }), p => p.editTitle({ alongOffset: "auto" })],
+  ["polar theta-axis labels offset", polar, p => p.editThetaAxisLabels({ offset: 20 }), p => p.editThetaAxisLabels({ offset: "auto" })],
+  ["polar radius-axis labels offset", polar, p => p.editRadialAxisLabels({ offset: 20 }), p => p.editRadialAxisLabels({ offset: "auto" })],
   ["facet header offset", faceted, p => p.editFacetHeaders({ offset: 30 }), p => p.editFacetHeaders({ offset: "auto" })]
 ];
 
@@ -146,5 +150,16 @@ test("\"auto\" in a plot's own axis guides draws every guide offset at its defau
     const back = create(reset);
     assert.deepEqual(drawn(back), drawn(create(plain)), action);
     assert.match(JSON.stringify(back.trace.children.at(-1).args), /"auto"/u, `${action} keeps the request as written`);
+  }
+});
+
+test("\"auto\" in a polar plot's own axis guides draws the label offsets at their default", () => {
+  for (const [action, roles] of [
+    ["createPolarScatterPlot", { theta: "x", radius: "y" }], ["createRosePlot", { category: "c", value: "v" }]
+  ]) {
+    const create = labels => chart().createCanvas().createData({ id: "d", values })[action]({ id: "m", ...roles,
+      guides: { axes: { theta: { ticksAndLabels: { labels } }, radius: { ticksAndLabels: { labels } } } } });
+    assert.deepEqual(drawn(create({ offset: "auto" })), drawn(create({})), action);
+    assert.notDeepEqual(drawn(create({ offset: 30 })), drawn(create({})), `${action} an offset moves the labels`);
   }
 });
