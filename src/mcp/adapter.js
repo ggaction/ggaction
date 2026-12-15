@@ -2,23 +2,20 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { searchGgaction } from "../../knowledge/task-resolver.js";
+import { actionCards, searchGgaction } from "../../knowledge/task-resolver.js";
 import { deserializeProgram } from "../persistence.js";
-import { listPlots, listResources } from "../inspection.js";
+import { describeAction, listPlots, listResources } from "../inspection.js";
 
 const MAX_PROGRAM_CHARACTERS = 4_000_000;
 
 const packageRoot = fileURLToPath(new URL("../../", import.meta.url));
-const cardsArtifact = JSON.parse(readFileSync(
-  path.join(packageRoot, "knowledge/action-cards.json"),
-  "utf8"
-));
 const resourcesArtifact = JSON.parse(readFileSync(
   path.join(packageRoot, "knowledge/mcp-resources.json"),
   "utf8"
 ));
 
-const cards = new Map(cardsArtifact.cards.map(card => [card.name, card]));
+const cards = actionCards.byName;
+const cardsArtifact = actionCards;
 const recipes = new Map(resourcesArtifact.recipes.map(recipe => [recipe.id, recipe]));
 const docs = new Map(resourcesArtifact.docs.map(section => [section.id, section]));
 
@@ -101,23 +98,88 @@ function parseResourceUri(uri) {
   return { owner: parsed.hostname, segments };
 }
 
+// A planned call's options, read from the call the plan writes. A value that
+// is a placeholder (`values`) is not known until the caller binds it.
+function callOptions(call) {
+  const text = call.slice(call.indexOf("(") + 1, call.lastIndexOf(")")).trim();
+  if (text.length === 0) return {};
+  let json = "";
+  for (let index = 0; index < text.length; index += 1) {
+    if (text[index] === "\"") {
+      let close = text.indexOf("\"", index + 1);
+      while (close > 0 && text[close - 1] === "\\") close = text.indexOf("\"", close + 1);
+      if (close < 0) return undefined;
+      json += text.slice(index, close + 1);
+      index = close;
+      continue;
+    }
+    const key = /^[A-Za-z_$][\w$]*(?=\s*:)/.exec(text.slice(index));
+    if (key && /[{,]\s*$/.test(json)) {
+      json += JSON.stringify(key[0]);
+      index += key[0].length - 1;
+      continue;
+    }
+    json += text[index];
+  }
+  try { return JSON.parse(json); } catch { return undefined; }
+}
+
+// Each planned step, tried on the caller's chart in order: what the chart
+// answers to it, the plot it acts on, and when it is refused, the reason and
+// the call the refusal names. A refused step is also named in `unresolved`.
+function checkedSteps(program, packet) {
+  let current = program;
+  const steps = [], refused = [];
+  packet.actionPlan.forEach((plan, index) => {
+    if (plan.kind !== "action") return;
+    const options = callOptions(packet.exactCalls[index]);
+    if (options === undefined) {
+      steps.push({ step: plan.step, name: plan.name, applicability: "needs-input",
+        message: "The step holds a placeholder; bind it and the call can be tried." });
+      return;
+    }
+    const description = describeAction(current, { action: plan.name, options });
+    const failure = description.findings.find(finding => finding.severity === "error");
+    const resolved = description.findings.find(finding => finding.code === "resolved-target");
+    steps.push({ step: plan.step, name: plan.name, applicability: description.applicability,
+      ...(resolved?.resource?.id === undefined ? {} : { target: resolved.resource.id }),
+      ...(description.requirements.length === 0 ? {} : { requirements: description.requirements.map(entry => entry.optionPath) }),
+      ...(failure === undefined ? {} : { reason: failure.reason, message: failure.message,
+        ...(failure.use === undefined ? {} : { use: failure.use }),
+        ...(failure.candidates === undefined ? {} : { candidates: failure.candidates }) }) });
+    if (description.applicability === "supported") {
+      current = current[plan.name](options);
+      return;
+    }
+    refused.push({ constraint: `chart.step${plan.step}`,
+      reason: `${plan.name} is ${description.applicability} on this chart${failure?.use === undefined ? "" : `; use ${failure.use}`}${
+        failure?.message ? `: ${failure.message}` : "."}`.slice(0, 240),
+      resources: ["ggaction://docs/action-reference"] });
+  });
+  return { steps, refused };
+}
+
 // The chart a change is written against, as inspection reads it: each plot
-// and resource by id with the calls that edit and remove it.
-function chartOf(snapshot) {
-  const program = deserializeProgram(snapshot);
-  return {
+// and resource by id with the calls that edit and remove it, and each planned
+// step as this chart answers it.
+function chartOf(program, packet) {
+  const { steps, refused } = checkedSteps(program, packet);
+  return { refused, chart: {
+    steps,
     plots: listPlots(program).map(plot => ({ id: plot.id, ...(plot.kind === undefined ? {} : { kind: plot.kind }),
       ...(plot.childPath === undefined ? {} : { childPath: plot.childPath }), roles: plot.roles, edit: plot.edit })),
     resources: listResources(program).filter(entry => entry.kind !== "plot").map(entry => ({ kind: entry.kind, id: entry.id,
       ...(entry.childPath === undefined ? {} : { childPath: entry.childPath }),
       ...(entry.edit === undefined ? {} : { edit: entry.edit }), ...(entry.remove === undefined ? {} : { remove: entry.remove }),
       address: entry.address }))
-  };
+  } };
 }
 
 export function searchGgactionText(query, { program } = {}) {
   const packet = searchGgaction(query);
-  return JSON.stringify(program === undefined ? packet : { ...packet, chart: chartOf(program) });
+  if (program === undefined) return JSON.stringify(packet);
+  const { chart, refused } = chartOf(deserializeProgram(program), packet);
+  return JSON.stringify({ ...packet, unresolved: [...packet.unresolved, ...refused].slice(0, 30), chart });
 }
 
 export function docsFallbackResources(packet) {

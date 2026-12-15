@@ -52,3 +52,52 @@ test("'a plot of A versus B' binds both positions to its operands, never to the 
   assert.deepEqual(searchGgaction("Create a scatter plot of price versus weight").exactCalls,
     ['program.createScatterPlot({ x: "weight", y: "price" })']);
 });
+
+test("with a snapshot, every planned step is tried on that chart: a refused step names its reason and way on", async () => {
+  const program = chart().createCanvas().createData({ id: "d", values: [{ a: "x", b: 1, c: 2 }, { a: "y", b: 2, c: 3 }] })
+    .createScatterPlot({ id: "pts", x: "c", y: "b" });
+  const validate = new Ajv2020({ strict: false }).compile(packetSchema);
+  const ask = async query => {
+    const result = await call({ query, program: serializeProgram(program) });
+    assert.notEqual(result.isError, true);
+    const packet = JSON.parse(result.content[0].text);
+    assert.equal(validate(packet), true, JSON.stringify(validate.errors));
+    return packet;
+  };
+  const red = await ask("make the points red");
+  assert.deepEqual(red.exactCalls, ['program.encodeColor({ value: "red" })']);
+  assert.deepEqual(red.chart.steps, [{ step: 1, name: "encodeColor", applicability: "supported", target: "pts" }]);
+  assert.notEqual(program.encodeColor({ target: "pts", value: "red" }).markConfigs, undefined);
+
+  const mean = await ask("Change the bars to show the mean instead of the sum");
+  assert.equal(mean.chart.steps[0].applicability, "incompatible");
+  assert.equal(mean.chart.steps[0].reason, "no-such-role");
+  assert.equal(mean.chart.steps[0].use, "switchMark");
+  assert.ok(mean.unresolved.some(entry => entry.constraint === "chart.step1" && entry.reason.startsWith("editPlot is incompatible on this chart; use switchMark")));
+  // The named way on runs on this chart.
+  assert.equal(program.switchMark({ target: "pts", to: "bar", x: "a", aggregate: "mean" }).semanticSpec.layers.length > 0, true);
+
+  const data = await ask("update the data with the new rows");
+  assert.equal(data.chart.steps[0].applicability, "needs-input");
+});
+
+test("a request in another script is told the words it is read in; a plan too large is cut, never refused", () => {
+  const korean = searchGgaction("막대를 평균으로 바꿔줘");
+  assert.deepEqual(korean.exactCalls, []);
+  const language = korean.unresolved.find(entry => entry.constraint === "query.language");
+  assert.ok(language);
+  assert.match(language.reason, /editPlot aggregate mean/);
+  assert.deepEqual(searchGgaction("editPlot aggregate mean").exactCalls, ['program.editPlot({ aggregate: "mean" })']);
+
+  const dense = [
+    "createCanvas", "createData", "createPointMark", "createTickMark", "createTextMark", "createLineMark",
+    "createBarMark", "createAreaMark", "createRuleMark", "createArcMark", "createRectMark", "encodeX",
+    "encodeY", "encodeColor", "encodeSize", "encodeShape", "createAxes", "createLegend", "createGrid", "createTitle"
+  ].join(" ");
+  const cut = searchGgaction(dense);
+  assert.ok(Buffer.byteLength(JSON.stringify(cut)) <= 6144);
+  assert.ok(cut.actionPlan.length > 0);
+  const budget = cut.unresolved.find(entry => entry.constraint === "packet.budget");
+  assert.match(budget.reason, /^The plan was cut after step \d+/);
+  assert.equal(cut.exactCalls.length, cut.actionPlan.length);
+});

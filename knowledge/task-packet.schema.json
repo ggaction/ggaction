@@ -22,10 +22,29 @@
   "properties": {
     "chart": {
       "type": "object",
-      "description": "Present when the request named a program: its plots and resources by id with the calls that edit and remove them.",
+      "description": "Present when the request named a program: its plots and resources by id with the calls that edit and remove them, and each planned action step as that chart answers it (a refused step is also named in unresolved).",
       "additionalProperties": false,
-      "required": ["plots", "resources"],
+      "required": ["steps", "plots", "resources"],
       "properties": {
+        "steps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["step", "name", "applicability"],
+            "properties": {
+              "step": { "type": "integer", "minimum": 1 },
+              "name": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9]*$" },
+              "applicability": { "enum": ["supported", "incompatible", "unsupported", "needs-input", "unverified"] },
+              "target": { "type": "string" },
+              "requirements": { "type": "array", "items": { "type": "string" } },
+              "reason": { "type": "string" },
+              "message": { "type": "string" },
+              "use": { "type": "string" },
+              "candidates": { "type": "array" }
+            }
+          }
+        },
         "plots": { "type": "array", "items": { "type": "object" } },
         "resources": { "type": "array", "items": { "type": "object" } }
       }

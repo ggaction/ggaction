@@ -1113,7 +1113,10 @@ test("task packets reject ambiguous, unsupported, empty, and oversized input exp
     "createLegend", "createGrid", "createTitle"
   ].join(" ");
   assert.equal(dense.length <= 500, true);
-  assert.throws(() => searchGgaction(dense), /hard ceiling is 6144 bytes/);
+  // A plan too large for the packet is cut from its end and says so.
+  const cut = searchGgaction(dense);
+  assert.equal(taskPacketBytes(cut) <= 6144, true);
+  assert.equal(cut.unresolved.some(entry => entry.constraint === "packet.budget"), true);
 });
 
 
