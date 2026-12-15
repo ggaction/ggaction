@@ -12,4 +12,7 @@ export interface EditDensityOptions {
   densityChannel?: "x" | "y";
   valueScale?: NonPointQuantitativePositionScaleOptions;
   placement?: DensityPlacement;
+  /** The scale of x or y in every plot's words: the value scale (the density scale is edited with edit<Ch>Scale). */
+  xScale?: DensityAxisScale;
+  yScale?: DensityAxisScale;
 }

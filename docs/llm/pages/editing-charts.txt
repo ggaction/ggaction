@@ -572,6 +572,46 @@ Every decision the layout makes for you is listed by
 wrapped, turned, or thinned), `title-wrapped`, and `legend-wrapped`. Read them
 after an edit to see what changed beyond what you wrote.
 
+## One word per option
+
+An option that means one thing has one name, one value set and one reset word
+on every action. A neighbouring word is read from one table
+(`src/core/optionAliases.js`) and the call runs in the action's own word, so its
+trace and its refusals are that call's. Saying both words at once is refused
+with `reason: "option-renamed"`.
+
+| You write | The action takes | Where |
+| --- | --- | --- |
+| `id` / `target` | the other | an edit or removal (a create never reads `target` as the id it makes) |
+| `data` / `source` | the other | a plot, a data edit |
+| `color` | `fill`, or a line's `stroke` | a mark's fixed paint; a guide's `stroke` is its `color` |
+| `lineWidth` / `strokeWidth` | the other | everywhere |
+| `title` / `text` | the other | a guide's words; `text: false` removes the title |
+| `direction: "ascending"`, `values: [...]` | `order` | category and legend order |
+| `bin: { maxBins }`, `predicate: { op, value }` | the members written flat, or the group | histograms, filters |
+| `yScale: {...}` | `y: { field, scale: {...} }` | every plot, density plots included |
+| `minPlotSize` | `minPlotWidth` and `minPlotHeight` | `fitCanvas` |
+| `"middle"`, `"start"`, `"end"` | `"center"`, `"left"`, `"right"` | every `align` |
+| `"skip"`, `"drop"`, `"omit"`, `"break"`, `"drop-row"` | the one the action takes | every `missing` |
+
+The same reading applies inside option objects (`plotBorder: { color }`,
+`bar: { fill }`, `bin: { binStep }`). `null` is the reset marker: it is read as
+`"auto"`, the default of any option that has one, so `editCanvas({ margin:
+"auto" })` and `editCanvas({ margin: null })` both return the margin to its
+default (also per side: `margin: { top: "auto" }`).
+
+A value format is the same everywhere a format is taken: numeric
+`[$][,][.precision][f|%|e]` (`"$,.0f"`, `".1%"`, `".2e"`) or a UTC pattern
+(`"%Y-%m-%d"`). Declare a field's title and format once with its data, in the
+schema (`schema: { fields: [{ name: "v", storageType: "number", title:
+"Revenue", format: "$,.0f" }] }`): axis and legend titles, `"auto"` value labels
+and tooltips read them where nothing is authored.
+
+A composition slot is named by the plot it holds: `sales.hconcat(trend)` has
+the slots `"sales"` and `"trend"`, and `insertCompositionChild({ program })`
+without an id takes its plot's id. A treemap is drawn from rows like any other
+plot: `createTreemapPlot({ category: ["region", "country"], value: "sales" })`.
+
 ## When a call is rejected
 
 A rejected call leaves the program unchanged. Read the structured details to

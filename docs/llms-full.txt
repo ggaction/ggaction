@@ -4,7 +4,7 @@
 
 Package metadata version: 0.0.29.
 
-Contract: sha256:d869f4bcad1922733fd05d3670ae966da831c7dcf26f604fcd90deef0d340a49. Status: development. Source: main. Release baseline: v0.0.13.
+Contract: sha256:91def60008dbfde6f8cde4a4430105a4d21fd633c8f2ed175660a2ba157618a5. Status: development. Source: main. Release baseline: v0.0.13.
 
 Source status: generated from the checked-out repository documentation. A branch may contain unreleased changes; verify the installed package version and types before generating code.
 
@@ -298,7 +298,8 @@ await renderToPNG(program, { output: "cars.png", pixelRatio: 2 });
 | `ggaction/graph` | Modern ESM browsers and Node.js 20+ | Worker-side graph inference and edge-route preparation |
 
 A `ggaction/basic` program has only the Basic actions; calling another one,
-such as `editPlot` or `createTitle`, is a `TypeError` from JavaScript itself.
+such as `editPlot` or `createTitle`, is refused with `reason: "entry-action"`,
+and the message names the way on.
 Continue the same program with every action by passing it to the full entry's
 `chart`: `chart(program)` from `ggaction` returns a program with the same state,
 trace and history, so `chart(basicProgram).createTitle({ text: "Sales" })`
@@ -899,6 +900,46 @@ Every decision the layout makes for you is listed by
 `inspectProgram(program).findings`: `canvas-grown`, `labels-adapted` (labels
 wrapped, turned, or thinned), `title-wrapped`, and `legend-wrapped`. Read them
 after an edit to see what changed beyond what you wrote.
+
+## One word per option
+
+An option that means one thing has one name, one value set and one reset word
+on every action. A neighbouring word is read from one table
+(`src/core/optionAliases.js`) and the call runs in the action's own word, so its
+trace and its refusals are that call's. Saying both words at once is refused
+with `reason: "option-renamed"`.
+
+| You write | The action takes | Where |
+| --- | --- | --- |
+| `id` / `target` | the other | an edit or removal (a create never reads `target` as the id it makes) |
+| `data` / `source` | the other | a plot, a data edit |
+| `color` | `fill`, or a line's `stroke` | a mark's fixed paint; a guide's `stroke` is its `color` |
+| `lineWidth` / `strokeWidth` | the other | everywhere |
+| `title` / `text` | the other | a guide's words; `text: false` removes the title |
+| `direction: "ascending"`, `values: [...]` | `order` | category and legend order |
+| `bin: { maxBins }`, `predicate: { op, value }` | the members written flat, or the group | histograms, filters |
+| `yScale: {...}` | `y: { field, scale: {...} }` | every plot, density plots included |
+| `minPlotSize` | `minPlotWidth` and `minPlotHeight` | `fitCanvas` |
+| `"middle"`, `"start"`, `"end"` | `"center"`, `"left"`, `"right"` | every `align` |
+| `"skip"`, `"drop"`, `"omit"`, `"break"`, `"drop-row"` | the one the action takes | every `missing` |
+
+The same reading applies inside option objects (`plotBorder: { color }`,
+`bar: { fill }`, `bin: { binStep }`). `null` is the reset marker: it is read as
+`"auto"`, the default of any option that has one, so `editCanvas({ margin:
+"auto" })` and `editCanvas({ margin: null })` both return the margin to its
+default (also per side: `margin: { top: "auto" }`).
+
+A value format is the same everywhere a format is taken: numeric
+`[$][,][.precision][f|%|e]` (`"$,.0f"`, `".1%"`, `".2e"`) or a UTC pattern
+(`"%Y-%m-%d"`). Declare a field's title and format once with its data, in the
+schema (`schema: { fields: [{ name: "v", storageType: "number", title:
+"Revenue", format: "$,.0f" }] }`): axis and legend titles, `"auto"` value labels
+and tooltips read them where nothing is authored.
+
+A composition slot is named by the plot it holds: `sales.hconcat(trend)` has
+the slots `"sales"` and `"trend"`, and `insertCompositionChild({ program })`
+without an id takes its plot's id. A treemap is drawn from rows like any other
+plot: `createTreemapPlot({ category: ["region", "country"], value: "sales" })`.
 
 ## When a call is rejected
 
@@ -8179,8 +8220,9 @@ const context = document.querySelector("#chart").getContext("2d");
 render(program, context);
 ```
 
-If rendering succeeds but the result is blank, inspect `graphicSpec.objects`
-before changing the renderer. The renderer does not infer missing mark
+If rendering succeeds but the result is blank, inspect
+`program.graphicSpec.objects[markId].items` (the items a mark draws) before
+changing the renderer. The renderer does not infer missing mark
 positions, sizes, or paths from `semanticSpec`.
 
 ## Node PNG or PDF export is unavailable in the browser
@@ -8302,10 +8344,17 @@ The stable `code` values are `invalid-option`, `invalid-value`,
 `prepared-data-required` (a parameter used by a URL source changed; use
 `prepareDataUpdate` with a `parameter` request).
 Every refusal a built-in action gives its caller has a specific `code` and a
-`reason` listed under [Reasons](./errors-and-recovery/#reasons): a failure that no validator typed is
-given the reason of its family at the action boundary (`bad-value` for a value
-of the wrong kind or range, `unsupported-request` for a request the chart as it
-stands cannot take), never by reading its message. `action-failed` remains only
+`reason` listed under [Reasons](./errors-and-recovery/#reasons), and a way on: an action in `use`
+that runs on the same program, `candidates` to choose from, or, for a value
+from an open domain, `expected` saying what the option takes. At the action
+boundary the request is read against the options the action declares: an
+option whose value its declared type does not take is `bad-value` with that
+`optionPath`, and a request that leaves out an option the action requires is
+`required-option`. A failure that neither a validator nor that reading typed is
+given the reason of its family (`bad-value` when its validator threw a
+`TypeError` or `RangeError`, `unsupported-request` otherwise), never by reading
+its message. An edit that finds nothing to edit names in `use` the action that
+makes it, tried on the program before it is offered. `action-failed` remains only
 on refusals of extension actions registered with `action()`. Standalone
 renderer errors carry details where their option or resource-limit validator
 supplies them; native/filesystem failures can return `undefined`.
@@ -8344,13 +8393,15 @@ the reason of its family:
 | `reason` | The call was rejected because | Next call |
 | --- | --- | --- |
 | `unknown-option` | The call was given an option it does not take (`code: "invalid-option"`); `optionPath` is the path of the option, such as `margin.tpo`, and `candidates` lists the options it takes | The call with one of `candidates` |
-| `bad-option` | Two options were given that cannot be read together, such as `plot` beside `width` on a Canvas (`code: "invalid-option"`); `candidates` lists them | The call with one of them |
-| `bad-value` | An option has a value of the wrong kind or out of its range (`code: "invalid-value"`); `optionPath` names it and `candidates` lists the values where there is a closed set | The call with a value the message names, or one of `candidates` |
+| `bad-option` | Two options were given that cannot be read together, such as `plot` beside `width` on a Canvas, or a call that takes exactly one of a few options was given none or several (`createReferenceLine` without `x` or `y`) (`code: "invalid-option"`); `candidates` lists them | The call with one of them |
+| `required-option` | The call left out an option it requires (`code: "invalid-option"`), such as `editTitle` without `text` on an untitled chart; `optionPath` names the first and `candidates` lists every one left out | The call with those options |
+| `bad-value` | An option has a value of the wrong kind or out of its range (`code: "invalid-value"`); `optionPath` names it, and `candidates` lists the values where there is a closed set, or `expected` says what it takes (`"number or object"`, `"non-negative finite number"`) | The call with a value the message names, one of `candidates`, or one `expected` describes |
 | `unsupported-request` | The chart as it stands cannot take the request, and no narrower reason applies (`code: "incompatible-resource"`) | What the message names |
 | `step-required` | Another call must come first, such as removing an encoding before another takes its channel, or placing a label-relative axis title from the axis before removing its labels (`code: "incompatible-resource"`) | The call in `use` (or the one the message names), then the call again |
 | `ambiguous-target` | Several resources could be meant (`code: "ambiguous-resource"`); `candidates` lists them | The call with `target` set to one of `candidates` |
 | `resource-in-use`, `resource-limit`, `duplicate-id`, `cyclic-dependency`, `stale-result`, `unsupported-format`, `prepared-data-required` | The reason of a refusal whose code says it all is that code | See [Error categories](./errors-and-recovery/#error-categories) |
 | `metrics-unprepared` | Prepared text metrics do not cover the text an animated frame lays out (`code: "stale-result"`) | Prepare the metrics again for the frames |
+| `entry-action` | A `ggaction/basic` program was asked for an action only the full `ggaction` entry has, such as `editTitle` or `editPlot` (`code: "incompatible-resource"`); `action` names it and `expected` is `"ggaction"` | `chart(program)` from `ggaction`, then the same call on the program it returns |
 
 Resources and data:
 
@@ -8367,12 +8418,12 @@ Resources and data:
 | `incompatible-frame` | ends `createAdjacentPlot({ plot: { action: "<action>", options: { ... } } }) draws the plot in a frame of its own beside the chart.` | A complete-plot action adds its marks to the frame the chart has, and its positions cannot be read on that frame's axes (a category where the frame measures, a second y scale) | `createAdjacentPlot` (in `use`) with the call the message writes; it is offered only when it draws |
 | `rotation-unit` | `<option> <n> is a bare number, which is read as radians, and is more than one full turn.` | A `rotation` was written as a bare number larger than a full turn; bare numbers are radians in every rotation option | `{ value: <n>, unit: "degrees" }` (in `expected`) |
 | `page-size` | `PDF page dimensions must be positive and no larger than <n>; the Canvas is <w>×<h>.` | The Canvas is larger than a PDF page can be. A fractional Canvas size is not an error: it is drawn on the smallest whole page that holds it | `editCanvas({ width, height })` (in `use`) |
-| `legend-not-kept` | `color legend transition …` (the channel comes first), ending `Use removeLegend() first, then the call again.` | Re-encoding color with a field of another kind needs another kind of legend, and a legend block override (a block title, a label map, symbols on a gradient) cannot be carried to it. When the colour takes a new field, settings of the old kind alone (item gap, row padding, a gradient's length) do not refuse: the new legend is laid out as its kind is, where you placed it, as `editPlot` draws it. Changing the scale's type for the same field (`editColorScale({ type })`) still refuses them | `removeLegend({ target })` (in `use`), then the call again |
+| `legend-not-kept` | `color legend transition …` (the channel comes first), ending `Use removeLegend() first, then the call again.` | Re-encoding color with a field of another kind needs another kind of legend, and a legend block override (a block title, a label map, symbols on a gradient) cannot be carried to it. Settings of the old kind alone (a symbol, item gap, columns, row padding, a gradient's length) do not refuse, whether the channel takes a new field or its scale another type: the new legend is laid out as its kind is, where you placed it, as `editPlot` draws it, and those settings wait (`legend-setting-waiting`) until the channel's legend is of their kind again | `removeLegend({ target })` (in `use`), then the call again |
 | `data-order` | `orderCategories cannot order the categories of "<id>"` | `orderCategories` named a waterfall or OHLC plot, which draws its categories in the order of its rows | Order the rows, or set the positions with `editXScale({ target, domain })` (in `use`) |
 | `option-renamed` | The refused option's own message, then `<action> names it "<word>", and "<word>" is given too:` | A call wrote both an option's neighbouring word and the word the action takes, such as `removeMark({ id, target })`. A neighbouring word alone is read as the action's own (`id` as an edit's `target`, `source` as a plot's `data`, `bars` as `bar`, `layout`/`stack` as `layoutSeries`); `optionPath` is the neighbouring word and `candidates` the action's word | The action in `use` with the word in `candidates` only |
-| `missing-resource` | `createLegend found no mark with a color or stroke encoding to describe.`; `<action> requires an existing legend: this chart has none.` | There is nothing to edit and nothing to make it from: a legend for a mark with no field encoding, `editTitle` without `text` on an untitled chart, a plot editor (`editECDFPlot`, `editRaincloudPlot`) or `editRegression` on a chart without that plot, or a mark editor (`editBarMark`) on a chart whose mark is of another type (`use` is the editor of that mark, with it in `target`) | Add what the message names, such as `encodeColor({ field })` or the create action in `use` (`createECDFPlot`), or `text` |
+| `missing-resource` | `createLegend found no mark with a color or stroke encoding to describe.`; `<action> requires an existing legend: this chart has none.`; ends `<action>(...) makes it.` | There is nothing to edit and nothing to make it from: a legend for a mark with no field encoding, a plot editor (`editECDFPlot`, `editRaincloudPlot`) or `editRegression` on a chart without that plot, a mark editor (`editBarMark`) on a chart whose mark is of another type (`use` is the editor of that mark, with it in `target`, when that editor takes the request), or an edit of a resource the chart has none of (a hierarchy, a composition, a theta encoding). `use` names the action that makes it, tried on the program first (`createMarkLabels` for `editTextMark`, `createHierarchyData` for a treemap, `facet` for `editFacetHeaders`). A named resource among others gives `candidates` instead | Add what the message names, such as `encodeColor({ field })` or the create action in `use` (`createECDFPlot`) |
 | `mark-type` | `Unknown <mark type> mark target "<id>". "<id>" is a <type> mark.` | The named target is another type of mark than the action edits | The editor for that mark type, or `editPlot` |
-| `field-unavailable` | `Field "<field>" is not a column of the data this mark reads.` | The field is not a column of the data the mark reads, or no row has a value for it; `candidates` lists the columns | One of `candidates` |
+| `field-unavailable` | `Field "<field>" is not a column of the data this mark reads.`; `Dataset "<id>" does not contain field "<field>".` | The field is not a column of the data the mark reads, or no row has a value for it; `candidates` lists the columns of your data, never of a table a plot derived from it | One of `candidates` |
 | `domain-required` | `Scale "<id>" requires an explicit domain` | A scale has no rows to infer its domain from | Rows, or an explicit scale `domain` |
 | `no-selection` | `Selection resolution requires an existing selection.` | The action needs a selection and the chart has none, such as `highlightMarks` without `select` | `selectMarks` (in `use`), or pass `select` to the action |
 
@@ -8390,6 +8441,7 @@ Creating a plot with a `create*Plot` action, and revising or redrawing it with `
 | `no-such-role` | `Unknown <action> option "<role>". <kind> has no <role> role`; `<action> cannot state <role> on "<id>"` | A `create*Plot` action or `editPlot` was given a role the plot kind does not have, such as `aggregate` on a scatter plot (which draws one mark per row), `value` on a dumbbell (which measures `start` and `end`), or `color` on a horizon plot; `candidates` lists the roles the kind has. `false` in a series word (`color`, `groupBy`, `split`) is never refused this way: it asks for no series | Leave the role out, or the sibling action in `use`, which has the role (`createDotPlot` for a summary or a single value) |
 | `single-orientation` | `<action> cannot turn "<id>": <kind> has one orientation.` | `orientation` was given, when creating, editing or switching to a plot, to a kind that has one orientation, such as a pie, an ECDF or a heatmap. Create, `editPlot` and `switchMark` read one table, so a density or histogram plot turns with `orientation` in all three | Leave `orientation` out |
 | `role-conflict` | `<action> states the orientation twice`; `<action> states its probability twice` | One role was stated twice with two different values, such as `category` beside the position it names, `orientation` beside positions that stand the other way, or a quantile's `probability` beside a different `p` | State the role once |
+| `field-type` | `<action> <role> field "<field>" holds words, and the <role> of "<id>" reads numbers` (or the reverse) | A role was given a field whose values are not of the type that role reads; nothing was taken apart. `candidates` lists fields of the right type, each of which the same call accepts | The call with one of `candidates`, which `use` names |
 | `role-missing` | `<action> cannot draw "<id>" as <kind>: it needs <role>`; `<action> cannot tell its category from its value` | The new kind needs a position the current plot cannot supply, such as a category for a histogram redrawn as bars; `optionPath` names the option and `candidates` lists the fields. Also an option that needs another in the same call: axis label `wrap` without `maxWidth`, a legend `alongOffset` without `position`, or a statistical reference on a mark that measures along both axes without `axis` | The same call with both positions named, such as `switchMark({ to: "bar", x: "country", y: "revenue" })`, or with the option `optionPath` names |
 | `summary-required` | `<action> requires one row per series and category, and "<value>" has several.` | A radar plot has several rows for one series and category, and no summary that makes them one; `candidates` lists the summaries | The same call with `aggregate` (one of `candidates`), or a `groupBy` that tells the rows apart |
 | `series-unaligned` | `Area layout requires unique group/position rows`; `Area layout requires an aligned row for every group and position` | An area band or stack needs every series at the same positions, or one row per series and position, and the rows do not give that | Complete the rows (`createCompleteData`), summarize them, or draw the series overlaid |
@@ -8429,6 +8481,7 @@ Encodings, selections, and axes:
 | `no-change` | Not seen by an appended call | Not seen by an appended call: a request that restates the chart returns it unchanged. A wrapped call receives the refusal | Nothing to do |
 | `no-series` | `<action> cannot read "<field>" on "<id>": each mark of this <kind> plot stands for several rows` | A plot kind without a series, such as a gradient or raincloud plot, was asked (by `editPlot`, an encoder, or its create action) to split its marks by another field; `field` is that field | The call in `use`, `switchMark({ target, to: "box", color })`, which draws a series per field value, or the plot's own category |
 | `split-unavailable` | `<action> needs "<field>" on the marks of "<id>", each of which stands for several rows` | A summarized plot cannot be split by that field; the message says why | A field the kind can split by, or another kind |
+| `ambiguous-field` | `Graph node field "<field>" names both the graph's <field> and a node attribute.` | A graph plot's selection names a field that is both the graph's own metadata (`kind`, `key`, `degree`, `origin`, ...) and a node attribute with a different value; `candidates` lists both spellings | Name the attribute as `attribute:<field>` (the first of `candidates`), or the metadata by its name |
 | `selection-grain` | `Selection field "<field>" is not uniquely defined at the target <grain> grain.`; `A filter on the rows a summary is computed from requires …` | A selection names a field the drawn marks do not keep, because each mark stands for several rows; `candidates` lists the fields they do keep | Select by one of `candidates`; to keep only the rows with a value, `filterMarks` on that field (it filters rows before they are summarized) or `filterData`. `filterMarks` refuses with this reason only when a channel or property filter is joined to such a rows filter, with `removeMarkFilter` in `use` |
 | `channel` | `Unknown categorical position mark target "<id>" on channel "<channel>".`; `orderCategories channel must be x, y, or theta.` | `orderCategories` named a channel that has no categories, or one it does not order (`color`, `stroke`, `shape`, `strokeDash`, whose categories follow the scale's `domain`); `candidates` lists the channels it orders | Omit `channel`, use one of `candidates`, or for a color order `editColorScale({ domain: [...] })` |
 | `discrete-axis` | `Discrete axis ticks require explicit or inferred values, not count.` | A tick `count` was requested on a category axis | `values` on that axis, or `count` on the other axis |
@@ -8457,10 +8510,10 @@ to grow past 16384 pixels a side:
 | `reason` | Message begins with | The call was rejected because | Next call |
 | --- | --- | --- | --- |
 | `guide-space` | `Chart title requires more <side>-margin space.`; `Table fixed column widths exceed the available width.`; `Point packing for "<id>" …` | `layout: "strict"`: the chart title needs more margin on its edge than the Canvas has, or a mark or in-plot legend needs a larger plot (`plotShortfall` says by how much). Exact `plot: { width, height }`: an in-plot legend, table, or packed points do not fit the plot you gave; `use` is `"editCanvas"`, `requiredPlot` gives the plot that holds them when it was measured, and the message names `editCanvas({ plot: { width, height } })` and `editCanvas({ plot: false })`. Default layout: the content needs a Canvas larger than 16384 pixels a side; the message ends with `Growing the Canvas to <width>×<height> (at most 16384 pixels a side) did not make the room.` A facet's parent legend placed inside the plots by a later edit does not fit the plot union (`Facet parent legend does not fit the final plot union.`) | `editCanvas({ width, height })` with `canvas` enlarged by `plotShortfall`, `editCanvas({ plot: requiredPlot })` or `editCanvas({ plot: false })` on an exact plot, less content (`rowLimit`, legend `columns`, shorter text), or `editCanvas({ layout: "auto" })` |
-| `canvas-overflow` | `Legend layout requires more <side>-margin or Canvas space.`; `Legend lane requires more …`; `Combined legend requires more …`; `Composition title places text outside the Canvas.` | `layout: "strict"`: an axis, legend, or polar label extends past the Canvas; `canvasOverflow` gives the distance on each side. Exact `plot: { width, height }`: a legend group placed with `at` or an explicit `offset` extends past the Canvas (`requiresExplicitCanvas: true`). Any layout: a negative chart title `offset` moves a title placed from the Canvas edge (`layout: "strict"`, top or left) past that edge (`code: "invalid-value"`, `optionPath: "offset"`, `use: "editTitle"`). Composition of `layout: "strict"` views: a facet or concatenation title is painted past the Canvas (`Composition title places text outside the Canvas.`, `use: "editCanvas"`), or its negative `offset` moves it past the edge (`optionPath: "offset"`, `use: "editTitle"`, `requiresExplicitCanvas: true`); on the default layout the composition grows to hold the title and is refused only past 16384 pixels a side (`use: "editTitle"`, `requiresExplicitCanvas: true`) | A `margin` or Canvas larger by `canvasOverflow`, the default layout, or an anchor inside the Canvas; for a title, `editTitle({ offset })` with the offset the message names; for a composition title, `editCanvas({ layout: "auto" })` on the views, or a smaller `maxWidth` or `alongOffset` |
+| `canvas-overflow` | A guide past the Canvas is short of room only when there is a Canvas and its extent resolved: with no Canvas of positive finite size the same message is refused as `missing-resource` (`resourceId: "canvas"`), and with bounds that are not finite numbers as `bad-value`; neither is a layout refusal, so `fitCanvas` and the default layout do not grow for them. `Legend layout requires more <side>-margin or Canvas space.`; `Legend lane requires more …`; `Combined legend requires more …`; `Composition title places text outside the Canvas.` | `layout: "strict"`: an axis, legend, or polar label extends past the Canvas; `canvasOverflow` gives the distance on each side, and the message says it (`It reaches 5px past the left; editCanvas({ margin: { left: 75 } }) holds it`: a wider margin past the top or left, a larger `width` or `height` past the right or bottom). Exact `plot: { width, height }`: a legend group placed with `at` or an explicit `offset` extends past the Canvas (`requiresExplicitCanvas: true`). Any layout: a negative chart title `offset` moves a title placed from the Canvas edge (`layout: "strict"`, top or left) past that edge (`code: "invalid-value"`, `optionPath: "offset"`, `use: "editTitle"`). Composition of `layout: "strict"` views: a facet or concatenation title is painted past the Canvas (`Composition title places text outside the Canvas.`, `use: "editCanvas"`), or its negative `offset` moves it past the edge (`optionPath: "offset"`, `use: "editTitle"`, `requiresExplicitCanvas: true`); on the default layout the composition grows to hold the title and is refused only past 16384 pixels a side (`use: "editTitle"`, `requiresExplicitCanvas: true`) | A `margin` or Canvas larger by `canvasOverflow`, the default layout, or an anchor inside the Canvas; for a title, `editTitle({ offset })` with the offset the message names; for a composition title, `editCanvas({ layout: "auto" })` on the views, or a smaller `maxWidth` or `alongOffset` |
 | `guide-collision` | `The <x>-axis title overlaps the axis labels.`; `The <guide> and <guide> overlap; guides require more margin space or different offsets.` | `layout: "strict"`: two guides overlap on one edge, such as an axis title on its own labels or a legend on an axis. Any layout: a negative chart title `offset` moves the title over the plot, which no margin cures (`code: "invalid-value"`, `optionPath: "offset"`, `use: "editTitle"`, `requiresExplicitCanvas: true`). Composition of `layout: "strict"` views: the `offset` given to a legend that a facet or concatenation draws once puts it on a retained axis, label or header (`code: "invalid-value"`, `optionPath: "offset"`, `actual` the offset, `limit` the offset that clears it, `use: "editCanvas"`); on the default layout the legend moves clear instead. Any layout: a facet's parent legend placed inside the plots overlaps a retained axis or header, or its blocks overlap each other | A larger `margin`, another `offset`, or the default layout; for a title, `editTitle({ offset })` with the offset the message names; for a shared legend, `editCanvas({ layout: "auto" })` on the views or the offset in `limit` |
 | `label-overlap` | `The <x>-axis labels overlap each other.`; `<labels> require sufficient non-overlapping Canvas space.` | `layout: "strict"` (also with an exact `plot`): axis labels overlap each other. Default layout and exact `plot`: they still overlap after wrapping, turning, and thinning, which a `responsive` label policy you wrote can cause | Fewer or shorter labels, `labels: { overlap: "allow" }` at creation, or the default layout without a label policy |
-| `layout-unsatisfied` | `Responsive layout is unsatisfied (<reason>).`; `Responsive <x>-axis labels cannot satisfy the declared fallback policy.` | `responsive.minPlotSize` asks for a larger plot than the Canvas can give | A smaller `minPlotSize`, or a larger Canvas |
+| `layout-unsatisfied` | `Responsive layout is unsatisfied (<reason>).`; `Responsive <x>-axis labels cannot satisfy the declared fallback policy.`; ends `The margins around the plot grew 16 times and the guides still reach past the Canvas (<sides>): each growth moved them again.` | `responsive.minPlotSize` asks for a larger plot than the Canvas can give. Around an exact `plot`, margins that grew as far as the guides asked sixteen times without holding them; `canvasOverflow` gives what is still outside | A smaller `minPlotSize`, or a larger Canvas |
 | `label-lines` | `Responsive label exceeds maxLines.`; `Adopted label fallback would break a word.` | A responsive axis-label policy you wrote allows fewer lines than a label needs, or its fallback would break a word | A larger `maxLines`, shorter labels, or the default layout without a label policy |
 | `label-size` | `Responsive label exceeds Canvas dimensions.` | A responsive axis label is larger than the Canvas | Shorter labels or a larger Canvas |
 
@@ -8524,8 +8577,13 @@ before a call runs, and [`inspectProgram`](./inspection/) findings:
 | `overlay-source` | `describeAction` for `createOverlay`, `editOverlay` | The mark cannot carry an overlay, or carries none to edit |
 | `facet-partition` | `describeAction` for `facet`, `facetGrid` | The field cannot partition the chart; the message says why |
 | `axis-title-kept` | `inspectProgram(program).findings` (`authored-state-kept`) | An axis title you wrote was kept although the field it names changed |
+| `order-waiting`, `legend-title-waiting`, `legend-setting-waiting`, `part-paint-waiting`, `binding-waiting` | `inspectProgram(program).findings` (`authored-state-kept`) | A category order, legend title, legend setting of one family (a categorical legend's symbol or columns, a gradient's size), part paint or part data you wrote waits for the field, legend family or part an edit took away; `use` names the call that brings it back |
+| `outside-clip` | `inspectProgram(program).findings` (`clipped-items`) | Items of a mark fall outside the plot and are not drawn; `use` is `editScale` |
+| `no-items` | `inspectProgram(program).findings` (`empty-mark`) | A mark draws nothing: its data has no rows, or no row makes an item |
+| `image-preparation`, `font-preparation`, `shadow-preparation` | `inspectProgram(program).findings` (`preparation-required`) | `render` (and, for shadows, the SVG renderer) draws these graphics only after the `prepare…Rendering` call that `use` names |
 | `missing-node` | `inspectProgram(program).findings` (`orphan-style`) | A style names a graph or hierarchy node that the data no longer has |
 | `opacity-zero`, `zero-size`, `outside-clip`, `missing-skipped` | `inspectProgram(program).views[].flags` | How many items of a mark are invisible, empty, clipped away, or skipped for a missing value |
+| `unplaced-mark` | `inspectProgram(program).findings`, code `unused-resource` | A mark with rows has no position encoding, so it draws nothing; `use` names `encodeX` | Encode its positions, or make it with a plot action that places it |
 | `unread-data` | `inspectProgram(program).findings`, code `unused-resource` | A dataset derived from another that no mark reads, so it changes nothing drawn; the message names `data:` and `removeData` |
 | `orphan-style`, `synthetic-node`, `zero-value` | `inspectProgram(program).views[].flags` | Graph and hierarchy items with a style for no node, nodes added to complete a tree, and items of value zero |
 
@@ -8597,7 +8655,10 @@ logs; do not log sensitive row contents by default.
  `createCanvas({ layout: "strict" })` rejects the call (`guide-space`,
  `canvas-overflow`, `guide-collision`, `label-overlap`); there, increase the
  margin or the Canvas by the reported `plotShortfall` or `canvasOverflow`, or
- return to the default layout. An exact placement you wrote (a legend `at`, a
+ return to the default layout. Strict measures text with the chart's prepared
+ text metrics (`applyTextMetrics`); without them text widths are estimated, and
+ a refusal that a width decides (past the left or right edge, or text on text)
+ says so in its message. An exact placement you wrote (a legend `at`, a
  negative title `offset`) is rejected on either layout, and so is an in-plot
  legend or table that does not fit an exact `plot`; that refusal names a plot
  that holds it and `editCanvas({ plot: false })`. CSS overflow does not fix graphic
@@ -9453,7 +9514,9 @@ What a Basic program can change after creation is its Canvas (`editCanvas`, and
 `editBarMark`, `editRectMark`), and its axes (`editAxes` and the axis line,
 tick, label, and title editors). `editTitle`, `editPlot`, `switchMark`,
 `reviseData`, and the remove actions are Full actions: build the chart from
-`ggaction` to append them. A Basic refusal names in `use` only a call the Basic
+`ggaction`, or continue the Basic program with `chart(program)` from `ggaction`,
+to append them. Called on a Basic program, a Full action is refused with
+`reason: "entry-action"` and a message naming that way on. A Basic refusal names in `use` only a call the Basic
 program has; when the next step is a Full action, the message says so.
 
 ## Revise or redraw a plot
@@ -10447,22 +10510,29 @@ const fitted = program.fitCanvas({
 });
 ```
 
-The action first asks every edge at its floor (`padding`), which is the least a
-fit can give; measured layout usually holds its guides there and the fit is
-settled in one probe. Otherwise it searches top, right, bottom, then left on a
-deterministic 0.25-pixel grid, starting each edge at its floor and jumping by
-the overflow a refused probe reports. Every probe uses the same
-rematerialization and collision checks as `editCanvas`. A probe answers only
-whether those margins hold the guides: an error of another kind is thrown, not
-read as a margin that does not fit. It preserves semantic state, scale domains, explicit scale ranges,
-Canvas width, and Canvas height. Automatic ranges follow the fitted plot bounds.
+The fit is solved from measured extents, not searched for. It first asks every
+edge at its floor (`padding`), the least a fit can give; measured layout holds
+its guides there and the fit is settled in one probe. Otherwise it asks the
+margins the chart as it stands measures it needs, growing any side a refused
+probe says the guides run past, then measures the probe that holds once more
+(which ink moves with the plot and which is drawn at a place on the Canvas, such
+as an axis title at its edge) and keeps the tighter margins when they hold. A fit
+takes two or three probes whatever margins the Canvas had, and returns the
+layout its last probe made. Only a refusal that measures nothing (two guides
+placed onto each other) falls back to a search on a 0.25-pixel grid, edge by
+edge. Every probe uses the same rematerialization and collision checks as
+`editCanvas`, and the fitted margins hold everything drawn, marks included. A
+probe answers only whether those margins hold the guides: only a layout's typed
+refusal for room is that answer, and any other error is thrown. It preserves
+semantic state, scale domains, explicit scale ranges, Canvas width, and Canvas
+height. Automatic ranges follow the fitted plot bounds.
 
 | Option | Type | Default |
 | --- | --- | --- |
 | `padding` | non-negative finite number | `0` |
 | `minPlotWidth` | positive finite number | `160`, or half the Canvas width when that is smaller |
 | `minPlotHeight` | positive finite number | `120`, or half the Canvas height when that is smaller |
-| `iterationLimit` | integer from 1 through 64 | `32` |
+| `iterationLimit` | integer from 1 through 64: probes of the fit (per edge in the fallback search) | `32` |
 | `overflow` | `"error"` or `"report"` | `"error"` |
 | `align` | `"preserve"` or `"center"` | `"preserve"` |
 
@@ -10471,7 +10541,8 @@ The default minimum is the one the rest of the layout holds the Canvas to, so
 never exceeds the plot you gave. A minimum you pass is kept exactly.
 
 The default policy rejects an unsatisfied fit without changing the source
-program. `overflow: "report"` applies the last valid margins and stores the
+program, with `code: "incompatible-resource"`, `optionPath` naming the minimum,
+`plotShortfall`, and `use: "editCanvas"` (a larger Canvas holds the minimum). `overflow: "report"` applies the last valid margins and stores the
 normalized policy, status, issues, fitted plot size, probe count, and layout
 signature under `materializationConfigs.fitting`. The status is `"fit"`,
 `"overflow"`, or `"unfitted"`: an edge whose present margin does not hold the
@@ -19981,8 +20052,9 @@ This is a composition fragment: `scatterplot`, `barChart`, and `trendChart`
 must each be a complete program with one materialized Canvas.
 
 A program composes from itself too: `scatterplot.hconcat(barChart, { gap: 20 })`
-is `hconcat({ programs: [scatterplot, barChart], gap: 20 })`, and `vconcat`
-reads the same way. The other programs are arguments, entries such as
+is `hconcat({ programs: [scatterplot, barChart], gap: 20 })`, and so is the
+standalone `hconcat(scatterplot, barChart, { gap: 20 })`; `vconcat` reads the
+same way. The other programs are arguments, entries such as
 `{ id: "detail", program: barChart }` included, and a trailing object without
 `program` carries the composition options. See the
 [runnable repository example](https://github.com/ggaction/ggaction/tree/main/examples/program-composition)
@@ -24611,7 +24683,7 @@ preserves its remaining shape legend.
 | `position` | four outside edges or `top-left/top-right/bottom-left/bottom-right` inside the plot | `"right"` |
 | `blockLayout` | `"row"`, `"column"`, or `"wrap"`; layout of all blocks owned by one target | existing edge flow; new corner group uses row |
 | `at` | finite `{ x, y }`; occupied group top-left relative to the plot | no free anchor |
-| `layout` | categorical `"edge"` or `"legacy-bottom"` | `"edge"` |
+| `layout` | categorical `"edge"` | `"edge"` |
 | `align` | `"left"`, `"center"`, or `"right"` | `"center"` |
 | `direction` | `"horizontal"` or `"vertical"` | `"vertical"` at either side; `"horizontal"` at top/bottom |
 | `columns` | positive integer | all items in one row at top |
@@ -24673,11 +24745,12 @@ const program = chart()
   });
 ```
 
-Categorical legends use `layout: "edge"` by default, including a bottom legend
-with no other layout options. To preserve the former compact single row anchored
-near the Canvas bottom edge, specify both `position: "bottom"` and
-`layout: "legacy-bottom"`. This mode keeps labels at Canvas height minus 28 and
-the title at height minus 52. It supports alignment, item gap, symbols, styles,
+Categorical legends use `layout: "edge"`, including a bottom legend with no
+other layout options. A program saved with the former `layout: "legacy-bottom"`
+(a compact single row anchored near the Canvas bottom edge) still loads and
+draws as saved, and the word is still read when written, but it is not a layout
+for new charts: `editLegend({ layout: "edge" })` replaces it. That mode keeps
+labels at Canvas height minus 28 and the title at height minus 52. It supports alignment, item gap, symbols, styles,
 and borders; columns, vertical direction, a left title, or a custom plot offset
 require `layout: "edge"`. Layout mode is preserved by edits and replay.
 Large text or symbols that overlap the fixed title row, cross the plot, or
@@ -25735,8 +25808,11 @@ A merged block moves through either member alias. `combine` is a whole-target co
 requires resetting them or supplying an explicit whole-group position.
 
 Use `editLegendBlock()` when one mark has several legend blocks and an edit
-must apply to only one of them. Both selectors are required: `target` is the
-owning mark ID and `channel` identifies the logical block.
+must apply to only one of them. `target` is the owning mark ID and `channel`
+identifies the logical block. Either may be left out when it has one reading:
+without `target` the chart's one legend is edited, as with `editLegend()`, and
+without `channel` the legend's one block. Where several could be meant, the
+refusal lists them in `candidates`.
 
 > **Fragment.** Not a complete program: it continues the setup described in this section. It uses `program` from that setup. It refers to `target: "points"`.
 
@@ -27025,9 +27101,11 @@ const svg = renderToSVG(renderOnly);
 ```
 
 `serializeProgram(program): string` accepts a built-in Full or Basic program.
-`deserializeProgram(text): ChartProgram` returns an immutable **Full** program,
-including when the original used Basic: the full entry has every Basic action,
-so nothing the saved program could do is lost. It preserves semantic state, concrete
+`deserializeProgram(text)` returns an immutable program of the entry that saved
+it: a Basic program's snapshot records `"entry": "basic"` and loads as a Basic
+program again, and every other snapshot loads as a Full program. To continue a
+restored Basic program with every action, pass it to `chart(program)` from
+`ggaction`. It preserves semantic state, concrete
 graphics, resolved scales, materialization settings, context, trace, retained
 children, and composition state. It does not replay actions or recalculate the
 chart. Subsequent edits use the restored settings and leave the saved snapshot
@@ -27228,7 +27306,8 @@ listed under their plot, never as plots of their own. Each entry has:
 
 - `id`, `kind` and `mark` — the plot, its kind (`bar`, `dot`, `box`, …) and its
  mark type. `recorded: false` marks a mark built with encoders, which has no
- record; its `edit.plot` is that mark's editor.
+ record; `editPlot` revises it as it revises a recorded plot, so its
+ `edit.plot` is `editPlot` too.
 - `action` and `request` — the create action and the request it holds now,
  after every `editPlot` and `switchMark`.
 - `roles` — one role map for every kind: `category` (or `x`/`y` for a
@@ -27236,12 +27315,42 @@ listed under their plot, never as plots of their own. Each entry has:
 - `parts` — `{ role, id, of? }` for each owned mark, and `data`, `ownedData`
  and `scales` — the dataset it reads, the datasets it made, and its scales.
 - `edit` — the actions that revise it: `plot`, `switch` and `remove`.
+- `childPath` — on a composition (`hconcat`, `vconcat`), the plots of every
+ view are listed after the program's own, each with the path of its view.
+ Name such a plot with `target: { childPath, id }`. A facet draws its source
+ in every cell, so its plots are the source's.
 
 `getPlotComposition(program, { target })` returns the same entry as `plot`,
 the datasets the plot made as `ownedData`, and, on a channel read from a
 summary, `summary: { data, owner, use }`. `owner: "chart"` means the plot made
 the summary; change it with `editPlot`. `owner: "user"` means you made it with
 `createSummaryData`; change it with `editSummaryData`.
+
+## List every resource with its editor
+
+```javascript
+import { chart } from "ggaction";
+import { listResources } from "ggaction/inspection";
+const program = chart().createCanvas()
+  .createData({ id: "sales", values: [{ region: "A", sales: 3 }, { region: "B", sales: 5 }] })
+  .createBarPlot({ id: "bars", x: "region", y: "sales" });
+const scale = listResources(program).find(entry => entry.kind === "scale" && entry.id === "y");
+console.log(scale.edit, scale.address); // "editScale" { target: "y" }
+const next = program[scale.edit]({ ...scale.address, domain: [0, 10] });
+```
+
+`listResources(program, { childPath? })` lists everything the program draws
+from, by the id you wrote: plots (`kind: "plot"`, with `plotKind` and
+`switch`), marks that are no plot of their own (parts with the `plot` they
+belong to, overlays, notes), datasets (`owner` names the plot that derived
+one), scales, coordinates, guides (`axis.x`, `grid.horizontal`,
+`legend.color`, `title`) and stored resources. Each entry names the call that
+edits it (`edit`), the call that removes it (`remove`) and the options that
+name it in those calls (`address`; `removeOptions` when removal names it
+otherwise, as `removeLegend({ channels })` does). A part is edited and removed
+through its plot. `usedBy` lists what still reads a dataset, scale or
+coordinate: its removal is refused until nothing does. A composition lists
+each view's resources with their `childPath`.
 
 ## Read a dataset contract
 
@@ -27307,6 +27416,20 @@ runs the call. A program is immutable, so the run changes nothing either way.
 reads `unverified`, never `supported`, since it was not run. Registered extension
 actions with no built-in descriptor return `unverified`.
 
+Each definition's `kind` follows the option's declared type: a field name
+(`field`), an id of a resource the chart has (`resource`; the `id` a create
+action takes is a `string`), or `object` when the type takes values of several
+kinds (`margin: number | { top, … }`, `responsive: false | { … }`), with the
+literal values it takes as `choices`. For a plot's editors (`editPlot`,
+`switchMark`, `editEndpointPlot`, `editBoxPlot`, …) the options follow the
+action that made the target plot: `active: false` marks an option that plot
+does not take (`start` and `end` on a dot plot), and `current` is the value
+its request holds now. An extension states its options in
+`action({ op, description, options })` by name or as
+`{ path, kind, required, choices }`, and `describeAction` reports them so.
+`editableVia` names the actions that change or remove what a built-in action
+makes (`["editRegression", "removeRegression"]` for `createRegression`).
+
 ```javascript
 const check = describeAction(program, {
   action: "editXAxisTicks",
@@ -27349,6 +27472,20 @@ even when the title text is unchanged. It ignores trace-only IDs, current select
 and cache identity. Changes are classified as `data`, `binding`, `structure`,
 `scale`, `guide`, or `style`. A targeted comparison also includes changed
 downstream consumers and sets `completeProgramComparison: false`.
+
+Each modified resource lists `differences`: every changed path with its value
+`before` and `after` (`{ path: "config.barAppearance.fill", after: "red" }`
+for `editBarMark({ fill: "red" })`). A mark's drawn items are listed only when
+nothing else about it changed; an array longer than 16 items is shown as
+`{ length }`, and `truncated: true` says more than 24 paths changed.
+
+Each call you wrote is kept on the program's trace with the options as you wrote
+them, when they are plain data of no more than 4096 values. `recordedCalls(program)`
+from `ggaction/persistence` returns them in order as `{ action, options }`;
+calling each on a new `chart()` gives a chart that `sameChart` finds equal. A
+call that took a large dataset, a program or a function is
+`{ action, replayable: false, summary }`, with the bounded summary the trace
+keeps for it.
 
 ## Compare chart meaning
 
@@ -27401,10 +27538,27 @@ exact font ink bounds; those checks remain `not_run` and make
 reported as a valid partial result.
 
 `findings` also reports decisions the chart kept that you may want to revisit:
-`canvas-grown` when the Canvas grew past the size you asked for, and
-`axis-title-kept` (code `authored-state-kept`) when an axis title you wrote
-stayed through a plot edit that changed the variable the axis shows. Its `use`
-names `editXAxisTitle` or `editYAxisTitle`.
+`canvas-grown` when the Canvas grew past the size you asked for, and the
+`authored-state-kept` findings. Reason `axis-title-kept` is an axis title you
+wrote that stayed through a plot edit that changed the variable the axis
+shows; its `use` names `editXAxisTitle` or `editYAxisTitle`. A decision about
+something an edit took away for now waits and applies again when that thing
+is back: `order-waiting` (a category order whose field no position shows),
+`legend-title-waiting` (a legend title whose field is no longer encoded),
+`part-paint-waiting` (paint of a part turned off or drawn as another mark
+type) and `binding-waiting` (data bound to a part). Each names the plot in
+`resource` and the call that brings the decision back in `use`.
+
+Before anything is rendered, `findings` says what will not draw as asked:
+`empty-mark` (reason `no-items`) for a mark that draws nothing,
+`clipped-items` (reason `outside-clip`) for items outside the plot, with
+`use: "editScale"`, `missing-input` (reason `missing-skipped`) for rows left
+out for a missing value, `unused-resource` (reason `unread-data`) for derived
+data no mark reads, the layout findings below for labels thinned, turned or
+wrapped, and `preparation-required` (reasons `image-preparation`,
+`font-preparation`, `shadow-preparation`) for graphics that `render`, and for
+shadows the SVG renderer, draw only after the `prepare…Rendering` call that
+`use` names. The PNG and PDF renderers prepare them themselves.
 
 It also reports each choice a call made for you (`code: "resolved-target"`,
 severity `info`). A call that named no `target` while the chart had more than
@@ -27460,6 +27614,8 @@ cell or composition view:
 | `canvas-grown` | `guide-space` | The Canvas is larger than the size you gave; the message names both sizes |
 | `labels-adapted` | `label-overlap` | Axis labels are wrapped, turned, or thinned; the message says how many are drawn and the angle |
 | `title-wrapped` | `guide-space` | A chart title, subtitle, or axis title without a written `maxWidth` takes more lines than written |
+| `offset-raised` | `guide-collision` | An axis title is drawn farther out than its authored numeric offset because its labels reach into it (the message says how far), or a legend is drawn past the axis lane its authored offset would put it in; the message names `editXAxisTitle({ offset: "auto" })` or `editLegend({ offset: "auto" })` |
+| `drawn-outside` | `canvas-overflow` | Something the chart draws (a mark, a mark label, a guide) reaches past the Canvas edge and is cut off; the message says by how much on each side and `editCanvas({ margin })` gives it room. The layout makes room for guides only: marks and their labels are drawn where their data, scales and margins put them, on any layout |
 | `legend-wrapped` | `guide-space` | A legend without written `columns` is wrapped into several columns or rows |
 
 A chart that needed none of these reports no finding.
@@ -28604,7 +28760,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `width` | Optional | `number \| undefined` |
 | `height` | Optional | `number \| undefined` |
 | `background` | Optional | `string \| undefined` |
-| `margin` | Optional | `number \| Partial<Record<"bottom" \| "left" \| "right" \| "top", number>> \| undefined` |
+| `margin` | Optional | `number \| "auto" \| Partial<Record<"bottom" \| "left" \| "right" \| "top", number \| "auto">> \| undefined` |
 | `responsive` | Optional | `false \| ResponsiveCanvasOptions \| undefined` |
 | `plot` | Optional | `false \| { width: number; height: number; } \| undefined` |
 | `layout` | Optional | `"auto" \| "strict" \| undefined` |
@@ -28640,7 +28796,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `width` | Optional | `number \| undefined` |
 | `height` | Optional | `number \| undefined` |
 | `background` | Optional | `string \| undefined` |
-| `margin` | Optional | `number \| Partial<Record<"bottom" \| "left" \| "right" \| "top", number>> \| undefined` |
+| `margin` | Optional | `number \| "auto" \| Partial<Record<"bottom" \| "left" \| "right" \| "top", number \| "auto">> \| undefined` |
 | `responsive` | Optional | `false \| ResponsiveCanvasOptions \| undefined` |
 | `plot` | Optional | `false \| { width: number; height: number; } \| undefined` |
 | `layout` | Optional | `"auto" \| "strict" \| undefined` |
@@ -28739,14 +28895,18 @@ receiver; missing font queries fail instead of using an estimate. See
 **Availability:** Available by v0.0.16. See [release compatibility](./version/).
 
 ```typescript
-removeTextMetrics(): ChartProgram;
+removeTextMetrics(options?: ScopedTargetOptions): ChartProgram;
 ```
+
+Named option contracts: [`ScopedTargetOptions`](./reference/types/#type-scopedtargetoptions).
 
  Declared options
 
 Generated from the current TypeScript declaration. Union branches can require different combinations; optional does not mean every combination is valid.
 
-This action takes no named options.
+| Option | Presence | Type |
+| --- | --- | --- |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget \| undefined` |
 
 The following call patterns are abbreviated examples; the declaration above owns the complete option set.
 
@@ -28834,14 +28994,18 @@ bounds and composition layout.
 **Availability:** Available by v0.0.13. See [release compatibility](./version/).
 
 ```typescript
-removeTheme(): ChartProgram;
+removeTheme(options?: ScopedTargetOptions): ChartProgram;
 ```
+
+Named option contracts: [`ScopedTargetOptions`](./reference/types/#type-scopedtargetoptions).
 
  Declared options
 
 Generated from the current TypeScript declaration. Union branches can require different combinations; optional does not mean every combination is valid.
 
-This action takes no named options.
+| Option | Presence | Type |
+| --- | --- | --- |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget \| undefined` |
 
 The following call patterns are abbreviated examples; the declaration above owns the complete option set.
 
@@ -30771,7 +30935,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `id` | Required | `string` |
+| `id` | Optional | `string \| undefined` |
 | `program` | Required | `ChartProgram` |
 | `before` | Optional | `string \| undefined` |
 | `after` | Optional | `string \| undefined` |
@@ -33178,6 +33342,9 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `layout` | Optional | `string \| undefined` |
 | `origin` | Optional | `"auto" \| readonly [number, number] \| undefined` |
 | `clip` | Optional | `boolean \| undefined` |
+| `data` | Optional | `string \| undefined` |
+| `category` | Optional | `string \| readonly string[] \| undefined` |
+| `value` | Optional | `string \| undefined` |
 | `cells` | Optional | `(HierarchyBodyPaint & { overrides?: readonly (HierarchyNodeTarget & HierarchyBodyPaint)[] \| undefined; }) \| undefined` |
 | `labels` | Optional | `false \| HierarchyLabelsOptions \| undefined` |
 | `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
@@ -38798,6 +38965,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `densityChannel` | Optional | `"x" \| "y" \| undefined` |
 | `coordinate` | Optional | `string \| undefined` |
 | `valueScale` | Optional | `NonPointQuantitativePositionScaleOptions \| undefined` |
+| `xScale` | Optional | `DensityAxisScale \| undefined` |
+| `yScale` | Optional | `DensityAxisScale \| undefined` |
 | `placement` | Required in some forms | `BaselineDensityPlacement \| CategoryDensityPlacement \| undefined` |
 | `densityScale` | Optional | `NonPointZeroSupportingPositionScaleOptions \| undefined` |
 
@@ -38847,6 +39016,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `densityChannel` | Optional | `"x" \| "y" \| undefined` |
 | `valueScale` | Optional | `NonPointQuantitativePositionScaleOptions \| undefined` |
 | `placement` | Optional | `DensityPlacement \| undefined` |
+| `xScale` | Optional | `DensityAxisScale \| undefined` |
+| `yScale` | Optional | `DensityAxisScale \| undefined` |
 
 The following call patterns are abbreviated examples; the declaration above owns the complete option set.
 
@@ -40785,6 +40956,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `densityChannel` | Optional | `"x" \| "y" \| undefined` |
 | `valueScale` | Optional | `NonPointQuantitativePositionScaleOptions \| undefined` |
 | `densityScale` | Optional | `NonPointZeroSupportingPositionScaleOptions \| undefined` |
+| `xScale` | Optional | `DensityAxisScale \| undefined` |
+| `yScale` | Optional | `DensityAxisScale \| undefined` |
 | `color` | Optional | `string \| { field: string; fieldType?: "nominal" \| "ordinal" \| undefined; scale?: NonPointCategoricalColorScaleOptions \| undefined; palette?: Palette \| undefined; layout?: "overlay" \| undefined; } \| undefined` |
 | `area` | Optional | `(StrokeStyleDetails & { clip?: boolean \| undefined; fill?: FillPaint \| undefined; opacity?: number \| undefined; stroke?: string \| undefined; strokeWidth?: number \| undefined; curve?: CurveInterpolation \| undefined; }) \| undefined` |
 | `guides` | Optional | `false \| DensityPlotGuideOptions \| undefined` |
@@ -41465,7 +41638,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `fontSize` | Optional | `number \| undefined` |
 | `fontFamily` | Optional | `string \| undefined` |
 | `fontWeight` | Optional | `string \| number \| undefined` |
-| `responsive` | Optional | `false \| ResponsiveLabelOptions \| undefined` |
+| `responsive` | Optional | `"auto" \| boolean \| ResponsiveLabelOptions \| undefined` |
 | `align` | Optional | `"center" \| "left" \| "right" \| undefined` |
 | `colorMap` | Optional | `"auto" \| CartesianAxisLabelColorMap \| undefined` |
 | `flush` | Optional | `boolean \| undefined` |
@@ -41510,7 +41683,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `fontSize` | Optional | `number \| undefined` |
 | `fontFamily` | Optional | `string \| undefined` |
 | `fontWeight` | Optional | `string \| number \| undefined` |
-| `responsive` | Optional | `false \| ResponsiveLabelOptions \| undefined` |
+| `responsive` | Optional | `"auto" \| boolean \| ResponsiveLabelOptions \| undefined` |
 | `align` | Optional | `"center" \| "left" \| "right" \| undefined` |
 | `colorMap` | Optional | `"auto" \| CartesianAxisLabelColorMap \| undefined` |
 | `flush` | Optional | `boolean \| undefined` |
@@ -41549,7 +41722,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `fontSize` | Optional | `number \| undefined` |
 | `fontFamily` | Optional | `string \| undefined` |
 | `fontWeight` | Optional | `string \| number \| undefined` |
-| `responsive` | Optional | `false \| ResponsiveLabelOptions \| undefined` |
+| `responsive` | Optional | `"auto" \| boolean \| ResponsiveLabelOptions \| undefined` |
 | `align` | Optional | `"center" \| "left" \| "right" \| undefined` |
 | `colorMap` | Optional | `"auto" \| CartesianAxisLabelColorMap \| undefined` |
 | `flush` | Optional | `boolean \| undefined` |
@@ -41593,7 +41766,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `fontSize` | Optional | `number \| undefined` |
 | `fontFamily` | Optional | `string \| undefined` |
 | `fontWeight` | Optional | `string \| number \| undefined` |
-| `responsive` | Optional | `false \| ResponsiveLabelOptions \| undefined` |
+| `responsive` | Optional | `"auto" \| boolean \| ResponsiveLabelOptions \| undefined` |
 | `align` | Optional | `"center" \| "left" \| "right" \| undefined` |
 | `colorMap` | Optional | `"auto" \| CartesianAxisLabelColorMap \| undefined` |
 | `flush` | Optional | `boolean \| undefined` |
@@ -42502,8 +42675,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `clipHeight` | Optional | `number \| "auto" \| undefined` |
-| `target` | Required | `string \| ActionTargetList \| ScopedActionTarget` |
-| `channel` | Required | `"color" \| "opacity" \| "shape" \| "size" \| "stroke" \| "strokeDash" \| "strokeWidth"` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `channel` | Optional | `"color" \| "opacity" \| "shape" \| "size" \| "stroke" \| "strokeDash" \| "strokeWidth" \| undefined` |
 | `position` | Optional | `"bottom" \| "bottom-left" \| "bottom-right" \| "inherit" \| "left" \| "right" \| "top" \| "top-left" \| "top-right" \| undefined` |
 | `title` | Optional | `string \| undefined` |
 | `values` | Optional | `"auto" \| readonly [number, ...number[]] \| undefined` |
@@ -42910,14 +43083,18 @@ omitted properties remain unchanged. [Titles](./api/titles/)
 **Availability:** Available by v0.0.13. See [release compatibility](./version/).
 
 ```typescript
-removeTitle(): ChartProgram;
+removeTitle(options?: ScopedTargetOptions): ChartProgram;
 ```
+
+Named option contracts: [`ScopedTargetOptions`](./reference/types/#type-scopedtargetoptions).
 
  Declared options
 
 Generated from the current TypeScript declaration. Union branches can require different combinations; optional does not mean every combination is valid.
 
-This action takes no named options.
+| Option | Presence | Type |
+| --- | --- | --- |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget \| undefined` |
 
 The following call patterns are abbreviated examples; the declaration above owns the complete option set.
 
@@ -44940,6 +45117,7 @@ export type {
   RectMarkOptions,
   ReplaceCompositionChildOptions,
   InsertCompositionChildOptions,
+  DensityAxisScale,
   RemoveCompositionChildOptions,
   ReorderCompositionChildrenOptions,
   RepeatChartsOptions,
@@ -45257,6 +45435,7 @@ export function prepareShadowRendering(scene: AnyCanvasTransitionScene, host: Sh
 export type { GeoJoinKeyOptions, CreateGeoJoinDataOptions, EditGeoJoinDataOptions, GeoJoinResource } from "./program.js";
 
 export type { GeoLODBaseLevel, GeoLODChildLevel, GeoLODLevels, CreateGeoLODDataOptions, EditGeoLODDataOptions, GeoLODResource } from "./program.js";
+export type { QuantitativeRangePositionEncodingOptions, RangePositionEncodingOptions, ScopedTargetOptions } from "./program.js";
 ```
 
 #### `ggaction/basic`
@@ -45472,10 +45651,20 @@ export type {
   LinearGradientStop
 } from "./program.js";
 
+/** An option an extension action takes, as `describeAction` reports it. */
+export interface ActionOptionDescription {
+  path: string;
+  kind?: "field" | "enum" | "number" | "string" | "boolean" | "range" | "array" | "object" | "resource";
+  required?: boolean;
+  choices?: readonly (string | number | boolean | null)[];
+}
+
 export interface ActionMetadata {
   op: string;
   description: string;
   scope?: "unit" | "composition" | "any";
+  /** The options the action takes: names, or descriptions that give `describeAction` their kind and choices. */
+  options?: readonly (string | ActionOptionDescription)[];
 }
 
 export interface RegisteredExtensionActions {}
@@ -45696,10 +45885,12 @@ import type { BasicChartProgram } from "./basic.js";
 
 export function serializeProgram(program: ChartProgram | BasicChartProgram): string;
 /**
- * Loads an editable snapshot as a program of the full entry, also when a
- * `ggaction/basic` program saved it: the full entry has every Basic action.
+ * Loads an editable snapshot as a program of the entry that saved it: a
+ * snapshot of a `ggaction/basic` program records `entry: "basic"` and loads
+ * as a Basic program; any other loads as a program of the full entry.
+ * `chart(program)` from `ggaction` continues a Basic program with every action.
  */
-export function deserializeProgram(text: string): ChartProgram;
+export function deserializeProgram(text: string): ChartProgram | BasicChartProgram;
 export interface SliceOptions {
   /** Longest intended synchronous slice in milliseconds, 1..1000 (default 40). */
   readonly sliceMs?: number;
@@ -45707,9 +45898,20 @@ export interface SliceOptions {
   readonly signal?: AbortSignal;
 }
 /** Same result and errors as deserializeProgram, run in bounded host turns. */
-export function loadProgramInSlices(text: string, options?: SliceOptions): Promise<ChartProgram>;
+export function loadProgramInSlices(text: string, options?: SliceOptions): Promise<ChartProgram | BasicChartProgram>;
 export function serializeGraphic(program: Pick<ChartProgram, "graphicSpec">): string;
 export function deserializeGraphic(text: string): Readonly<Pick<ChartProgram, "graphicSpec">>;
+/** One call a program was written with: its action and, when replayable, the options as written. */
+export type RecordedCall =
+  | { readonly action: string; readonly options: Readonly<Record<string, unknown>> }
+  | { readonly action: string; readonly replayable: false; readonly summary: Readonly<Record<string, unknown>> };
+/**
+ * The calls the program was written with, in order. Calling each replayable
+ * one on a new `chart()` draws the same chart (`sameChart`). A call whose
+ * options were not plain data of bounded size (more than 4096 values, a
+ * program, a function) is `replayable: false` with its bounded summary.
+ */
+export function recordedCalls(program: ChartProgram | BasicChartProgram): readonly RecordedCall[];
 ```
 
 #### `ggaction/accessibility`
@@ -45798,9 +46000,15 @@ export interface ResourceRef { readonly kind: "data" | "mark" | "scale" | "coord
 export interface InspectionTarget { readonly kind: "data" | "mark" | "scale" | "coordinate" | "guide" | StoredResourceKind; readonly id: string; readonly childPath?: readonly string[]; }
 export interface Finding { readonly severity: "error" | "warning" | "info"; readonly code: string; readonly reason: string; readonly message: string; readonly resource?: ResourceRef; readonly optionPath?: string; /** Set on a failed execution: the innermost action that failed. */ readonly operation?: string; /** Set when the failure names the action or call to use instead. */ readonly use?: string; readonly candidates?: readonly string[]; }
 export interface CheckResult { readonly name: string; readonly status: "not_run" | "passed" | "failed" | "not_applicable"; readonly evidencePaths: readonly string[]; readonly findings: readonly Finding[]; }
-export interface ParameterDefinition { readonly path: string; readonly kind: "field" | "enum" | "number" | "string" | "boolean" | "range" | "array" | "object" | "resource"; readonly required: boolean; readonly active: boolean; readonly choices?: readonly (string | number | boolean | null)[]; readonly minimum?: number; readonly maximum?: number; readonly unit?: string; readonly fieldRole?: string; }
-export interface ActionDescription { readonly version: 1; readonly action: string; readonly applicability: "supported" | "needs-input" | "incompatible" | "unsupported" | "unverified"; readonly parameterDefinitions: readonly ParameterDefinition[]; readonly requirements: readonly { readonly reason: string; readonly optionPath?: string }[]; readonly checks: readonly CheckResult[]; readonly findings: readonly Finding[]; }
-export interface Change { readonly resource: ResourceRef; readonly operation: "add" | "remove" | "modify"; readonly effect: "data" | "binding" | "structure" | "scale" | "guide" | "style"; readonly roles: readonly string[]; }
+export interface ParameterDefinition { readonly path: string; readonly kind: "field" | "enum" | "number" | "string" | "boolean" | "range" | "array" | "object" | "resource"; readonly required: boolean; readonly active: boolean; readonly choices?: readonly (string | number | boolean | null)[]; readonly minimum?: number; readonly maximum?: number; readonly unit?: string; readonly fieldRole?: string; /** For a plot editor: the value the target plot's request holds now. */ readonly current?: unknown; }
+export interface ActionDescription { readonly version: 1; readonly action: string; readonly applicability: "supported" | "needs-input" | "incompatible" | "unsupported" | "unverified"; readonly parameterDefinitions: readonly ParameterDefinition[]; readonly requirements: readonly { readonly reason: string; readonly optionPath?: string }[]; /** Static descriptions: the actions that change or remove what this action makes. */ readonly editableVia?: readonly string[]; readonly checks: readonly CheckResult[]; readonly findings: readonly Finding[]; }
+/** One changed path inside a resource (`config.barAppearance.fill`, `semantic.domain`); `before`/`after` are absent where the path had no value. An array longer than 16 items is shown as `{ length }`. */
+export interface ValueDifference { readonly path: string; readonly before?: unknown; readonly after?: unknown; }
+export interface Change { readonly resource: ResourceRef; readonly operation: "add" | "remove" | "modify"; readonly effect: "data" | "binding" | "structure" | "scale" | "guide" | "style"; readonly roles: readonly string[];
+  /** On `modify`: each changed path with its value before and after (a mark's drawn items only when nothing else changed). */
+  readonly differences?: readonly ValueDifference[];
+  /** Set when more than 24 paths changed and only the first 24 are listed. */
+  readonly truncated?: true; }
 export interface ProgramComparison { readonly version: 1; readonly equivalence: "equal" | "different" | "unknown"; readonly completeProgramComparison: boolean; readonly changes: readonly Change[]; readonly affected: readonly ResourceRef[]; readonly findings: readonly Finding[]; }
 export interface PartitionInspection {
   readonly focusKey: string | null; readonly breadcrumbKeys: readonly string[]; readonly levels: number;
@@ -45822,7 +46030,7 @@ export interface AppearanceProvenance {
   readonly owner: ResourceRef; readonly itemKey?: string; readonly component: string;
   readonly primitive?: number; readonly property: string; readonly value: unknown; readonly source: AppearanceSource;
 }
-export interface OwnerInspection { readonly appearance: readonly AppearanceProvenance[]; readonly partition?: PartitionInspection; readonly owner: ResourceRef; readonly grain: "item" | "series" | "composite" | "unknown"; readonly rawRows: number | null; readonly logicalDataItems: number | null; readonly drawablePrimitives: number | null; readonly visibleCandidates: number | null; readonly flags: readonly { readonly reason: "opacity-zero" | "zero-size" | "outside-clip" | "missing-skipped"; readonly count: number | null }[]; readonly bounds: Readonly<{x:number;y:number;width:number;height:number}> | null; readonly sourceRefs: readonly ResourceRef[]; readonly checks: readonly CheckResult[]; }
+export interface OwnerInspection { readonly appearance: readonly AppearanceProvenance[]; readonly partition?: PartitionInspection; readonly owner: ResourceRef; /** A mark that is part of a plot: the plot's id. */ readonly plot?: string; /** A mark: the action that revises it (its plot's editor for a part). */ readonly edit?: string; readonly grain: "item" | "series" | "composite" | "unknown"; readonly rawRows: number | null; readonly logicalDataItems: number | null; readonly drawablePrimitives: number | null; readonly visibleCandidates: number | null; readonly flags: readonly { readonly reason: "opacity-zero" | "zero-size" | "outside-clip" | "missing-skipped"; readonly count: number | null }[]; readonly bounds: Readonly<{x:number;y:number;width:number;height:number}> | null; readonly sourceRefs: readonly ResourceRef[]; readonly checks: readonly CheckResult[]; }
 export interface ResponsiveLayoutInspection {
   readonly childPath: readonly string[];
   readonly policy: Readonly<{ minPlotSize: Readonly<{ width: number; height: number }> }>;
@@ -45842,7 +46050,7 @@ export interface ResponsiveLayoutInspection {
 }
 export interface ResponsiveBounds { readonly left: number; readonly right: number; readonly top: number; readonly bottom: number; }
 export interface ProgramInspection { readonly version: 1; readonly layouts?: readonly ResponsiveLayoutInspection[]; readonly views: readonly OwnerInspection[]; readonly calculations: readonly unknown[]; readonly checks: readonly CheckResult[]; readonly findings: readonly Finding[]; readonly coverage: Readonly<{partial:boolean;unsupported:readonly ResourceRef[]}>; }
-export function getDatasetSchema(program: ProgramInput, options: {readonly data:string;readonly childPath?:readonly string[]}): Readonly<{data:string;schema:DatasetSchema}>;
+export function getDatasetSchema(program: ProgramInput, options: {readonly data:string;readonly childPath?:readonly string[]}): Readonly<{data:string;/** A dataset a plot made: that plot's id. */owner?:string;/** The action that revises it (the plot's editor). */edit?:string;schema:DatasetSchema}>;
 /**
  * Describe whether an action applies. The call is run on the immutable program (unless
  * `execute: false`), so `applicability` reports what the call would do and a failure carries
@@ -45918,6 +46126,42 @@ export interface PlotView {
   readonly graphics?: readonly string[];
   /** The calls that revise (`plot`), redraw as another kind (`switch`) and remove (`remove`) it, with `target: id`. */
   readonly edit: Readonly<{ plot?: string; switch?: "switchMark"; remove?: "removeMark" }>;
+  /** The composed view the plot is drawn in, from the program `listPlots` was given: name it with `target: { childPath, id }`. */
+  readonly childPath?: readonly string[];
+}
+/**
+ * One resource of a program, by the id the author wrote, with the call that
+ * edits it (`edit`), the call that removes it (`remove`), and the options
+ * that name it in those calls (`address`; `removeOptions` when removal names
+ * it otherwise). A part of a plot is addressed through its plot.
+ */
+export interface ResourceEntry {
+  readonly kind: "plot" | "mark" | "data" | "scale" | "coordinate" | "guide" | StoredResourceKind;
+  readonly id: string;
+  readonly edit?: string;
+  readonly remove?: string;
+  readonly address: Readonly<Record<string, unknown>>;
+  readonly removeOptions?: Readonly<Record<string, unknown>>;
+  /** For a plot: the call that redraws it as another kind. */
+  readonly switch?: "switchMark";
+  /** For a plot: its kind (`switchMark` `to` word). */
+  readonly plotKind?: string;
+  readonly mark?: string;
+  /** For a mark that is a part, and a legend: the plot it belongs to. */
+  readonly plot?: string;
+  readonly overlayOf?: string;
+  /** For a dataset the chart derived for a plot: that plot. */
+  readonly owner?: string;
+  readonly source?: string;
+  readonly type?: string;
+  /** For a guide: `axis`, `grid`, `legend` or `title`. */
+  readonly guide?: "axis" | "grid" | "legend" | "title";
+  readonly scale?: string;
+  readonly channel?: string;
+  readonly title?: unknown;
+  /** What still reads the resource: its removal is refused until nothing does. */
+  readonly usedBy?: readonly string[];
+  readonly childPath?: readonly string[];
 }
 export interface PlotComposition {
   readonly version: 1;
@@ -45935,8 +46179,10 @@ export interface PlotComposition {
   readonly role?: string;
   readonly groupBy?: string | readonly string[];
 }
-/** The plots of a program (or of the view at `childPath`), in layer order. */
+/** The plots of a program (or of the view at `childPath`), in layer order, then those of the views it composes with their `childPath`. */
 export function listPlots(program: ProgramInput, options?: { readonly childPath?: readonly string[] }): readonly PlotView[];
+/** Every resource of a program (or of the view at `childPath`) with the calls that edit and remove it; composed views follow with their `childPath`. */
+export function listResources(program: ProgramInput, options?: { readonly childPath?: readonly string[] }): readonly ResourceEntry[];
 export function getPlotComposition(program: ProgramInput, options?: { readonly target?: string | { readonly childPath: readonly string[]; readonly id: string }; readonly childPath?: readonly string[] }): PlotComposition;
 
 export interface MarkItemInspection {
@@ -46954,9 +47200,9 @@ interface ChartProgramActions {
   editCanvas(options: TargetedOptions<CanvasOptions>): ChartProgram;
   fitCanvas(options?: TargetedOptions<FitCanvasOptions>): ChartProgram;
   applyTextMetrics(options: ApplyTextMetricsOptions): ChartProgram;
-  removeTextMetrics(): ChartProgram;
+  removeTextMetrics(options?: ScopedTargetOptions): ChartProgram;
   applyTheme(options: TargetedOptions<ApplyThemeOptions>): ChartProgram;
-  removeTheme(): ChartProgram;
+  removeTheme(options?: ScopedTargetOptions): ChartProgram;
   createData<Row extends object>(options: CreateDataOptions<Row>): ChartProgram;
   applyDataUpdate(options: ApplyDataUpdateOptions): ChartProgram;
   reviseData<Row extends object>(options: TargetedOptions<ReviseDataOptions<Row>>): ChartProgram;
@@ -47301,7 +47547,7 @@ interface ChartProgramActions {
   removeGuides(options?: TargetedOptions<RemoveGuidesOptions>): ChartProgram;
   createTitle(options: TargetedOptions<TitleOptions>): ChartProgram;
   editTitle(options: TargetedOptions<EditTitleOptions>): ChartProgram;
-  removeTitle(): ChartProgram;
+  removeTitle(options?: ScopedTargetOptions): ChartProgram;
   createCoordinate(options?: TargetedOptions<CreateCoordinateOptions>): ChartProgram;
   editCoordinate(options: TargetedOptions<EditCoordinateOptions>): ChartProgram;
   createScale(options: TargetedOptions<CreateScaleOptions>): ChartProgram;
@@ -48646,7 +48892,7 @@ export interface CanvasOptions {
   /** Outer height of the whole figure, with the same meaning as `width`. */
   height?: number;
   background?: string;
-  margin?: number | Partial<Record<"top" | "right" | "bottom" | "left", number>>;
+  margin?: number | "auto" | Partial<Record<"top" | "right" | "bottom" | "left", number | "auto">>;
   /** Preserve outer dimensions and authored margins while reserving guide lanes. False disables. */
   responsive?: false | ResponsiveCanvasOptions;
   /** Exact inner dimensions with automatic outer guide margins; false disables this mode. */
@@ -48704,8 +48950,8 @@ Related types: [`DatasetScalar`](./reference/types/#type-datasetscalar).
 
 ```typescript
 export interface CartesianAxisLabelStyleOptions extends AxisLabelStyleOptions {
-  /** Opt-in measured fallback; requires responsive Canvas mode. False removes the policy. */
-  responsive?: false | ResponsiveLabelOptions;
+  /** Opt-in measured fallback on any Canvas; true is the default, false removes it. */
+  responsive?: boolean | "auto" | ResponsiveLabelOptions;
   /** Local text alignment before rotation; omitted edits retain existing intent. */
   align?: "left" | "center" | "right";
   /** Typed raw-tick color overrides; missing entries use color. Auto removes the map. */
@@ -49879,6 +50125,9 @@ export interface CreateDensityPlotOwnOptions {
   densityChannel?: "x" | "y";
   valueScale?: NonPointQuantitativePositionScaleOptions;
   densityScale?: NonPointZeroSupportingPositionScaleOptions;
+  /** The scale of x or y in every plot's words: the value or density scale, by densityChannel. Not with valueScale/densityScale. */
+  xScale?: DensityAxisScale;
+  yScale?: DensityAxisScale;
   color?: string | {
     field: string;
     fieldType?: "nominal" | "ordinal";
@@ -49891,7 +50140,7 @@ export interface CreateDensityPlotOwnOptions {
 }
 ```
 
-Related types: [`DensityKernel`](./reference/types/#type-densitykernel) · [`DensityNormalization`](./reference/types/#type-densitynormalization) · [`StatisticalWeight`](./reference/types/#type-statisticalweight) · [`NonPointQuantitativePositionScaleOptions`](./reference/types/#type-nonpointquantitativepositionscaleoptions) · [`NonPointZeroSupportingPositionScaleOptions`](./reference/types/#type-nonpointzerosupportingpositionscaleoptions) · [`NonPointCategoricalColorScaleOptions`](./reference/types/#type-nonpointcategoricalcolorscaleoptions) · [`Palette`](./reference/types/#type-palette) · [`StrokeStyleDetails`](./reference/types/#type-strokestyledetails) · [`FillPaint`](./reference/types/#type-fillpaint) · [`CurveInterpolation`](./reference/types/#type-curveinterpolation) · [`DensityPlotGuideOptions`](./reference/types/#type-densityplotguideoptions).
+Related types: [`DensityKernel`](./reference/types/#type-densitykernel) · [`DensityNormalization`](./reference/types/#type-densitynormalization) · [`StatisticalWeight`](./reference/types/#type-statisticalweight) · [`NonPointQuantitativePositionScaleOptions`](./reference/types/#type-nonpointquantitativepositionscaleoptions) · [`NonPointZeroSupportingPositionScaleOptions`](./reference/types/#type-nonpointzerosupportingpositionscaleoptions) · [`DensityAxisScale`](./reference/types/#type-densityaxisscale) · [`NonPointCategoricalColorScaleOptions`](./reference/types/#type-nonpointcategoricalcolorscaleoptions) · [`Palette`](./reference/types/#type-palette) · [`StrokeStyleDetails`](./reference/types/#type-strokestyledetails) · [`FillPaint`](./reference/types/#type-fillpaint) · [`CurveInterpolation`](./reference/types/#type-curveinterpolation) · [`DensityPlotGuideOptions`](./reference/types/#type-densityplotguideoptions).
 
 ### `CreateDerivedDataOptions` {#type-createderiveddataoptions}
 
@@ -52129,6 +52378,16 @@ export type DatumPositionEncodingOptions =
 
 Related types: [`InferredRuleDatumPositionEncodingOptions`](./reference/types/#type-inferredruledatumpositionencodingoptions) · [`RulePositionEncodingBase`](./reference/types/#type-rulepositionencodingbase) · [`NonPointQuantitativePositionScaleOptions`](./reference/types/#type-nonpointquantitativepositionscaleoptions) · [`TemporalInputUnit`](./reference/types/#type-temporalinputunit) · [`NonPointTemporalPositionScaleOptions`](./reference/types/#type-nonpointtemporalpositionscaleoptions) · [`NonPointCategoricalPositionScaleOptions`](./reference/types/#type-nonpointcategoricalpositionscaleoptions).
 
+### `DensityAxisScale` {#type-densityaxisscale}
+
+ Expand DensityAxisScale
+
+```typescript
+export type DensityAxisScale = NonPointQuantitativePositionScaleOptions | NonPointZeroSupportingPositionScaleOptions;
+```
+
+Related types: [`NonPointQuantitativePositionScaleOptions`](./reference/types/#type-nonpointquantitativepositionscaleoptions) · [`NonPointZeroSupportingPositionScaleOptions`](./reference/types/#type-nonpointzerosupportingpositionscaleoptions).
+
 ### `DensityDataOptions` {#type-densitydataoptions}
 
  Expand DensityDataOptions
@@ -52162,11 +52421,15 @@ type DensityEncodingBase = Omit<DensityDataOptions, "id" | "groupBy"> & {
   target?: string;
   densityChannel?: "x" | "y";
   coordinate?: string;
-  valueScale?: NonPointQuantitativePositionScaleOptions;
+  valueScale?: NonPointQuantitativePositionScaleOptions;  /** The scale of x or y in every plot's words: the value or density scale, by densityChannel. Not with valueScale/densityScale. */
+  xScale?: DensityAxisScale;
+  yScale?: DensityAxisScale;
 };
+
+/** A density plot's x or y scale: its value scale or its density scale, by densityChannel. */
 ```
 
-Related types: [`DensityDataOptions`](./reference/types/#type-densitydataoptions) · [`NonPointQuantitativePositionScaleOptions`](./reference/types/#type-nonpointquantitativepositionscaleoptions).
+Related types: [`DensityDataOptions`](./reference/types/#type-densitydataoptions) · [`NonPointQuantitativePositionScaleOptions`](./reference/types/#type-nonpointquantitativepositionscaleoptions) · [`DensityAxisScale`](./reference/types/#type-densityaxisscale).
 
 ### `DensityEncodingOptions` {#type-densityencodingoptions}
 
@@ -52820,10 +53083,13 @@ export interface EditDensityOptions {
   densityChannel?: "x" | "y";
   valueScale?: NonPointQuantitativePositionScaleOptions;
   placement?: DensityPlacement;
+  /** The scale of x or y in every plot's words: the value scale (the density scale is edited with edit<Ch>Scale). */
+  xScale?: DensityAxisScale;
+  yScale?: DensityAxisScale;
 }
 ```
 
-Related types: [`DensityKernel`](./reference/types/#type-densitykernel) · [`DensityNormalization`](./reference/types/#type-densitynormalization) · [`StatisticalWeight`](./reference/types/#type-statisticalweight) · [`NonPointQuantitativePositionScaleOptions`](./reference/types/#type-nonpointquantitativepositionscaleoptions) · [`DensityPlacement`](./reference/types/#type-densityplacement).
+Related types: [`DensityKernel`](./reference/types/#type-densitykernel) · [`DensityNormalization`](./reference/types/#type-densitynormalization) · [`StatisticalWeight`](./reference/types/#type-statisticalweight) · [`NonPointQuantitativePositionScaleOptions`](./reference/types/#type-nonpointquantitativepositionscaleoptions) · [`DensityPlacement`](./reference/types/#type-densityplacement) · [`DensityAxisScale`](./reference/types/#type-densityaxisscale).
 
 ### `EditDerivedDataOptions` {#type-editderiveddataoptions}
 
@@ -53370,8 +53636,10 @@ Related types: [`HierarchyOrder`](./reference/types/#type-hierarchyorder) · [`H
 export interface EditLegendBlockOptions {
   /** Reset only the sample window with auto. */
   clipHeight?: number | "auto";
-  target: string;
-  channel: LegendChannel;
+  /** The legend's target mark; may be left out when the chart has one legend. */
+  target?: string;
+  /** The block's channel; may be left out when the legend has one block. */
+  channel?: LegendChannel;
   /** Block-local anchor; inherit removes only this override. */
   position?: "right" | "left" | "bottom" | "top" | "top-left" | "top-right" | "bottom-left" | "bottom-right" | "inherit";
   title?: string;
@@ -54130,7 +54398,7 @@ Related types: [`TreePlotOptions`](./reference/types/#type-treeplotoptions).
  Expand EditTreemapPlotOptions
 
 ```typescript
-export interface EditTreemapPlotOptions extends Omit<TreemapPlotOptions, "id"> { target?: string; }
+export interface EditTreemapPlotOptions extends Omit<TreemapPlotOptions, "id" | "data" | "category" | "value"> { target?: string; }
 ```
 
 Related types: [`TreemapPlotOptions`](./reference/types/#type-treemapplotoptions).
@@ -55034,7 +55302,12 @@ export interface FitCanvasOptions {
   minPlotWidth?: number;
   /** Required final plot height. Defaults to 120. */
   minPlotHeight?: number;
-  /** Maximum binary-search probes per edge. Defaults to 32; maximum 64. */
+  /**
+   * Maximum probes of the fit. A fit is solved from measured extents in two or
+   * three probes; only a refusal that measures nothing falls back to a search
+   * on the quarter-pixel grid, where this is the limit per edge. Defaults to
+   * 32; maximum 64.
+   */
   iterationLimit?: number;
   /**
    * Reject an unsatisfied fit or preserve it with a structured overflow result.
@@ -56423,7 +56696,8 @@ Related types: [`NonPointQuantitativePositionScaleOptions`](./reference/types/#t
 
 ```typescript
 export interface InsertCompositionChildOptions {
-  id: string;
+  /** The slot id. Omitted, the slot takes the id of the one plot the program holds. */
+  id?: string;
   program: ChartProgram;
   before?: string;
   after?: string;
@@ -56728,7 +57002,7 @@ export interface LegendOptions {
   combine?: "separate" | "size-shape" | "color-size" | "color-size-shape";
   /** Continuous color only. Omission creates the existing gradient; symbols samples the same scale without changing marks. */
   representation?: "gradient" | "symbols";
-  /** Categorical, interval, size, or stroke-width layout. Defaults to edge; legacy-bottom is categorical and requires bottom position. */
+  /** Categorical, interval, size, or stroke-width layout: `"edge"`. `"legacy-bottom"` is read so that programs saved with it load; it is not a layout for new charts (categorical, bottom position only). */
   layout?: "edge" | "legacy-bottom";
   /** Categorical and ordinal-size display limit; omitted or false shows every item. */
   overflow?: false | { maxItems: number; summary?: "ellipsis-count"; summarySymbol?: "first-hidden" };
@@ -59095,7 +59369,7 @@ export type QuantitativePositionScaleType =
  Expand QuantitativeRangePositionEncodingOptions
 
 ```typescript
-type QuantitativeRangePositionEncodingOptions = {
+export type QuantitativeRangePositionEncodingOptions = {
   lower: string | { datum: number };
   upper: string | { datum: number };
   target?: string;
@@ -59417,7 +59691,7 @@ Related types: [`NonPointQuantitativePositionScaleOptions`](./reference/types/#t
  Expand RangePositionEncodingOptions
 
 ```typescript
-type RangePositionEncodingOptions = QuantitativeRangePositionEncodingOptions | {
+export type RangePositionEncodingOptions = QuantitativeRangePositionEncodingOptions | {
   lower: string;
   upper: string;
   target?: string;
@@ -60088,7 +60362,8 @@ export interface ResponsiveCanvasOptions {
 ```typescript
 export interface ResponsiveLabelOptions {
   /** The declared fallback order. Defaults to wrap, skip, rotate. */
-  sequence?: readonly ["wrap", "skip", "rotate"];
+  /** The fallback steps; all three, tried as wrap, skip, rotate in whatever order they are written. */
+  sequence?: readonly ("wrap" | "skip" | "rotate")[];
   /** Maximum physical lines per retained label; never truncates text. Defaults to 2. */
   maxLines?: number;
   /** Retain source indices 0, stride, 2*stride. Defaults to 2. */
@@ -60373,6 +60648,16 @@ export type ScaleType =
 export interface ScopedActionTarget { childPath: readonly string[]; id?: string; /** Persist this action in a facet source, then regenerate its cells. */ facetSource?: true; }
 ```
 
+### `ScopedTargetOptions` {#type-scopedtargetoptions}
+
+ Expand ScopedTargetOptions
+
+```typescript
+export type ScopedTargetOptions = TargetedOptions<{ target?: never }>;
+```
+
+Related types: [`TargetedOptions`](./reference/types/#type-targetedoptions).
+
 ### `SecondaryPositionEncodingOptions` {#type-secondarypositionencodingoptions}
 
  Expand SecondaryPositionEncodingOptions
@@ -60649,6 +60934,10 @@ export interface SourceSchemaField {
   storageType: Exclude<DatasetStorageType, "unknown" | "mixed">;
   nullable?: boolean;
   optional?: boolean;
+  /** How the field is shown: axis and legend titles and tooltips read it where nothing is authored. */
+  title?: string;
+  /** How its values are shown ("$,.0f", ".1%", "%Y-%m-%d"): "auto" axis, legend and tooltip labels read it. */
+  format?: string;
 }
 ```
 
@@ -61074,6 +61363,7 @@ Related types: [`TableCellPaint`](./reference/types/#type-tablecellpaint).
 
 ```typescript
 export type TargetedOptions<T> = T | (T extends unknown ? Omit<T, "target"> & { target: ScopedActionTarget | ActionTargetList } : never);
+/** The options of an action that takes none of its own: only a scoped `target` naming the views it applies to. */
 ```
 
 Related types: [`ScopedActionTarget`](./reference/types/#type-scopedactiontarget) · [`ActionTargetList`](./reference/types/#type-actiontargetlist).
@@ -61627,6 +61917,8 @@ Related types: [`HierarchyNodePaint`](./reference/types/#type-hierarchynodepaint
 ```typescript
 export interface TreemapPlotOptions {
   id?: string; layout?: string; origin?: "auto" | readonly [number, number]; clip?: boolean;
+  /** Draw from rows instead of a layout: the dataset, its category field (or fields, outer to inner) and the value that sizes a cell. */
+  data?: string; category?: string | readonly string[]; value?: string;
   cells?: HierarchyBodyPaint & { overrides?: readonly (HierarchyNodeTarget & HierarchyBodyPaint)[] }; labels?: false | HierarchyLabelsOptions;
 }
 ```
@@ -64765,8 +65057,11 @@ const reordered = expanded.reorderCompositionChildren({
 const compact = reordered.removeCompositionChild({ target: "detail" });
 ```
 
-Insertion accepts either `before` or `after`; with neither it appends. IDs and
-anchors must be known and unique. Reordering requires every current child ID
+Insertion accepts either `before` or `after`; with neither it appends. Without
+`id` the child is named `view-<n>`, the first such name the composition does
+not have. IDs must be unique and anchors known: a taken id is refused as
+`duplicate-id` (with `use: "replaceCompositionChild"`), an unknown anchor as
+`missing-resource` with the child ids in `candidates`. Reordering requires every current child ID
 exactly once. Removal may leave a valid one-child concat, but cannot remove the
 last child. Each successful edit preserves retained child references and
 rematerializes geometry from the new order. Failed edits leave the earlier
@@ -65695,8 +65990,11 @@ an ID even when only one resource exists.
 
 `undefined`, omission, `false`, `[]`, and `"auto"` are not interchangeable. A reset token
 is valid only where its option type declares it. An empty category display map, for
-example, stores an explicit empty map; `labelMap:"auto"` removes that map. Do not
-apply one editor's merge or no-op policy to every other editor.
+example, stores an explicit empty map; `labelMap:"auto"` removes that map. A nested
+style object an editor already holds (a Canvas `plotBorder`, a legend `symbol`, a
+plot's `labels` or `titleStyle`) is patched by a partial object: the keys it names
+change and the authored ones it omits stay. `false` removes the object where its
+option type declares `false`; a later object then starts from the defaults.
 
 ## Design decisions and failure atomicity
 
@@ -65943,7 +66241,7 @@ The comparison baseline below is the older release used by the migration notes.
 
 | Identity | Value |
 | --- | --- |
-| Contract fingerprint | `sha256:d869f4bcad1922733fd05d3670ae966da831c7dcf26f604fcd90deef0d340a49` |
+| Contract fingerprint | `sha256:91def60008dbfde6f8cde4a4430105a4d21fd633c8f2ed175660a2ba157618a5` |
 | Example and dataset source | `main` |
 | Published comparison baseline | `v0.0.13` |
 | Declared actions here | 391 |
@@ -66176,10 +66474,14 @@ const updated = program
 
 The complete-axis `offset` moves its line, ticks, labels and title outward together.
 It must be non-negative; zero restores the plot edge. Marks and grids stay fixed.
-A title whose numeric offset would put it on its own labels is placed just clear of
-them instead, unless the title sets `overlap: "allow"`. With `createCanvas({ layout:
-"strict" })`, a final title and label collision rejects the edit with
-`reason: "guide-collision"`.
+A numeric title offset outside the axis is a minimum: a title it would put on its
+own labels is placed just clear of them instead, in whichever order the title and
+the labels were edited, unless the title sets `overlap: "allow"`. Inspection
+reports such a title as an `offset-raised` finding that says how far it moved; the
+written offset is kept, so the title returns there once the labels shrink. A title
+written inside the plot (a negative offset) stays where written. With
+`createCanvas({ layout: "strict" })` the offset is kept as written, and a final
+title and label collision rejects the edit with `reason: "guide-collision"`.
 The nested title `offset` is signed: positive outward, negative into the plot.
 `alongOffset` is a separate translation along the axis: positive right for X and
 down for Y, even with a reversed scale. Numeric `at` still means a scale-domain value.
@@ -66577,11 +66879,12 @@ An explicit Cartesian `labelMap` entry with `label: ""` hides only that displaye
 ## Responsive labels
 
 Cartesian label options accept `responsive: {}` when the Canvas has an active
-responsive policy. Full and Basic use the same defaults:
+responsive policy; on a fixed Canvas the call is refused with
+`use: "editCanvas"`, and `editCanvas({ responsive: {} })` turns the policy on. Full and Basic use the same defaults:
 
 | Option | Value | Default |
 | --- | --- | --- |
-| `sequence` | `['wrap', 'skip', 'rotate']` in this order | That sequence |
+| `sequence` | `'wrap'`, `'skip'` and `'rotate'`, each once, in any order; they are tried as wrap, skip, rotate | `['wrap', 'skip', 'rotate']` |
 | `maxLines` | Integer from 1 through 10000 | `2` |
 | `skipStride` | Integer from 2 through 10000 | `2` |
 | `rotationCandidates` | Nonempty, distinct finite rotation inputs | `[-Math.PI / 4, -Math.PI / 2]` |
@@ -66957,7 +67260,7 @@ Labels are disabled by default. `labels:{}` displays original node keys; `labels
 
 Overrides must initially name existing distinct keys. A later source revision can make a stored override dormant. Inspection reports `orphan-style`, and only the same typed key can regain that style. Number `1` and string `"1"` remain different.
 
-Selection fields include `kind:"node"|"edge"`, `key`, and node attributes as `attribute:<name>`. Edges additionally expose sourceKey, targetKey, weight, origin, directed and ruleId. Node degree/incoming/outgoing fields describe retained adjacency. Exact source rows distinguish the node and edge tables. An edge selection includes its arrow; a node selection includes its label.
+Selection fields include `kind:"node"|"edge"`, `key`, and node attributes as `attribute:<name>`; an attribute whose name is not one of the graph's own fields is also selected by its plain name, and a plain name that means both is refused with `reason: "ambiguous-field"`. Edges additionally expose sourceKey, targetKey, weight, origin, directed and ruleId. Node degree/incoming/outgoing fields describe retained adjacency. Exact source rows distinguish the node and edge tables. An edge selection includes its arrow; a node selection includes its label.
 
 Highlight `color` or `stroke` changes node borders, edge paths and arrow fill; label paint stays readable. Opacity and offset affect every component of the selected item. Fill, size, shape, fontSize and strokeDash highlights are unsupported. Use node style edits to change node fill or radius. Removing a highlight restores the current baseline.
 

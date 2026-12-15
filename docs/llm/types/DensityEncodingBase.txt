@@ -3,5 +3,9 @@ type DensityEncodingBase = Omit<DensityDataOptions, "id" | "groupBy"> & {
   target?: string;
   densityChannel?: "x" | "y";
   coordinate?: string;
-  valueScale?: NonPointQuantitativePositionScaleOptions;
+  valueScale?: NonPointQuantitativePositionScaleOptions;  /** The scale of x or y in every plot's words: the value or density scale, by densityChannel. Not with valueScale/densityScale. */
+  xScale?: DensityAxisScale;
+  yScale?: DensityAxisScale;
 };
+
+/** A density plot's x or y scale: its value scale or its density scale, by densityChannel. */

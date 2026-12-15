@@ -64,8 +64,8 @@
   "options": [
     {
       "name": "id",
-      "required": true,
-      "type": "string"
+      "required": false,
+      "type": "string | undefined"
     },
     {
       "name": "program",
@@ -89,7 +89,7 @@
     }
   ],
   "callPatterns": [
-    "insertCompositionChild({ id, program, before?, after?, target? })"
+    "insertCompositionChild({ program, id?, before?, after?, target? })"
   ],
   "snippet": "program.insertCompositionChild({ id: \"detail\", program: chart().createCanvas({}).createData({ values: [] }), after: \"overview\" })",
   "errors": [],

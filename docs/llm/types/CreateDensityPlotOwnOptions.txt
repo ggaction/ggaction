@@ -14,6 +14,9 @@ export interface CreateDensityPlotOwnOptions {
   densityChannel?: "x" | "y";
   valueScale?: NonPointQuantitativePositionScaleOptions;
   densityScale?: NonPointZeroSupportingPositionScaleOptions;
+  /** The scale of x or y in every plot's words: the value or density scale, by densityChannel. Not with valueScale/densityScale. */
+  xScale?: DensityAxisScale;
+  yScale?: DensityAxisScale;
   color?: string | {
     field: string;
     fieldType?: "nominal" | "ordinal";

@@ -4,7 +4,7 @@
   "layer": "user-facing",
   "domain": "core",
   "summary": "Remove the most recently applied theme scope on that receiver.",
-  "signature": "removeTheme(): ChartProgram;",
+  "signature": "removeTheme(options?: ScopedTargetOptions): ChartProgram;",
   "intents": [
     "remove theme",
     "remove",
@@ -20,7 +20,9 @@
       "existing program theme"
     ],
     "owns": [],
-    "idOptions": []
+    "idOptions": [
+      "target"
+    ]
   },
   "authoringRoles": [
     "H3"
@@ -41,7 +43,12 @@
     ]
   },
   "units": [],
-  "inference": [],
+  "inference": [
+    {
+      "input": "target",
+      "strategy": "explicit-current-unique-or-error"
+    }
+  ],
   "completionRequirements": {
     "state": "contextual",
     "requires": [
@@ -49,11 +56,17 @@
     ],
     "allowsEmpty": false
   },
-  "options": [],
-  "callPatterns": [
-    "removeTheme()"
+  "options": [
+    {
+      "name": "target",
+      "required": false,
+      "type": "ActionTargetList | ScopedActionTarget | undefined"
+    }
   ],
-  "snippet": "program.removeTheme()",
+  "callPatterns": [
+    "removeTheme({ target? })"
+  ],
+  "snippet": "program.removeTheme({})",
   "errors": [],
   "route": "/reference/actions/charts-data/#removetheme"
 }

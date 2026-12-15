@@ -473,6 +473,7 @@ export type {
   RectMarkOptions,
   ReplaceCompositionChildOptions,
   InsertCompositionChildOptions,
+  DensityAxisScale,
   RemoveCompositionChildOptions,
   ReorderCompositionChildrenOptions,
   RepeatChartsOptions,
@@ -790,6 +791,7 @@ export function prepareShadowRendering(scene: AnyCanvasTransitionScene, host: Sh
 export type { GeoJoinKeyOptions, CreateGeoJoinDataOptions, EditGeoJoinDataOptions, GeoJoinResource } from "./program.js";
 
 export type { GeoLODBaseLevel, GeoLODChildLevel, GeoLODLevels, CreateGeoLODDataOptions, EditGeoLODDataOptions, GeoLODResource } from "./program.js";
+export type { QuantitativeRangePositionEncodingOptions, RangePositionEncodingOptions, ScopedTargetOptions } from "./program.js";
 ```
 
 #### `ggaction/basic`
@@ -1005,10 +1007,20 @@ export type {
   LinearGradientStop
 } from "./program.js";
 
+/** An option an extension action takes, as `describeAction` reports it. */
+export interface ActionOptionDescription {
+  path: string;
+  kind?: "field" | "enum" | "number" | "string" | "boolean" | "range" | "array" | "object" | "resource";
+  required?: boolean;
+  choices?: readonly (string | number | boolean | null)[];
+}
+
 export interface ActionMetadata {
   op: string;
   description: string;
   scope?: "unit" | "composition" | "any";
+  /** The options the action takes: names, or descriptions that give `describeAction` their kind and choices. */
+  options?: readonly (string | ActionOptionDescription)[];
 }
 
 export interface RegisteredExtensionActions {}
@@ -1229,10 +1241,12 @@ import type { BasicChartProgram } from "./basic.js";
 
 export function serializeProgram(program: ChartProgram | BasicChartProgram): string;
 /**
- * Loads an editable snapshot as a program of the full entry, also when a
- * `ggaction/basic` program saved it: the full entry has every Basic action.
+ * Loads an editable snapshot as a program of the entry that saved it: a
+ * snapshot of a `ggaction/basic` program records `entry: "basic"` and loads
+ * as a Basic program; any other loads as a program of the full entry.
+ * `chart(program)` from `ggaction` continues a Basic program with every action.
  */
-export function deserializeProgram(text: string): ChartProgram;
+export function deserializeProgram(text: string): ChartProgram | BasicChartProgram;
 export interface SliceOptions {
   /** Longest intended synchronous slice in milliseconds, 1..1000 (default 40). */
   readonly sliceMs?: number;
@@ -1240,9 +1254,20 @@ export interface SliceOptions {
   readonly signal?: AbortSignal;
 }
 /** Same result and errors as deserializeProgram, run in bounded host turns. */
-export function loadProgramInSlices(text: string, options?: SliceOptions): Promise<ChartProgram>;
+export function loadProgramInSlices(text: string, options?: SliceOptions): Promise<ChartProgram | BasicChartProgram>;
 export function serializeGraphic(program: Pick<ChartProgram, "graphicSpec">): string;
 export function deserializeGraphic(text: string): Readonly<Pick<ChartProgram, "graphicSpec">>;
+/** One call a program was written with: its action and, when replayable, the options as written. */
+export type RecordedCall =
+  | { readonly action: string; readonly options: Readonly<Record<string, unknown>> }
+  | { readonly action: string; readonly replayable: false; readonly summary: Readonly<Record<string, unknown>> };
+/**
+ * The calls the program was written with, in order. Calling each replayable
+ * one on a new `chart()` draws the same chart (`sameChart`). A call whose
+ * options were not plain data of bounded size (more than 4096 values, a
+ * program, a function) is `replayable: false` with its bounded summary.
+ */
+export function recordedCalls(program: ChartProgram | BasicChartProgram): readonly RecordedCall[];
 ```
 
 #### `ggaction/accessibility`
@@ -1331,9 +1356,15 @@ export interface ResourceRef { readonly kind: "data" | "mark" | "scale" | "coord
 export interface InspectionTarget { readonly kind: "data" | "mark" | "scale" | "coordinate" | "guide" | StoredResourceKind; readonly id: string; readonly childPath?: readonly string[]; }
 export interface Finding { readonly severity: "error" | "warning" | "info"; readonly code: string; readonly reason: string; readonly message: string; readonly resource?: ResourceRef; readonly optionPath?: string; /** Set on a failed execution: the innermost action that failed. */ readonly operation?: string; /** Set when the failure names the action or call to use instead. */ readonly use?: string; readonly candidates?: readonly string[]; }
 export interface CheckResult { readonly name: string; readonly status: "not_run" | "passed" | "failed" | "not_applicable"; readonly evidencePaths: readonly string[]; readonly findings: readonly Finding[]; }
-export interface ParameterDefinition { readonly path: string; readonly kind: "field" | "enum" | "number" | "string" | "boolean" | "range" | "array" | "object" | "resource"; readonly required: boolean; readonly active: boolean; readonly choices?: readonly (string | number | boolean | null)[]; readonly minimum?: number; readonly maximum?: number; readonly unit?: string; readonly fieldRole?: string; }
-export interface ActionDescription { readonly version: 1; readonly action: string; readonly applicability: "supported" | "needs-input" | "incompatible" | "unsupported" | "unverified"; readonly parameterDefinitions: readonly ParameterDefinition[]; readonly requirements: readonly { readonly reason: string; readonly optionPath?: string }[]; readonly checks: readonly CheckResult[]; readonly findings: readonly Finding[]; }
-export interface Change { readonly resource: ResourceRef; readonly operation: "add" | "remove" | "modify"; readonly effect: "data" | "binding" | "structure" | "scale" | "guide" | "style"; readonly roles: readonly string[]; }
+export interface ParameterDefinition { readonly path: string; readonly kind: "field" | "enum" | "number" | "string" | "boolean" | "range" | "array" | "object" | "resource"; readonly required: boolean; readonly active: boolean; readonly choices?: readonly (string | number | boolean | null)[]; readonly minimum?: number; readonly maximum?: number; readonly unit?: string; readonly fieldRole?: string; /** For a plot editor: the value the target plot's request holds now. */ readonly current?: unknown; }
+export interface ActionDescription { readonly version: 1; readonly action: string; readonly applicability: "supported" | "needs-input" | "incompatible" | "unsupported" | "unverified"; readonly parameterDefinitions: readonly ParameterDefinition[]; readonly requirements: readonly { readonly reason: string; readonly optionPath?: string }[]; /** Static descriptions: the actions that change or remove what this action makes. */ readonly editableVia?: readonly string[]; readonly checks: readonly CheckResult[]; readonly findings: readonly Finding[]; }
+/** One changed path inside a resource (`config.barAppearance.fill`, `semantic.domain`); `before`/`after` are absent where the path had no value. An array longer than 16 items is shown as `{ length }`. */
+export interface ValueDifference { readonly path: string; readonly before?: unknown; readonly after?: unknown; }
+export interface Change { readonly resource: ResourceRef; readonly operation: "add" | "remove" | "modify"; readonly effect: "data" | "binding" | "structure" | "scale" | "guide" | "style"; readonly roles: readonly string[];
+  /** On `modify`: each changed path with its value before and after (a mark's drawn items only when nothing else changed). */
+  readonly differences?: readonly ValueDifference[];
+  /** Set when more than 24 paths changed and only the first 24 are listed. */
+  readonly truncated?: true; }
 export interface ProgramComparison { readonly version: 1; readonly equivalence: "equal" | "different" | "unknown"; readonly completeProgramComparison: boolean; readonly changes: readonly Change[]; readonly affected: readonly ResourceRef[]; readonly findings: readonly Finding[]; }
 export interface PartitionInspection {
   readonly focusKey: string | null; readonly breadcrumbKeys: readonly string[]; readonly levels: number;
@@ -1355,7 +1386,7 @@ export interface AppearanceProvenance {
   readonly owner: ResourceRef; readonly itemKey?: string; readonly component: string;
   readonly primitive?: number; readonly property: string; readonly value: unknown; readonly source: AppearanceSource;
 }
-export interface OwnerInspection { readonly appearance: readonly AppearanceProvenance[]; readonly partition?: PartitionInspection; readonly owner: ResourceRef; readonly grain: "item" | "series" | "composite" | "unknown"; readonly rawRows: number | null; readonly logicalDataItems: number | null; readonly drawablePrimitives: number | null; readonly visibleCandidates: number | null; readonly flags: readonly { readonly reason: "opacity-zero" | "zero-size" | "outside-clip" | "missing-skipped"; readonly count: number | null }[]; readonly bounds: Readonly<{x:number;y:number;width:number;height:number}> | null; readonly sourceRefs: readonly ResourceRef[]; readonly checks: readonly CheckResult[]; }
+export interface OwnerInspection { readonly appearance: readonly AppearanceProvenance[]; readonly partition?: PartitionInspection; readonly owner: ResourceRef; /** A mark that is part of a plot: the plot's id. */ readonly plot?: string; /** A mark: the action that revises it (its plot's editor for a part). */ readonly edit?: string; readonly grain: "item" | "series" | "composite" | "unknown"; readonly rawRows: number | null; readonly logicalDataItems: number | null; readonly drawablePrimitives: number | null; readonly visibleCandidates: number | null; readonly flags: readonly { readonly reason: "opacity-zero" | "zero-size" | "outside-clip" | "missing-skipped"; readonly count: number | null }[]; readonly bounds: Readonly<{x:number;y:number;width:number;height:number}> | null; readonly sourceRefs: readonly ResourceRef[]; readonly checks: readonly CheckResult[]; }
 export interface ResponsiveLayoutInspection {
   readonly childPath: readonly string[];
   readonly policy: Readonly<{ minPlotSize: Readonly<{ width: number; height: number }> }>;
@@ -1375,7 +1406,7 @@ export interface ResponsiveLayoutInspection {
 }
 export interface ResponsiveBounds { readonly left: number; readonly right: number; readonly top: number; readonly bottom: number; }
 export interface ProgramInspection { readonly version: 1; readonly layouts?: readonly ResponsiveLayoutInspection[]; readonly views: readonly OwnerInspection[]; readonly calculations: readonly unknown[]; readonly checks: readonly CheckResult[]; readonly findings: readonly Finding[]; readonly coverage: Readonly<{partial:boolean;unsupported:readonly ResourceRef[]}>; }
-export function getDatasetSchema(program: ProgramInput, options: {readonly data:string;readonly childPath?:readonly string[]}): Readonly<{data:string;schema:DatasetSchema}>;
+export function getDatasetSchema(program: ProgramInput, options: {readonly data:string;readonly childPath?:readonly string[]}): Readonly<{data:string;/** A dataset a plot made: that plot's id. */owner?:string;/** The action that revises it (the plot's editor). */edit?:string;schema:DatasetSchema}>;
 /**
  * Describe whether an action applies. The call is run on the immutable program (unless
  * `execute: false`), so `applicability` reports what the call would do and a failure carries
@@ -1451,6 +1482,42 @@ export interface PlotView {
   readonly graphics?: readonly string[];
   /** The calls that revise (`plot`), redraw as another kind (`switch`) and remove (`remove`) it, with `target: id`. */
   readonly edit: Readonly<{ plot?: string; switch?: "switchMark"; remove?: "removeMark" }>;
+  /** The composed view the plot is drawn in, from the program `listPlots` was given: name it with `target: { childPath, id }`. */
+  readonly childPath?: readonly string[];
+}
+/**
+ * One resource of a program, by the id the author wrote, with the call that
+ * edits it (`edit`), the call that removes it (`remove`), and the options
+ * that name it in those calls (`address`; `removeOptions` when removal names
+ * it otherwise). A part of a plot is addressed through its plot.
+ */
+export interface ResourceEntry {
+  readonly kind: "plot" | "mark" | "data" | "scale" | "coordinate" | "guide" | StoredResourceKind;
+  readonly id: string;
+  readonly edit?: string;
+  readonly remove?: string;
+  readonly address: Readonly<Record<string, unknown>>;
+  readonly removeOptions?: Readonly<Record<string, unknown>>;
+  /** For a plot: the call that redraws it as another kind. */
+  readonly switch?: "switchMark";
+  /** For a plot: its kind (`switchMark` `to` word). */
+  readonly plotKind?: string;
+  readonly mark?: string;
+  /** For a mark that is a part, and a legend: the plot it belongs to. */
+  readonly plot?: string;
+  readonly overlayOf?: string;
+  /** For a dataset the chart derived for a plot: that plot. */
+  readonly owner?: string;
+  readonly source?: string;
+  readonly type?: string;
+  /** For a guide: `axis`, `grid`, `legend` or `title`. */
+  readonly guide?: "axis" | "grid" | "legend" | "title";
+  readonly scale?: string;
+  readonly channel?: string;
+  readonly title?: unknown;
+  /** What still reads the resource: its removal is refused until nothing does. */
+  readonly usedBy?: readonly string[];
+  readonly childPath?: readonly string[];
 }
 export interface PlotComposition {
   readonly version: 1;
@@ -1468,8 +1535,10 @@ export interface PlotComposition {
   readonly role?: string;
   readonly groupBy?: string | readonly string[];
 }
-/** The plots of a program (or of the view at `childPath`), in layer order. */
+/** The plots of a program (or of the view at `childPath`), in layer order, then those of the views it composes with their `childPath`. */
 export function listPlots(program: ProgramInput, options?: { readonly childPath?: readonly string[] }): readonly PlotView[];
+/** Every resource of a program (or of the view at `childPath`) with the calls that edit and remove it; composed views follow with their `childPath`. */
+export function listResources(program: ProgramInput, options?: { readonly childPath?: readonly string[] }): readonly ResourceEntry[];
 export function getPlotComposition(program: ProgramInput, options?: { readonly target?: string | { readonly childPath: readonly string[]; readonly id: string }; readonly childPath?: readonly string[] }): PlotComposition;
 
 export interface MarkItemInspection {

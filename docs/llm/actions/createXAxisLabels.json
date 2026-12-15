@@ -92,6 +92,10 @@
       "strategy": "documented-auto"
     },
     {
+      "input": "responsive",
+      "strategy": "documented-auto"
+    },
+    {
       "input": "colorMap",
       "strategy": "documented-auto"
     },
@@ -184,7 +188,7 @@
     {
       "name": "responsive",
       "required": false,
-      "type": "false | ResponsiveLabelOptions | undefined"
+      "type": "\"auto\" | boolean | ResponsiveLabelOptions | undefined"
     },
     {
       "name": "align",

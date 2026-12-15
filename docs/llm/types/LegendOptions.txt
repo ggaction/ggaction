@@ -5,7 +5,7 @@ export interface LegendOptions {
   combine?: "separate" | "size-shape" | "color-size" | "color-size-shape";
   /** Continuous color only. Omission creates the existing gradient; symbols samples the same scale without changing marks. */
   representation?: "gradient" | "symbols";
-  /** Categorical, interval, size, or stroke-width layout. Defaults to edge; legacy-bottom is categorical and requires bottom position. */
+  /** Categorical, interval, size, or stroke-width layout: `"edge"`. `"legacy-bottom"` is read so that programs saved with it load; it is not a layout for new charts (categorical, bottom position only). */
   layout?: "edge" | "legacy-bottom";
   /** Categorical and ordinal-size display limit; omitted or false shows every item. */
   overflow?: false | { maxItems: number; summary?: "ellipsis-count"; summarySymbol?: "first-hidden" };

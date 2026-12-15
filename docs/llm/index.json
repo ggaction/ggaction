@@ -1,18 +1,18 @@
 {
   "schemaVersion": 1,
   "packageVersion": "0.0.29",
-  "contractId": "sha256:d869f4bcad1922733fd05d3670ae966da831c7dcf26f604fcd90deef0d340a49",
+  "contractId": "sha256:91def60008dbfde6f8cde4a4430105a4d21fd633c8f2ed175660a2ba157618a5",
   "identityPolicy": "Match contractId and artifact hashes before mixing page, card, type, or MCP resource data. Task packets must come from the same installed card/resource set; packageVersion alone is insufficient.",
   "artifacts": [
     {
       "path": "actions.json",
-      "sha256": "b93dc4e4b829fac8a482720bd2da163908a8608b9adcf089e015c1915fe0065c",
-      "bytes": 1322139
+      "sha256": "fd9d3fb7d3858607834146532e284389cea7db35af7fb3308c733b23a7bdc7a2",
+      "bytes": 1325662
     },
     {
       "path": "mcp-resources.json",
-      "sha256": "eebaf6766c7759d23333f9224dd73abb4e5f82fdc0fc53f55317cafa8814d37d",
-      "bytes": 7727
+      "sha256": "d91c7c2b661c972dffa3d1eaedd4ef392c6d0411fc2063e7a290a7b4bd1706d9",
+      "bytes": 8487
     },
     {
       "path": "intent-taxonomy.json",
@@ -21,8 +21,8 @@
     },
     {
       "path": "schemas/task-packet.schema.json",
-      "sha256": "d3f4985492e477fe70d8030a36f3bc7aec2290018bd55396e9e8fc0e6e546ed4",
-      "bytes": 6680
+      "sha256": "ce561e679d34fa075cc83f7d17a1e7bb641210ea7180b13d58042047b8458ec7",
+      "bytes": 7114
     },
     {
       "path": "schemas/action-card.schema.json",
@@ -31,8 +31,8 @@
     },
     {
       "path": "types/program.d.ts",
-      "sha256": "a62ee200e03e6f10c55b32d450138d3f34c75df2494925414ae37e322472669e",
-      "bytes": 363934
+      "sha256": "646b51284a8047a5b0192ba157b3007399d2ef0bdbe12d403e0eafa305e5a78e",
+      "bytes": 366023
     }
   ],
   "catalogs": {
@@ -40,19 +40,19 @@
       "count": 192,
       "path": "llm/pages.json",
       "bytes": 47497,
-      "sha256": "8c081655b96bded24c3686857f788e462b0b7af6b925d72dae7f39d1f1b4e866"
+      "sha256": "cf4ad4f21e148464cd21be869a9471ca5be08fbf774257b4a8fe2dd0a41cdbc6"
     },
     "actions": {
       "count": 391,
       "path": "llm/actions.json",
-      "bytes": 111504,
-      "sha256": "218bef14ee8f2e599478bacfb8c72149c06ec9e8368bcf73daa0373ed8cb7939"
+      "bytes": 111570,
+      "sha256": "e12880c888cc868812c1e19fdf40f172210fa63af42eb76b31f7cccb6864a71c"
     },
     "types": {
-      "count": 1115,
+      "count": 1117,
       "path": "llm/types.json",
-      "bytes": 251042,
-      "sha256": "b3844d2c9d4eece872308b555d23e779c9a503f6ad975edb3573a02d4a0c0d99"
+      "bytes": 251557,
+      "sha256": "e6132ff490ce5ca931efe1a2859111e93f2ffc10ffa3baca5ea3a151c00b0f47"
     }
   },
   "paths": {

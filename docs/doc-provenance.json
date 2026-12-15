@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "status": "development",
   "packageVersion": "0.0.29",
-  "contractId": "sha256:d869f4bcad1922733fd05d3670ae966da831c7dcf26f604fcd90deef0d340a49",
+  "contractId": "sha256:91def60008dbfde6f8cde4a4430105a4d21fd633c8f2ed175660a2ba157618a5",
   "sourceRef": "main",
   "exampleSourceRef": "main",
   "baseline": {

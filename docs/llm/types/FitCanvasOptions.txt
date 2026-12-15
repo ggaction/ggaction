@@ -11,7 +11,12 @@ export interface FitCanvasOptions {
   minPlotWidth?: number;
   /** Required final plot height. Defaults to 120. */
   minPlotHeight?: number;
-  /** Maximum binary-search probes per edge. Defaults to 32; maximum 64. */
+  /**
+   * Maximum probes of the fit. A fit is solved from measured extents in two or
+   * three probes; only a refusal that measures nothing falls back to a search
+   * on the quarter-pixel grid, where this is the limit per edge. Defaults to
+   * 32; maximum 64.
+   */
   iterationLimit?: number;
   /**
    * Reject an unsatisfied fit or preserve it with a structured overflow result.

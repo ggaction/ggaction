@@ -26,7 +26,9 @@
     "idOptions": [
       "source",
       "target",
-      "coordinate"
+      "coordinate",
+      "xScale",
+      "yScale"
     ]
   },
   "authoringRoles": [
@@ -77,6 +79,14 @@
     },
     {
       "input": "coordinate",
+      "strategy": "explicit-current-unique-or-error"
+    },
+    {
+      "input": "xScale",
+      "strategy": "explicit-current-unique-or-error"
+    },
+    {
+      "input": "yScale",
       "strategy": "explicit-current-unique-or-error"
     }
   ],
@@ -165,6 +175,16 @@
       "type": "NonPointQuantitativePositionScaleOptions | undefined"
     },
     {
+      "name": "xScale",
+      "required": false,
+      "type": "DensityAxisScale | undefined"
+    },
+    {
+      "name": "yScale",
+      "required": false,
+      "type": "DensityAxisScale | undefined"
+    },
+    {
       "name": "placement",
       "required": false,
       "type": "BaselineDensityPlacement | CategoryDensityPlacement | undefined"
@@ -176,7 +196,7 @@
     }
   ],
   "callPatterns": [
-    "encodeDensity({ field, source?, target?, coordinate?, bandwidth?, extent?, steps?, kernel? })"
+    "encodeDensity({ field, source?, target?, coordinate?, xScale?, yScale?, bandwidth?, extent? })"
   ],
   "snippet": "program.encodeDensity({ field: \"value\" })",
   "errors": [],

@@ -1,6 +1,7 @@
 export interface ResponsiveLabelOptions {
   /** The declared fallback order. Defaults to wrap, skip, rotate. */
-  sequence?: readonly ["wrap", "skip", "rotate"];
+  /** The fallback steps; all three, tried as wrap, skip, rotate in whatever order they are written. */
+  sequence?: readonly ("wrap" | "skip" | "rotate")[];
   /** Maximum physical lines per retained label; never truncates text. Defaults to 2. */
   maxLines?: number;
   /** Retain source indices 0, stride, 2*stride. Defaults to 2. */

@@ -26,6 +26,8 @@
       "id",
       "data",
       "coordinate",
+      "xScale",
+      "yScale",
       "target"
     ]
   },
@@ -77,6 +79,14 @@
     {
       "input": "extent",
       "strategy": "documented-auto"
+    },
+    {
+      "input": "xScale",
+      "strategy": "explicit-current-unique-or-error"
+    },
+    {
+      "input": "yScale",
+      "strategy": "explicit-current-unique-or-error"
     },
     {
       "input": "target",
@@ -169,6 +179,16 @@
       "name": "densityScale",
       "required": false,
       "type": "NonPointZeroSupportingPositionScaleOptions | undefined"
+    },
+    {
+      "name": "xScale",
+      "required": false,
+      "type": "DensityAxisScale | undefined"
+    },
+    {
+      "name": "yScale",
+      "required": false,
+      "type": "DensityAxisScale | undefined"
     },
     {
       "name": "color",

@@ -56,6 +56,10 @@
   ],
   "inference": [
     {
+      "input": "margin",
+      "strategy": "documented-auto"
+    },
+    {
       "input": "layout",
       "strategy": "documented-auto"
     },
@@ -92,7 +96,7 @@
     {
       "name": "margin",
       "required": false,
-      "type": "number | Partial<Record<\"bottom\" | \"left\" | \"right\" | \"top\", number>> | undefined"
+      "type": "number | \"auto\" | Partial<Record<\"bottom\" | \"left\" | \"right\" | \"top\", number | \"auto\">> | undefined"
     },
     {
       "name": "responsive",

@@ -25,6 +25,7 @@
     "idOptions": [
       "id",
       "layout",
+      "data",
       "target"
     ]
   },
@@ -49,6 +50,10 @@
     {
       "input": "origin",
       "strategy": "documented-auto"
+    },
+    {
+      "input": "data",
+      "strategy": "explicit-current-unique-or-error"
     },
     {
       "input": "target",
@@ -88,6 +93,21 @@
       "type": "boolean | undefined"
     },
     {
+      "name": "data",
+      "required": false,
+      "type": "string | undefined"
+    },
+    {
+      "name": "category",
+      "required": false,
+      "type": "string | readonly string[] | undefined"
+    },
+    {
+      "name": "value",
+      "required": false,
+      "type": "string | undefined"
+    },
+    {
       "name": "cells",
       "required": false,
       "type": "(HierarchyBodyPaint & { overrides?: readonly (HierarchyNodeTarget & HierarchyBodyPaint)[] | undefined; }) | undefined"
@@ -104,7 +124,7 @@
     }
   ],
   "callPatterns": [
-    "createTreemapPlot({ id?, target?, layout?, origin?, clip?, cells?, labels? })"
+    "createTreemapPlot({ id?, data?, target?, layout?, origin?, clip?, category?, value? })"
   ],
   "snippet": "program.createTreemapPlot({ id: \"treemap\", layout: \"treemap-layout\", labels: {} })",
   "errors": [],

@@ -487,7 +487,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `fontSize` | Optional | `number \| undefined` |
 | `fontFamily` | Optional | `string \| undefined` |
 | `fontWeight` | Optional | `string \| number \| undefined` |
-| `responsive` | Optional | `false \| ResponsiveLabelOptions \| undefined` |
+| `responsive` | Optional | `"auto" \| boolean \| ResponsiveLabelOptions \| undefined` |
 | `align` | Optional | `"center" \| "left" \| "right" \| undefined` |
 | `colorMap` | Optional | `"auto" \| CartesianAxisLabelColorMap \| undefined` |
 | `flush` | Optional | `boolean \| undefined` |
@@ -532,7 +532,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `fontSize` | Optional | `number \| undefined` |
 | `fontFamily` | Optional | `string \| undefined` |
 | `fontWeight` | Optional | `string \| number \| undefined` |
-| `responsive` | Optional | `false \| ResponsiveLabelOptions \| undefined` |
+| `responsive` | Optional | `"auto" \| boolean \| ResponsiveLabelOptions \| undefined` |
 | `align` | Optional | `"center" \| "left" \| "right" \| undefined` |
 | `colorMap` | Optional | `"auto" \| CartesianAxisLabelColorMap \| undefined` |
 | `flush` | Optional | `boolean \| undefined` |
@@ -571,7 +571,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `fontSize` | Optional | `number \| undefined` |
 | `fontFamily` | Optional | `string \| undefined` |
 | `fontWeight` | Optional | `string \| number \| undefined` |
-| `responsive` | Optional | `false \| ResponsiveLabelOptions \| undefined` |
+| `responsive` | Optional | `"auto" \| boolean \| ResponsiveLabelOptions \| undefined` |
 | `align` | Optional | `"center" \| "left" \| "right" \| undefined` |
 | `colorMap` | Optional | `"auto" \| CartesianAxisLabelColorMap \| undefined` |
 | `flush` | Optional | `boolean \| undefined` |
@@ -615,7 +615,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `fontSize` | Optional | `number \| undefined` |
 | `fontFamily` | Optional | `string \| undefined` |
 | `fontWeight` | Optional | `string \| number \| undefined` |
-| `responsive` | Optional | `false \| ResponsiveLabelOptions \| undefined` |
+| `responsive` | Optional | `"auto" \| boolean \| ResponsiveLabelOptions \| undefined` |
 | `align` | Optional | `"center" \| "left" \| "right" \| undefined` |
 | `colorMap` | Optional | `"auto" \| CartesianAxisLabelColorMap \| undefined` |
 | `flush` | Optional | `boolean \| undefined` |
@@ -1524,8 +1524,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `clipHeight` | Optional | `number \| "auto" \| undefined` |
-| `target` | Required | `string \| ActionTargetList \| ScopedActionTarget` |
-| `channel` | Required | `"color" \| "opacity" \| "shape" \| "size" \| "stroke" \| "strokeDash" \| "strokeWidth"` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `channel` | Optional | `"color" \| "opacity" \| "shape" \| "size" \| "stroke" \| "strokeDash" \| "strokeWidth" \| undefined` |
 | `position` | Optional | `"bottom" \| "bottom-left" \| "bottom-right" \| "inherit" \| "left" \| "right" \| "top" \| "top-left" \| "top-right" \| undefined` |
 | `title` | Optional | `string \| undefined` |
 | `values` | Optional | `"auto" \| readonly [number, ...number[]] \| undefined` |
@@ -1932,14 +1932,18 @@ omitted properties remain unchanged. [Titles](../../../../api/titles/)
 **Availability:** Available by v0.0.13. See [release compatibility](../../../../version/).
 
 ```typescript
-removeTitle(): ChartProgram;
+removeTitle(options?: ScopedTargetOptions): ChartProgram;
 ```
+
+Named option contracts: [`ScopedTargetOptions`](../../../../reference/types/#type-scopedtargetoptions).
 
  Declared options
 
 Generated from the current TypeScript declaration. Union branches can require different combinations; optional does not mean every combination is valid.
 
-This action takes no named options.
+| Option | Presence | Type |
+| --- | --- | --- |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget \| undefined` |
 
 The following call patterns are abbreviated examples; the declaration above owns the complete option set.
 
