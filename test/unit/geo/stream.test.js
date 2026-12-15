@@ -1,4 +1,5 @@
 import test from "node:test";
+import { within } from "../../support/numeric-assertions.js";
 import assert from "node:assert/strict";
 import { projectGeometry } from "../../../src/grammar/geo/stream.js";
 import { fitGeometryProjection } from "../../../src/grammar/geo/fit.js";
@@ -13,7 +14,7 @@ const hole = [[-5,-5],[-5,5],[5,5],[5,-5],[-5,-5]];
 const point = coordinates => ({ type: "Point", coordinates });
 const line = coordinates => ({ type: "LineString", coordinates });
 const polygon = coordinates => ({ type: "Polygon", coordinates });
-function close(actual, expected, tolerance = 1e-8) { assert.equal(actual.length, expected.length); actual.forEach((v,i) => assert.ok(Math.abs(v-expected[i]) < tolerance, `${v} != ${expected[i]}`)); }
+const close = within(1e-8);
 
 test("date-line edges split without a world-spanning segment and retain one source path", () => {
   const source = line([[179,0],[-179,0]]), saved = structuredClone(source);

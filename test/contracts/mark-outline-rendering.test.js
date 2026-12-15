@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { within } from "../support/numeric-assertions.js";
 import { createCanvas } from "@napi-rs/canvas";
 import { chart, render } from "../../src/index.js";
 import { renderToSVG } from "../../src/renderers/svg.js";
@@ -24,9 +25,7 @@ const textGlyph = opacity => primitive("text", { x: 20, y: 90, text: "WW", fill:
   outline: { color: "red", width: 8 }, opacity });
 function draw(p) { const c = createCanvas(1, 1); render(p, c.getContext("2d")); return c; }
 function sample(c, x, y) { return [...c.getContext("2d").getImageData(x, y, 1, 1).data]; }
-function near(actual, expected, tolerance = 1) {
-  assert.ok(actual.every((value, i) => Math.abs(value - expected[i]) <= tolerance), `${actual} != ${expected}`);
-}
+const near = within(1);
 
 test("outline draws behind fill and whole-glyph opacity attenuates intrinsic alpha once", () => {
   const p = rect(.5), c = draw(p);

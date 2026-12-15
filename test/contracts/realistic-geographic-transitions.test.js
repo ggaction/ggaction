@@ -1,4 +1,5 @@
 import test from "node:test";
+import { within } from "../support/numeric-assertions.js";
 import assert from "node:assert/strict";
 import { chart } from "../../src/index.js";
 import { getProjectionView } from "../../src/inspection.js";
@@ -10,13 +11,7 @@ import { releaseTidyTuesdaySourceCache } from "../support/datasets/tidytuesday.j
 import { assertSvgIntegrity } from "../oracles/svg-integrity.js";
 import { assertStateUnchanged, stateSnapshot } from "../support/program-state.js";
 
-function nearTree(actual, expected) {
-  if(typeof expected==="number"){assert.ok(Math.abs(actual-expected)<=1e-12*Math.max(1,Math.abs(expected)),`${actual} != ${expected}`);return;}
-  if(expected!==null&&typeof expected==="object"){
-    assert.deepEqual(Object.keys(actual),Object.keys(expected));for(const key of Object.keys(expected))nearTree(actual[key],expected[key]);return;
-  }
-  assert.equal(actual,expected);
-}
+const nearTree = within(1e-12, { relative: true });
 const datasets=["tt-penguins","tt-london-marathon-winners","tt-astronauts","tt-us-births","tt-chocolate-ratings"],witness=new Map();
 for(const dataset of datasets)for(const recipe of ["planar-points","spherical-points","spherical-line"])test(`${dataset} ${recipe} retains observations through native camera frames`,()=>{
   try {

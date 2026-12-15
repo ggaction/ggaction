@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { assertClose } from "../../../support/numeric-assertions.js";
 import { chart } from "../../../../src/index.js";
 import { chart as basicChart } from "../../../../src/basic.js";
 import { serializeProgram, deserializeProgram } from "../../../../src/persistence.js";
@@ -16,10 +17,8 @@ const statistics = program => program.createRegressionStatisticsData({ id: "stat
 const dataset = (program, id) => program.semanticSpec.datasets.find(row => row.id === id);
 const currentStatistics = program => dataset(program, program.materializationConfigs.data.regressionStatistics.statistics.current);
 function close(actual, expected) {
-  for (const [key, value] of Object.entries(expected)) {
-    if (typeof value === "number") assert.ok(Math.abs(actual[key] - value) <= 1e-13 * Math.max(1, Math.abs(value)), key);
-    else assert.deepEqual(actual[key], value);
-  }
+  // Only the keys the expectation names.
+  assertClose(Object.fromEntries(Object.keys(expected).map(key => [key, actual[key]])), expected, { tolerance: 1e-13, relative: true });
 }
 function tamper(program, change) {
   const snapshot = JSON.parse(serializeProgram(program));

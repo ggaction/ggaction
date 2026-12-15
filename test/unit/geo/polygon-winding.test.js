@@ -1,4 +1,5 @@
 import test from "node:test";
+import { within } from "../../support/numeric-assertions.js";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
@@ -21,7 +22,7 @@ const inside = (parts, lon, lat = 0) => parts.some(part => pathFillContains(part
   { x: lon * Math.PI / 180 * 100, y: -lat * Math.PI / 180 * 100 }, { fillRule: part.fillRule }));
 const resource = (p, id) => p.semanticSpec.resources.find(value => value.id === id);
 const properties = (p, id) => p.graphicSpec.objects[id].items[0].properties;
-function close(actual, expected, tolerance = 1e-8) { actual.forEach((x, i) => assert.ok(Math.abs(x - expected[i]) < tolerance, `${actual} != ${expected}`)); }
+const close = within(1e-8);
 
 test("declared ring direction preserves holes, source coordinates and deliberate spherical complements", () => {
   const ccw = polygon([ring, hole]), cw = polygon([ring, hole].map(points => [...points].reverse())), before = structuredClone(cw);

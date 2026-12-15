@@ -1,4 +1,5 @@
 import test from "node:test";
+import { within } from "../../support/numeric-assertions.js";
 import assert from "node:assert/strict";
 import { createProjectionCalculation, createProjectionKernel, projectRaw } from "../../../src/grammar/geo/projections.js";
 import { PROJECTION_DESCRIPTORS, normalizeProjectionOptions } from "../../../src/grammar/geo/projectionOptions.js";
@@ -7,10 +8,7 @@ import { fitProjectedBounds } from "../../../src/grammar/geo/projectionFit.js";
 import { isOwned } from "../../../src/core/immutable.js";
 
 const radians = Math.PI / 180;
-function close(actual, expected, tolerance = 1e-9) {
-  assert.equal(actual.length, expected.length);
-  actual.forEach((value, index) => assert.ok(Math.abs(value - expected[index]) <= tolerance, `${value} != ${expected[index]}`));
-}
+const close = within(1e-9);
 
 test("projection registry declares fifteen distinct mathematical families and closed option schemas", () => {
   assert.deepEqual(PROJECTION_DESCRIPTORS.map(value => value.type), ["mercator", "equirectangular", "equal-earth", "natural-earth", "orthographic", "stereographic", "gnomonic", "azimuthal-equal-area", "azimuthal-equidistant", "conic-equal-area", "conic-conformal", "conic-equidistant", "transverse-mercator", "albers-usa", "identity"]);

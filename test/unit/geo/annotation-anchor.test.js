@@ -1,12 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { within } from "../../support/numeric-assertions.js";
 import { geometryCentroid } from "../../../src/grammar/geo/centroid.js";
 const planar = value => geometryCentroid(value, { coordinateKind: "planar" });
 const geographic = value => geometryCentroid(value, { coordinateKind: "geographic" });
-function close(actual, expected, tolerance = 1e-10) {
-  assert.equal(actual.length, expected.length);
-  actual.forEach((value, index) => assert.ok(Math.abs(value - expected[index]) < tolerance, `${actual} !== ${expected}`));
-}
+const close = within(1e-10);
 
 test("feature anchors use source coordinates and dimension-weighted planar centroids", () => {
   assert.deepEqual(planar({ type: "Point", coordinates: [2, 3, 99] }), [2, 3]);

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { within } from "../../support/numeric-assertions.js";
 
 import { loadCars, loadFashionTsne } from "../../support/data.js";
 import { visualVariants } from "./variants/manifest.js";
@@ -13,9 +14,7 @@ import {
   resolvePolarFrame
 } from "./reference-values.js";
 
-function approximately(actual, expected, epsilon = 1e-9) {
-  assert.equal(Math.abs(actual - expected) <= epsilon, true, `${actual} ≈ ${expected}`);
-}
+const approximately = within(1e-9);
 
 function nestedOperations(node) {
   return node.children.flatMap(child => [child.op, ...nestedOperations(child)]);

@@ -3,6 +3,7 @@ import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
+import { within } from "../support/numeric-assertions.js";
 
 import { chart, render } from "../../src/index.js";
 import { renderToPDF } from "../../src/renderers/pdf.js";
@@ -14,12 +15,7 @@ import {
 } from "../support/canvas.js";
 import { assertStateUnchanged, stateSnapshot } from "../support/program-state.js";
 
-function close(actual, expected, tolerance = 1e-10) {
-  assert.ok(
-    Math.abs(actual - expected) <= tolerance * Math.max(1, Math.abs(expected)),
-    `expected ${actual} to be within ${tolerance} of ${expected}`
-  );
-}
+const close = within(1e-10, { relative: true });
 
 function itemArea(object, item) {
   const type = item.type ?? object.type;
@@ -33,10 +29,7 @@ function pointAreas(program, id = "points") {
   return object.items.map(item => itemArea(object, item));
 }
 
-function closeArray(actual, expected) {
-  assert.equal(actual.length, expected.length);
-  actual.forEach((value, index) => close(value, expected[index]));
-}
+const closeArray = close;
 
 function base(values, { right = 240 } = {}) {
   return chart()
