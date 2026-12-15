@@ -4,8 +4,10 @@ const polygon = normalization => ({polygon:[{x:0,y:-1},{x:1,y:1},{x:-1,y:1}],nor
 const clippedPoints = new Set(['createScatterPlot','createStripPlot','createBeeswarmPlot','createRaincloudPlot']);
 // "auto" states the native default of a guide offset; the short rotation units name the same angle.
 const ROTATION_UNIT_ABBREVIATIONS = Object.freeze({degrees:'deg',radians:'rad'});
+// The phase steps every second profile, so a kind whose axis side alternates
+// with the profile's parity (a rug plot) still states each reset on each side.
 function guideOffsetResets(axis,index) {
-  const phase=index%4;
+  const phase=Math.floor(index/2)%4;
   if(phase===1)axis.offset='auto';
   const ticks=axis.ticksAndLabels;
   if(ticks&&typeof ticks==='object'){
@@ -146,6 +148,10 @@ export function currentFacadeOptionWitnesses(args,{action,index,program}={}) {
       else delete ticks.rounding;
     }
     guideOffsetResets(axis,index);
+  }
+  for(const channel of ['theta','radius']){
+    const labels=result.guides?.axes?.[channel]?.ticksAndLabels?.labels;
+    if(labels&&typeof labels==='object'&&Math.floor(index/2)%4===2)labels.offset='auto';
   }
   if(action!=='createGradientPlot'&&result.guides?.legend&&typeof result.guides.legend==='object'){
     const legend=result.guides.legend;

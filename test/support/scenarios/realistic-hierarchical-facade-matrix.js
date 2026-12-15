@@ -1183,16 +1183,20 @@ function appendRug(program, index) {
       Object.assign(guide.ticksAndLabels.labels, {
         overlap: "error", wrap: "character", maxWidth: 160, lineHeight: 16
       });
-      guide.title.rotation.unit = "radians";
     }
     if (!horizontal && index === 21 && guide.ticksAndLabels !== false) {
       Object.assign(guide.ticksAndLabels.labels, {
         overlap: "allow", wrap: "word", maxWidth: 160, lineHeight: 16
       });
-      guide.title.rotation.unit = "degrees";
     }
   }
-  return removeWitness(program.createRugPlot(currentFacadeOptionWitnesses(options,{action:"createRugPlot",index,program:program})), suffix);
+  const stated = currentFacadeOptionWitnesses(options,{action:"createRugPlot",index,program:program});
+  // A rug's title unit follows its side; these profiles state the other unit
+  // of each side, long and short, after the shared profile has spoken.
+  const unit = { 18: "radians", 26: "rad", 21: "degrees", 29: "deg" }[index];
+  const title = stated.guides?.axes?.[horizontal ? "x" : "y"]?.title;
+  if (unit !== undefined && title && typeof title === "object") title.rotation = { ...title.rotation, unit };
+  return removeWitness(program.createRugPlot(stated), suffix);
 }
 
 function appendStrip(program, index) {
@@ -1780,7 +1784,8 @@ function appendArea(program, index, paintIndex) {
     ...positions,
     groupBy: index % 2 === 0 ? "group" : ["group"],
     layout,
-    missing: index % 2 === 0 ? "break" : "error",
+    // Every word of a path policy: "skip" and "drop" leave the row out as "break" does.
+    missing: index % 2 === 0 ? ["break", "skip", "drop"][Math.floor(index / 2) % 3] : "error",
     color: colorChannel(`${suffix}-color`, index, { categorical: true }),
     area: {
       ...strokeDetails(index),
@@ -2002,7 +2007,22 @@ function appendDensity(program, index, paintIndex) {
     xFormat: index === 4 ? ".1f" : "auto",
     yFormat: index === 3 ? ".1f" : "auto"
   });
-  return removeWitness(program.createDensityPlot(currentFacadeOptionWitnesses(options,{action:"createDensityPlot",index,program:program})), suffix);
+  const stated = currentFacadeOptionWitnesses(options,{action:"createDensityPlot",index,program:program});
+  // Every other triple of profiles states the same two scales in every plot's
+  // words: x and y, the density scale on the density channel. The channel
+  // follows the profile's parity, so the later ones also turn the scales'
+  // boolean policies, and each axis word meets both values of each.
+  if (Math.floor(index / 3) % 2 === 1) {
+    const { valueScale: value, densityScale: stated2, ...rest } = stated;
+    const turned = scale => index < 16 ? scale : { ...scale, clamp: !scale.clamp, reverse: !scale.reverse,
+      ...(typeof scale.nice === "boolean" ? { nice: !scale.nice } : {}) };
+    const valueScale = turned(value), density = turned(stated2);
+    const densityAlongX = stated.densityChannel === "x";
+    return removeWitness(program.createDensityPlot({ ...rest,
+      xScale: densityAlongX ? density : valueScale,
+      yScale: densityAlongX ? valueScale : density }), suffix);
+  }
+  return removeWitness(program.createDensityPlot(stated), suffix);
 }
 
 function appendHorizon(program, index, horizonGroup = "group") {
