@@ -6993,10 +6993,12 @@
     "heading": "Reassign encodings",
     "mode": "fragment",
     "environment": "esm-context",
-    "receivers": [],
+    "receivers": [
+      "program"
+    ],
     "resources": [],
-    "prerequisites": "Not a complete program: it continues the setup described in this section.",
-    "sha256": "398d8ed986b7390658ed68fc67317d957c26aceecd904f26da9e5e1d11579796",
+    "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
+    "sha256": "8e81bd7fcb5cc794b2b4562fda287f6b676613d71700a621293ac3655ae48a4c",
     "executable": false
   },
   {
@@ -7005,10 +7007,12 @@
     "heading": "Continuous appearance variants",
     "mode": "fragment",
     "environment": "esm-context",
-    "receivers": [],
+    "receivers": [
+      "program"
+    ],
     "resources": [],
-    "prerequisites": "Not a complete program: it continues the setup described in this section.",
-    "sha256": "e29e6f5fe67b05e6ff98e0c727dc6358afe8c51e8d6dfbbebff0d59318a62205",
+    "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
+    "sha256": "9bbd1356a16de966a23e2a82703f590eb08a5043f64d6ab54a644cb076510b83",
     "executable": false
   },
   {
@@ -7017,10 +7021,12 @@
     "heading": "Continuous appearance variants",
     "mode": "fragment",
     "environment": "esm-context",
-    "receivers": [],
+    "receivers": [
+      "program"
+    ],
     "resources": [],
-    "prerequisites": "Not a complete program: it continues the setup described in this section.",
-    "sha256": "194fc1e4dcd18cdbfd01b5a17be1d5f8a1b757bf4d197fe874faaf66fa61a3d4",
+    "prerequisites": "Not a complete program: it continues the setup described in this section. It uses `program` from that setup.",
+    "sha256": "b72d0bcaabe9e7c3c75373dbd7b6d47cb41bfecfd17b8474cb46eb69ec48c8be",
     "executable": false
   },
   {

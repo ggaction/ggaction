@@ -84,8 +84,9 @@ assignment는 concrete mark가 생기기 전까지 coordinate reference를 지�
 
 ### Formal values — `createCanvas`
 
-- Implemented: `createCanvas({ width?: PositiveFinite; height?: PositiveFinite; background?: NonEmptyString; margin?: Margin; plot?: false | { width: PositiveFinite; height: PositiveFinite }; plotBorder?: false | { color?: NonEmptyString; lineWidth?: PositiveFinite; underlay?: boolean } } = {})`
-- Proposed (NOT IMPLEMENTED): `{ width?: "auto"; height?: "auto"; margin?: "auto" }`
+- Implemented: `createCanvas({ width?: PositiveFinite; height?: PositiveFinite; background?: NonEmptyString; margin?: Margin; responsive?: false | ResponsiveCanvasOptions; plot?: false | { width: PositiveFinite; height: PositiveFinite }; layout?: "auto" | "strict"; plotBorder?: false | { color?: NonEmptyString; lineWidth?: PositiveFinite; underlay?: boolean } } = {})`
+- Implemented: `margin`을 생략하면 margin은 axis, title, legend를 측정해서 정해진다 (`margin: "auto"` 값은 없다; 생략이 그 의미다). `layout: "auto"`(기본)는 outer size를 유지하고 부족하면 plot 공간을 줄이거나 Canvas를 키우며, `layout: "strict"`는 margin을 정확히 유지하고 `canvas-overflow`로 거부한다.
+- Proposed (NOT IMPLEMENTED): `{ width?: "auto"; height?: "auto" }`
 
 ### Value coverage — `createCanvas`
 
