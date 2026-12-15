@@ -27,3 +27,8 @@ test("a mark that inherits the positions of the mark beside it is not reported",
   const program = base().createScatterPlot({ id: "m", x: "units", y: "sales" }).createLineMark({ id: "ln" });
   assert.equal(inspectProgram(program).findings.filter(finding => finding.reason === "unplaced-mark").length, 0);
 });
+
+test("a mark its own layout places (a table) is not reported", () => {
+  const program = base().createTablePlot({ columns: ["country", "sales"] });
+  assert.equal(inspectProgram(program).findings.filter(finding => finding.reason === "unplaced-mark").length, 0);
+});

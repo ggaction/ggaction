@@ -1172,10 +1172,13 @@ function unreadDataFindings(program, path) {
 
 // A mark with rows to draw and no position to place them at draws nothing:
 // say so, with the encoder that places it (the sibling of unread data).
+// Only marks whose positions come from encodings: a table, a treemap, a graph
+// or a calendar places its rows by its own layout.
 const PLACING_CHANNELS = Object.freeze(["x", "y", "theta", "radius", "longitude", "latitude", "x2", "y2"]);
+const ENCODED_POSITION_MARKS = Object.freeze(["point", "bar", "line", "area", "rect", "arc", "tick", "trail"]);
 function unplacedMarkFindings(program, path) {
   return program.semanticSpec.layers.flatMap(layer => {
-    if (["text", "image", "geo", "rule"].includes(layer.mark?.type)) return [];
+    if (!ENCODED_POSITION_MARKS.includes(layer.mark?.type)) return [];
     if (PLACING_CHANNELS.some(channel => layer.encoding?.[channel] !== undefined)) return [];
     let rows;
     try { rows = findDataset(program, layer.data)?.values; } catch { return []; }
