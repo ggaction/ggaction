@@ -35,7 +35,7 @@ export function layoutTableContent(data, rowKeys, binding, config, frame, profil
   const notice = layout.omittedRowCount ? `${layout.visibleRowCount} of ${layout.sourceRowCount} rows shown` : undefined;
   const tableHeight = layout.height + (notice ? config.rowHeight : 0);
   if (tableHeight > frame.height) {
-    throw layoutSpaceError(new RangeError("Table rows exceed the viewport height; increase Canvas height or set a smaller rowLimit."),
+    throw layoutSpaceError(new Error("Table rows exceed the viewport height; increase Canvas height or set a smaller rowLimit."),
       { height: tableHeight - frame.height });
   }
   const cells = layout.cells.map(cell => {

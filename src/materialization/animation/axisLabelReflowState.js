@@ -110,7 +110,7 @@ function layoutResult(layout, spend) {
     margin: layout.constraints.margin, titleBounds: layout.constraints.titleBounds ?? undefined,
     measuring: layout.constraints.minPlotSize !== null,
     accountPreparation: () => spend(budget.work), accountWork: spend });
-  if (!value.labelBounds.every(bounds => textBoundsFitCanvas(bounds, layout.canvas))) throw annotateError(new RangeError("Axis reflow labels do not fit the current Canvas."), { reason: "canvas-overflow" });
+  if (!value.labelBounds.every(bounds => textBoundsFitCanvas(bounds, layout.canvas))) throw annotateError(new Error("Axis reflow labels do not fit the current Canvas."), { reason: "canvas-overflow" });
   const lines = new Map(), rotation = value.responsiveResult?.rotation ?? config.rotation;
   const entries = value.text.map((text, index) => {
     const group = value.groups[index], line = lines.get(group) ?? 0;

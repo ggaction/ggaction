@@ -103,8 +103,8 @@ function geometry(layout, currentLabels) {
     preferred: layout.clearance.preferred, unclamped: layout.clearance.unclamped }) : resolveLabelRelativeAxisTitleOffset(input);
   const resolved = resolveGuideAnchor({ ...anchor, policy: { ...anchor.policy, offset } });
   const bounds = axisTitleBounds(resolved.properties, config, layout.text, layout.metrics);
-  if (!textBoundsFitCanvas(bounds, layout.canvas)) throw annotateError(new RangeError("Prepared dependent title does not fit its Canvas."), { reason: "canvas-overflow" });
-  if (config.overlap !== "allow" && ink.labelBounds.some(label => textBoundsIntersect(bounds, label))) throw annotateError(new RangeError("Prepared dependent title overlaps its native labels."), { reason: "guide-collision" });
+  if (!textBoundsFitCanvas(bounds, layout.canvas)) throw annotateError(new Error("Prepared dependent title does not fit its Canvas."), { reason: "canvas-overflow" });
+  if (config.overlap !== "allow" && ink.labelBounds.some(label => textBoundsIntersect(bounds, label))) throw annotateError(new Error("Prepared dependent title overlaps its native labels."), { reason: "guide-collision" });
   const lines = axisTitleTextLines(layout.text, config);
   const result = cloneAndFreeze({ type: "text", properties: { ...resolved.properties, text: layout.text,
     ...(layout.style.rotation === 0 ? {} : { rotation: layout.style.rotation }), ...(lines === undefined ? {} : { lines }) } });

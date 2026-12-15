@@ -426,6 +426,22 @@ function dataOf(value, depth = 0) {
   return out;
 }
 
+// The code and reason a refusal states: the ones its thrower gave; a code
+// alone gives its family. A refusal that states neither is one the library
+// has not yet typed (most built-in throws): it is read as a value the call
+// should not have given when it is a TypeError, RangeError or SyntaxError,
+// and as a request this chart cannot take otherwise. That reading is a
+// fallback, not a contract: the class of a refusal carries no meaning of
+// its own, and every refusal whose way on matters states its reason.
+function familyOf(error, given) {
+  const typed = given.code !== undefined && given.code !== "action-failed";
+  const untyped = error instanceof TypeError || error instanceof RangeError || error instanceof SyntaxError
+    ? "bad-value" : "unsupported-request";
+  const reason = given.reason ?? (typed ? FAMILY_OF_CODE[given.code] ?? untyped : untyped);
+  const code = typed ? given.code : CODE_OF_REASON[reason] ?? (untyped === "bad-value" ? "invalid-value" : "incompatible-resource");
+  return { code, reason };
+}
+
 /**
  * A refusal of a function outside the action boundary (inspection,
  * persistence) states its reason as an action's does: the one its thrower
@@ -435,12 +451,7 @@ export function statedReason(error) {
   if (!(error instanceof Error)) return error;
   const stated = getErrorDetails(error) ?? {};
   if (stated.reason !== undefined && stated.code !== undefined && stated.code !== "action-failed") return error;
-  const typed = stated.code !== undefined && stated.code !== "action-failed";
-  const classOf = error instanceof TypeError || error instanceof RangeError || error instanceof SyntaxError
-    ? "bad-value" : "unsupported-request";
-  const reason = stated.reason ?? (typed ? FAMILY_OF_CODE[stated.code] ?? classOf : classOf);
-  const code = typed ? stated.code : CODE_OF_REASON[reason] ?? (classOf === "bad-value" ? "invalid-value" : "incompatible-resource");
-  return restateErrorDetails(error, { ...stated, code, reason });
+  return restateErrorDetails(error, { ...stated, ...familyOf(error, stated) });
 }
 
 /** `fn`, whose refusals state their reason (statedReason); a promise it returns too. */
@@ -467,11 +478,7 @@ export function stateRefusal(error, { program, args: request } = {}) {
     if (made.target !== undefined) given.target = made.target;
     if (made.use === undefined) delete given.use;
   }
-  const typed = given.code !== undefined && given.code !== "action-failed";
-  const classOf = error instanceof TypeError || error instanceof RangeError || error instanceof SyntaxError
-    ? "bad-value" : "unsupported-request";
-  const reason = given.reason ?? (typed ? FAMILY_OF_CODE[given.code] ?? classOf : classOf);
-  const code = typed ? given.code : CODE_OF_REASON[reason] ?? (classOf === "bad-value" ? "invalid-value" : "incompatible-resource");
+  const { code, reason } = familyOf(error, given);
   const details = {};
   for (const key of DECLARED_DETAILS) if (given[key] !== undefined) details[key] = given[key];
   details.code = code;

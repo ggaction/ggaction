@@ -65,7 +65,7 @@ function columnWidths(columns, available) {
   const remainder = available - fixed;
   if (remainder < 0) {
     // The width that holds every fixed column and the measured text of the others.
-    throw annotateError(new RangeError("Table fixed column widths exceed the available width."),
+    throw annotateError(new Error("Table fixed column widths exceed the available width."),
       { reason: "guide-space", plotShortfall: { width: fixed + intrinsic - available, height: 0 } });
   }
   const weight = index => maximum === 0 ? 1 : columns[index].intrinsicWidth / maximum;

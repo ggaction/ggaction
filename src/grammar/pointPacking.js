@@ -159,7 +159,7 @@ export function resolvePointPacking({
     );
     if (minimum > maximum) {
       if (policy.overflow === "error") {
-        throw annotateError(new RangeError(`Point packing for "${target}" has no available category-slot position.`), { reason: "guide-space" });
+        throw annotateError(new Error(`Point packing for "${target}" has no available category-slot position.`), { reason: "guide-space" });
       }
       placed.push({ ...entry, final: entry.base, offset: 0, unresolved: true, collisionCount: 0 });
       continue;
@@ -177,7 +177,7 @@ export function resolvePointPacking({
       continue;
     }
     if (policy.overflow === "error") {
-      throw annotateError(new RangeError(`Point packing for "${target}" cannot avoid glyph overlap.`), { reason: "guide-space" });
+      throw annotateError(new Error(`Point packing for "${target}" cannot avoid glyph overlap.`), { reason: "guide-space" });
     }
     const best = candidates.sort((left, right) =>
       left.collisions.length - right.collisions.length ||
