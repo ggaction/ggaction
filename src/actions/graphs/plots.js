@@ -28,14 +28,14 @@ export const materializeGraphPlot = /* @__PURE__ */ closedAction(
     return next;
   });
 
-// A graph, like every other plot, is made from rows: rows of edges (`data`,
-// or `edges`) whose `source` and `target` fields name their nodes. Its nodes
-// are the keys the edges name (`nodes` stays the node paint, as on a graph
-// made from a layout), and it is laid out on a circle filling the plot area.
+// A graph, like every other plot, is made from rows: rows of edges (`data`)
+// whose `source` and `target` fields name their nodes. Its nodes are the keys
+// the edges name (`nodes` and `edges` stay the paint, as on a graph made from
+// a layout), and it is laid out on a circle filling the plot area.
 // A graph with a node table of its own is made with createGraphData.
-const GRAPH_ROW_WORDS = Object.freeze(["data", "edges", "source", "target", "edgeKey", "weight", "directed"]);
+const GRAPH_ROW_WORDS = Object.freeze(["data", "source", "target", "edgeKey", "weight", "directed"]);
 function graphFromRows(program, op, args) {
-  const { data, edges = data, source, target, edgeKey, weight, directed, ...plot } = args;
+  const { data, source, target, edgeKey, weight, directed, ...plot } = args;
   if (plot.layout !== undefined) {
     throw annotateError(new TypeError(`${op} draws either a layout or rows (source and target), not both.`),
       { code: "invalid-option", reason: "bad-option", optionPath: "layout", candidates: ["layout", "source"] });
@@ -47,7 +47,7 @@ function graphFromRows(program, op, args) {
     }
   }
   const id = resolveMarkId(program, plot.id, { defaultId: "graphPlot", label: "Graph plot id", markType: "graph", operation: op });
-  const edgeRows = resolveMaterializedDataset(program, edges, "Graph edge rows");
+  const edgeRows = resolveMaterializedDataset(program, data, "Graph edge rows");
   const seen = new Set();
   for (const row of edgeRows.values) for (const end of [row[source], row[target]]) if (end !== undefined && end !== null) seen.add(end);
   const nodeData = `${id}Nodes`;
@@ -65,7 +65,7 @@ function facade(editing) {
   return closedAction({ op, description: `${editing ? "Edit" : "Create"} a resource-backed graph plot.` },
     [editing ? "target" : "id", "layout", "routes", ...styleOptions, ...(editing ? [] : GRAPH_ROW_WORDS)], function (args = {}) {
       if (Object.values(args).some(value => value === null || value === undefined)) throw new TypeError("Graph plot arguments cannot contain null or undefined.");
-      if (!editing && ["data", "edges", "source", "target"].some(key => Object.hasOwn(args, key))) return graphFromRows(this, op, args);
+      if (!editing && ["data", "source", "target"].some(key => Object.hasOwn(args, key))) return graphFromRows(this, op, args);
       if (editing && !Object.keys(args).some(key => key !== "target")) throw nothingStated(new TypeError("Graph plot edits require a nonempty patch."));
       const previous = editing ? resolveEligibleLayer(this, { target: args.target, predicate: layer => layer.mark.type === "graph", label: op }) : undefined;
       const id = previous?.id ?? resolveMarkId(this, args.id, { defaultId: "graphPlot", label: "Graph plot id", markType: "graph", operation: op });

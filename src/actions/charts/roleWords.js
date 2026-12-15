@@ -520,8 +520,19 @@ function readSeries({ entry, operation, given, out, foreign, editing }) {
     }
     if (entry.series.length === 0) throw noSuchRole(operation, entry, word);
     const target = entry.series[0];
-    put(out, operation, "series", word, target, target === "groupBy" ? spec(value)?.field ?? value : value);
+    put(out, operation, "series", word, target, target === "groupBy" ? spec(value)?.field ?? value : oneSeriesField(operation, word, target, value));
   }
+}
+
+// A kind whose series is its colour (or split) draws one series per value of
+// one field: a list of one field is that field, and a longer list is refused
+// as what it is, several fields where the kind takes one.
+function oneSeriesField(operation, word, target, value) {
+  if (!Array.isArray(value)) return value;
+  if (value.length === 1) return value[0];
+  throw annotateError(new TypeError(`${operation} draws one series per value of one field: ${word} names one field here, ` +
+    `not ${value.length}. Its series are its ${target}.`), { code: "invalid-option", reason: "bad-value", optionPath: word,
+    expected: "one field", candidates: value.filter(field => typeof field === "string"), use: operation });
 }
 
 // The summary beside the value, under either name. A kind that names it with
