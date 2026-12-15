@@ -5521,11 +5521,12 @@ export type CreateRadarPlotOwnOptions = {
   data?: string;
   coordinate?: string;
   groupBy?: string | readonly [string, ...string[]];
+  /** The axes in order, or a direction that sorts them by name. */
   order?: readonly [
     RadarCategoryValue,
     RadarCategoryValue,
     ...RadarCategoryValue[]
-  ];
+  ] | "ascending" | "descending";
   color?: LineCategoricalColorChannel;
   strokeDash?: NonCartesianStrokeDashChannel;
   line?: Omit<NonNullable<CreateLinePlotOptions["line"]>, "clip" | "missing" | "closed" | "curve" | "tension"> & {

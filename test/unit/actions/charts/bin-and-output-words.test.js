@@ -31,3 +31,12 @@ test("output fields are read by role where a list is stored, and as a list where
   const flattened = chart().createData({ id: "d", values: [{ l: [1, 2] }] }).createFlattenData({ id: "k", source: "d", fields: ["l"], as: { l: "item" } });
   assert.deepEqual(flattened.semanticSpec.datasets.at(-1).values.map(row => row.item), [1, 2]);
 });
+
+test("an order that lists values reads a direction word as those values sorted", () => {
+  const values = [{ g: "a", k: "x", v: 1 }, { g: "a", k: "z", v: 3 }, { g: "a", k: "y", v: 2 },
+    { g: "b", k: "x", v: 2 }, { g: "b", k: "z", v: 5 }, { g: "b", k: "y", v: 4 }];
+  const radar = order => chart().createCanvas().createData({ id: "d", values })
+    .createRadarPlot({ id: "m", category: "k", value: "v", color: "g", order });
+  assert.equal(sameChart(radar("descending"), radar(["z", "y", "x"])), true);
+  assert.equal(sameChart(radar("ascending"), radar(["x", "y", "z"])), true);
+});
