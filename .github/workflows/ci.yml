@@ -35,6 +35,11 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Test installed JavaScript, extension, PNG, and TypeScript consumers
         run: node scripts/run-check.js test-package -- npm run test:package
+      # Installs the packed package into native-family consumers (up to 15
+      # minutes), so it runs once, not on every Node version or in npm test.
+      - name: Test installed native families against the packed package
+        if: ${{ matrix.node-version == 22 }}
+        run: node scripts/run-check.js test-installed -- npm run test:installed
       - name: Keep the measured sizes for release size records
         if: ${{ always() }}
         uses: actions/upload-artifact@v7
@@ -58,6 +63,8 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
+  # npm test runs on Node 20 here, on Node 24 in node-spread and, instrumented,
+  # on Node 22 in coverage.
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 120
@@ -77,6 +84,13 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Run unit, acceptance, and documentation tests
         run: node scripts/run-check.js test -- npm test
+      # npm test runs seeds 1-60; this run covers 300 new seeds every day.
+      # A failure prints its seed and the command that reruns it.
+      - name: Run generated append-only sequences on today's seeds
+        env:
+          GGACTION_APPEND_ONLY_SEQUENCES: 300
+          GGACTION_APPEND_ONLY_SEED: daily
+        run: node scripts/run-check.js test-append-only -- node --test test/contracts/append-only-properties.test.js
       - name: Run the offline deep generated scenarios
         run: node scripts/run-generated-scenarios.js --mode=deep --no-tidytuesday --concurrency=2
       - name: Test browser examples and the packed browser entry
@@ -99,6 +113,43 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
+
+  node-spread:
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: [24]
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Install Chromium for documentation tests
+        run: npx playwright install --with-deps chromium
+      - name: Run unit, acceptance, and documentation tests
+        run: node scripts/run-check.js test-node-spread -- npm test
+      - name: Collect bounded failure evidence
+        if: ${{ failure() }}
+        continue-on-error: true
+        run: node scripts/collect-failure-artifacts.js
+      - name: Upload failure evidence
+        if: ${{ failure() }}
+        continue-on-error: true
+        uses: actions/upload-artifact@v7
+        with:
+          name: failure-${{ github.job }}-${{ strategy.job-index || 0 }}-${{ github.run_attempt }}
+          path: .artifacts/ci-evidence
+          if-no-files-found: ignore
+          retention-days: 7
   realistic-data:
     runs-on: ubuntu-latest
     timeout-minutes: 120
