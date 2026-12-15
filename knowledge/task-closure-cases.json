@@ -173,9 +173,7 @@
       "plan": [
         {
           "id": "action.filterData",
-          "options": [
-            "id"
-          ]
+          "options": []
         },
         {
           "id": "action.createScatterPlot",

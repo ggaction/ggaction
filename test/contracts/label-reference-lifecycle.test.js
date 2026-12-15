@@ -110,7 +110,7 @@ test("replays derived data through filters, selected labels, references, layout,
   );
   assert.match(
     revised.materializationConfigs.marks.bars.markFilter.dataset,
-    /^barsFilteredDataDerivedDataRevision/
+    /^barsFilteredDataRevision/
   );
   assert.equal(referenceValue(original, "bound"), 3);
   assert.deepEqual(labelTexts(original), ["5"]);
