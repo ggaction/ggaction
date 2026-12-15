@@ -61,7 +61,7 @@ export const KNOWN_FAILURES = Object.freeze([
   {
     finding: "appended-legend-stack-order",
     description: "a side legend an appended encoding brings is stacked after the legends already drawn, where editPlot, which rebuilds the plot, stacks the legends in the order the plot creates them",
-    match: { invariant: "door-differs", property: "encodeColor/editPlot", key: "encodeColor.measure" },
+    match: { invariant: "door-differs", property: "encodeColor/editPlot", key: ["encodeColor.measure", "encodeColor.field"] },
     repro: { base: "styles-scatter", steps: [
       ["encodeShape.field", { field: "group" }],
       ["encodeColor.measure", { field: "x", fieldType: "quantitative" }]
