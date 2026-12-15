@@ -6,6 +6,7 @@ import { getMarkItems } from "../../../../src/inspection.js";
 import { createTransitionScene } from "../../../../src/scene.js";
 import { serializeProgram, deserializeProgram, serializeGraphic, deserializeGraphic } from "../../../../src/persistence.js";
 import { assertAtomicFailures } from "../../../support/program-state.js";
+import { hasAction } from "../../../../src/core/programActions.js";
 
 const data = (program, id) => program.semanticSpec.datasets.find(dataset => dataset.id === id);
 const scatter = options => chart().createCanvas().createData({ id: "rows", ...options })
@@ -78,7 +79,7 @@ test("source modes validate atomically and Basic shares the create contract", ()
   const date = new Date(0), keyed = basicChart().createData({ values: [{ x: 1 }, { x: 2 }], keys: [date, ""] });
   date.setTime(123);
   assert.match(keyed.semanticSpec.datasets[0].rowKeys[0], /date/);
-  assert.equal(typeof keyed.reviseData, "undefined");
+  assert.equal(hasAction(keyed, "reviseData"), false);
   const separate = chart().createData({ id: "rows", values: [{ x: 1 }], keys: [[1, "a"]] });
   assert.throws(() => separate.reviseData({ source: "rows", id: "next", values: [{ x: 2 }] }), /keys/i);
 });

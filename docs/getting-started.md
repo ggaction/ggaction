@@ -198,7 +198,8 @@ await renderToPNG(program, { output: "cars.png", pixelRatio: 2 });
 | `ggaction/graph` | Modern ESM browsers and Node.js 20+ | Worker-side graph inference and edge-route preparation |
 
 A `ggaction/basic` program has only the Basic actions; calling another one,
-such as `editPlot` or `createTitle`, is a `TypeError` from JavaScript itself.
+such as `editPlot` or `createTitle`, is refused with `reason: "entry-action"`,
+and the message names the way on.
 Continue the same program with every action by passing it to the full entry's
 `chart`: `chart(program)` from `ggaction` returns a program with the same state,
 trace and history, so `chart(basicProgram).createTitle({ text: "Sales" })`

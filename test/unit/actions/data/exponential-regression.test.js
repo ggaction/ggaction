@@ -7,6 +7,7 @@ import { serializeProgram, deserializeProgram } from "../../../../src/persistenc
 import { deriveRegression } from "../../../../src/grammar/regression/index.js";
 import { createCanvas } from "@napi-rs/canvas";
 import { referenceExponentialFit } from "../../../oracles/exponential-regression.js";
+import { hasAction } from "../../../../src/core/programActions.js";
 
 const rows = Object.freeze([{ x: 0, y: 1 }, { x: 1, y: 3 }, { x: 2, y: 8 }].map(Object.freeze));
 const fit = (values = rows, options = {}) => chart().createData({ id: "raw", values })
@@ -69,7 +70,7 @@ test("exponential failures reject invalid responses, incompatible options and un
     [{ x: 1000, y: 1 }, { x: 1001, y: Math.E }]]) assert.throws(() => fit(values));
   assert.throws(() => fit(rows, { predict: { values: [10000] } }), /finite/);
   assert.throws(() => fit(rows, { predict: { values: [-10000] } }), /positive/);
-  assert.equal(typeof basicChart().createRegressionData, "undefined");
+  assert.equal(hasAction(basicChart(), "createRegressionData"), false);
 });
 
 test("exponential facades suppress bands, support transitions and remain renderer-neutral", () => {

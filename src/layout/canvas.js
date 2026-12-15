@@ -28,7 +28,10 @@ function validateMarginValue(value, key) {
   validateNonNegativeFinite(value, `Canvas margin.${key}`);
 }
 
+// `"auto"` is the margin the default layout starts from and grows to hold the
+// guides, for the whole Canvas or for one side.
 export function normalizeMargin(margin, base = DEFAULT_MARGIN) {
+  if (margin === "auto") return DEFAULT_MARGIN;
   if (Number.isFinite(margin)) {
     if (margin < 0) {
       throw annotateError(new RangeError("Canvas margin must not be negative."),
@@ -44,7 +47,7 @@ export function normalizeMargin(margin, base = DEFAULT_MARGIN) {
   }
 
   if (!isPlainObject(margin)) {
-    throw annotateError(new TypeError("Canvas margin must be a number or a plain object."),
+    throw annotateError(new TypeError('Canvas margin must be a number, "auto" or a plain object.'),
       { code: "invalid-value", reason: "bad-value", optionPath: "margin" });
   }
 
@@ -61,12 +64,12 @@ export function normalizeMargin(margin, base = DEFAULT_MARGIN) {
         { code: "invalid-option", reason: "unknown-option", optionPath: `margin.${key}`, candidates: [...MARGIN_KEYS] });
     }
 
-    validateMarginValue(margin[key], key);
+    if (margin[key] !== "auto") validateMarginValue(margin[key], key);
   }
 
   return cloneAndFreeze({
     ...base,
-    ...margin
+    ...Object.fromEntries(Object.entries(margin).map(([key, value]) => [key, value === "auto" ? DEFAULT_MARGIN[key] : value]))
   });
 }
 

@@ -1,3 +1,4 @@
+import { hasAction } from "../core/programActions.js";
 const hasLayerId = (program, id) => program.semanticSpec.layers.some(layer => layer.id === id);
 
 // The parts a mark's config says it made for itself, each under the word its
@@ -86,7 +87,7 @@ export function ownership(program) {
  * action the program has is named.
  */
 export function markEditAction(program, id) {
-  const has = name => typeof program[name] === "function" ? name : undefined;
+  const has = name => hasAction(program, name) ? name : undefined;
   const layer = program.semanticSpec.layers.find(candidate => candidate.id === id);
   if (layer?.annotationAnchor !== undefined && has("editAnnotation")) return "editAnnotation";
   const root = plotOwner(program, id);
@@ -252,6 +253,6 @@ export function datasetEditor(program, id) {
     : dataset.source !== undefined ? ["editDerivedData", `({ target: "${id}", definition })`]
     : ["reviseData", `({ source: "${program.semanticSpec.datasets.find(candidate => dataset.logicalId !== undefined &&
       candidate.source === undefined && candidate.logicalId === dataset.logicalId && candidate.revision === 0)?.id ?? id}", ... })`];
-  return use === undefined || typeof program[use] !== "function" ? {} : { use, call: `${use}${call}`, ...(owner === undefined ? {} : { target: owner }) };
+  return use === undefined || !hasAction(program, use) ? {} : { use, call: `${use}${call}`, ...(owner === undefined ? {} : { target: owner }) };
 }
 

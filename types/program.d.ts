@@ -2733,7 +2733,6 @@ export type EditLayoutOptions = { target?: string } & (
   { node?: never; order?: HierarchyOrder; options?: Partial<HierarchyTreeOptions> | Partial<HierarchyTreemapOptions> | { maxNodes?: number } }
   | { node?: never; order?: never; options: Partial<GraphFixedOptions> | GraphCircularOptions | GraphForceOptions | FlowLayoutOptions | CalendarLayoutPatch }
   | { node: GraphPosition; order?: never; options?: never });
-export interface RemoveStoredResourceOptions { kind: StoredResourceKind; id: string; cascade?: boolean; }
 export interface HierarchyNode {
   readonly key: string; readonly parentKey: string | null; readonly childrenKeys: readonly string[]; readonly depth: number;
   readonly ownValue: number; readonly totalValue: number; readonly residual: number; readonly sourceRows: readonly number[]; readonly synthetic?: true;
@@ -4083,7 +4082,7 @@ export type SecondaryPositionEncodingOptions =
   | { datum: unknown; field?: never; fieldType?: "quantitative"; target?: string; scale?: { id?: string }; coordinate?: string }
   | ({ field: string; datum?: never; target?: string; scale?: { id?: string }; coordinate?: string } & TemporalBindingBranch);
 
-type QuantitativeRangePositionEncodingOptions = {
+export type QuantitativeRangePositionEncodingOptions = {
   lower: string | { datum: number };
   upper: string | { datum: number };
   target?: string;
@@ -4093,7 +4092,7 @@ type QuantitativeRangePositionEncodingOptions = {
   scale?: NonPointQuantitativePositionScaleOptions;
 };
 
-type RangePositionEncodingOptions = QuantitativeRangePositionEncodingOptions | {
+export type RangePositionEncodingOptions = QuantitativeRangePositionEncodingOptions | {
   lower: string;
   upper: string;
   target?: string;
@@ -7387,9 +7386,9 @@ export class ChartProgram {
   editCanvas(options: TargetedOptions<CanvasOptions>): ChartProgram;
   fitCanvas(options?: TargetedOptions<FitCanvasOptions>): ChartProgram;
   applyTextMetrics(options: ApplyTextMetricsOptions): ChartProgram;
-  removeTextMetrics(): ChartProgram;
+  removeTextMetrics(options?: TargetedOptions<{}>): ChartProgram;
   applyTheme(options: TargetedOptions<ApplyThemeOptions>): ChartProgram;
-  removeTheme(): ChartProgram;
+  removeTheme(options?: TargetedOptions<{}>): ChartProgram;
   createData<Row extends object>(options: CreateDataOptions<Row>): ChartProgram;
   applyDataUpdate(options: ApplyDataUpdateOptions): ChartProgram;
   reviseData<Row extends object>(options: TargetedOptions<ReviseDataOptions<Row>>): ChartProgram;
@@ -7932,7 +7931,7 @@ export class ChartProgram {
    */
   editTitle(options: TargetedOptions<EditTitleOptions>): ChartProgram;
   /** Remove the chart title. A chart without one is returned unchanged. */
-  removeTitle(): ChartProgram;
+  removeTitle(options?: TargetedOptions<{}>): ChartProgram;
 
   createCoordinate(options?: TargetedOptions<CreateCoordinateOptions>): ChartProgram;
   editCoordinate(options: TargetedOptions<EditCoordinateOptions>): ChartProgram;

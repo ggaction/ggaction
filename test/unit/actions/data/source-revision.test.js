@@ -5,6 +5,7 @@ import { chart as basicChart } from "../../../../src/basic.js";
 import { serializeProgram, deserializeProgram } from "../../../../src/persistence.js";
 import { renderToSVG } from "../../../../src/renderers/svg.js";
 import { buildActionRelationshipPrograms } from "../../../../scripts/action-relationship-source.js";
+import { hasAction } from "../../../../src/core/programActions.js";
 
 const rows = [{ x: 1, y: 2, group: "a" }, { x: 2, y: 5, group: "b" }];
 function points(values = rows) {
@@ -82,7 +83,7 @@ test("source revision validates complete inputs, original source identity, and e
   const everywhere=joined.reviseData({source:"source",id:"next",values:rows});
   for(const side of ["left","right"]) assert.ok(everywhere.children[side].semanticSpec.datasets.some(d=>d.id==="next"));
   assert.throws(()=>joined.reviseData({source:"absent",id:"next",values:rows}));
-  assert.equal(typeof basicChart().reviseData,"undefined");
+  assert.equal(hasAction(basicChart(), "reviseData"), false);
 });
 
 test("source revision preserves renderer output across the complete action corpus with unchanged rows", () => {

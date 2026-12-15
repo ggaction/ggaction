@@ -1,3 +1,4 @@
+import { hasAction } from "../../core/programActions.js";
 import { bindFilterTransform } from "./filterBinding.js";
 import { chartOwned, noChange } from "../../core/diagnostics.js";
 import { chartOwnedDatasets, plotOwner } from "../../selectors/markOwners.js";
@@ -161,7 +162,7 @@ function assertIndependentMark(program, layer) {
     // The plot that owns the mark reads its data: it is rebound through the plot.
     const owner = plotOwner(program, layer.id) ?? layer.id;
     throw chartOwned(`Mark "${layer.id}" is owned by its ${role} lifecycle, which reads its data.`, layer.id, owner,
-      typeof program.editPlot === "function" ? "editPlot" : undefined);
+      hasAction(program, "editPlot") ? "editPlot" : undefined);
   }
   const source = findDataset(program, layer.data);
   // A plot that derived the rows its mark reads (a dot plot's summary) reads
@@ -169,13 +170,13 @@ function assertIndependentMark(program, layer) {
   const owner = chartOwnedDatasets(program).get(layer.data);
   if (owner !== undefined) {
     throw chartOwned(`Mark "${layer.id}" draws rows its plot derived from its data; the plot reads the data.`, layer.id, owner,
-      typeof program.editPlot === "function" ? "editPlot" : undefined);
+      hasAction(program, "editPlot") ? "editPlot" : undefined);
   }
   const transform = source?.transform?.[0]?.type;
   if (["density", "ecdf", "horizon", "markFilter"].includes(transform)) {
     const owner = plotOwner(program, layer.id) ?? layer.id;
     throw chartOwned(`Mark "${layer.id}" consumes owned ${transform} data; its plot reads the source.`, layer.id, owner,
-      typeof program.editPlot === "function" ? "editPlot" : undefined);
+      hasAction(program, "editPlot") ? "editPlot" : undefined);
   }
 }
 

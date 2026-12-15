@@ -3,6 +3,7 @@ import test from "node:test";
 
 import { chart } from "../../src/index.js";
 import { chart as basicChart } from "../../src/basic.js";
+import { hasAction } from "../../src/core/programActions.js";
 
 const canvas = Object.freeze({
   width: 400,
@@ -44,7 +45,7 @@ function stateWithoutTrace(program) {
 
 test("exposes atomic encoding only from the full program", () => {
   assert.equal(typeof chart().encodeChannels, "function");
-  assert.equal(basicChart().encodeChannels, undefined);
+  assert.equal(hasAction(basicChart(), "encodeChannels"), false);
 });
 
 test("matches the corresponding focused action for one channel", () => {

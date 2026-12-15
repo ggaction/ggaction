@@ -1,6 +1,6 @@
 import { normalizeOrderedRange, orderedRangeContains } from "./orderedRange.js";
 import { cloneAndFreeze, isPlainObject } from "../core/immutable.js";
-import { validateWorkLimit } from "../core/validation.js";
+import { validateKeys, validateWorkLimit } from "../core/validation.js";
 import { ownRecord } from "../core/ownData.js";
 import { normalizeSelectionKeys, normalizeSelectionEmpty } from "./selectionSet.js";
 import { ENCODING_CHANNELS } from "../core/vocabulary.js";
@@ -101,10 +101,7 @@ export function normalizeMarkSelector(selector) {
   }
   ownRecord(selector, "Mark selector");
   selector = Object.assign(Object.create(null), selector);
-  const unknown = Object.keys(selector).find(key => !MARK_SELECTOR_KEYS.includes(key));
-  if (unknown !== undefined) {
-    throw new Error(`Unknown mark selector option "${unknown}".`);
-  }
+  validateKeys(selector, MARK_SELECTOR_KEYS, "mark selector");
 
   if (Object.hasOwn(selector, "items")) {
     if (Object.keys(selector).some(key => !["grain", "items", "empty"].includes(key))) {

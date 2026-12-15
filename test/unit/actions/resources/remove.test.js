@@ -6,6 +6,7 @@ import { chart, hconcat } from "../../../../src/index.js";
 import { chart as basicChart } from "../../../../src/basic.js";
 import { planResourceRemoval } from "../../../../src/actions/resources/remove.js";
 import { assertAtomicFailures } from "../../../support/program-state.js";
+import { hasAction } from "../../../../src/core/programActions.js";
 
 const rows = Object.freeze([
   Object.freeze({ group: "A", x: 1, y: 2 }),
@@ -373,7 +374,7 @@ test("ignores matching trace, text, color, field, and role strings", () => {
 
 test("keeps resource-removal actions out of the Basic surface", () => {
   const program = basicChart();
-  assert.equal(program.removeData, undefined);
-  assert.equal(program.removeScale, undefined);
-  assert.equal(program.removeCoordinate, undefined);
+  assert.equal(hasAction(program, "removeData"), false);
+  assert.equal(hasAction(program, "removeScale"), false);
+  assert.equal(hasAction(program, "removeCoordinate"), false);
 });

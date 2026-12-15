@@ -771,3 +771,4 @@ export function prepareShadowRendering(scene: AnyCanvasTransitionScene, host: Sh
 export type { GeoJoinKeyOptions, CreateGeoJoinDataOptions, EditGeoJoinDataOptions, GeoJoinResource } from "./program.js";
 
 export type { GeoLODBaseLevel, GeoLODChildLevel, GeoLODLevels, CreateGeoLODDataOptions, EditGeoLODDataOptions, GeoLODResource } from "./program.js";
+export type { QuantitativeRangePositionEncodingOptions, RangePositionEncodingOptions } from "./program.js";

@@ -7,7 +7,7 @@ import { applyFacadeGuides, normalizeAppearance, normalizeCategoricalColor, norm
 
 const OPERATION = "createDensityPlot";
 const OPTIONS = ["id", "data", "coordinate", "field", "groupBy", "bandwidth", "extent", "steps",
-  "kernel", "normalization", "weight", "as", "densityChannel", "valueScale", "densityScale", "color", "area", "guides"];
+  "kernel", "normalization", "weight", "as", "densityChannel", "valueScale", "densityScale", "xScale", "yScale", "color", "area", "guides"];
 const AREA_OPTIONS = [
   "clip",   "fill", "opacity", "stroke", "strokeWidth", "curve",
   ...STROKE_STYLE_PROPERTIES
@@ -27,7 +27,7 @@ export const createDensityPlot = /* @__PURE__ */ action({
   for (const [key, value] of Object.entries({ ...density, ...area })) {
     if (value === null) throw new TypeError(`${OPERATION} ${key} cannot be null.`);
   }
-  for (const key of ["valueScale", "densityScale"]) {
+  for (const key of ["valueScale", "densityScale", "xScale", "yScale"]) {
     if (density[key] === undefined) continue;
     validateOptionObject(density[key], undefined, `${OPERATION} ${key}`);
     density[key] = omitUndefinedOptions(density[key]);

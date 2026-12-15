@@ -4,6 +4,7 @@ import test from "node:test";
 import { chart } from "../../../../src/index.js";
 import { chart as basicChart } from "../../../../src/basic.js";
 import { serializeProgram, deserializeProgram } from "../../../../src/persistence.js";
+import { hasAction } from "../../../../src/core/programActions.js";
 
 function authoredChart() {
   return chart()
@@ -123,7 +124,7 @@ test("validates fitting policy and keeps fitCanvas out of Basic", () => {
     { align: "left" },
     { extra: true }
   ]) assert.throws(() => canvas.fitCanvas(options));
-  assert.equal(basicChart().fitCanvas, undefined);
+  assert.equal(hasAction(basicChart(), "fitCanvas"), false);
 });
 
 test("exact plot fitting reclaims automatic space after persistence without changing the plot", () => {

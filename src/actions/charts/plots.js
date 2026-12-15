@@ -1,3 +1,4 @@
+import { hasAction } from "../../core/programActions.js";
 import { action, getWrappedActionMetadata, registerActionResultPolicy, registerActionRoute, restatesRecordedRequest } from "../../core/action.js";
 import { withRevisedGuides } from "../guides/reuse.js";
 import { withPositionScaleBindings } from "../encodings/position/scope.js";
@@ -1088,9 +1089,9 @@ export function plotKindEditor({ op, description, owner, restate, whole = false 
       const record = plotRecord(this, root);
       const use = record === undefined ? "editPlot" : `edit${record.action.replace(/^create/, "")}`;
       throw annotateError(new Error(`${op} cannot revise "${layer.id}" on its own: it is a part of the plot "${root}". ` +
-        `Revise that plot: ${typeof this[use] === "function" ? use : "editPlot"}({ target: "${record?.options.id ?? root}", ... }).`),
+        `Revise that plot: ${hasAction(this, use) ? use : "editPlot"}({ target: "${record?.options.id ?? root}", ... }).`),
       { code: "incompatible-resource", reason: "chart-owned", target: root, resourceId: layer.id,
-        use: typeof this[use] === "function" ? use : "editPlot" });
+        use: hasAction(this, use) ? use : "editPlot" });
     }
     if (Object.keys(given).length === 0) {
       throw nothingStated(new Error(`${op} requires at least one option of the plot's create action.`));
@@ -1133,7 +1134,7 @@ export const switchMark = /* @__PURE__ */ action(
     if (kind === undefined) {
       // A kind of plot switchMark does not redraw is made by its own action.
       const create = typeof to === "string" && to.length > 0 ? `create${to[0].toUpperCase()}${to.slice(1)}Plot` : undefined;
-      const made = create !== undefined && typeof this[create] === "function";
+      const made = create !== undefined && hasAction(this, create);
       throw annotateError(new Error(`switchMark to must be one of ${plotKindNames().join(", ")}.` +
         (made ? ` A ${to} plot has roles no other kind hands over; make one with ${create}.` : "")),
       { code: "invalid-option", reason: "bad-value", optionPath: "to", candidates: plotKindNames() });
@@ -1224,7 +1225,7 @@ function columnOf(program, data, field) {
 
 function splitRoute(channel) {
   return (program, args, operation) => {
-    if (typeof args.field !== "string" || typeof program.editPlot !== "function") return undefined;
+    if (typeof args.field !== "string" || !hasAction(program, "editPlot")) return undefined;
     if (args.target !== undefined && typeof args.target !== "string") return undefined;
     const owners = ownership(program);
     const layer = args.target !== undefined ? findLayer(program, args.target)
@@ -1323,7 +1324,7 @@ function summarizesRows(program, layer, record) {
 // groups by the field (density, ECDF) keeps its groups, as it keeps them on
 // any other removal.
 function unsplitRoute(program, args, operation) {
-  if (typeof args.channel !== "string" || typeof program.editPlot !== "function") return undefined;
+  if (typeof args.channel !== "string" || !hasAction(program, "editPlot")) return undefined;
   if (args.target !== undefined && typeof args.target !== "string") return undefined;
   const owners = ownership(program);
   const layer = args.target !== undefined ? findLayer(program, args.target)
@@ -1378,7 +1379,7 @@ function legendFollows(channel) {
 // revision starts from it. A part the plot drew is bound on its own
 // (dormantDecisions keeps that binding through rebuilds).
 function plotDataRoute(program, args) {
-  if (typeof args.target !== "string" || typeof args.data !== "string" || typeof program.editPlot !== "function") return undefined;
+  if (typeof args.target !== "string" || typeof args.data !== "string" || !hasAction(program, "editPlot")) return undefined;
   const record = plotRecord(program, args.target);
   if (record === undefined || record.reencoded === true) return undefined;
   // Binding the data the plot already reads states nothing new.

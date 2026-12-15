@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { chart } from "../../../../src/index.js";
+import { hasAction } from "../../../../src/core/programActions.js";
 
 const rows = [-2, 0, 4, 8].map((value, x) => ({ value, x, category: String(x), row: "r" }));
 const colors = ["blue", "red"];
@@ -130,7 +131,7 @@ test("Basic creates typed interval legends and reports unsupported structural tr
     .createBarPlot({ id: "m", x: "category", y: { field: "value", aggregate: "sum" }, color: { field: "value", fieldType: "quantitative", scale: definition("quantize") } });
   assert.equal(p.guideConfigs.legend.interval.target, "m");
   assert.throws(() => p.encodeColor({ target: "m", field: "value", fieldType: "quantitative", scale: definition("sequential") }), /Full ChartProgram/);
-  assert.equal(p.editScale, undefined);
+  assert.equal(hasAction(p, "editScale"), false);
 });
 test("quantile transitions use final Bar aggregates rather than the source sample", () => {
   const p = chart().createCanvas({ layout: "strict", width: 1000, height: 700, margin: 150 })

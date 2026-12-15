@@ -5,6 +5,7 @@ import { chart as basic } from "../../../src/basic.js";
 import { serializeProgram, deserializeProgram } from "../../../src/persistence.js";
 import { encodeValue, decodeValue } from "../../../src/persistence/codec.js";
 import { inspectProgram, comparePrograms } from "../../../src/inspection.js";
+import { hasAction } from "../../../src/core/programActions.js";
 
 const feature = (id, x = 0) => ({ type: "Feature", id, properties: { code: id }, geometry: { type: "Point", coordinates: [x, 1] } });
 const values = (...ids) => ({ type: "FeatureCollection", features: ids.map(id => feature(id)) });
@@ -23,7 +24,7 @@ test("geometry source creation, exact stored restoration and keyed edit preserve
   assert.notEqual(comparePrograms(base, next).equivalence, "equal");
   assert.ok(comparePrograms(base, next).changes.some(change => change.resource.kind === "geometry" && change.operation === "modify"));
   assert.doesNotThrow(() => inspectProgram(next, { target: { kind: "geometry", id: "places" } }));
-  assert.equal(typeof basic().createGeometryData, "undefined");
+  assert.equal(hasAction(basic(), "createGeometryData"), false);
 });
 
 test("generated geometry keys survive option edits and reset on whole-value replacement", () => {

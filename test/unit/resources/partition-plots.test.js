@@ -9,6 +9,7 @@ import { serializeProgram, deserializeProgram } from "../../../src/persistence.j
 import { renderToSVG } from "../../../src/renderers/svg.js";
 import { resolveHierarchyPlot } from "../../../src/materialization/hierarchy/plot.js";
 import { resolveStoredSelection } from "../../../src/materialization/selection/state.js";
+import { hasAction } from "../../../src/core/programActions.js";
 
 const rows = [{ id: "r", parent: null }, { id: "a", parent: "r" }, { id: "a1", parent: "a", v: 2 }, { id: "a2", parent: "a", v: 4 }, { id: "b", parent: "r", v: 4 }];
 const source = (values = rows) => chart().createCanvas({ plot: { width: 1000, height: 300 }, margin: { left: 0, right: 0, top: 0, bottom: 0 }, plotBorder: false })
@@ -74,7 +75,7 @@ test("shares stored intervals, node identity and values across Cartesian and pol
   assert.equal(q.semanticSpec.resources.find(r => r.kind === "layout"), p.semanticSpec.resources.find(r => r.kind === "layout"));
   assert.equal(serializeProgram(p), before);
   assert.equal(renderToSVG(deserializeProgram(serializeProgram(q))), renderToSVG(q));
-  assert.equal(basic().createPartitionPlot, undefined);
+  assert.equal(hasAction(basic(), "createPartitionPlot"), false);
 });
 
 test("focus keeps hidden selection identities and exposes ancestor and keyboard metadata", () => {

@@ -1,3 +1,4 @@
+import { hasAction } from "./programActions.js";
 import { getErrorDetails, restateErrorDetails } from "./diagnostics.js";
 import { isPlainObject } from "./immutable.js";
 
@@ -120,7 +121,7 @@ export function stateRefusal(error, { program, args } = {}) {
   }
   let refusal = error;
   if (ROOM_REASONS.includes(reason) && details.use === undefined && strictCanvas(program) &&
-    typeof program.editCanvas === "function") {
+    hasAction(program, "editCanvas")) {
     details.use = "editCanvas";
     refusal = new error.constructor(`${error.message} editCanvas({ layout: "auto" }) lets the Canvas make the room.`, { cause: error });
   }

@@ -5,6 +5,7 @@ import test from "node:test";
 import { chart } from "../../src/index.js";
 import { chart as basicChart } from "../../src/basic.js";
 import { resolveEffectiveBounds } from "../../src/layout/aspect.js";
+import { hasAction } from "../../src/core/programActions.js";
 
 const zeroMarginCanvas = Object.freeze({
   width: 400,
@@ -51,7 +52,7 @@ function state(program) {
 
 test("exposes coordinate editing only from the full program", () => {
   assert.equal(typeof chart().editCoordinate, "function");
-  assert.equal(basicChart().editCoordinate, undefined);
+  assert.equal(hasAction(basicChart(), "editCoordinate"), false);
 });
 
 test("resolves frame and data aspect bounds from independent literal oracles", () => {

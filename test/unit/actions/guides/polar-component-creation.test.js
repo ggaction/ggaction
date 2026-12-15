@@ -6,6 +6,7 @@ import { chart as basicChart } from "../../../../src/basic.js";
 import { renderToSVG } from "../../../../src/renderers/svg.js";
 import { createMockCanvasContext } from "../../../support/canvas.js";
 import { assertAtomicFailures } from "../../../support/program-state.js";
+import { hasAction } from "../../../../src/core/programActions.js";
 
 function base(canvas = {}) {
   return chart().createCanvas({ width: 480, height: 480, margin: 80, ...canvas })
@@ -72,7 +73,7 @@ for (const [axis, channel, prefix] of [["Theta", "theta", "theta"], ["Radial", "
     const removed = q[`remove${axis}Axis`]();
     const recreated = create(removed);
     assertEquivalentMeaning(recreated.graphicSpec, create(base()).graphicSpec);
-    for (const part of parts) assert.equal(typeof basicChart()[`create${axis}Axis${part}`], "undefined");
+    for (const part of parts) assert.equal(hasAction(basicChart(), `create${axis}Axis${part}`), false);
   });
 
   test(`${axis} validates missing resources, bindings, modes and styles atomically`, () => {

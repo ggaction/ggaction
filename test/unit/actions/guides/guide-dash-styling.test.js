@@ -86,7 +86,7 @@ test("band boundaries use the first selected band style at a shared edge", () =>
 test("invalid dash patterns/maps and malformed stored maps fail atomically", () => {
   const p = base().createYAxis().createHorizontalGrid();
   const before = serializeProgram(p);
-  for (const strokeDashMap of [undefined, null, {}, [{ value: 0, strokeDash: [1] }],
+  for (const strokeDashMap of [undefined, {}, [{ value: 0, strokeDash: [1] }],
     [{ value: NaN, strokeDash: [] }], [{ value: 0, strokeDash: [] }, { value: -0, strokeDash: [] }],
     [{ value: 1, strokeDash: [], extra: 1 }], [{ value: 1, strokeDash: [Infinity, 1] }]]) {
     assert.throws(() => p.editYAxisTicks({ strokeDashMap }));

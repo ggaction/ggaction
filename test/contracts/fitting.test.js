@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 
 import { chart, hconcat } from "../../src/index.js";
 import { chart as basicChart } from "../../src/basic.js";
+import { hasAction } from "../../src/core/programActions.js";
 
 const root = fileURLToPath(new URL("../..", import.meta.url));
 
@@ -19,7 +20,7 @@ test("publishes fitting only on Full unit programs", () => {
   assert.equal(entries.length, 1);
   assert.equal(entries[0].contract.file, "agent_docs/contract/current/CORE.md");
   assert.equal(typeof chart().fitCanvas, "function");
-  assert.equal(basicChart().fitCanvas, undefined);
+  assert.equal(hasAction(basicChart(), "fitCanvas"), false);
   const composition = hconcat({
     programs: [chart().createCanvas(), chart().createCanvas()]
   });

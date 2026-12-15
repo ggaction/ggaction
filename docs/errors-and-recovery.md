@@ -91,6 +91,7 @@ the reason of its family:
 | `ambiguous-target` | Several resources could be meant (`code: "ambiguous-resource"`); `candidates` lists them | The call with `target` set to one of `candidates` |
 | `resource-in-use`, `resource-limit`, `duplicate-id`, `cyclic-dependency`, `stale-result`, `unsupported-format`, `prepared-data-required` | The reason of a refusal whose code says it all is that code | See [Error categories](#error-categories) |
 | `metrics-unprepared` | Prepared text metrics do not cover the text an animated frame lays out (`code: "stale-result"`) | Prepare the metrics again for the frames |
+| `entry-action` | A `ggaction/basic` program was asked for an action only the full `ggaction` entry has, such as `editTitle` or `editPlot` (`code: "incompatible-resource"`); `action` names it and `expected` is `"ggaction"` | `chart(program)` from `ggaction`, then the same call on the program it returns |
 
 Resources and data:
 

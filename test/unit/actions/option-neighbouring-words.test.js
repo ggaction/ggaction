@@ -4,6 +4,7 @@ import test from "node:test";
 import { chart } from "ggaction";
 import { getErrorDetails } from "ggaction/diagnostics";
 import { describeAction } from "ggaction/inspection";
+import { renderToSVG } from "ggaction/svg";
 
 // One word per role: an author who writes the neighbouring word for an option
 // (`id` where an edit says `target`, `source` where a plot says `data`, a
@@ -115,4 +116,92 @@ test("a line's strokeDash string is a dash style when it names one and a field o
   const dash = options => base().createLinePlot({ id: "m", x: "u", y: "v", ...options }).semanticSpec.layers[0].encoding.strokeDash;
   assert.equal(dash({ strokeDash: "s" }).field, "s");
   assert.deepEqual(dash({ strokeDash: "dotted" }), { datum: "dotted" });
+});
+
+// Item ids carry a per-dataset identity: the drawing is compared, not the ids.
+const drawn = program => renderToSVG(program).replace(/ggaction-clip-[a-z0-9]+/g, "clip");
+const same = (left, right) => assert.ok(drawn(left) === drawn(right), "the two calls draw the same chart");
+const line = () => base().createLinePlot({ id: "m", x: "u", y: "v" });
+
+test("a mark's colour is its fill, or a line's stroke, and a guide's stroke is its colour", () => {
+  same(line().editLineMark({ color: "#f00" }), line().editLineMark({ stroke: "#f00" }));
+  same(bar().editBarMark({ color: "#f00" }), bar().editBarMark({ fill: "#f00" }));
+  same(bar().editXAxisLine({ stroke: "#f00" }), bar().editXAxisLine({ color: "#f00" }));
+  // A word a reading wrote is not read again: fill on a heatmap rect is not its stroke.
+  assert.throws(() => base().createHeatmap({ x: { field: "c", fieldType: "nominal" }, y: { field: "s", fieldType: "nominal" },
+    color: "v", rect: { fill: "red" } }), /Unknown createHeatmap rect option "fill"/);
+});
+
+test("a word inside an option object is read in that object's own words", () => {
+  same(bar().editCanvas({ plotBorder: { stroke: "red", strokeWidth: 2 } }),
+    bar().editCanvas({ plotBorder: { color: "red", lineWidth: 2 } }));
+  same(base().createBarPlot({ id: "m", x: "c", y: "v", bar: { color: "red" } }),
+    base().createBarPlot({ id: "m", x: "c", y: "v", bar: { fill: "red" } }));
+  const encoded = binStep => base().createBarMark({ id: "p", data: "d" })
+    .encodeX({ target: "p", field: "v", bin: binStep ? { binStep: 2 } : { step: 2 } }).semanticSpec.layers[0].encoding.x;
+  assert.deepEqual(encoded(true), encoded(false));
+});
+
+test("a group is read flat where an action takes its members, and members as their group", () => {
+  same(base().createHistogram({ id: "m", field: "v", bin: { maxBins: 4 } }), base().createHistogram({ id: "m", field: "v", maxBins: 4 }));
+  same(base().createHistogram({ id: "m", field: "v", bin: { step: 4 } }), base().createHistogram({ id: "m", field: "v", binStep: 4 }));
+  const filtered = options => base().filterData({ id: "f", source: "d", ...options }).semanticSpec.datasets.at(-1).transform;
+  assert.deepEqual(filtered({ field: "v", op: "gt", value: 12 }), filtered({ field: "v", predicate: { op: "gt", value: 12 } }));
+  same(bar().filterMarks({ where: { field: "v", op: "gt", value: 12 } }), bar().filterMarks({ field: "v", op: "gt", value: 12 }));
+  same(bar().filterMarks({ predicate: { field: "v", op: "gt", value: 12 } }), bar().filterMarks({ field: "v", op: "gt", value: 12 }));
+});
+
+test("a channel's scale named beside it is that channel's scale, on every plot", () => {
+  same(base().createBarPlot({ id: "m", x: "c", y: "v", yScale: { domain: [0, 100] } }),
+    base().createBarPlot({ id: "m", x: "c", y: { field: "v", scale: { domain: [0, 100] } } }));
+  const domains = p => Object.fromEntries(p.semanticSpec.scales.map(scale => [scale.id, scale.domain]));
+  const density = base().createDensityPlot({ id: "m", field: "v", xScale: { domain: [0, 50] }, yScale: { domain: [0, 1] } });
+  assert.deepEqual(domains(density), { x: [0, 50], y: [0, 1] });
+  assert.deepEqual(domains(base().createDensityPlot({ id: "m", field: "v" }).editDensity({ xScale: { domain: [0, 50] } })).x, [0, 50]);
+  // The density scale is the chart's y scale: editDensity names the call that edits it, and that call runs.
+  assert.throws(() => base().createDensityPlot({ id: "m", field: "v" }).editDensity({ yScale: { domain: [0, 1] } }), error => {
+    const details = getErrorDetails(error);
+    assert.equal(details.use, "editYScale");
+    assert.deepEqual(domains(base().createDensityPlot({ id: "m", field: "v" })[details.use]({ domain: [0, 1] })).y, [0, 1]);
+    return true;
+  });
+});
+
+test("an order's direction and its list, a replayed call's action, a size's width and height", () => {
+  same(bar().orderCategories({ order: "descending" }), bar().orderCategories({ direction: "descending" }));
+  same(bar().orderCategories({ order: ["e", "d", "c", "b", "a"] }), bar().orderCategories({ values: ["e", "d", "c", "b", "a"] }));
+  same(bar().fitCanvas({ minPlotSize: 100 }), bar().fitCanvas({ minPlotWidth: 100, minPlotHeight: 100 }));
+  const facetted = () => bar().facet({ field: "s" });
+  same(facetted().editFacetSource({ action: { action: "editBarMark", options: { fill: "red" } } }),
+    facetted().editFacetSource({ action: { method: "editBarMark", options: { fill: "red" } } }));
+  same(bar().editXAxisTitle({ title: "C" }), bar().editXAxisTitle({ text: "C" }));
+});
+
+test("one value set per word: null resets as \"auto\", neighbouring values are read, false removes a title", () => {
+  same(bar().editYScale({ domain: [0, 50] }).editYScale({ domain: null }), bar().editYScale({ domain: [0, 50] }).editYScale({ domain: "auto" }));
+  same(line().editCanvas({ margin: 40 }).editCanvas({ margin: null }), line().editCanvas({ margin: 40 }).editCanvas({ margin: "auto" }));
+  same(bar().createTitle({ text: "T" }).editTitle({ align: "middle" }), bar().createTitle({ text: "T" }).editTitle({ align: "center" }));
+  same(bar().createTitle({ text: "T" }).editTitle({ align: "start" }), bar().createTitle({ text: "T" }).editTitle({ align: "left" }));
+  same(bar().createOverlay({ id: "o", missing: "skip" }), bar().createOverlay({ id: "o", missing: "break" }));
+  same(bar().editXAxisTitle({ text: false }), bar().editXAxis({ title: false }));
+  same(bar().createTitle({ text: "T" }).editTitle({ text: false }), bar().createTitle({ text: "T" }).removeTitle());
+  // A value with no neighbour keeps its refusal.
+  assert.throws(() => bar().editYScale({ domain: "wide" }), /domain/);
+});
+
+test("margin \"auto\" is the margin the default layout starts from, whole or per side", () => {
+  const margin = p => p.materializationConfigs.canvas.margin;
+  const start = margin(chart().createCanvas());
+  assert.deepEqual(margin(chart().createCanvas().editCanvas({ margin: 5 }).editCanvas({ margin: "auto" })), start);
+  assert.deepEqual(margin(chart().createCanvas().editCanvas({ margin: 5 }).editCanvas({ margin: { top: "auto" } })), { top: start.top, right: 5, bottom: 5, left: 5 });
+  assert.deepEqual(margin(chart().createCanvas({ margin: "auto" })), margin(chart().createCanvas()));
+  // Creating the Canvas again revises it; a value it refuses is said as such, not as a second Canvas.
+  assert.throws(() => chart().createCanvas().createCanvas({ margin: { top: "x" } }), error => getErrorDetails(error).optionPath === "margin.top");
+});
+
+test("the numeric format subset is read wherever a format is", () => {
+  const texts = p => p.graphicSpec.objects.yAxisLabels.items.map(item => item.properties.text);
+  const money = texts(bar().editYAxisLabels({ format: "$,.0f" }));
+  assert.ok(money.length > 0 && money.every(text => /^\$[\d,]+$/.test(text)), JSON.stringify(money));
+  assert.ok(texts(bar().editYAxisLabels({ format: ".0%" })).every(text => /%$/.test(text)));
 });

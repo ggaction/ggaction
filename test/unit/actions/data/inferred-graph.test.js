@@ -6,6 +6,7 @@ import { serializeProgram, deserializeProgram } from "../../../../src/persistenc
 import { encodeValue, decodeValue } from "../../../../src/persistence/codec.js";
 import { getMarkItems } from "../../../../src/inspection.js";
 import { encodeRowKey } from "../../../../src/core/itemIdentity.js";
+import { hasAction } from "../../../../src/core/programActions.js";
 
 const rows = [{ id: "a", x: 0, group: "first" }, { id: "b", x: 1, group: "first" },
   { id: "c", x: 3, group: "second" }, { id: "d", x: 10, group: "second" }];
@@ -39,7 +40,7 @@ test("inferred graphs expose six rules with literal topology and exact row linea
   const similar=chart().createData({id:"vectors",values:[{id:"a",x:1,y:0},{id:"b",x:2,y:0},{id:"c",x:-1,y:0}]})
     .createInferredGraphData({...request,rule:"similarity",features:["x","y"],metric:"cosine",options:{threshold:1}});
   assert.deepEqual(pairs(similar),expected([["a","b",1]]));
-  assert.equal(typeof basicChart().createInferredGraphData,"undefined");
+  assert.equal(hasAction(basicChart(), "createInferredGraphData"), false);
 });
 
 test("inference preserves source revisions, resolved statistics and explicit omitted node reasons", () => {

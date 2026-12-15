@@ -11,6 +11,7 @@ import { getMarkItems, inspectProgram } from "../../../src/inspection.js";
 import { resolveMarkItems, resolveMarkSourceItems } from "../../../src/materialization/selection/policies/index.js";
 import { resolveGraphPlot } from "../../../src/materialization/graph/plot.js";
 import { createGraph } from "../../../examples/graph-plots/program.js";
+import { hasAction } from "../../../src/core/programActions.js";
 
 const nodes = [{ id: "a", label: "Alpha" }, { id: "b", label: "Beta" }, { id: "c", label: "Gamma" }];
 const edges = [{ id: "ab", from: "a", to: "b", weight: 2 }, { id: "parallel", from: "a", to: "b", weight: 3 }, { id: "loop", from: "a", to: "a", weight: 1 }];
@@ -38,7 +39,7 @@ test("graph plots retain distinct node, parallel-edge, loop and arrow identities
   assert.deepEqual(accessible.filter(item => item.role === "edge").map(item => item.fields.weight), [2, 3, 1]);
   assert.equal(renderToSVG(deserializeProgram(serializeProgram(p))), renderToSVG(p));
   assert.deepEqual(createTransitionScene(deserializeProgram(serializeProgram(p)), { format: "canvas" }), createTransitionScene(p, { format: "canvas" }));
-  assert.equal(typeof basicChart().createGraphPlot, "undefined");
+  assert.equal(hasAction(basicChart(), "createGraphPlot"), false);
   assert.deepEqual(p.trace.children.at(-1).children.map(node => node.op), ["editSemantic", "editSemantic", "editSemantic", "materializeGraphPlot"]);
 });
 

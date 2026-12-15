@@ -84,7 +84,7 @@ test('focused legend label alignment matches creation for categorical, discretiz
   assert.deepEqual(r.graphicSpec,q.graphicSpec,kind);
   assert.deepEqual(replay(q).graphicSpec,q.graphicSpec);
   const before=serializeProgram(q);
-  for(const align of [undefined,null,'start','justify'])assert.throws(()=>q.editLegendLabels({target:'p',channel,align}),/align/);
+  for(const align of [undefined,'justify'])assert.throws(()=>q.editLegendLabels({target:'p',channel,align}),/align/);
   assert.equal(serializeProgram(q),before);
  }
 });

@@ -5,6 +5,7 @@ import { chart as basicChart } from "../../../../src/basic.js";
 import { serializeProgram, deserializeProgram } from "../../../../src/persistence.js";
 import { deriveSummaryRows, normalizeSummaryTransform } from "../../../../src/grammar/summary.js";
 import { validateBootstrapDrawCount } from "../../../../src/grammar/statistics/confidenceInterval.js";
+import { hasAction } from "../../../../src/core/programActions.js";
 
 const groups = [[0, 0, 1, 2, 30], [1, 2, 2, 3, 35], [0, 1, 4, 5, 40], [2, 3, 5, 8, 45], [1, 2, 6, 10, 50]];
 const rows = groups.flatMap((values, group) => values.map(value => ({ group, value })));
@@ -105,8 +106,8 @@ test("validates seed/sample endpoints, unknown method keys, unsupported consumer
   assert.throws(() => base.createIntervalData({ id: "result", field: "value", center: "median", extent: "iqr", method }));
   assert.throws(() => base.createRegressionData({ id: "result", x: "group", y: "value", confidenceMethod: method }));
   assert.equal(serializeProgram(base), snapshot);
-  assert.equal(basicChart().createSummaryData, undefined);
-  assert.equal(basicChart().createIntervalData, undefined);
+  assert.equal(hasAction(basicChart(), "createSummaryData"), false);
+  assert.equal(hasAction(basicChart(), "createIntervalData"), false);
   const minimum = values(summary(rows, [lower("lower", { method: { ...method, samples: 1, seed: 2147483646 } })]));
   assert.equal(minimum.length, 5);
 });

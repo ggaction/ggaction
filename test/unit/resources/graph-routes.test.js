@@ -8,6 +8,7 @@ import { encodeValue, decodeValue } from "../../../src/persistence/codec.js";
 import { comparePrograms } from "../../../src/inspection.js";
 import { resolveGraphicLineage } from "../../../src/selectors/resources.js";
 import { trimGraphRoute } from "../../../src/materialization/graph/routeGeometry.js";
+import { hasAction } from "../../../src/core/programActions.js";
 
 const get = (p, id = "routes") => p.semanticSpec.resources.find(r => r.kind === "edge-route" && r.id === id);
 const nodes = [{ key: "a", group: "one" }, { key: "b", group: "one" }, { key: "c", group: "two" }];
@@ -30,7 +31,7 @@ test("public routes retain graph topology and offline vectors while Basic exclud
     assert.equal(p.trace.children.at(-1).children[0].op, "editSemantic");
     assert.throws(() => basicChart().editSemantic({ property: "resource[edge-route:routes]", value: get(p) }), /registered/);
   }
-  assert.equal(typeof basicChart().bundleGraphEdges, "undefined"); assert.equal(serializeProgram(before), snapshot);
+  assert.equal(hasAction(basicChart(), "bundleGraphEdges"), false); assert.equal(serializeProgram(before), snapshot);
 });
 
 test("GraphPlot binds stored routes with exact lineage and preserves native identity when routes are detached", () => {

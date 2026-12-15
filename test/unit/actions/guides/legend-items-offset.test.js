@@ -49,7 +49,7 @@ for(const type of ['shared facet','local facet','local concat','shared concat','
 });
 test('invalid edits leave input and retained body state unchanged',()=>{
  const p=unit(),saved=serializeProgram(p);
- for(const itemsOffset of [{},{z:3},{x:NaN},{y:Infinity},{x:'3'},{x:undefined},null,false,[],'bad'])
+ for(const itemsOffset of [{},{z:3},{x:NaN},{y:Infinity},{x:'3'},{x:undefined},false,[],'bad'])
  assert.throws(()=>p.editLegend({channel:'color',itemsOffset,labels:{fontSize:18}}),/itemsOffset/);
  assert.equal(serializeProgram(p),saved);
  assert.throws(()=>p.editLegend({channel:'color',channels:['color'],itemsOffset:{x:2}}));

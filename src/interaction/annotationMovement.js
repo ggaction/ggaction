@@ -1,3 +1,4 @@
+import { hasAction } from "../core/programActions.js";
 import { cloneAndFreeze, freezeOwned } from "../core/immutable.js";
 import { validateWorkLimit } from "../core/validation.js";
 import { findLayer, requireLayer } from "../selectors/layers.js";
@@ -8,7 +9,7 @@ import { interactionOptions as options } from "./input.js";
 export function resolveAnnotationMovement(program, binding, allowMissing = false) {
   const owner = interactionOwner(program, binding.target, allowMissing);
   if (!owner || (allowMissing && !findLayer(owner.view, owner.target.id))) return null;
-  if (typeof program.editAnnotation !== "function") throw new Error("Annotation dragging requires Full annotation editing.");
+  if (!hasAction(program, "editAnnotation")) throw new Error("Annotation dragging requires Full annotation editing.");
   if (owner.target.facetSource || owner.view.compositionSpec?.type === "facet") throw new Error("Annotation dragging requires a concrete owner, not a facet source.");
   const layer = requireLayer(owner.view, owner.target.id), geo = layer.mark.type === "geo" && layer.geoBinding.mode === "annotation";
   if (layer.mark.type !== "text" && !geo) throw new TypeError("Annotation dragging requires a Text or geographic annotation target.");
