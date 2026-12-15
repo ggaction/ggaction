@@ -6651,7 +6651,7 @@
       "target: \"points\""
     ],
     "prerequisites": "Use the Getting Started browser module setup with a canvas whose id is chart. This program is copied from its example, a pixel-comparison fixture, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.",
-    "sha256": "35169d92f5e704b2b37e62edb5303e8b5213db8a50247efbcfc1c0e1955e00a4",
+    "sha256": "456c6e398cd64d8194d86589f46eaf93b26c8347a49e474b95f300351f0cb5ff",
     "executable": true
   },
   {
@@ -6896,7 +6896,7 @@
     "receivers": [],
     "resources": [],
     "prerequisites": "Use the Getting Started browser module setup with a canvas whose id is chart.",
-    "sha256": "a013445ccf1f43307316ecbf0f441af1091b6a7e4a4dbfbd237ac1e53d69d7aa",
+    "sha256": "2dcfab58f22d7ac40a3588606aed1e059fcf2750f5658b5886307e3cf72aa992",
     "executable": true
   },
   {

@@ -430,13 +430,13 @@ Representative actions: `encodeTheta`, `encodeR`, `encodePointRadius`. [Document
 
 Define explicit source roles, then revise bands, baseline, palette, and appearance.
 
-Representative actions: `createHorizonPlot`. [Documentation](https://ggaction.github.io/ggaction/tutorials/horizon/#complete-horizon-facade).
+Representative actions: `createHorizonPlot`. [Documentation](https://ggaction.github.io/ggaction/tutorials/horizon/#complete-horizon-plot).
 
 ### [Density profile](./density-plot/)
 
 Estimate one variable, then add explicit groups and color.
 
-Representative actions: `createDensityPlot`. [Documentation](https://ggaction.github.io/ggaction/tutorials/density-area/#complete-density-facade).
+Representative actions: `createDensityPlot`. [Documentation](https://ggaction.github.io/ggaction/tutorials/density-area/#complete-density-plot).
 
 ### [Category pie chart](./pie-plot/)
 

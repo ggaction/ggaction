@@ -60,7 +60,10 @@ const MARGIN_KEPT = Object.freeze({
   // The sunburst in this folder keeps its margin: without it the partition plot
   // throws an untyped RangeError ("Partition radii must fit inside the polar
   // frame."), a library defect. The treemap beside it passes none.
-  "world-population-treemap": "sunburst partition radii exceed the measured polar frame"
+  "world-population-treemap": "sunburst partition radii exceed the measured polar frame",
+  // The Quarto page loads the pinned 0.0.13 release from a CDN, which predates
+  // the measured default margin; its program is written for that release.
+  "quarto-ojs": "runs against the pinned 0.0.13 CDN release"
 });
 
 // An example passes no margin unless it is a pixel-comparison fixture: a chart
@@ -85,7 +88,9 @@ test("an example sizes a margin only when a primitive baseline is drawn from it"
 });
 
 // A complete plot skips a row whose encoded value is missing and reports it
-// (`missing-input`), so a page program does not filter such rows first.
+// (`missing-input`), so a page program that draws one does not filter such rows
+// first. A program built from a mark and its encoders still filters: those
+// refuse a row whose position is not a finite number.
 test("no hand-written page program pre-filters rows with missing values", () => {
   const filtered = [];
   for (const page of pages) {
@@ -95,7 +100,7 @@ test("no hand-written page program pre-filters rows with missing values", () => 
     )].map(match => [match.index, match.index + match[0].length]);
     for (const match of source.matchAll(/```(?:js|javascript)\n([\s\S]*?)```/g)) {
       if (regions.some(([start, end]) => start <= match.index && match.index <= end)) continue;
-      if (/\.filter\([^;]*Number\.isFinite\((?!Date\.parse)/.test(match[1])) {
+      if (/\.create\w+Plot\(/.test(match[1]) && /\.filter\([^;]*Number\.isFinite\((?!Date\.parse)/.test(match[1])) {
         filtered.push(`${page}:${source.slice(0, match.index).split("\n").length}`);
       }
     }

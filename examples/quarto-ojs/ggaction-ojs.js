@@ -39,6 +39,7 @@ export function buildProgram(availableWidth) {
     .createCanvas({
       width,
       height,
+      margin: { top: 104, right: 94, bottom: 62, left: 66 },
       background: "#fffdfa"
     })
     .createData({

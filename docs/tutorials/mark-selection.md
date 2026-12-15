@@ -38,6 +38,8 @@ const cars = await response.json();
 
 function validCars(cars) {
   return cars.filter(row =>
+    Number.isFinite(row.Horsepower) &&
+    Number.isFinite(row.Miles_per_Gallon) &&
     typeof row.Origin === "string" &&
     row.Origin.length > 0
   );

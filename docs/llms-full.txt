@@ -3114,6 +3114,8 @@ const response = await fetch("/cars.json");
 if (!response.ok) throw new Error(`Failed to load cars: ${response.status}`);
 const cars = await response.json();
 const rows = cars.filter(row =>
+  Number.isFinite(row.Acceleration) &&
+  Number.isFinite(row.Horsepower) &&
   typeof row.Origin === "string" &&
   row.Origin.length > 0
 );
@@ -3761,6 +3763,8 @@ const cars = await response.json();
 
 function validCars(cars) {
   return cars.filter(row =>
+    Number.isFinite(row.Horsepower) &&
+    Number.isFinite(row.Miles_per_Gallon) &&
     typeof row.Origin === "string" &&
     row.Origin.length > 0
   );
@@ -41016,7 +41020,7 @@ in either orientation; an explicit group color enables a categorical legend. `gu
 Use `editDensity`, `editAreaMark`, and scale/guide editors for revisions. Category placement and orientation edits
 are outside this facade. This action is available from `ggaction` and is absent from `ggaction/basic`.
 
-See the [complete density workflow](./tutorials/density-area/#complete-density-facade).
+See the [complete density workflow](./tutorials/density-area/#complete-density-plot).
 
 Both value and density grid directions follow continuous scales and reject explicit `bandPosition`.
 

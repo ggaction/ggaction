@@ -1081,7 +1081,7 @@
   summary: Define explicit source roles, then revise bands, baseline, palette, and appearance.
   actions: createHorizonPlot
   tasks: trend comparison
-  url: /tutorials/horizon/#complete-horizon-facade
+  url: /tutorials/horizon/#complete-horizon-plot
   figure_only: true
 - id: density-plot
   example: /examples/density-plot/
@@ -1097,7 +1097,7 @@
   summary: Estimate one variable, then add explicit groups and color.
   actions: createDensityPlot
   tasks: distribution comparison
-  url: /tutorials/density-area/#complete-density-facade
+  url: /tutorials/density-area/#complete-density-plot
   figure_only: true
 - id: pie-plot
   example: /examples/pie-plot/

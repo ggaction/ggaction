@@ -1984,7 +1984,7 @@ in either orientation; an explicit group color enables a categorical legend. `gu
 Use `editDensity`, `editAreaMark`, and scale/guide editors for revisions. Category placement and orientation edits
 are outside this facade. This action is available from `ggaction` and is absent from `ggaction/basic`.
 
-See the [complete density workflow](../../tutorials/density-area.md#complete-density-facade).
+See the [complete density workflow](../../tutorials/density-area.md#complete-density-plot).
 
 Both value and density grid directions follow continuous scales and reject explicit `bandPosition`.
 

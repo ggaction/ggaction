@@ -27,6 +27,8 @@ const response = await fetch("/cars.json");
 if (!response.ok) throw new Error(`Failed to load cars: ${response.status}`);
 const cars = await response.json();
 const rows = cars.filter(row =>
+  Number.isFinite(row.Acceleration) &&
+  Number.isFinite(row.Horsepower) &&
   typeof row.Origin === "string" &&
   row.Origin.length > 0
 );
