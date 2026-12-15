@@ -232,11 +232,11 @@ test("derives a bounded public option inventory without runtime prototype paths"
   // Round 4: density x/y scales (createDensityPlot, editDensity, encodeDensity), treemap
   // category/value/data role words, scoped targets of removeTitle/removeTheme/removeTextMetrics,
   // schema field title/format, axis-label `responsive: true | "auto"` and canvas `margin: "auto"`.
-  assert.equal(inventory.counts.topLevelOptionPaths, 3883);
-  assert.equal(inventory.counts.nestedOptionPaths, 36717);
-  assert.equal(inventory.counts.optionPaths, 40600);
-  assert.equal(inventory.counts.requiredOptionPaths, 27020);
-  assert.equal(inventory.counts.excludedOptionPaths, 13580);
+  assert.equal(inventory.counts.topLevelOptionPaths, 3934);
+  assert.equal(inventory.counts.nestedOptionPaths, 36762);
+  assert.equal(inventory.counts.optionPaths, 40696);
+  assert.equal(inventory.counts.requiredOptionPaths, 27104);
+  assert.equal(inventory.counts.excludedOptionPaths, 13592);
   for (const action of ["navigateProjection", "createGeoAnnotation", "editGeoAnnotation", "createTablePlot", "editTablePlot", "createTrailPlot", "editTrailPlot", "createWaterfallPlot", "editWaterfallPlot", "createGeoLODData", "editGeoLODData", "createOHLCPlot", "editOHLCPlot", "createPyramidPlot", "editPyramidPlot", "createGeoJoinData", "editGeoJoinData", "createGeoRouteData", "editGeoRouteData", "createGeometryData", "editGeometryData", "createProjection", "editProjection", "createGeoShapeMark", "editGeoShapeMark", "createGeoPointMark", "editGeoPointMark", "createGeoLineMark", "editGeoLineMark", "createGraticule", "editGraticule"]) {
     assert.ok(inventory.publicActions.some(value => value.name === action), action);
   }
@@ -273,16 +273,16 @@ test("derives a bounded public option inventory without runtime prototype paths"
       "option-path:createTitle.subtitleLineHeight",
       "option-path:editTitle.subtitleLineHeight"
     ]);
-  assert.equal(inventory.counts.topLevelCategoricalPaths, 1432);
+  assert.equal(inventory.counts.topLevelCategoricalPaths, 1449);
   // A regression grouping also takes `true` for the points' series (createRegression, editRegression,
   // createRegressionPlot): literal values 4677 -> 4680, path literal requirements 17894 -> 17899.
-  assert.equal(inventory.counts.topLevelLiteralValues, 5118);
-  assert.equal(inventory.counts.literalFamilies, 299);
-  assert.equal(inventory.counts.pathLiteralRequirements, 20252);
+  assert.equal(inventory.counts.topLevelLiteralValues, 5475);
+  assert.equal(inventory.counts.literalFamilies, 292);
+  assert.equal(inventory.counts.pathLiteralRequirements, 21780);
   // The prepared route update handle names any public action since ccfac9c8f, so
   // its unassigned action family lists every discovered action (35 -> 378 values).
   assert.equal(inventory.counts.familyLiteralRequirements, 994);
-  assert.equal(inventory.counts.pathDiversityRequirements, 672);
+  assert.equal(inventory.counts.pathDiversityRequirements, 673);
   for (const action of ["createAreaPlot", "layoutSeries", "encodeColor"]) {
     const path = action === "layoutSeries" ? "mode" : "layout";
     assert.ok(inventory.optionPaths.find(option => option.action === action && option.path === path).values.includes("string:wiggle"));
@@ -562,7 +562,7 @@ test("derives a bounded public option inventory without runtime prototype paths"
       ...counts,
       [value.reason]: (counts[value.reason] ?? 0) + 1
     }), {}),
-    { "redacted-array": 12984, "restated-word": 36, "role-word": 560 }
+    { "redacted-array": 12996, "restated-word": 36, "role-word": 560 }
   );
   // A shared role word is read as the action's own option: the own option is
   // required, the role word is recorded with its reason.
@@ -715,7 +715,7 @@ test("derives a bounded public option inventory without runtime prototype paths"
     "option-path:createDerivedData.transform[].type"), false);
   // The category switch adds one action, 29 paths, 15 path literals and one family literal.
   // A regression grouping's `true` adds five path literals.
-  assert.equal(ledger.requirements.length, 48654);
+  assert.equal(ledger.requirements.length, 50266);
   assert.deepEqual(ledger.requirements.filter(requirement =>
     /^(?:option-path:)(?:createTitle|editTitle)\.subtitleLineHeight$/u.test(requirement.id)
   ).map(requirement => requirement.id).sort(), [
