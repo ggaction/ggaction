@@ -6,6 +6,7 @@ import { pathFillContains } from "../../../src/grammar/pathGeometry.js";
 import { cloneAndFreeze } from "../../../src/core/immutable.js";
 import { projectGeoAnimationGroup } from "../../../src/materialization/animation/geo.js";
 import { normalizeAnimationGeoGroup, prepareGeoInterpolation, sampleGeoInterpolation, resolveAnimationGeoGeometry, ANIMATION_GEO_VERSION } from "../../../src/grammar/animation/geoState.js";
+import { within } from "../../support/numeric-assertions.js";
 const feature = (id,geometry) => ({type:"Feature",id,properties:{id},geometry});
 const point = (id,coordinates) => feature(id,{type:"Point",coordinates});
 const collection = features => ({type:"FeatureCollection",features});
@@ -17,7 +18,7 @@ function make(features,parameters={},mode="point",options={}) {
   return program[action]({id:"map",...options});
 }
 const group = program => projectGeoAnimationGroup(program,program.semanticSpec.layers.find(layer=>layer.id==="map"));
-const close=(actual,expected)=>assert.ok(Math.abs(actual-expected)<1e-9,`${actual} != ${expected}`);
+const close = within(1e-9);
 const props=program=>program.graphicSpec.objects.map.items.map(node=>({type:node.type,properties:node.properties}));
 
 test("Geo normalization reuses owned trees while restored input retains validation and isolation",()=>{

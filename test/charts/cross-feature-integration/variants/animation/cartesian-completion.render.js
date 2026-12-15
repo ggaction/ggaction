@@ -9,9 +9,10 @@ import { renderToPDFBuffer } from "../../../../../src/renderers/pdf.js";
 import { renderToSVG } from "../../../../../src/renderers/svgSerialization.js";
 import { sampleTransition } from "../../../../../src/animation/sample.js";
 import { cartesianCompletionFrame, cartesianCompletionVariants } from "../../../../support/animation-cartesian-completion.js";
+import { testOutputURL } from "../../../../support/test-output.js";
 
 for (const variant of cartesianCompletionVariants) test(`renderer-ready Cartesian native ${variant} preserves semantic midpoint in native PNG and PDF`, async () => {
-  const directory = new URL(`../../../../../.artifacts/test/png/charts/cross-feature-integration/animation/cartesian-completion/${variant}/`, import.meta.url);
+  const directory = testOutputURL(`png/charts/cross-feature-integration/animation/cartesian-completion/${variant}`);
   await mkdir(directory, { recursive: true });
   const { from, to, plan, frame, checks } = cartesianCompletionFrame(variant);
   const png = await renderToPNGBuffer(frame), pdf = await renderToPDFBuffer(frame);

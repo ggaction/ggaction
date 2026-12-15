@@ -1,3 +1,4 @@
+import { hasAction } from "../../core/programActions.js";
 import { validateLayerVisibility } from "../../materialization/markVisibility.js";
 import {legendBlockChannels} from "../../grammar/legendBlocks.js";
 import { cartesianAxisOwners, axisTargetArgs } from "../../selectors/axes.js";
@@ -80,7 +81,7 @@ function resolveTarget(program, requested, channel) {
 // polar position and the radius encodeRadius gives a point. Where no mark has
 // the position, removing it means the point radius.
 function statesPointRadius(program, target) {
-  if (typeof program.removePointRadius !== "function") return false;
+  if (!hasAction(program, "removePointRadius")) return false;
   const encodes = layer => layer.encoding?.radius !== undefined || layer.conditionals?.radius !== undefined;
   const states = layer => layer.mark?.type === "point" && !encodes(layer) &&
     (program.markConfigs[layer.id]?.radius !== undefined || layer.conditionals?.pointRadius !== undefined);
@@ -104,7 +105,7 @@ function statedColor(program, target) {
 }
 
 function statesOwnPointRadius(program, layer) {
-  return layer.mark?.type === "point" && typeof program.removePointRadius === "function" &&
+  return layer.mark?.type === "point" && hasAction(program, "removePointRadius") &&
     (program.markConfigs[layer.id]?.radius !== undefined || layer.conditionals?.pointRadius !== undefined);
 }
 
@@ -342,7 +343,7 @@ export const removeEncoding = /* @__PURE__ */ closedAction(
     // away from a mark that is drawn is asking for the layout without
     // offsets, and there is one: the series are stacked.
     if (["xOffset", "yOffset"].includes(args.channel) && layer.layout?.mode === "group" &&
-      typeof this.layoutSeries === "function") {
+      hasAction(this, "layoutSeries")) {
       return this.layoutSeries({ target: layer.id, mode: "stack" });
     }
     const channels = activeCascade(layer, args.channel);

@@ -5,6 +5,7 @@ import {chart} from '../../../../src/index.js';
 import {chart as basicChart} from '../../../../src/basic.js';
 import {serializeProgram,deserializeProgram} from '../../../../src/persistence.js';
 import {createLegendContentSpacingProgram,legendContentSpacingCalls} from '../../../../examples/legend-content-spacing/program.js';
+import { hasAction } from "../../../../src/core/programActions.js";
 
 const rows=Array.from({length:6},(_,i)=>({x:i%2,y:Math.floor(i/2)+i%2/2,g:['A','B','C'][Math.floor(i/2)],v:Math.floor(i/2)}));
 function family(name,factory=chart){
@@ -46,7 +47,7 @@ for(const name of ['color','series','size','ordinal','discrete','opacity','width
     assert.equal(Object.hasOwn(reset.guideConfigs.legend[kind],'rowPadding'),false);
     assert.equal(Object.hasOwn(reset.guideConfigs.legend[kind],'titlePadding'),false);
     assert.deepEqual(reset.graphicSpec,control.graphicSpec);
-    for(const key of ['rowPadding','titlePadding'])for(const value of [-1,NaN,Infinity,null,false,'7']){
+    for(const key of ['rowPadding','titlePadding'])for(const value of [-1,NaN,Infinity,false,'7']){
       const before=JSON.stringify(p);assert.throws(()=>p.editLegend({[key]:value}));assert.equal(JSON.stringify(p),before);
       assert.throws(()=>base.createLegend({...options,[key]:value}));
     }
@@ -57,7 +58,7 @@ for(const name of ['color','series','size','ordinal','discrete','opacity','width
 test('Basic categorical creation forwards both spacing controls without exposing editors',()=>{
   const{base,options}=family('color',basicChart),p=base.createLegend({...options,rowPadding:0,titlePadding:9});
   assert.equal(p.guideConfigs.legend.color.rowPadding,0);assert.equal(p.guideConfigs.legend.color.titlePadding,9);
-  assert.equal(p.editLegend,undefined);
+  assert.equal(hasAction(p, "editLegend"), false);
 });
 
 function exampleControl(){

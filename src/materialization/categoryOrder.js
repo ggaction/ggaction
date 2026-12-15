@@ -1,4 +1,5 @@
 import { annotateError } from "../core/diagnostics.js";
+import { hasAction } from "../core/programActions.js";
 import { validateUserId } from "../core/identifiers.js";
 import { findDataset, observationDataset } from "../selectors/datasets.js";
 import { findLayer, resolveEligibleLayer } from "../selectors/layers.js";
@@ -14,7 +15,7 @@ export function resolveCategoryOrderAssignment(program, args, operation, { activ
     const legend = scaled ? ` The ${args.channel} categories are ordered by the scale's domain: ${editor}({ domain: [...] }).` : "";
     throw annotateError(new Error(`${operation} channel must be x, y, or theta.${legend}`),
       { code: "invalid-option", reason: "channel", optionPath: "channel", candidates: [...CATEGORY_ORDER_CHANNELS],
-        ...(scaled && typeof program[editor] === "function" ? { use: editor } : {}) });
+        ...(scaled && hasAction(program, editor) ? { use: editor } : {}) });
   }
   const requested = args.target === undefined
     ? undefined

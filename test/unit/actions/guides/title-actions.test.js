@@ -220,7 +220,7 @@ test("validates title options, layout, duplicates, and component state", () => {
     /Unsupported title position/
   );
   assert.throws(
-    () => createCanvas().createTitle({ text: "Title", align: "start" }),
+    () => createCanvas().createTitle({ text: "Title", align: "top" }),
     /Unsupported title align/
   );
   assert.throws(

@@ -9,6 +9,7 @@ import { getMarkItems, inspectProgram } from "../../src/inspection.js";
 import { serializeProgram, deserializeProgram, serializeGraphic, deserializeGraphic } from "../../src/persistence.js";
 import { createInteractionSession } from "../../src/interaction.js";
 import { exportAccessibleData } from "../../src/accessibility.js";
+import { hasAction } from "../../src/core/programActions.js";
 const rows = [{ id: 1, x: "A", l: 1, h: 9, o: 3, c: 7, group: "first" }, { id: "1", x: "B", l: 2, h: 8, o: 6, c: 4, group: "second" }, { id: "flat", x: "C", l: 4, h: 6, o: 5, c: 5, group: "first" }];
 const base = () => chart().createCanvas({ width: 340, height: 240, margin: 20 }).createData({ id: "d", values: rows, keyField: "id" });
 const options = { id: "prices", x: "x", low: "l", high: "h", open: "o", close: "c", width: { pixels: 20 }, yScale: { domain: [0, 10] }, guides: false };
@@ -22,7 +23,7 @@ test("OHLC public facade preserves literal price roles, typed keys, Full-only su
     { x1: 70, x2: 70, y1: 200, y2: 40, stroke: "#334155", strokeWidth: 1, opacity: 1 },
     { x: 60, y: 80, width: 20, height: 80, fill: "#16a34a", stroke: "#334155", strokeWidth: 1, opacity: 1 }
   ]);
-  assert.equal(inspectProgram(p).views[0].logicalDataItems, 3); assert.equal(basic().createOHLCPlot, undefined);
+  assert.equal(inspectProgram(p).views[0].logicalDataItems, 3); assert.equal(hasAction(basic(), "createOHLCPlot"), false);
   assert.deepEqual(exportAccessibleData(p, { target: "prices" }).views[0].rows.map(row => row.values["prices:close"]), [7, 4, 5]);
 });
 test("OHLC source reorder, scale and Canvas revise rematerialize every price part and preserve codec", () => {

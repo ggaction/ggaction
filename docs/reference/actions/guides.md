@@ -6,11 +6,11 @@ description: Create, edit, and remove axes, grids, legends, and chart titles.
 
 # Guide, Axis, Grid, and Title Actions
 
-Each declared action has an exact signature and its own stable link. Option tables are generated from types; behavior prose names the owning workflow and its constraints. API layers and [H0–H4 catalog role tags](../../tutorials/hierarchical-authoring.md#catalog-role-tags) are independent classifications. Relative action hierarchy is determined by composition, not by a tag or fixed trace depth.
+Each declared action has an exact signature and its own stable link. Option tables are generated from types; behavior prose names the owning workflow and its constraints.
 
 ## `createParallelAxes`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -38,7 +38,7 @@ Behavior, inference, resets, and errors: [createParallelAxes, createParallelAxis
 
 ## `createParallelAxis`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -71,7 +71,7 @@ Behavior, inference, resets, and errors: [createParallelAxes, createParallelAxis
 
 ## `editParallelAxis`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -93,7 +93,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 | `line` | Optional | `false \| VisibleGuide<AxisLineStyleOptions> \| undefined` |
 | `title` | Optional | `false \| VisibleGuide<ParallelAxisTitleOptions> \| undefined` |
-| `ticksAndLabels` | Optional | `false \| (ParallelAxisTickSelection & { ticks?: VisibleGuide<AxisTickStyleOptions> \| undefined; labels?: VisibleGuide<...> \| undefined; }) \| undefined` |
+| `ticksAndLabels` | Optional | `false \| (ParallelAxisTickSelection & { ticks?: VisibleGuide<AxisTickStyleOptions> \| undefined; labels?: VisibleGuide<AxisLabelStyleOptions & DisplayLabelOptions> \| undefined; }) \| undefined` |
 | `ticks` | Optional | `false \| VisibleGuide<ParallelAxisTicksOptions> \| undefined` |
 | `labels` | Optional | `false \| VisibleGuide<ParallelAxisLabelsOptions> \| undefined` |
 
@@ -105,7 +105,7 @@ Behavior, inference, resets, and errors: [createParallelAxes, createParallelAxis
 
 ## `removeParallelAxis`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -133,7 +133,7 @@ Behavior, inference, resets, and errors: [createParallelAxes, createParallelAxis
 
 ## `removeParallelAxes`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -161,7 +161,7 @@ Behavior, inference, resets, and errors: [createParallelAxes, createParallelAxis
 
 ## `createAxes`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -199,7 +199,7 @@ Create Cartesian or Polar axes directly, including inferred titles and ticks.
 
 ## `createXAxis`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -235,7 +235,7 @@ Behavior, inference, resets, and errors: [Complete single-channel axes](./guides
 
 ## `createYAxis`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -271,7 +271,7 @@ Behavior, inference, resets, and errors: [Complete single-channel axes](./guides
 
 ## `createXAxisLine`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -302,7 +302,7 @@ Behavior, inference, resets, and errors: [Axis lines, ticks, and labels](./guide
 
 ## `createYAxisLine`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -333,7 +333,7 @@ Behavior, inference, resets, and errors: [Axis lines, ticks, and labels](./guide
 
 ## `editXAxisLine`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -363,7 +363,7 @@ Behavior, inference, resets, and errors: [Axis lines, ticks, and labels](./guide
 
 ## `editYAxisLine`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -393,7 +393,7 @@ Behavior, inference, resets, and errors: [Axis lines, ticks, and labels](./guide
 
 ## `createXAxisTicks`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -431,7 +431,7 @@ Behavior, inference, resets, and errors: [Axis lines, ticks, and labels](./guide
 
 ## `createYAxisTicks`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -469,7 +469,7 @@ Behavior, inference, resets, and errors: [Axis lines, ticks, and labels](./guide
 
 ## `editXAxisTicks`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -506,7 +506,7 @@ Behavior, inference, resets, and errors: [Axis lines, ticks, and labels](./guide
 
 ## `editYAxisTicks`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -543,7 +543,7 @@ Behavior, inference, resets, and errors: [Axis lines, ticks, and labels](./guide
 
 ## `createXAxisLabels`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -573,7 +573,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `fontSize` | Optional | `number \| undefined` |
 | `fontFamily` | Optional | `string \| undefined` |
 | `fontWeight` | Optional | `string \| number \| undefined` |
-| `responsive` | Optional | `false \| ResponsiveLabelOptions \| undefined` |
+| `responsive` | Optional | `"auto" \| boolean \| ResponsiveLabelOptions \| undefined` |
 | `align` | Optional | `"center" \| "left" \| "right" \| undefined` |
 | `colorMap` | Optional | `"auto" \| CartesianAxisLabelColorMap \| undefined` |
 | `flush` | Optional | `boolean \| undefined` |
@@ -593,7 +593,7 @@ Behavior, inference, resets, and errors: [Axis lines, ticks, and labels](./guide
 
 ## `createYAxisLabels`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -623,7 +623,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `fontSize` | Optional | `number \| undefined` |
 | `fontFamily` | Optional | `string \| undefined` |
 | `fontWeight` | Optional | `string \| number \| undefined` |
-| `responsive` | Optional | `false \| ResponsiveLabelOptions \| undefined` |
+| `responsive` | Optional | `"auto" \| boolean \| ResponsiveLabelOptions \| undefined` |
 | `align` | Optional | `"center" \| "left" \| "right" \| undefined` |
 | `colorMap` | Optional | `"auto" \| CartesianAxisLabelColorMap \| undefined` |
 | `flush` | Optional | `boolean \| undefined` |
@@ -643,7 +643,7 @@ Behavior, inference, resets, and errors: [Axis lines, ticks, and labels](./guide
 
 ## `editXAxisLabels`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -667,7 +667,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `fontSize` | Optional | `number \| undefined` |
 | `fontFamily` | Optional | `string \| undefined` |
 | `fontWeight` | Optional | `string \| number \| undefined` |
-| `responsive` | Optional | `false \| ResponsiveLabelOptions \| undefined` |
+| `responsive` | Optional | `"auto" \| boolean \| ResponsiveLabelOptions \| undefined` |
 | `align` | Optional | `"center" \| "left" \| "right" \| undefined` |
 | `colorMap` | Optional | `"auto" \| CartesianAxisLabelColorMap \| undefined` |
 | `flush` | Optional | `boolean \| undefined` |
@@ -692,7 +692,7 @@ Behavior, inference, resets, and errors: [Axis lines, ticks, and labels](./guide
 
 ## `editYAxisLabels`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -716,7 +716,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `fontSize` | Optional | `number \| undefined` |
 | `fontFamily` | Optional | `string \| undefined` |
 | `fontWeight` | Optional | `string \| number \| undefined` |
-| `responsive` | Optional | `false \| ResponsiveLabelOptions \| undefined` |
+| `responsive` | Optional | `"auto" \| boolean \| ResponsiveLabelOptions \| undefined` |
 | `align` | Optional | `"center" \| "left" \| "right" \| undefined` |
 | `colorMap` | Optional | `"auto" \| CartesianAxisLabelColorMap \| undefined` |
 | `flush` | Optional | `boolean \| undefined` |
@@ -741,7 +741,7 @@ Behavior, inference, resets, and errors: [Axis lines, ticks, and labels](./guide
 
 ## `createXAxisTicksAndLabels`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -775,7 +775,7 @@ Behavior, inference, resets, and errors: [Tick/label groups and axis titles](./g
 
 ## `createYAxisTicksAndLabels`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -809,7 +809,7 @@ Behavior, inference, resets, and errors: [Tick/label groups and axis titles](./g
 
 ## `editXAxisTicksAndLabels`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -842,7 +842,7 @@ Behavior, inference, resets, and errors: [Tick/label groups and axis titles](./g
 
 ## `editYAxisTicksAndLabels`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -875,7 +875,7 @@ Behavior, inference, resets, and errors: [Tick/label groups and axis titles](./g
 
 ## `createXAxisTitle`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -916,7 +916,7 @@ Behavior, inference, resets, and errors: [Tick/label groups and axis titles](./g
 
 ## `createYAxisTitle`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -957,7 +957,7 @@ Behavior, inference, resets, and errors: [Tick/label groups and axis titles](./g
 
 ## `editXAxisTitle`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -997,7 +997,7 @@ Behavior, inference, resets, and errors: [Tick/label groups and axis titles](./g
 
 ## `editYAxisTitle`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1037,7 +1037,7 @@ Behavior, inference, resets, and errors: [Tick/label groups and axis titles](./g
 
 ## `editAxes`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.22. See [release compatibility](../../version.md).
 
@@ -1054,8 +1054,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `x` | Optional | `false \| EditAxisOptions<XAxisPosition> \| readonly [EditAxisOptions<XAxisPosition> & { target: string; }, ...(EditAxisOptions<XAxisPosition> & { ...; })[]] \| undefined` |
-| `y` | Optional | `false \| EditAxisOptions<YAxisPosition> \| readonly [EditAxisOptions<YAxisPosition> & { target: string; }, ...(EditAxisOptions<YAxisPosition> & { ...; })[]] \| undefined` |
+| `x` | Optional | `false \| EditAxisOptions<XAxisPosition> \| readonly [EditAxisOptions<XAxisPosition> & { target: string; }, ...(EditAxisOptions<XAxisPosition> & { target: string; })[]] \| undefined` |
+| `y` | Optional | `false \| EditAxisOptions<YAxisPosition> \| readonly [EditAxisOptions<YAxisPosition> & { target: string; }, ...(EditAxisOptions<YAxisPosition> & { target: string; })[]] \| undefined` |
 | `theta` | Optional | `false \| EditThetaAxisOptions \| undefined` |
 | `radius` | Optional | `false \| EditRadialAxisOptions \| undefined` |
 | `parallel` | Optional | `false \| readonly [EditParallelAxisOptions, ...EditParallelAxisOptions[]] \| EditParallelAxisOptions \| undefined` |
@@ -1084,7 +1084,7 @@ const restyled = program.editAxes({
 
 ## `editXAxis`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1120,7 +1120,7 @@ Behavior, inference, resets, and errors: [Complete single-channel axes](./guides
 
 ## `editYAxis`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1156,7 +1156,7 @@ Behavior, inference, resets, and errors: [Complete single-channel axes](./guides
 
 ## `removeXAxis`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1185,7 +1185,7 @@ Behavior, inference, resets, and errors: [Complete axis removal](./guides.md#com
 
 ## `removeYAxis`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1214,7 +1214,7 @@ Behavior, inference, resets, and errors: [Complete axis removal](./guides.md#com
 
 ## `createGrid`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1252,7 +1252,7 @@ marks, or infer the Polar grid families backed by stored theta/radius encodings.
 
 ## `createHorizontalGrid`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1290,7 +1290,7 @@ Behavior, inference, resets, and errors: [Directional grids](./guides.md#directi
 
 ## `createVerticalGrid`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1328,7 +1328,7 @@ Behavior, inference, resets, and errors: [Directional grids](./guides.md#directi
 
 ## `editHorizontalGrid`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1365,7 +1365,7 @@ Behavior, inference, resets, and errors: [Directional grids](./guides.md#directi
 
 ## `editVerticalGrid`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1402,7 +1402,7 @@ Behavior, inference, resets, and errors: [Directional grids](./guides.md#directi
 
 ## `editGrid`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1433,7 +1433,7 @@ Behavior, inference, resets, and errors: [Directional grids](./guides.md#directi
 
 ## `removeGrid`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1464,7 +1464,7 @@ Behavior, inference, resets, and errors: [Directional grids](./guides.md#directi
 
 ## `createLegend`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1622,7 +1622,7 @@ no summary sample. Other families and point/swatch recipes reject the opt-in.
 
 ## `editLegend`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1718,7 +1718,7 @@ dependent replay that would invalidate a stored exact sample fails atomically.
 
 ## `editLegendBlock`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.15. See [release compatibility](../../version.md).
 
@@ -1778,7 +1778,7 @@ numeric keys only; unmatched samples keep their normal formatter. `"auto"` remov
 
 ## `editLegendLayout`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1819,7 +1819,7 @@ Behavior, inference, resets, and errors: [Focused legend edits](./guides.md#focu
 
 ## `editLegendLabels`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1854,7 +1854,7 @@ Behavior, inference, resets, and errors: [Focused legend edits](./guides.md#focu
 
 ## `editLegendTitle`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1888,7 +1888,7 @@ Behavior, inference, resets, and errors: [Focused legend edits](./guides.md#focu
 
 ## `editLegendSymbols`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1920,7 +1920,7 @@ Behavior, inference, resets, and errors: [Focused legend edits](./guides.md#focu
 
 ## `editLegendBorder`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1949,7 +1949,7 @@ Behavior, inference, resets, and errors: [Focused legend edits](./guides.md#focu
 
 ## `createGuides`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1991,7 +1991,7 @@ and rederives its panels while preserving the parent title and guide policy.
 
 ## `removeAxes`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Not in a release yet (development). See [release compatibility](../../version.md).
 
@@ -2018,7 +2018,7 @@ Behavior, inference, resets, and errors: [removeAxes, removeGuides](./guides.md#
 
 ## `removeGuides`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Not in a release yet (development). See [release compatibility](../../version.md).
 
@@ -2048,7 +2048,7 @@ Behavior, inference, resets, and errors: [removeAxes, removeGuides](./guides.md#
 
 ## `removeLegend`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -2085,7 +2085,7 @@ visibility, layout and item order; automatic symbols are inferred again. [Legend
 
 ## `createTitle`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -2143,7 +2143,7 @@ Text outside the composed Canvas is rejected. [Titles](../../api/titles.md)
 
 ## `editTitle`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -2193,20 +2193,24 @@ omitted properties remain unchanged. [Titles](../../api/titles.md)
 
 ## `removeTitle`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
 ```typescript
-removeTitle(): ChartProgram;
+removeTitle(options?: TargetedOptions<{}>): ChartProgram;
 ```
+
+Named option contracts: [`TargetedOptions`](./../types.md#type-targetedoptions).
 
 <details markdown="1">
 <summary>Declared options</summary>
 
 Generated from the current TypeScript declaration. Union branches can require different combinations; optional does not mean every combination is valid.
 
-This action takes no named options.
+| Option | Presence | Type |
+| --- | --- | --- |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -2221,7 +2225,7 @@ Remove the complete chart title and subtitle resource. [Titles](../../api/titles
 
 ## `createThetaAxis`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -2258,7 +2262,7 @@ Create the complete outer circular theta axis. [Axes](../../api/axes.md)
 
 ## `createRadialAxis`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -2297,7 +2301,7 @@ Create the complete center-to-edge radial axis; `angle` defaults to `90`.
 
 ## `editThetaAxis`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -2335,7 +2339,7 @@ Edit selected theta-axis components. [Axes](../../api/axes.md#editing-a-complete
 
 ## `editRadialAxis`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -2375,7 +2379,7 @@ Edit selected radial components; `angle` moves the whole axis.
 
 ## `removeThetaAxis`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -2409,7 +2413,7 @@ Remove the complete theta-axis resource. [Axes](../../api/axes.md#removing-an-ax
 
 ## `removeRadialAxis`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -2443,7 +2447,7 @@ Remove the complete radial-axis resource. [Axes](../../api/axes.md#removing-an-a
 
 ## `createThetaAxisLine`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -2479,7 +2483,7 @@ Create missing theta-axis line independently of the other components. Reuse stor
 
 ## `editThetaAxisLine`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -2513,7 +2517,7 @@ Edit the outer baseline style. [Axes](../../api/axes.md)
 
 ## `createRadialAxisLine`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -2550,7 +2554,7 @@ Create missing radial-axis line independently of the other components. Reuse sto
 
 ## `editRadialAxisLine`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -2584,7 +2588,7 @@ Edit the radial baseline style. [Axes](../../api/axes.md)
 
 ## `createThetaAxisTicks`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -2623,7 +2627,7 @@ Create missing theta-axis ticks independently of the other components. Use count
 
 ## `editThetaAxisTicks`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -2660,7 +2664,7 @@ Edit theta tick geometry and style. [Axes](../../api/axes.md)
 
 ## `createRadialAxisTicks`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -2700,7 +2704,7 @@ Create missing radial-axis ticks independently of the other components. Use coun
 
 ## `editRadialAxisTicks`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -2737,7 +2741,7 @@ Edit radial tick geometry and style. [Axes](../../api/axes.md)
 
 ## `createThetaAxisLabels`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -2781,7 +2785,7 @@ Create missing theta-axis labels independently of the other components. Use coun
 
 ## `editThetaAxisLabels`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -2823,7 +2827,7 @@ Edit perimeter theta labels. [Axes](../../api/axes.md)
 
 ## `createRadialAxisLabels`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -2867,7 +2871,7 @@ Create missing radial-axis labels independently of the other components. Use cou
 
 ## `editRadialAxisLabels`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -2908,7 +2912,7 @@ Edit radial value labels. [Axes](../../api/axes.md)
 
 ## `createThetaAxisTitle`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -2949,7 +2953,7 @@ Create missing theta-axis title independently of the other components. Reuse sto
 
 ## `editThetaAxisTitle`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -2988,7 +2992,7 @@ Edit the theta title. [Axes](../../api/axes.md)
 
 ## `createRadialAxisTitle`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -3031,7 +3035,7 @@ Create missing radial-axis title independently of the other components. Reuse st
 
 ## `editRadialAxisTitle`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -3072,7 +3076,7 @@ to the baseline midpoint inside the plot. [Axes](../../api/axes.md)
 
 ## `createThetaGrid`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -3111,7 +3115,7 @@ Create theta spokes behind related marks. [Grids](../../api/grids.md)
 
 ## `createRadialGrid`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -3150,7 +3154,7 @@ Create concentric radial paths behind related marks. [Grids](../../api/grids.md)
 
 ## `editThetaGrid`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -3188,7 +3192,7 @@ Edit the existing theta grid. [Grids](../../api/grids.md#editing-grids)
 
 ## `editRadialGrid`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 

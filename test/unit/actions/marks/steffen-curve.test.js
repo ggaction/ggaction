@@ -8,6 +8,7 @@ import { renderToPNGBuffer } from "../../../../src/renderers/png.js";
 import { renderToPDFBuffer } from "../../../../src/renderers/pdf.js";
 import { serializeProgram, deserializeProgram, serializeGraphic, deserializeGraphic } from "../../../../src/persistence.js";
 import { assertAnalyticPixels } from "../../../support/analytic-pixels.js";
+import { hasAction } from "../../../../src/core/programActions.js";
 const rows=[{x:0,y:1,lo:0,hi:2},{x:1,y:2,lo:1,hi:3},{x:2,y:2.5,lo:1.5,hi:3.5},{x:4,y:6,lo:5,hi:7}];
 const curve="monotone-steffen";
 function base(factory=chart){return factory().createCanvas({width:360,height:260,margin:30}).createData({id:"raw",values:rows});}
@@ -42,5 +43,5 @@ test("Basic line facade retains the recipe without broadening its chart families
     assertEquivalentMeaning(base(basicChart)[`create${family}Plot`](options).graphicSpec,
       base()[`create${family}Plot`](options).graphicSpec);
   }
-  assert.equal(typeof basicChart().createAreaPlot,"undefined");
+  assert.equal(hasAction(basicChart(), "createAreaPlot"), false);
 });

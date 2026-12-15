@@ -106,5 +106,5 @@ test("the documents that quote a ceiling are rewritten from the release sizes", 
   const basic = sizeCeiling(500_000).toLocaleString("en-US");
   assert.ok(architecture.includes(`| \`ggaction/basic\` | 500,000 bytes | ${basic} bytes |`));
   assert.match(architecture, new RegExp(`margin ${SIZE_MARGIN_PERCENT}%`));
-  assert.ok(rewriteReadme(read("README.md"), sizes).includes(`current ${basic}-byte gzip regression ceiling`));
+  assert.ok(rewriteReadme(read("README.md"), sizes).includes(`at most ${basic} bytes gzipped`));
 });

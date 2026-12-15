@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { chart } from '../../../../src/index.js';
+import { hasAction } from '../../../../src/core/programActions.js';
 import { chart as basicChart } from '../../../../src/basic.js';
 import { serializeProgram, deserializeProgram } from '../../../../src/persistence.js';
 import { encodeValue, decodeValue } from '../../../../src/persistence/codec.js';
@@ -43,7 +44,7 @@ test('execution leaves legacy results exact and follows source revisions, edits,
   assert.deepEqual(graph(revised).options.definition.execution,execution);roundtrip(revised);
   const sequence=program.editInferredGraphData({definition:{rule:'sequence',ruleId:'ordered',options:{orderField:'id'}}});
   assert.deepEqual(graph(sequence).options.definition.execution,execution);assert.equal(graph(sequence).result.model.edges.length,99);roundtrip(sequence);
-  assert.equal(typeof basicChart().createInferredGraphData,'undefined');
+  assert.equal(hasAction(basicChart(),'createInferredGraphData'),false);
 });
 
 test('every inference rule retains its exact results with an explicit execution policy', () => {

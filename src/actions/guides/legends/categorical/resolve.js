@@ -2,7 +2,7 @@ import { annotateError, unresolvedResource } from "../../../../core/diagnostics.
 import { geoFeatureDataset } from "../../../../materialization/geo/featureDataset.js";
 import { conditionalLegendLayer } from "../../../../materialization/legendEncodings.js";
 import { resolveSizeShapeMapping } from "../../../../grammar/legendCombinations.js";
-import { requireDataset, unfilteredMarkDataset } from "../../../../selectors/datasets.js";
+import { requireDataset, unfilteredMarkDataset, fieldTitle } from "../../../../selectors/datasets.js";
 import { readNominalField } from "../../../../grammar/scales/fields.js";
 import { resolveLegendOrderDomain } from "../../../../grammar/categoryOrder.js";
 import { validateUserId } from "../../../../core/identifiers.js";
@@ -152,7 +152,7 @@ export function resolveDefinition(program, layer, requestedChannels, requestedTi
     channels,
     scales,
     field,
-    title: nonEmptyString(requestedTitle ?? horizon?.title ?? field, "Legend title"),
+    title: nonEmptyString(requestedTitle ?? horizon?.title ?? fieldTitle(program, dataset, field), "Legend title"),
     ...(horizon === undefined ? {} : { defaultLabelMap: horizon.labelMap }),
     domain: resolveLegendOrderDomain(resolved.domain, order, linked,
       order?.values === undefined ? undefined : readNominalField((layer.mark.type === "geo" ? dataset : visibilityLegendDataset(program, layer, channels)).values, field),

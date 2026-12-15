@@ -24,20 +24,7 @@ const REQUESTS_PER_SESSION = 9;
 // Failures the library still has, each with the shortest session that shows
 // it. A session that fails this way is skipped; the last test fails once the
 // repro passes, so the entry is removed with the fix.
-const KNOWN_FAILURES = Object.freeze([
-  {
-    finding: "fitCanvas cuts the top point of a dot plot (drawn at y -3)",
-    kind: "dot", layout: "outside-canvas", steps: ["fit"], repro: ["fit"]
-  },
-  {
-    finding: "fitCanvas cuts the top head of a lollipop plot (drawn at y -3)",
-    kind: "lollipop", layout: "outside-canvas", steps: ["fit"], repro: ["fit"]
-  },
-  {
-    finding: "after fitCanvas, box plot mark labels extend past the right edge of the Canvas",
-    kind: "box", layout: "outside-canvas", steps: ["fit", "labels"], repro: ["labels", "fit"]
-  }
-]);
+const KNOWN_FAILURES = Object.freeze([]);
 
 // A decision lost (`lost`), or a layout failure (`layout`) at one of `steps`.
 const known = (kind, result) => KNOWN_FAILURES.find(entry => entry.kind === kind && (entry.lost !== undefined

@@ -4,6 +4,7 @@ import test from "node:test";
 import { chart } from "../../../../src/index.js";
 import { chart as basicChart } from "../../../../src/basic.js";
 import { resolveConcreteGraphicBounds, unionConcreteGraphicBounds } from "../../../../src/grammar/schemas/graphicBounds.js";
+import { within } from "../../../support/numeric-assertions.js";
 
 const edges = ["right", "left", "top", "bottom"];
 function base(create = chart) {
@@ -18,7 +19,7 @@ const bounds = (p, ids) => unionConcreteGraphicBounds(p.graphicSpec, ids);
 const occupied = (p, prefix) => bounds(p, Object.keys(p.graphicSpec.objects).filter(id => id.startsWith(prefix)));
 const contains = (a, b) => a.left <= b.left + 1e-9 && a.right >= b.right - 1e-9 && a.top <= b.top + 1e-9 && a.bottom >= b.bottom - 1e-9;
 const disjoint = (a, b) => a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top;
-const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} != ${b}`);
+const near = within(1e-9);
 
 test("Full and Basic create color, shape and combined recipes with size on all edges", () => {
   for (const create of [chart, basicChart]) for (const position of edges) {

@@ -9,6 +9,7 @@ import { exportAccessibleData } from "../../../src/accessibility.js";
 import { renderToSVG } from "../../../src/renderers/svg.js";
 import { calendarSourcePoints } from "../../../src/grammar/calendar/input.js";
 import { createInteractionSession } from "../../../src/interaction.js";
+import { hasAction } from "../../../src/core/programActions.js";
 
 const rows = [{ id: "a", day: "2024-02-28", amount: 0 }, { id: "b", day: "2024-02-29", amount: 7 }, { id: "c", day: "2024-02-29", amount: -2 }];
 const intent = { date: "day", value: "amount", start: "2024-02-01", end: "2024-02-29", timeZone: "UTC", weekStartsOn: 1, aggregate: "sum", missing: "empty" };
@@ -95,7 +96,7 @@ test("calendar public layout preserves exact civil aggregation and empty versus 
   assert.deepEqual(p.resolvedScales["calendar-color"].domain, [0, 5]);
   assert.ok(p.graphicSpec.objects.calendar.items.some(item => item.identity.role === "month-boundary"));
   assert.ok(p.graphicSpec.objects.calendar.items.some(item => item.identity.role === "month-label"));
-  assert.equal(basicChart().createCalendarPlot, undefined);
+  assert.equal(hasAction(basicChart(), "createCalendarPlot"), false);
 });
 
 test("calendar date identities and row lineage survive reorder, source revision and named selection", () => {

@@ -2,7 +2,7 @@ import { chart, hconcat } from "../../src/index.js";
 
 export function createCustomThemeWorkflow() {
   const base = chart()
-    .createCanvas({ width: 360, height: 280, margin: 60 })
+    .createCanvas({ width: 360, height: 280 })
     .createData({ values: [{ x: 1, y: 2 }, { x: 3, y: 4 }] })
     .createScatterPlot({ id: "points", x: "x", y: "y" });
   const themed = base.applyTheme({ theme: { base: "light", tokens: {

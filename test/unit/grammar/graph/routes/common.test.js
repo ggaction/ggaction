@@ -5,6 +5,7 @@ import { prepareRouteInput, finalizeRouteResult } from "../../../../../src/gramm
 import { createRouteBudget, normalizeRouteLimits, ROUTE_LIMITS } from "../../../../../src/grammar/graph/routes/budget.js";
 import { MAX_ROUTE_POINTS, resampleRoute, routeLength } from "../../../../../src/grammar/graph/routes/polyline.js";
 import { getErrorDetails } from "../../../../../src/core/diagnostics.js";
+import { within } from "../../../../support/numeric-assertions.js";
 
 const point = (x, y) => ({ x, y });
 const graph = (keys = [10, 2, "2"], edgeKeys = [20, 3], edges = [[10, 2], [2, "2"]], directed = true) => {
@@ -16,7 +17,7 @@ const graph = (keys = [10, 2, "2"], edgeKeys = [20, 3], edges = [[10, 2], [2, "2
 };
 const straight = context => context.edges.map(edge => ({ edgeKey: edge.key, points: [edge.source, edge.target] }));
 const finish = input => { const context = prepareRouteInput(input); return finalizeRouteResult(context, "straight@1", straight(context)); };
-const close = (a, b) => assert.ok(Math.abs(a - b) <= 1e-12 * Math.max(1, Math.abs(b)), `${a} != ${b}`);
+const close = within(1e-12, { relative: true });
 
 test("route work sorts typed keys while output retains graph order, topology and exact endpoints", () => {
   const input = graph(), before = structuredClone(input), context = prepareRouteInput(input);

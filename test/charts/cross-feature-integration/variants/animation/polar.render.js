@@ -9,9 +9,10 @@ import { renderToPDFBuffer } from "../../../../../src/renderers/pdf.js";
 import { renderToSVG } from "../../../../../src/renderers/svgSerialization.js";
 import { sampleTransition } from "../../../../../src/animation/sample.js";
 import { animationPolarFrame, polarFrameVariants } from "../../../../support/animation-polar-frame.js";
+import { testOutputURL } from "../../../../support/test-output.js";
 
 for (const variant of polarFrameVariants) test(`renderer-ready Polar ${variant} preserves semantic midpoint in native PNG and PDF`, async () => {
-  const directory = new URL(`../../../../../.artifacts/test/png/charts/cross-feature-integration/animation/polar/${variant}/`, import.meta.url);
+  const directory = testOutputURL(`png/charts/cross-feature-integration/animation/polar/${variant}`);
   await mkdir(directory, { recursive: true });
   const { from, to, plan, frame, checks } = animationPolarFrame(variant);
   const png = await renderToPNGBuffer(frame), pdf = await renderToPDFBuffer(frame);

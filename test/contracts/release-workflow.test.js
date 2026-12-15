@@ -215,3 +215,17 @@ test("every qualification rejects disabled, forgiven, and echo-only commands", (
     assert.ok(upload.uses.startsWith("actions/upload-artifact@"));
   }
 });
+
+test("Linux jobs run on one named image, the one the documentation job already used for Ruby 3.2.6", () => {
+  for (const file of ["ci.yml", "release.yml", "context7-refresh.yml"]) {
+    const document = parse(readFileSync(new URL(`../../.github/workflows/${file}`, import.meta.url), "utf8"));
+    for (const [name, job] of Object.entries(document.jobs)) {
+      // The platform matrix qualifies the native package on current macOS and
+      // Windows images on purpose; every other job names its image.
+      // A job that calls a reusable workflow runs on that workflow's images.
+      if (job["runs-on"] === "${{ matrix.os }}" || typeof job.uses === "string") continue;
+      assert.notEqual(job["runs-on"], "ubuntu-latest", `${file} ${name}`);
+      assert.equal(job["runs-on"], "ubuntu-24.04", `${file} ${name}`);
+    }
+  }
+});

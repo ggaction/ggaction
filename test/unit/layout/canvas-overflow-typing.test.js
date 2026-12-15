@@ -1,0 +1,57 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+
+import { chart } from "../../../src/index.js";
+import { getErrorDetails } from "../../../src/diagnostics.js";
+import { inspectProgram } from "../../../src/inspection.js";
+import { canvasOverflowError } from "../../../src/layout/canvas.js";
+import { isLayoutRefusal } from "../../../src/core/refusals.js";
+import { resolveConcreteGraphicBounds } from "../../../src/grammar/schemas/graphicBounds.js";
+
+const canvas = { width: 200, height: 100 };
+
+test("only a guide short of room on a Canvas is a layout refusal", () => {
+  const inside = canvasOverflowError("Legend needs room.", [{ left: 10, right: 20, top: 10, bottom: 20 }], canvas);
+  assert.equal(getErrorDetails(inside).reason, "guide-space");
+  const outside = canvasOverflowError("Legend needs room.", [{ left: -5, right: 20, top: 10, bottom: 120 }], canvas);
+  assert.deepEqual({ ...getErrorDetails(outside).canvasOverflow }, { top: 0, right: 0, bottom: 20, left: 5 });
+  assert.ok(isLayoutRefusal(inside) && isLayoutRefusal(outside));
+  // No Canvas, or bounds that are not numbers, is not room to make.
+  for (const missing of [undefined, { width: 0, height: 100 }, { width: Number.NaN, height: 10 }]) {
+    const error = canvasOverflowError("Legend needs room.", [{ left: 1, right: 2, top: 1, bottom: 2 }], missing);
+    assert.deepEqual([getErrorDetails(error).code, getErrorDetails(error).reason], ["missing-resource", "missing-resource"]);
+    assert.match(error.message, /^Legend needs room\. The chart has no Canvas/);
+    assert.equal(isLayoutRefusal(error), false);
+  }
+  for (const bounds of [[{ left: Number.NaN, right: 2, top: 1, bottom: 2 }], [{ left: 5, right: 2, top: 1, bottom: 2 }], undefined]) {
+    const error = canvasOverflowError("Legend needs room.", bounds, canvas);
+    assert.deepEqual([getErrorDetails(error).code, getErrorDetails(error).reason], ["invalid-value", "bad-value"]);
+    assert.equal(isLayoutRefusal(error), false);
+  }
+});
+
+const rows = [{ c: 1, v: 10 }, { c: 2, v: 30 }, { c: 3, v: 20 }];
+const points = layout => chart().createCanvas({ ...layout, margin: { top: 0, right: 0, bottom: 0, left: 0 } })
+  .createData({ values: rows }).createScatterPlot({ x: "c", y: "v", guides: false });
+
+test("marks drawn past the Canvas edge make room, or are reported where the Canvas keeps its size", () => {
+  const auto = points({});
+  const ink = resolveConcreteGraphicBounds(auto.graphicSpec, "scatterPlot", auto.materializationConfigs.textMetrics);
+  assert.ok(ink.left >= 0 && ink.top >= 0 && ink.right <= 640 && ink.bottom <= 400);
+  assert.equal(inspectProgram(auto).findings.some(finding => finding.code === "drawn-outside"), false);
+  const strict = points({ layout: "strict" });
+  const finding = inspectProgram(strict).findings.find(entry => entry.code === "drawn-outside");
+  assert.equal(finding?.reason, "canvas-overflow");
+  assert.match(finding.message, /reaches past the Canvas edge \(top 3 px, right 3 px, bottom 3 px, left 3 px\)/);
+  // The call the finding names makes the room.
+  const room = strict.editCanvas({ margin: { top: 4, right: 4, bottom: 4, left: 4 } });
+  assert.equal(inspectProgram(room).findings.some(entry => entry.code === "drawn-outside"), false);
+});
+
+test("marks past their own scale's range, which no room holds, are drawn as written and reported", () => {
+  const bars = chart().createCanvas({ width: 440, height: 340, margin: 20 }).createData({ values: [{ c: "a", v: 1 }, { c: "b", v: 2 }] })
+    .createBarPlot({ x: "c", y: { field: "v", scale: { domain: [0, 1] } }, guides: false });
+  assert.deepEqual(bars.graphicSpec.objects.canvas.properties.width, 440);
+  const finding = inspectProgram(bars).findings.find(entry => entry.code === "drawn-outside");
+  assert.match(finding?.message ?? "", /reaches past the Canvas edge \(top /);
+});

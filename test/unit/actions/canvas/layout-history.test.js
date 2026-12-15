@@ -261,20 +261,29 @@ test("sixty legend entries on a 160 by 120 Canvas grow it at the requested shape
   }
 });
 
-test("an exact plot does not offer a larger plot for two guides placed onto each other", () => {
-  // The title's authored offset puts it on the larger labels; no plot size moves it.
+test("an exact plot keeps its size when labels grow past an authored title offset: the title moves out", () => {
+  // An authored offset is a minimum: the title moves past the larger labels
+  // and the margins grow around the plot the author gave.
   const letters = ["a", "b", "c", "d", "e"].map((c, index) => ({ c, v: index + 1 }));
   const program = chart().createCanvas({ plot: { width: 400, height: 300 } }).createData({ values: letters })
     .createBarPlot({ x: "c", y: { field: "v", aggregate: "sum" } }).editXAxisTitle({ offset: 40 });
+  const profile = program.materializationConfigs.textMetrics;
   for (const width of [400, 1600]) {
-    assert.throws(() => program.editCanvas({ plot: { width, height: 300 } }).editXAxisLabels({ fontSize: 40 }), error => {
-      const details = getErrorDetails(error);
-      assert.equal(details.reason, "guide-collision");
-      assert.equal(details.use, undefined);
-      assert.doesNotMatch(error.message, /plot you gave/);
-      return true;
-    });
+    const grown = program.editCanvas({ plot: { width, height: 300 } }).editXAxisLabels({ fontSize: 40 });
+    assert.deepEqual(grown.materializationConfigs.canvas.plot, { width, height: 300 });
+    const title = resolveConcreteGraphicBounds(grown.graphicSpec, "xAxisTitle", profile);
+    const labels = resolveConcreteGraphicBounds(grown.graphicSpec, "xAxisLabels", profile);
+    assert.ok(title.top >= labels.bottom);
+    assert.ok(inspectProgram(grown).findings.some(finding => finding.code === "offset-raised"));
   }
+  // An exact layout keeps the offset as written and refuses; no plot size cures it.
+  const strict = chart().createCanvas({ layout: "strict", margin: { bottom: 150 } }).createData({ values: letters })
+    .createBarPlot({ x: "c", y: { field: "v", aggregate: "sum" } }).editXAxisTitle({ offset: 40 });
+  assert.throws(() => strict.editXAxisLabels({ fontSize: 40 }), error => {
+    assert.equal(getErrorDetails(error).reason, "guide-collision");
+    assert.doesNotMatch(error.message, /plot you gave/);
+    return true;
+  });
 });
 
 test("ink pinned to Canvas pixels takes no part in the margin solve", () => {

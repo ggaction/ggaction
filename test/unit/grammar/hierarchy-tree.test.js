@@ -3,11 +3,12 @@ import test from "node:test";
 import { normalizeHierarchyNodes } from "../../../src/grammar/hierarchy/normalize.js";
 import { layoutHierarchyTree } from "../../../src/grammar/hierarchy/tree.js";
 import { naiveHierarchyTree } from "../../oracles/hierarchy-tree.js";
+import { within } from "../../support/numeric-assertions.js";
 
 const options = { nodeSize: [2, 4], siblingGap: 2, depthGap: 6, orientation: "vertical" };
 const model = parents => normalizeHierarchyNodes(parents.map((parentKey, key) => ({ key, parentKey, value: 1 })));
 const positions = result => result.nodes.map(({ x, y }) => [x, y]);
-const close = (actual, expected) => assert.ok(Math.abs(actual - expected) <= 1e-10 * Math.max(1, Math.abs(expected)), `${actual} != ${expected}`);
+const close = within(1e-10, { relative: true });
 
 test("tidy tree has literal sibling centers, parent midpoints and depth spacing", () => {
   const hierarchy = model([null, 0, 0, 1, 1]);

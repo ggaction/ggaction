@@ -1,3 +1,4 @@
+import { hasAction } from "./programActions.js";
 import { advisedError, annotateError, offerAlternatives } from "../core/diagnostics.js";
 import { markEditAction, ownership, plotOwner } from "./markOwners.js";
 
@@ -97,8 +98,8 @@ export function resolveEligibleLayer(program, {
     // A style for the mark there is the editor of its own type of mark.
     const mark = current === undefined ? undefined : findLayer(program, current);
     const typed = mark?.mark?.type === undefined ? undefined : `edit${mark.mark.type[0].toUpperCase()}${mark.mark.type.slice(1)}Mark`;
-    const other = mark === undefined ? undefined : typeof program[typed] === "function" ? current : plotOwner(program, current) ?? current;
-    const use = other === undefined ? undefined : typeof program[typed] === "function" ? typed : markEditAction(program, other);
+    const other = mark === undefined ? undefined : hasAction(program, typed) ? current : plotOwner(program, current) ?? current;
+    const use = other === undefined ? undefined : hasAction(program, typed) ? typed : markEditAction(program, other);
     // The actions that make a mark of an eligible type are offered besides,
     // for a request the mark's own editor does not take.
     throw offerAlternatives(annotateError(advisedError(`${label} requires an eligible layer, and this chart has none.`,
@@ -136,7 +137,7 @@ export function resolveConfiguredOwner(program, requested, {
   if (eligible.length === 0) {
     // There is none to edit: the action that makes one is named.
     const create = typeof operation === "string" && /^edit[A-Z]/.test(operation) ? `create${operation.slice(4)}` : undefined;
-    const use = create !== undefined && typeof program[create] === "function" ? create : undefined;
+    const use = create !== undefined && hasAction(program, create) ? create : undefined;
     throw annotateError(new Error((missing ?? `${operation} requires ${article} ${kind} plot.`) +
       (use === undefined ? "" : ` Make one with ${use}.`)),
     { code: "missing-resource", reason: "missing-resource", candidates: [], ...(use === undefined ? {} : { use }) });

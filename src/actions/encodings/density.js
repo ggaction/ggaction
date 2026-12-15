@@ -37,11 +37,11 @@ import {
 const OPTIONS = Object.freeze([
   "field", "target", "source", "groupBy", "bandwidth", "extent", "steps",
   "kernel", "normalization", "weight", "as", "densityChannel", "coordinate",
-  "valueScale", "densityScale", "placement"
+  "valueScale", "densityScale", "xScale", "yScale", "placement"
 ]);
 const EDIT_OPTIONS = Object.freeze([
   "target", "source", "field", "groupBy", "bandwidth", "extent", "steps",
-  "kernel", "normalization", "weight", "densityChannel", "valueScale", "placement"
+  "kernel", "normalization", "weight", "densityChannel", "valueScale", "xScale", "yScale", "placement"
 ]);
 const EDITABLE = Object.freeze(EDIT_OPTIONS.filter(option => option !== "target"));
 const SCALE_PROPERTIES = Object.freeze([
@@ -120,6 +120,26 @@ function applyDensityPosition(program, layerId, definition, groupBy) {
   return next;
 }
 
+// A density names its scales for their roles (`valueScale`, `densityScale`)
+// and, as every other plot does, for the channel each stands on (`xScale`,
+// `yScale`): the channel word is the role's scale on that channel.
+export function densityScaleWords(args, densityChannel, operation) {
+  const roles = { [densityChannel]: "densityScale", [densityChannel === "x" ? "y" : "x"]: "valueScale" };
+  let read = args;
+  for (const channel of ["x", "y"]) {
+    const word = `${channel}Scale`;
+    if (!Object.hasOwn(args, word)) continue;
+    const role = roles[channel];
+    if (Object.hasOwn(args, role)) {
+      throw annotateError(new Error(`${operation} names the ${channel} scale twice, as ${word} and as ${role}: say it once.`),
+        { code: "invalid-option", reason: "option-renamed", optionPath: word, candidates: [role], use: operation });
+    }
+    const { [word]: said, ...rest } = read;
+    read = { ...rest, [role]: said };
+  }
+  return read;
+}
+
 export function resolveDensityCreation(program, layer, args) {
   const field = requireDensityField(args.field, "Density field");
   const groupBy = args.groupBy === undefined || args.groupBy === false
@@ -144,6 +164,7 @@ export function resolveDensityCreation(program, layer, args) {
   if (!["x", "y"].includes(densityChannel)) {
     throw new Error(`Unsupported densityChannel "${densityChannel}".`);
   }
+  args = densityScaleWords(args, densityChannel, "encodeDensity");
   const output = args.as ?? [`${field}_value`, `${field}_density`];
   if (!Array.isArray(output) || output.length !== 2) {
     throw new TypeError("Density as must contain value and density field names.");
@@ -331,6 +352,12 @@ const editDensity = /* @__PURE__ */ action(
         : currentDensityChannel;
     if (!["x", "y"].includes(densityChannel)) {
       throw new Error(`Unsupported densityChannel "${densityChannel}".`);
+    }
+    args = densityScaleWords(args, densityChannel, "editDensity");
+    if (Object.hasOwn(args, "densityScale")) {
+      const word = `${densityChannel}Scale`;
+      throw annotateError(new Error(`editDensity revises the value scale; the density scale (${word}) is the ${densityChannel} scale of the chart.`),
+        { code: "invalid-option", reason: "unsupported-request", optionPath: word, use: `edit${densityChannel.toUpperCase()}Scale` });
     }
     const changesDensityChannel = densityChannel !== currentDensityChannel;
     const categoryField = densityCategoryField(layer, transform, groupBy);

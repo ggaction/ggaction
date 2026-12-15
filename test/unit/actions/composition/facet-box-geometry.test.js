@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { chart } from "../../../../src/index.js";
 import { loadCars } from "../../../support/data.js";
+import { within } from "../../../support/numeric-assertions.js";
 
 function boxPlot(horizontal) {
   const measure = { field: "Miles_per_Gallon" };
@@ -20,9 +21,7 @@ function boxPlot(horizontal) {
     .encodeStroke({ target: "plot", value: "#000000" });
 }
 
-function near(actual, expected) {
-  assert.ok(Math.abs(actual - expected) < 1e-8, `${actual} != ${expected}`);
-}
+const near = within(1e-8);
 
 for (const horizontal of [true, false]) {
   for (const policy of ["shared", "independent"]) {

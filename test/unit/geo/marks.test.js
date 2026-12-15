@@ -10,6 +10,7 @@ import { createTransitionScene } from "../../../src/scene.js";
 import { exportAccessibleData } from "../../../src/accessibility.js";
 import { pathFillContains } from "../../../src/grammar/pathGeometry.js";
 import { geoSelectionPolicy } from "../../../src/materialization/selection/policies/geo.js";
+import { hasAction } from "../../../src/core/programActions.js";
 
 const point = coordinates => ({ type: "Point", coordinates });
 const line = coordinates => ({ type: "LineString", coordinates });
@@ -141,7 +142,7 @@ test("stored geographic marks reject missing intent, incompatible geometry and m
   assert.throws(() => deserializeProgram(JSON.stringify({ ...saved, payload: encodeValue(state) })), /resolved/);
   for (const args of [{ radiusPx: -1 }, { clip: "yes" }, { radiusDeg: 180 }, { radiusPx: 1, radiusDeg: 2 }, { opacity: 2 }, { coordinate: "absent" }, { geometry: "absent" }, { blend: "invalid" }, { fill: undefined }]) assert.throws(() => p.editGeoPointMark(args));
   assert.deepEqual(p.editGeoPointMark({}).graphicSpec, p.graphicSpec, "an edit that states nothing changes nothing");
-  assert.equal(typeof basic().createGeoPointMark, "undefined");
+  assert.equal(hasAction(basic(), "createGeoPointMark"), false);
 });
 
 test("geographic composition preserves child namespaces and rejects implicit data partitioning", () => {

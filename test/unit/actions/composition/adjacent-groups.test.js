@@ -4,12 +4,13 @@ import { chart, hconcat, vconcat } from "../../../../src/index.js";
 import { describeAction } from "../../../../src/inspection.js";
 import { serializeProgram, deserializeProgram } from "../../../../src/persistence.js";
 import { compositionPlotBounds, prepareCompositionSnapshots } from "../../../../src/materialization/composition.js";
+import { within } from "../../../support/numeric-assertions.js";
 
 const rows = [{ x: 1, y: 2, group: "A" }, { x: 2, y: 4, group: "B" }, { x: 3, y: 3, group: "A" }];
 const unit = (height = 180) => chart().createCanvas({ plot: { width: 220, height }, margin: 75 })
   .createData({ id: "data", values: rows }).createBarPlot({ id: "plot", x: "x", y: "y", color: "group" }).createGuides();
 const row = () => hconcat({ id: "pair", programs: [{ id: "a", program: unit() }, { id: "b", program: unit(220) }], align: "plot", share: { y: true, color: true } });
-const close = (a,b) => assert.ok(Math.abs(a-b)<1e-6, `${a} != ${b}`);
+const close = within(1e-6);
 
 for (const position of ["left", "right", "top", "bottom"]) test(`group adjacency ${position} spans the selected group's plot extent`, () => {
   const p = row(), before = serializeProgram(p), source = { childPath: ["a"], id: "plot" };

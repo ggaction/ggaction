@@ -9,6 +9,7 @@ import { serializeProgram, deserializeProgram } from "../../../src/persistence.j
 import { renderToSVG } from "../../../src/renderers/svg.js";
 import { createInteractionSession } from "../../../src/interaction.js";
 import { planTransition, sampleTransition, serializeAnimation, deserializeAnimation } from "../../../src/animation.js";
+import { hasAction } from "../../../src/core/programActions.js";
 
 const bytes = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="20" height="10"><rect width="20" height="10" fill="red"/></svg>');
 const asset = { uri: "fixture:logo", mimeType: "image/svg+xml", expectedHash: createHash("sha256").update(bytes).digest("hex") };
@@ -33,7 +34,7 @@ test("creates retained image data with exact receiver/token and a bounded trace 
   assert.equal(next.semanticSpec.resources[0].result.payload.data, bytes.toString("base64"));
   assert.ok(!JSON.stringify(next.trace).includes(bytes.toString("base64")));
   assert.equal(base.createImageResource({ prepared, requestToken: "current" }).semanticSpec.resources[0].revision, 0);
-  assert.equal(basic().createImageResource, undefined);
+  assert.equal(hasAction(basic(), "createImageResource"), false);
   await assert.rejects(prepareImageResource(basic(), { kind: "create", id: "logo", ...asset }, host), /image-authoring/);
 });
 

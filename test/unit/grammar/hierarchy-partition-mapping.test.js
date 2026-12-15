@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";import test from "node:test";
 import {mapPartitionRectangle,mapPartitionSector,partitionRadius} from "../../../src/grammar/hierarchy/partitionMapping.js";
 import {rectangleReference,radialReference} from "../../oracles/partition-mapping.js";
+import { within } from "../../support/numeric-assertions.js";
 const cell={u0:0,u1:.6,v0:1/3,v1:2/3},frame={x:10,y:20,width:1000,height:300};
-const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-10,`${a} != ${b}`);
+const close = within(1e-10);
 test("maps canonical intervals to rectangles without altering their values",()=>{
  const source=structuredClone(cell);assert.deepEqual(mapPartitionRectangle(cell,frame),{x:10,y:120,width:600,height:100,visible:true});assert.deepEqual(cell,source);
  for(const orientation of["horizontal","vertical"])for(const reverseU of[false,true])for(const reverseV of[false,true]){

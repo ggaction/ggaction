@@ -194,7 +194,7 @@ Continuous labelMap evidence: `test/unit/actions/guides/continuous-axis-display-
 
 ### Responsive Cartesian labels
 
-`responsive: false | { sequence?, maxLines?, skipStride?, rotationCandidates? }`를 focused/whole/ticksAndLabels/facade label 옵션에서 지원한다. 새 policy는 활성 Canvas responsive를 요구한다. Default는 sequence `['wrap','skip','rotate']`, maxLines2, skipStride2, rotations−π/4·−π/2다. sequence는 세 단계를 모두 적어야 하며 적힌 순서와 관계없이 wrap, skip, rotate 순서로 시도한다(빠진 단계는 `bad-value`, `optionPath: "responsive.sequence"`, `candidates`로 거부한다). 또한 maxLines1..10000, stride2..10000, distinct rotation 후보1..10000개, radians/degrees 정규화를 사용한다. 실제 candidate×value 작업은 기존 work budget을 먼저 검사한다.
+`responsive: boolean | "auto" | { sequence?, maxLines?, skipStride?, rotationCandidates? }`를 focused/whole/ticksAndLabels/facade label 옵션에서 지원한다. `true`는 기본 policy(`{}`)이고 `false`는 policy를 지우며 `"auto"`(`null`)는 author가 쓰지 않은 기본으로 되돌린다. Policy는 어떤 Canvas에서도 측정된다(Canvas responsive mode를 요구하지 않는다). Default는 sequence `['wrap','skip','rotate']`, maxLines2, skipStride2, rotations−π/4·−π/2다. sequence는 세 단계를 모두 적어야 하며 적힌 순서와 관계없이 wrap, skip, rotate 순서로 시도한다(빠진 단계는 `bad-value`, `optionPath: "responsive.sequence"`, `candidates`로 거부한다). 또한 maxLines1..10000, stride2..10000, distinct rotation 후보1..10000개, radians/degrees 정규화를 사용한다. 실제 candidate×value 작업은 기존 work budget을 먼저 검사한다.
 
 Native→wrap→skip→declared rotations 순서로 선택하고 maxLines를 넘겨 잘라내지 않는다. Skip은 raw0,k,2k만 남기며 ticks/domain/rows는 그대로다. 명시 maxWidth 보존(회전 후보에도 적용), maxWidth가 없으면 회전 후보의 줄 길이는 축을 따라 놓일 때의 폭과 축 바깥 공간(Canvas 짧은 변의 1/3) 중 큰 쪽이다: 회전한 label의 줄은 축을 가로질러 쌓이므로 축 방향 간격이 줄 길이를 제한하지 않는다. Author가 쓴 policy도 stride의 배수(2·4·6·8·12·…)로 계속 솎아내고, 그래도 맞지 않으면 마지막 단계로 첫 label 하나만 남긴다(거부하지 않음; ticks/domain/rows는 그대로). 자동 X width는 선택 anchors 간 최소 거리, 자동 Y width는 minimum plot 및 반대쪽 margin과 offset을 제외한 available lane이다. Empty labelMap은 계속 숨겨진다. Flush true는 비영 회전 후보를 제외한다. Missing exact metric은 fallback 사유가 아니라 준비 오류다. Exhaustion은 layout-unsatisfied와 requiredBounds를 반환한다.
 
@@ -1293,7 +1293,14 @@ Ticks/labels의 count와 values는 배타적이고 같은 existing mode/default 
 
 - `offset: "auto"`는 offset을 layout에 돌려준다: `inferredOffset:true`로 돌아가 labels에서 다시 측정한다.
   `alongOffset: "auto"`는 저장된 along offset을 지운다. 저자가 준 숫자 offset은 최소값이다: labels가 커지면 title은
-  inferred title과 같이 바깥으로 밀리고 저장된 숫자는 유지된다(`placedTitleOffset`).
+  inferred title과 같이 바깥으로 밀리고 저장된 숫자는 유지된다(`placedTitleOffset`). 이는 채택된 layout뿐 아니라
+  고정 Canvas와 exact plot에서도 편집 순서와 무관하게 적용되며(labels 편집 후 title 편집, 또는 그 반대), plot 안쪽
+  (음수 offset) title과 labels가 반대편인 title은 쓴 자리에 둔다. `layout: "strict"`는 쓴 offset을 그대로 두고
+  label item 위의 title을 `guide-collision`으로 거부한다. 밀린 title은 `offset-raised` (`guide-collision`)
+  inspection finding으로 얼마나 밀렸는지 보고한다. Title이 label 행(label bounds의 합)에 걸칠 때만 밀리며, 행에서
+  떨어진 저자 offset은 그대로다. 숫자 legend offset도 같은 규칙으로 채택된 layout과 exact plot에서 최소값이며
+  (`raisesAuthoredGuideOffsets`), 밀린 legend도 `offset-raised` finding(`editLegend({ offset: "auto" })`)을 남긴다.
+  Evidence: `test/unit/actions/guides/axis-title-offset-minimum.test.js`.
 - Labels에서 측정하는 title(`offset: { from: "labels", gap }`)은 자기 쪽 axis side의 label ink에서 측정한다. 그 side에
   label ink가 없으면(labels 제거, 모든 label이 빈 문자열, labels가 반대편) title은 남아서 그 side의 ticks 끝, ticks도
   없으면 axis line에서 `gap`만큼 떨어져 측정한다(`axisRelativeTitleOffset`). 요청은 그대로 저장되어 labels가 돌아오면

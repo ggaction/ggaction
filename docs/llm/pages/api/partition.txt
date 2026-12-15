@@ -86,6 +86,8 @@ export function createWorldPopulationSunburst(gapminder) {
 }
 ```
 
+This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
+
 ## Shared contract
 
 The Full entry point draws stored `layoutHierarchy({method:"partition"})` intervals as Cartesian rectangles or polar sectors. The hierarchy and layout contracts, typed key/path targets, label content, exact resource refs, source revision closure, facets and removal rules are owned by [Hierarchy resources and plots](../../../api/hierarchy/). These actions require the Full entry point. Renderers consume the same concrete rect/path/text output; restore validates stored intervals, view and mapping without running a layout algorithm.

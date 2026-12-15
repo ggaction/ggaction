@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createPartitionBendAdapter, samplePartitionBendPoint, partitionBendSegments } from "../../../src/grammar/hierarchy/partitionAdapter.js";
+import { within } from "../../support/numeric-assertions.js";
 const rect={x:20,y:30,width:320,height:180,orientation:"horizontal",reverseU:false,reverseV:false};
 const polar={centerX:240,centerY:200,innerRadius:20,outerRadius:120,startAngle:35,sweep:280,direction:"counterclockwise",reverseU:false,reverseV:false,radiusPolicy:"equal-depth"};
-const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-10,`${a} ~= ${b}`);
+const close = within(1e-10);
 test("screen bend endpoints preserve every compatible orientation and explicitly reject reflections",()=>{
  let compatible=0,reflected=0;
  for(const orientation of ["horizontal","vertical"]) for(const reverseU of [false,true]) for(const reverseV of [false,true])

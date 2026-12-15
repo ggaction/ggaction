@@ -3,6 +3,7 @@ import test from "node:test";
 import { chart } from "../../../../src/index.js";
 import { serializeProgram, deserializeProgram } from "../../../../src/persistence.js";
 import { renderToSVG } from "../../../../src/renderers/svg.js";
+import { within } from "../../../support/numeric-assertions.js";
 const range = ["#000000", "#ffffff"];
 const data = values => values.map((value, i) => ({x:i+1,y:i+2,value,group:i<2?"A":"B"}));
 function plot(values=[1,10,100], scale={type:"log"}, guides={legend:{count:3}}) {
@@ -11,7 +12,7 @@ function plot(values=[1,10,100], scale={type:"log"}, guides={legend:{count:3}}) 
 }
 const fills = (p,id="points") => p.graphicSpec.objects[id].items.map(item=>item.properties.fill);
 const labels = p => p.graphicSpec.objects.colorGradientLabels.items.map(item=>item.properties);
-const close = (x,y) => assert.ok(Math.abs(x-y)<1e-8,`${x} != ${y}`);
+const close = within(1e-8);
 
 test("log colors and gradient ticks share logarithmic positions",()=>{
   const p=plot();

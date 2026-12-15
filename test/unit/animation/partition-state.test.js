@@ -3,11 +3,12 @@ import assert from 'node:assert/strict';
 import {createPartitionAnimationState as create,preparePartitionAnimationState as prepare,samplePartitionAnimationState as sample} from '../../../src/grammar/animation/partitionState.js';
 import {mapPartitionBendPoint} from '../../../src/grammar/hierarchy/partitionAdapter.js';
 import {mapPartitionRectangle} from '../../../src/grammar/hierarchy/partitionMapping.js';
+import { within } from "../../support/numeric-assertions.js";
 const mapping={orientation:'horizontal',reverseU:false,reverseV:false,padding:[0,0],innerRadius:20,outerRadius:100,startAngle:0,sweep:360,direction:'counterclockwise',radiusPolicy:'equal-depth'};
 const frame={x:90,y:180,width:300,height:100},node={key:'root',parentKey:null,u0:0,u1:1,v0:0,v1:1,visible:true};
 const native=(patch={},polar)=>({nodes:[node],focusKey:'root',frame,mapping:{...mapping,...patch},...(polar?{polar}: {})});
 const point=(meaning,u,v)=>{const {gap,...basis}=meaning.state.frame;return mapPartitionBendPoint(basis,{u,v:meaning.depthReversed?1-v:v,bend:meaning.state.bend});};
-const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-9,`${a} != ${b}`);
+const close = within(1e-9);
 test('native rectangular and polar normalized states preserve fixed screen values without layout',()=>{
  const a=create(native()),b=create(native({}, {centerX:240,centerY:230,outerRadius:100}));
  assert.deepEqual(point(a,0,0),{x:90,y:180});assert.deepEqual(point(a,1,1),{x:390,y:280});

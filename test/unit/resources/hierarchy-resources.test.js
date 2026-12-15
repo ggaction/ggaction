@@ -7,6 +7,7 @@ import { resolveHierarchyInput } from "../../../src/grammar/hierarchy/input.js";
 import { validateResourceGraph } from "../../../src/materialization/resourceState.js";
 import { hierarchySortValues } from "../../../src/materialization/hierarchy/resources.js";
 import { encodeRowKey } from "../../../src/core/itemIdentity.js";
+import { hasAction } from "../../../src/core/programActions.js";
 
 const rows = [{ id: "root", parent: null, value: 10 }, { id: "b", parent: "root", value: 4 }, { id: "a", parent: "root", value: 6 }];
 const treeOptions = { nodeSize: [20, 10], siblingGap: 10, depthGap: 20, orientation: "vertical" };
@@ -123,7 +124,7 @@ test("stored hierarchy and layout validation rejects malformed topology, bounds 
 
 test("Full hierarchy capability does not add methods or primitive support to Basic", () => {
   const p = base(), basic = basicChart();
-  assert.equal(typeof basic.createHierarchyData, "undefined");
-  assert.equal(typeof basic.layoutHierarchy, "undefined");
+  assert.equal(hasAction(basic, "createHierarchyData"), false);
+  assert.equal(hasAction(basic, "layoutHierarchy"), false);
   assert.throws(() => basic.editSemantic({ property: "resource[hierarchy:h]", value: resource(p, "hierarchy") }), /not registered/);
 });

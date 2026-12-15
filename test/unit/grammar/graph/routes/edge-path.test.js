@@ -6,9 +6,10 @@ import { bundleEdgePathRoutes, normalizeEdgePathOptions, smoothRouteCorners } fr
 import { shortestRoutePath } from "../../../../../src/grammar/graph/routes/shortestPath.js";
 import { getErrorDetails } from "../../../../../src/core/diagnostics.js";
 import { enumerateShortestPath } from "../../../../oracles/shortest-path.js";
+import { within } from "../../../../support/numeric-assertions.js";
 
 const p = (x, y) => ({ x, y });
-const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-12, `${a} != ${b}`);
+const near = within(1e-12);
 function fixture({ points = [p(0, 0), p(1, 1), p(2, 0)], edges = [["AC", 0, 2], ["AB", 0, 1], ["BC", 1, 2]], directed = true, weight = 1 } = {}) {
   const model = normalizeObservedGraph(points.map((_, key) => ({ key })), edges.map(([key, sourceKey, targetKey], i) => ({ key, sourceKey, targetKey, weight: weight * (i + 1) })), { directed, selfLoops: true });
   return { model, positions: model.nodes.map((node, index) => ({ key: node.key, ...points[index] })), order: { nodes: points.map((_, index) => index), edges: edges.map(([key]) => key) } };

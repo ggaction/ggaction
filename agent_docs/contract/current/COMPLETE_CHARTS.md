@@ -259,7 +259,8 @@ Owner를 지우고 수정된 옵션으로 다시 만드는 편집기(`editPlot`,
   관계없이 1이다. Evidence: `test/unit/inspection-plots.test.js`.
 - Plot 읽기: `listPlots(program, { childPath? })`(`ggaction/inspection`)는 plot마다 `kind`, `action`, `request`, 모든
   종류에 같은 role 표(`category`|`x`/`y`, `value`, `aggregate`, `color`, `orientation`), `parts`(role→id), `data`,
-  `ownedData`, `scales`, `edit`(`editPlot`/`switchMark`/`removeMark` 또는 조립한 mark의 편집기)를 낸다.
+  `ownedData`, `scales`, `edit`(`editPlot`/`switchMark`/`removeMark`; `editPlot`이 plot으로 읽지 못하는 조립한 mark는 그 mark의
+  편집기)를 낸다. Composition에서는 view마다 plot을 `childPath`와 함께 낸다.
   `getPlotComposition`의 `plot`도 같은 값이다. 선언은 `types/program.d.ts`의 `PlotRecord`.
 
 ### Formal values — `editPlot`
@@ -344,6 +345,13 @@ Owner를 지우고 수정된 옵션으로 다시 만드는 편집기(`editPlot`,
 - `describeAction`은 `editPlot`/`switchMark`의 option 어휘를 차트에서 읽는다: plot 자신의(`editPlot`) 또는 새 종류의
   (`switchMark`) create action option + 공용 단어 + series 단어. 실행되는 요청을 단어 때문에 `incompatible`로 답하지
   않으며 `execute: true` 결과는 실제 실행과 일치한다(`restatedPlotOptions`, `src/inspection.js`).
+- 종류별 plot 편집기(`registerRebuildingEditor`로 등록된 `editEndpointPlot`, `editBoxPlot` 등)와 `editPlot`/`switchMark`의
+  `parameterDefinitions`는 target plot을 만든 create action의 option + 공용 단어 + `target`/`to`만 `active: true`이고 나머지는
+  `active: false`다(dot plot의 `editEndpointPlot` `start`/`end`/`baseline`). record가 있는 plot은 그 request가 지금 가진 값을
+  `current`로 붙인다. 각 `kind`는 선언 type의 최상위 union에서 읽는다: 여러 종류를 받으면 `object`, 최상위 literal만
+  `choices`, create action의 `id`는 `string`, 문자열이나 `{ field }`를 받지 않는 `x`/`y`는 field가 아니다
+  (`scripts/generate-inspection-descriptors.js`). Extension `ActionMetadata.options`는 이름 또는
+  `{ path, kind?, required?, choices? }`이며 `describeAction`이 그대로 보고한다.
 - `to` 옆의 `aggregate`, `value`, `category`는 `editPlot`과 같은 공용 단어이며 새 종류의 option으로 읽는다. 위치 하나만
   주면 이산 field는 `along`, 연속·집계 field는 `value`다(`switchMark({ to: "bar", x: "country" })`).
 - `switchCategoryMark`는 summary를 유지하는 bar↔point 전환으로 남는다.
@@ -1148,7 +1156,7 @@ Default id는 `piePlot`, lifecycle은 Aggregate create-only다.
 
 ## `createDensityPlot`
 
-`createDensityPlot({ id?, data?, coordinate?, field, groupBy?, bandwidth?, extent?, steps?, kernel?, normalization?, weight?, as?, densityChannel?, valueScale?, densityScale?, color?, area?, guides? })`.
+`createDensityPlot({ id?, data?, coordinate?, field, groupBy?, bandwidth?, extent?, steps?, kernel?, normalization?, weight?, as?, densityChannel?, valueScale?, densityScale?, xScale?, yScale?, color?, area?, guides? })`. `xScale`/`yScale`는 다른 plot과 같은 단어로 `densityChannel`에 따라 `valueScale`/`densityScale`로 읽히며 둘을 함께 쓰면 `option-renamed`다. `editDensity`에서 density 축 scale은 `unsupported-request`(`use: edit<Ch>Scale`)다.
 Default id는 `densityPlot`, lifecycle은 Aggregate create-only다.
 
 - Field는 필수 quantitative source field다. GroupBy 생략/false는 ungrouped, string은 explicit group이다.

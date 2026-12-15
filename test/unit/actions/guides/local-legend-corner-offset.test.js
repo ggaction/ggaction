@@ -11,7 +11,9 @@ test('local plot-corner placement resets only an inferred outside default to the
    .editLegendBlock({target:'scatterPlot',channel:'size',position:'bottom-left'});
   assert.equal(localLegendPlacement(next.guideConfigs.legend.size).offset,expected);
   const bounds=resolveConcreteGraphicBounds(next.graphicSpec,'sizeLegendSymbols');
-  assert.ok(Math.abs(bounds.left-expected)<1e-9);
+  // The points on the left edge make room for themselves: the corner is the drawn plot's.
+  const plotLeft=next.materializationConfigs.canvas.responsiveResult?.snapshot.plot.left??0;
+  assert.ok(Math.abs(bounds.left-plotLeft-expected)<1e-9);
   const changed=next.editCanvas({width:520,height:300});
   assert.equal(localLegendPlacement(changed.guideConfigs.legend.size).offset,expected);
  }

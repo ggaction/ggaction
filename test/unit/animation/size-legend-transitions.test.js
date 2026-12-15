@@ -7,6 +7,7 @@ import { exportTransitionPlan, restoreTransitionPlan } from "../../../src/animat
 import { projectGuideAnimationState } from "../../../src/materialization/animation/guides.js";
 import { normalizeSizeLegendAnimationState, prepareSizeLegendInterpolation, sampleSizeLegendInterpolation } from "../../../src/materialization/animation/sizeLegendState.js";
 import { validateAnimationGuides } from "../../../src/animation/guideTracks.js";
+import { within } from "../../support/numeric-assertions.js";
 
 const base = (legend = {}, scale = {}) => chart().createCanvas({ width: 700, height: 450, margin: { top: 120, bottom: 120, right: 220, left: 150 } })
   .createData({ id: "rows", values: [{ id: 1, x: 1, y: 1, v: 1 }, { id: 2, x: 100, y: 100, v: 100 }] })
@@ -15,7 +16,7 @@ const base = (legend = {}, scale = {}) => chart().createCanvas({ width: 700, hei
   .createLegend({ channels: ["size"], values: [25, 100], offset: 20, title: "Size", ...legend });
 const plan = (from, to) => planTransition({ from, to, options: { durationMs: 100, easing: "linear" } });
 const entries = frame => frame.decisions.flatMap((decision, index) => decision.role?.startsWith("guide-legend-") ? [{ decision, node: frame.scene.nodes[index] }] : []);
-const near = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-10, `${actual} != ${expected}`);
+const near = within(1e-10);
 const equalOffline = p => { const restored = deserializeAnimation(serializeAnimation(p)).plan;
   for (const time of [0, 25, 50, 75, 100]) assert.deepEqual(sampleTransition(p, time), sampleTransition(restored, time)); };
 const endpoint = p => { const e = projectAnimationEndpoint(p); return { ...e, guides: projectGuideAnimationState(p, e) }; };

@@ -1,9 +1,10 @@
 import { inspectExpressionV2 } from "./expressionAst.js";
-import { requireStringValue as requireName } from "../core/validation.js";
+import { requireStringValue as requireName, unknownOption } from "../core/validation.js";
 import { annotateError } from "../core/diagnostics.js";
 import { cloneAndFreeze, isPlainObject } from "../core/immutable.js";
 import { requireRegressionStatisticsSource, REGRESSION_STATISTIC_FIELDS } from "./regression/statistics.js";
 import { scalarKey } from "./transformKeys.js";
+import { validateValueFormat } from "./valueFormat.js";
 
 const STORAGE_TYPES = new Set([
   "number", "string", "boolean", "array", "object", "unknown", "mixed"
@@ -11,16 +12,18 @@ const STORAGE_TYPES = new Set([
 const DECLARED_STORAGE_TYPES = new Set([
   "number", "string", "boolean", "array", "object"
 ]);
+// `title` and `format` declare how a field is shown, once, with the data:
+// axis and legend titles and value labels read them wherever they show it.
 const FIELD_KEYS = Object.freeze([
-  "name", "storageType", "nullable", "optional", "lineage"
+  "name", "storageType", "nullable", "optional", "title", "format", "lineage"
 ]);
 const SOURCE_FIELD_KEYS = Object.freeze([
-  "name", "storageType", "nullable", "optional"
+  "name", "storageType", "nullable", "optional", "title", "format"
 ]);
 
 function rejectUnknownKeys(value, keys, label) {
   const unknown = Object.keys(value).find(key => !keys.includes(key));
-  if (unknown !== undefined) throw new Error(`Unknown ${label} property "${unknown}".`);
+  if (unknown !== undefined) throw unknownOption(new Error(`Unknown ${label} property "${unknown}".`), unknown);
 }
 
 
@@ -70,11 +73,18 @@ function normalizeField(value, index, { declared = false } = {}) {
       throw new TypeError(`Dataset schema field ${index} ${key} must be a boolean.`);
     }
   }
+  if (value.title !== undefined && (typeof value.title !== "string" || value.title.trim() === "")) {
+    throw annotateError(new TypeError(`Dataset schema field ${index} title must be a non-empty string.`),
+      { code: "invalid-value", reason: "bad-value", optionPath: `schema.fields.${index}.title` });
+  }
+  if (value.format !== undefined) validateValueFormat(value.format, `Dataset schema field ${index} format`);
   return {
     name,
     storageType: value.storageType,
     nullable: value.nullable ?? false,
     optional: value.optional ?? false,
+    ...(value.title === undefined ? {} : { title: value.title }),
+    ...(value.format === undefined ? {} : { format: value.format }),
     ...(value.lineage === undefined
       ? {}
       : { lineage: normalizeLineage(value.lineage, `Dataset schema field ${index} lineage`) })

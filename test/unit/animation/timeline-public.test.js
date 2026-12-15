@@ -7,12 +7,13 @@ import { animationFrameProvenance } from '../../../src/animation/frameProvenance
 import { parsePaintColor } from '../../../src/grammar/color.js';
 import { animationGraphFrame } from '../../support/animation-graph-frame.js';
 import { partitionFrameEndpoints } from '../../support/partition-frames.js';
+import { within } from "../../support/numeric-assertions.js";
 
 const options = { durationMs: 100, easing: 'linear' };
 const prepare = (from, to, extra = {}) => planTransition({ from, to, options: { ...options, ...extra } });
 const restore = plan => deserializeAnimation(serializeAnimation(plan)).plan;
 const circle = frame => frame.scene.nodes.find(value => value.type === 'circle');
-const close = (a, b) => assert.ok(Math.abs(a-b) < 1e-9, `${a} vs ${b}`);
+const close = within(1e-9);
 const geometry = ownerKey => ({ target: { ownerKey }, property: 'geometry', kernel: 'native-progress',
   keyframes: [{ timeMs: 0, value: 0 }, { timeMs: 50, value: .25 }, { timeMs: 100, value: 1 }] });
 const color = (target, first = 'black', last = 'white') => ({ target, property: 'fill', kernel: 'color',

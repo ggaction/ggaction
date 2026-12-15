@@ -154,7 +154,8 @@ export function resolveBarPositionPolicy(context) {
   const orientation = resolveBarOrientation(candidate);
   if (opposite !== undefined && orientation === undefined && !pendingRange) {
     throw new Error(
-      `Bar ${channel} encoding requires a quantitative field opposite a categorical position.`
+      `Bar ${channel} encoding requires a quantitative field opposite a categorical position. ` +
+      "A number field the bars stand on is read as categories when its fieldType is left out or is \"ordinal\" or \"nominal\"."
     );
   }
   const expectedOffset = resolveBarOffsetChannel(candidate);

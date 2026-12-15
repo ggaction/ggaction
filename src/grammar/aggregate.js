@@ -1,5 +1,5 @@
 import { annotateError } from "../core/diagnostics.js";
-import { requireStringValue as nonEmptyString } from "../core/validation.js";
+import { requireStringValue as nonEmptyString, unknownOption } from "../core/validation.js";
 import { isGroupValue as isNominal } from "./transformKeys.js";
 import { isPlainObject } from "../core/immutable.js";
 import {
@@ -71,7 +71,7 @@ export function validateAggregate(value, { allowBootstrap = false } = {}) {
       key => !["op", "probability", "p"].includes(key)
     );
     if (unknown !== undefined) {
-      throw new Error(`Unknown quantile aggregate property "${unknown}".`);
+      throw unknownOption(new Error(`Unknown quantile aggregate property "${unknown}".`), unknown);
     }
     const probability = quantileProbability(value);
     if (
@@ -88,7 +88,7 @@ export function validateAggregate(value, { allowBootstrap = false } = {}) {
       key => !["op", "orderBy", "order"].includes(key)
     );
     if (unknown !== undefined) {
-      throw new Error(`Unknown ordered aggregate property "${unknown}".`);
+      throw unknownOption(new Error(`Unknown ordered aggregate property "${unknown}".`), unknown);
     }
     nonEmptyString(value.orderBy, "Ordered aggregate orderBy");
     if (
@@ -108,7 +108,7 @@ export function validateAggregate(value, { allowBootstrap = false } = {}) {
       key => !["op", "method", "level"].includes(key)
     );
     if (unknown !== undefined) {
-      throw new Error(`Unknown confidence aggregate property "${unknown}".`);
+      throw unknownOption(new Error(`Unknown confidence aggregate property "${unknown}".`), unknown);
     }
     return {
       op: value.op,

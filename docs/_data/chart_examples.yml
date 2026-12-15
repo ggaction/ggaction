@@ -17,7 +17,7 @@
   home_order: 71
   featured: true
   gallery_featured: true
-  tutorial_order: 30
+  tutorial_order: 20
   recipe_url: /recipes/bar-chart/
   recipe_order: 40
 - id: gapminder-bubbles
@@ -39,7 +39,7 @@
   home_group: essentials
   home_order: 11
   featured: true
-  tutorial_order: 12
+  tutorial_order: 70
 - id: world-gdp-map
   example: /examples/world-gdp-map/
   title: World choropleth map
@@ -59,7 +59,7 @@
   home_group: domains
   home_order: 10
   featured: true
-  tutorial_order: 170
+  tutorial_order: 190
 - id: world-earthquakes-map
   example: /examples/world-earthquakes-map/
   title: Earthquake map
@@ -117,7 +117,7 @@
   home_group: domains
   home_order: 60
   featured: true
-  tutorial_order: 240
+  tutorial_order: 260
 - id: penguin-density-contours
   example: /examples/penguin-density-contours/
   title: Density contours with points
@@ -137,7 +137,7 @@
   home_group: statistical
   home_order: 5
   featured: true
-  tutorial_order: 230
+  tutorial_order: 250
 - id: penguin-sankey
   example: /examples/penguin-sankey/
   title: Sankey diagram
@@ -157,7 +157,7 @@
   home_group: domains
   home_order: 30
   featured: true
-  tutorial_order: 220
+  tutorial_order: 240
 - id: country-similarity-network
   example: /examples/country-similarity-network/
   title: Similarity network
@@ -177,7 +177,7 @@
   home_group: domains
   home_order: 50
   featured: true
-  tutorial_order: 200
+  tutorial_order: 220
 - id: world-population-treemap
   example: /examples/world-population-treemap/
   title: Population treemap
@@ -197,7 +197,7 @@
   home_group: domains
   home_order: 40
   featured: true
-  tutorial_order: 180
+  tutorial_order: 200
 - id: world-population-sunburst
   example: /examples/world-population-sunburst/
   title: Population sunburst
@@ -215,7 +215,7 @@
   url: /tutorials/partition/
   home_group: domains
   home_order: 80
-  tutorial_order: 190
+  tutorial_order: 210
 - id: flare-radial-tree
   example: /examples/flare-radial-tree/
   title: Radial class tree
@@ -252,7 +252,7 @@
   home_group: domains
   home_order: 70
   featured: true
-  tutorial_order: 250
+  tutorial_order: 270
 - id: temperature-waterfall
   example: /examples/temperature-waterfall/
   title: Waterfall chart
@@ -270,7 +270,7 @@
   url: /tutorials/waterfall/
   home_group: domains
   home_order: 100
-  tutorial_order: 260
+  tutorial_order: 280
 - id: gapminder-life-trails
   example: /examples/gapminder-life-trails/
   title: Trail chart
@@ -288,7 +288,7 @@
   url: /tutorials/trail/
   home_group: domains
   home_order: 120
-  tutorial_order: 270
+  tutorial_order: 290
 - id: gapminder-country-table
   example: /examples/gapminder-country-table/
   title: Table with bars and sparklines
@@ -306,7 +306,7 @@
   url: /tutorials/table/
   home_group: domains
   home_order: 110
-  tutorial_order: 280
+  tutorial_order: 300
 - id: penguin-mass-raincloud
   example: /examples/penguin-mass-raincloud/
   title: Raincloud plot
@@ -360,7 +360,7 @@
   url: /tutorials/ecdf/
   home_group: statistical
   home_order: 35
-  tutorial_order: 100
+  tutorial_order: 120
 - id: life-expectancy-dumbbell
   example: /examples/life-expectancy-dumbbell/
   title: Dumbbell plot
@@ -378,7 +378,7 @@
   url: /tutorials/endpoint-plots/
   home_group: essentials
   home_order: 76
-  tutorial_order: 110
+  tutorial_order: 130
 - id: fertility-lollipop
   example: /examples/fertility-lollipop/
   title: Lollipop chart
@@ -549,7 +549,7 @@
   recipe_order: 20
   featured: true
   gallery_featured: true
-  tutorial_order: 20
+  tutorial_order: 30
 - id: temporal-bar-line
   example: /examples/cars-temporal-bar-line/
   title: Temporal bar and line
@@ -723,7 +723,7 @@
   home_group: essentials
   home_order: 100
   recipe_order: 70
-  tutorial_order: 60
+  tutorial_order: 80
 - id: centered-area-stream
   example: /examples/centered-area-stream/
   title: Center-stacked area
@@ -762,7 +762,7 @@
   recipe_order: 60
   featured: true
   gallery_featured: true
-  tutorial_order: 50
+  tutorial_order: 60
 - id: horizon
   example: /examples/gapminder-horizon/
   title: Horizon chart
@@ -782,7 +782,7 @@
   home_group: statistical
   home_order: 20
   recipe_order: 80
-  tutorial_order: 70
+  tutorial_order: 90
 - id: error-bar
   example: /examples/cars-error-bar/
   title: Error bar
@@ -802,7 +802,7 @@
   home_group: statistical
   home_order: 30
   recipe_order: 90
-  tutorial_order: 80
+  tutorial_order: 100
 - id: error-band
   example: /examples/gapminder-error-band/
   title: Error band
@@ -823,7 +823,7 @@
   home_group: statistical
   home_order: 40
   recipe_order: 100
-  tutorial_order: 90
+  tutorial_order: 110
 - id: box
   example: /examples/cars-box-plot/
   title: Box plot
@@ -940,7 +940,7 @@
   url: /tutorials/polar-points/
   home_group: coordinates
   home_order: 40
-  tutorial_order: 120
+  tutorial_order: 140
 - id: polar-line
   example: /examples/gapminder-polar-trends/
   title: Polar lines
@@ -958,7 +958,7 @@
   url: /tutorials/polar-lines/
   home_group: coordinates
   home_order: 50
-  tutorial_order: 130
+  tutorial_order: 150
 - id: radar
   example: /examples/jobs-radar-chart/
   title: Radar chart
@@ -994,7 +994,7 @@
   url: /tutorials/polar-arcs/
   home_group: coordinates
   home_order: 70
-  tutorial_order: 140
+  tutorial_order: 160
 - id: weighted-donut
   example: /examples/gapminder-population-donut/
   title: Weighted donut chart
@@ -1066,7 +1066,7 @@
   tasks: selection
   gallery_featured: true
   url: /tutorials/mark-selection/
-  tutorial_order: 160
+  tutorial_order: 180
 - id: horizon-plot
   example: /examples/horizon-plot/
   title: Signed Horizon chart
@@ -1131,7 +1131,7 @@
   tasks: trend comparison
   url: /tutorials/area-layout/
   figure_only: true
-  tutorial_order: 150
+  tutorial_order: 170
 - id: radial-sectors
   example: /examples/radial-sectors/
   title: Measured rose sectors
@@ -1177,7 +1177,7 @@
   caption: One scale edit updates aggregate colors and replaces the gradient legend with intervals.
   summary: Switch between continuous color and numeric classes without stale guides.
   actions: createBarPlot · editScale · createLegend
-  tasks: color scale transitions
+  tasks: color scale transitions editing
   url: /api/scales/discretized-color/#changing-color-scale-families
   figure_only: true
 - id: cars-origin-histogram-facet
@@ -1713,7 +1713,7 @@
   tasks: comparison
   url: /tutorials/hierarchical-authoring/
   figure_only: true
-  tutorial_order: 400
+  tutorial_order: 50
 - id: color-controls
   example: /examples/color-controls/
   title: Cubehelix gamma and signed-power color
@@ -2107,7 +2107,7 @@
   caption: The evenodd fill preserves the hole and separate island.
   summary: Author compound paths and path clips through extension primitives.
   actions: createGraphics · editGraphics
-  tasks: extension
+  tasks: extension appearance
   url: /extension/primitives/
   figure_only: true
 - id: structured-paints
@@ -2139,10 +2139,10 @@
   caption: The same pinned font bytes determine measured line layout and every output.
   summary: Prepare fonts and exact widths, then retain the text for offline rendering.
   actions: createFontResource · applyTextMetrics · replaceFontResource
-  tasks: fonts text layout
+  tasks: fonts text layout appearance
   url: /tutorials/font-assets/
   figure_only: true
-  tutorial_order: 310
+  tutorial_order: 330
 - id: mark-outlines
   example: /examples/mark-outlines/
   title: Outlines and text halos
@@ -2172,10 +2172,10 @@
   caption: One prepared image retains its bytes through fit, clipping and offline export.
   summary: Prepare one source, place an image mark, and render from retained bytes.
   actions: createImageResource · createImageMark · editImageMark
-  tasks: image assets
+  tasks: image assets appearance
   url: /tutorials/image-assets/
   figure_only: true
-  tutorial_order: 300
+  tutorial_order: 320
 - id: tree-layouts
   example: /examples/tree-layouts/
   title: Tree layout
@@ -2525,7 +2525,7 @@
   caption: The lower-left location contains two distinct observations.
   summary: Inspect the same final chart items through Canvas, SVG, or headless CSS points.
   actions: createPointMark · encodeX · encodeY
-  tasks: inspection
+  tasks: inspection interactive
   url: /recipes/inspect-chart/
   recipe_url: /recipes/inspect-chart/
   recipe_order: 209
@@ -2543,10 +2543,10 @@
   caption: Four categories retain every tick while their labels wrap inside a fixed Canvas.
   summary: Reserve guide space and explicitly resize an immutable chart without changing its margins.
   actions: createCanvas · createBarPlot · editCanvas
-  tasks: responsive labels
+  tasks: responsive labels layout
   url: /tutorials/responsive-guides/
   figure_only: true
-  tutorial_order: 320
+  tutorial_order: 340
 - id: calendar
   example: /examples/calendar/
   title: A leap year, one cell per civil day
@@ -2608,10 +2608,10 @@
   caption: Shared scales and a common footer survive nested layout and long labels.
   summary: Compose a three-row facet with an overview and resize its source through a scoped target.
   actions: facet · hconcat · editCanvas
-  tasks: nested panels
+  tasks: nested panels layout
   url: /tutorials/nested-responsive/
   figure_only: true
-  tutorial_order: 330
+  tutorial_order: 350
 - id: edge-routes
   example: /examples/edge-routes/
   title: Edge routes
@@ -2628,7 +2628,7 @@
   tasks: graph edge routes bundling relationship
   url: /tutorials/edge-routes/
   figure_only: true
-  tutorial_order: 210
+  tutorial_order: 230
 - id: geographic-marks
   example: /examples/geographic-marks/
   title: A district, stops and service route
@@ -2677,7 +2677,7 @@
   tasks: ordered stages comparison part-to-whole
   url: /tutorials/pyramid/
   figure_only: true
-  tutorial_order: 290
+  tutorial_order: 310
 - id: pyramid-area
   example: /examples/pyramid-area/
   title: Ordered stages by area

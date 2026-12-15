@@ -22,7 +22,7 @@ const ARCHITECTURE = "agent_docs/SECOND_ARCHITECTURE.md";
 const README = "README.md";
 const SEARCH_INDEX = "docs/search-index.json";
 const HEADING = "### Browser bundle regression ceilings";
-const README_SENTENCE = /current [\d,]+-byte gzip regression ceiling/;
+const README_SENTENCE = /at most [\d,]+ bytes gzipped/;
 
 const bytes = value => `${value.toLocaleString("en-US")} bytes`;
 
@@ -60,7 +60,7 @@ export function rewriteArchitecture(text, sizes = RELEASE_SIZES) {
 export function rewriteReadme(text, sizes = RELEASE_SIZES) {
   if (!README_SENTENCE.test(text)) throw new Error(`${README} no longer quotes the basic entry's gzip ceiling.`);
   const basic = sizeCeilings(sizes).browserBundleGzipBytes["ggaction/basic"];
-  return text.replace(README_SENTENCE, `current ${basic.toLocaleString("en-US")}-byte gzip regression ceiling`);
+  return text.replace(README_SENTENCE, `at most ${basic.toLocaleString("en-US")} bytes gzipped`);
 }
 
 function measuredFiles(target) {

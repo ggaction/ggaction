@@ -44,6 +44,17 @@ const DATASETS = Object.freeze({
   cars: "the rows of `data/cars.json` (1970–1982 car models)"
 });
 
+// A program copied from an example keeps the example's margins as written.
+// The page says that they are not needed, so nobody copies them as a
+// requirement.
+export const MARGIN_NOTE = "This program is copied from its example as written, margins included. " +
+  "A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.";
+
+/** Whether a displayed program passes a margin to its Canvas. */
+export function passesMargin(code) {
+  return /["']?\bmargin["']?\s*:/.test(code) && /\b(?:createCanvas|editCanvas)\(/.test(code);
+}
+
 function dataSentence(chart) {
   if (typeof chart.data === "string") return `It receives ${DATASETS[chart.data]}.`;
   const parts = Object.entries(chart.data).map(([key, id]) => `\`${key}\` is ${DATASETS[id]}`);
@@ -62,6 +73,7 @@ export async function showcaseDisplays() {
 
 async function section(chart) {
   const name = chart.createProgram.name;
+  const code = await showcaseDisplay(chart);
   return [
     `<!-- showcase-program:${chart.id}:start -->`,
     "",
@@ -71,9 +83,10 @@ async function section(chart) {
     "Draw the returned program with `render` in a browser or `renderToPNG` in Node.",
     "",
     "```javascript",
-    await showcaseDisplay(chart),
+    code,
     "```",
     "",
+    ...(passesMargin(code) ? [MARGIN_NOTE, ""] : []),
     `<!-- showcase-program:${chart.id}:end -->`
   ].join("\n");
 }

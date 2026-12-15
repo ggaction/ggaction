@@ -10,6 +10,7 @@ import { encodeRowKey } from "../../../../src/core/itemIdentity.js";
 import { resolveGraphResource } from "../../../../src/selectors/graphs.js";
 import { comparePrograms } from "../../../../src/inspection.js";
 import { assertLeavesChartUnchanged } from "../../../support/program-state.js";
+import { hasAction } from "../../../../src/core/programActions.js";
 
 const nodeValues = [{ id: "a", label: "Alpha" }, { id: "b", label: "Beta" }];
 const edgeValues = [{ id: "first", from: "a", to: "b", weight: 0 }, { id: "second", from: "a", to: "b", weight: 2 }];
@@ -31,7 +32,7 @@ test("observed graph authorship stores exact data roles and a frozen common mode
   assert.equal(next.trace.children.at(-1).op, "createGraphData");
   assert.equal(next.trace.children.at(-1).children[0].op, "editSemantic");
   validateProgramState(next, "program");
-  assert.equal(typeof basicChart().createGraphData, "undefined");
+  assert.equal(hasAction(basicChart(), "createGraphData"), false);
   assert.throws(() => basicChart().editSemantic({ property: "resource[graph:network]", value: resource }), /not registered/);
 });
 

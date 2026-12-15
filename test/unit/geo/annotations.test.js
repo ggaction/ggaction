@@ -9,6 +9,7 @@ import { serializeProgram, deserializeProgram } from "../../../src/persistence.j
 import { decodeValue, encodeValue } from "../../../src/persistence/codec.js";
 import { createTransitionScene } from "../../../src/scene.js";
 import { geoSelectionPolicy } from "../../../src/materialization/selection/policies/geo.js";
+import { hasAction } from "../../../src/core/programActions.js";
 
 const values = (...features) => ({ type: "FeatureCollection", features });
 const point = (id, x, y) => ({ type: "Feature", id, properties: { code: id }, geometry: { type: "Point", coordinates: [x, y] } });
@@ -30,8 +31,8 @@ test("geographic position annotations use native text and follow the sole coordi
   assert.equal(getMarkItems(q)[0].key, getMarkItems(p)[0].key);
   assert.equal(items(q)[0].identity.lineage.resource.revision, 1);
   assert.ok(inspectProgram(q, { target: { kind: "projection", id: "map" } }).views.some(view => view.owner.id === "geo-annotation"));
-  assert.equal(typeof basic().createGeoAnnotation, "undefined");
-  assert.equal(typeof basic().editGeoAnnotation, "undefined");
+  assert.equal(hasAction(basic(), "createGeoAnnotation"), false);
+  assert.equal(hasAction(basic(), "editGeoAnnotation"), false);
 });
 
 test("feature annotations use source centroids and refresh once after geometry edits", () => {

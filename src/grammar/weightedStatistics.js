@@ -1,5 +1,5 @@
 import { annotateError } from "../core/diagnostics.js";
-import { requireStringValue as requireField } from "../core/validation.js";
+import { requireStringValue as requireField, unknownOption } from "../core/validation.js";
 import { isPlainObject } from "../core/immutable.js";
 import {
   interpolateNumber,
@@ -29,7 +29,7 @@ export function normalizeStatisticalWeight(value, label = "Statistical weight") 
   if (value.kind === undefined) value = { ...value, kind: "reliability" };
   const unknown = Object.keys(value).find(key => !WEIGHT_KEYS.includes(key));
   if (unknown !== undefined) {
-    throw new Error(`Unknown ${label.toLowerCase()} property "${unknown}".`);
+    throw unknownOption(new Error(`Unknown ${label.toLowerCase()} property "${unknown}".`), unknown);
   }
   const field = requireField(value.field, `${label} field`);
   if (!WEIGHT_KINDS.includes(value.kind)) {

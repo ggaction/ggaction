@@ -120,7 +120,7 @@
   {
     "id": "readme-immutable-branches",
     "file": "../README.md",
-    "contains": "const checkpoint = editableChart()",
+    "contains": "const checkpoint = chart()",
     "mode": "continuation",
     "environment": "node-esm",
     "rendering": "authoring-only",
@@ -130,7 +130,8 @@
     "expect": {
       "mark": "scatterPlot",
       "items": 3
-    }
+    },
+    "importChart": true
   },
   {
     "id": "facet-axis-gaps",
@@ -1102,7 +1103,7 @@
     "contains": "const sumBars = meanBars",
     "mode": "complete",
     "environment": "node-esm",
-    "result": "sumBars, sumFromStart, recolored",
+    "result": "sumBars, sumFromStart, recolored, gradient, quantized",
     "prerequisites": "Run this standalone ES module; all data and imports are included.",
     "rendering": "authoring-only",
     "checks": [
@@ -1111,6 +1112,17 @@
           "sumBars",
           "sumFromStart"
         ]
+      },
+      {
+        "refuses": {
+          "result": "gradient",
+          "action": "editColorScale",
+          "options": {
+            "type": "quantize"
+          },
+          "reason": "legend-not-kept",
+          "use": "removeLegend"
+        }
       }
     ]
   },

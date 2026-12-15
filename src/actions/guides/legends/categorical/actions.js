@@ -425,6 +425,14 @@ function resolveRawLegendCreationPlan(program, args = {}, layers = program.seman
         : { ...common, channels: [channel] }, layers).steps);
     return { steps, finish: "always" };
   }
+  // A gradient explains the colour alone: the layer's other legend channels
+  // (a size field beside a quantitative colour) are explained by blocks of
+  // their own, as when the author names them.
+  const besideGradient = channels === undefined && continuousColor && seriesMark
+    ? ["size", "opacity", "strokeWidth"].filter(channel => continuousColor.encoding?.[channel]?.scale !== undefined) : [];
+  if (besideGradient.length > 0) {
+    return resolveRawLegendCreationPlan(program, { ...args, channels: ["color", ...besideGradient] }, layers);
+  }
   if (
     (channels?.length === 1 && channels[0] === "color" && continuousColor) ||
     (channels === undefined && continuousColor)

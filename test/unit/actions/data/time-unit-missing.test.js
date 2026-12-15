@@ -4,6 +4,7 @@ import { chart } from "../../../../src/index.js";
 import { chart as basicChart } from "../../../../src/basic.js";
 import { serializeProgram, deserializeProgram } from "../../../../src/persistence.js";
 import { deriveTimeUnitRows } from "../../../../src/grammar/timeUnit.js";
+import { hasAction } from "../../../../src/core/programActions.js";
 
 const options = { id: "buckets", field: "date", unit: "year", as: "bucket", missing: "null" };
 const dataset = (p, id = "buckets") => p.semanticSpec.datasets.find(d => d.id === id);
@@ -24,7 +25,7 @@ test("nullable calendar buckets retain raw rows, optional fields and numeric lin
   assert.deepEqual(field.lineage.inputs, [{ data: "raw", field: "date" }]);
   assert.equal(serializeProgram(source), before);
   assert.deepEqual(dataset(deserializeProgram(serializeProgram(p))), d);
-  assert.equal(typeof basicChart().createTimeUnitData, "undefined");
+  assert.equal(hasAction(basicChart(), "createTimeUnitData"), false);
 });
 
 test("all-null numeric schemas and weekday policies survive editable restoration", () => {

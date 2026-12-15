@@ -1,4 +1,4 @@
-import { requireStringValue as nonEmptyField } from "../core/validation.js";
+import { requireStringValue as nonEmptyField, unknownOption } from "../core/validation.js";
 import { cloneAndFreeze, isPlainObject } from "../core/immutable.js";
 import { annotateError, exactlyOneOf } from "../core/diagnostics.js";
 import { isNominalValue, readNominalField } from "./scales/fields.js";
@@ -52,7 +52,7 @@ export function normalizeCategoryOrder({ values, by, direction } = {}) {
     }
     const unknown = Object.keys(by).find(key => !["field", "aggregate"].includes(key));
     if (unknown !== undefined) {
-      throw new Error(`Unknown category summary property "${unknown}".`);
+      throw unknownOption(new Error(`Unknown category summary property "${unknown}".`), unknown);
     }
     // A count counts the rows of each category, whichever field it names.
     if (by.aggregate === "count") return cloneAndFreeze({ by: "count", direction: direction ?? "ascending" });

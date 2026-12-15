@@ -5,13 +5,14 @@ import { serializeProgram, deserializeProgram } from "../../../src/persistence.j
 import { prepareAxisLabelLines, prepareAxisLabelLayout, resolvePreparedAxisLabelLayout } from "../../../src/materialization/axisLabelLayout.js";
 import { valuesFromTickConfig } from "../../../src/materialization/guides/tickValues.js";
 import { resolveCartesianAxisFrameBounds } from "../../../src/materialization/coordinateBounds.js";
+import { within } from "../../support/numeric-assertions.js";
 
 const style = { fontSize: 10, fontFamily: "Fixture", fontWeight: "normal", rotation: 0 };
 const profile = measurements => ({ schemaVersion: 1, measurements: measurements.map(([text, width]) => ({ ...style, fontWeight: 400, text, width })) });
 const source = (extra = {}) => ({ values: [0, 10], scale: { type: "linear", domain: [0, 10], range: [20, 120] },
   config: { ...style, position: "bottom", offset: 7, format: "auto" }, channel: "x",
   bounds: { x: 20, y: 30, width: 100, height: 80 }, profile: profile([["0", 20], ["10", 40]]), ...extra });
-const close = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-10, `${actual} != ${expected}`);
+const close = within(1e-10);
 
 test("prepared flush layout keeps exact raw positions while moving measured text inside its scale span", () => {
   const args = source(), before = structuredClone(args);

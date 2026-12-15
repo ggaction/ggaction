@@ -29,7 +29,7 @@ export function createCarsErrorBarOverlay(cars) {
     .encodeX({ field: "Origin", fieldType: "ordinal" })
     .encodeY({ field: "Acceleration" })
     .encodeColor({ field: "Origin" })
-    .encodeRadius({ value: 3 })
+    .encodePointRadius({ value: 3 })
     .encodeOpacity({ value: 0.18 })
     .createErrorBar()
     .createGuides({ legend: false })

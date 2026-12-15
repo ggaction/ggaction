@@ -6,6 +6,7 @@ import { serializeProgram, deserializeProgram } from "../../../src/persistence.j
 import { encodeValue, decodeValue } from "../../../src/persistence/codec.js";
 import { contourDensityInput } from "../../../src/grammar/contour/input.js";
 import { resolveContourResource } from "../../../src/selectors/contours.js";
+import { hasAction } from "../../../src/core/programActions.js";
 
 const grid = { origin: [0, 0], dx: 1, dy: 1, width: 3, height: 3, values: [0, 0, 0, 0, 2, 0, 0, 0, 0] };
 const rows = [{ id: "a", x: 0, y: 0, w: 1 }, { id: "b", x: 1, y: 1, w: 2 }];
@@ -29,7 +30,7 @@ test("inline contours store one authoritative grid and preserve exact rings thro
   assert.equal(get(restored.editContourData({ thresholds: [1, 2] })).revision, 1);
   assert.equal(program.trace.children.at(-1).op, "createContourData");
   assert.equal(program.trace.children.at(-1).children[0].op, "editSemantic");
-  for (const name of ["createContourData", "createDensityContourData", "editContourData"]) assert.equal(basicChart()[name], undefined);
+  for (const name of ["createContourData", "createDensityContourData", "editContourData"]) assert.equal(hasAction(basicChart(), name), false);
 });
 
 test("density contours retain all row keys and source revisions recompute their scalar values", () => {

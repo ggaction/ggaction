@@ -1,3 +1,4 @@
+import { unknownOption } from "./validation.js";
 import { normalizeCompositionShares } from "./compositionScales.js";
 import { normalizeFacetGap } from "./facetGap.js";
 import { normalizeFacetAxes } from "./facetAxisPolicy.js";
@@ -39,7 +40,7 @@ function validateFacetSpec(compositionSpec) {
     key => !facetKeys.includes(key)
   );
   if (unknownFacet !== undefined) {
-    throw new Error(`Unknown compositionSpec.facet property "${unknownFacet}".`);
+    throw unknownOption(new Error(`Unknown compositionSpec.facet property "${unknownFacet}".`), unknownFacet);
   }
   for (const property of ["data"]) {
     if (
@@ -82,7 +83,7 @@ function validateFacetSpec(compositionSpec) {
     const gridKeys = ["rows", "columns", "combinations", "cells"];
     const unknownGrid = Object.keys(grid).find(key => !gridKeys.includes(key));
     if (unknownGrid !== undefined) {
-      throw new Error(`Unknown compositionSpec.facet.grid property "${unknownGrid}".`);
+      throw unknownOption(new Error(`Unknown compositionSpec.facet.grid property "${unknownGrid}".`), unknownGrid);
     }
     for (const role of ["rows", "columns"]) {
       const value = grid[role];
@@ -294,7 +295,7 @@ export function ownCompositionSpec(compositionSpec, children) {
   ];
   const unknown = Object.keys(compositionSpec).find(key => !allowed.includes(key));
   if (unknown !== undefined) {
-    throw new Error(`Unknown compositionSpec property "${unknown}".`);
+    throw unknownOption(new Error(`Unknown compositionSpec property "${unknown}".`), unknown);
   }
   if (typeof compositionSpec.id !== "string" || compositionSpec.id.length === 0) {
     throw new TypeError("compositionSpec.id must be a non-empty string.");

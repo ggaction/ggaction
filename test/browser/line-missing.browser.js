@@ -7,11 +7,12 @@ import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 import { startStaticServer } from "../support/static-server.js";
 import { openBrowserPage, assertNoBrowserErrors, closeBrowserWithEvidence } from "../support/browser.js";
+import { repositoryOutputPath } from "../support/test-output.js";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 test("direct line gaps agree in browser Canvas and independently inspected SVG geometry", async () => {
   try {
-  const directory = await mkdtemp(path.join(root, ".artifacts/line-gap-browser-"));
+  const directory = repositoryOutputPath("line-gap-browser");
   const server = await startStaticServer(root, { dependencies: "repository" });
   const browser = await chromium.launch({ headless: true });
   let context;

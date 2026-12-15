@@ -1,11 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { prepareTimelineSchedule as prepare, sampleTimelineSchedule as sample, timelineMarkerCrossings as crossing } from '../../../src/grammar/animation/timeline.js';
+import { within } from "../../support/numeric-assertions.js";
 
 const frame = (timeMs, value) => ({ timeMs, value, easingToNext: 'linear' });
 const track = (start = 0, end = 100, extra = {}) => ({ target: 'point:a', property: 'opacity', kernel: 'number', keyframes: [frame(start, 10), frame(end, 30)], ...extra });
 const schedule = (tracks = [track()], extra = {}) => prepare({ durationMs: 100, tracks, ...extra });
-const close = (a, b) => assert.ok(Math.abs(a - b) < 1e-10, `${a} vs ${b}`);
+const close = within(1e-10);
 
 test('a timeline samples independent literal linear anchors and clamps both sides', () => {
   const plan = schedule();

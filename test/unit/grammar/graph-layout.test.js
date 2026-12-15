@@ -5,6 +5,7 @@ import { createGraphModel } from "../../../src/grammar/graph/model.js";
 import { layoutGraphFixed, layoutGraphCircular } from "../../../src/grammar/graph/layout.js";
 import { graphNodes, graphEdges, nodeTokens } from "../../oracles/graph.js";
 import { fixedPoints, cardinalCircle, triangleCircle, repeatedRotationCircle } from "../../oracles/graph-layout.js";
+import { within } from "../../support/numeric-assertions.js";
 
 const make = () => normalizeObservedGraph(graphNodes, graphEdges, { directed: true });
 const empty = () => normalizeObservedGraph([], [], { directed: false });
@@ -12,7 +13,7 @@ const isolate = count => normalizeObservedGraph(Array.from({ length: count }, (_
 const fixed = () => nodeTokens.map((key, index) => ({ key, x: fixedPoints[index][0], y: fixedPoints[index][1] }));
 const circular = { center: [10, 20], radius: 5, startAngle: 0 };
 const coordinates = result => result.nodes.map(({ x, y }) => [x, y]);
-const close = (actual, expected) => assert.ok(Math.abs(actual - expected) <= 1e-11 * Math.max(1, Math.abs(expected)), `${actual} != ${expected}`);
+const close = within(1e-11, { relative: true });
 
 test("fixed graph positions bind exact opaque keys and retain canonical graph order", () => {
   const model = make(), positions = fixed().reverse(), before = structuredClone({ model, positions });

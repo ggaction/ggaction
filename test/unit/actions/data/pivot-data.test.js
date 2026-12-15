@@ -5,6 +5,7 @@ import { chart as basicChart } from "../../../../src/basic.js";
 import { serializeProgram, deserializeProgram } from "../../../../src/persistence.js";
 import { getErrorDetails } from "../../../../src/diagnostics.js";
 import { action } from "../../../../src/extension.js";
+import { hasAction } from "../../../../src/core/programActions.js";
 
 const rows = [{ group: "A", key: "x", value: 1 }, { group: "A", key: "x", value: 2 },
   { group: "A", key: "y", value: null }, { group: "B", key: "y", value: 4 }];
@@ -89,8 +90,8 @@ test("nested pivot creation leaves ownership to its aggregate caller", () => {
 
 test("pivot is Full-only and Basic rejects even a valid generic transform", () => {
   const p = basicChart().createData({ id: "raw", values: rows }), before = JSON.stringify(p);
-  assert.equal(p.createPivotData, undefined);
-  assert.equal(p.editPivotData, undefined);
+  assert.equal(hasAction(p, "createPivotData"), false);
+  assert.equal(hasAction(p, "editPivotData"), false);
   assert.equal(p.materializePivotData, undefined);
   assert.throws(() => p.createDerivedData({ id: "wide", source: "raw", transform: data(pivot(), "wide").transform }), /Unsupported dataset transform "pivot"/);
   assert.equal(JSON.stringify(p), before);

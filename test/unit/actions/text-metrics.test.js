@@ -7,6 +7,7 @@ import { normalizeTextMetricProfile } from "../../../src/core/textMetricProfile.
 import { serializeProgram, deserializeProgram } from "../../../src/persistence.js";
 import { renderToSVG } from "../../../src/renderers/svg.js";
 import { buildActionRelationshipPrograms } from "../../../scripts/action-relationship-source.js";
+import { hasAction } from "../../../src/core/programActions.js";
 
 const empty = { schemaVersion: 1, id: "host", measurements: [] };
 const measurement = (text, width, overrides = {}) => ({ text, width,
@@ -57,7 +58,7 @@ test("profiles applied before authoring persist through title edits and Canvas r
   const q=p.editCanvas({width:520}).editTitle({text:"Alpha"});
   assert.equal((q.graphicSpec.objects.chartTitle.items?.length ?? 1),1);
   assert.equal(q.materializationConfigs.textMetrics.id,"host");
-  assert.equal(basicChart().applyTextMetrics,undefined);
+  assert.equal(hasAction(basicChart(), "applyTextMetrics"), false);
 });
 
 test("composition metrics propagate to nested children and newly replaced children", () => {
@@ -135,7 +136,7 @@ test("Full compositions adopt Basic children for measured layout without changin
   const parent=hconcat({programs:[{id:"basic",program:basic},{id:"full",program:chart().createCanvas({width:300,height:200})}]});
   const next=parent.applyTextMetrics({profile});
   assert.equal(typeof next.children.basic.removeTextMetrics,"function");
-  assert.equal(basic.applyTextMetrics,undefined);
+  assert.equal(hasAction(basic, "applyTextMetrics"), false);
   assert.equal(svg(next.children.basic),svg(basic));
   assert.equal(svg(next.removeTextMetrics()),svg(parent));
   assert.equal(next.insertCompositionChild({id:"inserted",program:basic}).children.inserted.materializationConfigs.textMetrics.id,"host");

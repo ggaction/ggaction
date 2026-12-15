@@ -98,7 +98,7 @@ preserves its remaining shape legend.
 | `position` | four outside edges or `top-left/top-right/bottom-left/bottom-right` inside the plot | `"right"` |
 | `blockLayout` | `"row"`, `"column"`, or `"wrap"`; layout of all blocks owned by one target | existing edge flow; new corner group uses row |
 | `at` | finite `{ x, y }`; occupied group top-left relative to the plot | no free anchor |
-| `layout` | categorical `"edge"` or `"legacy-bottom"` | `"edge"` |
+| `layout` | categorical `"edge"` | `"edge"` |
 | `align` | `"left"`, `"center"`, or `"right"` | `"center"` |
 | `direction` | `"horizontal"` or `"vertical"` | `"vertical"` at either side; `"horizontal"` at top/bottom |
 | `columns` | positive integer | all items in one row at top |
@@ -164,11 +164,12 @@ const program = chart()
   });
 ```
 
-Categorical legends use `layout: "edge"` by default, including a bottom legend
-with no other layout options. To preserve the former compact single row anchored
-near the Canvas bottom edge, specify both `position: "bottom"` and
-`layout: "legacy-bottom"`. This mode keeps labels at Canvas height minus 28 and
-the title at height minus 52. It supports alignment, item gap, symbols, styles,
+Categorical legends use `layout: "edge"`, including a bottom legend with no
+other layout options. A program saved with the former `layout: "legacy-bottom"`
+(a compact single row anchored near the Canvas bottom edge) still loads and
+draws as saved, and the word is still read when written, but it is not a layout
+for new charts: `editLegend({ layout: "edge" })` replaces it. That mode keeps
+labels at Canvas height minus 28 and the title at height minus 52. It supports alignment, item gap, symbols, styles,
 and borders; columns, vertical direction, a left title, or a custom plot offset
 require `layout: "edge"`. Layout mode is preserved by edits and replay.
 Large text or symbols that overlap the fixed title row, cross the plot, or

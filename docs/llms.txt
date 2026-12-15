@@ -192,13 +192,31 @@ requirements after resolving each part.
 - Exact public ChartProgram declaration: ./types/program.d.ts
 - Revise a Chart by Appending Calls: ./revise-by-appending/
 - Tutorials: ./tutorials/
+- Choose the Right Authoring Level: ./tutorials/hierarchical-authoring/
+- Horizon Chart Tutorial: ./tutorials/horizon/
+- Error Band Chart Tutorial: ./tutorials/error-band/
+- Empirical Cumulative Distribution Plots: ./tutorials/ecdf/
+- Dot, Lollipop, and Dumbbell Plots: ./tutorials/endpoint-plots/
 - Polar Lines and Radar Tutorial: ./tutorials/polar-lines/
 - Polar Arc Tutorial: ./tutorials/polar-arcs/
 - Area and Series Layout: ./tutorials/area-layout/
-- Horizon Chart Tutorial: ./tutorials/horizon/
-- Error Band Chart Tutorial: ./tutorials/error-band/
-- Dot, Lollipop, and Dumbbell Plots: ./tutorials/endpoint-plots/
-- Empirical Cumulative Distribution Plots: ./tutorials/ecdf/
+- Draw Geometry on a Map: ./tutorials/geographic-marks/
+- Hierarchy Tutorial: ./tutorials/hierarchy/
+- Partition Tutorial: ./tutorials/partition/
+- Graph Tutorial: ./tutorials/graphs/
+- Bundle Existing Graph Edges: ./tutorials/edge-routes/
+- Draw Conserved Flows: ./tutorials/flows/
+- Draw Levels, Bands and Density: ./tutorials/contours/
+- Place Observations on a Calendar: ./tutorials/calendar/
+- Show open, high, low and close: ./tutorials/ohlc/
+- Show contributions and totals: ./tutorials/waterfall/
+- Show Width Along a Series: ./tutorials/trail/
+- Combine Values and Small Charts in a Table: ./tutorials/table/
+- Compare Ordered Stages: ./tutorials/pyramid/
+- Image Assets Tutorial: ./tutorials/image-assets/
+- Prepared Fonts Tutorial: ./tutorials/font-assets/
+- Fit Labels Inside a Fixed Canvas: ./tutorials/responsive-guides/
+- Arrange Nested Panels with Shared Guides: ./tutorials/nested-responsive/
 - Marginal Distribution Recipe: ./recipes/marginal/
 - Bullet Comparison Recipe: ./recipes/bullet/
 - Combo Chart Recipe: ./recipes/combo/
@@ -290,25 +308,8 @@ requirements after resolving each part.
 - Apply, override, and remove a theme: ./recipes/apply-custom-theme/
 - Revise facet source and shared guides: ./recipes/edit-facet-source/
 - Remove resources in dependency order: ./recipes/remove-dependent-resources/
-- Choose the Right Authoring Level: ./tutorials/hierarchical-authoring/
 - Authoring Conventions: ./concepts/authoring-conventions/
 - Data Grain and Statistical Policies: ./api/data/policies/
 - Choose a Chart: ./api/chart-picker/
+- Migrating to 0.0.30: ./migrating-to-0.0.30/
 - Complete Axes and Labels: ./api/axes/complete/
-- Image Assets Tutorial: ./tutorials/image-assets/
-- Prepared Fonts Tutorial: ./tutorials/font-assets/
-- Hierarchy Tutorial: ./tutorials/hierarchy/
-- Graph Tutorial: ./tutorials/graphs/
-- Bundle Existing Graph Edges: ./tutorials/edge-routes/
-- Partition Tutorial: ./tutorials/partition/
-- Draw Conserved Flows: ./tutorials/flows/
-- Draw Levels, Bands and Density: ./tutorials/contours/
-- Fit Labels Inside a Fixed Canvas: ./tutorials/responsive-guides/
-- Place Observations on a Calendar: ./tutorials/calendar/
-- Arrange Nested Panels with Shared Guides: ./tutorials/nested-responsive/
-- Draw Geometry on a Map: ./tutorials/geographic-marks/
-- Compare Ordered Stages: ./tutorials/pyramid/
-- Show open, high, low and close: ./tutorials/ohlc/
-- Show contributions and totals: ./tutorials/waterfall/
-- Show Width Along a Series: ./tutorials/trail/
-- Combine Values and Small Charts in a Table: ./tutorials/table/

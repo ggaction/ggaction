@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { chart } from "../../src/index.js";
+import { hasAction } from "../../src/core/programActions.js";
 import { chart as basicChart } from "../../src/basic.js";
 import { BasicChartProgram } from "../../src/BasicChartProgram.js";
 import { getDatasetSchema, getPlotComposition, inspectProgram, listPlots } from "../../src/inspection.js";
@@ -52,10 +53,13 @@ test("one role map names the fields of every plot kind", () => {
   assert.equal(scatter.roles.color, "g");
 });
 
-test("a mark built from encoders is listed without a plot record and with its mark editor", () => {
-  const [plot] = listPlots(base().createPointMark({ id: "p" }).encodeX({ field: "u" }).encodeY({ field: "v" }));
+test("a mark built from encoders is listed without a plot record and with the plot editor that revises it", () => {
+  const program = base().createPointMark({ id: "p" }).encodeX({ field: "u" }).encodeY({ field: "v" });
+  const [plot] = listPlots(program);
   assert.equal(plot.recorded, false);
-  assert.equal(plot.edit.plot, "editPointMark");
+  assert.equal(plot.edit.plot, "editPlot");
+  const edited = program[plot.edit.plot]({ target: "p", color: "g" });
+  assert.equal(edited.semanticSpec.layers.find(layer => layer.id === "p").encoding.color.field, "g");
 });
 
 test("getPlotComposition tells a user summary from one the chart owns", () => {
@@ -150,13 +154,15 @@ test("loading refuses a trace action this version does not have", () => {
   });
 });
 
-test("a Basic program's snapshot loads as a full program with the same state", () => {
+test("a Basic program's snapshot loads as a Basic program with the same state and continues in the full entry", () => {
   const basic = basicChart().createCanvas().createData({ id: "d", values: rows }).createScatterPlot({ id: "s", x: "u", y: "v" });
   const text = serializeProgram(basic);
-  assert.equal(JSON.parse(text).entry, undefined);
+  assert.equal(JSON.parse(text).entry, "basic");
   const restored = deserializeProgram(text);
-  assert.equal(typeof restored.editYScale, "function");
+  assert.equal(hasAction(restored, "editYScale"), false);
   assert.equal(serializeProgram(restored), text);
+  assert.equal(hasAction(chart(restored), "editYScale"), true);
+  assert.equal(chart(restored).editYScale({ zero: true }).semanticSpec.layers.length, 1);
 });
 
 test("getDatasetSchema without a dataset id is a typed refusal", () => {

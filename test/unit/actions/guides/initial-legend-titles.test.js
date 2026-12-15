@@ -79,7 +79,7 @@ test("invalid initial legend titles fail atomically and hidden titles survive fa
   for (const kind of kinds) {
     const base = source(kind);
     const before = serializeProgram(base);
-    for (const title of [true, null, "", 0]) assert.throws(() => base.createLegend({ title }), /title/i, kind);
+    for (const title of [true, "", 0]) assert.throws(() => base.createLegend({ title }), /title/i, kind);
     assert.equal(serializeProgram(base), before);
   }
   const faceted = source("color").createLegend({ title: false }).facet({ field: "group", guides: { legend: "shared" } });

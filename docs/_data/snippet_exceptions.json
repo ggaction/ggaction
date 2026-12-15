@@ -8,7 +8,7 @@
   },
   {
     "id": "README.md#revise-by-appending-calls:1",
-    "sha256": "998a7a9e0ab2ac5d13b0e91a4efbd82be912c9975cb53079f429ee89409b3388",
+    "sha256": "ab5711af0e5cbc567f0512853879612e4ee089f93da9ab1c8d5a2d853c47a5ec",
     "mode": "contextual-fragment",
     "owner": "README.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Revise by appending calls\" on README.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
@@ -2520,6 +2520,13 @@
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Compare chart meaning\" on docs/inspection.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
+    "id": "docs/inspection.md#list-every-resource-with-its-editor:1",
+    "sha256": "bae7a1930e3e1357bb8781da3f34ce810af72201217931c7bd5becf537baff1e",
+    "mode": "contextual-fragment",
+    "owner": "docs/inspection.md",
+    "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"List every resource with its editor\" on docs/inspection.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
+  },
+  {
     "id": "docs/llm-authoring.md#complete-program-bootstrap:1",
     "sha256": "c1800c6d8efe5c91fc7ac9c2528c59833fd8e551352d6b87412a65afe576c0ce",
     "mode": "contextual-fragment",
@@ -2731,7 +2738,7 @@
   },
   {
     "id": "docs/tutorials/density-area.md#move-and-wrap-the-title:1",
-    "sha256": "a16700a26d759f1f8058fd2a58cb393a7aaf69a0de14172b7cbe7f37e6e2a67f",
+    "sha256": "b2845ccfcb1b3f58f285c4837e9f8a2b67e87d03890974a4fb5e9a37c92f0323",
     "mode": "contextual-fragment",
     "owner": "docs/tutorials/density-area.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Move and wrap the title\" on docs/tutorials/density-area.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
@@ -2955,21 +2962,21 @@
   },
   {
     "id": "docs/tutorials/scatterplot.md#reassign-encodings:1",
-    "sha256": "5a8dd617b9cab2050152b4684a486643e10b4807125d38bada96df2c2247d963",
+    "sha256": "8e81bd7fcb5cc794b2b4562fda287f6b676613d71700a621293ac3655ae48a4c",
     "mode": "contextual-fragment",
     "owner": "docs/tutorials/scatterplot.md",
     "reason": "Alternative program over the tutorial's loaded cars rows. Run during review with the repository cars rows that have every reassigned field; the explicit margins leave room for both axis titles, which the former 30-pixel margin did not."
   },
   {
     "id": "docs/tutorials/scatterplot.md#continuous-appearance-variants:1",
-    "sha256": "530a0c5b981e36c0eefa223d9e4e3dd0e5e205acfe9472aafcd8da32b48418c9",
+    "sha256": "9bbd1356a16de966a23e2a82703f590eb08a5043f64d6ab54a644cb076510b83",
     "mode": "contextual-fragment",
     "owner": "docs/tutorials/scatterplot.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Continuous appearance variants\" on docs/tutorials/scatterplot.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
   },
   {
     "id": "docs/tutorials/scatterplot.md#continuous-appearance-variants:2",
-    "sha256": "b8200028ec43a58d336cfc976bf173bd6ea423217f3dbff160a8beb3375c4593",
+    "sha256": "b72d0bcaabe9e7c3c75373dbd7b6d47cb41bfecfd17b8474cb46eb69ec48c8be",
     "mode": "contextual-fragment",
     "owner": "docs/tutorials/scatterplot.md",
     "reason": "Not a standalone executable contract. Requires the imports, resource state, and branch in \"Continuous appearance variants\" on docs/tutorials/scatterplot.md. Review this context when editing; register a fixture in snippet_cases.json to claim execution coverage."
@@ -3130,7 +3137,7 @@
   },
   {
     "id": "docs/getting-started.md#5-save-it-as-an-image:2",
-    "sha256": "272e622e54f42acee847363da59a1f4d9cf85caf6041243a19d2a0d4860a345b",
+    "sha256": "91fc69f1a59dd97874b54c5cf11310adf83863b8386556e7eaa1f125f237eb9c",
     "mode": "contextual-fragment",
     "owner": "docs/getting-started.md",
     "reason": "Complete Node.js script that reads public/cars.json from the project created in step 1 and writes cars.png with the optional native Canvas peer; the same program renders to PNG in the documentation image generator."

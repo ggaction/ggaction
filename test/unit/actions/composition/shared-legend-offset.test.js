@@ -28,7 +28,10 @@ for(const facet of [false,true])test(`shared legend offsets validate visible com
 test('a standalone collision still rejects atomically, and a shared legend moves clear of what it would stand on',async()=>{
  const {prepareCompositionSnapshots}=await import('../../../../src/materialization/composition.js');
  const child=unit();
- assert.throws(()=>child.editLegend({target:'p',channel:'color',position:'bottom',offset:16,alongOffset:0}),/overlap/);
+ // A strict Canvas keeps the offset and refuses; around an exact plot the offset is a minimum.
+ const strict=child.editCanvas({layout:'strict',width:674,height:674});
+ assert.throws(()=>strict.editLegend({target:'p',channel:'color',position:'bottom',offset:16,alongOffset:0}),/overlap/);
+ assert.doesNotThrow(()=>child.editLegend({target:'p',channel:'color',position:'bottom',offset:16,alongOffset:0}));
  const p=hconcat({programs:[{id:'a',program:child},{id:'b',program:child}],share:{color:true}});
  const target=['a','b'].map(id=>({childPath:[id],id:'p'}));
  const q=p.editLegend({target,channel:'color',position:'bottom',offset:16,alongOffset:0});

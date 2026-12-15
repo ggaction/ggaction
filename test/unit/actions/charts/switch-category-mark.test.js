@@ -3,6 +3,7 @@ import test from "node:test";
 
 import { chart } from "ggaction";
 import { chart as basic } from "ggaction/basic";
+import { hasAction } from "../../../../src/core/programActions.js";
 
 const rows = [
   { team: "A", score: 3 }, { team: "A", score: 7 }, { team: "B", score: 8 }
@@ -18,7 +19,7 @@ function bars() {
 }
 
 test("the full program switches geometry without rebuilding a summary or losing its order", () => {
-  assert.equal(basic().switchCategoryMark, undefined);
+  assert.equal(hasAction(basic(), "switchCategoryMark"), false);
   const start = bars().orderCategories({
     target: "teams", channel: "x", by: { field: "value", aggregate: "sum" }, direction: "ascending"
   });

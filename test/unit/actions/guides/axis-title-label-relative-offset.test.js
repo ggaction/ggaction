@@ -6,6 +6,7 @@ import { serializeProgram, deserializeProgram } from "../../../../src/persistenc
 import { decodeValue, encodeValue } from "../../../../src/persistence/codec.js";
 import { resolveConcreteGraphicBounds } from "../../../../src/grammar/schemas/graphicBounds.js";
 import { buildNumericTitleReference, buildRelativeTitleFacet } from "../../../support/axis-title-label-relative.js";
+import { within } from "../../../support/numeric-assertions.js";
 
 const relative = gap => ({ from: "labels", gap });
 const rows = [{ x: 0, y: 0, panel: "A" }, { x: 1, y: 4.3, panel: "A" },
@@ -25,7 +26,7 @@ function gap(p, channel, side, axisId = channel) {
       : side === "right" ? tb.left - Math.max(...lb.map(b => b.right))
         : Math.min(...lb.map(b => b.left)) - tb.right;
 }
-function close(a, b) { assert.ok(Math.abs(a - b) < 1e-10, `${a} != ${b}`); }
+const close = within(1e-10);
 // Where its side of the axis shows no label ink, a title measured from its
 // labels is measured from what the axis still draws there: the end of its
 // ticks (6 long), or the axis line at the plot edge (200 and 800 here).
@@ -161,7 +162,7 @@ test("closed relative shape, finite bounds and persistence reject malformed inpu
   const p = base().createYAxis(), before = serializeProgram(p);
   for (const offset of [{}, { from: "labels" }, { gap: 1 }, { from: "plot", gap: 1 },
     { from: "labels", gap: -1 }, { from: "labels", gap: NaN }, { from: "labels", gap: Infinity },
-    { from: "labels", gap: "1" }, { from: "labels", gap: 1, extra: 1 }, [], null, "labels"]) {
+    { from: "labels", gap: "1" }, { from: "labels", gap: 1, extra: 1 }, [], "labels"]) {
     assert.throws(() => p.editYAxisTitle({ offset }));
   }
   // "auto" is the reset word: on a title no offset was stated for it changes nothing.

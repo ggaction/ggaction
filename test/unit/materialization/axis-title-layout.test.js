@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { axisTitleBounds, assertLabelRelativeTitleSide, resolveInferredAxisTitleOffset,
   resolveLabelRelativeAxisTitleOffset } from "../../../src/materialization/guides/axisTitleLayout.js";
+import { within } from "../../support/numeric-assertions.js";
 
 const frame = Object.freeze({ x: 100, y: 100, width: 200, height: 100 });
 const profile = Object.freeze({ schemaVersion: 1, id: "exact-title", measurements: [
@@ -9,7 +10,7 @@ const profile = Object.freeze({ schemaVersion: 1, id: "exact-title", measurement
 ] });
 const style = Object.freeze({ fontFamily: "sans-serif", fontSize: 10, fontWeight: 400, rotation: 0, at: "center" });
 const scale = Object.freeze({ type: "linear", domain: [0, 1], range: [100, 300] });
-const close = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-10, `${actual} != ${expected}`);
+const close = within(1e-10);
 const input = (position = "bottom") => ({ channel: position === "top" || position === "bottom" ? "x" : "y",
   config: { ...style, position, offset: { from: "labels", gap: 7 }, rotation: position === "left" ? -Math.PI / 2 : position === "right" ? Math.PI / 2 : 0 },
   text: "T", profile, frame, along: 200, scale, canvas: { width: 400, height: 400 },

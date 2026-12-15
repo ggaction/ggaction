@@ -203,6 +203,11 @@ export function registerRebuildingEditor(operation) {
   REBUILDING_EDITORS.add(operation);
 }
 
+/** Whether `operation` revises a plot by rebuilding it from its recorded request. */
+export function isRebuildingEditor(operation) {
+  return REBUILDING_EDITORS.has(operation);
+}
+
 function recordRevision(creators, { encoder = false } = {}) {
   return (result, { source, args }) => {
     if (source.actionStack.length !== 0) return result;

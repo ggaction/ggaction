@@ -7,12 +7,12 @@ import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 import { startStaticServer } from "../support/static-server.js";
 import { openBrowserPage, assertNoBrowserErrors, closeBrowserWithEvidence } from "../support/browser.js";
+import { repositoryOutputPath } from "../support/test-output.js";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 let directory, server, browser;
 test.before(async () => {
-  await mkdir(path.join(root, ".artifacts"), { recursive: true });
-  directory = await mkdtemp(path.join(root, ".artifacts/plot-border-dom-"));
+  directory = repositoryOutputPath("plot-border-dom");
   await writeFile(path.join(directory, "index.html"), '<!doctype html><html><body><canvas aria-label="Plot border geometry"></canvas><div id="svg"></div><p id="status">Ready</p></body></html>');
   server = await startStaticServer(root, { dependencies: "repository" });
   browser = await chromium.launch({ headless: true });

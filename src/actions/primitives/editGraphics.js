@@ -2,7 +2,7 @@ import { annotateError } from "../../core/diagnostics.js";
 import { validateGeoGraphicCapacity } from "../../grammar/geo/capacity.js";
 import { validateGraphicIdentity, graphicIdentityId } from "../../grammar/schemas/graphicIdentity.js";
 import { validateGraphicClip } from "../../grammar/schemas/graphicClip.js";
-import { validateGraphicItemLimit } from "../../core/validation.js";
+import { validateGraphicItemLimit, unknownOption } from "../../core/validation.js";
 import { stagedClosedAction } from "../../core/action.js";
 import { mapStages, STAGE_ROWS } from "../../core/stages.js";
 import { cloneAndFreeze, freezeOwned, isPlainObject } from "../../core/immutable.js";
@@ -30,7 +30,7 @@ function validateCollectionItem(item, ownerId, index) {
     throw new TypeError(`collection.items[${index}] must be a plain object.`);
   }
   const unknown = Object.keys(item).find(key => !["type", "properties", "identity"].includes(key));
-  if (unknown !== undefined) throw new Error(`Unknown collection item property "${unknown}".`);
+  if (unknown !== undefined) throw unknownOption(new Error(`Unknown collection item property "${unknown}".`), unknown);
   const type = validateGraphicType(item.type);
   if (!isPrimitiveDrawableGraphicType(type)) {
     throw new Error(`Collection item "${ownerId}:${index}" requires a primitive drawable type.`);

@@ -68,8 +68,17 @@ test('parallel axis edits, removal, recreation and dimension changes reflow titl
 });
 
 test('explicit offsets keep their meaning and reject overlapping non-Cartesian text atomically', () => {
+  // A strict Canvas keeps the offset as written and refuses the collision.
+  const strict = plots.parallel(chart().createCanvas({ layout: 'strict', width: 964, height: 754, margin: 220 }).createData({ values: rows }));
+  const strictOld = JSON.stringify(strict);
+  assert.throws(() => strict.editLegend({ target: 'plot', position: 'top', offset: 0 }), /overlap/);
+  assert.equal(JSON.stringify(strict), strictOld);
+  // Around an exact plot the authored offset is a minimum: the legend clears the axis text.
   const p = plots.parallel(base()); const old = JSON.stringify(p);
-  assert.throws(() => p.editLegend({ target: 'plot', position: 'top', offset: 0 }), /overlap/);
+  const raised = p.editLegend({ target: 'plot', position: 'top', offset: 0 });
+  const raisedBlocks = resolveGuideCollisionBlocks(raised.graphicSpec, raised.guideConfigs, undefined, raised.materializationConfigs.textMetrics);
+  const top = Math.min(...raisedBlocks.filter(b => b.kind === 'axis' && b.position === 'top').map(b => b.bounds.top));
+  assert.ok(Math.abs(top - raisedBlocks.find(b => b.kind === 'legend').bounds.bottom - 8) < 1e-7);
   assert.equal(JSON.stringify(p), old);
   const separated = p.editLegend({ target: 'plot', position: 'top', offset: 90 });
   const legend = resolveGuideCollisionBlocks(separated.graphicSpec, separated.guideConfigs).find(b => b.kind === 'legend');

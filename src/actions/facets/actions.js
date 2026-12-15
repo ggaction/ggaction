@@ -1,3 +1,4 @@
+import { hasAction } from "../../core/programActions.js";
 import { hasPositionBinding, commonPositionBinding, uniquePositionBinding } from "../../core/encodingBindings.js";
 import { hierarchyFacetSource } from "../../selectors/hierarchy.js";
 import { adoptSelectionResources } from "../primitives/resourceState.js";
@@ -1225,7 +1226,7 @@ export const editFacetSource = /* @__PURE__ */ closedAction(
       validateOptionObject(args.action, ["method", "options"], "editFacetSource action");
       const method = validateNonEmptyString(args.action.method, "editFacetSource action method");
       let unit = facetUnitTemplate(this, true);
-      const metadata = typeof unit[method] === "function" ? getWrappedActionMetadata(unit[method]) : undefined;
+      const metadata = hasAction(unit, method) ? getWrappedActionMetadata(unit[method]) : undefined;
       if (!metadata || !SOURCE_ACTION_NAMES.has(method) || metadata.scope === "composition" ||
           /^(?:_|materialize|rematerialize|replay|editSemantic$|editGraphics$|createGraphics$)/.test(method)) {
         throw new Error("editFacetSource action requires a unit chart-authoring action.");

@@ -1,3 +1,4 @@
+import { hasAction } from "./programActions.js";
 const hasLayerId = (program, id) => program.semanticSpec.layers.some(layer => layer.id === id);
 
 // The parts a mark's config says it made for itself, each under the word its
@@ -85,13 +86,23 @@ export function ownership(program) {
  * its own mark editor: the plot's editor takes the plot's options. Only an
  * action the program has is named.
  */
+// Whether editPlot reads the mark `id` as a plot: the plot domain registers
+// the reader (selectors import no actions), so a mark built with encoders that
+// editPlot revises is named with editPlot, as a recorded plot is.
+let plotReader;
+export function registerPlotReader(reader) {
+  if (typeof reader !== "function") throw new TypeError("A plot reader must be a function.");
+  plotReader = reader;
+}
+
 export function markEditAction(program, id) {
-  const has = name => typeof program[name] === "function" ? name : undefined;
+  const has = name => hasAction(program, name) ? name : undefined;
   const layer = program.semanticSpec.layers.find(candidate => candidate.id === id);
   if (layer?.annotationAnchor !== undefined && has("editAnnotation")) return "editAnnotation";
   const root = plotOwner(program, id);
   const part = root !== id && layer?.source !== undefined;
-  if (!part && program.materializationConfigs?.plots?.[root] !== undefined && has("editPlot")) return "editPlot";
+  if (!part && has("editPlot") && (program.materializationConfigs?.plots?.[root] !== undefined ||
+    (root === id && plotReader?.(program, root) !== undefined))) return "editPlot";
   const type = layer?.mark?.type;
   return typeof type === "string" ? has(`edit${type[0].toUpperCase()}${type.slice(1)}Mark`) : undefined;
 }
@@ -246,12 +257,15 @@ export function defaultIdHolder(program, defaultId, sameRole = []) {
 export function datasetEditor(program, id) {
   const owner = chartOwnedDatasets(program).get(id);
   const dataset = datasetById(program, id);
-  const [use, call] = owner !== undefined
-    ? [markEditAction(program, owner), `({ target: "${owner}", ... })`]
+  const source = dataset === undefined || dataset.source !== undefined ? undefined
+    : program.semanticSpec.datasets.find(candidate => dataset.logicalId !== undefined &&
+      candidate.source === undefined && candidate.logicalId === dataset.logicalId && candidate.revision === 0)?.id ?? id;
+  const [use, call, address] = owner !== undefined
+    ? [markEditAction(program, owner), `({ target: "${owner}", ... })`, { target: owner }]
     : dataset === undefined ? []
-    : dataset.source !== undefined ? ["editDerivedData", `({ target: "${id}", definition })`]
-    : ["reviseData", `({ source: "${program.semanticSpec.datasets.find(candidate => dataset.logicalId !== undefined &&
-      candidate.source === undefined && candidate.logicalId === dataset.logicalId && candidate.revision === 0)?.id ?? id}", ... })`];
-  return use === undefined || typeof program[use] !== "function" ? {} : { use, call: `${use}${call}`, ...(owner === undefined ? {} : { target: owner }) };
+    : dataset.source !== undefined ? ["editDerivedData", `({ target: "${id}", definition })`, { target: id }]
+    : ["reviseData", `({ source: "${source}", ... })`, { source }];
+  return use === undefined || !hasAction(program, use) ? {}
+    : { use, call: `${use}${call}`, address, ...(owner === undefined ? {} : { target: owner }) };
 }
 

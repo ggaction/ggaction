@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { chart } from "../../../../src/index.js";
 import { getErrorDetails } from "../../../../src/diagnostics.js";
+import { annotateError } from "../../../../src/core/diagnostics.js";
 import { inspectProgram, describeAction } from "../../../../src/inspection.js";
 
 const values = Array.from({ length: 24 }, (_, i) => ({
@@ -23,19 +24,20 @@ test("a shared legend moved into the plots of a small facet makes the figure gro
     .editLegend({ position: "top-left" }), error => typeof getErrorDetails(error)?.reason === "string");
 });
 
-test("fitCanvas reports what it did: the least margins, in few probes, centred on request", () => {
+test("fitCanvas reports what it did: measured margins, in few probes, centred on request", () => {
   const wide = { margin: { top: 60, right: 160, bottom: 90, left: 110 } };
   const fitted = scatter(wide).fitCanvas();
   const result = fitted.materializationConfigs.fitting.result;
   assert.equal(result.status, "fit");
   assert.equal(result.unfitted, undefined);
-  // Each margin is the least that holds the guides: a quarter pixel less is refused by an exact layout.
+  // The margins are solved from measured extents: at most three probes, and
+  // the program the last probe laid out is the one returned.
+  assert.ok(result.iterations <= 3, String(result.iterations));
+  assert.ok(Object.values(result.margin).every((value, index) => value <= Object.values(wide.margin)[index]));
   const exact = scatter({ ...wide, layout: "strict" }).fitCanvas();
   assert.deepEqual(exact.materializationConfigs.fitting.result.margin, result.margin);
-  // (The left margin also keeps the ink reserve of the turned y-axis title, which is the fit's own rule.)
-  for (const side of ["right", "bottom"]) {
-    assert.throws(() => exact.editCanvas({ margin: { ...result.margin, [side]: result.margin[side] - 0.25 } }), undefined, side);
-  }
+  // A side whose ink stands against the Canvas edge is at its least: a quarter pixel less is refused.
+  assert.throws(() => exact.editCanvas({ margin: { ...result.margin, right: result.margin.right - 0.25 } }));
   // Measured layout holds every guide at the floor: one probe settles it.
   const floor = scatter({}).fitCanvas().materializationConfigs.fitting.result;
   assert.deepEqual([floor.status, floor.iterations, floor.margin], ["fit", 1, { top: 0, right: 0, bottom: 0, left: 0 }]);
@@ -56,8 +58,14 @@ test("a fit probe passes on an error that is not the layout's answer", () => {
     return editCanvas.call(this, args);
   };
   assert.throws(() => program.fitCanvas(), /not a layout answer/);
+  // Only a refusal the layout typed for room is an answer; a plain Error is not.
   Observed.prototype.editCanvas = function (args) {
     if (this.context.strictGuideLayout === true) throw new Error("the guides need more room");
+    return editCanvas.call(this, args);
+  };
+  assert.throws(() => program.fitCanvas(), /the guides need more room/);
+  Observed.prototype.editCanvas = function (args) {
+    if (this.context.strictGuideLayout === true) throw annotateError(new Error("the guides need more room"), { reason: "guide-space" });
     return editCanvas.call(this, args);
   };
   const kept = program.fitCanvas().materializationConfigs.fitting.result;

@@ -7,6 +7,7 @@ import { decodeValue, encodeValue } from "../../../src/persistence/codec.js";
 import { inspectProgram, comparePrograms } from "../../../src/inspection.js";
 import { PROJECTION_DESCRIPTORS } from "../../../src/grammar/geo/projectionOptions.js";
 import { resolveGraphicBounds } from "../../../src/layout/canvas.js";
+import { hasAction } from "../../../src/core/programActions.js";
 
 const line = (x = 10, y = 20) => ({ type: "LineString", coordinates: [[0, 0], [x, y]] });
 const source = (kind = "planar", values = line()) => chart().createGeometryData({ id: "shape", format: "geojson", coordinateKind: kind, values });
@@ -21,7 +22,7 @@ test("all fifteen named projections store native definitions without callback st
     assert.deepEqual(program.graphicSpec.order, []);
     assert.deepEqual(deserializeProgram(serializeProgram(program)).semanticSpec, program.semanticSpec);
   }
-  assert.equal(typeof basic().createProjection, "undefined"); assert.equal(typeof basic().editProjection, "undefined");
+  assert.equal(hasAction(basic(), "createProjection"), false); assert.equal(hasAction(basic(), "editProjection"), false);
 });
 
 test("explicit fit stores an exact geometry ref and independent literal bounds", () => {

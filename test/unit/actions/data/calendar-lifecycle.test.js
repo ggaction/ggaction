@@ -8,6 +8,7 @@ import { renderToSVG } from "../../../../src/renderers/svg.js";
 import { createTransitionScene } from "../../../../src/scene.js";
 import { resolveMarkItems } from "../../../../src/materialization/selection/policies/index.js";
 import { createMockCanvasContext } from "../../../support/canvas.js";
+import { hasAction } from "../../../../src/core/programActions.js";
 
 const calendar = { unit: "day", start: "2024-11-02", end: "2024-11-04", timeZone: "America/New_York" };
 const values = [{ date: "2024-11-03T05:30:00Z", value: 2, panel: "A" },
@@ -37,7 +38,7 @@ test("time bucketing, explicit sum and calendar completion retain exact contribu
   assert.deepEqual(data(generic, "generic").values, days.values);
   assert.deepEqual(data(deserializeProgram(serializeProgram(p)), "days"), days);
   const basic = basicChart().createData({ id: "raw", values: [{ day: 1730606400000 }] });
-  assert.equal(basic.createCompleteData, undefined);
+  assert.equal(hasAction(basic, "createCompleteData"), false);
   assert.throws(() => basic.createDerivedData({ id: "days", source: "raw", transform: days.transform }), /Unsupported dataset transform/);
 });
 

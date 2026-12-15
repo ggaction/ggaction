@@ -8,6 +8,7 @@ import {renderToSVG} from '../../../../src/renderers/svg.js';
 import {renderToPNGBuffer} from '../../../../src/renderers/png.js';
 import {renderToPDFBuffer} from '../../../../src/renderers/pdf.js';
 import {createCanvas,loadImage} from '@napi-rs/canvas';
+import { hasAction } from "../../../../src/core/programActions.js";
 const rows=Object.freeze([{x:2,y:3,label:'Alpha',dx:12,dy:-6},{x:5,y:6,label:'Beta',dx:-9,dy:8},{x:8,y:4,label:'Gamma',dx:0,dy:4}].map(Object.freeze));
 const base=()=>chart().createCanvas({width:500,height:300,margin:80}).createData({id:'raw',values:rows}).createTextPlot({x:{field:'x',scale:{domain:[0,10]}},y:{field:'y',scale:{domain:[0,10]}},text:{field:'label'}}).editTextMark({fontSize:20,align:'center',baseline:'middle'});
 const coords=p=>p.graphicSpec.objects.textPlot.items.map(i=>[i.properties.x,i.properties.y]);
@@ -27,7 +28,7 @@ test('source labels and other marks are excluded while a unique independent Text
 test('ambiguous independent Text owners require target',()=>{const p=base().createTextMark({id:'other',data:'raw'}).encodeX({target:'other',field:'x'}).encodeY({target:'other',field:'y'}).encodeText({target:'other',field:'label'});const ambiguous=p._withContext({currentMark:undefined});assert.throws(()=>ambiguous.encodeDx({value:2}),/ambiguous/);assert.equal(ambiguous.encodeDx({target:'other',value:2}).semanticSpec.layers.find(l=>l.id==='other').encoding.dx.datum,2);});
 test('Canvas, scale, data revision, facet and persistence replay resolved offsets',()=>{const p=encoded();for(const q of[p,p.editCanvas({width:600}),p.editXScale({domain:[0,20]}),p.reviseData({source:'raw',id:'next',values:rows.map(r=>({...r,dx:r.dx+1}))}),p.facet({field:'label',columns:3})])assert.deepEqual(deserializeProgram(serializeProgram(q)).graphicSpec,q.graphicSpec);const resized=p.editCanvas({width:600}),unshifted=base().editCanvas({width:600});assert.deepEqual(coords(resized),coords(unshifted).map(([x,y],i)=>[x+rows[i].dx,y+rows[i].dy]));});
 test('malformed persisted offset unions are rejected',()=>{const p=encoded(),q=p.editSemantic({property:'layer[textPlot].encoding.dx.datum',value:5});assert.throws(()=>serializeProgram(q),/exactly one/);assert.throws(()=>p.editSemantic({property:'layer[textPlot].encoding.dy.fieldType',value:'nominal'}),/quantitative/);});
-test('Basic retains its existing Text-family exclusion',()=>{const p=basic();assert.equal(p.createTextPlot,undefined);assert.equal(p.encodeDx,undefined);assert.equal(p.encodeDy,undefined);});
+test('Basic retains its existing Text-family exclusion',()=>{const p=basic();assert.equal(hasAction(p, "createTextPlot"), false);assert.equal(hasAction(p, "encodeDx"), false);assert.equal(hasAction(p, "encodeDy"), false);});
 test('SVG and decoded PNG exactly match independent primitive output; PDF exports',async()=>{const p=encoded(),q=primitive();assert.equal(renderToSVG(p),renderToSVG(q));const decode=async p=>{const b=(await renderToPNGBuffer(p,{pixelRatio:1})).buffer,img=await loadImage(b),c=createCanvas(500,300),ctx=c.getContext('2d');ctx.drawImage(img,0,0);return Buffer.from(ctx.getImageData(0,0,500,300).data);};assert.deepEqual(await decode(p),await decode(q));assert.match((await renderToPDFBuffer(p)).buffer.toString('latin1'),/^%PDF-/);});
 
 // Each cell is stated to be the unit's 500 by 300 Canvas, so a cell draws its row where the unit did.

@@ -1,5 +1,5 @@
 import { cloneAndFreeze, isPlainObject } from "../core/immutable.js";
-import { MAX_GENERATED_ITEMS } from "../core/validation.js";
+import { MAX_GENERATED_ITEMS, validateKeys } from "../core/validation.js";
 import { niceLinearCountDomain, normalizeScaleNice } from "./scales/continuous.js";
 import {
   alignNumericStep,
@@ -58,10 +58,7 @@ export function normalizeHistogramBin(bin = {}) {
     throw new TypeError("Histogram bin must be a plain object.");
   }
   const supported = ["maxBins", "step", "boundaries"];
-  const unknown = Object.keys(bin).find(key => !supported.includes(key));
-  if (unknown !== undefined) {
-    throw new Error(`Unknown bin option "${unknown}".`);
-  }
+  validateKeys(bin, supported, "bin");
   const selected = supported.filter(key => bin[key] !== undefined);
   if (selected.length > 1) {
     throw new Error(

@@ -4,13 +4,14 @@ import { createGraphModel } from "../../src/grammar/graph/model.js";
 import { normalizeObservedGraph } from "../../src/grammar/graph/normalize.js";
 import { summarizeFlow } from "../../src/grammar/flow/model.js";
 import { layoutFlow } from "../../src/grammar/flow/layout.js";
+import { within } from "../support/numeric-assertions.js";
 
 function graph(keys, edges, selfLoops = false) {
   return createGraphModel(keys.map(key => ({ key, attributes: {}, sourceRows: [] })),
     edges.map(([key, sourceKey, targetKey, weight]) => ({ key, sourceKey, targetKey, weight,
       directed: true, origin: "observed", ruleId: null, sourceRows: [] })), { directed: true, selfLoops });
 }
-const close = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-9, `${actual} != ${expected}`);
+const close = within(1e-9);
 
 test("flow totals preserve terminals, internal imbalance and zero edges", () => {
   const model = graph(["a", "b", "c", "isolated"], [["ab", "a", "b", 3], ["bc", "b", "c", 2], ["ac", "a", "c", 0]]);

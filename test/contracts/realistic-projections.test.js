@@ -4,11 +4,12 @@ import { chart } from "../../src/index.js";
 import { serializeProgram, deserializeProgram } from "../../src/persistence.js";
 import { realisticRecordView } from "../support/scenarios/realistic-data.js";
 import { releaseTidyTuesdaySourceCache } from "../support/datasets/tidytuesday.js";
+import { within } from "../support/numeric-assertions.js";
 
 const datasets = ["tt-penguins", "tt-london-marathon-winners", "tt-astronauts", "tt-us-births", "tt-chocolate-ratings"];
 const witnesses = new Map(["createProjection", "editProjection"].map(action => [action, new Map()]));
 const projection = program => program.semanticSpec.resources.find(resource => resource.kind === "projection");
-const near = (actual, expected) => assert.ok(Math.abs(actual - expected) <= 1e-8 * Math.max(1, Math.abs(expected)), `${actual} != ${expected}`);
+const near = within(1e-8, { relative: true });
 
 // A planar point fit is an affine box calculation independent of projection code.
 function assertFit(resource, points) {

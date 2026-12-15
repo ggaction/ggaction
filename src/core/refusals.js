@@ -1,4 +1,6 @@
+import { hasAction } from "./programActions.js";
 import { alternativeUses, getErrorDetails, restateErrorDetails, withoutAdvice } from "./diagnostics.js";
+import { isBuiltinProgramClass } from "./extensionRegistry.js";
 import { isPlainObject } from "./immutable.js";
 import { ACTION_MAKERS, ACTION_OPTIONS } from "./actionContract.js";
 
@@ -48,6 +50,18 @@ const CODE_OF_REASON = Object.freeze({
   "ambiguous-target": "ambiguous-resource",
   "metrics-unprepared": "stale-result"
 });
+
+// The reasons a layout gives when the room it was given does not hold what it
+// draws. A refusal with one of them is the layout's answer about room; any
+// other error says nothing about room.
+export const LAYOUT_REASONS = Object.freeze([
+  "guide-space", "canvas-overflow", "guide-collision", "label-overlap", "layout-unsatisfied", "facet-header-space"
+]);
+
+/** Whether `error` is a layout's typed answer that the room it was given does not hold what it draws. */
+export function isLayoutRefusal(error) {
+  return error instanceof Error && LAYOUT_REASONS.includes(getErrorDetails(error)?.reason);
+}
 
 // Room a strict layout keeps: the default layout makes it.
 const ROOM_REASONS = Object.freeze(["guide-space", "canvas-overflow", "guide-collision", "label-overlap"]);
@@ -175,17 +189,15 @@ let trials = 0;
 // A trial asks whether the library's action runs on this chart: it runs on
 // the class that defines the action, never through an author's subclass
 // overrides, whose calls are the author's own.
-function libraryProgram(program, action) {
-  let owner, proto = Object.getPrototypeOf(program);
-  for (; proto !== null && proto !== Object.prototype; proto = Object.getPrototypeOf(proto)) {
-    if (Object.hasOwn(proto, action)) owner = proto;
-  }
-  return owner === undefined || owner === Object.getPrototypeOf(program) ? program : new owner.constructor({ ...program });
+function libraryProgram(program) {
+  let proto = Object.getPrototypeOf(program);
+  while (proto !== null && !isBuiltinProgramClass(proto.constructor)) proto = Object.getPrototypeOf(proto);
+  return proto === null || proto === Object.getPrototypeOf(program) ? program : new proto.constructor({ ...program });
 }
 
 function trial(program, action, options) {
   trials += 1;
-  try { libraryProgram(program, action)[action](options); return "runs"; }
+  try { libraryProgram(program)[action](options); return "runs"; }
   catch (error) {
     const details = getErrorDetails(error) ?? {};
     // A call that asks for an option, or to choose one of its candidates
@@ -219,7 +231,7 @@ function verifiedUse(operation, args, details, program, error) {
   // An absent resource among others: the others are the way out.
   if (missing && details.use === undefined && (details.resourceId !== undefined || typeof request.target === "string") &&
     (details.candidates?.length ?? 0) > 0) return undefined;
-  const callable = use => typeof use === "string" && typeof program[use] === "function";
+  const callable = use => typeof use === "string" && hasAction(program, use);
   if (callable(details.use)) {
     // A call that edits in the request's place takes the request as written;
     // a call that makes the missing resource takes only what it names.
@@ -268,6 +280,20 @@ function roomNeeded(program, overflow) {
   ];
   const reach = ` It reaches ${sides.map(side => `${px(side)}px past the ${side}`).join(" and ")}`;
   return grown.length === 0 ? `${reach}.` : `${reach}; editCanvas({ ${grown.join(", ")} }) holds it, or`;
+}
+
+// A strict layout measures text with the prepared metrics when the chart has
+// them; without them each width is an estimate from character classes, and a
+// refusal that widths decide (past a left or right edge, or text on text) says
+// so, with the call that measures exactly. Heights come from the font size.
+function estimatedTextNote(program, details) {
+  const profile = program.materializationConfigs?.textMetrics;
+  const overflow = details.canvasOverflow;
+  const widthDecides = overflow === undefined ? details.reason !== "guide-space" : overflow.left > 0 || overflow.right > 0;
+  if (profile?.schemaVersion === 2 || !widthDecides) return "";
+  return profile === undefined
+    ? " Text widths here are estimated: the chart has no prepared text metrics, and applyTextMetrics({ profile }) measures them exactly."
+    : " Text the prepared metrics do not list is measured by estimate; applyTextMetrics({ profile }) with those texts measures them exactly.";
 }
 
 function strictCanvas(program) {
@@ -330,10 +356,10 @@ export function stateRefusal(error, { program, args: request } = {}) {
     if (own !== error.message || advice !== "") refusal = new error.constructor(`${own}${advice}`, { cause: error });
   }
   if (ROOM_REASONS.includes(reason) && details.use === undefined && strictCanvas(program) &&
-    typeof program.editCanvas === "function") {
+    hasAction(program, "editCanvas")) {
     details.use = "editCanvas";
-    refusal = new error.constructor(`${error.message}${roomNeeded(program, getErrorDetails(error)?.canvasOverflow)} ` +
-      'editCanvas({ layout: "auto" }) lets the Canvas make the room.', { cause: error });
+    refusal = new error.constructor(`${error.message}${estimatedTextNote(program, details)}` +
+      `${roomNeeded(program, getErrorDetails(error)?.canvasOverflow)} editCanvas({ layout: "auto" }) lets the Canvas make the room.`, { cause: error });
   }
   return restateErrorDetails(refusal, details);
 }

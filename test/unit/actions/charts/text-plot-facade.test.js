@@ -4,6 +4,7 @@ import { chart } from "../../../../src/index.js";
 import { chart as basicChart } from "../../../../src/basic.js";
 import { serializeProgram, deserializeProgram } from "../../../../src/persistence.js";
 import { renderToSVG } from "../../../../src/renderers/svg.js";
+import { hasAction } from "../../../../src/core/programActions.js";
 
 const values = [
   { x: 1, y: 2, label: "first\nline", group: "A", date: "2024-01-01", amount: 10 },
@@ -26,7 +27,7 @@ test("text plot has three required options and preserves explicit child semantic
   assert.deepEqual(result.trace.children.at(-1).children.map(child => child.op),
     ["createTextMark", "encodeX", "encodeY", "encodeText", "createGuides"]);
   assert.equal(serializeProgram(source), before);
-  assert.equal(typeof basicChart().createTextPlot, "undefined");
+  assert.equal(hasAction(basicChart(), "createTextPlot"), false);
 });
 
 test("text plot preserves field, constant and formatted content with positions and color", () => {

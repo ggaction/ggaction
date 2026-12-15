@@ -141,7 +141,17 @@ export function requireStringValue(value, label) {
 
 export function rejectUnknownProperties(value, supported, label) {
   const unknown = Object.keys(value).find(key => !supported.includes(key));
-  if (unknown !== undefined) throw new Error(`Unknown ${label} property "${unknown}".`);
+  if (unknown !== undefined) throw unknownOption(new Error(`Unknown ${label} property "${unknown}".`), unknown, supported);
+}
+
+// Every refusal of a word an option object does not take is the same typed
+// refusal, whatever its message calls the object: the vocabulary contract
+// reads it, and a neighbouring word is retried from it.
+export function unknownOption(error, key, supported) {
+  return annotateError(error, {
+    code: "invalid-option", reason: "unknown-option", optionPath: key,
+    ...(supported === undefined ? {} : { candidates: [...supported] })
+  });
 }
 
 export function validateFontWeight(value, label, numberType = "number") {

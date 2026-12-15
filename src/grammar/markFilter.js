@@ -1,3 +1,4 @@
+import { unknownOption } from "../core/validation.js";
 import { cloneAndFreeze, isPlainObject } from "../core/immutable.js";
 import { normalizeMarkSelector, selectMarkItemKeys } from "./markSelection.js";
 import { annotateError, exactlyOneOf } from "../core/diagnostics.js";
@@ -48,7 +49,7 @@ export function validateMarkFilterTransform(transform) {
     key => !TRANSFORM_KEYS.includes(key)
   );
   if (unknown !== undefined) {
-    throw new Error(`Unknown mark filter transform property "${unknown}".`);
+    throw unknownOption(new Error(`Unknown mark filter transform property "${unknown}".`), unknown);
   }
   if (transform.type !== "markFilter") {
     throw new Error(`Unsupported mark filter transform "${transform.type}".`);

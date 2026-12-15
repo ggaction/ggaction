@@ -52,12 +52,14 @@ export function createUsBirthsCalendar(births) {
 }
 ```
 
+This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
+
 ## A small worked example
 
 The complete Full program names its time zone, date range, aggregate, week start
 and missing-day policy before creating the plot.
 
-> **Runnable complete example.** Import the Full ggaction package; this example declares its civil-day observations.
+> **Runnable complete example.** Import the Full ggaction package; this example declares its civil-day observations. This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
 
 ```javascript
 import { chart } from "ggaction";

@@ -10,9 +10,10 @@ import { renderToSVG } from "../../../../../src/renderers/svgSerialization.js";
 import { sampleTransition } from "../../../../../src/animation/sample.js";
 import { canvasSceneProgram } from "../../../../../src/renderers/canvasScene.js";
 import { animationGuideFrame, guideFrameVariants } from "../../../../support/animation-guide-frame.js";
+import { testOutputURL } from "../../../../support/test-output.js";
 
 for (const variant of guideFrameVariants) test(`renderer-ready guide ${variant} preserves semantic midpoint in native PNG and PDF`, async () => {
-  const directory = new URL(`../../../../../.artifacts/test/png/charts/cross-feature-integration/animation/guides/${variant}/`, import.meta.url);
+  const directory = testOutputURL(`png/charts/cross-feature-integration/animation/guides/${variant}`);
   await mkdir(directory, { recursive: true });
   const { from, to, plan, frame, checks } = animationGuideFrame(variant);
   const png = await renderToPNGBuffer(frame), pdf = await renderToPDFBuffer(frame);

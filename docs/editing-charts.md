@@ -37,9 +37,12 @@ bar chart, see [Revise a Chart by Appending Calls](./revise-by-appending.md).
    plot appended without `data` reads the data you created, not a table a
    plot made for its own marks, such as a dot plot's summary.
 3. **Editing something that is not there creates it.** `editTitle`,
-   `editLegend`, `editCanvas`, the axis editors, and the grid editors create
-   the title, legend, Canvas, axis part, or grid from the same options when
-   the chart has none.
+   `editCanvas`, the axis editors, and the grid editors create the title,
+   Canvas, axis part, or grid from the same options when the chart has none.
+   `editLegend` creates the legend of a field shown by color, stroke, shape,
+   or size when the chart has no legend for it; a chart that encodes no such
+   field has nothing for a legend to show, and the call is refused with
+   `use: "encodeColor"`.
 4. **A call that asks for nothing returns the program unchanged.** Removing
    something that is not there, restating what the chart already says, and an
    `edit*` call that names a target and states no change are not errors.
@@ -72,14 +75,15 @@ violin, ECDF, or pie chart unless the note says otherwise.
 | Change opacity | `encodeOpacity({ value })` |
 | Order categories by what the plot shows | `orderCategories({ direction: "descending" })` |
 | Order categories by another measure | `orderCategories({ by: { field, aggregate }, direction })` |
-| Show another statistic of the same field | `encodeY({ aggregate: "mean" })` (or `editPlot`, below) |
+| Change the statistic (aggregate) of the same field | `encodeY({ aggregate: "mean" })` (or `editPlot`, below) |
+| Change or switch the chart type, such as to a line or dot chart | `switchMark({ to: "line" })` (a histogram or ECDF names the category to lay the marks along: `switchMark({ to: "line", x: "country" })`) |
 | Show only some marks | `filterMarks({ field, op, value })`; undo with `removeMarkFilter()` |
 | Add data labels | `createMarkLabels()` (any plot; a box, gradient or raincloud plot labels its centre line) |
-| Add a reference line | `createReferenceLine({ y })` or `({ x })` |
+| Add a reference line | `createReferenceLine({ y })` or `({ x })` (on an ECDF, `y` is a share from 0 to 1) |
 | Add or take off a trend line (scatter plot) | `createRegression()`, `removeRegression()` |
 | Facet by another field, or return to one chart | `facet({ field })` on the facet, `removeFacet()` |
 | Add a note | `createAnnotation({ text, space: "screen", x, y })` |
-| Move or create the legend | `editLegend({ position })` |
+| Move or create the legend | `editLegend({ position })` (the chart needs a field on color, stroke, shape, or size; without one the refusal names `encodeColor`) |
 | Style axis labels | `editXAxisLabels({ fontSize, color })`, `editYAxisLabels(...)` |
 | Style the grid | `editHorizontalGrid({ color })`, `editVerticalGrid({ color })` |
 | Resize | `editCanvas({ width, height })` |
@@ -105,7 +109,7 @@ not remove the earlier decision first.
 | Earlier | Appended call | Result |
 | --- | --- | --- |
 | `encodeColor({ field })` | `editBarMark({ fill })`, or any mark editor with a constant `fill`, `stroke`, `opacity`, or `shape` | Every mark takes the constant; the field encoding and its legend go away |
-| `encodeSize({ field })` | `encodeRadius({ value })` | One radius; the size encoding and its legend go away |
+| `encodeSize({ field })` | `encodePointRadius({ value })` | One radius; the size encoding and its legend go away |
 | A constant color | `encodeColor({ field })` | The field colors the marks and brings its legend |
 | `encodeX({ field: "price" })` | `encodeX({ field: "region" })` | The axis follows the new field; a text field gets a category axis |
 | `encodeY({ field, aggregate: "sum" })` | `encodeY({ aggregate: "mean" })` | Same field, new statistic |
@@ -576,6 +580,46 @@ Every decision the layout makes for you is listed by
 `inspectProgram(program).findings`: `canvas-grown`, `labels-adapted` (labels
 wrapped, turned, or thinned), `title-wrapped`, and `legend-wrapped`. Read them
 after an edit to see what changed beyond what you wrote.
+
+## One word per option
+
+An option that means one thing has one name, one value set and one reset word
+on every action. A neighbouring word is read from one table
+(`src/core/optionAliases.js`) and the call runs in the action's own word, so its
+trace and its refusals are that call's. Saying both words at once is refused
+with `reason: "option-renamed"`.
+
+| You write | The action takes | Where |
+| --- | --- | --- |
+| `id` / `target` | the other | an edit or removal (a create never reads `target` as the id it makes) |
+| `data` / `source` | the other | a plot, a data edit |
+| `color` | `fill`, or a line's `stroke` | a mark's fixed paint; a guide's `stroke` is its `color` |
+| `lineWidth` / `strokeWidth` | the other | everywhere |
+| `title` / `text` | the other | a guide's words; `text: false` removes the title |
+| `direction: "ascending"`, `values: [...]` | `order` | category and legend order |
+| `bin: { maxBins }`, `predicate: { op, value }` | the members written flat, or the group | histograms, filters |
+| `yScale: {...}` | `y: { field, scale: {...} }` | every plot, density plots included |
+| `minPlotSize` | `minPlotWidth` and `minPlotHeight` | `fitCanvas` |
+| `"middle"`, `"start"`, `"end"` | `"center"`, `"left"`, `"right"` | every `align` |
+| `"skip"`, `"drop"`, `"omit"`, `"break"`, `"drop-row"` | the one the action takes | every `missing` |
+
+The same reading applies inside option objects (`plotBorder: { color }`,
+`bar: { fill }`, `bin: { binStep }`). `null` is the reset marker: it is read as
+`"auto"`, the default of any option that has one, so `editCanvas({ margin:
+"auto" })` and `editCanvas({ margin: null })` both return the margin to its
+default (also per side: `margin: { top: "auto" }`).
+
+A value format is the same everywhere a format is taken: numeric
+`[$][,][.precision][f|%|e]` (`"$,.0f"`, `".1%"`, `".2e"`) or a UTC pattern
+(`"%Y-%m-%d"`). Declare a field's title and format once with its data, in the
+schema (`schema: { fields: [{ name: "v", storageType: "number", title:
+"Revenue", format: "$,.0f" }] }`): axis and legend titles, `"auto"` value labels
+and tooltips read them where nothing is authored.
+
+A composition slot is named by the plot it holds: `sales.hconcat(trend)` has
+the slots `"sales"` and `"trend"`, and `insertCompositionChild({ program })`
+without an id takes its plot's id. A treemap is drawn from rows like any other
+plot: `createTreemapPlot({ category: ["region", "country"], value: "sales" })`.
 
 ## When a call is rejected
 

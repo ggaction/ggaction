@@ -6,6 +6,7 @@ import { getMarkItems } from "../../../../src/inspection.js";
 import { serializeProgram, deserializeProgram } from "../../../../src/persistence.js";
 import { decodeValue, encodeValue } from "../../../../src/persistence/codec.js";
 import { resolveStoredSelection } from "../../../../src/materialization/selection/state.js";
+import { hasAction } from "../../../../src/core/programActions.js";
 
 const values = [{x:1,y:2,g:"A"},{x:1,y:2,g:"A"},{x:3,y:6,g:"B"}];
 const base = () => chart().createCanvas({width:300,height:240,margin:40})
@@ -26,7 +27,7 @@ test("logical keys store one normalized resource and never reinterpret duplicate
   assert.equal(serializeProgram(p),before);
   assert.deepEqual(selected(q.editCanvas({width:600})),[k[1]]);
   assert.deepEqual(selected(deserializeProgram(serializeProgram(q))),[k[1]]);
-  assert.equal(typeof basicChart().selectMarks,"undefined");
+  assert.equal(hasAction(basicChart(), "selectMarks"), false);
 });
 
 test("all update modes preserve target and revision and compose with live legacy predicates", () => {

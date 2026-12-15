@@ -132,6 +132,7 @@ test("stack data infers one deterministic role and rejects collisions without mu
  assert.equal(second.context.currentData,"second");
  assert.throws(()=>chart().createStackData({category:"category",group:"series",value:"amount"}),/source dataset id/i);
  assert.throws(()=>source.createStackData({id:null,category:"category",group:"series",value:"amount"}));
+ assert.throws(()=>source.createStackData({id:5,category:"category",group:"series",value:"amount"}));
  const occupied=chart().createData({id:"stacked",values:rows});
  assert.throws(()=>occupied.createStackData({category:"category",group:"series",value:"amount"}),/already exists/);
 });

@@ -25,7 +25,7 @@ const SEARCH_ALIASES = new Map([
   ["/performance/", ["large dataset", "large chart", "render benchmark", "allocation limit"]],
   ["/data-updates/", ["update data", "live data", "streaming data", "replace data", "refresh chart"]],
   ["/errors-and-recovery/", ["error handling", "TypeError", "RangeError", "recovery"]],
-  ["/editing-charts/", ["edit chart", "change chart", "modify chart", "append", "update title", "change color", "sort bars"]],
+  ["/editing-charts/", ["edit chart", "edit an existing chart", "change chart", "modify chart", "append", "update title", "change color", "sort bars"]],
   ["/compatibility/", ["browser support", "Node 20", "Node 22", "Node 24", "ESM only", "CommonJS"]],
   ["/fonts/", ["web font", "font loading", "font fallback", "font family"]],
   ["/typescript/", ["TypeScript setup", "strict types", "declaration file"]],
@@ -77,6 +77,19 @@ function aliases(url) {
   return [...SEARCH_ALIASES.entries()]
     .filter(([route]) => url === route)
     .flatMap(([, values]) => values);
+}
+
+// Each request of the editing hub's "One request, one line" table is a task
+// phrase that finds that table.
+const HUB_URL = "/editing-charts/";
+const HUB_TABLE = "One request, one line";
+
+function hubRequests(source) {
+  const table = source.split(`## ${HUB_TABLE}`)[1]?.split(/\n## /)[0] ?? "";
+  return table.split("\n")
+    .filter(line => /^\| [^`|-][^|]*\| `/.test(line))
+    .map(line => line.split("|")[1].trim())
+    .filter(request => request !== "Request");
 }
 
 function chartKeywords(chart) {
@@ -143,14 +156,34 @@ function technicalKeywords(source) {
   ))].slice(0, 180);
 }
 
-// The quoted message prefixes of an error table (`| reason | message | ... |`)
+// The rows of the error tables in a section: tables whose header starts
+// with `reason`, as in docs/errors-and-recovery.md.
+function errorTableRows(source) {
+  const rows = [];
+  let inTable = false;
+  for (const line of source.split("\n")) {
+    if (/^\| `reason` \|/.test(line)) { inTable = true; continue; }
+    if (!line.startsWith("|")) { inTable = false; continue; }
+    if (inTable && /^\| `[a-z]/.test(line)) {
+      rows.push(line.slice(1, -1).split(/(?<!\\)\|/).map(cell => cell.trim()));
+    }
+  }
+  return rows;
+}
+
+// The quoted message templates of an error table (`| reason | message | ... |`)
 // let a pasted error message find the row that explains it.
 function errorMessages(source) {
-  return [...new Set(source.split("\n")
-    .filter(line => /^\| `[a-z][a-z0-9-]*` \|/.test(line))
-    .map(line => line.slice(1, -1).split(/(?<!\\)\|/).map(cell => cell.trim()))
+  return [...new Set(errorTableRows(source)
     .filter(cells => cells.length === 4)
     .flatMap(cells => [...cells[1].matchAll(/`([^`]{12,})`/g)].map(match => match[1])))];
+}
+
+// The reason codes of a section's error tables, so a pasted `reason` finds
+// its row.
+function errorReasons(source) {
+  return [...new Set(errorTableRows(source)
+    .flatMap(cells => [...cells[0].matchAll(/`([a-z][a-z0-9-]*)`/g)].map(match => match[1])))];
 }
 
 function heading(source) {
@@ -248,11 +281,17 @@ export async function buildDocSearchIndex() {
       const canonical = card?.route === sectionUrl;
       const namedType = page.url === "/reference/types/" && section.heading.id.startsWith("type-");
       const messages = errorMessages(section.body.join("\n"));
+      const reasons = messages.length ? errorReasons(section.body.join("\n")) : [];
+      const requests = page.url === HUB_URL && section.heading.label === HUB_TABLE
+        ? hubRequests(source)
+        : [];
       entries.push({
         pageTitle: page.title,
         sectionTitle: section.heading.label,
         url: sectionUrl,
+        ...(requests.length ? { taskAliases: requests } : {}),
         ...(messages.length ? { messages } : {}),
+        ...(reasons.length ? { reasons } : {}),
         ...(canonical ? { actionName } : {}),
         kind: searchKind(page.url, section.heading.label),
         summary: namedType ? "Declared TypeScript shape."

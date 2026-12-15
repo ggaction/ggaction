@@ -43,34 +43,6 @@
     "description": "This tutorial uses a grouped bar chart as one concrete bar chart layout. It aggregates job percentages by year and places the mean for men and women side by side.",
     "image": "/assets/images/cars-mpg-bars.png"
   },
-  "/tutorials/interactive-chart/": {
-    "title": "Make a Chart Interactive",
-    "source": "docs/tutorials/interactive-chart.md",
-    "editSource": "docs/tutorials/interactive-chart.md",
-    "description": "Build a Gapminder bubble chart in a web page, add tooltips, brushing and legend toggles, and animate it through fifty years.",
-    "image": "/assets/images/gapminder-bubbles.png"
-  },
-  "/tutorials/polar-points/": {
-    "title": "Polar Point Chart Tutorial",
-    "source": "docs/tutorials/polar-points.md",
-    "editSource": "docs/tutorials/polar-points.md",
-    "description": "Polar charts in three steps: points and guides · lines and radar charts · pie, donut, rose, and radial bar charts.",
-    "image": "/assets/images/cars-polar-scatterplot.png"
-  },
-  "/tutorials/polar-lines/": {
-    "title": "Polar Lines and Radar Tutorial",
-    "source": "docs/tutorials/polar-lines.md",
-    "editSource": "docs/tutorials/polar-lines.md",
-    "description": "Polar charts in three steps: points and guides · lines and radar charts · pie, donut, rose, and radial bar charts.",
-    "image": "/assets/images/gapminder-polar-trends.png"
-  },
-  "/tutorials/polar-arcs/": {
-    "title": "Polar Arc Tutorial",
-    "source": "docs/tutorials/polar-arcs.md",
-    "editSource": "docs/tutorials/polar-arcs.md",
-    "description": "Polar charts in three steps: points and guides · lines and radar charts · pie, donut, rose, and radial bar charts.",
-    "image": "/assets/images/pie-plot.png"
-  },
   "/tutorials/line-chart/": {
     "title": "Cars Line Chart Tutorial",
     "source": "docs/tutorials/line-chart.md",
@@ -83,18 +55,25 @@
     "editSource": "docs/tutorials/histogram.md",
     "description": "This chart bins car displacement, counts the rows in each bin, and stacks those counts by origin. The complete module uses the public npm package."
   },
+  "/tutorials/hierarchical-authoring/": {
+    "title": "Choose the Right Authoring Level",
+    "source": "docs/tutorials/hierarchical-authoring.md",
+    "editSource": "examples/hierarchical-authoring/program.js",
+    "description": "A chart can begin as one high level action and remain editable through its lower level parts.",
+    "image": "/assets/images/hierarchical-authoring.png"
+  },
   "/tutorials/regression-scatterplot/": {
     "title": "Regression Scatterplot Tutorial",
     "source": "docs/tutorials/regression-scatterplot.md",
     "editSource": "docs/tutorials/regression-scatterplot.md",
     "description": "This tutorial filters the cars dataset to Japan and the USA, maps point size to Acceleration and point color/shape to Origin, then adds one linear fit and 95% mean response…"
   },
-  "/tutorials/area-layout/": {
-    "title": "Area and Series Layout",
-    "source": "docs/tutorials/area-layout.md",
-    "editSource": "examples/area-layout/program.js",
-    "description": "An area measures the space between a value and a baseline, or between two explicit bounds.",
-    "image": "/assets/images/area-layout.png"
+  "/tutorials/interactive-chart/": {
+    "title": "Make a Chart Interactive",
+    "source": "docs/tutorials/interactive-chart.md",
+    "editSource": "docs/tutorials/interactive-chart.md",
+    "description": "Build a Gapminder bubble chart in a web page, add tooltips, brushing and legend toggles, and animate it through fifty years.",
+    "image": "/assets/images/gapminder-bubbles.png"
   },
   "/tutorials/density-area/": {
     "title": "Density Area Chart Tutorial",
@@ -122,11 +101,12 @@
     "editSource": "docs/tutorials/error-band.md",
     "description": "This chart summarizes life expectancy over time for each Gapminder cluster."
   },
-  "/tutorials/mark-selection/": {
-    "title": "Mark Selection and Highlighting Tutorial",
-    "source": "docs/tutorials/mark-selection.md",
-    "editSource": "examples/mark-selection/program.js",
-    "description": "Select final visual items by data field, semantic channel, or concrete graphic property, then filter, reuse, or highlight that selection."
+  "/tutorials/ecdf/": {
+    "title": "Empirical Cumulative Distribution Plots",
+    "source": "docs/tutorials/ecdf.md",
+    "editSource": "examples/ecdf-plot/program.js",
+    "description": "An empirical cumulative distribution function answers: “What share of the observations is less than or equal to this value?” createECDFPlot owns that statistical definition and…",
+    "image": "/assets/images/cars-mpg-ecdf.png"
   },
   "/tutorials/endpoint-plots/": {
     "title": "Dot, Lollipop, and Dumbbell Plots",
@@ -135,12 +115,158 @@
     "description": "These three Full entry actions share one categorical endpoint model. Each starts from immutable rows and produces ordinary point and rule children, so existing mark, scale, label,…",
     "image": "/assets/images/life-expectancy-dumbbell.png"
   },
-  "/tutorials/ecdf/": {
-    "title": "Empirical Cumulative Distribution Plots",
-    "source": "docs/tutorials/ecdf.md",
-    "editSource": "examples/ecdf-plot/program.js",
-    "description": "An empirical cumulative distribution function answers: “What share of the observations is less than or equal to this value?” createECDFPlot owns that statistical definition and…",
-    "image": "/assets/images/cars-mpg-ecdf.png"
+  "/tutorials/polar-points/": {
+    "title": "Polar Point Chart Tutorial",
+    "source": "docs/tutorials/polar-points.md",
+    "editSource": "docs/tutorials/polar-points.md",
+    "description": "Polar charts in three steps: points and guides · lines and radar charts · pie, donut, rose, and radial bar charts.",
+    "image": "/assets/images/cars-polar-scatterplot.png"
+  },
+  "/tutorials/polar-lines/": {
+    "title": "Polar Lines and Radar Tutorial",
+    "source": "docs/tutorials/polar-lines.md",
+    "editSource": "docs/tutorials/polar-lines.md",
+    "description": "Polar charts in three steps: points and guides · lines and radar charts · pie, donut, rose, and radial bar charts.",
+    "image": "/assets/images/gapminder-polar-trends.png"
+  },
+  "/tutorials/polar-arcs/": {
+    "title": "Polar Arc Tutorial",
+    "source": "docs/tutorials/polar-arcs.md",
+    "editSource": "docs/tutorials/polar-arcs.md",
+    "description": "Polar charts in three steps: points and guides · lines and radar charts · pie, donut, rose, and radial bar charts.",
+    "image": "/assets/images/pie-plot.png"
+  },
+  "/tutorials/area-layout/": {
+    "title": "Area and Series Layout",
+    "source": "docs/tutorials/area-layout.md",
+    "editSource": "examples/area-layout/program.js",
+    "description": "An area measures the space between a value and a baseline, or between two explicit bounds.",
+    "image": "/assets/images/area-layout.png"
+  },
+  "/tutorials/mark-selection/": {
+    "title": "Mark Selection and Highlighting Tutorial",
+    "source": "docs/tutorials/mark-selection.md",
+    "editSource": "examples/mark-selection/program.js",
+    "description": "Select final visual items by data field, semantic channel, or concrete graphic property, then filter, reuse, or highlight that selection."
+  },
+  "/tutorials/geographic-marks/": {
+    "title": "Draw Geometry on a Map",
+    "source": "docs/tutorials/geographic-marks.md",
+    "editSource": "examples/geographic-marks/program.js",
+    "description": "A geometry resource preserves source features. A projection maps their coordinates, and one Geo coordinate shares that projection among shapes, points and lines.",
+    "image": "/assets/images/geographic-marks.png"
+  },
+  "/tutorials/hierarchy/": {
+    "title": "Hierarchy Tutorial",
+    "source": "docs/tutorials/hierarchy.md",
+    "editSource": "examples/tree-layouts/program.js",
+    "description": "Build one typed hierarchy and reuse it in tree and treemap layouts.",
+    "image": "/assets/images/tree-layouts.png"
+  },
+  "/tutorials/partition/": {
+    "title": "Partition Tutorial",
+    "source": "docs/tutorials/partition.md",
+    "editSource": "examples/partition-layouts/program.js",
+    "description": "Reuse one partition layout as an icicle or sunburst and focus its subtrees.",
+    "image": "/assets/images/partition-layouts.png"
+  },
+  "/tutorials/graphs/": {
+    "title": "Graph Tutorial",
+    "source": "docs/tutorials/graphs.md",
+    "editSource": "examples/graph-plots/program.js",
+    "description": "Keep observed connections separate from the positions used to draw them.",
+    "image": "/assets/images/graph-plots.png"
+  },
+  "/tutorials/edge-routes/": {
+    "title": "Bundle Existing Graph Edges",
+    "source": "docs/tutorials/edge-routes.md",
+    "editSource": "examples/edge-routes/program.js",
+    "description": "Route A–C along existing A–B–C connections without adding a junction or changing graph identity.",
+    "image": "/assets/images/edge-routes.png"
+  },
+  "/tutorials/flows/": {
+    "title": "Draw Conserved Flows",
+    "source": "docs/tutorials/flows.md",
+    "editSource": "examples/flow-layouts/program.js",
+    "description": "Build a Sankey diagram from explicit node and edge tables, including cyclic feedback.",
+    "image": "/assets/images/penguin-sankey.png"
+  },
+  "/tutorials/contours/": {
+    "title": "Draw Levels, Bands and Density",
+    "source": "docs/tutorials/contours.md",
+    "editSource": "examples/contours/program.js",
+    "description": "A scalar grid states where measurements were sampled. Contours interpolate the boundaries between those samples.",
+    "image": "/assets/images/penguin-density-contours.png"
+  },
+  "/tutorials/calendar/": {
+    "title": "Place Observations on a Calendar",
+    "source": "docs/tutorials/calendar.md",
+    "editSource": "examples/calendar/program.js",
+    "description": "A calendar makes each civil day a stable location. This example uses the 366 days of 2024, then leaves every fifth observation absent.",
+    "image": "/assets/images/us-births-calendar.png"
+  },
+  "/tutorials/ohlc/": {
+    "title": "Show open, high, low and close",
+    "source": "docs/tutorials/ohlc.md",
+    "editSource": "examples/ohlc/program.js",
+    "description": "Keep each observation's four prices together. A high low stem and an open close body are one chart item, so selecting either part selects the same source row.",
+    "image": "/assets/images/ibm-candlesticks.png"
+  },
+  "/tutorials/waterfall/": {
+    "title": "Show contributions and totals",
+    "source": "docs/tutorials/waterfall.md",
+    "editSource": "examples/waterfall/program.js",
+    "description": "Declare each row's role so its effect on the running balance is explicit.",
+    "image": "/assets/images/temperature-waterfall.png"
+  },
+  "/tutorials/trail/": {
+    "title": "Show Width Along a Series",
+    "source": "docs/tutorials/trail.md",
+    "editSource": "examples/trail/program.js",
+    "description": "Keep position and sample width separate. These two signals have constant vertical positions while the first ribbon widens and the second narrows.",
+    "image": "/assets/images/gapminder-life-trails.png"
+  },
+  "/tutorials/table/": {
+    "title": "Combine Values and Small Charts in a Table",
+    "source": "docs/tutorials/table.md",
+    "editSource": "examples/table/program.js",
+    "description": "Keep a source row's name, value and ordered observations together. The amount uses both an exact number and a bar.",
+    "image": "/assets/images/gapminder-country-table.png"
+  },
+  "/tutorials/pyramid/": {
+    "title": "Compare Ordered Stages",
+    "source": "docs/tutorials/pyramid.md",
+    "editSource": "examples/pyramid/program.js",
+    "description": "These three observations count visits, trials and returns. The order expresses the process. Pyramid keeps it even if a later count exceeds an earlier one.",
+    "image": "/assets/images/pyramid.png"
+  },
+  "/tutorials/image-assets/": {
+    "title": "Image Assets Tutorial",
+    "source": "docs/tutorials/image-assets.md",
+    "editSource": "examples/image-assets/program.js",
+    "description": "Prepare image bytes explicitly, then use one image mark to control its fit, alignment, viewport and alternative text.",
+    "image": "/assets/images/image-assets.png"
+  },
+  "/tutorials/font-assets/": {
+    "title": "Prepared Fonts Tutorial",
+    "source": "docs/tutorials/font-assets.md",
+    "editSource": "examples/font-assets/program.js",
+    "description": "Keep font loading explicit, measure with the loaded bytes, and save the final text layout for offline output.",
+    "image": "/assets/images/font-assets.png"
+  },
+  "/tutorials/responsive-guides/": {
+    "title": "Fit Labels Inside a Fixed Canvas",
+    "source": "docs/tutorials/responsive-guides.md",
+    "editSource": "examples/responsive-guides/program.js",
+    "description": "Use a fixed outer size when a chart must fit an existing panel. The Canvas policy reserves space for guides, and the label policy decides how much text can fit.",
+    "image": "/assets/images/responsive-guides.png"
+  },
+  "/tutorials/nested-responsive/": {
+    "title": "Arrange Nested Panels with Shared Guides",
+    "source": "docs/tutorials/nested-responsive.md",
+    "editSource": "examples/nested-responsive/program.js",
+    "description": "Compare five regional panels with an overview. Each child keeps a fixed Canvas; content spacing accounts for rotated headers, long labels, strokes and shared guides.",
+    "image": "/assets/images/nested-responsive.png"
   },
   "/recipes/": {
     "title": "Chart Recipes",
@@ -307,6 +433,12 @@
     "source": "docs/troubleshooting.md",
     "editSource": "docs/troubleshooting.md",
     "description": "ggaction reports an error when stored state does not determine one safe action. It does not silently select the first mark, scale, dataset, or coordinate."
+  },
+  "/errors-and-recovery/": {
+    "title": "Errors and Recovery",
+    "source": "docs/errors-and-recovery.md",
+    "editSource": "docs/errors-and-recovery.md",
+    "description": "ggaction rejects ambiguous state, invalid options, incompatible resources, and renderer allocation failures instead of guessing."
   },
   "/gallery/": {
     "title": "Chart Gallery",
@@ -816,12 +948,6 @@
     "editSource": "docs/inspection.md",
     "description": "Inspection answers \"what does this chart contain?\" without changing it: which datasets, marks, scales, and guides it has, how many items each mark draws, and what a call would do…"
   },
-  "/errors-and-recovery/": {
-    "title": "Errors and Recovery",
-    "source": "docs/errors-and-recovery.md",
-    "editSource": "docs/errors-and-recovery.md",
-    "description": "ggaction rejects ambiguous state, invalid options, incompatible resources, and renderer allocation failures instead of guessing."
-  },
   "/versioning/": {
     "title": "Versioning and Documentation Provenance",
     "source": "docs/versioning.md",
@@ -1038,13 +1164,6 @@
     "description": "Use the ownership error to identify a live consumer, then delete the consumer and its temporary dataset in order.",
     "image": "/assets/images/remove-dependent-resources.png"
   },
-  "/tutorials/hierarchical-authoring/": {
-    "title": "Choose the Right Authoring Level",
-    "source": "docs/tutorials/hierarchical-authoring.md",
-    "editSource": "examples/hierarchical-authoring/program.js",
-    "description": "A chart can begin as one high level action and remain editable through its lower level parts.",
-    "image": "/assets/images/hierarchical-authoring.png"
-  },
   "/concepts/authoring-conventions/": {
     "title": "Authoring Conventions",
     "source": "docs/concepts/authoring-conventions.md",
@@ -1071,6 +1190,12 @@
     "editSource": "docs/version.md",
     "description": "The current site documents ggaction with a contract. A published release contract matches that package version."
   },
+  "/migrating-to-0.0.30/": {
+    "title": "Migrating to 0.0.30",
+    "source": "docs/migrating-to-0.0.30.md",
+    "editSource": "docs/migrating-to-0.0.30.md",
+    "description": "This page lists the calls that behave differently in 0.0.30 than in 0.0.29, and what to write to keep the earlier result. Each row was run against both releases."
+  },
   "/api/axes/complete/": {
     "title": "Complete Axes and Labels",
     "source": "docs/api/axes/complete.md",
@@ -1078,32 +1203,11 @@
     "description": "Use underlay: true when the complete Cartesian axis should be painted before ordinary marks. The plot border accepts the same choice.",
     "image": "/assets/images/cars-line-chart.png"
   },
-  "/tutorials/image-assets/": {
-    "title": "Image Assets Tutorial",
-    "source": "docs/tutorials/image-assets.md",
-    "editSource": "examples/image-assets/program.js",
-    "description": "Prepare image bytes explicitly, then use one image mark to control its fit, alignment, viewport and alternative text.",
-    "image": "/assets/images/image-assets.png"
-  },
-  "/tutorials/font-assets/": {
-    "title": "Prepared Fonts Tutorial",
-    "source": "docs/tutorials/font-assets.md",
-    "editSource": "examples/font-assets/program.js",
-    "description": "Keep font loading explicit, measure with the loaded bytes, and save the final text layout for offline output.",
-    "image": "/assets/images/font-assets.png"
-  },
   "/api/hierarchy/": {
     "title": "Hierarchy Resources and Plots",
     "source": "docs/api/hierarchy.md",
     "editSource": "docs/api/hierarchy.md",
     "description": "Build, arrange, revise and inspect trees and treemaps from typed hierarchy data.",
-    "image": "/assets/images/tree-layouts.png"
-  },
-  "/tutorials/hierarchy/": {
-    "title": "Hierarchy Tutorial",
-    "source": "docs/tutorials/hierarchy.md",
-    "editSource": "examples/tree-layouts/program.js",
-    "description": "Build one typed hierarchy and reuse it in tree and treemap layouts.",
     "image": "/assets/images/tree-layouts.png"
   },
   "/api/graphs/": {
@@ -1113,25 +1217,11 @@
     "description": "Draw and revise nodes, directed edges, parallel edges and self-loops from an explicit graph layout.",
     "image": "/assets/images/graph-plots.png"
   },
-  "/tutorials/graphs/": {
-    "title": "Graph Tutorial",
-    "source": "docs/tutorials/graphs.md",
-    "editSource": "examples/graph-plots/program.js",
-    "description": "Keep observed connections separate from the positions used to draw them.",
-    "image": "/assets/images/graph-plots.png"
-  },
   "/api/edge-routes/": {
     "title": "Edge Routes",
     "source": "docs/api/edge-routes.md",
     "editSource": "docs/api/edge-routes.md",
     "description": "Bundle existing graph edges, retain their identities, and prepare bounded vector routes in a worker.",
-    "image": "/assets/images/edge-routes.png"
-  },
-  "/tutorials/edge-routes/": {
-    "title": "Bundle Existing Graph Edges",
-    "source": "docs/tutorials/edge-routes.md",
-    "editSource": "examples/edge-routes/program.js",
-    "description": "Route A–C along existing A–B–C connections without adding a junction or changing graph identity.",
     "image": "/assets/images/edge-routes.png"
   },
   "/api/partition/": {
@@ -1141,26 +1231,12 @@
     "description": "Draw, focus and revise icicles and sunbursts from one typed hierarchy.",
     "image": "/assets/images/partition-layouts.png"
   },
-  "/tutorials/partition/": {
-    "title": "Partition Tutorial",
-    "source": "docs/tutorials/partition.md",
-    "editSource": "examples/partition-layouts/program.js",
-    "description": "Reuse one partition layout as an icicle or sunburst and focus its subtrees.",
-    "image": "/assets/images/partition-layouts.png"
-  },
   "/api/flows/": {
     "title": "Flow Data and Sankey Layouts",
     "source": "docs/api/flows.md",
     "editSource": "docs/api/flows.md",
     "description": "Store conserved node and edge flows, lay them out as DAG or cyclic Sankey diagrams, and draw nodes and links.",
     "image": "/assets/images/flow-layouts.png"
-  },
-  "/tutorials/flows/": {
-    "title": "Draw Conserved Flows",
-    "source": "docs/tutorials/flows.md",
-    "editSource": "examples/flow-layouts/program.js",
-    "description": "Build a Sankey diagram from explicit node and edge tables, including cyclic feedback.",
-    "image": "/assets/images/penguin-sankey.png"
   },
   "/api/geometry/": {
     "title": "Geometry and Projections",
@@ -1176,20 +1252,6 @@
     "description": "Create contour geometry from an explicit scalar grid or a point dataset, then draw level boundaries or filled bands.",
     "image": "/assets/images/contour-bands.png"
   },
-  "/tutorials/contours/": {
-    "title": "Draw Levels, Bands and Density",
-    "source": "docs/tutorials/contours.md",
-    "editSource": "examples/contours/program.js",
-    "description": "A scalar grid states where measurements were sampled. Contours interpolate the boundaries between those samples.",
-    "image": "/assets/images/penguin-density-contours.png"
-  },
-  "/tutorials/responsive-guides/": {
-    "title": "Fit Labels Inside a Fixed Canvas",
-    "source": "docs/tutorials/responsive-guides.md",
-    "editSource": "examples/responsive-guides/program.js",
-    "description": "Use a fixed outer size when a chart must fit an existing panel. The Canvas policy reserves space for guides, and the label policy decides how much text can fit.",
-    "image": "/assets/images/responsive-guides.png"
-  },
   "/api/calendar/": {
     "title": "Calendar Plots",
     "source": "docs/api/calendar.md",
@@ -1197,39 +1259,11 @@
     "description": "Aggregate observations by civil day and place each date in a week/weekday cell. These chart authoring actions require the Full ggaction entry point.",
     "image": "/assets/images/calendar.png"
   },
-  "/tutorials/calendar/": {
-    "title": "Place Observations on a Calendar",
-    "source": "docs/tutorials/calendar.md",
-    "editSource": "examples/calendar/program.js",
-    "description": "A calendar makes each civil day a stable location. This example uses the 366 days of 2024, then leaves every fifth observation absent.",
-    "image": "/assets/images/us-births-calendar.png"
-  },
-  "/tutorials/nested-responsive/": {
-    "title": "Arrange Nested Panels with Shared Guides",
-    "source": "docs/tutorials/nested-responsive.md",
-    "editSource": "examples/nested-responsive/program.js",
-    "description": "Compare five regional panels with an overview. Each child keeps a fixed Canvas; content spacing accounts for rotated headers, long labels, strokes and shared guides.",
-    "image": "/assets/images/nested-responsive.png"
-  },
-  "/tutorials/geographic-marks/": {
-    "title": "Draw Geometry on a Map",
-    "source": "docs/tutorials/geographic-marks.md",
-    "editSource": "examples/geographic-marks/program.js",
-    "description": "A geometry resource preserves source features. A projection maps their coordinates, and one Geo coordinate shares that projection among shapes, points and lines.",
-    "image": "/assets/images/geographic-marks.png"
-  },
   "/api/pyramid/": {
     "title": "Pyramid Plots",
     "source": "docs/api/pyramid.md",
     "editSource": "docs/api/pyramid.md",
     "description": "Show ordered stages as adjacent trapezoids. Use width to compare their spans, or area to make each trapezoid's area proportional to its value.",
-    "image": "/assets/images/pyramid.png"
-  },
-  "/tutorials/pyramid/": {
-    "title": "Compare Ordered Stages",
-    "source": "docs/tutorials/pyramid.md",
-    "editSource": "examples/pyramid/program.js",
-    "description": "These three observations count visits, trials and returns. The order expresses the process. Pyramid keeps it even if a later count exceeds an earlier one.",
     "image": "/assets/images/pyramid.png"
   },
   "/api/ohlc/": {
@@ -1239,26 +1273,12 @@
     "description": "Show each observation's open, high, low and close as one selectable item. A thin line spans the low and high; a rectangle spans the open and close.",
     "image": "/assets/images/ohlc.png"
   },
-  "/tutorials/ohlc/": {
-    "title": "Show open, high, low and close",
-    "source": "docs/tutorials/ohlc.md",
-    "editSource": "examples/ohlc/program.js",
-    "description": "Keep each observation's four prices together. A high low stem and an open close body are one chart item, so selecting either part selects the same source row.",
-    "image": "/assets/images/ibm-candlesticks.png"
-  },
   "/api/waterfall/": {
     "title": "Waterfall Plots",
     "source": "docs/api/waterfall.md",
     "editSource": "docs/api/waterfall.md",
     "description": "Show ordered contributions, subtotals and totals as one bar per source row. Connectors show the running balance between stages.",
     "image": "/assets/images/waterfall.png"
-  },
-  "/tutorials/waterfall/": {
-    "title": "Show contributions and totals",
-    "source": "docs/tutorials/waterfall.md",
-    "editSource": "examples/waterfall/program.js",
-    "description": "Declare each row's role so its effect on the running balance is explicit.",
-    "image": "/assets/images/temperature-waterfall.png"
   },
   "/api/trail/": {
     "title": "Trail Plots",
@@ -1267,25 +1287,11 @@
     "description": "Draw a filled ribbon whose width changes at each sample. A width is measured in logical screen pixels, independently of the position scales.",
     "image": "/assets/images/trail.png"
   },
-  "/tutorials/trail/": {
-    "title": "Show Width Along a Series",
-    "source": "docs/tutorials/trail.md",
-    "editSource": "examples/trail/program.js",
-    "description": "Keep position and sample width separate. These two signals have constant vertical positions while the first ribbon widens and the second narrows.",
-    "image": "/assets/images/gapminder-life-trails.png"
-  },
   "/api/table/": {
     "title": "Table Plots",
     "source": "docs/api/table.md",
     "editSource": "docs/api/table.md",
     "description": "Show keyed rows with formatted values, in cell bars and sparklines. Table plots are available in the Full entry.",
     "image": "/assets/images/table.png"
-  },
-  "/tutorials/table/": {
-    "title": "Combine Values and Small Charts in a Table",
-    "source": "docs/tutorials/table.md",
-    "editSource": "examples/table/program.js",
-    "description": "Keep a source row's name, value and ordered observations together. The amount uses both an exact number and a bar.",
-    "image": "/assets/images/gapminder-country-table.png"
   }
 }

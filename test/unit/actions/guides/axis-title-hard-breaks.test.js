@@ -6,6 +6,7 @@ import { renderToSVG } from "../../../../src/renderers/svg.js";
 import { render } from "../../../../src/renderers/canvas/index.js";
 import { resolveConcreteGraphicBounds } from "../../../../src/grammar/schemas/graphicBounds.js";
 import { createMockCanvasContext, findCanvasCalls } from "../../../support/canvas.js";
+import { within } from "../../../support/numeric-assertions.js";
 
 function base() {
   return chart().createCanvas({ layout: "strict", width: 600, height: 500, margin: 110 })
@@ -13,7 +14,7 @@ function base() {
     .createScatterPlot({ x: "x", y: "y", guides: false });
 }
 const title = (p, channel) => p.graphicSpec.objects[`${channel}AxisTitle`].properties;
-const close = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} != ${b}`);
+const close = within(1e-9);
 const cases = [["x", "bottom"], ["x", "top"], ["y", "left"], ["y", "right"]];
 for (const [channel, position] of cases) {
   const action = channel === "x" ? "createXAxisTitle" : "createYAxisTitle";

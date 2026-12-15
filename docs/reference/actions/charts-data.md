@@ -6,11 +6,11 @@ description: Create complete charts, manage data, select marks, and compose comp
 
 # Charts, Data, and Composition Actions
 
-Each declared action has an exact signature and its own stable link. Option tables are generated from types; behavior prose names the owning workflow and its constraints. API layers and [H0–H4 catalog role tags](../../tutorials/hierarchical-authoring.md#catalog-role-tags) are independent classifications. Relative action hierarchy is determined by composition, not by a tag or fixed trace depth.
+Each declared action has an exact signature and its own stable link. Option tables are generated from types; behavior prose names the owning workflow and its constraints.
 
 ## `createCanvas`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -30,7 +30,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `width` | Optional | `number \| undefined` |
 | `height` | Optional | `number \| undefined` |
 | `background` | Optional | `string \| undefined` |
-| `margin` | Optional | `number \| Partial<Record<"bottom" \| "left" \| "right" \| "top", number>> \| undefined` |
+| `margin` | Optional | `number \| "auto" \| Partial<Record<"bottom" \| "left" \| "right" \| "top", number \| "auto">> \| undefined` |
 | `responsive` | Optional | `false \| ResponsiveCanvasOptions \| undefined` |
 | `plot` | Optional | `false \| { width: number; height: number; } \| undefined` |
 | `layout` | Optional | `"auto" \| "strict" \| undefined` |
@@ -50,7 +50,7 @@ Create the program's Canvas and plot bounds. [Canvas options](../../api/canvas.m
 
 ## `editCanvas`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -70,7 +70,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `width` | Optional | `number \| undefined` |
 | `height` | Optional | `number \| undefined` |
 | `background` | Optional | `string \| undefined` |
-| `margin` | Optional | `number \| Partial<Record<"bottom" \| "left" \| "right" \| "top", number>> \| undefined` |
+| `margin` | Optional | `number \| "auto" \| Partial<Record<"bottom" \| "left" \| "right" \| "top", number \| "auto">> \| undefined` |
 | `responsive` | Optional | `false \| ResponsiveCanvasOptions \| undefined` |
 | `plot` | Optional | `false \| { width: number; height: number; } \| undefined` |
 | `layout` | Optional | `"auto" \| "strict" \| undefined` |
@@ -91,7 +91,7 @@ Edit Canvas properties and rematerialize connected consumers.
 
 ## `fitCanvas`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -134,7 +134,7 @@ default overflow policy rejects an unsatisfied minimum plot atomically;
 
 ## `applyTextMetrics`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.16. See [release compatibility](../../version.md).
 
@@ -175,20 +175,24 @@ receiver; missing font queries fail instead of using an estimate. See
 
 ## `removeTextMetrics`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.16. See [release compatibility](../../version.md).
 
 ```typescript
-removeTextMetrics(): ChartProgram;
+removeTextMetrics(options?: TargetedOptions<{}>): ChartProgram;
 ```
+
+Named option contracts: [`TargetedOptions`](./../types.md#type-targetedoptions).
 
 <details markdown="1">
 <summary>Declared options</summary>
 
 Generated from the current TypeScript declaration. Union branches can require different combinations; optional does not mean every combination is valid.
 
-This action takes no named options.
+| Option | Presence | Type |
+| --- | --- | --- |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -205,7 +209,7 @@ and composition behavior.
 
 ## `applyTheme`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -278,20 +282,24 @@ bounds and composition layout.
 
 ## `removeTheme`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
 ```typescript
-removeTheme(): ChartProgram;
+removeTheme(options?: TargetedOptions<{}>): ChartProgram;
 ```
+
+Named option contracts: [`TargetedOptions`](./../types.md#type-targetedoptions).
 
 <details markdown="1">
 <summary>Declared options</summary>
 
 Generated from the current TypeScript declaration. Union branches can require different combinations; optional does not mean every combination is valid.
 
-This action takes no named options.
+| Option | Presence | Type |
+| --- | --- | --- |
+| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 </details>
 
@@ -308,7 +316,7 @@ ancestor theme becomes active again. Explicit local styles remain unchanged.
 
 ## `createData`
 
-**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -345,7 +353,7 @@ Create one immutable named dataset. [Data](../../api/data.md)
 
 ## `applyDataUpdate`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
@@ -384,7 +392,7 @@ and [refresh workflow](../../data-updates.md#prepare-and-apply-source-data).
 
 ## `reviseData`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.16. See [release compatibility](../../version.md).
 
@@ -424,7 +432,7 @@ See [Data updates](../../data-updates.md#revise-a-source-and-its-dependent-chart
 
 ## `removeData`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.15. See [release compatibility](../../version.md).
 
@@ -462,7 +470,7 @@ does not infer, cascade, or change graphics.
 
 ## `removeScale`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.15. See [release compatibility](../../version.md).
 
@@ -498,7 +506,7 @@ graphics. [Scale Options](../../api/scales.md#removescale-id)
 
 ## `removeCoordinate`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.15. See [release compatibility](../../version.md).
 
@@ -534,7 +542,7 @@ no replacement coordinate is inferred. This action is Full-only.
 
 ## `bindMarkData`
 
-**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -570,7 +578,7 @@ highlights before it rematerializes every registered consumer.
 
 ## `filterData`
 
-**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -615,7 +623,7 @@ filter options. Parameter edits revise dependent filters and their chart resourc
 
 ## `createGraphData`
 
-**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
@@ -660,7 +668,7 @@ and parallel-edge identity. See [observed graph data](../../api/data/source-and-
 
 ## `editGraphData`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
@@ -696,7 +704,7 @@ column belongs in `definition.target`. See [observed graph data](../../api/data/
 
 ## `editInferredGraphData`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
@@ -718,7 +726,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 | `data` | Optional | `string \| undefined` |
 | `candidateGraph` | Optional | `string \| null \| undefined` |
-| `definition` | Optional | `Partial<GraphCandidateMstDefinition \| (InferredGraphSource & { readonly metric: "cosine" \| "euclidean" \| "manhattan"; readonly features: readonly string[]; readonly preprocess?: "minmax" \| ... 2 more ... \| undefined; } & { ...; }) \| ... 11 more ... \| (InferredGraphSource & ... 1 more ... & { ...; })> \| undefined` |
+| `definition` | Optional | `Partial<GraphCandidateMstDefinition \| (InferredGraphSource & { readonly metric: "cosine" \| "euclidean" \| "manhattan"; readonly features: readonly string[]; readonly preprocess?: "minmax" \| "none" \| "standardize" \| undefined; } & { readonly rule: "knn"; readonly options?: (GraphFeaturePolicy & { readonly k?: number \| undefined; readonly symmetrize?: "directed" \| "mutual" \| "union" \| undefined; readonly search?: GraphSearchOptions \| undefined; }) \| undefined; }) \| (InferredGraphSource & { readonly metric: "cosine" \| "euclidean" \| "manhattan"; readonly features: readonly string[]; readonly preprocess?: "minmax" \| "none" \| "standardize" \| undefined; } & { readonly rule: "radius"; readonly options: GraphFeaturePolicy & { readonly radius: number; readonly directed?: boolean \| undefined; readonly search?: { readonly mode?: "exact" \| undefined; readonly algorithm?: "brute-force" \| "grid" \| "kd-tree" \| undefined; } \| undefined; }; }) \| (InferredGraphSource & { readonly metric: "cosine" \| "euclidean" \| "manhattan"; readonly features: readonly string[]; readonly preprocess?: "minmax" \| "none" \| "standardize" \| undefined; } & { readonly rule: "similarity"; readonly metric: "cosine" \| "jaccard"; readonly options: GraphFeaturePolicy & { readonly threshold: number; readonly directed?: boolean \| undefined; readonly search?: { readonly mode?: "exact" \| undefined; readonly algorithm?: "brute-force" \| undefined; } \| undefined; }; }) \| (InferredGraphSource & { readonly metric: "cosine" \| "euclidean" \| "manhattan"; readonly features: readonly string[]; readonly preprocess?: "minmax" \| "none" \| "standardize" \| undefined; } & { readonly rule: "mst"; readonly options?: (GraphFeaturePolicy & { readonly forest?: boolean \| undefined; }) \| undefined; }) \| (InferredGraphSource & { readonly metric: "jaccard"; readonly features: readonly string[] \| { readonly set: string; }; readonly preprocess?: "none" \| undefined; } & { readonly rule: "knn"; readonly options?: (GraphFeaturePolicy & { readonly k?: number \| undefined; readonly symmetrize?: "directed" \| "mutual" \| "union" \| undefined; readonly search?: GraphSearchOptions \| undefined; }) \| undefined; }) \| (InferredGraphSource & { readonly metric: "jaccard"; readonly features: readonly string[] \| { readonly set: string; }; readonly preprocess?: "none" \| undefined; } & { readonly rule: "radius"; readonly options: GraphFeaturePolicy & { readonly radius: number; readonly directed?: boolean \| undefined; readonly search?: { readonly mode?: "exact" \| undefined; readonly algorithm?: "brute-force" \| "grid" \| "kd-tree" \| undefined; } \| undefined; }; }) \| (InferredGraphSource & { readonly metric: "jaccard"; readonly features: readonly string[] \| { readonly set: string; }; readonly preprocess?: "none" \| undefined; } & { readonly rule: "similarity"; readonly metric: "cosine" \| "jaccard"; readonly options: GraphFeaturePolicy & { readonly threshold: number; readonly directed?: boolean \| undefined; readonly search?: { readonly mode?: "exact" \| undefined; readonly algorithm?: "brute-force" \| undefined; } \| undefined; }; }) \| (InferredGraphSource & { readonly metric: "jaccard"; readonly features: readonly string[] \| { readonly set: string; }; readonly preprocess?: "none" \| undefined; } & { readonly rule: "mst"; readonly options?: (GraphFeaturePolicy & { readonly forest?: boolean \| undefined; }) \| undefined; }) \| (InferredGraphSource & { readonly metric: "great-circle"; readonly features: readonly string[] \| { readonly longitude: string; readonly latitude: string; }; readonly preprocess?: "none" \| undefined; } & { readonly rule: "knn"; readonly options?: (GraphFeaturePolicy & { readonly k?: number \| undefined; readonly symmetrize?: "directed" \| "mutual" \| "union" \| undefined; readonly search?: GraphSearchOptions \| undefined; }) \| undefined; }) \| (InferredGraphSource & { readonly metric: "great-circle"; readonly features: readonly string[] \| { readonly longitude: string; readonly latitude: string; }; readonly preprocess?: "none" \| undefined; } & { readonly rule: "radius"; readonly options: GraphFeaturePolicy & { readonly radius: number; readonly directed?: boolean \| undefined; readonly search?: { readonly mode?: "exact" \| undefined; readonly algorithm?: "brute-force" \| "grid" \| "kd-tree" \| undefined; } \| undefined; }; }) \| (InferredGraphSource & { readonly metric: "great-circle"; readonly features: readonly string[] \| { readonly longitude: string; readonly latitude: string; }; readonly preprocess?: "none" \| undefined; } & { readonly rule: "mst"; readonly options?: (GraphFeaturePolicy & { readonly forest?: boolean \| undefined; }) \| undefined; }) \| (InferredGraphSource & { readonly features?: undefined; readonly metric?: undefined; readonly preprocess?: undefined; } & { readonly rule: "group"; readonly options: { readonly fields: readonly string[]; readonly missing?: "error" \| "include" \| "omit-node" \| undefined; readonly mode?: "clique" \| "star" \| undefined; readonly hubKey?: RowKey \| undefined; readonly hubs?: readonly { readonly group: readonly unknown[]; readonly key: RowKey; }[] \| undefined; }; }) \| (InferredGraphSource & { readonly features?: undefined; readonly metric?: undefined; readonly preprocess?: undefined; } & { readonly rule: "sequence"; readonly options: { readonly orderField: string; readonly groupBy?: readonly string[] \| undefined; readonly missing?: "error" \| "omit-node" \| undefined; readonly lag?: number \| undefined; readonly maxGap?: number \| undefined; readonly temporalUnit?: TemporalInputUnit \| undefined; }; })> \| undefined` |
 
 </details>
 
@@ -735,7 +743,7 @@ See [graph inference](../../api/graphs.md#graph-inference).
 
 ## `createInferredGraphData`
 
-**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
@@ -764,7 +772,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `maxNodes` | Optional | `number \| undefined` |
 | `metric` | Required in some forms | `"cosine" \| "euclidean" \| "great-circle" \| "jaccard" \| "manhattan" \| undefined` |
 | `nodeKey` | Required in some forms | `GraphKeyField \| undefined` |
-| `options` | Required in some forms | `{ readonly forest?: boolean \| undefined; } \| { readonly fields: readonly string[]; readonly missing?: "error" \| "include" \| "omit-node" \| undefined; readonly mode?: "clique" \| "star" \| undefined; readonly hubKey?: RowKey \| undefined; readonly hubs?: readonly { ...; }[] \| undefined; } \| ... 5 more ... \| undefined` |
+| `options` | Required in some forms | `{ readonly forest?: boolean \| undefined; } \| { readonly fields: readonly string[]; readonly missing?: "error" \| "include" \| "omit-node" \| undefined; readonly mode?: "clique" \| "star" \| undefined; readonly hubKey?: RowKey \| undefined; readonly hubs?: readonly { readonly group: readonly unknown[]; readonly key: RowKey; }[] \| undefined; } \| { readonly orderField: string; readonly groupBy?: readonly string[] \| undefined; readonly missing?: "error" \| "omit-node" \| undefined; readonly lag?: number \| undefined; readonly maxGap?: number \| undefined; readonly temporalUnit?: TemporalInputUnit \| undefined; } \| (GraphFeaturePolicy & { readonly k?: number \| undefined; readonly symmetrize?: "directed" \| "mutual" \| "union" \| undefined; readonly search?: GraphSearchOptions \| undefined; }) \| (GraphFeaturePolicy & { readonly radius: number; readonly directed?: boolean \| undefined; readonly search?: { readonly mode?: "exact" \| undefined; readonly algorithm?: "brute-force" \| "grid" \| "kd-tree" \| undefined; } \| undefined; }) \| (GraphFeaturePolicy & { readonly threshold: number; readonly directed?: boolean \| undefined; readonly search?: { readonly mode?: "exact" \| undefined; readonly algorithm?: "brute-force" \| undefined; } \| undefined; }) \| (GraphFeaturePolicy & { readonly forest?: boolean \| undefined; }) \| undefined` |
 | `preprocess` | Optional | `"minmax" \| "none" \| "standardize" \| undefined` |
 | `rule` | Required in some forms | `"group" \| "knn" \| "mst" \| "radius" \| "sequence" \| "similarity" \| undefined` |
 | `ruleId` | Required in some forms | `string \| undefined` |
@@ -784,7 +792,7 @@ See [graph inference](../../api/graphs.md#graph-inference).
 
 ## `createParameter`
 
-**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
@@ -822,7 +830,7 @@ Available in Full and Basic. [Parameters](../../api/data/expressions-and-normali
 
 ## `editParameter`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
@@ -857,7 +865,7 @@ Type and nullability remain fixed. Available in Full.
 
 ## `removeParameter`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
@@ -891,7 +899,7 @@ Available in Full. [Parameters](../../api/data/expressions-and-normalization.md#
 
 ## `createDensityData`
 
-**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -941,7 +949,7 @@ kernel to `"gaussian"`, and normalization to `"unit"`.
 
 ## `createRegressionData`
 
-**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -995,7 +1003,7 @@ adds residual reweighting; see [regression](../../api/regression.md) for the est
 
 ## `createRegressionStatisticsData`
 
-**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.19. See [release compatibility](../../version.md).
 
@@ -1032,7 +1040,7 @@ Constant responses produce `rSquared: null`.
 
 ## `createWindowData`
 
-**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1075,7 +1083,7 @@ a stable sort while the output preserves source row order.
 
 ## `createTimeUnitData`
 
-**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1120,7 +1128,7 @@ Omit `as` to use `${field}_${unit}`; output-name collisions are rejected.
 
 ## `createBin2DData`
 
-**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1166,7 +1174,7 @@ direct visual consumers. [Rectangular 2D bins](../../api/data/bin2d.md)
 
 ## `editBin2DData`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1214,7 +1222,7 @@ rebind direct visual consumers, and safely release the prior revision.
 
 ## `editDerivedData`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.15. See [release compatibility](../../version.md).
 
@@ -1243,7 +1251,7 @@ Behavior, inference, resets, and errors: [Focused core data editing](./charts-da
 
 ## `editFilteredData`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.15. See [release compatibility](../../version.md).
 
@@ -1278,7 +1286,7 @@ Behavior, inference, resets, and errors: [Focused core data editing](./charts-da
 
 ## `editTimeUnitData`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.15. See [release compatibility](../../version.md).
 
@@ -1314,7 +1322,7 @@ Behavior, inference, resets, and errors: [Focused core data editing](./charts-da
 
 ## `editWindowData`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.15. See [release compatibility](../../version.md).
 
@@ -1346,7 +1354,7 @@ Behavior, inference, resets, and errors: [Focused core data editing](./charts-da
 
 ## `editDensityData`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.15. See [release compatibility](../../version.md).
 
@@ -1384,7 +1392,7 @@ Behavior, inference, resets, and errors: [Focused core data editing](./charts-da
 
 ## `editRegressionData`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.15. See [release compatibility](../../version.md).
 
@@ -1425,7 +1433,7 @@ Behavior, inference, resets, and errors: [Focused core data editing](./charts-da
 
 ## `editRegressionStatisticsData`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.19. See [release compatibility](../../version.md).
 
@@ -1460,7 +1468,7 @@ Omitted source preserves the current fit. Target omission requires a current or 
 
 ## `createCoordinate`
 
-**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1491,7 +1499,7 @@ Behavior, inference, resets, and errors: [Semantic resources and regression laye
 
 ## `editCoordinate`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.15. See [release compatibility](../../version.md).
 
@@ -1521,7 +1529,7 @@ Behavior, inference, resets, and errors: [Semantic resources and regression laye
 
 ## `createScale`
 
-**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1571,7 +1579,7 @@ Behavior, inference, resets, and errors: [Extension and scale contracts](./exten
 
 ## `editScale`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -1621,7 +1629,7 @@ Behavior, inference, resets, and errors: [Extension and scale contracts](./exten
 
 ## `editXScale`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.15. See [release compatibility](../../version.md).
 
@@ -1664,7 +1672,7 @@ Behavior, inference, resets, and errors: [Focused channel scale editors](./chart
 
 ## `editYScale`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.15. See [release compatibility](../../version.md).
 
@@ -1707,7 +1715,7 @@ Behavior, inference, resets, and errors: [Focused channel scale editors](./chart
 
 ## `editXOffsetScale`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.15. See [release compatibility](../../version.md).
 
@@ -1740,7 +1748,7 @@ Behavior, inference, resets, and errors: [Focused channel scale editors](./chart
 
 ## `editYOffsetScale`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.15. See [release compatibility](../../version.md).
 
@@ -1773,7 +1781,7 @@ Behavior, inference, resets, and errors: [Focused channel scale editors](./chart
 
 ## `editParallelScale`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.15. See [release compatibility](../../version.md).
 
@@ -1816,7 +1824,7 @@ Behavior, inference, resets, and errors: [Focused channel scale editors](./chart
 
 ## `editThetaScale`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.15. See [release compatibility](../../version.md).
 
@@ -1855,7 +1863,7 @@ Behavior, inference, resets, and errors: [Focused channel scale editors](./chart
 
 ## `editRScale`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.15. See [release compatibility](../../version.md).
 
@@ -1894,7 +1902,7 @@ Behavior, inference, resets, and errors: [Focused channel scale editors](./chart
 
 ## `editColorScale`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.15. See [release compatibility](../../version.md).
 
@@ -1915,7 +1923,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 | `domain` | Required in some forms | `"auto" \| readonly unknown[] \| readonly number[] \| readonly [unknown, unknown] \| readonly [number, number] \| undefined` |
 | `range` | Optional | `"auto" \| readonly string[] \| { readonly palette: Palette; } \| { readonly palette: Palette; } \| readonly [string, string, ...string[]] \| undefined` |
-| `palette` | Optional | `"accent" \| "bluegreen" \| "blueorange" \| "bluepurple" \| "blues" \| "brownbluegreen" \| "browns" \| "category10" \| "category20" \| "category20b" \| "category20c" \| "cividis" \| "dark2" \| ... 59 more ... \| undefined` |
+| `palette` | Optional | `"accent" \| "bluegreen" \| "blueorange" \| "bluepurple" \| "blues" \| "brownbluegreen" \| "browns" \| "category10" \| "category20" \| "category20b" \| "category20c" \| "cividis" \| "dark2" \| "darkblue" \| "darkgold" \| "darkgreen" \| "darkmulti" \| "darkred" \| "goldgreen" \| "goldorange" \| "goldred" \| "greenblue" \| "greens" \| "greys" \| "inferno" \| "lightgreyred" \| "lightgreyteal" \| "lightmulti" \| "lightorange" \| "lighttealblue" \| "magma" \| "observable10" \| "orangered" \| "oranges" \| "paired" \| "pastel1" \| "pastel2" \| "pinkyellowgreen" \| "plasma" \| "purpleblue" \| "purplebluegreen" \| "purplegreen" \| "purpleorange" \| "purplered" \| "purples" \| "rainbow" \| "redblue" \| "redgrey" \| "redpurple" \| "reds" \| "redyellowblue" \| "redyellowgreen" \| "set1" \| "set2" \| "set3" \| "sinebow" \| "spectral" \| "tableau10" \| "tableau20" \| "tealblues" \| "teals" \| "turbo" \| "viridis" \| "warmgreys" \| "yellowgreen" \| "yellowgreenblue" \| "yelloworangebrown" \| "yelloworangered" \| { name: PaletteName; count?: number \| undefined; extent?: readonly [number, number] \| undefined; } \| { name: PaletteName; count?: number \| undefined; } \| { name: PaletteName; count?: number \| undefined; } \| { name: PaletteName; count?: number \| undefined; } \| undefined` |
 | `type` | Required in some forms | `"log" \| "ordinal" \| "pow" \| "quantile" \| "quantize" \| "sequential" \| "sqrt" \| "symlog" \| "threshold" \| undefined` |
 | `unknown` | Optional | `string \| undefined` |
 | `whitePoint` | Optional | `"auto" \| "d50" \| "d65" \| undefined` |
@@ -1936,7 +1944,7 @@ Behavior, inference, resets, and errors: [Focused channel scale editors](./chart
 
 ## `editStrokeScale`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.15. See [release compatibility](../../version.md).
 
@@ -1958,7 +1966,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `gamma` | Optional | `number \| "auto" \| undefined` |
 | `domain` | Required in some forms | `"auto" \| readonly unknown[] \| readonly number[] \| readonly [unknown, unknown] \| readonly [number, number] \| undefined` |
 | `range` | Optional | `"auto" \| readonly string[] \| { readonly palette: Palette; } \| { readonly palette: Palette; } \| readonly [string, string, ...string[]] \| undefined` |
-| `palette` | Optional | `"accent" \| "bluegreen" \| "blueorange" \| "bluepurple" \| "blues" \| "brownbluegreen" \| "browns" \| "category10" \| "category20" \| "category20b" \| "category20c" \| "cividis" \| "dark2" \| ... 59 more ... \| undefined` |
+| `palette` | Optional | `"accent" \| "bluegreen" \| "blueorange" \| "bluepurple" \| "blues" \| "brownbluegreen" \| "browns" \| "category10" \| "category20" \| "category20b" \| "category20c" \| "cividis" \| "dark2" \| "darkblue" \| "darkgold" \| "darkgreen" \| "darkmulti" \| "darkred" \| "goldgreen" \| "goldorange" \| "goldred" \| "greenblue" \| "greens" \| "greys" \| "inferno" \| "lightgreyred" \| "lightgreyteal" \| "lightmulti" \| "lightorange" \| "lighttealblue" \| "magma" \| "observable10" \| "orangered" \| "oranges" \| "paired" \| "pastel1" \| "pastel2" \| "pinkyellowgreen" \| "plasma" \| "purpleblue" \| "purplebluegreen" \| "purplegreen" \| "purpleorange" \| "purplered" \| "purples" \| "rainbow" \| "redblue" \| "redgrey" \| "redpurple" \| "reds" \| "redyellowblue" \| "redyellowgreen" \| "set1" \| "set2" \| "set3" \| "sinebow" \| "spectral" \| "tableau10" \| "tableau20" \| "tealblues" \| "teals" \| "turbo" \| "viridis" \| "warmgreys" \| "yellowgreen" \| "yellowgreenblue" \| "yelloworangebrown" \| "yelloworangered" \| { name: PaletteName; count?: number \| undefined; extent?: readonly [number, number] \| undefined; } \| { name: PaletteName; count?: number \| undefined; } \| { name: PaletteName; count?: number \| undefined; } \| { name: PaletteName; count?: number \| undefined; } \| undefined` |
 | `type` | Required in some forms | `"log" \| "ordinal" \| "pow" \| "quantile" \| "quantize" \| "sequential" \| "sqrt" \| "symlog" \| "threshold" \| undefined` |
 | `unknown` | Optional | `string \| undefined` |
 | `clamp` | Optional | `boolean \| undefined` |
@@ -1977,7 +1985,7 @@ Behavior, inference, resets, and errors: [Focused channel scale editors](./chart
 
 ## `editSizeScale`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.15. See [release compatibility](../../version.md).
 
@@ -2013,7 +2021,7 @@ Behavior, inference, resets, and errors: [Focused channel scale editors](./chart
 
 ## `editOpacityScale`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.15. See [release compatibility](../../version.md).
 
@@ -2049,7 +2057,7 @@ Behavior, inference, resets, and errors: [Focused channel scale editors](./chart
 
 ## `editShapeScale`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.15. See [release compatibility](../../version.md).
 
@@ -2081,7 +2089,7 @@ Behavior, inference, resets, and errors: [Focused channel scale editors](./chart
 
 ## `editStrokeWidthScale`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.15. See [release compatibility](../../version.md).
 
@@ -2119,7 +2127,7 @@ Behavior, inference, resets, and errors: [Focused channel scale editors](./chart
 
 ## `editStrokeDashScale`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.15. See [release compatibility](../../version.md).
 
@@ -2151,7 +2159,7 @@ Behavior, inference, resets, and errors: [Focused channel scale editors](./chart
 
 ## `createDerivedData`
 
-**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -2181,7 +2189,7 @@ Behavior, inference, resets, and errors: [Semantic resources and regression laye
 
 ## `filterMarks`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -2247,7 +2255,7 @@ or pre-highlight body properties; the recipe follows source and appearance edits
 
 ## `removeMarkFilter`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -2282,7 +2290,7 @@ For a graph plot, clear the view recipe and restore its full stored graph.
 
 ## `removeMarkHighlight`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -2317,7 +2325,7 @@ legend baseline, and retain the reusable selection.
 
 ## `highlightMarks`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -2370,7 +2378,7 @@ selected-last order.
 
 ## `editCompositionLayout`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -2415,7 +2423,7 @@ gap preserves its current form. Concat continues to require a numeric gap.
 
 ## `replaceCompositionChild`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -2449,7 +2457,7 @@ must already be a complete chart or composition program.
 
 ## `insertCompositionChild`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -2486,7 +2494,7 @@ Use either `before` or `after`; omitting both appends the child.
 
 ## `removeCompositionChild`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -2519,7 +2527,7 @@ but its final child cannot be removed.
 
 ## `reorderCompositionChildren`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -2553,7 +2561,7 @@ program references stay unchanged while placements and snapshots are rebuilt.
 
 ## `facet`
 
-**API layer:** user-facing. **Authoring roles:** H0 (complete chart or composed structure).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -2649,7 +2657,7 @@ take their room from the cells; insufficient interior guide/header space rejects
 
 ## `facetGrid`
 
-**API layer:** user-facing. **Authoring roles:** H0 (complete chart or composed structure).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -2698,7 +2706,7 @@ coordinate, header, and shared or explicit-domain local guides.
 
 ## `repeatCharts`
 
-**API layer:** user-facing. **Authoring roles:** H0 (complete chart or composed structure).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -2747,7 +2755,7 @@ layers, and composite roles are rejected with explicit errors.
 
 ## `editFacetSource`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -2792,7 +2800,7 @@ and composition actions cannot be source edits.
 
 ## `removeFacet`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Not in a release yet (development). See [release compatibility](../../version.md).
 
@@ -2826,7 +2834,7 @@ With no facet in the chart the call changes nothing.
 
 ## `editFacetHeaders`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -2880,7 +2888,7 @@ rotation, offset and alongOffset overrides. Common/all titles are rejected.
 
 ## `editFacetScales`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -2929,7 +2937,7 @@ to every Parallel dimension.
 
 ## `editFacetGuides`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -2966,7 +2974,7 @@ child-local and reject `"outer"`.
 
 ## `createScatterPlot`
 
-**API layer:** user-facing. **Authoring roles:** H0 (complete chart or composed structure).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -2990,7 +2998,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `x` | Required | `PointFacadePositionChannel` |
 | `y` | Required | `PointFacadePositionChannel` |
 | `color` | Optional | `BasicColorChannel \| undefined` |
-| `stroke` | Optional | `string \| Omit<{ target?: string \| undefined; field: string; value?: undefined; fieldType?: "nominal" \| "ordinal" \| undefined; temporalUnit?: undefined; scale?: CategoricalColorScaleOptions \| undefined; }, "coordinate" \| "target"> \| Omit<...> \| Omit<...> \| undefined` |
+| `stroke` | Optional | `string \| Omit<{ target?: string \| undefined; field: string; value?: undefined; fieldType?: "nominal" \| "ordinal" \| undefined; temporalUnit?: undefined; scale?: CategoricalColorScaleOptions \| undefined; }, "coordinate" \| "target"> \| Omit<{ target?: string \| undefined; field: string; value?: undefined; fieldType: "quantitative"; temporalUnit?: undefined; scale?: ContinuousColorScaleOptions \| DiscretizedColorScaleOptions \| undefined; }, "coordinate" \| "target"> \| Omit<{ target?: string \| undefined; field: string; value?: undefined; fieldType: "temporal"; temporalUnit?: TemporalInputUnit \| undefined; scale?: (Omit<ContinuousColorScaleOptions, "midpoint"> & { midpoint?: "auto" \| undefined; }) \| undefined; }, "coordinate" \| "target"> \| undefined` |
 | `size` | Optional | `BasicSizeChannel \| undefined` |
 | `shape` | Optional | `BasicShapeChannel \| undefined` |
 | `point` | Optional | `(StrokeStyleDetails & { maxItems?: number \| undefined; clip?: boolean \| undefined; radius?: number \| undefined; shape?: PointShape \| undefined; fill?: string \| undefined; opacity?: number \| undefined; stroke?: FilledMarkStroke \| undefined; strokeWidth?: number \| undefined; }) \| undefined` |
@@ -3014,7 +3022,7 @@ appearance encodings. [Basic Charts](../../api/basic-charts.md#createscatterplot
 
 ## `createTextPlot`
 
-**API layer:** user-facing. **Authoring roles:** H0 (complete chart or composed structure).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.18. See [release compatibility](../../version.md).
 
@@ -3036,7 +3044,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `coordinate` | Optional | `string \| undefined` |
 | `x` | Required | `TextPlotPositionChannel` |
 | `y` | Required | `TextPlotPositionChannel` |
-| `text` | Required | `string \| Omit<{ target?: string \| undefined; format?: ValueFormat \| undefined; } & { field: string; value?: undefined; content?: undefined; normalizeBy?: undefined; }, "coordinate" \| "target"> \| Omit<...>` |
+| `text` | Required | `string \| Omit<{ target?: string \| undefined; format?: ValueFormat \| undefined; } & { field: string; value?: undefined; content?: undefined; normalizeBy?: undefined; }, "coordinate" \| "target"> \| Omit<{ target?: string \| undefined; format?: ValueFormat \| undefined; } & { field?: undefined; value: unknown; content?: undefined; normalizeBy?: undefined; }, "coordinate" \| "target">` |
 | `color` | Optional | `RectColorChannel \| undefined` |
 | `style` | Optional | `Omit<TextMarkOptions, "data" \| "id" \| "inheritColor" \| "source" \| "text"> \| undefined` |
 | `guides` | Optional | `false \| ColorGuides \| undefined` |
@@ -3062,7 +3070,7 @@ in the full entry only. Strings name fields; constant text uses `{ value }`.
 
 ## `createDotPlot`
 
-**API layer:** user-facing. **Authoring roles:** H0 (complete chart or composed structure), H1 (statistical or composite task).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -3112,7 +3120,7 @@ Create categorical dots from raw rows by default. Set `summary` explicitly to
 
 ## `createLollipopPlot`
 
-**API layer:** user-facing. **Authoring roles:** H0 (complete chart or composed structure), H1 (statistical or composite task).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -3164,7 +3172,7 @@ The point and stem use the same source grain and quantitative scale.
 
 ## `createDumbbellPlot`
 
-**API layer:** user-facing. **Authoring roles:** H0 (complete chart or composed structure), H1 (statistical or composite task).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -3217,7 +3225,7 @@ default. Set `guides.axes.x.title` for a horizontal plot or
 
 ## `editEndpointPlot`
 
-**API layer:** user-facing. **Authoring roles:** H1 (statistical or composite task), H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -3268,7 +3276,7 @@ when orientation changes.
 
 ## `createECDFPlot`
 
-**API layer:** user-facing. **Authoring roles:** H0 (complete chart or composed structure), H1 (statistical or composite task).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -3318,7 +3326,7 @@ optional grouping controls both statistical denominators and path identity.
 
 ## `editECDFPlot`
 
-**API layer:** user-facing. **Authoring roles:** H1 (statistical or composite task), H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -3363,7 +3371,7 @@ Ungrouping also removes a coupled group color unless a replacement is supplied.
 
 ## `createIntervalPlot`
 
-**API layer:** user-facing. **Authoring roles:** H0 (complete chart or composed structure), H1 (statistical or composite task).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -3418,7 +3426,7 @@ the call order dependent.
 
 ## `createRegressionPlot`
 
-**API layer:** user-facing. **Authoring roles:** H0 (complete chart or composed structure), H1 (statistical or composite task).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -3479,7 +3487,7 @@ ungrouped model request, and `groupBy: true` reads the grouping from the points'
 
 ## `createLinePlot`
 
-**API layer:** user-facing. **Authoring roles:** H0 (complete chart or composed structure).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -3501,11 +3509,11 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `coordinate` | Optional | `string \| undefined` |
 | `color` | Optional | `LineCategoricalColorChannel<CategoricalColorScaleOptions> \| undefined` |
 | `groupBy` | Optional | `string \| readonly [string, ...string[]] \| undefined` |
-| `strokeDash` | Optional | `string \| Omit<{ field: string; value?: undefined; target?: string \| undefined; fieldType?: "nominal" \| "ordinal" \| undefined; scale?: DashScaleOptions \| undefined; }, "target"> \| Omit<...> \| undefined` |
+| `strokeDash` | Optional | `string \| Omit<{ field: string; value?: undefined; target?: string \| undefined; fieldType?: "nominal" \| "ordinal" \| undefined; scale?: DashScaleOptions \| undefined; }, "target"> \| Omit<{ value: DashPattern \| DashStyle; field?: undefined; target?: string \| undefined; fieldType?: undefined; scale?: undefined; }, "target"> \| undefined` |
 | `missing` | Optional | `PathMissingPolicy \| undefined` |
 | `line` | Optional | `(StrokeStyleDetails & { clip?: boolean \| undefined; missing?: PathMissingPolicy \| undefined; strokeWidth?: number \| undefined; curve?: CurveInterpolation \| undefined; tension?: number \| undefined; stroke?: string \| undefined; opacity?: number \| undefined; closed?: false \| undefined; }) \| undefined` |
-| `x` | Required | `{ field: string; fieldType?: "quantitative" \| undefined; aggregate?: AggregateOperation \| undefined; scale?: NonPointQuantitativePositionScaleOptions \| undefined; } \| { ...; } \| LineXPositionChannel` |
-| `y` | Required | `string \| (({ field: string; } & ({ fieldType: "nominal" \| "ordinal"; scale?: NonPointCategoricalPositionScaleOptions \| undefined; } \| { ...; } \| { ...; })) & { ...; }) \| ({ ...; } & { ...; }) \| ({ ...; } & { ...; }) \| ({ ...; } & { ...; })` |
+| `x` | Required | `{ field: string; fieldType?: "quantitative" \| undefined; aggregate?: AggregateOperation \| undefined; scale?: NonPointQuantitativePositionScaleOptions \| undefined; } \| { field: string; fieldType?: "quantitative" \| undefined; aggregate: AggregateOperation; scale?: NonPointQuantitativePositionScaleOptions \| undefined; } \| LineXPositionChannel` |
+| `y` | Required | `string \| (({ field: string; } & ({ fieldType: "nominal" \| "ordinal"; scale?: NonPointCategoricalPositionScaleOptions \| undefined; } \| { fieldType?: "quantitative" \| undefined; scale?: NonPointQuantitativePositionScaleOptions \| undefined; } \| { fieldType: "temporal"; temporalUnit?: TemporalInputUnit \| undefined; scale?: NonPointTemporalPositionScaleOptions \| undefined; })) & { aggregate?: undefined; }) \| ({ field: string; } & { fieldType?: "quantitative" \| undefined; aggregate?: AggregateOperation \| undefined; scale?: NonPointQuantitativePositionScaleOptions \| undefined; }) \| ({ field: string; } & { fieldType: "temporal"; temporalUnit?: TemporalInputUnit \| undefined; aggregate?: undefined; scale?: NonPointTemporalPositionScaleOptions \| undefined; }) \| ({ field: string; } & { fieldType: "nominal" \| "ordinal"; aggregate?: undefined; scale?: NonPointCategoricalPositionScaleOptions \| undefined; })` |
 | `guides` | Optional | `false \| LinePlotGuides<"horizontal"> \| LinePlotGuides<"vertical"> \| undefined` |
 | `category` | Optional | `PlotCategoryRole \| undefined` |
 | `value` | Optional | `PlotSummarizedMeasureRole<AggregateOperation> \| undefined` |
@@ -3534,7 +3542,7 @@ are not synthesized, and remaining observations connect across their category sp
 
 ## `createPolarScatterPlot`
 
-**API layer:** user-facing. **Authoring roles:** H0 (complete chart or composed structure).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -3582,7 +3590,7 @@ Radial position remains independent from `size` and constant `point.radius`.
 
 ## `createPolarLinePlot`
 
-**API layer:** user-facing. **Authoring roles:** H0 (complete chart or composed structure).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -3606,8 +3614,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `radius` | Required | `PolarRadiusChannel` |
 | `color` | Optional | `LineCategoricalColorChannel<NonPointCategoricalColorScaleOptions> \| undefined` |
 | `groupBy` | Optional | `string \| readonly [string, ...string[]] \| undefined` |
-| `strokeDash` | Optional | `Omit<{ value: DashPattern \| DashStyle; field?: undefined; target?: string \| undefined; fieldType?: undefined; scale?: undefined; }, "target"> \| (Omit<Omit<...>, "scale"> & { ...; }) \| undefined` |
-| `line` | Optional | `(Omit<StrokeStyleDetails & { clip?: boolean \| undefined; missing?: PathMissingPolicy \| undefined; strokeWidth?: number \| undefined; ... 4 more ...; closed?: false \| undefined; }, "clip" \| ... 3 more ... \| "tension"> & { ...; }) \| undefined` |
+| `strokeDash` | Optional | `Omit<{ value: DashPattern \| DashStyle; field?: undefined; target?: string \| undefined; fieldType?: undefined; scale?: undefined; }, "target"> \| (Omit<Omit<{ field: string; value?: undefined; target?: string \| undefined; fieldType?: "nominal" \| "ordinal" \| undefined; scale?: DashScaleOptions \| undefined; }, "target">, "scale"> & { scale?: Omit<DashScaleOptions, "unknown"> \| undefined; }) \| undefined` |
+| `line` | Optional | `(Omit<StrokeStyleDetails & { clip?: boolean \| undefined; missing?: PathMissingPolicy \| undefined; strokeWidth?: number \| undefined; curve?: CurveInterpolation \| undefined; tension?: number \| undefined; stroke?: string \| undefined; opacity?: number \| undefined; closed?: false \| undefined; }, "clip" \| "closed" \| "curve" \| "missing" \| "tension"> & { curve?: "linear" \| undefined; closed?: boolean \| undefined; }) \| undefined` |
 | `guides` | Optional | `false \| PolarPathGuideOptions \| undefined` |
 | `value` | Optional | `PlotMeasureRole \| undefined` |
 | `split` | Optional | `PlotSeriesRole \| undefined` |
@@ -3628,7 +3636,7 @@ open unless `line.closed: true` is explicit. [Polar positions](../../api/positio
 
 ## `createRadarPlot`
 
-**API layer:** user-facing. **Authoring roles:** H0 (complete chart or composed structure).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -3651,8 +3659,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `groupBy` | Optional | `string \| readonly [string, ...string[]] \| undefined` |
 | `order` | Optional | `readonly [RadarCategoryValue, RadarCategoryValue, ...RadarCategoryValue[]] \| undefined` |
 | `color` | Optional | `LineCategoricalColorChannel<NonPointCategoricalColorScaleOptions> \| undefined` |
-| `strokeDash` | Optional | `Omit<{ value: DashPattern \| DashStyle; field?: undefined; target?: string \| undefined; fieldType?: undefined; scale?: undefined; }, "target"> \| (Omit<Omit<...>, "scale"> & { ...; }) \| undefined` |
-| `line` | Optional | `(Omit<StrokeStyleDetails & { clip?: boolean \| undefined; missing?: PathMissingPolicy \| undefined; strokeWidth?: number \| undefined; ... 4 more ...; closed?: false \| undefined; }, "clip" \| ... 3 more ... \| "tension"> & { ...; }) \| undefined` |
+| `strokeDash` | Optional | `Omit<{ value: DashPattern \| DashStyle; field?: undefined; target?: string \| undefined; fieldType?: undefined; scale?: undefined; }, "target"> \| (Omit<Omit<{ field: string; value?: undefined; target?: string \| undefined; fieldType?: "nominal" \| "ordinal" \| undefined; scale?: DashScaleOptions \| undefined; }, "target">, "scale"> & { scale?: Omit<DashScaleOptions, "unknown"> \| undefined; }) \| undefined` |
+| `line` | Optional | `(Omit<StrokeStyleDetails & { clip?: boolean \| undefined; missing?: PathMissingPolicy \| undefined; strokeWidth?: number \| undefined; curve?: CurveInterpolation \| undefined; tension?: number \| undefined; stroke?: string \| undefined; opacity?: number \| undefined; closed?: false \| undefined; }, "clip" \| "closed" \| "curve" \| "missing" \| "tension"> & { curve?: "linear" \| undefined; closed?: true \| undefined; }) \| undefined` |
 | `guides` | Optional | `false \| RadarGuideOptions \| undefined` |
 | `category` | Required in some forms | `RadarCategoryChannel \| undefined` |
 | `value` | Required in some forms | `{ field: string; aggregate: AggregateOperation; } \| PolarRadiusChannel \| undefined` |
@@ -3680,7 +3688,7 @@ are used as supplied; the facade does not infer normalization. [Polar positions]
 
 ## `editRadarPlot`
 
-**API layer:** user-facing. **Authoring roles:** H1 (statistical or composite task), H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.22. See [release compatibility](../../version.md).
 
@@ -3703,8 +3711,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `groupBy` | Optional | `string \| readonly [string, ...string[]] \| undefined` |
 | `order` | Optional | `readonly [RadarCategoryValue, RadarCategoryValue, ...RadarCategoryValue[]] \| undefined` |
 | `color` | Optional | `LineCategoricalColorChannel<NonPointCategoricalColorScaleOptions> \| undefined` |
-| `strokeDash` | Optional | `Omit<{ value: DashPattern \| DashStyle; field?: undefined; target?: string \| undefined; fieldType?: undefined; scale?: undefined; }, "target"> \| (Omit<Omit<...>, "scale"> & { ...; }) \| undefined` |
-| `line` | Optional | `(Omit<StrokeStyleDetails & { clip?: boolean \| undefined; missing?: PathMissingPolicy \| undefined; strokeWidth?: number \| undefined; ... 4 more ...; closed?: false \| undefined; }, "clip" \| ... 3 more ... \| "tension"> & { ...; }) \| undefined` |
+| `strokeDash` | Optional | `Omit<{ value: DashPattern \| DashStyle; field?: undefined; target?: string \| undefined; fieldType?: undefined; scale?: undefined; }, "target"> \| (Omit<Omit<{ field: string; value?: undefined; target?: string \| undefined; fieldType?: "nominal" \| "ordinal" \| undefined; scale?: DashScaleOptions \| undefined; }, "target">, "scale"> & { scale?: Omit<DashScaleOptions, "unknown"> \| undefined; }) \| undefined` |
+| `line` | Optional | `(Omit<StrokeStyleDetails & { clip?: boolean \| undefined; missing?: PathMissingPolicy \| undefined; strokeWidth?: number \| undefined; curve?: CurveInterpolation \| undefined; tension?: number \| undefined; stroke?: string \| undefined; opacity?: number \| undefined; closed?: false \| undefined; }, "clip" \| "closed" \| "curve" \| "missing" \| "tension"> & { curve?: "linear" \| undefined; closed?: true \| undefined; }) \| undefined` |
 | `guides` | Optional | `false \| RadarGuideOptions \| undefined` |
 | `category` | Optional | `RadarCategoryChannel \| undefined` |
 | `value` | Optional | `{ field: string; aggregate: AggregateOperation; } \| PolarRadiusChannel \| undefined` |
@@ -3758,7 +3766,7 @@ const profiles = chart().createCanvas().createData({ values: [
 
 ## `createRugPlot`
 
-**API layer:** user-facing. **Authoring roles:** H0 (complete chart or composed structure).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -3805,7 +3813,7 @@ Its measure grid follows a continuous quantitative or temporal scale and rejects
 
 ## `createStripPlot`
 
-**API layer:** user-facing. **Authoring roles:** H0 (complete chart or composed structure).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -3831,8 +3839,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `shape` | Optional | `BasicShapeChannel \| undefined` |
 | `point` | Optional | `(StrokeStyleDetails & { maxItems?: number \| undefined; clip?: boolean \| undefined; radius?: number \| undefined; shape?: PointShape \| undefined; fill?: string \| undefined; opacity?: number \| undefined; stroke?: FilledMarkStroke \| undefined; strokeWidth?: number \| undefined; }) \| undefined` |
 | `guides` | Optional | `false \| ColorMappedPointGuideOptions \| undefined` |
-| `x` | Required | `string \| { field: string; fieldType?: "quantitative" \| undefined; temporalUnit?: undefined; scale?: NonPointQuantitativePositionScaleOptions \| undefined; } \| { ...; } \| { ...; }` |
-| `y` | Required in some forms | `string \| { field: string; fieldType?: "quantitative" \| undefined; temporalUnit?: undefined; scale?: NonPointQuantitativePositionScaleOptions \| undefined; } \| { ...; } \| { ...; } \| undefined` |
+| `x` | Required | `string \| { field: string; fieldType?: "quantitative" \| undefined; temporalUnit?: undefined; scale?: NonPointQuantitativePositionScaleOptions \| undefined; } \| { field: string; fieldType: "temporal"; temporalUnit?: TemporalInputUnit \| undefined; scale?: NonPointTemporalPositionScaleOptions \| undefined; } \| { field: string; fieldType?: "nominal" \| "ordinal" \| undefined; scale?: CategoricalPositionScaleOptions \| undefined; }` |
+| `y` | Required in some forms | `string \| { field: string; fieldType?: "quantitative" \| undefined; temporalUnit?: undefined; scale?: NonPointQuantitativePositionScaleOptions \| undefined; } \| { field: string; fieldType: "temporal"; temporalUnit?: TemporalInputUnit \| undefined; scale?: NonPointTemporalPositionScaleOptions \| undefined; } \| { field: string; fieldType?: "nominal" \| "ordinal" \| undefined; scale?: CategoricalPositionScaleOptions \| undefined; } \| undefined` |
 | `jitter` | Optional | `false \| StripBandJitterOptions \| StripPixelJitterOptions \| undefined` |
 | `category` | Optional | `PlotCategoryRole \| undefined` |
 | `value` | Optional | `PlotMeasureRole \| undefined` |
@@ -3857,7 +3865,7 @@ one-measure strip uses pixel units.
 
 ## `createBeeswarmPlot`
 
-**API layer:** user-facing. **Authoring roles:** H0 (complete chart or composed structure).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -3884,8 +3892,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `point` | Optional | `(StrokeStyleDetails & { maxItems?: number \| undefined; clip?: boolean \| undefined; radius?: number \| undefined; shape?: PointShape \| undefined; fill?: string \| undefined; opacity?: number \| undefined; stroke?: FilledMarkStroke \| undefined; strokeWidth?: number \| undefined; }) \| undefined` |
 | `packing` | Optional | `false \| BeeswarmPackingOptions \| undefined` |
 | `guides` | Optional | `false \| ColorMappedPointGuideOptions \| undefined` |
-| `x` | Required | `string \| { field: string; fieldType?: "quantitative" \| undefined; temporalUnit?: undefined; scale?: NonPointQuantitativePositionScaleOptions \| undefined; } \| { ...; } \| { ...; }` |
-| `y` | Required | `string \| { field: string; fieldType?: "quantitative" \| undefined; temporalUnit?: undefined; scale?: NonPointQuantitativePositionScaleOptions \| undefined; } \| { ...; } \| { ...; }` |
+| `x` | Required | `string \| { field: string; fieldType?: "quantitative" \| undefined; temporalUnit?: undefined; scale?: NonPointQuantitativePositionScaleOptions \| undefined; } \| { field: string; fieldType: "temporal"; temporalUnit?: TemporalInputUnit \| undefined; scale?: NonPointTemporalPositionScaleOptions \| undefined; } \| { field: string; fieldType?: "nominal" \| "ordinal" \| undefined; scale?: CategoricalPositionScaleOptions \| undefined; }` |
+| `y` | Required | `string \| { field: string; fieldType?: "quantitative" \| undefined; temporalUnit?: undefined; scale?: NonPointQuantitativePositionScaleOptions \| undefined; } \| { field: string; fieldType: "temporal"; temporalUnit?: TemporalInputUnit \| undefined; scale?: NonPointTemporalPositionScaleOptions \| undefined; } \| { field: string; fieldType?: "nominal" \| "ordinal" \| undefined; scale?: CategoricalPositionScaleOptions \| undefined; }` |
 | `category` | Optional | `PlotCategoryRole \| undefined` |
 | `value` | Optional | `PlotMeasureRole \| undefined` |
 | `orientation` | Optional | `PlotOrientationRole \| undefined` |
@@ -3908,7 +3916,7 @@ glyph extents within each category slot. The facade reuses `createStripPlot` and
 
 ## `createRaincloudPlot`
 
-**API layer:** user-facing. **Authoring roles:** H0 (complete chart or composed structure), H1 (statistical or composite task).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -3962,7 +3970,7 @@ a fixed `{ value: "#345678" }`; every enabled component receives that color.
 
 ## `editRaincloudPlot`
 
-**API layer:** user-facing. **Authoring roles:** H1 (statistical or composite task), H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -4019,7 +4027,7 @@ and removal, and require observations suitable for the enabled statistics.
 
 ## `switchCategoryMark`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Not in a release yet (development). See [release compatibility](../../version.md).
 
@@ -4038,7 +4046,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | --- | --- | --- |
 | `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 | `fill` | Optional | `FillPaint \| undefined` |
-| `to` | Required | `"area" \| "bar" \| "bars" \| "beeswarm" \| "box" \| "density" \| "dot" \| "ecdf" \| "gradient" \| "heatmap" \| "histogram" \| "line" \| "lines" \| "lollipop" \| "pie" \| "point" \| "points" \| "radialBar" \| ... 5 more ... \| "violin"` |
+| `to` | Required | `"area" \| "bar" \| "bars" \| "beeswarm" \| "box" \| "density" \| "dot" \| "ecdf" \| "gradient" \| "heatmap" \| "histogram" \| "line" \| "lines" \| "lollipop" \| "pie" \| "point" \| "points" \| "radialBar" \| "raincloud" \| "regression" \| "rose" \| "scatter" \| "strip" \| "violin"` |
 | `radius` | Optional | `number \| undefined` |
 
 </details>
@@ -4074,7 +4082,7 @@ For any other pair of kinds, orientation, series or layout, use `switchMark`.
 
 ## `editPlot`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Not in a release yet (development). See [release compatibility](../../version.md).
 
@@ -4119,7 +4127,7 @@ two orientations. Omit `target` when the chart has one plot.
 
 ## `switchMark`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Not in a release yet (development). See [release compatibility](../../version.md).
 
@@ -4161,7 +4169,7 @@ error names the option and the fields that fit; give it in the same call, as in
 
 ## `createBarPlot`
 
-**API layer:** user-facing. **Authoring roles:** H0 (complete chart or composed structure).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -4185,10 +4193,10 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `orientation` | Optional | `"horizontal" \| "vertical" \| undefined` |
 | `color` | Optional | `BarColorChannel \| undefined` |
 | `width` | Optional | `Omit<BarWidthOptions, "interval" \| "target"> \| undefined` |
-| `bar` | Optional | `(StrokeStyleDetails & { cornerRadius?: number \| undefined; cornerRadiusTopLeft?: number \| undefined; cornerRadiusTopRight?: number \| undefined; cornerRadiusBottomRight?: number \| undefined; cornerRadiusBottomLeft?: number \| undefined; } & { ...; }) \| undefined` |
+| `bar` | Optional | `(StrokeStyleDetails & { cornerRadius?: number \| undefined; cornerRadiusTopLeft?: number \| undefined; cornerRadiusTopRight?: number \| undefined; cornerRadiusBottomRight?: number \| undefined; cornerRadiusBottomLeft?: number \| undefined; } & { clip?: boolean \| undefined; fill?: FillPaint \| undefined; opacity?: number \| undefined; stroke?: FilledMarkStroke \| undefined; strokeWidth?: number \| undefined; }) \| undefined` |
 | `guides` | Optional | `false \| ColorGuides \| undefined` |
-| `x` | Required | `BarRangePositionChannel \| BarRangeOppositePositionChannel \| (Omit<PositionEncodingBase, "coordinate" \| "target"> & { ...; } & { ...; }) \| (Omit<...> & ... 1 more ... & { ...; }) \| (Omit<...> & ... 1 more ... & { ...; }) \| (Omit<...> & ... 1 more ... & { ...; })` |
-| `y` | Required | `BarRangePositionChannel \| BarRangeOppositePositionChannel \| ({ field: string; bin?: undefined; fieldType: "temporal"; temporalUnit?: TemporalInputUnit \| undefined; aggregate?: undefined; stack?: undefined; scale?: NonPointTemporalPositionScaleOptions \| undefined; } & { ...; }) \| ({ ...; } & ... 1 more ... & { ...; }...` |
+| `x` | Required | `BarRangePositionChannel \| BarRangeOppositePositionChannel \| (Omit<PositionEncodingBase, "coordinate" \| "target"> & { fieldType?: "quantitative" \| undefined; aggregate?: undefined; scale?: NonPointZeroSupportingPositionScaleOptions \| undefined; } & { lower?: undefined; upper?: undefined; }) \| (Omit<PositionEncodingBase, "coordinate" \| "target"> & { fieldType: "temporal"; temporalUnit?: TemporalInputUnit \| undefined; aggregate?: undefined; scale?: NonPointTemporalPositionScaleOptions \| undefined; } & { lower?: undefined; upper?: undefined; }) \| (Omit<PositionEncodingBase, "coordinate" \| "target"> & { fieldType: "nominal" \| "ordinal"; aggregate?: undefined; scale?: NonPointBandPositionScaleOptions \| undefined; } & { lower?: undefined; upper?: undefined; }) \| (Omit<PositionEncodingBase, "coordinate" \| "target"> & { fieldType?: FieldType \| undefined; aggregate: AggregateOperation; scale?: NonPointZeroSupportingPositionScaleOptions \| undefined; } & { lower?: undefined; upper?: undefined; })` |
+| `y` | Required | `BarRangePositionChannel \| BarRangeOppositePositionChannel \| ({ field: string; bin?: undefined; fieldType: "temporal"; temporalUnit?: TemporalInputUnit \| undefined; aggregate?: undefined; stack?: undefined; scale?: NonPointTemporalPositionScaleOptions \| undefined; } & { lower?: undefined; upper?: undefined; }) \| ({ field: string; bin?: undefined; stack?: StackMode \| undefined; } & { fieldType?: "quantitative" \| undefined; aggregate?: undefined; scale?: NonPointZeroSupportingPositionScaleOptions \| undefined; } & { lower?: undefined; upper?: undefined; }) \| ({ field: string; bin?: undefined; stack?: StackMode \| undefined; } & { fieldType: "nominal" \| "ordinal"; aggregate?: undefined; scale?: NonPointBandPositionScaleOptions \| undefined; } & { lower?: undefined; upper?: undefined; }) \| ({ field: string; bin?: undefined; stack?: StackMode \| undefined; } & { fieldType?: "nominal" \| "ordinal" \| "quantitative" \| undefined; aggregate: AggregateOperation; scale?: NonPointZeroSupportingPositionScaleOptions \| undefined; } & { lower?: undefined; upper?: undefined; })` |
 | `category` | Optional | `PlotCategoryRole \| undefined` |
 | `value` | Optional | `PlotSummarizedMeasureRole<AggregateOperation> \| undefined` |
 | `aggregate` | Optional | `AggregateOperation \| undefined` |
@@ -4219,7 +4227,7 @@ Category-first child calls infer the ordinary single-field measure's mean in eit
 
 ## `createHistogram`
 
-**API layer:** user-facing. **Authoring roles:** H0 (complete chart or composed structure), H1 (statistical or composite task).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -4249,7 +4257,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `coordinate` | Optional | `string \| undefined` |
 | `field` | Required | `string` |
 | `color` | Optional | `HistogramCategoricalColorChannel \| undefined` |
-| `bar` | Optional | `(StrokeStyleDetails & { cornerRadius?: number \| undefined; cornerRadiusTopLeft?: number \| undefined; cornerRadiusTopRight?: number \| undefined; cornerRadiusBottomRight?: number \| undefined; cornerRadiusBottomLeft?: number \| undefined; } & { ...; }) \| undefined` |
+| `bar` | Optional | `(StrokeStyleDetails & { cornerRadius?: number \| undefined; cornerRadiusTopLeft?: number \| undefined; cornerRadiusTopRight?: number \| undefined; cornerRadiusBottomRight?: number \| undefined; cornerRadiusBottomLeft?: number \| undefined; } & { clip?: boolean \| undefined; fill?: FillPaint \| undefined; opacity?: number \| undefined; stroke?: FilledMarkStroke \| undefined; strokeWidth?: number \| undefined; }) \| undefined` |
 | `guides` | Optional | `false \| (Omit<CartesianCategoricalGuideOptions, "grid"> & { grid?: false \| ContinuousCartesianGridOptions \| undefined; }) \| undefined` |
 | `category` | Optional | `PlotSeriesRole \| undefined` |
 | `value` | Optional | `PlotMeasureRole \| undefined` |
@@ -4272,7 +4280,7 @@ be specified. `orientation: "horizontal"` bins along y and counts along x. [Basi
 
 ## `createHeatmap`
 
-**API layer:** user-facing. **Authoring roles:** H0 (complete chart or composed structure).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -4296,7 +4304,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `id` | Optional | `string \| undefined` |
 | `data` | Optional | `string \| undefined` |
 | `coordinate` | Optional | `string \| undefined` |
-| `rect` | Optional | `(StrokeStyleDetails & { cornerRadius?: number \| undefined; cornerRadiusTopLeft?: number \| undefined; cornerRadiusTopRight?: number \| undefined; cornerRadiusBottomRight?: number \| undefined; cornerRadiusBottomLeft?: number \| undefined; } & { ...; }) \| undefined` |
+| `rect` | Optional | `(StrokeStyleDetails & { cornerRadius?: number \| undefined; cornerRadiusTopLeft?: number \| undefined; cornerRadiusTopRight?: number \| undefined; cornerRadiusBottomRight?: number \| undefined; cornerRadiusBottomLeft?: number \| undefined; } & { clip?: boolean \| undefined; opacity?: number \| undefined; stroke?: string \| false \| undefined; strokeWidth?: number \| undefined; }) \| undefined` |
 | `guides` | Optional | `false \| CartesianSeparateGuideOptions \| undefined` |
 | `missing` | Optional | `MissingPolicy \| undefined` |
 | `aggregate` | Optional | `AggregateOperation \| undefined` |
@@ -4319,7 +4327,7 @@ into ranged cells colored by count. [Basic Charts](../../api/basic-charts.md#cre
 
 ## `createParallelCoordinates`
 
-**API layer:** user-facing. **Authoring roles:** H0 (complete chart or composed structure).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -4343,7 +4351,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `key` | Optional | `string \| undefined` |
 | `missing` | Optional | `ParallelMissingPolicy \| undefined` |
 | `color` | Optional | `LineCategoricalColorChannel<NonPointCategoricalColorScaleOptions> \| undefined` |
-| `strokeDash` | Optional | `Omit<{ value: DashPattern \| DashStyle; field?: undefined; target?: string \| undefined; fieldType?: undefined; scale?: undefined; }, "target"> \| (Omit<Omit<...>, "scale"> & { ...; }) \| undefined` |
+| `strokeDash` | Optional | `Omit<{ value: DashPattern \| DashStyle; field?: undefined; target?: string \| undefined; fieldType?: undefined; scale?: undefined; }, "target"> \| (Omit<Omit<{ field: string; value?: undefined; target?: string \| undefined; fieldType?: "nominal" \| "ordinal" \| undefined; scale?: DashScaleOptions \| undefined; }, "target">, "scale"> & { scale?: Omit<DashScaleOptions, "unknown"> \| undefined; }) \| undefined` |
 | `line` | Optional | `(StrokeStyleDetails & { strokeWidth?: number \| undefined; stroke?: string \| undefined; opacity?: number \| undefined; curve?: "linear" \| undefined; closed?: false \| undefined; }) \| undefined` |
 | `guides` | Optional | `false \| ParallelGuideOptions \| undefined` |
 | `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
@@ -4363,7 +4371,7 @@ local scales and axes. Only `dimensions` is required.
 
 ## `createPiePlot`
 
-**API layer:** user-facing. **Authoring roles:** H0 (complete chart or composed structure).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -4428,7 +4436,7 @@ scales and legend actions. [Pie and donut tutorial](../../tutorials/polar-arcs.m
 
 ## `createRosePlot`
 
-**API layer:** user-facing. **Authoring roles:** H0 (complete chart or composed structure).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -4477,7 +4485,7 @@ The default id is `rosePlot`. Radius scales are linear and zero-based; explicit 
 
 ## `createRadialBarPlot`
 
-**API layer:** user-facing. **Authoring roles:** H0 (complete chart or composed structure).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -4526,7 +4534,7 @@ The default id is `radialBarPlot`. Radius scales are linear and zero-based; expl
 
 ## `createAreaPlot`
 
-**API layer:** user-facing. **Authoring roles:** H0 (complete chart or composed structure).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.13. See [release compatibility](../../version.md).
 
@@ -4553,8 +4561,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `guides` | Optional | `false \| (Omit<DensityPlotGuideOptions, "grid"> & { grid?: false \| CartesianGridOptions \| undefined; }) \| undefined` |
 | `layout` | Required in some forms | `"center" \| "diverging" \| "fill" \| "overlay" \| "stack" \| "wiggle" \| undefined` |
 | `valueChannel` | Required in some forms | `"x" \| "y" \| undefined` |
-| `x` | Required | `{ field: string; aggregate?: AggregateOperation \| undefined; scale?: NonPointQuantitativePositionScaleOptions \| undefined; } \| AreaPlotIndependentChannel \| ({ ...; } & ({ ...; } \| { ...; }))` |
-| `y` | Required | `{ field: string; aggregate?: AggregateOperation \| undefined; scale?: NonPointQuantitativePositionScaleOptions \| undefined; } \| { ...; } \| AreaPlotIndependentChannel \| ({ ...; } & ({ ...; } \| { ...; })) \| ({ ...; } & ({ ...; } \| { ...; }))` |
+| `x` | Required | `{ field: string; aggregate?: AggregateOperation \| undefined; scale?: NonPointQuantitativePositionScaleOptions \| undefined; } \| AreaPlotIndependentChannel \| ({ scale?: NonPointQuantitativePositionScaleOptions \| undefined; } & ({ lower: string; upper: string \| { datum: number; }; } \| { lower: { datum: number; }; upper: string; }))` |
+| `y` | Required | `{ field: string; aggregate?: AggregateOperation \| undefined; scale?: NonPointQuantitativePositionScaleOptions \| undefined; } \| { field: string; scale?: NonPointZeroSupportingPositionScaleOptions \| undefined; } \| AreaPlotIndependentChannel \| ({ scale?: NonPointQuantitativePositionScaleOptions \| undefined; } & ({ lower: string; upper: string \| { datum: number; }; } \| { lower: { datum: number; }; upper: string; })) \| ({ scale?: NonPointZeroSupportingPositionScaleOptions \| undefined; } & ({ lower: string; upper: { datum: 0; }; } \| { lower: { datum: 0; }; upper: string; }))` |
 | `baseline` | Optional | `number \| undefined` |
 | `category` | Optional | `PlotCategoryRole \| undefined` |
 | `value` | Optional | `PlotSummarizedMeasureRole<AggregateOperation> \| undefined` |
@@ -4593,7 +4601,7 @@ See the [Area and series layout tutorial](../../tutorials/area-layout.md).
 
 ## `createLayerPlot`
 
-**API layer:** user-facing. **Authoring roles:** H0 (complete chart or composed structure).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.25. See [release compatibility](../../version.md).
 
@@ -4635,7 +4643,7 @@ roles. Use `createOverlay` to follow already computed visible results instead.
 
 ## `createAdjacentPlot`
 
-**API layer:** user-facing. **Authoring roles:** H0 (complete chart or composed structure).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.25. See [release compatibility](../../version.md).
 
@@ -4688,7 +4696,7 @@ retained content; explicit offsets remain exact and reject collisions.
 
 ## `editCompositionScales`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.25. See [release compatibility](../../version.md).
 
@@ -4724,7 +4732,7 @@ channel false restores independent domain inference. This edit is atomic.
 
 ## `createImageResource`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
@@ -4759,7 +4767,7 @@ before synchronous authoring. [Preparation and rendering](../../api/rendering.md
 
 ## `replaceImageResource`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
@@ -4793,7 +4801,7 @@ referencing image marks while preserving item identity and highlight intent.
 
 ## `removeResource`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
@@ -4828,7 +4836,7 @@ Explicit image cascade removes its image marks before removing the source.
 
 ## `createHierarchyData`
 
-**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
@@ -4872,7 +4880,7 @@ Create a typed hierarchy from flat parent rows, nested children, or grouped path
 
 ## `editHierarchyData`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
@@ -4915,7 +4923,7 @@ Revise hierarchy input options and refresh every dependent layout and plot atomi
 
 ## `layoutHierarchy`
 
-**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
@@ -4953,7 +4961,7 @@ Compute an explicit tree, treemap, or normalized partition layout from a named h
 
 ## `editLayout`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
@@ -4973,7 +4981,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 | `node` | Required in some forms | `GraphPosition \| undefined` |
 | `order` | Optional | `HierarchyOrder \| undefined` |
-| `options` | Required in some forms | `FlowLayoutOptions \| GraphCircularOptions \| GraphForceOptions \| Partial<GraphFixedOptions> \| ... 4 more ... \| undefined` |
+| `options` | Required in some forms | `FlowLayoutOptions \| GraphCircularOptions \| GraphForceOptions \| Partial<GraphFixedOptions> \| Partial<HierarchyTreemapOptions> \| { maxNodes?: number \| undefined; } \| Partial<HierarchyTreeOptions> \| CalendarLayoutPatch \| undefined` |
 
 </details>
 
@@ -4989,7 +4997,7 @@ Patch a stored layout and refresh its existing consumers. A fixed/force graph la
 
 ## `createTreePlot`
 
-**API layer:** user-facing. **Authoring roles:** H0 (complete chart or composed structure), H1 (statistical or composite task).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
@@ -5029,7 +5037,7 @@ Draw hierarchy nodes and parent links from a stored tree layout. Full only.
 
 ## `editTreePlot`
 
-**API layer:** user-facing. **Authoring roles:** H1 (statistical or composite task), H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
@@ -5068,7 +5076,7 @@ Edit tree nodes, links, labels, placement, or the bound tree layout. Full only.
 
 ## `createTreemapPlot`
 
-**API layer:** user-facing. **Authoring roles:** H0 (complete chart or composed structure), H1 (statistical or composite task).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
@@ -5089,6 +5097,9 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `layout` | Optional | `string \| undefined` |
 | `origin` | Optional | `"auto" \| readonly [number, number] \| undefined` |
 | `clip` | Optional | `boolean \| undefined` |
+| `data` | Optional | `string \| undefined` |
+| `category` | Optional | `string \| readonly string[] \| undefined` |
+| `value` | Optional | `string \| undefined` |
 | `cells` | Optional | `(HierarchyBodyPaint & { overrides?: readonly (HierarchyNodeTarget & HierarchyBodyPaint)[] \| undefined; }) \| undefined` |
 | `labels` | Optional | `false \| HierarchyLabelsOptions \| undefined` |
 | `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
@@ -5107,7 +5118,7 @@ Draw nested rectangles from a stored treemap layout. Full only.
 
 ## `editTreemapPlot`
 
-**API layer:** user-facing. **Authoring roles:** H1 (statistical or composite task), H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
@@ -5145,7 +5156,7 @@ Edit treemap cells, labels, placement, or the bound treemap layout. Full only.
 
 ## `layoutGraph`
 
-**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
@@ -5182,7 +5193,7 @@ Store a fixed, circular, or deterministic force layout of an existing graph. Ful
 
 ## `createGraphPlot`
 
-**API layer:** user-facing. **Authoring roles:** H0 (complete chart or composed structure), H1 (statistical or composite task).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
@@ -5219,7 +5230,7 @@ Draw stored graph nodes, edge routes and optional labels. See [Graph plots](../.
 
 ## `editGraphPlot`
 
-**API layer:** user-facing. **Authoring roles:** H1 (statistical or composite task), H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
@@ -5255,7 +5266,7 @@ Apply a nonempty graph appearance or layout-binding patch and rebuild its logica
 
 ## `createFontResource`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
@@ -5291,7 +5302,7 @@ layout changes until prepared metrics are applied. See
 
 ## `replaceFontResource`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
@@ -5326,7 +5337,7 @@ host must measure the new font before this action can replace a bound resource.
 
 ## `createPartitionPlot`
 
-**API layer:** user-facing. **Authoring roles:** H0 (complete chart or composed structure), H1 (statistical or composite task).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
@@ -5378,7 +5389,7 @@ Draw an icicle or sunburst from stored partition intervals, with explicit focus 
 
 ## `editPartitionPlot`
 
-**API layer:** user-facing. **Authoring roles:** H1 (statistical or composite task), H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
@@ -5429,7 +5440,7 @@ Edit an icicle or sunburst from stored partition intervals, with explicit focus 
 
 ## `createFlowData`
 
-**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
@@ -5474,7 +5485,7 @@ Store directed flow values and an explicit balance policy. Full only.
 
 ## `editFlowData`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
@@ -5510,7 +5521,7 @@ Revise flow data and refresh dependent layouts, nodes, links, labels and selecti
 
 ## `layoutFlow`
 
-**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
@@ -5547,7 +5558,7 @@ Store a DAG or cyclic Sankey layout while preserving every edge. Full only.
 
 ## `createContourData`
 
-**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
@@ -5582,7 +5593,7 @@ Create bounded contour geometry from an explicit scalar grid and thresholds. See
 
 ## `createDensityContourData`
 
-**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
@@ -5625,7 +5636,7 @@ Create weighted two-dimensional histogram or kernel density contours with explic
 
 ## `editContourData`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
@@ -5661,7 +5672,7 @@ Revise contour geometry and update its shared scales, marks and guides atomicall
 
 ## `createCalendarLayout`
 
-**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
@@ -5703,7 +5714,7 @@ Store civil-day aggregates, week/weekday cells and month boundaries. See [Calend
 
 ## `bundleGraphEdges`
 
-**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
@@ -5743,7 +5754,7 @@ Create a Full-only stored edge route using hierarchical, force-directed, density
 
 ## `editEdgeRoute`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
@@ -5782,7 +5793,7 @@ Apply a nonempty patch to a stored route and refresh each consuming GraphPlot on
 
 ## `applyGraphEdgeRoutesUpdate`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
@@ -5815,7 +5826,7 @@ Apply an authentic prepared native update on its exact original Full receiver. P
 
 ## `createGeometryData`
 
-**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
@@ -5855,7 +5866,7 @@ Normalize a geographic or planar GeoJSON/TopoJSON source with immutable feature 
 
 ## `editGeometryData`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
@@ -5892,7 +5903,7 @@ Revise a geometry source atomically while preserving its format and feature-key 
 
 ## `createGeoJoinData`
 
-**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
@@ -5930,7 +5941,7 @@ See [Geometry and projections](../../api/geometry.md#creategeojoindata) for exac
 
 ## `editGeoJoinData`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
@@ -5967,7 +5978,7 @@ See [Geometry and projections](../../api/geometry.md#editgeojoindata).
 
 ## `createGeoRouteData`
 
-**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
@@ -6003,7 +6014,7 @@ See [Geometry and projections](../../api/geometry.md#creategeoroutedata).
 
 ## `editGeoRouteData`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
@@ -6038,7 +6049,7 @@ See [Geometry and projections](../../api/geometry.md#editgeoroutedata).
 
 ## `createGeoLODData`
 
-**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
@@ -6074,7 +6085,7 @@ See [Geometry and projections](../../api/geometry.md#creategeoloddata).
 
 ## `editGeoLODData`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
@@ -6109,7 +6120,7 @@ See [Geometry and projections](../../api/geometry.md#editgeoloddata).
 
 ## `createProjection`
 
-**API layer:** user-facing. **Authoring roles:** H2 (new data, mark, encoding, scale, or coordinate part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
@@ -6154,7 +6165,7 @@ Create a named projection, optionally fitted to one exact geometry source and ex
 
 ## `editProjection`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 
@@ -6198,7 +6209,7 @@ Edit a projection atomically. Explicit scale or translation detaches an existing
 
 ## `navigateProjection`
 
-**API layer:** user-facing. **Authoring roles:** H3 (Canvas, presentation, guide, or change to an existing part).
+**API layer:** user-facing.
 
 **Availability:** Available by v0.0.27. See [release compatibility](../../version.md).
 

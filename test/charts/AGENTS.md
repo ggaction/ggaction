@@ -12,7 +12,7 @@ Apply these instructions to chart slices, examples, primitive baselines, manifes
 - Keep user programs realistic and assertion-free. Mocks, probes, and test-only inspection belong in importing tests.
 - Test the shortest valid public call for every high-level action after its prerequisites are present.
 - Complete each public chart vertical slice with one shared API flow across its standalone program, acceptance test, browser example, PNG regression, and tutorial.
-- Co-locate PNG tests as `png.render.js` and write generated output only below the gitignored `.artifacts/test/png/` tree.
+- Co-locate PNG tests as `png.render.js`; the approved gallery is written only below the gitignored `.artifacts/test/png/` tree through `test/support/artifact-paths.js`. Every other file a test writes gets its folder from `test/support/test-output.js`, never a literal `.artifacts` path.
 - Store approved artifacts by stable capability, chart, and variant. Reserve `.artifacts/test/png/review/` for active review and remove or graduate it after approval.
 - Use compact ink-density and logical-bounds signatures only for representative approved charts with a small raster tolerance. Keep primitive/public pixels exact for one chart contract.
 - Establish deterministic numeric fixtures for statistical transforms before relying on graphical or PNG evidence.

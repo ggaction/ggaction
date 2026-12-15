@@ -49,9 +49,11 @@ export function createTemperatureWaterfall(temperatures) {
 }
 ```
 
+This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
+
 ## A small worked example
 
-> **Runnable complete example.** Import the Full ggaction package; this example declares each contribution and its explicit role.
+> **Runnable complete example.** Import the Full ggaction package; this example declares each contribution and its explicit role. This program is copied from its example as written, margins included. A chart of your own needs none: leave `margin` out and the layout makes room for titles, legends, and axes.
 
 ```js
 import { chart } from "ggaction";

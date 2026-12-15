@@ -7,6 +7,7 @@ import { resolveFacetProgramLayout } from "../../src/materialization/facets.js";
 import { resolveConcreteGraphicBounds } from "../../src/grammar/schemas/graphicBounds.js";
 import { realisticRecordView } from "../support/scenarios/realistic-data.js";
 import { exerciseCartesianAxisOwners } from "../support/scenarios/cartesian-axis-owner-witness.js";
+import { testOutputURL } from "../support/test-output.js";
 
 for (const dataset of ["tt-tour-de-france-winners", "tt-london-marathon-winners", "tt-penguins"]) {
   test(`named axis and parent legend lifecycle preserve actual rows from ${dataset}`, async () => {
@@ -246,7 +247,7 @@ test("parent legend options and literals have actual public 5/3 witnesses", { ti
     distinct: Object.fromEntries([...distinct].map(([id, values]) => [id,
       Object.fromEntries([...values].map(([key, value]) => [key,
         { occurrences: value.occurrences, datasets: [...value.datasets].sort() }]))])) };
-  const directory = new URL("../../.artifacts/test/realistic/", import.meta.url);
+  const directory = testOutputURL("realistic");
   mkdirSync(directory, { recursive: true });
   writeFileSync(new URL("parent-legend-coverage.json", directory), JSON.stringify(report, null, 2) + "\n");
   assert.deepEqual(missing, []);

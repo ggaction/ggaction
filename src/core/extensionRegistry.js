@@ -1,3 +1,4 @@
+import { unknownOption } from "./validation.js";
 import { getWrappedActionMetadata, recordBuiltInOperations } from "./action.js";
 import { isPlainObject } from "./immutable.js";
 
@@ -51,7 +52,7 @@ function validateDefinitionShape(definition) {
 
   for (const key of Reflect.ownKeys(definition)) {
     if (typeof key !== "string" || !DEFINITION_KEYS.has(key)) {
-      throw new TypeError(`Unknown extension definition property "${String(key)}".`);
+      throw unknownOption(new TypeError(`Unknown extension definition property "${String(key)}".`), String(key));
     }
   }
 

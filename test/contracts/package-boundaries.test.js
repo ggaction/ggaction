@@ -4,6 +4,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import test from "node:test";
 
 import { chart, hconcat, render, vconcat } from "../../src/index.js";
+import { hasAction } from "../../src/core/programActions.js";
 import {
   chart as basicChart,
   render as basicRender
@@ -51,7 +52,7 @@ const PUBLIC_ENTRIES = Object.freeze({
   "./persistence": Object.freeze({
     runtime: "./src/persistence.js",
     types: "./types/persistence.d.ts",
-    values: Object.freeze(["deserializeGraphic", "deserializeProgram", "loadProgramInSlices", "serializeGraphic", "serializeProgram"])
+    values: Object.freeze(["deserializeGraphic", "deserializeProgram", "loadProgramInSlices", "recordedCalls", "serializeGraphic", "serializeProgram"])
   }),
   "./accessibility": Object.freeze({
     runtime: "./src/accessibility.js",
@@ -67,7 +68,7 @@ const PUBLIC_ENTRIES = Object.freeze({
     runtime: "./src/inspection.js",
     types: "./types/inspection.d.ts",
     values: Object.freeze([
-      "comparePrograms", "describeAction", "getDatasetSchema", "getExpressionFunctions", "getMarkItems", "getPlotComposition", "getProjectionView", "inspectProgram", "listPlots", "programMeaning", "sameChart"
+      "comparePrograms", "describeAction", "getDatasetSchema", "getExpressionFunctions", "getMarkItems", "getPlotComposition", "getProjectionView", "inspectProgram", "listPlots", "listResources", "programMeaning", "sameChart"
     ])
   }),
   "./svg": Object.freeze({
@@ -140,7 +141,7 @@ test("keeps the basic entry focused on common Cartesian charts", () => {
     "editRaincloudPlot",
     "packPoints"
   ]) {
-    assert.equal(program[method], undefined, method);
+    assert.equal(hasAction(program, method), false, method);
   }
 });
 

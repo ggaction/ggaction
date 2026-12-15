@@ -14,7 +14,7 @@ export function createAnnotatedImdbScatterplot(rows) {
       field: "IMDB_Rating",
       scale: { nice: true, zero: false }
     })
-    .encodeRadius({ value: 3.5 })
+    .encodePointRadius({ value: 3.5 })
     .createTextMark({
       fontSize: 10,
       fill: "#334155",

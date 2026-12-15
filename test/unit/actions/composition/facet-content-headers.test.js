@@ -5,8 +5,9 @@ import { chart } from "../../../../src/index.js";
 import { serializeProgram, deserializeProgram } from "../../../../src/persistence.js";
 import { resolveFacetProgramLayout } from "../../../../src/materialization/facets.js";
 import { resolveTextBounds } from "../../../../src/core/textMetrics.js";
+import { within } from "../../../support/numeric-assertions.js";
 
-const close = (a, b) => assert(Math.abs(a - b) < 1e-9, `${a} != ${b}`);
+const close = within(1e-9);
 const headers = p => p.graphicSpec.objects[`${p.compositionSpec.id}-headers`].items.map(x => x.properties);
 const config = p => p.materializationConfigs.facets[p.compositionSpec.id].headers;
 function unit(options = {}, values = [{ group: "A", row: "R", x: 5, y: 5 },

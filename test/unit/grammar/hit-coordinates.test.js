@@ -2,11 +2,12 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { MAX_HIT_TRANSFORMS, resolveHitCoordinates, transformHitPoint } from "../../../src/grammar/hitCoordinates.js";
 import { pathFillContains } from "../../../src/grammar/pathGeometry.js";
+import { within } from "../../support/numeric-assertions.js";
 
 const identity = [1, 0, 0, 1, 0, 0];
 const options = overrides => ({ point: { x: 120, y: 80 }, rect: { left: 30, top: 40, width: 200, height: 120 },
   rootTransform: [0, 2, -2, 0, 100, 20], childTransforms: [[-1, 0, 0, 1, 12, 4]], ...overrides });
-const near = (actual, expected) => assert.ok(Math.abs(actual - expected) <= 1e-10 * Math.max(1, Math.abs(expected)), `${actual} != ${expected}`);
+const near = within(1e-10, { relative: true });
 
 test("client translation, rotation and a negative child scale resolve a literal CSS point", () => {
   const actual = resolveHitCoordinates(options());

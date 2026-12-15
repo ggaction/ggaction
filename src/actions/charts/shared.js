@@ -1,3 +1,4 @@
+import { hasAction } from "../../core/programActions.js";
 import { NAMED_DASH_PATTERNS } from "../../grammar/scales/appearance.js";
 import { annotateError, getErrorDetails, unavailableField, unresolvedResource } from "../../core/diagnostics.js";
 import { resolveOptionalUserId, validateUserId } from "../../core/identifiers.js";
@@ -275,7 +276,7 @@ export function summarizeMeasure(program, { id, data, measure, groupBy, operatio
     throw annotateError(new Error(`${operation} summarizes a named field: give the value a field beside aggregate "${aggregate}".`),
       { code: "invalid-option", optionPath: "value.field" });
   }
-  if (typeof program.createSummaryData !== "function") {
+  if (!hasAction(program, "createSummaryData")) {
     // The Basic program has no summary datasets: its marks draw the rows given.
     throw annotateError(new Error(
       `Unknown ${operation} option "aggregate". ${operation} has no summary role in this program: it draws one mark per row. ` +

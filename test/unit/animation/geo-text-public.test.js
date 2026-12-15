@@ -6,6 +6,7 @@ import { exportTransitionPlan, restoreTransitionPlan } from "../../../src/animat
 import { animationFrameProvenance } from "../../../src/animation/frameProvenance.js";
 import { serializeProgram } from "../../../src/persistence.js";
 import { canvasSceneSnapshot } from "../../../src/sceneSnapshot.js";
+import { within } from "../../support/numeric-assertions.js";
 
 const feature = (id, name, coordinates) => ({ type: "Feature", id, properties: { name }, geometry: coordinates === null ? null : { type: "Point", coordinates } });
 function base(features = [feature("a", "Alpha", [40, 50]), feature("b", "Beta", [40, 50])], camera = { type: "identity" }) {
@@ -16,7 +17,7 @@ const plan = (from, to) => planTransition({ from, to, options: { durationMs: 100
 const copy = value => JSON.parse(JSON.stringify(value));
 const texts = frame => frame.scene.nodes.filter(node => ["text", "line"].includes(node.type));
 const scene = program => canvasSceneSnapshot(program).scene;
-const close = (a, b) => assert.ok(Math.abs(a-b) < 1e-9, `${a} != ${b}`);
+const close = within(1e-9);
 function parity(actual, expected) {
   const nodes = expected.nodes;
   assert.equal(actual.nodes.length, nodes.length);

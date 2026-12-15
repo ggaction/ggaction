@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { chart } from '../../../../src/index.js';
+import { hasAction } from '../../../../src/core/programActions.js';
 import { chart as basicChart } from '../../../../src/basic.js';
 import { serializeProgram, deserializeProgram } from '../../../../src/persistence.js';
 import { inferGraphNeighbors } from '../../../../src/grammar/graph/neighbors.js';
@@ -37,7 +38,7 @@ test('inferred graph honors explicit edge capacity through exact search, edit, r
   const saved=serializeProgram(revised);assert.equal(serializeProgram(deserializeProgram(saved)),saved);
   assert.throws(()=>program.editInferredGraphData({definition:{maxEdges:10009}}),/Graph neighbor edges must not exceed 10009/);
   assert.equal(serializeProgram(before),snapshot);assert.equal(graph(program),resource);
-  assert.equal(typeof basicChart().createInferredGraphData,'undefined');
+  assert.equal(hasAction(basicChart(),'createInferredGraphData'),false);
 });
 
 test('radius, similarity and group results retain every edge above the default capacity when explicitly admitted', () => {

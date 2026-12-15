@@ -1,3 +1,4 @@
+import { hasAction } from "../../core/programActions.js";
 import { registerRequestRefusal } from "../../core/action.js";
 import { chooseUntargetedData } from "./dataChoice.js";
 import { currentAuthoredData } from "../../selectors/markOwners.js";
@@ -60,7 +61,7 @@ function drawsBeside(program, operation, args) {
 }
 
 function incompatibleFrame(source, args, error, operation) {
-  if (!isPlotCreator(operation) || !isPlainObject(args) || typeof source.createAdjacentPlot !== "function") return undefined;
+  if (!isPlotCreator(operation) || !isPlainObject(args) || !hasAction(source, "createAdjacentPlot")) return undefined;
   if (source.compositionSpec !== undefined || !source.semanticSpec.layers.some(layer => layer.coordinate !== undefined)) return undefined;
   const details = getErrorDetails(error) ?? {};
   if (OWN_REFUSALS.has(details.code) || OWN_REASONS.has(details.reason)) return undefined;

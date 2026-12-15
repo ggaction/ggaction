@@ -5,6 +5,7 @@ import { chart as basic } from "../../../src/basic.js";
 import { serializeProgram, deserializeProgram } from "../../../src/persistence.js";
 import { decodeValue, encodeValue } from "../../../src/persistence/codec.js";
 import { collectResourceReferences } from "../../../src/core/resourceReferences.js";
+import { hasAction } from "../../../src/core/programActions.js";
 
 const projection = () => chart().createProjection({ id: "map", type: "identity" });
 const coordinate = program => program.semanticSpec.coordinates.find(value => value.id === "main");
@@ -18,7 +19,7 @@ test("Geo coordinates resolve one exact projection and retain native creation se
   assert.deepEqual(chart().createCoordinate().semanticSpec.coordinates, [{ id: "main", type: "cartesian" }]);
   assert.throws(() => p.createCoordinate({ type: "polar" }), /already exists/);
   assert.throws(() => basic().createCoordinate({ type: "geo" }), /full ChartProgram/);
-  assert.equal(typeof basic().editCoordinate, "undefined");
+  assert.equal(hasAction(basic(), "editCoordinate"), false);
   assert.throws(() => chart().createCoordinate({ type: "geo" }), /projection/);
   const ambiguous = projection().createProjection({ id: "other", type: "mercator" })._withContext({ currentResources: {} });
   assert.throws(() => ambiguous.createCoordinate({ type: "geo" }), /explicit projection/);

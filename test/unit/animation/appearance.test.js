@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import { cloneAndFreeze } from '../../../src/core/immutable.js';
 import { parsePaintColor } from '../../../src/grammar/color.js';
 import { ANIMATION_APPEARANCE_VERSION, prepareAnimationAppearance, sampleAnimationAppearance } from '../../../src/animation/appearance.js';
+import { within } from "../../support/numeric-assertions.js";
 
-const close = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-12, `${actual} != ${expected}`);
+const close = within(1e-12);
 const plan = (from, to) => prepareAnimationAppearance(from, to);
 
 test('solid appearance uses the versioned premultiplied linear-light color kernel', () => {

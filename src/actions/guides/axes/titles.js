@@ -12,7 +12,7 @@ import { axisThemeTypography, axisThemeOffset } from "../../theme/state.js";
 import { canvasOverflowError } from "../../../layout/canvas.js";
 import { isSourceOwnedText } from "../../../grammar/text.js";
 import { withGuideLayoutValidation } from "../../../materialization/guides/layout.js";
-import { hasAdoptedLayout } from "../../../materialization/guides/adoptedLayout.js";
+import { keepsAuthoredGuideOffsets } from "../../../materialization/guides/adoptedLayout.js";
 import { guideTextFrame } from "../../../materialization/guides/canvas.js";
 import { wrapText } from "../../../layout/text.js";
 import { action } from "../../../core/action.js";
@@ -28,7 +28,7 @@ import {
 } from "../../../grammar/scales/index.js";
 import { AXIS_TITLE_FONT_WEIGHT, AXIS_TITLE_FONT_SIZE, DEFAULT_COLORS, DEFAULT_FONT_FAMILY } from
   "../../../theme/defaults.js";
-import { findDataset } from "../../../selectors/datasets.js";
+import { fieldTitle, findDataset } from "../../../selectors/datasets.js";
 import { findUpstreamTransform } from "../../../materialization/dataProvenance.js";
 import { formatAggregateTitle } from "../../../grammar/aggregate.js";
 import { defaultAxisPosition, defaultAxisTitleRotation, validateAxisPosition } from "./policy.js";
@@ -74,14 +74,26 @@ function displayedTitle(program, config, text) {
 }
 const semanticTitle = (program, axisId) => program.semanticSpec.guides.axis?.[axisId]?.title ?? "";
 
-// In adopted layout an authored offset is a minimum: labels that grew past it
-// move the title outward, as they move an inferred one.
-function placedTitleOffset(program, channel, config, axisId) {
-  if (!hasAdoptedLayout(program) || config.inferredOffset === true || axisTitleAllowsLabelOverlap(config)) return config.offset;
-  return inferredTitleOffset(program, channel, config, axisId, config.offset);
+// An authored offset outside the axis, on its labels' side, is a minimum:
+// labels that grew into its row move the title outward, as they move an
+// inferred one, and the layout makes the room it then needs. A title clear of
+// its labels' row, or written inside the plot, stays where written. An exact layout
+// keeps the offset as written and refuses a title placed onto its labels.
+function placedTitleOffset(program, channel, config, axisId, frame, along) {
+  if (config.inferredOffset === true || axisTitleAllowsLabelOverlap(config) || keepsAuthoredGuideOffsets(program) ||
+    !(config.offset >= 0) || program.guideConfigs.axis?.[axisId]?.labels?.position !== config.position) return config.offset;
+  const written = titleBounds(resolveAxisTitleGeometry({ bounds: frame, channel, position: config.position, along, offset: config.offset }),
+    config, displayedTitle(program, config, semanticTitle(program, axisId)), program.materializationConfigs.textMetrics);
+  // The label row, not only each label: a title between two labels is still
+  // printed in their row.
+  const labels = axisLabelBounds(program, channel, axisId).filter(Boolean);
+  const row = labels.length === 0 ? undefined : labels.reduce((union, label) => ({ left: Math.min(union.left, label.left),
+    right: Math.max(union.right, label.right), top: Math.min(union.top, label.top), bottom: Math.max(union.bottom, label.bottom) }));
+  if (row === undefined || !textBoundsIntersect(written, row)) return config.offset;
+  return inferredTitleOffset(program, channel, config, axisId, config.offset, true);
 }
 
-function inferredTitleOffset(program, channel, config, axisId = channel, authored) {
+function inferredTitleOffset(program, channel, config, axisId = channel, authored, minimum = false) {
   const frame = resolveCartesianAxisFrameBounds(program, channel, config.position, config.scale, axisId);
   const canvas = findCanvasGraphic(program)?.properties;
   const labels = program.graphicSpec.objects[axisGraphicIds(channel, axisId)[2]]
@@ -91,7 +103,7 @@ function inferredTitleOffset(program, channel, config, axisId = channel, authore
   return resolveInferredAxisTitleOffset({ channel, config, frame, canvas, labels, preferred,
     text: displayedTitle(program, config, semanticTitle(program, axisId)), profile: program.materializationConfigs.textMetrics,
     scale: program.resolvedScales[config.scale], labelBounds: axisLabelBounds(program, channel, axisId),
-    unclamped: program.materializationConfigs.canvas?.plot !== undefined || program.materializationConfigs.canvas?.responsive !== undefined });
+    unclamped: minimum || program.materializationConfigs.canvas?.plot !== undefined || program.materializationConfigs.canvas?.responsive !== undefined });
 }
 
 // A title measured from its labels is measured from the label ink on its own
@@ -208,9 +220,11 @@ export function inferAxisTitleText(program, channel, scaleId, displayed) {
         const aggregate = transform.aggregates.find(value => value.as === encoding.field);
         if (aggregate) derivedTitle = formatAggregateTitle(aggregate.op, aggregate.field);
       }
+      // A field is shown by the title its data declared (fieldDisplay), or its name.
+      const shown = fieldTitle(program, layer.data, encoding.field);
       const title = encoding.title ?? derivedTitle ?? (encoding.aggregate === undefined
-        ? encoding.field
-        : formatAggregateTitle(encoding.aggregate, encoding.field));
+        ? shown
+        : formatAggregateTitle(encoding.aggregate, shown));
       titles.add(title);
       if (layer.mark?.type === "point") primaryTitles.add(title);
     }
@@ -261,7 +275,7 @@ function resolveGeometry(program, channel, config, axisId = channel) {
     along,
     offset: isLabelRelativeTitleOffset(config.offset)
       ? labelRelativeTitleOffset(program, channel, config, axisId, bounds, along)
-      : placedTitleOffset(program, channel, config, axisId)
+      : placedTitleOffset(program, channel, config, axisId, bounds, along)
   });
   const resolvedBounds = titleBounds(
     geometry,

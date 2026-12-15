@@ -7,6 +7,7 @@ import { getMarkItems, inspectProgram } from "../../src/inspection.js";
 import { serializeProgram, deserializeProgram, serializeGraphic, deserializeGraphic } from "../../src/persistence.js";
 import { exportAccessibleData } from "../../src/accessibility.js";
 import { createInteractionSession } from "../../src/interaction.js";
+import { hasAction } from "../../src/core/programActions.js";
 const rows = [{ id: 1, x: 0, y: 5, w: 2, g: "A" }, { id: "1", x: 10, y: 5, w: 6, g: "A" }, { id: "b0", x: 0, y: 2, w: 4, g: "B" }, { id: "b1", x: 10, y: 2, w: 8, g: "B" }];
 const base = values => chart().createCanvas({ width: 300, height: 180, margin: 20 }).createData({ id: "d", keyField: "id", values: values ?? rows });
 const options = { x: { field: "x", scale: { domain: [0, 10] } }, y: { field: "y", scale: { domain: [0, 10] } }, width: "w", groupBy: "g", guides: false, clip: false };
@@ -36,7 +37,7 @@ test("Trail admits a shared Y frame and rejects independent create and edit befo
 });
 
 test("Trail creates literal tapered fill geometry with source-series typed identity", () => {
-  const p = build(); assert.equal(basic().createTrailPlot, undefined);
+  const p = build(); assert.equal(hasAction(basic(), "createTrailPlot"), false);
   assert.deepEqual(graphics(p)[0].properties.commands, [{ op: "M", x: 20, y: 91 }, { op: "L", x: 280, y: 93 }, { op: "L", x: 280, y: 87 }, { op: "L", x: 280, y: 87 }, { op: "L", x: 20, y: 89 }, { op: "L", x: 20, y: 91 }, { op: "Z" }]);
   assert.equal(items(p).length, 2); assert.equal(inspectProgram(p).views[0].logicalDataItems, 2);
   assert.deepEqual(items(p)[0].rows.map(row => row.rowKey), p.semanticSpec.datasets[0].rowKeys.slice(0, 2));

@@ -1,3 +1,4 @@
+import { unknownOption } from "../core/validation.js";
 import { cloneAndFreeze, isPlainObject } from "../core/immutable.js";
 import { normalizeTemporalValue } from "./scales/fields.js";
 
@@ -13,7 +14,7 @@ export function normalizeSortTransform({ sortBy }) {
   const keys = sortBy.map((key, index) => {
     if (!isPlainObject(key)) throw new TypeError(`Sort key ${index} must be a plain object.`);
     const unknown = Object.keys(key).find(name => !["field", "order", "nulls", "temporalUnit"].includes(name));
-    if (unknown !== undefined) throw new Error(`Unknown sort key property "${unknown}".`);
+    if (unknown !== undefined) throw unknownOption(new Error(`Unknown sort key property "${unknown}".`), unknown);
     if (typeof key.field !== "string" || key.field.length === 0) {
       throw new TypeError(`Sort key ${index} field must be a non-empty string.`);
     }
@@ -35,7 +36,7 @@ export function normalizeSortTransform({ sortBy }) {
 export function validateSortTransform(transform) {
   if (!isPlainObject(transform)) throw new TypeError("Sort transform must be a plain object.");
   const unknown = Object.keys(transform).find(key => !["type", "sortBy"].includes(key));
-  if (unknown !== undefined) throw new Error(`Unknown sort transform property "${unknown}".`);
+  if (unknown !== undefined) throw unknownOption(new Error(`Unknown sort transform property "${unknown}".`), unknown);
   if (transform.type !== "sort") throw new Error('Sort transform type must be "sort".');
   normalizeSortTransform(transform);
 }

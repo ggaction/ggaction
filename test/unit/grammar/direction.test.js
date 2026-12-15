@@ -5,10 +5,9 @@ import {
   centeredDirectionalSegment,
   directionVector
 } from "../../../src/grammar/direction.js";
+import { within } from "../../support/numeric-assertions.js";
 
-function close(actual, expected, tolerance = 1e-10) {
-  assert.equal(Math.abs(actual - expected) <= tolerance, true);
-}
+const close = within(1e-10);
 
 function segmentLength(segment) {
   return Math.hypot(segment.x2 - segment.x1, segment.y2 - segment.y1);

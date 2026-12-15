@@ -4,6 +4,7 @@ import { chart, hconcat, vconcat } from '../../../../src/index.js';
 import { compositionPlotBounds, prepareCompositionSnapshots } from '../../../../src/materialization/composition.js';
 import { resolveConcreteGraphicBounds } from '../../../../src/grammar/schemas/graphicBounds.js';
 import { serializeProgram, deserializeProgram } from '../../../../src/persistence.js';
+import { within } from "../../../support/numeric-assertions.js";
 
 const rows = Array.from({ length: 18 }, (_, i) => ({ year: 2000 + i % 6, value: i + 1,
   other: i * 2 + 5, third: 20 - i, region: ['North', 'South', 'West'][i % 3] }));
@@ -13,7 +14,7 @@ const unit = (margin = 160) => chart().createCanvas({ plot: { width: 220, height
 const gap = (plot, frame, side) => side === 'right' ? frame.x - plot.x - plot.width
   : side === 'left' ? plot.x - frame.x - frame.width
   : side === 'top' ? plot.y - frame.y - frame.height : frame.y - plot.y - plot.height;
-const close = (a, b) => assert.ok(Math.abs(a - b) < 1e-6, `${a} != ${b}`);
+const close = within(1e-6);
 
 for (const position of ['left', 'right', 'top', 'bottom']) {
   test(`shared ${position} legend offset is plot-relative, independent of spare child margins`, () => {

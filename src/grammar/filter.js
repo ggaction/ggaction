@@ -1,4 +1,5 @@
 import { exactlyOneOf } from "../core/diagnostics.js";
+import { unknownOption } from "../core/validation.js";
 import { normalizeOrderedRange, orderedRangeContains } from "./orderedRange.js";
 import { inspectPredicateExpression, normalizePredicateExpression } from "./expressionAst.js";
 import { evaluatePredicateExpression } from "./conditionalEncoding.js";
@@ -22,7 +23,7 @@ function validatePredicate(predicate) {
     key => !["op", "value"].includes(key)
   );
   if (unknown !== undefined) {
-    throw new Error(`Unknown filter predicate property "${unknown}".`);
+    throw unknownOption(new Error(`Unknown filter predicate property "${unknown}".`), unknown);
   }
   if (!FILTER_COMPARISON_OPERATORS.includes(predicate.op)) {
     throw new Error(`Unsupported filter comparison operator "${predicate.op}".`);
@@ -71,7 +72,7 @@ export function validateFilterTransform(transform) {
   const supported = ["type", "field", "oneOf", "noneOf", "predicate", "range", "nulls"];
   const unknown = Object.keys(transform).find(key => !supported.includes(key));
   if (unknown !== undefined) {
-    throw new Error(`Unknown filter transform property "${unknown}".`);
+    throw unknownOption(new Error(`Unknown filter transform property "${unknown}".`), unknown);
   }
   if (typeof transform.field !== "string" || transform.field.length === 0) {
     throw new TypeError("Filter field must be a non-empty field string.");
@@ -154,7 +155,7 @@ export function normalizeFilterTransformEdit(transform, patch) {
       const next = { ...legacy };
       const rangePatch = patch.range;
       const unknown = Object.keys(rangePatch).find(key => !["min", "max", "inclusive", "minInclusive", "maxInclusive"].includes(key));
-      if (unknown !== undefined) throw new Error(`Unknown filter range property "${unknown}".`);
+      if (unknown !== undefined) throw unknownOption(new Error(`Unknown filter range property "${unknown}".`), unknown);
       if (rangePatch.inclusive !== undefined && (rangePatch.minInclusive !== undefined || rangePatch.maxInclusive !== undefined)) {
         throw new Error("Filter range cannot combine inclusive with endpoint inclusivity.");
       }
