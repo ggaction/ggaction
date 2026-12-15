@@ -10,6 +10,7 @@ import { scopeFacadeAxes, planFacadeAxes } from "./facadeAxes.js";
 import { assertGuideOptions, guideConflict, resolveStoredGuideCoordinate, statedAbout } from "./reuse.js";
 import { planFacadeLegend } from "./facadeLegend.js";
 import { createLegendFromPlan } from "./legends/categorical/actions.js";
+import { withGuideLayoutTransaction } from "../../materialization/guides/layout.js";
 import { sharedLegendPlacement } from "./legends/group.js";
 import { hasInferableLegend } from "./applicability.js";
 import { strictRoomRefusal } from "../../core/refusals.js";
@@ -131,7 +132,12 @@ export function fulfillFacadeGuides(program, guides, target, explicitGuides = gu
   }
   let next = program;
   for (const step of steps) next = fulfillStep(next, step);
-  if (legendPlan !== undefined) next = createLegendFromPlan(next, legendPlan, legendPlan.args ?? {});
+  // The legend is laid out as createLegend lays it out, wherever the request
+  // that brings it runs: inside a create action's layout or after an appended
+  // encoding, whose own layout is already settled.
+  if (legendPlan !== undefined) {
+    next = withGuideLayoutTransaction(next, candidate => createLegendFromPlan(candidate, legendPlan, legendPlan.args ?? {}));
+  }
   return next;
 }
 

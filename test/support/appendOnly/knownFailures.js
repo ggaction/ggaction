@@ -33,13 +33,38 @@ export const KNOWN_FAILURES = Object.freeze([
   },
   {
     finding: "composed-resize-alignment-untyped",
-    description: "resizing a faceted plot with an adjacent plot is refused (\"Plot alignment requires equal cross-axis plot sizes after normalization\") where the figure could be resized",
-    match: { invariant: "refused", property: "unsupported-request", key: "editCanvas.size", after: "createAdjacentPlot" },
+    description: "resizing (or revising the value of) a faceted plot with an adjacent plot is refused (\"Plot alignment requires equal cross-axis plot sizes after normalization\") where the figure could be resized",
+    match: { invariant: "refused", property: "unsupported-request", key: ["editCanvas.size", "editPlot.value"], after: "createAdjacentPlot" },
     repro: { base: "cars-gradient", canvas: "small", steps: [
       ["facet", { field: "cylinders" }],
       ["editCanvas.size", { width: 900, height: 360 }],
       ["createAdjacentPlot", { id: "side", source: "main", position: "bottom", plot: { action: "createBarPlot", options: { x: "cylinders", y: { field: "mpg", aggregate: "mean" } } } }],
       ["editCanvas.size", { width: 360, height: 260 }]
+    ] }
+  },
+  {
+    finding: "composed-canvas-shrinks-on-revision",
+    description: "revising a plot that has an adjacent plot draws the composed figure smaller than the Canvas size asked for (900x360 drawn 877x330)",
+    match: { invariant: "decision-lost", property: "probe:canvas", key: "editPlot.colorOff", after: "createAdjacentPlot" },
+    repro: { base: "cars-scatter", canvas: "small", steps: [
+      ["createAdjacentPlot", { id: "side", source: "main", position: "bottom", plot: { action: "createBarPlot", options: { x: "origin", y: { field: "mpg", aggregate: "mean" } } } }],
+      ["editCanvas.size", { width: 900, height: 360 }],
+      ["editPlot.colorOff", { color: false }]
+    ] }
+  },
+  {
+    finding: "facet-header-legend-overlap",
+    description: "faceting a pie plot whose legend stands on top draws the legend over the facet headers",
+    match: { invariant: "layout", property: "guide-overlap", key: "facet", base: "gapminder-pie" },
+    repro: { base: "gapminder-pie", steps: [["editLegend", { position: "top" }], ["facet", { field: "year" }]] }
+  },
+  {
+    finding: "appended-legend-stack-order",
+    description: "a side legend an appended encoding brings is stacked after the legends already drawn, where editPlot, which rebuilds the plot, stacks the legends in the order the plot creates them",
+    match: { invariant: "door-differs", property: "encodeColor/editPlot", key: "encodeColor.measure" },
+    repro: { base: "styles-scatter", steps: [
+      ["encodeShape.field", { field: "group" }],
+      ["encodeColor.measure", { field: "x", fieldType: "quantitative" }]
     ] }
   }
 ]);

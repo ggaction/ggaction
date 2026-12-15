@@ -120,3 +120,19 @@ test("a resource plot's editor changes its own settings and keeps what other par
   assert.equal(edited.markConfigs.main.compositionRole, "detail");
   assert.equal(edited.markConfigs.main.graphPlot.nodes.radius, 9);
 });
+
+test("the legend an appended encoding brings is laid out as createLegend lays it out (seed 582)", () => {
+  const plain = cars({ width: 360, height: 260 })
+    .createScatterPlot({ id: "main", x: "hp", y: "mpg", color: "origin" })
+    .editLegend({ position: "left" }).editPlot({ color: false });
+  const size = program => {
+    const { width, height } = program.graphicSpec.objects.canvas.properties;
+    return [width, height];
+  };
+  const encoded = plain.encodeColor({ field: "origin" });
+  const revised = plain.editPlot({ color: "origin" });
+  assert.deepEqual(size(encoded), [360, 260]);
+  assert.deepEqual(size(encoded), size(revised));
+  assert.deepEqual(encoded.graphicSpec.objects.colorLegendSymbols?.items?.map(item => item.properties),
+    revised.graphicSpec.objects.colorLegendSymbols?.items?.map(item => item.properties));
+});
