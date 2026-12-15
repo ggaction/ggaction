@@ -75,6 +75,11 @@
     "editLegendBorder({ border, target?, channel? })"
   ],
   "snippet": "program.editLegendBorder({ border: true })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editLegendBorder option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, channel, border)."
+    }
+  ],
   "route": "/reference/actions/guides/#editlegendborder"
 }

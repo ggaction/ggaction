@@ -149,6 +149,11 @@
     "editContourMark({ target?, coordinate?, outline?, shadow?, geometry?, mode?, x?, y? })"
   ],
   "snippet": "program.editContourMark({ target: \"contour\", opacity: 0.5 })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editContourMark option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, geometry, coordinate, mode, ...)."
+    }
+  ],
   "route": "/reference/actions/marks/#editcontourmark"
 }

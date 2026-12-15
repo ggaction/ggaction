@@ -189,7 +189,7 @@
     {
       "name": "align",
       "required": false,
-      "type": "\"center\" | \"end\" | \"left\" | \"right\" | \"start\" | undefined"
+      "type": "\"center\" | \"end\" | \"left\" | \"middle\" | \"right\" | \"start\" | undefined"
     },
     {
       "name": "baseline",
@@ -287,6 +287,15 @@
     "createAnnotation({ text, anchor: \"plot-center\" })"
   ],
   "snippet": "program.createAnnotation({ text: \"Peak\", x: 8, y: 9 })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"required-option\" at \"text\": createAnnotation requires text.",
+      "fix": "Pass one of details.candidates (text)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createAnnotation option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, text, format, anchor, ...)."
+    }
+  ],
   "route": "/reference/actions/marks/#createannotation"
 }

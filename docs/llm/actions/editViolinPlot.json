@@ -128,6 +128,11 @@
     "editViolinPlot({ target?, data?, coordinate?, color?, x?, y?, split?, density? })"
   ],
   "snippet": "program.editViolinPlot({ color: \"#f28e2b\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\": editViolinPlot requires a violin plot.",
+      "fix": "Call details.use (createViolinPlot)."
+    }
+  ],
   "route": "/reference/actions/statistics/#editviolinplot"
 }

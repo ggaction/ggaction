@@ -64,7 +64,8 @@
     {
       "name": "dependents",
       "required": false,
-      "type": "DerivedDataDependents | undefined"
+      "type": "DerivedDataDependents | undefined",
+      "advanced": true
     },
     {
       "name": "key",
@@ -106,6 +107,15 @@
     "editCompleteData({ target?, dependents?, key?, groupBy?, fill?, members?, values?, sequence? })"
   ],
   "snippet": "program.editCompleteData({ target: \"complete\", values: [1, 2] })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\": editCompleteData requires target.",
+      "fix": "Call details.use (createCompleteData)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editCompleteData option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, dependents, key, groupBy, ...)."
+    }
+  ],
   "route": "/reference/actions/statistics/#editcompletedata"
 }

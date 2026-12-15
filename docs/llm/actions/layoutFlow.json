@@ -87,6 +87,15 @@
     "layoutFlow({ id, method, target?, graph?, options? })"
   ],
   "snippet": "program.layoutFlow({ id: \"flow-1\", method: \"cyclic\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-value\", reason \"bad-value\": Flow layout id must contain only letters, numbers, _ or - and must not be empty.",
+      "fix": "Pass id of letters, numbers, _ or -."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown layoutFlow option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, graph, method, options)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#layoutflow"
 }

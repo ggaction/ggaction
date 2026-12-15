@@ -208,6 +208,15 @@
     "createScale({ id, target?, radialMapping?, type?, domain?, emptyDomain?, range?, nice? })"
   ],
   "snippet": "program.createScale({ id: \"scale-1\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-value\", reason \"bad-value\": Scale id must contain only letters, numbers, _ or - and must not be empty.",
+      "fix": "Pass id of letters, numbers, _ or -."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createScale option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, type, domain, emptyDomain, ...)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#createscale"
 }

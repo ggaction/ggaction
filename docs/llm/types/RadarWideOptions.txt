@@ -4,6 +4,7 @@ export interface RadarWideOptions {
   /** Explicit min-max normalization of each selected dimension across the resulting profiles. Constant dimensions map to zero. */
   normalize?: false | "minmax";
   fields: readonly [string, string, ...string[]];
-  as?: { key?: string; value?: string };
+  /** Output fields by role; a [key, value] list is read in that order. */
+  as?: { key?: string; value?: string } | readonly [string, string];
 }
 /** `createRadarPlot` options, in its own words or in the shared role words. */

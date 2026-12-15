@@ -30,9 +30,13 @@
   ],
   "wraps": [
     "editXAxisLabels",
+    "editXAxisTitle",
     "editXAxisLine",
     "editXAxisTicks",
-    "editXAxisTitle"
+    "editYAxisLine",
+    "editYAxisTicks",
+    "editYAxisLabels",
+    "editYAxisTitle"
   ],
   "editableVia": [
     "editXAxis",
@@ -123,6 +127,11 @@
     "editXAxis({ target?, visible?, underlay?, offset?, position?, line?, ticks?, labels? })"
   ],
   "snippet": "program.editXAxis({ position: \"bottom\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editXAxis option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, position, line, ticks, ...)."
+    }
+  ],
   "route": "/reference/actions/guides/#editxaxis"
 }

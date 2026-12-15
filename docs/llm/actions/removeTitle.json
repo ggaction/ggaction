@@ -62,6 +62,11 @@
     "removeTitle({ target? })"
   ],
   "snippet": "program.removeTitle({})",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\": removeTitle does not accept options.",
+      "fix": "Pass one of details.candidates (target)."
+    }
+  ],
   "route": "/reference/actions/guides/#removetitle"
 }

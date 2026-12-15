@@ -139,6 +139,11 @@
     "editRaincloudPlot({ target?, orientation?, side?, density?, summary?, points?, color? })"
   ],
   "snippet": "program.editRaincloudPlot({ target: \"raincloudPlot\", side: \"after\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\": editRaincloudPlot requires a Raincloud plot.",
+      "fix": "Call details.use (createRaincloudPlot)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#editraincloudplot"
 }

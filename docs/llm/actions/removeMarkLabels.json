@@ -73,6 +73,11 @@
     "removeMarkLabels({ source })"
   ],
   "snippet": "program.removeMarkLabels({ source: \"bars\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown removeMarkLabels option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, source)."
+    }
+  ],
   "route": "/reference/actions/marks/#removemarklabels"
 }

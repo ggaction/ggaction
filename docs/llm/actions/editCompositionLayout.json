@@ -107,6 +107,11 @@
     "editCompositionLayout({ target?, legends?, columns?, gap?, align?, padding?, spacing?, topLane? })"
   ],
   "snippet": "program.editCompositionLayout({ legends: \"collect\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\": editCompositionLayout requires a composition ChartProgram.",
+      "fix": "Call details.use (hconcat)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#editcompositionlayout"
 }

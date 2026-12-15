@@ -101,11 +101,26 @@ scatter plot with a color legend at bottom as svg
 ```
 
 A request to change an existing chart is sent the same way, in the user's
-words and without the program:
+words:
 
 ```text
 make it horizontal and sort the bars by revenue descending
 ```
+
+With it, `program` may carry the chart's editable snapshot
+(`serializeProgram` from `ggaction/persistence`). The packet then has a
+`chart` entry with the chart's plots and resources by id, and `chart.steps`:
+each planned action step tried on that chart in order, with its
+`applicability`, the `target` it acts on, and for a refused step its `reason`,
+`message` and the `use` the refusal names. A refused step is also listed in
+`unresolved` (constraint `chart.step<N>`), so a plan is never handed over as
+if it ran when the chart refuses it.
+
+Requests are read in English, and an exact action name is read in any
+language. A request in another script that names nothing the resolver reads
+gets `unresolved` constraint `query.language`, which names the two ways that
+are read. A plan larger than the packet's 6144-byte budget is cut from its
+end and lists the cut steps under `packet.budget`.
 
 A request to take something away ("remove the regression line", "do not show
 the legend") plans the remove action of the thing it names, read from each
@@ -137,8 +152,9 @@ The versioned result is a bounded JSON task packet with:
 - `candidates` — at most three exact resource identities
 
 The MCP response and the deterministic direct adapter use the same serialized
-task packet. A packet is never silently truncated; it fails if it exceeds its
-6,144-byte hard ceiling.
+task packet. A packet is never silently truncated: a plan that would exceed
+the 6,144-byte ceiling is cut from its end, and `unresolved` entry
+`packet.budget` names every step that was cut.
 
 `authoring.prerequisites` gives the exact signatures and calls for the common
 Canvas and data setup that is not already present in `actionPlan`. Supply every

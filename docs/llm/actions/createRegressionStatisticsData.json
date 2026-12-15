@@ -83,6 +83,15 @@
     "createRegressionStatisticsData({ id, source })"
   ],
   "snippet": "program.createRegressionStatisticsData({ id: \"fitStatistics\", source: \"fit\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-value\", reason \"bad-value\": Regression statistics dataset id must contain only letters, numbers, _ or - and must not be empty.",
+      "fix": "Pass id of letters, numbers, _ or -."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createRegressionStatisticsData option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, source)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#createregressionstatisticsdata"
 }

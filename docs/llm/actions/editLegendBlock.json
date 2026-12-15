@@ -134,10 +134,19 @@
     }
   ],
   "callPatterns": [
-    "editLegendBlock({ target, channel, title?, values?, count?, order?, gap?, text? })",
-    "editLegendBlock({ target, channel, symbol? })"
+    "editLegendBlock({ target?, channel?, title?, values?, count?, order?, gap?, text? })",
+    "editLegendBlock({ target?, channel?, symbol? })"
   ],
   "snippet": "program.editLegendBlock({ target: \"points\", channel: \"size\", title: \"Magnitude\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\": editLegendBlock requires an existing legend:",
+      "fix": "Call details.use (encodeColor)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editLegendBlock option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, channel, title, values, ...)."
+    }
+  ],
   "route": "/reference/actions/guides/#editlegendblock"
 }

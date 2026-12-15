@@ -36,7 +36,15 @@
     "editSemantic",
     "createYAxisLine",
     "createYAxisTicksAndLabels",
-    "createYAxisTitle"
+    "createYAxisTitle",
+    "editXAxisLine",
+    "editXAxisTicks",
+    "editXAxisLabels",
+    "editXAxisTitle",
+    "editYAxisLine",
+    "editYAxisTicks",
+    "editYAxisLabels",
+    "editYAxisTitle"
   ],
   "editableVia": [
     "editYAxis",
@@ -139,6 +147,15 @@
     "createYAxis({ id?, scale?, coordinate?, target?, underlay?, offset?, position?, line? })"
   ],
   "snippet": "program.createYAxis({})",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"incompatible-resource\", reason \"unsupported-request\": Y guide \"y\" requires one explicit Cartesian coordinate.",
+      "fix": "State the option details.optionPath names, or the resource the action needs first."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createYAxis option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, scale, coordinate, position, ...)."
+    }
+  ],
   "route": "/reference/actions/guides/#createyaxis"
 }

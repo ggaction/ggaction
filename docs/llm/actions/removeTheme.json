@@ -67,6 +67,11 @@
     "removeTheme({ target? })"
   ],
   "snippet": "program.removeTheme({})",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\": removeTheme does not accept options.",
+      "fix": "Pass one of details.candidates (target)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#removetheme"
 }

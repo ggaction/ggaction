@@ -176,6 +176,15 @@
     "createIntervalPlot({ x, y, groupBy?, point?, errorBar?, guides? })"
   ],
   "snippet": "program.createIntervalPlot({ x: \"category\", y: \"value\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-value\", reason \"bad-value\": createIntervalPlot x must be a field string or a plain object.",
+      "fix": "Pass field name or object."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createIntervalPlot option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, data, coordinate, x, ...)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#createintervalplot"
 }

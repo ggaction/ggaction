@@ -135,6 +135,11 @@
     "editAreaMark({ target?, lineCap?, lineJoin?, miterLimit?, blend?, shadow?, clip?, fill? })"
   ],
   "snippet": "program.editAreaMark({ lineCap: \"butt\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editAreaMark option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, missing, blend, clip, ...)."
+    }
+  ],
   "route": "/reference/actions/marks/#editareamark"
 }

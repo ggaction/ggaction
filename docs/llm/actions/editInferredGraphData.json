@@ -63,12 +63,14 @@
     {
       "name": "prepared",
       "required": false,
-      "type": "PreparedInferredGraphData | undefined"
+      "type": "PreparedInferredGraphData | undefined",
+      "advanced": true
     },
     {
       "name": "requestToken",
       "required": false,
-      "type": "string | undefined"
+      "type": "string | undefined",
+      "advanced": true
     },
     {
       "name": "target",
@@ -95,6 +97,15 @@
     "editInferredGraphData({ target?, data?, prepared?, requestToken?, candidateGraph?, definition? })"
   ],
   "snippet": "program.editInferredGraphData({ target: \"neighbors\", definition: { options: { k: 2 } } })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\": An explicit graph id is required unless one eligible graph exists.",
+      "fix": "Call details.use (createGraphData)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editInferredGraphData option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, data, candidateGraph, definition, ...)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#editinferredgraphdata"
 }

@@ -29,5 +29,5 @@ export type DatasetWindowOperation =
             };
           };
       readonly minPeriods: number;
-      readonly missing: "error" | "skip";
+      readonly missing: "error" | "skip" | "drop" | "drop-row" | "omit" | "break";
     };

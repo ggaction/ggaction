@@ -50,6 +50,11 @@
     "removeFacet()"
   ],
   "snippet": "program.removeFacet()",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown removeFacet option \"unknownOption\".",
+      "fix": "State the option details.optionPath names, or the resource the action needs first."
+    }
+  ],
   "route": "/reference/actions/charts-data/#removefacet"
 }

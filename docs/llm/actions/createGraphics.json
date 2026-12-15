@@ -106,6 +106,15 @@
     "createGraphics({ id, type, parent?, before?, after?, length? })"
   ],
   "snippet": "program.createGraphics({ id: \"graphic-1\", type: \"collection\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"required-option\" at \"type\": createGraphics requires an id containing only letters, numbers, _ or -.",
+      "fix": "Pass one of details.candidates (type)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createGraphics option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, type, length, parent, ...)."
+    }
+  ],
   "route": "/reference/actions/extension/#creategraphics"
 }

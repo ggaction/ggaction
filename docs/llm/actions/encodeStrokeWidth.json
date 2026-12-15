@@ -109,6 +109,15 @@
     "encodeStrokeWidth({ target?, conditions: [{ when, value }], otherwise })"
   ],
   "snippet": "program.encodeStrokeWidth({ value: 2 })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"bad-option\" at \"field\": encodeStrokeWidth requires exactly one of value or field.",
+      "fix": "Pass one of details.candidates (field, value)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown encodeStrokeWidth option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, value, field, fieldType, ...)."
+    }
+  ],
   "route": "/reference/actions/encodings/#encodestrokewidth"
 }

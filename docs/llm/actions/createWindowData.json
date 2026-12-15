@@ -110,6 +110,15 @@
     "createWindowData({ id, operations, source?, target?, partitionBy?, sortBy?, temporalUnit? })"
   ],
   "snippet": "program.createWindowData({ id: \"windowed\", operations: [{ op: \"movingMean\", field: \"value\", as: \"movingMean\", frame: { preceding: 2 } }] })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-value\", reason \"bad-value\": Window dataset id must contain only letters, numbers, _ or - and must not be empty.",
+      "fix": "Pass id of letters, numbers, _ or -."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createWindowData option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, source, partitionBy, sortBy, ...)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#createwindowdata"
 }

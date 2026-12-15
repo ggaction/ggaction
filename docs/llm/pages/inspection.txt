@@ -191,6 +191,16 @@ its request holds now. An extension states its options in
 `{ path, kind, required, choices }`, and `describeAction` reports them so.
 `editableVia` names the actions that change or remove what a built-in action
 makes (`["editRegression", "removeRegression"]` for `createRegression`).
+`layer` says what kind of call it is (`"user-facing"`, `"advanced"`,
+`"primitive"`), and a step the library's own actions take (`rebindLayerData`,
+`materializeBoxPlot`) is `unsupported` with `reason: "internal-action"`.
+Options an ordinary request never states (`prepared`, `requestToken`,
+`dependents`, `sourceBinding`, `population`, `scaleDomain`) are listed by name
+in `advancedOptions` and described only when the call states one; their cards
+mark them `advanced: true`. `listActions()` lists every built-in action the
+same way, with `layer`, `entryPoints`, `wraps`, `lifecycle`, `editableVia` and
+`advancedOptions`; a step the library's own actions take has
+`layer: "internal"`.
 
 ```javascript
 const check = describeAction(program, {

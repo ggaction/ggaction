@@ -59,6 +59,11 @@
     "removePointPacking({ target? })"
   ],
   "snippet": "program.removePointPacking({})",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown removePointPacking option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target)."
+    }
+  ],
   "route": "/reference/actions/marks/#removepointpacking"
 }

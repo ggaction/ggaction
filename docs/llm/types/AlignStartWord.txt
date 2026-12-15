@@ -1,0 +1,1 @@
+export type AlignStartWord = "left" | "start";

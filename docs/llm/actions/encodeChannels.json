@@ -73,6 +73,15 @@
     "encodeChannels({ target, channels: { color: { field }, stroke: { field }, size: { field } } })"
   ],
   "snippet": "program.encodeChannels({ target: \"points\", channels: { x: { field: \"b\" }, y: { field: \"a\" } } })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\" at \"target\": encodeChannels requires a mark to encode, and this chart has none.",
+      "fix": "State the option details.optionPath names, or the resource the action needs first."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"required-option\" at \"channels\": encodeChannels channels must be a plain object.",
+      "fix": "Pass one of details.candidates (channels)."
+    }
+  ],
   "route": "/reference/actions/advanced/#encodechannels"
 }

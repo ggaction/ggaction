@@ -128,6 +128,15 @@
     "createThetaAxisTicks({ scale?, coordinate?, target?, color?, lineWidth?, length?, count?, values? })"
   ],
   "snippet": "program.createThetaAxisTicks({})",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\": createThetaAxisTicks requires a stored theta encoding.",
+      "fix": "Call details.use (switchMark)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createThetaAxisTicks option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (scale, coordinate, count, values, ...)."
+    }
+  ],
   "route": "/reference/actions/guides/#createthetaaxisticks"
 }

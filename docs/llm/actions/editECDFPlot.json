@@ -92,7 +92,7 @@
     {
       "name": "missing",
       "required": false,
-      "type": "\"drop\" | \"error\" | undefined"
+      "type": "\"break\" | \"drop\" | \"drop-row\" | \"error\" | \"omit\" | \"skip\" | undefined"
     },
     {
       "name": "as",
@@ -134,6 +134,11 @@
     "editECDFPlot({ target?, data?, coordinate?, field?, missing?, as?, line?, labels? })"
   ],
   "snippet": "program.editECDFPlot({ field: \"value\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\": editECDFPlot requires an ECDF plot.",
+      "fix": "Call details.use (createECDFPlot)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#editecdfplot"
 }

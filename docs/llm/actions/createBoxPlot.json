@@ -193,6 +193,11 @@
     "createBoxPlot({ id?, data? })"
   ],
   "snippet": "program.createBoxPlot({})",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createBoxPlot option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, target, data, x, ...)."
+    }
+  ],
   "route": "/reference/actions/statistics/#createboxplot"
 }

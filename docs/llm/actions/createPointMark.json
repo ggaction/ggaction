@@ -167,6 +167,11 @@
     "createPointMark({ id?, data?, target?, lineCap?, lineJoin?, miterLimit?, maxItems?, blend? })"
   ],
   "snippet": "program.createPointMark({})",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createPointMark option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (blend, clip, id, data, ...)."
+    }
+  ],
   "route": "/reference/actions/marks/#createpointmark"
 }

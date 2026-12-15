@@ -48,18 +48,29 @@
     {
       "name": "prepared",
       "required": true,
-      "type": "PreparedImageResource<\"create\">"
+      "type": "PreparedImageResource<\"create\">",
+      "advanced": true
     },
     {
       "name": "requestToken",
       "required": true,
-      "type": "string"
+      "type": "string",
+      "advanced": true
     }
   ],
   "callPatterns": [
     "createImageResource({ prepared, requestToken })"
   ],
   "snippet": "program.createImageResource({ prepared: preparedImageCreate, requestToken: \"current\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"required-option\" at \"prepared\": Expected an authentic prepared image resource.",
+      "fix": "Pass one of details.candidates (prepared, requestToken)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createImageResource option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (prepared, requestToken)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#createimageresource"
 }

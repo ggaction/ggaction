@@ -64,7 +64,8 @@
     {
       "name": "dependents",
       "required": false,
-      "type": "DerivedDataDependents | undefined"
+      "type": "DerivedDataDependents | undefined",
+      "advanced": true
     },
     {
       "name": "field",
@@ -111,6 +112,15 @@
     "editNormalizedData({ target?, dependents?, field?, as?, groupBy?, method?, zeroDenominator?, variance? })"
   ],
   "snippet": "program.editNormalizedData({ target: \"normalized\", method: \"minmax\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\": editNormalizedData requires target.",
+      "fix": "Call details.use (createNormalizedData)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editNormalizedData option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, dependents, field, as, ...)."
+    }
+  ],
   "route": "/reference/actions/statistics/#editnormalizeddata"
 }

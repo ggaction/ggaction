@@ -1,3 +1,8 @@
 export interface RemoveMarkFilterOptions {
   target?: string;
 }
+/**
+ * The condition is `select`, a stored `selection`, or written flat in the
+ * selector words (`field`, `op`, `value`, ...) or the row-filter words
+ * (`oneOf`, `noneOf`, `range`, `predicate`) that filterMarks and filterData read.
+ */

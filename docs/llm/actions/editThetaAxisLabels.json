@@ -89,7 +89,7 @@
     {
       "name": "align",
       "required": false,
-      "type": "\"center\" | \"left\" | \"right\" | undefined"
+      "type": "\"center\" | \"end\" | \"left\" | \"middle\" | \"right\" | \"start\" | undefined"
     },
     {
       "name": "offset",
@@ -136,6 +136,15 @@
     "editThetaAxisLabels({ target?, count?, values?, align?, offset?, format?, color?, fontSize? })"
   ],
   "snippet": "program.editThetaAxisLabels({ count: 5 })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\" (from createThetaAxisLabels): createThetaAxisLabels requires a stored theta encoding.",
+      "fix": "Call details.use (switchMark)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editThetaAxisLabels option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (count, values, offset, format, ...)."
+    }
+  ],
   "route": "/reference/actions/guides/#editthetaaxislabels"
 }

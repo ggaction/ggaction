@@ -105,7 +105,7 @@
     {
       "name": "align",
       "required": false,
-      "type": "\"center\" | \"left\" | \"right\" | undefined"
+      "type": "\"center\" | \"end\" | \"left\" | \"middle\" | \"right\" | \"start\" | undefined"
     },
     {
       "name": "overlap",
@@ -172,6 +172,15 @@
     "createYAxisTitle({ target?, scale?, alongOffset?, align?, overlap?, baseline?, text?, position? })"
   ],
   "snippet": "program.createYAxisTitle({})",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"incompatible-resource\", reason \"unsupported-request\": Axis title text cannot be inferred for scale \"y\".",
+      "fix": "State the option details.optionPath names, or the resource the action needs first."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createYAxisTitle option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, text, scale, position, ...)."
+    }
+  ],
   "route": "/reference/actions/guides/#createyaxistitle"
 }

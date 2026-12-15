@@ -174,6 +174,15 @@
     "createRaincloudPlot({ category, value, density?, summary?, points?, color?, guides? })"
   ],
   "snippet": "program.createRaincloudPlot({ category: { field: \"category\", fieldType: \"nominal\" }, value: \"value\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"role-missing\" at \"category\": createRaincloudPlot requires category and value.",
+      "fix": "Pass one of details.candidates (category, value)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createRaincloudPlot option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, data, coordinate, category, ...)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#createraincloudplot"
 }

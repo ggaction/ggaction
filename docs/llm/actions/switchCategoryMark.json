@@ -91,6 +91,15 @@
     "switchCategoryMark({ to, target?, fill?, radius? })"
   ],
   "snippet": "program.switchCategoryMark({ to: \"point\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"bad-value\" at \"to\": switchCategoryMark to must be \"bar\", \"point\" or a kind switchMark draws.",
+      "fix": "Pass one of details.candidates (bar, point)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown switchCategoryMark option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, to, fill, radius)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#switchcategorymark"
 }

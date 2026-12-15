@@ -156,6 +156,11 @@
     "createTickMark({ id?, data?, target?, lineCap?, lineJoin?, miterLimit?, blend?, shadow? })"
   ],
   "snippet": "program.createTickMark({})",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createTickMark option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, data, missing, blend, ...)."
+    }
+  ],
   "route": "/reference/actions/marks/#createtickmark"
 }

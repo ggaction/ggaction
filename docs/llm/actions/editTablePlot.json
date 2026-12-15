@@ -161,6 +161,11 @@
     "editTablePlot({ target?, data?, coordinate?, columns?, sortBy?, rowLimit?, rowHeight?, padding? })"
   ],
   "snippet": "program.editTablePlot({ target: \"table\", sortBy: [{ field: \"value\", order: \"descending\" }] })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editTablePlot option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, data, coordinate, color, ...)."
+    }
+  ],
   "route": "/reference/actions/marks/#edittableplot"
 }

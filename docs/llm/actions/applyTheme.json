@@ -76,6 +76,15 @@
     "applyTheme({ theme, target?, scope? })"
   ],
   "snippet": "program.applyTheme({ theme: \"dark\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"required-option\" at \"theme\": applyTheme requires theme.",
+      "fix": "Pass one of details.candidates (theme)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown applyTheme option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (theme, scope)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#applytheme"
 }

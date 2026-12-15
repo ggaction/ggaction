@@ -123,6 +123,15 @@
     "encodeY2({ target?, scale?, coordinate?, conditions?, otherwise?, datum?, field?, fieldType? })"
   ],
   "snippet": "program.encodeY2({ field: \"y2\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\" at \"target\": ranged mark requires an eligible layer, and this chart has none.",
+      "fix": "Call details.use (createAreaMark)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"required-option\" at \"field\": encodeY2 requires a field for a ranged mark.",
+      "fix": "Pass one of details.candidates (field)."
+    }
+  ],
   "route": "/reference/actions/encodings/#encodey2"
 }

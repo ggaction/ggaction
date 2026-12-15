@@ -72,6 +72,15 @@
     "navigateProjection({ operation, target? })"
   ],
   "snippet": "program.navigateProjection({ operation: { type: \"pan\", deltaPx: [10, 0] } })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\": An explicit projection id is required unless one projection exists.",
+      "fix": "Call details.use (createProjection)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown navigateProjection option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, operation)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#navigateprojection"
 }

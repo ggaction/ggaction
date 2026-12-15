@@ -126,6 +126,15 @@
     "createImageMark({ id?, target?, image?, viewport?, fit?, align?, opacity?, alt? })"
   ],
   "snippet": "program.createImageMark({ image: \"logo\", alt: \"Logo\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\" at \"image\": Image resource is missing or ambiguous; provide image.",
+      "fix": "Call details.use (createImageResource)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createImageMark option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, image, alt, viewport, ...)."
+    }
+  ],
   "route": "/reference/actions/marks/#createimagemark"
 }

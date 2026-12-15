@@ -10,5 +10,5 @@ export type FilterMarksOptions = {
    * "compose" keeps them all.
    */
   mode?: "replace" | "compose";
-} & MarkSelector;
+} & (MarkSelector | FilterConditionWords);
 /** Hide categorical final items independently of an existing user filter. */

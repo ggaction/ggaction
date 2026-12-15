@@ -1385,8 +1385,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `kernel` | Optional | `DensityKernel \| undefined` |
 | `normalization` | Optional | `DensityNormalization \| undefined` |
 | `weight` | Optional | `StatisticalWeight \| undefined` |
-| `missing` | Optional | `"drop" \| "error" \| undefined` |
-| `as` | Optional | `readonly [string, string] \| undefined` |
+| `missing` | Optional | `"break" \| "drop" \| "drop-row" \| "error" \| "omit" \| "skip" \| undefined` |
+| `as` | Optional | `{ value?: string \| undefined; density?: string \| undefined; } \| readonly [string, string] \| undefined` |
 | `groupBy` | Optional | `string \| false \| undefined` |
 | `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 | `densityChannel` | Optional | `"x" \| "y" \| undefined` |

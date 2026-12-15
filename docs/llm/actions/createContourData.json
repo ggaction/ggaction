@@ -81,6 +81,15 @@
     "createContourData({ id, grid, thresholds, target? })"
   ],
   "snippet": "program.createContourData({ id: \"surface\", grid: { origin: [0, 0], dx: 1, dy: 1, width: 2, height: 2, values: [0, 1, 1, 2] }, thresholds: [0, 1, 2] })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-value\", reason \"bad-value\": Contour id must contain only letters, numbers, _ or - and must not be empty.",
+      "fix": "Pass id of letters, numbers, _ or -."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createContourData option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, grid, thresholds)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#createcontourdata"
 }

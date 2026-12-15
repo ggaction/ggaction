@@ -136,6 +136,11 @@
     "editLineMark({ target?, lineCap?, lineJoin?, miterLimit?, blend?, shadow?, clip?, missing? })"
   ],
   "snippet": "program.editLineMark({ lineCap: \"butt\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editLineMark option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (blend, shadow, clip, missing, ...)."
+    }
+  ],
   "route": "/reference/actions/marks/#editlinemark"
 }

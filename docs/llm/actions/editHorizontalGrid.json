@@ -134,6 +134,11 @@
     "editHorizontalGrid({ target?, visible?, strokeDashMap?, alongOffset?, zIndex?, bandPosition?, count?, values? })"
   ],
   "snippet": "program.editHorizontalGrid({ visible: true })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editHorizontalGrid option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (visible, count, values, color, ...)."
+    }
+  ],
   "route": "/reference/actions/guides/#edithorizontalgrid"
 }

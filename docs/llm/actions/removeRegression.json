@@ -65,6 +65,11 @@
     "removeRegression({ target? })"
   ],
   "snippet": "program.removeRegression({})",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown removeRegression option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target)."
+    }
+  ],
   "route": "/reference/actions/statistics/#removeregression"
 }

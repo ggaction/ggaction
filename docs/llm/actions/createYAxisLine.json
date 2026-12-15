@@ -102,6 +102,15 @@
     "createYAxisLine({ target?, scale?, color?, lineWidth?, position? })"
   ],
   "snippet": "program.createYAxisLine({})",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"incompatible-resource\", reason \"unsupported-request\": Axis line requires scale \"y\" on the y channel.",
+      "fix": "State the option details.optionPath names, or the resource the action needs first."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createYAxisLine option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, scale, position, color, ...)."
+    }
+  ],
   "route": "/reference/actions/guides/#createyaxisline"
 }

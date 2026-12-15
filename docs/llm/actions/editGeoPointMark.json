@@ -175,6 +175,11 @@
     "editGeoPointMark({ coordinate?, target?, fill?, stroke?, strokeWidth?, opacity?, clip?, lineCap? })"
   ],
   "snippet": "program.editGeoPointMark({ target: \"cities\", opacity: 0.7 })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editGeoPointMark option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, coordinate, capacity, geometry, ...)."
+    }
+  ],
   "route": "/reference/actions/marks/#editgeopointmark"
 }

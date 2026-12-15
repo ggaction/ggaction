@@ -160,6 +160,15 @@
     "createRadialBarPlot({ category, id?, data?, coordinate?, target?, color?, radiusScale?, arc? })"
   ],
   "snippet": "program.createRadialBarPlot({ category: \"category\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-value\", reason \"bad-value\": createRadialBarPlot category must be a field string or a plain object.",
+      "fix": "Pass field name or object."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createRadialBarPlot option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, data, coordinate, category, ...)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#createradialbarplot"
 }

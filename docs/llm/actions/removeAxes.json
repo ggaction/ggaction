@@ -67,6 +67,11 @@
     "removeAxes({ target? })"
   ],
   "snippet": "program.removeAxes({})",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown removeAxes option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target)."
+    }
+  ],
   "route": "/reference/actions/guides/#removeaxes"
 }

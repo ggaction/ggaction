@@ -92,6 +92,15 @@
     "createLookupData({ id, field, lookup, source?, target? })"
   ],
   "snippet": "program.createLookupData({ id: \"ages\", field: \"person\", lookup: { data: \"people\", key: \"name\", fields: [\"age\"] } })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-value\", reason \"bad-value\": Lookup dataset id must contain only letters, numbers, _ or - and must not be empty.",
+      "fix": "Pass id of letters, numbers, _ or -."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createLookupData option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, source, field, lookup)."
+    }
+  ],
   "route": "/reference/actions/statistics/#createlookupdata"
 }

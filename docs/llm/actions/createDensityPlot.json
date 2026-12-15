@@ -163,7 +163,7 @@
     {
       "name": "as",
       "required": false,
-      "type": "readonly [string, string] | undefined"
+      "type": "{ value?: string | undefined; density?: string | undefined; } | readonly [string, string] | undefined"
     },
     {
       "name": "densityChannel",
@@ -246,6 +246,15 @@
     "createDensityPlot({ field, groupBy, color, densityChannel? })"
   ],
   "snippet": "program.createDensityPlot({ field: \"value\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-value\", reason \"bad-value\": createDensityPlot field must be a non-empty string.",
+      "fix": "Pass non-empty string."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createDensityPlot option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, data, coordinate, field, ...)."
+    }
+  ],
   "route": "/reference/actions/statistics/#createdensityplot"
 }

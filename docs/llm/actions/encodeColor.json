@@ -133,6 +133,15 @@
     "encodeColor({ target?, conditions: [{ when, value }], otherwise })"
   ],
   "snippet": "program.encodeColor({ field: \"group\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"bad-option\" at \"field\": encodeColor requires exactly one of value or field.",
+      "fix": "Pass one of details.candidates (field, value)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown encodeColor option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (value, field, target, fieldType, ...)."
+    }
+  ],
   "route": "/reference/actions/encodings/#encodecolor"
 }

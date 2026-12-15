@@ -118,6 +118,11 @@
     "editSizeScale({ id?, target?, type?, domain?, range?, unknown?, clamp?, reverse? })"
   ],
   "snippet": "program.editSizeScale({ range: [20, 200] })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editSizeScale option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, target, type, domain, ...)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#editsizescale"
 }

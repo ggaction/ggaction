@@ -166,7 +166,7 @@
     {
       "name": "align",
       "required": false,
-      "type": "\"center\" | \"end\" | \"left\" | \"right\" | \"start\" | undefined"
+      "type": "\"center\" | \"end\" | \"left\" | \"middle\" | \"right\" | \"start\" | undefined"
     },
     {
       "name": "baseline",
@@ -244,6 +244,11 @@
     "editAnnotation({ target?, placement?, layout?, fill?, fontSize? })"
   ],
   "snippet": "program.editAnnotation({ target: \"annotation\", text: \"Updated note\", dx: 8 })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editAnnotation option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, text, format, x, ...)."
+    }
+  ],
   "route": "/reference/actions/marks/#editannotation"
 }

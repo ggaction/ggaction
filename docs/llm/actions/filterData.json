@@ -63,13 +63,18 @@
   "options": [
     {
       "name": "id",
-      "required": true,
-      "type": "string"
+      "required": false,
+      "type": "string | undefined"
     },
     {
       "name": "source",
       "required": false,
       "type": "string | undefined"
+    },
+    {
+      "name": "target",
+      "required": false,
+      "type": "string | ActionTargetList | ScopedActionTarget | undefined"
     },
     {
       "name": "where",
@@ -107,9 +112,44 @@
       "type": "FilterRange | undefined"
     },
     {
-      "name": "target",
+      "name": "op",
       "required": false,
-      "type": "ActionTargetList | ScopedActionTarget"
+      "type": "\"eq\" | \"gt\" | \"gte\" | \"lt\" | \"lte\" | \"neq\" | \"oneOf\" | \"range\" | undefined"
+    },
+    {
+      "name": "value",
+      "required": false,
+      "type": "DatasetScalar | undefined"
+    },
+    {
+      "name": "values",
+      "required": false,
+      "type": "readonly DatasetScalar[] | undefined"
+    },
+    {
+      "name": "min",
+      "required": false,
+      "type": "string | number | undefined"
+    },
+    {
+      "name": "max",
+      "required": false,
+      "type": "string | number | undefined"
+    },
+    {
+      "name": "inclusive",
+      "required": false,
+      "type": "boolean | undefined"
+    },
+    {
+      "name": "minInclusive",
+      "required": false,
+      "type": "boolean | undefined"
+    },
+    {
+      "name": "maxInclusive",
+      "required": false,
+      "type": "boolean | undefined"
     }
   ],
   "callPatterns": [

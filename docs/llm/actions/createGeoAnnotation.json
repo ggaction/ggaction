@@ -179,7 +179,7 @@
     {
       "name": "align",
       "required": false,
-      "type": "\"center\" | \"end\" | \"left\" | \"right\" | \"start\" | undefined"
+      "type": "\"center\" | \"end\" | \"left\" | \"middle\" | \"right\" | \"start\" | undefined"
     },
     {
       "name": "baseline",
@@ -211,6 +211,15 @@
     "createGeoAnnotation({ anchor, text, coordinate?, id?, target?, lineCap?, lineJoin?, miterLimit? })"
   ],
   "snippet": "program.createGeoAnnotation({ anchor: { type: \"position\", position: [10, 20] }, text: \"Location\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\": An explicit Geo coordinate is required unless one exists.",
+      "fix": "Call details.use (createCoordinate)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createGeoAnnotation option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, coordinate, anchor, text, ...)."
+    }
+  ],
   "route": "/reference/actions/marks/#creategeoannotation"
 }

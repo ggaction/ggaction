@@ -34,11 +34,11 @@
   ],
   "wraps": [
     "createBarMark",
-    "encodeY",
     "encodeX",
+    "encodeY",
+    "createGuides",
     "encodeColor",
     "encodeBarWidth",
-    "createGuides",
     "encodeYRange",
     "encodeXRange"
   ],
@@ -185,6 +185,15 @@
     "createBarPlot({ x: { lower, upper, scale? }, y, width?, guides? })"
   ],
   "snippet": "program.createBarPlot({ x: \"x\", y: \"y\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-value\", reason \"bad-value\": createBarPlot x must be a field string or a plain object.",
+      "fix": "Pass field name or object."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createBarPlot option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, data, coordinate, orientation, ...)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#createbarplot"
 }

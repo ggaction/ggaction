@@ -53,6 +53,10 @@
       "strategy": "explicit-current-unique-or-error"
     },
     {
+      "input": "data",
+      "strategy": "explicit-current-unique-or-error"
+    },
+    {
       "input": "target",
       "strategy": "explicit-current-unique-or-error"
     },
@@ -111,15 +115,69 @@
       "type": "false | Readonly<Partial<Record<CalendarLabelRole, false | CalendarLabelPaint>>> | undefined"
     },
     {
+      "name": "data",
+      "required": false,
+      "type": "string | undefined"
+    },
+    {
+      "name": "date",
+      "required": false,
+      "type": "string | undefined"
+    },
+    {
+      "name": "value",
+      "required": false,
+      "type": "string | undefined"
+    },
+    {
+      "name": "start",
+      "required": false,
+      "type": "string | undefined"
+    },
+    {
+      "name": "end",
+      "required": false,
+      "type": "string | undefined"
+    },
+    {
+      "name": "timeZone",
+      "required": false,
+      "type": "string | undefined"
+    },
+    {
+      "name": "weekStartsOn",
+      "required": false,
+      "type": "number | undefined"
+    },
+    {
+      "name": "aggregate",
+      "required": false,
+      "type": "\"count\" | \"max\" | \"mean\" | \"median\" | \"min\" | \"sum\" | undefined"
+    },
+    {
+      "name": "missing",
+      "required": false,
+      "type": "\"break\" | \"drop\" | \"drop-row\" | \"empty\" | \"null\" | \"omit\" | \"skip\" | undefined"
+    },
+    {
       "name": "target",
       "required": false,
       "type": "ActionTargetList | ScopedActionTarget"
     }
   ],
   "callPatterns": [
-    "createCalendarPlot({ id?, coordinate?, target?, layout?, clip?, color?, cells?, monthBoundary? })"
+    "createCalendarPlot({ id?, coordinate?, data?, target?, layout?, clip?, color?, cells? })"
   ],
   "snippet": "program.createCalendarPlot({ layout: \"days\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\": An explicit layout id is required unless one eligible resource exists.",
+      "fix": "Call details.use (createCalendarLayout)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createCalendarPlot option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, layout, coordinate, color, ...)."
+    }
+  ],
   "route": "/reference/actions/marks/#createcalendarplot"
 }

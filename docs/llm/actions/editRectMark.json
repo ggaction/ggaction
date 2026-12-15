@@ -27,7 +27,16 @@
   "authoringRoles": [
     "H3"
   ],
-  "wraps": [],
+  "wraps": [
+    "editXAxisLine",
+    "editXAxisTicks",
+    "editXAxisLabels",
+    "editXAxisTitle",
+    "editYAxisLine",
+    "editYAxisTicks",
+    "editYAxisLabels",
+    "editYAxisTitle"
+  ],
   "editableVia": [
     "editRectMark"
   ],
@@ -156,6 +165,11 @@
     "editRectMark({ target?, lineCap?, lineJoin?, miterLimit?, cornerRadius?, cornerRadiusTopLeft?, cornerRadiusTopRight?, cornerRadiusBottomRight? })"
   ],
   "snippet": "program.editRectMark({ lineCap: \"butt\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editRectMark option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, missing, blend, clip, ...)."
+    }
+  ],
   "route": "/reference/actions/marks/#editrectmark"
 }

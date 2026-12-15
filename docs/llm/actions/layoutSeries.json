@@ -71,6 +71,15 @@
     "layoutSeries({ mode })"
   ],
   "snippet": "program.layoutSeries({ mode: \"stack\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\" at \"target\": series mark requires an eligible layer, and this chart has none.",
+      "fix": "Call details.use (createBarMark)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"required-option\" at \"mode\": Unsupported color layout \"undefined\".",
+      "fix": "Pass one of details.candidates (mode)."
+    }
+  ],
   "route": "/reference/actions/encodings/#layoutseries"
 }

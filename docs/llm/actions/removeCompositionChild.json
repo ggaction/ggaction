@@ -61,6 +61,11 @@
     "removeCompositionChild({ target })"
   ],
   "snippet": "program.removeCompositionChild({ target: \"mark-1\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\": removeCompositionChild requires a composition ChartProgram.",
+      "fix": "Call details.use (hconcat)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#removecompositionchild"
 }

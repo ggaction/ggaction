@@ -187,6 +187,15 @@
     "createBarMark({ id?, data?, target?, lineCap?, lineJoin?, miterLimit?, cornerRadius?, cornerRadiusTopLeft? })"
   ],
   "snippet": "program.createBarMark({})",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"duplicate-id\", reason \"duplicate-id\" at \"id\": createBarMark requires an explicit bar mark id because its default is ambiguous.",
+      "fix": "Call details.use (editPlot)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createBarMark option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (blend, clip, id, data, ...)."
+    }
+  ],
   "route": "/reference/actions/marks/#createbarmark"
 }

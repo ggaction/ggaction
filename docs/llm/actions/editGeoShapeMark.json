@@ -170,6 +170,11 @@
     "editGeoShapeMark({ coordinate?, target?, fill?, stroke?, strokeWidth?, opacity?, clip?, lineCap? })"
   ],
   "snippet": "program.editGeoShapeMark({ target: \"regions\", opacity: 0.7 })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editGeoShapeMark option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, coordinate, capacity, geometry, ...)."
+    }
+  ],
   "route": "/reference/actions/marks/#editgeoshapemark"
 }

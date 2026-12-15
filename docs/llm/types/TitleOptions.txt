@@ -4,7 +4,7 @@ export interface TitleOptions {
   /** Multiline subtitle with at least one non-empty hard line. */
   subtitle?: string;
   position?: "top" | "bottom" | "left" | "right";
-  align?: "left" | "center" | "right";
+  align?: "left" | "start" | "center" | "middle" | "right" | "end";
   offset?: number | GuideOffsetReset;
   /** Signed logical-pixel shift along the selected edge; defaults to zero. */
   alongOffset?: number | GuideOffsetReset;

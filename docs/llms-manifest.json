@@ -50,8 +50,8 @@
         "package-entries-and-compatibility",
         "runnable-repository-examples"
       ],
-      "bytes": 9792,
-      "sha256": "bc103a730f04f4b5b3e28f84738151b4065365fc6de8126edee876c8e9d97bfd"
+      "bytes": 9757,
+      "sha256": "368bcc03c20893ce795b6c6852092133795436d7f42b910ca697ba3c435a6927"
     },
     {
       "order": 3,
@@ -1030,8 +1030,8 @@
         "diagnosis-order",
         "related"
       ],
-      "bytes": 56373,
-      "sha256": "9a5e1386bb1f5c929c3dc94d90cdf21289bf4575e822c497b640c6b2db3a1c17"
+      "bytes": 56268,
+      "sha256": "983f6c8d0f29ca84b0cc150748b5090acd313260c79bc0ce74fe51502890d1e9"
     },
     {
       "order": 66,
@@ -1062,8 +1062,8 @@
         "long-requests-and-execution-recovery",
         "related"
       ],
-      "bytes": 16382,
-      "sha256": "3dc90fb0a5b79b85042f50b6a0115dbde40bd65e837c3e1947af00886473a692"
+      "bytes": 17337,
+      "sha256": "acf6707171426379fab5e03d4422d5e7216e0d6fdc91346cfe570f2c3e7d0c21"
     },
     {
       "order": 68,
@@ -1134,8 +1134,8 @@
         "advanced-authoring",
         "createtextplot"
       ],
-      "bytes": 34898,
-      "sha256": "81ec2828e941a640aff1a2cd9927f3031a5962c76322b83b5df76f7555a24945"
+      "bytes": 34830,
+      "sha256": "60b3024732ccc9e80b5c62e67cdbfce9ca3b5570c84f747fc40506fbeb4b877c"
     },
     {
       "order": 72,
@@ -2403,8 +2403,8 @@
         "snapshot-formats",
         "related"
       ],
-      "bytes": 22060,
-      "sha256": "49624b2b13241a0720413c48774961e95c66d418efcb0345a1fa4deb95f80c67"
+      "bytes": 21941,
+      "sha256": "ace026aa4a68b9e4bc422a037602af1258e4a926857cdc1b79d63e19ebfeea8f"
     },
     {
       "order": 140,
@@ -2427,8 +2427,8 @@
         "responsive-layout-decisions",
         "related"
       ],
-      "bytes": 21521,
-      "sha256": "6c7490e32cb5ec1828326f0517bc7d2d0cde6d68888dc9459fbd44380c69bb0a"
+      "bytes": 22205,
+      "sha256": "0f329a4dc005afdea9f1520367eedd9266d453950843f5c50fc0765eaa61dbfc"
     },
     {
       "order": 141,
@@ -2687,8 +2687,8 @@
         "removemarkvisibility",
         "related"
       ],
-      "bytes": 284778,
-      "sha256": "fc93e73f175e50a1454f8b83c4bcc254765f55b3de9ff2a22735fc8f7b56b172"
+      "bytes": 289893,
+      "sha256": "3f24ce1a965c52ee0c49c80cb00ba2a7fc820b69f02586f0807e738d725e9998"
     },
     {
       "order": 148,
@@ -2771,8 +2771,8 @@
         "removereferenceline-removereferenceband-removestatisticalreference-removeannotation",
         "related"
       ],
-      "bytes": 156380,
-      "sha256": "9425309fc8413e0c75032e58605710732b6c585b0fe7b9fa8751389551ddb738"
+      "bytes": 157564,
+      "sha256": "c80250d1bc5aa26b6dae01b6a9c27ff8e1a82020d3e3c72478da03763007310b"
     },
     {
       "order": 149,
@@ -2823,8 +2823,8 @@
         "encodechannels",
         "related"
       ],
-      "bytes": 81583,
-      "sha256": "3267d6724c887605b231c77affb94e5938d0d39eae4a123705b645fded1a8de7"
+      "bytes": 81695,
+      "sha256": "e9095e471e378c82f8b8311d7dd2767635785da81c20f7df592614741b170f49"
     },
     {
       "order": 150,
@@ -2886,8 +2886,8 @@
         "semantic-resources-and-regression-layers",
         "related"
       ],
-      "bytes": 90782,
-      "sha256": "5296b66b90bd07fc1c4cc3d2a7164b48a01743fd356bea4e17af65cd91e73642"
+      "bytes": 93101,
+      "sha256": "6163b262269c47ba3fe68a1377940f4f1c15ccaf7d82306fe254864d148b51ac"
     },
     {
       "order": 151,
@@ -2987,8 +2987,8 @@
         "removeaxes-removeguides",
         "related"
       ],
-      "bytes": 145475,
-      "sha256": "6c071182102e7c8ccf1972af4db562c23852eb09eef76595282bdf7acaba5a13"
+      "bytes": 146360,
+      "sha256": "e1f7f283e5fac56534f98c8bff782c6b632ad45dacf221ad7dfdcf656ce8d79d"
     },
     {
       "order": 152,
@@ -3014,8 +3014,8 @@
         "directional-grids",
         "related"
       ],
-      "bytes": 15939,
-      "sha256": "7c0b06e8114a00a0bde7a9deb64137365e4acb298b5a333caf6b86bf980ad0a9"
+      "bytes": 16006,
+      "sha256": "d3860572ead08a7193bf20b4b1f26f538d7e82a7acda0b80847d3d1736c4f7a5"
     },
     {
       "order": 153,
@@ -3060,8 +3060,8 @@
         "rendering-functions",
         "internal-trace-operations"
       ],
-      "bytes": 125481,
-      "sha256": "ff5ce09799fc42c3e97211bdf53366de30590bdd84d2994f5fdaabeb50b98b6f"
+      "bytes": 127057,
+      "sha256": "896d7980296b6957d6f12be0d096c888ec7e7c6e38e19636392403a567fcb725"
     },
     {
       "order": 155,
@@ -3563,6 +3563,7 @@
         "type-filledmarkstroke",
         "type-filterbound",
         "type-filtercomparison",
+        "type-filterconditionwords",
         "type-filterdataoptions",
         "type-filtermarksoptions",
         "type-filtermodeoptions",
@@ -3957,6 +3958,7 @@
         "type-selectmarksoptions",
         "type-selectionregion",
         "type-selectionregionaxis",
+        "type-selectorconditionwords",
         "type-separatefilledlegendoptions",
         "type-serieslayoutoptions",
         "type-shapeencodingoptions",
@@ -4066,8 +4068,8 @@
         "type-zerosupportingpositionscaletype",
         "related"
       ],
-      "bytes": 572044,
-      "sha256": "f7494c2ffbe5fd48912da5722a6d592104ea3ef8707ff70b70d1c87951d65cb8"
+      "bytes": 578750,
+      "sha256": "58eea9503c3e669c5e02e5ced0c9ccb2b57aa729381f02f80b42bf4ebc24419a"
     },
     {
       "order": 156,

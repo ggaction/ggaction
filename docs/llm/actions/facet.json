@@ -163,6 +163,15 @@
     "facet({ field, id?, data?, target?, values?, columns?, gap?, align? })"
   ],
   "snippet": "program.facet({ field: \"value\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"required-option\" at \"field\": facet requires a non-empty field.",
+      "fix": "Pass one of details.candidates (field)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown facet option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, field, data, values, ...)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#facet"
 }

@@ -99,6 +99,15 @@
     "reviseData({ values, source?, id?, target?, keys?, rowMap?, schema? })"
   ],
   "snippet": "program.reviseData({ values: [{ category: \"A\", value: 1 }] })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-value\", reason \"bad-value\" at \"values\": Dataset requires values to be an array.",
+      "fix": "Pass array."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown reviseData option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (source, id, values, schema, ...)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#revisedata"
 }

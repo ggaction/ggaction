@@ -133,6 +133,11 @@
     "editGradientPlot({ target?, data?, coordinate?, color?, x?, y?, density?, width? })"
   ],
   "snippet": "program.editGradientPlot({ data: \"data-1\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\": editGradientPlot requires a gradient plot.",
+      "fix": "Call details.use (createGradientPlot)."
+    }
+  ],
   "route": "/reference/actions/statistics/#editgradientplot"
 }

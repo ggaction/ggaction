@@ -111,6 +111,15 @@
     "createGeometryData({ id, coordinateKind, format, values, target?, featureKey?, limits?, polygonWinding? })"
   ],
   "snippet": "program.createGeometryData({ id: \"geometry\", format: \"geojson\", coordinateKind: \"geographic\", featureKey: \"id\", values: { type: \"Feature\", id: \"place\", properties: {}, geometry: { type: \"Point\", coordinates: [12.6, 55.7] } } })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-value\", reason \"bad-value\": Geometry id must contain only letters, numbers, _ or - and must not be empty.",
+      "fix": "Pass id of letters, numbers, _ or -."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createGeometryData option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, format, values, coordinateKind, ...)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#creategeometrydata"
 }

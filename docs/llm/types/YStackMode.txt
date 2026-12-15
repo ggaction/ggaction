@@ -1,1 +1,7 @@
 export type YStackMode = StackMode | "center";
+/**
+ * The words each `missing` policy reads as one: a value an action does not
+ * take is read as its neighbour that it does (`skip`, `drop`, `drop-row`,
+ * `omit` and a path's `break` leave a missing value out; `null` and `empty`
+ * keep its place empty).
+ */

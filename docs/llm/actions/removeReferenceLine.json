@@ -61,6 +61,11 @@
     "removeReferenceLine({ target? })"
   ],
   "snippet": "program.removeReferenceLine({})",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown removeReferenceLine option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target)."
+    }
+  ],
   "route": "/reference/actions/marks/#removereferenceline"
 }

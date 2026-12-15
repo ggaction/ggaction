@@ -129,6 +129,11 @@
     "editTickMark({ target?, lineCap?, lineJoin?, miterLimit?, blend?, shadow?, clip?, missing? })"
   ],
   "snippet": "program.editTickMark({ lineCap: \"butt\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editTickMark option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, missing, blend, shadow, ...)."
+    }
+  ],
   "route": "/reference/actions/marks/#edittickmark"
 }

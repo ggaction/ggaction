@@ -34,8 +34,8 @@
     "H1"
   ],
   "wraps": [
-    "editSemantic",
-    "createCoordinate"
+    "createCoordinate",
+    "editSemantic"
   ],
   "editableVia": [
     "editPartitionPlot",
@@ -187,6 +187,15 @@
     "createPartitionPlot({ id?, coordinate?, target?, layout?, focus?, rootVisible?, prunedSelection?, orientation? })"
   ],
   "snippet": "program.createPartitionPlot({ id: \"partition\", layout: \"partition-layout\", labels: {} })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\": An explicit layout id is required unless one eligible resource exists.",
+      "fix": "Call details.use (layoutHierarchy)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createPartitionPlot option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, layout, coordinate, focus, ...)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#createpartitionplot"
 }

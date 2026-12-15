@@ -184,6 +184,15 @@
     "createGeoPointMark({ id?, coordinate?, target?, capacity?, geometry?, interpolation?, routeHint?, fill? })"
   ],
   "snippet": "program.createGeoPointMark({ id: \"cities\", geometry: \"geometry\", coordinate: \"main\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\": An explicit Geo coordinate is required unless one exists.",
+      "fix": "Call details.use (createCoordinate)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createGeoPointMark option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, coordinate, capacity, geometry, ...)."
+    }
+  ],
   "route": "/reference/actions/marks/#creategeopointmark"
 }

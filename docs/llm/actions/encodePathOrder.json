@@ -82,6 +82,15 @@
     "encodePathOrder({ field, target?, fieldType?, order? })"
   ],
   "snippet": "program.encodePathOrder({ field: \"value\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-value\", reason \"bad-value\": Path order field must be a non-empty string.",
+      "fix": "Pass non-empty string."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown encodePathOrder option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, field, fieldType, order)."
+    }
+  ],
   "route": "/reference/actions/encodings/#encodepathorder"
 }

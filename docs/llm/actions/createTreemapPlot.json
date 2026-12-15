@@ -127,6 +127,15 @@
     "createTreemapPlot({ id?, data?, target?, layout?, origin?, clip?, category?, value? })"
   ],
   "snippet": "program.createTreemapPlot({ id: \"treemap\", layout: \"treemap-layout\", labels: {} })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\" (from layoutHierarchy): An explicit hierarchy id is required unless one eligible resource exists.",
+      "fix": "Call details.use (createHierarchyData)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createTreemapPlot option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, layout, data, category, ...)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#createtreemapplot"
 }

@@ -203,6 +203,15 @@
     "createHistogram({ field, color?, stack?, guides? })"
   ],
   "snippet": "program.createHistogram({ field: \"value\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-value\", reason \"bad-value\": createHistogram field must be a non-empty string.",
+      "fix": "Pass non-empty string."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createHistogram option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, data, coordinate, field, ...)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#createhistogram"
 }

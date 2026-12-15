@@ -162,6 +162,15 @@
     "createPyramidPlot({ stage, value, id?, data?, coordinate?, target?, orientation?, gap? })"
   ],
   "snippet": "program.createPyramidPlot({ stage: \"stage\", value: \"value\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-value\", reason \"bad-value\": Pyramid stage field must be a non-empty string.",
+      "fix": "Pass non-empty string."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createPyramidPlot option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, data, coordinate, color, ...)."
+    }
+  ],
   "route": "/reference/actions/marks/#createpyramidplot"
 }

@@ -107,6 +107,15 @@
     "encodeSize({ target?, conditions: [{ when, value }], otherwise })"
   ],
   "snippet": "program.encodeSize({ field: \"value\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"bad-option\" at \"field\": encodeSize requires exactly one of value or field.",
+      "fix": "Pass one of details.candidates (field, value)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown encodeSize option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (field, target, fieldType, scale, ...)."
+    }
+  ],
   "route": "/reference/actions/encodings/#encodesize"
 }

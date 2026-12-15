@@ -106,6 +106,15 @@
     "createFlowNodes({ id?, coordinate?, target?, layout?, clip?, nodes?, labels? })"
   ],
   "snippet": "program.createFlowNodes({})",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\": An explicit layout id is required unless one eligible resource exists.",
+      "fix": "Call details.use (layoutFlow)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createFlowNodes option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, layout, coordinate, nodes, ...)."
+    }
+  ],
   "route": "/reference/actions/marks/#createflownodes"
 }

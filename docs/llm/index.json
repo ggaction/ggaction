@@ -6,8 +6,8 @@
   "artifacts": [
     {
       "path": "actions.json",
-      "sha256": "fd9d3fb7d3858607834146532e284389cea7db35af7fb3308c733b23a7bdc7a2",
-      "bytes": 1325662
+      "sha256": "cfa68db29daf60394df67283831cb32919ab5a11f76d793aaf28c293854f7790",
+      "bytes": 1491507
     },
     {
       "path": "mcp-resources.json",
@@ -21,18 +21,18 @@
     },
     {
       "path": "schemas/task-packet.schema.json",
-      "sha256": "ce561e679d34fa075cc83f7d17a1e7bb641210ea7180b13d58042047b8458ec7",
-      "bytes": 7114
+      "sha256": "c912efd2224e357dd5439d437467363b8ea05163178e720070795c952c4fa44d",
+      "bytes": 8057
     },
     {
       "path": "schemas/action-card.schema.json",
-      "sha256": "cbef6ad8deaaea0581a438ef9f4dc0c7feb504925aef52bd622ea94ec92d6bb2",
-      "bytes": 7069
+      "sha256": "b5ac13d618bc48b859dcfb6f9f13c9e804065dc29605c01aa80bf21f39d212f7",
+      "bytes": 7295
     },
     {
       "path": "types/program.d.ts",
-      "sha256": "646b51284a8047a5b0192ba157b3007399d2ef0bdbe12d403e0eafa305e5a78e",
-      "bytes": 366023
+      "sha256": "55214e4ae47bdf7b7f6fd694717396aef814dcfaca9754c6cea9cabe61421e48",
+      "bytes": 372897
     }
   ],
   "catalogs": {
@@ -40,19 +40,19 @@
       "count": 192,
       "path": "llm/pages.json",
       "bytes": 47497,
-      "sha256": "398f225d2b89e8ed2a99b7aa7eab01e209f1fb8028b17a36f8a3fb4770af93b1"
+      "sha256": "cd30827a85d8fe358ad67deb19945ff860e527573424286520a88b60ad50de83"
     },
     "actions": {
       "count": 391,
       "path": "llm/actions.json",
       "bytes": 111570,
-      "sha256": "e12880c888cc868812c1e19fdf40f172210fa63af42eb76b31f7cccb6864a71c"
+      "sha256": "a1b726708d6b3786deaf51e3aa8d0d44edb48ed73fc44d979249a5c0f82bc6df"
     },
     "types": {
-      "count": 1117,
+      "count": 1124,
       "path": "llm/types.json",
-      "bytes": 251557,
-      "sha256": "e6132ff490ce5ca931efe1a2859111e93f2ffc10ffa3baca5ea3a151c00b0f47"
+      "bytes": 252913,
+      "sha256": "a5e9433da08a3f13154186704baa03f216e179f898ac5940a4d5c9a513a66988"
     }
   },
   "paths": {

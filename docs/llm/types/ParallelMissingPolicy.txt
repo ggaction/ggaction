@@ -1,1 +1,1 @@
-export type ParallelMissingPolicy = "break" | "drop-row" | "error";
+export type ParallelMissingPolicy = "skip" | "drop" | "drop-row" | "omit" | "break" | "error";

@@ -61,6 +61,11 @@
     "removeReferenceBand({ target? })"
   ],
   "snippet": "program.removeReferenceBand({})",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown removeReferenceBand option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target)."
+    }
+  ],
   "route": "/reference/actions/marks/#removereferenceband"
 }

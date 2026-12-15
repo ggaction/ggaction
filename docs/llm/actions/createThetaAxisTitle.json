@@ -83,7 +83,7 @@
     {
       "name": "align",
       "required": false,
-      "type": "\"center\" | \"left\" | \"right\" | undefined"
+      "type": "\"center\" | \"end\" | \"left\" | \"middle\" | \"right\" | \"start\" | undefined"
     },
     {
       "name": "text",
@@ -135,6 +135,15 @@
     "createThetaAxisTitle({ scale?, coordinate?, target?, align?, text?, offset?, color?, fontSize? })"
   ],
   "snippet": "program.createThetaAxisTitle({})",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\": createThetaAxisTitle requires a stored theta encoding.",
+      "fix": "Call details.use (switchMark)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createThetaAxisTitle option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (scale, coordinate, text, offset, ...)."
+    }
+  ],
   "route": "/reference/actions/guides/#createthetaaxistitle"
 }

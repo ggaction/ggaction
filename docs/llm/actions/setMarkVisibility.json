@@ -79,13 +79,23 @@
     {
       "name": "scaleDomain",
       "required": true,
-      "type": "\"all-data\" | \"visible-data\""
+      "type": "\"all-data\" | \"visible-data\"",
+      "advanced": true
     }
   ],
   "callPatterns": [
     "setMarkVisibility({ target?, channel, values, visible, scaleDomain })"
   ],
   "snippet": "program.setMarkVisibility({ channel: \"color\", values: [\"A\"], visible: false, scaleDomain: \"all-data\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\": setMarkVisibility requires an existing legend:",
+      "fix": "Call details.use (encodeColor)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown setMarkVisibility option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, channel, values, visible, ...)."
+    }
+  ],
   "route": "/reference/actions/advanced/#setmarkvisibility"
 }

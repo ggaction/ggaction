@@ -152,6 +152,15 @@
     "facetGrid({ rows, columns, id?, data?, target?, combinations?, gap?, align? })"
   ],
   "snippet": "program.facetGrid({ rows: { field: \"region\" }, columns: { field: \"year\" } })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"required-option\" at \"rows\": facetGrid rows must be a plain object.",
+      "fix": "Pass one of details.candidates (rows, columns)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown facetGrid option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, data, rows, columns, ...)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#facetgrid"
 }

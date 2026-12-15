@@ -2,5 +2,6 @@ export interface FlattenDataOptions {
   id: string;
   source?: string;
   fields: readonly string[];
-  as?: readonly string[];
+  /** One output name per field, as a list in field order or by field: { [field]: name }. */
+  as?: readonly string[] | Readonly<Record<string, string>>;
 }

@@ -81,7 +81,7 @@
     {
       "name": "missing",
       "required": false,
-      "type": "\"break\" | \"connect\" | undefined"
+      "type": "\"break\" | \"connect\" | \"drop\" | \"drop-row\" | \"omit\" | \"skip\" | undefined"
     },
     {
       "name": "orderBy",
@@ -108,6 +108,15 @@
     "editOverlay({ target?, source?, follow?, series?, missing?, orderBy?, type?, line? })"
   ],
   "snippet": "program.editOverlay({ target: \"overlay\", missing: \"connect\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\" at \"target\": overlay requires an eligible layer, and this chart has none.",
+      "fix": "State the option details.optionPath names, or the resource the action needs first."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editOverlay option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, source, series, missing, ...)."
+    }
+  ],
   "route": "/reference/actions/marks/#editoverlay"
 }

@@ -36,7 +36,11 @@
     "editSemantic",
     "createXAxisLine",
     "createXAxisTicksAndLabels",
-    "createXAxisTitle"
+    "createXAxisTitle",
+    "editXAxisLine",
+    "editXAxisTicks",
+    "editXAxisLabels",
+    "editXAxisTitle"
   ],
   "editableVia": [
     "editXAxis",
@@ -139,6 +143,15 @@
     "createXAxis({ id?, scale?, coordinate?, target?, underlay?, offset?, position?, line? })"
   ],
   "snippet": "program.createXAxis({})",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"incompatible-resource\", reason \"unsupported-request\" (from createXAxisLine): Axis line requires scale \"x\" on the x channel.",
+      "fix": "State the option details.optionPath names, or the resource the action needs first."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createXAxis option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, scale, coordinate, position, ...)."
+    }
+  ],
   "route": "/reference/actions/guides/#createxaxis"
 }

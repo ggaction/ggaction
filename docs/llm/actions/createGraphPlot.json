@@ -24,6 +24,8 @@
     ],
     "idOptions": [
       "id",
+      "data",
+      "source",
       "target"
     ]
   },
@@ -48,6 +50,14 @@
     {
       "input": "origin",
       "strategy": "documented-auto"
+    },
+    {
+      "input": "data",
+      "strategy": "explicit-current-unique-or-error"
+    },
+    {
+      "input": "source",
+      "strategy": "explicit-current-unique-or-error"
     },
     {
       "input": "target",
@@ -92,6 +102,36 @@
       "type": "boolean | undefined"
     },
     {
+      "name": "data",
+      "required": false,
+      "type": "string | undefined"
+    },
+    {
+      "name": "source",
+      "required": false,
+      "type": "string | undefined"
+    },
+    {
+      "name": "target",
+      "required": false,
+      "type": "string | ActionTargetList | ScopedActionTarget | undefined"
+    },
+    {
+      "name": "edgeKey",
+      "required": false,
+      "type": "string | undefined"
+    },
+    {
+      "name": "weight",
+      "required": false,
+      "type": "string | undefined"
+    },
+    {
+      "name": "directed",
+      "required": false,
+      "type": "boolean | undefined"
+    },
+    {
       "name": "nodes",
       "required": false,
       "type": "(GraphNodePaint & { overrides?: readonly (GraphNodePaint & { key: RowKey; })[] | undefined; }) | undefined"
@@ -110,17 +150,21 @@
       "name": "maxItems",
       "required": false,
       "type": "number | undefined"
-    },
-    {
-      "name": "target",
-      "required": false,
-      "type": "ActionTargetList | ScopedActionTarget"
     }
   ],
   "callPatterns": [
-    "createGraphPlot({ id?, target?, layout?, routes?, origin?, clip?, nodes?, edges? })"
+    "createGraphPlot({ id?, data?, source?, target?, layout?, routes?, origin?, clip? })"
   ],
   "snippet": "program.createGraphPlot({ id: \"networkPlot\", layout: \"network-layout\", labels: {} })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\": An explicit layout id is required unless one eligible resource exists.",
+      "fix": "Call details.use (layoutGraph)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createGraphPlot option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, layout, routes, origin, ...)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#creategraphplot"
 }

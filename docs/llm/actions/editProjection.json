@@ -175,6 +175,15 @@
     "editProjection({ target?, type?, fit?, scalePx?, translatePx?, precisionPx?, reflectX?, reflectY? })"
   ],
   "snippet": "program.editProjection({ target: \"projection\", scalePx: 200 })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\": An explicit projection id is required unless one projection exists.",
+      "fix": "Call details.use (createProjection)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editProjection option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, type, centerDeg, rotateDeg, ...)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#editprojection"
 }

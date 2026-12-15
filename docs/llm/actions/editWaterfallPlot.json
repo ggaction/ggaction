@@ -152,6 +152,11 @@
     "editWaterfallPlot({ target?, data?, coordinate?, yScale?, x?, role?, value?, reset? })"
   ],
   "snippet": "program.editWaterfallPlot({ target: \"waterfall\", connectors: false })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editWaterfallPlot option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, data, coordinate, x, ...)."
+    }
+  ],
   "route": "/reference/actions/marks/#editwaterfallplot"
 }

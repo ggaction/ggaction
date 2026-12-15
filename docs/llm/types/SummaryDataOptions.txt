@@ -5,7 +5,7 @@ export interface SummaryDataOptions {
   aggregates: readonly SummaryAggregateOptions[];
   members?: string;
   weight?: StatisticalWeight;
-  missing?: "error" | "drop";
+  missing?: "error" | "skip" | "drop" | "drop-row" | "omit" | "break";
   /**
    * What a group whose statistic is undefined becomes: a row without that
    * value (the default), a row with the statistic's identity ("identity",

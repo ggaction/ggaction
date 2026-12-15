@@ -139,6 +139,11 @@
     "editEndpointPlot({ target?, data?, category?, value?, start?, end?, orientation?, summary?, baseline? })"
   ],
   "snippet": "program.editEndpointPlot({ value: \"updatedValue\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\": editEndpointPlot requires an endpoint plot.",
+      "fix": "Call details.use (createDotPlot)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#editendpointplot"
 }

@@ -84,6 +84,11 @@
     "removeYAxis({ target?, coordinate?, scale? })"
   ],
   "snippet": "program.removeYAxis({})",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown removeYAxis option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (coordinate, scale, target)."
+    }
+  ],
   "route": "/reference/actions/guides/#removeyaxis"
 }

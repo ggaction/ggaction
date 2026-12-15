@@ -64,7 +64,8 @@
     {
       "name": "dependents",
       "required": false,
-      "type": "DerivedDataDependents | undefined"
+      "type": "DerivedDataDependents | undefined",
+      "advanced": true
     },
     {
       "name": "field",
@@ -81,6 +82,15 @@
     "editLookupData({ target?, dependents?, field?, lookup? })"
   ],
   "snippet": "program.editLookupData({ target: \"ages\", lookup: { data: \"people\", key: \"name\", fields: [\"age\"], as: [\"years\"] } })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\": editLookupData requires target.",
+      "fix": "Call details.use (createLookupData)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editLookupData option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, dependents, field, lookup)."
+    }
+  ],
   "route": "/reference/actions/statistics/#editlookupdata"
 }

@@ -169,6 +169,15 @@
     "createBeeswarmPlot({ x, y, color?, size?, shape?, point?, packing?, guides? })"
   ],
   "snippet": "program.createBeeswarmPlot({ x: { field: \"category\", fieldType: \"nominal\" }, y: \"value\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"required-option\" at \"x\": createBeeswarmPlot requires x and y.",
+      "fix": "Pass one of details.candidates (x, y)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createBeeswarmPlot option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, data, coordinate, x, ...)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#createbeeswarmplot"
 }

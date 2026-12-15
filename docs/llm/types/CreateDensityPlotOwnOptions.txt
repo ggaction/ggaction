@@ -10,7 +10,8 @@ export interface CreateDensityPlotOwnOptions {
   kernel?: DensityKernel;
   normalization?: DensityNormalization;
   weight?: StatisticalWeight;
-  as?: readonly [string, string];
+  /** Output fields [value, density], or by role: { value, density }. */
+  as?: readonly [string, string] | { value?: string; density?: string };
   densityChannel?: "x" | "y";
   valueScale?: NonPointQuantitativePositionScaleOptions;
   densityScale?: NonPointZeroSupportingPositionScaleOptions;

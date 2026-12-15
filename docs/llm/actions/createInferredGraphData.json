@@ -65,12 +65,14 @@
     {
       "name": "prepared",
       "required": false,
-      "type": "PreparedInferredGraphData | undefined"
+      "type": "PreparedInferredGraphData | undefined",
+      "advanced": true
     },
     {
       "name": "requestToken",
       "required": false,
-      "type": "string | undefined"
+      "type": "string | undefined",
+      "advanced": true
     },
     {
       "name": "attributes",
@@ -147,6 +149,15 @@
     "createInferredGraphData({ data?, id?, prepared?, requestToken?, attributes?, candidateGraph?, execution?, features? })"
   ],
   "snippet": "program.createInferredGraphData({ id: \"neighbors\", data: \"points\", nodeKey: \"id\", ruleId: \"nearest\", rule: \"knn\", features: [\"x\"], metric: \"euclidean\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-value\", reason \"bad-value\": Graph id must contain only letters, numbers, _ or - and must not be empty.",
+      "fix": "Pass id of letters, numbers, _ or -."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createInferredGraphData option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, data, candidateGraph, nodeKey, ...)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#createinferredgraphdata"
 }

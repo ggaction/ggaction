@@ -77,7 +77,7 @@
     {
       "name": "missing",
       "required": false,
-      "type": "\"error\" | \"null\" | undefined"
+      "type": "\"empty\" | \"error\" | \"null\" | undefined"
     },
     {
       "name": "id",
@@ -134,6 +134,15 @@
     "createTimeUnitData({ id, field, unit, source?, target?, missing?, temporalUnit?, as? })"
   ],
   "snippet": "program.createTimeUnitData({ id: \"time-unit-data-1\", field: \"value\", unit: \"month\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-value\", reason \"bad-value\": Time-unit dataset id must contain only letters, numbers, _ or - and must not be empty.",
+      "fix": "Pass id of letters, numbers, _ or -."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createTimeUnitData option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, source, field, unit, ...)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#createtimeunitdata"
 }

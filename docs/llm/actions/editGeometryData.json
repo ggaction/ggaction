@@ -91,6 +91,15 @@
     "editGeometryData({ target?, values?, coordinateKind?, topoObject?, limits?, polygonWinding? })"
   ],
   "snippet": "program.editGeometryData({ target: \"geometry\", coordinateKind: \"planar\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\": An explicit geometry id is required unless one eligible source exists.",
+      "fix": "Call details.use (createGeometryData)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editGeometryData option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, values, coordinateKind, topoObject, ...)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#editgeometrydata"
 }

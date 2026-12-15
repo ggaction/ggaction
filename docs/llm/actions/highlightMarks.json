@@ -44,6 +44,10 @@
   },
   "units": [
     {
+      "path": "count",
+      "unit": "count"
+    },
+    {
       "path": "fontSize",
       "unit": "logical-pixel"
     },
@@ -78,6 +82,106 @@
     "allowsEmpty": false
   },
   "options": [
+    {
+      "name": "field",
+      "required": false,
+      "type": "string | undefined"
+    },
+    {
+      "name": "channel",
+      "required": false,
+      "type": "string | undefined"
+    },
+    {
+      "name": "property",
+      "required": false,
+      "type": "string | undefined"
+    },
+    {
+      "name": "op",
+      "required": false,
+      "type": "\"eq\" | \"gt\" | \"gte\" | \"lt\" | \"lte\" | \"max\" | \"min\" | \"neq\" | \"oneOf\" | \"range\" | undefined"
+    },
+    {
+      "name": "value",
+      "required": false,
+      "type": "DatasetScalar | undefined"
+    },
+    {
+      "name": "values",
+      "required": false,
+      "type": "readonly DatasetScalar[] | undefined"
+    },
+    {
+      "name": "min",
+      "required": false,
+      "type": "string | number | undefined"
+    },
+    {
+      "name": "max",
+      "required": false,
+      "type": "string | number | undefined"
+    },
+    {
+      "name": "inclusive",
+      "required": false,
+      "type": "boolean | undefined"
+    },
+    {
+      "name": "minInclusive",
+      "required": false,
+      "type": "boolean | undefined"
+    },
+    {
+      "name": "maxInclusive",
+      "required": false,
+      "type": "boolean | undefined"
+    },
+    {
+      "name": "count",
+      "required": false,
+      "type": "number | undefined"
+    },
+    {
+      "name": "groupBy",
+      "required": false,
+      "type": "string | readonly string[] | undefined"
+    },
+    {
+      "name": "ties",
+      "required": false,
+      "type": "\"all\" | \"first\" | undefined"
+    },
+    {
+      "name": "grain",
+      "required": false,
+      "type": "\"item\" | \"stack\" | undefined"
+    },
+    {
+      "name": "items",
+      "required": false,
+      "type": "readonly string[] | undefined"
+    },
+    {
+      "name": "oneOf",
+      "required": false,
+      "type": "readonly [DatasetScalar, ...DatasetScalar[]] | undefined"
+    },
+    {
+      "name": "noneOf",
+      "required": false,
+      "type": "readonly [DatasetScalar] | undefined"
+    },
+    {
+      "name": "range",
+      "required": false,
+      "type": "FilterRange | undefined"
+    },
+    {
+      "name": "predicate",
+      "required": false,
+      "type": "FilterComparison | undefined"
+    },
     {
       "name": "fontSize",
       "required": false,
@@ -160,9 +264,18 @@
     }
   ],
   "callPatterns": [
-    "highlightMarks({ id?, target?, selection?, fontSize?, select?, color?, opacity?, fill? })"
+    "highlightMarks({ id?, target?, selection?, field?, channel?, property?, op?, value? })"
   ],
   "snippet": "program.highlightMarks({ select: { field: \"category\", op: \"eq\", value: \"A\" }, color: \"#f28e2b\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"no-selection\" at \"selection\": Selection resolution requires an existing selection.",
+      "fix": "State the option details.optionPath names, or the resource the action needs first."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown highlightMarks option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, target, select, selection, ...)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#highlightmarks"
 }

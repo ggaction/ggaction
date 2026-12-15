@@ -120,6 +120,15 @@
     "createCompleteData({ id, key, source?, target?, groupBy?, fill?, members?, values? })"
   ],
   "snippet": "program.createCompleteData({ id: \"completed\", key: \"period\", groupBy: \"series\", values: [1, 2, 3], members: \"sourceRows\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-value\", reason \"bad-value\": Complete dataset id must contain only letters, numbers, _ or - and must not be empty.",
+      "fix": "Pass id of letters, numbers, _ or -."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createCompleteData option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, source, key, groupBy, ...)."
+    }
+  ],
   "route": "/reference/actions/statistics/#createcompletedata"
 }

@@ -59,6 +59,11 @@
     "removeTextMetrics({ target? })"
   ],
   "snippet": "program.removeTextMetrics({})",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\": removeTextMetrics does not accept options.",
+      "fix": "Pass one of details.candidates (target)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#removetextmetrics"
 }

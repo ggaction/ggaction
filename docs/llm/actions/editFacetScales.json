@@ -128,6 +128,11 @@
     "editFacetScales({ target?, x?, y?, xOffset?, yOffset?, theta?, r?, color? })"
   ],
   "snippet": "program.editFacetScales({ x: \"shared\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\": editFacetScales requires a composition ChartProgram.",
+      "fix": "Call details.use (facet)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#editfacetscales"
 }

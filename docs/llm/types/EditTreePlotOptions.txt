@@ -1,1 +1,1 @@
-export interface EditTreePlotOptions extends Omit<TreePlotOptions, "id"> { target?: string; }
+export interface EditTreePlotOptions extends Omit<TreePlotOptions, "id" | "data" | "category" | "value"> { target?: string; }

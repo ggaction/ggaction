@@ -95,6 +95,15 @@
     "createFoldData({ id, fields, source?, target?, as? })"
   ],
   "snippet": "program.createFoldData({ id: \"long\", fields: [\"apples\", \"pears\"] })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-value\", reason \"bad-value\": Fold dataset id must contain only letters, numbers, _ or - and must not be empty.",
+      "fix": "Pass id of letters, numbers, _ or -."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createFoldData option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, source, fields, as)."
+    }
+  ],
   "route": "/reference/actions/statistics/#createfolddata"
 }

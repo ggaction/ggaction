@@ -133,6 +133,11 @@
     "editRScale({ id?, target?, type?, domain?, range?, nice?, zero?, clamp? })"
   ],
   "snippet": "program.editRScale({ reverse: true })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editRScale option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, target, type, domain, ...)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#editrscale"
 }

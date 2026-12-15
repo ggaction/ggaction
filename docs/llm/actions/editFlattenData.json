@@ -64,7 +64,8 @@
     {
       "name": "dependents",
       "required": false,
-      "type": "DerivedDataDependents | undefined"
+      "type": "DerivedDataDependents | undefined",
+      "advanced": true
     },
     {
       "name": "fields",
@@ -74,13 +75,22 @@
     {
       "name": "as",
       "required": false,
-      "type": "readonly string[] | undefined"
+      "type": "Readonly<Record<string, string>> | readonly string[] | undefined"
     }
   ],
   "callPatterns": [
     "editFlattenData({ target?, dependents?, fields?, as? })"
   ],
   "snippet": "program.editFlattenData({ target: \"expanded\", as: [\"amount\", \"category\"] })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\": editFlattenData requires target.",
+      "fix": "Call details.use (createFlattenData)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editFlattenData option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, dependents, fields, as)."
+    }
+  ],
   "route": "/reference/actions/statistics/#editflattendata"
 }

@@ -1,1 +1,1 @@
-export interface EditGraphPlotOptions extends Omit<GraphPlotOptions, "id"> { target?: string; }
+export interface EditGraphPlotOptions extends Omit<GraphPlotOptions, "id" | "data" | "source" | "target" | "edgeKey" | "weight" | "directed"> { target?: string; }

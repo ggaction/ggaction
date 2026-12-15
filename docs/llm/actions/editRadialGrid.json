@@ -102,6 +102,11 @@
     "editRadialGrid({ target?, visible?, count?, values?, color?, lineWidth?, strokeDash? })"
   ],
   "snippet": "program.editRadialGrid({ visible: true })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editRadialGrid option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (visible, count, values, color, ...)."
+    }
+  ],
   "route": "/reference/actions/guides/#editradialgrid"
 }

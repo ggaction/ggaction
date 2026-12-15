@@ -80,6 +80,15 @@
     "editGraphData({ target?, nodes?, edges?, definition? })"
   ],
   "snippet": "program.editGraphData({ target: \"network\", definition: { directed: true } })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\": An explicit graph id is required unless one eligible graph exists.",
+      "fix": "Call details.use (createGraphData)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editGraphData option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, nodes, edges, definition)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#editgraphdata"
 }

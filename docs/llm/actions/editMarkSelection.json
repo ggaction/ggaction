@@ -199,6 +199,15 @@
     "editMarkSelection({ selection?, mode: add | toggle | subtract | intersect, items: logicalKeys })"
   ],
   "snippet": "program.editMarkSelection({ field: \"category\", op: \"eq\", value: \"A\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"no-selection\" at \"selection\": Selection resolution requires an existing selection.",
+      "fix": "State the option details.optionPath names, or the resource the action needs first."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editMarkSelection option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (selection, mode, items, empty, ...)."
+    }
+  ],
   "route": "/reference/actions/advanced/#editmarkselection"
 }

@@ -91,6 +91,15 @@
     "editContourData({ target?, data?, grid?, thresholds?, definition? })"
   ],
   "snippet": "program.editContourData({ target: \"surface\", thresholds: [0, 0.5, 2] })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\": An explicit contour id is required unless one eligible resource exists.",
+      "fix": "Call details.use (createContourData)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editContourData option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, grid, thresholds, data, ...)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#editcontourdata"
 }

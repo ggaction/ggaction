@@ -74,6 +74,11 @@
     "removeLegend({ target?, channels?, suppress? })"
   ],
   "snippet": "program.removeLegend({})",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown removeLegend option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, channels, suppress)."
+    }
+  ],
   "route": "/reference/actions/guides/#removelegend"
 }

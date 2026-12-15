@@ -55,18 +55,29 @@
     {
       "name": "prepared",
       "required": true,
-      "type": "PreparedGraphEdgeRoutesUpdate"
+      "type": "PreparedGraphEdgeRoutesUpdate",
+      "advanced": true
     },
     {
       "name": "requestToken",
       "required": true,
-      "type": "string"
+      "type": "string",
+      "advanced": true
     }
   ],
   "callPatterns": [
     "applyGraphEdgeRoutesUpdate({ prepared, requestToken })"
   ],
   "snippet": "program.applyGraphEdgeRoutesUpdate({ prepared: preparedRouteUpdate, requestToken: currentToken })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"required-option\" at \"prepared\": Expected an authentic prepared edge route update.",
+      "fix": "Pass one of details.candidates (prepared, requestToken)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown prepared route update property \"unknownOption\".",
+      "fix": "Pass one of details.candidates (prepared, requestToken)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#applygraphedgeroutesupdate"
 }

@@ -67,6 +67,11 @@
     "removeCategoryOrder({ target?, channel? })"
   ],
   "snippet": "program.removeCategoryOrder({})",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown removeCategoryOrder option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, channel)."
+    }
+  ],
   "route": "/reference/actions/encodings/#removecategoryorder"
 }

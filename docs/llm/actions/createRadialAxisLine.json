@@ -115,6 +115,15 @@
     "createRadialAxisLine({ scale?, coordinate?, target?, color?, lineWidth?, angle? })"
   ],
   "snippet": "program.createRadialAxisLine({})",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\": createRadialAxisLine requires a stored radius encoding.",
+      "fix": "Call details.use (switchMark)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createRadialAxisLine option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (scale, coordinate, angle, color, ...)."
+    }
+  ],
   "route": "/reference/actions/guides/#createradialaxisline"
 }

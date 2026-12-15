@@ -328,8 +328,7 @@ await renderToPNG(program, { output: "cars.png", pixelRatio: 2 });
 | `ggaction/graph` | Modern ESM browsers and Node.js 20+ | Worker-side graph inference and edge-route preparation |
 
 A `ggaction/basic` program has only the Basic actions; calling another one,
-such as `editPlot` or `createTitle`, is refused with `reason: "entry-action"`,
-and the message names the way on.
+such as `editPlot` or `createTitle`, is a `TypeError` from JavaScript itself.
 Continue the same program with every action by passing it to the full entry's
 `chart`: `chart(program)` from `ggaction` returns a program with the same state,
 trace and history, so `chart(basicProgram).createTitle({ text: "Sales" })`
@@ -8384,7 +8383,6 @@ the reason of its family:
 | `ambiguous-target` | Several resources could be meant (`code: "ambiguous-resource"`); `candidates` lists them | The call with `target` set to one of `candidates` |
 | `resource-in-use`, `resource-limit`, `duplicate-id`, `cyclic-dependency`, `stale-result`, `unsupported-format`, `prepared-data-required` | The reason of a refusal whose code says it all is that code | See [Error categories](./errors-and-recovery/#error-categories) |
 | `metrics-unprepared` | Prepared text metrics do not cover the text an animated frame lays out (`code: "stale-result"`) | Prepare the metrics again for the frames |
-| `entry-action` | A `ggaction/basic` program was asked for an action only the full `ggaction` entry has, such as `editTitle` or `editPlot` (`code: "incompatible-resource"`); `action` names it and `expected` is `"ggaction"` | `chart(program)` from `ggaction`, then the same call on the program it returns |
 
 Resources and data:
 
@@ -8551,6 +8549,7 @@ before a call runs, and [`inspectProgram`](./inspection/) findings:
 | `entry-point` | `describeAction` | A scoped target needs an action of the full `ggaction` entry |
 | `descriptor-unavailable` | `describeAction` | The action is registered but has no static option descriptor; run it with `execute: true` |
 | `extension-unverified` | `describeAction` | An extension action whose options the library cannot check in advance |
+| `internal-action` | `describeAction` | A step the library's own actions take (`rebindLayerData`, `materialize…`), not a call to write; `listResources(program)` names the call that edits each part |
 | `unknown-option` | `describeAction` | An option the action does not take; `optionPath` names it |
 | `required-option` | `describeAction` | An option the action needs is missing; `optionPath` names it |
 | `layer-compatibility` | `describeAction` for `createLayerPlot` | The layers cannot share one plot; the message says why |
@@ -8795,11 +8794,26 @@ scatter plot with a color legend at bottom as svg
 ```
 
 A request to change an existing chart is sent the same way, in the user's
-words and without the program:
+words:
 
 ```text
 make it horizontal and sort the bars by revenue descending
 ```
+
+With it, `program` may carry the chart's editable snapshot
+(`serializeProgram` from `ggaction/persistence`). The packet then has a
+`chart` entry with the chart's plots and resources by id, and `chart.steps`:
+each planned action step tried on that chart in order, with its
+`applicability`, the `target` it acts on, and for a refused step its `reason`,
+`message` and the `use` the refusal names. A refused step is also listed in
+`unresolved` (constraint `chart.step<N>`), so a plan is never handed over as
+if it ran when the chart refuses it.
+
+Requests are read in English, and an exact action name is read in any
+language. A request in another script that names nothing the resolver reads
+gets `unresolved` constraint `query.language`, which names the two ways that
+are read. A plan larger than the packet's 6144-byte budget is cut from its
+end and lists the cut steps under `packet.budget`.
 
 A request to take something away ("remove the regression line", "do not show
 the legend") plans the remove action of the thing it names, read from each
@@ -8831,8 +8845,9 @@ The versioned result is a bounded JSON task packet with:
 - `candidates` — at most three exact resource identities
 
 The MCP response and the deterministic direct adapter use the same serialized
-task packet. A packet is never silently truncated; it fails if it exceeds its
-6,144-byte hard ceiling.
+task packet. A packet is never silently truncated: a plan that would exceed
+the 6,144-byte ceiling is cut from its end, and `unresolved` entry
+`packet.budget` names every step that was cut.
 
 `authoring.prerequisites` gives the exact signatures and calls for the common
 Canvas and data setup that is not already present in `actionPlan`. Supply every
@@ -9495,8 +9510,7 @@ What a Basic program can change after creation is its Canvas (`editCanvas`, and
 tick, label, and title editors). `editTitle`, `editPlot`, `switchMark`,
 `reviseData`, and the remove actions are Full actions: build the chart from
 `ggaction`, or continue the Basic program with `chart(program)` from `ggaction`,
-to append them. Called on a Basic program, a Full action is refused with
-`reason: "entry-action"` and a message naming that way on. A Basic refusal names in `use` only a call the Basic
+to append them. A Basic program has no Full action as a method. A Basic refusal names in `use` only a call the Basic
 program has; when the next step is a Full action, the message says so.
 
 ## Revise or redraw a plot
@@ -27135,11 +27149,9 @@ const svg = renderToSVG(renderOnly);
 ```
 
 `serializeProgram(program): string` accepts a built-in Full or Basic program.
-`deserializeProgram(text)` returns an immutable program of the entry that saved
-it: a Basic program's snapshot records `"entry": "basic"` and loads as a Basic
-program again, and every other snapshot loads as a Full program. To continue a
-restored Basic program with every action, pass it to `chart(program)` from
-`ggaction`. It preserves semantic state, concrete
+`deserializeProgram(text): ChartProgram` returns an immutable **Full** program,
+including when the original used Basic: the full entry has every Basic action,
+so nothing the saved program could do is lost. It preserves semantic state, concrete
 graphics, resolved scales, materialization settings, context, trace, retained
 children, and composition state. It does not replay actions or recalculate the
 chart. Subsequent edits use the restored settings and leave the saved snapshot
@@ -27463,6 +27475,16 @@ its request holds now. An extension states its options in
 `{ path, kind, required, choices }`, and `describeAction` reports them so.
 `editableVia` names the actions that change or remove what a built-in action
 makes (`["editRegression", "removeRegression"]` for `createRegression`).
+`layer` says what kind of call it is (`"user-facing"`, `"advanced"`,
+`"primitive"`), and a step the library's own actions take (`rebindLayerData`,
+`materializeBoxPlot`) is `unsupported` with `reason: "internal-action"`.
+Options an ordinary request never states (`prepared`, `requestToken`,
+`dependents`, `sourceBinding`, `population`, `scaleDomain`) are listed by name
+in `advancedOptions` and described only when the call states one; their cards
+mark them `advanced: true`. `listActions()` lists every built-in action the
+same way, with `layer`, `entryPoints`, `wraps`, `lifecycle`, `editableVia` and
+`advancedOptions`; a step the library's own actions take has
+`layer: "internal"`.
 
 ```javascript
 const check = describeAction(program, {
@@ -28864,7 +28886,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `align` | Optional | `"center" \| "preserve" \| undefined` |
+| `align` | Optional | `"center" \| "middle" \| "preserve" \| undefined` |
 | `padding` | Optional | `number \| undefined` |
 | `minPlotWidth` | Optional | `number \| undefined` |
 | `minPlotHeight` | Optional | `number \| undefined` |
@@ -28904,8 +28926,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `profile` | Required in some forms | `TextMetricsProfile \| undefined` |
-| `prepared` | Required in some forms | `PreparedTextMetrics \| undefined` |
-| `requestToken` | Required in some forms | `string \| undefined` |
+| `prepared` | Required in some forms (advanced: the result of the matching prepare* function) | `PreparedTextMetrics \| undefined` |
+| `requestToken` | Required in some forms (advanced: the token the matching prepare* call was given) | `string \| undefined` |
 | `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 The following call patterns are abbreviated examples; the declaration above owns the complete option set.
@@ -29102,8 +29124,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `prepared` | Required | `PreparedDataUpdate<"create" \| "parameter" \| "revise">` |
-| `requestToken` | Required | `string` |
+| `prepared` | Required (advanced: the result of the matching prepare* function) | `PreparedDataUpdate<"create" \| "parameter" \| "revise">` |
+| `requestToken` | Required (advanced: the token the matching prepare* call was given) | `string` |
 
 The following call patterns are abbreviated examples; the declaration above owns the complete option set.
 
@@ -29303,8 +29325,9 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `id` | Required | `string` |
+| `id` | Optional | `string \| undefined` |
 | `source` | Optional | `string \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 | `where` | Required in some forms | `ComputedExpressionV2 \| undefined` |
 | `field` | Required in some forms | `string \| undefined` |
 | `nulls` | Optional | `"exclude" \| "include" \| undefined` |
@@ -29312,7 +29335,14 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `noneOf` | Required in some forms | `readonly [DatasetScalar, ...DatasetScalar[]] \| undefined` |
 | `predicate` | Required in some forms | `FilterComparison \| undefined` |
 | `range` | Required in some forms | `FilterRange \| undefined` |
-| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
+| `op` | Optional | `"eq" \| "gt" \| "gte" \| "lt" \| "lte" \| "neq" \| "oneOf" \| "range" \| undefined` |
+| `value` | Optional | `DatasetScalar \| undefined` |
+| `values` | Optional | `readonly DatasetScalar[] \| undefined` |
+| `min` | Optional | `string \| number \| undefined` |
+| `max` | Optional | `string \| number \| undefined` |
+| `inclusive` | Optional | `boolean \| undefined` |
+| `minInclusive` | Optional | `boolean \| undefined` |
+| `maxInclusive` | Optional | `boolean \| undefined` |
 
 The following call patterns are abbreviated examples; the declaration above owns the complete option set.
 
@@ -29417,8 +29447,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `prepared` | Required in some forms | `PreparedInferredGraphData \| undefined` |
-| `requestToken` | Required in some forms | `string \| undefined` |
+| `prepared` | Required in some forms (advanced: the result of the matching prepare* function) | `PreparedInferredGraphData \| undefined` |
+| `requestToken` | Required in some forms (advanced: the token the matching prepare* call was given) | `string \| undefined` |
 | `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 | `data` | Optional | `string \| undefined` |
 | `candidateGraph` | Optional | `string \| null \| undefined` |
@@ -29452,8 +29482,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `prepared` | Required in some forms | `PreparedInferredGraphData \| undefined` |
-| `requestToken` | Required in some forms | `string \| undefined` |
+| `prepared` | Required in some forms (advanced: the result of the matching prepare* function) | `PreparedInferredGraphData \| undefined` |
+| `requestToken` | Required in some forms (advanced: the token the matching prepare* call was given) | `string \| undefined` |
 | `attributes` | Optional | `readonly string[] \| undefined` |
 | `candidateGraph` | Required in some forms | `string \| undefined` |
 | `data` | Optional | `string \| undefined` |
@@ -29602,8 +29632,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `kernel` | Optional | `DensityKernel \| undefined` |
 | `normalization` | Optional | `DensityNormalization \| undefined` |
 | `weight` | Optional | `StatisticalWeight \| undefined` |
-| `missing` | Optional | `"drop" \| "error" \| undefined` |
-| `as` | Optional | `readonly [string, string] \| undefined` |
+| `missing` | Optional | `"break" \| "drop" \| "drop-row" \| "error" \| "omit" \| "skip" \| undefined` |
+| `as` | Optional | `{ value?: string \| undefined; density?: string \| undefined; } \| readonly [string, string] \| undefined` |
 | `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 The following call patterns are abbreviated examples; the declaration above owns the complete option set.
@@ -29643,7 +29673,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `x` | Required | `string` |
 | `y` | Required | `string` |
 | `groupBy` | Optional | `string \| undefined` |
-| `missing` | Optional | `"drop" \| "error" \| undefined` |
+| `missing` | Optional | `"break" \| "drop" \| "drop-row" \| "error" \| "omit" \| "skip" \| undefined` |
 | `method` | Required in some forms | `"exp" \| "linear" \| "loess" \| "polynomial" \| undefined` |
 | `interval` | Optional | `false \| RegressionInterval \| undefined` |
 | `degree` | Optional | `number \| undefined` |
@@ -29760,7 +29790,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `missing` | Optional | `"error" \| "null" \| undefined` |
+| `missing` | Optional | `"empty" \| "error" \| "null" \| undefined` |
 | `id` | Required | `string` |
 | `source` | Optional | `string \| undefined` |
 | `field` | Required | `string` |
@@ -29853,7 +29883,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `includeEmpty` | Optional | `boolean \| undefined` |
 | `members` | Optional | `boolean \| undefined` |
 | `as` | Optional | `DatasetBin2DOutputFields \| undefined` |
-| `dependents` | Optional | `DerivedDataDependents \| undefined` |
+| `dependents` | Optional (advanced: what happens to data and marks derived from the edited dataset (default: recompute)) | `DerivedDataDependents \| undefined` |
 
 The following call patterns are abbreviated examples; the declaration above owns the complete option set.
 
@@ -29889,7 +29919,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | --- | --- | --- |
 | `target` | Required | `string \| ActionTargetList \| ScopedActionTarget` |
 | `definition` | Required | `RequestedDatasetTransform` |
-| `dependents` | Optional | `DerivedDataDependents \| undefined` |
+| `dependents` | Optional (advanced: what happens to data and marks derived from the edited dataset (default: recompute)) | `DerivedDataDependents \| undefined` |
 
 Behavior, inference, resets, and errors: [Focused core data editing](./reference/actions/charts-data/#focused-core-data-editing).
 
@@ -29919,7 +29949,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `predicate` | Required in some forms | `FilterComparison \| undefined` |
 | `range` | Required in some forms | `FilterRangePatch \| undefined` |
 | `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `dependents` | Optional | `DerivedDataDependents \| undefined` |
+| `dependents` | Optional (advanced: what happens to data and marks derived from the edited dataset (default: recompute)) | `DerivedDataDependents \| undefined` |
 
 Behavior, inference, resets, and errors: [Focused core data editing](./reference/actions/charts-data/#focused-core-data-editing).
 
@@ -29942,8 +29972,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `dependents` | Optional | `DerivedDataDependents \| undefined` |
-| `missing` | Optional | `"error" \| "null" \| undefined` |
+| `dependents` | Optional (advanced: what happens to data and marks derived from the edited dataset (default: recompute)) | `DerivedDataDependents \| undefined` |
+| `missing` | Optional | `"empty" \| "error" \| "null" \| undefined` |
 | `field` | Optional | `string \| undefined` |
 | `temporalUnit` | Optional | `TemporalInputUnit \| undefined` |
 | `as` | Optional | `string \| undefined` |
@@ -29973,7 +30003,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `dependents` | Optional | `DerivedDataDependents \| undefined` |
+| `dependents` | Optional (advanced: what happens to data and marks derived from the edited dataset (default: recompute)) | `DerivedDataDependents \| undefined` |
 | `partitionBy` | Optional | `string \| readonly string[] \| undefined` |
 | `sortBy` | Optional | `readonly WindowSort[] \| undefined` |
 | `operations` | Optional | `readonly WindowOperation[] \| undefined` |
@@ -30000,7 +30030,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `dependents` | Optional | `DerivedDataDependents \| undefined` |
+| `dependents` | Optional (advanced: what happens to data and marks derived from the edited dataset (default: recompute)) | `DerivedDataDependents \| undefined` |
 | `field` | Optional | `string \| undefined` |
 | `groupBy` | Optional | `string \| undefined` |
 | `bandwidth` | Optional | `number \| "auto" \| undefined` |
@@ -30008,8 +30038,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `steps` | Optional | `number \| undefined` |
 | `kernel` | Optional | `DensityKernel \| undefined` |
 | `normalization` | Optional | `DensityNormalization \| undefined` |
-| `missing` | Optional | `"drop" \| "error" \| undefined` |
-| `as` | Optional | `readonly [string, string] \| undefined` |
+| `missing` | Optional | `"break" \| "drop" \| "drop-row" \| "error" \| "omit" \| "skip" \| undefined` |
+| `as` | Optional | `{ value?: string \| undefined; density?: string \| undefined; } \| readonly [string, string] \| undefined` |
 | `weight` | Optional | `false \| StatisticalWeight \| undefined` |
 
 Behavior, inference, resets, and errors: [Focused core data editing](./reference/actions/charts-data/#focused-core-data-editing).
@@ -30033,7 +30063,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `dependents` | Optional | `DerivedDataDependents \| undefined` |
+| `dependents` | Optional (advanced: what happens to data and marks derived from the edited dataset (default: recompute)) | `DerivedDataDependents \| undefined` |
 | `method` | Optional | `"exp" \| "linear" \| "loess" \| "polynomial" \| undefined` |
 | `interval` | Optional | `false \| RegressionInterval \| undefined` |
 | `degree` | Optional | `number \| undefined` |
@@ -30046,7 +30076,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `x` | Optional | `string \| undefined` |
 | `y` | Optional | `string \| undefined` |
 | `groupBy` | Optional | `string \| undefined` |
-| `missing` | Optional | `"drop" \| "error" \| undefined` |
+| `missing` | Optional | `"break" \| "drop" \| "drop-row" \| "error" \| "omit" \| "skip" \| undefined` |
 
 Behavior, inference, resets, and errors: [Focused core data editing](./reference/actions/charts-data/#focused-core-data-editing).
 
@@ -30729,13 +30759,17 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 | `mode` | Optional | `"compose" \| "replace" \| undefined` |
 | `grain` | Optional | `"item" \| "stack" \| undefined` |
-| `items` | Required in some forms | `readonly string[] \| undefined` |
+| `items` | Required in some forms | `readonly string[]` |
 | `empty` | Optional | `"all" \| "none" \| undefined` |
 | `rows` | Required in some forms | `{ data: string; indices: readonly number[]; }` |
-| `field` | Required in some forms | `string` |
+| `field` | Required in some forms | `string \| undefined` |
 | `channel` | Required in some forms | `"color" \| "group" \| "opacity" \| "radius" \| "shape" \| "size" \| "stroke" \| "strokeDash" \| "strokeWidth" \| "theta" \| "x" \| "x2" \| "xOffset" \| "y" \| "y2" \| "yOffset"` |
 | `property` | Required in some forms | `MarkGraphicProperty` |
 | `op` | Required in some forms | `"eq" \| "gt" \| "gte" \| "lt" \| "lte" \| "neq"` |
+| `oneOf` | Required in some forms | `readonly [DatasetScalar, ...DatasetScalar[]]` |
+| `noneOf` | Required in some forms | `readonly [DatasetScalar, ...DatasetScalar[]]` |
+| `predicate` | Required in some forms | `FilterComparison` |
+| `range` | Required in some forms | `FilterRange` |
 | `value` | Required in some forms | `unknown` |
 | `values` | Required in some forms | `readonly unknown[]` |
 | `count` | Optional | `number \| undefined` |
@@ -30849,6 +30883,26 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
+| `field` | Optional | `string \| undefined` |
+| `channel` | Optional | `string \| undefined` |
+| `property` | Optional | `string \| undefined` |
+| `op` | Optional | `"eq" \| "gt" \| "gte" \| "lt" \| "lte" \| "max" \| "min" \| "neq" \| "oneOf" \| "range" \| undefined` |
+| `value` | Optional | `DatasetScalar \| undefined` |
+| `values` | Optional | `readonly DatasetScalar[] \| undefined` |
+| `min` | Optional | `string \| number \| undefined` |
+| `max` | Optional | `string \| number \| undefined` |
+| `inclusive` | Optional | `boolean \| undefined` |
+| `minInclusive` | Optional | `boolean \| undefined` |
+| `maxInclusive` | Optional | `boolean \| undefined` |
+| `count` | Optional | `number \| undefined` |
+| `groupBy` | Optional | `string \| readonly string[] \| undefined` |
+| `ties` | Optional | `"all" \| "first" \| undefined` |
+| `grain` | Optional | `"item" \| "stack" \| undefined` |
+| `items` | Optional | `readonly string[] \| undefined` |
+| `oneOf` | Optional | `readonly [DatasetScalar, ...DatasetScalar[]] \| undefined` |
+| `noneOf` | Optional | `readonly [DatasetScalar] \| undefined` |
+| `range` | Optional | `FilterRange \| undefined` |
+| `predicate` | Optional | `FilterComparison \| undefined` |
 | `fontSize` | Optional | `number \| undefined` |
 | `id` | Optional | `string \| undefined` |
 | `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
@@ -31726,7 +31780,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `field` | Required | `string` |
 | `groupBy` | Optional | `string \| readonly [string, ...string[]] \| undefined` |
 | `weight` | Optional | `string \| undefined` |
-| `missing` | Optional | `"drop" \| "error" \| undefined` |
+| `missing` | Optional | `"break" \| "drop" \| "drop-row" \| "error" \| "omit" \| "skip" \| undefined` |
 | `as` | Optional | `ECDFOutputFields \| undefined` |
 | `color` | Optional | `LineCategoricalColorChannel<NonPointCategoricalColorScaleOptions> \| undefined` |
 | `line` | Optional | `(StrokeStyleDetails & { clip?: boolean \| undefined; strokeWidth?: number \| undefined; stroke?: string \| undefined; opacity?: number \| undefined; }) \| undefined` |
@@ -31770,7 +31824,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `data` | Optional | `string \| undefined` |
 | `coordinate` | Optional | `string \| undefined` |
 | `field` | Optional | `string \| undefined` |
-| `missing` | Optional | `"drop" \| "error" \| undefined` |
+| `missing` | Optional | `"break" \| "drop" \| "drop-row" \| "error" \| "omit" \| "skip" \| undefined` |
 | `as` | Optional | `ECDFOutputFields \| undefined` |
 | `line` | Optional | `(StrokeStyleDetails & { clip?: boolean \| undefined; strokeWidth?: number \| undefined; stroke?: string \| undefined; opacity?: number \| undefined; }) \| undefined` |
 | `labels` | Optional | `false \| EndpointLabelOptions \| undefined` |
@@ -31880,8 +31934,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `placement` | Optional | `"plot-last" \| "source" \| undefined` |
 | `groupBy` | Optional | `string \| boolean \| undefined` |
 | `line` | Optional | `(StrokeStyleDetails & { strokeWidth?: number \| undefined; curve?: CurveInterpolation \| undefined; }) \| undefined` |
-| `sourceBinding` | Optional | `"fixed" \| "follow" \| undefined` |
-| `missing` | Optional | `"drop" \| "error" \| undefined` |
+| `sourceBinding` | Optional (advanced: whether the regression refits when its points change (default from the stated options)) | `"fixed" \| "follow" \| undefined` |
+| `missing` | Optional | `"break" \| "drop" \| "drop-row" \| "error" \| "omit" \| "skip" \| undefined` |
 | `band` | Optional | `false \| RegressionBandOptions \| undefined` |
 | `value` | Optional | `PlotMeasureRole \| undefined` |
 | `split` | Optional | `PlotSeriesRole \| undefined` |
@@ -32056,7 +32110,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `data` | Optional | `string \| undefined` |
 | `coordinate` | Optional | `string \| undefined` |
 | `groupBy` | Optional | `string \| readonly [string, ...string[]] \| undefined` |
-| `order` | Optional | `readonly [RadarCategoryValue, RadarCategoryValue, ...RadarCategoryValue[]] \| undefined` |
+| `order` | Optional | `"ascending" \| "descending" \| readonly [RadarCategoryValue, RadarCategoryValue, ...RadarCategoryValue[]] \| undefined` |
 | `color` | Optional | `LineCategoricalColorChannel<NonPointCategoricalColorScaleOptions> \| undefined` |
 | `strokeDash` | Optional | `Omit<{ value: DashPattern \| DashStyle; field?: undefined; target?: string \| undefined; fieldType?: undefined; scale?: undefined; }, "target"> \| (Omit<Omit<{ field: string; value?: undefined; target?: string \| undefined; fieldType?: "nominal" \| "ordinal" \| undefined; scale?: DashScaleOptions \| undefined; }, "target">, "scale"> & { scale?: Omit<DashScaleOptions, "unknown"> \| undefined; }) \| undefined` |
 | `line` | Optional | `(Omit<StrokeStyleDetails & { clip?: boolean \| undefined; missing?: PathMissingPolicy \| undefined; strokeWidth?: number \| undefined; curve?: CurveInterpolation \| undefined; tension?: number \| undefined; stroke?: string \| undefined; opacity?: number \| undefined; closed?: false \| undefined; }, "clip" \| "closed" \| "curve" \| "missing" \| "tension"> & { curve?: "linear" \| undefined; closed?: true \| undefined; }) \| undefined` |
@@ -32104,7 +32158,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `data` | Optional | `string \| undefined` |
 | `coordinate` | Optional | `string \| undefined` |
 | `groupBy` | Optional | `string \| readonly [string, ...string[]] \| undefined` |
-| `order` | Optional | `readonly [RadarCategoryValue, RadarCategoryValue, ...RadarCategoryValue[]] \| undefined` |
+| `order` | Optional | `"ascending" \| "descending" \| readonly [RadarCategoryValue, RadarCategoryValue, ...RadarCategoryValue[]] \| undefined` |
 | `color` | Optional | `LineCategoricalColorChannel<NonPointCategoricalColorScaleOptions> \| undefined` |
 | `strokeDash` | Optional | `Omit<{ value: DashPattern \| DashStyle; field?: undefined; target?: string \| undefined; fieldType?: undefined; scale?: undefined; }, "target"> \| (Omit<Omit<{ field: string; value?: undefined; target?: string \| undefined; fieldType?: "nominal" \| "ordinal" \| undefined; scale?: DashScaleOptions \| undefined; }, "target">, "scale"> & { scale?: Omit<DashScaleOptions, "unknown"> \| undefined; }) \| undefined` |
 | `line` | Optional | `(Omit<StrokeStyleDetails & { clip?: boolean \| undefined; missing?: PathMissingPolicy \| undefined; strokeWidth?: number \| undefined; curve?: CurveInterpolation \| undefined; tension?: number \| undefined; stroke?: string \| undefined; opacity?: number \| undefined; closed?: false \| undefined; }, "clip" \| "closed" \| "curve" \| "missing" \| "tension"> & { curve?: "linear" \| undefined; closed?: true \| undefined; }) \| undefined` |
@@ -33064,8 +33118,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `prepared` | Required | `PreparedImageResource<"create">` |
-| `requestToken` | Required | `string` |
+| `prepared` | Required (advanced: the result of the matching prepare* function) | `PreparedImageResource<"create">` |
+| `requestToken` | Required (advanced: the token the matching prepare* call was given) | `string` |
 
 The following call patterns are abbreviated examples; the declaration above owns the complete option set.
 
@@ -33095,8 +33149,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `prepared` | Required | `PreparedImageResource<"replace">` |
-| `requestToken` | Required | `string` |
+| `prepared` | Required (advanced: the result of the matching prepare* function) | `PreparedImageResource<"replace">` |
+| `requestToken` | Required (advanced: the token the matching prepare* call was given) | `string` |
 
 The following call patterns are abbreviated examples; the declaration above owns the complete option set.
 
@@ -33305,6 +33359,9 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `layout` | Optional | `string \| undefined` |
 | `origin` | Optional | `"auto" \| readonly [number, number] \| undefined` |
 | `clip` | Optional | `boolean \| undefined` |
+| `data` | Optional | `string \| undefined` |
+| `category` | Optional | `string \| readonly string[] \| undefined` |
+| `value` | Optional | `string \| undefined` |
 | `nodes` | Optional | `(HierarchyNodePaint & { overrides?: readonly (HierarchyNodeTarget & HierarchyNodePaint)[] \| undefined; }) \| undefined` |
 | `links` | Optional | `false \| { stroke?: string \| undefined; strokeWidth?: number \| undefined; opacity?: number \| undefined; shadow?: false \| MarkShadow \| undefined; } \| undefined` |
 | `labels` | Optional | `false \| HierarchyLabelsOptions \| undefined` |
@@ -33482,11 +33539,16 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `routes` | Optional | `string \| false \| undefined` |
 | `origin` | Optional | `"auto" \| readonly [number, number] \| undefined` |
 | `clip` | Optional | `boolean \| undefined` |
+| `data` | Optional | `string \| undefined` |
+| `source` | Optional | `string \| undefined` |
+| `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `edgeKey` | Optional | `string \| undefined` |
+| `weight` | Optional | `string \| undefined` |
+| `directed` | Optional | `boolean \| undefined` |
 | `nodes` | Optional | `(GraphNodePaint & { overrides?: readonly (GraphNodePaint & { key: RowKey; })[] \| undefined; }) \| undefined` |
 | `edges` | Optional | `GraphEdgePaint \| undefined` |
 | `labels` | Optional | `false \| GraphLabelsOptions \| undefined` |
 | `maxItems` | Optional | `number \| undefined` |
-| `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 The following call patterns are abbreviated examples; the declaration above owns the complete option set.
 
@@ -33542,8 +33604,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `prepared` | Required | `PreparedFontResource<"create">` |
-| `requestToken` | Required | `string` |
+| `prepared` | Required (advanced: the result of the matching prepare* function) | `PreparedFontResource<"create">` |
+| `requestToken` | Required (advanced: the token the matching prepare* call was given) | `string` |
 
 The following call patterns are abbreviated examples; the declaration above owns the complete option set.
 
@@ -33574,8 +33636,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `prepared` | Required | `PreparedFontResource<"replace">` |
-| `requestToken` | Required | `string` |
+| `prepared` | Required (advanced: the result of the matching prepare* function) | `PreparedFontResource<"replace">` |
+| `requestToken` | Required (advanced: the token the matching prepare* call was given) | `string` |
 
 The following call patterns are abbreviated examples; the declaration above owns the complete option set.
 
@@ -33912,7 +33974,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `end` | Required | `string` |
 | `timeZone` | Required | `string` |
 | `weekStartsOn` | Required | `0 \| 1 \| 2 \| 3 \| 4 \| 5 \| 6` |
-| `missing` | Required | `"empty" \| "omit"` |
+| `missing` | Required | `"break" \| "drop" \| "drop-row" \| "empty" \| "null" \| "omit" \| "skip"` |
 | `date` | Required | `string` |
 | `aggregate` | Required | `"count" \| "max" \| "mean" \| "median" \| "min" \| "sum"` |
 | `value` | Required in some forms | `string \| undefined` |
@@ -33946,8 +34008,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `prepared` | Required in some forms | `PreparedGraphEdgeRoutes` |
-| `requestToken` | Required in some forms | `string` |
+| `prepared` | Required in some forms (advanced: the result of the matching prepare* function) | `PreparedGraphEdgeRoutes` |
+| `requestToken` | Required in some forms (advanced: the token the matching prepare* call was given) | `string` |
 | `method` | Required in some forms | `"hierarchical"` |
 | `options` | Required in some forms | `HierarchicalEdgeRouteOptions` |
 | `id` | Required in some forms | `string` |
@@ -33982,8 +34044,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `prepared` | Required in some forms | `PreparedGraphEdgeRoutes` |
-| `requestToken` | Required in some forms | `string` |
+| `prepared` | Required in some forms (advanced: the result of the matching prepare* function) | `PreparedGraphEdgeRoutes` |
+| `requestToken` | Required in some forms (advanced: the token the matching prepare* call was given) | `string` |
 | `target` | Required in some forms | `string \| undefined` |
 | `graph` | Optional | `string \| undefined` |
 | `layout` | Optional | `string \| undefined` |
@@ -34017,8 +34079,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `prepared` | Required | `PreparedGraphEdgeRoutesUpdate` |
-| `requestToken` | Required | `string` |
+| `prepared` | Required (advanced: the result of the matching prepare* function) | `PreparedGraphEdgeRoutesUpdate` |
+| `requestToken` | Required (advanced: the token the matching prepare* call was given) | `string` |
 
 The following call patterns are abbreviated examples; the declaration above owns the complete option set.
 
@@ -34593,7 +34655,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `id` | Optional | `string \| undefined` |
 | `source` | Optional | `string \| undefined` |
 | `axis` | Optional | `"x" \| "y" \| undefined` |
-| `population` | Optional | `"boundData" \| "visibleItems" \| undefined` |
+| `population` | Optional (advanced: which rows a statistic reads (default: the bound data)) | `"boundData" \| "visibleItems" \| undefined` |
 | `field` | Optional | `string \| undefined` |
 | `groupBy` | Optional | `string \| undefined` |
 | `lineCap` | Optional | `"butt" \| "round" \| "square" \| undefined` |
@@ -34682,7 +34744,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `lineJoin` | Optional | `"bevel" \| "miter" \| "round" \| undefined` |
 | `miterLimit` | Optional | `number \| undefined` |
 | `axis` | Optional | `"x" \| "y" \| undefined` |
-| `population` | Optional | `"boundData" \| "visibleItems" \| undefined` |
+| `population` | Optional (advanced: which rows a statistic reads (default: the bound data)) | `"boundData" \| "visibleItems" \| undefined` |
 | `field` | Optional | `string \| undefined` |
 | `groupBy` | Optional | `string \| undefined` |
 | `statistic` | Required in some forms | `ReferenceStatistic` |
@@ -34754,7 +34816,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `stroke` | Optional | `string \| false \| undefined` |
 | `strokeWidth` | Optional | `number \| undefined` |
 | `axis` | Optional | `"x" \| "y" \| undefined` |
-| `population` | Optional | `"boundData" \| "visibleItems" \| undefined` |
+| `population` | Optional (advanced: which rows a statistic reads (default: the bound data)) | `"boundData" \| "visibleItems" \| undefined` |
 | `field` | Optional | `string \| undefined` |
 | `groupBy` | Optional | `string \| undefined` |
 | `statistics` | Required in some forms | `readonly [ReferenceStatistic, ReferenceStatistic]` |
@@ -34812,7 +34874,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `fontSize` | Optional | `number \| undefined` |
 | `fontFamily` | Optional | `string \| undefined` |
 | `fontWeight` | Optional | `string \| number \| undefined` |
-| `align` | Optional | `"center" \| "end" \| "left" \| "right" \| "start" \| undefined` |
+| `align` | Optional | `"center" \| "end" \| "left" \| "middle" \| "right" \| "start" \| undefined` |
 | `baseline` | Optional | `"alphabetic" \| "bottom" \| "hanging" \| "ideographic" \| "middle" \| "top" \| undefined` |
 | `rotation` | Optional | `RotationInput \| undefined` |
 | `dx` | Optional | `number \| undefined` |
@@ -34993,7 +35055,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `fontSize` | Optional | `number \| undefined` |
 | `fontFamily` | Optional | `string \| undefined` |
 | `fontWeight` | Optional | `string \| number \| undefined` |
-| `align` | Optional | `"center" \| "end" \| "left" \| "right" \| "start" \| undefined` |
+| `align` | Optional | `"center" \| "end" \| "left" \| "middle" \| "right" \| "start" \| undefined` |
 | `baseline` | Optional | `"alphabetic" \| "bottom" \| "hanging" \| "ideographic" \| "middle" \| "top" \| undefined` |
 | `rotation` | Optional | `RotationInput \| undefined` |
 | `dx` | Optional | `number \| undefined` |
@@ -35078,7 +35140,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `fontSize` | Optional | `number \| undefined` |
 | `fontFamily` | Optional | `string \| undefined` |
 | `fontWeight` | Optional | `string \| number \| undefined` |
-| `align` | Optional | `"center" \| "end" \| "left" \| "right" \| "start" \| undefined` |
+| `align` | Optional | `"center" \| "end" \| "left" \| "middle" \| "right" \| "start" \| undefined` |
 | `baseline` | Optional | `"alphabetic" \| "bottom" \| "hanging" \| "ideographic" \| "middle" \| "top" \| undefined` |
 | `rotation` | Optional | `RotationInput \| undefined` |
 | `dx` | Optional | `number \| undefined` |
@@ -35151,7 +35213,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `fontSize` | Optional | `number \| undefined` |
 | `fontFamily` | Optional | `string \| undefined` |
 | `fontWeight` | Optional | `string \| number \| undefined` |
-| `align` | Optional | `"center" \| "end" \| "left" \| "right" \| "start" \| undefined` |
+| `align` | Optional | `"center" \| "end" \| "left" \| "middle" \| "right" \| "start" \| undefined` |
 | `baseline` | Optional | `"alphabetic" \| "bottom" \| "hanging" \| "ideographic" \| "middle" \| "top" \| undefined` |
 | `rotation` | Optional | `RotationInput \| undefined` |
 | `dx` | Optional | `number \| undefined` |
@@ -35225,7 +35287,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `fontSize` | Optional | `number \| undefined` |
 | `fontFamily` | Optional | `string \| undefined` |
 | `fontWeight` | Optional | `string \| number \| undefined` |
-| `align` | Optional | `"center" \| "end" \| "left" \| "right" \| "start" \| undefined` |
+| `align` | Optional | `"center" \| "end" \| "left" \| "middle" \| "right" \| "start" \| undefined` |
 | `baseline` | Optional | `"alphabetic" \| "bottom" \| "hanging" \| "ideographic" \| "middle" \| "top" \| undefined` |
 | `rotation` | Optional | `RotationInput \| undefined` |
 | `dx` | Optional | `number \| undefined` |
@@ -35913,7 +35975,7 @@ Area `missing` defaults to `"error"`. `"break"` splits null/undefined measured e
 **Availability:** Available by v0.0.13. See [release compatibility](./version/).
 
 ```typescript
-createRuleMark(options?: TargetedOptions<{ clip?: boolean; id?: string; data?: string; missing?: "error" | "skip" } & RuleStyleOptions>): ChartProgram;
+createRuleMark(options?: TargetedOptions<{ clip?: boolean; id?: string; data?: string; missing?: "error" | "skip" | "drop" | "drop-row" | "omit" | "break" } & RuleStyleOptions>): ChartProgram;
 ```
 
 Named option contracts: [`TargetedOptions`](./reference/types/#type-targetedoptions) · [`RuleStyleOptions`](./reference/types/#type-rulestyleoptions).
@@ -35927,7 +35989,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `clip` | Optional | `boolean \| undefined` |
 | `id` | Optional | `string \| undefined` |
 | `data` | Optional | `string \| undefined` |
-| `missing` | Optional | `"error" \| "skip" \| undefined` |
+| `missing` | Optional | `"break" \| "drop" \| "drop-row" \| "error" \| "omit" \| "skip" \| undefined` |
 | `blend` | Optional | `BlendMode \| undefined` |
 | `shadow` | Optional | `false \| MarkShadow \| undefined` |
 | `stroke` | Optional | `string \| undefined` |
@@ -35955,7 +36017,7 @@ Create a semantic rule mark and empty line collection. The first omitted ID is
 **Availability:** Available by v0.0.13. See [release compatibility](./version/).
 
 ```typescript
-editRuleMark(options: TargetedOptions<{ clip?: boolean; target?: string; missing?: "error" | "skip" } & RuleStyleOptions>): ChartProgram;
+editRuleMark(options: TargetedOptions<{ clip?: boolean; target?: string; missing?: "error" | "skip" | "drop" | "drop-row" | "omit" | "break" } & RuleStyleOptions>): ChartProgram;
 ```
 
 Named option contracts: [`TargetedOptions`](./reference/types/#type-targetedoptions) · [`RuleStyleOptions`](./reference/types/#type-rulestyleoptions).
@@ -35968,7 +36030,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | --- | --- | --- |
 | `clip` | Optional | `boolean \| undefined` |
 | `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `missing` | Optional | `"error" \| "skip" \| undefined` |
+| `missing` | Optional | `"break" \| "drop" \| "drop-row" \| "error" \| "omit" \| "skip" \| undefined` |
 | `blend` | Optional | `BlendMode \| undefined` |
 | `shadow` | Optional | `false \| MarkShadow \| undefined` |
 | `stroke` | Optional | `string \| undefined` |
@@ -36247,7 +36309,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `source` | Optional | `string \| undefined` |
 | `basis` | Optional | `"visibleItems" \| undefined` |
 | `series` | Optional | `"source" \| "total" \| undefined` |
-| `missing` | Optional | `"break" \| "connect" \| undefined` |
+| `missing` | Optional | `"break" \| "connect" \| "drop" \| "drop-row" \| "omit" \| "skip" \| undefined` |
 | `orderBy` | Optional | `"x" \| "y" \| undefined` |
 | `type` | Required in some forms | `"line" \| "point" \| undefined` |
 | `line` | Optional | `OverlayLineAppearance \| undefined` |
@@ -36284,7 +36346,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `follow` | Required in some forms | `boolean \| undefined` |
 | `source` | Optional | `string \| undefined` |
 | `series` | Optional | `"source" \| "total" \| undefined` |
-| `missing` | Optional | `"break" \| "connect" \| undefined` |
+| `missing` | Optional | `"break" \| "connect" \| "drop" \| "drop-row" \| "omit" \| "skip" \| undefined` |
 | `orderBy` | Optional | `"x" \| "y" \| undefined` |
 | `type` | Optional | `"line" \| "point" \| undefined` |
 | `line` | Optional | `OverlayLineAppearance \| undefined` |
@@ -36620,6 +36682,15 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `cells` | Optional | `CalendarCellPaint \| undefined` |
 | `monthBoundary` | Optional | `false \| CalendarBoundaryPaint \| undefined` |
 | `labels` | Optional | `false \| Readonly<Partial<Record<CalendarLabelRole, false \| CalendarLabelPaint>>> \| undefined` |
+| `data` | Optional | `string \| undefined` |
+| `date` | Optional | `string \| undefined` |
+| `value` | Optional | `string \| undefined` |
+| `start` | Optional | `string \| undefined` |
+| `end` | Optional | `string \| undefined` |
+| `timeZone` | Optional | `string \| undefined` |
+| `weekStartsOn` | Optional | `number \| undefined` |
+| `aggregate` | Optional | `"count" \| "max" \| "mean" \| "median" \| "min" \| "sum" \| undefined` |
+| `missing` | Optional | `"break" \| "drop" \| "drop-row" \| "empty" \| "null" \| "omit" \| "skip" \| undefined` |
 | `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 The following call patterns are abbreviated examples; the declaration above owns the complete option set.
@@ -36974,7 +37045,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `fontSize` | Optional | `number \| undefined` |
 | `fontFamily` | Optional | `string \| undefined` |
 | `fontWeight` | Optional | `string \| number \| undefined` |
-| `align` | Optional | `"center" \| "end" \| "left" \| "right" \| "start" \| undefined` |
+| `align` | Optional | `"center" \| "end" \| "left" \| "middle" \| "right" \| "start" \| undefined` |
 | `baseline` | Optional | `"alphabetic" \| "bottom" \| "hanging" \| "ideographic" \| "middle" \| "top" \| undefined` |
 | `rotation` | Optional | `RotationInput \| undefined` |
 | `dx` | Optional | `number \| undefined` |
@@ -37024,7 +37095,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `fontSize` | Optional | `number \| undefined` |
 | `fontFamily` | Optional | `string \| undefined` |
 | `fontWeight` | Optional | `string \| number \| undefined` |
-| `align` | Optional | `"center" \| "end" \| "left" \| "right" \| "start" \| undefined` |
+| `align` | Optional | `"center" \| "end" \| "left" \| "middle" \| "right" \| "start" \| undefined` |
 | `baseline` | Optional | `"alphabetic" \| "bottom" \| "hanging" \| "ideographic" \| "middle" \| "top" \| undefined` |
 | `rotation` | Optional | `RotationInput \| undefined` |
 | `dx` | Optional | `number \| undefined` |
@@ -37416,7 +37487,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `coordinate` | Optional | `string \| undefined` |
 | `width` | Required | `string \| number` |
 | `groupBy` | Optional | `string \| false \| readonly string[] \| undefined` |
-| `missing` | Optional | `"break" \| "error" \| undefined` |
+| `missing` | Optional | `"break" \| "drop" \| "drop-row" \| "error" \| "omit" \| "skip" \| undefined` |
 | `closed` | Optional | `boolean \| undefined` |
 | `lineJoin` | Optional | `"bevel" \| "miter" \| "round" \| undefined` |
 | `lineCap` | Optional | `"butt" \| "round" \| "square" \| undefined` |
@@ -37469,7 +37540,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `coordinate` | Optional | `string \| undefined` |
 | `width` | Optional | `string \| number \| undefined` |
 | `groupBy` | Optional | `string \| false \| readonly string[] \| undefined` |
-| `missing` | Optional | `"break" \| "error" \| undefined` |
+| `missing` | Optional | `"break" \| "drop" \| "drop-row" \| "error" \| "omit" \| "skip" \| undefined` |
 | `closed` | Optional | `boolean \| undefined` |
 | `lineJoin` | Optional | `"bevel" \| "miter" \| "round" \| undefined` |
 | `lineCap` | Optional | `"butt" \| "round" \| "square" \| undefined` |
@@ -38992,8 +39063,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `kernel` | Optional | `DensityKernel \| undefined` |
 | `normalization` | Optional | `DensityNormalization \| undefined` |
 | `weight` | Optional | `StatisticalWeight \| undefined` |
-| `missing` | Optional | `"drop" \| "error" \| undefined` |
-| `as` | Optional | `readonly [string, string] \| undefined` |
+| `missing` | Optional | `"break" \| "drop" \| "drop-row" \| "error" \| "omit" \| "skip" \| undefined` |
+| `as` | Optional | `{ value?: string \| undefined; density?: string \| undefined; } \| readonly [string, string] \| undefined` |
 | `groupBy` | Optional | `string \| false \| undefined` |
 | `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 | `densityChannel` | Optional | `"x" \| "y" \| undefined` |
@@ -39275,7 +39346,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `aggregates` | Required | `readonly SummaryAggregateOptions[]` |
 | `members` | Optional | `string \| undefined` |
 | `weight` | Optional | `StatisticalWeight \| undefined` |
-| `missing` | Optional | `"drop" \| "error" \| undefined` |
+| `missing` | Optional | `"break" \| "drop" \| "drop-row" \| "error" \| "omit" \| "skip" \| undefined` |
 | `empty` | Optional | `"identity" \| "null" \| "omit" \| undefined` |
 | `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
@@ -39317,7 +39388,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `includeEmpty` | Optional | `boolean \| undefined` |
 | `members` | Optional | `boolean \| undefined` |
 | `weight` | Optional | `StatisticalWeight \| undefined` |
-| `missing` | Optional | `"drop" \| "error" \| undefined` |
+| `missing` | Optional | `"break" \| "drop" \| "drop-row" \| "error" \| "omit" \| "skip" \| undefined` |
 | `as` | Optional | `BinDataOutputFields \| undefined` |
 | `maxBins` | Optional | `number \| undefined` |
 | `step` | Required in some forms | `number \| undefined` |
@@ -39389,7 +39460,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `id` | Required | `string` |
 | `source` | Optional | `string \| undefined` |
 | `fields` | Required | `readonly string[]` |
-| `as` | Optional | `readonly string[] \| undefined` |
+| `as` | Optional | `Readonly<Record<string, string>> \| readonly string[] \| undefined` |
 | `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 The following call patterns are abbreviated examples; the declaration above owns the complete option set.
@@ -39715,7 +39786,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `dependents` | Optional | `DerivedDataDependents \| undefined` |
+| `dependents` | Optional (advanced: what happens to data and marks derived from the edited dataset (default: recompute)) | `DerivedDataDependents \| undefined` |
 | `as` | Optional | `string \| undefined` |
 | `expression` | Optional | `ComputedExpression \| undefined` |
 
@@ -39740,7 +39811,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `dependents` | Optional | `DerivedDataDependents \| undefined` |
+| `dependents` | Optional (advanced: what happens to data and marks derived from the edited dataset (default: recompute)) | `DerivedDataDependents \| undefined` |
 | `field` | Optional | `string \| undefined` |
 | `lookup` | Optional | `{ data: string; key: string; fields: readonly string[]; as?: readonly string[] \| undefined; } \| undefined` |
 
@@ -39765,9 +39836,9 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `dependents` | Optional | `DerivedDataDependents \| undefined` |
+| `dependents` | Optional (advanced: what happens to data and marks derived from the edited dataset (default: recompute)) | `DerivedDataDependents \| undefined` |
 | `fields` | Optional | `readonly string[] \| undefined` |
-| `as` | Optional | `readonly string[] \| undefined` |
+| `as` | Optional | `Readonly<Record<string, string>> \| readonly string[] \| undefined` |
 
 Behavior, inference, resets, and errors: [Focused statistical data editing](./reference/actions/statistics/#focused-statistical-data-editing).
 
@@ -39790,7 +39861,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `dependents` | Optional | `DerivedDataDependents \| undefined` |
+| `dependents` | Optional (advanced: what happens to data and marks derived from the edited dataset (default: recompute)) | `DerivedDataDependents \| undefined` |
 | `fields` | Optional | `readonly string[] \| undefined` |
 | `as` | Optional | `FoldDataOutputFields \| undefined` |
 
@@ -39815,7 +39886,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `dependents` | Optional | `DerivedDataDependents \| undefined` |
+| `dependents` | Optional (advanced: what happens to data and marks derived from the edited dataset (default: recompute)) | `DerivedDataDependents \| undefined` |
 | `field` | Optional | `string \| undefined` |
 | `groupBy` | Optional | `string \| readonly string[] \| undefined` |
 | `columns` | Optional | `readonly PivotColumn[] \| undefined` |
@@ -39844,11 +39915,11 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `dependents` | Optional | `DerivedDataDependents \| undefined` |
+| `dependents` | Optional (advanced: what happens to data and marks derived from the edited dataset (default: recompute)) | `DerivedDataDependents \| undefined` |
 | `groupBy` | Optional | `string \| readonly string[] \| undefined` |
 | `aggregates` | Optional | `readonly SummaryAggregateOptions[] \| undefined` |
 | `members` | Optional | `string \| undefined` |
-| `missing` | Optional | `"drop" \| "error" \| undefined` |
+| `missing` | Optional | `"break" \| "drop" \| "drop-row" \| "error" \| "omit" \| "skip" \| undefined` |
 | `empty` | Optional | `"identity" \| "null" \| "omit" \| undefined` |
 | `weight` | Optional | `false \| StatisticalWeight \| undefined` |
 
@@ -39873,7 +39944,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `dependents` | Optional | `DerivedDataDependents \| undefined` |
+| `dependents` | Optional (advanced: what happens to data and marks derived from the edited dataset (default: recompute)) | `DerivedDataDependents \| undefined` |
 | `maxBins` | Optional | `number \| undefined` |
 | `step` | Optional | `number \| undefined` |
 | `boundaries` | Optional | `readonly [number, number, ...number[]] \| undefined` |
@@ -39883,7 +39954,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `zero` | Optional | `boolean \| undefined` |
 | `includeEmpty` | Optional | `boolean \| undefined` |
 | `members` | Optional | `boolean \| undefined` |
-| `missing` | Optional | `"drop" \| "error" \| undefined` |
+| `missing` | Optional | `"break" \| "drop" \| "drop-row" \| "error" \| "omit" \| "skip" \| undefined` |
 | `as` | Optional | `BinDataOutputFields \| undefined` |
 | `weight` | Optional | `false \| StatisticalWeight \| undefined` |
 
@@ -39908,7 +39979,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `dependents` | Optional | `DerivedDataDependents \| undefined` |
+| `dependents` | Optional (advanced: what happens to data and marks derived from the edited dataset (default: recompute)) | `DerivedDataDependents \| undefined` |
 | `category` | Optional | `string \| undefined` |
 | `group` | Optional | `string \| undefined` |
 | `value` | Optional | `string \| undefined` |
@@ -39936,14 +40007,14 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `dependents` | Optional | `DerivedDataDependents \| undefined` |
+| `dependents` | Optional (advanced: what happens to data and marks derived from the edited dataset (default: recompute)) | `DerivedDataDependents \| undefined` |
 | `field` | Optional | `string \| undefined` |
 | `groupBy` | Optional | `string \| readonly string[] \| undefined` |
 | `center` | Optional | `IntervalCenter \| undefined` |
 | `extent` | Optional | `IntervalExtent \| undefined` |
 | `method` | Optional | `MeanConfidenceIntervalMethod \| undefined` |
 | `level` | Optional | `number \| undefined` |
-| `missing` | Optional | `"drop" \| "error" \| undefined` |
+| `missing` | Optional | `"break" \| "drop" \| "drop-row" \| "error" \| "omit" \| "skip" \| undefined` |
 | `as` | Optional | `IntervalOutputFields \| undefined` |
 
 Behavior, inference, resets, and errors: [Focused statistical data editing](./reference/actions/statistics/#focused-statistical-data-editing).
@@ -39967,10 +40038,10 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `dependents` | Optional | `DerivedDataDependents \| undefined` |
+| `dependents` | Optional (advanced: what happens to data and marks derived from the edited dataset (default: recompute)) | `DerivedDataDependents \| undefined` |
 | `field` | Optional | `string \| undefined` |
 | `groupBy` | Optional | `string \| readonly [string, ...string[]] \| undefined` |
-| `missing` | Optional | `"drop" \| "error" \| undefined` |
+| `missing` | Optional | `"break" \| "drop" \| "drop-row" \| "error" \| "omit" \| "skip" \| undefined` |
 | `as` | Optional | `ECDFOutputFields \| undefined` |
 | `weight` | Optional | `string \| false \| undefined` |
 
@@ -39995,7 +40066,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `dependents` | Optional | `DerivedDataDependents \| undefined` |
+| `dependents` | Optional (advanced: what happens to data and marks derived from the edited dataset (default: recompute)) | `DerivedDataDependents \| undefined` |
 | `field` | Optional | `string \| undefined` |
 | `as` | Optional | `string \| undefined` |
 | `groupBy` | Optional | `string \| readonly string[] \| undefined` |
@@ -40027,7 +40098,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | --- | --- | --- |
 | `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 | `sortBy` | Required | `readonly [SortKey, ...SortKey[]]` |
-| `dependents` | Optional | `DerivedDataDependents \| undefined` |
+| `dependents` | Optional (advanced: what happens to data and marks derived from the edited dataset (default: recompute)) | `DerivedDataDependents \| undefined` |
 
 Behavior, inference, resets, and errors: [Focused core data editing](./reference/actions/charts-data/#focused-core-data-editing).
 
@@ -40050,7 +40121,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `dependents` | Optional | `DerivedDataDependents \| undefined` |
+| `dependents` | Optional (advanced: what happens to data and marks derived from the edited dataset (default: recompute)) | `DerivedDataDependents \| undefined` |
 | `key` | Optional | `string \| undefined` |
 | `groupBy` | Optional | `string \| readonly string[] \| undefined` |
 | `fill` | Optional | `Readonly<Record<string, DatasetScalar>> \| undefined` |
@@ -40080,7 +40151,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `dependents` | Optional | `DerivedDataDependents \| undefined` |
+| `dependents` | Optional (advanced: what happens to data and marks derived from the edited dataset (default: recompute)) | `DerivedDataDependents \| undefined` |
 | `fields` | Optional | `string \| readonly [string, ...string[]] \| undefined` |
 | `groupBy` | Optional | `string \| readonly string[] \| undefined` |
 | `edges` | Optional | `"error" \| "keep" \| undefined` |
@@ -40117,7 +40188,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `extent` | Optional | `IntervalExtent \| undefined` |
 | `method` | Optional | `MeanConfidenceIntervalMethod \| undefined` |
 | `level` | Optional | `number \| undefined` |
-| `missing` | Optional | `"drop" \| "error" \| undefined` |
+| `missing` | Optional | `"break" \| "drop" \| "drop-row" \| "error" \| "omit" \| "skip" \| undefined` |
 | `as` | Optional | `IntervalOutputFields \| undefined` |
 | `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
@@ -40157,7 +40228,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `field` | Required | `string` |
 | `groupBy` | Optional | `string \| readonly [string, ...string[]] \| undefined` |
 | `weight` | Optional | `string \| undefined` |
-| `missing` | Optional | `"drop" \| "error" \| undefined` |
+| `missing` | Optional | `"break" \| "drop" \| "drop-row" \| "error" \| "omit" \| "skip" \| undefined` |
 | `as` | Optional | `ECDFOutputFields \| undefined` |
 | `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
@@ -40195,8 +40266,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `y` | Optional | `string \| undefined` |
 | `groupBy` | Optional | `string \| boolean \| undefined` |
 | `line` | Optional | `(StrokeStyleDetails & { strokeWidth?: number \| undefined; curve?: CurveInterpolation \| undefined; }) \| undefined` |
-| `sourceBinding` | Optional | `"fixed" \| "follow" \| undefined` |
-| `missing` | Optional | `"drop" \| "error" \| undefined` |
+| `sourceBinding` | Optional (advanced: whether the regression refits when its points change (default from the stated options)) | `"fixed" \| "follow" \| undefined` |
+| `missing` | Optional | `"break" \| "drop" \| "drop-row" \| "error" \| "omit" \| "skip" \| undefined` |
 | `method` | Required in some forms | `"exp" \| "linear" \| "loess" \| "polynomial" \| undefined` |
 | `interval` | Optional | `false \| RegressionInterval \| undefined` |
 | `degree` | Optional | `number \| undefined` |
@@ -40261,11 +40332,11 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `level` | Optional | `number \| undefined` |
 | `confidence` | Optional | `number \| undefined` |
 | `interval` | Optional | `false \| RegressionInterval \| undefined` |
-| `missing` | Optional | `"drop" \| "error" \| undefined` |
+| `missing` | Optional | `"break" \| "drop" \| "drop-row" \| "error" \| "omit" \| "skip" \| undefined` |
 | `predict` | Optional | `false \| RegressionPredictOptions \| undefined` |
 | `band` | Optional | `false \| RegressionBandOptions \| undefined` |
 | `line` | Optional | `(StrokeStyleDetails & { strokeWidth?: number \| undefined; curve?: CurveInterpolation \| undefined; }) \| undefined` |
-| `sourceBinding` | Optional | `"fixed" \| "follow" \| undefined` |
+| `sourceBinding` | Optional (advanced: whether the regression refits when its points change (default from the stated options)) | `"fixed" \| "follow" \| undefined` |
 
 The following call patterns are abbreviated examples; the declaration above owns the complete option set.
 
@@ -40937,7 +41008,7 @@ Behavior, inference, resets, and errors: [Semantic resources and regression laye
 **Availability:** Available by v0.0.13. See [release compatibility](./version/).
 
 ```typescript
-editRegressionLine(options: TargetedOptions<StrokeStyleDetails & { target?: string; strokeWidth?: number; curve?: CurveInterpolation; }>): ChartProgram;
+editRegressionLine(options: TargetedOptions<StrokeStyleDetails & { target?: string; /** The line's colour; `color` is read as the same word. */ stroke?: string; color?: string; strokeWidth?: number; curve?: CurveInterpolation; }>): ChartProgram;
 ```
 
 Named option contracts: [`TargetedOptions`](./reference/types/#type-targetedoptions) · [`StrokeStyleDetails`](./reference/types/#type-strokestyledetails) · [`CurveInterpolation`](./reference/types/#type-curveinterpolation).
@@ -40952,6 +41023,8 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `lineJoin` | Optional | `"bevel" \| "miter" \| "round" \| undefined` |
 | `miterLimit` | Optional | `number \| undefined` |
 | `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
+| `stroke` | Optional | `string \| undefined` |
+| `color` | Optional | `string \| undefined` |
 | `strokeWidth` | Optional | `number \| undefined` |
 | `curve` | Optional | `CurveInterpolation \| undefined` |
 
@@ -40986,7 +41059,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `kernel` | Optional | `DensityKernel \| undefined` |
 | `normalization` | Optional | `DensityNormalization \| undefined` |
 | `weight` | Optional | `StatisticalWeight \| undefined` |
-| `as` | Optional | `readonly [string, string] \| undefined` |
+| `as` | Optional | `{ value?: string \| undefined; density?: string \| undefined; } \| readonly [string, string] \| undefined` |
 | `densityChannel` | Optional | `"x" \| "y" \| undefined` |
 | `valueScale` | Optional | `NonPointQuantitativePositionScaleOptions \| undefined` |
 | `densityScale` | Optional | `NonPointZeroSupportingPositionScaleOptions \| undefined` |
@@ -41673,7 +41746,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `fontFamily` | Optional | `string \| undefined` |
 | `fontWeight` | Optional | `string \| number \| undefined` |
 | `responsive` | Optional | `"auto" \| boolean \| ResponsiveLabelOptions \| undefined` |
-| `align` | Optional | `"center" \| "left" \| "right" \| undefined` |
+| `align` | Optional | `"center" \| "end" \| "left" \| "middle" \| "right" \| "start" \| undefined` |
 | `colorMap` | Optional | `"auto" \| CartesianAxisLabelColorMap \| undefined` |
 | `flush` | Optional | `boolean \| undefined` |
 | `flushThreshold` | Optional | `number \| "auto" \| undefined` |
@@ -41718,7 +41791,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `fontFamily` | Optional | `string \| undefined` |
 | `fontWeight` | Optional | `string \| number \| undefined` |
 | `responsive` | Optional | `"auto" \| boolean \| ResponsiveLabelOptions \| undefined` |
-| `align` | Optional | `"center" \| "left" \| "right" \| undefined` |
+| `align` | Optional | `"center" \| "end" \| "left" \| "middle" \| "right" \| "start" \| undefined` |
 | `colorMap` | Optional | `"auto" \| CartesianAxisLabelColorMap \| undefined` |
 | `flush` | Optional | `boolean \| undefined` |
 | `flushThreshold` | Optional | `number \| "auto" \| undefined` |
@@ -41757,7 +41830,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `fontFamily` | Optional | `string \| undefined` |
 | `fontWeight` | Optional | `string \| number \| undefined` |
 | `responsive` | Optional | `"auto" \| boolean \| ResponsiveLabelOptions \| undefined` |
-| `align` | Optional | `"center" \| "left" \| "right" \| undefined` |
+| `align` | Optional | `"center" \| "end" \| "left" \| "middle" \| "right" \| "start" \| undefined` |
 | `colorMap` | Optional | `"auto" \| CartesianAxisLabelColorMap \| undefined` |
 | `flush` | Optional | `boolean \| undefined` |
 | `flushThreshold` | Optional | `number \| "auto" \| undefined` |
@@ -41801,7 +41874,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `fontFamily` | Optional | `string \| undefined` |
 | `fontWeight` | Optional | `string \| number \| undefined` |
 | `responsive` | Optional | `"auto" \| boolean \| ResponsiveLabelOptions \| undefined` |
-| `align` | Optional | `"center" \| "left" \| "right" \| undefined` |
+| `align` | Optional | `"center" \| "end" \| "left" \| "middle" \| "right" \| "start" \| undefined` |
 | `colorMap` | Optional | `"auto" \| CartesianAxisLabelColorMap \| undefined` |
 | `flush` | Optional | `boolean \| undefined` |
 | `flushThreshold` | Optional | `number \| "auto" \| undefined` |
@@ -41953,7 +42026,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | --- | --- | --- |
 | `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 | `alongOffset` | Optional | `number \| "auto" \| undefined` |
-| `align` | Optional | `"center" \| "left" \| "right" \| undefined` |
+| `align` | Optional | `"center" \| "end" \| "left" \| "middle" \| "right" \| "start" \| undefined` |
 | `overlap` | Optional | `"allow" \| "error" \| undefined` |
 | `baseline` | Optional | `"alphabetic" \| "bottom" \| "hanging" \| "ideographic" \| "middle" \| "top" \| undefined` |
 | `text` | Optional | `string \| undefined` |
@@ -41989,7 +42062,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | --- | --- | --- |
 | `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 | `alongOffset` | Optional | `number \| "auto" \| undefined` |
-| `align` | Optional | `"center" \| "left" \| "right" \| undefined` |
+| `align` | Optional | `"center" \| "end" \| "left" \| "middle" \| "right" \| "start" \| undefined` |
 | `overlap` | Optional | `"allow" \| "error" \| undefined` |
 | `baseline` | Optional | `"alphabetic" \| "bottom" \| "hanging" \| "ideographic" \| "middle" \| "top" \| undefined` |
 | `text` | Optional | `string \| undefined` |
@@ -42025,7 +42098,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | --- | --- | --- |
 | `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 | `alongOffset` | Optional | `number \| "auto" \| undefined` |
-| `align` | Optional | `"center" \| "left" \| "right" \| undefined` |
+| `align` | Optional | `"center" \| "end" \| "left" \| "middle" \| "right" \| "start" \| undefined` |
 | `overlap` | Optional | `"allow" \| "error" \| undefined` |
 | `baseline` | Optional | `"alphabetic" \| "bottom" \| "hanging" \| "ideographic" \| "middle" \| "top" \| undefined` |
 | `text` | Optional | `string \| undefined` |
@@ -42060,7 +42133,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | --- | --- | --- |
 | `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 | `alongOffset` | Optional | `number \| "auto" \| undefined` |
-| `align` | Optional | `"center" \| "left" \| "right" \| undefined` |
+| `align` | Optional | `"center" \| "end" \| "left" \| "middle" \| "right" \| "start" \| undefined` |
 | `overlap` | Optional | `"allow" \| "error" \| undefined` |
 | `baseline` | Optional | `"alphabetic" \| "bottom" \| "hanging" \| "ideographic" \| "middle" \| "top" \| undefined` |
 | `text` | Optional | `string \| undefined` |
@@ -42473,7 +42546,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `position` | Optional | `"bottom" \| "bottom-left" \| "bottom-right" \| "left" \| "right" \| "top" \| "top-left" \| "top-right" \| undefined` |
 | `blockLayout` | Optional | `"column" \| "row" \| "wrap" \| undefined` |
 | `at` | Optional | `{ x: number; y: number; } \| undefined` |
-| `align` | Optional | `"center" \| "left" \| "right" \| undefined` |
+| `align` | Optional | `"center" \| "end" \| "left" \| "middle" \| "right" \| "start" \| undefined` |
 | `direction` | Optional | `"horizontal" \| "vertical" \| undefined` |
 | `columns` | Optional | `number \| undefined` |
 | `alongOffset` | Optional | `number \| undefined` |
@@ -42637,7 +42710,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 | `blockLayout` | Optional | `"column" \| "row" \| "wrap" \| undefined` |
 | `at` | Optional | `{ x: number; y: number; } \| undefined` |
-| `align` | Optional | `"center" \| "left" \| "right" \| undefined` |
+| `align` | Optional | `"center" \| "end" \| "left" \| "middle" \| "right" \| "start" \| undefined` |
 | `columns` | Optional | `number \| undefined` |
 | `alongOffset` | Optional | `number \| undefined` |
 | `offset` | Optional | `number \| undefined` |
@@ -42725,13 +42798,15 @@ The following call patterns are abbreviated examples; the declaration above owns
 
 ```javascript
 editLegendBlock({
-  target, channel, title?, values?, count?, order?, gap?, text?, symbol?, labelMap?
+  target?, channel?, title?, values?, count?, order?, gap?, text?, symbol?, labelMap?
 })
 ```
 
 Edit one logical legend block without changing sibling blocks on the same mark.
-Both the mark `target` and a channel currently represented by the legend are
-required. Merged categorical channels share one block identity, so selecting
+The mark `target` and a channel currently represented by the legend name the
+block; each may be left out when the chart has only one candidate, and
+otherwise the call is refused with `reason: "ambiguous-target"` and the
+`candidates`. Merged categorical channels share one block identity, so selecting
 color or shape in a color-and-shape block edits the same state.
 
 Continuous size, opacity, and stroke-width blocks accept exact `values` or an
@@ -42770,7 +42845,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `position` | Optional | `"bottom" \| "bottom-left" \| "bottom-right" \| "inherit" \| "left" \| "right" \| "top" \| "top-left" \| "top-right" \| undefined` |
 | `blockLayout` | Optional | `"column" \| "row" \| "wrap" \| undefined` |
 | `at` | Optional | `{ x: number; y: number; } \| undefined` |
-| `align` | Optional | `"center" \| "left" \| "right" \| undefined` |
+| `align` | Optional | `"center" \| "end" \| "left" \| "middle" \| "right" \| "start" \| undefined` |
 | `direction` | Optional | `"auto" \| "horizontal" \| "vertical" \| undefined` |
 | `columns` | Optional | `number \| undefined` |
 | `alongOffset` | Optional | `number \| "auto" \| undefined` |
@@ -42802,7 +42877,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | --- | --- | --- |
 | `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
 | `channel` | Optional | `"color" \| "opacity" \| "shape" \| "size" \| "stroke" \| "strokeDash" \| "strokeWidth" \| undefined` |
-| `align` | Optional | `"center" \| "left" \| "right" \| undefined` |
+| `align` | Optional | `"center" \| "end" \| "left" \| "middle" \| "right" \| "start" \| undefined` |
 | `offset` | Optional | `number \| undefined` |
 | `color` | Optional | `string \| undefined` |
 | `fontSize` | Optional | `number \| undefined` |
@@ -42837,7 +42912,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `fontSize` | Optional | `number \| undefined` |
 | `fontFamily` | Optional | `string \| undefined` |
 | `fontWeight` | Optional | `string \| number \| undefined` |
-| `align` | Optional | `"auto" \| "center" \| "left" \| "right" \| undefined` |
+| `align` | Optional | `"auto" \| "center" \| "end" \| "left" \| "middle" \| "right" \| "start" \| undefined` |
 
 Behavior, inference, resets, and errors: [Focused legend edits](./reference/actions/guides/#focused-legend-edits).
 
@@ -43031,7 +43106,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `text` | Required | `string` |
 | `subtitle` | Optional | `string \| undefined` |
 | `position` | Optional | `"bottom" \| "left" \| "right" \| "top" \| undefined` |
-| `align` | Optional | `"center" \| "left" \| "right" \| undefined` |
+| `align` | Optional | `"center" \| "end" \| "left" \| "middle" \| "right" \| "start" \| undefined` |
 | `offset` | Optional | `number \| "auto" \| undefined` |
 | `alongOffset` | Optional | `number \| "auto" \| undefined` |
 | `gap` | Optional | `number \| undefined` |
@@ -43085,7 +43160,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `text` | Optional | `string \| undefined` |
 | `subtitle` | Optional | `string \| false \| undefined` |
 | `position` | Optional | `"bottom" \| "left" \| "right" \| "top" \| undefined` |
-| `align` | Optional | `"center" \| "left" \| "right" \| undefined` |
+| `align` | Optional | `"center" \| "end" \| "left" \| "middle" \| "right" \| "start" \| undefined` |
 | `offset` | Optional | `number \| "auto" \| undefined` |
 | `alongOffset` | Optional | `number \| "auto" \| undefined` |
 | `gap` | Optional | `number \| undefined` |
@@ -43616,7 +43691,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `align` | Optional | `"center" \| "left" \| "right" \| undefined` |
+| `align` | Optional | `"center" \| "end" \| "left" \| "middle" \| "right" \| "start" \| undefined` |
 | `offset` | Optional | `number \| "auto" \| undefined` |
 | `format` | Optional | `AxisFormat \| undefined` |
 | `color` | Optional | `string \| undefined` |
@@ -43658,7 +43733,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | --- | --- | --- |
 | `count` | Optional | `number \| undefined` |
 | `values` | Optional | `readonly AxisValue[] \| undefined` |
-| `align` | Optional | `"center" \| "left" \| "right" \| undefined` |
+| `align` | Optional | `"center" \| "end" \| "left" \| "middle" \| "right" \| "start" \| undefined` |
 | `offset` | Optional | `number \| "auto" \| undefined` |
 | `format` | Optional | `AxisFormat \| undefined` |
 | `color` | Optional | `string \| undefined` |
@@ -43694,7 +43769,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `align` | Optional | `"center" \| "left" \| "right" \| undefined` |
+| `align` | Optional | `"center" \| "end" \| "left" \| "middle" \| "right" \| "start" \| undefined` |
 | `offset` | Optional | `number \| "auto" \| undefined` |
 | `format` | Optional | `AxisFormat \| undefined` |
 | `color` | Optional | `string \| undefined` |
@@ -43736,7 +43811,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | --- | --- | --- |
 | `count` | Optional | `number \| undefined` |
 | `values` | Optional | `readonly AxisValue[] \| undefined` |
-| `align` | Optional | `"center" \| "left" \| "right" \| undefined` |
+| `align` | Optional | `"center" \| "end" \| "left" \| "middle" \| "right" \| "start" \| undefined` |
 | `offset` | Optional | `number \| "auto" \| undefined` |
 | `format` | Optional | `AxisFormat \| undefined` |
 | `color` | Optional | `string \| undefined` |
@@ -43771,7 +43846,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `align` | Optional | `"center" \| "left" \| "right" \| undefined` |
+| `align` | Optional | `"center" \| "end" \| "left" \| "middle" \| "right" \| "start" \| undefined` |
 | `text` | Optional | `string \| undefined` |
 | `offset` | Optional | `number \| undefined` |
 | `color` | Optional | `string \| undefined` |
@@ -43808,7 +43883,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 
 | Option | Presence | Type |
 | --- | --- | --- |
-| `align` | Optional | `"center" \| "left" \| "right" \| undefined` |
+| `align` | Optional | `"center" \| "end" \| "left" \| "middle" \| "right" \| "start" \| undefined` |
 | `text` | Optional | `string \| undefined` |
 | `offset` | Optional | `number \| undefined` |
 | `color` | Optional | `string \| undefined` |
@@ -43844,7 +43919,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `position` | Optional | `"inside" \| "outside" \| undefined` |
-| `align` | Optional | `"center" \| "left" \| "right" \| undefined` |
+| `align` | Optional | `"center" \| "end" \| "left" \| "middle" \| "right" \| "start" \| undefined` |
 | `text` | Optional | `string \| undefined` |
 | `offset` | Optional | `number \| undefined` |
 | `color` | Optional | `string \| undefined` |
@@ -43883,7 +43958,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | Option | Presence | Type |
 | --- | --- | --- |
 | `position` | Optional | `"inside" \| "outside" \| undefined` |
-| `align` | Optional | `"center" \| "left" \| "right" \| undefined` |
+| `align` | Optional | `"center" \| "end" \| "left" \| "middle" \| "right" \| "start" \| undefined` |
 | `text` | Optional | `string \| undefined` |
 | `offset` | Optional | `number \| undefined` |
 | `color` | Optional | `string \| undefined` |
@@ -44328,7 +44403,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `channel` | Required | `"color" \| "opacity" \| "shape" \| "size" \| "stroke" \| "strokeDash" \| "strokeWidth"` |
 | `values` | Required | `readonly (string \| number \| boolean)[]` |
 | `visible` | Required | `boolean` |
-| `scaleDomain` | Required | `"all-data" \| "visible-data"` |
+| `scaleDomain` | Required (advanced: which rows a hidden category keeps in the scale domain) | `"all-data" \| "visible-data"` |
 
 The following call patterns are abbreviated examples; the declaration above owns the complete option set.
 
@@ -44695,6 +44770,7 @@ These blocks are generated from the declaration file owned by each package entry
 [Complete declaration and relative dependencies](./types/index.d.ts)
 
 ```typescript
+export type { MissingDropWord, MissingKeepWord, AlignStartWord, AlignCenterWord, AlignEndWord, SelectorConditionWords, FilterConditionWords } from "./program.js";
 export type { CreateGeoRouteDataOptions, EditGeoRouteDataOptions, GeoRouteResource } from "./program.js";
 export type { GeoCameraOperation, NavigateProjectionOptions, ProjectionViewport } from "./program.js";
 export type { GeoAnnotationAnchor, GeoAnnotationOptions, EditGeoAnnotationOptions, GeoAnnotationBinding } from "./program.js";
@@ -45556,6 +45632,9 @@ type BasicStateKey =
   | "graphicSpec"
   | "resolvedScales"
   | "materializationConfigs"
+  | "markConfigs"
+  | "guideConfigs"
+  | "titleConfig"
   | "context"
   | "trace"
   | "actionStack";
@@ -45919,12 +45998,10 @@ import type { BasicChartProgram } from "./basic.js";
 
 export function serializeProgram(program: ChartProgram | BasicChartProgram): string;
 /**
- * Loads an editable snapshot as a program of the entry that saved it: a
- * snapshot of a `ggaction/basic` program records `entry: "basic"` and loads
- * as a Basic program; any other loads as a program of the full entry.
- * `chart(program)` from `ggaction` continues a Basic program with every action.
+ * Loads an editable snapshot as a program of the full entry, also when a
+ * `ggaction/basic` program saved it: the full entry has every Basic action.
  */
-export function deserializeProgram(text: string): ChartProgram | BasicChartProgram;
+export function deserializeProgram(text: string): ChartProgram;
 export interface SliceOptions {
   /** Longest intended synchronous slice in milliseconds, 1..1000 (default 40). */
   readonly sliceMs?: number;
@@ -45932,7 +46009,7 @@ export interface SliceOptions {
   readonly signal?: AbortSignal;
 }
 /** Same result and errors as deserializeProgram, run in bounded host turns. */
-export function loadProgramInSlices(text: string, options?: SliceOptions): Promise<ChartProgram | BasicChartProgram>;
+export function loadProgramInSlices(text: string, options?: SliceOptions): Promise<ChartProgram>;
 export function serializeGraphic(program: Pick<ChartProgram, "graphicSpec">): string;
 export function deserializeGraphic(text: string): Readonly<Pick<ChartProgram, "graphicSpec">>;
 /** One call a program was written with: its action and, when replayable, the options as written. */
@@ -46028,14 +46105,18 @@ export function exportAccessibleData(program: ChartProgram | BasicChartProgram, 
 
 ```typescript
 import type { BasicChartProgram } from "./basic.js";
+import type { ErrorCode } from "./diagnostics.js";
 import type { ChartProgram, DatasetSchema, PlotRecord, InputRowRef, StoredResourceKind, PartitionViewState, ProjectionParameters, ProjectionViewport } from "./program.js";
 export type ProgramInput = ChartProgram | BasicChartProgram;
 export interface ResourceRef { readonly kind: "data" | "mark" | "scale" | "coordinate" | "guide" | "canvas" | "composition" | StoredResourceKind; readonly id: string; readonly childPath?: readonly string[]; }
 export interface InspectionTarget { readonly kind: "data" | "mark" | "scale" | "coordinate" | "guide" | StoredResourceKind; readonly id: string; readonly childPath?: readonly string[]; }
-export interface Finding { readonly severity: "error" | "warning" | "info"; readonly code: string; readonly reason: string; readonly message: string; readonly resource?: ResourceRef; readonly optionPath?: string; /** Set on a failed execution: the innermost action that failed. */ readonly operation?: string; /** Set when the failure names the action or call to use instead. */ readonly use?: string; readonly candidates?: readonly string[]; }
+/** What an inspection finding is about: a refusal's code, or one of the findings inspection itself reports. */
+export type InspectionCode = "authored-state-kept" | "canvas-grown" | "clipped-items" | "empty-mark" | "execution-failed" | "missing-input" |
+  "orphan-style" | "preparation-required" | "resolved-target" | "unsupported-combination" | "unused-resource";
+export interface Finding { readonly severity: "error" | "warning" | "info"; readonly code: ErrorCode | InspectionCode; readonly reason: string; readonly message: string; readonly resource?: ResourceRef; readonly optionPath?: string; /** Set on a failed execution: the innermost action that failed. */ readonly operation?: string; /** Set when the failure names the action or call to use instead. */ readonly use?: string; readonly candidates?: readonly string[]; }
 export interface CheckResult { readonly name: string; readonly status: "not_run" | "passed" | "failed" | "not_applicable"; readonly evidencePaths: readonly string[]; readonly findings: readonly Finding[]; }
-export interface ParameterDefinition { readonly path: string; readonly kind: "field" | "enum" | "number" | "string" | "boolean" | "range" | "array" | "object" | "resource"; readonly required: boolean; readonly active: boolean; readonly choices?: readonly (string | number | boolean | null)[]; readonly minimum?: number; readonly maximum?: number; readonly unit?: string; readonly fieldRole?: string; /** For a plot editor: the value the target plot's request holds now. */ readonly current?: unknown; }
-export interface ActionDescription { readonly version: 1; readonly action: string; readonly applicability: "supported" | "needs-input" | "incompatible" | "unsupported" | "unverified"; readonly parameterDefinitions: readonly ParameterDefinition[]; readonly requirements: readonly { readonly reason: string; readonly optionPath?: string }[]; /** Static descriptions: the actions that change or remove what this action makes. */ readonly editableVia?: readonly string[]; readonly checks: readonly CheckResult[]; readonly findings: readonly Finding[]; }
+export interface ParameterDefinition { readonly path: string; readonly kind: "field" | "enum" | "number" | "string" | "boolean" | "range" | "array" | "object" | "resource"; readonly required: boolean; readonly active: boolean; readonly choices?: readonly (string | number | boolean | null)[]; readonly minimum?: number; readonly maximum?: number; readonly unit?: string; readonly fieldRole?: string; /** An option an ordinary request never states (a prepared hand-over, a dependents policy); given only when the call states it. */ readonly advanced?: true; /** For a plot editor: the value the target plot's request holds now. */ readonly current?: unknown; }
+export interface ActionDescription { readonly version: 1; readonly action: string; readonly applicability: "supported" | "needs-input" | "incompatible" | "unsupported" | "unverified"; /** The card layer of a built-in action ("user-facing", "advanced", "primitive"), or "internal" for a step other actions take. */ readonly layer?: "user-facing" | "advanced" | "primitive" | "internal"; /** The advanced options the action also takes, by name; each is described when the call states it. */ readonly advancedOptions?: readonly string[]; readonly parameterDefinitions: readonly ParameterDefinition[]; readonly requirements: readonly { readonly reason: string; readonly optionPath?: string }[]; /** Static descriptions: the actions that change or remove what this action makes. */ readonly editableVia?: readonly string[]; readonly checks: readonly CheckResult[]; readonly findings: readonly Finding[]; }
 /** One changed path inside a resource (`config.barAppearance.fill`, `semantic.domain`); `before`/`after` are absent where the path had no value. An array longer than 16 items is shown as `{ length }`. */
 export interface ValueDifference { readonly path: string; readonly before?: unknown; readonly after?: unknown; }
 export interface Change { readonly resource: ResourceRef; readonly operation: "add" | "remove" | "modify"; readonly effect: "data" | "binding" | "structure" | "scale" | "guide" | "style"; readonly roles: readonly string[];
@@ -46216,6 +46297,10 @@ export interface PlotComposition {
 /** The plots of a program (or of the view at `childPath`), in layer order, then those of the views it composes with their `childPath`. */
 export function listPlots(program: ProgramInput, options?: { readonly childPath?: readonly string[] }): readonly PlotView[];
 /** Every resource of a program (or of the view at `childPath`) with the calls that edit and remove it; composed views follow with their `childPath`. */
+/** One built-in action as its card states it; `layer: "internal"` is a step the library's own actions take. */
+export interface ActionListEntry { readonly name: string; readonly layer: "user-facing" | "advanced" | "primitive" | "internal"; readonly entryPoints: readonly string[]; readonly wraps: readonly string[]; readonly lifecycle?: string; readonly editableVia: readonly string[]; readonly advancedOptions: readonly string[]; }
+/** Every built-in action with its layer, entries, wrapped actions, lifecycle, editors and advanced options. */
+export function listActions(): readonly ActionListEntry[];
 export function listResources(program: ProgramInput, options?: { readonly childPath?: readonly string[] }): readonly ResourceEntry[];
 export function getPlotComposition(program: ProgramInput, options?: { readonly target?: string | { readonly childPath: readonly string[]; readonly id: string }; readonly childPath?: readonly string[] }): PlotComposition;
 
@@ -47389,8 +47474,8 @@ interface ChartProgramActions {
   editArcMark(options: TargetedOptions<StrokeStyleDetails & { blend?: BlendMode; shadow?: MarkShadow | false; target?: string; innerRadius?: ArcInnerRadius; padAngle?: number; fill?: FillPaint; outline?: MarkOutline | false; opacity?: number; stroke?: string | false; strokeWidth?: number; }>): ChartProgram;
   createRectMark(options?: TargetedOptions<RectMarkOptions>): ChartProgram;
   editRectMark(options: TargetedOptions<EditRectMarkOptions>): ChartProgram;
-  createRuleMark(options?: TargetedOptions<{ clip?: boolean; id?: string; data?: string; missing?: "error" | "skip" } & RuleStyleOptions>): ChartProgram;
-  editRuleMark(options: TargetedOptions<{ clip?: boolean; target?: string; missing?: "error" | "skip" } & RuleStyleOptions>): ChartProgram;
+  createRuleMark(options?: TargetedOptions<{ clip?: boolean; id?: string; data?: string; missing?: "error" | "skip" | "drop" | "drop-row" | "omit" | "break" } & RuleStyleOptions>): ChartProgram;
+  editRuleMark(options: TargetedOptions<{ clip?: boolean; target?: string; missing?: "error" | "skip" | "drop" | "drop-row" | "omit" | "break" } & RuleStyleOptions>): ChartProgram;
   createTextMark(options?: TargetedOptions<TextMarkOptions>): ChartProgram;
   createTextPlot(options: TargetedOptions<CreateTextPlotOptions>): ChartProgram;
   createMarkLabels(options?: TargetedOptions<CreateMarkLabelsOptions>): ChartProgram;
@@ -47604,7 +47689,7 @@ interface ChartProgramActions {
   createRegressionBand(options: TargetedOptions<CreateRegressionBandOptions>): ChartProgram;
   editRegressionBand(options: TargetedOptions<StrokeStyleDetails & { target?: string; color?: string; opacity?: number; stroke?: string | false; strokeWidth?: number; curve?: CurveInterpolation; }>): ChartProgram;
   createRegressionLine(options: TargetedOptions<CreateRegressionLineOptions>): ChartProgram;
-  editRegressionLine(options: TargetedOptions<StrokeStyleDetails & { target?: string; strokeWidth?: number; curve?: CurveInterpolation; }>): ChartProgram;
+  editRegressionLine(options: TargetedOptions<StrokeStyleDetails & { target?: string; /** The line's colour; `color` is read as the same word. */ stroke?: string; color?: string; strokeWidth?: number; curve?: CurveInterpolation; }>): ChartProgram;
   editCompositionLayout(options: TargetedOptions<EditCompositionLayoutOptions>): ChartProgram;
   replaceCompositionChild(options: TargetedOptions<ReplaceCompositionChildOptions>): ChartProgram;
   insertCompositionChild(options: TargetedOptions<InsertCompositionChildOptions>): ChartProgram;
@@ -48006,7 +48091,7 @@ Related types: [`CartesianAxisLabelStyleOptions`](./reference/types/#type-cartes
 ```typescript
 export interface AxisLabelStyleOptions {
   /** Local text alignment; omission preserves the native owner default. */
-  align?: "left" | "center" | "right";
+  align?: "left" | "start" | "center" | "middle" | "right" | "end";
   offset?: number | GuideOffsetReset;
   format?: AxisFormat;
   color?: string;
@@ -48109,7 +48194,7 @@ export interface AxisTitleOptions<P extends string> {
   target?: string;
   /** Signed logical pixels: positive right for x, down for y, independent of scale reversal. */
   alongOffset?: number | GuideOffsetReset;
-  align?: "left" | "center" | "right";
+  align?: "left" | "start" | "center" | "middle" | "right" | "end";
   /** Defaults to error; allow permits only this title to intersect its own axis labels. */
   overlap?: "error" | "allow";
   baseline?: "top" | "hanging" | "middle" | "alphabetic" | "ideographic" | "bottom";
@@ -48487,7 +48572,7 @@ export type BinDataOptions = {
   includeEmpty?: boolean;
   members?: boolean;
   weight?: StatisticalWeight;
-  missing?: "error" | "drop";
+  missing?: "error" | "skip" | "drop" | "drop-row" | "omit" | "break";
   as?: BinDataOutputFields;
 } & BinDataMode;
 ```
@@ -48847,7 +48932,7 @@ export interface CalendarDayDomain {
 ```typescript
 export interface CalendarDayOptions {
   readonly start: string; readonly end: string; readonly timeZone: string;
-  readonly weekStartsOn: 0 | 1 | 2 | 3 | 4 | 5 | 6; readonly missing: "empty" | "omit";
+  readonly weekStartsOn: 0 | 1 | 2 | 3 | 4 | 5 | 6; readonly missing: "null" | "empty" | "skip" | "drop" | "drop-row" | "omit" | "break";
 }
 ```
 
@@ -48907,6 +48992,15 @@ export interface CalendarPlotOptions {
   readonly color?: false | ContinuousColorScaleOptions | DiscretizedColorScaleOptions;
   readonly cells?: CalendarCellPaint; readonly monthBoundary?: false | CalendarBoundaryPaint;
   readonly labels?: false | Readonly<Partial<Record<CalendarLabelRole, false | CalendarLabelPaint>>>;
+  /**
+   * Draw from rows instead of a layout: the date field, an optional value
+   * (summed per day; without one each day counts its rows) and the calendar
+   * options createCalendarLayout takes, which default to the rows' first to
+   * last date in UTC weeks from Sunday.
+   */
+  readonly data?: string; readonly date?: string; readonly value?: string; readonly start?: string; readonly end?: string;
+  readonly timeZone?: string; readonly weekStartsOn?: number; readonly aggregate?: "count" | "sum" | "mean" | "median" | "min" | "max";
+  readonly missing?: "null" | "empty" | "skip" | "drop" | "drop-row" | "omit" | "break";
 }
 ```
 
@@ -48987,7 +49081,7 @@ export interface CartesianAxisLabelStyleOptions extends AxisLabelStyleOptions {
   /** Opt-in measured fallback on any Canvas; true is the default, false removes it. */
   responsive?: boolean | "auto" | ResponsiveLabelOptions;
   /** Local text alignment before rotation; omitted edits retain existing intent. */
-  align?: "left" | "center" | "right";
+  align?: "left" | "start" | "center" | "middle" | "right" | "end";
   /** Typed raw-tick color overrides; missing entries use color. Auto removes the map. */
   colorMap?: CartesianAxisLabelColorMap | "auto";
   /** Keep unrotated label bounds inside the mapped axis span; defaults to false. */
@@ -49548,7 +49642,7 @@ Related types: [`CompletePolarAxisOptions`](./reference/types/#type-completepola
  Expand CompositionAlign
 
 ```typescript
-export type CompositionAlign = "start" | "center" | "end";
+export type CompositionAlign = "left" | "start" | "center" | "middle" | "right" | "end";
 ```
 
 ### `CompositionPadding` {#type-compositionpadding}
@@ -50155,7 +50249,8 @@ export interface CreateDensityPlotOwnOptions {
   kernel?: DensityKernel;
   normalization?: DensityNormalization;
   weight?: StatisticalWeight;
-  as?: readonly [string, string];
+  /** Output fields [value, density], or by role: { value, density }. */
+  as?: readonly [string, string] | { value?: string; density?: string };
   densityChannel?: "x" | "y";
   valueScale?: NonPointQuantitativePositionScaleOptions;
   densityScale?: NonPointZeroSupportingPositionScaleOptions;
@@ -50276,7 +50371,7 @@ export interface CreateECDFPlotOwnOptions {
   field: string;
   groupBy?: string | readonly [string, ...string[]];
   weight?: string;
-  missing?: "drop" | "error";
+  missing?: "skip" | "drop" | "drop-row" | "omit" | "break" | "error";
   as?: ECDFOutputFields;
   color?: string | LineCategoricalColorChannel;
   line?: StrokeStyleDetails & { clip?: boolean; strokeWidth?: number; stroke?: string; opacity?: number };
@@ -50704,7 +50799,7 @@ export type CreateOverlayOptions = {
   source?: string;
   basis?: "visibleItems";
   series?: "source" | "total";
-  missing?: "break" | "connect";
+  missing?: "skip" | "drop" | "drop-row" | "omit" | "break" | "connect";
   orderBy?: "x" | "y";
 } & ({ type?: "line"; line?: OverlayLineAppearance; point?: never } |
   { type: "point"; point?: OverlayPointAppearance; line?: never });
@@ -50915,11 +51010,12 @@ export type CreateRadarPlotOwnOptions = {
   data?: string;
   coordinate?: string;
   groupBy?: string | readonly [string, ...string[]];
+  /** The axes in order, or a direction that sorts them by name. */
   order?: readonly [
     RadarCategoryValue,
     RadarCategoryValue,
     ...RadarCategoryValue[]
-  ];
+  ] | "ascending" | "descending";
   color?: LineCategoricalColorChannel;
   strokeDash?: NonCartesianStrokeDashChannel;
   line?: Omit<NonNullable<CreateLinePlotOptions["line"]>, "clip" | "missing" | "closed" | "curve" | "tension"> & {
@@ -51686,7 +51782,7 @@ export interface DatasetBinTransform {
   readonly includeEmpty: boolean;
   readonly members: boolean;
   readonly weight?: StatisticalWeight;
-  readonly missing?: "error" | "drop";
+  readonly missing?: "error" | "skip" | "drop" | "drop-row" | "omit" | "break";
   readonly as: {
     readonly lower: string;
     readonly upper: string;
@@ -51757,7 +51853,7 @@ export interface DatasetDensityTransform {
   kernel?: DensityKernel;
   normalization?: DensityNormalization;
   weight?: StatisticalWeight;
-  missing?: "error" | "drop";
+  missing?: "error" | "skip" | "drop" | "drop-row" | "omit" | "break";
   as: readonly [string, string];
   resolve: "shared";
   placement?: {
@@ -51820,7 +51916,7 @@ export interface DatasetECDFTransform {
   readonly field: string;
   readonly groupBy: readonly string[];
   readonly weight?: string;
-  readonly missing: "drop" | "error";
+  readonly missing: "skip" | "drop" | "drop-row" | "omit" | "break" | "error";
   readonly as: Readonly<ECDFOutputFields>;
   readonly resolved?: {
     readonly groups: readonly DatasetECDFResolvedGroup[];
@@ -51978,7 +52074,7 @@ export type DatasetIntervalTransform = {
   field: string;
   groupBy: readonly string[];
   as: DatasetIntervalOutputFields;
-  missing?: "error" | "drop";
+  missing?: "error" | "skip" | "drop" | "drop-row" | "omit" | "break";
 } & (
   | {
       center: "mean";
@@ -52149,7 +52245,7 @@ export type DatasetRegressionTransform = {
       confidence?: never;
       interval?: never;
     }
-) & { readonly predict?: RegressionPredictOptions; readonly missing?: "error" | "drop" };
+) & { readonly predict?: RegressionPredictOptions; readonly missing?: "error" | "skip" | "drop" | "drop-row" | "omit" | "break" };
 ```
 
 Related types: [`ConfidenceIntervalMethod`](./reference/types/#type-confidenceintervalmethod) · [`RegressionPredictOptions`](./reference/types/#type-regressionpredictoptions).
@@ -52232,7 +52328,7 @@ export interface DatasetSummaryTransform {
   aggregates: readonly SummaryAggregateOptions[];
   members?: string;
   weight?: StatisticalWeight;
-  missing?: "error" | "drop";
+  missing?: "error" | "skip" | "drop" | "drop-row" | "omit" | "break";
   empty?: "null" | "identity" | "omit";
 }
 ```
@@ -52266,7 +52362,7 @@ Related types: [`DatasetTimeUnitTransformBase`](./reference/types/#type-datasett
 
 ```typescript
 type DatasetTimeUnitTransformBase = {
-  readonly missing?: "error" | "null";
+  readonly missing?: "error" | "null" | "empty";
   readonly type: "timeUnit";
   readonly field: string;
   readonly temporalUnit?: TemporalInputUnit;
@@ -52346,7 +52442,7 @@ export type DatasetWindowOperation =
             };
           };
       readonly minPeriods: number;
-      readonly missing: "error" | "skip";
+      readonly missing: "error" | "skip" | "drop" | "drop-row" | "omit" | "break";
     };
 ```
 
@@ -52438,8 +52534,9 @@ export interface DensityDataOptions {
   kernel?: DensityKernel;
   normalization?: DensityNormalization;
   weight?: StatisticalWeight;
-  missing?: "error" | "drop";
-  as?: readonly [string, string];
+  missing?: "error" | "skip" | "drop" | "drop-row" | "omit" | "break";
+  /** Output fields [value, density], or by role: { value, density }. */
+  as?: readonly [string, string] | { value?: string; density?: string };
 }
 ```
 
@@ -52747,7 +52844,7 @@ export interface ECDFDataOptions {
   field: string;
   groupBy?: string | readonly [string, ...string[]];
   weight?: string;
-  missing?: "drop" | "error";
+  missing?: "skip" | "drop" | "drop-row" | "omit" | "break" | "error";
   as?: ECDFOutputFields;
 }
 ```
@@ -52970,7 +53067,7 @@ Related types: [`BoxPlotOptions`](./reference/types/#type-boxplotoptions) · [`B
  Expand EditCalendarPlotOptions
 
 ```typescript
-export interface EditCalendarPlotOptions extends Omit<CalendarPlotOptions, "id"> { readonly target?: string; }
+export interface EditCalendarPlotOptions extends Omit<CalendarPlotOptions, "id" | "data" | "date" | "value" | "start" | "end" | "timeZone" | "weekStartsOn" | "aggregate" | "missing"> { readonly target?: string; }
 ```
 
 Related types: [`CalendarPlotOptions`](./reference/types/#type-calendarplotoptions).
@@ -53516,7 +53613,7 @@ Related types: [`ObservedGraphDefinition`](./reference/types/#type-observedgraph
  Expand EditGraphPlotOptions
 
 ```typescript
-export interface EditGraphPlotOptions extends Omit<GraphPlotOptions, "id"> { target?: string; }
+export interface EditGraphPlotOptions extends Omit<GraphPlotOptions, "id" | "data" | "source" | "target" | "edgeKey" | "weight" | "directed"> { target?: string; }
 ```
 
 Related types: [`GraphPlotOptions`](./reference/types/#type-graphplotoptions).
@@ -53738,7 +53835,7 @@ export interface EditLegendLayoutOptions {
   /** Move the complete occupied group top-left to plot-relative logical pixels. A later position clears this anchor. Not with `channel`. */
   at?: { x: number; y: number };
   /** Single top/bottom edge: align complete occupied bounds, including border strokes, to the plot. Side positions require center. */
-  align?: "left" | "center" | "right";
+  align?: "left" | "start" | "center" | "middle" | "right" | "end";
   /** Gradient orientation is independent of position; auto is gradient-only. Categorical sides require vertical. */
   direction?: "horizontal" | "vertical" | "auto";
   /** Categorical legends accept a positive column count on every supported position. */
@@ -53917,7 +54014,7 @@ Related types: [`FocusedScaleSelection`](./reference/types/#type-focusedscalesel
 ```typescript
 export type EditOverlayOptions = { target?: string } & ({ follow: false; source?: never;
   series?: never; missing?: never; orderBy?: never; type?: never; line?: never; point?: never } |
-  ({ follow?: true; source?: string; series?: "source" | "total"; missing?: "break" | "connect";
+  ({ follow?: true; source?: string; series?: "source" | "total"; missing?: "skip" | "drop" | "drop-row" | "omit" | "break" | "connect";
     orderBy?: "x" | "y" } & ({ type?: "line"; line?: OverlayLineAppearance; point?: never } |
     { type?: "point"; point?: OverlayPointAppearance; line?: never })));
 ```
@@ -54171,7 +54268,7 @@ export interface EditRegressionOptions {
   level?: number;
   confidence?: number;
   interval?: RegressionInterval | false;
-  missing?: "error" | "drop";
+  missing?: "error" | "skip" | "drop" | "drop-row" | "omit" | "break";
   predict?: RegressionPredictOptions | false;
   band?: false | RegressionBandOptions;
   line?: StrokeStyleDetails & { strokeWidth?: number; curve?: CurveInterpolation };
@@ -54422,7 +54519,7 @@ Related types: [`TrailPatch`](./reference/types/#type-trailpatch) · [`CreateTra
  Expand EditTreePlotOptions
 
 ```typescript
-export interface EditTreePlotOptions extends Omit<TreePlotOptions, "id"> { target?: string; }
+export interface EditTreePlotOptions extends Omit<TreePlotOptions, "id" | "data" | "category" | "value"> { target?: string; }
 ```
 
 Related types: [`TreePlotOptions`](./reference/types/#type-treeplotoptions).
@@ -54917,6 +55014,11 @@ export type ExpressionFilterOptions = {
   predicate?: never;
   range?: never;
 };
+/**
+ * A condition on a field written in the words of a selector of drawn items
+ * (filterMarks, highlightMarks). Every action that takes a condition reads
+ * these and the row-filter words (`oneOf`, `noneOf`, `range`, `predicate`) alike.
+ */
 ```
 
 Related types: [`ComputedExpressionV2`](./reference/types/#type-computedexpressionv2).
@@ -55017,7 +55119,7 @@ Related types: [`LegendOptions`](./reference/types/#type-legendoptions).
  Expand FacetHeaderAlign
 
 ```typescript
-export type FacetHeaderAlign = "start" | "center" | "end";
+export type FacetHeaderAlign = "left" | "start" | "center" | "middle" | "right" | "end";
 ```
 
 ### `FacetHeaderRole` {#type-facetheaderrole}
@@ -55208,18 +55310,34 @@ export type FilterComparison =
   | { op: "lt" | "lte" | "gt" | "gte"; value: number | string };
 ```
 
+### `FilterConditionWords` {#type-filterconditionwords}
+
+ Expand FilterConditionWords
+
+```typescript
+export type FilterConditionWords = { field?: string; op?: never } & FilterModeOptions;
+/**
+ * Without `id` the filtered rows are named from their source
+ * (`<source>Filtered`). `target` names a plot drawn from the source, which is
+ * then drawn from the filtered rows.
+ */
+```
+
+Related types: [`FilterModeOptions`](./reference/types/#type-filtermodeoptions).
+
 ### `FilterDataOptions` {#type-filterdataoptions}
 
  Expand FilterDataOptions
 
 ```typescript
-export type FilterDataOptions = { id: string; source?: string } & (
+export type FilterDataOptions = { id?: string; source?: string; target?: string } & (
   | ({ field: string; nulls?: "include" | "exclude"; where?: never } & FilterModeOptions)
+  | ({ field: string; nulls?: "include" | "exclude"; where?: never } & SelectorConditionWords)
   | ExpressionFilterOptions
 );
 ```
 
-Related types: [`FilterModeOptions`](./reference/types/#type-filtermodeoptions) · [`ExpressionFilterOptions`](./reference/types/#type-expressionfilteroptions).
+Related types: [`FilterModeOptions`](./reference/types/#type-filtermodeoptions) · [`SelectorConditionWords`](./reference/types/#type-selectorconditionwords) · [`ExpressionFilterOptions`](./reference/types/#type-expressionfilteroptions).
 
 ### `FilterMarksOptions` {#type-filtermarksoptions}
 
@@ -55238,11 +55356,11 @@ export type FilterMarksOptions = {
    * "compose" keeps them all.
    */
   mode?: "replace" | "compose";
-} & MarkSelector;
+} & (MarkSelector | FilterConditionWords);
 /** Hide categorical final items independently of an existing user filter. */
 ```
 
-Related types: [`MarkSelector`](./reference/types/#type-markselector).
+Related types: [`MarkSelector`](./reference/types/#type-markselector) · [`FilterConditionWords`](./reference/types/#type-filterconditionwords).
 
 ### `FilterModeOptions` {#type-filtermodeoptions}
 
@@ -55329,7 +55447,7 @@ export interface FitCanvasOptions {
    * space is shared out evenly; on a Canvas of a fixed size opposite margins
    * are made equal, each the larger of the two its guides need.
    */
-  align?: "preserve" | "center";
+  align?: "preserve" | "center" | "middle";
   /** Minimum fitted margin on every Canvas edge. Defaults to 0. */
   padding?: number;
   /** Required final plot width. Defaults to 160. */
@@ -55362,7 +55480,8 @@ export interface FlattenDataOptions {
   id: string;
   source?: string;
   fields: readonly string[];
-  as?: readonly string[];
+  /** One output name per field, as a list in field order or by field: { [field]: name }. */
+  as?: readonly string[] | Readonly<Record<string, string>>;
 }
 ```
 
@@ -55419,7 +55538,7 @@ Related types: [`FlowLabelPaint`](./reference/types/#type-flowlabelpaint) · [`R
 ```typescript
 export interface FlowLayoutOptions extends GraphLayoutLimits {
   readonly width?: number; readonly height?: number; readonly nodeWidth?: number; readonly nodePadding?: number;
-  readonly align?: "left" | "right" | "center" | "justify";
+  readonly align?: "left" | "start" | "right" | "end" | "center" | "middle" | "justify";
   readonly order?: "input" | "barycentric" | readonly RowKey[];
   readonly iterations?: number; readonly laneGap?: number; readonly orientation?: "horizontal" | "vertical";
 }
@@ -56061,6 +56180,12 @@ Related types: [`RowKey`](./reference/types/#type-rowkey).
 ```typescript
 export interface GraphPlotOptions {
   id?: string; layout?: string; routes?: string | false; origin?: "auto" | readonly [number, number]; clip?: boolean;
+  /**
+   * Draw from rows of edges instead of a layout: the edge rows (`data`) and
+   * the fields naming each edge's `source` and `target` node; laid out on a
+   * circle filling the plot area.
+   */
+  data?: string; source?: string; target?: string; edgeKey?: string; weight?: string; directed?: boolean;
   nodes?: GraphNodePaint & { overrides?: readonly (GraphNodePaint & { key: RowKey })[] };
   edges?: GraphEdgePaint; labels?: false | GraphLabelsOptions;
   /** Explicit concrete graphic capacity from 1 to 100,000; omitted keeps the default 10,000. */
@@ -56255,6 +56380,8 @@ Related types: [`RectStyleDetails`](./reference/types/#type-rectstyledetails) ·
 ```typescript
 export interface HeatmapBinOptions {
   bins?: number | Bin2DCounts;
+  /** The bin count as a histogram names it: read as `bins`. */
+  maxBins?: number | Bin2DCounts;
   extent?: Bin2DExtent;
   assignment?: "edges" | "step";
   includeEmpty?: boolean;
@@ -56400,6 +56527,26 @@ export type HierarchyValueMode = "leaf-sum" | "inclusive" | "own-plus-children";
 
 ```typescript
 export interface HighlightMarksOptions {
+  field?: string;
+  channel?: string;
+  property?: string;
+  op?: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "oneOf" | "range" | "min" | "max";
+  value?: DatasetScalar;
+  values?: readonly DatasetScalar[];
+  min?: number | string;
+  max?: number | string;
+  inclusive?: boolean;
+  minInclusive?: boolean;
+  maxInclusive?: boolean;
+  count?: number;
+  groupBy?: string | readonly string[];
+  ties?: "first" | "all";
+  grain?: "item" | "stack";
+  items?: readonly string[];
+  oneOf?: readonly [DatasetScalar, ...DatasetScalar[]];
+  noneOf?: readonly [DatasetScalar];
+  range?: FilterRange;
+  predicate?: FilterComparison;
   fontSize?: number;
   id?: string;
   target?: string;
@@ -56419,7 +56566,7 @@ export interface HighlightMarksOptions {
 }
 ```
 
-Related types: [`MarkSelectionSelector`](./reference/types/#type-markselectionselector) · [`DashStyle`](./reference/types/#type-dashstyle) · [`DashPattern`](./reference/types/#type-dashpattern) · [`PointShape`](./reference/types/#type-pointshape).
+Related types: [`DatasetScalar`](./reference/types/#type-datasetscalar) · [`FilterRange`](./reference/types/#type-filterrange) · [`FilterComparison`](./reference/types/#type-filtercomparison) · [`MarkSelectionSelector`](./reference/types/#type-markselectionselector) · [`DashStyle`](./reference/types/#type-dashstyle) · [`DashPattern`](./reference/types/#type-dashpattern) · [`PointShape`](./reference/types/#type-pointshape).
 
 ### `HistogramCategoricalColorChannel` {#type-histogramcategoricalcolorchannel}
 
@@ -56505,7 +56652,7 @@ Related types: [`HorizonXEncoding`](./reference/types/#type-horizonxencoding) ·
  Expand HorizonMissingPolicy
 
 ```typescript
-export type HorizonMissingPolicy = "break" | "error";
+export type HorizonMissingPolicy = "skip" | "drop" | "drop-row" | "omit" | "break" | "error";
 ```
 
 ### `HorizonOutputFields` {#type-horizonoutputfields}
@@ -56760,7 +56907,7 @@ export interface IntervalDataOptions {
   extent?: IntervalExtent;
   method?: MeanConfidenceIntervalMethod;
   level?: number;
-  missing?: "error" | "drop";
+  missing?: "error" | "skip" | "drop" | "drop-row" | "omit" | "break";
   as?: IntervalOutputFields;
 }
 ```
@@ -57052,7 +57199,7 @@ export interface LegendOptions {
   /** Occupied group top-left relative to the plot. Cannot be supplied with position, align, offset, or alongOffset in the same call. Not with `channel`. */
   at?: { x: number; y: number };
   /** Single top/bottom edge: align complete occupied bounds, including border strokes, to the plot. Side positions require center. */
-  align?: "left" | "center" | "right";
+  align?: "left" | "start" | "center" | "middle" | "right" | "end";
   /** Gradient orientation is independent of position; auto is gradient-only. Categorical sides require vertical. */
   direction?: "horizontal" | "vertical";
   /** Categorical legends accept a positive column count on every supported position. */
@@ -57147,7 +57294,7 @@ Related types: [`LegendSymbolLayer`](./reference/types/#type-legendsymbollayer).
 ```typescript
 export interface LegendTextOptions {
   /** Local text alignment; omission preserves the native owner default. */
-  align?: "left" | "center" | "right";
+  align?: "left" | "start" | "center" | "middle" | "right" | "end";
   /** Gap after the occupied sample slot: categorical color/interval default 8; series 10; size/width 12.
    * Categorical slots include all recipe strokes and mapped shape extents.
    * Size retains a minimum 32px slot. Width includes the widest line stroke.
@@ -57180,7 +57327,7 @@ Related types: [`LegendTitleStyleEditOptions`](./reference/types/#type-legendtit
 
 ```typescript
 export interface LegendTitleStyleEditOptions extends Omit<LegendTitleStyleOptions, "align"> {
-  align?: "left" | "center" | "right" | "auto";
+  align?: "left" | "start" | "center" | "middle" | "right" | "end" | "auto";
 }
 ```
 
@@ -57193,7 +57340,7 @@ Related types: [`LegendTitleStyleOptions`](./reference/types/#type-legendtitlest
 ```typescript
 export interface LegendTitleStyleOptions {
   /** Align a top title inside its measured content block; omission keeps native layout defaults. */
-  align?: "left" | "center" | "right";
+  align?: "left" | "start" | "center" | "middle" | "right" | "end";
   color?: string;
   fontSize?: number;
   fontFamily?: string;
@@ -57594,7 +57741,7 @@ Related types: [`RadiusScaleOptions`](./reference/types/#type-radiusscaleoptions
  Expand MissingPolicy
 
 ```typescript
-export type MissingPolicy = "skip" | "error" | "drop";
+export type MissingPolicy = "skip" | "drop" | "drop-row" | "omit" | "break" | "error";
 /** A path leaves the row out and breaks there: `"skip"` is stored as `"break"`. */
 ```
 
@@ -58284,7 +58431,7 @@ Related types: [`AxisTickStyleOptions`](./reference/types/#type-axistickstyleopt
 ```typescript
 export interface ParallelAxisTitleOptions {
   /** Local text alignment; omission preserves the native owner default. */
-  align?: "left" | "center" | "right";
+  align?: "left" | "start" | "center" | "middle" | "right" | "end";
   text?: string;
   offset?: number;
   color?: string;
@@ -58357,7 +58504,7 @@ Related types: [`PathLegendOptions`](./reference/types/#type-pathlegendoptions) 
  Expand ParallelMissingPolicy
 
 ```typescript
-export type ParallelMissingPolicy = "break" | "drop-row" | "error";
+export type ParallelMissingPolicy = "skip" | "drop" | "drop-row" | "omit" | "break" | "error";
 ```
 
 ### `ParameterDataUpdateRequest` {#type-parameterdataupdaterequest}
@@ -59036,7 +59183,7 @@ Related types: [`AxisValue`](./reference/types/#type-axisvalue) · [`AxisTickSty
 ```typescript
 export interface PolarTitleOptions {
   /** Local text alignment; omission preserves the native owner default. */
-  align?: "left" | "center" | "right";
+  align?: "left" | "start" | "center" | "middle" | "right" | "end";
   text?: string;
   offset?: number;
   color?: string;
@@ -59488,7 +59635,8 @@ export interface RadarWideOptions {
   /** Explicit min-max normalization of each selected dimension across the resulting profiles. Constant dimensions map to zero. */
   normalize?: false | "minmax";
   fields: readonly [string, string, ...string[]];
-  as?: { key?: string; value?: string };
+  /** Output fields by role; a [key, value] list is read in that order. */
+  as?: { key?: string; value?: string } | readonly [string, string];
 }
 /** `createRadarPlot` options, in its own words or in the shared role words. */
 ```
@@ -59875,7 +60023,7 @@ type RegressionCommonOptions = {
    * Default `"follow"` when both x and y are read from the points, `"fixed"` when either is stated.
    */
   sourceBinding?: "fixed" | "follow";
-  missing?: "error" | "drop";
+  missing?: "error" | "skip" | "drop" | "drop-row" | "omit" | "break";
 };
 ```
 
@@ -59892,7 +60040,7 @@ export type RegressionDataOptions = {
   x: string;
   y: string;
   groupBy?: string;
-  missing?: "error" | "drop";
+  missing?: "error" | "skip" | "drop" | "drop-row" | "omit" | "break";
 } & RegressionParameterOptions;
 ```
 
@@ -60181,6 +60329,11 @@ export interface RemoveLegendOptions {
 export interface RemoveMarkFilterOptions {
   target?: string;
 }
+/**
+ * The condition is `select`, a stored `selection`, or written flat in the
+ * selector words (`field`, `op`, `value`, ...) or the row-filter words
+ * (`oneOf`, `noneOf`, `range`, `predicate`) that filterMarks and filterData read.
+ */
 ```
 
 ### `RemoveMarkLabelsOptions` {#type-removemarklabelsoptions}
@@ -60756,6 +60909,27 @@ export type SelectionRegionAxis = { ranges: readonly ({ min: number; max: number
 
 Related types: [`FilterRange`](./reference/types/#type-filterrange).
 
+### `SelectorConditionWords` {#type-selectorconditionwords}
+
+ Expand SelectorConditionWords
+
+```typescript
+export type SelectorConditionWords = {
+  op?: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "oneOf" | "range";
+  value?: DatasetScalar;
+  values?: readonly DatasetScalar[];
+  min?: number | string;
+  max?: number | string;
+  inclusive?: boolean;
+  minInclusive?: boolean;
+  maxInclusive?: boolean;
+  oneOf?: never; noneOf?: never; predicate?: never; range?: never;
+};
+/** A condition written in row-filter words, read by filterMarks and highlightMarks as their selector. */
+```
+
+Related types: [`DatasetScalar`](./reference/types/#type-datasetscalar).
+
 ### `SeparateFilledLegendOptions` {#type-separatefilledlegendoptions}
 
  Expand SeparateFilledLegendOptions
@@ -61248,7 +61422,7 @@ export interface SummaryDataOptions {
   aggregates: readonly SummaryAggregateOptions[];
   members?: string;
   weight?: StatisticalWeight;
-  missing?: "error" | "drop";
+  missing?: "error" | "skip" | "drop" | "drop-row" | "omit" | "break";
   /**
    * What a group whose statistic is undefined becomes: a row without that
    * value (the default), a row with the statistic's identity ("identity",
@@ -61331,7 +61505,7 @@ Related types: [`FillPaint`](./reference/types/#type-fillpaint) · [`MarkOutline
 ```typescript
 export type TableColumn = string | {
   readonly key?: RowKey; readonly field: string; readonly label?: string; readonly format?: string; readonly missingText?: string;
-  readonly width?: number | "auto"; readonly align?: "left" | "center" | "right"; readonly wrap?: false | "word" | "character";
+  readonly width?: number | "auto"; readonly align?: "left" | "start" | "center" | "middle" | "right" | "end"; readonly wrap?: false | "word" | "character";
 } & ({ readonly cell?: "text" | "bar" | { readonly type: "text" } | { readonly type: "bar"; readonly domain?: readonly [number, number] };
        readonly footer?: false | ScalarAggregateOperation | TableFooterOptions } |
      { readonly cell: TableSparklineCell; readonly footer?: false | "count" | (Omit<TableFooterOptions, "op"> & { readonly op: "count" }) });
@@ -61345,7 +61519,7 @@ Related types: [`RowKey`](./reference/types/#type-rowkey) · [`ScalarAggregateOp
 
 ```typescript
 export interface TableFooterOptions {
-  readonly op: ScalarAggregateOperation; readonly missing?: "drop" | "error"; readonly empty?: "null" | "identity"; readonly format?: string;
+  readonly op: ScalarAggregateOperation; readonly missing?: "skip" | "drop" | "drop-row" | "omit" | "break" | "error"; readonly empty?: "null" | "identity"; readonly format?: string;
 }
 ```
 
@@ -61372,7 +61546,7 @@ Related types: [`FillPaint`](./reference/types/#type-fillpaint) · [`MarkOutline
 export type TableSparklineCell = {
   readonly type: "sparkline"; readonly x: string; readonly y: string;
   readonly xDomain?: readonly [number, number]; readonly curve?: CurveInterpolation;
-  readonly tension?: number; readonly missing?: "error" | "break";
+  readonly tension?: number; readonly missing?: "error" | "skip" | "drop" | "drop-row" | "omit" | "break";
 } & ({ readonly xType?: "quantitative"; readonly temporalUnit?: never } |
   { readonly xType: "temporal"; readonly temporalUnit?: "year" | "timestamp" }) &
   ({ readonly resolveY?: "shared"; readonly yDomain?: readonly [number, number] } |
@@ -61493,7 +61667,7 @@ export interface TextMarkOptions extends StrokeStyleDetails {
   fontSize?: number;
   fontFamily?: string;
   fontWeight?: string | number;
-  align?: "left" | "right" | "center" | "start" | "end";
+  align?: "left" | "start" | "right" | "end" | "center" | "middle";
   baseline?: "top" | "hanging" | "middle" | "alphabetic" | "ideographic" | "bottom";
   rotation?: RotationInput;
   dx?: number;
@@ -61759,7 +61933,7 @@ export type TimeUnit =
 ```typescript
 type TimeUnitDataBaseOptions = {
   /** Preserve null or absent inputs as null buckets; defaults to strict errors. */
-  missing?: "error" | "null";
+  missing?: "error" | "null" | "empty";
   id: string;
   source?: string;
   field: string;
@@ -61809,7 +61983,7 @@ export interface TitleOptions {
   /** Multiline subtitle with at least one non-empty hard line. */
   subtitle?: string;
   position?: "top" | "bottom" | "left" | "right";
-  align?: "left" | "center" | "right";
+  align?: "left" | "start" | "center" | "middle" | "right" | "end";
   offset?: number | GuideOffsetReset;
   /** Signed logical-pixel shift along the selected edge; defaults to zero. */
   alongOffset?: number | GuideOffsetReset;
@@ -61834,7 +62008,7 @@ Related types: [`GuideOffsetReset`](./reference/types/#type-guideoffsetreset) ·
 ```typescript
 export interface TitleTextStyleOptions {
   /** Local text alignment; omission preserves the native owner default. */
-  align?: "left" | "center" | "right";
+  align?: "left" | "start" | "center" | "middle" | "right" | "end";
   fontStyle?: "normal" | "italic";
   color?: string;
   fontSize?: number;
@@ -61905,7 +62079,7 @@ export interface TrailPlotOptions {
   /** A nonnegative finite pixel width or the name of a field containing one width per sample. */
   readonly width: number | string;
   readonly groupBy?: string | readonly string[] | false;
-  readonly missing?: "error" | "break";
+  readonly missing?: "error" | "skip" | "drop" | "drop-row" | "omit" | "break";
   readonly closed?: boolean; readonly lineJoin?: "miter" | "bevel" | "round";
   readonly lineCap?: "butt" | "square" | "round"; readonly miterLimit?: number;
   readonly fillRule?: "nonzero" | "evenodd"; readonly body?: TrailBodyPaint;
@@ -61937,6 +62111,8 @@ Related types: [`NonPointQuantitativePositionScaleOptions`](./reference/types/#t
 ```typescript
 export interface TreePlotOptions {
   id?: string; layout?: string; origin?: "auto" | readonly [number, number]; clip?: boolean;
+  /** Draw from rows instead of a layout: the dataset, its category field (or fields, outer to inner) and an optional value; the tree fills the plot area. */
+  data?: string; category?: string | readonly string[]; value?: string;
   nodes?: HierarchyNodePaint & { overrides?: readonly (HierarchyNodeTarget & HierarchyNodePaint)[] };
   links?: false | { stroke?: string; strokeWidth?: number; opacity?: number; shadow?: MarkShadow | false }; labels?: false | HierarchyLabelsOptions;
 }
@@ -62246,7 +62422,7 @@ export type WindowOperation =
       as: string;
       frame: WindowFrame;
       minPeriods?: number;
-      missing?: "error" | "skip";
+      missing?: "error" | "skip" | "drop" | "drop-row" | "omit" | "break";
     };
 ```
 
@@ -62377,6 +62553,12 @@ Related types: [`PositionEncodingOptions`](./reference/types/#type-positionencod
 
 ```typescript
 export type YStackMode = StackMode | "center";
+/**
+ * The words each `missing` policy reads as one: a value an action does not
+ * take is read as its neighbour that it does (`skip`, `drop`, `drop-row`,
+ * `omit` and a path's `break` leave a missing value out; `null` and `empty`
+ * keep its place empty).
+ */
 ```
 
 Related types: [`StackMode`](./reference/types/#type-stackmode).

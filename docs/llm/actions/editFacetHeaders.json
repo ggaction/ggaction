@@ -146,6 +146,11 @@
     "editFacetHeaders({ target?, fontSize?, fontFamily?, fontWeight?, color?, offset?, anchor?, role? })"
   ],
   "snippet": "program.editFacetHeaders({ fontSize: 1 })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\": editFacetHeaders requires a composition ChartProgram.",
+      "fix": "Call details.use (facet)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#editfacetheaders"
 }

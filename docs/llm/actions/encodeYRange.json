@@ -112,6 +112,15 @@
     "encodeYRange({ lower, upper, target?, coordinate?, scale?, fieldType?, temporalUnit? })"
   ],
   "snippet": "program.encodeYRange({ lower: \"lower\", upper: \"upper\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\" at \"target\": ranged mark requires an eligible layer, and this chart has none.",
+      "fix": "Call details.use (createAreaMark)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"required-option\" at \"lower\": encodeYRange field must be a non-empty string.",
+      "fix": "Pass one of details.candidates (lower, upper)."
+    }
+  ],
   "route": "/reference/actions/encodings/#encodeyrange"
 }

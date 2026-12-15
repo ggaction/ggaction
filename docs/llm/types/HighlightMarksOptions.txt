@@ -1,4 +1,24 @@
 export interface HighlightMarksOptions {
+  field?: string;
+  channel?: string;
+  property?: string;
+  op?: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "oneOf" | "range" | "min" | "max";
+  value?: DatasetScalar;
+  values?: readonly DatasetScalar[];
+  min?: number | string;
+  max?: number | string;
+  inclusive?: boolean;
+  minInclusive?: boolean;
+  maxInclusive?: boolean;
+  count?: number;
+  groupBy?: string | readonly string[];
+  ties?: "first" | "all";
+  grain?: "item" | "stack";
+  items?: readonly string[];
+  oneOf?: readonly [DatasetScalar, ...DatasetScalar[]];
+  noneOf?: readonly [DatasetScalar];
+  range?: FilterRange;
+  predicate?: FilterComparison;
   fontSize?: number;
   id?: string;
   target?: string;

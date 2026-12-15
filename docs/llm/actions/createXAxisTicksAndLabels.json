@@ -116,6 +116,15 @@
     "createXAxisTicksAndLabels({ target?, scale?, position?, count?, rounding?, values?, ticks?, labels? })"
   ],
   "snippet": "program.createXAxisTicksAndLabels({})",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"incompatible-resource\", reason \"unsupported-request\" (from createXAxisTicks): Axis ticks require a supported resolved scale and Canvas bounds.",
+      "fix": "State the option details.optionPath names, or the resource the action needs first."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createXAxisTicksAndLabels option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, scale, position, count, ...)."
+    }
+  ],
   "route": "/reference/actions/guides/#createxaxisticksandlabels"
 }

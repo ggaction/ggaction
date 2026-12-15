@@ -11,7 +11,7 @@ export interface DatasetBinTransform {
   readonly includeEmpty: boolean;
   readonly members: boolean;
   readonly weight?: StatisticalWeight;
-  readonly missing?: "error" | "drop";
+  readonly missing?: "error" | "skip" | "drop" | "drop-row" | "omit" | "break";
   readonly as: {
     readonly lower: string;
     readonly upper: string;

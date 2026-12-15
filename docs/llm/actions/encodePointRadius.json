@@ -81,6 +81,15 @@
     "encodePointRadius({ target?, conditions?, otherwise?, value? })"
   ],
   "snippet": "program.encodePointRadius({ value: 4 })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\" at \"target\" (from encodeRadius): point mark requires an eligible layer, and this chart has none.",
+      "fix": "Call details.use (createPointMark)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\" (from encodeRadius): Unknown encodeRadius option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (value, target)."
+    }
+  ],
   "route": "/reference/actions/encodings/#encodepointradius"
 }

@@ -171,6 +171,15 @@
     "createGraticule({ id?, coordinate?, target?, capacity?, fill?, stepDeg?, extentDeg?, precisionDeg? })"
   ],
   "snippet": "program.createGraticule({ id: \"grid\", stepDeg: [20, 20] })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\": An explicit Geo coordinate is required unless one exists.",
+      "fix": "Call details.use (createCoordinate)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createGraticule option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, coordinate, capacity, stepDeg, ...)."
+    }
+  ],
   "route": "/reference/actions/marks/#creategraticule"
 }

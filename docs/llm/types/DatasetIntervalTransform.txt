@@ -3,7 +3,7 @@ export type DatasetIntervalTransform = {
   field: string;
   groupBy: readonly string[];
   as: DatasetIntervalOutputFields;
-  missing?: "error" | "drop";
+  missing?: "error" | "skip" | "drop" | "drop-row" | "omit" | "break";
 } & (
   | {
       center: "mean";

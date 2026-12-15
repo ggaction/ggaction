@@ -25,6 +25,7 @@
     "idOptions": [
       "id",
       "layout",
+      "data",
       "target"
     ]
   },
@@ -49,6 +50,10 @@
     {
       "input": "origin",
       "strategy": "documented-auto"
+    },
+    {
+      "input": "data",
+      "strategy": "explicit-current-unique-or-error"
     },
     {
       "input": "target",
@@ -88,6 +93,21 @@
       "type": "boolean | undefined"
     },
     {
+      "name": "data",
+      "required": false,
+      "type": "string | undefined"
+    },
+    {
+      "name": "category",
+      "required": false,
+      "type": "string | readonly string[] | undefined"
+    },
+    {
+      "name": "value",
+      "required": false,
+      "type": "string | undefined"
+    },
+    {
       "name": "nodes",
       "required": false,
       "type": "(HierarchyNodePaint & { overrides?: readonly (HierarchyNodeTarget & HierarchyNodePaint)[] | undefined; }) | undefined"
@@ -109,9 +129,18 @@
     }
   ],
   "callPatterns": [
-    "createTreePlot({ id?, target?, layout?, origin?, clip?, nodes?, links?, labels? })"
+    "createTreePlot({ id?, data?, target?, layout?, origin?, clip?, category?, value? })"
   ],
   "snippet": "program.createTreePlot({ id: \"tree\", layout: \"tree-layout\", labels: {} })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\" (from layoutHierarchy): An explicit hierarchy id is required unless one eligible resource exists.",
+      "fix": "Call details.use (createHierarchyData)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createTreePlot option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, layout, data, category, ...)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#createtreeplot"
 }

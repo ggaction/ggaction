@@ -94,7 +94,7 @@
     {
       "name": "align",
       "required": false,
-      "type": "\"center\" | \"left\" | \"right\" | undefined"
+      "type": "\"center\" | \"end\" | \"left\" | \"middle\" | \"right\" | \"start\" | undefined"
     },
     {
       "name": "offset",
@@ -161,6 +161,15 @@
     "createRadialAxisLabels({ scale?, coordinate?, target?, align?, offset?, format?, color?, fontSize? })"
   ],
   "snippet": "program.createRadialAxisLabels({})",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\": createRadialAxisLabels requires a stored radius encoding.",
+      "fix": "Call details.use (switchMark)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createRadialAxisLabels option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (scale, coordinate, angle, count, ...)."
+    }
+  ],
   "route": "/reference/actions/guides/#createradialaxislabels"
 }

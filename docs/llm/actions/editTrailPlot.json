@@ -101,7 +101,7 @@
     {
       "name": "missing",
       "required": false,
-      "type": "\"break\" | \"error\" | undefined"
+      "type": "\"break\" | \"drop\" | \"drop-row\" | \"error\" | \"omit\" | \"skip\" | undefined"
     },
     {
       "name": "closed",
@@ -193,6 +193,11 @@
     "editTrailPlot({ target?, data?, coordinate?, width?, groupBy?, missing?, closed?, lineJoin? })"
   ],
   "snippet": "program.editTrailPlot({ target: \"trail\", width: 12 })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editTrailPlot option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, data, coordinate, x, ...)."
+    }
+  ],
   "route": "/reference/actions/marks/#edittrailplot"
 }

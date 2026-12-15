@@ -162,6 +162,11 @@
     "editGraticule({ coordinate?, target?, stroke?, strokeWidth?, opacity?, clip?, lineCap?, lineJoin? })"
   ],
   "snippet": "program.editGraticule({ target: \"grid\", opacity: 0.7 })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editGraticule option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, coordinate, capacity, stepDeg, ...)."
+    }
+  ],
   "route": "/reference/actions/marks/#editgraticule"
 }

@@ -69,6 +69,15 @@
     "removeData({ id, target? })"
   ],
   "snippet": "program.removeData({ id: \"unusedData\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-value\", reason \"bad-value\": removeData id must contain only letters, numbers, _ or - and must not be empty.",
+      "fix": "Pass id of letters, numbers, _ or -."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown removeData option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#removedata"
 }

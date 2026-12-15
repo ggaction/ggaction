@@ -110,6 +110,11 @@
     "editCalendarPlot({ target?, coordinate?, layout?, clip?, color?, cells?, monthBoundary?, labels? })"
   ],
   "snippet": "program.editCalendarPlot({ target: \"calendar\", cells: { opacity: 0.5 } })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editCalendarPlot option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, layout, coordinate, color, ...)."
+    }
+  ],
   "route": "/reference/actions/marks/#editcalendarplot"
 }

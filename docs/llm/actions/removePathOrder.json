@@ -62,6 +62,11 @@
     "removePathOrder({ target? })"
   ],
   "snippet": "program.removePathOrder({})",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown removePathOrder option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target)."
+    }
+  ],
   "route": "/reference/actions/encodings/#removepathorder"
 }

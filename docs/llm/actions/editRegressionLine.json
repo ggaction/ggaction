@@ -4,7 +4,7 @@
   "layer": "user-facing",
   "domain": "statistics",
   "summary": "Edits regression line, including settings for fitted curve.",
-  "signature": "editRegressionLine(options: TargetedOptions<StrokeStyleDetails & { target?: string; strokeWidth?: number; curve?: CurveInterpolation; }>): ChartProgram;",
+  "signature": "editRegressionLine(options: TargetedOptions<StrokeStyleDetails & { target?: string; /** The line's colour; `color` is read as the same word. */ stroke?: string; color?: string; strokeWidth?: number; curve?: CurveInterpolation; }>): ChartProgram;",
   "intents": [
     "edit regression line",
     "edit",
@@ -82,6 +82,16 @@
       "type": "string | ActionTargetList | ScopedActionTarget | undefined"
     },
     {
+      "name": "stroke",
+      "required": false,
+      "type": "string | undefined"
+    },
+    {
+      "name": "color",
+      "required": false,
+      "type": "string | undefined"
+    },
+    {
       "name": "strokeWidth",
       "required": false,
       "type": "number | undefined"
@@ -93,9 +103,18 @@
     }
   ],
   "callPatterns": [
-    "editRegressionLine({ target?, lineCap?, lineJoin?, miterLimit?, strokeWidth?, curve? })"
+    "editRegressionLine({ target?, lineCap?, lineJoin?, miterLimit?, stroke?, color?, strokeWidth?, curve? })"
   ],
   "snippet": "program.editRegressionLine({ lineCap: \"butt\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\" at \"target\": regression line requires an eligible layer, and this chart has none.",
+      "fix": "Call details.use (createRegressionLine)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editRegressionLine option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, stroke, color, strokeWidth, ...)."
+    }
+  ],
   "route": "/reference/actions/statistics/#editregressionline"
 }

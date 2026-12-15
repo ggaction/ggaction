@@ -1,0 +1,6 @@
+export type FilterConditionWords = { field?: string; op?: never } & FilterModeOptions;
+/**
+ * Without `id` the filtered rows are named from their source
+ * (`<source>Filtered`). `target` names a plot drawn from the source, which is
+ * then drawn from the filtered rows.
+ */

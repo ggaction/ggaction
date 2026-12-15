@@ -109,6 +109,11 @@
     "editRadialAxis({ target?, title?, visible?, angle?, line?, ticks?, labels?, ticksAndLabels? })"
   ],
   "snippet": "program.editRadialAxis({ title: { text: \"Radius\" } })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editRadialAxis option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (angle, line, ticks, labels, ...)."
+    }
+  ],
   "route": "/reference/actions/guides/#editradialaxis"
 }

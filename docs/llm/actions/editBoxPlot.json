@@ -152,6 +152,11 @@
     "editBoxPlot({ target?, data?, coordinate?, color?, summary?, x?, y?, whisker? })"
   ],
   "snippet": "program.editBoxPlot({ data: \"data-1\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\": No box-plot owner is available.",
+      "fix": "Call details.use (createBoxPlot)."
+    }
+  ],
   "route": "/reference/actions/statistics/#editboxplot"
 }

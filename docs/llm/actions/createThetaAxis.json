@@ -108,6 +108,15 @@
     "createThetaAxis({ scale?, coordinate?, target?, ticksAndLabels?, line?, title? })"
   ],
   "snippet": "program.createThetaAxis({})",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\": createThetaAxis requires a stored theta encoding.",
+      "fix": "Call details.use (switchMark)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createThetaAxis option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (scale, coordinate, line, ticksAndLabels, ...)."
+    }
+  ],
   "route": "/reference/actions/guides/#createthetaaxis"
 }

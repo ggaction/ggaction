@@ -162,6 +162,11 @@
     "editErrorBar({ target?, data?, x?, y?, xOffset?, yOffset?, groupBy?, caps? })"
   ],
   "snippet": "program.editErrorBar({ opacity: 0.6 })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editErrorBar option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, data, x, y, ...)."
+    }
+  ],
   "route": "/reference/actions/statistics/#editerrorbar"
 }

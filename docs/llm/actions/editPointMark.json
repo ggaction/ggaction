@@ -141,6 +141,11 @@
     "editPointMark({ target?, lineCap?, lineJoin?, miterLimit?, maxItems?, blend?, shadow?, clip? })"
   ],
   "snippet": "program.editPointMark({ fill: \"#f28e2b\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editPointMark option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (blend, target, maxItems, clip, ...)."
+    }
+  ],
   "route": "/reference/actions/marks/#editpointmark"
 }

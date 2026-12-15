@@ -92,7 +92,7 @@
     {
       "name": "align",
       "required": false,
-      "type": "\"center\" | \"left\" | \"right\" | undefined"
+      "type": "\"center\" | \"end\" | \"left\" | \"middle\" | \"right\" | \"start\" | undefined"
     },
     {
       "name": "text",
@@ -149,6 +149,15 @@
     "createRadialAxisTitle({ scale?, coordinate?, target?, position?, align?, text?, offset?, color? })"
   ],
   "snippet": "program.createRadialAxisTitle({})",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\": createRadialAxisTitle requires a stored radius encoding.",
+      "fix": "Call details.use (switchMark)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createRadialAxisTitle option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (scale, coordinate, angle, text, ...)."
+    }
+  ],
   "route": "/reference/actions/guides/#createradialaxistitle"
 }

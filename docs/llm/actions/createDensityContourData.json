@@ -135,6 +135,15 @@
     "createDensityContourData({ x, y, grid, normalization, estimator, id, thresholds, data? })"
   ],
   "snippet": "program.createDensityContourData({ id: \"density\", data: \"points\", x: \"x\", y: \"y\", grid: { origin: [0, 0], dx: 1, dy: 1, width: 2, height: 2 }, estimator: \"histogram\", normalization: \"count\", thresholds: [0, 1] })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-value\", reason \"bad-value\": Contour id must contain only letters, numbers, _ or - and must not be empty.",
+      "fix": "Pass id of letters, numbers, _ or -."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createDensityContourData option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, data, thresholds, x, ...)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#createdensitycontourdata"
 }

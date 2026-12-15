@@ -61,6 +61,11 @@
     "removeStatisticalReference({ target? })"
   ],
   "snippet": "program.removeStatisticalReference({})",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown removeStatisticalReference option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target)."
+    }
+  ],
   "route": "/reference/actions/marks/#removestatisticalreference"
 }

@@ -61,6 +61,11 @@
     "removeAnnotation({ target? })"
   ],
   "snippet": "program.removeAnnotation({})",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown removeAnnotation option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target)."
+    }
+  ],
   "route": "/reference/actions/marks/#removeannotation"
 }

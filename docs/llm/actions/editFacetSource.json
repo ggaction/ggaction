@@ -80,6 +80,11 @@
     "editFacetSource({ target?, program?, action? })"
   ],
   "snippet": "program.editFacetSource({ program: chart().createCanvas({}).createData({ values: [] }) })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\": editFacetSource requires a composition ChartProgram.",
+      "fix": "Call details.use (facet)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#editfacetsource"
 }

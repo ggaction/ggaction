@@ -125,6 +125,15 @@
     "createNormalizedData({ id, field, as, method, source?, target?, groupBy?, zeroDenominator? })"
   ],
   "snippet": "program.createNormalizedData({ id: \"normalized\", field: \"amount\", as: \"share\", method: \"share\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-value\", reason \"bad-value\": Normalized dataset id must contain only letters, numbers, _ or - and must not be empty.",
+      "fix": "Pass id of letters, numbers, _ or -."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createNormalizedData option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, source, field, as, ...)."
+    }
+  ],
   "route": "/reference/actions/statistics/#createnormalizeddata"
 }

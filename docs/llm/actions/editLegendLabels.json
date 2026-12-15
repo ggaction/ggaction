@@ -77,7 +77,7 @@
     {
       "name": "align",
       "required": false,
-      "type": "\"center\" | \"left\" | \"right\" | undefined"
+      "type": "\"center\" | \"end\" | \"left\" | \"middle\" | \"right\" | \"start\" | undefined"
     },
     {
       "name": "offset",
@@ -114,6 +114,11 @@
     "editLegendLabels({ target?, channel?, align?, offset?, color?, fontSize?, fontFamily?, fontWeight? })"
   ],
   "snippet": "program.editLegendLabels({ channel: \"color\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editLegendLabels option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, channel, offset, color, ...)."
+    }
+  ],
   "route": "/reference/actions/guides/#editlegendlabels"
 }

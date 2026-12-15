@@ -79,6 +79,15 @@
     "editGeoRouteData({ target?, routes?, coordinateKind? })"
   ],
   "snippet": "program.editGeoRouteData({ target: \"routeGeometry\", routes: \"routes\", coordinateKind: \"geographic\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\": An explicit geometry id is required unless one eligible source exists.",
+      "fix": "Call details.use (createGeometryData)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editGeoRouteData option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, routes, coordinateKind)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#editgeoroutedata"
 }

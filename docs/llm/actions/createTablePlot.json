@@ -172,6 +172,15 @@
     "createTablePlot({ columns, id?, data?, coordinate?, target?, sortBy?, rowLimit?, rowHeight? })"
   ],
   "snippet": "program.createTablePlot({ columns: [\"name\", { field: \"value\", cell: \"bar\", footer: \"sum\" }] })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"required-option\" at \"columns\": Table requires columns.",
+      "fix": "Pass one of details.candidates (columns)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createTablePlot option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, data, coordinate, color, ...)."
+    }
+  ],
   "route": "/reference/actions/marks/#createtableplot"
 }

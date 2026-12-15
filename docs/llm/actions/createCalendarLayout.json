@@ -88,7 +88,7 @@
     {
       "name": "missing",
       "required": true,
-      "type": "\"empty\" | \"omit\""
+      "type": "\"break\" | \"drop\" | \"drop-row\" | \"empty\" | \"null\" | \"omit\" | \"skip\""
     },
     {
       "name": "date",
@@ -125,6 +125,15 @@
     "createCalendarLayout({ start, end, timeZone, weekStartsOn, missing, date, aggregate, id? })"
   ],
   "snippet": "program.createCalendarLayout({ id: \"days\", date: \"date\", value: \"value\", start: \"2024-01-01\", end: \"2024-12-31\", timeZone: \"UTC\", weekStartsOn: 1, aggregate: \"sum\", missing: \"empty\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-value\", reason \"bad-value\": Calendar date field must be a non-empty string.",
+      "fix": "Pass non-empty string."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createCalendarLayout option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, data, date, value, ...)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#createcalendarlayout"
 }

@@ -162,6 +162,11 @@
     "createLineMark({ id?, data?, target?, lineCap?, lineJoin?, miterLimit?, blend?, shadow? })"
   ],
   "snippet": "program.createLineMark({})",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createLineMark option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (blend, shadow, clip, missing, ...)."
+    }
+  ],
   "route": "/reference/actions/marks/#createlinemark"
 }

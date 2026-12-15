@@ -66,6 +66,11 @@
     "reorderCompositionChildren({ order, target? })"
   ],
   "snippet": "program.reorderCompositionChildren({ order: [\"detail\", \"overview\"] })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\": reorderCompositionChildren requires a composition ChartProgram.",
+      "fix": "Call details.use (hconcat)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#reordercompositionchildren"
 }

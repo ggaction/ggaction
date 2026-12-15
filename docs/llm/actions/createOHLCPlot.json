@@ -187,6 +187,15 @@
     "createOHLCPlot({ x, low, high, open, close, id?, data?, coordinate? })"
   ],
   "snippet": "program.createOHLCPlot({ x: \"date\", low: \"low\", high: \"high\", open: \"open\", close: \"close\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-value\", reason \"bad-value\": OHLC open field must be a non-empty string.",
+      "fix": "Pass non-empty string."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createOHLCPlot option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, data, coordinate, x, ...)."
+    }
+  ],
   "route": "/reference/actions/marks/#createohlcplot"
 }

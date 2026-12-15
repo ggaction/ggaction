@@ -92,6 +92,11 @@
     "insertCompositionChild({ program, id?, before?, after?, target? })"
   ],
   "snippet": "program.insertCompositionChild({ id: \"detail\", program: chart().createCanvas({}).createData({ values: [] }), after: \"overview\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\": insertCompositionChild requires a composition ChartProgram.",
+      "fix": "Call details.use (hconcat)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#insertcompositionchild"
 }

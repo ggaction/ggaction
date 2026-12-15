@@ -115,6 +115,15 @@
     "createPivotData({ id, field, source?, target?, groupBy?, columns?, fill?, op? })"
   ],
   "snippet": "program.createPivotData({ id: \"wide\", field: \"category\", value: \"amount\", op: \"sum\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-value\", reason \"bad-value\": Pivot dataset id must contain only letters, numbers, _ or - and must not be empty.",
+      "fix": "Pass id of letters, numbers, _ or -."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createPivotData option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, source, field, value, ...)."
+    }
+  ],
   "route": "/reference/actions/statistics/#createpivotdata"
 }

@@ -80,7 +80,8 @@
     {
       "name": "dependents",
       "required": false,
-      "type": "DerivedDataDependents | undefined"
+      "type": "DerivedDataDependents | undefined",
+      "advanced": true
     },
     {
       "name": "field",
@@ -120,12 +121,12 @@
     {
       "name": "missing",
       "required": false,
-      "type": "\"drop\" | \"error\" | undefined"
+      "type": "\"break\" | \"drop\" | \"drop-row\" | \"error\" | \"omit\" | \"skip\" | undefined"
     },
     {
       "name": "as",
       "required": false,
-      "type": "readonly [string, string] | undefined"
+      "type": "{ value?: string | undefined; density?: string | undefined; } | readonly [string, string] | undefined"
     },
     {
       "name": "weight",
@@ -137,6 +138,15 @@
     "editDensityData({ target?, dependents?, field?, groupBy?, bandwidth?, extent?, steps?, kernel? })"
   ],
   "snippet": "program.editDensityData({ target: \"density\", steps: 64 })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\": editDensityData requires target.",
+      "fix": "Call details.use (createDensityData)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editDensityData option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, dependents, field, groupBy, ...)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#editdensitydata"
 }

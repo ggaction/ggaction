@@ -100,6 +100,15 @@
     "createLayerPlot({ plot, id?, source?, target?, placement? })"
   ],
   "snippet": "program.createLayerPlot({ source: \"points\", plot: { action: \"createBoxPlot\" } })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"required-option\" at \"plot\": Layer plot options must be a plain object.",
+      "fix": "Pass one of details.candidates (plot)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createLayerPlot option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, source, plot, placement)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#createlayerplot"
 }

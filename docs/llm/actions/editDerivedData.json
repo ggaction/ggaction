@@ -68,13 +68,23 @@
     {
       "name": "dependents",
       "required": false,
-      "type": "DerivedDataDependents | undefined"
+      "type": "DerivedDataDependents | undefined",
+      "advanced": true
     }
   ],
   "callPatterns": [
     "editDerivedData({ target, definition, dependents? })"
   ],
   "snippet": "program.editDerivedData({ target: \"computed\", definition: { type: \"computed\", as: \"result\", expression: { field: \"value\" } } })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\" at \"target\": editDerivedData requires target.",
+      "fix": "Call details.use (createDerivedData)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editDerivedData option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, definition, dependents)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#editderiveddata"
 }

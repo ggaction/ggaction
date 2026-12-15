@@ -187,12 +187,13 @@
     {
       "name": "sourceBinding",
       "required": false,
-      "type": "\"fixed\" | \"follow\" | undefined"
+      "type": "\"fixed\" | \"follow\" | undefined",
+      "advanced": true
     },
     {
       "name": "missing",
       "required": false,
-      "type": "\"drop\" | \"error\" | undefined"
+      "type": "\"break\" | \"drop\" | \"drop-row\" | \"error\" | \"omit\" | \"skip\" | undefined"
     },
     {
       "name": "band",
@@ -219,6 +220,15 @@
     "createRegressionPlot({ x, y, method? })"
   ],
   "snippet": "program.createRegressionPlot({ x: \"x\", y: \"y\", groupBy: false })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-value\", reason \"bad-value\": createRegressionPlot x must be a field string or a plain object.",
+      "fix": "Pass field name or object."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createRegressionPlot option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, data, coordinate, x, ...)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#createregressionplot"
 }

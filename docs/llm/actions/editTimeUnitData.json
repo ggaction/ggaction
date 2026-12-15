@@ -68,12 +68,13 @@
     {
       "name": "dependents",
       "required": false,
-      "type": "DerivedDataDependents | undefined"
+      "type": "DerivedDataDependents | undefined",
+      "advanced": true
     },
     {
       "name": "missing",
       "required": false,
-      "type": "\"error\" | \"null\" | undefined"
+      "type": "\"empty\" | \"error\" | \"null\" | undefined"
     },
     {
       "name": "field",
@@ -115,6 +116,15 @@
     "editTimeUnitData({ target?, dependents?, missing?, field?, temporalUnit?, as?, timeZone?, unit? })"
   ],
   "snippet": "program.editTimeUnitData({ target: \"buckets\", unit: \"month\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\": editTimeUnitData requires target.",
+      "fix": "Call details.use (createTimeUnitData)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editTimeUnitData option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, dependents, field, unit, ...)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#edittimeunitdata"
 }

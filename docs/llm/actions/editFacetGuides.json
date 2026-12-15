@@ -85,6 +85,11 @@
     "editFacetGuides({ target?, axes?, legend? })"
   ],
   "snippet": "program.editFacetGuides({ axes: \"each\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\": editFacetGuides requires a composition ChartProgram.",
+      "fix": "Call details.use (facet)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#editfacetguides"
 }

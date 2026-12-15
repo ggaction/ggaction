@@ -128,6 +128,11 @@
     "createCanvas({ target?, width?, height?, background?, margin?, responsive?, plot?, layout? })"
   ],
   "snippet": "program.createCanvas({})",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createCanvas option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (width, height, background, margin, ...)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#createcanvas"
 }

@@ -73,6 +73,11 @@
     "removeMark({ target? })"
   ],
   "snippet": "program.removeMark({})",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown removeMark option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target)."
+    }
+  ],
   "route": "/reference/actions/marks/#removemark"
 }

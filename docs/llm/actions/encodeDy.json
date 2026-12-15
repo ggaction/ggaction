@@ -93,6 +93,15 @@
     "encodeDy({ target?, value })"
   ],
   "snippet": "program.encodeDy({ value: 8 })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"bad-option\": encodeDy requires exactly one of field or value.",
+      "fix": "Pass one of details.candidates (field, value)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown encodeDy option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, field, value)."
+    }
+  ],
   "route": "/reference/actions/encodings/#encodedy"
 }

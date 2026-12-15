@@ -177,8 +177,8 @@ interface ChartProgramActions {
   editArcMark(options: TargetedOptions<StrokeStyleDetails & { blend?: BlendMode; shadow?: MarkShadow | false; target?: string; innerRadius?: ArcInnerRadius; padAngle?: number; fill?: FillPaint; outline?: MarkOutline | false; opacity?: number; stroke?: string | false; strokeWidth?: number; }>): ChartProgram;
   createRectMark(options?: TargetedOptions<RectMarkOptions>): ChartProgram;
   editRectMark(options: TargetedOptions<EditRectMarkOptions>): ChartProgram;
-  createRuleMark(options?: TargetedOptions<{ clip?: boolean; id?: string; data?: string; missing?: "error" | "skip" } & RuleStyleOptions>): ChartProgram;
-  editRuleMark(options: TargetedOptions<{ clip?: boolean; target?: string; missing?: "error" | "skip" } & RuleStyleOptions>): ChartProgram;
+  createRuleMark(options?: TargetedOptions<{ clip?: boolean; id?: string; data?: string; missing?: "error" | "skip" | "drop" | "drop-row" | "omit" | "break" } & RuleStyleOptions>): ChartProgram;
+  editRuleMark(options: TargetedOptions<{ clip?: boolean; target?: string; missing?: "error" | "skip" | "drop" | "drop-row" | "omit" | "break" } & RuleStyleOptions>): ChartProgram;
   createTextMark(options?: TargetedOptions<TextMarkOptions>): ChartProgram;
   createTextPlot(options: TargetedOptions<CreateTextPlotOptions>): ChartProgram;
   createMarkLabels(options?: TargetedOptions<CreateMarkLabelsOptions>): ChartProgram;
@@ -392,7 +392,7 @@ interface ChartProgramActions {
   createRegressionBand(options: TargetedOptions<CreateRegressionBandOptions>): ChartProgram;
   editRegressionBand(options: TargetedOptions<StrokeStyleDetails & { target?: string; color?: string; opacity?: number; stroke?: string | false; strokeWidth?: number; curve?: CurveInterpolation; }>): ChartProgram;
   createRegressionLine(options: TargetedOptions<CreateRegressionLineOptions>): ChartProgram;
-  editRegressionLine(options: TargetedOptions<StrokeStyleDetails & { target?: string; strokeWidth?: number; curve?: CurveInterpolation; }>): ChartProgram;
+  editRegressionLine(options: TargetedOptions<StrokeStyleDetails & { target?: string; /** The line's colour; `color` is read as the same word. */ stroke?: string; color?: string; strokeWidth?: number; curve?: CurveInterpolation; }>): ChartProgram;
   editCompositionLayout(options: TargetedOptions<EditCompositionLayoutOptions>): ChartProgram;
   replaceCompositionChild(options: TargetedOptions<ReplaceCompositionChildOptions>): ChartProgram;
   insertCompositionChild(options: TargetedOptions<InsertCompositionChildOptions>): ChartProgram;
@@ -861,7 +861,7 @@ Related types: [`CartesianAxisLabelStyleOptions`](#type-cartesianaxislabelstyleo
 ```typescript
 export interface AxisLabelStyleOptions {
   /** Local text alignment; omission preserves the native owner default. */
-  align?: "left" | "center" | "right";
+  align?: "left" | "start" | "center" | "middle" | "right" | "end";
   offset?: number | GuideOffsetReset;
   format?: AxisFormat;
   color?: string;
@@ -985,7 +985,7 @@ export interface AxisTitleOptions<P extends string> {
   target?: string;
   /** Signed logical pixels: positive right for x, down for y, independent of scale reversal. */
   alongOffset?: number | GuideOffsetReset;
-  align?: "left" | "center" | "right";
+  align?: "left" | "start" | "center" | "middle" | "right" | "end";
   /** Defaults to error; allow permits only this title to intersect its own axis labels. */
   overlap?: "error" | "allow";
   baseline?: "top" | "hanging" | "middle" | "alphabetic" | "ideographic" | "bottom";
@@ -1432,7 +1432,7 @@ export type BinDataOptions = {
   includeEmpty?: boolean;
   members?: boolean;
   weight?: StatisticalWeight;
-  missing?: "error" | "drop";
+  missing?: "error" | "skip" | "drop" | "drop-row" | "omit" | "break";
   as?: BinDataOutputFields;
 } & BinDataMode;
 ```
@@ -1867,7 +1867,7 @@ export interface CalendarDayDomain {
 ```typescript
 export interface CalendarDayOptions {
   readonly start: string; readonly end: string; readonly timeZone: string;
-  readonly weekStartsOn: 0 | 1 | 2 | 3 | 4 | 5 | 6; readonly missing: "empty" | "omit";
+  readonly weekStartsOn: 0 | 1 | 2 | 3 | 4 | 5 | 6; readonly missing: "null" | "empty" | "skip" | "drop" | "drop-row" | "omit" | "break";
 }
 ```
 
@@ -1942,6 +1942,15 @@ export interface CalendarPlotOptions {
   readonly color?: false | ContinuousColorScaleOptions | DiscretizedColorScaleOptions;
   readonly cells?: CalendarCellPaint; readonly monthBoundary?: false | CalendarBoundaryPaint;
   readonly labels?: false | Readonly<Partial<Record<CalendarLabelRole, false | CalendarLabelPaint>>>;
+  /**
+   * Draw from rows instead of a layout: the date field, an optional value
+   * (summed per day; without one each day counts its rows) and the calendar
+   * options createCalendarLayout takes, which default to the rows' first to
+   * last date in UTC weeks from Sunday.
+   */
+  readonly data?: string; readonly date?: string; readonly value?: string; readonly start?: string; readonly end?: string;
+  readonly timeZone?: string; readonly weekStartsOn?: number; readonly aggregate?: "count" | "sum" | "mean" | "median" | "min" | "max";
+  readonly missing?: "null" | "empty" | "skip" | "drop" | "drop-row" | "omit" | "break";
 }
 ```
 
@@ -2034,7 +2043,7 @@ export interface CartesianAxisLabelStyleOptions extends AxisLabelStyleOptions {
   /** Opt-in measured fallback on any Canvas; true is the default, false removes it. */
   responsive?: boolean | "auto" | ResponsiveLabelOptions;
   /** Local text alignment before rotation; omitted edits retain existing intent. */
-  align?: "left" | "center" | "right";
+  align?: "left" | "start" | "center" | "middle" | "right" | "end";
   /** Typed raw-tick color overrides; missing entries use color. Auto removes the map. */
   colorMap?: CartesianAxisLabelColorMap | "auto";
   /** Keep unrotated label bounds inside the mapped axis span; defaults to false. */
@@ -2706,7 +2715,7 @@ Related types: [`CompletePolarAxisOptions`](#type-completepolaraxisoptions) · [
 <summary>Expand CompositionAlign</summary>
 
 ```typescript
-export type CompositionAlign = "start" | "center" | "end";
+export type CompositionAlign = "left" | "start" | "center" | "middle" | "right" | "end";
 ```
 
 </details>
@@ -3430,7 +3439,8 @@ export interface CreateDensityPlotOwnOptions {
   kernel?: DensityKernel;
   normalization?: DensityNormalization;
   weight?: StatisticalWeight;
-  as?: readonly [string, string];
+  /** Output fields [value, density], or by role: { value, density }. */
+  as?: readonly [string, string] | { value?: string; density?: string };
   densityChannel?: "x" | "y";
   valueScale?: NonPointQuantitativePositionScaleOptions;
   densityScale?: NonPointZeroSupportingPositionScaleOptions;
@@ -3572,7 +3582,7 @@ export interface CreateECDFPlotOwnOptions {
   field: string;
   groupBy?: string | readonly [string, ...string[]];
   weight?: string;
-  missing?: "drop" | "error";
+  missing?: "skip" | "drop" | "drop-row" | "omit" | "break" | "error";
   as?: ECDFOutputFields;
   color?: string | LineCategoricalColorChannel;
   line?: StrokeStyleDetails & { clip?: boolean; strokeWidth?: number; stroke?: string; opacity?: number };
@@ -4090,7 +4100,7 @@ export type CreateOverlayOptions = {
   source?: string;
   basis?: "visibleItems";
   series?: "source" | "total";
-  missing?: "break" | "connect";
+  missing?: "skip" | "drop" | "drop-row" | "omit" | "break" | "connect";
   orderBy?: "x" | "y";
 } & ({ type?: "line"; line?: OverlayLineAppearance; point?: never } |
   { type: "point"; point?: OverlayPointAppearance; line?: never });
@@ -4343,11 +4353,12 @@ export type CreateRadarPlotOwnOptions = {
   data?: string;
   coordinate?: string;
   groupBy?: string | readonly [string, ...string[]];
+  /** The axes in order, or a direction that sorts them by name. */
   order?: readonly [
     RadarCategoryValue,
     RadarCategoryValue,
     ...RadarCategoryValue[]
-  ];
+  ] | "ascending" | "descending";
   color?: LineCategoricalColorChannel;
   strokeDash?: NonCartesianStrokeDashChannel;
   line?: Omit<NonNullable<CreateLinePlotOptions["line"]>, "clip" | "missing" | "closed" | "curve" | "tension"> & {
@@ -5270,7 +5281,7 @@ export interface DatasetBinTransform {
   readonly includeEmpty: boolean;
   readonly members: boolean;
   readonly weight?: StatisticalWeight;
-  readonly missing?: "error" | "drop";
+  readonly missing?: "error" | "skip" | "drop" | "drop-row" | "omit" | "break";
   readonly as: {
     readonly lower: string;
     readonly upper: string;
@@ -5350,7 +5361,7 @@ export interface DatasetDensityTransform {
   kernel?: DensityKernel;
   normalization?: DensityNormalization;
   weight?: StatisticalWeight;
-  missing?: "error" | "drop";
+  missing?: "error" | "skip" | "drop" | "drop-row" | "omit" | "break";
   as: readonly [string, string];
   resolve: "shared";
   placement?: {
@@ -5419,7 +5430,7 @@ export interface DatasetECDFTransform {
   readonly field: string;
   readonly groupBy: readonly string[];
   readonly weight?: string;
-  readonly missing: "drop" | "error";
+  readonly missing: "skip" | "drop" | "drop-row" | "omit" | "break" | "error";
   readonly as: Readonly<ECDFOutputFields>;
   readonly resolved?: {
     readonly groups: readonly DatasetECDFResolvedGroup[];
@@ -5601,7 +5612,7 @@ export type DatasetIntervalTransform = {
   field: string;
   groupBy: readonly string[];
   as: DatasetIntervalOutputFields;
-  missing?: "error" | "drop";
+  missing?: "error" | "skip" | "drop" | "drop-row" | "omit" | "break";
 } & (
   | {
       center: "mean";
@@ -5793,7 +5804,7 @@ export type DatasetRegressionTransform = {
       confidence?: never;
       interval?: never;
     }
-) & { readonly predict?: RegressionPredictOptions; readonly missing?: "error" | "drop" };
+) & { readonly predict?: RegressionPredictOptions; readonly missing?: "error" | "skip" | "drop" | "drop-row" | "omit" | "break" };
 ```
 
 </details>
@@ -5894,7 +5905,7 @@ export interface DatasetSummaryTransform {
   aggregates: readonly SummaryAggregateOptions[];
   members?: string;
   weight?: StatisticalWeight;
-  missing?: "error" | "drop";
+  missing?: "error" | "skip" | "drop" | "drop-row" | "omit" | "break";
   empty?: "null" | "identity" | "omit";
 }
 ```
@@ -5934,7 +5945,7 @@ Related types: [`DatasetTimeUnitTransformBase`](#type-datasettimeunittransformba
 
 ```typescript
 type DatasetTimeUnitTransformBase = {
-  readonly missing?: "error" | "null";
+  readonly missing?: "error" | "null" | "empty";
   readonly type: "timeUnit";
   readonly field: string;
   readonly temporalUnit?: TemporalInputUnit;
@@ -6020,7 +6031,7 @@ export type DatasetWindowOperation =
             };
           };
       readonly minPeriods: number;
-      readonly missing: "error" | "skip";
+      readonly missing: "error" | "skip" | "drop" | "drop-row" | "omit" | "break";
     };
 ```
 
@@ -6127,8 +6138,9 @@ export interface DensityDataOptions {
   kernel?: DensityKernel;
   normalization?: DensityNormalization;
   weight?: StatisticalWeight;
-  missing?: "error" | "drop";
-  as?: readonly [string, string];
+  missing?: "error" | "skip" | "drop" | "drop-row" | "omit" | "break";
+  /** Output fields [value, density], or by role: { value, density }. */
+  as?: readonly [string, string] | { value?: string; density?: string };
 }
 ```
 
@@ -6505,7 +6517,7 @@ export interface ECDFDataOptions {
   field: string;
   groupBy?: string | readonly [string, ...string[]];
   weight?: string;
-  missing?: "drop" | "error";
+  missing?: "skip" | "drop" | "drop-row" | "omit" | "break" | "error";
   as?: ECDFOutputFields;
 }
 ```
@@ -6770,7 +6782,7 @@ Related types: [`BoxPlotOptions`](#type-boxplotoptions) · [`BoxPlotSummaryField
 <summary>Expand EditCalendarPlotOptions</summary>
 
 ```typescript
-export interface EditCalendarPlotOptions extends Omit<CalendarPlotOptions, "id"> { readonly target?: string; }
+export interface EditCalendarPlotOptions extends Omit<CalendarPlotOptions, "id" | "data" | "date" | "value" | "start" | "end" | "timeZone" | "weekStartsOn" | "aggregate" | "missing"> { readonly target?: string; }
 ```
 
 </details>
@@ -7430,7 +7442,7 @@ Related types: [`ObservedGraphDefinition`](#type-observedgraphdefinition).
 <summary>Expand EditGraphPlotOptions</summary>
 
 ```typescript
-export interface EditGraphPlotOptions extends Omit<GraphPlotOptions, "id"> { target?: string; }
+export interface EditGraphPlotOptions extends Omit<GraphPlotOptions, "id" | "data" | "source" | "target" | "edgeKey" | "weight" | "directed"> { target?: string; }
 ```
 
 </details>
@@ -7697,7 +7709,7 @@ export interface EditLegendLayoutOptions {
   /** Move the complete occupied group top-left to plot-relative logical pixels. A later position clears this anchor. Not with `channel`. */
   at?: { x: number; y: number };
   /** Single top/bottom edge: align complete occupied bounds, including border strokes, to the plot. Side positions require center. */
-  align?: "left" | "center" | "right";
+  align?: "left" | "start" | "center" | "middle" | "right" | "end";
   /** Gradient orientation is independent of position; auto is gradient-only. Categorical sides require vertical. */
   direction?: "horizontal" | "vertical" | "auto";
   /** Categorical legends accept a positive column count on every supported position. */
@@ -7909,7 +7921,7 @@ Related types: [`FocusedScaleSelection`](#type-focusedscaleselection) · [`Witho
 ```typescript
 export type EditOverlayOptions = { target?: string } & ({ follow: false; source?: never;
   series?: never; missing?: never; orderBy?: never; type?: never; line?: never; point?: never } |
-  ({ follow?: true; source?: string; series?: "source" | "total"; missing?: "break" | "connect";
+  ({ follow?: true; source?: string; series?: "source" | "total"; missing?: "skip" | "drop" | "drop-row" | "omit" | "break" | "connect";
     orderBy?: "x" | "y" } & ({ type?: "line"; line?: OverlayLineAppearance; point?: never } |
     { type?: "point"; point?: OverlayPointAppearance; line?: never })));
 ```
@@ -8214,7 +8226,7 @@ export interface EditRegressionOptions {
   level?: number;
   confidence?: number;
   interval?: RegressionInterval | false;
-  missing?: "error" | "drop";
+  missing?: "error" | "skip" | "drop" | "drop-row" | "omit" | "break";
   predict?: RegressionPredictOptions | false;
   band?: false | RegressionBandOptions;
   line?: StrokeStyleDetails & { strokeWidth?: number; curve?: CurveInterpolation };
@@ -8522,7 +8534,7 @@ Related types: [`TrailPatch`](#type-trailpatch) · [`CreateTrailPlotOwnOptions`]
 <summary>Expand EditTreePlotOptions</summary>
 
 ```typescript
-export interface EditTreePlotOptions extends Omit<TreePlotOptions, "id"> { target?: string; }
+export interface EditTreePlotOptions extends Omit<TreePlotOptions, "id" | "data" | "category" | "value"> { target?: string; }
 ```
 
 </details>
@@ -9110,6 +9122,11 @@ export type ExpressionFilterOptions = {
   predicate?: never;
   range?: never;
 };
+/**
+ * A condition on a field written in the words of a selector of drawn items
+ * (filterMarks, highlightMarks). Every action that takes a condition reads
+ * these and the row-filter words (`oneOf`, `noneOf`, `range`, `predicate`) alike.
+ */
 ```
 
 </details>
@@ -9231,7 +9248,7 @@ Related types: [`LegendOptions`](#type-legendoptions).
 <summary>Expand FacetHeaderAlign</summary>
 
 ```typescript
-export type FacetHeaderAlign = "start" | "center" | "end";
+export type FacetHeaderAlign = "left" | "start" | "center" | "middle" | "right" | "end";
 ```
 
 </details>
@@ -9469,21 +9486,40 @@ export type FilterComparison =
 
 </details>
 
+### `FilterConditionWords` {#type-filterconditionwords}
+
+<details markdown="1">
+<summary>Expand FilterConditionWords</summary>
+
+```typescript
+export type FilterConditionWords = { field?: string; op?: never } & FilterModeOptions;
+/**
+ * Without `id` the filtered rows are named from their source
+ * (`<source>Filtered`). `target` names a plot drawn from the source, which is
+ * then drawn from the filtered rows.
+ */
+```
+
+</details>
+
+Related types: [`FilterModeOptions`](#type-filtermodeoptions).
+
 ### `FilterDataOptions` {#type-filterdataoptions}
 
 <details markdown="1">
 <summary>Expand FilterDataOptions</summary>
 
 ```typescript
-export type FilterDataOptions = { id: string; source?: string } & (
+export type FilterDataOptions = { id?: string; source?: string; target?: string } & (
   | ({ field: string; nulls?: "include" | "exclude"; where?: never } & FilterModeOptions)
+  | ({ field: string; nulls?: "include" | "exclude"; where?: never } & SelectorConditionWords)
   | ExpressionFilterOptions
 );
 ```
 
 </details>
 
-Related types: [`FilterModeOptions`](#type-filtermodeoptions) · [`ExpressionFilterOptions`](#type-expressionfilteroptions).
+Related types: [`FilterModeOptions`](#type-filtermodeoptions) · [`SelectorConditionWords`](#type-selectorconditionwords) · [`ExpressionFilterOptions`](#type-expressionfilteroptions).
 
 ### `FilterMarksOptions` {#type-filtermarksoptions}
 
@@ -9503,13 +9539,13 @@ export type FilterMarksOptions = {
    * "compose" keeps them all.
    */
   mode?: "replace" | "compose";
-} & MarkSelector;
+} & (MarkSelector | FilterConditionWords);
 /** Hide categorical final items independently of an existing user filter. */
 ```
 
 </details>
 
-Related types: [`MarkSelector`](#type-markselector).
+Related types: [`MarkSelector`](#type-markselector) · [`FilterConditionWords`](#type-filterconditionwords).
 
 ### `FilterModeOptions` {#type-filtermodeoptions}
 
@@ -9615,7 +9651,7 @@ export interface FitCanvasOptions {
    * space is shared out evenly; on a Canvas of a fixed size opposite margins
    * are made equal, each the larger of the two its guides need.
    */
-  align?: "preserve" | "center";
+  align?: "preserve" | "center" | "middle";
   /** Minimum fitted margin on every Canvas edge. Defaults to 0. */
   padding?: number;
   /** Required final plot width. Defaults to 160. */
@@ -9651,7 +9687,8 @@ export interface FlattenDataOptions {
   id: string;
   source?: string;
   fields: readonly string[];
-  as?: readonly string[];
+  /** One output name per field, as a list in field order or by field: { [field]: name }. */
+  as?: readonly string[] | Readonly<Record<string, string>>;
 }
 ```
 
@@ -9723,7 +9760,7 @@ Related types: [`FlowLabelPaint`](#type-flowlabelpaint) · [`RowKey`](#type-rowk
 ```typescript
 export interface FlowLayoutOptions extends GraphLayoutLimits {
   readonly width?: number; readonly height?: number; readonly nodeWidth?: number; readonly nodePadding?: number;
-  readonly align?: "left" | "right" | "center" | "justify";
+  readonly align?: "left" | "start" | "right" | "end" | "center" | "middle" | "justify";
   readonly order?: "input" | "barycentric" | readonly RowKey[];
   readonly iterations?: number; readonly laneGap?: number; readonly orientation?: "horizontal" | "vertical";
 }
@@ -10527,6 +10564,12 @@ Related types: [`RowKey`](#type-rowkey).
 ```typescript
 export interface GraphPlotOptions {
   id?: string; layout?: string; routes?: string | false; origin?: "auto" | readonly [number, number]; clip?: boolean;
+  /**
+   * Draw from rows of edges instead of a layout: the edge rows (`data`) and
+   * the fields naming each edge's `source` and `target` node; laid out on a
+   * circle filling the plot area.
+   */
+  data?: string; source?: string; target?: string; edgeKey?: string; weight?: string; directed?: boolean;
   nodes?: GraphNodePaint & { overrides?: readonly (GraphNodePaint & { key: RowKey })[] };
   edges?: GraphEdgePaint; labels?: false | GraphLabelsOptions;
   /** Explicit concrete graphic capacity from 1 to 100,000; omitted keeps the default 10,000. */
@@ -10763,6 +10806,8 @@ Related types: [`RectStyleDetails`](#type-rectstyledetails) · [`CartesianSepara
 ```typescript
 export interface HeatmapBinOptions {
   bins?: number | Bin2DCounts;
+  /** The bin count as a histogram names it: read as `bins`. */
+  maxBins?: number | Bin2DCounts;
   extent?: Bin2DExtent;
   assignment?: "edges" | "step";
   includeEmpty?: boolean;
@@ -10947,6 +10992,26 @@ export type HierarchyValueMode = "leaf-sum" | "inclusive" | "own-plus-children";
 
 ```typescript
 export interface HighlightMarksOptions {
+  field?: string;
+  channel?: string;
+  property?: string;
+  op?: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "oneOf" | "range" | "min" | "max";
+  value?: DatasetScalar;
+  values?: readonly DatasetScalar[];
+  min?: number | string;
+  max?: number | string;
+  inclusive?: boolean;
+  minInclusive?: boolean;
+  maxInclusive?: boolean;
+  count?: number;
+  groupBy?: string | readonly string[];
+  ties?: "first" | "all";
+  grain?: "item" | "stack";
+  items?: readonly string[];
+  oneOf?: readonly [DatasetScalar, ...DatasetScalar[]];
+  noneOf?: readonly [DatasetScalar];
+  range?: FilterRange;
+  predicate?: FilterComparison;
   fontSize?: number;
   id?: string;
   target?: string;
@@ -10968,7 +11033,7 @@ export interface HighlightMarksOptions {
 
 </details>
 
-Related types: [`MarkSelectionSelector`](#type-markselectionselector) · [`DashStyle`](#type-dashstyle) · [`DashPattern`](#type-dashpattern) · [`PointShape`](#type-pointshape).
+Related types: [`DatasetScalar`](#type-datasetscalar) · [`FilterRange`](#type-filterrange) · [`FilterComparison`](#type-filtercomparison) · [`MarkSelectionSelector`](#type-markselectionselector) · [`DashStyle`](#type-dashstyle) · [`DashPattern`](#type-dashpattern) · [`PointShape`](#type-pointshape).
 
 ### `HistogramCategoricalColorChannel` {#type-histogramcategoricalcolorchannel}
 
@@ -11064,7 +11129,7 @@ Related types: [`HorizonXEncoding`](#type-horizonxencoding) · [`HorizonYEncodin
 <summary>Expand HorizonMissingPolicy</summary>
 
 ```typescript
-export type HorizonMissingPolicy = "break" | "error";
+export type HorizonMissingPolicy = "skip" | "drop" | "drop-row" | "omit" | "break" | "error";
 ```
 
 </details>
@@ -11370,7 +11435,7 @@ export interface IntervalDataOptions {
   extent?: IntervalExtent;
   method?: MeanConfidenceIntervalMethod;
   level?: number;
-  missing?: "error" | "drop";
+  missing?: "error" | "skip" | "drop" | "drop-row" | "omit" | "break";
   as?: IntervalOutputFields;
 }
 ```
@@ -11725,7 +11790,7 @@ export interface LegendOptions {
   /** Occupied group top-left relative to the plot. Cannot be supplied with position, align, offset, or alongOffset in the same call. Not with `channel`. */
   at?: { x: number; y: number };
   /** Single top/bottom edge: align complete occupied bounds, including border strokes, to the plot. Side positions require center. */
-  align?: "left" | "center" | "right";
+  align?: "left" | "start" | "center" | "middle" | "right" | "end";
   /** Gradient orientation is independent of position; auto is gradient-only. Categorical sides require vertical. */
   direction?: "horizontal" | "vertical";
   /** Categorical legends accept a positive column count on every supported position. */
@@ -11832,7 +11897,7 @@ Related types: [`LegendSymbolLayer`](#type-legendsymbollayer).
 ```typescript
 export interface LegendTextOptions {
   /** Local text alignment; omission preserves the native owner default. */
-  align?: "left" | "center" | "right";
+  align?: "left" | "start" | "center" | "middle" | "right" | "end";
   /** Gap after the occupied sample slot: categorical color/interval default 8; series 10; size/width 12.
    * Categorical slots include all recipe strokes and mapped shape extents.
    * Size retains a minimum 32px slot. Width includes the widest line stroke.
@@ -11871,7 +11936,7 @@ Related types: [`LegendTitleStyleEditOptions`](#type-legendtitlestyleeditoptions
 
 ```typescript
 export interface LegendTitleStyleEditOptions extends Omit<LegendTitleStyleOptions, "align"> {
-  align?: "left" | "center" | "right" | "auto";
+  align?: "left" | "start" | "center" | "middle" | "right" | "end" | "auto";
 }
 ```
 
@@ -11887,7 +11952,7 @@ Related types: [`LegendTitleStyleOptions`](#type-legendtitlestyleoptions).
 ```typescript
 export interface LegendTitleStyleOptions {
   /** Align a top title inside its measured content block; omission keeps native layout defaults. */
-  align?: "left" | "center" | "right";
+  align?: "left" | "start" | "center" | "middle" | "right" | "end";
   color?: string;
   fontSize?: number;
   fontFamily?: string;
@@ -12363,7 +12428,7 @@ Related types: [`RadiusScaleOptions`](#type-radiusscaleoptions).
 <summary>Expand MissingPolicy</summary>
 
 ```typescript
-export type MissingPolicy = "skip" | "error" | "drop";
+export type MissingPolicy = "skip" | "drop" | "drop-row" | "omit" | "break" | "error";
 /** A path leaves the row out and breaks there: `"skip"` is stored as `"break"`. */
 ```
 
@@ -13194,7 +13259,7 @@ Related types: [`AxisTickStyleOptions`](#type-axistickstyleoptions) · [`Paralle
 ```typescript
 export interface ParallelAxisTitleOptions {
   /** Local text alignment; omission preserves the native owner default. */
-  align?: "left" | "center" | "right";
+  align?: "left" | "start" | "center" | "middle" | "right" | "end";
   text?: string;
   offset?: number;
   color?: string;
@@ -13279,7 +13344,7 @@ Related types: [`PathLegendOptions`](#type-pathlegendoptions) · [`LegendValueOr
 <summary>Expand ParallelMissingPolicy</summary>
 
 ```typescript
-export type ParallelMissingPolicy = "break" | "drop-row" | "error";
+export type ParallelMissingPolicy = "skip" | "drop" | "drop-row" | "omit" | "break" | "error";
 ```
 
 </details>
@@ -14111,7 +14176,7 @@ Related types: [`AxisValue`](#type-axisvalue) · [`AxisTickStyleOptions`](#type-
 ```typescript
 export interface PolarTitleOptions {
   /** Local text alignment; omission preserves the native owner default. */
-  align?: "left" | "center" | "right";
+  align?: "left" | "start" | "center" | "middle" | "right" | "end";
   text?: string;
   offset?: number;
   color?: string;
@@ -14662,7 +14727,8 @@ export interface RadarWideOptions {
   /** Explicit min-max normalization of each selected dimension across the resulting profiles. Constant dimensions map to zero. */
   normalize?: false | "minmax";
   fields: readonly [string, string, ...string[]];
-  as?: { key?: string; value?: string };
+  /** Output fields by role; a [key, value] list is read in that order. */
+  as?: { key?: string; value?: string } | readonly [string, string];
 }
 /** `createRadarPlot` options, in its own words or in the shared role words. */
 ```
@@ -15121,7 +15187,7 @@ type RegressionCommonOptions = {
    * Default `"follow"` when both x and y are read from the points, `"fixed"` when either is stated.
    */
   sourceBinding?: "fixed" | "follow";
-  missing?: "error" | "drop";
+  missing?: "error" | "skip" | "drop" | "drop-row" | "omit" | "break";
 };
 ```
 
@@ -15141,7 +15207,7 @@ export type RegressionDataOptions = {
   x: string;
   y: string;
   groupBy?: string;
-  missing?: "error" | "drop";
+  missing?: "error" | "skip" | "drop" | "drop-row" | "omit" | "break";
 } & RegressionParameterOptions;
 ```
 
@@ -15490,6 +15556,11 @@ export interface RemoveLegendOptions {
 export interface RemoveMarkFilterOptions {
   target?: string;
 }
+/**
+ * The condition is `select`, a stored `selection`, or written flat in the
+ * selector words (`field`, `op`, `value`, ...) or the row-filter words
+ * (`oneOf`, `noneOf`, `range`, `predicate`) that filterMarks and filterData read.
+ */
 ```
 
 </details>
@@ -16199,6 +16270,30 @@ export type SelectionRegionAxis = { ranges: readonly ({ min: number; max: number
 
 Related types: [`FilterRange`](#type-filterrange).
 
+### `SelectorConditionWords` {#type-selectorconditionwords}
+
+<details markdown="1">
+<summary>Expand SelectorConditionWords</summary>
+
+```typescript
+export type SelectorConditionWords = {
+  op?: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "oneOf" | "range";
+  value?: DatasetScalar;
+  values?: readonly DatasetScalar[];
+  min?: number | string;
+  max?: number | string;
+  inclusive?: boolean;
+  minInclusive?: boolean;
+  maxInclusive?: boolean;
+  oneOf?: never; noneOf?: never; predicate?: never; range?: never;
+};
+/** A condition written in row-filter words, read by filterMarks and highlightMarks as their selector. */
+```
+
+</details>
+
+Related types: [`DatasetScalar`](#type-datasetscalar).
+
 ### `SeparateFilledLegendOptions` {#type-separatefilledlegendoptions}
 
 <details markdown="1">
@@ -16776,7 +16871,7 @@ export interface SummaryDataOptions {
   aggregates: readonly SummaryAggregateOptions[];
   members?: string;
   weight?: StatisticalWeight;
-  missing?: "error" | "drop";
+  missing?: "error" | "skip" | "drop" | "drop-row" | "omit" | "break";
   /**
    * What a group whose statistic is undefined becomes: a row without that
    * value (the default), a row with the statistic's identity ("identity",
@@ -16874,7 +16969,7 @@ Related types: [`FillPaint`](#type-fillpaint) · [`MarkOutline`](#type-markoutli
 ```typescript
 export type TableColumn = string | {
   readonly key?: RowKey; readonly field: string; readonly label?: string; readonly format?: string; readonly missingText?: string;
-  readonly width?: number | "auto"; readonly align?: "left" | "center" | "right"; readonly wrap?: false | "word" | "character";
+  readonly width?: number | "auto"; readonly align?: "left" | "start" | "center" | "middle" | "right" | "end"; readonly wrap?: false | "word" | "character";
 } & ({ readonly cell?: "text" | "bar" | { readonly type: "text" } | { readonly type: "bar"; readonly domain?: readonly [number, number] };
        readonly footer?: false | ScalarAggregateOperation | TableFooterOptions } |
      { readonly cell: TableSparklineCell; readonly footer?: false | "count" | (Omit<TableFooterOptions, "op"> & { readonly op: "count" }) });
@@ -16891,7 +16986,7 @@ Related types: [`RowKey`](#type-rowkey) · [`ScalarAggregateOperation`](#type-sc
 
 ```typescript
 export interface TableFooterOptions {
-  readonly op: ScalarAggregateOperation; readonly missing?: "drop" | "error"; readonly empty?: "null" | "identity"; readonly format?: string;
+  readonly op: ScalarAggregateOperation; readonly missing?: "skip" | "drop" | "drop-row" | "omit" | "break" | "error"; readonly empty?: "null" | "identity"; readonly format?: string;
 }
 ```
 
@@ -16924,7 +17019,7 @@ Related types: [`FillPaint`](#type-fillpaint) · [`MarkOutline`](#type-markoutli
 export type TableSparklineCell = {
   readonly type: "sparkline"; readonly x: string; readonly y: string;
   readonly xDomain?: readonly [number, number]; readonly curve?: CurveInterpolation;
-  readonly tension?: number; readonly missing?: "error" | "break";
+  readonly tension?: number; readonly missing?: "error" | "skip" | "drop" | "drop-row" | "omit" | "break";
 } & ({ readonly xType?: "quantitative"; readonly temporalUnit?: never } |
   { readonly xType: "temporal"; readonly temporalUnit?: "year" | "timestamp" }) &
   ({ readonly resolveY?: "shared"; readonly yDomain?: readonly [number, number] } |
@@ -17069,7 +17164,7 @@ export interface TextMarkOptions extends StrokeStyleDetails {
   fontSize?: number;
   fontFamily?: string;
   fontWeight?: string | number;
-  align?: "left" | "right" | "center" | "start" | "end";
+  align?: "left" | "start" | "right" | "end" | "center" | "middle";
   baseline?: "top" | "hanging" | "middle" | "alphabetic" | "ideographic" | "bottom";
   rotation?: RotationInput;
   dx?: number;
@@ -17386,7 +17481,7 @@ export type TimeUnit =
 ```typescript
 type TimeUnitDataBaseOptions = {
   /** Preserve null or absent inputs as null buckets; defaults to strict errors. */
-  missing?: "error" | "null";
+  missing?: "error" | "null" | "empty";
   id: string;
   source?: string;
   field: string;
@@ -17442,7 +17537,7 @@ export interface TitleOptions {
   /** Multiline subtitle with at least one non-empty hard line. */
   subtitle?: string;
   position?: "top" | "bottom" | "left" | "right";
-  align?: "left" | "center" | "right";
+  align?: "left" | "start" | "center" | "middle" | "right" | "end";
   offset?: number | GuideOffsetReset;
   /** Signed logical-pixel shift along the selected edge; defaults to zero. */
   alongOffset?: number | GuideOffsetReset;
@@ -17470,7 +17565,7 @@ Related types: [`GuideOffsetReset`](#type-guideoffsetreset) · [`TitleTextStyleO
 ```typescript
 export interface TitleTextStyleOptions {
   /** Local text alignment; omission preserves the native owner default. */
-  align?: "left" | "center" | "right";
+  align?: "left" | "start" | "center" | "middle" | "right" | "end";
   fontStyle?: "normal" | "italic";
   color?: string;
   fontSize?: number;
@@ -17556,7 +17651,7 @@ export interface TrailPlotOptions {
   /** A nonnegative finite pixel width or the name of a field containing one width per sample. */
   readonly width: number | string;
   readonly groupBy?: string | readonly string[] | false;
-  readonly missing?: "error" | "break";
+  readonly missing?: "error" | "skip" | "drop" | "drop-row" | "omit" | "break";
   readonly closed?: boolean; readonly lineJoin?: "miter" | "bevel" | "round";
   readonly lineCap?: "butt" | "square" | "round"; readonly miterLimit?: number;
   readonly fillRule?: "nonzero" | "evenodd"; readonly body?: TrailBodyPaint;
@@ -17594,6 +17689,8 @@ Related types: [`NonPointQuantitativePositionScaleOptions`](#type-nonpointquanti
 ```typescript
 export interface TreePlotOptions {
   id?: string; layout?: string; origin?: "auto" | readonly [number, number]; clip?: boolean;
+  /** Draw from rows instead of a layout: the dataset, its category field (or fields, outer to inner) and an optional value; the tree fills the plot area. */
+  data?: string; category?: string | readonly string[]; value?: string;
   nodes?: HierarchyNodePaint & { overrides?: readonly (HierarchyNodeTarget & HierarchyNodePaint)[] };
   links?: false | { stroke?: string; strokeWidth?: number; opacity?: number; shadow?: MarkShadow | false }; labels?: false | HierarchyLabelsOptions;
 }
@@ -17969,7 +18066,7 @@ export type WindowOperation =
       as: string;
       frame: WindowFrame;
       minPeriods?: number;
-      missing?: "error" | "skip";
+      missing?: "error" | "skip" | "drop" | "drop-row" | "omit" | "break";
     };
 ```
 
@@ -18136,6 +18233,12 @@ Related types: [`PositionEncodingOptions`](#type-positionencodingoptions) · [`Y
 
 ```typescript
 export type YStackMode = StackMode | "center";
+/**
+ * The words each `missing` policy reads as one: a value an action does not
+ * take is read as its neighbour that it does (`skip`, `drop`, `drop-row`,
+ * `omit` and a path's `break` leave a missing value out; `null` and `empty`
+ * keep its place empty).
+ */
 ```
 
 </details>

@@ -34,7 +34,6 @@
     "removeYAxis",
     "removeThetaAxis",
     "removeRadialAxis",
-    "removeParallelAxes",
     "removeLegend"
   ],
   "editableVia": [],
@@ -84,6 +83,11 @@
     "removeGuides({ target?, axes?, grid?, legend? })"
   ],
   "snippet": "program.removeGuides({})",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown removeGuides option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (axes, grid, legend)."
+    }
+  ],
   "route": "/reference/actions/guides/#removeguides"
 }

@@ -126,6 +126,15 @@
     "editHierarchyData({ parent?, target?, data?, key?, value?, children?, groupFields?, valueMode? })"
   ],
   "snippet": "program.editHierarchyData({ target: \"hierarchy\", valueMode: \"inclusive\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\": An explicit hierarchy id is required unless one eligible resource exists.",
+      "fix": "Call details.use (createHierarchyData)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editHierarchyData option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, data, key, parent, ...)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#edithierarchydata"
 }

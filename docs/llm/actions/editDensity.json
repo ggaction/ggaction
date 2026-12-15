@@ -166,6 +166,11 @@
     "editDensity({ target?, source?, xScale?, yScale?, field?, groupBy?, bandwidth?, extent? })"
   ],
   "snippet": "program.editDensity({ field: \"value\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editDensity option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, source, field, groupBy, ...)."
+    }
+  ],
   "route": "/reference/actions/encodings/#editdensity"
 }

@@ -177,6 +177,11 @@
     "editPartitionPlot({ target?, coordinate?, layout?, focus?, rootVisible?, prunedSelection?, orientation?, reverseU? })"
   ],
   "snippet": "program.editPartitionPlot({ target: \"partition\", focus: { key: \"a\" }, padding: [2, 3] })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editPartitionPlot option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, layout, coordinate, focus, ...)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#editpartitionplot"
 }

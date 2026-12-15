@@ -80,6 +80,11 @@
     "editMarkLabelPlacement({ target, placement: anchor policy | auto })"
   ],
   "snippet": "program.editMarkLabelPlacement({ target: \"labels\", placement: { anchor: \"outsideEnd\", gap: 4 } })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editMarkLabelPlacement option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, placement)."
+    }
+  ],
   "route": "/reference/actions/marks/#editmarklabelplacement"
 }

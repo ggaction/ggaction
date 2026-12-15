@@ -84,6 +84,11 @@
     "removeRadialAxis({ coordinate?, scale?, target? })"
   ],
   "snippet": "program.removeRadialAxis({})",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown removeRadialAxis option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (coordinate, scale)."
+    }
+  ],
   "route": "/reference/actions/guides/#removeradialaxis"
 }

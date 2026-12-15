@@ -188,6 +188,15 @@
     "createErrorBar({ id?, target?, data?, coordinate?, x?, y?, xOffset?, yOffset? })"
   ],
   "snippet": "program.createErrorBar({})",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-value\", reason \"statistic-undefined\" (from materializeIntervalData): The statistic ci(v) is undefined for every one of the 2 groups:",
+      "fix": "Call details.use (createErrorBar) on one of details.candidates."
+    },
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\" at \"target\": createErrorBar requires an eligible layer, and this chart has none.",
+      "fix": "State the option details.optionPath names, or the resource the action needs first."
+    }
+  ],
   "route": "/reference/actions/statistics/#createerrorbar"
 }

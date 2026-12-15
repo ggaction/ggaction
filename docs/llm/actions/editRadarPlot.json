@@ -91,7 +91,7 @@
     {
       "name": "order",
       "required": false,
-      "type": "readonly [RadarCategoryValue, RadarCategoryValue, ...RadarCategoryValue[]] | undefined"
+      "type": "\"ascending\" | \"descending\" | readonly [RadarCategoryValue, RadarCategoryValue, ...RadarCategoryValue[]] | undefined"
     },
     {
       "name": "color",
@@ -133,6 +133,11 @@
     "editRadarPlot({ target?, wide: { fields } })"
   ],
   "snippet": "program.editRadarPlot({ target: \"radarPlot\", wide: { fields: [\"quality\", \"speed\"] } })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\" at \"target\": Radar plot requires an eligible layer, and this chart has none.",
+      "fix": "Call details.use (createRadarPlot)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#editradarplot"
 }

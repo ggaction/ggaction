@@ -110,7 +110,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `id` | Optional | `string \| undefined` |
 | `source` | Optional | `string \| undefined` |
 | `axis` | Optional | `"x" \| "y" \| undefined` |
-| `population` | Optional | `"boundData" \| "visibleItems" \| undefined` |
+| `population` | Optional (advanced: which rows a statistic reads (default: the bound data)) | `"boundData" \| "visibleItems" \| undefined` |
 | `field` | Optional | `string \| undefined` |
 | `groupBy` | Optional | `string \| undefined` |
 | `lineCap` | Optional | `"butt" \| "round" \| "square" \| undefined` |
@@ -199,7 +199,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `lineJoin` | Optional | `"bevel" \| "miter" \| "round" \| undefined` |
 | `miterLimit` | Optional | `number \| undefined` |
 | `axis` | Optional | `"x" \| "y" \| undefined` |
-| `population` | Optional | `"boundData" \| "visibleItems" \| undefined` |
+| `population` | Optional (advanced: which rows a statistic reads (default: the bound data)) | `"boundData" \| "visibleItems" \| undefined` |
 | `field` | Optional | `string \| undefined` |
 | `groupBy` | Optional | `string \| undefined` |
 | `statistic` | Required in some forms | `ReferenceStatistic` |
@@ -271,7 +271,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `stroke` | Optional | `string \| false \| undefined` |
 | `strokeWidth` | Optional | `number \| undefined` |
 | `axis` | Optional | `"x" \| "y" \| undefined` |
-| `population` | Optional | `"boundData" \| "visibleItems" \| undefined` |
+| `population` | Optional (advanced: which rows a statistic reads (default: the bound data)) | `"boundData" \| "visibleItems" \| undefined` |
 | `field` | Optional | `string \| undefined` |
 | `groupBy` | Optional | `string \| undefined` |
 | `statistics` | Required in some forms | `readonly [ReferenceStatistic, ReferenceStatistic]` |
@@ -329,7 +329,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `fontSize` | Optional | `number \| undefined` |
 | `fontFamily` | Optional | `string \| undefined` |
 | `fontWeight` | Optional | `string \| number \| undefined` |
-| `align` | Optional | `"center" \| "end" \| "left" \| "right" \| "start" \| undefined` |
+| `align` | Optional | `"center" \| "end" \| "left" \| "middle" \| "right" \| "start" \| undefined` |
 | `baseline` | Optional | `"alphabetic" \| "bottom" \| "hanging" \| "ideographic" \| "middle" \| "top" \| undefined` |
 | `rotation` | Optional | `RotationInput \| undefined` |
 | `dx` | Optional | `number \| undefined` |
@@ -510,7 +510,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `fontSize` | Optional | `number \| undefined` |
 | `fontFamily` | Optional | `string \| undefined` |
 | `fontWeight` | Optional | `string \| number \| undefined` |
-| `align` | Optional | `"center" \| "end" \| "left" \| "right" \| "start" \| undefined` |
+| `align` | Optional | `"center" \| "end" \| "left" \| "middle" \| "right" \| "start" \| undefined` |
 | `baseline` | Optional | `"alphabetic" \| "bottom" \| "hanging" \| "ideographic" \| "middle" \| "top" \| undefined` |
 | `rotation` | Optional | `RotationInput \| undefined` |
 | `dx` | Optional | `number \| undefined` |
@@ -595,7 +595,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `fontSize` | Optional | `number \| undefined` |
 | `fontFamily` | Optional | `string \| undefined` |
 | `fontWeight` | Optional | `string \| number \| undefined` |
-| `align` | Optional | `"center" \| "end" \| "left" \| "right" \| "start" \| undefined` |
+| `align` | Optional | `"center" \| "end" \| "left" \| "middle" \| "right" \| "start" \| undefined` |
 | `baseline` | Optional | `"alphabetic" \| "bottom" \| "hanging" \| "ideographic" \| "middle" \| "top" \| undefined` |
 | `rotation` | Optional | `RotationInput \| undefined` |
 | `dx` | Optional | `number \| undefined` |
@@ -668,7 +668,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `fontSize` | Optional | `number \| undefined` |
 | `fontFamily` | Optional | `string \| undefined` |
 | `fontWeight` | Optional | `string \| number \| undefined` |
-| `align` | Optional | `"center" \| "end" \| "left" \| "right" \| "start" \| undefined` |
+| `align` | Optional | `"center" \| "end" \| "left" \| "middle" \| "right" \| "start" \| undefined` |
 | `baseline` | Optional | `"alphabetic" \| "bottom" \| "hanging" \| "ideographic" \| "middle" \| "top" \| undefined` |
 | `rotation` | Optional | `RotationInput \| undefined` |
 | `dx` | Optional | `number \| undefined` |
@@ -742,7 +742,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `fontSize` | Optional | `number \| undefined` |
 | `fontFamily` | Optional | `string \| undefined` |
 | `fontWeight` | Optional | `string \| number \| undefined` |
-| `align` | Optional | `"center" \| "end" \| "left" \| "right" \| "start" \| undefined` |
+| `align` | Optional | `"center" \| "end" \| "left" \| "middle" \| "right" \| "start" \| undefined` |
 | `baseline` | Optional | `"alphabetic" \| "bottom" \| "hanging" \| "ideographic" \| "middle" \| "top" \| undefined` |
 | `rotation` | Optional | `RotationInput \| undefined` |
 | `dx` | Optional | `number \| undefined` |
@@ -1430,7 +1430,7 @@ Area `missing` defaults to `"error"`. `"break"` splits null/undefined measured e
 **Availability:** Available by v0.0.13. See [release compatibility](../../../../version/).
 
 ```typescript
-createRuleMark(options?: TargetedOptions<{ clip?: boolean; id?: string; data?: string; missing?: "error" | "skip" } & RuleStyleOptions>): ChartProgram;
+createRuleMark(options?: TargetedOptions<{ clip?: boolean; id?: string; data?: string; missing?: "error" | "skip" | "drop" | "drop-row" | "omit" | "break" } & RuleStyleOptions>): ChartProgram;
 ```
 
 Named option contracts: [`TargetedOptions`](../../../../reference/types/#type-targetedoptions) · [`RuleStyleOptions`](../../../../reference/types/#type-rulestyleoptions).
@@ -1444,7 +1444,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `clip` | Optional | `boolean \| undefined` |
 | `id` | Optional | `string \| undefined` |
 | `data` | Optional | `string \| undefined` |
-| `missing` | Optional | `"error" \| "skip" \| undefined` |
+| `missing` | Optional | `"break" \| "drop" \| "drop-row" \| "error" \| "omit" \| "skip" \| undefined` |
 | `blend` | Optional | `BlendMode \| undefined` |
 | `shadow` | Optional | `false \| MarkShadow \| undefined` |
 | `stroke` | Optional | `string \| undefined` |
@@ -1472,7 +1472,7 @@ Create a semantic rule mark and empty line collection. The first omitted ID is
 **Availability:** Available by v0.0.13. See [release compatibility](../../../../version/).
 
 ```typescript
-editRuleMark(options: TargetedOptions<{ clip?: boolean; target?: string; missing?: "error" | "skip" } & RuleStyleOptions>): ChartProgram;
+editRuleMark(options: TargetedOptions<{ clip?: boolean; target?: string; missing?: "error" | "skip" | "drop" | "drop-row" | "omit" | "break" } & RuleStyleOptions>): ChartProgram;
 ```
 
 Named option contracts: [`TargetedOptions`](../../../../reference/types/#type-targetedoptions) · [`RuleStyleOptions`](../../../../reference/types/#type-rulestyleoptions).
@@ -1485,7 +1485,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | --- | --- | --- |
 | `clip` | Optional | `boolean \| undefined` |
 | `target` | Required in some forms | `string \| ActionTargetList \| ScopedActionTarget \| undefined` |
-| `missing` | Optional | `"error" \| "skip" \| undefined` |
+| `missing` | Optional | `"break" \| "drop" \| "drop-row" \| "error" \| "omit" \| "skip" \| undefined` |
 | `blend` | Optional | `BlendMode \| undefined` |
 | `shadow` | Optional | `false \| MarkShadow \| undefined` |
 | `stroke` | Optional | `string \| undefined` |
@@ -1764,7 +1764,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `source` | Optional | `string \| undefined` |
 | `basis` | Optional | `"visibleItems" \| undefined` |
 | `series` | Optional | `"source" \| "total" \| undefined` |
-| `missing` | Optional | `"break" \| "connect" \| undefined` |
+| `missing` | Optional | `"break" \| "connect" \| "drop" \| "drop-row" \| "omit" \| "skip" \| undefined` |
 | `orderBy` | Optional | `"x" \| "y" \| undefined` |
 | `type` | Required in some forms | `"line" \| "point" \| undefined` |
 | `line` | Optional | `OverlayLineAppearance \| undefined` |
@@ -1801,7 +1801,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `follow` | Required in some forms | `boolean \| undefined` |
 | `source` | Optional | `string \| undefined` |
 | `series` | Optional | `"source" \| "total" \| undefined` |
-| `missing` | Optional | `"break" \| "connect" \| undefined` |
+| `missing` | Optional | `"break" \| "connect" \| "drop" \| "drop-row" \| "omit" \| "skip" \| undefined` |
 | `orderBy` | Optional | `"x" \| "y" \| undefined` |
 | `type` | Optional | `"line" \| "point" \| undefined` |
 | `line` | Optional | `OverlayLineAppearance \| undefined` |
@@ -2137,6 +2137,15 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `cells` | Optional | `CalendarCellPaint \| undefined` |
 | `monthBoundary` | Optional | `false \| CalendarBoundaryPaint \| undefined` |
 | `labels` | Optional | `false \| Readonly<Partial<Record<CalendarLabelRole, false \| CalendarLabelPaint>>> \| undefined` |
+| `data` | Optional | `string \| undefined` |
+| `date` | Optional | `string \| undefined` |
+| `value` | Optional | `string \| undefined` |
+| `start` | Optional | `string \| undefined` |
+| `end` | Optional | `string \| undefined` |
+| `timeZone` | Optional | `string \| undefined` |
+| `weekStartsOn` | Optional | `number \| undefined` |
+| `aggregate` | Optional | `"count" \| "max" \| "mean" \| "median" \| "min" \| "sum" \| undefined` |
+| `missing` | Optional | `"break" \| "drop" \| "drop-row" \| "empty" \| "null" \| "omit" \| "skip" \| undefined` |
 | `target` | Required in some forms | `ActionTargetList \| ScopedActionTarget` |
 
 The following call patterns are abbreviated examples; the declaration above owns the complete option set.
@@ -2491,7 +2500,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `fontSize` | Optional | `number \| undefined` |
 | `fontFamily` | Optional | `string \| undefined` |
 | `fontWeight` | Optional | `string \| number \| undefined` |
-| `align` | Optional | `"center" \| "end" \| "left" \| "right" \| "start" \| undefined` |
+| `align` | Optional | `"center" \| "end" \| "left" \| "middle" \| "right" \| "start" \| undefined` |
 | `baseline` | Optional | `"alphabetic" \| "bottom" \| "hanging" \| "ideographic" \| "middle" \| "top" \| undefined` |
 | `rotation` | Optional | `RotationInput \| undefined` |
 | `dx` | Optional | `number \| undefined` |
@@ -2541,7 +2550,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `fontSize` | Optional | `number \| undefined` |
 | `fontFamily` | Optional | `string \| undefined` |
 | `fontWeight` | Optional | `string \| number \| undefined` |
-| `align` | Optional | `"center" \| "end" \| "left" \| "right" \| "start" \| undefined` |
+| `align` | Optional | `"center" \| "end" \| "left" \| "middle" \| "right" \| "start" \| undefined` |
 | `baseline` | Optional | `"alphabetic" \| "bottom" \| "hanging" \| "ideographic" \| "middle" \| "top" \| undefined` |
 | `rotation` | Optional | `RotationInput \| undefined` |
 | `dx` | Optional | `number \| undefined` |
@@ -2933,7 +2942,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `coordinate` | Optional | `string \| undefined` |
 | `width` | Required | `string \| number` |
 | `groupBy` | Optional | `string \| false \| readonly string[] \| undefined` |
-| `missing` | Optional | `"break" \| "error" \| undefined` |
+| `missing` | Optional | `"break" \| "drop" \| "drop-row" \| "error" \| "omit" \| "skip" \| undefined` |
 | `closed` | Optional | `boolean \| undefined` |
 | `lineJoin` | Optional | `"bevel" \| "miter" \| "round" \| undefined` |
 | `lineCap` | Optional | `"butt" \| "round" \| "square" \| undefined` |
@@ -2986,7 +2995,7 @@ Generated from the current TypeScript declaration. Union branches can require di
 | `coordinate` | Optional | `string \| undefined` |
 | `width` | Optional | `string \| number \| undefined` |
 | `groupBy` | Optional | `string \| false \| readonly string[] \| undefined` |
-| `missing` | Optional | `"break" \| "error" \| undefined` |
+| `missing` | Optional | `"break" \| "drop" \| "drop-row" \| "error" \| "omit" \| "skip" \| undefined` |
 | `closed` | Optional | `boolean \| undefined` |
 | `lineJoin` | Optional | `"bevel" \| "miter" \| "round" \| undefined` |
 | `lineCap` | Optional | `"butt" \| "round" \| "square" \| undefined` |

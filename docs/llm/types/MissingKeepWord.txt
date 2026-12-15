@@ -1,0 +1,2 @@
+export type MissingKeepWord = "null" | "empty";
+/** The sides of an alignment, each under both its names. */

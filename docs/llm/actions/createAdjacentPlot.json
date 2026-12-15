@@ -115,6 +115,15 @@
     "createAdjacentPlot({ id?, source?, target?, legends?, position?, plot?, share?, gap? })"
   ],
   "snippet": "program.createAdjacentPlot({ source: \"bars\", id: \"trend\", position: \"right\", share: { y: true } })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\" at \"source\": adjacent chart source requires an eligible layer, and this chart has none.",
+      "fix": "State the option details.optionPath names, or the resource the action needs first."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createAdjacentPlot option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, source, position, plot, ...)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#createadjacentplot"
 }

@@ -102,6 +102,15 @@
     "encodeText({ target?, conditions?, otherwise?, format?, field?, value?, content?, normalizeBy? })"
   ],
   "snippet": "program.encodeText({ field: \"label\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"bad-option\" at \"field\": encodeText requires exactly one of field, value, or content.",
+      "fix": "Pass one of details.candidates (field, value, content)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown encodeText option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, field, value, content, ...)."
+    }
+  ],
   "route": "/reference/actions/encodings/#encodetext"
 }

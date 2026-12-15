@@ -94,7 +94,7 @@
     {
       "name": "align",
       "required": false,
-      "type": "\"center\" | \"left\" | \"right\" | undefined"
+      "type": "\"center\" | \"end\" | \"left\" | \"middle\" | \"right\" | \"start\" | undefined"
     },
     {
       "name": "offset",
@@ -161,6 +161,15 @@
     "createThetaAxisLabels({ scale?, coordinate?, target?, align?, offset?, format?, color?, fontSize? })"
   ],
   "snippet": "program.createThetaAxisLabels({})",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\": createThetaAxisLabels requires a stored theta encoding.",
+      "fix": "Call details.use (switchMark)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createThetaAxisLabels option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (scale, coordinate, count, values, ...)."
+    }
+  ],
   "route": "/reference/actions/guides/#createthetaaxislabels"
 }

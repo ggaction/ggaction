@@ -102,6 +102,11 @@
     "editTreePlot({ target?, layout?, origin?, clip?, nodes?, links?, labels? })"
   ],
   "snippet": "program.editTreePlot({ target: \"tree\", nodes: { radius: 8 } })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editTreePlot option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, layout, origin, clip, ...)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#edittreeplot"
 }

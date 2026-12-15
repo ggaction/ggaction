@@ -139,6 +139,15 @@
     "encodeHistogram({ target?, coordinate?, xScale?, yScale?, field?, stack?, weight?, orientation? })"
   ],
   "snippet": "program.encodeHistogram({ field: \"value\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\" at \"target\": position mark requires an eligible layer, and this chart has none.",
+      "fix": "Call details.use (createBarMark)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"bad-option\" at \"field\": encodeHistogram field must be a non-empty string.",
+      "fix": "State the option details.optionPath names, or the resource the action needs first."
+    }
+  ],
   "route": "/reference/actions/encodings/#encodehistogram"
 }

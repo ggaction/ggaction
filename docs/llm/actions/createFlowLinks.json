@@ -102,6 +102,15 @@
     "createFlowLinks({ id?, coordinate?, target?, layout?, clip?, links? })"
   ],
   "snippet": "program.createFlowLinks({})",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\": An explicit layout id is required unless one eligible resource exists.",
+      "fix": "Call details.use (layoutFlow)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createFlowLinks option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, layout, coordinate, links, ...)."
+    }
+  ],
   "route": "/reference/actions/marks/#createflowlinks"
 }

@@ -142,12 +142,12 @@
     {
       "name": "missing",
       "required": false,
-      "type": "\"drop\" | \"error\" | undefined"
+      "type": "\"break\" | \"drop\" | \"drop-row\" | \"error\" | \"omit\" | \"skip\" | undefined"
     },
     {
       "name": "as",
       "required": false,
-      "type": "readonly [string, string] | undefined"
+      "type": "{ value?: string | undefined; density?: string | undefined; } | readonly [string, string] | undefined"
     },
     {
       "name": "groupBy",
@@ -199,6 +199,15 @@
     "encodeDensity({ field, source?, target?, coordinate?, xScale?, yScale?, bandwidth?, extent? })"
   ],
   "snippet": "program.encodeDensity({ field: \"value\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\" at \"target\": encodeDensity requires an eligible area mark.",
+      "fix": "Call details.use (createAreaMark)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown encodeDensity option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (field, target, source, groupBy, ...)."
+    }
+  ],
   "route": "/reference/actions/encodings/#encodedensity"
 }

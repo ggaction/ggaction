@@ -16,5 +16,5 @@ type RegressionCommonOptions = {
    * Default `"follow"` when both x and y are read from the points, `"fixed"` when either is stated.
    */
   sourceBinding?: "fixed" | "follow";
-  missing?: "error" | "drop";
+  missing?: "error" | "skip" | "drop" | "drop-row" | "omit" | "break";
 };

@@ -94,6 +94,15 @@
     "layoutLabels({ target?, axis?, padding?, maxDisplacement?, bounds?, leader? })"
   ],
   "snippet": "program.layoutLabels({ axis: \"y\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\" at \"target\": layoutLabels text mark requires an eligible layer, and this chart has none.",
+      "fix": "State the option details.optionPath names, or the resource the action needs first."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown layoutLabels option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, axis, padding, maxDisplacement, ...)."
+    }
+  ],
   "route": "/reference/actions/marks/#layoutlabels"
 }

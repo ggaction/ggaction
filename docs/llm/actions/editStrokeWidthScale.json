@@ -128,6 +128,11 @@
     "editStrokeWidthScale({ id?, target?, zero?, clamp?, reverse?, base?, exponent?, constant? })"
   ],
   "snippet": "program.editStrokeWidthScale({ range: [1, 8] })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editStrokeWidthScale option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, target, type, domain, ...)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#editstrokewidthscale"
 }

@@ -84,6 +84,15 @@
     "encodeGroup({ fields: [first, ...rest], target?, fieldType? })"
   ],
   "snippet": "program.encodeGroup({ field: \"country\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\" at \"target\": series mark requires an eligible layer, and this chart has none.",
+      "fix": "Call details.use (createLineMark)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"bad-option\" at \"field\": encodeGroup requires exactly one of field or fields.",
+      "fix": "Pass one of details.candidates (field, fields)."
+    }
+  ],
   "route": "/reference/actions/encodings/#encodegroup"
 }

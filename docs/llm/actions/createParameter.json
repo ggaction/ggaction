@@ -88,6 +88,15 @@
     "createParameter({ id, value, target?, type?, nullable? })"
   ],
   "snippet": "program.createParameter({ id: \"factor\", value: 2 })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"required-option\" at \"value\": Parameter options has missing or unknown properties.",
+      "fix": "Pass one of details.candidates (value)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createParameter option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, value, type, nullable)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#createparameter"
 }

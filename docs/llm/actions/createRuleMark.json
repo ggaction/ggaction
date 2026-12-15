@@ -4,7 +4,7 @@
   "layer": "user-facing",
   "domain": "marks",
   "summary": "Create a semantic rule mark and empty line collection.",
-  "signature": "createRuleMark(options?: TargetedOptions<{ clip?: boolean; id?: string; data?: string; missing?: \"error\" | \"skip\" } & RuleStyleOptions>): ChartProgram;",
+  "signature": "createRuleMark(options?: TargetedOptions<{ clip?: boolean; id?: string; data?: string; missing?: \"error\" | \"skip\" | \"drop\" | \"drop-row\" | \"omit\" | \"break\" } & RuleStyleOptions>): ChartProgram;",
   "intents": [
     "create rule mark",
     "create",
@@ -96,7 +96,7 @@
     {
       "name": "missing",
       "required": false,
-      "type": "\"error\" | \"skip\" | undefined"
+      "type": "\"break\" | \"drop\" | \"drop-row\" | \"error\" | \"omit\" | \"skip\" | undefined"
     },
     {
       "name": "blend",
@@ -153,6 +153,11 @@
     "createRuleMark({ id?, data?, target?, clip?, missing?, blend?, shadow?, stroke? })"
   ],
   "snippet": "program.createRuleMark({})",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createRuleMark option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, data, missing, blend, ...)."
+    }
+  ],
   "route": "/reference/actions/marks/#createrulemark"
 }

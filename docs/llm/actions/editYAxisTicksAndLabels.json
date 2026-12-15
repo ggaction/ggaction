@@ -102,6 +102,11 @@
     "editYAxisTicksAndLabels({ target?, position?, count?, rounding?, values?, ticks?, labels? })"
   ],
   "snippet": "program.editYAxisTicksAndLabels({ position: \"left\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editYAxisTicksAndLabels option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, position, count, values, ...)."
+    }
+  ],
   "route": "/reference/actions/guides/#edityaxisticksandlabels"
 }

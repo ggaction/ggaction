@@ -30,7 +30,11 @@
     "H2"
   ],
   "wraps": [
-    "editSemantic"
+    "editSemantic",
+    "editXAxisLine",
+    "editXAxisTicks",
+    "editXAxisLabels",
+    "editXAxisTitle"
   ],
   "editableVia": [
     "removeCategoryOrder"
@@ -85,6 +89,15 @@
     "orderCategories({ target?, channel?, values?, by?, direction? })"
   ],
   "snippet": "program.orderCategories({ channel: \"x\", by: \"category\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\" at \"target\": categorical position mark requires an eligible layer, and this chart has none.",
+      "fix": "State the option details.optionPath names, or the resource the action needs first."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown orderCategories option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, channel, values, by, ...)."
+    }
+  ],
   "route": "/reference/actions/encodings/#ordercategories"
 }

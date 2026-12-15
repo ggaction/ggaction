@@ -106,7 +106,7 @@
     {
       "name": "missing",
       "required": false,
-      "type": "\"break\" | \"error\" | undefined"
+      "type": "\"break\" | \"drop\" | \"drop-row\" | \"error\" | \"omit\" | \"skip\" | undefined"
     },
     {
       "name": "closed",
@@ -213,6 +213,15 @@
     "createTrailPlot({ width, id?, data?, coordinate?, target?, groupBy?, missing?, closed? })"
   ],
   "snippet": "program.createTrailPlot({ x: \"time\", y: \"signal\", width: \"width\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-value\", reason \"bad-value\": Trail width must be a plain object.",
+      "fix": "Pass object."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createTrailPlot option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, data, coordinate, x, ...)."
+    }
+  ],
   "route": "/reference/actions/marks/#createtrailplot"
 }

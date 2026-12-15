@@ -73,7 +73,7 @@
     {
       "name": "align",
       "required": false,
-      "type": "\"center\" | \"left\" | \"right\" | undefined"
+      "type": "\"center\" | \"end\" | \"left\" | \"middle\" | \"right\" | \"start\" | undefined"
     },
     {
       "name": "text",
@@ -115,6 +115,15 @@
     "editRadialAxisTitle({ target?, position?, align?, text?, offset?, color?, fontSize?, fontFamily? })"
   ],
   "snippet": "program.editRadialAxisTitle({ position: \"inside\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"missing-resource\", reason \"missing-resource\" (from createRadialAxisTitle): createRadialAxisTitle requires a stored radius encoding.",
+      "fix": "Call details.use (switchMark)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editRadialAxisTitle option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (text, offset, color, fontSize, ...)."
+    }
+  ],
   "route": "/reference/actions/guides/#editradialaxistitle"
 }

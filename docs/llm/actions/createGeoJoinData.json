@@ -103,6 +103,15 @@
     "createGeoJoinData({ id, geometryKey, dataKey, data?, target?, geometry? })"
   ],
   "snippet": "program.createGeoJoinData({ id: \"joinedGeometry\", geometry: \"geometry\", data: \"measurements\", geometryKey: \"id\", dataKey: \"code\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-value\", reason \"bad-value\": Geometry join id must contain only letters, numbers, _ or - and must not be empty.",
+      "fix": "Pass id of letters, numbers, _ or -."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createGeoJoinData option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, geometry, data, geometryKey, ...)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#creategeojoindata"
 }

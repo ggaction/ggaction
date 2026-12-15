@@ -29,8 +29,13 @@
     "H3"
   ],
   "wraps": [
-    "editYAxisLabels",
     "editYAxisLine",
+    "editXAxisLine",
+    "editXAxisTicks",
+    "editXAxisLabels",
+    "editXAxisTitle",
+    "editYAxisTicks",
+    "editYAxisLabels",
     "editYAxisTitle"
   ],
   "editableVia": [
@@ -122,6 +127,11 @@
     "editYAxis({ target?, visible?, underlay?, offset?, position?, line?, ticks?, labels? })"
   ],
   "snippet": "program.editYAxis({ position: \"left\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editYAxis option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, position, line, ticks, ...)."
+    }
+  ],
   "route": "/reference/actions/guides/#edityaxis"
 }

@@ -96,7 +96,7 @@
     {
       "name": "order",
       "required": false,
-      "type": "readonly [RadarCategoryValue, RadarCategoryValue, ...RadarCategoryValue[]] | undefined"
+      "type": "\"ascending\" | \"descending\" | readonly [RadarCategoryValue, RadarCategoryValue, ...RadarCategoryValue[]] | undefined"
     },
     {
       "name": "color",
@@ -169,6 +169,15 @@
     "createRadarPlot({ wide: { fields, as? }, groupBy?, order?, color?, strokeDash?, guides? })"
   ],
   "snippet": "program.createRadarPlot({ category: \"category\", value: \"value\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"bad-option\": createRadarPlot requires category and value, or wide, but not both.",
+      "fix": "Pass one of details.candidates (category, value, wide)."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createRadarPlot option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, data, coordinate, category, ...)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#createradarplot"
 }

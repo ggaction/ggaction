@@ -72,6 +72,11 @@
     "removeMarkHighlight({ selection?, target? })"
   ],
   "snippet": "program.removeMarkHighlight({})",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown removeMarkHighlight option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (selection)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#removemarkhighlight"
 }

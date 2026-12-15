@@ -109,6 +109,15 @@
     "createAxes({ coordinate?, target?, x?, y?, theta?, radius? })"
   ],
   "snippet": "program.createAxes({})",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"incompatible-resource\", reason \"unsupported-request\": createAxes requires an x or y encoding.",
+      "fix": "State the option details.optionPath names, or the resource the action needs first."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createAxes option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (coordinate, x, y, theta, ...)."
+    }
+  ],
   "route": "/reference/actions/guides/#createaxes"
 }

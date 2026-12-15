@@ -172,6 +172,15 @@
     "createWaterfallPlot({ x, role, value, id?, data?, coordinate?, yScale?, target? })"
   ],
   "snippet": "program.createWaterfallPlot({ x: \"stage\", role: \"role\", value: \"amount\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-value\", reason \"bad-value\": Waterfall role field must be a non-empty string.",
+      "fix": "Pass non-empty string."
+    },
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown createWaterfallPlot option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, data, coordinate, x, ...)."
+    }
+  ],
   "route": "/reference/actions/marks/#createwaterfallplot"
 }

@@ -98,6 +98,11 @@
     "editStrokeDashScale({ id?, target?, type?, domain?, range?, unknown? })"
   ],
   "snippet": "program.editStrokeDashScale({ range: [[], [4, 2]] })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editStrokeDashScale option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, target, type, domain, ...)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#editstrokedashscale"
 }

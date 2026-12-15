@@ -97,6 +97,11 @@
     "editFlowNodes({ target?, coordinate?, layout?, clip?, nodes?, labels? })"
   ],
   "snippet": "program.editFlowNodes({ layout: \"layout\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editFlowNodes option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (target, layout, coordinate, nodes, ...)."
+    }
+  ],
   "route": "/reference/actions/marks/#editflownodes"
 }

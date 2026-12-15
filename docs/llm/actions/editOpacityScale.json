@@ -118,6 +118,11 @@
     "editOpacityScale({ id?, target?, zero?, clamp?, reverse?, nice?, type?, domain? })"
   ],
   "snippet": "program.editOpacityScale({ range: [0.2, 0.9] })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editOpacityScale option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, target, type, domain, ...)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#editopacityscale"
 }

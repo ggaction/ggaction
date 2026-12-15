@@ -156,6 +156,11 @@
     "editBarMark({ target?, lineCap?, lineJoin?, miterLimit?, cornerRadius?, cornerRadiusTopLeft?, cornerRadiusTopRight?, cornerRadiusBottomRight? })"
   ],
   "snippet": "program.editBarMark({ lineCap: \"butt\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editBarMark option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (blend, target, clip, missing, ...)."
+    }
+  ],
   "route": "/reference/actions/marks/#editbarmark"
 }

@@ -213,6 +213,11 @@
     "editScale({ id?, target?, radialMapping?, type?, domain?, emptyDomain?, range?, nice? })"
   ],
   "snippet": "program.editScale({ type: \"linear\" })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editScale option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (id, type, domain, range, ...)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#editscale"
 }

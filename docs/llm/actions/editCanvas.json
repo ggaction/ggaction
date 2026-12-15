@@ -133,6 +133,11 @@
     "editCanvas({ target?, width?, height?, background?, margin?, responsive?, plot?, layout? })"
   ],
   "snippet": "program.editCanvas({ width: 640 })",
-  "errors": [],
+  "errors": [
+    {
+      "error": "code \"invalid-option\", reason \"unknown-option\" at \"unknownOption\": Unknown editCanvas option \"unknownOption\".",
+      "fix": "Pass one of details.candidates (width, height, background, margin, ...)."
+    }
+  ],
   "route": "/reference/actions/charts-data/#editcanvas"
 }
