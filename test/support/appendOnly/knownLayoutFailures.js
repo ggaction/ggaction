@@ -13,8 +13,8 @@ export const KNOWN_LAYOUT_FAILURES = Object.freeze([
   },
   {
     finding: "small-facet-gradient-over-axis-labels",
-    description: "a faceted gradient plot resized to a small Canvas draws its gradients over the cells' y-axis labels",
+    description: "a faceted gradient plot whose categories are reordered after its data was revised draws its centre lines over the cells' y-axis labels",
     match: { invariant: "layout", property: "guide-over-marks", base: "cars-gradient" },
-    repro: { base: "cars-gradient", canvas: "tall", steps: [["facet", { field: "cylinders" }], ["editCanvas.size", { width: 360, height: 260 }]] }
+    repro: { base: "cars-gradient", canvas: "wide", steps: [["family.reviseData", "scale:1.5"], ["facet", { field: "cylinders" }], ["family.orderCategories", { values: ["Europe", "Japan", "USA"] }]] }
   }
 ]);

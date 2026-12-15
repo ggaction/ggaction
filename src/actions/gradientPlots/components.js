@@ -140,7 +140,9 @@ export const rematerializeGradientPlotLegend = /* @__PURE__ */ action(
     // not hold says so, and the layout makes the room.
     // (A layout that is measuring places it first and checks the fit after.)
     const canvas = guideCanvasProperties(next);
-    if (canvas === undefined || canvas.deferCanvasFit === true) return next;
+    // A facet shows no density legend and removes its cells' own, so a cell
+    // (a Canvas that takes a share of a figure) holds no room for one.
+    if (canvas === undefined || canvas.deferCanvasFit === true || next.materializationConfigs.canvas?.shared !== undefined) return next;
     const drawn = Object.values(ids).map(id =>
       resolveConcreteGraphicBounds(next.graphicSpec, id, next.materializationConfigs.textMetrics)).filter(Boolean);
     if (resolveCanvasOverflow(drawn, canvas) !== undefined) {
