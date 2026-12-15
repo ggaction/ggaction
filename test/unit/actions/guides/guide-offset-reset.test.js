@@ -11,13 +11,16 @@ const values = Array.from({ length: 24 }, (_, i) => ({
 }));
 const scatter = () => chart().createCanvas().createData({ id: "d", values })
   .createScatterPlot({ id: "m", x: "x", y: "y", color: "c", size: "v" });
+const polar = () => chart().createCanvas().createData({ id: "d", values })
+  .createPolarScatterPlot({ id: "m", theta: "x", radius: "y" });
 const titled = () => scatter().createTitle({ text: "T" });
 const faceted = () => chart().createCanvas().createData({ id: "d", values })
   .createScatterPlot({ id: "m", x: "x", y: "y" }).facet({ field: "f" });
 
-// Row identities are made per program; what is drawn is compared without them.
+// Row identities (and a path's topology digest of them) are made per program;
+// what is drawn is compared without them.
 const drawn = program => JSON.parse(JSON.stringify(program.graphicSpec)
-  .replace(/:[0-9a-f]{64}/gu, "").replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gu, ""));
+  .replace(/:[0-9a-f]{64}/gu, "").replace(/"topology":"[0-9a-f]{64}"/gu, '"topology":""').replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gu, ""));
 
 const CASES = [
   ["x-axis title offset", scatter, p => p.editXAxisTitle({ offset: 70 }), p => p.editXAxisTitle({ offset: "auto" })],
@@ -35,6 +38,8 @@ const CASES = [
   ["one legend block's offset", scatter, p => p.editLegend({ channel: "color", offset: 40 }), p => p.editLegend({ channel: "color", offset: "auto" })],
   ["chart title offset", titled, p => p.editTitle({ offset: 14 }), p => p.editTitle({ offset: "auto" })],
   ["chart title alongOffset", titled, p => p.editTitle({ alongOffset: 14 }), p => p.editTitle({ alongOffset: "auto" })],
+  ["polar theta-axis labels offset", polar, p => p.editThetaAxisLabels({ offset: 20 }), p => p.editThetaAxisLabels({ offset: "auto" })],
+  ["polar radius-axis labels offset", polar, p => p.editRadialAxisLabels({ offset: 20 }), p => p.editRadialAxisLabels({ offset: "auto" })],
   ["facet header offset", faceted, p => p.editFacetHeaders({ offset: 30 }), p => p.editFacetHeaders({ offset: "auto" })]
 ];
 
@@ -127,4 +132,34 @@ test("a wrap stated without a width wraps each label at the room its band gives 
   assert.ok(lines(bars({}).editXAxisLabels({ wrap: "character" })).some(text => /^[a-z]/u.test(text)));
   assert.deepEqual(drawn(wrapped.editXAxisLabels({ maxWidth: false })), drawn(bars({})));
   assert.throws(() => bars({}).editXAxisLabels({ lineHeight: 20 }), /lineHeight requires wrap or maxWidth/);
+});
+
+test("\"auto\" in a plot's own axis guides draws every guide offset at its default", () => {
+  const plain = { x: { title: { text: "X" } }, y: {} };
+  const reset = {
+    x: { offset: "auto", title: { text: "X", offset: "auto", alongOffset: "auto" },
+      ticksAndLabels: { ticks: { alongOffset: "auto" }, labels: { offset: "auto", alongOffset: "auto" } } },
+    y: { offset: "auto" }
+  };
+  for (const [action, roles] of [
+    ["createScatterPlot", { x: "x", y: "y" }], ["createBarPlot", { x: "c", y: "v" }],
+    ["createLinePlot", { x: "x", y: "y" }], ["createBoxPlot", { category: "c", value: "v" }],
+    ["createHistogram", { x: "v" }], ["createAreaPlot", { x: "x", y: "y" }]
+  ]) {
+    const create = axes => chart().createCanvas().createData({ id: "d", values })[action]({ id: "m", ...roles, guides: { axes } });
+    const back = create(reset);
+    assert.deepEqual(drawn(back), drawn(create(plain)), action);
+    assert.match(JSON.stringify(back.trace.children.at(-1).args), /"auto"/u, `${action} keeps the request as written`);
+  }
+});
+
+test("\"auto\" in a polar plot's own axis guides draws the label offsets at their default", () => {
+  for (const [action, roles] of [
+    ["createPolarScatterPlot", { theta: "x", radius: "y" }], ["createRosePlot", { category: "c", value: "v" }]
+  ]) {
+    const create = labels => chart().createCanvas().createData({ id: "d", values })[action]({ id: "m", ...roles,
+      guides: { axes: { theta: { ticksAndLabels: { labels } }, radius: { ticksAndLabels: { labels } } } } });
+    assert.deepEqual(drawn(create({ offset: "auto" })), drawn(create({})), action);
+    assert.notDeepEqual(drawn(create({ offset: 30 })), drawn(create({})), `${action} an offset moves the labels`);
+  }
 });

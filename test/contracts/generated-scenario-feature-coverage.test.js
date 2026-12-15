@@ -229,11 +229,14 @@ test("derives a bounded public option inventory without runtime prototype paths"
   const categoryKinds = markSwitch.find(option => option.path === "to").values;
   assert.ok(["string:bar", "string:point"].every(value => categoryKinds.includes(value)));
   assert.deepEqual(categoryKinds.filter(value => !switchKinds.includes(value) && value !== "string:point"), []);
-  assert.equal(inventory.counts.topLevelOptionPaths, 3871);
-  assert.equal(inventory.counts.nestedOptionPaths, 36601);
-  assert.equal(inventory.counts.optionPaths, 40472);
-  assert.equal(inventory.counts.requiredOptionPaths, 26927);
-  assert.equal(inventory.counts.excludedOptionPaths, 13545);
+  // Round 4: density x/y scales (createDensityPlot, editDensity, encodeDensity), treemap
+  // category/value/data role words, scoped targets of removeTitle/removeTheme/removeTextMetrics,
+  // schema field title/format, axis-label `responsive: true | "auto"` and canvas `margin: "auto"`.
+  assert.equal(inventory.counts.topLevelOptionPaths, 3883);
+  assert.equal(inventory.counts.nestedOptionPaths, 36717);
+  assert.equal(inventory.counts.optionPaths, 40600);
+  assert.equal(inventory.counts.requiredOptionPaths, 27020);
+  assert.equal(inventory.counts.excludedOptionPaths, 13580);
   for (const action of ["navigateProjection", "createGeoAnnotation", "editGeoAnnotation", "createTablePlot", "editTablePlot", "createTrailPlot", "editTrailPlot", "createWaterfallPlot", "editWaterfallPlot", "createGeoLODData", "editGeoLODData", "createOHLCPlot", "editOHLCPlot", "createPyramidPlot", "editPyramidPlot", "createGeoJoinData", "editGeoJoinData", "createGeoRouteData", "editGeoRouteData", "createGeometryData", "editGeometryData", "createProjection", "editProjection", "createGeoShapeMark", "editGeoShapeMark", "createGeoPointMark", "editGeoPointMark", "createGeoLineMark", "editGeoLineMark", "createGraticule", "editGraticule"]) {
     assert.ok(inventory.publicActions.some(value => value.name === action), action);
   }
@@ -270,12 +273,12 @@ test("derives a bounded public option inventory without runtime prototype paths"
       "option-path:createTitle.subtitleLineHeight",
       "option-path:editTitle.subtitleLineHeight"
     ]);
-  assert.equal(inventory.counts.topLevelCategoricalPaths, 1430);
+  assert.equal(inventory.counts.topLevelCategoricalPaths, 1432);
   // A regression grouping also takes `true` for the points' series (createRegression, editRegression,
   // createRegressionPlot): literal values 4677 -> 4680, path literal requirements 17894 -> 17899.
-  assert.equal(inventory.counts.topLevelLiteralValues, 5108);
+  assert.equal(inventory.counts.topLevelLiteralValues, 5118);
   assert.equal(inventory.counts.literalFamilies, 299);
-  assert.equal(inventory.counts.pathLiteralRequirements, 19971);
+  assert.equal(inventory.counts.pathLiteralRequirements, 20252);
   // The prepared route update handle names any public action since ccfac9c8f, so
   // its unassigned action family lists every discovered action (35 -> 378 values).
   assert.equal(inventory.counts.familyLiteralRequirements, 994);
@@ -559,7 +562,7 @@ test("derives a bounded public option inventory without runtime prototype paths"
       ...counts,
       [value.reason]: (counts[value.reason] ?? 0) + 1
     }), {}),
-    { "redacted-array": 12949, "restated-word": 36, "role-word": 560 }
+    { "redacted-array": 12984, "restated-word": 36, "role-word": 560 }
   );
   // A shared role word is read as the action's own option: the own option is
   // required, the role word is recorded with its reason.
@@ -615,8 +618,8 @@ test("derives a bounded public option inventory without runtime prototype paths"
     option.required &&
     /(?:^|\.)(?:xScale|yScale|valueScale|densityScale|scale)\.type$/u.test(option.path)
   );
-  assert.equal(scaleTypePaths.length, 241);
-  assert.equal(scaleTypePaths.reduce((sum, option) => sum + option.values.length, 0), 1165);
+  assert.equal(scaleTypePaths.length, 247);
+  assert.equal(scaleTypePaths.reduce((sum, option) => sum + option.values.length, 0), 1195);
   // A role word names no one replacement: the own option that reads it
   // depends on the request. Every other exclusion names a required option.
   assert.equal(inventory.excludedOptionPaths.every(option =>
@@ -712,7 +715,7 @@ test("derives a bounded public option inventory without runtime prototype paths"
     "option-path:createDerivedData.transform[].type"), false);
   // The category switch adds one action, 29 paths, 15 path literals and one family literal.
   // A regression grouping's `true` adds five path literals.
-  assert.equal(ledger.requirements.length, 48280);
+  assert.equal(ledger.requirements.length, 48654);
   assert.deepEqual(ledger.requirements.filter(requirement =>
     /^(?:option-path:)(?:createTitle|editTitle)\.subtitleLineHeight$/u.test(requirement.id)
   ).map(requirement => requirement.id).sort(), [

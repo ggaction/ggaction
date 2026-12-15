@@ -179,8 +179,9 @@ test("palette range objects have actual public 5/3 witnesses at every restored c
   const inventory=await publicInventory();
   const options=inventory.optionPaths.filter(option=>option.required&&/(?:^|\.)range\.palette(?:\.|$)/u.test(option.path));
   // Endpoint plots take a series as `color`: createDotPlot, createLollipopPlot and editEndpointPlot add four paths each.
-  assert.equal(options.length,212);
-  assert.equal(digest(options.map(value=>value.id)),"ba3888908dcce21ed1f2022a28276f1cc324b77926cdaf7119ac34c0e24fd3b0");
+  // A revision takes every option of its plot's creation: editBoxPlot, editViolinPlot, editGradientPlot and editRadarPlot add four each.
+  assert.equal(options.length,228);
+  assert.equal(digest(options.map(value=>value.id)),"5b364e9968ffd541110fd5f82474ae4ed96373a5fe7f1a5d9a38aab58a6d4c0b");
   const nativeOptions=options.filter(option=>["createTrailPlot","editTrailPlot","createTablePlot","editTablePlot"].includes(option.action));
   assert.deepEqual(nativeOptions.map(option=>option.id).sort(),
     ["createTrailPlot","editTrailPlot","createTablePlot","editTablePlot"].flatMap(action=>
@@ -246,6 +247,17 @@ test("palette range objects have actual public 5/3 witnesses at every restored c
         record(endpointPanel().createLollipopPlot({id:"paletteLollipop",...endpoint,color}),dataset,{provenance:direct.provenance});
         record(endpointPanel().createDotPlot({id:"paletteRevised",...endpoint}).editEndpointPlot({target:"paletteRevised",color}),
           dataset,{provenance:direct.provenance});
+        // A distribution or radar plot drawn without a series takes one as a revision, coloured from the palette.
+        const distribution={data:"analysisRows",category:"category",value:"positiveY",guides:false};
+        record(endpointPanel().createBoxPlot({id:"paletteBox",...distribution}).editBoxPlot({target:"paletteBox",color}),
+          dataset,{provenance:direct.provenance});
+        record(endpointPanel().createViolinPlot({id:"paletteViolin",...distribution}).editViolinPlot({target:"paletteViolin",color}),
+          dataset,{provenance:direct.provenance});
+        record(endpointPanel().createGradientPlot({id:"paletteGradient",...distribution}).editGradientPlot({target:"paletteGradient",color}),
+          dataset,{provenance:direct.provenance});
+        record(endpointPanel().createRadarPlot({id:"paletteRadar",data:"analysisRows",groupBy:"category",guides:false,
+          wide:{fields:["positiveX","positiveY","size"],summary:"mean",normalize:"minmax"}}).editRadarPlot({target:"paletteRadar",color}),
+          dataset,{provenance:direct.provenance});
       }
 
 
@@ -282,7 +294,7 @@ test("palette range objects have actual public 5/3 witnesses at every restored c
   }
   const missing=[...stats].filter(([id,value])=>value.occurrences<5||value.datasets.size<3||id.endsWith(".name")&&value.values.size<3).map(([id,value])=>({id,occurrences:value.occurrences,datasets:[...value.datasets],values:[...value.values]}));
   assert.deepEqual(missing,[]);
-  assert.equal(builds,310);
+  assert.equal(builds,370);
   console.log(JSON.stringify({paletteRequirementCount:options.length,paletteRequirementSha256:digest(options.map(value=>value.id)),actualBuilds:builds,minimumOccurrences:5,minimumDatasets:3}));
 });
 
